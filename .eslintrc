@@ -1,0 +1,7 @@
+{
+  "extends": "airbnb",
+  "rules": {
+    "object-curly-spacing": 0,
+    "space-before-function-paren": 0
+  }
+}

@@ -1,0 +1,3 @@
+// Common configurations
+// =====================
+module.exports = {};
