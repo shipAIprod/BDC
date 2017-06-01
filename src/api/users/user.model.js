@@ -17,11 +17,11 @@ export default database.import('User', (sequelize, DataTypes) => {
       allowNull: false,
     },
     password: {
-      type: DataTypes.CHAR(40),
+      type: DataTypes.CHAR(255),
       allowNull: false,
     },
     salt: {
-      type: DataTypes.CHAR(32),
+      type: DataTypes.CHAR(64),
       allowNull: false,
     },
     active: {

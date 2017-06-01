@@ -8,6 +8,11 @@ export function index(req, res) {
     .then(users => res.status(200).json({users}));
 }
 
+export function me(req, res) {
+  return User.findOne({where: {id: req.user.id}})
+    .then(user => res.status(200).json(user));
+}
+
 /**
  * Register a new user and authenticate the user
  *

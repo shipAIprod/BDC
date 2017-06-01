@@ -6,7 +6,7 @@ import config from '../config/environment';
 const PBKDF_OPTIONS = {
   iterations: 2000,
   keylength: 128,
-  algorithm: 'sha512',
+  algorithm: 'sha256',
 };
 
 const JWT_OPTIONS = {
@@ -20,7 +20,7 @@ const JWT_OPTIONS = {
  * @param  {Integer} Length of the salt
  * @return {String}  Salt
  */
-export function generateSalt(length = 64) {
+export function generateSalt(length = 32) {
   return crypto.randomBytes(length).toString('base64');
 }
 

@@ -12,7 +12,7 @@ import {
  * Define authentication strategy
  */
 function authenticate(email, password) {
-  return User.findOne({email}).then((user) => {
+  return User.findOne({where: {email}}).then((user) => {
     if (!user) throw new IncorrectUsernameError();
     return user.verifyPassword(password)
       .then((valid) => {
