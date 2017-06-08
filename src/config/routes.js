@@ -1,5 +1,7 @@
 import express from 'express';
 import winston from 'winston';
+import createPoll from '../api/poll/create';
+// import getPoll from '../api/poll/create';
 
 import {HttpError, UnauthorizedError} from '../lib/errors/http';
 
@@ -15,6 +17,10 @@ export default function(app) {
     .get((req, res) => {
       res.status(404).end();
     });
+
+  app.route('/create')
+  // .get(getPoll)
+    .post(createPoll);
 
   /**
    * Default error handler
