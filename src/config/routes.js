@@ -20,7 +20,7 @@ export default function(app) {
 
   app.route('/create')
   // .get(getPoll)
-    .post(createPoll);
+    .post(createPoll());
 
   /**
    * Default error handler
