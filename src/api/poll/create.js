@@ -11,7 +11,7 @@ import Poll from '../../models/poll'
 import PollQuestion from '../../models/poll_question'
 import PollOption from '../../models/poll_option'
 import PollSetting from '../../models/poll_settings'
-let request = require('request');
+import request from 'request';
 
 let createPollInMedias = (req, res, next) => {
   if(!req.body.sources) {
@@ -25,7 +25,7 @@ let createPollInMedias = (req, res, next) => {
   }
 };
 
-let createFBPoll = function(req, res, next) {
+let createFBPoll = (req, res, next) => {
   let fbPageId = req.body.fb.page.id;
   let fbPageAccessToken = req.body.fb.page.access_token;
   let message = req.body.question + '? To vote, leave a comment here with a hashtag: ';
