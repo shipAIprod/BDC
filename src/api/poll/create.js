@@ -1,16 +1,9 @@
-const AWS = require('aws-sdk');
-AWS.config.update({
-  accessKeyId: "AKIAJA3A3IV4IFGVOSQA",
-  secretAccessKey: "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",
-  "region": "us-east-1"
-});
-const docClient = new AWS.DynamoDB.DocumentClient({region: 'us-east-1'});
-// const rds = new AWS.RDS();
+import connection from '../../modules/DDBConnection';
 
-import Poll from '../../models/poll'
-import PollQuestion from '../../models/poll_question'
-import PollOption from '../../models/poll_option'
-import PollSetting from '../../models/poll_settings'
+import Poll from '../../models/poll';
+import PollQuestion from '../../models/poll_question';
+import PollOption from '../../models/poll_option';
+import PollSetting from '../../models/poll_settings';
 import request from 'request';
 
 let createPollInMedias = (req, res, next) => {
@@ -134,16 +127,22 @@ let insertPollOptionIntoRDS = (req, option, callback) => {
 };
 
 let insertPollDataIntoDDB = (req, res, next) => {
-  let options = req.body.options;
+  let sources = req.body.sources;
   let pollId = req.body.pollId;
   let params = {
     Item: {
       pollId: pollId,
       userId: req.user.id,
       phoneNumber: 855885143,
+      created: Date.now(),
       isActive: true,
       isScheduled: false,
-      text_reply: req.body.textReply,
+      WEB_ON: !!sources.WEB,
+      TW_ON: !!sources.TW,
+      FB_ON: !!sources.FB,
+      HTML5_ON: !!sources.HTML5,
+      SMS_ON: !!sources.SMS,
+      text_reply: req.body.textReply || 'thank you for your vote',
       // fb_token: item.fb_token,
       // tw_token: item.tw_token,
       options: req.body.options,
@@ -160,7 +159,7 @@ let insertPollDataIntoDDB = (req, res, next) => {
   //   });
   // }
 console.log(params);
-  docClient.put(params, (err, data) => {
+  connection.put(params, (err, data) => {
     if (err) {
       console.log("error in putting data into Poll table", err);
     } else if (data) {
@@ -202,7 +201,7 @@ let insertAnalyticsDataIntoDDB = (req, res) => {
   }
   console.log(paramsSources);
 
-  docClient.put(paramsSources, (err, data) => {
+  connection.put(paramsSources, (err, data) => {
     if (err) {
       console.log("error in putting data into Analytics_option_source table", err);
     } else if (data) {
@@ -212,7 +211,7 @@ let insertAnalyticsDataIntoDDB = (req, res) => {
     }
   });
 
-  // docClient.put(paramsArea, (err, data) => {
+  // connection.put(paramsArea, (err, data) => {
   //   if (err) {
   //     console.log("error in putting data into Analytics_option_area table", err);
   //   } else if (data) {

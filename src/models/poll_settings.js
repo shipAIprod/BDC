@@ -1,4 +1,5 @@
 import Sequelize from 'sequelize';
+import Poll from './poll';
 import database from '../lib/database.js'
 
 let PollSetting = database.define('poll_setting', {
@@ -17,5 +18,7 @@ let PollSetting = database.define('poll_setting', {
 }, {
   timestamps: false
 });
+
+Poll.hasOne(PollSetting);
 
 export default PollSetting;

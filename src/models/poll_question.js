@@ -1,5 +1,6 @@
 import Sequelize from 'sequelize';
-import database from '../lib/database.js'
+import database from '../lib/database.js';
+import Poll from './poll';
 
 let PollQuestion = database.define('poll_question', {
   pollId: Sequelize.INTEGER,
@@ -9,5 +10,7 @@ let PollQuestion = database.define('poll_question', {
 }, {
   timestamps: false
 });
+
+Poll.hasMany(PollQuestion);
 
 export default PollQuestion;

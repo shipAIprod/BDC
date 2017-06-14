@@ -1,7 +1,7 @@
 import express from 'express';
 import winston from 'winston';
-import createPoll from '../api/poll/create';
-// import getPoll from '../api/poll/create';
+// import createPoll from '../api/poll/create';
+// import getSinglePoll from '../api/poll/getSinglePoll';
 
 import {HttpError, UnauthorizedError} from '../lib/errors/http';
 
@@ -10,6 +10,7 @@ export default function(app) {
   /* eslint-disable global-require */
   router.use('/users', require('../api/users'));
   router.use('/auth', require('../api/auth'));
+  router.use('/poll', require('../api/poll'));
   /* eslint-enable global-require */
   app.use('/api/v1', router);
 
@@ -18,9 +19,11 @@ export default function(app) {
       res.status(404).end();
     });
 
-  app.route('/create')
-  // .get(getPoll)
-    .post(createPoll());
+  // app.route('/create')
+  // // .get(getPoll)
+  //   .post(createPoll());
+  // app.route('/poll/:id')
+  // .get(getSinglePoll);
 
   /**
    * Default error handler
