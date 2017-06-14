@@ -100,12 +100,12 @@ let insertPollSettingsIntoRDS = (req, callback) => {
     textReply = req.body.textReply;
   PollSetting.build({
     pollId: pollId,
-    web_enabled: !!sources.WEB,
-    twitter_enabled: !!sources.TW,
-    facebook_enabled: !!sources.FB,
-    html5_voting_enabled: !!sources.HTML5,
-    sms_enabled: !!sources.SMS,
-    text_reply: textReply,
+    webEnabled: !!sources.WEB,
+    twitterEnabled: !!sources.TW,
+    facebookEnabled: !!sources.FB,
+    html5VotingEnabled: !!sources.HTML5,
+    smsEnabled: !!sources.SMS,
+    textReply: textReply,
   }).save().then(() => {
     callback();
   });
@@ -142,7 +142,7 @@ let insertPollDataIntoDDB = (req, res, next) => {
       FB_ON: !!sources.FB,
       HTML5_ON: !!sources.HTML5,
       SMS_ON: !!sources.SMS,
-      text_reply: req.body.textReply || 'thank you for your vote',
+      textReply: req.body.textReply || 'thanks for voting',
       // fb_token: item.fb_token,
       // tw_token: item.tw_token,
       options: req.body.options,
