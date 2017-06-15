@@ -9,6 +9,8 @@ export default function(app) {
   const router = express.Router();
   /* eslint-disable global-require */
   router.use('/users', require('../api/users'));
+  router.use('/templates', require('../api/users'));
+  router.use('/backgrounds', require('../api/users'));
   router.use('/auth', require('../api/auth'));
   router.use('/poll', require('../api/poll'));
   /* eslint-enable global-require */
