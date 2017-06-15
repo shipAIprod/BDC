@@ -44,6 +44,7 @@
     "through2": "^2.0.3"
   },
   "dependencies": {
+    "aws-sdk": "^2.69.0",
     "body-parser": "^1.17.1",
     "cors": "^2.8.3",
     "express": "^4.15.2",
@@ -51,6 +52,7 @@
     "lodash": "^4.17.4",
     "lusca": "^1.4.1",
     "mysql": "^2.13.0",
+    "node-twitter-api": "^1.8.0",
     "passport": "^0.3.2",
     "passport-local": "^1.0.0",
     "sequelize": "^3.30.4",
