@@ -188,11 +188,11 @@ let insertAnalyticsDataIntoDDB = (req, res) => {
   for(let i in options) {
     paramsSources.Item['id' + options[i].id] = {
     // paramsSources.Item[options[i]] = {
-      overall: 0,
+      Overall: 0,
       FB: 0,
-      Twitter: 0,
-      Twilio: 0,
-      Web: 0,
+      TW: 0,
+      SMS: 0,
+      WEB: 0,
       HTML5: 0
     };
     // paramsArea.Item[item.poll_option[i]] = {
