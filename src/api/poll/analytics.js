@@ -1,7 +1,7 @@
 import connection from '../../modules/DDBConnection';
 
 let getPollFromDDB = (req, res) => {
-  if (req.params.id) {
+  if (!req.params.id) {
     return res.status(400).json({error: 'Missing parameter'});
   }
   let params = {

@@ -1,7 +1,7 @@
 import Poll from '../../models/poll'
 import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
-import PollSetting from '../../models/poll_settings'
+import PollSettings from '../../models/poll_settings'
 
 let getPollFromRDS = (req, res) => {
   var id = req.params.id;
@@ -10,9 +10,12 @@ let getPollFromRDS = (req, res) => {
   }
 
   Poll.findOne({where: {id: +id}, include: [
-    {model: PollQuestion, include: PollOption}, PollSetting
+    {model: PollQuestion, include: PollOption}, PollSettings
   ]})
     .then(poll => {
+
+      res.send(poll);
+      return;
     let result;
     if (poll && poll.dataValues) {
       result = poll.dataValues;
