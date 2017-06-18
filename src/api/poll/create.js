@@ -116,7 +116,7 @@ let insertPollOptionIntoRDS = (req, option, callback) => {
   PollOption.build({
     questionId: questionId,
     optionText: option.text,
-    userOptionId: 321,
+    userOptionId: 321, // TODO: Generalize
     isDeleted: false,
     order: 2,
   }).save().then((data) => {
@@ -133,7 +133,7 @@ let insertPollDataIntoDDB = (req, res, next) => {
     Item: {
       pollId: pollId,
       userId: req.user.id,
-      phoneNumber: 855885143,
+      phoneNumber: 855885143, // TODO: Get user's registered phone # from DB
       created: Date.now(),
       isActive: true,
       isScheduled: false,

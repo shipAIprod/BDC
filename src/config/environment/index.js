@@ -22,7 +22,7 @@ const base = {
 
   jwt: {
     secret: process.env.JWT_SECRET,
-    issuer: 'example.com',
+    issuer: 'excitem.com',
     expires: '2h',
   },
 };

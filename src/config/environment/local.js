@@ -1,8 +1,8 @@
-// Development specific configuration
+// Local specific configuration
 // ==================================
 module.exports = {
   sequelize: {
-    uri: 'mysql://root:admin@localhost/express_app',
+    uri: 'mysql://root@localhost/express_app',
     options: {
       dialect: 'mysql',
       //storage: './dev.db',

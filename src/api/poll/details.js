@@ -13,37 +13,28 @@ let getPollFromRDS = (req, res) => {
     {model: PollQuestion, include: PollOption}, PollSettings
   ]})
     .then(poll => {
-
       res.send(poll);
       return;
     let result;
-    if (poll && poll.dataValues) {
+    if (poll && poll.dataValues &&
+        poll.dataValues.poll_setting &&
+        poll.dataValues.poll_questions && poll.dataValues.poll_questions.length &&
+        poll.dataValues.poll_questions[0].dataValues.poll_options && poll.dataValues.poll_questions[0].dataValues.poll_options.length) {
       result = poll.dataValues;
-      if (result.poll_setting) {
-        result.poll_setting = result.poll_setting.dataValues;
-        if (result.poll_questions && result.poll_questions.length) {
-          result.poll_questions = result.poll_questions[0].dataValues;
-          if (result.poll_questions.poll_options && result.poll_questions.poll_options.length) {
-            let options = [];
-            for (let i in result.poll_questions.poll_options) {
-              options.push(result.poll_questions.poll_options[i].dataValues);
-            }
-            result.poll_questions.poll_options = options;
+      result.poll_setting = result.poll_setting.dataValues;
+      // TODO: Extend to work for any # of questions
+      result.poll_questions = result.poll_questions[0].dataValues;
 
-            req.result = result;
-            res.send(result);
-
-          } else {
-            return;
-          }
-        } else {
-          return;
-        }
-      } else {
-        return
+      let options = [];
+      for (let i in result.poll_questions.poll_options) {
+        options.push(result.poll_questions.poll_options[i].dataValues);
       }
+      result.poll_questions.poll_options = options;
+
+      req.result = result;
+      res.send(result);
     } else {
-      return
+      return res.status(404);
     }
 
   });
