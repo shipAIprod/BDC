@@ -1,4 +1,4 @@
-import shrinkRay from 'shrink-ray';
+import shrinkRay from 'compression';
 import bodyParser from 'body-parser';
 import expressJwt from 'express-jwt';
 import lusca from 'lusca';
@@ -10,7 +10,7 @@ export default function(app) {
   const env = app.get('env');
 
   app.use(cors());
-  app.use(shrinkRay());
+  app.use(compression());
   app.use(bodyParser.urlencoded({extended: false}));
   app.use(bodyParser.json({
     verify(req, res, buf) {
