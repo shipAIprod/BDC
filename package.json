@@ -46,7 +46,7 @@
   "dependencies": {
     "aws-sdk": "^2.69.0",
     "body-parser": "^1.17.1",
-    "compress": "^0.99.0",
+    "compression": "^1.6.2",
     "cors": "^2.8.3",
     "express": "^4.15.2",
     "express-jwt": "^5.3.0",

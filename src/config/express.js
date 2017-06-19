@@ -1,4 +1,4 @@
-import shrinkRay from 'compression';
+import compression from 'compression';
 import bodyParser from 'body-parser';
 import expressJwt from 'express-jwt';
 import lusca from 'lusca';
