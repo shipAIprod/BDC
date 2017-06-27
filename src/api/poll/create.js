@@ -5,22 +5,28 @@ import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import PollSetting from '../../models/poll_settings';
 import request from 'request';
+import insertDataIntoDDB from '../../modules/insertPolIntoDDB';
+import getPollById from '../../modules/getPollById';
 
 let createPollInMedias = (req, res, next) => {
-  if(!req.body.sources) {
-    return res.status(400).json({ error: 'missing parameter'});
+  if(!req.body.sources || !Object.keys(req.body.sources).length) {
+    return res.status(400).json({ error: 'Missing parameter: you should choose at least one source'});
   }
-  if(req.body.sources.FB) {
+  if(req.body.sources.FB && req.body.FB.type === 'hashtag') {
     createFBPoll(req, res, next);
+    return;
   }
   if (req.body.sources.TW) {
+    return;
     // create twitter post here
   }
+
+  next();
 };
 
 let createFBPoll = (req, res, next) => {
-  let fbPageId = req.body.fb.page.id;
-  let fbPageAccessToken = req.body.fb.page.access_token;
+  let fbPageId = req.body.FB.page;
+  let fbPageAccessToken = req.body.FB.access_token;
   let message = req.body.question + '? To vote, leave a comment here with a hashtag: ';
   message = encodeURI(message);
 
@@ -37,7 +43,7 @@ let createFBPoll = (req, res, next) => {
   let $post_question_url = $url + "?message=" + message +
   "&method=post&access_token=" + fbPageAccessToken;
   console.log("$post_question_url", $post_question_url);
-  request($post_question_url, function(error, response, body) {
+  request($post_question_url, (error, response, body) => {
     let respBody = response && response.body && JSON.parse(response.body);
     if (respBody && respBody.error) {
       console.log("respBody.error.message", respBody.error.message);
@@ -101,6 +107,9 @@ let insertPollSettingsIntoRDS = (req, callback) => {
   PollSetting.build({
     pollId: pollId,
     webEnabled: !!sources.WEB,
+    fbPollingType: req.body.FB && req.body.FB.type,
+    fbPage: req.body.FB && req.body.FB.page && req.body.FB.page,
+    fbPostId: req.body.FB && req.body.FB.postId,
     twitterEnabled: !!sources.TW,
     facebookEnabled: !!sources.FB,
     html5VotingEnabled: !!sources.HTML5,
@@ -124,6 +133,15 @@ let insertPollOptionIntoRDS = (req, option, callback) => {
     option.questionId = questionId;
     callback();
   });
+};
+
+let insertIntoDDB = (req, res) => {
+  getPollById(req.body.pollId, req.user.id, poll => {
+    insertDataIntoDDB(poll, req.user, () => {
+      res.send({pollId: req.body.pollId});
+    });
+  }, () => {});
+
 };
 
 let insertPollDataIntoDDB = (req, res, next) => {
@@ -207,7 +225,7 @@ let insertAnalyticsDataIntoDDB = (req, res) => {
     } else if (data) {
       // console.log(data);
       console.log('in the successful callback');
-      res.send();
+      res.send({pollId: req.body.pollId});
     }
   });
 
@@ -221,5 +239,5 @@ let insertAnalyticsDataIntoDDB = (req, res) => {
 
 
 export default function() {
-  return [createPollInMedias, insertIntoRDS, insertPollDataIntoDDB, insertAnalyticsDataIntoDDB]
+  return [createPollInMedias, insertIntoRDS, insertIntoDDB]
 };
