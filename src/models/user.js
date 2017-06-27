@@ -1,6 +1,7 @@
 import _ from 'lodash';
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
+import * as security from '../lib/security';
 
 let User = database.define('auth_user', {
   id: {

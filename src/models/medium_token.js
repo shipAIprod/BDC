@@ -8,6 +8,7 @@ let MediumToken = database.define('medium_token', {
   mediumId: Sequelize.INTEGER,
   token: Sequelize.STRING,
   secret: Sequelize.STRING,
+  expiryDate: Sequelize.INTEGER,
 }, {
   timestamps: false
 });
