@@ -26,7 +26,7 @@ let insertPollQuestion = (data, callback) => {
     callback(data.dataValues.id);
   });
 };
-
+// req.body
 let insertPollSettings = (data, callback) => {
   let pollId = data.pollId,
     sources = data.sources,

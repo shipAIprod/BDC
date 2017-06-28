@@ -1,6 +1,6 @@
 import express from 'express';
 import authentication from './authenticate';
-import pages from '../../controlllers/facebook/pages';
+import pages from '../../controllers/facebook/pages';
 
 
 const router = express.Router();

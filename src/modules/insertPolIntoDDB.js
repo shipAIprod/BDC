@@ -1,5 +1,5 @@
 import connection from '../modules/DDBConnection';
-import getAccessToken from '../controlllers/user/getAccessToken'
+import getAccessToken from '../controllers/user/getAccessToken'
 /**
  * Isnert data into DynamoDB
  * @param poll - this should be full Poll object which includes PollSettings object and Question objects' list
@@ -122,15 +122,22 @@ let insertAnalyticsDataIntoDDB = (poll, callback) => {
 };
 
 let insertData = (poll, user, callback) => {
-  getAccessToken(user.id, fbId, fbAccessToken => {
-    insertPollDataIntoDDB(poll, user, fbAccessToken, () => {
+  if (!!poll.poll_setting.facebookEnabled) {
+    getAccessToken(user.id, fbId, fbAccessToken => {
+      insertPollDataIntoDDB(poll, user, fbAccessToken, () => {
+        insertPollIdsIntoDDB(poll, () => {
+          insertAnalyticsDataIntoDDB(poll, callback);
+        });
+      });
+
+    });
+  } else {
+    insertPollDataIntoDDB(poll, user, '', () => {
       insertPollIdsIntoDDB(poll, () => {
         insertAnalyticsDataIntoDDB(poll, callback);
       });
     });
-
-  });
-
+  }
 
 };
 

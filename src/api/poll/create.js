@@ -1,9 +1,7 @@
-import connection from '../../modules/DDBConnection';
-
-import createPoll from '../../controlllers/poll/create';
+import createPoll from '../../controllers/poll/create';
 import insertDataIntoDDB from '../../modules/insertPolIntoDDB';
 import getPollById from '../../modules/getPollById';
-import createFBPoll from '../../controlllers/facebook/createPoll'
+import createFBPoll from '../../controllers/facebook/createPoll'
 
 let createPollInMedias = (req, res, next) => {
   if(!req.body.sources || !Object.keys(req.body.sources).length) {
