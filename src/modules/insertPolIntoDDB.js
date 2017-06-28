@@ -1,11 +1,12 @@
 import connection from '../modules/DDBConnection';
+import getAccessToken from '../controlllers/user/getAccessToken'
 /**
  * Isnert data into DynamoDB
  * @param poll - this should be full Poll object which includes PollSettings object and Question objects' list
  * which in their turn include Option objects' list
  */
-
-let insertPollDataIntoDDB = (poll, user, callback) => {
+const fbId = 1;
+let insertPollDataIntoDDB = (poll, user, fbAccessToken, callback) => {
   let params = {
     Item: {
       pollId: poll.id,
@@ -20,19 +21,29 @@ let insertPollDataIntoDDB = (poll, user, callback) => {
       FB_ON: !!poll.poll_setting.facebookEnabled,
       fbPage: poll.poll_setting.fbPage,
       fbPost: poll.poll_setting.fbPostId,
+      fbToken: fbAccessToken,
       fbType: poll.poll_setting.fbPollingType,
       HTML5_ON: !!poll.poll_setting.html5VotingEnabled,
       SMS_ON: !!poll.poll_setting.smsEnabled,
       textReply: poll.poll_setting.textReply || 'thanks for voting',
       // fb_token: item.fb_token,
       // tw_token: item.tw_token,
-      options: poll.poll_questions[0].PollOption,
+      options: [],
       schedule: {
 
       }
     },
     TableName: 'poll'
   };
+  let option;
+  for (let index in poll.poll_questions[0].poll_options) {
+    option = poll.poll_questions[0].poll_options[index];
+    params.Item.options.push({
+      id: option.id,
+      questionId: option.questionId,
+      text: option.optionText,
+    })
+  }
 
   console.log(params);
   connection.put(params, (err, data) => {
@@ -111,10 +122,13 @@ let insertAnalyticsDataIntoDDB = (poll, callback) => {
 };
 
 let insertData = (poll, user, callback) => {
-  insertPollDataIntoDDB(poll, user, () => {
-    insertPollIdsIntoDDB(poll, () => {
-      insertAnalyticsDataIntoDDB(poll, callback);
+  getAccessToken(user.id, fbId, fbAccessToken => {
+    insertPollDataIntoDDB(poll, user, fbAccessToken, () => {
+      insertPollIdsIntoDDB(poll, () => {
+        insertAnalyticsDataIntoDDB(poll, callback);
+      });
     });
+
   });
 
 
