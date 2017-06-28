@@ -1,0 +1,42 @@
+import connection from '../../modules/DDBConnection';
+import Poll from '../../models/poll';
+import User from '../../models/user';
+import PollQuestion from '../../models/poll_question';
+import PollOption from '../../models/poll_option';
+import PollSettings from '../../models/poll_settings'
+
+
+let getActivePollByAccount = (accountName, clb) => {
+  User.findOne({
+    where: {accountName: accountName},
+    include: [{
+      model: Poll,
+      where: {isActive: true},
+      include: [
+        {model: PollQuestion, include: PollOption},
+        PollSettings
+      ]
+    }]
+  }).then(user => {
+    if (user && user.dataValues.polls) {
+      typeof clb === 'function' && clb(user.dataValues.polls[0]);
+    } else {
+      getLastActivePoll(accountName, clb);
+    }
+  })
+};
+
+let getLastActivePoll = (accountName, clb) => {
+  User.findOne({where: {accountName: accountName}})
+  .then(user => {
+    Poll.findAll({order: [['stopDate', 'DESC']],
+      limit: 1,
+      where: {isActive: false, userId: user.userId}
+    })
+    .then(poll => {
+      typeof(clb) === 'function' && clb(poll[0]);
+    });
+  });
+};
+
+module.exports = getActivePollByAccount;

@@ -105,7 +105,7 @@ gulp.task('coverage', ['coverage:setup'], () => {
 });
 
 gulp.task('serve', () => {
-  process.env.NODE_ENV = process.env.NODE_ENV || 'development';
+  process.env.NODE_ENV = process.env.NODE_ENV || 'local';
   nodemon({
     script: SERVER_PATH,
     watch: [SERVER_PATH],
