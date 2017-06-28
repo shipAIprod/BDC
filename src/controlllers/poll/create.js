@@ -1,0 +1,68 @@
+import Poll from '../../models/poll';
+import PollQuestion from '../../models/poll_question';
+import PollOption from '../../models/poll_option';
+import PollSetting from '../../models/poll_settings';
+
+let insertPoll = (userId, data, callback) => {
+  Poll.build({
+    userId: userId,
+    isActive: true,
+    isDeleted: false,
+  }).save().then((data)=> {
+    console.log('inserted poll id is ', data.dataValues.id);
+    callback(data.dataValues.id);
+  });
+};
+
+let insertPollQuestion = (data, callback) => {
+  let pollId = data.pollId;
+  let question = data.question;
+  PollQuestion.build({
+    pollId: pollId,
+    question: question,
+    order: 2,
+    isDeleted: false,
+  }).save().then((data) => {
+    callback(data.dataValues.id);
+  });
+};
+
+let insertPollSettings = (data, callback) => {
+  let pollId = data.pollId,
+    sources = data.sources,
+    textReply = data.textReply;
+  PollSetting.build({
+    pollId: pollId,
+    webEnabled: !!sources.WEB,
+    fbPollingType: data.FB && data.FB.type,
+    fbPage: data.FB && data.FB.page && data.FB.page,
+    fbPostId: data.FB && data.FB.postId,
+    twitterEnabled: !!sources.TW,
+    facebookEnabled: !!sources.FB,
+    html5VotingEnabled: !!sources.HTML5,
+    smsEnabled: !!sources.SMS,
+    textReply: textReply,
+  }).save().then(() => {
+    callback();
+  });
+};
+
+let insertPollOption = (data, option, callback) => {
+  let questionId = data.questionId;
+  PollOption.build({
+    questionId: questionId,
+    optionText: option.text,
+    userOptionId: 321, // TODO: Generalize
+    isDeleted: false,
+    order: 2,
+  }).save().then((data) => {
+    callback(data.dataValues.id);
+  });
+};
+
+export default {
+  insertPoll,
+  insertPollQuestion,
+  insertPollSettings,
+  insertPollOption
+}

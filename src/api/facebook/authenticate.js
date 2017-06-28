@@ -14,11 +14,9 @@ let getState = (req, res) => {
     .then(media_tokens => {
       let now = new Date();
       let media_token = media_tokens[0];
-    // console.log('media__________________tokens', media_token);
-      if(media_token && media_token.token && media_token.expiryDate ) {
-        if (media_token.expiryDate - now > 7*24*60*60*1000) {
+      if(media_token && media_token.token && media_token.expiryDate
+        && media_token.expiryDate - now > 7*24*60*60*1000) {
          res.send({status: true});
-        }
       } else {
         let tmpToken = randtoken.generate(16);
         let url = 'https://www.facebook.com/dialog/oauth?client_id=' + FACEBOOK_APP_ID + '&state=' + tmpToken;
@@ -27,6 +25,9 @@ let getState = (req, res) => {
           secret: tmpToken,
         }).then(() => {
           res.send({state: false, url});
+        }).catch(err => {
+          console.log('Error when updating the database',err);
+          return res.status(400);
         });
       }
   });
@@ -53,7 +54,6 @@ let confirm = (req, res) => {
         // url += '&scope=publish_pages,manage_pages,publish_actions,user_events';
         request(url, (error, response, body) => {
           let respBody = response && response.body && JSON.parse(response.body);
-          console.log('reeeeeeeeeeeeespBody', respBody);
           if (respBody && respBody.error) {
             console.log("respBody.error.message", respBody.error.message);
           } else if (respBody.access_token){
