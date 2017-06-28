@@ -20,7 +20,7 @@ export default function(app) {
   app.use(expressJwt({secret: config.jwt.secret})
     .unless({
       path: [
-        {url: /\/play\/excitem\/?$/ig, methods: ['GET']},
+        {url: /\/play\/\w+\/?$/ig, methods: ['GET']},
         {url: /\/auth\/?$/ig, methods: ['POST']},
         {url: /^\/static\//ig, methods: ['GET']},
         {url: /\/users\/?$/ig, methods: ['POST']},
