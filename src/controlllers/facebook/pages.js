@@ -4,8 +4,8 @@ import request from 'request';
 const fbId = 1;
 const fbURL = 'https://graph.facebook.com/v2.8/';
 
-let getFBPpages = (req, res) => {
-  let userId = req.user.id;
+let getFBPpages = (userId, callback) => {
+  // let userId = req.user.id;
   MediumToken.findOne({where: {userId, mediumId: fbId}})
     .then(mediumToken => {
       if (mediumToken && mediumToken.token) {
@@ -27,7 +27,7 @@ let getFBPpages = (req, res) => {
                 });
               }
             }
-            res.send(result);
+            callback(result);
 
           }
         });
@@ -36,9 +36,9 @@ let getFBPpages = (req, res) => {
 
 };
 
-let getPostsOfPage = (req, res) => {
-  let userId = req.user.id;
-  let pageId = req.query.pageId;
+let getPostsOfPage = (userId, pageId, callback) => {
+  // let userId = req.user.id;
+  // let pageId = req.query.pageId;
   MediumToken.findOne({where: {userId, mediumId: fbId}})
     .then(mediumToken => {
       if (mediumToken && mediumToken.token) {
@@ -53,17 +53,18 @@ let getPostsOfPage = (req, res) => {
             for (let i = 0; i < respBody.posts.data.length; i++) {
               item = respBody.posts.data[i];
               if (item.attachments && item.attachments.data &&
-                item.attachments.data[0] && item.attachments.data[0].type === "media_question") {
+                item.attachments.data[0] && item.attachments.data[0].type === "media_question" &&
+                item.attachments.data[0].target && item.attachments.data[0].target.id)
+              {
                 result.push({
                   message: item.message,
-                  id: item.id,
+                  id: item.attachments.data[0].target.id,
                 })
               }
             }
-
-            return res.send(result);
+            return callback(result);
           }
-          return res.send([]);
+          return callback([]);
         });
       }
     });
