@@ -5,6 +5,7 @@ import database from '../lib/database.js'
 let PollSetting = database.define('poll_setting', {
   pollId: Sequelize.INTEGER,
   webEnabled: Sequelize.BOOLEAN,
+  scheduled: Sequelize.BOOLEAN,
   twitterEnabled: Sequelize.BOOLEAN,
   facebookEnabled: Sequelize.BOOLEAN,
   fbPollingType: Sequelize.STRING,
@@ -15,7 +16,13 @@ let PollSetting = database.define('poll_setting', {
   webVotingLimit: Sequelize.INTEGER,
   numTweetReposts: Sequelize.INTEGER,
   numFBReposts: Sequelize.INTEGER,
-  widgetTemplateId: Sequelize.INTEGER,
+  html5TemplateName: Sequelize.STRING,
+  html5BackgroundName: Sequelize.STRING,
+  html5OnPollClosing: Sequelize.STRING,
+  html5WidgetVoting: Sequelize.BOOLEAN,
+  html5StoryLinkURL: Sequelize.STRING,
+  html5StoryLinkText: Sequelize.STRING,
+  html5StoryLinkImage: Sequelize.STRING,
   twitterRepost: Sequelize.BOOLEAN,
   textReply: Sequelize.STRING,
 }, {

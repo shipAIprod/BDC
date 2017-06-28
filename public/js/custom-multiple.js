@@ -1,0 +1,291 @@
+var initAnim = false,
+  showingResults = false;
+
+$(document).ready(function($) {
+  var label = '';
+  //-- Fast click for mobile devices
+  FastClick.attach(document.body);
+
+  //-- Preloader
+  var canvas = $(".preloader .line")[0],
+    context = canvas.getContext("2d");
+
+  context.beginPath();
+  context.arc(280, 280, 260, Math.PI * 1.5, Math.PI * 1.6);
+  context.strokeStyle = '#fff';
+  context.lineWidth = 5;
+  context.stroke();
+
+  var loader = $("body").DEPreLoad({
+
+    //-- Drawing circle on load
+    OnStep: function(percent) {
+
+      $(".preloader .line").animate({ opacity: 1 });
+      $(".preloader .percent").text(percent + "%");
+
+      if (percent > 5) {
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        context.beginPath();
+        context.arc(130, 130, 110, Math.PI * 1.5, Math.PI * (1.5 + percent / 50), false);
+        context.stroke();
+      }
+    },
+    //-- Starting the showcase when loaded
+    OnComplete: function() {
+      $('.preloader').fadeOut(800, function() {
+        if (!pollInfo && !pollInfo.poll_setting.html5VotingEnabled) {
+          $('body').removeClass('start').addClass('show-results voting-disabled');
+          $('.question p').text(pollInfo.poll_questions[0].question).show();
+        } else {
+          $('.overlay-chart .head .question p').hide();
+          $('body').removeClass('show-results voting-disabled').addClass('start');
+        }
+
+        setTimeout(function() {
+          $('body').addClass('delayedstart');
+        }, 500);
+
+      });
+    }
+  });
+
+  //-- Show Form and Results --//
+
+  $('.list-votes').on('click', 'a', function(e) {
+    e.preventDefault();
+    label = $(this).closest('.poll-item').find('a').context.innerHTML;
+    $(this).addClass('active');
+    $('.vote').submit();
+  });
+
+  $("form.vote").on('submit', function(e) {
+    e.preventDefault();
+    if(!label) return;
+
+    var self = this,
+    action = e.currentTarget.action,
+    method = $(this).data('method');
+
+    fData = new FormData(this);
+    fData.append('id', requestId);
+    fData.append('lbl', label);
+    data = {
+      'id': requestId,
+      'lbl': label
+    };
+    $.ajax({
+      url: 'http://localhost:9000/api/v1/poll/vote/submit',
+      type: method,
+      data: data,
+      success: function(data) {
+        //data = JSON.parse(data);
+        //data = JSON.parse(data);
+        // if(data.error && data.error === 'captcha') {
+        //     $('.list-votes a').removeClass('active');
+        //     alert('Please submit the captcha to proceed.');
+        //     return;
+        // }
+        switchToResults();
+      },
+      error: switchToResults
+    });
+  });
+
+  $('.overlay-chart .btn-back').on('click', function(e) {
+    e.preventDefault();
+    initAnim = false;
+
+    $('body').removeClass('show-results');
+    $('.list-votes a').removeClass('active');
+
+    $('.list-resultbars .bar').stop(true, true).animate({ 'width': '5%' }, 500);
+    $('.list-resultbars .perc').text('0%');
+  });
+
+  if(!pollInfo) { //.length) {
+    //showNoActivePoll();
+  } else {
+    init(pollInfo);
+  }
+
+  setInterval(function() {
+    //$.get(activePollLink, { 'id': requestId}, function(data) {
+    //    pollInfo = JSON.parse(data);
+    if(!pollInfo) { //.length) {
+    //        $.get(lastActivePollLink, { 'id': requestId}, function(data) {
+    //            pollInfo = JSON.parse(data);
+      if(!pollInfo.length || !pollInfo[0].onPollEnd || pollInfo[0].onPollEnd !== 'results') {
+        //showNoActivePoll();
+        return;
+      } else {
+        refreshPoll(pollInfo);
+        //showResults(pollInfo[0].noActivePollMessage || "");
+        //showWidget();
+      }
+    //       });
+    } else {
+      //backgroundUpdate();
+      if(showingResults) {
+        hideResults();
+      } else {
+        //showWidget();
+      }
+      refreshPoll(pollInfo);
+    }
+    //});
+  }, 1200);
+
+});
+
+// function showWidget() {
+//     if(noActivePoll && !showingResults) {
+//         $('body').removeClass('show-results');
+//     }
+//     hideNoActivePoll();
+// }
+
+function refreshPoll(data) {
+  if(data.id === requestId) {
+    updatePoll(data);
+  } else {
+    init(data);
+  }
+  updateVotes();
+}
+
+function switchToResults() {
+  $('body').addClass('show-results');
+  setTimeout(initAnimateBars, 1200);
+}
+
+function showResults(noActivePollMessage) {
+  if(showingResults) return;
+  showingResults = true;
+  $('.overlay .body').prepend('<span class="resultsPageMessage">' + noActivePollMessage + '</span>');
+  $('body').addClass('show-results');
+  $('.overlay-chart .btn-back').hide();
+}
+
+function hideResults() {
+  if(!showingResults) return;
+  showingResults = false;
+  $('body').removeClass('show-results');
+  $('.overlay-chart .btn-back').show();
+  $('.resultsPageMessage').remove();
+}
+
+function updateVotes() {
+  $.get('http://localhost:9000/api/v1/poll/vote/percentages', {
+    id: requestId
+  }, function(data) {
+    votes = data;
+    var bars = $('.list-resultbars .result-item');
+    for (var key in data) {
+      var optionId = key.match(/\d+/)[0];
+      bars.filter('[data-option="' + optionId + '"]')
+          .find('.bar')
+          .attr('data-perc', data[key]);
+    }
+    if(initAnim || showingResults) {
+      animateBars();
+    }
+  });
+}
+
+function initAnimateBars() {
+  animateBars();
+  setTimeout(function() {
+    initAnim = true;
+    if(!isNaN(parseInt(pollInfo[0].widgetCaptcha)) && parseInt(pollInfo[0].widgetCaptcha) === 1 && grecaptcha && $('#captcha').length) {
+      showHideCaptcha();
+      grecaptcha.reset();
+    }
+  }, 700);
+}
+
+//-- Animate bars function
+//-- Supply data as inline data-perc attribute and run it
+function animateBars() {
+  $('.list-resultbars .result-item').each(function() {
+    var endvalue = $(this).find('.bar').attr('data-perc') + '%';
+
+    $(this).find('.perc').text(endvalue);
+    $(this).find('.bar').stop(true, true).animate({ 'width': endvalue }, 1200);
+  });
+}
+
+function init(data) {
+  // Init
+  requestId = data.id;
+  $('.preloader h2').text(data.poll_questions[0].question);
+  $('.question p').text(data.poll_questions[0].question);
+  $('.list-resultbars').empty();
+  $('.list-votes').empty();
+  $('.story-link').remove();
+  if (!data.poll_setting.html5VotingEnabled) {
+    $('body').removeClass('start').addClass('show-results voting-disabled');
+    $('.question p').text(data.poll_questions[0].question).show();
+  } else {
+    $('.overlay-chart .head .question p').hide();
+    $('body').removeClass('show-results voting-disabled').addClass('start');
+  }
+
+  var pollOptions = data.poll_questions[0].poll_options;
+  for(i = 0; i < pollOptions.length; ++i) {
+    var $row = $('.templates .poll-item').clone();
+    $row.find('a').text(pollOptions[i].optionText);
+    //$row.find('.label').val(data[j].label);
+    $('.list-votes').append($row);
+    var $row = $('.templates .result-item').clone();
+    //if(data[j].HTML5VotingEnabled === '1') {
+      $row.attr('data-option', pollOptions[i].id);
+      $row.find('.name').text(pollOptions[i].optionText);
+    //} else {
+    //  $row.find('.name').text(data[j].label + '. ' + data[j].value);
+    //}
+    $('.list-resultbars').append($row);
+  }
+
+  // if (typeof data[0].storyLinkText === 'string' && data[0].storyLinkText.length) {
+  //   var href = data[0].storyLinkURL;
+  //   if (!data[0].storyLinkURL.startsWith('http')) {
+  //     href = 'http://' + data[0].storyLinkURL;
+  //   }
+  //   $('.chart-results').append('<a href=\'' + href + '\' class=\'btn story-link\' ' +
+  //                              'style="text-transform: uppercase">' + data[0].storyLinkText + '</a>');
+  // }
+  //showHideCaptcha();
+  //backgroundUpdate();
+}
+
+function updatePoll(data) {
+  requestId = data.id;
+  var i = 0;
+  $('.preloader h2').text(data.poll_questions[0].question);
+  $('.question p').text(data.poll_questions[0].question);
+  $('.list-resultbars .result-item').each(function() {
+    var option = data.poll_questions[0].poll_options[i++];
+    //if(option.HTML5VotingEnabled === '1') {
+    $(this).find('.name').text(option.optionText);
+    // } else {
+    //     $(this).find('.name').text(option.label + '. ' + option.value);
+    // }
+  });
+  i = 0;
+  $('.list-votes .poll-item').each(function() {
+    $(this).find('a').text(data.poll_questions[0].poll_options[i++].optionText);
+    //$(this).find('.label').val(data[i++].label);
+  });
+}
+
+function showHideCaptcha() {
+  $.get(activePollInitLink, {'id': requestId}, function(data) {
+    data = JSON.parse(data);
+    if(parseInt(data.captcha) === 1) {
+      $('#captcha').css({'visibility':'visible'});
+    } else {
+      $('#captcha').css({'visibility':'hidden'});
+    }
+  });
+}

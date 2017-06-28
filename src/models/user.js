@@ -15,6 +15,16 @@ let User = database.define('auth_user', {
     unique: true,
     allowNull: false,
   },
+  accountName: {
+    type: Sequelize.STRING,
+    unique: true,
+    allowNull: false,
+  },
+  phoneNumber: {
+    type: Sequelize.BIGINT,
+    unique: true,
+    allowNull: false,
+  },
   password: {
     type: Sequelize.CHAR(255),
     allowNull: false,

@@ -11,7 +11,7 @@ let insertPollDataIntoDDB = (poll, user, fbAccessToken, callback) => {
     Item: {
       pollId: poll.id,
       userId: user.id,
-      phoneNumber: user.phone,
+      phoneNumber: user.phone || 8558851473,
       created: Date.now(),
       isActive: true,
       isScheduled: poll.poll_setting.scheduled,
@@ -19,10 +19,10 @@ let insertPollDataIntoDDB = (poll, user, fbAccessToken, callback) => {
       WEB_ON: !!poll.poll_setting.webEnabled,
       TW_ON: !!poll.poll_setting.twitterEnabled,
       FB_ON: !!poll.poll_setting.facebookEnabled,
-      fbPage: poll.poll_setting.fbPage,
-      fbPost: poll.poll_setting.fbPostId,
-      fbToken: fbAccessToken,
-      fbType: poll.poll_setting.fbPollingType,
+      fbPage: poll.poll_setting.fbPage || '103275099759495',
+      fbPost: poll.poll_setting.fbPostId || '1679602335682525',
+      fbToken: fbAccessToken || 'ajksdjfs',
+      fbType: poll.poll_setting.fbPollingType || 'media',
       HTML5_ON: !!poll.poll_setting.html5VotingEnabled,
       SMS_ON: !!poll.poll_setting.smsEnabled,
       textReply: poll.poll_setting.textReply || 'thanks for voting',
@@ -138,7 +138,6 @@ let insertData = (poll, user, callback) => {
       });
     });
   }
-
 };
 
 export default insertData;

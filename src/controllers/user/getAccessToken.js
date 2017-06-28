@@ -13,5 +13,7 @@ export default (userId , mediumId, callback)=> {
     if (mediumData && mediumData.token) {
       callback(mediumData.token);
     }
+  }).catch(err => {
+    console.log(err);
   });
 }
