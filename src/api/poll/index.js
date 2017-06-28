@@ -4,15 +4,18 @@ import createPoll from './create';
 import details from './details';
 import analytics from './analytics';
 import pollList from './list';
+import getVotePercentages from './votePercentages';
+import submitVote from './submitVote';
 
 const router = express.Router();
 
 router.post('/', createPoll());
 
-router.get('/details/:id', details);
 router.get('/analytics/:id', analytics);
 router.get('/list', pollList);
+router.get('/vote/percentages', getVotePercentages);
+router.post('/vote/submit', submitVote);
+router.get('/details/:id', details);
 
-// router.post('/', controller.create);
 
 module.exports = router;
