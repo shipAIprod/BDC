@@ -14,6 +14,3 @@ module.exports = {
     expires: '4h',
   },
 };
-
-'mysql://'+process.env.DATABASE_USER+':'+process.env.DATABASE_PASSWORD+'@'+process.env.DATABASE_URL+'/'+process.env.DATABASE_NAME,
-excitem excitem:3306
