@@ -18,6 +18,7 @@ router.get('/vote/percentages', getVotePercentages);
 router.post('/vote/submit', submitVote);
 router.get('/details/:id', details);
 router.put('/stop', update.stop);
+router.put('/activate', update.activate);
 router.delete('/', update.remove);
 
 module.exports = router;
