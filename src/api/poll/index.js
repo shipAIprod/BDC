@@ -6,6 +6,7 @@ import analytics from './analytics';
 import pollList from './list';
 import getVotePercentages from './votePercentages';
 import submitVote from './submitVote';
+import update from './update';
 
 const router = express.Router();
 
@@ -16,6 +17,8 @@ router.get('/list', pollList);
 router.get('/vote/percentages', getVotePercentages);
 router.post('/vote/submit', submitVote);
 router.get('/details/:id', details);
+router.put('/stop', update.stop);
+
 
 
 module.exports = router;

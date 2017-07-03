@@ -30,7 +30,7 @@ let insertPollQuestion = (data, callback) => {
 let insertPollSettings = (data, callback) => {
   let pollId = data.pollId,
     sources = data.sources,
-    html5 = data.html,
+    html5 = data.HTML5 || {},
     textReply = data.textReply;
   PollSetting.build({
     pollId: pollId,
