@@ -23,6 +23,7 @@ export function activePollResultPage(req, res, next) {
       res.render(poll_setting.dataValues.html5TemplateName, {
         pollInfo: JSON.stringify(pollInfo),
         activePoll: getActivePollByAccount,
+        basePath: process.env.HTTP_ROOT
       });
     });
   });
