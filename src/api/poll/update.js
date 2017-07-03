@@ -62,7 +62,7 @@ let activate = (req, res) => {
 
   getActivePoll(userId, poll => {
     if (poll) {
-      return res.status(400).json({ error: 'You already have active poll, please stop it and try to activate this again'});
+      return res.status(400).json({ error: 'You already have an active poll, please stop it and try to activate this again'});
     }
 
     update.updateByKeyValues(pollId, userId, ['isActive'], [true],
