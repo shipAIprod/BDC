@@ -21,7 +21,7 @@ module.exports = {
             DATABASE_NAME: 'ballot_staging',
             DATABASE_USER: 'excitem',
             DATABASE_PASSWORD: 'mIRKXwmw?4PUA#&c',
-            HTTP_ROOT: '/s',
+            HTTP_ROOT: 'https://pollqa.excitem.com/s',
         },
         instances: 1,
         exec_mode: "cluster"
