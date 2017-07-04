@@ -23,7 +23,7 @@ let User = database.define('auth_user', {
   phoneNumber: {
     type: Sequelize.BIGINT,
     unique: true,
-    allowNull: false,
+    allowNull: true,
   },
   password: {
     type: Sequelize.CHAR(255),

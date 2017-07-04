@@ -1,7 +1,20 @@
 import createPoll from '../../controllers/poll/create';
 import insertDataIntoDDB from '../../modules/insertPolIntoDDB';
 import getPollById from '../../modules/getPollById';
-import createFBPoll from '../../controllers/facebook/createPoll'
+import createFBPoll from '../../controllers/facebook/createPoll';
+import getActivePoll from '../../controllers/poll/getActive';
+
+let checkIfActivePollExist = (req, res, next) => {
+  let userId = req.user.id;
+  getActivePoll(userId, poll => {
+    if (poll) {
+      return res.status(400).json({ error: 'You already have an active poll, please stop it and try to launch this again'});
+    }
+    next();
+
+  });
+
+};
 
 let createPollInMedias = (req, res, next) => {
   if(!req.body.sources || !Object.keys(req.body.sources).length) {
@@ -52,5 +65,5 @@ let insertIntoDDB = (req, res) => {
 };
 
 export default function() {
-  return [createPollInMedias, insertIntoRDS, insertIntoDDB]
+  return [checkIfActivePollExist, createPollInMedias, insertIntoRDS, insertIntoDDB]
 };
