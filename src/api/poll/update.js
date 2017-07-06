@@ -37,7 +37,7 @@ let remove = (req, res) => {
   let userId = req.user.id;
   console.log(req.query);
 
-  update.updateByKeyValues(pollId, userId, ['isDeleted'], [true],
+  update.updateByKeyValues(pollId, userId, ['isDeleted', isActive], [true, false],
     () => {
       removePollDDB(pollId, () => {
         res.send();
@@ -59,17 +59,12 @@ let remove = (req, res) => {
 let activate = (req, res) => {
   let pollId = req.body.pollId;
   let userId = req.user.id;
-
-  getActivePoll(userId, poll => {
-    if (poll) {
-      return res.status(400).json({ error: 'You already have an active poll, please stop it and try to activate this again'});
-    }
-
+  let doActivate = (stoppedPollId) => {
     update.updateByKeyValues(pollId, userId, ['isActive'], [true],
       () => {
         getPollById(req.body.pollId, req.user.id, poll => {
           insertDataIntoDDB(poll, req.user, () => {
-            res.send({});
+            res.send({stoppedPollId});
           });
         }, () => {
           return res.status(400).json({ error: 'data was not removed from DDB'});
@@ -78,6 +73,24 @@ let activate = (req, res) => {
       }, (error) => {
         return res.status(400).json({ error});
       });
+  };
+
+  getActivePoll(userId, poll => {
+    if (poll) {
+      update.updateByKeyValues(poll.id, userId, ['isActive'], [false],
+        () => {
+          removePollDDB(poll.id, () => {
+            doActivate(poll.id);
+          }, () => {
+            return res.status(400).json({ error: 'data was not removed from DDB'});
+          });
+        }, (error) => {
+          return res.status(400).json({ error});
+        });
+    } else {
+      doActivate();
+    }
+
   });
 
 
