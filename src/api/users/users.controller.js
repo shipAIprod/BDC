@@ -26,11 +26,25 @@ export function me(req, res) {
  * @return {User}   User model
  */
 export function create(req, res, next) {
+  const maxPasswordCharCount = 8
+  if (req.body.password.length < 8) {
+    const message = 'The password length should be at least ' + maxPasswordCharCount + ' characters';
+    next(new BadRequestError(message));
+  }
+
   User.create(req.body)
     .then(() => res.status(204).end())
     .catch((err) => {
       if (err instanceof UniqueConstraintError) {
-        const message = 'User with the specified email already exists';
+        let message = '';
+        let fieldName = err.errors[0] && err.errors[0].path;
+        if (fieldName === 'email') {
+          message = 'User with the specified email already exists';
+        } else if (fieldName === 'accountName') {
+          message = 'User with the specified account name exists';
+        } else if (fieldName === 'phoneNumber') {
+          message = 'User with the specified phone number exists';
+        }
         next(new BadRequestError(message));
       } else {
         next(err);
