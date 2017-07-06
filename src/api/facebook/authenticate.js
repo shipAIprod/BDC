@@ -14,8 +14,8 @@ let getState = (req, res) => {
     .then(media_tokens => {
       let now = new Date();
       let media_token = media_tokens[0];
-      if(media_token && media_token.token && media_token.expiryDate
-        && media_token.expiryDate - now > 7*24*60*60*1000) {
+      if(media_token && media_token.token && (!media_token.expiryDate
+        || media_token.expiryDate - now > 7*24*60*60*1000)) {
          res.send({status: true});
       } else {
         let tmpToken = randtoken.generate(16);
@@ -57,10 +57,17 @@ let confirm = (req, res) => {
           if (respBody && respBody.error) {
             console.log("respBody.error.message", respBody.error.message);
           } else if (respBody.access_token){
-            now.setSeconds(now.getSeconds() + respBody.expires_in);
+            if (respBody.expires_in) {
+              now.setSeconds(now.getSeconds() + respBody.expires_in);
+            } else {
+              now = null;
+            }
+
             mediumToken.updateAttributes({
               token: respBody.access_token,
               expiryDate: now,
+            }).then(()=> {
+              res.send();
             })
           }
         });
