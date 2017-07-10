@@ -37,7 +37,7 @@ let remove = (req, res) => {
   let userId = req.user.id;
   console.log(req.query);
 
-  update.updateByKeyValues(pollId, userId, ['isDeleted', isActive], [true, false],
+  update.updateByKeyValues(pollId, userId, ['isDeleted', 'isActive'], [true, false],
     () => {
       removePollDDB(pollId, () => {
         res.send();
