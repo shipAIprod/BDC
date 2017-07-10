@@ -10,6 +10,8 @@ export default function(app) {
   router.use('/templates', require('../api/users'));
   router.use('/backgrounds', require('../api/users'));
   router.use('/auth', require('../api/auth'));
+  router.use('/email', require('../api/email'));
+  router.use('/password', require('../api/password'));
   router.use('/poll', require('../api/poll'));
   router.use('/facebook', require('../api/facebook'));
   /* eslint-enable global-require */

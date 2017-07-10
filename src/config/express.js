@@ -26,6 +26,8 @@ export default function(app) {
         {url: /\/users\/?$/ig, methods: ['POST']},
         {url: /\/poll\/vote\/percentages/ig, methods: ['GET']},
         {url: /\/poll\/vote\/submit/ig, methods: ['POST']},
+        {url: /\/password\/\w+\/?$/ig, methods: ['POST']},
+        {url: /\/password\/reset\/?$/ig, methods: ['PUT']},
       ],
     }));
 
