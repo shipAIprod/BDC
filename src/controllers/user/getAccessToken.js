@@ -7,13 +7,16 @@ import MediumToken from '../../models/medium_token';
  * @param mediumId
  * @param callback
  */
-export default (userId , mediumId, callback)=> {
+export default (userId, mediumId, callback) => {
   if (!userId || !mediumId || !callback || typeof callback !== 'function') return;
-  MediumToken.findOne({where: {userId, mediumId}}).then(mediumData => {
+  MediumToken.findOne({where: {userId, mediumId}}).then((mediumData) => {
     if (mediumData && mediumData.token) {
-      callback(mediumData.token);
+      callback(false, mediumData.token);
+    } else {
+      callback(true, null);
     }
-  }).catch(err => {
+  }).catch((err) => {
     console.log(err);
+    callback(true, null);
   });
-}
+};
