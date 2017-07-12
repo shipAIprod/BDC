@@ -3,7 +3,7 @@ import Poll from '../../models/poll';
 import apigClientFactory from 'aws-api-gateway-client';
 import AWS from 'aws-sdk';
 
-const docClient = new AWS.DynamoDB.DocumentClient({region: 'us-east-1'});
+const docClient = new AWS.DynamoDB.DocumentClient({region: process.env.SERVERLESS_REGION});
 
 let optionId;
 let submitVote = (req, res) => {
@@ -26,9 +26,9 @@ let submitVote = (req, res) => {
         if(op.text == req.body.lbl.trim()) {
           optionId = op.id;
   let config = {
-    invokeUrl: 'https://03wetccoy7.execute-api.us-east-1.amazonaws.com',
-    accessKey: 'AKIAITU7HKFBILIGMX2A',
-    secretKey: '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',
+    invokeUrl: process.env.AWS_API_GW_CTRL_API_URL,
+    accessKey: process.env.AWS_API_GW_ACCESS_KEY,
+    secretKey: process.env.AWS_API_GW_ACCESS_SECRET,
   };
   let apigClient = apigClientFactory.newClient(config);
   let params = {};

@@ -13,6 +13,7 @@ export default function(app) {
   router.use('/email', require('../api/email'));
   router.use('/password', require('../api/password'));
   router.use('/poll', require('../api/poll'));
+  router.use('/feedback', require('../api/feedback'));
   router.use('/facebook', require('../api/facebook'));
   /* eslint-enable global-require */
   // set the view engine to ejs

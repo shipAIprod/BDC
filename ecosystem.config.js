@@ -14,6 +14,12 @@ module.exports = {
             twitterAppSecret: 'vxlvlvjWifA95QMantNZNix6NnT2Y05zJRwEOamRrs',
             twitterAuthCallback: 'https://pollqa.excitem.com/api/auth/twitter/complete',
             HTTP_ROOT: '',
+            AWS_ACCESS_KEY: 'AKIAJA3A3IV4IFGVOSQA',
+            AWS_SECRET: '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',
+            AWS_API_GW_ACCESS_KEY: 'AKIAITU7HKFBILIGMX2A',
+            AWS_API_GW_ACCESS_SECRET: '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',
+            AWS_API_GW_CTRL_API_URL: 'https://03wetccoy7.execute-api.us-east-1.amazonaws.com',
+            SERVERLESS_REGION: 'us-east-1',
         },
         env_staging: {
             NODE_ENV: "staging",
