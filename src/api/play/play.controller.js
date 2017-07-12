@@ -3,7 +3,7 @@ import Poll from '../../models/poll';
 import PollSettings from '../../models/poll_settings';
 import getPollById from '../../modules/getPollById';
 import active from '../poll/active';
-import getVotePercentages from '../poll/votePercentages';
+import VotePercentages from '../poll/votePercentages';
 import submitVote from '../poll/submitVote';
 
 
