@@ -115,6 +115,6 @@ export function updateUserPasswordById(req, res, next) {
       where: {id: req.userId}
     }
   ).then(user => {
-    res.status(200).json({success: 'password has been successfully updated'});
+    next();
   });
 }
