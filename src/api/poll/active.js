@@ -47,7 +47,13 @@ let getActivePollByUserId = function(req, res, next) {
   });
 };
 
+let getPollByPollId = (pollId, clb) => {
+  Poll.findOne({where: {id: pollId}})
+  .then(poll => clb(poll));
+};
+
 export default  {
   getActivePollByAccount,
-  getActivePollByUserId
-};
+  getActivePollByUserId,
+  getPollByPollId
+}
