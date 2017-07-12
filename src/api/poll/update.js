@@ -1,6 +1,6 @@
 import update from '../../controllers/poll/update';
 import removePollDDB from '../../controllers/poll/DDB/removePoll';
-import insertDataIntoDDB from '../../modules/insertPolIntoDDB';
+import insertDataIntoDDB from '../../modules/insertPollIntoDDB';
 import getPollById from '../../modules/getPollById';
 import getActivePoll from '../../controllers/poll/getActive';
 
@@ -63,7 +63,10 @@ let activate = (req, res) => {
     update.updateByKeyValues(pollId, userId, ['isActive'], [true],
       () => {
         getPollById(req.body.pollId, req.user.id, poll => {
-          insertDataIntoDDB(poll, req.user, () => {
+          insertDataIntoDDB(poll, req.user, (err) => {
+            if(err) {
+              return res.status(400);
+            }
             res.send({stoppedPollId});
           });
         }, () => {

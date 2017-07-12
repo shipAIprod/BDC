@@ -1,3 +1,4 @@
+import User from '../models/user';
 import connection from '../modules/DDBConnection';
 import getAccessToken from '../controllers/user/getAccessToken'
 /**
@@ -11,7 +12,7 @@ let insertPollDataIntoDDB = (poll, user, fbAccessToken, callback) => {
     Item: {
       pollId: poll.id,
       userId: user.id,
-      phoneNumber: user.phone || 8558851473,
+      phoneNumber: user.phoneNumber || 8558851473,
       created: Date.now(),
       isActive: true,
       isScheduled: poll.poll_setting.scheduled,
@@ -42,16 +43,16 @@ let insertPollDataIntoDDB = (poll, user, fbAccessToken, callback) => {
       id: option.id,
       questionId: option.questionId,
       text: option.optionText,
-    })
+    });
   }
 
   console.log(params);
   connection.put(params, (err, data) => {
-    if (err) {
+    if (err || !data) {
       console.log("error in putting data into Poll table", err);
-    } else {
-      callback();
+      return callback(true);
     }
+    callback(false);
   });
 
 };
@@ -67,11 +68,11 @@ let insertPollIdsIntoDDB = (poll, callback) => {
   };
 
   connection.put(params, (err, data) => {
-    if (err) {
+    if (err || !data) {
       console.log("error in putting data into active-poll-ids table", err);
-    } else if (data) {
-      callback();
+      return callback(true);
     }
+    callback(false);
   });
 
 };
@@ -112,29 +113,55 @@ let insertAnalyticsDataIntoDDB = (poll, callback) => {
   connection.put(paramsSources, (err, data) => {
     if (err) {
       console.log("error in putting data into Analytics_option_source table", err);
+      callback(true);
     } else if (data) {
       // console.log(data);
       console.log('in the successful callback');
-      callback();
+      callback(false);
     }
   });
 
 };
 
+// TODO: Get rid of this hack, and resolve cookie vs token dilemma
+let getUserInfo = (id, cb) => {
+  User.findOne({
+    where: {id: id},
+  }).then(user => {
+    if (user && user.phoneNumber) {
+      cb(false, user);
+    } else {
+      cb(true, null);
+    }
+  }).catch(err => {
+    cb(true, null);
+  });
+};
+
 let insertData = (poll, user, callback) => {
   if (!!poll.poll_setting.facebookEnabled) {
-    getAccessToken(user.id, fbId, fbAccessToken => {
-      insertPollDataIntoDDB(poll, user, fbAccessToken, () => {
-        insertPollIdsIntoDDB(poll, () => {
-          insertAnalyticsDataIntoDDB(poll, callback);
+    getAccessToken(user.id, fbId, (err, fbAccessToken) => {
+      if(err) return callback(true);
+      getUserInfo(user.id, (err, userData) => {
+        if(err) return callback(true);
+        insertPollDataIntoDDB(poll, userData, fbAccessToken, (err) => {
+          if(err) return callback(true);
+          insertPollIdsIntoDDB(poll, (err) => {
+            if(err) return callback(true);
+            insertAnalyticsDataIntoDDB(poll, callback);
+          });
         });
       });
-
     });
   } else {
-    insertPollDataIntoDDB(poll, user, '', () => {
-      insertPollIdsIntoDDB(poll, () => {
-        insertAnalyticsDataIntoDDB(poll, callback);
+    getUserInfo(user.id, (err, userData) => {
+      if(err) return callback(true);
+      insertPollDataIntoDDB(poll, userData, '', (err) => {
+        if(err) return callback(true);
+        insertPollIdsIntoDDB(poll, (err) => {
+          if(err) return callback(true);
+          insertAnalyticsDataIntoDDB(poll, callback);
+        });
       });
     });
   }
