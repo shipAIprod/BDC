@@ -11,7 +11,7 @@ export function getPresentationPage(req, res) {
     pollInfo = poll.dataValues;
     getUserByPollId(pollId, user => {
       getPollById(pollId, poll.dataValues.userId, poll => {
-        res.render(user.accountName, {
+        res.render('presentation', {
             pollInfo: JSON.stringify(poll.dataValues),
             user: JSON.stringify(user.dataValues),
         });
