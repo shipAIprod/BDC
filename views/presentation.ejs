@@ -1,25 +1,22 @@
-
 <!DOCTYPE HTML>
 <html>
+
 <head>
-<meta charset="utf-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-<title>Swift by Excitem</title>
-<meta name="author" content="Target">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<link href="https://fonts.googleapis.com/css?family=Rubik:400,500" rel="stylesheet">
-<link rel="icon" href="favicon.ico" type="image/x-icon" />
-<link rel="stylesheet" href="/static/css/bootstrap.min.css">
-<link rel="stylesheet" href="/static/css/checkbox.css">
-<link rel="stylesheet" href="/static/css/style-landing.css">
+  <base href="<%- basePath %>">
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>Swift by ExciteM</title>
+  <meta name="author" content="Target">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <link href="//fonts.googleapis.com/css?family=Rubik:400,500" rel="stylesheet">
+  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="static/css/bootstrap.min.css">
+  <link rel="stylesheet" href="static/css/checkbox.css">
+  <link rel="stylesheet" href="static/css/style-landing.css">
 </head>
 <body class="presentationmode">
-
-
-
   <!-- Presentation Mode Content -->
   <div class="presentation">
-
     <div class="presentation__head">
       <div class="presentation__vote">
         <ul class="list-inline list-voteoptions">
@@ -51,11 +48,7 @@
         <a href="#" class="btn btn-primary btn--withicon btn-startpoll btn--toggle"><i class="icon-play"></i><span class="normalmode">Start poll</span><span class="altmode">Stop poll</span></a>
       </div>
     </div>
-
-
-
     <div class="presentation__body">
-
       <!--div class="presentation__nav">
         <a href="#" class="btn-prev">
           <i class="icon-arrow"></i>
@@ -66,8 +59,6 @@
           <span class="presentation__label">This is the name of the next poll</span>
         </a>
       </div-->
-
-
       <div class="presentation__theme">
         <p class="theme-light">Light</p>
         <input type="checkbox" class="switch switch--theme" name=" " />
@@ -99,29 +90,24 @@
         <a href="http://www.swiftpolling.com/" target="_blank">www.swiftpolling.com</a>
       </div>
     </div>
-
-
   </div> <!-- End Presentation Mode Content -->
-
 
   <!-- Footer -->
   <footer class="page-footer page-footer--light">
-
     <p class="page-footer__copy">Copyright © 2016 Snooozy Inc. DBA ExciteM. All Rights Reserved.</p>
-
   </footer> <!-- End Footer -->
 
-<script type="text/javascript">
-  var pollInfo = <%- pollInfo %>;
-  var user = <%- user %>;
-</script>
-<script src="http://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
-<script src="https://code.highcharts.com/highcharts.js"></script>
-<script src="/static/js/bootstrap.min.js"></script>
-<script src="/static/js/prefixfree.min.js"></script>
-<script src="/static/js/core.js"></script>
-<script src="/static/js/touch.js"></script>
-<script src="/static/js/checkbox.js"></script>
-<script src="/static/js/custom-presentation.js"></script>
+  <script type="text/javascript">
+    var pollInfo = <%- pollInfo %>;
+    var user = <%- user %>;
+  </script>
+  <script src="//ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
+  <script src="//code.highcharts.com/highcharts.js"></script>
+  <script src="static/js/bootstrap.min.js"></script>
+  <script src="static/js/prefixfree.min.js"></script>
+  <script src="static/js/core.js"></script>
+  <script src="static/js/touch.js"></script>
+  <script src="static/js/checkbox.js"></script>
+  <script src="static/js/custom-presentation.js"></script>
 </body>
 </html>
