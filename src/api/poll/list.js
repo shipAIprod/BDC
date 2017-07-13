@@ -5,14 +5,18 @@ import PollSetting from '../../models/poll_settings'
 import VotePercentages from './votePercentages';
 
 let getPollList = (req, res) => {
+  let offset = req.query.page && parseInt(req.query.page) && parseInt(req.query.page) - 1 || 0;
+  let limit = req.query.limit && parseInt(req.query.limit) || 10;
   Poll.findAll({where: {userId: req.user.id, isDeleted: false},
     order: [['id', 'DESC']],
-    limit: 30, include: [
-    {model: PollQuestion, include: PollOption}, PollSetting
-  ]})
+    limit: limit,
+    offset: offset * limit,
+    include: [
+      {model: PollQuestion, include: PollOption}, PollSetting
+    ]
+  })
     .then(polls => {
       let result;
-
       polls.forEach(poll => {
         let sum = 0;
         poll.id && VotePercentages.getResults(poll.id, data => {

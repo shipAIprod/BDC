@@ -4,6 +4,7 @@ import createPoll from './create';
 import details from './details';
 import analytics from './analytics';
 import pollList from './list';
+import getPollTotalCount from './totalCount';
 import VotePercentages from './votePercentages';
 import submitVote from './submitVote';
 import update from './update';
@@ -15,6 +16,7 @@ router.post('/', createPoll());
 
 router.get('/analytics/:id', analytics);
 router.get('/list', pollList);
+router.get('/total', getPollTotalCount);
 router.get('/vote/percentages', VotePercentages.getVotePercentages);
 router.post('/vote/submit', submitVote);
 router.get('/details/:id', details);
