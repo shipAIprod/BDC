@@ -17,6 +17,7 @@ let getPollList = (req, res) => {
   })
     .then(polls => {
       let result;
+      let counter = 0;
       polls.forEach(poll => {
         let sum = 0;
         poll.id && VotePercentages.getResults(poll.id, data => {
@@ -25,10 +26,13 @@ let getPollList = (req, res) => {
               sum += data.Item[item].Overall;
             }
           }
+          poll.dataValues.voteCount = sum;
+          counter++;
+          if (counter === polls.length) {
+            res.send(polls);
+          }
         });
-        poll.dataValues.voteCount = sum;
       });
-      res.send(polls);
     });
 };
 
