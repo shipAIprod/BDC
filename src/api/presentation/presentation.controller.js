@@ -4,6 +4,13 @@ import poll from '../poll/active';
 import getPollById from '../../modules/getPollById';
 import getUserByPollId from '../users/users.controller';
 
+let normalizeUserData = (user) => {
+  let userData = user;
+  delete userData.dataValues.password;
+  delete userData.dataValues.salt;
+  return userData;
+};
+
 export function getPresentationPage(req, res) {
   let pollId = req.params.id;
   let pollInfo;
@@ -13,8 +20,8 @@ export function getPresentationPage(req, res) {
       getPollById(pollId, poll.dataValues.userId, poll => {
         res.render('presentation', {
             pollInfo: JSON.stringify(poll.dataValues),
-            user: JSON.stringify(user.dataValues),
-            basePath: process.env.HTTP_ROOT,
+            user: JSON.stringify(normalizeUserData(user)),
+            basePath: process.env.API_ROOT,
         });
       });
     });

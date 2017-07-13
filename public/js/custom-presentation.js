@@ -172,7 +172,7 @@ $(document).ready(function($) {
     var pollOptions = pollInfo.poll_questions[0].poll_options;
     var i = 0;
     var colors = ['rgba(229, 57, 53, 0.7)', 'rgba(30, 136, 229, 0.7)', 'rgba(67, 160, 71, 0.7)', 'rgba(230, 81, 0, 0.7)', 'rgba(94, 53, 177, 0.7)', 'rgba(255, 255, 0, 0.7)', 'rgba(0, 151, 167, 0.7)', 'rgba(100, 221, 23, 0.7)', 'rgba(197, 17, 98, 0.7)', 'rgba(48, 79, 254, 0.7)'];
-      $.get('http://localhost:9000/api/v1/poll/vote/percentages', {
+      $.get(apiPath + 'api/v1/poll/vote/percentages', {
         id: pollInfo.id
       }, function(data) {
         votes = data;
@@ -316,7 +316,7 @@ $(document).ready(function($) {
     var pollOptions = pollInfo.poll_questions[0].poll_options;
     var i = 0;
     var colors = ['rgba(229, 57, 53, 0.7)', 'rgba(30, 136, 229, 0.7)', 'rgba(67, 160, 71, 0.7)', 'rgba(230, 81, 0, 0.7)', 'rgba(94, 53, 177, 0.7)', 'rgba(255, 255, 0, 0.7)', 'rgba(0, 151, 167, 0.7)', 'rgba(100, 221, 23, 0.7)', 'rgba(197, 17, 98, 0.7)', 'rgba(48, 79, 254, 0.7)'];
-      $.get('http://localhost:9000/api/v1/poll/vote/percentages', {
+      $.get(apiPath + 'api/v1/poll/vote/percentages', {
         id: pollInfo.id
       }, function(data) {
         votes = data;

@@ -13,7 +13,7 @@ module.exports = {
             twitterAppKey: '51iEIUQZBiTPb6scVqhRyA',
             twitterAppSecret: 'vxlvlvjWifA95QMantNZNix6NnT2Y05zJRwEOamRrs',
             twitterAuthCallback: 'https://pollqa.excitem.com/api/auth/twitter/complete',
-            HTTP_ROOT: '',
+            API_ROOT: 'http://localhost:9000/',
         },
         env_staging: {
             NODE_ENV: "staging",
@@ -21,7 +21,7 @@ module.exports = {
             DATABASE_NAME: 'ballot_staging',
             DATABASE_USER: 'excitem',
             DATABASE_PASSWORD: 'mIRKXwmw?4PUA#&c',
-            HTTP_ROOT: '/s/',
+            API_ROOT: '/s/',
         },
         instances: 1,
         exec_mode: "cluster"
