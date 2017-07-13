@@ -136,6 +136,7 @@ const initPayment = () => {
 
 let initPaymentButton = () => {
   $("#doPayment").on('click', (event) => {
+    event.preventDefault();
     if (selectedPlan.price) {
       handler.open({
         email: userEmail,
