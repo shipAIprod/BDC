@@ -74,6 +74,9 @@ const initPayment = () => {
       $.ajax({
         url: basePath + 'api/v1/registration/changePlan',
         data: JSON.stringify(data),
+        headers: {
+          'Authorization': 'Bearer ' + token
+        },
         dataType:"json",
         contentType: "application/json; charset=utf-8",
         success: (data) => {
