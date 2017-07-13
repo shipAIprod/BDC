@@ -4,7 +4,7 @@ let price;
 let selectedPlanId;
 let userEmail;
 const initPlans = () => {
-  $.get('/api/v1/registration/plans', data => {
+  $.get(basePath + '/api/v1/registration/plans', data => {
     console.log(data);
   });
 
@@ -12,7 +12,7 @@ const initPlans = () => {
 
 function getUserByToken (token ){
   $.ajax({
-    url: '/api/v1/users/me',
+    url: basePath + '/api/v1/users/me',
     type: 'GET',
     headers: {
       'Authorization': 'Bearer ' + token
@@ -30,7 +30,7 @@ const initSignUpPage = () => {
   $('#create-user-form').submit(function(event) {
     event.preventDefault();
     $.ajax({
-      url: '/api/v1/registration/createUser',
+      url: basePath + '/api/v1/registration/createUser',
       data: JSON.stringify({
         name: $(event.target).find('[name=accountName]').val(),
         email: $(event.target).find('[name=email]').val(),
@@ -43,7 +43,7 @@ const initSignUpPage = () => {
         if (data && data.token) {
           localStorage.setItem('token', data.token);
         }
-        window.location.href = '/api/v1/registration/signup-payment' + (selectedPlanId ? '?planId=' + selectedPlanId : '');
+        window.location.href = basePath + '/api/v1/registration/signup-payment' + (selectedPlanId ? '?planId=' + selectedPlanId : '');
       },
       type: 'POST'
     });
@@ -56,7 +56,7 @@ const initPayment = () => {
   selectedPlanId = getQueryParam('planId');
   const token = localStorage.getItem('token');
   if (!token) {
-    return location.href = '/api/v1/registration/signup';
+    return location.href = basePath + '/api/v1/registration/signup';
   }
   getUserByToken(token);
 
@@ -72,12 +72,12 @@ const initPayment = () => {
         planId
       };
       $.ajax({
-        url: '/api/v1/registration/changePlan',
+        url: basePath + '/api/v1/registration/changePlan',
         data: JSON.stringify(data),
         dataType:"json",
         contentType: "application/json; charset=utf-8",
         success: (data) => {
-          window.location.href = '/api/v1/registration/signup-success';
+          window.location.href = basePath + '/api/v1/registration/signup-success';
       },
         type: 'PUT'
       });
@@ -95,13 +95,13 @@ const initPayment = () => {
     $('.amount.selected-plan').removeClass('hide');
   }
 
-  $.get('/api/v1/registration/plan' + (selectedPlanId ? '?planId=' + selectedPlanId : '' ), data => {
+  $.get(basePath + '/api/v1/registration/plan' + (selectedPlanId ? '?planId=' + selectedPlanId : '' ), data => {
     console.log(data);
 
   });
 
 
-  $.get('/api/v1/registration/plans', data => {
+  $.get(basePath + '/api/v1/registration/plans', data => {
     console.log(data);
     if (data && data.length && data instanceof Array) {
       let $samplePlan = $('.samle-plan'), $item,
@@ -143,7 +143,7 @@ let initPaymentButton = () => {
         allowRememberMe: false
       });
     } else {
-      window.location.href = '/api/v1/registration/signup-success';
+      window.location.href = basePath + '/api/v1/registration/signup-success';
     }
     // console.log(event.target);
   })
