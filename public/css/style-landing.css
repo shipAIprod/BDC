@@ -2092,8 +2092,8 @@ a:hover, a:focus {
 
 @font-face {
   font-family: 'icomoon';
-  src: url("http://www.testniserver.info/v/snooozy/swift/css/../webfonts/icomoon.eot?-nddtoy");
-  src: url("http://www.testniserver.info/v/snooozy/swift/css/../webfonts/icomoon.eot?#iefix-nddtoy") format("embedded-opentype"), url("../webfonts/icomoon.woff?-nddtoy") format("woff"), url("../webfonts/icomoon.ttf?-nddtoy") format("truetype"), url("http://www.testniserver.info/v/snooozy/swift/css/../webfonts/icomoon.svg?-nddtoy#icomoon") format("svg");
+  src: url("../webfonts/icomoon.eot?-nddtoy");
+  src: url("../webfonts/icomoon.eot?#iefix-nddtoy") format("embedded-opentype"), url("../webfonts/icomoon.woff?-nddtoy") format("woff"), url("../webfonts/icomoon.ttf?-nddtoy") format("truetype"), url("../webfonts/icomoon.svg?-nddtoy#icomoon") format("svg");
   font-weight: normal;
   font-style: normal; }
 [class^="icon-"], [class*=" icon-"] {

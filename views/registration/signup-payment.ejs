@@ -96,11 +96,11 @@
                   <div class="plan">
                     <div>
                       <div class="plan__head">
-                        <p>Premium</p>
+                        <p id="plan-name"></p>
                       </div>
                       <div class="plan__price">
-                        <p class="amount"><span>$</span>29</p>
-                        <p class="grey">per unit</p>
+                        <p class="amount selected-plan hide"><span>$</span><span id="selected-plan-price"></span></p>
+                        <p class="grey">per month</p>
                       </div>
                       <div class="plan__body">
                         <ul class="list-unstyled list-planfeats">
@@ -121,7 +121,7 @@
               </div>
 
               <div class="form-group form-group--tight text-center animatedin in stop">
-                <a href="/registration/signup-plans" class="btn-text btn-changeplan" ><strong>Select different plan</strong></a>
+                <a href="#" class="btn-text btn-changeplan" data-toggle="modal" data-target="#modal-selectplan"><strong>Select different plan</strong></a>
               </div>
 
             </div>
@@ -161,7 +161,9 @@
   <div class="modal-dialog modal-dialog--narrow" role="document">
     <div class="modal-content">
       <div class="modal-body">
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true"><i class="icon-x"></i></span></button>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true"><i class="icon-x"></i></span>
+        </button>
 
         <div class="distancer distancer--short"></div>
 
@@ -175,7 +177,7 @@
             <input class="form-control form-control--largetype text-center" type="text" name=" " value="" placeholder="Enter promo code">
           </div>
           <div class="form-group">
-            <a href="#" class="btn btn-green btn-block">Submit</a>
+            <a href="#" class="btn btn-green btn-block" data-dismiss="modal">Submit</a>
           </div>
         </form>
 
@@ -185,6 +187,60 @@
     </div>
   </div>
 </div>
+
+
+<!-- Modal -->
+<div class="modal modal--full" id="modal-selectplan" tabindex="-1" role="dialog" aria-labelledby="Select plan">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-body">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true"><i class="icon-x"></i></span>
+        </button>
+
+
+        <div class="modal__intro">
+          <h3>Get unlimited polls for 30 days</h3>
+          <p>Select from five plans.</p>
+        </div>
+
+        <div class="plans plans--nopadding plans-parent">
+
+
+        </div>
+
+        <div class="plan samle-plan hide">
+          <a href="#">
+            <div class="plan__head">
+              <p clas="plan-name"></p>
+            </div>
+            <div class="plan__price">
+              <p class="amount"><span>$</span><span class="plan-price"></span></p>
+              <p class="grey">per month</p>
+            </div>
+            <div class="plan__body">
+              <ul class="list-unstyled list-planfeats">
+                <li class="list-planfeats__highlight">
+                  <p class="list-planfeats__val" class="plan-response-amount"></p>
+                  <p class="list-planfeats__desc">Responses</p>
+                </li>
+                <li class="list-planfeats__in">SMS & Web Voting</li>
+                <li class="list-planfeats__in">Unlimited polls for 30 days</li>
+                <li class="list-planfeats__out">Event branding</li>
+                <li class="list-planfeats__out">Phone Support</li>
+                <li class="list-planfeats__out">API Access</li>
+              </ul>
+            </div>
+            <div class="plan__foot">
+              <a class="btn btn-green btn-block select-plan" data-dismiss="modal">Select</a>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 
 <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
@@ -200,22 +256,13 @@
 
 
 <script>
+  selectedPlan = <%- JSON.stringify(plan) %>
   initPayment();
 
   //  var stripe = Stripe('pk_test_x92KXQbyZ2QdschTVW8h3NAo');
 
 
 
-
-  $('#doPayment').on('click', () => {
-    handler.open({
-      email: 'some@email.com',
-      name: 'ExciteM Alyve',
-      description: 'Excelent Plan',
-      amount: Math.round(2900),
-      allowRememberMe: false
-    });
-  });
 
 </script>
 </body></html>

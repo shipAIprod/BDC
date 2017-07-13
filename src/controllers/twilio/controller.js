@@ -1,0 +1,43 @@
+let accountSid = 'AC5a150dbb030c2d146da4836404399fce';
+let authToken = 'd3da24755a5d0820cc7fce5f64eb641c';
+import twilio from 'twilio';
+
+
+let client = new twilio(accountSid, authToken);
+
+const getPhoneNumbersByAreCode = (areaCode, clb) => {
+  client.availablePhoneNumbers('US').local.list({
+    areaCode: areaCode
+  }, function(err, data) {
+    console.log(data);
+    let list = [];
+    if (data.length) {
+      for (let i = 0; i < data.length; i++) {
+        list.push({
+          number: data[i].phoneNumber,
+          friendlyName: data[i].friendlyName,
+        })
+      }
+    }
+
+    clb(list);
+
+  });
+};
+
+const buyPhoneNumber = (phoneNumber, clb) => {
+  client.incomingPhoneNumbers.create({
+    friendlyName: "Testing data",
+    // voiceUrl: "http://demo.twilio.com/docs/voice.xml",
+    phoneNumber: phoneNumber,
+    // voiceMethod: "GET"
+  }, function(err, number) {
+    clb(number);
+    console.log(number);
+  });
+};
+
+export default {
+  getPhoneNumbersByAreCode,
+  buyPhoneNumber
+};

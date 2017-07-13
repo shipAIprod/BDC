@@ -12,13 +12,14 @@ export default function(app) {
   router.use('/auth', require('../api/auth'));
   router.use('/poll', require('../api/poll'));
   router.use('/facebook', require('../api/facebook'));
+  router.use('/registration', require('../api/registration'));
   /* eslint-enable global-require */
   // set the view engine to ejs
   app.set('view engine', 'ejs');
   app.use('/api/v1', router);
   app.use('/static', express.static('public'));
   app.use('/play', require('../api/play'));
-  app.use('/registration', require('../api/registration'));
+  app.use('/plan', require('../api/plan'));
 
   app.route('/*')
     .get((req, res) => {

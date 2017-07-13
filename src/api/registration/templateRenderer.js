@@ -1,3 +1,5 @@
+import controller from './controller';
+import twilioController from '../../controllers/twilio/controller'
 
 let renderSignUpTemplate = (req, res) => {
   res.render('registration/signup', {
@@ -12,8 +14,16 @@ let renderPlansPage = (req, res) => {
 };
 
 let renderPaymentPage = (req, res) => {
-  res.render('registration/signup-payment', {
+  controller.getPlan(req.query.planId, plan => {
+    if (plan) {
+      res.render('registration/signup-payment', {
+        plan
+      });
+    } else {
+      res.status(400).json({ error: 'error when getting this page, please try again'});
+    }
   });
+
 };
 
 let renderSuccessPage = (req, res) => {
@@ -22,8 +32,12 @@ let renderSuccessPage = (req, res) => {
 };
 
 let renderOnBoardingPage = (req, res) => {
-  res.render('registration/signup-onboarding', {
+  twilioController.getPhoneNumbersByAreCode(null, (phoneList) => {
+    res.render('registration/signup-onboarding', {
+      phoneList
+    });
   });
+
 };
 
 export default {

@@ -7,11 +7,11 @@ let Plan = database.define('plan', {
     allowNull: false,
   },
   externalId: {
-    type: Sequelize.BOOLEAN,
+    type: Sequelize.STRING,
     allowNull: true
   },
   price: {
-    type: Sequelize.BOOLEAN,
+    type: Sequelize.INTEGER,
     allowNull: false,
   },
   featureList: {

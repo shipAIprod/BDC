@@ -26,14 +26,16 @@ export function me(req, res) {
  * @return {User}   User model
  */
 export function create(req, res, next) {
-  const maxPasswordCharCount = 8
+  const maxPasswordCharCount = 8;
   if (req.body.password.length < 8) {
     const message = 'The password length should be at least ' + maxPasswordCharCount + ' characters';
     next(new BadRequestError(message));
   }
 
   User.create(req.body)
-    .then(() => res.status(204).end())
+    .then(() => {
+      next()
+    })
     .catch((err) => {
       if (err instanceof UniqueConstraintError) {
         let message = '';

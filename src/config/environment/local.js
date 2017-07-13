@@ -13,4 +13,7 @@ module.exports = {
     secret: 'secret',
     expires: '1y',
   },
+  twilioSID: 'AC5a150dbb030c2d146da4836404399fce',
+  twilioToken: 'd3da24755a5d0820cc7fce5f64eb641c',
+  stripeSecretKey: 'sk_test_GbCK3jYIUQe5uAXZBhdeOarW',
 };

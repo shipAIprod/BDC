@@ -69,162 +69,163 @@
           <div class="onboarding">
 
 
-            <div class="onboarding__steps owl-carousel owl-theme onboarding-active" style="opacity: 1; display: block;">
+            <div class="onboarding__steps">
 
               <!-- Step 1 -->
-              <div class="owl-wrapper-outer"><div class="owl-wrapper" style="width: 11400px; left: 0px; display: block; transition: all 0ms ease; transform: translate3d(0px, 0px, 0px);"><div class="owl-item" style="width: 1140px;"><div class="onboarding__step">
+              <div class="onboarding__step">
 
-                      <div class="onboarding__inner">
+                <div class="onboarding__inner">
 
-                        <div class="onboarding__intro">
-                          <p>Hello, George</p>
-                        </div>
+                  <div class="onboarding__intro">
+                    <p>Hello, <span id="user-name"></span></p>
+                  </div>
 
-                        <div class="form-group">
-                          <p>Here is a number we picked for you:</p>
-                        </div>
+                  <div class="form-group">
+                    <p>Here is a number we picked for you:</p>
+                  </div>
 
-                        <div class="form-group nomargin">
-                          <div class="onboarding__number">
-                            <p>415-600-9090</p>
-                          </div>
-                        </div>
-                        <div class="onboarding__changenumber">
-                          <a href="#" class="btn-text btn-text--blue btn-changenumber" data-toggle="modal" data-target="#modal-changenumber">Change number</a>
-                        </div>
-
-
-                        <div class="onboarding__foot text-center">
-                          <a href="#" class="btn btn-green btn--withendicon btn-next btn-block">Next<i class="icon-arrow"></i></a>
-                        </div>
-
-                      </div>
-
-                    </div></div><div class="owl-item" style="width: 1140px;"><div class="onboarding__step">
-
-                      <div class="onboarding__inner">
-
-                        <div class="distancer distancer--short"></div>
-
-                        <div class="form-group form-group--tight">
-                          <p>What is the name of your event</p>
-                        </div>
-
-                        <div class="form-group">
-                          <input type="text" class="form-control form-control--largetype text-center" name=" " value="" placeholder="Enter event name">
-                        </div>
-
-                      </div>
-
-                      <div class="onboarding__foot text-center">
-                        <a href="#" class="btn btn-green btn--withendicon btn-next btn-block">Next<i class="icon-arrow"></i></a>
-                      </div>
+                  <div class="form-group nomargin">
+                    <div class="onboarding__number">
+                      <p  id="selected-phone-number"></p>
+                    </div>
+                  </div>
+                  <div class="onboarding__changenumber">
+                    <a href="#" class="btn-text btn-text--blue btn-changenumber" data-toggle="modal" data-target="#modal-changenumber">Change number</a>
+                  </div>
 
 
-                    </div></div><div class="owl-item" style="width: 1140px;"><div class="onboarding__step">
+                  <div class="onboarding__foot text-center">
+                    <a href="#" class="btn btn-green btn--withendicon btn-next btn-block" id="save-selected-number">Next<i class="icon-arrow"></i></a>
+                  </div>
 
-                      <div class="onboarding__inner">
+                </div>
 
-                        <div class="distancer distancer--short"></div>
-
-                        <div class="form-group form-group--tight">
-                          <p>When does your event starts?</p>
-                        </div>
-
-                        <div class="form-group">
-                          <div class="form--prefix form--prefixspec">
-                            <i class="icon-calendar form__picto"></i>
-                            <input type="text" class="form-control form--date form-control--largetype text-center" name=" " value="11/05/2017" placeholder="Pick a date">
-                          </div>
-                        </div>
-
-                      </div>
-
-
-                      <div class="onboarding__foot text-center">
-                        <a href="#" class="btn btn-green btn--withendicon btn-next btn-block">Next<i class="icon-arrow"></i></a>
-                      </div>
-
-                    </div></div><div class="owl-item" style="width: 1140px;"><div class="onboarding__step text-center">
-
-                      <div class="onboarding__inner onboarding__inner--wide">
-
-                        <div class="onboarding__tutorial">
-                          <div class="onboarding__tutorialdesc">
-
-                            <div class="onboarding__intro">
-                              <p>To create a poll:</p>
-                            </div>
-
-                            <ul class="list-unstyled list-numbered list-numbered--large">
-                              <li>Type your question</li>
-                              <li>Add options</li>
-                              <li>Launch</li>
-                            </ul>
-
-                          </div>
-                          <div class="onboarding__tutorialimg">
-                            <img src="/static/img/swift-screenshot-1.jpg" alt="Screenshot 1">
-                          </div>
-                        </div>
-
-                      </div>
-
-                      <div class="onboarding__foot text-center">
-                        <a href="#" class="btn btn-green btn--withendicon btn-next btn-block">Next<i class="icon-arrow"></i></a>
-                      </div>
-
-                    </div></div><div class="owl-item" style="width: 1140px;"><div class="onboarding__step text-center">
-
-                      <div class="onboarding__inner onboarding__inner--wide">
-
-                        <div class="onboarding__tutorial">
-                          <div class="onboarding__tutorialdesc">
-
-                            <div class="onboarding__intro">
-                              <p>To present:</p>
-                            </div>
-
-                            <ul class="list-unstyled list-numbered list-numbered--large">
-                              <li>Click "Presentation view" after launching your poll</li>
-                              <li>You can choose between two chart types</li>
-                              <li>Switch between light and dark theme</li>
-                            </ul>
-
-                          </div>
-                          <div class="onboarding__tutorialimg">
-                            <img src="/static/img/swift-screenshot-2.jpg" alt="Screenshot 2">
-                          </div>
-                        </div>
-
-                      </div>
-
-                      <div class="onboarding__foot text-center">
-                        <a href="#" class="btn btn-green btn-block">Create your first poll</a>
-                      </div>
-
-                    </div></div></div></div> <!-- End Step 1 -->
+              </div> <!-- End Step 1 -->
 
 
               <!-- Step 2 -->
-              <!-- End Step 2 -->
+              <div class="onboarding__step">
+
+                <div class="onboarding__inner">
+
+                  <div class="distancer distancer--short"></div>
+
+                  <div class="form-group form-group--tight">
+                    <p>What is the name of your event</p>
+                  </div>
+
+                  <div class="form-group">
+                    <input type="text" class="form-control form-control--largetype text-center"
+                           name=" " value="" id="account-name" placeholder="Enter event name" />
+                  </div>
+
+                </div>
+
+                <div class="onboarding__foot text-center">
+                  <a href="#" class="btn btn-green btn--withendicon btn-next btn-block" id="select-event-name">Next<i class="icon-arrow"></i></a>
+                </div>
+
+
+              </div> <!-- End Step 2 -->
 
 
 
               <!-- Step 3 -->
-              <!-- End Step 3 -->
+              <div class="onboarding__step">
+
+                <div class="onboarding__inner">
+
+                  <div class="distancer distancer--short"></div>
+
+                  <div class="form-group form-group--tight">
+                    <p>When does your event starts?</p>
+                  </div>
+
+                  <div class="form-group">
+                    <div class="form--prefix form--prefixspec">
+                      <i class="icon-calendar form__picto"></i>
+                      <input type="text" class="form-control form--date form-control--largetype text-center" name=" " value="11/05/2017" placeholder="Pick a date" />
+                    </div>
+                  </div>
+
+                </div>
+
+
+                <div class="onboarding__foot text-center">
+                  <a href="#" class="btn btn-green btn--withendicon btn-next btn-block">Next<i class="icon-arrow"></i></a>
+                </div>
+
+              </div> <!-- End Step 3 -->
 
 
 
               <!-- Step 4 -->
-              <!-- End Step 4 -->
+              <div class="onboarding__step text-center">
+
+                <div class="onboarding__inner onboarding__inner--wide">
+
+                  <div class="onboarding__tutorial">
+                    <div class="onboarding__tutorialdesc">
+
+                      <div class="onboarding__intro">
+                        <p>To create a poll:</p>
+                      </div>
+
+                      <ul class="list-unstyled list-numbered list-numbered--large">
+                        <li>Type your question</li>
+                        <li>Add options</li>
+                        <li>Launch</li>
+                      </ul>
+
+                    </div>
+                    <div class="onboarding__tutorialimg">
+                      <img src="/static/img/swift-screenshot-1.jpg" alt="Screenshot 1"/>
+                    </div>
+                  </div>
+
+                </div>
+
+                <div class="onboarding__foot text-center">
+                  <a href="#" class="btn btn-green btn--withendicon btn-next btn-block">Next<i class="icon-arrow"></i></a>
+                </div>
+
+              </div> <!-- End Step 4 -->
 
 
               <!-- Step 5 -->
-              <!-- End Step 5 -->
+              <div class="onboarding__step text-center">
+
+                <div class="onboarding__inner onboarding__inner--wide">
+
+                  <div class="onboarding__tutorial">
+                    <div class="onboarding__tutorialdesc">
+
+                      <div class="onboarding__intro">
+                        <p>To present:</p>
+                      </div>
+
+                      <ul class="list-unstyled list-numbered list-numbered--large">
+                        <li>Click "Presentation view" after launching your poll</li>
+                        <li>You can choose between two chart types</li>
+                        <li>Switch between light and dark theme</li>
+                      </ul>
+
+                    </div>
+                    <div class="onboarding__tutorialimg">
+                      <img src="/static/img/swift-screenshot-2.jpg" alt="Screenshot 2"/>
+                    </div>
+                  </div>
+
+                </div>
+
+                <div class="onboarding__foot text-center">
+                  <a href="http://local.excitem.com:8080/poll/create" class="btn btn-green btn-block">Create your first poll</a>
+                </div>
+
+              </div> <!-- End Step 5 -->
 
 
-              <div class="owl-controls clickable"><div class="owl-pagination"><div class="owl-page active"><span class=""></span></div><div class="owl-page"><span class=""></span></div><div class="owl-page"><span class=""></span></div><div class="owl-page"><span class=""></span></div><div class="owl-page"><span class=""></span></div></div></div></div>
+            </div>
 
             <!--
             <ul class="list-inline list-steps">
@@ -258,17 +259,6 @@
 
 </main> <!-- End Content Block -->
 
-
-<!-- Footer -->
-<!--
-<footer class="page-footer page-footer--light">
-
-  <p class="page-footer__copy">Copyright © 2016 Snooozy Inc. DBA ExciteM. All Rights Reserved.</p>
-
-</footer> --. <!-- End Footer -->
-
-
-
 <!-- Modal -->
 <div class="modal fade" id="modal-changenumber" tabindex="-1" role="dialog" aria-labelledby="Change phone number">
   <div class="modal-dialog modal-dialog--narrow" role="document">
@@ -276,49 +266,28 @@
       <div class="modal-body">
         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true"><i class="icon-x"></i></span></button>
 
-        <form class="form form--narrow">
+        <div class="form form--narrow">
 
           <div class="modal__intro modal__intro--tight">
             <p class="grey">To change the phone number <br>please enter an area code</p>
           </div>
 
           <div class="form-group form-group--withbutton">
-            <input class="form-control form-control--largetype text-center" type="text" name=" " value="" placeholder="i.e. 124">
-            <button type="submit" class="btn btn-default">Show numbers</button>
+            <input class="form-control form-control--largetype text-center" id="area-code-value" type="text" name=" " value="" placeholder="i.e. 124">
+            <button class="btn btn-default" id="show-numbers-button">Show numbers</button>
           </div>
 
           <div class="modal__intro modal__intro--tight">
             <p class="nomargin">Please choose a number</p>
           </div>
 
-          <ul class="list-unstyled list-items list-items--withconfirm">
-            <li>
-              <a href="#">415-600-9091</a>
-            </li>
-            <li>
-              <a href="#">415-600-0000</a>
-            </li>
-            <li>
-              <a href="#">415-600-1111</a>
-            </li>
-            <li>
-              <a href="#">415-600-9010</a>
-            </li>
-            <li>
-              <a href="#">415-600-7640</a>
-            </li>
-            <li>
-              <a href="#">415-600-1032</a>
-            </li>
-            <li>
-              <a href="#">415-600-2300</a>
-            </li>
-          </ul>
+            <ul class="list-unstyled list-items list-items--withconfirm" id="phone-list">
+            </ul>
 
           <div class="form-group">
-            <a href="#" class="btn btn-green btn-block">Select</a>
+            <a href='#' class="btn btn-green btn-block" data-dismiss="modal" id="select-phone-number">Select</a>
           </div>
-        </form>
+        </div>
 
       </div>
     </div>
@@ -326,10 +295,18 @@
 </div>
 
 
+
+
 <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
-<script src="js/bootstrap.min.js"></script>
-<script src="js/prefixfree.min.js"></script>
-<script src="js/owl.carousel.min.js"></script>
-<script src="js/bootstrap-datepicker.min.js"></script>
-<script src="js/custom-landing.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prefixfree/1.0.7/prefixfree.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/owl-carousel/1.3.3/owl.carousel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.7.1/js/bootstrap-datepicker.min.js"></script>
+<script src="/static/js/custom-landing.js"></script>
+<script src="/static/js/registration/onboarding.js"></script>
+<script>
+  phoneList = <%- JSON.stringify(phoneList) %>
+  initOnboarding();
+</script>
+
 

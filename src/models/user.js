@@ -10,6 +10,9 @@ let User = database.define('auth_user', {
     primaryKey: true,
     autoIncrement: true,
   },
+  name: {
+    type: Sequelize.STRING,
+  },
   email: {
     type: Sequelize.STRING,
     unique: true,
@@ -18,7 +21,7 @@ let User = database.define('auth_user', {
   accountName: {
     type: Sequelize.STRING,
     unique: true,
-    allowNull: false,
+    allowNull: true,
   },
   phoneNumber: {
     type: Sequelize.BIGINT,
@@ -38,6 +41,9 @@ let User = database.define('auth_user', {
     allowNull: false,
     defaultValue: false,
   },
+  planId: {
+    type: Sequelize.INTEGER,
+  }
 }, {
   underscored: true,
   freezeTableName: true,
