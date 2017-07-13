@@ -2,20 +2,36 @@ let handler;
 let planId;
 let price;
 let selectedPlanId;
+let userEmail;
 const initPlans = () => {
-  $.get('/registration/plans', data => {
+  $.get('/api/v1/registration/plans', data => {
     console.log(data);
   });
 
 };
 
 
+function getUserByToken (token ){
+  $.ajax({
+    url: '/api/v1/users/me',
+    type: 'GET',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success(data) {
+      if (data && data.email) {
+        userEmail = data.email;
+      }
+    }
+  });
+}
+
 const initSignUpPage = () => {
   selectedPlanId = getQueryParam('planId');
   $('#create-user-form').submit(function(event) {
     event.preventDefault();
     $.ajax({
-      url: '/registration/createUser',
+      url: '/api/v1/registration/createUser',
       data: JSON.stringify({
         name: $(event.target).find('[name=accountName]').val(),
         email: $(event.target).find('[name=email]').val(),
@@ -28,7 +44,7 @@ const initSignUpPage = () => {
         if (data && data.token) {
           localStorage.setItem('token', data.token);
         }
-        window.location.href = '/registration/signup-payment' + (selectedPlanId ? '?planId=' + selectedPlanId : '');
+        window.location.href = '/api/v1/registration/signup-payment' + (selectedPlanId ? '?planId=' + selectedPlanId : '');
       },
       type: 'POST'
     });
@@ -39,6 +55,13 @@ const initPayment = () => {
   planId = 2;
   price = 200;
   selectedPlanId = getQueryParam('planId');
+  const token = localStorage.getItem('token');
+  if (!token) {
+    return location.href = '/api/v1/registration/signup';
+  }
+  getUserByToken(token);
+
+
   handler = StripeCheckout.configure({
     key: 'pk_test_x92KXQbyZ2QdschTVW8h3NAo',
     name: 'Swift By ExciteM',
@@ -50,12 +73,12 @@ const initPayment = () => {
         planId
       };
       $.ajax({
-        url: '/registration/changePlan',
+        url: '/api/v1/registration/changePlan',
         data: JSON.stringify(data),
         dataType:"json",
         contentType: "application/json; charset=utf-8",
         success: (data) => {
-          window.location.href = '/registration/signup-success';
+          window.location.href = '/api/v1/registration/signup-success';
       },
         type: 'PUT'
       });
@@ -73,13 +96,13 @@ const initPayment = () => {
     $('.amount.selected-plan').removeClass('hide');
   }
 
-  $.get('/registration/plan' + (selectedPlanId ? '?planId=' + selectedPlanId : '' ), data => {
+  $.get('/api/v1/registration/plan' + (selectedPlanId ? '?planId=' + selectedPlanId : '' ), data => {
     console.log(data);
 
   });
 
 
-  $.get('/registration/plans', data => {
+  $.get('/api/v1/registration/plans', data => {
     console.log(data);
     if (data && data.length && data instanceof Array) {
       let $samplePlan = $('.samle-plan'), $item,
@@ -115,7 +138,7 @@ const initPayment = () => {
 let initPaymentButton = () => {
   $("#doPayment").on('click', (event) => {
     handler.open({
-      email: 'some@email.com',
+      email: userEmail,
       // name: 'ExciteM Alyve',
       // description: 'Excelent Plan',
       amount: Math.round(price * 100),
