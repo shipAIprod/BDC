@@ -14,6 +14,7 @@ export function getPresentationPage(req, res) {
         res.render('presentation', {
             pollInfo: JSON.stringify(poll.dataValues),
             user: JSON.stringify(user.dataValues),
+            basePath: process.env.HTTP_ROOT,
         });
       });
     });
