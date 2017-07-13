@@ -21,6 +21,7 @@ export default function(app) {
     .unless({
       path: [
         {url: /\/play\/\w+\/?$/ig, methods: ['GET']},
+        {url: /\/presentation\/poll\/\d+\/?$/ig, methods: ['GET']},
         {url: /\/auth\/?$/ig, methods: ['POST']},
         {url: /^\/static\//ig, methods: ['GET']},
         {url: /\/users\/?$/ig, methods: ['POST']},

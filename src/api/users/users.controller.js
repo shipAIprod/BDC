@@ -1,6 +1,7 @@
 import {UniqueConstraintError} from 'sequelize/lib/errors';
 
 import User from './user.model';
+import Poll from '../../models/poll';
 import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
 import UserWidget from '../../models/user_widget';
@@ -118,3 +119,17 @@ export function updateUserPasswordById(req, res, next) {
     next();
   });
 }
+let getUserByAccountName = (accountName, clb) => {
+  return User.findOne({where: {accountName: accountName}})
+    .then(user => clb(user));
+}
+
+let getUserByPollId = (pollId, clb) => {
+  Poll.findOne({where: {id: pollId}})
+  .then(poll => {
+    User.findOne({where: {userId: poll.userId}})
+    .then(user => clb(user));
+  });
+}
+
+export default getUserByPollId;
