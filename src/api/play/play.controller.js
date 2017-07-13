@@ -2,7 +2,7 @@ import connection from '../../modules/DDBConnection';
 import Poll from '../../models/poll';
 import PollSettings from '../../models/poll_settings';
 import getPollById from '../../modules/getPollById';
-import getActivePollByAccount from '../poll/active';
+import activePoll from '../poll/active';
 import getVotePercentages from '../poll/votePercentages';
 import submitVote from '../poll/submitVote';
 
@@ -17,14 +17,14 @@ let getActivePollTemplate = (pollId, clb) => {
 export function activePollResultPage(req, res, next) {
   let accountName = req.params.accountName;
   let pollInfo;
-  let activePoll = getActivePollByAccount(accountName, poll => {
+  let currentActivePoll = activePoll.getActivePollByAccount(accountName, poll => {
     pollInfo = poll.dataValues;
     let templateName = getActivePollTemplate(pollInfo.id, poll_setting => {
       res.render(poll_setting.dataValues.html5TemplateName, {
         pollInfo: JSON.stringify(pollInfo),
-        activePoll: getActivePollByAccount,
-        basePath: process.env.HTTP_ROOT
+        activePoll: currentActivePOll,
+        basePath: process.env.API_ROOT
       });
     });
   });
-};
+}

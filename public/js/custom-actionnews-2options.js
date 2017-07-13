@@ -77,7 +77,7 @@ $(document).ready(function($) {
           'lbl': label
         };
         $.ajax({
-          url: 'http://localhost:9000/api/v1/poll/vote/submit',
+          url: apiPath + 'api/v1/poll/vote/submit',
           type: method,
           data: data,
           success: function(data) {
@@ -175,7 +175,7 @@ function hideResults() {
 }
 
 function updateVotes() {
-  $.get('http://localhost:9000/api/v1/poll/vote/percentages', {
+  $.get(apiPath + 'api/v1/poll/vote/percentages', {
     id: requestId
   }, function(data) {
     votes = data;

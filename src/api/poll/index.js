@@ -4,9 +4,10 @@ import createPoll from './create';
 import details from './details';
 import analytics from './analytics';
 import pollList from './list';
-import getVotePercentages from './votePercentages';
+import VotePercentages from './votePercentages';
 import submitVote from './submitVote';
 import update from './update';
+import active from './active';
 
 const router = express.Router();
 
@@ -14,11 +15,12 @@ router.post('/', createPoll());
 
 router.get('/analytics/:id', analytics);
 router.get('/list', pollList);
-router.get('/vote/percentages', getVotePercentages);
+router.get('/vote/percentages', VotePercentages.getVotePercentages);
 router.post('/vote/submit', submitVote);
 router.get('/details/:id', details);
 router.put('/stop', update.stop);
 router.put('/activate', update.activate);
+router.get('/active', active.getActivePollByUserId);
 router.delete('/', update.remove);
 
 module.exports = router;

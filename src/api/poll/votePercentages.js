@@ -113,7 +113,11 @@ let getOptionsText = function(pollId, callback) {
     }
   });
 }
+
 let getVotePercentages = (req, res) => {
+  if (!req.query.id) {
+    return res.status(400).json({error: 'Missing parameter'});
+  }
 
   getResults(+req.query.id, (data) => {
     let options = collectAnswers(data);
@@ -122,4 +126,7 @@ let getVotePercentages = (req, res) => {
 };
 
 
-export default getVotePercentages;
+export default {
+  getVotePercentages,
+  getResults,
+};

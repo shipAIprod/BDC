@@ -21,6 +21,7 @@ export default function(app) {
   app.use('/api/v1', router);
   app.use('/static', express.static('public'));
   app.use('/play', require('../api/play'));
+  app.use('/presentation', require('../api/presentation'));
 
   app.route('/*')
     .get((req, res) => {
