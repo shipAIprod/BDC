@@ -16,7 +16,7 @@ router.get('/signup-onboarding', templateRenderer.renderOnBoardingPage);
 router.get('/plans', controller.getPlans);
 // router.get('/plan', controller.getPlan);
 router.get('/check-coupon', controller.checkCoupon);
-// router.put('/changePlan', controller.changePlan);
+router.put('/changePlan', controller.changePlan);
 router.get('/available-phone-numbers', controller.getPhoneNumbers);
 router.put('/changePhoneNumber', controller.updateUser, controller.changePhoneNumber);
 router.put('/changeAccountName', controller.updateUser, (req, res) => {
