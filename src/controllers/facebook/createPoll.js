@@ -3,8 +3,11 @@ import getAccessToken from '../user/getAccessToken';
 const fbId = 1;
 
 let createPoll = (userId, data, callback) => {
-  getAccessToken(userId, fbId, accessToken => {
-
+  getAccessToken(userId, fbId, (err, accessToken) => {
+    if(err) {
+      console.log('dont have the access token');
+      callback(true);
+    }
     let fbPageId = data.FB.page;
     let message = data.question + '? To vote, leave a comment here with a hashtag: ';
     message = encodeURI(message);
@@ -26,12 +29,12 @@ let createPoll = (userId, data, callback) => {
       let respBody = response && response.body && JSON.parse(response.body);
       if (respBody && respBody.error) {
         console.log("respBody.error.message", respBody.error.message);
+        callback(true);
       } else {
-        callback();
+        callback(false);
       }
-
-    })
+    });
   });
 };
 
-export default createPoll()
+export default createPoll();

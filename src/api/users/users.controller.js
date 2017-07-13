@@ -1,12 +1,15 @@
 import {UniqueConstraintError} from 'sequelize/lib/errors';
 
 import User from './user.model';
+import Poll from '../../models/poll';
 import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
 import UserWidget from '../../models/user_widget';
 import Widget from '../../models/widget';
 import Asset from '../../models/asset';
 import {BadRequestError} from '../../lib/errors/http';
+
+const maxPasswordCharCount = 8;
 
 export function index(req, res) {
   return User.findAll()
@@ -26,8 +29,7 @@ export function me(req, res) {
  * @return {User}   User model
  */
 export function create(req, res, next) {
-  const maxPasswordCharCount = 8;
-  if (req.body.password.length < 8) {
+  if (req.body.password.length < maxPasswordCharCount) {
     const message = 'The password length should be at least ' + maxPasswordCharCount + ' characters';
     next(new BadRequestError(message));
   }
@@ -81,3 +83,55 @@ export function getUserWidgetBackgrounds(req, res) {
       res.status(200).json(backgrounds);
     });
 }
+
+export function findUserByEmail(req, res, next) {
+  if (!req.body.email) {
+    res.status(404).json({error: 'User not found', code: 'EMPTY_EMAIL'});
+    return;
+  }
+  return User.findOne({where: {email: req.body.email}})
+     .then(user => {
+       if (!user) {
+         res.status(404).json({error: 'User not found', code: 'NO_USER'});
+         return;
+       }
+       req.user = user;
+       next();
+     });
+}
+
+export function updateUserPasswordById(req, res, next) {
+  if (!req.body.password || !req.userId) {
+    next(new BadRequestError({error: 'missing data'}));
+  }
+
+  if (req.body.password.length < maxPasswordCharCount) {
+    const message = 'The password length should be at least ' + maxPasswordCharCount + ' characters';
+    res.status(400).json({message: message, code: 'SHORT_PASS'});
+    return;
+  }
+
+  User.update(
+    { password: req.body.password },
+    {
+      individualHooks: true,
+      where: {id: req.userId}
+    }
+  ).then(user => {
+    next();
+  });
+}
+let getUserByAccountName = (accountName, clb) => {
+  return User.findOne({where: {accountName: accountName}})
+    .then(user => clb(user));
+}
+
+let getUserByPollId = (pollId, clb) => {
+  Poll.findOne({where: {id: pollId}})
+  .then(poll => {
+    User.findOne({where: {userId: poll.userId}})
+    .then(user => clb(user));
+  });
+}
+
+export default getUserByPollId;

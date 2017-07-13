@@ -21,13 +21,15 @@ export default function(app) {
     .unless({
       path: [
         {url: /\/play\/\w+\/?$/ig, methods: ['GET']},
+        {url: /\/presentation\/poll\/\d+\/?$/ig, methods: ['GET']},
         {url: /\/auth\/?$/ig, methods: ['POST']},
         {url: /^\/static\//ig, methods: ['GET']},
         {url: /\/users\/?$/ig, methods: ['POST']},
         {url: /\/poll\/vote\/percentages/ig, methods: ['GET']},
         {url: /\/poll\/vote\/submit/ig, methods: ['POST']},
         {url: /\/registration/ig, methods: ['GET', 'POST']},
-        {url: /\/plan/ig, methods: ['GET', 'POST']},
+        {url: /\/password\/\w+\/?$/ig, methods: ['POST']},
+        {url: /\/password\/reset\/?$/ig, methods: ['PUT']},
       ],
     }));
 

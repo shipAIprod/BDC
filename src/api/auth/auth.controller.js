@@ -15,5 +15,7 @@ export function login(req, res, next) {
   })(req, res, next);
 }
 
-export function logout() {
+export function logout(req, res) {
+  req.logout();
+  res.json({ status: "success" });
 }

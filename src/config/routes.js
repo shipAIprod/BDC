@@ -10,6 +10,8 @@ export default function(app) {
   router.use('/templates', require('../api/users'));
   router.use('/backgrounds', require('../api/users'));
   router.use('/auth', require('../api/auth'));
+  router.use('/email', require('../api/email'));
+  router.use('/password', require('../api/password'));
   router.use('/poll', require('../api/poll'));
   router.use('/facebook', require('../api/facebook'));
   router.use('/registration', require('../api/registration'));
@@ -19,7 +21,7 @@ export default function(app) {
   app.use('/api/v1', router);
   app.use('/static', express.static('public'));
   app.use('/play', require('../api/play'));
-  app.use('/plan', require('../api/plan'));
+  app.use('/presentation', require('../api/presentation'));
 
   app.route('/*')
     .get((req, res) => {

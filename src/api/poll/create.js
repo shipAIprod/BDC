@@ -1,5 +1,5 @@
 import createPoll from '../../controllers/poll/create';
-import insertDataIntoDDB from '../../modules/insertPolIntoDDB';
+import insertDataIntoDDB from '../../modules/insertPollIntoDDB';
 import getPollById from '../../modules/getPollById';
 import createFBPoll from '../../controllers/facebook/createPoll';
 import getActivePoll from '../../controllers/poll/getActive';
@@ -10,8 +10,7 @@ let checkIfActivePollExist = (req, res, next) => {
   let userId = req.user.id;
   getActivePoll(userId, poll => {
     if (poll) {
-      update.updateByKeyValues(poll.id, userId, ['isActive'], [false],
-        () => {
+      update.updateByKeyValues(poll.id, userId, ['isActive'], [false], () => {
           removePollDDB(poll.id, () => {
             next();
           }, () => {
@@ -31,7 +30,12 @@ let createPollInMedias = (req, res, next) => {
     return res.status(400).json({ error: 'Missing parameter: you should choose at least one source'});
   }
   if(req.body.sources.FB && req.body.FB.type === 'hashtag') {
-    createFBPoll(req.user.id, req.body, next);
+    createFBPoll(req.user.id, req.body, err => {
+      if(err) {
+        return res.status(400);
+      }
+      next();
+    });
     return;
   }
   if (req.body.sources.TW) {
@@ -68,12 +72,18 @@ let insertIntoRDS = (req, res, next) => {
 
 let insertIntoDDB = (req, res) => {
   getPollById(req.body.pollId, req.user.id, poll => {
-    insertDataIntoDDB(poll, req.user, () => {
+    insertDataIntoDDB(poll, req.user, (err) => {
+      if(err) {
+        return res.status(400);
+      }
       res.send({pollId: req.body.pollId});
     });
-  }, () => {});
+  }, () => {
+    // Failed to get poll
+    res.send({pollId: null});
+  });
 };
 
 export default function() {
-  return [checkIfActivePollExist, createPollInMedias, insertIntoRDS, insertIntoDDB]
-};
+  return [checkIfActivePollExist, createPollInMedias, insertIntoRDS, insertIntoDDB];
+}

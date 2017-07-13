@@ -1,0 +1,55 @@
+import { mail as sendGridHelper }  from 'sendgrid';
+import config from '../../config/environment';
+
+let sg = require('sendgrid')(config.SENDGRID_API_KEY);
+
+let sendEmail = function(subject, bodyText, email, cb) {
+  let fromEmail = new sendGridHelper.Email(config.SENDGRID_FROM_EMAIL);
+  let toEmail = new sendGridHelper.Email(email);
+  let content = new sendGridHelper.Content('text/html', bodyText);
+  fromEmail.name = 'Swift Support';
+  let mail = new sendGridHelper.Mail(fromEmail, subject, toEmail, content);
+
+  let request = sg.emptyRequest({
+    method: 'POST',
+    path: '/v3/mail/send',
+    body: mail.toJSON()
+  });
+
+  sg.API(request, function (error, response) {
+    if (error) {
+      console.log('Error response received');
+    }
+    typeof cb === 'function' && cb(response);
+  });
+};
+
+export function forgotPassword(req, res, next) {
+  let name = req.user.accountName;
+  let subject = 'Password Reset Request';
+  let URL = config.passwordResetLink + req.resetCode;
+  let body = `Hi ${name} <br><br>
+              Click the button below to reset your password <br><br>
+              <a href="${URL}" style="display: inline-block;
+                padding: 6px 12px;
+                margin-bottom: 0;
+                font-size: 14px;
+                font-weight: 400;
+                user-select: none;
+                background-image: none;
+                border: 1px solid transparent;
+                border-radius: 4px;
+                color: #fff;
+                background-color: #4CAF50;
+                border-color: #4CAF50;
+                text-decoration: none;">
+              Reset Your Password</a> <br><br>
+              If you have not requested to reset your Swift Polling password, please ignore this email. <br><br>
+              
+              Thanks, <br>
+              Swift Support`;
+
+  sendEmail(subject, body, req.user.email, (response) => {
+    res.status(response.statusCode).json(response.body);
+  });
+}
