@@ -12,7 +12,7 @@ let insertPollDataIntoDDB = (poll, user, fbAccessToken, callback) => {
     Item: {
       pollId: poll.id,
       userId: user.id,
-      phoneNumber: user.phoneNumber || 8558851473,
+      phoneNumber: user.phoneNumber,
       created: Date.now(),
       isActive: true,
       isScheduled: poll.poll_setting.scheduled,
