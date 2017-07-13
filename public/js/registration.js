@@ -10,7 +10,6 @@ const initPlans = () => {
 
 };
 
-
 function getUserByToken (token ){
   $.ajax({
     url: '/api/v1/users/me',
@@ -137,13 +136,15 @@ const initPayment = () => {
 
 let initPaymentButton = () => {
   $("#doPayment").on('click', (event) => {
-    handler.open({
-      email: userEmail,
-      // name: 'ExciteM Alyve',
-      // description: 'Excelent Plan',
-      amount: Math.round(price * 100),
-      allowRememberMe: false
-    });
+    if (selectedPlan.price) {
+      handler.open({
+        email: userEmail,
+        amount: Math.round(selectedPlan.price * 100),
+        allowRememberMe: false
+      });
+    } else {
+      window.location.href = '/api/v1/registration/signup-success';
+    }
     // console.log(event.target);
   })
 };
