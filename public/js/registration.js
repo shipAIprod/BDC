@@ -4,7 +4,7 @@ let price;
 let selectedPlanId;
 let userEmail;
 const initPlans = () => {
-  $.get(basePath + '/api/v1/registration/plans', data => {
+  $.get(basePath + 'api/v1/registration/plans', data => {
     console.log(data);
   });
 

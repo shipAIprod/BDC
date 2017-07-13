@@ -35,7 +35,7 @@ function  updateSelectedPhoneNumber () {
 
 function getPhoneNumbers (areaCode) {
   $.ajax({
-    url: '/api/v1//registration/available-phone-numbers',
+    url: basePath + 'api/v1//registration/available-phone-numbers',
     data: {areaCode},
     dataType:"json",
     contentType: "application/json; charset=utf-8",
@@ -49,7 +49,7 @@ function getPhoneNumbers (areaCode) {
 
 function getUserByToken (token ){
   $.ajax({
-    url: '/api/v1/users/me',
+    url: basePath + 'api/v1/users/me',
     type: 'GET',
     headers: {
       'Authorization': 'Bearer ' + token
@@ -65,7 +65,7 @@ function getUserByToken (token ){
 function initOnboarding () {
   const token = localStorage.getItem('token');
   if (!token) {
-    return location.href = '/api/v1/registration/signup';
+    return location.href = basePath + 'api/v1/registration/signup';
   }
   getUserByToken(token);
   phoneNumbers = phoneList;
@@ -94,7 +94,7 @@ $('#save-selected-number').on('click', () => {
   const token = localStorage.getItem('token');
   let number = selectedPhoneNumber.number.split('+1')[1];
   $.ajax({
-    url: '/api/v1/registration/changePhoneNumber',
+    url: basePath + 'api/v1/registration/changePhoneNumber',
     type: 'PUT',
     data: {
       phoneNumber: number,
@@ -113,7 +113,7 @@ $('#select-event-name').on('click', () => {
   const token = localStorage.getItem('token');
   if (accountName) {
     $.ajax({
-      url: '/api/v1/registration/changeAccountName',
+      url: basePath + 'api/v1/registration/changeAccountName',
       type: 'PUT',
       data: {
         accountName,
