@@ -31,7 +31,7 @@ export function me(req, res) {
 export function create(req, res, next) {
   if (req.body.password.length < maxPasswordCharCount) {
     const message = 'The password length should be at least ' + maxPasswordCharCount + ' characters';
-    next(new BadRequestError(message));
+    return next(new BadRequestError(message));
   }
 
   User.create(req.body)
