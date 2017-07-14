@@ -7,7 +7,7 @@
   <meta name="author" content="Target">
   <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Rubik:400,500" />
-  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <!--<link rel="icon" href="favicon.ico" type="image/x-icon">-->
 
   <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tooltipster/3.3.0/css/tooltipster.min.css" />
@@ -212,7 +212,6 @@
         </div>
 
         <div class="plan samle-plan hide">
-          <a>
             <div class="plan__head">
               <p clas="plan-name"></p>
             </div>
@@ -236,7 +235,6 @@
             <div class="plan__foot">
               <a class="btn btn-green btn-block select-plan" data-dismiss="modal">Select</a>
             </div>
-          </a>
         </div>
       </div>
     </div>
@@ -251,14 +249,15 @@
 <!--<script src="static/js/phanimate.jquery.js"></script>-->
 <script src="static/js/custom-landing.js"></script>
 
-<script src="js/jquery.tooltipster.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tooltipster/3.3.0/js/jquery.tooltipster.min.js"></script>
 <script src="https://js.stripe.com/v3/"></script>
 <script src="https://checkout.stripe.com/checkout.js"></script>
-<script src="static/js/registration.js"></script>
+<script src="static/js/registration/index.js"></script>
+<script src="static/js/registration/payment.js"></script>
 
 
 <script>
-  basePath = <%- basePath %>;
+  basePath = '<%- basePath %>';
   selectedPlan = <%- JSON.stringify(plan) %>
   initPayment();
 

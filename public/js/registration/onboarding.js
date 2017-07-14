@@ -47,27 +47,14 @@ function getPhoneNumbers (areaCode) {
   });
 }
 
-function getUserByToken (token ){
-  $.ajax({
-    url: basePath + 'api/v1/users/me',
-    type: 'GET',
-    headers: {
-      'Authorization': 'Bearer ' + token
-    },
-    success(data) {
-      if (data && data.email) {
-        $('#user-name').text(data.accountName);
-      }
-    }
-  });
-}
-
 function initOnboarding () {
   const token = localStorage.getItem('token');
   if (!token) {
     return location.href = basePath + 'api/v1/registration/signup';
   }
-  getUserByToken(token);
+  getUserByToken(token, (user) => {
+    userEmail = user.email;
+  });
   phoneNumbers = phoneList;
   createPhoneNumberList(phoneNumbers);
   selectedPhoneNumber = phoneNumbers[0];
