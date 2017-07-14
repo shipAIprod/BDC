@@ -1,14 +1,13 @@
 let handler;
-let planId;
-let price;
 let selectedPlanId;
 let userEmail;
+let selectedCoupon;
+let token;
+let percentOff = 0;
 
 const initPayment = () => {
-  planId = 2;
-  price = 200;
   selectedPlanId = getQueryParam('planId');
-  const token = localStorage.getItem('token');
+  token = localStorage.getItem('token');
   if (!token) {
     return location.href = basePath + 'api/v1/registration/signup';
   }
@@ -16,31 +15,6 @@ const initPayment = () => {
     userEmail = user.email;
   });
 
-
-  handler = StripeCheckout.configure({
-    key: 'pk_test_x92KXQbyZ2QdschTVW8h3NAo',
-    name: 'Swift By ExciteM',
-    token: paymentData => {
-      console.log(paymentData);
-      let data = {
-        paymentData,
-        planId
-      };
-      $.ajax({
-        url: basePath + 'api/v1/registration/changePlan',
-        data: JSON.stringify(data),
-        headers: {
-          'Authorization': 'Bearer ' + token
-        },
-        dataType:"json",
-        contentType: "application/json; charset=utf-8",
-        success: (data) => {
-          window.location.href = basePath + 'api/v1/registration/signup-success';
-        },
-        type: 'PUT'
-      });
-    }
-  });
   if(selectedPlan && selectedPlan.name) {
 
     $('#plan-name').text(selectedPlan.name);
@@ -52,8 +26,33 @@ const initPayment = () => {
     $('.amount.selected-plan').removeClass('hide');
   }
 
+  getAllPlansData();
+
+  definePaymentHandler();
+
+  initPaymentButton();
+};
+
+
+let initPaymentButton = () => {
+  $("#doPayment").on('click', (event) => {
+    event.preventDefault();
+    let amount = Math.round(selectedPlan.price * 100);
+    if (selectedPlan.price) {
+      amount = amount - (amount * percentOff)/100;
+      handler.open({
+        email: userEmail,
+        amount,
+        allowRememberMe: false
+      });
+    } else {
+      window.location.href = basePath + 'api/v1/registration/signup-success';
+    }
+  })
+};
+
+function getAllPlansData () {
   $.get(basePath + 'api/v1/registration/plans', data => {
-    console.log(data);
     if (data && data.length && data instanceof Array) {
       let $samplePlan = $('.samle-plan'), $item,
         $parent = $('.plans-parent');
@@ -79,25 +78,70 @@ const initPayment = () => {
       });
     }
   });
+}
 
-
-
-  initPaymentButton();
-};
-
-
-let initPaymentButton = () => {
-  $("#doPayment").on('click', (event) => {
-    event.preventDefault();
-    if (selectedPlan.price) {
-      handler.open({
-        email: userEmail,
-        amount: Math.round(selectedPlan.price * 100),
-        allowRememberMe: false
+function definePaymentHandler () {
+  handler = StripeCheckout.configure({
+    key: 'pk_test_x92KXQbyZ2QdschTVW8h3NAo',
+    name: 'Swift By ExciteM',
+    token: paymentData => {
+      console.log(paymentData);
+      let data = {
+        paymentData,
+        price: selectedPlan.price,
+        planId: selectedPlanId,
+        coupon: selectedCoupon
+      };
+      $.ajax({
+        url: basePath + 'api/v1/registration/changePlan',
+        data: JSON.stringify(data),
+        headers: {
+          'Authorization': 'Bearer ' + token
+        },
+        dataType:"json",
+        contentType: "application/json; charset=utf-8",
+        success: (data) => {
+          window.location.href = basePath + 'api/v1/registration/signup-success';
+        },
+        type: 'PUT'
       });
-    } else {
-      window.location.href = basePath + 'api/v1/registration/signup-success';
     }
-    // console.log(event.target);
-  })
-};
+  });
+}
+
+function checkCoupon () {
+  if (selectedCoupon) {
+    $.ajax({
+      url: basePath + 'api/v1/registration/check-coupon',
+      data: {
+        coupon: selectedCoupon
+      },
+      headers: {
+        'Authorization': 'Bearer ' + token
+      },
+      dataType:"json",
+      contentType: "application/json; charset=utf-8",
+      success: (data) => {
+        if (data && data.percent_off) {
+          percentOff = data.percent_off;
+        } else {
+          percentOff = 0;
+        }        // window.location.href = basePath + 'api/v1/registration/signup-success';
+      },
+      error: () => {
+        percentOff = 0;
+      },
+      type: 'GET'
+    });
+  }
+}
+
+$('#submit-coupon-data').on('click', (event) => {
+  selectedCoupon = $('#promo-code').val();
+  if (!selectedCoupon) {
+    percentOff = 0;
+  } else {
+    checkCoupon();
+  }
+
+});

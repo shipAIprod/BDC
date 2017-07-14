@@ -1,6 +1,7 @@
 import Plan from '../../models/plan';
 import Limit from '../../models/limit';
 import PlanLimit from '../../models/plan_limit';
+import Coupon from '../../controllers/payment/coupon';
 import UserUpdate from '../../controllers/user/update';
 let stripe = require("stripe")("sk_test_GbCK3jYIUQe5uAXZBhdeOarW");
 import twilioController from '../../controllers/twilio/controller'
@@ -43,23 +44,56 @@ let getPlans = (req, res) => {
 };
 
 let checkCoupon = (req, res) => {
-  let coupon = req.body.coupon;
-
+  if (!req.query.coupon) {
+    return res.status(400).json({ error: 'Missing parameter: please add coupon to the request'});
+  }
+  Coupon.get(req.query.coupon, (coupon) => {
+    console.log('coupon', coupon);
+    if (coupon) {
+      res.send({
+        percent_off: coupon.percent_off,
+        currency: coupon.currency,
+        amount_off: coupon.amount_off
+      });
+    } else {
+      res.status(404).json({ error: 'Wrong coupon'});
+    }
+  });
 
 };
 
 let changePlan = (req, res) => {
+  // check if free plan, change the plan and do nothing
+  // if the plan is not free than after charge change plan
+  // get plan and check the price(client shouldn't send it to the server)
   let paymentData = req.body.paymentData;
+  let coupon = req.body.coupon;
+  let amount = req.body.price;
+  amount = amount*100;
+    if (paymentData && paymentData.id) {
+      // check if customer doesn't exist
+      // save customer data in the db
+      createCustomer('asd@asda.asd', paymentData.id, (customerId) => {
+        if (coupon) {
+          Coupon.get(req.body.coupon, (returnedCoupon) => {
+            if (returnedCoupon && returnedCoupon.percent_off) {
+              amount = (amount*returnedCoupon.percent_off)/100;
+              amount.toFixed();
+            }
+            createCharge(amount, customerId, () => {
+              res.send({});
+            });
+          });
+        } else {
+          createCharge(amount, customerId, () => {
+            res.send({});
+          });
+        }
 
-  if (paymentData && paymentData.id) {
-    createCustomer('asd@asda.asd', paymentData.id, (customerId) => {
-      createCharge('20000', customerId, () => {
-        res.send({});
       });
-    });
-  } else {
-    res.status(400).json({error: 'no payment data provided'});
-  }
+    } else {
+      res.status(400).json({error: 'no payment data provided'});
+    }
   // res.send();
 };
 
@@ -78,6 +112,7 @@ let createCharge = (amount, customer, clb) => {
     currency: "usd",
     customer,
   }, function(err, charge) {
+    console.log(charge);
     clb();
     console.log('error in the charge', err);
     // asynchronously called
