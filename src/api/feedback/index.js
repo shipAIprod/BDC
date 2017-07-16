@@ -1,17 +1,16 @@
 import express from 'express';
 
-import feedbackList from './list';
-//import starFeedback from './star';
-//import archiveFeedback from './archive';
-//import deleteFeedback from './delete';
+import { getList, getCount, getLastReceived } from './list';
+import { stateChange, remove} from './actions';
 
 const router = express.Router();
 
-router.get('/unread', feedbackList);
-router.get('/starred', feedbackList);
-router.get('/archived', feedbackList);
-//router.put('/star/:id', starFeedback);
-//router.put('/archive/:id', archiveFeedback);
-//router.delete('/:id', deleteFeedback);
+router.get('/lastReceived', getLastReceived);
+router.get('/count', getCount);
+router.get('/unread', getList);
+router.get('/starred', getList);
+router.get('/archived', getList);
+router.put('/', stateChange);
+router.delete('/:id', remove);
 
 module.exports = router;
