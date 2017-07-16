@@ -21,7 +21,6 @@ let getResults = function(pollId, cb) {
     if (err) {
       console.log(err);
     } else {
-      //console.log(data);
       cb(data);
     }
   });

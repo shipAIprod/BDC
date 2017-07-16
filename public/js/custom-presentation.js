@@ -169,11 +169,11 @@ $(document).ready(function($) {
           var pieData = [];
     var categories = [];
     var votingData = {};
-    var pollOptions = pollInfo.poll_questions[0].poll_options;
+    var pollOptions = pollInfo.current.poll_questions[0].poll_options;
     var i = 0;
     var colors = ['rgba(229, 57, 53, 0.7)', 'rgba(30, 136, 229, 0.7)', 'rgba(67, 160, 71, 0.7)', 'rgba(230, 81, 0, 0.7)', 'rgba(94, 53, 177, 0.7)', 'rgba(255, 255, 0, 0.7)', 'rgba(0, 151, 167, 0.7)', 'rgba(100, 221, 23, 0.7)', 'rgba(197, 17, 98, 0.7)', 'rgba(48, 79, 254, 0.7)'];
       $.get(apiPath + 'api/v1/poll/vote/percentages', {
-        id: pollInfo.id
+        id: pollInfo.current.id
       }, function(data) {
         votes = data;
     for(var opt in pollOptions) {
@@ -313,11 +313,11 @@ $(document).ready(function($) {
     var chartData = [];
     var categories = [];
     var votingData = {};
-    var pollOptions = pollInfo.poll_questions[0].poll_options;
+    var pollOptions = pollInfo.current.poll_questions[0].poll_options;
     var i = 0;
     var colors = ['rgba(229, 57, 53, 0.7)', 'rgba(30, 136, 229, 0.7)', 'rgba(67, 160, 71, 0.7)', 'rgba(230, 81, 0, 0.7)', 'rgba(94, 53, 177, 0.7)', 'rgba(255, 255, 0, 0.7)', 'rgba(0, 151, 167, 0.7)', 'rgba(100, 221, 23, 0.7)', 'rgba(197, 17, 98, 0.7)', 'rgba(48, 79, 254, 0.7)'];
       $.get(apiPath + 'api/v1/poll/vote/percentages', {
-        id: pollInfo.id
+        id: pollInfo.current.id
       }, function(data) {
         votes = data;
     for(var opt in pollOptions) {
@@ -400,6 +400,7 @@ $(document).ready(function($) {
       },
       yAxis: {
           min: 0,
+          max: 100,
           gridLineWidth: 1,
           gridLineColor: 'rgba(0,0,0,.3)',
           gridLineDashStyle: 'Dot',
@@ -431,7 +432,7 @@ $(document).ready(function($) {
             groupPadding: 0.02,
             pointPadding: 0,
             maxPointWidth: 60,
-            minPointLength: 10
+            minPointLength: 3
           }
       },
       legend: {

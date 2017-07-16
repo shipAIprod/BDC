@@ -34,7 +34,7 @@
           <li>
             <i class="icon-world picto"></i>
             <p>Go to URL</p>
-            <a class="list-voteoptions__link url">https://pollqa.excitem.com/poll/details/<%= JSON.parse(pollInfo).id %></a>
+            <a class="list-voteoptions__link url">https://pollqa.excitem.com/poll/details/<%= JSON.parse(pollInfo).current.id %></a>
           </li>
         </ul>
       </div>
@@ -49,25 +49,37 @@
       </div>
     </div>
     <div class="presentation__body">
-      <!--div class="presentation__nav">
-        <a href="#" class="btn-prev">
+      <div class="presentation__nav">
+        <%if (JSON.parse(pollInfo).prev) { %>
+        <a href="/presentation/poll/<%= JSON.parse(pollInfo).prev.id %>" class="btn-prev">
           <i class="icon-arrow"></i>
-          <span class="presentation__label">This is the name of the previous poll</span>
+          <span class="presentation__label"><%= JSON.parse(pollInfo).prev.poll_questions[0].question %></span>
         </a>
-        <a href="#" class="btn-next">
+        <% } %>
+        <%if (JSON.parse(pollInfo).next) { %>
+        <a href="/presentation/poll/<%= JSON.parse(pollInfo).next.id %>" class="btn-next">
           <i class="icon-arrow"></i>
-          <span class="presentation__label">This is the name of the next poll</span>
+          <span class="presentation__label"><%= JSON.parse(pollInfo).next.poll_questions[0].question %></span>
         </a>
-      </div-->
+        <% } %>
+      </div>
       <div class="presentation__theme">
         <p class="theme-light">Light</p>
         <input type="checkbox" class="switch switch--theme" name=" " />
         <p class="theme-dark">Dark</p>
       </div>
       <div class="presentation__title">
-        <h1><%= JSON.parse(pollInfo).poll_questions[0].question %></h1>
+
+        <h1><%= JSON.parse(pollInfo).current.poll_questions[0].question %></h1>
         <!--h1>Poll name goes right here</h1-->
-        <p><span class="badge badge-success">Active Poll</p>
+
+        <%if (JSON.parse(pollInfo).current.isActive) { %>
+          <p><span class="badge badge-success">Active Poll</span></p>
+        <% } else {%>
+          <p><span class="badge badge-warn">Not Active Poll</span></p>
+        <% } %>
+
+
       </div>
       <div class="presentation__chart">
 
@@ -94,7 +106,6 @@
 
   <!-- Footer -->
   <footer class="page-footer page-footer--light">
-    <p class="page-footer__copy">Copyright © 2016 Snooozy Inc. DBA ExciteM. All Rights Reserved.</p>
   </footer> <!-- End Footer -->
 
   <script type="text/javascript">

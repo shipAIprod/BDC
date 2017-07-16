@@ -48,12 +48,42 @@ let getActivePollByUserId = function(req, res, next) {
 };
 
 let getPollByPollId = (pollId, clb) => {
-  Poll.findOne({where: {id: pollId}})
+  Poll.findOne({where: {id: pollId, isDeleted: 0,},  include: [
+    {model: PollQuestion, include: PollOption}, PollSettings
+  ]})
   .then(poll => clb(poll));
+};
+
+let getCurrentPrevNextPolls = (pollId, clb) => {
+  let data = {};
+  function checkAllDataReceived() {
+    return typeof data.prev !== 'undefined' && typeof data.next !== 'undefined';
+  }
+
+  getPollByPollId(pollId, poll => {
+    if (!poll) {
+      clb(null);
+      return;
+    }
+    data.current = poll.dataValues;
+    Poll.findOne({where: {id: {$lt: pollId}, isDeleted: 0, userId: poll.userId}, order: [['id', 'DESC']],
+      include: [PollQuestion]})
+      .then(prevPoll => {
+        data.prev = prevPoll && prevPoll.dataValues;
+        checkAllDataReceived() && clb(data);
+      });
+    Poll.findOne({where: {id: {$gt: pollId}, isDeleted: 0, userId: poll.userId},
+      include: [PollQuestion]})
+      .then(nextPoll => {
+        data.next = nextPoll && nextPoll.dataValues;
+        checkAllDataReceived() && clb(data);
+      });
+  });
 };
 
 export default  {
   getActivePollByAccount,
   getActivePollByUserId,
-  getPollByPollId
+  getPollByPollId,
+  getCurrentPrevNextPolls
 }
