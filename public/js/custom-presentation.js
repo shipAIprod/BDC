@@ -159,6 +159,7 @@ $(document).ready(function($) {
   var piechartactive = false;
 
   $('.btn-stoppoll').on('click', function() {
+    let $target = $(this);
     $.ajax({
       url: apiPath + 'api/v1/poll/stop',
       type: 'PUT',
@@ -166,11 +167,13 @@ $(document).ready(function($) {
       headers: {"Authorization": 'bearer ' + localStorage.getItem('token')},
       success: function(response) {
         pollInfo.current.isActive = false;
+        $target.removeClass('btn-stoppoll').addClass('btn-startpoll');
       }
     });
   });
 
   $('.btn-startpoll').on('click', function() {
+    let $target = $(this);
     $.ajax({
       url: apiPath + 'api/v1/poll/activate',
       type: 'PUT',
@@ -178,6 +181,7 @@ $(document).ready(function($) {
       headers: {"Authorization": 'bearer ' + localStorage.getItem('token')},
       success: function(response) {
         pollInfo.current.isActive = true;
+        $target.removeClass('btn-startpoll').addClass('btn-stoppoll');
       }
     });
   });
