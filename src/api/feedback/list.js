@@ -1,8 +1,5 @@
 import connection from '../../modules/DDBConnection';
 import User from '../../models/user';
-import AWS from 'aws-sdk';
-
-const docClient = new AWS.DynamoDB.DocumentClient({region: process.env.SERVERLESS_REGION});
 
 // TODO: This is unchanging and should be tied to the session
 let getPhoneNumber = (id, cb) => {
@@ -36,7 +33,7 @@ export function getCount(req, res) {
       }
     };
 
-    docClient.query(params, function(err, data) {
+    connection.query(params, function(err, data) {
       if (err) {
         return res.status(400).json(err);
       }
@@ -66,7 +63,7 @@ export function getLastReceived(req, res) {
       }
     };
 
-    docClient.query(params, function(err, data) {
+    connection.query(params, function(err, data) {
       if (err) {
         return res.status(400).json(err);
       }
@@ -110,7 +107,7 @@ export function getList(req, res) {
       params.KeyConditionExpression += "> :dTime";
     }
 
-    docClient.query(params, function(err, data) {
+    connection.query(params, function(err, data) {
       if (err) {
         return res.status(400).json(err);
       }

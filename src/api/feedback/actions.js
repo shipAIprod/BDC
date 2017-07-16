@@ -1,7 +1,4 @@
 import connection from '../../modules/DDBConnection';
-import AWS from 'aws-sdk';
-
-const docClient = new AWS.DynamoDB.DocumentClient({ region: process.env.SERVERLESS_REGION });
 
 export function stateChange(req, res) {
   if (!req.body.id || !req.body.id.length ||
@@ -23,7 +20,7 @@ export function stateChange(req, res) {
     ReturnValues: "UPDATED_NEW"
   };
 
-  docClient.update(params, function(err, data) {
+  connection.update(params, function(err, data) {
     if (err) {
       return res.status(400).json(err);
     }
@@ -42,7 +39,7 @@ export function remove(req, res) {
     }
   };
 
-  docClient.delete(params, function(err, data) {
+  connection.delete(params, function(err, data) {
     if (err) {
       return res.status(400).json(err);
     }
