@@ -4,7 +4,7 @@ $(document).ready(function($) {
   var votes = {};
 
   // get pollInfo data to Show it
-  $('.list-voteoptions__link.url').attr('href', 'http://' + window.location.host + '/play/' + user.accountName);
+  $('.list-voteoptions__link.url').attr('href', 'http://' + window.location.host + '/s/play/' + user.accountName);
   $('.list-voteoptions__link.url').text('http://' + window.location.host + '/play/' + user.accountName);
 
   //-- Nice Switch button

@@ -7,6 +7,10 @@ import update from '../../controllers/poll/update';
 import removePollDDB from '../../controllers/poll/DDB/removePoll';
 
 let checkIfActivePollExist = (req, res, next) => {
+  if (!req.body.isActive) {
+    next();
+    return;
+  }
   let userId = req.user.id;
   getActivePoll(userId, poll => {
     if (poll) {
