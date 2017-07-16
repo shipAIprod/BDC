@@ -158,6 +158,30 @@ $(document).ready(function($) {
   //-- Switch between line / pie chart
   var piechartactive = false;
 
+  $('.btn-stoppoll').on('click', function() {
+    $.ajax({
+      url: apiPath + 'api/v1/poll/stop',
+      type: 'PUT',
+      data: {pollId: pollInfo.current.id},
+      headers: {"Authorization": 'bearer ' + localStorage.getItem('token')},
+      success: function(response) {
+        pollInfo.current.isActive = false;
+      }
+    });
+  });
+
+  $('.btn-startpoll').on('click', function() {
+    $.ajax({
+      url: apiPath + 'api/v1/poll/activate',
+      type: 'PUT',
+      data: {pollId: pollInfo.current.id},
+      headers: {"Authorization": 'bearer ' + localStorage.getItem('token')},
+      success: function(response) {
+        pollInfo.current.isActive = true;
+      }
+    });
+  });
+
   $('.btn-piechart').on('click', function (e) {
     $('.presentationchart--line').fadeOut(200, function () {
       $('.presentationchart--pie').fadeIn(200, function () {
@@ -176,16 +200,16 @@ $(document).ready(function($) {
         id: pollInfo.current.id
       }, function(data) {
         votes = data;
-    for(var opt in pollOptions) {
-      var optionData = {};
-      votingData[pollOptions[opt].optionText] = i.toString();
-      optionData['name'] = pollOptions[opt].optionText;
-      optionData['y'] = votes['id' + pollOptions[i].id];
-      optionData['color'] = colors[i];
-      i++;
-      categories.push(pollOptions[opt].optionText);
-      pieData.push(optionData);
-    }
+        for(var opt in pollOptions) {
+          var optionData = {};
+          votingData[pollOptions[opt].optionText] = i.toString();
+          optionData['name'] = pollOptions[opt].optionText;
+          optionData['y'] = votes['id' + pollOptions[i].id];
+          optionData['color'] = colors[i];
+          i++;
+          categories.push(pollOptions[opt].optionText);
+          pieData.push(optionData);
+        }
 
           /*var piedata = [{
             name: "I am absolutely for that",
