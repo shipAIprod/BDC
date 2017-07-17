@@ -34,6 +34,24 @@ $(document).ready(function($) {
   });
 
 
+  $.ajax({
+    url: apiPath + 'api/v1/users/me',
+    type: 'GET',
+    contentType: 'application/json',
+    headers: {"Authorization": 'bearer ' + localStorage.getItem('token')},
+    success: function(response) {
+      console.log(response, pollInfo.current.userId);
+      if (response.id === parseInt(pollInfo.current.userId)) {
+        $('.presentation__head').css('display', 'flex');
+      }
+    },
+    error: function(err) {
+      if (err.status === 401) {
+        $('.presentation__head').remove();
+      }
+    }
+  });
+
   //-- FullScreen more
   $('.btn-fullscreen').on('click', function(e){
     e.preventDefault();
@@ -486,9 +504,5 @@ $(document).ready(function($) {
 
   });
   }
-
-
-
-
 
 });
