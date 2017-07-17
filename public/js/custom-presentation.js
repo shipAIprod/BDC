@@ -168,6 +168,7 @@ $(document).ready(function($) {
       success: function(response) {
         pollInfo.current.isActive = false;
         $target.removeClass('alternatestate');
+        $('.badge-success').removeClass('badge-success').addClass('badge-warn').html('Not Active Poll');
       }
     });
   }
@@ -182,6 +183,7 @@ $(document).ready(function($) {
       success: function(response) {
         pollInfo.current.isActive = true;
         $target.addClass('alternatestate');
+        $('.badge-warn').removeClass('badge-warn').addClass('badge-success').html('Active Poll');
       }
     });
   }
