@@ -57,13 +57,13 @@
     <div class="presentation__body">
       <div class="presentation__nav">
         <%if (JSON.parse(pollInfo).prev) { %>
-        <a href="/presentation/poll/<%= JSON.parse(pollInfo).prev.id %>" class="btn-prev">
+        <a href="presentation/poll/<%= JSON.parse(pollInfo).prev.id %>" class="btn-prev">
           <i class="icon-arrow"></i>
           <span class="presentation__label"><%= JSON.parse(pollInfo).prev.poll_questions[0].question %></span>
         </a>
         <% } %>
         <%if (JSON.parse(pollInfo).next) { %>
-        <a href="/presentation/poll/<%= JSON.parse(pollInfo).next.id %>" class="btn-next">
+        <a href="presentation/poll/<%= JSON.parse(pollInfo).next.id %>" class="btn-next">
           <i class="icon-arrow"></i>
           <span class="presentation__label"><%= JSON.parse(pollInfo).next.poll_questions[0].question %></span>
         </a>
