@@ -8,6 +8,7 @@ let Template = database.define('template', {
   },
   title: Sequelize.STRING,
   name: Sequelize.STRING,
+  assetId: Sequelize.INTEGER,
 }, {
   timestamps: false
 });

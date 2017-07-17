@@ -14,15 +14,17 @@ let normalizeUserData = (user) => {
 export function getPresentationPage(req, res) {
   let pollId = req.params.id;
   let pollInfo;
-  poll.getPollByPollId(pollId, poll => {
-    pollInfo = poll.dataValues;
+
+  poll.getCurrentPrevNextPolls(pollId, data => {
+    if (!data) {
+      res.status(404).end();
+    }
+    pollInfo = data;
     getUserByPollId(pollId, user => {
-      getPollById(pollId, poll.dataValues.userId, poll => {
-        res.render('presentation', {
-            pollInfo: JSON.stringify(poll.dataValues),
-            user: JSON.stringify(normalizeUserData(user)),
-            basePath: process.env.API_ROOT,
-        });
+      res.render('presentation', {
+        pollInfo: JSON.stringify(pollInfo),
+        user: JSON.stringify(normalizeUserData(user)),
+        basePath: process.env.API_ROOT,
       });
     });
   });

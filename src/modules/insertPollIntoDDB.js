@@ -26,7 +26,7 @@ let insertPollDataIntoDDB = (poll, user, fbAccessToken, callback) => {
       fbType: poll.poll_setting.fbPollingType || 'media',
       HTML5_ON: !!poll.poll_setting.html5VotingEnabled,
       SMS_ON: !!poll.poll_setting.smsEnabled,
-      textReply: poll.poll_setting.textReply || 'thanks for voting',
+      textReply: poll.poll_setting.textReply || 'Thank you for voting. Powered by swiftpolling.com',
       // fb_token: item.fb_token,
       // tw_token: item.tw_token,
       options: [],

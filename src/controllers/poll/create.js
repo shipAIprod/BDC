@@ -4,9 +4,10 @@ import PollOption from '../../models/poll_option';
 import PollSetting from '../../models/poll_settings';
 
 let insertPoll = (userId, data, callback) => {
+
   Poll.build({
     userId: userId,
-    isActive: true,
+    isActive: data.isActive,
     isDeleted: false,
   }).save().then((data)=> {
     console.log('inserted poll id is ', data.dataValues.id);

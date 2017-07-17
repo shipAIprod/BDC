@@ -22,7 +22,7 @@ export function activePollResultPage(req, res, next) {
     let templateName = getActivePollTemplate(pollInfo.id, poll_setting => {
       res.render(poll_setting.dataValues.html5TemplateName, {
         pollInfo: JSON.stringify(pollInfo),
-        activePoll: currentActivePOll,
+        activePoll: currentActivePoll,
         basePath: process.env.API_ROOT
       });
     });

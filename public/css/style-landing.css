@@ -722,6 +722,10 @@ a:hover, a:focus {
         position: relative;
         top: 0;
         font-size: 1.6em; }
+      .presentation .presentation__actions .btn.btn-stoppoll.alternatestate {
+        background-color: #fff;
+        color: #F1424D;
+      }
       .presentation .presentation__actions .btn.btn-startpoll {
         min-width: 125px;
         text-align: left; }

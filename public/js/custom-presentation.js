@@ -4,7 +4,7 @@ $(document).ready(function($) {
   var votes = {};
 
   // get pollInfo data to Show it
-  $('.list-voteoptions__link.url').attr('href', 'http://' + window.location.host + '/play/' + user.accountName);
+  $('.list-voteoptions__link.url').attr('href', 'http://' + window.location.host + '/s/play/' + user.accountName);
   $('.list-voteoptions__link.url').text('http://' + window.location.host + '/play/' + user.accountName);
 
   //-- Nice Switch button
@@ -16,7 +16,7 @@ $(document).ready(function($) {
   //-- Toggleable buttons
   $('.btn--toggle').on('click', function(e){
     e.preventDefault();
-    $(this).toggleClass('alternatestate');
+    // $(this).toggleClass('alternatestate');
   });
 
   //-- Toggle button group
@@ -158,6 +158,46 @@ $(document).ready(function($) {
   //-- Switch between line / pie chart
   var piechartactive = false;
 
+  function stopPoll($target) {
+    $.ajax({
+      url: apiPath + 'api/v1/poll/stop',
+      type: 'PUT',
+      data: JSON.stringify({pollId: parseInt(pollInfo.current.id)}),
+      contentType: 'application/json',
+      headers: {"Authorization": 'bearer ' + localStorage.getItem('token')},
+      success: function(response) {
+        pollInfo.current.isActive = false;
+        $target.removeClass('alternatestate');
+        $('.badge-success').removeClass('badge-success').addClass('badge-warn').html('Not Active Poll');
+      }
+    });
+  }
+
+  function startPoll($target) {
+    $.ajax({
+      url: apiPath + 'api/v1/poll/activate',
+      type: 'PUT',
+      data: JSON.stringify({pollId: parseInt(pollInfo.current.id)}),
+      contentType: 'application/json',
+      headers: {"Authorization": 'bearer ' + localStorage.getItem('token')},
+      success: function(response) {
+        pollInfo.current.isActive = true;
+        $target.addClass('alternatestate');
+        $('.badge-warn').removeClass('badge-warn').addClass('badge-success').html('Active Poll');
+      }
+    });
+  }
+
+
+  $('.btn-startpoll').on('click', function() {
+    let $target = $(this);
+    if ($target.hasClass('alternatestate')) {
+      stopPoll($target);
+    } else {
+      startPoll($target);
+    }
+  });
+
   $('.btn-piechart').on('click', function (e) {
     $('.presentationchart--line').fadeOut(200, function () {
       $('.presentationchart--pie').fadeIn(200, function () {
@@ -169,23 +209,23 @@ $(document).ready(function($) {
           var pieData = [];
     var categories = [];
     var votingData = {};
-    var pollOptions = pollInfo.poll_questions[0].poll_options;
+    var pollOptions = pollInfo.current.poll_questions[0].poll_options;
     var i = 0;
     var colors = ['rgba(229, 57, 53, 0.7)', 'rgba(30, 136, 229, 0.7)', 'rgba(67, 160, 71, 0.7)', 'rgba(230, 81, 0, 0.7)', 'rgba(94, 53, 177, 0.7)', 'rgba(255, 255, 0, 0.7)', 'rgba(0, 151, 167, 0.7)', 'rgba(100, 221, 23, 0.7)', 'rgba(197, 17, 98, 0.7)', 'rgba(48, 79, 254, 0.7)'];
       $.get(apiPath + 'api/v1/poll/vote/percentages', {
-        id: pollInfo.id
+        id: pollInfo.current.id
       }, function(data) {
         votes = data;
-    for(var opt in pollOptions) {
-      var optionData = {};
-      votingData[pollOptions[opt].optionText] = i.toString();
-      optionData['name'] = pollOptions[opt].optionText;
-      optionData['y'] = votes['id' + pollOptions[i].id];
-      optionData['color'] = colors[i];
-      i++;
-      categories.push(pollOptions[opt].optionText);
-      pieData.push(optionData);
-    }
+        for(var opt in pollOptions) {
+          var optionData = {};
+          votingData[pollOptions[opt].optionText] = i.toString();
+          optionData['name'] = pollOptions[opt].optionText;
+          optionData['y'] = votes['id' + pollOptions[i].id];
+          optionData['color'] = colors[i];
+          i++;
+          categories.push(pollOptions[opt].optionText);
+          pieData.push(optionData);
+        }
 
           /*var piedata = [{
             name: "I am absolutely for that",
@@ -313,11 +353,11 @@ $(document).ready(function($) {
     var chartData = [];
     var categories = [];
     var votingData = {};
-    var pollOptions = pollInfo.poll_questions[0].poll_options;
+    var pollOptions = pollInfo.current.poll_questions[0].poll_options;
     var i = 0;
     var colors = ['rgba(229, 57, 53, 0.7)', 'rgba(30, 136, 229, 0.7)', 'rgba(67, 160, 71, 0.7)', 'rgba(230, 81, 0, 0.7)', 'rgba(94, 53, 177, 0.7)', 'rgba(255, 255, 0, 0.7)', 'rgba(0, 151, 167, 0.7)', 'rgba(100, 221, 23, 0.7)', 'rgba(197, 17, 98, 0.7)', 'rgba(48, 79, 254, 0.7)'];
       $.get(apiPath + 'api/v1/poll/vote/percentages', {
-        id: pollInfo.id
+        id: pollInfo.current.id
       }, function(data) {
         votes = data;
     for(var opt in pollOptions) {
@@ -400,6 +440,7 @@ $(document).ready(function($) {
       },
       yAxis: {
           min: 0,
+          max: 100,
           gridLineWidth: 1,
           gridLineColor: 'rgba(0,0,0,.3)',
           gridLineDashStyle: 'Dot',
@@ -431,7 +472,7 @@ $(document).ready(function($) {
             groupPadding: 0.02,
             pointPadding: 0,
             maxPointWidth: 60,
-            minPointLength: 10
+            minPointLength: 3
           }
       },
       legend: {

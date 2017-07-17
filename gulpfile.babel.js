@@ -106,6 +106,7 @@ gulp.task('coverage', ['coverage:setup'], () => {
 
 gulp.task('serve', () => {
   process.env.NODE_ENV = process.env.NODE_ENV || 'local';
+  process.env.API_ROOT = '/';
   nodemon({
     script: SERVER_PATH,
     watch: [SERVER_PATH],

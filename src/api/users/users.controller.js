@@ -31,7 +31,7 @@ export function me(req, res) {
 export function create(req, res, next) {
   if (req.body.password.length < maxPasswordCharCount) {
     const message = 'The password length should be at least ' + maxPasswordCharCount + ' characters';
-    next(new BadRequestError(message));
+    return next(new BadRequestError(message));
   }
 
   User.create(req.body)
@@ -72,7 +72,17 @@ export function getUserTemplates(req, res) {
         }
       })
       .then((templatesData) => {
-        res.status(200).json(templatesData);
+        let count = 0;
+        for (let templateData of templatesData) {
+          Asset.findOne({where: {id: templateData.assetId}})
+          .then((asset)=> {
+            templateData.dataValues.image = asset.uri;
+            if(count === templatesData.length - 1) {
+              res.status(200).json(templatesData);
+            }
+            count++;
+          });
+        }
       });
     });
 }
