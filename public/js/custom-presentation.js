@@ -162,7 +162,7 @@ $(document).ready(function($) {
     $.ajax({
       url: apiPath + 'api/v1/poll/stop',
       type: 'PUT',
-      data: {pollId: pollInfo.current.id},
+      data: {pollId: parseInt(pollInfo.current.id)},
       headers: {"Authorization": 'bearer ' + localStorage.getItem('token')},
       success: function(response) {
         pollInfo.current.isActive = false;
@@ -175,7 +175,7 @@ $(document).ready(function($) {
     $.ajax({
       url: apiPath + 'api/v1/poll/activate',
       type: 'PUT',
-      data: {pollId: pollInfo.current.id},
+      data: {pollId: parseInt(pollInfo.current.id)},
       headers: {"Authorization": 'bearer ' + localStorage.getItem('token')},
       success: function(response) {
         pollInfo.current.isActive = true;
