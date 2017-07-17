@@ -45,13 +45,13 @@
           <a href="#" class="btn btn-default btn-piechart"><i class="icon-piechart"></i></a>
         </div>
         <a href="#" class="btn btn-default btn-share"><i class="icon-share"></i></a>
-        <% if (JSON.parse(pollInfo).current.isActive) { %>
-          <a href="#" class="btn btn-primary btn--withicon btn-stoppoll btn--toggle alternatestate">
-          <i class="icon-pause"></i><span class="altmode">Stop poll</span></a>
-        <% } else { %>
-          <a href="#" class="btn btn-primary btn--withicon btn-startpoll btn--toggle">
-          <i class="icon-play"></i><span class="normalmode">Start poll</span></a>
-        <% } %>
+
+        <a href="#" class="btn btn-primary btn--withicon btn-startpoll btn--toggle <%= JSON.parse(pollInfo).current.isActive ? 'alternatestate' : '' %>">
+          <i class="icon-play"></i>
+          <span class="normalmode">Start poll</span>
+          <span class="altmode">Stop poll</span>
+        </a>
+
       </div>
     </div>
     <div class="presentation__body">

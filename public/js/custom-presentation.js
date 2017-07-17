@@ -16,7 +16,7 @@ $(document).ready(function($) {
   //-- Toggleable buttons
   $('.btn--toggle').on('click', function(e){
     e.preventDefault();
-    $(this).toggleClass('alternatestate');
+    // $(this).toggleClass('alternatestate');
   });
 
   //-- Toggle button group
@@ -158,8 +158,7 @@ $(document).ready(function($) {
   //-- Switch between line / pie chart
   var piechartactive = false;
 
-  $('.btn-stoppoll').on('click', function() {
-    let $target = $(this);
+  function stopPoll($target) {
     $.ajax({
       url: apiPath + 'api/v1/poll/stop',
       type: 'PUT',
@@ -167,13 +166,12 @@ $(document).ready(function($) {
       headers: {"Authorization": 'bearer ' + localStorage.getItem('token')},
       success: function(response) {
         pollInfo.current.isActive = false;
-        $target.removeClass('btn-stoppoll').addClass('btn-startpoll');
+        $target.removeClass('alternatestate');
       }
     });
-  });
+  }
 
-  $('.btn-startpoll').on('click', function() {
-    let $target = $(this);
+  function startPoll($target) {
     $.ajax({
       url: apiPath + 'api/v1/poll/activate',
       type: 'PUT',
@@ -181,9 +179,19 @@ $(document).ready(function($) {
       headers: {"Authorization": 'bearer ' + localStorage.getItem('token')},
       success: function(response) {
         pollInfo.current.isActive = true;
-        $target.removeClass('btn-startpoll').addClass('btn-stoppoll');
+        $target.addClass('alternatestate');
       }
     });
+  }
+
+
+  $('.btn-startpoll').on('click', function() {
+    let $target = $(this);
+    if ($target.hasClass('alternatestate')) {
+      stopPoll($target);
+    } else {
+      startPoll($target);
+    }
   });
 
   $('.btn-piechart').on('click', function (e) {
