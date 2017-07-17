@@ -70,7 +70,17 @@ export function getUserTemplates(req, res) {
         }
       })
       .then((templatesData) => {
-        res.status(200).json(templatesData);
+        let count = 0;
+        for (let templateData of templatesData) {
+          Asset.findOne({where: {id: templateData.assetId}})
+          .then((asset)=> {
+            templateData.dataValues.image = asset.uri;
+            if(count === templatesData.length - 1) {
+              res.status(200).json(templatesData);
+            }
+            count++;
+          });
+        }
       });
     });
 }
