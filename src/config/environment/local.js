@@ -16,4 +16,5 @@ module.exports = {
   passwordResetLink: 'http://localhost:8080/password/reset/',
   SENDGRID_API_KEY: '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',
   SENDGRID_FROM_EMAIL: 'support@excitem.tv',
+  SERVERLESS_REGION: 'us-east-1',
 };

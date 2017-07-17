@@ -1,9 +1,10 @@
 import connection from '../../modules/DDBConnection';
 import Poll from '../../models/poll';
+import config from '../../config/environment';
 
 const AWS = require('aws-sdk');
 AWS.config.update({accessKeyId: process.env.AWS_API_GW_ACCESS_KEY, secretAccessKey: process.env.AWS_API_GW_ACCESS_SECRET});
-AWS.config.update({region: process.env.SERVERLESS_REGION});
+AWS.config.update({region: config.SERVERLESS_REGION});
 
 
 

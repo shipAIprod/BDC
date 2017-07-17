@@ -2,8 +2,9 @@ import connection from '../../modules/DDBConnection';
 import Poll from '../../models/poll';
 import apigClientFactory from 'aws-api-gateway-client';
 import AWS from 'aws-sdk';
+import config from '../../config/environment';
 
-const docClient = new AWS.DynamoDB.DocumentClient({region: process.env.SERVERLESS_REGION});
+const docClient = new AWS.DynamoDB.DocumentClient({region: config.SERVERLESS_REGION});
 
 let optionId;
 let submitVote = (req, res) => {
