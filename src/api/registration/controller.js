@@ -3,8 +3,10 @@ import Limit from '../../models/limit';
 import PlanLimit from '../../models/plan_limit';
 import Coupon from '../../controllers/payment/coupon';
 import UserUpdate from '../../controllers/user/update';
-let stripe = require("stripe")("sk_test_GbCK3jYIUQe5uAXZBhdeOarW");
-import twilioController from '../../controllers/twilio/controller'
+import twilioController from '../../controllers/twilio/controller';
+import Customer from '../../controllers/payment/customer';
+import Charge from '../../controllers/payment/charge';
+import PlanController from '../../controllers/plan/index';
 
 
 let getPlan = (planId, callback) => {
@@ -32,14 +34,10 @@ let getPlan = (planId, callback) => {
 };
 
 let getPlans = (req, res) => {
-  Plan.findAll()
-    .then(planList => {
-      // if (planList) {
-        res.send(planList);
-      // }
-    }).catch(err => {
-      console.log(err);
-      return res.status(400).json({ error: 'error when getting plans list'});
+  PlanController.getPlans(planList => {
+    res.send(planList);
+  }, () => {
+    return res.status(400).json({ error: 'error when getting plans list'});
   });
 };
 
@@ -59,64 +57,47 @@ let checkCoupon = (req, res) => {
       res.status(404).json({ error: 'Wrong coupon'});
     }
   });
-
 };
 
 let changePlan = (req, res) => {
-  // check if free plan, change the plan and do nothing
-  // if the plan is not free than after charge change plan
-  // get plan and check the price(client shouldn't send it to the server)
-  let paymentData = req.body.paymentData;
-  let coupon = req.body.coupon;
-  let amount = req.body.price;
-  amount = amount*100;
+
+  const paymentData = req.body.paymentData;
+  const userId = req.user.id;
+  const coupon = req.body.coupon;
+  const planId = req.body.planId;
+  PlanController.getPlanById(planId, (plan) => {
+    if (plan.price === 0) {
+      return UserUpdate(userId, ['planId'], [plan.id], () => {
+        res.send({});
+      }, () => {
+        res.status(400).json({error: 'User plan was not changed'});
+      });
+    }
+
+    let amount = plan.price*100;
     if (paymentData && paymentData.id) {
       // check if customer doesn't exist
       // save customer data in the db
-      createCustomer('asd@asda.asd', paymentData.id, (customerId) => {
-        if (coupon) {
-          Coupon.get(req.body.coupon, (returnedCoupon) => {
-            if (returnedCoupon && returnedCoupon.percent_off) {
-              amount = (amount*returnedCoupon.percent_off)/100;
-              amount.toFixed();
-            }
-            createCharge(amount, customerId, () => {
-              res.send({});
-            });
-          });
-        } else {
-          createCharge(amount, customerId, () => {
+      Customer.create('asd@asdasd.asd', paymentData.id, (customerId) => {
+        Charge.doCharge(amount, customerId, coupon, () => {
+          UserUpdate(userId, ['planId'], [plan.id], () => {
             res.send({});
+          }, () => {
+            res.status(400).json({error: 'User plan was not changed'});
           });
-        }
+        }, () => {
+          res.status(400).json({error: 'User plan was not changed'});
+        });
 
       });
     } else {
       res.status(400).json({error: 'no payment data provided'});
     }
-  // res.send();
-};
 
-let createCustomer = (email, source, clb) => {
-  stripe.customers.create({
-    email,
-    source,
-  }).then(function (customer) {
-    clb(customer.id);
+  }, () => {
+    res.status(400).json({error: "selected plan doesn't exist"});
   });
-};
 
-let createCharge = (amount, customer, clb) => {
-  stripe.charges.create({
-    amount,
-    currency: "usd",
-    customer,
-  }, function(err, charge) {
-    console.log(charge);
-    clb();
-    console.log('error in the charge', err);
-    // asynchronously called
-  });
 };
 
 let getPhoneNumbers = (req, res) => {
@@ -146,9 +127,6 @@ let updateUser = (req, res, next) => {
         });
       }
     }
-
-
-
   }
 };
 

@@ -16,12 +16,15 @@ const initPayment = () => {
   });
 
   if(selectedPlan && selectedPlan.name) {
-
+    selectedPlanId = selectedPlan.id;
     $('#plan-name').text(selectedPlan.name);
     if (selectedPlan.price === null) {
       $('.amount.selected-plan').text('Contact Us');
     } else {
       $('#selected-plan-price').text(selectedPlan.price);
+    }
+    if (selectedPlan.price === 0) {
+      $('#doPayment').text('Continue');
     }
     $('.amount.selected-plan').removeClass('hide');
   }
@@ -46,7 +49,8 @@ let initPaymentButton = () => {
         allowRememberMe: false
       });
     } else {
-      window.location.href = basePath + 'api/v1/registration/signup-success';
+      updateUserData({})
+      // window.location.href = basePath + 'api/v1/registration/signup-success';
     }
   })
 };
@@ -80,31 +84,38 @@ function getAllPlansData () {
   });
 }
 
+function updateUserData (paymentData) {
+  let data = {
+    paymentData,
+    planId: selectedPlanId,
+    coupon: selectedCoupon
+  };
+  $.ajax({
+    url: basePath + 'api/v1/registration/changePlan',
+    data: JSON.stringify(data),
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    dataType:"json",
+    contentType: "application/json; charset=utf-8",
+    success: (data) => {
+      window.location.href = basePath + 'api/v1/registration/signup-success';
+    },
+    error: error => {
+      console.log(error);
+
+    },
+    type: 'PUT'
+  });
+}
+
 function definePaymentHandler () {
   handler = StripeCheckout.configure({
     key: 'pk_test_x92KXQbyZ2QdschTVW8h3NAo',
     name: 'Swift By ExciteM',
     token: paymentData => {
       console.log(paymentData);
-      let data = {
-        paymentData,
-        price: selectedPlan.price,
-        planId: selectedPlanId,
-        coupon: selectedCoupon
-      };
-      $.ajax({
-        url: basePath + 'api/v1/registration/changePlan',
-        data: JSON.stringify(data),
-        headers: {
-          'Authorization': 'Bearer ' + token
-        },
-        dataType:"json",
-        contentType: "application/json; charset=utf-8",
-        success: (data) => {
-          window.location.href = basePath + 'api/v1/registration/signup-success';
-        },
-        type: 'PUT'
-      });
+      updateUserData(paymentData);
     }
   });
 }
@@ -126,7 +137,7 @@ function checkCoupon () {
           percentOff = data.percent_off;
         } else {
           percentOff = 0;
-        }        // window.location.href = basePath + 'api/v1/registration/signup-success';
+        }
       },
       error: () => {
         percentOff = 0;
