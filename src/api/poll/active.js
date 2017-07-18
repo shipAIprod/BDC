@@ -4,7 +4,7 @@ import User from '../../models/user';
 import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import PollSettings from '../../models/poll_settings'
-import getActivePoll from '../../controllers/poll/getActive';
+import getPoll from '../../controllers/poll/getPoll';
 
 
 let getActivePollByAccount = (accountName, clb) => {
@@ -42,7 +42,7 @@ let getLastActivePoll = (accountName, clb) => {
 
 let getActivePollByUserId = function(req, res, next) {
   let userId = req.user.id;
-  getActivePoll(userId, poll => {
+  getPoll.getActive(userId, poll => {
     res.status(200).json(poll);
   });
 };

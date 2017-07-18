@@ -1,7 +1,6 @@
 import connection from '../../modules/DDBConnection';
 //import getActivePollByAccount from '../poll/active';
 import poll from '../poll/active';
-import getPollById from '../../modules/getPollById';
 import getUserByPollId from '../users/users.controller';
 
 let normalizeUserData = (user) => {

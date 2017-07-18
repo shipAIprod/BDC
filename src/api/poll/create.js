@@ -1,8 +1,7 @@
 import createPoll from '../../controllers/poll/create';
 import insertDataIntoDDB from '../../modules/insertPollIntoDDB';
-import getPollById from '../../modules/getPollById';
 import createFBPoll from '../../controllers/facebook/createPoll';
-import getActivePoll from '../../controllers/poll/getActive';
+import getPoll from '../../controllers/poll/getPoll';
 import update from '../../controllers/poll/update';
 import removePollDDB from '../../controllers/poll/DDB/removePoll';
 
@@ -12,7 +11,7 @@ let checkIfActivePollExist = (req, res, next) => {
     return;
   }
   let userId = req.user.id;
-  getActivePoll(userId, poll => {
+  getPoll.getActive(userId, poll => {
     if (poll) {
       update.updateByKeyValues(poll.id, userId, ['isActive'], [false], () => {
           removePollDDB(poll.id, () => {
@@ -75,7 +74,7 @@ let insertIntoRDS = (req, res, next) => {
 };
 
 let insertIntoDDB = (req, res) => {
-  getPollById(req.body.pollId, req.user.id, poll => {
+  getPoll.getPollById(req.body.pollId, req.user.id, poll => {
     insertDataIntoDDB(poll, req.user, (err) => {
       if(err) {
         return res.status(400);

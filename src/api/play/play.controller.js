@@ -1,7 +1,6 @@
 import connection from '../../modules/DDBConnection';
 import Poll from '../../models/poll';
 import PollSettings from '../../models/poll_settings';
-import getPollById from '../../modules/getPollById';
 import activePoll from '../poll/active';
 import getVotePercentages from '../poll/votePercentages';
 import submitVote from '../poll/submitVote';

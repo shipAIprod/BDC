@@ -1,8 +1,8 @@
 import update from '../../controllers/poll/update';
 import removePollDDB from '../../controllers/poll/DDB/removePoll';
 import insertDataIntoDDB from '../../modules/insertPollIntoDDB';
-import getPollById from '../../modules/getPollById';
-import getActivePoll from '../../controllers/poll/getActive';
+// import getPollById from '../../controllers/poll/getPoll';
+import getPoll from '../../controllers/poll/getPoll';
 
 /**
  * 1. update RDS set is Active to false
@@ -62,7 +62,7 @@ let activate = (req, res) => {
   let doActivate = (stoppedPollId) => {
     update.updateByKeyValues(pollId, userId, ['isActive'], [true],
       () => {
-        getPollById(req.body.pollId, req.user.id, poll => {
+        getPoll.getPollById(req.body.pollId, req.user.id, poll => {
           insertDataIntoDDB(poll, req.user, (err) => {
             if(err) {
               return res.status(400);
@@ -78,7 +78,7 @@ let activate = (req, res) => {
       });
   };
 
-  getActivePoll(userId, poll => {
+  getPoll.getActive(userId, poll => {
     if (poll) {
       update.updateByKeyValues(poll.id, userId, ['isActive'], [false],
         () => {
