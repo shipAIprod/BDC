@@ -1,6 +1,7 @@
-import User from '../models/user';
-import connection from '../modules/DDBConnection';
-import getAccessToken from '../controllers/user/getAccessToken'
+import User from '../../../models/user';
+import connection from '../../../modules/DDBConnection';
+import getAccessToken from '../../user/getAccessToken'
+import insertAnalytics from './insertAnalytics';
 /**
  * Isnert data into DynamoDB
  * @param poll - this should be full Poll object which includes PollSettings object and Question objects' list
@@ -77,52 +78,6 @@ let insertPollIdsIntoDDB = (poll, callback) => {
 
 };
 
-let insertAnalyticsDataIntoDDB = (poll, callback) => {
-  let options = poll.poll_questions[0].poll_options;
-  let pollId = poll.id;
-  let paramsSources = {
-    Item: {
-      pollId: pollId,
-    },
-    TableName: 'analytics-option-source',
-    // ConditionExpression: "attribute_not_exists(pollId)"
-  };
-  // paramsArea = {
-  //   Item: {
-  //     poll_id: pollId,
-  //   },
-  //   TableName: 'Analytics_option_area'
-  // };
-
-  for(let i in options) {
-    paramsSources.Item['id' + options[i].id] = {
-      // paramsSources.Item[options[i]] = {
-      Overall: 0,
-      FB: 0,
-      TW: 0,
-      SMS: 0,
-      WEB: 0,
-      HTML5: 0
-    };
-    // paramsArea.Item[item.poll_option[i]] = {
-    //   overall: 0
-    // }
-  }
-  console.log(paramsSources);
-
-  connection.put(paramsSources, (err, data) => {
-    if (err) {
-      console.log("error in putting data into Analytics_option_source table", err);
-      callback(true);
-    } else if (data) {
-      // console.log(data);
-      console.log('in the successful callback');
-      callback(false);
-    }
-  });
-
-};
-
 // TODO: Get rid of this hack, and resolve cookie vs token dilemma
 let getUserInfo = (id, cb) => {
   User.findOne({
@@ -148,7 +103,7 @@ let insertData = (poll, user, callback) => {
           if(err) return callback(true);
           insertPollIdsIntoDDB(poll, (err) => {
             if(err) return callback(true);
-            insertAnalyticsDataIntoDDB(poll, callback);
+            insertAnalytics(poll, callback);
           });
         });
       });
@@ -160,7 +115,7 @@ let insertData = (poll, user, callback) => {
         if(err) return callback(true);
         insertPollIdsIntoDDB(poll, (err) => {
           if(err) return callback(true);
-          insertAnalyticsDataIntoDDB(poll, callback);
+          insertAnalytics(poll, callback);
         });
       });
     });

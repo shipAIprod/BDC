@@ -1,4 +1,4 @@
-import getPollById from '../../modules/getPollById';
+import getPoll from '../../controllers/poll/getPoll';
 
 let getPollFromRDS = (req, res) => {
   var id = req.params.id;
@@ -6,7 +6,7 @@ let getPollFromRDS = (req, res) => {
     return res.status(400).json({ error: 'missing parameter'});
   }
 
-  getPollById(req.params.id, req.user.id, (poll) => {
+  getPoll.getPollById(req.params.id, req.user.id, (poll) => {
     res.send(poll);
   }, () => {
     return res.status(400).json({ error: 'Poll does not exist'});
