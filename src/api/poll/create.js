@@ -1,5 +1,5 @@
 import createPoll from '../../controllers/poll/create';
-import insertDataIntoDDB from '../../modules/insertPollIntoDDB';
+import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
 import createFBPoll from '../../controllers/facebook/createPoll';
 import getPoll from '../../controllers/poll/getPoll';
 import update from '../../controllers/poll/update';

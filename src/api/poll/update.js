@@ -1,6 +1,6 @@
 import update from '../../controllers/poll/update';
 import removePollDDB from '../../controllers/poll/DDB/removePoll';
-import insertDataIntoDDB from '../../modules/insertPollIntoDDB';
+import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
 // import getPollById from '../../controllers/poll/getPoll';
 import getPoll from '../../controllers/poll/getPoll';
 
