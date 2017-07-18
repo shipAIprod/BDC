@@ -1,7 +1,7 @@
 import update from '../../controllers/poll/update';
 import removePollDDB from '../../controllers/poll/DDB/removePoll';
 import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
-// import getPollById from '../../controllers/poll/getPoll';
+import insertAnalytics from '../../controllers/poll/DDB/insertAnalytics';
 import getPoll from '../../controllers/poll/getPoll';
 
 /**
@@ -100,8 +100,27 @@ let activate = (req, res) => {
 
 };
 
+let reset = (req, res) => {
+  let pollId = req.body.pollId;
+  if (!pollId) {
+    return res.status(400).json({ error: 'missing parameter: poll id is required'});
+  }
+  getPoll.getPollById(pollId, req.user.id, poll => {
+    insertAnalytics(poll, (err) => {
+      if(err) {
+        return res.status(400).json({error: 'data is not reseted'});
+      }
+      res.send({poll});
+    });
+  }, () => {
+    return res.status(400).json({ error: 'data was not removed from DDB'});
+  });
+
+};
+
 export default  {
   stop,
   remove,
-  activate
+  activate,
+  reset
 };

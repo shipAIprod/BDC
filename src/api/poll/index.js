@@ -24,5 +24,6 @@ router.put('/stop', update.stop);
 router.put('/activate', update.activate);
 router.get('/active', active.getActivePollByUserId);
 router.delete('/', update.remove);
+router.put('/reset', update.reset);
 
 module.exports = router;
