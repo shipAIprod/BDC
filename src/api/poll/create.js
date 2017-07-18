@@ -1,5 +1,6 @@
 import createPoll from '../../controllers/poll/create';
 import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
+import insertAnalytics from '../../controllers/poll/DDB/insertAnalytics';
 import createFBPoll from '../../controllers/facebook/createPoll';
 import getPoll from '../../controllers/poll/getPoll';
 import update from '../../controllers/poll/update';
@@ -79,7 +80,12 @@ let insertIntoDDB = (req, res) => {
       if(err) {
         return res.status(400);
       }
-      res.send({pollId: req.body.pollId});
+      insertAnalytics(poll, (err) => {
+        if(err) {
+          return res.status(400);
+        }
+        res.send({pollId: req.body.pollId});
+      });
     });
   }, () => {
     // Failed to get poll
