@@ -1,7 +1,6 @@
 import User from '../../../models/user';
 import connection from '../../../modules/DDBConnection';
-import getAccessToken from '../../user/getAccessToken'
-import insertAnalytics from './insertAnalytics';
+import getAccessToken from '../../user/getAccessToken';
 /**
  * Isnert data into DynamoDB
  * @param poll - this should be full Poll object which includes PollSettings object and Question objects' list
@@ -103,7 +102,7 @@ let insertData = (poll, user, callback) => {
           if(err) return callback(true);
           insertPollIdsIntoDDB(poll, (err) => {
             if(err) return callback(true);
-            insertAnalytics(poll, callback);
+            callback();
           });
         });
       });
@@ -115,7 +114,7 @@ let insertData = (poll, user, callback) => {
         if(err) return callback(true);
         insertPollIdsIntoDDB(poll, (err) => {
           if(err) return callback(true);
-          insertAnalytics(poll, callback);
+          callback();
         });
       });
     });
