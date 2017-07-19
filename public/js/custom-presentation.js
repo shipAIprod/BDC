@@ -219,13 +219,13 @@ $(document).ready(function($) {
         }
       },
       title: {
-        text: null
+        text: ''
       },
       credits: {
         enabled: false
       },
       tooltip: {
-        enabled: false,
+        // enabled: true,
         pointFormat: '{series.name}: <b>{point.percentage:.1f}%</b>'
       },
       legend: {
