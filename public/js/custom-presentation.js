@@ -219,13 +219,13 @@ $(document).ready(function($) {
         }
       },
       title: {
-        text: null
+        text: ''
       },
       credits: {
         enabled: false
       },
       tooltip: {
-        enabled: false,
+        // enabled: true,
         pointFormat: '{series.name}: <b>{point.percentage:.1f}%</b>'
       },
       legend: {
@@ -237,7 +237,10 @@ $(document).ready(function($) {
         itemMarginBottom: 3,
         itemStyle: {
           fontWeight: 500,
-          fontSize: 17
+          fontSize: 17,
+          width: '450px',
+          textOverflow: 'ellipsis',
+          overflow: 'hidden'
         }
       },
       plotOptions: {
@@ -329,8 +332,9 @@ $(document).ready(function($) {
         //-- created already
         if (!piechartactive) {
           getVotePercentages(function(data) {
-            var [optionData, categories, pieData] = collectRequiredChartData(data);
-            console.log('pieData', pieData);
+            var optionData = collectRequiredChartData(data)[0];
+            var categories = collectRequiredChartData(data)[1];
+            var pieData = collectRequiredChartData(data)[2];
             var pieChart = createPieChart(optionData, categories, pieData);
 
             setInterval(function() {
@@ -355,7 +359,9 @@ $(document).ready(function($) {
   /*-- Line Chart --*/
   if ($('.presentationchart--line').length != 0) {
     getVotePercentages(function(data) {
-      var [votingData, categories, chartData] = collectRequiredChartData(data);
+      var votingData = collectRequiredChartData(data)[0];
+      var categories = collectRequiredChartData(data)[1];
+      var chartData = collectRequiredChartData(data)[2];
       var barChart = createBarChart(votingData, categories, chartData);
       setInterval(function() {
         getVotePercentages(function(data) {

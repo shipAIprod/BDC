@@ -9,6 +9,12 @@ import config from './environment';
 export default function(app) {
   const env = app.get('env');
 
+  app.use(function(req, res, next){
+    // check for AJAX request and turn off caching
+    if(req.xhr) res.set('Expires', '-1');
+    next();
+  });
+  
   app.use(cors());
   app.use(compression());
   app.use(bodyParser.urlencoded({extended: false}));
