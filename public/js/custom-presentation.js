@@ -237,7 +237,10 @@ $(document).ready(function($) {
         itemMarginBottom: 3,
         itemStyle: {
           fontWeight: 500,
-          fontSize: 17
+          fontSize: 17,
+          width: '450px',
+          textOverflow: 'ellipsis',
+          overflow: 'hidden'
         }
       },
       plotOptions: {
