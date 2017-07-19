@@ -1212,7 +1212,7 @@ a:hover, a:focus {
     padding: 12px 10px;
     position: absolute;
     right: 0;
-    bottom: 0;
+    top: 0;
     z-index: 2;
     color: rgba(38, 38, 51, 0.85);
     font-size: 11px;

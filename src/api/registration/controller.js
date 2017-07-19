@@ -1,6 +1,8 @@
+import Sequelize from 'sequelize';
+import database from '../../lib/database.js';
 import Plan from '../../models/plan';
-import Limit from '../../models/limit';
-import PlanLimit from '../../models/plan_limit';
+import User from '../../models/user';
+import UserSettings from '../../models/user_settings';
 import Coupon from '../../controllers/payment/coupon';
 import UserUpdate from '../../controllers/user/update';
 import twilioController from '../../controllers/twilio/controller';
@@ -130,6 +132,58 @@ let updateUser = (req, res, next) => {
   }
 };
 
+let giveInitialAccountName = (req, res, next) => {
+  // remove all the special characters from the initial account name
+  let accountName = req.body.name.replace(/[^a-zA-Z0-9]/g, "");
+  let userId = req.body.userId;
+  // checking whether user with this account name already exist
+  User.findOne({where: {accountName}})
+    .then(user => {
+      if (user) {
+        // if user exist then get the account name with highest index and increment the index (e.g. accountname4)
+        database.query("select * from auth_user where accountName like '" + accountName + "%' and " +
+          "accountName regexp '^" + accountName + "[0-9]*$' order by accountName desc limit 1",
+          { type: Sequelize.QueryTypes.SELECT})
+          .then(doublicateUser => {
+            // find the next index for the account name
+            let splittedAccountName = (doublicateUser[0].accountName.split(accountName));
+            let index = !splittedAccountName[1] ? 1 : +splittedAccountName[1] + 1;
+
+            let newAccountName = accountName + index;
+            User.update({accountName: newAccountName}, {where: {userId}})
+              .then(updatedUser => {
+                next();
+
+              }).catch(err => {
+                console.log('error in update', err);
+                res.status(400).json('initial account name is not set');
+            });
+          })
+          .catch(err => {
+            console.log('error in update', err);
+            res.status(400).json('initial account name is not set');
+          })
+
+      } else {
+        User.update({accountName}, {where: {userId}})
+          .then(updatedUser => {
+            next();
+          }).catch(err => {
+            console.log('error in update', err);
+            res.status(400).json('initial account name is not set');
+        });
+      }
+    });
+
+};
+let insertUserSettings = (req, res, next) => {
+  UserSettings.create({userId: req.body.userId}).then( userSettings => {
+    next();
+  }).catch(err => {
+    res.status(400).json('initial settings are not created');
+  })
+};
+
 
 export default {
   getPlans,
@@ -138,5 +192,7 @@ export default {
   getPhoneNumbers,
   checkCoupon,
   changePhoneNumber,
-  updateUser
+  insertUserSettings,
+  giveInitialAccountName,
+  updateUser,
 }
