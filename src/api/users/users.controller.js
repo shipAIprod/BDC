@@ -133,10 +133,27 @@ export function updateUserPasswordById(req, res, next) {
     next();
   });
 }
+
+export function isAccountDataComplete (req, res) {
+  if(req.user && req.user.id) {
+    User.findOne({where: {
+      userId: req.user.id
+    }}).then(user => {
+      if (user.phoneNumber) {
+        return res.status(200).json({token: req.token, user: req.user});
+      } else {
+        res.status(400).json({error: 'the user data is not complete'});
+      }
+    }).catch(err => {
+
+    });
+  }
+}
+
 let getUserByAccountName = (accountName, clb) => {
   return User.findOne({where: {accountName: accountName}})
     .then(user => clb(user));
-}
+};
 
 let getUserByPollId = (pollId, clb) => {
   Poll.findOne({where: {id: pollId}})
@@ -144,6 +161,6 @@ let getUserByPollId = (pollId, clb) => {
     User.findOne({where: {userId: poll.userId}})
     .then(user => clb(user));
   });
-}
+};
 
 export default getUserByPollId;

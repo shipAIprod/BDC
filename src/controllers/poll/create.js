@@ -62,6 +62,7 @@ let insertPollOption = (data, option, callback) => {
   PollOption.build({
     questionId: questionId,
     optionText: option.text,
+    optionImage: option.image,
     userOptionId: 321, // TODO: Generalize
     isDeleted: false,
     order: 2,

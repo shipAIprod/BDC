@@ -76,10 +76,13 @@ $(document).ready(function(e) {
   //-- Datepicker
   if($('.form--date').length != 0)
   {
+    const dateToday = new Date();
     $('.form--date').datepicker({
       disableTouchKeyboard: true,
-      autoclose: true
+      autoclose: true,
+      minDate: 0,
     });
+    $('.form--date').datepicker('setDate', dateToday);
   }
 
 

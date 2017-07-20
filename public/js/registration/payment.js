@@ -58,7 +58,7 @@ let initPaymentButton = () => {
 function getAllPlansData () {
   $.get(basePath + 'api/v1/registration/plans', data => {
     if (data && data.length && data instanceof Array) {
-      let $samplePlan = $('.samle-plan'), $item,
+      let $samplePlan = $('.sample-plan'), $item,
         $parent = $('.plans-parent');
       $parent.html('');
       data.forEach(plan => {
@@ -71,7 +71,7 @@ function getAllPlansData () {
           $item.find('.plan-price').text(plan.price);
         }
         $item.removeClass('hide');
-        $item.removeClass('samle-plan');
+        $item.removeClass('sample-plan');
 
 
         $item.appendTo($parent);

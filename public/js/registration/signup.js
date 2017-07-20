@@ -72,4 +72,12 @@ function addErrorMessage($formGroup, message) {
   $formGroup.addClass('has-error');
   $formGroup.find('.form__error').text(message);
 }
-
+// check if the input fields are prefield
+(() => {
+  if($("[name=accountName]").val()) {
+    $("[name=accountName]").siblings('label').addClass('active');
+  }
+  if($("[name=email]").val()) {
+    $("[name=email]").siblings('label').addClass('active');
+  }
+})();

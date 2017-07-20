@@ -1,6 +1,9 @@
 let selectedPhoneNumber;
 let phoneCount = 10;
 let phoneNumbers;
+let accountNameValid;
+let user;
+let token;
 
 function createPhoneNumberList (phoneNumbers) {
   let $parent = $('#phone-list');
@@ -30,7 +33,6 @@ function createPhoneNumberList (phoneNumbers) {
 
 function  updateSelectedPhoneNumber () {
   $('#selected-phone-number').text(selectedPhoneNumber.friendlyName);
-
 }
 
 function getPhoneNumbers (areaCode) {
@@ -48,12 +50,14 @@ function getPhoneNumbers (areaCode) {
 }
 
 function initOnboarding () {
-  const token = localStorage.getItem('token');
+  token = localStorage.getItem('token');
   if (!token) {
     return location.href = basePath + 'api/v1/registration/signup';
   }
-  getUserByToken(token, (user) => {
-    userEmail = user.email;
+  getUserByToken(token, (userData) => {
+    user = userData;
+    updateUserData();
+    // userEmail = user.email;
   });
   phoneNumbers = phoneList;
   createPhoneNumberList(phoneNumbers);
@@ -72,13 +76,41 @@ $('#select-phone-number').on('click', () => {
 
 });
 
+function updateUserData() {
+  $('#user-name').text(user.name);
+  $('#account-name').val(user.accountName);
+}
+
+$('#account-name').on('change', (event) => {
+  let newAccountName = $('#account-name').val();
+  if (newAccountName && newAccountName !== user.accountName) {
+    $.ajax({
+      url: basePath + 'api/v1/registration/checkAccountName',
+      type: 'GET',
+      data: {
+        accountName: newAccountName,
+      },
+      headers: {
+        'Authorization': 'Bearer ' + token
+      },
+      success(data) {
+        accountNameValid = newAccountName;
+        console.log(data);
+      },
+      error() {
+        accountNameValid = null;
+      }
+    });
+  }
+
+});
+
 $('#show-numbers-button').on('click', (event) => {
   // console.log(event.target);
   getPhoneNumbers($('#area-code-value').val());
 });
 
 $('#save-selected-number').on('click', () => {
-  const token = localStorage.getItem('token');
   let number = selectedPhoneNumber.number.split('+1')[1];
   $.ajax({
     url: basePath + 'api/v1/registration/changePhoneNumber',
@@ -97,13 +129,12 @@ $('#save-selected-number').on('click', () => {
 
 $('#select-event-name').on('click', () => {
   const accountName = $('#account-name').val();
-  const token = localStorage.getItem('token');
-  if (accountName) {
+  if (accountNameValid) {
     $.ajax({
       url: basePath + 'api/v1/registration/changeAccountName',
       type: 'PUT',
       data: {
-        accountName,
+        accountName: accountNameValid,
       },
       headers: {
         'Authorization': 'Bearer ' + token
@@ -115,3 +146,23 @@ $('#select-event-name').on('click', () => {
   }
 });
 
+$('#select-start-date').on('click', () => {
+  let selectedDate = $('#select-date-input').val();
+  if(selectedDate) {
+    let date = new Date(selectedDate);
+    $.ajax({
+      url: basePath + 'api/v1/registration/changeEventDate',
+      type: 'PUT',
+      data: {
+        date: date.getTime(),
+      },
+      headers: {
+        'Authorization': 'Bearer ' + token
+      },
+      success(data) {
+        console.log(data);
+      }
+    });
+  }
+  console.log(selectedDate);
+});
