@@ -1,6 +1,7 @@
 let selectedPhoneNumber;
 let phoneCount = 10;
 let phoneNumbers;
+let accountNameValid;
 let user;
 let token;
 
@@ -93,7 +94,11 @@ $('#account-name').on('change', (event) => {
         'Authorization': 'Bearer ' + token
       },
       success(data) {
+        accountNameValid = newAccountName;
         console.log(data);
+      },
+      error() {
+        accountNameValid = null;
       }
     });
   }
@@ -124,12 +129,12 @@ $('#save-selected-number').on('click', () => {
 
 $('#select-event-name').on('click', () => {
   const accountName = $('#account-name').val();
-  if (accountName) {
+  if (accountNameValid) {
     $.ajax({
       url: basePath + 'api/v1/registration/changeAccountName',
       type: 'PUT',
       data: {
-        accountName,
+        accountName: accountNameValid,
       },
       headers: {
         'Authorization': 'Bearer ' + token
