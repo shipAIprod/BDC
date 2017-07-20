@@ -7,6 +7,7 @@ import Template from '../../models/template';
 import UserWidget from '../../models/user_widget';
 import Widget from '../../models/widget';
 import Asset from '../../models/asset';
+import Plan from '../../models/plan';
 import {BadRequestError, HttpError} from '../../lib/errors/http';
 
 const maxPasswordCharCount = 8;
@@ -148,6 +149,19 @@ export function isAccountDataComplete (req, res) {
 
     });
   }
+}
+
+export function isFreeAccount (req, res) {
+  const userId = req.user.id;
+  User.findOne({where: {userId}, include: [
+    {model: Plan}
+  ]}).then(user => {
+    if(user && user.plan && user.plan.price === 0) {
+      res.send({freeUser: true});
+    } else {
+      res.send({freeUser: false});
+    }
+  })
 }
 
 let getUserByAccountName = (accountName, clb) => {

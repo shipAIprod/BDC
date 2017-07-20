@@ -2,6 +2,7 @@ import _ from 'lodash';
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
 import * as security from '../lib/security';
+import Plan from './plan';
 
 let User = database.define('auth_user', {
   id: {
@@ -65,3 +66,5 @@ let User = database.define('auth_user', {
 });
 
 export default User;
+
+User.belongsTo(Plan, {foreignKey: 'planId'});
