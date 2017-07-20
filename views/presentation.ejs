@@ -20,6 +20,8 @@
     <div class="presentation__head">
       <div class="presentation__vote">
         <ul class="list-inline list-voteoptions">
+
+          <%if (JSON.parse(pollInfo).current.poll_setting.smsEnabled) { %>
           <li>
             <i class="icon-phone picto"></i>
             <p>Vote by texting</p>
@@ -31,11 +33,21 @@
               %><%= prefix %>) <%= firstpart %>-<%= lastpart %></p>
             <!--p class="list-voteoptions__link">(702) 930-8900</p-->
           </li>
+          <% } %>
+          <%if (JSON.parse(pollInfo).current.poll_setting.html5VotingEnabled) { %>
           <li>
             <i class="icon-world picto"></i>
             <p>Go to URL</p>
-            <a class="list-voteoptions__link url">https://pollqa.excitem.com/poll/details/<%= JSON.parse(pollInfo).current.id %></a>
+            <p class="list-voteoptions__link">www.swiftpolling.com
+              <span class="arrow">
+                <i class="icon-arrow"></i>
+              </span>
+              <span class="eventid">
+                <span>Enter event code</span>#<%= JSON.parse(user).accountName %>
+              </span>
+            </p>
           </li>
+          <% } %>
         </ul>
       </div>
       <div class="presentation__actions">

@@ -16,8 +16,8 @@ $(document).ready(function($) {
   ];
 
   // get pollInfo data to Show it
-  $('.list-voteoptions__link.url').attr('href', 'http://' + window.location.host + '/s/play/' + user.accountName);
-  $('.list-voteoptions__link.url').text('http://' + window.location.host + '/play/' + user.accountName);
+  // $('.list-voteoptions__link.url').attr('href', 'http://' + window.location.host + '/s/play/' + user.accountName);
+  // $('.list-voteoptions__link.url').text('http://' + window.location.host + '/play/' + user.accountName);
 
   //-- Nice Switch button
   $('input[type="checkbox"].switch').checkbox({
@@ -151,7 +151,7 @@ $(document).ready(function($) {
           },
           useHTML: true,
           formatter: function () {
-            return '<span class="badgelabel">Text</span> <span class="badge">' + (+votingData[this.value] + 1) + '</span>' + this.value;
+            return (pollInfo.current.poll_setting.smsEnabled) ? '<span class="badgelabel">Text</span> <span class="badge">' + (+votingData[this.value] + 1) + '</span>' + this.value : this.value ;
           }
         },
         categories: categories

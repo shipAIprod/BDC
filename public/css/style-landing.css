@@ -919,7 +919,8 @@ a:hover, a:focus {
       margin-bottom: 2px; }
     .list-voteoptions > li .list-voteoptions__link {
       font-weight: 500;
-      font-size: 1.32em; }
+      font-size: 1.32em;
+    }
 
 .presentationchart {
   height: 360px;
@@ -2206,4 +2207,18 @@ a:hover, a:focus {
 
 .logo-by-excitem {
   width: 120px;
+}
+
+.list-voteoptions > li .list-voteoptions__link .eventid {
+  position: relative;
+  display: inline-block;
+}
+
+.list-voteoptions > li .list-voteoptions__link .eventid span {
+  font-size: 12px;
+  position: absolute;
+  font-weight: 400;
+  top: -24px;
+  opacity: .6;
+  min-width: 120px;
 }
