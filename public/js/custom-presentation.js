@@ -151,7 +151,7 @@ $(document).ready(function($) {
           },
           useHTML: true,
           formatter: function () {
-            return '<span class="badgelabel">Text</span> ' + '<span class="badge">' + votingData[this.value] + '</span>' + this.value;
+            return '<span class="badgelabel">Text</span> <span class="badge">' + (+votingData[this.value] + 1) + '</span>' + this.value;
           }
         },
         categories: categories
