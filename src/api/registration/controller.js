@@ -144,9 +144,9 @@ let giveInitialAccountName = (req, res, next) => {
         database.query("select * from auth_user where accountName like '" + accountName + "%' and " +
           "accountName regexp '^" + accountName + "[0-9]*$' order by accountName desc limit 1",
           { type: Sequelize.QueryTypes.SELECT})
-          .then(doublicateUser => {
+          .then(duplicateUser => {
             // find the next index for the account name
-            let splittedAccountName = (doublicateUser[0].accountName.split(accountName));
+            let splittedAccountName = (duplicateUser[0].accountName.split(accountName));
             let index = !splittedAccountName[1] ? 1 : +splittedAccountName[1] + 1;
 
             let newAccountName = accountName + index;
@@ -162,7 +162,7 @@ let giveInitialAccountName = (req, res, next) => {
           .catch(err => {
             console.log('error in update', err);
             res.status(400).json('initial account name is not set');
-          })
+          });
 
       } else {
         User.update({accountName}, {where: {userId}})
@@ -176,12 +176,43 @@ let giveInitialAccountName = (req, res, next) => {
     });
 
 };
+
 let insertUserSettings = (req, res, next) => {
   UserSettings.create({userId: req.body.userId}).then( userSettings => {
     next();
   }).catch(err => {
     res.status(400).json('initial settings are not created');
   })
+};
+
+let checkAccountName = (req, res) => {
+  let accountName = req.query.accountName;
+  if (!accountName) return res.status(400).json({error: 'account name is not provided'});
+
+  User.findOne({where: {accountName}})
+    .then(user => {
+      if (user) {
+        res.status(409).json({error: 'account name is busy'});
+      } else {
+        res.send({});
+      }
+    }).catch(err => {
+      console.log('error when checking account name availability')
+  })
+};
+
+let changeEventDate = (req, res) => {
+  if (!req.user.id || !req.body.date) {
+    return res.status(400).json({error: "missing parameters"})
+  }
+  const activatingDate = new Date(+req.body.date);
+  UserSettings.update({activatingDate: activatingDate.toISOString()}, {where: {userId: req.user.id}})
+    .then(userSettings => {
+      res.send({});
+    }).catch(err => {
+      res.status(400).json({error: 'error when changing activating date'});
+      console.log('error when changing activating date', err);
+    })
 };
 
 
@@ -195,4 +226,6 @@ export default {
   insertUserSettings,
   giveInitialAccountName,
   updateUser,
+  checkAccountName,
+  changeEventDate,
 }
