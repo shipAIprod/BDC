@@ -35,7 +35,7 @@ let insertPollSettings = (data, callback) => {
     textReply = data.textReply;
   PollSetting.build({
     pollId: pollId,
-    webEnabled: !!sources.WEB,
+    cmsEnabled: !!sources.CMS,
     scheduled: false,
     fbPollingType: data.FB && data.FB.type,
     fbPage: data.FB && data.FB.page && data.FB.page,

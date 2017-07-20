@@ -33,7 +33,7 @@ let submitVote = (req, res) => {
   };
   let apigClient = apigClientFactory.newClient(config);
   let params = {};
-  let pathTemplate = '/dev/api/receiveWebVote';
+  let pathTemplate = '/dev/api/receiveCMSVote';
   let method = 'POST';
   let body = {
     //Here should be data received after submit

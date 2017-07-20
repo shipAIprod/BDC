@@ -17,7 +17,7 @@ let insertPollDataIntoDDB = (poll, user, fbAccessToken, callback) => {
       isActive: true,
       isScheduled: poll.poll_setting.scheduled,
       lastUpdated: Date.now(),
-      WEB_ON: !!poll.poll_setting.webEnabled,
+      CMS_ON: !!poll.poll_setting.cmsEnabled,
       TW_ON: !!poll.poll_setting.twitterEnabled,
       FB_ON: !!poll.poll_setting.facebookEnabled,
       fbPage: poll.poll_setting.fbPage || '103275099759495',
