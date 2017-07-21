@@ -215,6 +215,28 @@ let changeEventDate = (req, res) => {
     })
 };
 
+let giveInitialPlan = (req, res, next) => {
+  Plan.findOne({where: { price: 0 }}).then(plan => {
+    if(plan) {
+      User.update({planId: plan.id}, { where: { userId: req.body.userId}})
+        .then(updated => {
+          console.log('updated');
+          next();
+        })
+        .catch( err => {
+          console.log('error when giving the user initial planId', err);
+          res.status(400).json({ error: "we weren't able to give you an initial plan" });
+        })
+    } else {
+      console.log('there are no free plan');
+      res.status(400).json({ error: 'there is no free plan in our database' });
+    }
+  }).catch( err => {
+    console.log('error when getting free plan id', err);
+    res.status(400).json({ error: 'there is no free plan in our database' });
+  })
+};
+
 
 export default {
   getPlans,
@@ -228,4 +250,5 @@ export default {
   updateUser,
   checkAccountName,
   changeEventDate,
+  giveInitialPlan,
 }
