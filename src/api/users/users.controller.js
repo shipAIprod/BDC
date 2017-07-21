@@ -7,7 +7,8 @@ import Template from '../../models/template';
 import UserWidget from '../../models/user_widget';
 import Widget from '../../models/widget';
 import Asset from '../../models/asset';
-import {BadRequestError} from '../../lib/errors/http';
+import Plan from '../../models/plan';
+import {BadRequestError, HttpError} from '../../lib/errors/http';
 
 const maxPasswordCharCount = 8;
 
@@ -35,8 +36,9 @@ export function create(req, res, next) {
   }
 
   User.create(req.body)
-    .then(() => {
-      next()
+    .then(user => {
+      req.body.userId = user.id;
+      next();
     })
     .catch((err) => {
       if (err instanceof UniqueConstraintError) {
@@ -44,12 +46,13 @@ export function create(req, res, next) {
         let fieldName = err.errors[0] && err.errors[0].path;
         if (fieldName === 'email') {
           message = 'User with the specified email already exists';
+
         } else if (fieldName === 'accountName') {
           message = 'User with the specified account name exists';
         } else if (fieldName === 'phoneNumber') {
           message = 'User with the specified phone number exists';
         }
-        next(new BadRequestError(message));
+        next(new HttpError(message, 409));
       } else {
         next(err);
       }
@@ -131,10 +134,40 @@ export function updateUserPasswordById(req, res, next) {
     next();
   });
 }
+
+export function isAccountDataComplete (req, res) {
+  if(req.user && req.user.id) {
+    User.findOne({where: {
+      userId: req.user.id
+    }}).then(user => {
+      if (user.phoneNumber) {
+        return res.status(200).json({token: req.token, user: req.user});
+      } else {
+        res.status(400).json({error: 'the user data is not complete'});
+      }
+    }).catch(err => {
+
+    });
+  }
+}
+
+export function isFreeAccount (req, res) {
+  const userId = req.user.id;
+  User.findOne({where: {userId}, include: [
+    {model: Plan}
+  ]}).then(user => {
+    if(user && user.plan && user.plan.price === 0) {
+      res.send({freeUser: true});
+    } else {
+      res.send({freeUser: false});
+    }
+  })
+}
+
 let getUserByAccountName = (accountName, clb) => {
   return User.findOne({where: {accountName: accountName}})
     .then(user => clb(user));
-}
+};
 
 let getUserByPollId = (pollId, clb) => {
   Poll.findOne({where: {id: pollId}})
@@ -142,6 +175,6 @@ let getUserByPollId = (pollId, clb) => {
     User.findOne({where: {userId: poll.userId}})
     .then(user => clb(user));
   });
-}
+};
 
 export default getUserByPollId;

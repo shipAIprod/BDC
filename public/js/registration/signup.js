@@ -1,9 +1,14 @@
 let selectedPlanId;
 
+let $emailInput = $('input[name="email"]');
+let $formGroup = $emailInput.closest('.form-group');
 const initSignUpPage = () => {
   selectedPlanId = getQueryParam('planId');
   $('#create-user-form').submit(function(event) {
     event.preventDefault();
+    if(!checValidity()) {
+      return;
+    };
     $.ajax({
       url: basePath + 'api/v1/registration/createUser',
       data: JSON.stringify({
@@ -13,13 +18,66 @@ const initSignUpPage = () => {
       }),
       dataType:"json",
       contentType: "application/json; charset=utf-8",
-      success: (data) => {
+      success (data) {
         if (data && data.token) {
           localStorage.setItem('token', data.token);
         }
         window.location.href = basePath + 'api/v1/registration/signup-payment' + (selectedPlanId ? '?planId=' + selectedPlanId : '');
       },
+      error(err) {
+        console.log('some error here', err);
+        let errorMessage;
+        if(err.status === 409 && err.responseJSON) {
+          errorMessage = err.responseJSON.message;
+          addErrorMessage($formGroup, 'This email is taken');
+        }
+      },
       type: 'POST'
     });
   })
 };
+
+function checValidity() {
+  $('.form-group').removeClass('has-error');
+
+  // user name validity
+  if(!$('input[name="accountName"]').val()) {
+    addErrorMessage($('input[name="accountName"]').closest('.form-group'), 'This field is required')
+    return;
+  }
+
+  //check email validity
+  if (!$emailInput.val()) {
+    addErrorMessage($formGroup, 'This field is required');
+    return false;
+  }
+  let res = $emailInput.val().match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
+  if (!res || !res.length) {
+    addErrorMessage($formGroup, 'Invalid email address');
+    return false;
+  }
+
+  //check password validity
+  if(!$('input[name="password"]').val()) {
+    addErrorMessage($('input[name="password"]').closest('.form-group'), 'This field is required')
+    return false;
+  } else if($('input[name="password"]').val().length < 8) {
+    addErrorMessage($('input[name="password"]').closest('.form-group'), 'Sould have 8 characters or more');
+    return false;
+  }
+  return true;
+}
+
+function addErrorMessage($formGroup, message) {
+  $formGroup.addClass('has-error');
+  $formGroup.find('.form__error').text(message);
+}
+// check if the input fields are prefield
+(() => {
+  if($("[name=accountName]").val()) {
+    $("[name=accountName]").siblings('label').addClass('active');
+  }
+  if($("[name=email]").val()) {
+    $("[name=email]").siblings('label').addClass('active');
+  }
+})();

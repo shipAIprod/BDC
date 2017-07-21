@@ -4,7 +4,7 @@ import database from '../lib/database.js'
 
 let PollSetting = database.define('poll_setting', {
   pollId: Sequelize.INTEGER,
-  webEnabled: Sequelize.BOOLEAN,
+  cmsEnabled: Sequelize.BOOLEAN,
   scheduled: Sequelize.BOOLEAN,
   twitterEnabled: Sequelize.BOOLEAN,
   facebookEnabled: Sequelize.BOOLEAN,
@@ -13,7 +13,7 @@ let PollSetting = database.define('poll_setting', {
   fbPostId: Sequelize.STRING,
   html5VotingEnabled: Sequelize.BOOLEAN,
   smsEnabled: Sequelize.BOOLEAN,
-  webVotingLimit: Sequelize.INTEGER,
+  cmsVotingLimit: Sequelize.INTEGER,
   numTweetReposts: Sequelize.INTEGER,
   numFBReposts: Sequelize.INTEGER,
   html5TemplateName: Sequelize.STRING,

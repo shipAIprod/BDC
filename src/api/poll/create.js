@@ -60,14 +60,16 @@ let insertIntoRDS = (req, res, next) => {
         let counter = req.body.options.length;
         for (let i = 0; i < req.body.options.length; i++) {
           option = req.body.options[i];
-          createPoll.insertPollOption(req.body, option, optionId => {
-            option.id = optionId;
-            option.questionId = questionId;
-            counter--;
-            if (counter === 0) {
-              next();
-            }
-          });
+          (option => {
+            createPoll.insertPollOption(req.body, option, optionId => {
+              option.id = optionId;
+              option.questionId = questionId;
+              counter--;
+              if (counter === 0) {
+                next();
+              }
+            })
+          })(option);
         }
       });
     });

@@ -919,7 +919,8 @@ a:hover, a:focus {
       margin-bottom: 2px; }
     .list-voteoptions > li .list-voteoptions__link {
       font-weight: 500;
-      font-size: 1.32em; }
+      font-size: 1.32em;
+    }
 
 .presentationchart {
   height: 360px;
@@ -1212,7 +1213,7 @@ a:hover, a:focus {
     padding: 12px 10px;
     position: absolute;
     right: 0;
-    bottom: 0;
+    top: 0;
     z-index: 2;
     color: rgba(38, 38, 51, 0.85);
     font-size: 11px;
@@ -2203,3 +2204,21 @@ a:hover, a:focus {
     font-size: 10px; } }
 
 /*# sourceMappingURL=style-landing.css.map */
+
+.logo-by-excitem {
+  width: 120px;
+}
+
+.list-voteoptions > li .list-voteoptions__link .eventid {
+  position: relative;
+  display: inline-block;
+}
+
+.list-voteoptions > li .list-voteoptions__link .eventid span {
+  font-size: 12px;
+  position: absolute;
+  font-weight: 400;
+  top: -24px;
+  opacity: .6;
+  min-width: 120px;
+}

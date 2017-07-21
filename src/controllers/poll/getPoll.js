@@ -22,7 +22,7 @@ let getPollById = (pollId, userId, successClb, errClb) => {
   if (!pollId || !userId) {
     return errClb && errClb();
   }
-  Poll.findOne({where: {id: pollId, userId}, include: [
+  Poll.findOne({where: {id: pollId, userId, isDeleted: false}, include: [
     {model: PollQuestion, include: PollOption}, PollSettings
   ]})
     .then(poll => {
