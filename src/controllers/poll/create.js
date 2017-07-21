@@ -31,7 +31,7 @@ let insertPollQuestion = (data, callback) => {
 let insertPollSettings = (data, callback) => {
   let pollId = data.pollId,
     sources = data.sources,
-    html5 = data.HTML5 || {},
+    WEB = data.WEB || {},
     textReply = data.textReply;
   PollSetting.build({
     pollId: pollId,
@@ -42,16 +42,16 @@ let insertPollSettings = (data, callback) => {
     fbPostId: data.FB && data.FB.postId,
     twitterEnabled: !!sources.TW,
     facebookEnabled: !!sources.FB,
-    html5VotingEnabled: !!sources.HTML5,
+    WEBVotingEnabled: !!sources.WEB,
     smsEnabled: !!sources.SMS,
     textReply: textReply,
-    html5TemplateName: html5.selectedTemplate,
-    html5BackgroundName: html5.selectedBackground,
-    html5OnPollClosing: 'Please Stay Tuned',
-    html5WidgetVoting: html5.widgetVoting,
-    html5StoryLinkURL: html5.storyLinkURL,
-    html5StoryLinkText: html5.storyLinkText,
-    html5StoryLinkImage: html5.storyLinkImage,
+    WEBTemplateName: WEB.selectedTemplate,
+    WEBBackgroundName: WEB.selectedBackground,
+    WEBOnPollClosing: 'Please Stay Tuned',
+    WEBWidgetVoting: WEB.widgetVoting,
+    WEBStoryLinkURL: WEB.storyLinkURL,
+    WEBStoryLinkText: WEB.storyLinkText,
+    WEBStoryLinkImage: WEB.storyLinkImage,
   }).save().then(() => {
     callback();
   });

@@ -43,7 +43,7 @@ let submitVote = (req, res) => {
         let body = {
           "pollId": +req.body.pollId,
           "optionId": +optionId,
-          "source": "HTML5",
+          "source": "WEB",
           "type": ["Vote"]
         };
         let additionalParams = {};

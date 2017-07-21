@@ -19,7 +19,7 @@ export function activePollResultPage(req, res, next) {
   let currentActivePoll = activePoll.getActivePollByAccount(accountName, poll => {
     pollInfo = poll.dataValues;
     let templateName = getActivePollTemplate(pollInfo.id, poll_setting => {
-      res.render(poll_setting.dataValues.html5TemplateName, {
+      res.render(poll_setting.dataValues.WEBTemplateName, {
         pollInfo: JSON.stringify(pollInfo),
         activePoll: currentActivePoll,
         basePath: process.env.API_ROOT

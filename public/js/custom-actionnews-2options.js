@@ -34,7 +34,7 @@ $(document).ready(function($) {
         //-- Starting the showcase when loaded
         OnComplete: function() {
             $('.preloader').fadeOut(800, function() {
-                if (!pollInfo && !pollInfo.poll_setting.html5VotingEnabled
+                if (!pollInfo && !pollInfo.poll_setting.WEBVotingEnabled
 ) {
                     $('body').removeClass('start').addClass('show-results voting-disabled');
                     $('.question p').text(pollInfo.poll_questions[0].question).show();
@@ -233,7 +233,7 @@ function init(data) {
     $('.list-votesx').empty();
     $('.story-link').remove();
 
-    if (!data.poll_setting.html5VotingEnabled) {
+    if (!data.poll_setting.WEBVotingEnabled) {
         $('body').removeClass('start').addClass('show-results voting-disabled');
         $('.question p').text(data.poll_questions[0].question).show();
     } else {
@@ -251,7 +251,7 @@ function init(data) {
         $row.find('.poll-item-img img').attr('src', imageBasePath + pollOptions[i].image);
         $('.list-votesx').append($row);
         $row = $('.templates .result-item').clone();
-        //if (data[j].HTML5VotingEnabled === '1') {
+        //if (data[j].WEBVotingEnabled === '1') {
           $row.attr('data-option', pollOptions[i].id);
             $row.find('.name').text(pollOptions[i].optionText);
             $row.find('.result-item-img img').attr('src', imageBasePath + pollOptions[i].image);
@@ -261,15 +261,15 @@ function init(data) {
         $('.list-resultbars').append($row);
     }
 
-    if (typeof data.poll_setting.html5StoryLinkText === 'string' && data.poll_setting.html5StoryLinkText.length) {
-        var storyURL = data.poll_setting.html5StoryLinkURL,
+    if (typeof data.poll_setting.WEBStoryLinkText === 'string' && data.poll_setting.WEBStoryLinkText.length) {
+        var storyURL = data.poll_setting.WEBStoryLinkURL,
             storyImageURL = '';
-        if (!data.poll_setting.html5StoryLinkURL.startsWith('http')) {
-            storyURL = 'http://' + data.poll_setting.html5StoryLinkURL;
+        if (!data.poll_setting.WEBStoryLinkURL.startsWith('http')) {
+            storyURL = 'http://' + data.poll_setting.WEBStoryLinkURL;
         }
 
-        if (typeof data.poll_setting.html5StoryLinkImage === 'string' && data.poll_setting.html5StoryLinkImage.length) {
-            storyImageURL = data.poll_setting.html5StoryLinkImage;
+        if (typeof data.poll_setting.WEBStoryLinkImage === 'string' && data.poll_setting.WEBStoryLinkImage.length) {
+            storyImageURL = data.poll_setting.WEBStoryLinkImage;
         }
 
         var footer = '<div class="foot">' +
@@ -280,7 +280,7 @@ function init(data) {
             'style="text-transform: uppercase">' +
             //'<a href="#" class="btn-ctaitem">' +
             '<div class="ctaitem-img"></div>' +
-            '<div class="ctaitem-copy">' + '<p>' + data.poll_setting.html5StoryLinkText + '</p> </div>' +
+            '<div class="ctaitem-copy">' + '<p>' + data.poll_setting.WEBStoryLinkText + '</p> </div>' +
             '</a>' +
             '</div>' +
             '</div>' +
@@ -310,7 +310,7 @@ function updatePoll(data) {
     $('.question p').text(data.poll_questions[0].question);
     $('.list-resultbars .result-item').each(function() {
         var option = data.poll_questions[0].poll_options[i++];
-        //if (option.HTML5VotingEnabled === '1') {
+        //if (option.WEBVotingEnabled === '1') {
             $(this).find('.name').text(option.optionText);
         //} else {
         //    $(this).find('.name').text(option.label + '. ' + option.value);
