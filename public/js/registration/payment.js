@@ -69,6 +69,19 @@ function initPlansData (plans) {
       $item.removeClass('hide');
       $item.removeClass('sample-plan');
 
+      if(plan.plan_features && plan.plan_features.length) {
+        let $li;
+        for( let i = 0; i < plan.plan_features.length; i++) {
+          $li = $("<li>");
+          $li.text(plan.plan_features[i].feature.displayName);
+          $li.addClass(plan.plan_features[i].isEnabled ? 'list-planfeats__in' : 'list-planfeats__out');
+          $item.find('.list-planfeats').append($li);
+        }
+      }
+
+
+
+
 
       $item.appendTo($parent);
     });
@@ -85,14 +98,23 @@ function initSelectedPlan (selectedPlan) {
     // selectedPlanId = selectedPlan.id;
     $('#plan-name').text(selectedPlan.name);
     if (selectedPlan.price === null) {
-      $('.amount.selected-plan').text('Contact Us');
+      $('.selected-plan .amount').text('Contact Us');
     } else {
       $('#selected-plan-price').text(selectedPlan.price);
     }
     if (selectedPlan.price === 0) {
       $('#doPayment').text('Continue');
     }
-    $('.amount.selected-plan').removeClass('hide');
+    if(selectedPlan.plan_features && selectedPlan.plan_features.length) {
+      let $li;
+      for( let i = 0; i < selectedPlan.plan_features.length; i++) {
+        $li = $("<li>");
+        $li.text(selectedPlan.plan_features[i].feature.displayName);
+        $li.addClass(selectedPlan.plan_features[i].isEnabled ? 'list-planfeats__in' : 'list-planfeats__out');
+        $('.selected-plan .list-planfeats').append($li);
+      }
+    }
+    $('.selected-plan .amount').removeClass('hide');
   }
 
 }
