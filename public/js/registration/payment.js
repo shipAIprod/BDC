@@ -79,17 +79,14 @@ function initPlansData (plans) {
         }
       }
 
-
-
-
-
       $item.appendTo($parent);
     });
     $('.select-plan').click(event => {
       let planId = event.target.dataset.planId;
       location.href = basePath + 'api/v1/registration/signup-payment?planId=' + planId;
     });
-    initSelectedPlan(selectedPlan)
+    selectedPlanId = selectedPlan.id;
+    initSelectedPlan(selectedPlan);
   }
 }
 
