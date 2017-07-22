@@ -88,10 +88,10 @@ $('#account-name').on('change textInput input', (event) => {
   let newAccountName = $('#account-name').val();
   const patt = /^[a-zA-Z0-9]*$/;
   $('#select-event-name').addClass('disabled');
+  $('.account-available').hide();
+  $('.account-unavailable').hide();
   if (newAccountName && !patt.test(newAccountName)) {
     $('#select-event-name').addClass('disabled');
-    $('.account-available').hide();
-    $('.account-unavailable').hide();
   } else if (newAccountName && newAccountName !== user.accountName) {
     $.ajax({
       url: basePath + 'api/v1/registration/checkAccountName',
@@ -111,7 +111,6 @@ $('#account-name').on('change textInput input', (event) => {
       error(err) {
         $('#select-event-name').addClass('disabled');
         if (err.status === 409) {
-          $('.account-available').hide();
           $('.account-unavailable').show();
         }
         accountNameValid = null;
@@ -119,8 +118,6 @@ $('#account-name').on('change textInput input', (event) => {
     });
   } else if (newAccountName === user.accountName) {
     $('#select-event-name').removeClass('disabled');
-    $('.account-available').hide();
-    $('.account-unavailable').hide();
   }
 
 });
