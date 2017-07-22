@@ -64,6 +64,9 @@ function initOnboarding () {
   selectedPhoneNumber = phoneNumbers[0];
   updateSelectedPhoneNumber();
 
+
+  $('.account-available').hide();
+  $('.account-unavailable').hide();
 }
 
 $('#select-phone-number').on('click', () => {
@@ -81,9 +84,15 @@ function updateUserData() {
   $('#account-name').val(user.accountName);
 }
 
-$('#account-name').on('change', (event) => {
+$('#account-name').on('change textInput input', (event) => {
   let newAccountName = $('#account-name').val();
-  if (newAccountName && newAccountName !== user.accountName) {
+  const patt = /^[a-zA-Z0-9]*$/;
+  $('#select-event-name').addClass('disabled');
+  if (newAccountName && !patt.test(newAccountName)) {
+    $('#select-event-name').addClass('disabled');
+    $('.account-available').hide();
+    $('.account-unavailable').hide();
+  } else if (newAccountName && newAccountName !== user.accountName) {
     $.ajax({
       url: basePath + 'api/v1/registration/checkAccountName',
       type: 'GET',
@@ -95,12 +104,23 @@ $('#account-name').on('change', (event) => {
       },
       success(data) {
         accountNameValid = newAccountName;
-        console.log(data);
+        $('.account-available').show();
+        $('.account-unavailable').hide();
+        $('#select-event-name').removeClass('disabled');
       },
-      error() {
+      error(err) {
+        $('#select-event-name').addClass('disabled');
+        if (err.status === 409) {
+          $('.account-available').hide();
+          $('.account-unavailable').show();
+        }
         accountNameValid = null;
       }
     });
+  } else if (newAccountName === user.accountName) {
+    $('#select-event-name').removeClass('disabled');
+    $('.account-available').hide();
+    $('.account-unavailable').hide();
   }
 
 });
@@ -129,12 +149,12 @@ $('#save-selected-number').on('click', () => {
 
 $('#select-event-name').on('click', () => {
   const accountName = $('#account-name').val();
-  if (accountNameValid) {
+  if (accountName) {
     $.ajax({
       url: basePath + 'api/v1/registration/changeAccountName',
       type: 'PUT',
       data: {
-        accountName: accountNameValid,
+        accountName: accountName,
       },
       headers: {
         'Authorization': 'Bearer ' + token
@@ -166,3 +186,5 @@ $('#select-start-date').on('click', () => {
   }
   console.log(selectedDate);
 });
+
+
