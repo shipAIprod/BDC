@@ -2,7 +2,7 @@ var initAnim = false,
   showingResults = false;
 
 $(document).ready(function($) {
-    var label = '';
+    var optionId;
     //-- Fast click for mobile devices
     FastClick.attach(document.body);
 
@@ -55,7 +55,7 @@ $(document).ready(function($) {
 
     $('.list-votesx').on('click', 'a', function(e) {
         e.preventDefault();
-        label = $(this).closest('.poll-item').find('a').text();
+        optionId = $(this).closest('.poll-item').attr('data-option');
         $(this).addClass('active');
         $('.vote').submit();
     });
@@ -63,18 +63,18 @@ $(document).ready(function($) {
     $("form.vote").submit(function(e) {
         e.preventDefault();
 
-        if (!label) return;
+        if (!optionId) return;
 
         var self = this,
             action = e.currentTarget.action,
             method = $(this).data('method');
 
         fData = new FormData(this);
-        fData.append('id', requestId);
-        fData.append('lbl', label);
+        fData.append('pollId', requestId);
+        fData.append('id', optionId);
         data = {
-          'id': requestId,
-          'lbl': label
+          'pollId': requestId,
+          'id': optionId
         };
         $.ajax({
           url: apiPath + 'api/v1/poll/vote/submit',
@@ -246,6 +246,7 @@ function init(data) {
     var pollOptions = data.poll_questions[0].poll_options;
     for (i = 0; i < pollOptions.length; ++i) {
         $row = $('.templates .poll-item').clone();
+        $row.attr('data-option', pollOptions[i].id);
         //$row.find('a span').text(data[j].value);
         $row.find('span').text(pollOptions[i].optionText);
         $row.find('.poll-item-img img').attr('src', imageBasePath + pollOptions[i].image);
