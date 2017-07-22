@@ -4,6 +4,7 @@ let userEmail;
 let selectedCoupon;
 let token;
 let percentOff = 0;
+let selectedPlan;
 
 const initPayment = () => {
   selectedPlanId = getQueryParam('planId');
@@ -43,7 +44,6 @@ let initPaymentButton = () => {
 };
 
 function initPlansData (plans) {
-  let selectedPlan;
   if (plans && plans.length && plans instanceof Array) {
     let $samplePlan = $('.sample-plan'), $item,
       $parent = $('.plans-parent');
