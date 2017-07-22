@@ -1,4 +1,6 @@
 import Plan from '../../models/plan';
+import PlanLimit from '../../models/plan_limit';
+import Limit from '../../models/limit';
 
 let getPlanById = (planId, successClb, errorClb) => {
   Plan.findOne({where: {id: planId}})
@@ -16,7 +18,7 @@ let getPlanById = (planId, successClb, errorClb) => {
 };
 
 let getPlans = (successClb, errorClb) => {
-  Plan.findAll()
+  Plan.findAll({include: {model: PlanLimit, include: Limit}})
     .then(planList => {
       if (planList) {
         successClb(planList);

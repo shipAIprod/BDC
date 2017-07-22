@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tooltipster/3.3.0/css/tooltipster.min.css" />
 
   <link rel="stylesheet" href="static/css/style-landing.css" />
+  <link rel="stylesheet" href="static/css/registration.css" />
 
 </head>
 <body class="pageloaded">
@@ -213,7 +214,7 @@
 
         <div class="plan sample-plan hide">
             <div class="plan__head">
-              <p class="plan-name"></p>
+              <p class="plan-name">&nbsp;</p>
             </div>
             <div class="plan__price">
               <p class="amount"><span>$</span><span class="plan-price"></span></p>
@@ -222,7 +223,7 @@
             <div class="plan__body">
               <ul class="list-unstyled list-planfeats">
                 <li class="list-planfeats__highlight">
-                  <p class="list-planfeats__val" class="plan-response-amount"></p>
+                  <p class="list-planfeats__val plan-response-amount"></p>
                   <p class="list-planfeats__desc">Responses</p>
                 </li>
                 <li class="list-planfeats__in">SMS & Web Voting</li>
@@ -258,7 +259,7 @@
 
 <script>
   basePath = '<%- basePath %>';
-  selectedPlan = <%- JSON.stringify(plan) %>
+  allPlans = <%- JSON.stringify(plans) %>
   initPayment();
 
   //  var stripe = Stripe('pk_test_x92KXQbyZ2QdschTVW8h3NAo');

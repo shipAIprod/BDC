@@ -15,11 +15,11 @@ let renderPlansPage = (req, res) => {
 };
 
 let renderPaymentPage = (req, res) => {
-  controller.getPlan(req.query.planId, plan => {
-    if (plan) {
+  controller.getPlans(plans => {
+    if (plans) {
       res.render('registration/signup-payment', {
         basePath: process.env.API_ROOT,
-        plan
+        plans
       });
     } else {
       res.status(400).json({ error: 'error when getting this page, please try again'});

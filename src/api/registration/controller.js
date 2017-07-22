@@ -35,11 +35,11 @@ let getPlan = (planId, callback) => {
   });
 };
 
-let getPlans = (req, res) => {
+let getPlans = (callbak) => {
   PlanController.getPlans(planList => {
-    res.send(planList);
+    callbak(planList);
   }, () => {
-    return res.status(400).json({ error: 'error when getting plans list'});
+    // return res.status(400).json({ error: 'error when getting plans list'});
   });
 };
 
