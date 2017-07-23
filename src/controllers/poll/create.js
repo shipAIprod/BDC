@@ -3,38 +3,37 @@ import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import PollSetting from '../../models/poll_settings';
 
-let insertPoll = (userId, data, callback) => {
-
+const insertPoll = (userId, data, callback) => {
   Poll.build({
-    userId: userId,
+    userId,
     isActive: data.isActive,
     isDeleted: false,
-  }).save().then((data)=> {
+  }).save().then((data) => {
     console.log('inserted poll id is ', data.dataValues.id);
     callback(data.dataValues.id);
   });
 };
 
-let insertPollQuestion = (data, callback) => {
-  let pollId = data.pollId;
-  let question = data.question;
+const insertPollQuestion = (data, callback) => {
+  const pollId = data.pollId;
+  const question = data.question;
   PollQuestion.build({
-    pollId: pollId,
-    question: question,
+    pollId,
+    question,
     order: 2,
     isDeleted: false,
   }).save().then((data) => {
     callback(data.dataValues.id);
   });
 };
-// req.body
-let insertPollSettings = (data, callback) => {
+
+const insertPollSettings = (data, callback) => {
   let pollId = data.pollId,
     sources = data.sources,
     html5 = data.HTML5 || {},
     textReply = data.textReply;
   PollSetting.build({
-    pollId: pollId,
+    pollId,
     cmsEnabled: !!sources.CMS,
     scheduled: false,
     fbPollingType: data.FB && data.FB.type,
@@ -44,7 +43,7 @@ let insertPollSettings = (data, callback) => {
     facebookEnabled: !!sources.FB,
     html5VotingEnabled: !!sources.HTML5,
     smsEnabled: !!sources.SMS,
-    textReply: textReply,
+    textReply,
     html5TemplateName: html5.selectedTemplate,
     html5BackgroundName: html5.selectedBackground,
     html5OnPollClosing: 'Please Stay Tuned',
@@ -57,10 +56,10 @@ let insertPollSettings = (data, callback) => {
   });
 };
 
-let insertPollOption = (data, option, callback) => {
-  let questionId = data.questionId;
+const insertPollOption = (data, option, callback) => {
+  const questionId = data.questionId;
   PollOption.build({
-    questionId: questionId,
+    questionId,
     optionText: option.text,
     optionImage: option.image,
     userOptionId: 321, // TODO: Generalize
@@ -75,5 +74,5 @@ export default {
   insertPoll,
   insertPollQuestion,
   insertPollSettings,
-  insertPollOption
-}
+  insertPollOption,
+};
