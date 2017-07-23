@@ -20,7 +20,7 @@ let PlanFeature = database.define('plan_feature', {
 });
 
 Plan.hasMany(PlanFeature, {foreignKey: 'planId'});
-PlanFeature.belongsTo(Feature, {foreignKey: 'limitId'});
+PlanFeature.belongsTo(Feature, {foreignKey: 'featureId'});
 // Limit.hasMany(PlanLimit, {foreignKey: 'limitId'});
 
 

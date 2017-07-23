@@ -3,6 +3,7 @@ import removePollDDB from '../../controllers/poll/DDB/removePoll';
 import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
 import insertAnalytics from '../../controllers/poll/DDB/insertAnalytics';
 import getPoll from '../../controllers/poll/getPoll';
+import { getUserIdByLink } from '../../controllers/poll/presentation';
 
 /**
  * 1. update RDS set is Active to false
@@ -10,20 +11,34 @@ import getPoll from '../../controllers/poll/getPoll';
  * @param req
  * @param res
  */
-let stop = (req, res) => {
-  let pollId = req.body.pollId;
-  let userId = req.user.id;
+const stop = (req, res) => {
+  const pollId = req.body.pollId;
+  const userId = req.user.id;
 
   update.updateByKeyValues(pollId, userId, ['isActive'], [false],
     () => {
       removePollDDB(pollId, () => {
         res.send();
-      }, () => {
-        return res.status(400).json({ error: 'data was not removed from DDB'});
-      });
-    }, (error) => {
-      return res.status(400).json({ error});
-    });
+      }, () => res.status(400).json({ error: 'data was not removed from DDB'}));
+    }, error => res.status(400).json({ error}));
+};
+
+const stopUsingLink = (req, res) => {
+  if(!req.body.pollId || !req.body.hash) {
+    return res.status(400).end();
+  }
+  const pollId = req.body.pollId;
+  const link = req.body.hash;
+
+  getUserIdByLink(link, (err, userId) => {
+    if(err) {
+      return res.status(400).end();
+    }
+    req.user = {
+      id: userId
+    };
+    return stop(req, res);
+  });
 };
 
 /**
@@ -32,21 +47,17 @@ let stop = (req, res) => {
  * @param req
  * @param res
  */
-let remove = (req, res) => {
-  let pollId = +req.query.pollId;
-  let userId = req.user.id;
+const remove = (req, res) => {
+  const pollId = +req.query.pollId;
+  const userId = req.user.id;
   console.log(req.query);
 
   update.updateByKeyValues(pollId, userId, ['isDeleted', 'isActive'], [true, false],
     () => {
       removePollDDB(pollId, () => {
         res.send();
-      }, () => {
-        return res.status(400).json({ error: 'data was not removed from DDB'});
-      });
-    }, (error) => {
-      return res.status(400).json({ error});
-    });
+      }, () => res.status(400).json({ error: 'data was not removed from DDB'}));
+    }, error => res.status(400).json({ error}));
 };
 
 /**
@@ -56,71 +67,75 @@ let remove = (req, res) => {
  * @param req
  * @param res
  */
-let activate = (req, res) => {
-  let pollId = req.body.pollId;
-  let userId = req.user.id;
-  let doActivate = (stoppedPollId) => {
+const activate = (req, res) => {
+  const pollId = req.body.pollId;
+  const userId = req.user.id;
+  const doActivate = (stoppedPollId) => {
     update.updateByKeyValues(pollId, userId, ['isActive'], [true],
       () => {
-        getPoll.getPollById(req.body.pollId, req.user.id, poll => {
+        getPoll.getPollById(req.body.pollId, req.user.id, (poll) => {
           insertDataIntoDDB(poll, req.user, (err) => {
-            if(err) {
+            if (err) {
               return res.status(400);
             }
             res.send({stoppedPollId});
           });
-        }, () => {
-          return res.status(400).json({ error: 'data was not removed from DDB'});
-        });
-
-      }, (error) => {
-        return res.status(400).json({ error});
-      });
+        }, () => res.status(400).json({ error: 'data was not removed from DDB'}));
+      }, error => res.status(400).json({ error}));
   };
 
-  getPoll.getActive(userId, poll => {
+  getPoll.getActive(userId, (poll) => {
     if (poll) {
       update.updateByKeyValues(poll.id, userId, ['isActive'], [false],
         () => {
           removePollDDB(poll.id, () => {
             doActivate(poll.id);
-          }, () => {
-            return res.status(400).json({ error: 'data was not removed from DDB'});
-          });
-        }, (error) => {
-          return res.status(400).json({ error});
-        });
+          }, () => res.status(400).json({ error: 'data was not removed from DDB'}));
+        }, error => res.status(400).json({ error}));
     } else {
       doActivate();
     }
-
   });
-
-
-
 };
 
-let reset = (req, res) => {
-  let pollId = req.body.pollId;
+const activateUsingLink = (req, res) => {
+  if(!req.body.pollId || !req.body.hash) {
+    return res.status(400).end();
+  }
+  const pollId = req.body.pollId;
+  const link = req.body.hash;
+
+  getUserIdByLink(link, (err, userId) => {
+    if(err) {
+      return res.status(400).end();
+    }
+    req.user = {
+      id: userId
+    };
+    return stop(req, res);
+  });
+};
+
+const reset = (req, res) => {
+  const pollId = req.body.pollId;
   if (!pollId) {
     return res.status(400).json({ error: 'missing parameter: poll id is required'});
   }
-  getPoll.getPollById(pollId, req.user.id, poll => {
+  getPoll.getPollById(pollId, req.user.id, (poll) => {
     insertAnalytics(poll, (err) => {
-      if(err) {
+      if (err) {
         return res.status(400).json({error: 'data is not reseted'});
       }
       res.send({poll});
     });
-  }, () => {
-    return res.status(400).json({ error: 'data was not removed from DDB'});
-  });
-
+  }, () => res.status(400).json({ error: 'data was not removed from DDB'}));
 };
 
-export default  {
+export default {
   stop,
+  stopUsingLink,
   remove,
   activate,
-  reset
+  activateUsingLink,
+  reset,
 };

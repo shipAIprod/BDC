@@ -135,22 +135,6 @@ export function updateUserPasswordById(req, res, next) {
   });
 }
 
-export function isAccountDataComplete (req, res) {
-  if(req.user && req.user.id) {
-    User.findOne({where: {
-      userId: req.user.id
-    }}).then(user => {
-      if (user.phoneNumber) {
-        return res.status(200).json({token: req.token, user: req.user});
-      } else {
-        res.status(400).json({error: 'the user data is not complete'});
-      }
-    }).catch(err => {
-
-    });
-  }
-}
-
 export function isFreeAccount (req, res) {
   const userId = req.user.id;
   User.findOne({where: {userId}, include: [
