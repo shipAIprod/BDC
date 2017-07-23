@@ -3,64 +3,63 @@ import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import PollSetting from '../../models/poll_settings';
 
-let insertPoll = (userId, data, callback) => {
-
+const insertPoll = (userId, data, callback) => {
   Poll.build({
-    userId: userId,
+    userId,
     isActive: data.isActive,
     isDeleted: false,
-  }).save().then((data)=> {
+  }).save().then((data) => {
     console.log('inserted poll id is ', data.dataValues.id);
     callback(data.dataValues.id);
   });
 };
 
-let insertPollQuestion = (data, callback) => {
-  let pollId = data.pollId;
-  let question = data.question;
+const insertPollQuestion = (data, callback) => {
+  const pollId = data.pollId;
+  const question = data.question;
   PollQuestion.build({
-    pollId: pollId,
-    question: question,
+    pollId,
+    question,
     order: 2,
     isDeleted: false,
   }).save().then((data) => {
     callback(data.dataValues.id);
   });
 };
-// req.body
-let insertPollSettings = (data, callback) => {
+
+const insertPollSettings = (data, callback) => {
   let pollId = data.pollId,
     sources = data.sources,
-    html5 = data.HTML5 || {},
+    WEB = data.WEB || {},
     textReply = data.textReply;
   PollSetting.build({
-    pollId: pollId,
-    webEnabled: !!sources.WEB,
+    pollId,
+    cmsEnabled: !!sources.CMS,
     scheduled: false,
     fbPollingType: data.FB && data.FB.type,
     fbPage: data.FB && data.FB.page && data.FB.page,
     fbPostId: data.FB && data.FB.postId,
     twitterEnabled: !!sources.TW,
     facebookEnabled: !!sources.FB,
-    html5VotingEnabled: !!sources.HTML5,
+    WEBVotingEnabled: !!sources.WEB,
     smsEnabled: !!sources.SMS,
-    textReply: textReply,
-    html5TemplateName: html5.selectedTemplate,
-    html5BackgroundName: html5.selectedBackground,
-    html5OnPollClosing: 'Please Stay Tuned',
-    html5WidgetVoting: html5.widgetVoting,
-    html5StoryLinkURL: html5.storyLinkURL,
-    html5StoryLinkText: html5.storyLinkText,
-    html5StoryLinkImage: html5.storyLinkImage,
+    textReply,
+    WEBTemplateName: WEB.selectedTemplate,
+    WEBBackgroundName: WEB.selectedBackground,
+    WEBOnPollClosing: 'Please Stay Tuned',
+    WEBWidgetVoting: WEB.widgetVoting,
+    WEBStoryLinkURL: WEB.storyLinkURL,
+    WEBStoryLinkText: WEB.storyLinkText,
+    WEBStoryLinkImage: WEB.storyLinkImage,
   }).save().then(() => {
     callback();
   });
 };
 
-let insertPollOption = (data, option, callback) => {
-  let questionId = data.questionId;
+const insertPollOption = (data, option, callback) => {
+  const questionId = data.questionId;
   PollOption.build({
-    questionId: questionId,
+    questionId,
     optionText: option.text,
     optionImage: option.image,
     userOptionId: 321, // TODO: Generalize
@@ -75,5 +74,5 @@ export default {
   insertPoll,
   insertPollQuestion,
   insertPollSettings,
-  insertPollOption
-}
+  insertPollOption,
+};

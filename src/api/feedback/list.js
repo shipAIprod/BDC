@@ -20,7 +20,7 @@ let getPhoneNumber = (id, cb) => {
 export function getCount(req, res) {
   getPhoneNumber(req.user.id, (err, accountPhoneNumber) => {
     if (err) {
-      return res.status(400).json('No phone number found for account.');
+      return res.status(500).json('No phone number found for account.');
     }
 
     const params = {
@@ -35,7 +35,7 @@ export function getCount(req, res) {
 
     connection.query(params, function(err, data) {
       if (err) {
-        return res.status(400).json(err);
+        return res.status(500).json(err);
       }
       if(!data || !data.Count) {
         return res.json(0);
@@ -48,7 +48,7 @@ export function getCount(req, res) {
 export function getLastReceived(req, res) {
   getPhoneNumber(req.user.id, (err, accountPhoneNumber) => {
     if (err) {
-      return res.status(400).json('No phone number found for account.');
+      return res.status(500).json('No phone number found for account.');
     }
 
     const params = {
@@ -65,7 +65,7 @@ export function getLastReceived(req, res) {
 
     connection.query(params, function(err, data) {
       if (err) {
-        return res.status(400).json(err);
+        return res.status(500).json(err);
       }
       if(!data || !data.Items) {
         return res.json([]);
@@ -79,7 +79,7 @@ export function getLastReceived(req, res) {
 export function getList(req, res) {
   getPhoneNumber(req.user.id, (err, accountPhoneNumber) => {
     if (err) {
-      return res.status(400).json('No phone number found for account.');
+      return res.status(500).json('No phone number found for account.');
     }
     if(!req.query.refDateTime) {
       req.query.refDateTime = 0;
@@ -109,7 +109,7 @@ export function getList(req, res) {
 
     connection.query(params, function(err, data) {
       if (err) {
-        return res.status(400).json(err);
+        return res.status(500).json(err);
       }
       if(!data || !data.Items) {
         return res.json([]);

@@ -30,8 +30,8 @@ export default (poll, callback) => {
       FB: 0,
       TW: 0,
       SMS: 0,
-      WEB: 0,
-      HTML5: 0
+      CMS: 0,
+      WEB: 0
     };
     // paramsArea.Item[item.poll_option[i]] = {
     //   overall: 0

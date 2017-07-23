@@ -4,6 +4,7 @@ let userEmail;
 let selectedCoupon;
 let token;
 let percentOff = 0;
+let selectedPlan;
 
 const initPayment = () => {
   selectedPlanId = getQueryParam('planId');
@@ -15,21 +16,8 @@ const initPayment = () => {
     userEmail = user.email;
   });
 
-  if(selectedPlan && selectedPlan.name) {
-    selectedPlanId = selectedPlan.id;
-    $('#plan-name').text(selectedPlan.name);
-    if (selectedPlan.price === null) {
-      $('.amount.selected-plan').text('Contact Us');
-    } else {
-      $('#selected-plan-price').text(selectedPlan.price);
-    }
-    if (selectedPlan.price === 0) {
-      $('#doPayment').text('Continue');
-    }
-    $('.amount.selected-plan').removeClass('hide');
-  }
+  initPlansData(allPlans);
 
-  getAllPlansData();
 
   definePaymentHandler();
 
@@ -55,33 +43,77 @@ let initPaymentButton = () => {
   })
 };
 
-function getAllPlansData () {
-  $.get(basePath + 'api/v1/registration/plans', data => {
-    if (data && data.length && data instanceof Array) {
-      let $samplePlan = $('.sample-plan'), $item,
-        $parent = $('.plans-parent');
-      $parent.html('');
-      data.forEach(plan => {
-        $item = $samplePlan.clone();
-        $item.find('.select-plan').attr('data-plan-id', plan.id);
-        $item.find('.plan-name').text(plan.name);
-        if (plan.price === null) {
-          $item.find('.amount').text('Contact Us');
-        } else {
-          $item.find('.plan-price').text(plan.price);
+function initPlansData (plans) {
+  if (plans && plans.length && plans instanceof Array) {
+    let $samplePlan = $('.sample-plan'), $item,
+      $parent = $('.plans-parent');
+    $parent.html('');
+    plans.forEach(plan => {
+      if (selectedPlanId && plan.id == selectedPlanId) {
+        selectedPlan = plan;
+      } else if (!selectedPlanId && plan.price === 0) {
+        selectedPlan = plan;
+      }
+
+      $item = $samplePlan.clone();
+      $item.find('.select-plan').attr('data-plan-id', plan.id);
+      $item.find('.plan-name').text(plan.name);
+
+
+      $item.find('.plan-response-amount').text(plan.plan_limits[0].value)
+      if (plan.price === null) {
+        $item.find('.amount').text('Contact Us');
+      } else {
+        $item.find('.plan-price').text(plan.price);
+      }
+      $item.removeClass('hide');
+      $item.removeClass('sample-plan');
+
+      if(plan.plan_features && plan.plan_features.length) {
+        let $li;
+        for( let i = 0; i < plan.plan_features.length; i++) {
+          $li = $("<li>");
+          $li.text(plan.plan_features[i].feature.displayName);
+          $li.addClass(plan.plan_features[i].isEnabled ? 'list-planfeats__in' : 'list-planfeats__out');
+          $item.find('.list-planfeats').append($li);
         }
-        $item.removeClass('hide');
-        $item.removeClass('sample-plan');
+      }
 
+      $item.appendTo($parent);
+    });
+    $('.select-plan').click(event => {
+      let planId = event.target.dataset.planId;
+      location.href = basePath + 'api/v1/registration/signup-payment?planId=' + planId;
+    });
+    selectedPlanId = selectedPlan.id;
+    initSelectedPlan(selectedPlan);
+  }
+}
 
-        $item.appendTo($parent);
-      });
-      $('.select-plan').click(event => {
-        let planId = event.target.dataset.planId;
-        location.href = basePath + 'api/v1/registration/signup-payment?planId=' + planId;
-      });
+function initSelectedPlan (selectedPlan) {
+  if(selectedPlan && selectedPlan.name) {
+    // selectedPlanId = selectedPlan.id;
+    $('#plan-name').text(selectedPlan.name);
+    if (selectedPlan.price === null) {
+      $('.selected-plan .amount').text('Contact Us');
+    } else {
+      $('#selected-plan-price').text(selectedPlan.price);
     }
-  });
+    if (selectedPlan.price === 0) {
+      $('#doPayment').text('Continue');
+    }
+    if(selectedPlan.plan_features && selectedPlan.plan_features.length) {
+      let $li;
+      for( let i = 0; i < selectedPlan.plan_features.length; i++) {
+        $li = $("<li>");
+        $li.text(selectedPlan.plan_features[i].feature.displayName);
+        $li.addClass(selectedPlan.plan_features[i].isEnabled ? 'list-planfeats__in' : 'list-planfeats__out');
+        $('.selected-plan .list-planfeats').append($li);
+      }
+    }
+    $('.selected-plan .amount').removeClass('hide');
+  }
+
 }
 
 function updateUserData (paymentData) {

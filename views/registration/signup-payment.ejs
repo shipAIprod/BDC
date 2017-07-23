@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tooltipster/3.3.0/css/tooltipster.min.css" />
 
   <link rel="stylesheet" href="static/css/style-landing.css" />
+  <link rel="stylesheet" href="static/css/registration.css" />
 
 </head>
 <body class="pageloaded">
@@ -48,14 +49,14 @@
 <div class="mobilebar">
   <!-- Logo -->
   <div class="site-logo">
-    <a href="#">
+    <a >
       <img src="static/img/logo-excitem.png" alt="Excitem">
     </a>
   </div> <!-- End logo -->
 
 
   <!-- Mobile menu -->
-  <a href="#" class="btn-mobile-menu">
+  <a  class="btn-mobile-menu">
     <span class="btn-mobile-menu__line1"></span>
     <span class="btn-mobile-menu__line2"></span>
     <span class="btn-mobile-menu__line3"></span>
@@ -70,7 +71,7 @@
 
   <!-- Logo -->
   <div class="site-logo">
-    <a href="#">
+    <a >
       <img src="static/img/logo-excitem.png" alt="Excitem">
     </a>
   </div> <!-- End logo -->
@@ -118,13 +119,13 @@
                 <div class="plans plans--selected animatedin in stop">
 
                   <!-- Plan -->
-                  <div class="plan">
+                  <div class="plan selected-plan">
                     <div>
                       <div class="plan__head">
                         <p id="plan-name"></p>
                       </div>
                       <div class="plan__price">
-                        <p class="amount selected-plan hide"><span>$</span><span id="selected-plan-price"></span></p>
+                        <p class="amount  hide"><span>$</span><span id="selected-plan-price"></span></p>
                         <p class="grey">per month</p>
                       </div>
                       <div class="plan__body">
@@ -133,8 +134,6 @@
                             <p class="list-planfeats__val">300</p>
                             <p class="list-planfeats__desc">Responses</p>
                           </li>
-                          <li class="list-planfeats__in">SMS &amp; Web Voting</li>
-                          <li class="list-planfeats__in">Unlimited polls for 30 days</li>
                         </ul>
                       </div>
                     </div>
@@ -146,7 +145,7 @@
               </div>
 
               <div class="form-group form-group--tight text-center animatedin in stop">
-                <a href="#" class="btn-text btn-changeplan" data-toggle="modal" data-target="#modal-selectplan"><strong>Select different plan</strong></a>
+                <a  class="btn-text btn-changeplan" data-toggle="modal" data-target="#modal-selectplan"><strong>Select different plan</strong></a>
               </div>
 
             </div>
@@ -158,11 +157,11 @@
 
 
             <div class="form-group form-group--tight animatedin in stop">
-              <a href="#" class="btn btn-green btn-block" id="doPayment">Buy now</a>
+              <a  class="btn btn-green btn-block" id="doPayment">Buy now</a>
             </div>
 
             <div class="form-group form-group--tight animatedin in stop">
-              <a href="#" class="btn btn-outline btn-block" data-toggle="modal" data-target="#modal-promocode">Add promo code</a>
+              <a  class="btn btn-outline btn-block" data-toggle="modal" data-target="#modal-promocode">Add promo code</a>
             </div>
 
           </div>
@@ -202,7 +201,7 @@
             <input class="form-control form-control--largetype text-center" id="promo-code" type="text" name=" " value="" placeholder="Enter promo code">
           </div>
           <div class="form-group">
-            <a href="#" class="btn btn-green btn-block" id="submit-coupon-data" data-dismiss="modal">Submit</a>
+            <a  class="btn btn-green btn-block" id="submit-coupon-data" data-dismiss="modal">Submit</a>
           </div>
         </form>
 
@@ -234,9 +233,9 @@
 
         </div>
 
-        <div class="plan samle-plan hide">
+        <div class="plan sample-plan hide">
             <div class="plan__head">
-              <p class="plan-name"></p>
+              <p class="plan-name">&nbsp;</p>
             </div>
             <div class="plan__price">
               <p class="amount"><span>$</span><span class="plan-price"></span></p>
@@ -245,14 +244,9 @@
             <div class="plan__body">
               <ul class="list-unstyled list-planfeats">
                 <li class="list-planfeats__highlight">
-                  <p class="list-planfeats__val" class="plan-response-amount"></p>
+                  <p class="list-planfeats__val plan-response-amount"></p>
                   <p class="list-planfeats__desc">Responses</p>
                 </li>
-                <li class="list-planfeats__in">SMS & Web Voting</li>
-                <li class="list-planfeats__in">Unlimited polls for 30 days</li>
-                <li class="list-planfeats__out">Event branding</li>
-                <li class="list-planfeats__out">Phone Support</li>
-                <li class="list-planfeats__out">API Access</li>
               </ul>
             </div>
             <div class="plan__foot">
@@ -281,7 +275,7 @@
 
 <script>
   basePath = '<%- basePath %>';
-  selectedPlan = <%- JSON.stringify(plan) %>
+  allPlans = <%- JSON.stringify(plans) %>
   initPayment();
 
   //  var stripe = Stripe('pk_test_x92KXQbyZ2QdschTVW8h3NAo');

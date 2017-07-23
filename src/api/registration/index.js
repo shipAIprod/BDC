@@ -8,13 +8,13 @@ import * as userController from '../users/users.controller';
 const router = express.Router();
 
 router.post('/createUser', [userController.create, controller.giveInitialAccountName,
-  controller.insertUserSettings, login]);
+  controller.giveInitialPlan, controller.insertUserSettings, login]);
 router.get('/signup', templateRenderer.renderSignUpTemplate);
 router.get('/signup-plans', templateRenderer.renderPlansPage);
 router.get('/signup-payment', templateRenderer.renderPaymentPage);
 router.get('/signup-success', templateRenderer.renderSuccessPage);
 router.get('/signup-onboarding', templateRenderer.renderOnBoardingPage);
-router.get('/plans', controller.getPlans);
+// router.get('/plans', controller.getPlans);
 // router.get('/plan', controller.getPlan);
 router.get('/check-coupon', controller.checkCoupon);
 router.get('/checkAccountName', controller.checkAccountName);
