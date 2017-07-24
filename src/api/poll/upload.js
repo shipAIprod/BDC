@@ -38,6 +38,7 @@ let upload = multer({
   storage: multerS3({
     s3: s3,
     bucket: 'ballot-upload',
+    acl: 'public-read',
     key: function (req, file, cb) {
       req.body.generatedName = md5(file.originalname + Date.now().toString() + Math.random().toString());
       cb(null, req.body.generatedName);
