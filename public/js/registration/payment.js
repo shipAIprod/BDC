@@ -100,6 +100,7 @@ function initSelectedPlan (selectedPlan) {
     } else {
       $('#selected-plan-price').text(selectedPlan.price);
     }
+    $('.selected-plan .list-planfeats__val').text(selectedPlan.plan_limits[0].value);
     if (selectedPlan.price === 0) {
       $('#doPayment').text('Continue');
     }
@@ -131,7 +132,13 @@ function updateUserData (paymentData) {
     dataType: 'json',
     contentType: 'application/json; charset=utf-8',
     success: (data) => {
-      window.location.href = `${basePath}api/v1/registration/signup-success`;
+      let urlArray = window.location.href.split('registration/');
+      if(urlArray[1] && urlArray[1] === 'upgrade') {
+        window.location.href = `${basePath}../`;
+      } else {
+        window.location.href = `${basePath}api/v1/registration/signup-success`;
+      }
+
     },
     error: (error) => {
       console.log(error);
