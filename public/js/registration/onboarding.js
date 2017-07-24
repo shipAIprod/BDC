@@ -8,7 +8,7 @@ let token;
 function createPhoneNumberList (phoneNumbers) {
   let $parent = $('#phone-list');
   $parent.html('');
-  let $elm = $('<li><a href="#" class="phone-number-item"></a></li>'),
+  let $elm = $('<li><a class="phone-number-item"></a></li>'),
     $item;
 
   let count = phoneNumbers.length > phoneCount ? phoneCount : phoneNumbers.length;
