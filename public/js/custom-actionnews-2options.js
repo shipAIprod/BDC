@@ -242,14 +242,14 @@ function init(data) {
     }
 
     var row = {},
-        imageBasePath = 'https://fb.excitem.com/fbcontests';
+        imageBasePath = 'https://s3.amazonaws.com/ballot-upload/';
     var pollOptions = data.poll_questions[0].poll_options;
     for (i = 0; i < pollOptions.length; ++i) {
         $row = $('.templates .poll-item').clone();
         $row.attr('data-option', pollOptions[i].id);
         //$row.find('a span').text(data[j].value);
         $row.find('span').text(pollOptions[i].optionText);
-        $row.find('.poll-item-img img').attr('src', imageBasePath + pollOptions[i].image);
+        $row.find('.poll-item-img img').attr('src', imageBasePath + pollOptions[i].optionImage);
         $('.list-votesx').append($row);
         $row = $('.templates .result-item').clone();
         //if (data[j].WEBVotingEnabled === '1') {

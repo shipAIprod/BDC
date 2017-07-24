@@ -55,13 +55,15 @@ $(document).ready(function($) {
       }
     },
     error: function(err) {
-      if (err.status === 401) {
+      if (err.status === 401 && typeof tempToken === 'undefined') {
         $('.presentation__head').remove();
+      } else if(typeof tempToken === 'string') {
+        $('.presentation__head').css('display', 'flex');
       }
     }
   });
 
-  function stopPoll($target) {
+  function stopPollUsingJWT($target) {
     $.ajax({
       url: apiPath + 'api/v1/poll/stop',
       type: 'PUT',
@@ -76,7 +78,32 @@ $(document).ready(function($) {
     });
   }
 
-  function startPoll($target) {
+  function stopPollUsingEmbedCode($target) {
+    $.ajax({
+      url: apiPath + 'api/v1/poll/stopL',
+      type: 'PUT',
+      data: JSON.stringify({
+        pollId: parseInt(pollInfo.current.id),
+        hash: tempToken
+      }),
+      contentType: 'application/json',
+      success: function(response) {
+        pollInfo.current.isActive = false;
+        $target.removeClass('alternatestate');
+        $('.badge-success').removeClass('badge-success').addClass('badge-warn').html('Not Active Poll');
+      }
+    });
+  }
+
+  function stopPoll($target) {
+    if(typeof tempToken === 'undefined') {
+      return stopPollUsingJWT($target);
+    } else {
+      return stopPollUsingEmbedCode($target);
+    }
+  }
+
+  function startPollUsingJWT($target) {
     $.ajax({
       url: apiPath + 'api/v1/poll/activate',
       type: 'PUT',
@@ -89,6 +116,31 @@ $(document).ready(function($) {
         $('.badge-warn').removeClass('badge-warn').addClass('badge-success').html('Active Poll');
       }
     });
+  }
+
+  function startPollUsingEmbedCode($target) {
+    $.ajax({
+      url: apiPath + 'api/v1/poll/activateL',
+      type: 'PUT',
+      data: JSON.stringify({
+        pollId: parseInt(pollInfo.current.id),
+        hash: tempToken
+      }),
+      contentType: 'application/json',
+      success: function(response) {
+        pollInfo.current.isActive = true;
+        $target.addClass('alternatestate');
+        $('.badge-warn').removeClass('badge-warn').addClass('badge-success').html('Active Poll');
+      }
+    });
+  }
+
+  function startPoll($target) {
+    if(typeof tempToken === 'undefined') {
+      return startPollUsingJWT($target);
+    } else {
+      return startPollUsingEmbedCode($target);
+    }
   }
 
   function getVotePercentages(fn) {

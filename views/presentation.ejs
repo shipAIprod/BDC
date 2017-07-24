@@ -9,7 +9,20 @@
   <meta name="author" content="Target">
   <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
   <link href="//fonts.googleapis.com/css?family=Rubik:400,500" rel="stylesheet">
-  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <link rel="icon" href="static/img/favicon.ico" type="image/x-icon" />
+
+  <!-- Google Analytics -->
+  <script>
+    (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+        (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+      m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+    })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+    ga('create', 'UA-98407369-1', 'auto');
+    ga('send', 'pageview');
+  </script>
+  <!-- End Google Analytics -->
+
   <link rel="stylesheet" href="static/css/bootstrap.min.css">
   <link rel="stylesheet" href="static/css/checkbox.css">
   <link rel="stylesheet" href="static/css/style-landing.css">
@@ -56,7 +69,6 @@
           <a href="#" class="btn btn-default btn-linechart active"><i class="icon-linechart"></i></a>
           <a href="#" class="btn btn-default btn-piechart"><i class="icon-piechart"></i></a>
         </div>
-        <a href="#" class="btn btn-default btn-share"><i class="icon-share"></i></a>
 
         <a href="#" class="btn btn-primary btn--withicon btn-startpoll btn--toggle <%= JSON.parse(pollInfo).current.isActive ? 'alternatestate' : '' %>">
           <i class="icon-play"></i>
@@ -68,13 +80,13 @@
     </div>
     <div class="presentation__body">
       <div class="presentation__nav">
-        <%if (JSON.parse(pollInfo).prev) { %>
+        <%if ((JSON.parse(pollInfo).prev && typeof JSON.parse(options).hash === 'undefined') || (typeof JSON.parse(options).restrictToCurrentPoll === 'boolean' && JSON.parse(options).restrictToCurrentPoll === false)) { %>
         <a href="presentation/poll/<%= JSON.parse(pollInfo).prev.id %>" class="btn-prev">
           <i class="icon-arrow"></i>
           <span class="presentation__label"><%= JSON.parse(pollInfo).prev.poll_questions[0].question %></span>
         </a>
         <% } %>
-        <%if (JSON.parse(pollInfo).next) { %>
+        <%if ((JSON.parse(pollInfo).next && typeof JSON.parse(options).hash === 'undefined') || (typeof JSON.parse(options).restrictToCurrentPoll === 'boolean' && JSON.parse(options).restrictToCurrentPoll === false)) { %>
         <a href="presentation/poll/<%= JSON.parse(pollInfo).next.id %>" class="btn-next">
           <i class="icon-arrow"></i>
           <span class="presentation__label"><%= JSON.parse(pollInfo).next.poll_questions[0].question %></span>
@@ -130,6 +142,9 @@
     var pollInfo = <%- pollInfo %>;
     var user = <%- user %>;
     var apiPath = '<%- basePath %>';
+    <%if (typeof JSON.parse(options).canStartStopPolls === 'boolean' && JSON.parse(options).canStartStopPolls === true && JSON.parse(options).hash.length) { %>
+    var tempToken = '<%- JSON.parse(options).hash %>';
+    <% } %>
   </script>
   <script src="//ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
   <script src="//code.highcharts.com/highcharts.js"></script>
