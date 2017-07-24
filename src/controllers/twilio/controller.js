@@ -9,9 +9,8 @@ const getPhoneNumbersByAreCode = (areaCode, clb) => {
   client.availablePhoneNumbers('US').local.list({
     areaCode: areaCode
   }, function(err, data) {
-    console.log(data);
     let list = [];
-    if (data.length) {
+    if (data && data.length) {
       for (let i = 0; i < data.length; i++) {
         list.push({
           number: data[i].phoneNumber,
@@ -21,13 +20,13 @@ const getPhoneNumbersByAreCode = (areaCode, clb) => {
     }
 
     clb(list);
-
   });
 };
 
 const buyPhoneNumber = (phoneNumber, clb) => {
   client.incomingPhoneNumbers.create({
     friendlyName: "Testing data",
+    SmsUrl: 'https://03wetccoy7.execute-api.us-east-1.amazonaws.com/dev/api/receiveSMS/',
     // voiceUrl: "http://demo.twilio.com/docs/voice.xml",
     phoneNumber: phoneNumber,
     // voiceMethod: "GET"
