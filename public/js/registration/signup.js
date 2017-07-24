@@ -59,10 +59,10 @@ function checValidity() {
 
   //check password validity
   if(!$('input[name="password"]').val()) {
-    addErrorMessage($('input[name="password"]').closest('.form-group'), 'This field is required')
+    addErrorMessage($('input[name="password"]').closest('.form-group'), 'This field is required');
     return false;
   } else if($('input[name="password"]').val().length < 8) {
-    addErrorMessage($('input[name="password"]').closest('.form-group'), 'Sould have 8 characters or more');
+    addErrorMessage($('input[name="password"]').closest('.form-group'), 'The password length should be at least 8 characters');
     return false;
   }
   return true;
