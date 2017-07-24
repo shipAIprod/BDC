@@ -32,7 +32,7 @@ module.exports = {
         env_prod: {
             NODE_ENV: "prod",
             DATABASE_URL: 'ballot-prod.chzlhqromgxp.us-east-1.rds.amazonaws.com',
-            DATABASE_NAME: 'ballot_prod',
+            DATABASE_NAME: 'ballot_staging',
             DATABASE_USER: 'excitem',
             DATABASE_PASSWORD: 'O4Ll#2C5nt#llUiXF$z?J4g$D0?bGM',
         },
