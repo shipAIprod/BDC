@@ -56,7 +56,7 @@ let checkCoupon = (req, res) => {
         amount_off: coupon.amount_off
       });
     } else {
-      res.status(404).json({ error: 'Wrong coupon'});
+      res.send({});
     }
   });
 };
