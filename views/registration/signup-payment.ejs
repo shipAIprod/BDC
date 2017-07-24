@@ -274,14 +274,9 @@
 
 
 <script>
-  basePath = '<%- basePath %>';
-  allPlans = <%- JSON.stringify(plans) %>
+  const basePath = '<%- basePath %>';
+  const allPlans = <%- JSON.stringify(plans) %>;
+  const StripeKey = '<%- StripeKey %>';
   initPayment();
-
-  //  var stripe = Stripe('pk_test_x92KXQbyZ2QdschTVW8h3NAo');
-
-
-
-
 </script>
 </body></html>

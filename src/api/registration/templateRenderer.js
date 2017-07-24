@@ -19,6 +19,7 @@ let renderPaymentPage = (req, res) => {
     if (plans) {
       res.render('registration/signup-payment', {
         basePath: process.env.API_ROOT,
+        StripeKey: process.env.stripePublishableKey,
         plans
       });
     } else {

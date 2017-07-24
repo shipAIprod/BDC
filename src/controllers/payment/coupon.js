@@ -1,4 +1,4 @@
-let stripe = require("stripe")("sk_test_GbCK3jYIUQe5uAXZBhdeOarW");
+let stripe = require("stripe")(process.env.stripeSecretKey);
 
 function get (coupon, callback) {
   stripe.coupons.retrieve(

@@ -1,0 +1,19 @@
+// Staging specific configuration
+// ==================================
+module.exports = {
+  sequelize: {
+    uri: 'mysql://'+process.env.DATABASE_USER+':'+encodeURIComponent(process.env.DATABASE_PASSWORD)+'@'+process.env.DATABASE_URL+'/'+process.env.DATABASE_NAME,
+    options: {
+      dialect: 'mysql',
+      //storage: './dev.db',
+    },
+  },
+
+  jwt: {
+    secret: 'secret',
+    expires: '4h',
+  },
+  stripePublishableKey: 'pk_live_1ka4HVUg0OI4Ec5qb9XGviJ6',
+  stripeSecretKey: 'sk_live_X59H7debpkc21anAVQqmQ7Zy',
+  passwordResetLink: 'http://poll.excitem.com/password/reset/',
+};

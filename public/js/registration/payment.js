@@ -10,7 +10,7 @@ const initPayment = () => {
   selectedPlanId = getQueryParam('planId');
   token = localStorage.getItem('token');
   if (!token) {
-    return location.href = basePath + 'api/v1/registration/signup';
+    return location.href = `${basePath}api/v1/registration/signup`;
   }
   getUserByToken(token, (user) => {
     userEmail = user.email;
@@ -26,29 +26,30 @@ const initPayment = () => {
 
 
 let initPaymentButton = () => {
-  $("#doPayment").on('click', (event) => {
+  $('#doPayment').on('click', (event) => {
     event.preventDefault();
     let amount = Math.round(selectedPlan.price * 100);
     if (selectedPlan.price) {
-      amount = amount - (amount * percentOff)/100;
+      amount -= (amount * percentOff) / 100;
       handler.open({
         email: userEmail,
         amount,
-        allowRememberMe: false
+        allowRememberMe: false,
       });
     } else {
-      updateUserData({})
+      updateUserData({});
       // window.location.href = basePath + 'api/v1/registration/signup-success';
     }
-  })
+  });
 };
 
 function initPlansData (plans) {
   if (plans && plans.length && plans instanceof Array) {
-    let $samplePlan = $('.sample-plan'), $item,
+    let $samplePlan = $('.sample-plan'),
+      $item,
       $parent = $('.plans-parent');
     $parent.html('');
-    plans.forEach(plan => {
+    plans.forEach((plan) => {
       if (selectedPlanId && plan.id == selectedPlanId) {
         selectedPlan = plan;
       } else if (!selectedPlanId && plan.price === 0) {
@@ -60,7 +61,7 @@ function initPlansData (plans) {
       $item.find('.plan-name').text(plan.name);
 
 
-      $item.find('.plan-response-amount').text(plan.plan_limits[0].value)
+      $item.find('.plan-response-amount').text(plan.plan_limits[0].value);
       if (plan.price === null) {
         $item.find('.amount').text('Contact Us');
       } else {
@@ -69,10 +70,10 @@ function initPlansData (plans) {
       $item.removeClass('hide');
       $item.removeClass('sample-plan');
 
-      if(plan.plan_features && plan.plan_features.length) {
+      if (plan.plan_features && plan.plan_features.length) {
         let $li;
-        for( let i = 0; i < plan.plan_features.length; i++) {
-          $li = $("<li>");
+        for (let i = 0; i < plan.plan_features.length; i++) {
+          $li = $('<li>');
           $li.text(plan.plan_features[i].feature.displayName);
           $li.addClass(plan.plan_features[i].isEnabled ? 'list-planfeats__in' : 'list-planfeats__out');
           $item.find('.list-planfeats').append($li);
@@ -81,9 +82,9 @@ function initPlansData (plans) {
 
       $item.appendTo($parent);
     });
-    $('.select-plan').click(event => {
-      let planId = event.target.dataset.planId;
-      location.href = basePath + 'api/v1/registration/signup-payment?planId=' + planId;
+    $('.select-plan').click((event) => {
+      const planId = event.target.dataset.planId;
+      location.href = `${basePath}api/v1/registration/signup-payment?planId=${planId}`;
     });
     selectedPlanId = selectedPlan.id;
     initSelectedPlan(selectedPlan);
@@ -91,7 +92,7 @@ function initPlansData (plans) {
 }
 
 function initSelectedPlan (selectedPlan) {
-  if(selectedPlan && selectedPlan.name) {
+  if (selectedPlan && selectedPlan.name) {
     // selectedPlanId = selectedPlan.id;
     $('#plan-name').text(selectedPlan.name);
     if (selectedPlan.price === null) {
@@ -102,10 +103,10 @@ function initSelectedPlan (selectedPlan) {
     if (selectedPlan.price === 0) {
       $('#doPayment').text('Continue');
     }
-    if(selectedPlan.plan_features && selectedPlan.plan_features.length) {
+    if (selectedPlan.plan_features && selectedPlan.plan_features.length) {
       let $li;
-      for( let i = 0; i < selectedPlan.plan_features.length; i++) {
-        $li = $("<li>");
+      for (let i = 0; i < selectedPlan.plan_features.length; i++) {
+        $li = $('<li>');
         $li.text(selectedPlan.plan_features[i].feature.displayName);
         $li.addClass(selectedPlan.plan_features[i].isEnabled ? 'list-planfeats__in' : 'list-planfeats__out');
         $('.selected-plan .list-planfeats').append($li);
@@ -113,57 +114,55 @@ function initSelectedPlan (selectedPlan) {
     }
     $('.selected-plan .amount').removeClass('hide');
   }
-
 }
 
 function updateUserData (paymentData) {
-  let data = {
+  const data = {
     paymentData,
     planId: selectedPlanId,
-    coupon: selectedCoupon
+    coupon: selectedCoupon,
   };
   $.ajax({
-    url: basePath + 'api/v1/registration/changePlan',
+    url: `${basePath}api/v1/registration/changePlan`,
     data: JSON.stringify(data),
     headers: {
-      'Authorization': 'Bearer ' + token
+      Authorization: `Bearer ${token}`,
     },
-    dataType:"json",
-    contentType: "application/json; charset=utf-8",
+    dataType: 'json',
+    contentType: 'application/json; charset=utf-8',
     success: (data) => {
-      window.location.href = basePath + 'api/v1/registration/signup-success';
+      window.location.href = `${basePath}api/v1/registration/signup-success`;
     },
-    error: error => {
+    error: (error) => {
       console.log(error);
-
     },
-    type: 'PUT'
+    type: 'PUT',
   });
 }
 
 function definePaymentHandler () {
   handler = StripeCheckout.configure({
-    key: 'pk_test_x92KXQbyZ2QdschTVW8h3NAo',
+    key: `${StripeKey}`,
     name: 'Swift By ExciteM',
-    token: paymentData => {
+    token: (paymentData) => {
       console.log(paymentData);
       updateUserData(paymentData);
-    }
+    },
   });
 }
 
 function checkCoupon () {
   if (selectedCoupon) {
     $.ajax({
-      url: basePath + 'api/v1/registration/check-coupon',
+      url: `${basePath}api/v1/registration/check-coupon`,
       data: {
-        coupon: selectedCoupon
+        coupon: selectedCoupon,
       },
       headers: {
-        'Authorization': 'Bearer ' + token
+        Authorization: `Bearer ${token}`,
       },
-      dataType:"json",
-      contentType: "application/json; charset=utf-8",
+      dataType: 'json',
+      contentType: 'application/json; charset=utf-8',
       success: (data) => {
         if (data && data.percent_off) {
           percentOff = data.percent_off;
@@ -174,7 +173,7 @@ function checkCoupon () {
       error: () => {
         percentOff = 0;
       },
-      type: 'GET'
+      type: 'GET',
     });
   }
 }
@@ -186,5 +185,4 @@ $('#submit-coupon-data').on('click', (event) => {
   } else {
     checkCoupon();
   }
-
 });
