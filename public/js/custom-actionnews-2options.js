@@ -255,7 +255,7 @@ function init(data) {
         //if (data[j].WEBVotingEnabled === '1') {
           $row.attr('data-option', pollOptions[i].id);
             $row.find('.name').text(pollOptions[i].optionText);
-            $row.find('.result-item-img img').attr('src', imageBasePath + pollOptions[i].image);
+            $row.find('.result-item-img img').attr('src', imageBasePath + pollOptions[i].optionImage);
         //} else {
         //    $row.find('.name').text(data[j].label + '. ' + data[j].value);
         //}
