@@ -19,6 +19,7 @@ module.exports = {
             AWS_API_GW_ACCESS_SECRET: 'IW0+h71Evq16WblL7FdL7o4AMY5SNeEi7BYtkBiy',
             AWS_API_GW_CTRL_API_URL: 'https://03wetccoy7.execute-api.us-east-1.amazonaws.com',
             SERVERLESS_REGION: 'us-east-1',
+            CDN_ORIGIN: 'https://pq.excitem.com',
             API_ROOT: 'http://localhost:9000/',
         },
         env_staging: {
@@ -31,11 +32,13 @@ module.exports = {
         },
         env_prod: {
             NODE_ENV: "prod",
+            CDN_ORIGIN: 'https://p.excitem.com',
             twitterAuthCallback: 'https://poll.excitem.com/api/auth/twitter/complete',
             DATABASE_URL: 'ballot-prod.chzlhqromgxp.us-east-1.rds.amazonaws.com',
             DATABASE_NAME: 'ballot_staging',
             DATABASE_USER: 'excitem',
             DATABASE_PASSWORD: 'O4Ll#2C5nt#llUiXF$z?J4g$D0?bGM',
+            API_ROOT: '/s/',
         },
         instances: 1,
         exec_mode: "cluster"
