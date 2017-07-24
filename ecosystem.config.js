@@ -31,6 +31,7 @@ module.exports = {
         },
         env_prod: {
             NODE_ENV: "prod",
+            twitterAuthCallback: 'https://poll.excitem.com/api/auth/twitter/complete',
             DATABASE_URL: 'ballot-prod.chzlhqromgxp.us-east-1.rds.amazonaws.com',
             DATABASE_NAME: 'ballot_staging',
             DATABASE_USER: 'excitem',
