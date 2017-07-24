@@ -1,5 +1,5 @@
 import Coupon from '../../controllers/payment/coupon';
-let stripe = require("stripe")("sk_test_GbCK3jYIUQe5uAXZBhdeOarW");
+let stripe = require("stripe")(process.env.stripeSecretKey);
 
 let doCharge = (amount, customer, coupon, clb, errClb) => {
   if (coupon) {

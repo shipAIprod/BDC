@@ -10,7 +10,7 @@ import submitVote from './submitVote';
 import update from './update';
 import active from './active';
 import load from './upload';
-import uploadToS3 from './uploadToS3';
+import uploadToServer from './uploadToServer';
 
 
 const router = express.Router();
@@ -22,7 +22,7 @@ router.get('/list', pollList);
 router.get('/total', getPollTotalCount);
 router.get('/vote/percentages', VotePercentages.getVotePercentages);
 router.post('/vote/submit', submitVote);
-router.post('/uploadToS3', load.upload.array('filename'), load.convertToPng, uploadToS3);
+router.post('/uploadToServer', load.upload.array('filename'), load.convertToPng, uploadToServer);
 router.get('/details/:id', details);
 router.put('/stop', update.stop);
 router.put('/stopL', update.stopUsingLink);

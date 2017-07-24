@@ -5,12 +5,12 @@ import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import PollSettings from '../../models/poll_settings'
 
-let uploadToS3 = (req, res) => {
+let uploadToServer = (req, res) => {
   let generatedNames = [];
   for (let i of req.files) {
     generatedNames.push(i.key);
   }
   res.send({generatedNames: generatedNames});
 }
-export default uploadToS3;
+export default uploadToServer;
 

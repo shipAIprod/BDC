@@ -29,6 +29,14 @@ module.exports = {
             DATABASE_PASSWORD: 'mIRKXwmw?4PUA#&c',
             API_ROOT: '/s/',
         },
+        env_prod: {
+            NODE_ENV: "prod",
+            twitterAuthCallback: 'https://poll.excitem.com/api/auth/twitter/complete',
+            DATABASE_URL: 'ballot-prod.chzlhqromgxp.us-east-1.rds.amazonaws.com',
+            DATABASE_NAME: 'ballot_staging',
+            DATABASE_USER: 'excitem',
+            DATABASE_PASSWORD: 'O4Ll#2C5nt#llUiXF$z?J4g$D0?bGM',
+        },
         instances: 1,
         exec_mode: "cluster"
     }]
