@@ -9,6 +9,8 @@ import twilioController from '../../controllers/twilio/controller';
 import Customer from '../../controllers/payment/customer';
 import Charge from '../../controllers/payment/charge';
 import PlanController from '../../controllers/plan/index';
+import Template from '../../models/template';
+import UserTemplate from '../../models/user_template';
 
 
 let getPlan = (planId, callback) => {
@@ -238,6 +240,30 @@ let giveInitialPlan = (req, res, next) => {
   })
 };
 
+let setDefaultTemplates = (req, res, next) => {
+  Template.findAll()
+  .then((templates) => {
+    let templatesInfo = [];
+    for(let template of templates) {
+      templatesInfo.push({
+        userId: req.body.userId,
+        templateId: template.dataValues.templateId,
+      });
+    }
+    UserTemplate.bulkCreate(templatesInfo)
+    .then(() => {
+      console.log('Success');
+      next();
+    }).catch(err => {
+      console.log('error creating user default templates', err);
+      res.status(400).json({error: 'error while creating user template'});
+    });
+  }).catch(err => {
+    console.log('error finding templates');
+    res.status(400).json({error: 'there are no templates in out database'});
+  });
+}
+
 
 export default {
   getPlans,
@@ -248,6 +274,7 @@ export default {
   changePhoneNumber,
   insertUserSettings,
   giveInitialAccountName,
+  setDefaultTemplates,
   updateUser,
   checkAccountName,
   changeEventDate,
