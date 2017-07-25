@@ -13,7 +13,5 @@ module.exports = {
     secret: 'secret',
     expires: '4h',
   },
-  stripePublishableKey: 'pk_live_1ka4HVUg0OI4Ec5qb9XGviJ6',
-  stripeSecretKey: 'sk_live_X59H7debpkc21anAVQqmQ7Zy',
   passwordResetLink: 'http://poll.excitem.com/password/reset/',
 };
