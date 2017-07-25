@@ -4,6 +4,14 @@
   -moz-transform-origin: 0 0;
 }
 
+.promo-code-status {
+  text-align: center;
+}
+
 #plan-name {
   min-height: 25px;
+}
+
+.pointer {
+  cursor: pointer;
 }

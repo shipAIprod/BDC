@@ -56,7 +56,7 @@ let checkCoupon = (req, res) => {
         amount_off: coupon.amount_off
       });
     } else {
-      res.status(404).json({ error: 'Wrong coupon'});
+      res.send({});
     }
   });
 };
@@ -77,6 +77,7 @@ let changePlan = (req, res) => {
     }
 
     let amount = plan.price*100;
+    amount = +amount.toFixed(2);
     if (paymentData && paymentData.id) {
       // check if customer doesn't exist
       // save customer data in the db

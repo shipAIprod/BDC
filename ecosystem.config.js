@@ -1,43 +1,52 @@
 module.exports = {
-    apps: [{
-        name: 'ballot-app',
-        script: 'src/index.js',
-        watch: true,
-        ignore_watch: ["node_modules", "spec"],
-        watch_options: {
-            followSymLinks: true
-        },
-        env: {
-            NODE_ENV: "local",
-            PORT: 9000,
-            twitterAppKey: '51iEIUQZBiTPb6scVqhRyA',
-            twitterAppSecret: 'vxlvlvjWifA95QMantNZNix6NnT2Y05zJRwEOamRrs',
-            twitterAuthCallback: 'https://pollqa.excitem.com/api/auth/twitter/complete',
-            AWS_ACCESS_KEY: 'AKIAJA3A3IV4IFGVOSQA',
-            AWS_SECRET: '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',
-            AWS_API_GW_ACCESS_KEY: 'AKIAITU7HKFBILIGMX2A',
-            AWS_API_GW_ACCESS_SECRET: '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',
-            AWS_API_GW_CTRL_API_URL: 'https://03wetccoy7.execute-api.us-east-1.amazonaws.com',
-            SERVERLESS_REGION: 'us-east-1',
-            API_ROOT: 'http://localhost:9000/',
-        },
-        env_staging: {
-            NODE_ENV: "staging",
-            DATABASE_URL: 'ballot-staging.chzlhqromgxp.us-east-1.rds.amazonaws.com',
-            DATABASE_NAME: 'ballot_staging',
-            DATABASE_USER: 'excitem',
-            DATABASE_PASSWORD: 'mIRKXwmw?4PUA#&c',
-            API_ROOT: '/s/',
-        },
-        env_prod: {
-            NODE_ENV: "prod",
-            twitterAuthCallback: 'https://poll.excitem.com/api/auth/twitter/complete',
-            DATABASE_URL: 'ballot-prod.chzlhqromgxp.us-east-1.rds.amazonaws.com',
-            DATABASE_NAME: 'ballot_staging',
-            DATABASE_USER: 'excitem',
-            DATABASE_PASSWORD: 'O4Ll#2C5nt#llUiXF$z?J4g$D0?bGM',
-        },
-        instances: 1,
-        exec_mode: "cluster"
-    }]
+
+  apps: [{
+    name: 'ballot-app',
+    script: 'src/index.js',
+    watch: true,
+    ignore_watch: ["node_modules", "spec"],
+    watch_options: {
+      followSymLinks: true
+    },
+    env: {
+      NODE_ENV: "local",
+      PORT: 9000,
+      twitterAppKey: '51iEIUQZBiTPb6scVqhRyA',
+      twitterAppSecret: 'vxlvlvjWifA95QMantNZNix6NnT2Y05zJRwEOamRrs',
+      twitterAuthCallback: 'https://pollqa.excitem.com/api/auth/twitter/complete',
+      AWS_ACCESS_KEY: 'AKIAJA3A3IV4IFGVOSQA',
+      AWS_SECRET: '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',
+      AWS_API_GW_ACCESS_KEY: 'AKIAITU7HKFBILIGMX2A',
+      AWS_API_GW_ACCESS_SECRET: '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',
+      AWS_API_GW_CTRL_API_URL: 'https://03wetccoy7.execute-api.us-east-1.amazonaws.com',
+      SERVERLESS_REGION: 'us-east-1',
+      CDN_ORIGIN: 'https://pq.excitem.com',
+      API_ROOT: 'http://localhost:9000/',
+      stripePublishableKey: 'pk_test_x92KXQbyZ2QdschTVW8h3NAo',
+      stripeSecretKey: 'sk_test_GbCK3jYIUQe5uAXZBhdeOarW',
+    },
+    env_staging: {
+      NODE_ENV: "staging",
+      DATABASE_URL: 'ballot-staging.chzlhqromgxp.us-east-1.rds.amazonaws.com',
+      DATABASE_NAME: 'ballot_staging',
+      DATABASE_USER: 'excitem',
+      DATABASE_PASSWORD: 'mIRKXwmw?4PUA#&c',
+      API_ROOT: '/s/',
+      // TODO: Move these to prod at time of release
+      stripePublishableKey: 'pk_live_1ka4HVUg0OI4Ec5qb9XGviJ6',
+      stripeSecretKey: 'sk_live_X59H7debpkc21anAVQqmQ7Zy',
+    },
+    env_prod: {
+      NODE_ENV: "prod",
+      CDN_ORIGIN: 'https://p.excitem.com',
+      twitterAuthCallback: 'https://poll.excitem.com/api/auth/twitter/complete',
+      DATABASE_URL: 'ballot-prod.chzlhqromgxp.us-east-1.rds.amazonaws.com',
+      DATABASE_NAME: 'ballot_staging',
+      DATABASE_USER: 'excitem',
+      DATABASE_PASSWORD: 'O4Ll#2C5nt#llUiXF$z?J4g$D0?bGM',
+      API_ROOT: '/s/',
+    },
+    instances: 1,
+    exec_mode: "cluster"
+  }]
 };

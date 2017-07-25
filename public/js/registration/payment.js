@@ -31,11 +31,16 @@ let initPaymentButton = () => {
     let amount = Math.round(selectedPlan.price * 100);
     if (selectedPlan.price) {
       amount -= (amount * percentOff) / 100;
-      handler.open({
-        email: userEmail,
-        amount,
-        allowRememberMe: false,
-      });
+      amount = +amount.toFixed(2);
+      if ( amount > 0 ){
+        handler.open({
+          email: userEmail,
+          amount,
+          allowRememberMe: false,
+        });
+      } else {
+        updateUserData({});
+      }
     } else {
       updateUserData({});
       // window.location.href = basePath + 'api/v1/registration/signup-success';
@@ -100,6 +105,7 @@ function initSelectedPlan (selectedPlan) {
     } else {
       $('#selected-plan-price').text(selectedPlan.price);
     }
+    $('.selected-plan .list-planfeats__val').text(selectedPlan.plan_limits[0].value);
     if (selectedPlan.price === 0) {
       $('#doPayment').text('Continue');
     }
@@ -131,7 +137,13 @@ function updateUserData (paymentData) {
     dataType: 'json',
     contentType: 'application/json; charset=utf-8',
     success: (data) => {
-      window.location.href = `${basePath}api/v1/registration/signup-success`;
+      let urlArray = window.location.href.split('registration/');
+      if(urlArray[1] && urlArray[1] === 'upgrade') {
+        window.location.href = `${basePath}../`;
+      } else {
+        window.location.href = `${basePath}api/v1/registration/signup-success`;
+      }
+
     },
     error: (error) => {
       console.log(error);
@@ -166,7 +178,12 @@ function checkCoupon () {
       success: (data) => {
         if (data && data.percent_off) {
           percentOff = data.percent_off;
+          $('.promo-code-status').text('Your promo code is successfully applied').addClass('text-success');
+          let amount = selectedPlan.price - (selectedPlan.price * percentOff) / 100;
+          amount = +amount.toFixed(2);
+          $('#selected-plan-price').text(amount);
         } else {
+          $('.promo-code-status').text('Your promo code is not valid').addClass('text-danger');
           percentOff = 0;
         }
       },
