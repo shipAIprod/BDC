@@ -11,3 +11,7 @@
 #plan-name {
   min-height: 25px;
 }
+
+.pointer {
+  cursor: pointer;
+}
