@@ -5,8 +5,8 @@ let doCharge = (amount, customer, coupon, clb, errClb) => {
   if (coupon) {
     Coupon.get(coupon, (returnedCoupon) => {
       if (returnedCoupon && returnedCoupon.percent_off) {
-        amount = (amount*returnedCoupon.percent_off)/100;
-        amount.toFixed();
+        amount = amount - (amount*returnedCoupon.percent_off)/100;
+        amount = +amount.toFixed(2);
       }
       create(amount, customer, clb);
     });

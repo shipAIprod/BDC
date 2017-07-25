@@ -79,7 +79,6 @@ let changePlan = (req, res) => {
     }
 
     let amount = plan.price*100;
-    amount = +amount.toFixed(2);
     if (paymentData && paymentData.id) {
       // check if customer doesn't exist
       // save customer data in the db
