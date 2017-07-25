@@ -82,18 +82,21 @@ let changePlan = (req, res) => {
     if (paymentData && paymentData.id) {
       // check if customer doesn't exist
       // save customer data in the db
-      Customer.create('asd@asdasd.asd', paymentData.id, (customerId) => {
-        Charge.doCharge(amount, customerId, coupon, () => {
-          UserUpdate(userId, ['planId'], [plan.id], () => {
-            res.send({});
+      User.findOne({where: {userId}}).then( user => {
+        Customer.create(user.email, paymentData.id, (customerId) => {
+          Charge.doCharge(amount, customerId, user.email, coupon, () => {
+            UserUpdate(userId, ['planId'], [plan.id], () => {
+              res.send({});
+            }, () => {
+              res.status(400).json({error: 'User plan was not changed'});
+            });
           }, () => {
             res.status(400).json({error: 'User plan was not changed'});
           });
-        }, () => {
-          res.status(400).json({error: 'User plan was not changed'});
-        });
 
-      });
+        });
+        })
+
     } else {
       res.status(400).json({error: 'no payment data provided'});
     }
