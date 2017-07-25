@@ -51,5 +51,12 @@ export default function(app) {
       },
       xssProtection: true,
     }));
+
+    app.use(function (req, res, next) {
+      if (req.path.indexOf('/presentation/poll/') !== -1) {
+        res.removeHeader("X-Frame-Options");
+      }
+      next();
+    });
   }
 }
