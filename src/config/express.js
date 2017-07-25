@@ -30,6 +30,7 @@ export default function(app) {
         {url: /\/presentation\/poll\/(\d+|[A-Za-z0-9]{64})\/?$/ig, methods: ['GET']},
         {url: /\/auth\/?$/ig, methods: ['POST']},
         {url: /^\/static\//ig, methods: ['GET']},
+        {url: /^\/img\//ig, methods: ['GET']},
         {url: /\/users\/?$/ig, methods: ['POST']},
         {url: /\/poll\/stopL/ig, methods: ['PUT']},
         {url: /\/poll\/activateL/ig, methods: ['PUT']},
