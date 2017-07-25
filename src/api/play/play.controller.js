@@ -22,7 +22,8 @@ export function activePollResultPage(req, res, next) {
       res.render(poll_setting.dataValues.WEBTemplateName, {
         pollInfo: JSON.stringify(pollInfo),
         activePoll: currentActivePoll,
-        basePath: process.env.API_ROOT
+        basePath: process.env.API_ROOT,
+        embedClass: typeof req.query.e !== 'undefined' ? 'embed' : ''
       });
     });
   });
