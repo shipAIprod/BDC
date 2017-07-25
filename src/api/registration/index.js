@@ -7,7 +7,7 @@ import * as userController from '../users/users.controller';
 
 const router = express.Router();
 
-router.post('/createUser', [userController.create, controller.giveInitialAccountName,
+router.post('/createUser', [userController.create, controller.giveInitialAccountName, controller.setDefaultTemplates,
   controller.giveInitialPlan, controller.insertUserSettings, login]);
 router.get('/signup', templateRenderer.renderSignUpTemplate);
 router.get('/signup-plans', templateRenderer.renderPlansPage);
