@@ -53,7 +53,7 @@ export default function(app) {
     }));
 
     app.use(function (req, res, next) {
-      if (req.path.indexOf('/presentation/poll/') !== -1) {
+      if (req.path.indexOf('/presentation/poll/') !== -1 || req.path.indexOf('/play/') !== -1) {
         res.removeHeader("X-Frame-Options");
       }
       next();
