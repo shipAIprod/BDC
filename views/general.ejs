@@ -34,7 +34,7 @@
     <link rel="stylesheet" href="static/css/widgets.css">
 </head>
 
-<body class="multiple">
+<body class="multiple <%- embedClass %>">
     <!-- Preloader -->
     <div class="preloader">
         <div class="circle">
@@ -79,14 +79,14 @@
             </div>
             <!-- End Content -->
             <!-- Footer -->
-            <footer class="footer">
+            <footer class="footer" data-iframe-height="1">
                 <!--<div class="social">
                     <ul class="list-inline list-soc">
                         <li><a href="#"><i class="icon-facebook"></i></a></li>
                         <li><a href="#"><i class="icon-twitter"></i></a></li>
                     </ul>
-                </div>>
-                <img class="logo" src=""-->
+                </div>-->
+                <img class="logo" src=""
             </footer>
             <!-- End Footer -->
         </section>
@@ -199,5 +199,6 @@
     <script src="static/js/Chart.min.js"></script>
     <script src="static/js/custom-multiple.js"></script>
     <script src="static/js/jquery.easing.1.3.js"></script>
+    <script src="static/js/iframeResizer.contentWindow.min.js"></script>
 </body>
 </html>

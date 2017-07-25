@@ -32,9 +32,6 @@ module.exports = {
       DATABASE_USER: 'excitem',
       DATABASE_PASSWORD: 'mIRKXwmw?4PUA#&c',
       API_ROOT: '/s/',
-      // TODO: Move these to prod at time of release
-      stripePublishableKey: 'pk_live_1ka4HVUg0OI4Ec5qb9XGviJ6',
-      stripeSecretKey: 'sk_live_X59H7debpkc21anAVQqmQ7Zy',
     },
     env_prod: {
       NODE_ENV: "prod",
@@ -45,6 +42,8 @@ module.exports = {
       DATABASE_USER: 'excitem',
       DATABASE_PASSWORD: 'O4Ll#2C5nt#llUiXF$z?J4g$D0?bGM',
       API_ROOT: '/s/',
+      stripePublishableKey: 'pk_live_1ka4HVUg0OI4Ec5qb9XGviJ6',
+      stripeSecretKey: 'sk_live_X59H7debpkc21anAVQqmQ7Zy',
     },
     instances: 1,
     exec_mode: "cluster"
