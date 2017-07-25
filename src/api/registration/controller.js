@@ -84,7 +84,7 @@ let changePlan = (req, res) => {
       // save customer data in the db
       User.findOne({where: {userId}}).then( user => {
         Customer.create(user.email, paymentData.id, (customerId) => {
-          Charge.doCharge(amount, customerId, user.email, coupon, () => {
+          Charge.doCharge(amount, customerId, coupon, () => {
             UserUpdate(userId, ['planId'], [plan.id], () => {
               res.send({});
             }, () => {
@@ -95,7 +95,7 @@ let changePlan = (req, res) => {
           });
 
         });
-        })
+      });
 
     } else {
       res.status(400).json({error: 'no payment data provided'});
@@ -116,9 +116,11 @@ let getPhoneNumbers = (req, res) => {
 
 let changePhoneNumber = (req, res) => {
   if (req.body && req.body.phoneNumber)
-  twilioController.buyPhoneNumber(req.body.phoneNumber, () => {
-    res.send({});
-  });
+    User.findOne({where: {userId: req.user.id}}).then(user => {
+      twilioController.buyPhoneNumber(req.body.phoneNumber, user.email, () => {
+        res.send({});
+      });
+    });
 };
 
 let updateUser = (req, res, next) => {

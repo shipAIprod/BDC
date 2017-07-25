@@ -23,9 +23,9 @@ const getPhoneNumbersByAreCode = (areaCode, clb) => {
   });
 };
 
-const buyPhoneNumber = (phoneNumber, clb) => {
+const buyPhoneNumber = (phoneNumber, email, clb) => {
   client.incomingPhoneNumbers.create({
-    friendlyName: "Testing data",
+    friendlyName: "Ballot - " + email,
     smsUrl: 'https://03wetccoy7.execute-api.us-east-1.amazonaws.com/dev/api/receiveSMS/',
     // voiceUrl: "http://demo.twilio.com/docs/voice.xml",
     phoneNumber: phoneNumber,
