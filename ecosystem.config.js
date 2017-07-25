@@ -21,6 +21,7 @@ module.exports = {
             SERVERLESS_REGION: 'us-east-1',
             CDN_ORIGIN: 'https://pq.excitem.com',
             API_ROOT: 'http://localhost:9000/',
+            stripeSecretKey: 'sk_test_GbCK3jYIUQe5uAXZBhdeOarW',
         },
         env_staging: {
             NODE_ENV: "staging",

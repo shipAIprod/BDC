@@ -31,11 +31,16 @@ let initPaymentButton = () => {
     let amount = Math.round(selectedPlan.price * 100);
     if (selectedPlan.price) {
       amount -= (amount * percentOff) / 100;
-      handler.open({
-        email: userEmail,
-        amount,
-        allowRememberMe: false,
-      });
+      amount = +amount.toFixed(2);
+      if ( amount > 0 ){
+        handler.open({
+          email: userEmail,
+          amount,
+          allowRememberMe: false,
+        });
+      } else {
+        updateUserData({});
+      }
     } else {
       updateUserData({});
       // window.location.href = basePath + 'api/v1/registration/signup-success';
@@ -173,7 +178,12 @@ function checkCoupon () {
       success: (data) => {
         if (data && data.percent_off) {
           percentOff = data.percent_off;
+          $('.promo-code-status').text('Your promo code is successfully applied').addClass('text-success');
+          let amount = selectedPlan.price - (selectedPlan.price * percentOff) / 100;
+          amount = +amount.toFixed(2);
+          $('#selected-plan-price').text(amount);
         } else {
+          $('.promo-code-status').text('Your promo code is not valid').addClass('text-danger');
           percentOff = 0;
         }
       },
