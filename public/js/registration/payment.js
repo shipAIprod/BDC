@@ -5,6 +5,7 @@ let selectedCoupon;
 let token;
 let percentOff = 0;
 let selectedPlan;
+let currentPage;
 
 const initPayment = () => {
   selectedPlanId = getQueryParam('planId');
@@ -12,6 +13,13 @@ const initPayment = () => {
   if (!token) {
     return location.href = `${basePath}api/v1/registration/signup`;
   }
+  let urlArray = window.location.href.split('upgrade');
+  if(urlArray.length > 1) {
+    currentPage = 'upgrade';
+  } else {
+    currentPage = 'payment';
+  }
+
   getUserByToken(token, (user) => {
     userEmail = user.email;
   });
@@ -89,7 +97,12 @@ function initPlansData (plans) {
     });
     $('.select-plan').click((event) => {
       const planId = event.target.dataset.planId;
-      location.href = `${basePath}api/v1/registration/signup-payment?planId=${planId}`;
+      if(currentPage === 'upgrade') {
+        location.href = `${basePath}api/v1/registration/upgrade?planId=${planId}`;
+      } else {
+        location.href = `${basePath}api/v1/registration/signup-payment?planId=${planId}`;
+      }
+
     });
     selectedPlanId = selectedPlan.id;
     initSelectedPlan(selectedPlan);
@@ -137,8 +150,7 @@ function updateUserData (paymentData) {
     dataType: 'json',
     contentType: 'application/json; charset=utf-8',
     success: (data) => {
-      let urlArray = window.location.href.split('registration/');
-      if(urlArray[1] && urlArray[1] === 'upgrade') {
+      if(currentPage === 'upgrade') {
         window.location.href = `${basePath}../`;
       } else {
         window.location.href = `${basePath}api/v1/registration/signup-success`;
