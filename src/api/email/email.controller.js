@@ -3,7 +3,7 @@ import config from '../../config/environment';
 
 let sg = require('sendgrid')(config.SENDGRID_API_KEY);
 
-let sendEmail = function(subject, bodyText, email, cb) {
+export function sendEmail (subject, bodyText, email, cb) {
   let fromEmail = new sendGridHelper.Email(config.SENDGRID_FROM_EMAIL);
   let toEmail = new sendGridHelper.Email(email);
   let content = new sendGridHelper.Content('text/html', bodyText);
@@ -22,7 +22,7 @@ let sendEmail = function(subject, bodyText, email, cb) {
     }
     typeof cb === 'function' && cb(response);
   });
-};
+}
 
 export function forgotPassword(req, res, next) {
   let name = req.user.accountName;

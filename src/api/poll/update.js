@@ -78,12 +78,7 @@ const activate = (req, res) => {
             if (err) {
               return res.status(400);
             }
-            insertAnalytics(poll, (err) => {
-              if(err) {
-                return res.status(400);
-              }
-              res.send({stoppedPollId});
-            });
+            res.send({stoppedPollId});
           });
         }, () => res.status(400).json({ error: 'data was not removed from DDB'}));
       }, error => res.status(400).json({ error}));

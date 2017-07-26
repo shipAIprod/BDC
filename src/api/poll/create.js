@@ -77,16 +77,15 @@ let insertIntoRDS = (req, res, next) => {
 };
 
 let insertIntoDDB = (req, res) => {
-  if (!req.body.isActive) {
-    return res.send({pollId: req.body.pollId});
-  }
-
   getPoll.getPollById(req.body.pollId, req.user.id, poll => {
-    insertDataIntoDDB(poll, req.user, (err) => {
+    insertAnalytics(poll, (err) => {
       if(err) {
         return res.status(400);
+      } else if(!req.body.isActive) {
+        return res.send({pollId: req.body.pollId});
       }
-      insertAnalytics(poll, (err) => {
+
+      insertDataIntoDDB(poll, req.user, (err) => {
         if(err) {
           return res.status(400);
         }

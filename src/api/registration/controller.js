@@ -11,6 +11,7 @@ import Charge from '../../controllers/payment/charge';
 import PlanController from '../../controllers/plan/index';
 import Template from '../../models/template';
 import UserTemplate from '../../models/user_template';
+import * as EmailController from '../email/email.controller';
 
 
 let getPlan = (planId, callback) => {
@@ -70,22 +71,23 @@ let changePlan = (req, res) => {
   const coupon = req.body.coupon;
   const planId = req.body.planId;
   PlanController.getPlanById(planId, (plan) => {
-    if (plan.price === 0) {
-      return UserUpdate(userId, ['planId'], [plan.id], () => {
-        res.send({});
-      }, () => {
-        res.status(400).json({error: 'User plan was not changed'});
-      });
-    }
-
-    let amount = plan.price*100;
-    if (paymentData && paymentData.id) {
-      // check if customer doesn't exist
-      // save customer data in the db
-      User.findOne({where: {userId}}).then( user => {
+    User.findOne({where: {userId}}).then( user => {
+      if (plan.price === 0) {
+        return UserUpdate(userId, ['planId'], [plan.id], () => {
+          sendPlanChangeEmail(user.email, userId, plan.name, plan.id);
+          res.send({});
+        }, () => {
+          res.status(400).json({error: 'User plan was not changed'});
+        });
+      }
+      let amount = plan.price*100;
+      if (paymentData && paymentData.id) {
+        // check if customer doesn't exist
+        // save customer data in the db
         Customer.create(user.email, paymentData.id, (customerId) => {
           Charge.doCharge(amount, customerId, coupon, () => {
             UserUpdate(userId, ['planId'], [plan.id], () => {
+              sendPlanChangeEmail(user.email, userId, plan.name, plan.id);
               res.send({});
             }, () => {
               res.status(400).json({error: 'User plan was not changed'});
@@ -95,12 +97,10 @@ let changePlan = (req, res) => {
           });
 
         });
-      });
-
-    } else {
-      res.status(400).json({error: 'no payment data provided'});
-    }
-
+      } else {
+        res.status(400).json({error: 'no payment data provided'});
+      }
+    });
   }, () => {
     res.status(400).json({error: "selected plan doesn't exist"});
   });
@@ -160,7 +160,6 @@ let giveInitialAccountName = (req, res, next) => {
             User.update({accountName: newAccountName}, {where: {userId}})
               .then(updatedUser => {
                 next();
-
               }).catch(err => {
                 console.log('error in update', err);
                 res.status(400).json('initial account name is not set');
@@ -227,7 +226,7 @@ let giveInitialPlan = (req, res, next) => {
     if(plan) {
       User.update({planId: plan.id}, { where: { userId: req.body.userId}})
         .then(updated => {
-          console.log('updated');
+          sendPlanChangeEmail(req.body.email, req.body.userId, plan.name, plan.id);
           next();
         })
         .catch( err => {
@@ -266,6 +265,23 @@ let setDefaultTemplates = (req, res, next) => {
     console.log('error finding templates');
     res.status(400).json({error: 'there are no templates in out database'});
   });
+};
+
+let sendPlanChangeEmail = (email, userId, planName, planId) => {
+  let subject = 'User changed plan';
+  let body = `Hi Swift support,<br><br>
+              User has changed the plan:<br><br>
+              User email - ${email}<br>
+              User id - ${userId}<br>
+              New plan name - ${planName} <br>
+              New plan id - ${planId}<br>
+              `;
+
+
+  EmailController.sendEmail(subject, body, 'info@excitem.tv', (response) => {
+    // res.status(response.statusCode).json(response.body);
+  });
+
 }
 
 
