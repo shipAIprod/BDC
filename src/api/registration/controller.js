@@ -278,7 +278,7 @@ let sendPlanChangeEmail = (email, userId, planName, planId) => {
               `;
 
 
-  EmailController.sendEmail(subject, body, 'annag@excitem.tv', (response) => {
+  EmailController.sendEmail(subject, body, 'info@excitem.tv', (response) => {
     // res.status(response.statusCode).json(response.body);
   });
 
