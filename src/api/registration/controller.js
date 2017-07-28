@@ -74,7 +74,7 @@ let changePlan = (req, res) => {
     User.findOne({where: {userId}}).then( user => {
       if (plan.price === 0) {
         return UserUpdate(userId, ['planId'], [plan.id], () => {
-          sendPlanChangeEmail(user.email, userId, plan.name, plan.id);
+          sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
           res.send({});
         }, () => {
           res.status(400).json({error: 'User plan was not changed'});
@@ -87,7 +87,7 @@ let changePlan = (req, res) => {
         Customer.create(user.email, paymentData.id, (customerId) => {
           Charge.doCharge(amount, customerId, coupon, () => {
             UserUpdate(userId, ['planId'], [plan.id], () => {
-              sendPlanChangeEmail(user.email, userId, plan.name, plan.id);
+              sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
               res.send({});
             }, () => {
               res.status(400).json({error: 'User plan was not changed'});
@@ -226,7 +226,7 @@ let giveInitialPlan = (req, res, next) => {
     if(plan) {
       User.update({planId: plan.id}, { where: { userId: req.body.userId}})
         .then(updated => {
-          sendPlanChangeEmail(req.body.email, req.body.userId, plan.name, plan.id);
+          sendPlanChangeEmail('New user registered', req.body.name, req.body.email, req.body.userId, plan.name, plan.id);
           next();
         })
         .catch( err => {
@@ -267,10 +267,11 @@ let setDefaultTemplates = (req, res, next) => {
   });
 };
 
-let sendPlanChangeEmail = (email, userId, planName, planId) => {
-  let subject = 'User changed plan';
+let sendPlanChangeEmail = (subject, name, email, userId, planName, planId) => {
+  // let subject = 'User changed plan';
   let body = `Hi Swift support,<br><br>
               User has changed the plan:<br><br>
+              User name - ${name}<br>
               User email - ${email}<br>
               User id - ${userId}<br>
               New plan name - ${planName} <br>
