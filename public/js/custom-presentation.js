@@ -210,7 +210,9 @@ $(document).ready(function($) {
           }
         },
         categories: categories,
-        step: 1,
+        labels: {
+          step: 1,
+        }
       },
       yAxis: {
         min: 0,
