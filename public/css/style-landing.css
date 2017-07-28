@@ -3219,3 +3219,7 @@ a:hover, a:focus {
   opacity: .6;
   min-width: 120px;
 }
+
+#presentationchart--line {
+  min-height: 450px;
+}

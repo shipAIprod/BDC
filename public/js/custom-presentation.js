@@ -171,6 +171,9 @@ $(document).ready(function($) {
   }
 
   function createBarChart(votingData, categories, chartData) {
+    if (categories.length > 10) {
+      $('#presentationchart--line').height((categories.length * 35) + 'px')
+    }
     return Highcharts.chart('presentationchart--line', {
       chart: {
         type: 'bar',
@@ -206,7 +209,10 @@ $(document).ready(function($) {
             return (pollInfo.current.poll_setting.smsEnabled) ? '<span class="badgelabel">Text</span> <span class="badge">' + (+votingData[this.value] + 1) + '</span>' + this.value : this.value ;
           }
         },
-        categories: categories
+        categories: categories,
+        labels: {
+          step: 1,
+        }
       },
       yAxis: {
         min: 0,
