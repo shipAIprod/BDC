@@ -18,7 +18,7 @@ export default (poll, callback) => {
   };
   // paramsArea = {
   //   Item: {
-  //     poll_id: pollId,
+  //     pollId: pollId,
   //   },
   //   TableName: 'analytics-option-area'
   // };
