@@ -13,6 +13,7 @@ router.get('/signup', templateRenderer.renderSignUpTemplate);
 router.get('/signup-plans', templateRenderer.renderPlansPage);
 router.get('/signup-payment', templateRenderer.renderPaymentPage);
 router.get('/signup-success', templateRenderer.renderSuccessPage);
+router.get('/purchase-success', templateRenderer.renderPurchasePage);
 router.get('/signup-onboarding', templateRenderer.renderOnBoardingPage);
 router.get('/upgrade', templateRenderer.renderPaymentPage);
 // router.get('/plan', controller.getPlan);
