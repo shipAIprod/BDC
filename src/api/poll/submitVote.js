@@ -38,7 +38,7 @@ let submitVote = (req, res) => {
         };
         let apigClient = apigClientFactory.newClient(config);
         let params = {};
-        let pathTemplate = '/dev/api/receiveWebVote'; // TODO: Change to receiveCMSVote once serverless lambda function renamed
+        let pathTemplate = '/' + process.env.AWS_SERVERLESS_STAGE + '/api/receiveWebVote'; // TODO: Change to receiveCMSVote once serverless lambda function renamed
         let method = 'POST';
         let body = {
           "pollId": +req.body.pollId,
