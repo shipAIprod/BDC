@@ -33,7 +33,7 @@ module.exports = {
       DATABASE_USER: 'excitem',
       DATABASE_PASSWORD: 'mIRKXwmw?4PUA#&c',
       API_ROOT: '/s/',
-      supportMail: '',
+      supportMail: 'qa@excitem.tv',
     },
     env_prod: {
       NODE_ENV: "prod",
