@@ -150,12 +150,13 @@ function updateUserData (paymentData) {
     dataType: 'json',
     contentType: 'application/json; charset=utf-8',
     success: (data) => {
-      if(currentPage === 'upgrade') {
+      if (currentPage === 'upgrade') {
         window.location.href = `${basePath}../`;
+      } else if (selectedPlan.price) {
+        window.location.href = `${basePath}api/v1/registration/purchase-success`;
       } else {
         window.location.href = `${basePath}api/v1/registration/signup-success`;
       }
-
     },
     error: (error) => {
       console.log(error);

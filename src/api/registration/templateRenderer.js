@@ -35,6 +35,12 @@ let renderSuccessPage = (req, res) => {
   });
 };
 
+let renderPurchasePage = (req, res) => {
+  res.render('registration/purchase-success', {
+    basePath: process.env.API_ROOT
+  });
+};
+
 let renderOnBoardingPage = (req, res) => {
   twilioController.getPhoneNumbersByAreCode(null, (phoneList) => {
     res.render('registration/signup-onboarding', {
@@ -50,6 +56,7 @@ export default {
   renderPlansPage,
   renderPaymentPage,
   renderSuccessPage,
+  renderPurchasePage,
   renderOnBoardingPage,
 }
 
