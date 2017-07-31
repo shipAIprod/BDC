@@ -20,7 +20,7 @@ export default (poll, callback) => {
   //   Item: {
   //     poll_id: pollId,
   //   },
-  //   TableName: 'Analytics_option_area'
+  //   TableName: 'analytics-option-area'
   // };
 
   for(let i in options) {
