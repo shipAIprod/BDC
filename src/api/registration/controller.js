@@ -279,7 +279,7 @@ let sendPlanChangeEmail = (subject, name, email, userId, planName, planId) => {
               `;
 
 
-  EmailController.sendEmail(subject, body, 'info@excitem.tv', (response) => {
+  EmailController.sendEmail(subject, body, process.env.supportMail, (response) => {
     // res.status(response.statusCode).json(response.body);
   });
 
