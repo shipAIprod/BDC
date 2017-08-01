@@ -18,7 +18,7 @@ module.exports = {
       AWS_SECRET: 'KlavOImYn63oCgqr/MXDdnCfvNDWAxOxENYamn5R',
       AWS_API_GW_ACCESS_KEY: 'AKIAITU7HKFBILIGMX2A',
       AWS_API_GW_ACCESS_SECRET: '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',
-      AWS_API_GW_CTRL_API_URL: 'https://xzfpnw3ege.execute-api.us-east-1.amazonaws.com',
+      AWS_API_GW_CTRL_API_URL: 'https://xzfpnw3ege.execute-api.us-east-2.amazonaws.com',
       SERVERLESS_REGION: 'us-east-2',
       AWS_SERVERLESS_STAGE: 'staging',
       CDN_ORIGIN: 'https://pq.excitem.com',
