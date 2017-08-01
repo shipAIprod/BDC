@@ -1,24 +1,14 @@
 import connection from '../../modules/DDBConnection';
-import Poll from '../../models/poll';
-import config from '../../config/environment';
 
-const AWS = require('aws-sdk');
-AWS.config.update({accessKeyId: process.env.AWS_API_GW_ACCESS_KEY, secretAccessKey: process.env.AWS_API_GW_ACCESS_SECRET});
-AWS.config.update({region: process.env.SERVERLESS_REGION});
-
-
-
-let getResults = function(pollId, cb) {
-
-  let params = {
-    TableName : 'analytics-option-source',
+const getResults = function(pollId, cb) {
+  const params = {
+    TableName: 'analytics-option-source',
     Key: {
-      'pollId': pollId
-    }
+      pollId,
+    },
   };
-  let documentClient = new AWS.DynamoDB.DocumentClient();
 
-  documentClient.get(params, function(err, data) {
+  connection.get(params, (err, data) => {
     if (err) {
       console.log(err);
     } else {
@@ -27,9 +17,9 @@ let getResults = function(pollId, cb) {
   });
 };
 
-let sumVoteCount = function(options) {
+const sumVoteCount = function(options) {
   let sum = 0;
-  for (let key in options) {
+  for (const key in options) {
     if (options.hasOwnProperty(key) && !isNaN(parseInt(options[key]))) {
       sum += options[key];
     }
@@ -37,18 +27,18 @@ let sumVoteCount = function(options) {
   return sum;
 };
 
-let collectAnswers = function(data) {
-  let answers = {};
-  for (let key in data.Item) {
+const collectAnswers = function(data) {
+  const answers = {};
+  for (const key in data.Item) {
     if (key !== 'pollId') {
-      //console.log(data);
+      // console.log(data);
       answers[key] = data.Item[key].Overall;
     }
   }
   return answers;
 };
 
-let getPercentList = function(answers) {
+const getPercentList = function(answers) {
   let actualPercentages = {},
     runningTotals = {},
     roundedPercentages = {},
@@ -56,19 +46,19 @@ let getPercentList = function(answers) {
     previousValue = 0,
     sum = sumVoteCount(answers);
 
-  if(sum === 0) {
+  if (sum === 0) {
     return answers;
   }
 
   // Get precentages
-  for (let key in answers) {
+  for (const key in answers) {
     if (answers.hasOwnProperty(key)) {
       actualPercentages[key] = 100 * answers[key] / sum;
     }
   }
 
   // Collect running totals and round
-  for (let key in actualPercentages) {
+  for (const key in actualPercentages) {
     if (actualPercentages.hasOwnProperty(key)) {
       runningTotal += actualPercentages[key];
       actualPercentages[key] = Math.round(runningTotal);
@@ -76,7 +66,7 @@ let getPercentList = function(answers) {
   }
 
   // Finally, take difference between adjacent running totals to ensure a total of 100
-  for (let key in actualPercentages) {
+  for (const key in actualPercentages) {
     if (actualPercentages.hasOwnProperty(key)) {
       runningTotal = actualPercentages[key];
       actualPercentages[key] -= previousValue;
@@ -87,40 +77,40 @@ let getPercentList = function(answers) {
   return actualPercentages;
 };
 
-let getOptionsText = function(pollId, callback) {
-  let optionsIds = {};
+const getOptionsText = function(pollId, callback) {
+  const optionsIds = {};
   const paramsVote = {
-    TableName: "poll",
-    ProjectionExpression: "options",
-    KeyConditionExpression: "pollId = :pollId",
+    TableName: 'poll',
+    ProjectionExpression: 'options',
+    KeyConditionExpression: 'pollId = :pollId',
     ExpressionAttributeValues: {
-      ":pollId": pollId
-    }
+      ':pollId': pollId,
+    },
   };
 
-  docClient.query(paramsVote, function(err, data) {
+  connection.query(paramsVote, (err, data) => {
     if (err) {
-      console.error("Unable to query. Error:", JSON.stringify(err, null, 2));
+      console.error('Unable to query. Error:', JSON.stringify(err, null, 2));
     } else {
-      console.log("Query succeeded.");
+      console.log('Query succeeded.');
       const options = data.Items[0].options;
-      //console.log(options);
-      for(let op of options) {
+      // console.log(options);
+      for (const op of options) {
         optionsIds[op.id] = op.text;
       }
       callback(optionsIds);
-          //console.log(optionId);
+          // console.log(optionId);
     }
   });
-}
+};
 
-let getVotePercentages = (req, res) => {
+const getVotePercentages = (req, res) => {
   if (!req.query.id) {
     return res.status(400).json({error: 'Missing parameter'});
   }
 
   getResults(+req.query.id, (data) => {
-    let options = collectAnswers(data);
+    const options = collectAnswers(data);
     res.status(200).json(getPercentList(options));
   });
 };
