@@ -10,6 +10,7 @@ const getPollList = (req, res) => {
   }
 
   User.findAll({
+    order: [['id', 'DESC']],
     include: [
       {model: Poll, include: {model: PollQuestion, include: PollOption}}
     ]
