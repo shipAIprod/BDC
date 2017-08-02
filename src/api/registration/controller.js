@@ -12,6 +12,7 @@ import PlanController from '../../controllers/plan/index';
 import Template from '../../models/template';
 import UserTemplate from '../../models/user_template';
 import * as EmailController from '../email/email.controller';
+import resourceLimitController from '../../controllers/responseLimit/index';
 
 
 let getPlan = (planId, callback) => {
@@ -65,7 +66,6 @@ let checkCoupon = (req, res) => {
 };
 
 let changePlan = (req, res) => {
-
   const paymentData = req.body.paymentData;
   const userId = req.user.id;
   const coupon = req.body.coupon;
@@ -74,6 +74,7 @@ let changePlan = (req, res) => {
     User.findOne({where: {userId}}).then( user => {
       if (plan.price === 0) {
         return UserUpdate(userId, ['planId'], [plan.id], () => {
+          resourceLimitController.updateLimit(plan.id);
           sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
           res.send({});
         }, () => {
@@ -87,6 +88,7 @@ let changePlan = (req, res) => {
         Customer.create(user.email, paymentData.id, (customerId) => {
           Charge.doCharge(amount, customerId, coupon, () => {
             UserUpdate(userId, ['planId'], [plan.id], () => {
+              resourceLimitController.updateLimit(plan.id);
               sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
               res.send({});
             }, () => {
@@ -226,6 +228,7 @@ let giveInitialPlan = (req, res, next) => {
     if(plan) {
       User.update({planId: plan.id}, { where: { userId: req.body.userId}})
         .then(updated => {
+          req.planId = plan.id;
           sendPlanChangeEmail('New user registered', req.body.name, req.body.email, req.body.userId, plan.name, plan.id);
           next();
         })

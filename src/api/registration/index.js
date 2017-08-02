@@ -4,11 +4,12 @@ import controller from './controller'
 import {login} from '../auth/auth.controller'
 import * as userController from '../users/users.controller';
 // import * as controller from './auth.controller';
+import resourceLimitController from '../../controllers/responseLimit/index';
 
 const router = express.Router();
 
 router.post('/createUser', [userController.create, controller.giveInitialAccountName, controller.setDefaultTemplates,
-  controller.giveInitialPlan, controller.insertUserSettings, login]);
+  controller.giveInitialPlan, resourceLimitController.insertInitialPlanResponseLimit, controller.insertUserSettings, login]);
 router.get('/signup', templateRenderer.renderSignUpTemplate);
 router.get('/signup-plans', templateRenderer.renderPlansPage);
 router.get('/signup-payment', templateRenderer.renderPaymentPage);

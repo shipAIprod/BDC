@@ -9,8 +9,6 @@ const getPollList = (req, res) => {
     return getMinimalPollList(req, res);
   }
 
-
-
   User.findAll({
     include: [
       {model: Poll, include: {model: PollQuestion, include: PollOption}}

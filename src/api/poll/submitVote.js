@@ -44,7 +44,8 @@ let submitVote = (req, res) => {
           "pollId": +req.body.pollId,
           "optionId": +optionId,
           "source": "WEB",
-          "type": ["Vote"]
+          "type": ["Vote"],
+          "userId": req.body.userId
         };
         let additionalParams = {};
         apigClient.invokeApi(params, pathTemplate, method, additionalParams, body)
