@@ -25,6 +25,7 @@ module.exports = {
       stripePublishableKey: 'pk_test_x92KXQbyZ2QdschTVW8h3NAo',
       stripeSecretKey: 'sk_test_GbCK3jYIUQe5uAXZBhdeOarW',
       supportMail: '',
+      twilioSMSUrl: 'https://xzfpnw3ege.execute-api.us-east-2.amazonaws.com/staging/api/receiveSMS/',
     },
     env_staging: {
       NODE_ENV: "staging",
@@ -34,6 +35,7 @@ module.exports = {
       DATABASE_PASSWORD: 'mIRKXwmw?4PUA#&c',
       API_ROOT: '/s/',
       supportMail: 'qa@excitem.tv',
+      twilioSMSUrl: 'https://xzfpnw3ege.execute-api.us-east-2.amazonaws.com/staging/api/receiveSMS/',
     },
     env_prod: {
       NODE_ENV: "prod",
@@ -47,6 +49,7 @@ module.exports = {
       stripePublishableKey: 'pk_live_1ka4HVUg0OI4Ec5qb9XGviJ6',
       stripeSecretKey: 'sk_live_X59H7debpkc21anAVQqmQ7Zy',
       supportMail: 'info@excitem.tv',
+      twilioSMSUrl: 'https://03wetccoy7.execute-api.us-east-1.amazonaws.com/dev/api/receiveSMS/',
     },
     instances: 1,
     exec_mode: "cluster"
