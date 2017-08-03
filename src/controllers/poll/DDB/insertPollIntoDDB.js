@@ -20,6 +20,7 @@ let insertPollDataIntoDDB = (poll, user, fbAccessToken, callback) => {
       CMS_ON: !!poll.poll_setting.cmsEnabled,
       TW_ON: !!poll.poll_setting.twitterEnabled,
       FB_ON: !!poll.poll_setting.facebookEnabled,
+      generalLimit: poll.poll_setting.generalLimit,
       fbPage: poll.poll_setting.fbPage || '103275099759495',
       fbPost: poll.poll_setting.fbPostId || '1679602335682525',
       fbToken: fbAccessToken || 'ajksdjfs',

@@ -8,6 +8,7 @@ let PollSetting = database.define('poll_setting', {
   scheduled: Sequelize.BOOLEAN,
   twitterEnabled: Sequelize.BOOLEAN,
   facebookEnabled: Sequelize.BOOLEAN,
+  generalLimit: Sequelize.INTEGER,
   fbPollingType: Sequelize.STRING,
   fbPage: Sequelize.STRING,
   fbPostId: Sequelize.STRING,
