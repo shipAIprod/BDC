@@ -72,13 +72,17 @@ let changePlan = (req, res) => {
   const planId = req.body.planId;
   PlanController.getPlanById(planId, (plan) => {
     User.findOne({where: {userId}}).then( user => {
-      if (plan.price === 0) {
-        return UserUpdate(userId, ['planId'], [plan.id], () => {
-          sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
-          res.send({});
-        }, () => {
-          res.status(400).json({error: 'User plan was not changed'});
-        });
+      if (plan.price === 0 ) {
+        if (user.planId !== plan.id) {
+          return UserUpdate(userId, ['planId'], [plan.id], () => {
+            sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
+            res.send({});
+          }, () => {
+            res.status(400).json({error: 'User plan was not changed'});
+          });
+        } else {
+          return res.send({});
+        }
       }
       let amount = plan.price*100;
       if (paymentData && paymentData.id) {
@@ -117,8 +121,19 @@ let getPhoneNumbers = (req, res) => {
 let changePhoneNumber = (req, res) => {
   if (req.body && req.body.phoneNumber)
     User.findOne({where: {userId: req.user.id}}).then(user => {
-      twilioController.buyPhoneNumber(req.body.phoneNumber, user.email, () => {
-        res.send({});
+      twilioController.buyPhoneNumber(req.body.phoneNumber, user.email, (phoneSID) => {
+        UserSettings.findOne({where: {userId: req.user.id}}).then(
+          userSetting => {
+            if ( userSetting ) {
+              userSetting.updateAttributes({phoneSID}).then(() => {
+                res.send({});
+              }).catch(err => {
+                console.log('error when updating phone number SID', err);
+                res.status(400).json({error: "phone number is not changed"});
+              });
+            }
+          }
+        );
       });
     });
 };

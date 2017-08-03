@@ -26,13 +26,12 @@ const getPhoneNumbersByAreCode = (areaCode, clb) => {
 const buyPhoneNumber = (phoneNumber, email, clb) => {
   client.incomingPhoneNumbers.create({
     friendlyName: "Ballot - " + email,
-    smsUrl: 'https://03wetccoy7.execute-api.us-east-1.amazonaws.com/dev/api/receiveSMS/',
+    smsUrl: process.env.twilioSMSUrl,
     // voiceUrl: "http://demo.twilio.com/docs/voice.xml",
     phoneNumber: phoneNumber,
     // voiceMethod: "GET"
   }, function(err, number) {
-    clb(number);
-    console.log(number);
+    clb(number.sid);
   });
 };
 
