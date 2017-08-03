@@ -16,6 +16,7 @@ export default function(app) {
   router.use('/feedback', require('../api/feedback'));
   router.use('/facebook', require('../api/facebook'));
   router.use('/registration', require('../api/registration'));
+  router.use('/response', require('../api/response'));
   /* eslint-enable global-require */
   // set the view engine to ejs
   app.set('view engine', 'ejs');

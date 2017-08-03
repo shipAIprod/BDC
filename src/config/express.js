@@ -39,6 +39,7 @@ export default function(app) {
         {url: /\/poll\/listAllUsers/ig, methods: ['GET']},
         {url: /\/password\/\w+\/?$/ig, methods: ['POST']},
         {url: /\/password\/reset\/?$/ig, methods: ['PUT']},
+        {url: /\/response\/insert\/limits/ig, methods: ['GET']},
       ],
     }));
 
