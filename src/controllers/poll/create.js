@@ -3,6 +3,8 @@ import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import PollSetting from '../../models/poll_settings';
 
+// TODO: Enforce strict tests for everything that is being sent to the backend
+
 const insertPoll = (userId, data, callback) => {
   Poll.build({
     userId,
@@ -42,6 +44,7 @@ const insertPollSettings = (data, callback) => {
     twitterEnabled: !!sources.TW,
     facebookEnabled: !!sources.FB,
     WEBVotingEnabled: !!sources.WEB,
+    generalLimit: data.voteLimit,
     smsEnabled: !!sources.SMS,
     textReply,
     WEBTemplateName: WEB.selectedTemplate,
