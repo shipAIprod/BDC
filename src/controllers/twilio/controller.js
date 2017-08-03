@@ -31,8 +31,7 @@ const buyPhoneNumber = (phoneNumber, email, clb) => {
     phoneNumber: phoneNumber,
     // voiceMethod: "GET"
   }, function(err, number) {
-    clb(number);
-    console.log(number);
+    clb(number.sid);
   });
 };
 
