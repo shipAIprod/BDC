@@ -112,7 +112,7 @@ let getResponseCount = (req, res) => {
       }
     };
     connection.get(params, (err, data) => {
-      if (err || !data) {
+      if (err || !data || !data.Item) {
         res.status(400).json({ error: 'error when getting user responses' });
       } else {
         res.send({

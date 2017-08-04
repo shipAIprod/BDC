@@ -1508,6 +1508,10 @@ a:hover, a:focus {
   right: 0;
 }
 
+.plan-limit-reached {
+  display: none;
+}
+
 .fullscreen .presentation .presentation__body {
   position: fixed;
   top: 90px;
