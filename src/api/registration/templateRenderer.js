@@ -1,5 +1,6 @@
 import controller from './controller';
-import twilioController from '../../controllers/twilio/controller'
+import twilioController from '../../controllers/twilio/controller';
+import PlanController from '../../controllers/plan/index';
 
 let renderSignUpTemplate = (req, res) => {
   res.render('registration/signup', {
