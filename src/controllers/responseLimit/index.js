@@ -7,7 +7,7 @@ import config from '../../config/environment';
 
 let getPlanLimit = (planId, clb) => {
   PlanLimits.findOne({where: {planId}}).then(planLimit => {
-    typeof clb === 'function' && clb(planLimit);
+    typeof clb === 'function' && typeof planLimit.dataValues === 'object' && clb(planLimit.dataValues);
   });
 };
 
@@ -20,7 +20,7 @@ let insertInitialPlanResponseLimit = (req, res, next) => {
         Item: {
           "userId": req.body.userId,
           "responseCount": 0,
-          "limit": planLimit.value,
+          "planLimit": planLimit.value,
           "phoneNumber": null,
         }
       };
@@ -39,17 +39,17 @@ let insertInitialPlanResponseLimit = (req, res, next) => {
   });
 };
 
-let updateLimit = (planId) => {
+let updateLimit = (planId=1, userId) => {
   getPlanLimit(planId, (planLimit) => {
     if (planLimit) {
       let params = {
         TableName: 'user-info',
         Key: {
-          "userId": userId
+          userId
         },
-        UpdateExpression: "set limit = :l",
+        UpdateExpression: "set planLimit = :l",
         ExpressionAttributeValues:{
-          ":l": planLimit
+          ":l": planLimit.value
         },
         ReturnValues:"UPDATED_NEW"
       };
@@ -79,7 +79,7 @@ let insertResponseLimitsForExistingUsers = (req, res) => {
               Item: {
                 "userId": item.userId,
                 "responseCount": 0,
-                "limit": item.value,
+                "planLimit": item.value,
                 "phoneNumber": item.phoneNumber,
               }
             };

@@ -13,14 +13,14 @@ import Template from '../../models/template';
 import UserTemplate from '../../models/user_template';
 import * as EmailController from '../email/email.controller';
 import resourceLimitController from '../../controllers/responseLimit/index';
+import Stripe from 'stripe';
 
-
-let getPlan = (planId, callback) => {
+let getPlan = (req, res) => {
   let queryParams = {};
-  if (planId) {
+  if (req.query.planId) {
     queryParams = {
       where: {
-        id: planId
+        id: req.query.planId
       }
     }
   } else {
@@ -32,18 +32,21 @@ let getPlan = (planId, callback) => {
   }
   Plan.findOne(queryParams)
     .then(plan => {
-      callback(plan);
+      res.send({plan: plan});
+      // callback(plan);
     }).catch(err => {
     // callback(null);
     console.log(err);
+    return res.status(400).json({ error: 'error when getting user plan'});
   });
 };
 
-let getPlans = (callbak) => {
+let getPlans = (req, res) => {
   PlanController.getPlans(planList => {
-    callbak(planList);
+    res.send({plans: planList});
+    // callbak(planList);
   }, () => {
-    // return res.status(400).json({ error: 'error when getting plans list'});
+    return res.status(400).json({ error: 'error when getting plans list'});
   });
 };
 
@@ -66,6 +69,7 @@ let checkCoupon = (req, res) => {
 };
 
 let changePlan = (req, res) => {
+  const onlyUpgrade = req.body.onlyUpgrade || false;
   const paymentData = req.body.paymentData;
   const userId = req.user.id;
   const coupon = req.body.coupon;
@@ -75,7 +79,7 @@ let changePlan = (req, res) => {
       if (plan.price === 0 ) {
         if (user.planId !== plan.id) {
           return UserUpdate(userId, ['planId'], [plan.id], () => {
-            resourceLimitController.updateLimit(plan.id);
+            resourceLimitController.updateLimit(plan.id, userId);
             sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
             res.send({});
           }, () => {
@@ -86,13 +90,33 @@ let changePlan = (req, res) => {
         }
       }
       let amount = plan.price*100;
-      if (paymentData && paymentData.id) {
-        // check if customer doesn't exist
-        // save customer data in the db
-        Customer.create(user.email, paymentData.id, (customerId) => {
+      if (!onlyUpgrade) {
+        if (paymentData && paymentData.id) {
+          // check if customer doesn't exist
+          // save customer data in the db
+          Customer.create(user.email, paymentData.id, (customerId) => {
+            Charge.doCharge(amount, customerId, coupon, () => {
+              UserUpdate(userId, ['planId'], [plan.id], () => {
+                resourceLimitController.updateLimit(plan.id, userId);
+                sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
+                res.send({});
+              }, () => {
+                res.status(400).json({error: 'User plan was not changed'});
+              });
+            }, () => {
+              res.status(400).json({error: 'User plan was not changed'});
+            });
+
+          });
+        } else {
+          res.status(400).json({error: 'no payment data provided'});
+        }
+
+      } else {
+        Customer.getCustomerId(userId, (customerId) => {
           Charge.doCharge(amount, customerId, coupon, () => {
             UserUpdate(userId, ['planId'], [plan.id], () => {
-              resourceLimitController.updateLimit(plan.id);
+              resourceLimitController.updateLimit(plan.id, userId);
               sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
               res.send({});
             }, () => {
@@ -101,10 +125,7 @@ let changePlan = (req, res) => {
           }, () => {
             res.status(400).json({error: 'User plan was not changed'});
           });
-
         });
-      } else {
-        res.status(400).json({error: 'no payment data provided'});
       }
     });
   }, () => {
@@ -285,6 +306,27 @@ let setDefaultTemplates = (req, res, next) => {
   });
 };
 
+let getUserTransactions = (req, res) => {
+  let stripe = Stripe(process.env.stripeSecretKey);
+  Customer.getCustomerId(req.query.userId, function(userSettings) {
+    let req_params = { limit: 5, customer: userSettings.customerId };
+    // Get events
+    stripe.charges.list(
+      req_params,
+      function(err, charges) {
+        // Do something with the returned values
+        for (let i = 0; i < charges.data.length; i++){
+          console.log(charges.data[i]);
+        }
+
+        res.send({charges: charges});
+      }
+    );
+
+  });
+
+}
+
 let sendPlanChangeEmail = (subject, name, email, userId, planName, planId) => {
   // let subject = 'User changed plan';
   let body = `Hi Swift support,<br><br>
@@ -307,6 +349,7 @@ let sendPlanChangeEmail = (subject, name, email, userId, planName, planId) => {
 export default {
   getPlans,
   getPlan,
+  getUserTransactions,
   changePlan,
   getPhoneNumbers,
   checkCoupon,
