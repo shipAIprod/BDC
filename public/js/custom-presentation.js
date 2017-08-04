@@ -63,6 +63,19 @@ $(document).ready(function($) {
     }
   });
 
+  $.ajax({
+    url: apiPath + 'api/v1/response',
+    type: 'GET',
+    contentType: 'application/json',
+    headers: {"Authorization": 'bearer ' + localStorage.getItem('token')},
+    success: function(response) {
+      if (response.limit <= response.responseCount) {
+        $('.presentation__head').remove();
+        $('.plan-limit-reached').show();
+      }
+    }
+  });
+
   function stopPollUsingJWT($target) {
     $.ajax({
       url: apiPath + 'api/v1/poll/stop',
