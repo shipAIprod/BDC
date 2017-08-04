@@ -17,11 +17,13 @@ router.get('/signup-success', templateRenderer.renderSuccessPage);
 router.get('/purchase-success', templateRenderer.renderPurchasePage);
 router.get('/signup-onboarding', templateRenderer.renderOnBoardingPage);
 router.get('/upgrade', templateRenderer.renderPaymentPage);
-// router.get('/plan', controller.getPlan);
+router.get('/plan', controller.getPlan);
+router.get('/plans', controller.getPlans);
 router.get('/check-coupon', controller.checkCoupon);
 router.get('/checkAccountName', controller.checkAccountName);
 router.put('/changePlan', controller.changePlan);
 router.get('/available-phone-numbers', controller.getPhoneNumbers);
+router.get('/userTransactions', controller.getUserTransactions);
 router.put('/changePhoneNumber', controller.updateUser, controller.changePhoneNumber);
 router.put('/changeEventDate', controller.changeEventDate);
 router.put('/changeAccountName', controller.updateUser, (req, res) => {

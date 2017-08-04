@@ -1,25 +1,25 @@
 import Coupon from '../../controllers/payment/coupon';
 let stripe = require("stripe")(process.env.stripeSecretKey);
 
-let doCharge = (amount, customer, coupon, clb, errClb) => {
+let doCharge = (amount, customerId, coupon, clb, errClb) => {
   if (coupon) {
     Coupon.get(coupon, (returnedCoupon) => {
       if (returnedCoupon && returnedCoupon.percent_off) {
         amount = amount - (amount*returnedCoupon.percent_off)/100;
         amount = +amount.toFixed(2);
       }
-      create(amount, customer, clb);
+      create(amount, customerId, clb);
     });
   } else {
-    create(amount, customer, clb);
+    create(amount, customerId, clb);
   }
 };
 
-let create = (amount, customer, clb) => {
+let create = (amount, customerId, clb) => {
   stripe.charges.create({
     amount,
     currency: "usd",
-    customer,
+    customer: customerId,
   }, function(err, charge) {
     console.log(charge);
     clb();
