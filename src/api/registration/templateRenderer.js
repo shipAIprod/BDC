@@ -15,7 +15,7 @@ let renderPlansPage = (req, res) => {
 };
 
 let renderPaymentPage = (req, res) => {
-  controller.getPlans(plans => {
+  PlanController.getPlans(plans => {
     if (plans) {
       res.render('registration/signup-payment', {
         basePath: process.env.API_ROOT,
@@ -25,6 +25,8 @@ let renderPaymentPage = (req, res) => {
     } else {
       res.status(400).json({ error: 'error when getting this page, please try again'});
     }
+  }, () => {
+    res.status(400).json({ error: 'error when getting this page, please try again'});
   });
 
 };
