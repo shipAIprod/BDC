@@ -95,15 +95,20 @@ let changePlan = (req, res) => {
           // check if customer doesn't exist
           // save customer data in the db
           Customer.create(user.email, paymentData.id, (customerId) => {
-            Charge.doCharge(amount, customerId, coupon, () => {
-              UserUpdate(userId, ['planId'], [plan.id], () => {
-                resourceLimitController.updateLimit(plan.id, userId);
-                sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
-                res.send({});
+            UserSettings.update({stripeCustomerId: customerId}, {where: {userId}}).then ( () => {
+              Charge.doCharge(amount, customerId, coupon, () => {
+                UserUpdate(userId, ['planId'], [plan.id], () => {
+                  resourceLimitController.updateLimit(plan.id, userId);
+                  sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
+                  res.send({});
+                }, () => {
+                  res.status(400).json({error: 'User plan was not changed'});
+                });
               }, () => {
                 res.status(400).json({error: 'User plan was not changed'});
               });
-            }, () => {
+            }).catch(err => {
+              console.log('error when inserting customer id', err);
               res.status(400).json({error: 'User plan was not changed'});
             });
 
@@ -325,7 +330,7 @@ let getUserTransactions = (req, res) => {
 
   });
 
-}
+};
 
 let sendPlanChangeEmail = (subject, name, email, userId, planName, planId) => {
   // let subject = 'User changed plan';
