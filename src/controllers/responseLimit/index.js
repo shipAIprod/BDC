@@ -101,8 +101,7 @@ let insertResponseLimitsForExistingUsers = (req, res) => {
   });
 };
 
-
-let getResponseCount = (req, res) => {
+let getUserInfo = (req, res, next) => {
   let userId = req.user.id;
   if (userId) {
     let params = {
@@ -115,12 +114,33 @@ let getResponseCount = (req, res) => {
       if (err || !data || !data.Item) {
         res.status(400).json({ error: 'error when getting user responses' });
       } else {
-        res.send({
-          responseCount: data.Item.responseCount,
-          limit: data.Item.limit
-        });
+        req.responseCount = data.Item.responseCount;
+        req.planLimit = data.Item.planLimit;
+        next();
       }
     });
+  }
+};
+
+let getResponseCount = (req, res) => {
+  if (req.planLimit && req.responseCount) {
+    res.send({
+      responseCount: req.responseCount,
+      planLimit: req.planLimit
+    });
+  } else {
+    res.send({
+      responseCount: 0,
+      planLimit: 0
+    });
+  }
+};
+
+let checkResponseLimit = (req, res, next) => {
+  if (req.responseCount && req.planLimit && req.responseCount < req.planLimit) {
+    next();
+  } else {
+    res.status(400).json({ error: 'User response Limit reached!' });
   }
 };
 
@@ -128,5 +148,10 @@ export default {
   insertInitialPlanResponseLimit,
   updateLimit,
   insertResponseLimitsForExistingUsers,
-  getResponseCount,
+  getResponseCount: function() {
+    return [getUserInfo, getResponseCount];
+  },
+  checkResponseLimit: function() {
+    return [getUserInfo, checkResponseLimit];
+  }
 }

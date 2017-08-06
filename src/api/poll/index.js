@@ -28,7 +28,7 @@ router.post('/uploadToServer', load.upload.array('filename'), load.convertToPng,
 router.get('/details/:id', details);
 router.put('/stop', update.stop);
 router.put('/stopL', update.stopUsingLink);
-router.put('/activate', update.activate);
+router.put('/activate', update.activate());
 router.put('/activateL', update.activateUsingLink);
 router.get('/active', active.getActivePollByUserId);
 router.delete('/', update.remove);

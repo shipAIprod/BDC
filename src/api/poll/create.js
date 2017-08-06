@@ -5,6 +5,7 @@ import createFBPoll from '../../controllers/facebook/createPoll';
 import getPoll from '../../controllers/poll/getPoll';
 import update from '../../controllers/poll/update';
 import removePollDDB from '../../controllers/poll/DDB/removePoll';
+import responseController from '../../controllers/responseLimit';
 
 let checkIfActivePollExist = (req, res, next) => {
   if (!req.body.isActive) {
@@ -99,5 +100,5 @@ let insertIntoDDB = (req, res) => {
 };
 
 export default function() {
-  return [checkIfActivePollExist, createPollInMedias, insertIntoRDS, insertIntoDDB];
+  return [responseController.checkResponseLimit(), checkIfActivePollExist, createPollInMedias, insertIntoRDS, insertIntoDDB];
 }

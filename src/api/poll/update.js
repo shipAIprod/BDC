@@ -4,6 +4,7 @@ import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
 import insertAnalytics from '../../controllers/poll/DDB/insertAnalytics';
 import getPoll from '../../controllers/poll/getPoll';
 import { getUserIdByLink } from '../../controllers/poll/presentation';
+import responseController from '../../controllers/responseLimit';
 
 /**
  * 1. update RDS set is Active to false
@@ -135,7 +136,9 @@ export default {
   stop,
   stopUsingLink,
   remove,
-  activate,
+  activate: function() {
+    return [responseController.checkResponseLimit(), activate];
+  },
   activateUsingLink,
   reset,
 };
