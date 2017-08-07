@@ -20,7 +20,7 @@ let getPlanById = (planId, successClb, errorClb) => {
 };
 
 let getPlans = (successClb, errorClb) => {
-  Plan.findAll({include: [{model: PlanLimit, include: Limit}, {model: PlanFeature, include: Feature}]})
+  Plan.findAll({include: [{model: PlanLimit, include: Limit}, {model: PlanFeature, include: Feature}], order: [['price', 'ASC'],]})
     .then(planList => {
       if (planList) {
         successClb(planList);
