@@ -69,7 +69,7 @@ let updateLimit = (planId=1, userId) => {
 let insertResponseLimitsForExistingUsers = (req, res) => {
   connection.scan({TableName: 'user-info'}, (err, data) => {
     if (!data.Count) {
-      database.query(`SELECT u.userId, 0 as responseCount, pl.value, u.phoneNumber FROM ballot.auth_user as u
+      database.query(`SELECT u.userId, 0 as responseCount, pl.value, u.phoneNumber FROM auth_user as u
             INNER JOIN plan_limits as pl ON u.planId=pl.id`, { type: Sequelize.QueryTypes.SELECT})
         .then(users => {
           let count = 0;
