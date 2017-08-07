@@ -21,7 +21,7 @@ let insertInitialPlanResponseLimit = (req, res, next) => {
           "userId": req.body.userId,
           "responseCount": 0,
           "planLimit": planLimit.value,
-          "phoneNumber": null,
+          "phoneNumber": 0,
         }
       };
 

@@ -5,6 +5,8 @@ const router = express.Router();
 
 router.get('/', controller.index);
 router.get('/isFreeAccount', controller.isFreeAccount);
+router.get('/settings', controller.getUserSettings);
+router.get('/transactions', controller.getUserTransactions);
 router.get('/me', controller.me);
 router.get('/templates', controller.getUserTemplates);
 router.get('/backgrounds', controller.getUserWidgetBackgrounds);
