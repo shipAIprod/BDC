@@ -123,7 +123,7 @@ let getUserInfo = (req, res, next) => {
 };
 
 let getResponseCount = (req, res) => {
-  if (req.planLimit && req.responseCount) {
+  if (typeof req.planLimit !== 'undefined' && typeof req.responseCount !== 'undefined') {
     res.send({
       responseCount: req.responseCount,
       planLimit: req.planLimit
