@@ -1,13 +1,15 @@
 import {UniqueConstraintError} from 'sequelize/lib/errors';
-
 import User from './user.model';
 import Poll from '../../models/poll';
 import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
 import UserWidget from '../../models/user_widget';
+import UserSettings from '../../models/user_settings';
 import Widget from '../../models/widget';
 import Asset from '../../models/asset';
 import Plan from '../../models/plan';
+import Customer from '../../controllers/payment/customer';
+import Stripe from 'stripe';
 import {BadRequestError, HttpError} from '../../lib/errors/http';
 
 const maxPasswordCharCount = 8;
@@ -160,5 +162,30 @@ let getUserByPollId = (pollId, clb) => {
     .then(user => clb(user));
   });
 };
+
+export function getUserSettings (req, res) {
+  let userId = req.user.id;
+  UserSettings.findOne({where: {userId}})
+  .then((user_settings) => {
+    res.send({user_settings});
+  })
+}
+
+export function getUserTransactions (req, res) {
+  let stripe = Stripe(process.env.stripeSecretKey);
+  Customer.getCustomerId(req.user.id, function(customerId) {
+    let req_params = { limit: 5, customer: customerId };
+    stripe.charges.list(
+      req_params,
+      function(err, charges) {
+        // Do something with the returned values
+        for (let i = 0; i < charges.data.length; i++){
+          console.log(charges.data[i]);
+        }
+        res.send({charges});
+      }
+    );
+  });
+}
 
 export default getUserByPollId;
