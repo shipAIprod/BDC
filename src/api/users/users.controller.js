@@ -178,6 +178,11 @@ export function getUserTransactions (req, res) {
     stripe.charges.list(
       req_params,
       function(err, charges) {
+        if (err) {
+          console.log('err', err);
+          res.status(400).json({err: 'Error while getting charges list'});
+          return;
+        }
         // Do something with the returned values
         for (let i = 0; i < charges.data.length; i++){
           console.log(charges.data[i]);
