@@ -69,7 +69,7 @@ $(document).ready(function($) {
     contentType: 'application/json',
     headers: {"Authorization": 'bearer ' + localStorage.getItem('token')},
     success: function(response) {
-      if (response.limit <= response.responseCount) {
+      if (response.planLimit <= response.responseCount) {
         $('.presentation__head').remove();
         $('.plan-limit-reached').show();
       }
