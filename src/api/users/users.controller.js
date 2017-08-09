@@ -37,6 +37,7 @@ export function create(req, res, next) {
     return next(new BadRequestError(message));
   }
 
+  req.body.accountName = null;
   User.create(req.body)
     .then(user => {
       req.body.userId = user.id;
