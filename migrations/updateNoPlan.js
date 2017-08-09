@@ -1,15 +1,14 @@
 'use strict';
 
 const records = [
-     { id: 4, name: 'Pro', price: 99 },
-     { id: 6, name: 'Presentation', price: 49 }
+     { id: 8, name: 'View Only' }
 ];
 
 module.exports = {
   up: function(queryInterface, Sequelize) {
     const promises = records.map((r) => queryInterface.sequelize.query(`
       UPDATE plans
-      SET name = :name, price = :price
+      SET name = :name
       WHERE id = :id
     `, {
       replacements: r
