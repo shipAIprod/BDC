@@ -22,6 +22,8 @@ let insertInitialPlanResponseLimit = (req, res, next) => {
           "responseCount": 0,
           "planLimit": planLimit.value,
           "phoneNumber": 0,
+          "email": req.body.email,
+          "notification": {}
         }
       };
 
@@ -147,6 +149,27 @@ let checkResponseLimit = (req, res, next) => {
   }
 };
 
+let updatePhoneNumber = (userId, phoneNumber) => {
+  let params = {
+    TableName: 'user-info',
+    Key: {
+      userId
+    },
+    UpdateExpression: "set phoneNumber = :phone",
+    ExpressionAttributeValues:{
+      ":phone": phoneNumber
+    },
+    ReturnValues:"UPDATED_NEW"
+  };
+  connection.update(params, (err, data) => {
+    if (err) {
+      console.error("Unable to update item. Error JSON:", JSON.stringify(err, null, 2));
+    } else {
+      console.log("UpdateItem succeeded:", JSON.stringify(data, null, 2));
+    }
+  });
+};
+
 export default {
   insertInitialPlanResponseLimit,
   updateLimit,
@@ -156,5 +179,6 @@ export default {
   },
   checkResponseLimit: function() {
     return [getUserInfo, checkResponseLimit];
-  }
+  },
+  updatePhoneNumber
 }

@@ -14,6 +14,7 @@ import UserTemplate from '../../models/user_template';
 import * as EmailController from '../email/email.controller';
 import resourceLimitController from '../../controllers/responseLimit/index';
 import Stripe from 'stripe';
+import randtoken from 'rand-token';
 
 let getPlan = (req, res) => {
   let queryParams = {};
@@ -157,33 +158,48 @@ let getPhoneNumbers = (req, res) => {
   });
 };
 
-let changePhoneNumber = (req, res) => {
-  if (req.body && req.body.phoneNumber)
+let changePhoneNumber = (req, res, next) => {
+  const reg = /^[+]{0,1}[0-9]{8,15}$/;
+  if (req.body && req.body.phoneNumber && req.body.phoneNumber.match(reg).length) {
     User.findOne({where: {userId: req.user.id}}).then(user => {
       twilioController.buyPhoneNumber(req.body.phoneNumber, user.email, (phoneSID) => {
         UserSettings.findOne({where: {userId: req.user.id}}).then(
           userSetting => {
             if ( userSetting ) {
               userSetting.updateAttributes({phoneSID}).then(() => {
-                res.send({});
+                // res.send({});
+                next();
               }).catch(err => {
                 console.log('error when updating phone number SID', err);
                 res.status(400).json({error: "phone number is not changed"});
               });
-            }
+            } else {}
+            res.status(400).json({error: "phone number is not changed 2"});
           }
-        );
+        ).catch(() => {
+          res.status(400).json({error: "phone number is not changed"});
+        });
+      }, () => {
+        res.status(400).json({error: "phone number is not changed"});
       });
+    }).catch(() => {
+      res.status(400).json({error: "phone number is not changed"});
     });
+  } else {
+    res.status(400).json({error: "invalid phone number"});
+  }
 };
 
-let updateUser = (req, res, next) => {
+let updateUser = (req, res) => {
   const fieldsToChange = ['accountName', 'phoneNumber', 'planId'];
   if (req.user && req.body) {
     for(const key in req.body) {
       if (fieldsToChange.indexOf(key) !== -1) {
         UserUpdate(req.user.id, [key], [req.body[key]], () => {
-          next();
+          if (key === 'phoneNumber') {
+            resourceLimitController.updatePhoneNumber(req.user.id, Number(req.body[key]));
+          }
+          res.send({});
         }, (err) => {
           console.log(err);
           res.status(400).json({ error: 'user was not updated'});
@@ -338,11 +354,16 @@ let sendPlanChangeEmail = (subject, name, email, userId, planName, planId) => {
     // res.status(response.statusCode).json(response.body);
   });
 
-}
+};
 
+let getPollHash = function (req, res) {
+  let generatedToken = randtoken.generate(16);
+  res.send({generatedToken});
+};
 
 export default {
   getPlans,
+  getPollHash,
   getPlan,
   changePlan,
   getPhoneNumbers,
