@@ -4,6 +4,7 @@ let userEmail;
 let selectedCoupon;
 let token;
 let percentOff = 0;
+let amountOff = 0;
 let selectedPlan;
 let currentPage;
 
@@ -13,8 +14,8 @@ const initPayment = () => {
   if (!token) {
     return location.href = `${basePath}api/v1/registration/signup`;
   }
-  let urlArray = window.location.href.split('upgrade');
-  if(urlArray.length > 1) {
+  const urlArray = window.location.href.split('upgrade');
+  if (urlArray.length > 1) {
     currentPage = 'upgrade';
   } else {
     currentPage = 'payment';
@@ -25,22 +26,27 @@ const initPayment = () => {
   });
 
   initPlansData(allPlans);
-
-
   definePaymentHandler();
-
   initPaymentButton();
 };
 
+const getFinalAmount = (amount) => {
+  if (percentOff) {
+    amount -= (amount * percentOff) / 100;
+  } else if (amountOff) {
+    amount -= amountOff;
+  }
+  amount = amount < 0 ? 0 : amount;
+  return +amount.toFixed(2);
+};
 
 let initPaymentButton = () => {
   $('#doPayment').on('click', (event) => {
     event.preventDefault();
     let amount = Math.round(selectedPlan.price * 100);
     if (selectedPlan.price) {
-      amount -= (amount * percentOff) / 100;
-      amount = +amount.toFixed(2);
-      if ( amount > 0 ){
+      amount = getFinalAmount(amount);
+      if (amount > 0) {
         handler.open({
           email: userEmail,
           amount,
@@ -97,12 +103,11 @@ function initPlansData (plans) {
     });
     $('.select-plan').click((event) => {
       const planId = event.target.dataset.planId;
-      if(currentPage === 'upgrade') {
+      if (currentPage === 'upgrade') {
         location.href = `${basePath}api/v1/registration/upgrade?planId=${planId}`;
       } else {
         location.href = `${basePath}api/v1/registration/signup-payment?planId=${planId}`;
       }
-
     });
     selectedPlanId = selectedPlan.id;
     initSelectedPlan(selectedPlan);
@@ -189,19 +194,21 @@ function checkCoupon () {
       dataType: 'json',
       contentType: 'application/json; charset=utf-8',
       success: (data) => {
-        if (data && data.percent_off) {
+        if (data && (data.percent_off || data.amount_off)) {
           percentOff = data.percent_off;
-          $('.promo-code-status').text('Your promo code is successfully applied').addClass('text-success');
-          let amount = selectedPlan.price - (selectedPlan.price * percentOff) / 100;
-          amount = +amount.toFixed(2);
+          amountOff = data.amount_off;
+          $('.promo-code-status').text('Your promo code was successfully applied').addClass('text-success');
+          let amount = getFinalAmount(selectedPlan.price);
           $('#selected-plan-price').text(amount);
         } else {
           $('.promo-code-status').text('Your promo code is not valid').addClass('text-danger');
           percentOff = 0;
+          amountOff = 0;
         }
       },
       error: () => {
         percentOff = 0;
+        amountOff = 0;
       },
       type: 'GET',
     });
@@ -212,6 +219,7 @@ $('#submit-coupon-data').on('click', (event) => {
   selectedCoupon = $('#promo-code').val();
   if (!selectedCoupon) {
     percentOff = 0;
+    amountOff = 0;
   } else {
     checkCoupon();
   }
