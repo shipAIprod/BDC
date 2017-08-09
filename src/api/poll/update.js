@@ -113,7 +113,7 @@ const activateUsingLink = (req, res) => {
     req.user = {
       id: userId
     };
-    return stop(req, res);
+    return activate(req, res);
   });
 };
 
