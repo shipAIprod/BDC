@@ -140,6 +140,17 @@ let changePlan = (req, res) => {
 
 };
 
+let updateUserCardInfo = (req, res) => {
+  let stripe = Stripe(process.env.stripeSecretKey);
+  Customer.getCustomerId(req.user.id, function(stripeCustomerId) {
+    let req_params = { source: req.body.token};
+    stripe.customers.update(stripeCustomerId, req_params, function(err, customer) {
+      console.log('Successfully updated', customer);
+      res.send({customer});
+    });
+  });
+};
+
 let getPhoneNumbers = (req, res) => {
   let areaCode = req.query.areaCode;
   twilioController.getPhoneNumbersByAreCode(areaCode, (list) => {
@@ -173,6 +184,9 @@ let updateUser = (req, res, next) => {
     for(const key in req.body) {
       if (fieldsToChange.indexOf(key) !== -1) {
         UserUpdate(req.user.id, [key], [req.body[key]], () => {
+          if (key === 'phoneNumber') {
+            resourceLimitController.updatePhoneNumber(req.user.id, Number(req.body[key]));
+          }
           next();
         }, (err) => {
           console.log(err);
@@ -312,27 +326,6 @@ let setDefaultTemplates = (req, res, next) => {
   });
 };
 
-let getUserTransactions = (req, res) => {
-  let stripe = Stripe(process.env.stripeSecretKey);
-  Customer.getCustomerId(req.query.userId, function(userSettings) {
-    let req_params = { limit: 5, customer: userSettings.customerId };
-    // Get events
-    stripe.charges.list(
-      req_params,
-      function(err, charges) {
-        // Do something with the returned values
-        for (let i = 0; i < charges.data.length; i++){
-          console.log(charges.data[i]);
-        }
-
-        res.send({charges: charges});
-      }
-    );
-
-  });
-
-};
-
 let sendPlanChangeEmail = (subject, name, email, userId, planName, planId) => {
   // let subject = 'User changed plan';
   let body = `Hi Swift support,<br><br>
@@ -360,7 +353,6 @@ export default {
   getPlans,
   getPollHash,
   getPlan,
-  getUserTransactions,
   changePlan,
   getPhoneNumbers,
   checkCoupon,
@@ -369,6 +361,7 @@ export default {
   giveInitialAccountName,
   setDefaultTemplates,
   updateUser,
+  updateUserCardInfo,
   checkAccountName,
   changeEventDate,
   giveInitialPlan,

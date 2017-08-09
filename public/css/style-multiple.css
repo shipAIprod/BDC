@@ -592,7 +592,7 @@ button:focus {
     color: #002C62;
     position: relative;
     z-index: 2;
-    transform: scale(1.05);
+    /*transform: scale(1.05);*/
 }
 
 .start .list-votesx li a {

@@ -69,7 +69,7 @@ $(document).ready(function($) {
     contentType: 'application/json',
     headers: {"Authorization": 'bearer ' + localStorage.getItem('token')},
     success: function(response) {
-      if (response.limit <= response.responseCount) {
+      if (response.planLimit <= response.responseCount) {
         $('.presentation__head').remove();
         $('.plan-limit-reached').show();
       }
@@ -175,6 +175,9 @@ $(document).ready(function($) {
       votingData[pollOptions[opt].optionText] = i.toString();
       percentage['name'] = pollOptions[opt].optionText;
       percentage['y'] = data['id' + pollOptions[i].id];
+      if (typeof colors[i] === 'undefined') {
+        i = 0;
+      }
       percentage['color'] = colors[i];
       i++;
       categories.push(pollOptions[opt].optionText);

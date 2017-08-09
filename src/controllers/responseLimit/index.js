@@ -21,7 +21,9 @@ let insertInitialPlanResponseLimit = (req, res, next) => {
           "userId": req.body.userId,
           "responseCount": 0,
           "planLimit": planLimit.value,
-          "phoneNumber": null,
+          "phoneNumber": 0,
+          "email": req.body.email,
+          "notification": {}
         }
       };
 
@@ -47,7 +49,7 @@ let updateLimit = (planId=1, userId) => {
         Key: {
           userId
         },
-        UpdateExpression: "set planLimit = :l",
+        UpdateExpression: "set planLimit = :l, notification = {}",
         ExpressionAttributeValues:{
           ":l": planLimit.value
         },
@@ -69,7 +71,7 @@ let updateLimit = (planId=1, userId) => {
 let insertResponseLimitsForExistingUsers = (req, res) => {
   connection.scan({TableName: 'user-info'}, (err, data) => {
     if (!data.Count) {
-      database.query(`SELECT u.userId, 0 as responseCount, pl.value, u.phoneNumber FROM ballot.auth_user as u
+      database.query(`SELECT u.userId, u.email, 0 as responseCount, pl.value, u.phoneNumber FROM auth_user as u
             INNER JOIN plan_limits as pl ON u.planId=pl.id`, { type: Sequelize.QueryTypes.SELECT})
         .then(users => {
           let count = 0;
@@ -80,7 +82,9 @@ let insertResponseLimitsForExistingUsers = (req, res) => {
                 "userId": item.userId,
                 "responseCount": 0,
                 "planLimit": item.value,
-                "phoneNumber": item.phoneNumber,
+                "phoneNumber": item.phoneNumber || 0,
+                "email": item.email,
+                "notification": {}
               }
             };
 
@@ -123,7 +127,7 @@ let getUserInfo = (req, res, next) => {
 };
 
 let getResponseCount = (req, res) => {
-  if (req.planLimit && req.responseCount) {
+  if (typeof req.planLimit !== 'undefined' && typeof req.responseCount !== 'undefined') {
     res.send({
       responseCount: req.responseCount,
       planLimit: req.planLimit
@@ -137,11 +141,32 @@ let getResponseCount = (req, res) => {
 };
 
 let checkResponseLimit = (req, res, next) => {
-  if (req.responseCount && req.planLimit && req.responseCount < req.planLimit) {
+  if (typeof req.responseCount !== 'undefined' && typeof req.planLimit !== 'undefined' && req.responseCount < req.planLimit) {
     next();
   } else {
     res.status(400).json({ error: 'User response Limit reached!' });
   }
+};
+
+let updatePhoneNumber = (userId, phoneNumber) => {
+  let params = {
+    TableName: 'user-info',
+    Key: {
+      userId
+    },
+    UpdateExpression: "set phoneNumber = :phone",
+    ExpressionAttributeValues:{
+      ":phone": phoneNumber
+    },
+    ReturnValues:"UPDATED_NEW"
+  };
+  connection.update(params, (err, data) => {
+    if (err) {
+      console.error("Unable to update item. Error JSON:", JSON.stringify(err, null, 2));
+    } else {
+      console.log("UpdateItem succeeded:", JSON.stringify(data, null, 2));
+    }
+  });
 };
 
 export default {
@@ -153,5 +178,6 @@ export default {
   },
   checkResponseLimit: function() {
     return [getUserInfo, checkResponseLimit];
-  }
+  },
+  updatePhoneNumber
 }
