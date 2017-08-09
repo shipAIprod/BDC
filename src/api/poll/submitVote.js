@@ -37,6 +37,7 @@ const submitVote = (req, res) => {
         const method = 'POST';
         const body = {
           pollId: +req.body.pollId,
+          userCookie: req.body.userCookie,
           optionId: +optionId,
           source: 'WEB',
           type: ['Vote']

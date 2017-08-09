@@ -25,6 +25,7 @@ router.put('/changePlan', controller.changePlan);
 router.get('/available-phone-numbers', controller.getPhoneNumbers);
 router.get('/userTransactions', controller.getUserTransactions);
 router.put('/changePhoneNumber', controller.updateUser, controller.changePhoneNumber);
+router.get('/getPollHash', controller.getPollHash);
 router.put('/changeEventDate', controller.changeEventDate);
 router.put('/changeAccountName', controller.updateUser, (req, res) => {
   res.send({});

@@ -68,6 +68,9 @@ $(document).ready(function($) {
     e.preventDefault();
     if(!voteObj) return;
 
+    let tokens = JSON.parse(localStorage.getItem('playPollHashs') || '{}');
+    let userCookie = tokens[pollInfo.id];
+    voteObj.userCookie = userCookie;
     var self = this,
     action = e.currentTarget.action,
     method = $(this).data('method');

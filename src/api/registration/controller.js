@@ -14,6 +14,7 @@ import UserTemplate from '../../models/user_template';
 import * as EmailController from '../email/email.controller';
 import resourceLimitController from '../../controllers/responseLimit/index';
 import Stripe from 'stripe';
+import randtoken from 'rand-token';
 
 let getPlan = (req, res) => {
   let queryParams = {};
@@ -348,11 +349,16 @@ let sendPlanChangeEmail = (subject, name, email, userId, planName, planId) => {
     // res.status(response.statusCode).json(response.body);
   });
 
-}
+};
 
+let getPollHash = function (req, res) {
+  let generatedToken = randtoken.generate(16);
+  res.send({generatedToken});
+};
 
 export default {
   getPlans,
+  getPollHash,
   getPlan,
   getUserTransactions,
   changePlan,
