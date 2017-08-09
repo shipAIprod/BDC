@@ -40,6 +40,7 @@ export function create(req, res, next) {
   User.create(req.body)
     .then(user => {
       req.body.userId = user.id;
+      req.body.email = user.email;
       next();
     })
     .catch((err) => {
@@ -48,7 +49,6 @@ export function create(req, res, next) {
         let fieldName = err.errors[0] && err.errors[0].path;
         if (fieldName === 'email') {
           message = 'User with the specified email already exists';
-
         } else if (fieldName === 'accountName') {
           message = 'User with the specified account name exists';
         } else if (fieldName === 'phoneNumber') {

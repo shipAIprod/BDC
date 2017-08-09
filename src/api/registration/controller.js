@@ -183,6 +183,9 @@ let updateUser = (req, res, next) => {
     for(const key in req.body) {
       if (fieldsToChange.indexOf(key) !== -1) {
         UserUpdate(req.user.id, [key], [req.body[key]], () => {
+          if (key === 'phoneNumber') {
+            resourceLimitController.updatePhoneNumber(req.user.id, Number(req.body[key]));
+          }
           next();
         }, (err) => {
           console.log(err);
