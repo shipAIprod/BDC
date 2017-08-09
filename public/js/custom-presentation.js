@@ -175,6 +175,9 @@ $(document).ready(function($) {
       votingData[pollOptions[opt].optionText] = i.toString();
       percentage['name'] = pollOptions[opt].optionText;
       percentage['y'] = data['id' + pollOptions[i].id];
+      if (typeof colors[i] === 'undefined') {
+        i = 0;
+      }
       percentage['color'] = colors[i];
       i++;
       categories.push(pollOptions[opt].optionText);

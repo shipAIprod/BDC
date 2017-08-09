@@ -47,7 +47,7 @@ let updateLimit = (planId=1, userId) => {
         Key: {
           userId
         },
-        UpdateExpression: "set planLimit = :l",
+        UpdateExpression: "set planLimit = :l, notification = {}",
         ExpressionAttributeValues:{
           ":l": planLimit.value
         },
@@ -69,7 +69,7 @@ let updateLimit = (planId=1, userId) => {
 let insertResponseLimitsForExistingUsers = (req, res) => {
   connection.scan({TableName: 'user-info'}, (err, data) => {
     if (!data.Count) {
-      database.query(`SELECT u.userId, 0 as responseCount, pl.value, u.phoneNumber FROM auth_user as u
+      database.query(`SELECT u.userId, u.email, 0 as responseCount, pl.value, u.phoneNumber FROM auth_user as u
             INNER JOIN plan_limits as pl ON u.planId=pl.id`, { type: Sequelize.QueryTypes.SELECT})
         .then(users => {
           let count = 0;
@@ -80,7 +80,9 @@ let insertResponseLimitsForExistingUsers = (req, res) => {
                 "userId": item.userId,
                 "responseCount": 0,
                 "planLimit": item.value,
-                "phoneNumber": item.phoneNumber,
+                "phoneNumber": item.phoneNumber || 0,
+                "email": item.email,
+                "notification": {}
               }
             };
 
