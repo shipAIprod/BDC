@@ -44,7 +44,7 @@ let initPaymentButton = () => {
   $('#doPayment').on('click', (event) => {
     event.preventDefault();
     if (selectedPlan.price) {
-      let amount = getFinalAmount(selectedPlan.pricet)*100;
+      let amount = getFinalAmount(selectedPlan.price)*100;
       if (amount > 0) {
         handler.open({
           email: userEmail,
