@@ -2208,160 +2208,180 @@ button:focus {
     -moz-osx-font-smoothing: grayscale;
 }
 
-.icon-dem:before {
-    content: "\e900";
+.icon-linechart:before {
+  content: "\e903";
 }
 
-.icon-female:before {
-    content: "\e901";
+.icon-piechart:before {
+  content: "\e924";
 }
 
-.icon-male:before {
-    content: "\e902";
+.icon-contract:before {
+  content: "\e925";
 }
 
-.icon-rep:before {
-    content: "\e903";
+.icon-expand:before {
+  content: "\e926";
 }
 
-.icon-arrow:before {
-    content: "\e904";
-}
-
-.icon-ccard:before {
-    content: "\e905";
-}
-
-.icon-download:before {
-    content: "\e906";
-}
-
-.icon-email:before {
-    content: "\e907";
-}
-
-.icon-facebook:before {
-    content: "\e908";
-}
-
-.icon-flag:before {
-    content: "\e909";
-}
-
-.icon-google:before {
-    content: "\e90a";
-}
-
-.icon-instagram:before {
-    content: "\e90b";
-}
-
-.icon-linkedin:before {
-    content: "\e90c";
-}
-
-.icon-menu:before {
-    content: "\e90d";
-}
-
-.icon-negative:before {
-    content: "\e90e";
-}
-
-.icon-password:before {
-    content: "\e90f";
-}
-
-.icon-pdf:before {
-    content: "\e910";
-}
-
-.icon-phone:before {
-    content: "\e911";
-}
-
-.icon-photos:before {
-    content: "\e912";
-}
-
-.icon-pinterest:before {
-    content: "\e913";
+.icon-pause:before {
+  content: "\e927";
 }
 
 .icon-play:before {
-    content: "\e914";
-}
-
-.icon-plus:before {
-    content: "\e915";
-}
-
-.icon-pluscircle:before {
-    content: "\e916";
-}
-
-.icon-positive:before {
-    content: "\e917";
-}
-
-.icon-product:before {
-    content: "\e918";
-}
-
-.icon-rss:before {
-    content: "\e919";
-}
-
-.icon-search:before {
-    content: "\e91a";
+  content: "\e928";
 }
 
 .icon-share:before {
-    content: "\e91b";
+  content: "\e929";
 }
 
-.icon-signup:before {
-    content: "\e91c";
+.icon-world:before {
+  content: "\e92a";
 }
 
-.icon-slack:before {
-    content: "\e91d";
+.icon-action:before {
+  content: "\e900";
 }
 
-.icon-star:before {
-    content: "\e91e";
+.icon-arrow:before {
+  content: "\e901";
 }
 
-.icon-support:before {
-    content: "\e91f";
+.icon-arrow-alt:before {
+  content: "\e902";
 }
 
-.icon-trenddn:before {
-    content: "\e920";
+.icon-arrow-long:before {
+  content: "\e903";
 }
 
-.icon-trendup:before {
-    content: "\e921";
+.icon-billing:before {
+  content: "\e904";
 }
 
-.icon-twitter:before {
-    content: "\e922";
+.icon-calendar:before {
+  content: "\e905";
+}
+
+.icon-checkmark:before {
+  content: "\e906";
+}
+
+.icon-circlecheck:before {
+  content: "\e907";
+}
+
+.icon-copy:before {
+  content: "\e908";
+}
+
+.icon-delete:before {
+  content: "\e909";
+}
+
+.icon-doc:before {
+  content: "\e90a";
+}
+
+.icon-dots:before {
+  content: "\e90b";
+}
+
+.icon-download:before {
+  content: "\e90c";
+}
+
+.icon-edit:before {
+  content: "\e90d";
+}
+
+.icon-email:before {
+  content: "\e90e";
+}
+
+.icon-email-alt:before {
+  content: "\e90f";
+}
+
+.icon-eye:before {
+  content: "\e910";
+}
+
+.icon-facebook:before {
+  content: "\e911";
+}
+
+.icon-help:before {
+  content: "\e912";
+}
+
+.icon-link:before {
+  content: "\e913";
+}
+
+.icon-linkedin:before {
+  content: "\e914";
+}
+
+.icon-logout:before {
+  content: "\e915";
+}
+
+.icon-notification:before {
+  content: "\e916";
+}
+
+.icon-password:before {
+  content: "\e917";
+}
+
+.icon-phone:before {
+  content: "\e918";
+}
+
+.icon-plus:before {
+  content: "\e919";
+}
+
+.icon-refresh:before {
+  content: "\e91a";
+}
+
+.icon-search:before {
+  content: "\e91b";
+}
+
+.icon-settings:before {
+  content: "\e91c";
+}
+
+.icon-stop:before {
+  content: "\e91d";
+}
+
+.icon-time:before {
+  content: "\e91e";
+}
+
+.icon-upload:before {
+  content: "\e91f";
+}
+
+.icon-url:before {
+  content: "\e920";
 }
 
 .icon-user:before {
-    content: "\e923";
+  content: "\e921";
 }
 
-.icon-users:before {
-    content: "\e924";
+.icon-warning:before {
+  content: "\e922";
 }
 
 .icon-x:before {
-    content: "\e925";
-}
-
-.icon-youtube:before {
-    content: "\e926";
+  content: "\e923";
 }
 
 @media screen and (max-width: 600px) and (orientation: landscape) {

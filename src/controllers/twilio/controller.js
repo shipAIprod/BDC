@@ -23,14 +23,19 @@ const getPhoneNumbersByAreCode = (areaCode, clb) => {
   });
 };
 
-const buyPhoneNumber = (phoneNumber, email, clb) => {
+const buyPhoneNumber = (phoneNumber, email, clb, errClb) => {
   client.incomingPhoneNumbers.create({
     friendlyName: "Ballot - " + email,
     smsUrl: process.env.AWS_API_GW_CTRL_API_URL + '/' + process.env.AWS_SERVERLESS_STAGE + '/api/receiveSMS/',
-    // voiceUrl: "http://demo.twilio.com/docs/voice.xml",
+    voiceUrl: "",
     phoneNumber: phoneNumber,
     // voiceMethod: "GET"
   }, function(err, number) {
+    if(err) {
+      console.log("error when buying phone number", err);
+      return errClb();
+    }
+    console.log('twilio bought phone number ', number);
     clb(number.sid);
   });
 };
