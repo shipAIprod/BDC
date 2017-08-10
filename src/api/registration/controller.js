@@ -173,8 +173,9 @@ let changePhoneNumber = (req, res, next) => {
                 console.log('error when updating phone number SID', err);
                 res.status(400).json({error: "phone number is not changed"});
               });
-            } else {}
-            res.status(400).json({error: "phone number is not changed 2"});
+            } else {
+              res.status(400).json({error: "phone number is not changed 2"});
+            }
           }
         ).catch(() => {
           res.status(400).json({error: "phone number is not changed"});
