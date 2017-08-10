@@ -170,16 +170,18 @@ $(document).ready(function($) {
     var votingData = {};
     var pollOptions = pollInfo.current.poll_questions[0].poll_options;
     var i = 0;
+    var j = 0;
     for (var opt in pollOptions) {
       var percentage = {};
       votingData[pollOptions[opt].optionText] = i.toString();
       percentage['name'] = pollOptions[opt].optionText;
       percentage['y'] = data['id' + pollOptions[i].id];
-      if (typeof colors[i] === 'undefined') {
-        i = 0;
+      if (typeof colors[j] === 'undefined') {
+        j = 0;
       }
-      percentage['color'] = colors[i];
+      percentage['color'] = colors[j];
       i++;
+      j++;
       categories.push(pollOptions[opt].optionText);
       chartData.push(percentage);
     }
