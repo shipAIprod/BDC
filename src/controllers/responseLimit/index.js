@@ -142,7 +142,7 @@ let getResponseCount = (req, res) => {
 };
 
 let checkResponseLimit = (req, res, next) => {
-  if (typeof req.responseCount !== 'undefined' && typeof req.planLimit !== 'undefined' && req.responseCount < req.planLimit) {
+  if (!req.body.isActive || (typeof req.responseCount !== 'undefined' && typeof req.planLimit !== 'undefined' && req.responseCount < req.planLimit)) {
     next();
   } else {
     res.status(400).json({ error: 'User response Limit reached!' });
