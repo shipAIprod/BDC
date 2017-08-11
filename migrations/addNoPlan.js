@@ -6,7 +6,7 @@ module.exports = {
     const responsesByPrice = {0: 50, 9: 100, 29: 300, 79: 1000, 199: 3000, 399: 7000};
 
 	queryInterface.bulkInsert('plans',
-                [{ name: 'noPlan', createdAt:new Date(),updatedAt:new Date()}]);
+                [{ name: 'noPlan',  price: 0, createdAt:new Date(),updatedAt:new Date()}]);
 
     queryInterface.select('', 'limits', {where: {name: 'responses'}}).then(limit => {
       if (limit && limit.length) {

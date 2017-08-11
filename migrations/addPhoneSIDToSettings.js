@@ -7,12 +7,6 @@ module.exports = {
           'phoneSID',
           Sequelize.STRING
         );
-   	queryInterface.addColumn(
-          'user_settings',
-          'activatingDate',
-	  Sequelize.DATE
-        );
-   
 
   },
 

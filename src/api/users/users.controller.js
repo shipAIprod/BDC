@@ -20,7 +20,9 @@ export function index(req, res) {
 }
 
 export function me(req, res) {
-  return User.findOne({where: {id: req.user.id}})
+  return User.findOne({where: {id:  req.user.id}, include: [
+    Plan
+  ]})
     .then(user => res.status(200).json(user));
 }
 
