@@ -90,7 +90,7 @@ let changePlan = (req, res) => {
           return res.send({});
         }
       }
-      let amount = plan.price*100;
+      let amount = plan.price;
       if (!onlyUpgrade) {
         if (paymentData && paymentData.id) {
           // check if customer doesn't exist
