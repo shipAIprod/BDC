@@ -91,35 +91,11 @@ let changePlan = (req, res) => {
         }
       }
       let amount = plan.price;
-      if (!onlyUpgrade) {
-        if (paymentData && paymentData.id) {
-          // check if customer doesn't exist
-          // save customer data in the db
-          Customer.create(user.email, paymentData.id, (customerId) => {
-            UserSettings.update({stripeCustomerId: customerId}, {where: {userId}}).then ( () => {
-              Charge.doCharge(amount, customerId, coupon, () => {
-                UserUpdate(userId, ['planId'], [plan.id], () => {
-                  resourceLimitController.updateLimit(plan.id, userId);
-                  sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
-                  res.send({});
-                }, () => {
-                  res.status(400).json({error: 'User plan was not changed'});
-                });
-              }, () => {
-                res.status(400).json({error: 'User plan was not changed'});
-              });
-            }).catch(err => {
-              console.log('error when inserting customer id', err);
-              res.status(400).json({error: 'User plan was not changed'});
-            });
+        Customer.getOrCreateCustomerId (userId, user.email, paymentData, (customerId) => {
+          if (!customerId) {
+            return res.status(400).json({error: 'User plan was not changed'});
+          }
 
-          });
-        } else {
-          res.status(400).json({error: 'no payment data provided'});
-        }
-
-      } else {
-        Customer.getCustomerId(userId, (customerId) => {
           Charge.doCharge(amount, customerId, coupon, () => {
             UserUpdate(userId, ['planId'], [plan.id], () => {
               resourceLimitController.updateLimit(plan.id, userId);
@@ -132,7 +108,6 @@ let changePlan = (req, res) => {
             res.status(400).json({error: 'User plan was not changed'});
           });
         });
-      }
     });
   }, () => {
     res.status(400).json({error: "selected plan doesn't exist"});
