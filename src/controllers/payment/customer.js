@@ -43,5 +43,6 @@ let create = (email, source, clb) => {
 };
 
 export default {
-  getOrCreateCustomerId
+  getOrCreateCustomerId,
+  getExistingCustomerId,
 }
