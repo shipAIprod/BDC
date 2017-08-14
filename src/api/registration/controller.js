@@ -75,6 +75,7 @@ let changePlan = (req, res) => {
   const userId = req.user.id;
   const coupon = req.body.coupon;
   const planId = req.body.planId;
+  const currentPlanPrice = req.body.currentPlanPrice;
   PlanController.getPlanById(planId, (plan) => {
     User.findOne({where: {userId}}).then( user => {
       if (plan.price === 0 ) {
@@ -90,7 +91,7 @@ let changePlan = (req, res) => {
           return res.send({});
         }
       }
-      let amount = plan.price;
+      let amount = plan.price - currentPlanPrice;
         Customer.getOrCreateCustomerId (userId, user.email, paymentData, (customerId) => {
           if (!customerId) {
             return res.status(400).json({error: 'User plan was not changed'});
@@ -117,7 +118,7 @@ let changePlan = (req, res) => {
 
 let updateUserCardInfo = (req, res) => {
   let stripe = Stripe(process.env.stripeSecretKey);
-  Customer.getCustomerId(req.user.id, function(stripeCustomerId) {
+  Customer.getOrCreateCustomerId(req.user.id, req.body.token.email, req.body.token, (stripeCustomerId) => {
     let req_params = { source: req.body.token};
     stripe.customers.update(stripeCustomerId, req_params, function(err, customer) {
       console.log('Successfully updated', customer);

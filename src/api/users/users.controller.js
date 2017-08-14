@@ -176,7 +176,7 @@ export function getUserSettings (req, res) {
 
 export function getUserTransactions (req, res) {
   let stripe = Stripe(process.env.stripeSecretKey);
-  Customer.getCustomerId(req.user.id, function(customerId) {
+  Customer.getExistingCustomerId(req.user.id, (customerId) => {
     let req_params = { limit: 5, customer: customerId };
     stripe.charges.list(
       req_params,
