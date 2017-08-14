@@ -67,8 +67,10 @@ function initPlansData (plans) {
       $item,
       $parent = $('.plans-parent');
     $parent.html('');
+    let planCount = 0;
     plans.forEach((plan) => {
-      if (plan.name === 'Free' && currentPage === 'upgrade') return;
+      if (plan.name === 'Free'  && currentPage === 'upgrade') return;
+      if (plan.name === 'Conference Plus') return;
       if (selectedPlanId && plan.id == selectedPlanId) {
         selectedPlan = plan;
       } else if (!selectedPlanId && plan.price === 0) {
@@ -98,9 +100,10 @@ function initPlansData (plans) {
           $item.find('.list-planfeats').append($li);
         }
       }
-
+      planCount++;
       $item.appendTo($parent);
     });
+    $('#planCount').text(planCount);
     $('.select-plan').click((event) => {
       const planId = event.target.dataset.planId;
       if (currentPage === 'upgrade') {
