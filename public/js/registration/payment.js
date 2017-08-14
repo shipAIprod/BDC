@@ -68,6 +68,7 @@ function initPlansData (plans) {
       $parent = $('.plans-parent');
     $parent.html('');
     plans.forEach((plan) => {
+      if (plan.name === 'Free' && currentPage === 'upgrade') return;
       if (selectedPlanId && plan.id == selectedPlanId) {
         selectedPlan = plan;
       } else if (!selectedPlanId && plan.price === 0) {
