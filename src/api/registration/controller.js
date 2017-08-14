@@ -117,7 +117,7 @@ let changePlan = (req, res) => {
 
 let updateUserCardInfo = (req, res) => {
   let stripe = Stripe(process.env.stripeSecretKey);
-  Customer.getCustomerId(req.user.id, function(stripeCustomerId) {
+  Customer.getOrCreateCustomerId(req.user.id, req.body.token.email, req.body.token, (stripeCustomerId) => {
     let req_params = { source: req.body.token};
     stripe.customers.update(stripeCustomerId, req_params, function(err, customer) {
       console.log('Successfully updated', customer);
