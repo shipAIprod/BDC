@@ -196,7 +196,7 @@ function checkCoupon () {
       success: (data) => {
         if (data && (data.percent_off || data.amount_off)) {
           percentOff = data.percent_off;
-          amountOff = data.amount_off;
+          amountOff = data.amount_off/100;
           $('.promo-code-status').text('Your promo code was successfully applied').addClass('text-success');
           let amount = getFinalAmount(selectedPlan.price);
           $('#selected-plan-price').text(amount);

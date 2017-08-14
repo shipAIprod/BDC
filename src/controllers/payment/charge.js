@@ -13,7 +13,7 @@ const doCharge = (amount, customerId, coupon, clb, errClb) => {
       create(amount * 100, customerId, clb);
     });
   } else {
-    create(amount, customerId, clb);
+    create(amount * 100, customerId, clb);
   }
 };
 

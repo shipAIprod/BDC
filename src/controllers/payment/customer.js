@@ -1,16 +1,34 @@
 import Stripe from 'stripe';
 import UserSettings from '../../models/user_settings';
 
-let getCustomerId = (userId, clb) => {
+let getOrCreateCustomerId = (userId, userEmail, paymentData, clb) => {
+  if (paymentData ) {
+    create(userEmail, paymentData.id, (customerId) => {
+      if (!customerId) return clb(null);
+      UserSettings.update({stripeCustomerId: customerId}, {where: {userId}}).then ( () => {
+        return clb(customerId);
+      }).catch(err => {
+        console.log("error when updating user's customer id settings", err);
+        clb(null);
+      });
+    })
+  } else {
+    getExistingCustomerId(userId, (stripeCustomerId) => {
+      if(stripeCustomerId) return clb(stripeCustomerId);
+      clb(null)
+    });
+  }
+};
+
+let getExistingCustomerId = (userId, clb) => {
   UserSettings.findOne({where: {userId: userId}})
   .then((userSettings) => {
-    clb(userSettings.stripeCustomerId);
+    if (userSettings) return clb(userSettings.stripeCustomerId);
+    clb(null)
   }).catch(err => {
     console.log('error getting user', err);
+    clb(null);
   });
-  //get customerId from DB
-  // If exist check the card expiry date
-  // you cannot call create customer inside of this function because the create customer function uses token
 };
 
 let create = (email, source, clb) => {
@@ -25,6 +43,5 @@ let create = (email, source, clb) => {
 };
 
 export default {
-  create,
-  getCustomerId
+  getOrCreateCustomerId
 }
