@@ -103,10 +103,23 @@ let changePlan = (req, res) => {
 let updateUserCardInfo = (req, res) => {
   let stripe = Stripe(process.env.stripeSecretKey);
   Customer.getOrCreateCustomerId(req.user.id, req.body.token.email, req.body.token, (stripeCustomerId) => {
-    let req_params = { source: req.body.token};
-    stripe.customers.update(stripeCustomerId, req_params, function(err, customer) {
-      console.log('Successfully updated', customer);
-      res.send({customer});
+    stripe.customers.createSource(stripeCustomerId, {
+      source: req.body.token.id
+    }, function(err, card) {
+      if(err) {
+        console.log('error adding new card', err);
+        res.send({});
+      }
+      console.log('Successfully created', card);
+      stripe.customers.update(stripeCustomerId, {
+        default_source: card.id
+      }, function(err, customer) {
+        if(err) {
+          console.log('error when updating user card info', err);
+          res.send({});
+        }
+        res.send({customer});
+      });
     });
   });
 };
