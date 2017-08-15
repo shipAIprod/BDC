@@ -10,14 +10,12 @@ let getPollFromDDB = (req, res) => {
     },
     TableName: 'analytics-option-source'
   };
-  console.log(params);
   connection.get(params, (err, data) => {
     if (err) {
       console.log(err);
       return res.status(400).json({error: 'failed to get analytics data'});
     }
 
-    console.log(data);
     res.send(data.Item);
   });
 };

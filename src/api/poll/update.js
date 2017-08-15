@@ -5,6 +5,7 @@ import insertAnalytics from '../../controllers/poll/DDB/insertAnalytics';
 import getPoll from '../../controllers/poll/getPoll';
 import { getUserIdByLink } from '../../controllers/poll/presentation';
 import responseController from '../../controllers/responseLimit';
+import resetPollVotes from '../../controllers/poll/DDB/resetPollVotes';
 
 /**
  * 1. update RDS set is Active to false
@@ -127,7 +128,11 @@ const reset = (req, res) => {
       if (err) {
         return res.status(400).json({error: 'data is not reseted'});
       }
-      res.send({poll});
+
+      resetPollVotes(pollId, ()  => {
+        res.send({poll});
+      });
+      // res.send({poll});
     });
   }, () => res.status(400).json({ error: 'data was not removed from DDB'}));
 };

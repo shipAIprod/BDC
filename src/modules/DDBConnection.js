@@ -1,4 +1,3 @@
-import config from '../config/environment';
 const AWS = require('aws-sdk');
 
 AWS.config.update({
