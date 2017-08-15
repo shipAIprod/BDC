@@ -17,30 +17,14 @@ import Stripe from 'stripe';
 import randtoken from 'rand-token';
 
 let getPlan = (req, res) => {
-  let queryParams = {};
-  if (req.query.planId) {
-    queryParams = {
-      where: {
-        id: req.query.planId
-      }
-    }
-  } else {
-    queryParams = {
-      where: {
-        price: 0
-      }
-    }
-  }
-  Plan.findOne(queryParams)
-    .then(plan => {
-      res.send({plan: plan});
-      // callback(plan);
-    }).catch(err => {
-    // callback(null);
+  PlanController.getPlanById(req.query.planId, plan => {
+    res.send({plan: plan});
+  }, () => {
     console.log(err);
     return res.status(400).json({ error: 'error when getting user plan'});
   });
 };
+
 
 let getPlans = (req, res) => {
   PlanController.getPlans(planList => {

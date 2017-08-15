@@ -74,27 +74,26 @@ $(document).ready(function(e) {
 
 
   //-- Datepicker
-  if($('.form--date').length != 0)
-  {
+  if($('.form--date').length != 0) {
     const dateToday = new Date();
     $('.form--date').datepicker({
       disableTouchKeyboard: true,
       autoclose: true,
-      minDate: 0,
+      startDate: "today"
     });
     $('.form--date').datepicker('setDate', dateToday);
   }
 
 
   //-- Login form selection
-  $('.btn-forgotpass').on('click', function(e){
+  $('.btn-forgotpass').on('click', function(e) {
     e.preventDefault();
     $('.form-login').fadeOut(function(){
       $('.form-resetpass').fadeIn();
     })
   });
 
-  $('.btn-backlogin').on('click', function(e){
+  $('.btn-backlogin').on('click', function(e) {
     e.preventDefault();
     $('.form-resetpass').fadeOut(function(){
       $('.form-login').fadeIn();
