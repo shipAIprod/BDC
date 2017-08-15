@@ -5,7 +5,7 @@ import Feature from '../../models/feature';
 import PlanFeature from '../../models/plan_feature';
 
 let getPlanById = (planId, successClb, errorClb) => {
-  Plan.findOne({where: {id: planId}})
+  Plan.findOne({where: {id: planId}, include: [{model: PlanLimit, include: Limit}, {model: PlanFeature, include: Feature}]})
     .then(plan => {
       if(plan) {
         successClb(plan);

@@ -17,30 +17,14 @@ import Stripe from 'stripe';
 import randtoken from 'rand-token';
 
 let getPlan = (req, res) => {
-  let queryParams = {};
-  if (req.query.planId) {
-    queryParams = {
-      where: {
-        id: req.query.planId
-      }
-    }
-  } else {
-    queryParams = {
-      where: {
-        price: 0
-      }
-    }
-  }
-  Plan.findOne(queryParams)
-    .then(plan => {
-      res.send({plan: plan});
-      // callback(plan);
-    }).catch(err => {
-    // callback(null);
+  PlanController.getPlanById(req.query.planId, plan => {
+    res.send({plan: plan});
+  }, () => {
     console.log(err);
     return res.status(400).json({ error: 'error when getting user plan'});
   });
 };
+
 
 let getPlans = (req, res) => {
   PlanController.getPlans(planList => {
@@ -75,6 +59,7 @@ let changePlan = (req, res) => {
   const userId = req.user.id;
   const coupon = req.body.coupon;
   const planId = req.body.planId;
+  const currentPlanPrice = req.body.currentPlanPrice;
   PlanController.getPlanById(planId, (plan) => {
     User.findOne({where: {userId}}).then( user => {
       if (plan.price === 0 ) {
@@ -90,7 +75,7 @@ let changePlan = (req, res) => {
           return res.send({});
         }
       }
-      let amount = plan.price;
+      let amount = plan.price - currentPlanPrice;
         Customer.getOrCreateCustomerId (userId, user.email, paymentData, (customerId) => {
           if (!customerId) {
             return res.status(400).json({error: 'User plan was not changed'});
