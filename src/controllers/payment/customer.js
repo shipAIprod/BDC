@@ -2,22 +2,24 @@ import Stripe from 'stripe';
 import UserSettings from '../../models/user_settings';
 
 let getOrCreateCustomerId = (userId, userEmail, paymentData, clb) => {
-  if (paymentData ) {
-    create(userEmail, paymentData.id, (customerId) => {
-      if (!customerId) return clb(null);
-      UserSettings.update({stripeCustomerId: customerId}, {where: {userId}}).then ( () => {
-        return clb(customerId);
-      }).catch(err => {
-        console.log("error when updating user's customer id settings", err);
-        clb(null);
-      });
-    })
-  } else {
-    getExistingCustomerId(userId, (stripeCustomerId) => {
-      if(stripeCustomerId) return clb(stripeCustomerId);
-      clb(null)
-    });
-  }
+  getExistingCustomerId(userId, (stripeCustomerId) => {
+    if (stripeCustomerId) {
+      return clb(stripeCustomerId);
+    }
+    if (paymentData ) {
+      create(userEmail, paymentData.id, (customerId) => {
+        if (!customerId) return clb(null);
+        UserSettings.update({stripeCustomerId: customerId}, {where: {userId}}).then ( () => {
+          return clb(customerId);
+        }).catch(err => {
+          console.log("error when updating user's customer id settings", err);
+          clb(null);
+        });
+      })
+    } else {
+      return clb(null);
+    }
+  })
 };
 
 let getExistingCustomerId = (userId, clb) => {

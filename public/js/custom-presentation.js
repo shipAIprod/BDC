@@ -331,7 +331,11 @@ $(document).ready(function($) {
             distance: 10,
             useHTML: true,
             formatter: function(){
-              return parseInt(this.percentage) + '%'
+              if (this.y != 0) {
+                return parseInt(this.percentage) + '%';
+              } else {
+                return null;
+              }
             }
           },
           showInLegend: true
