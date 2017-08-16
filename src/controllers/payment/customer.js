@@ -4,13 +4,13 @@ import UserSettings from '../../models/user_settings';
 let getOrCreateCustomerId = (userId, userEmail, paymentData, clb) => {
   getExistingCustomerId(userId, (stripeCustomerId) => {
     if (stripeCustomerId) {
-      return clb(stripeCustomerId);
+      return clb(stripeCustomerId, false);
     }
-    if (paymentData ) {
+    if (paymentData) {
       create(userEmail, paymentData.id, (customerId) => {
         if (!customerId) return clb(null);
         UserSettings.update({stripeCustomerId: customerId}, {where: {userId}}).then ( () => {
-          return clb(customerId);
+          return clb(customerId, true);
         }).catch(err => {
           console.log("error when updating user's customer id settings", err);
           clb(null);
