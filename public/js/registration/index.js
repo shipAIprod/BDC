@@ -5,7 +5,7 @@ function getUserByToken (token, callback){
     headers: {
       'Authorization': 'Bearer ' + token
     },
-    success(data) {
+    success: function(data) {
       if (data && data.email) {
         callback(data);
       }
@@ -16,7 +16,7 @@ function getUserByToken (token, callback){
 /*
 /This will work only when there is only one parameter in the query string
  */
-const getQueryParam = (param) => {
+function getQueryParam (param) {
   if (location.search && location.search.indexOf(param !== -1 )) {
     let searchArr = location.search.split(param + '=');
     if (searchArr && searchArr.length && searchArr[1]) {
