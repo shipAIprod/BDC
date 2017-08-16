@@ -54,7 +54,7 @@ function initOnboarding () {
   if (!token) {
     return location.href = basePath + 'api/v1/registration/signup';
   }
-  getUserByToken(token, (userData) => {
+  getUserByToken(token, function (userData) {
     user = userData;
     updateUserData();
     // userEmail = user.email;
@@ -69,7 +69,7 @@ function initOnboarding () {
   $('.account-unavailable').hide();
 }
 
-$('#select-phone-number').on('click', () => {
+$('#select-phone-number').on('click', function () {
   let $item = $('.phone-number-item.active');
   if ($item.length) {
     selectedPhoneNumber = phoneNumbers[$item.attr('data-id')];
@@ -84,7 +84,7 @@ function updateUserData() {
   $('#account-name').val(user.accountName);
 }
 
-$('#account-name').on('change textInput input', (event) => {
+$('#account-name').on('change textInput input', function (event) {
   let newAccountName = $('#account-name').val();
   const patt = /^[a-zA-Z0-9]*$/;
   $('#select-event-name').addClass('disabled');
@@ -122,12 +122,12 @@ $('#account-name').on('change textInput input', (event) => {
 
 });
 
-$('#show-numbers-button').on('click', (event) => {
+$('#show-numbers-button').on('click', function (event) {
   // console.log(event.target);
   getPhoneNumbers($('#area-code-value').val());
 });
 
-$('#save-selected-number').on('click', () => {
+$('#save-selected-number').on('click', function () {
   let steps = $('.onboarding__steps').data('owlCarousel');
   $('#save-selected-number').addClass('disabled');
   let number = selectedPhoneNumber.number.split('+1')[1];
@@ -150,7 +150,7 @@ $('#save-selected-number').on('click', () => {
   });
 });
 
-$('#select-event-name').on('click', () => {
+$('#select-event-name').on('click', function() {
   const accountName = $('#account-name').val();
   if (accountName) {
     $.ajax({
@@ -169,7 +169,7 @@ $('#select-event-name').on('click', () => {
   }
 });
 
-$('#select-start-date').on('click', () => {
+$('#select-start-date').on('click', function() {
   let selectedDate = $('#select-date-input').val();
   if(selectedDate) {
     let date = new Date(selectedDate);

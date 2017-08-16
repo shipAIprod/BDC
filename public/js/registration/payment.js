@@ -8,7 +8,7 @@ let amountOff = 0;
 let selectedPlan;
 let currentPage;
 
-const initPayment = () => {
+function initPayment () {
   selectedPlanId = getQueryParam('planId');
   token = localStorage.getItem('token');
   if (!token) {
@@ -30,7 +30,7 @@ const initPayment = () => {
   initPaymentButton();
 };
 
-const getFinalAmount = (amount) => {
+function getFinalAmount (amount) {
   if (percentOff) {
     amount -= (amount * percentOff) / 100;
   } else if (amountOff) {
@@ -40,7 +40,7 @@ const getFinalAmount = (amount) => {
   return +amount.toFixed(2);
 };
 
-let initPaymentButton = () => {
+function initPaymentButton () {
   $('#doPayment').on('click', (event) => {
     event.preventDefault();
     if (selectedPlan.price) {
@@ -218,7 +218,7 @@ function checkCoupon () {
   }
 }
 
-$('#submit-coupon-data').on('click', (event) => {
+$('#submit-coupon-data').on('click', function(event) {
   selectedCoupon = $('#promo-code').val();
   if (!selectedCoupon) {
     percentOff = 0;
