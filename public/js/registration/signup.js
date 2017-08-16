@@ -2,7 +2,7 @@ let selectedPlanId;
 
 let $emailInput = $('input[name="email"]');
 let $formGroup = $emailInput.closest('.form-group');
-const initSignUpPage = () => {
+function initSignUpPage() {
   selectedPlanId = getQueryParam('planId');
   $('#create-user-form').submit(function(event) {
     event.preventDefault();
@@ -18,13 +18,13 @@ const initSignUpPage = () => {
       }),
       dataType:"json",
       contentType: "application/json; charset=utf-8",
-      success (data) {
+      success: function(data) {
         if (data && data.token) {
           localStorage.setItem('token', data.token);
         }
         window.location.href = basePath + 'api/v1/registration/signup-payment' + (selectedPlanId ? '?planId=' + selectedPlanId : '');
       },
-      error(err) {
+      error: function(err) {
         console.log('some error here', err);
         let errorMessage;
         if(err.status === 409 && err.responseJSON) {
@@ -73,7 +73,7 @@ function addErrorMessage($formGroup, message) {
   $formGroup.find('.form__error').text(message);
 }
 // check if the input fields are prefield
-(() => {
+(function() {
   if($("[name=accountName]").val()) {
     $("[name=accountName]").siblings('label').addClass('active');
   }
