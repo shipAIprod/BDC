@@ -76,7 +76,7 @@ let changePlan = (req, res) => {
         }
       }
       let amount = plan.price - currentPlanPrice;
-        Customer.getOrCreateCustomerId (userId, user.email, paymentData, (customerId) => {
+        Customer.getOrCreateCustomerId (userId, planId, amount, user.email, paymentData, (customerId) => {
           if (!customerId) {
             return res.status(400).json({error: 'User plan was not changed'});
           }
@@ -102,30 +102,18 @@ let changePlan = (req, res) => {
 
 let updateUserCardInfo = (req, res) => {
   let stripe = Stripe(process.env.stripeSecretKey);
-  Customer.getOrCreateCustomerId(req.user.id, req.body.token.email, req.body.token, (stripeCustomerId, created) => {
+  let amount = 0;
+  Customer.getOrCreateCustomerId(req.user.id, req.user.planId, amount, req.body.token.email, req.body.token, (stripeCustomerId, created) => {
     if (!stripeCustomerId) {
       res.status(400).json({error: 'Error when creating stripe customer'});
     }
     if (created) {
       res.send({});
     } else {
-      stripe.customers.createSource(stripeCustomerId, {
-        source: req.body.token.id
-      }, function(err, card) {
-        if(err) {
-          console.log('error adding new card', err);
-          res.status(400).json({error: 'Error adding new card'});
-        }
-        console.log('Successfully created', card);
-        stripe.customers.update(stripeCustomerId, {
-          default_source: card.id
-        }, function(err, customer) {
-          if(err) {
-            console.log('error when updating user card info', err);
-            res.status(400).json({error: 'error when updating user card info'});
-          }
-          res.send({});
-        });
+      Customer.updateCustomerCard(req.user.id, stripeCustomerId, req.body.token, () => {
+        res.send({});
+      }, (msg) => {
+        res.status(400).json(msg);
       });
     }
   });

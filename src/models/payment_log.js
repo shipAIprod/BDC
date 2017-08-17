@@ -20,6 +20,9 @@ let PaymentLog = database.define('payment_log', {
   cardId: {
     type: Sequelize.STRING,
   },
+  brand: {
+    type: Sequelize.STRING,
+  },
   last4: {
     type: Sequelize.STRING
   },
