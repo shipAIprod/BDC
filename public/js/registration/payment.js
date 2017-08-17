@@ -12,7 +12,7 @@ function initPayment () {
   selectedPlanId = getQueryParam('planId');
   token = localStorage.getItem('token');
   if (!token) {
-    return location.href = `${basePath}api/v1/registration/signup`;
+    return location.href = basePath + 'api/v1/registration/signup';
   }
   const urlArray = window.location.href.split('upgrade');
   if (urlArray.length > 1) {
@@ -107,9 +107,9 @@ function initPlansData (plans) {
     $('.select-plan').click((event) => {
       const planId = event.target.dataset.planId;
       if (currentPage === 'upgrade') {
-        location.href = `${basePath}api/v1/registration/upgrade?planId=${planId}`;
+        location.href = basePath + 'api/v1/registration/upgrade?planId=' + planId;
       } else {
-        location.href = `${basePath}api/v1/registration/signup-payment?planId=${planId}`;
+        location.href = basePath + 'api/v1/registration/signup-payment?planId=' + planId;
       }
     });
     selectedPlanId = selectedPlan.id;
@@ -150,20 +150,20 @@ function updateUserData (paymentData) {
     coupon: selectedCoupon,
   };
   $.ajax({
-    url: `${basePath}api/v1/registration/changePlan`,
+    url: basePath + 'api/v1/registration/changePlan',
     data: JSON.stringify(data),
     headers: {
-      Authorization: `Bearer ${token}`,
+      Authorization: 'Bearer ' + token,
     },
     dataType: 'json',
     contentType: 'application/json; charset=utf-8',
     success: (data) => {
       if (currentPage === 'upgrade') {
-        window.location.href = `${basePath}../`;
+        window.location.href = basePath + '../';
       } else if (selectedPlan.price) {
-        window.location.href = `${basePath}api/v1/registration/purchase-success`;
+        window.location.href = basePath + 'api/v1/registration/purchase-success';
       } else {
-        window.location.href = `${basePath}api/v1/registration/signup-success`;
+        window.location.href = basePath + 'api/v1/registration/signup-success';
       }
     },
     error: (error) => {
@@ -175,7 +175,7 @@ function updateUserData (paymentData) {
 
 function definePaymentHandler () {
   handler = StripeCheckout.configure({
-    key: `${StripeKey}`,
+    key: StripeKey,
     name: 'Swift By ExciteM',
     token: (paymentData) => {
       console.log(paymentData);
@@ -187,12 +187,12 @@ function definePaymentHandler () {
 function checkCoupon () {
   if (selectedCoupon) {
     $.ajax({
-      url: `${basePath}api/v1/registration/check-coupon`,
+      url: basePath + 'api/v1/registration/check-coupon',
       data: {
         coupon: selectedCoupon,
       },
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: 'Bearer ' + token,
       },
       dataType: 'json',
       contentType: 'application/json; charset=utf-8',
