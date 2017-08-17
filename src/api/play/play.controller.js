@@ -20,10 +20,10 @@ export function activePollResultPage(req, res, next) {
     if (!poll) {
       return res.status(404).end();
     }
-    pollInfo = poll.dataValues;
-    let templateName = getActivePollTemplate(pollInfo.id, poll_setting => {
+
+    let templateName = getActivePollTemplate(poll.id, poll_setting => {
       res.render(poll_setting.dataValues.WEBTemplateName, {
-        pollInfo: JSON.stringify(pollInfo),
+        pollInfo: JSON.stringify(poll),
         activePoll: currentActivePoll,
         basePath: process.env.API_ROOT,
         embedClass: typeof req.query.e !== 'undefined' ? 'embed' : ''

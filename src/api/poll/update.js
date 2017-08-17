@@ -16,8 +16,9 @@ import resetPollVotes from '../../controllers/poll/DDB/resetPollVotes';
 const stop = (req, res) => {
   const pollId = req.body.pollId;
   const userId = req.user.id;
+  const stopDate = new Date();
 
-  update.updateByKeyValues(pollId, userId, ['isActive'], [false],
+  update.updateByKeyValues(pollId, userId, ['isActive', 'stopDate'], [false, stopDate],
     () => {
       removePollDDB(pollId, () => {
         res.send();
