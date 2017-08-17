@@ -18,8 +18,8 @@ function createPhoneNumberList (phoneNumbers) {
     $item.find('a').text(phoneNumbers[i].friendlyName)
       .attr('data-phone', phoneNumbers[i].number)
       .attr('data-id', i);
-    ((item) => {
-      $item.on('click', event => {
+    (function (item) {
+      $item.on('click', function(event ) {
         console.log(item);
         $('.phone-number-item').removeClass('active');
         $(event.target).addClass('active');
@@ -38,10 +38,10 @@ function  updateSelectedPhoneNumber () {
 function getPhoneNumbers (areaCode) {
   $.ajax({
     url: basePath + 'api/v1//registration/available-phone-numbers',
-    data: {areaCode},
+    data: {areaCode: areaCode},
     dataType:"json",
     contentType: "application/json; charset=utf-8",
-    success: (data) => {
+    success: function (data) {
       phoneNumbers = data;
       createPhoneNumberList(phoneNumbers);
     },
@@ -102,13 +102,13 @@ $('#account-name').on('change textInput input', function (event) {
       headers: {
         'Authorization': 'Bearer ' + token
       },
-      success(data) {
+      success: function(data) {
         accountNameValid = newAccountName;
         $('.account-available').show();
         $('.account-unavailable').hide();
         $('#select-event-name').removeClass('disabled');
       },
-      error(err) {
+      error: function (err) {
         $('#select-event-name').addClass('disabled');
         if (err.status === 409) {
           $('.account-unavailable').show();
@@ -140,11 +140,11 @@ $('#save-selected-number').on('click', function () {
     headers: {
       'Authorization': 'Bearer ' + token
     },
-    success(data) {
+    success: function (data) {
       steps.next();
       console.log(data);
     },
-    error () {
+    error: function () {
       $('#save-selected-number').removeClass('disabled');
     }
   });
@@ -162,7 +162,7 @@ $('#select-event-name').on('click', function() {
       headers: {
         'Authorization': 'Bearer ' + token
       },
-      success(data) {
+      success: function (data) {
         console.log(data);
       }
     });
@@ -182,7 +182,7 @@ $('#select-start-date').on('click', function() {
       headers: {
         'Authorization': 'Bearer ' + token
       },
-      success(data) {
+      success: function (data) {
         console.log(data);
       }
     });
