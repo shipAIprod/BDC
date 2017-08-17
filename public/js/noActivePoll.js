@@ -1,4 +1,5 @@
 // No Active Poll page
+let noActivePoll;
 var backgrounds = [
         {'name': 'chocolate', 'author': 'Paul Salentiny'},
         {'name': 'geometry', 'author': 'Divya Manian'},

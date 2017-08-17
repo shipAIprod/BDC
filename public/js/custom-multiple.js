@@ -1,5 +1,6 @@
 var initAnim = false,
   showingResults = false;
+let requestId;
 
 $(document).ready(function($) {
   var voteObj = null;
@@ -104,8 +105,19 @@ $(document).ready(function($) {
     $('.list-resultbars .perc').text('0%');
   });
 
-  if(!pollInfo) { //.length) {
-    //showNoActivePoll();
+
+  if(!pollInfo || !pollInfo.isActive) { //.length) {
+    if(pollInfo.poll_setting.WEBResultPageText === 'tuned') {
+      requestId = pollInfo.id;
+      showNoActivePoll();
+      return;
+    } else {
+      refreshPoll(pollInfo);
+      showResults("something interesting");
+      // showWidget();
+    }
+    // console.log('nooooooooooooooooooooooooooooooooooooooooo');
+    // showNoActivePoll();
   } else {
     init(pollInfo);
   }
@@ -113,16 +125,16 @@ $(document).ready(function($) {
   setInterval(function() {
     //$.get(activePollLink, { 'id': requestId}, function(data) {
     //    pollInfo = JSON.parse(data);
-    if(!pollInfo) { //.length) {
+    if(!pollInfo || !pollInfo.isActive) { //.length) {
     //        $.get(lastActivePollLink, { 'id': requestId}, function(data) {
     //            pollInfo = JSON.parse(data);
-      if(!pollInfo.length || !pollInfo[0].onPollEnd || pollInfo[0].onPollEnd !== 'results') {
-        //showNoActivePoll();
+      if(pollInfo.poll_setting.WEBResultPageText === 'tuned') {
+        showNoActivePoll();
         return;
       } else {
         refreshPoll(pollInfo);
-        //showResults(pollInfo[0].noActivePollMessage || "");
-        //showWidget();
+        showResults("something interesting");
+        // showWidget();
       }
     //       });
     } else {
@@ -152,7 +164,7 @@ function refreshPoll(data) {
   } else {
     init(data);
   }
-  updateVotes();
+  // updateVotes();
 }
 
 function switchToResults() {
