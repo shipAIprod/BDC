@@ -83,7 +83,7 @@ let changePlan = (req, res) => {
             return res.status(400).json({error: 'User plan was not changed'});
           }
 
-          Charge.doCharge(amount, customerId, coupon, () => {
+          Charge.doCharge(userId, plan.id, amount, customerId, coupon, () => {
             UserUpdate(userId, ['planId'], [plan.id], () => {
               resourceLimitController.updateLimit(plan.id, userId);
               sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
@@ -105,14 +105,15 @@ let changePlan = (req, res) => {
 let updateUserCardInfo = (req, res) => {
   let stripe = Stripe(process.env.stripeSecretKey);
   let amount = 0;
-  Customer.getOrCreateCustomerId(req.user.id, req.user.planId, amount, req.body.token.email, req.body.token, (stripeCustomerId, created) => {
+  let planId = req.body.planId;
+  Customer.getOrCreateCustomerId(req.user.id, planId, amount, req.body.token.email, req.body.token, (stripeCustomerId, created) => {
     if (!stripeCustomerId) {
       res.status(400).json({error: 'Error when creating stripe customer'});
     }
     if (created) {
       res.send({});
     } else {
-      Customer.updateCustomerCard(req.user.id, stripeCustomerId, req.body.token, () => {
+      Customer.updateCustomerCard(req.user.id, planId, amount, stripeCustomerId, req.body.token, () => {
         res.send({});
       }, (msg) => {
         res.status(400).json(msg);

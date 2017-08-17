@@ -166,33 +166,35 @@ let getUserByPollId = (pollId, clb) => {
   });
 };
 
-export function getUserSettings (req, res) {
+export function getUserSettings(req, res) {
   let userId = req.user.id;
   UserSettings.findOne({where: {userId}})
-  .then((user_settings) => {
-    res.send({user_settings});
-  })
+  .then((userSettings) => {
+    res.send(userSettings);
+  }).catch((err) => {
+    res.status(400).end();
+  });
 }
 
-export function getUserTransactions (req, res) {
+export function getUserTransactions(req, res) {
   let stripe = Stripe(process.env.stripeSecretKey);
   Customer.getExistingCustomerId(req.user.id, (customerId) => {
-    let req_params = { limit: 5, customer: customerId };
-    stripe.charges.list(
-      req_params,
-      function(err, charges) {
-        if (err) {
-          console.log('err', err);
-          res.status(400).json({err: 'Error while getting charges list'});
-          return;
+    if (customerId) {
+      stripe.charges.list({
+          limit: 5,
+          customer: customerId
+        }, function(err, charges) {
+          if (err) {
+            console.log('err', err);
+            res.status(400).json({err: 'Error while getting charges list'});
+            return;
+          }
+          res.send(charges);
         }
-        // Do something with the returned values
-        for (let i = 0; i < charges.data.length; i++){
-          console.log(charges.data[i]);
-        }
-        res.send({charges});
-      }
-    );
+      );
+    } else {
+      return res.status(400).json({err: 'Error while getting charges list'});
+    }
   });
 }
 
