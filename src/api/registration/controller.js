@@ -59,9 +59,11 @@ let changePlan = (req, res) => {
   const userId = req.user.id;
   const coupon = req.body.coupon;
   const planId = req.body.planId;
-  const currentPlanPrice = req.body.currentPlanPrice;
   PlanController.getPlanById(planId, (plan) => {
-    User.findOne({where: {userId}}).then( user => {
+    User.findOne({where: {id:  userId}, include: [
+      Plan
+    ]}).then( user => {
+      const currentPlanPrice = user.plan.price;
       if (plan.price === 0 ) {
         if (user.planId !== plan.id) {
           return UserUpdate(userId, ['planId'], [plan.id], () => {
