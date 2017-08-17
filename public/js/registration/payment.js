@@ -21,7 +21,7 @@ function initPayment () {
     currentPage = 'payment';
   }
 
-  getUserByToken(token, (user) => {
+  getUserByToken(token, function (user) {
     userEmail = user.email;
   });
 
@@ -41,14 +41,14 @@ function getFinalAmount (amount) {
 };
 
 function initPaymentButton () {
-  $('#doPayment').on('click', (event) => {
+  $('#doPayment').on('click', function (event) {
     event.preventDefault();
     if (selectedPlan.price) {
       let amount = getFinalAmount(selectedPlan.price)*100;
       if (amount > 0) {
         handler.open({
           email: userEmail,
-          amount,
+          amount: amount,
           allowRememberMe: false,
         });
       } else {
@@ -68,7 +68,7 @@ function initPlansData (plans) {
       $parent = $('.plans-parent');
     $parent.html('');
     let planCount = 0;
-    plans.forEach((plan) => {
+    plans.forEach(function(plan) {
       if (plan.name === 'Free'  && currentPage === 'upgrade') return;
       if (plan.name === 'Conference Plus') return;
       if (selectedPlanId && plan.id == selectedPlanId) {
@@ -104,7 +104,7 @@ function initPlansData (plans) {
       $item.appendTo($parent);
     });
     $('#planCount').text(planCount);
-    $('.select-plan').click((event) => {
+    $('.select-plan').click(function (event) {
       const planId = event.target.dataset.planId;
       if (currentPage === 'upgrade') {
         location.href = basePath + 'api/v1/registration/upgrade?planId=' + planId;
@@ -145,7 +145,7 @@ function initSelectedPlan (selectedPlan) {
 
 function updateUserData (paymentData) {
   const data = {
-    paymentData,
+    paymentData: paymentData  ,
     planId: selectedPlanId,
     coupon: selectedCoupon,
   };
@@ -157,7 +157,7 @@ function updateUserData (paymentData) {
     },
     dataType: 'json',
     contentType: 'application/json; charset=utf-8',
-    success: (data) => {
+    success: function (data) {
       if (currentPage === 'upgrade') {
         window.location.href = basePath + '../';
       } else if (selectedPlan.price) {
@@ -166,7 +166,7 @@ function updateUserData (paymentData) {
         window.location.href = basePath + 'api/v1/registration/signup-success';
       }
     },
-    error: (error) => {
+    error: function (error) {
       console.log(error);
     },
     type: 'PUT',
@@ -177,7 +177,7 @@ function definePaymentHandler () {
   handler = StripeCheckout.configure({
     key: StripeKey,
     name: 'Swift By ExciteM',
-    token: (paymentData) => {
+    token: function (paymentData) {
       console.log(paymentData);
       updateUserData(paymentData);
     },
@@ -196,7 +196,7 @@ function checkCoupon () {
       },
       dataType: 'json',
       contentType: 'application/json; charset=utf-8',
-      success: (data) => {
+      success: function (data) {
         if (data && (data.percent_off || data.amount_off)) {
           percentOff = data.percent_off;
           amountOff = data.amount_off/100;
@@ -209,7 +209,7 @@ function checkCoupon () {
           amountOff = 0;
         }
       },
-      error: () => {
+      error: function () {
         percentOff = 0;
         amountOff = 0;
       },
