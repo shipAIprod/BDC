@@ -51,7 +51,7 @@
       <div class="presentation__vote">
         <ul class="list-inline list-voteoptions">
 
-          <%if (JSON.parse(pollInfo).current.poll_setting.smsEnabled) { %>
+          <%if (JSON.parse(pollInfo).current.poll_setting.smsEnabled && JSON.parse(user).phoneNumber) { %>
           <li>
             <i class="icon-phone picto"></i>
             <p>Vote by texting</p>
