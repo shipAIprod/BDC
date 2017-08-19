@@ -19,7 +19,7 @@ let getActivePollByAccount = (accountName, clb) => {
       ]
     }]
   }).then(user => {
-    if (user && user.dataValues.polls) {
+    if (user && user.dataValues.polls && user.dataValues.polls[0]) {
       typeof clb === 'function' && clb(user.dataValues.polls[0]);
     } else {
       getLastActivePoll(accountName, clb);
@@ -32,7 +32,11 @@ let getLastActivePoll = (accountName, clb) => {
   .then(user => {
     Poll.findAll({order: [['stopDate', 'DESC']],
       limit: 1,
-      where: {isActive: false, userId: user.userId}
+      where: {isActive: false, userId: user.id},
+      include: [
+        {model: PollQuestion, include: PollOption},
+        PollSettings
+      ]
     })
     .then(poll => {
       typeof(clb) === 'function' && clb(poll[0]);
