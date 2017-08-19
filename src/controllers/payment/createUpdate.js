@@ -5,13 +5,15 @@ const insertPaymentLog = (userId, planId, amount, customer, callback) => {
     userId,
     planId,
     amount,
-    customerId: customer.id,
-    cardId: customer.cards.data[0].id,
-    brand: customer.cards.data[0].brand,
-    last4: customer.cards.data[0].last4,
-    fingerprint: customer.cards.data[0].fingerprint,
-    expMonth: customer.cards.data[0].exp_month,
-    expYear: customer.cards.data[0].exp_year,
+    chargeId: customer.chargeId || null,
+    customerId: customer.customerId,
+    cardId: customer.cardId,
+    brand: customer.brand,
+    last4: customer.last4,
+    fingerprint: customer.fingerprint,
+    expMonth: customer.expMonth,
+    expYear: customer.expYear,
+    status: customer.status || null
   }).save().then((data) => {
     console.log('successfully inserted payment log ');
     callback(data);

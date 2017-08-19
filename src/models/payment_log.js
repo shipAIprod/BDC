@@ -14,6 +14,10 @@ let PaymentLog = database.define('payment_log', {
     type: Sequelize.INTEGER,
     allowNull: false,
   },
+  chargeId: {
+    type: Sequelize.STRING,
+    allowNull: true
+  },
   customerId: {
     type: Sequelize.STRING,
   },
@@ -31,6 +35,10 @@ let PaymentLog = database.define('payment_log', {
   },
   fingerprint: {
     type: Sequelize.STRING,
+  },
+  status: {
+    type: Sequelize.STRING,
+    allowNull: true
   },
   expMonth: {
     type: Sequelize.STRING,
