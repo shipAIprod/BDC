@@ -63,18 +63,27 @@ $(document).ready(function($) {
     }
   });
 
-  $.ajax({
-    url: apiPath + 'api/v1/response',
-    type: 'GET',
-    contentType: 'application/json',
-    headers: {"Authorization": 'bearer ' + localStorage.getItem('token')},
-    success: function(response) {
-      if (response.planLimit <= response.responseCount) {
-        $('.presentation__head').remove();
-        $('.plan-limit-reached').show();
+  getResponses();
+
+  function getResponses() {
+    $.ajax({
+      url: apiPath + 'api/v1/response',
+      type: 'GET',
+      contentType: 'application/json',
+      headers: {"Authorization": 'bearer ' + localStorage.getItem('token')},
+      success: function(response) {
+        $('.presentation').removeClass('limit-reached approaching-limit');
+        if (response.planLimit <= response.responseCount) {
+          $('.presentation__head').remove();
+          $('.plan-limit-reached').show();
+          $('.presentation').addClass('limit-reached');
+        }
+        if (response.responseCount >=  response.planLimit * 0.75 && response.planLimit !== response.responseCount) {
+          $('.presentation').addClass('approaching-limit');
+        }
       }
-    }
-  });
+    });
+  }
 
   function stopPollUsingJWT($target) {
     $.ajax({
@@ -86,7 +95,9 @@ $(document).ready(function($) {
       success: function(response) {
         pollInfo.current.isActive = false;
         $target.removeClass('alternatestate');
-        $('.badge-success').removeClass('badge-success').addClass('badge-warn').html('Not Active Poll');
+        $('.active-badge').removeClass('show').hide();
+        $('.disabled-badge').removeClass('hide').show();
+        // $('.badge-success').removeClass('badge-success').addClass('badge-warn').html('Not Active Poll');
       }
     });
   }
@@ -103,7 +114,9 @@ $(document).ready(function($) {
       success: function(response) {
         pollInfo.current.isActive = false;
         $target.removeClass('alternatestate');
-        $('.badge-success').removeClass('badge-success').addClass('badge-warn').html('Not Active Poll');
+        $('.active-badge').removeClass('show hide').hide();
+        $('.disabled-badge').removeClass('show hide').show();
+        // $('.badge-success').removeClass('badge-success').addClass('badge-warn').html('Not Active Poll');
       }
     });
   }
@@ -126,7 +139,9 @@ $(document).ready(function($) {
       success: function(response) {
         pollInfo.current.isActive = true;
         $target.addClass('alternatestate');
-        $('.badge-warn').removeClass('badge-warn').addClass('badge-success').html('Active Poll');
+        $('.active-badge').removeClass('show hide').show();
+        $('.disabled-badge').removeClass('show hide').hide();
+        //$('.badge-warn').removeClass('badge-warn').addClass('badge-success').html('Active Poll');
       }
     });
   }
@@ -143,7 +158,9 @@ $(document).ready(function($) {
       success: function(response) {
         pollInfo.current.isActive = true;
         $target.addClass('alternatestate');
-        $('.badge-warn').removeClass('badge-warn').addClass('badge-success').html('Active Poll');
+        $('.active-badge').removeClass('show hide').show();
+        $('.disabled-badge').removeClass('show hide').hide();
+        //$('.badge-warn').removeClass('badge-warn').addClass('badge-success').html('Active Poll');
       }
     });
   }
@@ -419,6 +436,7 @@ $(document).ready(function($) {
 
             setInterval(function() {
               getVotePercentages(function(data) {
+                getResponses();
                 var pieData = collectRequiredChartData(data)[2];
                 pieChart.series[0].setData(pieData);
               });
@@ -445,6 +463,7 @@ $(document).ready(function($) {
       var barChart = createBarChart(votingData, categories, chartData);
       setInterval(function() {
         getVotePercentages(function(data) {
+          getResponses();
           var chartData = collectRequiredChartData(data)[2];
           barChart.series[0].setData(chartData);
         });

@@ -3227,3 +3227,34 @@ a:hover, a:focus {
 #presentationchart--line {
   min-height: 450px;
 }
+
+.badge-container .show {
+  display: block;
+}
+
+.badge-container .hide {
+  display: none;
+}
+
+.presentation .badge-success-approaching-limit,
+.presentation .badge-success-limit-reached,
+.presentation.approaching-limit .badge-success-limit-reached,
+.presentation.approaching-limit .badge-success,
+.presentation.limit-reached .badge-success-approaching-limit,
+.presentation.limit-reached .badge-success {
+  display: none;
+}
+
+.presentation.approaching-limit .badge-success-approaching-limit.badge,
+.presentation.limit-reached .badge-success-limit-reached.badge {
+  display: inline-block;
+}
+
+.presentation.approaching-limit .badge-success-approaching-limit.badge:before {
+  background-color: orange;
+}
+
+.presentation.limit-reached .badge-success-limit-reached.badge:before {
+  background-color: red;
+}
+
