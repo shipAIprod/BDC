@@ -3,7 +3,8 @@ node_modules
 .tmp
 .idea
 .publish
-config/local.env.js
+config
+models
 npm-debug.log
 coverage
 docs

@@ -59,7 +59,7 @@ $(document).ready(function($) {
       pollId: requestId,
       id: $(this).closest('.poll-item').find('a').attr('data-id'),
       label: $(this).closest('.poll-item').find('a').context.innerHTML,
-      userId: pollInfo.userId
+      userId: pollInfo.userId // TODO: Remove
     };
     $(this).addClass('active');
     $('.vote').submit();
@@ -67,14 +67,14 @@ $(document).ready(function($) {
 
   $("form.vote").on('submit', function(e) {
     e.preventDefault();
-    if(!voteObj) return;
+    if (!voteObj) return;
 
     let tokens = JSON.parse(localStorage.getItem('playPollHashs') || '{}');
     let userCookie = tokens[pollInfo.id];
     voteObj.userCookie = userCookie;
     var self = this,
-    action = e.currentTarget.action,
-    method = $(this).data('method');
+      action = e.currentTarget.action,
+      method = $(this).data('method');
     $.ajax({
       url: apiPath + 'api/v1/poll/vote/submit',
       type: method,
@@ -106,8 +106,8 @@ $(document).ready(function($) {
   });
 
 
-  if(!pollInfo || !pollInfo.isActive) { //.length) {
-    if(pollInfo.poll_setting.WEBResultPageText === 'tuned') {
+  if (!pollInfo || !pollInfo.isActive) { //.length) {
+    if (pollInfo.poll_setting.WEBResultPageText === 'tuned') {
       requestId = pollInfo.id;
       showNoActivePoll();
       return;
@@ -116,36 +116,35 @@ $(document).ready(function($) {
       showResults("something interesting");
       // showWidget();
     }
-    // console.log('nooooooooooooooooooooooooooooooooooooooooo');
     // showNoActivePoll();
   } else {
     init(pollInfo);
   }
 
   setInterval(function() {
-    //$.get(activePollLink, { 'id': requestId}, function(data) {
-    //    pollInfo = JSON.parse(data);
-    if(!pollInfo || !pollInfo.isActive) { //.length) {
-    //        $.get(lastActivePollLink, { 'id': requestId}, function(data) {
-    //            pollInfo = JSON.parse(data);
-      if(pollInfo.poll_setting.WEBResultPageText === 'tuned') {
-        showNoActivePoll();
-        return;
+    //$.get(activePollLink, { 'id': requestId }, function(data) {
+      //pollInfo = JSON.parse(data);
+      if (!pollInfo || !pollInfo.isActive) { //.length) {
+        //        $.get(lastActivePollLink, { 'id': requestId}, function(data) {
+        //            pollInfo = JSON.parse(data);
+        if (pollInfo.poll_setting.WEBResultPageText === 'tuned') {
+          showNoActivePoll();
+          return;
+        } else {
+          refreshPoll(pollInfo);
+          showResults("something interesting");
+          // showWidget();
+        }
+        // });
       } else {
+        //backgroundUpdate();
+        if (showingResults) {
+          hideResults();
+        } else {
+          //showWidget();
+        }
         refreshPoll(pollInfo);
-        showResults("something interesting");
-        // showWidget();
       }
-    //       });
-    } else {
-      //backgroundUpdate();
-      if(showingResults) {
-        hideResults();
-      } else {
-        //showWidget();
-      }
-      refreshPoll(pollInfo);
-    }
     //});
   }, 1200);
 
@@ -159,12 +158,12 @@ $(document).ready(function($) {
 // }
 
 function refreshPoll(data) {
-  if(data.id === requestId) {
+  if (data.id === requestId) {
     updatePoll(data);
   } else {
     init(data);
   }
-  // updateVotes();
+  updateVotes();
 }
 
 function switchToResults() {
@@ -173,7 +172,7 @@ function switchToResults() {
 }
 
 function showResults(noActivePollMessage) {
-  if(showingResults) return;
+  if (showingResults) return;
   showingResults = true;
   $('.overlay .body').prepend('<span class="resultsPageMessage">' + noActivePollMessage + '</span>');
   $('body').addClass('show-results');
@@ -181,7 +180,7 @@ function showResults(noActivePollMessage) {
 }
 
 function hideResults() {
-  if(!showingResults) return;
+  if (!showingResults) return;
   showingResults = false;
   $('body').removeClass('show-results');
   $('.overlay-chart .btn-back').show();
@@ -197,10 +196,10 @@ function updateVotes() {
     for (var key in data) {
       var optionId = key.match(/\d+/)[0];
       bars.filter('[data-option="' + optionId + '"]')
-          .find('.bar')
-          .attr('data-perc', data[key]);
+        .find('.bar')
+        .attr('data-perc', data[key]);
     }
-    if(initAnim || showingResults) {
+    if (initAnim || showingResults) {
       animateBars();
     }
   });
@@ -210,7 +209,7 @@ function initAnimateBars() {
   animateBars();
   setTimeout(function() {
     initAnim = true;
-    if(!isNaN(parseInt(pollInfo[0].widgetCaptcha)) && parseInt(pollInfo[0].widgetCaptcha) === 1 && grecaptcha && $('#captcha').length) {
+    if (!isNaN(parseInt(pollInfo[0].widgetCaptcha)) && parseInt(pollInfo[0].widgetCaptcha) === 1 && grecaptcha && $('#captcha').length) {
       showHideCaptcha();
       grecaptcha.reset();
     }
@@ -245,15 +244,15 @@ function init(data) {
   }
 
   var pollOptions = data.poll_questions[0].poll_options;
-  for(i = 0; i < pollOptions.length; ++i) {
+  for (i = 0; i < pollOptions.length; ++i) {
     var $row = $('.templates .poll-item').clone();
     $row.find('a').attr('data-id', pollOptions[i].id).text(pollOptions[i].optionText);
     //$row.find('.label').val(data[j].label);
     $('.list-votes').append($row);
     var $row = $('.templates .result-item').clone();
     //if(data[j].WEBVotingEnabled === '1') {
-      $row.attr('data-option', pollOptions[i].id);
-      $row.find('.name').text(pollOptions[i].optionText);
+    $row.attr('data-option', pollOptions[i].id);
+    $row.find('.name').text(pollOptions[i].optionText);
     //} else {
     //  $row.find('.name').text(data[j].label + '. ' + data[j].value);
     //}
@@ -294,12 +293,12 @@ function updatePoll(data) {
 }
 
 function showHideCaptcha() {
-  $.get(activePollInitLink, {'id': requestId}, function(data) {
+  $.get(activePollInitLink, { 'id': requestId }, function(data) {
     data = JSON.parse(data);
-    if(parseInt(data.captcha) === 1) {
-      $('#captcha').css({'visibility':'visible'});
+    if (parseInt(data.captcha) === 1) {
+      $('#captcha').css({ 'visibility': 'visible' });
     } else {
-      $('#captcha').css({'visibility':'hidden'});
+      $('#captcha').css({ 'visibility': 'hidden' });
     }
   });
 }
