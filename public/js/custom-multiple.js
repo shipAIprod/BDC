@@ -1,6 +1,6 @@
 var initAnim = false,
-  showingResults = false;
-let requestId;
+  showingResults = false,
+  requestId;
 
 $(document).ready(function($) {
   var voteObj = null;
@@ -35,7 +35,7 @@ $(document).ready(function($) {
     //-- Starting the showcase when loaded
     OnComplete: function() {
       $('.preloader').fadeOut(800, function() {
-        if (!pollInfo && !pollInfo.poll_setting.WEBVotingEnabled) {
+        if (!pollInfo || !pollInfo.poll_setting.WEBVotingEnabled || !pollInfo.isActive) {
           $('body').removeClass('start').addClass('show-results voting-disabled');
           $('.question p').text(pollInfo.poll_questions[0].question).show();
         } else {
@@ -105,34 +105,17 @@ $(document).ready(function($) {
     $('.list-resultbars .perc').text('0%');
   });
 
-
-  if (!pollInfo || !pollInfo.isActive) { //.length) {
-    if (pollInfo.poll_setting.WEBResultPageText === 'tuned') {
-      requestId = pollInfo.id;
-      showNoActivePoll();
-      return;
-    } else {
-      refreshPoll(pollInfo);
-      showResults("something interesting");
-      // showWidget();
-    }
-    // showNoActivePoll();
-  } else {
-    init(pollInfo);
-  }
-
   setInterval(function() {
     //$.get(activePollLink, { 'id': requestId }, function(data) {
       //pollInfo = JSON.parse(data);
       if (!pollInfo || !pollInfo.isActive) { //.length) {
         //        $.get(lastActivePollLink, { 'id': requestId}, function(data) {
         //            pollInfo = JSON.parse(data);
-        if (pollInfo.poll_setting.WEBResultPageText === 'tuned') {
+        if (!pollInfo || pollInfo.poll_setting.WEBResultPageText === 'tuned') {
           showNoActivePoll();
-          return;
         } else {
           refreshPoll(pollInfo);
-          showResults("something interesting");
+          showResults(pollInfo.poll_setting.WEBResultPageText || 'Results');
           // showWidget();
         }
         // });
@@ -235,7 +218,7 @@ function init(data) {
   $('.list-resultbars').empty();
   $('.list-votes').empty();
   $('.story-link').remove();
-  if (!data.poll_setting.WEBVotingEnabled) {
+  if (!data.poll_setting.WEBVotingEnabled || !data.isActive) {
     $('body').removeClass('start').addClass('show-results voting-disabled');
     $('.question p').text(data.poll_questions[0].question).show();
   } else {
