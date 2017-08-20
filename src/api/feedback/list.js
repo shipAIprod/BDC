@@ -88,6 +88,44 @@ export function getList(req, res) {
 }
 
 export function insertUserIds(req, res) {
-  res.status(200).end();
+  User.findAll({
+    attributes: ['userId', 'phoneNumber']
+  }).then(users => {
+    let phoneNumberUserIdMap = {};
+    users.forEach((user) => {
+      if(user.phoneNumber) {
+        phoneNumberUserIdMap[user.phoneNumber] = user.dataValues.userId;
+      }
+    });
+    const getParams = {
+      TableName: "feedback",
+      ProjectionExpression: "feedbackId, accountId, userId",
+    };
+    let updateParams = {
+      TableName: "feedback",
+      Key: {
+        "feedbackId": 0
+      },
+      UpdateExpression: "set userId = :userId",
+      ExpressionAttributeValues: {
+        ":userId": 0,
+      },
+      ReturnValues: "UPDATED_NEW"
+    };
+
+    connection.scan(getParams, function(err, data) {
+      if (err || !data || !data.Items || !data.Items.length) {
+        res.status(400).end();
+      } else {
+        data.Items.forEach(feedback => {
+          if(feedback.userId || !phoneNumberUserIdMap[feedback.accountId]) return;
+          updateParams.Key.feedbackId = feedback.feedbackId;
+          updateParams.ExpressionAttributeValues[':userId'] = +phoneNumberUserIdMap[feedback.accountId];
+          connection.update(updateParams, function(err, data) {});
+        });
+      }
+    });
+  });
+
 }
 
