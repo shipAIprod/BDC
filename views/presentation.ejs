@@ -120,11 +120,14 @@
         <h1><%= JSON.parse(pollInfo).current.poll_questions[0].question %></h1>
         <!--h1>Poll name goes right here</h1-->
 
-        <%if (JSON.parse(pollInfo).current.isActive) { %>
-          <p><span class="badge badge-success">Active Poll</span></p>
-        <% } else {%>
+          <div class="active-badge badge-container <%= JSON.parse(pollInfo).current.isActive ? 'show' : 'hide' %>">
+            <p><span class="badge badge-success">Active Poll</span></p>
+            <p><span class="badge badge-success badge-success-approaching-limit">Active Poll - Approaching Limit</span></p>
+            <p><span class="badge badge-success badge-success-limit-reached">Active Poll - Limit Reached</span></p>
+          </div>
+        <div class="disabled-badge badge-container <%= JSON.parse(pollInfo).current.isActive ? 'hide' : 'show' %>">
           <p><span class="badge badge-warn">Not Active Poll</span></p>
-        <% } %>
+        </div>
 
 
       </div>

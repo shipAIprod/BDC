@@ -1,5 +1,6 @@
 var initAnim = false,
-  showingResults = false;
+  showingResults = false,
+  requestId;
 
 $(document).ready(function($) {
   var voteObj = null;
@@ -34,7 +35,7 @@ $(document).ready(function($) {
     //-- Starting the showcase when loaded
     OnComplete: function() {
       $('.preloader').fadeOut(800, function() {
-        if (!pollInfo && !pollInfo.poll_setting.WEBVotingEnabled) {
+        if (!pollInfo || !pollInfo.poll_setting.WEBVotingEnabled || !pollInfo.isActive) {
           $('body').removeClass('start').addClass('show-results voting-disabled');
           $('.question p').text(pollInfo.poll_questions[0].question).show();
         } else {
@@ -57,8 +58,7 @@ $(document).ready(function($) {
     voteObj = {
       pollId: requestId,
       id: $(this).closest('.poll-item').find('a').attr('data-id'),
-      label: $(this).closest('.poll-item').find('a').context.innerHTML,
-      userId: pollInfo.userId
+      label: $(this).closest('.poll-item').find('a').context.innerHTML
     };
     $(this).addClass('active');
     $('.vote').submit();
@@ -66,14 +66,14 @@ $(document).ready(function($) {
 
   $("form.vote").on('submit', function(e) {
     e.preventDefault();
-    if(!voteObj) return;
+    if (!voteObj) return;
 
     let tokens = JSON.parse(localStorage.getItem('playPollHashs') || '{}');
     let userCookie = tokens[pollInfo.id];
     voteObj.userCookie = userCookie;
     var self = this,
-    action = e.currentTarget.action,
-    method = $(this).data('method');
+      action = e.currentTarget.action,
+      method = $(this).data('method');
     $.ajax({
       url: apiPath + 'api/v1/poll/vote/submit',
       type: method,
@@ -104,36 +104,29 @@ $(document).ready(function($) {
     $('.list-resultbars .perc').text('0%');
   });
 
-  if(!pollInfo) { //.length) {
-    //showNoActivePoll();
-  } else {
-    init(pollInfo);
-  }
-
   setInterval(function() {
-    //$.get(activePollLink, { 'id': requestId}, function(data) {
-    //    pollInfo = JSON.parse(data);
-    if(!pollInfo) { //.length) {
-    //        $.get(lastActivePollLink, { 'id': requestId}, function(data) {
-    //            pollInfo = JSON.parse(data);
-      if(!pollInfo.length || !pollInfo[0].onPollEnd || pollInfo[0].onPollEnd !== 'results') {
-        //showNoActivePoll();
-        return;
+    //$.get(activePollLink, { 'id': requestId }, function(data) {
+      //pollInfo = JSON.parse(data);
+      if (!pollInfo || !pollInfo.isActive) { //.length) {
+        //        $.get(lastActivePollLink, { 'id': requestId}, function(data) {
+        //            pollInfo = JSON.parse(data);
+        if (!pollInfo || pollInfo.poll_setting.WEBOnPollClosing === 'tuned') {
+          showNoActivePoll();
+        } else {
+          refreshPoll(pollInfo);
+          showResults(pollInfo.poll_setting.WEBResultPageText || 'Results');
+          // showWidget();
+        }
+        // });
       } else {
+        //backgroundUpdate();
+        if (showingResults) {
+          hideResults();
+        } else {
+          //showWidget();
+        }
         refreshPoll(pollInfo);
-        //showResults(pollInfo[0].noActivePollMessage || "");
-        //showWidget();
       }
-    //       });
-    } else {
-      //backgroundUpdate();
-      if(showingResults) {
-        hideResults();
-      } else {
-        //showWidget();
-      }
-      refreshPoll(pollInfo);
-    }
     //});
   }, 1200);
 
@@ -147,7 +140,7 @@ $(document).ready(function($) {
 // }
 
 function refreshPoll(data) {
-  if(data.id === requestId) {
+  if (data.id === requestId) {
     updatePoll(data);
   } else {
     init(data);
@@ -161,7 +154,7 @@ function switchToResults() {
 }
 
 function showResults(noActivePollMessage) {
-  if(showingResults) return;
+  if (showingResults) return;
   showingResults = true;
   $('.overlay .body').prepend('<span class="resultsPageMessage">' + noActivePollMessage + '</span>');
   $('body').addClass('show-results');
@@ -169,7 +162,7 @@ function showResults(noActivePollMessage) {
 }
 
 function hideResults() {
-  if(!showingResults) return;
+  if (!showingResults) return;
   showingResults = false;
   $('body').removeClass('show-results');
   $('.overlay-chart .btn-back').show();
@@ -185,10 +178,10 @@ function updateVotes() {
     for (var key in data) {
       var optionId = key.match(/\d+/)[0];
       bars.filter('[data-option="' + optionId + '"]')
-          .find('.bar')
-          .attr('data-perc', data[key]);
+        .find('.bar')
+        .attr('data-perc', data[key]);
     }
-    if(initAnim || showingResults) {
+    if (initAnim || showingResults) {
       animateBars();
     }
   });
@@ -198,7 +191,7 @@ function initAnimateBars() {
   animateBars();
   setTimeout(function() {
     initAnim = true;
-    if(!isNaN(parseInt(pollInfo[0].widgetCaptcha)) && parseInt(pollInfo[0].widgetCaptcha) === 1 && grecaptcha && $('#captcha').length) {
+    if (!isNaN(parseInt(pollInfo[0].widgetCaptcha)) && parseInt(pollInfo[0].widgetCaptcha) === 1 && grecaptcha && $('#captcha').length) {
       showHideCaptcha();
       grecaptcha.reset();
     }
@@ -224,7 +217,7 @@ function init(data) {
   $('.list-resultbars').empty();
   $('.list-votes').empty();
   $('.story-link').remove();
-  if (!data.poll_setting.WEBVotingEnabled) {
+  if (!data.poll_setting.WEBVotingEnabled || !data.isActive) {
     $('body').removeClass('start').addClass('show-results voting-disabled');
     $('.question p').text(data.poll_questions[0].question).show();
   } else {
@@ -233,15 +226,15 @@ function init(data) {
   }
 
   var pollOptions = data.poll_questions[0].poll_options;
-  for(i = 0; i < pollOptions.length; ++i) {
+  for (i = 0; i < pollOptions.length; ++i) {
     var $row = $('.templates .poll-item').clone();
     $row.find('a').attr('data-id', pollOptions[i].id).text(pollOptions[i].optionText);
     //$row.find('.label').val(data[j].label);
     $('.list-votes').append($row);
     var $row = $('.templates .result-item').clone();
     //if(data[j].WEBVotingEnabled === '1') {
-      $row.attr('data-option', pollOptions[i].id);
-      $row.find('.name').text(pollOptions[i].optionText);
+    $row.attr('data-option', pollOptions[i].id);
+    $row.find('.name').text(pollOptions[i].optionText);
     //} else {
     //  $row.find('.name').text(data[j].label + '. ' + data[j].value);
     //}
@@ -282,12 +275,12 @@ function updatePoll(data) {
 }
 
 function showHideCaptcha() {
-  $.get(activePollInitLink, {'id': requestId}, function(data) {
+  $.get(activePollInitLink, { 'id': requestId }, function(data) {
     data = JSON.parse(data);
-    if(parseInt(data.captcha) === 1) {
-      $('#captcha').css({'visibility':'visible'});
+    if (parseInt(data.captcha) === 1) {
+      $('#captcha').css({ 'visibility': 'visible' });
     } else {
-      $('#captcha').css({'visibility':'hidden'});
+      $('#captcha').css({ 'visibility': 'hidden' });
     }
   });
 }
