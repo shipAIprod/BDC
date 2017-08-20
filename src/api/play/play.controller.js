@@ -5,28 +5,20 @@ import activePoll from '../poll/active';
 import getVotePercentages from '../poll/votePercentages';
 import submitVote from '../poll/submitVote';
 
-
-let getActivePollTemplate = (pollId, clb) => {
-  PollSettings.findOne({where: {pollId: pollId}})
-  .then(poll_setting => {
-    typeof(clb) === 'function' && clb(poll_setting);
-  });
-};
-
 export function activePollResultPage(req, res, next) {
   let accountName = req.params.accountName;
   let currentActivePoll = activePoll.getActivePollByAccount(accountName, poll => {
-    if (!poll) {
-      return res.status(404).end();
+    if (!poll ||
+        !poll.poll_setting.WEBVotingEnabled ||
+        !poll.poll_setting.WEBTemplateName) {
+      return res.status(404).send('You either do not have an active poll, or your poll is not web-enabled.').end();
     }
 
-    let templateName = getActivePollTemplate(poll.id, poll_setting => {
-      res.render(poll_setting.dataValues.WEBTemplateName, {
-        pollInfo: JSON.stringify(poll),
-        activePoll: currentActivePoll,
-        basePath: process.env.API_ROOT,
-        embedClass: typeof req.query.e !== 'undefined' ? 'embed' : ''
-      });
+    res.render(poll.poll_setting.WEBTemplateName, {
+      pollInfo: JSON.stringify(poll),
+      activePoll: currentActivePoll,
+      basePath: process.env.API_ROOT,
+      embedClass: typeof req.query.e !== 'undefined' ? 'embed' : ''
     });
   });
 }
