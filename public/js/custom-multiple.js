@@ -110,7 +110,7 @@ $(document).ready(function($) {
       if (!pollInfo || !pollInfo.isActive) { //.length) {
         //        $.get(lastActivePollLink, { 'id': requestId}, function(data) {
         //            pollInfo = JSON.parse(data);
-        if (!pollInfo || pollInfo.poll_setting.WEBResultPageText === 'tuned') {
+        if (!pollInfo || pollInfo.poll_setting.WEBOnPollClosing === 'tuned') {
           showNoActivePoll();
         } else {
           refreshPoll(pollInfo);
