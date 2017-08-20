@@ -6,6 +6,7 @@ import getPoll from '../../controllers/poll/getPoll';
 import { getUserIdByLink } from '../../controllers/poll/presentation';
 import responseController from '../../controllers/responseLimit';
 import resetPollVotes from '../../controllers/poll/DDB/resetPollVotes';
+import Sequelize from 'sequelize';
 
 /**
  * 1. update RDS set is Active to false
@@ -16,9 +17,8 @@ import resetPollVotes from '../../controllers/poll/DDB/resetPollVotes';
 const stop = (req, res) => {
   const pollId = req.body.pollId;
   const userId = req.user.id;
-  const stopDate = new Date();
 
-  update.updateByKeyValues(pollId, userId, ['isActive', 'stopDate'], [false, stopDate],
+  update.updateByKeyValues(pollId, userId, ['isActive', 'stopDate'], [false, Sequelize.fn('NOW')],
     () => {
       removePollDDB(pollId, () => {
         res.send();

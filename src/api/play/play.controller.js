@@ -15,7 +15,6 @@ let getActivePollTemplate = (pollId, clb) => {
 
 export function activePollResultPage(req, res, next) {
   let accountName = req.params.accountName;
-  let pollInfo;
   let currentActivePoll = activePoll.getActivePollByAccount(accountName, poll => {
     if (!poll) {
       return res.status(404).end();
