@@ -58,8 +58,7 @@ $(document).ready(function($) {
     voteObj = {
       pollId: requestId,
       id: $(this).closest('.poll-item').find('a').attr('data-id'),
-      label: $(this).closest('.poll-item').find('a').context.innerHTML,
-      userId: pollInfo.userId // TODO: Remove
+      label: $(this).closest('.poll-item').find('a').context.innerHTML
     };
     $(this).addClass('active');
     $('.vote').submit();
