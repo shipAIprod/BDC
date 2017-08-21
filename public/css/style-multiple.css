@@ -2505,7 +2505,7 @@ img.logo[src*=http] {
     }
 }
 
-@media only screen and (max-width: 360px) {
+@media only screen and (max-width: 414px) {
     .gauge {
         margin-left: 0;
     }
@@ -2581,7 +2581,7 @@ img.logo[src*=http] {
 
 @media only screen and (orientation: portrait) {
     .header p {
-        font-size: 1.25em;
+        font-size: 1.15em;
     }
     .list-answers li {
         display: block;
@@ -2623,7 +2623,7 @@ img.logo[src*=http] {
 
 @media screen and (min-width: 700px) {
     .header p {
-        font-size: 2em;
+        font-size: 1.2em;
     }
     .yourvote {
         margin-top: 65px;

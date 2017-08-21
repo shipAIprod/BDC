@@ -157,14 +157,14 @@ function showResults(noActivePollMessage) {
   if (showingResults) return;
   showingResults = true;
   $('.overlay .body').prepend('<span class="resultsPageMessage">' + noActivePollMessage + '</span>');
-  $('body').addClass('show-results');
+  $('body').addClass('show-results results-only');
   $('.overlay-chart .btn-back').hide();
 }
 
 function hideResults() {
   if (!showingResults) return;
   showingResults = false;
-  $('body').removeClass('show-results');
+  $('body').removeClass('show-results results-only');
   $('.overlay-chart .btn-back').show();
   $('.resultsPageMessage').remove();
 }
@@ -222,7 +222,7 @@ function init(data) {
     $('.question p').text(data.poll_questions[0].question).show();
   } else {
     $('.overlay-chart .head .question p').hide();
-    $('body').removeClass('show-results voting-disabled').addClass('start');
+    $('body').removeClass('show-results results-only voting-disabled').addClass('start');
   }
 
   var pollOptions = data.poll_questions[0].poll_options;
