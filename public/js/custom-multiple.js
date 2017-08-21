@@ -119,7 +119,7 @@ $(document).ready(function($) {
         }
         // });
       } else {
-        //backgroundUpdate();
+        backgroundUpdate();
         if (showingResults) {
           hideResults();
         } else {
@@ -205,7 +205,11 @@ function animateBars() {
     var endvalue = $(this).find('.bar').attr('data-perc') + '%';
 
     $(this).find('.perc').text(endvalue);
-    $(this).find('.bar').stop(true, true).animate({ 'width': endvalue }, 1200);
+    if (!isIE11) {
+      $(this).find('.bar').stop(true, true).animate({ 'width': endvalue }, 1200);
+    } else {
+      $(this).find('.bar').css({ 'width': endvalue });
+    }
   });
 }
 
