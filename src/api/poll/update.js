@@ -7,6 +7,8 @@ import { getUserIdByLink } from '../../controllers/poll/presentation';
 import responseController from '../../controllers/responseLimit';
 import resetPollVotes from '../../controllers/poll/DDB/resetPollVotes';
 import Sequelize from 'sequelize';
+import User from '../../models/user';
+import Plan from '../../models/plan';
 
 /**
  * 1. update RDS set is Active to false
@@ -73,31 +75,49 @@ const remove = (req, res) => {
 const activate = (req, res) => {
   const pollId = req.body.pollId;
   const userId = req.user.id;
+  let currentPoll;
+  const canBeActivated = (callback) => {
+    getPoll.getPollById(req.body.pollId, req.user.id, (poll) => {
+      if (!poll) {
+        return res.status(400).json({ error: "poll doesn't exist"});
+      }
+      currentPoll = poll;
+      User.findOne({where: {userId}}).then(user => {
+        if (user.planId !== 8) {
+          return callback(true);
+        }
+        if(currentPoll.poll_setting.smsEnabled) {
+          return res.status(400).json({ error: "Poll cannot be activated"});
+        }
+        callback(true);
+
+      }).catch(() => res.status(400).json({ error: "user wasn't found"}));
+    }, () => res.status(400).json({ error: 'data was not removed from DDB'}));
+  };
   const doActivate = (stoppedPollId) => {
     update.updateByKeyValues(pollId, userId, ['isActive'], [true],
       () => {
-        getPoll.getPollById(req.body.pollId, req.user.id, (poll) => {
-          insertDataIntoDDB(poll, req.user, (err) => {
+          insertDataIntoDDB(currentPoll, req.user, (err) => {
             if (err) {
               return res.status(400);
             }
             res.send({stoppedPollId});
           });
-        }, () => res.status(400).json({ error: 'data was not removed from DDB'}));
       }, error => res.status(400).json({ error}));
   };
-
-  getPoll.getActive(userId, (poll) => {
-    if (poll) {
-      update.updateByKeyValues(poll.id, userId, ['isActive'], [false],
-        () => {
-          removePollDDB(poll.id, () => {
-            doActivate(poll.id);
-          }, () => res.status(400).json({ error: 'data was not removed from DDB'}));
-        }, error => res.status(400).json({ error}));
-    } else {
-      doActivate();
-    }
+  canBeActivated(() => {
+    getPoll.getActive(userId, (poll) => {
+      if (poll) {
+        update.updateByKeyValues(poll.id, userId, ['isActive'], [false],
+          () => {
+            removePollDDB(poll.id, () => {
+              doActivate(poll.id);
+            }, () => res.status(400).json({ error: 'data was not removed from DDB'}));
+          }, error => res.status(400).json({ error}));
+      } else {
+        doActivate();
+      }
+    });
   });
 };
 

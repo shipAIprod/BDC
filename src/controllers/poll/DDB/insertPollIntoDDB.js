@@ -12,7 +12,7 @@ let insertPollDataIntoDDB = (poll, user, fbAccessToken, callback) => {
     Item: {
       pollId: poll.id,
       userId: user.id,
-      phoneNumber: user.phoneNumber,
+      phoneNumber: user.phoneNumber || 0,
       created: Date.now(),
       isActive: true,
       isScheduled: poll.poll_setting.scheduled,
@@ -83,7 +83,7 @@ let getUserInfo = (id, cb) => {
   User.findOne({
     where: {id: id},
   }).then(user => {
-    if (user && user.phoneNumber) {
+    if (user) {
       cb(false, user);
     } else {
       cb(true, null);
