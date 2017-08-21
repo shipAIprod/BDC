@@ -87,7 +87,7 @@ const activate = (req, res) => {
           return callback(true);
         }
         if(currentPoll.poll_setting.smsEnabled) {
-          return res.status(400).json({ error: "Poll cannot be activated"});
+          return res.status(400).json({ error: "This poll is SMS Enabled, and you have a Web Only account. Please upgrade to re-activate this poll."});
         }
         callback(true);
 
