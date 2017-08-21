@@ -90,7 +90,7 @@
 }
 
 .default {
-    background-image: url(../img/bg-generic3.jpg);
+    background-image: url(https://s3.amazonaws.com/ballot-web-backgrounds/stay_tuned.jpg);
     background-repeat: no-repeat;
     background-size: cover;
 }
