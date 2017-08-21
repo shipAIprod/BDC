@@ -77,7 +77,7 @@ $(document).ready(function($) {
     data = {
       'pollId': requestId,
       'id': optionId,
-      userCookie,
+      userCookie: userCookie,
       'userId': pollInfo.userId
     };
     $.ajax({
