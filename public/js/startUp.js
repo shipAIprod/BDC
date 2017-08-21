@@ -1,3 +1,5 @@
+var isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
+
 function backgroundUpdate() {
   var backgroundBasePath = 'https://s3.amazonaws.com/ballot-web-backgrounds';
   switch(pollInfo.poll_setting.WEBBackgroundName) {
