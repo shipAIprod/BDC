@@ -7,9 +7,7 @@ if (!tokens) {
     tokens = JSON.parse(tokens);
 }
 
-if (tokens[pollInfo.id]) {
-
-} else {
+if (!tokens[pollInfo.id]) {
   token = localStorage.getItem('token');
   $.ajax({
     url: `${apiPath}api/v1/registration/getPollHash`,

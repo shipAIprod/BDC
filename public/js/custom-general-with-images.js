@@ -69,6 +69,8 @@ $(document).ready(function($) {
       action = e.currentTarget.action,
       method = $(this).data('method');
 
+    let tokens = JSON.parse(localStorage.getItem('playPollHashs') || '{}');
+    let userCookie = tokens[pollInfo.id];
     fData = new FormData(this);
     fData.append('pollId', requestId);
     fData.append('id', optionId);
