@@ -122,7 +122,7 @@ $(document).ready(function($) {
         //showWidget();
       }
     } else {
-      //backgroundUpdate();
+      backgroundUpdate();
       if (showingResults) {
         hideResults();
       } else {

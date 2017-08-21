@@ -119,7 +119,7 @@ $(document).ready(function($) {
         }
         // });
       } else {
-        //backgroundUpdate();
+        backgroundUpdate();
         if (showingResults) {
           hideResults();
         } else {
