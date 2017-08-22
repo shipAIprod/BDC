@@ -59,11 +59,11 @@
     </div>
     <!-- End Preloader -->
     <!-- Poll -->
-    <section class="poll">
+    <section class="poll poll--multiple">
         <!-- Bg image -->
         <div class="bg" style="background-image: url(static/img/bg-generic3.jpg)"></div>
         <!-- Main Content -->
-        <section class="main-content">
+        <section class="main-content main-content--stacked">
             <!-- Header -->
             <div class="header">
                 <div class="question">
@@ -100,7 +100,7 @@
         </section>
         <!-- End Main Content -->
         <!-- Chart Overlay -->
-        <div class="overlay overlay-chart">
+        <div class="overlay overlay-chart overlay--stacked">
             <div class="head">
                 <a href="#" class="btn btn-back"><i class="icon-arrow"></i>BACK</a>
             </div>
@@ -142,8 +142,12 @@
     <script src="static/js/fastclick.js"></script>
     <script src="static/js/jquery.kontrol.js"></script>
     <script src="static/js/Chart.min.js"></script>
-    <script src="static/js/custom-multiple.js"></script>
+    <script src="static/js/startUp.js"></script>
+    <script src="static/js/noActivePoll.js"></script>
     <script src="static/js/jquery.easing.1.3.js"></script>
+    <script src="static/js/iframeResizer.contentWindow.min.js"></script>
+    <script src="static/js/custom-multiple.js"></script>
+    <script src="static/js/custom-play.js"></script>
     <script type="text/javascript">
         $(document).ready(function() {
             if(logo) {

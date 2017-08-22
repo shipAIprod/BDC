@@ -7,25 +7,23 @@ if (!tokens) {
     tokens = JSON.parse(tokens);
 }
 
-if (tokens[pollInfo.id]) {
-
-} else {
+if (!tokens[pollInfo.id]) {
   token = localStorage.getItem('token');
   $.ajax({
-    url: `${apiPath}api/v1/registration/getPollHash`,
+    url: apiPath + 'api/v1/registration/getPollHash',
     headers: {
-      Authorization: `Bearer ${token}`,
+      Authorization: 'Bearer ' + token,
     },
     dataType: 'json',
     contentType: 'application/json; charset=utf-8',
-    success: (data) => {
+    success: function(data){
       if (data && data.generatedToken) {
         tokens[pollInfo.id] = data.generatedToken;
         localStorage.setItem('playPollHashs', JSON.stringify(tokens));
       }
       // console.log('hash data ', data);
     },
-    error: (error) => {
+    error: function (error) {
       console.log(error);
     },
     type: 'GET',

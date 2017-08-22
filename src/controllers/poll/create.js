@@ -49,12 +49,12 @@ const insertPollSettings = (data, callback) => {
     textReply,
     WEBTemplateName: WEB.selectedTemplate,
     WEBBackgroundName: WEB.selectedBackground,
-    WEBOnPollClosing: 'Please Stay Tuned',
     WEBWidgetVoting: WEB.widgetVoting,
     WEBStoryLinkURL: WEB.storyLinkURL,
     WEBStoryLinkText: WEB.storyLinkText,
     WEBStoryLinkImage: WEB.storyLinkImage,
-    WEBResultPageText: WEB.resultPageText
+    WEBResultPageText: WEB.resultPageText,
+    WEBOnPollClosing: WEB.onPollClosing,
   }).save().then(() => {
     callback();
   });

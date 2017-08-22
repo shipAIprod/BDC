@@ -51,6 +51,13 @@ button:focus {
     text-decoration: none;
 }
 
+img.logo {
+    display: none;
+}
+
+img.logo[src*=http] {
+   display: block;
+}
 
 /* Buttons */
 
@@ -290,6 +297,10 @@ button:focus {
     height: 100%;
 }
 
+.poll--multiple {
+    min-height: inherit;
+}
+
 .poll .bg {
     background-repeat: no-repeat;
     background-size: cover;
@@ -330,7 +341,7 @@ button:focus {
 }
 
 .poll--wide .bg {
-    width: 180%;
+    width: 130%;
     height: 100%;
     transition: all 700ms cubic-bezier(0.215, 0.610, 0.355, 1.000) 200ms;
 }
@@ -776,6 +787,7 @@ button:focus {
 
 .multiple-bold .overlay .head {
     display: block !important;
+    padding-top: 0;
 }
 
 .multiple-bold .overlay .head p {
@@ -841,6 +853,43 @@ button:focus {
 .overlay .foot-logo img {
     max-width: 130px;
     height: auto;
+}
+
+.overlay--stacked {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.overlay.overlay--stacked .head {
+  flex: 0 0 auto;
+  padding-bottom: 10px;
+}
+.overlay.overlay--stacked .body {
+  flex: 1 0 auto;
+  position: static;
+  transform: none;
+  display: flex;
+  align-items: center;
+  padding: 15px 25px;
+}
+.results-only .overlay.overlay--stacked .body {
+    display: block;
+}
+.overlay.overlay--stacked .list-resultbars {
+  margin: -10px 0;
+}
+.overlay.overlay--stacked .body > * {
+  width: 100%;
+}
+.overlay.overlay--stacked .foot {
+  flex: 0 0 auto;
+  position: static;
+}
+.overlay--stacked .foot .btn-back {
+  margin-bottom: 0;
+}
+.overlay--stacked .foot-branding {
+  padding-bottom: 0;
 }
 
 .btn-ctaitem {
@@ -1570,6 +1619,39 @@ button:focus {
 .main-content--scrollable .content::-webkit-scrollbar-thumb {
     background-color: rgba(255,255,255,.65);
 } */
+
+.main-content--stacked {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.main-content--stacked .content {
+    position: static;
+    flex: 1 0 auto;
+    transform: none;
+    max-width: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    left: auto;
+    top: auto;
+}
+
+.main-content--stacked .content .vote {
+    width: 100%;
+}
+
+.main-content--stacked .content .vote-box {
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.main-content--stacked .footer {
+    position: static;
+    flex: 0 0 auto;
+}
 
 .show-results .main-content--scrollable {
     left: 0;
@@ -2423,7 +2505,7 @@ button:focus {
     }
 }
 
-@media only screen and (max-width: 360px) {
+@media only screen and (max-width: 414px) {
     .gauge {
         margin-left: 0;
     }
@@ -2499,7 +2581,7 @@ button:focus {
 
 @media only screen and (orientation: portrait) {
     .header p {
-        font-size: 1.25em;
+        font-size: 1.15em;
     }
     .list-answers li {
         display: block;
@@ -2541,7 +2623,7 @@ button:focus {
 
 @media screen and (min-width: 700px) {
     .header p {
-        font-size: 2em;
+        font-size: 1.2em;
     }
     .yourvote {
         margin-top: 65px;
