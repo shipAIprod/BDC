@@ -40,6 +40,7 @@ export default function(app) {
         {url: /\/password\/\w+\/?$/ig, methods: ['POST']},
         {url: /\/password\/reset\/?$/ig, methods: ['PUT']},
         {url: /\/response\/insert\/limits/ig, methods: ['GET']},
+        {url: /\/migrate/ig, methods: ['GET']},
       ],
     }));
 
