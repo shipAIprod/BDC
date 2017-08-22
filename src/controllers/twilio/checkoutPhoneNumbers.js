@@ -7,7 +7,8 @@ import UserSettings from '../../models/user_settings';
 
 let client = new twilio(accountSid, authToken);
 
-export default () => {
+export default (req, res) => {
+  res.send({});
   User.findAll({where: {phoneNumber: {$ne: null}}})
     .then(users => {
       let user;
