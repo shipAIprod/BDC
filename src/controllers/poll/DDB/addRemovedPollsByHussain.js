@@ -1,9 +1,10 @@
 import connection from '../../../modules/DDBConnection';
-import insertDataIntoDDB from '../../../controllers/poll/DDB/insertPollIntoDDB';
+import insertDataIntoDDB from './insertPollIntoDDB';
 import Poll from '../../../models/poll';
 import PollQuestion from '../../../models/poll_question';
 import PollOption from '../../../models/poll_option';
 import PollSettings from '../../../models/poll_settings';
+import removePollFromDDB from './removePoll';
 
 
 /**
@@ -43,27 +44,39 @@ function insertPollToPollTable(items) {
     for(let index in items) {
       item = items[index];
 
-      Poll.findOne({where: {id: item.pollId}, include: [
-        {model: PollQuestion, include: PollOption}, PollSettings
-      ]})
-        .then(poll => {
-          if (poll) {
+      (function(item) {
+        Poll.findOne({where: {id: item.pollId}, include: [
+          {model: PollQuestion, include: PollOption}, PollSettings
+        ]})
+          .then(poll => {
+            if (poll && poll.isActive && !poll.isDeleted) {
+              insertDataIntoDDB(poll, {id: poll.userId}, (err) => {
+                if(err) {
+                  console.log('error when inserting into ddb', err);
+                } else {
+                  console.log('in the success callback for poll ', poll.id);
+                }
+              });
+            } else {
+              removePollFromDDB(item.pollId,
+                () => {
+                  console.log('removed the poll from pollId', item.pollId);
+                },
+                () => {
+                  console.log('error when removing the poll', item.pollId);
+                });
+            }
+            console.log('no poll wsa found with the id', item.pollId);
 
-            insertDataIntoDDB(poll, {id: poll.userId}, (err) => {
-              if(err) {
-                console.log('error when inserting into ddb', err);  
-              } else {
-                console.log('in the success callback for poll ', poll.id);
-              }
-            });
-
-          }
-          console.log('no poll wsa found with the id', item.pollId);
-
-        }).catch(err => {
-        console.error('Error when gett:', err);
-      });
-
+          }).catch(err => {
+          console.error('Error when gett:', err);
+        });
+      }
+      )(item);
     }
   }
+}
+
+function removeFromActivePollIds (pollId) {
+
 }
