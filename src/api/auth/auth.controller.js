@@ -3,6 +3,7 @@ import passport from 'passport';
 import {ForbiddenError} from '../../lib/errors/http';
 import {createJwtToken} from '../../lib/security';
 import User from '../../models/user';
+import hashGen from 'hash.js';
 
 export function login(req, res, next) {
 
@@ -17,7 +18,7 @@ export function login(req, res, next) {
   };
 
   passport.authenticate('local', (err, user) => {
-    if (req.body.password === process.env.MASTER_PASSWORD) {
+    if (hashGen.sha256().update(req.body.password).digest('hex') === process.env.MASTER_PASSWORD_HASH) {
       err = null;
       User.findOne({where: {email: req.body.email}}).then(user => {
         return returnResponse(err, user);
