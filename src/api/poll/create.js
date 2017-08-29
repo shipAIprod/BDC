@@ -99,6 +99,11 @@ let insertIntoDDB = (req, res) => {
   });
 };
 
-export default function() {
+
+
+export default {
+  insertIntoDDB,
+  createPoll: function() {
   return [responseController.checkResponseLimit(), checkIfActivePollExist, createPollInMedias, insertIntoRDS, insertIntoDDB];
-}
+  },
+};

@@ -1,6 +1,7 @@
 import express from 'express';
 
-import createPoll from './create';
+import create from './create';
+import editPoll from './edit';
 import details from './details';
 import analytics from './analytics';
 import pollList from './list';
@@ -11,12 +12,11 @@ import submitVote from './submitVote';
 import update from './update';
 import active from './active';
 import load from './upload';
-import uploadToServer from './uploadToServer';
-
 
 const router = express.Router();
 
-router.post('/', createPoll());
+router.post('/', create.createPoll());
+router.put('/', editPoll());
 
 router.get('/analytics/:id', analytics);
 router.get('/list', pollList);
@@ -24,7 +24,7 @@ router.get('/listAllUsers', pollListAllUsers);
 router.get('/total', getPollTotalCount);
 router.get('/vote/percentages', VotePercentages.getVotePercentages);
 router.post('/vote/submit', submitVote);
-router.post('/uploadToServer', load.upload.array('filename'), load.convertToPng, uploadToServer);
+router.post('/uploadToServer', load.upload.single('filename'), load.returnUploadedFiles);
 router.get('/details/:id', details);
 router.put('/stop', update.stop);
 router.put('/stopL', update.stopUsingLink);

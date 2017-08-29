@@ -65,12 +65,14 @@ const insertPollOption = (data, option, callback) => {
   PollOption.build({
     questionId,
     optionText: option.text,
-    optionImage: option.image,
+    optionImage: option.optionImage,
     userOptionId: 321, // TODO: Generalize
     isDeleted: false,
     order: 2,
   }).save().then((data) => {
     callback(data.dataValues.id);
+  }).catch(err => {
+    console.log('could not insert option', err);
   });
 };
 
