@@ -81,7 +81,7 @@ $(document).ready(function($) {
       'userId': pollInfo.userId
     };
     $.ajax({
-      url: apiPath + 'api/v1/poll/vote/submit',
+      url: voteLink,
       type: method,
       data: data,
       success: function(data) {
