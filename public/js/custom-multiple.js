@@ -75,7 +75,7 @@ $(document).ready(function($) {
       action = e.currentTarget.action,
       method = $(this).data('method');
     $.ajax({
-      url: apiPath + 'api/v1/poll/vote/submit',
+      url: voteLink,
       type: method,
       data: voteObj,
       success: function(data) {

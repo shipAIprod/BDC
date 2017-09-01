@@ -1,5 +1,5 @@
-let accountSid = 'AC5a150dbb030c2d146da4836404399fce';
-let authToken = 'd3da24755a5d0820cc7fce5f64eb641c';
+let accountSid = process.env.TWILIO_ACCOUNT_SID;
+let authToken = process.env.TWILIO_AUTH_TOKEN;
 import twilio from 'twilio';
 import User from '../../models/user';
 import UserSettings from '../../models/user_settings';
