@@ -16,24 +16,57 @@ let getState = (req, res) => {
       let media_token = media_tokens[0];
       if(media_token && media_token.token && (!media_token.expiryDate
         || media_token.expiryDate - now > 7*24*60*60*1000)) {
-         res.send({status: true});
-      } else {
-        let tmpToken = randtoken.generate(16);
-        let url = 'https://www.facebook.com/dialog/oauth?client_id=' + FACEBOOK_APP_ID + '&state=' + tmpToken;
-        url += '&scope=publish_pages,manage_pages,publish_actions,user_events';
-        media_token.updateAttributes({
-          secret: tmpToken,
-        }).then(() => {
-          res.send({state: false, url});
-        }).catch(err => {
-          console.log('Error when updating the database',err);
-          return res.status(400);
+        checkPermissions(media_token.token, (permissionsGranted) => {
+          if (permissionsGranted) {
+            res.send({status: true});
+          } else {
+            startNewToken(media_token, res);
+          }
+
         });
+      } else {
+        startNewToken(media_token, res);
       }
   });
-  // saveTmpTokenInUser
 
 };
+
+function startNewToken (media_token, res) {
+  let tmpToken = randtoken.generate(16);
+  let url = 'https://www.facebook.com/dialog/oauth?client_id=' + FACEBOOK_APP_ID + '&state=' + tmpToken;
+  url += '&scope=publish_pages,manage_pages,publish_actions,user_events';
+  media_token.updateAttributes({
+    secret: tmpToken,
+  }).then((resp) => {
+    res.send({state: false, url});
+  }).catch(err => {
+    console.log('Error when updating the database',err);
+    return res.status(400);
+  });
+}
+
+function checkPermissions(token, callback) {
+  const permissionUrl = 'https://graph.facebook.com/me/permissions?access_token=' + token;
+  const permissions = {user_events: false, public_profile: false,
+    publish_actions: false, publish_pages: false, manage_pages: false};
+  request(permissionUrl, (error, response, body) => {
+    body = body && JSON.parse(body);
+    if (!body || body.error || !body.data || !body.data.length) {
+      callback(false);
+    } else {
+      body.data.forEach((elm) => {
+        permissions[elm.permission] = elm.status === 'granted';
+      });
+      if(permissions.user_events && permissions.public_profile && permissions.publish_actions
+        && permissions.publish_pages && permissions.manage_pages) {
+        callback(true);
+      } else {
+        callback(false);
+      }
+    }
+  });
+
+}
 
 
 let confirm = (req, res) => {
@@ -67,7 +100,7 @@ let confirm = (req, res) => {
               token: respBody.access_token,
               expiryDate: now,
             }).then(()=> {
-              res.send();
+              res.send({});
             })
           }
         });
