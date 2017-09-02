@@ -20,13 +20,13 @@ const getActivePollByAccount = (accountName, clb) => {
     }],
   }).then((user) => {
     if (user && user.dataValues.polls && user.dataValues.polls[0]) {
-      typeof clb === 'function' && clb(user.dataValues.polls[0]);
+      typeof clb === 'function' && clb(false, user.dataValues.polls[0]);
     } else {
       getLastActivePoll(accountName, (lastPollInfo) => {
         if (lastPollInfo && lastPollInfo.dataValues) {
-          typeof clb === 'function' && clb(lastPollInfo.dataValues);
+          typeof clb === 'function' && clb(false, lastPollInfo.dataValues);
         } else {
-          clb(null);
+          clb(true, null);
         }
       });
     }
@@ -47,6 +47,21 @@ let getLastActivePoll = (accountName, clb) => {
     .then((poll) => {
       typeof (clb) === 'function' && clb(poll[0]);
     });
+  });
+};
+
+const getActivePollByAccountName = function(req, res, next) {
+  if(typeof req.params.accountName !== 'string' || !req.params.accountName.trim().length) {
+    return res.status(404).end();
+  }
+  console.log('getActivePollByAccountName', req.params.accountName);
+  getActivePollByAccount(req.params.accountName, (err, poll) => {
+    if (err ||
+        !poll.poll_setting.WEBVotingEnabled ||
+        !poll.poll_setting.WEBTemplateName) {
+      return res.status(404).send('You either do not have an active poll, or your poll is not web-enabled.').end();
+    }
+    res.json(poll);
   });
 };
 
@@ -95,6 +110,7 @@ const getCurrentPrevNextPolls = (pollId, clb) => {
 
 export default {
   getActivePollByAccount,
+  getActivePollByAccountName,
   getActivePollByUserId,
   getPollByPollId,
   getCurrentPrevNextPolls,

@@ -11,6 +11,7 @@ module.exports = {
     env: {
       NODE_ENV: "local",
       PORT: 9000,
+      CDN_ORIGIN: '',
       TWILIO_ACCOUNT_SID: 'AC5a150dbb030c2d146da4836404399fce',
       TWILIO_AUTH_TOKEN: 'd3da24755a5d0820cc7fce5f64eb641c',
       twitterAppKey: '51iEIUQZBiTPb6scVqhRyA',
@@ -23,7 +24,6 @@ module.exports = {
       AWS_API_GW_CTRL_API_URL: 'https://votel.excitem.com',
       SERVERLESS_REGION: 'us-west-1',
       AWS_SERVERLESS_STAGE: 'local',
-      CDN_ORIGIN: 'https://pq.excitem.com',
       API_ROOT: 'http://localhost:9000/',
       stripePublishableKey: 'pk_test_x92KXQbyZ2QdschTVW8h3NAo',
       stripeSecretKey: 'sk_test_GbCK3jYIUQe5uAXZBhdeOarW',
@@ -32,6 +32,7 @@ module.exports = {
     },
     env_staging: {
       NODE_ENV: "staging",
+      CDN_ORIGIN: 'https://pq.excitem.com',
       AWS_API_GW_CTRL_API_URL: 'https://voteqa.excitem.com',
       SERVERLESS_REGION: 'us-east-2',
       AWS_SERVERLESS_STAGE: 'staging',
