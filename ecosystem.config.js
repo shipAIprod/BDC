@@ -28,7 +28,8 @@ module.exports = {
       stripePublishableKey: 'pk_test_x92KXQbyZ2QdschTVW8h3NAo',
       stripeSecretKey: 'sk_test_GbCK3jYIUQe5uAXZBhdeOarW',
       supportMail: '',
-      MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0'
+      MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
+      CRON_AUTH_TOKEN: 'O4Ll#2C5nt#llUiXF$z?J4g$D0?bGM'
     },
     env_staging: {
       NODE_ENV: "staging",

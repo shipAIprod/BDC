@@ -6,6 +6,8 @@ let PollSetting = database.define('poll_setting', {
   pollId: Sequelize.INTEGER,
   cmsEnabled: Sequelize.BOOLEAN,
   scheduled: Sequelize.BOOLEAN,
+  scheduledStart: Sequelize.DATE,
+  scheduledStop: Sequelize.DATE,
   twitterEnabled: Sequelize.BOOLEAN,
   facebookEnabled: Sequelize.BOOLEAN,
   generalLimit: Sequelize.INTEGER,

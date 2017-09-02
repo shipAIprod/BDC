@@ -9,6 +9,7 @@ import resetPollVotes from '../../controllers/poll/DDB/resetPollVotes';
 import Sequelize from 'sequelize';
 import User from '../../models/user';
 import Plan from '../../models/plan';
+import PollSettings from '../../models/poll_settings';
 
 /**
  * 1. update RDS set is Active to false
@@ -22,6 +23,19 @@ const stop = (req, res) => {
 
   update.updateByKeyValues(pollId, userId, ['isActive', 'stopDate'], [false, Sequelize.fn('NOW')],
     () => {
+      getPoll.getPollById(pollId, userId, (poll) => {
+        if(poll.poll_setting.scheduled) {
+          PollSettings.update({scheduled: false},{where: {pollId}})
+          .then(data => {
+            console.log('Poll settings updated for poll ', pollId);
+            console.log('returned data  ', data);
+          }).catch(err => {
+            console.log('error when updating poll settings scheduled', err);
+          });
+        }
+      }, () => {
+        return res.status(404).json({ error: 'Poll does not exist'});
+      });
       removePollDDB(pollId, () => {
         res.send();
       }, () => res.status(400).json({ error: 'data was not removed from DDB'}));
@@ -158,6 +172,17 @@ const reset = (req, res) => {
   }, () => res.status(400).json({ error: 'data was not removed from DDB'}));
 };
 
+const isScheduledPollAuthTokenValid = (req, res, next) => {
+  if (req.body.token === process.env.CRON_AUTH_TOKEN) {
+    req.user = {
+      id: req.body.userId
+    };
+    next();
+  } else {
+    return res.status(400).json({error: 'not permitted!'});
+  }
+}
+
 export default {
   stop,
   stopUsingLink,
@@ -167,4 +192,5 @@ export default {
   },
   activateUsingLink,
   reset,
+  isScheduledPollAuthTokenValid,
 };
