@@ -97,7 +97,7 @@ $(document).ready(function($) {
     });
   });
 
-  $('.overlay-chart .btn-back').on('click', function(e) {
+  $('.overlay-chart').on('click', '.btn-back', function(e) {
     e.preventDefault();
     initAnim = false;
 
