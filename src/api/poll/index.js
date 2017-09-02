@@ -31,5 +31,8 @@ router.put('/activateL', update.activateUsingLink);
 router.get('/active', active.getActivePollByUserId);
 router.delete('/', update.remove);
 router.put('/reset', update.reset);
+router.post('/scheduled/start', update.isScheduledPollAuthTokenValid, update.activate());
+router.post('/scheduled/stop', update.isScheduledPollAuthTokenValid, update.stop);
+
 
 module.exports = router;
