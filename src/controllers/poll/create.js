@@ -37,7 +37,9 @@ const insertPollSettings = (data, callback) => {
   PollSetting.build({
     pollId,
     cmsEnabled: !!sources.CMS,
-    scheduled: false,
+    scheduled: data.scheduled,
+    scheduledStart: data.scheduledStart,
+    scheduledStop: data.scheduledStop,
     fbPollingType: data.FB && data.FB.type,
     fbPage: data.FB && data.FB.page && data.FB.page,
     fbPostId: data.FB && data.FB.postId,
