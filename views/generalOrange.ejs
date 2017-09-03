@@ -74,7 +74,7 @@
             <!-- Content -->
             <div class="content">
                 <!-- Voting Box -->
-                <form class="vote" action="https://swiftqa.excitem.com/nbc/api/vote/submit" data-method="POST" enctype="multipart/form-data">
+                <form class="vote" data-method="POST" enctype="multipart/form-data">
                     <div class="vote-box">
                         <ul class="list-votes orange list-unstyled">
                         </ul>
@@ -131,8 +131,9 @@
         </ul>
     </div>
     <script type="text/javascript">
-      var pollInfo = <%- pollInfo %>;
-      var apiPath = '<%- basePath %>';
+        var pollInfo = <%- pollInfo %>,
+            apiPath = '<%- basePath %>',
+            voteLink = '<%- voteLink %>';
     </script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
     <script src="static/js/bootstrap.min.js"></script>
