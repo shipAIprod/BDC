@@ -10,6 +10,7 @@ import Sequelize from 'sequelize';
 import User from '../../models/user';
 import Plan from '../../models/plan';
 import PollSettings from '../../models/poll_settings';
+import hash from 'hash.js';
 
 /**
  * 1. update RDS set is Active to false
@@ -173,7 +174,8 @@ const reset = (req, res) => {
 };
 
 const isScheduledPollAuthTokenValid = (req, res, next) => {
-  if (req.body.token === process.env.CRON_AUTH_TOKEN) {
+  let token = hash.sha256().update(req.body.token).digest('hex');
+  if (token === process.env.CRON_AUTH_TOKEN_HASH) {
     req.user = {
       id: req.body.userId
     };
