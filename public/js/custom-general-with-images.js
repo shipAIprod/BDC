@@ -264,7 +264,8 @@ function init(data) {
     $('.list-resultbars').append($row);
   }
 
-  if (typeof data.poll_setting.WEBStoryLinkText === 'string' && data.poll_setting.WEBStoryLinkText.length) {
+  if (typeof data.poll_setting.WEBStoryLinkText === 'string' && data.poll_setting.WEBStoryLinkText.length &&
+      typeof data.poll_setting.WEBStoryLinkURL === 'string' && data.poll_setting.WEBStoryLinkURL.length) {
     var storyURL = data.poll_setting.WEBStoryLinkURL,
       storyImageURL = '';
     if (!data.poll_setting.WEBStoryLinkURL.startsWith('http')) {
