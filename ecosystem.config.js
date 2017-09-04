@@ -26,8 +26,6 @@ module.exports = {
       stripePublishableKey: 'pk_test_x92KXQbyZ2QdschTVW8h3NAo',
       stripeSecretKey: 'sk_test_GbCK3jYIUQe5uAXZBhdeOarW',
       supportMail: '',
-      accessKeyId: 'AKIAITU7HKFBILIGMX2A',
-      secretAccessKey: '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',
     },
     env_staging: {
       NODE_ENV: "staging",
@@ -40,8 +38,6 @@ module.exports = {
       DATABASE_PASSWORD: 'mIRKXwmw?4PUA#&c',
       API_ROOT: '/s/',
       supportMail: 'qa@excitem.tv',
-      accessKeyId: 'AKIAITU7HKFBILIGMX2A',
-      secretAccessKey: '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',
     },
     env_prod: {
       NODE_ENV: "prod",
@@ -58,8 +54,6 @@ module.exports = {
       stripePublishableKey: 'pk_live_1ka4HVUg0OI4Ec5qb9XGviJ6',
       stripeSecretKey: 'sk_live_X59H7debpkc21anAVQqmQ7Zy',
       supportMail: 'info@excitem.tv',
-      accessKeyId: 'AKIAITU7HKFBILIGMX2A',
-      secretAccessKey: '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',
     },
     instances: 1,
     exec_mode: "cluster"
