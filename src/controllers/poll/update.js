@@ -65,9 +65,9 @@ const updatePollSettings = (data, clb) => {
   });
 };
 
-const removePollOption = (questionId, id, clb) => {
+const removePollOptions = (questionId, optionIds, clb) => {
   PollOption.destroy({
-    where: {questionId, id}
+    where: {questionId, id: optionIds}
   }).then(done => {
     typeof clb === 'function' && clb();
   }).catch(err => {
@@ -110,18 +110,16 @@ const updateOptions = (data, clb) => {
   };
 
   const removeOptions = (data, clb) => {
-    let erroredOut = false;
+    const optionIds = [];
     for (let i = 0; i < data.deletedOptions.length; i++) {
-      if (erroredOut) return;
-      let option = data.deletedOptions[i];
-      removePollOption(questionId, option.id, (err) => {
-        if (err) {
-          erroredOut = true;
-          typeof clb === 'function' && clb(err);
-        }
-        replaceOptions(clb);
-      });
+      optionIds.push(data.deletedOptions[i].id);
     }
+    removePollOptions(questionId, optionIds, (err) => {
+      if (err) {
+        typeof clb === 'function' && clb(err);
+      }
+      replaceOptions(clb);
+    });
   };
 
   let questionId = data.questionId;
