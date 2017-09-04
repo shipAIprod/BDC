@@ -4,8 +4,8 @@ import multerS3 from 'multer-s3';
 import md5 from 'md5';
 
 AWS.config.update({
-  accessKeyId: process.env.accessKeyId,
-  secretAccessKey: process.env.secretAccessKey,
+  accessKeyId: process.env.AWS_API_GW_ACCESS_KEY,
+  secretAccessKey: process.env.AWS_API_GW_ACCESS_SECRET,
   region: 'us-east-1'
 });
 

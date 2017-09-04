@@ -1,5 +1,5 @@
-let accountSid = 'AC5a150dbb030c2d146da4836404399fce';
-let authToken = 'd3da24755a5d0820cc7fce5f64eb641c';
+let accountSid = process.env.TWILIO_ACCOUNT_SID;
+let authToken = process.env.TWILIO_AUTH_TOKEN;
 import twilio from 'twilio';
 
 
@@ -26,7 +26,7 @@ const getPhoneNumbersByAreCode = (areaCode, clb) => {
 const buyPhoneNumber = (phoneNumber, email, clb, errClb) => {
   client.incomingPhoneNumbers.create({
     friendlyName: "Ballot - " + email,
-    smsUrl: process.env.AWS_API_GW_CTRL_API_URL + '/' + process.env.AWS_SERVERLESS_STAGE + '/api/receiveSMS/',
+    smsUrl: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveSMS`,
     voiceUrl: "",
     phoneNumber: phoneNumber,
     // voiceMethod: "GET"

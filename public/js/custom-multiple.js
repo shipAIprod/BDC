@@ -75,7 +75,7 @@ $(document).ready(function($) {
       action = e.currentTarget.action,
       method = $(this).data('method');
     $.ajax({
-      url: apiPath + 'api/v1/poll/vote/submit',
+      url: voteLink,
       type: method,
       data: voteObj,
       success: function(data) {
@@ -93,7 +93,7 @@ $(document).ready(function($) {
     });
   });
 
-  $('.overlay-chart .btn-back').on('click', function(e) {
+  $('.overlay-chart').on('click', '.btn-back', function(e) {
     e.preventDefault();
     initAnim = false;
 
@@ -245,14 +245,45 @@ function init(data) {
     $('.list-resultbars').append($row);
   }
 
-  // if (typeof data[0].storyLinkText === 'string' && data[0].storyLinkText.length) {
-  //   var href = data[0].storyLinkURL;
-  //   if (!data[0].storyLinkURL.startsWith('http')) {
-  //     href = 'http://' + data[0].storyLinkURL;
-  //   }
-  //   $('.chart-results').append('<a href=\'' + href + '\' class=\'btn story-link\' ' +
-  //                              'style="text-transform: uppercase">' + data[0].storyLinkText + '</a>');
-  // }
+  if (typeof data.poll_setting.WEBStoryLinkText === 'string' && data.poll_setting.WEBStoryLinkText.length &&
+      typeof data.poll_setting.WEBStoryLinkURL === 'string' && data.poll_setting.WEBStoryLinkURL.length) {
+    var storyURL = data.poll_setting.WEBStoryLinkURL,
+      storyImageURL = '';
+    if (!data.poll_setting.WEBStoryLinkURL.startsWith('http')) {
+      storyURL = 'http://' + data.poll_setting.WEBStoryLinkURL;
+    }
+
+    if (typeof data.poll_setting.WEBStoryLinkImage === 'string' && data.poll_setting.WEBStoryLinkImage.length) {
+      storyImageURL = data.poll_setting.WEBStoryLinkImage;
+    }
+
+    var footer = '<div class="foot">' +
+      '<div class="foot-inner">' +
+      '<div class="foot-cta">' +
+      '<div class="ctaitem">' +
+      '<a href=\'' + storyURL + '\' class=\'btn-ctaitem\' ' +
+      'style="text-transform: uppercase">' +
+      //'<a href="#" class="btn-ctaitem">' +
+      '<div class="ctaitem-img"></div>' +
+      '<div class="ctaitem-copy">' + '<p>' + data.poll_setting.WEBStoryLinkText + '</p> </div>' +
+      '</a>' +
+      '</div>' +
+      '</div>' +
+      '<div class="foot-branding">' +
+      '<div> <a href="#" class="btn btn-back"><i class="icon-arrow"></i>BACK</a> </div>' +
+      '<div class="foot-logo">' +
+      '<a href="#"> <img src=""> </a>' +
+      '</div>' +
+      '</div>' +
+      '</div>' +
+      '</div>';
+    $('.overlay-chart').append(footer);
+    if (storyImageURL.length) {
+      $('.overlay-chart').find('.ctaitem-img').css('background-image', 'url(' + storyImageURL + ')');
+    }
+  } else {
+    $('.multiple-bold .overlay--scrollable .body, .multiple-bold .overlay--scrollable.overlay-chart .body').css({ 'max-height': '80%', 'top': '58%' });
+  }
   //showHideCaptcha();
   //backgroundUpdate();
 }

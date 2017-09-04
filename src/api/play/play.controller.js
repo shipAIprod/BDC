@@ -3,7 +3,6 @@ import Poll from '../../models/poll';
 import PollSettings from '../../models/poll_settings';
 import activePoll from '../poll/active';
 import getVotePercentages from '../poll/votePercentages';
-import submitVote from '../poll/submitVote';
 
 export function activePollResultPage(req, res, next) {
   let accountName = req.params.accountName;
@@ -18,6 +17,7 @@ export function activePollResultPage(req, res, next) {
       pollInfo: JSON.stringify(poll),
       activePoll: currentActivePoll,
       basePath: process.env.API_ROOT,
+      voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
       embedClass: typeof req.query.e !== 'undefined' ? 'embed' : ''
     });
   });
