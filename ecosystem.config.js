@@ -11,6 +11,8 @@ module.exports = {
     env: {
       NODE_ENV: "local",
       PORT: 9000,
+      TWILIO_ACCOUNT_SID: 'AC5a150dbb030c2d146da4836404399fce',
+      TWILIO_AUTH_TOKEN: 'd3da24755a5d0820cc7fce5f64eb641c',
       twitterAppKey: '51iEIUQZBiTPb6scVqhRyA',
       twitterAppSecret: 'vxlvlvjWifA95QMantNZNix6NnT2Y05zJRwEOamRrs',
       twitterAuthCallback: 'https://pollqa.excitem.com/api/auth/twitter/complete',
@@ -18,7 +20,7 @@ module.exports = {
       AWS_SECRET: 'KlavOImYn63oCgqr/MXDdnCfvNDWAxOxENYamn5R',
       AWS_API_GW_ACCESS_KEY: 'AKIAITU7HKFBILIGMX2A',
       AWS_API_GW_ACCESS_SECRET: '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',
-      AWS_API_GW_CTRL_API_URL: 'https://z30kb1dxvb.execute-api.us-west-1.amazonaws.com',
+      AWS_API_GW_CTRL_API_URL: 'https://votel.excitem.com',
       SERVERLESS_REGION: 'us-west-1',
       AWS_SERVERLESS_STAGE: 'local',
       CDN_ORIGIN: 'https://pq.excitem.com',
@@ -26,10 +28,11 @@ module.exports = {
       stripePublishableKey: 'pk_test_x92KXQbyZ2QdschTVW8h3NAo',
       stripeSecretKey: 'sk_test_GbCK3jYIUQe5uAXZBhdeOarW',
       supportMail: '',
+      MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0'
     },
     env_staging: {
       NODE_ENV: "staging",
-      AWS_API_GW_CTRL_API_URL: 'https://xzfpnw3ege.execute-api.us-east-2.amazonaws.com',
+      AWS_API_GW_CTRL_API_URL: 'https://voteqa.excitem.com',
       SERVERLESS_REGION: 'us-east-2',
       AWS_SERVERLESS_STAGE: 'staging',
       DATABASE_URL: 'ballot-staging.chzlhqromgxp.us-east-1.rds.amazonaws.com',
@@ -38,11 +41,12 @@ module.exports = {
       DATABASE_PASSWORD: 'mIRKXwmw?4PUA#&c',
       API_ROOT: '/s/',
       supportMail: 'qa@excitem.tv',
+      MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0'
     },
     env_prod: {
       NODE_ENV: "prod",
       CDN_ORIGIN: 'https://p.excitem.com',
-      AWS_API_GW_CTRL_API_URL: 'https://03wetccoy7.execute-api.us-east-1.amazonaws.com',
+      AWS_API_GW_CTRL_API_URL: 'https://vote.excitem.com',
       SERVERLESS_REGION: 'us-east-1',
       AWS_SERVERLESS_STAGE: 'dev',
       twitterAuthCallback: 'https://poll.excitem.com/api/auth/twitter/complete',
@@ -54,6 +58,7 @@ module.exports = {
       stripePublishableKey: 'pk_live_1ka4HVUg0OI4Ec5qb9XGviJ6',
       stripeSecretKey: 'sk_live_X59H7debpkc21anAVQqmQ7Zy',
       supportMail: 'info@excitem.tv',
+      MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0'
     },
     instances: 1,
     exec_mode: "cluster"
