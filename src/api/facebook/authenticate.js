@@ -16,25 +16,55 @@ let getState = (req, res) => {
       let media_token = media_tokens[0];
       if(media_token && media_token.token && (!media_token.expiryDate
         || media_token.expiryDate - now > 7*24*60*60*1000)) {
-         res.send({status: true});
-      } else {
-        let tmpToken = randtoken.generate(16);
-        let url = 'https://www.facebook.com/dialog/oauth?client_id=' + FACEBOOK_APP_ID + '&state=' + tmpToken;
-        url += '&scope=publish_pages,manage_pages,publish_actions,user_events';
-        media_token.updateAttributes({
-          secret: tmpToken,
-        }).then(() => {
-          res.send({state: false, url});
-        }).catch(err => {
-          console.log('Error when updating the database',err);
-          return res.status(400);
+        checkPermissions(media_token.token, (permissionsGranted) => {
+          if (permissionsGranted) {
+            res.send({status: true});
+          } else {
+            getNewToken(media_token, res);
+          }
         });
+      } else {
+        getNewToken(media_token, res);
       }
   });
-  // saveTmpTokenInUser
-
 };
 
+function getNewToken (media_token, res) {
+  let tmpToken = randtoken.generate(16);
+  let url = 'https://www.facebook.com/dialog/oauth?client_id=' + FACEBOOK_APP_ID + '&state=' + tmpToken;
+  url += '&scope=publish_pages,manage_pages,publish_actions,user_events';
+  media_token.updateAttributes({
+    secret: tmpToken,
+  }).then((resp) => {
+    res.send({status: false, url});
+  }).catch(err => {
+    console.log('Error when updating the database',err);
+    return res.status(400);
+  });
+}
+
+function checkPermissions(token, callback) {
+  const permissionUrl = 'https://graph.facebook.com/me/permissions?access_token=' + token;
+  const permissions = ['user_events', 'public_profile', 'publish_actions', 'publish_pages', 'manage_pages'];
+  request(permissionUrl, (error, response, body) => {
+    body = body && JSON.parse(body);
+    if (!body || body.error || !body.data || !body.data.length) {
+      typeof callback === 'function' && callback(false);
+    } else {
+      let grantedPermissionCounter = 0;
+      body.data.forEach((elm) => {
+        if (permissions.indexOf(elm.permission) !== -1 && elm.status === 'granted') {
+          grantedPermissionCounter++
+        }
+      });
+      if (grantedPermissionCounter < permissions.length) {
+        typeof callback === 'function' && callback(false);
+      } else {
+        typeof callback === 'function' && callback(true);
+      }
+    }
+  });
+}
 
 let confirm = (req, res) => {
   let userId = req.user.id;
@@ -67,14 +97,12 @@ let confirm = (req, res) => {
               token: respBody.access_token,
               expiryDate: now,
             }).then(()=> {
-              res.send();
+              res.send({});
             })
           }
         });
       }
   });
-
-
 };
 
 export default {
