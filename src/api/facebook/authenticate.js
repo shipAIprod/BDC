@@ -20,25 +20,23 @@ let getState = (req, res) => {
           if (permissionsGranted) {
             res.send({status: true});
           } else {
-            startNewToken(media_token, res);
+            getNewToken(media_token, res);
           }
-
         });
       } else {
-        startNewToken(media_token, res);
+        getNewToken(media_token, res);
       }
   });
-
 };
 
-function startNewToken (media_token, res) {
+function getNewToken (media_token, res) {
   let tmpToken = randtoken.generate(16);
   let url = 'https://www.facebook.com/dialog/oauth?client_id=' + FACEBOOK_APP_ID + '&state=' + tmpToken;
   url += '&scope=publish_pages,manage_pages,publish_actions,user_events';
   media_token.updateAttributes({
     secret: tmpToken,
   }).then((resp) => {
-    res.send({state: false, url});
+    res.send({status: false, url});
   }).catch(err => {
     console.log('Error when updating the database',err);
     return res.status(400);
@@ -47,27 +45,26 @@ function startNewToken (media_token, res) {
 
 function checkPermissions(token, callback) {
   const permissionUrl = 'https://graph.facebook.com/me/permissions?access_token=' + token;
-  const permissions = {user_events: false, public_profile: false,
-    publish_actions: false, publish_pages: false, manage_pages: false};
+  const permissions = ['user_events', 'public_profile', 'publish_actions', 'publish_pages', 'manage_pages'];
   request(permissionUrl, (error, response, body) => {
     body = body && JSON.parse(body);
     if (!body || body.error || !body.data || !body.data.length) {
-      callback(false);
+      typeof callback === 'function' && callback(false);
     } else {
+      let grantedPermissionCounter = 0;
       body.data.forEach((elm) => {
-        permissions[elm.permission] = elm.status === 'granted';
+        if (permissions.indexOf(elm.permission) !== -1 && elm.status === 'granted') {
+          grantedPermissionCounter++
+        }
       });
-      if(permissions.user_events && permissions.public_profile && permissions.publish_actions
-        && permissions.publish_pages && permissions.manage_pages) {
-        callback(true);
+      if (grantedPermissionCounter < permissions.length) {
+        typeof callback === 'function' && callback(false);
       } else {
-        callback(false);
+        typeof callback === 'function' && callback(true);
       }
     }
   });
-
 }
-
 
 let confirm = (req, res) => {
   let userId = req.user.id;
@@ -106,8 +103,6 @@ let confirm = (req, res) => {
         });
       }
   });
-
-
 };
 
 export default {
