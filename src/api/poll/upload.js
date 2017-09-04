@@ -17,7 +17,7 @@ let upload = multer({
     if (fileTypes.test(file.mimetype)) {
       return cb(null, true);
     }
-    cb(null, false);
+    cb('This is not an image');
   },
   storage: multerS3({
     s3: s3,
