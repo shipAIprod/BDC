@@ -35,6 +35,7 @@ export default function(app) {
         {url: /\/poll\/scheduled\/stop/ig, methods: ['POST']},
         {url: /\/poll\/stopL/ig, methods: ['PUT']},
         {url: /\/poll\/activateL/ig, methods: ['PUT']},
+        {url: /\/poll\/\w+\/active/ig, methods: ['GET']},
         {url: /\/poll\/vote\/percentages/ig, methods: ['GET']},
         {url: /\/poll\/vote\/submit/ig, methods: ['POST']},
         {url: /\/registration/ig, methods: ['GET', 'POST']},
