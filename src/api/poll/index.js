@@ -1,6 +1,7 @@
 import express from 'express';
 
-import createPoll from './create';
+import create from './create';
+import editPoll from './edit';
 import details from './details';
 import analytics from './analytics';
 import pollList from './list';
@@ -10,19 +11,18 @@ import VotePercentages from './votePercentages';
 import update from './update';
 import active from './active';
 import load from './upload';
-import uploadToServer from './uploadToServer';
-
 
 const router = express.Router();
 
-router.post('/', createPoll());
+router.post('/', create.createPoll());
+router.put('/', editPoll());
 
 router.get('/analytics/:id', analytics);
 router.get('/list', pollList);
 router.get('/listAllUsers', pollListAllUsers);
 router.get('/total', getPollTotalCount);
 router.get('/vote/percentages', VotePercentages.getVotePercentages);
-router.post('/uploadToServer', load.upload.array('filename'), load.convertToPng, uploadToServer);
+router.post('/uploadToServer', load.upload.single('filename'), load.returnUploadedFiles);
 router.get('/details/:id', details);
 router.put('/stop', update.stop);
 router.put('/stopL', update.stopUsingLink);
@@ -32,5 +32,8 @@ router.get('/active', active.getActivePollByUserId);
 router.get('/:accountName/active', active.getActivePollByAccountName);
 router.delete('/', update.remove);
 router.put('/reset', update.reset);
+router.post('/scheduled/start', update.isScheduledPollAuthTokenValid, update.activate());
+router.post('/scheduled/stop', update.isScheduledPollAuthTokenValid, update.stop);
+
 
 module.exports = router;

@@ -238,38 +238,70 @@ $(document).ready(function($) {
       $('.list-resultbars').append($row);
     }
 
-    // if (typeof data[0].storyLinkText === 'string' && data[0].storyLinkText.length) {
-    //   var href = data[0].storyLinkURL;
-    //   if (!data[0].storyLinkURL.startsWith('http')) {
-    //     href = 'http://' + data[0].storyLinkURL;
-    //   }
-    //   $('.chart-results').append('<a href=\'' + href + '\' class=\'btn story-link\' ' +
-    //                              'style="text-transform: uppercase">' + data[0].storyLinkText + '</a>');
-    // }
+    if (typeof data.poll_setting.WEBStoryLinkText === 'string' && data.poll_setting.WEBStoryLinkText.length &&
+        typeof data.poll_setting.WEBStoryLinkURL === 'string' && data.poll_setting.WEBStoryLinkURL.length) {
+      var storyURL = data.poll_setting.WEBStoryLinkURL,
+        storyImageURL = '';
+
+      if (!data.poll_setting.WEBStoryLinkURL.startsWith('http')) {
+        storyURL = 'http://' + data.poll_setting.WEBStoryLinkURL;
+      }
+      if (typeof data.poll_setting.WEBStoryLinkImage === 'string' && data.poll_setting.WEBStoryLinkImage.length) {
+        storyImageURL = data.poll_setting.WEBStoryLinkImage;
+      }
+
+      var footer = '<div class="foot">' +
+        '<div class="foot-inner">' +
+        '<div class="foot-cta">' +
+        '<div class="ctaitem">' +
+        '<a href=\'' + storyURL + '\' class=\'btn-ctaitem\' ' +
+        'style="text-transform: uppercase">' +
+        //'<a href="#" class="btn-ctaitem">' +
+        '<div class="ctaitem-img"></div>' +
+        '<div class="ctaitem-copy">' + '<p>' + data.poll_setting.WEBStoryLinkText + '</p> </div>' +
+        '</a>' +
+        '</div>' +
+        '</div>' +
+        '<div class="foot-branding">' +
+        '<div> <a href="#" class="btn btn-back"><i class="icon-arrow"></i>BACK</a> </div>' +
+        '<div class="foot-logo">' +
+        '<a href="#"> <img src=""> </a>' +
+        '</div>' +
+        '</div>' +
+        '</div>' +
+        '</div>';
+      $('.overlay-chart').append(footer);
+      if (storyImageURL.length) {
+        $('.overlay-chart').find('.ctaitem-img').css('background-image', 'url(' + storyImageURL + ')');
+      }
+    } else {
+      $('.multiple-bold .overlay--scrollable .body, .multiple-bold .overlay--scrollable.overlay-chart .body').css({ 'max-height': '80%', 'top': '58%' });
+    }
+
     //showHideCaptcha();
     backgroundUpdate();
   }
 
-  function updatePoll(data) {
-    requestId = data.id;
-    var i = 0;
-    $('.preloader h2').text(data.poll_questions[0].question);
-    $('.question p').text(data.poll_questions[0].question);
-    $('.list-resultbars .result-item').each(function() {
-      var option = data.poll_questions[0].poll_options[i++];
-      //if(option.WEBVotingEnabled === '1') {
-      $(this).find('.name').attr('data-id', option.id).text(option.optionText);
-      // } else {
-      //     $(this).find('.name').text(option.label + '. ' + option.value);
-      // }
-    });
-    i = 0;
-    $('.list-votes .poll-item').each(function() {
-      var option = data.poll_questions[0].poll_options[i++];
-      $(this).find('a').attr('data-id', option.id).text(option.optionText);
-      //$(this).find('.label').val(data[i++].label);
-    });
-  }
+function updatePoll(data) {
+  requestId = data.id;
+  var i = 0;
+  $('.preloader h2').text(data.poll_questions[0].question);
+  $('.question p').text(data.poll_questions[0].question);
+  $('.list-resultbars .result-item').each(function() {
+    var option = data.poll_questions[0].poll_options[i++];
+    //if(option.WEBVotingEnabled === '1') {
+    $(this).find('.name').attr('data-id', option.id).text(option.optionText);
+    // } else {
+    //     $(this).find('.name').text(option.label + '. ' + option.value);
+    // }
+  });
+  i = 0;
+  $('.list-votes .poll-item').each(function() {
+    var option = data.poll_questions[0].poll_options[i++];
+    $(this).find('a').attr('data-id', option.id).text(option.optionText);
+    //$(this).find('.label').val(data[i++].label);
+  });
+}
 
   function showHideCaptcha() {
     $.get(activePollInitLink, { 'id': requestId }, function(data) {

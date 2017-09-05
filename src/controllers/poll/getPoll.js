@@ -18,7 +18,6 @@ let getActive =  (userId, clb) => {
 };
 
 let getPollById = (pollId, userId, successClb, errClb) => {
-  console.log('and here ', pollId, userId);
   if (!pollId || !userId) {
     return errClb && errClb();
   }

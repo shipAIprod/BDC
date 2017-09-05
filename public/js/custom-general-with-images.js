@@ -250,13 +250,14 @@ $(document).ready(function($) {
       $('.list-resultbars').append($row);
     }
 
-    if (typeof data.poll_setting.WEBStoryLinkText === 'string' && data.poll_setting.WEBStoryLinkText.length) {
+    if (typeof data.poll_setting.WEBStoryLinkText === 'string' && data.poll_setting.WEBStoryLinkText.length &&
+      typeof data.poll_setting.WEBStoryLinkURL === 'string' && data.poll_setting.WEBStoryLinkURL.length) {
       var storyURL = data.poll_setting.WEBStoryLinkURL,
-        storyImageURL = '';
+      storyImageURL = '';
+
       if (!data.poll_setting.WEBStoryLinkURL.startsWith('http')) {
         storyURL = 'http://' + data.poll_setting.WEBStoryLinkURL;
       }
-
       if (typeof data.poll_setting.WEBStoryLinkImage === 'string' && data.poll_setting.WEBStoryLinkImage.length) {
         storyImageURL = data.poll_setting.WEBStoryLinkImage;
       }

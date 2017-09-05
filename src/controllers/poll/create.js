@@ -37,7 +37,9 @@ const insertPollSettings = (data, callback) => {
   PollSetting.build({
     pollId,
     cmsEnabled: !!sources.CMS,
-    scheduled: false,
+    scheduled: data.scheduled,
+    scheduledStart: data.scheduledStart,
+    scheduledStop: data.scheduledStop,
     fbPollingType: data.FB && data.FB.type,
     fbPage: data.FB && data.FB.page && data.FB.page,
     fbPostId: data.FB && data.FB.postId,
@@ -65,12 +67,14 @@ const insertPollOption = (data, option, callback) => {
   PollOption.build({
     questionId,
     optionText: option.text,
-    optionImage: option.image,
+    optionImage: option.optionImage,
     userOptionId: 321, // TODO: Generalize
     isDeleted: false,
     order: 2,
   }).save().then((data) => {
     callback(data.dataValues.id);
+  }).catch(err => {
+    console.log('could not insert option', err);
   });
 };
 
