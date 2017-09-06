@@ -1,0 +1,55 @@
+import connection from '../../../modules/DDBConnection';
+
+
+/**
+ * Edit analytics data in DDB
+ * @param poll
+ * @param callback
+ */
+export default (poll, callback) => {
+  let options = poll.poll_questions[0].poll_options;
+  let pollId = poll.id;
+  let paramsSources = {
+    Item: {
+      pollId: pollId,
+    },
+    TableName: 'analytics-option-source',
+  };
+
+  let insertIntoAnalytics = (paramsSources) => {
+    connection.put(paramsSources, (err, data) => {
+      if (err) {
+        console.log("error when putting data into Analytics_option_source table", err);
+        callback(true);
+      } else if (data) {
+        callback(false);
+      } else {
+        callback(true);
+      }
+    });
+  };
+
+  connection.get({
+    TableName: 'analytics-option-source',
+    Key: {
+      pollId,
+    },
+  }, (err, data) => {
+    if (err) {
+      callback(true);
+    } else {
+      let analyticsData = data.Item;
+      for (let i in options) {
+        paramsSources.Item['id' + options[i].id] = (analyticsData && analyticsData['id' + options[i].id]) || {
+          Overall: 0,
+          FB: 0,
+          TW: 0,
+          SMS: 0,
+          CMS: 0,
+          WEB: 0
+        };
+      }
+      insertIntoAnalytics(paramsSources);
+    }
+  });
+};

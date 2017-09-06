@@ -86,7 +86,7 @@ let insertIntoDDB = (req, res) => {
         return res.send({pollId: req.body.pollId});
       }
 
-      insertDataIntoDDB(poll, req.user, (err) => {
+      insertDataIntoDDB(poll, req.user, true, (err) => {
         if(err) {
           return res.status(400);
         }
