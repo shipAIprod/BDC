@@ -23,6 +23,8 @@ export default (poll, callback) => {
         callback(true);
       } else if (data) {
         callback(false);
+      } else {
+        callback(true);
       }
     });
   };

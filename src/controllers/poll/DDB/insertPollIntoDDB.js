@@ -93,7 +93,7 @@ let getUserInfo = (id, cb) => {
   });
 };
 
-let insertData = (poll, user, bool, callback) => {
+let insertData = (poll, user, makePollActive, callback) => {
   if (!!poll.poll_setting.facebookEnabled) {
     getAccessToken(user.id, fbId, (err, fbAccessToken) => {
       if(err) return callback(true);
@@ -101,7 +101,7 @@ let insertData = (poll, user, bool, callback) => {
         if(err) return callback(true);
         insertPollDataIntoDDB(poll, userData, fbAccessToken, (err) => {
           if(err) return callback(true);
-          bool && insertPollIdsIntoDDB(poll, (err) => {
+          makePollActive && insertPollIdsIntoDDB(poll, (err) => {
             if(err) return callback(true);
             callback();
           });
@@ -113,7 +113,7 @@ let insertData = (poll, user, bool, callback) => {
       if(err) return callback(true);
       insertPollDataIntoDDB(poll, userData, '', (err) => {
         if(err) return callback(true);
-        bool && insertPollIdsIntoDDB(poll, (err) => {
+        makePollActive && insertPollIdsIntoDDB(poll, (err) => {
           if(err) return callback(true);
           callback();
         });
