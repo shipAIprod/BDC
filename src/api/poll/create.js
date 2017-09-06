@@ -1,6 +1,6 @@
 import createPoll from '../../controllers/poll/create';
 import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
-import insertAnalytics from '../../controllers/poll/DDB/insertAnalytics';
+import editAnalytics from '../../controllers/poll/DDB/editAnalytics';
 import createFBPoll from '../../controllers/facebook/createPoll';
 import getPoll from '../../controllers/poll/getPoll';
 import update from '../../controllers/poll/update';
@@ -79,7 +79,7 @@ let insertIntoRDS = (req, res, next) => {
 
 let insertIntoDDB = (req, res) => {
   getPoll.getPollById(req.body.pollId, req.user.id, poll => {
-    insertAnalytics(poll, (err) => {
+    editAnalytics(poll, (err) => {
       if(err) {
         return res.status(400);
       } else if(!req.body.isActive) {
