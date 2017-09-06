@@ -1,5 +1,8 @@
 import update from '../../controllers/poll/update';
 import create from './create';
+import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
+import getPoll from '../../controllers/poll/getPoll';
+import editAnalytics from '../../controllers/poll/DDB/editAnalytics';
 import responseController from '../../controllers/responseLimit';
 
 
@@ -15,6 +18,26 @@ let editPollInRDS = (req, res, next) => {
   });
 };
 
+let editPollInDDB = (req, res) => {
+  getPoll.getPollById(req.body.pollId, req.user.id, poll => {
+    editAnalytics(poll, (err) => {
+      if (err) {
+        return res.status(400);
+      }
+
+      insertDataIntoDDB(poll, req.user, false, (err) => {
+        if (err) {
+          return res.status(400);
+        }
+        res.send({pollId: req.body.pollId});
+      });
+    });
+  }, () => {
+    // Failed to get poll
+    res.send({pollId: null});
+  });
+};
+
 export default function() {
-  return [responseController.checkResponseLimit(), editPollInRDS, create.insertIntoDDB];
+  return [responseController.checkResponseLimit(), editPollInRDS, editPollInDDB];
 }
