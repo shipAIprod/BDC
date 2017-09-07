@@ -112,7 +112,7 @@ const activate = (req, res) => {
   const doActivate = (stoppedPollId) => {
     update.updateByKeyValues(pollId, userId, ['isActive'], [true],
       () => {
-          insertDataIntoDDB(currentPoll, req.user, (err) => {
+          insertDataIntoDDB(currentPoll, req.user, true, (err) => {
             if (err) {
               return res.status(400);
             }
