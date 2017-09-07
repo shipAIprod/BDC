@@ -6,6 +6,7 @@ import getAccessToken from '../../user/getAccessToken';
  * @param poll - this should be full Poll object which includes PollSettings object and Question objects' list
  * which in their turn include Option objects' list
  */
+const fbMediumId = 1;
 let insertPollDataIntoDDB = (poll, user, fbAccessToken, callback) => {
   let params = {
     Item: {
@@ -98,7 +99,7 @@ let getUserInfo = (id, cb) => {
 
 let insertData = (poll, user, callback) => {
   if (!!poll.poll_setting.facebookEnabled) {
-    getAccessToken(user.id, 1, (err, fbAccessToken) => {
+    getAccessToken(user.id, fbMediumId, (err, fbAccessToken) => {
       if(err) return callback(true);
       getUserInfo(user.id, (err, userData) => {
         if(err) return callback(true);
