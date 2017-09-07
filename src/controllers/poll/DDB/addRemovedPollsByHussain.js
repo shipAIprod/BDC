@@ -50,7 +50,7 @@ function insertPollToPollTable(items) {
         ]})
           .then(poll => {
             if (poll && poll.isActive && !poll.isDeleted) {
-              insertDataIntoDDB(poll, {id: poll.userId}, (err) => {
+              insertDataIntoDDB(poll, {id: poll.userId}, true, (err) => {
                 if(err) {
                   console.log('error when inserting into ddb', err);
                 } else {
