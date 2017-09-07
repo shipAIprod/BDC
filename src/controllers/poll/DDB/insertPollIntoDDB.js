@@ -101,10 +101,14 @@ let insertData = (poll, user, makePollActive, callback) => {
         if(err) return callback(true);
         insertPollDataIntoDDB(poll, userData, fbAccessToken, (err) => {
           if(err) return callback(true);
-          makePollActive && insertPollIdsIntoDDB(poll, (err) => {
-            if(err) return callback(true);
+          if (makePollActive) {
+            insertPollIdsIntoDDB(poll, (err) => {
+              if(err) return callback(true);
+              callback();
+            });
+          } else {
             callback();
-          });
+          }
         });
       });
     });
@@ -113,10 +117,14 @@ let insertData = (poll, user, makePollActive, callback) => {
       if(err) return callback(true);
       insertPollDataIntoDDB(poll, userData, '', (err) => {
         if(err) return callback(true);
-        makePollActive && insertPollIdsIntoDDB(poll, (err) => {
-          if(err) return callback(true);
+        if (makePollActive) {
+          insertPollIdsIntoDDB(poll, (err) => {
+            if(err) return callback(true);
+            callback();
+          });
+        } else {
           callback();
-        });
+        }
       });
     });
   }
