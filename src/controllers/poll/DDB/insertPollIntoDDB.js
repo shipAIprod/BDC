@@ -6,7 +6,7 @@ import getAccessToken from '../../user/getAccessToken';
  * @param poll - this should be full Poll object which includes PollSettings object and Question objects' list
  * which in their turn include Option objects' list
  */
-const fbId = 1;
+const fbMediumId = 1;
 let insertPollDataIntoDDB = (poll, user, fbAccessToken, callback) => {
   let params = {
     Item: {
@@ -21,10 +21,6 @@ let insertPollDataIntoDDB = (poll, user, fbAccessToken, callback) => {
       TW_ON: !!poll.poll_setting.twitterEnabled,
       FB_ON: !!poll.poll_setting.facebookEnabled,
       generalLimit: poll.poll_setting.generalLimit,
-      fbPage: poll.poll_setting.fbPage || '103275099759495',
-      fbPost: poll.poll_setting.fbPostId || '1679602335682525',
-      fbToken: fbAccessToken || 'ajksdjfs',
-      fbType: poll.poll_setting.fbPollingType || 'media',
       WEB_ON: !!poll.poll_setting.WEBVotingEnabled,
       SMS_ON: !!poll.poll_setting.smsEnabled,
       textReply: poll.poll_setting.textReply || 'Thank you for voting. Powered by swiftpolling.com',
@@ -37,6 +33,14 @@ let insertPollDataIntoDDB = (poll, user, fbAccessToken, callback) => {
     },
     TableName: 'poll'
   };
+
+  if(poll.poll_setting.facebookEnabled) {
+    params.Item.fbPage = poll.poll_setting.fbPage;
+    params.Item.fbPost= poll.poll_setting.fbPostId;
+    params.Item.fbToken= fbAccessToken ;
+    params.Item.fbType= poll.poll_setting.fbPollingType || 'media';
+  }
+
   let option;
   for (let index in poll.poll_questions[0].poll_options) {
     option = poll.poll_questions[0].poll_options[index];
@@ -95,7 +99,7 @@ let getUserInfo = (id, cb) => {
 
 let insertData = (poll, user, makePollActive, callback) => {
   if (!!poll.poll_setting.facebookEnabled) {
-    getAccessToken(user.id, fbId, (err, fbAccessToken) => {
+    getAccessToken(user.id, fbMediumId, (err, fbAccessToken) => {
       if(err) return callback(true);
       getUserInfo(user.id, (err, userData) => {
         if(err) return callback(true);
