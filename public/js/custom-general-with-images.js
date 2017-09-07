@@ -80,6 +80,7 @@ $(document).ready(function($) {
       'userCookie': userCookie,
       'userId': pollInfo.userId
     };
+    switchToResults();
     $.ajax({
       url: voteLink,
       type: method,
@@ -91,7 +92,6 @@ $(document).ready(function($) {
           alert('Please submit the captcha to proceed.');
           return;
         }*/
-        switchToResults();
       },
       error: switchToResults
     });

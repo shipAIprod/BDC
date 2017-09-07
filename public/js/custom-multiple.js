@@ -73,6 +73,7 @@ $(document).ready(function($) {
     var self = this,
       action = e.currentTarget.action,
       method = $(this).data('method');
+    switchToResults();
     $.ajax({
       url: voteLink,
       type: method,
@@ -85,7 +86,6 @@ $(document).ready(function($) {
         //     return;
         // }
         voteObj = null;
-        switchToResults();
       },
       error: switchToResults
     });
