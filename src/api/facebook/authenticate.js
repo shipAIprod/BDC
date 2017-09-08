@@ -38,7 +38,7 @@ function getNewToken (media_token, res) {
   }).then((resp) => {
     res.send({status: false, url});
   }).catch(err => {
-    console.log('Error when updating the database',err);
+    console.log('Error when updating the database', err);
     return res.status(400);
   });
 }
@@ -96,9 +96,12 @@ let confirm = (req, res) => {
             mediumToken.updateAttributes({
               token: respBody.access_token,
               expiryDate: now,
-            }).then(()=> {
+            }).then(() => {
               res.send({});
-            })
+            }).catch(err => {
+              console.log('error', err);
+              res.status(400).end();
+            });
           }
         });
       }
