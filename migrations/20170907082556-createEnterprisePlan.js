@@ -9,7 +9,7 @@ module.exports = {
       if (limit && limit.length) {
         let limitId = limit[0].id;
         queryInterface.bulkInsert('plan_limits',
-          [{planId : 12, limitId, value: 9999999, createdAt:new Date(),updatedAt:new Date()}]);
+          [{planId : 12, limitId, value: 999999999, createdAt:new Date(),updatedAt:new Date()}]);
       }
     });
   },
