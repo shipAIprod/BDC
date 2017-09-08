@@ -52,14 +52,14 @@ let getLastActivePoll = (accountName, clb) => {
 
 const getActivePollByAccountName = function(req, res, next) {
   if(typeof req.params.accountName !== 'string' || !req.params.accountName.trim().length) {
-    return res.status(404).end();
+    return res.status(304).end();
   }
   console.log('getActivePollByAccountName', req.params.accountName);
   getActivePollByAccount(req.params.accountName, (err, poll) => {
     if (err ||
         !poll.poll_setting.WEBVotingEnabled ||
         !poll.poll_setting.WEBTemplateName) {
-      return res.status(404).send('You either do not have an active poll, or your poll is not web-enabled.').end();
+      return res.status(200).send('You either do not have an active poll, or your poll is not web-enabled.').end();
     }
     res.json(poll);
   });
