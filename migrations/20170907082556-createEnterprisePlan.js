@@ -3,7 +3,7 @@
 module.exports = {
   up: function (queryInterface, Sequelize) {
     queryInterface.bulkInsert('plans',
-      [{ id: 12, name: 'enterprise',  price: 0, createdAt:new Date(),updatedAt:new Date()}]);
+      [{ id: 12, name: 'enterprise',  price: 1, createdAt:new Date(),updatedAt:new Date()}]);
 
     queryInterface.select('', 'limits', {where: {name: 'responses'}}).then(limit => {
       if (limit && limit.length) {
