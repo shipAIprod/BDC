@@ -12,7 +12,7 @@ export function activePollResultPage(req, res, next) {
     if (err ||
         !poll.poll_setting.WEBVotingEnabled ||
         !poll.poll_setting.WEBTemplateName) {
-      return res.status(404).send('You either do not have an active poll, or your poll is not web-enabled.').end();
+      return res.status(200).send('You either do not have an active poll, or your poll is not web-enabled.').end();
     }
 
     res.render(poll.poll_setting.WEBTemplateName, {
