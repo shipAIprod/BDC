@@ -291,10 +291,12 @@ let setDefaultTemplates = (req, res, next) => {
   .then((templates) => {
     let templatesInfo = [];
     for(let template of templates) {
-      templatesInfo.push({
-        userId: req.body.userId,
-        templateId: template.dataValues.templateId,
-      });
+      if (template.title !== 'generalActionnews') {
+        templatesInfo.push({
+          userId: req.body.userId,
+          templateId: template.templateId,
+        });
+      }
     }
     UserTemplate.bulkCreate(templatesInfo)
     .then(() => {
