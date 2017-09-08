@@ -105,8 +105,20 @@ let confirm = (req, res) => {
   });
 };
 
+function reset(req, res) {
+  const userId = req.user.id;
+  MediumToken.update({token: ''}, {where: {userId}}).then(data => {
+    if(data) {
+      res.send({});
+    } else {
+      res.status(400);
+    }
+  });
+}
+
 export default {
   getState: getState,
-  confirm: confirm
+  confirm: confirm,
+  reset: reset
 };
 

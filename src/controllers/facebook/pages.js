@@ -14,7 +14,6 @@ let getFBPpages = (userId, callback) => {
 
         request(url, (error, response, body) => {
           let respBody = response && response.body && JSON.parse(response.body);
-          console.log('respBoody', respBody);
 
           if (respBody && respBody.data && respBody.data.length) {
             let item, result = [];

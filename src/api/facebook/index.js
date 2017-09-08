@@ -8,6 +8,7 @@ const router = express.Router();
 
 router.get('/authState', authentication.getState);
 router.get('/confirm', authentication.confirm);
+router.put('/reset', authentication.reset);
 
 router.get('/pages', (req, res) => {
   pages.get(req.user.id, result => {
