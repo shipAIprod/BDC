@@ -1,6 +1,7 @@
 var initAnim = false,
   showingResults = false,
-  requestId;
+  requestId,
+  haveStoryLinkElement = false;
 
 $(document).ready(function($) {
   var optionId;
@@ -9,7 +10,7 @@ $(document).ready(function($) {
 
   //-- Preloader
   var canvas = $(".preloader .line")[0],
-      context = canvas.getContext("2d");
+    context = canvas.getContext("2d");
 
   context.beginPath();
   context.arc(280, 280, 260, Math.PI * 1.5, Math.PI * 1.6);
@@ -37,7 +38,9 @@ $(document).ready(function($) {
       $('.preloader').fadeOut(800, function() {
         if (!pollInfo || !pollInfo.poll_setting.WEBVotingEnabled || !pollInfo.isActive) {
           $('body').removeClass('start').addClass('show-results voting-disabled');
-          $('.question p').text(pollInfo.poll_questions[0].question).show();
+          if (pollInfo && pollInfo.poll_questions && pollInfo.poll_questions.length) {
+            $('.question p').text(pollInfo.poll_questions[0].question).show();
+          }
         } else {
           $('.overlay-chart .head .question p').hide();
           $('body').removeClass('show-results voting-disabled').addClass('start');
@@ -139,10 +142,12 @@ $(document).ready(function($) {
   }
 
   function refreshPoll(data) {
-    if (data.id === requestId) {
-      updatePoll(data);
-    } else {
+    if (data.id !== requestId ||
+        data.poll_questions[0].poll_options.length !== $('.list-resultbars .result-item').length ||
+        haveStoryLinkSettings(data) !== haveStoryLinkElement) {
       init(data);
+    } else {
+      updatePoll(data);
     }
     updateVotes();
   }
@@ -219,7 +224,8 @@ $(document).ready(function($) {
     $('.question p').text(data.poll_questions[0].question);
     $('.list-resultbars').empty();
     $('.list-votesx').empty();
-    $('.story-link').remove();
+    $('.foot').remove();
+    haveStoryLinkElement = false;
 
     if (!data.poll_setting.WEBVotingEnabled || !data.isActive) {
       $('body').removeClass('start').addClass('show-results voting-disabled');
@@ -250,10 +256,9 @@ $(document).ready(function($) {
       $('.list-resultbars').append($row);
     }
 
-    if (typeof data.poll_setting.WEBStoryLinkText === 'string' && data.poll_setting.WEBStoryLinkText.length &&
-      typeof data.poll_setting.WEBStoryLinkURL === 'string' && data.poll_setting.WEBStoryLinkURL.length) {
+    if (haveStoryLinkSettings(data)) {
       var storyURL = data.poll_setting.WEBStoryLinkURL,
-      storyImageURL = '';
+        storyImageURL = '';
 
       if (!data.poll_setting.WEBStoryLinkURL.startsWith('http')) {
         storyURL = 'http://' + data.poll_setting.WEBStoryLinkURL;
@@ -283,6 +288,7 @@ $(document).ready(function($) {
         '</div>' +
         '</div>';
       $('.overlay-chart').append(footer);
+      haveStoryLinkElement = true;
       if (storyImageURL.length) {
         $('.overlay-chart').find('.ctaitem-img').css('background-image', 'url(' + storyImageURL + ')');
       }
@@ -293,12 +299,18 @@ $(document).ready(function($) {
     backgroundUpdate();
   }
 
+  function haveStoryLinkSettings(data) {
+    return typeof data.poll_setting.WEBStoryLinkText === 'string' && data.poll_setting.WEBStoryLinkText.length > 0 &&
+           typeof data.poll_setting.WEBStoryLinkURL === 'string' && data.poll_setting.WEBStoryLinkURL.length > 0;
+  }
+
   function updatePoll(data) {
     requestId = data.id;
     var i = 0;
     $('.preloader h2').text(data.poll_questions[0].question);
     $('.question p').text(data.poll_questions[0].question);
     $('.list-resultbars .result-item').each(function() {
+      if (!data.poll_questions[0].poll_options[i]) return;
       var option = data.poll_questions[0].poll_options[i++];
       //if (option.WEBVotingEnabled === '1') {
       $(this).find('.name').text(option.optionText);
@@ -308,9 +320,27 @@ $(document).ready(function($) {
     });
     i = 0;
     $('.list-votesx .poll-item').each(function() {
-      $(this).find('a span').text(data.poll_questions[0].poll_options[i].optionText);
+      if (!data.poll_questions[0].poll_options[i]) return;
       $(this).find('a span').text(data.poll_questions[0].poll_options[i++].optionText);
     });
+
+    // Story Link
+    if(haveStoryLinkSettings(data)) {
+      var storyURL = data.poll_setting.WEBStoryLinkURL,
+          storyImageURL = '';
+
+      if (!data.poll_setting.WEBStoryLinkURL.startsWith('http')) {
+        storyURL = 'http://' + data.poll_setting.WEBStoryLinkURL;
+      }
+      if (typeof data.poll_setting.WEBStoryLinkImage === 'string' && data.poll_setting.WEBStoryLinkImage.length) {
+        storyImageURL = data.poll_setting.WEBStoryLinkImage;
+      }
+      $('.foot .btn-ctaitem').attr('href', storyURL);
+      $('.foot .ctaitem-copy p').text(data.poll_setting.WEBStoryLinkText);
+      if (storyImageURL.length) {
+        $('.foot .ctaitem-img').css('background-image', 'url(' + storyImageURL + ')');
+      }
+    }
   }
 
   /*function showHideCaptcha() {

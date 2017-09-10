@@ -2,6 +2,7 @@ var isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
 
 function backgroundUpdate() {
   var backgroundBasePath = 'https://s3.amazonaws.com/ballot-web-backgrounds';
+  if(!pollInfo || !pollInfo.poll_setting) return;
   switch(pollInfo.poll_setting.WEBBackgroundName) {
     case 'Generic Grid Dark':
     $('.bg').css({'background-image': 'url(' + backgroundBasePath + '/9f82113b31d8f431b9dc3c7f6e177fa557d782b65a39d2.57211847.jpg)'});
@@ -17,6 +18,9 @@ function backgroundUpdate() {
     break;
     case 'Generic Bubbles':
     $('.bg').css({'background-image': 'url(' + backgroundBasePath + '/06d2b5781dd2ca45827ddb72179499a857d87467afea67.76777328.jpg)'});
+    break;
+    default:
+    $('.bg').css({'background-image': 'url(' + backgroundBasePath + '/9f82113b31d8f431b9dc3c7f6e177fa557d782b65a39d2.57211847.jpg)'});
     break;
   }
 }
