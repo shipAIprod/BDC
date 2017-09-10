@@ -54,7 +54,7 @@ const getActivePollByAccountName = function(req, res, next) {
   if(typeof req.params.accountName !== 'string' || !req.params.accountName.trim().length) {
     return res.status(404).end();
   }
-  console.log('getActivePollByAccountName', req.params.accountName);
+
   getActivePollByAccount(req.params.accountName, (err, poll) => {
     if (err ||
         !poll.poll_setting.WEBVotingEnabled ||
