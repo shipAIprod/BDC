@@ -18,6 +18,42 @@ function backgroundUpdate() {
     case 'Generic Bubbles':
     $('.bg').css({'background-image': 'url(' + backgroundBasePath + '/06d2b5781dd2ca45827ddb72179499a857d87467afea67.76777328.jpg)'});
     break;
+    case 'Politics White House':
+    $('.bg').css({'background-image': 'url(' + backgroundBasePath + '/06bb61d310a82135b77828e193018b5657d7837be165f3.11169676.jpg)'});
+    break;
+    case 'Politics Squares':
+    $('.bg').css({'background-image': 'url(' + backgroundBasePath + '/0beb5117d4b3ec427c65c2197ea6896c57d7834575b222.35783529.jpg)'});
+    break;
+    case 'Sports Light':
+    $('.bg').css({'background-image': 'url(' + backgroundBasePath + '/a53a8dcc628c8626af5be143af249e0257d7839eb263c2.01988519.jpg)'});
+    break;
+    case 'Sports Dark':
+    $('.bg').css({'background-image': 'url(' + backgroundBasePath + '/32331df20d3a66f27a3c0e066ff0528b57d783b3869bf2.53596009.jpg)'});
+    break;
+    case 'American Flag Light':
+    $('.bg').css({'background-image': 'url(' + backgroundBasePath + '/ff0b0338fd2d69988bb220da51242e3757d8dbcd484e08.53802273.jpg)'});
+    break;
+    case 'American Flag Dark':
+    $('.bg').css({'background-image': 'url(' + backgroundBasePath + '/1f50c872d990581ba1f1fa892fb25dfd581004776629d1.84493745.png)'});
+    break;
+    case 'Blue NBC':
+    $('.bg').css({'background-image': 'url(' + backgroundBasePath + '/21b81cc97bcc85d53d9d662c48c28c83581004d8774799.85953842.jpg)'});
+    break;
+    case 'Red Aurora':
+    $('.bg').css({'background-image': 'url(' + backgroundBasePath + '/60f7b2969aa4bbc8c8b6caf13e50381158f7e32098d3f3.67961280.jpg)'});
+    break;
+    case 'Parchment':
+    $('.bg').css({'background-image': 'url(' + backgroundBasePath + '/eafcb99dba88d2627807e51dd9d810df59491943569de7.68191425.png)'});
+    break;
+    case 'Dark Blue':
+    $('.bg').css({'background-image': 'url(' + backgroundBasePath + '/5e9b11322a44ce694947e379489d775959499c9860d0f8.70112452.png)'});
+    break;
+    case 'High School Football':
+    $('.bg').css({'background-image': 'url(' + backgroundBasePath + '/HTV_HCF_bckgrnd.jpg)'});
+    break;
+    case 'Big Game':
+    $('.bg').css({'background-image': 'url(' + backgroundBasePath + '/362533d78b7e04121aaad5537395b42b599f4329ca5fe7.98159729.jpg)'});
+    break;
   }
 }
 
