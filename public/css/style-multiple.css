@@ -2327,7 +2327,7 @@ img.logo[src*=http] {
 }
 
 .icon-arrow:before {
-  content: "\e901";
+  content: "\e904";
 }
 
 .icon-arrow-alt:before {
