@@ -114,8 +114,8 @@ $(document).ready(function($) {
   setInterval(function() {
     $.get(activePollLink, function(data) {
       pollInfo = data;
-      if (!pollInfo || !pollInfo.isActive) {
-        if (!pollInfo || (pollInfo.poll_setting && pollInfo.poll_setting.WEBOnPollClosing !== 'result')) {
+      if (!pollInfo || !pollInfo.isActive || !pollInfo.poll_questions.length) {
+        if (!pollInfo || !pollInfo.poll_questions.length || (pollInfo.poll_setting && pollInfo.poll_setting.WEBOnPollClosing !== 'result')) {
           showNoActivePoll();
         } else {
           refreshPoll(pollInfo);
@@ -235,7 +235,7 @@ $(document).ready(function($) {
       $('body').removeClass('show-results results-only voting-disabled').addClass('start');
     }
 
-    var row = {},
+    var row = null,
       imageBasePath = 'https://s3.amazonaws.com/ballot-upload/';
     var pollOptions = data.poll_questions[0].poll_options;
     for (i = 0; i < pollOptions.length; ++i) {

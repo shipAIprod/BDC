@@ -108,8 +108,8 @@ $(document).ready(function($) {
   setInterval(function() {
     $.get(activePollLink, function(data) {
       pollInfo = data;
-      if (!pollInfo || !pollInfo.isActive) {
-        if (!pollInfo || (pollInfo.poll_setting && pollInfo.poll_setting.WEBOnPollClosing !== 'result')) {
+      if (!pollInfo || !pollInfo.isActive || !pollInfo.poll_questions.length) {
+        if (!pollInfo || !pollInfo.poll_questions.length || (pollInfo.poll_setting && pollInfo.poll_setting.WEBOnPollClosing !== 'result')) {
           showNoActivePoll();
         } else {
           refreshPoll(pollInfo);
@@ -230,7 +230,7 @@ $(document).ready(function($) {
     }
 
     var pollOptions = data.poll_questions[0].poll_options,
-        $row = {};
+        $row = null;
     for (i = 0; i < pollOptions.length; ++i) {
       $row = $('.templates .poll-item').clone();
       $row.find('a').attr('data-id', pollOptions[i].id).text(pollOptions[i].optionText);
