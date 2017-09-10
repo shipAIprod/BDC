@@ -906,7 +906,7 @@ img.logo[src*=http] {
 }
 
 .btn-ctaitem:after {
-    content: "\e904";
+    content: "\e901";
     font-family: "icomoon";
     position: absolute;
     right: 8px;
@@ -2327,7 +2327,7 @@ img.logo[src*=http] {
 }
 
 .icon-arrow:before {
-  content: "\e904";
+  content: "\e901";
 }
 
 .icon-arrow-alt:before {
