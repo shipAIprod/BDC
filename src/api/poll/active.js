@@ -12,7 +12,7 @@ const getActivePollByAccount = (accountName, clb) => {
     where: {accountName},
     include: [{
       model: Poll,
-      where: {isActive: true},
+      where: {isActive: true, isDeleted: false},
       include: [
         {model: PollQuestion, include: PollOption},
         PollSettings,
@@ -38,7 +38,7 @@ let getLastActivePoll = (accountName, clb) => {
   .then((user) => {
     Poll.findAll({order: [['stopDate', 'DESC']],
       limit: 1,
-      where: {isActive: false, userId: user.id},
+      where: {isActive: false, userId: user.id, isDeleted: false},
       include: [
         {model: PollQuestion, include: PollOption},
         PollSettings,
@@ -54,12 +54,12 @@ const getActivePollByAccountName = function(req, res, next) {
   if(typeof req.params.accountName !== 'string' || !req.params.accountName.trim().length) {
     return res.status(404).end();
   }
-  console.log('getActivePollByAccountName', req.params.accountName);
+
   getActivePollByAccount(req.params.accountName, (err, poll) => {
     if (err ||
         !poll.poll_setting.WEBVotingEnabled ||
         !poll.poll_setting.WEBTemplateName) {
-      return res.status(503).send('You either do not have an active poll, or your poll is not web-enabled.').end();
+      poll = null;
     }
     res.json(poll);
   });

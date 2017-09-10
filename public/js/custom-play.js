@@ -4,10 +4,10 @@ if (!tokens) {
   tokens = {};
   localStorage.setItem('playPollHashs', JSON.stringify(tokens));
 } else {
-    tokens = JSON.parse(tokens);
+  tokens = JSON.parse(tokens);
 }
 
-if (!tokens[pollInfo.id]) {
+if (pollInfo && !tokens[pollInfo.id]) {
   token = localStorage.getItem('token');
   $.ajax({
     url: apiPath + 'api/v1/registration/getPollHash',
@@ -16,14 +16,14 @@ if (!tokens[pollInfo.id]) {
     },
     dataType: 'json',
     contentType: 'application/json; charset=utf-8',
-    success: function(data){
+    success: function(data) {
       if (data && data.generatedToken) {
         tokens[pollInfo.id] = data.generatedToken;
         localStorage.setItem('playPollHashs', JSON.stringify(tokens));
       }
       // console.log('hash data ', data);
     },
-    error: function (error) {
+    error: function(error) {
       console.log(error);
     },
     type: 'GET',
