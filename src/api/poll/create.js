@@ -58,8 +58,7 @@ let insertIntoRDS = (req, res, next) => {
       createPoll.insertPollQuestion(req.body, questionId => {
         req.body.questionId = questionId;
 
-        let options = createPoll.collectOptionsDataToInsert(req.body);
-        createPoll.bulkInsertOptions(options, result => {
+        createPoll.bulkInsertOptions(req.body, result => {
           if (!result) {
             console.log('failed to insert options');
           }

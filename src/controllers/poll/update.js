@@ -100,13 +100,12 @@ const updateOptions = (data, clb) => {
 
   const addOptions = (data, existingOptions, clb) => {
     let optionsToAdd = data.options.slice(existingOptions.length);
-    let options = createPoll.collectOptionsDataToInsert({
+    createPoll.bulkInsertOptions({
       options: optionsToAdd,
       questionId: data.questionId
-    });
-    createPoll.bulkInsertOptions(options, result => {
+    }, result => {
       if (!result) {
-        console.log('failed to insert options');
+        typeof clb === 'function' && clb(new Error('failed to insert options'));
       } else {
         replaceOptions(clb);
       }

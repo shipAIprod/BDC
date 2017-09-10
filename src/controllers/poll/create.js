@@ -82,10 +82,9 @@ const insertPollOption = (data, option, callback) => {
 let collectOptionsDataToInsert = (data) => {
   let options = [];
   let option;
-  let questionId;
+  const questionId = data.questionId;
   for (let i = 0; i < data.options.length; i++) {
     option = data.options[i];
-    questionId = data.questionId;
     options.push({
       questionId,
       optionText: option.text,
@@ -99,7 +98,8 @@ let collectOptionsDataToInsert = (data) => {
 };
 
 const bulkInsertOptions = (data, clb) => {
-  PollOption.bulkCreate(data)
+  let options = collectOptionsDataToInsert(data);
+  PollOption.bulkCreate(options)
   .then((data) => {
     typeof clb === 'function' && clb(data);
   }).catch(err => {
