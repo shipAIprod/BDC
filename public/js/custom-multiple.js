@@ -109,7 +109,7 @@ $(document).ready(function($) {
     $.get(activePollLink, function(data) {
       pollInfo = data;
       if (!pollInfo || !pollInfo.isActive) {
-        if (!pollInfo || (pollInfo.poll_setting && pollInfo.poll_setting.WEBOnPollClosing === 'tuned')) {
+        if (!pollInfo || (pollInfo.poll_setting && pollInfo.poll_setting.WEBOnPollClosing !== 'result')) {
           showNoActivePoll();
         } else {
           refreshPoll(pollInfo);
