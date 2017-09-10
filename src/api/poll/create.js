@@ -57,21 +57,14 @@ let insertIntoRDS = (req, res, next) => {
     createPoll.insertPollSettings(req.body, () => {
       createPoll.insertPollQuestion(req.body, questionId => {
         req.body.questionId = questionId;
-        let option;
-        let counter = req.body.options.length;
-        for (let i = 0; i < req.body.options.length; i++) {
-          option = req.body.options[i];
-          (option => {
-            createPoll.insertPollOption(req.body, option, optionId => {
-              option.id = optionId;
-              option.questionId = questionId;
-              counter--;
-              if (counter === 0) {
-                next();
-              }
-            })
-          })(option);
-        }
+
+        let options = createPoll.collectOptionsDataToInsert(req.body);
+        createPoll.bulkInsertOptions(options, result => {
+          if (!result) {
+            console.log('failed to insert options');
+          }
+          next();
+        });
       });
     });
   });
@@ -104,6 +97,6 @@ let insertIntoDDB = (req, res) => {
 export default {
   insertIntoDDB,
   createPoll: function() {
-  return [responseController.checkResponseLimit(), checkIfActivePollExist, createPollInMedias, insertIntoRDS, insertIntoDDB];
+    return [responseController.checkResponseLimit(), checkIfActivePollExist, createPollInMedias, insertIntoRDS, insertIntoDDB];
   },
 };

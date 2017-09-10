@@ -78,9 +78,40 @@ const insertPollOption = (data, option, callback) => {
   });
 };
 
+
+let collectOptionsDataToInsert = (data) => {
+  let options = [];
+  let option;
+  let questionId;
+  for (let i = 0; i < data.options.length; i++) {
+    option = data.options[i];
+    questionId = data.questionId;
+    options.push({
+      questionId,
+      optionText: option.text,
+      optionImage: option.optionImage,
+      userOptionId: 321, // TODO: Generalize
+      isDeleted: false,
+      order: 2,
+    });
+  }
+  return options;
+};
+
+const bulkInsertOptions = (data, clb) => {
+  PollOption.bulkCreate(data)
+  .then((data) => {
+    typeof clb === 'function' && clb(data);
+  }).catch(err => {
+    typeof clb === 'function' && clb(null);
+  });
+};
+
 export default {
   insertPoll,
   insertPollQuestion,
   insertPollSettings,
   insertPollOption,
+  bulkInsertOptions,
+  collectOptionsDataToInsert
 };

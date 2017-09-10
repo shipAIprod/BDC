@@ -98,15 +98,19 @@ const updateOptions = (data, clb) => {
     });
   };
 
-  const addOptions = (data, options, clb) => {
-    let counter = 0;
-    for (let i = options.length; i < data.options.length; i++) {
-      createPoll.insertPollOption(data, data.options[i], optionId => {
-        if (++counter === data.options.length - options.length) {
-          replaceOptions(clb);
-        }
-      });
-    }
+  const addOptions = (data, existingOptions, clb) => {
+    let optionsToAdd = data.options.slice(existingOptions.length);
+    let options = createPoll.collectOptionsDataToInsert({
+      options: optionsToAdd,
+      questionId: data.questionId
+    });
+    createPoll.bulkInsertOptions(options, result => {
+      if (!result) {
+        console.log('failed to insert options');
+      } else {
+        replaceOptions(clb);
+      }
+    });
   };
 
   const removeOptions = (data, clb) => {
