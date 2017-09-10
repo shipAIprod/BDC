@@ -60,9 +60,10 @@ let insertIntoRDS = (req, res, next) => {
 
         createPoll.bulkInsertOptions(req.body, result => {
           if (!result) {
-            console.log('failed to insert options');
+            return res.status(400).json({ error: 'failed to insert options'});
+          } else {
+            next();
           }
-          next();
         });
       });
     });
