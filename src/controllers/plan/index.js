@@ -20,7 +20,7 @@ let getPlanById = (planId, successClb, errorClb) => {
 };
 
 let getPlans = (successClb, errorClb) => {
-  Plan.findAll({where: {id: {$and: [{$ne: 8}, {$ne: 12}]}},
+  Plan.findAll({where: {internalId: {$and: [{$ne: 'web_only'}, {$ne: 'enterprise'}]}},
   include: [{model: PlanLimit, include: Limit},
     {model: PlanFeature, include: Feature}],
     order: [['price', 'ASC'],]})
