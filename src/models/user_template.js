@@ -1,5 +1,5 @@
 import Sequelize from 'sequelize';
-import database from '../lib/database.js'
+import database from '../lib/database.js';
 
 let UserTemplate = database.define('user_template', {
   id: {

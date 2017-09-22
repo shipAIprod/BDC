@@ -1,4 +1,5 @@
 import User from '../../../models/user';
+import View from '../../../models/view';
 import connection from '../../../modules/DDBConnection';
 import getAccessToken from '../../user/getAccessToken';
 /**
@@ -7,7 +8,7 @@ import getAccessToken from '../../user/getAccessToken';
  * which in their turn include Option objects' list
  */
 const fbMediumId = 1;
-let insertPollDataIntoDDB = (poll, user, fbAccessToken, callback) => {
+let insertPollDataIntoDDB = (poll, user, callback) => {
   let params = {
     Item: {
       pollId: poll.id,
@@ -37,7 +38,7 @@ let insertPollDataIntoDDB = (poll, user, fbAccessToken, callback) => {
   if(poll.poll_setting.facebookEnabled) {
     params.Item.fbPage = poll.poll_setting.fbPage;
     params.Item.fbPost= poll.poll_setting.fbPostId;
-    params.Item.fbToken= fbAccessToken ;
+    params.Item.fbToken= user.fbAccessToken;
     params.Item.fbType= poll.poll_setting.fbPollingType || 'media';
   }
 
@@ -51,13 +52,63 @@ let insertPollDataIntoDDB = (poll, user, fbAccessToken, callback) => {
     });
   }
 
-  console.log(params);
+  console.log('insertPollDataIntoDDB', params);
   connection.put(params, (err, data) => {
     if (err || !data) {
       console.log("error in putting data into Poll table", err);
       return callback(true);
     }
     callback(false);
+  });
+
+};
+
+let insertWebPollIntoDDB = (poll, userData, makePollActive, callback) => {
+  const params = {
+    Item: {
+      "pollId": +poll.id,
+      "userId": +userData.id,
+      "playEndpoint": `${userData.views[0].type}/${userData.accountName}/${userData.views[0].name}`,
+      "questions": [],
+      "isActive": !!makePollActive,
+      "templateName": poll.poll_setting.WEBTemplateName || 'general',
+      "templateType": poll.poll_setting.WEBTemplateType || 'list',
+      "backgroundName": poll.poll_setting.WEBBackgroundName || 'Generic Waves',
+      "onPollClosing": poll.poll_setting.WEBOnPollClosing || 'tuned',
+      "votingEnabled": poll.poll_setting.WEBVotingWidget || true,
+      "storyLinkURL": poll.poll_setting.WEBStoryLinkURL || false,
+      "storyLinkText": poll.poll_setting.WEBStoryLinkText || false,
+      "storyLinkImage": poll.poll_setting.WEBStoryLinkImage || false,
+      "resultsPageText": poll.poll_setting.WEBResultPageText || false,
+      "scheduled": !!poll.poll_setting.scheduled,
+    },
+    "TableName": 'web-poll'
+  };
+
+  poll.poll_questions.forEach((rawQuestionData) => {
+    let questionData = {
+      text: rawQuestionData.question,
+      id: +rawQuestionData.id,
+      order: +rawQuestionData.order || 1,
+      options: []
+    };
+    rawQuestionData.poll_options.forEach((rawOptionData) => {
+      questionData.options.push({
+        text: rawOptionData.optionText,
+        image: rawOptionData.optionImage || false,
+        id: +rawOptionData.id,
+        order: +rawOptionData.order
+      });
+    });
+    params.Item.questions.push(questionData);
+  });
+
+  console.log('insertWebPollIntoDDB', params);
+  connection.put(params, (err, data) => {
+    if (err) {
+      return callback(err);
+    }
+    callback();
   });
 
 };
@@ -86,6 +137,12 @@ let insertPollIdsIntoDDB = (poll, callback) => {
 let getUserInfo = (id, cb) => {
   User.findOne({
     where: {id: id},
+    include: [{
+      model: View,
+      where: {
+        isDeleted: false
+      }
+    }]
   }).then(user => {
     if (user) {
       cb(false, user);
@@ -97,40 +154,46 @@ let getUserInfo = (id, cb) => {
   });
 };
 
-let insertData = (poll, user, makePollActive, callback) => {
-  if (!!poll.poll_setting.facebookEnabled) {
-    getAccessToken(user.id, fbMediumId, (err, fbAccessToken) => {
+let putPollDataIntoDDB = (poll, userData, makePollActive, callback) => {
+  if (makePollActive) {
+    insertPollDataIntoDDB(poll, userData, (err) => {
       if(err) return callback(true);
-      getUserInfo(user.id, (err, userData) => {
+      insertPollIdsIntoDDB(poll, (err) => {
         if(err) return callback(true);
-        if (makePollActive) {
-          insertPollDataIntoDDB(poll, userData, fbAccessToken, (err) => {
-            if(err) return callback(true);
-            insertPollIdsIntoDDB(poll, (err) => {
-              if(err) return callback(true);
-              callback();
-            });
-          });
-        } else {
-          callback();
-        }
+        callback();
       });
     });
   } else {
-    getUserInfo(user.id, (err, userData) => {
+    callback();
+  }
+};
+
+let putPollData = (poll, user, makePollActive, callback) => {
+  getUserInfo(user.id, (err, userData) => {
+    if(err) return callback(true);
+    if(!!poll.poll_setting.WEBVotingEnabled) {
+      return insertWebPollIntoDDB(poll, userData, makePollActive, (err) => {
+        if(err) {
+          console.log('Failed to insert into web-poll', err);
+          return callback(true);
+        }
+        putPollDataIntoDDB(poll, userData, makePollActive, callback);
+      });
+    }
+    putPollDataIntoDDB(poll, userData, makePollActive, callback);
+  });
+};
+
+let insertData = (poll, user, makePollActive, callback) => {
+  user.fbAccessToken = '';
+  if (!!poll.poll_setting.facebookEnabled) {
+    getAccessToken(user.id, fbMediumId, (err, fbAccessToken) => {
       if(err) return callback(true);
-      if (makePollActive) {
-        insertPollDataIntoDDB(poll, userData, '', (err) => {
-          if(err) return callback(true);
-          insertPollIdsIntoDDB(poll, (err) => {
-            if(err) return callback(true);
-            callback();
-          });
-        });
-      } else {
-        callback();
-      }
+      user.fbAccessToken = fbAccessToken;
+      putPollData(poll, user, makePollActive, callback);
     });
+  } else {
+    putPollData(poll, user, makePollActive, callback);
   }
 };
 
