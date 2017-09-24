@@ -16,10 +16,11 @@ let checkIfActivePollExist = (req, res, next) => {
   getPoll.getActive(userId, poll => {
     if (poll) {
       update.updateByKeyValues(poll.id, userId, ['isActive'], [false], () => {
-          removePollDDB(poll.id, () => {
+          removePollDDB(poll.id, (err) => {
+            if(err) {
+              return res.status(400).json({ error: 'data was not removed from DDB'});
+            }
             next();
-          }, () => {
-            return res.status(400).json({ error: 'data was not removed from DDB'});
           });
         }, (error) => {
           return res.status(400).json({ error});
