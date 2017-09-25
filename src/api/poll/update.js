@@ -37,7 +37,7 @@ const stop = (req, res) => {
       }, () => {
         return res.status(404).json({ error: 'Poll does not exist'});
       });
-      removePollDDB(pollId, (err) => {
+      removePollDDB(pollId, false, (err) => {
         if(err) {
           return res.status(400).json({ error: 'data was not removed from DDB'});
         }
@@ -77,7 +77,7 @@ const remove = (req, res) => {
 
   update.updateByKeyValues(pollId, userId, ['isDeleted', 'isActive'], [true, false],
     () => {
-      removePollDDB(pollId, (err) => {
+      removePollDDB(pollId, true, (err) => {
         if(err) {
           return res.status(400).json({ error: 'data was not removed from DDB'});
         }
@@ -131,7 +131,7 @@ const activate = (req, res) => {
       if (poll) {
         update.updateByKeyValues(poll.id, userId, ['isActive'], [false],
           () => {
-            removePollDDB(poll.id, (err) => {
+            removePollDDB(poll.id, false, (err) => {
               if(err) {
                 return res.status(400).json({ error: 'data was not removed from DDB'});
               }

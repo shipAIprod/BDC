@@ -58,13 +58,13 @@ function insertPollToPollTable(items) {
                 }
               });
             } else {
-              removePollFromDDB(item.pollId,
-                () => {
-                  console.log('removed the poll from pollId', item.pollId);
-                },
-                () => {
-                  console.log('error when removing the poll', item.pollId);
-                });
+              removePollFromDDB(item.pollId, false, (err) => {
+                if(err) {
+                  console.log('Failed to removePollFromDDB');
+                  return;
+                }
+                console.log('removed the poll from pollId', item.pollId);
+              });
             }
             console.log('no poll wsa found with the id', item.pollId);
 

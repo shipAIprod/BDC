@@ -63,56 +63,101 @@ let insertPollDataIntoDDB = (poll, user, callback) => {
 
 };
 
-let insertWebPollIntoDDB = (poll, userData, makePollActive, callback) => {
-  const params = {
-    Item: {
-      "pollId": +poll.id,
-      "userId": +userData.id,
-      "playEndpoint": `${userData.views[0].type}/${userData.accountName}/${userData.views[0].name}`,
-      "questions": [],
-      "isActive": !!makePollActive,
-      "templateName": poll.poll_setting.WEBTemplateName || 'general',
-      "templateType": poll.poll_setting.WEBTemplateType || 'list',
-      "backgroundName": poll.poll_setting.WEBBackgroundName || 'Generic Waves',
-      "onPollClosing": poll.poll_setting.WEBOnPollClosing || 'tuned',
-      "votingEnabled": poll.poll_setting.WEBVotingWidget || true,
-      "storyLinkURL": poll.poll_setting.WEBStoryLinkURL || false,
-      "storyLinkText": poll.poll_setting.WEBStoryLinkText || false,
-      "storyLinkImage": poll.poll_setting.WEBStoryLinkImage || false,
-      "resultsPageText": poll.poll_setting.WEBResultPageText || false,
-      "scheduled": !!poll.poll_setting.scheduled,
-      "scheduledStart": poll.poll_setting.scheduledStart || false,
-      "scheduledStop": poll.poll_setting.scheduledStop || false,
+let clearPriorWebPollEndpointSettings = (playEndpoint, callback) => {
+  console.log('clearPriorWebPollEndpointSettings', playEndpoint);
+  let params = {
+    TableName: "web-poll",
+    KeyConditionExpression: "playEndpoint = :playEndpoint",
+    IndexName: "play-endpoint",
+    ExpressionAttributeValues: {
+      ":playEndpoint": playEndpoint
     },
-    "TableName": 'web-poll'
   };
 
-  poll.poll_questions.forEach((rawQuestionData) => {
-    let questionData = {
-      text: rawQuestionData.question,
-      id: +rawQuestionData.id,
-      order: +rawQuestionData.order || 1,
-      options: []
-    };
-    rawQuestionData.poll_options.forEach((rawOptionData) => {
-      questionData.options.push({
-        text: rawOptionData.optionText,
-        image: rawOptionData.optionImage || false,
-        id: +rawOptionData.id,
-        order: +rawOptionData.order
-      });
-    });
-    params.Item.questions.push(questionData);
-  });
-
-  console.log('insertWebPollIntoDDB', params);
-  connection.put(params, (err, data) => {
+  connection.query(params, function(err, data) {
+    console.log('clearPriorWebPollEndpointSettings', err, data);
     if (err) {
       return callback(err);
+    } else if (!data || !data.Items || !data.Items.length ||
+        !data.Items[0].pollId) {
+      return callback(false);
     }
-    callback();
+    params = {
+      TableName: "web-poll",
+      Key: {
+        "pollId": +data.Items[0].pollId
+      },
+      UpdateExpression: "set playEndpoint = :newVal",
+      ExpressionAttributeValues: {
+        ':newVal': "null",
+      },
+      ReturnValues: "UPDATED_NEW"
+    };
+    connection.update(params, function(err, data) {
+      console.log('clearPriorWebPollEndpointSettings', err, data);
+      if (err) {
+        return callback(err);
+      }
+      callback(false);
+    });
   });
+};
 
+let insertWebPollIntoDDB = (poll, userData, makePollActive, callback) => {
+  const playEndpoint = `${userData.views[0].type}/${userData.accountName}/${userData.views[0].name}`;
+  clearPriorWebPollEndpointSettings(playEndpoint, (err) => {
+    if(err) {
+      return callback(true);
+    }
+    const params = {
+      Item: {
+        "pollId": +poll.id,
+        "userId": +userData.id,
+        "playEndpoint": playEndpoint,
+        "questions": [],
+        "isActive": !!makePollActive,
+        "templateName": poll.poll_setting.WEBTemplateName || 'general',
+        "templateType": poll.poll_setting.WEBTemplateType || 'list',
+        "backgroundName": poll.poll_setting.WEBBackgroundName || 'Generic Waves',
+        "onPollClosing": poll.poll_setting.WEBOnPollClosing || 'tuned',
+        "votingEnabled": poll.poll_setting.WEBVotingWidget || true,
+        "storyLinkURL": poll.poll_setting.WEBStoryLinkURL || false,
+        "storyLinkText": poll.poll_setting.WEBStoryLinkText || false,
+        "storyLinkImage": poll.poll_setting.WEBStoryLinkImage || false,
+        "resultsPageText": poll.poll_setting.WEBResultPageText || false,
+        "scheduled": !!poll.poll_setting.scheduled,
+        "scheduledStart": poll.poll_setting.scheduledStart || false,
+        "scheduledStop": poll.poll_setting.scheduledStop || false,
+      },
+      "TableName": 'web-poll'
+    };
+
+    poll.poll_questions.forEach((rawQuestionData) => {
+      let questionData = {
+        text: rawQuestionData.question,
+        id: +rawQuestionData.id,
+        order: +rawQuestionData.order || 1,
+        options: []
+      };
+      rawQuestionData.poll_options.forEach((rawOptionData) => {
+        questionData.options.push({
+          text: rawOptionData.optionText,
+          image: rawOptionData.optionImage || false,
+          id: +rawOptionData.id,
+          order: +rawOptionData.order
+        });
+      });
+      params.Item.questions.push(questionData);
+    });
+
+    console.log('insertWebPollIntoDDB', params);
+    connection.put(params, (err, data) => {
+      if (err) {
+        return callback(err);
+      }
+      callback();
+    });
+  });
 };
 
 let insertPollIdsIntoDDB = (poll, callback) => {

@@ -1,6 +1,6 @@
 import connection from '../../../modules/DDBConnection';
 
-const removePollFromPollTable = (pollId, callback) => {
+const removePollFromPollTable = (pollId, isDeletion, callback) => {
   const params = {
     TableName: 'poll',
     Key: {
@@ -16,7 +16,8 @@ const removePollFromPollTable = (pollId, callback) => {
   });
 };
 
-const removePollFromWebPollTable = (pollId, callback) => {
+const removePollFromWebPollTable = (pollId, isDeletion, callback) => {
+  if(!isDeletion) return;
   const params = {
     TableName: 'web-poll',
     Key: {
@@ -32,7 +33,7 @@ const removePollFromWebPollTable = (pollId, callback) => {
   });
 };
 
-const removePollId = (pollId, callback) => {
+const removePollId = (pollId, isDeletion, callback) => {
   const params = {
     TableName: 'active-poll-ids',
     Key: {
@@ -48,7 +49,7 @@ const removePollId = (pollId, callback) => {
   });
 };
 
-const removePoll = (pollId, callback) => {
+const removePoll = (pollId, isDeletion, callback) => {
   let errorTriggered = false;
   const funcChain = [
     removePollId,
@@ -64,7 +65,7 @@ const removePoll = (pollId, callback) => {
 
   funcChain.forEach((operation, i) => {
     if(errorTriggered) return;
-    operation(pollId, checkErrorResponse);
+    operation(pollId, isDeletion, checkErrorResponse);
   });
   if(!errorTriggered) {
     callback(false);
