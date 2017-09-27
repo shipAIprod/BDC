@@ -13,29 +13,18 @@ function authoriseWithToken (req, res, next) {
   }
 
   getUser.usingToken(req.query.token, (user) => {
-    if (!user) {
-      return res.send(errorResponseHandler(400, 'Not authorized to access this poll! 1'));
-    }
     req.params.user = user;
     next();
   }, (err) => {
-    return res.send(errorResponseHandler(400, 'Not authorized to access this poll! 2'));
+    return res.send(errorResponseHandler(400, 'Not authorized to access this poll!'));
   });
 }
 
 function getPollDetails (req, res, next) {
-  if(!req.params.user) {
-    return res.send({message: 'not the best case'});
-  }
-
   if(req.query.pollID) {
     getPoll.getPollById(req.query.pollID, req.params.user.id, (poll) => {
-      if (poll) {
-        req.poll = poll;
-        next();
-      } else {
-        res.send(noActivePollResponse);
-      }
+      req.poll = poll;
+      next();
     }, (err) => {
       console.log('error when getting poll by id', err);
       res.send(noActivePollResponse);
@@ -62,7 +51,7 @@ function getPollAnalytics (req, res, next) {
 }
 
 function responseHandler (req, res) {
-  if ( !req.poll || !req.poll.poll_questions || !req.poll.poll_questions[0]
+  if ( !req.poll.poll_questions || !req.poll.poll_questions[0]
     || !req.poll.poll_questions[0].poll_options ) {
     return res.send(noActivePollResponse);
   }
@@ -86,7 +75,7 @@ function responseHandler (req, res) {
     choices: {choice: []}
   };
 
-  if(req.poll.poll_questions[0].poll_options.length) {
+  if(options.length) {
     options.forEach((elm) => {
       analyticsItem = req.poll.analytics['id' + elm.id];
       returnValue.choices.choice.push({
@@ -102,10 +91,7 @@ function responseHandler (req, res) {
 
   returnValue.totalVotes = totalVotes;
 
-  if (req.poll ) {
-    console.log(returnValue);
-    res.send(js2xmlparser.parse('poll', returnValue));
-  }
+  res.send(js2xmlparser.parse('poll', returnValue));
 
 }
 

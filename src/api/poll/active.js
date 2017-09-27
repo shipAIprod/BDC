@@ -65,9 +65,9 @@ const getActivePollByAccountName = function(req, res, next) {
   });
 };
 
-const getActivePollByUserId = function(req, res, next) {
+const hasActivePoll = function(req, res, next) {
   const userId = req.user.id;
-  getPoll.getActive(userId, (poll) => {
+  getPoll.hasActivePoll(userId, (poll) => {
     res.status(200).json(poll);
   });
 };
@@ -111,7 +111,7 @@ const getCurrentPrevNextPolls = (pollId, clb) => {
 export default {
   getActivePollByAccount,
   getActivePollByAccountName,
-  getActivePollByUserId,
+  hasActivePoll,
   getPollByPollId,
   getCurrentPrevNextPolls,
 };

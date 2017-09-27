@@ -9,7 +9,7 @@ function usingToken (token, successClb, errClb ) {
     if (user) {
       return successClb(user);
     }
-    errClb === "function" && errClb();
+    typeof errClb === "function" && errClb();
   }).catch(() => {
     console.log('no user was found with the token', token);
     typeof errClb === "function" && errClb();

@@ -18,6 +18,19 @@ let getActive =  (userId, clb) => {
   });
 };
 
+let hasActivePoll = (userId, clb) => {
+  Poll.findOne({where: {isActive: true, userId}}).then(poll => {
+    if (poll) {
+      typeof clb === 'function' && clb({id: poll.id});
+    } else {
+      typeof clb === 'function' && clb(false);
+    }
+  }).catch(err => {
+    console.log('error while getting active poll by user id', err);
+    typeof clb === 'function' && clb(false);
+  });
+};
+
 let getPollById = (pollId, userId, successClb, errClb) => {
   if (!pollId || !userId) {
     return errClb && errClb({message: 'missing parameter'});
@@ -40,5 +53,6 @@ let getPollById = (pollId, userId, successClb, errClb) => {
 
 export default {
   getActive,
-  getPollById
+  getPollById,
+  hasActivePoll
 }
