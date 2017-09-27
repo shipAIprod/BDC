@@ -4,7 +4,7 @@ node_modules
 .idea
 .publish
 config
-models
+/models
 npm-debug.log
 coverage
 docs
