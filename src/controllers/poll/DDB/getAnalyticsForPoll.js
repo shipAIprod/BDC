@@ -1,7 +1,7 @@
 import connection from '../../../modules/DDBConnection';
 
 export default function(pollId, scsCallback, errCallback) {
-  if (!pollId || typeof +pollId !== 'number' || !scsCallback || typeof scsCallback !== 'function') {
+  if (!pollId || isNaN(Number(pollId)) || !scsCallback || typeof scsCallback !== 'function') {
     return typeof errCallback === "function" && errCallback();
   }
 
