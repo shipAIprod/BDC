@@ -7,22 +7,24 @@ import votePercentages from '../poll/votePercentages';
 const noActivePollResponse = js2xmlparser.parse('poll', { isActive: 0 });
 
 function authoriseWithToken (req, res, next) {
-  res.set('Content-Type', 'text/xml');
+  if (req.query.output === 'xml') {
+    res.set('Content-Type', 'text/xml');
+  }
   if (!req.query.token) {
-    return res.send(errorResponseHandler(320, 'Token is required!'));
+    return res.send(errorResponseHandler(320, 'Token is required!', req.query.output));
   }
 
   getUser.usingToken(req.query.token, (user) => {
     req.params.user = user;
     next();
   }, (err) => {
-    return res.send(errorResponseHandler(400, 'Not authorized to access this poll!'));
+    return res.send(errorResponseHandler(400, 'Not authorized to access this poll!', req.query.output));
   });
 }
 
 function getPollDetails (req, res, next) {
-  if(req.query.pollID) {
-    getPoll.getPollById(req.query.pollID, req.params.user.id, (poll) => {
+  if(req.query.pollId) {
+    getPoll.getPollById(req.query.pollId, req.params.user.id, (poll) => {
       req.poll = poll;
       next();
     }, (err) => {
@@ -91,15 +93,27 @@ function responseHandler (req, res) {
 
   returnValue.totalVotes = totalVotes;
 
-  res.send(js2xmlparser.parse('poll', returnValue));
+  if (req.query.output === 'xml') {
+    res.send(js2xmlparser.parse('poll', returnValue));
+  } else {
+    res.send({poll: returnValue});
+  }
 
 }
 
-function errorResponseHandler (code, message) {
-  return js2xmlparser.parse('Response', {
-    Code: code,
-    Message: message
-  });
+function errorResponseHandler (code, message, output) {
+  if (output === 'xml') {
+    return js2xmlparser.parse('Response', {
+      Code: code,
+      Message: message
+    });
+  }
+  return {
+    Response:  {
+      Code: code,
+      Message: message
+    }
+  }
 }
 
 export default {
