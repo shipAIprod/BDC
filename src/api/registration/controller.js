@@ -19,7 +19,7 @@ import randtoken from 'rand-token';
 let getPlan = (req, res) => {
   PlanController.getPlanById(req.query.planId, plan => {
     res.send({plan: plan});
-  }, () => {
+  }, (err) => {
     console.log(err);
     return res.status(400).json({ error: 'error when getting user plan'});
   });
