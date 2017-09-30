@@ -2754,6 +2754,9 @@ a:hover, a:focus {
 .owl-theme .owl-controls .owl-page.active span {
   background-color: rgba(93, 197, 95, 0.65);
 }
+.owl-theme .owl-controls .owl-pagination:first-child {
+  display: none;
+}
 
 /* Switch style */
 .fs-checkbox-toggle .fs-checkbox-marker {
