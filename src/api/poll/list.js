@@ -16,7 +16,7 @@ const getPollList = (req, res) => {
     limit,
     offset: offset * limit,
     include: [
-      {model: PollQuestion, include: PollOption}, PollSetting,
+      {model: PollQuestion, include: PollOption}, {model: PollSetting, where: {id: {$gt: 0}}},
     ],
   })
   .then(polls => {
