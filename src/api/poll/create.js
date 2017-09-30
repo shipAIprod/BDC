@@ -76,11 +76,9 @@ let insertIntoDDB = (req, res) => {
     insertAnalytics(poll, (err) => {
       if(err) {
         return res.status(400);
-      } else if(!req.body.isActive) {
-        return res.send({pollId: req.body.pollId});
       }
 
-      insertDataIntoDDB(poll, req.user, true, (err) => {
+      insertDataIntoDDB(poll, req.user, !!req.body.isActive, (err) => {
         if(err) {
           return res.status(400);
         }
