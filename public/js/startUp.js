@@ -7,6 +7,9 @@ function backgroundUpdate() {
     case 'Generic Grid Dark':
       $('.bg').css({ 'background-image': 'url(' + backgroundBasePath + '/9f82113b31d8f431b9dc3c7f6e177fa557d782b65a39d2.57211847.jpg)' });
       break;
+    case 'White House':
+      $('.bg').css({ 'background-image': 'url(' + backgroundBasePath + '/7f89d4dbd854fc2c625a89f4760bc2a859cf6a68006219.56126015.png)' });
+      break;
     case 'Generic Light':
       $('.bg').css({ 'background-image': 'url(' + backgroundBasePath + '/add97a654388084c7a473d7a20ca323657d7831c03d966.41886503.jpg)' });
       break;

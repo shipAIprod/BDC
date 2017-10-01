@@ -288,7 +288,7 @@ $(document).ready(function($) {
         '</div>' +
         '</div>';
       $('.overlay-chart').append(footer);
-      $('.new-for-hearst .btn-back .icon-arrow').removeClass('icon-arrow').addClass('icon-arrow-alt');
+      $('.hearst_1 .btn-back .icon-arrow').removeClass('icon-arrow').addClass('icon-arrow-alt');
       haveStoryLinkElement = true;
       if (storyImageURL.length) {
         $('.overlay-chart').find('.ctaitem-img').css('background-image', 'url(' + storyImageURL + ')');
