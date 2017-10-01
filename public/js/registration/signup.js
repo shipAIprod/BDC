@@ -22,7 +22,7 @@ function initSignUpPage() {
         if (data && data.token) {
           localStorage.setItem('token', data.token);
         }
-        window.location.href = basePath + 'api/v1/registration/signup-payment' + (selectedPlanId ? '?planId=' + selectedPlanId : '');
+        window.location.href = basePath + 'api/v1/registration/signup-' + (selectedPlanId ? 'payment?planId=' + selectedPlanId : 'onboarding');
       },
       error: function(err) {
         console.log('some error here', err);

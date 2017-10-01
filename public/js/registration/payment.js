@@ -160,10 +160,8 @@ function updateUserData (paymentData) {
     success: function (data) {
       if (currentPage === 'upgrade') {
         window.location.href = basePath + '../';
-      } else if (selectedPlan.price) {
-        window.location.href = basePath + 'api/v1/registration/purchase-success';
       } else {
-        window.location.href = basePath + 'api/v1/registration/signup-success';
+        window.location.href = basePath + 'api/v1/registration/signup-onboarding';
       }
     },
     error: function (error) {
