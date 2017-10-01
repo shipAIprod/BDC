@@ -15,7 +15,7 @@ function authoriseWithToken (req, res, next) {
   }
 
   getUser.usingToken(req.query.token, (user) => {
-    req.params.user = user;
+    req.userFromCustAPI = user;
     next();
   }, (err) => {
     return res.send(errorResponseHandler(400, 'Not authorized to access this poll!', req.query.output));
@@ -24,7 +24,7 @@ function authoriseWithToken (req, res, next) {
 
 function getPollDetails (req, res, next) {
   if(req.query.pollId) {
-    getPoll.getPollById(req.query.pollId, req.params.user.id, (poll) => {
+    getPoll.getPollById(req.query.pollId, req.userFromCustAPI.id, (poll) => {
       req.poll = poll;
       next();
     }, (err) => {
@@ -32,7 +32,7 @@ function getPollDetails (req, res, next) {
       res.send(noActivePollResponse);
     });
   } else {
-    getPoll.getActive(req.params.user.id, (poll) => {
+    getPoll.getActive(req.userFromCustAPI.id, (poll) => {
       if(poll) {
         req.poll = poll;
         next();
@@ -70,8 +70,8 @@ function responseHandler (req, res) {
     isActive: req.poll.isActive ? 1 : 0,
     creationDate: req.poll.createdAt,
     latestChange: req.poll.updatedAt,
-    phone: req.params.user.phoneNumber,
-    formattedPhone: req.params.user.phoneNumber,
+    phone: req.userFromCustAPI.phoneNumber,
+    formattedPhone: req.userFromCustAPI.phoneNumber,
     totalVotes: 0,
     question: req.poll.poll_questions[0].question,
     choices: {choice: []}

@@ -1,7 +1,7 @@
 import User from '../../models/user';
 
 function usingToken (token, successClb, errClb ) {
-  if (!token || !successClb || typeof successClb !== "function") {
+  if (!token || typeof successClb !== "function") {
       return typeof errClb === "function" && errClb();
   }
 

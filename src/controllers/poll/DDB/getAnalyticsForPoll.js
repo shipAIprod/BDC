@@ -1,8 +1,8 @@
 import connection from '../../../modules/DDBConnection';
 
-export default function(pollId, scsCallback, errCallback) {
-  if (!pollId || isNaN(Number(pollId)) || !scsCallback || typeof scsCallback !== 'function') {
-    return typeof errCallback === "function" && errCallback();
+export default function(pollId, successCallback, errorCallback) {
+  if (!pollId || isNaN(Number(pollId)) || typeof successCallback !== 'function') {
+    return typeof errorCallback === "function" && errorCallback();
   }
 
   const params = {
@@ -14,8 +14,8 @@ export default function(pollId, scsCallback, errCallback) {
   connection.get(params, (err, data) => {
     if (err) {
       console.log(err);
-      return typeof errCallback === "function" && errCallback();
+      return typeof errorCallback === "function" && errorCallback();
     }
-    scsCallback(data.Item);
+    successCallback(data.Item);
   });
 }
