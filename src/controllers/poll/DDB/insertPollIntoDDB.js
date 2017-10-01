@@ -97,6 +97,24 @@ let getUserInfo = (id, cb) => {
   });
 };
 
+let editPollAttributes = (poll, clb) => {
+  let params = {
+    TableName: "poll",
+    Key: {
+      pollId: poll.id
+    },
+    UpdateExpression: "set generalLimit = :generalLimit, textReply = :textReply",
+    ExpressionAttributeValues: {
+      ":generalLimit": poll.poll_setting.generalLimit,
+      ":textReply": poll.poll_setting.textReply || 'Thank you for voting. Powered by swiftpolling.com'
+    },
+    ReturnValues: "UPDATED_NEW"
+  };
+  connection.update(params, function(err, data) {
+    typeof clb === 'function' && clb(err);
+  });
+};
+
 let insertData = (poll, user, makePollActive, callback) => {
   if (!!poll.poll_setting.facebookEnabled) {
     getAccessToken(user.id, fbMediumId, (err, fbAccessToken) => {
@@ -112,7 +130,10 @@ let insertData = (poll, user, makePollActive, callback) => {
             });
           });
         } else {
-          callback();
+          editPollAttributes(poll, (err) => {
+            if (err) return callback(true);
+            callback();
+          });
         }
       });
     });
@@ -128,7 +149,10 @@ let insertData = (poll, user, makePollActive, callback) => {
           });
         });
       } else {
-        callback();
+        editPollAttributes(poll, (err) => {
+          if (err) return callback(true);
+          callback();
+        });
       }
     });
   }
