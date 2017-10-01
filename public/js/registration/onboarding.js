@@ -141,10 +141,7 @@ $('#save-selected-number').on('click', function () {
       'Authorization': 'Bearer ' + token
     },
     success: function (data) {
-
-      //steps.next();
-      window.location.href = basePath + "poll/create";
-      console.log(data);
+      steps.next();
     },
     error: function () {
       $('#save-selected-number').removeClass('disabled');
