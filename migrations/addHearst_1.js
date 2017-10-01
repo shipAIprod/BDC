@@ -2,14 +2,11 @@
 
 module.exports = {
   up: function (queryInterface, Sequelize) {
-
-	queryInterface.bulkInsert('assets',
-        [{uri: '/static/img/hearst_1.png', type: 'template', label: 'Hearst_1'}
-        ]);
-  set @assetId = last_insert_id();
-  queryInterface.bulkInsert('tables',
-        [{templateId: 11, title: 'hearst_1', name: 'Hearst_1', assetId: @assetId}
-        ]); 
+    queryInterface.sequelize.query(`
+    INSERT INTO assets (uri, type, label) VALUES('/static/img/hearst_1.png', 'template', 'Hearst_1');
+    set @assetId = last_insert_id();
+    INSERT INTO templates (title, name, assetId) VALUES('Hearst_1', 'Hearst #1', @assetId);
+    `);
     /*
       Add altering commands here.
       Return a promise to correctly handle asynchronicity.
