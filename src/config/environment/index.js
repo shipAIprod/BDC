@@ -17,6 +17,7 @@ const base = {
     uri: process.env.DATABASE_URL || 'mysql://localhost/express_app',
     options: {
       dialect: 'mysql',
+      multipleStatements: true
     },
   },
 
