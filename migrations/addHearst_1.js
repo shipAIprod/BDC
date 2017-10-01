@@ -3,8 +3,10 @@
 module.exports = {
   up: function (queryInterface, Sequelize) {
     queryInterface.sequelize.query(`
-    INSERT INTO assets (uri, type, label) VALUES('/static/img/hearst_1.png', 'template', 'Hearst_1');
-    INSERT INTO templates (templateId, title, name, assetId) select 4, 'Hearst_1', 'Hearst #1', id from assets where label = 'Hearst_1';
+INSERT INTO assets (uri, type, label) VALUES('/static/img/hearst_1.png', 'template', 'Hearst_1');
+    `);
+    queryInterface.sequelize.query(`
+INSERT INTO templates (templateId, title, name, assetId) select 4, 'Hearst_1', 'Hearst #1', id from assets where label = 'Hearst_1';
     `);
     /*
       Add altering commands here.
