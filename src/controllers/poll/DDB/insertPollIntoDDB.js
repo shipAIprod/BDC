@@ -62,10 +62,11 @@ let insertPollDataIntoDDB = (poll, user, fbAccessToken, callback) => {
 
 };
 
-let insertPollIdsIntoDDB = (poll, callback) => {
+let insertPollIdsIntoDDB = (poll, user, callback) => {
   let params = {
     Item: {
       pollId: poll.id,
+      userId: user.id,
       TW: !!poll.poll_setting.twitterEnabled,
       FB: !!poll.poll_setting.facebookEnabled,
     },
@@ -106,7 +107,7 @@ let insertData = (poll, user, makePollActive, callback) => {
         if (makePollActive) {
           insertPollDataIntoDDB(poll, userData, fbAccessToken, (err) => {
             if(err) return callback(true);
-            insertPollIdsIntoDDB(poll, (err) => {
+            insertPollIdsIntoDDB(poll, user, (err) => {
               if(err) return callback(true);
               callback();
             });
@@ -122,7 +123,7 @@ let insertData = (poll, user, makePollActive, callback) => {
       if (makePollActive) {
         insertPollDataIntoDDB(poll, userData, '', (err) => {
           if(err) return callback(true);
-          insertPollIdsIntoDDB(poll, (err) => {
+          insertPollIdsIntoDDB(poll, user, (err) => {
             if(err) return callback(true);
             callback();
           });
