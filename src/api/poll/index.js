@@ -28,7 +28,7 @@ router.put('/stop', update.stop);
 router.put('/stopL', update.stopUsingLink);
 router.put('/activate', update.activate());
 router.put('/activateL', update.activateUsingLink);
-router.get('/active', active.getActivePollByUserId);
+router.get('/hasActive', active.hasActivePoll);
 router.get('/:accountName/active', active.getActivePollByAccountName);
 router.delete('/', update.remove);
 router.put('/reset', update.reset);
