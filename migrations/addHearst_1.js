@@ -5,7 +5,7 @@ module.exports = {
     queryInterface.sequelize.query(`
     INSERT INTO assets (uri, type, label) VALUES('/static/img/hearst_1.png', 'template', 'Hearst_1');
     set @assetId = last_insert_id();
-    INSERT INTO templates (title, name, assetId) VALUES('Hearst_1', 'Hearst #1', @assetId);
+    INSERT INTO templates (templateId, title, name, assetId) VALUES(4, 'Hearst_1', 'Hearst #1', @assetId);
     `);
     /*
       Add altering commands here.
