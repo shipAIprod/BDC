@@ -10,3 +10,4 @@ coverage
 docs
 dist
 dev.db
+yarn.lock
