@@ -288,6 +288,7 @@ $(document).ready(function($) {
         '</div>' +
         '</div>';
       $('.overlay-chart').append(footer);
+      $('.hearst_1 .btn-back .icon-arrow').removeClass('icon-arrow').addClass('icon-arrow-alt');
       haveStoryLinkElement = true;
       if (storyImageURL.length) {
         $('.overlay-chart').find('.ctaitem-img').css('background-image', 'url(' + storyImageURL + ')');
