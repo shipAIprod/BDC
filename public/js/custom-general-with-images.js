@@ -244,6 +244,9 @@ $(document).ready(function($) {
       //$row.find('a span').text(data[j].value);
       $row.find('span').text(pollOptions[i].optionText);
       $row.find('.poll-item-img img').attr('src', imageBasePath + pollOptions[i].optionImage);
+      if(!pollOptions[i].optionImage) {
+        $row.find('.poll-item-img').addClass('no-image');
+      }
       $('.list-votesx').append($row);
       $row = $('.templates .result-item').clone();
       //if (data[j].WEBVotingEnabled === '1') {
