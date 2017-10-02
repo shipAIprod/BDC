@@ -2742,6 +2742,9 @@ img.logo[src*=http] {
     .header p {
         font-size: 1.2em;
     }
+    .hearst_1 .header .question p {
+        font-size: 1.7em;
+    }
     .yourvote {
         margin-top: 65px;
     }
