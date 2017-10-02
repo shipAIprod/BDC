@@ -1459,6 +1459,9 @@ img.logo[src*=http] {
     width: 56px;
     height: 56px;
 }
+.hearst_1 .list-votesx .no-image{
+    display: none;
+}
 .hearst_1 .list-votesx a div {
     display: inline-block;
 }
