@@ -1459,7 +1459,7 @@ img.logo[src*=http] {
     width: 56px;
     height: 56px;
 }
-.hearst_1 .list-votesx .no-image{
+.hearst_1 .poll-item-img.no-image {
     display: none;
 }
 .hearst_1 .list-votesx a div {

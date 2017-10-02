@@ -245,7 +245,7 @@ $(document).ready(function($) {
       $row.find('span').text(pollOptions[i].optionText);
       $row.find('.poll-item-img img').attr('src', imageBasePath + pollOptions[i].optionImage);
       if(!pollOptions[i].optionImage) {
-        $('.hearst_1 .poll-item-img').addClass('no-image');
+        $row.find('.poll-item-img').addClass('no-image');
       }
       $('.list-votesx').append($row);
       $row = $('.templates .result-item').clone();
