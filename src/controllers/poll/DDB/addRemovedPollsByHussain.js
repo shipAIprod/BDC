@@ -49,8 +49,8 @@ function insertPollToPollTable(items) {
           {model: PollQuestion, include: PollOption}, PollSettings
         ]})
           .then(poll => {
-            if (poll && poll.isActive && !poll.isDeleted) {
-              insertDataIntoDDB(poll, {id: poll.userId}, true, (err) => {
+            if (poll && !poll.isDeleted) {
+              insertDataIntoDDB(poll, {id: poll.userId}, !!poll.isActive, (err) => {
                 if(err) {
                   console.log('error when inserting into ddb', err);
                 } else {
