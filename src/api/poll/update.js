@@ -24,7 +24,7 @@ const stop = (req, res) => {
 
   update.updateByKeyValues(pollId, userId, ['isActive', 'stopDate'], [false, Sequelize.fn('NOW')],
     () => {
-      getPoll.getPollById(pollId, userId, (poll) => {
+      getPoll.getPollByPollIdAndUserId(pollId, userId, (poll) => {
         if(poll.poll_setting.scheduled) {
           PollSettings.update({scheduled: false},{where: {pollId}})
           .then(data => {
@@ -98,7 +98,7 @@ const activate = (req, res) => {
   const userId = req.user.id;
   let currentPoll;
   const canBeActivated = (callback) => {
-    getPoll.getPollById(req.body.pollId, req.user.id, (poll) => {
+    getPoll.getPollByPollIdAndUserId(req.body.pollId, req.user.id, (poll) => {
       if (!poll) {
         return res.status(400).json({ error: "poll doesn't exist"});
       }
@@ -167,7 +167,7 @@ const reset = (req, res) => {
   if (!pollId) {
     return res.status(400).json({ error: 'missing parameter: poll id is required'});
   }
-  getPoll.getPollById(pollId, req.user.id, (poll) => {
+  getPoll.getPollByPollIdAndUserId(pollId, req.user.id, (poll) => {
     insertAnalytics(poll, (err) => {
       if (err) {
         return res.status(400).json({error: 'data is not reseted'});

@@ -198,12 +198,7 @@
     };
 })(jQuery);
     </script>
-    <script type="text/javascript">
-        var pollInfo = <%- pollInfo %>,
-            apiPath = '<%- basePath %>',
-            voteLink = '<%- voteLink %>',
-            activePollLink = '<%- activePollLink %>';
-    </script>
+    <%- include templateData.ejs %>
     <script src="static/js/bootstrap.min.js"></script>
     <script src="//www.google.com/recaptcha/api.js"></script>
     <script src="static/js/jquery.DEPreLoad.js"></script>

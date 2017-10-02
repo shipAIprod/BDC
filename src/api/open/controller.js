@@ -24,7 +24,7 @@ function authoriseWithToken (req, res, next) {
 
 function getPollDetails (req, res, next) {
   if(req.query.pollId) {
-    getPoll.getPollById(req.query.pollId, req.userFromCustAPI.id, (poll) => {
+    getPoll.getPollByPollIdAndUserId(req.query.pollId, req.userFromCustAPI.id, (poll) => {
       req.poll = poll;
       next();
     }, (err) => {

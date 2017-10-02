@@ -6,7 +6,7 @@ let getPollFromRDS = (req, res) => {
     return res.status(400).json({ error: 'missing parameter'});
   }
 
-  getPoll.getPollById(req.params.id, req.user.id, (poll) => {
+  getPoll.getPollByPollIdAndUserId(req.params.id, req.user.id, (poll) => {
     res.send(poll);
   }, (err) => {
     return res.status(404).json({ error: 'Poll does not exist'});
