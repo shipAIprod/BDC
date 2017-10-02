@@ -1,3 +1,4 @@
+import User from '../../models/user';
 import Poll from '../../models/poll';
 import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
@@ -16,6 +17,49 @@ let getActive =  (userId, clb) => {
   }).catch(err => {
     console.log('error while getting active poll by user id', err);
     typeof clb === 'function' && clb(false);
+  });
+};
+
+let getActivePollByAccount = (accountName, clb) => {
+  User.findOne({
+    where: {accountName},
+    include: [{
+      model: Poll,
+      where: {isActive: true, isDeleted: false},
+      include: [
+        {model: PollQuestion, include: PollOption},
+        PollSettings,
+      ],
+    }],
+  }).then((user) => {
+    if (user && user.dataValues.polls && user.dataValues.polls[0]) {
+      typeof clb === 'function' && clb(false, user.dataValues.polls[0]);
+    } else {
+      getLastActivePoll(accountName, (lastPollInfo) => {
+        if (lastPollInfo && lastPollInfo.dataValues) {
+          typeof clb === 'function' && clb(false, lastPollInfo.dataValues);
+        } else {
+          clb(true, null);
+        }
+      });
+    }
+  });
+};
+
+let getLastActivePoll = (accountName, clb) => {
+  User.findOne({where: {accountName}})
+  .then((user) => {
+    Poll.findAll({order: [['stopDate', 'DESC']],
+      limit: 1,
+      where: {isActive: false, userId: user.id, isDeleted: false},
+      include: [
+        {model: PollQuestion, include: PollOption},
+        PollSettings,
+      ],
+    })
+    .then((poll) => {
+      typeof (clb) === 'function' && clb(poll[0]);
+    });
   });
 };
 
@@ -45,7 +89,7 @@ let hasActivePoll = (userId, clb) => {
   });
 };
 
-let getPollById = (pollId, userId, successClb, errorClb) => {
+let getPollByPollIdAndUserId = (pollId, userId, successClb, errorClb) => {
   if (!pollId || !userId) {
     return errorClb && errorClb({message: 'missing parameter'});
   }
@@ -76,14 +120,53 @@ let getPollById = (pollId, userId, successClb, errorClb) => {
       typeof errorClb === 'function' && errorClb();
     }
   }).catch(err => {
-    console.error('Error when getPollById:', err);
+    console.error('Error when getPollByPollIdAndUserId:', err);
     typeof errorClb === 'function' && errorClb(err);
   });
 
 };
 
+let getPollByPollId = (pollId, clb) => {
+  Poll.findOne({where: {id: pollId, isDeleted: 0},
+    include: [
+    {model: PollQuestion, include: PollOption}, PollSettings,
+    ]})
+  .then(poll => clb(false, poll));
+};
+
+let getCurrentPrevNextPolls = (pollId, clb) => {
+  const data = {};
+  function checkAllDataReceived() {
+    return typeof data.prev !== 'undefined' && typeof data.next !== 'undefined';
+  }
+
+  getPoll.getPollByPollId(pollId, (err, poll) => {
+    if (!poll) {
+      clb(null);
+      return;
+    }
+    data.current = poll.dataValues;
+    Poll.findOne({where: {id: {$lt: pollId}, isDeleted: 0, userId: poll.userId},
+      order: [['id', 'DESC']],
+      include: [PollQuestion]})
+      .then((prevPoll) => {
+        data.prev = prevPoll && prevPoll.dataValues;
+        checkAllDataReceived() && clb(data);
+      });
+    Poll.findOne({where: {id: {$gt: pollId}, isDeleted: 0, userId: poll.userId},
+      include: [PollQuestion]})
+      .then((nextPoll) => {
+        data.next = nextPoll && nextPoll.dataValues;
+        checkAllDataReceived() && clb(data);
+      });
+  });
+};
+
 export default {
   getActive,
-  getPollById,
-  hasActivePoll
+  getPollByPollIdAndUserId,
+  hasActivePoll,
+  getPollByPollId,
+  getActivePollByAccount,
+  getCurrentPrevNextPolls
 };

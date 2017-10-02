@@ -6,56 +6,12 @@ import PollOption from '../../models/poll_option';
 import PollSettings from '../../models/poll_settings';
 import getPoll from '../../controllers/poll/getPoll';
 
-
-const getActivePollByAccount = (accountName, clb) => {
-  User.findOne({
-    where: {accountName},
-    include: [{
-      model: Poll,
-      where: {isActive: true, isDeleted: false},
-      include: [
-        {model: PollQuestion, include: PollOption},
-        PollSettings,
-      ],
-    }],
-  }).then((user) => {
-    if (user && user.dataValues.polls && user.dataValues.polls[0]) {
-      typeof clb === 'function' && clb(false, user.dataValues.polls[0]);
-    } else {
-      getLastActivePoll(accountName, (lastPollInfo) => {
-        if (lastPollInfo && lastPollInfo.dataValues) {
-          typeof clb === 'function' && clb(false, lastPollInfo.dataValues);
-        } else {
-          clb(true, null);
-        }
-      });
-    }
-  });
-};
-
-let getLastActivePoll = (accountName, clb) => {
-  User.findOne({where: {accountName}})
-  .then((user) => {
-    Poll.findAll({order: [['stopDate', 'DESC']],
-      limit: 1,
-      where: {isActive: false, userId: user.id, isDeleted: false},
-      include: [
-        {model: PollQuestion, include: PollOption},
-        PollSettings,
-      ],
-    })
-    .then((poll) => {
-      typeof (clb) === 'function' && clb(poll[0]);
-    });
-  });
-};
-
 const getActivePollByAccountName = function(req, res, next) {
   if(typeof req.params.accountName !== 'string' || !req.params.accountName.trim().length) {
     return res.status(404).end();
   }
 
-  getActivePollByAccount(req.params.accountName, (err, poll) => {
+  getPoll.getActivePollByAccount(req.params.accountName, (err, poll) => {
     if (err ||
         !poll.poll_setting.WEBVotingEnabled ||
         !poll.poll_setting.WEBTemplateName) {
@@ -72,46 +28,24 @@ const hasActivePoll = function(req, res, next) {
   });
 };
 
-const getPollByPollId = (pollId, clb) => {
-  Poll.findOne({where: {id: pollId, isDeleted: 0},
-    include: [
-    {model: PollQuestion, include: PollOption}, PollSettings,
-    ]})
-  .then(poll => clb(poll));
-};
-
-const getCurrentPrevNextPolls = (pollId, clb) => {
-  const data = {};
-  function checkAllDataReceived() {
-    return typeof data.prev !== 'undefined' && typeof data.next !== 'undefined';
+const getWebPollByPollId = function(req, res) {
+  if (isNaN(Number(req.params.pollId))) {
+    res.status(404).end();
+    return;
   }
-
-  getPollByPollId(pollId, (poll) => {
-    if (!poll) {
-      clb(null);
-      return;
+  getPoll.getPollByPollId(req.params.pollId, (err, poll) => {
+    if (err || !poll ||
+        !poll.poll_setting.WEBVotingEnabled ||
+        !poll.poll_setting.WEBTemplateName) {
+      poll = null;
     }
-    data.current = poll.dataValues;
-    Poll.findOne({where: {id: {$lt: pollId}, isDeleted: 0, userId: poll.userId},
-      order: [['id', 'DESC']],
-      include: [PollQuestion]})
-      .then((prevPoll) => {
-        data.prev = prevPoll && prevPoll.dataValues;
-        checkAllDataReceived() && clb(data);
-      });
-    Poll.findOne({where: {id: {$gt: pollId}, isDeleted: 0, userId: poll.userId},
-      include: [PollQuestion]})
-      .then((nextPoll) => {
-        data.next = nextPoll && nextPoll.dataValues;
-        checkAllDataReceived() && clb(data);
-      });
+    poll.isActive = true;
+    res.send(poll);
   });
 };
 
 export default {
-  getActivePollByAccount,
   getActivePollByAccountName,
   hasActivePoll,
-  getPollByPollId,
-  getCurrentPrevNextPolls,
+  getWebPollByPollId,
 };
