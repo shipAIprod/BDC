@@ -42,6 +42,7 @@ $(document).ready(function($) {
             $('.question p').text(pollInfo.poll_questions[0].question).show();
           }
         } else {
+          init(pollInfo);
           $('.overlay-chart .head .question p').hide();
           $('body').removeClass('show-results voting-disabled').addClass('start');
         }
