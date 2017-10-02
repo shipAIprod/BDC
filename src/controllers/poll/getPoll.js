@@ -9,13 +9,13 @@ let getActive =  (userId, clb) => {
     {model: PollQuestion, include: PollOption}, PollSettings]
   }).then(poll => {
     if (poll) {
-      typeof cb === 'function' && cb(poll);
+      typeof clb === 'function' && clb(poll);
     } else {
-      typeof cb === 'function' && cb(false);
+      typeof clb === 'function' && clb(false);
     }
   }).catch(err => {
     console.log('error while getting active poll by user id', err);
-    typeof cb === 'function' && cb(false);
+    typeof clb === 'function' && clb(false);
   });
 };
 
@@ -65,15 +65,16 @@ let getPollById = (pollId, userId, successClb, errorClb) => {
       if(!!poll.poll_setting.WEBVotingEnabled) {
         return getWebTemplateType(poll, (err, type) => {
           if(err) {
-            return errorClb && errorClb(err);
+            return typeof errorClb === 'function' && errorClb(err);
           }
           poll.poll_setting.WEBTemplateType = type;
-          successClb && successClb(poll);
+          typeof successClb === 'function' && successClb(poll);
         });
       }
       typeof successClb === 'function' && successClb(poll);
+    } else {
+      typeof errorClb === 'function' && errorClb();
     }
-    typeof errorClb === 'function' && errorClb();
   }).catch(err => {
     console.error('Error when getPollById:', err);
     typeof errorClb === 'function' && errorClb(err);

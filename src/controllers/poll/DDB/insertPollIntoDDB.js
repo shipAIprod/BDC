@@ -162,7 +162,7 @@ let insertWebPollIntoDDB = (poll, userData, makePollActive, callback) => {
   });
 };
 
-let insertPollIdsIntoDDB = (poll, callback) => {
+let insertPollIdsIntoDDB = (poll, user, callback) => {
   let params = {
     Item: {
       pollId: poll.id,
@@ -208,7 +208,7 @@ let putPollDataIntoDDB = (poll, userData, makePollActive, callback) => {
   if (makePollActive) {
     insertPollDataIntoDDB(poll, userData, (err) => {
       if(err) return callback(true);
-      insertPollIdsIntoDDB(poll, (err) => {
+      insertPollIdsIntoDDB(poll, userData, (err) => {
         if(err) return callback(true);
         callback();
       });
