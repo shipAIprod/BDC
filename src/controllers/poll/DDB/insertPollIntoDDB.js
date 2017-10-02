@@ -130,6 +130,7 @@ let insertWebPollIntoDDB = (poll, userData, makePollActive, callback) => {
         "scheduled": !!poll.poll_setting.scheduled,
         "scheduledStart": poll.poll_setting.scheduledStart && poll.poll_setting.scheduledStart.toGMTString() || false,
         "scheduledStop": poll.poll_setting.scheduledStop && poll.poll_setting.scheduledStop.toGMTString() || false,
+        "generalLimit": poll.poll_setting.generalLimit || -1,
       },
       "TableName": 'web-poll'
     };
