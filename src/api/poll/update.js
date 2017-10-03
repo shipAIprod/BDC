@@ -149,7 +149,7 @@ const activateWeb = (req, res) => {
     return res.status(400).end();
   }
   PollSettings.update({
-    WEBVotingEnabled: req.body.enable
+    WEBVotingEnabled: !!req.body.enable
   }, {
     where: {
       pollId: req.body.pollId,
