@@ -106,29 +106,6 @@ $(document).ready(function($) {
     $('.list-resultbars .perc').text('0%');
   });
 
-  setInterval(function() {
-    $.get(activePollLink, function(data) {
-      pollInfo = data;
-      if (!pollInfo || !pollInfo.isActive || !pollInfo.poll_questions.length) {
-        if (!pollInfo || !pollInfo.poll_questions.length || (pollInfo.poll_setting && pollInfo.poll_setting.WEBOnPollClosing !== 'result')) {
-          showNoActivePoll();
-        } else {
-          refreshPoll(pollInfo);
-          showResults(pollInfo.poll_setting.WEBResultPageText || "Results");
-          showWidget();
-        }
-      } else {
-        backgroundUpdate();
-        if (showingResults) {
-          hideResults();
-        } else {
-          showWidget();
-        }
-        refreshPoll(pollInfo);
-      }
-    });
-  }, 1200);
-
   function showWidget() {
     if (noActivePoll && !showingResults) {
       $('body').removeClass('show-results');
@@ -347,4 +324,28 @@ $(document).ready(function($) {
       }
     });
   }
+
+  if(!activePollLink) return;
+  setInterval(function() {
+    $.get(activePollLink, function(data) {
+      pollInfo = data;
+      if (!pollInfo || !pollInfo.isActive || !pollInfo.poll_questions.length) {
+        if (!pollInfo || !pollInfo.poll_questions.length || (pollInfo.poll_setting && pollInfo.poll_setting.WEBOnPollClosing !== 'result')) {
+          showNoActivePoll();
+        } else {
+          refreshPoll(pollInfo);
+          showResults(pollInfo.poll_setting.WEBResultPageText || "Results");
+          showWidget();
+        }
+      } else {
+        backgroundUpdate();
+        if (showingResults) {
+          hideResults();
+        } else {
+          showWidget();
+        }
+        refreshPoll(pollInfo);
+      }
+    });
+  }, 1200);
 });
