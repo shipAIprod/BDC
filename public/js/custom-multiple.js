@@ -69,6 +69,7 @@ $(document).ready(function($) {
 
   $("form.vote").on('submit', function(e) {
     e.preventDefault();
+    if(!voteLink) return switchToResults();
     if (!voteObj) return;
 
     let tokens = JSON.parse(localStorage.getItem('playPollHashs') || '{}');

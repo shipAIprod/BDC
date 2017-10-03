@@ -67,6 +67,7 @@ $(document).ready(function($) {
   $("form.vote").on('submit', function(e) {
     e.preventDefault();
 
+    if(!voteLink) return switchToResults();
     if (!optionId) return;
 
     var self = this,
