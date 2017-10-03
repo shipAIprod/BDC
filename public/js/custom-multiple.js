@@ -42,6 +42,7 @@ $(document).ready(function($) {
             $('.question p').text(pollInfo.poll_questions[0].question).show();
           }
         } else {
+          init(pollInfo);
           $('.overlay-chart .head .question p').hide();
           $('body').removeClass('show-results voting-disabled').addClass('start');
         }
@@ -68,6 +69,7 @@ $(document).ready(function($) {
 
   $("form.vote").on('submit', function(e) {
     e.preventDefault();
+    if(!voteLink) return switchToResults();
     if (!voteObj) return;
 
     let tokens = JSON.parse(localStorage.getItem('playPollHashs') || '{}');
@@ -104,29 +106,6 @@ $(document).ready(function($) {
     $('.list-resultbars .bar').stop(true, true).animate({ 'width': '5%' }, 500);
     $('.list-resultbars .perc').text('0%');
   });
-
-  setInterval(function() {
-    $.get(activePollLink, function(data) {
-      pollInfo = data;
-      if (!pollInfo || !pollInfo.isActive || !pollInfo.poll_questions.length) {
-        if (!pollInfo || !pollInfo.poll_questions.length || (pollInfo.poll_setting && pollInfo.poll_setting.WEBOnPollClosing !== 'result')) {
-          showNoActivePoll();
-        } else {
-          refreshPoll(pollInfo);
-          showResults(pollInfo.poll_setting.WEBResultPageText || "Results");
-          showWidget();
-        }
-      } else {
-        backgroundUpdate();
-        if (showingResults) {
-          hideResults();
-        } else {
-          showWidget();
-        }
-        refreshPoll(pollInfo);
-      }
-    });
-  }, 1200);
 
   function showWidget() {
     if (noActivePoll && !showingResults) {
@@ -346,4 +325,28 @@ $(document).ready(function($) {
       }
     });
   }
+
+  if(!activePollLink) return;
+  setInterval(function() {
+    $.get(activePollLink, function(data) {
+      pollInfo = data;
+      if (!pollInfo || !pollInfo.isActive || !pollInfo.poll_questions.length) {
+        if (!pollInfo || !pollInfo.poll_questions.length || (pollInfo.poll_setting && pollInfo.poll_setting.WEBOnPollClosing !== 'result')) {
+          showNoActivePoll();
+        } else {
+          refreshPoll(pollInfo);
+          showResults(pollInfo.poll_setting.WEBResultPageText || "Results");
+          showWidget();
+        }
+      } else {
+        backgroundUpdate();
+        if (showingResults) {
+          hideResults();
+        } else {
+          showWidget();
+        }
+        refreshPoll(pollInfo);
+      }
+    });
+  }, 1200);
 });

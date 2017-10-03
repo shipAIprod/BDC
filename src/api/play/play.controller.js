@@ -51,3 +51,19 @@ export function getPollTemplatePage(req, res, next) {
     res.status(404).end();
   }
 }
+export function getTemplatePreviewPage(req, res, next) {
+  if (!req.query.templateInfo) {
+    return res.status(400).json({error: 'Poll info is missing'});
+  }
+  req.templateInfo = JSON.parse(req.query.templateInfo);
+
+  const templateDescriptor = {
+          pollInfo: JSON.stringify(req.templateInfo.pollInfo),
+          basePath: process.env.API_ROOT,
+          activePollLink: '',
+          voteLink: '',
+          embedClass: typeof req.query.e !== 'undefined' ? 'embed' : ''
+        },
+        templateName = req.templateInfo.pollInfo.WEB.selectedTemplate;
+  res.render(templateName, templateDescriptor);
+}
