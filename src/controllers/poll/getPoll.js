@@ -140,7 +140,7 @@ let getCurrentPrevNextPolls = (pollId, clb) => {
     return typeof data.prev !== 'undefined' && typeof data.next !== 'undefined';
   }
 
-  getPoll.getPollByPollId(pollId, (err, poll) => {
+  getPollByPollId(pollId, (err, poll) => {
     if (!poll) {
       clb(null);
       return;
