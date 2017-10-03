@@ -1445,25 +1445,17 @@ img.logo[src*=http] {
     border-radius: 0;
     background-image: linear-gradient(rgba(254, 198, 77, 0.94), rgba(254, 237, 151, 0.92));
     text-align: center;
-    padding-left: 0;
+    padding: 10px 0 10px 70px;
     color: #0e286d;
-    padding: 2px 0px;
     font-size: 1.8em;
 }
 .hearst_1 .poll-item-img {
     box-shadow: none;
-    display: inline-block;
-    position: static;
-    transform: none;
-    vertical-align: middle;
     width: 56px;
     height: 56px;
 }
 .hearst_1 .poll-item-img.no-image {
     display: none;
-}
-.hearst_1 .list-votesx a div {
-    display: inline-block;
 }
 .hearst_1 .bar,
 .hearst_1 .barbg {
