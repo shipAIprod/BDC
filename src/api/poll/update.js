@@ -144,6 +144,24 @@ const activate = (req, res) => {
   });
 };
 
+const activateWeb = (req, res) => {
+  if(!req.body.pollId || typeof req.body.enable === 'undefined') {
+    return res.status(400).end();
+  }
+  PollSettings.update({
+    WEBVotingEnabled: req.body.enable
+  }, {
+    where: {
+      pollId: req.body.pollId,
+      WEBTemplateName: {$ne: null}
+    }
+  }).then(data => {
+    res.send();
+  }).catch(err => {
+    return res.status(400).json({error: 'couldn\'t activate web voting'});
+  });
+};
+
 const activateUsingLink = (req, res) => {
   if(!req.body.pollId || !req.body.hash) {
     return res.status(400).end();
@@ -191,7 +209,7 @@ const isScheduledPollAuthTokenValid = (req, res, next) => {
   } else {
     return res.status(400).json({error: 'not permitted!'});
   }
-}
+};
 
 export default {
   stop,
@@ -203,4 +221,5 @@ export default {
   activateUsingLink,
   reset,
   isScheduledPollAuthTokenValid,
+  activateWeb
 };
