@@ -38,8 +38,9 @@ const getWebPollByPollId = function(req, res) {
         !poll.poll_setting.WEBVotingEnabled ||
         !poll.poll_setting.WEBTemplateName) {
       poll = null;
+    } else {
+      poll.isActive = true;
     }
-    poll.isActive = true;
     res.send(poll);
   });
 };
