@@ -1,5 +1,6 @@
 import Sequelize from 'sequelize';
-import poll from '../poll/active';
+import active from '../poll/active';
+import getPoll from '../../controllers/poll/getPoll';
 import getUserByPollId from '../users/users.controller';
 import PresentationPageLink from '../../models/poll_presentation_link';
 import { isActive } from '../../controllers/poll/presentation';
@@ -31,7 +32,7 @@ const getPresentationPageByPollId = (pollId, res, options = {}) => {
   let pollInfo;
 
   console.log('linkData', options);
-  poll.getCurrentPrevNextPolls(pollId, (data) => {
+  getPoll.getCurrentPrevNextPolls(pollId, (data) => {
     if (!data) {
       return res.status(404).end();
     }

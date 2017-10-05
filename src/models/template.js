@@ -1,5 +1,6 @@
 import Sequelize from 'sequelize';
-import database from '../lib/database.js'
+import database from '../lib/database.js';
+import PollSettings from './poll_settings';
 
 let Template = database.define('template', {
   templateId: {
@@ -8,6 +9,7 @@ let Template = database.define('template', {
   },
   title: Sequelize.STRING,
   name: Sequelize.STRING,
+  type: Sequelize.STRING,
   assetId: Sequelize.INTEGER,
 }, {
   timestamps: false

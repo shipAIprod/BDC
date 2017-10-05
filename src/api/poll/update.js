@@ -24,7 +24,7 @@ const stop = (req, res) => {
 
   update.updateByKeyValues(pollId, userId, ['isActive', 'stopDate'], [false, Sequelize.fn('NOW')],
     () => {
-      getPoll.getPollById(pollId, userId, (poll) => {
+      getPoll.getPollByPollIdAndUserId(pollId, userId, (poll) => {
         if(poll.poll_setting.scheduled) {
           PollSettings.update({scheduled: false},{where: {pollId}})
           .then(data => {
@@ -37,9 +37,12 @@ const stop = (req, res) => {
       }, () => {
         return res.status(404).json({ error: 'Poll does not exist'});
       });
-      removePollDDB(pollId, () => {
+      removePollDDB(pollId, false, (err) => {
+        if(err) {
+          return res.status(400).json({ error: 'data was not removed from DDB'});
+        }
         res.send();
-      }, () => res.status(400).json({ error: 'data was not removed from DDB'}));
+      });
     }, error => res.status(400).json({ error}));
 };
 
@@ -74,9 +77,12 @@ const remove = (req, res) => {
 
   update.updateByKeyValues(pollId, userId, ['isDeleted', 'isActive'], [true, false],
     () => {
-      removePollDDB(pollId, () => {
+      removePollDDB(pollId, true, (err) => {
+        if(err) {
+          return res.status(400).json({ error: 'data was not removed from DDB'});
+        }
         res.send();
-      }, () => res.status(400).json({ error: 'data was not removed from DDB'}));
+      });
     }, error => res.status(400).json({ error}));
 };
 
@@ -92,7 +98,7 @@ const activate = (req, res) => {
   const userId = req.user.id;
   let currentPoll;
   const canBeActivated = (callback) => {
-    getPoll.getPollById(req.body.pollId, req.user.id, (poll) => {
+    getPoll.getPollByPollIdAndUserId(req.body.pollId, req.user.id, (poll) => {
       if (!poll) {
         return res.status(400).json({ error: "poll doesn't exist"});
       }
@@ -123,16 +129,36 @@ const activate = (req, res) => {
   canBeActivated(() => {
     getPoll.getActive(userId, (poll) => {
       if (poll) {
-        update.updateByKeyValues(poll.id, userId, ['isActive'], [false],
-          () => {
-            removePollDDB(poll.id, () => {
+        update.updateByKeyValues(poll.id, userId, ['isActive'], [false], () => {
+            removePollDDB(poll.id, false, (err) => {
+              if(err) {
+                return res.status(400).json({ error: 'data was not removed from DDB'});
+              }
               doActivate(poll.id);
-            }, () => res.status(400).json({ error: 'data was not removed from DDB'}));
+            });
           }, error => res.status(400).json({ error}));
       } else {
         doActivate();
       }
     });
+  });
+};
+
+const activateWeb = (req, res) => {
+  if(!req.body.pollId || typeof req.body.enable === 'undefined') {
+    return res.status(400).end();
+  }
+  PollSettings.update({
+    WEBVotingEnabled: !!req.body.enable
+  }, {
+    where: {
+      pollId: req.body.pollId,
+      WEBTemplateName: {$ne: null}
+    }
+  }).then(data => {
+    res.send();
+  }).catch(err => {
+    return res.status(400).json({error: 'couldn\'t activate web voting'});
   });
 };
 
@@ -159,7 +185,7 @@ const reset = (req, res) => {
   if (!pollId) {
     return res.status(400).json({ error: 'missing parameter: poll id is required'});
   }
-  getPoll.getPollById(pollId, req.user.id, (poll) => {
+  getPoll.getPollByPollIdAndUserId(pollId, req.user.id, (poll) => {
     insertAnalytics(poll, (err) => {
       if (err) {
         return res.status(400).json({error: 'data is not reseted'});
@@ -183,7 +209,7 @@ const isScheduledPollAuthTokenValid = (req, res, next) => {
   } else {
     return res.status(400).json({error: 'not permitted!'});
   }
-}
+};
 
 export default {
   stop,
@@ -195,4 +221,5 @@ export default {
   activateUsingLink,
   reset,
   isScheduledPollAuthTokenValid,
+  activateWeb
 };

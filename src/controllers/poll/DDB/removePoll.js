@@ -1,39 +1,75 @@
 import connection from '../../../modules/DDBConnection';
 
-let removePollFromPollTable = (pollId, successClb, errorClb) => {
-  let params = {
-    TableName: "poll",
-    Key:{
-      "pollId": pollId,
+const removePollFromPollTable = (pollId, isDeletion, callback) => {
+  const params = {
+    TableName: 'poll',
+    Key: {
+      pollId,
     },
   };
-  connection.delete(params, function(err, data) {
+  connection.delete(params, (err, data) => {
     if (err) {
-      typeof errorClb === 'function' && errorClb();
       console.log('error while removing the poll from poll', err);
-    } else {
-      typeof successClb === 'function' && successClb();
+      return callback(err);
     }
+    callback(false);
   });
 };
 
-let removePollId = (pollId, successClb, errorClb) => {
-  let params = {
-    TableName: "active-poll-ids",
-    Key:{
-      "pollId": pollId,
+const removePollFromWebPollTable = (pollId, isDeletion, callback) => {
+  if(!isDeletion) return;
+  const params = {
+    TableName: 'web-poll',
+    Key: {
+      pollId,
     },
   };
-  connection.delete(params, function(err, data) {
+  connection.delete(params, (err, data) => {
     if (err) {
-      typeof errorClb === 'function' && errorClb();
-      console.log('error while removing the poll from active-poll-ids table', err);
-    } else {
-      removePollFromPollTable(pollId, successClb, errorClb)
+      console.log('error while removing the poll from web-poll', err);
+      return callback(err);
     }
+    callback(false);
   });
-
 };
 
-export default removePollId;
+const removePollId = (pollId, isDeletion, callback) => {
+  const params = {
+    TableName: 'active-poll-ids',
+    Key: {
+      pollId,
+    },
+  };
+  connection.delete(params, (err, data) => {
+    if (err) {
+      console.log('error while removing the poll from active-poll-ids table', err);
+      return callback(err);
+    }
+    callback(false);
+  });
+};
 
+const removePoll = (pollId, isDeletion, callback) => {
+  let errorTriggered = false;
+  const funcChain = [
+    removePollId,
+    removePollFromPollTable,
+    removePollFromWebPollTable
+  ],
+  checkErrorResponse = (err) => {
+    if(err) {
+      callback(err);
+      errorTriggered = true;
+    }
+  };
+
+  funcChain.forEach((operation, i) => {
+    if(errorTriggered) return;
+    operation(pollId, isDeletion, checkErrorResponse);
+  });
+  if(!errorTriggered) {
+    callback(false);
+  }
+};
+
+export default removePoll;

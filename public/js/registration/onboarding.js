@@ -142,7 +142,6 @@ $('#save-selected-number').on('click', function () {
     },
     success: function (data) {
       steps.next();
-      console.log(data);
     },
     error: function () {
       $('#save-selected-number').removeClass('disabled');

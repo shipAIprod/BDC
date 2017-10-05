@@ -4,6 +4,7 @@ import addGeneralLimits from '../../controllers/poll/DDB/addGeneralLimits';
 import setPhoneSIds from '../../controllers/twilio/checkoutPhoneNumbers';
 import removeFakePhoneNumbers from '../../controllers/twilio/removeFakePhoneNumbers';
 import addRemovedPollsByHussain from '../../controllers/poll/DDB/addRemovedPollsByHussain';
+import addWebPolls from '../../controllers/poll/DDB/addWebPolls';
 
 const router = express.Router();
 
@@ -11,5 +12,6 @@ router.get('/addGeneralLimits', addGeneralLimits);
 router.get('/setPhoneSIds', setPhoneSIds);
 router.get('/removeFakePhoneNumbers', removeFakePhoneNumbers);
 router.get('/addRemovedPollsByHussain', addRemovedPollsByHussain);
+router.get('/addWebPolls', addWebPolls);
 
 module.exports = router;

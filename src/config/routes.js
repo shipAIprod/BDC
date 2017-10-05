@@ -19,6 +19,7 @@ export default function(app) {
   router.use('/response', require('../api/response'));
   router.use('/migrate', require('../api/migrate'));
   router.use('/card', require('../api/card'));
+  router.use('/open', require('../api/open'));
   /* eslint-enable global-require */
   // set the view engine to ejs
   app.set('view engine', 'ejs');

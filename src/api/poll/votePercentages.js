@@ -29,10 +29,9 @@ const sumVoteCount = function(options) {
 
 const collectAnswers = function(data) {
   const answers = {};
-  for (const key in data.Item) {
+  for (const key in data) {
     if (key !== 'pollId') {
-      // console.log(data);
-      answers[key] = data.Item[key].Overall;
+      answers[key] = data[key].Overall;
     }
   }
   return answers;
@@ -110,7 +109,7 @@ const getVotePercentages = (req, res) => {
   }
 
   getResults(+req.query.id, (data) => {
-    const options = collectAnswers(data);
+    const options = collectAnswers(data.Item);
     res.status(200).json(getPercentList(options));
   });
 };
@@ -119,4 +118,6 @@ const getVotePercentages = (req, res) => {
 export default {
   getVotePercentages,
   getResults,
+  getPercentList,
+  collectAnswers,
 };

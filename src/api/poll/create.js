@@ -16,10 +16,11 @@ let checkIfActivePollExist = (req, res, next) => {
   getPoll.getActive(userId, poll => {
     if (poll) {
       update.updateByKeyValues(poll.id, userId, ['isActive'], [false], () => {
-          removePollDDB(poll.id, () => {
+          removePollDDB(poll.id, false, (err) => {
+            if(err) {
+              return res.status(400).json({ error: 'data was not removed from DDB'});
+            }
             next();
-          }, () => {
-            return res.status(400).json({ error: 'data was not removed from DDB'});
           });
         }, (error) => {
           return res.status(400).json({ error});
@@ -71,15 +72,13 @@ let insertIntoRDS = (req, res, next) => {
 };
 
 let insertIntoDDB = (req, res) => {
-  getPoll.getPollById(req.body.pollId, req.user.id, poll => {
+  getPoll.getPollByPollIdAndUserId(req.body.pollId, req.user.id, poll => {
     insertAnalytics(poll, (err) => {
       if(err) {
         return res.status(400);
-      } else if(!req.body.isActive) {
-        return res.send({pollId: req.body.pollId});
       }
 
-      insertDataIntoDDB(poll, req.user, true, (err) => {
+      insertDataIntoDDB(poll, req.user, !!req.body.isActive, (err) => {
         if(err) {
           return res.status(400);
         }
