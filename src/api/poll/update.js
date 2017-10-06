@@ -132,16 +132,16 @@ const activate = (req, res) => {
         update.updateByKeyValues(poll.id, userId, ['isActive'], [false], () => {
           PollSettings.update({scheduled: false},{where: {pollId: poll.id}})
           .then(data => {
+            removePollDDB(poll.id, false, (err) => {
+              if(err) {
+                return res.status(400).json({ error: 'data was not removed from DDB'});
+              }
+              doActivate(poll.id);
+            });
             console.log('Poll settings updated for poll ', pollId);
             console.log('returned data  ', data);
           }).catch(err => {
             console.log('error when updating poll settings scheduled', err);
-          });
-          removePollDDB(poll.id, false, (err) => {
-            if(err) {
-              return res.status(400).json({ error: 'data was not removed from DDB'});
-            }
-            doActivate(poll.id);
           });
         }, error => res.status(400).json({ error}));
       } else {
