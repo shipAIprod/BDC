@@ -1495,7 +1495,8 @@ img.logo[src*=http] {
 .hearst_2 p.perc {
     position: absolute;
 }
-.hearst_1 .ctaitem-img {
+.hearst_1 .ctaitem-img,
+.hearst_2 .ctaitem-img {
     margin: 8px 0;
 }
 .hearst_1 .btn-ctaitem p {
