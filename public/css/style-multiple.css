@@ -1538,6 +1538,7 @@ img.logo[src*=http] {
     font-size: 1.8em;
     border-radius: 0;
     text-align: center;
+    padding: 10px 0;
 }
 
 
