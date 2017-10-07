@@ -50,7 +50,7 @@ const insertPollSettings = (data, callback) => {
     smsEnabled: !!sources.SMS,
     textReply,
     WEBTemplateName: WEB.selectedTemplate,
-    WEBBackgroundName: WEB.selectedBackground,
+    WEBBackgroundURI: WEB.selectedBackground,
     WEBWidgetVoting: WEB.widgetVoting,
     WEBStoryLinkURL: WEB.storyLinkURL,
     WEBStoryLinkText: WEB.storyLinkText,
