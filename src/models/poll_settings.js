@@ -20,7 +20,7 @@ let PollSetting = database.define('poll_setting', {
   numTweetReposts: Sequelize.INTEGER,
   numFBReposts: Sequelize.INTEGER,
   WEBTemplateName: Sequelize.STRING,
-  WEBBackgroundName: Sequelize.STRING,
+  WEBBackgroundURI: Sequelize.STRING,
   WEBOnPollClosing: Sequelize.STRING,
   WEBWidgetVoting: Sequelize.BOOLEAN,
   WEBStoryLinkURL: Sequelize.STRING,

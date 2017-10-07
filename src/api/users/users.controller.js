@@ -7,6 +7,9 @@ import UserWidget from '../../models/user_widget';
 import UserSettings from '../../models/user_settings';
 import Widget from '../../models/widget';
 import Asset from '../../models/asset';
+import GroupAsset from '../../models/group_asset';
+import UserGroup from '../../models/user_group';
+import Group from '../../models/group';
 import Plan from '../../models/plan';
 import Customer from '../../controllers/payment/customer';
 import Stripe from 'stripe';
@@ -96,10 +99,45 @@ export function getUserTemplates(req, res) {
 }
 
 export function getUserWidgetBackgrounds(req, res) {
-  return Asset.findAll({where: {type: "background"}})
+  return getGroupBackgrounds(req.user.id, (groupBackgrounds) => {
+    Asset.findAll({
+      where: {
+        type: "background",
+        hidden: false
+      }
+    })
     .then((backgrounds) => {
-      res.status(200).json(backgrounds);
+      res.status(200).json([...backgrounds, ...groupBackgrounds]);
     });
+  });
+}
+
+function getGroupBackgrounds(userId, cb) {
+  Asset.findAll({
+    where: {
+      type: "background",
+      hidden: true
+    },
+    include: [
+      {
+        model: GroupAsset,
+        include: [
+          {
+            model: Group,
+            include: [
+              {
+                model: UserGroup,
+                where: {
+                  userId
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  })
+  .then(cb);
 }
 
 export function findUserByEmail(req, res, next) {
