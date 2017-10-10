@@ -6,7 +6,6 @@
   font-style: normal;
 }
 
-
 body {
   font-family: Fuse, Arial, Helvetica Neue, Helvetica, sans-serif;
   font-weight: 400;
@@ -423,7 +422,7 @@ button:focus {
 }
 
 .icon-arrow:before {
-  content: "\e904";
+  content: "\e901";
 }
 
 .icon-ccard:before {

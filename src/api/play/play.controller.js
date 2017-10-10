@@ -94,7 +94,7 @@ function loadPlayTemplate(req, res) {
 
 export function loadPlayView(req, res, next) {
   req.viewModel = {
-    templateName: 'general',
+    templateName: '',
     basePath: process.env.API_ROOT,
     viewType: req.playState,
     embedClass: typeof req.query.e !== 'undefined' ? 'embed' : ''

@@ -1,26 +1,31 @@
 @font-face {
-    font-family: 'Fuse';
-    src: url('../webfonts/fuseplak-webfont.woff2') format('woff2'),
-         url('../webfonts/fuseplak-webfont.woff') format('woff');
-    font-weight: normal;
-    font-style: normal;
-
+  font-family: 'Fuse';
+  src: url('../webfonts/fuseplak-webfont.woff2') format('woff2'),
+  url('../webfonts/fuseplak-webfont.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
 }
 
-
 body {
-  font-family:Fuse, Arial, Helvetica Neue, Helvetica, sans-serif;
+  font-family: Fuse, Arial, Helvetica Neue, Helvetica, sans-serif;
   font-weight: 400;
   font-size: 16px;
   color: #fff;
   background-color: #3D5266;
 }
-html, body {
+
+html,
+body {
   height: 100%;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family:Fuse, Arial, Helvetica Neue, Helvetica, sans-serif;
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: Fuse, Arial, Helvetica Neue, Helvetica, sans-serif;
   font-weight: 400;
 }
 
@@ -39,19 +44,25 @@ table {
 }
 
 
-a, button {
+a,
+button {
   -webkit-transition: all .2s linear;
   -moz-transition: all .2s linear;
   -o-transition: all .2s linear;
   transition: all .2s linear;
 }
-a:hover, button:hover {
+
+a:hover,
+button:hover {
   text-decoration: none;
 }
-a:focus, button:focus {
+
+a:focus,
+button:focus {
   outline: none;
   text-decoration: none;
 }
+
 
 
 
@@ -66,10 +77,11 @@ a:focus, button:focus {
   border: none;
 }
 
-.btn-primary, 
+.btn-primary,
 .btn-primary:focus {
   background-color: #65BBE9;
 }
+
 .btn-primary:hover,
 .btn-primary:active {
   background-color: #49AEE4;
@@ -79,6 +91,7 @@ a:focus, button:focus {
   color: #fff;
   background-color: #3C5A96;
 }
+
 .btn-facebook:hover {
   background-color: #476AB4;
   color: #fff;
@@ -89,6 +102,7 @@ a:focus, button:focus {
   background-color: #2B2367;
   border: none;
 }
+
 .btn-default:hover {
   background-color: #888;
   color: #fff;
@@ -99,6 +113,7 @@ a:focus, button:focus {
   background-color: transparent;
   box-shadow: inset 0 0 0 2px #fff;
 }
+
 .btn-outline:hover {
   background-color: #fff;
   box-shadow: none;
@@ -109,11 +124,13 @@ a:focus, button:focus {
   color: #2B2367;
   margin-bottom: 65px;
 }
+
 .btn-back .icon-arrow {
   margin-right: 6px;
   display: inline-block;
   transform: rotate(180deg);
 }
+
 .btn-backtologin {
   display: block;
   padding: 4px 10px;
@@ -132,6 +149,7 @@ a:focus, button:focus {
   margin: 10px 0;
   opacity: .7;
 }
+
 .ordelimiter:before,
 .ordelimiter:after {
   content: "";
@@ -156,27 +174,29 @@ a:focus, button:focus {
   margin-right: 5px;
   position: relative;
   top: 1px;
-  -webkit-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940); 
-  -moz-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940); 
-  -o-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940); 
-  transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940); 
+  -webkit-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940);
+  -moz-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940);
+  -o-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940);
+  transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940);
 }
+
 .btn-text.withlasticon [class^="icon-"] {
   margin-left: 4px;
   margin-right: 5px;
   position: relative;
   top: 1px;
-  -webkit-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940); 
-  -moz-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940); 
-  -o-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940); 
-  transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940); 
+  -webkit-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940);
+  -moz-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940);
+  -o-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940);
+  transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940);
 }
 
 .btn.withlasticon:hover .icon-arrow,
 .btn.withlasticon:hover .icon-arrow-alt {
   margin-left: 15px;
   margin-right: 0;
-} 
+}
+
 .btn-text.withlasticon:hover .icon-arrow {
   margin-left: 9px;
   margin-right: 0;
@@ -184,12 +204,15 @@ a:focus, button:focus {
 
 
 
+
 /* Screen */
+
 .screen {
   position: relative;
   width: 1920px;
   height: 1080px;
 }
+
 .safe-zone {
   position: absolute;
   left: 175px;
@@ -200,7 +223,9 @@ a:focus, button:focus {
 }
 
 
+
 /* Screen Content */
+
 .screen-content {
   display: flex;
   flex-direction: column;
@@ -209,11 +234,14 @@ a:focus, button:focus {
   height: 100%;
 }
 
+
 /* Header */
+
 .header {
   padding: 8px 20px;
   flex: 0 0 auto;
 }
+
 .header-question .heading {
   max-width: 86%;
   margin-left: auto;
@@ -224,6 +252,7 @@ a:focus, button:focus {
   opacity: 1;
   transform: translateY(0);
 }
+
 .heading {
   font-size: 5em;
   margin: 0;
@@ -235,12 +264,15 @@ a:focus, button:focus {
   transform: scale(.3);
   opacity: 0;
 }
+
 .heading-larger {
   font-size: 6em;
 }
 
 
+
 /* Content */
+
 .content {
   flex: 1 0 auto;
   padding: 0 20px;
@@ -264,11 +296,12 @@ a:focus, button:focus {
   margin-bottom: -15px;
   transition: all 230ms cubic-bezier(0.465, 0.805, 0.525, 1.265);
   transform-origin: center;
-  transform: rotate3d(1,0,0,90deg);
+  transform: rotate3d(1, 0, 0, 90deg);
   opacity: 0;
 }
+
 .bar.active {
-  transform: rotate3d(1,0,0,0deg);
+  transform: rotate3d(1, 0, 0, 0deg);
   opacity: 1;
 }
 
@@ -290,10 +323,12 @@ a:focus, button:focus {
   transform: scale(1.05);
   transition: all 450ms cubic-bezier(0.075, 0.820, 0.165, 1.000);
 }
+
 .bar-best.active-best .bar-active-bg {
   visibility: visible;
   opacity: 1;
 }
+
 .bar-best.active-best .bar-percent {
   transform: scale(1.2);
   transition: all 250ms cubic-bezier(0.075, 0.820, 0.165, 1.000) 100ms;
@@ -326,14 +361,17 @@ a:focus, button:focus {
   align-items: center;
   z-index: 5;
 }
-.bar-inner > * {
+
+.bar-inner>* {
   flex: 0 0 auto;
   padding: 15px 30px;
 }
+
 .bar-inner p {
   font-size: 68px;
   transition: .25s all;
 }
+
 .bar-inner p .smaller {
   font-size: .85em;
 }
@@ -342,9 +380,11 @@ a:focus, button:focus {
   width: 18%;
   text-align: right;
 }
+
 .bar-inner .bar-position p {
   opacity: .65;
 }
+
 .bar-inner .bar-name {
   flex: 1 0 auto;
   text-align: left;
@@ -355,6 +395,7 @@ a:focus, button:focus {
   text-align: right;
   padding-right: 115px;
 }
+
 .bar-inner .bar-score p {
   font-size: 80px;
   color: #FAD541;
@@ -365,12 +406,14 @@ a:focus, button:focus {
   flex: 1 0 auto;
   text-align: left;
 }
+
 .bar-inner .bar-percent {
   width: 30%;
   flex: 0 0 auto;
   text-align: right;
   padding-right: 120px;
 }
+
 
 
 
@@ -390,6 +433,7 @@ a:focus, button:focus {
   transform: scale(.3);
   opacity: 0;
 }
+
 .cta-inner {
   position: absolute;
   left: 0;
@@ -398,10 +442,12 @@ a:focus, button:focus {
   transform: translateY(-50%);
   color: #2B2367;
 }
+
 .cta p {
   font-size: 3em;
   line-height: 1em;
 }
+
 .cta .cta-link {
   font-size: 5.5em;
 }
@@ -411,6 +457,7 @@ a:focus, button:focus {
   margin: 0;
   margin-top: 20px;
 }
+
 .list-simpleanswers li {
   position: relative;
   padding-left: 75px;
@@ -424,6 +471,7 @@ a:focus, button:focus {
   transform-origin: left center;
   line-height: 1.2em;
 }
+
 .list-simpleanswers li:before {
   content: "–";
   position: absolute;
@@ -438,12 +486,15 @@ a:focus, button:focus {
 .start .list-simpleanswers li:nth-child(1) {
   transition-delay: 300ms;
 }
+
 .start .list-simpleanswers li:nth-child(2) {
   transition-delay: 600ms;
 }
+
 .start .list-simpleanswers li:nth-child(3) {
   transition-delay: 900ms;
 }
+
 .start .list-simpleanswers li:nth-child(4) {
   transition-delay: 1200ms;
 }
@@ -451,7 +502,9 @@ a:focus, button:focus {
 
 
 
+
 /* Footer */
+
 .start .logo-trivial {
   opacity: 1;
   transform: scale(1);
@@ -463,15 +516,19 @@ a:focus, button:focus {
   display: flex;
   align-items: center;
 }
+
 .footer-bottom {
   align-items: flex-end;
 }
-.footer > * {
+
+.footer>* {
   flex: 1;
 }
+
 .footer-left {
   text-align: left;
 }
+
 .logo-trivial {
   width: 260px;
   height: auto;
@@ -483,10 +540,12 @@ a:focus, button:focus {
 .logo-trivial-larger {
   width: 400px;
 }
+
 .footer .cta img {
   width: 780px;
   height: auto;
 }
+
 .start .footer .cta {
   transition-delay: 1900ms;
 }
@@ -499,16 +558,17 @@ a:focus, button:focus {
 
 @font-face {
   font-family: 'icomoon';
-  src:url('../webfonts/icomoon.eot?mfvsxb');
-  src:url('../webfonts/icomoon.eot?#iefixmfvsxb') format('embedded-opentype'),
-    url('../webfonts/icomoon.woff?mfvsxb') format('woff'),
-    url('../webfonts/icomoon.ttf?mfvsxb') format('truetype'),
-    url('../webfonts/icomoon.svg?mfvsxb#icomoon') format('svg');
+  src: url('../webfonts/icomoon.eot?mfvsxb');
+  src: url('../webfonts/icomoon.eot?#iefixmfvsxb') format('embedded-opentype'),
+  url('../webfonts/icomoon.woff?mfvsxb') format('woff'),
+  url('../webfonts/icomoon.ttf?mfvsxb') format('truetype'),
+  url('../webfonts/icomoon.svg?mfvsxb#icomoon') format('svg');
   font-weight: normal;
   font-style: normal;
 }
 
-[class^="icon-"], [class*=" icon-"] {
+[class^="icon-"],
+[class*=" icon-"] {
   font-family: 'icomoon';
   speak: none;
   font-style: normal;
@@ -523,164 +583,187 @@ a:focus, button:focus {
 }
 
 .icon-dem:before {
-    content: "\e900";
+  content: "\e900";
 }
+
 .icon-female:before {
-    content: "\e901";
+  content: "\e901";
 }
+
 .icon-male:before {
-    content: "\e902";
+  content: "\e902";
 }
+
 .icon-rep:before {
-    content: "\e903";
+  content: "\e903";
 }
+
 .icon-arrow:before {
-    content: "\e904";
+  content: "\e901";
 }
+
 .icon-ccard:before {
-    content: "\e905";
+  content: "\e905";
 }
+
 .icon-download:before {
-    content: "\e906";
+  content: "\e906";
 }
+
 .icon-email:before {
-    content: "\e907";
+  content: "\e907";
 }
+
 .icon-facebook:before {
-    content: "\e908";
+  content: "\e908";
 }
+
 .icon-flag:before {
-    content: "\e909";
+  content: "\e909";
 }
+
 .icon-google:before {
-    content: "\e90a";
+  content: "\e90a";
 }
+
 .icon-instagram:before {
-    content: "\e90b";
+  content: "\e90b";
 }
+
 .icon-linkedin:before {
-    content: "\e90c";
+  content: "\e90c";
 }
+
 .icon-menu:before {
-    content: "\e90d";
+  content: "\e90d";
 }
+
 .icon-negative:before {
-    content: "\e90e";
+  content: "\e90e";
 }
+
 .icon-password:before {
-    content: "\e90f";
+  content: "\e90f";
 }
+
 .icon-pdf:before {
-    content: "\e910";
+  content: "\e910";
 }
+
 .icon-phone:before {
-    content: "\e911";
+  content: "\e911";
 }
+
 .icon-photos:before {
-    content: "\e912";
+  content: "\e912";
 }
+
 .icon-pinterest:before {
-    content: "\e913";
+  content: "\e913";
 }
+
 .icon-play:before {
-    content: "\e914";
+  content: "\e914";
 }
+
 .icon-plus:before {
-    content: "\e915";
+  content: "\e915";
 }
+
 .icon-pluscircle:before {
-    content: "\e916";
+  content: "\e916";
 }
+
 .icon-positive:before {
-    content: "\e917";
+  content: "\e917";
 }
+
 .icon-product:before {
-    content: "\e918";
+  content: "\e918";
 }
+
 .icon-rss:before {
-    content: "\e919";
+  content: "\e919";
 }
+
 .icon-search:before {
-    content: "\e91a";
+  content: "\e91a";
 }
+
 .icon-share:before {
-    content: "\e91b";
+  content: "\e91b";
 }
+
 .icon-signup:before {
-    content: "\e91c";
+  content: "\e91c";
 }
+
 .icon-slack:before {
-    content: "\e91d";
+  content: "\e91d";
 }
+
 .icon-star:before {
-    content: "\e91e";
+  content: "\e91e";
 }
+
 .icon-support:before {
-    content: "\e91f";
+  content: "\e91f";
 }
+
 .icon-trenddn:before {
-    content: "\e920";
+  content: "\e920";
 }
+
 .icon-trendup:before {
-    content: "\e921";
+  content: "\e921";
 }
+
 .icon-twitter:before {
-    content: "\e922";
+  content: "\e922";
 }
+
 .icon-user:before {
-    content: "\e923";
+  content: "\e923";
 }
+
 .icon-users:before {
-    content: "\e924";
+  content: "\e924";
 }
+
 .icon-x:before {
-    content: "\e925";
+  content: "\e925";
 }
+
 .icon-youtube:before {
-    content: "\e926";
-} 
-
-
-
-@media screen and (max-width: 650px) {
- 
-  
+  content: "\e926";
 }
 
 
 
-@media screen and (max-width: 600px) and (orientation: landscape)
-{
- 
-}
+@media screen and (max-width: 650px) {}
 
 
-@media only screen and (max-width: 360px) {
- 
-}
+
+@media screen and (max-width: 600px) and (orientation: landscape) {}
+
+
+@media only screen and (max-width: 360px) {}
+
 
 
 /* -- Landscape mode media query -- */
-@media only screen and (orientation: landscape) {
- 
-}
+
+@media only screen and (orientation: landscape) {}
+
 
 /* -- Portrait mode media query -- */
-@media only screen and (orientation: portrait) {
- 
-}
 
-@media screen and (min-width: 400px) and  (orientation: portrait) {
- 
-}
+@media only screen and (orientation: portrait) {}
+
+@media screen and (min-width: 400px) and (orientation: portrait) {}
 
 
-@media screen and (min-width: 700px) {
- 
-
-}
+@media screen and (min-width: 700px) {}
 
 
-@media screen and (min-width: 845px) {
- 
-}
+@media screen and (min-width: 845px) {}
