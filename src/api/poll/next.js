@@ -1,7 +1,7 @@
 import sequelize from 'sequelize';
 import PollQuestion from '../../models/poll_question';
 
-const getUserLastPollsQuestions = function(req, res) {
+const getLatestPollQuestions= function(req, res) {
   const userId = req.user.id;
 
   PollQuestion.findAll({
@@ -20,5 +20,5 @@ const getUserLastPollsQuestions = function(req, res) {
 
 
 export default {
-  getUserLastPollsQuestions
+  getLatestPollQuestions
 };

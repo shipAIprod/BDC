@@ -13,9 +13,9 @@ module.exports = {
       ),
       queryInterface.addColumn(
         'poll_settings',
-        'WEBNextPollQuestion',
+        'WEBNextPollId',
         {
-          type: Sequelize.STRING,
+          type: Sequelize.INTEGER,
           allowNull: true
         }
       )

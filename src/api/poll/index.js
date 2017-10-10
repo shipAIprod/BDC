@@ -33,7 +33,7 @@ router.put('/activateWeb', update.activateWeb);
 router.get('/hasActive', active.hasActivePoll);
 router.get('/:accountName/active', active.getActivePollByAccountName);
 router.get('/active', active.hasActivePoll);
-router.get('/next', nextPoll.getUserLastPollsQuestions);
+router.get('/next', nextPoll.getLatestPollQuestions);
 router.get('/:pollId', active.getWebPollByPollId);
 router.delete('/', update.remove);
 router.put('/reset', update.reset);
