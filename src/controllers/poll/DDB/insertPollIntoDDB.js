@@ -126,6 +126,8 @@ let insertWebPollIntoDDB = (poll, userData, makePollActive, callback) => {
         "storyLinkURL": poll.poll_setting.WEBStoryLinkURL || false,
         "storyLinkText": poll.poll_setting.WEBStoryLinkText || false,
         "storyLinkImage": poll.poll_setting.WEBStoryLinkImage || false,
+        "nextPollButtonTitle": poll.poll_setting.WEBNextPollButtonTitle || false,
+        "nextPollQuestion": poll.poll_setting.WEBNextPollQuestion || false,
         "resultsPageText": poll.poll_setting.WEBResultPageText || false,
         "scheduled": !!poll.poll_setting.scheduled,
         "scheduledStart": poll.poll_setting.scheduledStart && poll.poll_setting.scheduledStart.toGMTString() || false,

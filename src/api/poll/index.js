@@ -10,6 +10,7 @@ import getPollTotalCount from './totalCount';
 import VotePercentages from './votePercentages';
 import update from './update';
 import active from './active';
+import nextPoll from './next';
 import load from './upload';
 
 const router = express.Router();
@@ -32,6 +33,7 @@ router.put('/activateWeb', update.activateWeb);
 router.get('/hasActive', active.hasActivePoll);
 router.get('/:accountName/active', active.getActivePollByAccountName);
 router.get('/active', active.hasActivePoll);
+router.get('/next', nextPoll.getUserLastPollsQuestions);
 router.get('/:pollId', active.getWebPollByPollId);
 router.delete('/', update.remove);
 router.put('/reset', update.reset);

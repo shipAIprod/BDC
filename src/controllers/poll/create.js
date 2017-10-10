@@ -55,6 +55,8 @@ const insertPollSettings = (data, callback) => {
     WEBStoryLinkURL: WEB.storyLinkURL,
     WEBStoryLinkText: WEB.storyLinkText,
     WEBStoryLinkImage: WEB.storyLinkImage,
+    WEBNextPollButtonTitle: WEB.nextPollButtonTitle,
+    WEBNextPollQuestion: WEB.nextPollQuestion,
     WEBResultPageText: WEB.resultPageText,
     WEBOnPollClosing: WEB.onPollClosing,
   }).save().then(() => {
