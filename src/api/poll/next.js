@@ -1,15 +1,17 @@
 import sequelize from 'sequelize';
 import PollQuestion from '../../models/poll_question';
+import Poll from '../../models/poll';
 
 const getLatestPollQuestions= function(req, res) {
   const userId = req.user.id;
 
   PollQuestion.findAll({
-    where: {pollId:
-      {
-      $in: [ sequelize.literal(`SELECT id FROM polls WHERE userId=${userId} ORDER BY id DESC`)]
+    include: [{
+      model: Poll,
+      where: {
+        userId
       }
-    }
+    }],
   })
   .then((pollQuestions) => {
     res.send(pollQuestions);

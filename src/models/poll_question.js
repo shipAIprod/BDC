@@ -13,4 +13,8 @@ let PollQuestion = database.define('poll_question', {
 
 Poll.hasMany(PollQuestion);
 
+PollQuestion.belongsTo(Poll, {
+  foreignKey: 'pollId',
+  targetKey: 'id'
+});
 export default PollQuestion;
