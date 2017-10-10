@@ -8,7 +8,7 @@ module.exports = {
         'WEBNextPollButtonTitle',
         {
           type: Sequelize.STRING,
-          allowNull: false
+          allowNull: true
         }
       ),
       queryInterface.addColumn(
@@ -16,7 +16,7 @@ module.exports = {
         'WEBNextPollQuestion',
         {
           type: Sequelize.STRING,
-          allowNull: false,
+          allowNull: true
         }
       )
     ]

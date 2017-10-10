@@ -57,6 +57,8 @@ const updatePollSettings = (data, clb) => {
     WEBStoryLinkURL: WEB.storyLinkURL,
     WEBStoryLinkText: WEB.storyLinkText,
     WEBStoryLinkImage: WEB.storyLinkImage,
+    WEBNextPollButtonTitle: WEB.nextPollButtonTitle,
+    WEBNextPollQuestion: WEB.nextPollQuestion,
     WEBResultPageText: WEB.resultPageText,
     WEBOnPollClosing: WEB.onPollClosing,
   }, {where: {pollId}}).then(() => {
