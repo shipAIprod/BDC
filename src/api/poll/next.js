@@ -1,0 +1,26 @@
+import sequelize from 'sequelize';
+import PollQuestion from '../../models/poll_question';
+import Poll from '../../models/poll';
+
+const getLatestPollQuestions= function(req, res) {
+  const userId = req.user.id;
+
+  PollQuestion.findAll({
+    include: [{
+      model: Poll,
+      where: {
+        userId
+      }
+    }],
+  })
+  .then((pollQuestions) => {
+    res.send(pollQuestions);
+  }).catch((err) => {
+    res.status(400).json({error: err});
+  });
+};
+
+
+export default {
+  getLatestPollQuestions
+};
