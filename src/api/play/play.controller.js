@@ -44,8 +44,8 @@ function loadLoginTemplate(req, res) {
   req.viewModel.templateName = 'login';
   req.viewModel.backgroundURI = 'static/img/fuse-bg.jpg';
   req.viewModel.logoURI = 'static/img/logo-fuse.png';
-  req.viewModel.authSigninLink = `${process.env.AUTH_API_URL}/local/authentication/signin/facebook`;
-  req.viewModel.refreshTokenLink = `${process.env.AUTH_API_URL}/local/authentication/refresh/`;
+  req.viewModel.authSigninLink = `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/signin/facebook`;
+  req.viewModel.refreshTokenLink = `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/refresh/`;
   res.render(req.viewModel.templateName, req.viewModel);
 }
 
