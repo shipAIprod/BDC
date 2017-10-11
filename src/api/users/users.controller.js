@@ -68,34 +68,39 @@ export function create(req, res, next) {
 }
 
 export function getUserTemplates(req, res) {
-  return UserTemplate.findAll({where: {userId: req.user.id}})
-    .then((templates) => {
-      let templateIds = [];
+  return UserTemplate.findAll({
+    where: {
+      userId: req.user.id
+    }
+  })
+  .then((templates) => {
+    let templateIds = [];
 
-      for(let template of templates) {
-        templateIds.push(template.templateId);
+    for(let template of templates) {
+      templateIds.push(template.templateId);
+    }
+    Template.findAll({
+      where: {
+        templateId: {
+          $in: templateIds
+        },
+        type: 'play'
       }
-      Template.findAll({
-        where: {
-          templateId: {
-            $in: templateIds
+    })
+    .then((templatesData) => {
+      let count = 0;
+      for (let templateData of templatesData) {
+        Asset.findOne({where: {id: templateData.assetId}})
+        .then((asset)=> {
+          templateData.dataValues.image = asset.uri;
+          if(count === templatesData.length - 1) {
+            res.status(200).json(templatesData);
           }
-        }
-      })
-      .then((templatesData) => {
-        let count = 0;
-        for (let templateData of templatesData) {
-          Asset.findOne({where: {id: templateData.assetId}})
-          .then((asset)=> {
-            templateData.dataValues.image = asset.uri;
-            if(count === templatesData.length - 1) {
-              res.status(200).json(templatesData);
-            }
-            count++;
-          });
-        }
-      });
+          count++;
+        });
+      }
     });
+  });
 }
 
 export function getUserWidgetBackgrounds(req, res) {
