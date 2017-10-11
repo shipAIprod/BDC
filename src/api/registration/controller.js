@@ -295,7 +295,11 @@ const giveInitialPlan = (req, res, next) => {
 };
 
 const setDefaultTemplates = (req, res, next) => {
-  Template.findAll()
+  Template.findAll({
+    where: {
+      hidden: false
+    }
+  })
   .then((templates) => {
     const templatesInfo = [];
     for (const template of templates) {
