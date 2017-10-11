@@ -11,6 +11,10 @@ let Template = database.define('template', {
   name: Sequelize.STRING,
   type: Sequelize.STRING,
   assetId: Sequelize.INTEGER,
+  hidden: {
+    type: Sequelize.BOOLEAN,
+    default: false
+  },
 }, {
   timestamps: false
 });
