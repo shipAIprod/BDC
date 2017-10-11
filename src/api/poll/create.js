@@ -71,8 +71,19 @@ let insertIntoRDS = (req, res, next) => {
   });
 };
 
-let insertIntoDDB = (req, res) => {
+let updateCorrectOptionId = (req, poll) => {
+  poll.WEBCorrectOptionId = req.body.WEB.WEBCorrectOptionId;
+  update.updatePollSettings(poll);
+};
+// TODO
+let getPollData = (req, clb) => {
   getPoll.getPollByPollIdAndUserId(req.body.pollId, req.user.id, poll => {
+    updateCorrectOptionId(req, poll);
+  });
+};
+
+let insertIntoDDB = (req, res) => {
+  getPollData(req, poll => {
     insertAnalytics(poll, (err) => {
       if(err) {
         return res.status(400);
@@ -96,6 +107,6 @@ let insertIntoDDB = (req, res) => {
 export default {
   insertIntoDDB,
   createPoll: function() {
-    return [responseController.checkResponseLimit(), checkIfActivePollExist, createPollInMedias, insertIntoRDS, insertIntoDDB];
+    return [responseController.checkResponseLimit(), checkIfActivePollExist, createPollInMedias, insertIntoRDS,  getPollData, insertIntoDDB];
   },
 };
