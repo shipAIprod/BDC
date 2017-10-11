@@ -30,7 +30,7 @@
                 <form class="form">
                     <div class="form-start">
                         <p class="form-intro">Sign up</p>
-                        <a href="#" class="btn btn-facebook btn-block">Login with Facebook</a>
+                        <a href="<%- authSigninLink %>" class="btn btn-facebook btn-block">Login with Facebook</a>
                         <p class="ordelimiter">OR</p>
                         <a href="#" class="btn btn-default btn-block btn-signupwithemail">Sign up with email</a>
                         <div class="distancer"></div>
@@ -69,6 +69,9 @@
         <!-- End Login -->
     </section>
     <!-- End Poll -->
+    <script type="text/javascript">
+      var refreshTokenLink = '<%- refreshTokenLink %>';
+    </script>
     <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
     <script src="static/js/bootstrap.min.js"></script>
     <script src="static/js/fastclick.js"></script>
