@@ -1,9 +1,4 @@
-import connection from '../../modules/DDBConnection';
-import Poll from '../../models/poll';
-import PollSettings from '../../models/poll_settings';
-import activePoll from '../poll/active';
 import getPoll from '../../controllers/poll/getPoll';
-import getVotePercentages from '../poll/votePercentages';
 
 /**
   * Supported Routes:
@@ -19,7 +14,9 @@ export function checkInputParams(req, res, next) {
     req.pollId = Number(req.params.firstParam);
     req.playState = 'static';
   } else {
-    if(typeof req.params.secondParam === 'undefined') {
+    if(req.params.firstParam === 'preview') {
+      req.playState = 'preview';
+    } else if(typeof req.params.secondParam === 'undefined') {
       // Dynamic link (active poll) /play/:accountName
       req.accountName = req.params.firstParam;
       req.playState = 'dynamic';
@@ -38,6 +35,27 @@ export function checkInputParams(req, res, next) {
     }
   }
   next();
+}
+
+export function loadPlayView(req, res, next) {
+  req.viewModel = {
+    templateName: '',
+    basePath: process.env.API_ROOT,
+    viewType: req.playState,
+    embedClass: typeof req.query.e !== 'undefined' ? 'embed' : ''
+  };
+  switch(req.playState) {
+    case 'preview':
+      return getTemplatePreviewView(req, res);
+    case 'login':
+      return loadLoginTemplate(req, res);
+    case 'leaderboard':
+      return loadLeaderboardTemplate(req, res);
+    case 'static':
+    case 'nextPoll':
+    case 'dynamic':
+      return loadPlayTemplate(req, res);
+  }
 }
 
 function loadLoginTemplate(req, res) {
@@ -95,26 +113,7 @@ function loadPlayTemplate(req, res) {
   }
 }
 
-export function loadPlayView(req, res, next) {
-  req.viewModel = {
-    templateName: '',
-    basePath: process.env.API_ROOT,
-    viewType: req.playState,
-    embedClass: typeof req.query.e !== 'undefined' ? 'embed' : ''
-  };
-  switch(req.playState) {
-    case 'login':
-      return loadLoginTemplate(req, res);
-    case 'leaderboard':
-      return loadLeaderboardTemplate(req, res);
-    case 'static':
-    case 'nextPoll':
-    case 'dynamic':
-      return loadPlayTemplate(req, res);
-  }
-}
-
-export function getTemplatePreviewView(req, res, next) {
+function getTemplatePreviewView(req, res) {
   if (!req.query.templateInfo) {
     return res.status(400).json({error: 'Poll info is missing'});
   }
