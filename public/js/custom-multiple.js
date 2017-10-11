@@ -94,6 +94,8 @@ $(document).ready(function($) {
       },
       error: switchToResults
     });
+
+    UserVotes.registerVote(voteObj);
   });
 
   $('.overlay-chart').on('click', '.btn-back', function(e) {

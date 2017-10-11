@@ -44,6 +44,8 @@ function loadLoginTemplate(req, res) {
   req.viewModel.templateName = 'login';
   req.viewModel.backgroundURI = 'static/img/fuse-bg.jpg';
   req.viewModel.logoURI = 'static/img/logo-fuse.png';
+  req.viewModel.authSigninLink = `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/signin/facebook`;
+  req.viewModel.refreshTokenLink = `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/refresh/`;
   res.render(req.viewModel.templateName, req.viewModel);
 }
 
@@ -73,6 +75,7 @@ function loadPlayTemplate(req, res) {
   req.viewModel.pollInfo = JSON.stringify(null);
   req.viewModel.activePollLink = '';
   req.viewModel.voteLink = `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`;
+  req.viewModel.userVoteLink = `${process.env.AWS_API_GW_CTRL_API_URL}/user/votes`;
   switch(req.playState) {
     case 'static':
     case 'nextPoll':
