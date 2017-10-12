@@ -53,6 +53,12 @@ $(document).ready(function($) {
     });
   });
 
+  $('.btn-skip').on('click', function(e) {
+    e.preventDefault();
+    redirectToPlayPage();
+    localStorage.removeItem('authorization_token');
+  });
+
 
   let queryString = window.location.search;
   let queryParameters = queryStringToJSON(queryString);

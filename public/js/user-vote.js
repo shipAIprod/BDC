@@ -1,8 +1,8 @@
 var UserVote = (function() {
 
   var submit = function(data) {
-    if(!userVoteLink || !data) return;
     var authToken = localStorage.getItem('authorization_token');
+    if(!userVoteLink || !data || !authToken) return;
     $.ajax({
       url: userVoteLink,
       type: 'POST',
