@@ -1,5 +1,6 @@
 var View = (function() {
-  var noActivePoll = false;
+  var noActivePoll = false,
+      showingResults = false;
 
   function backgroundUpdate() {
     var backgroundBasePath = 'https://static.excitem.com';
@@ -52,12 +53,31 @@ var View = (function() {
     $('.noActivePoll').animate({ 'bottom': '120%' }, 500, 'easeInBack');
   }
 
+  function showResults() {
+    showingResults = true;
+  }
+
+  function hideResults() {
+    showingResults = false;
+  }
+
+  function isResultsView() {
+    return showingResults;
+  }
+
+  function isActive() {
+    return !noActivePoll;
+  }
+
   return {
     isIE11: !!window.MSInputMethodContext && !!document.documentMode,
     setBackground: backgroundUpdate,
     setActive: hideNoActivePoll,
     setInactive: showNoActivePoll,
-    isActive: !noActivePoll,
+    isActive: isActive,
+    showingResults: isResultsView,
+    showResults: showResults,
+    hideResults: hideResults,
     init: init
   };
 })();
