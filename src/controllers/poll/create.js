@@ -10,9 +10,14 @@ const insertPoll = (userId, data, callback) => {
     userId,
     isActive: data.isActive,
     isDeleted: false,
-  }).save().then((data) => {
+  })
+  .save()
+  .then((data) => {
     console.log('inserted poll id is ', data.dataValues.id);
-    callback(data.dataValues.id);
+    callback(null, data.dataValues.id);
+  })
+  .catch((err) => {
+    callback(err);
   });
 };
 
@@ -24,8 +29,13 @@ const insertPollQuestion = (data, callback) => {
     question,
     order: 2,
     isDeleted: false,
-  }).save().then((data) => {
-    callback(data.dataValues.id);
+  })
+  .save()
+  .then((data) => {
+    callback(null, data.dataValues.id);
+  })
+  .catch((err) => {
+    callback(err);
   });
 };
 
@@ -62,8 +72,13 @@ const insertPollSettings = (data, callback) => {
     WEBCorrectOptionPoints: WEB.correctOptionPoints,
     WEBResultPageText: WEB.resultPageText,
     WEBOnPollClosing: WEB.onPollClosing,
-  }).save().then(() => {
-    callback();
+  })
+  .save()
+  .then(() => {
+    callback(null);
+  })
+  .catch((err) => {
+    callback(err);
   });
 };
 
@@ -77,15 +92,15 @@ const insertPollOption = (data, option, callback) => {
     isDeleted: false,
     order: 2,
   }).save().then((data) => {
-    callback(data.dataValues.id);
-  }).catch(err => {
-    console.log('could not insert option', err);
+    callback(null, data.dataValues.id);
+  }).catch((err) => {
+    callback(err);
   });
 };
 
 
-let collectOptionsDataToInsert = (data) => {
-  let options = [];
+const collectOptionsDataToInsert = (data) => {
+  const options = [];
   let option;
   const questionId = data.questionId;
   for (let i = 0; i < data.options.length; i++) {
@@ -103,12 +118,12 @@ let collectOptionsDataToInsert = (data) => {
 };
 
 const bulkInsertOptions = (data, clb) => {
-  let options = collectOptionsDataToInsert(data);
+  const options = collectOptionsDataToInsert(data);
   PollOption.bulkCreate(options)
   .then((data) => {
-    typeof clb === 'function' && clb(data);
-  }).catch(err => {
     typeof clb === 'function' && clb(null);
+  }).catch((err) => {
+    typeof clb === 'function' && clb(err);
   });
 };
 
@@ -116,7 +131,5 @@ export default {
   insertPoll,
   insertPollQuestion,
   insertPollSettings,
-  insertPollOption,
   bulkInsertOptions,
-  collectOptionsDataToInsert
 };

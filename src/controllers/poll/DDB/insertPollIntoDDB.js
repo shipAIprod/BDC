@@ -2,8 +2,9 @@ import User from '../../../models/user';
 import View from '../../../models/view';
 import connection from '../../../modules/DDBConnection';
 import getAccessToken from '../../user/getAccessToken';
+
 /**
- * Isnert data into DynamoDB
+ * Insert data into DynamoDB
  * @param poll - this should be full Poll object which includes PollSettings object and Question objects' list
  * which in their turn include Option objects' list
  */
@@ -52,7 +53,6 @@ let insertPollDataIntoDDB = (poll, user, callback) => {
     });
   }
 
-  console.log('insertPollDataIntoDDB', params);
   connection.put(params, (err, data) => {
     if (err || !data) {
       console.log("error in putting data into Poll table", err);
@@ -64,7 +64,6 @@ let insertPollDataIntoDDB = (poll, user, callback) => {
 };
 
 let clearPriorWebPollEndpointSettings = (playEndpoint, callback) => {
-  console.log('clearPriorWebPollEndpointSettings', playEndpoint);
   let params = {
     TableName: "web-poll",
     KeyConditionExpression: "playEndpoint = :playEndpoint",
@@ -75,7 +74,6 @@ let clearPriorWebPollEndpointSettings = (playEndpoint, callback) => {
   };
 
   connection.query(params, function(err, data) {
-    console.log('clearPriorWebPollEndpointSettings', err, data);
     if (err) {
       return callback(err);
     } else if (!data || !data.Items || !data.Items.length ||
@@ -94,7 +92,6 @@ let clearPriorWebPollEndpointSettings = (playEndpoint, callback) => {
       ReturnValues: "UPDATED_NEW"
     };
     connection.update(params, function(err, data) {
-      console.log('clearPriorWebPollEndpointSettings', err, data);
       if (err) {
         return callback(err);
       }
@@ -158,7 +155,6 @@ let insertWebPollIntoDDB = (poll, userData, makePollActive, callback) => {
       params.Item.questions.push(questionData);
     });
 
-    console.log('insertWebPollIntoDDB', params);
     connection.put(params, (err, data) => {
       if (err) {
         return callback(err);
