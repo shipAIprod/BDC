@@ -1,8 +1,8 @@
-let UserVotes = (() => {
+var UserVote = (function() {
 
-  let registerVote = (data) => {
+  var submit = function(data) {
     if(!userVoteLink || !data) return;
-    let authToken = localStorage.getItem('authorization_token');
+    var authToken = localStorage.getItem('authorization_token');
     $.ajax({
       url: userVoteLink,
       type: 'POST',
@@ -20,8 +20,8 @@ let UserVotes = (() => {
   };
 
   return {
-    registerVote
-  }
+    submit: submit
+  };
 })();
 
 

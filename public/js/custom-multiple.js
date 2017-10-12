@@ -4,10 +4,7 @@ var initAnim = false,
   haveStoryLinkElement = false;
 
 $(document).ready(function($) {
-  var voteObj = null;
-  //-- Fast click for mobile devices
-  FastClick.attach(document.body);
-
+  View.init();
   //-- Preloader
   var canvas = $(".preloader .line")[0],
     context = canvas.getContext("2d");
@@ -58,44 +55,18 @@ $(document).ready(function($) {
   //-- Show Form and Results --//
   $('.list-votes').on('click', 'a', function(e) {
     e.preventDefault();
-    voteObj = {
-      pollId: requestId,
-      id: $(this).closest('.poll-item').find('a').attr('data-id'),
-      label: $(this).closest('.poll-item').find('a').context.innerHTML
-    };
+    if(!voteLink) return;
     $(this).addClass('active');
-    $('.vote').submit();
-  });
-
-  $("form.vote").on('submit', function(e) {
-    e.preventDefault();
-    if(!voteLink) return switchToResults();
-    if (!voteObj) return;
-
-    let tokens = JSON.parse(localStorage.getItem('playPollHashs') || '{}');
-    let userCookie = tokens[pollInfo.id];
-    voteObj.userCookie = userCookie;
-    var self = this,
-      action = e.currentTarget.action,
-      method = $(this).data('method');
     switchToResults();
-    $.ajax({
-      url: voteLink,
-      type: method,
-      data: voteObj,
-      success: function(data) {
-        //data = JSON.parse(data);
-        // if(data.error && data.error === 'captcha') {
-        //     $('.list-votes a').removeClass('active');
-        //     alert('Please submit the captcha to proceed.');
-        //     return;
-        // }
-        voteObj = null;
-      },
-      error: switchToResults
-    });
 
-    UserVotes.registerVote(voteObj);
+    var voteObj = {
+      pollId: requestId,
+      id: $(this).closest('.poll-item').attr('data-option'),
+      userCookie: UserToken
+    };
+
+    Poll.vote(voteObj);
+    UserVote.submit(voteObj);
   });
 
   $('.overlay-chart').on('click', '.btn-back', function(e) {
@@ -110,10 +81,10 @@ $(document).ready(function($) {
   });
 
   function showWidget() {
-    if (noActivePoll && !showingResults) {
+    if (!View.isActive && !showingResults) {
       $('body').removeClass('show-results');
     }
-    hideNoActivePoll();
+    View.setActive();
   }
 
   function refreshPoll(data) {
@@ -149,10 +120,7 @@ $(document).ready(function($) {
   }
 
   function updateVotes() {
-    $.get(apiPath + 'api/v1/poll/vote/percentages', {
-      id: requestId
-    }, function(data) {
-      votes = data;
+    Poll.results(function(err, data) {
       var bars = $('.list-resultbars .result-item');
       for (var key in data) {
         var optionId = key.match(/\d+/)[0];
@@ -184,7 +152,7 @@ $(document).ready(function($) {
       var endvalue = $(this).find('.bar').attr('data-perc') + '%';
 
       $(this).find('.perc').text(endvalue);
-      if (!isIE11) {
+      if (!View.isIE11) {
         $(this).find('.bar').stop(true, true).animate({ 'width': endvalue }, 1200);
       } else {
         $(this).find('.bar').css({ 'width': endvalue });
@@ -214,6 +182,7 @@ $(document).ready(function($) {
         $row = null;
     for (i = 0; i < pollOptions.length; ++i) {
       $row = $('.templates .poll-item').clone();
+      $row.attr('data-option', pollOptions[i].id);
       $row.find('a').attr('data-id', pollOptions[i].id).text(pollOptions[i].optionText);
       //$row.find('.label').val(data[j].label);
       $('.list-votes').append($row);
@@ -269,7 +238,6 @@ $(document).ready(function($) {
     }
 
     //showHideCaptcha();
-    backgroundUpdate();
   }
 
   function haveStoryLinkSettings(data) {
@@ -335,14 +303,14 @@ $(document).ready(function($) {
       pollInfo = data;
       if (!pollInfo || !pollInfo.isActive || !pollInfo.poll_questions.length) {
         if (!pollInfo || !pollInfo.poll_questions.length || (pollInfo.poll_setting && pollInfo.poll_setting.WEBOnPollClosing !== 'result')) {
-          showNoActivePoll();
+          View.setInactive();
         } else {
           refreshPoll(pollInfo);
           showResults(pollInfo.poll_setting.WEBResultPageText || "Results");
           showWidget();
         }
       } else {
-        backgroundUpdate();
+        View.setBackground();
         if (showingResults) {
           hideResults();
         } else {

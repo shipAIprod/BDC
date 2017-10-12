@@ -4,7 +4,6 @@ var initAnim = false,
   haveStoryLinkElement = false;
 
 $(document).ready(function($) {
-  var optionId;
   //-- Fast click for mobile devices
   FastClick.attach(document.body);
 
@@ -59,48 +58,18 @@ $(document).ready(function($) {
 
   $('.list-votesx').on('click', 'a', function(e) {
     e.preventDefault();
-    optionId = $(this).closest('.poll-item').attr('data-option');
+    if(!voteLink) return;
     $(this).addClass('active');
-    $('.vote').submit();
-  });
-
-  $("form.vote").on('submit', function(e) {
-    e.preventDefault();
-
-    if(!voteLink) return switchToResults();
-    if (!optionId) return;
-
-    var self = this,
-      action = e.currentTarget.action,
-      method = $(this).data('method');
-
-    let tokens = JSON.parse(localStorage.getItem('playPollHashs') || '{}');
-    let userCookie = tokens[pollInfo.id];
-    fData = new FormData(this);
-    fData.append('pollId', requestId);
-    fData.append('id', optionId);
-    data = {
-      'pollId': requestId,
-      'id': optionId,
-      'userCookie': userCookie,
-      'userId': pollInfo.userId
-    };
     switchToResults();
-    $.ajax({
-      url: voteLink,
-      type: method,
-      data: data,
-      success: function(data) {
-        //data = JSON.parse(data);
-        /*if (data.error && data.error === 'captcha') {
-          $('.list-votesx a').removeClass('active');
-          alert('Please submit the captcha to proceed.');
-          return;
-        }*/
-      },
-      error: switchToResults
-    });
-    UserVotes.registerVote(voteObj);
+
+    var data = {
+      pollId: requestId,
+      id: $(this).closest('.poll-item').attr('data-option'),
+      userCookie: UserToken,
+    };
+
+    Poll.vote(data);
+    UserVote.submit(data);
   });
 
   $('.overlay-chart').on('click', '.btn-back', function(e) {
@@ -115,10 +84,10 @@ $(document).ready(function($) {
   });
 
   function showWidget() {
-    if (noActivePoll && !showingResults) {
+    if (!View.isActive && !showingResults) {
       $('body').removeClass('show-results');
     }
-    hideNoActivePoll();
+    View.setActive();
   }
 
   function refreshPoll(data) {
@@ -154,10 +123,7 @@ $(document).ready(function($) {
   }
 
   function updateVotes() {
-    $.get(apiPath + 'api/v1/poll/vote/percentages', {
-      id: requestId
-    }, function(data) {
-      votes = data;
+    Poll.results(function(err, data) {
       var bars = $('.list-resultbars .result-item');
       for (var key in data) {
         var optionId = key.match(/\d+/)[0];
@@ -189,7 +155,7 @@ $(document).ready(function($) {
       var endvalue = $(this).find('.bar').attr('data-perc') + '%';
 
       $(this).find('.perc').text(endvalue);
-      if (!isIE11) {
+      if (!View.isIE11) {
         $(this).find('.bar').stop(true, true).animate({ 'width': endvalue }, 1200);
       } else {
         $(this).find('.bar').css({ 'width': endvalue });
@@ -225,8 +191,7 @@ $(document).ready(function($) {
       $row.find('span').text(pollOptions[i].optionText);
       if(typeof pollOptions[i].optionImage === 'string') {
         $row.find('.poll-item-img img').attr('src', imageBasePath + pollOptions[i].optionImage);
-      }
-      if(!pollOptions[i].optionImage) {
+      } else {
         $row.find('.poll-item-img').addClass('no-image');
       }
       $('.list-votesx').append($row);
@@ -284,7 +249,6 @@ $(document).ready(function($) {
       $('.multiple-bold .overlay--scrollable .body, .multiple-bold .overlay--scrollable.overlay-chart .body').css({ 'max-height': '80%', 'top': '58%' });
     }
     //showHideCaptcha();
-    backgroundUpdate();
   }
 
   function haveStoryLinkSettings(data) {
@@ -349,14 +313,14 @@ $(document).ready(function($) {
       pollInfo = data;
       if (!pollInfo || !pollInfo.isActive || !pollInfo.poll_questions.length) {
         if (!pollInfo || !pollInfo.poll_questions.length || (pollInfo.poll_setting && pollInfo.poll_setting.WEBOnPollClosing !== 'result')) {
-          showNoActivePoll();
+          View.setInactive();
         } else {
           refreshPoll(pollInfo);
           showResults(pollInfo.poll_setting.WEBResultPageText || "Results");
           showWidget();
         }
       } else {
-        backgroundUpdate();
+        View.setBackground();
         if (showingResults) {
           hideResults();
         } else {

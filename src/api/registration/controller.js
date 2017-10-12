@@ -339,14 +339,8 @@ let sendPlanChangeEmail = (subject, name, email, userId, planName, planId) => {
   });
 };
 
-const getPollHash = function (req, res) {
-  const generatedToken = randtoken.generate(16);
-  res.send({generatedToken});
-};
-
 export default {
   getPlans,
-  getPollHash,
   getPlan,
   changePlan,
   getPhoneNumbers,
