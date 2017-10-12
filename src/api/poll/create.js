@@ -53,21 +53,54 @@ let createPollInMedias = (req, res, next) => {
 };
 
 let insertIntoRDS = (req, res, next) => {
-  createPoll.insertPoll(req.user.id, req.body, pollId => {
+  createPoll.insertPoll(req.user.id, req.body, (err, pollId) => {
+    if(err) {
+      return res.status(400).json({ error: 'failed to insert poll'});
+    }
     req.body.pollId = pollId;
-    createPoll.insertPollSettings(req.body, () => {
-      createPoll.insertPollQuestion(req.body, questionId => {
-        req.body.questionId = questionId;
-
-        createPoll.bulkInsertOptions(req.body, result => {
-          if (!result) {
-            return res.status(400).json({ error: 'failed to insert options'});
-          } else {
-            next();
-          }
-        });
+    createPoll.insertPollQuestion(req.body, (err, questionId) => {
+      if(err) {
+        return res.status(400).json({ error: 'failed to insert question'});
+      }
+      req.body.questionId = questionId;
+      createPoll.bulkInsertOptions(req.body, (err) => {
+        if (err) {
+          return res.status(400).json({ error: 'failed to insert options'});
+        }
+        if(typeof req.body.WEB.correctOptionId !== 'undefined') {
+          updateCorrectOptionId(req, (err) => {
+            if(err) {
+              return res.status(400).json({ error: 'failed to get options'});
+            }
+            insertPollSettings(req, res, next);
+          });
+        } else {
+          insertPollSettings(req, res, next);
+        }
       });
     });
+  });
+};
+
+let insertPollSettings = (req, res, next) => {
+  createPoll.insertPollSettings(req.body, () => {
+    next();
+  });
+};
+
+let updateCorrectOptionId = (req, clb) => {
+  getPoll.getPollOptionsByQuestionId(req.body.questionId, (err, options) => {
+    if (err) {
+      return clb(err);
+    }
+    let setOptionId = false;
+    options.forEach(option => {
+      if(!setOptionId && option.optionText === req.body.WEB.correctOptionId) {
+        req.body.WEB.correctOptionId = option.id;
+        setOptionId = true;
+      }
+    });
+    clb(null);
   });
 };
 

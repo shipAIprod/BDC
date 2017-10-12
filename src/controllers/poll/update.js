@@ -32,14 +32,14 @@ const updateByKeyValues = (pollId, userId, keys, values, successClb, errorClb) =
 };
 
 const updatePollQuestion = (data, clb) => {
-  let questionId = data.questionId;
-  let question = data.question;
+  const questionId = data.questionId;
+  const question = data.question;
   PollQuestion.update({ question }, {where: {id: questionId}})
-              .then(updatedQuestion => {
+              .then((updatedQuestion) => {
                 typeof clb === 'function' && clb(null);
-              }).catch(err => {
-    typeof clb === 'function' && clb(err);
-  });
+              }).catch((err) => {
+                typeof clb === 'function' && clb(err);
+              });
 };
 
 const updatePollSettings = (data, clb) => {
@@ -60,55 +60,56 @@ const updatePollSettings = (data, clb) => {
     WEBNextPollButtonTitle: WEB.nextPollButtonTitle,
     WEBNextPollId: WEB.nextPollId,
     WEBResultsEnabled: WEB.resultsEnabled,
+    WEBCorrectOptionId: WEB.correctOptionId,
+    WEBCorrectOptionPoints: WEB.correctOptionPoints,
     WEBResultPageText: WEB.resultPageText,
     WEBOnPollClosing: WEB.onPollClosing,
   }, {where: {pollId}}).then(() => {
     typeof clb === 'function' && clb(null);
-  }).catch(err => {
+  }).catch((err) => {
     typeof clb === 'function' && clb(err);
   });
 };
 
 const removePollOptions = (questionId, optionIds, clb) => {
   PollOption.destroy({
-    where: {questionId, id: optionIds}
-  }).then(done => {
+    where: {questionId, id: optionIds},
+  }).then((done) => {
     typeof clb === 'function' && clb();
-  }).catch(err => {
+  }).catch((err) => {
     typeof clb === 'function' && clb(err);
   });
 };
 
 const updateOptions = (data, clb) => {
-
   const replaceOptions = (clb) => {
     let counter = 0;
     let erroredOut = false;
-    PollOption.findAll({where: {questionId}}).then(options => {
+    PollOption.findAll({where: {questionId}}).then((options) => {
       options.forEach((optionFromDB, key) => {
         if (erroredOut) return;
-        let newOptionText = data.options[key] && data.options[key].text;
-        let newOptionImage = data.options[key] && data.options[key].optionImage;
+        const newOptionText = data.options[key] && data.options[key].text;
+        const newOptionImage = data.options[key] && data.options[key].optionImage;
         newOptionText && PollOption.update({optionText: newOptionText, optionImage: newOptionImage}, {where: {id: optionFromDB.id}})
-           .then(updatedOption => {
+           .then((updatedOption) => {
              if (++counter === options.length) {
                typeof clb === 'function' && clb();
              }
-           }).catch(err => {
+           }).catch((err) => {
              erroredOut = true;
              typeof clb === 'function' && clb(err);
-          });
+           });
       });
     });
   };
 
   const addOptions = (data, existingOptions, clb) => {
-    let optionsToAdd = data.options.slice(existingOptions.length);
+    const optionsToAdd = data.options.slice(existingOptions.length);
     createPoll.bulkInsertOptions({
       options: optionsToAdd,
-      questionId: data.questionId
-    }, result => {
-      if (!result) {
+      questionId: data.questionId,
+    }, (err) => {
+      if (err) {
         typeof clb === 'function' && clb(new Error('failed to insert options'));
       } else {
         replaceOptions(clb);
@@ -130,7 +131,7 @@ const updateOptions = (data, clb) => {
   };
 
   let questionId = data.questionId;
-  PollOption.findAll({where: {questionId}}).then(options => {
+  PollOption.findAll({where: {questionId}}).then((options) => {
     if (data.options.length > options.length) {
       addOptions(data, options, clb);
     } else if (data.options.length < options.length) {
@@ -145,5 +146,5 @@ export default {
   updateByKeyValues,
   updatePollQuestion,
   updatePollSettings,
-  updateOptions
+  updateOptions,
 };

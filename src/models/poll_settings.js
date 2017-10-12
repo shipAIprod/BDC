@@ -29,6 +29,8 @@ let PollSetting = database.define('poll_setting', {
   WEBNextPollButtonTitle: Sequelize.STRING,
   WEBNextPollId: Sequelize.INTEGER,
   WEBResultsEnabled: Sequelize.BOOLEAN,
+  WEBCorrectOptionId: Sequelize.INTEGER,
+  WEBCorrectOptionPoints: Sequelize.INTEGER,
   WEBResultPageText: Sequelize.STRING,
   twitterRepost: Sequelize.BOOLEAN,
   textReply: Sequelize.STRING,
