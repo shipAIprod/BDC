@@ -44,6 +44,7 @@ const insertPollSettings = (data, callback) => {
     sources = data.sources,
     WEB = data.WEB || {},
     textReply = data.textReply;
+
   PollSetting.build({
     pollId,
     cmsEnabled: !!sources.CMS,
