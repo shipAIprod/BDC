@@ -59,18 +59,24 @@ export function loadPlayView(req, res, next) {
 }
 
 function loadLoginTemplate(req, res) {
-  req.viewModel.templateName = 'login';
-  req.viewModel.backgroundURI = 'static/img/fuse-bg.jpg';
-  req.viewModel.logoURI = 'static/img/logo-fuse.png';
-  req.viewModel.authSigninLink = `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/signin/facebook`;
-  req.viewModel.refreshTokenLink = `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/refresh/`;
+  Object.assign(req.viewModel, {
+    templateName: 'login',
+    backgroundURI: 'static/img/fuse-bg.jpg',
+    logoURI: 'static/img/logo-fuse.png',
+    authSigninLink: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/signin/facebook`,
+    refreshTokenLink: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/refresh/`
+  });
+
   res.render(req.viewModel.templateName, req.viewModel);
 }
 
 function loadLeaderboardTemplate(req, res) {
-  req.viewModel.templateName = 'leaderboard';
-  req.viewModel.backgroundURI = 'static/img/fuse-bg.jpg';
-  req.viewModel.logoURI = 'static/img/logo-fuse.png';
+  Object.assign(req.viewModel, {
+    templateName: 'leaderboard',
+    backgroundURI: 'static/img/fuse-bg.jpg',
+    logoURI: 'static/img/logo-fuse.png'
+  });
+
   res.render(req.viewModel.templateName, req.viewModel);
 }
 
@@ -89,11 +95,14 @@ function getPollViewModel(poll, templateDescriptor) {
 function loadPlayTemplate(req, res) {
   const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/`;
 
-  req.viewModel.templateName = 'general';
-  req.viewModel.pollInfo = JSON.stringify(null);
-  req.viewModel.activePollLink = '';
-  req.viewModel.voteLink = `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`;
-  req.viewModel.userVoteLink = `${process.env.AWS_API_GW_CTRL_API_URL}/user/votes`;
+  Object.assign(req.viewModel, {
+    templateName: 'general',
+    pollInfo: JSON.stringify(null),
+    activePollLink: '',
+    voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
+    userVoteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/user/votes`
+  });
+
   switch(req.playState) {
     case 'static':
     case 'nextPoll':

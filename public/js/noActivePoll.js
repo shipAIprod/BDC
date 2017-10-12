@@ -31,6 +31,12 @@ function showNoActivePoll() {
     showNoActiveScreen();
 }
 
+function hideNoActivePoll() {
+    if(!noActivePoll) return;
+    noActivePoll = false;
+    hideNoActiveScreen();
+}
+
 function showNoActiveScreen() {
     if(selected !== -1) {
         $('.noActivePoll').removeClass(backgrounds[selected].name);
@@ -47,10 +53,4 @@ function showNoActiveScreen() {
 
 function hideNoActiveScreen() {
     $('.noActivePoll').animate({ 'bottom': '120%' }, 500, 'easeInBack');
-}
-
-function hideNoActivePoll() {
-    if(!noActivePoll) return;
-    noActivePoll = false;
-    hideNoActiveScreen();
 }
