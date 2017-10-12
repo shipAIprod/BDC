@@ -223,7 +223,9 @@ $(document).ready(function($) {
       $row.attr('data-option', pollOptions[i].id);
       //$row.find('a span').text(data[j].value);
       $row.find('span').text(pollOptions[i].optionText);
-      $row.find('.poll-item-img img').attr('src', imageBasePath + pollOptions[i].optionImage);
+      if(typeof pollOptions[i].optionImage === 'string') {
+        $row.find('.poll-item-img img').attr('src', imageBasePath + pollOptions[i].optionImage);
+      }
       if(!pollOptions[i].optionImage) {
         $row.find('.poll-item-img').addClass('no-image');
       }
@@ -232,7 +234,9 @@ $(document).ready(function($) {
       //if (data[j].WEBVotingEnabled === '1') {
       $row.attr('data-option', pollOptions[i].id);
       $row.find('.name').text(pollOptions[i].optionText);
-      $row.find('.result-item-img img').attr('src', imageBasePath + pollOptions[i].optionImage);
+      if(typeof pollOptions[i].optionImage === 'string') {
+        $row.find('.result-item-img img').attr('src', imageBasePath + pollOptions[i].optionImage);
+      }
       //} else {
       //    $row.find('.name').text(data[j].label + '. ' + data[j].value);
       //}

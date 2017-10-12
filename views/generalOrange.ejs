@@ -2,157 +2,162 @@
 <html>
 
 <head>
-    <base href="<%- basePath %>">
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    <title>Poll</title>
-    <meta name="description" content="">
-    <meta name="author" content="">
-    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes">
-    <link rel="icon" href="static/favicon.ico" type="image/x-icon" />
-    <link href='https://fonts.googleapis.com/css?family=Raleway:400,700' rel='stylesheet' type='text/css'>
-    <link rel="stylesheet" href="static/css/bootstrap.min.css">
-    <link rel="stylesheet" href="static/css/nouislider.min.css">
-    <link rel="stylesheet" href="static/css/style-multiple.css">
-    <link rel="stylesheet" type="text/css" href="static/css/widgets.css">
+  <base href="<%- basePath %>">
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>Poll</title>
+  <meta name="description" content="">
+  <meta name="author" content="">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="icon" href="static/favicon.ico" type="image/x-icon" />
+  <link href='https://fonts.googleapis.com/css?family=Raleway:400,700' rel='stylesheet' type='text/css'>
+  <link rel="stylesheet" href="static/css/bootstrap.min.css">
+  <link rel="stylesheet" href="static/css/nouislider.min.css">
+  <link rel="stylesheet" href="static/css/style-multiple.css">
+  <link rel="stylesheet" type="text/css" href="static/css/widgets.css">
+  <!-- Google Tag Manager -->
+  <script>
+  (function(w, d, s, l, i) {
+    w[l] = w[l] || [];
+    w[l].push({
+      'gtm.start': new Date().getTime(),
+      event: 'gtm.js'
+    });
+    var f = d.getElementsByTagName(s)[0],
+      j = d.createElement(s),
+      dl = l != 'dataLayer' ? '&l=' + l : '';
+    j.async = true;
+    j.src =
+      'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+    f.parentNode.insertBefore(j, f);
+  })(window, document, 'script', 'dataLayer', 'GTM-KDFKF87');
 
-    <!-- Google Tag Manager -->
-    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-      })(window,document,'script','dataLayer','GTM-KDFKF87');</script>
-    <!-- End Google Tag Manager -->
+  </script>
+  <!-- End Google Tag Manager -->
 </head>
 
 <body class="multiple <%- embedClass %>">
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KDFKF87"
-                  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->
-
-<script>
-  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+  <!-- Google Tag Manager (noscript) -->
+  <noscript>
+    <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KDFKF87" height="0" width="0" style="display:none;visibility:hidden"></iframe>
+  </noscript>
+  <!-- End Google Tag Manager (noscript) -->
+  <script>
+  (function(i, s, o, g, r, a, m) {
+    i['GoogleAnalyticsObject'] = r;
+    i[r] = i[r] || function() {
+      (i[r].q = i[r].q || []).push(arguments)
+    }, i[r].l = 1 * new Date();
+    a = s.createElement(o),
+      m = s.getElementsByTagName(o)[0];
+    a.async = 1;
+    a.src = g;
+    m.parentNode.insertBefore(a, m)
+  })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
 
   ga('create', 'UA-84150415-1', 'auto');
   ga('send', 'pageview');
 
-</script>
-    <!-- Preloader -->
-    <div class="preloader">
-        <div class="circle">
-            <canvas class="line" width="560" height="560"></canvas>
-            <div class="head">
-                <p class="show">POLL</p>
-                <h2></h2>
-                <div class="loadmsg">
-                    <p class="percent"><span>0</span>%</p>
-                    <p class="loading">LOADING</p>
-                </div>
-            </div>
+  </script>
+  <!-- Preloader -->
+  <div class="preloader">
+    <div class="circle">
+      <canvas class="line" width="560" height="560"></canvas>
+      <div class="head">
+        <p class="show">POLL</p>
+        <h2></h2>
+        <div class="loadmsg">
+          <p class="percent"><span>0</span>%</p>
+          <p class="loading">LOADING</p>
         </div>
+      </div>
     </div>
-    <!-- End Preloader -->
-    <!-- Poll -->
-    <section class="poll poll--multiple">
-        <!-- Bg image -->
-        <div class="bg" style="background-image: url(static/img/bg-generic3.jpg)"></div>
-        <!-- Main Content -->
-        <section class="main-content main-content--stacked">
-            <!-- Header -->
-            <div class="header">
-                <div class="question">
-                    <p></p>
-                </div>
-            </div>
-            <!-- End Header -->
-            <!-- Content -->
-            <div class="content">
-                <!-- Voting Box -->
-                <form class="vote" data-method="POST" enctype="multipart/form-data">
-                    <div class="vote-box">
-                        <ul class="list-votes orange list-unstyled">
-                        </ul>
-                    </div>
-                    <div id="captcha">
-                        <div class="g-recaptcha" data-sitekey="6LeufvoSAAAAABheTXwluH_54kHRsitYj1CJpH_h" data-theme="dark"></div>
-                    </div>
-                </form>
-                <!-- End Voting Box -->
-            </div>
-            <!-- End Content -->
-            <!-- Footer -->
-            <footer class="footer" data-iframe-height="1">
-                <!--<div class="social">
+  </div>
+  <!-- End Preloader -->
+  <!-- Poll -->
+  <section class="poll poll--multiple">
+    <!-- Bg image -->
+    <div class="bg" style="background-image: url(static/img/bg-generic3.jpg)"></div>
+    <!-- Main Content -->
+    <section class="main-content main-content--stacked">
+      <!-- Header -->
+      <div class="header">
+        <div class="question">
+          <p></p>
+        </div>
+      </div>
+      <!-- End Header -->
+      <!-- Content -->
+      <div class="content">
+        <!-- Voting Box -->
+        <form class="vote" data-method="POST" enctype="multipart/form-data">
+          <div class="vote-box">
+            <ul class="list-votes orange list-unstyled">
+            </ul>
+          </div>
+          <div id="captcha">
+            <div class="g-recaptcha" data-sitekey="6LeufvoSAAAAABheTXwluH_54kHRsitYj1CJpH_h" data-theme="dark"></div>
+          </div>
+        </form>
+        <!-- End Voting Box -->
+      </div>
+      <!-- End Content -->
+      <!-- Footer -->
+      <footer class="footer" data-iframe-height="1">
+        <!--<div class="social">
                     <ul class="list-inline list-soc">
                         <li><a href="#"><i class="icon-facebook"></i></a></li>
                         <li><a href="#"><i class="icon-twitter"></i></a></li>
                     </ul>
                 </div>-->
-                <img class="logo" src="">
-            </footer>
-            <!-- End Footer -->
-        </section>
-        <!-- End Main Content -->
-        <!-- Chart Overlay -->
-        <div class="overlay overlay-chart overlay--stacked">
-            <div class="head">
-                <a href="#" class="btn btn-back"><i class="icon-arrow"></i>BACK</a>
-            </div>
-            <div class="body">
-                <div class="chart-results">
-                    <ul class="list-unstyled list-resultbars">
-                    </ul>
-                </div>
-            </div>
-        </div>
-        <!-- End Chart Overlay -->
+        <img class="logo" src="">
+      </footer>
+      <!-- End Footer -->
     </section>
-    <!-- End Poll -->
-    <div class="templates">
-        <ul>
-            <li class="poll-item">
-                <a href="#"></a>
-                <input type="hidden" class="label">
-            </li>
-            <li class="result-item">
-                <p class="name"></p>
-                <div class="barbg">
-                    <div class="bar orange" data-perc="0">
-                        <p class="perc">0%</p>
-                    </div>
-                </div>
-            </li>
-        </ul>
+    <!-- End Main Content -->
+    <!-- Chart Overlay -->
+    <div class="overlay overlay-chart overlay--stacked">
+      <div class="head">
+        <a href="#" class="btn btn-back"><i class="icon-arrow"></i>BACK</a>
+      </div>
+      <div class="body">
+        <div class="chart-results">
+          <ul class="list-unstyled list-resultbars">
+          </ul>
+        </div>
+      </div>
     </div>
-    <%- include templateData.ejs %>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
-    <script src="static/js/bootstrap.min.js"></script>
-    <script src='https://www.google.com/recaptcha/api.js'></script>
-    <script src="static/js/jquery.DEPreLoad.js"></script>
-    <script src="static/js/prefixfree.min.js"></script>
-    <script src="static/js/fastclick.js"></script>
-    <script src="static/js/jquery.kontrol.js"></script>
-    <script src="static/js/Chart.min.js"></script>
-    <script src="static/js/startUp.js"></script>
-    <script src="static/js/noActivePoll.js"></script>
-    <script src="static/js/jquery.easing.1.3.js"></script>
-    <script src="static/js/iframeResizer.contentWindow.min.js"></script>
-    <script src="static/js/custom-multiple.js"></script>
-    <script src="static/js/custom-play.js"></script>
-    <script src="static/js/user-votes.js"></script>
+    <!-- End Chart Overlay -->
+  </section>
+  <!-- End Poll -->
+  <div class="templates">
+    <ul>
+      <li class="poll-item">
+        <a href="#"></a>
+        <input type="hidden" class="label">
+      </li>
+      <li class="result-item">
+        <p class="name"></p>
+        <div class="barbg">
+          <div class="bar orange" data-perc="0">
+            <p class="perc">0%</p>
+          </div>
+        </div>
+      </li>
+    </ul>
+  </div>
+  <%- include playCommonCore.ejs %>
     <script type="text/javascript">
-        $(document).ready(function() {
-            if(logo) {
-                $('.footer .logo').attr('src', logo);
-            }
-        });
+    $(document).ready(function() {
+      if (logo) {
+        $('.footer .logo').attr('src', logo);
+      }
+    });
+
     </script>
+    <script src="static/js/custom-multiple.js"></script>
 </body>
 
 </html>

@@ -123,6 +123,7 @@ function getTemplatePreviewView(req, res) {
           pollInfo: JSON.stringify(req.templateInfo.pollInfo),
           basePath: process.env.API_ROOT,
           activePollLink: '',
+          userVoteLink: '',
           voteLink: '',
           embedClass: typeof req.query.e !== 'undefined' ? 'embed' : ''
         },
