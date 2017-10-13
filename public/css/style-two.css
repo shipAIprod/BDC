@@ -848,9 +848,8 @@ button:focus {
 
 .show-results .bg {
   left: -20%;
+  opacity: 1;
 }
-
-
 
 .btn-backtostart {
   font-size: 13px;

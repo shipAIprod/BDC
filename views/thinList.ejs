@@ -69,7 +69,7 @@
     <div class="overlay results-section">
       <div class="body">
         <div class="results">
-          <ul class="list-unstyled list-resultbars list-resultbars-noimg">
+          <ul class="list-unstyled list-resultbars list-resultbars-noimg result-options">
           </ul>
         </div>
       </div>
@@ -78,7 +78,7 @@
   </section>
   <!-- End Poll -->
   <div class="templates">
-    <div class="vote poll-item thin-list">
+    <div class="vote poll-item custom-fuse">
       <a href="#" class="">
           <img class="vote-item-bg" src="static/img/plaque-multi.png" alt=""/>
           <img class="vote-item-bg-active" src="static/img/plaque-multi-active.png" alt=""/>
@@ -92,11 +92,12 @@
         <p class="name"></p>
         <div class="barbg">
           <div class="bar" data-perc="0">
-            <p class="perc">0%</p>
+            <p class="perc"><span class="value">0</span>%</p>
           </div>
         </div>
       </li>
     </ul>
+    <%- include('play/static/storyLink'); %>
   </div>
   <%- include('play/common'); %>
 </body>

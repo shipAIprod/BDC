@@ -6,14 +6,14 @@
   <link rel="stylesheet" href="static/css/style-two.css">
 </head>
 
-<body>
+<body class="two-options">
   <!-- Preloader -->
   <div class="preloader">
     <div class="circle">
       <canvas class="line" width="560" height="560"></canvas>
       <div class="head">
         <p class="show">POLL</p>
-        <h2>Who is your favorite?</h2>
+        <h2></h2>
         <div class="loadmsg">
           <p class="percent"><span>0</span>%</p>
           <p class="loading">LOADING</p>
@@ -39,49 +39,15 @@
     <section class="main-content main-content-withheader">
       <!-- Question -->
       <div class="question">
-        <p class="question-head">Who is your favorite?</p>
+        <p class="question-head"></p>
       </div>
       <!-- Votes -->
       <div class="content">
         <!-- Voting Box -->
         <div class="vote-box">
-          <div class="votes">
-            <div class="vote vote1">
-              <a href="#" class="item1">
-                <div class="circle">
-                  <div class="circle-inner">
-                    <img src="static/img/taylor-swift.jpg" alt="Taylor Swift" />
-                    <img class="circle-reflection" src="static/img/lightreflection-circle.png" alt="Light Reflection" />
-                  </div>
-                  <div class="circle-outter">
-                    <img src="static/img/shadow-circle.png" alt="Shadow" />
-                  </div>
-                </div>
-                <div class="vote-name">
-                  <img class="vote-name-plaque" src="static/img/plaque-two-left.png" alt="Taylor" />
-                  <p>Taylor</p>
-                </div>
-              </a>
-            </div>
+          <div class="votes voting-options">
             <div class="vote vote-or">
               <div class="orcircle">OR</div>
-            </div>
-            <div class="vote vote2">
-              <a href="#" class="item2">
-                <div class="circle">
-                  <div class="circle-inner">
-                    <img src="static/img/britney-spears.jpg" alt="Britney Spears" />
-                    <img class="circle-reflection" src="static/img/lightreflection-circle.png" alt="Light Reflection" />
-                  </div>
-                  <div class="circle-outter">
-                    <img src="static/img/shadow-circle.png" alt="Shadow" />
-                  </div>
-                </div>
-                <div class="vote-name">
-                  <img class="vote-name-plaque" src="static/img/plaque-two-right.png" alt="Britney" />
-                  <p>Britney</p>
-                </div>
-              </a>
             </div>
           </div>
         </div>
@@ -103,34 +69,10 @@
     </section>
     <!-- End Main Content -->
     <!-- Chart Overlay -->
-    <div class="overlay">
+    <div class="overlay results-section">
       <div class="body">
         <div class="chart-results">
-          <div class="bars">
-            <div class="result1">
-              <div class="barbg">
-                <div class="bar" style="height: 0%" data-perc="22">
-                  <p class="perc"><span class="value">0</span>%</p>
-                </div>
-              </div>
-              <div class="circle">
-                <img src="static/img/taylor-swift.jpg" alt="Taylor Swift" />
-              </div>
-              <p>Taylor
-                <br/>Swift</p>
-            </div>
-            <div class="result2">
-              <div class="barbg">
-                <div class="bar" style="height: 0%" data-perc="78">
-                  <p class="perc"><span class="value">0</span>%</p>
-                </div>
-              </div>
-              <div class="circle">
-                <img src="static/img/britney-spears.jpg" alt="Britney Spears" />
-              </div>
-              <p>Britney
-                <br/>Spears</p>
-            </div>
+          <div class="bars result-options">
           </div>
         </div>
       </div>
@@ -138,9 +80,37 @@
     <!-- End Chart Overlay -->
   </section>
   <!-- End Poll -->
+  <div class="templates">
+    <div class="vote poll-item custom-fuse">
+      <a href="#" class="">
+        <div class="circle">
+          <div class="circle-inner poll-item-img">
+            <img src="" alt="" />
+            <img class="circle-reflection" src="static/img/lightreflection-circle.png" alt="Light Reflection" />
+          </div>
+          <div class="circle-outter">
+            <img src="static/img/shadow-circle.png" alt="Shadow" />
+          </div>
+        </div>
+        <div class="vote-name">
+          <img class="vote-name-plaque" src="static/img/plaque-two-left.png" alt="" />
+          <p></p>
+        </div>
+      </a>
+    </div>
+    <div class="result-item">
+      <div class="barbg">
+        <div class="bar" style="height: 0%" data-perc="">
+          <p class="perc"><span class="value">0</span>%</p>
+        </div>
+      </div>
+      <div class="circle result-item-img">
+        <img src="" alt="" />
+      </div>
+      <p class="name"></p>
+    </div>
+  </div>
   <%- include('play/common'); %>
-  <script src="static/js/jquery.animateNumber.min.js"></script>
-  <script src="static/js/custom-two.js"></script>
 </body>
 
 </html>

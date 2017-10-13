@@ -10,7 +10,7 @@ var Poll = (function() {
       lastTemplateName = 'general';
 
   // Init
-  if(pollInfo && pollInfo.poll_setting) {
+  if(hasSettings()) {
     lastTemplateName = pollInfo.poll_setting.WEBTemplateName;
   }
 
@@ -83,7 +83,7 @@ var Poll = (function() {
     }
     if(requestId !== newPollInfo.id ||
        pollInfo.poll_questions[0].poll_options.length !== newPollInfo.poll_questions[0].poll_options.length ||
-       haveStoryLink(newPollInfo) !== haveStoryLinkElement ||
+       (haveStoryLink(newPollInfo) !== haveStoryLinkElement && View.isStoryLinkSupported()) ||
        diffOptionIdsForSamePoll(newPollInfo)) {
       isNewPoll  = true;
       lastTemplateName = newPollInfo.poll_setting.WEBTemplateName;
@@ -126,7 +126,7 @@ var Poll = (function() {
   }
 
   function isVoteable() {
-    return pollInfo && pollInfo.poll_setting.WEBVotingEnabled && pollInfo.isActive && pollInfo.poll_questions.length;
+    return hasSettings() && pollInfo.poll_setting.WEBVotingEnabled && pollInfo.isActive && pollInfo.poll_questions.length > 0;
   }
 
   function removedStoryLink() {
@@ -164,16 +164,25 @@ var Poll = (function() {
     return _isNewPoll;
   }
 
+  function hasSettings() {
+    return pollInfo && pollInfo.poll_setting;
+  }
+
   function backgroundURI() {
-    return pollInfo.poll_setting && pollInfo.poll_setting.WEBBackgroundURI;
+    if(hasSettings() && pollInfo.poll_setting.WEBBackgroundURI) {
+      return pollInfo.poll_setting.WEBBackgroundURI;
+    } else {
+      // Generic Light
+      return '/add97a654388084c7a473d7a20ca323657d7831c03d966.41886503.jpg';
+    }
   }
 
   function onClosing() {
-    return pollInfo && pollInfo.poll_setting && pollInfo.poll_setting.WEBOnPollClosing;
+    return hasSettings() && pollInfo.poll_setting.WEBOnPollClosing;
   }
 
   function resultsPageText() {
-    return pollInfo.poll_setting.WEBResultPageText || "Results";
+    return hasSettings() && pollInfo.poll_setting.WEBResultPageText || "Results";
   }
 
   return {

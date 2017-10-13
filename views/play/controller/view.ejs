@@ -1,6 +1,7 @@
 var View = (function() {
   var noActivePoll = false,
-      showingResults = false;
+      showingResults = false,
+      storyLinkSupport = true;
 
   function backgroundUpdate() {
     $('.bg').css({ 'background-image': 'url(' + staticContentLink + Poll.backgroundURI() + ')' });
@@ -58,6 +59,16 @@ var View = (function() {
     return !noActivePoll;
   }
 
+  function checkStoryLinkSupport(hasStoryLinkTemplate) {
+    if(!hasStoryLinkTemplate) {
+      storyLinkSupport = false;
+    }
+  }
+
+  function isStoryLinkSupported() {
+    return storyLinkSupport;
+  }
+
   return {
     isIE11: !!window.MSInputMethodContext && !!document.documentMode,
     setBackground: backgroundUpdate,
@@ -67,6 +78,8 @@ var View = (function() {
     showingResults: isResultsView,
     showResults: showResults,
     hideResults: hideResults,
-    init: init
+    init: init,
+    checkStoryLinkSupport: checkStoryLinkSupport,
+    isStoryLinkSupported: isStoryLinkSupported
   };
 })();

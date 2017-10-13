@@ -98,7 +98,7 @@ function loadPlayTemplate(req, res) {
   Object.assign(req.viewModel, {
     templateName: 'general',
     pollInfo: JSON.stringify(null),
-    activePollLink: '',
+    activePollLink: pollLinkBase,
     voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
     userVoteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/user/votes`,
     staticContentLink: process.env.STATIC_BASE_PATH,
@@ -112,14 +112,14 @@ function loadPlayTemplate(req, res) {
   switch(req.playState) {
     case 'static':
     case 'nextPoll':
-      req.viewModel.activePollLink = `${pollLinkBase}${req.pollId}`;
+      req.viewModel.activePollLink += `${req.pollId}`;
       getPoll.getPollByPollId(req.pollId, (err, poll) => {
         !err && getPollViewModel(poll, req.viewModel);
         res.render(req.viewModel.templateName, req.viewModel);
       });
     break;
     case 'dynamic':
-      req.viewModel.activePollLink = `${pollLinkBase}${req.accountName}/active`;
+      req.viewModel.activePollLink += `${req.accountName}/active`;
       getPoll.getActivePollByAccount(req.accountName, (err, poll) => {
         !err && getPollViewModel(poll, req.viewModel);
         res.render(req.viewModel.templateName, req.viewModel);
@@ -132,16 +132,21 @@ function getTemplatePreviewView(req, res) {
   if (!req.query.templateInfo) {
     return res.status(400).json({error: 'Poll info is missing'});
   }
-  req.templateInfo = JSON.parse(req.query.templateInfo);
 
-  const templateDescriptor = {
-          pollInfo: JSON.stringify(req.templateInfo.pollInfo),
-          basePath: process.env.API_ROOT,
-          activePollLink: '',
-          userVoteLink: '',
-          voteLink: '',
-          embedClass: typeof req.query.e !== 'undefined' ? 'embed' : ''
-        },
-        templateName = req.templateInfo.pollInfo.WEB.selectedTemplate;
-  res.render(templateName, templateDescriptor);
+  req.templateInfo = JSON.parse(req.query.templateInfo);
+  Object.assign(req.viewModel, {
+    pollInfo: JSON.stringify(req.templateInfo.pollInfo),
+    activePollLink: '',
+    userVoteLink: '',
+    voteLink: '',
+    staticContentLink: process.env.STATIC_BASE_PATH,
+    assetsLink: process.env.UPLOADS_BASE_PATH,
+    votingEnabled: true,
+    resultsEnabled: true,
+    captchaEnabled: false,
+    preloaderEnabled: true
+  });
+  req.viewModel.templateName = req.templateInfo.pollInfo.WEB.selectedTemplate;
+
+  res.render(req.viewModel.templateName, req.viewModel);
 }

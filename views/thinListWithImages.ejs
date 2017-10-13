@@ -69,7 +69,7 @@
     <div class="overlay results-section">
       <div class="body">
         <div class="results">
-          <ul class="list-unstyled list-resultbars">
+          <ul class="list-unstyled list-resultbars result-options">
           </ul>
         </div>
       </div>
@@ -91,7 +91,7 @@
         </div>
       </li>
     </ul>
-    <div class="vote poll-item thin-list">
+    <div class="vote poll-item custom-fuse">
       <a href="#" class="">
           <img class="vote-item-bg" src="static/img/plaque-multi.png" alt=""/>
           <img class="vote-item-bg-active" src="static/img/plaque-multi-active.png" alt=""/>
@@ -103,9 +103,9 @@
           </div>
         </a>
     </div>
+    <%- include('play/static/storyLink'); %>
   </div>
   <%- include('play/common'); %>
-  <script src="static/js/jquery.animateNumber.min.js"></script>
 </body>
 
 </html>
