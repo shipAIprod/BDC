@@ -70,7 +70,7 @@
         <!-- Voting Box -->
         <form class="vote" data-method="POST" enctype="multipart/form-data">
           <div class="vote-box">
-            <ul class="list-votes list-unstyled">
+            <ul class="list-votes list-unstyled voting-options">
             </ul>
           </div>
           <div id="captcha">
@@ -94,7 +94,7 @@
     </section>
     <!-- End Main Content -->
     <!-- Chart Overlay -->
-    <div class="overlay overlay-chart overlay--stacked">
+    <div class="overlay overlay-chart  overlay--stacked results-section">
       <div class="head">
         <div class="question">
           <span class="small">RESULTS</span>
@@ -107,35 +107,6 @@
           </ul>
         </div>
       </div>
-      <!--div class="foot">
-
-              <div class="foot-inner">
-
-                <div class="foot-cta">
-                  <div class="ctaitem">
-                    <a href="#" class="btn-ctaitem">
-                      <div class="ctaitem-img" style="background-image: url()"></div>
-                      <div class="ctaitem-copy">
-                        <p></p>
-                      </div>
-                    </a>
-                  </div>
-                </div>
-
-                <div class="foot-branding">
-                  <div>
-                    <a href="#" class="btn btn-back"><i class="icon-arrow-alt"></i>BACK</a>
-                  </div>
-                  <div class="foot-logo">
-                    <a href="#">
-                      <img src="" alt=""/>
-                    </a>
-                  </div>
-                </div>
-
-              </div>
-
-            </div-->
     </div>
     <!-- End Chart Overlay -->
   </section>
@@ -154,8 +125,9 @@
         </div>
       </li>
     </ul>
+    <%- include('play/storyLink'); %>
   </div>
-  <%- include playCommonCore.ejs %>
+  <%- include('play/common'); %>
     <script type="text/javascript">
     $(document).ready(function() {
       if (logo) {
@@ -186,7 +158,6 @@
     });
 
     </script>
-    <script src="static/js/custom-multiple.js"></script>
 </body>
 
 </html>

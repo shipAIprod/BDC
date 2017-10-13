@@ -101,9 +101,12 @@ function loadPlayTemplate(req, res) {
     activePollLink: '',
     voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
     userVoteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/user/votes`,
+    staticContentLink: process.env.STATIC_BASE_PATH,
+    assetsLink: process.env.UPLOADS_BASE_PATH,
     votingEnabled: true,
     resultsEnabled: true,
     captchaEnabled: false,
+    preloaderEnabled: true
   });
 
   switch(req.playState) {

@@ -23,7 +23,7 @@
       <canvas class="line" width="560" height="560"></canvas>
       <div class="head">
         <p class="show">POLL</p>
-        <h2>Who is in the picture?</h2>
+        <h2></h2>
         <div class="loadmsg">
           <p class="percent"><span>0</span>%</p>
           <p class="loading">LOADING</p>
@@ -42,56 +42,20 @@
     <div class="bg" style="background-image: url(static/img/fuse-bg.jpg)"></div>
     <!-- Header -->
     <div class="header">
-      <p>Welcome, William</p>
+      <p></p>
     </div>
     <!-- End Header -->
     <!-- Main Content -->
     <section class="main-content main-content-withheader">
       <!-- Question -->
       <div class="question">
-        <p class="question-head">Who is in the picture?</p>
+        <p class="question-head"></p>
       </div>
       <!-- Votes -->
       <div class="content">
         <!-- Voting Box -->
         <div class="vote-box">
-          <div class="votes votes-noimg">
-            <div class="vote vote1">
-              <a href="#" class="item1" data-id="1">
-                  <img class="vote-item-bg" src="static/img/plaque-multi.png" alt=""/>
-                  <img class="vote-item-bg-active" src="static/img/plaque-multi-active.png" alt=""/>
-                  <div class="vote-name">
-                    <p>Jane Fonda</p>
-                  </div>
-                </a>
-            </div>
-            <div class="vote vote2">
-              <a href="#" class="item2" data-id="2">
-                  <img class="vote-item-bg" src="static/img/plaque-multi.png" alt=""/>
-                  <img class="vote-item-bg-active" src="static/img/plaque-multi-active.png" alt=""/>
-                  <div class="vote-name">
-                    <p>Jeniffer Lawrence</p>
-                  </div>
-                </a>
-            </div>
-            <div class="vote vote3">
-              <a href="#" class="item3" data-id="3">
-                  <img class="vote-item-bg" src="static/img/plaque-multi.png" alt=""/>
-                  <img class="vote-item-bg-active" src="static/img/plaque-multi-active.png" alt=""/>
-                  <div class="vote-name">
-                    <p>Jeniffer Lopez</p>
-                  </div>
-                </a>
-            </div>
-            <div class="vote vote4">
-              <a href="#" class="item4" data-id="4">
-                  <img class="vote-item-bg" src="static/img/plaque-multi.png" alt=""/>
-                  <img class="vote-item-bg-active" src="static/img/plaque-multi-active.png" alt=""/>
-                  <div class="vote-name">
-                    <p>Jane Austin</p>
-                  </div>
-                </a>
-            </div>
+          <div class="votes votes-noimg voting-options">
           </div>
         </div>
         <!-- End Voting Box -->
@@ -112,42 +76,10 @@
     </section>
     <!-- End Main Content -->
     <!-- Chart Overlay -->
-    <div class="overlay">
+    <div class="overlay results-section">
       <div class="body">
         <div class="results">
           <ul class="list-unstyled list-resultbars list-resultbars-noimg">
-            <li class="result-item">
-              <p class="name">Jane Fonda</p>
-              <div class="barbg">
-                <div class="bar" data-perc="37" style="width: 0%; overflow: hidden;">
-                  <p class="perc"><span class="value">0</span>%</p>
-                </div>
-              </div>
-            </li>
-            <li class="result-item">
-              <p class="name">Jeniffer Lawrence</p>
-              <div class="barbg">
-                <div class="bar" data-perc="20" style="width: 0%; overflow: hidden;">
-                  <p class="perc"><span class="value">0</span>%</p>
-                </div>
-              </div>
-            </li>
-            <li class="result-item">
-              <p class="name">Jeniffer Lopez</p>
-              <div class="barbg">
-                <div class="bar" data-perc="43" style="width: 0%; overflow: hidden;">
-                  <p class="perc"><span class="value">0</span>%</p>
-                </div>
-              </div>
-            </li>
-            <li class="result-item">
-              <p class="name">Jane Austin</p>
-              <div class="barbg">
-                <div class="bar" data-perc="11" style="width: 0%; overflow: hidden;">
-                  <p class="perc"><span class="value">0</span>%</p>
-                </div>
-              </div>
-            </li>
           </ul>
         </div>
       </div>
@@ -155,7 +87,32 @@
     <!-- End Chart Overlay -->
   </section>
   <!-- End Poll -->
-  <%- include playCommonCore.ejs %>
+  <div class="templates">
+    <ul>
+      <li class="poll-item">
+        <a href="#"></a>
+        <input type="hidden" class="label">
+      </li>
+      <div class="vote vote4 poll-item">
+        <a href="#" class="item4" data-id="4">
+            <img class="vote-item-bg" src="static/img/plaque-multi.png" alt=""/>
+            <img class="vote-item-bg-active" src="static/img/plaque-multi-active.png" alt=""/>
+            <div class="vote-name">
+              <p></p>
+            </div>
+          </a>
+      </div>
+      <li class="result-item">
+        <p class="name"></p>
+        <div class="barbg">
+          <div class="bar" data-perc="0">
+            <p class="perc">0%</p>
+          </div>
+        </div>
+      </li>
+    </ul>
+  </div>
+  <%- include('play/common'); %>
   <script src="static/js/jquery.animateNumber.min.js"></script>
   <script src="static/js/custom-multiple-fuse.js"></script>
 </body>

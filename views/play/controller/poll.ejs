@@ -1,0 +1,196 @@
+var Poll = (function() {
+  var requestId = 0,
+      pollInfo = <%- pollInfo %>,
+      apiPath = '<%- basePath %>',
+      voteLink = '<%- voteLink %>',
+      activePollLink = '<%- activePollLink %>',
+      userVoteLink = '<%- userVoteLink %>',
+      haveStoryLinkElement = false,
+      isNewPoll = false,
+      lastTemplateName = 'general';
+
+  // Init
+  if(pollInfo && pollInfo.poll_setting) {
+    lastTemplateName = pollInfo.poll_setting.WEBTemplateName;
+  }
+
+  function haveLinks() {
+    return voteLink.length && activePollLink.length;
+  }
+
+  function vote(optionId) {
+    if(!voteLink || !requestId) return;
+    var voteObj = {
+      pollId: requestId,
+      id: optionId,
+      userCookie: UserToken
+    };
+    $.ajax({
+      url: voteLink,
+      type: 'POST',
+      data: voteObj,
+      success: (response) => {
+        console.log('Voted: ', response);
+      },
+      error: (err) => {
+        console.log('Failed to vote: ', err);
+      }
+    });
+    userVote(voteObj);
+  }
+
+  function userVote(data) {
+    if(!userVoteLink || !data) return;
+    var authToken = localStorage.getItem('authorization_token');
+    $.ajax({
+      url: userVoteLink,
+      type: 'POST',
+      data: JSON.stringify(data),
+      headers: {
+        'Authorization': authToken
+      },
+      success: (data) => {
+        console.log('successfuly registered', data);
+      },
+      error: (error) => {
+        console.log('error', error);
+      }
+    });
+  }
+
+  function getActivePollData(cb) {
+    if(!activePollLink) return;
+    $.get(activePollLink)
+    .done(function(data) {
+      diffWithNewPoll(data);
+      pollInfo = data;
+      requestId = (data && data.id) || 0;
+      cb(null);
+    })
+    .fail(function(err) {
+      cb(err);
+    });
+  }
+
+  function diffWithNewPoll(newPollInfo) {
+    if(!newPollInfo || !newPollInfo.poll_questions ||
+       !newPollInfo.poll_setting ||
+       !newPollInfo.poll_questions.length) {
+      return;
+    }
+    if(lastTemplateName !== newPollInfo.poll_setting.WEBTemplateName) {
+      window.location.reload(true);
+    }
+    if(requestId !== newPollInfo.id ||
+       pollInfo.poll_questions[0].poll_options.length !== newPollInfo.poll_questions[0].poll_options.length ||
+       haveStoryLink(newPollInfo) !== haveStoryLinkElement ||
+       diffOptionIdsForSamePoll(newPollInfo)) {
+      isNewPoll  = true;
+      lastTemplateName = newPollInfo.poll_setting.WEBTemplateName;
+    }
+  }
+
+  function diffOptionIdsForSamePoll(newPollInfo) {
+    var newPollOptions = newPollInfo.poll_questions[0].poll_options,
+        pollOptions = pollInfo.poll_questions[0].poll_options;
+    for(i = 0; i < pollOptions.length; ++i) {
+      if(pollOptions[i].id !== newPollOptions[i].id) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function getResults(cb) {
+    if(!requestId) return;
+    $.get(apiPath + 'api/v1/poll/vote/percentages', {
+      id: requestId
+    })
+    .done(function(data) {
+      cb(null, data);
+    })
+    .fail(function(err) {
+      cb(err);
+    });
+  }
+
+  function getOptions() {
+    return pollInfo.poll_questions[0].poll_options;
+  }
+
+  function getFirstQuestion() {
+    if(pollInfo && pollInfo.poll_questions && pollInfo.poll_questions.length) {
+      return pollInfo.poll_questions[0].question;
+    }
+    return '';
+  }
+
+  function isVoteable() {
+    return pollInfo && pollInfo.poll_setting.WEBVotingEnabled && pollInfo.isActive && pollInfo.poll_questions.length;
+  }
+
+  function removedStoryLink() {
+    haveStoryLinkElement = false;
+  }
+
+  function addedStoryLink() {
+    haveStoryLinkElement = true;
+  }
+
+  function haveStoryLink(data = pollInfo) {
+    return typeof data.poll_setting.WEBStoryLinkText === 'string' && data.poll_setting.WEBStoryLinkText.length > 0 &&
+           typeof data.poll_setting.WEBStoryLinkURL === 'string' && data.poll_setting.WEBStoryLinkURL.length > 0;
+  }
+
+  function storyLinkProps() {
+    if (!pollInfo.poll_setting.WEBStoryLinkURL.startsWith('http')) {
+      pollInfo.poll_setting.WEBStoryLinkURL = 'http://' + pollInfo.poll_setting.WEBStoryLinkURL;
+    }
+    if (typeof pollInfo.poll_setting.WEBStoryLinkImage !== 'string') {
+      pollInfo.poll_setting.WEBStoryLinkImage = '';
+    } else if (!pollInfo.poll_setting.WEBStoryLinkImage.startsWith('http')) {
+      pollInfo.poll_setting.WEBStoryLinkImage = 'http://' + pollInfo.poll_setting.WEBStoryLinkImage;
+    }
+    return {
+      url: pollInfo.poll_setting.WEBStoryLinkURL,
+      image: pollInfo.poll_setting.WEBStoryLinkImage,
+      text: pollInfo.poll_setting.WEBStoryLinkText,
+    };
+  }
+
+  function shouldRedrawView(numOptions) {
+    var _isNewPoll = isNewPoll;
+    isNewPoll = false;
+    return _isNewPoll;
+  }
+
+  function backgroundURI() {
+    return pollInfo.poll_setting && pollInfo.poll_setting.WEBBackgroundURI;
+  }
+
+  function onClosing() {
+    return pollInfo && pollInfo.poll_setting && pollInfo.poll_setting.WEBOnPollClosing;
+  }
+
+  function resultsPageText() {
+    return pollInfo.poll_setting.WEBResultPageText || "Results";
+  }
+
+  return {
+    vote: vote,
+    results: getResults,
+    getFirstQuestion: getFirstQuestion,
+    getLatestModel: getActivePollData,
+    isActive: isVoteable,
+    haveLinks: haveLinks,
+    removedStoryLink: removedStoryLink,
+    addedStoryLink: addedStoryLink,
+    haveStoryLink: haveStoryLink,
+    diff: shouldRedrawView,
+    getOptions: getOptions,
+    getStoryLink: storyLinkProps,
+    onClosing: onClosing,
+    resultsPageText: resultsPageText,
+    backgroundURI: backgroundURI
+  };
+})();

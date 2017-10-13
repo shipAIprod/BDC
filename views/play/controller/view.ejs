@@ -3,12 +3,11 @@ var View = (function() {
       showingResults = false;
 
   function backgroundUpdate() {
-    var backgroundBasePath = 'https://static.excitem.com';
-    $('.bg').css({ 'background-image': 'url(' + backgroundBasePath + pollInfo.poll_setting.WEBBackgroundURI + ')' });
+    $('.bg').css({ 'background-image': 'url(' + staticContentLink + Poll.backgroundURI() + ')' });
   }
 
   function init() {
-    if (!pollInfo.captchaEnabled) {
+    if (!captchaEnabled) {
       $('#captcha').remove();
     }
     //-- Fast click for mobile devices
