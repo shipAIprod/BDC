@@ -13,12 +13,13 @@ $(document).ready(function() {
 //-- Show Form and Results --//
 $('.voting-options').on('click', 'a', function(e) {
   e.preventDefault();
+  var optionId = $(this).closest('.poll-item').attr('data-option');
   $(this).addClass('active');
-  switchToResults();
-  Poll.vote($(this).closest('.poll-item').attr('data-option'));
+  switchToResults(optionId);
+  Poll.vote(optionId);
 });
 
-$('.results-section').on('click', '.btn-back', function(e) {
+$('body').on('click', '.btn-back', function(e) {
   e.preventDefault();
   initAnim = false;
 
@@ -27,6 +28,7 @@ $('.results-section').on('click', '.btn-back', function(e) {
 
   $('.list-resultbars .bar').stop(true, true).animate({ 'width': '5%' }, 500);
   $('.list-resultbars .perc').text('0%');
+  $('.list-resultbars .result-item').removeClass('result-item--selected');
 });
 
 function preloader() {
@@ -71,10 +73,23 @@ function preloader() {
 
         setTimeout(function() {
           $('body').addClass('delayedstart');
+          if($('.vote').length) {
+            animateQuestions();
+          }
         }, 500);
 
       });
     }
+  });
+}
+
+function animateQuestions() {
+  // Show bars one after another
+  $('.vote').each(function(index) {
+    var currentitem = $(this);
+    setTimeout(function() {
+      currentitem.addClass('active');
+    }, 300 * index);
   });
 }
 
@@ -85,8 +100,9 @@ function showView() {
   View.setActive();
 }
 
-function switchToResults() {
+function switchToResults(optionId) {
   $('body').addClass('show-results');
+  $('.results-section .result-item[data-option="' + optionId + '"]').addClass('result-item--selected');
   setTimeout(initAnimateBars, 1200);
 }
 
@@ -136,14 +152,17 @@ function initAnimateBars() {
 //-- Supply data as inline data-perc attribute and run it
 function animateBars() {
   $('.list-resultbars .result-item').each(function() {
-    var endvalue = $(this).find('.bar').attr('data-perc') + '%';
+    var $bar = $(this).find('.bar'),
+        endvalue = $bar.attr('data-perc'),
+        endvaluePerc = $bar.attr('data-perc') + '%';
 
-    $(this).find('.perc').text(endvalue);
+    $(this).find('.perc').text(endvaluePerc);
     if (!View.isIE11) {
-      $(this).find('.bar').stop(true, true).animate({ 'width': endvalue }, 1200);
+      $bar.stop(true, true).animate({ 'width': endvaluePerc }, 1200);
     } else {
-      $(this).find('.bar').css({ 'width': endvalue });
+      $bar.css({ 'width': endvaluePerc });
     }
+    $bar.find('.value').animateNumber({ number: endvalue }, 1500);
   });
 }
 
@@ -179,12 +198,12 @@ function putPollContent() {
   var pollOptions = Poll.getOptions(),
       $row = null;
   for (i = 0; i < pollOptions.length; ++i) {
-    putVoteOption(pollOptions[i]);
+    putVoteOption(pollOptions[i], i);
     putResultOption(pollOptions[i]);
   }
 }
 
-function putVoteOption(optionData) {
+function putVoteOption(optionData, index) {
   var $row = {},
       update = false;
   if(!$('.poll-item[data-option="' + optionData.id + '"]').length) {
@@ -196,9 +215,14 @@ function putVoteOption(optionData) {
 
   $row.attr('data-option', optionData.id);
 
-  // Option Text
-  if($row.find('a .poll-item-img').length) {
+  // Customize based on template
+  var templateId = $row[0].className;
+  if(templateId.indexOf('general-images') !== -1) {
     $row.find('span').text(optionData.optionText);
+  } else if(templateId.indexOf('thin-list') !== -1) {
+    $row.find('.vote-name p').text(optionData.optionText);
+    $row.find('.vote').addClass('vote' + index);
+    $row.find('.vote a').addClass('item' + index);
   } else {
     $row.find('a').text(optionData.optionText);
   }

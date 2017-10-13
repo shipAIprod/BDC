@@ -14,16 +14,6 @@ var View = (function() {
     FastClick.attach(document.body);
   }
 
-  function animateQuestions() {
-    // Show bars one after another
-    $('.vote').each(function(index) {
-      var currentitem = $(this);
-      setTimeout(function() {
-        currentitem.addClass('active');
-      }, 300 * index);
-    });
-  }
-
   function initNoActivePoll() {
     $('body').append($('<div class="noActivePoll default"><span class="stayTuned">' + ($('.templates .no-active-poll').val() || "Please Stay Tuned ...") + '</span></div>'));
   }

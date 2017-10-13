@@ -2838,7 +2838,3 @@ img.logo[src*=http] {
     text-align: center;
   }
 }
-
-.templates {
-  display: none;
-}
