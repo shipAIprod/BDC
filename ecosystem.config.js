@@ -22,6 +22,7 @@ module.exports = {
       AWS_API_GW_ACCESS_KEY: 'AKIAITU7HKFBILIGMX2A',
       AWS_API_GW_ACCESS_SECRET: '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',
       AWS_API_GW_CTRL_API_URL: 'https://votel.excitem.com',
+      AUTH_API_URL: 'https://authl.excitem.com',
       SERVERLESS_REGION: 'us-west-1',
       AWS_SERVERLESS_STAGE: 'local',
       API_ROOT: 'http://localhost:9000/',
@@ -30,12 +31,14 @@ module.exports = {
       supportMail: '',
       MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
       CRON_AUTH_TOKEN_HASH: '861949948490c938527833bd520fd7ff97cdc2f512b62a24bfefb251d7a2504d',
-      BACKGROUND_BASE_PATH: 'https://static.excitem.com'
+      STATIC_BASE_PATH: 'https://static.excitem.com',
+      UPLOADS_BASE_PATH: 'https://s3.amazonaws.com/ballot-upload/'
     },
     env_staging: {
       NODE_ENV: "staging",
       CDN_ORIGIN: 'https://pq.excitem.com',
       AWS_API_GW_CTRL_API_URL: 'https://voteqa.excitem.com',
+      AUTH_API_URL: 'https://authqa.excitem.com',
       SERVERLESS_REGION: 'us-east-2',
       AWS_SERVERLESS_STAGE: 'staging',
       DATABASE_URL: 'ballot-staging.chzlhqromgxp.us-east-1.rds.amazonaws.com',
@@ -51,6 +54,7 @@ module.exports = {
       NODE_ENV: "prod",
       CDN_ORIGIN: 'https://p.excitem.com',
       AWS_API_GW_CTRL_API_URL: 'https://vote.excitem.com',
+      AUTH_API_URL: 'https://auth.excitem.com',
       SERVERLESS_REGION: 'us-east-1',
       AWS_SERVERLESS_STAGE: 'dev',
       twitterAuthCallback: 'https://poll.excitem.com/api/auth/twitter/complete',

@@ -4,7 +4,6 @@ import * as controller from './play.controller';
 
 const router = express.Router();
 
-router.get('/:firstParam', controller.checkInputParams, controller.getPollTemplatePage);
-router.get('/:accountName/preview', controller.getTemplatePreviewPage);
+router.get('/:firstParam/:secondParam?', controller.checkInputParams, controller.loadPlayView);
 
 module.exports = router;

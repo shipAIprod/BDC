@@ -9,7 +9,16 @@ let Template = database.define('template', {
   },
   title: Sequelize.STRING,
   name: Sequelize.STRING,
-  type: Sequelize.STRING,
+  type: {
+    type: Sequelize.STRING,
+    default: 'play',
+    allowNull: false
+  },
+  class: {
+    type: Sequelize.STRING,
+    default: 'list',
+    allowNull: false
+  },
   assetId: Sequelize.INTEGER,
   hidden: {
     type: Sequelize.BOOLEAN,
