@@ -5,9 +5,7 @@ $(document).ready(function() {
   View.checkStoryLinkSupport($('.templates .story-link').length);
   preloader();
 
-  if (!Poll.haveLinks()) {
-    return preview();
-  }
+  if (!Poll.haveLinks()) return;
   setInterval(function() {
     refreshView();
   }, 1200);
@@ -40,6 +38,7 @@ $('body').on('click', '.btn-back', function(e) {
 });
 
 function preview() {
+  showView();
   refreshPoll();
   View.setBackground();
 }
@@ -86,6 +85,9 @@ function preloader() {
 
         setTimeout(function() {
           $('body').addClass('delayedstart');
+          if (!Poll.haveLinks()) {
+            preview();
+          }
           if ($('.vote').length) {
             animateQuestions();
           }
