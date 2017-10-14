@@ -63,11 +63,14 @@ $(document).ready(function($) {
   let queryString = window.location.search;
   let queryParameters = queryStringToJSON(queryString);
 
-  if (queryParameters.authorization_token && queryParameters.refresh_token) {
+  if (queryParameters.error === 'under_18') {
+    $('#under-18').fadeIn(500);
+  } else if (queryParameters.authorization_token && queryParameters.refresh_token) {
     refreshToken(queryParameters.authorization_token, queryParameters.refresh_token, (data) => {
       setAuthToken(data.authorization_token);
       redirectToPlayPage();
     });
   }
+
 });
 

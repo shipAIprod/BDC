@@ -106,7 +106,8 @@ function loadPlayTemplate(req, res) {
     votingEnabled: true,
     resultsEnabled: true,
     captchaEnabled: false,
-    preloaderEnabled: true
+    preloaderEnabled: true,
+    accountName: req.accountName
   });
 
   switch(req.playState) {
