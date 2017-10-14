@@ -1,0 +1,105 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head'); %>
+  <link rel="stylesheet" href="static/css/style-multiple-fuse.css">
+</head>
+
+<body>
+  <!-- Preloader -->
+  <div class="preloader">
+    <div class="circle">
+      <canvas class="line" width="560" height="560"></canvas>
+      <div class="head">
+        <p class="show">POLL</p>
+        <h2></h2>
+        <div class="loadmsg">
+          <p class="percent"><span>0</span>%</p>
+          <p class="loading">LOADING</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- End Preloader -->
+  <!-- Btn back to start -->
+  <a href="#" class="btn btn-back btn-backtostart"><i class="icon-arrow"></i>BACK</a>
+  <!-- Btn Next -->
+  <a href="#" class="btn btn-primary btn-nextpoll withlasticon">NEXT POLL<i class="icon-arrow"></i></a>
+  <!-- Poll -->
+  <section class="poll">
+    <!-- Bg image -->
+    <div class="bg" style="background-image: url(static/img/fuse-bg.jpg)"></div>
+    <!-- Header -->
+    <div class="header">
+      <p>Welcome, William</p>
+    </div>
+    <!-- End Header -->
+    <!-- Main Content -->
+    <section class="main-content main-content-withheader">
+      <!-- Question -->
+      <div class="question">
+        <p class="question-head"></p>
+      </div>
+      <!-- Votes -->
+      <div class="content">
+        <!-- Voting Box -->
+        <div class="vote-box">
+          <div class="votes votes-noimg voting-options">
+          </div>
+        </div>
+        <!-- End Voting Box -->
+      </div>
+      <!-- End Content -->
+      <div class="footer">
+        <div class="footer-logo">
+          <img src="static/img/logo-trivial-takedown.png" alt="Trivial Takedown" />
+        </div>
+        <div class="footer-logo-corner">
+          <img src="static/img/logo-fuse.png" alt="Fuse" />
+        </div>
+        <div class="footer-powered">
+          <p>Powered by</p>
+          <img src="static/img/logo-excitem.png" alt="Excitem" />
+        </div>
+      </div>
+    </section>
+    <!-- End Main Content -->
+    <!-- Chart Overlay -->
+    <div class="overlay results-section">
+      <div class="body">
+        <div class="results">
+          <ul class="list-unstyled list-resultbars list-resultbars-noimg result-options">
+          </ul>
+        </div>
+      </div>
+    </div>
+    <!-- End Chart Overlay -->
+  </section>
+  <!-- End Poll -->
+  <div class="templates">
+    <div class="vote poll-item custom-fuse">
+      <a href="#" class="">
+          <img class="vote-item-bg" src="static/img/plaque-multi.png" alt=""/>
+          <img class="vote-item-bg-active" src="static/img/plaque-multi-active.png" alt=""/>
+          <div class="vote-name">
+            <p></p>
+          </div>
+        </a>
+    </div>
+    <ul>
+      <li class="result-item">
+        <p class="name"></p>
+        <div class="barbg">
+          <div class="bar" data-perc="0">
+            <p class="perc"><span class="value">0</span>%</p>
+          </div>
+        </div>
+      </li>
+    </ul>
+    <%- include('play/static/storyLink'); %>
+  </div>
+  <%- include('play/common'); %>
+</body>
+
+</html>

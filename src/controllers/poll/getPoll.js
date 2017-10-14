@@ -64,14 +64,14 @@ let getLastActivePoll = (accountName, clb) => {
   });
 };
 
-const getWebTemplateType = (poll, cb) => {
+const getWebTemplateClass = (poll, cb) => {
   Template.findOne({
     where: {
       title: poll.poll_setting.WEBTemplateName,
     },
-    attributes: ['type'],
+    attributes: ['class'],
   }).then((template) => {
-    cb(false, template.type);
+    cb(false, template.class);
   }).catch((err) => {
     cb(err);
   });
@@ -123,7 +123,7 @@ const getPollByPollIdAndUserId = (pollId, userId, successClb, errorClb) => {
     ]}).then((poll) => {
       if (poll) {
         if (poll.poll_setting.WEBVotingEnabled) {
-          return getWebTemplateType(poll, (err, type) => {
+          return getWebTemplateClass(poll, (err, type) => {
             if (err) {
               return typeof errorClb === 'function' && errorClb(err);
             }

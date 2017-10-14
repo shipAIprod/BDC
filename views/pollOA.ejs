@@ -1,0 +1,84 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head'); %>
+  <link rel="stylesheet" href="static/css/style-tv.css">
+</head>
+
+<body>
+  <!-- Screen -->
+  <section class="screen">
+    <video class="jquery-background-video" loop autoplay>
+      <source src="static/videos/tt-background.mp4" type="video/mp4">
+    </video>
+    <!-- Safe area -->
+    <div class="safe-zone">
+      <div class="screen-content">
+        <div class="header header-question">
+          <h1 class="heading">Which is the longest running series on television?</h1>
+        </div>
+        <div class="content">
+          <!-- Bars -->
+          <div class="bars">
+            <div class="bar bar-results">
+              <img src="static/img/bar-bg.png" alt="bar" />
+              <img class="bar-active-bg" src="static/img/bar-active-bg.png" alt="bar active" />
+              <div class="bar-inner">
+                <div class="bar-answer">
+                  <p class="bar-animated-text">South Park</p>
+                </div>
+              </div>
+            </div>
+            <div class="bar bar-results bar-best">
+              <img src="static/img/bar-bg.png" alt="bar" />
+              <img class="bar-active-bg" src="static/img/bar-active-bg.png" alt="bar active" />
+              <div class="bar-inner">
+                <div class="bar-answer">
+                  <p class="bar-animated-text">The Simpsons</p>
+                </div>
+              </div>
+            </div>
+            <div class="bar bar-results">
+              <img src="static/img/bar-bg.png" alt="bar" />
+              <img class="bar-active-bg" src="static/img/bar-active-bg.png" alt="bar active" />
+              <div class="bar-inner">
+                <div class="bar-answer">
+                  <p class="bar-animated-text">Spongebob Squarepants</p>
+                </div>
+              </div>
+            </div>
+            <div class="bar bar-results">
+              <img src="static/img/bar-bg.png" alt="bar" />
+              <img class="bar-active-bg" src="static/img/bar-active-bg.png" alt="bar active" />
+              <div class="bar-inner">
+                <div class="bar-answer">
+                  <p class="bar-animated-text">Family Guy</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- End Bars -->
+        </div>
+        <!-- Footer -->
+        <div class="footer">
+          <div class="footer-left">
+            <img class="logo-trivial" src="static/img/logo-trivial-takedown.png" alt="Trivial Takedown" />
+          </div>
+          <div class="footer-center">
+            <p>Sponsor logo</p>
+          </div>
+          <div class="footer-right">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End Screen -->
+  <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+  <script src="static/js/bootstrap.min.js"></script>
+  <script src="static/js/prefixfree.min.js"></script>
+  <script src="static/js/custom-question-alt.js"></script>
+</body>
+
+</html>
