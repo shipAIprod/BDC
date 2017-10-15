@@ -9,7 +9,8 @@ const getLatestPollQuestions= function(req, res) {
     include: [{
       model: Poll,
       where: {
-        userId
+        userId,
+        isDeleted: false
       }
     }],
   })
