@@ -299,7 +299,7 @@ function putResultOption(optionData, index) {
   var templateId = $row[0].className;
   if (templateId.indexOf('yes-no') !== -1) {
     if (index === 2) {
-      $row.find('circle').addClass('circle-no');
+      $row.find('.circle').addClass('circle-no');
     }
   }
   if (templateId.indexOf('custom-fuse') !== -1) {
