@@ -5,8 +5,8 @@ module.exports = {
 
 	queryInterface.bulkInsert('features',
         [{name : 'smsVoting', displayName: 'SMS & Web Voting'},
-          {name : 'unlimitedPolls', displayName: 'Unlimited polls for 30 days'},
-          {name : 'EventBranding', displayName: 'Event branding'},
+          {name : 'unlimitedPolls', displayName: 'Unlimited Polls for 30 Days'},
+          // {name : 'EventBranding', displayName: 'Event branding'},
           {name : 'phoneSupport', displayName: 'Phone Support'},
           {name : 'apiAccess', displayName: 'API Access'}
         ]);
