@@ -21,6 +21,7 @@ export function checkInputParams(req, res, next) {
       req.accountName = req.params.firstParam;
       req.playState = 'dynamic';
     } else {
+      req.accountName = req.params.firstParam;
       if (!Number.isNaN(Number(req.params.secondParam))) {
         // Next link /play/:accountName/:pollId
         req.pollId = Number(req.params.secondParam);
@@ -74,7 +75,15 @@ function loadLeaderboardTemplate(req, res) {
   Object.assign(req.viewModel, {
     templateName: 'leaderboard',
     backgroundURI: 'static/img/fuse-bg.jpg',
-    logoURI: 'static/img/logo-fuse.png'
+    logoURI: 'static/img/logo-fuse.png',
+    rankingsLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/leaderboard/${req.accountName}`,
+    staticContentLink: process.env.STATIC_BASE_PATH,
+    assetsLink: process.env.UPLOADS_BASE_PATH,
+    pollInfo: JSON.stringify(null),
+    activePollLink: '',
+    voterInfoLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/`,
+    userVoteLink: '',
+    voteLink: '',
   });
 
   res.render(req.viewModel.templateName, req.viewModel);
@@ -87,6 +96,7 @@ function getPollViewModel(poll, templateDescriptor) {
       // Hack
       poll.isActive = true;
     }
+    delete poll.poll_setting.correctOptionId;
     templateDescriptor.templateName = poll.poll_setting.WEBTemplateName;
     templateDescriptor.pollInfo = JSON.stringify(poll);
   }
@@ -103,6 +113,7 @@ function loadPlayTemplate(req, res) {
     userVoteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/user/votes`,
     staticContentLink: process.env.STATIC_BASE_PATH,
     assetsLink: process.env.UPLOADS_BASE_PATH,
+    rankingsLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/leaderboard/${req.accountName}`,
     votingEnabled: true,
     resultsEnabled: true,
     captchaEnabled: false,
@@ -139,6 +150,7 @@ function getTemplatePreviewView(req, res) {
     activePollLink: '',
     userVoteLink: '',
     voteLink: '',
+    rankingsLink: '',
     staticContentLink: process.env.STATIC_BASE_PATH,
     assetsLink: process.env.UPLOADS_BASE_PATH,
     votingEnabled: true,

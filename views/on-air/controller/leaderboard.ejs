@@ -1,0 +1,66 @@
+$(document).ready(function() {
+  if (!Poll.hasRankingsLink()) return;
+  refreshRankings();
+  $('body').addClass('start');
+  setTimeout(function() {
+    animateRows();
+  }, 500);
+
+  setInterval(function() {
+    refreshRankings();
+  }, 2500);
+});
+
+function animateRows() {
+  // Show bars one after another
+  $('.rankings .user-rank').each(function(index) {
+    var currentitem = $(this);
+    setTimeout(function() {
+      currentitem.addClass('active');
+    }, 400 * index);
+  });
+}
+
+function refreshRankings() {
+  Poll.getRankings(function(err, data) {
+    if(err || !data || !data.length) {
+      // TODO: Show message "There are no rankings at this time. Stay tuned!"
+      return;
+    }
+    var numUsers = data.length;
+    for (i = 0; i < numUsers; ++i) {
+      putRank(data[i], i + 1);
+    }
+    Poll.getVoterInfo(function(err, data) {
+      if(err) return;
+      putRank(data);
+    });
+  });
+}
+
+function putRank(voter, index = 0) {
+  var $row = {},
+    update = false;
+  if (!$('.user-rank[data-id="' + voter.voterId + '"]').length) {
+    $row = $('.templates .user-rank').clone();
+  } else {
+    $row = $('.user-rank[data-id="' + voter.voterId + '"]');
+    update = true;
+  }
+
+  $row.attr('data-id', voter.voterId);
+  $row.find('.bar-name .bar-animated-text').text(voter.name);
+  $row.find('.bar-score .bar-animated-text').text(voter.points);
+
+  if(!index) {
+    $row.addClass('bar-highlight');
+    $row.find('img').attr('src', 'static/img/bar-bg-alt-highlight.png');
+  } else {
+    // TODO: Get user's rank
+    $row.find('.bar-position p').text(index);
+  }
+
+  if (!update) {
+    $('.rankings').append($row);
+  }
+}

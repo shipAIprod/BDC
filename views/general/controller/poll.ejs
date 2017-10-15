@@ -3,8 +3,10 @@ var Poll = (function() {
       pollInfo = <%- pollInfo %>,
       apiPath = '<%- basePath %>',
       voteLink = '<%- voteLink %>',
-      activePollLink = '<%- activePollLink %>',
+      activePollLink = '<%- typeof activePollLink !== "undefined" ? activePollLink: "" %>',
       userVoteLink = '<%- userVoteLink %>',
+      rankingsLink = '<%- rankingsLink %>',
+      voterInfoLink = '<%- voterInfoLink %>',
       haveStoryLinkElement = false,
       isNewPoll = false,
       lastTemplateName = 'general';
@@ -14,8 +16,12 @@ var Poll = (function() {
     lastTemplateName = pollInfo.poll_setting.WEBTemplateName;
   }
 
-  function haveLinks() {
-    return voteLink.length && activePollLink.length;
+  function hasActiveLink() {
+    return activePollLink.length > 0;
+  }
+
+  function hasRankingsLink() {
+    return rankingsLink.length > 0;
   }
 
   function vote(optionId) {
@@ -59,7 +65,7 @@ var Poll = (function() {
   }
 
   function getActivePollData(cb) {
-    if(!activePollLink) return;
+    if(!activePollLink) return cb(true);
     $.get(activePollLink)
     .done(function(data) {
       diffWithNewPoll(data);
@@ -102,7 +108,7 @@ var Poll = (function() {
   }
 
   function getResults(cb) {
-    if(!requestId) return;
+    if(!requestId) return cb(true);
     $.get(apiPath + 'api/v1/poll/vote/percentages', {
       id: requestId
     })
@@ -110,6 +116,37 @@ var Poll = (function() {
       cb(null, data);
     })
     .fail(function(err) {
+      cb(err);
+    });
+  }
+
+  function getRankings(cb) {
+    if(!rankingsLink) return cb(true);
+    $.get(rankingsLink)
+    .done(function(rankings) {
+      cb(null, rankings);
+    })
+    .fail(function(err) {
+      cb(err);
+    });
+  }
+
+  function getVoterInfo(cb) {
+    if(!voterInfoLink) return cb(true);
+    $.ajax({
+      url: voterInfoLink, // TODO: get userId
+      type: 'GET',
+      headers: {
+        'Authorization': 'Bearer ' + GameToken.get()
+      }
+    })
+    .done(function(voterInfo) {
+      if (voterInfo) {
+        return cb(null, voterInfo);
+      }
+      cb(true);
+    }).
+    fail(function(err) {
       cb(err);
     });
   }
@@ -191,7 +228,8 @@ var Poll = (function() {
     getFirstQuestion: getFirstQuestion,
     getLatestModel: getActivePollData,
     isActive: isVoteable,
-    haveLinks: haveLinks,
+    hasActiveLink: hasActiveLink,
+    hasRankingsLink: hasRankingsLink,
     removedStoryLink: removedStoryLink,
     addedStoryLink: addedStoryLink,
     haveStoryLink: haveStoryLink,
@@ -200,6 +238,8 @@ var Poll = (function() {
     getStoryLink: storyLinkProps,
     onClosing: onClosing,
     resultsPageText: resultsPageText,
-    backgroundURI: backgroundURI
+    backgroundURI: backgroundURI,
+    getRankings: getRankings,
+    getVoterInfo: getVoterInfo
   };
 })();

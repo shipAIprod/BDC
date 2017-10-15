@@ -1,0 +1,64 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head'); %>
+  <link rel="stylesheet" href="static/css/style-tv-alt.css">
+</head>
+<!-- TODO: user's row is not fitting, all rows are too thick, compare to http://www.testniserver.info/v/snooozy/fuse/leaderboard-alt2.html -->
+<body class="leaderboard">
+  <!-- Screen -->
+  <section class="screen">
+    <video class="jquery-background-video" loop autoplay>
+      <source src="static/videos/tt-background.mp4" type="video/mp4">
+    </video>
+    <!-- Safe area -->
+    <div class="safe-zone">
+      <div class="screen-content">
+        <div class="header">
+          <h1 class="heading">Leaderboard</h1>
+        </div>
+        <div class="content">
+          <!-- Bars -->
+          <div class="bars rankings">
+          </div>
+          <!-- End Bars -->
+        </div>
+        <!-- Footer -->
+        <div class="footer">
+          <div class="footer-left">
+            <img class="logo-trivial" src="static/img/logo-trivial-takedown.png" alt="Trivial Takedown" />
+          </div>
+          <div class="footer-center">
+            <p></p>
+          </div>
+          <div class="footer-right">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End Screen -->
+  <div class="templates">
+    <div class="bar user-rank">
+      <img src="static/img/bar-bg.png" alt="bar" />
+      <div class="bar-inner">
+        <div class="bar-position">
+          <p></p>
+        </div>
+        <div class="bar-name">
+          <p class="bar-animated-text"></p>
+        </div>
+        <div class="bar-score">
+          <p class="bar-animated-text">0</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <%- include('on-air/common'); %>
+  <script type="text/javascript">
+    <%- include('on-air/controller/leaderboard'); %>
+  </script>
+</body>
+
+</html>

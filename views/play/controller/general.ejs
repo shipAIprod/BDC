@@ -5,7 +5,7 @@ $(document).ready(function() {
   View.checkStoryLinkSupport($('.templates .story-link').length);
   preloader();
 
-  if (!Poll.haveLinks()) return;
+  if (!Poll.hasActiveLink()) return;
   setInterval(function() {
     refreshView();
   }, 1200);
@@ -85,7 +85,7 @@ function preloader() {
 
         setTimeout(function() {
           $('body').addClass('delayedstart');
-          if (!Poll.haveLinks()) {
+          if (!Poll.hasActiveLink()) {
             preview();
           }
           if ($('.vote').length) {
@@ -228,8 +228,7 @@ function putPollContent() {
   $('.preloader h2').text(Poll.getFirstQuestion());
   $('.question p').text(Poll.getFirstQuestion());
   var pollOptions = Poll.getOptions(),
-    $row = null,
-    numOptions = pollOptions.length;
+      numOptions = pollOptions.length;
   if ($('body.two-options').length) {
     numOptions = 2;
   }
