@@ -164,6 +164,22 @@ let insertWebPollIntoDDB = (poll, userData, makePollActive, callback) => {
   });
 };
 
+let removeWebPollFromDDB = (poll, callback) => {
+  const params = {
+    TableName: "web-poll",
+    Key: {
+      "pollId": +poll.id
+    }
+  };
+
+  connection.delete(params, function(err, data) {
+    if (err) {
+      return callback(err);
+    }
+    callback(null);
+  });
+};
+
 let insertPollIdsIntoDDB = (poll, user, callback) => {
   let params = {
     Item: {
@@ -252,8 +268,15 @@ let putPollData = (poll, user, makePollActive, callback) => {
         }
         putPollDataIntoDDB(poll, userData, makePollActive, callback);
       });
+    } else {
+      return removeWebPollFromDDB(poll, (err) => {
+        if(err) {
+          console.log('Failed to remove from web-poll', err);
+          return callback(true);
+        }
+        putPollDataIntoDDB(poll, userData, makePollActive, callback);
+      });
     }
-    putPollDataIntoDDB(poll, userData, makePollActive, callback);
   });
 };
 
