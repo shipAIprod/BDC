@@ -256,8 +256,7 @@ export function getUserTransactions(req, res) {
       }, (err, charges) => {
         if (err) {
           console.log('err', err);
-          res.status(400).json({ err: 'Error while getting charges list' });
-          return;
+          return res.status(400).json({ err: 'Error while getting charges list' });
         }
         res.send(charges);
       });

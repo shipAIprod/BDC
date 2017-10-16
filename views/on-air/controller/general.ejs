@@ -31,9 +31,9 @@ function processParentCommand(message) {
 function animateOptions() {
   // Show bars one after another
   $('.poll-options .bar').each(function(index) {
-    var currentitem = $(this);
+    var currentItem = $(this);
     setTimeout(function() {
-      currentitem.addClass('active');
+      currentItem.addClass('active');
     }, 400 * index);
   });
 }

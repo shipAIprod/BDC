@@ -106,9 +106,9 @@ function preloader() {
 function animateQuestions() {
   // Show bars one after another
   $('.vote').each(function(index) {
-    var currentitem = $(this);
+    var currentItem = $(this);
     setTimeout(function() {
-      currentitem.addClass('active');
+      currentItem.addClass('active');
     }, 300 * index);
   });
 }
@@ -239,7 +239,7 @@ function putPollContent() {
   if (twoOptions) {
     numOptions = 2;
   }
-  for (i = 0; i < numOptions; ++i) {
+  for (var i = 0; i < numOptions; ++i) {
     putVoteOption(pollOptions[i], i + 1);
     putResultOption(pollOptions[i], i + 1);
   }

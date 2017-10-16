@@ -39,9 +39,7 @@ function refreshRankings() {
 }
 
 function putRank(voter, index) {
-  if(typeof index === 'undefined') {
-    index = 0;
-  }
+  index = index || 0;
   var $row = {},
     update = false;
   if (!$('.user-rank[data-id="' + voter.voterId + '"]').length) {
