@@ -274,6 +274,7 @@ function putVoteOption(optionData, index) {
   if (!update) {
     if(twoOptions && hasOptionDivider) {
       if(index > 1) {
+        $row.find('.vote-name-plaque').attr('src', 'static/img/plaque-two-right.png');
         $('.voting-options').append($row);
       } else {
         $('.voting-options').prepend($row);
