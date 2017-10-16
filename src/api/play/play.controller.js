@@ -43,7 +43,16 @@ export function loadPlayView(req, res, next) {
     templateName: '',
     basePath: process.env.API_ROOT,
     viewType: req.playState,
-    embedClass: typeof req.query.e !== 'undefined' ? 'embed' : ''
+    embedClass: typeof req.query.e !== 'undefined' ? 'embed' : '',
+    pollInfo: JSON.stringify(null),
+    activePollLink: '',
+    voteLink: '',
+    userVoteLink: '',
+    rankingsLink: '',
+    staticContentLink: process.env.STATIC_BASE_PATH,
+    assetsLink: process.env.UPLOADS_BASE_PATH,
+    captchaEnabled: false,
+    accountName: req.accountName
   };
   switch(req.playState) {
     case 'preview':
@@ -78,13 +87,6 @@ function loadLeaderboardTemplate(req, res) {
     backgroundURI: 'static/img/fuse-bg.jpg',
     logoURI: 'static/img/logo-fuse.png',
     rankingsLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/leaderboard/${req.accountName}`,
-    staticContentLink: process.env.STATIC_BASE_PATH,
-    assetsLink: process.env.UPLOADS_BASE_PATH,
-    pollInfo: JSON.stringify(null),
-    activePollLink: '',
-    voterInfoLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/`,
-    userVoteLink: '',
-    voteLink: '',
   });
 
   res.render(req.viewModel.templateName, req.viewModel);
@@ -108,18 +110,10 @@ function loadPlayTemplate(req, res) {
 
   Object.assign(req.viewModel, {
     templateName: 'general',
-    pollInfo: JSON.stringify(null),
     activePollLink: pollLinkBase,
     voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
     userVoteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/user/votes`,
-    staticContentLink: process.env.STATIC_BASE_PATH,
-    assetsLink: process.env.UPLOADS_BASE_PATH,
     rankingsLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/leaderboard/${req.accountName}`,
-    votingEnabled: true,
-    resultsEnabled: true,
-    captchaEnabled: false,
-    preloaderEnabled: true,
-    accountName: req.accountName
   });
 
   switch(req.playState) {
@@ -149,19 +143,8 @@ function getTemplatePreviewView(req, res) {
   req.templateInfo = JSON.parse(req.query.templateInfo);
   Object.assign(req.viewModel, {
     pollInfo: JSON.stringify(req.templateInfo.pollInfo),
-    activePollLink: '',
-    userVoteLink: '',
-    voteLink: '',
-    rankingsLink: '',
-    staticContentLink: process.env.STATIC_BASE_PATH,
-    assetsLink: process.env.UPLOADS_BASE_PATH,
-    votingEnabled: true,
-    resultsEnabled: true,
-    captchaEnabled: false,
-    preloaderEnabled: true,
-    accountName: ''
+    templateName: req.templateInfo.pollInfo.WEB.selectedTemplate
   });
-  req.viewModel.templateName = req.templateInfo.pollInfo.WEB.selectedTemplate;
 
   res.render(req.viewModel.templateName, req.viewModel);
 }
