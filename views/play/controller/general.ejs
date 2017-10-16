@@ -10,7 +10,10 @@ $(document).ready(function() {
   if (!Poll.hasActiveLink()) return;
   setInterval(function() {
     refreshView();
+    openNextPollView();
   }, 1200);
+
+
 });
 
 //-- Show Form and Results --//
@@ -386,5 +389,10 @@ function refreshView() {
       refreshPoll();
     }
     View.setBackground();
+  });
+}
+
+function openNextPollView() {
+  Poll.getActivePollId(function(err) {
   });
 }

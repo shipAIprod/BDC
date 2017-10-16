@@ -21,6 +21,31 @@ const getActive = (userId, clb) => {
   });
 };
 
+const getActivePollIdByAccount = (accountName, clb) => {
+  User.findOne({
+    where: {
+      accountName,
+    },
+  }).then((user) => {
+    Poll.findOne({
+      where: {
+        userId: user.id,
+        isActive: true,
+      }
+    }).then((poll) => {
+      if (poll) {
+        typeof clb === 'function'  && clb(false, poll.id);
+      } else {
+        typeof clb === 'function' && clb(true);
+      }
+    }).catch((err) => {
+      typeof clb === 'function' && clb(err);
+    })
+  }).catch((err) => {
+    typeof clb === 'function' && clb(err);
+  })
+};
+
 const getActivePollByAccount = (accountName, clb) => {
   User.findOne({
     where: {accountName},
@@ -184,5 +209,6 @@ export default {
   getPollByPollId,
   getPollOptionsByQuestionId,
   getActivePollByAccount,
+  getActivePollIdByAccount,
   getCurrentPrevNextPolls,
 };
