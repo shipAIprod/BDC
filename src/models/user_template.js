@@ -1,5 +1,6 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
+import Template from './template';
 
 let UserTemplate = database.define('user_template', {
   id: {
@@ -11,6 +12,11 @@ let UserTemplate = database.define('user_template', {
   templateId: Sequelize.INTEGER,
 }, {
   timestamps: false
+});
+
+UserTemplate.hasMany(Template, {
+  targetKey: 'templateId',
+  foreignKey: 'templateId'
 });
 
 export default UserTemplate;

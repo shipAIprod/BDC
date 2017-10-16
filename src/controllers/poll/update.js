@@ -60,6 +60,7 @@ const updatePollSettings = (data, clb) => {
     WEBNextPollButtonTitle: WEB.nextPollButtonTitle,
     WEBNextPollId: WEB.nextPollId,
     WEBResultsEnabled: WEB.resultsEnabled,
+    WEBShowCorrectOption: WEB.showCorrectOption,
     WEBCorrectOptionId: WEB.correctOptionId,
     WEBCorrectOptionPoints: WEB.correctOptionPoints,
     WEBResultPageText: WEB.resultPageText,

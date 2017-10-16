@@ -21,6 +21,7 @@ export function checkInputParams(req, res, next) {
       req.accountName = req.params.firstParam;
       req.playState = 'dynamic';
     } else {
+      req.accountName = req.params.firstParam;
       if (!Number.isNaN(Number(req.params.secondParam))) {
         // Next link /play/:accountName/:pollId
         req.pollId = Number(req.params.secondParam);
@@ -42,7 +43,16 @@ export function loadPlayView(req, res, next) {
     templateName: '',
     basePath: process.env.API_ROOT,
     viewType: req.playState,
-    embedClass: typeof req.query.e !== 'undefined' ? 'embed' : ''
+    embedClass: typeof req.query.e !== 'undefined' ? 'embed' : '',
+    pollInfo: JSON.stringify(null),
+    activePollLink: '',
+    voteLink: '',
+    userVoteLink: '',
+    rankingsLink: '',
+    staticContentLink: process.env.STATIC_BASE_PATH,
+    assetsLink: process.env.UPLOADS_BASE_PATH,
+    captchaEnabled: false,
+    accountName: req.accountName
   };
   switch(req.playState) {
     case 'preview':
@@ -64,7 +74,8 @@ function loadLoginTemplate(req, res) {
     backgroundURI: 'static/img/fuse-bg.jpg',
     logoURI: 'static/img/logo-fuse.png',
     authSigninLink: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/signin/facebook`,
-    refreshTokenLink: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/refresh/`
+    refreshTokenLink: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/refresh/`,
+    voterInfoLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/`,
   });
 
   res.render(req.viewModel.templateName, req.viewModel);
@@ -74,7 +85,8 @@ function loadLeaderboardTemplate(req, res) {
   Object.assign(req.viewModel, {
     templateName: 'leaderboard',
     backgroundURI: 'static/img/fuse-bg.jpg',
-    logoURI: 'static/img/logo-fuse.png'
+    logoURI: 'static/img/logo-fuse.png',
+    rankingsLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/leaderboard/${req.accountName}`,
   });
 
   res.render(req.viewModel.templateName, req.viewModel);
@@ -87,6 +99,9 @@ function getPollViewModel(poll, templateDescriptor) {
       // Hack
       poll.isActive = true;
     }
+    if(!poll.poll_setting.WEBShowCorrectOption) {
+      poll.poll_setting.WEBCorrectOptionId = null;
+    }
     templateDescriptor.templateName = poll.poll_setting.WEBTemplateName;
     templateDescriptor.pollInfo = JSON.stringify(poll);
   }
@@ -97,17 +112,10 @@ function loadPlayTemplate(req, res) {
 
   Object.assign(req.viewModel, {
     templateName: 'general',
-    pollInfo: JSON.stringify(null),
     activePollLink: pollLinkBase,
     voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
     userVoteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/user/votes`,
-    staticContentLink: process.env.STATIC_BASE_PATH,
-    assetsLink: process.env.UPLOADS_BASE_PATH,
-    votingEnabled: true,
-    resultsEnabled: true,
-    captchaEnabled: false,
-    preloaderEnabled: true,
-    accountName: req.accountName
+    rankingsLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/leaderboard/${req.accountName}`,
   });
 
   switch(req.playState) {
@@ -137,18 +145,8 @@ function getTemplatePreviewView(req, res) {
   req.templateInfo = JSON.parse(req.query.templateInfo);
   Object.assign(req.viewModel, {
     pollInfo: JSON.stringify(req.templateInfo.pollInfo),
-    activePollLink: '',
-    userVoteLink: '',
-    voteLink: '',
-    staticContentLink: process.env.STATIC_BASE_PATH,
-    assetsLink: process.env.UPLOADS_BASE_PATH,
-    votingEnabled: true,
-    resultsEnabled: true,
-    captchaEnabled: false,
-    preloaderEnabled: true,
-    accountName: ''
+    templateName: req.templateInfo.pollInfo.WEB.selectedTemplate
   });
-  req.viewModel.templateName = req.templateInfo.pollInfo.WEB.selectedTemplate;
 
   res.render(req.viewModel.templateName, req.viewModel);
 }

@@ -13,18 +13,11 @@
         staticContentLink = '<%- staticContentLink %>',
         assetsLink = '<%- assetsLink %>',
         captchaEnabled  = <%- captchaEnabled %>;
-</script>
-<script type="text/javascript">
-<%- include('controller/view'); %>
-</script>
-<script type="text/javascript">
-<%- include('controller/poll'); %>
-</script>
-<script type="text/javascript">
+  <%- include('controller/view'); %>
+  <%- include('../general/controller/poll'); %>
   <%- include('controller/user-token', {
     pollId: pollInfo === 'null' ? null : JSON.parse(pollInfo).id
   }); %>
-</script>
-<script type="text/javascript">
   <%- include('controller/general'); %>
+  <%- include('../general/controller/game-token'); %>
 </script>

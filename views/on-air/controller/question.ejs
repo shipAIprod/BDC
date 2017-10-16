@@ -1,0 +1,19 @@
+$(document).ready(function() {
+  var init = false;
+  if (!Poll.hasActiveLink()) return;
+
+  setInterval(function() {
+    refreshQuestion();
+  }, 2500);
+
+  function refreshQuestion() {
+    Poll.getLatestModel(function(err) {
+      if(err) return;
+      $('h1.heading').text(Poll.getFirstQuestion());
+      if(!init) {
+        $('body').addClass('start');
+        init = true;
+      }
+    });
+  }
+});

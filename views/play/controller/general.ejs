@@ -7,7 +7,7 @@ $(document).ready(function() {
   View.checkStoryLinkSupport($('.templates .story-link').length);
   preloader();
 
-  if (!Poll.haveLinks()) return;
+  if (!Poll.hasActiveLink()) return;
   setInterval(function() {
     refreshView();
   }, 1200);
@@ -78,6 +78,10 @@ function preloader() {
     //-- Starting the showcase when loaded
     OnComplete: function() {
       $('.preloader').fadeOut(800, function() {
+        var voterName = View.getVoterName();
+        if(voterName) {
+          $('.play-user-name p').text('Welcome, ' + voterName).show();
+        }
         if (!Poll.isActive()) {
           $('body').removeClass('start').addClass('show-results voting-disabled');
           var question = Poll.getFirstQuestion();
@@ -92,7 +96,7 @@ function preloader() {
 
         setTimeout(function() {
           $('body').addClass('delayedstart');
-          if (!Poll.haveLinks()) {
+          if (!Poll.hasActiveLink()) {
             preview();
           }
           if ($('.vote').length) {
@@ -108,9 +112,9 @@ function preloader() {
 function animateQuestions() {
   // Show bars one after another
   $('.vote').each(function(index) {
-    var currentitem = $(this);
+    var currentItem = $(this);
     setTimeout(function() {
-      currentitem.addClass('active');
+      currentItem.addClass('active');
     }, 300 * index);
   });
 }
@@ -238,16 +242,18 @@ function init() {
 function putPollContent() {
   $('.preloader h2').text(Poll.getFirstQuestion());
   $('.question p').text(Poll.getFirstQuestion());
+
   var pollOptions = Poll.getOptions(),
-    $row = null,
-    numOptions = pollOptions.length;
+      $row = null,
+      numOptions = pollOptions.length;
   if (twoOptions) {
     numOptions = 2;
   }
-  for (i = 0; i < numOptions; ++i) {
+  for (var i = 0; i < numOptions; ++i) {
     putVoteOption(pollOptions[i], i + 1);
     putResultOption(pollOptions[i], i + 1);
   }
+  $('.result-item[data-option="' + Poll.correctAnswer() + '"]').addClass('result-item--correct');
 }
 
 function putVoteOption(optionData, index) {

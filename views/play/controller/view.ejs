@@ -17,6 +17,10 @@ var View = (function() {
     FastClick.attach(document.body);
   }
 
+  function getVoterName() {
+    return localStorage.getItem('voterName');
+  }
+
   function initNoActivePoll() {
     $('body').append($('<div class="noActivePoll default"><span class="stayTuned">' + ($('.templates .no-active-poll').val() || "Please Stay Tuned ...") + '</span></div>'));
   }
@@ -95,6 +99,7 @@ var View = (function() {
     hideResults: hideResults,
     next: getActionAfterVoting,
     init: init,
+    getVoterName: getVoterName,
     checkStoryLinkSupport: checkStoryLinkSupport,
     isStoryLinkSupported: isStoryLinkSupported
   };

@@ -5,8 +5,7 @@
   <%- include('static/head'); %>
   <link rel="stylesheet" href="static/css/style-tv.css">
 </head>
-
-<body>
+<body class="update-results correct-answer">
   <!-- Screen -->
   <section class="screen">
     <video class="jquery-background-video" loop autoplay>
@@ -16,47 +15,11 @@
     <div class="safe-zone">
       <div class="screen-content">
         <div class="header header-question">
-          <h1 class="heading">Which is the longest running series on television?</h1>
+          <h1 class="heading"></h1>
         </div>
         <div class="content">
           <!-- Bars -->
-          <div class="bars">
-            <div class="bar bar-results">
-              <img src="static/img/bar-bg.png" alt="bar" />
-              <img class="bar-active-bg" src="static/img/bar-active-bg.png" alt="bar active" />
-              <div class="bar-inner">
-                <div class="bar-answer">
-                  <p class="bar-animated-text">South Park</p>
-                </div>
-              </div>
-            </div>
-            <div class="bar bar-results bar-best">
-              <img src="static/img/bar-bg.png" alt="bar" />
-              <img class="bar-active-bg" src="static/img/bar-active-bg.png" alt="bar active" />
-              <div class="bar-inner">
-                <div class="bar-answer">
-                  <p class="bar-animated-text">The Simpsons</p>
-                </div>
-              </div>
-            </div>
-            <div class="bar bar-results">
-              <img src="static/img/bar-bg.png" alt="bar" />
-              <img class="bar-active-bg" src="static/img/bar-active-bg.png" alt="bar active" />
-              <div class="bar-inner">
-                <div class="bar-answer">
-                  <p class="bar-animated-text">Spongebob Squarepants</p>
-                </div>
-              </div>
-            </div>
-            <div class="bar bar-results">
-              <img src="static/img/bar-bg.png" alt="bar" />
-              <img class="bar-active-bg" src="static/img/bar-active-bg.png" alt="bar active" />
-              <div class="bar-inner">
-                <div class="bar-answer">
-                  <p class="bar-animated-text">Family Guy</p>
-                </div>
-              </div>
-            </div>
+          <div class="bars poll-options">
           </div>
           <!-- End Bars -->
         </div>
@@ -66,7 +29,7 @@
             <img class="logo-trivial" src="static/img/logo-trivial-takedown.png" alt="Trivial Takedown" />
           </div>
           <div class="footer-center">
-            <p>Sponsor logo</p>
+            <p></p>
           </div>
           <div class="footer-right">
           </div>
@@ -75,10 +38,24 @@
     </div>
   </section>
   <!-- End Screen -->
-  <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
-  <script src="static/js/bootstrap.min.js"></script>
-  <script src="static/js/prefixfree.min.js"></script>
-  <script src="static/js/custom-question.js"></script>
+  <div class="templates">
+    <div class="bar bar-results poll-item">
+        <img src="static/img/bar-bg.png" alt="bar">
+        <img class="bar-active-bg" src="static/img/bar-active-bg.png" alt="bar active">
+        <div class="bar-inner">
+            <div class="bar-answer">
+                <p class="bar-animated-text"></p>
+            </div>
+            <div class="bar-percent">
+                <p class="bar-animated-text">0<span class="smaller">%</span></p>
+            </div>
+        </div>
+    </div>
+  </div>
+  <%- include('on-air/common'); %>
+  <script type="text/javascript">
+    <%- include('on-air/controller/general'); %>
+  </script>
 </body>
 
 </html>
