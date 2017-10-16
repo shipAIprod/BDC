@@ -1,0 +1,98 @@
+var getResults = $('body').hasClass('update-results'),
+    showCorrectAnswer = $('body').hasClass('correct-answer');
+
+$(document).ready(function() {
+  if (!Poll.hasActiveLink()) return;
+  refreshPoll();
+  $('body').addClass('start');
+  setTimeout(function() {
+    animateOptions();
+  }, 500);
+
+  setInterval(function() {
+    refreshView();
+  }, 1200);
+});
+
+window.addEventListener('message', function(e) {
+  processParentCommand(e.data);
+}, false);
+
+function processParentCommand(message) {
+  if(message === 'transition') {
+    if($('.bar-best').hasClass('active-best')) {
+      $('.bar-best').removeClass('active-best');
+    } else {
+      $('.bar-best').addClass('active-best');
+    }
+  }
+}
+
+function animateOptions() {
+  // Show bars one after another
+  $('.poll-options .bar').each(function(index) {
+    var currentItem = $(this);
+    setTimeout(function() {
+      currentItem.addClass('active');
+    }, 400 * index);
+  });
+}
+
+function updateVotes() {
+  Poll.results(function(err, data) {
+    var bars = $('.poll-options .bar');
+    for (var key in data) {
+      var optionId = key.match(/\d+/)[0];
+      bars.filter('[data-option="' + optionId + '"]')
+        .find('.bar-percent .bar-animated-text')
+        .text(data[key]);
+    }
+  });
+}
+
+function animatePercentages() {
+  $('.result-options .result-item .bar').each(function() {
+    var endvalue = $(this).attr('data-perc');
+    $(this).find('.value').animateNumber({ number: endvalue }, 1500);
+  });
+}
+
+function refreshPoll() {
+  putPollContent();
+  getResults && updateVotes();
+}
+
+function putPollContent() {
+  $('.header-question h1').text(Poll.getFirstQuestion());
+  $('.poll-item[data-option="' + Poll.correctAnswer() + '"]').addClass('bar-best');
+  var pollOptions = Poll.getOptions(),
+      numOptions = pollOptions.length;
+
+  for (var i = 0; i < numOptions; ++i) {
+    putOption(pollOptions[i], i + 1);
+  }
+}
+
+function putOption(optionData, index) {
+  var $row = {},
+    update = false;
+  if (!$('.poll-item[data-option="' + optionData.id + '"]').length) {
+    $row = $('.templates .poll-item').clone();
+  } else {
+    $row = $('.poll-item[data-option="' + optionData.id + '"]');
+    update = true;
+  }
+
+  $row.attr('data-option', optionData.id);
+  $row.find('.bar-answer .bar-animated-text').text(optionData.optionText);
+
+  if (!update) {
+    $('.poll-options').append($row);
+  }
+}
+
+function refreshView() {
+  Poll.getLatestModel(function(err) {
+    refreshPoll();
+  });
+}

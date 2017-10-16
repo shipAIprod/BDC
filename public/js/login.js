@@ -1,5 +1,5 @@
 function queryStringToJSON(queryString) {
-  if (queryString.indexOf('?') > -1){
+  if (queryString.indexOf('?') > -1) {
     queryString = queryString.split('?')[1];
   }
   let pairs = queryString.split('&');
@@ -11,7 +11,7 @@ function queryStringToJSON(queryString) {
   return result;
 }
 
-function refreshToken(authToken, refreshToken, cb) {
+function refreshToken(refreshToken, cb) {
   $.ajax({
     url: refreshTokenLink + refreshToken,
     type: 'GET',
@@ -24,6 +24,26 @@ function refreshToken(authToken, refreshToken, cb) {
     }
   });
 }
+
+function getUserData(userId, callback) {
+  var authToken = localStorage.getItem('authorization_token');
+
+  if (!authToken) return;
+  $.ajax({
+    url: voterInfoLink + userId,
+    type: 'GET',
+    headers: {
+      'Authorization': authToken
+    },
+    success: function(data) {
+      localStorage.setItem('voterName', data.name);
+      callback();
+    },
+    error: function(err) {
+      console.log('err', err);
+    }
+  });
+};
 
 function setAuthToken(authToken) {
   localStorage.setItem('authorization_token', authToken);
@@ -66,11 +86,12 @@ $(document).ready(function($) {
   if (queryParameters.error === 'under_18') {
     $('#under-18').fadeIn(500);
   } else if (queryParameters.authorization_token && queryParameters.refresh_token) {
-    refreshToken(queryParameters.authorization_token, queryParameters.refresh_token, (data) => {
+    refreshToken(queryParameters.refresh_token, (data) => {
       setAuthToken(data.authorization_token);
-      redirectToPlayPage();
+      getUserData(data.id, function() {
+        redirectToPlayPage();
+      });
     });
   }
 
 });
-

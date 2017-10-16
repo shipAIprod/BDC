@@ -122,6 +122,12 @@
     font-weight: bold;
 }
 
+.play-user-name:not(.header) p {
+  float: right;
+  padding: 5px 1%;
+  display: none;
+}
+
 .templates {
     display: none;
 }

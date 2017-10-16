@@ -17,6 +17,9 @@ const getActivePollByAccountName = function(req, res, next) {
         !poll.poll_setting.WEBTemplateName) {
       poll = null;
     }
+    if(!poll.poll_setting.WEBShowCorrectOption) {
+      poll.poll_setting.WEBCorrectOptionId = null;
+    }
     res.json(poll);
   });
 };
@@ -40,6 +43,9 @@ const getWebPollByPollId = function(req, res) {
       poll = null;
     } else {
       poll.isActive = true;
+      if(!poll.poll_setting.WEBShowCorrectOption) {
+        poll.poll_setting.WEBCorrectOptionId = null;
+      }
     }
     res.send(poll);
   });
