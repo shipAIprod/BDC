@@ -20,6 +20,12 @@ $('.voting-options').on('click', 'a', function(e) {
   $(this).addClass('active selected');
   switchToResults(optionId);
   Poll.vote(optionId);
+  switch(View.next()) {
+    case 'results':
+      return switchToResults(optionId);
+    default:
+      return thankYouForVoting();
+  }
 });
 
 $('body').on('click', '.btn-back', function(e) {
@@ -124,6 +130,10 @@ function switchToResults(optionId) {
   $('body').addClass('show-results');
   $('.results-section .result-item[data-option="' + optionId + '"]').addClass('result-item--selected');
   setTimeout(initAnimateBars, 1200);
+}
+
+function thankYouForVoting() {
+  $('.thankyou').addClass('roll-in');
 }
 
 function showResults() {

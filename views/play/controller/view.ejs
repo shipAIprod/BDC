@@ -57,6 +57,19 @@ var View = (function() {
     showingResults = false;
   }
 
+  function getActionAfterVoting() {
+    if(Poll.resultsEnabled()) {
+      // Show results
+      return 'results';
+    } else if(Poll.getNextPoll()) {
+      // Follow next link
+      window.location.href = window.location.origin + window.location.pathname + '/' + Poll.getNextPoll();
+    } else {
+      // Show thank you message
+      return 'thankyou';
+    }
+  }
+
   function isResultsView() {
     return showingResults;
   }
@@ -84,6 +97,7 @@ var View = (function() {
     showingResults: isResultsView,
     showResults: showResults,
     hideResults: hideResults,
+    next: getActionAfterVoting,
     init: init,
     getVoterName: getVoterName,
     checkStoryLinkSupport: checkStoryLinkSupport,

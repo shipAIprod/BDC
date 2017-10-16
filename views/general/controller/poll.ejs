@@ -195,6 +195,10 @@ var Poll = (function() {
     }
   }
 
+  function getNextPollId() {
+    return hasSettings() && pollInfo.poll_setting.WEBNextPollId;
+  }
+
   function getCorrectAnswer() {
     return hasSettings() && pollInfo.poll_setting.WEBCorrectOptionId;
   }
@@ -205,6 +209,10 @@ var Poll = (function() {
 
   function resultsPageText() {
     return hasSettings() && pollInfo.poll_setting.WEBResultPageText || "Results";
+  }
+
+  function resultsEnabled() {
+    return hasSettings() && pollInfo.poll_setting.WEBResultsEnabled;
   }
 
   return {
@@ -224,6 +232,8 @@ var Poll = (function() {
     onClosing: onClosing,
     resultsPageText: resultsPageText,
     backgroundURI: backgroundURI,
+    resultsEnabled: resultsEnabled,
+    getNextPoll: getNextPollId,
     getRankings: getRankings,
     correctAnswer: getCorrectAnswer
   };
