@@ -29,6 +29,7 @@ export function loadOnAirTemplate(req, res, next) {
           voterInfoLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/`,
           userVoteLink: '',
           voteLink: '',
+          accountName: ''
         };
   userController.userInfo(req.user.id, (err, {accountName}) => {
     if(err || !accountName) {

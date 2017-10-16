@@ -99,7 +99,9 @@ function getPollViewModel(poll, templateDescriptor) {
       // Hack
       poll.isActive = true;
     }
-    delete poll.poll_setting.correctOptionId;
+    if(!poll.poll_setting.WEBShowCorrectOption) {
+      poll.poll_setting.WEBCorrectOptionId = null;
+    }
     templateDescriptor.templateName = poll.poll_setting.WEBTemplateName;
     templateDescriptor.pollInfo = JSON.stringify(poll);
   }

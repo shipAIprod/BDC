@@ -232,6 +232,7 @@ function init() {
 function putPollContent() {
   $('.preloader h2').text(Poll.getFirstQuestion());
   $('.question p').text(Poll.getFirstQuestion());
+
   var pollOptions = Poll.getOptions(),
       $row = null,
       numOptions = pollOptions.length;
@@ -242,6 +243,7 @@ function putPollContent() {
     putVoteOption(pollOptions[i], i + 1);
     putResultOption(pollOptions[i], i + 1);
   }
+  $('.result-item[data-option="' + Poll.correctAnswer() + '"]').addClass('result-item--correct');
 }
 
 function putVoteOption(optionData, index) {

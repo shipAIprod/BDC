@@ -1,0 +1,19 @@
+var View = (function() {
+  var storyLinkSupport = true;
+
+  function checkStoryLinkSupport(hasStoryLinkTemplate) {
+    if(!hasStoryLinkTemplate) {
+      storyLinkSupport = false;
+    }
+  }
+
+  function isStoryLinkSupported() {
+    return storyLinkSupport;
+  }
+
+  return {
+    isIE11: !!window.MSInputMethodContext && !!document.documentMode,
+    checkStoryLinkSupport: checkStoryLinkSupport,
+    isStoryLinkSupported: isStoryLinkSupported
+  };
+})();

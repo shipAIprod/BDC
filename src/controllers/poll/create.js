@@ -69,6 +69,7 @@ const insertPollSettings = (data, callback) => {
     WEBNextPollButtonTitle: WEB.nextPollButtonTitle,
     WEBNextPollId: WEB.nextPollId,
     WEBResultsEnabled: WEB.resultsEnabled,
+    WEBShowCorrectOption: WEB.showCorrectOption,
     WEBCorrectOptionId: WEB.correctOptionId,
     WEBCorrectOptionPoints: WEB.correctOptionPoints,
     WEBResultPageText: WEB.resultPageText,

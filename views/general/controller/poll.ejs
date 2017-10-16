@@ -195,6 +195,10 @@ var Poll = (function() {
     }
   }
 
+  function getCorrectAnswer() {
+    return hasSettings() && pollInfo.poll_setting.WEBCorrectOptionId;
+  }
+
   function onClosing() {
     return hasSettings() && pollInfo.poll_setting.WEBOnPollClosing;
   }
@@ -221,5 +225,6 @@ var Poll = (function() {
     resultsPageText: resultsPageText,
     backgroundURI: backgroundURI,
     getRankings: getRankings,
+    correctAnswer: getCorrectAnswer
   };
 })();
