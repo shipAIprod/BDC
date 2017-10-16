@@ -4,7 +4,9 @@ var View = (function() {
       storyLinkSupport = true;
 
   function backgroundUpdate() {
-    $('.bg').css({ 'background-image': 'url(' + staticContentLink + Poll.backgroundURI() + ')' });
+    var background = Poll.backgroundURI();
+    if(!background) return;
+    $('.bg').css({ 'background-image': 'url(' + staticContentLink + background + ')' });
   }
 
   function init() {

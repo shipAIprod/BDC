@@ -33,7 +33,6 @@ $('body').on('click', '.btn-back', function(e) {
   } else {
     $('.result-options .bar').stop(true, true).animate({ 'width': '5%' }, 500);
   }
-  $('.result-options .perc').text('0%');
   $('.result-options .result-item').removeClass('result-item--selected');
 });
 
@@ -299,7 +298,7 @@ function putResultOption(optionData, index) {
   var templateId = $row[0].className;
   if (templateId.indexOf('yes-no') !== -1) {
     if (index === 2) {
-      $row.find('circle').addClass('circle-no');
+      $row.find('.circle').addClass('circle-no');
     }
   }
   if (templateId.indexOf('custom-fuse') !== -1) {

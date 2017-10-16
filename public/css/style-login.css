@@ -613,3 +613,15 @@ button:focus {
 
 
 @media screen and (min-width: 845px) {}
+
+#under-18 {
+  display: none;
+  margin-bottom: 20px;
+  color: #ff2020;
+  font-size: 15px;
+  font-weight: normal;
+  letter-spacing: 0.8px;
+  border: 2px solid;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.5);
+}
