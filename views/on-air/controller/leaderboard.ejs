@@ -14,9 +14,9 @@ $(document).ready(function() {
 function animateRows() {
   // Show bars one after another
   $('.rankings .user-rank').each(function(index) {
-    var currentitem = $(this);
+    var currentItem = $(this);
     setTimeout(function() {
-      currentitem.addClass('active');
+      currentItem.addClass('active');
     }, 400 * index);
   });
 }
@@ -28,7 +28,7 @@ function refreshRankings() {
       return;
     }
     var numUsers = data.length;
-    for (i = 0; i < numUsers; ++i) {
+    for (var i = 0; i < numUsers; ++i) {
       putRank(data[i], i + 1);
     }
     Poll.getVoterInfo(function(err, data) {
@@ -38,7 +38,10 @@ function refreshRankings() {
   });
 }
 
-function putRank(voter, index = 0) {
+function putRank(voter, index) {
+  if(typeof index === 'undefined') {
+    index = 0;
+  }
   var $row = {},
     update = false;
   if (!$('.user-rank[data-id="' + voter.voterId + '"]').length) {
