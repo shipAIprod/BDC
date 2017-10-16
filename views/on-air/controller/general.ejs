@@ -68,7 +68,7 @@ function putPollContent() {
   var pollOptions = Poll.getOptions(),
       numOptions = pollOptions.length;
 
-  for (i = 0; i < numOptions; ++i) {
+  for (var i = 0; i < numOptions; ++i) {
     putOption(pollOptions[i], i + 1);
   }
 }
