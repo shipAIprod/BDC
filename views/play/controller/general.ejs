@@ -1,4 +1,6 @@
-var initAnim = false;
+var initAnim = false,
+    twoOptions = $('body').hasClass('two-options'),
+    hasOptionDivider = $('.voting-options .option-divider').length > 0;
 
 $(document).ready(function() {
   View.init();
@@ -229,7 +231,7 @@ function putPollContent() {
   var pollOptions = Poll.getOptions(),
     $row = null,
     numOptions = pollOptions.length;
-  if ($('body.two-options').length) {
+  if (twoOptions) {
     numOptions = 2;
   }
   for (i = 0; i < numOptions; ++i) {
@@ -270,7 +272,15 @@ function putVoteOption(optionData, index) {
   }
 
   if (!update) {
-    $('.voting-options').append($row);
+    if(twoOptions && hasOptionDivider) {
+      if(index > 1) {
+        $('.voting-options').append($row);
+      } else {
+        $('.voting-options').prepend($row);
+      }
+    } else {
+      $('.voting-options').append($row);
+    }
   }
 }
 
