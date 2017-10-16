@@ -170,8 +170,8 @@ function initAnimateBars() {
 
 function animatePercentages() {
   $('.result-options .result-item .bar').each(function() {
-    var endvalue = $(this).attr('data-perc');
-    $(this).find('.value').animateNumber({ number: endvalue }, 1500);
+    var endvalue = $(this).attr('data-perc') + '%';
+    $(this).find('.perc').animateNumber({ number: endvalue }, 1500);
   });
 }
 
@@ -195,7 +195,7 @@ function animateBars() {
         $(this).css({ 'width': endvaluePerc });
       }
     }
-    $(this).find('.value').text(endvalue);
+    $(this).find('.perc').text(endvaluePerc);
   });
 }
 
