@@ -28,7 +28,7 @@ $('body').on('click', '.btn-back', function(e) {
   initAnim = false;
 
   $('body').removeClass('show-results');
-  $('.voting-options a').removeClass('active');
+  $('.voting-options a').removeClass('active selected');
 
   if (verticalBars) {
     $('.result-options .bar').stop(true, true).animate({ 'height': '5%' }, 500);
