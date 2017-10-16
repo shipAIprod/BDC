@@ -339,7 +339,7 @@ function putStoryLink() {
 
   $storyLinkElem.find('.btn-ctaitem').attr('href', storyLink.url);
   $storyLinkElem.find('.ctaitem-img').css('background-image', 'url(' + storyLink.image + ')');
-  $storyLinkElem.find('.ctaitem-copy p').attr('href', storyLink.text);
+  $storyLinkElem.find('.ctaitem-copy p').text(storyLink.text);
 
   if (!update) {
     $('.results-section').append($storyLinkElem);
