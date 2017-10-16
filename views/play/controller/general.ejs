@@ -1,4 +1,6 @@
-var initAnim = false;
+var initAnim = false,
+    twoOptions = $('body').hasClass('two-options'),
+    hasOptionDivider = $('.voting-options .option-divider').length > 0;
 
 $(document).ready(function() {
   View.init();
@@ -15,7 +17,7 @@ $(document).ready(function() {
 $('.voting-options').on('click', 'a', function(e) {
   e.preventDefault();
   var optionId = $(this).closest('.poll-item').attr('data-option');
-  $(this).addClass('active');
+  $(this).addClass('active selected');
   switchToResults(optionId);
   Poll.vote(optionId);
 });
@@ -172,8 +174,8 @@ function initAnimateBars() {
 
 function animatePercentages() {
   $('.result-options .result-item .bar').each(function() {
-    var endvalue = $(this).attr('data-perc');
-    $(this).find('.value').animateNumber({ number: endvalue }, 1500);
+    var endvalue = $(this).attr('data-perc') + '%';
+    $(this).find('.perc').animateNumber({ number: endvalue }, 1500);
   });
 }
 
@@ -197,7 +199,7 @@ function animateBars() {
         $(this).css({ 'width': endvaluePerc });
       }
     }
-    $(this).find('.value').text(endvalue);
+    $(this).find('.perc').text(endvaluePerc);
   });
 }
 
@@ -231,8 +233,9 @@ function putPollContent() {
   $('.preloader h2').text(Poll.getFirstQuestion());
   $('.question p').text(Poll.getFirstQuestion());
   var pollOptions = Poll.getOptions(),
+      $row = null,
       numOptions = pollOptions.length;
-  if ($('body.two-options').length) {
+  if (twoOptions) {
     numOptions = 2;
   }
   for (i = 0; i < numOptions; ++i) {
@@ -273,7 +276,15 @@ function putVoteOption(optionData, index) {
   }
 
   if (!update) {
-    $('.voting-options').append($row);
+    if(twoOptions && hasOptionDivider) {
+      if(index > 1) {
+        $('.voting-options').append($row);
+      } else {
+        $('.voting-options').prepend($row);
+      }
+    } else {
+      $('.voting-options').append($row);
+    }
   }
 }
 
@@ -332,7 +343,7 @@ function putStoryLink() {
 
   $storyLinkElem.find('.btn-ctaitem').attr('href', storyLink.url);
   $storyLinkElem.find('.ctaitem-img').css('background-image', 'url(' + storyLink.image + ')');
-  $storyLinkElem.find('.ctaitem-copy p').attr('href', storyLink.text);
+  $storyLinkElem.find('.ctaitem-copy p').text(storyLink.text);
 
   if (!update) {
     $('.results-section').append($storyLinkElem);
