@@ -6,7 +6,6 @@ var Poll = (function() {
       activePollLink = '<%- typeof activePollLink !== "undefined" ? activePollLink: "" %>',
       userVoteLink = '<%- userVoteLink %>',
       rankingsLink = '<%- rankingsLink %>',
-      voterInfoLink = '<%- voterInfoLink %>',
       haveStoryLinkElement = false,
       isNewPoll = false,
       lastTemplateName = 'general',
@@ -48,14 +47,14 @@ var Poll = (function() {
   }
 
   function userVote(data) {
-    if(!userVoteLink || !data) return;
-    var authToken = localStorage.getItem('authorization_token');
+    var token = GameToken.get();
+    if(!userVoteLink || !data || !token) return;
     $.ajax({
       url: userVoteLink,
       type: 'POST',
       data: JSON.stringify(data),
       headers: {
-        'Authorization': authToken
+        'Authorization': token
       },
       success: (data) => {
         console.log('successfuly registered', data);
@@ -129,26 +128,6 @@ var Poll = (function() {
       cb(null, rankings);
     })
     .fail(function(err) {
-      cb(err);
-    });
-  }
-
-  function getVoterInfo(cb) {
-    if(!voterInfoLink) return cb(true);
-    $.ajax({
-      url: voterInfoLink, // TODO: get userId
-      type: 'GET',
-      headers: {
-        'Authorization': 'Bearer ' + GameToken.get()
-      }
-    })
-    .done(function(voterInfo) {
-      if (voterInfo) {
-        return cb(null, voterInfo);
-      }
-      cb(true);
-    }).
-    fail(function(err) {
       cb(err);
     });
   }

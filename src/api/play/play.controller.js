@@ -65,7 +65,8 @@ function loadLoginTemplate(req, res) {
     backgroundURI: 'static/img/fuse-bg.jpg',
     logoURI: 'static/img/logo-fuse.png',
     authSigninLink: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/signin/facebook`,
-    refreshTokenLink: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/refresh/`
+    refreshTokenLink: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/refresh/`,
+    voterInfoLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/`,
   });
 
   res.render(req.viewModel.templateName, req.viewModel);
