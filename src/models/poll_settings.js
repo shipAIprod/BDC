@@ -26,8 +26,12 @@ let PollSetting = database.define('poll_setting', {
   WEBStoryLinkURL: Sequelize.STRING,
   WEBStoryLinkText: Sequelize.STRING,
   WEBStoryLinkImage: Sequelize.STRING,
-  WEBNextPollButtonTitle: Sequelize.STRING,
+  WEBNextLinkButtonTitle: Sequelize.STRING,
   WEBNextPollId: Sequelize.INTEGER,
+  WEBNextType: {
+    type: Sequelize.STRING,
+    default: 'none'
+  },
   WEBResultsEnabled: Sequelize.BOOLEAN,
   WEBShowCorrectOption: Sequelize.BOOLEAN,
   WEBCorrectOptionId: Sequelize.INTEGER,

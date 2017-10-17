@@ -22,28 +22,25 @@ const getActive = (userId, clb) => {
 };
 
 const getActivePollIdByAccount = (accountName, clb) => {
+  if(typeof clb !== 'function') return;
   User.findOne({
+    include: {
+      model: Poll,
+      where: {
+        isActive: true,
+      },
+    },
     where: {
       accountName,
     },
   }).then((user) => {
-    Poll.findOne({
-      where: {
-        userId: user.id,
-        isActive: true,
-      }
-    }).then((poll) => {
-      if (poll) {
-        typeof clb === 'function'  && clb(false, poll.id);
-      } else {
-        typeof clb === 'function' && clb(true);
-      }
-    }).catch((err) => {
-      typeof clb === 'function' && clb(err);
-    })
+    if(!user || !user.polls || !user.polls.length) {
+      return clb(true);
+    }
+    clb(null, user.polls[0].id);
   }).catch((err) => {
-    typeof clb === 'function' && clb(err);
-  })
+    clb(err);
+  });
 };
 
 const getActivePollByAccount = (accountName, clb) => {

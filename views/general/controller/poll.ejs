@@ -4,14 +4,15 @@ var Poll = (function() {
       apiPath = '<%- basePath %>',
       voteLink = '<%- voteLink %>',
       viewType = '<%- viewType %>',
-      activePollLink = '<%- typeof activePollLink !== "undefined" ? activePollLink: "" %>',
-      activePollCheckLink = '<%- typeof activePollCheckLink !== "undefined" ? activePollCheckLink: "" %>',
+      activePollLink = '<%- activePollLink %>',
+      activePollCheckLink = '<%- activePollCheckLink %>',
       userVoteLink = '<%- userVoteLink %>',
       rankingsLink = '<%- rankingsLink %>',
       haveStoryLinkElement = false,
       isNewPoll = false,
       lastTemplateName = 'general',
-      accountName = '<%- accountName %>';
+      accountName = '<%- accountName %>',
+      lastActivePollId = 0;
 
   // Init
   if(hasSettings()) {
@@ -88,11 +89,20 @@ var Poll = (function() {
     });
   }
 
-  function getActivePollId(cb) {
-    if(!activePollCheckLink) return cb(true);
+  function activePollChanged(cb) {
+    if(!activePollCheckLink || viewType !== 'nextPoll') return cb(true);
     $.get(activePollCheckLink)
     .done(function(pollId) {
-      cb(null);
+      var hasActivePollChanged = false;
+      pollId = Number(pollId);
+      if(!isNaN(pollId) && pollId > 0) {
+        if(!lastActivePollId) {
+          lastActivePollId = pollId;
+        } else if (lastActivePollId !== pollId) {
+          hasActivePollChanged = true;
+        }
+      }
+      cb(null, hasActivePollChanged);
     })
     .fail(function(err) {
       cb(err);
@@ -219,8 +229,25 @@ var Poll = (function() {
     }
   }
 
-  function getNextPollId() {
-    return hasSettings() && pollInfo.poll_setting.WEBNextPollId;
+  function getNextLink() {
+    if(!hasSettings()) return '';
+    var nextType = pollInfo.poll_setting.WEBNextType || '';
+    if(nextType === 'poll') {
+      var pollId = pollInfo.poll_setting.WEBNextPollId;
+      if(!pollId) return '';
+      return getDynamicLink() + '/' + pollId;
+    } else if(nextType === 'leaderboard') {
+      return getDynamicLink() + '/leaderboard';
+    }
+    return '';
+  }
+
+  function getNextLinkButtonText() {
+    return hasSettings() && pollInfo.poll_setting.WEBNextLinkButtonTitle;
+  }
+
+  function getDynamicLink() {
+    return window.location.origin + '/play/' + accountName;
   }
 
   function getCorrectAnswer() {
@@ -244,7 +271,7 @@ var Poll = (function() {
     results: getResults,
     getFirstQuestion: getFirstQuestion,
     getLatestModel: getActivePollData,
-    getActivePollId: getActivePollId,
+    activePollChanged: activePollChanged,
     isActive: isVoteable,
     hasActiveLink: hasActiveLink,
     hasRankingsLink: hasRankingsLink,
@@ -258,9 +285,11 @@ var Poll = (function() {
     resultsPageText: resultsPageText,
     backgroundURI: backgroundURI,
     resultsEnabled: resultsEnabled,
-    getNextPoll: getNextPollId,
+    getNextLink: getNextLink,
     getRankings: getRankings,
     correctAnswer: getCorrectAnswer,
-    getVoterInfo: getVoterInfo
+    getVoterInfo: getVoterInfo,
+    getActiveLink: getDynamicLink,
+    getNextLinkButtonText: getNextLinkButtonText,
   };
 })();

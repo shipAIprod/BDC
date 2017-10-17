@@ -10,7 +10,7 @@ $(document).ready(function() {
   if (!Poll.hasActiveLink()) return;
   setInterval(function() {
     refreshView();
-    openNextPollView();
+    routeToActivePoll();
   }, 1200);
 
 
@@ -21,7 +21,6 @@ $('.voting-options').on('click', 'a', function(e) {
   e.preventDefault();
   var optionId = $(this).closest('.poll-item').attr('data-option');
   $(this).addClass('active selected');
-  switchToResults(optionId);
   Poll.vote(optionId);
   switch(View.next()) {
     case 'results':
@@ -245,6 +244,7 @@ function init() {
 function putPollContent() {
   $('.preloader h2').text(Poll.getFirstQuestion());
   $('.question p').text(Poll.getFirstQuestion());
+  $('.btn-nextpoll').attr('href', Poll.getNextLink()).text(Poll.getNextLinkButtonText());
 
   var pollOptions = Poll.getOptions(),
       $row = null,
@@ -403,7 +403,9 @@ function refreshView() {
   });
 }
 
-function openNextPollView() {
-  Poll.getActivePollId(function(err) {
+function routeToActivePoll() {
+  Poll.activePollChanged(function(err, hasChanged) {
+    if(err || !hasChanged) return;
+    window.location.href = Poll.getActiveLink();
   });
 }

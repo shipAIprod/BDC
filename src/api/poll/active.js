@@ -32,9 +32,9 @@ const getActivePollIdByAccountName = function(req, res) {
     if (err) {
       pollId = null;
     }
-    res.send({ pollId });
+    res.json(pollId);
   });
-}
+};
 
 const hasActivePoll = function(req, res, next) {
   const userId = req.user.id;
