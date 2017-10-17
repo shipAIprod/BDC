@@ -3,7 +3,9 @@ var Poll = (function() {
       pollInfo = <%- pollInfo %>,
       apiPath = '<%- basePath %>',
       voteLink = '<%- voteLink %>',
+      viewType = '<%- viewType %>',
       activePollLink = '<%- typeof activePollLink !== "undefined" ? activePollLink: "" %>',
+      activePollCheckLink = '<%- typeof activePollCheckLink !== "undefined" ? activePollCheckLink: "" %>',
       userVoteLink = '<%- userVoteLink %>',
       rankingsLink = '<%- rankingsLink %>',
       haveStoryLinkElement = false,
@@ -79,6 +81,17 @@ var Poll = (function() {
       diffWithNewPoll(data);
       pollInfo = data;
       requestId = (data && data.id) || 0;
+      cb(null);
+    })
+    .fail(function(err) {
+      cb(err);
+    });
+  }
+
+  function getActivePollId(cb) {
+    if(!activePollCheckLink) return cb(true);
+    $.get(activePollCheckLink)
+    .done(function(pollId) {
       cb(null);
     })
     .fail(function(err) {
@@ -231,6 +244,7 @@ var Poll = (function() {
     results: getResults,
     getFirstQuestion: getFirstQuestion,
     getLatestModel: getActivePollData,
+    getActivePollId: getActivePollId,
     isActive: isVoteable,
     hasActiveLink: hasActiveLink,
     hasRankingsLink: hasRankingsLink,

@@ -46,6 +46,7 @@ export function loadPlayView(req, res, next) {
     embedClass: typeof req.query.e !== 'undefined' ? 'embed' : '',
     pollInfo: JSON.stringify(null),
     activePollLink: '',
+    activePollCheckLink: '',
     voteLink: '',
     userVoteLink: '',
     rankingsLink: '',
@@ -113,6 +114,8 @@ function loadPlayTemplate(req, res) {
   Object.assign(req.viewModel, {
     templateName: 'general',
     activePollLink: pollLinkBase,
+    activePollCheckLink: pollLinkBase + `${req.accountName}/activePollId`,
+
     voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
     userVoteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/user/votes`,
     rankingsLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/leaderboard/${req.accountName}`,
