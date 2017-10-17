@@ -241,10 +241,46 @@ let editPollAttributes = (poll, clb) => {
   });
 };
 
+let editPollCorrectOptionPoints = (poll, clb) => {
+  let params = {
+    TableName: "option-points",
+    Key: {
+      optionId: poll.poll_setting.WEBCorrectOptionId
+    },
+    UpdateExpression: "set points = :points",
+    ExpressionAttributeValues: {
+      ":points": poll.poll_setting.WEBCorrectOptionPoints
+    }
+  };
+  connection.update(params, function(err, data) {
+    typeof clb === 'function' && clb(err);
+  });
+};
+
+let insertPollCorrectOptionPointsIntoDDB = (poll) => {
+  let params = {
+    Item: {
+      "optionId": +poll.poll_setting.WEBCorrectOptionId,
+      "points": +poll.poll_setting.WEBCorrectOptionPoints,
+    },
+    "TableName": 'option-points'
+  };
+
+  connection.put(params, (err, data) => {
+    if (err) {
+      return callback(err);
+    }
+    callback();
+  });
+};
+
 let putPollDataIntoDDB = (poll, userData, makePollActive, callback) => {
   if (makePollActive) {
     insertPollDataIntoDDB(poll, userData, (err) => {
       if(err) return callback(true);
+      if (poll.poll_setting.WEBCorrectOptionId && poll.poll_setting.WEBCorrectOptionPoints) {
+        insertPollCorrectOptionPointsIntoDDB(poll);
+      }
       insertPollIdsIntoDDB(poll, userData, (err) => {
         if(err) return callback(true);
         callback();
@@ -253,7 +289,14 @@ let putPollDataIntoDDB = (poll, userData, makePollActive, callback) => {
   } else {
     editPollAttributes(poll, (err) => {
       if (err) return callback(true);
-      callback();
+      if (poll.poll_setting.WEBVotingEnabled) {
+        editPollCorrectOptionPoints(poll, (err) => {
+          if (err) return callback(true);
+          callback();
+        });
+      } else {
+        callback();
+      }
     });
   }
 };
