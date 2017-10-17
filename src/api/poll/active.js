@@ -24,6 +24,18 @@ const getActivePollByAccountName = function(req, res, next) {
   });
 };
 
+const getActivePollIdByAccountName = function(req, res) {
+  if(typeof req.params.accountName !== 'string' || !req.params.accountName.trim().length) {
+    return res.status(404).end();
+  }
+  getPoll.getActivePollIdByAccount(req.params.accountName, (err, pollId) => {
+    if (err) {
+      pollId = null;
+    }
+    res.json(pollId);
+  });
+};
+
 const hasActivePoll = function(req, res, next) {
   const userId = req.user.id;
   getPoll.hasActivePoll(userId, (poll) => {
@@ -55,4 +67,5 @@ export default {
   getActivePollByAccountName,
   hasActivePoll,
   getWebPollByPollId,
+  getActivePollIdByAccountName,
 };

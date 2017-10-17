@@ -61,9 +61,10 @@ var View = (function() {
     if(Poll.resultsEnabled()) {
       // Show results
       return 'results';
-    } else if(Poll.getNextPoll()) {
+    } else if(Poll.getNextLink()) {
       // Follow next link
-      window.location.href = window.location.origin + window.location.pathname + '/' + Poll.getNextPoll();
+      window.location.href = Poll.getNextLink();
+      return 'nextLink';
     } else {
       // Show thank you message
       return 'thankyou';
