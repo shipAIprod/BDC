@@ -69,7 +69,14 @@ var Poll = (function() {
 
   function getActivePollData(cb) {
     if(!activePollLink) return cb(true);
-    $.get(activePollLink)
+    var token = SessionToken.get();
+    $.ajax({
+      url: activePollLink,
+      type: 'GET',
+      headers: {
+        'Authorization': 'Bearer ' + token
+      }
+    })
     .done(function(data) {
       diffWithNewPoll(data);
       pollInfo = data;
@@ -119,6 +126,10 @@ var Poll = (function() {
       }
     }
     return false;
+  }
+
+  function getVoterInfo(cb) {
+    cb(true);
   }
 
   function getResults(cb) {
@@ -208,6 +219,10 @@ var Poll = (function() {
     }
   }
 
+  function getNextPollId() {
+    return hasSettings() && pollInfo.poll_setting.WEBNextPollId;
+  }
+
   function getCorrectAnswer() {
     return hasSettings() && pollInfo.poll_setting.WEBCorrectOptionId;
   }
@@ -218,6 +233,10 @@ var Poll = (function() {
 
   function resultsPageText() {
     return hasSettings() && pollInfo.poll_setting.WEBResultPageText || "Results";
+  }
+
+  function resultsEnabled() {
+    return hasSettings() && pollInfo.poll_setting.WEBResultsEnabled;
   }
 
   return {
@@ -238,7 +257,10 @@ var Poll = (function() {
     onClosing: onClosing,
     resultsPageText: resultsPageText,
     backgroundURI: backgroundURI,
+    resultsEnabled: resultsEnabled,
+    getNextPoll: getNextPollId,
     getRankings: getRankings,
-    correctAnswer: getCorrectAnswer
+    correctAnswer: getCorrectAnswer,
+    getVoterInfo: getVoterInfo
   };
 })();
