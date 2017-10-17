@@ -30,6 +30,10 @@ export function loadOnAirTemplate(req, res, next) {
       userVoteLink: '',
       voteLink: '',
       accountName: '',
+      viewType: req.playState,
+      activePollCheckLink: '',
+      captchaEnabled: false,
+      dynamicLink: ''
     };
   userController.userInfo(req.user.id, (err, {accountName}) => {
     if (err || !accountName) {

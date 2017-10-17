@@ -44,6 +44,7 @@ const getActivePollIdByAccount = (accountName, clb) => {
 };
 
 const getActivePollByAccount = (accountName, clb) => {
+  if(typeof clb !== 'function') return;
   User.findOne({
     where: {accountName},
     include: [{
@@ -54,18 +55,22 @@ const getActivePollByAccount = (accountName, clb) => {
         PollSettings,
       ],
     }],
-  }).then((user) => {
-    if (user && user.dataValues.polls && user.dataValues.polls[0]) {
-      typeof clb === 'function' && clb(false, user.dataValues.polls[0]);
+  })
+  .then((user) => {
+    if (user && user.polls && user.polls.length) {
+      clb(null, user.polls[0]);
     } else {
       getLastActivePoll(accountName, (lastPollInfo) => {
-        if (lastPollInfo && lastPollInfo.dataValues) {
-          typeof clb === 'function' && clb(false, lastPollInfo.dataValues);
+        if (lastPollInfo) {
+          clb(null, lastPollInfo);
         } else {
-          clb(true, null);
+          clb(true);
         }
       });
     }
+  })
+  .catch((err) => {
+    clb(err);
   });
 };
 
