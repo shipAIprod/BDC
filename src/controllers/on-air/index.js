@@ -17,7 +17,7 @@ export function checkInputParams(req, res, next) {
 }
 
 export function loadOnAirTemplate(req, res, next) {
-  const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/`,
+  const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/details/`,
     viewModel = {
       templateName: req.templateName,
       basePath: process.env.API_ROOT,
@@ -35,6 +35,7 @@ export function loadOnAirTemplate(req, res, next) {
     if (err || !accountName) {
       return res.status(404).end();
     }
+    viewModel.accountName = accountName;
     viewModel.rankingsLink += accountName;
     getPoll.getPollByPollIdAndUserId(req.pollId, req.user.id, (poll) => {
       viewModel.pollInfo = JSON.stringify(poll);
