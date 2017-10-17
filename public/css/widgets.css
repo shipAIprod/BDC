@@ -133,11 +133,11 @@
 }
 
 .thankyou {
-    opacity: 1;
+    opacity: 0;
     color: black;
     position: fixed;
     bottom: 0;
-    left: -100%;
+    left: -120%;
     z-index: 1;
     background-color: rgba(255,255,255,0.6);
     padding: 40px 60px;

@@ -46,13 +46,15 @@ export function loadPlayView(req, res, next) {
     embedClass: typeof req.query.e !== 'undefined' ? 'embed' : '',
     pollInfo: JSON.stringify(null),
     activePollLink: '',
+    activePollCheckLink: '',
     voteLink: '',
     userVoteLink: '',
     rankingsLink: '',
     staticContentLink: process.env.STATIC_BASE_PATH,
     assetsLink: process.env.UPLOADS_BASE_PATH,
     captchaEnabled: false,
-    accountName: req.accountName
+    accountName: req.accountName,
+    dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}`
   };
   switch(req.playState) {
     case 'preview':
@@ -115,13 +117,15 @@ function loadPlayTemplate(req, res) {
     activePollLink: pollLinkBase,
     voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
     userVoteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/user/votes`,
-    rankingsLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/leaderboard/${req.accountName}`,
   });
 
   switch(req.playState) {
     case 'static':
     case 'nextPoll':
-      req.viewModel.activePollLink += `${req.pollId}`;
+      req.viewModel.activePollLink += req.pollId;
+      if(req.playState !== 'static') {
+        req.viewModel.activePollCheckLink = `${pollLinkBase}${req.accountName}/activePollId`;
+      }
       getPoll.getPollByPollId(req.pollId, (err, poll) => {
         !err && getPollViewModel(poll, req.viewModel);
         res.render(req.viewModel.templateName, req.viewModel);
