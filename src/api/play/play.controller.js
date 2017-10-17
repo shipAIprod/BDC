@@ -121,9 +121,9 @@ function loadPlayTemplate(req, res) {
   switch(req.playState) {
     case 'static':
     case 'nextPoll':
-      req.viewModel.activePollLink += `${req.pollId}`;
+      req.viewModel.activePollLink += req.pollId;
       if(req.playState !== 'static') {
-        req.viewModel.activePollCheckLink = pollLinkBase + `${req.accountName}/activePollId`;
+        req.viewModel.activePollCheckLink = `${pollLinkBase}${req.accountName}/activePollId`;
       }
       getPoll.getPollByPollId(req.pollId, (err, poll) => {
         !err && getPollViewModel(poll, req.viewModel);
