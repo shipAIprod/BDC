@@ -95,7 +95,7 @@ var Poll = (function() {
     .done(function(pollId) {
       var hasActivePollChanged = false;
       pollId = Number(pollId);
-      if(!isNaN(pollId) && pollId > 0) {
+      if(!isNaN(pollId) && pollId) {
         if(!lastActivePollId) {
           lastActivePollId = pollId;
         } else if (lastActivePollId !== pollId) {
