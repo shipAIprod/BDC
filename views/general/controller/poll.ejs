@@ -12,7 +12,8 @@ var Poll = (function() {
       isNewPoll = false,
       lastTemplateName = 'general',
       accountName = '<%- accountName %>',
-      lastActivePollId = null;
+      lastActivePollId = null,
+      dynamicLink = '<%- dynamicLink %>';
 
   // Init
   if(hasSettings()) {
@@ -248,7 +249,7 @@ var Poll = (function() {
   }
 
   function getDynamicLink() {
-    return window.location.origin + '/play/' + accountName;
+    return dynamicLink;
   }
 
   function getCorrectAnswer() {

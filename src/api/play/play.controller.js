@@ -53,7 +53,8 @@ export function loadPlayView(req, res, next) {
     staticContentLink: process.env.STATIC_BASE_PATH,
     assetsLink: process.env.UPLOADS_BASE_PATH,
     captchaEnabled: false,
-    accountName: req.accountName
+    accountName: req.accountName,
+    dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}`
   };
   switch(req.playState) {
     case 'preview':
