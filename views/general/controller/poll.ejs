@@ -230,16 +230,17 @@ var Poll = (function() {
   }
 
   function getNextLink() {
-    if(!hasSettings()) return '';
-    var nextType = pollInfo.poll_setting.WEBNextType || '';
-    if(nextType === 'poll') {
-      var pollId = pollInfo.poll_setting.WEBNextPollId;
-      if(!pollId) return '';
-      return getDynamicLink() + '/' + pollId;
-    } else if(nextType === 'leaderboard') {
-      return getDynamicLink() + '/leaderboard';
+    var nextLink = '';
+    if (hasSettings()) {
+      var nextType = pollInfo.poll_setting.WEBNextType || '';
+      if (nextType === 'poll') {
+        var pollId = pollInfo.poll_setting.WEBNextPollId;
+        nextLink = (pollId) ? getDynamicLink() + '/' + pollId : '';
+      } else if (nextType === 'leaderboard') {
+        nextLink = getDynamicLink() + '/leaderboard';
+      }
     }
-    return '';
+    return nextLink;
   }
 
   function getNextLinkButtonText() {
