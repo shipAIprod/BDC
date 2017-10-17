@@ -115,6 +115,10 @@ var Poll = (function() {
     return false;
   }
 
+  function getVoterInfo(cb) {
+    cb(true);
+  }
+
   function getResults(cb) {
     if(!requestId) return cb(true);
     $.get(apiPath + 'api/v1/poll/vote/percentages', {
@@ -242,6 +246,7 @@ var Poll = (function() {
     resultsEnabled: resultsEnabled,
     getNextPoll: getNextPollId,
     getRankings: getRankings,
-    correctAnswer: getCorrectAnswer
+    correctAnswer: getCorrectAnswer,
+    getVoterInfo: getVoterInfo
   };
 })();
