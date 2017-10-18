@@ -1508,7 +1508,7 @@ img.logo[src*=http] {
   box-shadow: none;
 }
 
-.hearst_1 .perc,
+.hearst_1 p.perc,
 .hearst_2 p.perc {
   z-index: 1;
   bottom: 0;
