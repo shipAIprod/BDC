@@ -283,7 +283,10 @@ let putPollDataIntoDDB = (poll, userData, makePollActive, callback) => {
       if(err) return callback(true);
       if (poll.poll_setting.WEBCorrectOptionId
           && poll.poll_setting.WEBCorrectOptionPoints !== null) {
-        insertPollCorrectOptionPointsIntoDDB(poll);
+        insertPollCorrectOptionPointsIntoDDB(poll, (err) => {
+          if (err) return callback(err);
+          callback(null);
+        });
       }
       insertPollIdsIntoDDB(poll, userData, (err) => {
         if(err) return callback(true);
