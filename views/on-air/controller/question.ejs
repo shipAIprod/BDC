@@ -9,7 +9,7 @@ $(document).ready(function() {
   function refreshQuestion() {
     Poll.getLatestModel(function(err) {
       if(err) return;
-      $('h1.heading').text(Poll.getFirstQuestion());
+      $('h1.heading-larger').text(Poll.getFirstQuestion());
       if(!init) {
         $('body').addClass('start');
         init = true;
