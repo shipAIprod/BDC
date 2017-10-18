@@ -232,7 +232,7 @@ var Poll = (function() {
 
   function getNextLink() {
     var nextLink = '';
-    if (hasSettings()) {
+    if (hasSettings() && viewType !== 'static') {
       var nextType = pollInfo.poll_setting.WEBNextType || '';
       if (nextType === 'poll') {
         var pollId = pollInfo.poll_setting.WEBNextPollId;
