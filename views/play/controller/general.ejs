@@ -244,7 +244,11 @@ function init() {
 function putPollContent() {
   $('.preloader h2').text(Poll.getFirstQuestion());
   $('.question p').text(Poll.getFirstQuestion());
-  $('.btn-nextpoll').attr('href', Poll.getNextLink()).text(Poll.getNextLinkButtonText());
+  if (Poll.getNextLinkButtonText() && Poll.getNextLink()) {
+    $('.btn-nextpoll').attr('href', Poll.getNextLink()).text(Poll.getNextLinkButtonText());
+  } else {
+    $('.btn-nextpoll').hide();
+  }
 
   var pollOptions = Poll.getOptions(),
       $row = null,
