@@ -184,13 +184,6 @@ function initAnimateBars() {
   }, 700);
 }
 
-function animatePercentages() {
-  $('.result-options .result-item .bar').each(function() {
-    var endvalue = $(this).attr('data-perc') + '%';
-    $(this).find('.perc').animateNumber({ number: endvalue }, 1500);
-  });
-}
-
 //-- Animate bars function
 function animateBars() {
   $('.result-options .result-item .bar').each(function() {
@@ -211,7 +204,7 @@ function animateBars() {
         $(this).css({ 'width': endvaluePerc });
       }
     }
-    $(this).find('.perc').text(endvaluePerc);
+    $(this).closest('.barbg').find('.perc').text(endvaluePerc);
   });
 }
 
