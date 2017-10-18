@@ -245,19 +245,22 @@ let editPollCorrectOptionPoints = (poll, clb) => {
   let params = {
     TableName: "option-points",
     Key: {
-      optionId: poll.poll_setting.WEBCorrectOptionId
+      optionId: +poll.poll_setting.WEBCorrectOptionId
     },
     UpdateExpression: "set points = :points",
     ExpressionAttributeValues: {
-      ":points": poll.poll_setting.WEBCorrectOptionPoints
+      ":points": +poll.poll_setting.WEBCorrectOptionPoints
     }
   };
   connection.update(params, function(err, data) {
-    typeof clb === 'function' && clb(err);
+    if (err) {
+      clb(err);
+    }
+    clb(null);
   });
 };
 
-let insertPollCorrectOptionPointsIntoDDB = (poll) => {
+let insertPollCorrectOptionPointsIntoDDB = (poll, callback) => {
   let params = {
     Item: {
       "optionId": +poll.poll_setting.WEBCorrectOptionId,
@@ -270,7 +273,7 @@ let insertPollCorrectOptionPointsIntoDDB = (poll) => {
     if (err) {
       return callback(err);
     }
-    callback();
+    callback(null);
   });
 };
 
@@ -278,7 +281,8 @@ let putPollDataIntoDDB = (poll, userData, makePollActive, callback) => {
   if (makePollActive) {
     insertPollDataIntoDDB(poll, userData, (err) => {
       if(err) return callback(true);
-      if (poll.poll_setting.WEBCorrectOptionId && poll.poll_setting.WEBCorrectOptionPoints) {
+      if (poll.poll_setting.WEBCorrectOptionId
+          && poll.poll_setting.WEBCorrectOptionPoints !== null) {
         insertPollCorrectOptionPointsIntoDDB(poll);
       }
       insertPollIdsIntoDDB(poll, userData, (err) => {
@@ -289,13 +293,13 @@ let putPollDataIntoDDB = (poll, userData, makePollActive, callback) => {
   } else {
     editPollAttributes(poll, (err) => {
       if (err) return callback(true);
-      if (poll.poll_setting.WEBVotingEnabled) {
+      if (!!poll.poll_setting.WEBVotingEnabled) {
         editPollCorrectOptionPoints(poll, (err) => {
-          if (err) return callback(true);
-          callback();
+          if (err) return callback(err);
+          callback(null);
         });
       } else {
-        callback();
+        callback(null);
       }
     });
   }
