@@ -16,8 +16,7 @@ const getActivePollByAccountName = function(req, res, next) {
         !poll.poll_setting.WEBVotingEnabled ||
         !poll.poll_setting.WEBTemplateName) {
       poll = null;
-    }
-    if(!poll.poll_setting.WEBShowCorrectOption) {
+    } else if(!poll.poll_setting.WEBShowCorrectOption) {
       poll.poll_setting.WEBCorrectOptionId = null;
     }
     res.json(poll);
