@@ -67,7 +67,8 @@ let insertIntoRDS = (req, res, next) => {
         if (err) {
           return res.status(400).json({ error: 'failed to insert options'});
         }
-        if(typeof req.body.WEB.correctOptionId !== 'undefined') {
+        if(typeof req.body.WEB !== 'undefined' &&
+           typeof req.body.WEB.correctOptionId !== 'undefined') {
           updateCorrectOptionId(req, (err) => {
             if(err) {
               return res.status(400).json({ error: 'failed to get options'});
