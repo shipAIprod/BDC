@@ -13,43 +13,42 @@ function queryStringToJSON(queryString) {
 
 function refreshToken(refreshToken, cb) {
   if (!refreshTokenLink) {
-    typeof cb === 'function' && cb(false);
-    return;
+    return cb(true);
   }
   $.ajax({
     url: refreshTokenLink + refreshToken,
     type: 'GET',
     success: function(data) {
-      console.log('data', data);
-      typeof cb === 'function' && cb(data);
+      cb(null, data);
     },
     error: function(err) {
-      typeof cb === 'function' && cb(false);
-      console.log('err', err);
+      cb(true);
     }
   });
 }
 
 function getUserData(userId, callback) {
-  var authToken = localStorage.getItem('authorization_token');
+  var token = localStorage.getItem('authorization_token');
 
-  if (!authToken || !voterInfoLink) {
-    typeof callback === 'function' && callback(false);
-    return;
+  if (!token || !voterInfoLink || !accountName) {
+    return callback(true);
   }
   $.ajax({
     url: voterInfoLink + userId,
     type: 'GET',
     headers: {
-      'Authorization': authToken
+      'Authorization': token
     },
+    data: {accountName: accountName},
     success: function(data) {
+      if(data && data.errorMessage) {
+        return callback(true);
+      }
       localStorage.setItem('voterName', data.name);
-      callback(true);
+      callback(null);
     },
     error: function(err) {
-      typeof callback === 'function' && callback(false);
-      console.log('err', err);
+      callback(true);
     }
   });
 }
@@ -67,27 +66,27 @@ function saveUserId(id) {
   localStorage.setItem('userId', id);
 }
 
-function doSignIn(email, password) {
+function doSignIn(data) {
   showLoader();
   $.ajax({
     url: voterSignIn,
     type: 'POST',
     data: {
-      email: email,
-      password: password
+      email: data.email,
+      password: data.password
     },
     success: function(data) {
-      hideLoader();
       if (data && data.errorMessage) {
-        showErrorMessage(data.errorMessage);
-        return;
+        return showErrorMessage(data.errorMessage);
       }
       saveUserId(data.userId);
       emailAuthSucceed(data.token);
     },
     error: function(err) {
-      hideLoader();
       showErrorMessage('There was an error when trying to sign you up, please try again.');
+    },
+    complete: function() {
+      hideLoader();
     }
   });
 }
@@ -97,21 +96,22 @@ function doSignUp(data) {
   $.ajax({
     url: voterSignUp,
     type: 'POST',
-    data: {email: data.email,
+    data: {
+      email: data.email,
       password: data.password,
       birthday: data.birthday
     },
     success: function(data) {
-      hideLoader();
       if (data && data.errorMessage) {
-        showErrorMessage(data.errorMessage);
-        return;
+        return showErrorMessage(data.errorMessage);
       }
       emailAuthSucceed(data.token);
     },
     error: function(err) {
-      hideLoader();
       showErrorMessage('There was an error when trying to sign you up, please try again.');
+    },
+    complete: function() {
+      hideLoader();
     }
   });
 }
@@ -123,6 +123,7 @@ function emailAuthSucceed(token) {
 }
 
 function showErrorMessage(message) {
+  if(!message.length) return;
   $('.email-auth-error-message').text(message);
   $('.email-auth-error-message').fadeIn(500);
 }
@@ -134,48 +135,37 @@ function hideErrorMessage() {
 }
 
 function validateSignUpFields(data, clb) {
+  var errorMessage = '';
   if (!data.email) {
-    showErrorMessage('Please provide an email');
-    return;
+    errorMessage = 'Please provide an email';
+  } else if (!Array.isArray(data.email.match(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i))) {
+    errorMessage = 'The entered email is invalid';
+  } else if (!data.password) {
+    errorMessage = 'Please provide a password';
+  } else if (!data.birthday) {
+    errorMessage = 'The date of birth you entered is invalid';
+  } else if (!data.acceptTerms) {
+    errorMessage = 'You need to accept the terms & conditions in order to sign up for the Trivial Takedown';
+  } else {
+    hideErrorMessage();
   }
 
-  const emailValidity = data.email.match(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
-  if (!emailValidity || !emailValidity.length) {
-    showErrorMessage('The entered email is invalid');
-    return;
-  }
-  if (!data.password) {
-    showErrorMessage('Please provide a password');
-    return;
-  }
-
-  if (!data.birthday) {
-    showErrorMessage('The date of birth you entered is invalid');
-    return;
-  }
-
-  if (!data.acceptTerms) {
-    showErrorMessage('You need to accept the terms & conditions in order to sign up for the Trivial Takedown');
-    return;
-  }
-  hideErrorMessage();
-
-  typeof clb ==='function' && clb();
+  showErrorMessage(errorMessage);
+  clb(errorMessage.length > 0);
 }
 
-function validateForSignIn(email, password, clb) {
-  if (!email) {
-    showErrorMessage('Please write an email');
-    return;
-  }
-  if (!password) {
-    showErrorMessage('Please provide a password');
-    return;
+function validateForSignIn(data, clb) {
+  var errorMessage = '';
+  if (!data.email) {
+    errorMessage = 'Please provide an email';
+  } else if (!data.password) {
+    errorMessage = 'Please provide a password';
+  } else {
+    hideErrorMessage();
   }
 
-  hideErrorMessage();
-
-  typeof clb ==='function' && clb();
+  showErrorMessage(errorMessage);
+  clb(errorMessage.length > 0);
 }
 
 function showLoader() {
@@ -198,6 +188,7 @@ $(document).ready(function($) {
       $('.form-email').fadeIn(250);
     });
   });
+
   $('.btn-signinwithemail').on('click', function(e) {
     e.preventDefault();
 
@@ -217,29 +208,35 @@ $(document).ready(function($) {
 
   $('.btn-skip').on('click', function(e) {
     e.preventDefault();
+
     hideErrorMessage();
-    redirectToPlayPage();
     localStorage.removeItem('authorization_token');
+    redirectToPlayPage();
   });
 
   $('#signin').on('click', function(e) {
     e.preventDefault();
-    let email = $('.form-group .email').val();
-    let password = $('.form-group .password').val();
-    validateForSignIn(email, password, () => {
-      doSignIn(email, password);
+    var data = {
+      email: $('.form-group .email').val(),
+      password: $('.form-group .password').val()
+    };
+
+    validateForSignIn(data, function(err) {
+      !err && doSignIn(data);
     });
   });
 
   $('#signup').on('click', function(e) {
     e.preventDefault();
-    const signUpData = {};
-    signUpData.email = $('.form-group .email').val();
-    signUpData.password = $('.form-group .password').val();
-    signUpData.birthday = $('.form-group .birthday').val();
-    signUpData.acceptTerms = $('#accept-terms').is(":checked");
-    validateSignUpFields(signUpData, () => {
-      doSignUp(signUpData);
+    var data = {
+      email: $('.form-group .email').val(),
+      password: $('.form-group .password').val(),
+      birthday: $('.form-group .birthday').val(),
+      acceptTerms: $('#accept-terms').is(":checked")
+    };
+
+    validateSignUpFields(data, function(err) {
+      !err && doSignUp(data);
     });
 
   });
@@ -251,15 +248,16 @@ $(document).ready(function($) {
     $('#under-18').fadeIn(500);
   } else if (queryParameters.authorization_token && queryParameters.refresh_token) {
     showLoader();
-    refreshToken(queryParameters.refresh_token, (data) => {
-      if (!data) hideLoader();
+    refreshToken(queryParameters.refresh_token, function(err, data) {
+      if (err || !data) {
+        return hideLoader();
+      }
       setAuthToken(data.authorization_token);
       saveUserId(data.id);
-      getUserData(data.id, function(succeed) {
-        if (!succeed) hideLoader();
+      getUserData(data.id, function(err) {
+        if (err) hideLoader();
         redirectToPlayPage();
       });
     });
   }
-
 });
