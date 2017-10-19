@@ -54,7 +54,7 @@ function redirectToPlayPage() {
   window.location.href = window.location.origin + window.location.pathname.replace('login', '');
 }
 
-function doSignIn (email, password) {
+function doSignIn(email, password) {
   $.ajax({
     url: 'https://votel.excitem.com/user/signin',
     type: 'POST',
@@ -134,7 +134,7 @@ function validateSignUpFields(email, password, birthday, acceptTerms, clb) {
   }
   hideErrorMessage();
 
-  clb();
+  typeof clb ==='function' && clb();
 }
 
 function validateForSignIn(email, password, clb) {
@@ -149,7 +149,7 @@ function validateForSignIn(email, password, clb) {
 
   hideErrorMessage();
 
-  clb();
+  typeof clb ==='function' && clb();;
 }
 
 $(document).ready(function($) {
