@@ -12,6 +12,10 @@ function queryStringToJSON(queryString) {
 }
 
 function refreshToken(refreshToken, cb) {
+  if (!refreshTokenLink) {
+    hideLoader();
+    return;
+  }
   $.ajax({
     url: refreshTokenLink + refreshToken,
     type: 'GET',
@@ -20,6 +24,7 @@ function refreshToken(refreshToken, cb) {
       typeof cb === 'function' && cb(data);
     },
     error: function(err) {
+      hideLoader();
       console.log('err', err);
     }
   });
@@ -28,7 +33,10 @@ function refreshToken(refreshToken, cb) {
 function getUserData(userId, callback) {
   var authToken = localStorage.getItem('authorization_token');
 
-  if (!authToken) return;
+  if (!authToken || !voterInfoLink) {
+    hideLoader();
+    return;
+  }
   $.ajax({
     url: voterInfoLink + userId,
     type: 'GET',
@@ -40,6 +48,7 @@ function getUserData(userId, callback) {
       callback();
     },
     error: function(err) {
+      hideLoader();
       console.log('err', err);
     }
   });
