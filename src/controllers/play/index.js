@@ -1,4 +1,5 @@
-import getPoll from '../../controllers/poll/getPoll';
+import getPoll from '../poll/getPoll';
+import model from '../model/template';
 
 /**
   * Supported Routes:
@@ -39,24 +40,14 @@ export function checkInputParams(req, res, next) {
 }
 
 export function loadPlayView(req, res, next) {
-  req.viewModel = {
-    templateName: '',
-    basePath: process.env.API_ROOT,
+  req.viewModel = model.get();
+  Object.assign(req.viewModel, {
     viewType: req.playState,
     embedClass: typeof req.query.e !== 'undefined' ? 'embed' : '',
-    pollInfo: JSON.stringify(null),
-    activePollLink: '',
-    activePollCheckLink: '',
-    voteLink: '',
-    userVoteLink: '',
-    rankingsLink: '',
-    userVoteLinkGenerator: '',
-    staticContentLink: process.env.STATIC_BASE_PATH,
-    assetsLink: process.env.UPLOADS_BASE_PATH,
-    captchaEnabled: false,
     accountName: req.accountName,
     dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}`
-  };
+  });
+
   switch(req.playState) {
     case 'preview':
       return getTemplatePreviewView(req, res);
