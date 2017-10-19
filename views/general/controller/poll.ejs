@@ -13,12 +13,14 @@ var Poll = (function() {
       lastTemplateName = 'general',
       accountName = '<%- accountName %>',
       lastActivePollId = null,
-      dynamicLink = '<%- dynamicLink %>';
+      dynamicLink = '<%- dynamicLink %>',
+      userVoteLinkGenerator = '<%- userVoteLinkGenerator %>';
 
   // Init
   if(hasSettings()) {
     lastTemplateName = pollInfo.poll_setting.WEBTemplateName;
   }
+  getUserVoteLink();
 
   function hasActiveLink() {
     return activePollLink.length > 0;
@@ -26,6 +28,18 @@ var Poll = (function() {
 
   function hasRankingsLink() {
     return rankingsLink.length > 0;
+  }
+
+  function getUserVoteLink() {
+    var authType = localStorage.getItem('authType');
+    if(!userVoteLinkGenerator || !authType) return;
+    $.get(userVoteLinkGenerator + authType)
+    .done(function(data) {
+      userVoteLink = data.userVoteLink;
+    })
+    .fail(function(err) {
+      //
+    });
   }
 
   function vote(optionId) {

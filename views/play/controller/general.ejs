@@ -43,7 +43,7 @@ $('body').on('click', '.btn-back', function(e) {
   } else {
     $('.result-options .bar').stop(true, true).animate({ 'width': '5%' }, 500);
   }
-  $('.result-options .result-item').removeClass('result-item--selected');
+  //$('.result-options .result-item').removeClass('result-item--selected');
 });
 
 function preview() {
@@ -130,7 +130,7 @@ function showView() {
 
 function switchToResults(optionId) {
   $('body').addClass('show-results');
-  $('.results-section .result-item[data-option="' + optionId + '"]').addClass('result-item--selected');
+  //$('.results-section .result-item[data-option="' + optionId + '"]').addClass('result-item--selected');
   setTimeout(initAnimateBars, 1200);
 }
 
@@ -253,7 +253,7 @@ function putPollContent() {
     putVoteOption(pollOptions[i], i + 1);
     putResultOption(pollOptions[i], i + 1);
   }
-  $('.result-item[data-option="' + Poll.correctAnswer() + '"]').addClass('result-item--correct');
+  $('.result-item[data-option="' + Poll.correctAnswer() + '"]').addClass('result-item--selected');
 }
 
 function putVoteOption(optionData, index) {
