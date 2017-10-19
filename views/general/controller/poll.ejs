@@ -14,7 +14,8 @@ var Poll = (function() {
       accountName = '<%- accountName %>',
       lastActivePollId = null,
       dynamicLink = '<%- dynamicLink %>',
-      userVoteLinkGenerator = '<%- userVoteLinkGenerator %>';
+      userVoteLinkGenerator = '<%- userVoteLinkGenerator %>',
+      voterInfoLink = '<%- voterInfoLink %>';
 
   // Init
   if(hasSettings()) {
@@ -154,7 +155,24 @@ var Poll = (function() {
   }
 
   function getVoterInfo(cb) {
-    cb(true);
+    var userId = localStorage.getItem('userId');
+    var token = GameToken.get();
+    if(!userId || !token || !voterInfoLink || !accountName) return cb(true);
+    $.ajax({
+      url: voterInfoLink + userId,
+      type: 'GET',
+      data: {accountName: accountName},
+      headers: {
+        'Authorization': token
+      },
+      success: (data) => {
+        cb(null, data);
+      },
+      error: (error) => {
+        cb(err);
+      }
+    });
+
   }
 
   function getResults(cb) {

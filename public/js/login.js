@@ -54,6 +54,10 @@ function redirectToPlayPage() {
   window.location.href = window.location.origin + window.location.pathname.replace('login', '');
 }
 
+function saveUserId(id) {
+  localStorage.setItem('userId', id);
+}
+
 function doSignIn(email, password) {
   $.ajax({
     url: voterSignIn,
@@ -67,6 +71,7 @@ function doSignIn(email, password) {
         showErrorMessage(data.errorMessage);
         return;
       }
+      saveUserId(data.userId);
       emailAuthSucceed(data.token);
     },
     error: function(err) {
@@ -224,6 +229,7 @@ $(document).ready(function($) {
   } else if (queryParameters.authorization_token && queryParameters.refresh_token) {
     refreshToken(queryParameters.refresh_token, (data) => {
       setAuthToken(data.authorization_token);
+      saveUserId(data.id);
       getUserData(data.id, function() {
         redirectToPlayPage();
       });
