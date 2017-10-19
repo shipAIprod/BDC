@@ -280,16 +280,18 @@ let insertPollCorrectOptionPointsIntoDDB = (poll, callback) => {
 let putPollDataIntoDDB = (poll, userData, makePollActive, callback) => {
   if (makePollActive) {
     insertPollDataIntoDDB(poll, userData, (err) => {
-      if(err) return callback(true);
-      if (poll.poll_setting.WEBCorrectOptionId
-          && poll.poll_setting.WEBCorrectOptionPoints !== null) {
-        insertPollCorrectOptionPointsIntoDDB(poll, (err) => {
-          if (err) return callback(err);
-        });
-      }
+      if(err) return callback(err);
       insertPollIdsIntoDDB(poll, userData, (err) => {
-        if(err) return callback(true);
-        callback();
+        if(err) return callback(err);
+        if (poll.poll_setting.WEBCorrectOptionId
+          && poll.poll_setting.WEBCorrectOptionPoints !== null) {
+          insertPollCorrectOptionPointsIntoDDB(poll, (err) => {
+            if (err) return callback(err);
+            callback(null);
+          });
+        } else {
+          callback(null);
+        }
       });
     });
   } else {
