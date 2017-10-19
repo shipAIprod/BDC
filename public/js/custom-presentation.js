@@ -325,7 +325,6 @@ $(document).ready(function($) {
         align: 'right',
         layout: 'vertical',
         verticalAlign: 'middle',
-        useHTML: true,
         itemMarginTop: 3,
         itemMarginBottom: 3,
         itemStyle: {
