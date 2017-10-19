@@ -50,6 +50,7 @@ export function loadPlayView(req, res, next) {
     voteLink: '',
     userVoteLink: '',
     rankingsLink: '',
+    userVoteLinkGenerator: '',
     staticContentLink: process.env.STATIC_BASE_PATH,
     assetsLink: process.env.UPLOADS_BASE_PATH,
     captchaEnabled: false,
@@ -68,6 +69,22 @@ export function loadPlayView(req, res, next) {
     case 'dynamic':
       return loadPlayTemplate(req, res);
   }
+}
+
+export function getUserVoteLink(req, res) {
+  var userVoteLink = `${process.env.AWS_API_GW_CTRL_API_URL}/user/`;
+  switch(req.params.authMethod) {
+    case 'email':
+      userVoteLink += 'e/votes';
+    break;
+    case 'fb':
+      userVoteLink += 's/votes';
+    break;
+    default:
+      userVoteLink = '';
+    break;
+  }
+  res.json({userVoteLink});
 }
 
 function loadLoginTemplate(req, res) {
@@ -116,7 +133,7 @@ function loadPlayTemplate(req, res) {
     templateName: 'general',
     activePollLink: pollLinkBase,
     voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
-    userVoteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/user/s/votes`,
+    userVoteLinkGenerator: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/user/vote/link/`
   });
 
   switch(req.playState) {
@@ -125,6 +142,8 @@ function loadPlayTemplate(req, res) {
       req.viewModel.activePollLink += req.pollId;
       if(req.playState !== 'static') {
         req.viewModel.activePollCheckLink = `${pollLinkBase}${req.accountName}/activePollId`;
+      } else {
+        req.viewModel.userVoteLinkGenerator = '';
       }
       getPoll.getPollByPollId(req.pollId, (err, poll) => {
         !err && getPollViewModel(poll, req.viewModel);
