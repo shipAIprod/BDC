@@ -86,6 +86,8 @@ function loadLoginTemplate(req, res) {
     authSigninLink: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/signin/facebook`,
     refreshTokenLink: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/refresh/`,
     voterInfoLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/`,
+    voterSignUp: `${process.env.AWS_API_GW_CTRL_API_URL}/user/signup`,
+    voterSignIn: `${process.env.AWS_API_GW_CTRL_API_URL}/user/signin`,
   });
 
   res.render(req.viewModel.templateName, req.viewModel);

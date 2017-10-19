@@ -30,35 +30,40 @@
         <form class="form">
           <div class="form-start">
             <p class="form-intro">Sign up</p>
-            <p id="under-18">You must be atleast 18 years old to play Trivial Takedown.</p>
+            <p id="under-18" class="error-message">You must be atleast 18 years old to play Trivial Takedown.</p>
             <a href="<%- authSigninLink %>" class="btn btn-facebook btn-block">Login with Facebook</a>
             <p class="ordelimiter">OR</p>
             <a href="#" class="btn btn-default btn-block btn-signupwithemail">Sign up with email</a>
+            <p class="ordelimiter">OR</p>
+            <a href="#" class="btn btn-default btn-block btn-signinwithemail">Sign in</a>
             <div class="distancer"></div>
             <a href="#" class="btn btn-outline btn-block btn-skip">Skip Registration</a>
           </div>
           <div class="form-email">
-            <p class="form-intro text-center">Register</p>
+            <p class="form-intro text-center signup-field">Register</p>
+            <p class="form-intro text-center signin-field">Sign in</p>
+            <p class="error-message email-auth-error-message"></p>
             <div class="form-group">
               <label>Email</label>
-              <input class="form-control" type="text" name=" " value="" />
+              <input class="form-control email" type="text" name=" " value="" />
             </div>
             <div class="form-group">
               <label>Password</label>
-              <input class="form-control" type="password" name=" " value="" />
+              <input class="form-control password" type="password" name=" " value="" />
             </div>
-            <div class="form-group">
+            <div class="form-group signup-field">
               <label>Date of birth</label>
-              <input class="form-control form-date" type="date" name=" " value="" />
+              <input class="form-control form-date birthday" type="date" name=" " value="" />
             </div>
-            <div class="checkbox">
+            <div class="checkbox signup-field">
               <label>
-                <input type="checkbox"> I accept the <a href="#" class="btn-text btn-formtext">Terms and conditions</a>
+                <input type="checkbox" id="accept-terms"> I accept the <a href="#" class="btn-text btn-formtext">Terms and conditions</a>
               </label>
             </div>
             <div class="distancer distancer--supershort"></div>
             <div class="form-group">
-              <button type="submit" class="btn btn-default btn-block">Create Account</button>
+              <button type="submit" class="btn btn-default btn-block signup-field" id="signup">Create Account</button>
+              <button type="submit" class="btn btn-default btn-block signin-field" id="signin">Sign in</button>
             </div>
             <div class="form-group">
               <a href="#" class="btn-text btn-back btn-backtologin"><i class="icon-arrow"></i>BACK</a>
@@ -73,6 +78,8 @@
   <script type="text/javascript">
   var refreshTokenLink = '<%- refreshTokenLink %>',
       voterInfoLink = '<%- voterInfoLink %>';
+      voterSignUp = '<%- voterSignUp %>';
+      voterSignIn = '<%- voterSignIn %>';
   </script>
   <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
   <script src="static/js/bootstrap.min.js"></script>
