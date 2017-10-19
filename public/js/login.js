@@ -55,6 +55,7 @@ function redirectToPlayPage() {
 }
 
 function doSignIn(email, password) {
+  showLoader();
   $.ajax({
     url: voterSignIn,
     type: 'POST',
@@ -63,6 +64,7 @@ function doSignIn(email, password) {
       password: password
     },
     success: function(data) {
+      hideLoader();
       if (data && data.errorMessage) {
         showErrorMessage(data.errorMessage);
         return;
@@ -70,12 +72,14 @@ function doSignIn(email, password) {
       emailAuthSucceed(data.token);
     },
     error: function(err) {
+      hideLoader();
       showErrorMessage('There was an error when trying to sign you up, please try again.');
     }
   });
 }
 
 function doSignUp(data) {
+  showLoader();
   $.ajax({
     url: voterSignUp,
     type: 'POST',
@@ -84,6 +88,7 @@ function doSignUp(data) {
       birthday: data.birthday
     },
     success: function(data) {
+      hideLoader();
       if (data && data.errorMessage) {
         showErrorMessage(data.errorMessage);
         return;
@@ -91,6 +96,7 @@ function doSignUp(data) {
       emailAuthSucceed(data.token);
     },
     error: function(err) {
+      hideLoader();
       showErrorMessage('There was an error when trying to sign you up, please try again.');
     }
   });
@@ -110,7 +116,7 @@ function showErrorMessage(message) {
 
 function hideErrorMessage() {
   $('.email-auth-error-message').text('');
-  $('.email-auth-error-message').fadeOut(250);
+  $('.email-auth-error-message').hide();
 }
 
 function validateSignUpFields(data, clb) {
@@ -145,7 +151,7 @@ function validateSignUpFields(data, clb) {
 
 function validateForSignIn(email, password, clb) {
   if (!email) {
-    showErrorMessage('please write an email');
+    showErrorMessage('Please write an email');
     return;
   }
   if (!password) {
@@ -156,6 +162,14 @@ function validateForSignIn(email, password, clb) {
   hideErrorMessage();
 
   typeof clb ==='function' && clb();
+}
+
+function showLoader() {
+  $(".loader-wrapper").fadeIn(250);
+}
+
+function hideLoader() {
+  $(".loader-wrapper").fadeOut(250);
 }
 
 $(document).ready(function($) {
@@ -222,6 +236,7 @@ $(document).ready(function($) {
   if (queryParameters.error === 'under_18') {
     $('#under-18').fadeIn(500);
   } else if (queryParameters.authorization_token && queryParameters.refresh_token) {
+    showLoader();
     refreshToken(queryParameters.refresh_token, (data) => {
       setAuthToken(data.authorization_token);
       getUserData(data.id, function() {
