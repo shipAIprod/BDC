@@ -56,17 +56,18 @@ function redirectToPlayPage() {
 
 function doSignIn(email, password) {
   $.ajax({
-    url: 'https://votel.excitem.com/user/signin',
+    url: voterSignIn,
     type: 'POST',
-    data: {email, password},
+    data: {
+      email: email,
+      password: password
+    },
     success: function(data) {
       if (data && data.errorMessage) {
         showErrorMessage(data.errorMessage);
         return;
       }
-      localStorage.setItem('authorization_token', data.token);
-      localStorage.setItem('authType', 'email');
-      redirectToPlayPage()
+      emailAuthSucceed(data.token);
     },
     error: function(err) {
       showErrorMessage('error when trying to sign up you, please try again');
@@ -75,25 +76,31 @@ function doSignIn(email, password) {
   });
 }
 
-function doSignUp(email, password, birthday) {
+function doSignUp(data) {
   $.ajax({
-    url: 'https://votel.excitem.com/user/signup',
+    url: voterSignUp,
     type: 'POST',
-    data: {email, password, birthday},
+    data: {email: data.email,
+      password: data.password,
+      birthday: data.birthday
+    },
     success: function(data) {
       if (data && data.errorMessage) {
         showErrorMessage(data.errorMessage);
         return;
       }
-      localStorage.setItem('authorization_token', data.token);
-      localStorage.setItem('authType', 'email');
-      redirectToPlayPage()
+      emailAuthSucceed(data.token);
     },
     error: function(err) {
-      showErrorMessage('error when trying to sign up you, please try again');
-      console.log('err', err);
+      showErrorMessage('There was an error when trying to sign you up, please try again.');
     }
   });
+}
+
+function emailAuthSucceed(token) {
+  localStorage.setItem('authorization_token', token);
+  localStorage.setItem('authType', 'email');
+  redirectToPlayPage();
 }
 
 function showErrorMessage(message) {
@@ -107,29 +114,29 @@ function hideErrorMessage() {
   $('.email-auth-error-message').fadeOut(250);
 }
 
-function validateSignUpFields(email, password, birthday, acceptTerms, clb) {
-  if (!email) {
-    showErrorMessage('please write an email');
+function validateSignUpFields(data, clb) {
+  if (!data.email) {
+    showErrorMessage('Please provide an email');
     return;
   }
 
-  const emailValidity = email.match(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
+  const emailValidity = data.email.match(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
   if (!emailValidity || !emailValidity.length) {
-    showErrorMessage('Invalid email');
+    showErrorMessage('The entered email is invalid');
     return;
   }
-  if (!password) {
+  if (!data.password) {
     showErrorMessage('Please provide a password');
     return;
   }
 
-  if (!birthday) {
-    showErrorMessage('Invalid date of birth');
+  if (!data.birthday) {
+    showErrorMessage('The date of birth you entered is invalid');
     return;
   }
 
-  if (!acceptTerms) {
-    showErrorMessage('You should accept Terms and conditions to sign up');
+  if (!data.acceptTerms) {
+    showErrorMessage('You need to accept the terms & conditions in order to sign up for the Trivial Takedown');
     return;
   }
   hideErrorMessage();
@@ -199,12 +206,13 @@ $(document).ready(function($) {
 
   $('#signup').on('click', function(e) {
     e.preventDefault();
-    let email = $('.form-group .email').val();
-    let password = $('.form-group .password').val();
-    let birthday = $('.form-group .birthday').val();
-    let acceptTerms = $('#accept-terms').is(":checked");
-    validateSignUpFields(email, password, birthday, acceptTerms, () => {
-      doSignUp(email, password, birthday);
+    const signUpData = {};
+    signUpData.email = $('.form-group .email').val();
+    signUpData.password = $('.form-group .password').val();
+    signUpData.birthday = $('.form-group .birthday').val();
+    signUpData.acceptTerms = $('#accept-terms').is(":checked");
+    validateSignUpFields(signUpData, () => {
+      doSignUp(signUpData);
     });
 
   });
