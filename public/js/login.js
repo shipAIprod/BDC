@@ -70,8 +70,7 @@ function doSignIn(email, password) {
       emailAuthSucceed(data.token);
     },
     error: function(err) {
-      showErrorMessage('error when trying to sign up you, please try again');
-      console.log('err', err);
+      showErrorMessage('There was an error when trying to sign you up, please try again.');
     }
   });
 }
