@@ -13,7 +13,7 @@ function queryStringToJSON(queryString) {
 
 function refreshToken(refreshToken, cb) {
   if (!refreshTokenLink) {
-    hideLoader();
+    typeof cb === 'function' && cb(false);
     return;
   }
   $.ajax({
@@ -24,7 +24,7 @@ function refreshToken(refreshToken, cb) {
       typeof cb === 'function' && cb(data);
     },
     error: function(err) {
-      hideLoader();
+      typeof cb === 'function' && cb(false);
       console.log('err', err);
     }
   });
@@ -34,7 +34,7 @@ function getUserData(userId, callback) {
   var authToken = localStorage.getItem('authorization_token');
 
   if (!authToken || !voterInfoLink) {
-    hideLoader();
+    typeof callback === 'function' && callback(false);
     return;
   }
   $.ajax({
@@ -45,10 +45,10 @@ function getUserData(userId, callback) {
     },
     success: function(data) {
       localStorage.setItem('voterName', data.name);
-      callback();
+      callback(true);
     },
     error: function(err) {
-      hideLoader();
+      typeof callback === 'function' && callback(false);
       console.log('err', err);
     }
   });
@@ -247,8 +247,10 @@ $(document).ready(function($) {
   } else if (queryParameters.authorization_token && queryParameters.refresh_token) {
     showLoader();
     refreshToken(queryParameters.refresh_token, (data) => {
+      if (!data) hideLoader();
       setAuthToken(data.authorization_token);
-      getUserData(data.id, function() {
+      getUserData(data.id, function(succeed) {
+        if (!succeed) hideLoader(); 
         redirectToPlayPage();
       });
     });
