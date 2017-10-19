@@ -149,7 +149,7 @@ function validateForSignIn(email, password, clb) {
 
   hideErrorMessage();
 
-  typeof clb ==='function' && clb();;
+  typeof clb ==='function' && clb();
 }
 
 $(document).ready(function($) {
