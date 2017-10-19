@@ -77,7 +77,7 @@ export function getUserVoteLink(req, res) {
     case 'email':
       userVoteLink += 'e/votes';
     break;
-    case 'fb':
+    case 'facebook':
       userVoteLink += 's/votes';
     break;
     default:
