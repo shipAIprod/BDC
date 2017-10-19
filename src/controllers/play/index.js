@@ -126,6 +126,7 @@ function loadPlayTemplate(req, res) {
     templateName: 'general',
     activePollLink: pollLinkBase,
     voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
+    voterInfoLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/`,
     userVoteLinkGenerator: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/user/vote/link/`
   });
 

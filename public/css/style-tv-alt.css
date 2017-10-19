@@ -949,3 +949,7 @@ button:focus {
     font-size: 19px;
   }
 }
+
+.user-rank[data-id="0"] .bar-inner .bar-name {
+  text-align: center;
+}

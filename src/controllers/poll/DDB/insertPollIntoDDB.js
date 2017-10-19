@@ -241,19 +241,73 @@ let editPollAttributes = (poll, clb) => {
   });
 };
 
+let editPollCorrectOptionPoints = (poll, clb) => {
+  let params = {
+    TableName: "option-points",
+    Key: {
+      optionId: +poll.poll_setting.WEBCorrectOptionId
+    },
+    UpdateExpression: "set points = :points",
+    ExpressionAttributeValues: {
+      ":points": +poll.poll_setting.WEBCorrectOptionPoints
+    }
+  };
+  connection.update(params, function(err, data) {
+    if (err) {
+      clb(err);
+    }
+    clb(null);
+  });
+};
+
+let insertPollCorrectOptionPointsIntoDDB = (poll, callback) => {
+  let params = {
+    Item: {
+      "optionId": +poll.poll_setting.WEBCorrectOptionId,
+      "points": +poll.poll_setting.WEBCorrectOptionPoints,
+    },
+    "TableName": 'option-points'
+  };
+
+  connection.put(params, (err, data) => {
+    if (err) {
+      return callback(err);
+    }
+    callback(null);
+  });
+};
+
 let putPollDataIntoDDB = (poll, userData, makePollActive, callback) => {
   if (makePollActive) {
     insertPollDataIntoDDB(poll, userData, (err) => {
-      if(err) return callback(true);
+      if(err) return callback(err);
       insertPollIdsIntoDDB(poll, userData, (err) => {
-        if(err) return callback(true);
-        callback();
+        if(err) return callback(err);
+        if (!!poll.poll_setting.WEBVotingEnabled && 
+            poll.poll_setting.WEBCorrectOptionId &&
+            poll.poll_setting.WEBCorrectOptionPoints) {
+          insertPollCorrectOptionPointsIntoDDB(poll, (err) => {
+            if (err) return callback(err);
+            callback(null);
+          });
+        } else {
+          callback(null);
+        }
       });
     });
   } else {
     editPollAttributes(poll, (err) => {
-      if (err) return callback(true);
-      callback();
+      if (err) return callback(err);
+      if (!!poll.poll_setting.WEBVotingEnabled &&
+          poll.poll_setting.WEBCorrectOptionId &&
+          poll.poll_setting.WEBCorrectOptionPoints) {
+        editPollCorrectOptionPoints(poll, (err) => {
+          if (err) return callback(err);
+          callback(null);
+        });
+      } else {
+        callback(null);
+      }
     });
   }
 };
