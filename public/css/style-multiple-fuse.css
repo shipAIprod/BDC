@@ -845,7 +845,7 @@ button:focus {
   padding: 8px 12px;
   top: -50px;
   opacity: 0;
-  z-index: 2;
+  z-index: 32;
 }
 
 .btn-backtostart:hover,
