@@ -1311,6 +1311,10 @@ button:focus {
     visibility: visible;
     opacity: 1;
   }
+
+  .votes .circle img {
+    max-width: 300px;
+  }
 }
 
 
