@@ -27,21 +27,27 @@ function refreshToken(refreshToken, cb) {
   });
 }
 
-function getUserData(userId, callback) {
-  var token = localStorage.getItem('authorization_token');
+function getUserName(userId, authType, callback) {
+  var token = localStorage.getItem('authorization_token'),
+      path = '';
 
-  if (!token || !voterInfoLink || !accountName) {
+  if (!token || !voterInfoLink || !accountName || !authType || ['email', 'facebook'].indexOf(authType) === -1) {
     return callback(true);
   }
+  if(authType === 'email') {
+    path = 'e/';
+  } else  {
+    path = 's/';
+  }
   $.ajax({
-    url: voterInfoLink + userId,
+    url: voterInfoLink + path + userId,
     type: 'GET',
     headers: {
       'Authorization': token
     },
     data: {accountName: accountName},
     success: function(data) {
-      if(data && data.errorMessage) {
+      if(data && (data.errorMessage || !data.name)) {
         return callback(true);
       }
       localStorage.setItem('voterName', data.name);
@@ -53,17 +59,18 @@ function getUserData(userId, callback) {
   });
 }
 
-function setAuthToken(authToken) {
-  localStorage.setItem('authorization_token', authToken);
-  localStorage.setItem('authType', 'facebook');
+function saveAndRedirect(data, authType) {
+  localStorage.setItem('userId', data.id);
+  localStorage.setItem('authorization_token', data.authorization_token);
+  localStorage.setItem('authType', authType);
+  getUserName(data.id, authType, function(err) {
+    if (err) hideLoader();
+    redirectToPlayPage();
+  });
 }
 
 function redirectToPlayPage() {
   window.location.href = window.location.origin + window.location.pathname.replace('login', '');
-}
-
-function saveUserId(id) {
-  localStorage.setItem('userId', id);
 }
 
 function doSignIn(data) {
@@ -79,8 +86,7 @@ function doSignIn(data) {
       if (data && data.errorMessage) {
         return showErrorMessage(data.errorMessage);
       }
-      saveUserId(data.userId);
-      emailAuthSucceed(data.token);
+      saveAndRedirect(data, 'email');
     },
     error: function(err) {
       showErrorMessage('There was an error when trying to sign you up, please try again.');
@@ -106,7 +112,7 @@ function doSignUp(data) {
       if (data && data.errorMessage) {
         return showErrorMessage(data.errorMessage);
       }
-      emailAuthSucceed(data.token);
+      saveAndRedirect(data, 'email');
     },
     error: function(err) {
       showErrorMessage('There was an error when trying to sign you up, please try again.');
@@ -115,12 +121,6 @@ function doSignUp(data) {
       hideLoader();
     }
   });
-}
-
-function emailAuthSucceed(token) {
-  localStorage.setItem('authorization_token', token);
-  localStorage.setItem('authType', 'email');
-  redirectToPlayPage();
 }
 
 function showErrorMessage(message) {
@@ -265,12 +265,7 @@ $(document).ready(function($) {
       if (err || !data) {
         return hideLoader();
       }
-      setAuthToken(data.authorization_token);
-      saveUserId(data.id);
-      getUserData(data.id, function(err) {
-        if (err) hideLoader();
-        redirectToPlayPage();
-      });
+      saveAndRedirect(data, 'facebook');
     });
   }
 });

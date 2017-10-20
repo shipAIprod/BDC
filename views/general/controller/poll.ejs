@@ -155,11 +155,17 @@ var Poll = (function() {
   }
 
   function getVoterInfo(cb) {
-    var userId = localStorage.getItem('userId');
-    var token = GameToken.get();
-    if(!userId || !token || !voterInfoLink || !accountName) return cb(true);
+    var userId = localStorage.getItem('userId'),
+        authType = localStorage.getItem('authType'),
+        token = GameToken.get();
+    if(!userId || !authType || ['email', 'facebook'].indexOf(authType) === -1 || !token || !voterInfoLink || !accountName) return cb(true);
+    if(authType === 'email') {
+      path = 'e/';
+    } else {
+      path = 's/';
+    }
     $.ajax({
-      url: voterInfoLink + userId,
+      url: voterInfoLink + path + userId,
       type: 'GET',
       data: {accountName: accountName},
       headers: {
@@ -168,7 +174,7 @@ var Poll = (function() {
       success: (data) => {
         cb(null, data);
       },
-      error: (error) => {
+      error: (err) => {
         cb(err);
       }
     });
