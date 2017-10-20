@@ -1,4 +1,4 @@
-let pollyFillInitialized = false;
+var polyFillInitialized = false;
 function queryStringToJSON(queryString) {
   if (queryString.indexOf('?') > -1) {
     queryString = queryString.split('?')[1];
@@ -185,9 +185,9 @@ $(document).ready(function($) {
     $('.form-start').fadeOut(250, function() {
       $('.form-email').removeClass('signin').addClass('signup');
       $('.form-email').fadeIn(250);
-      if( !pollyFillInitialized ) {
+      if( !polyFillInitialized ) {
         $.webshims.polyfill();
-        pollyFillInitialized = true;
+        polyFillInitialized = true;
       }
     });
   });
