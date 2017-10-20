@@ -90,7 +90,6 @@ function doSignIn(data) {
     },
     error: function(err) {
       showErrorMessage('There was an error when trying to sign you up, please try again.');
-      hideLoader();
     }
   });
 }
@@ -114,7 +113,6 @@ function doSignUp(data) {
     },
     error: function(err) {
       showErrorMessage('There was an error when trying to sign you up, please try again.');
-      hideLoader();
     }
   });
 }
@@ -123,6 +121,7 @@ function showErrorMessage(message) {
   if(!message.length) return;
   $('.email-auth-error-message').text(message);
   $('.email-auth-error-message').fadeIn(500);
+  hideLoader();
 }
 
 
