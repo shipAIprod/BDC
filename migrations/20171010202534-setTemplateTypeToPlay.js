@@ -2,7 +2,7 @@
 
 module.exports = {
   up: function(queryInterface, Sequelize) {
-    queryInterface.sequelize.query(`
+    return queryInterface.sequelize.query(`
       UPDATE templates set type = 'play'
     `);
   },
