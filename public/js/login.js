@@ -1,3 +1,4 @@
+var polyFillInitialized = false;
 function queryStringToJSON(queryString) {
   if (queryString.indexOf('?') > -1) {
     queryString = queryString.split('?')[1];
@@ -90,7 +91,6 @@ function doSignIn(data) {
     },
     error: function(err) {
       showErrorMessage('There was an error when trying to sign you up, please try again.');
-      hideLoader();
     }
   });
 }
@@ -114,7 +114,6 @@ function doSignUp(data) {
     },
     error: function(err) {
       showErrorMessage('There was an error when trying to sign you up, please try again.');
-      hideLoader();
     }
   });
 }
@@ -123,6 +122,7 @@ function showErrorMessage(message) {
   if(!message.length) return;
   $('.email-auth-error-message').text(message);
   $('.email-auth-error-message').fadeIn(500);
+  hideLoader();
 }
 
 
@@ -185,6 +185,10 @@ $(document).ready(function($) {
     $('.form-start').fadeOut(250, function() {
       $('.form-email').removeClass('signin').addClass('signup');
       $('.form-email').fadeIn(250);
+      if( !polyFillInitialized ) {
+        $.webshims.polyfill();
+        polyFillInitialized = true;
+      }
     });
   });
 

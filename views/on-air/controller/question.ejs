@@ -1,19 +1,18 @@
 $(document).ready(function() {
-  var init = false;
   if (!Poll.hasActiveLink()) return;
+  refreshQuestion(function() {
+    $('body').addClass('start');
+  });
 
   setInterval(function() {
     refreshQuestion();
   }, 2500);
 
-  function refreshQuestion() {
+  function refreshQuestion(cb) {
     Poll.getLatestModel(function(err) {
       if(err) return;
       $('h1.heading-larger').text(Poll.getFirstQuestion());
-      if(!init) {
-        $('body').addClass('start');
-        init = true;
-      }
+      typeof cb === 'function' && cb();
     });
   }
 });
