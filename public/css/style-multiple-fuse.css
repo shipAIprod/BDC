@@ -1424,6 +1424,10 @@ button:focus {
     visibility: visible;
     opacity: 1;
   }
+
+  .vote-item-bg {
+    max-width: 390px;
+  }
 }
 
 
