@@ -27,7 +27,7 @@
         <img class="logo" src="<%- logoURI %>" alt="Fuse" />
       </div>
       <div class="login-content">
-        <form class="form">
+        <div class="form">
           <div class="form-start">
             <p class="form-intro">Sign up</p>
             <p id="under-18" class="error-message">You must be atleast 18 years old to play Trivial Takedown.</p>
@@ -43,6 +43,10 @@
             <p class="form-intro text-center signup-field">Register</p>
             <p class="form-intro text-center signin-field">Sign in</p>
             <p class="error-message email-auth-error-message"></p>
+            <div class="form-group signup-field">
+              <label>Full name</label>
+              <input class="form-control full-name" type="text" name=" " value="" />
+            </div>
             <div class="form-group">
               <label>Email</label>
               <input class="form-control email" type="text" name=" " value="" />
@@ -69,17 +73,21 @@
               <a href="#" class="btn-text btn-back btn-backtologin"><i class="icon-arrow"></i>BACK</a>
             </div>
           </div>
-        </form>
+        </div>
       </div>
     </section>
     <!-- End Login -->
   </section>
+  <div class="loader-wrapper">
+    <div class="loader"></div>
+    </div>
   <!-- End Poll -->
   <script type="text/javascript">
-  var refreshTokenLink = '<%- refreshTokenLink %>',
-      voterInfoLink = '<%- voterInfoLink %>';
-      voterSignUp = '<%- voterSignUp %>';
-      voterSignIn = '<%- voterSignIn %>';
+    var refreshTokenLink = '<%- refreshTokenLink %>',
+        voterInfoLink = '<%- voterInfoLink %>',
+        voterSignUp = '<%- voterSignUp %>',
+        voterSignIn = '<%- voterSignIn %>',
+        accountName = '<%- accountName %>';
   </script>
   <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
   <script src="static/js/bootstrap.min.js"></script>

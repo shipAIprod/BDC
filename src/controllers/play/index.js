@@ -83,6 +83,7 @@ function loadLoginTemplate(req, res) {
     templateName: 'login',
     backgroundURI: 'static/img/fuse-bg.jpg',
     logoURI: 'static/img/logo-fuse.png',
+    accountName: req.accountName,
     authSigninLink: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/signin/facebook`,
     refreshTokenLink: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/refresh/`,
     voterInfoLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/`,
@@ -126,6 +127,7 @@ function loadPlayTemplate(req, res) {
     templateName: 'general',
     activePollLink: pollLinkBase,
     voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
+    voterInfoLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/`,
     userVoteLinkGenerator: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/user/vote/link/`
   });
 

@@ -45,7 +45,7 @@ function updateVotes() {
       var optionId = key.match(/\d+/)[0];
       bars.filter('[data-option="' + optionId + '"]')
         .find('.bar-percent .bar-animated-text')
-        .text(data[key]);
+        .text(data[key] + '%');
     }
   });
 }

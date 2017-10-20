@@ -38,6 +38,7 @@ export function userInfo(userId, cb) {
     },
     include: [
       Plan,
+      Group
     ],
   })
   .then(user => cb(null, user))

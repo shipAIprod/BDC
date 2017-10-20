@@ -14,7 +14,8 @@ var Poll = (function() {
       accountName = '<%- accountName %>',
       lastActivePollId = null,
       dynamicLink = '<%- dynamicLink %>',
-      userVoteLinkGenerator = '<%- userVoteLinkGenerator %>';
+      userVoteLinkGenerator = '<%- userVoteLinkGenerator %>',
+      voterInfoLink = '<%- voterInfoLink %>';
 
   // Init
   if(hasSettings()) {
@@ -54,10 +55,10 @@ var Poll = (function() {
       url: voteLink,
       type: 'POST',
       data: voteObj,
-      success: (response) => {
+      success: function(response) {
         console.log('Voted: ', response);
       },
-      error: (err) => {
+      error: function(err) {
         console.log('Failed to vote: ', err);
       }
     });
@@ -74,11 +75,11 @@ var Poll = (function() {
       headers: {
         'Authorization': token
       },
-      success: (data) => {
+      success: function(data) {
         console.log('successfuly registered', data);
       },
-      error: (error) => {
-        console.log('error', error);
+      error: function(error) {
+        console.log('error', error, error.status);
       }
     });
   }
@@ -154,7 +155,30 @@ var Poll = (function() {
   }
 
   function getVoterInfo(cb) {
-    cb(true);
+    var userId = localStorage.getItem('userId'),
+        authType = localStorage.getItem('authType'),
+        token = GameToken.get();
+    if(!userId || !authType || ['email', 'facebook'].indexOf(authType) === -1 || !token || !voterInfoLink || !accountName) return cb(true);
+    if(authType === 'email') {
+      path = 'e/';
+    } else {
+      path = 's/';
+    }
+    $.ajax({
+      url: voterInfoLink + path + userId,
+      type: 'GET',
+      data: {accountName: accountName},
+      headers: {
+        'Authorization': token
+      },
+      success: function(data) {
+        cb(null, data);
+      },
+      error: function(error) {
+        cb(err);
+      }
+    });
+
   }
 
   function getResults(cb) {
@@ -204,7 +228,8 @@ var Poll = (function() {
     haveStoryLinkElement = true;
   }
 
-  function haveStoryLink(data = pollInfo) {
+  function haveStoryLink(data) {
+    data = data || pollInfo;
     return typeof data.poll_setting.WEBStoryLinkText === 'string' && data.poll_setting.WEBStoryLinkText.length > 0 &&
            typeof data.poll_setting.WEBStoryLinkURL === 'string' && data.poll_setting.WEBStoryLinkURL.length > 0;
   }
