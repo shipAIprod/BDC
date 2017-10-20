@@ -99,7 +99,8 @@ function doSignUp(data) {
     data: {
       email: data.email,
       password: data.password,
-      birthday: data.birthday
+      birthday: data.birthday,
+      name: data.name
     },
     success: function(data) {
       if (data && data.errorMessage) {
@@ -136,7 +137,9 @@ function hideErrorMessage() {
 
 function validateSignUpFields(data, clb) {
   var errorMessage = '';
-  if (!data.email) {
+  if (!data.name) {
+    errorMessage = 'Please provide your full name';
+  } else if (!data.email) {
     errorMessage = 'Please provide an email';
   } else if (!Array.isArray(data.email.match(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i))) {
     errorMessage = 'The entered email is invalid';
@@ -234,7 +237,8 @@ $(document).ready(function($) {
       email: $('.form-group .email').val(),
       password: $('.form-group .password').val(),
       birthday: $('.form-group .birthday').val(),
-      acceptTerms: $('#accept-terms').is(":checked")
+      acceptTerms: $('#accept-terms').is(":checked"),
+      name: $('.form-group .full-name').val()
     };
 
     validateSignUpFields(data, function(err) {
