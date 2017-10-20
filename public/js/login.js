@@ -211,6 +211,13 @@ $(document).ready(function($) {
     });
   });
 
+  $('.form-email :input').keypress(function (e) {
+    if(Number(e.which) === 13) {
+      $('.form-email button[type="submit"]:visible').click();
+      return false;
+    }
+  });
+
   $('.btn-skip').on('click', function(e) {
     e.preventDefault();
 
