@@ -90,8 +90,6 @@ function doSignIn(data) {
     },
     error: function(err) {
       showErrorMessage('There was an error when trying to sign you up, please try again.');
-    },
-    complete: function() {
       hideLoader();
     }
   });
@@ -116,8 +114,6 @@ function doSignUp(data) {
     },
     error: function(err) {
       showErrorMessage('There was an error when trying to sign you up, please try again.');
-    },
-    complete: function() {
       hideLoader();
     }
   });
