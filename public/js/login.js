@@ -201,6 +201,8 @@ $(document).ready(function($) {
   $('.btn-backtologin').on('click', function(e) {
     e.preventDefault();
 
+    $('.form-email :input').val('').attr('checked', false);
+    hideErrorMessage();
     $('.form-email').fadeOut(250, function() {
       $('.form-start').fadeIn(250);
     });
