@@ -1,3 +1,4 @@
+let pollyFillInitialized = false;
 function queryStringToJSON(queryString) {
   if (queryString.indexOf('?') > -1) {
     queryString = queryString.split('?')[1];
@@ -184,6 +185,10 @@ $(document).ready(function($) {
     $('.form-start').fadeOut(250, function() {
       $('.form-email').removeClass('signin').addClass('signup');
       $('.form-email').fadeIn(250);
+      if( !pollyFillInitialized ) {
+        $.webshims.polyfill();
+        pollyFillInitialized = true;
+      }
     });
   });
 
