@@ -229,7 +229,7 @@ var Poll = (function() {
   }
 
   function haveStoryLink(data) {
-    data = data || polInfo;
+    data = data || pollInfo;
     return typeof data.poll_setting.WEBStoryLinkText === 'string' && data.poll_setting.WEBStoryLinkText.length > 0 &&
            typeof data.poll_setting.WEBStoryLinkURL === 'string' && data.poll_setting.WEBStoryLinkURL.length > 0;
   }
