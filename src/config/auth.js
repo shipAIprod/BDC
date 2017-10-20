@@ -1,5 +1,6 @@
 import passport from 'passport';
 import {Strategy} from 'passport-local';
+import Group from '../models/group';
 
 import User from '../api/users/user.model';
 import {
@@ -12,7 +13,7 @@ import {
  * Define authentication strategy
  */
 function authenticate(email, password) {
-  return User.findOne({where: {email}}).then((user) => {
+  return User.findOne({where: {email}, include: Group}).then((user) => {
     if (!user) throw new IncorrectUsernameError();
     return user.verifyPassword(password)
       .then((valid) => {
