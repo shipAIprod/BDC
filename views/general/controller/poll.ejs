@@ -55,10 +55,10 @@ var Poll = (function() {
       url: voteLink,
       type: 'POST',
       data: voteObj,
-      success: (response) => {
+      success: function(response) {
         console.log('Voted: ', response);
       },
-      error: (err) => {
+      error: function(err) {
         console.log('Failed to vote: ', err);
       }
     });
@@ -75,11 +75,11 @@ var Poll = (function() {
       headers: {
         'Authorization': token
       },
-      success: (data) => {
+      success: function(data) {
         console.log('successfuly registered', data);
       },
-      error: (error) => {
-        console.log('error', error);
+      error: function(error) {
+        console.log('error', error, error.status);
       }
     });
   }
@@ -171,10 +171,10 @@ var Poll = (function() {
       headers: {
         'Authorization': token
       },
-      success: (data) => {
+      success: function(data) {
         cb(null, data);
       },
-      error: (err) => {
+      error: function(error) {
         cb(err);
       }
     });
