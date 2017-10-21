@@ -1,4 +1,5 @@
 import createPoll from '../../controllers/poll/create';
+import PollSettings from '../../models/poll_settings';
 import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
 import insertAnalytics from '../../controllers/poll/DDB/insertAnalytics';
 import createFBPoll from '../../controllers/facebook/createPoll';
@@ -16,15 +17,21 @@ let checkIfActivePollExist = (req, res, next) => {
   getPoll.getActive(userId, poll => {
     if (poll) {
       update.updateByKeyValues(poll.id, userId, ['isActive'], [false], () => {
+        PollSettings.update({scheduled: false}, {where: {pollId: poll.id}})
+        .then(data => {
           removePollDDB(poll.id, false, (err) => {
             if(err) {
               return res.status(400).json({ error: 'data was not removed from DDB'});
             }
             next();
           });
-        }, (error) => {
-          return res.status(400).json({ error});
+        })
+        .catch(err => {
+          return res.status(400).json({error: err});
         });
+      }, (error) => {
+        return res.status(400).json({error});
+      });
     } else {
       next();
     }
