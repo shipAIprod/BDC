@@ -17,7 +17,7 @@ let checkIfActivePollExist = (req, res, next) => {
   getPoll.getActive(userId, poll => {
     if (poll) {
       update.updateByKeyValues(poll.id, userId, ['isActive'], [false], () => {
-        PollSettings.update({scheduled: false},{where: {pollId: poll.id}})
+        PollSettings.update({scheduled: false}, {where: {pollId: poll.id}})
         .then(data => {
           removePollDDB(poll.id, false, (err) => {
             if(err) {
@@ -25,9 +25,12 @@ let checkIfActivePollExist = (req, res, next) => {
             }
             next();
           });
+        })
+        .catch(err => {
+          return res.status(400).json({error: err});
         });
       }, (error) => {
-        return res.status(400).json({ error});
+        return res.status(400).json({error});
       });
     } else {
       next();
