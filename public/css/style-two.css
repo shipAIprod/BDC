@@ -859,7 +859,7 @@ button:focus {
   padding: 8px 12px;
   top: -50px;
   opacity: 0;
-  z-index: 32;
+  z-index: 50;
 }
 
 .show-results .btn-backtostart {
@@ -1254,7 +1254,7 @@ button:focus {
   }
 
   .content {
-    /*display: flex;*/
+    display: flex;
     align-items: center;
     justify-content: center;
     max-width: inherit;
@@ -1270,7 +1270,7 @@ button:focus {
   .vote-box {
     overflow: visible;
     max-width: 600px;
-    margin: 0 auto;
+    width: 100%;
   }
 
   .vote-name {
