@@ -315,6 +315,7 @@ let putPollDataIntoDDB = (poll, userData, makePollActive, callback) => {
 let putPollData = (poll, user, makePollActive, callback) => {
   getUserInfo(user.id, (err, userData) => {
     if(err) return callback(true);
+    userData.fbAccessToken = user.fbAccessToken;
     if(!!poll.poll_setting.WEBVotingEnabled) {
       return insertWebPollIntoDDB(poll, userData, makePollActive, (err) => {
         if(err) {
