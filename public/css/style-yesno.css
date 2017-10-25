@@ -844,7 +844,7 @@ button:focus {
   padding: 8px 12px;
   top: -50px;
   opacity: 0;
-  z-index: 32;
+  z-index: 50;
 }
 
 .show-results .btn-backtostart {
@@ -1240,7 +1240,7 @@ button:focus {
 @media screen and (min-width: 700px) {
 
   .content {
-    /*display: flex;*/
+    display: flex;
     align-items: center;
     justify-content: center;
     max-width: inherit;
@@ -1253,10 +1253,15 @@ button:focus {
     width: 300px;
     height: 300px;
   }
+  .votes .vote {
+    flex: 0 0 auto;
+  }
+  .votes .circle img {
+    width: 300px;
+  }
   .vote-box {
     overflow: visible;
     max-width: 600px;
-    margin: 0 auto;
   }
   .vote-name p {
     font-size: 1.9em;
@@ -1310,10 +1315,6 @@ button:focus {
     transition: transform 350ms cubic-bezier(0.175, 0.885, 0.320, 1.275) 2300ms, opacity 200ms linear 2300ms;
     visibility: visible;
     opacity: 1;
-  }
-
-  .votes .circle img {
-    max-width: 300px;
   }
 }
 

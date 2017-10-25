@@ -89,7 +89,7 @@
     text-shadow: 2px 3px black;
 }
 
-.default {
+.noActivePoll.default {
     background-image: url(https://static.excitem.com/stay_tuned.jpg);
     background-repeat: no-repeat;
     background-size: cover;

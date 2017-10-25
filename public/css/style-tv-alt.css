@@ -870,8 +870,17 @@ button:focus {
 
 @media only screen and (orientation: portrait) {}
 
-@media screen and (min-width: 400px) and (orientation: portrait) {}
-
+@media screen and (min-width: 1025px) {
+  .bar {
+    margin-bottom: -32px;
+  }
+  .bar:last-child {
+    margin-bottom: 0;
+  }
+  .bar img {
+    transform: scaleY(.82);
+  }
+}
 
 @media screen and (max-width: 767px) {
   .safe-zone {

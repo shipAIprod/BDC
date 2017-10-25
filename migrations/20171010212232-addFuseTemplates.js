@@ -3,7 +3,7 @@
 module.exports = {
   up: function (queryInterface, Sequelize) {
 
-    queryInterface.bulkInsert('templates', [
+    return queryInterface.bulkInsert('templates', [
       {
         templateId: 6,
         title: 'correctAnswerOA',

@@ -845,7 +845,7 @@ button:focus {
   padding: 8px 12px;
   top: -50px;
   opacity: 0;
-  z-index: 32;
+  z-index: 50;
 }
 
 .btn-backtostart:hover,
@@ -967,15 +967,15 @@ button:focus {
 }
 
 .list-resultbars .result-item--selected .bar {
-  background-color: #2B2367;
+  background-color: #433894;
 }
 
 .list-resultbars .result-item--selected .perc {
-  color: #2B2367;
+  color: #433894;
 }
 
 .list-resultbars .result-item--selected p {
-  color: #2B2367;
+  color: #433894;
 }
 
 .list-resultbars .result-item--selected .circle {
@@ -1326,7 +1326,7 @@ button:focus {
   }
 
   .content {
-    /*display: flex;*/
+    display: flex;
     align-items: center;
     justify-content: center;
     max-width: inherit;
@@ -1338,6 +1338,10 @@ button:focus {
 
   .votes {
     margin: 0;
+    max-width: 390px;
+  }
+  .votes .vote {
+    flex: 0 0 auto;
   }
   .votes .circle-inner {
     width: 300px;
@@ -1345,9 +1349,8 @@ button:focus {
   }
   .vote-box {
     overflow: visible;
-    max-width: 390px;
-    margin: 0 auto;
     padding: 0;
+    width: 390px;
   }
   .vote-name p {
     font-size: 1.7em;
@@ -1363,6 +1366,9 @@ button:focus {
     font-size: 2em;
   }
 
+  .results {
+    padding-left: 11vh;
+  }
   .list-resultbars li {
     margin: 18px 0;
     padding-left: 0;
@@ -1424,9 +1430,6 @@ button:focus {
     opacity: 1;
   }
 
-  .vote-item-bg {
-    max-width: 390px;
-  }
 }
 
 

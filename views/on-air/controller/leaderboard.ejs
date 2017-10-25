@@ -61,7 +61,7 @@ function putRank(voter, index) {
   $row.find('.bar-score .bar-animated-text').text(voter.points);
 
   if(!index) {
-    $row.addClass('bar-highlight');
+    $row.addClass('bar-highlight active');
     $row.find('img').attr('src', 'static/img/bar-bg-alt-highlight.png');
   } else {
     // TODO: Get user's rank
