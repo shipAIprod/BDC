@@ -9,12 +9,13 @@ let Winner = database.define('winner', {
     autoIncrement: true
   },
   winnerId: Sequelize.INTEGER,
-  accountName: Sequelize.STRING,
-  email: Sequelize.STRING
+  accountId: Sequelize.INTEGER,
+  email: Sequelize.STRING,
+  name: Sequelize.STRING
 }, {
   timestamps: false
 });
 
-User.hasMany(View, {foreignKey: 'userId'});
+User.hasMany(Winner, {foreignKey: 'accountId'});
 
-export default View;
+export default Winner;
