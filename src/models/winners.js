@@ -9,13 +9,13 @@ let Winner = database.define('winner', {
     autoIncrement: true
   },
   winnerId: Sequelize.INTEGER,
-  accountId: Sequelize.INTEGER,
+  userId: Sequelize.INTEGER,
   email: Sequelize.STRING,
   name: Sequelize.STRING
 }, {
   timestamps: false
 });
 
-User.hasMany(Winner, {foreignKey: 'accountId'});
+User.hasMany(Winner, {foreignKey: 'userId'});
 
 export default Winner;

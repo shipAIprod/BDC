@@ -2,7 +2,7 @@ import Winner from '../../models/winners';
 
 
 function getWinners(req, res, next) {
-  Winner.findAll({where: {accountId: req.user.id},
+  Winner.findAll({where: {userId: req.user.id},
     order: [['id', 'DESC']]
   })
   .then(winners => {
@@ -23,10 +23,10 @@ function saveWinner(req, res, next) {
     return res.status(400).json({error: 'Missing parameter'});
   }
   Winner.create({
-    winnerId: winnerId,
-    accountId: userId,
-    email: email,
-    name: name
+    winnerId,
+    userId,
+    email,
+    name
   }).then(winner => {
     res.json({winnerId: winner.id});
   });
