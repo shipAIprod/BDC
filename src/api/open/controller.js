@@ -3,6 +3,7 @@ import getAnalyticsForPoll from '../../controllers/poll/DDB/getAnalyticsForPoll'
 import getPoll from '../../controllers/poll/getPoll';
 import js2xmlparser from 'js2xmlparser';
 import votePercentages from '../poll/votePercentages';
+import getList from '../../controllers/poll/getList';
 
 const noActivePollResponse = js2xmlparser.parse('poll', { isActive: 0 });
 
@@ -52,7 +53,7 @@ function getPollAnalytics (req, res, next) {
   });
 }
 
-function responseHandler (req, res) {
+function responseHandlerForPoll (req, res) {
   if ( !req.poll.poll_questions || !req.poll.poll_questions[0]
     || !req.poll.poll_questions[0].poll_options ) {
     return res.send(noActivePollResponse);
@@ -101,6 +102,44 @@ function responseHandler (req, res) {
 
 }
 
+function getPollList(req, res, next) {
+  console.log(req.userFromCustAPI.id);
+  getList(req.userFromCustAPI.id, req.query.page, req.query.limit, (polls) => {
+    req.polls = polls;
+    // res.send(polls);
+    next();
+  }, () => {
+    res.send(errorResponseHandler(500, 'Error when getting poll list ', req.query.output));
+
+    // res.status(500).end();
+  });
+}
+
+function responseHandlerForPollList (req, res) {
+  if ( !req.polls || !req.polls.length ) {
+    return res.send(noActivePollResponse);
+  }
+  let poll;
+  const returnValue = {count: req.polls.length, poll: []};
+  for (let i = 0; i < req.polls.length; ++i) {
+    poll = req.polls[i];
+
+    if (poll.poll_questions && poll.poll_questions[0]) {
+      returnValue.poll.push({
+        pollID: poll.id,
+        creationDate: poll.createdAt,
+        question: poll.poll_questions[0].question,
+      });
+    }
+  }
+
+  if (req.query.output === 'xml') {
+    res.send(js2xmlparser.parse('polls', returnValue));
+  } else {
+    res.send({poll: returnValue});
+  }
+}
+
 function errorResponseHandler (code, message, output) {
   if (output === 'xml') {
     return js2xmlparser.parse('Response', {
@@ -120,5 +159,7 @@ export default {
   authoriseWithToken,
   getPollDetails,
   getPollAnalytics,
-  responseHandler
+  responseHandlerForPoll,
+  responseHandlerForPollList,
+  getPollList
 }
