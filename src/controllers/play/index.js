@@ -106,7 +106,8 @@ function loadLeaderboardTemplate(req, res) {
 }
 
 function getPollViewModel(poll, templateDescriptor) {
-  if (poll.poll_setting.WEBVotingEnabled &&
+  if (poll.poll_setting &&
+      poll.poll_setting.WEBVotingEnabled &&
       poll.poll_setting.WEBTemplateName) {
     if(['nextPoll', 'static'].indexOf(templateDescriptor.viewType) !== -1) {
       // Hack
@@ -141,14 +142,14 @@ function loadPlayTemplate(req, res) {
         req.viewModel.userVoteLinkGenerator = '';
       }
       getPoll.getPollByPollId(req.pollId, (err, poll) => {
-        !err && getPollViewModel(poll, req.viewModel);
+        !err && poll && getPollViewModel(poll, req.viewModel);
         res.render(req.viewModel.templateName, req.viewModel);
       });
     break;
     case 'dynamic':
       req.viewModel.activePollLink += `${req.accountName}/active`;
       getPoll.getActivePollByAccount(req.accountName, (err, poll) => {
-        !err && getPollViewModel(poll, req.viewModel);
+        !err && poll && getPollViewModel(poll, req.viewModel);
         res.render(req.viewModel.templateName, req.viewModel);
       });
     break;

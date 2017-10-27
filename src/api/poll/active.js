@@ -48,7 +48,7 @@ const getWebPollByPollId = function(req, res) {
     return;
   }
   getPoll.getPollByPollId(req.params.pollId, (err, poll) => {
-    if (err || !poll ||
+    if (err || !poll || !poll.poll_setting ||
         !poll.poll_setting.WEBVotingEnabled ||
         !poll.poll_setting.WEBTemplateName) {
       poll = null;
