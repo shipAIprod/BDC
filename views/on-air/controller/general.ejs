@@ -50,7 +50,7 @@ function refreshPoll() {
 
 function putPollContent() {
   $('.header-question h1').text(Poll.getFirstQuestion());
-  $('.poll-item[data-option="' + Poll.correctAnswer() + '"]').addClass('bar-best active-best');
+  showCorrectAnswer && $('.poll-item[data-option="' + Poll.correctAnswer() + '"]').addClass('bar-best active-best');
   var pollOptions = Poll.getOptions(),
       numOptions = pollOptions.length;
 
