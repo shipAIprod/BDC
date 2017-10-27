@@ -2,10 +2,17 @@ var initAnim = false,
     twoOptions = $('body').hasClass('two-options'),
     hasOptionDivider = $('.voting-options .option-divider').length > 0;
 
+
 $(document).ready(function() {
   View.init();
   View.checkStoryLinkSupport($('.templates .story-link').length);
   preloader();
+  $(document).ajaxError(function(event, request, settings) {
+    if (request.status === 401) {
+      localStorage.clear();
+      window.location.href += 'login';
+    }
+  });
 
   if (!Poll.hasActiveLink()) return;
   setInterval(function() {
