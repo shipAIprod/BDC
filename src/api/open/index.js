@@ -4,7 +4,10 @@ import controller from './controller';
 const router = express.Router();
 
 router.get('/poll', controller.authoriseWithToken, controller.getPollDetails,
-  controller.getPollAnalytics, controller.responseHandler);
+  controller.getPollAnalytics, controller.responseHandlerForPoll);
+
+router.get('/pollList', controller.authoriseWithToken, controller.getPollList,
+  controller.responseHandlerForPollList);
 
 
 module.exports = router;

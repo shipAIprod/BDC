@@ -3,8 +3,7 @@ import getAnalyticsForPoll from '../../controllers/poll/DDB/getAnalyticsForPoll'
 import getPoll from '../../controllers/poll/getPoll';
 import js2xmlparser from 'js2xmlparser';
 import votePercentages from '../poll/votePercentages';
-
-const noActivePollResponse = js2xmlparser.parse('poll', { isActive: 0 });
+import getList from '../../controllers/poll/getList';
 
 function authoriseWithToken (req, res, next) {
   if (req.query.output === 'xml') {
@@ -15,7 +14,7 @@ function authoriseWithToken (req, res, next) {
   }
 
   getUser.usingToken(req.query.token, (user) => {
-    req.userFromCustAPI = user;
+    req.userFromCustomerAPI = user;
     next();
   }, (err) => {
     return res.send(errorResponseHandler(400, 'Not authorized to access this poll!', req.query.output));
@@ -24,20 +23,20 @@ function authoriseWithToken (req, res, next) {
 
 function getPollDetails (req, res, next) {
   if(req.query.pollId) {
-    getPoll.getPollByPollIdAndUserId(req.query.pollId, req.userFromCustAPI.id, (poll) => {
+    getPoll.getPollByPollIdAndUserId(req.query.pollId, req.userFromCustomerAPI.id, (poll) => {
       req.poll = poll;
       next();
     }, (err) => {
       console.log('error when getting poll by id', err);
-      res.send(noActivePollResponse);
+      res.send(noActivePollResponse(req.query.output));
     });
   } else {
-    getPoll.getActive(req.userFromCustAPI.id, (poll) => {
+    getPoll.getActive(req.userFromCustomerAPI.id, (poll) => {
       if(poll) {
         req.poll = poll;
         next();
       } else {
-        res.send(noActivePollResponse);
+        res.send(noActivePollResponse(req.query.output));
       }
     });
   }
@@ -52,10 +51,10 @@ function getPollAnalytics (req, res, next) {
   });
 }
 
-function responseHandler (req, res) {
-  if ( !req.poll.poll_questions || !req.poll.poll_questions[0]
-    || !req.poll.poll_questions[0].poll_options ) {
-    return res.send(noActivePollResponse);
+function responseHandlerForPoll (req, res) {
+  if (!req.poll.poll_questions || !req.poll.poll_questions[0]
+    || !req.poll.poll_questions[0].poll_options) {
+    return res.send(noActivePollResponse(req.query.output));
   }
 
   let totalVotes = 0;
@@ -70,8 +69,8 @@ function responseHandler (req, res) {
     isActive: req.poll.isActive ? 1 : 0,
     creationDate: req.poll.createdAt,
     latestChange: req.poll.updatedAt,
-    phone: req.userFromCustAPI.phoneNumber,
-    formattedPhone: req.userFromCustAPI.phoneNumber,
+    phone: req.userFromCustomerAPI.phoneNumber,
+    formattedPhone: req.userFromCustomerAPI.phoneNumber,
     totalVotes: 0,
     question: req.poll.poll_questions[0].question,
     choices: {choice: []}
@@ -101,6 +100,40 @@ function responseHandler (req, res) {
 
 }
 
+function getPollList(req, res, next) {
+  getList(req.userFromCustomerAPI.id, req.query.page, req.query.limit, (polls) => {
+    req.polls = polls;
+    next();
+  }, () => {
+    res.send(errorResponseHandler(500, 'Error when getting poll list ', req.query.output));
+  });
+}
+
+function responseHandlerForPollList (req, res) {
+  if (!req.polls || !req.polls.length) {
+    return res.send(noActivePollResponse(req.query.output));
+  }
+  let poll;
+  const returnValue = {count: req.polls.length, poll: []};
+  for (let i = 0; i < req.polls.length; ++i) {
+    poll = req.polls[i];
+
+    if (poll.poll_questions && poll.poll_questions[0]) {
+      returnValue.poll.push({
+        pollID: poll.id,
+        creationDate: poll.createdAt,
+        question: poll.poll_questions[0].question,
+      });
+    }
+  }
+
+  if (req.query.output === 'xml') {
+    res.send(js2xmlparser.parse('polls', returnValue));
+  } else {
+    res.send({poll: returnValue});
+  }
+}
+
 function errorResponseHandler (code, message, output) {
   if (output === 'xml') {
     return js2xmlparser.parse('Response', {
@@ -116,9 +149,21 @@ function errorResponseHandler (code, message, output) {
   }
 }
 
+function noActivePollResponse (output) {
+  if (output === 'xml') {
+    return js2xmlparser.parse('poll', { isActive: 0 });
+  }
+
+  return {
+    poll: { isActive: 0 }
+  }
+}
+
 export default {
   authoriseWithToken,
   getPollDetails,
   getPollAnalytics,
-  responseHandler
+  responseHandlerForPoll,
+  responseHandlerForPollList,
+  getPollList
 }
