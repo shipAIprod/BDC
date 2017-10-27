@@ -66,6 +66,9 @@ const updatePollSettings = (data, clb) => {
     WEBCorrectOptionPoints: WEB.correctOptionPoints,
     WEBResultPageText: WEB.resultPageText,
     WEBOnPollClosing: WEB.onPollClosing,
+    scheduled: data.scheduled,
+    scheduledStart: data.scheduledStart,
+    scheduledStop: data.scheduledStop,
   }, {where: {pollId}}).then(() => {
     typeof clb === 'function' && clb(null);
   }).catch((err) => {
