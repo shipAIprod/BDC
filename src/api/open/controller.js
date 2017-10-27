@@ -5,8 +5,6 @@ import js2xmlparser from 'js2xmlparser';
 import votePercentages from '../poll/votePercentages';
 import getList from '../../controllers/poll/getList';
 
-const noActivePollResponse = js2xmlparser.parse('poll', { isActive: 0 });
-
 function authoriseWithToken (req, res, next) {
   if (req.query.output === 'xml') {
     res.set('Content-Type', 'text/xml');
@@ -30,7 +28,7 @@ function getPollDetails (req, res, next) {
       next();
     }, (err) => {
       console.log('error when getting poll by id', err);
-      res.send(noActivePollResponse);
+      res.send(noActivePollResponse(req.query.output));
     });
   } else {
     getPoll.getActive(req.userFromCustomerAPI.id, (poll) => {
@@ -38,7 +36,7 @@ function getPollDetails (req, res, next) {
         req.poll = poll;
         next();
       } else {
-        res.send(noActivePollResponse);
+        res.send(noActivePollResponse(req.query.output));
       }
     });
   }
@@ -56,7 +54,7 @@ function getPollAnalytics (req, res, next) {
 function responseHandlerForPoll (req, res) {
   if (!req.poll.poll_questions || !req.poll.poll_questions[0]
     || !req.poll.poll_questions[0].poll_options) {
-    return res.send(noActivePollResponse);
+    return res.send(noActivePollResponse(req.query.output));
   }
 
   let totalVotes = 0;
@@ -113,7 +111,7 @@ function getPollList(req, res, next) {
 
 function responseHandlerForPollList (req, res) {
   if (!req.polls || !req.polls.length) {
-    return res.send(noActivePollResponse);
+    return res.send(noActivePollResponse(req.query.output));
   }
   let poll;
   const returnValue = {count: req.polls.length, poll: []};
@@ -148,6 +146,16 @@ function errorResponseHandler (code, message, output) {
       Code: code,
       Message: message
     }
+  }
+}
+
+function noActivePollResponse (output) {
+  if (output === 'xml') {
+    return js2xmlparser.parse('poll', { isActive: 0 });
+  }
+
+  return {
+    poll: { isActive: 0 }
   }
 }
 
