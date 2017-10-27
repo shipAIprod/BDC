@@ -2,11 +2,21 @@
 <html>
 
 <head>
-  <%- include('static/head'); %>
+  <%- include('static/head', {GTMContainerId: 'GTM-TJCRW6Q'}); %>
   <link rel="stylesheet" href="static/css/style-multiple-fuse.css">
 </head>
 
 <body>
+  <!-- Google Tag Manager (noscript) -->
+  <% var containerIds = ['TJCRW6Q', 'KDFKF87'];
+    for (var i in containerIds) { %>
+  <noscript>
+    <iframe src="https://www.googletagmanager.com/ns.html?id=<%= containerIds[i] %>"
+      height="0" width="0" style="display:none;visibility:hidden">
+    </iframe>
+  </noscript>
+  <% } %> <!-- end for -->
+  <!-- End Google Tag Manager (noscript) -->
   <!-- Preloader -->
   <div class="preloader">
     <div class="circle">
