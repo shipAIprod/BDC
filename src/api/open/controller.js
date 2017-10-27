@@ -16,7 +16,7 @@ function authoriseWithToken (req, res, next) {
   }
 
   getUser.usingToken(req.query.token, (user) => {
-    req.userFromCustAPI = user;
+    req.userFromCustomerAPI = user;
     next();
   }, (err) => {
     return res.send(errorResponseHandler(400, 'Not authorized to access this poll!', req.query.output));
@@ -25,7 +25,7 @@ function authoriseWithToken (req, res, next) {
 
 function getPollDetails (req, res, next) {
   if(req.query.pollId) {
-    getPoll.getPollByPollIdAndUserId(req.query.pollId, req.userFromCustAPI.id, (poll) => {
+    getPoll.getPollByPollIdAndUserId(req.query.pollId, req.userFromCustomerAPI.id, (poll) => {
       req.poll = poll;
       next();
     }, (err) => {
@@ -33,7 +33,7 @@ function getPollDetails (req, res, next) {
       res.send(noActivePollResponse);
     });
   } else {
-    getPoll.getActive(req.userFromCustAPI.id, (poll) => {
+    getPoll.getActive(req.userFromCustomerAPI.id, (poll) => {
       if(poll) {
         req.poll = poll;
         next();
@@ -54,8 +54,8 @@ function getPollAnalytics (req, res, next) {
 }
 
 function responseHandlerForPoll (req, res) {
-  if ( !req.poll.poll_questions || !req.poll.poll_questions[0]
-    || !req.poll.poll_questions[0].poll_options ) {
+  if (!req.poll.poll_questions || !req.poll.poll_questions[0]
+    || !req.poll.poll_questions[0].poll_options) {
     return res.send(noActivePollResponse);
   }
 
@@ -71,8 +71,8 @@ function responseHandlerForPoll (req, res) {
     isActive: req.poll.isActive ? 1 : 0,
     creationDate: req.poll.createdAt,
     latestChange: req.poll.updatedAt,
-    phone: req.userFromCustAPI.phoneNumber,
-    formattedPhone: req.userFromCustAPI.phoneNumber,
+    phone: req.userFromCustomerAPI.phoneNumber,
+    formattedPhone: req.userFromCustomerAPI.phoneNumber,
     totalVotes: 0,
     question: req.poll.poll_questions[0].question,
     choices: {choice: []}
@@ -103,20 +103,16 @@ function responseHandlerForPoll (req, res) {
 }
 
 function getPollList(req, res, next) {
-  console.log(req.userFromCustAPI.id);
-  getList(req.userFromCustAPI.id, req.query.page, req.query.limit, (polls) => {
+  getList(req.userFromCustomerAPI.id, req.query.page, req.query.limit, (polls) => {
     req.polls = polls;
-    // res.send(polls);
     next();
   }, () => {
     res.send(errorResponseHandler(500, 'Error when getting poll list ', req.query.output));
-
-    // res.status(500).end();
   });
 }
 
 function responseHandlerForPollList (req, res) {
-  if ( !req.polls || !req.polls.length ) {
+  if (!req.polls || !req.polls.length) {
     return res.send(noActivePollResponse);
   }
   let poll;
