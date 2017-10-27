@@ -1,5 +1,60 @@
 var View = (function() {
-  var storyLinkSupport = true;
+  var storyLinkSupport = true,
+      templateTitle = '<%- templateTitle %>',
+      dynamicTemplatePage = '<%- OATemplatePage %>',
+      templateCheckLink = '<%- templateCheckLink %>';
+
+  function hasDynamicLinks() {
+    return templateCheckLink.length > 0 &&
+    dynamicTemplatePage.length > 0;
+  }
+
+  function hasActiveTemplateChanged(cb) {
+    var token = SessionToken.get();
+    if(!templateCheckLink || !templateTitle || !token) return cb(false);
+    $.ajax({
+      url: templateCheckLink,
+      type: 'GET',
+      headers: {
+        'Authorization': 'Bearer ' + token
+      }
+    })
+    .done(function(data) {
+      var hasChanged = false;
+      if(data && data.templateTitle &&
+        templateTitle !== data.templateTitle) {
+        hasChanged = true;
+      }
+      cb(hasChanged);
+    })
+    .fail(function(err) {
+      cb(false);
+    });
+  }
+
+  function getActiveTemplatePage(cb) {
+    var token = SessionToken.get();
+    if(!dynamicTemplatePage || !token) return cb(true);
+    $.ajax({
+      url: dynamicTemplatePage,
+      type: 'GET',
+      headers: {
+        'Authorization': 'Bearer ' + token
+      }
+    })
+    .done(function(page) {
+      cb(null, page);
+    })
+    .fail(function(err) {
+      cb(err);
+    });
+  }
+
+  function clearPollers() {
+    for(var i = 0; i < pollers.length; ++i) {
+      clearInterval(pollers[i]);
+    }
+  }
 
   function checkStoryLinkSupport(hasStoryLinkTemplate) {
     if(!hasStoryLinkTemplate) {
@@ -14,6 +69,10 @@ var View = (function() {
   return {
     isIE11: !!window.MSInputMethodContext && !!document.documentMode,
     checkStoryLinkSupport: checkStoryLinkSupport,
-    isStoryLinkSupported: isStoryLinkSupported
+    isStoryLinkSupported: isStoryLinkSupported,
+    hasActiveTemplateChanged: hasActiveTemplateChanged,
+    clearPollers: clearPollers,
+    getActiveTemplatePage: getActiveTemplatePage,
+    isDynamic: hasDynamicLinks
   };
 })();

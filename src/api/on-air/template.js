@@ -1,0 +1,70 @@
+import * as userController from '../../api/users/users.controller';
+import * as controller from '../../controllers/on-air';
+import model from '../../controllers/model/template';
+
+export function validateStaticOAInputs(req, res, next) {
+  if (typeof req.query.templateTitle !== 'string' ||
+     isNaN(Number(req.query.pollId))) {
+    return res.status(404).end();
+  }
+
+  controller.checkTemplateOwnership({
+    userId: req.user.id,
+    templateTitle: req.query.templateTitle
+  }, (err) => {
+    if (err) {
+      return res.status(404).end();
+    }
+    req.templateTitle = req.query.templateTitle;
+    req.pollId = req.query.pollId;
+    next();
+  });
+}
+
+export function validateDynamicOAInputs(req, res, next) {
+  req.accountName = req.params.accountName;
+  req.reload = true;
+  controller.getActiveOATemplate(req.user.id, (err, templateTitle) => {
+    if (err || !templateTitle) {
+      return res.status(404).end();
+    }
+    req.templateTitle = templateTitle;
+    next();
+  });
+}
+
+export function activeTemplate(req, res) {
+  controller.getActiveOATemplate(req.user.id, (err, templateTitle) => {
+    if (err || !templateTitle) {
+      return res.status(404).end();
+    }
+    res.json({templateTitle});
+  });
+}
+
+export function loadOnAirTemplate(req, res, next) {
+  const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/`,
+        OALinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}on-air`;
+
+  req.viewModel = model.get();
+  Object.assign(req.viewModel, {
+    OATemplatePage: '',
+    templateCheckLink: '',
+  });
+
+  if (req.reload) {
+    req.viewModel.activePollLink = `${pollLinkBase}${req.accountName}/activePoll`;
+    req.viewModel.OATemplatePage = `${OALinkBase}/d/${req.accountName}`;
+    req.viewModel.templateCheckLink = `${OALinkBase}/activeTemplateTitle`;
+  } else {
+    req.viewModel.activePollLink = `${pollLinkBase}details/${req.pollId}`;
+  }
+  req.viewModel.templateTitle = req.templateTitle;
+  controller.setPollData(req, (err) => {
+    if(err) {
+      return res.status(404).end();
+    }
+    res.render(req.templateTitle, req.viewModel);
+  });
+}
+

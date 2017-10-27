@@ -5,10 +5,12 @@
 <script type="text/javascript">
     var logo = false,
         staticContentLink = '<%- staticContentLink %>',
-        assetsLink = '<%- assetsLink %>';
+        assetsLink = '<%- assetsLink %>',
+        pollers = [];
 
 <%- include('controller/view'); %>
 <%- include('../general/controller/poll'); %>
 <%- include('../general/controller/game-token'); %>
 <%- include('../general/controller/session-token'); %>
+<%- include('controller/reload'); %>
 </script>

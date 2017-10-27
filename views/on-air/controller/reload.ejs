@@ -1,0 +1,18 @@
+var reloader = (function() {
+  if(!View.isDynamic()) return;
+  pollers.push(setInterval(shouldReload, 1000));
+
+  function shouldReload() {
+    View.hasActiveTemplateChanged(function(hasChanged) {
+      if(hasChanged) {
+        View.clearPollers();
+        View.getActiveTemplatePage(function(err, page) {
+          document.open();
+          document.write(page);
+          document.close();
+        });
+      }
+    });
+  }
+
+})();

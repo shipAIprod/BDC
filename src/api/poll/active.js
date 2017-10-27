@@ -62,7 +62,14 @@ const getWebPollByPollId = function(req, res) {
   });
 };
 
+const getActivePollByUserId = function(req, res) {
+  getPoll.getActive(req.user.id, (poll) => {
+    res.send(poll);
+  });
+};
+
 export default {
+  getActivePollByUserId,
   getActivePollByAccountName,
   hasActivePoll,
   getWebPollByPollId,

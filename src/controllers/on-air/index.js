@@ -1,42 +1,132 @@
 import * as userController from '../../api/users/users.controller';
 import getPoll from '../poll/getPoll';
 import model from '../model/template';
+import OnAirSchedule from '../../models/on_air_schedule';
+import Template from '../../models/template';
 
-export function checkInputParams(req, res, next) {
-  if (typeof req.query.templateName !== 'string' ||
-     isNaN(Number(req.query.pollId))) {
-    return res.status(404).end();
-  }
-  userController.isUserTemplate(req.user.id, req.query.templateName, (response) => {
+export function checkTemplateOwnership({userId, templateTitle}, cb) {
+  userController.isUserTemplate(userId, templateTitle, (response) => {
     if (!response.access) {
-      return res.status(404).end();
+      return cb(true);
     }
-    req.templateName = req.query.templateName;
-    req.pollId = req.query.pollId;
-    next();
+    cb(null);
   });
 }
 
-export function loadOnAirTemplate(req, res, next) {
-  const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/details/`,
-        viewModel = model.get();
-  Object.assign(viewModel, {
-    templateName: req.templateName,
-    viewType: req.playState,
-    activePollLink: pollLinkBase + req.pollId
+export function getActiveOATemplate(userId, cb) {
+  OnAirSchedule.findOne({
+    where: {
+      userId,
+    },
+    order: [
+      ['showingDateTime', 'DESC'],
+    ],
+    having: {
+      showingDateTime: {
+        $lte: new Date(),
+      },
+    },
+    include: Template,
+  })
+  .then((data) => {
+    let templateTitle = 'instructionsQuestionOnlyOA';
+    if (data && data.template && data.template.title) {
+      templateTitle = data.template.title;
+    }
+
+    cb(null, templateTitle);
+  })
+  .catch((err) => {
+    cb(err);
   });
+}
+
+export function setPollData(req, cb) {
   userController.userInfo(req.user.id, (err, {accountName}) => {
     if (err || !accountName) {
-      return res.status(404).end();
+      return cb(true);
     }
-    viewModel.accountName = accountName;
-    viewModel.rankingsLink += accountName;
-    getPoll.getPollByPollIdAndUserId(req.pollId, req.user.id, (poll) => {
-      viewModel.pollInfo = JSON.stringify(poll);
-      res.render(req.templateName, viewModel);
-    }, (err) => {
-      res.status(404).end();
+
+    req.viewModel.accountName = accountName;
+    req.viewModel.rankingsLink += accountName;
+    req.viewModel.reload = req.reload;
+
+    if (req.reload) {
+      getPoll.getActivePollByAccount(accountName, (err, poll) => {
+        if (err) {
+          return cb(true);
+        }
+        req.viewModel.pollInfo = JSON.stringify(poll);
+        cb();
+      });
+    } else {
+      getPoll.getPollByPollIdAndUserId(req.pollId, req.user.id, (poll) => {
+        req.viewModel.pollInfo = JSON.stringify(poll);
+        cb();
+      }, (err) => {
+        cb(true);
+      });
+    }
+  });
+}
+
+function getTemplateIdByTitle(templateTitle, cb) {
+  Template.findOne({
+    where: {
+      title: templateTitle
+    },
+    attributes: ['templateId']
+  })
+  .then((data) => {
+    if(!data || !data.templateId) {
+      return cb(true);
+    }
+    cb(null, data.templateId);
+  })
+  .catch((err) => {
+    cb(err);
+  });
+}
+
+export function setSchedule({userId, templateTitle, showingDateTime}, cb) {
+  getTemplateIdByTitle(templateTitle, (err, templateId) => {
+    if(err) {
+      return cb(true);
+    }
+    OnAirSchedule.upsert({
+      userId,
+      showingDateTime,
+      templateId,
+    })
+    .then(() => {
+      cb(null);
+    })
+    .catch((err) => {
+      cb(err);
     });
   });
 }
 
+export function getSchedule(userId, templateTitle, cb) {
+  OnAirSchedule.findOne({
+    attributes: ['showingDateTime'],
+    where: {
+      userId
+    },
+    include: {
+      model: Template,
+      where: {
+        title: templateTitle
+      }
+    }
+  })
+  .then((data) => {
+    if(!data || !data.showingDateTime) {
+      return cb(true);
+    }
+    cb(null, data.showingDateTime);
+  })
+  .catch((err) => {
+    cb(err);
+  });
+}
