@@ -9,24 +9,10 @@ $(document).ready(function() {
     animateOptions();
   }, 500);
 
-  setInterval(function() {
+  pollers.push(setInterval(function() {
     refreshView();
-  }, 1200);
+  }, 1200));
 });
-
-window.addEventListener('message', function(e) {
-  processParentCommand(e.data);
-}, false);
-
-function processParentCommand(message) {
-  if(message === 'transition') {
-    if($('.bar-best').hasClass('active-best')) {
-      $('.bar-best').removeClass('active-best');
-    } else {
-      $('.bar-best').addClass('active-best');
-    }
-  }
-}
 
 function animateOptions() {
   // Show bars one after another
@@ -64,7 +50,7 @@ function refreshPoll() {
 
 function putPollContent() {
   $('.header-question h1').text(Poll.getFirstQuestion());
-  $('.poll-item[data-option="' + Poll.correctAnswer() + '"]').addClass('bar-best');
+  $('.poll-item[data-option="' + Poll.correctAnswer() + '"]').addClass('bar-best active-best');
   var pollOptions = Poll.getOptions(),
       numOptions = pollOptions.length;
 

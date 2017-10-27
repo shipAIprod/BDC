@@ -6,9 +6,9 @@ $(document).ready(function() {
 
   $('body').addClass('start');
 
-  setInterval(function() {
+  pollers.push(setInterval(function() {
     refreshRankings();
-  }, 2500);
+  }, 2500));
 });
 
 function animateRows() {
