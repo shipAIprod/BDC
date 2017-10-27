@@ -10,7 +10,7 @@ $(document).ready(function() {
   $(document).ajaxError(function(event, request, settings) {
     if (request.status === 401) {
       localStorage.clear();
-      window.location.href += 'login';
+      window.location.href = Poll.getActiveLink() + '/login';
     }
   });
 
