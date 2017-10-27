@@ -9,7 +9,7 @@ $(document).ready(function() {
   preloader();
   $(document).ajaxError(function(event, request, settings) {
     if (request.status === 401) {
-      localStorage.clear();
+      localStorage.removeItem('authorization_token');
       window.location.href = Poll.getActiveLink() + '/login';
     }
   });
