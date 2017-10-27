@@ -1,6 +1,6 @@
 import express from 'express';
 import * as template from './template';
-import * as active from './active';
+import * as active from './activeTemplate';
 
 const router = express.Router();
 
