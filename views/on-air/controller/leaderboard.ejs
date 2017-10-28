@@ -63,6 +63,10 @@ function putRank(voter, index) {
   if(!index) {
     $row.addClass('bar-highlight active');
     $row.find('img').attr('src', 'static/img/bar-bg-alt-highlight.png');
+    if(voter.rank.length > 3) {
+      $row.find('.bar-position').css({'padding-right': 0});
+    }
+    $row.find('.bar-position p').text(voter.rank);
   } else {
     // TODO: Get user's rank
     $row.find('.bar-position p').text(index);
