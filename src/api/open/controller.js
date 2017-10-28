@@ -3,7 +3,7 @@ import getAnalyticsForPoll from '../../controllers/poll/DDB/getAnalyticsForPoll'
 import getPoll from '../../controllers/poll/getPoll';
 import js2xmlparser from 'js2xmlparser';
 import votePercentages from '../poll/votePercentages';
-import getList from '../../controllers/poll/getList';
+import * as list from '../../controllers/poll/getList';
 
 function authoriseWithToken (req, res, next) {
   if (req.query.output === 'xml') {
@@ -101,7 +101,7 @@ function responseHandlerForPoll (req, res) {
 }
 
 function getPollList(req, res, next) {
-  getList(req.userFromCustomerAPI.id, req.query.page, req.query.limit, (polls) => {
+  list.getMinimalPollList(req.userFromCustomerAPI.id, (polls) => {
     req.polls = polls;
     next();
   }, () => {

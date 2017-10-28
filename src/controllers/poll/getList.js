@@ -4,7 +4,7 @@ import PollOption from '../../models/poll_option';
 import PollSetting from '../../models/poll_settings';
 import VotePercentages from '../../api/poll/votePercentages';
 
-export default function(userId, page, limit, scsClb, errClb) {
+export function getPaginatedList (userId, page, limit, scsClb, errClb) {
   const offset = page && parseInt(page) && parseInt(page) - 1 || 0;
   limit = limit && parseInt(limit) || 10;
 
@@ -30,13 +30,28 @@ export default function(userId, page, limit, scsClb, errClb) {
           poll.dataValues.voteCount = sum;
           counter++;
           if (counter === polls.length) {
-            scsClb(polls);
+            typeof scsClb === 'function' && scsClb(polls);
           }
         });
       });
     })
     .catch(err => {
       console.log('error when getting poll list ', err);
-      errClb();
+      typeof errClb === 'function' && errClb();
+    });
+}
+
+export function getMinimalPollList (userId, scsClb, errClb) {
+  Poll.findAll({where: {userId, isDeleted: false},
+    order: [['id', 'DESC']],
+    include: [
+      {model: PollQuestion},
+    ],
+  })
+    .then(polls => {
+      typeof scsClb === 'function' && scsClb(polls);
+    })
+    .catch(err => {
+      typeof errClb === 'function' && errClb();
     });
 }
