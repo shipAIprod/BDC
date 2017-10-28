@@ -3,10 +3,17 @@ var initAnim = false,
     hasOptionDivider = $('.voting-options .option-divider').length > 0,
     showUserVote = $('body').hasClass('user-vote');
 
+
 $(document).ready(function() {
   View.init();
   View.checkStoryLinkSupport($('.templates .story-link').length);
   preloader();
+  $(document).ajaxError(function(event, request, settings) {
+    if (request.status === 401) {
+      localStorage.removeItem('authorization_token');
+      window.location.href = Poll.getActiveLink() + '/login';
+    }
+  });
 
   if (!Poll.hasActiveLink()) return;
   setInterval(function() {
