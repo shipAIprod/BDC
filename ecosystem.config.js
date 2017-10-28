@@ -12,6 +12,7 @@ module.exports = {
       NODE_ENV: "local",
       PORT: 9000,
       CDN_ORIGIN: '',
+      JWT_SECRET: 'sIW7Rg5j&xnlXIrrE%z?N3CnzI*V3$',
       TWILIO_ACCOUNT_SID: 'AC5a150dbb030c2d146da4836404399fce',
       TWILIO_AUTH_TOKEN: 'd3da24755a5d0820cc7fce5f64eb641c',
       twitterAppKey: '51iEIUQZBiTPb6scVqhRyA',

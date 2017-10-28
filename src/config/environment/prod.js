@@ -10,7 +10,7 @@ module.exports = {
   },
 
   jwt: {
-    secret: 'secret',
+    secret: process.env.JWT_SECRET,
     expires: '4h',
   },
   stripePublishableKey: 'pk_live_1ka4HVUg0OI4Ec5qb9XGviJ6',
