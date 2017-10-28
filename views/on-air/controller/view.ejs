@@ -4,19 +4,6 @@ var View = (function() {
       dynamicTemplatePage = '<%- OATemplatePage %>',
       templateCheckLink = '<%- templateCheckLink %>';
 
-  (function() {
-    if(!Poll.hasActiveLink()) return;
-    $(document).ajaxError(function(event, request, settings) {
-      if (request.status === 401) {
-        localStorage.removeItem('authorization_token');
-        localStorage.removeItem('authType');
-        localStorage.removeItem('userId');
-        localStorage.removeItem('voterName');
-        window.location.href = Poll.getActiveLink() + '/login';
-      }
-    });
-  })();
-
   function hasDynamicLinks() {
     return templateCheckLink.length > 0 &&
     dynamicTemplatePage.length > 0;
