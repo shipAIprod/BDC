@@ -82,7 +82,8 @@ function preloader() {
       $('.preloader').fadeOut(800, function() {
         var voterName = View.getVoterName();
         if(voterName) {
-          $('.play-user-name p').text('Welcome, ' + voterName).show();
+          $('.play-user-name p').text('Welcome, ' + voterName);
+          $('.play-user-name').show();
         }
         if (!Poll.isActive()) {
           $('body').removeClass('start').addClass('show-results voting-disabled');
