@@ -4,7 +4,7 @@ import * as list from '../../controllers/poll/getList';
 
 const getPollList = (req, res) => {
   if(req.query.minimal) {
-    return list.getMinimalPollList(req.user.id, () => {
+    return list.getMinimalPollList(req.user.id, (polls) => {
       res.send(polls);
     }, () => {
       res.status(500).end();
