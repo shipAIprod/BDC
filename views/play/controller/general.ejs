@@ -16,16 +16,6 @@ $(document).ready(function() {
   }, 1200);
 });
 
-$(document).ajaxError(function(event, request, settings) {
-  if (request.status === 401) {
-    localStorage.removeItem('authorization_token');
-    localStorage.removeItem('authType');
-    localStorage.removeItem('userId');
-    localStorage.removeItem('voterName');
-    window.location.href = Poll.getActiveLink() + '/login';
-  }
-});
-
 //-- Show Form and Results --//
 $('.voting-options').on('click', 'a', function(e) {
   e.preventDefault();

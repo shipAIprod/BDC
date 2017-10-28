@@ -15,6 +15,17 @@ var View = (function() {
     }
     //-- Fast click for mobile devices
     FastClick.attach(document.body);
+
+    if(!Poll.hasActiveLink()) return;
+    $(document).ajaxError(function(event, request, settings) {
+      if (request.status === 401) {
+        localStorage.removeItem('authorization_token');
+        localStorage.removeItem('authType');
+        localStorage.removeItem('userId');
+        localStorage.removeItem('voterName');
+        window.location.href = Poll.getActiveLink() + '/login';
+      }
+    });
   }
 
   function getVoterName() {
