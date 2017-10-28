@@ -936,7 +936,7 @@ button:focus {
   }
 
   .footer {
-    padding: 10px 0;
+    padding: 0 0 10px;
   }
   .logo-trivial {
     width: 120px;
@@ -961,4 +961,9 @@ button:focus {
 
 .user-rank[data-id="0"] .bar-inner .bar-name {
   text-align: center;
+}
+
+.footer .footer-right img {
+  width: 200px;
+  height: auto;
 }
