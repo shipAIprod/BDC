@@ -632,6 +632,19 @@ button:focus {
   display: none;
 }
 
+.stay-tuned {
+  margin-top: 20px;
+  color: #000000;
+  font-size: 15px;
+  font-weight: normal;
+  letter-spacing: 0.8px;
+  border: 2px solid;
+  border-left: none;
+  border-right: none;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
 .error-message {
   display: none;
   margin-bottom: 20px;
