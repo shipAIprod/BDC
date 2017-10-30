@@ -254,7 +254,7 @@ button:focus {
 }
 
 .heading {
-  font-size: 5em;
+  font-size: 4em;
   margin: 0;
   -webkit-text-stroke-width: 3px;
   -webkit-text-stroke-color: #2B2367;
@@ -767,3 +767,12 @@ button:focus {
 
 
 @media screen and (min-width: 845px) {}
+
+.user-rank[data-id="0"] .bar-inner .bar-name {
+  text-align: center;
+}
+
+.footer .footer-right img {
+  width: 192px;
+  height: auto;
+}

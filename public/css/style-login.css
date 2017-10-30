@@ -100,6 +100,16 @@ button:focus {
 .btn-facebook {
   color: #fff;
   background-color: #3C5A96;
+  position: relative;
+}
+
+.btn-facebook i {
+  display: inline-block;
+  margin: -10px 0;
+  margin-right: 12px;
+  font-size: 1.3em;
+  position: relative;
+  top: 2px;
 }
 
 .btn-facebook:hover,
@@ -452,7 +462,7 @@ button:focus {
 }
 
 .icon-facebook:before {
-  content: "\e908";
+  content: "\e911";
 }
 
 .icon-flag:before {
@@ -684,4 +694,18 @@ button:focus {
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
+}
+
+.disclaimer {
+  padding-top: 13px;
+}
+
+.disclaimer p {
+  font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+  font-size: 13px;
+}
+
+.form .btn-formtext:hover {
+  color: #fff;
+  border-bottom-color: transparent;
 }

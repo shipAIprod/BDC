@@ -607,7 +607,7 @@ button:focus {
 }
 
 .icon-arrow:before {
-  content: "\e904";
+  content: "\e901";
 }
 
 .icon-ccard:before {
@@ -964,6 +964,6 @@ button:focus {
 }
 
 .footer .footer-right img {
-  width: 200px;
+  width: 192px;
   height: auto;
 }
