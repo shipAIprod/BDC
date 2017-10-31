@@ -45,7 +45,8 @@ export function loadPlayView(req, res, next) {
     viewType: req.playState,
     embedClass: typeof req.query.e !== 'undefined' ? 'embed' : '',
     accountName: req.accountName,
-    dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}`
+    dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}`,
+    requireLogin: req.requireLogin
   });
 
   switch(req.playState) {

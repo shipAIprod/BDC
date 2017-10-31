@@ -15,7 +15,8 @@ var Poll = (function() {
       lastActivePollId = null,
       dynamicLink = '<%- dynamicLink %>',
       userVoteLinkGenerator = '<%- userVoteLinkGenerator %>',
-      voterInfoLink = '<%- voterInfoLink %>';
+      voterInfoLink = '<%- voterInfoLink %>'
+      requireLogin = <%- requireLogin %>;
 
   // Init
   if(hasSettings()) {
@@ -307,6 +308,24 @@ var Poll = (function() {
     return hasSettings() && pollInfo.poll_setting.WEBResultsEnabled;
   }
 
+  function redirectToLoginPage() {
+    window.location.href = window.location.origin + '/play/' + accountName + '/login';
+  }
+
+  function checkAuthentication() {
+    var token = GameToken.get();
+    var skippedAccounts = localStorage.getItem('skipped_accounts');
+    try {
+      skippedAccounts = JSON.parse(skippedAccounts) || [];
+    } catch(e) {
+      skippedAccounts = [];
+    }
+
+    if (requireLogin && !token && skippedAccounts.indexOf(accountName) === -1) {
+      redirectToLoginPage();
+    }
+  }
+
   return {
     vote: vote,
     results: getResults,
@@ -332,5 +351,7 @@ var Poll = (function() {
     getVoterInfo: getVoterInfo,
     getActiveLink: getDynamicLink,
     getNextLinkButtonText: getNextLinkButtonText,
+    checkAuthentication: checkAuthentication,
+    redirectToLoginPage: redirectToLoginPage
   };
 })();
