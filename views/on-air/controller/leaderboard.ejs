@@ -1,84 +1,96 @@
-$(document).ready(function() {
+var Leaderboard = (function() {
+  var initAnim = false;
   if (!Poll.hasRankingsLink()) return;
+
+  $('body').addClass('start');
   refreshRankings(function() {
     animateRows();
   });
 
-  $('body').addClass('start');
-
   pollers.push(setInterval(function() {
     refreshRankings();
   }, 2500));
-});
 
-function animateRows() {
-  // Show bars one after another
-  $('.rankings .user-rank').each(function(index) {
-    var currentItem = $(this);
-    setTimeout(function() {
-      currentItem.addClass('active');
-    }, 400 * index);
-  });
-}
-
-function refreshRankings(cb) {
-  Poll.getRankings(function(err, data) {
-    if(err || !data || !data.length) {
-      putRank({
-        voterId: 0,
-        name: 'Stay tuned for rankings!',
-        points: '',
-        rank: ''
+  function animateRows() {
+    if(!initAnim) {
+      initAnim = true;
+      console.log('here we go', $('.rankings .user-rank').length);
+      // Show bars one after another
+      $('.rankings .user-rank').each(function(index) {
+        var currentItem = $(this);
+        setTimeout(function() {
+          currentItem.addClass('active');
+        }, 400 * index);
       });
-    } else {
-      // Remove placeholder
-      $('.user-rank[data-id="0"]').remove();
-      var numUsers = data.length;
-      for (var i = 0; i < numUsers; ++i) {
-        putRank(data[i], i + 1);
+    }
+  }
+
+  function refreshRankings(cb) {
+    Poll.getRankings(function(err, data) {
+      if(err) return;
+      if(!data || !data.length) {
+        putRank({
+          voterId: 0,
+          name: 'Stay tuned for rankings!',
+          points: '',
+          rank: ''
+        });
+      } else {
+        // Remove placeholder
+        $('.user-rank[data-id="0"]').remove();
+        var numUsers = data.length;
+        for (var i = 0; i < numUsers; ++i) {
+          putRank(data[i], i + 1);
+        }
+        Poll.getVoterInfo(function(err, data) {
+          if(err) return;
+          putRank(data);
+        });
       }
-      Poll.getVoterInfo(function(err, data) {
-        if(err) return;
-        putRank(data);
-      });
+      typeof cb === 'function' && cb();
+    });
+  }
+
+  function putRank(voter, index) {
+    index = index || 0;
+    var $row = {},
+      update = false;
+
+    if (!$('.user-rank[data-id="' + voter.voterId + '"]').length) {
+      $row = $('.templates .user-rank').clone();
+    } else {
+      $row = $('.user-rank[data-id="' + voter.voterId + '"]');
+      update = true;
     }
-    typeof cb === 'function' && cb();
-  });
-}
 
-function putRank(voter, index) {
-  index = index || 0;
-  var $row = {},
-    update = false;
-  if (!$('.user-rank[data-id="' + voter.voterId + '"]').length) {
-    $row = $('.templates .user-rank').clone();
-  } else {
-    $row = $('.user-rank[data-id="' + voter.voterId + '"]');
-    update = true;
-  }
+    voter.voterId === 0 && $('.rankings .user-rank:not([data-id="0"])').remove();
+    initAnim && $row.addClass('active');
+    $row.attr('data-id', voter.voterId);
+    $row.find('.bar-name .bar-animated-text').text(voter.name);
+    $row.find('.bar-score .bar-animated-text').text(voter.points);
 
-  $row.attr('data-id', voter.voterId);
-  $row.find('.bar-name .bar-animated-text').text(voter.name);
-  $row.find('.bar-score .bar-animated-text').text(voter.points);
-
-  if(!index) {
-    $row.addClass('bar-highlight active');
-    $row.find('img').attr('src', 'static/img/bar-bg-alt-highlight.png');
-    if(voter.rank.length > 3) {
-      $row.find('.bar-position').css({'padding-right': 0});
+    if(!index) {
+      $row.addClass('bar-highlight active');
+      if(voter.voterId !== 0) {
+        $row.find('img').attr('src', 'static/img/bar-bg-alt-highlight.png');
+      }
+      if(voter.rank.length > 3) {
+        $row.find('.bar-position').css({'padding-right': 0});
+      }
+      $row.find('.bar-position p').text(voter.rank);
+    } else {
+      // TODO: Get user's rank
+      $row.find('.bar-position p').text(index);
     }
-    $row.find('.bar-position p').text(voter.rank);
-  } else {
-    // TODO: Get user's rank
-    $row.find('.bar-position p').text(index);
+
+    if(voter.voterId === 0) {
+      $row.find('.bar-position').remove();
+      $row.find('.bar-score').remove();
+    }
+
+    if (!update) {
+      $('.rankings').append($row);
+    }
   }
 
-  if(voter.voterId === 0) {
-    $row.find('.bar-position').remove();
-    $row.find('.bar-score').remove();
-  }
-
-  if (!update) {
-    $('.rankings').append($row);
-  }
-}
+})();
