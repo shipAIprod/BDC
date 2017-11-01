@@ -64,6 +64,7 @@ function saveAndRedirect(data, authType) {
   localStorage.setItem('userId', data.id);
   localStorage.setItem('authorization_token', data.authorization_token);
   localStorage.setItem('authType', authType);
+  updateSkippedAccounts(false);
   getUserName(data.id, authType, function(err) {
     if (err) hideLoader();
     redirectToPlayPage();
@@ -175,6 +176,19 @@ function hideLoader() {
   $(".loader-wrapper").fadeOut(250);
 }
 
+function updateSkippedAccounts(add) {
+  add = typeof add !== 'undefined' ? add : true;
+  var skippedAccounts = JSON.parse(localStorage.getItem('skipped_registration')) || [];
+
+  if(add) {
+    skippedAccounts.indexOf(accountName) === -1 && skippedAccounts.push(accountName);
+  } else {
+    skippedAccounts.indexOf(accountName) !== -1 && skippedAccounts.splice(skippedAccounts.indexOf(accountName), 1);
+  }
+
+  localStorage.setItem('skipped_registration', JSON.stringify(skippedAccounts));
+}
+
 $(document).ready(function($) {
   FastClick.attach(document.body);
   $('body').addClass('start');
@@ -223,6 +237,7 @@ $(document).ready(function($) {
 
     hideErrorMessage();
     localStorage.removeItem('authorization_token');
+    updateSkippedAccounts();
     redirectToPlayPage();
   });
 

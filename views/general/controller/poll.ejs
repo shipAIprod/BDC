@@ -11,7 +11,6 @@ var Poll = (function() {
       haveStoryLinkElement = false,
       isNewPoll = false,
       lastTemplateName = 'general',
-      accountName = '<%- accountName %>',
       lastActivePollId = null,
       dynamicLink = '<%- dynamicLink %>',
       userVoteLinkGenerator = '<%- userVoteLinkGenerator %>',
@@ -331,6 +330,6 @@ var Poll = (function() {
     correctAnswer: getCorrectAnswer,
     getVoterInfo: getVoterInfo,
     getActiveLink: getDynamicLink,
-    getNextLinkButtonText: getNextLinkButtonText,
+    getNextLinkButtonText: getNextLinkButtonText
   };
 })();

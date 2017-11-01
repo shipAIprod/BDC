@@ -1,7 +1,8 @@
 var View = (function() {
   var noActivePoll = false,
       showingResults = false,
-      storyLinkSupport = true;
+      storyLinkSupport = true,
+      requireLogin = <%- requireLogin %>;
 
   function backgroundUpdate() {
     var background = Poll.backgroundURI();
@@ -19,13 +20,37 @@ var View = (function() {
     if(!Poll.hasActiveLink()) return;
     $(document).ajaxError(function(event, request, settings) {
       if (request.status === 401) {
-        localStorage.removeItem('authorization_token');
-        localStorage.removeItem('authType');
-        localStorage.removeItem('userId');
-        localStorage.removeItem('voterName');
-        window.location.href = Poll.getActiveLink() + '/login';
+        logout();
       }
     });
+
+    checkForValidSession();
+  }
+
+  function checkForValidSession() {
+    var token = GameToken.get();
+    var skippedAccounts = localStorage.getItem('skipped_registration');
+    try {
+      skippedAccounts = JSON.parse(skippedAccounts) || [];
+    } catch(e) {
+      skippedAccounts = [];
+    }
+
+    if (requireLogin && skippedAccounts.indexOf(accountName) === -1) {
+      !token && logout();
+      // Check token validity
+      Poll.getVoterInfo(function() {
+        //
+      });
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem('authorization_token');
+    localStorage.removeItem('authType');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('voterName');
+    window.location.href = Poll.getActiveLink() + '/login';
   }
 
   function getVoterName() {
