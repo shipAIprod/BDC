@@ -1,0 +1,11 @@
+var Reset = (function() {
+  var eventMethod = window.addEventListener ? "addEventListener" : "attachEvent";
+  var listener = window[eventMethod];
+  var messageEvent = eventMethod === "attachEvent" ? "onmessage" : "message";
+
+  listener(messageEvent,function(e) {
+    if(e.data === 'reload') {
+      View.clearPollers();
+    }
+  }, false);
+})();
