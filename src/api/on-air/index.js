@@ -9,5 +9,6 @@ router.get('/d/:accountName', template.validateDynamicOAInputs, template.loadOnA
 router.get('/activeTemplateTitle', template.activeTemplate);
 router.post('/schedule', active.setTemplateSchedule);
 router.get('/schedule', active.getTemplateSchedule);
+router.get('/schedule/list', active.getTemplateScheduleList);
 
 module.exports = router;

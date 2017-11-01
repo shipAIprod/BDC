@@ -130,3 +130,34 @@ export function getSchedule(userId, templateTitle, cb) {
     cb(err);
   });
 }
+
+export function getScheduleList(userId, templateTitles, cb) {
+  OnAirSchedule.findAll({
+    attributes: ['showingDateTime'],
+    where: {
+      userId
+    },
+    include: {
+      model: Template,
+      attributes: ['title'],
+      where: {
+        title: {
+          $in: templateTitles
+        }
+      }
+    }
+  })
+  .then((data) => {
+    let returnData = [];
+    data.forEach((item) => {
+      returnData.push({
+        showingDateTime: item.showingDateTime,
+        templateTitle: item.template.title
+      });
+    });
+    cb(null, returnData);
+  })
+  .catch((err) => {
+    cb(err);
+  });
+}
