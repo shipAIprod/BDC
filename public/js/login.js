@@ -180,7 +180,7 @@ function updateSkippedAccounts(add) {
   add = typeof add !== 'undefined' ? add : true;
   var skippedAccounts = JSON.parse(localStorage.getItem('skipped_registration')) || [];
 
-  if(add) {
+  if (add) {
     skippedAccounts.indexOf(accountName) === -1 && skippedAccounts.push(accountName);
   } else {
     skippedAccounts.indexOf(accountName) !== -1 && skippedAccounts.splice(skippedAccounts.indexOf(accountName), 1);
