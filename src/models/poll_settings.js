@@ -44,5 +44,8 @@ let PollSetting = database.define('poll_setting', {
 });
 
 Poll.hasOne(PollSetting);
+PollSetting.belongsTo(Poll, {
+  foreignKey: 'WEBNextPollId'
+});
 
 export default PollSetting;
