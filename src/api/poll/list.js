@@ -1,7 +1,6 @@
 import Poll from '../../models/poll';
 import PollQuestion from '../../models/poll_question';
 import * as list from '../../controllers/poll/getList';
-import EndpointSettings from '../../models/endpoint_setting';
 
 const getPollList = (req, res) => {
   if(req.query.minimal) {

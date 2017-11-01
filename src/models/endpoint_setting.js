@@ -3,7 +3,7 @@ import database from '../lib/database.js';
 import User from './user';
 
 let EndpointSetting = database.define('endpoint_setting', {
-  id: {
+  endpointId: {
     type: Sequelize.INTEGER,
     primaryKey: true,
     autoIncrement: true

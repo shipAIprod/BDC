@@ -51,12 +51,14 @@ export function loadPlayView(req, res, next) {
 
   switch(req.playState) {
     case 'preview':
+      req.viewModel.requireLogin = false;
       return getTemplatePreviewView(req, res);
     case 'login':
       return loadLoginTemplate(req, res);
     case 'leaderboard':
       return loadLeaderboardTemplate(req, res);
     case 'static':
+      req.viewModel.requireLogin = false;
     case 'nextPoll':
     case 'dynamic':
       return loadPlayTemplate(req, res);

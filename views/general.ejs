@@ -168,13 +168,6 @@
         });
       };
 
-      Poll.checkAuthentication();
-
-      $(document).ajaxError(function(event, request, settings) {
-        if (request.status === 401) {
-          Poll.redirectToLoginPage();
-        }
-      });
     })(jQuery);
 
     </script>

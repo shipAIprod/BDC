@@ -1,7 +1,7 @@
 import EndpointSetting from '../../models/endpoint_setting';
 import User from '../../models/user';
 
-export function getSetting(req, res, next) {
+export function get(req, res, next) {
   if (!req.accountName) {
     req.requireLogin = false;
     next();
@@ -15,7 +15,12 @@ export function getSetting(req, res, next) {
       }]
     })
     .then((data) => {
-      req.requireLogin = data.endpoint_settings[0] ? data.endpoint_settings[0].requireLogin : false;
+      req.requireLogin = false;
+      if(data && data.endpoint_settings &&
+         data.endpoint_settings.length &&
+         data.endpoint_settings[0].requireLogin) {
+        req.requireLogin = data.endpoint_settings[0].requireLogin;
+      }
       next();
     })
     .catch((err) => {
