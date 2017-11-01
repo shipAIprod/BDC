@@ -29,7 +29,24 @@ export function getTemplateSchedule(req, res) {
     return res.status(404).end();
   }
   controller.getSchedule(req.user.id, req.query.templateTitle, (err, data) => {
-    if(err) {
+    if (err) {
+      return res.status(404).end();
+    }
+    res.send(data);
+  });
+}
+
+export function getTemplateScheduleList(req, res) {
+  if (!req.query ||
+      typeof req.query.templateTitles !== 'string' ||
+      !req.query.templateTitles) {
+    return res.status(404).end();
+  }
+  const templateTitles = req.query.templateTitles.split(',');
+  if (!templateTitles.length) res.status(404).end();
+
+  controller.getScheduleList(req.user.id, templateTitles, (err, data) => {
+    if (err) {
       return res.status(404).end();
     }
     res.send(data);
