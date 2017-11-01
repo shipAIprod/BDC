@@ -98,11 +98,15 @@ function loadLoginTemplate(req, res) {
 }
 
 function loadLeaderboardTemplate(req, res) {
+  const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/`;
+
   Object.assign(req.viewModel, {
     templateName: 'leaderboard',
     backgroundURI: 'static/img/fuse-bg.jpg',
     logoURI: 'static/img/logo-fuse.png',
     rankingsLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/leaderboard/${req.accountName}`,
+    dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}`,
+    activePollCheckLink: `${pollLinkBase}${req.accountName}/activePollId`
   });
 
   res.render(req.viewModel.templateName, req.viewModel);

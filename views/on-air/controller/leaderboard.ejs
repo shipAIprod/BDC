@@ -9,12 +9,12 @@ var Leaderboard = (function() {
 
   pollers.push(setInterval(function() {
     refreshRankings();
+    routeToActivePoll();
   }, 2500));
 
   function animateRows() {
     if(!initAnim) {
       initAnim = true;
-      console.log('here we go', $('.rankings .user-rank').length);
       // Show bars one after another
       $('.rankings .user-rank').each(function(index) {
         var currentItem = $(this);
@@ -27,7 +27,7 @@ var Leaderboard = (function() {
 
   function refreshRankings(cb) {
     Poll.getRankings(function(err, data) {
-      if(err) return;
+      if(err || data.errorMessage) return;
       if(!data || !data.length) {
         putRank({
           voterId: 0,
@@ -91,6 +91,13 @@ var Leaderboard = (function() {
     if (!update) {
       $('.rankings').append($row);
     }
+  }
+
+  function routeToActivePoll() {
+    Poll.activePollChanged(function(err, hasChanged) {
+      if(err || !hasChanged) return;
+      window.location.href = Poll.getActiveLink();
+    });
   }
 
 })();

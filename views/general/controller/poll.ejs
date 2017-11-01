@@ -105,7 +105,7 @@ var Poll = (function() {
   }
 
   function activePollChanged(cb) {
-    if(!activePollCheckLink || viewType !== 'nextPoll') return cb(true);
+    if(!activePollCheckLink || ['nextPoll', 'leaderboard'].indexOf(viewType) === -1) return cb(true);
     $.get(activePollCheckLink)
     .done(function(pollId) {
       var hasActivePollChanged = false;
