@@ -13,7 +13,15 @@ export function getPaginatedList (userId, page, limit, scsClb, errClb) {
     limit,
     offset: offset * limit,
     include: [
-      {model: PollQuestion, include: PollOption}, {model: PollSetting, where: {id: {$gt: 0}}},
+      {model: PollQuestion, include: PollOption},
+      {
+        model: PollSetting,
+        include: [{
+          model: Poll,
+          include: {model: PollQuestion, attributes: ['question']},
+          attributes: ['id']
+        }],
+        where: {id: {$gt: 0}}},
     ],
   })
     .then(polls => {
