@@ -30,6 +30,16 @@ $('.voting-options').on('click', 'a', function(e) {
   }
 });
 
+$('.header-score a').on('click', function(e) {
+  e.preventDefault();
+  window.location.href = Poll.getActiveLink() + '/leaderboard';
+});
+
+$('.header-logout a').on('click', function(e) {
+  e.preventDefault();
+  View.logout();
+});
+
 $('body').on('click', '.btn-back', function(e) {
   e.preventDefault();
   var verticalBars = $('.result-options').hasClass('bars');
@@ -80,33 +90,36 @@ function preloader() {
     //-- Starting the showcase when loaded
     OnComplete: function() {
       $('.preloader').fadeOut(800, function() {
-        var voterName = View.getVoterName();
-        if(voterName) {
-          $('.play-user-name p').text('Welcome, ' + voterName);
-          $('.play-user-name').show();
-        }
-        if (!Poll.isActive()) {
-          $('body').removeClass('start').addClass('show-results voting-disabled');
-          var question = Poll.getFirstQuestion();
-          if (question.length) {
-            $('.question p').text(question).show();
+        Poll.getVoterInfo(function(err, voter) {
+          if(err) return;
+          var voterName = voter.name;
+          var voterScore = voter.points;
+          if(voterName) {
+            $('.play-user-name p').html('Welcome, ' + voterName + '. ' + '<strong>' + voterScore + ' </strong>');
+            $('.play-user-name').show();
           }
-        } else {
-          init();
-          $('.results-section .head .question p').hide();
-          $('body').removeClass('show-results voting-disabled').addClass('start');
-        }
+          if (!Poll.isActive()) {
+            $('body').removeClass('start').addClass('show-results voting-disabled');
+            var question = Poll.getFirstQuestion();
+            if (question.length) {
+              $('.question p').text(question).show();
+            }
+          } else {
+            init();
+            $('.results-section .head .question p').hide();
+            $('body').removeClass('show-results voting-disabled').addClass('start');
+          }
 
-        setTimeout(function() {
-          $('body').addClass('delayedstart');
-          if (!Poll.hasActiveLink()) {
-            preview();
-          }
-          if ($('.vote').length) {
-            animateQuestions();
-          }
-        }, 500);
-
+          setTimeout(function() {
+            $('body').addClass('delayedstart');
+            if (!Poll.hasActiveLink()) {
+              preview();
+            }
+            if ($('.vote').length) {
+              animateQuestions();
+            }
+          }, 500);
+        });
       });
     }
   });
