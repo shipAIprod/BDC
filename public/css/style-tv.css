@@ -213,6 +213,13 @@ button:focus {
   height: 1080px;
 }
 
+.screen-novideo {
+  background-image: url(../img/fuse-bg.jpg);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+}
+
 .safe-zone {
   position: absolute;
   left: 175px;
