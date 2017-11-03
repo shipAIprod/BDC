@@ -12,9 +12,9 @@ const twitterId = 2;
 function verifyCredentials(accessToken, accessTokenSecret, callback) {
   client.verifyCredentials(accessToken, accessTokenSecret, function(error, data, response) {
     if (error) {
-      typeof callback === 'function' && callback(null);
+      callback(null);
     } else {
-      typeof callback === 'function' && callback(data);
+      callback(data);
     }
   });
 }
@@ -87,6 +87,8 @@ function getAndSaveAccessToken(req, res, next) {
         secret: accessTokenSecret
       }).then(mediumToken => {
         res.json(mediumToken);
+      }).catch(err => {
+        return res.status(400).json({error: 'could not update Medium Token'});
       });
     }
   });
