@@ -101,3 +101,21 @@ export function authenticate() {
 export function confirm() {
   return [getMediumToken, getAndSaveAccessToken];
 }
+
+export function reset(req, res) {
+  const userId = req.user.id;
+  MediumToken.update({
+    token: ''
+  }, {
+    where: {
+      userId,
+      mediumId: twitterId
+    }
+  }).then(data => {
+    if (data) {
+      res.send({});
+    } else {
+      res.status(400);
+    }
+  });
+}

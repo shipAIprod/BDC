@@ -110,7 +110,7 @@ let confirm = (req, res) => {
 
 function reset(req, res) {
   const userId = req.user.id;
-  MediumToken.update({token: ''}, {where: {userId}}).then(data => {
+  MediumToken.update({token: ''}, {where: {userId, mediumId: fbId}}).then(data => {
     if(data) {
       res.send({});
     } else {
