@@ -6,22 +6,22 @@ const client = new Twitter({
   consumerSecret: process.env.twitterAppSecret,
   callback: process.env.twitterAuthCallback
 });
-const twitterId = 2;
+const twitterMediumId = 2;
 
 
 function verifyCredentials(accessToken, accessTokenSecret, callback) {
   client.verifyCredentials(accessToken, accessTokenSecret, function(error, data, response) {
     if (error) {
-      typeof callback === 'function' && callback(null);
+      callback(null);
     } else {
-      typeof callback === 'function' && callback(data);
+      callback(data);
     }
   });
 }
 
 function haveCredentials(req, res, next) {
   const userId = req.user.id;
-  MediumToken.findOrCreate({where: {userId, mediumId: twitterId}})
+  MediumToken.findOrCreate({where: {userId, mediumId: twitterMediumId}})
     .then(mediumTokens => {
       let mediumToken = mediumTokens[0];
       req.mediumToken = mediumToken;
@@ -64,7 +64,7 @@ function getRedirectUrl(req, res, next) {
 
 function getMediumToken(req, res, next) {
   const userId = req.user.id;
-  MediumToken.findOne({where: {userId, mediumId: twitterId}})
+  MediumToken.findOne({where: {userId, mediumId: twitterMediumId}})
     .then(mediumToken => {
       req.mediumToken = mediumToken;
       next();
@@ -87,6 +87,8 @@ function getAndSaveAccessToken(req, res, next) {
         secret: accessTokenSecret
       }).then(mediumToken => {
         res.json(mediumToken);
+      }).catch(err => {
+        return res.status(400).json({error: 'Could not update medium token'});
       });
     }
   });
@@ -98,4 +100,22 @@ export function authenticate() {
 
 export function confirm() {
   return [getMediumToken, getAndSaveAccessToken];
+}
+
+export function reset(req, res) {
+  const userId = req.user.id;
+  MediumToken.update({
+    token: null
+  }, {
+    where: {
+      userId,
+      mediumId: twitterMediumId
+    }
+  }).then(data => {
+    if (data) {
+      res.send({});
+    } else {
+      res.status(400);
+    }
+  });
 }
