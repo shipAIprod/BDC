@@ -88,7 +88,7 @@ function getAndSaveAccessToken(req, res, next) {
       }).then(mediumToken => {
         res.json(mediumToken);
       }).catch(err => {
-        return res.status(400).json({error: 'could not update Medium Token'});
+        return res.status(400).json({error: 'Could not update medium token'});
       });
     }
   });
@@ -105,7 +105,7 @@ export function confirm() {
 export function reset(req, res) {
   const userId = req.user.id;
   MediumToken.update({
-    token: ''
+    token: null
   }, {
     where: {
       userId,
