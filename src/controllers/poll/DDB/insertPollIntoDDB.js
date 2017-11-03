@@ -1,3 +1,4 @@
+import async from 'async';
 import User from '../../../models/user';
 import View from '../../../models/view';
 import connection from '../../../modules/DDBConnection';
@@ -97,6 +98,63 @@ let clearPriorWebPollEndpointSettings = (playEndpoint, callback) => {
       }
       callback(false);
     });
+  });
+};
+
+let batchWriteIntoDDB = (params, callback) => {
+  connection.batchWrite(params, (err, data) => {
+    callback(err);
+  });
+};
+
+let putTwitterHashtags = (poll, add, callback) => {
+  let options = [],
+      option,
+      executions = [];
+  for (let index in poll.poll_questions[0].poll_options) {
+    option = poll.poll_questions[0].poll_options[index];
+    if(!option.TWHashtag) continue;
+    if(add) {
+      options.push({
+        PutRequest: {
+          Item: {
+            "hashtag": option.TWHashtag,
+            "optionId": +option.id,
+            "pollId": +poll.id,
+          }
+        }
+      });
+    } else {
+      options.push({
+        DeleteRequest: {
+          Key: {
+            "hashtag": option.TWHashtag,
+            "optionId": +option.id
+          }
+        }
+      });
+    }
+  }
+  if(!options.length) {
+    return callback(null);
+  }
+  for(let i = 0; i < options.length; i += 25) {
+    executions.push((cb) => {
+      batchWriteIntoDDB({
+        RequestItems: {
+          'active-twitter-polls': options.slice(i, 25)
+        }
+      }, (err) => {
+        if(err) {
+          return cb(err);
+        }
+        cb(null);
+      });
+    });
+  }
+
+  async.parallel(executions, (err, results) => {
+    callback(err);
   });
 };
 
@@ -283,7 +341,7 @@ let putPollDataIntoDDB = (poll, userData, makePollActive, callback) => {
       if(err) return callback(err);
       insertPollIdsIntoDDB(poll, userData, (err) => {
         if(err) return callback(err);
-        if (!!poll.poll_setting.WEBVotingEnabled && 
+        if (!!poll.poll_setting.WEBVotingEnabled &&
             poll.poll_setting.WEBCorrectOptionId &&
             poll.poll_setting.WEBCorrectOptionPoints) {
           insertPollCorrectOptionPointsIntoDDB(poll, (err) => {
@@ -312,41 +370,59 @@ let putPollDataIntoDDB = (poll, userData, makePollActive, callback) => {
   }
 };
 
-let putPollData = (poll, user, makePollActive, callback) => {
-  getUserInfo(user.id, (err, userData) => {
-    if(err) return callback(true);
-    userData.fbAccessToken = user.fbAccessToken;
-    if(!!poll.poll_setting.WEBVotingEnabled) {
-      return insertWebPollIntoDDB(poll, userData, makePollActive, (err) => {
-        if(err) {
-          console.log('Failed to insert into web-poll', err);
-          return callback(true);
-        }
-        putPollDataIntoDDB(poll, userData, makePollActive, callback);
+let insertData = (poll, user, makePollActive, callback) => {
+  let userData = {};
+
+  async.waterfall([
+    (cb) => {
+      if (!poll.poll_setting.facebookEnabled) {
+        return cb(null, null);
+      }
+      getAccessToken(user.id, fbMediumId, (err, fbAccessToken) => {
+        if(err) return cb(true);
+        cb(null, fbAccessToken);
       });
-    } else {
-      return removeWebPollFromDDB(poll, (err) => {
+    },
+    (accessToken, cb) => {
+      getUserInfo(user.id, (err, data) => {
+        if(err) return cb(true);
+        data.fbAccessToken = accessToken;
+        userData = data;
+        cb(null);
+      });
+    },
+    (cb) => {
+      if(!!poll.poll_setting.WEBVotingEnabled) {
+        insertWebPollIntoDDB(poll, userData, makePollActive, (err) => {
+          if(err) {
+            console.log('Failed to insert into web-poll', err);
+            return cb(true);
+          }
+          cb(null);
+        });
+      } else {
+        removeWebPollFromDDB(poll, (err) => {
+          if(err) {
+            console.log('Failed to remove from web-poll', err);
+            return cb(true);
+          }
+          cb(null);
+        });
+      }
+    },
+    (cb) => {
+      putTwitterHashtags(poll, !!poll.poll_setting.twitterEnabled, (err) => {
         if(err) {
-          console.log('Failed to remove from web-poll', err);
-          return callback(true);
+          console.log('Failed to put into active-twitter-polls', err);
+          return cb(true);
         }
-        putPollDataIntoDDB(poll, userData, makePollActive, callback);
+        cb(null);
       });
     }
+  ], (err, results) => {
+    if(err) return callback(true);
+    putPollDataIntoDDB(poll, userData, makePollActive, callback);
   });
-};
-
-let insertData = (poll, user, makePollActive, callback) => {
-  user.fbAccessToken = '';
-  if (!!poll.poll_setting.facebookEnabled) {
-    getAccessToken(user.id, fbMediumId, (err, fbAccessToken) => {
-      if(err) return callback(true);
-      user.fbAccessToken = fbAccessToken;
-      putPollData(poll, user, makePollActive, callback);
-    });
-  } else {
-    putPollData(poll, user, makePollActive, callback);
-  }
 };
 
 export default insertData;

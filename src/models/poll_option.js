@@ -5,6 +5,7 @@ import PollQuestion from './poll_question';
 let PollOption = database.define('poll_option', {
   questionId: Sequelize.INTEGER,
   optionText: Sequelize.STRING,
+  TWHashtag: Sequelize.STRING,
   optionImage: Sequelize.STRING,
   userOptionId: Sequelize.INTEGER,
   order: Sequelize.INTEGER,
