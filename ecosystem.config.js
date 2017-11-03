@@ -50,7 +50,7 @@ module.exports = {
       supportMail: 'qa@excitem.tv',
       MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
       CRON_AUTH_TOKEN_HASH: '1bb2b500b7cdab822c4bfb9282099ded5587118df3c6834660d375c547a801f4',
-      twitterAuthCallback: 'https://pq.excitem.com/confirm?type=twitter',
+      twitterAuthCallback: 'https://pollqa.excitem.com/confirm?type=twitter',
     },
     env_prod: {
       NODE_ENV: "prod",
@@ -59,7 +59,7 @@ module.exports = {
       AUTH_API_URL: 'https://auth.excitem.com',
       SERVERLESS_REGION: 'us-east-1',
       AWS_SERVERLESS_STAGE: 'dev',
-      twitterAuthCallback: 'https://p.excitem.com/confirm?type=twitter',
+      twitterAuthCallback: 'https://poll.excitem.com/confirm?type=twitter',
       DATABASE_URL: 'ballot-prod.chzlhqromgxp.us-east-1.rds.amazonaws.com',
       DATABASE_NAME: 'ballot_staging',
       DATABASE_USER: 'excitem',
