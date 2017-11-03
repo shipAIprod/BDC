@@ -375,7 +375,7 @@ let insertData = (poll, user, makePollActive, callback) => {
 
   async.waterfall([
     (cb) => {
-      if (!!!poll.poll_setting.facebookEnabled) {
+      if (!poll.poll_setting.facebookEnabled) {
         return cb(null, null);
       }
       getAccessToken(user.id, fbMediumId, (err, fbAccessToken) => {
