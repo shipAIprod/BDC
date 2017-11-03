@@ -6,7 +6,7 @@ const client = new Twitter({
   consumerSecret: process.env.twitterAppSecret,
   callback: process.env.twitterAuthCallback
 });
-const twitterId = 2;
+const twitterMediumId = 2;
 
 
 function verifyCredentials(accessToken, accessTokenSecret, callback) {
@@ -21,7 +21,7 @@ function verifyCredentials(accessToken, accessTokenSecret, callback) {
 
 function haveCredentials(req, res, next) {
   const userId = req.user.id;
-  MediumToken.findOrCreate({where: {userId, mediumId: twitterId}})
+  MediumToken.findOrCreate({where: {userId, mediumId: twitterMediumId}})
     .then(mediumTokens => {
       let mediumToken = mediumTokens[0];
       req.mediumToken = mediumToken;
@@ -64,7 +64,7 @@ function getRedirectUrl(req, res, next) {
 
 function getMediumToken(req, res, next) {
   const userId = req.user.id;
-  MediumToken.findOne({where: {userId, mediumId: twitterId}})
+  MediumToken.findOne({where: {userId, mediumId: twitterMediumId}})
     .then(mediumToken => {
       req.mediumToken = mediumToken;
       next();
@@ -109,7 +109,7 @@ export function reset(req, res) {
   }, {
     where: {
       userId,
-      mediumId: twitterId
+      mediumId: twitterMediumId
     }
   }).then(data => {
     if (data) {
