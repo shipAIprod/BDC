@@ -17,7 +17,7 @@ module.exports = {
       TWILIO_AUTH_TOKEN: 'd3da24755a5d0820cc7fce5f64eb641c',
       twitterAppKey: '51iEIUQZBiTPb6scVqhRyA',
       twitterAppSecret: 'vxlvlvjWifA95QMantNZNix6NnT2Y05zJRwEOamRrs',
-      twitterAuthCallback: 'https://pollqa.excitem.com/api/auth/twitter/complete',
+      twitterAuthCallback: 'http://localhost:8080/confirm?type=twitter',
       AWS_ACCESS_KEY: 'AKIAJA3A3IV4IFGVOSQA',
       AWS_SECRET: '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',
       AWS_API_GW_ACCESS_KEY: 'AKIAITU7HKFBILIGMX2A',
@@ -49,7 +49,8 @@ module.exports = {
       API_ROOT: '/s/',
       supportMail: 'qa@excitem.tv',
       MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
-      CRON_AUTH_TOKEN_HASH: '1bb2b500b7cdab822c4bfb9282099ded5587118df3c6834660d375c547a801f4'
+      CRON_AUTH_TOKEN_HASH: '1bb2b500b7cdab822c4bfb9282099ded5587118df3c6834660d375c547a801f4',
+      twitterAuthCallback: 'https://pollqa.excitem.com/confirm?type=twitter',
     },
     env_prod: {
       NODE_ENV: "prod",
@@ -58,7 +59,7 @@ module.exports = {
       AUTH_API_URL: 'https://auth.excitem.com',
       SERVERLESS_REGION: 'us-east-1',
       AWS_SERVERLESS_STAGE: 'dev',
-      twitterAuthCallback: 'https://poll.excitem.com/api/auth/twitter/complete',
+      twitterAuthCallback: 'https://poll.excitem.com/confirm?type=twitter',
       DATABASE_URL: 'ballot-prod.chzlhqromgxp.us-east-1.rds.amazonaws.com',
       DATABASE_NAME: 'ballot_staging',
       DATABASE_USER: 'excitem',

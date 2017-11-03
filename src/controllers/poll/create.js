@@ -85,23 +85,6 @@ const insertPollSettings = (data, callback) => {
   });
 };
 
-const insertPollOption = (data, option, callback) => {
-  const questionId = data.questionId;
-  PollOption.build({
-    questionId,
-    optionText: option.text,
-    optionImage: option.optionImage,
-    userOptionId: 321, // TODO: Generalize
-    isDeleted: false,
-    order: 2,
-  }).save().then((data) => {
-    callback(null, data.dataValues.id);
-  }).catch((err) => {
-    callback(err);
-  });
-};
-
-
 const collectOptionsDataToInsert = (data) => {
   const options = [];
   let option;
@@ -111,7 +94,8 @@ const collectOptionsDataToInsert = (data) => {
     options.push({
       questionId,
       optionText: option.text,
-      optionImage: option.optionImage,
+      optionImage: option.optionImage || null,
+      TWHashtag: option.TWHashtag || null,
       userOptionId: 321, // TODO: Generalize
       isDeleted: false,
       order: 2,
