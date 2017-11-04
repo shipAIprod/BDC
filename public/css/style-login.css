@@ -709,3 +709,8 @@ button:focus {
   color: #fff;
   border-bottom-color: transparent;
 }
+
+.form-group .centered-link {
+  text-align: center;
+  display: block;
+}

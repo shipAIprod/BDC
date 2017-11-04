@@ -60,9 +60,9 @@ export function loadPlayView(req, res, next) {
     case 'login':
       return loadLoginTemplate(req, res);
     case 'forgot-password':
-      return loadForgotPasswordTeamplate(req, res);
+      return loadForgotPasswordTemplate(req, res);
     case 'reset-password':
-      return loadResetPasswordTeamplate(req, res);
+      return loadResetPasswordTemplate(req, res);
     case 'leaderboard':
       return loadLeaderboardTemplate(req, res);
     case 'static':
@@ -89,24 +89,25 @@ export function getUserVoteLink(req, res) {
   res.json({userVoteLink});
 }
 
-function loadForgotPasswordTeamplate (req, res) {
+function loadForgotPasswordTemplate (req, res) {
   req.viewModel.forgotPasswordLink = `${process.env.AWS_API_GW_CTRL_API_URL}/password/forgot`;
   req.viewModel.backgroundURI = 'static/img/fuse-bg.jpg';
   req.viewModel.logoURI = 'static/img/logo-fuse.png';
   req.viewModel.templateName = 'forgot';
   req.viewModel.endPointName = req.accountName;
 
-  res.render(req.viewModel.templateName, req.viewModel)
+  res.render(req.viewModel.templateName, req.viewModel);
 }
 
-function loadResetPasswordTeamplate (req, res) {
+function loadResetPasswordTemplate (req, res) {
   req.viewModel.resetPasswordLink = `${process.env.AWS_API_GW_CTRL_API_URL}/password/reset`;
+  req.viewModel.loginLink = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}/login`;
   req.viewModel.backgroundURI = 'static/img/fuse-bg.jpg';
   req.viewModel.logoURI = 'static/img/logo-fuse.png';
   req.viewModel.resetCode = req.query.resetCode;
   req.viewModel.templateName = 'reset';
 
-  res.render(req.viewModel.templateName, req.viewModel)
+  res.render(req.viewModel.templateName, req.viewModel);
 }
 
 function loadLoginTemplate(req, res) {
@@ -115,6 +116,7 @@ function loadLoginTemplate(req, res) {
     backgroundURI: 'static/img/fuse-bg.jpg',
     logoURI: 'static/img/logo-fuse.png',
     accountName: req.accountName,
+    forgotPasswordLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}/forgot-password`,
     authSigninLink: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/signin/facebook`,
     refreshTokenLink: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/refresh/`,
     voterInfoLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/`,
