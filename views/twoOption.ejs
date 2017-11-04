@@ -40,27 +40,7 @@
   <section class="poll">
     <!-- Bg image -->
     <div class="bg" style="background-image: url(static/img/fuse-bg.jpg)"></div>
-    <!-- Header -->
-    <div class="header play-user-name">
-      <div class="header-inner">
-        <div class="header-name">
-          <p></p>
-        </div>
-        <div class="header-score">
-          <a href="#">
-            <img src="static/img/icon-leaderboard.png" alt="Leaderbord Icon"/>
-            <span>Leaderboard</span>
-          </a>
-        </div>
-        <div class="header-logout">
-          <a href="#">
-            <img src="static/img/icon-logout.png" alt="Logout Icon"/>
-            <span>Logout</span>
-          </a>
-        </div>
-      </div>
-    </div>
-    <!-- End Header -->
+    <%- include('play/components/fuse-header') %>
     <!-- Main Content -->
     <section class="main-content main-content-withheader">
       <!-- Question -->

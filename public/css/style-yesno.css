@@ -420,11 +420,11 @@ button:focus {
   line-height: 1em;
   /* text-shadow: 3px 3px 0 #2B2367, -3px -3px 0 #2B2367, 3px -3px 0 #2B2367, -3px 3px 0 #2B2367, 0 -3px 0 #2B2367, -3px 0 0 #2B2367; */
   text-shadow:
-       3px 3px 0 #2B2367,
-     -2px -2px 0 #2B2367,
-      1px -2px 0 #2B2367,
-      -2px 1px 0 #2B2367,
-       1px 1px 0 #2B2367;
+    3px 3px 0 #2B2367,
+    -2px -2px 0 #2B2367,
+    1px -2px 0 #2B2367,
+    -2px 1px 0 #2B2367,
+    1px 1px 0 #2B2367;
 }
 
 
