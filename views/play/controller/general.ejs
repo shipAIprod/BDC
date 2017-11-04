@@ -1,8 +1,8 @@
 var initAnim = false,
     twoOptions = $('body').hasClass('two-options'),
     hasOptionDivider = $('.voting-options .option-divider').length > 0,
-    showUserVote = $('body').hasClass('user-vote');
-
+    showUserVote = $('body').hasClass('user-vote'),
+    openingAnim = false;
 
 $(document).ready(function() {
   View.init();
@@ -113,6 +113,8 @@ function preloader() {
 }
 
 function animateQuestions() {
+  if(openingAnim) return;
+  openingAnim = true;
   // Show bars one after another
   $('.vote').each(function(index) {
     var currentItem = $(this);
@@ -273,6 +275,7 @@ function putVoteOption(optionData, index) {
   }
 
   $row.attr('data-option', optionData.id);
+  $row.hasClass('vote') && openingAnim && $row.addClass('active');
 
   // Option Image
   if (typeof optionData.optionImage === 'string') {
