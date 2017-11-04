@@ -321,6 +321,29 @@ button:focus {
   text-align: center;
 }
 
+.login-empty {
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+.login-empty .login-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+.login-empty .message {
+  padding: 0 25px;
+  max-width: 400px;
+  font-size: 1.7em;
+  text-shadow: 3px 3px 0 #2B2367, -2px -2px 0 #2B2367, 1px -2px 0 #2B2367, -2px 1px 0 #2B2367, 1px 1px 0 #2B2367;
+}
+.login-empty .message h2 {
+  font-size: 1.3em;
+  line-height: 1em;
+  margin-bottom: 16px;
+}
+
 .login-header {
   padding: 12px 0;
   flex: 0 0 auto;
@@ -347,6 +370,59 @@ button:focus {
 .start .login-content {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
+}
+
+.login-anim {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  padding: 25px 0;
+}
+.preloader-1 {
+  width: 250px;
+  height: 12px;
+  display: inline-block;
+}
+
+.preloader-1 .line {
+  width: 4px;
+  height: 24px;
+  background: #fff;
+  margin: 0 1px;
+  display: inline-block;
+  animation: opacity-1 1800ms infinite ease-in-out;
+  margin: 0 4px;
+}
+
+.preloader-1 .line-1 { animation-delay: 1200ms; }
+.preloader-1 .line-2 { animation-delay: 1000ms; }
+.preloader-1 .line-3 { animation-delay: 800ms; }
+.preloader-1 .line-4 { animation-delay: 600ms; }
+.preloader-1 .line-5 { animation-delay: 400ms; }
+.preloader-1 .line-6 { animation-delay: 200ms; }
+.preloader-1 .line-7 { animation-delay: 200ms; }
+.preloader-1 .line-8 { animation-delay: 400ms; }
+.preloader-1 .line-9 { animation-delay: 600ms; }
+.preloader-1 .line-10 { animation-delay: 800ms; }
+.preloader-1 .line-11 { animation-delay: 1000ms; }
+.preloader-1 .line-12 { animation-delay: 1200ms; }
+
+
+@keyframes opacity-1 {
+  0% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  50% {
+    opacity: 0.25;
+    transform: scaleY(.3);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
 }
 
 .form {

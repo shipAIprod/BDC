@@ -2,7 +2,7 @@ import request from 'request';
 import randtoken from 'rand-token';
 import MediumToken from '../../models/medium_token';
 
-let fbId = 1;
+const facebookMediumId = 1;
 
 const FACEBOOK_APP_ID = "773563192653801";
 const FACEBOOK_APP_SECRET = "48fc5825ae71d8c7ec765bd36071b46c";
@@ -10,7 +10,7 @@ const FACEBOOK_APP_SECRET = "48fc5825ae71d8c7ec765bd36071b46c";
 let getState = (req, res) => {
   let userId = req.user.id;
 
-  MediumToken.findOrCreate({where: { userId, mediumId: fbId}})
+  MediumToken.findOrCreate({where: { userId, mediumId: facebookMediumId}})
     .then(media_tokens => {
       let now = new Date();
       let media_token = media_tokens[0];
@@ -73,7 +73,7 @@ let confirm = (req, res) => {
   let state = req.query.state;
   let now = new Date();
 
-  MediumToken.findOne({where: { userId, mediumId: fbId}})
+  MediumToken.findOne({where: { userId, mediumId: facebookMediumId}})
     .then(mediumToken => {
       if (mediumToken && mediumToken.secret && mediumToken.secret === state) {
         let url = 'https://graph.facebook.com/v2.9/oauth/access_token?';
@@ -110,7 +110,7 @@ let confirm = (req, res) => {
 
 function reset(req, res) {
   const userId = req.user.id;
-  MediumToken.update({token: ''}, {where: {userId}}).then(data => {
+  MediumToken.update({token: ''}, {where: {userId, mediumId: facebookMediumId}}).then(data => {
     if(data) {
       res.send({});
     } else {

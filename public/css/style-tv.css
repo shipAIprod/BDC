@@ -783,3 +783,28 @@ button:focus {
   width: 192px;
   height: auto;
 }
+
+.bar-cta, .question-cta .bar-cta {
+  background-color: #fff;
+  color: #2B2367;
+  margin-top: 70px;
+  margin-bottom: -50px;
+}
+
+.bar-cta .bar-inner {
+  position: static;
+  transform: none;
+}
+
+.question-cta .bar .bar-inner .bar-answer {
+  padding: 15px 25px;
+}
+
+.question-cta .bar .bar-inner p {
+  font-size: 55px;
+  text-align: center;
+}
+
+.question-cta .bar-cta .bar-inner p {
+  font-size: 78px;
+}

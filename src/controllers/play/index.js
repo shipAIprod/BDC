@@ -8,6 +8,7 @@ import model from '../model/template';
   * /:accountName/:pollId
   * /:accountName/login
   * /:accountName/leaderboard
+  * /:accountName/:pollId/message
   */
 export function checkInputParams(req, res, next) {
   if (!Number.isNaN(Number(req.params.firstParam))) {
@@ -24,9 +25,14 @@ export function checkInputParams(req, res, next) {
     } else {
       req.accountName = req.params.firstParam;
       if (!Number.isNaN(Number(req.params.secondParam))) {
-        // Next link /play/:accountName/:pollId
-        req.pollId = Number(req.params.secondParam);
-        req.playState = 'nextPoll';
+        if (req.params.thirdParam && req.params.thirdParam.toLowerCase().trim() === 'message') {
+          req.pollId = Number(req.params.secondParam);
+          req.playState = 'CTA';
+        } else {
+          // Next link /play/:accountName/:pollId
+          req.pollId = Number(req.params.secondParam);
+          req.playState = 'nextPoll';
+        }
       } else if(req.params.secondParam.toLowerCase().trim() === 'login') {
         req.playState = 'login';
       } else if(req.params.secondParam.toLowerCase().trim() === 'leaderboard') {
@@ -35,6 +41,8 @@ export function checkInputParams(req, res, next) {
         req.playState = 'forgot-password';
       } else if (req.params.secondParam.toLowerCase().trim() === 'reset-password') {
         req.playState = 'reset-password';
+      } else if(req.params.secondParam.toLowerCase().trim() === 'message') {
+        req.playState = 'CTA';
       } else {
         return res.status(404).end();
       }
@@ -70,6 +78,8 @@ export function loadPlayView(req, res, next) {
     case 'nextPoll':
     case 'dynamic':
       return loadPlayTemplate(req, res);
+    case 'CTA':
+      return loadCTATemplate(req, res);
   }
 }
 
@@ -140,6 +150,21 @@ function loadLeaderboardTemplate(req, res) {
   });
 
   res.render(req.viewModel.templateName, req.viewModel);
+}
+
+function loadCTATemplate(req, res) {
+  const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/`;
+
+  Object.assign(req.viewModel, {
+    templateName: 'CTAPlain',
+    dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}`,
+    activePollCheckLink: `${pollLinkBase}${req.accountName}/activePollId`
+  });
+
+  getPoll.getActivePollByAccount(req.accountName, (err, poll) => {
+    req.viewModel.pollInfo = JSON.stringify(poll);
+    res.render(req.viewModel.templateName, req.viewModel);
+  });
 }
 
 function getPollViewModel(poll, templateDescriptor) {

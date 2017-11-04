@@ -51,11 +51,6 @@ let createPollInMedias = (req, res, next) => {
     });
     return;
   }
-  if (req.body.sources.TW) {
-    return;
-    // create twitter post here
-  }
-
   next();
 };
 
