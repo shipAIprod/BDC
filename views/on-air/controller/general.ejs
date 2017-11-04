@@ -73,7 +73,7 @@ function putOption(optionData, index) {
   $row.find('.bar-answer .bar-animated-text').text(optionData.optionText);
 
   if (!update) {
-    $('.poll-options').append($row);
+    $('.poll-options').prepend($row);
   }
 }
 
