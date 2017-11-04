@@ -66,6 +66,8 @@ const updatePollSettings = (data, clb) => {
     WEBCorrectOptionPoints: WEB.correctOptionPoints,
     WEBResultPageText: WEB.resultPageText,
     WEBOnPollClosing: WEB.onPollClosing,
+    WEBCallToActionText: WEB.callToActionText,
+    WEBCallToActionSelectedBackground: WEB.callToActionSelectedBackground,
     scheduled: data.scheduled,
     scheduledStart: data.scheduledStart,
     scheduledStop: data.scheduledStop,

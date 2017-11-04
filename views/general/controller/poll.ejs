@@ -277,6 +277,8 @@ var Poll = (function() {
         nextLink = (pollId) ? getDynamicLink() + '/' + pollId : '';
       } else if (nextType === 'leaderboard') {
         nextLink = getDynamicLink() + '/leaderboard';
+      } else if (nextType === 'callToAction') {
+        nextLink = getDynamicLink() + '/message';
       }
     }
     return nextLink;
