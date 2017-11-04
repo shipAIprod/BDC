@@ -31,6 +31,10 @@ export function checkInputParams(req, res, next) {
         req.playState = 'login';
       } else if(req.params.secondParam.toLowerCase().trim() === 'leaderboard') {
         req.playState = 'leaderboard';
+      } else if (req.params.secondParam.toLowerCase().trim() === 'forgot-password') {
+        req.playState = 'forgot-password';
+      } else if (req.params.secondParam.toLowerCase().trim() === 'reset-password') {
+        req.playState = 'reset-password';
       } else {
         return res.status(404).end();
       }
@@ -55,6 +59,10 @@ export function loadPlayView(req, res, next) {
       return getTemplatePreviewView(req, res);
     case 'login':
       return loadLoginTemplate(req, res);
+    case 'forgot-password':
+      return loadForgotPasswordTeamplate(req, res);
+    case 'reset-password':
+      return loadResetPasswordTeamplate(req, res);
     case 'leaderboard':
       return loadLeaderboardTemplate(req, res);
     case 'static':
@@ -79,6 +87,26 @@ export function getUserVoteLink(req, res) {
     break;
   }
   res.json({userVoteLink});
+}
+
+function loadForgotPasswordTeamplate (req, res) {
+  req.viewModel.forgotPasswordLink = `${process.env.AWS_API_GW_CTRL_API_URL}/password/forgot`;
+  req.viewModel.backgroundURI = 'static/img/fuse-bg.jpg';
+  req.viewModel.logoURI = 'static/img/logo-fuse.png';
+  req.viewModel.templateName = 'forgot';
+  req.viewModel.endPointName = req.accountName;
+
+  res.render(req.viewModel.templateName, req.viewModel)
+}
+
+function loadResetPasswordTeamplate (req, res) {
+  req.viewModel.resetPasswordLink = `${process.env.AWS_API_GW_CTRL_API_URL}/password/reset`;
+  req.viewModel.backgroundURI = 'static/img/fuse-bg.jpg';
+  req.viewModel.logoURI = 'static/img/logo-fuse.png';
+  req.viewModel.resetCode = req.query.resetCode;
+  req.viewModel.templateName = 'reset';
+
+  res.render(req.viewModel.templateName, req.viewModel)
 }
 
 function loadLoginTemplate(req, res) {
