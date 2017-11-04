@@ -1,0 +1,47 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head', {GTMContainerId: 'GTM-TJCRW6Q'}); %>
+    <link rel="stylesheet" href="static/css/style-login.css">
+</head>
+
+<body>
+  <% var containerIds = ['TJCRW6Q', 'KDFKF87'];
+    for (var i in containerIds) { %>
+    <noscript>
+      <iframe src="https://www.googletagmanager.com/ns.html?id=<%= containerIds[i] %>" height="0" width="0" style="display:none;visibility:hidden">
+      </iframe>
+    </noscript>
+    <% } %>
+      <section class="poll">
+        <div class="bg" style="background-image: url(static/img/fuse-bg.jpg)"></div>
+        <section class="login login-empty">
+          <div class="login-header">
+          </div>
+          <div class="message">
+            <p></p>
+          </div>
+          <div class="login-anim">
+            <div class="preloader-1">
+              <span class="line line-1"></span>
+              <span class="line line-2"></span>
+              <span class="line line-3"></span>
+              <span class="line line-4"></span>
+              <span class="line line-5"></span>
+              <span class="line line-6"></span>
+              <span class="line line-7"></span>
+              <span class="line line-8"></span>
+              <span class="line line-9"></span>
+              <span class="line line-10"></span>
+              <span class="line line-11"></span>
+              <span class="line line-12"></span>
+            </div>
+          </div>
+        </section>
+      </section>
+      <%- include('play/base'); %>
+      <%- include('play/controller/CTA'); %>
+</body>
+
+</html>

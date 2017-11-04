@@ -27,7 +27,7 @@ export function checkInputParams(req, res, next) {
       if (!Number.isNaN(Number(req.params.secondParam))) {
         if (req.params.thirdParam && req.params.thirdParam.toLowerCase().trim() === 'message') {
           req.pollId = Number(req.params.secondParam);
-          req.playState = 'filler';
+          req.playState = 'CTA';
         } else {
           // Next link /play/:accountName/:pollId
           req.pollId = Number(req.params.secondParam);
@@ -38,7 +38,7 @@ export function checkInputParams(req, res, next) {
       } else if(req.params.secondParam.toLowerCase().trim() === 'leaderboard') {
         req.playState = 'leaderboard';
       } else if(req.params.secondParam.toLowerCase().trim() === 'message') {
-        req.playState = 'filler';
+        req.playState = 'CTA';
       } else {
         return res.status(404).end();
       }
@@ -70,8 +70,8 @@ export function loadPlayView(req, res, next) {
     case 'nextPoll':
     case 'dynamic':
       return loadPlayTemplate(req, res);
-    case 'filler':
-      return loadFillerTemplate(req, res);
+    case 'CTA':
+      return loadCTATemplate(req, res);
   }
 }
 
@@ -122,11 +122,11 @@ function loadLeaderboardTemplate(req, res) {
   res.render(req.viewModel.templateName, req.viewModel);
 }
 
-function loadFillerTemplate(req, res) {
+function loadCTATemplate(req, res) {
   const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/`;
 
   Object.assign(req.viewModel, {
-    templateName: 'filler',
+    templateName: 'CTAPlain',
     dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}`,
     activePollCheckLink: `${pollLinkBase}${req.accountName}/activePollId`
   });

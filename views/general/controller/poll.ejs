@@ -105,7 +105,7 @@ var Poll = (function() {
   }
 
   function activePollChanged(cb) {
-    if(!activePollCheckLink || ['nextPoll', 'leaderboard'].indexOf(viewType) === -1) return cb(true);
+    if(!activePollCheckLink || ['nextPoll', 'leaderboard', 'CTA'].indexOf(viewType) === -1) return cb(true);
     $.get(activePollCheckLink)
     .done(function(pollId) {
       var hasActivePollChanged = false;
@@ -260,9 +260,21 @@ var Poll = (function() {
   }
 
   function backgroundURI() {
-    if(hasSettings() && pollInfo.poll_setting.WEBBackgroundURI &&
-       pollInfo.poll_setting.WEBBackgroundURI !== 'none') {
-      return pollInfo.poll_setting.WEBBackgroundURI;
+    var key = 'WEBBackgroundURI';
+    if(viewType === 'CTA') {
+      key = 'WEBCallToActionSelectedBackground';
+    }
+    if(hasSettings() && pollInfo.poll_setting[key] &&
+       pollInfo.poll_setting[key] !== 'none') {
+      return pollInfo.poll_setting[key];
+    } else {
+      return "";
+    }
+  }
+
+  function getCTAMessage() {
+    if(hasSettings() && typeof pollInfo.poll_setting.WEBCallToActionText === 'string') {
+      return pollInfo.poll_setting.WEBCallToActionText;
     } else {
       return "";
     }
@@ -326,6 +338,7 @@ var Poll = (function() {
     onClosing: onClosing,
     resultsPageText: resultsPageText,
     backgroundURI: backgroundURI,
+    getCTAMessage: getCTAMessage,
     resultsEnabled: resultsEnabled,
     getNextLink: getNextLink,
     getRankings: getRankings,

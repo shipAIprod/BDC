@@ -1,0 +1,24 @@
+<script type="text/javascript">
+  var CTAMessage = (function() {
+
+    $('body').addClass('start');
+
+    setInterval(function() {
+      populateCTA();
+      routeToActivePoll();
+    }, 1500);
+
+    function populateCTA() {
+      View.setBackground();
+      $('.poll .message p').text(Poll.getCTAMessage());
+    }
+
+    function routeToActivePoll() {
+      Poll.activePollChanged(function(err, hasChanged) {
+        if(err || !hasChanged) return;
+        window.location.href = Poll.getActiveLink();
+      });
+    }
+
+  })();
+</script>
