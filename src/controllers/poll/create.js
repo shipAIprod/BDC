@@ -75,6 +75,8 @@ const insertPollSettings = (data, callback) => {
     WEBCorrectOptionPoints: WEB.correctOptionPoints,
     WEBResultPageText: WEB.resultPageText,
     WEBOnPollClosing: WEB.onPollClosing,
+    WEBCallToActionText: WEB.callToActionText,
+    WEBCallToActionSelectedBackground: WEB.callToActionSelectedBackground,
   })
   .save()
   .then(() => {

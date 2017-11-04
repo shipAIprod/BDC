@@ -1,0 +1,29 @@
+<section class="thankyou-end">
+  <div class="thankyou-inner">
+    <div class="thankyou-message">
+      <img class="picto" src="static/img/icon-checkmark-large.png" alt="Complete">
+      <h5>Thank You!</h5>
+      <p>Thanks for casting your vote. Stay tuned for more!</p>
+      <!--<a href="#" class="btn btn-wide btn-primary">Return to poll</a>-->
+    </div>
+  </div>
+</section>
+<script src="static/js/fastclick.js"></script>
+<script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+<script src="static/js/bootstrap.min.js"></script>
+<!--<script src="//www.google.com/recaptcha/api.js"></script>-->
+<script src="static/js/jquery.DEPreLoad.js"></script>
+<script src="static/js/jquery.easing.1.3.js"></script>
+<script src="static/js/iframeResizer.contentWindow.min.js"></script>
+<script src="static/js/prefixfree.min.js"></script>
+<script src="static/js/jquery.animateNumber.min.js"></script>
+
+<script type="text/javascript">
+    var logo = false,
+        staticContentLink = '<%- staticContentLink %>',
+        assetsLink = '<%- assetsLink %>',
+        accountName = '<%- accountName %>',
+        captchaEnabled  = <%- captchaEnabled %>;
+  <%- include('controller/view'); %>
+  <%- include('../general/controller/poll'); %>
+</script>
