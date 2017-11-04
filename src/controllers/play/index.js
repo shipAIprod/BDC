@@ -37,6 +37,10 @@ export function checkInputParams(req, res, next) {
         req.playState = 'login';
       } else if(req.params.secondParam.toLowerCase().trim() === 'leaderboard') {
         req.playState = 'leaderboard';
+      } else if (req.params.secondParam.toLowerCase().trim() === 'forgot-password') {
+        req.playState = 'forgot-password';
+      } else if (req.params.secondParam.toLowerCase().trim() === 'reset-password') {
+        req.playState = 'reset-password';
       } else if(req.params.secondParam.toLowerCase().trim() === 'message') {
         req.playState = 'CTA';
       } else {
@@ -63,6 +67,10 @@ export function loadPlayView(req, res, next) {
       return getTemplatePreviewView(req, res);
     case 'login':
       return loadLoginTemplate(req, res);
+    case 'forgot-password':
+      return loadForgotPasswordTemplate(req, res);
+    case 'reset-password':
+      return loadResetPasswordTemplate(req, res);
     case 'leaderboard':
       return loadLeaderboardTemplate(req, res);
     case 'static':
@@ -91,12 +99,34 @@ export function getUserVoteLink(req, res) {
   res.json({userVoteLink});
 }
 
+function loadForgotPasswordTemplate (req, res) {
+  req.viewModel.forgotPasswordLink = `${process.env.AWS_API_GW_CTRL_API_URL}/password/forgot`;
+  req.viewModel.backgroundURI = 'static/img/fuse-bg.jpg';
+  req.viewModel.logoURI = 'static/img/logo-fuse.png';
+  req.viewModel.templateName = 'forgot';
+  req.viewModel.endPointName = req.accountName;
+
+  res.render(req.viewModel.templateName, req.viewModel);
+}
+
+function loadResetPasswordTemplate (req, res) {
+  req.viewModel.resetPasswordLink = `${process.env.AWS_API_GW_CTRL_API_URL}/password/reset`;
+  req.viewModel.loginLink = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}/login`;
+  req.viewModel.backgroundURI = 'static/img/fuse-bg.jpg';
+  req.viewModel.logoURI = 'static/img/logo-fuse.png';
+  req.viewModel.resetCode = req.query.resetCode;
+  req.viewModel.templateName = 'reset';
+
+  res.render(req.viewModel.templateName, req.viewModel);
+}
+
 function loadLoginTemplate(req, res) {
   Object.assign(req.viewModel, {
     templateName: 'login',
     backgroundURI: 'static/img/fuse-bg.jpg',
     logoURI: 'static/img/logo-fuse.png',
     accountName: req.accountName,
+    forgotPasswordLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}/forgot-password`,
     authSigninLink: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/signin/facebook`,
     refreshTokenLink: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/refresh/`,
     voterInfoLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/`,
