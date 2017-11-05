@@ -1368,7 +1368,37 @@ button:focus {
     visibility: visible;
     opacity: 1;
   }
+
+  .bars .result-item--selected:after {
+    content: "";
+    background-image: url("../img/icon-checkmark-brand.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 60% auto;
+    position: absolute;
+    top: -8%;
+    left: 50%;
+    width: 38px;
+    height: 38px;
+    transform: translateX(-50%);
+    text-align: center;
+    margin: 0;
+    border-radius: 50%;
+    background-color: #fff;
+    display: inline-block;
+    z-index: 5;
+  }
+
+  .bars .result-item--selected:after {
+    top: -7%;
+    width: 50px;
+    height: 50px;
+  }
 }
 
 
 @media screen and (min-width: 845px) {}
+
+.bars .result-item--selected {
+  position: relative;
+}
