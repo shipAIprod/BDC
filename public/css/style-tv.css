@@ -808,3 +808,7 @@ button:focus {
 .question-cta .bar-cta .bar-inner p {
   font-size: 78px;
 }
+
+video {
+  display: block;
+}
