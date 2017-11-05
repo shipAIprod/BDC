@@ -784,9 +784,19 @@ button:focus {
   height: auto;
 }
 
+.question-cta .header-question .heading {
+  font-size: 4.2em;
+  margin-bottom: 25px;
+  max-width: 96%;
+}
+.question-cta .bars {
+  max-width: 1060px;
+}
+
 .bar-cta, .question-cta .bar-cta {
   background-color: #fff;
   color: #2B2367;
+  margin: 0 -80px;
   margin-top: 70px;
   margin-bottom: -50px;
 }
@@ -807,6 +817,36 @@ button:focus {
 
 .question-cta .bar-cta .bar-inner p {
   font-size: 58px;
+}
+
+.bars {
+  max-width: 1250px;
+  margin: 0 auto;
+}
+
+.bar > img {
+  width: 100%;
+  height: auto;
+}
+
+.question-cta .bar {
+  margin-bottom: -18px;
+}
+
+.question-cta .bar > img {
+  transform: scaleY(.96);
+}
+
+.bar-cta .bar-inner .bar-answer {
+  padding: 17px 65px;
+}
+.bar-cta .bar-inner p {
+  font-size: 3.8em;
+  line-height: 1em;
+}
+
+.question-cta .logo-fuse {
+  margin-top: -10px;
 }
 
 video {
