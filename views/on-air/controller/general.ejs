@@ -1,5 +1,6 @@
 var getResults = $('body').hasClass('update-results'),
-    showCorrectAnswer = $('body').hasClass('correct-answer');
+    showCorrectAnswer = $('body').hasClass('correct-answer'),
+    initAnim = false;
 
 $(document).ready(function() {
   if (!Poll.hasActiveLink()) return;
@@ -16,6 +17,7 @@ $(document).ready(function() {
 
 function animateOptions() {
   // Show bars one after another
+  initAnim = true;
   $('.poll-options .bar').each(function(index) {
     var currentItem = $(this);
     setTimeout(function() {
@@ -44,8 +46,15 @@ function animatePercentages() {
 }
 
 function refreshPoll() {
+  if (Poll.diff()) {
+    init();
+  }
   putPollContent();
   getResults && updateVotes();
+}
+
+function init() {
+  $('.poll-options .poll-item').remove();
 }
 
 function putPollContent() {
@@ -69,6 +78,7 @@ function putOption(optionData, index) {
     update = true;
   }
 
+  initAnim && $row.addClass('active');
   $row.attr('data-option', optionData.id);
   $row.find('.bar-answer .bar-animated-text').text(optionData.optionText);
 
