@@ -291,7 +291,9 @@ button:focus {
   transform: scale3d(1, 1, 1);
 }
 
-
+.poll .bg.terms {
+  opacity: 1;
+}
 
 .header {
   text-align: center;

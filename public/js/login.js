@@ -215,6 +215,11 @@ $(document).ready(function($) {
     });
   });
 
+  $('.btn-terms').on('click', function(e) {
+    e.preventDefault();
+    window.location.href = window.location.origin + window.location.pathname.replace('login', 'terms');
+  });
+
   $('.btn-backtologin').on('click', function(e) {
     e.preventDefault();
 
