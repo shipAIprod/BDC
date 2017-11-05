@@ -98,28 +98,28 @@ function preloader() {
             $('.play-user-name p').html('Welcome, ' + voterName + '. ' + '<strong>' + voterScore + ' </strong>');
             $('.play-user-name').show();
           }
-          if (!Poll.isActive()) {
-            $('body').removeClass('start').addClass('show-results voting-disabled');
-            var question = Poll.getFirstQuestion();
-            if (question.length) {
-              $('.question p').text(question).show();
-            }
-          } else {
-            init();
-            $('.results-section .head .question p').hide();
-            $('body').removeClass('show-results voting-disabled').addClass('start');
-          }
-
-          setTimeout(function() {
-            $('body').addClass('delayedstart');
-            if (!Poll.hasActiveLink()) {
-              preview();
-            }
-            if ($('.vote').length) {
-              animateQuestions();
-            }
-          }, 500);
         });
+        if (!Poll.isActive()) {
+          $('body').removeClass('start').addClass('show-results voting-disabled');
+          var question = Poll.getFirstQuestion();
+          if (question.length) {
+            $('.question p').text(question).show();
+          }
+        } else {
+          init();
+          $('.results-section .head .question p').hide();
+          $('body').removeClass('show-results voting-disabled').addClass('start');
+        }
+
+        setTimeout(function() {
+          $('body').addClass('delayedstart');
+          if (!Poll.hasActiveLink()) {
+            preview();
+          }
+          if ($('.vote').length) {
+            animateQuestions();
+          }
+        }, 500);
       });
     }
   });
