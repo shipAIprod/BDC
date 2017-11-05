@@ -256,6 +256,7 @@ button:focus {
   top: 0;
   width: 100%;
   height: 100%;
+  overflow: scroll;
 }
 
 .poll .bg {
@@ -416,7 +417,7 @@ button:focus {
 }
 
 .login-header .logo {
-  width: 80px;
+  width: 250px;
   height: auto;
 }
 
@@ -1212,7 +1213,7 @@ button:focus {
 
 @media screen and (max-width: 767px) and (orientation: landscape) {
   .login-header .logo {
-    width: 65px;
+    width: 100px;
   }
   .login-anim {
     padding: 5px 0;
@@ -1265,9 +1266,9 @@ input {
 }
 
 @media only screen and (max-width: 360px) {
-  .poll {
+  /*.poll {
     overflow: scroll;
-  }
+  }*/
 }
 
 @media screen and (min-width: 845px) {}

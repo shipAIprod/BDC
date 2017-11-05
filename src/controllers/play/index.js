@@ -1,5 +1,6 @@
 import getPoll from '../poll/getPoll';
 import model from '../model/template';
+import customTemplates from '../../config/templates/custom';
 
 /**
   * Supported Routes:
@@ -41,8 +42,10 @@ export function checkInputParams(req, res, next) {
         req.playState = 'forgot-password';
       } else if (req.params.secondParam.toLowerCase().trim() === 'reset-password') {
         req.playState = 'reset-password';
-      } else if(req.params.secondParam.toLowerCase().trim() === 'message') {
-        req.playState = 'CTA';
+      } else if (typeof customTemplates.play[req.accountName] === 'object' &&
+                 typeof customTemplates.play[req.accountName][req.params.secondParam] === 'string') {
+        req.playState = 'custom';
+        req.templateName = customTemplates.play[req.accountName][req.params.secondParam];
       } else {
         return res.status(404).end();
       }
@@ -80,6 +83,8 @@ export function loadPlayView(req, res, next) {
       return loadPlayTemplate(req, res);
     case 'CTA':
       return loadCTATemplate(req, res);
+    case 'custom':
+      return loadCustomTemplate(req, res);
   }
 }
 
@@ -124,7 +129,7 @@ function loadLoginTemplate(req, res) {
   Object.assign(req.viewModel, {
     templateName: 'login',
     backgroundURI: 'static/img/fuse-bg.jpg',
-    logoURI: 'static/img/logo-fuse.png',
+    logoURI: 'static/img/logo-trivial-takedown.png',
     accountName: req.accountName,
     forgotPasswordLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}/forgot-password`,
     authSigninLink: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/signin/facebook`,
@@ -161,9 +166,15 @@ function loadCTATemplate(req, res) {
     activePollCheckLink: `${pollLinkBase}${req.accountName}/activePollId`
   });
 
-  getPoll.getActivePollByAccount(req.accountName, (err, poll) => {
+  getPoll.getPollByPollId(req.pollId, (err, poll) => {
     req.viewModel.pollInfo = JSON.stringify(poll);
     res.render(req.viewModel.templateName, req.viewModel);
+  });
+}
+
+function loadCustomTemplate(req, res) {
+  res.render(`custom/${req.templateName}`, {
+    basePath: process.env.API_ROOT
   });
 }
 
