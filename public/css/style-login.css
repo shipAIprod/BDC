@@ -67,9 +67,6 @@ button:focus {
   text-decoration: none;
 }
 
-
-
-
 /* Buttons */
 
 .btn {
@@ -233,9 +230,6 @@ button:focus {
   margin-right: 0;
 }
 
-
-
-
 /* Poll */
 
 .poll {
@@ -249,7 +243,7 @@ button:focus {
 .poll .bg {
   background-repeat: no-repeat;
   background-size: cover;
-  position: absolute;
+  position: fixed;
   left: 0;
   top: 0;
   width: 140%;
@@ -670,7 +664,11 @@ button:focus {
 @media screen and (max-width: 600px) and (orientation: landscape) {}
 
 
-@media only screen and (max-width: 360px) {}
+@media only screen and (max-width: 360px) {
+  .poll {
+    overflow: scroll;
+  }
+}
 
 
 
