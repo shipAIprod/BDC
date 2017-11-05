@@ -41,7 +41,10 @@
             <div class="distancer"></div>
             <a href="#" class="btn btn-outline btn-block btn-skip">Skip Registration</a>
             <div class="disclaimer">
-              <p>By signing up, you agree to our <a href="#" class="btn-formtext">Terms &amp; Privacy Policy</a>.</p>
+              <p>By signing up, you agree to our
+                <a href="<%- dynamicLink %>/terms" class="btn-formtext btn-terms">Terms</a> &amp;
+                <a href="https://www.fuse.tv/privacy-policy" class="btn-formtext">Privacy Policy</a>.
+              </p>
             </div>
           </div>
           <div class="form-email">
@@ -96,6 +99,7 @@
         voterSignUp = '<%- voterSignUp %>',
         voterSignIn = '<%- voterSignIn %>',
         accountName = '<%- accountName %>';
+        dynamicLink = '<%- dynamicLink %>';
   </script>
   <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
   <script src="static/js/bootstrap.min.js"></script>
