@@ -142,6 +142,7 @@ function loadLoginTemplate(req, res) {
     voterInfoLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/`,
     voterSignUp: `${process.env.AWS_API_GW_CTRL_API_URL}/user/signup`,
     voterSignIn: `${process.env.AWS_API_GW_CTRL_API_URL}/user/signin`,
+    dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}`,
   });
 
   res.render(req.viewModel.templateName, req.viewModel);
