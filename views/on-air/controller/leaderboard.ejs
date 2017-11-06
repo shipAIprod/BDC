@@ -30,6 +30,7 @@ var Leaderboard = (function() {
   function refreshRankings(cb) {
     Poll.getRankings(function(err, data) {
       if(err || data.errorMessage) return;
+      $('.rankings').empty();
       if(!data || !data.length) {
         putRank({
           voterId: 0,
@@ -39,7 +40,6 @@ var Leaderboard = (function() {
         });
       } else {
         // Remove placeholder
-        $('.rankings').empty();
         var numUsers = data.length;
         for (var i = 0; i < numUsers; ++i) {
           putRank(data[i], i + 1);
@@ -57,7 +57,6 @@ var Leaderboard = (function() {
     index = index || 0;
     var $row = $('.templates .user-rank').clone();
 
-    voter.voterId === 0 && $('.rankings .user-rank:not([data-id="0"])').remove();
     initAnim && $row.addClass('active');
     $row.attr('data-id', voter.voterId);
     $row.find('.bar-name .bar-animated-text').text(voter.name);
