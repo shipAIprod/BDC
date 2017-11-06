@@ -3,19 +3,19 @@ import moment from 'moment';
 
 export function setTemplateSchedule(req, res) {
   if (!req.body ||
-      typeof req.body.schedule !== 'string' ||
-      !req.body.schedule ||
       typeof req.body.templateTitle !== 'string' ||
       !req.body.templateTitle ||
-      !moment(req.body.schedule).isValid()) {
+      !req.body.templateList || !req.body.templateList.length
+    ) {
     return res.status(404).end();
   }
   controller.setSchedule({
     userId: req.user.id,
     templateTitle: req.body.templateTitle,
-    showingDateTime: req.body.schedule
+    templateList: req.body.templateList
   }, (err) => {
     if(err) {
+      console.log('Failed to setSchedule', err);
       return res.status(404).end();
     }
     res.status(200).end();
