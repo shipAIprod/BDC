@@ -291,8 +291,12 @@ button:focus {
   transform: scale3d(1, 1, 1);
 }
 
-.poll .bg.terms, .poll .bg.forgot-password  {
+.poll .bg.terms, .poll.forgot-password .bg  {
   opacity: 1;
+}
+
+.poll.forgot-password .login-content {
+  opacity: 1
 }
 
 .header {
