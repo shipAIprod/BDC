@@ -5,15 +5,15 @@ export function setTemplateSchedule(req, res) {
   if (!req.body ||
       typeof req.body.templateTitle !== 'string' ||
       !req.body.templateTitle ||
-      !req.body.listToBeAdded
+      !req.body.templateList
     ) {
     return res.status(404).end();
   }
-  if (req.body.listToBeAdded && req.body.listToBeAdded.length) {
+  if (req.body.templateList && req.body.templateList.length) {
     controller.setSchedule({
       userId: req.user.id,
       templateTitle: req.body.templateTitle,
-      templateList: req.body.listToBeAdded
+      templateList: req.body.templateList
     }, (err) => {
       if(err) {
         console.log('Failed to setSchedule', err);
