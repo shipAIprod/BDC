@@ -39,7 +39,7 @@ var Leaderboard = (function() {
         });
       } else {
         // Remove placeholder
-        $('.user-rank[data-id="0"]').remove();
+        $('.rankings').empty();
         var numUsers = data.length;
         for (var i = 0; i < numUsers; ++i) {
           putRank(data[i], i + 1);
@@ -55,15 +55,7 @@ var Leaderboard = (function() {
 
   function putRank(voter, index) {
     index = index || 0;
-    var $row = {},
-      update = false;
-
-    if (!$('.user-rank[data-id="' + voter.voterId + '"]').length) {
-      $row = $('.templates .user-rank').clone();
-    } else {
-      $row = $('.user-rank[data-id="' + voter.voterId + '"]');
-      update = true;
-    }
+    var $row = $('.templates .user-rank').clone();
 
     voter.voterId === 0 && $('.rankings .user-rank:not([data-id="0"])').remove();
     initAnim && $row.addClass('active');
@@ -71,12 +63,12 @@ var Leaderboard = (function() {
     $row.find('.bar-name .bar-animated-text').text(voter.name);
     $row.find('.bar-score .bar-animated-text').text(voter.points);
 
-    if(!index) {
+    if (!index) {
       $row.addClass('bar-highlight active');
-      if(voter.voterId !== 0) {
+      if (voter.voterId !== 0) {
         $row.find('img').attr('src', 'static/img/bar-bg-alt-highlight.png');
       }
-      if(voter.rank.length > 3) {
+      if (voter.rank.length > 3) {
         $row.find('.bar-position').css({'padding-right': 0});
       }
       $row.find('.bar-position p').text(voter.rank);
@@ -85,14 +77,12 @@ var Leaderboard = (function() {
       $row.find('.bar-position p').text(index);
     }
 
-    if(voter.voterId === 0) {
+    if (voter.voterId === 0) {
       $row.find('.bar-position').remove();
       $row.find('.bar-score').remove();
     }
 
-    if (!update) {
-      $('.rankings').append($row);
-    }
+    $('.rankings').append($row);
   }
 
   function refreshView() {
