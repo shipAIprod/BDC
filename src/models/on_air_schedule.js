@@ -3,14 +3,17 @@ import database from '../lib/database.js';
 import Template from './template';
 
 let OnAirSchedule = database.define('on_air_schedule', {
+  id: {
+    type: Sequelize.INTEGER,
+    autoIncrement: true,
+    primaryKey: true,
+  },
   userId: {
     type: Sequelize.INTEGER,
-    primaryKey: true,
     autoIncrement: false
   },
   templateId: {
     type: Sequelize.INTEGER,
-    primaryKey: true,
     autoIncrement: false
   },
   showingDateTime: Sequelize.DATE

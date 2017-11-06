@@ -3,6 +3,7 @@ import getPoll from '../poll/getPoll';
 import model from '../model/template';
 import OnAirSchedule from '../../models/on_air_schedule';
 import Template from '../../models/template';
+import moment from 'moment';
 
 export function checkTemplateOwnership({userId, templateTitle}, cb) {
   userController.isUserTemplate(userId, templateTitle, (response) => {
@@ -88,16 +89,35 @@ function getTemplateIdByTitle(templateTitle, cb) {
   });
 }
 
-export function setSchedule({userId, templateTitle, showingDateTime}, cb) {
+// export function removeFromSchedule(listToBeDeleted, callback) {
+//   OnAirSchedule.destroy({
+//     where: {id: listToBeDeleted }
+//   })
+//     .then((done) => {
+//     typeof callback === 'function' && callback();
+//   }).catch((err) => {
+//     typeof callback === 'function' && callback(err);
+//   });
+// }
+
+export function setSchedule({userId, templateTitle, listToBeAdded}, cb) {
   getTemplateIdByTitle(templateTitle, (err, templateId) => {
     if(err) {
       return cb(true);
     }
-    OnAirSchedule.upsert({
-      userId,
-      showingDateTime,
-      templateId,
-    })
+
+    const schedules = [];
+    for (let i = 0; i< listToBeAdded.length; i++) {
+      if (!listToBeAdded[i].OAScheduleDate || !moment(listToBeAdded[i].OAScheduleDate).isValid()) {
+        return cb(true);
+      }
+      schedules.push({
+        userId,
+        showingDateTime: listToBeAdded[i].OAScheduleDate,
+        templateId,
+      });
+    }
+    OnAirSchedule.bulkCreate(schedules)
     .then(() => {
       cb(null);
     })
@@ -108,8 +128,8 @@ export function setSchedule({userId, templateTitle, showingDateTime}, cb) {
 }
 
 export function getSchedule(userId, templateTitle, cb) {
-  OnAirSchedule.findOne({
-    attributes: ['showingDateTime'],
+  OnAirSchedule.findAll({
+    attributes: ['id', 'showingDateTime'],
     where: {
       userId
     },
@@ -121,10 +141,10 @@ export function getSchedule(userId, templateTitle, cb) {
     }
   })
   .then((data) => {
-    if(!data || !data.showingDateTime) {
+    if(!data || !data.length) {
       return cb(true);
     }
-    cb(null, data.showingDateTime);
+    cb(null, data);
   })
   .catch((err) => {
     cb(err);

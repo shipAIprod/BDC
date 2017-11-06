@@ -3,23 +3,33 @@ import moment from 'moment';
 
 export function setTemplateSchedule(req, res) {
   if (!req.body ||
-      typeof req.body.schedule !== 'string' ||
-      !req.body.schedule ||
       typeof req.body.templateTitle !== 'string' ||
       !req.body.templateTitle ||
-      !moment(req.body.schedule).isValid()) {
+      !req.body.listToBeAdded
+    ) {
     return res.status(404).end();
   }
-  controller.setSchedule({
-    userId: req.user.id,
-    templateTitle: req.body.templateTitle,
-    showingDateTime: req.body.schedule
-  }, (err) => {
-    if(err) {
-      return res.status(404).end();
-    }
-    res.status(200).end();
-  });
+  if (req.body.listToBeAdded && req.body.listToBeAdded.length) {
+    controller.setSchedule({
+      userId: req.user.id,
+      templateTitle: req.body.templateTitle,
+      listToBeAdded: req.body.listToBeAdded
+    }, (err) => {
+      if(err) {
+        return res.status(404).end();
+      }
+      res.status(200).end();
+    });
+  }
+  
+  // if (req.body.listToBeDeleted && req.body.listToBeDeleted.length) {
+  //   controller.removeFromSchedule(req.body.listToBeDeleted, (err) => {
+  //     if(err) {
+  //       return res.status(404).end();
+  //     }
+  //     res.status(200).end();
+  //   });
+  // }
 }
 
 export function getTemplateSchedule(req, res) {
