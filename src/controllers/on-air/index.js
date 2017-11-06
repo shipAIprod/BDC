@@ -29,7 +29,7 @@ export function getActiveOATemplate(userId, cb) {
     include: Template,
   })
   .then((data) => {
-    let templateTitle = 'instructionsQuestionOnlyOA';
+    let templateTitle = 'instructionsListOA';
     if (data && data.template && data.template.title) {
       templateTitle = data.template.title;
     }
