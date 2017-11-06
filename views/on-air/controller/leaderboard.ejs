@@ -7,6 +7,10 @@ var Leaderboard = (function() {
     animateRows(refreshView);
   });
 
+  setInterval(function() {
+    routeToActivePoll();
+  }, 1500);
+
   function animateRows(cb) {
     if(initAnim) return;
     var $options = $('.rankings .user-rank');
@@ -93,7 +97,6 @@ var Leaderboard = (function() {
   function refreshView() {
     pollers.push(setInterval(function() {
       refreshRankings();
-      routeToActivePoll();
     }, 2500));
   }
 
