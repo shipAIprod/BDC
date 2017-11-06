@@ -28,7 +28,7 @@ const putTwitterHashtags = (data, callback) => {
     executions.push((cb) => {
       batchWriteIntoDDB({
         RequestItems: {
-          'active-twitter-polls': options.slice(i, 25)
+          'active-twitter-polls': options.slice(i, i + 25)
         }
       }, (err) => {
         if(err) {
