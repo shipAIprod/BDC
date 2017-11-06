@@ -4,6 +4,7 @@ import model from '../model/template';
 import OnAirSchedule from '../../models/on_air_schedule';
 import Template from '../../models/template';
 import moment from 'moment';
+import database from '../../lib/database';
 
 export function checkTemplateOwnership({userId, templateTitle}, cb) {
   userController.isUserTemplate(userId, templateTitle, (response) => {
@@ -89,36 +90,37 @@ function getTemplateIdByTitle(templateTitle, cb) {
   });
 }
 
-// export function removeFromSchedule(listToBeDeleted, callback) {
-//   OnAirSchedule.destroy({
-//     where: {id: listToBeDeleted }
-//   })
-//     .then((done) => {
-//     typeof callback === 'function' && callback();
-//   }).catch((err) => {
-//     typeof callback === 'function' && callback(err);
-//   });
-// }
-
-export function setSchedule({userId, templateTitle, listToBeAdded}, cb) {
+export function setSchedule({userId, templateTitle, templateList}, cb) {
   getTemplateIdByTitle(templateTitle, (err, templateId) => {
     if(err) {
       return cb(true);
     }
 
     const schedules = [];
-    for (let i = 0; i< listToBeAdded.length; i++) {
-      if (!listToBeAdded[i].OAScheduleDate || !moment(listToBeAdded[i].OAScheduleDate).isValid()) {
+    for (let i = 0; i< templateList.length; i++) {
+      if (!templateList[i].OAScheduleDate || !moment(templateList[i].OAScheduleDate).isValid()) {
         return cb(true);
       }
       schedules.push({
         userId,
-        showingDateTime: listToBeAdded[i].OAScheduleDate,
+        showingDateTime: templateList[i].OAScheduleDate,
         templateId,
       });
     }
-    OnAirSchedule.bulkCreate(schedules)
-    .then(() => {
+
+    return database.transaction((transaction) => {
+      return OnAirSchedule.destroy({
+        where: {
+          userId,
+          templateId
+        },
+        transaction
+      })
+      .then(() => {
+        return OnAirSchedule.bulkCreate(schedules, {transaction});
+      });
+    })
+    .then((result) => {
       cb(null);
     })
     .catch((err) => {

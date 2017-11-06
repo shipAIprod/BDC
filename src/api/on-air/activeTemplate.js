@@ -13,23 +13,15 @@ export function setTemplateSchedule(req, res) {
     controller.setSchedule({
       userId: req.user.id,
       templateTitle: req.body.templateTitle,
-      listToBeAdded: req.body.listToBeAdded
+      templateList: req.body.listToBeAdded
     }, (err) => {
       if(err) {
+        console.log('Failed to setSchedule', err);
         return res.status(404).end();
       }
       res.status(200).end();
     });
   }
-  
-  // if (req.body.listToBeDeleted && req.body.listToBeDeleted.length) {
-  //   controller.removeFromSchedule(req.body.listToBeDeleted, (err) => {
-  //     if(err) {
-  //       return res.status(404).end();
-  //     }
-  //     res.status(200).end();
-  //   });
-  // }
 }
 
 export function getTemplateSchedule(req, res) {
