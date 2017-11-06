@@ -51,7 +51,7 @@ var Leaderboard = (function() {
         Poll.getVoterInfo(function(err, data) {
           var $userRow = $('<div/>'),
               userRowContent = '';
-          if (!err) {
+          if (!err && isNaN(parseInt(data.rank))) {
             putRank(data, $userRow);
             userRowContent = $userRow.html();
           }
