@@ -5,23 +5,21 @@ export function setTemplateSchedule(req, res) {
   if (!req.body ||
       typeof req.body.templateTitle !== 'string' ||
       !req.body.templateTitle ||
-      !req.body.templateList
+      !req.body.templateList || !req.body.templateList.length
     ) {
     return res.status(404).end();
   }
-  if (req.body.templateList && req.body.templateList.length) {
-    controller.setSchedule({
-      userId: req.user.id,
-      templateTitle: req.body.templateTitle,
-      templateList: req.body.templateList
-    }, (err) => {
-      if(err) {
-        console.log('Failed to setSchedule', err);
-        return res.status(404).end();
-      }
-      res.status(200).end();
-    });
-  }
+  controller.setSchedule({
+    userId: req.user.id,
+    templateTitle: req.body.templateTitle,
+    templateList: req.body.templateList
+  }, (err) => {
+    if(err) {
+      console.log('Failed to setSchedule', err);
+      return res.status(404).end();
+    }
+    res.status(200).end();
+  });
 }
 
 export function getTemplateSchedule(req, res) {
