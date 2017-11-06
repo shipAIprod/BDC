@@ -269,6 +269,21 @@ $(document).ready(function($) {
 
   });
 
+  $('.btn-terms').on('click', function(e) {
+    e.preventDefault();
+    openUrlInNewTab($(this).attr("href"));
+  });
+
+  $('.btn-privacy-policy').on('click', function(e) {
+    e.preventDefault();
+    openUrlInNewTab($(this).attr("href"));
+  });
+
+  function openUrlInNewTab(url) {
+    var win = window.open(url, '_blank');
+    win.focus();
+  }
+
   let queryString = window.location.search;
   let queryParameters = queryStringToJSON(queryString);
 
