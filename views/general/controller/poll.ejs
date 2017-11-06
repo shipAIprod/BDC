@@ -130,7 +130,8 @@ var Poll = (function() {
        !newPollInfo.poll_questions.length) {
       return;
     }
-    if(lastTemplateName !== newPollInfo.poll_setting.WEBTemplateName) {
+    if(lastTemplateName !== newPollInfo.poll_setting.WEBTemplateName &&
+      viewType !== 'on-air') {
       window.location.reload(true);
     }
     if(requestId !== newPollInfo.id ||
