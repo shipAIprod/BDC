@@ -7,21 +7,21 @@ $(document).ready(function() {
   refreshPoll();
   $('body').addClass('start');
   setTimeout(function() {
-    animateOptions();
+    animateOptions(refreshView);
   }, 500);
-
-  pollers.push(setInterval(function() {
-    refreshView();
-  }, 1200));
 });
 
-function animateOptions() {
-  // Show bars one after another
-  initAnim = true;
-  $('.poll-options .bar').each(function(index) {
+function animateOptions(cb) {
+  if(initAnim) return;
+  var $options = $('.poll-options .bar');
+  $options.each(function(index) {
     var currentItem = $(this);
     setTimeout(function() {
       currentItem.addClass('active');
+      if(index + 1 === $options.length) {
+        initAnim = true;
+        cb();
+      }
     }, 400 * index);
   });
 }
@@ -88,7 +88,9 @@ function putOption(optionData, index) {
 }
 
 function refreshView() {
-  Poll.getLatestModel(function(err) {
-    refreshPoll();
-  });
+  pollers.push(setInterval(function() {
+    Poll.getLatestModel(function(err) {
+      refreshPoll();
+    });
+  }, 1200));
 }

@@ -4,25 +4,22 @@ var Leaderboard = (function() {
 
   $('body').addClass('start');
   refreshRankings(function() {
-    animateRows();
+    animateRows(refreshView);
   });
 
-  pollers.push(setInterval(function() {
-    refreshRankings();
-    routeToActivePoll();
-  }, 2500));
-
-  function animateRows() {
-    if(!initAnim) {
-      initAnim = true;
-      // Show bars one after another
-      $('.rankings .user-rank').each(function(index) {
-        var currentItem = $(this);
-        setTimeout(function() {
-          currentItem.addClass('active');
-        }, 400 * index);
-      });
-    }
+  function animateRows(cb) {
+    if(initAnim) return;
+    var $options = $('.rankings .user-rank');
+    $options.each(function(index) {
+      var currentItem = $(this);
+      setTimeout(function() {
+        currentItem.addClass('active');
+        if(index + 1 === $options.length) {
+          initAnim = true;
+          cb();
+        }
+      }, 400 * index);
+    });
   }
 
   function refreshRankings(cb) {
@@ -91,6 +88,13 @@ var Leaderboard = (function() {
     if (!update) {
       $('.rankings').append($row);
     }
+  }
+
+  function refreshView() {
+    pollers.push(setInterval(function() {
+      refreshRankings();
+      routeToActivePoll();
+    }, 2500));
   }
 
   function routeToActivePoll() {
