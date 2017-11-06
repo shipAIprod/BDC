@@ -83,7 +83,11 @@ function putOption(optionData, index) {
   $row.find('.bar-answer .bar-animated-text').text(optionData.optionText);
 
   if (!update) {
-    $('.poll-options').prepend($row);
+    if($('.poll-options .bar-cta').length) {
+      $('.poll-options .bar-cta').before($row);
+    } else {
+      $('.poll-options').append($row);
+    }
   }
 }
 

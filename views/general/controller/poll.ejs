@@ -283,15 +283,17 @@ var Poll = (function() {
 
   function getNextLink() {
     var nextLink = '';
-    if (hasSettings() && viewType !== 'static') {
+    var pollId = 0;
+    if (hasSettings() && viewType !== 'static' && getDynamicLink().length > 0) {
       var nextType = pollInfo.poll_setting.WEBNextType || '';
       if (nextType === 'poll') {
-        var pollId = pollInfo.poll_setting.WEBNextPollId;
+        pollId = pollInfo.poll_setting.WEBNextPollId;
         nextLink = (pollId) ? getDynamicLink() + '/' + pollId : '';
       } else if (nextType === 'leaderboard') {
         nextLink = getDynamicLink() + '/leaderboard';
       } else if (nextType === 'callToAction') {
-        nextLink = getDynamicLink() + '/message';
+        pollId = pollInfo.id;
+        nextLink = (pollId) ? getDynamicLink() + '/' + pollId + '/message': '';
       }
     }
     return nextLink;
