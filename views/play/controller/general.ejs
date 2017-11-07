@@ -151,6 +151,9 @@ function switchToResults(optionId) {
 }
 
 function thankYouForVoting() {
+  if(Poll.getAccountLogo().length > 0) {
+    $('.thankyou-end .picto').attr('src', Poll.getAccountLogo());
+  }
   $('.thankyou-end').addClass('roll-in');
 }
 

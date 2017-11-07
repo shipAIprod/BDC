@@ -22,7 +22,7 @@ let User = database.define('auth_user', {
   accountName: {
     type: Sequelize.STRING,
     unique: true,
-    allowNull: true,
+    allowNull: true
   },
   phoneNumber: {
     type: Sequelize.BIGINT,
@@ -41,6 +41,10 @@ let User = database.define('auth_user', {
     type: Sequelize.BOOLEAN(),
     allowNull: false,
     defaultValue: false,
+  },
+  logo: {
+    type: Sequelize.STRING,
+    allowNull: true
   },
   planId: {
     type: Sequelize.INTEGER,
