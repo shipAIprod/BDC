@@ -43,7 +43,7 @@
   }
 
   function showHideLoader(show) {
-    show = show || true;
+    show = typeof show === 'undefined' ? true : show;
     var operation = show ? 'fadeIn' : 'fadeOut';
     $(".loader-wrapper")[operation](250);
   }

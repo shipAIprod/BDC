@@ -43,7 +43,8 @@
     $('.error-message').text('').hide();
   }
 
-  function showHideLoader(show = true) {
+  function showHideLoader(show) {
+    show = typeof show === 'undefined' ? true : show;
     var operation = show ? 'fadeIn' : 'fadeOut';
     $(".loader-wrapper")[operation](250);
   }
