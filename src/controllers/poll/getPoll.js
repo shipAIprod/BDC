@@ -58,6 +58,10 @@ const getActivePollByAccount = (accountName, clb) => {
   })
   .then((user) => {
     if (user && user.polls && user.polls.length) {
+      if(user.logo) {
+        user.polls[0].dataValues.userLogo = user.logo;
+      }
+
       clb(null, user.polls[0]);
     } else {
       getLastActivePoll(accountName, (lastPollInfo) => {
@@ -86,6 +90,9 @@ let getLastActivePoll = (accountName, clb) => {
       ],
     })
     .then((poll) => {
+      if(user.logo) {
+        poll[0].dataValues.userLogo = user.logo;
+      }
       typeof (clb) === 'function' && clb(poll[0]);
     });
   });
@@ -169,11 +176,31 @@ const getPollByPollIdAndUserId = (pollId, userId, successClb, errorClb) => {
 };
 
 const getPollByPollId = (pollId, clb) => {
+
   Poll.findOne({where: {id: pollId, isDeleted: 0},
     include: [
     {model: PollQuestion, include: PollOption}, PollSettings,
     ]})
-  .then(poll => clb(false, poll));
+  .then((poll) => {
+    User.findOne({
+      where: {
+        userId: poll.userId
+      },
+      attributes: ['logo']
+    })
+    .then((user) => {
+      if(user.logo) {
+        poll.dataValues.userLogo = user.logo;
+      }
+      clb(false, poll);
+    })
+    .catch((err) => {
+      clb(err);
+    });
+  })
+  .catch((err) => {
+    clb(err);
+  });
 };
 
 const getCurrentPrevNextPolls = (pollId, clb) => {
