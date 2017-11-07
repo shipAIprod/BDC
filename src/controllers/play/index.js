@@ -37,8 +37,6 @@ export function checkInputParams(req, res, next) {
         }
       } else if(req.params.secondParam.toLowerCase().trim() === 'login') {
         req.playState = 'login';
-      } else if(req.params.secondParam.toLowerCase().trim() === 'terms') {
-        req.playState = 'terms';
       } else if(req.params.secondParam.toLowerCase().trim() === 'leaderboard') {
         req.playState = 'leaderboard';
       } else if (req.params.secondParam.toLowerCase().trim() === 'forgot-password') {
@@ -77,8 +75,6 @@ export function loadPlayView(req, res, next) {
       return loadForgotPasswordTemplate(req, res);
     case 'reset-password':
       return loadResetPasswordTemplate(req, res);
-    case 'terms':
-      return loadTermsTemplate(req, res);
     case 'leaderboard':
       return loadLeaderboardTemplate(req, res);
     case 'static':
@@ -159,12 +155,6 @@ function loadLeaderboardTemplate(req, res) {
     dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}`,
     activePollCheckLink: `${pollLinkBase}${req.accountName}/activePollId`
   });
-
-  res.render(req.viewModel.templateName, req.viewModel);
-}
-
-function loadTermsTemplate(req, res) {
-  req.viewModel.templateName = 'terms';
 
   res.render(req.viewModel.templateName, req.viewModel);
 }

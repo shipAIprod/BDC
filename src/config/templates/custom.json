@@ -1,7 +1,8 @@
 {
   "play": {
     "fuse": {
-      "prizes": "fuse-prizes"
+      "prizes": "fuse-prizes",
+      "terms": "fuse-terms"
     }
   }
 }
