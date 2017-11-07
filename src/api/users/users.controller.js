@@ -54,11 +54,17 @@ export function userInfo(userId, cb) {
  */
 export function create(req, res, next) {
   const registrationData = {};
+  /* Check password */
   if (!req.body.password || typeof req.body.password !=='string' || req.body.password.length < maxPasswordCharCount) {
     const message = `The password length should be at least ${maxPasswordCharCount} characters`;
     return next(new BadRequestError(message));
   }
   registrationData.password = req.body.password;
+
+  /* Check email */
+  if (!req.body.email || typeof req.body.email !== 'string') {
+    return next(new BadRequestError('Email is not provided'));
+  }
 
   const emailValidity = req.body.email.match(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
   if (!emailValidity || !emailValidity.length) {
@@ -66,6 +72,7 @@ export function create(req, res, next) {
   }
   registrationData.email = req.body.email;
 
+  /* Check name */
   if (!req.body.name || typeof req.body.name !== 'string') {
     return next(new BadRequestError('Invalid name'));
   }
