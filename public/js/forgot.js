@@ -42,7 +42,8 @@
     $('.error-message').text('').hide();
   }
 
-  function showHideLoader(show = true) {
+  function showHideLoader(show) {
+    show = show || true;
     var operation = show ? 'fadeIn' : 'fadeOut';
     $(".loader-wrapper")[operation](250);
   }
