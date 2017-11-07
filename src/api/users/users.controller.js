@@ -121,15 +121,7 @@ export function getUserTemplates(req, res) {
 
 export function getUserWidgetBackgrounds(req, res) {
   return getGroupBackgrounds(req.user.id, (groupBackgrounds) => {
-    Asset.findAll({
-      where: {
-        type: 'background',
-        hidden: false,
-      },
-    })
-      .then((backgrounds) => {
-        res.status(200).json([...backgrounds, ...groupBackgrounds]);
-      });
+    res.status(200).json(groupBackgrounds);
   });
 }
 
