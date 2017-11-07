@@ -53,13 +53,26 @@ export function userInfo(userId, cb) {
  * @return {User}   User model
  */
 export function create(req, res, next) {
-  if (req.body.password.length < maxPasswordCharCount) {
+  const registrationData = {};
+  if (!req.body.password || typeof req.body.password !=='string' || req.body.password.length < maxPasswordCharCount) {
     const message = `The password length should be at least ${maxPasswordCharCount} characters`;
     return next(new BadRequestError(message));
   }
+  registrationData.password = req.body.password;
+
+  const emailValidity = req.body.email.match(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
+  if (!emailValidity || !emailValidity.length) {
+    return next(new BadRequestError('Invalid email'));
+  }
+  registrationData.email = req.body.email;
+
+  if (!req.body.name || typeof req.body.name !== 'string') {
+    return next(new BadRequestError('Invalid name'));
+  }
+  registrationData.name = req.body.name;
 
   req.body.accountName = null;
-  User.create(req.body)
+  User.create(registrationData)
     .then((user) => {
       req.body.userId = user.id;
       req.body.email = user.email;
