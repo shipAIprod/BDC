@@ -307,6 +307,10 @@ var Poll = (function() {
     return dynamicLink;
   }
 
+  function getAccountLogoURI() {
+    return pollInfo.userLogo || "";
+  }
+
   function getCorrectAnswer() {
     return hasSettings() && pollInfo.poll_setting.WEBCorrectOptionId;
   }
@@ -348,6 +352,7 @@ var Poll = (function() {
     correctAnswer: getCorrectAnswer,
     getVoterInfo: getVoterInfo,
     getActiveLink: getDynamicLink,
-    getNextLinkButtonText: getNextLinkButtonText
+    getNextLinkButtonText: getNextLinkButtonText,
+    getAccountLogo: getAccountLogoURI
   };
 })();
