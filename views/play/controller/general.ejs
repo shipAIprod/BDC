@@ -30,11 +30,6 @@ $('.voting-options').on('click', 'a', function(e) {
   }
 });
 
-$('.header-score a').on('click', function(e) {
-  e.preventDefault();
-  window.location.href = Poll.getActiveLink() + '/leaderboard';
-});
-
 $('.header-logout a').on('click', function(e) {
   e.preventDefault();
   View.logout();
