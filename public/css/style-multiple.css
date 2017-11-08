@@ -947,6 +947,10 @@ img.logo[src*=http] {
   flex: 0 0 auto;
 }
 
+.ctaitem-img.no-image {
+  width: 25px;
+}
+
 .multiple-bold-alt .list-votes a {
   background-color: transparent;
   background-image: linear-gradient(180deg, rgba(176, 18, 237, 0.46) 0%, rgba(176, 18, 237, 0.69) 36%, rgb(176, 18, 237) 83%, rgb(176, 18, 237) 100%);

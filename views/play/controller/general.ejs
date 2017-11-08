@@ -376,6 +376,11 @@ function putStoryLink() {
 
   $storyLinkElem.find('.btn-ctaitem').attr('href', storyLink.url);
   $storyLinkElem.find('.ctaitem-img').css('background-image', 'url(' + storyLink.image + ')');
+  if(storyLink.image.length > 0) {
+    $storyLinkElem.find('.ctaitem-img').removeClass('no-image');
+  } else {
+    $storyLinkElem.find('.ctaitem-img').addClass('no-image');
+  }
   $storyLinkElem.find('.ctaitem-copy p').text(storyLink.text);
 
   if (!update) {
