@@ -240,7 +240,8 @@ var Poll = (function() {
     }
     if (typeof pollInfo.poll_setting.WEBStoryLinkImage !== 'string') {
       pollInfo.poll_setting.WEBStoryLinkImage = '';
-    } else if (!pollInfo.poll_setting.WEBStoryLinkImage.startsWith('http')) {
+    } else if (pollInfo.poll_setting.WEBStoryLinkImage.length > 0 &&
+               !pollInfo.poll_setting.WEBStoryLinkImage.startsWith('http')) {
       pollInfo.poll_setting.WEBStoryLinkImage = 'http://' + pollInfo.poll_setting.WEBStoryLinkImage;
     }
     return {
