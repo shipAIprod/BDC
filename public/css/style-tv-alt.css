@@ -396,6 +396,13 @@ button:focus {
 .bar-inner .bar-name {
   flex: 1 0 auto;
   text-align: left;
+  width: 52%;
+}
+
+.bar-inner .bar-name .bar-animated-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .bar-inner .bar-score {
