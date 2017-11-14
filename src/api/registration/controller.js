@@ -84,9 +84,18 @@ const changePlan = (req, res) => {
 
           Charge.doCharge(userId, plan.id, amount, customerId, coupon, () => {
             UserUpdate(userId, ['planId'], [plan.id], () => {
-              resourceLimitController.updateLimit(plan.id, userId);
-              sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
-              res.send({});
+              if (user.planId === 1) {
+                resourceLimitController.getPlanInfo(user.id, (planInfo) => {
+                  let previousPlanLimit = planInfo.planLimit;
+                  resourceLimitController.updateLimit(plan.id, userId, previousPlanLimit);
+                  sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
+                  res.send({});
+                });
+              } else {
+                resourceLimitController.updateLimit(plan.id, userId);
+                sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
+                res.send({});
+              }
             }, () => {
               res.status(400).json({error: 'User plan was not changed'});
             });

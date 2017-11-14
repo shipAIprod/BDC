@@ -41,9 +41,12 @@ let insertInitialPlanResponseLimit = (req, res, next) => {
   });
 };
 
-let updateLimit = (planId=1, userId) => {
+let updateLimit = (planId=1, userId, previousPlanLimit=0) => {
   getPlanLimit(planId, (planLimit) => {
     if (planLimit) {
+      if (planId === 1) {
+
+      }
       let params = {
         TableName: 'user-info',
         Key: {
@@ -51,7 +54,7 @@ let updateLimit = (planId=1, userId) => {
         },
         UpdateExpression: "set planLimit = :l, notification = :notificationObj",
         ExpressionAttributeValues:{
-          ":l": planLimit.value,
+          ":l": planLimit.value + previousPlanLimit,
           ":notificationObj": {}
         },
         ReturnValues:"UPDATED_NEW"
@@ -106,8 +109,8 @@ let insertResponseLimitsForExistingUsers = (req, res) => {
   });
 };
 
-let getUserInfo = (req, res, next) => {
-  let userId = req.user.id;
+
+let getPlanInfo = (userId, clb) => {
   if (userId) {
     let params = {
       TableName: 'user-info',
@@ -117,14 +120,26 @@ let getUserInfo = (req, res, next) => {
     };
     connection.get(params, (err, data) => {
       if (err || !data || !data.Item) {
-        res.status(400).json({ error: 'error when getting user responses' });
+        clb(err);
       } else {
-        req.responseCount = data.Item.responseCount;
-        req.planLimit = data.Item.planLimit;
-        next();
+        const responseCount = data.Item.responseCount;
+        const planLimit = data.Item.planLimit;
+        clb({responseCount, planLimit});
       }
     });
   }
+
+};
+let getUserInfo = (req, res, next) => {
+  getPlanInfo(req.user.id, (plan) => {
+    if (plan) {
+      req.planLimit = plan.planLimit;
+      req.responseCount = plan.responseCount;
+      next();
+    } else {
+      res.status(400).json({ error: 'error when getting user responses' });
+    }
+  });
 };
 
 let getResponseCount = (req, res) => {
@@ -173,6 +188,7 @@ let updatePhoneNumber = (userId, phoneNumber) => {
 export default {
   insertInitialPlanResponseLimit,
   updateLimit,
+  getPlanInfo,
   insertResponseLimitsForExistingUsers,
   getResponseCount: function() {
     return [getUserInfo, getResponseCount];
