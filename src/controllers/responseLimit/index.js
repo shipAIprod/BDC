@@ -44,6 +44,9 @@ let insertInitialPlanResponseLimit = (req, res, next) => {
 let updateLimit = (planId = 1, userId, previousPlanLimit = 0) => {
   getPlanLimit(planId, (planLimit) => {
     if (planLimit) {
+      if (planId === 1) {
+
+      }
       let params = {
         TableName: 'user-info',
         Key: {
@@ -125,6 +128,18 @@ let getPlanInfo = (userId, clb) => {
       }
     });
   }
+
+};
+let getUserInfo = (req, res, next) => {
+  getPlanInfo(req.user.id, (plan) => {
+    if (plan) {
+      req.planLimit = plan.planLimit;
+      req.responseCount = plan.responseCount;
+      next();
+    } else {
+      res.status(400).json({ error: 'error when getting user responses' });
+    }
+  });
 };
 
 const getUserInfo = (req, res, next) => {
