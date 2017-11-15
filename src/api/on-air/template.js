@@ -3,19 +3,19 @@ import * as controller from '../../controllers/on-air';
 import model from '../../controllers/model/template';
 
 export function validateStaticOAInputs(req, res, next) {
-  if (typeof req.query.templateTitle !== 'string' ||
+  if (typeof req.params.id !== 'string' ||
      isNaN(Number(req.query.pollId))) {
     return res.status(404).end();
   }
 
   controller.checkTemplateOwnership({
     userId: req.user.id,
-    templateTitle: req.query.templateTitle
-  }, (err) => {
+    templateId: req.params.id
+  }, (err, title) => {
     if (err) {
       return res.status(404).end();
     }
-    req.templateTitle = req.query.templateTitle;
+    req.templateTitle = title;
     req.pollId = req.query.pollId;
     next();
   });
@@ -66,6 +66,16 @@ export function loadOnAirTemplate(req, res, next) {
       return res.status(404).end();
     }
     res.render(req.templateTitle, req.viewModel);
+  });
+}
+
+export function getTemplates(req, res) {
+  controller.getTemplates(req.user.id, (err, templates) => {
+    if(err) {
+      console.log('err', err);
+      return res.status(400).end();
+    }
+    res.json(templates);
   });
 }
 

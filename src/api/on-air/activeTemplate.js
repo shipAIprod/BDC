@@ -3,15 +3,15 @@ import moment from 'moment';
 
 export function setTemplateSchedule(req, res) {
   if (!req.body ||
-      typeof req.body.templateTitle !== 'string' ||
-      !req.body.templateTitle ||
+      typeof req.body.id !== 'string' ||
+      !req.body.id ||
       !req.body.templateList || !req.body.templateList.length
     ) {
     return res.status(404).end();
   }
   controller.setSchedule({
     userId: req.user.id,
-    templateTitle: req.body.templateTitle,
+    templateId: req.body.id,
     templateList: req.body.templateList
   }, (err) => {
     if(err) {
@@ -24,28 +24,11 @@ export function setTemplateSchedule(req, res) {
 
 export function getTemplateSchedule(req, res) {
   if (!req.query ||
-      typeof req.query.templateTitle !== 'string' ||
-      !req.query.templateTitle) {
+      typeof req.params.id !== 'string' ||
+      !req.params.id) {
     return res.status(404).end();
   }
-  controller.getSchedule(req.user.id, req.query.templateTitle, (err, data) => {
-    if (err) {
-      return res.status(404).end();
-    }
-    res.send(data);
-  });
-}
-
-export function getTemplateScheduleList(req, res) {
-  if (!req.query ||
-      typeof req.query.templateTitles !== 'string' ||
-      !req.query.templateTitles) {
-    return res.status(404).end();
-  }
-  const templateTitles = req.query.templateTitles.split(',');
-  if (!templateTitles.length) res.status(404).end();
-
-  controller.getScheduleList(req.user.id, templateTitles, (err, data) => {
+  controller.getSchedule(req.user.id, req.params.id, (err, data) => {
     if (err) {
       return res.status(404).end();
     }

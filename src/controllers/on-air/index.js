@@ -3,15 +3,17 @@ import getPoll from '../poll/getPoll';
 import model from '../model/template';
 import OnAirSchedule from '../../models/on_air_schedule';
 import Template from '../../models/template';
+import Asset from '../../models/asset';
+import UserTemplate from '../../models/user_template';
 import moment from 'moment';
 import database from '../../lib/database';
 
-export function checkTemplateOwnership({userId, templateTitle}, cb) {
-  userController.isUserTemplate(userId, templateTitle, (response) => {
-    if (!response.access) {
+export function checkTemplateOwnership({userId, templateId}, cb) {
+  userController.isUserTemplate(userId, templateId, (err, title) => {
+    if (err) {
       return cb(true);
     }
-    cb(null);
+    cb(null, title);
   });
 }
 
@@ -72,26 +74,8 @@ export function setPollData(req, cb) {
   });
 }
 
-function getTemplateIdByTitle(templateTitle, cb) {
-  Template.findOne({
-    where: {
-      title: templateTitle
-    },
-    attributes: ['templateId']
-  })
-  .then((data) => {
-    if(!data || !data.templateId) {
-      return cb(true);
-    }
-    cb(null, data.templateId);
-  })
-  .catch((err) => {
-    cb(err);
-  });
-}
-
-export function setSchedule({userId, templateTitle, templateList}, cb) {
-  getTemplateIdByTitle(templateTitle, (err, templateId) => {
+export function setSchedule({userId, templateId, templateList}, cb) {
+  checkTemplateOwnership({userId, templateId}, (err) => {
     if(err) {
       return cb(true);
     }
@@ -129,7 +113,7 @@ export function setSchedule({userId, templateTitle, templateList}, cb) {
   });
 }
 
-export function getSchedule(userId, templateTitle, cb) {
+export function getSchedule(userId, templateId, cb) {
   OnAirSchedule.findAll({
     attributes: ['id', 'showingDateTime'],
     where: {
@@ -138,7 +122,7 @@ export function getSchedule(userId, templateTitle, cb) {
     include: {
       model: Template,
       where: {
-        title: templateTitle
+        templateId
       }
     }
   })
@@ -153,33 +137,32 @@ export function getSchedule(userId, templateTitle, cb) {
   });
 }
 
-export function getScheduleList(userId, templateTitles, cb) {
-  OnAirSchedule.findAll({
-    attributes: ['showingDateTime'],
+export function getTemplates(userId, cb) {
+  UserTemplate.findAll({
     where: {
       userId
     },
+    attributes: [],
     include: {
       model: Template,
-      attributes: ['title'],
       where: {
-        title: {
-          $in: templateTitles
-        }
+        type: 'on-air'
+      },
+      attributes: ['templateId', 'title', 'name'],
+      include: {
+        model: Asset,
+        attributes: ['uri']
       }
     }
   })
   .then((data) => {
-    let returnData = [];
-    data.forEach((item) => {
-      returnData.push({
-        showingDateTime: item.showingDateTime,
-        templateTitle: item.template.title
-      });
-    });
-    cb(null, returnData);
+    if(!data || !data.length) {
+      return cb(true);
+    }
+    cb(null, data);
   })
   .catch((err) => {
     cb(err);
   });
 }
+

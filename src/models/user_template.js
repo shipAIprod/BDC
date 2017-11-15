@@ -15,7 +15,7 @@ let UserTemplate = database.define('user_template', {
 });
 
 UserTemplate.hasMany(Template, {
-  targetKey: 'templateId',
+  sourceKey: 'templateId',
   foreignKey: 'templateId'
 });
 
