@@ -41,12 +41,9 @@ let insertInitialPlanResponseLimit = (req, res, next) => {
   });
 };
 
-let updateLimit = (planId=1, userId, previousPlanLimit=0) => {
+let updateLimit = (planId = 1, userId, previousPlanLimit = 0) => {
   getPlanLimit(planId, (planLimit) => {
     if (planLimit) {
-      if (planId === 1) {
-
-      }
       let params = {
         TableName: 'user-info',
         Key: {
@@ -128,9 +125,9 @@ let getPlanInfo = (userId, clb) => {
       }
     });
   }
-
 };
-let getUserInfo = (req, res, next) => {
+
+const getUserInfo = (req, res, next) => {
   getPlanInfo(req.user.id, (plan) => {
     if (plan) {
       req.planLimit = plan.planLimit;
