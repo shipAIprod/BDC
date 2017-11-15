@@ -189,15 +189,14 @@ export function isUserTemplate(userId, templateId, cb) {
     },
   })
   .then((data) => {
-    let title = false;
-    if(data && data.templates &&
-       data.templates.length && data.templates[0].title) {
-      title = data.templates[0].title;
+    if(!data || !data.templates ||
+       !data.templates.length || !data.templates[0].title) {
+      return cb(true);
     }
-    cb(title);
+    cb(null, data.templates[0].title);
   })
   .catch((err) => {
-    cb(false);
+    cb(err);
   });
 }
 

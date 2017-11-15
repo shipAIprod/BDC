@@ -9,8 +9,8 @@ import moment from 'moment';
 import database from '../../lib/database';
 
 export function checkTemplateOwnership({userId, templateId}, cb) {
-  userController.isUserTemplate(userId, templateId, (title) => {
-    if (!title) {
+  userController.isUserTemplate(userId, templateId, (err, title) => {
+    if (err) {
       return cb(true);
     }
     cb(null, title);
