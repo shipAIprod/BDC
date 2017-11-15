@@ -177,24 +177,28 @@ function getGroupBackgrounds(userId, cb) {
     .then(cb);
 }
 
-export function isUserTemplate(userId, templateName, cb) {
+export function isUserTemplate(userId, templateId, cb) {
   UserTemplate.findOne({
     where: {
       userId,
+      templateId,
     },
     include: {
       model: Template,
-      where: {
-        title: templateName,
-      },
+      attributes: ['title'],
     },
   })
-    .then((template) => {
-      typeof cb === 'function' && cb({ access: true });
-    })
-    .catch((err) => {
-      typeof cb === 'function' && cb({ access: false });
-    });
+  .then((data) => {
+    let title = false;
+    if(data && data.templates &&
+       data.templates.length && data.templates[0].title) {
+      title = data.templates[0].title;
+    }
+    cb(title);
+  })
+  .catch((err) => {
+    cb(false);
+  });
 }
 
 export function findUserByEmail(req, res, next) {

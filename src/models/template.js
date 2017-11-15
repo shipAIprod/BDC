@@ -1,6 +1,7 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
 import PollSettings from './poll_settings';
+import Asset from './asset.js';
 
 let Template = database.define('template', {
   templateId: {
@@ -26,6 +27,10 @@ let Template = database.define('template', {
   },
 }, {
   timestamps: false
+});
+
+Template.belongsTo(Asset, {
+  foreignKey: 'assetId'
 });
 
 export default Template;
