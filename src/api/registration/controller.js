@@ -67,8 +67,7 @@ const changePlan = (req, res) => {
         if (plan.price === 0) {
           if (user.planId !== plan.id) {
             return UserUpdate(userId, ['planId'], [plan.id], () => {
-              resourceLimitController.updateLimit(plan.id, userId);
-              sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
+              updateLimitAndSendPlanChangedEmail(user, plan, userId);
               res.send({});
             }, () => {
               res.status(400).json({error: 'User plan was not changed'});
@@ -87,13 +86,11 @@ const changePlan = (req, res) => {
               if (user.planId === 1) {
                 resourceLimitController.getPlanInfo(user.id, (planInfo) => {
                   let previousPlanLimit = planInfo.planLimit;
-                  resourceLimitController.updateLimit(plan.id, userId, previousPlanLimit);
-                  sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
+                  updateLimitAndSendPlanChangedEmail(user, plan, userId, previousPlanLimit);
                   res.send({});
                 });
               } else {
-                resourceLimitController.updateLimit(plan.id, userId);
-                sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
+                updateLimitAndSendPlanChangedEmail(user, plan, userId);
                 res.send({});
               }
             }, () => {
@@ -329,6 +326,11 @@ const setDefaultTemplates = (req, res, next) => {
     console.log('error finding templates');
     res.status(400).json({error: 'there are no templates in out database'});
   });
+};
+
+const updateLimitAndSendPlanChangedEmail = (user, plan, userId, previousPlanLimit = 0) => {
+  resourceLimitController.updateLimit(plan.id, userId, previousPlanLimit);
+  sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
 };
 
 let sendPlanChangeEmail = (subject, name, email, userId, planName, planId) => {
