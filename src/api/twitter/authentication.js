@@ -1,23 +1,9 @@
 import Twitter from 'node-twitter-api';
 import MediumToken from '../../models/medium_token';
+import Utils from './utils';
 
-const client = new Twitter({
-  consumerKey: process.env.twitterAppKey,
-  consumerSecret: process.env.twitterAppSecret,
-  callback: process.env.twitterAuthCallback
-});
+const client = Utils.client;
 const twitterMediumId = 2;
-
-
-function verifyCredentials(accessToken, accessTokenSecret, callback) {
-  client.verifyCredentials(accessToken, accessTokenSecret, function(error, data, response) {
-    if (error) {
-      callback(null);
-    } else {
-      callback(data);
-    }
-  });
-}
 
 function haveCredentials(req, res, next) {
   const userId = req.user.id;
@@ -26,7 +12,7 @@ function haveCredentials(req, res, next) {
       let mediumToken = mediumTokens[0];
       req.mediumToken = mediumToken;
       if (mediumToken && mediumToken.token) {
-        verifyCredentials(mediumToken.token, mediumToken.secret, (data) => {
+        Utils.verifyCredentials(mediumToken.token, mediumToken.secret, (data) => {
           if (data) {
             res.send({status: true});
           } else {
@@ -46,14 +32,11 @@ function getRequestToken(req, res, next) {
     }
 
     req.twitter = {
-      requestToken,
+      requestToken: requestToken,
       requestTokenSecret: requestTokenSecret
     };
 
-    req.mediumToken && req.mediumToken.updateAttributes({
-      requestToken,
-      requestSecret: requestTokenSecret
-    }).then(() => {
+    req.mediumToken && req.mediumToken.updateAttributes({requestSecret: requestTokenSecret}).then(() => {
       next();
     }).catch((err) => {
       return res.status(400).json({error: 'could not update requestTokenSecret'});
