@@ -221,17 +221,23 @@ const isScheduledPollAuthTokenValid = (req, res, next) => {
   }
 };
 
+function returnActivationResult(req, res) {
+  const returnData = req.returnData || {};
+  return res.send(returnData);
+}
+
 export default {
   stop,
   stopUsingLink,
   remove,
   activate: function() {
-    return [responseController.checkResponseLimit(), activate, tweet()];
+    return [responseController.checkResponseLimit(), activate];
   },
   activateUsingLink: function() {
-    return [getActivationLink, activate, tweet()]
+    return [getActivationLink, activate, returnActivationResult]
   },
   reset,
   isScheduledPollAuthTokenValid,
-  activateWeb
+  activateWeb,
+  returnActivationResult
 };

@@ -12,6 +12,7 @@ import update from './update';
 import active from './active';
 import nextPoll from './next';
 import load from './upload';
+import tweet from '../../api/twitter/tweet';
 
 const router = express.Router();
 
@@ -27,7 +28,7 @@ router.post('/uploadToServer', load.upload.single('filename'), load.returnUpload
 router.get('/details/:id', details);
 router.put('/stop', update.stop);
 router.put('/stopL', update.stopUsingLink);
-router.put('/activate', update.activate());
+router.put('/activate', update.activate(), update.returnActivationResult);
 router.put('/activateL', update.activateUsingLink);
 router.put('/activateWeb', update.activateWeb);
 router.get('/hasActive', active.hasActivePoll);
@@ -39,7 +40,7 @@ router.get('/next', nextPoll.getLatestPollQuestions);
 router.get('/:pollId', active.getWebPollByPollId);
 router.delete('/', update.remove);
 router.put('/reset', update.reset);
-router.post('/scheduled/start', update.isScheduledPollAuthTokenValid, update.activate());
+router.post('/scheduled/start', update.isScheduledPollAuthTokenValid, update.activate(), tweet());
 router.post('/scheduled/stop', update.isScheduledPollAuthTokenValid, update.stop);
 
 
