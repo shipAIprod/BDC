@@ -565,12 +565,17 @@ button:focus {
 
 .blue-theme .result1 .trend {
   left: auto;
-  right: 0;
+  right: -58px;
+}
+
+.blue-theme .result2 .trend {
+  left: -58px;
+  right: auto;
 }
 
 .blue-theme .trend {
   position: absolute;
-  bottom: 130%;
+  bottom: 105%;
   left: 0;
 }
 
