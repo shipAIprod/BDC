@@ -1,6 +1,6 @@
-var getResults = $('body').hasClass('update-results'),
-    showCorrectAnswer = $('body').hasClass('correct-answer'),
-    twoOptions = $('body').hasClass('two-options'),
+var shouldGetResults = $('body').hasClass('update-results'),
+    shouldShowCorrectAnswer = $('body').hasClass('correct-answer'),
+    hasTwoOptions = $('body').hasClass('two-options'),
     initAnim = true;
 
 $(document).ready(function() {
@@ -22,13 +22,13 @@ function updateVotes() {
 
 function refreshPoll() {
   putPollContent();
-  getResults && updateVotes();
+  shouldGetResults && updateVotes();
 }
 
 function putPollContent() {
   $('.header-question h1, .question-text').text(Poll.getFirstQuestion());
   var pollOptions = Poll.getOptions(),
-      numOptions = twoOptions ? 2 : pollOptions.length;
+      numOptions = hasTwoOptions ? 2 : pollOptions.length;
 
   for (var i = 0; i < numOptions; ++i) {
     putOption(pollOptions[i], i + 1);
