@@ -28,20 +28,16 @@ function animateOptions(cb) {
 
 function updateVotes() {
   Poll.results(function(err, data) {
-    var bars = $('.poll-options .bar');
+    var bars = $('.poll-options .poll-item');
     for (var key in data) {
-      var optionId = key.match(/\d+/)[0];
-      bars.filter('[data-option="' + optionId + '"]')
-        .find('.bar-percent .bar-animated-text')
+      var $optionElem = bars.filter('[data-option="' + key.match(/\d+/)[0] + '"]');
+        $optionElem
+        .find('.bar-percent .bar-animated-text, .option-percentage')
         .text(data[key] + '%');
+        $optionElem
+        .find('.option-result-bar')
+        .animate({'width': data[key] + '%'}, 700);
     }
-  });
-}
-
-function animatePercentages() {
-  $('.result-options .result-item .bar').each(function() {
-    var endvalue = $(this).attr('data-perc');
-    $(this).find('.value').animateNumber({ number: endvalue }, 1500);
   });
 }
 
@@ -58,7 +54,7 @@ function init() {
 }
 
 function putPollContent() {
-  $('.header-question h1').text(Poll.getFirstQuestion());
+  $('.header-question h1, .question-text').text(Poll.getFirstQuestion());
   showCorrectAnswer && $('.poll-item[data-option="' + Poll.correctAnswer() + '"]').addClass('bar-best active-best');
   var pollOptions = Poll.getOptions(),
       numOptions = pollOptions.length;
@@ -80,7 +76,7 @@ function putOption(optionData, index) {
 
   initAnim && $row.addClass('active');
   $row.attr('data-option', optionData.id);
-  $row.find('.bar-answer .bar-animated-text').text(optionData.optionText);
+  $row.find('.bar-answer .bar-animated-text, .option-text').text(optionData.optionText);
 
   if (!update) {
     if($('.poll-options .bar-cta').length) {
