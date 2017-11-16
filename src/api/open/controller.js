@@ -4,6 +4,7 @@ import getPoll from '../../controllers/poll/getPoll';
 import js2xmlparser from 'js2xmlparser';
 import votePercentages from '../poll/votePercentages';
 import * as list from '../../controllers/poll/getList';
+import * as getFeedbackController from '../../controllers/feedback/get';
 
 function authoriseWithToken (req, res, next) {
   if (req.query.output === 'xml') {
@@ -17,6 +18,7 @@ function authoriseWithToken (req, res, next) {
     req.userFromCustomerAPI = user;
     next();
   }, (err) => {
+    console.log('error when authenticating the user', err);
     return res.send(errorResponseHandler(400, 'Not authorized to access this poll!', req.query.output));
   });
 }
@@ -100,13 +102,52 @@ function responseHandlerForPoll (req, res) {
 
 }
 
-function getPollList(req, res, next) {
+function getPollList (req, res, next) {
   list.getMinimalPollList(req.userFromCustomerAPI.id, (polls) => {
     req.polls = polls;
     next();
-  }, () => {
+  }, (err) => {
     res.send(errorResponseHandler(500, 'Error when getting poll list ', req.query.output));
   });
+}
+
+function getFeedback (req, res, next) {
+  getFeedbackController.list(req.userFromCustomerAPI.id, (err, data) => {
+    if (err) {
+      return res.send(errorResponseHandler(500, 'Error when getting feedback', req.query.output));
+    }
+    req.feedbackList = data;
+    next();
+  });
+}
+
+function responseHandlerForFeedback (req, res) {
+  if (!req.feedbackList || !req.feedbackList.length) {
+    if (req.query.output === 'xml') {
+      return res.send(js2xmlparser.parse('comments', {count: 0}));
+    } else {
+      return res.send({comments: {count: 0}});
+    }
+  }
+  let feedback;
+  const returnValue = {count: req.feedbackList.length, comment: []};
+  for (let i = 0; i < req.polls.length; ++i) {
+    feedback = req.feedbackList[i];
+
+    returnValue.comment.push({
+      source: feedback.source,
+      from: feedback.author,
+      text: feedback.message,
+      commentID: feedback.feedbackId,
+      creationDate: feedback.receivedTimeStamp
+    });
+  }
+
+  if (req.query.output === 'xml') {
+    res.send(js2xmlparser.parse('comments', returnValue));
+  } else {
+    res.send({comments: returnValue});
+  }
 }
 
 function responseHandlerForPollList (req, res) {
@@ -165,5 +206,7 @@ export default {
   getPollAnalytics,
   responseHandlerForPoll,
   responseHandlerForPollList,
-  getPollList
+  getPollList,
+  getFeedback,
+  responseHandlerForFeedback,
 }

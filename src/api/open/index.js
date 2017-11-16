@@ -9,5 +9,8 @@ router.get('/poll', controller.authoriseWithToken, controller.getPollDetails,
 router.get('/pollList', controller.authoriseWithToken, controller.getPollList,
   controller.responseHandlerForPollList);
 
+router.get('/feedback', controller.authoriseWithToken, controller.getFeedback,
+  controller.responseHandlerForFeedback);
+
 
 module.exports = router;
