@@ -41,6 +41,11 @@ let PollSetting = database.define('poll_setting', {
   WEBCallToActionSelectedBackground: Sequelize.STRING,
   twitterRepost: Sequelize.BOOLEAN,
   textReply: Sequelize.STRING,
+  TWText: {
+    type: Sequelize.STRING(280),
+    allowNull: true
+  },
+  TWLastPostDateTime: Sequelize.DATE
 }, {
   timestamps: false
 });
