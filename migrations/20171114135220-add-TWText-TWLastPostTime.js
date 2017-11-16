@@ -13,7 +13,7 @@ module.exports = {
       ),
       queryInterface.addColumn(
         'poll_settings',
-        'TWLastPostTime',
+        'TWLastPostDateTime',
         {
           type: Sequelize.DATE
         }

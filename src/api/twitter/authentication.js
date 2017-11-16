@@ -32,14 +32,17 @@ function getRequestToken(req, res, next) {
     }
 
     req.twitter = {
-      requestToken: requestToken,
-      requestTokenSecret: requestTokenSecret
+      requestToken,
+      requestTokenSecret
     };
 
-    req.mediumToken && req.mediumToken.updateAttributes({requestSecret: requestTokenSecret}).then(() => {
+    req.mediumToken && req.mediumToken.updateAttributes({
+      requestToken,
+      requestSecret: requestTokenSecret
+    }).then(() => {
       next();
     }).catch((err) => {
-      return res.status(400).json({error: 'could not update requestTokenSecret'});
+      return res.status(400).json({error: 'could not update mediumToken'});
     });
   });
 }

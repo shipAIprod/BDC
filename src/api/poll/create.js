@@ -7,7 +7,6 @@ import getPoll from '../../controllers/poll/getPoll';
 import update from '../../controllers/poll/update';
 import removePollDDB from '../../controllers/poll/DDB/removePoll';
 import responseController from '../../controllers/responseLimit';
-import tweet from '../../api/twitter/tweet';
 
 let checkIfActivePollExist = (req, res, next) => {
   if (!req.body.isActive) {

@@ -1,6 +1,9 @@
 import PollSettings from '../../models/poll_settings';
+import Utils from '../../api/twitter/utils';
 
-function postTweet(client, token, secret, status, callback) {
+const client = Utils.client;
+
+function postTweet(token, secret, status, callback) {
   client.statuses('update', {
       status
     },
