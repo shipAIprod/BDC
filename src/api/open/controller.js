@@ -69,7 +69,7 @@ function getFeedback (req, res, next) {
     }
     req.feedbackList = data;
     next();
-  });
+  }, (req.query.is_starred && req.query.is_starred === 'true') ? 'starred' : false);
 }
 
 export default {
