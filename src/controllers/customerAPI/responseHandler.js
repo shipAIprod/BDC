@@ -4,7 +4,7 @@ import votePercentages from '../../api/poll/votePercentages';
 
 export function forPoll (req, res) {
   if (!req.poll.poll_questions || !req.poll.poll_questions[0]
-    || !req.poll.poll_questions[0].poll_options) {
+    || !req.poll.poll_questions[0].poll_options || !req.poll.analytics) {
     return res.send(noActivePoll(req.query.output));
   }
 
@@ -27,19 +27,17 @@ export function forPoll (req, res) {
     choices: {choice: []}
   };
 
-  if(options.length) {
-    options.forEach((elm) => {
-      analyticsItem = req.poll.analytics['id' + elm.id];
-      returnValue.choices.choice.push({
-        label: elm.id,
-        value: elm.optionText,
-        response: percentages['id' + elm.id],
-        responsePercent: percentages['id' + elm.id],
-        responseCount: analyticsItem.Overall,
-      });
-      totalVotes += analyticsItem.Overall;
+  options.forEach((elm) => {
+    analyticsItem = req.poll.analytics['id' + elm.id];
+    returnValue.choices.choice.push({
+      label: elm.id,
+      value: elm.optionText,
+      response: percentages['id' + elm.id],
+      responsePercent: percentages['id' + elm.id],
+      responseCount: analyticsItem.Overall,
     });
-  }
+    totalVotes += analyticsItem.Overall;
+  });
 
   returnValue.totalVotes = totalVotes;
 
