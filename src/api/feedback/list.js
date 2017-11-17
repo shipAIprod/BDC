@@ -1,5 +1,6 @@
 import connection from '../../modules/DDBConnection';
 import User from '../../models/user';
+import * as getFeedback from '../../controllers/feedback/get';
 
 export function getCount(req, res) {
   const params = {
@@ -24,67 +25,28 @@ export function getCount(req, res) {
 }
 
 export function getLastReceived(req, res) {
-  const params = {
-    TableName: "feedback",
-    IndexName: "userId-receivedTimeStamp-index",
-    ScanIndexForward: false,
-    ProjectionExpression: "receivedTimeStamp",
-    KeyConditionExpression: "userId = :userId",
-    Limit: 1,
-    ExpressionAttributeValues: {
-      ":userId": +req.user.id,
-    }
-  };
-
-  connection.query(params, function(err, data) {
+  getFeedback.lastReceived(req.user.id, (err, feedback) => {
     if (err) {
-      return res.status(500).json(err);
+      console.log('error when getting feedback', err);
+      return res.status(500).json('error when getting feedback');
     }
-    if(!data || !data.Items) {
-      return res.json([]);
-    }
-    data = data.Items;
-    res.json(data);
+    res.json(feedback);
   });
 }
 
 export function getList(req, res) {
-  if(!req.query.refDateTime) {
-    req.query.refDateTime = 0;
+  let state = req.path.substring(req.path.lastIndexOf('/') + 1);
+  if (['unread', 'archived', 'starred'].indexOf(state) === -1) {
+    state = false;
   }
 
-  const params = {
-    TableName: "feedback",
-    IndexName: "userId-receivedTimeStamp-index",
-    ScanIndexForward: false,
-    KeyConditionExpression: "userId = :userId and receivedTimeStamp",
-    FilterExpression: "#state = :st", // starred, archived, or neither
-    ExpressionAttributeNames: {
-      "#state": "state"
-    },
-    ExpressionAttributeValues: {
-      ":userId": +req.user.id,
-      ":dTime": +req.query.refDateTime,
-      ":st": req.path.substring(req.path.lastIndexOf('/') + 1)
-    }
-  };
-
-  if(req.query.order && req.query.order === 'oldest') {
-    params.KeyConditionExpression += "< :dTime";
-  } else {
-    params.KeyConditionExpression += "> :dTime";
-  }
-
-  connection.query(params, function(err, data) {
+  getFeedback.list(req.user.id, (err, data) => {
     if (err) {
-      return res.status(500).json(err);
+      console.error('error when getting list of feedback', err);
+      return res.status(500).json('error when getting list of feedback');
     }
-    if(!data || !data.Items) {
-      return res.json([]);
-    }
-    data = data.Items;
     res.json(data);
-  });
+  }, state, req.query.refDateTime, req.query.order);
 }
 
 export function insertUserIds(req, res) {
