@@ -6,6 +6,7 @@ import Template from '../../models/template';
 import Asset from '../../models/asset';
 import UserTemplate from '../../models/user_template';
 import moment from 'moment';
+import sequelize from 'sequelize';
 import database from '../../lib/database';
 
 export function checkTemplateOwnership({userId, templateId}, cb) {
@@ -143,6 +144,9 @@ export function getTemplates(userId, cb) {
       userId
     },
     attributes: [],
+    order: [
+      [sequelize.literal('templates.name'), 'ASC']
+    ],
     include: {
       model: Template,
       where: {
