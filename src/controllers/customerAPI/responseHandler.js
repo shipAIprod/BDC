@@ -128,3 +128,12 @@ export function noActivePoll (output) {
     poll: { isActive: 0 }
   }
 }
+
+export function forStarFeedback (req, res) {
+  const returnValue = {code: 200, Message: 'Comment successfully un-starred'};
+  if (req.query.output === 'xml') {
+    res.send(js2xmlparser.parse('Response', returnValue));
+  } else {
+    res.send({poll: returnValue});
+  }
+}
