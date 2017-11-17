@@ -283,7 +283,7 @@ const giveInitialPlan = (req, res, next) => {
       User.update({planId: plan.id}, { where: { userId: req.body.userId}})
         .then((updated) => {
           req.planId = plan.id;
-          sendPlanChangeEmail('New user registered', req.body.name, req.body.email, req.body.userId, plan.name, plan.id);
+          sendPlanChangeEmail('New user registered', req.body, req.body.userId, plan);
           next();
         })
         .catch((err) => {
@@ -330,11 +330,13 @@ const setDefaultTemplates = (req, res, next) => {
 
 const updateLimitAndSendPlanChangedEmail = (user, plan, userId, previousPlanLimit = 0) => {
   resourceLimitController.updateLimit(plan.id, userId, previousPlanLimit);
-  sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
+  sendPlanChangeEmail('User changed plan', user, userId, plan);
 };
 
-let sendPlanChangeEmail = (subject, name, email, userId, planName, planId) => {
+let sendPlanChangeEmail = (subject, user, userId, plan) => {
   // let subject = 'User changed plan';
+  let [name, email] = [user.name, user.email];
+  let [planName, planId] = [plan.name, plan.id];
   const body = `Hi Swift support,<br><br>
               User has changed the plan:<br><br>
               User name - ${name}<br>
