@@ -3,6 +3,7 @@ import User from '../../../models/user';
 import View from '../../../models/view';
 import connection from '../../../modules/DDBConnection';
 import getAccessToken from '../../user/getAccessToken';
+import removeTwitterHashtags from './removeTwitterHashtags';
 
 /**
  * Insert data into DynamoDB
@@ -113,8 +114,8 @@ let putTwitterHashtags = (poll, add, callback) => {
       executions = [];
   for (let index in poll.poll_questions[0].poll_options) {
     option = poll.poll_questions[0].poll_options[index];
-    if(!option.TWHashtag) continue;
-    if(add) {
+    if (!option.TWHashtag) continue;
+    if (add) {
       options.push({
         PutRequest: {
           Item: {
@@ -135,17 +136,17 @@ let putTwitterHashtags = (poll, add, callback) => {
       });
     }
   }
-  if(!options.length) {
+  if (!options.length) {
     return callback(null);
   }
-  for(let i = 0; i < options.length; i += 25) {
+  for (let i = 0; i < options.length; i += 25) {
     executions.push((cb) => {
       batchWriteIntoDDB({
         RequestItems: {
           'active-twitter-polls': options.slice(i, i + 25)
         }
       }, (err) => {
-        if(err) {
+        if (err) {
           return cb(err);
         }
         cb(null);
@@ -370,6 +371,48 @@ let putPollDataIntoDDB = (poll, userData, makePollActive, callback) => {
   }
 };
 
+/**
+ * Add twitter hashtags to active-twitter-polls DDB table on poll activation, if twitter is enabled
+ * Remove all items related to the poll from active-twitter-polls on any edit
+ * when poll is active and re-add new options/hashtags
+ * Do not insert or edit active-twitter-polls if poll is not active
+ *
+ * @param poll    poll Object
+ * @param makePollActive    true id need to activate the poll
+ * @param callback          callback function which will be called after execution
+ */
+function updateTwitterHashtags(poll, makePollActive, callback) {
+  function callPutTwitterHashtags() {
+    putTwitterHashtags(poll, add, (err) => {
+      if (err) {
+        console.log('Failed to put into active-twitter-polls', err);
+        return callback(true);
+      }
+      callback(null);
+    });
+  }
+
+  let add = false;
+  if (makePollActive) {
+    if (!!poll.poll_setting.twitterEnabled) {
+      add = true;
+    }
+    callPutTwitterHashtags();
+  } else {
+    if (!poll.isActive) return;
+    add = true;
+    removeTwitterHashtags(poll.id, true, (err) => {
+      if (err) {
+        console.log('Failed to remove active-twitter-polls', err);
+        return callback(true);
+      }
+      if (!!poll.poll_setting.twitterEnabled) {
+        callPutTwitterHashtags();
+      }
+    });
+  }
+}
+
 let insertData = (poll, user, makePollActive, callback) => {
   let userData = {};
 
@@ -411,13 +454,7 @@ let insertData = (poll, user, makePollActive, callback) => {
       }
     },
     (cb) => {
-      putTwitterHashtags(poll, !!poll.poll_setting.twitterEnabled, (err) => {
-        if(err) {
-          console.log('Failed to put into active-twitter-polls', err);
-          return cb(true);
-        }
-        cb(null);
-      });
+      updateTwitterHashtags(poll, makePollActive, callback);
     }
   ], (err, results) => {
     if(err) return callback(true);

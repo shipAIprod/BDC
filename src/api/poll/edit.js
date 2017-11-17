@@ -20,7 +20,7 @@ let editPollInRDS = (req, res, next) => {
 
 let editPollInDDB = (req, res) => {
   getPoll.getPollByPollIdAndUserId(req.body.pollId, req.user.id, poll => {
-    editAnalytics(poll, (err) => {
+    editAnalytics(poll, req.body.TW.optionsToReset, (err) => {
       if (err) {
         return res.status(400);
       }
