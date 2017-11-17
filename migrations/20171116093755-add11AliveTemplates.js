@@ -28,6 +28,9 @@ module.exports = {
         (userId, templateId)
         VALUES
         (1, 18), (1, 19)
+      `),
+      queryInterface.sequelize.query(`
+        DELETE FROM user_templates WHERE templateId = 7
       `)
     ];
   },
