@@ -117,7 +117,7 @@ let getPlanInfo = (userId, clb) => {
     };
     connection.get(params, (err, data) => {
       if (err || !data || !data.Item) {
-        clb(err);
+        clb(true);
       } else {
         const responseCount = data.Item.responseCount;
         const planLimit = data.Item.planLimit;
