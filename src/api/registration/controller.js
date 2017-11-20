@@ -67,7 +67,7 @@ const changePlan = (req, res) => {
         if (plan.price === 0) {
           if (user.planId !== plan.id) {
             return UserUpdate(userId, ['planId'], [plan.id], () => {
-              updateLimitAndSendPlanChangedEmail(user, plan, userId);
+              updateLimitAndSendPlanChangedEmail(user, plan);
               res.send({});
             }, () => {
               res.status(400).json({error: 'User plan was not changed'});
@@ -86,11 +86,11 @@ const changePlan = (req, res) => {
               if (user.planId === 1) {
                 resourceLimitController.getPlanInfo(user.id, (planInfo) => {
                   let previousPlanLimit = planInfo.planLimit;
-                  updateLimitAndSendPlanChangedEmail(user, plan, userId, previousPlanLimit);
+                  updateLimitAndSendPlanChangedEmail(user, plan, previousPlanLimit);
                   res.send({});
                 });
               } else {
-                updateLimitAndSendPlanChangedEmail(user, plan, userId);
+                updateLimitAndSendPlanChangedEmail(user, plan);
                 res.send({});
               }
             }, () => {
@@ -328,15 +328,15 @@ const setDefaultTemplates = (req, res, next) => {
   });
 };
 
-const updateLimitAndSendPlanChangedEmail = (user, plan, userId, previousPlanLimit = 0) => {
-  resourceLimitController.updateLimit(plan.id, userId, previousPlanLimit);
-  sendPlanChangeEmail('User changed plan', user, userId, plan);
+const updateLimitAndSendPlanChangedEmail = (user, plan, previousPlanLimit = 0) => {
+  resourceLimitController.updateLimit(plan.id, user.id, previousPlanLimit);
+  sendPlanChangeEmail('User changed plan', user, plan);
 };
 
-let sendPlanChangeEmail = (subject, user, userId, plan) => {
+let sendPlanChangeEmail = (subject, user, plan) => {
   // let subject = 'User changed plan';
-  let [name, email] = [user.name, user.email];
-  let [planName, planId] = [plan.name, plan.id];
+  let {userId, name, email} = user;
+  let {planName, planId} = plan;
   const body = `Hi Swift support,<br><br>
               User has changed the plan:<br><br>
               User name - ${name}<br>

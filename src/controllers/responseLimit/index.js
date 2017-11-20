@@ -139,18 +139,6 @@ const getUserInfo = (req, res, next) => {
   });
 };
 
-const getUserInfo = (req, res, next) => {
-  getPlanInfo(req.user.id, (plan) => {
-    if (plan) {
-      req.planLimit = plan.planLimit;
-      req.responseCount = plan.responseCount;
-      next();
-    } else {
-      res.status(400).json({ error: 'error when getting user responses' });
-    }
-  });
-};
-
 let getResponseCount = (req, res) => {
   if (typeof req.planLimit !== 'undefined' && typeof req.responseCount !== 'undefined') {
     res.send({
