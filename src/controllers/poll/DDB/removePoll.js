@@ -1,5 +1,5 @@
 import connection from '../../../modules/DDBConnection';
-import removeTwitterHashtags from './removeTwitterHashtags';
+import TwitterHashtags from './twitterHashtags';
 
 const removePollFromPollTable = (pollId, isDeletion, callback) => {
   const params = {
@@ -56,7 +56,7 @@ const removePoll = (pollId, isDeletion, callback) => {
     removePollId,
     removePollFromPollTable,
     removePollFromWebPollTable,
-    removeTwitterHashtags
+    TwitterHashtags.remove
   ],
   checkErrorResponse = (err) => {
     if (err) {
