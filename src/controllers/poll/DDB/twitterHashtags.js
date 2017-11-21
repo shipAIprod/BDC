@@ -127,8 +127,9 @@ function update(poll, makePollActive, callback) {
         return callback(true);
       }
       if (!!poll.poll_setting.twitterEnabled) {
-        executeAdd();
+        return executeAdd();
       }
+      callback(null);
     });
   }
 
