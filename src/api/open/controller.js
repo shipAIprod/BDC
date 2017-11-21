@@ -69,7 +69,7 @@ function getPollList (req, res, next) {
 }
 
 function getFeedback (req, res, next) {
-  getFeedbackController.list(req.userFromCustomerAPI.id, (err, data) => {
+    getFeedbackController.list(req.userFromCustomerAPI.id, (err, data) => {
     if (err) {
       console.log('error when getting feedback list ', err);
       return res.send(responseHandler.errorHandler(500, 'Error when getting feedback', req.query.output));
@@ -86,7 +86,7 @@ function starFeedback (req, res, next) {
         return res.send(responseHandler.errorHandler(325, 'No user matched!', req.query.output));
       }
       console.log('error when starring the feedback', err);
-      return res.send(responseHandler.errorHandler(500, 'Error when getting feedback', req.query.output));
+      return res.send(responseHandler.errorHandler(500, 'Error when starring the feedback', req.query.output));
     }
     next();
   });
