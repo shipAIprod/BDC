@@ -139,7 +139,7 @@ function update(poll, makePollActive, callback) {
     }
     executeRemove();
   } else {
-    if (!poll.isActive) return;
+    if (!poll.isActive) return callback(null);;
     executeRemove();
   }
 }
