@@ -4,6 +4,7 @@ import getPoll from '../../controllers/poll/getPoll';
 import * as list from '../../controllers/poll/getList';
 import * as getFeedbackController from '../../controllers/feedback/get';
 import * as responseHandler from '../../controllers/customerAPI/responseHandler';
+import stopPollController from '../../controllers/poll/stop';
 
 function authoriseWithToken (req, res, next) {
   if (req.query.output === 'xml') {
@@ -72,13 +73,28 @@ function getFeedback (req, res, next) {
   }, (req.query.is_starred && req.query.is_starred === 'true') ? 'starred' : false);
 }
 
+function stopPoll (req, res, next) {
+  const pollId = req.query.pollId;
+  if (!pollId) {
+    return res.send(responseHandler.errorHandler(328, 'Poll ID is missing', req.query.output));
+  }
+  stopPollController(pollId, req.userFromCustomerAPI.id, (error) => {
+    if (error) {
+      return res.send(responseHandler.errorHandler(325, 'No user matched. Wrong token and/or email.', req.query.output));
+    }
+    next();
+  });
+}
+
 export default {
   authoriseWithToken,
   getPollDetails,
   getPollAnalytics,
   getPollList,
   getFeedback,
+  stopPoll,
   responseHandlerForPoll: responseHandler.forPoll,
   responseHandlerForPollList: responseHandler.forPollList,
   responseHandlerForFeedback: responseHandler.forFeedback,
+  responseHandlerForStopPoll: responseHandler.forStopPoll,
 }

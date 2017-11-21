@@ -6,10 +6,9 @@ import getPoll from '../../controllers/poll/getPoll';
 import { getUserIdByLink } from '../../controllers/poll/presentation';
 import responseController from '../../controllers/responseLimit';
 import resetPollVotes from '../../controllers/poll/DDB/resetPollVotes';
-import Sequelize from 'sequelize';
 import User from '../../models/user';
-import Plan from '../../models/plan';
 import PollSettings from '../../models/poll_settings';
+import stopPoll from '../../controllers/poll/stop';
 import hash from 'hash.js';
 
 /**
@@ -19,31 +18,17 @@ import hash from 'hash.js';
  * @param res
  */
 const stop = (req, res) => {
-  const pollId = req.body.pollId;
-  const userId = req.user.id;
+  if (!req.body.pollId) {
+    return res.status(400).json({ error: "Missing parameter: poll Id is required"});
+  }
 
-  update.updateByKeyValues(pollId, userId, ['isActive', 'stopDate'], [false, Sequelize.fn('NOW')],
-    () => {
-      getPoll.getPollByPollIdAndUserId(pollId, userId, (poll) => {
-        if(poll.poll_setting.scheduled) {
-          PollSettings.update({scheduled: false},{where: {pollId}})
-          .then(data => {
-            console.log('Poll settings updated for poll ', pollId);
-            console.log('returned data  ', data);
-          }).catch(err => {
-            console.log('error when updating poll settings scheduled', err);
-          });
-        }
-      }, () => {
-        return res.status(404).json({ error: 'Poll does not exist'});
-      });
-      removePollDDB(pollId, false, (err) => {
-        if(err) {
-          return res.status(400).json({ error: 'data was not removed from DDB'});
-        }
-        res.send();
-      });
-    }, error => res.status(400).json({ error}));
+  stopPoll(req.body.pollId, req.user.id, (error) => {
+    if (error) {
+      console.log('error when stopping poll', error);
+      return res.status(400).json({ error: "Poll wasn't stopped"});
+    }
+    res.send({});
+  });
 };
 
 const stopUsingLink = (req, res) => {
