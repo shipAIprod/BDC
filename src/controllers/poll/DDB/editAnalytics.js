@@ -41,6 +41,7 @@ export default (poll, optionsToResetTWVotes, callback) => {
       let analyticsData = data.Item;
       for (let i in options) {
         if (optionsToResetTWVotes.indexOf(options[i].id) !== -1) {
+          analyticsData['id' + options[i].id].Overall -= analyticsData['id' + options[i].id].TW;
           analyticsData['id' + options[i].id].TW = 0;
         }
         paramsSources.Item['id' + options[i].id] = (analyticsData && analyticsData['id' + options[i].id]) || {
