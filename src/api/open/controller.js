@@ -3,6 +3,7 @@ import getAnalyticsForPoll from '../../controllers/poll/DDB/getAnalyticsForPoll'
 import getPoll from '../../controllers/poll/getPoll';
 import * as list from '../../controllers/poll/getList';
 import * as getFeedbackController from '../../controllers/feedback/get';
+import * as updateFeedback from '../../controllers/feedback/update';
 import * as responseHandler from '../../controllers/customerAPI/responseHandler';
 
 function authoriseWithToken (req, res, next) {
@@ -12,8 +13,14 @@ function authoriseWithToken (req, res, next) {
   if (!req.query.token) {
     return res.send(responseHandler.errorHandler(320, 'Token is required!', req.query.output));
   }
+  if (!req.query.email) {
+    return res.send(responseHandler.errorHandler(321, 'E_mail is required!', req.query.output));
+  }
 
   getUser.usingToken(req.query.token, (user) => {
+     if (user.email !== req.query.email) {
+       return res.send(responseHandler.errorHandler(325, 'No user matched!', req.query.output));
+     }
     req.userFromCustomerAPI = user;
     next();
   }, (err) => {
@@ -62,7 +69,7 @@ function getPollList (req, res, next) {
 }
 
 function getFeedback (req, res, next) {
-  getFeedbackController.list(req.userFromCustomerAPI.id, (err, data) => {
+    getFeedbackController.list(req.userFromCustomerAPI.id, (err, data) => {
     if (err) {
       console.log('error when getting feedback list ', err);
       return res.send(responseHandler.errorHandler(500, 'Error when getting feedback', req.query.output));
@@ -72,13 +79,28 @@ function getFeedback (req, res, next) {
   }, (req.query.is_starred && req.query.is_starred === 'true') ? 'starred' : false);
 }
 
+function starFeedback (req, res, next) {
+  updateFeedback.state(req.userFromCustomerAPI.id, req.query.feedbackId, 'starred', (err, result) => {
+    if (err) {
+      if (err.code === 'ConditionalCheckFailedException') {
+        return res.send(responseHandler.errorHandler(325, 'No user matched!', req.query.output));
+      }
+      console.log('error when starring the feedback', err);
+      return res.send(responseHandler.errorHandler(500, 'Error when starring the feedback', req.query.output));
+    }
+    next();
+  });
+}
+
 export default {
   authoriseWithToken,
   getPollDetails,
   getPollAnalytics,
   getPollList,
   getFeedback,
+  starFeedback,
   responseHandlerForPoll: responseHandler.forPoll,
   responseHandlerForPollList: responseHandler.forPollList,
   responseHandlerForFeedback: responseHandler.forFeedback,
+  responseHandlerForStarFeedback: responseHandler.forStarFeedback,
 }
