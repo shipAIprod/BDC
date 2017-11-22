@@ -16,6 +16,7 @@ import * as EmailController from '../email/email.controller';
 import resourceLimitController from '../../controllers/responseLimit/index';
 import Stripe from 'stripe';
 import randtoken from 'rand-token';
+import _ from 'lodash';
 
 const getPlan = (req, res) => {
   PlanController.getPlanById(req.query.planId, (plan) => {
@@ -283,7 +284,7 @@ const giveInitialPlan = (req, res, next) => {
       User.update({planId: plan.id}, { where: { userId: req.body.userId}})
         .then((updated) => {
           req.planId = plan.id;
-          sendPlanChangeEmail('New user registered', req.body, req.body.userId, plan);
+          sendPlanChangeEmail('New user registered', _.merge({}, req.body, {id: req.body.userId}), plan);
           next();
         })
         .catch((err) => {
@@ -335,11 +336,11 @@ const updateLimitAndSendPlanChangedEmail = (user, plan, previousPlanLimit = 0) =
 
 let sendPlanChangeEmail = (subject, user, plan) => {
   // let subject = 'User changed plan';
-  let {userId, name, email} = user;
+  let {id: userId, name: userName, email: email} = user;
   let {planName, planId} = plan;
   const body = `Hi Swift support,<br><br>
               User has changed the plan:<br><br>
-              User name - ${name}<br>
+              User name - ${userName}<br>
               User email - ${email}<br>
               User id - ${userId}<br>
               New plan name - ${planName} <br>

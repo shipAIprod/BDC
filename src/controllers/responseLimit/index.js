@@ -41,7 +41,10 @@ let insertInitialPlanResponseLimit = (req, res, next) => {
   });
 };
 
-let updateLimit = (planId = 1, userId, previousPlanLimit = 0) => {
+let updateLimit = (planId, userId, previousPlanLimit = 0) => {
+  if (!planId) {
+    planId = 1;
+  }
   getPlanLimit(planId, (planLimit) => {
     if (planLimit) {
       let params = {
