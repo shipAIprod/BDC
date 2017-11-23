@@ -3,6 +3,7 @@ import User from '../../../models/user';
 import View from '../../../models/view';
 import connection from '../../../modules/DDBConnection';
 import getAccessToken from '../../user/getAccessToken';
+import TwitterHashtags from './twitterHashtags';
 
 /**
  * Insert data into DynamoDB
@@ -98,63 +99,6 @@ let clearPriorWebPollEndpointSettings = (playEndpoint, callback) => {
       }
       callback(false);
     });
-  });
-};
-
-let batchWriteIntoDDB = (params, callback) => {
-  connection.batchWrite(params, (err, data) => {
-    callback(err);
-  });
-};
-
-let putTwitterHashtags = (poll, add, callback) => {
-  let options = [],
-      option,
-      executions = [];
-  for (let index in poll.poll_questions[0].poll_options) {
-    option = poll.poll_questions[0].poll_options[index];
-    if(!option.TWHashtag) continue;
-    if(add) {
-      options.push({
-        PutRequest: {
-          Item: {
-            "hashtag": option.TWHashtag,
-            "optionId": +option.id,
-            "pollId": +poll.id,
-          }
-        }
-      });
-    } else {
-      options.push({
-        DeleteRequest: {
-          Key: {
-            "hashtag": option.TWHashtag,
-            "optionId": +option.id
-          }
-        }
-      });
-    }
-  }
-  if(!options.length) {
-    return callback(null);
-  }
-  for(let i = 0; i < options.length; i += 25) {
-    executions.push((cb) => {
-      batchWriteIntoDDB({
-        RequestItems: {
-          'active-twitter-polls': options.slice(i, i + 25)
-        }
-      }, (err) => {
-        if(err) {
-          return cb(err);
-        }
-        cb(null);
-      });
-    });
-  }
-
-  async.parallel(executions, (err, results) => {
-    callback(err);
   });
 };
 
@@ -411,13 +355,7 @@ let insertData = (poll, user, makePollActive, callback) => {
       }
     },
     (cb) => {
-      putTwitterHashtags(poll, !!poll.poll_setting.twitterEnabled, (err) => {
-        if(err) {
-          console.log('Failed to put into active-twitter-polls', err);
-          return cb(true);
-        }
-        cb(null);
-      });
+      TwitterHashtags.update(poll, makePollActive, cb);
     }
   ], (err, results) => {
     if(err) return callback(true);
