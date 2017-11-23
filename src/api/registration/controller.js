@@ -16,7 +16,6 @@ import * as EmailController from '../email/email.controller';
 import resourceLimitController from '../../controllers/responseLimit/index';
 import Stripe from 'stripe';
 import randtoken from 'rand-token';
-import _ from 'lodash';
 
 const getPlan = (req, res) => {
   PlanController.getPlanById(req.query.planId, (plan) => {
