@@ -284,7 +284,8 @@ const giveInitialPlan = (req, res, next) => {
       User.update({planId: plan.id}, { where: { userId: req.body.userId}})
         .then((updated) => {
           req.planId = plan.id;
-          sendPlanChangeEmail('New user registered', _.merge({}, req.body, {id: req.body.userId}), plan);
+          req.body.id = req.body.userId;
+          sendPlanChangeEmail('New user registered', req.body, plan);
           next();
         })
         .catch((err) => {
