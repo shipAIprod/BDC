@@ -1,11 +1,11 @@
 import async from 'async';
 import connection from '../../../modules/DDBConnection';
 
-const batchWriteIntoDDB = (params, callback) => {
+function batchWriteIntoDDB(params, callback) {
   connection.batchWrite(params, (err, data) => {
     callback(err);
   });
-};
+}
 
 function getDeleteRequestData(data) {
   let options = [];
@@ -65,12 +65,12 @@ function executePut(options, callback) {
   });
 }
 
-const removeHelper = (data, callback) => {
+function removeHelper(data, callback) {
   let options = getDeleteRequestData(data);
   executePut(options, callback);
-};
+}
 
-const remove = (pollId, isDeletion, callback) => {
+function remove(pollId, isDeletion, callback) {
   const params = {
     TableName: "active-twitter-polls",
     IndexName: "pollId-index",
@@ -92,12 +92,12 @@ const remove = (pollId, isDeletion, callback) => {
       callback(false);
     });
   });
-};
+}
 
-let add = (poll, callback) => {
+function add(poll, callback) {
   let options = getAddRequestData(poll, poll.poll_questions[0].poll_options);
   executePut(options, callback);
-};
+}
 
 /**
  * Add twitter hashtags to active-twitter-polls DDB table on poll activation, if twitter is enabled
@@ -148,6 +148,4 @@ export default {
   add,
   remove,
   update
-}
-
-
+};
