@@ -67,8 +67,7 @@ const changePlan = (req, res) => {
         if (plan.price === 0) {
           if (user.planId !== plan.id) {
             return UserUpdate(userId, ['planId'], [plan.id], () => {
-              resourceLimitController.updateLimit(plan.id, userId);
-              sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
+              updateLimitAndSendPlanChangedEmail(user, plan);
               res.send({});
             }, () => {
               res.status(400).json({error: 'User plan was not changed'});
@@ -84,9 +83,16 @@ const changePlan = (req, res) => {
 
           Charge.doCharge(userId, plan.id, amount, customerId, coupon, () => {
             UserUpdate(userId, ['planId'], [plan.id], () => {
-              resourceLimitController.updateLimit(plan.id, userId);
-              sendPlanChangeEmail('User changed plan', user.name, user.email, userId, plan.name, plan.id);
-              res.send({});
+              if (user.planId === 1) {
+                resourceLimitController.getPlanInfo(user.id, (planInfo) => {
+                  let previousPlanLimit = planInfo.planLimit;
+                  updateLimitAndSendPlanChangedEmail(user, plan, previousPlanLimit);
+                  res.send({});
+                });
+              } else {
+                updateLimitAndSendPlanChangedEmail(user, plan);
+                res.send({});
+              }
             }, () => {
               res.status(400).json({error: 'User plan was not changed'});
             });
@@ -277,7 +283,8 @@ const giveInitialPlan = (req, res, next) => {
       User.update({planId: plan.id}, { where: { userId: req.body.userId}})
         .then((updated) => {
           req.planId = plan.id;
-          sendPlanChangeEmail('New user registered', req.body.name, req.body.email, req.body.userId, plan.name, plan.id);
+          req.body.id = req.body.userId;
+          sendPlanChangeEmail('New user registered', req.body, plan);
           next();
         })
         .catch((err) => {
@@ -322,11 +329,18 @@ const setDefaultTemplates = (req, res, next) => {
   });
 };
 
-let sendPlanChangeEmail = (subject, name, email, userId, planName, planId) => {
+const updateLimitAndSendPlanChangedEmail = (user, plan, previousPlanLimit = 0) => {
+  resourceLimitController.updateLimit(plan.id, user.id, previousPlanLimit);
+  sendPlanChangeEmail('User changed plan', user, plan);
+};
+
+let sendPlanChangeEmail = (subject, user, plan) => {
   // let subject = 'User changed plan';
+  let {id: userId, name: userName, email: email} = user;
+  let {planName, planId} = plan;
   const body = `Hi Swift support,<br><br>
               User has changed the plan:<br><br>
-              User name - ${name}<br>
+              User name - ${userName}<br>
               User email - ${email}<br>
               User id - ${userId}<br>
               New plan name - ${planName} <br>
