@@ -83,7 +83,7 @@ const changePlan = (req, res) => {
 
           Charge.doCharge(userId, plan.id, amount, customerId, coupon, () => {
             UserUpdate(userId, ['planId'], [plan.id], () => {
-              if (user.planId === 1) {
+              if (user.planId === 1 || user.planId === 8) {
                 resourceLimitController.getPlanInfo(user.id, (planInfo) => {
                   let previousPlanLimit = planInfo.planLimit;
                   updateLimitAndSendPlanChangedEmail(user, plan, previousPlanLimit);
