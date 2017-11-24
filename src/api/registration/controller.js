@@ -194,15 +194,14 @@ const giveInitialAccountName = (req, res, next) => {
     .then((user) => {
       if (user) {
         // if user exist then get the account name with highest index and increment the index (e.g. accountname4)
-        database.query(`select * from auth_user where accountName like '${accountName}%' and ` +
-          `accountName regexp '^${accountName}[0-9]*$' order by accountName desc limit 1`,
+        database.query(`select *, Cast(SUBSTRING_INDEX(accountName, '${accountName}', -1) as UNSIGNED) accountIndex` +
+         ` from auth_user where accountName regexp '^${accountName}[0-9]*$' ` +
+          ` order by accountIndex desc limit 1`,
           { type: Sequelize.QueryTypes.SELECT})
           .then((duplicateUser) => {
             // find the next index for the account name
-            const splittedAccountName = (duplicateUser[0].accountName.split(accountName));
-            const index = !splittedAccountName[1] ? 1 : +splittedAccountName[1] + 1;
 
-            const newAccountName = accountName + index;
+            const newAccountName = accountName + (duplicateUser[0].accountIndex + 1);
             User.update({accountName: newAccountName}, {where: {userId}})
               .then((updatedUser) => {
                 next();
