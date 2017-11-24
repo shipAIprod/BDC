@@ -194,10 +194,8 @@ const giveInitialAccountName = (req, res, next) => {
           { type: Sequelize.QueryTypes.SELECT})
           .then((duplicateUser) => {
             // find the next index for the account name
-            const splittedAccountName = (duplicateUser[0].accountName.split(accountName));
-            const index = !splittedAccountName[1] ? 1 : +splittedAccountName[1] + 1;
 
-            const newAccountName = accountName + index;
+            const newAccountName = accountName + (duplicateUser[0].accountIndex + 1);
             User.update({accountName: newAccountName}, {where: {userId}})
               .then((updatedUser) => {
                 next();
