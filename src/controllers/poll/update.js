@@ -71,6 +71,7 @@ const updatePollSettings = (data, clb) => {
     scheduled: data.scheduled,
     scheduledStart: data.scheduledStart,
     scheduledStop: data.scheduledStop,
+    TWText: data.TW && data.TW.TWText
   }, {where: {pollId}}).then(() => {
     typeof clb === 'function' && clb(null);
   }).catch((err) => {
@@ -97,7 +98,12 @@ const updateOptions = (data, clb) => {
         if (erroredOut) return;
         const newOptionText = data.options[key] && data.options[key].text;
         const newOptionImage = data.options[key] && data.options[key].optionImage;
-        newOptionText && PollOption.update({optionText: newOptionText, optionImage: newOptionImage}, {where: {id: optionFromDB.id}})
+        const hashtag = data.options[key] && data.options[key].TWHashtag;
+        newOptionText && PollOption.update({
+          optionText: newOptionText,
+          optionImage: newOptionImage,
+          TWHashtag: hashtag
+        }, {where: {id: optionFromDB.id}})
            .then((updatedOption) => {
              if (++counter === options.length) {
                typeof clb === 'function' && clb();

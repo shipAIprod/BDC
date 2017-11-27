@@ -15,5 +15,8 @@ router.get('/pollList', controller.authoriseWithToken, controller.getPollList,
 router.get('/feedback', controller.authoriseWithToken, controller.getFeedback,
   controller.responseHandlerForFeedback);
 
+router.put('/feedback/star', controller.authoriseWithToken, controller.starFeedback,
+  controller.responseHandlerForStarFeedback);
+
 
 module.exports = router;

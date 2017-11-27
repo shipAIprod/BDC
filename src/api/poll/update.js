@@ -10,6 +10,7 @@ import User from '../../models/user';
 import PollSettings from '../../models/poll_settings';
 import stopPoll from '../../controllers/poll/stop';
 import hash from 'hash.js';
+import tweet from '../../api/twitter/tweet';
 
 /**
  * 1. update RDS set is Active to false
@@ -78,7 +79,7 @@ const remove = (req, res) => {
  * @param req
  * @param res
  */
-const activate = (req, res) => {
+const activate = (req, res, next) => {
   const pollId = req.body.pollId;
   const userId = req.user.id;
   let currentPoll;
@@ -107,7 +108,10 @@ const activate = (req, res) => {
             if (err) {
               return res.status(400);
             }
-            res.send({stoppedPollId});
+            req.returnData = {
+              stoppedPollId
+            };
+            next();
           });
       }, error => res.status(400).json({ error}));
   };
@@ -154,11 +158,10 @@ const activateWeb = (req, res) => {
   });
 };
 
-const activateUsingLink = (req, res) => {
-  if(!req.body.pollId || !req.body.hash) {
+const getActivationLink = (req, res, next) => {
+  if (!req.body.pollId || !req.body.hash) {
     return res.status(400).end();
   }
-  const pollId = req.body.pollId;
   const link = req.body.hash;
 
   getUserIdByLink(link, (err, userId) => {
@@ -168,7 +171,7 @@ const activateUsingLink = (req, res) => {
     req.user = {
       id: userId
     };
-    return activate(req, res);
+    next();
   });
 };
 
@@ -203,6 +206,11 @@ const isScheduledPollAuthTokenValid = (req, res, next) => {
   }
 };
 
+function returnActivationResult(req, res) {
+  const returnData = req.returnData || {};
+  return res.send(returnData);
+}
+
 export default {
   stop,
   stopUsingLink,
@@ -210,8 +218,11 @@ export default {
   activate: function() {
     return [responseController.checkResponseLimit(), activate];
   },
-  activateUsingLink,
+  activateUsingLink: function() {
+    return [getActivationLink, activate, returnActivationResult]
+  },
   reset,
   isScheduledPollAuthTokenValid,
-  activateWeb
+  activateWeb,
+  returnActivationResult
 };
