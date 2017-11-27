@@ -72,13 +72,19 @@ function getFeedback (req, res, next) {
   }, (req.query.is_starred && req.query.is_starred === 'true') ? 'starred' : false);
 }
 
+function createPoll (req, res, next) {
+
+}
+
 export default {
   authoriseWithToken,
   getPollDetails,
   getPollAnalytics,
   getPollList,
   getFeedback,
+  createPoll,
   responseHandlerForPoll: responseHandler.forPoll,
   responseHandlerForPollList: responseHandler.forPollList,
   responseHandlerForFeedback: responseHandler.forFeedback,
+  responseHandlerForCreatePoll: responseHandler.forCreatePoll,
 }

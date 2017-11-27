@@ -119,6 +119,10 @@ export function errorHandler (code, message, output) {
   }
 }
 
+export function forCreatePoll (req, res) {
+
+}
+
 export function noActivePoll (output) {
   if (output === 'xml') {
     return js2xmlparser.parse('poll', { isActive: 0 });
