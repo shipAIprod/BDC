@@ -5,6 +5,7 @@ import * as list from '../../controllers/poll/getList';
 import * as getFeedbackController from '../../controllers/feedback/get';
 import * as updateFeedback from '../../controllers/feedback/update';
 import * as responseHandler from '../../controllers/customerAPI/responseHandler';
+import stopPollController from '../../controllers/poll/stop';
 
 function authoriseWithToken (req, res, next) {
   if (req.query.output === 'xml') {
@@ -69,14 +70,27 @@ function getPollList (req, res, next) {
 }
 
 function getFeedback (req, res, next) {
-    getFeedbackController.list(req.userFromCustomerAPI.id, (err, data) => {
-    if (err) {
+  getFeedbackController.list(req.userFromCustomerAPI.id, (err, data) => {
+  if (err) {
       console.log('error when getting feedback list ', err);
       return res.send(responseHandler.errorHandler(500, 'Error when getting feedback', req.query.output));
     }
     req.feedbackList = data;
     next();
   }, (req.query.is_starred && req.query.is_starred === 'true') ? 'starred' : false);
+}
+
+function stopPoll (req, res, next) {
+  const pollId = req.query.pollId;
+  if (!pollId) {
+    return res.send(responseHandler.errorHandler(328, 'Poll ID is missing', req.query.output));
+  }
+  stopPollController(pollId, req.userFromCustomerAPI.id, (error) => {
+    if (error) {
+      return res.send(responseHandler.errorHandler(325, 'No user matched. Wrong token and/or email.', req.query.output));
+    }
+    next();
+  });
 }
 
 function starFeedback (req, res, next) {
@@ -99,8 +113,10 @@ export default {
   getPollList,
   getFeedback,
   starFeedback,
+  stopPoll,
   responseHandlerForPoll: responseHandler.forPoll,
   responseHandlerForPollList: responseHandler.forPollList,
   responseHandlerForFeedback: responseHandler.forFeedback,
+  responseHandlerForStopPoll: responseHandler.forStopPoll,
   responseHandlerForStarFeedback: responseHandler.forStarFeedback,
 }

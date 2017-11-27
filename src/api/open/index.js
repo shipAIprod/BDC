@@ -6,6 +6,9 @@ const router = express.Router();
 router.get('/poll', controller.authoriseWithToken, controller.getPollDetails,
   controller.getPollAnalytics, controller.responseHandlerForPoll);
 
+router.put('/poll/stop', controller.authoriseWithToken, controller.stopPoll,
+  controller.responseHandlerForStopPoll);
+
 router.get('/pollList', controller.authoriseWithToken, controller.getPollList,
   controller.responseHandlerForPollList);
 
