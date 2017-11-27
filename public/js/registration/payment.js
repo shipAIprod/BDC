@@ -28,7 +28,7 @@ function initPayment () {
   initPlansData(allPlans);
   definePaymentHandler();
   initPaymentButton();
-};
+}
 
 function getFinalAmount (amount) {
   if (percentOff) {
@@ -38,7 +38,7 @@ function getFinalAmount (amount) {
   }
   amount = amount < 0 ? 0 : amount;
   return +amount.toFixed(2);
-};
+}
 
 function initPaymentButton () {
   $('#doPayment').on('click', function (event) {
@@ -59,7 +59,7 @@ function initPaymentButton () {
       // window.location.href = basePath + 'api/v1/registration/signup-success';
     }
   });
-};
+}
 
 function initPlansData (plans) {
   if (plans && plans.length && plans instanceof Array) {
@@ -198,11 +198,11 @@ function checkCoupon () {
         if (data && (data.percent_off || data.amount_off)) {
           percentOff = data.percent_off;
           amountOff = data.amount_off/100;
-          $('.promo-code-status').text('Your promo code was successfully applied').addClass('text-success');
+          $('.promo-code-status').text('Your promo code was successfully applied').removeClass('text-danger').addClass('text-success');
           let amount = getFinalAmount(selectedPlan.price);
           $('#selected-plan-price').text(amount);
         } else {
-          $('.promo-code-status').text('Your promo code is not valid').addClass('text-danger');
+          $('.promo-code-status').text('Your promo code is not valid').removeClass('text-success').addClass('text-danger');
           percentOff = 0;
           amountOff = 0;
         }

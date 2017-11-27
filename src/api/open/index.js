@@ -6,14 +6,20 @@ const router = express.Router();
 router.post('/poll', controller.authoriseWithToken, controller.createPoll,
   controller.getPollAnalytics, controller.responseHandlerForCreatePoll);
 
-router.get('/poll', con troller.authoriseWithToken, controller.getPollDetails,
+router.get('/poll', controller.authoriseWithToken, controller.getPollDetails,
   controller.getPollAnalytics, controller.responseHandlerForPoll);
+
+router.put('/poll/stop', controller.authoriseWithToken, controller.stopPoll,
+  controller.responseHandlerForStopPoll);
 
 router.get('/pollList', controller.authoriseWithToken, controller.getPollList,
   controller.responseHandlerForPollList);
 
 router.get('/feedback', controller.authoriseWithToken, controller.getFeedback,
   controller.responseHandlerForFeedback);
+
+router.put('/feedback/star', controller.authoriseWithToken, controller.starFeedback,
+  controller.responseHandlerForStarFeedback);
 
 
 module.exports = router;

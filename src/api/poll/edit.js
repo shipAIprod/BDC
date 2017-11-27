@@ -20,12 +20,12 @@ let editPollInRDS = (req, res, next) => {
 
 let editPollInDDB = (req, res) => {
   getPoll.getPollByPollIdAndUserId(req.body.pollId, req.user.id, poll => {
-    editAnalytics(poll, (err) => {
+    editAnalytics(poll, req.body.TW.optionsToResetVotes, (err) => {
       if (err) {
         return res.status(400);
       }
 
-      insertDataIntoDDB(poll, req.user, false, (err) => {
+      insertDataIntoDDB(poll, req.user, poll.isActive, (err) => {
         if (err) {
           return res.status(400);
         }

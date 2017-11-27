@@ -49,6 +49,20 @@ export function forPoll (req, res) {
 
 }
 
+export function forStopPoll (req, res) {
+  const response = {
+    Code: 200,
+    Message: 'Poll has been stopped successfully',
+    PollID: req.query.pollId
+  };
+  if (req.query.output === 'xml') {
+    res.send(js2xmlparser.parse('Response', response));
+  } else {
+    res.send({Response: response});
+  }
+
+}
+
 export function forFeedback (req, res) {
   if (!req.feedbackList || !req.feedbackList.length) {
     if (req.query.output === 'xml') {
@@ -130,5 +144,14 @@ export function noActivePoll (output) {
 
   return {
     poll: { isActive: 0 }
+  }
+}
+
+export function forStarFeedback (req, res) {
+  const returnValue = {code: 200, Message: 'Comment successfully un-starred'};
+  if (req.query.output === 'xml') {
+    res.send(js2xmlparser.parse('Response', returnValue));
+  } else {
+    res.send({poll: returnValue});
   }
 }
