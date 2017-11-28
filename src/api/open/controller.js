@@ -62,6 +62,11 @@ function getPollList (req, res, next) {
 }
 
 function getFeedback (req, res, next) {
+  const staeExpression = {
+    selected: (req.query.is_starred && req.query.is_starred === 'true') ? 'starred' : false,
+    excluded: (req.query.is_starred && req.query.is_starred === 'false') ? 'starred': false
+  };
+
   getFeedbackController.list(req.userFromCustomerAPI.id, (err, data) => {
     if (err) {
       console.log('error when getting feedback list ', err);
@@ -69,8 +74,7 @@ function getFeedback (req, res, next) {
     }
     req.feedbackList = data;
     next();
-  }, (req.query.is_starred && req.query.is_starred === 'true') ? 'starred' : false,
-    (req.query.is_starred && req.query.is_starred === 'false') ? 'starred': false );
+  }, staeExpression);
 }
 
 export default {
