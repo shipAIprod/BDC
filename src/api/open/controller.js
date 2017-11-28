@@ -62,7 +62,7 @@ function getPollList (req, res, next) {
 }
 
 function getFeedback (req, res, next) {
-  const staeExpression = {
+  const stateExpression = {
     selected: (req.query.is_starred && req.query.is_starred === 'true') ? 'starred' : false,
     excluded: (req.query.is_starred && req.query.is_starred === 'false') ? 'starred': false
   };
@@ -74,7 +74,7 @@ function getFeedback (req, res, next) {
     }
     req.feedbackList = data;
     next();
-  }, staeExpression);
+  }, stateExpression);
 }
 
 export default {
