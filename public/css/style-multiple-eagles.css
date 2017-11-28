@@ -139,6 +139,20 @@ button:focus {
   color: #fff;
 }
 
+.btn-nextpoll {
+  background-color: #0091A1;
+  color: #fff;
+}
+
+.btn-nextpoll:hover,
+.btn-nextpoll:active,
+.btn-nextpoll:focus,
+.btn-nextpoll:active:focus,
+.btn-nextpoll:active:hover {
+  background-color: #004c54;
+  color: #fff;
+}
+
 .larger {
   font-size: 1.05em;
 }
@@ -1057,18 +1071,28 @@ button:focus {
   color: #222;
 }
 
-.list-resultbars .result-item--selected .name:after {
-  content: "Your vote";
-  display: inline-block;
-  background-color: rgba(0, 145, 161, .65);
+.list-resultbars .result-item .name:after,
+.list-resultbars .result-item .name:before {
   color: #fff;
+  display: inline-block;
   padding: 0 5px;
   font-size: .5em;
-  margin-left: 8px;
   text-transform: uppercase;
-  position: relative;
+  position: absolute;
   top: -2px;
   letter-spacing: 1px;
+}
+
+.list-resultbars .result-item--selected .name:after {
+  content: "Your vote";
+  background-color: rgba(0, 145, 161, .65);
+  margin-left: 8px;
+}
+
+.list-resultbars .result-item--selected.result-item--correct .name:before {
+  content: "Correct Answer";
+  background-color: #004c54;
+  margin-left: 95px;
 }
 
 .list-resultbars .result-item--selected .circle {
