@@ -91,6 +91,33 @@ img.logo[src*=http] {
   background-color: #49AEE4;
 }
 
+.btn-nextpoll {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.btn-nextpoll:hover,
+.btn-nextpoll:active,
+.btn-nextpoll:focus,
+.btn-nextpoll:active:focus,
+.btn-nextpoll:active:hover {
+  background-color: #fff;
+  color: #080F13;
+}
+
+.hearst_1 .btn-nextpoll:hover,
+.hearst_1 .btn-nextpoll:active,
+.hearst_1 .btn-nextpoll:focus,
+.hearst_1 .btn-nextpoll:active:focus,
+.hearst_1 .btn-nextpoll:active:hover,
+.hearst_2 .btn-nextpoll:hover,
+.hearst_2 .btn-nextpoll:active,
+.hearst_2 .btn-nextpoll:focus,
+.hearst_2 .btn-nextpoll:active:focus,
+.hearst_2 .btn-nextpoll:active:hover {
+  color: #0e286d;
+}
+
 .btn-sprockit {
   background-color: #C92026;
   color: #fff;
@@ -2841,4 +2868,35 @@ img.logo[src*=http] {
     margin: 0 auto;
     text-align: center;
   }
+  .btn-nextpoll {
+    display: inline-block;
+    position: absolute;
+    bottom: 20px;
+    left: auto;
+    right: 20px;
+    transform: scale(.2);
+    opacity: 0;
+    visibility: hidden;
+    padding: 20px 50px;
+  }
+  .show-results .btn-nextpoll {
+    transform: scale(1);
+    transition: transform 350ms cubic-bezier(0.175, 0.885, 0.320, 1.275) 2300ms, opacity 200ms linear 2300ms;
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+.list-resultbars .result-item--selected .name:after {
+  content: "Correct Answer";
+  display: inline-block;
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  padding: 0 5px;
+  font-size: .5em;
+  margin-left: 8px;
+  text-transform: uppercase;
+  position: relative;
+  top: -2px;
+  letter-spacing: 1px;
 }
