@@ -46,7 +46,7 @@ export function getList(req, res) {
       return res.status(500).json('error when getting list of feedback');
     }
     res.json(data);
-  }, state, req.query.refDateTime, req.query.order);
+  }, state, false, req.query.refDateTime, req.query.order);
 }
 
 export function insertUserIds(req, res) {

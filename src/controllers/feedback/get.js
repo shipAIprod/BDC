@@ -22,7 +22,7 @@ export function lastReceived(userId, callback) {
   });
 }
 
-export function list(userId, callback, state, refDateTime = 0, order) {
+export function list(userId, callback, state, notState, refDateTime = 0, order) {
   const params = {
     TableName: "feedback",
     IndexName: "userId-receivedTimeStamp-index",
@@ -40,6 +40,14 @@ export function list(userId, callback, state, refDateTime = 0, order) {
       "#state": "state"
     };
     params.ExpressionAttributeValues[":st"] = state;
+  }
+
+  if (notState) {
+    params.FilterExpression = "#state <> :st";
+    params.ExpressionAttributeNames = {
+      "#state": "state"
+    };
+    params.ExpressionAttributeValues[":st"] = notState;
   }
 
   if(order && order === 'oldest') {
