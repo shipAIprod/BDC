@@ -1,12 +1,12 @@
-let handler;
-let selectedPlanId;
-let userEmail;
-let selectedCoupon;
-let token;
-let percentOff = 0;
-let amountOff = 0;
-let selectedPlan;
-let currentPage;
+var handler;
+var selectedPlanId;
+var userEmail;
+var selectedCoupon;
+var token;
+var percentOff = 0;
+var amountOff = 0;
+var selectedPlan;
+var currentPage;
 
 function initPayment () {
   selectedPlanId = getQueryParam('planId');
@@ -44,7 +44,7 @@ function initPaymentButton () {
   $('#doPayment').on('click', function (event) {
     event.preventDefault();
     if (selectedPlan.price) {
-      let amount = getFinalAmount(selectedPlan.price)*100;
+      var amount = getFinalAmount(selectedPlan.price)*100;
       if (amount > 0) {
         handler.open({
           email: userEmail,
@@ -63,11 +63,11 @@ function initPaymentButton () {
 
 function initPlansData (plans) {
   if (plans && plans.length && plans instanceof Array) {
-    let $samplePlan = $('.sample-plan'),
+    var $samplePlan = $('.sample-plan'),
       $item,
       $parent = $('.plans-parent');
     $parent.html('');
-    let planCount = 0;
+    var planCount = 0;
     plans.forEach(function(plan) {
       if (plan.name === 'Free'  && currentPage === 'upgrade') return;
       if (plan.name === 'Conference Plus') return;
@@ -92,8 +92,8 @@ function initPlansData (plans) {
       $item.removeClass('sample-plan');
 
       if (plan.plan_features && plan.plan_features.length) {
-        let $li;
-        for (let i = 0; i < plan.plan_features.length; i++) {
+        var $li;
+        for (var i = 0; i < plan.plan_features.length; i++) {
           $li = $('<li>');
           $li.text(plan.plan_features[i].feature.displayName);
           $li.addClass(plan.plan_features[i].isEnabled ? 'list-planfeats__in' : 'list-planfeats__out');
@@ -131,8 +131,8 @@ function initSelectedPlan (selectedPlan) {
       $('#doPayment').text('Continue');
     }
     if (selectedPlan.plan_features && selectedPlan.plan_features.length) {
-      let $li;
-      for (let i = 0; i < selectedPlan.plan_features.length; i++) {
+      var $li;
+      for (var i = 0; i < selectedPlan.plan_features.length; i++) {
         $li = $('<li>');
         $li.text(selectedPlan.plan_features[i].feature.displayName);
         $li.addClass(selectedPlan.plan_features[i].isEnabled ? 'list-planfeats__in' : 'list-planfeats__out');
@@ -199,7 +199,7 @@ function checkCoupon () {
           percentOff = data.percent_off;
           amountOff = data.amount_off/100;
           $('.promo-code-status').text('Your promo code was successfully applied').removeClass('text-danger').addClass('text-success');
-          let amount = getFinalAmount(selectedPlan.price);
+          var amount = getFinalAmount(selectedPlan.price);
           $('#selected-plan-price').text(amount);
         } else {
           $('.promo-code-status').text('Your promo code is not valid').removeClass('text-success').addClass('text-danger');

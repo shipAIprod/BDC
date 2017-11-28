@@ -18,7 +18,7 @@ function getUserByToken (token, callback){
  */
 function getQueryParam (param) {
   if (location.search && location.search.indexOf(param !== -1 )) {
-    let searchArr = location.search.split(param + '=');
+    var searchArr = location.search.split(param + '=');
     if (searchArr && searchArr.length && searchArr[1]) {
       return searchArr[1];
     }

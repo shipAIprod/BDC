@@ -1,18 +1,18 @@
-let selectedPhoneNumber;
-let phoneCount = 10;
-let phoneNumbers;
-let accountNameValid;
-let user;
-let token;
+var selectedPhoneNumber;
+var phoneCount = 10;
+var phoneNumbers;
+var accountNameValid;
+var user;
+var token;
 
 function createPhoneNumberList (phoneNumbers) {
-  let $parent = $('#phone-list');
+  var $parent = $('#phone-list');
   $parent.html('');
-  let $elm = $('<li><a class="phone-number-item"></a></li>'),
+  var $elm = $('<li><a class="phone-number-item"></a></li>'),
     $item;
 
-  let count = phoneNumbers.length > phoneCount ? phoneCount : phoneNumbers.length;
-  for (let i = 0; i < count; i++) {
+  var count = phoneNumbers.length > phoneCount ? phoneCount : phoneNumbers.length;
+  for (var i = 0; i < count; i++) {
     $item = $elm.clone();
 
     $item.find('a').text(phoneNumbers[i].friendlyName)
@@ -70,7 +70,7 @@ function initOnboarding () {
 }
 
 $('#select-phone-number').on('click', function () {
-  let $item = $('.phone-number-item.active');
+  var $item = $('.phone-number-item.active');
   if ($item.length) {
     selectedPhoneNumber = phoneNumbers[$item.attr('data-id')];
   }
@@ -85,7 +85,7 @@ function updateUserData() {
 }
 
 $('#account-name').on('change textInput input', function (event) {
-  let newAccountName = $('#account-name').val();
+  var newAccountName = $('#account-name').val();
   const patt = /^[a-zA-Z0-9]*$/;
   $('#select-event-name').addClass('disabled');
   $('.account-available').hide();
@@ -128,9 +128,9 @@ $('#show-numbers-button').on('click', function (event) {
 });
 
 $('#save-selected-number').on('click', function () {
-  let steps = $('.onboarding__steps').data('owlCarousel');
+  var steps = $('.onboarding__steps').data('owlCarousel');
   $('#save-selected-number').addClass('disabled');
-  let number = selectedPhoneNumber.number.split('+1')[1];
+  var number = selectedPhoneNumber.number.split('+1')[1];
   $.ajax({
     url: basePath + 'api/v1/registration/changePhoneNumber',
     type: 'PUT',
@@ -169,9 +169,9 @@ $('#select-event-name').on('click', function() {
 });
 
 $('#select-start-date').on('click', function() {
-  let selectedDate = $('#select-date-input').val();
+  var selectedDate = $('#select-date-input').val();
   if(selectedDate) {
-    let date = new Date(selectedDate);
+    var date = new Date(selectedDate);
     $.ajax({
       url: basePath + 'api/v1/registration/changeEventDate',
       type: 'PUT',
