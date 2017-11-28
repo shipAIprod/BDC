@@ -85,13 +85,9 @@ var Poll = (function() {
 
   function getActivePollData(cb) {
     if(!activePollLink) return cb(true);
-    var token = SessionToken.get();
     $.ajax({
       url: activePollLink,
-      type: 'GET',
-      headers: {
-        'Authorization': 'Bearer ' + token
-      }
+      type: 'GET'
     })
     .done(function(data) {
       diffWithNewPoll(data);

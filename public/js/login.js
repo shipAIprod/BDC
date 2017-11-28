@@ -3,8 +3,8 @@ function queryStringToJSON(queryString) {
   if (queryString.indexOf('?') > -1) {
     queryString = queryString.split('?')[1];
   }
-  let pairs = queryString.split('&');
-  let result = {};
+  var pairs = queryString.split('&');
+  var result = {};
   pairs.forEach(function(pair) {
     pair = pair.split('=');
     result[pair[0]] = decodeURIComponent(pair[1] || '');
@@ -284,8 +284,8 @@ $(document).ready(function($) {
     win.focus();
   }
 
-  let queryString = window.location.search;
-  let queryParameters = queryStringToJSON(queryString);
+  var queryString = window.location.search;
+  var queryParameters = queryStringToJSON(queryString);
 
   if (queryParameters.error === 'under_18') {
     $('#under-18').fadeIn(500);
