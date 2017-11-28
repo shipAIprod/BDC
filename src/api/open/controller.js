@@ -98,7 +98,7 @@ function stopPoll (req, res, next) {
 }
 
 function starFeedback (req, res, next) {
-  updateFeedback.state(req.userFromCustomerAPI.id, req.query.feedbackId, 'starred', (err, result) => {
+  updateFeedback.state(req.userFromCustomerAPI.id, req.query.feedbackId, req.query.star ? 'starred' : 'archived', (err, result) => {
     if (err) {
       if (err.code === 'ConditionalCheckFailedException') {
         return res.send(responseHandler.errorHandler(325, 'No user matched!', req.query.output));
