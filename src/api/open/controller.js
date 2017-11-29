@@ -71,8 +71,8 @@ function getPollList (req, res, next) {
 
 function getFeedback (req, res, next) {
   const stateExpression = {
-    selected: (req.query.is_starred && req.query.is_starred === 'true') ? 'starred' : false,
-    excluded: (req.query.is_starred && req.query.is_starred === 'false') ? 'starred': false
+    selected: (req.query.is_starred && req.query.is_starred === 'true' || req.query.is_starred === '1') ? 'starred' : false,
+    excluded: (req.query.is_starred && req.query.is_starred === 'false' || req.query.is_starred === '0' ) ? 'starred': false
   };
 
   getFeedbackController.list(req.userFromCustomerAPI.id, (err, data) => {
