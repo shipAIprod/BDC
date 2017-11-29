@@ -7,7 +7,7 @@ import config from '../../config/environment';
 
 let getPlanLimit = (planId, clb) => {
   PlanLimits.findOne({where: {planId}}).then(planLimit => {
-    typeof clb === 'function' && typeof planLimit.dataValues === 'object' && clb(planLimit.dataValues);
+    typeof planLimit.dataValues === 'object' && clb(planLimit.dataValues);
   });
 };
 

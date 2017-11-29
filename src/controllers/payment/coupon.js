@@ -4,7 +4,7 @@ function get (coupon, callback) {
   stripe.coupons.retrieve(
     coupon,
     function(err, coupon) {
-      typeof callback === 'function' && callback(coupon);
+      callback(coupon);
     }
   );
 }

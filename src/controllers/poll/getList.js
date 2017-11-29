@@ -38,14 +38,14 @@ export function getPaginatedList (userId, page, limit, scsClb, errClb) {
           poll.dataValues.voteCount = sum;
           counter++;
           if (counter === polls.length) {
-            typeof scsClb === 'function' && scsClb(polls);
+            scsClb(polls);
           }
         });
       });
     })
     .catch(err => {
       console.log('error when getting poll list ', err);
-      typeof errClb === 'function' && errClb();
+      errClb();
     });
 }
 
@@ -57,9 +57,9 @@ export function getMinimalPollList (userId, scsClb, errClb) {
     ],
   })
     .then(polls => {
-      typeof scsClb === 'function' && scsClb(polls);
+      scsClb(polls);
     })
     .catch(err => {
-      typeof errClb === 'function' && errClb();
+      errClb();
     });
 }
