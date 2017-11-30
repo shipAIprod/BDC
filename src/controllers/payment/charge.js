@@ -27,7 +27,7 @@ let create = (userId, planId, amount, customerId, clb, errClb) => {
     console.log(charge);
     if (err) {
       console.log('error in the charge', err);
-      typeof errClb === 'function' && errClb();
+      errClb();
     } else {
       let customerData = {
         customerId: charge.customer,
@@ -41,7 +41,7 @@ let create = (userId, planId, amount, customerId, clb, errClb) => {
         status: (charge.status === 'paid') ? 'Completed' : 'Error'
       };
       PaymentLog.insertPaymentLog(userId, planId, amount / 100, customerData, (data) => {
-        typeof clb === 'function' && clb();
+        clb();
         console.log('successfully inserted customer card data to payment log');
       });
     }
