@@ -111,9 +111,9 @@ const bulkInsertOptions = (data, clb) => {
   const options = collectOptionsDataToInsert(data);
   PollOption.bulkCreate(options)
   .then((data) => {
-    typeof clb === 'function' && clb(null);
+    clb(null);
   }).catch((err) => {
-    typeof clb === 'function' && clb(err);
+    clb(err);
   });
 };
 

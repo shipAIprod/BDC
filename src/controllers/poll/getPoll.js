@@ -11,18 +11,17 @@ const getActive = (userId, clb) => {
     {model: PollQuestion, include: PollOption}, PollSettings],
   }).then((poll) => {
     if (poll) {
-      typeof clb === 'function' && clb(poll);
+      clb(poll);
     } else {
-      typeof clb === 'function' && clb(false);
+      clb(false);
     }
   }).catch((err) => {
     console.log('error while getting active poll by user id', err);
-    typeof clb === 'function' && clb(false);
+    clb(false);
   });
 };
 
 const getActivePollIdByAccount = (accountName, clb) => {
-  if(typeof clb !== 'function') return;
   User.findOne({
     include: {
       model: Poll,
@@ -44,7 +43,6 @@ const getActivePollIdByAccount = (accountName, clb) => {
 };
 
 const getActivePollByAccount = (accountName, clb) => {
-  if(typeof clb !== 'function') return;
   User.findOne({
     where: {accountName},
     include: [{
@@ -93,7 +91,7 @@ let getLastActivePoll = (accountName, clb) => {
       if(user.logo) {
         poll[0].dataValues.userLogo = user.logo;
       }
-      typeof (clb) === 'function' && clb(poll[0]);
+      clb(poll[0]);
     });
   });
 };
@@ -114,13 +112,13 @@ const getWebTemplateClass = (poll, cb) => {
 const hasActivePoll = (userId, clb) => {
   Poll.findOne({where: {isActive: true, userId}}).then((poll) => {
     if (poll) {
-      typeof clb === 'function' && clb({id: poll.id});
+      clb({id: poll.id});
     } else {
-      typeof clb === 'function' && clb(false);
+      clb(false);
     }
   }).catch((err) => {
     console.log('error while getting active poll by user id', err);
-    typeof clb === 'function' && clb(false);
+    clb(false);
   });
 };
 
@@ -159,19 +157,19 @@ const getPollByPollIdAndUserId = (pollId, userId, successClb, errorClb) => {
         if (poll.poll_setting.WEBVotingEnabled) {
           return getWebTemplateClass(poll, (err, type) => {
             if (err) {
-              return typeof errorClb === 'function' && errorClb(err);
+              errorClb(err);
             }
             poll.poll_setting.WEBTemplateType = type;
-            typeof successClb === 'function' && successClb(poll);
+            successClb(poll);
           });
         }
-        typeof successClb === 'function' && successClb(poll);
+        successClb(poll);
       } else {
-        typeof errorClb === 'function' && errorClb();
+        errorClb();
       }
     }).catch((err) => {
       console.error('Error when getPollByPollIdAndUserId:', err);
-      typeof errorClb === 'function' && errorClb(err);
+      errorClb(err);
     });
 };
 

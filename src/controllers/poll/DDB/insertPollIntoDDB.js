@@ -239,7 +239,7 @@ let editPollAttributes = (poll, clb) => {
     ReturnValues: "UPDATED_NEW"
   };
   connection.update(params, function(err, data) {
-    typeof clb === 'function' && clb(err);
+    clb(err);
   });
 };
 
