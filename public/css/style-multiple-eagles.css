@@ -549,6 +549,9 @@ button:focus {
   color: #fff;
   font-size: 1.4em;
   line-height: 1em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 
@@ -707,6 +710,9 @@ button:focus {
 
 .poll-bg .list-resultbars-noimg .result-item .name {
   line-height: 1em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .poll-bg .list-resultbars-noimg .result-item .perc {
@@ -1086,13 +1092,30 @@ button:focus {
 .list-resultbars .result-item--selected .name:after {
   content: "Your vote";
   background-color: rgba(0, 145, 161, .65);
-  margin-left: 8px;
+  margin-left: 5px;
+  position: relative;
+}
+
+.list-resultbars .result-item--correct .name:after {
+  content: "Correct Answer";
+  background-color: #004c54;
+  margin-left: 5px;
+  position: relative;
 }
 
 .list-resultbars .result-item--selected.result-item--correct .name:before {
+  float: right;
   content: "Correct Answer";
   background-color: #004c54;
-  margin-left: 95px;
+  margin-left: 5px;
+  position: relative;
+}
+
+.list-resultbars .result-item--selected.result-item--correct .name:after {
+  float: right;
+  content: "Your vote";
+  background-color: rgba(0, 145, 161, .65);
+  position: relative;
 }
 
 .list-resultbars .result-item--selected .circle {
