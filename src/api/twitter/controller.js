@@ -8,22 +8,16 @@ function getTweetContent(req, res, next) {
   const pollId = req.body.pollId;
   const maxCharacterCount = 280;
   if (!pollId) {
-    return res.status(400).json({
-      error: 'pollId is required parameter',
-      source: 'TW'
-    });
+    return res.errorHandler('pollId is required parameter', 'TW');
   }
   Controller.getTweetContent(pollId, (error, data) => {
     if (error) {
-      return res.status(400).json({
-        error: 'Failed to get Tweet message',
-        source: 'TW'
-      });
+      return res.errorHandler('Failed to get Tweet message', 'TW');
     }
     if (!data.TWText) {
       // this may contain stoppedId from poll activation
       req.returnData = req.returnData || {};
-      return res.send(req.returnData);
+      return res.successHandler(req.returnData);
     }
     let tweetNumber = data.numTweetReposts && ++data.numTweetReposts;
     req.tweetNumber = tweetNumber;
@@ -41,7 +35,7 @@ function getTweetContent(req, res, next) {
 }
 
 function getCredentials(req, res, next) {
-  const userId = req.user.id;
+  const userId = req.userId;
   MediumToken.findOne({
     where: {
       userId,
@@ -55,17 +49,11 @@ function getCredentials(req, res, next) {
         if (data) {
           next();
         } else {
-          return res.status(400).json({
-            error: 'Not authorized to post a tweet',
-            source: 'TW'
-          });
+          return res.errorHandler('Not authorized to post a tweet', 'TW');
         }
       });
     } else {
-      return res.status(400).json({
-        error: 'Not authorized to post a tweet',
-        source: 'TW'
-      });
+      return res.errorHandler('Not authorized to post a tweet', 'TW');
     }
   });
 }
@@ -75,19 +63,13 @@ function postTweet(req, res, next) {
         accessTokenSecret = req.mediumToken && req.mediumToken.secret;
 
   if (!accessToken || !accessTokenSecret) {
-    return res.status(400).json({
-      error: 'Not authorized to post a tweet',
-      source: 'TW'
-    });
+    return res.errorHandler('Not authorized to post a tweet', 'TW');
   }
 
   Controller.postTweet(accessToken, accessTokenSecret, req.tweetText, (error, data) => {
     if (error) {
       let errorMessage = JSON.parse(error.data) && JSON.parse(error.data).errors[0].message;
-      return res.status(400).json({
-        error: errorMessage,
-        source: 'TW'
-      });
+      return res.errorHandler(errorMessage, 'TW');
     }
     req.returnData = req.returnData || {};
     req.returnData = Object.assign(req.returnData, data);
@@ -100,15 +82,33 @@ function updateTweetNumber(req, res) {
   const pollId = req.body.pollId;
   Controller.updateTweetNumber(tweetNumber, pollId, (error, data) => {
     if (error) {
-      return res.status(400).json({
-        error: 'Failed to update Tweet Number',
-        source: 'TW'
-      });
+      return res.errorHandler('Failed to update Tweet Number', 'TW');
     }
-    res.send(req.returnData);
+    res.successHandler(req.returnData);
   });
 }
 
-export default function() {
-  return [getTweetContent, getCredentials , postTweet, updateTweetNumber]
+function errorHandler(message, source) {
+  this.status(400).json({
+    error: message,
+    source
+  });
 }
+
+function successHandler(data) {
+  this.send(data);
+}
+
+function prepareData(req, res, next) {
+  req.userId= req.user.id;
+  res.errorHandler = errorHandler;
+  res.successHandler = successHandler;
+  next();
+}
+
+
+export default {
+  prepareData,
+  tweet () {
+  return [getTweetContent, getCredentials, postTweet, updateTweetNumber]
+}}

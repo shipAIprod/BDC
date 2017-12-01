@@ -12,11 +12,12 @@ import update from './update';
 import active from './active';
 import nextPoll from './next';
 import load from './upload';
-import tweet from '../../api/twitter/tweet';
+import twitterController from '../twitter/controller';
+import responseController from '../../controllers/responseLimit';
 
 const router = express.Router();
 
-router.post('/', create.createPoll());
+router.post('/', create.prepareData,responseController.checkResponseLimit(), create.createPoll(), create.successHandler);
 router.put('/', editPoll());
 
 router.get('/analytics/:id', analytics);
@@ -40,7 +41,7 @@ router.get('/next', nextPoll.getLatestPollQuestions);
 router.get('/:pollId', active.getWebPollByPollId);
 router.delete('/', update.remove);
 router.put('/reset', update.reset);
-router.post('/scheduled/start', update.isScheduledPollAuthTokenValid, update.activate(), tweet());
+router.post('/scheduled/start', update.isScheduledPollAuthTokenValid, update.activate(), twitterController.tweet());
 router.post('/scheduled/stop', update.isScheduledPollAuthTokenValid, update.stop);
 
 

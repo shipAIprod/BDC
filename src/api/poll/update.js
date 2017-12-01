@@ -10,7 +10,6 @@ import User from '../../models/user';
 import PollSettings from '../../models/poll_settings';
 import stopPoll from '../../controllers/poll/stop';
 import hash from 'hash.js';
-import tweet from '../../api/twitter/tweet';
 
 /**
  * 1. update RDS set is Active to false
