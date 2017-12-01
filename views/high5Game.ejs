@@ -1,0 +1,119 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head'); %>
+  <link rel="stylesheet" href="static/css/style-high5.css">
+</head>
+
+<body class="multiple <%- embedClass %>">
+  <!-- Google Tag Manager (noscript) -->
+  <noscript>
+    <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KDFKF87" height="0" width="0" style="display:none;visibility:hidden"></iframe>
+  </noscript>
+  <!-- End Google Tag Manager (noscript) -->
+  <!-- Preloader -->
+  <div class="preloader">
+    <div class="circle">
+      <canvas class="line" width="560" height="560"></canvas>
+      <div class="head">
+        <p class="show">POLL</p>
+        <h2></h2>
+        <div class="loadmsg">
+          <p class="percent"><span>0</span>%</p>
+          <p class="loading">LOADING</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- End Preloader -->
+  <!-- Poll -->
+  <section class="poll">
+    <!-- Bg image -->
+    <div class="bg" style="background-image: url(static/img/high5Game.png)"></div>
+    <!-- Header -->
+    <div class="header">
+      <div class="logo">
+        <img src="static/img/gotw.png" class="fox5agame" alt="High5 Game of the Week" />
+      </div>
+    </div>
+    <!-- End Header -->
+    <!-- Content -->
+    <div class="content">
+      <div class="question">
+        <p></p>
+      </div>
+      <!-- Voting Box -->
+      <form class="vote" data-method="POST" enctype="multipart/form-data">
+        <div class="vote-box">
+          <ul class="list-votes list-unstyled voting-options">
+          </ul>
+        </div>
+        <div id="captcha">
+          <div class="g-recaptcha" data-sitekey="6LeufvoSAAAAABheTXwluH_54kHRsitYj1CJpH_h" data-theme="dark"></div>
+        </div>
+      </form>
+      <!-- End Voting Box -->
+    </div>
+    <!-- End Content -->
+    <!-- Sponsors -->
+    <div class="sponsors">
+      <ul class="list-inline fox5agame">
+        <!--li><img src="static/img/logo-valdosta-uni.png" alt="Valdosta University" /></li>
+        <li><img src="static/img/logo-aamco.png" alt="AAMCO Total Car Care" /></li-->
+      </ul>
+      <div class="disclaimer-large">
+        <!--p>The voting will begin when posted on Saturdays at 12 AM, and all votes must be received by Thursdays at 12 PM. There will be no limit to the number of votes allowed per person.] Voting must be manual. No bots or other automated voting is allowed. Sponsor is not responsible for errors, omissions, interruptions, deletions, defects, or delays in operations or transmissions, or technical, network, telephone equipment, electronic, computer, hardware, or software malfunctions of any kind, or inaccurate transmission of or failure to receive user votes. If any person deliberately damages or attempts to damage any web site or otherwise undermine the legitimate operations or rules of the contest, Sponsor reserves the right to institute civil or criminal action against such person, and the affected contestant(s) may be disqualified in Sponsorâ€™s discretion. Sponsor reserves the right to cancel the contest, or, at its option, to select the winner by alternate means if, in Sponsorâ€™s discretion, the voting becomes technically or otherwise corrupted. Sponsor reserves the right to eliminate votes made in violation of these voting rules. In the event of a tie, Sponsor will select the winner by random drawing from among the tied contestants.  <a href="rules/High5GOTWRules2016.pdf">Click here for the rules.</a></p-->
+
+      </div>
+    </div>
+    <!-- End Sponsors -->
+    <!-- Chart Overlay -->
+    <div class="overlay overlay-chart overlay--stacked">
+      <div class="head">
+        <a href="#" class="btn btn-back"><i class="icon-arrow"></i>BACK</a>
+      </div>
+      <div class="body">
+        <div class="chart-results">
+          <ul class="list-unstyled list-resultbars result-options">
+          </ul>
+        </div>
+      </div>
+    </div>
+    <!-- End Chart Overlay -->
+  </section>
+  <!-- End Poll -->
+  <!-- Footer -->
+  <footer class="footer" data-iframe-height="1">
+    <div class="disclaimer">
+      <!--p>The voting will begin when posted on Saturdays at 12 AM, and all votes must be received by Thursdays at 12 PM. There will be no limit to the number of votes allowed per person.] Voting must be manual. No bots or other automated voting is allowed. Sponsor is not responsible for errors, omissions, interruptions, deletions, defects, or delays in operations or transmissions, or technical, network, telephone equipment, electronic, computer, hardware, or software malfunctions of any kind, or inaccurate transmission of or failure to receive user votes. If any person deliberately damages or attempts to damage any web site or otherwise undermine the legitimate operations or rules of the contest, Sponsor reserves the right to institute civil or criminal action against such person, and the affected contestant(s) may be disqualified in Sponsorâ€™s discretion. Sponsor reserves the right to cancel the contest, or, at its option, to select the winner by alternate means if, in Sponsorâ€™s discretion, the voting becomes technically or otherwise corrupted. Sponsor reserves the right to eliminate votes made in violation of these voting rules. In the event of a tie, Sponsor will select the winner by random drawing from among the tied contestants. <a href="rules/High5GOTWRules2016.pdf">Click here for the rules.</a></p-->
+    </div>
+    <!--<div class="social">
+      <ul class="list-inline list-soc">
+        <li><a href="#"><i class="icon-facebook"></i></a></li>
+        <li><a href="#"><i class="icon-twitter"></i></a></li>
+      </ul>
+    </div>-->
+  </footer>
+  <!-- End Footer -->
+  <div class="templates">
+    <ul>
+      <li class="poll-item">
+        <a href="#"></a>
+        <input type="hidden" class="label">
+      </li>
+      <li class="result-item">
+        <p class="name"></p>
+        <div class="barbg">
+          <div class="bar" data-perc="0">
+            <p class="perc">0%</p>
+          </div>
+        </div>
+      </li>
+      <%- include('play/static/storyLink'); %>
+    </ul>
+  </div>
+  <%- include('play/common'); %>
+</body>
+
+</html>
