@@ -771,7 +771,7 @@ button:focus {
   color: #fff;
 
   content: "";
-  background-image: url(http://localhost:9000/static/css/../img/icon-checkmark.png);
+  background-image: url(../img/icon-checkmark.png);
 
   background-repeat: no-repeat;
   background-position: center;
