@@ -5,6 +5,10 @@ export function markAsRead(req, res) {
   if (!req.body.notificationId) {
     return res.status(400).json({error: 'missing parameters'});
   }
+  if (isNaN(parseInt(req.body.notificationId))) {
+    return res.status(400).json({error: 'incorrect notificationId type'});
+  }
+
   UserNotification.update({
     state: 1
   }, {
