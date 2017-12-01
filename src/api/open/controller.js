@@ -103,7 +103,7 @@ function starFeedback (req, res, next) {
   updateFeedback.state(req.userFromCustomerAPI.id, req.query.feedbackId, star ? 'starred' : 'archived', (err, result) => {
     if (err) {
       if (err.code === 'ConditionalCheckFailedException') {
-        return res.send(responseHandler.errorHandler(325, 'Not authorized to modify this comment!', req.query.output));
+        return res.send(responseHandler.errorHandler(400, 'Not authorized to modify this comment!', req.query.output));
       }
       console.log('error when starring the feedback', err);
       return res.send(responseHandler.errorHandler(500, 'Error when starring the feedback', req.query.output));
