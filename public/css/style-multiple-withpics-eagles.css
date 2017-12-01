@@ -706,6 +706,9 @@ button:focus {
 .poll-bg .vote-name p {
   color: #004c54;
   transform: skewX(7deg);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .poll-bg .results {
@@ -719,7 +722,7 @@ button:focus {
 }
 
 .poll-bg .list-resultbars-noimg .result-item .name {
-  line-height: 1em;
+  line-height: 6vh;
 }
 
 .poll-bg .list-resultbars-noimg .result-item .perc {
@@ -740,7 +743,7 @@ button:focus {
   margin-left: 5px;
 }
 
-.poll-bg .list-resultbars .result-item--selected .name:after {
+.poll-bg .list-resultbars .result-item--selected .barbg:after {
   background-color: rgba(255, 255, 255, .65);
   color: #222;
 }
@@ -749,18 +752,42 @@ button:focus {
   background-color: rgba(0, 145, 161, .9);
 }
 
-
 .poll-bg.poll-bg-solid .barbg {
   background-color: rgba(0, 0, 0, .2);
 }
 
 .poll-bg.poll-bg-solid .list-resultbars-noimg .result-item .name {
   color: #222;
+  display: inline-block;
+  width: 32%;
 }
 
-.poll-bg.poll-bg-solid .list-resultbars .result-item--selected .name:after {
+.poll-bg.poll-bg-solid .list-resultbars-noimg .result-item--selected .name:after {
+  color: #fff
+}
+
+.poll-bg.poll-bg-solid .list-resultbars .result-item--correct .barbg:after {
   background-color: rgba(0, 145, 161, .75);
   color: #fff;
+
+  content: "";
+  background-image: url(../img/icon-checkmark.png);
+
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 60% auto;
+  position: absolute;
+  top: 0;
+  left: 100%;
+  width: 6vh;
+  height: 6vh;
+  transform: translateX(-50%);
+  text-align: center;
+  margin: 0;
+  border-radius: 50%;
+  background-color: #00A400;
+  display: inline-block;
+  z-index: 5;
 }
 
 .poll-bg.poll-bg-solid .list-resultbars .result-item--selected .barbg {
@@ -1424,7 +1451,7 @@ button:focus {
   }
 
   .list-resultbars .result-item .name:before,
-  .list-resultbars .result-item .name:after {
+  .list-resultbars .result-item .barbg:after {
     display: inline-block;
     color: #fff;
     padding: 0 5px;
@@ -1436,16 +1463,27 @@ button:focus {
 
   }
 
-  .list-resultbars .result-item--correct .name:before {
-    content: "Correct Answer";
-    background-color: #004c54;
-    margin-left: 70px;
-  }
-
-  .list-resultbars .result-item--correct.result-item--selected .name:after {
-    content: "Your vote";
+  .list-resultbars .result-item--selected .name:after {
+    content: "Your Vote";
     background-color: rgba(0, 145, 161, .75);
     margin-left: 8px;
+    padding: 0 3px;
+  }
+
+  .list-resultbars .result-item--correct.result-item--correct.barbg:after {
+    content: "";
+    background-color: #004c54;
+    margin-left: 8px;
+  }
+
+  .poll-bg.poll-bg-solid .list-resultbars-noimg .result-item .name {
+    width: 100%;
+  }
+
+
+  .poll-bg.poll-bg-solid .list-resultbars .result-item--correct .barbg:after {
+    width: 28px;
+    height: 28px;
   }
 }
 
@@ -1559,19 +1597,17 @@ button:focus {
   .list-resultbars li .name {
     position: absolute;
     left: 0;
-    margin-top: 15px;
     text-align: right;
     padding-right: 12px;
     width: 33%;
   }
 
-  .list-resultbars .result-item--selected .name:after {
+  .list-resultbars .result-item--selected .barbg:after {
     display: none;
   }
 
   .list-resultbars .result-item .name:before,
-  .list-resultbars .result-item .name:after {
-    float: left;
+  .list-resultbars .result-item .barbg:after {
     display: inline-block;
     color: #fff;
     padding: 0 5px;
@@ -1585,14 +1621,15 @@ button:focus {
   }
 
   .list-resultbars .result-item--selected .name:before,
-  .list-resultbars .result-item--correct.result-item--selected .name:after {
-    content: "Your vote";
-    background-color: rgba(0, 145, 161, .75);
-  }
-
-  .list-resultbars .result-item--correct .name:before {
+  .list-resultbars .result-item--correct.result-item--selected .barbg:after {
     content: "Correct Answer";
     background-color: #004c54;
+  }
+
+  .list-resultbars .result-item--selected .name:before {
+    content: "Your vote";
+    background-color: rgba(0, 145, 161, .75);
+    line-height: 20px;
   }
 
   .list-resultbars .circle {
@@ -1606,6 +1643,9 @@ button:focus {
   .result-item p,
   .list-resultbars-noimg .result-item p {
     font-size: 1.35em;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .bars .circle {
