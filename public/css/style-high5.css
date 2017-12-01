@@ -2010,7 +2010,7 @@ button:focus {
   .btn-nextpoll {
     display: inline-block;
     position: absolute;
-    bottom: 100px;
+    bottom: 20px;
     left: auto;
     right: 20px;
     transform: scale(.2);
