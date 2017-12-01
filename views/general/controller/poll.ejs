@@ -85,9 +85,18 @@ var Poll = (function() {
 
   function getActivePollData(cb) {
     if(!activePollLink) return cb(true);
+    var token = SessionToken.get();
+    if (token) {
+      var headers = {
+        'Authorization': 'Bearer ' + token
+      };
+    } else {
+      var headers = {};
+    }
     $.ajax({
       url: activePollLink,
-      type: 'GET'
+      type: 'GET',
+      headers: headers
     })
     .done(function(data) {
       diffWithNewPoll(data);
