@@ -153,7 +153,11 @@ export function noActivePoll (output) {
 }
 
 export function forStarFeedback (req, res) {
-  const returnValue = {code: 200, Message: 'Comment successfully un-starred'};
+  const star = req.query.star && req.query.star === '0' ? false : true;
+  const returnValue = {
+    code: 200,
+    Message: star ? 'Comment successfully starred' : 'Comment successfully un-starred'
+  };
   if (req.query.output === 'xml') {
     res.send(js2xmlparser.parse('Response', returnValue));
   } else {

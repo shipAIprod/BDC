@@ -412,7 +412,7 @@ $(document).ready(function($) {
   var piechartactive = false;
 
   $('.btn-startpoll').on('click', function() {
-    let $target = $(this);
+    var $target = $(this);
     if ($target.hasClass('alternatestate')) {
       stopPoll($target);
     } else {

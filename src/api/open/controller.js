@@ -70,6 +70,11 @@ function getPollList (req, res, next) {
 }
 
 function getFeedback (req, res, next) {
+  const stateExpression = {
+    selected: (req.query.is_starred && req.query.is_starred === 'true' || req.query.is_starred === '1') ? 'starred' : false,
+    excluded: (req.query.is_starred && req.query.is_starred === 'false' || req.query.is_starred === '0' ) ? 'starred': false
+  };
+
   getFeedbackController.list(req.userFromCustomerAPI.id, (err, data) => {
   if (err) {
       console.log('error when getting feedback list ', err);
@@ -77,7 +82,7 @@ function getFeedback (req, res, next) {
     }
     req.feedbackList = data;
     next();
-  }, (req.query.is_starred && req.query.is_starred === 'true') ? 'starred' : false);
+  }, stateExpression);
 }
 
 function prepareData (req, res, next) {
@@ -167,7 +172,8 @@ function stopPoll (req, res, next) {
 }
 
 function starFeedback (req, res, next) {
-  updateFeedback.state(req.userFromCustomerAPI.id, req.query.feedbackId, req.query.star ? 'starred' : 'archived', (err, result) => {
+  const star = req.query.star && req.query.star === '0' ? false : true;
+  updateFeedback.state(req.userFromCustomerAPI.id, req.query.feedbackId, star ? 'starred' : 'archived', (err, result) => {
     if (err) {
       if (err.code === 'ConditionalCheckFailedException') {
         return res.send(responseHandler.errorHandler(325, 'No user matched!', req.query.output));

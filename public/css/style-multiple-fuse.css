@@ -530,7 +530,6 @@ button:focus {
 
 .vote:nth-child(odd) {
   transform: translateX(15%) scale(.7);
-  ;
   opacity: 0;
 }
 

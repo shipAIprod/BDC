@@ -139,6 +139,20 @@ button:focus {
   color: #fff;
 }
 
+.btn-nextpoll {
+  background-color: #0091A1;
+  color: #fff;
+}
+
+.btn-nextpoll:hover,
+.btn-nextpoll:active,
+.btn-nextpoll:focus,
+.btn-nextpoll:active:focus,
+.btn-nextpoll:active:hover {
+  background-color: #004c54;
+  color: #fff;
+}
+
 .larger {
   font-size: 1.05em;
 }
@@ -1088,20 +1102,6 @@ button:focus {
   color: #222;
 }
 
-.list-resultbars .result-item--selected .name:after {
-  content: "Your vote";
-  display: inline-block;
-  background-color: rgba(0, 145, 161, .65);
-  color: #fff;
-  padding: 0 5px;
-  font-size: .5em;
-  margin-left: 8px;
-  text-transform: uppercase;
-  position: relative;
-  top: -2px;
-  letter-spacing: 1px;
-}
-
 .list-resultbars .result-item--selected .circle {
   box-shadow: 0 0 0 4px #413595, 0 0 8px 6px rgba(43, 35, 103, .5);
 }
@@ -1228,7 +1228,7 @@ button:focus {
 }
 
 .icon-arrow:before {
-  content: "\e904";
+  content: "\e901";
 }
 
 .icon-ccard:before {
@@ -1369,7 +1369,7 @@ button:focus {
 
 
 
-@media screen and (max-width: 650px) {
+@media screen and (max-width: 700px) {
   .poll-mobilescrollable {
     overflow-y: auto;
     overflow-x: hidden;
@@ -1421,6 +1421,31 @@ button:focus {
   .votes-mobile {
     display: block;
     padding-bottom: 25px;
+  }
+
+  .list-resultbars .result-item .name:before,
+  .list-resultbars .result-item .name:after {
+    display: inline-block;
+    color: #fff;
+    padding: 0 5px;
+    font-size: .5em;
+    text-transform: uppercase;
+    position: absolute;
+    top: -2px;
+    letter-spacing: 1px;
+
+  }
+
+  .list-resultbars .result-item--correct .name:before {
+    content: "Correct Answer";
+    background-color: #004c54;
+    margin-left: 70px;
+  }
+
+  .list-resultbars .result-item--correct.result-item--selected .name:after {
+    content: "Your vote";
+    background-color: rgba(0, 145, 161, .75);
+    margin-left: 8px;
   }
 }
 
@@ -1529,7 +1554,7 @@ button:focus {
 
   .list-resultbars li {
     margin: 6px 0;
-    padding-left: 40%;
+    padding-left: 33%;
   }
   .list-resultbars li .name {
     position: absolute;
@@ -1537,30 +1562,37 @@ button:focus {
     margin-top: 15px;
     text-align: right;
     padding-right: 12px;
-    width: 40%;
+    width: 33%;
   }
 
   .list-resultbars .result-item--selected .name:after {
     display: none;
   }
 
-  .list-resultbars .result-item--selected .name:before {
-    content: "Your vote";
+  .list-resultbars .result-item .name:before,
+  .list-resultbars .result-item .name:after {
+    float: left;
     display: inline-block;
-    background-color: rgba(255, 255, 255, .65);
-    color: #222;
+    color: #fff;
     padding: 0 5px;
     font-size: .5em;
     margin-right: 8px;
     text-transform: uppercase;
     position: relative;
-    top: -3px;
+    top: -2px;
     letter-spacing: 1px;
+
   }
 
-  .poll-bg.poll-bg-solid .list-resultbars .result-item--selected .name:before {
+  .list-resultbars .result-item--selected .name:before,
+  .list-resultbars .result-item--correct.result-item--selected .name:after {
+    content: "Your vote";
     background-color: rgba(0, 145, 161, .75);
-    color: #fff;
+  }
+
+  .list-resultbars .result-item--correct .name:before {
+    content: "Correct Answer";
+    background-color: #004c54;
   }
 
   .list-resultbars .circle {

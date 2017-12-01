@@ -1,7 +1,7 @@
-let selectedPlanId;
+var selectedPlanId;
 
-let $emailInput = $('input[name="email"]');
-let $formGroup = $emailInput.closest('.form-group');
+var $emailInput = $('input[name="email"]');
+var $formGroup = $emailInput.closest('.form-group');
 function initSignUpPage() {
   selectedPlanId = getQueryParam('planId');
   $('#create-user-form').submit(function(event) {
@@ -26,7 +26,7 @@ function initSignUpPage() {
       },
       error: function(err) {
         console.log('some error here', err);
-        let errorMessage;
+        var errorMessage;
         if(err.status === 409 && err.responseJSON) {
           errorMessage = err.responseJSON.message;
           addErrorMessage($formGroup, 'This email is taken');
@@ -51,7 +51,7 @@ function checValidity() {
     addErrorMessage($formGroup, 'This field is required');
     return false;
   }
-  let res = $emailInput.val().match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
+  var res = $emailInput.val().match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
   if (!res || !res.length) {
     addErrorMessage($formGroup, 'Invalid email address');
     return false;
