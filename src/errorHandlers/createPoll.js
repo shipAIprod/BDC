@@ -1,7 +1,7 @@
 export default {
   ddb_not_removed: {
     status: 400,
-    message: 'data was not removed from DDB'
+    message: 'Data was not removed from DDB'
   },
   poll_settings_not_updated: {
     status: 400,
@@ -17,19 +17,19 @@ export default {
   },
   RDS_poll_not_inserted: {
     status: 400,
-    message: 'failed to insert poll'
+    message: 'Failed to insert poll'
   },
   RDS_question_not_inserted: {
     status: 400,
-    message: 'failed to insert question'
+    message: 'Failed to insert question'
   },
   RDS_options_not_inserted: {
     status: 400,
-    message: 'failed to insert options'
+    message: 'Failed to insert options'
   },
   RDS_correct_option_update: {
     status: 400,
-    message: 'failed to get options'
+    message: 'Failed to get options'
   },
   DDB_error: {
     status: 400,
