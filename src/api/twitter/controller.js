@@ -89,7 +89,7 @@ function updateTweetNumber(req, res) {
 }
 
 function prepareData(req, res, next) {
-  req.userId= req.user.id;
+  req.userId = req.user.id;
   res.errorHandler = (error, source) => {
     this.status(400).json({error, source});
   };
