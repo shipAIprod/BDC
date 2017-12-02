@@ -86,15 +86,17 @@ function getFeedback (req, res, next) {
 }
 
 function prepareData (req, res, next) {
-  const data = {sources: {}};
-  data.isActive = true;
+  const data = {
+    isActive: true,
+    sources: {}
+  };
 
   req.userId = req.userFromCustomerAPI.id;
   res.errorHandler = (err, source) => {
     console.log('error when creating poll for customer APIs', err);
     if (source === 'TW') {
       return res.send(responseHandler.errorHandler(327, 'Warning: Poll failed post on Twitter. ' +
-        'It might be due to the tweet length exceeding 140 characters or an issue with authorization.',
+        'It might be due to the tweet length exceeding 280 characters or an issue with authorization.',
         req.query.output));
     }
     res.send(responseHandler.errorHandler(400, 'Error: Failed to create poll', req.query.output));
@@ -124,9 +126,9 @@ function prepareData (req, res, next) {
       text: options[i]
     };
     if (req.query.twitterEnabled) {
-      option.TWHashtag = options[i]
+      option.TWHashtag = options[i];
     }
-    data.options.push();
+    data.options.push(option);
   }
 
   if (req.query.smsEnabled) {
