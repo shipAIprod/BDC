@@ -8,6 +8,14 @@ import update from '../../controllers/poll/update';
 import removePollDDB from '../../controllers/poll/DDB/removePoll';
 import errorCodes from '../../errorHandlers/createPoll';
 
+function prepareData (req, res, next) {
+  req.userId = req.user.id;
+  res.errorHandler = errorCode => {
+    return this.status(errorCodes[errorCode].status).json({ error: errorCodes[errorCode].message});
+  };
+  next();
+}
+
 let checkIfActivePollExist = (req, res, next) => {
   if (!req.body.isActive) {
     next();
@@ -128,16 +136,6 @@ function insertIntoDDB (req, res, next) {
     req.body.pollId = null;
     next();
   });
-}
-
-function prepareData (req, res, next) {
-  req.userId = req.user.id;
-  res.errorHandler = errorHandler;
-
-  function errorHandler (errorCode) {
-    return this.status(errorCodes[errorCode].status).json({ error: errorCodes[errorCode].message});
-  }
-  next();
 }
 
 function successHandler (req, res) {

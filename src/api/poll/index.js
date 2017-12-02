@@ -17,7 +17,7 @@ import responseController from '../../controllers/responseLimit';
 
 const router = express.Router();
 
-router.post('/', create.prepareData,responseController.checkResponseLimit(), create.createPoll(), create.successHandler);
+router.post('/', create.prepareData, responseController.checkResponseLimit(), create.createPoll(), create.successHandler);
 router.put('/', editPoll());
 
 router.get('/analytics/:id', analytics);
