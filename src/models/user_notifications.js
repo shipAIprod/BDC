@@ -6,12 +6,6 @@ import User from './user';
 import Notification from './notification';
 
 let UserNotification = database.define('user_notification', {
-  id: {
-    allowNull: false,
-    autoIncrement: true,
-    primaryKey: true,
-    type: Sequelize.INTEGER
-  },
   userId: {
     type: Sequelize.INTEGER,
     primaryKey: true,
@@ -24,11 +18,13 @@ let UserNotification = database.define('user_notification', {
   },
   state: Sequelize.BOOLEAN
 }, {
-  timestamps: false
+  indexes: [{
+    unique: true,
+    fields: ['userId', 'notificationId']
+  }]
 });
 
 User.hasMany(UserNotification, {foreignKey: 'userId'});
-UserNotification.hasOne(Notification, {foreignKey: 'id'});
-
+UserNotification.belongsTo(Notification, {foreignKey: 'notificationId'});
 
 export default UserNotification;
