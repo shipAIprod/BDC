@@ -15,3 +15,11 @@
 .pointer {
   cursor: pointer;
 }
+
+.old-price {
+  display: none;
+  text-decoration: line-through;
+}
+.discounted .old-price {
+  display: block;
+}

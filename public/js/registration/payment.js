@@ -78,6 +78,7 @@ function initPlansData (plans) {
       }
 
       $item = $samplePlan.clone();
+      $item.addClass('plan-id-' + plan.id);
       $item.find('.select-plan').attr('data-plan-id', plan.id);
       $item.find('.plan-name').text(plan.name);
 
@@ -182,6 +183,22 @@ function definePaymentHandler () {
   });
 }
 
+function applyCouponToPlans () {
+  var $item;
+  allPlans.forEach(function(plan) {
+    $item = $('.plans-parent .plan-id-' + plan.id);
+    if (!plan.price) {
+      $item.find('.old-price').addClass('hide');
+      return;
+    }
+
+    var amount = getFinalAmount(plan.price);
+    $item.find('.old-price .plan-price').text(plan.price);
+    $item.find('.amount .plan-price').text(amount);
+  });
+  $('.plans-parent').addClass('discounted');
+}
+
 function checkCoupon () {
   if (selectedCoupon) {
     $.ajax({
@@ -201,6 +218,7 @@ function checkCoupon () {
           $('.promo-code-status').text('Your promo code was successfully applied').removeClass('text-danger').addClass('text-success');
           var amount = getFinalAmount(selectedPlan.price);
           $('#selected-plan-price').text(amount);
+          applyCouponToPlans();
         } else {
           $('.promo-code-status').text('Your promo code is not valid').removeClass('text-success').addClass('text-danger');
           percentOff = 0;
