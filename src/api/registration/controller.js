@@ -334,9 +334,9 @@ const updateLimitAndSendPlanChangedEmail = (user, plan, previousPlanLimit = 0) =
 };
 
 let sendPlanChangeEmail = (subject, user, plan) => {
-  // let subject = 'User changed plan';
   let {id: userId, name: userName, email: email} = user;
-  let {planName, planId} = plan;
+  let planName = plan.name;
+  let planId = plan.id;
   const body = `Hi Swift support,<br><br>
               User has changed the plan:<br><br>
               User name - ${userName}<br>
