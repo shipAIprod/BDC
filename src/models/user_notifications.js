@@ -17,11 +17,6 @@ let UserNotification = database.define('user_notification', {
     autoIncrement: false
   },
   state: Sequelize.BOOLEAN
-}, {
-  indexes: [{
-    unique: true,
-    fields: ['userId', 'notificationId']
-  }]
 });
 
 User.hasMany(UserNotification, {foreignKey: 'userId'});
