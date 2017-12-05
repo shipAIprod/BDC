@@ -133,11 +133,10 @@ const changePhoneNumber = (req, res, next) => {
   if (req.body && req.body.phoneNumber && req.body.phoneNumber.match(reg).length) {
     const user = req.user;
     twilioController.buyPhoneNumber(req.body.phoneNumber, user.email, (phoneSID) => {
-      UserSettings.findOne({where: {userId: req.user.id}}).then(
+      UserSettings.findOne({where: {userId: user.id}}).then(
         (userSetting) => {
           if (userSetting) {
             userSetting.updateAttributes({phoneSID}).then(() => {
-              // res.send({});
               next();
             }).catch((err) => {
               console.log('error when updating phone number SID', err);
