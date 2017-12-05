@@ -13,7 +13,7 @@ let checkIfActivePollExist = (req, res, next) => {
     next();
     return;
   }
-  let userId = req.user.id;
+  const userId = req.user.id;
   getPoll.getActive(userId, poll => {
     if (poll) {
       update.updateByKeyValues(poll.id, userId, ['isActive'], [false], () => {
