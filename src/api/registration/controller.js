@@ -53,56 +53,51 @@ const checkCoupon = (req, res) => {
 };
 
 const changePlan = (req, res) => {
-  const onlyUpgrade = req.body.onlyUpgrade || false;
   const paymentData = req.body.paymentData;
   const userId = req.user.id;
   const coupon = req.body.coupon;
   const planId = req.body.planId;
+  const user = req.user;
   PlanController.getPlanById(planId, (plan) => {
-    User.findOne({where: {id: userId},
-      include: [
-        Plan,
-      ]}).then((user) => {
-        const currentPlanPrice = user.plan.price;
-        if (plan.price === 0) {
-          if (user.planId !== plan.id) {
-            return UserUpdate(userId, ['planId'], [plan.id], () => {
-              updateLimitAndSendPlanChangedEmail(user, plan);
-              res.send({});
-            }, () => {
-              res.status(400).json({error: 'User plan was not changed'});
-            });
-          }
-          return res.send({});
-        }
-        const amount = plan.price - currentPlanPrice;
-        Customer.getOrCreateCustomerId(userId, planId, amount, user.email, paymentData, (customerId) => {
-          if (!customerId) {
-            return res.status(400).json({error: 'User plan was not changed'});
-          }
-
-          Charge.doCharge(userId, plan.id, amount, customerId, coupon, () => {
-            UserUpdate(userId, ['planId'], [plan.id], () => {
-              if (user.planId === 1 || user.planId === 8) {
-                resourceLimitController.getPlanInfo(user.id, (planInfo) => {
-                  let previousPlanLimit = planInfo.planLimit;
-                  updateLimitAndSendPlanChangedEmail(user, plan, previousPlanLimit);
-                  res.send({});
-                });
-              } else {
-                updateLimitAndSendPlanChangedEmail(user, plan);
-                res.send({});
-              }
-            }, () => {
-              res.status(400).json({error: 'User plan was not changed'});
-            });
-          }, () => {
-            res.status(400).json({error: 'User plan was not changed'});
-          });
+    const currentPlanPrice = user.plan.price;
+    if (plan.price === 0) {
+      if (user.planId !== plan.id) {
+        return UserUpdate(user, ['planId'], [plan.id], () => {
+          updateLimitAndSendPlanChangedEmail(user, plan);
+          res.send({});
+        }, () => {
+          res.status(400).json({error: 'User plan was not changed'});
         });
+      }
+      return res.send({});
+    }
+    const amount = plan.price - currentPlanPrice;
+    Customer.getOrCreateCustomerId(userId, planId, amount, user.email, paymentData, (customerId) => {
+      if (!customerId) {
+        return res.status(400).json({error: 'User plan was not changed'});
+      }
+
+      Charge.doCharge(userId, plan.id, amount, customerId, coupon, () => {
+        UserUpdate(user, ['planId'], [plan.id], () => {
+          if (user.planId === 1 || user.planId === 8) {
+            resourceLimitController.getPlanInfo(userId, (planInfo) => {
+              let previousPlanLimit = planInfo.planLimit;
+              updateLimitAndSendPlanChangedEmail(user, plan, previousPlanLimit);
+              res.send({});
+            });
+          } else {
+            updateLimitAndSendPlanChangedEmail(user, plan);
+            res.send({});
+          }
+        }, () => {
+          res.status(400).json({error: 'User plan was not changed'});
+        });
+      }, () => {
+        res.status(400).json({error: 'User plan was not changed'});
       });
+    });
   }, () => {
-    res.status(400).json({error: "selected plan doesn't exist"});
+    res.status(400).json({error: "Selected plan doesn't exist"});
   });
 };
 
@@ -136,29 +131,25 @@ const getPhoneNumbers = (req, res) => {
 const changePhoneNumber = (req, res, next) => {
   const reg = /^[+]{0,1}[0-9]{8,15}$/;
   if (req.body && req.body.phoneNumber && req.body.phoneNumber.match(reg).length) {
-    User.findOne({where: {userId: req.user.id}}).then((user) => {
-      twilioController.buyPhoneNumber(req.body.phoneNumber, user.email, (phoneSID) => {
-        UserSettings.findOne({where: {userId: req.user.id}}).then(
-          (userSetting) => {
-            if (userSetting) {
-              userSetting.updateAttributes({phoneSID}).then(() => {
-                // res.send({});
-                next();
-              }).catch((err) => {
-                console.log('error when updating phone number SID', err);
-                res.status(400).json({error: 'phone number is not changed'});
-              });
-            } else {
-              res.status(400).json({error: 'phone number is not changed 2'});
-            }
-          },
-        ).catch(() => {
-          res.status(400).json({error: 'phone number is not changed'});
-        });
-      }, () => {
+    const user = req.user;
+    twilioController.buyPhoneNumber(req.body.phoneNumber, user.email, (phoneSID) => {
+      UserSettings.findOne({where: {userId: user.id}}).then(
+        (userSetting) => {
+          if (userSetting) {
+            userSetting.updateAttributes({phoneSID}).then(() => {
+              next();
+            }).catch((err) => {
+              console.log('error when updating phone number SID', err);
+              res.status(400).json({error: 'phone number is not changed'});
+            });
+          } else {
+            res.status(400).json({error: 'phone number is not changed 2'});
+          }
+        },
+      ).catch(() => {
         res.status(400).json({error: 'phone number is not changed'});
       });
-    }).catch(() => {
+    }, () => {
       res.status(400).json({error: 'phone number is not changed'});
     });
   } else {
@@ -171,7 +162,7 @@ const updateUser = (req, res) => {
   if (req.user && req.body) {
     for (const key in req.body) {
       if (fieldsToChange.indexOf(key) !== -1) {
-        UserUpdate(req.user.id, [key], [req.body[key]], () => {
+        UserUpdate(req.user, [key], [req.body[key]], () => {
           if (key === 'phoneNumber') {
             resourceLimitController.updatePhoneNumber(req.user.id, Number(req.body[key]));
           }

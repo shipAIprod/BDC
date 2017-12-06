@@ -6,10 +6,12 @@ import cors from 'cors';
 
 import config from './environment';
 
+import * as UserController from '../../src/api/users/users.controller';
+
 export default function(app) {
   const env = app.get('env');
 
-  app.use(function(req, res, next){
+  app.use(function(req, res, next) {
     // check for AJAX request and turn off caching
     if(req.xhr) res.set('Expires', '-1');
     next();
@@ -23,7 +25,7 @@ export default function(app) {
       req.rawBody = buf;
     },
   }));
-  app.use(expressJwt({secret: config.jwt.secret})
+  app.use(expressJwt({secret: config.jwt.secret, requestProperty: 'token'})
     .unless({
       path: [
         {url: /\/play\//ig, methods: ['GET']},
@@ -49,6 +51,20 @@ export default function(app) {
         {url: /\/open/ig, methods: ['GET', 'PUT']},
       ],
     }));
+
+  app.use(function(req, res, next) {
+    if (!req.token || !req.token.id) {
+      req.user = {};
+      next();
+    } else {
+      const userId = req.token.id;
+      UserController.userInfo(userId, (err, user) => {
+        if (err) return next(err);
+        req.user = user;
+        next();
+      });
+    }
+  });
 
   if (env !== 'test') {
     app.use(lusca({
