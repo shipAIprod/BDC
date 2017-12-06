@@ -1648,6 +1648,10 @@ button:focus {
     text-overflow: ellipsis;
   }
 
+  .result-item p.perc {
+    overflow: visible;
+  }
+
   .bars .circle {
     width: 120px;
     height: 120px;
