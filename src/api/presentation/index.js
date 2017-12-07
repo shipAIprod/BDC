@@ -1,5 +1,4 @@
 import express from 'express';
-import lusca from 'lusca';
 
 import * as controller from './presentation.controller';
 

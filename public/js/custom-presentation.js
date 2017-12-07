@@ -1,7 +1,5 @@
 // JavaScript Document
 $(document).ready(function($) {
-
-  var votes = {};
   var colors = [
     'rgba(229, 57, 53, 0.7)',
     'rgba(30, 136, 229, 0.7)',
@@ -15,54 +13,6 @@ $(document).ready(function($) {
     'rgba(48, 79, 254, 0.7)'
   ];
 
-  // get pollInfo data to Show it
-  // $('.list-voteoptions__link.url').attr('href', 'http://' + window.location.host + '/s/play/' + user.accountName);
-  // $('.list-voteoptions__link.url').text('http://' + window.location.host + '/play/' + user.accountName);
-
-  //-- Nice Switch button
-  $('input[type="checkbox"].switch').checkbox({
-    toggle: true
-  });
-
-  //-- Toggleable buttons
-  $('.btn--toggle').on('click', function(e){
-    e.preventDefault();
-  });
-
-  //-- Toggle button group
-  $('.btn-group').each(function(){
-    var group = $(this);
-    var groupbtns = group.find('.btn');
-
-    groupbtns.on('click', function(e){
-      e.preventDefault();
-      groupbtns.removeClass('active');
-      $(this).addClass('active');
-    });
-  });
-
-  /**
-   * show or hide Presentation Header
-   */
-  $.ajax({
-    url: apiPath + 'api/v1/users/me',
-    type: 'GET',
-    contentType: 'application/json',
-    headers: {"Authorization": 'bearer ' + localStorage.getItem('token')},
-    success: function(response) {
-      if (response.id === parseInt(pollInfo.current.userId)) {
-        $('.presentation__head').css('display', 'flex');
-      }
-    },
-    error: function(err) {
-      if (err.status === 401 && typeof tempToken === 'undefined') {
-        $('.presentation__head').remove();
-      } else if(typeof tempToken === 'string') {
-        $('.presentation__head').css('display', 'flex');
-      }
-    }
-  });
-
   getResponses();
 
   function getResponses() {
@@ -74,7 +24,7 @@ $(document).ready(function($) {
       success: function(response) {
         $('.presentation').removeClass('limit-reached approaching-limit');
         if (response.planLimit <= response.responseCount) {
-          $('.presentation__head').remove();
+          $('.presentation-head').remove();
           $('.plan-limit-reached').show();
           $('.presentation').addClass('limit-reached');
         }
@@ -364,49 +314,6 @@ $(document).ready(function($) {
       }]
     });
   }
-  //-- FullScreen more
-  $('.btn-fullscreen').on('click', function(e) {
-    e.preventDefault();
-    toggleFullScreen();
-  });
-
-  //-- Switch to fullscreen mode
-  function toggleFullScreen() {
-    if (!document.fullscreenElement &&
-        !document.mozFullScreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement ) {
-      if (document.documentElement.requestFullscreen) {
-        document.documentElement.requestFullscreen();
-      } else if (document.documentElement.msRequestFullscreen) {
-        document.documentElement.msRequestFullscreen();
-      } else if (document.documentElement.mozRequestFullScreen) {
-        document.documentElement.mozRequestFullScreen();
-      } else if (document.documentElement.webkitRequestFullscreen) {
-        document.documentElement.webkitRequestFullscreen(Element.ALLOW_KEYBOARD_INPUT);
-      }
-    } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen();
-      } else if (document.msExitFullscreen) {
-        document.msExitFullscreen();
-      } else if (document.mozCancelFullScreen) {
-        document.mozCancelFullScreen();
-      } else if (document.webkitExitFullscreen) {
-        document.webkitExitFullscreen();
-      }
-    }
-  }
-
-  //-- Add body class in fullscreen mode
-  $(document).on('webkitfullscreenchange mozfullscreenchange fullscreenchange MSFullscreenChange', function() {
-    $('body').toggleClass('fullscreen');
-
-  });
-
-  //-- Visual theme change
-  $('.switch--theme').on('change', function() {
-    $('body').toggleClass('darktheme');
-    var chart = $('#presentationchart--line').highcharts();
-  });
 
   //-- Switch between line / pie chart
   var piechartactive = false;
