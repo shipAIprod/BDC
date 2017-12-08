@@ -133,6 +133,15 @@ export function errorHandler (code, message, output) {
   }
 }
 
+export function forCreatePoll (res, pollId, output) {
+  const returnValue = {code: 200, Message: 'Poll has been created successfully', PollID: pollId};
+  if (output === 'xml') {
+    res.send(js2xmlparser.parse('Response', returnValue));
+  } else {
+    res.send({poll: returnValue});
+  }
+}
+
 export function noActivePoll (output) {
   if (output === 'xml') {
     return js2xmlparser.parse('poll', { isActive: 0 });

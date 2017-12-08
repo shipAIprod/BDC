@@ -10,7 +10,6 @@ import User from '../../models/user';
 import PollSettings from '../../models/poll_settings';
 import stopPoll from '../../controllers/poll/stop';
 import hash from 'hash.js';
-import tweet from '../../api/twitter/tweet';
 
 /**
  * 1. update RDS set is Active to false
@@ -100,7 +99,7 @@ const activate = (req, res, next) => {
   const doActivate = (stoppedPollId) => {
     update.updateByKeyValues(pollId, userId, ['isActive'], [true],
       () => {
-          insertDataIntoDDB(currentPoll, req.user, true, (err) => {
+          insertDataIntoDDB(currentPoll, req.user.id, true, (err) => {
             if (err) {
               return res.status(400);
             }
