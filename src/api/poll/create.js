@@ -28,7 +28,7 @@ let checkIfActivePollExist = (req, res, next) => {
         .then(data => {
           removePollDDB(poll.id, false, (err) => {
             if(err) {
-              return res.errorHandler('ddb_not_removed');
+              return res.errorHandler('ddb_poll_not_removed');
             }
             next();
           });
