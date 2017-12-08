@@ -70,6 +70,39 @@ function getCredentials(req, res, next) {
   });
 }
 
+function uploadMedia(req, res, next) {
+  /**
+   * todo do cleanup, this code shouldn't be in 2 places
+   * @type {*}
+   */
+  const accessToken = req.mediumToken && req.mediumToken.token,
+    accessTokenSecret = req.mediumToken && req.mediumToken.secret;
+
+  if (!accessToken || !accessTokenSecret) {
+    return res.status(400).json({
+      error: 'Not authorized to post a tweet',
+      source: 'TW'
+    });
+  }
+  // make sure there are images to upload
+  let image = '';
+  Controller.uploadImage(image, accessToken, accessTokenSecret, (error, data) => {
+    if (error) {
+      let errorMessage = JSON.parse(error.data) && JSON.parse(error.data).errors[0].message;
+      return res.status(400).json({
+        error: errorMessage,
+        source: 'TW'
+      });
+    }
+    console.log('data.media_id', data);
+    if (data.media_id) {
+      req.media_id = data.media_id;
+      console.log('in if -', req.media_id);
+    }
+    next();
+  });
+}
+
 function postTweet(req, res, next) {
   const accessToken = req.mediumToken && req.mediumToken.token,
         accessTokenSecret = req.mediumToken && req.mediumToken.secret;
@@ -81,7 +114,10 @@ function postTweet(req, res, next) {
     });
   }
 
-  Controller.postTweet(accessToken, accessTokenSecret, req.tweetText, (error, data) => {
+  console.log('before assinging', req.media_id);
+  const mediaId = req.media_id;
+  console.log('------------------------------------------ mediaId', mediaId);
+  Controller.postTweet(accessToken, accessTokenSecret, req.tweetText, mediaId, (error, data) => {
     if (error) {
       let errorMessage = JSON.parse(error.data) && JSON.parse(error.data).errors[0].message;
       return res.status(400).json({
@@ -110,5 +146,5 @@ function updateTweetNumber(req, res) {
 }
 
 export default function() {
-  return [getTweetContent, getCredentials , postTweet, updateTweetNumber]
+  return [getTweetContent, getCredentials, uploadMedia, postTweet, updateTweetNumber]
 }
