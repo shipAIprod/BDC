@@ -1,5 +1,5 @@
 export default {
-  ddb_not_removed: {
+  ddb_poll_not_removed: {
     status: 400,
     message: 'Data was not removed from DDB'
   },
