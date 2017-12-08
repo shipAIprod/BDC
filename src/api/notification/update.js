@@ -5,6 +5,10 @@ export function markAsRead(req, res) {
   if (!req.body.notificationId) {
     return res.status(400).json({error: 'missing parameters'});
   }
+  if (isNaN(parseInt(req.body.notificationId))) {
+    return res.status(400).json({error: 'incorrect notificationId type'});
+  }
+
   UserNotification.update({
     state: 1
   }, {
@@ -13,13 +17,12 @@ export function markAsRead(req, res) {
       notificationId: req.body.notificationId
     },
   })
-  .then(notifications => {
-    res.status(200).json(notifications);
-  })
-  .catch(err => {
-    console.log('error', err);
-    res.status(400).end();
-  });
+    .then(() => {
+      res.status(200).json({});
+    })
+    .catch(err => {
+      res.status(400).end();
+    });
 }
 
 export function markAllRead(req, res) {
@@ -31,11 +34,10 @@ export function markAllRead(req, res) {
       userId
     },
   })
-  .then(notifications => {
-    res.status(200).json(notifications);
-  })
-  .catch(err => {
-    console.log('error', err);
-    res.status(400).end();
-  });
+    .then(() => {
+      res.status(200).json({});
+    })
+    .catch(err => {
+      res.status(400).end();
+    });
 }

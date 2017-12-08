@@ -15,12 +15,12 @@ function authoriseWithToken (req, res, next) {
     return res.send(responseHandler.errorHandler(320, 'Token is required!', req.query.output));
   }
   if (!req.query.email) {
-    return res.send(responseHandler.errorHandler(321, 'E_mail is required!', req.query.output));
+    //return res.send(responseHandler.errorHandler(321, 'E_mail is required!', req.query.output)); @TODO not supported for some APIs: should be changed later
   }
 
   getUser.usingToken(req.query.token, (user) => {
      if (user.email !== req.query.email) {
-       return res.send(responseHandler.errorHandler(325, 'No user matched!', req.query.output));
+       //return res.send(responseHandler.errorHandler(325, 'No user matched!', req.query.output)); @TODO not supported for some APIs: should be changed later
      }
     req.userFromCustomerAPI = user;
     next();
@@ -178,7 +178,7 @@ function starFeedback (req, res, next) {
   updateFeedback.state(req.userFromCustomerAPI.id, req.query.feedbackId, star ? 'starred' : 'archived', (err, result) => {
     if (err) {
       if (err.code === 'ConditionalCheckFailedException') {
-        return res.send(responseHandler.errorHandler(325, 'No user matched!', req.query.output));
+        return res.send(responseHandler.errorHandler(400, 'Not authorized to modify this comment!', req.query.output));
       }
       console.log('error when starring the feedback', err);
       return res.send(responseHandler.errorHandler(500, 'Error when starring the feedback', req.query.output));

@@ -58,7 +58,6 @@ const stopUsingLink = (req, res) => {
 const remove = (req, res) => {
   const pollId = +req.query.pollId;
   const userId = req.user.id;
-  console.log(req.query);
 
   update.updateByKeyValues(pollId, userId, ['isDeleted', 'isActive'], [true, false],
     () => {
@@ -83,21 +82,18 @@ const activate = (req, res, next) => {
   const userId = req.user.id;
   let currentPoll;
   const canBeActivated = (callback) => {
-    getPoll.getPollByPollIdAndUserId(req.body.pollId, req.user.id, (poll) => {
+    getPoll.getPollByPollIdAndUserId(req.body.pollId, userId, (poll) => {
       if (!poll) {
         return res.status(400).json({ error: "poll doesn't exist"});
       }
       currentPoll = poll;
-      User.findOne({where: {userId}}).then(user => {
-        if (user.planId !== 8) {
-          return callback(true);
-        }
-        if(currentPoll.poll_setting.smsEnabled) {
-          return res.status(400).json({ error: "This poll is SMS Enabled, and you have a Web Only account. Please upgrade to re-activate this poll."});
-        }
-        callback(true);
-
-      }).catch(() => res.status(400).json({ error: "user wasn't found"}));
+      if (req.user.planId  !== 8) {
+        return callback(true);
+      }
+      if(currentPoll.poll_setting.smsEnabled) {
+        return res.status(400).json({ error: "This poll is SMS Enabled, and you have a Web Only account. Please upgrade to re-activate this poll."});
+      }
+      callback(true);
     }, () => res.status(400).json({ error: 'data was not removed from DDB'}));
   };
   const doActivate = (stoppedPollId) => {
