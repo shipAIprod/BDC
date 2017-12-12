@@ -36,6 +36,7 @@ function getTweetContent(req, res, next) {
     } else {
       req.tweetText = data.TWText;
     }
+    req.tweetImage = data.TWImage;
     next();
   });
 }
@@ -70,11 +71,7 @@ function getCredentials(req, res, next) {
   });
 }
 
-function uploadMedia(req, res, next) {
-  /**
-   * todo do cleanup, this code shouldn't be in 2 places
-   * @type {*}
-   */
+function checkTokens(req, res, next) {
   const accessToken = req.mediumToken && req.mediumToken.token,
     accessTokenSecret = req.mediumToken && req.mediumToken.secret;
 
@@ -84,9 +81,17 @@ function uploadMedia(req, res, next) {
       source: 'TW'
     });
   }
-  // make sure there are images to upload
-  let image = '';
-  Controller.uploadImage(image, accessToken, accessTokenSecret, (error, data) => {
+  req.accessToken = accessToken;
+  req.accessTokenSecret = accessTokenSecret;
+  next();
+}
+
+function uploadMedia(req, res, next) {
+  if (!req.tweetImage) {
+    return next();
+  }
+  let image = process.env.S3_URL + req.tweetImage;
+  Controller.uploadImage(image, req.accessToken, req.accessTokenSecret, (error, data) => {
     if (error) {
       let errorMessage = JSON.parse(error.data) && JSON.parse(error.data).errors[0].message;
       return res.status(400).json({
@@ -94,30 +99,16 @@ function uploadMedia(req, res, next) {
         source: 'TW'
       });
     }
-    console.log('data.media_id', data);
-    if (data.media_id) {
-      req.media_id = data.media_id;
-      console.log('in if -', req.media_id);
+    if (data.media_id_string) {
+      req.media_id = data.media_id_string;
     }
     next();
   });
 }
 
 function postTweet(req, res, next) {
-  const accessToken = req.mediumToken && req.mediumToken.token,
-        accessTokenSecret = req.mediumToken && req.mediumToken.secret;
-
-  if (!accessToken || !accessTokenSecret) {
-    return res.status(400).json({
-      error: 'Not authorized to post a tweet',
-      source: 'TW'
-    });
-  }
-
-  console.log('before assinging', req.media_id);
   const mediaId = req.media_id;
-  console.log('------------------------------------------ mediaId', mediaId);
-  Controller.postTweet(accessToken, accessTokenSecret, req.tweetText, mediaId, (error, data) => {
+  Controller.postTweet(req.accessToken, req.accessTokenSecret, req.tweetText, mediaId, (error, data) => {
     if (error) {
       let errorMessage = JSON.parse(error.data) && JSON.parse(error.data).errors[0].message;
       return res.status(400).json({
@@ -146,5 +137,5 @@ function updateTweetNumber(req, res) {
 }
 
 export default function() {
-  return [getTweetContent, getCredentials, uploadMedia, postTweet, updateTweetNumber]
+  return [getTweetContent, getCredentials, checkTokens, uploadMedia, postTweet, updateTweetNumber]
 }

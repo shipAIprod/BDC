@@ -71,7 +71,8 @@ const updatePollSettings = (data, clb) => {
     scheduled: data.scheduled,
     scheduledStart: data.scheduledStart,
     scheduledStop: data.scheduledStop,
-    TWText: data.TW && data.TW.TWText
+    TWText: data.TW && data.TW.TWText,
+    TWImage: data.TW && data.TW.TWImage
   }, {where: {pollId}}).then(() => {
     typeof clb === 'function' && clb(null);
   }).catch((err) => {

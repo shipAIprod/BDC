@@ -18,6 +18,7 @@ module.exports = {
       twitterAppKey: '51iEIUQZBiTPb6scVqhRyA',
       twitterAppSecret: 'vxlvlvjWifA95QMantNZNix6NnT2Y05zJRwEOamRrs',
       twitterAuthCallback: 'http://localhost:8080/confirm?type=twitter',
+      S3_URL: 'https://s3.amazonaws.com/ballot-upload/',
       AWS_ACCESS_KEY: 'AKIAJA3A3IV4IFGVOSQA',
       AWS_SECRET: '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',
       AWS_API_GW_ACCESS_KEY: 'AKIAITU7HKFBILIGMX2A',
