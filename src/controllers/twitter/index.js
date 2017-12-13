@@ -9,7 +9,7 @@ function postTweet(token, secret, status, mediaId, callback) {
     status
   };
   if (mediaId) {
-    data.media_ids   = mediaId;
+    data.media_ids = mediaId;
   }
   client.statuses('update', data,
     token,

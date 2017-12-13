@@ -90,27 +90,28 @@ function uploadMedia(req, res, next) {
   if (!req.tweetImage) {
     return next();
   }
-  let image = process.env.S3_URL + req.tweetImage;
+  let image = process.env.UPLOADS_BASE_PATH + req.tweetImage;
   Controller.uploadImage(image, req.accessToken, req.accessTokenSecret, (error, data) => {
-    if (error) {
-      let errorMessage = JSON.parse(error.data) && JSON.parse(error.data).errors[0].message;
+    if (error && error.data) {
+      let errorData = JSON.parse(error.data);
+      let errorMessage = errorData && errorData.errors[0].message;
       return res.status(400).json({
         error: errorMessage,
         source: 'TW'
       });
     }
     if (data.media_id_string) {
-      req.media_id = data.media_id_string;
+      req.mediaId = data.media_id_string;
     }
     next();
   });
 }
 
 function postTweet(req, res, next) {
-  const mediaId = req.media_id;
-  Controller.postTweet(req.accessToken, req.accessTokenSecret, req.tweetText, mediaId, (error, data) => {
-    if (error) {
-      let errorMessage = JSON.parse(error.data) && JSON.parse(error.data).errors[0].message;
+  Controller.postTweet(req.accessToken, req.accessTokenSecret, req.tweetText, req.mediaId, (error, data) => {
+    if (error && error.data) {
+      let errorData = JSON.parse(error.data);
+      let errorMessage = errorData && errorData.errors[0].message;
       return res.status(400).json({
         error: errorMessage,
         source: 'TW'
