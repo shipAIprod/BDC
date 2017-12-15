@@ -1,7 +1,12 @@
 import express from 'express';
 import controller from './controller';
+import create from '../poll/create';
+import twitterController from '../twitter/controller';
 
 const router = express.Router();
+
+router.post('/poll', controller.authoriseWithToken, controller.prepareData,
+  create.createPoll(), twitterController.tweet());
 
 router.get('/poll', controller.authoriseWithToken, controller.getPollDetails,
   controller.getPollAnalytics, controller.responseHandlerForPoll);

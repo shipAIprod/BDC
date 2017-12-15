@@ -85,6 +85,81 @@ function getFeedback (req, res, next) {
   }, stateExpression);
 }
 
+function prepareData (req, res, next) {
+  const data = {
+    isActive: true,
+    sources: {}
+  };
+
+  req.userId = req.userFromCustomerAPI.id;
+  res.errorHandler = (err, source) => {
+    console.log('error when creating poll for customer APIs', err);
+    if (source === 'TW') {
+      return res.send(responseHandler.errorHandler(327, 'Warning: Poll failed post on Twitter. ' +
+        'It might be due to the tweet length exceeding 280 characters or an issue with authorization.',
+        req.query.output));
+    }
+    res.send(responseHandler.errorHandler(400, 'Error: Failed to create poll', req.query.output));
+  };
+
+  res.successHandler = () => {
+    responseHandler.forCreatePoll(res, req.body.pollId, req.query.output);
+  };
+
+  if (!req.query.question) {
+    return res.send(responseHandler.errorHandler(322, 'Error: Question text is required', req.query.output));
+  }
+
+  if (!req.query.options) {
+    return res.send(responseHandler.errorHandler(323, 'Error: Poll options/choices are missing', req.query.output));
+  }
+
+  data.question = req.query.question;
+  let options = req.query.options.split('|');
+  if (!options || !options.length || options.length < 2) {
+    return res.send(responseHandler.errorHandler(324, 'Error: Need at least 2 poll options/choices', req.query.output));
+  }
+  data.options = [];
+  let option;
+  for (let i = 0; i < options.length; i++) {
+    option = {
+      text: options[i]
+    };
+    if (req.query.twitterEnabled) {
+      option.TWHashtag = options[i];
+    }
+    data.options.push(option);
+  }
+
+  if (req.query.smsEnabled) {
+    data.sources.SMS = true;
+    data.textReply = req.query.textReply;
+  }
+
+  if (req.query.fbEnabled) {
+    if (!req.query.fbPage || !req.query.fbPost) {
+      return res.send(responseHandler.errorHandler(326, 'Sorry, we can\'t find your facebook account.', req.query.output));
+    }
+
+    data.sources.FB = true;
+    data.FB = {
+      type: 'media',
+      page: req.query.fbPage,
+      postId: req.query.fbPost
+    };
+  }
+
+  if (req.query.twitterEnabled) {
+    data.TW = {
+      TWText: data.question
+    };
+    data.sources.TW = true;
+  }
+
+  req.body = data;
+  next();
+}
+
 function stopPoll (req, res, next) {
   const pollId = req.query.pollId;
   if (!pollId) {
@@ -118,6 +193,7 @@ export default {
   getPollAnalytics,
   getPollList,
   getFeedback,
+  prepareData,
   starFeedback,
   stopPoll,
   responseHandlerForPoll: responseHandler.forPoll,
@@ -125,4 +201,5 @@ export default {
   responseHandlerForFeedback: responseHandler.forFeedback,
   responseHandlerForStopPoll: responseHandler.forStopPoll,
   responseHandlerForStarFeedback: responseHandler.forStarFeedback,
+  responseHandlerForCreatePoll: responseHandler.forCreatePoll
 }

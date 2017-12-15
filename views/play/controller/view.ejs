@@ -99,7 +99,6 @@ var View = (function() {
       return 'results';
     } else if(Poll.getNextLink()) {
       // Follow next link
-      window.location.href = Poll.getNextLink();
       return 'nextLink';
     } else {
       // Show thank you message

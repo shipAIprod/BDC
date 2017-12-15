@@ -314,7 +314,7 @@ let putPollDataIntoDDB = (poll, userData, makePollActive, callback) => {
   }
 };
 
-let insertData = (poll, user, makePollActive, callback) => {
+let insertData = (poll, userId, makePollActive, callback) => {
   let userData = {};
 
   async.waterfall([
@@ -322,13 +322,13 @@ let insertData = (poll, user, makePollActive, callback) => {
       if (!poll.poll_setting.facebookEnabled) {
         return cb(null, null);
       }
-      getAccessToken(user.id, fbMediumId, (err, fbAccessToken) => {
+      getAccessToken(userId, fbMediumId, (err, fbAccessToken) => {
         if(err) return cb(true);
         cb(null, fbAccessToken);
       });
     },
     (accessToken, cb) => {
-      getUserInfo(user.id, (err, data) => {
+      getUserInfo(userId, (err, data) => {
         if(err) return cb(true);
         data.fbAccessToken = accessToken;
         userData = data;
