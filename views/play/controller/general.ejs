@@ -19,13 +19,18 @@ $(document).ready(function() {
 //-- Show Form and Results --//
 $('.voting-options').on('click', 'a', function(e) {
   e.preventDefault();
-  var optionId = $(this).closest('.poll-item').attr('data-option');
+  var optionId = $(this).closest('.poll-item').attr('data-option'),
+      followNextLink = View.next() === 'nextLink';
   $(this).addClass('active selected');
-  Poll.vote(optionId);
+  Poll.vote(optionId, function() {
+    if(followNextLink) {
+      window.location.href = Poll.getNextLink();
+    }
+  });
   switch(View.next()) {
     case 'results':
       return switchToResults(optionId);
-    default:
+    case 'thankyou':
       return thankYouForVoting();
   }
 });
