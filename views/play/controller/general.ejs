@@ -2,7 +2,14 @@ var initAnim = false,
     twoOptions = $('body').hasClass('two-options'),
     hasOptionDivider = $('.voting-options .option-divider').length > 0,
     showUserVote = $('body').hasClass('user-vote'),
-    openingAnim = false;
+    openingAnim = false,
+    singleVote = debounce(function(optionId) {
+      Poll.vote(optionId, function() {
+        if(View.next() === 'nextLink') {
+          window.location.href = Poll.getNextLink();
+        }
+      });
+    }, 500);
 
 $(document).ready(function() {
   View.init();
@@ -19,14 +26,9 @@ $(document).ready(function() {
 //-- Show Form and Results --//
 $('.voting-options').on('click', 'a', function(e) {
   e.preventDefault();
-  var optionId = $(this).closest('.poll-item').attr('data-option'),
-      followNextLink = View.next() === 'nextLink';
+  var optionId = $(this).closest('.poll-item').attr('data-option');
   $(this).addClass('active selected');
-  Poll.vote(optionId, function() {
-    if(followNextLink) {
-      window.location.href = Poll.getNextLink();
-    }
-  });
+  singleVote(optionId);
   switch(View.next()) {
     case 'results':
       return switchToResults(optionId);
@@ -435,4 +437,14 @@ function routeToActivePoll() {
     if(err || !hasChanged) return;
     window.location.href = Poll.getActiveLink();
   });
+}
+
+// From underscore.js, under MIT license
+function debounce(a, b, c) {
+    var d;
+    return function() {
+        var e = this,
+            f = arguments;
+        clearTimeout(d), d = setTimeout(function() { d = null, c || a.apply(e, f) }, b), c && !d && a.apply(e, f)
+    };
 }
