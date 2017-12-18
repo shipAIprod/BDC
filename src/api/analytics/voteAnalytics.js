@@ -3,24 +3,18 @@
 import connection from '../../modules/DDBConnection';
 
 function aggregateReturnData(data, dateStart, dateEnd) {
-  let pointCount = 60;
-  let pointStep = (dateEnd - dateStart) / pointCount;
-  let analytics = {};
+  const pointCount = 60;
+  const pointStep = (dateEnd - dateStart) / pointCount;
+  const analytics = {};
   let currentTime = dateStart;
 
   function collect(nextStepTime, item) {
-    let dateString = new Date(currentTime);
+    const dateString = new Date(currentTime);
     if (currentTime <= item.timestamp) {
+      analytics[dateString] = analytics[dateString] || 0;
       if (nextStepTime <= dateEnd && nextStepTime > item.timestamp) {
-        if (analytics[dateString]) {
-          analytics[dateString] += item.voteCount;
-        } else {
-          analytics[dateString] = item.voteCount;
-        }
+        analytics[dateString] += item.voteCount;
       } else {
-        if (!analytics[dateString]) {
-          analytics[dateString] = 0;
-        }
         currentTime = nextStepTime;
         collect(nextStepTime + pointStep, item);
       }
@@ -29,7 +23,7 @@ function aggregateReturnData(data, dateStart, dateEnd) {
     }
   }
 
-  for (let item of data) {
+  for (const item of data) {
     collect(currentTime + pointStep, item);
   }
   return analytics;
@@ -59,8 +53,8 @@ function getAnalyticsData(dateStart, dateEnd, pollId, callback) {
 }
 
 export default function(req, res) {
-  let range = req.query.range;
-  let pollId = +req.params.pollId;
+  const range = req.query.range;
+  const pollId = +req.params.pollId;
   let days = 1/24; // default range is an hour
 
   if (!pollId || isNaN(parseInt(pollId))) {

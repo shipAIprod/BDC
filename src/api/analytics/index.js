@@ -5,6 +5,6 @@ import checkOwnership from '../poll/checkOwnership';
 
 const router = express.Router();
 
-router.get('/votes/:pollId', getPollVoteAnalytics);
+router.get('/votes/:pollId', checkOwnership, getPollVoteAnalytics);
 
 module.exports = router;
