@@ -1,12 +1,17 @@
 import PollSettings from '../../models/poll_settings';
 import Utils from '../../api/twitter/utils';
+import request from 'request';
 
 const client = Utils.client;
 
-function postTweet(token, secret, status, callback) {
-  client.statuses('update', {
-      status
-    },
+function postTweet(token, secret, status, mediaId, callback) {
+  const data = {
+    status
+  };
+  if (mediaId) {
+    data.media_ids = mediaId;
+  }
+  client.statuses('update', data,
     token,
     secret,
     function(error, data, response) {
@@ -45,8 +50,23 @@ function getTweetContent(pollId, callback) {
   });
 }
 
+function uploadImage(image, token, secret, callback) {
+  request.defaults({ encoding: null }).get(image, function (err, res, image) {
+    if (err) {
+      return callback(err);
+    }
+    const params = {
+      media: image
+    };
+    client.uploadMedia(params, token, secret, (error, data, response) => {
+      callback(error, data);
+    });
+  });
+}
+
 export default {
   postTweet,
   getTweetContent,
-  updateTweetNumber
+  updateTweetNumber,
+  uploadImage
 }

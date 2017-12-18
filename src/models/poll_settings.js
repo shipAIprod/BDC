@@ -45,7 +45,11 @@ let PollSetting = database.define('poll_setting', {
     type: Sequelize.STRING(280),
     allowNull: true
   },
-  TWLastPostDateTime: Sequelize.DATE
+  TWLastPostDateTime: Sequelize.DATE,
+  TWImage: {
+    type: Sequelize.STRING,
+    allowNull: true
+  }
 }, {
   timestamps: false
 });

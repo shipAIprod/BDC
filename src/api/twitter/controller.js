@@ -30,6 +30,7 @@ function getTweetContent(req, res, next) {
     } else {
       req.tweetText = data.TWText;
     }
+    req.tweetImage = data.TWImage;
     next();
   });
 }
@@ -58,17 +59,41 @@ function getCredentials(req, res, next) {
   });
 }
 
-function postTweet(req, res, next) {
+function checkTokens(req, res, next) {
   const accessToken = req.mediumToken && req.mediumToken.token,
-        accessTokenSecret = req.mediumToken && req.mediumToken.secret;
+    accessTokenSecret = req.mediumToken && req.mediumToken.secret;
 
   if (!accessToken || !accessTokenSecret) {
     return res.errorHandler('Not authorized to post a tweet', 'TW');
   }
+  req.accessToken = accessToken;
+  req.accessTokenSecret = accessTokenSecret;
+  next();
+}
 
-  Controller.postTweet(accessToken, accessTokenSecret, req.tweetText, (error, data) => {
-    if (error) {
-      let errorMessage = JSON.parse(error.data) && JSON.parse(error.data).errors[0].message;
+function uploadMedia(req, res, next) {
+  if (!req.tweetImage) {
+    return next();
+  }
+  let image = process.env.UPLOADS_BASE_PATH + req.tweetImage;
+  Controller.uploadImage(image, req.accessToken, req.accessTokenSecret, (error, data) => {
+    if (error && error.data) {
+      let errorData = JSON.parse(error.data);
+      let errorMessage = errorData && errorData.errors[0].message;
+      return res.errorHandler(errorMessage, 'TW');
+    }
+    if (data.media_id_string) {
+      req.mediaId = data.media_id_string;
+    }
+    next();
+  });
+}
+
+function postTweet(req, res, next) {
+  Controller.postTweet(req.accessToken, req.accessTokenSecret, req.tweetText, req.mediaId, (error, data) => {
+    if (error && error.data) {
+      let errorData = JSON.parse(error.data);
+      let errorMessage = errorData && errorData.errors[0].message;
       return res.errorHandler(errorMessage, 'TW');
     }
     req.returnData = req.returnData || {};
@@ -104,5 +129,5 @@ function prepareData(req, res, next) {
 export default {
   prepareData,
   tweet () {
-  return [getTweetContent, getCredentials, postTweet, updateTweetNumber]
+  return [getTweetContent, getCredentials, checkTokens, uploadMedia, postTweet, updateTweetNumber]
 }}
