@@ -229,6 +229,22 @@ const getCurrentPrevNextPolls = (pollId, clb) => {
   });
 };
 
+function getPollOwner(pollId, clb) {
+  Poll.findOne({
+    where: {
+      id: pollId,
+      isDeleted: 0
+    },
+    attributes: ['userId'],
+  })
+  .then((poll) => {
+    clb(null, poll.userId);
+  })
+  .catch((err) => {
+    clb(err);
+  });
+}
+
 export default {
   getActive,
   getPollByPollIdAndUserId,
@@ -238,4 +254,5 @@ export default {
   getActivePollByAccount,
   getActivePollIdByAccount,
   getCurrentPrevNextPolls,
+  getPollOwner
 };
