@@ -18,7 +18,7 @@ const doCharge = (userId, planId, amount, customerId, coupon, clb, errClb) => {
   }
 };
 
-let create = (userId, planId, amount, customerId, clb, errClb) => {
+let create = (userId, planId, amount, customerId, clb) => {
   stripe.charges.create({
     amount,
     currency: 'usd',
@@ -27,7 +27,7 @@ let create = (userId, planId, amount, customerId, clb, errClb) => {
     console.log(charge);
     if (err) {
       console.log('error in the charge', err);
-      errClb();
+      typeof clb === 'function' && clb(true);
     } else {
       let customerData = {
         customerId: charge.customer,
