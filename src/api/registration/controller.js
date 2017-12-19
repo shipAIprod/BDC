@@ -244,7 +244,7 @@ const checkAccountName = (req, res) => {
   User.findOne({where: {accountName}})
     .then((user) => {
       if (user) {
-        res.status(409).json({error: 'account name has already been taken.'});
+        res.status(409).json({error: 'Event name is already taken'});
       } else {
         res.send({});
       }
