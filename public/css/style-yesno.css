@@ -546,6 +546,7 @@ button:focus {
 .vote-name p {
   color: #fff;
   font-size: 2.3em;
+  line-height: 2.3em;
   margin-top: 6px;
 }
 
@@ -1317,6 +1318,7 @@ button:focus {
   }
   .vote-name p {
     font-size: 1.9em;
+    line-height: 1.9em;
   }
   .vote-name svg {
     width: 100px !important;
