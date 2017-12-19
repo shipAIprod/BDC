@@ -448,7 +448,7 @@ button:focus {
 .votes a {
   display: block;
   position: relative;
-  padding: 16px 15px;
+  padding: 7px 6px;
   background-color: #004c54;
   color: #fff;
 }
@@ -548,7 +548,7 @@ button:focus {
 .vote-name p {
   color: #fff;
   font-size: 1.4em;
-  line-height: 1em;
+  line-height: 1.4em;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -1490,6 +1490,7 @@ button:focus {
   }
   .vote-name p {
     font-size: 1.7em;
+    line-height: 1.7em;
   }
 
   .barbg {

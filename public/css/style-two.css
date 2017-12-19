@@ -552,6 +552,7 @@ button:focus {
 .vote-name p {
   color: #fff;
   font-size: 1.5em;
+  line-height: 1.5em;
   position: absolute;
   left: 50%;
   top: 50%;
@@ -1330,6 +1331,7 @@ button:focus {
   }
   .vote-name p {
     font-size: 2.1em;
+    line-height: 2.1em;
   }
 
   .barbg {
