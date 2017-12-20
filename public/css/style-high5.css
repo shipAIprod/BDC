@@ -1999,9 +1999,6 @@ button:focus {
   .sponsors ul {
     margin: 0 auto;
   }
-  .footer {
-    display: none;
-  }
   .disclaimer-large {
     padding: 8px 12px;
     display: block;
