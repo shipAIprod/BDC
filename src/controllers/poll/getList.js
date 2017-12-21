@@ -4,16 +4,29 @@ import PollOption from '../../models/poll_option';
 import PollSetting from '../../models/poll_settings';
 import VotePercentages from '../../api/poll/votePercentages';
 
-export function getPaginatedList (userId, page, limit, scsClb, errClb) {
+export function getPaginatedList (options, scsClb, errClb) {
+  let {userId, page, limit, filter}= options;
   const offset = page && parseInt(page) && parseInt(page) - 1 || 0;
   limit = limit && parseInt(limit) || 10;
+  const pollSettingsWhere = {id: {$gt: 0}};
+  if (filter) {
+    const allowedFilterValues = ['facebookEnabled', 'twitterEnabled', 'WEBVotingEnabled', 'smsEnabled'];
+    for (let i = 0; i < filter.length; i++) {
+      if (-1 !== allowedFilterValues.indexOf(filter[i])) {
+        pollSettingsWhere[filter[i]] = 1;
+      }
+    }
+  }
 
   Poll.findAll({where: {userId, isDeleted: false},
     order: [['id', 'DESC']],
     limit,
     offset: offset * limit,
     include: [
-      {model: PollQuestion, include: PollOption},
+      {
+        model: PollQuestion,
+        include: PollOption
+      },
       {
         model: PollSetting,
         include: [{
@@ -21,12 +34,13 @@ export function getPaginatedList (userId, page, limit, scsClb, errClb) {
           include: {model: PollQuestion, attributes: ['question']},
           attributes: ['id']
         }],
-        where: {id: {$gt: 0}}},
+        where: pollSettingsWhere}
     ],
   })
     .then(polls => {
       let result;
       let counter = 0;
+      if (!polls.length) return scsClb([]);
       polls.forEach((poll) => {
         let sum = 0;
         poll.id && VotePercentages.getResults(poll.id, (data) => {
