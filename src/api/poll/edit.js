@@ -1,5 +1,4 @@
 import update from '../../controllers/poll/update';
-import create from './create';
 import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
 import getPoll from '../../controllers/poll/getPoll';
 import editAnalytics from '../../controllers/poll/DDB/editAnalytics';
@@ -26,7 +25,7 @@ let editPollInDDB = (req, res) => {
         return res.status(400);
       }
 
-      insertDataIntoDDB(poll, req.user, poll.isActive, (err) => {
+      insertDataIntoDDB(poll, req.user.id, poll.isActive, (err) => {
         if (err) {
           return res.status(400);
         }

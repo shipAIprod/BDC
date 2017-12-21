@@ -9,13 +9,8 @@ module.exports = {
       WHERE templateId = 7
     `),
       queryInterface.sequelize.query(`
-<<<<<<< HEAD
       update user_templates set templateId=7 
       where templateId=8 and userId in 
-=======
-      update user_templates set templateId=7
-      where templateId=8 and userId in
->>>>>>> RELEASE_112317
       (select userId from user_groups where groupId=3);
     `),
     ]
@@ -30,8 +25,4 @@ module.exports = {
       return queryInterface.dropTable('users');
     */
   }
-<<<<<<< HEAD
 };
-=======
-};
->>>>>>> RELEASE_112317

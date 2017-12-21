@@ -77,7 +77,8 @@ const changePlan = (req, res) => {
         return res.status(400).json({error: 'User plan was not changed'});
       }
 
-      Charge.doCharge(userId, plan.id, amount, customerId, coupon, () => {
+      Charge.doCharge(userId, plan.id, amount, customerId, coupon, (err) => {
+        if (err) return res.status(400).json({error: 'Error when charging the card'});
         UserUpdate(user, ['planId'], [plan.id], () => {
           if (user.planId === 1 || user.planId === 8) {
             resourceLimitController.getPlanInfo(userId, (planInfo) => {
@@ -244,7 +245,7 @@ const checkAccountName = (req, res) => {
   User.findOne({where: {accountName}})
     .then((user) => {
       if (user) {
-        res.status(409).json({error: 'account name has already been taken.'});
+        res.status(409).json({error: 'Event name is already taken'});
       } else {
         res.send({});
       }

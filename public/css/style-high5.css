@@ -292,6 +292,10 @@ button:focus {
   overflow: hidden;
 }
 
+.poll--multiple {
+  min-height: inherit;
+}
+
 .poll .bg {
   background-repeat: no-repeat;
   background-size: cover;
@@ -1998,9 +2002,6 @@ button:focus {
   }
   .sponsors ul {
     margin: 0 auto;
-  }
-  .footer {
-    display: none;
   }
   .disclaimer-large {
     padding: 8px 12px;

@@ -571,7 +571,7 @@ button:focus {
 .vote-name p {
   color: #fff;
   font-size: 1.4em;
-  line-height: 1em;
+  line-height: 1.4em;
 }
 
 
@@ -1405,6 +1405,7 @@ button:focus {
   }
   .vote-name p {
     font-size: 1.7em;
+    line-height: 1.7em;
   }
 
   .barbg {

@@ -42,8 +42,13 @@ var Poll = (function() {
     });
   }
 
-  function vote(optionId) {
-    if(!voteLink || !requestId) return;
+  function vote(optionId, cb) {
+    var haveCallback = typeof cb === 'function',
+        numRequests = 2;
+    if(!voteLink || !requestId) {
+      haveCallback && cb();
+      return;
+    }
     var voteObj = {
       pollId: requestId,
       id: optionId,
@@ -59,14 +64,27 @@ var Poll = (function() {
       },
       error: function(err) {
         console.log('Failed to vote: ', err);
+      },
+      complete: function() {
+        invokeCallback();
       }
     });
-    userVote(voteObj);
+    userVote(voteObj, function() {
+      invokeCallback();
+    });
+    function invokeCallback() {
+      if(--numRequests > 0) return;
+      haveCallback && cb();
+    }
   }
 
-  function userVote(data) {
+  function userVote(data, cb) {
+    var haveCallback = typeof cb === 'function';
     var token = GameToken.get();
-    if(!userVoteLink || !data || !token) return;
+    if(!userVoteLink || !data || !token) {
+      haveCallback && cb();
+      return;
+    }
     $.ajax({
       url: userVoteLink,
       type: 'POST',
@@ -79,6 +97,9 @@ var Poll = (function() {
       },
       error: function(error) {
         console.log('error', error, error.status);
+      },
+      complete: function() {
+        haveCallback && cb();
       }
     });
   }
