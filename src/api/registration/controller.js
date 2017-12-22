@@ -58,8 +58,10 @@ const changePlan = (req, res) => {
   const coupon = req.body.coupon;
   const planId = req.body.planId;
   const user = req.user;
+  const currentPlanId = user.planId;
   PlanController.getPlanById(planId, (plan) => {
     const currentPlanPrice = user.plan.price;
+
     if (plan.price === 0) {
       if (user.planId !== plan.id) {
         return UserUpdate(user, ['planId'], [plan.id], () => {
@@ -80,7 +82,7 @@ const changePlan = (req, res) => {
       Charge.doCharge(userId, plan.id, amount, customerId, coupon, (err) => {
         if (err) return res.status(400).json({error: 'Error when charging the card'});
         UserUpdate(user, ['planId'], [plan.id], () => {
-          if (user.planId === 1 || user.planId === 8) {
+          if (currentPlanId === 1 || currentPlanId === 8) {
             resourceLimitController.getPlanInfo(userId, (planInfo) => {
               let previousPlanLimit = planInfo.planLimit;
               updateLimitAndSendPlanChangedEmail(user, plan, previousPlanLimit);
