@@ -72,7 +72,11 @@ const updatePollSettings = (data, clb) => {
     scheduledStart: data.scheduledStart,
     scheduledStop: data.scheduledStop,
     TWText: data.TW && data.TW.TWText,
-    TWImage: data.TW && data.TW.TWImage
+    TWImage: data.TW && data.TW.TWImage,
+    facebookEnabled: !!data.sources.FB,
+    fbPollingType: data.FB && data.FB.type,
+    fbPage: data.FB && data.FB.page,
+    fbPostId: data.FB && data.FB.postId,
   }, {where: {pollId}}).then(() => {
     typeof clb === 'function' && clb(null);
   }).catch((err) => {
