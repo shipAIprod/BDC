@@ -3320,7 +3320,7 @@ a:hover, a:focus {
   font-size: 18px;
 }
 
-.list-questions .question .question-content:after {
+.list-questions .question:nth-child(odd) .question-content:after {
   right: 100%;
   top: 60px;
   border: solid transparent;
@@ -3335,17 +3335,17 @@ a:hover, a:focus {
   margin-top: -18px;
 }
 
-.list-questions .question.question-alt {
+.list-questions .question:nth-child(even) {
   padding-right: 0;
   padding-left: 5%;
 }
 
-.list-questions .question.question-alt .question-content {
+.list-questions .question:nth-child(even) .question-content {
   background-color: #848A93;
   order: 1;
 }
 
-.list-questions .question.question-alt .question-content:after {
+.list-questions .question:nth-child(even) .question-content:after {
   left: 100%;
   top: 60px;
   border: solid transparent;
@@ -3360,12 +3360,12 @@ a:hover, a:focus {
   margin-top: -18px;
 }
 
-.list-questions .question.question-alt .question-avatar {
+.list-questions .question:nth-child(even) .question-avatar {
   order: 2;
   text-align: right;
 }
 
-.list-questions .question.question-alt .question-avatar {
+.list-questions .question:nth-child(even) .question-avatar {
   order: 2;
   text-align: right;
 }
@@ -3438,7 +3438,7 @@ a:hover, a:focus {
   font-size: 2.3em;
 }
 
-.list-questions-single .question.question-alt {
+.list-questions-single .question:nth-child(even) {
   background-color: #848A93;
 }
 
@@ -3460,11 +3460,11 @@ a:hover, a:focus {
   border-right-color: #2BD1B0;
 }
 
-.dark-theme .list-questions .question.question-alt .question-content {
+.dark-theme .list-questions .question:nth-child(even) .question-content {
   background-color: #3E4147;
 }
 
-.dark-theme .list-questions .question.question-alt .question-content:after {
+.dark-theme .list-questions .question:nth-child(even) .question-content:after {
   border-right: none;
   border-left-color: #3E4147;
 }
@@ -3473,7 +3473,7 @@ a:hover, a:focus {
   background-color: #2BD1B0;
 }
 
-.dark-theme .list-questions-single .question.question-alt {
+.dark-theme .list-questions-single .question:nth-child(even) {
   background-color: #3E4147;
 }
 
@@ -3483,4 +3483,34 @@ a:hover, a:focus {
 
 .icon-star:before {
   content: "\e946";
+}
+
+#template {
+  display: none;
+}
+
+.notifications {
+  display: none;
+  position: absolute;
+  right: 10px;
+  z-index: 100;
+}
+
+.notification-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+i.fa {
+  font-size: 1.4em;
+  margin-top: -4px;
+  margin-bottom: -4px;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.polls-starred {
+  display: none;
 }

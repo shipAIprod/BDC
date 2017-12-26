@@ -8,6 +8,7 @@
   <meta name="author" content="Target">
   <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
   <link href="//fonts.googleapis.com/css?family=Rubik:400,500" rel="stylesheet">
+  <link href="//maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
   <link rel="icon" href="static/img/favicon.ico" type="image/x-icon" />
 
   <!-- Google Tag Manager -->
@@ -52,6 +53,12 @@
                   height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 
+<div class="notifications alert alert-success">
+  <div class="notification-title">There are new answers. Press Show button to view them</div>
+  <div class="notification-content">
+    <button class="btn-success btn-sm">Show</button>
+  </div>
+</div>
 <!-- Presentation Mode Content -->
 <div class="presentation presentation--fixed">
 
@@ -74,8 +81,8 @@
     <div class="presentation-actions">
       <a href="#" class="btn btn-default btn-fullscreen btn-toggle"><i class="icon-expand"></i></a>
       <div class="btn-group">
-        <a href="#" class="btn btn-default active">All</a>
-        <a href="#" class="btn btn-default"><i class="icon-star"></i></a>
+        <a href="#" class="btn btn-default active btn-all">All</a>
+        <a href="#" class="btn btn-default btn-starred"><i class="fa fa-star-o"></i></a>
       </div>
       <div class="btn-group">
         <a href="#" class="btn btn-default btn-single">Single</a>
@@ -94,121 +101,60 @@
 
     <!-- Poll Question -->
     <div class="presentation-title presentation-title-large">
-      <h1>This is the question. What was it remind me?</h1>
+      <h1><%= JSON.parse(pollInfo).poll_questions[0].question %></h1>
     </div>
 
 
-    <div class="presentation-nav presentation-nav-dark hide">
-      <a href="#" class="btn-prev btn-qslideprev">
-        <i class="icon-arrow"></i>
-      </a>
-      <a href="#" class="btn-next btn-qslidenext">
-        <i class="icon-arrow"></i>
-      </a>
-    </div>
+
 
     <!-- Poll Audience Questions -->
     <div class="presentation-qa">
       <!-- Multi Comments -->
-      <div class="presentation-qa-multi">
-        <!-- Questions List -->
-        <div class="list-questions">
+      <div class="polls-all">
 
-          <div class="question">
-            <div class="question-avatar">
-              <div class="question-head-bubble">
-                <i class="icon-user"></i>
-              </div>
-            </div>
-            <div class="question-content">
-              <p>Find a location with more food options near the convention center?</p>
-              <p class="question-timestamp">3 mins ago</p>
-            </div>
-          </div>
+        <div class="presentation-nav presentation-nav-dark hide">
+          <a href="#" class="btn-prev btn-qslideprev">
+            <i class="icon-arrow"></i>
+          </a>
+          <a href="#" class="btn-next btn-qslidenext">
+            <i class="icon-arrow"></i>
+          </a>
+        </div>
 
-          <div class="question question-alt">
-            <div class="question-avatar">
-              <div class="question-head-bubble">
-                <i class="icon-user"></i>
-              </div>
-            </div>
-            <div class="question-content">
-              <p>I have another question. What should we do with bubble colors?</p>
-              <p class="question-timestamp">5 mins ago</p>
-            </div>
-          </div>
+        <div class="presentation-qa-multi">
+          <!-- Questions List -->
+          <div class="list-questions"></div>
+        </div>
 
-          <div class="question">
-            <div class="question-avatar">
-              <div class="question-head-bubble">
-                <i class="icon-user"></i>
-              </div>
-            </div>
-            <div class="question-content">
-              <p>This is a short one. What now?</p>
-              <p class="question-timestamp">3 mins ago</p>
-            </div>
-          </div>
-
+        <!-- Single Comments -->
+        <div class="qa-presentation-single hide">
+          <!-- Questions List -->
+          <div class="list-questions-single"></div>
         </div>
       </div>
 
-      <!-- Single Comments -->
-      <div class="qa-presentation-single hide">
-        <!-- Questions List -->
-        <div class="list-questions-single">
+      <div class="polls-starred">
+        <div class="presentation-nav presentation-nav-dark hide">
+          <a href="#" class="btn-prev btn-qslideprev">
+            <i class="icon-arrow"></i>
+          </a>
+          <a href="#" class="btn-next btn-qslidenext">
+            <i class="icon-arrow"></i>
+          </a>
+        </div>
 
-          <div class="question">
-            <div class="question-content">
-              <p>Find a location with more food options near the convention center?</p>
-            </div>
-            <div class="question-footer">
-              <div class="question-head-bubble">
-                <i class="icon-user"></i>
-              </div>
-              <p class="question-timestamp">3 mins ago</p>
-            </div>
-          </div>
 
-          <div class="question question-alt">
-            <div class="question-content">
-              <p>I have another question. What should we do with bubble colors?</p>
-            </div>
-            <div class="question-footer">
-              <div class="question-head-bubble">
-                <i class="icon-user"></i>
-              </div>
-              <p class="question-timestamp">3 mins ago</p>
-            </div>
-          </div>
+        <div class="presentation-qa-multi">
+          <!-- Questions List -->
+          <div class="list-questions"></div>
+        </div>
 
-          <div class="question">
-            <div class="question-content">
-              <p>Find a location with more food options near the convention center?</p>
-            </div>
-            <div class="question-footer">
-              <div class="question-head-bubble">
-                <i class="icon-user"></i>
-              </div>
-              <p class="question-timestamp">3 mins ago</p>
-            </div>
-          </div>
-
-          <div class="question question-alt">
-            <div class="question-content">
-              <p>This is a short one. What now?</p>
-            </div>
-            <div class="question-footer">
-              <div class="question-head-bubble">
-                <i class="icon-user"></i>
-              </div>
-              <p class="question-timestamp">3 mins ago</p>
-            </div>
-          </div>
-
+        <!-- Single Comments -->
+        <div class="qa-presentation-single hide">
+          <!-- Questions List -->
+          <div class="list-questions-single"></div>
         </div>
       </div>
-
     </div>
   </div>
 
@@ -227,6 +173,33 @@
   </div>
 
 
+  <div id="template">
+    <div class="question multi-question">
+      <div class="question-avatar">
+        <div class="question-head-bubble">
+          <i class="icon-user"></i>
+        </div>
+      </div>
+      <div class="question-content">
+        <p class="answer"></p>
+        <p class="question-timestamp"></p>
+      </div>
+    </div>
+
+    <div class="question single-question">
+      <div class="question-content">
+        <p class="answer"></p>
+      </div>
+      <div class="question-footer">
+        <div class="question-head-bubble">
+          <i class="icon-user"></i>
+        </div>
+        <p class="question-timestamp"></p>
+      </div>
+    </div>
+  </div>
+
+
 </div> <!-- End Presentation Mode Content -->
 <script type="text/javascript">
   var pollInfo = <%- pollInfo %>;
@@ -241,6 +214,7 @@
 <script src="static/js/lib/touch.js"></script>
 <script src="static/js/lib/checkbox.js"></script>
 <script src="static/js/lib/owl.carousel.min.js"></script>
+<script src="static/js/utils.js"></script>
 <script src="static/js/question-answer.js"></script>
 <script src="static/js/common-presentation.js"></script>
 </body>

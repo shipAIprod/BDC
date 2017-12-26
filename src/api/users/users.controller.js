@@ -251,8 +251,11 @@ export function isFreeAccount(req, res) {
   });
 }
 
-const getUserByAccountName = (accountName, clb) => User.findOne({ where: { accountName } })
-    .then(user => clb(user));
+export function getUserByAccountName(accountName, clb) {
+  User.findOne({ where: { accountName } })
+    .then(user => clb(null, user))
+    .catch(error => clb(error));
+}
 
 const getUserByPollId = (pollId, clb) => {
   Poll.findOne({ where: { id: pollId } })
