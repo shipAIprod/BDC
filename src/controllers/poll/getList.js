@@ -4,40 +4,43 @@ import PollOption from '../../models/poll_option';
 import PollSetting from '../../models/poll_settings';
 import VotePercentages from '../../api/poll/votePercentages';
 
-export function getPaginatedList (options, scsClb, errClb) {
-  let {userId, page, limit, filter}= options;
+export function getPaginatedList(options, scsClb, errClb) {
+  let { userId, page, limit, filter } = options;
   const offset = page && parseInt(page) && parseInt(page) - 1 || 0;
   limit = limit && parseInt(limit) || 10;
-  const pollSettingsWhere = {id: {$gt: 0}};
+  const pollSettingsWhere = { id: { $gt: 0 } };
   if (filter) {
-    const allowedFilterValues = ['facebookEnabled', 'twitterEnabled', 'WEBVotingEnabled', 'smsEnabled'];
+    const allowedFilterValues = ['facebookEnabled', 'twitterEnabled', 'WEBVotingEnabled', 'smsEnabled', 'scheduled'];
     for (let i = 0; i < filter.length; i++) {
-      if (-1 !== allowedFilterValues.indexOf(filter[i])) {
+      if (allowedFilterValues.indexOf(filter[i]) !== -1) {
         pollSettingsWhere[filter[i]] = 1;
       }
     }
   }
 
-  Poll.findAll({where: {userId, isDeleted: false},
-    order: [['id', 'DESC']],
-    limit,
-    offset: offset * limit,
-    include: [
-      {
-        model: PollQuestion,
-        include: PollOption
-      },
-      {
-        model: PollSetting,
-        include: [{
-          model: Poll,
-          include: {model: PollQuestion, attributes: ['question']},
-          attributes: ['id']
-        }],
-        where: pollSettingsWhere}
-    ],
-  })
-    .then(polls => {
+  Poll.findAll({
+      where: { userId, isDeleted: false },
+      order: [
+        ['id', 'DESC']
+      ],
+      limit,
+      offset: offset * limit,
+      include: [{
+          model: PollQuestion,
+          include: PollOption,
+        },
+        {
+          model: PollSetting,
+          include: [{
+            model: Poll,
+            include: { model: PollQuestion, attributes: ['question'] },
+            attributes: ['id'],
+          }],
+          where: pollSettingsWhere
+        },
+      ],
+    })
+    .then((polls) => {
       let result;
       let counter = 0;
       if (!polls.length) return scsClb([]);
@@ -57,23 +60,26 @@ export function getPaginatedList (options, scsClb, errClb) {
         });
       });
     })
-    .catch(err => {
+    .catch((err) => {
       console.log('error when getting poll list ', err);
       errClb();
     });
 }
 
-export function getMinimalPollList (userId, scsClb, errClb) {
-  Poll.findAll({where: {userId, isDeleted: false},
-    order: [['id', 'DESC']],
-    include: [
-      {model: PollQuestion},
-    ],
-  })
-    .then(polls => {
+export function getMinimalPollList(userId, scsClb, errClb) {
+  Poll.findAll({
+      where: { userId, isDeleted: false },
+      order: [
+        ['id', 'DESC']
+      ],
+      include: [
+        { model: PollQuestion },
+      ],
+    })
+    .then((polls) => {
       scsClb(polls);
     })
-    .catch(err => {
+    .catch((err) => {
       errClb();
     });
 }

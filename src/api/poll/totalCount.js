@@ -4,7 +4,7 @@ import PollSetting from '../../models/poll_settings';
 let getPollTotalCount = (req, res) => {
   const pollSettingsWhere = {id: {$gt: 0}};
   if (req.query.filter) {
-    const allowedFilterValues = ['facebookEnabled', 'twitterEnabled', 'WEBVotingEnabled', 'smsEnabled'];
+    const allowedFilterValues = ['facebookEnabled', 'twitterEnabled', 'WEBVotingEnabled', 'smsEnabled', 'scheduled'];
     for (let i = 0; i < req.query.filter.length; i++) {
       if (-1 !== allowedFilterValues.indexOf(req.query.filter[i])) {
         pollSettingsWhere[req.query.filter[i]] = 1;
