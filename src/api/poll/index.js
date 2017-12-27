@@ -25,7 +25,7 @@ router.get('/list', pollList);
 router.get('/listAllUsers', pollListAllUsers);
 router.get('/total', getPollTotalCount);
 router.get('/vote/percentages', VotePercentages.getVotePercentages);
-router.post('/uploadToServer', load.upload.single('filename'), load.returnUploadedFiles);
+router.post('/uploadToServer', load.singleFileUpload, load.returnUploadedFiles);
 router.get('/details/:id', details);
 router.put('/stop', update.stop);
 router.put('/stopL', update.stopUsingLink);

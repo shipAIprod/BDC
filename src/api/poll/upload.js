@@ -11,26 +11,6 @@ AWS.config.update({
 
 const s3 = new AWS.S3();
 
-let upload = multer({
-  fileFilter: function (req, file, cb) {
-    let fileTypes = /jpeg|jpg|png|gif/;
-    if (fileTypes.test(file.mimetype)) {
-      return cb(null, true);
-    }
-    cb('This is not an image');
-  },
-  storage: multerS3({
-    s3: s3,
-    bucket: 'ballot-upload',
-    acl: 'public-read',
-    contentType: multerS3.AUTO_CONTENT_TYPE,
-    key: function (req, file, cb) {
-      req.body.generatedName = md5(file.originalname + Date.now().toString() + Math.random().toString());
-      cb(null, req.body.generatedName);
-    }
-  })
-});
-
 let returnUploadedFiles = (req, res) => {
   if (req.file) {
     res.send({uploadedFile: req.file.key});
@@ -39,7 +19,36 @@ let returnUploadedFiles = (req, res) => {
   }
 };
 
+function singleFileUpload(req, res, next) {
+  let upload = multer({
+    fileFilter: function (req, file, cb) {
+      let fileTypes = /jpeg|jpg|png|gif/;
+      if (fileTypes.test(file.mimetype)) {
+        return cb(null, true);
+      }
+      cb('This is not an image');
+    },
+    storage: multerS3({
+      s3: s3,
+      bucket: 'ballot-upload',
+      acl: 'public-read',
+      contentType: multerS3.AUTO_CONTENT_TYPE,
+      key: function (req, file, cb) {
+        req.body.generatedName = md5(file.originalname + Date.now().toString() + Math.random().toString());
+        cb(null, req.body.generatedName);
+      }
+    })
+  }).single('filename');
+
+  upload(req, res, err => {
+    if (err) {
+      return res.status(400).json({error: 'Invalid image type'});
+    }
+    next();
+  });
+}
+
 export default {
-  upload,
+  singleFileUpload,
   returnUploadedFiles
 };
