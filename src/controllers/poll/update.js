@@ -160,9 +160,21 @@ const updateOptions = (data, clb) => {
   });
 };
 
+const updatePollType = (userId, data, clb) => {
+  const pollId = data.pollId;
+  const type = data.type;
+  updateByKeyValues(pollId, userId, ['type'], [type],
+    () => {
+      clb();
+    }, error => {
+      clb(error);
+    });
+} ;
+
 export default {
   updateByKeyValues,
   updatePollQuestion,
   updatePollSettings,
   updateOptions,
+  updatePollType,
 };
