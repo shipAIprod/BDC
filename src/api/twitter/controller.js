@@ -19,7 +19,7 @@ function getTweetContent(req, res, next) {
       req.returnData = req.returnData || {};
       return res.successHandler(req.returnData);
     }
-    let tweetNumber = data.numTweetReposts && ++data.numTweetReposts;
+    const tweetNumber = data.numTweetReposts && ++data.numTweetReposts;
     req.tweetNumber = tweetNumber;
     if (tweetNumber) {
       const extraCharacters = tweetNumber.toString.length + 3;
@@ -38,25 +38,25 @@ function getTweetContent(req, res, next) {
 function getCredentials(req, res, next) {
   const userId = req.userId;
   MediumToken.findOne({
-    where: {
-      userId,
-      mediumId: twitterId
-    }
-  })
-  .then(mediumToken => {
-    req.mediumToken = mediumToken;
-    if (mediumToken && mediumToken.token) {
-      Utils.verifyCredentials(mediumToken.token, mediumToken.secret, (data) => {
-        if (data) {
-          next();
-        } else {
-          return res.errorHandler('Not authorized to post a tweet', 'TW');
-        }
-      });
-    } else {
-      return res.errorHandler('Not authorized to post a tweet', 'TW');
-    }
-  });
+      where: {
+        userId,
+        mediumId: twitterId,
+      },
+    })
+    .then((mediumToken) => {
+      req.mediumToken = mediumToken;
+      if (mediumToken && mediumToken.token) {
+        Utils.verifyCredentials(mediumToken.token, mediumToken.secret, (data) => {
+          if (data) {
+            next();
+          } else {
+            return res.errorHandler('Not authorized to post a tweet', 'TW');
+          }
+        });
+      } else {
+        return res.errorHandler('Not authorized to post a tweet', 'TW');
+      }
+    });
 }
 
 function checkTokens(req, res, next) {
@@ -75,11 +75,11 @@ function uploadMedia(req, res, next) {
   if (!req.tweetImage) {
     return next();
   }
-  let image = process.env.UPLOADS_BASE_PATH + req.tweetImage;
+  const image = process.env.UPLOADS_BASE_PATH + req.tweetImage;
   Controller.uploadImage(image, req.accessToken, req.accessTokenSecret, (error, data) => {
     if (error && error.data) {
-      let errorData = JSON.parse(error.data);
-      let errorMessage = errorData && errorData.errors[0].message;
+      const errorData = JSON.parse(error.data);
+      const errorMessage = errorData && errorData.errors[0].message;
       return res.errorHandler(errorMessage, 'TW');
     }
     if (data.media_id_string) {
@@ -92,8 +92,8 @@ function uploadMedia(req, res, next) {
 function postTweet(req, res, next) {
   Controller.postTweet(req.accessToken, req.accessTokenSecret, req.tweetText, req.mediaId, (error, data) => {
     if (error && error.data) {
-      let errorData = JSON.parse(error.data);
-      let errorMessage = errorData && errorData.errors[0].message;
+      const errorData = JSON.parse(error.data);
+      const errorMessage = errorData && errorData.errors[0].message;
       return res.errorHandler(errorMessage, 'TW');
     }
     req.returnData = req.returnData || {};
@@ -114,20 +114,21 @@ function updateTweetNumber(req, res) {
 }
 
 function prepareData(req, res, next) {
+  const self = this;
   req.userId = req.user.id;
   res.errorHandler = (error, source) => {
-    this.status(400).json({error, source});
+    self.status(400).json({ error, source });
   };
 
-  res.successHandler = data => {
-    this.send(data);
+  res.successHandler = (data) => {
+    self.send(data);
   };
   next();
 }
 
-
 export default {
   prepareData,
-  tweet () {
-  return [getTweetContent, getCredentials, checkTokens, uploadMedia, postTweet, updateTweetNumber]
-}}
+  tweet() {
+    return [getTweetContent, getCredentials, checkTokens, uploadMedia, postTweet, updateTweetNumber];
+  }
+};
