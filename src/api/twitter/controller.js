@@ -114,14 +114,13 @@ function updateTweetNumber(req, res) {
 }
 
 function prepareData(req, res, next) {
-  const self = this;
   req.userId = req.user.id;
   res.errorHandler = (error, source) => {
-    self.status(400).json({ error, source });
+    res.status(400).json({ error, source });
   };
 
   res.successHandler = (data) => {
-    self.send(data);
+    res.send(data);
   };
   next();
 }
