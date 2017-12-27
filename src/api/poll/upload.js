@@ -42,9 +42,6 @@ function singleFileUpload(req, res, next) {
 
   upload(req, res, err => {
     if (err) {
-      if (err.code === 'LIMIT_FILE_SIZE') {
-        return res.status(400).json({error: `File should be not more than ${fileSizeLimit}MB`});
-      }
       return res.status(400).json({error: 'Invalid image type'});
     }
     next();
