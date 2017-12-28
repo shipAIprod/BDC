@@ -3,6 +3,7 @@ import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import PollSetting from '../../models/poll_settings';
 import VotePercentages from '../../api/poll/votePercentages';
+import sequelize from 'sequelize';
 
 export function getPaginatedList(options, scsClb, errClb) {
   let { userId, page, limit, filter } = options;
@@ -64,6 +65,46 @@ export function getPaginatedList(options, scsClb, errClb) {
       console.log('error when getting poll list ', err);
       errClb();
     });
+}
+
+export function getTotalPollCount(cb) {
+  Poll.count({
+    where: {
+      isDeleted: false
+    }
+  })
+  .then((count) => {
+    cb(null, count);
+  })
+  .catch((err) =>{
+    cb(err);
+  });
+}
+
+export function getPublicList({lowerLimit, upperLimit}, cb) {
+  Poll.findAll({
+    attributes: ['id', 'isDeleted'],
+    where: {
+      isDeleted: false
+    },
+    order: [
+      ['id', 'DESC']
+    ],
+    offset: lowerLimit,
+    limit: upperLimit,
+    include: [
+      {
+        model: PollQuestion,
+        attributes: ['pollId', 'question']
+      },
+    ],
+  })
+  .then((polls) => {
+    cb(null, polls);
+  })
+  .catch((err) =>{
+    cb(err);
+  });
 }
 
 export function getMinimalPollList(userId, scsClb, errClb) {

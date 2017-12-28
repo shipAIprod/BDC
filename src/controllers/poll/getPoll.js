@@ -173,6 +173,28 @@ const getPollByPollIdAndUserId = (pollId, userId, successClb, errorClb) => {
     });
 };
 
+const getPollQuestionByPollId = (pollId, cb) => {
+  Poll.findOne({
+    attributes: ['id', 'isDeleted'],
+    where: {
+      id: pollId,
+      isDeleted: false
+    },
+    include: [
+      {
+        model: PollQuestion,
+        attributes: ['pollId', 'question']
+      }
+    ]
+  })
+  .then((poll) => {
+    cb(null, poll);
+  })
+  .catch((err) => {
+    cb(err);
+  });
+};
+
 const getPollByPollId = (pollId, clb) => {
 
   Poll.findOne({where: {id: pollId, isDeleted: 0},
@@ -248,6 +270,7 @@ function getPollOwner(pollId, clb) {
 export default {
   getActive,
   getPollByPollIdAndUserId,
+  getPollQuestionByPollId,
   hasActivePoll,
   getPollByPollId,
   getPollOptionsByQuestionId,

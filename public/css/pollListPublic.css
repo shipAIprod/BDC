@@ -1,0 +1,35 @@
+header, footer {
+  color: darkgrey;
+}
+body {
+  text-align: center;
+}
+ul {
+  padding: 0;
+}
+.poll-nav {
+  display: inline-block;
+}
+.poll-nav, .poll-list ul {
+  list-style: none;
+}
+.clear {
+  clear: both;
+}
+.poll-nav li {
+  background-color: grey;
+  float: left;
+  position: relative;
+  width: auto;
+}
+.poll-nav li.selected {
+  background-color: lightgrey;
+}
+.poll-nav a {
+  color: #FFFFFF;
+  display: block;
+  font: bold 1.1em sans-serif;
+  padding: 5px 7px;
+  text-align: center;
+  text-decoration: none;
+}
