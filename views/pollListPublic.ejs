@@ -25,10 +25,11 @@
     <ul>
       <%
       let pollURL = '';
+      const pollListPublicAPIBase = 'api/v1/poll/list/public/';
       polls.forEach(function(poll) {
         if(!poll.poll_questions.length ||
            !poll.poll_questions[0].question.length) return;
-        pollURL = 'api/v1/poll/list/public/single/' + poll.poll_questions[0].question.trim().replace(/\s/g, '-').replace(/\?|\&/g, '') + '-' + poll.poll_questions[0].pollId;
+        pollURL = `${pollListPublicAPIBase}single/` + poll.poll_questions[0].question.trim().replace(/\s/g, '-').replace(/\?|\&/g, '') + '-' + poll.poll_questions[0].pollId;
       %>
         <li><a href="<%= pollURL %>"><%= poll.poll_questions[0].question %></a></li>
       <% }); %>
@@ -37,18 +38,19 @@
   <nav>
     <ul class="poll-nav">
       <%
-        let prevPageLink = pageNumber - 1 < 1 ? '' : 'api/v1/poll/list/public/' + (pageNumber - 1);
-        let nextPageLink = pageNumber + 1 > pages ? '' : 'api/v1/poll/list/public/' + (pageNumber + 1);
+
+        let prevPageLink = pageNumber - 1 < 1 ? '' : pollListPublicAPIBase + (pageNumber - 1);
+        let nextPageLink = pageNumber + 1 > pages ? '' : pollListPublicAPIBase + (pageNumber + 1);
       %>
       <% if(prevPageLink) { %>
       <li><a href="<%= prevPageLink %>"><</a></li>
       <% } %>
     <%
       let className = '';
-      for(let i = Math.min(1, pageNumber - 2 < 1 ? 1 : pageNumber - 2); i <= Math.min(pageNumber + 2, pages); ++i) {
+      for(let i = Math.max(1, pageNumber - 2 < 1 ? 1 : pageNumber - 2); i <= Math.min(pageNumber + 2, pages); ++i) {
         className = i === pageNumber ? 'selected' : '';
       %>
-      <li class="<%= className %>"><a href="api/v1/poll/list/public/<%= i %>"><%= i %></a></li>
+      <li class="<%= className %>"><a href="<%= pollListPublicAPIBase + i %>"><%= i %></a></li>
     <% } %>
       <% if(nextPageLink) { %>
       <li><a href="<%= nextPageLink %>">></a></li>
