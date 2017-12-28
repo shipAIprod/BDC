@@ -5,7 +5,18 @@ $(document).ready(function($) {
       carousels = {},
       newAnswersAvailable = false,
       listType = 'all',
-      isSingleView = false;
+      isSingleView = false,
+      accountName = '';
+
+  function getAccountName() {
+    var fullPath = window.location.pathname,
+        start = fullPath.indexOf('/questionAnswer/') + '/questionAnswer/'.length;
+    if (fullPath.lastIndexOf('/') > start) {
+      accountName = fullPath.substring(start, fullPath.lastIndexOf('/'));
+    } else {
+      accountName = fullPath.substring(start);
+    }
+  }
 
   function initializeCarousel() {
     $('.polls-' + listType).find('.list-questions-single').owlCarousel({
@@ -74,7 +85,6 @@ $(document).ready(function($) {
       $singleQuestionContainer.append($singleQuestionRow);
     });
 
-    console.log('listType', listType, starredTimeStamp);
     if ((listType === 'all' && lastReceived) || (listType === 'starred' && starredTimeStamp)) {
       $($multiQuestionContainer.html()).hide().prependTo($parentMulti).slideDown();
       $($singleQuestionContainer.html()).hide().prependTo($parentSingle);
@@ -91,9 +101,10 @@ $(document).ready(function($) {
   }
 
   function getAllFeedbacks() {
+    console.log('pollInfo', pollInfo);
     if (!pollInfo.id || !pollInfo.userId) return;
     $.ajax({
-      url: apiPath + 'api/v1/qa/all/' + pollInfo.userId,
+      url: apiPath + 'api/v1/qa/all/' + accountName,
       type: 'GET',
       data: {
         refDateTime: lastReceived,
@@ -113,7 +124,7 @@ $(document).ready(function($) {
   function getStarredFeedbacks() {
     if (!pollInfo.id || !pollInfo.userId) return;
     $.ajax({
-      url: apiPath + 'api/v1/qa/starred/' + pollInfo.userId,
+      url: apiPath + 'api/v1/qa/starred/' + accountName,
       type: 'GET',
       data: {
         refDateTime: starredTimeStamp,
@@ -197,6 +208,7 @@ $(document).ready(function($) {
     });
   }
 
+  getAccountName();
   initializeEvents();
   getAllFeedbacks();
 

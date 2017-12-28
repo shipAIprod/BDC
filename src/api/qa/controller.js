@@ -32,16 +32,22 @@ export function getQAPage(req, res, next) {
 
 function getList(req, res, selected) {
   const stateExpression = selected ? { selected } : {};
-  if (!req.params.userId && !isNaN(+req.params.userId)) {
+  if (!req.params.accountName) {
     return res.status(400).end();
   }
 
-  getFeedback.list(+req.params.userId, (err, data) => {
-    if (err) {
-      return res.status(400).json('error when getting list of feedback');
+  UserController.getUserByAccountName(req.params.accountName, (error, user) => {
+    if (error) {
+      return res.status(404).end();
     }
-    res.json(data);
-  }, stateExpression, req.query.refDateTime, req.query.order, req.sortField);
+    getFeedback.list(+user.id, (err, data) => {
+      if (err) {
+        return res.status(400).json('error when getting list of feedback');
+      }
+      res.json(data);
+    }, stateExpression, req.query.refDateTime, req.query.order, req.sortField);
+  });
+
 }
 
 export function getAllQA(req, res) {
