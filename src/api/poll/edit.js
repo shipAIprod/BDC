@@ -6,12 +6,15 @@ import responseController from '../../controllers/responseLimit';
 
 
 let editPollInRDS = (req, res, next) => {
-  update.updatePollQuestion(req.body, (err) => {
+  update.updatePollType(req.user.id, req.body, (err) => {
     if (err) return res.status(400);
-    update.updatePollSettings(req.body, (err) => {
+    update.updatePollQuestion(req.body, (err) => {
       if (err) return res.status(400);
-      update.updateOptions(req.body, (err) => {
-        next();
+      update.updatePollSettings(req.body, (err) => {
+        if (err) return res.status(400);
+        update.updateOptions(req.body, (err) => {
+          next();
+        });
       });
     });
   });

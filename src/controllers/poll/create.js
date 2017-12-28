@@ -10,6 +10,7 @@ const insertPoll = (userId, data, callback) => {
     userId,
     isActive: data.isActive,
     isDeleted: false,
+    type: data.type
   })
   .save()
   .then((data) => {
