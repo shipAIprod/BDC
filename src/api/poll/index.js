@@ -5,7 +5,9 @@ import editPoll from './edit';
 import details from './details';
 import analytics from './analytics';
 import pollList from './list';
-import pollListAllUsers from './allUsers';
+import pollListPublic from './listPublic';
+import pollPagePublic from './pagePublic';
+import pollListAllUsers from './allUsers'; // TODO: Deprecated
 import getPollTotalCount from './totalCount';
 import VotePercentages from './votePercentages';
 import update from './update';
@@ -19,10 +21,10 @@ const router = express.Router();
 
 router.post('/', create.prepareData, responseController.checkResponseLimit(), create.createPoll(), create.successHandler);
 router.put('/', editPoll());
-
 router.get('/analytics/:id', analytics);
 router.get('/list', pollList);
-router.get('/listAllUsers', pollListAllUsers);
+router.get('/list/public/:page?', pollListPublic);
+router.get('/list/public/single/:pollText', pollPagePublic);
 router.get('/total', getPollTotalCount);
 router.get('/vote/percentages', VotePercentages.getVotePercentages);
 router.post('/uploadToServer', load.upload.single('filename'), load.returnUploadedFiles);
