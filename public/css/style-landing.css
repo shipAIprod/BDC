@@ -3375,13 +3375,13 @@ a:hover, a:focus {
   font-size: 3em;
 }
 
-.qa-presentation-single {
+.presentation-qa-single {
   padding: 5px 25px;
   padding-bottom: 30px;
   position: relative;
 }
 
-.qa-presentation-single .owl-carousel .owl-item {
+.presentation-qa-single .owl-carousel .owl-item {
   padding: 5px 10px;
   padding-bottom: 25px;
 }

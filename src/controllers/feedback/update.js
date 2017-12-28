@@ -7,7 +7,7 @@ export function state(userId, feedbackId, newState, callback) {
     Key: {
       "feedbackId": feedbackId
     },
-    UpdateExpression: "set #state = :state " + additionalUpdateExpression,
+    UpdateExpression: `set #state = :state ${additionalUpdateExpression}`,
     ConditionExpression: "userId = :userId",
     ExpressionAttributeNames: {
       "#state": "state"

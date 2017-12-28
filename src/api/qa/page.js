@@ -4,6 +4,6 @@ import * as controller from './controller';
 
 const router = express.Router();
 
-router.get('/poll/:accountName', controller.getQAPage);
+router.get('/:accountName', controller.getQAPage);
 
 module.exports = router;

@@ -50,16 +50,16 @@ $(document).ready(function($) {
     if (newAnswersAvailable) return;
     newAnswersAvailable = true;
     $('.notifications').show();
-  }, 10000);
+  }, 3000);
 
-  function drawAnswers(data) {
+  function drawAnswers(data, dataType) {
     var $multiQuestionRow = null,
       $singleQuestionRow = null,
       $multiQuestionContainer = $('<div/>'),
       $singleQuestionContainer = $('<div/>'),
       timestamp = new Date(),
-      $parentMulti = $('.polls-' + listType).find('.list-questions'),
-      $parentSingle = $('.polls-' + listType).find('.list-questions-single');
+      $parentMulti = $('.polls-' + dataType).find('.list-questions'),
+      $parentSingle = $('.polls-' + dataType).find('.list-questions-single');
     data.forEach(function(item) {
       $multiQuestionRow = $('#template .multi-question').clone();
       $singleQuestionRow = $('#template .single-question').clone();
@@ -74,9 +74,11 @@ $(document).ready(function($) {
       $singleQuestionContainer.append($singleQuestionRow);
     });
 
+    console.log('listType', listType, starredTimeStamp);
     if ((listType === 'all' && lastReceived) || (listType === 'starred' && starredTimeStamp)) {
       $($multiQuestionContainer.html()).hide().prependTo($parentMulti).slideDown();
       $($singleQuestionContainer.html()).hide().prependTo($parentSingle);
+
       isSingleView && showNotification();
     } else {
       $parentMulti.prepend($multiQuestionContainer.html());
@@ -101,7 +103,7 @@ $(document).ready(function($) {
       contentType: 'application/json',
       success: function(data) {
         if (data.length) {
-          drawAnswers(data);
+          drawAnswers(data, 'all');
           lastReceived = data[0].receivedTimeStamp;
         }
       }
@@ -114,7 +116,6 @@ $(document).ready(function($) {
       url: apiPath + 'api/v1/qa/starred/' + pollInfo.userId,
       type: 'GET',
       data: {
-        sortField: 'starredTimeStamp',
         refDateTime: starredTimeStamp,
         order: 'latest',
         pollId: pollInfo.id
@@ -122,22 +123,17 @@ $(document).ready(function($) {
       contentType: 'application/json',
       success: function(data) {
         if (data.length) {
-          drawAnswers(data);
+          drawAnswers(data, 'starred');
           starredTimeStamp = data[0].starredTimeStamp;
         }
       }
     });
   }
 
-  function updateReceivedDatesHelper(parent) {
-    parent.find('.question-timestamp').each(function() {
-      $(this).text(constructAnswerDate($(this).attr('receivedTimeStamp')))
-    })
-  }
-
   function updateReceivedDates() {
-    updateReceivedDatesHelper($('.list-questions'));
-    updateReceivedDatesHelper($('.list-questions-single'));
+    $('.list-questions, .list-questions-single').find('.question-timestamp').each(function() {
+      $(this).text(constructAnswerDate($(this).attr('receivedTimeStamp')));
+    });
   }
 
   function initializeEvents() {
@@ -152,7 +148,7 @@ $(document).ready(function($) {
         .addClass('single');
 
       $('.presentation-qa-multi').addClass('hide');
-      $('.presentation-nav, .qa-presentation-single').removeClass('hide');
+      $('.presentation-nav, .presentation-qa-single').removeClass('hide');
       $('.owl-carousel .single-question').slideDown();
 
       isSingleView = true;
@@ -173,7 +169,7 @@ $(document).ready(function($) {
         .addClass('multi');
 
       isSingleView = false;
-      $('.qa-presentation-single').addClass('hide');
+      $('.presentation-qa-single').addClass('hide');
       $('.presentation-nav, .presentation-qa-multi').removeClass('hide');
     });
 
@@ -204,7 +200,7 @@ $(document).ready(function($) {
   initializeEvents();
   getAllFeedbacks();
 
-  setInterval(getAllFeedbacks, 10000);
-  setInterval(getStarredFeedbacks, 10000);
+  setInterval(getAllFeedbacks, 3000);
+  setInterval(getStarredFeedbacks, 3000);
   setInterval(updateReceivedDates, 60000);
 });

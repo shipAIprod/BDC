@@ -13,7 +13,7 @@ $.ajax({
     }
   },
   error: function(err) {
-    if (err.status === 401 && typeof tempToken === 'undefined') {
+    if (err.status === 401) {
       $('.presentation-head').remove();
     } else if(typeof tempToken === 'string') {
       $('.presentation-head').css('display', 'flex');
