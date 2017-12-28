@@ -1,0 +1,71 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <base href="<%- basePath %>">
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>Polls</title>
+  <meta name="description" content="">
+  <meta name="author" content="">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="icon" href="static/img/favicon.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+  <link rel="stylesheet" href="static/css/normalize.css">
+  <link rel="stylesheet" href="static/css/pollListPublic.css">
+  <link rel="stylesheet" type="text/css" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+  <link rel="stylesheet" type="text/css" href="//swift.excitem.com/css/style-landing.css">
+</head>
+
+<body class="landingpage pageloaded">
+  <div class="overlay"></div>
+  <div class="mobilebar">
+    <div class="mobilebar__logo">
+      <a href="https://swift.excitem.com/">
+        <img src="//swift.excitem.com/images/logo-swift-mobile.png" title="Swift by Excitem" alt="Swift by Excitem">
+      </a>
+    </div>
+    <a href="#" class="btn-mobilemenu">
+      <span class="btn-mobile-menu__line1"></span>
+      <span class="btn-mobile-menu__line2"></span>
+      <span class="btn-mobile-menu__line3"></span>
+      <p>MENU</p>
+    </a>
+  </div>
+  <header class="header header--withmenu">
+    <nav class="navbar navbar-default">
+      <div class="container">
+        <div class="navbar-header">
+          <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+            <span class="sr-only">Toggle navigation</span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+          </button>
+          <a href="#" class="btn-closemenu"><i class="fa fa-close"></i></a>
+          <a class="navbar-brand" href="https://swift.excitem.com/">
+            <div class="navbar-brand__logo">
+              <img src="//swift.excitem.com/images/logo-swift.png" title="Swift by Excitem" alt="Swift by Excitem">
+            </div>
+            <div class="navbar-brand__tagline">
+              <p class="tagline">Real-time
+                <br>audience polling</p>
+            </div>
+          </a>
+        </div>
+        <div class="collapse navbar-collapse" id="mobile-menu">
+          <ul class="nav navbar-nav navbar-center">
+            <li><a href="//swift.excitem.com/pricing.php">Pricing</a></li>
+            <li><a href="//support.excitem.com">FAQ</a></li>
+          </ul>
+          <ul class="nav navbar-nav navbar-right">
+            <li><a href="https://poll.excitem.com/auth/login" class="btn btn-default">Login</a></li>
+            <li><a href="https://poll.excitem.com/s/api/v1/registration/signup" class="btn btn-primary">Signup</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <main class="content poll-list">

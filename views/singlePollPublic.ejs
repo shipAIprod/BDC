@@ -1,25 +1,57 @@
-<!DOCTYPE HTML>
-<html>
-
-<head>
-  <base href="<%- basePath %>">
-  <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-  <title>Poll</title>
-  <meta name="description" content="">
-  <meta name="author" content="">
-  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes">
-  <link rel="icon" href="static/img/favicon.ico" type="image/x-icon" />
-  <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
-</head>
-
-<body>
-  <section class="single-poll">
-    <%= questionText %>
-  </section>
-  <script src="static/js/fastclick.js"></script>
-</body>
-
-</html>
+<%- include('crawler/header'); %>
+    <div class="container container--content light">
+      <div class="cblock cblock--grey animatedin in stop">
+        <div class="cblock__body">
+          <div class="cblock__intro">
+            <h2><%= questionText %></h2>
+          </div>
+          <div class="text-center">
+            <a href="https://poll.excitem.com/s/api/v1/registration/signup" class="btn btn-default btn-large">Ask This Question</a>
+          </div>
+          <div class="distancer distancer--short"></div>
+        </div>
+      </div>
+    </div>
+    <div class="cblock">
+      <div class="container container--content" id="how-it-works">
+        <div class="cblock__body">
+          <div class="cblock__intro">
+            <h2>Live Polling in Less than a Minute</h2>
+            <p>Incredibly Simple to Use</p>
+          </div>
+          <ul class="list-unstyled list-howsteps">
+            <li class="animatedin in stop">
+              <div class="list-howsteps__img">
+                <img src="//swift.excitem.com/images/how-1.png" alt="Create">
+              </div>
+              <div class="list-howsteps__body">
+                <p class="list-howsteps__head">Create</p>
+                <p class="list-howsteps__no">1</p>
+                <p>Create any number of polls and then activate the one you want your audience to vote on using our user-friendly dashboard.</p>
+              </div>
+            </li>
+            <li class="animatedin in stop">
+              <div class="list-howsteps__img">
+                <img src="//swift.excitem.com/images/how-2.png" alt="Present">
+              </div>
+              <div class="list-howsteps__body">
+                <p class="list-howsteps__head">Present</p>
+                <p class="list-howsteps__no">2</p>
+                <p>Present your poll on any screen and let your audience vote by text or online.</p>
+              </div>
+            </li>
+            <li class="animatedin in stop">
+              <div class="list-howsteps__img">
+                <img src="//swift.excitem.com/images/how-3.png" alt="Results">
+              </div>
+              <div class="list-howsteps__body">
+                <p class="list-howsteps__head">Results</p>
+                <p class="list-howsteps__no">3</p>
+                <p>Provide real-time updated results from within your presentation and spark a fully inclusive conversation.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+<%- include('crawler/footer'); %>
