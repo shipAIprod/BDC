@@ -1,4 +1,5 @@
 $(document).ready(function(e) {
+  FastClick.attach(document.body);
   $('.btn-mobilemenu').on('click', function(e) {
     e.preventDefault();
     $('body').addClass('showmenu');
