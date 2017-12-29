@@ -28,9 +28,9 @@ let editPollInDDB = (req, res) => {
     };
     if(req.body.sideEffects && req.body.sideEffects.length) {
       req.body.sideEffects.forEach((sideEffect) => {
-        if(sideEffects === 'TWHashtagsChanged') {
+        if(sideEffect === 'TWHashtagsChanged') {
           optionsToResetVotes.TW = req.body.TW.optionsToResetVotes;
-        } else if(sideEffects === 'FBSelectedPostChanged') {
+        } else if(sideEffect === 'FBSelectedPostChanged') {
           optionsToResetVotes.FB = 'all';
         }
       });

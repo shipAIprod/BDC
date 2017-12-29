@@ -43,7 +43,6 @@ let getPostsOfPage = (userId, pageId, callback) => {
       if (mediumToken && mediumToken.token) {
         let url = fbURL + pageId + '?fields=posts{message,attachments{type,target{id}}}';
         url += '&access_token=' + mediumToken.token;
-        console.log(url);
         request(url, (error, response, body) => {
 
           let respBody = response && response.body && JSON.parse(response.body);
