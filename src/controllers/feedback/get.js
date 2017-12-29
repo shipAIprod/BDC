@@ -60,10 +60,16 @@ export function list(userId, callback, stateExpression = {}, refDateTime = 0, or
   }
 
   if (stateExpression.pollId) {
-    params.FilterExpression = "#pollId <> :pollId";
-    params.ExpressionAttributeNames = {
-      "#pollId": "pollId"
-    };
+    if (params.FilterExpression) {
+      params.FilterExpression += " AND #pollId = :pollId";
+    } else {
+      params.FilterExpression = "#pollId = :pollId";
+    }
+    if (params.ExpressionAttributeNames) {
+      params.ExpressionAttributeNames['#pollId'] = 'pollId';
+    } else {
+      params.ExpressionAttributeNames = {"#pollId": "pollId"};
+    }
     params.ExpressionAttributeValues[":pollId"] = stateExpression.pollId;
   }
 

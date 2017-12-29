@@ -36,6 +36,9 @@ function getList(req, res, selected) {
     return res.status(400).end();
   }
 
+  if (req.query.pollId && !isNaN(+req.query.pollId)) {
+    stateExpression['pollId'] = +req.query.pollId;
+  }
   UserController.getUserByAccountName(req.params.accountName, (error, user) => {
     if (error) {
       return res.status(404).end();
