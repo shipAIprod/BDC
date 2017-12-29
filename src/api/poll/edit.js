@@ -22,7 +22,19 @@ let editPollInRDS = (req, res, next) => {
 
 let editPollInDDB = (req, res) => {
   getPoll.getPollByPollIdAndUserId(req.body.pollId, req.user.id, poll => {
-    const optionsToResetVotes = req.body.TW && req.body.TW.optionsToResetVotes || [];
+    let optionsToResetVotes = {
+      TW: [],
+      FB: ''
+    };
+    if(req.body.sideEffects && req.body.sideEffects.length) {
+      req.body.sideEffects.forEach((sideEffect) => {
+        if(sideEffects === 'TWHashtagsChanged') {
+          optionsToResetVotes.TW = req.body.TW.optionsToResetVotes;
+        } else if(sideEffects === 'FBSelectedPostChanged') {
+          optionsToResetVotes.FB = 'all';
+        }
+      });
+    }
     editAnalytics(poll, optionsToResetVotes, (err) => {
       if (err) {
         return res.status(400);
