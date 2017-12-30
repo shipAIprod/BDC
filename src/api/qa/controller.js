@@ -22,7 +22,6 @@ function getPageByAccountName(accountName, res) {
   });
 }
 
-
 export function getQAPage(req, res, next) {
   if (!req.params.accountName) {
     return res.status(404).end();
@@ -58,6 +57,5 @@ export function getAllQA(req, res) {
 }
 
 export function getStarredQA(req, res) {
-  req.sortField = 'starredTimeStamp';
   getList(req, res, 'starred');
 }

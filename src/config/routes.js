@@ -24,7 +24,7 @@ export default function(app) {
   router.use('/winners', require('../api/winners'));
   router.use('/notification', require('../api/notification'));
   router.use('/analytics', require('../api/analytics'));
-  router.use('/qa', require('../api/qa'));
+  router.use('/questionAnswer', require('../api/qa'));
   /* eslint-enable global-require */
   // set the view engine to ejs
   app.set('view engine', 'ejs');

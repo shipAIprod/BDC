@@ -101,10 +101,9 @@ $(document).ready(function($) {
   }
 
   function getAllFeedbacks() {
-    console.log('pollInfo', pollInfo);
     if (!pollInfo.id || !pollInfo.userId) return;
     $.ajax({
-      url: apiPath + 'api/v1/qa/all/' + accountName,
+      url: apiPath + 'api/v1/questionAnswer/all/' + accountName,
       type: 'GET',
       data: {
         refDateTime: lastReceived,
@@ -124,7 +123,7 @@ $(document).ready(function($) {
   function getStarredFeedbacks() {
     if (!pollInfo.id || !pollInfo.userId) return;
     $.ajax({
-      url: apiPath + 'api/v1/qa/starred/' + accountName,
+      url: apiPath + 'api/v1/questionAnswer/starred/' + accountName,
       type: 'GET',
       data: {
         refDateTime: starredTimeStamp,

@@ -26,8 +26,9 @@ export function list(userId, callback, stateExpression = {}, refDateTime = 0, or
   refDateTime = isNaN(+refDateTime) ? 0 : +refDateTime;
 
   let indexName;
-  if (sortField === 'starredTimeStamp') {
+  if (stateExpression.selected === 'starred') {
     indexName = 'userId-starredTimeStamp-index';
+    sortField = 'starredTimeStamp';
   } else {
     indexName = 'userId-receivedTimeStamp-index';
     sortField = 'receivedTimeStamp';
