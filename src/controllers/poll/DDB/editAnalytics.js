@@ -6,7 +6,7 @@ import connection from '../../../modules/DDBConnection';
  * @param poll
  * @param callback
  */
-export default (poll, optionsToResetTWVotes, callback) => {
+export default (poll, optionsToResetVotes, callback) => {
   let options = poll.poll_questions[0].poll_options;
   let pollId = poll.id;
   let paramsSources = {
@@ -40,9 +40,13 @@ export default (poll, optionsToResetTWVotes, callback) => {
     } else {
       let analyticsData = data.Item;
       for (let i in options) {
-        if (optionsToResetTWVotes.indexOf(options[i].id) !== -1) {
+        if (optionsToResetVotes.TW.indexOf(options[i].id) !== -1) {
           analyticsData['id' + options[i].id].Overall -= analyticsData['id' + options[i].id].TW;
           analyticsData['id' + options[i].id].TW = 0;
+        }
+        if(optionsToResetVotes.FB === 'all') {
+          analyticsData['id' + options[i].id].Overall -= analyticsData['id' + options[i].id].FB;
+          analyticsData['id' + options[i].id].FB = 0;
         }
         paramsSources.Item['id' + options[i].id] = (analyticsData && analyticsData['id' + options[i].id]) || {
           Overall: 0,
