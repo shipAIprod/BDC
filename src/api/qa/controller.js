@@ -47,7 +47,7 @@ function getList(req, res, selected) {
         return res.status(400).json('error when getting list of feedback');
       }
       res.json(data);
-    }, stateExpression, req.query.refDateTime, req.query.order, req.sortField);
+    }, stateExpression, req.query.refDateTime, req.query.order);
   });
 
 }

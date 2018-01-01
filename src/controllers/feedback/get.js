@@ -22,10 +22,11 @@ export function lastReceived(userId, callback) {
   });
 }
 
-export function list(userId, callback, stateExpression = {}, refDateTime = 0, order, sortField) {
+export function list(userId, callback, stateExpression = {}, refDateTime = 0, order) {
   refDateTime = isNaN(+refDateTime) ? 0 : +refDateTime;
 
   let indexName;
+  let sortField;
   if (stateExpression.selected === 'starred') {
     indexName = 'userId-starredTimeStamp-index';
     sortField = 'starredTimeStamp';

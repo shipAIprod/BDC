@@ -6,7 +6,9 @@ $(document).ready(function($) {
       newAnswersAvailable = false,
       listType = 'all',
       isSingleView = false,
-      accountName = '';
+      accountName = '',
+      getAllFeedbacks = thottle(_getAllFeedbacks, 500),
+      getStarredFeedbacks = thottle(_getStarredFeedbacks, 500);
 
   function getAccountName() {
     var fullPath = window.location.pathname,
@@ -100,7 +102,7 @@ $(document).ready(function($) {
     }
   }
 
-  function getAllFeedbacks() {
+  function _getAllFeedbacks() {
     if (!pollInfo.id || !pollInfo.userId) return;
     $.ajax({
       url: apiPath + 'api/v1/questionAnswer/all/' + accountName,
@@ -120,7 +122,7 @@ $(document).ready(function($) {
     });
   }
 
-  function getStarredFeedbacks() {
+  function _getStarredFeedbacks() {
     if (!pollInfo.id || !pollInfo.userId) return;
     $.ajax({
       url: apiPath + 'api/v1/questionAnswer/starred/' + accountName,
