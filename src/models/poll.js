@@ -6,7 +6,8 @@ let Poll = database.define('poll', {
   userId: Sequelize.INTEGER,
   isActive: Sequelize.BOOLEAN,
   stopDate: Sequelize.DATE,
-  isDeleted: Sequelize.BOOLEAN
+  isDeleted: Sequelize.BOOLEAN,
+  type: Sequelize.ENUM('poll', 'qa', 'wordCloud')
 });
 
 User.hasMany(Poll, {foreignKey: 'userId'});

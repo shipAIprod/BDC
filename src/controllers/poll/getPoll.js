@@ -79,6 +79,9 @@ const getActivePollByAccount = (accountName, clb) => {
 let getLastActivePoll = (accountName, clb) => {
   User.findOne({where: {accountName}})
   .then((user) => {
+    if (!user) {
+      return clb(null);
+    }
     Poll.findAll({order: [['stopDate', 'DESC']],
       limit: 1,
       where: {isActive: false, userId: user.id, isDeleted: false},

@@ -3,17 +3,11 @@ import active from '../poll/active';
 import getPoll from '../../controllers/poll/getPoll';
 import getUserByPollId from '../users/users.controller';
 import PresentationPageLink from '../../models/poll_presentation_link';
+import * as UserHelper from '../../helpers/user';
 import { isActive } from '../../controllers/poll/presentation';
 import hashGen from 'hash.js';
 
 const presentationPageRoot = 'presentation/poll/';
-
-const normalizeUserData = (user) => {
-  const userData = user;
-  delete userData.dataValues.password;
-  delete userData.dataValues.salt;
-  return userData;
-};
 
 const normalizeLinkData = (link) => {
   const linkData = link;
@@ -40,7 +34,7 @@ const getPresentationPageByPollId = (pollId, res, options = {}) => {
     getUserByPollId(pollId, (user) => {
       res.render('presentation', {
         pollInfo: JSON.stringify(pollInfo),
-        user: JSON.stringify(normalizeUserData(user)),
+        user: JSON.stringify(UserHelper.normalizeUserData(user)),
         basePath: process.env.API_ROOT,
         options: JSON.stringify(options),
       });

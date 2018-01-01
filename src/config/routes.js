@@ -24,6 +24,7 @@ export default function(app) {
   router.use('/winners', require('../api/winners'));
   router.use('/notification', require('../api/notification'));
   router.use('/analytics', require('../api/analytics'));
+  router.use('/questionAnswer', require('../api/qa'));
   /* eslint-enable global-require */
   // set the view engine to ejs
   app.set('view engine', 'ejs');
@@ -32,6 +33,7 @@ export default function(app) {
   app.use('/play', require('../api/play'));
   app.use('/on-air', require('../api/on-air'));
   app.use('/presentation', require('../api/presentation'));
+  app.use('/questionAnswer', require('../api/qa/page'));
 
   app.route('/*')
     .get((req, res) => {

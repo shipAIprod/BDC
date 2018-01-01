@@ -23,14 +23,25 @@ export function lastReceived(userId, callback) {
 }
 
 export function list(userId, callback, stateExpression = {}, refDateTime = 0, order) {
+  refDateTime = isNaN(+refDateTime) ? 0 : +refDateTime;
+
+  let indexName;
+  let sortField;
+  if (stateExpression.selected === 'starred') {
+    indexName = 'userId-starredTimeStamp-index';
+    sortField = 'starredTimeStamp';
+  } else {
+    indexName = 'userId-receivedTimeStamp-index';
+    sortField = 'receivedTimeStamp';
+  }
   const params = {
     TableName: "feedback",
-    IndexName: "userId-receivedTimeStamp-index",
+    IndexName: indexName,
     ScanIndexForward: false,
-    KeyConditionExpression: "userId = :userId and receivedTimeStamp",
+    KeyConditionExpression: `userId = :userId and ${sortField}`,
     ExpressionAttributeValues: {
       ":userId": userId,
-      ":dTime": +refDateTime,
+      ":dTime": refDateTime,
     }
   };
 
@@ -50,7 +61,21 @@ export function list(userId, callback, stateExpression = {}, refDateTime = 0, or
     params.ExpressionAttributeValues[":st"] = stateExpression.excluded;
   }
 
-  if(order && order === 'oldest') {
+  if (stateExpression.pollId) {
+    if (params.FilterExpression) {
+      params.FilterExpression += " AND #pollId = :pollId";
+    } else {
+      params.FilterExpression = "#pollId = :pollId";
+    }
+    if (params.ExpressionAttributeNames) {
+      params.ExpressionAttributeNames['#pollId'] = 'pollId';
+    } else {
+      params.ExpressionAttributeNames = {"#pollId": "pollId"};
+    }
+    params.ExpressionAttributeValues[":pollId"] = stateExpression.pollId;
+  }
+
+  if (order && order === 'oldest') {
     params.KeyConditionExpression += "< :dTime";
   } else {
     params.KeyConditionExpression += "> :dTime";

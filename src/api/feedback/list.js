@@ -13,6 +13,12 @@ export function getCount(req, res) {
     }
   };
 
+  if (req.query.pollId && !isNaN(+req.query.pollId)) {
+    params.FilterExpression = "#pollId = :pollId";
+    params.ExpressionAttributeNames = {"#pollId": "pollId"};
+    params.ExpressionAttributeValues[":pollId"] = +req.query.pollId;
+  }
+
   connection.query(params, function(err, data) {
     if (err) {
       return res.status(500).json(err);
@@ -46,7 +52,7 @@ export function getList(req, res) {
       return res.status(500).json('error when getting list of feedback');
     }
     res.json(data);
-  }, {selected: state}, req.query.refDateTime, req.query.order);
+  }, {selected: state, pollId: +req.query.pollId}, req.query.refDateTime, req.query.order);
 }
 
 export function insertUserIds(req, res) {
