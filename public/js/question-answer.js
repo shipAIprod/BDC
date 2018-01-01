@@ -7,8 +7,8 @@ $(document).ready(function($) {
       listType = 'all',
       isSingleView = false,
       accountName = '',
-      getAllFeedbacks = thottle(_getAllFeedbacks, 500),
-      getStarredFeedbacks = thottle(_getStarredFeedbacks, 500);
+      getAllFeedbacks = throttle(_getAllFeedbacks, 500),
+      getStarredFeedbacks = throttle(_getStarredFeedbacks, 500);
 
   function getAccountName() {
     var fullPath = window.location.pathname,
