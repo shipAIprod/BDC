@@ -31,13 +31,23 @@ export function getCount(req, res) {
 }
 
 export function getLastReceived(req, res) {
-  getFeedback.lastReceived(req.user.id, (err, feedback) => {
-    if (err) {
-      console.log('error when getting feedback', err);
-      return res.status(500).json('error when getting feedback');
-    }
-    res.json(feedback);
-  });
+  if(req.query.pollId && !isNaN(Number(req.query.pollId))) {
+    getFeedback.lastReceivedByPollId(Number(req.query.pollId), (err, feedback) => {
+      if (err) {
+        console.log('error when getting last received datetime by pollId', err);
+        return res.status(500).json('error getting last received datetime');
+      }
+      res.json(feedback);
+    });
+  } else {
+    getFeedback.lastReceivedByUserId(req.user.id, (err, feedback) => {
+      if (err) {
+        console.log('error when getting last received datetime by userId', err);
+        return res.status(500).json('error getting last received datetime');
+      }
+      res.json(feedback);
+    });
+  }
 }
 
 export function getList(req, res) {

@@ -1,6 +1,28 @@
 import connection from '../../modules/DDBConnection';
 
-export function lastReceived(userId, callback) {
+export function lastReceivedByPollId(pollId, callback) {
+  const params = {
+    TableName: "feedback",
+    IndexName: "pollId-receivedTimeStamp-index",
+    ScanIndexForward: false,
+    ProjectionExpression: "receivedTimeStamp",
+    KeyConditionExpression: "pollId = :pollId",
+    Limit: 1,
+    ExpressionAttributeValues: {
+      ":pollId": pollId,
+    }
+  };
+
+  connection.query(params, function(err, data) {
+    if (err) {
+      return callback(err);
+    }
+
+    callback(null, (!data || !data.Items) ? [] :  data.Items);
+  });
+}
+
+export function lastReceivedByUserId(userId, callback) {
   const params = {
     TableName: "feedback",
     IndexName: "userId-receivedTimeStamp-index",
