@@ -8,16 +8,13 @@
 </head>
 
 <body class="multiple multiple-bold hearst_2 <%- embedClass %>">
-  <!-- Global site tag (gtag.js) - Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-98407369-1"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'UA-98407369-1');
-  </script>
-
+  <% var containerIds = ['GTM-PW4D72M'];
+  for (var i in containerIds) { %>
+  <noscript>
+    <iframe src="https://www.googletagmanager.com/ns.html?id=<%= containerIds[i] %>" height="0" width="0" style="display:none;visibility:hidden">
+    </iframe>
+  </noscript>
+  <% } %>
   <!-- Preloader -->
   <div class="preloader">
     <div class="circle">
