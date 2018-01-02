@@ -56,7 +56,7 @@ $(document).ready(function($) {
 
   function showNewItems() {
     carousels[listType].reinit();
-    $('.owl-carousel .single-question').slideDown();
+    $('.owl-carousel .single-question:first').slideDown();
   }
 
   var showNotification = debounce(function() {
@@ -161,7 +161,7 @@ $(document).ready(function($) {
 
       $('.presentation-qa-multi').addClass('hide');
       $('.presentation-nav, .presentation-qa-single').removeClass('hide');
-      $('.owl-carousel .single-question').slideDown();
+      showNewItems();
 
       isSingleView = true;
       if (!carouselLoaded[listType]) {
