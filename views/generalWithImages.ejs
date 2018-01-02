@@ -8,11 +8,13 @@
 </head>
 
 <body class="multiple multiple-bold multiple-bold-alt <%- embedClass %>">
-  <!-- Google Tag Manager (noscript) -->
+  <% var containerIds = ['GTM-PW4D72M'];
+  for (var i in containerIds) { %>
   <noscript>
-    <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KDFKF87" height="0" width="0" style="display:none;visibility:hidden"></iframe>
+    <iframe src="https://www.googletagmanager.com/ns.html?id=<%= containerIds[i] %>" height="0" width="0" style="display:none;visibility:hidden">
+    </iframe>
   </noscript>
-  <!-- End Google Tag Manager (noscript) -->
+  <% } %>
   <!-- Preloader -->
   <div class="preloader">
     <div class="circle">

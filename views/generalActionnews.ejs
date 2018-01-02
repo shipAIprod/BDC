@@ -8,23 +8,13 @@
 </head>
 
 <body class="multiple multiple-bold <%- embedClass %>">
-  <script>
-  (function(i, s, o, g, r, a, m) {
-    i['GoogleAnalyticsObject'] = r;
-    i[r] = i[r] || function() {
-      (i[r].q = i[r].q || []).push(arguments)
-    }, i[r].l = 1 * new Date();
-    a = s.createElement(o),
-      m = s.getElementsByTagName(o)[0];
-    a.async = 1;
-    a.src = g;
-    m.parentNode.insertBefore(a, m)
-  })(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
-
-  ga('create', 'UA-84150415-1', 'auto');
-  ga('send', 'pageview');
-
-  </script>
+  <% var containerIds = ['GTM-PW4D72M'];
+  for (var i in containerIds) { %>
+  <noscript>
+    <iframe src="https://www.googletagmanager.com/ns.html?id=<%= containerIds[i] %>" height="0" width="0" style="display:none;visibility:hidden">
+    </iframe>
+  </noscript>
+  <% } %>
   <!-- Preloader -->
   <div class="preloader">
     <div class="circle">
