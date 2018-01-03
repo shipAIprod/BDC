@@ -55,7 +55,7 @@ $(document).ready(function($) {
   }
 
   function showNewItems() {
-    carousels[listType].reinit();
+    carousels[listType] && carousels[listType].reinit();
     $('.owl-carousel .single-question:first').slideDown();
   }
 
@@ -161,13 +161,13 @@ $(document).ready(function($) {
 
       $('.presentation-qa-multi').addClass('hide');
       $('.presentation-nav, .presentation-qa-single').removeClass('hide');
-      showNewItems();
 
       isSingleView = true;
       if (!carouselLoaded[listType]) {
         initializeCarousel();
         carouselLoaded[listType] = true;
       }
+      showNewItems();
     });
 
     /**
