@@ -111,6 +111,7 @@ $(document).ready(function($) {
         initializeCarousel();
         carouselLoaded[listType] = true;
       }
+      showNewItems();
       initialized[listType][isSingleView ? 'single' : 'multi'] = true;
     }
   }
