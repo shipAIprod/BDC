@@ -92,6 +92,10 @@ $(document).ready(function($) {
     $($multiQuestionContainer.html()).hide().prependTo($parentMulti).slideDown();
     $($singleQuestionContainer.html()).hide().prependTo($parentSingle);
 
+    if(typeof carousels[dataType] === 'undefined') {
+      initializeCarousel(dataType);
+    }
+
     if(isSingleView) {
       singleViewItems = $parentSingle.find('single-question');
       if(singleViewItems.length && !singleViewItems.filter(':visible').length) {
@@ -213,19 +217,16 @@ $(document).ready(function($) {
      * show new answers in carousel
      */
     $('.notification-content button').on('click', function() {
-      showNewFeedbackForSingleView();
+      onShow();
       $('.notifications').hide();
       notifyNewFeedback = false;
     });
   }
 
   getAccountName();
-  initializeCarousel('all');
-  initializeCarousel('starred');
-
-  initializeEvents();
   getAllFeedbacks();
   getStarredFeedbacks();
+  initializeEvents();
 
   setInterval(function() {
     getAllFeedbacks();
