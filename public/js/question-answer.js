@@ -3,10 +3,20 @@ $(document).ready(function($) {
       lastReceived = 0,
       starredTimeStamp = 0,
       carousels = {},
-      newAnswersAvailable = false,
+      notifyNewFeedback = false,
       listType = 'all',
       isSingleView = false,
       accountName = '',
+      initialized = {
+        all: {
+          single: false,
+          multi: false
+        },
+        starred: {
+          single: false,
+          multi: false
+        }
+      },
       getAllFeedbacks = throttle(_getAllFeedbacks, 500),
       getStarredFeedbacks = throttle(_getStarredFeedbacks, 500);
 
@@ -55,13 +65,14 @@ $(document).ready(function($) {
   }
 
   function showNewItems() {
+    if(!isSingleView) return;
     carousels[listType] && carousels[listType].reinit();
     $('.owl-carousel .single-question').filter(':hidden').slideDown();
   }
 
-  var showNotification = debounce(function() {
-    if (newAnswersAvailable) return;
-    newAnswersAvailable = true;
+  var showNotification = throttle(function() {
+    if (notifyNewFeedback || !isSingleView) return;
+    notifyNewFeedback = true;
     $('.notifications').show();
   }, 3000);
 
@@ -87,18 +98,20 @@ $(document).ready(function($) {
       $singleQuestionContainer.append($singleQuestionRow);
     });
 
-    if ((listType === 'all' && lastReceived) || (listType === 'starred' && starredTimeStamp)) {
+    if (initialized[listType][isSingleView ? 'single' : 'multi']) {
       $($multiQuestionContainer.html()).hide().prependTo($parentMulti).slideDown();
       $($singleQuestionContainer.html()).hide().prependTo($parentSingle);
 
-      isSingleView && showNotification();
+      showNotification();
     } else {
+      // Initialize
       $parentMulti.prepend($multiQuestionContainer.html());
       $parentSingle.prepend($singleQuestionContainer.html());
       if (!carousels[listType]) {
         initializeCarousel();
         carouselLoaded[listType] = true;
       }
+      initialized[listType][isSingleView ? 'single' : 'multi'] = true;
     }
   }
 
@@ -191,7 +204,7 @@ $(document).ready(function($) {
     $('.notification-content button').on('click', function() {
       showNewItems();
       $('.notifications').hide();
-      newAnswersAvailable = false;
+      notifyNewFeedback = false;
     });
 
     $('.btn-all').on('click', function() {
