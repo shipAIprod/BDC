@@ -56,9 +56,7 @@ $(document).ready(function($) {
 
   function showNewItems() {
     carousels[listType] && carousels[listType].reinit();
-    $('.owl-carousel').each(function() {
-      $(this).find('.single-question:first').slideDown();
-    });
+    $('.owl-carousel .single-question').filter(':hidden').slideDown();
   }
 
   var showNotification = debounce(function() {
