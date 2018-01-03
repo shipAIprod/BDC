@@ -1,22 +1,11 @@
 $(document).ready(function($) {
-  var carouselLoaded = {},
-      lastReceived = 0,
+  var lastReceived = 0,
       starredTimeStamp = 0,
       carousels = {},
       notifyNewFeedback = false,
       listType = 'all',
       isSingleView = false,
       accountName = '',
-      initialized = {
-        all: {
-          single: false,
-          multi: false
-        },
-        starred: {
-          single: false,
-          multi: false
-        }
-      },
       getAllFeedbacks = throttle(_getAllFeedbacks, 500),
       getStarredFeedbacks = throttle(_getStarredFeedbacks, 500);
 
@@ -30,8 +19,8 @@ $(document).ready(function($) {
     }
   }
 
-  function initializeCarousel() {
-    $('.polls-' + listType).find('.list-questions-single').owlCarousel({
+  function initializeCarousel(_listType) {
+    $('.polls-' + _listType).find('.list-questions-single').owlCarousel({
       singleItem: true,
       autoPlay: false,
       navigation: false,
@@ -41,15 +30,15 @@ $(document).ready(function($) {
       navigationText: ['<i class="icon-arrow"></i>', '<i class="icon-arrow"></i>']
     });
 
-    carousels[listType] = $('.polls-' + listType).find('.list-questions-single').data('owlCarousel');
-    $('.polls-' + listType).find('.btn-qslideprev').on('click', function(e) {
+    carousels[_listType] = $('.polls-' + _listType).find('.list-questions-single').data('owlCarousel');
+    $('.polls-' + _listType).find('.btn-qslideprev').on('click', function(e) {
       e.preventDefault();
-      carousels[listType].prev();
+      carousels[_listType].prev();
     });
 
-    $('.polls-' + listType).find('.btn-qslidenext').on('click', function(e) {
+    $('.polls-' + _listType).find('.btn-qslidenext').on('click', function(e) {
       e.preventDefault();
-      carousels[listType].next();
+      carousels[_listType].next();
     });
   }
 
@@ -64,7 +53,7 @@ $(document).ready(function($) {
     return  daysStr + hourStr + mins + ' mins ago';
   }
 
-  function showNewItems() {
+  function showNewFeedbackForSingleView() {
     if(!isSingleView) return;
     carousels[listType] && carousels[listType].reinit();
     $('.owl-carousel .single-question').filter(':hidden').slideDown();
@@ -78,12 +67,14 @@ $(document).ready(function($) {
 
   function drawAnswers(data, dataType) {
     var $multiQuestionRow = null,
-      $singleQuestionRow = null,
-      $multiQuestionContainer = $('<div/>'),
-      $singleQuestionContainer = $('<div/>'),
-      timestamp = new Date(),
-      $parentMulti = $('.polls-' + dataType).find('.list-questions'),
-      $parentSingle = $('.polls-' + dataType).find('.list-questions-single');
+        $singleQuestionRow = null,
+        $multiQuestionContainer = $('<div/>'),
+        $singleQuestionContainer = $('<div/>'),
+        timestamp = new Date(),
+        $parentMulti = $('.polls-' + dataType).find('.list-questions'),
+        $parentSingle = $('.polls-' + dataType).find('.list-questions-single'),
+        singleViewItems = null;
+
     data.forEach(function(item) {
       $multiQuestionRow = $('#template .multi-question').clone();
       $singleQuestionRow = $('#template .single-question').clone();
@@ -98,21 +89,16 @@ $(document).ready(function($) {
       $singleQuestionContainer.append($singleQuestionRow);
     });
 
-    if (initialized[listType][isSingleView ? 'single' : 'multi']) {
-      $($multiQuestionContainer.html()).hide().prependTo($parentMulti).slideDown();
-      $($singleQuestionContainer.html()).hide().prependTo($parentSingle);
+    $($multiQuestionContainer.html()).hide().prependTo($parentMulti).slideDown();
+    $($singleQuestionContainer.html()).hide().prependTo($parentSingle);
 
-      isSingleView && showNotification();
-    } else {
-      // Initialize
-      $parentMulti.prepend($multiQuestionContainer.html());
-      $parentSingle.prepend($singleQuestionContainer.html());
-      if (!carousels[listType]) {
-        initializeCarousel();
-        carouselLoaded[listType] = true;
+    if(isSingleView) {
+      singleViewItems = $parentSingle.find('single-question');
+      if(singleViewItems.length && !singleViewItems.filter(':visible').length) {
+        showNewFeedbackForSingleView();
+      } else {
+        showNotification();
       }
-      showNewItems();
-      initialized[listType][isSingleView ? 'single' : 'multi'] = true;
     }
   }
 
@@ -162,6 +148,12 @@ $(document).ready(function($) {
     });
   }
 
+  function onShow() {
+    if(isSingleView) {
+      showNewFeedbackForSingleView();
+    }
+  }
+
   function initializeEvents() {
     /**
      * Turn Single mode on
@@ -177,11 +169,7 @@ $(document).ready(function($) {
       $('.presentation-nav, .presentation-qa-single').removeClass('hide');
 
       isSingleView = true;
-      if (!carouselLoaded[listType]) {
-        initializeCarousel();
-        carouselLoaded[listType] = true;
-      }
-      showNewItems();
+      onShow();
     });
 
     /**
@@ -194,40 +182,55 @@ $(document).ready(function($) {
         .removeClass('single')
         .addClass('multi');
 
-      isSingleView = false;
       $('.presentation-qa-single').addClass('hide');
       $('.presentation-nav, .presentation-qa-multi').removeClass('hide');
+
+      isSingleView = false;
+      onShow();
+    });
+
+    /**
+     * Show all feedback
+     */
+    $('.btn-all').on('click', function() {
+      listType = 'all';
+      $('.polls-starred').hide();
+      $('.polls-all').show();
+      onShow();
+    });
+
+    /**
+     * Show starred feedback
+     */
+    $('.btn-starred').on('click', function() {
+      listType = 'starred';
+      $('.polls-all').hide();
+      $('.polls-starred').show();
+      onShow();
     });
 
     /**
      * show new answers in carousel
      */
     $('.notification-content button').on('click', function() {
-      showNewItems();
+      showNewFeedbackForSingleView();
       $('.notifications').hide();
       notifyNewFeedback = false;
-    });
-
-    $('.btn-all').on('click', function() {
-      listType = 'all';
-      $('.polls-starred').hide();
-      $('.polls-all').show();
-      getAllFeedbacks();
-    });
-
-    $('.btn-starred').on('click', function() {
-      listType = 'starred';
-      $('.polls-all').hide();
-      $('.polls-starred').show();
-      getStarredFeedbacks();
     });
   }
 
   getAccountName();
+  initializeCarousel('all');
+  initializeCarousel('starred');
+
   initializeEvents();
   getAllFeedbacks();
+  getStarredFeedbacks();
 
-  setInterval(getAllFeedbacks, 3000);
-  setInterval(getStarredFeedbacks, 3000);
+  setInterval(function() {
+    getAllFeedbacks();
+    getStarredFeedbacks();
+  }, 3000);
+
   setInterval(updateReceivedDates, 60000);
 });
