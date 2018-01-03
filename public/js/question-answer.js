@@ -70,11 +70,11 @@ $(document).ready(function($) {
     $('.owl-carousel .single-question').filter(':hidden').slideDown();
   }
 
-  var showNotification = throttle(function() {
-    if (notifyNewFeedback || !isSingleView) return;
+  var showNotification = debounce(function() {
+    if (notifyNewFeedback) return;
     notifyNewFeedback = true;
     $('.notifications').show();
-  }, 3000);
+  }, 3000, true);
 
   function drawAnswers(data, dataType) {
     var $multiQuestionRow = null,
@@ -102,7 +102,7 @@ $(document).ready(function($) {
       $($multiQuestionContainer.html()).hide().prependTo($parentMulti).slideDown();
       $($singleQuestionContainer.html()).hide().prependTo($parentSingle);
 
-      showNotification();
+      isSingleView && showNotification();
     } else {
       // Initialize
       $parentMulti.prepend($multiQuestionContainer.html());
