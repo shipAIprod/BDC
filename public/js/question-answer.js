@@ -98,9 +98,9 @@ $(document).ready(function($) {
 
     if(isSingleView) {
       singleViewItems = $parentSingle.find('single-question');
-      if(singleViewItems.length && !singleViewItems.filter(':visible').length) {
+      if(singleViewItems.length === singleViewItems.filter(':hidden').length) {
         showNewFeedbackForSingleView();
-      } else {
+      } else if(listType === dataType) {
         showNotification();
       }
     }
