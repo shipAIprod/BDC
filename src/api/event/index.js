@@ -4,8 +4,7 @@ import clients from './clients';
 const rt = new SocketServer();
 clients.setup(rt, {
   pingInterval: 10000,
-  pingTimeout: 5000,
-  origins: ['*:*']
+  pingTimeout: 5000
 });
 
 export default function(server) {
