@@ -3,7 +3,7 @@ function getGeneralTemplateModel() {
     templateName: '',
     basePath: process.env.API_ROOT,
     wsOrigin: process.env.NODE_ENV === 'local' ? process.env.API_ROOT : process.env.CDN_ORIGIN + '/',
-    wsPath: process.env.NODE_ENV === 'local' ? '' : process.env.API_ROOT.slice(0, -1),
+    wsPath: process.env.NODE_ENV === 'local' ? '' : process.env.API_ROOT + 'socket.io',
     pollInfo: JSON.stringify(null),
     staticContentLink: process.env.STATIC_BASE_PATH,
     assetsLink: process.env.UPLOADS_BASE_PATH,
