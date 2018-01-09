@@ -20,7 +20,11 @@ export default function (pollId, userId, callback) {
       }, () => {
         console.log('error when getting poll in stop poll functionality');
       });
-      removePollDDB(pollId, false, (err) => {
+      removePollDDB({
+        pollId,
+        isDeletion: false,
+        userId
+      }, (err) => {
         if(err) {
           callback(err);
         }

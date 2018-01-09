@@ -8,6 +8,15 @@
     </div>
   </div>
 </section>
+<script type="text/javascript">
+    var logo = false,
+        staticContentLink = '<%- staticContentLink %>',
+        assetsLink = '<%- assetsLink %>',
+        accountName = '<%- accountName %>',
+        apiRoot = '<%- apiRoot %>',
+        captchaEnabled  = <%- captchaEnabled %>;
+</script>
+<script src="socket.io/socket.io.js"></script>
 <script src="static/js/lib/fastclick.js"></script>
 <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
 <script src="static/js/lib/bootstrap.min.js"></script>
@@ -17,13 +26,9 @@
 <script src="static/js/lib/iframeResizer.contentWindow.min.js"></script>
 <script src="static/js/lib/prefixfree.min.js"></script>
 <script src="static/js/lib/jquery.animateNumber.min.js"></script>
-
+<script src="static/js/utils.js"></script>
+<script src="static/js/EventManager.js"></script>
 <script type="text/javascript">
-    var logo = false,
-        staticContentLink = '<%- staticContentLink %>',
-        assetsLink = '<%- assetsLink %>',
-        accountName = '<%- accountName %>',
-        captchaEnabled  = <%- captchaEnabled %>;
   <%- include('controller/view'); %>
   <%- include('../general/controller/poll'); %>
 </script>

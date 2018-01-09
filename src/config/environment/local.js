@@ -6,7 +6,7 @@ module.exports = {
     options: {
       dialect: 'mysql',
       //storage: './dev.db',
-      logging: true
+      logging: false
     },
   },
 

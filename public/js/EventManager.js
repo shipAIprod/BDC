@@ -1,0 +1,87 @@
+/*
+(function(wsConnector, baseURL) {
+  //
+})(io, apiRoot);
+*/
+var wsConnector = io;
+var baseURL = apiRoot;
+
+function EventManager(resourceType) {
+  if (!wsConnector || !resourceType) return false;
+  this.client = wsConnector(baseURL + resourceType);
+  this.ready = false;
+  this.events = [];
+  this.instances = [];
+  this.pendingOperations = [];
+
+  this._watchConnection();
+}
+
+EventManager.prototype._watchConnection = function() {
+  var self = this;
+  this.client.on('connect', function() {
+    console.log('Client connected');
+    self.ready = true;
+    self._runPendingOperations();
+  });
+
+  this.client.on('disconnect', function() {
+    console.log('Client disconnected');
+    self.ready = false;
+  });
+};
+
+EventManager.prototype.filter = function(instances) {
+  if (!instances || !Array.isArray(instances)) {
+    throw new Error('Missing instances');
+  }
+  if (!this.ready) {
+    return this._pendingOperation('filter', instances);
+  }
+  this.instances = instances;
+  this.client.emit('register', instances);
+};
+
+EventManager.prototype.listen = function(events) {
+  if (!events || !Array.isArray(events)) {
+    throw new Error('Missing events');
+  }
+  this.events = events;
+  for (var i = 0; i < events.length; ++i) {
+    if (!events[i].name ||
+      typeof events[i].name !== 'string' ||
+      !events[i].callback ||
+      typeof events[i].callback !== 'function') {
+      console.log('Event info incomplete');
+      continue;
+    }
+    this._onEvent(events[i].name, events[i].callback);
+  }
+};
+
+EventManager.prototype._onEvent = function(name, callback) {
+  this.client.on(name, function(data) {
+    callback({
+      name: name,
+      response: data
+    });
+  });
+};
+
+EventManager.prototype._pendingOperation = function(operation, parameters) {
+  this.pendingOperations.push({
+    name: operation,
+    arguments: parameters
+  });
+};
+
+EventManager.prototype._runPendingOperations = function() {
+  var operation = null;
+  while (this.pendingOperations.length) {
+    operation = this.pendingOperations.pop();
+    if (typeof this[operation.name] !== 'function') {
+      throw new Error('operation not defined');
+    }
+    this[operation.name](operation.arguments);
+  }
+};

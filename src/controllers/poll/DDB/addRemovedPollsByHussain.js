@@ -50,7 +50,12 @@ function insertPollToPollTable(items) {
         ]})
           .then(poll => {
             if (poll && !poll.isDeleted) {
-              insertDataIntoDDB(poll, poll.userId, !!poll.isActive, (err) => {
+              insertDataIntoDDB({
+                poll: currentPoll,
+                userId: poll.userId,
+                makePollActive: !!poll.isActive,
+                isNew: false
+              }, (err) => {
                 if(err) {
                   console.log('error when inserting into ddb', err);
                 } else {
@@ -58,7 +63,11 @@ function insertPollToPollTable(items) {
                 }
               });
             } else {
-              removePollFromDDB(item.pollId, false, (err) => {
+              removePollFromDDB({
+                pollId: item.pollId,
+                isDeletion: false,
+                userId: null
+              }, (err) => {
                 if(err) {
                   console.log('Failed to removePollFromDDB');
                   return;

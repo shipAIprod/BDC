@@ -25,7 +25,12 @@ import PollSettings from '../../../models/poll_settings';
   .then((polls) => {
     if (polls) {
       polls.forEach(poll => {
-        insertDataIntoDDB(poll, poll.userId, !!poll.isActive, (err) => {
+        insertDataIntoDDB({
+          poll: currentPoll,
+          userId: poll.userId,
+          makePollActive: !!poll.isActive,
+          isNew: false
+        }, (err) => {
           if(err) {
             console.log('error when inserting into ddb', err);
             return;

@@ -40,7 +40,12 @@ let editPollInDDB = (req, res) => {
         return res.status(400);
       }
 
-      insertDataIntoDDB(poll, req.user.id, poll.isActive, (err) => {
+      insertDataIntoDDB({
+        poll,
+        userId: req.user.id,
+        makePollActive: poll.isActive,
+        isNew: false
+      }, (err) => {
         if (err) {
           return res.status(400);
         }

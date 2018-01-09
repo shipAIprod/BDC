@@ -1,5 +1,5 @@
 var Poll = (function() {
-  var requestId = 0,
+  var requestId = <%- pollInfo === 'null' ? false : JSON.parse(pollInfo).id %>,
       pollInfo = <%- pollInfo %>,
       apiPath = '<%- basePath %>',
       voteLink = '<%- voteLink %>',
@@ -14,7 +14,18 @@ var Poll = (function() {
       lastActivePollId = null,
       dynamicLink = '<%- dynamicLink %>',
       userVoteLinkGenerator = '<%- userVoteLinkGenerator %>',
-      voterInfoLink = '<%- voterInfoLink %>';
+      voterInfoLink = '<%- voterInfoLink %>',
+      pollEventsManager = null,
+      supportedEvents = [
+        {
+          name: 'newActive',
+          callback: onNewActivePoll
+        }, {
+          name: 'change',
+          callback: onPollChange
+        }
+      ],
+      eventListeners = {};
 
   // Init
   if(hasSettings()) {
@@ -22,6 +33,45 @@ var Poll = (function() {
   }
   getUserVoteLink();
 
+  function registerForEvents(listeners) {
+    pollEventsManager = new EventManager('poll');
+    if(!pollEventsManager) return;
+    eventListeners = listeners;
+    var filters = [accountName];
+    if(pollInfo && pollInfo.id) {
+      filters.push(pollInfo.id);
+    }
+    pollEventsManager.filter(filters);
+    pollEventsManager.listen(supportedEvents);
+  }
+
+  function onNewActivePoll(data) {
+    console.log('onNewActivePoll', data);
+    if(['nextPoll', 'leaderboard', 'CTA', 'dynamic'].indexOf(viewType) === -1 ||
+       typeof data.response === 'undefined' ||
+       isNaN(Number(data.response))) return;
+    lastActivePollId = Number(data.response);
+    hasActivePollChanged = true;
+
+    if(typeof eventListeners['newActive'] === 'function') {
+      eventListeners['newActive']();
+    }
+  }
+
+  function onPollChange(data) {
+    console.log('onPollChange', data);
+    data = data.response;
+    if(isNewTemplate(data)) {
+      return window.location.reload(true);
+    }
+    pollInfo = data;
+    requestId = (data && data.id) || 0;
+    if(typeof eventListeners['change'] === 'function') {
+      eventListeners['change']();
+    }
+  }
+
+  // TODO: Deprecated
   function hasActiveLink() {
     return activePollLink.length > 0;
   }
@@ -104,15 +154,15 @@ var Poll = (function() {
     });
   }
 
+  // TODO: Deprecated
   function getActivePollData(cb) {
     if(!activePollLink) return cb(true);
     var token = SessionToken.get();
+    var headers = {};
     if (token) {
-      var headers = {
+      headers = {
         'Authorization': 'Bearer ' + token
       };
-    } else {
-      var headers = {};
     }
     $.ajax({
       url: activePollLink,
@@ -130,6 +180,7 @@ var Poll = (function() {
     });
   }
 
+  // TODO: Deprecated
   function activePollChanged(cb) {
     if(!activePollCheckLink || ['nextPoll', 'leaderboard', 'CTA'].indexOf(viewType) === -1) return cb(true);
     $.get(activePollCheckLink)
@@ -169,6 +220,21 @@ var Poll = (function() {
     }
   }
 
+  function isNewTemplate(newPollInfo) {
+    if(!newPollInfo || !newPollInfo.poll_questions ||
+       !newPollInfo.poll_setting ||
+       !newPollInfo.poll_questions.length) {
+      return;
+    }
+    isNewPoll = true;
+    if(lastTemplateName !== newPollInfo.poll_setting.WEBTemplateName &&
+      viewType !== 'on-air') {
+      return true;
+    }
+    return false;
+  }
+
+  // TODO: Deprecated
   function diffOptionIdsForSamePoll(newPollInfo) {
     var newPollOptions = newPollInfo.poll_questions[0].poll_options,
         pollOptions = pollInfo.poll_questions[0].poll_options;
@@ -277,6 +343,7 @@ var Poll = (function() {
     };
   }
 
+  // TODO: Deprecated
   function shouldRedrawView(numOptions) {
     var _isNewPoll = isNewPoll;
     isNewPoll = false;
@@ -380,6 +447,7 @@ var Poll = (function() {
     getVoterInfo: getVoterInfo,
     getActiveLink: getDynamicLink,
     getNextLinkButtonText: getNextLinkButtonText,
-    getAccountLogo: getAccountLogoURI
+    getAccountLogo: getAccountLogoURI,
+    registerForUpdates: registerForEvents
   };
 })();
