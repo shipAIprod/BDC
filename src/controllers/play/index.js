@@ -181,19 +181,21 @@ function loadCustomTemplate(req, res) {
 }
 
 function getPollViewModel(poll, templateDescriptor) {
-  if (poll.poll_setting &&
-      poll.poll_setting.WEBVotingEnabled &&
-      poll.poll_setting.WEBTemplateName) {
-    if(['nextPoll', 'static'].indexOf(templateDescriptor.viewType) !== -1) {
-      // Hack
-      poll.isActive = true;
-    }
-    if(!poll.poll_setting.WEBShowCorrectOption) {
-      poll.poll_setting.WEBCorrectOptionId = null;
-    }
-    templateDescriptor.templateName = poll.poll_setting.WEBTemplateName;
-    templateDescriptor.pollInfo = JSON.stringify(poll);
+  if (!poll.poll_setting) {
+    return;
   }
+  if(!poll.poll_setting.WEBVotingEnabled ||
+     !poll.poll_setting.WEBTemplateName) {
+    poll.isActive = false;
+  } else if(['nextPoll', 'static'].indexOf(templateDescriptor.viewType) !== -1) {
+    // Hack
+    poll.isActive = true;
+  }
+  if(!poll.poll_setting.WEBShowCorrectOption) {
+    poll.poll_setting.WEBCorrectOptionId = null;
+  }
+  templateDescriptor.templateName = poll.poll_setting.WEBTemplateName || 'general';
+  templateDescriptor.pollInfo = JSON.stringify(poll);
 }
 
 function loadPlayTemplate(req, res) {

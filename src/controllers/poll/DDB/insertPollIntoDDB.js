@@ -4,6 +4,7 @@ import View from '../../../models/view';
 import connection from '../../../modules/DDBConnection';
 import getAccessToken from '../../user/getAccessToken';
 import TwitterHashtags from './twitterHashtags';
+import clients from '../../../api/event/clients';
 
 /**
  * Insert data into DynamoDB
@@ -279,7 +280,7 @@ let insertPollCorrectOptionPointsIntoDDB = (poll, callback) => {
   });
 };
 
-let putPollDataIntoDDB = (poll, userData, makePollActive, callback) => {
+let putPollDataIntoDDB = (poll, userData, makePollActive, isNew, callback) => {
   if (makePollActive) {
     insertPollDataIntoDDB(poll, userData, (err) => {
       if(err) return callback(err);
@@ -312,9 +313,24 @@ let putPollDataIntoDDB = (poll, userData, makePollActive, callback) => {
       }
     });
   }
+  notifyClients(poll, userData, makePollActive, isNew);
 };
 
-let insertData = (poll, userId, makePollActive, callback) => {
+let notifyClients = (poll, userData, makePollActive, isNew) => {
+  var pollData = poll;
+  var accountName = userData.accountName;
+  console.log('notifyClients insertPollIntoDDB', accountName, pollData.isActive, makePollActive);
+  if(makePollActive && (!pollData.isActive || isNew)) {
+    console.log('newActive');
+    clients.broadcast('/poll', accountName, 'newActive', pollData.id);
+  }
+  pollData.isActive = makePollActive;
+  console.log('change');
+  clients.broadcast('/poll', pollData.id, 'change', pollData);
+  pollData.isActive = !makePollActive;
+};
+
+let insertData = ({poll, userId, makePollActive, isNew}, callback) => {
   let userData = {};
 
   async.waterfall([
@@ -359,7 +375,7 @@ let insertData = (poll, userId, makePollActive, callback) => {
     }
   ], (err, results) => {
     if(err) return callback(true);
-    putPollDataIntoDDB(poll, userData, makePollActive, callback);
+    putPollDataIntoDDB(poll, userData, makePollActive, isNew, callback);
   });
 };
 

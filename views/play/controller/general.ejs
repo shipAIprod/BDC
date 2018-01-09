@@ -17,10 +17,14 @@ $(document).ready(function() {
   preloader();
 
   if (!Poll.hasActiveLink()) return;
+  refreshView();
+  Poll.registerForUpdates({
+    'newActive': routeToActivePoll,
+    'change': refreshView
+  });
   setInterval(function() {
-    refreshView();
-    routeToActivePoll();
-  }, 1200);
+    updateVotes();
+  }, 2000);
 });
 
 //-- Show Form and Results --//
@@ -108,7 +112,6 @@ function preloader() {
             $('.question p').text(question).show();
           }
         } else {
-          init();
           $('.results-section .head .question p').hide();
           $('body').removeClass('show-results voting-disabled').addClass('start');
         }
@@ -227,13 +230,10 @@ function animateBars() {
 }
 
 function refreshPoll() {
-  if (Poll.diff()) {
-    init();
-  }
+  init();
   //showHideCaptcha();
   putPollContent();
   putStoryLink();
-  updateVotes();
 }
 
 function init() {
@@ -411,46 +411,27 @@ function showHideCaptcha() {
 */
 
 function refreshView() {
-  Poll.getLatestModel(function(err) {
-    if (!Poll.isActive()) {
-      if (Poll.onClosing() !== 'result') {
-        View.setInactive();
-      } else {
-        refreshPoll();
-        showResults();
-        showView();
-      }
+  console.log('refreshView');
+  if (!Poll.isActive()) {
+    if (Poll.onClosing() !== 'result') {
+      View.setInactive();
     } else {
-      if (View.showingResults()) {
-        hideResults();
-      } else {
-        showView();
-      }
       refreshPoll();
+      showResults();
+      showView();
     }
-    View.setBackground();
-  });
+  } else {
+    if (View.showingResults()) {
+      hideResults();
+    } else {
+      showView();
+    }
+    refreshPoll();
+  }
+  View.setBackground();
 }
 
 function routeToActivePoll() {
-  Poll.activePollChanged(function(err, hasChanged) {
-    if(err || !hasChanged) return;
-    window.location.href = Poll.getActiveLink();
-  });
-}
-
-// From underscore.js, under MIT license
-function debounce(func, wait, immediate) {
-  var timeout;
-  return function() {
-    var context = this, args = arguments;
-    var later = function() {
-      timeout = null;
-      if (!immediate) func.apply(context, args);
-    };
-    var callNow = immediate && !timeout;
-    clearTimeout(timeout);
-    timeout = setTimeout(later, wait);
-    if (callNow) func.apply(context, args);
-  };
+  console.log('routeToActivePoll');
+  window.location.href = Poll.getActiveLink();
 }

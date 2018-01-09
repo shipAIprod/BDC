@@ -76,7 +76,7 @@ const getActivePollByAccount = (accountName, clb) => {
   });
 };
 
-let getLastActivePoll = (accountName, clb) => {
+const getLastActivePoll = (accountName, clb) => {
   User.findOne({where: {accountName}})
   .then((user) => {
     if (!user) {
@@ -254,7 +254,7 @@ const getCurrentPrevNextPolls = (pollId, clb) => {
   });
 };
 
-function getPollOwner(pollId, clb) {
+const getPollOwner = (pollId, clb) => {
   Poll.findOne({
     where: {
       id: pollId,
@@ -268,7 +268,31 @@ function getPollOwner(pollId, clb) {
   .catch((err) => {
     clb(err);
   });
-}
+};
+
+const getActiveInfoByUserId = (userId, cb) => {
+  User.findOne({
+    attributes: ['accountName', 'userId'],
+    include: {
+      required: false,
+      model: Poll,
+      where: {
+        isActive: true,
+        isDeleted: false
+      },
+      attributes: ['id', 'userId']
+    },
+    where: {
+      userId
+    }
+  })
+  .then((data) => {
+    cb(null, data);
+  })
+  .catch((err) => {
+    cb(err);
+  });
+};
 
 export default {
   getActive,
@@ -280,5 +304,6 @@ export default {
   getActivePollByAccount,
   getActivePollIdByAccount,
   getCurrentPrevNextPolls,
-  getPollOwner
+  getPollOwner,
+  getActiveInfoByUserId
 };

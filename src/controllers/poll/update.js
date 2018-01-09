@@ -23,11 +23,11 @@ const updateByKeyValues = (pollId, userId, keys, values, successClb, errorClb) =
 
       poll.updateAttributes(data).then(() => {
         typeof successClb === 'function' && successClb();
-      }).catch(() => {
-        typeof errorClb === 'function' && errorClb('poll is not updated');
+      }).catch((err) => {
+        typeof errorClb === 'function' && errorClb('poll is not updated: ' + err);
       });
     }).catch((err) => {
-      typeof errorClb === 'function' && errorClb('poll is not found');
+      typeof errorClb === 'function' && errorClb('poll is not found: ' + err);
     });
 };
 

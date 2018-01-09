@@ -1,0 +1,65 @@
+let server = null;
+const supportedResourceTypes = {
+  '/poll': ['newActive', 'change'],
+  '/OATemplate': ['newActive'],
+};
+
+function logger(message) {
+  if(process.env.NODE_ENV !== 'prod') {
+    return console.log(message);
+  }
+}
+
+function setup(sServer = null) {
+  if (!sServer) {
+    throw new Error('Server required to initialize');
+  }
+  server = sServer;
+
+  // Setup namespaces for supportedResourceTypes
+  for(const resourceType in supportedResourceTypes) {
+    server.of(resourceType).on('connect', subscriptionSetup);
+  }
+}
+
+function subscriptionSetup(socket) {
+  socket.on('register', (resourceIds) => {
+    if(!resourceIds ||
+       !Array.isArray(resourceIds)) {
+      logger('Missing resourceIds');
+      return;
+    }
+    let resourceId = null;
+    for(const index in resourceIds) {
+      resourceId = resourceIds[index];
+      if(!resourceId ||
+         ['string', 'number'].indexOf(typeof resourceId) === -1) {
+        logger('Invalid resourceId');
+        continue;
+      }
+      logger(`Client ${socket.id} joining ${resourceId}`);
+      socket.join(resourceId);
+    }
+  });
+}
+
+function broadcast(resourceType, resourceId, event, message) {
+  if(!server) {
+    throw new Error('Server is not ready');
+  } else if (typeof resourceType !== 'string' ||
+    ['string', 'number'].indexOf(typeof resourceId) === -1 ||
+    typeof event !== 'string' ||
+    typeof message === 'undefined') {
+    throw new Error('Missing parameters');
+  } else if (!supportedResourceTypes[resourceType] ||
+    supportedResourceTypes[resourceType].indexOf(event) === -1) {
+    throw new Error('Unsupported resourceType / event');
+  }
+
+  server.of(resourceType).in(resourceId).emit(event, message);
+}
+
+export default {
+  setup,
+  broadcast,
+};

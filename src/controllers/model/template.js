@@ -2,6 +2,7 @@ function getGeneralTemplateModel() {
   return {
     templateName: '',
     basePath: process.env.API_ROOT,
+    apiRoot: process.env.CDN_ORIGIN + process.env.API_ROOT,
     pollInfo: JSON.stringify(null),
     staticContentLink: process.env.STATIC_BASE_PATH,
     assetsLink: process.env.UPLOADS_BASE_PATH,

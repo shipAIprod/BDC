@@ -9,9 +9,10 @@ import database from './lib/database';
 const app = express();
 const server = http.createServer(app);
 
-require('./config/express').default(app, server);
+require('./config/express').default(app);
 require('./config/routes').default(app);
 require('./config/auth').default(app);
+require('./api/event').default(server);
 
 // Start server
 database.sync().then(() => {

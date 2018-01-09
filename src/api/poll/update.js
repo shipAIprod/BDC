@@ -61,7 +61,11 @@ const remove = (req, res) => {
 
   update.updateByKeyValues(pollId, userId, ['isDeleted', 'isActive'], [true, false],
     () => {
-      removePollDDB(pollId, true, (err) => {
+      removePollDDB({
+        pollId,
+        isDeletion: true,
+        userId
+      }, (err) => {
         if(err) {
           return res.status(400).json({ error: 'data was not removed from DDB'});
         }
@@ -99,7 +103,12 @@ const activate = (req, res, next) => {
   const doActivate = (stoppedPollId) => {
     update.updateByKeyValues(pollId, userId, ['isActive'], [true],
       () => {
-          insertDataIntoDDB(currentPoll, req.user.id, true, (err) => {
+          insertDataIntoDDB({
+            poll: currentPoll,
+            userId: req.user.id,
+            makePollActive: true,
+            isNew: false
+          }, (err) => {
             if (err) {
               return res.status(400);
             }
@@ -116,7 +125,11 @@ const activate = (req, res, next) => {
         update.updateByKeyValues(poll.id, userId, ['isActive'], [false], () => {
           PollSettings.update({scheduled: false},{where: {pollId: poll.id}})
           .then(data => {
-            removePollDDB(poll.id, false, (err) => {
+            removePollDDB({
+              pollId: poll.id,
+              isDeletion: false,
+              userId
+            }, (err) => {
               if(err) {
                 return res.status(400).json({ error: 'data was not removed from DDB'});
               }

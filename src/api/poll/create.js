@@ -26,7 +26,11 @@ let checkIfActivePollExist = (req, res, next) => {
       update.updateByKeyValues(poll.id, req.userId, ['isActive'], [false], () => {
         PollSettings.update({scheduled: false}, {where: {pollId: poll.id}})
         .then(data => {
-          removePollDDB(poll.id, false, (err) => {
+          removePollDDB({
+            pollId: poll.id,
+            isDeletion: false,
+            userId: req.userId
+          }, (err) => {
             if(err) {
               return res.errorHandler('ddb_poll_not_removed');
             }
@@ -124,7 +128,12 @@ function insertIntoDDB (req, res, next) {
         return res.errorHandler('DDB_error');
       }
 
-      insertDataIntoDDB(poll, req.userId, !!req.body.isActive, (err) => {
+      insertDataIntoDDB({
+        poll,
+        userId: req.userId,
+        makePollActive: !!req.body.isActive,
+        isNew: true
+      }, (err) => {
         if(err) {
           return res.errorHandler('DDB_error');
         }
