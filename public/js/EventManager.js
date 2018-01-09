@@ -1,8 +1,3 @@
-/*
-(function(wsConnector, baseURL) {
-  //
-})(io, apiRoot);
-*/
 var wsConnector = io;
 var baseURL = apiRoot;
 

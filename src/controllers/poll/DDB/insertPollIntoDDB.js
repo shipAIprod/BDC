@@ -12,7 +12,7 @@ import clients from '../../../api/event/clients';
  * which in their turn include Option objects' list
  */
 const fbMediumId = 1;
-let insertPollDataIntoDDB = (poll, user, callback) => {
+let insertPollDataIntoDDB = ({poll, user}, callback) => {
   let params = {
     Item: {
       pollId: poll.id,
@@ -103,7 +103,7 @@ let clearPriorWebPollEndpointSettings = (playEndpoint, callback) => {
   });
 };
 
-let insertWebPollIntoDDB = (poll, userData, makePollActive, callback) => {
+let insertWebPollIntoDDB = ({poll, userData, makePollActive}, callback) => {
   const playEndpoint = `${userData.views[0].type}/${userData.accountName}/${userData.views[0].name}`;
   clearPriorWebPollEndpointSettings(playEndpoint, (err) => {
     if(err) {
@@ -184,7 +184,7 @@ let removeWebPollFromDDB = (poll, callback) => {
   });
 };
 
-let insertPollIdsIntoDDB = (poll, user, callback) => {
+let insertPollIdsIntoDDB = ({poll, user}, callback) => {
   let params = {
     Item: {
       pollId: poll.id,
@@ -280,11 +280,11 @@ let insertPollCorrectOptionPointsIntoDDB = (poll, callback) => {
   });
 };
 
-let putPollDataIntoDDB = (poll, userData, makePollActive, isNew, callback) => {
+let putPollDataIntoDDB = ({poll, userData, makePollActive, isNew}, callback) => {
   if (makePollActive) {
-    insertPollDataIntoDDB(poll, userData, (err) => {
+    insertPollDataIntoDDB({poll, user: userData}, (err) => {
       if(err) return callback(err);
-      insertPollIdsIntoDDB(poll, userData, (err) => {
+      insertPollIdsIntoDDB({poll, user: userData}, (err) => {
         if(err) return callback(err);
         if (!!poll.poll_setting.WEBVotingEnabled &&
             poll.poll_setting.WEBCorrectOptionId &&
@@ -313,10 +313,10 @@ let putPollDataIntoDDB = (poll, userData, makePollActive, isNew, callback) => {
       }
     });
   }
-  notifyClients(poll, userData, makePollActive, isNew);
+  notifyClients({poll, userData, makePollActive, isNew});
 };
 
-let notifyClients = (poll, userData, makePollActive, isNew) => {
+let notifyClients = ({poll, userData, makePollActive, isNew}) => {
   var pollData = poll;
   var accountName = userData.accountName;
   console.log('notifyClients insertPollIntoDDB', accountName, pollData.isActive, makePollActive);
@@ -353,7 +353,7 @@ let insertData = ({poll, userId, makePollActive, isNew}, callback) => {
     },
     (cb) => {
       if(!!poll.poll_setting.WEBVotingEnabled) {
-        insertWebPollIntoDDB(poll, userData, makePollActive, (err) => {
+        insertWebPollIntoDDB({poll, userData, makePollActive}, (err) => {
           if(err) {
             console.log('Failed to insert into web-poll', err);
             return cb(true);
@@ -375,7 +375,7 @@ let insertData = ({poll, userId, makePollActive, isNew}, callback) => {
     }
   ], (err, results) => {
     if(err) return callback(true);
-    putPollDataIntoDDB(poll, userData, makePollActive, isNew, callback);
+    putPollDataIntoDDB({poll, userData, makePollActive, isNew}, callback);
   });
 };
 
