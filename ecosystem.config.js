@@ -12,6 +12,7 @@ module.exports = {
       NODE_ENV: "local",
       PORT: 9000,
       CDN_ORIGIN: '',
+      SERVER_ORIGIN: '',
       JWT_SECRET: 'sIW7Rg5j&xnlXIrrE%z?N3CnzI*V3$',
       TWILIO_ACCOUNT_SID: 'AC5a150dbb030c2d146da4836404399fce',
       TWILIO_AUTH_TOKEN: 'd3da24755a5d0820cc7fce5f64eb641c',
@@ -38,6 +39,7 @@ module.exports = {
     env_staging: {
       NODE_ENV: "staging",
       CDN_ORIGIN: 'https://pq.excitem.com',
+      SERVER_ORIGIN: 'https://pollqa.excitem.com',
       AWS_API_GW_CTRL_API_URL: 'https://voteqa.excitem.com',
       AUTH_API_URL: 'https://authqa.excitem.com',
       SERVERLESS_REGION: 'us-east-2',
@@ -55,6 +57,7 @@ module.exports = {
     env_prod: {
       NODE_ENV: "prod",
       CDN_ORIGIN: 'https://p.excitem.com',
+      SERVER_ORIGIN: 'https://poll.excitem.com',
       AWS_API_GW_CTRL_API_URL: 'https://vote.excitem.com',
       AUTH_API_URL: 'https://auth.excitem.com',
       SERVERLESS_REGION: 'us-east-1',
