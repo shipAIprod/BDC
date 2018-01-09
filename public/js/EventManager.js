@@ -1,14 +1,10 @@
-/*
-(function(wsConnector, baseURL) {
-  //
-})(io, apiRoot);
-*/
 var wsConnector = io;
-var baseURL = apiRoot;
 
 function EventManager(resourceType) {
   if (!wsConnector || !resourceType) return false;
-  this.client = wsConnector(baseURL + resourceType);
+  this.client = wsConnector(wsOrigin + resourceType, {
+    path: wsPath
+  });
   this.ready = false;
   this.events = [];
   this.instances = [];
