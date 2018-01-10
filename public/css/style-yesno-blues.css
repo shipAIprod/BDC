@@ -1074,6 +1074,7 @@ button:focus {
   border-radius: 50%;
   display: inline-block;
   z-index: 5;
+  border: 2px solid #00D96D;
 }
 
 
