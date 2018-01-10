@@ -1,0 +1,69 @@
+var shouldGetResults = $('body').hasClass('update-results'),
+    showCorrectAnswer = $('body').hasClass('correct-answer'),
+    hasTwoOptions = $('body').hasClass('two-options'),
+    noOptions = $('body').hasClass('no-options'),
+    initAnim = true;
+
+$(document).ready(function() {
+  if (!Poll.hasActiveLink()) return;
+  $('body').addClass('start');
+  refreshView();
+});
+
+function updateVotes() {
+  Poll.results(function(err, data) {
+    for (var key in data) {
+      $('.result-item[data-option="' + key.match(/\d+/)[0] + '"] .option-percentage').text(data[key] + '%');
+    }
+  });
+}
+
+function refreshPoll() {
+  putPollContent();
+  shouldGetResults && updateVotes();
+}
+
+function putPollContent() {
+  $('.question-text').text(Poll.getFirstQuestion());
+  showCorrectAnswer && $('.result-item[data-option="' + Poll.correctAnswer() + '"]').addClass('result-item--correct');
+
+  if(noOptions) return;
+  var pollOptions = Poll.getOptions(),
+      numOptions = hasTwoOptions ? 2 : pollOptions.length;
+
+  for (var i = 0; i < numOptions; ++i) {
+    putOption(pollOptions[i], i + 1);
+  }
+}
+
+function putOption(optionData, index) {
+  var $row = {},
+    update = false;
+  if (!$('.result-item[data-option="' + optionData.id + '"]').length) {
+    $row = $('.templates .result-item').clone();
+  } else {
+    $row = $('.result-item[data-option="' + optionData.id + '"]');
+    update = true;
+  }
+
+  $row.attr('data-option', optionData.id);
+
+  // Option Text
+  $row.find('.option-text').text(optionData.optionText);
+  // Option Image
+  if (typeof optionData.optionImage === 'string') {
+    $row.find('.option-image').attr('src', assetsLink + optionData.optionImage);
+  }
+
+  if (!update) {
+    $('.result-options').append($row);
+  }
+}
+
+function refreshView() {
+  pollers.push(setInterval(function() {
+    Poll.getLatestModel(function(err) {
+      refreshPoll();
+    });
+  }, 1200));
+}
