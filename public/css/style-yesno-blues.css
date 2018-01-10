@@ -360,10 +360,43 @@ button:focus {
   border-bottom: 1px solid rgba(255, 255, 255, .12);
 }
 
-.header p {
+.header p,
+.header a {
   font-size: 14px;
 }
 
+.header a {
+  color: #fff;
+}
+
+.header a:hover {
+  opacity: .8;
+}
+
+.header a img {
+  width: 18px;
+  height: auto;
+  margin-right: 4px;
+  opacity: .65;
+  position: relative;
+  top: -1px;
+}
+
+.header-inner {
+  display: inline-flex;
+  align-items: center;
+}
+
+.header-inner>* {
+  padding: 0 8px;
+}
+
+.header .header-logout {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+}
 
 .start .header {
   opacity: 1;
@@ -1340,7 +1373,36 @@ button:focus {
 
 @media only screen and (max-width: 360px) {}
 
+@media screen and (min-width: 600px) {}
 
+
+@media only screen and (max-width: 599px) {
+
+  .header {
+    padding: 6px 15px;
+  }
+  .header a {
+    display: inline-block;
+    padding: 6px 8px;
+    margin: -6px 0;
+  }
+  .header a span {
+    display: none;
+  }
+  .header a img {
+    margin: 0;
+    opacity: 1;
+  }
+  .header-inner>* {
+    padding: 0;
+  }
+  .header .header-score {
+    padding-left: 6px;
+  }
+  .header .header-logout {
+    right: 0;
+  }
+}
 
 /* -- Landscape mode media query -- */
 
