@@ -13,7 +13,7 @@ $(document).ready(function() {
 
 function animateOptions(cb) {
   if(initAnim) return;
-  var $options = $('.poll-options .bar');
+  var $options = $('.poll-options .poll-item');
   $options.each(function(index) {
     var currentItem = $(this);
     setTimeout(function() {
@@ -55,7 +55,7 @@ function init() {
 
 function putPollContent() {
   $('.header-question h1, .question-text').text(Poll.getFirstQuestion());
-  showCorrectAnswer && $('.poll-item[data-option="' + Poll.correctAnswer() + '"]').addClass('bar-best active-best');
+  showCorrectAnswer && $('.poll-item[data-option="' + Poll.correctAnswer() + '"]').addClass('bar-best active-best result-item--correct');
   var pollOptions = Poll.getOptions(),
       numOptions = pollOptions.length;
 
@@ -77,6 +77,11 @@ function putOption(optionData, index) {
   initAnim && $row.addClass('active');
   $row.attr('data-option', optionData.id);
   $row.find('.bar-answer .bar-animated-text, .option-text').text(optionData.optionText);
+
+  // Option Image
+  if (typeof optionData.optionImage === 'string') {
+    $row.find('.option-image').attr('src', assetsLink + optionData.optionImage);
+  }
 
   if (!update) {
     if($('.poll-options .bar-cta').length) {

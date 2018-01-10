@@ -1,0 +1,61 @@
+<!DOCTYPE HTML>
+<html class="zoom">
+
+<head>
+  <%- include('static/head'); %>
+  <link rel="stylesheet" href="static/css/style-tv-blues.css">
+</head>
+<body class="update-results correct-answer no-scale-correct-answer">
+  <!-- Screen -->
+  <section class="screen">
+    <!-- Safe area -->
+    <div class="safe-zone">
+      <div class="screen-content">
+        <div class="header">
+          <p>Live Results</p>
+          <h1 class="heading"></h1>
+        </div>
+        <div class="content">
+          <!-- Bars -->
+          <ul class="list-unstyled list-resultbars bars poll-options">
+          </ul>
+          <!-- End Bars -->
+        </div>
+        <!-- Footer -->
+        <div class="footer">
+          <div class="footer-center">
+            <div class="join">
+              <img class="join-picto" src="static/img/icon-arrow-fat.png" alt="->">
+              <p>to vote go to <strong>excitem.tv/play</strong></p>
+            </div>
+            <div class="powered">
+              <p><strong>Powered by ExciteM</strong> - Real-time results</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End Screen -->
+  <div class="templates">
+    <li class="result-item poll-item">
+      <div class="circlebox">
+        <div class="circle">
+          <img class="option-image" src="static/img/new-york.jpg" alt="New York">
+        </div>
+        <div class="circleshadow"></div>
+      </div>
+      <p class="option-text">New York, NY</p>
+      <p class="bar-pct bar-percent"><span class="value option-percentage">0</span><span class="perc">%</span></p>
+      <div class="barbg">
+        <div class="bar option-result-bar" data-perc="0" style="width: 0%;"></div>
+      </div>
+    </li>
+  </div>
+  <%- include('on-air/common'); %>
+  <script type="text/javascript">
+    <%- include('on-air/controller/general'); %>
+  </script>
+</body>
+
+</html>
