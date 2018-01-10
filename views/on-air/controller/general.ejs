@@ -1,5 +1,6 @@
 var getResults = $('body').hasClass('update-results'),
     showCorrectAnswer = $('body').hasClass('correct-answer'),
+    noPercentageSign = $('body').hasClass('no-percentage-sign'),
     initAnim = false;
 
 $(document).ready(function() {
@@ -29,14 +30,20 @@ function animateOptions(cb) {
 function updateVotes() {
   Poll.results(function(err, data) {
     var bars = $('.poll-options .poll-item');
+    var $optionElem = {};
+    var percent = '';
     for (var key in data) {
-      var $optionElem = bars.filter('[data-option="' + key.match(/\d+/)[0] + '"]');
-        $optionElem
-        .find('.bar-percent .bar-animated-text, .option-percentage')
-        .text(data[key] + '%');
-        $optionElem
-        .find('.option-result-bar')
-        .animate({'width': data[key] + '%'}, 700);
+      $optionElem = bars.filter('[data-option="' + key.match(/\d+/)[0] + '"]');
+      percent = data[key];
+      if(!noPercentageSign) {
+        percent += '%';
+      }
+      $optionElem
+      .find('.bar-percent .bar-animated-text, .option-percentage')
+      .text(percent);
+      $optionElem
+      .find('.option-result-bar')
+      .animate({'width': data[key] + '%'}, 700);
     }
   });
 }
