@@ -184,10 +184,8 @@ function getPollViewModel(poll, templateDescriptor) {
   if (!poll.poll_setting) {
     return;
   }
-  if(!poll.poll_setting.WEBVotingEnabled ||
-     !poll.poll_setting.WEBTemplateName) {
-    poll.isActive = false;
-  } else if(['nextPoll', 'static'].indexOf(templateDescriptor.viewType) !== -1) {
+  if(poll.poll_setting.WEBVotingEnabled &&
+     ['nextPoll', 'static'].indexOf(templateDescriptor.viewType) !== -1) {
     // Hack
     poll.isActive = true;
   }
