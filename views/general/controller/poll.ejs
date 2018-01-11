@@ -74,7 +74,11 @@ var Poll = (function() {
   }
 
   function parsePartialPollInfo(data) {
-    Object.assign(pollInfo, data);
+    if(data.poll_setting) {
+      if(typeof data.poll_setting.WEBVotingEnabled === 'boolean') {
+        pollInfo.poll_setting.WEBVotingEnabled = data.poll_setting.WEBVotingEnabled;
+      }
+    }
   }
 
   function parseFullPollInfo(data) {
