@@ -9,6 +9,7 @@ import resetPollVotes from '../../controllers/poll/DDB/resetPollVotes';
 import User from '../../models/user';
 import PollSettings from '../../models/poll_settings';
 import stopPoll from '../../controllers/poll/stop';
+import clients from '../event/clients';
 import hash from 'hash.js';
 
 /**
@@ -160,6 +161,12 @@ const activateWeb = (req, res) => {
       WEBTemplateName: {$ne: null}
     }
   }).then(data => {
+    clients.broadcast('/poll', req.body.pollId, 'change', {
+      delta: true,
+      poll_setting: {
+        WEBVotingEnabled: !!req.body.enable
+      }
+    });
     res.send();
   }).catch(err => {
     return res.status(400).json({error: 'couldn\'t activate web voting'});

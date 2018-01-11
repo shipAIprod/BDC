@@ -61,14 +61,28 @@ var Poll = (function() {
   function onPollChange(data) {
     console.log('onPollChange', data);
     data = data.response;
+    if(data.delta) {
+      delete data.delta;
+      parsePartialPollInfo(data);
+    } else {
+      parseFullPollInfo(data);
+    }
+
+    if(typeof eventListeners['change'] === 'function') {
+      eventListeners['change']();
+    }
+  }
+
+  function parsePartialPollInfo(data) {
+    Object.assign(pollInfo, data);
+  }
+
+  function parseFullPollInfo(data) {
     if(isNewTemplate(data)) {
       return window.location.reload(true);
     }
     pollInfo = data;
     requestId = (data && data.id) || 0;
-    if(typeof eventListeners['change'] === 'function') {
-      eventListeners['change']();
-    }
   }
 
   // TODO: Deprecated

@@ -62,7 +62,6 @@ const notifyClients = (userId, callback) => {
     if (activeInfo.polls.length && activeInfo.polls[0].id) {
       pollId = activeInfo.polls[0].id;
     }
-    console.log('notifyClients removePoll', pollId);
     clients.broadcast('/poll', activeInfo.accountName, 'newActive', pollId);
     callback(false);
   });

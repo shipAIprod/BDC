@@ -56,6 +56,7 @@ function broadcast(resourceType, resourceId, event, message) {
     throw new Error('Unsupported resourceType / event');
   }
 
+  console.log('Broadcast to clients:', resourceType, resourceId, event);
   server.of(resourceType).in(resourceId).emit(event, message);
 }
 
