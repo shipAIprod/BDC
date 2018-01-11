@@ -329,7 +329,7 @@ button:focus {
 .list-resultbars li {
   padding: 0 20px;
   padding-bottom: 15px;
-  flex: 1 0 auto;
+  flex: 1 0 0;
   text-align: center;
   transform: rotate3d(0, 1, 0, 90deg);
   opacity: 0;
