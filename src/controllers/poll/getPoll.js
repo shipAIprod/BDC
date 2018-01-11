@@ -79,7 +79,7 @@ const getActivePollByAccount = (accountName, clb) => {
 const getLastActivePoll = (accountName, clb) => {
   User.findOne({where: {accountName}})
   .then((user) => {
-    if (!user) {
+    if(!user || !user.id) {
       return clb(null);
     }
     Poll.findAll({order: [['stopDate', 'DESC']],
@@ -95,6 +95,9 @@ const getLastActivePoll = (accountName, clb) => {
         poll[0].dataValues.userLogo = user.logo;
       }
       clb(poll[0]);
+    })
+    .catch((err) => {
+      clb(null);
     });
   });
 };
