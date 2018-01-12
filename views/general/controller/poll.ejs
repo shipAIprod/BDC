@@ -16,6 +16,7 @@ var Poll = (function() {
       userVoteLinkGenerator = '<%- userVoteLinkGenerator %>',
       voterInfoLink = '<%- voterInfoLink %>',
       pollEventsManager = null,
+      votes = {},
       supportedEvents = [
         {
           name: 'newActive',
@@ -23,6 +24,9 @@ var Poll = (function() {
         }, {
           name: 'change',
           callback: onPollChange
+        }, {
+          name: 'results',
+          callback: onPollResultsUpdate
         }
       ],
       eventListeners = {};
@@ -62,15 +66,40 @@ var Poll = (function() {
     console.log('onPollChange', data);
     data = data.response;
     if(data.delta) {
-      delete data.delta;
-      parsePartialPollInfo(data);
+      parsePartialPollInfo(data.set);
     } else {
-      parseFullPollInfo(data);
+      parseFullPollInfo(data.set);
     }
 
     if(typeof eventListeners['change'] === 'function') {
       eventListeners['change']();
     }
+  }
+
+  function onPollResultsUpdate(data) {
+    console.log('onPollResultsUpdate', data);
+    data = data.response;
+    if(data.delta) {
+      parsePartialPollResultsInfo(data.set);
+    } else {
+      parseFullPollResultsInfo(data.set);
+    }
+
+    if(typeof eventListeners['results'] === 'function') {
+      eventListeners['results'](votes);
+    }
+  }
+
+  function parsePartialPollResultsInfo(votesDelta) {
+    for(var optionId in votesDelta) {
+      if(!votes[optionId] ||
+         isNaN(Number(votesDelta[optionId]))) continue;
+      votes[optionId] += +votesDelta[optionId];
+    }
+  }
+
+  function parseFullPollResultsInfo(latestVotes) {
+    votes = latestVotes;
   }
 
   function parsePartialPollInfo(data) {
@@ -291,6 +320,7 @@ var Poll = (function() {
 
   }
 
+  // TODO: Deprecated
   function getResults(cb) {
     if(!requestId) return cb(true);
     $.get(apiPath + 'api/v1/poll/vote/percentages', {

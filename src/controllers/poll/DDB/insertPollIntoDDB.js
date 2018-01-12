@@ -327,7 +327,10 @@ let notifyClients = ({poll, userData, makePollActive, isNew}) => {
   if(!pollData.poll_setting.WEBShowCorrectOption) {
     pollData.poll_setting.WEBCorrectOptionId = null;
   }
-  clients.broadcast('/poll', pollData.id, 'change', pollData);
+  clients.broadcast('/poll', pollData.id, 'change', {
+    delta: false,
+    set: pollData
+  });
   pollData.isActive = !makePollActive;
 };
 

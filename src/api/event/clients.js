@@ -1,6 +1,6 @@
 let server = null;
 const supportedResourceTypes = {
-  '/poll': ['newActive', 'change'],
+  '/poll': ['newActive', 'change', 'results'],
   '/OATemplate': ['newActive'],
 };
 

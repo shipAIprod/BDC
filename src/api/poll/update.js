@@ -163,8 +163,10 @@ const activateWeb = (req, res) => {
   }).then(data => {
     clients.broadcast('/poll', req.body.pollId, 'change', {
       delta: true,
-      poll_setting: {
-        WEBVotingEnabled: !!req.body.enable
+      set: {
+        poll_setting: {
+          WEBVotingEnabled: !!req.body.enable
+        }
       }
     });
     res.send();
