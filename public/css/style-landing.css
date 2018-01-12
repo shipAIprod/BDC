@@ -3261,6 +3261,10 @@ a:hover, a:focus {
   background-color: red;
 }
 
+.single .presentation--fixed .presentation-body .presentation-qa {
+  overflow-y: hidden;
+}
+
 .presentation--fixed .presentation-body .presentation-qa {
   flex: 1 1 auto;
   overflow-y: scroll;
