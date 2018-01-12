@@ -3210,7 +3210,7 @@ a:hover, a:focus {
 /*# sourceMappingURL=style-landing.css.map */
 
 .logo-by-excitem {
-  width: 120px;
+  width: 64px;
 }
 
 .list-voteoptions > li .list-vote-options-link .eventid {
@@ -3261,11 +3261,16 @@ a:hover, a:focus {
   background-color: red;
 }
 
+.single .presentation--fixed .presentation-body .presentation-qa {
+  overflow-y: hidden;
+}
+
 .presentation--fixed .presentation-body .presentation-qa {
   flex: 1 1 auto;
-  overflow-y: auto;
+  overflow-y: scroll;
   padding-left: 50px;
   padding-right: 50px;
+  height: 25em;
 }
 
 .list-questions .question {
