@@ -1,0 +1,61 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head'); %>
+  <link href='//fonts.googleapis.com/css?family=Lato:400,900' rel='stylesheet'>
+  <link rel="stylesheet" href="static/css/style-lt-blues.css">
+</head>
+
+<body class="no-options">
+  <!-- Screen -->
+  <section class="lowerthird">
+    <div class="animbar">
+      <div class="animbar-inner">
+        <img class="animbar-bar" src="static/img/bar-highlight.png" alt="Line">
+      </div>
+      <div class="animbar-highlight">
+        <img src="static/img/bar-highlight-lights.png" alt="Lights">
+      </div>
+    </div>
+    <div class="contentbar">
+      <div class="questionbox">
+        <p class="question-subhead"></p>
+        <p class="question question-text"></p>
+      </div>
+      <div class="brandingspace">
+        <div class="join join-animated">
+          <svg class="join-picto" height="99.72px" version="1.1" viewBox="0 0 100 99.72" width="100px" x="0px" xmlns="http://www.w3.org/2000/svg" y="0px">
+          <path clip-rule="evenodd" d="M0,49.859C0,22.322,22.386,0,50,0 c27.616,0,50,22.322,50,49.859c0,27.539-22.384,49.861-50,49.861C22.386,99.72,0,77.398,0,49.859z" fill="#1E2577" fill-rule="evenodd" class="circle"></path>
+          <polygon fill="#FFFFFF" class="arrow" points="51.111,24.838 51.111,37.672 27.778,37.672 27.778,63.155 51.111,63.155 51.111,75.966 76.341,49.857"></polygon>
+          </svg>
+          <p>to vote go to<br>
+            <strong>play.excitem.tv</strong>
+        </p></div>
+      </div>
+      <div class="branding">
+        <p>Powered by ExciteM</p>
+      </div>
+    </div>
+    <div class="animbar animbar-alt">
+      <div class="animbar-inner">
+        <img class="animbar-bar" src="static/img/bar-highlight.png" alt="Line">
+      </div>
+      <div class="animbar-highlight">
+        <img src="static/img/bar-highlight-lights.png" alt="Lights">
+      </div>
+    </div>
+  </section>
+  <!-- End Screen -->
+  <%- include('on-air/common'); %>
+  <script type="text/javascript">
+    <%- include('on-air/controller/bluesLT'); %>
+    $(document).ready(function($) {
+      setInterval(function() {
+        $('.join-animated').toggleClass('altstate');
+      }, 2000);
+    });
+  </script>
+</body>
+
+</html>

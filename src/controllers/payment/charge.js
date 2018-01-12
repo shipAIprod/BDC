@@ -20,7 +20,7 @@ const doCharge = (userId, planId, amount, customerId, coupon, clb, errClb) => {
 
 let create = (userId, planId, amount, customerId, clb) => {
   stripe.charges.create({
-    amount,
+    amount: Math.ceil(amount),
     currency: 'usd',
     customer: customerId,
   }, (err, charge) => {

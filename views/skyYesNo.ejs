@@ -1,0 +1,120 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head', {GTMContainerId: 'GTM-TJCRW6Q'}); %>
+  <link rel="stylesheet" href="static/css/style-yesno-blues.css">
+</head>
+
+<body class="two-options user-vote">
+  <!-- Google Tag Manager (noscript) -->
+  <% var containerIds = ['GTM-TJCRW6Q', 'GTM-PW4D72M'];
+    for (var i in containerIds) { %>
+  <noscript>
+    <iframe src="https://www.googletagmanager.com/ns.html?id=<%= containerIds[i] %>"
+      height="0" width="0" style="display:none;visibility:hidden">
+    </iframe>
+  </noscript>
+  <% } %> <!-- end for -->
+  <!-- End Google Tag Manager (noscript) -->
+  <!-- Preloader -->
+  <div class="preloader">
+    <div class="circle">
+      <canvas class="line" width="560" height="560"></canvas>
+      <div class="head">
+        <p class="show">POLL</p>
+        <h2></h2>
+        <div class="loadmsg">
+          <p class="percent"><span>0</span>%</p>
+          <p class="loading">LOADING</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- End Preloader -->
+  <!-- Btn back to start -->
+  <a href="#" class="btn btn-back btn-backtostart"><i class="icon-arrow"></i>BACK</a>
+  <!-- Btn Next -->
+  <a href="#" class="btn btn-primary btn-nextpoll withlasticon">NEXT POLL<i class="icon-arrow"></i></a>
+  <!-- Poll -->
+  <section class="poll">
+    <!-- Bg image -->
+    <div class="bg"></div>
+    <%- include('play/components/fuse-header') %>
+    <!-- Main Content -->
+    <section class="main-content main-content-withheader">
+      <!-- Question -->
+      <div class="question">
+        <p class="question-head"></p>
+      </div>
+      <!-- Votes -->
+      <div class="content">
+        <!-- Voting Box -->
+        <div class="vote-box">
+          <div class="orarc">
+            <div class="orarc-or">OR</div>
+          </div>
+          <div class="votes voting-options">
+          </div>
+        </div>
+        <!-- End Voting Box -->
+      </div>
+      <!-- End Content -->
+      <div class="footer" data-iframe-height="1">
+        <div class="footer-logo">
+        </div>
+        <div class="footer-logo-corner">
+        </div>
+        <div class="footer-powered">
+          <p>Powered by</p>
+          <img src="static/img/logo-excitem-white.png" alt="Excitem" />
+        </div>
+      </div>
+    </section>
+    <!-- End Main Content -->
+    <!-- Chart Overlay -->
+    <div class="overlay results-section">
+      <div class="body">
+        <div class="chart-results">
+          <div class="bars result-options">
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- End Chart Overlay -->
+    <div class="templates">
+      <div class="vote poll-item custom-fuse yes-no">
+        <a href="#" class="">
+          <div class="circle">
+            <img src="static/img/plaque-circle-blue.png" alt="Bg" />
+            <img class="vote-bg-active" src="static/img/plaque-circle-active.png" alt="Active" />
+          </div>
+          <div class="vote-name">
+            <svg version="1.1" class="thumbs" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="64px" height="62.114px" viewBox="0 0 64 62.114" enable-background="new 0 0 64 62.114" xml:space="preserve">
+              <rect class="thumbs1" y="23.284" fill-rule="evenodd" clip-rule="evenodd" fill="#fff" width="18.456" height="38.827" />
+              <path class="thumbs2" fill="#fff" d="M19.64,26.091c0,0,9.542-5.1,9.954-22.139c0,0-0.164-3.953,3.951-3.953c4.116,0,8.095,4.857,6.682,22.556 h17.356c0,0,6.241,0,6.413,6.174c0.173,6.174-4.438,6.256-4.438,6.256s3.046,1.482,2.881,5.928 c-0.164,4.445-5.515,5.063-5.515,5.063s2.387,2.435,0.494,6.343c-1.894,3.907-5.206,2.754-5.206,2.754s2.078,1.646,0.925,4.445 c-1.152,2.798-3.457,2.593-3.457,2.593H26.485c0,0-5.194-2.34-6.846-6.773V26.091z" />
+            </svg>
+            <p></p>
+          </div>
+        </a>
+      </div>
+      <div class="result-item yes-no custom-fuse">
+        <div class="barbg">
+          <div class="bar" style="height: 0%" data-perc="0">
+            <p class="perc">0%</p>
+          </div>
+        </div>
+        <div class="circle">
+          <svg version="1.1" class="thumbs" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="64px" height="62.114px" viewBox="0 0 64 62.114" enable-background="new 0 0 64 62.114" xml:space="preserve">
+            <rect class="thumbs1" y="23.284" fill-rule="evenodd" clip-rule="evenodd" fill="#fff" width="18.456" height="38.827" />
+            <path class="thumbs2" fill="#fff" d="M19.64,26.091c0,0,9.542-5.1,9.954-22.139c0,0-0.164-3.953,3.951-3.953c4.116,0,8.095,4.857,6.682,22.556 h17.356c0,0,6.241,0,6.413,6.174c0.173,6.174-4.438,6.256-4.438,6.256s3.046,1.482,2.881,5.928 c-0.164,4.445-5.515,5.063-5.515,5.063s2.387,2.435,0.494,6.343c-1.894,3.907-5.206,2.754-5.206,2.754s2.078,1.646,0.925,4.445 c-1.152,2.798-3.457,2.593-3.457,2.593H26.485c0,0-5.194-2.34-6.846-6.773V26.091z" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End Poll -->
+  <%- include('play/common'); %>
+</body>
+
+</html>

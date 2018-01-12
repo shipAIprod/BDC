@@ -313,6 +313,14 @@ function putVoteOption(optionData, index) {
   } else {
     $row.find('> a').text(optionData.optionText);
   }
+  if (templateId.indexOf('yes-no') !== -1) {
+    if(index%2) {
+      $row.find('.vote-bg-active').attr('src', 'static/img/plaque-circle-active-yes.png');
+    } else {
+      $row.find('.vote-bg-active').attr('src', 'static/img/plaque-circle-active-no.png');
+    }
+
+  }
 
   if (!update) {
     if(twoOptions && hasOptionDivider) {
