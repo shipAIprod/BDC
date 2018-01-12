@@ -3263,9 +3263,10 @@ a:hover, a:focus {
 
 .presentation--fixed .presentation-body .presentation-qa {
   flex: 1 1 auto;
-  overflow-y: auto;
+  overflow-y: scroll;
   padding-left: 50px;
   padding-right: 50px;
+  height: 25em;
 }
 
 .list-questions .question {
