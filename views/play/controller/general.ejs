@@ -18,11 +18,7 @@ $(document).ready(function() {
 
   if (!Poll.hasActiveLink()) return;
   refreshView();
-  Poll.registerForUpdates({
-    'newActive': routeToActivePoll,
-    'change': refreshView,
-    'results': updateVotes
-  });
+  setupReactivity();
 });
 
 //-- Show Form and Results --//
@@ -59,6 +55,22 @@ $('body').on('click', '.btn-back', function(e) {
   }
   showUserVote && $('.result-options .result-item').removeClass('result-item--selected');
 });
+
+function setupReactivity() {
+  Poll.results(function(err, data) {
+    if(err) {
+      return setTimeout(function() {
+        setupReactivity();
+      }, 500);
+    }
+    updateVotes(data);
+    Poll.registerForUpdates({
+      'newActive': routeToActivePoll,
+      'change': refreshView,
+      'results': updateVotes
+    });
+  });
+}
 
 function preview() {
   showView();

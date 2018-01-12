@@ -16,6 +16,7 @@ var Poll = (function() {
       userVoteLinkGenerator = '<%- userVoteLinkGenerator %>',
       voterInfoLink = '<%- voterInfoLink %>',
       pollEventsManager = null,
+      totalVotes = 0,
       votes = {},
       supportedEvents = [
         {
@@ -91,10 +92,12 @@ var Poll = (function() {
   }
 
   function parsePartialPollResultsInfo(votesDelta) {
+    var oldTotal = totalVotes;
     for(var optionId in votesDelta) {
       if(!votes[optionId] ||
          isNaN(Number(votesDelta[optionId]))) continue;
-      votes[optionId] += +votesDelta[optionId];
+      votes[optionId] += ((votes[optionId]/100 * oldTotal) + votesDelta[optionId]) / (oldTotal + votesDelta[optionId]);
+      totalVotes += votesDelta[optionId];
     }
   }
 
@@ -317,17 +320,20 @@ var Poll = (function() {
         cb(err);
       }
     });
-
   }
 
-  // TODO: Deprecated
   function getResults(cb) {
     if(!requestId) return cb(true);
     $.get(apiPath + 'api/v1/poll/vote/percentages', {
-      id: requestId
+      id: requestId,
+      sum: true
     })
     .done(function(data) {
-      cb(null, data);
+      if(!isNaN(Number(data.total)) ||
+         !Array.isArray(data.percentages)) return;
+      totalVotes = data.total;
+      votes = data.percentages;
+      cb(null, votes);
     })
     .fail(function(err) {
       cb(err);
