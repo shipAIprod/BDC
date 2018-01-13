@@ -1,7 +1,7 @@
 import update from '../../controllers/poll/update';
 import removePollDDB from '../../controllers/poll/DDB/removePoll';
 import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
-import insertAnalytics from '../../controllers/poll/DDB/insertAnalytics';
+import insertAnalytics from '../../controllers/poll/DDB/editAnalytics';
 import getPoll from '../../controllers/poll/getPoll';
 import { getUserIdByLink } from '../../controllers/poll/presentation';
 import responseController from '../../controllers/responseLimit';
@@ -163,8 +163,10 @@ const activateWeb = (req, res) => {
   }).then(data => {
     clients.broadcast('/poll', req.body.pollId, 'change', {
       delta: true,
-      poll_setting: {
-        WEBVotingEnabled: !!req.body.enable
+      set: {
+        poll_setting: {
+          WEBVotingEnabled: !!req.body.enable
+        }
       }
     });
     res.send();
@@ -196,7 +198,7 @@ const reset = (req, res) => {
     return res.status(400).json({ error: 'missing parameter: poll id is required'});
   }
   getPoll.getPollByPollIdAndUserId(pollId, req.user.id, (poll) => {
-    insertAnalytics(poll, (err) => {
+    insertAnalytics(poll, 'all', (err) => {
       if (err) {
         return res.status(400).json({error: 'data is not reseted'});
       }
@@ -204,7 +206,6 @@ const reset = (req, res) => {
       resetPollVotes(pollId, ()  => {
         res.send({poll});
       });
-      // res.send({poll});
     });
   }, () => res.status(400).json({ error: 'data was not removed from DDB'}));
 };

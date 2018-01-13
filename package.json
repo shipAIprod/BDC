@@ -71,6 +71,8 @@
     "sendgrid": "^5.1.2",
     "sequelize": "^3.30.4",
     "socket.io": "^2.0.4",
+    "socket.io-emitter": "^3.1.1",
+    "socket.io-redis": "^5.2.0",
     "stripe": "^4.23.1",
     "twilio": "^3.4.0",
     "webpack": "^3.3.0",
