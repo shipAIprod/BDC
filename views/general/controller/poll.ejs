@@ -329,7 +329,7 @@ var Poll = (function() {
       sum: true
     })
     .done(function(data) {
-      if(!isNaN(Number(data.total)) ||
+      if(isNaN(Number(data.total)) ||
          typeof data.percentages !== 'object') return;
       totalVotes = data.total;
       votes = data.percentages;
