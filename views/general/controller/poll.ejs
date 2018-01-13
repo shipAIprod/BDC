@@ -93,11 +93,19 @@ var Poll = (function() {
 
   function parsePartialPollResultsInfo(votesDelta) {
     var oldTotal = totalVotes;
+    var voteCounts = [];
     for(var optionId in votesDelta) {
       if(!votes['id' + optionId] ||
          isNaN(Number(votesDelta[optionId]))) continue;
-      votes['id' + optionId] += ((votes['id' + optionId]/100 * oldTotal) + votesDelta[optionId]) / (oldTotal + votesDelta[optionId]);
+      voteCounts['id' + optionId] = ((votes['id' + optionId] / 100 * oldTotal) + votesDelta[optionId]);
       totalVotes += votesDelta[optionId];
+    }
+    for(var option in votes) {
+      if(voteCounts[option]) {
+        votes[option] = Math.round(voteCounts[option] / totalVotes * 100);
+      } else {
+        votes[option] = Math.round(votes[option] * oldTotal / totalVotes);
+      }
     }
   }
 

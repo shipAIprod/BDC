@@ -52,4 +52,4 @@ function notifyClients() {
   }
 }
 
-setInterval(notifyClients, 300);
+setInterval(notifyClients, 1000);
