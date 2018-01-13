@@ -94,9 +94,9 @@ var Poll = (function() {
   function parsePartialPollResultsInfo(votesDelta) {
     var oldTotal = totalVotes;
     for(var optionId in votesDelta) {
-      if(!votes[optionId] ||
+      if(!votes['id' + optionId] ||
          isNaN(Number(votesDelta[optionId]))) continue;
-      votes[optionId] += ((votes[optionId]/100 * oldTotal) + votesDelta[optionId]) / (oldTotal + votesDelta[optionId]);
+      votes['id' + optionId] += ((votes['id' + optionId]/100 * oldTotal) + votesDelta[optionId]) / (oldTotal + votesDelta[optionId]);
       totalVotes += votesDelta[optionId];
     }
   }
