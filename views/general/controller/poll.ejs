@@ -95,7 +95,7 @@ var Poll = (function() {
     var oldTotal = totalVotes;
     var voteCounts = [];
     for(var optionId in votesDelta) {
-      if(!votes['id' + optionId] ||
+      if(typeof votes['id' + optionId] !== 'number' ||
          isNaN(Number(votesDelta[optionId]))) continue;
       voteCounts['id' + optionId] = ((votes['id' + optionId] / 100 * oldTotal) + votesDelta[optionId]);
       totalVotes += votesDelta[optionId];
