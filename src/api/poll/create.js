@@ -1,7 +1,7 @@
 import createPoll from '../../controllers/poll/create';
 import PollSettings from '../../models/poll_settings';
 import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
-import insertAnalytics from '../../controllers/poll/DDB/insertAnalytics';
+import insertAnalytics from '../../controllers/poll/DDB/editAnalytics';
 import createFBPoll from '../../controllers/facebook/createPoll';
 import getPoll from '../../controllers/poll/getPoll';
 import update from '../../controllers/poll/update';
@@ -123,7 +123,7 @@ function updateCorrectOptionId (req, clb) {
 
 function insertIntoDDB (req, res, next) {
   getPoll.getPollByPollIdAndUserId(req.body.pollId, req.userId, poll => {
-    insertAnalytics(poll, (err) => {
+    insertAnalytics(poll, 'all', (err) => {
       if(err) {
         return res.errorHandler('DDB_error');
       }

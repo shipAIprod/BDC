@@ -103,7 +103,7 @@ var Poll = (function() {
     for(var option in votes) {
       if(voteCounts[option]) {
         votes[option] = Math.round(voteCounts[option] / totalVotes * 100);
-      } else {
+      } else if(votes[option]) {
         votes[option] = Math.round(votes[option] * oldTotal / totalVotes);
       }
     }

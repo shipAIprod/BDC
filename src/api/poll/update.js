@@ -1,7 +1,7 @@
 import update from '../../controllers/poll/update';
 import removePollDDB from '../../controllers/poll/DDB/removePoll';
 import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
-import insertAnalytics from '../../controllers/poll/DDB/insertAnalytics';
+import insertAnalytics from '../../controllers/poll/DDB/editAnalytics';
 import getPoll from '../../controllers/poll/getPoll';
 import { getUserIdByLink } from '../../controllers/poll/presentation';
 import responseController from '../../controllers/responseLimit';
@@ -198,7 +198,7 @@ const reset = (req, res) => {
     return res.status(400).json({ error: 'missing parameter: poll id is required'});
   }
   getPoll.getPollByPollIdAndUserId(pollId, req.user.id, (poll) => {
-    insertAnalytics(poll, (err) => {
+    insertAnalytics(poll, 'all', (err) => {
       if (err) {
         return res.status(400).json({error: 'data is not reseted'});
       }
@@ -206,7 +206,6 @@ const reset = (req, res) => {
       resetPollVotes(pollId, ()  => {
         res.send({poll});
       });
-      // res.send({poll});
     });
   }, () => res.status(400).json({ error: 'data was not removed from DDB'}));
 };
