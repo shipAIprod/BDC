@@ -50,7 +50,6 @@ export default function(app) {
         {url: /\/response\/insert\/limits/ig, methods: ['GET']},
         {url: /\/migrate/ig, methods: ['GET']},
         {url: /\/socket\.io/ig, methods: ['GET']},
-        {url: /\/a\/b\/c\/d/ig, methods: ['GET']},
         {url: /\/open/ig, methods: ['GET', 'PUT', 'POST']},
       ],
     }));
