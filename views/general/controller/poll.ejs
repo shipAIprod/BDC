@@ -16,6 +16,8 @@ var Poll = (function() {
       userVoteLinkGenerator = '<%- userVoteLinkGenerator %>',
       voterInfoLink = '<%- voterInfoLink %>',
       pollEventsManager = null,
+      totalVotes = 0,
+      votes = {},
       supportedEvents = [
         {
           name: 'newActive',
@@ -23,6 +25,9 @@ var Poll = (function() {
         }, {
           name: 'change',
           callback: onPollChange
+        }, {
+          name: 'results',
+          callback: onPollResultsUpdate
         }
       ],
       eventListeners = {};
@@ -62,15 +67,50 @@ var Poll = (function() {
     console.log('onPollChange', data);
     data = data.response;
     if(data.delta) {
-      delete data.delta;
-      parsePartialPollInfo(data);
+      parsePartialPollInfo(data.set);
     } else {
-      parseFullPollInfo(data);
+      parseFullPollInfo(data.set);
     }
 
     if(typeof eventListeners['change'] === 'function') {
       eventListeners['change']();
     }
+  }
+
+  function onPollResultsUpdate(data) {
+    console.log('onPollResultsUpdate', data);
+    data = data.response;
+    if(data.delta) {
+      parsePartialPollResultsInfo(data.set);
+    } else {
+      parseFullPollResultsInfo(data.set);
+    }
+
+    if(typeof eventListeners['results'] === 'function') {
+      eventListeners['results'](votes);
+    }
+  }
+
+  function parsePartialPollResultsInfo(votesDelta) {
+    var oldTotal = totalVotes;
+    var voteCounts = [];
+    for(var optionId in votesDelta) {
+      if(!votes['id' + optionId] ||
+         isNaN(Number(votesDelta[optionId]))) continue;
+      voteCounts['id' + optionId] = ((votes['id' + optionId] / 100 * oldTotal) + votesDelta[optionId]);
+      totalVotes += votesDelta[optionId];
+    }
+    for(var option in votes) {
+      if(voteCounts[option]) {
+        votes[option] = Math.round(voteCounts[option] / totalVotes * 100);
+      } else if(votes[option]) {
+        votes[option] = Math.round(votes[option] * oldTotal / totalVotes);
+      }
+    }
+  }
+
+  function parseFullPollResultsInfo(latestVotes) {
+    votes = latestVotes;
   }
 
   function parsePartialPollInfo(data) {
@@ -288,16 +328,20 @@ var Poll = (function() {
         cb(err);
       }
     });
-
   }
 
   function getResults(cb) {
     if(!requestId) return cb(true);
     $.get(apiPath + 'api/v1/poll/vote/percentages', {
-      id: requestId
+      id: requestId,
+      sum: true
     })
     .done(function(data) {
-      cb(null, data);
+      if(isNaN(Number(data.total)) ||
+         typeof data.percentages !== 'object') return;
+      totalVotes = data.total;
+      votes = data.percentages;
+      cb(null, votes);
     })
     .fail(function(err) {
       cb(err);

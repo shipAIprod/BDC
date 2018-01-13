@@ -49,7 +49,7 @@ const getPercentList = function(answers) {
     return answers;
   }
 
-  // Get precentages
+  // Get percentages
   for (const key in answers) {
     if (answers.hasOwnProperty(key)) {
       actualPercentages[key] = 100 * answers[key] / sum;
@@ -107,10 +107,20 @@ const getVotePercentages = (req, res) => {
   if (!req.query.id) {
     return res.status(400).json({error: 'Missing parameter'});
   }
+  const getSum = typeof req.query.sum !== 'undefined';
 
   getResults(+req.query.id, (data) => {
     const options = collectAnswers(data.Item);
-    res.status(200).json(getPercentList(options));
+    const percentages = getPercentList(options);
+    if(getSum) {
+      const sum = sumVoteCount(options);
+      res.status(200).json({
+        total: sum,
+        percentages
+      });
+    } else {
+      res.status(200).json(percentages);
+    }
   });
 };
 

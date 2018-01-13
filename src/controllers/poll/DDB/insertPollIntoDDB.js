@@ -319,7 +319,6 @@ let putPollDataIntoDDB = ({poll, userData, makePollActive, isNew}, callback) => 
 let notifyClients = ({poll, userData, makePollActive, isNew}) => {
   var pollData = poll;
   var accountName = userData.accountName;
-  console.log('notifyClients insertPollIntoDDB', accountName, pollData.isActive, makePollActive);
   if(makePollActive && (!pollData.isActive || isNew)) {
     clients.broadcast('/poll', accountName, 'newActive', pollData.id);
   }
@@ -327,7 +326,10 @@ let notifyClients = ({poll, userData, makePollActive, isNew}) => {
   if(!pollData.poll_setting.WEBShowCorrectOption) {
     pollData.poll_setting.WEBCorrectOptionId = null;
   }
-  clients.broadcast('/poll', pollData.id, 'change', pollData);
+  clients.broadcast('/poll', pollData.id, 'change', {
+    delta: false,
+    set: pollData
+  });
   pollData.isActive = !makePollActive;
 };
 
