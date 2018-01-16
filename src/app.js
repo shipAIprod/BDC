@@ -1,5 +1,6 @@
 import http from 'http';
 import express from 'express';
+import awsXray from 'aws-xray-sdk';
 import winston from 'winston';
 
 import config from './config/environment';
@@ -7,12 +8,14 @@ import database from './lib/database';
 
 // Setup server
 const app = express();
+app.use(awsXray.express.openSegment('ballot-app'));
 const server = http.createServer(app);
 
 require('./config/express').default(app, server);
 require('./config/routes').default(app);
 require('./config/auth').default(app);
 
+app.use(awsXray.express.closeSegment());
 // Start server
 database.sync().then(() => {
   app.mainServer = server.listen(
