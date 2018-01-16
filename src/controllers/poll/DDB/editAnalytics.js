@@ -23,7 +23,7 @@ export default (poll, optionsToResetVotes, callback) => {
         console.log("error when putting data into Analytics_option_source table", err);
         callback(true);
       } else if (data) {
-        informClientsOfResultsReset(data);
+        informClientsOfResultsReset();
         callback(false);
       } else {
         callback(true);
@@ -31,10 +31,10 @@ export default (poll, optionsToResetVotes, callback) => {
     });
   };
 
-  let informClientsOfResultsReset = (data) => {
+  let informClientsOfResultsReset = () => {
     clients.broadcast('/poll', pollId, 'results', {
       delta: false,
-      set: votePercentages.getPercentList(votePercentages.collectAnswers(data))
+      set: votePercentages.getPercentList(votePercentages.collectAnswers(paramsSources.Item))
     });
   };
 
