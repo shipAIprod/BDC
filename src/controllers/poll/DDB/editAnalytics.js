@@ -1,5 +1,6 @@
 import connection from '../../../modules/DDBConnection';
 import clients from '../../../api/event/clients';
+import votePercentages from '../../../api/poll/votePercentages';
 
 /**
  * Edit analytics data in DDB
@@ -22,10 +23,7 @@ export default (poll, optionsToResetVotes, callback) => {
         console.log("error when putting data into Analytics_option_source table", err);
         callback(true);
       } else if (data) {
-        clients.broadcast('/poll', pollId, 'results', {
-          delta: false,
-          set: getPollVoteSummary()
-        });
+        informClientsOfResultsReset(data);
         callback(false);
       } else {
         callback(true);
@@ -33,14 +31,11 @@ export default (poll, optionsToResetVotes, callback) => {
     });
   };
 
-  let getPollVoteSummary = () => {
-    var votes = {};
-    for(var option in paramsSources.Item) {
-      if(!paramsSources.Item.hasOwnProperty(option) ||
-         option === 'pollId') continue;
-      votes[option] = paramsSources.Item[option].Overall;
-    }
-    return votes;
+  let informClientsOfResultsReset = () => {
+    clients.broadcast('/poll', pollId, 'results', {
+      delta: false,
+      set: votePercentages.getPercentList(votePercentages.collectAnswers(data))
+    });
   };
 
   let modifyExistingAnalytics = () => {
