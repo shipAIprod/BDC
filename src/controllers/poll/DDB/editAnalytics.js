@@ -31,7 +31,7 @@ export default (poll, optionsToResetVotes, callback) => {
     });
   };
 
-  let informClientsOfResultsReset = () => {
+  let informClientsOfResultsReset = (data) => {
     clients.broadcast('/poll', pollId, 'results', {
       delta: false,
       set: votePercentages.getPercentList(votePercentages.collectAnswers(data))
