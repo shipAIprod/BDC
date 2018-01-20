@@ -5,7 +5,7 @@ import twilio from 'twilio';
 
 let client = new twilio(accountSid, authToken);
 
-const getPhoneNumbersByAreCode = (areaCode, clb) => {
+const getPhoneNumbersByAreaCode = (areaCode, clb) => {
   client.availablePhoneNumbers('US').local.list({
     areaCode: areaCode
   }, function(err, data) {
@@ -15,7 +15,7 @@ const getPhoneNumbersByAreCode = (areaCode, clb) => {
         list.push({
           number: data[i].phoneNumber,
           friendlyName: data[i].friendlyName,
-        })
+        });
       }
     }
 
@@ -31,7 +31,7 @@ const buyPhoneNumber = (phoneNumber, email, clb, errClb) => {
     phoneNumber: phoneNumber,
     // voiceMethod: "GET"
   }, function(err, number) {
-    if(err) {
+    if (err) {
       console.log("error when buying phone number", err);
       return errClb();
     }
@@ -41,6 +41,6 @@ const buyPhoneNumber = (phoneNumber, email, clb, errClb) => {
 };
 
 export default {
-  getPhoneNumbersByAreCode,
+  getPhoneNumbersByAreaCode,
   buyPhoneNumber
 };
