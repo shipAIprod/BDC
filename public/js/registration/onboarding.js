@@ -21,7 +21,6 @@ function createPhoneNumberList(phoneNumbers) {
       .attr('data-id', i);
     (function(item) {
       $item.on('click', function(event) {
-        console.log(item);
         $('.phone-number-item').removeClass('active');
         $(event.target).addClass('active');
         selectedPhoneNumber = item;
@@ -100,9 +99,7 @@ $('#select-phone-number').on('click', function() {
   if ($item.length) {
     selectedPhoneNumber = phoneNumbers[$item.attr('data-id')];
   }
-  console.log($item);
   updateSelectedPhoneNumber();
-
 });
 
 function updateUserData() {
@@ -117,22 +114,17 @@ $('#account-name').on('input paste', function(event) {
   $('.account-available').hide();
   $('.account-unavailable').hide();
 
-  console.log('newAccountName', newAccountName);
   if (!newAccountName) return;
   if (newAccountName === user.accountName) {
-    console.log('same as selected');
     $('#select-event-name').removeClass('disabled');
   } else if (!pattern.test(newAccountName)) {
-    console.log('Pattern fail');
     $('#select-event-name').addClass('disabled');
   } else {
-    console.log('Uniqueness test');
     checkAccountNameUniqueness(newAccountName);
   }
 });
 
 $('#show-numbers-button').on('click', function(event) {
-  // console.log(event.target);
   getPhoneNumbers($('#area-code-value').val());
 });
 
@@ -171,7 +163,7 @@ $('#select-event-name').on('click', function() {
         'Authorization': 'Bearer ' + token
       },
       success: function(data) {
-        console.log(data);
+        //
       }
     });
   }
@@ -191,9 +183,8 @@ $('#select-start-date').on('click', function() {
         'Authorization': 'Bearer ' + token
       },
       success: function(data) {
-        console.log(data);
+        //
       }
     });
   }
-  console.log(selectedDate);
 });
