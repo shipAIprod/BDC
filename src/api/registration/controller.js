@@ -126,7 +126,7 @@ const updateUserCardInfo = (req, res) => {
 
 const getPhoneNumbers = (req, res) => {
   const areaCode = req.query.areaCode;
-  twilioController.getPhoneNumbersByAreCode(areaCode, (list) => {
+  twilioController.getPhoneNumbersByAreaCode(areaCode, (list) => {
     res.send(list);
   });
 };
