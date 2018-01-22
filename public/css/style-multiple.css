@@ -2900,3 +2900,31 @@ img.logo[src*=http] {
   top: -2px;
   letter-spacing: 1px;
 }
+
+.multiple.embed .btn-back {
+  margin-bottom: 0;
+}
+.multiple.embed .preloader {
+  position: static;
+  height: 450px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.multiple.embed .preloader .circle {
+  top: auto;
+  margin-top: 0;
+}
+.multiple.embed .poll {
+  position: static;
+  min-height: 450px;
+  height: auto;
+  overflow: hidden;
+}
+.multiple.embed .main-content {
+  position: static;
+  min-height: 450px;
+}
+.multiple.embed.show-results .main-content {
+  transform: translateX(-100%);
+}

@@ -45,7 +45,7 @@ let renderPurchasePage = (req, res) => {
 };
 
 let renderOnBoardingPage = (req, res) => {
-  twilioController.getPhoneNumbersByAreCode(null, (phoneList) => {
+  twilioController.getPhoneNumbersByAreaCode(null, (phoneList) => {
     res.render('registration/signup-onboarding', {
       basePath: process.env.API_ROOT,
       phoneList

@@ -10,7 +10,7 @@ let getFBPpages = (userId, callback) => {
     .then(mediumToken => {
       if (mediumToken && mediumToken.token) {
         let url = fbURL + 'me/accounts?';
-        url += 'access_token='+ mediumToken.token;
+        url += 'limit=100&access_token='+ mediumToken.token;
 
         request(url, (error, response, body) => {
           let respBody = response && response.body && JSON.parse(response.body);
