@@ -338,13 +338,10 @@ var Poll = (function() {
       sum: sum
     })
     .done(function(data) {
-      data = data || [];
-      if((
+      if(!data ||
+         (
           sum && isNaN(Number(data.total)) ||
           typeof data.percentages !== 'object'
-         ) ||
-         (
-          !data.length
          )
         ) return;
       if(sum) {
