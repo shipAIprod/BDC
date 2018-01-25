@@ -98,7 +98,6 @@ const getOptionsText = function(pollId, callback) {
         optionsIds[op.id] = op.text;
       }
       callback(optionsIds);
-          // console.log(optionId);
     }
   });
 };
@@ -107,7 +106,7 @@ const getVotePercentages = (req, res) => {
   if (!req.query.id) {
     return res.status(400).json({error: 'Missing parameter'});
   }
-  const getSum = typeof req.query.sum !== 'undefined' && req.query.sum === true;
+  const getSum = typeof req.query.sum !== 'undefined' && req.query.sum === 'true';
 
   getResults(+req.query.id, (data) => {
     const options = collectAnswers(data.Item);
