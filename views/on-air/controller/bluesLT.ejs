@@ -12,6 +12,7 @@ $(document).ready(function() {
 
 function updateVotes() {
   Poll.results(function(err, data) {
+    if(err) return;
     for (var key in data) {
       $('.result-item[data-option="' + key.match(/\d+/)[0] + '"] .option-percentage').text(data[key] + '%');
     }

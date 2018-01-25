@@ -29,6 +29,7 @@ function animateOptions(cb) {
 
 function updateVotes() {
   Poll.results(function(err, data) {
+    if(err) return;
     var bars = $('.poll-options .poll-item');
     var $optionElem = {};
     var percent = '';

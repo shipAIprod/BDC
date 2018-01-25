@@ -6,7 +6,6 @@ const fbURL = 'https://graph.facebook.com/v2.8/';
 const pageLimit = 5;
 
 const getFBPpages = (userId, callback) => {
-  // let userId = req.user.id;
   MediumToken.findOne({ where: { userId, mediumId: fbId } })
     .then((mediumToken) => {
       if (mediumToken && mediumToken.token) {
@@ -67,17 +66,23 @@ const aggregatePosts = (queryURL, callback, page = 1) => {
       return callback(result);
     }
 
-    if (!respBody || !respBody.posts || !respBody.posts.data || !respBody.posts.data.length) {
+    if (!respBody || (!respBody.posts && !respBody.data)) {
+      return callback(result);
+    }
+    if(respBody.posts) {
+      respBody = respBody.posts;
+    }
+    if(!respBody.data || !respBody.data.length) {
       return callback(result);
     }
 
-    result = getMediaPollsFromPosts(respBody.posts.data);
+    result = getMediaPollsFromPosts(respBody.data);
 
-    if (respBody.posts.paging &&
-       respBody.posts.paging.next &&
-       respBody.posts.paging.next.length &&
-       page + 1 !== pageLimit) {
-      aggregatePosts(respBody.posts.paging.next, (newResult) => {
+    if (respBody.paging &&
+        respBody.paging.next &&
+        respBody.paging.next.length &&
+        page !== pageLimit) {
+      aggregatePosts(respBody.paging.next, (newResult) => {
         callback(result.concat(newResult));
       }, page + 1);
     } else {
