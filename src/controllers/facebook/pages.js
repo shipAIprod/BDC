@@ -66,7 +66,7 @@ const aggregatePosts = (queryURL, callback, page = 1) => {
       return callback(result);
     }
 
-    if (!respBody || !respBody.posts || !respBody.data) {
+    if (!respBody || (!respBody.posts && !respBody.data)) {
       return callback(result);
     }
     if(respBody.posts) {
