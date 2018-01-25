@@ -330,17 +330,29 @@ var Poll = (function() {
     });
   }
 
-  function getResults(cb) {
+  function getResults(cb, sum = false) {
     if(!requestId) return cb(true);
     $.get(apiPath + 'api/v1/poll/vote/percentages', {
       id: requestId,
-      sum: true
+      sum: sum
     })
     .done(function(data) {
-      if(isNaN(Number(data.total)) ||
-         typeof data.percentages !== 'object') return;
-      totalVotes = data.total;
-      votes = data.percentages;
+      data = data || [];
+      if((
+          sum && isNaN(Number(data.total)) ||
+          typeof data.percentages !== 'object'
+         ) ||
+         (
+          !data.length
+         )
+        ) return;
+      if(sum) {
+        totalVotes = data.total;
+        votes = data.percentages;
+      } else {
+        votes = data;
+      }
+
       cb(null, votes);
     })
     .fail(function(err) {
