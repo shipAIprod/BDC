@@ -3,20 +3,22 @@ import request from 'request';
 
 const fbId = 1;
 const fbURL = 'https://graph.facebook.com/v2.8/';
+const pageLimit = 5;
 
-let getFBPpages = (userId, callback) => {
+const getFBPpages = (userId, callback) => {
   // let userId = req.user.id;
-  MediumToken.findOne({where: {userId, mediumId: fbId}})
-    .then(mediumToken => {
+  MediumToken.findOne({ where: { userId, mediumId: fbId } })
+    .then((mediumToken) => {
       if (mediumToken && mediumToken.token) {
-        let url = fbURL + 'me/accounts?';
-        url += 'limit=100&access_token='+ mediumToken.token;
+        let url = `${fbURL}me/accounts?`;
+        url += `limit=100&access_token=${mediumToken.token}`;
 
         request(url, (error, response, body) => {
-          let respBody = response && response.body && JSON.parse(response.body);
+          const respBody = response && response.body && JSON.parse(response.body);
 
           if (respBody && respBody.data && respBody.data.length) {
-            let item, result = [];
+            let item,
+              result = [];
             for (let i = 0; i < respBody.data.length; i++) {
               item = respBody.data[i];
               if (item.perms && item.perms.length && item.perms.indexOf('ADMINISTER') > -1) {
@@ -27,47 +29,77 @@ let getFBPpages = (userId, callback) => {
               }
             }
             callback(result);
-
           }
         });
       }
+    })
+    .catch((err) => {
+      callback([]);
     });
-
 };
 
-let getPostsOfPage = (userId, pageId, callback) => {
-  // let userId = req.user.id;
-  // let pageId = req.query.pageId;
-  MediumToken.findOne({where: {userId, mediumId: fbId}})
-    .then(mediumToken => {
-      if (mediumToken && mediumToken.token) {
-        let url = fbURL + pageId + '?fields=posts{message,attachments{type,target{id}}}';
-        url += '&access_token=' + mediumToken.token;
-        request(url, (error, response, body) => {
+const getMediaPollsFromPosts = (posts) => {
+  const mediaPolls = [];
+  for (let i = 0; i < posts.length; i++) {
+    if (posts[i].attachments && posts[i].attachments.data &&
+        posts[i].attachments.data[0] && posts[i].attachments.data[0].type === 'media_question' &&
+        posts[i].attachments.data[0].target && posts[i].attachments.data[0].target.id) {
+      mediaPolls.push({
+        message: posts[i].message,
+        id: posts[i].attachments.data[0].target.id,
+      });
+    }
+  }
+  return mediaPolls;
+};
 
-          let respBody = response && response.body && JSON.parse(response.body);
-          if (respBody && respBody.posts && respBody.posts.data && respBody.posts.data.length) {
-            let result = [], item;
-            for (let i = 0; i < respBody.posts.data.length; i++) {
-              item = respBody.posts.data[i];
-              if (item.attachments && item.attachments.data &&
-                item.attachments.data[0] && item.attachments.data[0].type === "media_question" &&
-                item.attachments.data[0].target && item.attachments.data[0].target.id)
-              {
-                result.push({
-                  message: item.message,
-                  id: item.attachments.data[0].target.id,
-                })
-              }
-            }
-            return callback(result);
-          }
-          return callback([]);
-        });
+const aggregatePosts = (queryURL, callback, page = 1) => {
+  request(queryURL, (error, response, body) => {
+    let result = [];
+    let respBody;
+
+    if (!body) {
+      return callback(result);
+    }
+    try {
+      respBody = JSON.parse(body);
+    } catch (e) {
+      return callback(result);
+    }
+
+    if (!respBody || !respBody.posts || !respBody.posts.data || !respBody.posts.data.length) {
+      return callback(result);
+    }
+
+    result = getMediaPollsFromPosts(respBody.posts.data);
+
+    if (respBody.posts.paging &&
+       respBody.posts.paging.next &&
+       respBody.posts.paging.next.length &&
+       page + 1 !== pageLimit) {
+      aggregatePosts(respBody.posts.paging.next, (newResult) => {
+        callback(result.concat(newResult));
+      }, page + 1);
+    } else {
+      callback(result);
+    }
+  });
+};
+
+const getPostsOfPage = (userId, pageId, callback) => {
+  MediumToken.findOne({ where: { userId, mediumId: fbId } })
+    .then((mediumToken) => {
+      if (!mediumToken.token) {
+        return callback([]);
       }
-    });
+
+      aggregatePosts(`${fbURL + pageId}?fields=posts{message,attachments{type,target{id}}}&access_token=${mediumToken.token}`, (posts) => {
+        callback(posts);
+      });
+    })
+    .catch(err => callback([]));
 };
 export default {
   get: getFBPpages,
-  getPosts: getPostsOfPage
-}
+  getPosts: getPostsOfPage,
+};
