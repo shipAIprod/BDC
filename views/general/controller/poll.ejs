@@ -330,7 +330,8 @@ var Poll = (function() {
     });
   }
 
-  function getResults(cb, sum = false) {
+  function getResults(cb, sum) {
+    sum = sum || false;
     if(!requestId) return cb(true);
     $.get(apiPath + 'api/v1/poll/vote/percentages', {
       id: requestId,
