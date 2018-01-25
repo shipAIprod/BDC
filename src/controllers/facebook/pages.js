@@ -36,8 +36,6 @@ let getFBPpages = (userId, callback) => {
 };
 
 let getPostsOfPage = (userId, pageId, callback) => {
-  // let userId = req.user.id;
-  // let pageId = req.query.pageId;
   MediumToken.findOne({where: {userId, mediumId: fbId}})
     .then(mediumToken => {
       if (mediumToken && mediumToken.token) {
@@ -57,7 +55,7 @@ let getPostsOfPage = (userId, pageId, callback) => {
                 result.push({
                   message: item.message,
                   id: item.attachments.data[0].target.id,
-                })
+                });
               }
             }
             return callback(result);
@@ -67,7 +65,8 @@ let getPostsOfPage = (userId, pageId, callback) => {
       }
     });
 };
+
 export default {
   get: getFBPpages,
   getPosts: getPostsOfPage
-}
+};
