@@ -7,9 +7,9 @@ module.exports = {
         {
           templateId: 28,
           title: 'multipleNBC',
-          name: 'NBC Blue',
+          name: 'Plain Blue',
           assetId: 104,
-          hidden: true,
+          hidden: false,
           type: 'play',
           class: 'list'
         },
@@ -18,7 +18,7 @@ module.exports = {
         {
           uri: '/static/img/blueNBC.png',
           type: 'template',
-          label: 'NBC Blue'
+          label: 'Plain Blue'
         },
       ]),
       queryInterface.sequelize.query(`
