@@ -63,11 +63,11 @@ a:focus, button:focus {
 
 .btn-primary,
 .btn-primary:focus {
-  background-color: #2B2367;
+  background-color: rgba(51, 102, 153, .35);
 }
 .btn-primary:hover,
 .btn-primary:active {
-  background-color: #3c3289;
+  background-color: #144AA8;
 }
 
 .btn-rounded {
@@ -385,7 +385,7 @@ a:focus, button:focus {
   opacity: 0;
   transition: all 350ms cubic-bezier(0.175, 0.885, 0.320, 1.275);
   transform-origin: center;
-  margin: 6px 0;
+  margin: 3px 0;
   transform: rotate3d(1,0,0,90deg) scale(.85);
 }
 
