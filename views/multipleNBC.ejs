@@ -1,0 +1,103 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head'); %>
+    <link href="https://fonts.googleapis.com/css?family=Roboto:400,500" rel="stylesheet">
+    <link rel="stylesheet" href="static/css/style-multiple-nbc.css">
+</head>
+
+<body class="user-vote <%- embedClass %>">
+  <!-- Google Tag Manager (noscript) -->
+  <% var containerIds = ['GTM-PW4D72M'];
+    for (var i in containerIds) { %>
+    <noscript>
+      <iframe src="https://www.googletagmanager.com/ns.html?id=<%= containerIds[i] %>" height="0" width="0" style="display:none;visibility:hidden">
+      </iframe>
+    </noscript>
+    <% } %>
+      <!-- end for -->
+      <!-- End Google Tag Manager (noscript) -->
+      <!-- Preloader -->
+      <div class="preloader">
+        <div class="circle">
+          <canvas class="line" width="560" height="560"></canvas>
+          <div class="head">
+            <p class="show">POLL</p>
+            <h2></h2>
+            <div class="loadmsg">
+              <p class="percent"><span>0</span>%</p>
+              <p class="loading">LOADING</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- End Preloader -->
+      <!-- Btn back to start -->
+      <a href="#" class="btn btn-back btn-backtostart"><i class="icon-arrow"></i>BACK</a>
+      <!-- Btn Next -->
+      <a href="#" class="btn btn-primary btn-nextpoll withlasticon">NEXT POLL<i class="icon-arrow"></i></a>
+      <!-- Poll -->
+      <section class="poll">
+        <div class="bg" style="background-image: url()"></div>
+        <!-- Main Content -->
+        <section class="main-content">
+          <!-- Question -->
+          <div class="question">
+            <p class="question-head"></p>
+          </div>
+          <!-- Votes -->
+          <div class="content">
+            <!-- Voting Box -->
+            <div class="vote-box">
+              <div class="votes votes-noimg voting-options">
+              </div>
+            </div>
+            <!-- End Voting Box -->
+          </div>
+          <!-- End Content -->
+          <div class="footer" data-iframe-height="1">
+            <div class="footer-logo">
+            </div>
+            <div class="footer-logo-corner">
+            </div>
+            <div class="footer-powered">
+              <p>Powered by</p>
+              <img src="static/img/logo-excitem-dark.png" alt="Excitem" />
+            </div>
+          </div>
+        </section>
+        <!-- End Main Content -->
+        <!-- Chart Overlay -->
+        <div class="overlay results-section">
+          <div class="body">
+            <div class="results">
+              <div class="question">
+                <p class="results-head"></p>
+              </div>
+              <ul class="list-unstyled list-resultbars list-resultbars-noimg result-options">
+              </ul>
+            </div>
+          </div>
+        </div>
+        <!-- End Chart Overlay -->
+      </section>
+      <!-- End Poll -->
+      <div class="templates">
+        <div class="poll-item vote">
+          <a href="#"></a>
+        </div>
+        <ul>
+          <li class="result-item">
+            <div class="barbg">
+              <p class="name"></p>
+              <div class="bar" data-perc="0"></div>
+            </div>
+            <p class="perc">0%</p>
+          </li>
+        </ul>
+      </div>
+      <%- include('play/common'); %>
+</body>
+
+</html>

@@ -47,6 +47,7 @@ $('body').on('click', '.btn-back', function(e) {
 
   $('body').removeClass('show-results');
   $('.voting-options a').removeClass('active selected');
+  $('.result-options .result-item').removeClass('active');
 
   if (verticalBars) {
     $('.result-options .bar').stop(true, true).animate({ 'height': '5%' }, 500);
@@ -162,7 +163,7 @@ function showView() {
 function switchToResults(optionId) {
   $('body').addClass('show-results');
   showUserVote && $('.results-section .result-item[data-option="' + optionId + '"]').addClass('result-item--selected');
-  setTimeout(initAnimateBars, 1200);
+  setTimeout(initAnimateBars, 900);
 }
 
 function thankYouForVoting() {
@@ -172,11 +173,12 @@ function thankYouForVoting() {
 function showResults() {
   if (View.showingResults()) return;
   var verticalBars = $('.result-options').hasClass('bars'),
-    noActivePollMessage = Poll.resultsPageText();
+      noActivePollMessage = Poll.resultsPageText();
   View.showResults();
   if (!verticalBars) {
     $('.overlay .body').prepend('<span class="resultsPageMessage">' + noActivePollMessage + '</span>');
   }
+  $('.result-options .result-item').addClass('active');
   $('body').addClass('show-results results-only');
   $('.results-section .btn-back, .btn-backtostart').hide();
 }
@@ -186,6 +188,7 @@ function hideResults() {
   View.hideResults();
   $('body').removeClass('show-results results-only');
   $('.results-section .btn-back, .btn-backtostart').show();
+  $('.result-options .result-item').removeClass('active');
   $('.resultsPageMessage').remove();
 }
 
@@ -203,6 +206,14 @@ function updateVotes(data) {
 }
 
 function initAnimateBars() {
+  var delay = 350;
+  $('.result-options .result-item').each(function() {
+    var self = this;
+    setTimeout(function() {
+      $(self).addClass('active');
+    }, delay);
+    delay += 350;
+  });
   animateBars();
   setTimeout(function() {
     initAnim = true;
@@ -233,7 +244,7 @@ function animateBars() {
         $(this).css({ 'width': endvaluePerc });
       }
     }
-    $(this).closest('.barbg').find('.perc').text(endvaluePerc);
+    $(this).closest('.result-item').find('.perc').text(endvaluePerc);
   });
 }
 
