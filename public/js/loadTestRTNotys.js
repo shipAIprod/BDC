@@ -18,19 +18,23 @@ var supportedEvents = [
     name: 'newActive',
     callback: function(data) {
       //console.log('onNewActivePoll', data);
-      $('#messagesReceived').val(parseInt($('#messagesReceived').val()) + numVotesPerPeriod);
+      $('#messagesReceived').val(parseInt($('#messagesReceived').val()) + 1);
     }
   }, {
     name: 'change',
     callback: function(data) {
       //console.log('onChangePoll', data);
-      $('#messagesReceived').val(parseInt($('#messagesReceived').val()) + numVotesPerPeriod);
+      $('#messagesReceived').val(parseInt($('#messagesReceived').val()) + 1);
     }
   }, {
     name: 'results',
     callback: function(data) {
       //console.log('onResults', data);
-      $('#messagesReceived').val(parseInt($('#messagesReceived').val()) + numVotesPerPeriod);
+      var votes = 0;
+      for(var optionId in data.response.set) {
+        votes += data.response.set[optionId];
+      }
+      $('#messagesReceived').val(parseInt($('#messagesReceived').val()) + votes);
     }
   }
 ];
