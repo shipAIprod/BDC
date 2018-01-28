@@ -6,6 +6,7 @@ function EventManager(resourceType) {
     path: wsPath
   });
   this.ready = false;
+  this.registered = false;
   this.events = [];
   this.instances = [];
   this.pendingOperations = [];
@@ -19,11 +20,15 @@ EventManager.prototype._watchConnection = function() {
     console.log('Client connected');
     self.ready = true;
     self._runPendingOperations();
+    if(!self.registered) {
+      self._register();
+    }
   });
 
   this.client.on('disconnect', function() {
     console.log('Client disconnected');
     self.ready = false;
+    self.registered = false;
   });
 };
 
@@ -35,7 +40,7 @@ EventManager.prototype.filter = function(instances) {
     return this._pendingOperation('filter', instances);
   }
   this.instances = instances;
-  this.client.emit('register', instances);
+  this._register();
 };
 
 EventManager.prototype.listen = function(events) {
@@ -53,6 +58,11 @@ EventManager.prototype.listen = function(events) {
     }
     this._onEvent(events[i].name, events[i].callback);
   }
+};
+
+EventManager.prototype._register = function() {
+  this.client.emit('register', this.instances);
+  this.registered = true;
 };
 
 EventManager.prototype._onEvent = function(name, callback) {
