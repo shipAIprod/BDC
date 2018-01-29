@@ -62,6 +62,8 @@ module.exports = {
       NODE_ENV: "prod",
       CDN_ORIGIN: 'https://p.excitem.com',
       SERVER_ORIGIN: 'https://poll.excitem.com',
+      CACHE_URL: 'ballot-prod.argbxu.0001.use1.cache.amazonaws.com',
+      CACHE_PORT: 6379,
       AWS_API_GW_CTRL_API_URL: 'https://vote.excitem.com',
       AUTH_API_URL: 'https://auth.excitem.com',
       SERVERLESS_REGION: 'us-east-1',

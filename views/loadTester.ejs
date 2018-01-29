@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="<%- basePath %>">
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>Load Tester</title>
+</head>
+<body>
+  <base href="">
+  <label># of cxns</label>
+  <input type="text" id="numCxns" placeholder="# of cxns" value="1">
+  <br>
+  <label>Test length (ms)</label>
+  <input type="text" id="time" placeholder="Test length (ms)" value="60000">
+  <br>
+  <label>Votes per period</label>
+  <input type="text" id="votesPerPeriod" placeholder="Votes per period" value="1">
+  <br>
+  <label>Vote period (ms)</label>
+  <input type="text" id="votePeriod" placeholder="Vote period (ms)" value="1000">
+  <br>
+  <button>Start</button><br><br>
+  <label>Messages Sent</label>
+  <input type="text" id="messagesSent" value="0" disabled>
+  <br>
+  <label>Messages Received</label>
+  <input type="text" id="messagesReceived" value="0" disabled>
+  <br>
+  <script type="text/javascript">
+      var wsOrigin = '<%- wsOrigin %>',
+          wsPath = '<%- wsPath %>';
+  </script>
+  <script src="socket.io/socket.io.js"></script>
+  <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+  <script src="static/js/EventManager.js"></script>
+  <script src="static/js/loadTestRTNotys.js"></script>
+</body>
+</html>

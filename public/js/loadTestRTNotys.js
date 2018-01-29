@@ -1,0 +1,100 @@
+var accountNames = ['excitem'];
+var pollIds = {
+  'excitem': [1463]
+};
+var optionIds = {
+  1463: [3662, 3663, 3671, 3672, 3673]
+};
+var votePeriod;
+var numVotesPerPeriod;
+var numClients;
+var testLength;
+var managers = [];
+var testing = false;
+var siHandle = null;
+
+var supportedEvents = [
+  {
+    name: 'newActive',
+    callback: function(data) {
+      //console.log('onNewActivePoll', data);
+      $('#messagesReceived').val(parseInt($('#messagesReceived').val()) + 1);
+    }
+  }, {
+    name: 'change',
+    callback: function(data) {
+      //console.log('onChangePoll', data);
+      $('#messagesReceived').val(parseInt($('#messagesReceived').val()) + 1);
+    }
+  }, {
+    name: 'results',
+    callback: function(data) {
+      //console.log('onResults', data);
+      var votes = 0;
+      for(var optionId in data.response.set) {
+        votes += data.response.set[optionId];
+      }
+      $('#messagesReceived').val(parseInt($('#messagesReceived').val()) + votes);
+    }
+  }
+];
+
+function createClient() {
+  var pollEventsManager = new EventManager('poll');
+  if(!pollEventsManager) return;
+  var filters = [];
+  filters.push(accountNames[Math.floor(Math.random() * accountNames.length)]);
+  filters.push(pollIds[filters[0]][Math.floor(Math.random() * pollIds[filters[0]].length)]);
+  pollEventsManager.filter(filters);
+  pollEventsManager.listen(supportedEvents);
+  managers.push(pollEventsManager);
+}
+
+function sendVote() {
+  var accountName = accountNames[Math.floor(Math.random() * accountNames.length)];
+  var pollId = pollIds[accountName][Math.floor(Math.random() * pollIds[accountName].length)];
+  var optionId = optionIds[pollId][Math.floor(Math.random() * optionIds[pollId].length)];
+  $.post('https://voteqa.excitem.com/api/receiveWebVote', {
+    pollId: pollId,
+    id: optionId,
+    userCookie: uuidv4(),
+    accountName: accountName
+  });
+}
+
+function loadTest() {
+  for(var i = 0; i < numClients; ++i) {
+    createClient();
+  }
+  if(!numVotesPerPeriod) return;
+  siHandle = setInterval(function() {
+    for(var j = 0; j < numVotesPerPeriod; ++j) {
+      sendVote();
+    }
+    $('#messagesSent').val(parseInt($('#messagesSent').val()) + numVotesPerPeriod);
+    testLength -= votePeriod;
+    if(testLength <= 0) {
+      clearInterval(siHandle);
+    }
+  }, votePeriod);
+}
+
+function uuidv4() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+    var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
+
+$(document).ready(function() {
+  $('button').click(function() {
+    if(testing) {
+      alert('Already started run, refresh to start new');
+    }
+    numClients = +$('#numCxns').val();
+    testLength = +$('#time').val();
+    numVotesPerPeriod = +$('#votesPerPeriod').val();
+    votePeriod = +$('#votePeriod').val();
+    loadTest();
+  });
+});
