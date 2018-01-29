@@ -29,6 +29,7 @@ export default function(app) {
   app.use(expressJwt({secret: config.jwt.secret, requestProperty: 'token'})
     .unless({
       path: [
+        {url: /\/favicon\.ico/ig, methods: ['GET']},
         {url: /\/play\//ig, methods: ['GET']},
         {url: /\/questionAnswer\//ig, methods: ['GET']},
         {url: /\/presentation\/poll\/(\d+|[A-Za-z0-9]{64})\/?$/ig, methods: ['GET']},
