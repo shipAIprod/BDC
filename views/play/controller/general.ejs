@@ -439,7 +439,7 @@ function showHideCaptcha() {
 }
 */
 
-function refreshView() {
+function refreshView(results) {
   console.log('refreshView');
   if (!Poll.isActive()) {
     if (Poll.onClosing() !== 'result') {
@@ -458,6 +458,7 @@ function refreshView() {
     refreshPoll();
   }
   View.setBackground();
+  results && updateVotes(results);
 }
 
 function routeToActivePoll() {
