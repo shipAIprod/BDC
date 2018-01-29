@@ -2,6 +2,7 @@ function getGeneralTemplateModel() {
   return {
     templateName: '',
     basePath: process.env.API_ROOT,
+    environment: process.env.NODE_ENV,
     wsOrigin: process.env.NODE_ENV === 'local' ? process.env.API_ROOT : process.env.SERVER_ORIGIN + '/',
     wsPath: process.env.NODE_ENV === 'local' ? '' : process.env.API_ROOT + 'socket.io',
     pollInfo: JSON.stringify(null),
