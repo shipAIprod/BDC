@@ -61,6 +61,7 @@ EventManager.prototype.listen = function(events) {
 };
 
 EventManager.prototype._register = function() {
+  if(!this.instances.length) return;
   this.client.emit('register', this.instances);
   this.registered = true;
 };
