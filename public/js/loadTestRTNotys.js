@@ -66,6 +66,7 @@ function loadTest() {
   for(var i = 0; i < numClients; ++i) {
     createClient();
   }
+  if(!numVotesPerPeriod) return;
   siHandle = setInterval(function() {
     for(var j = 0; j < numVotesPerPeriod; ++j) {
       sendVote();
