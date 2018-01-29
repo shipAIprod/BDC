@@ -55,6 +55,7 @@ $('body').on('click', '.btn-back', function(e) {
     $('.result-options .bar').stop(true, true).animate({ 'width': '5%' }, 500);
   }
   showUserVote && $('.result-options .result-item').removeClass('result-item--selected');
+  View.hideResults();
 });
 
 function setupReactivity() {
@@ -163,6 +164,7 @@ function showView() {
 function switchToResults(optionId) {
   $('body').addClass('show-results');
   showUserVote && $('.results-section .result-item[data-option="' + optionId + '"]').addClass('result-item--selected');
+  View.showResults();
   setTimeout(initAnimateBars, 900);
 }
 
@@ -437,7 +439,7 @@ function showHideCaptcha() {
 }
 */
 
-function refreshView() {
+function refreshView(results) {
   console.log('refreshView');
   if (!Poll.isActive()) {
     if (Poll.onClosing() !== 'result') {
@@ -456,6 +458,7 @@ function refreshView() {
     refreshPoll();
   }
   View.setBackground();
+  results && updateVotes(results);
 }
 
 function routeToActivePoll() {

@@ -18,7 +18,7 @@ var Poll = (function() {
       voterInfoLink = '<%- voterInfoLink %>',
       pollEventsManager = null,
       totalVotes = 0,
-      votes = {},
+      votes = null,
       supportedEvents = [
         {
           name: 'newActive',
@@ -74,7 +74,7 @@ var Poll = (function() {
     }
 
     if(typeof eventListeners['change'] === 'function') {
-      eventListeners['change']();
+      eventListeners['change'](votes);
     }
   }
 
