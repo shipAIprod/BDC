@@ -327,10 +327,6 @@ img.logo[src*=http] {
   height: 100%;
 }
 
-.poll--multiple {
-  min-height: inherit;
-}
-
 .poll .bg {
   background-repeat: no-repeat;
   background-size: cover;
