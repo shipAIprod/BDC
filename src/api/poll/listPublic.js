@@ -12,7 +12,7 @@ const getPollListWithTemplate = (req, res) => {
   list.getPublicList({
     lowerLimit,
     upperLimit
-  }, (err, polls) => {
+  }, (err, userData) => {
     if(err) {
       return res.status(400).end();
     }
@@ -22,7 +22,7 @@ const getPollListWithTemplate = (req, res) => {
       }
       res.render('pollListPublic', {
         basePath: process.env.API_ROOT,
-        polls,
+        userData,
         pageNumber,
         pages: Math.ceil(count / itemsPerPage)
       });
