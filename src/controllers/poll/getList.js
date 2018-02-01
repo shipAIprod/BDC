@@ -1,4 +1,5 @@
 import Poll from '../../models/poll';
+import User from '../../models/user';
 import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import PollSetting from '../../models/poll_settings';
@@ -68,13 +69,22 @@ export function getPaginatedList(options, scsClb, errClb) {
 }
 
 export function getTotalPollCount(cb) {
-  Poll.count({
+  User.findAndCountAll({
+    attributes: ['userId'],
     where: {
-      isDeleted: false
-    }
+      planId: 8
+    },
+    include: [
+    {
+      model: Poll,
+      attributes: ['id', 'userId', 'isDeleted'],
+      where: {
+        isDeleted: false
+      }
+    }]
   })
-  .then((count) => {
-    cb(null, count);
+  .then((result) => {
+    cb(null, result.count);
   })
   .catch((err) =>{
     cb(err);
@@ -82,25 +92,33 @@ export function getTotalPollCount(cb) {
 }
 
 export function getPublicList({lowerLimit, upperLimit}, cb) {
-  Poll.findAll({
-    attributes: ['id', 'isDeleted'],
+  User.findAll({
+    attributes: ['userId'],
     where: {
-      isDeleted: false
+      planId: 8
     },
-    order: [
-      ['id', 'DESC']
-    ],
     offset: lowerLimit,
     limit: upperLimit,
     include: [
-      {
-        model: PollQuestion,
-        attributes: ['pollId', 'question']
+    {
+      model: Poll,
+      attributes: ['id', 'userId', 'isDeleted'],
+      where: {
+        isDeleted: false
       },
-    ],
+      order: [
+        ['id', 'DESC']
+      ],
+      include: [
+        {
+          model: PollQuestion,
+          attributes: ['pollId', 'question']
+        },
+      ]
+    }]
   })
-  .then((polls) => {
-    cb(null, polls);
+  .then((userData) => {
+    cb(null, userData);
   })
   .catch((err) =>{
     cb(err);

@@ -292,10 +292,6 @@ button:focus {
   overflow: hidden;
 }
 
-.poll--multiple {
-  min-height: inherit;
-}
-
 .poll .bg {
   background-repeat: no-repeat;
   background-size: cover;

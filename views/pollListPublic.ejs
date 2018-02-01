@@ -3,13 +3,16 @@
       <%
       let pollURL = '';
       const pollListPublicAPIBase = 'api/v1/poll/list/public/';
-      polls.forEach(function(poll) {
-        if(!poll.poll_questions.length ||
-           !poll.poll_questions[0].question.length) return;
-        pollURL = `${pollListPublicAPIBase}single/` + poll.poll_questions[0].question.trim().replace(/\s/g, '-').replace(/\?|\&/g, '') + '-' + poll.poll_questions[0].pollId;
+
+      userData.forEach(function(user) {
+        user.polls.forEach(function(poll) {
+          if(!poll.poll_questions.length ||
+             !poll.poll_questions[0].question.length) return;
+          pollURL = `${pollListPublicAPIBase}single/` + poll.poll_questions[0].question.trim().replace(/\s/g, '-').replace(/\?|\&/g, '') + '-' + poll.poll_questions[0].pollId;
       %>
         <li><a href="<%= pollURL %>"><%= poll.poll_questions[0].question %></a></li>
-      <% }); %>
+      <% });
+      }); %>
     </ul>
     <nav>
       <ul class="poll-nav">

@@ -95,8 +95,6 @@ const changePlan = (req, res) => {
         }, () => {
           res.status(400).json({error: 'User plan was not changed'});
         });
-      }, () => {
-        res.status(400).json({error: 'User plan was not changed'});
       });
     });
   }, () => {
