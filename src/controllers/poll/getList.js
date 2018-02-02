@@ -97,6 +97,11 @@ export function getPublicList({lowerLimit, upperLimit}, cb) {
     where: {
       planId: 8
     },
+    /*
+      duplicating: false is required due to a known bug
+      https://github.com/sequelize/sequelize/issues/3007
+      https://github.com/sequelize/sequelize/issues/6073
+    */
     offset: lowerLimit,
     limit: upperLimit,
     include: [
@@ -106,12 +111,14 @@ export function getPublicList({lowerLimit, upperLimit}, cb) {
       where: {
         isDeleted: false
       },
+      duplicating: false,
       order: [
         ['id', 'DESC']
       ],
       include: [
         {
           model: PollQuestion,
+          duplicating: false,
           attributes: ['pollId', 'question']
         },
       ]
