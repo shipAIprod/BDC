@@ -6,9 +6,12 @@ import PollSettings from '../../models/poll_settings';
 import Template from '../../models/template';
 
 const getActive = (userId, clb) => {
-  Poll.findOne({where: {isActive: true, userId},
+  Poll.findOne({
+    where: { isActive: true, userId },
     include: [
-    {model: PollQuestion, include: PollOption}, PollSettings],
+      { model: PollQuestion, include: PollOption },
+      PollSettings
+    ],
   }).then((poll) => {
     if (poll) {
       clb(poll);
@@ -33,7 +36,7 @@ const getActivePollIdByAccount = (accountName, clb) => {
       accountName,
     },
   }).then((user) => {
-    if(!user || !user.polls || !user.polls.length) {
+    if (!user || !user.polls || !user.polls.length) {
       return clb(true);
     }
     clb(null, user.polls[0].id);
@@ -44,62 +47,65 @@ const getActivePollIdByAccount = (accountName, clb) => {
 
 const getActivePollByAccount = (accountName, clb) => {
   User.findOne({
-    where: {accountName},
-    include: [{
-      model: Poll,
-      where: {isActive: true, isDeleted: false},
-      include: [
-        {model: PollQuestion, include: PollOption},
-        PollSettings,
-      ],
-    }],
-  })
-  .then((user) => {
-    if (user && user.polls && user.polls.length) {
-      if(user.logo) {
-        user.polls[0].dataValues.userLogo = user.logo;
-      }
-
-      clb(null, user.polls[0]);
-    } else {
-      getLastActivePoll(accountName, (lastPollInfo) => {
-        if (lastPollInfo) {
-          clb(null, lastPollInfo);
-        } else {
-          clb(true);
+      where: { accountName },
+      include: [{
+        model: Poll,
+        where: { isActive: true, isDeleted: false },
+        include: [
+          { model: PollQuestion, include: PollOption },
+          PollSettings,
+        ],
+      }],
+    })
+    .then((user) => {
+      if (user && user.polls && user.polls.length) {
+        if (user.logo) {
+          user.polls[0].dataValues.userLogo = user.logo;
         }
-      });
-    }
-  })
-  .catch((err) => {
-    clb(err);
-  });
+
+        clb(null, user.polls[0]);
+      } else {
+        getLastActivePoll(accountName, (lastPollInfo) => {
+          if (lastPollInfo) {
+            clb(null, lastPollInfo);
+          } else {
+            clb(true);
+          }
+        });
+      }
+    })
+    .catch((err) => {
+      clb(err);
+    });
 };
 
 const getLastActivePoll = (accountName, clb) => {
-  User.findOne({where: {accountName}})
-  .then((user) => {
-    if(!user || !user.id) {
-      return clb(null);
-    }
-    Poll.findAll({order: [['stopDate', 'DESC']],
-      limit: 1,
-      where: {isActive: false, userId: user.id, isDeleted: false},
-      include: [
-        {model: PollQuestion, include: PollOption},
-        PollSettings,
-      ],
-    })
-    .then((poll) => {
-      if(user.logo) {
-        poll[0].dataValues.userLogo = user.logo;
+  User.findOne({ where: { accountName } })
+    .then((user) => {
+      if (!user || !user.id) {
+        return clb(null);
       }
-      clb(poll[0]);
-    })
-    .catch((err) => {
-      clb(null);
+      Poll.findAll({
+          order: [
+            ['stopDate', 'DESC']
+          ],
+          limit: 1,
+          where: { isActive: false, userId: user.id, isDeleted: false },
+          include: [
+            { model: PollQuestion, include: PollOption },
+            PollSettings,
+          ],
+        })
+        .then((poll) => {
+          if (user.logo) {
+            poll[0].dataValues.userLogo = user.logo;
+          }
+          clb(poll[0]);
+        })
+        .catch((err) => {
+          clb(null);
+        });
     });
-  });
 };
 
 const getWebTemplateClass = (poll, cb) => {
@@ -116,9 +122,9 @@ const getWebTemplateClass = (poll, cb) => {
 };
 
 const hasActivePoll = (userId, clb) => {
-  Poll.findOne({where: {isActive: true, userId}}).then((poll) => {
+  Poll.findOne({ where: { isActive: true, userId } }).then((poll) => {
     if (poll) {
-      clb({id: poll.id});
+      clb({ id: poll.id });
     } else {
       clb(false);
     }
@@ -130,21 +136,21 @@ const hasActivePoll = (userId, clb) => {
 
 const getPollOptionsByQuestionId = (questionId, clb) => {
   PollOption.findAll({
-    where: {
-      questionId,
-    },
-  })
-  .then((options) => {
-    clb(null, options);
-  })
-  .catch((err) => {
-    clb(err);
-  });
+      where: {
+        questionId,
+      },
+    })
+    .then((options) => {
+      clb(null, options);
+    })
+    .catch((err) => {
+      clb(err);
+    });
 };
 
 const getPollByPollIdAndUserId = (pollId, userId, successClb, errorClb) => {
   if (!pollId || !userId) {
-    return errorClb && errorClb({message: 'missing parameter'});
+    return errorClb && errorClb({ message: 'missing parameter' });
   }
   Poll.findOne({
     where: {
@@ -152,85 +158,87 @@ const getPollByPollIdAndUserId = (pollId, userId, successClb, errorClb) => {
       userId,
       isDeleted: false,
     },
-    include: [
-      {
+    include: [{
         model: PollQuestion,
         include: PollOption,
       },
       PollSettings,
-    ]}).then((poll) => {
-      if (poll) {
-        if (poll.poll_setting.WEBVotingEnabled) {
-          return getWebTemplateClass(poll, (err, type) => {
-            if (err) {
-              errorClb(err);
-            }
-            poll.poll_setting.WEBTemplateType = type;
-            successClb(poll);
-          });
-        }
-        successClb(poll);
-      } else {
-        errorClb();
+    ]
+  }).then((poll) => {
+    if (poll) {
+      if (poll.poll_setting.WEBVotingEnabled) {
+        return getWebTemplateClass(poll, (err, type) => {
+          if (err) {
+            errorClb(err);
+          }
+          poll.poll_setting.WEBTemplateType = type;
+          successClb(poll);
+        });
       }
-    }).catch((err) => {
-      console.error('Error when getPollByPollIdAndUserId:', err);
-      errorClb(err);
-    });
+      successClb(poll);
+    } else {
+      errorClb();
+    }
+  }).catch((err) => {
+    console.error('Error when getPollByPollIdAndUserId:', err);
+    errorClb(err);
+  });
 };
 
 const getPollQuestionByPollId = (pollId, cb) => {
   Poll.findOne({
-    attributes: ['id', 'isDeleted'],
-    where: {
-      id: pollId,
-      isDeleted: false
-    },
-    include: [
-      {
+      attributes: ['id', 'isDeleted'],
+      where: {
+        id: pollId,
+        isDeleted: false
+      },
+      include: [{
         model: PollQuestion,
         attributes: ['pollId', 'question']
-      }
-    ]
-  })
-  .then((poll) => {
-    cb(null, poll);
-  })
-  .catch((err) => {
-    cb(err);
-  });
+      }]
+    })
+    .then((poll) => {
+      cb(null, poll);
+    })
+    .catch((err) => {
+      cb(err);
+    });
 };
 
 const getPollByPollId = (pollId, clb) => {
 
-  Poll.findOne({where: {id: pollId, isDeleted: 0},
-    include: [
-    {model: PollQuestion, include: PollOption}, PollSettings,
-    ]})
-  .then((poll) => {
-    User.findOne({
-      where: {
-        userId: poll.userId
-      },
-      attributes: ['logo']
+  Poll.findOne({
+      where: { id: pollId, isDeleted: 0 },
+      include: [
+        { model: PollQuestion, include: PollOption },
+        PollSettings,
+      ]
     })
-    .then((user) => {
-      if(user.logo) {
-        poll.dataValues.userLogo = user.logo;
-      }
-      clb(false, poll);
+    .then((poll) => {
+      User.findOne({
+          where: {
+            userId: poll.userId
+          },
+          attributes: ['logo']
+        })
+        .then((user) => {
+          if (user.logo) {
+            poll.dataValues.userLogo = user.logo;
+          }
+          clb(false, poll);
+        })
+        .catch((err) => {
+          clb(err);
+        });
     })
     .catch((err) => {
       clb(err);
     });
-  })
-  .catch((err) => {
-    clb(err);
-  });
 };
 
 const getCurrentPrevNextPolls = (pollId, clb) => {
   const data = {};
+
   function checkAllDataReceived() {
     return typeof data.prev !== 'undefined' && typeof data.next !== 'undefined';
   }
@@ -241,15 +249,35 @@ const getCurrentPrevNextPolls = (pollId, clb) => {
       return;
     }
     data.current = poll.dataValues;
-    Poll.findOne({where: {id: {$lt: pollId}, isDeleted: 0, userId: poll.userId},
-      order: [['id', 'DESC']],
-      include: [PollQuestion]})
+    Poll.findOne({
+        where: {
+          id: {
+            $lt: pollId
+          },
+          isDeleted: 0,
+          userId: poll.userId,
+          type: 'poll'
+        },
+        order: [
+          ['id', 'DESC']
+        ],
+        include: [PollQuestion]
+      })
       .then((prevPoll) => {
         data.prev = prevPoll && prevPoll.dataValues;
         checkAllDataReceived() && clb(data);
       });
-    Poll.findOne({where: {id: {$gt: pollId}, isDeleted: 0, userId: poll.userId},
-      include: [PollQuestion]})
+    Poll.findOne({
+        where: {
+          id: {
+            $gt: pollId
+          },
+          isDeleted: 0,
+          userId: poll.userId,
+          type: 'poll'
+        },
+        include: [PollQuestion]
+      })
       .then((nextPoll) => {
         data.next = nextPoll && nextPoll.dataValues;
         checkAllDataReceived() && clb(data);
@@ -259,42 +287,42 @@ const getCurrentPrevNextPolls = (pollId, clb) => {
 
 const getPollOwner = (pollId, clb) => {
   Poll.findOne({
-    where: {
-      id: pollId,
-      isDeleted: 0
-    },
-    attributes: ['userId'],
-  })
-  .then((poll) => {
-    clb(null, poll.userId);
-  })
-  .catch((err) => {
-    clb(err);
-  });
+      where: {
+        id: pollId,
+        isDeleted: 0
+      },
+      attributes: ['userId'],
+    })
+    .then((poll) => {
+      clb(null, poll.userId);
+    })
+    .catch((err) => {
+      clb(err);
+    });
 };
 
 const getActiveInfoByUserId = (userId, cb) => {
   User.findOne({
-    attributes: ['accountName', 'userId'],
-    include: {
-      required: false,
-      model: Poll,
-      where: {
-        isActive: true,
-        isDeleted: false
+      attributes: ['accountName', 'userId'],
+      include: {
+        required: false,
+        model: Poll,
+        where: {
+          isActive: true,
+          isDeleted: false
+        },
+        attributes: ['id', 'userId']
       },
-      attributes: ['id', 'userId']
-    },
-    where: {
-      userId
-    }
-  })
-  .then((data) => {
-    cb(null, data);
-  })
-  .catch((err) => {
-    cb(err);
-  });
+      where: {
+        userId
+      }
+    })
+    .then((data) => {
+      cb(null, data);
+    })
+    .catch((err) => {
+      cb(err);
+    });
 };
 
 export default {
