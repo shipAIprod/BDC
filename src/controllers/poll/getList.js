@@ -103,7 +103,7 @@ export function getPublicList({lowerLimit, upperLimit}, cb) {
       https://github.com/sequelize/sequelize/issues/6073
     */
     offset: lowerLimit,
-    limit: upperLimit,
+    limit: upperLimit - lowerLimit,
     include: [
     {
       model: Poll,
