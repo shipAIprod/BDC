@@ -203,7 +203,7 @@ const reset = (req, res) => {
         return res.status(400).json({error: 'data is not reseted'});
       }
 
-      resetPollVotes(pollId, ()  => {
+      resetPollVotes(pollId, (err)  => {
         res.send({poll});
       });
     });
