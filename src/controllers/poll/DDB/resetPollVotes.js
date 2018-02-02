@@ -39,15 +39,9 @@ function collectVotesToReset(pollId, voterData) {
     voters.push({
       PutRequest: {
         Item: {
-          'pollId': {
-            "N": pollId.toString()
-          },
-          "voterId": {
-            "S": item.voterId
-          },
-          "votes": {
-            "N": "0"
-          }
+          "pollId": +pollId,
+          "voterId": item.voterId,
+          "votes": 0
         }
       }
     });
