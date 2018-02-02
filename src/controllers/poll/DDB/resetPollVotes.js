@@ -1,12 +1,60 @@
+import async from 'async';
 import connection from '../../../modules/DDBConnection';
-const AWS = require('aws-sdk');
 
-AWS.config.update({
-  accessKeyId: process.env.AWS_ACCESS_KEY,
-  secretAccessKey: process.env.AWS_SECRET,
-  region: process.env.SERVERLESS_REGION
-});
-const newConnection = new AWS.DynamoDB({apiVersion: '2012-08-10'});
+function batchWriteIntoDDB(params, callback) {
+  connection.batchWrite(params, (err, data) => {
+    callback(err);
+  });
+}
+
+function executePut(options, callback) {
+  let executions = [];
+  if (!options.length) {
+    return callback(false);
+  }
+  for (let i = 0; i < options.length; i += 25) {
+    executions.push((cb) => {
+      batchWriteIntoDDB({
+        RequestItems: {
+          'poll-votes-logs': options.slice(i, i + 25)
+        }
+      }, (err) => {
+        if (err) {
+          return cb(err);
+        }
+        cb(false);
+      });
+    });
+  }
+
+  async.parallel(executions, (err, results) => {
+    callback(err);
+  });
+}
+
+function collectVotesToReset(pollId, voterData) {
+  var voters = [];
+  voterData.forEach(function(item) {
+    if (item.votes === 0) return;
+    voters.push({
+      PutRequest: {
+        Item: {
+          'pollId': {
+            "N": pollId.toString()
+          },
+          "voterId": {
+            "S": item.voterId
+          },
+          "votes": {
+            "N": "0"
+          }
+        }
+      }
+    });
+  });
+
+  return voters;
+}
 
 /**
  * Reset votes of voters from poll-votes-logs table
@@ -15,57 +63,26 @@ const newConnection = new AWS.DynamoDB({apiVersion: '2012-08-10'});
  */
 export default (pollId, callback) => {
   var params = {
-    TableName : "poll-votes-logs",
+    TableName: "poll-votes-logs",
     KeyConditionExpression: "pollId = :pollId",
-    // ConditionExpression: "votes <> 0", this line is not working when we use KeyConditionExpression, research for something similar
     ExpressionAttributeValues: {
-      ":pollId": pollId
+      ":pollId": pollId,
     }
   };
 
   connection.query(params, function(err, data) {
     if (err) {
-      console.error("Unable to query. Error:", JSON.stringify(err, null, 2));
+      console.error("Unable to reset poll vote count. Error:", JSON.stringify(err, null, 2));
+      return callback(err);
+    } else if (!data.Items.length) {
+      return callback(null);
+    }
+    const votersToReset = collectVotesToReset(pollId, data.Items);
+
+    if (votersToReset.length) {
+      executePut(votersToReset, callback);
     } else {
-      console.log(data.Items);
-      if(data.Items.length) {
-        const writeParams = {
-          RequestItems: {
-            "poll-votes-logs": []
-          },
-        };
-        data.Items.forEach(function(item) {
-          if (item.votes !== 0) {
-            writeParams.RequestItems['poll-votes-logs'].push({
-              PutRequest  : {
-                Item: {
-                  'pollId': {
-                    "N": pollId.toString()
-                  },
-                  "voterId": {
-                    "S": item.voterId
-                  },
-                  "votes": {
-                    "N": "0"
-                  }
-                }
-              }
-            });
-          }
-        });
-
-        if(writeParams.RequestItems['poll-votes-logs'].length) {
-          console.log('batchWriteItem request ', writeParams);
-
-          newConnection.batchWriteItem(writeParams, function(err, data) {
-            console.log('batchWriteItem response ', err, data);
-            callback();
-          });
-        }
-      } else {
-        callback();
-      }
-
+      callback(null);
     }
   });
 };
