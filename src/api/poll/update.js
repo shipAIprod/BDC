@@ -204,6 +204,7 @@ const reset = (req, res) => {
       }
 
       resetPollVotes(pollId, (err)  => {
+        console.log('resetPollVotes', err);
         res.send({poll});
       });
     });
