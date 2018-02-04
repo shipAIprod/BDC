@@ -107,6 +107,23 @@ function updateUserData() {
   $('#account-name').val(user.accountName);
 }
 
+function createDemoPoll() {
+  $.ajax({
+    url: basePath + 'api/v1/poll',
+    type: 'POST',
+    data: {
+      "question":"Demo Poll: How's your day going?","scheduled":false,"scheduledStart":null,"scheduledStop":null,"options":[{"text":"Getting lots done!"},{"text":"I'm hanging in there"},{"text":"...it's going"}],"textReply":"Thank you for your vote. Powered by swiftpolling.com","sources":{"SMS":true,"WEB":true},"voteLimit":1,"WEB":{"selectedTemplate":"generalActionnews","selectedBackground":"none","widgetVoting":true,"includeStoryLink":false,"includeNextPollLink":false,"storyLinkURL":null,"storyLinkText":null,"storyLinkImage":null,"resultsEnabled":true,"showCorrectOption":false,"nextLinkButtonTitle":null,"nextType":"none","nextPollId":null,"correctOptionId":null,"correctOptionPoints":null,"resultPageText":"Results","onPollClosing":null,"callToActionText":"","callToActionSelectedBackground":"none"},"sideEffects":[],"isActive":true,"type":"poll"
+    },
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    complete: function(data) {
+      // Route to polls page
+      window.location.href = basePath + '../poll/list';
+    }
+  });
+}
+
 $('#account-name').on('input paste', function(event) {
   const newAccountName = $('#account-name').val();
   const pattern = /^[a-zA-Z0-9]*$/;
@@ -142,7 +159,8 @@ $('#save-selected-number').on('click', function() {
       'Authorization': 'Bearer ' + token
     },
     success: function(data) {
-      steps.next();
+      // Create a demo poll
+      createDemoPoll();
     },
     error: function() {
       $('#save-selected-number').removeClass('disabled');
