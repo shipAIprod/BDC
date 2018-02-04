@@ -145,7 +145,8 @@ $('#show-numbers-button').on('click', function(event) {
   getPhoneNumbers($('#area-code-value').val());
 });
 
-$('#save-selected-number').on('click', function() {
+$('#save-selected-number').on('click', function(e) {
+  e.stopPropagation();
   var steps = $('.onboarding__steps').data('owlCarousel');
   $('#save-selected-number').addClass('disabled');
   var number = selectedPhoneNumber.number.split('+1')[1];
