@@ -119,7 +119,7 @@ function createDemoPoll() {
     },
     complete: function(data) {
       // Route to polls page
-      window.location.href = basePath + '../poll/list';
+      window.location.href = '/poll/list';
     }
   });
 }
