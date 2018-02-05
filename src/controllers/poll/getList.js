@@ -72,7 +72,7 @@ export function getTotalPollCount(cb) {
   User.findAndCountAll({
     attributes: ['userId'],
     where: {
-      planId: 8
+      planId: 1
     },
     include: [
     {
@@ -95,7 +95,7 @@ export function getPublicList({lowerLimit, upperLimit}, cb) {
   User.findAll({
     attributes: ['userId'],
     where: {
-      planId: 8
+      planId: 1
     },
     /*
       duplicating: false is required due to a known bug
