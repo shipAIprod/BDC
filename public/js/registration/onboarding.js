@@ -118,10 +118,13 @@ function createDemoPoll() {
       'Authorization': 'Bearer ' + token
     },
     complete: function(data) {
-      // Route to polls page
-      window.location.href = '/poll/list';
+      routeToPollsPage();
     }
   });
+}
+
+function routeToPollsPage() {
+  window.location.href = '/poll/list';
 }
 
 $('#account-name').on('input paste', function(event) {
@@ -146,7 +149,6 @@ $('#show-numbers-button').on('click', function(event) {
 });
 
 $('#save-selected-number').on('click', function(e) {
-  e.stopPropagation();
   var steps = $('.onboarding__steps').data('owlCarousel');
   $('#save-selected-number').addClass('disabled');
   var number = selectedPhoneNumber.number.split('+1')[1];
@@ -160,8 +162,7 @@ $('#save-selected-number').on('click', function(e) {
       'Authorization': 'Bearer ' + token
     },
     success: function(data) {
-      // Create a demo poll
-      createDemoPoll();
+      routeToPollsPage();
     },
     error: function() {
       $('#save-selected-number').removeClass('disabled');
