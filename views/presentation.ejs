@@ -137,8 +137,12 @@
 
     <div class="presentation-foot">
       <div class="presentation-powered">
-        <img class="logo-by-excitem dark-logo" src="static/img/logo-swift-by-excitem.png" alt="Excitem">
-        <img class="logo-by-excitem white-logo" src="static/img/logo-swift.png" alt="Excitem">
+        <% if(!JSON.parse(user).logo) { %>
+          <img class="logo-by-excitem dark-logo" src="static/img/logo-swift-by-excitem.png" alt="Excitem">
+          <img class="logo-by-excitem white-logo" src="static/img/logo-swift.png" alt="Excitem">
+        <% } else { %>
+          <img class="logo-by-excitem" src="<%- JSON.parse(user).logo %>" alt="Excitem">
+        <% } %>
         <p class="tagline"></p>
       </div>
       <!--div class="presentation-pagination">
@@ -156,7 +160,6 @@
 
   <script type="text/javascript">
     var pollInfo = <%- pollInfo %>;
-    var user = <%- user %>;
     var apiPath = '<%- basePath %>';
     <%if (typeof JSON.parse(options).canStartStopPolls === 'boolean' && JSON.parse(options).canStartStopPolls === true && JSON.parse(options).hash.length) { %>
     var tempToken = '<%- JSON.parse(options).hash %>';
