@@ -3213,6 +3213,10 @@ a:hover, a:focus {
   width: 64px;
 }
 
+.custom-logo {
+  width: 150px;
+}
+
 .list-voteoptions > li .list-vote-options-link .eventid {
   position: relative;
   display: inline-block;
