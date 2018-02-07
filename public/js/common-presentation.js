@@ -1,25 +1,35 @@
-/**
- * show or hide Presentation Header
- */
-$.ajax({
-  url: apiPath + 'api/v1/users/me',
-  type: 'GET',
-  contentType: 'application/json',
-  headers: {"Authorization": 'bearer ' + localStorage.getItem('token')},
-  success: function(response) {
-    if (response.id === parseInt(pollInfo.userId) ||
-      pollInfo.current && response.id === parseInt(pollInfo.current.userId)) {
-      $('.presentation-head').css('display', 'flex');
-    }
-  },
-  error: function(err) {
-    if (err.status === 401) {
-      $('.presentation-head').remove();
-    } else if(typeof tempToken === 'string') {
-      $('.presentation-head').css('display', 'flex');
-    }
+
+
+function showHidePresentationControls() {
+  var token = localStorage.getItem('token');
+  if(!token) {
+    $('.presentation-head').remove();
+    return;
   }
-});
+  /**
+   * show or hide Presentation Header
+   */
+  $.ajax({
+    url: apiPath + 'api/v1/users/me',
+    type: 'GET',
+    contentType: 'application/json',
+    headers: {"Authorization": 'bearer ' + token},
+    success: function(response) {
+      if (response.id === parseInt(pollInfo.userId) ||
+        pollInfo.current && response.id === parseInt(pollInfo.current.userId)) {
+        $('.presentation-head').css('display', 'flex');
+      }
+    },
+    error: function(err) {
+      if (err.status === 401) {
+        localStorage.removeItem('token');
+        $('.presentation-head').remove();
+      } else if(typeof tempToken === 'string') {
+        $('.presentation-head').css('display', 'flex');
+      }
+    }
+  });
+}
 
 /**
  * Switch to full-screen mode
@@ -64,6 +74,8 @@ $(document).ready(function($) {
     e.preventDefault();
     toggleFullScreen();
   });
+
+  showHidePresentationControls();
 
   /**
    * Visual theme change
