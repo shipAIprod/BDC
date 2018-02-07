@@ -16,11 +16,13 @@ $(document).ready(function($) {
   getResponses();
 
   function getResponses() {
+    var token = localStorage.getItem('token');
+    if(!token) return;
     $.ajax({
       url: apiPath + 'api/v1/response',
       type: 'GET',
       contentType: 'application/json',
-      headers: {"Authorization": 'bearer ' + localStorage.getItem('token')},
+      headers: {"Authorization": 'bearer ' + token},
       success: function(response) {
         $('.presentation').removeClass('limit-reached approaching-limit');
         if (response.planLimit <= response.responseCount) {
@@ -31,23 +33,35 @@ $(document).ready(function($) {
         if (response.responseCount >=  response.planLimit * 0.75 && response.planLimit !== response.responseCount) {
           $('.presentation').addClass('approaching-limit');
         }
+      },
+      error: function(err) {
+        if(err.status === 401) {
+          localStorage.removeItem('token');
+        }
       }
     });
   }
 
   function stopPollUsingJWT($target) {
+    var token = localStorage.getItem('token');
+    if(!token) return;
     $.ajax({
       url: apiPath + 'api/v1/poll/stop',
       type: 'PUT',
       data: JSON.stringify({pollId: parseInt(pollInfo.current.id)}),
       contentType: 'application/json',
-      headers: {"Authorization": 'bearer ' + localStorage.getItem('token')},
+      headers: {"Authorization": 'bearer ' + token},
       success: function(response) {
         pollInfo.current.isActive = false;
         $target.removeClass('alternatestate');
         $('.active-badge').removeClass('show').hide();
         $('.disabled-badge').removeClass('hide').show();
         // $('.badge-success').removeClass('badge-success').addClass('badge-warn').html('Not Active Poll');
+      },
+      error: function(err) {
+        if(err.status === 401) {
+          localStorage.removeItem('token');
+        }
       }
     });
   }
@@ -80,18 +94,25 @@ $(document).ready(function($) {
   }
 
   function startPollUsingJWT($target) {
+    var token = localStorage.getItem('token');
+    if(!token) return;
     $.ajax({
       url: apiPath + 'api/v1/poll/activate',
       type: 'PUT',
       data: JSON.stringify({pollId: parseInt(pollInfo.current.id)}),
       contentType: 'application/json',
-      headers: {"Authorization": 'bearer ' + localStorage.getItem('token')},
+      headers: {"Authorization": 'bearer ' + token},
       success: function(response) {
         pollInfo.current.isActive = true;
         $target.addClass('alternatestate');
         $('.active-badge').removeClass('show hide').show();
         $('.disabled-badge').removeClass('show hide').hide();
         //$('.badge-warn').removeClass('badge-warn').addClass('badge-success').html('Active Poll');
+      },
+      error: function(err) {
+        if(err.status === 401) {
+          localStorage.removeItem('token');
+        }
       }
     });
   }
