@@ -51,15 +51,8 @@ export default function(app) {
    * @param  {Function}       next Continues the express middleware stack
    */
   app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
-    winston.error(err);
     if (err.name === 'UnauthorizedError') {
-      err = new UnauthorizedError(
-        'Authentication token is either invalid or expired.',
-        err.message
-      );
-    }
-    if (err instanceof HttpError) {
-      res.status(err.status).json(err.toJSON());
+      res.status(401).end();
     } else {
       res.status(500).end();
     }
