@@ -56,8 +56,11 @@ export default function(app) {
       ],
     }));
 
-  app.use(function(req, res, next) {
-    if (!req.token || !req.token.id) {
+  app.use(function(err, req, res, next) {
+    if(err.name === 'UnauthorizedError') {
+      res.status(401).end();
+      return;
+    } else if (!req.token || !req.token.id) {
       req.user = {};
       next();
     } else {
