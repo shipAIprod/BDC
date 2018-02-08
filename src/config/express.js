@@ -56,7 +56,7 @@ export default function(app) {
       ],
     }));
 
-  app.use(function(err, req, res, next) {
+  app.use(function(req, res, next) {
     if (!req.token || !req.token.id) {
       req.user = {};
       next();
