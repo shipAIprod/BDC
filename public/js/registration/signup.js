@@ -9,6 +9,8 @@ function initSignUpPage() {
     if(!checValidity()) {
       return;
     };
+    // Set identity early
+    heap.identify($(event.target).find('[name=email]').val());
     $.ajax({
       url: basePath + 'api/v1/registration/createUser',
       data: JSON.stringify({
@@ -22,7 +24,6 @@ function initSignUpPage() {
         if (data && data.token) {
           localStorage.setItem('token', data.token);
         }
-        heap.identify($(event.target).find('[name=email]').val());
         window.location.href = basePath + 'api/v1/registration/signup-' + (selectedPlanId ? 'payment?planId=' + selectedPlanId : 'onboarding');
       },
       error: function(err) {
