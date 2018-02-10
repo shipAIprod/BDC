@@ -9,6 +9,8 @@ function initSignUpPage() {
     if(!checValidity()) {
       return;
     };
+    // Set identity early
+    heap.identify($(event.target).find('[name=email]').val());
     $.ajax({
       url: basePath + 'api/v1/registration/createUser',
       data: JSON.stringify({
