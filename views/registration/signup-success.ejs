@@ -1,5 +1,7 @@
+<!DOCTYPE html>
 <html class=" -webkit-">
 <base href="<%- basePath %>">
+
 <head>
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
@@ -7,7 +9,6 @@
   <meta name="author" content="Target">
   <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Rubik:400,500" />
-
   <link rel="icon" href="static/img/favicon.ico" type="image/x-icon">
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -16,321 +17,291 @@
       'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
     })(window,document,'script','dataLayer','GTM-KDFKF87');</script>
   <!-- End Google Tag Manager -->
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-56776616-1"></script>
   <script>
-    if (window.location.host === 'pollqa.excitem.com') {
-      window.heap=window.heap||[],heap.load=function(e,t){window.heap.appid=e,window.heap.config=t=t||{};var r=t.forceSSL||"https:"===document.location.protocol,a=document.createElement("script");a.type="text/javascript",a.async=!0,a.src=(r?"https:":"http:")+"//cdn.heapanalytics.com/js/heap-"+e+".js";var n=document.getElementsByTagName("script")[0];n.parentNode.insertBefore(a,n);for(var o=function(e){return function(){heap.push([e].concat(Array.prototype.slice.call(arguments,0)))}},p=["addEventProperties","addUserProperties","clearEventProperties","identify","removeEventProperty","setEventProperties","track","unsetEventProperty"],c=0;c<p.length;c++)heap[p[c]]=o(p[c])};
-      heap.load("2929374007");
-    } else if (window.location.host === 'poll.excitem.com') {
-      window.heap=window.heap||[],heap.load=function(e,t){window.heap.appid=e,window.heap.config=t=t||{};var r=t.forceSSL||"https:"===document.location.protocol,a=document.createElement("script");a.type="text/javascript",a.async=!0,a.src=(r?"https:":"http:")+"//cdn.heapanalytics.com/js/heap-"+e+".js";var n=document.getElementsByTagName("script")[0];n.parentNode.insertBefore(a,n);for(var o=function(e){return function(){heap.push([e].concat(Array.prototype.slice.call(arguments,0)))}},p=["addEventProperties","addUserProperties","clearEventProperties","identify","removeEventProperty","setEventProperties","track","unsetEventProperty"],c=0;c<p.length;c++)heap[p[c]]=o(p[c])};
-      heap.load("216671855");
+    if(window.location.host === 'poll.excitem.com') {
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'UA-56776616-1');
+    } else {
+      window.gtag = function() {};
     }
   </script>
+  <script>
+  if (window.location.host === 'pollqa.excitem.com') {
+    window.heap = window.heap || [], heap.load = function(e, t) { window.heap.appid = e, window.heap.config = t = t || {}; var r = t.forceSSL || "https:" === document.location.protocol,
+        a = document.createElement("script");
+      a.type = "text/javascript", a.async = !0, a.src = (r ? "https:" : "http:") + "//cdn.heapanalytics.com/js/heap-" + e + ".js"; var n = document.getElementsByTagName("script")[0];
+      n.parentNode.insertBefore(a, n); for (var o = function(e) { return function() { heap.push([e].concat(Array.prototype.slice.call(arguments, 0))) } }, p = ["addEventProperties", "addUserProperties", "clearEventProperties", "identify", "removeEventProperty", "setEventProperties", "track", "unsetEventProperty"], c = 0; c < p.length; c++) heap[p[c]] = o(p[c]) };
+    heap.load("2929374007");
+  } else if (window.location.host === 'poll.excitem.com') {
+    window.heap = window.heap || [], heap.load = function(e, t) { window.heap.appid = e, window.heap.config = t = t || {}; var r = t.forceSSL || "https:" === document.location.protocol,
+        a = document.createElement("script");
+      a.type = "text/javascript", a.async = !0, a.src = (r ? "https:" : "http:") + "//cdn.heapanalytics.com/js/heap-" + e + ".js"; var n = document.getElementsByTagName("script")[0];
+      n.parentNode.insertBefore(a, n); for (var o = function(e) { return function() { heap.push([e].concat(Array.prototype.slice.call(arguments, 0))) } }, p = ["addEventProperties", "addUserProperties", "clearEventProperties", "identify", "removeEventProperty", "setEventProperties", "track", "unsetEventProperty"], c = 0; c < p.length; c++) heap[p[c]] = o(p[c]) };
+    heap.load("216671855");
+  }
 
+  </script>
   <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tooltipster/3.3.0/css/tooltipster.min.css" />
   <link rel="stylesheet" href="static/css/style-landing.css" />
-
 </head>
+
 <body class="pageloaded">
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KDFKF87"
-                  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->
-
-
-<div class="overlay"></div>
-
-
-<!-- Mobile Bar -->
-<div class="mobilebar">
-  <!-- Logo -->
-  <div class="site-logo">
-    <a >
+  <!-- Google Tag Manager (noscript) -->
+  <noscript>
+    <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KDFKF87" height="0" width="0" style="display:none;visibility:hidden"></iframe>
+  </noscript>
+  <!-- End Google Tag Manager (noscript) -->
+  <div class="overlay"></div>
+  <!-- Mobile Bar -->
+  <div class="mobilebar">
+    <!-- Logo -->
+    <div class="site-logo">
+      <a>
       <img src="static/img/logo-swift-by-excitem.png" alt="Excitem">
     </a>
-  </div> <!-- End logo -->
-
-
-  <!-- Mobile menu -->
-  <a  class="btn-mobile-menu">
+    </div>
+    <!-- End logo -->
+    <!-- Mobile menu -->
+    <a class="btn-mobile-menu">
     <span class="btn-mobile-menu__line1"></span>
     <span class="btn-mobile-menu__line2"></span>
     <span class="btn-mobile-menu__line3"></span>
     <p>MENU</p>
   </a>
-</div> <!-- End Mobile Bar -->
-
-
-
-<!-- Header -->
-<header class="header">
-
-  <!-- Logo -->
-  <div class="site-logo">
-    <a >
+  </div>
+  <!-- End Mobile Bar -->
+  <!-- Header -->
+  <header class="header">
+    <!-- Logo -->
+    <div class="site-logo">
+      <a>
       <img src="static/img/logo-swift-by-excitem.png" alt="Excitem">
     </a>
-  </div> <!-- End logo -->
-
-
-</header> <!-- End Header -->
-
-
-<!-- Content -->
-<main class="content">
-
-  <div class="container">
-
-    <!-- Content Block -->
-    <div class="cblock cblock--lesspadded">
-      <div class="cblock__body whitebg">
-
-
-
-
-        <div class="distancer distancer--short"></div>
-
-        <form class="form form--narrow">
-
-          <div class="text-center animatedin in stop">
-            <div class="circle circle--positive circle--distanced">
-              <i class="icon-checkmark"></i>
+    </div>
+    <!-- End logo -->
+  </header>
+  <!-- End Header -->
+  <!-- Content -->
+  <main class="content">
+    <div class="container">
+      <!-- Content Block -->
+      <div class="cblock cblock--lesspadded">
+        <div class="cblock__body whitebg">
+          <div class="distancer distancer--short"></div>
+          <form class="form form--narrow">
+            <div class="text-center animatedin in stop">
+              <div class="circle circle--positive circle--distanced">
+                <i class="icon-checkmark"></i>
+              </div>
+            </div>
+            <div class="form-group text-center animatedin in stop">
+              <h4>Congratulations!</h4>
+              <p>You’re set for an awesome event.</p>
+              <p>Let us walk you through the creation of your first poll</p>
+            </div>
+            <div class="distancer distancer--short"></div>
+            <div class="form-group form-group--tight animatedin in stop">
+              <a href="<%- basePath %>api/v1/registration/signup-onboarding" class="btn btn-green btn-block">Let's get started</a>
+            </div>
+          </form>
+        </div>
+      </div>
+      <!-- End Content Block -->
+    </div>
+  </main>
+  <!-- End Content Block -->
+  <!-- Modal -->
+  <div class="modal fade" id="modal-promocode" tabindex="-1" role="dialog" aria-labelledby="Enter promo code">
+    <div class="modal-dialog modal-dialog--narrow" role="document">
+      <div class="modal-content">
+        <div class="modal-body">
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true"><i class="icon-x"></i></span></button>
+          <div class="distancer distancer--short"></div>
+          <form class="form form--narrow">
+            <div class="modal__intro">
+              <p class="grey">Please enter promo code you have</p>
+            </div>
+            <div class="form-group form-group--tight">
+              <input class="form-control form-control--largetype text-center" type="text" name=" " value="" placeholder="Enter promo code">
+            </div>
+            <div class="form-group">
+              <a class="btn btn-green btn-block">Submit</a>
+            </div>
+          </form>
+          <div class="distancer distancer--short"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Modal -->
+  <div class="modal modal--full" id="modal-selectplan" tabindex="-1" role="dialog" aria-labelledby="Select plan">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-body">
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true"><i class="icon-x"></i></span></button>
+          <div class="modal__intro">
+            <h3>Get unlimited polls for 30 days</h3>
+            <p>Select from five plans.</p>
+          </div>
+          <div class="plans plans--nopadding">
+            <!-- Plan -->
+            <div class="plan">
+              <a>
+                <div class="plan__head">
+                  <p>Basic</p>
+                </div>
+                <div class="plan__price">
+                  <p class="amount"><span>$</span>9</p>
+                  <p class="grey">per event</p>
+                </div>
+                <div class="plan__body">
+                  <ul class="list-unstyled list-planfeats">
+                    <li class="list-planfeats__highlight">
+                      <p class="list-planfeats__val">100</p>
+                      <p class="list-planfeats__desc">Responses</p>
+                    </li>
+                    <li class="list-planfeats__in">SMS &amp; Web Voting</li>
+                    <li class="list-planfeats__in">Unlimited polls for 30 days</li>
+                    <li class="list-planfeats__out">Event branding</li>
+                    <li class="list-planfeats__out">Phone Support</li>
+                    <li class="list-planfeats__out">API Access</li>
+                  </ul>
+                </div>
+                <div class="plan__foot">
+                  <div class="btn btn-primary btn-block" data-dismiss="modal">Select</div>
+                </div>
+              </a>
+            </div>
+            <!-- Plan -->
+            <div class="plan">
+              <a>
+                <div class="plan__head">
+                  <p>Premium</p>
+                </div>
+                <div class="plan__price">
+                  <p class="amount"><span>$</span>29</p>
+                  <p class="grey">per event</p>
+                </div>
+                <div class="plan__body">
+                  <ul class="list-unstyled list-planfeats">
+                    <li class="list-planfeats__highlight">
+                      <p class="list-planfeats__val">300</p>
+                      <p class="list-planfeats__desc">Responses</p>
+                    </li>
+                    <li class="list-planfeats__in">SMS &amp; Web Voting</li>
+                    <li class="list-planfeats__in">Unlimited polls for 30 days</li>
+                    <li class="list-planfeats__out">Event branding</li>
+                    <li class="list-planfeats__out">Phone Support</li>
+                    <li class="list-planfeats__out">API Access</li>
+                  </ul>
+                </div>
+                <div class="plan__foot">
+                  <div class="btn btn-primary btn-block" data-dismiss="modal">Select</div>
+                </div>
+              </a>
+            </div>
+            <!-- Plan -->
+            <div class="plan">
+              <a>
+                <div class="plan__head">
+                  <p>Presentation</p>
+                </div>
+                <div class="plan__price">
+                  <p class="amount"><span>$</span>79</p>
+                  <p class="grey">per event</p>
+                </div>
+                <div class="plan__body">
+                  <ul class="list-unstyled list-planfeats">
+                    <li class="list-planfeats__highlight">
+                      <p class="list-planfeats__val">1000</p>
+                      <p class="list-planfeats__desc">Responses</p>
+                    </li>
+                    <li class="list-planfeats__in">SMS &amp; Web Voting</li>
+                    <li class="list-planfeats__in">Unlimited polls for 30 days</li>
+                    <li class="list-planfeats__in">Event branding</li>
+                    <li class="list-planfeats__out">Phone Support</li>
+                    <li class="list-planfeats__out">API Access</li>
+                  </ul>
+                </div>
+                <div class="plan__foot">
+                  <div class="btn btn-primary btn-block" data-dismiss="modal">Select</div>
+                </div>
+              </a>
+            </div>
+            <!-- Plan -->
+            <div class="plan">
+              <a>
+                <div class="plan__head">
+                  <p>Conference</p>
+                </div>
+                <div class="plan__price">
+                  <p class="amount"><span>$</span>199</p>
+                  <p class="grey">per event</p>
+                </div>
+                <div class="plan__body">
+                  <ul class="list-unstyled list-planfeats">
+                    <li class="list-planfeats__highlight">
+                      <p class="list-planfeats__val">3000</p>
+                      <p class="list-planfeats__desc">Responses</p>
+                    </li>
+                    <li class="list-planfeats__in">SMS &amp; Web Voting</li>
+                    <li class="list-planfeats__in">Unlimited polls for 30 days</li>
+                    <li class="list-planfeats__in">Event branding</li>
+                    <li class="list-planfeats__in">Phone Support</li>
+                    <li class="list-planfeats__in">API Access</li>
+                  </ul>
+                </div>
+                <div class="plan__foot">
+                  <div class="btn btn-primary btn-block" data-dismiss="modal">Select</div>
+                </div>
+              </a>
+            </div>
+            <!-- Plan -->
+            <div class="plan">
+              <a>
+                <div class="plan__head">
+                  <p>Conference Plus</p>
+                </div>
+                <div class="plan__price">
+                  <p class="amount"><span>$</span>399</p>
+                  <p class="grey">per event</p>
+                </div>
+                <div class="plan__body">
+                  <ul class="list-unstyled list-planfeats">
+                    <li class="list-planfeats__highlight">
+                      <p class="list-planfeats__val">7000</p>
+                      <p class="list-planfeats__desc">Responses</p>
+                    </li>
+                    <li class="list-planfeats__in">SMS &amp; Web Voting</li>
+                    <li class="list-planfeats__in">Unlimited polls for 30 days</li>
+                    <li class="list-planfeats__in">Event branding</li>
+                    <li class="list-planfeats__in">Phone Support</li>
+                    <li class="list-planfeats__in">API Access</li>
+                  </ul>
+                </div>
+                <div class="plan__foot">
+                  <div class="btn btn-primary btn-block" data-dismiss="modal">Select</div>
+                </div>
+              </a>
             </div>
           </div>
-
-          <div class="form-group text-center animatedin in stop">
-            <h4>Congratulations!</h4>
-            <p>You’re set for an awesome event.</p>
-            <p>Let us walk you through the creation of your first poll</p>
-          </div>
-
-          <div class="distancer distancer--short"></div>
-
-          <div class="form-group form-group--tight animatedin in stop">
-            <a href="<%- basePath %>api/v1/registration/signup-onboarding" class="btn btn-green btn-block">Let's get started</a>
-          </div>
-
-        </form>
-
-      </div>
-    </div> <!-- End Content Block -->
-
-  </div>
-
-</main> <!-- End Content Block -->
-
-
-
-
-
-<!-- Modal -->
-<div class="modal fade" id="modal-promocode" tabindex="-1" role="dialog" aria-labelledby="Enter promo code">
-  <div class="modal-dialog modal-dialog--narrow" role="document">
-    <div class="modal-content">
-      <div class="modal-body">
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true"><i class="icon-x"></i></span></button>
-
-        <div class="distancer distancer--short"></div>
-
-        <form class="form form--narrow">
-
-          <div class="modal__intro">
-            <p class="grey">Please enter promo code you have</p>
-          </div>
-
-          <div class="form-group form-group--tight">
-            <input class="form-control form-control--largetype text-center" type="text" name=" " value="" placeholder="Enter promo code">
-          </div>
-          <div class="form-group">
-            <a  class="btn btn-green btn-block">Submit</a>
-          </div>
-        </form>
-
-        <div class="distancer distancer--short"></div>
-
+        </div>
       </div>
     </div>
   </div>
-</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-polyfill/6.23.0/polyfill.min.js"></script>
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prefixfree/1.0.7/prefixfree.min.js"></script>
+  <script src="static/js/custom-landing.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tooltipster/3.3.0/js/jquery.tooltipster.min.js"></script>
+  <script src="static/js/custom-landing.js"></script>
+</body>
 
-
-
-<!-- Modal -->
-<div class="modal modal--full" id="modal-selectplan" tabindex="-1" role="dialog" aria-labelledby="Select plan">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <div class="modal-body">
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true"><i class="icon-x"></i></span></button>
-
-
-        <div class="modal__intro">
-          <h3>Get unlimited polls for 30 days</h3>
-          <p>Select from five plans.</p>
-        </div>
-
-        <div class="plans plans--nopadding">
-
-          <!-- Plan -->
-          <div class="plan">
-            <a >
-              <div class="plan__head">
-                <p>Basic</p>
-              </div>
-              <div class="plan__price">
-                <p class="amount"><span>$</span>9</p>
-                <p class="grey">per event</p>
-              </div>
-              <div class="plan__body">
-                <ul class="list-unstyled list-planfeats">
-                  <li class="list-planfeats__highlight">
-                    <p class="list-planfeats__val">100</p>
-                    <p class="list-planfeats__desc">Responses</p>
-                  </li>
-                  <li class="list-planfeats__in">SMS &amp; Web Voting</li>
-                  <li class="list-planfeats__in">Unlimited polls for 30 days</li>
-                  <li class="list-planfeats__out">Event branding</li>
-                  <li class="list-planfeats__out">Phone Support</li>
-                  <li class="list-planfeats__out">API Access</li>
-                </ul>
-              </div>
-              <div class="plan__foot">
-                <div class="btn btn-primary btn-block" data-dismiss="modal">Select</div>
-              </div>
-            </a>
-          </div>
-
-          <!-- Plan -->
-          <div class="plan">
-            <a >
-              <div class="plan__head">
-                <p>Premium</p>
-              </div>
-              <div class="plan__price">
-                <p class="amount"><span>$</span>29</p>
-                <p class="grey">per event</p>
-              </div>
-              <div class="plan__body">
-                <ul class="list-unstyled list-planfeats">
-                  <li class="list-planfeats__highlight">
-                    <p class="list-planfeats__val">300</p>
-                    <p class="list-planfeats__desc">Responses</p>
-                  </li>
-                  <li class="list-planfeats__in">SMS &amp; Web Voting</li>
-                  <li class="list-planfeats__in">Unlimited polls for 30 days</li>
-                  <li class="list-planfeats__out">Event branding</li>
-                  <li class="list-planfeats__out">Phone Support</li>
-                  <li class="list-planfeats__out">API Access</li>
-                </ul>
-              </div>
-              <div class="plan__foot">
-                <div class="btn btn-primary btn-block" data-dismiss="modal">Select</div>
-              </div>
-            </a>
-          </div>
-
-          <!-- Plan -->
-          <div class="plan">
-            <a >
-              <div class="plan__head">
-                <p>Presentation</p>
-              </div>
-              <div class="plan__price">
-                <p class="amount"><span>$</span>79</p>
-                <p class="grey">per event</p>
-              </div>
-              <div class="plan__body">
-                <ul class="list-unstyled list-planfeats">
-                  <li class="list-planfeats__highlight">
-                    <p class="list-planfeats__val">1000</p>
-                    <p class="list-planfeats__desc">Responses</p>
-                  </li>
-                  <li class="list-planfeats__in">SMS &amp; Web Voting</li>
-                  <li class="list-planfeats__in">Unlimited polls for 30 days</li>
-                  <li class="list-planfeats__in">Event branding</li>
-                  <li class="list-planfeats__out">Phone Support</li>
-                  <li class="list-planfeats__out">API Access</li>
-                </ul>
-              </div>
-              <div class="plan__foot">
-                <div class="btn btn-primary btn-block" data-dismiss="modal">Select</div>
-              </div>
-            </a>
-          </div>
-
-          <!-- Plan -->
-          <div class="plan">
-            <a >
-              <div class="plan__head">
-                <p>Conference</p>
-              </div>
-              <div class="plan__price">
-                <p class="amount"><span>$</span>199</p>
-                <p class="grey">per event</p>
-              </div>
-              <div class="plan__body">
-                <ul class="list-unstyled list-planfeats">
-                  <li class="list-planfeats__highlight">
-                    <p class="list-planfeats__val">3000</p>
-                    <p class="list-planfeats__desc">Responses</p>
-                  </li>
-                  <li class="list-planfeats__in">SMS &amp; Web Voting</li>
-                  <li class="list-planfeats__in">Unlimited polls for 30 days</li>
-                  <li class="list-planfeats__in">Event branding</li>
-                  <li class="list-planfeats__in">Phone Support</li>
-                  <li class="list-planfeats__in">API Access</li>
-                </ul>
-              </div>
-              <div class="plan__foot">
-                <div class="btn btn-primary btn-block" data-dismiss="modal">Select</div>
-              </div>
-            </a>
-          </div>
-
-
-          <!-- Plan -->
-          <div class="plan">
-            <a >
-              <div class="plan__head">
-                <p>Conference Plus</p>
-              </div>
-              <div class="plan__price">
-                <p class="amount"><span>$</span>399</p>
-                <p class="grey">per event</p>
-              </div>
-              <div class="plan__body">
-                <ul class="list-unstyled list-planfeats">
-                  <li class="list-planfeats__highlight">
-                    <p class="list-planfeats__val">7000</p>
-                    <p class="list-planfeats__desc">Responses</p>
-                  </li>
-                  <li class="list-planfeats__in">SMS &amp; Web Voting</li>
-                  <li class="list-planfeats__in">Unlimited polls for 30 days</li>
-                  <li class="list-planfeats__in">Event branding</li>
-                  <li class="list-planfeats__in">Phone Support</li>
-                  <li class="list-planfeats__in">API Access</li>
-                </ul>
-              </div>
-              <div class="plan__foot">
-                <div class="btn btn-primary btn-block" data-dismiss="modal">Select</div>
-              </div>
-            </a>
-          </div>
-
-        </div>
-
-      </div>
-    </div>
-  </div>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-polyfill/6.23.0/polyfill.min.js"></script>
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
-<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prefixfree/1.0.7/prefixfree.min.js"></script>
-<script src="static/js/custom-landing.js"></script>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tooltipster/3.3.0/js/jquery.tooltipster.min.js"></script>
-<script src="static/js/custom-landing.js"></script>
-
-
-</body></html>
+</html>
