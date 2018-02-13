@@ -2,11 +2,12 @@ var selectedPlanId;
 
 var $emailInput = $('input[name="email"]');
 var $formGroup = $emailInput.closest('.form-group');
+
 function initSignUpPage() {
   selectedPlanId = getQueryParam('planId');
   $('#create-user-form').submit(function(event) {
     event.preventDefault();
-    if(!checValidity()) {
+    if (!checValidity()) {
       return;
     };
     // Set identity early
@@ -18,7 +19,7 @@ function initSignUpPage() {
         email: $(event.target).find('[name=email]').val(),
         password: $(event.target).find('[name=password]').val(),
       }),
-      dataType:"json",
+      dataType: "json",
       contentType: "application/json; charset=utf-8",
       success: function(data) {
         if (data && data.token) {
@@ -29,8 +30,8 @@ function initSignUpPage() {
       error: function(err) {
         console.log('some error here', err);
         var errorMessage;
-        if(err.status === 409 && err.responseJSON) {
-          errorMessage = err.responseJSON.message;
+        if (err.status === 409) {
+          errorMessage = err.message;
           addErrorMessage($formGroup, 'This email is taken');
         }
       },
@@ -43,8 +44,8 @@ function checValidity() {
   $('.form-group').removeClass('has-error');
 
   // user name validity
-  if(!$('input[name="accountName"]').val()) {
-    addErrorMessage($('input[name="accountName"]').closest('.form-group'), 'This field is required')
+  if (!$('input[name="accountName"]').val()) {
+    addErrorMessage($('input[name="accountName"]').closest('.form-group'), 'This field is required');
     return;
   }
 
@@ -60,10 +61,10 @@ function checValidity() {
   }
 
   //check password validity
-  if(!$('input[name="password"]').val()) {
+  if (!$('input[name="password"]').val()) {
     addErrorMessage($('input[name="password"]').closest('.form-group'), 'This field is required');
     return false;
-  } else if($('input[name="password"]').val().length < 8) {
+  } else if ($('input[name="password"]').val().length < 8) {
     addErrorMessage($('input[name="password"]').closest('.form-group'), 'The password length should be at least 8 characters');
     return false;
   }
@@ -76,10 +77,10 @@ function addErrorMessage($formGroup, message) {
 }
 // check if the input fields are prefield
 (function() {
-  if($("[name=accountName]").val()) {
+  if ($("[name=accountName]").val()) {
     $("[name=accountName]").siblings('label').addClass('active');
   }
-  if($("[name=email]").val()) {
+  if ($("[name=email]").val()) {
     $("[name=email]").siblings('label').addClass('active');
   }
 })();

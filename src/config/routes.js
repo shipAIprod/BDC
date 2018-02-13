@@ -54,7 +54,9 @@ export default function(app) {
     if (err.name === 'UnauthorizedError') {
       res.status(401).end();
     } else {
-      res.status(500).end();
+      const status = err && err.status || 500;
+      const message = err && err.message || "";
+      res.status(status).send(message);
     }
   });
 }
