@@ -5,6 +5,7 @@
   "author": "ExM Eng",
   "license": "MIT",
   "dependencies": {
+    "async": "^2.6.0",
     "aws-sdk": "^2.194.0",
     "body-parser": "^1.18.2",
     "express": "^4.16.2",

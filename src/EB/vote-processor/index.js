@@ -5,27 +5,45 @@ const clients = require('socket.io-emitter')({
   port: process.env.CACHE_PORT || 6379
 });
 const analyticsToDDB = require('./helpers/analyticsToDDB');
+const utils = require('./helpers/utils');
 
 const votes = {};
 const analytics = {};
+let feedback = [];
 
 const app = express();
 app.use(bodyParser.json());
 
 app.post('/', function(req, res) {
-  let voteInfo = {};
+  let data = {};
 
   try {
-    voteInfo = JSON.parse(req.body.Message);
+    data = JSON.parse(req.body.Message);
   } catch(e) {
-    return res.status(400).send('malformed message');
+    console.log('malformed message');
+    return res.status(400).end();
+  }
+  if(!data.type) {
+    console.log('Missing message type');
+    return res.status(400).end();
   }
 
+  if(data.type === 'vote') {
+    processVote(data);
+  } else if(data.type === 'feedback') {
+    processFeedback(data);
+  }
+
+  res.status(200).send('Stored vote/feedback');
+});
+
+function processVote(voteInfo) {
   if (typeof voteInfo.optionId === 'undefined' ||
       typeof voteInfo.pollId === 'undefined' ||
       typeof voteInfo.source === 'undefined' ||
       (voteInfo.count && isNaN(Number(voteInfo.count))) ) {
-    return res.status(400).send('Missing optionId/pollId or improper count');
+    console.log('Missing optionId/pollId or improper count');
+    return;
   }
 
   voteInfo.count = +voteInfo.count || 1;
@@ -57,10 +75,42 @@ app.post('/', function(req, res) {
   votes[voteInfo.pollId][voteInfo.optionId] += voteInfo.count;
   analytics[voteInfo.pollId]['id' + voteInfo.optionId].Overall += voteInfo.count;
   analytics[voteInfo.pollId]['id' + voteInfo.optionId][voteInfo.source] += voteInfo.count;
-  res.status(200).send('Stored vote');
-});
+}
 
-app.listen(process.env.PORT || 3000);
+function processFeedback(feedbackInfo) {
+  if (!feedbackInfo.accountId || isNaN(parseInt(feedbackInfo.accountId)) ||
+      !feedbackInfo.accountIdType || !feedbackInfo.pollId ||
+      !feedbackInfo.phoneNumber || !feedbackInfo.source ||
+      !feedbackInfo.feedback) {
+    return callback('Feedback message missing properties');
+  }
+
+  feedback.push({
+    PutRequest: {
+      Item: {
+        "feedbackId": utils.uuidv4(),
+        "userId": -1,
+        "accountId": +feedbackInfo.accountId,
+        "accountIdType": feedbackInfo.accountIdType,
+        "pollId": feedbackInfo.pollId,
+        "author": feedbackInfo.phoneNumber,
+        "receivedTimeStamp": new Date().getTime(),
+        "state": "unread",
+        "source": feedbackInfo.source,
+        "message": feedbackInfo.feedback
+      }
+    }
+  });
+}
+
+function processAggregateData() {
+  processVotes();
+  processFeedbacks();
+}
+
+function processFeedbacks() {
+  feedback.length && analyticsToDDB.saveFeedbacks(feedback);
+}
 
 function processVotes() {
   for (let pollId in votes) {
@@ -74,11 +124,12 @@ function processVotes() {
     });
 
     // Save analytics to DDB
-    analyticsToDDB.save(pollId, analytics[pollId], votes[pollId]);
+    analyticsToDDB.saveVotes(pollId, analytics[pollId], votes[pollId]);
 
     delete analytics[pollId];
     delete votes[pollId];
   }
 }
 
-setInterval(processVotes, 1000);
+app.listen(process.env.PORT || 3000);
+setInterval(processAggregateData, 1000);

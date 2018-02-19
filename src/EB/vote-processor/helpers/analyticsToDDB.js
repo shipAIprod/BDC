@@ -1,4 +1,6 @@
+const async = require('async');
 const docClient = require('./DDBConnection');
+const DDBBatchLimit = 25;
 
 function insertToPollVoteAnalytics(count, pollId, callback) {
   const dateTime = new Date();
@@ -55,6 +57,29 @@ function getUpdateParams(pollId, analytics) {
   };
 }
 
+function executePut(batches, table) {
+  let executions = [];
+  const params = {
+    RequestItems: {}
+  };
+
+  for (let i = 0; i < batches.length; i++) {
+    executions.push((cb) => {
+      params.RequestItems[table] = batches.pop();
+      docClient.batchWrite(params, (err, data) => {
+        if (err) {
+          return cb(err);
+        }
+        cb(false);
+      });
+    });
+  }
+
+  async.parallel(executions, (err, results) => {
+    console.log('Saving feedback error status', err);
+  });
+}
+
 function updateAnalyticsByPollId(pollId, analytics, count) {
   docClient.update(getUpdateParams(pollId, analytics), function(err, data) {
     if (err) {
@@ -69,6 +94,15 @@ function updateAnalyticsByPollId(pollId, analytics, count) {
   });
 }
 
+function batchPutFeedback(feedbackData) {
+  var batches = [];
+  while(feedbackData.length) {
+    batches.push(feedbackData.splice(0, DDBBatchLimit));
+  }
+  executePut(feedbackData, 'feedback');
+}
+
 module.exports = {
-  save: updateAnalyticsByPollId
+  saveVotes: updateAnalyticsByPollId,
+  saveFeedbacks: batchPutFeedback
 };
