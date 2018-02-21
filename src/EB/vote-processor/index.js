@@ -82,14 +82,14 @@ function processFeedback(feedbackInfo) {
       !feedbackInfo.accountIdType || !feedbackInfo.pollId ||
       !feedbackInfo.phoneNumber || !feedbackInfo.source ||
       !feedbackInfo.feedback) {
-    return callback('Feedback message missing properties');
+    console.log('Feedback message missing properties');
   }
 
   feedback.push({
     PutRequest: {
       Item: {
         "feedbackId": utils.uuidv4(),
-        "userId": -1,
+        "userId": feedbackInfo.userId,
         "accountId": +feedbackInfo.accountId,
         "accountIdType": feedbackInfo.accountIdType,
         "pollId": feedbackInfo.pollId,
