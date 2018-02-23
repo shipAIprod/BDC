@@ -1,0 +1,177 @@
+const docClient = require('../helpers/DDBConnection');
+const Clients = require('../helpers/Clients');
+const Redis = require('redis');
+const cache = Redis.createClient({
+  host: process.env.CACHE_URL || '127.0.0.1',
+  port: process.env.CACHE_PORT || 6379
+});
+
+const voterCacheExpiry = 2592000;
+const votes = {};
+const analytics = {};
+
+function insertToPollVoteAnalytics(count, pollId, callback) {
+  const dateTime = new Date();
+  const timestamp = dateTime.setSeconds(0, 0);
+  const params = {
+    TableName: "poll-vote-analytics",
+    Key: {
+      "pollId": +pollId,
+      "timestamp": timestamp
+    },
+    UpdateExpression: "add voteCount :inc",
+    ExpressionAttributeValues: {
+      ':inc': +count || 1,
+    },
+    ReturnValues: "ALL_NEW"
+  };
+
+  docClient.update(params, function(err, data) {
+    if (err) {
+      return callback('Query to DDB failed @ insertToPollVoteAnalytics');
+    }
+    return callback(null, 'updated poll-vote-analytics');
+  });
+}
+
+function getUpdateParams(pollId, analytics) {
+  let updateExpression = 'set ';
+  let attributeValues = {};
+  let index = 1;
+
+  for (let optionId in analytics) {
+    if (!analytics.hasOwnProperty(optionId)) continue;
+    for (let category in analytics[optionId]) {
+      if (!analytics[optionId].hasOwnProperty(category)) continue;
+      if (!analytics[optionId][category]) continue;
+      updateExpression += optionId + '.' + category + '=' + optionId + '.' + category + ' + :inc' + index + ',';
+      attributeValues[':inc' + index] = +analytics[optionId][category];
+      ++index;
+    }
+  }
+
+  if (index > 1) {
+    updateExpression = updateExpression.slice(0, -1);
+  }
+
+  return {
+    TableName: "analytics-option-source",
+    Key: {
+      "pollId": +pollId
+    },
+    UpdateExpression: updateExpression,
+    ExpressionAttributeValues: attributeValues,
+    ReturnValues: "UPDATED_NEW"
+  };
+}
+
+function updateAnalyticsByPollId(pollId, analytics, count) {
+  docClient.update(getUpdateParams(pollId, analytics), function(err, data) {
+    if (err) {
+      console.log('Query to DDB failed @ updateAnalyticsByPollId', err);
+    }
+    insertToPollVoteAnalytics(count, pollId, function(error) {
+      if (error) {
+        console.log('Query to DDB failed @ insertToPollVoteAnalytics', err);
+      }
+      console.log('Options incremented');
+    });
+  });
+}
+
+function broadcast(pollId) {
+  // Notify clients
+  Clients.broadcast('poll', pollId, 'results', {
+    delta: true,
+    set: votes[pollId]
+  });
+}
+
+function injest(inputData, callback) {
+  if(!inputData.userInfo) return callback(true);
+  canVoteOnPoll(inputData, function(canVote) {
+    if(!canVote) return callback(true);
+    processVote(inputData, function(err) {
+      callback(err);
+    });
+  });
+}
+
+function canVoteOnPoll(voteInfo, callback) {
+  if (!voteInfo.pollInfo || voteInfo.pollInfo.generalLimit === -1) return callback(true);
+  cache.get(voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes', function(err, votes) {
+    if (err) {
+      console.log('Cache get failed', err);
+      return callback(false);
+    }
+    votes = +votes;
+    if (votes >= voteInfo.pollInfo.generalLimit) {
+      return callback(false);
+    }
+    cache.incr(voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes');
+    cache.expire(voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes', voterCacheExpiry);
+    callback(true);
+  });
+}
+
+function processVote(voteInfo, callback) {
+  if (typeof voteInfo.optionId === 'undefined' ||
+      typeof voteInfo.pollId === 'undefined' ||
+      typeof voteInfo.source === 'undefined' ||
+    (voteInfo.count && isNaN(Number(voteInfo.count)))) {
+    console.log('Missing optionId/pollId or improper count');
+    return callback(true);
+  }
+
+  voteInfo.count = +voteInfo.count || 1;
+
+  // Setup aggregate votes container
+  if (typeof votes[voteInfo.pollId] === 'undefined') {
+    votes[voteInfo.pollId] = {};
+  }
+  if (typeof votes[voteInfo.pollId][voteInfo.optionId] === 'undefined') {
+    votes[voteInfo.pollId][voteInfo.optionId] = 0;
+  }
+
+  // Setup votes per option container
+  if (typeof analytics[voteInfo.pollId] === 'undefined') {
+    analytics[voteInfo.pollId] = {};
+  }
+  if (typeof analytics[voteInfo.pollId]['id' + voteInfo.optionId] === 'undefined') {
+    analytics[voteInfo.pollId]['id' + voteInfo.optionId] = {
+      Overall: 0,
+      FB: 0,
+      TW: 0,
+      SMS: 0,
+      CMS: 0,
+      WEB: 0
+    };
+  }
+
+  console.log('Incrementing', voteInfo.pollId, voteInfo.optionId, voteInfo.count);
+  votes[voteInfo.pollId][voteInfo.optionId] += voteInfo.count;
+  analytics[voteInfo.pollId]['id' + voteInfo.optionId].Overall += voteInfo.count;
+  analytics[voteInfo.pollId]['id' + voteInfo.optionId][voteInfo.source] += voteInfo.count;
+  callback(false);
+}
+
+function processVotes() {
+  for (let pollId in votes) {
+    if (!votes.hasOwnProperty(pollId)) continue;
+    console.log('processVotes:', pollId);
+
+    // Notify clients
+    broadcast(pollId);
+
+    // Save analytics to DDB
+    updateAnalyticsByPollId(pollId, analytics[pollId], votes[pollId]);
+
+    delete analytics[pollId];
+    delete votes[pollId];
+  }
+}
+
+module.exports = {
+  onTick: processVotes,
+  injest
+};
