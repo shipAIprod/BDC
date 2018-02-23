@@ -2,8 +2,10 @@ const docClient = require('../helpers/DDBConnection');
 
 const responses = {};
 
-function track(userId) {
-  userId = +userId;
+function track(inputData) {
+  if(['FB', 'TW'].indexOf(inputData.source) !== -1 ||
+     !inputData.userInfo) return;
+  const userId = +inputData.userInfo.userId;
   if(isNaN(userId)) return;
   if(!responses[userId]) {
     responses[userId] = 0;

@@ -29,7 +29,7 @@ app.post('/', function(req, res) {
 
   function onInjest(err) {
     if(err) return;
-    ResponseManager.injest(data.userInfo.userId);
+    ResponseManager.injest(data);
   }
 
   res.status(200).send('Stored vote/feedback');

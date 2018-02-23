@@ -39,7 +39,6 @@ function batchPut() {
 }
 
 function injest(inputData, callback) {
-  if(!inputData.userInfo) return callback(true);
   processFeedback(inputData, function(err) {
     return callback(err);
   });

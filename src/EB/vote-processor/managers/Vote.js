@@ -88,7 +88,6 @@ function broadcast(pollId) {
 }
 
 function injest(inputData, callback) {
-  if(!inputData.userInfo) return callback(true);
   canVoteOnPoll(inputData, function(canVote) {
     if(!canVote) return callback(true);
     processVote(inputData, function(err) {
@@ -98,7 +97,9 @@ function injest(inputData, callback) {
 }
 
 function canVoteOnPoll(voteInfo, callback) {
-  if (!voteInfo.pollInfo || voteInfo.pollInfo.generalLimit === -1) return callback(true);
+  if (['FB', 'TW'].indexOf(voteInfo.source) !== -1 ||
+      !voteInfo.pollInfo ||
+      voteInfo.pollInfo.generalLimit === -1) return callback(true);
   cache.get(voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes', function(err, votes) {
     if (err) {
       console.log('Cache get failed', err);
