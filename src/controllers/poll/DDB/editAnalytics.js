@@ -13,6 +13,12 @@ export default (poll, optionsToResetVotes, callback) => {
   let paramsSources = {
     Item: {
       pollId: pollId,
+      Overall: {},
+      FB: {},
+      TW: {},
+      SMS: {},
+      CMS: {},
+      WEB: {}
     },
     TableName: 'analytics-option-source',
   };
@@ -45,21 +51,20 @@ export default (poll, optionsToResetVotes, callback) => {
       }
       for (let i in options) {
         if (optionsToResetVotes.TW.indexOf(options[i].id) !== -1) {
-          analyticsData['id' + options[i].id].Overall -= analyticsData['id' + options[i].id].TW;
-          analyticsData['id' + options[i].id].TW = 0;
+          analyticsData.Overall['id' + options[i].id] -= analyticsData.TW['id' + options[i].id];
+          analyticsData.TW['id' + options[i].id] = 0;
         }
         if (optionsToResetVotes.FB === 'all') {
-          analyticsData['id' + options[i].id].Overall -= analyticsData['id' + options[i].id].FB;
-          analyticsData['id' + options[i].id].FB = 0;
+          analyticsData.Overall['id' + options[i].id] -= analyticsData.FB['id' + options[i].id];
+          analyticsData.FB['id' + options[i].id] = 0;
         }
-        paramsSources.Item['id' + options[i].id] = (analyticsData && analyticsData['id' + options[i].id]) || {
-          Overall: 0,
-          FB: 0,
-          TW: 0,
-          SMS: 0,
-          CMS: 0,
-          WEB: 0
-        };
+
+        paramsSources.Item.Overall['id' + options[i].id] = (analyticsData && analyticsData.Overall['id' + options[i].id]) || 0;
+        paramsSources.Item.FB['id' + options[i].id] = (analyticsData && analyticsData.FB['id' + options[i].id]) || 0;
+        paramsSources.Item.TW['id' + options[i].id] = (analyticsData && analyticsData.TW['id' + options[i].id]) || 0;
+        paramsSources.Item.SMS['id' + options[i].id] = (analyticsData && analyticsData.SMS['id' + options[i].id]) || 0;
+        paramsSources.Item.CMS['id' + options[i].id] = (analyticsData && analyticsData.CMS['id' + options[i].id]) || 0;
+        paramsSources.Item.WEB['id' + options[i].id] = (analyticsData && analyticsData.WEB['id' + options[i].id]) || 0;
       }
       insertIntoAnalytics(paramsSources);
     });
@@ -67,14 +72,12 @@ export default (poll, optionsToResetVotes, callback) => {
 
   let addNewAnalytics = () => {
     for (let i in options) {
-      paramsSources.Item['id' + options[i].id] = {
-        Overall: 0,
-        FB: 0,
-        TW: 0,
-        SMS: 0,
-        CMS: 0,
-        WEB: 0
-      };
+      paramsSources.Item.Overall['id' + options[i].id] = 0;
+      paramsSources.Item.FB['id' + options[i].id] = 0;
+      paramsSources.Item.TW['id' + options[i].id] = 0;
+      paramsSources.Item.SMS['id' + options[i].id] = 0;
+      paramsSources.Item.CMS['id' + options[i].id] = 0;
+      paramsSources.Item.WEB['id' + options[i].id] = 0;
     }
     insertIntoAnalytics(paramsSources);
   };

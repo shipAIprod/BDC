@@ -13,7 +13,6 @@ export function forPoll (req, res) {
   const percentages = votePercentages.getPercentList(collectedAnswers);
 
   const options = req.poll.poll_questions[0].poll_options;
-  let analyticsItem;
 
   const returnValue = {
     pollID: req.poll.id,
@@ -27,16 +26,17 @@ export function forPoll (req, res) {
     choices: {choice: []}
   };
 
+  let overallVotes;
   options.forEach((elm) => {
-    analyticsItem = req.poll.analytics['id' + elm.id];
+    overallVotes = req.poll.analytics.Overall['id' + elm.id];
     returnValue.choices.choice.push({
       label: elm.id,
       value: elm.optionText,
       response: percentages['id' + elm.id],
       responsePercent: percentages['id' + elm.id],
-      responseCount: analyticsItem.Overall,
+      responseCount: overallVotes,
     });
-    totalVotes += analyticsItem.Overall;
+    totalVotes += overallVotes;
   });
 
   returnValue.totalVotes = totalVotes;

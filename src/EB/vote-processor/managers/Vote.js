@@ -39,13 +39,13 @@ function getUpdateParams(pollId, analytics) {
   let attributeValues = {};
   let index = 1;
 
-  for (let optionId in analytics) {
-    if (!analytics.hasOwnProperty(optionId)) continue;
-    for (let category in analytics[optionId]) {
-      if (!analytics[optionId].hasOwnProperty(category)) continue;
-      if (!analytics[optionId][category]) continue;
-      updateExpression += optionId + '.' + category + '=' + optionId + '.' + category + ' + :inc' + index + ',';
-      attributeValues[':inc' + index] = +analytics[optionId][category];
+  for (let category in analytics) {
+    if (!analytics.hasOwnProperty(category)) continue;
+    for (let optionId in analytics[category]) {
+      if (!analytics[category].hasOwnProperty(optionId)) continue;
+      if (!analytics[category][optionId]) continue;
+      updateExpression += category + '.' + optionId + '=' + category + '.' + optionId + ' + :inc' + index + ',';
+      attributeValues[':inc' + index] = +analytics[category][optionId];
       ++index;
     }
   }
@@ -136,23 +136,29 @@ function processVote(voteInfo, callback) {
 
   // Setup votes per option container
   if (typeof analytics[voteInfo.pollId] === 'undefined') {
-    analytics[voteInfo.pollId] = {};
-  }
-  if (typeof analytics[voteInfo.pollId]['id' + voteInfo.optionId] === 'undefined') {
-    analytics[voteInfo.pollId]['id' + voteInfo.optionId] = {
-      Overall: 0,
-      FB: 0,
-      TW: 0,
-      SMS: 0,
-      CMS: 0,
-      WEB: 0
+    analytics[voteInfo.pollId] = {
+      Overall: {},
+      FB: {},
+      TW: {},
+      SMS: {},
+      CMS: {},
+      WEB: {}
     };
+  }
+
+  if (typeof analytics[voteInfo.pollId].Overall['id' + voteInfo.optionId] === 'undefined') {
+    analytics[voteInfo.pollId].Overall['id' + voteInfo.optionId] = 0;
+    analytics[voteInfo.pollId].FB['id' + voteInfo.optionId] = 0;
+    analytics[voteInfo.pollId].TW['id' + voteInfo.optionId] = 0;
+    analytics[voteInfo.pollId].SMS['id' + voteInfo.optionId] = 0;
+    analytics[voteInfo.pollId].CMS['id' + voteInfo.optionId] = 0;
+    analytics[voteInfo.pollId].WEB['id' + voteInfo.optionId] = 0;
   }
 
   console.log('Incrementing', voteInfo.pollId, voteInfo.optionId, voteInfo.count);
   votes[voteInfo.pollId][voteInfo.optionId] += voteInfo.count;
-  analytics[voteInfo.pollId]['id' + voteInfo.optionId].Overall += voteInfo.count;
-  analytics[voteInfo.pollId]['id' + voteInfo.optionId][voteInfo.source] += voteInfo.count;
+  analytics[voteInfo.pollId].Overall['id' + voteInfo.optionId] += voteInfo.count;
+  analytics[voteInfo.pollId][voteInfo.source]['id' + voteInfo.optionId] += voteInfo.count;
   callback(false);
 }
 
