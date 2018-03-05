@@ -1,0 +1,14 @@
+.container {
+  width: 600px;
+  margin: 10px auto;
+}
+.find-user {
+  text-align: center;
+  margin-bottom: 20px;
+}
+#email {
+  padding-left: 10px;
+}
+#user-info {
+  display: none;
+}
