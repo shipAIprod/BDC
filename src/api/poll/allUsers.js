@@ -31,10 +31,9 @@ const getPollList = (req, res) => {
         user.polls.forEach((poll) => {
           let sum = 0;
           poll.id && VotePercentages.getResults(poll.id, (data) => {
-            for (const item in data.Item) {
-              if (item && item !== 'pollId') {
-                sum += data.Item[item].Overall;
-              }
+            for (const item in data.Item.Overall) {
+              if (!data.Item.Overall.hasOwnProperty(item)) continue;
+              sum += data.Item.Overall[item];
             }
             poll.dataValues.voteCount = sum;
             counter++;
