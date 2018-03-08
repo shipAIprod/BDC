@@ -85,6 +85,7 @@ function putOption(optionData, index) {
   initAnim && $row.addClass('active');
   $row.attr('data-option', optionData.id);
   $row.find('.bar-answer .bar-animated-text, .option-text').text(optionData.optionText);
+  $row.find('.option-index').text(index);
 
   // Option Image
   if (typeof optionData.optionImage === 'string') {

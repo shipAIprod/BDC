@@ -1,0 +1,49 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+  <%- include('static/head'); %>
+  <link rel="stylesheet" href="static/css/telemundo47.css">
+</head>
+<body class="update-results no-percentage-sign">
+  <!-- Screen -->
+  <section class="screen">
+    <!-- Safe area -->
+    <div class="safe-zone">
+      <div class="screen-content">
+        <div class="header header-title">
+          <h1 class="heading">ENCUESTA 47</h1>
+        </div>
+        <div class="content">
+          <h1 class="question-text"></h1>
+          <!-- Bars -->
+          <ul class="list-unstyled list-options poll-options">
+          </ul>
+          <!-- End Bars -->
+        </div>
+        <!-- Footer -->
+        <div class="content-cta">
+          <p>Telemundo47.com</p>
+          <img class="content-cta-distancer" src="static/img/distancer-line.png" alt="Distancer Line">
+          <p class="content-cta-phone">(646) 679-6230</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End Screen -->
+  <div class="templates">
+    <li class="poll-item">
+      <div class="list-options-name">
+        <p class="votesno"><span class="option-percentage"></span>%</p>
+      </div>
+      <div class="list-options-vote">
+        <p class="option-text"></p>
+      </div>
+    </li>
+  </div>
+  <%- include('on-air/common'); %>
+  <script type="text/javascript">
+    <%- include('on-air/controller/general'); %>
+  </script>
+</body>
+
+</html>
