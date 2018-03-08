@@ -1,3 +1,4 @@
+const AmazonDaxClient = require('amazon-dax-client');
 const AWS = require('aws-sdk');
 
 AWS.config.update({
@@ -5,6 +6,20 @@ AWS.config.update({
   secretAccessKey: process.env.AWS_SECRET,
   region: process.env.SERVERLESS_REGION
 });
-const connection = new AWS.DynamoDB.DocumentClient({region: process.env.SERVERLESS_REGION});
+
+let DAX;
+if(process.env.DAX_URL) {
+  DAX = new AmazonDaxClient({
+    endpoints: [process.env.DAX_URL],
+    region: process.env.SERVERLESS_REGION
+  });
+}
+
+let connection;
+if(DAX) {
+  connection = new AWS.DynamoDB.DocumentClient({service: DAX});
+} else {
+  connection = new AWS.DynamoDB.DocumentClient({region: process.env.SERVERLESS_REGION});
+}
 
 export default connection;
