@@ -2,6 +2,8 @@
 <html>
 <head>
   <title>Static On-Air</title>
+  <base href="<%- basePath %>">
+  <meta charset="utf-8">
 </head>
 <body>
   <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
@@ -35,7 +37,7 @@
       var token = localStorage.getItem('token');
       if(!token) return cb(true);
       $.ajax({
-        url: '/on-air/template/' + templateId + '?pollId=' + pollId,
+        url: 'on-air/template/' + templateId + '?pollId=' + pollId,
         type: 'GET',
         headers: {
           'Authorization': 'Bearer ' + token
