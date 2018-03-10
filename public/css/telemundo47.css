@@ -72,8 +72,14 @@ button:focus {
   text-decoration: none;
 }
 
-
-
+.question-text {
+  font-size: 72px;
+  text-shadow: 0 0 10px rgba(0, 0, 0, .25);
+  margin-bottom: 45px;
+  transition: all 400ms cubic-bezier(0.175, 0.885, 0.320, 1.275);
+  opacity: 0;
+  transform: translateY(60px) scale(.7);
+}
 
 /* Buttons */
 
@@ -314,16 +320,7 @@ button:focus {
   perspective: 1800px;
 }
 
-.question-text {
-  font-size: 72px;
-  text-shadow: 0 0 10px rgba(0, 0, 0, .25);
-  margin-bottom: 45px;
-  transition: all 400ms cubic-bezier(0.175, 0.885, 0.320, 1.275);
-  opacity: 0;
-  transform: translateY(60px) scale(.7);
-}
-
-.start .question-text {
+.start .questionbox {
   opacity: 1;
   transform: translateY(0) scale(1);
   transition-delay: .4s;
@@ -339,12 +336,63 @@ button:focus {
   margin: 0 auto;
 }
 
+.table-options {
+  width: auto;
+  margin-bottom: 0;
+}
+
+.table-options p {
+  font-size: 80px;
+}
+
+.table-options .votesno {
+  color: #e5ce65;
+  width: 200px;
+}
+
+.table-options>tbody>tr>td {
+  border-top: none;
+  padding: 0;
+}
+
+.table-options>tbody>tr>td:first-child {
+  padding-right: 70px;
+}
+
+.table-options>tbody>tr>td:last-child {
+  padding-left: 70px;
+}
+
+.table-options-answers {
+  margin-top: 100px;
+}
+
+.table-options-answers>tbody>tr>td:first-child {
+  padding-right: 190px;
+}
+
+.table-options-answers>tbody>tr>td:last-child {
+  padding-left: 190px;
+}
+
+.option-name {
+  color: #e5ce65;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.option-vote {
+  text-align: left;
+}
+
 .list-options {
   font-size: 80px;
   transition: all 400ms cubic-bezier(0.175, 0.885, 0.320, 1.275);
   opacity: 0;
   transform: translateY(60px) scale(.7);
   margin: 0;
+  max-width: 75%;
+  margin: 0 auto;
 }
 
 .start .list-options {
@@ -361,7 +409,7 @@ button:focus {
   color: #e5ce65;
   text-transform: uppercase;
   width: 50%;
-  text-align: right;
+  text-align: left;
   padding-right: 100px;
 }
 
@@ -371,6 +419,17 @@ button:focus {
   padding-left: 100px;
 }
 
+.table-container {
+  transition: all 400ms cubic-bezier(0.175, 0.885, 0.320, 1.275);
+  opacity: 0;
+  transform: translateY(60px) scale(.7);
+}
+
+.start .table-container {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition-delay: .8s;
+}
 
 .content-cta {
   margin-top: 40px;
@@ -765,3 +824,20 @@ button:focus {
 
 
 @media screen and (min-width: 845px) {}
+
+.questionbox {
+  font-size: 72px;
+  line-height: 1.2em;
+  text-shadow: 0 0 10px rgba(0, 0, 0, .25);
+  margin-bottom: 40px;
+  width: 1530px;
+  height: 265px;
+  padding-top: 8px;
+  transition: all 400ms cubic-bezier(0.175, 0.885, 0.320, 1.275);
+  opacity: 0;
+  transform: translateY(60px) scale(.7);
+}
+
+.questionbox span {
+  line-height: 1.15em !important;
+}
