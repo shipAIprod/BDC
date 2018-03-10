@@ -2,6 +2,7 @@ var getResults = $('body').hasClass('update-results'),
     showCorrectAnswer = $('body').hasClass('correct-answer'),
     noPercentageSign = $('body').hasClass('no-percentage-sign'),
     responsiveText = $('body').hasClass('responsive-text'),
+    noActiveOptions = $('body').hasClass('no-active-option'),
     initAnim = false;
 
 $(document).ready(function() {
@@ -25,7 +26,7 @@ function animateOptions(cb) {
   $options.each(function(index) {
     var currentItem = $(this);
     setTimeout(function() {
-      currentItem.addClass('active');
+      !noActiveOptions && currentItem.addClass('active');
       if(index + 1 === $options.length) {
         initAnim = true;
         cb();
@@ -89,7 +90,7 @@ function putOption(optionData, index) {
     update = true;
   }
 
-  initAnim && $row.addClass('active');
+  initAnim && !noActiveOptions && $row.addClass('active');
   $row.attr('data-option', optionData.id);
   $row.find('.bar-answer .bar-animated-text, .option-text').text(optionData.optionText);
   $row.find('.option-index').text(index);
