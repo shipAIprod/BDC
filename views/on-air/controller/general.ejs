@@ -1,12 +1,19 @@
 var getResults = $('body').hasClass('update-results'),
     showCorrectAnswer = $('body').hasClass('correct-answer'),
     noPercentageSign = $('body').hasClass('no-percentage-sign'),
+    responsiveText = $('body').hasClass('responsive-text'),
     initAnim = false;
 
 $(document).ready(function() {
   if (!Poll.hasActiveLink()) return;
   refreshPoll();
   $('body').addClass('start');
+  if(responsiveText) {
+    $('.question-text').textfill({
+      minFontPixels: 40,
+      maxFontPixels: 100
+    });
+  }
   setTimeout(function() {
     animateOptions(refreshView);
   }, 500);
