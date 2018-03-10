@@ -14,10 +14,18 @@
           <h1 class="heading">ENCUESTA 47</h1>
         </div>
         <div class="content">
-          <h1 class="question-text"></h1>
+          <div class="questionbox">
+            <span class="question-text"></span>
+          </div>
           <!-- Bars -->
           <ul class="list-unstyled list-options poll-options">
           </ul>
+          <div class="table-container text-center">
+            <table class="table table-options" align="center">
+              <tbody class="poll-options">
+              </tbody>
+            </table>
+          </div>
           <!-- End Bars -->
         </div>
         <!-- Footer -->
@@ -31,14 +39,18 @@
   </section>
   <!-- End Screen -->
   <div class="templates">
-    <li class="poll-item">
-      <div class="list-options-name">
-        <p>Opción <span class="option-index"></span></p>
-      </div>
-      <div class="list-options-vote">
-        <p class="option-text"></p>
-      </div>
-    </li>
+    <table>
+      <tbody>
+        <tr class="poll-item">
+          <td>
+            <p class="option-name">Opción <span class="option-index"></span></p>
+          </td>
+          <td>
+            <p class="option-vote option-text"></p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
   </div>
   <%- include('on-air/common'); %>
   <script type="text/javascript">

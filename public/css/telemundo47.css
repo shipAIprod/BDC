@@ -374,6 +374,7 @@ button:focus {
 
 .option-vote {
   text-align: left;
+  text-transform: uppercase;
 }
 
 .list-options {
