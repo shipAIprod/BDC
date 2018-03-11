@@ -1,16 +1,19 @@
-$("#submit").on('click', function(ev) {
+$(".find-user .submit").on('click', function(ev) {
   ev.preventDefault();
-  const email = $("#email").val();
+  const email = $(".find-user .email").val();
   const token = localStorage.getItem('token');
-  if (!token || !email) {
-    console.log("yeah, no info for you");
-    window.location.href = basePath;
+  if (!token) {
+    window.location.href = basePath + 'auth/login';
+    return;
+  }
+  if (!email) {
+    alert("Please enter an email to search");
     return;
   }
   getCallerByToken(token, email);
 });
 
-const getCallerByToken = function(token, email){
+const getCallerByToken = function(token, email) {
   $.ajax({
     url: basePath + 'api/v1/users/me',
     type: 'GET',
@@ -18,9 +21,8 @@ const getCallerByToken = function(token, email){
       'Authorization': 'Bearer ' + token
     },
     success: function(caller) {
-      console.log("you are", caller);
-      if (caller && caller.groups && checkIsAdmin(caller)) {
-        getUserByEmail(token, email);
+      if (caller) {
+        getUserByEmail(token, email, caller.id);
       } else {
         window.location.href = basePath;
       }
@@ -31,40 +33,40 @@ const getCallerByToken = function(token, email){
   });
 };
 
-const checkIsAdmin = function (caller) {
-  let isAdmin = false;
-  for (let i = 0; i < caller.groups.length; ++i) {
-    if (['admin'].indexOf(caller.groups[i].name.toLowerCase().trim()) !== -1) {
-      isAdmin = true;
-      break;
-    }
-  }
-  return isAdmin;
-};
-
-const getUserByEmail = function(token, email) {
+const getUserByEmail = function(token, email, callerId) {
   $.ajax({
-    url: basePath + 'admin/user/' + email,
+    url: basePath + 'admin/user?email=' + email + '&callerId=' + callerId,
     type: 'GET',
     headers: {
       'Authorization': 'Bearer ' + token
     },
     success: function(data) {
       console.log(data);
-      fillUserData(data.user);
+      fillUserData(data.userData);
+      userId = data.userData.user.id;
     },
     error: function (err) {
-      $('#user-info').hide();
+      $('.user-info').hide();
       alert("User not found");
     }
   });
 };
 
 const fillUserData = function (userData) {
-  $('#current-email span').text(userData.email);
-  $('#current-name span').text(userData.accountName);
-  $('#current-phone-number span').text(userData.phoneNumber);
-  $('#current-plan span').text(userData.plan.id + ", $" + userData.plan.price + ", " + userData.plan.name);
-  $('#current-logo span').text(userData.logo);
-  $('#user-info').show();
+  let createdDate = new Date(userData.user.date_created).toUTCString();
+  let expireDate = new Date(new Date (userData.user.date_created).getTime() + 30 * 24 * 60 * 60 * 1000).toUTCString();
+  let templateIds = [];
+  for(let i = 0; i < userData.userTemplates.length; i++) {
+    $('#change-templates option[value=' + userData.userTemplates[i].templateId + ']').attr('selected', true);
+  }
+  $('.current-email + td').text(userData.user.email);
+  $('.current-name + td').text(userData.user.accountName);
+  $('.current-phone-number + td').text(userData.user.phoneNumber);
+  $('.current-plan + td').text("ID: " + userData.user.plan.id + ", Price: $" + userData.user.plan.price + ", Name: " + userData.user.plan.name);
+  $('.current-logo + td').text(userData.user.logo);
+  $('.creation-date + td').text(createdDate);
+  $('.expiry-date + td').text(expireDate);
+  $('.user-info').show();
+  $('#change-plan').val(userData.user.plan.id);
+  $('.update-user').show();
 }

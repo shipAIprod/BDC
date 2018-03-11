@@ -2,11 +2,9 @@
 
 module.exports = {
   up: function (queryInterface, Sequelize) {
-
-    queryInterface.bulkInsert('user_groups', [
-      {groupId: 4, userId: 33},
-      {groupId: 4, userId: 34},
-    ]);
+    return queryInterface.sequelize.query(`
+      INSERT INTO user_groups (userId, groupId) select 1, groupId from groups where name = 'Admin';
+    `);
   },
 
   down: function (queryInterface, Sequelize) {}

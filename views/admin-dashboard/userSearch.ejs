@@ -9,23 +9,111 @@
     </head>
     <body>
 
-      <div class="container">
-        <div class="find-user">
-          <h1>Find a User</h1>
-          <form>
-            <input type="email" placeholder="enter user's email" id="email">
-            <input type="submit" id="submit" value="Find User">
+      <div class="container find-user">
+          <h2>Find a User</h2>
+          <form class="form-inline">
+            <input type="email" placeholder="enter user's email" class="email form-control">
+            <!-- <input type="submit" class="submit btn btn-default" value="Find User"> -->
+            <button type="submit" class="submit btn btn-default">Find User</button>
           </form>
-        </div>
+      </div>
 
-        <div id="user-info">
-          <p id='current-name'>Account Name: <span></span></p>
-          <p id='current-email'>Email: <span></span></p>
-          <p id='current-phone-number'>Phone Number: <span></span></p>
-          <p id='current-plan'>Plan: <span></span></p>
-          <p id='current-logo'>Logo URL: <span></span></p>
-          <!-- <p id='current-response-limit'></p> -->
+      <div class="container user-info">
+        <table class="table table-striped table-bordered">
+          <tbody>
+            <tr>
+              <th scope="row" class="current-name col-md-3">Account Name:</th><td class="col-md-9"></td>
+            </tr>
+            <tr>
+              <th scope="row" class="current-phone-number col-md-3">Phone Number:</th><td class="col-md-9"></td>
+            </tr>
+            <tr>
+              <th scope="row" class="current-email col-md-3">Email:</th><td class="col-md-9"></td>
+            </tr>
+            <tr>
+              <th scope="row" class="current-plan col-md-3">Plan:</th><td class="col-md-9"></td>
+            </tr>
+            <tr>
+              <th scope="row" class="current-logo col-md-3">Logo URL:</th><td class="col-md-9"></td>
+            </tr>
+            <tr>
+              <th scope="row" class="creation-date col-md-3">Created:</th><td class="col-md-9"></td>
+            </tr>
+            <tr>
+              <th scope="row" class="expiry-date col-md-3">Expires:</th><td class="col-md-9"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="container update-user">
+        <h2>Update User Data</h2>
+            <!--
+            Change phone number
+            Add/Remove templates -->
+        <div class="form-group">
+          <div class="form-group">
+            <label for="change-email">Enter User's New Email</label>
+            <input type="email" placeholder="Email" class="email form-control" id="change-email">
+          </div>
+          <div class="form-group">
+            <label for="acc-name">Enter New Account Name</label>
+            <input type="text" placeholder="Account Name" id="acc-name" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="new-logo">Enter Logo URL</label>
+            <input type="text" placeholder="URL" id="new-logo" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="responses">Update Number of Responses</label>
+            <input type="number" placeholder="Number of responses" id="responses" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="pass-reset">Send Password Reset Email</label>
+            <select class="form-control" id="pass-reset">
+              <option>YES</option>
+              <option selected="selected">NO</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="change-date">Change Account Expiry Date</label>
+            <input type="date" class="form-control" id="change-date">
+          </div>
+          <div class="form-group">
+            <label for="payment-reset">Remove Account Payment Data</label>
+            <select class="form-control" id="payment-reset">
+              <option>YES</option>
+              <option selected="selected">NO</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="change-plan">Select New Plan</label>
+            <select class="form-control" id="change-plan">
+              <option value="1">Free</option>
+              <option value="8">Web Only</option>
+              <option value="2">Basic</option>
+              <option value="3">Premium</option>
+              <option value="6">Presentation</option>
+              <option value="4">Pro</option>
+              <option value="5">Conference</option>
+              <option value="7">Conference Plus</option>
+              <option value="12">Enterprise</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="change-templates">Change User Templates</label>
+            <select class="form-control" id="change-templates" multiple>
+              <option value="" disabled hidden>Change User Templates</option>
+              <option value="1">General</option>
+              <option value="2">General with Images</option>
+              <option value="3">General (Orange Options)</option>
+              <option value="10">Hearst #1</option>
+              <option value="23">Sky</option>
+              <option value="14">Teal</option>
+            </select>
+          </div>
         </div>
+        <button type="submit" class="submit btn btn-default">Update User Data</button>
       </div>
 
       <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.4/jquery.min.js"></script>

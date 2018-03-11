@@ -34,7 +34,7 @@ export default function(app) {
   app.use('/on-air', require('../api/on-air'));
   app.use('/presentation', require('../api/presentation'));
   app.use('/questionAnswer', require('../api/qa/page'));
-  app.use('/admin', require('../api/adminDashboard'));
+  app.use('/admin', require('../api/admin'));
 
   app.route('/*')
     .get((req, res) => {

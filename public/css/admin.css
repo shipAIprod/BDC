@@ -1,14 +1,20 @@
 .container {
-  width: 600px;
+  max-width: 900px;
   margin: 10px auto;
+}
+.update-user {
+  max-width: 600px;
 }
 .find-user {
   text-align: center;
   margin-bottom: 20px;
 }
-#email {
+.email {
   padding-left: 10px;
 }
-#user-info {
+.user-info, .update-user {
   display: none;
+}
+h2 {
+  text-align: center;
 }
