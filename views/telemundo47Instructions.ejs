@@ -1,0 +1,57 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+  <%- include('static/head'); %>
+  <link rel="stylesheet" href="static/css/telemundo47.css">
+</head>
+<body class="responsive-text no-active-option">
+  <!-- Screen -->
+  <section class="screen">
+    <!-- Safe area -->
+    <div class="safe-zone">
+      <div class="screen-content">
+        <div class="header header-title">
+          <h1 class="heading">ENCUESTA 47</h1>
+        </div>
+        <div class="content">
+          <div class="questionbox">
+            <span class="question-text"></span>
+          </div>
+          <div class="table-container text-center">
+            <table class="table table-options" align="center">
+              <tbody class="poll-options">
+              </tbody>
+            </table>
+          </div>
+          <!-- Footer -->
+          <div class="content-cta">
+            <p>Telemundo47.com</p>
+            <img class="content-cta-distancer" src="static/img/distancer-line.png" alt="Distancer Line">
+            <p class="content-cta-phone">(646) 679-6230</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End Screen -->
+  <div class="templates">
+    <table>
+      <tbody>
+        <tr class="poll-item">
+          <td>
+            <p class="option-name">Opción <span class="option-index"></span></p>
+          </td>
+          <td>
+            <p class="option-vote option-text"></p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <%- include('on-air/common'); %>
+  <script type="text/javascript">
+    <%- include('on-air/controller/general'); %>
+  </script>
+</body>
+
+</html>
