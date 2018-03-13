@@ -338,7 +338,8 @@ button:focus {
 
 .table-options .votesno {
   color: #e5ce65;
-  width: 200px;
+  width: 220px;
+  text-align: right;
 }
 
 .table-options>tbody>tr>td {
