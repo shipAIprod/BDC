@@ -31,6 +31,7 @@ let insertPollDataIntoDDB = ({poll, user}, callback) => {
       textReply: poll.poll_setting.textReply || 'Thank you for voting. Powered by swiftpolling.com',
       // fb_token: item.fb_token,
       // tw_token: item.tw_token,
+      question: poll.poll_questions[0].question,
       options: [],
       schedule: {
 
