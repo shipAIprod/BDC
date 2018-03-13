@@ -12,9 +12,12 @@
 .email {
   padding-left: 10px;
 }
-.user-info, .update-user {
+.user-info, .update-user, .message {
   display: none;
 }
 h2 {
   text-align: center;
+}
+.message {
+  margin-top: 20px;
 }

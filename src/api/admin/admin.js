@@ -3,6 +3,8 @@ import Group from '../../models/group';
 import Plan from '../../models/plan';
 import UserSettings from '../../models/user_settings';
 import UserTemplate from '../../models/user_template';
+import Template from '../../models/template';
+import controller from '../../controllers/responseLimit';
 
 export const getSearchPage = (req, res) => {
   res.render('admin-dashboard/userSearch', {
@@ -10,7 +12,8 @@ export const getSearchPage = (req, res) => {
   });
 };
 
-export const checkIsAdmin = function (req, res, next) {
+export const isAdmin = function (req, res, next) {
+  /*req.user check the app.js*/
   let isAdmin = false;
   User.findOne({
     where: {
@@ -29,26 +32,19 @@ export const checkIsAdmin = function (req, res, next) {
         }
       }
       if (!isAdmin) {
-        // res.redirect('/');
-        return;
+        return res.status(401).end();
       }
     })
 };
 
-const userData = {
-  user: null,
-  userSettings: null,
-  userTemplates: null
-};
-
-const noEmailErr = function() {
+const noEmailErr = function(res) {
   return res.status(404).json({
     error: 'User not found',
     code: 'EMPTY_EMAIL'
   });
 };
 
-const noUserErr = function() {
+const noUserErr = function(res) {
   return res.status(404).json({
     error: 'User not found',
     code: 'NO_USER'
@@ -56,8 +52,15 @@ const noUserErr = function() {
 };
 
 export const getUserByEmail = (req, res) => {
+  const userData = {
+    user: null,
+    userSettings: null,
+    userTemplates: null,
+    templates: null,
+    responses: null
+  };
   if (!req.query.email) {
-    noEmailErr();
+    noEmailErr(res);
   }
   User.findOne({
     where: {
@@ -70,32 +73,48 @@ export const getUserByEmail = (req, res) => {
     })
     .then((user) => {
       if (!user) {
-        noUserErr();
+        noUserErr(res);
       }
       userData.user = user;
       let userId = user.id;
       UserSettings.findOne({
         where: {
-          userId: userId
+          userId
         }
       })
       .then((userSettings) => {
         if (!userSettings) {
-          noUserErr();
+          return noUserErr(res);
         }
         userData.userSettings = userSettings;
         UserTemplate.findAll({
           where: {
-            userId: userId
+            userId
           }
         })
         .then((userTemplates) => {
           if (!userTemplates) {
-            noUserErr();
+            noUserErr(res);
           }
           userData.userTemplates = userTemplates;
-          res.send({
-            userData
+          Template.findAll()
+          .then((templates) => {
+            if (!templates) {
+              return console.log('error while getting template list');
+            }
+            userData.templates = templates;
+            controller.getPlanInfo(userId, function(planLimit){
+              userData.responses = {
+                userResponses: planLimit
+              }
+              res.send({
+                userData
+              })
+            })
+          })
+          .catch((err) => {
+            console.log('error getting templates from database', err);
+            res.status(400).json({error: 'error while getting template list'});
           })
         })
       })
