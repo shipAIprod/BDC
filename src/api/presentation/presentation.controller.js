@@ -32,7 +32,7 @@ const getPresentationPageByPollId = (pollId, res, options = {}) => {
     }
     pollInfo = data;
     getUserByPollId(pollId, (user) => {
-      res.render('presentation', {
+      res.render('presentation/2.0/index', {
         pollInfo: JSON.stringify(pollInfo),
         user: JSON.stringify(UserHelper.normalizeUserData(user)),
         basePath: process.env.API_ROOT,
