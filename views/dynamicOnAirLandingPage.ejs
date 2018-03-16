@@ -252,9 +252,21 @@
     }
   }
 
+  .error-message {
+    text-align: center;
+    width: 100%;
+    display: block;
+    position: absolute;
+    top: 0;
+    background-color: lightgray;
+    color: red;
+    text-transform: uppercase;
+    font-size: 1.5em;
+  }
   </style>
 </head>
 <body>
+  <span id="error-message" class="error-message" style="display: none;"><b>ERROR:</b> Failed to load the on-air template. Please ensure you are logged in and refresh the page.</span>
   <span class="cssload-loader"><span class="cssload-loader-inner"></span></span>
   <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
   <script>
@@ -263,7 +275,7 @@
     accountName &&
     getOnAirTemplate(accountName, function(err, templatePage) {
       if(err) {
-        // TODO: Let user know
+        document.getElementById('error-message').style.display = 'block';
         return;
       }
       document.open();
