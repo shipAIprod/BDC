@@ -1,82 +1,22 @@
-import async from 'async';
-import connection from '../../../modules/DDBConnection';
-
-function batchWriteIntoDDB(params, callback) {
-  connection.batchWrite(params, (err, data) => {
-    callback(err);
-  });
-}
-
-function executePut(options, callback) {
-  let executions = [];
-  if (!options.length) {
-    return callback(false);
-  }
-  for (let i = 0; i < options.length; i += 25) {
-    executions.push((cb) => {
-      batchWriteIntoDDB({
-        RequestItems: {
-          'poll-votes-logs': options.slice(i, i + 25)
-        }
-      }, (err) => {
-        if (err) {
-          return cb(err);
-        }
-        cb(false);
-      });
-    });
-  }
-
-  async.parallel(executions, (err, results) => {
-    callback(err);
-  });
-}
-
-function collectVotesToReset(pollId, voterData) {
-  var voters = [];
-  voterData.forEach(function(item) {
-    if (item.votes === 0) return;
-    voters.push({
-      PutRequest: {
-        Item: {
-          "pollId": +pollId,
-          "voterId": item.voterId,
-          "votes": 0
-        }
-      }
-    });
-  });
-
-  return voters;
-}
+const Redis = require('redis');
+const cache = Redis.createClient({
+  host: process.env.CACHE_URL || '127.0.0.1',
+  port: process.env.CACHE_PORT || 6379
+});
 
 /**
- * Reset votes of voters from poll-votes-logs table
+ * Reset votes of voters from Redis
  * @param pollId
  * @param callback
  */
 export default (pollId, callback) => {
-  var params = {
-    TableName: "poll-votes-logs",
-    KeyConditionExpression: "pollId = :pollId",
-    ExpressionAttributeValues: {
-      ":pollId": pollId,
-    }
-  };
-
-  connection.query(params, function(err, data) {
-    if (err) {
-      console.error("Unable to reset poll vote count. Error:", JSON.stringify(err, null, 2));
+  cache.smembers(pollId + '|voters', function(err, replies) {
+    if(err) {
       return callback(err);
-    } else if (!data.Items.length) {
-      return callback(null);
     }
-    const votersToReset = collectVotesToReset(pollId, data.Items);
-
-    if (votersToReset.length) {
-      executePut(votersToReset, callback);
-    } else {
+    replies.push(pollId + '|voters');
+    cache.del(replies, function(err) {
       callback(null);
-    }
+    });
   });
 };
