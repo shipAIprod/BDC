@@ -16,6 +16,9 @@ export default (pollId, callback) => {
     }
     replies.push(pollId + '|voters');
     cache.del(replies, function(err) {
+      if(err) {
+        return callback(err);
+      }
       callback(null);
     });
   });
