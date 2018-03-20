@@ -1,4 +1,3 @@
-const AmazonDaxClient = require('amazon-dax-client');
 const AWS = require('aws-sdk');
 
 AWS.config.update({
@@ -9,6 +8,7 @@ AWS.config.update({
 
 let DAX;
 if(process.env.DAX_URL) {
+  const AmazonDaxClient = require('amazon-dax-client');
   DAX = new AmazonDaxClient({
     endpoints: [process.env.DAX_URL],
     region: process.env.SERVERLESS_REGION
