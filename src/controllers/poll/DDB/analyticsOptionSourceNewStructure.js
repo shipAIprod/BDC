@@ -36,8 +36,11 @@ function scanForPolls(ExclusiveStartKey) {
 
 function injest(items) {
   if (!items || !items.length) return;
+  var newItem;
   for (let i = 0; i < items.length; ++i) {
-    analytics.push(modifyItemStructure(items[i]));
+    newItem = modifyItemStructure(items[i]);
+    if(!newItem) continue;
+    analytics.push(newItem);
   }
 }
 
@@ -57,6 +60,7 @@ function modifyItemStructure(item) {
   };
   for (let id in item) {
     if (!item.hasOwnProperty(id)) continue;
+    if (id !== 'pollId' && !id.match(/id\d+/)) return null;
     if (id === 'pollId') {
       newItem.PutRequest.Item.pollId = item[id];
     } else {

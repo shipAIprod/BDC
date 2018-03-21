@@ -3,7 +3,8 @@ const AWS = require('aws-sdk');
 AWS.config.update({
   accessKeyId: process.env.AWS_ACCESS_KEY,
   secretAccessKey: process.env.AWS_SECRET,
-  region: process.env.SERVERLESS_REGION
+  region: process.env.SERVERLESS_REGION,
+  maxRetries: 30
 });
 
 let DAX;
