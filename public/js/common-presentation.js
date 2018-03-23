@@ -3,7 +3,11 @@
 function showHidePresentationControls() {
   var token = localStorage.getItem('token');
   if(!token) {
-    $('.presentation-head').remove();
+    if(typeof tempToken === 'undefined') {
+      $('.presentation-head').remove();
+    } else {
+      $('.presentation-head').css('display', 'flex');
+    }
     return;
   }
   /**
@@ -24,8 +28,6 @@ function showHidePresentationControls() {
       if (err.status === 401) {
         localStorage.removeItem('token');
         $('.presentation-head').remove();
-      } else if(typeof tempToken === 'string') {
-        $('.presentation-head').css('display', 'flex');
       }
     }
   });

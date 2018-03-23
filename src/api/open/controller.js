@@ -202,4 +202,4 @@ export default {
   responseHandlerForStopPoll: responseHandler.forStopPoll,
   responseHandlerForStarFeedback: responseHandler.forStarFeedback,
   responseHandlerForCreatePoll: responseHandler.forCreatePoll
-}
+};

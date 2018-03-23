@@ -1,7 +1,7 @@
 function debounce(func, wait, immediate) {
-  let timeout;
+  var timeout;
   return function() {
-    let context = this,
+    var context = this,
       args = arguments;
     const later = function() {
       timeout = null;
@@ -17,9 +17,9 @@ function debounce(func, wait, immediate) {
 }
 
 function throttle(func, limit) {
-  let inThrottle;
-  let lastFunc;
-  let lastRan;
+  var inThrottle;
+  var lastFunc;
+  var lastRan;
   return function() {
     const context = this;
     const args = arguments;
