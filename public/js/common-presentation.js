@@ -5,6 +5,8 @@ function showHidePresentationControls() {
   if(!token) {
     if(typeof tempToken === 'undefined') {
       $('.presentation-head').remove();
+    } else {
+      $('.presentation-head').css('display', 'flex');
     }
     return;
   }
