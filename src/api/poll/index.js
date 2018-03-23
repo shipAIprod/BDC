@@ -32,7 +32,7 @@ router.get('/details/:id', details);
 router.put('/stop', update.stop);
 router.put('/stopL', update.stopUsingLink);
 router.put('/activate', update.activate(), update.returnActivationResult);
-router.put('/activateL', update.activateUsingLink);
+router.put('/activateL', update.activateUsingLink());
 router.put('/activateWeb', update.activateWeb);
 router.get('/hasActive', active.hasActivePoll);
 router.get('/:accountName/active', active.getActivePollByAccountName);
