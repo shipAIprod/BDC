@@ -3,8 +3,12 @@ import Group from '../../models/group';
 import Plan from '../../models/plan';
 import UserSettings from '../../models/user_settings';
 import UserTemplate from '../../models/user_template';
+import PlanLimits from '../../models/plan_limit';
 import Template from '../../models/template';
+import connection from '../../modules/DDBConnection';
 import controller from '../../controllers/responseLimit';
+import Sequelize from 'sequelize';
+import database from '../../lib/database.js';
 
 export const getSearchPage = (req, res) => {
   res.render('admin-dashboard/userSearch', {
@@ -12,29 +16,330 @@ export const getSearchPage = (req, res) => {
   });
 };
 
-export const isAdmin = function (req, res, next) {
-  /*req.user check the app.js*/
-  let isAdmin = false;
+const updateAccountName = function (req, res, next) {
+  const pattern = /^[a-zA-Z0-9]*$/;
+  console.log(req.body);
+  let newAccountName = req.body.newName;
+  if(!newAccountName) {
+    console.log("Empty account name");
+    next();
+    return;
+  }
+  if(!pattern.test(newAccountName)) {
+    return res.status(400).json({error: 'Invalid account name'});
+  }
   User.findOne({
     where: {
-      id: req.query.callerId
+      accountName: newAccountName
+    }
+  })
+  .then((user) => {
+    if(user) {
+      return res.status(409).json({error: 'Account name already taken'});
+    }
+    User.update(
+      {accountName: newAccountName},
+      {where: {userId: req.body.userId}}
+    )
+    .then(() => {
+      console.log('Updated account name');
+      next();
+    })
+    .catch((err) => {
+      console.log('Error updating account name', err);
+      return res.status(400).json({error: 'Error while updating account name'});
+    })
+  })
+  .catch((err) => {
+    console.log("Couldn't update account name", err);
+    return res.status(400).json({error: 'Error while updating account name'});
+  })
+};
+
+const updateUserLogo = function (req, res, next) {
+  console.log("No logo to update");
+  let newLogo = req.body.newLogo;
+  if(!newLogo) {
+    next();
+    return;
+  }
+  if(newLogo.indexOf('http') === -1) {
+    return res.status(400).json({error: 'Missing "http" in front of the logo URL'});
+  }
+  User.update(
+    {logo: newLogo},
+    {where: {userId: req.body.userId}}
+  )
+  .then(() => {
+    console.log("Changed user logo");
+    // res.status(200).end();
+    next();
+  })
+  .catch(() => {
+    console.log("Could not update logo");
+  })
+};
+
+const removeTemplates = function (req, res, next) {
+  let userId = req.body.userId;
+  UserTemplate.destroy({
+    where: {
+      userId
+    }
+  })
+  .then((data) => {
+    console.log("Templates deleted:", data);
+    next();
+  })
+  .catch((err) => {
+    console.log("Couldn't delete templates", err);
+    return res.status(400).end();
+  })
+};
+
+const addTemplates = function (req, res, next) {
+  let templates = [];
+  let newTemplates = req.body.newTemplates;
+  for (var i = 0; i < newTemplates.length; i++) {
+    templates.push({
+      userId: req.body.userId,
+      templateId: parseInt(newTemplates[i], 10)
+    });
+  }
+  UserTemplate.bulkCreate(templates)
+  .then(() => {
+    console.log('Created new templates');
+    next();
+  }).catch((err) => {
+      console.log('Error adding new templates', err);
+      res.status(400).json({error: 'Error while creating user templates'});
+    })
+};
+
+const deleteStripeID = function (req, res, next) {
+  let deleteID = req.body.resetPaymentData;
+  if(deleteID == 0) {
+    console.log("Not deleting stripe id");
+    next();
+    return;
+  }
+  UserSettings.update(
+    {stripeCustomerId: null},
+    {where: {userId: req.body.userId}}
+  )
+  .then(() => {
+    console.log("Deleted StripeCustomerId");
+    next();
+  })
+  .catch(() => {
+    console.log("Could not delete StripeCustomerId");
+    return res.status(400).json({error: 'Error when deleting Stripe customerId'});
+  })
+};
+
+const updateExpiryDate = function (req, res, next) {
+  let newExpiryDate = req.body.newExpiryDate;
+  if(!newExpiryDate) {
+    console.log("Not changing expiry date");
+    next();
+    return;
+  }
+  let activatingDate = new Date(newExpiryDate);
+  UserSettings.update(
+    {activatingDate: activatingDate.toISOString()},
+    {where: {userId: req.body.userId}}
+  )
+  .then((userSettings) => {
+    console.log("Updated account expiry date");
+    next();
+  }).catch((err) => {
+    console.log('Error when changing activating date', err);
+    return res.status(400).json({error: 'Error when changing activating date'});
+  });
+};
+
+const updateResponses = function (req, res, next) {
+  let newResponses = req.body.newResponses;
+  if(newResponses) {
+    let params = {
+      TableName: "user-info",
+      Key: {
+        userId: +req.body.userId
+      },
+      UpdateExpression: "set planLimit = :limit",
+      ExpressionAttributeValues: {
+        ":limit": +newResponses
+      },
+      ReturnValues: "UPDATED_NEW"
+    };
+
+    connection.update(params, (err, data) => {
+      if (err) {
+        console.log("Error when updating responses", err);
+        return res.status(400).json({error: 'Error when updating responses'});
+      }
+      console.log('data - ', data);
+      next();
+    });
+  } else {
+    console.log("No responses to update");
+    next();
+  }
+};
+
+const updatePhoneNumber = function (req, res, next) {
+  let newNumber = req.body.newNumber;
+  let newPhoneSID = req.body.phoneSID;
+  let params = {
+    TableName: "user-info",
+    Key: {
+      userId: +req.body.userId
     },
-      include: [
-        Group
-      ]
-    })
-    .then((caller) => {
-      for (let i = 0; i < caller.groups.length; ++i) {
-        if (['admin'].indexOf(caller.groups[i].name.toLowerCase().trim()) !== -1) {
-          isAdmin = true;
+    UpdateExpression: "set phoneNumber = :number",
+    ExpressionAttributeValues: {
+      ":number": +newNumber
+    },
+    ReturnValues: "UPDATED_NEW"
+  };
+  if(newPhoneSID && newNumber) {
+    connection.update(params, (err, data) => {
+      if (err) {
+        console.log("Error when updating phone number", err);
+        return res.status(400).json({error: 'Error when updating phone number'});
+      }
+      console.log('data - ', data);
+      UserSettings.update(
+        {phoneSID: newPhoneSID},
+        {where: {userId: req.body.userId}}
+      )
+      .then(() => {
+        User.update(
+          {phoneNumber: newNumber},
+          {where: {userId: req.body.userId}}
+        )
+        .then(() => {
+          console.log("Updated phone number in auth_user");
           next();
-          break;
-        }
+        })
+        .catch(() => {
+          console.log("Could not update auth_user");
+          return res.status(400).json({error: 'Error when updating phone number'});
+        })
+      })
+      .catch(() => {
+        console.log("Could not update phoneSID");
+        return res.status(400).json({error: 'Error when updating phone number'});
+      })
+    });
+  } else {
+    console.log("Not updating phone number");
+    next();
+  }
+};
+
+const updateEmail = function (req, res, next) {
+  let newEmail = req.body.newEmail;
+  let params = {
+    TableName: "user-info",
+    Key: {
+      userId: +req.body.userId
+    },
+    UpdateExpression: "set email = :email",
+    ExpressionAttributeValues: {
+      ":email": newEmail
+    },
+    ReturnValues: "UPDATED_NEW"
+  };
+  if(newEmail) {
+    connection.update(params, (err, data) => {
+      if (err) {
+        console.log("Error when updating email", err);
+        return res.status(400).json({error: 'Error when updating email'});
       }
-      if (!isAdmin) {
-        return res.status(401).end();
+      console.log('data - ', data);
+      User.update(
+        {email: newEmail},
+        {where: {userId: req.body.userId}}
+      )
+      .then(() => {
+        console.log("Updated email in auth_user");
+        next();
+      })
+      .catch(() => {
+        console.log("Could not update auth_user");
+        return res.status(400).json({error: 'Error when updating email'});
+      })
+    });
+  } else {
+    console.log("Not updating email");
+    next();
+  }
+};
+
+const updatePlan = (req, res, next) => {
+  let userId = req.body.userId;
+  let planId = req.body.newPlan;
+  if (!planId) {
+    res.status(200).end();
+    return;
+  }
+  PlanLimits.findOne({
+    where: {
+      planId
+    }
+  })
+  .then((plan) => {
+    if (!plan) {
+      return res.status(400).json({error: 'Error when getting plan'});
+    }
+    let params = {
+      TableName: "user-info",
+      Key: {
+        userId: +req.body.userId
+      },
+      UpdateExpression: "set planLimit = :limit",
+      ExpressionAttributeValues: {
+        ":limit": +plan.value
+      },
+      ReturnValues: "UPDATED_NEW"
+    };
+    connection.update(params, (err, data) => {
+      if (err) {
+        console.log("Error when updating responses", err);
+        return res.status(400).json({error: 'Error when updating responses'});
       }
-    })
+      console.log('data - ', data);
+      User.update(
+        {planId},
+        {where: {userId: req.body.userId}}
+      )
+      .then(() => {
+        console.log("Updated planId in auth_user");
+        // next();
+        res.status(200).end();
+        return;
+      })
+      .catch(() => {
+        console.log("Could not update auth_user");
+        return res.status(400).json({error: 'Error when updating planId'});
+      })
+    });
+  })
+};
+
+export const isAdmin = function (req, res, next) {
+  let isAdmin = false;
+  let caller = req.user;
+  for (let i = 0; i < caller.groups.length; ++i) {
+    if (['admin'].indexOf(caller.groups[i].dataValues.name.toLowerCase().trim()) !== -1) {
+      isAdmin = true;
+      next();
+      break;
+    }
+  }
+  if (!isAdmin) {
+    return res.status(401).end();
+  }
 };
 
 const noEmailErr = function(res) {
@@ -100,7 +405,7 @@ export const getUserByEmail = (req, res) => {
           Template.findAll()
           .then((templates) => {
             if (!templates) {
-              return console.log('error while getting template list');
+              return console.log('Error while getting template list');
             }
             userData.templates = templates;
             controller.getPlanInfo(userId, function(planLimit){
@@ -113,10 +418,14 @@ export const getUserByEmail = (req, res) => {
             })
           })
           .catch((err) => {
-            console.log('error getting templates from database', err);
-            res.status(400).json({error: 'error while getting template list'});
+            console.log('Error getting templates from database', err);
+            res.status(400).json({error: 'Error while getting template list'});
           })
         })
       })
   });
+};
+
+export const updateUserData = () => {
+  return [updateAccountName, updateUserLogo, removeTemplates, addTemplates, deleteStripeID, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updatePlan];
 };

@@ -54,47 +54,40 @@
         <div class="form-group">
           <div class="form-group">
             <label for="change-email">Enter User's New Email</label>
-            <input type="email" placeholder="Email" class="email form-control" id="change-email">
+            <input type="email" placeholder="Email" class="email form-control" id="change-email" autocomplete="off">
           </div>
           <div class="form-group">
             <label for="acc-name">Enter New Account Name</label>
-            <input type="text" placeholder="Account Name" id="acc-name" class="form-control">
+            <input type="text" placeholder="Account Name" id="acc-name" class="form-control" autocomplete="off">
           </div>
           <div class="form-group">
             <label for="new-logo">Enter Logo URL</label>
-            <input type="text" placeholder="URL" id="new-logo" class="form-control">
+            <input type="url" pattern="https?://.+" placeholder="URL" id="new-logo" class="form-control" autocomplete="off">
           </div>
           <div class="form-group">
             <label for="responses">Update Number of Responses</label>
-            <input type="number" placeholder="Number of responses" id="responses" class="form-control">
+            <input type="number" placeholder="Number of responses" id="responses" min="0" class="form-control" autocomplete="off">
           </div>
           <div class="form-group">
             <label for="new-number">Update Phone Number</label>
-            <input type="number" placeholder="Phone Number: 1234567890" id="new-number" class="form-control">
+            <input type="number" placeholder="1234567890" id="new-number" min="0" class="form-control" autocomplete="off" title="10 characters" maxlength="10">
+            <input type="text" placeholder="PhoneSID" min="0" id="phonesid" class="form-control" autocomplete="off">
           </div>
           <div class="form-group">
-            <label for="pass-reset">Send Password Reset Email</label>
-            <select class="form-control" id="pass-reset">
-              <option>YES</option>
-              <option selected="selected">NO</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="change-date">Change Account Expiry Date</label>
+            <label for="change-date">Change Event Date</label>
             <input type="date" class="form-control" id="change-date">
           </div>
           <div class="form-group">
             <label for="payment-reset">Remove Account Payment Data</label>
             <select class="form-control" id="payment-reset">
-              <option>YES</option>
-              <option selected="selected">NO</option>
+              <option value="1">YES</option>
+              <option selected="selected" value="0">NO</option>
             </select>
           </div>
           <div class="form-group">
             <label for="change-plan">Select New Plan</label>
             <select class="form-control" id="change-plan">
               <option value="1">Free</option>
-              <option value="8">Web Only</option>
               <option value="2">Basic</option>
               <option value="3">Premium</option>
               <option value="6">Presentation</option>
@@ -108,7 +101,8 @@
             <label for="change-templates">Change User Templates</label>
           </div>
         </div>
-        <button type="submit" class="submit btn btn-default">Update User Data</button>
+        <p class="message"></p>
+        <button type="submit" class="submit btn btn-default update">Update User Data</button>
       </div>
 
       <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.4/jquery.min.js"></script>

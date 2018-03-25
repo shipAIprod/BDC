@@ -52,7 +52,7 @@ export default function(app) {
         {url: /\/response\/insert\/limits/ig, methods: ['GET']},
         {url: /\/migrate/ig, methods: ['GET']},
         {url: /\/admin\/search/ig, methods: ['GET']},
-        {url: /\/admin\/controls/ig, methods: ['GET']},
+        // {url: /\/admin\/controls/ig, methods: ['DELETE', 'PUT', 'POST']},
         {url: /\/socket\.io/ig, methods: ['GET']},
         {url: /\/open/ig, methods: ['GET', 'PUT', 'POST']},
       ],
