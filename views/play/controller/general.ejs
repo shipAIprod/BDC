@@ -209,6 +209,8 @@ function updateVotes(data) {
       $optionResult.attr('data-perc', data[key]);
     if(+data[key] > 85) {
       $optionResult.addClass('altpercent');
+    } else {
+      $optionResult.removeClass('altpercent');
     }
   }
   if (initAnim || View.showingResults()) {
