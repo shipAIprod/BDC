@@ -204,9 +204,12 @@ function updateVotes(data) {
   var bars = $('.result-options .result-item');
   for (var key in data) {
     var optionId = key.match(/\d+/)[0];
-    bars.filter('[data-option="' + optionId + '"]')
-      .find('.bar')
-      .attr('data-perc', data[key]);
+    var $optionResult = bars.filter('[data-option="' + optionId + '"]').find('.bar');
+
+      $optionResult.attr('data-perc', data[key]);
+    if(+data[key] > 85) {
+      $optionResult.addClass('altpercent');
+    }
   }
   if (initAnim || View.showingResults()) {
     animateBars();
