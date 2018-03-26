@@ -9,90 +9,90 @@
   UI Controller: logo
 */
 
-function setup() {
-  $('input[type="checkbox"].switch').checkbox({
-    toggle: true
-  });
-
-  introCountDown();
-}
-
-function setupReactivity() {
-  Poll.results(function(err, data) {
-    if(err) {
-      return setTimeout(function() {
-        setupReactivity();
-      }, 500);
-    }
-    updateVotes(data);
-    Poll.registerForUpdates({
-      'newActive': routeToActivePoll,
-      'change': refreshView,
-      'results': updateVotes
+var Controller = (function() {
+  function setup() {
+    $('input[type="checkbox"].switch').checkbox({
+      toggle: true
     });
-  }, true);
-}
 
-function introCountDown() {
-  var count = 5;
-  var countdown = setInterval(function() {
-    $('.presentation__counter').text('0:0' + count);
-    if (count === 0) {
-      clearInterval(countdown);
-      $('body').removeClass('introvisible');
-    }
-    count--;
-  }, 1000);
-}
+    introCountDown();
+  }
 
-function setupClipboard() {
-  if (!$('.btn-copytoclipboard').length) return;
-  var clipboard = new Clipboard('.btn-copytoclipboard');
+  function setupReactivity() {
+    Poll.results(function(err, data) {
+      if (err) {
+        return setTimeout(function() {
+          setupReactivity();
+        }, 500);
+      }
+      updateVotes(data);
+      Poll.registerForUpdates({
+        'newActive': routeToActivePoll,
+        'change': refreshView,
+        'results': updateVotes
+      });
+    }, true);
+  }
 
-  //-- Copy to clipboard
-  $('.btn-copytoclipboard').on('click', function(e) {
-    e.preventDefault();
+  function introCountDown() {
+    var count = 5;
+    var countdown = setInterval(function() {
+      $('.presentation__counter').text('0:0' + count);
+      if (count === 0) {
+        clearInterval(countdown);
+        $('body').removeClass('introvisible');
+      }
+      count--;
+    }, 1000);
+  }
 
-    var message = $(this).attr('data-message');
-    var $copyStatus = $('.copy-status');
+  function setupClipboard() {
+    if (!$('.btn-copytoclipboard').length) return;
+    var clipboard = new Clipboard('.btn-copytoclipboard');
 
-    clipboard.on('success', function(e) {
-      $copyStatus.find('span').text(message);
-      $copyStatus.slideDown(250);
-      setTimeout(function() {
-        $copyStatus.slideUp(250);
-      }, 2000);
-      e.clearSelection();
+    //-- Copy to clipboard
+    $('.btn-copytoclipboard').on('click', function(e) {
+      e.preventDefault();
+
+      var message = $(this).attr('data-message');
+      var $copyStatus = $('.copy-status');
+
+      clipboard.on('success', function(e) {
+        $copyStatus.find('span').text(message);
+        $copyStatus.slideDown(250);
+        setTimeout(function() {
+          $copyStatus.slideUp(250);
+        }, 2000);
+        e.clearSelection();
+      });
     });
-  });
-}
+  }
 
-function toggleFullScreen() {
-  if (!document.fullscreenElement &&
-    !document.mozFullScreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
-    if (document.documentElement.requestFullscreen) {
-      document.documentElement.requestFullscreen();
-    } else if (document.documentElement.msRequestFullscreen) {
-      document.documentElement.msRequestFullscreen();
-    } else if (document.documentElement.mozRequestFullScreen) {
-      document.documentElement.mozRequestFullScreen();
-    } else if (document.documentElement.webkitRequestFullscreen) {
-      document.documentElement.webkitRequestFullscreen(Element.ALLOW_KEYBOARD_INPUT);
-    }
-  } else {
-    if (document.exitFullscreen) {
-      document.exitFullscreen();
-    } else if (document.msExitFullscreen) {
-      document.msExitFullscreen();
-    } else if (document.mozCancelFullScreen) {
-      document.mozCancelFullScreen();
-    } else if (document.webkitExitFullscreen) {
-      document.webkitExitFullscreen();
+  function toggleFullScreen() {
+    if (!document.fullscreenElement &&
+      !document.mozFullScreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen();
+      } else if (document.documentElement.msRequestFullscreen) {
+        document.documentElement.msRequestFullscreen();
+      } else if (document.documentElement.mozRequestFullScreen) {
+        document.documentElement.mozRequestFullScreen();
+      } else if (document.documentElement.webkitRequestFullscreen) {
+        document.documentElement.webkitRequestFullscreen(Element.ALLOW_KEYBOARD_INPUT);
+      }
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      } else if (document.msExitFullscreen) {
+        document.msExitFullscreen();
+      } else if (document.mozCancelFullScreen) {
+        document.mozCancelFullScreen();
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
     }
   }
-}
 
-(function() {
   $('.btn-group').each(function() {
     var group = $(this);
     var groupbtns = group.find('.btn');
@@ -119,8 +119,8 @@ function toggleFullScreen() {
     var clicked = $(e.target);
 
     if (clicked.parents('.presentation-side').length === 0 &&
-        clicked.parents('.modal').length === 0 &&
-        !clicked.hasClass('btn-settings')) {
+      clicked.parents('.modal').length === 0 &&
+      !clicked.hasClass('btn-settings')) {
       $('body').removeClass('sideopen');
     }
   });
@@ -251,30 +251,17 @@ function toggleFullScreen() {
 
   //-- Switch to Default theme
   $('.btn-defaulttheme').on('click', function() {
-    createLine(barseries);
-    //-- If column is created, update it
-    if (columnchartactive) {
-      createColumn(columndata);
-    }
+    //
   });
 
   //-- Switch to Blue theme
   $('.btn-bluetheme').on('click', function() {
-
-    createLine(barseriesBlue);
-    //-- If column is created, update it
-    if (columnchartactive) {
-      createColumn(columndataBlue);
-    }
+    //
   });
 
   //-- Switch to Gold theme
   $('.btn-goldtheme').on('click', function() {
-    createLine(barseriesGold);
-    //-- If column is created, update it
-    if (columnchartactive) {
-      createColumn(columndataGold);
-    }
+    //
   });
 
   //-- Start / Stop Poll

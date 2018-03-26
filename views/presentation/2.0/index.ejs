@@ -17,138 +17,13 @@
 
 <body class="presentationmode introvisible">
   <!-- Presentation Sidebar -->
-  <section class="presentation-side">
-    <div class="presentation-side-head">
-      <a href="#" class="btn-closesidebar"><i class="icon-x"></i></a>
-      <h5>Settings</h5>
-    </div>
-    <div class="presentation-side-body scrollbar">
-      <div class="presentation-item presentation-item--switch">
-        <p class="theme-light">Dark Mode</p>
-        <input type="checkbox" class="switch switch--theme" name=" " />
-      </div>
-      <div class="presentation-item presentation-item--switch">
-        <p class="theme-light">Instructions Mode</p>
-        <input type="checkbox" class="switch switch--instructions" name=" " />
-      </div>
-      <!-- Nav tabs -->
-      <ul class="nav nav-tabs nav-tabs-chart" role="tablist">
-        <li role="presentation" class="active"><a href="#type" aria-controls="presentation type" role="tab" data-toggle="tab">Chart type</a></li>
-        <li role="presentation"><a href="#theme" aria-controls="presentation theme" role="tab" data-toggle="tab">Color theme</a></li>
-      </ul>
-      <!-- Tab panes -->
-      <div class="tab-content">
-        <div role="tabpanel" class="tab-pane active" id="type">
-          <div class="btn-group btn-group-rich btn-group-rich-images btn-group-charttype">
-            <a href="#" class="btn btn-default btn-linechart active" data-chart=".presentationchart--line">
-              <img src="static/img/menuicon-bar.png" alt="Bars"/>
-              <p>Line bars</p>
-            </a>
-            <a href="#" class="btn btn-default btn-columnchart" data-chart=".presentationchart--column">
-              <img src="static/img/menuicon-column.png" alt="Column"/>
-              <p>Column</p>
-            </a>
-            <a href="#" class="btn btn-default btn-piechart" data-chart=".presentationchart--pie">
-              <img src="static/img/menuicon-pie.png" alt="Pie"/>
-              <p>Pie Chart</p>
-            </a>
-          </div>
-        </div>
-        <div role="tabpanel" class="tab-pane" id="theme">
-          <div class="btn-group btn-group-rich btn-group-rich-images">
-            <a href="#" class="btn btn-default btn-defaulttheme active">
-              <img src="static/img/menuicon-bar.png" alt="Multiple colors"/>
-            </a>
-            <a href="#" class="btn btn-default btn-bluetheme">
-              <img src="static/img/menuicon-color-1.png" alt="Blue"/>
-            </a>
-            <a href="#" class="btn btn-default btn-goldtheme">
-              <img src="static/img/menuicon-color-2.png" alt="Gold"/>
-            </a>
-          </div>
-        </div>
-      </div>
-      <div class="distancer distancer--supershort"></div>
-      <div class="presentation-side-buttons">
-        <a href="#" class="btn btn-outline btn-block btn--withendicon btn-showfullscreen">Full Screen<i class="icon-expand"></i></a>
-        <a href="#" class="btn btn-outline btn-block btn-side btn--withendicon" data-toggle="modal" data-target="#modal-pptembed">PowerPoint Embed<i class="icon-ppoint"></i></a>
-        <div class="distancer distancer--supershort"></div>
-        <a href="#" class="btn btn-outline btn-block btn-side btn--withendicon">Edit<i class="icon-edit"></i></a>
-        <a href="#" class="btn btn-outline btn-block btn-side btn--withendicon">Create New Poll<i class="icon-plus"></i></a>
-        <div class="distancer distancer--supershort"></div>
-        <div class="logobox">
-          <div class="logobox-logo">
-            <img src="static/img/logo-swift-by-excitem.png" alt="Logo" />
-          </div>
-          <div class="logobox-action">
-            <input type="file" name=" " />
-            <p>Upload your logo<i class="icon-upload"></i></p>
-          </div>
-        </div>
-        <div class="progress">
-          <div class="progress-bar progress-bar-success" role="progressbar" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100" style="width: 40%">
-            <span class="sr-only">40% Complete (success)</span>
-          </div>
-        </div>
-        <div class="distancer distancer--supershort"></div>
-        <a href="#" class="btn btn-outline btn-block btn-side btn--withendicon">Reset Polls<i class="icon-refresh"></i></a>
-      </div>
-      <!--
-      <a href="#" class="btn btn-default btn-share"><i class="icon-share"></i></a> -->
-    </div>
-    <!--
-    <div class="presentation-side-foot">
-      <a href="#" class="btn btn-primary btn--withicon btn-startpoll btn--toggle"><i class="icon-play"></i><span class="normalmode">Start</span><span class="altmode">Stop</span></a>
-    </div> -->
-  </section>
+  <%- include('sidebar'); %>
   <!-- Presentation Mode Content -->
   <div class="presentation">
-    <div class="presentation__head">
-      <a href="#" class="btn-showintro btn-showintrobox">
-        <i class="icon-info"></i>
-      </a>
-      <div class="presentation__vote">
-        <p>Vote by texting: <strong>(702)930-890</strong><span class="delimit"></span>Go to <strong>swiftpolling.com</strong> and enter <strong>43403</strong></p>
-      </div>
-    </div>
+    <%- include('header'); %>
     <div class="presentation__body">
       <!-- Guide -->
-      <section class="presentation__intro">
-        <a href="#" class="btn-closeintro">
-          <i class="icon-x"></i>
-        </a>
-        <div class="presentation__counter">
-          0:05
-        </div>
-        <div class="presentation__inner">
-          <div>
-            <ul class="list-unstyled list-guidesteps list-guidesteps--web">
-              <li>
-                <img src="static/img/present-icon-1.png" alt="1" />
-                <p>Take your phone</p>
-              </li>
-              <li>
-                <img src="static/img/present-icon-2.png" alt="2" />
-                <p>Go to swiftpolling.com</p>
-              </li>
-              <li>
-                <img src="static/img/present-icon-3.png" alt="3" />
-                <p>Enter the code 551232 and vote!</p>
-              </li>
-            </ul>
-            <ul class="list-unstyled list-guidesteps list-guidesteps--text">
-              <li>
-                <img src="static/img/present-icon-1.png" alt="1" />
-                <p>Take your phone</p>
-              </li>
-              <li>
-                <img src="static/img/present-icon-4.png" alt="2" />
-                <p>Text 1, 2, 3... to (702)930-890</p>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
+      <%- include('intro'); %>
       <!-- End Guide -->
       <div class="presentation__title">
         <h1>Poll name goes right here</h1>
@@ -159,36 +34,7 @@
         <div class="presentationchart presentationchart--column" id="presentationchart--column"></div>
         <div class="presentationchart presentationchart--instructions">
           <ul class="list-unstyled list-instructions">
-            <li>
-              <div>
-                <p class="list-instructions__text">Text <span class="badge">1</span></p>
-                <p class="list-instructions__title">I am absolutely for that</p>
-              </div>
-            </li>
-            <li>
-              <div>
-                <p class="list-instructions__text">Text <span class="badge">2</span></p>
-                <p class="list-instructions__title">Totally against!</p>
-              </div>
-            </li>
-            <li>
-              <div>
-                <p class="list-instructions__text">Text <span class="badge">3</span></p>
-                <p class="list-instructions__title">I don't know</p>
-              </div>
-            </li>
-            <li>
-              <div>
-                <p class="list-instructions__text">Text <span class="badge">4</span></p>
-                <p class="list-instructions__title">I am absolutely for that 2</p>
-              </div>
-            </li>
-            <li>
-              <div>
-                <p class="list-instructions__text">Text <span class="badge">5</span></p>
-                <p class="list-instructions__title">Totally against! 2</p>
-              </div>
-            </li>
+
           </ul>
         </div>
         <!-- Pie legend (Generated) -->
@@ -267,77 +113,15 @@
     <!-- End Page Footer -->
   </div>
   <!-- End Presentation Mode Content -->
-  <!-- Modal: PowerPoint embed -->
-  <div aria-labelledby="Embed Code" class="modal fade" id="modal-pptembed" role="dialog" tabindex="-1">
-    <div class="modal-dialog" role="document">
-      <div class="modal-content">
-        <div class="modal-header">
-          <button aria-label="Close" class="close" data-dismiss="modal" type="button"><span aria-hidden="true"><i class="icon-x"></i></span></button>
-          <h4 class="modal-title">PowerPoint Embed</h4>
+  <div class="templates">
+    <ul>
+      <li class="instructions-item">
+        <div>
+          <p class="list-instructions__text">Text <span class="badge">1</span></p>
+          <p class="list-instructions__title">I am absolutely for that</p>
         </div>
-        <div class="modal-body">
-          <div class="modal-inner modal-inner-narrow">
-            <form class="form">
-              <p class="form-intro text-center">Create a link to embed in presentation:</p>
-              <div class="form-group">
-                <label>Select poll to embed</label>
-                <div class="form-group-form">
-                  <select class="form-control">
-                    <option disabled selected value="">
-                      Select Poll
-                    </option>
-                    <option value="5107">
-                      How are you doing today?
-                    </option>
-                  </select>
-                </div>
-              </div>
-              <div class="form-group form-group--dual">
-                <div class="form-group-label">
-                  <p>Ability to start / stop polls <a class="btn-helper btn-tooltip tooltipstered" href="#"><i class="icon-help"></i></a></p>
-                </div>
-                <div class="form-group-form">
-                  <input type="checkbox" class="switch" name=" " />
-                </div>
-              </div>
-              <div class="form-group form-group--dual">
-                <div class="form-group-label">
-                  <p>Link expiration (days)</p>
-                </div>
-                <div class="form-group-form">
-                  <div class="form-rocker">
-                    <a class="btn-rocker-dn" href="#">
-                      <i class="icon-minus"></i>
-                    </a>
-                    <input class="form-control" type="text" value="2">
-                    <a class="btn-rocker-up" href="#">
-                      <i class="icon-plus"></i>
-                    </a>
-                  </div>
-                </div>
-              </div>
-              <div class="form-group">
-                <label>Embed link</label>
-                <div class="form-group-form">
-                  <div class="form-inputbutton">
-                    <input class="form-control" id="form-pptembed" type="text">
-                    <a class="btn btn-default btn--withendicon btn-copytoclipboard" data-clipboard-target="#form-pptembed" data-message="PowerPoint embed code copied to Clipboard, paste it to your PowerPoint presentation" data-message-target="#pptembed-copy-msg" href="#">Copy code<i class="icon-copy"></i></a>
-                  </div>
-                  <div class="copy-status" id="pptembed-copy-msg">
-                    <p><i class="icon-checkmark"></i><span>Embed code copied to Clipboard, paste it to your PowerPoint presentation</span></p>
-                  </div>
-                </div>
-              </div>
-              <div class="text-center">
-                <div class="distancer distancer--supershort"></div>
-                <a class="btn btn-green btn-wide" href="#">Generate link</a>
-                <div class="distancer distancer--supershort"></div>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
+      </li>
+    </ul>
   </div>
   <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
   <script src="//code.highcharts.com/highcharts.js"></script>
