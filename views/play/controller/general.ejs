@@ -2,6 +2,7 @@ var initAnim = false,
     twoOptions = $('body').hasClass('two-options'),
     hasOptionDivider = $('.voting-options .option-divider').length > 0,
     showUserVote = $('body').hasClass('user-vote'),
+    basicStoryLink = $('body').hasClass('basic-story-link'),
     openingAnim = false,
     singleVote = debounce(function(optionId) {
       Poll.vote(optionId, function() {
@@ -38,6 +39,11 @@ $('.voting-options').on('click', 'a', function(e) {
 $('.header-logout a').on('click', function(e) {
   e.preventDefault();
   View.logout();
+});
+
+$('.btn-results').on('click', function(e) {
+  e.preventDefault();
+  switchToResults();
 });
 
 $('body').on('click', '.btn-back', function(e) {
@@ -121,7 +127,7 @@ function preloader() {
           $('body').removeClass('start').addClass('show-results voting-disabled');
           var question = Poll.getFirstQuestion();
           if (question.length) {
-            $('.question p').text(question).show();
+            $('.question p, .question-text').text(question).show();
           }
         } else {
           $('.results-section .head .question p').hide();
@@ -261,12 +267,12 @@ function init() {
   // Init
   $('.result-options .result-item').remove();
   $('.voting-options .poll-item').remove();
-  $('.results-section .story-link').remove();
+  $('.results-section .story-link, .results-section .story-link-basic').remove();
   Poll.removedStoryLink();
 
   if (!Poll.isActive()) {
     $('body').removeClass('start').addClass('show-results voting-disabled');
-    $('.question p').show();
+    $('.question p, .question-text').show();
   } else {
     $('.results-section .head .question p').hide();
     $('body').removeClass('show-results results-only voting-disabled').addClass('start');
@@ -275,7 +281,7 @@ function init() {
 
 function putPollContent() {
   $('.preloader h2').text(Poll.getFirstQuestion());
-  $('.question p').text(Poll.getFirstQuestion());
+  $('.question p, .question-text').text(Poll.getFirstQuestion());
   if (Poll.getNextLinkButtonText() && Poll.getNextLink()) {
     $('.btn-nextpoll').attr('href', Poll.getNextLink()).html(Poll.getNextLinkButtonText() + '<i class="icon-arrow"></i>').show();
   } else {
@@ -328,19 +334,32 @@ function putVoteOption(optionData, index) {
   if (templateId.indexOf('general-images') !== -1) {
     $row.find('span').text(optionData.optionText);
   } else if (templateId.indexOf('custom-fuse') !== -1) {
-    $row.find('.vote-name p').text(optionData.optionText);
+    if(templateId.indexOf('option-text-with-icon') !== -1) {
+      $row.find('.option-text').text(optionData.optionText);
+    } else {
+      $row.find('.vote-name p').text(optionData.optionText);
+    }
     $row.addClass('vote' + index);
     $row.find('> a').addClass('item' + index);
   } else {
     $row.find('> a').text(optionData.optionText);
   }
   if (templateId.indexOf('yes-no') !== -1) {
-    if(index%2) {
-      $row.find('.vote-bg-active').attr('src', 'static/img/plaque-circle-active-yes.png');
+    if(templateId.indexOf('telemundo') !== -1) {
+      if(index%2) {
+        $row.find('.vote-item-bg').attr('src', 'static/img/btn-bg-fat-left.png');
+        $row.find('.vote-name p i').removeClass('fa-thumbs-down').addClass('fa-thumbs-up');
+      } else {
+        $row.find('.vote-item-bg').attr('src', 'static/img/btn-bg-fat-right.png');
+        $row.find('.vote-name p i').removeClass('fa-thumbs-up').addClass('fa-thumbs-down');
+      }
     } else {
-      $row.find('.vote-bg-active').attr('src', 'static/img/plaque-circle-active-no.png');
+      if(index%2) {
+        $row.find('.vote-bg-active').attr('src', 'static/img/plaque-circle-active-yes.png');
+      } else {
+        $row.find('.vote-bg-active').attr('src', 'static/img/plaque-circle-active-no.png');
+      }
     }
-
   }
 
   if (!update) {
@@ -403,11 +422,13 @@ function putStoryLink() {
     update = false,
     $storyLinkElem = {};
 
-  if ($('.results-section .story-link').length) {
-    $storyLinkElem = $('.results-section .story-link');
+  if ($('.results-section .story-link, .results-section .story-link-basic').length) {
+    $storyLinkElem = $('.results-section .story-link, .results-section .story-link-basic');
     update = true;
-  } else {
+  } else if(!basicStoryLink) {
     $storyLinkElem = $('.templates .story-link').clone();
+  } else {
+    $storyLinkElem = $('.templates .story-link-basic').clone();
   }
 
   $storyLinkElem.find('.btn-ctaitem').attr('href', storyLink.url);
