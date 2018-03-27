@@ -156,7 +156,7 @@ const deleteStripeID = function (req, res, next) {
 
 const updateExpiryDate = function (req, res, next) {
   let newExpiryDate = req.body.newExpiryDate;
-  if(!newExpiryDate) {
+  if(!newExpiryDate || newExpiryDate === 'false') {
     console.log("Not changing expiry date");
     next();
     return;

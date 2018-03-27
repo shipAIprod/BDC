@@ -1,4 +1,5 @@
 const token = localStorage.getItem('token');
+var userInfo;
 
 $(".find-user .submit").on('click', function(ev) {
   ev.preventDefault();
@@ -43,7 +44,7 @@ var collectNewData = function () {
   }).get();
   var newExpiryDate = $('#change-date').val() || false;
   var newPlan = $('#change-plan option:selected').val();
-  var email = userData.user.email;
+  var email = userInfo.user.email;
   var newEmail = $('#change-email').val().trim().toLowerCase();
   if (newEmail && email !== newEmail) {
     email = newEmail;
@@ -149,9 +150,9 @@ const getUserByEmail = function(token, email) {
 };
 
 const fillUserData = function (userData) {
-  userId = data.userData.user.id;
-  planId = data.userData.user.plan.id;
-  userData = data.userData;
+  userId = userData.user.id;
+  planId = userData.user.plan.id;
+  userInfo = userData;
   var createdDate = new Date(userData.user.date_created).toUTCString();
   var expireDate = new Date(new Date (userData.userSettings.activatingDate).getTime() + 30 * 24 * 60 * 60 * 1000).toUTCString();
   $('.current-email').text(userData.user.email);
