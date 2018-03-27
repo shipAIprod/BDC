@@ -1,8 +1,9 @@
+const token = localStorage.getItem('token');
+
 $(".find-user .submit").on('click', function(ev) {
   ev.preventDefault();
   $('.find-user .message').removeClass("error").text("Waiting for Data...");
-  const email = $(".find-user .email").val();
-  const token = localStorage.getItem('token');
+  const email = $(".find-user .email").val().trim().toLowerCase();
   if (!token) {
     window.location.href = basePath + 'auth/login';
     return;
@@ -16,14 +17,13 @@ $(".find-user .submit").on('click', function(ev) {
 
 $(".update").on('click', function(ev) {
   ev.preventDefault();
-  const token = localStorage.getItem('token');
   if(!token) {
     return console.log("no token");
   }
-  let collectedNewData = collectNewData();
-  let email = collectedNewData.email;
-  let newEmail = collectedNewData.newEmail;
-  let newNumber = collectedNewData.newNumber;
+  var collectedNewData = collectNewData();
+  var email = collectedNewData.email;
+  var newEmail = collectedNewData.newEmail;
+  var newNumber = collectedNewData.newNumber;
   if(newEmail && !isEmailValid(newEmail)) {
     $('.update-user .message').removeClass("success").addClass("error").text("Email address is not valid").show();
     return;
@@ -32,38 +32,37 @@ $(".update").on('click', function(ev) {
     $('.update-user .message').removeClass("success").addClass("error").text("Phone number is not valid").show();
     return;
   }
-  collectedNewData = $.param(collectNewData(), true );
+  collectedNewData = $.param(collectedNewData, true );
   $('.find-user .message').removeClass("error").text("Updating user data");
   updateUserData(token, collectedNewData, email);
 });
 
 var collectNewData = function () {
-  let newTemplates = $('.checkbox input:checked').map(function () {
+  var newTemplates = $('.checkbox input:checked').map(function () {
     return this.value;
   }).get();
-  let newExpiryDate = $('#change-date').val();
-  let newPlan = $('#change-plan option:selected').val();
-  let email = user.user.email;
-  console.log(email, "inside the collectNewData");
-  let newEmail = $('#change-email').val();
+  var newExpiryDate = $('#change-date').val() || false;
+  var newPlan = $('#change-plan option:selected').val();
+  var email = userData.user.email;
+  var newEmail = $('#change-email').val().trim().toLowerCase();
   if (newEmail && email !== newEmail) {
-    email = newEmail
+    email = newEmail;
   }
   if (newExpiryDate) {
     newExpiryDate = new Date(newExpiryDate);
   }
-  if (newPlan == planId) {
+  if (Number(newPlan) === Number(planId)) {
     newPlan = null;
   }
   return {
     email: email,
     userId: userId,
     newEmail: newEmail,
-    newName: $('#acc-name').val(),
-    newLogo: $('#new-logo').val(),
-    newResponses: $('#responses').val(),
-    newNumber: $('#new-number').val(),
-    phoneSID: $('#phonesid').val(),
+    newName: $('#acc-name').val().trim(),
+    newLogo: $('#new-logo').val().trim(),
+    newResponses: $('#responses').val().trim(),
+    newNumber: $('#new-number').val().trim(),
+    phoneSID: $('#phonesid').val().trim(),
     newExpiryDate: newExpiryDate,
     resetPaymentData: $('#payment-reset option:selected').val(),
     newPlan: newPlan,
@@ -72,11 +71,10 @@ var collectNewData = function () {
 };
 
 const updateUserData = function (token, newData, email) {
-  let test = newData;
   $.ajax({
     url: basePath + 'admin/controls' ,
     type: 'POST',
-    data: test,
+    data: newData,
     headers: {
       'Authorization': 'Bearer ' + token
     },
@@ -102,33 +100,33 @@ const updateUserData = function (token, newData, email) {
 };
 
 const isPhoneValid = function (number) {
-  const pattern = /^(([1-9]{1})(\d{9}))*$/;
-  if(!pattern.test(number)) {
-    return false;
-  }
-  return true;
+  const pattern = /^\d+$/;
+  return pattern.test(number);
 };
 
 const isEmailValid = function (email) {
   const pattern = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/;
-  if(!pattern.test(email)) {
-    return false;
-  }
-  return true;
-}
+  return pattern.test(email);
+};
 
 const createTemplates = function (userData) {
   $(".change-templates div").remove();
-  for(let i = 0; i < userData.templates.length; i++) {
-    $(".change-templates").append("<div class='checkbox'><label><input type='checkbox' value='" + userData.templates[i].templateId + "'><strong>" + userData.templates[i].name + "</strong> Type: " + userData.templates[i].type + "</label></div>");
+  var $checkbox;
+  for(var i = 0; i < userData.templates.length; i++) {
+    $checkbox = $('.template .checkbox').clone();
+    $checkbox.find('input').prop('value', userData.templates[i].templateId);
+    $checkbox.find('strong').text(userData.templates[i].name);
+    $checkbox.find('em').text(userData.templates[i].type);
+    $('.change-templates').append($checkbox);
   }
-}
+};
 
 const showUserTemplates = function (userData) {
-  for(let i = 0; i < userData.userTemplates.length; i++) {
+  for(var i = 0; i < userData.userTemplates.length; i++) {
     $('.change-templates input[value=' + userData.userTemplates[i].templateId + ']').prop('checked', true);
   }
-}
+};
+
 const getUserByEmail = function(token, email) {
   $('.find-user .message').show();
   $.ajax({
@@ -140,9 +138,6 @@ const getUserByEmail = function(token, email) {
     success: function(data) {
       console.log(data);
       fillUserData(data.userData);
-      userId = data.userData.user.id;
-      planId = data.userData.user.plan.id;
-      user = data.userData;
       $('.find-user .message').hide();
     },
     error: function (err) {
@@ -154,8 +149,11 @@ const getUserByEmail = function(token, email) {
 };
 
 const fillUserData = function (userData) {
-  let createdDate = new Date(userData.user.date_created).toUTCString();
-  let expireDate = new Date(new Date (userData.userSettings.activatingDate).getTime() + 30 * 24 * 60 * 60 * 1000).toUTCString();
+  userId = data.userData.user.id;
+  planId = data.userData.user.plan.id;
+  userData = data.userData;
+  var createdDate = new Date(userData.user.date_created).toUTCString();
+  var expireDate = new Date(new Date (userData.userSettings.activatingDate).getTime() + 30 * 24 * 60 * 60 * 1000).toUTCString();
   $('.current-email').text(userData.user.email);
   $('.current-name').text(userData.user.accountName);
   $('.current-phone-number').text(userData.user.phoneNumber);
@@ -169,4 +167,4 @@ const fillUserData = function (userData) {
   showUserTemplates(userData);
   $('#change-plan').val(userData.user.plan.id);
   $('.update-user').show();
-}
+};

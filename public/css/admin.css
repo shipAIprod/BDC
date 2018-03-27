@@ -27,3 +27,6 @@ h2 {
 .success {
   color: green;
 }
+.template {
+  display: none;
+}

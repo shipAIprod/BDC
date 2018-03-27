@@ -1,11 +1,12 @@
 <!DOCTYPE html>
   <html>
+    <base href="<%- basePath %>">
     <head>
       <title>Find Users</title>
       <meta charset="utf-8">
-      <link rel="icon" href="../static/img/favicon.ico" type="image/x-icon" />
-      <link rel="stylesheet" href="../static/css/bootstrap.min.css">
-      <link rel="stylesheet" href="../static/css/admin.css">
+      <link rel="icon" href="static/img/favicon.ico" type="image/x-icon" />
+      <link rel="stylesheet" href="static/css/bootstrap.min.css">
+      <link rel="stylesheet" href="static/css/admin.css">
     </head>
     <body>
 
@@ -62,7 +63,7 @@
           </div>
           <div class="form-group">
             <label for="new-logo">Enter Logo URL</label>
-            <input type="url" pattern="https?://.+" placeholder="URL" id="new-logo" class="form-control" autocomplete="off">
+            <input type="url" placeholder="URL" id="new-logo" class="form-control" autocomplete="off">
           </div>
           <div class="form-group">
             <label for="responses">Update Number of Responses</label>
@@ -105,11 +106,17 @@
         <button type="submit" class="submit btn btn-default update">Update User Data</button>
       </div>
 
+      <div class='template'>
+        <div class='checkbox'>
+          <label><input type='checkbox'><strong></strong> Type: <em></em></label>
+        </div>
+      </div>
+
       <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.4/jquery.min.js"></script>
-      <script src="../static/js/lib/bootstrap.min.js"></script>
-      <script type="text/javascript" src="../static/js/admin-dash.js"></script>
+      <script src="static/js/lib/bootstrap.min.js"></script>
+      <script type="text/javascript" src="static/js/admin-dash.js"></script>
       <script>
-        basePath = '<%- basePath %>';
+        const basePath = '<%- basePath %>';
       </script>
     </body>
   </html>

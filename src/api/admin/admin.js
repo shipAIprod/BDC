@@ -1,3 +1,7 @@
+import connection from '../../modules/DDBConnection';
+import database from '../../lib/database.js';
+import Sequelize from 'sequelize';
+import controller from '../../controllers/responseLimit';
 import User from '../users/user.model';
 import Group from '../../models/group';
 import Plan from '../../models/plan';
@@ -5,10 +9,6 @@ import UserSettings from '../../models/user_settings';
 import UserTemplate from '../../models/user_template';
 import PlanLimits from '../../models/plan_limit';
 import Template from '../../models/template';
-import connection from '../../modules/DDBConnection';
-import controller from '../../controllers/responseLimit';
-import Sequelize from 'sequelize';
-import database from '../../lib/database.js';
 
 export const getSearchPage = (req, res) => {
   res.render('admin-dashboard/userSearch', {
@@ -18,7 +18,6 @@ export const getSearchPage = (req, res) => {
 
 const updateAccountName = function (req, res, next) {
   const pattern = /^[a-zA-Z0-9]*$/;
-  console.log(req.body);
   let newAccountName = req.body.newName;
   if(!newAccountName) {
     console.log("Empty account name");
@@ -28,7 +27,7 @@ const updateAccountName = function (req, res, next) {
   if(!pattern.test(newAccountName)) {
     return res.status(400).json({error: 'Invalid account name'});
   }
-  User.findOne({
+  User.count({
     where: {
       accountName: newAccountName
     }
@@ -38,8 +37,14 @@ const updateAccountName = function (req, res, next) {
       return res.status(409).json({error: 'Account name already taken'});
     }
     User.update(
-      {accountName: newAccountName},
-      {where: {userId: req.body.userId}}
+      {
+        accountName: newAccountName
+      },
+      {
+        where: {
+          userId: req.body.userId
+        }
+      }
     )
     .then(() => {
       console.log('Updated account name');
@@ -48,16 +53,16 @@ const updateAccountName = function (req, res, next) {
     .catch((err) => {
       console.log('Error updating account name', err);
       return res.status(400).json({error: 'Error while updating account name'});
-    })
+    });
   })
   .catch((err) => {
     console.log("Couldn't update account name", err);
     return res.status(400).json({error: 'Error while updating account name'});
-  })
+  });
 };
 
 const updateUserLogo = function (req, res, next) {
-  console.log("No logo to update");
+  console.log("Not updating logo");
   let newLogo = req.body.newLogo;
   if(!newLogo) {
     next();
@@ -67,17 +72,23 @@ const updateUserLogo = function (req, res, next) {
     return res.status(400).json({error: 'Missing "http" in front of the logo URL'});
   }
   User.update(
-    {logo: newLogo},
-    {where: {userId: req.body.userId}}
+    {
+      logo: newLogo
+    },
+    {
+      where: {
+        userId: req.body.userId
+      }
+    }
   )
   .then(() => {
     console.log("Changed user logo");
-    // res.status(200).end();
     next();
   })
   .catch(() => {
     console.log("Could not update logo");
-  })
+    return res.status(500).end();
+  });
 };
 
 const removeTemplates = function (req, res, next) {
@@ -94,7 +105,7 @@ const removeTemplates = function (req, res, next) {
   .catch((err) => {
     console.log("Couldn't delete templates", err);
     return res.status(400).end();
-  })
+  });
 };
 
 const addTemplates = function (req, res, next) {
@@ -111,21 +122,27 @@ const addTemplates = function (req, res, next) {
     console.log('Created new templates');
     next();
   }).catch((err) => {
-      console.log('Error adding new templates', err);
-      res.status(400).json({error: 'Error while creating user templates'});
-    })
+    console.log('Error adding new templates', err);
+    res.status(400).json({error: 'Error while creating user templates'});
+  });
 };
 
 const deleteStripeID = function (req, res, next) {
   let deleteID = req.body.resetPaymentData;
-  if(deleteID == 0) {
+  if(Number(deleteID) === 0) {
     console.log("Not deleting stripe id");
     next();
     return;
   }
   UserSettings.update(
-    {stripeCustomerId: null},
-    {where: {userId: req.body.userId}}
+    {
+      stripeCustomerId: null
+    },
+    {
+      where: {
+        userId: req.body.userId
+      }
+    }
   )
   .then(() => {
     console.log("Deleted StripeCustomerId");
@@ -134,7 +151,7 @@ const deleteStripeID = function (req, res, next) {
   .catch(() => {
     console.log("Could not delete StripeCustomerId");
     return res.status(400).json({error: 'Error when deleting Stripe customerId'});
-  })
+  });
 };
 
 const updateExpiryDate = function (req, res, next) {
@@ -146,8 +163,14 @@ const updateExpiryDate = function (req, res, next) {
   }
   let activatingDate = new Date(newExpiryDate);
   UserSettings.update(
-    {activatingDate: activatingDate.toISOString()},
-    {where: {userId: req.body.userId}}
+    {
+      activatingDate: activatingDate.toISOString()
+    },
+    {
+      where: {
+        userId: req.body.userId
+      }
+    }
   )
   .then((userSettings) => {
     console.log("Updated account expiry date");
@@ -160,36 +183,41 @@ const updateExpiryDate = function (req, res, next) {
 
 const updateResponses = function (req, res, next) {
   let newResponses = req.body.newResponses;
-  if(newResponses) {
-    let params = {
-      TableName: "user-info",
-      Key: {
-        userId: +req.body.userId
-      },
-      UpdateExpression: "set planLimit = :limit",
-      ExpressionAttributeValues: {
-        ":limit": +newResponses
-      },
-      ReturnValues: "UPDATED_NEW"
-    };
-
-    connection.update(params, (err, data) => {
-      if (err) {
-        console.log("Error when updating responses", err);
-        return res.status(400).json({error: 'Error when updating responses'});
-      }
-      console.log('data - ', data);
-      next();
-    });
-  } else {
-    console.log("No responses to update");
+  if(!newResponses) {
+    console.log("Not updating responses");
     next();
+    return;
   }
+
+  let params = {
+    TableName: "user-info",
+    Key: {
+      userId: +req.body.userId
+    },
+    UpdateExpression: "set planLimit = :limit",
+    ExpressionAttributeValues: {
+      ":limit": +newResponses
+    },
+    ReturnValues: "UPDATED_NEW"
+  };
+
+  connection.update(params, (err, data) => {
+    if (err) {
+      console.log("Error when updating responses", err);
+      return res.status(400).json({error: 'Error when updating responses'});
+    }
+    next();
+  });
 };
 
 const updatePhoneNumber = function (req, res, next) {
   let newNumber = req.body.newNumber;
   let newPhoneSID = req.body.phoneSID;
+  if(!newPhoneSID || !newNumber) {
+    console.log("Not updating phone number");
+    next();
+    return;
+  }
   let params = {
     TableName: "user-info",
     Key: {
@@ -201,44 +229,56 @@ const updatePhoneNumber = function (req, res, next) {
     },
     ReturnValues: "UPDATED_NEW"
   };
-  if(newPhoneSID && newNumber) {
-    connection.update(params, (err, data) => {
-      if (err) {
-        console.log("Error when updating phone number", err);
-        return res.status(400).json({error: 'Error when updating phone number'});
+
+  UserSettings.update(
+    {
+      phoneSID: newPhoneSID
+    },
+    {
+      where: {
+        userId: req.body.userId
       }
-      console.log('data - ', data);
-      UserSettings.update(
-        {phoneSID: newPhoneSID},
-        {where: {userId: req.body.userId}}
-      )
-      .then(() => {
-        User.update(
-          {phoneNumber: newNumber},
-          {where: {userId: req.body.userId}}
-        )
-        .then(() => {
-          console.log("Updated phone number in auth_user");
-          next();
-        })
-        .catch(() => {
-          console.log("Could not update auth_user");
+    }
+  )
+  .then(() => {
+    User.update(
+      {
+        phoneNumber: newNumber
+      },
+      {
+        where: {
+          userId: req.body.userId
+        }
+      }
+    )
+    .then(() => {
+      console.log("Updated phone number in auth_user");
+      connection.update(params, (err, data) => {
+        if (err) {
+          console.log("Error when updating phone number", err);
           return res.status(400).json({error: 'Error when updating phone number'});
-        })
+        }
+        next();
       })
-      .catch(() => {
-        console.log("Could not update phoneSID");
-        return res.status(400).json({error: 'Error when updating phone number'});
-      })
+    })
+    .catch(() => {
+      console.log("Could not update auth_user");
+      return res.status(400).json({error: 'Error when updating phone number'});
     });
-  } else {
-    console.log("Not updating phone number");
-    next();
-  }
+  })
+  .catch((err) => {
+    console.log("Could not update user_settings");
+    return res.status(400).json({error: 'Error when updating phone SID'});
+  });
 };
 
 const updateEmail = function (req, res, next) {
   let newEmail = req.body.newEmail;
+  if(!newEmail) {
+    console.log("Not updating email");
+    next();
+    return;
+  }
   let params = {
     TableName: "user-info",
     Key: {
@@ -250,30 +290,31 @@ const updateEmail = function (req, res, next) {
     },
     ReturnValues: "UPDATED_NEW"
   };
-  if(newEmail) {
+
+  User.update(
+    {
+      email: newEmail
+    },
+    {
+      where: {
+        userId: req.body.userId
+      }
+    }
+  )
+  .then(() => {
+    console.log("Updated email in auth_user");
     connection.update(params, (err, data) => {
       if (err) {
         console.log("Error when updating email", err);
         return res.status(400).json({error: 'Error when updating email'});
       }
-      console.log('data - ', data);
-      User.update(
-        {email: newEmail},
-        {where: {userId: req.body.userId}}
-      )
-      .then(() => {
-        console.log("Updated email in auth_user");
-        next();
-      })
-      .catch(() => {
-        console.log("Could not update auth_user");
-        return res.status(400).json({error: 'Error when updating email'});
-      })
+      next();
     });
-  } else {
-    console.log("Not updating email");
-    next();
-  }
+  })
+  .catch(() => {
+    console.log("Could not update auth_user");
+    return res.status(400).json({error: 'Error when updating email'});
+  });
 };
 
 const updatePlan = (req, res, next) => {
@@ -292,39 +333,46 @@ const updatePlan = (req, res, next) => {
     if (!plan) {
       return res.status(400).json({error: 'Error when getting plan'});
     }
-    let params = {
-      TableName: "user-info",
-      Key: {
-        userId: +req.body.userId
+    User.update(
+      {
+        planId
       },
-      UpdateExpression: "set planLimit = :limit",
-      ExpressionAttributeValues: {
-        ":limit": +plan.value
-      },
-      ReturnValues: "UPDATED_NEW"
-    };
-    connection.update(params, (err, data) => {
-      if (err) {
-        console.log("Error when updating responses", err);
-        return res.status(400).json({error: 'Error when updating responses'});
+      {
+        where: {
+          userId: req.body.userId
+        }
       }
-      console.log('data - ', data);
-      User.update(
-        {planId},
-        {where: {userId: req.body.userId}}
-      )
-      .then(() => {
-        console.log("Updated planId in auth_user");
-        // next();
-        res.status(200).end();
-        return;
-      })
-      .catch(() => {
-        console.log("Could not update auth_user");
-        return res.status(400).json({error: 'Error when updating planId'});
-      })
+    )
+    .then(() => {
+      console.log("Updated planId in auth_user");
+      let params = {
+        TableName: "user-info",
+        Key: {
+          userId: +req.body.userId
+        },
+        UpdateExpression: "set planLimit = :limit",
+        ExpressionAttributeValues: {
+          ":limit": +plan.value
+        },
+        ReturnValues: "UPDATED_NEW"
+      };
+      connection.update(params, (err, data) => {
+        if (err) {
+          console.log("Error when updating responses", err);
+          return res.status(400).json({error: 'Error when updating responses'});
+        }
+        return res.status(200).end();
+      });
+    })
+    .catch(() => {
+      console.log("Could not update auth_user");
+      return res.status(400).json({error: 'Error when updating planId'});
     });
   })
+  .catch((err) => {
+    console.log("Could not find plan");
+    return res.status(400).json({error: 'Error when finding plan'});
+  });
 };
 
 export const isAdmin = function (req, res, next) {
@@ -420,10 +468,22 @@ export const getUserByEmail = (req, res) => {
           .catch((err) => {
             console.log('Error getting templates from database', err);
             res.status(400).json({error: 'Error while getting template list'});
-          })
+          });
         })
+        .catch((err) => {
+          console.log('Error getting user templates from database', err);
+          res.status(400).json({error: 'Error while getting user template list'});
+        });
       })
-  });
+      .catch((err) => {
+        console.log('Error getting user settings from database', err);
+        res.status(400).json({error: 'Error while getting user settings'});
+      });
+    })
+    .catch((err) => {
+      console.log('Error getting user from database', err);
+      res.status(400).json({error: 'Error while getting user'});
+    });
 };
 
 export const updateUserData = () => {

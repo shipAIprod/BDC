@@ -2,23 +2,9 @@
 
 module.exports = {
   up: function (queryInterface, Sequelize) {
-    return [
-      queryInterface.sequelize.query(`
-        INSERT INTO user_groups (userId, groupId) select 1, groupId from groups where name = 'Admin';
-      `),
-      //Belal
-      queryInterface.sequelize.query(`
-        INSERT INTO user_groups (userId, groupId) select ?, groupId from groups where name = 'Admin';
-      `),
-      //Betty
-      queryInterface.sequelize.query(`
-        INSERT INTO user_groups (userId, groupId) select 803, groupId from groups where name = 'Admin';
-      `),
-      //Karen
-      queryInterface.sequelize.query(`
-        INSERT INTO user_groups (userId, groupId) select 9, groupId from groups where name = 'Admin';
-      `)
-    ];
+    return queryInterface.sequelize.query(`
+        INSERT INTO user_groups (userId, groupId) SELECT userId, groupId FROM auth_user JOIN groups WHERE groups.name = 'Admin' AND userId IN (1, 9, 192, 803);
+    `);
   },
 
   down: function (queryInterface, Sequelize) {}
