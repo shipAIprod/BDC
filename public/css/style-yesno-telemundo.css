@@ -232,11 +232,12 @@ button:focus {
 /* Poll */
 
 .poll {
+  /*
   position: fixed;
   left: 0;
   top: 0;
   width: 100%;
-  height: 100%;
+  height: 100%; */
 }
 
 .poll .bg {
@@ -345,7 +346,7 @@ button:focus {
 
 .start .branding {
   opacity: 1;
-  transform: none;
+  transform: translateY(0);
 }
 
 .branding .logo-encuesta,
@@ -388,7 +389,7 @@ button:focus {
 
 .start .question {
   opacity: 1;
-  transform: none;
+  transform: translateY(0);
   transition-delay: .3s;
 }
 
@@ -796,13 +797,15 @@ button:focus {
 /* Overlay Form */
 
 .main-content {
-  -webkit-transition: all 500ms cubic-bezier(0.860, 0.000, 0.070, 1.000) 200ms;
   transition: all 500ms cubic-bezier(0.860, 0.000, 0.070, 1.000) 200ms;
+  position: relative;
+  width: 100%;
+  /*
   position: absolute;
   left: 0;
   top: 0;
   width: 100%;
-  bottom: 0;
+  bottom: 0; */
   display: flex;
   flex-direction: column;
 }
@@ -813,7 +816,7 @@ button:focus {
 
 
 .show-results .main-content {
-  left: -100%;
+  margin-left: -100%;
   transition-delay: 500ms;
 }
 
@@ -1192,7 +1195,7 @@ button:focus {
 }
 
 .icon-negative:before {
-  content: "\e801";
+  content: "\e90e";
 }
 
 .icon-password:before {
@@ -1228,7 +1231,7 @@ button:focus {
 }
 
 .icon-positive:before {
-  content: "\e800";
+  content: "\e917";
 }
 
 .icon-product:before {
