@@ -23,16 +23,16 @@
   Instructions mode controller:
   Poll Controller: start/stop, reset, edit, etc
   User Controller: logo
+
+  for (var optionId in data.response.set) {
+    votes += data.response.set[optionId];
+  }
 */
 
 var Events = (function(accountName, pollId) {
   'use strict';
   var pollEventsManager = new EventManager('poll');
-  /*
-for (var optionId in data.response.set) {
-  votes += data.response.set[optionId];
-}
-  */
+
   var callbacks = {
     newActive: [],
     change: [],
@@ -41,11 +41,15 @@ for (var optionId in data.response.set) {
 
   // DbC -> eventCallbacks: [{name: '...', callback: function() {...}}]
   function register(eventCallbacks) {
-    for(var i = 0; i < eventCallbacks.length; ++i) {
-      if(!callbacks[eventCallbacks[i].name]) continue;
-      for(var j = 0; j < eventCallbacks[i].callback.length; ++j) {
-        callbacks[eventCallbacks[i].name].push(eventCallbacks[i].callback[j]);
-      }
+    for (var i = 0; i < eventCallbacks.length; ++i) {
+      if (!callbacks[eventCallbacks[i].name]) continue;
+      callbacks[eventCallbacks[i].name].push(eventCallbacks[i].callback);
+    }
+  }
+
+  function onEvent(eventName, data) {
+    for (var i = 0; i < callbacks.eventName.length; ++i) {
+      callbacks.eventName[i](data);
     }
   }
 
@@ -53,14 +57,12 @@ for (var optionId in data.response.set) {
     if (!pollEventsManager) return;
 
     var supportedEvents = [];
-    for(var eventName in callbacks) {
-      if(!callbacks.hasOwnProperty(eventName)) continue;
+    for (var eventName in callbacks) {
+      if (!callbacks.hasOwnProperty(eventName)) continue;
       supportedEvents.push({
         name: eventName,
         callback: function(data) {
-          for(var i = 0; i < callbacks.eventName.length; ++i) {
-            callbacks.eventName[i](data);
-          }
+          onEvent(eventName, data);
         }
       });
     }
@@ -77,22 +79,26 @@ for (var optionId in data.response.set) {
 var Poll = (function($, pollInfo, eventM) {
   'use strict';
   var Controller = new PollController(pollInfo);
+  var callbacks = {
+    newActive: [],
+    change: [],
+    results: [],
+  };
 
   function initialize() {
     setupListeners();
     setupPollLinks();
-    eventM.register([
-      {
+    eventM.register([{
         name: 'newActive',
-        callback: [Controller.onPollNew]
+        callback: Controller.onPollNew
       },
       {
         name: 'change',
-        callback: [Controller.onPollUpdate]
+        callback: Controller.onPollUpdate
       },
       {
         name: 'results',
-        callback: [Controller.onPollResults]
+        callback: Controller.onPollResults
       }
     ]);
   }
@@ -102,16 +108,28 @@ var Poll = (function($, pollInfo, eventM) {
   }
 
   function setupListeners() {
-    //
+    $('.btn-startpoll').on('click', function(e) {
+      e.preventDefault();
+      $('.btn-startpoll').toggleClass('alternatestate');
+
+      if ($(this).hasClass('alternatestate')) {
+        $('body').addClass('pollstopped');
+      } else {
+        $('body').removeClass('pollstopped');
+      }
+      //activechart.reflow();
+    });
   }
 
-  // DbC -> eventCallbacks: [{name: '...', callback: [function() {...}, ...]}]
+  /*
+  * DbC
+  * eventCallbacks:
+  * [{name: '...', callback: function() {...}},...]
+  */
   function register(eventCallbacks) {
-    for(var i = 0; i < eventCallbacks.length; ++i) {
-      if(!callbacks[eventCallbacks[i].name]) continue;
-      for(var j = 0; j < eventCallbacks[i].callback.length; ++j) {
-        callbacks[eventCallbacks[i].name].push(eventCallbacks[i].callback[j]);
-      }
+    for (var i = 0; i < eventCallbacks.length; ++i) {
+      if (!callbacks[eventCallbacks[i].name]) continue;
+      callbacks[eventCallbacks[i].name].push(eventCallbacks[i].callback);
     }
   }
 
@@ -130,13 +148,87 @@ var Charts = (function($, pollM, pollInfo, highCharts) {
   function initialize() {
     pollM.register([{
         name: 'change',
-        callback: [PieChartController.onPollUpdate]
+        callback: function(data) {
+          onEvent('change', data);
+        }
       },
       {
         name: 'results',
-        callback: [PieChartController.onPollResults]
+        callback: function(data) {
+          onEvent('results', data);
+        }
       }
     ]);
+    setupListeners();
+  }
+
+  function onEvent(eventName, data) {
+    if (eventName === 'change') {
+      PieChartController.onPollUpdate(data);
+    } else if (eventName === 'change') {
+      PieChartController.onPollResults(data);
+    }
+  }
+
+  function setupListeners() {
+    $('.btn-defaulttheme').on('click', function() {
+      //
+    });
+
+    $('.btn-bluetheme').on('click', function() {
+      //
+    });
+
+    $('.btn-goldtheme').on('click', function() {
+      //
+    });
+
+    $('.btn-piechart').on('click', function(e) {
+      /*
+      $('.presentationchart--line, .presentationchart--column, .column-votes, .btn-group-rich-colors, .line-votes').fadeOut(200, function() {
+        $('.presentationchart--pie, .pie-info, .pielegend').fadeIn(200, function() {
+
+          //-- Create pie chart if it's
+          //-- created already
+          if (!piechartactive) {
+            createPie(piedata);
+            piechartactive = true;
+          } else {
+            activechart = pie;
+          }
+
+        });
+      });
+      */
+    });
+
+    $('.btn-linechart').on('click', function(e) {
+      /*
+      $('.presentationchart--pie, .presentationchart--column, .column-votes, .pie-info, .pielegend').fadeOut(200, function() {
+        $('.presentationchart--line, .line-votes, .btn-group-rich-colors').fadeIn(200);
+        activechart = line;
+      });
+      */
+    });
+
+    $('.btn-columnchart').on('click', function(e) {
+      /*
+      $('.presentationchart--line, .presentationchart--pie, .line-votes, .pie-info, .pielegend').fadeOut(200, function() {
+        $('.presentationchart--column, .column-votes, .btn-group-rich-colors').fadeIn(200, function() {
+
+          //-- Create pie chart if it's
+          //-- created already
+          if (!columnchartactive) {
+            createColumn(columndata);
+            columnchartactive = true;
+          } else {
+            activechart = column;
+          }
+
+        });
+      });
+      */
+    });
   }
 
   return {
@@ -144,45 +236,10 @@ var Charts = (function($, pollM, pollInfo, highCharts) {
   };
 })(jQuery, Poll, pollInfo, Highcharts);
 
-Events.init();
+var Embed = (function($) {
 
-// -----------------
-
-var Controller = (function() {
-  function setup() {
-    $('input[type="checkbox"].switch').checkbox({
-      toggle: true
-    });
-
-    introCountDown();
-  }
-
-  function setupReactivity() {
-    Poll.results(function(err, data) {
-      if (err) {
-        return setTimeout(function() {
-          setupReactivity();
-        }, 500);
-      }
-      updateVotes(data);
-      Poll.registerForUpdates({
-        'newActive': routeToActivePoll,
-        'change': refreshView,
-        'results': updateVotes
-      });
-    }, true);
-  }
-
-  function introCountDown() {
-    var count = 5;
-    var countdown = setInterval(function() {
-      $('.presentation__counter').text('0:0' + count);
-      if (count === 0) {
-        clearInterval(countdown);
-        $('body').removeClass('introvisible');
-      }
-      count--;
-    }, 1000);
+  function initialize() {
+    setupClipboard();
   }
 
   function setupClipboard() {
@@ -205,6 +262,75 @@ var Controller = (function() {
         e.clearSelection();
       });
     });
+  }
+
+  return {
+    init: initialize
+  };
+})(jQuery);
+
+var Instructions = (function() {
+
+  function initialize() {
+    setupListeners();
+  }
+
+  function setupListeners() {
+    $('.switch--instructions').on('change', function() {
+      /*
+      var switchitem = $(this).parents('.fs-checkbox');
+      var currenttype = $('.btn-group-charttype a.active').attr('data-chart');
+
+      if (switchitem.hasClass('fs-checkbox-checked')) {
+        $('.presentationchart--line, .presentationchart--column, .presentationchart--pie, .pielegend, .column-votes').fadeOut(200, function() {
+          $('.presentationchart--instructions').fadeIn(200);
+        });
+
+        $('.btn-group-charttype, .nav-tabs-chart').fadeOut(200);
+      } else {
+        $('.presentationchart--instructions').fadeOut(200, function() {
+          $(currenttype).fadeIn();
+          $('.btn-group-charttype, .nav-tabs-chart').fadeIn(200);
+          if (currenttype === '.presentationchart--column') {
+            $('.column-votes').fadeIn(200);
+          }
+          if (currenttype === '.presentationchart--pie') {
+            $('.pielegend').fadeIn(200);
+          }
+        });
+      }
+      */
+    });
+  }
+
+  return {
+    init: initialize
+  };
+})();
+
+Events.init();
+
+// -----------------
+
+var Controller = (function() {
+  function setup() {
+    $('input[type="checkbox"].switch').checkbox({
+      toggle: true
+    });
+
+    introCountDown();
+  }
+
+  function introCountDown() {
+    var count = 5;
+    var countdown = setInterval(function() {
+      $('.presentation__counter').text('0:0' + count);
+      if (count === 0) {
+        clearInterval(countdown);
+        $('body').removeClass('introvisible');
+      }
+      count--;
+    }, 1000);
   }
 
   function toggleFullScreen() {
@@ -306,114 +432,5 @@ var Controller = (function() {
     $('body').toggleClass('darktheme');
   });
 
-  //-- Show / Hide Instructions
-  $('.switch--instructions').on('change', function() {
-    var switchitem = $(this).parents('.fs-checkbox');
-    var currenttype = $('.btn-group-charttype a.active').attr('data-chart');
-
-    if (switchitem.hasClass('fs-checkbox-checked')) {
-      $('.presentationchart--line, .presentationchart--column, .presentationchart--pie, .pielegend, .column-votes').fadeOut(200, function() {
-        $('.presentationchart--instructions').fadeIn(200);
-      });
-
-      $('.btn-group-charttype, .nav-tabs-chart').fadeOut(200);
-    } else {
-      $('.presentationchart--instructions').fadeOut(200, function() {
-        $(currenttype).fadeIn();
-        $('.btn-group-charttype, .nav-tabs-chart').fadeIn(200);
-        if (currenttype === '.presentationchart--column') {
-          $('.column-votes').fadeIn(200);
-        }
-        if (currenttype === '.presentationchart--pie') {
-          $('.pielegend').fadeIn(200);
-        }
-      });
-    }
-  });
-
-  //-- Switch between line / pie chart
-  var piechartactive = false;
-  var columnchartactive = false;
-
-  var pie;
-  var column;
-  var line;
-
-  var activechart;
-
-  $('.btn-piechart').on('click', function(e) {
-    $('.presentationchart--line, .presentationchart--column, .column-votes, .btn-group-rich-colors, .line-votes').fadeOut(200, function() {
-      $('.presentationchart--pie, .pie-info, .pielegend').fadeIn(200, function() {
-
-        //-- Create pie chart if it's
-        //-- created already
-        if (!piechartactive) {
-          createPie(piedata);
-          piechartactive = true;
-        } else {
-          activechart = pie;
-        }
-
-      });
-    });
-  });
-
-  $('.btn-linechart').on('click', function(e) {
-    $('.presentationchart--pie, .presentationchart--column, .column-votes, .pie-info, .pielegend').fadeOut(200, function() {
-      $('.presentationchart--line, .line-votes, .btn-group-rich-colors').fadeIn(200);
-      activechart = line;
-    });
-  });
-
-  //-- Select column chart
-  $('.btn-columnchart').on('click', function(e) {
-    $('.presentationchart--line, .presentationchart--pie, .line-votes, .pie-info, .pielegend').fadeOut(200, function() {
-      $('.presentationchart--column, .column-votes, .btn-group-rich-colors').fadeIn(200, function() {
-
-        //-- Create pie chart if it's
-        //-- created already
-        if (!columnchartactive) {
-          createColumn(columndata);
-          columnchartactive = true;
-        } else {
-          activechart = column;
-        }
-
-      });
-    });
-  });
-
-  /*-- Line Chart --*/
-  if ($('.presentationchart--line').length !== 0) {
-    createLine(barseries);
-  }
-
-  //-- Switch to Default theme
-  $('.btn-defaulttheme').on('click', function() {
-    //
-  });
-
-  //-- Switch to Blue theme
-  $('.btn-bluetheme').on('click', function() {
-    //
-  });
-
-  //-- Switch to Gold theme
-  $('.btn-goldtheme').on('click', function() {
-    //
-  });
-
-  //-- Start / Stop Poll
-  $('.btn-startpoll').on('click', function(e) {
-    e.preventDefault();
-    $('.btn-startpoll').toggleClass('alternatestate');
-
-    if ($(this).hasClass('alternatestate')) {
-      $('body').addClass('pollstopped');
-    } else {
-      $('body').removeClass('pollstopped');
-    }
-    activechart.reflow();
-  });
 
 })();
