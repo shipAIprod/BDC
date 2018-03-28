@@ -805,9 +805,14 @@ button:focus {
   left: 0;
   top: 0;
   width: 100%;
-  bottom: 0; */
+  bottom: 0;
+  */
   display: flex;
   flex-direction: column;
+  display: -ms-flexbox;
+  -ms-flex-direction: column;
+  -ms-flex-align: center;
+  align-items: center;
 }
 
 .main-content-withheader {
@@ -1402,12 +1407,6 @@ button:focus {
 
   body {
     overflow: hidden;
-  }
-
-  .content {
-    display: flex;
-    justify-content: center;
-    max-width: inherit;
   }
 
   .question {
