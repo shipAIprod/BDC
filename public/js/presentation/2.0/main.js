@@ -1,4 +1,20 @@
 /*
+  . MUST be done in a way that it can largely reused for other presentation pages (word cloud + QA)
+  . Use Sublime's constructor pattern
+  . Move everything to 2.0 folder
+  . Main controller instantiate Store
+  . Instantiate Charts with seed data from Store
+  . Register charts to receive updates from Store
+  . Instantiate Instructions controller
+  . Instantiate Poll controller
+  . Instantiate User controller
+  . Instantiate Embed controller
+  . Set up UI listeners in various files, and they are passed appropriate controller Objects
+  . Chart controller Object
+  . All others inherit from it
+  . Setting up Highcharts
+  . Updating the charts on new data
+  . Updating the color schemes
   I/O File: (jQuery) event handlers (main.js)
   Data file: Data store + maintain/serve latest data (poll.ejs)
   Line chart controller: Setup + maintainence
@@ -6,8 +22,131 @@
   Column chart controller: Setup + maintainence
   Instructions mode controller:
   Poll Controller: start/stop, reset, edit, etc
-  UI Controller: logo
+  User Controller: logo
 */
+
+var Events = (function(accountName, pollId) {
+  'use strict';
+  var pollEventsManager = new EventManager('poll');
+  /*
+for (var optionId in data.response.set) {
+  votes += data.response.set[optionId];
+}
+  */
+  var callbacks = {
+    newActive: [],
+    change: [],
+    results: [],
+  };
+
+  // DbC -> eventCallbacks: [{name: '...', callback: function() {...}}]
+  function register(eventCallbacks) {
+    for(var i = 0; i < eventCallbacks.length; ++i) {
+      if(!callbacks[eventCallbacks[i].name]) continue;
+      for(var j = 0; j < eventCallbacks[i].callback.length; ++j) {
+        callbacks[eventCallbacks[i].name].push(eventCallbacks[i].callback[j]);
+      }
+    }
+  }
+
+  function initialize() {
+    if (!pollEventsManager) return;
+
+    var supportedEvents = [];
+    for(var eventName in callbacks) {
+      if(!callbacks.hasOwnProperty(eventName)) continue;
+      supportedEvents.push({
+        name: eventName,
+        callback: function(data) {
+          for(var i = 0; i < callbacks.eventName.length; ++i) {
+            callbacks.eventName[i](data);
+          }
+        }
+      });
+    }
+    pollEventsManager.filter([accountName, pollId]);
+    pollEventsManager.listen(supportedEvents);
+  }
+
+  return {
+    init: initialize,
+    register: register
+  };
+})(accountName, pollId);
+
+var Poll = (function($, pollInfo, eventM) {
+  'use strict';
+  var Controller = new PollController(pollInfo);
+
+  function initialize() {
+    setupListeners();
+    setupPollLinks();
+    eventM.register([
+      {
+        name: 'newActive',
+        callback: [Controller.onPollNew]
+      },
+      {
+        name: 'change',
+        callback: [Controller.onPollUpdate]
+      },
+      {
+        name: 'results',
+        callback: [Controller.onPollResults]
+      }
+    ]);
+  }
+
+  function setupPollLinks() {
+    //
+  }
+
+  function setupListeners() {
+    //
+  }
+
+  // DbC -> eventCallbacks: [{name: '...', callback: [function() {...}, ...]}]
+  function register(eventCallbacks) {
+    for(var i = 0; i < eventCallbacks.length; ++i) {
+      if(!callbacks[eventCallbacks[i].name]) continue;
+      for(var j = 0; j < eventCallbacks[i].callback.length; ++j) {
+        callbacks[eventCallbacks[i].name].push(eventCallbacks[i].callback[j]);
+      }
+    }
+  }
+
+  return {
+    init: initialize,
+    register: register
+  };
+})(jQuery, pollInfo, Events);
+
+var Charts = (function($, pollM, pollInfo, highCharts) {
+  'use strict';
+  var PieChartController = new PieChart(pollInfo, highCharts);
+  // var LineChartController = new PieChart();
+  // var BarChartController = new PieChart();
+
+  function initialize() {
+    pollM.register([{
+        name: 'change',
+        callback: [PieChartController.onPollUpdate]
+      },
+      {
+        name: 'results',
+        callback: [PieChartController.onPollResults]
+      }
+    ]);
+  }
+
+  return {
+    init: initialize
+  };
+})(jQuery, Poll, pollInfo, Highcharts);
+
+Events.init();
+
+// -----------------
 
 var Controller = (function() {
   function setup() {

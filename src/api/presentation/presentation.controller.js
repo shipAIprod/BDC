@@ -9,19 +9,6 @@ import hashGen from 'hash.js';
 
 const presentationPageRoot = 'presentation/poll/';
 
-const normalizeLinkData = (link) => {
-  const linkData = link;
-  linkData.selectedPollId = link.pollId;
-  linkData.hash = link.link;
-  linkData.link = process.env.API_ROOT + presentationPageRoot + link.link;
-  delete linkData.pollId;
-  delete linkData.createdAt;
-  delete linkData.updatedAt;
-  delete linkData.deletedAt;
-  delete linkData.id;
-  return linkData;
-};
-
 const getPresentationPageByPollId = (pollId, res, options = {}) => {
   let pollInfo;
 
@@ -47,14 +34,16 @@ const getPresentationPageByLink = (link, res) => {
     where: {
       link,
     },
+    attributes: [['pollId', 'selectedPollId'], ['link', 'hash'], 'canStartStopPolls', 'restrictToCurrentPoll', 'expirationDays']
   })
   .then((linkData) => {
     linkData = linkData.dataValues;
+    linkData.link = process.env.API_ROOT + presentationPageRoot + link.link;
     return isActive(linkData, (err) => {
       if(err) {
         return res.status(404).end();
       }
-      return getPresentationPageByPollId(linkData.pollId, res, normalizeLinkData(linkData));
+      return getPresentationPageByPollId(linkData.selectedPollId, res, linkData);
     });
   })
   .catch(err => res.status(404).end());
@@ -69,8 +58,7 @@ export const savePresentationPageLink = (req, res) => {
   }
   req.body.link = hashGen.sha256().update(`${req.body.id}${new Date().getTime()}`).digest('hex');
 
-  PresentationPageLink
-  .upsert({
+  PresentationPageLink.upsert({
     pollId: req.body.id,
     canStartStopPolls: req.body.canStartStopPolls,
     restrictToCurrentPoll: req.body.restrictToCurrentPoll,
@@ -94,9 +82,12 @@ export const getPresentationPageLink = (req, res) => {
     where: {
       pollId: req.params.id,
     },
+    attributes: [['pollId', 'selectedPollId'], ['link', 'hash'], 'canStartStopPolls', 'restrictToCurrentPoll', 'expirationDays']
   })
   .then((data) => {
-    res.json(normalizeLinkData(data));
+    data = data.dataValues;
+    data.link = process.env.API_ROOT + presentationPageRoot + link.link;
+    res.json(data);
   })
   .catch((err) => {
     res.json({});
