@@ -32,8 +32,8 @@ const updateAccountName = function (req, res, next) {
       accountName: newAccountName
     }
   })
-  .then((user) => {
-    if(user) {
+  .then((userCount) => {
+    if(userCount) {
       return res.status(409).json({error: 'Account name already taken'});
     }
     User.update(
@@ -52,19 +52,19 @@ const updateAccountName = function (req, res, next) {
     })
     .catch((err) => {
       console.log('Error updating account name', err);
-      return res.status(400).json({error: 'Error while updating account name'});
+      return res.status(500).json({error: 'Error while updating account name'});
     });
   })
   .catch((err) => {
     console.log("Couldn't update account name", err);
-    return res.status(400).json({error: 'Error while updating account name'});
+    return res.status(500).json({error: 'Error while updating account name'});
   });
 };
 
 const updateUserLogo = function (req, res, next) {
-  console.log("Not updating logo");
   let newLogo = req.body.newLogo;
   if(!newLogo) {
+    console.log("Not updating logo");
     next();
     return;
   }
@@ -104,7 +104,7 @@ const removeTemplates = function (req, res, next) {
   })
   .catch((err) => {
     console.log("Couldn't delete templates", err);
-    return res.status(400).end();
+    return res.status(500).end();
   });
 };
 
@@ -123,7 +123,7 @@ const addTemplates = function (req, res, next) {
     next();
   }).catch((err) => {
     console.log('Error adding new templates', err);
-    res.status(400).json({error: 'Error while creating user templates'});
+    res.status(500).json({error: 'Error while creating user templates'});
   });
 };
 
@@ -150,7 +150,7 @@ const deleteStripeID = function (req, res, next) {
   })
   .catch(() => {
     console.log("Could not delete StripeCustomerId");
-    return res.status(400).json({error: 'Error when deleting Stripe customerId'});
+    return res.status(500).json({error: 'Error when deleting Stripe customerId'});
   });
 };
 
@@ -177,7 +177,7 @@ const updateExpiryDate = function (req, res, next) {
     next();
   }).catch((err) => {
     console.log('Error when changing activating date', err);
-    return res.status(400).json({error: 'Error when changing activating date'});
+    return res.status(500).json({error: 'Error when changing activating date'});
   });
 };
 
@@ -204,7 +204,7 @@ const updateResponses = function (req, res, next) {
   connection.update(params, (err, data) => {
     if (err) {
       console.log("Error when updating responses", err);
-      return res.status(400).json({error: 'Error when updating responses'});
+      return res.status(500).json({error: 'Error when updating responses'});
     }
     next();
   });
@@ -256,19 +256,19 @@ const updatePhoneNumber = function (req, res, next) {
       connection.update(params, (err, data) => {
         if (err) {
           console.log("Error when updating phone number", err);
-          return res.status(400).json({error: 'Error when updating phone number'});
+          return res.status(500).json({error: 'Error when updating phone number'});
         }
         next();
       })
     })
     .catch(() => {
       console.log("Could not update auth_user");
-      return res.status(400).json({error: 'Error when updating phone number'});
+      return res.status(500).json({error: 'Error when updating phone number'});
     });
   })
   .catch((err) => {
     console.log("Could not update user_settings");
-    return res.status(400).json({error: 'Error when updating phone SID'});
+    return res.status(500).json({error: 'Error when updating phone SID'});
   });
 };
 
@@ -306,14 +306,14 @@ const updateEmail = function (req, res, next) {
     connection.update(params, (err, data) => {
       if (err) {
         console.log("Error when updating email", err);
-        return res.status(400).json({error: 'Error when updating email'});
+        return res.status(500).json({error: 'Error when updating email'});
       }
       next();
     });
   })
   .catch(() => {
     console.log("Could not update auth_user");
-    return res.status(400).json({error: 'Error when updating email'});
+    return res.status(500).json({error: 'Error when updating email'});
   });
 };
 
@@ -331,7 +331,7 @@ const updatePlan = (req, res, next) => {
   })
   .then((plan) => {
     if (!plan) {
-      return res.status(400).json({error: 'Error when getting plan'});
+      return res.status(500).json({error: 'Error when getting plan'});
     }
     User.update(
       {
@@ -359,19 +359,19 @@ const updatePlan = (req, res, next) => {
       connection.update(params, (err, data) => {
         if (err) {
           console.log("Error when updating responses", err);
-          return res.status(400).json({error: 'Error when updating responses'});
+          return res.status(500).json({error: 'Error when updating responses'});
         }
         return res.status(200).end();
       });
     })
     .catch(() => {
       console.log("Could not update auth_user");
-      return res.status(400).json({error: 'Error when updating planId'});
+      return res.status(500).json({error: 'Error when updating planId'});
     });
   })
   .catch((err) => {
     console.log("Could not find plan");
-    return res.status(400).json({error: 'Error when finding plan'});
+    return res.status(500).json({error: 'Error when finding plan'});
   });
 };
 
@@ -467,22 +467,22 @@ export const getUserByEmail = (req, res) => {
           })
           .catch((err) => {
             console.log('Error getting templates from database', err);
-            res.status(400).json({error: 'Error while getting template list'});
+            res.status(500).json({error: 'Error while getting template list'});
           });
         })
         .catch((err) => {
           console.log('Error getting user templates from database', err);
-          res.status(400).json({error: 'Error while getting user template list'});
+          res.status(500).json({error: 'Error while getting user template list'});
         });
       })
       .catch((err) => {
         console.log('Error getting user settings from database', err);
-        res.status(400).json({error: 'Error while getting user settings'});
+        res.status(500).json({error: 'Error while getting user settings'});
       });
     })
     .catch((err) => {
       console.log('Error getting user from database', err);
-      res.status(400).json({error: 'Error while getting user'});
+      res.status(500).json({error: 'Error while getting user'});
     });
 };
 

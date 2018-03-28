@@ -13,7 +13,7 @@ $(".find-user .submit").on('click', function(ev) {
     alert("Please enter an email to search");
     return;
   }
-  getUserByEmail(token, email);
+  getUserByEmail(email);
 });
 
 $(".update").on('click', function(ev) {
@@ -23,19 +23,17 @@ $(".update").on('click', function(ev) {
   }
   var collectedNewData = collectNewData();
   var email = collectedNewData.email;
-  var newEmail = collectedNewData.newEmail;
-  var newNumber = collectedNewData.newNumber;
-  if(newEmail && !isEmailValid(newEmail)) {
+  if(collectedNewData.newEmail && !isEmailValid(collectedNewData.newEmail)) {
     $('.update-user .message').removeClass("success").addClass("error").text("Email address is not valid").show();
     return;
   }
-  if(newNumber && !isPhoneValid(newNumber)) {
+  if(collectedNewData.newNumber && !isPhoneValid(collectedNewData.newNumber)) {
     $('.update-user .message').removeClass("success").addClass("error").text("Phone number is not valid").show();
     return;
   }
   collectedNewData = $.param(collectedNewData, true );
   $('.find-user .message').removeClass("error").text("Updating user data");
-  updateUserData(token, collectedNewData, email);
+  updateUserData(collectedNewData, email);
 });
 
 var collectNewData = function () {
@@ -71,7 +69,7 @@ var collectNewData = function () {
   };
 };
 
-const updateUserData = function (token, newData, email) {
+const updateUserData = function (newData, email) {
   $.ajax({
     url: basePath + 'admin/controls' ,
     type: 'POST',
@@ -84,7 +82,7 @@ const updateUserData = function (token, newData, email) {
       $('.update-user .message').removeClass("error").addClass("success").text("Successfully updated user data").show();
       $('.user-info').hide();
       $('.update-user').hide();
-      getUserByEmail(token, email);
+      getUserByEmail(email);
     },
     error: function(err) {
       console.log("Could not update user data", err);
@@ -95,6 +93,9 @@ const updateUserData = function (token, newData, email) {
       if (err.status === 400) {
         $('.find-user .message').removeClass("success").addClass("error").text("Something went wrong when updating user information. Please check your input fields and try again").show();
         $('html,body').animate({scrollTop:0},0);
+      }
+      if (err.status === 401) {
+        window.location.href = basePath + 'auth/login';
       }
     }
   })
@@ -128,7 +129,7 @@ const showUserTemplates = function (userData) {
   }
 };
 
-const getUserByEmail = function(token, email) {
+const getUserByEmail = function(email) {
   $('.find-user .message').show();
   $.ajax({
     url: basePath + 'admin/user?email=' + email,
