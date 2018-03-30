@@ -4,7 +4,6 @@ var Poll = (function() {
       apiPath = '<%- basePath %>',
       voteLink = '<%- voteLink %>',
       viewType = '<%- viewType %>',
-      logger = environment !== 'prod' ? console.log : function() {},
       activePollLink = '<%- activePollLink %>',
       activePollCheckLink = '<%- activePollCheckLink %>',
       userVoteLink = '<%- userVoteLink %>',
@@ -52,7 +51,7 @@ var Poll = (function() {
   }
 
   function onNewActivePoll(data) {
-    logger('onNewActivePoll', data);
+    console.log('onNewActivePoll', data);
     if(['nextPoll', 'leaderboard', 'CTA', 'dynamic'].indexOf(viewType) === -1 ||
        typeof data.response === 'undefined' ||
        isNaN(Number(data.response))) return;
@@ -65,7 +64,7 @@ var Poll = (function() {
   }
 
   function onPollChange(data) {
-    logger('onPollChange', data);
+    console.log('onPollChange', data);
     data = data.response;
     if(data.delta) {
       parsePartialPollInfo(data.set);
@@ -79,7 +78,7 @@ var Poll = (function() {
   }
 
   function onPollResultsUpdate(data) {
-    logger('onPollResultsUpdate', data);
+    console.log('onPollResultsUpdate', data);
     data = data.response;
     if(data.delta) {
       parsePartialPollResultsInfo(data.set);
