@@ -22,7 +22,7 @@ $(".update").on('click', function(ev) {
     return console.log("no token");
   }
   var collectedNewData = collectNewData();
-  var email = getLatestEmail().email;
+  var email = getLatestEmail();
   if(collectedNewData.newEmail && !isEmailValid(collectedNewData.newEmail)) {
     $('.update-user .message').removeClass("success").addClass("error").text("Email address is not valid").show();
     return;
@@ -69,9 +69,7 @@ const getLatestEmail = function () {
   if (newEmail && email !== newEmail) {
     email = newEmail;
   }
-  return {
-    email: email
-  }
+  return email;
 };
 
 const updateUserData = function (newData, email) {
