@@ -4,49 +4,68 @@ import getPoll from '../../controllers/poll/getPoll';
 import getUserByPollId from '../users/users.controller';
 import PresentationPageLink from '../../models/poll_presentation_link';
 import * as UserHelper from '../../helpers/user';
-import { isActive } from '../../controllers/poll/presentation';
+import { getLinkInfo } from '../../controllers/poll/presentation';
 import hashGen from 'hash.js';
 
 const presentationPageRoot = 'presentation/poll/';
 
 const getPresentationPageByPollId = (pollId, res, options = {}) => {
-  let pollInfo;
+  res.render('presentation/2.0/index', {
+    basePath: process.env.API_ROOT,
+    options: JSON.stringify(options),
+  });
+};
 
-  console.log('linkData', options);
-  getPoll.getCurrentPrevNextPolls(pollId, (data) => {
+export const authenticate = (req, res) => {
+  if (!req.token ||
+      !req.token.id ||
+      !req.params.id ||
+      req.params.id.length !== 64) {
+    return res.status(404).end();
+  }
+
+  if(req.params.id && req.params.id.length === 64) {
+    // Auth by hash
+    getLinkInfo({
+      link: req.params.id
+    }, (err, data) => {
+      if(err) {
+        return res.status(404).end();
+      }
+      //
+    });
+  } else {
+    // Auth by userId
+  }
+};
+
+export const getPollData = (req, res) => {
+  getPoll.getCurrentPrevNextPolls(req.params.id, (data) => {
     if (!data) {
       return res.status(404).end();
     }
     pollInfo = data;
-    getUserByPollId(pollId, (user) => {
-      res.render('presentation/2.0/index', {
-        pollInfo: JSON.stringify(pollInfo),
-        user: JSON.stringify(UserHelper.normalizeUserData(user)),
-        basePath: process.env.API_ROOT,
-        options: JSON.stringify(options),
-      });
-    });
+
   });
 };
 
+export const getUserData = (req, res) => {
+  getUserByPollId(pollId, (user) => {
+    //
+  });
+  // phoneNumber, accountName, logo
+  //user: JSON.stringify(UserHelper.normalizeUserData(user)),
+};
+
 const getPresentationPageByLink = (link, res) => {
-  PresentationPageLink.findOne({
-    where: {
-      link,
-    },
-    attributes: [['pollId', 'selectedPollId'], ['link', 'hash'], 'canStartStopPolls', 'restrictToCurrentPoll', 'expirationDays']
-  })
-  .then((linkData) => {
-    linkData = linkData.dataValues;
-    linkData.link = process.env.API_ROOT + presentationPageRoot + link.link;
-    return isActive(linkData, (err) => {
-      if(err) {
-        return res.status(404).end();
-      }
-      return getPresentationPageByPollId(linkData.selectedPollId, res, linkData);
-    });
-  })
-  .catch(err => res.status(404).end());
+  getLinkInfo({
+    link
+  }, (err, data) => {
+    if(err) {
+      return res.status(404).end();
+    }
+    getPresentationPageByPollId(data.selectedPollId, res, data);
+  });
 };
 
 export const savePresentationPageLink = (req, res) => {
@@ -78,19 +97,13 @@ export const getPresentationPageLink = (req, res) => {
   if (!req.params.id || isNaN(Number(req.params.id))) {
     return res.status(400).json({error: 'Missing poll id'});
   }
-  PresentationPageLink.findOne({
-    where: {
-      pollId: req.params.id,
-    },
-    attributes: [['pollId', 'selectedPollId'], ['link', 'hash'], 'canStartStopPolls', 'restrictToCurrentPoll', 'expirationDays']
-  })
-  .then((data) => {
-    data = data.dataValues;
-    data.link = process.env.API_ROOT + presentationPageRoot + link.link;
+  getLinkInfo({
+    pollId: req.params.id
+  }, (err, data) => {
+    if(err) {
+      return res.json({});
+    }
     res.json(data);
-  })
-  .catch((err) => {
-    res.json({});
   });
 };
 

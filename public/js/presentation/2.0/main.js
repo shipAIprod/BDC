@@ -29,78 +29,12 @@
   }
 */
 
-var Events = (function(accountName, pollId) {
+var PollUI = (function($) {
   'use strict';
-  var pollEventsManager = new EventManager('poll');
-
-  var callbacks = {
-    newActive: [],
-    change: [],
-    results: [],
-  };
-
-  // DbC -> eventCallbacks: [{name: '...', callback: function() {...}}]
-  function register(eventCallbacks) {
-    for (var i = 0; i < eventCallbacks.length; ++i) {
-      if (!callbacks[eventCallbacks[i].name]) continue;
-      callbacks[eventCallbacks[i].name].push(eventCallbacks[i].callback);
-    }
-  }
-
-  function onEvent(eventName, data) {
-    for (var i = 0; i < callbacks.eventName.length; ++i) {
-      callbacks.eventName[i](data);
-    }
-  }
-
-  function initialize() {
-    if (!pollEventsManager) return;
-
-    var supportedEvents = [];
-    for (var eventName in callbacks) {
-      if (!callbacks.hasOwnProperty(eventName)) continue;
-      supportedEvents.push({
-        name: eventName,
-        callback: function(data) {
-          onEvent(eventName, data);
-        }
-      });
-    }
-    pollEventsManager.filter([accountName, pollId]);
-    pollEventsManager.listen(supportedEvents);
-  }
-
-  return {
-    init: initialize,
-    register: register
-  };
-})(accountName, pollId);
-
-var Poll = (function($, pollInfo, eventM) {
-  'use strict';
-  var Controller = new PollController(pollInfo);
-  var callbacks = {
-    newActive: [],
-    change: [],
-    results: [],
-  };
 
   function initialize() {
     setupListeners();
     setupPollLinks();
-    eventM.register([{
-        name: 'newActive',
-        callback: Controller.onPollNew
-      },
-      {
-        name: 'change',
-        callback: Controller.onPollUpdate
-      },
-      {
-        name: 'results',
-        callback: Controller.onPollResults
-      }
-    ]);
   }
 
   function setupPollLinks() {
@@ -121,23 +55,7 @@ var Poll = (function($, pollInfo, eventM) {
     });
   }
 
-  /*
-  * DbC
-  * eventCallbacks:
-  * [{name: '...', callback: function() {...}},...]
-  */
-  function register(eventCallbacks) {
-    for (var i = 0; i < eventCallbacks.length; ++i) {
-      if (!callbacks[eventCallbacks[i].name]) continue;
-      callbacks[eventCallbacks[i].name].push(eventCallbacks[i].callback);
-    }
-  }
-
-  return {
-    init: initialize,
-    register: register
-  };
-})(jQuery, pollInfo, Events);
+})(jQuery);
 
 var Charts = (function($, pollM, pollInfo, highCharts) {
   'use strict';
@@ -307,8 +225,6 @@ var Instructions = (function() {
     init: initialize
   };
 })();
-
-Events.init();
 
 // -----------------
 

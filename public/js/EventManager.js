@@ -8,7 +8,7 @@ function EventManager(resourceType) {
   this.ready = false;
   this.registered = false;
   this.events = [];
-  this.instances = [];
+  this.activeInstances = [];
   this.pendingOperations = [];
 
   this._watchConnection();
@@ -32,15 +32,24 @@ EventManager.prototype._watchConnection = function() {
   });
 };
 
-EventManager.prototype.filter = function(instances) {
+EventManager.prototype.addFilters = function(instances) {
   if (!instances || !Array.isArray(instances)) {
     throw new Error('Missing instances');
   }
   if (!this.ready) {
-    return this._pendingOperation('filter', instances);
+    return this._pendingOperation('addFilters', instances);
   }
-  this.instances = instances;
-  this._register();
+  this._register(instances);
+};
+
+EventManager.prototype.removeFilters = function(instances) {
+  if (!instances || !Array.isArray(instances)) {
+    throw new Error('Missing instances');
+  }
+  if (!this.ready) {
+    return this._pendingOperation('removeFilters', instances);
+  }
+  this._register(instances, true);
 };
 
 EventManager.prototype.listen = function(events) {
@@ -60,9 +69,22 @@ EventManager.prototype.listen = function(events) {
   }
 };
 
-EventManager.prototype._register = function() {
-  if(!this.instances.length) return;
-  this.client.emit('register', this.instances);
+EventManager.prototype._register = function(instances, remove) {
+  if(!instances.length) return;
+  if(remove) {
+    this.client.emit('deregister', instances);
+    for(var i = 0; i < instances.length; ++i) {
+      for(var j = 0; j < this.activeInstances.length; ++j) {
+        if(instances[i] === this.activeInstances[j]) {
+          this.activeInstances.splice(j, 1);
+          break;
+        }
+      }
+    }
+  } else {
+    this.client.emit('register', instances);
+    this.activeInstances = this.activeInstances.concat(instances);
+  }
   this.registered = true;
 };
 

@@ -2,7 +2,7 @@ import Poll from '../../models/poll';
 import PresentationPageLink from '../../models/poll_presentation_link';
 
 Date.prototype.addDays = function(days) {
-  let dat = new Date(this.valueOf());
+  const dat = new Date(this.valueOf());
   dat.setDate(dat.getDate() + days);
   return dat;
 };
@@ -28,6 +28,24 @@ export const getUserIdByLink = (link, cb) => {
         return cb(true);
       }
       return cb(false, linkData.poll.userId);
+    });
+  })
+  .catch(err => cb(err));
+};
+
+export const getLinkInfo = (where, cb) => {
+  PresentationPageLink.findOne({
+    where,
+    attributes: [['pollId', 'selectedPollId'], ['link', 'hash'], 'canStartStopPolls', 'restrictToCurrentPoll', 'expirationDays'],
+  })
+  .then((linkData) => {
+    linkData = linkData.dataValues;
+    linkData.link = process.env.API_ROOT + presentationPageRoot + link.link;
+    return isActive(linkData, (err) => {
+      if (err) {
+        return cb(true);
+      }
+      return cb(null, linkData);
     });
   })
   .catch(err => cb(err));
