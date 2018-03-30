@@ -1,0 +1,12 @@
+import express from 'express';
+
+import * as controller from './admin';
+
+const router = express.Router();
+
+router.get('/search', controller.getSearchPage);
+router.use(controller.isAdmin);
+router.get('/user', controller.getUserByEmail);
+router.post('/controls', controller.updateUserData());
+
+module.exports = router;
