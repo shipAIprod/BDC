@@ -22,7 +22,7 @@ $(".update").on('click', function(ev) {
     return console.log("no token");
   }
   var collectedNewData = collectNewData();
-  var email = collectedNewData.email;
+  var email = getLatestEmail().email;
   if(collectedNewData.newEmail && !isEmailValid(collectedNewData.newEmail)) {
     $('.update-user .message').removeClass("success").addClass("error").text("Email address is not valid").show();
     return;
@@ -42,11 +42,6 @@ var collectNewData = function () {
   }).get();
   var newExpiryDate = $('#change-date').val() || false;
   var newPlan = $('#change-plan option:selected').val();
-  var email = userInfo.user.email;
-  var newEmail = $('#change-email').val().trim().toLowerCase();
-  if (newEmail && email !== newEmail) {
-    email = newEmail;
-  }
   if (newExpiryDate) {
     newExpiryDate = new Date(newExpiryDate);
   }
@@ -54,9 +49,8 @@ var collectNewData = function () {
     newPlan = null;
   }
   return {
-    email: email,
     userId: userId,
-    newEmail: newEmail,
+    newEmail: $('#change-email').val().trim().toLowerCase(),
     newName: $('#acc-name').val().trim(),
     newLogo: $('#new-logo').val().trim(),
     newResponses: $('#responses').val().trim(),
@@ -67,6 +61,17 @@ var collectNewData = function () {
     newPlan: newPlan,
     newTemplates: newTemplates
   };
+};
+
+const getLatestEmail = function () {
+  var email = userInfo.user.email.toLowerCase();
+  var newEmail = $('#change-email').val().trim().toLowerCase();
+  if (newEmail && email !== newEmail) {
+    email = newEmail;
+  }
+  return {
+    email: email
+  }
 };
 
 const updateUserData = function (newData, email) {
