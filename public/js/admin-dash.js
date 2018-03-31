@@ -23,7 +23,7 @@ $(".update").on('click', function(ev) {
     return;
   }
   $('.find-user .message').hide();
-  $('.update-user .message').removeClass("error").removeClass("success").text("Updating user data").show();
+  $('.update-user .message').removeClass("error success").text("Updating user data").show();
   var collectedNewData = collectNewData();
   var email = getLatestEmail();
   if(collectedNewData.newEmail && !isEmailValid(collectedNewData.newEmail)) {
