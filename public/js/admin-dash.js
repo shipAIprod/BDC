@@ -94,12 +94,12 @@ const updateUserData = function (newData, email) {
       if (err.status === 409) {
         $('.find-user .message').removeClass("success").addClass("error").text("Account name or email already taken").show();
         $('html, body').animate({scrollTop:0},0);
-      } else if (err.status === 400 || err.status === 500) {
-        $('.find-user .message').removeClass("success").addClass("error").text("Something went wrong when updating user information. Please check your input fields and try again").show();
-        $('html,body').animate({scrollTop:0},0);
+        return;
       } else if (err.status === 401) {
         window.location.href = redirectPath;
       }
+      $('.find-user .message').removeClass("success").addClass("error").text("Something went wrong when updating user information. Please check your input fields and try again").show();
+      $('html,body').animate({scrollTop:0},0);
       $('.update-user .message').hide();
     }
   })
