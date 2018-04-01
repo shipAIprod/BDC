@@ -97,7 +97,7 @@ const updateUserData = function (newData, email) {
       if (err.status === 409) {
         message = "Account name or email already taken";
       } else {
-        message = "Something went wrong when updating user information. Please check your input fields and try again"
+        message = "Something went wrong when updating user information. Please check your input fields and try again";
       }
       console.log("Could not update user data", err);
       showErrorMessage(message);
