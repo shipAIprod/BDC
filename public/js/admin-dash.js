@@ -6,7 +6,7 @@ $(".find-user .submit").on('click', function(ev) {
   $('.find-user .message').removeClass("error").text("Waiting for Data...");
   const email = $(".find-user .email").val().trim().toLowerCase();
   if (!token) {
-    window.location.href = basePath + 'auth/login';
+    window.location.href = redirectPath;
     return;
   }
   if (!email) {
@@ -19,8 +19,11 @@ $(".find-user .submit").on('click', function(ev) {
 $(".update").on('click', function(ev) {
   ev.preventDefault();
   if(!token) {
-    return console.log("no token");
+    window.location.href = redirectPath;
+    return;
   }
+  $('.find-user .message').hide();
+  $('.update-user .message').removeClass("error success").text("Updating user data").show();
   var collectedNewData = collectNewData();
   var email = getLatestEmail();
   if(collectedNewData.newEmail && !isEmailValid(collectedNewData.newEmail)) {
@@ -32,7 +35,6 @@ $(".update").on('click', function(ev) {
     return;
   }
   collectedNewData = $.param(collectedNewData, true );
-  $('.find-user .message').removeClass("error").text("Updating user data");
   updateUserData(collectedNewData, email);
 });
 
@@ -88,21 +90,26 @@ const updateUserData = function (newData, email) {
       getUserByEmail(email);
     },
     error: function(err) {
-      console.log("Could not update user data", err);
-      if (err.status === 409) {
-        $('.find-user .message').removeClass("success").addClass("error").text("Account name already taken").show();
-        $('html, body').animate({scrollTop:0},0);
-      }
-      if (err.status === 400) {
-        $('.find-user .message').removeClass("success").addClass("error").text("Something went wrong when updating user information. Please check your input fields and try again").show();
-        $('html,body').animate({scrollTop:0},0);
-      }
       if (err.status === 401) {
-        window.location.href = basePath + 'auth/login';
+        window.location.href = redirectPath;
       }
+      var message = "";
+      if (err.status === 409) {
+        message = "Account name or email already taken";
+      } else {
+        message = "Something went wrong when updating user information. Please check your input fields and try again";
+      }
+      console.log("Could not update user data", err);
+      showErrorMessage(message);
     }
   })
 };
+
+const showErrorMessage = function (message) {
+  $('.find-user .message').removeClass("success").addClass("error").text(message).show();
+  $('html,body').animate({scrollTop:0},0);
+  $('.update-user .message').hide();
+}
 
 const isPhoneValid = function (number) {
   const pattern = /^\d+$/;
@@ -141,14 +148,18 @@ const getUserByEmail = function(email) {
       'Authorization': 'Bearer ' + token
     },
     success: function(data) {
+      $('.find-user .message').hide();
       console.log(data);
       fillUserData(data.userData);
-      $('.find-user .message').hide();
     },
     error: function (err) {
-      $('.user-info').hide();
-      $('.find-user .message').addClass("error").text("Something went wrong. Please reload the page and try again.");
-      alert("User not found");
+      if (err.status === 401) {
+        window.location.href = redirectPath;
+      } else {
+        $('.user-info').hide();
+        $('.find-user .message').addClass("error").text("Something went wrong. Please reload the page and try again.");
+        alert("User not found");
+      }
     }
   });
 };
