@@ -33,6 +33,22 @@ export const getUserIdByLink = (link, cb) => {
   .catch(err => cb(err));
 };
 
+export const upsertPresentationPageLink = ({id, canStartStopPolls, restrictToCurrentPoll, expirationDays, link}, cb) => {
+  PresentationPageLink.upsert({
+    pollId: id,
+    canStartStopPolls: canStartStopPolls,
+    restrictToCurrentPoll: restrictToCurrentPoll,
+    expirationDays: expirationDays,
+    link: link,
+  })
+  .then((data) => {
+    cb(null);
+  })
+  .catch((err) => {
+    cb(err);
+  });
+};
+
 export const getLinkInfo = (where, cb) => {
   PresentationPageLink.findOne({
     where,

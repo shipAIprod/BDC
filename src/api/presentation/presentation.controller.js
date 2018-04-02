@@ -3,7 +3,7 @@ import active from '../poll/active';
 import getPoll from '../../controllers/poll/getPoll';
 import * as UserController from '../users/users.controller';
 import PresentationPageLink from '../../models/poll_presentation_link';
-import { getLinkInfo } from '../../controllers/poll/presentation';
+import { getLinkInfo, upsertPresentationPageLink } from '../../controllers/poll/presentation';
 import hashGen from 'hash.js';
 import model from '../../controllers/model/template';
 
@@ -197,18 +197,12 @@ export const savePresentationPageLink = (req, res) => {
   }
   req.body.link = hashGen.sha256().update(`${req.body.id}${new Date().getTime()}`).digest('hex');
 
-  PresentationPageLink.upsert({
-    pollId: req.body.id,
-    canStartStopPolls: req.body.canStartStopPolls,
-    restrictToCurrentPoll: req.body.restrictToCurrentPoll,
-    expirationDays: req.body.expirationDays,
-    link: req.body.link,
-  })
-  .then((data) => {
-    res.status(200).end();
-  })
-  .catch((err) => {
-    res.status(400).end();
+  upsertPresentationPageLink(req.body, (err) => {
+    let status = 200;
+    if(err) {
+      status = 400;
+    }
+    res.status(status).end();
   });
 };
 

@@ -31,7 +31,7 @@
 
 // -----------------
 
-var Controller = (function($, UserS, PollUI, PollS) {
+var Controller = (function($, UserS, PollS, PollUI, UserUI) {
   'use strict';
 
   function initialize() {
@@ -41,47 +41,13 @@ var Controller = (function($, UserS, PollUI, PollS) {
 
     setupListeners();
     introCountDown();
-    UserS.init(function(userInfo) {
+    UserS.init(function(err) {
+      if(err) {
+        // TODO: Let user know
+      }
       PollUI.init();
+      UserUI.init();
       PollS.init(UserS.accountName());
-      PollS.register([
-        {
-          name: 'change',
-          callback: function(data) {
-            console.log('PollS change', data);
-          }
-        },
-        {
-          name: 'change',
-          callback: function(data) {
-            console.log('PollS change', data);
-          }
-        },
-        {
-          name: 'newActive',
-          callback: function(data) {
-            console.log('PollS newActive', data);
-          }
-        },
-        {
-          name: 'newActive',
-          callback: function(data) {
-            console.log('PollS newActive', data);
-          }
-        },
-        {
-          name: 'results',
-          callback: function(data) {
-            console.log('PollS results', data);
-          }
-        },
-        {
-          name: 'results',
-          callback: function(data) {
-            console.log('PollS results', data);
-          }
-        },
-      ]);
     });
   }
 
@@ -199,4 +165,4 @@ var Controller = (function($, UserS, PollUI, PollS) {
   }
 
   initialize();
-})(jQuery, UserStore, PollUI, PollStore);
+})(jQuery, UserStore, PollStore, PollUI, UserUI);

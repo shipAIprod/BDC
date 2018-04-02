@@ -17,7 +17,7 @@ var UserStore = (function($, links, request) {
         console.log('initialize done', data);
         phoneNumber = data.phoneNumber;
         accountName = data.accountName;
-        logo = data.logo;
+        logo = data.logo || '';
       }
       cb(!ready);
     });

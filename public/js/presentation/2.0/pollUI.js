@@ -3,6 +3,14 @@ var PollUI = (function($, PollS) {
 
   function initialize() {
     setupListeners();
+    PollS.register([{
+      name: 'change',
+      callback: onPollUpdate
+    },
+    {
+      name: 'newActive',
+      callback: onPollNew
+    }]);
   }
 
   function setupListeners() {
@@ -27,7 +35,17 @@ var PollUI = (function($, PollS) {
     });
   }
 
+  function onPollUpdate() {
+    //PollS.getQuestionText();
+  }
+
+  function onPollNew() {
+    //PollS.getQuestionText();
+  }
+
   return {
-    init: initialize
+    init: initialize,
+    onPollUpdate: onPollUpdate,
+    onPollNew: onPollNew
   };
 })(jQuery, PollStore);
