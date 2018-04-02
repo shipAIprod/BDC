@@ -166,6 +166,8 @@ const getUserByEmail = function(email) {
 };
 
 const fillUserData = function (userData) {
+  $(".update-user").find('input').val('');
+  $('#payment-reset').val(0);
   userId = userData.user.id;
   planId = userData.user.plan.id;
   userInfo = userData;
