@@ -1,0 +1,180 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head'); %>
+  <link rel="stylesheet" href="//fonts.googleapis.com/css?family=Lato:400,700">
+  <link rel="stylesheet" href="static/css/style-yesno-telemundo.css?v=2">
+</head>
+
+<body class="basic-story-link <%- embedClass %>">
+  <% var containerIds = ['GTM-PW4D72M'];
+  for (var i in containerIds) { %>
+    <noscript>
+      <iframe src="https://www.googletagmanager.com/ns.html?id=<%= containerIds[i] %>" height="0" width="0" style="display:none;visibility:hidden">
+      </iframe>
+    </noscript>
+    <% } %>
+      <!-- Preloader -->
+      <div class="preloader">
+        <div class="circle">
+          <canvas class="line" width="560" height="560"></canvas>
+          <div class="head">
+            <p class="show">POLL</p>
+            <h2></h2>
+            <div class="loadmsg">
+              <p class="percent"><span>0</span>%</p>
+              <p class="loading">LOADING</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- End Preloader -->
+      <a href="#" class="btn btn-back btn-backtostart"><i class="icon-arrow"></i>BACK</a>
+      <!-- Poll -->
+      <section class="poll poll--multiple">
+        <!-- Bg image Cd1WZE8IsuWWP59fFklMZZX0rOfREq  -->
+        <div class="bg" style="background-image: url(//static.excitem.com/b2CPYVgXAdZvDYsGtUbtWQa1rrbwcg.jpg)"></div>
+        <!-- Main Content -->
+        <section class="main-content">
+          <div class="play-user-name">
+            <p></p>
+          </div>
+          <!-- Branding -->
+          <div class="branding">
+            <img class="logo-encuesta" src="static/img/logo-encuesta47.png" alt="Enquesta">
+          </div>
+          <!-- Question -->
+          <div class="question">
+            <h3 class="question-text"></h3>
+          </div>
+          <!-- Content -->
+          <div class="content">
+            <!-- Voting Box -->
+            <div class="vote-box">
+              <div class="votes voting-options"></div>
+            </div>
+            <div id="captcha">
+              <div class="g-recaptcha" data-sitekey="6LeufvoSAAAAABheTXwluH_54kHRsitYj1CJpH_h" data-theme="dark"></div>
+            </div>
+            <!-- End Voting Box -->
+          </div>
+          <!-- End Content -->
+          <!-- Footer -->
+          <div class="footer" data-iframe-height="1">
+            <div class="footer-results">
+              <a href="#" class="btn btn-outline btn-results btn-block btn-withendicon">Ver resultados <i class="icon-arrow"></i></a>
+            </div>
+            <div class="footer-logo">
+              <img src="static/img/logo-t47-small.png" alt="T47">
+            </div>
+            <div class="footer-logo-corner">
+            </div>
+            <div class="footer-powered">
+              <p>Powered by</p>
+              <img src="static/img/logo-excitem-white.png" alt="Excitem">
+            </div>
+          </div>
+          <!-- End Footer -->
+        </section>
+        <!-- End Main Content -->
+        <!-- Chart Overlay -->
+        <div class="overlay results-section">
+          <div class="play-user-name">
+            <p></p>
+          </div>
+          <div class="body">
+            <div class="results">
+              <ul class="list-unstyled list-resultbars list-resultbars-noimg result-options">
+              </ul>
+            </div>
+          </div>
+        </div>
+        <!-- End Chart Overlay -->
+      </section>
+      <!-- End Poll -->
+      <div class="templates">
+        <div class="vote poll-item custom-fuse">
+          <a href="#">
+            <img class="vote-item-bg" src="static/img/btn-bg.png" alt="">
+            <div class="vote-name">
+              <p></p>
+            </div>
+          </a>
+          <input type="hidden" class="label">
+        </div>
+        <div class="result-item">
+          <p class="name"></p>
+          <div class="barbg">
+            <div class="bar" data-perc="0">
+              <p class="perc">0%</p>
+            </div>
+          </div>
+        </div>
+        <%- include('play/static/storyLink'); %>
+      </div>
+      <%- include('play/common'); %>
+        <script type="text/javascript">
+        (function($) {
+          var items = new Array(),
+            current = 0;
+
+          /* Callbacks */
+          var OnStep = function(Percent) {};
+          var OnComplete = function() {};
+
+          // Get all images from css and <img> tag
+          var getImages = function(element) {
+            $(element).find('*:not(script)').each(function() {
+              var url = "";
+
+              if ($(this).css('background-image').indexOf('none') == -1 && $(this).css('background-image').indexOf('-gradient') == -1) {
+                url = $(this).css('background-image');
+                if (url.indexOf('url') != -1) {
+                  var temp = url.match(/url\((.*?)\)/);
+                  url = temp[1].replace(/\"/g, '');
+                }
+              } else if ($(this).get(0).nodeName.toLowerCase() == 'img' && typeof($(this).attr('src')) != 'undefined') {
+                url = $(this).attr('src');
+              }
+
+              if (url.length > 0) {
+                items.push(url);
+              }
+            });
+          };
+
+          var loadComplete = function() {
+            current++;
+
+            OnStep(Math.round((current / items.length) * 100));
+
+            if (current == items.length) {
+              OnComplete();
+            }
+          };
+
+          var loadImg = function(url) {
+            $(new Image()).load(loadComplete).error(loadComplete).attr('src', url);
+          };
+
+          $.fn.DEPreLoad = function(options) {
+            return this.each(function() {
+              /* Set Callbacks */
+              if (typeof(options.OnStep) !== "undefined") OnStep = options.OnStep;
+              if (typeof(options.OnComplete) !== "undefined") OnComplete = options.OnComplete;
+
+              getImages(this);
+
+              for (var i = 0; i < items.length; i++) {
+                loadImg(items[i]);
+              }
+            });
+          };
+
+        })(jQuery);
+
+        </script>
+</body>
+
+</html>
