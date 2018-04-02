@@ -42,11 +42,12 @@ var collectNewData = function () {
   var newTemplates = $('.checkbox input:checked').map(function () {
     return this.value;
   }).get();
+  var newActivateDate = false;
   var newExpiryDate = $('#change-date').val() || false;
-  var newPlan = $('#change-plan option:selected').val();
   if (newExpiryDate) {
-    newExpiryDate = new Date(newExpiryDate);
+    newActivateDate = new Date(new Date(newExpiryDate).getTime() - 30 * 24 * 60 * 60 * 1000).toUTCString();
   }
+  var newPlan = $('#change-plan option:selected').val();
   if (Number(newPlan) === Number(planId)) {
     newPlan = null;
   }
@@ -58,7 +59,7 @@ var collectNewData = function () {
     newResponses: $('#responses').val().trim(),
     newNumber: $('#new-number').val().trim(),
     phoneSID: $('#phonesid').val().trim(),
-    newExpiryDate: newExpiryDate,
+    newActivateDate: newActivateDate,
     resetPaymentData: $('#payment-reset option:selected').val(),
     newPlan: newPlan,
     newTemplates: newTemplates
@@ -174,7 +175,7 @@ const fillUserData = function (userData) {
   $('.current-name').text(userData.user.accountName);
   $('.current-phone-number').text(userData.user.phoneNumber);
   $('.current-plan').text("ID: " + userData.user.plan.id + ", Price: $" + userData.user.plan.price + ", Name: " + userData.user.plan.name);
-  $('.current-responses').text("Plan Limit: " + userData.responses.userResponses.planLimit + ", Spent Responses: " + userData.responses.userResponses.responseCount);
+  $('.current-responses').text("Plan Limit: " + userData.responses.userResponses.planLimit + ", Available: " + (Number(userData.responses.userResponses.planLimit) - Number(userData.responses.userResponses.responseCount)) + ", Spent: " + userData.responses.userResponses.responseCount);
   $('.current-logo').text(userData.user.logo);
   $('.creation-date').text(createdDate);
   $('.expiry-date').text(expireDate);
