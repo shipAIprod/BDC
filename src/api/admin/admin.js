@@ -12,7 +12,8 @@ import Template from '../../models/template';
 
 export const getSearchPage = (req, res) => {
   res.render('admin-dashboard/userSearch', {
-    basePath: process.env.API_ROOT
+    basePath: process.env.API_ROOT,
+    redirectPath: process.env.SERVER_ORIGIN
   });
 };
 
@@ -291,29 +292,43 @@ const updateEmail = function (req, res, next) {
     ReturnValues: "UPDATED_NEW"
   };
 
-  User.update(
-    {
+  User.count({
+    where: {
       email: newEmail
-    },
-    {
-      where: {
-        userId: req.body.userId
-      }
     }
-  )
-  .then(() => {
-    console.log("Updated email in auth_user");
-    connection.update(params, (err, data) => {
-      if (err) {
-        console.log("Error when updating email", err);
-        return res.status(500).json({error: 'Error when updating email'});
+  })
+  .then((userCount) => {
+    if(userCount) {
+      return res.status(409).json({error: 'Email is already taken'});
+    }
+    User.update(
+      {
+        email: newEmail
+      },
+      {
+        where: {
+          userId: req.body.userId
+        }
       }
-      next();
+    )
+    .then(() => {
+      console.log("Updated email in auth_user");
+      connection.update(params, (err, data) => {
+        if (err) {
+          console.log("Error when updating email", err);
+          return res.status(500).json({error: 'Error when updating email'});
+        }
+        next();
+      });
+    })
+    .catch(() => {
+      console.log("Could not update auth_user");
+      return res.status(500).json({error: 'Error when updating email'});
     });
   })
-  .catch(() => {
-    console.log("Could not update auth_user");
-    return res.status(500).json({error: 'Error when updating email'});
+  .catch((err) => {
+    console.log("Couldn't update email", err);
+    return res.status(500).json({error: 'Error while updating email'});
   });
 };
 
