@@ -205,83 +205,83 @@ const getPollQuestionByPollId = (pollId, cb) => {
     });
 };
 
-const getPollByPollId = (pollId, clb) => {
-
+const getPollByPollId = (pollId, clb, getLogo = true) => {
   Poll.findOne({
-      where: { id: pollId, isDeleted: 0 },
-      include: [
-        { model: PollQuestion, include: PollOption },
-        PollSettings,
-      ]
-    })
-    .then((poll) => {
-      User.findOne({
-          where: {
-            userId: poll.userId
-          },
-          attributes: ['logo']
-        })
-        .then((user) => {
-          if (user.logo) {
-            poll.dataValues.userLogo = user.logo;
-          }
-          clb(false, poll);
-        })
-        .catch((err) => {
-          clb(err);
-        });
-    })
-    .catch((err) => {
-      clb(err);
-    });
+    where: { id: pollId, isDeleted: 0 },
+    include: [
+      { model: PollQuestion, include: PollOption },
+      PollSettings,
+    ]
+  })
+  .then((poll) => {
+    if(getLogo) {
+      getUserLogo(poll.userId, (logo) => {
+        if (logo) {
+          poll.dataValues.userLogo = logo;
+        }
+        clb(null, poll);
+      });
+    } else {
+      clb(null, poll);
+    }
+  })
+  .catch((err) => {
+    clb(err);
+  });
 };
 
-const getCurrentPrevNextPolls = (pollId, clb) => {
-  const data = {};
+const getUserLogo = (userId, cb) => {
+  User.findOne({
+    where: {
+      userId
+    },
+    attributes: ['logo']
+  })
+  .then((user) => {
+    cb(null, user.logo);
+  })
+  .catch((err) => {
+    cb(err);
+  });
+};
 
-  function checkAllDataReceived() {
-    return typeof data.prev !== 'undefined' && typeof data.next !== 'undefined';
-  }
-
-  getPollByPollId(pollId, (err, poll) => {
-    if (!poll) {
-      clb(null);
-      return;
+const getAdjacentPollByPollId = (pollId, cb, next = true) => {
+  getPollOwner(pollId, (err, userId) => {
+    if(err || !userId) {
+      return cb(err || true);
     }
-    data.current = poll.dataValues;
+    let queryCondition = {
+      $gt: pollId
+    };
+    let orderCondition = [
+      ['id', 'ASC']
+    ];
+
+    if(!next) {
+      queryCondition = {
+        $lt: pollId
+      };
+      orderCondition[0][1] = 'DESC';
+    }
+    console.log('test', orderCondition);
     Poll.findOne({
-        where: {
-          id: {
-            $lt: pollId
-          },
-          isDeleted: 0,
-          userId: poll.userId,
-          type: 'poll'
-        },
-        order: [
-          ['id', 'DESC']
-        ],
-        include: [PollQuestion]
-      })
-      .then((prevPoll) => {
-        data.prev = prevPoll && prevPoll.dataValues;
-        checkAllDataReceived() && clb(data);
-      });
-    Poll.findOne({
-        where: {
-          id: {
-            $gt: pollId
-          },
-          isDeleted: 0,
-          userId: poll.userId,
-          type: 'poll'
-        },
-        include: [PollQuestion]
-      })
-      .then((nextPoll) => {
-        data.next = nextPoll && nextPoll.dataValues;
-        checkAllDataReceived() && clb(data);
-      });
+      where: {
+        id: queryCondition,
+        isDeleted: 0,
+        userId,
+        type: 'poll'
+      },
+      order: orderCondition
+    })
+    .then((pollData) => {
+      if(!pollData || !pollData.id) {
+        return cb(null, null);
+      }
+      cb(null, pollData.id);
+    })
+    .catch((err) => {
+      cb(err);
+    });
   });
 };
 
@@ -299,6 +299,22 @@ const getPollOwner = (pollId, clb) => {
     .catch((err) => {
       clb(err);
     });
+};
+
+const havePollAccess = (pollId, userId, cb) => {
+  Poll.count({
+    where: {
+      id: pollId,
+      userId,
+      isDeleted: 0
+    }
+  })
+  .then((count) => {
+    cb(null, count);
+  })
+  .catch((err) => {
+    cb(err);
+  });
 };
 
 const getActiveInfoByUserId = (userId, cb) => {
@@ -334,7 +350,8 @@ export default {
   getPollOptionsByQuestionId,
   getActivePollByAccount,
   getActivePollIdByAccount,
-  getCurrentPrevNextPolls,
   getPollOwner,
-  getActiveInfoByUserId
+  getAdjacentPollByPollId,
+  getActiveInfoByUserId,
+  havePollAccess
 };

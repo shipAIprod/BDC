@@ -33,16 +33,16 @@ export function me(req, res) {
 
 export function userInfo(userId, cb) {
   User.findOne({
-    where: {
-      id: userId,
-    },
-    include: [
-      Plan,
-      Group
-    ],
-  })
-  .then(user => cb(null, user))
-  .catch(err => cb(err));
+      where: {
+        id: userId,
+      },
+      include: [
+        Plan,
+        Group
+      ],
+    })
+    .then(user => cb(null, user))
+    .catch(err => cb(err));
 }
 
 /**
@@ -55,7 +55,7 @@ export function userInfo(userId, cb) {
 export function create(req, res, next) {
   const registrationData = {};
   /* Check password */
-  if (!req.body.password || typeof req.body.password !=='string' || req.body.password.length < maxPasswordCharCount) {
+  if (!req.body.password || typeof req.body.password !== 'string' || req.body.password.length < maxPasswordCharCount) {
     const message = `The password length should be at least ${maxPasswordCharCount} characters`;
     return next(new BadRequestError(message));
   }
@@ -105,10 +105,10 @@ export function create(req, res, next) {
 
 export function getUserTemplates(req, res) {
   return UserTemplate.findAll({
-    where: {
-      userId: req.user.id,
-    },
-  })
+      where: {
+        userId: req.user.id,
+      },
+    })
     .then((templates) => {
       const templateIds = [];
 
@@ -116,13 +116,13 @@ export function getUserTemplates(req, res) {
         templateIds.push(template.templateId);
       }
       Template.findAll({
-        where: {
-          templateId: {
-            $in: templateIds,
+          where: {
+            templateId: {
+              $in: templateIds,
+            },
+            type: 'play',
           },
-          type: 'play',
-        },
-      })
+        })
         .then((templatesData) => {
           let count = 0;
           for (const templateData of templatesData) {
@@ -158,46 +158,46 @@ export function getUserWidgetBackgrounds(req, res) {
 
 function getGroupBackgrounds(userId, cb) {
   Asset.findAll({
-    where: {
-      type: 'background',
-    },
-    include: [{
-      model: GroupAsset,
+      where: {
+        type: 'background',
+      },
       include: [{
-        model: Group,
+        model: GroupAsset,
         include: [{
-          model: UserGroup,
-          where: {
-            userId,
-          },
+          model: Group,
+          include: [{
+            model: UserGroup,
+            where: {
+              userId,
+            },
+          }],
         }],
       }],
-    }],
-  })
+    })
     .then(cb);
 }
 
 export function isUserTemplate(userId, templateId, cb) {
   UserTemplate.findOne({
-    where: {
-      userId,
-      templateId,
-    },
-    include: {
-      model: Template,
-      attributes: ['title'],
-    },
-  })
-  .then((data) => {
-    if(!data || !data.templates ||
-       !data.templates.length || !data.templates[0].title) {
-      return cb(true);
-    }
-    cb(null, data.templates[0].title);
-  })
-  .catch((err) => {
-    cb(err);
-  });
+      where: {
+        userId,
+        templateId,
+      },
+      include: {
+        model: Template,
+        attributes: ['title'],
+      },
+    })
+    .then((data) => {
+      if (!data || !data.templates ||
+        !data.templates.length || !data.templates[0].title) {
+        return cb(true);
+      }
+      cb(null, data.templates[0].title);
+    })
+    .catch((err) => {
+      cb(err);
+    });
 }
 
 export function findUserByEmail(req, res, next) {
@@ -251,18 +251,38 @@ export function isFreeAccount(req, res) {
   });
 }
 
-export function getUserByAccountName(accountName, clb) {
+export function getUserByAccountName(accountName, cb) {
   User.findOne({ where: { accountName } })
-    .then(user => clb(null, user))
-    .catch(error => clb(error));
+    .then(user => cb(null, user))
+    .catch(error => cb(error));
 }
 
-const getUserByPollId = (pollId, clb) => {
-  Poll.findOne({ where: { id: pollId } })
-    .then((poll) => {
-      User.findOne({ where: { userId: poll.userId } })
-        .then(user => clb(user));
-    });
+export const getUserByPollId = (pollId, cb) => {
+  Poll.findOne({
+    where: {
+      id: pollId
+    }
+  })
+  .then((poll) => {
+    User.findOne({
+      where: {
+        userId: poll.userId
+      },
+      attributes: ['accountName', 'phoneNumber', 'logo']
+    })
+    .then(user => cb(user));
+  });
+};
+
+export const getBasicUserInfoByUserId = (userId, cb) => {
+  User.findOne({
+    where: {
+      userId
+    },
+    attributes: ['accountName', 'phoneNumber', 'logo']
+  })
+  .then(user => cb(null, user))
+  .catch(error => cb(error));
 };
 
 export function getUserSettings(req, res) {
@@ -294,5 +314,3 @@ export function getUserTransactions(req, res) {
     }
   });
 }
-
-export default getUserByPollId;

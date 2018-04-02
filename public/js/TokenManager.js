@@ -1,24 +1,22 @@
-var TokenManager = (function(storage, urlData) {
+var TokenManager = (function(storage, embedId) {
   'use strict';
 
-  function TokenManager(args) {
-    if (!(this instanceof TokenManager)) {
-      return new TokenManager(args);
-    }
-    this.sessionToken = storage.getItem('token') || "";
-    this.linkToken = '';
-    this.pollId = 0;
+  const sessionToken = storage.getItem('token') || "";
+  const linkToken = embedId || "";
 
-    if(typeof urlData === 'string' && urlData.length === 64) {
-      this.linkToken = urlData;
-    } else if(!isNaN(Number(urlData))) {
-      this.pollId = urlData;
-    }
-  }
-
-  TokenManager.prototype.get = function() {
-    return this.sessionToken || this.linkToken || null;
+  const get = function() {
+    return {
+      session: sessionToken,
+      link: linkToken
+    };
   };
 
-  return TokenManager;
-}(localStorage, window.location.pathname.substr(window.location.pathname.lastIndexOf('/') + 1)));
+  const set = function() {
+    //...
+  };
+
+  return {
+    get: get,
+    set: set
+  };
+})(localStorage, getParameterByName('eId'));

@@ -5932,8 +5932,8 @@ i {
 
 @font-face {
   font-family: 'icomoon';
-  src: url("../../webfonts/icomoon.eot?-nddtoy");
-  src: url("../../webfonts/icomoon.eot?#iefix-nddtoy") format("embedded-opentype"), url("../../webfonts/icomoon.woff?-nddtoy") format("woff"), url("../../webfonts/icomoon.ttf?-nddtoy") format("truetype"), url("../../webfonts/icomoon.svg?-nddtoy#icomoon") format("svg");
+  src: url("/static/webfonts/icomoon.eot?-nddtoy");
+  src: url("/static/webfonts/icomoon.eot?#iefix-nddtoy") format("embedded-opentype"), url("/static/webfonts/icomoon.woff?-nddtoy") format("woff"), url("/static/webfonts/icomoon.ttf?-nddtoy") format("truetype"), url("/static/webfonts/icomoon.svg?-nddtoy#icomoon") format("svg");
   font-weight: normal;
   font-style: normal;
 }

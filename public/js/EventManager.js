@@ -21,7 +21,10 @@ EventManager.prototype._watchConnection = function() {
     self.ready = true;
     self._runPendingOperations();
     if(!self.registered) {
-      self._register();
+      // Re-register
+      const instances = self.activeInstances;
+      self.activeInstances = [];
+      self._register(instances);
     }
   });
 
@@ -70,6 +73,7 @@ EventManager.prototype.listen = function(events) {
 };
 
 EventManager.prototype._register = function(instances, remove) {
+  instances = instances || [];
   if(!instances.length) return;
   if(remove) {
     this.client.emit('deregister', instances);

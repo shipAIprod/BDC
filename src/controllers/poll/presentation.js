@@ -36,11 +36,11 @@ export const getUserIdByLink = (link, cb) => {
 export const getLinkInfo = (where, cb) => {
   PresentationPageLink.findOne({
     where,
-    attributes: [['pollId', 'selectedPollId'], ['link', 'hash'], 'canStartStopPolls', 'restrictToCurrentPoll', 'expirationDays'],
+    attributes: [['pollId', 'selectedPollId'], ['link', 'hash'], 'canStartStopPolls', 'restrictToCurrentPoll', 'expirationDays', 'updatedAt'],
   })
   .then((linkData) => {
     linkData = linkData.dataValues;
-    linkData.link = process.env.API_ROOT + presentationPageRoot + link.link;
+    linkData.link = `${process.env.API_ROOT}presentation/poll?eId=${linkData.hash}`;
     return isActive(linkData, (err) => {
       if (err) {
         return cb(true);
@@ -55,7 +55,7 @@ export const isActive = (linkData, cb) => {
   if (linkData.updatedAt > new Date().addDays(-linkData.expirationDays)) {
     cb(false);
   } else {
-    expireLink(linkData.link, (err) => {
+    expireLink(linkData.hash, (err) => {
       cb(true);
     });
   }

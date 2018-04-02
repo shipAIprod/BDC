@@ -55,7 +55,7 @@ var Poll = (function() {
     if(['nextPoll', 'leaderboard', 'CTA', 'dynamic'].indexOf(viewType) === -1 ||
        typeof data.response === 'undefined' ||
        isNaN(Number(data.response))) return;
-    lastActivePollId = Number(data.response);
+    lastActivePollId = Number(data.response.id);
     hasActivePollChanged = true;
 
     if(typeof eventListeners['newActive'] === 'function') {
