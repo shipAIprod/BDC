@@ -44,9 +44,9 @@ const getPresentationPageModel = (initPollId, options = {}) => {
       stopPoll: `${viewModel.basePath}presentation/poll/stop`,
       pollData: `${viewModel.basePath}presentation/poll/data`,
       userData: `${viewModel.basePath}presentation/user/data`,
-      editPoll: '/poll/edit',
+      editPoll: `${process.env.SERVER_ORIGIN}/poll/edit/`,
       resetPoll: `${viewModel.basePath}api/v1/poll/reset`,
-      createPoll: '/poll/create',
+      createPoll: `${process.env.SERVER_ORIGIN}/poll/create`,
     }),
     template: 'presentation/2.0/index'
   });
