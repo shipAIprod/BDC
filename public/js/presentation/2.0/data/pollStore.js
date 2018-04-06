@@ -290,7 +290,7 @@ var PollStore = (function($, initPollId, links, EventM, request) {
     request.put({
       url: links.resetPoll,
       data: {
-        id: pollId
+        pollId: pollId
       }
     }, function(err, response) {
       if (err || !response) {

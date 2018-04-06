@@ -7,9 +7,7 @@ var Controller = (function($, UserS, PollS, PollUI, UserUI) {
     });
 
     setupListeners();
-    // TODO: Re-enable later
-    $('body').removeClass('introvisible');
-    //introCountDown();
+    introCountDown();
     UserS.init(function(err) {
       if(err) {
         // TODO: Let user know
