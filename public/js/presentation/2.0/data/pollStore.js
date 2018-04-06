@@ -45,7 +45,7 @@ var PollStore = (function($, initPollId, links, EventM, request) {
     getPollInfo(function() {
       notifyListeners('newActive');
     });
-    updateResults(function() {
+    updateResults(function(err) {
       haveResults = true;
       notifyListeners('results');
     }, true);
@@ -89,7 +89,7 @@ var PollStore = (function($, initPollId, links, EventM, request) {
       });
     }
 
-    updateResults(function() {
+    updateResults(function(err) {
       haveResults = true;
       notifyListeners('results');
     }, true);
@@ -304,6 +304,7 @@ var PollStore = (function($, initPollId, links, EventM, request) {
   function updatePollModel() {
     updateQuestionModel();
     updateOptionsModel();
+    updateVotesModel();
   }
 
   function updateQuestionModel() {
@@ -335,6 +336,8 @@ var PollStore = (function($, initPollId, links, EventM, request) {
     for (var i = 0; i < optionData.length; ++i) {
       if (typeof votesRaw['id' + optionData[i].id] !== 'undefined') {
         model.votes.push(votesRaw['id' + optionData[i].id]);
+      } else {
+        model.votes.push(0);
       }
     }
   }
