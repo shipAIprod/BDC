@@ -131,9 +131,7 @@ let getPlanInfo = (userId, clb) => {
 };
 
 const getUserInfo = (req, res, next) => {
-  console.log('getUserInfo', req.user.id);
   getPlanInfo(req.user.id, (plan) => {
-    console.log('test', plan);
     if (plan) {
       req.planLimit = plan.planLimit;
       req.responseCount = plan.responseCount;
@@ -159,9 +157,7 @@ let getResponseCount = (req, res) => {
 };
 
 let checkResponseLimit = (req, res, next) => {
-  console.log('checkResponseLimit');
   if (!req.body.isActive || (typeof req.responseCount !== 'undefined' && typeof req.planLimit !== 'undefined' && req.responseCount < req.planLimit)) {
-    console.log('next');
     next();
   } else {
     res.status(400).json({ error: 'User response Limit reached!' });
@@ -198,7 +194,6 @@ export default {
     return [getUserInfo, getResponseCount];
   },
   checkResponseLimit: function() {
-    console.log('checkResponseLimit');
     return [getUserInfo, checkResponseLimit];
   },
   updatePhoneNumber

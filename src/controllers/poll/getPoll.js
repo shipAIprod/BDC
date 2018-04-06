@@ -263,7 +263,6 @@ const getAdjacentPollByPollId = (pollId, cb, next = true) => {
       };
       orderCondition[0][1] = 'DESC';
     }
-    console.log('test', orderCondition);
     Poll.findOne({
       where: {
         id: queryCondition,
