@@ -22,7 +22,7 @@ const stop = (req, res) => {
   if (!req.body.pollId) {
     return res.status(400).json({ error: "Missing parameter: poll Id is required"});
   }
-
+  console.log('stop', req.body.pollId, req.user.id);
   stopPoll(req.body.pollId, req.user.id, (error) => {
     if (error) {
       console.log('error when stopping poll', error);
@@ -86,6 +86,7 @@ const activate = (req, res, next) => {
   const pollId = req.body.pollId;
   const userId = req.user.id;
   let currentPoll;
+  console.log('test !!!');
   const canBeActivated = (callback) => {
     getPoll.getPollByPollIdAndUserId(req.body.pollId, userId, (poll) => {
       if (!poll) {
@@ -236,7 +237,10 @@ export default {
     return [responseController.checkResponseLimit(), activate];
   },
   activateUsingLink: function() {
-    return [getActivationLink, activate, returnActivationResult]
+    return [getActivationLink, activate, returnActivationResult];
+  },
+  start: function() {
+    return [activate, returnActivationResult];
   },
   reset,
   isScheduledPollAuthTokenValid,

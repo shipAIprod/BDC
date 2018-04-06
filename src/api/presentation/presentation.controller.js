@@ -1,6 +1,7 @@
 import Sequelize from 'sequelize';
 import active from '../poll/active';
 import getPoll from '../../controllers/poll/getPoll';
+import stopPoll from '../../controllers/poll/stop';
 import * as UserController from '../users/users.controller';
 import PresentationPageLink from '../../models/poll_presentation_link';
 import { getLinkInfo, upsertPresentationPageLink } from '../../controllers/poll/presentation';
@@ -35,12 +36,17 @@ const getPresentationPageModel = (initPollId, options = {}) => {
   Object.assign(viewModel, {
     options: JSON.stringify(options),
     initPollId,
-    dataLinks: JSON.stringify({
+    presentationPageURLs: JSON.stringify({
       pollResults: `${viewModel.basePath}api/v1/poll/vote/percentages`,
       nextPoll: `${viewModel.basePath}presentation/poll/next`,
       previousPoll: `${viewModel.basePath}presentation/poll/prev`,
+      startPoll: `${viewModel.basePath}presentation/poll/start`,
+      stopPoll: `${viewModel.basePath}presentation/poll/stop`,
       pollData: `${viewModel.basePath}presentation/poll/data`,
       userData: `${viewModel.basePath}presentation/user/data`,
+      editPoll: '/poll/edit',
+      resetPoll: '/poll/reset',
+      createPoll: '/poll/create',
     }),
     template: 'presentation/2.0/index'
   });
@@ -48,12 +54,10 @@ const getPresentationPageModel = (initPollId, options = {}) => {
 };
 
 export const authenticate = (req, res, next) => {
-  console.log('authenticate', req.token, req.query.eId);
   if (!(req.token &&
         req.token.id) &&
       !(req.query.eId &&
       req.query.eId.length === 64)) {
-    console.log('test', req.query.eId);
     return res.status(404).end();
   }
 
@@ -128,13 +132,36 @@ const getPollDataByUserId = (userId, pollId, cb) => {
 };
 
 const getPollDataByPollId = (pollId, cb) => {
-  console.log('test', pollId);
   getPoll.getPollByPollId(pollId, (err, data) => {
     if (err || !data) {
       return cb(true);
     }
     cb(null, data);
   });
+};
+
+// This is a hack middleware until BAL-1401 is completed
+export const getUserId = (req, res, next) => {
+  if(req.userId) {
+    req.user = {
+      id: +req.userId
+    }
+    req.body.pollId = +req.query.id;
+    next();
+  } else if(req.pollId) {
+    UserController.getUserByPollId(req.pollId, (user) => {
+      if(!user) {
+        return res.status(404).end();
+      }
+      req.user = {
+        id: +user.dataValues.userId
+      };
+      req.body.pollId = +req.query.id;
+      next();
+    }, true);
+  } else {
+    res.status(404).end();
+  }
 };
 
 export const getUserData = (req, res) => {
@@ -163,7 +190,6 @@ export const getNextPollId = (req, res) => {
     return res.status(400).end();
   }
   getPoll.getAdjacentPollByPollId(pollId, (err, nextPollId) => {
-    console.log('getAdjacentPollByPollId', err, nextPollId);
     if(err || !nextPollId) {
       return res.status(404).end();
     }

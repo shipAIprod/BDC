@@ -20,18 +20,24 @@ var PollStore = (function($, initPollId, links, EventM, request) {
     results: [],
   };
   var totalVotes = 0;
-  var votes;
+  var votesRaw;
   var pollInfo;
   var pollId = +initPollId;
   var haveResults = false;
+  var active = false;
+  var model = {
+    questionText: '',
+    optionTexts: [],
+    votes: []
+  };
 
   /*
-  * Called on startup
-  */
+   * Called on startup
+   */
   function initializeByAccountName(accountName) {
     if (!pollEventsManager ||
-        !pollId ||
-        !accountName) return;
+      !pollId ||
+      !accountName) return;
 
     pollEventsManager.addFilters([accountName, pollId]);
     pollEventsManager.listen(supportedEvents);
@@ -39,36 +45,51 @@ var PollStore = (function($, initPollId, links, EventM, request) {
     getPollInfo(function() {
       notifyListeners('newActive');
     });
-    getResults(function() {
+    updateResults(function() {
       haveResults = true;
       notifyListeners('results');
     }, true);
+
+    // Whenever we get events, we update models
+    register([{
+        name: 'newActive',
+        callback: updatePollModel
+      },
+      {
+        name: 'change',
+        callback: updatePollModel
+      },
+      {
+        name: 'results',
+        callback: updateVotesModel
+      }
+    ]);
   }
 
   /*
-  * Next/Prev poll, new active poll
-  */
+   * Next/Prev poll, new active poll
+   */
   function initializeByPollId(newPollId, havePollInfo) {
-    console.log('initializeByPollId', pollId, newPollId, havePollInfo);
     if (!pollEventsManager ||
-        !pollId ||
-        !newPollId ||
-        (newPollId === pollId)) return;
+      !pollId ||
+      !newPollId ||
+      (newPollId === pollId)) return;
 
     haveResults = false;
+    active = false;
     havePollInfo = havePollInfo || false;
 
     pollEventsManager.removeFilters([pollId]);
     pollId = newPollId;
     pollEventsManager.addFilters([pollId]);
 
-    if(!havePollInfo) {
+    if (!havePollInfo) {
       getPollInfo(function() {
         notifyListeners('newActive');
       });
     }
 
-    getResults(function() {
+    updateResults(function() {
       haveResults = true;
       notifyListeners('results');
     }, true);
@@ -77,14 +98,23 @@ var PollStore = (function($, initPollId, links, EventM, request) {
   // Need to re-initialize store
   function onPollNew(data) {
     console.log('onPollNew', data);
-    pollInfo = data.response;
-    initializeByPollId(data.response && +data.response.id, true);
-    notifyListeners(data.name);
+    var newPollId;
+    if(data.response) {
+      pollInfo = data.response;
+      newPollId = +data.response.id;
+      initializeByPollId(newPollId, true);
+      active = pollInfo.isActive || false;
+    } else {
+      active = false;
+    }
+    if(!newPollId || newPollId !== pollId) {
+      notifyListeners(data.name);
+    }
   }
 
   function onPollUpdate(data) {
     console.log('onPollUpdate', data);
-    if(data.response.delta) {
+    if (data.response.delta) {
       parsePartialPollInfo(data.response.set);
     } else {
       parseFullPollInfo(data.response.set);
@@ -95,7 +125,7 @@ var PollStore = (function($, initPollId, links, EventM, request) {
 
   function onPollResults(data) {
     console.log('onPollResults', data);
-    if(data.response.delta) {
+    if (data.response.delta) {
       parsePartialPollResultsInfo(data.response.set);
     } else {
       parseFullPollResultsInfo(data.response.set);
@@ -104,43 +134,44 @@ var PollStore = (function($, initPollId, links, EventM, request) {
   }
 
   function notifyListeners(eventName) {
-    console.log('notifyListeners', eventName);
-    if(!callbacks[eventName]) return;
-    for(var i = 0; i < callbacks[eventName].length; ++i) {
-      callbacks[eventName][i]();
+    if (!callbacks[eventName]) return;
+    for (var i = 0; i < callbacks[eventName].length; ++i) {
+      callbacks[eventName][i]({
+        name: eventName
+      });
     }
   }
 
   function parsePartialPollResultsInfo(votesDelta) {
     var oldTotal = totalVotes;
     var voteCounts = [];
-    for(var optionId in votesDelta) {
-      if(typeof votes['id' + optionId] !== 'number' ||
-         isNaN(Number(votesDelta[optionId]))) continue;
-      voteCounts['id' + optionId] = ((votes['id' + optionId] / 100 * oldTotal) + votesDelta[optionId]);
+    for (var optionId in votesDelta) {
+      if (typeof votesRaw['id' + optionId] !== 'number' ||
+        isNaN(Number(votesDelta[optionId]))) continue;
+      voteCounts['id' + optionId] = ((votesRaw['id' + optionId] / 100 * oldTotal) + votesDelta[optionId]);
       totalVotes += votesDelta[optionId];
     }
-    for(var option in votes) {
-      if(voteCounts[option]) {
-        votes[option] = Math.round(voteCounts[option] / totalVotes * 100);
-      } else if(votes[option]) {
-        votes[option] = Math.round(votes[option] * oldTotal / totalVotes);
+    for (var option in votesRaw) {
+      if (voteCounts[option]) {
+        votesRaw[option] = Math.round(voteCounts[option] / totalVotes * 100);
+      } else if (votesRaw[option]) {
+        votesRaw[option] = Math.round(votesRaw[option] * oldTotal / totalVotes);
       }
     }
   }
 
   function parseFullPollResultsInfo(latestVotes) {
-    votes = latestVotes;
+    votesRaw = latestVotes;
     var newTotal = 0;
-    for(var optionId in latestVotes) {
+    for (var optionId in latestVotes) {
       newTotal += latestVotes[optionId];
     }
     totalVotes = newTotal;
   }
 
   function parsePartialPollInfo(data) {
-    if(data.poll_setting) {
-      if(typeof data.poll_setting.WEBVotingEnabled === 'boolean') {
+    if (data.poll_setting) {
+      if (typeof data.poll_setting.WEBVotingEnabled === 'boolean') {
         pollInfo.poll_setting.WEBVotingEnabled = data.poll_setting.WEBVotingEnabled;
       }
     }
@@ -148,14 +179,38 @@ var PollStore = (function($, initPollId, links, EventM, request) {
 
   function parseFullPollInfo(data) {
     pollInfo = data;
+    active = pollInfo.isActive || false;
+  }
+
+  function isWebEnabled() {
+    var webEnabled = false;
+    if (pollInfo && pollInfo.poll_setting && typeof pollInfo.poll_setting.WEBVotingEnabled === 'boolean') {
+      webEnabled = pollInfo.poll_setting.WEBVotingEnabled;
+    }
+    return webEnabled;
+  }
+
+  function isSMSEnabled() {
+    var smsEnabled = false;
+    if (pollInfo && pollInfo.poll_setting && typeof pollInfo.poll_setting.smsEnabled === 'boolean') {
+      smsEnabled = pollInfo.poll_setting.smsEnabled;
+    }
+    return smsEnabled;
+  }
+
+  function isVotingEnabled() {
+    return {
+      web: isWebEnabled(),
+      sms: isSMSEnabled()
+    };
   }
 
   function loadNext() {
-    if(!links.nextPoll) return false;
+    if (!links.nextPoll) return false;
     request.get({
       url: links.nextPoll + '?id=' + pollId
     }, function(err, response) {
-      if(err || !response) {
+      if (err || !response) {
         // TODO: Tell user we failed to load the poll data
         return;
       }
@@ -164,11 +219,11 @@ var PollStore = (function($, initPollId, links, EventM, request) {
   }
 
   function loadPrevious() {
-    if(!links.previousPoll) return false;
+    if (!links.previousPoll) return false;
     request.get({
       url: links.previousPoll + '?id=' + pollId
     }, function(err, response) {
-      if(err || !response) {
+      if (err || !response) {
         // TODO: Tell user we failed to load the poll data
         return;
       }
@@ -178,22 +233,42 @@ var PollStore = (function($, initPollId, links, EventM, request) {
 
   // This is called when the user clicks the next/prev links
   function getPollInfo(cb) {
-    if(!pollId) return cb(true);
+    if (!pollId) return cb(true);
     request.get({
-      url: links.pollData
+      url: links.pollData,
+      data: {
+        id: pollId
+      }
     }, function(err, response) {
-      if(err || !response) {
+      if (err || !response) {
         // TODO: Tell user we failed to load the poll data
         return cb(err || true);
       }
       pollInfo = response;
+      active = pollInfo.isActive || false;
       cb(null);
     });
   }
 
-  function getResults(cb, sum) {
+  function toggleActive(cb) {
+    if (!pollId) return cb(true);
+    request.get({
+      url: active ? links.stopPoll : links.startPoll,
+      data: {
+        id: pollId
+      }
+    }, function(err, response) {
+      if (err || !response) {
+        // TODO: Tell user we failed to load the poll data
+        return cb(err || true);
+      }
+      cb(null);
+    });
+  }
+
+  function updateResults(cb, sum) {
     sum = sum || false;
-    if(!pollId) return cb(true);
+    if (!pollId) return cb(true);
     request.get({
       url: links.pollResults,
       data: {
@@ -201,21 +276,94 @@ var PollStore = (function($, initPollId, links, EventM, request) {
         sum: sum
       }
     }, function(err, data) {
-      if(err || !data ||
-         (sum && (isNaN(Number(data.total)) ||
+      if (err || !data ||
+        (sum && (isNaN(Number(data.total)) ||
           typeof data.percentages !== 'object'))
-        ) return cb(err || true);
+      ) return cb(err || true);
       totalVotes = data.total;
-      votes = data.percentages;
+      votesRaw = data.percentages;
       cb(null);
     });
   }
 
+  function resetPoll(cb) {
+    request.put({
+      url: links.resetPoll,
+      data: {
+        id: pollId
+      }
+    }, function(err, response) {
+      if (err || !response) {
+        // TODO: Tell user we failed to load the poll data
+        return cb(err || true);
+      }
+      cb(null);
+    });
+  }
+
+  function updatePollModel() {
+    updateQuestionModel();
+    updateOptionsModel();
+  }
+
+  function updateQuestionModel() {
+    var question = '';
+    if (pollInfo && pollInfo.poll_questions && pollInfo.poll_questions.length) {
+      question = pollInfo.poll_questions[0].question;
+    }
+    model.questionText = question;
+  }
+
+  function updateOptionsModel() {
+    var optionData = [];
+    if (pollInfo && pollInfo.poll_questions && pollInfo.poll_questions.length) {
+      optionData = pollInfo.poll_questions[0].poll_options;
+    }
+    model.optionTexts = [];
+    for (var i = 0; i < optionData.length; ++i) {
+      model.optionTexts.push(optionData[i].optionText);
+    }
+  }
+
+  function updateVotesModel() {
+    if (!votesRaw) return;
+    var optionData = [];
+    if (pollInfo && pollInfo.poll_questions && pollInfo.poll_questions.length) {
+      optionData = pollInfo.poll_questions[0].poll_options;
+    }
+    model.votes = [];
+    for (var i = 0; i < optionData.length; ++i) {
+      if (typeof votesRaw['id' + optionData[i].id] !== 'undefined') {
+        model.votes.push(votesRaw['id' + optionData[i].id]);
+      }
+    }
+  }
+
+  function getQuestionText() {
+    return model.questionText;
+  }
+
+  function getOptions() {
+    return model.optionTexts;
+  }
+
+  function getResults() {
+    return model.votes;
+  }
+
+  function getPollId() {
+    return pollId;
+  }
+
+  function isActive() {
+    return active;
+  }
+
   /*
-  * DbC
-  * eventCallbacks:
-  * [{name: '...', callback: function() {...}},...]
-  */
+   * DbC
+   * eventCallbacks:
+   * [{name: '...', callback: function() {...}},...]
+   */
   function register(eventCallbacks) {
     for (var i = 0; i < eventCallbacks.length; ++i) {
       if (!callbacks[eventCallbacks[i].name]) continue;
@@ -227,7 +375,15 @@ var PollStore = (function($, initPollId, links, EventM, request) {
     init: initializeByAccountName,
     register: register,
     update: initializeByPollId,
+    reset: resetPoll,
     loadNext: loadNext,
-    loadPrevious: loadPrevious
+    loadPrevious: loadPrevious,
+    question: getQuestionText,
+    options: getOptions,
+    results: getResults,
+    mediumState: isVotingEnabled,
+    toggleActive: toggleActive,
+    active: isActive,
+    id: getPollId
   };
-})(jQuery, initPollId, dataLinks, EventManager, SecureRequest);
+})(jQuery, initPollId, presentationPageURLs, EventManager, SecureRequest);

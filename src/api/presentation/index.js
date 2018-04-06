@@ -2,6 +2,7 @@ import express from 'express';
 import expressJwt from 'express-jwt';
 import config from '../../config/environment';
 import * as controller from './presentation.controller';
+import update from '../poll/update';
 
 const router = express.Router();
 
@@ -22,5 +23,7 @@ router.get('/poll/data', controller.authenticate, controller.getPollData);
 router.get('/user/data', controller.authenticate, controller.getUserData);
 router.get('/poll/next', controller.authenticate, controller.getNextPollId);
 router.get('/poll/prev', controller.authenticate, controller.getPreviousPollId);
+router.get('/poll/start', controller.authenticate, controller.getUserId, update.start());
+router.get('/poll/stop', controller.authenticate, controller.getUserId, update.stop);
 
 module.exports = router;

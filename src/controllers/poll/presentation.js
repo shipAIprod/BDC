@@ -25,9 +25,9 @@ export const getUserIdByLink = (link, cb) => {
     linkData = linkData.dataValues;
     return isActive(linkData, (err) => {
       if (err) {
-        return cb(true);
+        return cb(err);
       }
-      return cb(false, linkData.poll.userId);
+      cb(null, linkData.poll.userId);
     });
   })
   .catch(err => cb(err));

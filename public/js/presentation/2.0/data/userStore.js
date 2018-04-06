@@ -14,7 +14,6 @@ var UserStore = (function($, links, request) {
         console.log('initialize err', err);
       } else {
         ready = true;
-        console.log('initialize done', data);
         phoneNumber = data.phoneNumber;
         accountName = data.accountName;
         logo = data.logo || '';
@@ -41,4 +40,4 @@ var UserStore = (function($, links, request) {
     phoneNumber: getPhoneNumber,
     logo: getLogo
   };
-})(jQuery, dataLinks, SecureRequest);
+})(jQuery, presentationPageURLs, SecureRequest);

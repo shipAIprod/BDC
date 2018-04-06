@@ -1,0 +1,206 @@
+var ColumnChart = (function(hCharts) {
+  'use strict';
+
+  function ColumnChart(args) {
+    // enforces new
+    if (!(this instanceof ColumnChart)) {
+      return new ColumnChart(args);
+    }
+    this.chart = null;
+    this.series;
+    this.containerClass = '';
+    this.selectedColorScheme = 'default';
+    this.colors = {
+      default: [
+        'rgba(229,57,53,0.7)',
+        'rgba(30,136,229,0.7)',
+        'rgba(67,160,71,0.7)',
+        'rgba(230,81,0,0.7)',
+        'rgba(94,53,177,0.7)',
+        'rgba(209,110,246,0.7)',
+        'rgba(248,236,152,0.7)',
+        'rgba(136,197,48,0.7)',
+        'rgba(68,135,235,0.7)',
+        'rgba(255,196,37,0.7)',
+        'rgba(211,65,74,0.7)'
+      ],
+      blue: ['rgba(75,139,238,.8)'],
+      gold: ['rgba(205,142,36,.8)']
+    };
+  }
+
+  ColumnChart.prototype.updateData = function(results) {
+    if (!this.chart) return;
+    var newSeries = [];
+    for (var i = 0; i < this.series.length; ++i) {
+      newSeries.push({
+        name: this.series[i].name,
+        y: results[i] || 0,
+        color: this.colors[this.selectedColorScheme][i % this.colors[this.selectedColorScheme].length]
+      });
+    }
+    this.series = newSeries;
+    this.chart.series[0].setData(this.series);
+  };
+
+  ColumnChart.prototype.updateColor = function(colorScheme, updateSeries) {
+    if (!this.chart) return;
+    if(typeof updateSeries !== 'boolean') {
+      updateSeries = true;
+    }
+    colorScheme = colorScheme || 'default';
+    for (var scheme in this.colors) {
+      if (!this.colors.hasOwnProperty(scheme)) continue;
+      if (scheme === colorScheme) {
+        this.selectedColorScheme = colorScheme;
+        break;
+      }
+    }
+
+    updateSeries && this.updateSeriesColor();
+  };
+
+  ColumnChart.prototype.updateSeriesColor = function() {
+    var newSeries = [];
+    for (var i = 0; i < this.series.length; ++i) {
+      newSeries.push({
+        name: this.series[i].name,
+        y: this.series[i].y,
+        color: this.colors[this.selectedColorScheme][i % this.colors[this.selectedColorScheme].length]
+      });
+    }
+    this.series = newSeries;
+    this.chart.series[0].setData(this.series);
+  };
+
+  ColumnChart.prototype.populateSeries = function(options, results) {
+    this.series = [];
+    for (var i = 0; i < options.length; ++i) {
+      this.series.push({
+        name: options[i],
+        y: results[i] || 0,
+        color: this.colors[this.selectedColorScheme][i % this.colors[this.selectedColorScheme].length]
+      });
+    }
+  };
+
+  ColumnChart.prototype.create = function(options, results, containerClass, colorScheme) {
+    this.updateColor(colorScheme, false);
+    this.populateSeries(options, results);
+    this.containerClass = containerClass;
+    this._createChart();
+    this._createLegend();
+  };
+
+  ColumnChart.prototype._createLegend = function() {
+    var $legendItem;
+    $('.column-votes li').remove();
+
+    $(this.series).each(function(index, value) {
+      $legendItem = $('.templates .column-legend-item').clone();
+
+      $legendItem.find('.badge').text(index + 1);
+
+      $('.column-votes ul').append($legendItem);
+    });
+  };
+
+  ColumnChart.prototype._createChart = function() {
+    var self = this;
+    if (this.chart) {
+      this.chart.destroy();
+    }
+    this.chart = hCharts.chart(this.containerClass, {
+      chart: {
+        backgroundColor: null,
+        plotBackgroundColor: null,
+        plotBorderWidth: null,
+        plotShadow: false,
+        type: 'column',
+        marginBottom: 120,
+        style: {
+          fontFamily: 'Rubik'
+        }
+      },
+      title: {
+        text: null
+      },
+      credits: {
+        enabled: false
+      },
+      xAxis: {
+        type: 'category',
+        labels: {
+          rotation: 0,
+          align: 'center',
+          style: {
+            fontSize: '24px',
+            fontFamily: 'Arial',
+            fontWeight: '700',
+            color: '#111',
+            textOverflow: 'none',
+            textAlign: 'center'
+          },
+        },
+      },
+      yAxis: {
+        min: 0,
+        gridLineColor: 'rgba(0,0,0,.3)',
+        title: {
+          text: ""
+        },
+        labels: {
+          style: {
+            fontSize: '18px'
+          }
+        }
+      },
+      legend: {
+        enabled: false
+      },
+      tooltip: {
+        enabled: false
+      },
+      plotOptions: {
+        column: {
+          borderWidth: 0,
+        }
+      },
+      series: [{
+        data: this.series,
+        dataLabels: {
+          enabled: true,
+          format: "{y}%",
+          useHTML: true,
+          style: {
+            fontWeight: '500',
+            fontSize: '20px'
+          }
+        }
+      }]
+    });
+  };
+
+  return ColumnChart;
+}(Highcharts));
+
+//-- Create Bar Graph with provided
+//-- Color Scheme
+function createColumn(columndata) {
+
+  //-- Create Column Text X items
+  $('.column-votes li').remove();
+
+  var votesno = columndata.length;
+
+  for (var i = 0; i < votesno; i++) {
+    var itemno = i + 1;
+    var legenditem = '<li>Text <span class="badge">' + itemno + '</span></li>';
+
+    $('.column-votes ul').append(legenditem);
+  }
+
+  column = Highcharts
+
+  activechart = column;
+}

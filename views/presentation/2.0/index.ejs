@@ -26,7 +26,7 @@
       <%- include('intro'); %>
       <!-- End Guide -->
       <div class="presentation__title">
-        <h1>Poll name goes right here</h1>
+        <h1></h1>
       </div>
       <div class="presentation__chart">
         <div class="presentationchart presentationchart--line presentationchart--lineleft" id="presentationchart--line"></div>
@@ -34,7 +34,6 @@
         <div class="presentationchart presentationchart--column" id="presentationchart--column"></div>
         <div class="presentationchart presentationchart--instructions">
           <ul class="list-unstyled list-instructions">
-
           </ul>
         </div>
         <!-- Pie legend (Generated) -->
@@ -47,16 +46,6 @@
         <!-- Column chart votes list (Generated) -->
         <div class="column-votes">
           <ul class="list-unstyled list-votes">
-            <li>Text <span class="badge">1</span></li>
-            <li>Text <span class="badge">2</span></li>
-            <li>Text <span class="badge">3</span></li>
-            <li>Text <span class="badge">4</span></li>
-            <li>Text <span class="badge">5</span></li>
-            <li>Text <span class="badge">6</span></li>
-            <li>Text <span class="badge">7</span></li>
-            <li>Text <span class="badge">8</span></li>
-            <li>Text <span class="badge">9</span></li>
-            <li>Text <span class="badge">10</span></li>
           </ul>
         </div>
       </div>
@@ -75,8 +64,18 @@
       <li class="instructions-item">
         <div>
           <p class="list-instructions__text">Text <span class="badge">1</span></p>
-          <p class="list-instructions__title">I am absolutely for that</p>
+          <p class="list-instructions__title"></p>
         </div>
+      </li>
+      <li class="pie-legend-item">
+        <span class="list-pielegend-text">
+          Text <span class="badge"></span>
+        </span>
+        <span class="colorcircle"></span>
+        <span class="legend-option-text"></span>
+      </li>
+      <li class="column-legend-item">
+        Text <span class="badge"></span>
       </li>
     </ul>
     <img class="user-logo" src="">
@@ -102,17 +101,18 @@
           apiPath = '<%- basePath %>',
           initPollId = '<%- initPollId %>',
           options = <%- options %>,
-          dataLinks = <%- dataLinks %>;
+          presentationPageURLs = <%- presentationPageURLs %>;
   </script>
   <script src="static/js/presentation/2.0/data/pollStore.js"></script>
   <script src="static/js/presentation/2.0/data/userStore.js"></script>
   <script src="static/js/presentation/2.0/pollUI.js"></script>
   <script src="static/js/presentation/2.0/userUI.js"></script>
-  <script src="static/js/presentation/2.0/main.js"></script>
-  <!--
-  <script src="static/js/presentation/2.0/charts/LineChart.js"></script>
+  <script src="static/js/presentation/2.0/charts/ChartCreator.js"></script>
+  <script src="static/js/presentation/2.0/charts/BarChart.js"></script>
+  <script src="static/js/presentation/2.0/charts/PieChart.js"></script>
+  <script src="static/js/presentation/2.0/charts/ColumnChart.js"></script>
   <script src="static/js/presentation/2.0/charts.js"></script>
-  -->
+  <script src="static/js/presentation/2.0/main.js"></script>
 </body>
 
 </html>

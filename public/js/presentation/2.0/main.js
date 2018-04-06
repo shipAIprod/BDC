@@ -1,36 +1,3 @@
-/*
-  . MUST be done in a way that it can largely reused for other presentation pages (word cloud + QA)
-  . Use Sublime's constructor pattern
-  . Move everything to 2.0 folder
-  . Main controller instantiate Store
-  . Instantiate Charts with seed data from Store
-  . Register charts to receive updates from Store
-  . Instantiate Instructions controller
-  . Instantiate Poll controller
-  . Instantiate User controller
-  . Instantiate Embed controller
-  . Set up UI listeners in various files, and they are passed appropriate controller Objects
-  . Chart controller Object
-  . All others inherit from it
-  . Setting up Highcharts
-  . Updating the charts on new data
-  . Updating the color schemes
-  I/O File: (jQuery) event handlers (main.js)
-  Data file: Data store + maintain/serve latest data (poll.ejs)
-  Line chart controller: Setup + maintainence
-  Pie chart controller: Setup + maintainence
-  Column chart controller: Setup + maintainence
-  Instructions mode controller:
-  Poll Controller: start/stop, reset, edit, etc
-  User Controller: logo
-
-  for (var optionId in data.response.set) {
-    votes += data.response.set[optionId];
-  }
-*/
-
-// -----------------
-
 var Controller = (function($, UserS, PollS, PollUI, UserUI) {
   'use strict';
 
@@ -40,14 +7,17 @@ var Controller = (function($, UserS, PollS, PollUI, UserUI) {
     });
 
     setupListeners();
-    introCountDown();
+    // TODO: Re-enable later
+    $('body').removeClass('introvisible');
+    //introCountDown();
     UserS.init(function(err) {
       if(err) {
         // TODO: Let user know
       }
+      PollS.init(UserS.accountName());
       PollUI.init();
       UserUI.init();
-      PollS.init(UserS.accountName());
+      Charts.init();
     });
   }
 
@@ -118,20 +88,6 @@ var Controller = (function($, UserS, PollS, PollUI, UserUI) {
     $(document).on('webkitfullscreenchange mozfullscreenchange fullscreenchange MSFullscreenChange', function() {
       $('body').toggleClass('fullscreen');
     });
-
-    //-- All colors picked by Belal
-    var allcolors = [
-      'rgba(245,99,106,0.8)',
-      'rgba(245,163,122,0.8)',
-      'rgba(128,192,227,0.8)',
-      'rgba(170,242,149,0.8)',
-      'rgba(209,110,246,0.8)',
-      'rgba(248,236,152,0.8)',
-      'rgba(136,197,48,0.8)',
-      'rgba(68,135,235,0.8)',
-      'rgba(255,196,37,0.8)',
-      'rgba(211,65,74,0.8)'
-    ];
 
     //-- Visual theme change
     $('.switch--theme').on('change', function() {

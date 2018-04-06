@@ -1,103 +1,182 @@
-var piedata = [{
-  name: "I am absolutely for that",
-  y: 32,
-  color: 'rgba(229, 57, 53, 0.7)'
-}, {
-  name: "Totally against!",
-  y: 56,
-  color: 'rgba(30, 136, 229, 0.7)'
-}, {
-  name: "I don't know",
-  y: 12,
-  color: 'rgba(67, 160, 71, 0.7)'
-}, {
-  name: "I am absolutely for that",
-  y: 32,
-  color: 'rgba(230, 81, 0, 0.7)'
-}, {
-  name: "Totally against!",
-  y: 56,
-  color: 'rgba(94, 53, 177, 0.7)'
-}];
+var PieChart = (function(hCharts) {
+  'use strict';
 
-//-- Create Pie with provided
-//-- Color Scheme
-function createPie(piedata) {
-  //-- Create Pie Legend
-  $('.pielegend li').remove();
+  function PieChart(args) {
+    // enforces new
+    if (!(this instanceof PieChart)) {
+      return new PieChart(args);
+    }
+    this.chart = null;
+    this.series;
+    this.containerClass = '';
+    this.selectedColorScheme = 'default';
+    this.colors = {
+      default: [
+        'rgba(229,57,53,0.7)',
+        'rgba(30,136,229,0.7)',
+        'rgba(67,160,71,0.7)',
+        'rgba(230,81,0,0.7)',
+        'rgba(94,53,177,0.7)',
+        'rgba(209,110,246,0.7)',
+        'rgba(248,236,152,0.7)',
+        'rgba(136,197,48,0.7)',
+        'rgba(68,135,235,0.7)',
+        'rgba(255,196,37,0.7)',
+        'rgba(211,65,74,0.7)'
+      ],
+      blue: ['rgba(75,139,238,.8)'],
+      gold: ['rgba(205,142,36,.8)']
+    };
+  }
 
-  $(piedata).each(function(index, value) {
-    var name = value.name;
-    var color = value.color;
-    var itemnumber = index + 1;
-    var legenditem = '<li><span class="list-pielegend-text">Text <span class="badge">' + itemnumber + '</span></span><span class="colorcircle" style="background-color: ' + color + '"></span>' + name + '</li>';
+  PieChart.prototype.updateData = function(results) {
+    if (!this.chart) return;
+    var newSeries = [];
+    for (var i = 0; i < this.series.length; ++i) {
+      newSeries.push({
+        name: this.series[i].name,
+        y: results[i] || 0,
+        color: this.colors[this.selectedColorScheme][i % this.colors[this.selectedColorScheme].length]
+      });
+    }
+    this.series = newSeries;
+    this.chart.series[0].setData(this.series);
+  };
 
-    $('.list-pielegend').append(legenditem);
-  });
-
-
-  pie = Highcharts.chart('presentationchart--pie', {
-    chart: {
-      backgroundColor: null,
-      plotBackgroundColor: null,
-      plotBorderWidth: null,
-      plotShadow: false,
-      type: 'pie',
-      style: {
-        fontFamily: 'Rubik'
+  PieChart.prototype.updateColor = function(colorScheme, updateSeries) {
+    if (!this.chart) return;
+    if(typeof updateSeries !== 'boolean') {
+      updateSeries = true;
+    }
+    colorScheme = colorScheme || 'default';
+    for (var scheme in this.colors) {
+      if (!this.colors.hasOwnProperty(scheme)) continue;
+      if (scheme === colorScheme) {
+        this.selectedColorScheme = colorScheme;
+        break;
       }
-    },
-    title: {
-      text: null
-    },
-    credits: {
-      enabled: false
-    },
-    tooltip: {
-      enabled: false,
-      pointFormat: '{series.name}: <b>{point.percentage:.1f}%</b>'
-    },
-    legend: {
-      enabled: false,
-      align: 'right',
-      layout: 'vertical',
-      verticalAlign: 'middle',
-      useHTML: true,
-      itemMarginTop: 3,
-      itemMarginBottom: 3,
-      itemStyle: {
-        fontFamily: "Helvetica, Arial, sans-serif",
-        fontWeight: 700,
-        fontSize: '26px'
-      }
-    },
-    plotOptions: {
-      pie: {
-        innerSize: '65%',
-        borderWidth: 0,
-        allowPointSelect: true,
-        cursor: 'pointer',
-        dataLabels: {
-          enabled: true,
-          connectorWidth: 0,
-          distance: 10,
-          useHTML: true,
-          style: {
-            fontSize: '32px'
+    }
+
+    updateSeries && this.updateSeriesColor();
+  };
+
+  PieChart.prototype.updateSeriesColor = function() {
+    var newSeries = [];
+    for (var i = 0; i < this.series.length; ++i) {
+      newSeries.push({
+        name: this.series[i].name,
+        y: this.series[i].y,
+        color: this.colors[this.selectedColorScheme][i % this.colors[this.selectedColorScheme].length]
+      });
+    }
+    this.series = newSeries;
+    this.chart.series[0].setData(this.series);
+  };
+
+  PieChart.prototype.populateSeries = function(options, results) {
+    this.series = [];
+    for (var i = 0; i < options.length; ++i) {
+      this.series.push({
+        name: options[i],
+        y: results[i] || 0,
+        color: this.colors[this.selectedColorScheme][i % this.colors[this.selectedColorScheme].length]
+      });
+    }
+  };
+
+  PieChart.prototype.create = function(options, results, containerClass, colorScheme) {
+    this.updateColor(colorScheme, false);
+    this.populateSeries(options, results);
+    this.containerClass = containerClass;
+    this._createChart();
+    this._createLegend();
+  };
+
+  PieChart.prototype._createLegend = function() {
+    var $legendItem;
+    $('.pielegend li').remove();
+
+    $(this.series).each(function(index, value) {
+      $legendItem = $('.templates .pie-legend-item').clone();
+
+      $legendItem.find('.badge').text(index + 1);
+      $legendItem.find('.colorcircle').css({
+        'background-color': value.color
+      });
+      $legendItem.find('.legend-option-text').text(value.name);
+
+      $('.list-pielegend').append($legendItem);
+    });
+  };
+
+  PieChart.prototype._createChart = function() {
+    var self = this;
+    if (this.chart) {
+      this.chart.destroy();
+    }
+    this.chart = hCharts.chart(this.containerClass, {
+      chart: {
+        backgroundColor: null,
+        plotBackgroundColor: null,
+        plotBorderWidth: null,
+        plotShadow: false,
+        type: 'pie',
+        style: {
+          fontFamily: 'Rubik'
+        }
+      },
+      title: {
+        text: null
+      },
+      credits: {
+        enabled: false
+      },
+      tooltip: {
+        enabled: false,
+        pointFormat: '{series.name}: <b>{point.percentage:.1f}%</b>'
+      },
+      legend: {
+        enabled: false,
+        align: 'right',
+        layout: 'vertical',
+        verticalAlign: 'middle',
+        useHTML: true,
+        itemMarginTop: 3,
+        itemMarginBottom: 3,
+        itemStyle: {
+          fontFamily: "Helvetica, Arial, sans-serif",
+          fontWeight: 700,
+          fontSize: '26px'
+        }
+      },
+      plotOptions: {
+        pie: {
+          innerSize: '65%',
+          borderWidth: 0,
+          allowPointSelect: true,
+          cursor: 'pointer',
+          dataLabels: {
+            enabled: true,
+            connectorWidth: 0,
+            distance: 10,
+            useHTML: true,
+            style: {
+              fontSize: '32px'
+            },
+            formatter: function() {
+              return parseInt(this.percentage) + '%'
+            }
           },
-          formatter: function() {
-            return parseInt(this.percentage) + '%'
-          }
-        },
-        showInLegend: true
-      }
-    },
-    series: [{
-      name: 'Brands',
-      colorByPoint: true,
-      data: piedata
-    }]
-  });
+          showInLegend: true
+        }
+      },
+      series: [{
+        name: 'Options',
+        colorByPoint: true,
+        data: this.series
+      }]
+    });
+  };
 
-  activechart = pie;
-}
+  return PieChart;
+}(Highcharts));
