@@ -73,9 +73,11 @@ var Charts = (function($, PollS, ChartC, BarC, PieC, ColumnC) {
 
   function onPollUpdate(data) {
     var options = PollS.options();
-    var results = [];
-    for(var i = 0; i < options.length; ++i) {
-      results.push(0);
+    var results = PollS.results();
+    if(!results.length) {
+      for(var i = 0; i < options.length; ++i) {
+        results.push(0);
+      }
     }
     activeChart.handle.create(options, results, activeChart.containerClass, selectedColor);
   }
