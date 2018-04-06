@@ -54,7 +54,7 @@ var Poll = (function() {
     console.log('onNewActivePoll', data);
     if(['nextPoll', 'leaderboard', 'CTA', 'dynamic'].indexOf(viewType) === -1 ||
        typeof data.response === 'undefined' ||
-       isNaN(Number(data.response))) return;
+       isNaN(Number(data.response.id))) return;
     lastActivePollId = Number(data.response.id);
     hasActivePollChanged = true;
 
