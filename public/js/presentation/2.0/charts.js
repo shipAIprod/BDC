@@ -107,13 +107,20 @@ var Charts = (function($, PollS, ChartC, BarC, PieC, ColumnC) {
         }
       }
       $('.presentationchart, .line-votes, .pie-info, .pielegend, .column-votes').hide();
-      activeChart.handle.create(PollS.options(), PollS.results(), activeChart.containerClass, selectedColor);
+      $('.chart-theme-tab').show();
+      var color = (type === 'pie') ? '' : selectedColor;
+      activeChart.handle.create(PollS.options(), PollS.results(), activeChart.containerClass, color);
 
       switch(type) {
         case 'bar':
           $('.presentation__chart .presentationchart--line').show();
           break;
         case 'pie':
+          $('.chart-theme-tab').removeClass('active');
+          $('.chart-type-tab').addClass('active');
+          $('#theme').removeClass('active');
+          $('#type').addClass('active');
+          $('.chart-theme-tab').hide();
           $('.presentation__chart .presentationchart--pie, .presentation__chart .pielegend').show();
           break;
         case 'column':

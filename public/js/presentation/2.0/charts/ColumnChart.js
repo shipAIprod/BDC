@@ -183,24 +183,3 @@ var ColumnChart = (function(hCharts) {
 
   return ColumnChart;
 }(Highcharts));
-
-//-- Create Bar Graph with provided
-//-- Color Scheme
-function createColumn(columndata) {
-
-  //-- Create Column Text X items
-  $('.column-votes li').remove();
-
-  var votesno = columndata.length;
-
-  for (var i = 0; i < votesno; i++) {
-    var itemno = i + 1;
-    var legenditem = '<li>Text <span class="badge">' + itemno + '</span></li>';
-
-    $('.column-votes ul').append(legenditem);
-  }
-
-  column = Highcharts
-
-  activechart = column;
-}

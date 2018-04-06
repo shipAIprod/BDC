@@ -11,7 +11,8 @@ var PollUI = (function($, links, PollS, TokenM, request) {
       name: 'newActive',
       callback: onPollUpdate
     }]);
-    if(!TokenM.get().session) {
+    var tokens = TokenM.get();
+    if(tokens.link || !tokens.session) {
       $('.presentation-side-buttons .btn-poll-controls').hide();
       $('.presentation-side-buttons .second-distancer').hide();
     } else {

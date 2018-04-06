@@ -57,7 +57,10 @@ var PieChart = (function(hCharts) {
       }
     }
 
-    updateSeries && this.updateSeriesColor();
+    if(updateSeries) {
+      this.updateSeriesColor();
+      this._createLegend();
+    }
   };
 
   PieChart.prototype.updateSeriesColor = function() {
