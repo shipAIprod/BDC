@@ -1,0 +1,84 @@
+<section class="presentation-side">
+  <div class="presentation-side-head">
+    <a href="#" class="btn-closesidebar"><i class="icon-x"></i></a>
+    <h5>Settings</h5>
+  </div>
+  <div class="presentation-side-body scrollbar">
+    <div class="presentation-item presentation-item--switch">
+      <p class="theme-light">Dark Mode</p>
+      <input type="checkbox" class="switch switch--theme" name=" " />
+    </div>
+    <!--<div class="presentation-item presentation-item--switch">
+      <p class="theme-light">Instructions Mode</p>
+      <input type="checkbox" class="switch switch--instructions" name=" " />
+    </div>-->
+    <!-- Nav tabs -->
+    <ul class="nav nav-tabs nav-tabs-chart" role="tablist">
+      <li role="presentation" class="chart-type-tab active"><a href="#type" aria-controls="presentation type" role="tab" data-toggle="tab">Chart type</a></li>
+      <li role="presentation" class="chart-theme-tab"><a href="#theme" aria-controls="presentation theme" role="tab" data-toggle="tab">Color theme</a></li>
+    </ul>
+    <!-- Tab panes -->
+    <div class="tab-content">
+      <div role="tabpanel" class="tab-pane active" id="type">
+        <div class="btn-group btn-group-rich btn-group-rich-images btn-group-charttype">
+          <a href="#" class="btn btn-default btn-linechart active" data-chart=".presentationchart--line">
+              <img src="static/img/menuicon-bar.png" alt="Bars"/>
+              <p>Bar</p>
+            </a>
+          <a href="#" class="btn btn-default btn-columnchart" data-chart=".presentationchart--column">
+              <img src="static/img/menuicon-column.png" alt="Column"/>
+              <p>Column</p>
+            </a>
+          <a href="#" class="btn btn-default btn-piechart" data-chart=".presentationchart--pie">
+              <img src="static/img/menuicon-pie.png" alt="Pie"/>
+              <p>Pie</p>
+            </a>
+        </div>
+      </div>
+      <div role="tabpanel" class="tab-pane" id="theme">
+        <div class="btn-group btn-group-rich btn-group-rich-images">
+          <a href="#" class="btn btn-default btn-defaulttheme active">
+              <img src="static/img/menuicon-bar.png" alt="Multiple colors"/>
+            </a>
+          <a href="#" class="btn btn-default btn-bluetheme">
+              <img src="static/img/menuicon-color-1.png" alt="Blue"/>
+            </a>
+          <a href="#" class="btn btn-default btn-goldtheme">
+              <img src="static/img/menuicon-color-2.png" alt="Gold"/>
+            </a>
+        </div>
+      </div>
+    </div>
+    <div class="distancer distancer--supershort"></div>
+    <div class="presentation-side-buttons">
+      <a href="#" class="btn btn-outline btn-block btn--withendicon btn-showfullscreen">Full Screen<i class="icon-expand"></i></a>
+      <!--<a href="#" class="btn btn-outline btn-block btn-side btn--withendicon" data-toggle="modal" data-target="#modal-pptembed">PowerPoint Embed<i class="icon-ppoint"></i></a>-->
+      <div class="distancer distancer--supershort"></div>
+      <a href="#" target="_blank" class="btn btn-outline btn-block btn-side btn--withendicon btn-poll-edit btn-poll-controls">Edit Poll<i class="icon-edit"></i></a>
+      <a href="#" target="_blank" class="btn btn-outline btn-block btn-side btn--withendicon btn-poll-new btn-poll-controls">New Poll<i class="icon-plus"></i></a>
+      <div class="distancer distancer--supershort second-distancer"></div>
+      <!--<div class="logobox">
+        <div class="logobox-logo">
+          <img src="static/img/logo-swift-by-excitem.png" alt="Logo" />
+        </div>
+        <div class="logobox-action">
+          <input type="file" name=" " />
+          <p>Upload your logo<i class="icon-upload"></i></p>
+        </div>
+      </div>
+      <div class="progress">
+        <div class="progress-bar progress-bar-success" role="progressbar" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100" style="width: 40%">
+          <span class="sr-only">40% Complete (success)</span>
+        </div>
+      </div>
+      <div class="distancer distancer--supershort"></div>-->
+      <a href="#" class="btn btn-outline btn-block btn-side btn--withendicon btn-poll-reset btn-poll-controls">Reset Poll Votes<i class="icon-refresh"></i></a>
+    </div>
+    <!--
+      <a href="#" class="btn btn-default btn-share"><i class="icon-share"></i></a> -->
+  </div>
+  <!--
+    <div class="presentation-side-foot">
+      <a href="#" class="btn btn-primary btn--withicon btn-startpoll btn--toggle"><i class="icon-play"></i><span class="normalmode">Start</span><span class="altmode">Stop</span></a>
+    </div> -->
+</section>

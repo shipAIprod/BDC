@@ -1,0 +1,122 @@
+var Controller = (function($, UserS, PollS, PollUI, UserUI) {
+  'use strict';
+
+  function initialize() {
+    $('input[type="checkbox"].switch').checkbox({
+      toggle: true
+    });
+
+    setupListeners();
+    introCountDown();
+    UserS.init(function(err) {
+      if(err) {
+        // TODO: Let user know
+      }
+      PollS.init(UserS.accountName());
+      PollUI.init();
+      UserUI.init();
+      Charts.init();
+    });
+  }
+
+  function introCountDown() {
+    var count = 5;
+    var countdown = setInterval(function() {
+      $('.presentation__counter').text('0:0' + count);
+      if (count === 0) {
+        clearInterval(countdown);
+        $('body').removeClass('introvisible');
+      }
+      count--;
+    }, 1000);
+  }
+
+  function setupListeners() {
+    $('.btn-group').each(function() {
+      var group = $(this);
+      var groupbtns = group.find('.btn');
+
+      groupbtns.on('click', function(e) {
+        e.preventDefault();
+        groupbtns.removeClass('active');
+        $(this).addClass('active');
+      });
+    });
+
+    //-- Open & Close Settings
+    $('.btn-showsettings').on('click', function(e) {
+      e.preventDefault();
+      $('body').addClass('sideopen');
+    });
+
+    $('.btn-closesidebar').on('click', function(e) {
+      e.preventDefault();
+      $('body').removeClass('sideopen');
+    });
+
+    $('body').on('click', function(e) {
+      var clicked = $(e.target);
+
+      if (clicked.parents('.presentation-side').length === 0 &&
+        clicked.parents('.modal').length === 0 &&
+        !clicked.hasClass('btn-settings')) {
+        $('body').removeClass('sideopen');
+      }
+    });
+
+    //-- Show intro
+    $('.btn-showintrobox').on('click', function(e) {
+      e.preventDefault();
+      $('body').addClass('introactive');
+    });
+
+    //-- Close intro
+    $('.btn-closeintro').on('click', function(e) {
+      e.preventDefault();
+      $('body').removeClass('introactive introvisible');
+    });
+
+    //-- FullScreen mode
+    $('.btn-showfullscreen').on('click', function(e) {
+      e.preventDefault();
+      toggleFullScreen();
+    });
+
+    //-- Add body class in fullscreen mode
+    $(document).on('webkitfullscreenchange mozfullscreenchange fullscreenchange MSFullscreenChange', function() {
+      $('body').toggleClass('fullscreen');
+    });
+
+    //-- Visual theme change
+    $('.switch--theme').on('change', function() {
+      $('body').toggleClass('darktheme');
+    });
+  }
+
+  function toggleFullScreen() {
+    if (!document.fullscreenElement &&
+      !document.mozFullScreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen();
+      } else if (document.documentElement.msRequestFullscreen) {
+        document.documentElement.msRequestFullscreen();
+      } else if (document.documentElement.mozRequestFullScreen) {
+        document.documentElement.mozRequestFullScreen();
+      } else if (document.documentElement.webkitRequestFullscreen) {
+        document.documentElement.webkitRequestFullscreen(Element.ALLOW_KEYBOARD_INPUT);
+      }
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      } else if (document.msExitFullscreen) {
+        document.msExitFullscreen();
+      } else if (document.mozCancelFullScreen) {
+        document.mozCancelFullScreen();
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+    }
+  }
+
+  initialize();
+})(jQuery, UserStore, PollStore, PollUI, UserUI);

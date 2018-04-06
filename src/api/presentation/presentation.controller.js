@@ -1,63 +1,217 @@
 import Sequelize from 'sequelize';
 import active from '../poll/active';
 import getPoll from '../../controllers/poll/getPoll';
-import getUserByPollId from '../users/users.controller';
+import stopPoll from '../../controllers/poll/stop';
+import * as UserController from '../users/users.controller';
 import PresentationPageLink from '../../models/poll_presentation_link';
-import * as UserHelper from '../../helpers/user';
-import { isActive } from '../../controllers/poll/presentation';
+import { getLinkInfo, upsertPresentationPageLink } from '../../controllers/poll/presentation';
 import hashGen from 'hash.js';
+import model from '../../controllers/model/template';
 
-const presentationPageRoot = 'presentation/poll/';
-
-const normalizeLinkData = (link) => {
-  const linkData = link;
-  linkData.selectedPollId = link.pollId;
-  linkData.hash = link.link;
-  linkData.link = process.env.API_ROOT + presentationPageRoot + link.link;
-  delete linkData.pollId;
-  delete linkData.createdAt;
-  delete linkData.updatedAt;
-  delete linkData.deletedAt;
-  delete linkData.id;
-  return linkData;
+export const getPresentationPage = (req, res) => {
+  if (!req.query.id && !req.query.eId) {
+    return res.status(404).end();
+  }
+  let model;
+  if (!isNaN(Number(req.query.id))) {
+    model = getPresentationPageModel(req.query.id);
+    res.render(model.template, model);
+  } else if (req.query.eId.length === 64) {
+    getLinkInfo({
+      link: req.query.eId
+    }, (err, data) => {
+      if(err) {
+        return res.status(404).end();
+      }
+      model = getPresentationPageModel(data.selectedPollId, data);
+      res.render(model.template, model);
+    });
+  } else {
+    return res.status(404).end();
+  }
 };
 
-const getPresentationPageByPollId = (pollId, res, options = {}) => {
-  let pollInfo;
+const getPresentationPageModel = (initPollId, options = {}) => {
+  const viewModel = model.get();
+  Object.assign(viewModel, {
+    options: JSON.stringify(options),
+    initPollId,
+    presentationPageURLs: JSON.stringify({
+      pollResults: `${viewModel.basePath}api/v1/poll/vote/percentages`,
+      nextPoll: `${viewModel.basePath}presentation/poll/next`,
+      previousPoll: `${viewModel.basePath}presentation/poll/prev`,
+      startPoll: `${viewModel.basePath}presentation/poll/start`,
+      stopPoll: `${viewModel.basePath}presentation/poll/stop`,
+      pollData: `${viewModel.basePath}presentation/poll/data`,
+      userData: `${viewModel.basePath}presentation/user/data`,
+      editPoll: `${process.env.SERVER_ORIGIN}/poll/edit/`,
+      resetPoll: `${viewModel.basePath}api/v1/poll/reset`,
+      createPoll: `${process.env.SERVER_ORIGIN}/poll/create`,
+    }),
+    template: 'presentation/2.0/index'
+  });
+  return viewModel;
+};
 
-  console.log('linkData', options);
-  getPoll.getCurrentPrevNextPolls(pollId, (data) => {
-    if (!data) {
+export const authenticate = (req, res, next) => {
+  if (!(req.token &&
+        req.token.id) &&
+      !(req.query.eId &&
+      req.query.eId.length === 64)) {
+    return res.status(404).end();
+  }
+
+  if(req.query.eId) {
+    // Auth by hash
+    getLinkInfo({
+      link: req.query.eId
+    }, (err, data) => {
+      if(err) {
+        console.log('auth', err);
+        return res.status(404).end();
+      }
+      req.pollId = req.query.id || data.selectedPollId;
+      next();
+    });
+  } else if(req.token.id) {
+    // Auth by userId
+    req.userId = req.token.id;
+    req.pollId = (!isNaN(Number(req.query.id)) && req.query.id) || null;
+    next();
+  } else {
+    res.status(404).end();
+  }
+};
+
+export const getPollData = (req, res) => {
+  if(req.userId) {
+    getPollDataByUserId(req.userId, req.pollId, (err, data) => {
+      if(err) {
+        return res.status(404).end();
+      }
+      res.json(data);
+    });
+  } else if(req.pollId) {
+    getPollDataByPollId(req.pollId, (err, data) => {
+      if(err) {
+        return res.status(404).end();
+      }
+      res.json(data);
+    });
+  } else {
+    res.status(404).end();
+  }
+};
+
+const getPollDataByUserId = (userId, pollId, cb) => {
+  if(!pollId) {
+    getPoll.getActiveInfoByUserId(userId, (err, data) => {
+      if(err || !data.polls.length || !data.polls[0].id) {
+        return cb(true);
+      }
+      getPollDataByPollId(data.polls[0].id, (err, data) => {
+        if(err || !data) {
+          return cb(true);
+        }
+        cb(null, data);
+      });
+    });
+  } else {
+    getPoll.havePollAccess(pollId, userId, (err, data) => {
+      if(err || !data) {
+        return cb(true);
+      }
+      getPollDataByPollId(pollId, (err, data) => {
+        if(err || !data) {
+          return cb(true);
+        }
+        cb(null, data);
+      });
+    });
+  }
+};
+
+const getPollDataByPollId = (pollId, cb) => {
+  getPoll.getPollByPollId(pollId, (err, data) => {
+    if (err || !data) {
+      return cb(true);
+    }
+    cb(null, data);
+  });
+};
+
+// This is a hack middleware until BAL-1401 is completed
+export const getUserId = (req, res, next) => {
+  if(req.userId) {
+    req.user = {
+      id: +req.userId
+    }
+    req.body.pollId = +req.query.id;
+    next();
+  } else if(req.pollId) {
+    UserController.getUserByPollId(req.pollId, (user) => {
+      if(!user) {
+        return res.status(404).end();
+      }
+      req.user = {
+        id: +user.dataValues.userId
+      };
+      req.body.pollId = +req.query.id;
+      next();
+    }, true);
+  } else {
+    res.status(404).end();
+  }
+};
+
+export const getUserData = (req, res) => {
+  if(req.userId) {
+    UserController.getBasicUserInfoByUserId(req.userId, (err, data) => {
+      if(err) {
+        return res.status(404).end();
+      }
+      res.json(data);
+    });
+  } else if(req.pollId) {
+    UserController.getUserByPollId(req.pollId, (user) => {
+      if(!user) {
+        return res.status(404).end();
+      }
+      res.json(user);
+    });
+  } else {
+    res.status(404).end();
+  }
+};
+
+export const getNextPollId = (req, res) => {
+  const pollId = req.pollId || req.query.id;
+  if(!pollId) {
+    return res.status(400).end();
+  }
+  getPoll.getAdjacentPollByPollId(pollId, (err, nextPollId) => {
+    if(err || !nextPollId) {
       return res.status(404).end();
     }
-    pollInfo = data;
-    getUserByPollId(pollId, (user) => {
-      res.render('presentation', {
-        pollInfo: JSON.stringify(pollInfo),
-        user: JSON.stringify(UserHelper.normalizeUserData(user)),
-        basePath: process.env.API_ROOT,
-        options: JSON.stringify(options),
-      });
+    res.json({
+      nextPollId
     });
   });
 };
 
-const getPresentationPageByLink = (link, res) => {
-  PresentationPageLink.findOne({
-    where: {
-      link,
-    },
-  })
-  .then((linkData) => {
-    linkData = linkData.dataValues;
-    return isActive(linkData, (err) => {
-      if(err) {
-        return res.status(404).end();
-      }
-      return getPresentationPageByPollId(linkData.pollId, res, normalizeLinkData(linkData));
+export const getPreviousPollId = (req, res) => {
+  const pollId = req.pollId || req.query.id;
+  if(!pollId) {
+    return res.status(400).end();
+  }
+  getPoll.getAdjacentPollByPollId(pollId, (err, prevPollId) => {
+    if(err || !prevPollId) {
+      return res.status(404).end();
+    }
+    res.json({
+      prevPollId
     });
-  })
-  .catch(err => res.status(404).end());
+  }, false);
 };
 
 export const savePresentationPageLink = (req, res) => {
@@ -69,50 +223,26 @@ export const savePresentationPageLink = (req, res) => {
   }
   req.body.link = hashGen.sha256().update(`${req.body.id}${new Date().getTime()}`).digest('hex');
 
-  PresentationPageLink
-  .upsert({
-    pollId: req.body.id,
-    canStartStopPolls: req.body.canStartStopPolls,
-    restrictToCurrentPoll: req.body.restrictToCurrentPoll,
-    expirationDays: req.body.expirationDays,
-    link: req.body.link,
-  })
-  .then((data) => {
-    console.log('data', data);
-    res.status(200).end();
-  })
-  .catch((err) => {
-    res.status(400).end();
+  upsertPresentationPageLink(req.body, (err) => {
+    let status = 200;
+    if(err) {
+      status = 400;
+    }
+    res.status(status).end();
   });
 };
 
 export const getPresentationPageLink = (req, res) => {
-  if (!req.params.id || isNaN(Number(req.params.id))) {
+  if (!req.query.id || isNaN(Number(req.query.id))) {
     return res.status(400).json({error: 'Missing poll id'});
   }
-  PresentationPageLink.findOne({
-    where: {
-      pollId: req.params.id,
-    },
-  })
-  .then((data) => {
-    res.json(normalizeLinkData(data));
-  })
-  .catch((err) => {
-    res.json({});
+  getLinkInfo({
+    pollId: req.query.id
+  }, (err, data) => {
+    if(err) {
+      return res.json({});
+    }
+    res.json(data);
   });
-};
-
-export const getPresentationPage = (req, res) => {
-  if (!req.params.id) {
-    return res.status(404).end();
-  }
-  const uri = {};
-  if (!isNaN(Number(req.params.id))) {
-    return getPresentationPageByPollId(req.params.id, res);
-  } else if (req.params.id.length === 64) {
-    return getPresentationPageByLink(req.params.id, res);
-  }
-  return res.status(404).end();
 };
 

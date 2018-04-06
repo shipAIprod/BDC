@@ -45,7 +45,7 @@ function createClient() {
   var filters = [];
   filters.push(accountNames[Math.floor(Math.random() * accountNames.length)]);
   filters.push(pollIds[filters[0]][Math.floor(Math.random() * pollIds[filters[0]].length)]);
-  pollEventsManager.filter(filters);
+  pollEventsManager.addFilters(filters);
   pollEventsManager.listen(supportedEvents);
   managers.push(pollEventsManager);
 }
