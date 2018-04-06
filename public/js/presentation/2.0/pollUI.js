@@ -62,10 +62,6 @@ var PollUI = (function($, links, PollS, TokenM, request) {
   }
 
   function onPollUpdate() {
-    var mediumsEnabled = PollS.mediumState();
-    mediumsEnabled.sms ? $('.vote-by-sms').show() : $('.vote-by-sms').hide();
-    mediumsEnabled.web ? $('.vote-by-web').show() : $('.vote-by-web').hide();
-    !mediumsEnabled.sms || !mediumsEnabled.web ? $('.presentation__vote .delimit').hide() : $('.presentation__vote .delimit').show();
     // TODO: Need to limit max length
     $('.presentation__title h1').text(PollS.question());
     $('.presentation-side-buttons .btn-poll-edit').attr('href', links.editPoll + PollS.id());

@@ -10,7 +10,7 @@ var UserUI = (function($, UserS, PollS) {
     },
     {
       name: 'newActive',
-      callback: onPollNew
+      callback: onPollUpdate
     }]);
   }
 
@@ -43,11 +43,24 @@ var UserUI = (function($, UserS, PollS) {
   }
 
   function onPollUpdate() {
-    //PollS.isWebEnabled(); $('.vote-by-sms').hide();
-  }
-
-  function onPollNew() {
-    //PollS.isWebEnabled(); $('.vote-by-sms').hide();
+    var mediumsEnabled = PollS.mediumState();
+    if(mediumsEnabled.sms) {
+      $('.vote-by-sms').show();
+      $('.presentation__intro').addClass('presentation__intro--text');
+    } else {
+      $('.vote-by-sms').hide();
+    }
+    if(mediumsEnabled.web) {
+      $('.vote-by-web').show();
+      $('.presentation__intro').removeClass('presentation__intro--text');
+    } else {
+      $('.vote-by-web').hide();
+    }
+    if(!mediumsEnabled.sms || !mediumsEnabled.web) {
+      $('.presentation__vote .delimit').hide();
+    } else {
+      $('.presentation__vote .delimit').show();
+    }
   }
 
   return {
