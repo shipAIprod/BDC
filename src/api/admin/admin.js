@@ -156,13 +156,13 @@ const deleteStripeID = function (req, res, next) {
 };
 
 const updateExpiryDate = function (req, res, next) {
-  let newExpiryDate = req.body.newExpiryDate;
-  if(!newExpiryDate || newExpiryDate === 'false') {
+  let newActivateDate = req.body.newActivateDate;
+  if(!newActivateDate || newActivateDate === 'false') {
     console.log("Not changing expiry date");
     next();
     return;
   }
-  let activatingDate = new Date(newExpiryDate);
+  let activatingDate = new Date(newActivateDate);
   UserSettings.update(
     {
       activatingDate: activatingDate.toISOString()
