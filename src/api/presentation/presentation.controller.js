@@ -45,7 +45,7 @@ const getPresentationPageModel = (initPollId, options = {}) => {
       pollData: `${viewModel.basePath}presentation/poll/data`,
       userData: `${viewModel.basePath}presentation/user/data`,
       editPoll: '/poll/edit',
-      resetPoll: '/poll/reset',
+      resetPoll: `${viewModel.basePath}api/v1/poll/reset`,
       createPoll: '/poll/create',
     }),
     template: 'presentation/2.0/index'
