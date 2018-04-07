@@ -1,4 +1,4 @@
-var Controller = (function($, UserS, PollS, PollUI, UserUI) {
+var Controller = (function($, UserS, PollS, Charts, PollUI, UserUI) {
   'use strict';
 
   function initialize() {
@@ -91,6 +91,15 @@ var Controller = (function($, UserS, PollS, PollUI, UserUI) {
     $('.switch--theme').on('change', function() {
       $('body').toggleClass('darktheme');
     });
+
+    $('.btn-hideshowfooter').on('click', function (e) {
+      e.preventDefault();
+      $('body').toggleClass('footerhidden');
+
+      setTimeout(function(){
+        Charts.reflow();
+      }, 350);
+    });
   }
 
   function toggleFullScreen() {
@@ -119,4 +128,4 @@ var Controller = (function($, UserS, PollS, PollUI, UserUI) {
   }
 
   initialize();
-})(jQuery, UserStore, PollStore, PollUI, UserUI);
+})(jQuery, UserStore, PollStore, Charts, PollUI, UserUI);

@@ -82,6 +82,10 @@ var BarChart = (function(hCharts) {
     }
   };
 
+  BarChart.prototype.reflow = function() {
+    this.chart.reflow();
+  };
+
   BarChart.prototype.create = function(options, results, containerClass, colorScheme) {
     this.updateColor(colorScheme, false);
     this.populateCategories(options);

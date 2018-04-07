@@ -28,7 +28,7 @@ var UserUI = (function($, UserS, PollS) {
     if(logo) {
       var $userLogo;
       var append = true;
-      $('#swiftlogo').hide();
+      $('.swiftlogo').hide();
       if($('.presentation__logo .user-logo').length) {
         $userLogo = $('.presentation__logo .user-logo');
         append = false;

@@ -87,6 +87,10 @@ var PieChart = (function(hCharts) {
     }
   };
 
+  PieChart.prototype.reflow = function() {
+    this.chart.reflow();
+  };
+
   PieChart.prototype.create = function(options, results, containerClass, colorScheme) {
     this.updateColor(colorScheme, false);
     this.populateSeries(options, results);
