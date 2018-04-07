@@ -15,9 +15,12 @@ var PollUI = (function($, links, PollS, TokenM, request) {
     if(tokens.link || !tokens.session) {
       $('.presentation-side-buttons .btn-poll-controls').hide();
       $('.presentation-side-buttons .second-distancer').hide();
+      $('.presentation__ctrlfooter.embed').show();
+      $('body').addClass('presentationmode--embed');
     } else {
       $('.presentation-side-buttons .btn-poll-edit').attr('href', links.editPoll + PollS.id());
       $('.presentation-side-buttons .btn-poll-new').attr('href', links.createPoll);
+      $('.presentation__ctrlfooter.regular').show();
     }
   }
 

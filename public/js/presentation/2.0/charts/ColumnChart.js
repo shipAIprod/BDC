@@ -84,6 +84,10 @@ var ColumnChart = (function(hCharts) {
     }
   };
 
+  ColumnChart.prototype.reflow = function() {
+    this.chart.reflow();
+  };
+
   ColumnChart.prototype.create = function(options, results, containerClass, colorScheme) {
     this.updateColor(colorScheme, false);
     this.populateSeries(options, results);

@@ -82,23 +82,40 @@ var Charts = (function($, PollS, ChartC, BarC, PieC, ColumnC) {
     activeChart.handle.create(options, results, activeChart.containerClass, selectedColor);
   }
 
+  function reflow() {
+    if(!activeChart || !activeChart.handle) return;
+    activeChart.handle.reflow();
+  }
+
   function setupListeners() {
-    $('.btn-defaulttheme').on('click', function() {
+
+    $('.list-colordots a').on('click', function (e) {
+      e.preventDefault();
+
+      $('.list-colordots a').removeClass('active');
+      $(this).addClass('active');
+    });
+
+    $('.btn-defaulttheme').on('click', function(e) {
+      e.preventDefault();
       activeChart.handle.updateColor();
       selectedColor = '';
     });
 
-    $('.btn-bluetheme').on('click', function() {
+    $('.btn-bluetheme').on('click', function(e) {
+      e.preventDefault();
       activeChart.handle.updateColor('blue');
       selectedColor = 'blue';
     });
 
-    $('.btn-goldtheme').on('click', function() {
+    $('.btn-goldtheme').on('click', function(e) {
+      e.preventDefault();
       activeChart.handle.updateColor('gold');
       selectedColor = 'gold';
     });
 
-    $('.btn-group-charttype').on('click', 'a.btn', function() {
+    $('.btn-group-charttype').on('click', 'a.btn', function(e) {
+      e.preventDefault();
       var type;
       for(type in chartTypes) {
         if(!chartTypes.hasOwnProperty(type)) continue;
@@ -133,6 +150,7 @@ var Charts = (function($, PollS, ChartC, BarC, PieC, ColumnC) {
   }
 
   return {
-    init: initialize
+    init: initialize,
+    reflow: reflow
   };
 })(jQuery, PollStore, ChartCreator, BarChart, PieChart, ColumnChart);
