@@ -51,7 +51,6 @@ export default function(app) {
         {url: /\/password\/reset\/?$/ig, methods: ['PUT']},
         {url: /\/response\/insert\/limits/ig, methods: ['GET']},
         {url: /\/migrate/ig, methods: ['GET']},
-        {url: /\/admin\/search/ig, methods: ['GET']},
         {url: /\/on-air\/static/ig, methods: ['GET']},
         {url: /\/on-air\/dynamic/ig, methods: ['GET']},
         {url: /\/socket\.io/ig, methods: ['GET']},
