@@ -417,6 +417,7 @@ export const getUserByEmail = (req, res) => {
     })
     .then((user) => {
       if (!user) {
+        console.log('[Admin Dashboard] Query=', req.query.email, 'User not found');
         return noUserErr(res);
       }
       userData.user = user;
@@ -428,6 +429,7 @@ export const getUserByEmail = (req, res) => {
         })
         .then((userSettings) => {
           if (!userSettings) {
+            console.log('[Admin Dashboard] Query=', req.query.email, 'User Settings not found');
             return noUserErr(res);
           }
           userData.userSettings = userSettings;
@@ -438,13 +440,15 @@ export const getUserByEmail = (req, res) => {
             })
             .then((userTemplates) => {
               if (!userTemplates) {
+                console.log('[Admin Dashboard] Query=', req.query.email, 'User Templates not found');
                 return noUserErr(res);
               }
               userData.userTemplates = userTemplates;
               Template.findAll()
                 .then((templates) => {
                   if (!templates) {
-                    return console.log('Error while getting template list');
+                    console.log('[Admin Dashboard] Query=', req.query.email, 'Template list not found');
+                    return noUserErr(res);
                   }
                   userData.templates = templates;
                   controller.getPlanInfo(userId, function(planLimit) {
