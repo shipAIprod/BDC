@@ -159,8 +159,9 @@ var BarChart = (function(hCharts) {
             useHTML: true,
             style: {
               fontWeight: 700,
-              fontSize: '2em'
-            }
+              fontSize: '1.8em',
+            },
+            verticalAlign: 'middle'
           },
           borderWidth: 0,
           groupPadding: 0.02,

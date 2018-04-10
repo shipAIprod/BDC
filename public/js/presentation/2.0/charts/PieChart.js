@@ -168,7 +168,7 @@ var PieChart = (function(hCharts) {
             distance: 10,
             useHTML: true,
             style: {
-              fontSize: '2em'
+              fontSize: '1.8em'
             },
             formatter: function() {
               return parseInt(this.percentage) + '%'
