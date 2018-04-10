@@ -178,7 +178,7 @@ var ColumnChart = (function(hCharts) {
           useHTML: true,
           style: {
             fontWeight: '500',
-            fontSize: '20px'
+            fontSize: '1.8em'
           }
         }
       }]

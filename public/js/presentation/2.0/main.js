@@ -10,7 +10,11 @@ var Controller = (function($, UserS, PollS, Charts, PollUI, UserUI) {
     introCountDown();
     UserS.init(function(err) {
       if(err) {
-        // TODO: Let user know
+        new Noty({
+          type: 'error',
+          theme: 'relax',
+          text: 'Failed to obtain user information.'
+        }).show();
       }
       PollS.init(UserS.accountName());
       PollUI.init();
