@@ -1,7 +1,8 @@
 import connection from '../../modules/DDBConnection';
+import database from '../../lib/database.js';
 import Sequelize from 'sequelize';
 import controller from '../../controllers/responseLimit';
-import User from '../../api/users/user.model';
+import User from '../users/user.model';
 import Group from '../../models/group';
 import Plan from '../../models/plan';
 import UserSettings from '../../models/user_settings';
@@ -14,117 +15,6 @@ export const getSearchPage = (req, res) => {
     basePath: process.env.API_ROOT,
     redirectPath: process.env.SERVER_ORIGIN
   });
-};
-
-export const isAdmin = function (req, res, next) {
-  let isAdmin = false;
-  let caller = req.user;
-  for (let i = 0; i < caller.groups.length; ++i) {
-    if (['admin'].indexOf(caller.groups[i].dataValues.name.toLowerCase().trim()) !== -1) {
-      isAdmin = true;
-      next();
-      break;
-    }
-  }
-  if (!isAdmin) {
-    return res.status(401).end();
-  }
-};
-
-const noEmailErr = function(res) {
-  return res.status(404).json({
-    error: 'User not found',
-    code: 'EMPTY_EMAIL'
-  });
-};
-
-const noUserErr = function(res) {
-  return res.status(404).json({
-    error: 'User not found',
-    code: 'NO_USER'
-  });
-};
-
-export const getUserByEmail = (req, res) => {
-  const userData = {
-    user: null,
-    userSettings: null,
-    userTemplates: null,
-    templates: null,
-    responses: null
-  };
-  if (!req.query.email) {
-    noEmailErr(res);
-  }
-  User.findOne({
-    where: {
-      email: req.query.email
-    },
-      include: [
-        Plan,
-        Group
-      ]
-    })
-    .then((user) => {
-      if (!user) {
-        noUserErr(res);
-      }
-      userData.user = user;
-      let userId = user.id;
-      UserSettings.findOne({
-        where: {
-          userId
-        }
-      })
-      .then((userSettings) => {
-        if (!userSettings) {
-          return noUserErr(res);
-        }
-        userData.userSettings = userSettings;
-        UserTemplate.findAll({
-          where: {
-            userId
-          }
-        })
-        .then((userTemplates) => {
-          if (!userTemplates) {
-            noUserErr(res);
-          }
-          userData.userTemplates = userTemplates;
-          Template.findAll()
-          .then((templates) => {
-            if (!templates) {
-              return console.log('Error while getting template list');
-            }
-            userData.templates = templates;
-            controller.getPlanInfo(userId, function(planLimit){
-              userData.responses = {
-                userResponses: planLimit
-              }
-              res.send({
-                userData
-              })
-            })
-          })
-          .catch((err) => {
-            console.log('Error getting templates from database', err);
-            res.status(500).json({error: 'Error while getting template list'});
-          });
-        })
-        .catch((err) => {
-          console.log('Error getting user templates from database', err);
-          res.status(500).json({error: 'Error while getting user template list'});
-        });
-      })
-      .catch((err) => {
-        console.log('Error getting user settings from database', err);
-        res.status(500).json({error: 'Error while getting user settings'});
-      });
-    })
-    .catch((err) => {
-      console.log('Error getting user from database', err);
-      res.status(500).json({error: 'Error while getting user'});
-    });
 };
 
 const updateAccountName = function (req, res, next) {
@@ -498,6 +388,117 @@ const updatePlan = (req, res, next) => {
     console.log("Could not find plan");
     return res.status(500).json({error: 'Error when finding plan'});
   });
+};
+
+export const isAdmin = function (req, res, next) {
+  let isAdmin = false;
+  let caller = req.user;
+  for (let i = 0; i < caller.groups.length; ++i) {
+    if (['admin'].indexOf(caller.groups[i].dataValues.name.toLowerCase().trim()) !== -1) {
+      isAdmin = true;
+      next();
+      break;
+    }
+  }
+  if (!isAdmin) {
+    return res.status(401).end();
+  }
+};
+
+const noEmailErr = function(res) {
+  return res.status(404).json({
+    error: 'User not found',
+    code: 'EMPTY_EMAIL'
+  });
+};
+
+const noUserErr = function(res) {
+  return res.status(404).json({
+    error: 'User not found',
+    code: 'NO_USER'
+  });
+};
+
+export const getUserByEmail = (req, res) => {
+  const userData = {
+    user: null,
+    userSettings: null,
+    userTemplates: null,
+    templates: null,
+    responses: null
+  };
+  if (!req.query.email) {
+    noEmailErr(res);
+  }
+  User.findOne({
+    where: {
+      email: req.query.email
+    },
+      include: [
+        Plan,
+        Group
+      ]
+    })
+    .then((user) => {
+      if (!user) {
+        noUserErr(res);
+      }
+      userData.user = user;
+      let userId = user.id;
+      UserSettings.findOne({
+        where: {
+          userId
+        }
+      })
+      .then((userSettings) => {
+        if (!userSettings) {
+          return noUserErr(res);
+        }
+        userData.userSettings = userSettings;
+        UserTemplate.findAll({
+          where: {
+            userId
+          }
+        })
+        .then((userTemplates) => {
+          if (!userTemplates) {
+            noUserErr(res);
+          }
+          userData.userTemplates = userTemplates;
+          Template.findAll()
+          .then((templates) => {
+            if (!templates) {
+              return console.log('Error while getting template list');
+            }
+            userData.templates = templates;
+            controller.getPlanInfo(userId, function(planLimit){
+              userData.responses = {
+                userResponses: planLimit
+              }
+              res.send({
+                userData
+              })
+            })
+          })
+          .catch((err) => {
+            console.log('Error getting templates from database', err);
+            res.status(500).json({error: 'Error while getting template list'});
+          });
+        })
+        .catch((err) => {
+          console.log('Error getting user templates from database', err);
+          res.status(500).json({error: 'Error while getting user template list'});
+        });
+      })
+      .catch((err) => {
+        console.log('Error getting user settings from database', err);
+        res.status(500).json({error: 'Error while getting user settings'});
+      });
+    })
+    .catch((err) => {
+      console.log('Error getting user from database', err);
+      res.status(500).json({error: 'Error while getting user'});
+    });
 };
 
 export const updateUserData = () => {
