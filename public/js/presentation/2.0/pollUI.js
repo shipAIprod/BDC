@@ -1,5 +1,6 @@
 var PollUI = (function($, links, PollS, TokenM, request) {
   'use strict';
+  var authenticationMethod = '';
 
   function initialize() {
     setupListeners();
@@ -12,15 +13,19 @@ var PollUI = (function($, links, PollS, TokenM, request) {
       callback: onPollUpdate
     }]);
     var tokens = TokenM.get();
-    if(tokens.link || !tokens.session) {
+    if(tokens.link) {
       $('.presentation-side-buttons .btn-poll-controls').hide();
       $('.presentation-side-buttons .second-distancer').hide();
       $('.presentation__ctrlfooter.embed').show();
       $('body').addClass('presentationmode--embed');
-    } else {
+      authenticationMethod = 'link';
+    } else if(tokens.session) {
       $('.presentation-side-buttons .btn-poll-edit').attr('href', links.editPoll + PollS.id());
       $('.presentation-side-buttons .btn-poll-new').attr('href', links.createPoll);
       $('.presentation__ctrlfooter.regular').show();
+      authenticationMethod = 'session';
+    } else {
+      notifyUser('Failed to load page, please log in');
     }
   }
 
@@ -34,34 +39,56 @@ var PollUI = (function($, links, PollS, TokenM, request) {
     }
   }
 
+  function errorMessageCTAString() {
+    var errorMessage = ' ';
+    if(authenticationMethod === 'link') {
+      errorMessage += 'Your Powerpoint Embed link may have expired.';
+    } else if(authenticationMethod === 'session') {
+      errorMessage += 'Your session may have expired, please try signing in again.';
+    }
+    return errorMessage;
+  }
+
   function setupListeners() {
     $('.btn-startpoll').on('click', function(e) {
       e.preventDefault();
       PollS.toggleActive(function(err) {
         if(err) {
-          // TODO: Let user know
+          notifyUser('Failed to change poll active state.' + errorMessageCTAString());
         }
       });
     });
 
     $('.btn-prev').on('click', function(e) {
       e.preventDefault();
-      PollS.loadPrevious();
+      PollS.loadPrevious(function(err) {
+        notifyUser('Failed to load previous poll.' + errorMessageCTAString());
+      });
     });
 
     $('.btn-next').on('click', function(e) {
       e.preventDefault();
-      PollS.loadNext();
+      PollS.loadNext(function(err) {
+        notifyUser('Failed to load next poll.' + errorMessageCTAString());
+      });
     });
 
     $('.btn-poll-reset').on('click', function(e) {
       e.preventDefault();
       if(confirm('Are you sure you want to reset poll votes?')) {
         PollS.reset(function() {
-          // TODO: Tell user something bad happened
+          notifyUser('Failed to reset poll votes.' + errorMessageCTAString());
         });
       };
     });
+  }
+
+  function notifyUser(errorMessage) {
+    new Noty({
+      type: 'error',
+      theme: 'relax',
+      text: errorMessage
+    }).show();
   }
 
   function onPollUpdate() {

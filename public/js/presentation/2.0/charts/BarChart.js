@@ -159,7 +159,7 @@ var BarChart = (function(hCharts) {
             useHTML: true,
             style: {
               fontWeight: 700,
-              fontSize: '24px'
+              fontSize: '2em'
             }
           },
           borderWidth: 0,

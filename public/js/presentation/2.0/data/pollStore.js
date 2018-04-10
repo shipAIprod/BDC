@@ -42,10 +42,12 @@ var PollStore = (function($, initPollId, links, EventM, request) {
     pollEventsManager.addFilters([accountName, pollId]);
     pollEventsManager.listen(supportedEvents);
 
-    getPollInfo(function() {
+    getPollInfo(function(err) {
+      if(err) return;
       notifyListeners('newActive');
     });
     updateResults(function(err) {
+      if(err) return;
       haveResults = true;
       notifyListeners('results');
     }, true);
@@ -84,12 +86,14 @@ var PollStore = (function($, initPollId, links, EventM, request) {
     pollEventsManager.addFilters([pollId]);
 
     if (!havePollInfo) {
-      getPollInfo(function() {
+      getPollInfo(function(err) {
+        if(err) return;
         notifyListeners('newActive');
       });
     }
 
     updateResults(function(err) {
+      if(err) return;
       haveResults = true;
       notifyListeners('results');
     }, true);
@@ -205,27 +209,25 @@ var PollStore = (function($, initPollId, links, EventM, request) {
     };
   }
 
-  function loadNext() {
+  function loadNext(cb) {
     if (!links.nextPoll) return false;
     request.get({
       url: links.nextPoll + '?id=' + pollId
     }, function(err, response) {
       if (err || !response) {
-        // TODO: Tell user we failed to load the poll data
-        return;
+        return cb(err || true);
       }
       initializeByPollId(+response.nextPollId);
     });
   }
 
-  function loadPrevious() {
+  function loadPrevious(cb) {
     if (!links.previousPoll) return false;
     request.get({
       url: links.previousPoll + '?id=' + pollId
     }, function(err, response) {
       if (err || !response) {
-        // TODO: Tell user we failed to load the poll data
-        return;
+        return cb(err || true);
       }
       initializeByPollId(+response.prevPollId);
     });
@@ -241,7 +243,6 @@ var PollStore = (function($, initPollId, links, EventM, request) {
       }
     }, function(err, response) {
       if (err || !response) {
-        // TODO: Tell user we failed to load the poll data
         return cb(err || true);
       }
       pollInfo = response;
@@ -259,7 +260,6 @@ var PollStore = (function($, initPollId, links, EventM, request) {
       }
     }, function(err, response) {
       if (err || !response) {
-        // TODO: Tell user we failed to load the poll data
         return cb(err || true);
       }
       cb(null);
@@ -294,7 +294,6 @@ var PollStore = (function($, initPollId, links, EventM, request) {
       }
     }, function(err, response) {
       if (err || !response) {
-        // TODO: Tell user we failed to load the poll data
         return cb(err || true);
       }
       cb(null);
