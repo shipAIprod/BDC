@@ -54,6 +54,7 @@ var Charts = (function($, PollS, ChartC, BarC, PieC, ColumnC) {
         callback: onPollResults
       }
     ]);
+    $('.line-votes, .pie-info, .pielegend, .column-votes').hide();
     setupListeners();
   }
 
