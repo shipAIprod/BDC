@@ -1,7 +1,7 @@
 import express from 'express';
 import templateRenderer from './templateRenderer';
 import controller from './controller';
-import {login} from '../auth/auth.controller'
+import {login} from '../auth/auth.controller';
 import * as userController from '../users/users.controller';
 // import * as controller from './auth.controller';
 import resourceLimitController from '../../controllers/responseLimit/index';
@@ -29,6 +29,8 @@ router.put('/changeEventDate', controller.changeEventDate);
 router.put('/changeAccountName', controller.updateUser, (req, res) => {
   res.send({});
 });
+router.put('/chnage-account-email', userController.changeAccountEmail);
+router.get('/signup-email', templateRenderer.renderEmailForm);
 // router.post('/plans', controller.getPlans);
 // router.delete('/', controller.logout);
 

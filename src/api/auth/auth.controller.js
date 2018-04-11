@@ -36,3 +36,15 @@ export function logout(req, res) {
   req.logout();
   res.json({ status: "success" });
 }
+
+export const facebookCallback = async (req, res) => {
+  const token = createJwtToken({ id: req.user.id });
+  if (req.user.email === 'blank') {
+    return res.redirect(`/api/v1/registration/signup-email?token=${token}`);
+  }
+  if (!req.user.phoneNumber) {
+    return res.redirect(`/api/v1/registration/signup-onboarding?token=${token}`);
+  }
+
+  return res.redirect(`/poll/list?token=${token}`);
+};

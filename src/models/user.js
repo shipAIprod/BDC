@@ -48,7 +48,15 @@ let User = database.define('auth_user', {
   },
   planId: {
     type: Sequelize.INTEGER,
-  }
+  },
+  socialId: {
+    type: Sequelize.STRING,
+    allowNull: true,
+  },
+  provider: {
+    type: Sequelize.STRING,
+    allowNull: true,
+  },
 }, {
   underscored: true,
   freezeTableName: true,

@@ -1,8 +1,16 @@
 import passport from 'passport';
 import {Strategy} from 'passport-local';
+import { Strategy as FacebookStrategy } from 'passport-facebook';
 import Group from '../models/group';
 
 import User from '../api/users/user.model';
+import Template from '../models/template';
+import Plan from '../models/plan';
+import UserTemplate from '../models/user_template';
+import PlanLimits from '../models/plan_limit';
+import connection from '../modules/DDBConnection';
+import UserSettings from '../models/user_settings';
+import View from '../models/view';
 import {
   AuthenticationError,
   IncorrectUsernameError,
@@ -37,6 +45,73 @@ passport.use(new Strategy({
       }
     });
 }));
+
+passport.use(new FacebookStrategy(
+  {
+    clientID: process.env.FACEBOOK_CLIENT_ID,
+    clientSecret: process.env.FACEBOOK_CLIENT_SECRET,
+    callbackURL: process.env.FACEBOOK_CALLBACK_URL,
+  },
+  async (accessToken, refreshToken, user, cb) => {
+    const saveDynamoDataPromise = (params) => {
+      return new Promise((resolve, reject) => {
+        connection.put(params, (err, data) => {
+          if (err) reject(err);
+          resolve(data);
+        });
+      });
+    };
+
+    const { id: socialId, displayName: name, provider, email } = user;
+    try {
+      let profile = await User.findOne({ where: { socialId }, raw: true });
+      if (!profile) {
+        const { dataValues: { id: planId } } = await Plan.findOne({ where: { price: 0 } });
+        const templates = await Template.findAll({ where: { hidden: false }, raw: true });
+
+        profile = (await User.create({
+          socialId,
+          name,
+          provider,
+          planId,
+          password: (new Date()).toISOString(),
+          email: email || 'blank',
+          accountName: name,
+        })).get({ plain: true });
+
+        const { id: userId } = profile;
+
+        const planLimit = await PlanLimits.findOne({ where: { planId } });
+        const params = {
+          TableName: 'user-info',
+          Item: {
+            userId,
+            responseCount: 0,
+            phoneNumber: 0,
+            planLimit: planLimit.value,
+            email: email || 'blank',
+            notification: {},
+          },
+        };
+
+        await Promise.all([
+          UserTemplate.bulkCreate(templates.map(({ templateId }) => ({ templateId, userId }))),
+          saveDynamoDataPromise(params),
+          UserSettings.create({ userId }),
+          View.create({
+            userId,
+            type: 'play',
+            name: 'poll',
+          }),
+        ]);
+      }
+
+      cb(null, profile);
+    } catch (err) {
+      console.log(err);
+    }
+  },
+));
 
 export default function(app) {
   app.use(passport.initialize());

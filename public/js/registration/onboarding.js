@@ -31,6 +31,17 @@ function createPhoneNumberList(phoneNumbers) {
   }
 }
 
+function getQueryParams() {
+  const vars = [];
+  const hashes = window.location.href.slice(window.location.href.indexOf('?') + 1).split('&');
+  for (let i = 0; i < hashes.length; i++) {
+    const hash = hashes[i].split('=');
+    vars.push(hash[0]);
+    vars[hash[0]] = hash[1];
+  }
+  return vars;
+}
+
 function _checkAccountNameUniqueness(newAccountName) {
   $.ajax({
     url: basePath + 'api/v1/registration/checkAccountName',
@@ -78,7 +89,16 @@ function getPhoneNumbers(areaCode) {
 function initOnboarding() {
   token = localStorage.getItem('token');
   if (!token) {
-    return location.href = basePath + 'api/v1/registration/signup';
+    token = getQueryParams()['token'];
+
+    if (token) {
+      if (token.includes('#_')) {
+        token = token.replace('#_', '');
+      }
+      localStorage.setItem('token', token);
+    } else {
+      return location.href = basePath + 'api/v1/registration/signup';
+    }
   }
   getUserByToken(token, function(userData) {
     user = userData;
