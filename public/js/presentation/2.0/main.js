@@ -91,11 +91,6 @@ var Controller = (function($, UserS, PollS, Charts, PollUI, UserUI) {
       $('body').toggleClass('fullscreen');
     });
 
-    //-- Visual theme change
-    $('.switch--theme').on('change', function() {
-      $('body').toggleClass('darktheme');
-    });
-
     $('.btn-hideshowfooter').on('click', function (e) {
       e.preventDefault();
       $('body').toggleClass('footerhidden');

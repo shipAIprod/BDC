@@ -7,15 +7,22 @@ import PresentationPageLink from '../../models/poll_presentation_link';
 import { getLinkInfo, upsertPresentationPageLink } from '../../controllers/poll/presentation';
 import hashGen from 'hash.js';
 import model from '../../controllers/model/template';
+import Redis from 'redis';
 
-export const getPresentationPage = (req, res) => {
+const cache = Redis.createClient({
+  host: process.env.CACHE_URL || '127.0.0.1',
+  port: process.env.CACHE_PORT || 6379
+});
+
+const fifteenDaysInSeconds = 60*60*24*15;
+
+export const getPresentationPageDataModel = (req, res) => {
   if (!req.query.id && !req.query.eId) {
     return res.status(404).end();
   }
-  let model;
   if (!isNaN(Number(req.query.id))) {
-    model = getPresentationPageModel(req.query.id);
-    res.render(model.template, model);
+    req.model = getPresentationPageModel(req.query.id);
+    next();
   } else if (req.query.eId.length === 64) {
     getLinkInfo({
       link: req.query.eId
@@ -23,12 +30,52 @@ export const getPresentationPage = (req, res) => {
       if(err) {
         return res.status(404).end();
       }
-      model = getPresentationPageModel(data.selectedPollId, data);
-      res.render(model.template, model);
+      req.model = getPresentationPageModel(data.selectedPollId, data);
+      next();
     });
   } else {
     return res.status(404).end();
   }
+};
+
+export const getPresentationPageSettings = (req, res) => {
+  cache.get('presentationPageSettings_' + req.model.initPollId, function(err, data) {
+    if(err || !reply) {
+      return next();
+    }
+    req.model.settings = data;
+    next();
+  });
+};
+
+export const getPresentationPageTemplate = (req, res) => {
+  res.render(req.model.template, model);
+};
+
+export const updatePresentationPageSettings = (req, res) => {
+  if(!req.settings || !req.pollId) {
+    return res.status(400).end();
+  }
+  const supportedChartColors = ['', 'blue', 'gold'];
+  const supportedChartTypes = ['bar', 'column', 'pie'];
+
+  const settings = {};
+  for(let setting in req.settings) {
+    if(setting === 'darkMode' &&
+       typeof req.settings[setting] === 'boolean') {
+      settings[setting] = req.settings[setting];
+    } else if(setting === 'chartColor' &&
+      typeof req.settings[setting] === 'string' &&
+      supportedChartColors.indexOf(req.settings[setting]) !== -1) {
+      settings[setting] = req.settings[setting];
+    } else if(setting === 'chartType' &&
+      typeof req.settings[setting] === 'string' &&
+      supportedChartTypes.indexOf(req.settings[setting]) !== -1) {
+      settings[setting] = req.settings[setting];
+    }
+  }
+
+  cache.setex('presentationPageSettings_' + req.pollId, fifteenDaysInSeconds, JSON.stringify(settings));
 };
 
 export const presentationPageOldRoute = (req, res) => {

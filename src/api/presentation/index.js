@@ -7,7 +7,7 @@ import update from '../poll/update';
 const router = express.Router();
 
 // Presentation Page
-router.get('/poll', controller.getPresentationPage);
+router.get('/poll', controller.getPresentationPageDataModel, controller.getPresentationPageSettings, controller.getPresentationPageTemplate);
 
 // Dashboard
 router.get('/poll/link', controller.getPresentationPageLink);
@@ -20,6 +20,7 @@ router.use(expressJwt({
   credentialsRequired: false
 }));
 router.get('/poll/data', controller.authenticate, controller.getPollData);
+router.put('/poll/page/Settings', controller.authenticate, controller.updatePresentationPageSettings);
 router.get('/user/data', controller.authenticate, controller.getUserData);
 router.get('/poll/next', controller.authenticate, controller.getNextPollId);
 router.get('/poll/prev', controller.authenticate, controller.getPreviousPollId);
