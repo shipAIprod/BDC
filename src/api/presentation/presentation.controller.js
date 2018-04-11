@@ -31,6 +31,21 @@ export const getPresentationPage = (req, res) => {
   }
 };
 
+export const presentationPageOldRoute = (req, res) => {
+  let url = '../poll?';
+  if(!req.params.id) {
+    return res.status(404).end();
+  }
+  if(!isNaN(Number(req.params.id))) {
+    url += `id=${req.params.id}`;
+  } else if(req.params.id.length === 64) {
+    url += `eId=${req.params.id}`;
+  } else {
+    return res.status(404).end();
+  }
+  return res.redirect(301, url);
+};
+
 const getPresentationPageModel = (initPollId, options = {}) => {
   const viewModel = model.get();
   Object.assign(viewModel, {
