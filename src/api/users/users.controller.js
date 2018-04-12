@@ -327,7 +327,10 @@ export const changeAccountEmail = async (req, res) => {
 
   const user = await User.findById(userId);
   if (user) {
-    const updateResult = await User.update({ email }, { where: { userId } });
+    const updateResult = await User.update(
+      { email },
+      { where: { userId } },
+    );
     res.json(updateResult);
   } else {
     res.status(404).json({ err: 'User not found' });

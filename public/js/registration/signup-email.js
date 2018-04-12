@@ -1,8 +1,8 @@
-const $emailInput = $('input[name="email"]');
-const $formGroup = $emailInput.closest('.form-group');
+var $emailInput = $('input[name="email"]');
+var $formGroup = $emailInput.closest('.form-group');
 
 function validateForm() {
-  const addErrorMessage = (message) => {
+  var addErrorMessage = function (message) {
     $formGroup.addClass('has-error');
     $formGroup.find('.form__error').text(message);
   };
@@ -14,7 +14,7 @@ function validateForm() {
     return false;
   }
 
-  const res = $emailInput.val().match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
+  var res = $emailInput.val().match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
 
   if (!res || !res.length) {
     addErrorMessage($formGroup, 'Invalid email address');
@@ -23,19 +23,8 @@ function validateForm() {
   return true;
 }
 
-function getQueryParams() {
-  const vars = [];
-  const hashes = location.href.slice(location.href.indexOf('?') + 1).split('&');
-  for (let i = 0; i < hashes.length; i++) {
-    const hash = hashes[i].split('=');
-    vars.push(hash[0]);
-    vars[hash[0]] = hash[1];
-  }
-  return vars;
-}
-
 function initialize() {
-  let token = getQueryParams()['token'];
+  var token = getParameterByName('token');
 
   if (token && token.includes('#_')) {
     token = token.replace('#_', '');
@@ -43,7 +32,7 @@ function initialize() {
 
   localStorage.setItem('token', token);
 
-  $('#create-user-form').submit((event) => {
+  $('#create-user-form').submit(function (event) {
     event.preventDefault();
     if (!validateForm()) {
       return;

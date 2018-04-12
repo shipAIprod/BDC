@@ -53,10 +53,13 @@ let renderOnBoardingPage = (req, res) => {
       phoneList
     });
   });
-
 };
 
-const renderEmailForm = (req, res) => res.render('registration/signup-email', { basePath });
+const renderEmailForm = (req, res) => {
+  res.render('registration/signup-email', {
+    basePath,
+  });
+};
 
 export default {
   renderSignUpTemplate,

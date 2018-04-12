@@ -46,5 +46,5 @@ export const facebookCallback = async (req, res) => {
     return res.redirect(`/api/v1/registration/signup-onboarding?token=${token}`);
   }
 
-  return res.redirect(`/poll/list?token=${token}`);
+  return res.redirect(`/s/poll/list?token=${token}`);
 };
