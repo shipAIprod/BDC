@@ -39,8 +39,20 @@ var SecureRequest = (function ($, TokenM) {
     ajax(params, cb);
   }
 
+  function post(params, cb) {
+    params.type = 'POST';
+    ajax(params, cb);
+  }
+
+  function remove(params, cb) {
+    params.type = 'DELETE';
+    ajax(params, cb);
+  }
+
   return {
     get: get,
-    put: put
+    put: put,
+    post: post,
+    delete: remove,
   };
 })(jQuery, TokenManager);

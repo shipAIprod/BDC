@@ -51,7 +51,8 @@ var PieChart = (function(hCharts) {
     colorScheme = colorScheme || 'default';
     for (var scheme in this.colors) {
       if (!this.colors.hasOwnProperty(scheme)) continue;
-      if (scheme === colorScheme) {
+      if (scheme === colorScheme &&
+          this.colors[scheme].length > 1) {
         this.selectedColorScheme = colorScheme;
         break;
       }
