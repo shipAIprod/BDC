@@ -164,13 +164,9 @@ var PollStore = (function($, initPollId, links, EventM, request) {
     }
   }
 
-  function parseFullPollResultsInfo(latestVotes) {
-    votesRaw = latestVotes;
-    var newTotal = 0;
-    for (var optionId in latestVotes) {
-      newTotal += latestVotes[optionId];
-    }
-    totalVotes = newTotal;
+  function parseFullPollResultsInfo(voteData) {
+    votesRaw = voteData.percentages;
+    totalVotes = voteData.sum;
   }
 
   function parsePartialPollInfo(data) {
