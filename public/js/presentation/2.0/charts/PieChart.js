@@ -167,6 +167,7 @@ var PieChart = (function(hCharts) {
             enabled: true,
             connectorWidth: 0,
             distance: 10,
+            padding: 0,
             useHTML: true,
             style: {
               fontSize: '1.8em'

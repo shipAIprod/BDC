@@ -127,6 +127,8 @@ var BarChart = (function(hCharts) {
             color: '#222',
             x: 0
           },
+          padding: 0,
+          step: 1,
           useHTML: true,
           formatter: function() {
             return '<span class="badgelabel">Text</span> <span class="badge">' + self.categories[this.value] + '</span>' + this.value;
@@ -161,6 +163,8 @@ var BarChart = (function(hCharts) {
               fontWeight: 700,
               fontSize: '1.8em',
             },
+            padding: 0,
+            allowOverlap: true,
             y: 9,
             verticalAlign: 'middle'
           },

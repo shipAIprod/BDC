@@ -176,6 +176,8 @@ var ColumnChart = (function(hCharts) {
           enabled: true,
           format: "{y}%",
           useHTML: true,
+          padding: 0,
+          allowOverlap: true,
           style: {
             fontWeight: '500',
             fontSize: '1.8em'
