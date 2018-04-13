@@ -37,7 +37,6 @@ var BarChart = (function(hCharts) {
   };
 
   BarChart.prototype.updateColor = function(colorScheme, updateSeries) {
-    if (!this.chart) return;
     if(typeof updateSeries !== 'boolean') {
       updateSeries = true;
     }
@@ -54,6 +53,7 @@ var BarChart = (function(hCharts) {
   };
 
   BarChart.prototype.updateSeriesColor = function() {
+    if (!this.chart) return;
     var newSeries = [];
     for (var i = 0; i < this.series.length; ++i) {
       newSeries.push({
@@ -66,13 +66,14 @@ var BarChart = (function(hCharts) {
   };
 
   BarChart.prototype.populateSeries = function(results) {
-    this.series = [];
+    var newSeries = [];
     for (var i = 0; i < results.length; ++i) {
-      this.series.push({
+      newSeries.push({
         y: results[i],
         color: this.colors[this.selectedColorScheme][i % this.colors[this.selectedColorScheme].length]
       });
     }
+    this.series = newSeries;
   };
 
   BarChart.prototype.populateCategories = function(options) {
@@ -83,6 +84,7 @@ var BarChart = (function(hCharts) {
   };
 
   BarChart.prototype.reflow = function() {
+    if (!this.chart) return;
     this.chart.reflow();
   };
 
