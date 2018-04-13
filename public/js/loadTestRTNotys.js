@@ -36,6 +36,13 @@ var supportedEvents = [
       }
       $('#messagesReceived').val(parseInt($('#messagesReceived').val()) + votes);
     }
+  }, {
+    name: 'feedback',
+    callback: function(data) {
+      console.log('onFeedback');
+      var feedbackCount = data.response.set.length;
+      $('#messagesReceived').val(parseInt($('#messagesReceived').val()) + feedbackCount);
+    }
   }
 ];
 
