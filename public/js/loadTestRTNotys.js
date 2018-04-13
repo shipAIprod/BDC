@@ -1,9 +1,11 @@
-var accountNames = ['excitem'];
+var accountNames = ['excitem', 'enttest'];
 var pollIds = {
-  'excitem': [1463]
+  'excitem': [1463],
+  'enttest': [1553],
 };
 var optionIds = {
-  1463: [3662, 3663, 3671, 3672, 3673]
+  1463: [3662, 3663, 3671, 3672, 3673],
+  1553: [3886, 3887, 3888],
 };
 var votePeriod;
 var numVotesPerPeriod;
@@ -12,6 +14,8 @@ var testLength;
 var managers = [];
 var testing = false;
 var siHandle = null;
+
+var selectedAccountName = accountNames[+getParameterByName('a')];
 
 var supportedEvents = [
   {
@@ -50,7 +54,7 @@ function createClient() {
   var pollEventsManager = new EventManager('poll');
   if(!pollEventsManager) return;
   var filters = [];
-  filters.push(accountNames[Math.floor(Math.random() * accountNames.length)]);
+  filters.push(selectedAccountName);
   filters.push(pollIds[filters[0]][Math.floor(Math.random() * pollIds[filters[0]].length)]);
   pollEventsManager.addFilters(filters);
   pollEventsManager.listen(supportedEvents);
@@ -58,14 +62,13 @@ function createClient() {
 }
 
 function sendVote() {
-  var accountName = accountNames[Math.floor(Math.random() * accountNames.length)];
-  var pollId = pollIds[accountName][Math.floor(Math.random() * pollIds[accountName].length)];
+  var pollId = pollIds[selectedAccountName][Math.floor(Math.random() * pollIds[selectedAccountName].length)];
   var optionId = optionIds[pollId][Math.floor(Math.random() * optionIds[pollId].length)];
   $.post('https://voteqa.excitem.com/api/receiveWebVote', {
     pollId: pollId,
     id: optionId,
     userCookie: uuidv4(),
-    accountName: accountName
+    accountName: selectedAccountName
   });
 }
 
@@ -95,7 +98,7 @@ function uuidv4() {
 
 $(document).ready(function() {
   $('button').click(function() {
-    if(testing) {
+    if(testing || !selectedAccountName) {
       alert('Already started run, refresh to start new');
     }
     numClients = +$('#numCxns').val();
