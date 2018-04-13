@@ -163,7 +163,7 @@ var BarChart = (function(hCharts) {
               fontWeight: 700,
               fontSize: '1.8em',
             },
-            padding: 0,
+            padding: 2,
             allowOverlap: true,
             y: 9,
             verticalAlign: 'middle'
