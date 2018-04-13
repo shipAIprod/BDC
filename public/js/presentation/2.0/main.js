@@ -41,6 +41,7 @@ var Controller = (function($, UserS, PollS, SettingsS, PollUI, UserUI, Charts) {
 
   function initUI() {
     if(SettingsS.get('darkMode') === true) {
+      $('.switch--theme').prop('checked', true).checkbox('update');
       $('body').addClass('darktheme');
     }
   }
@@ -70,13 +71,17 @@ var Controller = (function($, UserS, PollS, SettingsS, PollUI, UserUI, Charts) {
     //-- Show intro
     $('.btn-showintrobox').on('click', function(e) {
       e.preventDefault();
-      $('body').addClass('introactive');
+      if($('body').hasClass('introactive')) {
+        $('body').removeClass('introvisible introactive');
+      } else {
+        $('body').addClass('introactive');
+      }
     });
 
     //-- Close intro
     $('.btn-closeintro').on('click', function(e) {
       e.preventDefault();
-      $('body').removeClass('introactive introvisible');
+      $('body').removeClass('introvisible introactive');
     });
 
     //-- FullScreen mode

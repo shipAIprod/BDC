@@ -217,6 +217,7 @@ var PollStore = (function($, initPollId, links, EventM, request) {
       if (err || !response) {
         return cb(err || true);
       }
+      cb(null);
       initializeByPollId(+response.nextPollId);
     });
   }
@@ -229,6 +230,7 @@ var PollStore = (function($, initPollId, links, EventM, request) {
       if (err || !response) {
         return cb(err || true);
       }
+      cb(null);
       initializeByPollId(+response.prevPollId);
     });
   }

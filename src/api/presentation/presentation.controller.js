@@ -71,6 +71,9 @@ export const updatePresentationPageSettings = (req, res) => {
       typeof req.body.settings[setting] === 'string' &&
       supportedChartTypes.indexOf(req.body.settings[setting]) !== -1) {
       settings[setting] = req.body.settings[setting];
+    } else if(setting === 'showInstructions' &&
+       typeof req.body.settings[setting] === 'boolean') {
+      settings[setting] = req.body.settings[setting];
     }
   }
 

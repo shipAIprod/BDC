@@ -1,6 +1,7 @@
-var PageSettingsStore = (function(links, request, PollS) {
+var PageSettingsStore = (function(debounce, links, request, PollS) {
   'use strict';
   var properties = {};
+  var save = debounce(_save, 300);
 
   function initialize(cb) {
     request.get({
@@ -18,7 +19,7 @@ var PageSettingsStore = (function(links, request, PollS) {
 
   function updateProperty(property, value) {
     properties[property] = value;
-    _save();
+    save();
   }
 
   function _save() {
@@ -36,6 +37,6 @@ var PageSettingsStore = (function(links, request, PollS) {
     init: initialize,
     get: getProperty,
     set: updateProperty
-  }
+  };
 
-})(presentationPageURLs, SecureRequest, PollStore);
+})(debounce, presentationPageURLs, SecureRequest, PollStore);
