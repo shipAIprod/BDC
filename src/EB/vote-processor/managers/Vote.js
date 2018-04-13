@@ -65,12 +65,12 @@ function getUpdateParams(pollId, analytics) {
   };
 }
 
-function updateAnalyticsByPollId(pollId) {
-  docClient.update(getUpdateParams(pollId, analytics[pollId]), function(err, data) {
+function updateAnalyticsByPollId(pollId, analytics, count) {
+  docClient.update(getUpdateParams(pollId, analytics), function(err, data) {
     if (err) {
       console.log('Query to DDB failed @ updateAnalyticsByPollId', err);
     }
-    insertToPollVoteAnalytics(votes[pollId], pollId, function(error) {
+    insertToPollVoteAnalytics(count, pollId, function(error) {
       if (error) {
         console.log('Query to DDB failed @ insertToPollVoteAnalytics', err);
       }
@@ -172,7 +172,7 @@ function processVotes() {
     broadcast(pollId);
 
     // Save analytics to DDB
-    updateAnalyticsByPollId(pollId);
+    updateAnalyticsByPollId(pollId, analytics[pollId], votes[pollId]);
 
     delete analytics[pollId];
     delete votes[pollId];
