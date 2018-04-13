@@ -6,7 +6,7 @@ const async = require('async');
 const DDBBatchLimit = 25;
 const tableName = 'feedback';
 let feedback = [];
-let pollFeedback = [];
+let pollFeedback = {};
 
 function executePut(batches, table) {
   let executions = [];
@@ -111,6 +111,6 @@ function processFeedback(feedbackInfo, callback) {
 }
 
 module.exports = {
-  onTick: batchPut,
+  onTick,
   injest
 };
