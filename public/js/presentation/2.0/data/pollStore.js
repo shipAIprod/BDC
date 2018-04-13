@@ -166,7 +166,7 @@ var PollStore = (function($, initPollId, links, EventM, request) {
 
   function parseFullPollResultsInfo(voteData) {
     votesRaw = voteData.percentages;
-    totalVotes = voteData.sum;
+    totalVotes = voteData.total;
   }
 
   function parsePartialPollInfo(data) {
