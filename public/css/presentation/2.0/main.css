@@ -207,9 +207,16 @@ i {
   left: 0;
   top: 0;
   height: 100%;
+  background-color: #f1a742;
+}
+
+.progress-bar.progress-bar-success {
   background-color: #10D682;
 }
 
+.progress-bar.progress-bar-failed {
+  background-color: #D61F10;
+}
 
 /* Loader */
 

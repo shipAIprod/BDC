@@ -1,15 +1,17 @@
-var UserStore = (function($, links, request) {
+var UserStore = (function($, links, request, assetsBase) {
   'use strict';
   var logo = '';
   var phoneNumber = '';
   var accountName = '';
   var ready;
+  var sizeLimit = 5;
+  var uploadInProgress = false;
 
   function initialize(cb) {
     request.get({
       url: links.userData
     }, function(err, data) {
-      if(err || !data) {
+      if (err || !data) {
         ready = false;
         console.log('initialize err', err);
       } else {
@@ -34,10 +36,57 @@ var UserStore = (function($, links, request) {
     return logo;
   }
 
+  function getUploadFileSizeLimit() {
+    return sizeLimit;
+  }
+
+  function isUploading() {
+    return uploadInProgress;
+  }
+
+  function uploadLogo(file, progressCb, finalCb) {
+    var formData = new FormData();
+    if (file.size / Math.pow(1024, 2) >= sizeLimit) {
+      return finalCb({
+        code: 'SIZE_LIMIT'
+      });
+    }
+    formData.append('filename', file);
+    uploadInProgress = true;
+
+    request.upload(links.uploadImageLink, formData, function(progress) {
+      progressCb(progress);
+    }, function(err, data) {
+      uploadInProgress = false;
+      if(err || !data) {
+        return finalCb(err || true);
+      }
+      logo = assetsBase + data.uploadedFile;
+      assignUserLogo(finalCb);
+    });
+  }
+
+  function assignUserLogo(cb) {
+    request.put({
+      url: links.userLogo,
+      data: {
+        logo: logo
+      }
+    }, function(err, data) {
+      if(err) {
+        return cb(err);
+      }
+      cb(null);
+    });
+  }
+
   return {
     init: initialize,
     accountName: getAccountName,
     phoneNumber: getPhoneNumber,
-    logo: getLogo
+    logo: getLogo,
+    newLogo: uploadLogo,
+    getUploadFileSizeLimit: getUploadFileSizeLimit,
+    uploading: isUploading
   };
-})(jQuery, presentationPageURLs, SecureRequest);
+})(jQuery, presentationPageURLs, SecureRequest, assetsLink);

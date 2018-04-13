@@ -109,6 +109,8 @@ const getPresentationPageModel = (initPollId, options = {}) => {
       stopPoll: `${viewModel.basePath}presentation/poll/stop`,
       pollData: `${viewModel.basePath}presentation/poll/data`,
       userData: `${viewModel.basePath}presentation/user/data`,
+      userLogo: `${viewModel.basePath}presentation/user/logo`,
+      uploadImageLink: `${viewModel.basePath}api/v1/poll/uploadToServer`,
       pageSettings: `${viewModel.basePath}presentation/poll/page/settings`,
       editPoll: `${process.env.SERVER_ORIGIN}/poll/edit/`,
       resetPoll: `${viewModel.basePath}api/v1/poll/reset`,
@@ -211,7 +213,7 @@ export const getUserId = (req, res, next) => {
   if(req.userId) {
     req.user = {
       id: +req.userId
-    }
+    };
     req.body.pollId = +req.query.id;
     next();
   } else if(req.pollId) {
@@ -248,6 +250,18 @@ export const getUserData = (req, res) => {
   } else {
     res.status(404).end();
   }
+};
+
+export const assignUserLogo = (req, res) => {
+  if(!req.body.logo) {
+    return res.status(400).end();
+  }
+  UserController.setUserLogo(req.body.logo, req.user.id, (err) => {
+    if(err) {
+      return res.status(400).end();
+    }
+    res.status(200).end();
+  });
 };
 
 export const getNextPollId = (req, res) => {
