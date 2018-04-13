@@ -101,6 +101,18 @@ const getOptionsText = function(pollId, callback) {
   });
 };
 
+const calcVotePercentages = (votes, getSum) => {
+  const options = collectAnswers(votes);
+  const percentages = getPercentList(options);
+  const response = {
+    percentages
+  };
+  if(getSum) {
+    response.sum = sumVoteCount(options);
+  }
+  return response;
+};
+
 const getVotePercentages = (req, res) => {
   if (!req.query.id) {
     return res.status(400).json({error: 'Missing parameter'});
@@ -108,17 +120,11 @@ const getVotePercentages = (req, res) => {
   const getSum = typeof req.query.sum !== 'undefined' && req.query.sum === 'true';
 
   getResults(+req.query.id, (data) => {
-    const options = collectAnswers(data.Item);
-    const percentages = getPercentList(options);
-    if(getSum) {
-      const sum = sumVoteCount(options);
-      res.status(200).json({
-        total: sum,
-        percentages
-      });
-    } else {
-      res.status(200).json(percentages);
+    let response = calcVotePercentages(data.Item, getSum);
+    if(!getSum) {
+      response = response.percentages;
     }
+    res.status(200).json(response);
   });
 };
 
@@ -128,4 +134,5 @@ export default {
   getResults,
   getPercentList,
   collectAnswers,
+  calcVotePercentages
 };
