@@ -92,15 +92,20 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC) {
   function initUI() {
     var type = '';
     if(SettingsS.get('chartType') &&
-       chartTypes[SettingsS.get('chartType')]) {
+       chartTypes[SettingsS.get('chartType')] &&
+       activeChart !== chartTypes[SettingsS.get('chartType')]) {
       type = SettingsS.get('chartType');
       activeChart = chartTypes[SettingsS.get('chartType')];
       updateVisibleChart(SettingsS.get('chartType'), true);
     }
-    if(SettingsS.get('chartColor') &&
-       supportedColors.indexOf(SettingsS.get('chartColor')) !== -1) {
-      updateChartColor(SettingsS.get('chartColor'), true, type === 'pie');
-    }
+    setTimeout(function() {
+      // Give time for HighCharts to get setup
+      if(SettingsS.get('chartColor') &&
+         supportedColors.indexOf(SettingsS.get('chartColor')) !== -1 &&
+         selectedColor !== SettingsS.get('chartColor')) {
+        updateChartColor(SettingsS.get('chartColor'), true, type === 'pie');
+      }
+    }, 1000);
   }
 
   function setupListeners() {

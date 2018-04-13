@@ -17,13 +17,13 @@ var Controller = (function($, UserS, PollS, SettingsS, PollUI, UserUI, Charts) {
         }).show();
       }
       PollS.init(UserS.accountName());
+      PollUI.init();
+      UserUI.init();
+      Charts.init();
       SettingsS.init(function() {
         initUI();
         Charts.initUI();
       });
-      PollUI.init();
-      UserUI.init();
-      Charts.init();
     });
   }
 
