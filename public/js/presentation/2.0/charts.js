@@ -103,10 +103,7 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
     if(SettingsS.get('chartColor') &&
        supportedColors.indexOf(SettingsS.get('chartColor')) !== -1 &&
        selectedColor !== SettingsS.get('chartColor')) {
-      setTimeout(function() {
-        // Give time for HighCharts to get setup
-        updateChartColor(SettingsS.get('chartColor'), true);
-      }, 1000);
+      updateChartColor(SettingsS.get('chartColor'), true);
     }
 
   }
