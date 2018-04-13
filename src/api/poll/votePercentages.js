@@ -108,7 +108,7 @@ const calcVotePercentages = (votes, getSum) => {
     percentages
   };
   if(getSum) {
-    response.sum = sumVoteCount(options);
+    response.total = sumVoteCount(options);
   }
   return response;
 };
