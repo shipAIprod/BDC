@@ -7,15 +7,22 @@ import PresentationPageLink from '../../models/poll_presentation_link';
 import { getLinkInfo, upsertPresentationPageLink } from '../../controllers/poll/presentation';
 import hashGen from 'hash.js';
 import model from '../../controllers/model/template';
+import Redis from 'redis';
+
+const cache = Redis.createClient({
+  host: process.env.CACHE_URL || '127.0.0.1',
+  port: process.env.CACHE_PORT || 6379
+});
+
+const fifteenDaysInSeconds = 60*60*24*15;
 
 export const getPresentationPage = (req, res) => {
   if (!req.query.id && !req.query.eId) {
     return res.status(404).end();
   }
-  let model;
   if (!isNaN(Number(req.query.id))) {
-    model = getPresentationPageModel(req.query.id);
-    res.render(model.template, model);
+    req.model = getPresentationPageModel(req.query.id);
+    res.render(req.model.template, req.model);
   } else if (req.query.eId.length === 64) {
     getLinkInfo({
       link: req.query.eId
@@ -23,12 +30,67 @@ export const getPresentationPage = (req, res) => {
       if(err) {
         return res.status(404).end();
       }
-      model = getPresentationPageModel(data.selectedPollId, data);
-      res.render(model.template, model);
+      req.model = getPresentationPageModel(data.selectedPollId, data);
+      res.render(req.model.template, req.model);
     });
   } else {
     return res.status(404).end();
   }
+};
+
+export const getPresentationPageSettings = (req, res) => {
+  if(!req.pollId) {
+    return res.status(400).end();
+  }
+  cache.get(`presentationPageSettings_${req.pollId}`, function(err, data) {
+    if(err || !data) {
+      return res.status(404).end();
+    }
+    res.json(data);
+  });
+};
+
+export const updatePresentationPageSettings = (req, res) => {
+  if(!req.body.settings || !req.pollId) {
+    return res.status(400).end();
+  }
+  req.body.settings = JSON.parse(req.body.settings);
+  const supportedChartColors = ['default', 'blue', 'gold'];
+  const supportedChartTypes = ['bar', 'column', 'pie'];
+
+  const settings = {};
+  for(let setting in req.body.settings) {
+    if(setting === 'darkMode' &&
+       typeof req.body.settings[setting] === 'boolean') {
+      settings[setting] = req.body.settings[setting];
+    } else if(setting === 'chartColor' &&
+      typeof req.body.settings[setting] === 'string' &&
+      supportedChartColors.indexOf(req.body.settings[setting]) !== -1) {
+      settings[setting] = req.body.settings[setting];
+    } else if(setting === 'chartType' &&
+      typeof req.body.settings[setting] === 'string' &&
+      supportedChartTypes.indexOf(req.body.settings[setting]) !== -1) {
+      settings[setting] = req.body.settings[setting];
+    }
+  }
+
+  cache.setex('presentationPageSettings_' + req.pollId, fifteenDaysInSeconds, JSON.stringify(settings));
+  res.status(200).end();
+};
+
+export const presentationPageOldRoute = (req, res) => {
+  let url = '../poll?';
+  if(!req.params.id) {
+    return res.status(404).end();
+  }
+  if(!isNaN(Number(req.params.id))) {
+    url += `id=${req.params.id}`;
+  } else if(req.params.id.length === 64) {
+    url += `eId=${req.params.id}`;
+  } else {
+    return res.status(404).end();
+  }
+  return res.redirect(301, url);
 };
 
 const getPresentationPageModel = (initPollId, options = {}) => {
@@ -44,6 +106,7 @@ const getPresentationPageModel = (initPollId, options = {}) => {
       stopPoll: `${viewModel.basePath}presentation/poll/stop`,
       pollData: `${viewModel.basePath}presentation/poll/data`,
       userData: `${viewModel.basePath}presentation/user/data`,
+      pageSettings: `${viewModel.basePath}presentation/poll/page/settings`,
       editPoll: `${process.env.SERVER_ORIGIN}/poll/edit/`,
       resetPoll: `${viewModel.basePath}api/v1/poll/reset`,
       createPoll: `${process.env.SERVER_ORIGIN}/poll/create`,

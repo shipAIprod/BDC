@@ -1,4 +1,4 @@
-var Controller = (function($, UserS, PollS, Charts, PollUI, UserUI) {
+var Controller = (function($, UserS, PollS, SettingsS, PollUI, UserUI, Charts) {
   'use strict';
 
   function initialize() {
@@ -20,6 +20,10 @@ var Controller = (function($, UserS, PollS, Charts, PollUI, UserUI) {
       PollUI.init();
       UserUI.init();
       Charts.init();
+      SettingsS.init(function() {
+        initUI();
+        Charts.initUI();
+      });
     });
   }
 
@@ -35,18 +39,13 @@ var Controller = (function($, UserS, PollS, Charts, PollUI, UserUI) {
     }, 1000);
   }
 
+  function initUI() {
+    if(SettingsS.get('darkMode') === true) {
+      $('body').addClass('darktheme');
+    }
+  }
+
   function setupListeners() {
-    $('.btn-group').each(function() {
-      var group = $(this);
-      var groupbtns = group.find('.btn');
-
-      groupbtns.on('click', function(e) {
-        e.preventDefault();
-        groupbtns.removeClass('active');
-        $(this).addClass('active');
-      });
-    });
-
     //-- Open & Close Settings
     $('.btn-showsettings').on('click', function(e) {
       e.preventDefault();
@@ -94,15 +93,7 @@ var Controller = (function($, UserS, PollS, Charts, PollUI, UserUI) {
     //-- Visual theme change
     $('.switch--theme').on('change', function() {
       $('body').toggleClass('darktheme');
-    });
-
-    $('.btn-hideshowfooter').on('click', function (e) {
-      e.preventDefault();
-      $('body').toggleClass('footerhidden');
-
-      setTimeout(function(){
-        Charts.reflow();
-      }, 350);
+      SettingsS.set('darkMode', $('body').hasClass('darktheme'));
     });
   }
 
@@ -132,4 +123,4 @@ var Controller = (function($, UserS, PollS, Charts, PollUI, UserUI) {
   }
 
   initialize();
-})(jQuery, UserStore, PollStore, Charts, PollUI, UserUI);
+})(jQuery, UserStore, PollStore, PageSettingsStore, PollUI, UserUI, Charts);
