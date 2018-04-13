@@ -1,10 +1,12 @@
 const docClient = require('../helpers/DDBConnection');
+const Clients = require('../helpers/Clients');
 const utils = require('../helpers/utils');
 const async = require('async');
 
 const DDBBatchLimit = 25;
 const tableName = 'feedback';
 let feedback = [];
+let pollFeedback = [];
 
 function executePut(batches, table) {
   let executions = [];
@@ -26,6 +28,26 @@ function executePut(batches, table) {
 
   async.parallel(executions, (err, results) => {
     console.log('Saving feedback error status', err);
+  });
+}
+
+function onTick() {
+  batchPut();
+  notifyClients();
+}
+
+function notifyClients() {
+  for(var pollId in pollFeedback) {
+    if(!pollFeedback.hasOwnProperty(pollId)) continue;
+    broadcast(pollId);
+    delete pollFeedback[pollId];
+  }
+}
+
+function broadcast(pollId) {
+  Clients.broadcast('poll', pollId, 'feedback', {
+    delta: true,
+    set: pollFeedback[pollId]
   });
 }
 
@@ -54,21 +76,36 @@ function processFeedback(feedbackInfo, callback) {
     return callback(true);
   }
 
+  const feedbackId = utils.uuidv4();
+  const timeReceived = new Date().getTime();
+
   feedback.push({
     PutRequest: {
       Item: {
-        "feedbackId": utils.uuidv4(),
-        "userId": +feedbackInfo.userId,
-        "accountId": +feedbackInfo.accountId,
-        "accountIdType": feedbackInfo.accountIdType,
-        "pollId": +feedbackInfo.pollId,
-        "author": feedbackInfo.phoneNumber,
-        "receivedTimeStamp": new Date().getTime(),
-        "state": "unread",
-        "source": feedbackInfo.source,
-        "message": feedbackInfo.feedback
+        feedbackId: feedbackId,
+        userId: +feedbackInfo.userId,
+        accountId: +feedbackInfo.accountId,
+        accountIdType: feedbackInfo.accountIdType,
+        pollId: +feedbackInfo.pollId,
+        author: feedbackInfo.phoneNumber,
+        receivedTimeStamp: timeReceived,
+        state: 'unread',
+        source: feedbackInfo.source,
+        message: feedbackInfo.feedback
       }
     }
+  });
+
+  if(!pollFeedback[+feedbackInfo.pollId]) {
+    pollFeedback[+feedbackInfo.pollId] = [];
+  }
+  pollFeedback[+feedbackInfo.pollId].push({
+    feedbackId: feedbackId,
+    pollId: +feedbackInfo.pollId,
+    receivedTimeStamp: timeReceived,
+    state: 'unread',
+    source: feedbackInfo.source,
+    message: feedbackInfo.feedback
   });
   callback(false);
 }
