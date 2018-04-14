@@ -195,8 +195,8 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
       }
     }
     var color = (activeChart.type === 'pie') ? 'default' : selectedColor;
-    //console.log('createActiveChart', color);
     activeChart.handle.create(options, results, activeChart.containerClass, color);
+    adjustChartHeight(options.length);
   }
 
   function removeColorTab() {
@@ -226,6 +226,33 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
         $('.presentation__chart .presentationchart--column, .presentation__chart .column-votes').show();
         break;
     }
+  }
+
+  function adjustChartHeight(numOptions) {
+    if(activeChart.type === 'bar') {
+      var optionHeight = 37;
+      var optionGapHeight = 19;
+      var paddingHeight = 58;
+
+      if(numOptions < 8) {
+        $('.' + activeChart.containerClass).removeClass('presentation__chart--scrollable');
+        $('.' + activeChart.containerClass).css({'min-height': 'unset'});
+      } else {
+        $('.' + activeChart.containerClass).addClass('presentation__chart--scrollable');
+        $('.' + activeChart.containerClass).css({'min-height': (optionHeight * numOptions + optionGapHeight * (numOptions - 1) + paddingHeight) + 'px'});
+      }
+    } else if(activeChart.type === 'pie') {
+      if(numOptions < 10) {
+        $('.pielegend ul').removeClass('pie-legend-scrollable');
+      } else {
+        $('.pielegend ul').addClass('pie-legend-scrollable');
+      }
+    } else if(activeChart.type === 'column') {
+      // TODO: This will require horizontal scrolling, but may also need to account for option text length
+    }
+    setTimeout(function() {
+      reflow();
+    }, 500);
   }
 
   return {
