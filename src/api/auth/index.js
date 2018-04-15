@@ -6,7 +6,7 @@ const router = express.Router();
 
 router.post('/', controller.login);
 router.delete('/', controller.logout);
-router.get('/facebook', passport.authenticate('facebook', { scope: ['email', 'public_profile'], session: false }));
+router.get('/facebook', passport.authenticate('facebook', { scope: 'email', session: false }));
 router.get(
     '/facebook/callback',
     passport.authenticate('facebook', { session: false }),

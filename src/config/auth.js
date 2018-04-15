@@ -51,6 +51,7 @@ passport.use(new FacebookStrategy(
     clientID: process.env.FACEBOOK_CLIENT_ID,
     clientSecret: process.env.FACEBOOK_CLIENT_SECRET,
     callbackURL: process.env.FACEBOOK_CALLBACK_URL,
+    profileFields: ['id', 'emails', 'name'],
   },
   async (accessToken, refreshToken, user, cb) => {
     const saveDynamoDataPromise = (params) => {
@@ -62,21 +63,21 @@ passport.use(new FacebookStrategy(
       });
     };
 
-    const { id: socialId, displayName: name, provider, email } = user;
+    const { id: socialId, name, provider, email } = user;
     try {
       let profile = await User.findOne({ where: { socialId }, raw: true });
       if (!profile) {
-        const { dataValues: { id: planId } } = await Plan.findOne({ where: { price: 0 } });
+        const { id: planId } = await Plan.findOne({ where: { price: 0 }, raw: true });
         const templates = await Template.findAll({ where: { hidden: false }, raw: true });
 
         profile = (await User.create({
           socialId,
-          name,
+          name: `${name.givenName} ${name.familyName}`,
           provider,
           planId,
           password: (new Date()).toISOString(),
           email: email || 'blank',
-          accountName: name,
+          accountName: name.givenName,
         })).get({ plain: true });
 
         const { id: userId } = profile;
@@ -108,7 +109,7 @@ passport.use(new FacebookStrategy(
 
       cb(null, profile);
     } catch (err) {
-      console.log(err);
+      cb(err);
     }
   },
 ));
