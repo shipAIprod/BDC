@@ -1,4 +1,4 @@
-var Controller = (function($, UserS, PollS, SettingsS, PollUI, UserUI, Charts) {
+var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts) {
   'use strict';
 
   function initialize() {
@@ -10,11 +10,7 @@ var Controller = (function($, UserS, PollS, SettingsS, PollUI, UserUI, Charts) {
     introCountDown();
     UserS.init(function(err) {
       if(err) {
-        new Noty({
-          type: 'error',
-          theme: 'relax',
-          text: 'Failed to obtain user information.'
-        }).show();
+        uiNotification.new('Failed to obtain user information.');
       }
       PollS.init(UserS.accountName());
       PollUI.init();
@@ -128,4 +124,4 @@ var Controller = (function($, UserS, PollS, SettingsS, PollUI, UserUI, Charts) {
   }
 
   initialize();
-})(jQuery, UserStore, PollStore, PageSettingsStore, PollUI, UserUI, Charts);
+})(jQuery, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts);

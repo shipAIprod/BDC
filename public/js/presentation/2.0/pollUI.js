@@ -1,4 +1,4 @@
-var PollUI = (function($, links, PollS, TokenM, request) {
+var PollUI = (function($, links, PollS, uiNotification, TokenM, request) {
   'use strict';
   var authenticationMethod = '';
 
@@ -25,7 +25,7 @@ var PollUI = (function($, links, PollS, TokenM, request) {
       $('.presentation__ctrlfooter.regular').show();
       authenticationMethod = 'session';
     } else {
-      notifyUser('Failed to load page, please log in');
+      uiNotification.new('Failed to load page, please log in');
     }
   }
 
@@ -54,7 +54,7 @@ var PollUI = (function($, links, PollS, TokenM, request) {
       e.preventDefault();
       PollS.toggleActive(function(err) {
         if(err) {
-          notifyUser('Failed to change poll active state.' + errorMessageCTAString());
+          uiNotification.new('Failed to change poll active state.' + errorMessageCTAString());
         }
       });
     });
@@ -64,12 +64,15 @@ var PollUI = (function($, links, PollS, TokenM, request) {
       PollS.loadPrevious(function(err) {
         if(!err) return;
         var errorMessage = '';
+        var options = {};
         if(err && err.status === 404) {
           errorMessage = 'There are no earlier polls.';
+          options.type = 'warning';
+          options.timeout = true;
         } else {
           errorMessage = 'Failed to load previous poll.' + errorMessageCTAString();
         }
-        notifyUser(errorMessage, true);
+        uiNotification.new(errorMessage, options);
       });
     });
 
@@ -78,12 +81,15 @@ var PollUI = (function($, links, PollS, TokenM, request) {
       PollS.loadNext(function(err) {
         if(!err) return;
         var errorMessage = '';
+        var options = {};
         if(err && err.status === 404) {
           errorMessage = 'There are no later polls.';
+          options.type = 'warning';
+          options.timeout = true;
         } else {
           errorMessage = 'Failed to load next poll.' + errorMessageCTAString();
         }
-        notifyUser(errorMessage, true);
+        uiNotification.new(errorMessage, options);
       });
     });
 
@@ -91,22 +97,10 @@ var PollUI = (function($, links, PollS, TokenM, request) {
       e.preventDefault();
       if(confirm('Are you sure you want to reset poll votes?')) {
         PollS.reset(function(err) {
-          err && notifyUser('Failed to reset poll votes.' + errorMessageCTAString());
+          err && uiNotification.new('Failed to reset poll votes.' + errorMessageCTAString());
         });
       }
     });
-  }
-
-  function notifyUser(errorMessage, timeout) {
-    var options = {
-      type: 'error',
-      theme: 'relax',
-      text: errorMessage
-    };
-    if(timeout) {
-      options.timeout = 5000;
-    }
-    new Noty(options).show();
   }
 
   function onPollUpdate() {
@@ -119,4 +113,4 @@ var PollUI = (function($, links, PollS, TokenM, request) {
   return {
     init: initialize
   };
-})(jQuery, presentationPageURLs, PollStore, TokenManager, SecureRequest);
+})(jQuery, presentationPageURLs, PollStore, UiNotification, TokenManager, SecureRequest);
