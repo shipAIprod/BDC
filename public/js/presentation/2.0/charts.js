@@ -237,11 +237,11 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
       var paddingHeight = 58;
 
       if(numOptions < 8) {
-        $('.' + activeChart.containerClass).removeClass('presentation__chart--scrollable');
-        $('.' + activeChart.containerClass).css({'min-height': 'unset'});
+        $('.presentation__chart').removeClass('presentation__chart--scrollable');
+        $('.presentation__chart').css({'min-height': 'unset'});
       } else {
-        $('.' + activeChart.containerClass).addClass('presentation__chart--scrollable');
-        $('.' + activeChart.containerClass).css({'min-height': (optionHeight * numOptions + optionGapHeight * (numOptions - 1) + paddingHeight) + 'px'});
+        $('.presentation__chart').addClass('presentation__chart--scrollable');
+        $('.presentation__chart').css({'min-height': (optionHeight * numOptions + optionGapHeight * (numOptions - 1) + paddingHeight) + 'px'});
       }
     } else if(activeChart.type === 'pie') {
       if(numOptions < 10) {
@@ -250,7 +250,7 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
         $('.pielegend ul').addClass('pie-legend-scrollable');
       }
     } else if(activeChart.type === 'column') {
-      // TODO: This will require horizontal scrolling, but may also need to account for option text length
+      // TODO: This will require horizontal scrolling, may also need to account for option text length
     }
     setTimeout(function() {
       reflow();
