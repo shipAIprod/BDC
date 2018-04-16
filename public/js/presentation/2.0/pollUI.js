@@ -90,8 +90,8 @@ var PollUI = (function($, links, PollS, TokenM, request) {
     $('.btn-poll-reset').on('click', function(e) {
       e.preventDefault();
       if(confirm('Are you sure you want to reset poll votes?')) {
-        PollS.reset(function() {
-          notifyUser('Failed to reset poll votes.' + errorMessageCTAString());
+        PollS.reset(function(err) {
+          err && notifyUser('Failed to reset poll votes.' + errorMessageCTAString());
         });
       }
     });
