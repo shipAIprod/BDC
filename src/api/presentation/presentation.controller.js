@@ -21,7 +21,9 @@ export const getPresentationPage = (req, res) => {
     return res.status(404).end();
   }
   if (!isNaN(Number(req.query.id))) {
-    req.model = getPresentationPageModel(req.query.id);
+    req.model = getPresentationPageModel(req.query.id, {
+      canStartStopPolls: true
+    });
     res.render(req.model.template, req.model);
   } else if (req.query.eId.length === 64) {
     getLinkInfo({

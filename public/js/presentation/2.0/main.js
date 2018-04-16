@@ -96,6 +96,15 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
       $('body').toggleClass('darktheme');
       SettingsS.set('darkMode', $('body').hasClass('darktheme'));
     });
+
+    $('.btn-hideshowfooter').on('click', function (e) {
+      e.preventDefault();
+      $('body').toggleClass('footerhidden');
+
+      setTimeout(function(){
+        Charts.reflow();
+      }, 350);
+    });
   }
 
   function toggleFullScreen() {
