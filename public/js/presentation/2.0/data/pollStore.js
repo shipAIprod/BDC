@@ -1,4 +1,4 @@
-var PollStore = (function($, initPollId, links, EventM, request) {
+var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   'use strict';
   var pollEventsManager = new EventM('poll');
   var supportedEvents = [{
@@ -250,7 +250,7 @@ var PollStore = (function($, initPollId, links, EventM, request) {
   }
 
   function toggleActive(cb) {
-    if (!pollId) return cb(true);
+    if (!pollId || !linkOptions.canStartStopPolls) return cb(true);
     request.get({
       url: active ? links.stopPoll : links.startPoll,
       data: {
@@ -386,4 +386,4 @@ var PollStore = (function($, initPollId, links, EventM, request) {
     active: isActive,
     id: getPollId
   };
-})(jQuery, initPollId, presentationPageURLs, EventManager, SecureRequest);
+})(jQuery, initPollId, options, presentationPageURLs, EventManager, SecureRequest);

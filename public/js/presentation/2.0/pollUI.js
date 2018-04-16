@@ -1,4 +1,4 @@
-var PollUI = (function($, links, PollS, uiNotification, TokenM, request) {
+var PollUI = (function($, linkOptions, links, PollS, uiNotification, TokenM, request) {
   'use strict';
   var authenticationMethod = '';
 
@@ -27,6 +27,9 @@ var PollUI = (function($, links, PollS, uiNotification, TokenM, request) {
     } else {
       uiNotification.new('Failed to load page, please log in');
     }
+    if(!linkOptions.canStartStopPolls) {
+      $('.btn-startpoll').addClass('disabled');
+    }
   }
 
   function setEnablePollButtonState(activeState) {
@@ -52,6 +55,7 @@ var PollUI = (function($, links, PollS, uiNotification, TokenM, request) {
   function setupListeners() {
     $('.btn-startpoll').on('click', function(e) {
       e.preventDefault();
+      if($(this).hasClass('disabled')) return;
       PollS.toggleActive(function(err) {
         if(err) {
           uiNotification.new('Failed to change poll active state.' + errorMessageCTAString());
@@ -113,4 +117,4 @@ var PollUI = (function($, links, PollS, uiNotification, TokenM, request) {
   return {
     init: initialize
   };
-})(jQuery, presentationPageURLs, PollStore, UiNotification, TokenManager, SecureRequest);
+})(jQuery, options, presentationPageURLs, PollStore, UiNotification, TokenManager, SecureRequest);

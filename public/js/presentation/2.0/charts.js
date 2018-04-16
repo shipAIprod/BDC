@@ -205,12 +205,14 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
     $('#theme').removeClass('active');
     $('#type').addClass('active');
     $('.chart-theme-tab').hide();
+    $('.list-colordots').hide();
   }
 
   function switchToActiveChart() {
     $('.presentationchart, .line-votes, .pie-info, .pielegend, .column-votes').hide();
     $('.' + chartTypes.instructions.buttonClass).prop('checked', false).checkbox('update');
     $('.chart-theme-tab').show();
+    $('.list-colordots').show();
     $('.' + activeChart.buttonClass).closest('.btn-group').find('.btn').removeClass('active');
     $('.' + activeChart.buttonClass).addClass('active');
 
