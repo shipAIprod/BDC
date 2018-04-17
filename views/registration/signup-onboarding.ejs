@@ -55,7 +55,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/owl-carousel/1.3.3/owl.carousel.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/owl-carousel/1.3.3/owl.theme.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.7.1/css/bootstrap-datepicker3.min.css" />
-  <link rel="stylesheet" href="static/css/style-landing.css" />
+  <link rel="stylesheet" href="static/css/intlTelInput.css">
+  <link rel="stylesheet" href="static/css/style-landing-new.css" />
   <link rel="stylesheet" href="static/css/registration.css" />
 </head>
 
@@ -115,8 +116,13 @@
                       <p>Here is the number we picked for you:</p>
                     </div>
                     <div class="form-group nomargin">
-                      <div class="onboarding__number">
-                        <p id="selected-phone-number"></p>
+                      <div class="onboarding__number onboarding__number--dual">
+                        <div class="onboarding__numberint">
+                          <input class="form-int" type="tel" id="phone">
+                        </div>
+                        <div class="onboarding__numberno">
+                          <p id="selected-phone-number"></p>
+                        </div>
                       </div>
                     </div>
                     <div class="onboarding__changenumber">
@@ -317,6 +323,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/prefixfree/1.0.7/prefixfree.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/owl-carousel/1.3.3/owl.carousel.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.7.1/js/bootstrap-datepicker.min.js"></script>
+  <script src="static/js/intlTelInput.min.js"></script>
   <script src="static/js/utils.js?v=2"></script>
   <script src="static/js/custom-landing.js"></script>
   <script src="static/js/registration/index.js"></script>
