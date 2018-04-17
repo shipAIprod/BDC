@@ -1,6 +1,9 @@
 import express from 'express';
 import passport from 'passport';
 import * as controller from './auth.controller';
+import * as userController from '../users/users.controller';
+import registrationController from '../registration/controller';
+import resourceLimitController from '../../controllers/responseLimit';
 
 const router = express.Router();
 
@@ -10,6 +13,14 @@ router.get('/facebook', passport.authenticate('facebook', { scope: 'email', sess
 router.get(
     '/facebook/callback',
     passport.authenticate('facebook', { session: false }),
+    controller.addSocialProfileToBody,
+    userController.create,
+    registrationController.giveInitialAccountName,
+    registrationController.setDefaultTemplates,
+    registrationController.giveInitialPlan,
+    resourceLimitController.insertInitialPlanResponseLimit,
+    registrationController.insertUserSettings,
+    registrationController.addDefaultView,
     controller.facebookCallback,
 );
 

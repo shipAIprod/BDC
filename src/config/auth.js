@@ -54,63 +54,7 @@ passport.use(new FacebookStrategy(
     profileFields: ['id', 'emails', 'name'],
   },
   async (accessToken, refreshToken, user, cb) => {
-    const saveDynamoDataPromise = (params) => {
-      return new Promise((resolve, reject) => {
-        connection.put(params, (err, data) => {
-          if (err) reject(err);
-          resolve(data);
-        });
-      });
-    };
-
-    const { id: socialId, name, provider, email } = user;
-    try {
-      let profile = await User.findOne({ where: { socialId }, raw: true });
-      if (!profile) {
-        const { id: planId } = await Plan.findOne({ where: { price: 0 }, raw: true });
-        const templates = await Template.findAll({ where: { hidden: false }, raw: true });
-
-        profile = (await User.create({
-          socialId,
-          name: `${name.givenName} ${name.familyName}`,
-          provider,
-          planId,
-          password: (new Date()).toISOString(),
-          email: email || 'blank',
-          accountName: name.givenName,
-        })).get({ plain: true });
-
-        const { id: userId } = profile;
-
-        const planLimit = await PlanLimits.findOne({ where: { planId } });
-        const params = {
-          TableName: 'user-info',
-          Item: {
-            userId,
-            responseCount: 0,
-            phoneNumber: 0,
-            planLimit: planLimit.value,
-            email: email || 'blank',
-            notification: {},
-          },
-        };
-
-        await Promise.all([
-          UserTemplate.bulkCreate(templates.map(({ templateId }) => ({ templateId, userId }))),
-          saveDynamoDataPromise(params),
-          UserSettings.create({ userId }),
-          View.create({
-            userId,
-            type: 'play',
-            name: 'poll',
-          }),
-        ]);
-      }
-
-      cb(null, profile);
-    } catch (err) {
-      cb(err);
-    }
+    cb(null, user);
   },
 ));
 

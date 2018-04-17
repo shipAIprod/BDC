@@ -78,6 +78,13 @@ export function create(req, res, next) {
   }
   registrationData.name = req.body.name;
 
+  /* Check social credentials */
+  const { socialId, provider } = req.body;
+  if (socialId && provider) {
+    registrationData.socialId = socialId;
+    registrationData.provider = provider;
+  }
+
   req.body.accountName = null;
   User.create(registrationData)
     .then((user) => {

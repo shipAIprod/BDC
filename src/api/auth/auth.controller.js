@@ -37,13 +37,34 @@ export function logout(req, res) {
   res.json({ status: "success" });
 }
 
-export const facebookCallback = async (req, res) => {
-  const token = createJwtToken({ id: req.user.id });
-  if (req.user.email === 'blank') {
-    return res.redirect(`/api/v1/registration/signup-email?token=${token}`);
+export const addSocialProfileToBody = async (req, res, next) => {
+  if (req.user) {
+    const user = await User.findOne({
+      where: { socialId: req.user.id },
+      raw: true,
+    });
+    if (user) {
+      const token = createJwtToken({ id: user.id });
+      return res.redirect(`/poll/list?token=${token}`);
+    } else {
+      const { name, email, id, provider } = req.user;
+      const { givenName, familyName } = name;
+      req.body = {
+        provider,
+        socialId: id,
+        email: email || `${Math.random()}_blank@swift.com`,
+        password: new Date().toISOString(),
+        name: `${givenName} ${familyName}`,
+      };
+    }
   }
-  if (!req.user.phoneNumber) {
-    return res.redirect(`/api/v1/registration/signup-onboarding?token=${token}`);
+  next();
+};
+
+export const facebookCallback = async (req, res, next) => {
+  const token = createJwtToken({ id: req.body.userId });
+  if (req.body.email.includes('_blank@swift.com')) {
+    return res.redirect(`/api/v1/registration/signup-email?token=${token}`);
   }
 
   return res.redirect(`/poll/list?token=${token}`);
