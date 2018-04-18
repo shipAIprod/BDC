@@ -24,6 +24,10 @@ function validateForm() {
 }
 
 function initialize() {
+  if ($("[name=email]").val()) {
+      $("[name=email]").siblings('label').addClass('active');
+  }
+
   var token = getParameterByName('token');
 
   if (token && token.includes('#_')) {
@@ -39,7 +43,7 @@ function initialize() {
     }
 
     $.ajax({
-      url: basePath + 'api/v1/registration/chnage-account-email',
+      url: basePath + 'api/v1/registration/change-account-email',
       data: JSON.stringify({
         email: $(event.target).find('[name=email]').val(),
       }),
@@ -47,8 +51,7 @@ function initialize() {
       contentType: 'application/json; charset=utf-8',
       headers: { Authorization: `Bearer ${token}` },
       success: function () {
-        localStorage.setItem('token', token);
-        location.href = `/api/v1/registration/signup-onboarding?token=${token}`;
+        location.href = '/api/v1/registration/signup-onboarding?token=' + token;
       },
       error: function (err) {
         location.href = '/api/v1/registration/signup';
@@ -59,8 +62,5 @@ function initialize() {
 }
 
 (function() {
-  if ($("[name=email]").val()) {
-    $("[name=email]").siblings('label').addClass('active');
-  }
   initialize();
 })();

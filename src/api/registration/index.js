@@ -28,7 +28,7 @@ router.put('/changeEventDate', controller.changeEventDate);
 router.put('/changeAccountName', controller.updateUser, (req, res) => {
   res.send({});
 });
-router.put('/chnage-account-email', userController.changeAccountEmail);
+router.put('/change-account-email', userController.changeAccountEmail);
 router.get('/signup-email', templateRenderer.renderEmailForm);
 // router.post('/plans', controller.getPlans);
 // router.delete('/', controller.logout);
