@@ -20,15 +20,11 @@ router.get('/upgrade', templateRenderer.renderPaymentPage);
 router.get('/plan', controller.getPlan);
 router.get('/plans', controller.getPlans);
 router.get('/check-coupon', controller.checkCoupon);
-router.get('/checkAccountName', controller.checkAccountName);
 router.put('/changePlan', controller.changePlan);
 router.put('/updateCardInfo', controller.updateUserCardInfo);
 router.get('/available-phone-numbers', controller.getPhoneNumbers);
 router.put('/changePhoneNumber', controller.changePhoneNumber, controller.updateUser);
 router.put('/changeEventDate', controller.changeEventDate);
-router.put('/changeAccountName', controller.updateUser, (req, res) => {
-  res.send({});
-});
 // router.post('/plans', controller.getPlans);
 // router.delete('/', controller.logout);
 
