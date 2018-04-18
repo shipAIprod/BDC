@@ -109,13 +109,9 @@ var Poll = (function() {
     }
   }
 
-  function parseFullPollResultsInfo(latestVotes) {
-    votes = latestVotes;
-    var newTotal = 0;
-    for(var optionId in latestVotes) {
-      newTotal += latestVotes[optionId];
-    }
-    totalVotes = newTotal;
+  function parseFullPollResultsInfo(voteData) {
+    votes = voteData.percentages;
+    totalVotes = voteData.total;
   }
 
   function parsePartialPollInfo(data) {

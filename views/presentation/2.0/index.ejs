@@ -12,6 +12,7 @@
   <link rel="icon" href="static/img/favicon.ico" type="image/x-icon" />
   <link rel="stylesheet" href="static/css/bootstrap.min.css">
   <link rel="stylesheet" href="static/css/checkbox.css">
+  <link rel="stylesheet" href="static/css/noty.css">
   <link rel="stylesheet" href="static/css/presentation/2.0/main.css">
 </head>
 
@@ -51,7 +52,7 @@
       </div>
       <!-- Notification -->
       <div class="alert alert-warning alert-inactive" role="alert">
-        The poll is inactive, please Start it to start presenting
+        The poll is inactive, please Start to start presenting
       </div>
     </div>
     <!-- Page Footer -->
@@ -63,7 +64,7 @@
     <ul>
       <li class="instructions-item">
         <div>
-          <p class="list-instructions__text">Text <span class="badge">1</span></p>
+          <p class="list-instructions__text">Text <span class="badge"></span></p>
           <p class="list-instructions__title"></p>
         </div>
       </li>
@@ -89,6 +90,7 @@
   <script src="static/js/lib/touch.js"></script>
   <script src="static/js/lib/checkbox.js"></script>
   <script src="static/js/lib/clipboard.min.js"></script>
+  <script src="static/js/lib/noty.min.js"></script>
   <script src="static/js/utils.js"></script>
   <script src="static/js/EventManager.js?v=3"></script>
   <script src="static/js/TokenManager.js"></script>
@@ -105,12 +107,15 @@
   </script>
   <script src="static/js/presentation/2.0/data/pollStore.js?v=2"></script>
   <script src="static/js/presentation/2.0/data/userStore.js"></script>
+  <script src="static/js/presentation/2.0/data/pageSettingsStore.js"></script>
+  <script src="static/js/presentation/2.0/uiNotification.js"></script>
   <script src="static/js/presentation/2.0/pollUI.js"></script>
   <script src="static/js/presentation/2.0/userUI.js"></script>
   <script src="static/js/presentation/2.0/charts/ChartCreator.js"></script>
   <script src="static/js/presentation/2.0/charts/BarChart.js"></script>
   <script src="static/js/presentation/2.0/charts/PieChart.js"></script>
   <script src="static/js/presentation/2.0/charts/ColumnChart.js"></script>
+  <script src="static/js/presentation/2.0/charts/InstructionsChart.js"></script>
   <script src="static/js/presentation/2.0/charts.js"></script>
   <script src="static/js/presentation/2.0/main.js"></script>
 </body>

@@ -37,7 +37,6 @@ var BarChart = (function(hCharts) {
   };
 
   BarChart.prototype.updateColor = function(colorScheme, updateSeries) {
-    if (!this.chart) return;
     if(typeof updateSeries !== 'boolean') {
       updateSeries = true;
     }
@@ -54,6 +53,7 @@ var BarChart = (function(hCharts) {
   };
 
   BarChart.prototype.updateSeriesColor = function() {
+    if (!this.chart) return;
     var newSeries = [];
     for (var i = 0; i < this.series.length; ++i) {
       newSeries.push({
@@ -66,13 +66,14 @@ var BarChart = (function(hCharts) {
   };
 
   BarChart.prototype.populateSeries = function(results) {
-    this.series = [];
+    var newSeries = [];
     for (var i = 0; i < results.length; ++i) {
-      this.series.push({
+      newSeries.push({
         y: results[i],
         color: this.colors[this.selectedColorScheme][i % this.colors[this.selectedColorScheme].length]
       });
     }
+    this.series = newSeries;
   };
 
   BarChart.prototype.populateCategories = function(options) {
@@ -80,6 +81,11 @@ var BarChart = (function(hCharts) {
     for (var i = 0; i < options.length; ++i) {
       this.categories[options[i]] = i + 1;
     }
+  };
+
+  BarChart.prototype.reflow = function() {
+    if (!this.chart) return;
+    this.chart.reflow();
   };
 
   BarChart.prototype.create = function(options, results, containerClass, colorScheme) {
@@ -123,6 +129,8 @@ var BarChart = (function(hCharts) {
             color: '#222',
             x: 0
           },
+          padding: 0,
+          step: 1,
           useHTML: true,
           formatter: function() {
             return '<span class="badgelabel">Text</span> <span class="badge">' + self.categories[this.value] + '</span>' + this.value;
@@ -155,8 +163,12 @@ var BarChart = (function(hCharts) {
             useHTML: true,
             style: {
               fontWeight: 700,
-              fontSize: '24px'
-            }
+              fontSize: '1.8em',
+            },
+            padding: 2,
+            allowOverlap: true,
+            y: 9,
+            verticalAlign: 'middle'
           },
           borderWidth: 0,
           groupPadding: 0.02,

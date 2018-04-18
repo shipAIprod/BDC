@@ -1,4 +1,4 @@
-var Charts = (function($, PollS, ChartC, BarC, PieC, ColumnC) {
+var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, InstructionsC) {
   'use strict';
   var chartTypes = {
     bar: {
@@ -6,6 +6,7 @@ var Charts = (function($, PollS, ChartC, BarC, PieC, ColumnC) {
       buttonClass: 'btn-linechart',
       containerClass: 'presentationchart--line',
       handle: null,
+      type: 'bar',
       resultsUpToDate: false,
       pollDataUpToDate: false
     },
@@ -14,6 +15,7 @@ var Charts = (function($, PollS, ChartC, BarC, PieC, ColumnC) {
       buttonClass: 'btn-piechart',
       containerClass: 'presentationchart--pie',
       handle: null,
+      type: 'pie',
       resultsUpToDate: false,
       pollDataUpToDate: false
     },
@@ -22,18 +24,21 @@ var Charts = (function($, PollS, ChartC, BarC, PieC, ColumnC) {
       buttonClass: 'btn-columnchart',
       containerClass: 'presentationchart--column',
       handle: null,
+      type: 'column',
       resultsUpToDate: false,
       pollDataUpToDate: false
     },
     instructions: {
-      template: ColumnC,
+      template: InstructionsC,
       buttonClass: 'switch--instructions',
-      containerClass: 'presentationchart--instructions',
+      containerClass: 'list-instructions',
       handle: null,
+      type: 'instructions',
       resultsUpToDate: false,
       pollDataUpToDate: false
     }
   };
+  var supportedColors = ['default', 'blue', 'gold'];
   var activeChart;
   var selectedColor;
 
@@ -72,35 +77,77 @@ var Charts = (function($, PollS, ChartC, BarC, PieC, ColumnC) {
   }
 
   function onPollUpdate(data) {
-    var options = PollS.options();
-    var results = PollS.results();
-    if(!results.length) {
-      for(var i = 0; i < options.length; ++i) {
-        results.push(0);
-      }
+    if(SettingsS.get('showInstructions')) {
+      showInstructions();
+    } else {
+      createActiveChart();
     }
-    activeChart.handle.create(options, results, activeChart.containerClass, selectedColor);
+  }
+
+  function reflow() {
+    if(!activeChart || !activeChart.handle) return;
+    activeChart.handle.reflow();
+  }
+
+  function initUI() {
+    if(SettingsS.get('chartType') &&
+       chartTypes[SettingsS.get('chartType')] &&
+       activeChart !== chartTypes[SettingsS.get('chartType')]) {
+      activeChart = chartTypes[SettingsS.get('chartType')];
+      setActiveChart(true);
+    }
+    if(SettingsS.get('showInstructions')) {
+      showInstructions(true);
+    }
+
+    if(SettingsS.get('chartColor') &&
+       supportedColors.indexOf(SettingsS.get('chartColor')) !== -1 &&
+       selectedColor !== SettingsS.get('chartColor')) {
+      updateChartColor(SettingsS.get('chartColor'), true);
+    }
+
   }
 
   function setupListeners() {
-    $('.btn-defaulttheme').on('click', function() {
-      activeChart.handle.updateColor();
-      selectedColor = '';
+    $('.btn-group .btn').on('click', function(e) {
+      e.preventDefault();
+      $(this).closest('.btn-group').find('.btn').removeClass('active');
+      $(this).addClass('active');
     });
 
-    $('.btn-bluetheme').on('click', function() {
-      activeChart.handle.updateColor('blue');
-      selectedColor = 'blue';
+    $('.list-colordots a').on('click', function (e) {
+      e.preventDefault();
+      $('.list-colordots a').removeClass('active');
+      $(this).addClass('active');
     });
 
-    $('.btn-goldtheme').on('click', function() {
-      activeChart.handle.updateColor('gold');
-      selectedColor = 'gold';
+    $('.btn-defaulttheme').on('click', function(e) {
+      e.preventDefault();
+      updateChartColor('default');
     });
 
-    $('.btn-group-charttype').on('click', 'a.btn', function() {
-      var type;
-      for(type in chartTypes) {
+    $('.btn-bluetheme').on('click', function(e) {
+      e.preventDefault();
+      updateChartColor('blue');
+    });
+
+    $('.btn-goldtheme').on('click', function(e) {
+      e.preventDefault();
+      updateChartColor('gold');
+    });
+
+    $('.' + chartTypes.instructions.buttonClass).on('change', function (e) {
+      e.preventDefault();
+      if($(this).closest('.fs-checkbox').hasClass('fs-checkbox-checked')) {
+        showInstructions();
+      } else {
+        setActiveChart();
+      }
+    });
+
+    $('.btn-group-charttype').on('click', 'a.btn', function(e) {
+      e.preventDefault();
+      for(var type in chartTypes) {
         if(!chartTypes.hasOwnProperty(type)) continue;
         if($(this).hasClass(chartTypes[type].buttonClass)) {
           if(activeChart === chartTypes[type]) return;
@@ -108,31 +155,111 @@ var Charts = (function($, PollS, ChartC, BarC, PieC, ColumnC) {
           break;
         }
       }
-      $('.presentationchart, .line-votes, .pie-info, .pielegend, .column-votes').hide();
-      $('.chart-theme-tab').show();
-      var color = (type === 'pie') ? '' : selectedColor;
-      activeChart.handle.create(PollS.options(), PollS.results(), activeChart.containerClass, color);
-
-      switch(type) {
-        case 'bar':
-          $('.presentation__chart .presentationchart--line').show();
-          break;
-        case 'pie':
-          $('.chart-theme-tab').removeClass('active');
-          $('.chart-type-tab').addClass('active');
-          $('#theme').removeClass('active');
-          $('#type').addClass('active');
-          $('.chart-theme-tab').hide();
-          $('.presentation__chart .presentationchart--pie, .presentation__chart .pielegend').show();
-          break;
-        case 'column':
-          $('.presentation__chart .presentationchart--column, .presentation__chart .column-votes').show();
-          break;
-      }
+      setActiveChart();
     });
   }
 
+  function showInstructions(init) {
+    init && $('.' + chartTypes.instructions.buttonClass).prop('checked', true).checkbox('update');
+    $('.presentationchart, .line-votes, .pie-info, .pielegend, .column-votes').hide();
+    removeColorTab();
+    chartTypes.instructions.handle.create(PollS.options(), chartTypes.instructions.containerClass);
+    $('.presentation__chart .presentationchart--instructions').show();
+    !init && SettingsS.set('showInstructions', true);
+  }
+
+  function updateChartColor(color, init) {
+    selectedColor = color;
+    if(activeChart.type !== 'pie') {
+      activeChart.handle.updateColor(selectedColor);
+    }
+    !init && SettingsS.set('chartColor', selectedColor);
+    $('.btn-' + color + 'theme').closest('.btn-group').find('.btn').removeClass('active');
+    $('.btn-' + color + 'theme').closest('.list-colordots').find('a').removeClass('active');
+    $('.btn-' + color + 'theme').addClass('active');
+  }
+
+  function setActiveChart(init) {
+    createActiveChart();
+    !init && SettingsS.set('chartType', activeChart.type);
+    !init && SettingsS.set('showInstructions', false);
+    switchToActiveChart();
+  }
+
+  function createActiveChart() {
+    var options = PollS.options();
+    var results = PollS.results();
+    if(!results.length) {
+      for(var i = 0; i < options.length; ++i) {
+        results.push(0);
+      }
+    }
+    var color = (activeChart.type === 'pie') ? 'default' : selectedColor;
+    activeChart.handle.create(options, results, activeChart.containerClass, color);
+    adjustChartHeight(options.length);
+  }
+
+  function removeColorTab() {
+    $('.chart-theme-tab').removeClass('active');
+    $('.chart-type-tab').addClass('active');
+    $('#theme').removeClass('active');
+    $('#type').addClass('active');
+    $('.chart-theme-tab').hide();
+    $('.list-colordots').hide();
+  }
+
+  function switchToActiveChart() {
+    $('.presentationchart, .line-votes, .pie-info, .pielegend, .column-votes').hide();
+    $('.' + chartTypes.instructions.buttonClass).prop('checked', false).checkbox('update');
+    $('.chart-theme-tab').show();
+    $('.list-colordots').show();
+    $('.' + activeChart.buttonClass).closest('.btn-group').find('.btn').removeClass('active');
+    $('.' + activeChart.buttonClass).addClass('active');
+
+    switch(activeChart.type) {
+      case 'bar':
+        $('.presentation__chart .presentationchart--line').show();
+        break;
+      case 'pie':
+        removeColorTab();
+        $('.presentation__chart .presentationchart--pie, .presentation__chart .pielegend').show();
+        break;
+      case 'column':
+        $('.presentation__chart .presentationchart--column, .presentation__chart .column-votes').show();
+        break;
+    }
+  }
+
+  function adjustChartHeight(numOptions) {
+    if(activeChart.type === 'bar') {
+      var optionHeight = 37;
+      var optionGapHeight = 19;
+      var paddingHeight = 58;
+
+      if(numOptions < 8) {
+        $('.presentation__chart').removeClass('presentation__chart--scrollable');
+        $('.presentation__chart').css({'min-height': 'unset'});
+      } else {
+        $('.presentation__chart').addClass('presentation__chart--scrollable');
+        $('.presentation__chart').css({'min-height': (optionHeight * numOptions + optionGapHeight * (numOptions - 1) + paddingHeight) + 'px'});
+      }
+    } else if(activeChart.type === 'pie') {
+      if(numOptions < 10) {
+        $('.pielegend ul').removeClass('pie-legend-scrollable');
+      } else {
+        $('.pielegend ul').addClass('pie-legend-scrollable');
+      }
+    } else if(activeChart.type === 'column') {
+      // TODO: This will require horizontal scrolling, may also need to account for option text length
+    }
+    setTimeout(function() {
+      reflow();
+    }, 500);
+  }
+
   return {
-    init: initialize
+    init: initialize,
+    reflow: reflow,
+    initUI: initUI
   };
-})(jQuery, PollStore, ChartCreator, BarChart, PieChart, ColumnChart);
+})(jQuery, PollStore, PageSettingsStore, ChartCreator, BarChart, PieChart, ColumnChart, InstructionsChart);

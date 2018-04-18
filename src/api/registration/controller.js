@@ -19,24 +19,23 @@ import randtoken from 'rand-token';
 
 const getPlan = (req, res) => {
   PlanController.getPlanById(req.query.planId, (plan) => {
-    res.send({plan});
+    res.send({ plan });
   }, (err) => {
     console.log(err);
-    return res.status(400).json({ error: 'error when getting user plan'});
+    return res.status(400).json({ error: 'error when getting user plan' });
   });
 };
 
-
 const getPlans = (req, res) => {
   PlanController.getPlans((planList) => {
-    res.send({plans: planList});
+    res.send({ plans: planList });
     // callbak(planList);
-  }, () => res.status(400).json({ error: 'error when getting plans list'}));
+  }, () => res.status(400).json({ error: 'error when getting plans list' }));
 };
 
 const checkCoupon = (req, res) => {
   if (!req.query.coupon) {
-    return res.status(400).json({ error: 'Missing parameter: please add coupon to the request'});
+    return res.status(400).json({ error: 'Missing parameter: please add coupon to the request' });
   }
   Coupon.get(req.query.coupon, (coupon) => {
     console.log('coupon', coupon);
@@ -68,7 +67,7 @@ const changePlan = (req, res) => {
           updateLimitAndSendPlanChangedEmail(user, plan);
           res.send({});
         }, () => {
-          res.status(400).json({error: 'User plan was not changed'});
+          res.status(400).json({ error: 'User plan was not changed' });
         });
       }
       return res.send({});
@@ -76,11 +75,11 @@ const changePlan = (req, res) => {
     const amount = plan.price - currentPlanPrice;
     Customer.getOrCreateCustomerId(userId, planId, amount, user.email, paymentData, (customerId) => {
       if (!customerId) {
-        return res.status(400).json({error: 'User plan was not changed'});
+        return res.status(400).json({ error: 'User plan was not changed' });
       }
 
       Charge.doCharge(userId, plan.id, amount, customerId, coupon, (err) => {
-        if (err) return res.status(400).json({error: 'Error when charging the card'});
+        if (err) return res.status(400).json({ error: 'Error when charging the card' });
         UserUpdate(user, ['planId'], [plan.id], () => {
           if (currentPlanId === 1 || currentPlanId === 8) {
             resourceLimitController.getPlanInfo(userId, (planInfo) => {
@@ -93,12 +92,12 @@ const changePlan = (req, res) => {
             res.send({});
           }
         }, () => {
-          res.status(400).json({error: 'User plan was not changed'});
+          res.status(400).json({ error: 'User plan was not changed' });
         });
       });
     });
   }, () => {
-    res.status(400).json({error: "Selected plan doesn't exist"});
+    res.status(400).json({ error: "Selected plan doesn't exist" });
   });
 };
 
@@ -108,7 +107,7 @@ const updateUserCardInfo = (req, res) => {
   const planId = req.body.planId;
   Customer.getOrCreateCustomerId(req.user.id, planId, amount, req.body.token.email, req.body.token, (stripeCustomerId, created) => {
     if (!stripeCustomerId) {
-      res.status(400).json({error: 'Error when creating stripe customer'});
+      res.status(400).json({ error: 'Error when creating stripe customer' });
     }
     if (created) {
       res.send({});
@@ -123,8 +122,9 @@ const updateUserCardInfo = (req, res) => {
 };
 
 const getPhoneNumbers = (req, res) => {
-  const areaCode = req.query.areaCode;
-  twilioController.getPhoneNumbersByAreaCode(areaCode, (list) => {
+  const areaCode = req.query.areaCode || null;
+  const countryCode = req.query.countryCode || 'US';
+  twilioController.getPhoneNumbersByAreaCode(areaCode, countryCode, (list) => {
     res.send(list);
   });
 };
@@ -134,27 +134,27 @@ const changePhoneNumber = (req, res, next) => {
   if (req.body && req.body.phoneNumber && req.body.phoneNumber.match(reg).length) {
     const user = req.user;
     twilioController.buyPhoneNumber(req.body.phoneNumber, user.email, (phoneSID) => {
-      UserSettings.findOne({where: {userId: user.id}}).then(
+      UserSettings.findOne({ where: { userId: user.id } }).then(
         (userSetting) => {
           if (userSetting) {
-            userSetting.updateAttributes({phoneSID}).then(() => {
+            userSetting.updateAttributes({ phoneSID }).then(() => {
               next();
             }).catch((err) => {
               console.log('error when updating phone number SID', err);
-              res.status(400).json({error: 'phone number is not changed'});
+              res.status(400).json({ error: 'phone number is not changed' });
             });
           } else {
-            res.status(400).json({error: 'phone number is not changed 2'});
+            res.status(400).json({ error: 'phone number is not changed 2' });
           }
-        },
+        }
       ).catch(() => {
-        res.status(400).json({error: 'phone number is not changed'});
+        res.status(400).json({ error: 'phone number is not changed' });
       });
     }, () => {
-      res.status(400).json({error: 'phone number is not changed'});
+      res.status(400).json({ error: 'phone number is not changed' });
     });
   } else {
-    res.status(400).json({error: 'invalid phone number'});
+    res.status(400).json({ error: 'invalid phone number' });
   }
 };
 
@@ -170,56 +170,65 @@ const updateUser = (req, res) => {
           res.send({});
         }, (err) => {
           console.log(err);
-          res.status(400).json({ error: 'user was not updated'});
+          res.status(400).json({ error: 'user was not updated' });
         });
       }
     }
   }
 };
 
-const giveInitialAccountName = (req, res, next) => {
-  // remove all the special characters from the initial account name
-  const accountName = req.body.name.replace(/[^a-zA-Z0-9]/g, '');
-  const userId = req.body.userId;
-  // checking whether user with this account name already exist
-  User.findOne({where: {accountName}})
-    .then((user) => {
-      if (user) {
-        // if user exist then get the account name with highest index and increment the index (e.g. accountname4)
-        database.query(`select *, Cast(SUBSTRING_INDEX(accountName, '${accountName}', -1) as UNSIGNED) accountIndex` +
-         ` from auth_user where accountName regexp '^${accountName}[0-9]*$' ` +
-          ` order by accountIndex desc limit 1`,
-          { type: Sequelize.QueryTypes.SELECT})
-          .then((duplicateUser) => {
-            // find the next index for the account name
+// Will start to fail after creating 170,586 accounts
+const getRandomAccountName = () => {
+  let firstLetterPossibilities = 'abcdefghijklmnopqrstuvwxyz';
+  let name = firstLetterPossibilities.charAt(Math.floor(Math.random() * firstLetterPossibilities.length));
+  for(let i = 0; i < 4; ++i) {
+    name += Math.ceil(Math.random() * 9);
+  }
+  return name;
+};
 
-            const newAccountName = accountName + (duplicateUser[0].accountIndex + 1);
-            User.update({accountName: newAccountName}, {where: {userId}})
-              .then((updatedUser) => {
-                next();
-              }).catch((err) => {
-                console.log('error in update', err);
-                res.status(400).json('initial account name is not set');
-              });
-          })
-          .catch((err) => {
-            console.log('error in update', err);
-            res.status(400).json('initial account name is not set');
-          });
-      } else {
-        User.update({accountName}, {where: {userId}})
-          .then((updatedUser) => {
-            next();
-          }).catch((err) => {
-            console.log('error in update', err);
-            res.status(400).json('initial account name is not set');
-          });
+const getUniqueAccountName = (cb) => {
+  const accountName = getRandomAccountName();
+  User.findOne({
+    where: {
+      accountName
+    }
+  })
+  .then((user) => {
+    if(user) {
+      getUniqueAccountName(cb);
+    } else {
+      cb(null, accountName);
+    }
+  })
+  .catch((err) => {
+    cb(err);
+  });
+};
+
+const giveInitialAccountName = (req, res, next) => {
+  getUniqueAccountName((err, accountName) => {
+    if(err) {
+      return res.status(500).end();
+    }
+    User.update({
+      accountName
+    }, {
+      where: {
+        userId: req.body.userId
       }
+    })
+    .then(() => {
+      next();
+    })
+    .catch((err) => {
+      res.status(400).end();
     });
+  });
 };
 
 const insertUserSettings = (req, res, next) => {
-  UserSettings.create({userId: req.body.userId}).then((userSettings) => {
+  UserSettings.create({ userId: req.body.userId }).then((userSettings) => {
     next();
   }).catch((err) => {
     res.status(400).json('initial settings are not created');
@@ -240,12 +249,12 @@ const addDefaultView = (req, res, next) => {
 
 const checkAccountName = (req, res) => {
   const accountName = req.query.accountName;
-  if (!accountName) return res.status(400).json({error: 'account name is not provided'});
+  if (!accountName) return res.status(400).json({ error: 'account name is not provided' });
 
-  User.findOne({where: {accountName}})
+  User.findOne({ where: { accountName } })
     .then((user) => {
       if (user) {
-        res.status(409).json({error: 'Event name is already taken'});
+        res.status(409).json({ error: 'Event name is already taken' });
       } else {
         res.send({});
       }
@@ -256,22 +265,22 @@ const checkAccountName = (req, res) => {
 
 const changeEventDate = (req, res) => {
   if (!req.user.id || !req.body.date) {
-    return res.status(400).json({error: 'missing parameters'});
+    return res.status(400).json({ error: 'missing parameters' });
   }
   const activatingDate = new Date(+req.body.date);
-  UserSettings.update({activatingDate: activatingDate.toISOString()}, {where: {userId: req.user.id}})
+  UserSettings.update({ activatingDate: activatingDate.toISOString() }, { where: { userId: req.user.id } })
     .then((userSettings) => {
       res.send({});
     }).catch((err) => {
-      res.status(400).json({error: 'error when changing activating date'});
+      res.status(400).json({ error: 'error when changing activating date' });
       console.log('error when changing activating date', err);
     });
 };
 
 const giveInitialPlan = (req, res, next) => {
-  Plan.findOne({where: { price: 0 }}).then((plan) => {
+  Plan.findOne({ where: { price: 0 } }).then((plan) => {
     if (plan) {
-      User.update({planId: plan.id}, { where: { userId: req.body.userId}})
+      User.update({ planId: plan.id }, { where: { userId: req.body.userId } })
         .then((updated) => {
           req.planId = plan.id;
           req.body.id = req.body.userId;
@@ -294,30 +303,30 @@ const giveInitialPlan = (req, res, next) => {
 
 const setDefaultTemplates = (req, res, next) => {
   Template.findAll({
-    where: {
-      hidden: false
-    }
-  })
-  .then((templates) => {
-    const templatesInfo = [];
-    for (const template of templates) {
-      templatesInfo.push({
-        userId: req.body.userId,
-        templateId: template.templateId,
-      });
-    }
-    UserTemplate.bulkCreate(templatesInfo)
-    .then(() => {
-      console.log('Success');
-      next();
+      where: {
+        hidden: false
+      }
+    })
+    .then((templates) => {
+      const templatesInfo = [];
+      for (const template of templates) {
+        templatesInfo.push({
+          userId: req.body.userId,
+          templateId: template.templateId,
+        });
+      }
+      UserTemplate.bulkCreate(templatesInfo)
+        .then(() => {
+          console.log('Success');
+          next();
+        }).catch((err) => {
+          console.log('error creating user default templates', err);
+          res.status(400).json({ error: 'error while creating user template' });
+        });
     }).catch((err) => {
-      console.log('error creating user default templates', err);
-      res.status(400).json({error: 'error while creating user template'});
+      console.log('error finding templates');
+      res.status(400).json({ error: 'there are no templates in out database' });
     });
-  }).catch((err) => {
-    console.log('error finding templates');
-    res.status(400).json({error: 'there are no templates in out database'});
-  });
 };
 
 const updateLimitAndSendPlanChangedEmail = (user, plan, previousPlanLimit = 0) => {
@@ -326,7 +335,7 @@ const updateLimitAndSendPlanChangedEmail = (user, plan, previousPlanLimit = 0) =
 };
 
 let sendPlanChangeEmail = (subject, user, plan) => {
-  let {id: userId, name: userName, email: email} = user;
+  let { id: userId, name: userName, email: email } = user;
   let planName = plan.name;
   let planId = plan.id;
   const body = `Hi Swift support,<br><br>

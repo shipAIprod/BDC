@@ -294,6 +294,22 @@ export const getBasicUserInfoByUserId = (userId, cb) => {
   .catch(error => cb(error));
 };
 
+export const setUserLogo = (logo, userId, cb) => {
+  User.update({
+    logo
+  }, {
+    where: {
+      userId
+    }
+  })
+  .then((response) => {
+    cb(null);
+  })
+  .catch((err) => {
+    cb(err);
+  });
+};
+
 export function getUserSettings(req, res) {
   const userId = req.user.id;
   UserSettings.findOne({ where: { userId } })

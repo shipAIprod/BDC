@@ -9,7 +9,7 @@ function initSignUpPage() {
     event.preventDefault();
     if (!checValidity()) {
       return;
-    };
+    }
     // Set identity early
     heap.identify($(event.target).find('[name=email]').val());
     $.ajax({
@@ -37,8 +37,8 @@ function initSignUpPage() {
       },
       type: 'POST'
     });
-  })
-};
+  });
+}
 
 function checValidity() {
   $('.form-group').removeClass('has-error');

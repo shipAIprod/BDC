@@ -84,6 +84,10 @@ var ColumnChart = (function(hCharts) {
     }
   };
 
+  ColumnChart.prototype.reflow = function() {
+    this.chart.reflow();
+  };
+
   ColumnChart.prototype.create = function(options, results, containerClass, colorScheme) {
     this.updateColor(colorScheme, false);
     this.populateSeries(options, results);
@@ -172,9 +176,11 @@ var ColumnChart = (function(hCharts) {
           enabled: true,
           format: "{y}%",
           useHTML: true,
+          padding: 0,
+          allowOverlap: true,
           style: {
             fontWeight: '500',
-            fontSize: '20px'
+            fontSize: '1.8em'
           }
         }
       }]

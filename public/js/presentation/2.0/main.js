@@ -1,4 +1,4 @@
-var Controller = (function($, UserS, PollS, PollUI, UserUI) {
+var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts) {
   'use strict';
 
   function initialize() {
@@ -10,12 +10,16 @@ var Controller = (function($, UserS, PollS, PollUI, UserUI) {
     introCountDown();
     UserS.init(function(err) {
       if(err) {
-        // TODO: Let user know
+        uiNotification.new('Failed to obtain user information.');
       }
       PollS.init(UserS.accountName());
       PollUI.init();
       UserUI.init();
       Charts.init();
+      SettingsS.init(function() {
+        initUI();
+        Charts.initUI();
+      });
     });
   }
 
@@ -31,18 +35,14 @@ var Controller = (function($, UserS, PollS, PollUI, UserUI) {
     }, 1000);
   }
 
+  function initUI() {
+    if(SettingsS.get('darkMode') === true) {
+      $('.switch--theme').prop('checked', true).checkbox('update');
+      $('body').addClass('darktheme');
+    }
+  }
+
   function setupListeners() {
-    $('.btn-group').each(function() {
-      var group = $(this);
-      var groupbtns = group.find('.btn');
-
-      groupbtns.on('click', function(e) {
-        e.preventDefault();
-        groupbtns.removeClass('active');
-        $(this).addClass('active');
-      });
-    });
-
     //-- Open & Close Settings
     $('.btn-showsettings').on('click', function(e) {
       e.preventDefault();
@@ -67,13 +67,17 @@ var Controller = (function($, UserS, PollS, PollUI, UserUI) {
     //-- Show intro
     $('.btn-showintrobox').on('click', function(e) {
       e.preventDefault();
-      $('body').addClass('introactive');
+      if($('body').hasClass('introactive')) {
+        $('body').removeClass('introvisible introactive');
+      } else {
+        $('body').addClass('introactive');
+      }
     });
 
     //-- Close intro
     $('.btn-closeintro').on('click', function(e) {
       e.preventDefault();
-      $('body').removeClass('introactive introvisible');
+      $('body').removeClass('introvisible introactive');
     });
 
     //-- FullScreen mode
@@ -90,6 +94,16 @@ var Controller = (function($, UserS, PollS, PollUI, UserUI) {
     //-- Visual theme change
     $('.switch--theme').on('change', function() {
       $('body').toggleClass('darktheme');
+      SettingsS.set('darkMode', $('body').hasClass('darktheme'));
+    });
+
+    $('.btn-hideshowfooter').on('click', function (e) {
+      e.preventDefault();
+      $('body').toggleClass('footerhidden');
+
+      setTimeout(function(){
+        Charts.reflow();
+      }, 350);
     });
   }
 
@@ -119,4 +133,4 @@ var Controller = (function($, UserS, PollS, PollUI, UserUI) {
   }
 
   initialize();
-})(jQuery, UserStore, PollStore, PollUI, UserUI);
+})(jQuery, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts);

@@ -1,4 +1,4 @@
-var UserUI = (function($, UserS, PollS) {
+var UserUI = (function($, UserS, PollS, uiNotification) {
   'use strict';
 
   function initialize() {
@@ -15,7 +15,55 @@ var UserUI = (function($, UserS, PollS) {
   }
 
   function setupListeners() {
-    // Logo upload
+    $('.logo-upload').on('change', function(e) {
+      if(!e.target.files.length) return;
+      if(UserS.uploading()) {
+        return uiNotification.new('Logo upload in progress, please wait', {
+          type: 'warning',
+          timeout: true
+        });
+      }
+      var self = this;
+      $('.progress-bar').removeClass('progress-bar-success progress-bar-failed').css({width: '0%'});
+      UserS.newLogo(e.target.files[0], function(progress) {
+        $('.progress-bar').css({width: progress + '%'});
+      }, function(err) {
+        if(err) {
+          if(err.code && err.code === 'SIZE_LIMIT') {
+            uiNotification.new('Please ensure your image is under ' + UserS.getUploadFileSizeLimit() + 'MB');
+          } else {
+            $('.progress-bar').addClass('progress-bar-failed');
+            uiNotification.new('Please check your image file type and try again');
+          }
+        } else {
+          $('.progress-bar').addClass('progress-bar-success');
+          uiNotification.new('Logo was successfully uploaded', {
+            timeout: true,
+            type: 'success'
+          });
+          $(self).val('');
+          var logo = UserS.logo();
+          logo && setLogo(logo);
+        }
+      });
+    });
+  }
+
+  function setLogo(logo) {
+    var $userLogo;
+    var append = true;
+    $('.swiftlogo').hide();
+    if($('.presentation__logo .user-logo').length) {
+      $userLogo = $('.presentation__logo .user-logo');
+      append = false;
+    } else {
+      $userLogo = $('.templates .user-logo');
+    }
+    $userLogo.attr('src', logo);
+    $('.logobox-logo img').attr('src', logo);
+    if(append) {
+      $('.presentation__logo').append($userLogo);
+    }
   }
 
   function updateUI() {
@@ -25,21 +73,7 @@ var UserUI = (function($, UserS, PollS) {
     $('.phone-number').text(phoneNumber);
     $('.web-endpoint').text(UserS.accountName());
     var logo = UserS.logo();
-    if(logo) {
-      var $userLogo;
-      var append = true;
-      $('#swiftlogo').hide();
-      if($('.presentation__logo .user-logo').length) {
-        $userLogo = $('.presentation__logo .user-logo');
-        append = false;
-      } else {
-        $userLogo = $('.templates .user-logo');
-      }
-      $userLogo.attr('src', logo);
-      if(append) {
-        $('.presentation__logo').append($userLogo);
-      }
-    }
+    logo && setLogo(logo);
   }
 
   function onPollUpdate() {
@@ -66,4 +100,4 @@ var UserUI = (function($, UserS, PollS) {
   return {
     init: initialize
   };
-})(jQuery, UserStore, PollStore);
+})(jQuery, UserStore, PollStore, UiNotification);

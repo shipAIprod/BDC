@@ -26,10 +26,10 @@ let renderPaymentPage = (req, res) => {
         plans
       });
     } else {
-      res.status(400).json({ error: 'error when getting this page, please try again'});
+      res.status(400).json({ error: 'error when getting this page, please try again' });
     }
   }, () => {
-    res.status(400).json({ error: 'error when getting this page, please try again'});
+    res.status(400).json({ error: 'error when getting this page, please try again' });
   });
 
 };
@@ -47,7 +47,7 @@ let renderPurchasePage = (req, res) => {
 };
 
 let renderOnBoardingPage = (req, res) => {
-  twilioController.getPhoneNumbersByAreaCode(null, (phoneList) => {
+  twilioController.getPhoneNumbersByAreaCode(null, 'US', (phoneList) => {
     res.render('registration/signup-onboarding', {
       basePath: process.env.API_ROOT,
       phoneList

@@ -51,7 +51,8 @@ var PieChart = (function(hCharts) {
     colorScheme = colorScheme || 'default';
     for (var scheme in this.colors) {
       if (!this.colors.hasOwnProperty(scheme)) continue;
-      if (scheme === colorScheme) {
+      if (scheme === colorScheme &&
+          this.colors[scheme].length > 1) {
         this.selectedColorScheme = colorScheme;
         break;
       }
@@ -85,6 +86,10 @@ var PieChart = (function(hCharts) {
         color: this.colors[this.selectedColorScheme][i % this.colors[this.selectedColorScheme].length]
       });
     }
+  };
+
+  PieChart.prototype.reflow = function() {
+    this.chart.reflow();
   };
 
   PieChart.prototype.create = function(options, results, containerClass, colorScheme) {
@@ -162,9 +167,10 @@ var PieChart = (function(hCharts) {
             enabled: true,
             connectorWidth: 0,
             distance: 10,
+            padding: 0,
             useHTML: true,
             style: {
-              fontSize: '32px'
+              fontSize: '1.8em'
             },
             formatter: function() {
               return parseInt(this.percentage) + '%'

@@ -1,5 +1,6 @@
-var PollUI = (function($, links, PollS, TokenM, request) {
+var PollUI = (function($, linkOptions, links, PollS, uiNotification, TokenM, request) {
   'use strict';
+  var authenticationMethod = '';
 
   function initialize() {
     setupListeners();
@@ -12,12 +13,22 @@ var PollUI = (function($, links, PollS, TokenM, request) {
       callback: onPollUpdate
     }]);
     var tokens = TokenM.get();
-    if(tokens.link || !tokens.session) {
+    if(tokens.link) {
       $('.presentation-side-buttons .btn-poll-controls').hide();
       $('.presentation-side-buttons .second-distancer').hide();
-    } else {
+      $('.presentation__ctrlfooter.embed').show();
+      $('body').addClass('presentationmode--embed');
+      authenticationMethod = 'link';
+    } else if(tokens.session) {
       $('.presentation-side-buttons .btn-poll-edit').attr('href', links.editPoll + PollS.id());
       $('.presentation-side-buttons .btn-poll-new').attr('href', links.createPoll);
+      $('.presentation__ctrlfooter.regular').show();
+      authenticationMethod = 'session';
+    } else {
+      uiNotification.new('Failed to load page, please log in');
+    }
+    if(!linkOptions.canStartStopPolls) {
+      $('.btn-startpoll').addClass('disabled');
     }
   }
 
@@ -31,33 +42,68 @@ var PollUI = (function($, links, PollS, TokenM, request) {
     }
   }
 
+  function errorMessageCTAString() {
+    var errorMessage = ' ';
+    if(authenticationMethod === 'link') {
+      errorMessage += 'Your Powerpoint Embed link may have expired.';
+    } else if(authenticationMethod === 'session') {
+      errorMessage += 'Your session may have expired, please try signing in again.';
+    }
+    return errorMessage;
+  }
+
   function setupListeners() {
     $('.btn-startpoll').on('click', function(e) {
       e.preventDefault();
+      if($(this).hasClass('disabled')) return;
       PollS.toggleActive(function(err) {
         if(err) {
-          // TODO: Let user know
+          uiNotification.new('Failed to change poll active state.' + errorMessageCTAString());
         }
       });
     });
 
     $('.btn-prev').on('click', function(e) {
       e.preventDefault();
-      PollS.loadPrevious();
+      PollS.loadPrevious(function(err) {
+        if(!err) return;
+        var errorMessage = '';
+        var options = {};
+        if(err && err.status === 404) {
+          errorMessage = 'There are no earlier polls.';
+          options.type = 'warning';
+          options.timeout = true;
+        } else {
+          errorMessage = 'Failed to load previous poll.' + errorMessageCTAString();
+        }
+        uiNotification.new(errorMessage, options);
+      });
     });
 
     $('.btn-next').on('click', function(e) {
       e.preventDefault();
-      PollS.loadNext();
+      PollS.loadNext(function(err) {
+        if(!err) return;
+        var errorMessage = '';
+        var options = {};
+        if(err && err.status === 404) {
+          errorMessage = 'There are no later polls.';
+          options.type = 'warning';
+          options.timeout = true;
+        } else {
+          errorMessage = 'Failed to load next poll.' + errorMessageCTAString();
+        }
+        uiNotification.new(errorMessage, options);
+      });
     });
 
     $('.btn-poll-reset').on('click', function(e) {
       e.preventDefault();
       if(confirm('Are you sure you want to reset poll votes?')) {
-        PollS.reset(function() {
-          // TODO: Tell user something bad happened
+        PollS.reset(function(err) {
+          err && uiNotification.new('Failed to reset poll votes.' + errorMessageCTAString());
         });
-      };
+      }
     });
   }
 
@@ -71,4 +117,4 @@ var PollUI = (function($, links, PollS, TokenM, request) {
   return {
     init: initialize
   };
-})(jQuery, presentationPageURLs, PollStore, TokenManager, SecureRequest);
+})(jQuery, options, presentationPageURLs, PollStore, UiNotification, TokenManager, SecureRequest);

@@ -23,3 +23,8 @@
 .discounted .old-price {
   display: block;
 }
+
+#phone-list {
+  max-height: 215px;
+  overflow-y: scroll;
+}

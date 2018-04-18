@@ -32,7 +32,7 @@ export default function(app) {
         {url: /\/favicon\.ico/ig, methods: ['GET']},
         {url: /\/play\//ig, methods: ['GET']},
         {url: /\/questionAnswer\//ig, methods: ['GET']},
-        {url: /\/presentation\/(poll|user)/ig, methods: ['GET']},
+        {url: /\/presentation\/(poll|user)/ig, methods: ['GET', 'POST', 'PUT']},
         {url: /.*auth.*/, methods: ['POST', 'GET']},
         {url: /^\/static\//ig, methods: ['GET']},
         {url: /\/users\/?$/ig, methods: ['POST']},
@@ -51,7 +51,6 @@ export default function(app) {
         {url: /\/password\/reset\/?$/ig, methods: ['PUT']},
         {url: /\/response\/insert\/limits/ig, methods: ['GET']},
         {url: /\/migrate/ig, methods: ['GET']},
-        {url: /\/admin\/search/ig, methods: ['GET']},
         {url: /\/on-air\/static/ig, methods: ['GET']},
         {url: /\/on-air\/dynamic/ig, methods: ['GET']},
         {url: /\/socket\.io/ig, methods: ['GET']},
@@ -85,7 +84,7 @@ export default function(app) {
     }));
 
     app.use(function (req, res, next) {
-      if (req.path.indexOf('/presentation/poll/') !== -1 || req.path.indexOf('/play/') !== -1) {
+      if ((req.path.indexOf('/presentation/poll') !== -1 && req.query.eId && req.query.eId.length === 64) || req.path.indexOf('/play/') !== -1) {
         res.removeHeader("X-Frame-Options");
       }
       next();
