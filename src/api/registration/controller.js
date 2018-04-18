@@ -146,7 +146,7 @@ const changePhoneNumber = (req, res, next) => {
           } else {
             res.status(400).json({ error: 'phone number is not changed 2' });
           }
-        },
+        }
       ).catch(() => {
         res.status(400).json({ error: 'phone number is not changed' });
       });
@@ -177,44 +177,54 @@ const updateUser = (req, res) => {
   }
 };
 
-const giveInitialAccountName = (req, res, next) => {
-  // remove all the special characters from the initial account name
-  const accountName = req.body.name.replace(/[^a-zA-Z0-9]/g, '');
-  const userId = req.body.userId;
-  // checking whether user with this account name already exist
-  User.findOne({ where: { accountName } })
-    .then((user) => {
-      if (user) {
-        // if user exist then get the account name with highest index and increment the index (e.g. accountname4)
-        database.query(`select *, Cast(SUBSTRING_INDEX(accountName, '${accountName}', -1) as UNSIGNED) accountIndex` +
-            ` from auth_user where accountName regexp '^${accountName}[0-9]*$' ` +
-            ` order by accountIndex desc limit 1`, { type: Sequelize.QueryTypes.SELECT })
-          .then((duplicateUser) => {
-            // find the next index for the account name
+// Will start to fail after creating 170,586 accounts
+const getRandomAccountName = () => {
+  let firstLetterPossibilities = 'abcdefghijklmnopqrstuvwxyz';
+  let name = firstLetterPossibilities.charAt(Math.floor(Math.random() * firstLetterPossibilities.length));
+  for(let i = 0; i < 4; ++i) {
+    name += Math.ceil(Math.random() * 9);
+  }
+  return name;
+};
 
-            const newAccountName = accountName + (duplicateUser[0].accountIndex + 1);
-            User.update({ accountName: newAccountName }, { where: { userId } })
-              .then((updatedUser) => {
-                next();
-              }).catch((err) => {
-                console.log('error in update', err);
-                res.status(400).json('initial account name is not set');
-              });
-          })
-          .catch((err) => {
-            console.log('error in update', err);
-            res.status(400).json('initial account name is not set');
-          });
-      } else {
-        User.update({ accountName }, { where: { userId } })
-          .then((updatedUser) => {
-            next();
-          }).catch((err) => {
-            console.log('error in update', err);
-            res.status(400).json('initial account name is not set');
-          });
+const getUniqueAccountName = (cb) => {
+  const accountName = getRandomAccountName();
+  User.findOne({
+    where: {
+      accountName
+    }
+  })
+  .then((user) => {
+    if(user) {
+      getUniqueAccountName(cb);
+    } else {
+      cb(null, accountName);
+    }
+  })
+  .catch((err) => {
+    cb(err);
+  });
+};
+
+const giveInitialAccountName = (req, res, next) => {
+  getUniqueAccountName((err, accountName) => {
+    if(err) {
+      return res.status(500).end();
+    }
+    User.update({
+      accountName
+    }, {
+      where: {
+        userId: req.body.userId
       }
+    })
+    .then(() => {
+      next();
+    })
+    .catch((err) => {
+      res.status(400).end();
     });
+  });
 };
 
 const insertUserSettings = (req, res, next) => {
