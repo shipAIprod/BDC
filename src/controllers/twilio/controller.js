@@ -7,6 +7,8 @@ const client = new twilio(accountSid, authToken);
 const getPhoneNumbersByAreaCode = (areaCode, countryCode, clb) => {
   client.availablePhoneNumbers(countryCode.toUpperCase()).local.list({
     areaCode,
+    SmsEnabled: true,
+    //VoiceEnabled: true, // (optional)
   }, (err, data) => {
     const list = [];
     if (data && data.length) {
