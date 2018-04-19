@@ -58,11 +58,8 @@ const notifyClients = (userId, callback) => {
     if (err || !activeInfo || !activeInfo.accountName) {
       return callback(true);
     }
-    var pollId = null;
-    if (activeInfo.polls.length && activeInfo.polls[0].id) {
-      pollId = activeInfo.polls[0].id;
-    }
-    clients.broadcast('/poll', activeInfo.accountName, 'newActive', pollId);
+
+    clients.broadcast('/poll', activeInfo.accountName, 'newActive', activeInfo.polls.length && activeInfo.polls[0]);
     callback(false);
   });
 };

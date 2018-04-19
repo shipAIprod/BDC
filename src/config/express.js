@@ -32,7 +32,7 @@ export default function(app) {
         {url: /\/favicon\.ico/ig, methods: ['GET']},
         {url: /\/play\//ig, methods: ['GET']},
         {url: /\/questionAnswer\//ig, methods: ['GET']},
-        {url: /\/presentation\/poll\/(\d+|[A-Za-z0-9]{64})\/?$/ig, methods: ['GET']},
+        {url: /\/presentation\/(poll|user)/ig, methods: ['GET', 'POST', 'PUT']},
         {url: /\/auth\/?$/ig, methods: ['POST']},
         {url: /^\/static\//ig, methods: ['GET']},
         {url: /\/users\/?$/ig, methods: ['POST']},
@@ -84,7 +84,7 @@ export default function(app) {
     }));
 
     app.use(function (req, res, next) {
-      if (req.path.indexOf('/presentation/poll/') !== -1 || req.path.indexOf('/play/') !== -1) {
+      if ((req.path.indexOf('/presentation/poll') !== -1 && req.query.eId && req.query.eId.length === 64) || req.path.indexOf('/play/') !== -1) {
         res.removeHeader("X-Frame-Options");
       }
       next();

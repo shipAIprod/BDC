@@ -46,7 +46,7 @@ var Poll = (function() {
     if(pollInfo && pollInfo.id) {
       filters.push(pollInfo.id);
     }
-    pollEventsManager.filter(filters);
+    pollEventsManager.addFilters(filters);
     pollEventsManager.listen(supportedEvents);
   }
 
@@ -54,8 +54,8 @@ var Poll = (function() {
     console.log('onNewActivePoll', data);
     if(['nextPoll', 'leaderboard', 'CTA', 'dynamic'].indexOf(viewType) === -1 ||
        typeof data.response === 'undefined' ||
-       isNaN(Number(data.response))) return;
-    lastActivePollId = Number(data.response);
+       isNaN(Number(data.response.id))) return;
+    lastActivePollId = Number(data.response.id);
     hasActivePollChanged = true;
 
     if(typeof eventListeners['newActive'] === 'function') {
@@ -109,13 +109,9 @@ var Poll = (function() {
     }
   }
 
-  function parseFullPollResultsInfo(latestVotes) {
-    votes = latestVotes;
-    var newTotal = 0;
-    for(var optionId in latestVotes) {
-      newTotal += latestVotes[optionId];
-    }
-    totalVotes = newTotal;
+  function parseFullPollResultsInfo(voteData) {
+    votes = voteData.percentages;
+    totalVotes = voteData.total;
   }
 
   function parsePartialPollInfo(data) {

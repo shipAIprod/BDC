@@ -1,11 +1,35 @@
 import express from 'express';
-
+import expressJwt from 'express-jwt';
+import config from '../../config/environment';
 import * as controller from './presentation.controller';
+import update from '../poll/update';
 
 const router = express.Router();
 
-router.get('/poll/:id', controller.getPresentationPage);
-router.get('/poll/link/:id', controller.getPresentationPageLink);
+// Presentation Page
+router.get('/poll', controller.getPresentationPage);
+
+// Dashboard
+router.get('/poll/link', controller.getPresentationPageLink);
 router.put('/poll/link', controller.savePresentationPageLink);
+
+// Presentation Page Data/Controls
+router.use(expressJwt({
+  secret: config.jwt.secret,
+  requestProperty: 'token',
+  credentialsRequired: false
+}));
+router.get('/poll/data', controller.authenticate, controller.getPollData);
+router.get('/poll/page/settings', controller.authenticate, controller.getPresentationPageSettings);
+router.post('/poll/page/settings', controller.authenticate, controller.updatePresentationPageSettings);
+router.get('/user/data', controller.authenticate, controller.getUserData);
+router.get('/poll/next', controller.authenticate, controller.getNextPollId);
+router.get('/poll/prev', controller.authenticate, controller.getPreviousPollId);
+router.get('/poll/start', controller.authenticate, controller.getUserId, update.start());
+router.get('/poll/stop', controller.authenticate, controller.getUserId, update.stop);
+router.put('/user/logo', controller.authenticate, controller.getUserId, controller.assignUserLogo);
+
+// Backwards compatibility with old presentation page route
+router.get('/poll/:id', controller.presentationPageOldRoute);
 
 module.exports = router;

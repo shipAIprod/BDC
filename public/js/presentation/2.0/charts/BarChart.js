@@ -1,0 +1,194 @@
+var BarChart = (function(hCharts) {
+  'use strict';
+
+  function BarChart(args) {
+    // enforces new
+    if (!(this instanceof BarChart)) {
+      return new BarChart(args);
+    }
+    this.chart = null;
+    this.categories;
+    this.series;
+    this.containerClass = '';
+    this.selectedColorScheme = 'default';
+    this.colors = {
+      default: [
+        'rgba(229,57,53,0.7)',
+        'rgba(30,136,229,0.7)',
+        'rgba(67,160,71,0.7)',
+        'rgba(230,81,0,0.7)',
+        'rgba(94,53,177,0.7)',
+        'rgba(209,110,246,0.7)',
+        'rgba(248,236,152,0.7)',
+        'rgba(136,197,48,0.7)',
+        'rgba(68,135,235,0.7)',
+        'rgba(255,196,37,0.7)',
+        'rgba(211,65,74,0.7)'
+      ],
+      blue: ['rgba(75,139,238,.8)'],
+      gold: ['rgba(205,142,36,.8)']
+    };
+  }
+
+  BarChart.prototype.updateData = function(results) {
+    if (!this.chart) return;
+    this.populateSeries(results);
+    this.chart.series[0].setData(this.series);
+  };
+
+  BarChart.prototype.updateColor = function(colorScheme, updateSeries) {
+    if(typeof updateSeries !== 'boolean') {
+      updateSeries = true;
+    }
+    colorScheme = colorScheme || 'default';
+    for (var scheme in this.colors) {
+      if (!this.colors.hasOwnProperty(scheme)) continue;
+      if (scheme === colorScheme) {
+        this.selectedColorScheme = colorScheme;
+        break;
+      }
+    }
+
+    updateSeries && this.updateSeriesColor();
+  };
+
+  BarChart.prototype.updateSeriesColor = function() {
+    if (!this.chart) return;
+    var newSeries = [];
+    for (var i = 0; i < this.series.length; ++i) {
+      newSeries.push({
+        y: this.series[i].y,
+        color: this.colors[this.selectedColorScheme][i % this.colors[this.selectedColorScheme].length]
+      });
+    }
+    this.series = newSeries;
+    this.chart.series[0].setData(this.series);
+  };
+
+  BarChart.prototype.populateSeries = function(results) {
+    var newSeries = [];
+    for (var i = 0; i < results.length; ++i) {
+      newSeries.push({
+        y: results[i],
+        color: this.colors[this.selectedColorScheme][i % this.colors[this.selectedColorScheme].length]
+      });
+    }
+    this.series = newSeries;
+  };
+
+  BarChart.prototype.populateCategories = function(options) {
+    this.categories = {};
+    for (var i = 0; i < options.length; ++i) {
+      this.categories[options[i]] = i + 1;
+    }
+  };
+
+  BarChart.prototype.reflow = function() {
+    if (!this.chart) return;
+    this.chart.reflow();
+  };
+
+  BarChart.prototype.create = function(options, results, containerClass, colorScheme) {
+    this.updateColor(colorScheme, false);
+    this.populateCategories(options);
+    this.populateSeries(results);
+    this.containerClass = containerClass;
+    this._createChart();
+  };
+
+  BarChart.prototype._createChart = function() {
+    var self = this;
+    if (this.chart) {
+      this.chart.destroy();
+    }
+    this.chart = hCharts.chart(this.containerClass, {
+      chart: {
+        type: 'bar',
+        backgroundColor: "transparent",
+        style: {
+          fontFamily: 'Arial'
+        }
+      },
+      title: {
+        text: null
+      },
+      subtitle: {
+        text: null
+      },
+      xAxis: {
+        title: {
+          text: null
+        },
+        tickLength: 0,
+        lineColor: "#ccc",
+        labels: {
+          distance: 25,
+          style: {
+            fontWeight: 700,
+            fontSize: '30px',
+            color: '#222',
+            x: 0
+          },
+          padding: 0,
+          step: 1,
+          useHTML: true,
+          formatter: function() {
+            return '<span class="badgelabel">Text</span> <span class="badge">' + self.categories[this.value] + '</span>' + this.value;
+          }
+        },
+        categories: Object.keys(this.categories)
+      },
+      yAxis: {
+        min: 0,
+        gridLineWidth: 1,
+        gridLineColor: 'rgba(0,0,0,.3)',
+        gridLineDashStyle: 'Dot',
+        title: {
+          text: '',
+          align: 'high'
+        }
+      },
+      tooltip: {
+        enabled: false,
+        borderColor: '#eee',
+        borderWidth: 0,
+        backgroundColor: '#fff',
+        useHTML: true
+      },
+      plotOptions: {
+        bar: {
+          dataLabels: {
+            enabled: true,
+            format: "{y}%",
+            useHTML: true,
+            style: {
+              fontWeight: 700,
+              fontSize: '1.8em',
+            },
+            padding: 2,
+            allowOverlap: true,
+            y: 9,
+            verticalAlign: 'middle'
+          },
+          borderWidth: 0,
+          groupPadding: 0.02,
+          pointPadding: 0,
+          maxPointWidth: 60,
+          minPointLength: 10
+        }
+      },
+      legend: {
+        enabled: false
+      },
+      credits: {
+        enabled: false
+      },
+      series: [{
+        name: 'Pollresults',
+        data: this.series
+      }]
+    });
+  };
+
+  return BarChart;
+}(Highcharts));

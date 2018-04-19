@@ -1,0 +1,136 @@
+var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts) {
+  'use strict';
+
+  function initialize() {
+    $('input[type="checkbox"].switch').checkbox({
+      toggle: true
+    });
+
+    setupListeners();
+    introCountDown();
+    UserS.init(function(err) {
+      if(err) {
+        uiNotification.new('Failed to obtain user information.');
+      }
+      PollS.init(UserS.accountName());
+      PollUI.init();
+      UserUI.init();
+      Charts.init();
+      SettingsS.init(function() {
+        initUI();
+        Charts.initUI();
+      });
+    });
+  }
+
+  function introCountDown() {
+    var count = 5;
+    var countdown = setInterval(function() {
+      $('.presentation__counter').text('0:0' + count);
+      if (count === 0) {
+        clearInterval(countdown);
+        $('body').removeClass('introvisible');
+      }
+      count--;
+    }, 1000);
+  }
+
+  function initUI() {
+    if(SettingsS.get('darkMode') === true) {
+      $('.switch--theme').prop('checked', true).checkbox('update');
+      $('body').addClass('darktheme');
+    }
+  }
+
+  function setupListeners() {
+    //-- Open & Close Settings
+    $('.btn-showsettings').on('click', function(e) {
+      e.preventDefault();
+      $('body').addClass('sideopen');
+    });
+
+    $('.btn-closesidebar').on('click', function(e) {
+      e.preventDefault();
+      $('body').removeClass('sideopen');
+    });
+
+    $('body').on('click', function(e) {
+      var clicked = $(e.target);
+
+      if (clicked.parents('.presentation-side').length === 0 &&
+        clicked.parents('.modal').length === 0 &&
+        !clicked.hasClass('btn-settings')) {
+        $('body').removeClass('sideopen');
+      }
+    });
+
+    //-- Show intro
+    $('.btn-showintrobox').on('click', function(e) {
+      e.preventDefault();
+      if($('body').hasClass('introactive')) {
+        $('body').removeClass('introvisible introactive');
+      } else {
+        $('body').addClass('introactive');
+      }
+    });
+
+    //-- Close intro
+    $('.btn-closeintro').on('click', function(e) {
+      e.preventDefault();
+      $('body').removeClass('introvisible introactive');
+    });
+
+    //-- FullScreen mode
+    $('.btn-showfullscreen').on('click', function(e) {
+      e.preventDefault();
+      toggleFullScreen();
+    });
+
+    //-- Add body class in fullscreen mode
+    $(document).on('webkitfullscreenchange mozfullscreenchange fullscreenchange MSFullscreenChange', function() {
+      $('body').toggleClass('fullscreen');
+    });
+
+    //-- Visual theme change
+    $('.switch--theme').on('change', function() {
+      $('body').toggleClass('darktheme');
+      SettingsS.set('darkMode', $('body').hasClass('darktheme'));
+    });
+
+    $('.btn-hideshowfooter').on('click', function (e) {
+      e.preventDefault();
+      $('body').toggleClass('footerhidden');
+
+      setTimeout(function(){
+        Charts.reflow();
+      }, 350);
+    });
+  }
+
+  function toggleFullScreen() {
+    if (!document.fullscreenElement &&
+      !document.mozFullScreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen();
+      } else if (document.documentElement.msRequestFullscreen) {
+        document.documentElement.msRequestFullscreen();
+      } else if (document.documentElement.mozRequestFullScreen) {
+        document.documentElement.mozRequestFullScreen();
+      } else if (document.documentElement.webkitRequestFullscreen) {
+        document.documentElement.webkitRequestFullscreen(Element.ALLOW_KEYBOARD_INPUT);
+      }
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      } else if (document.msExitFullscreen) {
+        document.msExitFullscreen();
+      } else if (document.mozCancelFullScreen) {
+        document.mozCancelFullScreen();
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+    }
+  }
+
+  initialize();
+})(jQuery, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts);

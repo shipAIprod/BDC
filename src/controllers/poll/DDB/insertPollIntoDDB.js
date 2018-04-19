@@ -321,7 +321,7 @@ let notifyClients = ({poll, userData, makePollActive, isNew}) => {
   var pollData = poll;
   var accountName = userData.accountName;
   if(makePollActive && (!pollData.isActive || isNew)) {
-    clients.broadcast('/poll', accountName, 'newActive', pollData.id);
+    clients.broadcast('/poll', accountName, 'newActive', pollData);
   }
   pollData.isActive = makePollActive;
   if(!pollData.poll_setting.WEBShowCorrectOption) {

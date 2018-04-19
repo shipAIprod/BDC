@@ -1,6 +1,6 @@
 let server = null;
 const supportedResourceTypes = {
-  '/poll': ['newActive', 'change', 'results'],
+  '/poll': ['newActive', 'change', 'results', 'feedback'],
   '/OATemplate': ['newActive'],
 };
 
@@ -39,6 +39,24 @@ function subscriptionSetup(socket) {
       }
       logger(`Client ${socket.id} joining ${resourceId}`);
       socket.join(resourceId);
+    }
+  });
+  socket.on('deregister', (resourceIds) => {
+    if(!resourceIds ||
+       !Array.isArray(resourceIds)) {
+      logger('Missing resourceIds');
+      return;
+    }
+    let resourceId = null;
+    for(const index in resourceIds) {
+      resourceId = resourceIds[index];
+      if(!resourceId ||
+         ['string', 'number'].indexOf(typeof resourceId) === -1) {
+        logger('Invalid resourceId');
+        continue;
+      }
+      logger(`Client ${socket.id} leaving ${resourceId}`);
+      socket.leave(resourceId);
     }
   });
 }
