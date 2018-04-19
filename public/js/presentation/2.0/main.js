@@ -30,6 +30,7 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
       if (count === 0) {
         clearInterval(countdown);
         $('body').removeClass('introvisible');
+        chartReflow();
       }
       count--;
     }, 1000);
@@ -68,7 +69,7 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
     $('.btn-showintrobox').on('click', function(e) {
       e.preventDefault();
       if($('body').hasClass('introactive')) {
-        $('body').removeClass('introvisible introactive');
+        closeIntroScreen();
       } else {
         $('body').addClass('introactive');
       }
@@ -77,7 +78,7 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
     //-- Close intro
     $('.btn-closeintro').on('click', function(e) {
       e.preventDefault();
-      $('body').removeClass('introvisible introactive');
+      closeIntroScreen();
     });
 
     //-- FullScreen mode
@@ -101,10 +102,19 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
       e.preventDefault();
       $('body').toggleClass('footerhidden');
 
-      setTimeout(function(){
-        Charts.reflow();
-      }, 350);
+      chartReflow();
     });
+  }
+
+  function closeIntroScreen() {
+    $('body').removeClass('introvisible introactive');
+    chartReflow();
+  }
+
+  function chartReflow() {
+    setTimeout(function(){
+      Charts.reflow();
+    }, 350);
   }
 
   function toggleFullScreen() {
