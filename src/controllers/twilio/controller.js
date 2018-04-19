@@ -3,21 +3,35 @@ const authToken = process.env.TWILIO_AUTH_TOKEN;
 import twilio from 'twilio';
 
 const client = new twilio(accountSid, authToken);
+const supportedCountries = {
+  'US': {
+    type: 'local'
+  },
+  'CA': {
+    type: 'local'
+  },
+  'UK': {
+    type: 'mobile'
+  }
+};
 
 const getPhoneNumbersByAreaCode = (areaCode, countryCode, clb) => {
-  client.availablePhoneNumbers(countryCode.toUpperCase()).local.list({
+  const list = [];
+  countryCode = countryCode.toUpperCase();
+  if(!supportedCountries[countryCode]) {
+    return clb(list);
+  }
+  client.availablePhoneNumbers(countryCode)[supportedCountries[countryCode].type].list({
     areaCode,
     SmsEnabled: true,
     //VoiceEnabled: true, // (optional)
   }, (err, data) => {
-    const list = [];
-    if (data && data.length) {
-      for (let i = 0; i < data.length; i++) {
-        list.push({
-          number: data[i].phoneNumber,
-          friendlyName: data[i].friendlyName,
-        });
-      }
+    if (!data || !data.length) return;
+    for (let i = 0; i < data.length; i++) {
+      list.push({
+        number: data[i].phoneNumber,
+        friendlyName: data[i].friendlyName,
+      });
     }
 
     clb(list);

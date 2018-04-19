@@ -167,6 +167,9 @@ $('#show-numbers-button').on('click', function(event) {
 $('#save-selected-number').on('click', function(e) {
   var steps = $('.onboarding__steps').data('owlCarousel');
   $('#save-selected-number').addClass('disabled');
+
+  // TODO: Generalize for international numbers
+  //
   var number = selectedPhoneNumber.number.split('+1')[1];
   $.ajax({
     url: basePath + 'api/v1/registration/changePhoneNumber',
