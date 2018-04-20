@@ -10,7 +10,7 @@ function validateForm() {
   $('.form-group').removeClass('has-error');
 
   if (!$emailInput.val()) {
-    addErrorMessage('This field is required');
+    addErrorMessage('Your email is required to create the account');
     return false;
   }
 
@@ -49,7 +49,7 @@ function initialize() {
       }),
       dataType: 'json',
       contentType: 'application/json; charset=utf-8',
-      headers: { Authorization: `Bearer ${token}` },
+      headers: { Authorization: 'Bearer ' + token },
       success: function () {
         location.href = '/api/v1/registration/signup-onboarding?token=' + token;
       },
