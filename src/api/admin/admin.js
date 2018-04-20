@@ -202,6 +202,7 @@ const updateResponses = function(req, res, next) {
 const updatePhoneNumber = function(req, res, next) {
   let newNumber = req.body.newNumber;
   let newPhoneSID = req.body.phoneSID;
+  let newCountryCode = req.body.newCountryCode;
   if (!newPhoneSID || !newNumber) {
     console.log("Not updating phone number");
     next();
@@ -212,9 +213,10 @@ const updatePhoneNumber = function(req, res, next) {
     Key: {
       userId: +req.body.userId
     },
-    UpdateExpression: "set phoneNumber = :number",
+    UpdateExpression: "set phoneNumber = :number, countryCode = :countryCode",
     ExpressionAttributeValues: {
-      ":number": +newNumber
+      ":number": +newNumber,
+      ":countryCode": newCountryCode || false
     },
     ReturnValues: "UPDATED_NEW"
   };
@@ -228,7 +230,8 @@ const updatePhoneNumber = function(req, res, next) {
     })
     .then(() => {
       User.update({
-          phoneNumber: newNumber
+          phoneNumber: newNumber,
+          countryCode: newCountryCode || null
         }, {
           where: {
             userId: req.body.userId
@@ -242,7 +245,7 @@ const updatePhoneNumber = function(req, res, next) {
               return res.status(500).json({ error: 'Error when updating phone number' });
             }
             next();
-          })
+          });
         })
         .catch(() => {
           console.log("Could not update auth_user");
@@ -454,11 +457,11 @@ export const getUserByEmail = (req, res) => {
                   controller.getPlanInfo(userId, function(planLimit) {
                     userData.responses = {
                       userResponses: planLimit
-                    }
+                    };
                     res.send({
                       userData
-                    })
-                  })
+                    });
+                  });
                 })
                 .catch((err) => {
                   console.log('Error getting templates from database', err);

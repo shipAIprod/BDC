@@ -25,7 +25,5 @@ router.put('/updateCardInfo', controller.updateUserCardInfo);
 router.get('/available-phone-numbers', controller.getPhoneNumbers);
 router.put('/changePhoneNumber', controller.changePhoneNumber, controller.updateUser);
 router.put('/changeEventDate', controller.changeEventDate);
-// router.post('/plans', controller.getPlans);
-// router.delete('/', controller.logout);
 
 module.exports = router;

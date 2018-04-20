@@ -1,4 +1,5 @@
 import Sequelize from 'sequelize';
+import { parseNumber, getCountryCallingCode } from 'libphonenumber-js';
 import database from '../../lib/database.js';
 import Plan from '../../models/plan';
 import User from '../../models/user';
@@ -130,54 +131,80 @@ const getPhoneNumbers = (req, res) => {
 };
 
 const changePhoneNumber = (req, res, next) => {
-  const reg = /^[+]{0,1}[0-9]{8,15}$/;
-  if (req.body && req.body.phoneNumber && req.body.phoneNumber.match(reg).length) {
-    const user = req.user;
-    twilioController.buyPhoneNumber(req.body.phoneNumber, user.email, (phoneSID) => {
-      UserSettings.findOne({ where: { userId: user.id } }).then(
-        (userSetting) => {
-          if (userSetting) {
-            userSetting.updateAttributes({ phoneSID }).then(() => {
-              next();
-            }).catch((err) => {
-              console.log('error when updating phone number SID', err);
-              res.status(400).json({ error: 'phone number is not changed' });
-            });
-          } else {
-            res.status(400).json({ error: 'phone number is not changed 2' });
-          }
-        }
-      ).catch(() => {
-        res.status(400).json({ error: 'phone number is not changed' });
-      });
-    }, () => {
+  if(!req.body ||
+     !req.body.phoneNumber || !req.body.phoneNumber.length ||
+     !req.body.countryCode || !req.body.countryCode.length ||
+     !parseNumber(req.body.phoneNumber, req.body.countryCode.toUpperCase()).country
+    ) {
+    return res.status(400).end();
+  }
+
+  const user = req.user;
+  twilioController.buyPhoneNumber(req.body.phoneNumber, user.email, (phoneSID) => {
+    req.body.countryCode = req.body.countryCode.toUpperCase();
+    req.body.phoneNumber = req.body.phoneNumber.replace(`+${getCountryCallingCode(req.body.countryCode)}`, '');
+    UserSettings.update({
+      phoneSID
+    }, {
+      where: {
+        userId: user.id
+      }
+    })
+    .then(() => {
+      next();
+    })
+    .catch((err) => {
+      console.log('error when updating phone number SID', err);
       res.status(400).json({ error: 'phone number is not changed' });
     });
-  } else {
-    res.status(400).json({ error: 'invalid phone number' });
-  }
+  }, () => {
+    res.status(400).end();
+  });
 };
 
 const updateUser = (req, res) => {
-  const fieldsToChange = ['accountName', 'phoneNumber', 'planId'];
-  if (req.user && req.body) {
-    for (const key in req.body) {
-      if (fieldsToChange.indexOf(key) !== -1) {
-        UserUpdate(req.user, [key], [req.body[key]], () => {
-          if (key === 'phoneNumber') {
-            resourceLimitController.updatePhoneNumber(req.user.id, Number(req.body[key]));
-          }
-          res.send({});
-        }, (err) => {
-          console.log(err);
-          res.status(400).json({ error: 'user was not updated' });
-        });
-      }
+  if (!req.user || !req.body) {
+    return res.status(400).end();
+  }
+
+  let fields = 0;
+  let updateStatus = false;
+  const fieldUpdated = (status) => {
+    updateStatus = updateStatus && status;
+    if(--fields !== 0) return;
+    if(updateStatus) {
+      res.send({});
+    } else {
+      res.status(400).json({
+        error: 'Failed to update user'
+      });
     }
+
+  };
+
+  const fieldsToChange = {
+    accountName: req.body.accountName || null,
+    phoneNumber: req.body.phoneNumber || null,
+    planId: req.body.planId || null,
+    countryCode: req.body.countryCode || null,
+  };
+
+  for (const key in fieldsToChange) {
+    if(!fieldsToChange[key]) continue;
+    ++fields;
+    UserUpdate(req.user, [key], [fieldsToChange[key]], () => {
+      if (key === 'phoneNumber') {
+        resourceLimitController.updatePhoneNumber(req.user.id, Number(fieldsToChange[key]), fieldsToChange.countryCode);
+      }
+      fieldUpdated(true);
+    }, (err) => {
+      console.log(err);
+      fieldUpdated(false);
+    });
   }
 };
 
-// Will start to fail after creating 170,586 accounts
+// Will fail after creating 170,586 accounts (add another digit before then)
 const getRandomAccountName = () => {
   let firstLetterPossibilities = 'abcdefghijklmnopqrstuvwxyz';
   let name = firstLetterPossibilities.charAt(Math.floor(Math.random() * firstLetterPossibilities.length));

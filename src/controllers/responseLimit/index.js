@@ -6,7 +6,7 @@ const AWS = require('aws-sdk');
 import config from '../../config/environment';
 
 let getPlanLimit = (planId, clb) => {
-  PlanLimits.findOne({where: {planId}}).then(planLimit => {
+  PlanLimits.findOne({ where: { planId } }).then(planLimit => {
     typeof planLimit.dataValues === 'object' && clb(planLimit.dataValues);
   });
 };
@@ -36,7 +36,7 @@ let insertInitialPlanResponseLimit = (req, res, next) => {
         }
       });
     } else {
-      res.status(400).json({error: 'error getting planLimit' });
+      res.status(400).json({ error: 'error getting planLimit' });
     }
   });
 };
@@ -53,11 +53,11 @@ let updateLimit = (planId, userId, previousPlanLimit = 0) => {
           userId
         },
         UpdateExpression: "set planLimit = :l, notification = :notificationObj",
-        ExpressionAttributeValues:{
+        ExpressionAttributeValues: {
           ":l": planLimit.value + previousPlanLimit,
           ":notificationObj": {}
         },
-        ReturnValues:"UPDATED_NEW"
+        ReturnValues: "UPDATED_NEW"
       };
       connection.update(params, (err, data) => {
         if (err) {
@@ -73,10 +73,10 @@ let updateLimit = (planId, userId, previousPlanLimit = 0) => {
 };
 
 let insertResponseLimitsForExistingUsers = (req, res) => {
-  connection.scan({TableName: 'user-info'}, (err, data) => {
+  connection.scan({ TableName: 'user-info' }, (err, data) => {
     if (!data.Count) {
       database.query(`SELECT u.userId, u.email, 0 as responseCount, pl.value, u.phoneNumber FROM auth_user as u
-            INNER JOIN plan_limits as pl ON u.planId=pl.id`, { type: Sequelize.QueryTypes.SELECT})
+            INNER JOIN plan_limits as pl ON u.planId=pl.id`, { type: Sequelize.QueryTypes.SELECT })
         .then(users => {
           let count = 0;
           users.forEach(item => {
@@ -98,13 +98,13 @@ let insertResponseLimitsForExistingUsers = (req, res) => {
               }
               count++;
               if (count === users.length) {
-                res.send({message: 'successfully inserted'});
+                res.send({ message: 'successfully inserted' });
               }
             });
           });
         });
     } else {
-      res.send({message: "You can't run this script multiple times" });
+      res.send({ message: "You can't run this script multiple times" });
     }
   });
 };
@@ -124,7 +124,7 @@ let getPlanInfo = (userId, clb) => {
       } else {
         const responseCount = data.Item.responseCount;
         const planLimit = data.Item.planLimit;
-        clb({responseCount, planLimit});
+        clb({ responseCount, planLimit });
       }
     });
   }
@@ -164,17 +164,18 @@ let checkResponseLimit = (req, res, next) => {
   }
 };
 
-let updatePhoneNumber = (userId, phoneNumber) => {
+let updatePhoneNumber = (userId, phoneNumber, countryCode) => {
   let params = {
     TableName: 'user-info',
     Key: {
       userId
     },
-    UpdateExpression: "set phoneNumber = :phone",
-    ExpressionAttributeValues:{
-      ":phone": phoneNumber
+    UpdateExpression: "set phoneNumber = :phone, countryCode = :countryCode",
+    ExpressionAttributeValues: {
+      ":phone": phoneNumber,
+      ":countryCode": countryCode
     },
-    ReturnValues:"UPDATED_NEW"
+    ReturnValues: "UPDATED_NEW"
   };
   connection.update(params, (err, data) => {
     if (err) {
@@ -197,4 +198,4 @@ export default {
     return [getUserInfo, checkResponseLimit];
   },
   updatePhoneNumber
-}
+};

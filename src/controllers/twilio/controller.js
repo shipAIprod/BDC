@@ -10,8 +10,8 @@ const supportedCountries = {
   'CA': {
     type: 'local'
   },
-  'UK': {
-    type: 'mobile'
+  'GB': {
+    type: 'local'
   }
 };
 
@@ -21,12 +21,17 @@ const getPhoneNumbersByAreaCode = (areaCode, countryCode, clb) => {
   if(!supportedCountries[countryCode]) {
     return clb(list);
   }
-  client.availablePhoneNumbers(countryCode)[supportedCountries[countryCode].type].list({
-    areaCode,
+  const options = {
     SmsEnabled: true,
     //VoiceEnabled: true, // (optional)
-  }, (err, data) => {
-    if (!data || !data.length) return;
+  };
+  if(['US', 'CA'].indexOf(countryCode) !== -1) {
+    options.areaCode = areaCode;
+  } else {
+    options.contains = areaCode;
+  }
+  client.availablePhoneNumbers(countryCode)[supportedCountries[countryCode].type].list(options, (err, data) => {
+    if (!data || !data.length) return clb(list);
     for (let i = 0; i < data.length; i++) {
       list.push({
         number: data[i].phoneNumber,
@@ -50,7 +55,7 @@ const buyPhoneNumber = (phoneNumber, email, clb, errClb) => {
       console.log('error when buying phone number', err);
       return errClb();
     }
-    console.log('twilio bought phone number ', number);
+    console.log('twilio bought phone number ', number.phoneNumber);
     clb(number.sid);
   });
 };

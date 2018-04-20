@@ -67,10 +67,7 @@ var UserUI = (function($, UserS, PollS, uiNotification) {
   }
 
   function updateUI() {
-    var phoneNumber = UserS.phoneNumber() + '';
-    // Will only work with 10 digit phone numbers
-    phoneNumber = '(' + phoneNumber.substring(0, 3) + ') ' + phoneNumber.substring(3, 6) + '-' + phoneNumber.substring(6);
-    $('.phone-number').text(phoneNumber);
+    $('.phone-number').text(UserS.formattedPhoneNumber());
     $('.web-endpoint').text(UserS.accountName());
     var logo = UserS.logo();
     logo && setLogo(logo);
