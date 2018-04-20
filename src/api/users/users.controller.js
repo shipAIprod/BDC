@@ -11,6 +11,7 @@ import GroupAsset from '../../models/group_asset';
 import UserGroup from '../../models/user_group';
 import Group from '../../models/group';
 import Plan from '../../models/plan';
+import * as UserHelper from '../../helpers/user';
 import Customer from '../../controllers/payment/customer';
 import userPhoneNumber from '../../controllers/user/phoneNumber';
 import Stripe from 'stripe';
@@ -42,7 +43,14 @@ export function userInfo(userId, cb) {
         Group
       ],
     })
-    .then(user => cb(null, user))
+    .then((user) => {
+      if(user) {
+        user = user.dataValues;
+        UserHelper.censorUserData(user, true);
+        user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+      }
+      cb(null, user);
+    })
     .catch(err => cb(err));
 }
 
