@@ -52,8 +52,8 @@ export const addSocialProfileToBody = async (req, res, next) => {
       req.body = {
         provider,
         socialId: id,
-        email: email || `${Math.random().toString(36).slice(2)}_blank@swift.com`,
-        password: new Date().toISOString(),
+        email: email || `${(new Date()).getTime()}_blank@swift.com`,
+        password: Math.random().toString(36).slice(2),
         name: `${givenName} ${familyName}`,
       };
     }
