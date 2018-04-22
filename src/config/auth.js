@@ -4,13 +4,6 @@ import { Strategy as FacebookStrategy } from 'passport-facebook';
 import Group from '../models/group';
 
 import User from '../api/users/user.model';
-import Template from '../models/template';
-import Plan from '../models/plan';
-import UserTemplate from '../models/user_template';
-import PlanLimits from '../models/plan_limit';
-import connection from '../modules/DDBConnection';
-import UserSettings from '../models/user_settings';
-import View from '../models/view';
 import {
   AuthenticationError,
   IncorrectUsernameError,

@@ -30,8 +30,11 @@ function initialize() {
 
   var token = getParameterByName('token');
 
-  if (token && token.includes('#_')) {
+  if (token) {
     token = token.replace('#_', '');
+  } else {
+    location.href = basePath + 'api/v1/registration/signup';
+    return;
   }
 
   localStorage.setItem('token', token);
