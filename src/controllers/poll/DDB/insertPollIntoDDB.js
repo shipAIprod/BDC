@@ -5,6 +5,7 @@ import connection from '../../../modules/DDBConnection';
 import getAccessToken from '../../user/getAccessToken';
 import TwitterHashtags from './twitterHashtags';
 import clients from '../../../api/event/clients';
+import { getCountryCallingCode } from 'libphonenumber-js';
 
 /**
  * Insert data into DynamoDB
@@ -13,11 +14,13 @@ import clients from '../../../api/event/clients';
  */
 const fbMediumId = 1;
 let insertPollDataIntoDDB = ({poll, user}, callback) => {
+  let countryCode = !user.countryCode ? '1' : getCountryCallingCode(user.countryCode);
+  let phoneNumber = !user.phoneNumber ? 0 : +`${countryCode}${user.phoneNumber}`;
   let params = {
     Item: {
       pollId: poll.id,
       userId: user.id,
-      phoneNumber: user.phoneNumber || 0,
+      phoneNumber, // TODO: Twilio sometimes sends numbers without the country code, may need mutliple entries, or maybe Twilio has documentation on when they send the phone number in which format (mostly seeing them with the country code)
       created: Date.now(),
       isActive: true,
       isScheduled: poll.poll_setting.scheduled,
