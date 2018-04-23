@@ -25,9 +25,6 @@ router.put('/updateCardInfo', controller.updateUserCardInfo);
 router.get('/available-phone-numbers', controller.getPhoneNumbers);
 router.put('/changePhoneNumber', controller.changePhoneNumber, controller.updateUser);
 router.put('/changeEventDate', controller.changeEventDate);
-router.put('/changeAccountName', controller.updateUser, (req, res) => {
-  res.send({});
-});
 router.put('/change-account-email', userController.changeAccountEmail);
 router.get('/signup-email', templateRenderer.renderEmailForm);
 // router.post('/plans', controller.getPlans);
