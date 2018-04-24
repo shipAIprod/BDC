@@ -20,7 +20,7 @@ let insertPollDataIntoDDB = ({poll, user}, callback) => {
     Item: {
       pollId: poll.id,
       userId: user.id,
-      phoneNumber, // TODO: Twilio sometimes sends numbers without the country code, may need mutliple entries, or maybe Twilio has documentation on when they send the phone number in which format (mostly seeing them with the country code)
+      phoneNumber,
       created: Date.now(),
       isActive: true,
       isScheduled: poll.poll_setting.scheduled,
