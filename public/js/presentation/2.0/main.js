@@ -1,4 +1,4 @@
-var Controller = (function($, UserS, PollS, SettingsS, PollUI, UserUI, Charts) {
+var Controller = (function($, UserS, PollS, SettingsS, PollUI, UserUI, Charts, Feedback) {
   'use strict';
 
   function initialize() {
@@ -20,6 +20,7 @@ var Controller = (function($, UserS, PollS, SettingsS, PollUI, UserUI, Charts) {
       PollUI.init();
       UserUI.init();
       Charts.init();
+      Feedback.init();
       SettingsS.init(function() {
         initUI();
         Charts.initUI();
@@ -128,4 +129,4 @@ var Controller = (function($, UserS, PollS, SettingsS, PollUI, UserUI, Charts) {
   }
 
   initialize();
-})(jQuery, UserStore, PollStore, PageSettingsStore, PollUI, UserUI, Charts);
+})(jQuery, UserStore, PollStore, PageSettingsStore, PollUI, UserUI, Charts, Feedback);

@@ -29,7 +29,7 @@
       <div class="presentation__title">
         <h1></h1>
       </div>
-      <div class="presentation__chart">
+      <div class="presentation__chart" style="visibility: hidden">
         <div class="presentationchart presentationchart--line presentationchart--lineleft" id="presentationchart--line"></div>
         <div class="presentationchart presentationchart--pie" id="presentationchart--pie"></div>
         <div class="presentationchart presentationchart--column" id="presentationchart--column"></div>
@@ -50,6 +50,12 @@
           </ul>
         </div>
       </div>
+
+      <div class="presentation__qawall">
+        <div class="list-questions">
+        </div>
+      </div>
+
       <!-- Notification -->
       <div class="alert alert-warning alert-inactive" role="alert">
         The poll is inactive, please Start to start presenting
@@ -91,6 +97,8 @@
   <script src="static/js/lib/checkbox.js"></script>
   <script src="static/js/lib/clipboard.min.js"></script>
   <script src="static/js/lib/noty.min.js"></script>
+  <script src="static/js/lib/owl.carousel.min.js"></script>
+  <script src="static/js/lib/packery.pkgd.min.js"></script>
   <script src="static/js/utils.js"></script>
   <script src="static/js/EventManager.js?v=3"></script>
   <script src="static/js/TokenManager.js"></script>
@@ -116,6 +124,7 @@
   <script src="static/js/presentation/2.0/charts/ColumnChart.js"></script>
   <script src="static/js/presentation/2.0/charts/InstructionsChart.js"></script>
   <script src="static/js/presentation/2.0/charts.js"></script>
+  <script src="static/js/presentation/2.0/feedback.js"></script>
   <script src="static/js/presentation/2.0/main.js"></script>
 </body>
 
