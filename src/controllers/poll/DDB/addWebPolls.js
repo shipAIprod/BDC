@@ -26,7 +26,7 @@ import PollSettings from '../../../models/poll_settings';
     if (polls) {
       polls.forEach(poll => {
         insertDataIntoDDB({
-          poll: currentPoll,
+          poll: poll,
           userId: poll.userId,
           makePollActive: !!poll.isActive,
           isNew: false
