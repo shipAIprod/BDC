@@ -9,6 +9,7 @@ import UserSettings from '../../models/user_settings';
 import UserTemplate from '../../models/user_template';
 import PlanLimits from '../../models/plan_limit';
 import Template from '../../models/template';
+import { getCountryCallingCode } from 'libphonenumber-js';
 
 export const getSearchPage = (req, res) => {
   res.render('admin-dashboard/userSearch', {
@@ -208,15 +209,17 @@ const updatePhoneNumber = function(req, res, next) {
     next();
     return;
   }
+  const newCountryCodeNumeric = !newCountryCode ? '1' : getCountryCallingCode(newCountryCode);
+  newNumber = !newNumber ? 0 : +`${newCountryCodeNumeric}${newNumber}`;
+
   let params = {
     TableName: "user-info",
     Key: {
       userId: +req.body.userId
     },
-    UpdateExpression: "set phoneNumber = :number, countryCode = :countryCode",
+    UpdateExpression: "set phoneNumber = :number",
     ExpressionAttributeValues: {
-      ":number": +newNumber,
-      ":countryCode": newCountryCode || false
+      ":number": newNumber
     },
     ReturnValues: "UPDATED_NEW"
   };

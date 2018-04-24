@@ -4,6 +4,7 @@ import Sequelize from 'sequelize';
 import database from '../../lib/database.js';
 const AWS = require('aws-sdk');
 import config from '../../config/environment';
+import { getCountryCallingCode } from 'libphonenumber-js';
 
 let getPlanLimit = (planId, clb) => {
   PlanLimits.findOne({ where: { planId } }).then(planLimit => {
@@ -75,18 +76,20 @@ let updateLimit = (planId, userId, previousPlanLimit = 0) => {
 let insertResponseLimitsForExistingUsers = (req, res) => {
   connection.scan({ TableName: 'user-info' }, (err, data) => {
     if (!data.Count) {
-      database.query(`SELECT u.userId, u.email, 0 as responseCount, pl.value, u.phoneNumber FROM auth_user as u
+      database.query(`SELECT u.userId, u.email, 0 as responseCount, pl.value, u.phoneNumber, u.countryCode FROM auth_user as u
             INNER JOIN plan_limits as pl ON u.planId=pl.id`, { type: Sequelize.QueryTypes.SELECT })
         .then(users => {
           let count = 0;
           users.forEach(item => {
+            const countryCode = !item.countryCode ? '1' : getCountryCallingCode(item.countryCode);
+            const phoneNumber = !item.phoneNumber ? 0 : +`${countryCode}${item.phoneNumber}`;
             let params = {
               TableName: 'user-info',
               Item: {
                 "userId": item.userId,
                 "responseCount": 0,
                 "planLimit": item.value,
-                "phoneNumber": item.phoneNumber || 0,
+                "phoneNumber": phoneNumber,
                 "email": item.email,
                 "notification": {}
               }
@@ -165,15 +168,16 @@ let checkResponseLimit = (req, res, next) => {
 };
 
 let updatePhoneNumber = (userId, phoneNumber, countryCode) => {
+  countryCode = !countryCode ? '1' : getCountryCallingCode(countryCode);
+  phoneNumber = !phoneNumber ? 0 : +`${countryCode}${phoneNumber}`;
   let params = {
     TableName: 'user-info',
     Key: {
       userId
     },
-    UpdateExpression: "set phoneNumber = :phone, countryCode = :countryCode",
+    UpdateExpression: "set phoneNumber = :phone",
     ExpressionAttributeValues: {
-      ":phone": phoneNumber,
-      ":countryCode": countryCode
+      ":phone": phoneNumber
     },
     ReturnValues: "UPDATED_NEW"
   };
