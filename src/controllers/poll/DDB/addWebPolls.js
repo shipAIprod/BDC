@@ -7,42 +7,45 @@ import PollSettings from '../../../models/poll_settings';
 /**
  * Insert web polls into 'web-poll' DDB table
  */
- export default (req, res) => {
+export default (req, res) => {
   Poll.findAll({
     where: {
       isDeleted: false,
     },
     include: [
-    { model: PollQuestion, include: PollOption },
-    {
-      model: PollSettings,
-      where: {
-        WEBVotingEnabled: true
-      }
-    },
+      {
+        model: PollQuestion,
+        include: PollOption
+      },
+      {
+        model: PollSettings,
+        where: {
+          WEBVotingEnabled: true,
+        },
+      },
     ],
   })
   .then((polls) => {
-    if (polls) {
-      polls.forEach(poll => {
-        insertDataIntoDDB({
-          poll: poll,
-          userId: poll.userId,
-          makePollActive: !!poll.isActive,
-          isNew: false
-        }, (err) => {
-          if(err) {
-            console.log('error when inserting into ddb', err);
-            return;
-          }
-          console.log('Inserted into DDB: ', poll.id);
-        });
-      });
-      res.status(200).end();
-      return;
+    res.status(200).end();
+    if (!polls) {
+      return console.log('No web-enabled polls found');
     }
-    console.log('No web polls found');
+    polls.forEach((poll) => {
+      insertDataIntoDDB({
+        poll,
+        userId: poll.userId,
+        makePollActive: !!poll.isActive,
+        isNew: false,
+      }, (err) => {
+        if (err) {
+          console.log('error when inserting into ddb', err);
+          return;
+        }
+        console.log('Inserted into DDB: ', poll.id);
+      });
+    });
   }).catch((err) => {
-    console.error('Error @ addWebPolls', err);
+    console.error('addWebPolls: Error getting polls', err);
+    res.status(404).end();
   });
 };
