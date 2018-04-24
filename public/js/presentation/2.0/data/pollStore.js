@@ -12,7 +12,11 @@ var PollStore = (function($, initPollId, links, EventM, request) {
     {
       name: 'results',
       callback: onPollResults
-    }
+    },
+    {
+      name: 'feedback',
+      callback: onFeedback
+    },
   ];
   var callbacks = {
     newActive: [],
@@ -135,6 +139,10 @@ var PollStore = (function($, initPollId, links, EventM, request) {
       parseFullPollResultsInfo(data.response.set);
     }
     notifyListeners(data.name);
+  }
+
+  function onFeedback(data) {
+    console.log('onFeedback', data);
   }
 
   function notifyListeners(eventName) {
