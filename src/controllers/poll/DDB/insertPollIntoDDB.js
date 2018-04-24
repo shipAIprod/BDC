@@ -63,7 +63,7 @@ let insertPollDataIntoDDB = ({poll, user}, callback) => {
   connection.put(params, (err, data) => {
     if (err || !data) {
       console.log("error in putting data into Poll table", err);
-      return callback(true);
+      return callback(err || true);
     }
     callback(false);
   });
@@ -111,7 +111,7 @@ let insertWebPollIntoDDB = ({poll, userData, makePollActive}, callback) => {
   const playEndpoint = `${userData.views[0].type}/${userData.accountName}/${userData.views[0].name}`;
   clearPriorWebPollEndpointSettings(playEndpoint, (err) => {
     if(err) {
-      return callback(true);
+      return callback(err);
     }
     const params = {
       Item: {
@@ -202,7 +202,7 @@ let insertPollIdsIntoDDB = ({poll, user}, callback) => {
   connection.put(params, (err, data) => {
     if (err || !data) {
       console.log("error in putting data into active-poll-ids table", err);
-      return callback(true);
+      return callback(err || true);
     }
     callback(false);
   });
@@ -221,12 +221,12 @@ let getUserInfo = (id, cb) => {
     }]
   }).then(user => {
     if (user) {
-      cb(false, user);
+      cb(null, user);
     } else {
-      cb(true, null);
+      cb(true);
     }
   }).catch(err => {
-    cb(true, null);
+    cb(err);
   });
 };
 
@@ -346,13 +346,13 @@ let insertData = ({poll, userId, makePollActive, isNew}, callback) => {
         return cb(null, null);
       }
       getAccessToken(userId, fbMediumId, (err, fbAccessToken) => {
-        if(err) return cb(true);
+        if(err) return cb(err);
         cb(null, fbAccessToken);
       });
     },
     (accessToken, cb) => {
       getUserInfo(userId, (err, data) => {
-        if(err) return cb(true);
+        if(err) return cb(err);
         data.fbAccessToken = accessToken;
         userData = data;
         cb(null);
@@ -363,7 +363,7 @@ let insertData = ({poll, userId, makePollActive, isNew}, callback) => {
         insertWebPollIntoDDB({poll, userData, makePollActive}, (err) => {
           if(err) {
             console.log('Failed to insert into web-poll', err);
-            return cb(true);
+            return cb(err);
           }
           cb(null);
         });
@@ -371,7 +371,7 @@ let insertData = ({poll, userId, makePollActive, isNew}, callback) => {
         removeWebPollFromDDB(poll, (err) => {
           if(err) {
             console.log('Failed to remove from web-poll', err);
-            return cb(true);
+            return cb(err);
           }
           cb(null);
         });
@@ -381,7 +381,7 @@ let insertData = ({poll, userId, makePollActive, isNew}, callback) => {
       TwitterHashtags.update(poll, makePollActive, cb);
     }
   ], (err, results) => {
-    if(err) return callback(true);
+    if(err) return callback(err);
     putPollDataIntoDDB({poll, userData, makePollActive, isNew}, callback);
   });
 };
