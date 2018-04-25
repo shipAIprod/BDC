@@ -11,7 +11,9 @@ import GroupAsset from '../../models/group_asset';
 import UserGroup from '../../models/user_group';
 import Group from '../../models/group';
 import Plan from '../../models/plan';
+import * as UserHelper from '../../helpers/user';
 import Customer from '../../controllers/payment/customer';
+import userPhoneNumber from '../../controllers/user/phoneNumber';
 import Stripe from 'stripe';
 import { BadRequestError, HttpError } from '../../lib/errors/http';
 
@@ -31,7 +33,7 @@ export function me(req, res) {
   });
 }
 
-export function userInfo(userId, cb) {
+export function userInfo(userId, cb, slim = true) {
   User.findOne({
       where: {
         id: userId,
@@ -41,7 +43,16 @@ export function userInfo(userId, cb) {
         Group
       ],
     })
-    .then(user => cb(null, user))
+    .then((user) => {
+      if(user) {
+        UserHelper.censorUserData(user.dataValues, true);
+        user.dataValues.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+        if(slim) {
+          user = user.dataValues;
+        }
+      }
+      cb(null, user);
+    })
     .catch(err => cb(err));
 }
 
@@ -253,12 +264,18 @@ export function isFreeAccount(req, res) {
 
 export function getUserByAccountName(accountName, cb) {
   User.findOne({ where: { accountName } })
-    .then(user => cb(null, user))
+    .then((user) => {
+      if(user) {
+        user = user.dataValues;
+        user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+      }
+      cb(null, user);
+    })
     .catch(error => cb(error));
 }
 
 export const getUserByPollId = (pollId, cb, getUserId = false) => {
-  const attributes = ['accountName', 'phoneNumber', 'logo'];
+  const attributes = ['accountName', 'phoneNumber', 'countryCode', 'logo'];
   getUserId && attributes.push('userId');
   Poll.findOne({
     where: {
@@ -272,7 +289,14 @@ export const getUserByPollId = (pollId, cb, getUserId = false) => {
       },
       attributes
     })
-    .then(user => cb(user));
+    .then((user) => {
+      if(user) {
+        user = user.dataValues;
+        user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+      }
+      cb(user);
+    })
+    .catch(err => cb(null));
   });
 };
 
@@ -281,9 +305,15 @@ export const getBasicUserInfoByUserId = (userId, cb) => {
     where: {
       userId
     },
-    attributes: ['accountName', 'phoneNumber', 'logo']
+    attributes: ['accountName', 'phoneNumber', 'countryCode', 'logo']
   })
-  .then(user => cb(null, user))
+  .then((user) => {
+    if(user) {
+      user = user.dataValues;
+      user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+    }
+    cb(null, user);
+  })
   .catch(error => cb(error));
 };
 

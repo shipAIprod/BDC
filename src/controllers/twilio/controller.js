@@ -3,21 +3,40 @@ const authToken = process.env.TWILIO_AUTH_TOKEN;
 import twilio from 'twilio';
 
 const client = new twilio(accountSid, authToken);
+const supportedCountries = {
+  'US': {
+    type: 'local'
+  },
+  'CA': {
+    type: 'local'
+  },
+  'GB': {
+    type: 'local'
+  }
+};
 
 const getPhoneNumbersByAreaCode = (areaCode, countryCode, clb) => {
-  client.availablePhoneNumbers(countryCode.toUpperCase()).local.list({
-    areaCode,
+  const list = [];
+  countryCode = countryCode.toUpperCase();
+  if(!supportedCountries[countryCode]) {
+    return clb(list);
+  }
+  const options = {
     SmsEnabled: true,
     //VoiceEnabled: true, // (optional)
-  }, (err, data) => {
-    const list = [];
-    if (data && data.length) {
-      for (let i = 0; i < data.length; i++) {
-        list.push({
-          number: data[i].phoneNumber,
-          friendlyName: data[i].friendlyName,
-        });
-      }
+  };
+  if(['US', 'CA'].indexOf(countryCode) !== -1) {
+    options.areaCode = areaCode;
+  } else {
+    options.contains = areaCode;
+  }
+  client.availablePhoneNumbers(countryCode)[supportedCountries[countryCode].type].list(options, (err, data) => {
+    if (!data || !data.length) return clb(list);
+    for (let i = 0; i < data.length; i++) {
+      list.push({
+        number: data[i].phoneNumber,
+        friendlyName: data[i].friendlyName,
+      });
     }
 
     clb(list);
@@ -36,7 +55,7 @@ const buyPhoneNumber = (phoneNumber, email, clb, errClb) => {
       console.log('error when buying phone number', err);
       return errClb();
     }
-    console.log('twilio bought phone number ', number);
+    console.log('twilio bought phone number ', number.phoneNumber);
     clb(number.sid);
   });
 };

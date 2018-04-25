@@ -72,7 +72,7 @@ function getPhoneNumbers(areaCode, cb) {
     contentType: "application/json; charset=utf-8",
     success: function(data) {
       phoneNumbers = data;
-      createPhoneNumberList(phoneNumbers);
+      phoneNumbers.length && createPhoneNumberList(phoneNumbers);
       typeof cb === 'function' && cb();
     },
     type: 'GET'
@@ -167,12 +167,13 @@ $('#show-numbers-button').on('click', function(event) {
 $('#save-selected-number').on('click', function(e) {
   var steps = $('.onboarding__steps').data('owlCarousel');
   $('#save-selected-number').addClass('disabled');
-  var number = selectedPhoneNumber.number.split('+1')[1];
+  var number = selectedPhoneNumber.number;
   $.ajax({
     url: basePath + 'api/v1/registration/changePhoneNumber',
     type: 'PUT',
     data: {
       phoneNumber: number,
+      countryCode: $(".form-int").intlTelInput("getSelectedCountryData").iso2
     },
     headers: {
       'Authorization': 'Bearer ' + token
@@ -184,25 +185,6 @@ $('#save-selected-number').on('click', function(e) {
       $('#save-selected-number').removeClass('disabled');
     }
   });
-});
-
-$('#select-event-name').on('click', function() {
-  const accountName = $('#account-name').val();
-  if (accountName) {
-    $.ajax({
-      url: basePath + 'api/v1/registration/changeAccountName',
-      type: 'PUT',
-      data: {
-        accountName: accountName,
-      },
-      headers: {
-        'Authorization': 'Bearer ' + token
-      },
-      success: function(data) {
-        //
-      }
-    });
-  }
 });
 
 $('#select-start-date').on('click', function() {
@@ -226,6 +208,11 @@ $('#select-start-date').on('click', function() {
 });
 
 $(".form-int").on("countrychange", function(e, countryData) {
+  if(['US', 'CA'].indexOf(countryData.iso2.toUpperCase()) === -1) {
+    $('.change-number-cta').text("please enter a pattern of digits");
+  } else {
+    $('.change-number-cta').text("please enter your preferred area code");
+  }
   getPhoneNumbers(null, function() {
     selectedPhoneNumber = phoneNumbers[0];
     updateSelectedPhoneNumber();

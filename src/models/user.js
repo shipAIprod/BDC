@@ -29,6 +29,10 @@ let User = database.define('auth_user', {
     unique: true,
     allowNull: true,
   },
+  countryCode: {
+    type: Sequelize.STRING,
+    allowNull: true,
+  },
   password: {
     type: Sequelize.CHAR(255),
     allowNull: false,
