@@ -205,7 +205,7 @@ const updateUser = (req, res) => {
     ++fields;
     updateField(req.user, key, fieldsToChange[key]);
   }
-  if(!fields.length) {
+  if(!fields) {
     fieldUpdated(false);
   }
 };
