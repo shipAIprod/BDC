@@ -168,10 +168,10 @@ const updateUser = (req, res) => {
   }
 
   let fields = 0;
-  let updateStatus = false;
+  let updateStatus = true;
   const fieldUpdated = (status) => {
     updateStatus = updateStatus && status;
-    if(--fields !== 0) return;
+    if(--fields > 0) return;
     if(updateStatus) {
       res.send({});
     } else {
@@ -201,6 +201,9 @@ const updateUser = (req, res) => {
       console.log(err);
       fieldUpdated(false);
     });
+  }
+  if(!fields.length) {
+    fieldUpdated(false);
   }
 };
 
