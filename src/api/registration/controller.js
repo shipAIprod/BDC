@@ -169,6 +169,13 @@ const updateUser = (req, res) => {
 
   let fields = 0;
   let updateStatus = true;
+  const fieldsToChange = {
+    accountName: req.body.accountName || null,
+    phoneNumber: req.body.phoneNumber || null,
+    planId: req.body.planId || null,
+    countryCode: req.body.countryCode || null,
+  };
+
   const fieldUpdated = (status) => {
     updateStatus = updateStatus && status;
     if(--fields > 0) return;
@@ -179,28 +186,24 @@ const updateUser = (req, res) => {
         error: 'Failed to update user'
       });
     }
-
   };
 
-  const fieldsToChange = {
-    accountName: req.body.accountName || null,
-    phoneNumber: req.body.phoneNumber || null,
-    planId: req.body.planId || null,
-    countryCode: req.body.countryCode || null,
-  };
-
-  for (const key in fieldsToChange) {
-    if(!fieldsToChange[key]) continue;
-    ++fields;
-    UserUpdate(req.user, [key], [fieldsToChange[key]], () => {
+  const updateField = (user, key, value) => {
+    UserUpdate(user, [key], [value], () => {
       if (key === 'phoneNumber') {
-        resourceLimitController.updatePhoneNumber(req.user.id, Number(fieldsToChange[key]), fieldsToChange.countryCode);
+        resourceLimitController.updatePhoneNumber(user.id, Number(value), fieldsToChange.countryCode);
       }
       fieldUpdated(true);
     }, (err) => {
       console.log(err);
       fieldUpdated(false);
     });
+  };
+
+  for (const key in fieldsToChange) {
+    if(!fieldsToChange[key]) continue;
+    ++fields;
+    updateField(req.user, key, fieldsToChange[key]);
   }
   if(!fields.length) {
     fieldUpdated(false);

@@ -68,7 +68,7 @@ export default function(app) {
         if (err) return next(err);
         req.user = user;
         next();
-      });
+      }, false);
     }
   });
 

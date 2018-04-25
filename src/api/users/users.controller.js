@@ -33,7 +33,7 @@ export function me(req, res) {
   });
 }
 
-export function userInfo(userId, cb) {
+export function userInfo(userId, cb, slim = true) {
   User.findOne({
       where: {
         id: userId,
@@ -45,9 +45,11 @@ export function userInfo(userId, cb) {
     })
     .then((user) => {
       if(user) {
-        user = user.dataValues;
-        UserHelper.censorUserData(user, true);
-        user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+        UserHelper.censorUserData(user.dataValues, true);
+        user.dataValues.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+        if(slim) {
+          user = user.dataValues;
+        }
       }
       cb(null, user);
     })
