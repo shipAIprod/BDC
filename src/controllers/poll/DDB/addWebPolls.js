@@ -26,10 +26,11 @@ export default (req, res) => {
     ],
   })
   .then((polls) => {
-    res.status(200).end();
     if (!polls) {
+      res.status(404).end();
       return console.log('No web-enabled polls found');
     }
+    res.status(200).end();
     polls.forEach((poll) => {
       insertDataIntoDDB({
         poll,
@@ -46,6 +47,6 @@ export default (req, res) => {
     });
   }).catch((err) => {
     console.error('addWebPolls: Error getting polls', err);
-    res.status(404).end();
+    res.status(400).end();
   });
 };
