@@ -1,7 +1,7 @@
 import * as controller from '../../controllers/admin/userControls.js';
 
 const errorResponse = (res, {status, text}) => {
-  return res.status(status).json({
+  res.status(status).json({
     error: text,
   });
 };
@@ -16,11 +16,10 @@ export const getSearchPage = (req, res) => {
 export const isAdmin = (req, res, next) => {
   let caller = req.user;
   const isAdmin = controller.checkGroupsForAdmin(caller.groups);
-  if(isAdmin) {
-    next();
-  } else {
+  if(!isAdmin) {
     return res.status(404).end();
   }
+  next();
 }
 
 export const getUserByEmail = (req, res) => {
@@ -86,6 +85,9 @@ const removeTemplates = (req, res, next) => {
 const addTemplates = (req, res, next) => {
   let newTemplates = req.body.newTemplates;
   let userId = req.body.userId;
+  if (newTemplates.length === 0) {
+    return errorResponse(res, {status: 400, text: "No templates were selected"});
+  }
   controller.addTemplates(newTemplates, userId, (error) => {
     if (error) {
       return errorResponse(res, error);

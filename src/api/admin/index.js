@@ -1,6 +1,5 @@
 import express from 'express';
 
-import * as controller from '../../controllers/admin/userControls.js';
 import * as searchAndEdit from './userAccount.js';
 
 const router = express.Router();

@@ -179,7 +179,7 @@ export const addTemplates = (newTemplates, userId, callback) => {
   for (var i = 0; i < newTemplates.length; i++) {
     templates.push({
       userId,
-      templateId: parseInt(newTemplates[i], 10)
+      templateId: +newTemplates[i]
     });
   }
   UserTemplate.bulkCreate(templates)
