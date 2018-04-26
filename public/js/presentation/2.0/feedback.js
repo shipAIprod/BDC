@@ -52,14 +52,7 @@ var Feedback = (function ($, PollStore) {
       var result = $(selector).append($question);
     }
 
-    function clearBlocks() {
-      $('.presentation__qa').empty();
-    }
-
     function initMultyFeedbacks() {
-      clearBlocks();
-      $('.presentation__qa').append($('<div class="presentation__qawall"></div>'));
-      $('.presentation__qawall').append($('<div class="list-questions"></div>'));
       feedbacks.forEach(function(feedback) {
         appendQuestion('.list-questions', feedback);
       });
@@ -72,9 +65,6 @@ var Feedback = (function ($, PollStore) {
     }
 
     function initSingleFeedbacks() {
-      clearBlocks();
-      $('.presentation__qa').append($('<div class="presentation__qasingle"></div>'));
-      $('.presentation__qasingle').append('<div class="list-questions-single"></div>');
       feedbacks.forEach(function(feedback) {
         appendQuestion('.list-questions-single', feedback);
       });
@@ -90,21 +80,33 @@ var Feedback = (function ($, PollStore) {
       });
     }
 
+    function showMulty() {
+      $('.presentation__qawall').removeClass('hide');
+      $('.presentation__qasingle').addClass('hide');
+    }
+
+    function showSingle() {
+      $('.presentation__qawall').addClass('hide');
+      $('.presentation__qasingle').removeClass('hide');
+    }
+
     function init() {
       console.log('Feedback init');
       initMultyFeedbacks();
+      initSingleFeedbacks();
+      showMulty();
     }
 
     $('.btn-single').on('click', function(e) {
       console.log('Single clicked');
       e.preventDefault();
-      initSingleFeedbacks();
+      showSingle();
     });
 
     $('.btn-wall').on('click', function(e) {
       console.log('Multy clicked');
       e.preventDefault();
-      initMultyFeedbacks();
+      showMulty();
     });
 
     return {
