@@ -22,8 +22,8 @@ const getPhoneNumbersByAreaCode = (areaCode, countryCode, clb) => {
     return clb(list);
   }
   const options = {
-    SmsEnabled: true,
-    //VoiceEnabled: true, // (optional)
+    smsEnabled: true,
+    //voiceEnabled: true, // (optional)
   };
   if(['US', 'CA'].indexOf(countryCode) !== -1) {
     options.areaCode = areaCode;
