@@ -44,6 +44,7 @@ module.exports = {
       SERVER_ORIGIN: 'https://pollqa.excitem.com',
       CACHE_URL: 'ballot-staging.vfn5vb.0001.use2.cache.amazonaws.com',
       CACHE_PORT: 6379,
+      DAX_URL: 'ballot-staging.vfn5vb.clustercfg.dax.use2.cache.amazonaws.com:8111',
       AWS_API_GW_CTRL_API_URL: 'https://voteqa.excitem.com',
       AUTH_API_URL: 'https://authqa.excitem.com',
       SERVERLESS_REGION: 'us-east-2',
