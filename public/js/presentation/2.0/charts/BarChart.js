@@ -89,6 +89,9 @@ var BarChart = (function(hCharts) {
   BarChart.prototype.populateCategories = function(options) {
     this.categories = {};
     for (var i = 0; i < options.length; ++i) {
+      if(!isNaN(+options[i])) {
+        options[i] = ' ' + options[i];
+      }
       this.categories[options[i]] = i + 1;
     }
   };
