@@ -407,7 +407,7 @@ aws-api-gateway-client@^0.2.7:
     url "^0.11.0"
     url-template "^2.0.8"
 
-aws-sdk@^2.121.0:
+aws-sdk@^2.121.0, aws-sdk@^2.69.0:
   version "2.229.1"
   resolved "https://registry.yarnpkg.com/aws-sdk/-/aws-sdk-2.229.1.tgz#6123c8acee0de534a0585e1375ee19c4de54a39e"
   dependencies:
@@ -422,7 +422,7 @@ aws-sdk@^2.121.0:
     xml2js "0.4.17"
     xmlbuilder "4.2.1"
 
-aws-sdk@^2.2.28, aws-sdk@^2.69.0:
+aws-sdk@^2.2.28:
   version "2.175.0"
   resolved "https://registry.yarnpkg.com/aws-sdk/-/aws-sdk-2.175.0.tgz#33346247b3b9ca674f275eea746edfdfb6479e44"
   dependencies:
