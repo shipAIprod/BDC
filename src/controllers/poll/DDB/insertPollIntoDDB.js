@@ -71,6 +71,8 @@ let insertPollDataIntoDDB = ({poll, user}, callback) => {
 };
 
 let clearPriorWebPollEndpointSettings = (playEndpoint, callback) => {
+  // TODO: We don't use views right now, disabling this for now
+  return callback(false);
   let params = {
     TableName: "web-poll",
     KeyConditionExpression: "playEndpoint = :playEndpoint",
