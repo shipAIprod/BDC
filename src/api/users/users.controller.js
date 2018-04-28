@@ -375,7 +375,7 @@ export const checkSocialUser = async (req, res, next) => {
       const token = createJwtToken({ id: user.id });
       return res.redirect(`/poll/list?token=${token}`);
     } else {
-      return res.redirect('/api/v1/registration/signup');
+      return res.redirect('/auth/login');
     }
   } else {
     next();
