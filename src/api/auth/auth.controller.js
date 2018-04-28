@@ -43,10 +43,17 @@ export const addSocialProfileToBody = async (req, res, next) => {
       where: { socialId: req.user.id },
       raw: true,
     });
-    if (user) {
-      const token = createJwtToken({ id: user.id });
-      return res.redirect(`/poll/list?token=${token}`);
-    } else {
+
+    if (req.query.type === 'signin') {
+      if (user) {
+        const token = createJwtToken({ id: user.id });
+        return res.redirect(`/poll/list?token=${token}`);
+      } else {
+        return res.redirect('/auth/login');
+      }
+    }
+
+    if (!user) {
       const { name, email, id, provider } = req.user;
       const { givenName, familyName } = name;
       req.body = {

@@ -24,7 +24,6 @@ router.get('/facebook/callback',
       callbackURL: `${process.env.FACEBOOK_CALLBACK_URL}?type=${req.query.type}`,
     })(req, res, next);
   },
-  userController.checkSocialUser,
   controller.addSocialProfileToBody,
   userController.create,
   registrationController.giveInitialAccountName,

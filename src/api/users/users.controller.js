@@ -360,24 +360,3 @@ export const changeAccountEmail = async (req, res) => {
     res.status(404).json({ err: 'User not found' });
   }
 };
-
-export const checkSocialUser = async (req, res, next) => {
-  if (req.query.type === 'signin') {
-    const user = await User.findOne({
-      where: {
-        socialId: req.user.id,
-        provider: req.user.provider,
-      },
-      raw: true,
-    });
-
-    if (user) {
-      const token = createJwtToken({ id: user.id });
-      return res.redirect(`/poll/list?token=${token}`);
-    } else {
-      return res.redirect('/auth/login');
-    }
-  } else {
-    next();
-  }
-};
