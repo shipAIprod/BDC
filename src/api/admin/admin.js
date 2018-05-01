@@ -210,7 +210,7 @@ const updatePhoneNumber = function(req, res, next) {
     return;
   }
   const newCountryCodeNumeric = !newCountryCode ? '1' : getCountryCallingCode(newCountryCode);
-  newNumber = !newNumber ? 0 : +`${newCountryCodeNumeric}${newNumber}`;
+  const fullPhoneNumber = +`${newCountryCodeNumeric}${newNumber}`;
 
   let params = {
     TableName: "user-info",
@@ -219,7 +219,7 @@ const updatePhoneNumber = function(req, res, next) {
     },
     UpdateExpression: "set phoneNumber = :number",
     ExpressionAttributeValues: {
-      ":number": newNumber
+      ":number": fullPhoneNumber
     },
     ReturnValues: "UPDATED_NEW"
   };
