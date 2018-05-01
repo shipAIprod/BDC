@@ -6,6 +6,7 @@ import removeFakePhoneNumbers from '../../controllers/twilio/removeFakePhoneNumb
 import addRemovedPollsByHussain from '../../controllers/poll/DDB/addRemovedPollsByHussain';
 import addWebPolls from '../../controllers/poll/DDB/addWebPolls';
 import analyticsOptionSourceNewStructure from '../../controllers/poll/DDB/analyticsOptionSourceNewStructure';
+import updateDDBPhoneNumbers from '../../controllers/user/DDB/updatePhoneNumbers';
 
 const router = express.Router();
 
@@ -15,5 +16,6 @@ router.get('/removeFakePhoneNumbers', removeFakePhoneNumbers);
 router.get('/addRemovedPollsByHussain', addRemovedPollsByHussain);
 router.get('/addWebPolls', addWebPolls);
 router.get('/analyticsOptionSourceNewStructure', analyticsOptionSourceNewStructure);
+router.get('/updateDDBPhoneNumbers', updateDDBPhoneNumbers);
 
 module.exports = router;

@@ -49,11 +49,13 @@ export function getPaginatedList(options, scsClb, errClb) {
       polls.forEach((poll) => {
         let sum = 0;
         poll.id && VotePercentages.getResults(poll.id, (data) => {
-          for (const item in data.Item.Overall) {
-            if (!data.Item.Overall.hasOwnProperty(item)) continue;
-            sum += data.Item.Overall[item];
+          if(data && data.Item) {
+            for (const item in data.Item.Overall) {
+              if (!data.Item.Overall.hasOwnProperty(item)) continue;
+              sum += data.Item.Overall[item];
+            }
+            poll.dataValues.voteCount = sum;
           }
-          poll.dataValues.voteCount = sum;
           counter++;
           if (counter === polls.length) {
             scsClb(polls);

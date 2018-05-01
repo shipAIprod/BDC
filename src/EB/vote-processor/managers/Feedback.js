@@ -70,7 +70,7 @@ function processFeedback(feedbackInfo, callback) {
   if (!feedbackInfo.accountId || isNaN(+feedbackInfo.accountId) ||
       !feedbackInfo.userId || isNaN(+feedbackInfo.userId) ||
       !feedbackInfo.pollId || isNaN(+feedbackInfo.pollId) ||
-      !feedbackInfo.accountIdType || !feedbackInfo.phoneNumber ||
+      !feedbackInfo.accountIdType || !feedbackInfo.voterId ||
       !feedbackInfo.source || !feedbackInfo.feedback) {
     console.log('Feedback message missing properties');
     return callback(true);
@@ -87,7 +87,7 @@ function processFeedback(feedbackInfo, callback) {
         accountId: +feedbackInfo.accountId,
         accountIdType: feedbackInfo.accountIdType,
         pollId: +feedbackInfo.pollId,
-        author: feedbackInfo.phoneNumber,
+        author: feedbackInfo.voterId,
         receivedTimeStamp: timeReceived,
         state: 'unread',
         source: feedbackInfo.source,

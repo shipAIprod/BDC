@@ -9,6 +9,7 @@ import UserSettings from '../../models/user_settings';
 import UserTemplate from '../../models/user_template';
 import PlanLimits from '../../models/plan_limit';
 import Template from '../../models/template';
+import { getCountryCallingCode } from 'libphonenumber-js';
 
 export const getSearchPage = (req, res) => {
   res.render('admin-dashboard/userSearch', {
@@ -202,11 +203,15 @@ const updateResponses = function(req, res, next) {
 const updatePhoneNumber = function(req, res, next) {
   let newNumber = req.body.newNumber;
   let newPhoneSID = req.body.phoneSID;
+  let newCountryCode = req.body.newCountryCode;
   if (!newPhoneSID || !newNumber) {
     console.log("Not updating phone number");
     next();
     return;
   }
+  const newCountryCodeNumeric = !newCountryCode ? '1' : getCountryCallingCode(newCountryCode);
+  newNumber = !newNumber ? 0 : +`${newCountryCodeNumeric}${newNumber}`;
+
   let params = {
     TableName: "user-info",
     Key: {
@@ -214,7 +219,7 @@ const updatePhoneNumber = function(req, res, next) {
     },
     UpdateExpression: "set phoneNumber = :number",
     ExpressionAttributeValues: {
-      ":number": +newNumber
+      ":number": newNumber
     },
     ReturnValues: "UPDATED_NEW"
   };
@@ -228,7 +233,8 @@ const updatePhoneNumber = function(req, res, next) {
     })
     .then(() => {
       User.update({
-          phoneNumber: newNumber
+          phoneNumber: newNumber,
+          countryCode: newCountryCode || null
         }, {
           where: {
             userId: req.body.userId
@@ -242,7 +248,7 @@ const updatePhoneNumber = function(req, res, next) {
               return res.status(500).json({ error: 'Error when updating phone number' });
             }
             next();
-          })
+          });
         })
         .catch(() => {
           console.log("Could not update auth_user");
@@ -454,11 +460,11 @@ export const getUserByEmail = (req, res) => {
                   controller.getPlanInfo(userId, function(planLimit) {
                     userData.responses = {
                       userResponses: planLimit
-                    }
+                    };
                     res.send({
                       userData
-                    })
-                  })
+                    });
+                  });
                 })
                 .catch((err) => {
                   console.log('Error getting templates from database', err);

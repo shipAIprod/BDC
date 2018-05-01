@@ -20,6 +20,7 @@
   display: none;
   text-decoration: line-through;
 }
+
 .discounted .old-price {
   display: block;
 }
@@ -99,4 +100,7 @@
   top: -2px;
   margin-right: 16px;
   transition: 0.2s all;
+}
+.onboarding .onboarding__foot {
+  padding-bottom: 50px;
 }

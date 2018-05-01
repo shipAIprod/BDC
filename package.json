@@ -44,10 +44,10 @@
     "through2": "^2.0.3"
   },
   "dependencies": {
-    "amazon-dax-client": "^1.0.2",
+    "amazon-dax-client": "^1.1.1",
     "async": "^2.5.0",
     "aws-api-gateway-client": "^0.2.7",
-    "aws-sdk": "^2.69.0",
+    "aws-sdk": "^2.229.1",
     "aws-xray-sdk": "^1.1.7",
     "body-parser": "^1.17.1",
     "compression": "^1.6.2",
@@ -59,6 +59,7 @@
     "js-md5": "^0.4.2",
     "js2xmlparser": "^3.0.0",
     "jsonwebtoken": "^8.2.1",
+    "libphonenumber-js": "^1.1.10",
     "lodash": "^4.17.4",
     "lusca": "^1.4.1",
     "md5": "^2.2.1",
