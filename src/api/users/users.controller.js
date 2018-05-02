@@ -379,7 +379,16 @@ export const changeAccountEmail = async (req, res) => {
     return res.status(400).json({ err: 'You should specify email.' });
   }
 
-  const user = await User.findById(userId);
+  let user = await User.findOne({
+    where: { email },
+    raw: true,
+  });
+
+  if (user) {
+    return res.status(400).json({ err: 'User with this email exists. Please try to sign in' });
+  }
+
+  user = await User.findById(userId);
   if (user) {
     const updateResult = await User.update(
       { email },

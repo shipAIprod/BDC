@@ -39,8 +39,22 @@ export function logout(req, res) {
 
 export const addSocialProfileToBody = async (req, res, next) => {
   if (req.user) {
-    const user = await User.findOne({
-      where: { socialId: req.user.id },
+    const { name, email, id, provider } = req.user;
+    let user = null;
+
+    if (email) {
+      user = await User.findOne({
+        where: { email },
+        raw: true,
+      });
+    }
+
+    if (user && req.query.type === 'signup') {
+      return res.redirect('/auth/login');
+    }
+
+    user = await User.findOne({
+      where: { socialId: id },
       raw: true,
     });
 
@@ -54,7 +68,6 @@ export const addSocialProfileToBody = async (req, res, next) => {
     }
 
     if (!user) {
-      const { name, email, id, provider } = req.user;
       const { givenName, familyName } = name;
       req.body = {
         provider,

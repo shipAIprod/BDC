@@ -1,12 +1,12 @@
 var $emailInput = $('input[name="email"]');
 var $formGroup = $emailInput.closest('.form-group');
 
-function validateForm() {
-  var addErrorMessage = function (message) {
-    $formGroup.addClass('has-error');
-    $formGroup.find('.form__error').text(message);
-  };
+function addErrorMessage(message) {
+  $formGroup.addClass('has-error');
+  $formGroup.find('.form__error').text(message);
+}
 
+function validateForm() {
   $('.form-group').removeClass('has-error');
 
   if (!$emailInput.val()) {
@@ -57,7 +57,7 @@ function initialize() {
         location.href = '/api/v1/registration/signup-onboarding?token=' + token;
       },
       error: function (err) {
-        location.href = '/api/v1/registration/signup';
+        addErrorMessage(err.responseJSON.err);
       },
       type: 'PUT',
     });
