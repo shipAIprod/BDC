@@ -40,23 +40,28 @@ export function logout(req, res) {
 export const addSocialProfileToBody = async (req, res, next) => {
   if (req.user) {
     const { name, email, id, provider } = req.user;
-    let user = null;
 
-    if (email) {
-      user = await User.findOne({
-        where: { email },
-        raw: true,
-      });
-    }
-
-    if (user && req.query.type === 'signup') {
-      return res.redirect('/auth/login');
-    }
-
-    user = await User.findOne({
-      where: { socialId: id },
+    const user = await User.findOne({
+      where: {
+        $or: [
+          { email: { $eq: email } },
+          { socialId: { $eq: id } },
+        ],
+      },
       raw: true,
     });
+
+    if (user && req.query.type === 'signup') {
+      if (user.socialId) {
+        const errorMessage = 'Seems you have Facebook account. Please try to login.';
+        return res.redirect(`/auth/login?error=${errorMessage}`);
+      }
+      if (user.email) {
+        const errorMessage = 'Email have already registered.';
+        return res.redirect(`/auth/login?error=${errorMessage}`);
+      }
+      return res.redirect('/auth/login');
+    }
 
     if (req.query.type === 'signin') {
       if (user) {
