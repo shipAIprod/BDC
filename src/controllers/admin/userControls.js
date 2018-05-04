@@ -79,22 +79,22 @@ export const findUserByEmail = (email, callback) => {
         })
         .catch((err) => {
           console.log('Error getting templates from database', err);
-          return callback({status: 500, text: 'Error while getting template list'});
+          callback({status: 500, text: 'Error while getting template list'});
         });
       })
       .catch((err) => {
         console.log('Error getting user templates from database', err);
-        return callback({status: 500, text: 'Error while getting user template list'});
+        callback({status: 500, text: 'Error while getting user template list'});
       });
     })
     .catch((err) => {
       console.log('Error getting user settings from database', err);
-      return callback({status: 500, text: 'Error while getting user settings'});
+      callback({status: 500, text: 'Error while getting user settings'});
     });
   })
   .catch((err) => {
     console.log('Error getting user from database', err);
-    return callback({status: 500, text: 'Error while getting user'});
+    callback({status: 500, text: 'Error while getting user'});
   });
 }
 
@@ -124,16 +124,16 @@ export const updateAccountName = (newAccountName, userId, callback) => {
     )
     .then(() => {
       console.log('Updated account name');
-      return callback(null);
+      callback(null);
     })
     .catch((err) => {
       console.log('Error updating account name', err);
-      return callback({status: 500, text: 'Error while updating account name'});
+      callback({status: 500, text: 'Error while updating account name'});
     });
   })
   .catch((err) => {
     console.log("Couldn't update account name", err);
-    return callback({status: 500, text: 'Error while updating account name'});
+    callback({status: 500, text: 'Error while updating account name'});
   });
 };
 
@@ -150,11 +150,11 @@ export const updateUserLogo = (newLogo, userId, callback) => {
   )
   .then(() => {
     console.log("Changed user logo");
-    return callback(null);
+    callback(null);
   })
   .catch((err) => {
     console.log("Could not update logo", err);
-    return callback({status: 500, text: 'Could not update logo'});
+    callback({status: 500, text: 'Could not update logo'});
   });
 };
 
@@ -166,11 +166,11 @@ export const removeTemplates = (userId, callback) => {
   })
   .then((data) => {
     console.log("Templates deleted:", data);
-    return callback(null);
+    callback(null);
   })
   .catch((err) => {
     console.log("Couldn't delete templates", err);
-    return callback({status: 500, text: 'Couldn\'t delete templates'});
+    callback({status: 500, text: 'Couldn\'t delete templates'});
   });
 };
 
@@ -185,10 +185,10 @@ export const addTemplates = (newTemplates, userId, callback) => {
   UserTemplate.bulkCreate(templates)
   .then(() => {
     console.log('Created new templates');
-    return callback(null);
+    callback(null);
   }).catch((err) => {
     console.log('Error adding new templates', err);
-    return callback({status: 500, text: 'Error while creating user templates'});
+    callback({status: 500, text: 'Error while creating user templates'});
   });
 };
 
@@ -205,11 +205,11 @@ export const deleteStripeID = (userId, callback) => {
   )
   .then(() => {
     console.log("Deleted StripeCustomerId");
-    return callback(null);
+    callback(null);
   })
   .catch((err) => {
     console.log("Could not delete StripeCustomerId", err);
-    return callback({status: 500, text: 'Error when deleting Stripe customerId'});
+    callback({status: 500, text: 'Error when deleting Stripe customerId'});
   });
 };
 
@@ -227,10 +227,10 @@ export const updateActivatingDate = (newActivateDate, userId, callback) => {
   )
   .then((userSettings) => {
     console.log("Updated account expiry date");
-    return callback(null);
+    callback(null);
   }).catch((err) => {
     console.log('Error when changing activating date', err);
-    return callback({status: 500, text: 'Error when changing activating date'});
+    callback({status: 500, text: 'Error when changing activating date'});
   });
 };
 
@@ -252,7 +252,7 @@ export const updateResponses = (newResponses, userId, callback) => {
       console.log("Error when updating responses", err);
       return callback({status: 500, text: 'Error when updating responses'});
     }
-    return callback(null);
+    callback(null);
   });
 };
 
@@ -297,17 +297,17 @@ export const updatePhoneNumber = (newNumber, newPhoneSID, userId, callback) => {
           console.log("Error when updating phone number", err);
           return callback({status: 500, text: 'Error when updating phone number'});
         }
-        return callback(null);
+        callback(null);
       })
     })
     .catch((err) => {
       console.log("Could not update auth_user", err);
-      return callback({status: 500, text: 'Error when updating phone number'});
+      callback({status: 500, text: 'Error when updating phone number'});
     });
   })
   .catch((err) => {
     console.log("Could not update user_settings", err);
-    return callback({status: 500, text: 'Error when updating phone SID'});
+    callback({status: 500, text: 'Error when updating phone SID'});
   });
 };
 
@@ -350,17 +350,17 @@ export const updateEmail = (newEmail, userId, callback) => {
           console.log("Error when updating email", err);
           return callback({status: 500, text: 'Error when updating email'});
         }
-        return callback(null);
+        callback(null);
       });
     })
     .catch((err) => {
       console.log("Could not update auth_user", err);
-      return callback({status: 500, text: 'Error when updating email'});
+      callback({status: 500, text: 'Error when updating email'});
     });
   })
   .catch((err) => {
     console.log("Couldn't update email", err);
-    return callback({status: 500, text: 'Error while updating email'});
+    callback({status: 500, text: 'Error while updating email'});
   });
 };
 
@@ -402,16 +402,16 @@ export const updatePlan = (planId, userId, callback) => {
           console.log("Error when updating responses", err);
           return callback({status: 500, text: 'Error when updating responses'});
         }
-        return callback(null);
+        callback(null);
       });
     })
     .catch((err) => {
       console.log("Could not update auth_user", err);
-      return callback({status: 500, text: 'Error when updating planId'});
+      callback({status: 500, text: 'Error when updating planId'});
     });
   })
   .catch((err) => {
     console.log("Could not find plan", err);
-    return callback({status: 500, text: 'Error when finding plan'});
+    callback({status: 500, text: 'Error when finding plan'});
   });
 };
