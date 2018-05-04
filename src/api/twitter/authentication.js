@@ -28,6 +28,7 @@ function haveCredentials(req, res, next) {
 function getRequestToken(req, res, next) {
   client.getRequestToken(function(err, requestToken, requestTokenSecret, results) {
     if (err) {
+      console.log('Twitter getRequestToken failed', err);
       return res.status(500).json({error: 'Twitter Error'});
     }
 
