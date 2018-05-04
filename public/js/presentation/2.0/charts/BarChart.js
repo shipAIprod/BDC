@@ -101,6 +101,13 @@ var BarChart = (function(hCharts) {
     this.chart.reflow();
   };
 
+  BarChart.prototype.clear = function() {
+    if (this.chart) {
+      this.chart.destroy();
+      this.chart = null;
+    }
+  };
+
   BarChart.prototype.create = function(options, results, containerClass, colorScheme) {
     this.updateColor(colorScheme, false);
     this.populateCategories(options);

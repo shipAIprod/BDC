@@ -1,4 +1,4 @@
-var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts) {
+var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts, FeedbackUI) {
   'use strict';
 
   function initialize() {
@@ -13,14 +13,42 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
         uiNotification.new('Failed to obtain user information.');
       }
       PollS.init(UserS.accountName());
+      PollS.register([
+        {
+          name: 'newActive',
+          callback: onPollNew
+        }
+      ]);
       PollUI.init();
       UserUI.init();
       Charts.init();
+      FeedbackUI.init();
       SettingsS.init(function() {
         initUI();
         Charts.initUI();
+        FeedbackUI.initUI();
       });
     });
+  }
+
+  function onPollNew() {
+    $('.presentationchart').hide();
+    updateControlsUI(PollS.type());
+    if(PollS.type() === 'poll') {
+      FeedbackUI.clear();
+    } else if(PollS.type() === 'qa') {
+      // TODO: BAL-1412
+      uiNotification.new('Unsupported poll type: ' + PollS.type(), {
+        timeout: true
+      });
+    } else if(PollS.type() === 'wordCloud') {
+      Charts.clear();
+    }
+  }
+
+  function updateControlsUI(pollType) {
+    $('.presentation-side-body .sidebar-control').hide();
+    $('.presentation-side-body .' + pollType + '-control').show();
   }
 
   function introCountDown() {
@@ -143,4 +171,4 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
   }
 
   initialize();
-})(jQuery, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts);
+})(jQuery, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts, FeedbackUI);

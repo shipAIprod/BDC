@@ -8,17 +8,17 @@
       <p class="theme-light">Dark Mode</p>
       <input type="checkbox" class="switch switch--theme" name=" " />
     </div>
-    <div class="presentation-item presentation-item--switch">
+    <div class="presentation-item presentation-item--switch sidebar-control poll-control">
       <p class="theme-light">Instructions Mode</p>
       <input type="checkbox" class="switch switch--instructions" name=" " />
     </div>
     <!-- Nav tabs -->
-    <ul class="nav nav-tabs nav-tabs-chart" role="tablist">
+    <ul class="nav nav-tabs nav-tabs-chart sidebar-control poll-control" role="tablist">
       <li role="presentation" class="chart-type-tab active"><a href="#type" aria-controls="presentation type" role="tab" data-toggle="tab">Chart type</a></li>
       <li role="presentation" class="chart-theme-tab"><a href="#theme" aria-controls="presentation theme" role="tab" data-toggle="tab">Color theme</a></li>
     </ul>
     <!-- Tab panes -->
-    <div class="tab-content">
+    <div class="tab-content sidebar-control poll-control">
       <div role="tabpanel" class="tab-pane active" id="type">
         <div class="btn-group btn-group-rich btn-group-rich-images btn-group-charttype">
           <a href="#" class="btn btn-default btn-linechart active" data-chart=".presentationchart--line">
@@ -47,6 +47,41 @@
               <img src="static/img/menuicon-color-2.png" alt="Gold"/>
             </a>
         </div>
+      </div>
+    </div>
+    <ul class="nav nav-tabs nav-tabs-chart sidebar-control wordCloud-control" role="tablist">
+      <li role="presentation"><a href="#theme" aria-controls="presentation theme" role="tab" data-toggle="tab">Color theme</a></li>
+    </ul>
+    <!-- Tab panes -->
+    <div class="tab-content sidebar-control wordCloud-control">
+      <div role="tabpanel" class="tab-pane active" id="theme">
+        <ul class="list-unstyled list-colordots">
+          <li class="list-colordots-nopie">
+            <a href="#" class="btn-mcolortheme active">
+              <span class="circle circle-all"></span>
+            </a>
+          </li>
+          <li class="list-colordots-nopie">
+            <a href="#" class="btn-bluetheme">
+              <span class="circle circle-blue"></span>
+            </a>
+          </li>
+          <li class="list-colordots-nopie">
+            <a href="#" class="btn-goldtheme">
+              <span class="circle circle-gold"></span>
+            </a>
+          </li>
+          <li class="list-colordots-nopie">
+            <a href="#" class="btn-greentheme">
+              <span class="circle circle-green"></span>
+            </a>
+          </li>
+          <li class="list-colordots-nopie">
+            <a href="#" class="btn-bwtheme">
+              <span class="circle circle-bw"></span>
+            </a>
+          </li>
+        </ul>
       </div>
     </div>
     <div class="distancer distancer--supershort"></div>

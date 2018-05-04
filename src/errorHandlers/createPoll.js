@@ -39,4 +39,4 @@ export default {
     status: 400,
     message: 'Missing parameter: you should choose at least one source'
   }
-}
+};

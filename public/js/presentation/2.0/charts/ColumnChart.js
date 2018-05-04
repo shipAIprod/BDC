@@ -98,6 +98,12 @@ var ColumnChart = (function(hCharts) {
     this.chart.reflow();
   };
 
+  ColumnChart.prototype.clear = function() {
+    if (this.chart) {
+      this.chart.destroy();
+    }
+  };
+
   ColumnChart.prototype.create = function(options, results, containerClass, colorScheme) {
     this.updateColor(colorScheme, false);
     this.populateSeries(options, results);

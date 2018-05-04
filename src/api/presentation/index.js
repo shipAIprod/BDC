@@ -25,6 +25,7 @@ router.post('/poll/page/settings', controller.authenticate, controller.updatePre
 router.get('/user/data', controller.authenticate, controller.getUserData);
 router.get('/poll/next', controller.authenticate, controller.getNextPollId);
 router.get('/poll/prev', controller.authenticate, controller.getPreviousPollId);
+router.get('/poll/feedback', controller.authenticate, controller.getFeedback);
 router.get('/poll/start', controller.authenticate, controller.getUserId, update.start());
 router.get('/poll/stop', controller.authenticate, controller.getUserId, update.stop);
 router.put('/user/logo', controller.authenticate, controller.getUserId, controller.assignUserLogo);

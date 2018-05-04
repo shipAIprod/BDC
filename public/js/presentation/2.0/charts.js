@@ -62,6 +62,10 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
     setupListeners();
   }
 
+  function tearDown() {
+    activeChart.handle.clear();
+  }
+
   function setupCharts() {
     for(var type in chartTypes) {
       if(!chartTypes.hasOwnProperty(type)) continue;
@@ -72,15 +76,16 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
   }
 
   function onPollResults(data) {
-    // Update active chart
+    if(PollS.type() !== 'poll') return;
     activeChart.handle.updateData(PollS.results());
   }
 
   function onPollUpdate(data) {
+    if(PollS.type() !== 'poll') return;
     if(SettingsS.get('showInstructions')) {
       showInstructions();
     } else {
-      createActiveChart();
+      setActiveChart(true);
     }
   }
 
@@ -209,7 +214,7 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
   }
 
   function switchToActiveChart() {
-    $('.presentationchart, .line-votes, .pie-info, .pielegend, .column-votes').hide();
+    $('.line-votes, .pie-info, .pielegend, .column-votes').hide();
     $('.' + chartTypes.instructions.buttonClass).prop('checked', false).checkbox('update');
     $('.chart-theme-tab').show();
     $('.list-colordots').show();
@@ -260,6 +265,7 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
   return {
     init: initialize,
     reflow: reflow,
-    initUI: initUI
+    initUI: initUI,
+    clear: tearDown
   };
 })(jQuery, PollStore, PageSettingsStore, ChartCreator, BarChart, PieChart, ColumnChart, InstructionsChart);

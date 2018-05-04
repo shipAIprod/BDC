@@ -56,7 +56,7 @@ export function getList(req, res) {
     state = false;
   }
 
-  getFeedback.list(req.user.id, (err, data) => {
+  getFeedback.list({userId: req.user.id}, (err, data) => {
     if (err) {
       console.error('error when getting list of feedback', err);
       return res.status(500).json('error when getting list of feedback');

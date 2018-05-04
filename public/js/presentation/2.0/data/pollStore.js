@@ -12,23 +12,42 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     {
       name: 'results',
       callback: onPollResults
+    },
+    {
+      name: 'feedback',
+      callback: onPollFeedback
     }
   ];
   var callbacks = {
     newActive: [],
     change: [],
     results: [],
+    feedback: []
   };
   var totalVotes = 0;
   var votesRaw;
   var pollInfo;
   var pollId = +initPollId;
+  var pollType = 'poll';
   var haveResults = false;
+  var haveFeedback = false;
   var active = false;
+  var feedbackTimeStamps = {
+    all: 0,
+    starred: 0,
+    unread: 0,
+    archived: 0
+  };
   var model = {
     questionText: '',
     optionTexts: [],
-    votes: []
+    votes: [],
+    feedback: {
+      all: [],
+      starred: [],
+      unread: [],
+      archived: []
+    }
   };
 
   /*
@@ -44,8 +63,13 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
 
     getPollInfo(function(err) {
       if(err) return;
+      pollType !== 'poll' && loadInitialFeedback(function() {
+        haveFeedback = true;
+        notifyListeners('feedback');
+      });
       notifyListeners('newActive');
     });
+
     updateResults(function(err) {
       if(err) return;
       haveResults = true;
@@ -78,6 +102,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
       (newPollId === pollId)) return;
 
     haveResults = false;
+    haveFeedback = false;
     active = false;
     havePollInfo = havePollInfo || false;
 
@@ -88,6 +113,10 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     if (!havePollInfo) {
       getPollInfo(function(err) {
         if(err) return;
+        pollType !== 'poll' && loadInitialFeedback(function() {
+          haveFeedback = true;
+          notifyListeners('feedback');
+        });
         notifyListeners('newActive');
       });
     }
@@ -99,6 +128,15 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     }, true);
   }
 
+  function notifyListeners(eventName) {
+    if (!callbacks[eventName]) return;
+    for (var i = 0; i < callbacks[eventName].length; ++i) {
+      callbacks[eventName][i]({
+        name: eventName
+      });
+    }
+  }
+
   // Need to re-initialize store
   function onPollNew(data) {
     console.log('onPollNew', data);
@@ -108,6 +146,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
       newPollId = +data.response.id;
       initializeByPollId(newPollId, true);
       active = pollInfo.isActive || false;
+      pollType = pollInfo.type || 'poll';
     } else {
       active = false;
     }
@@ -137,13 +176,22 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     notifyListeners(data.name);
   }
 
-  function notifyListeners(eventName) {
-    if (!callbacks[eventName]) return;
-    for (var i = 0; i < callbacks[eventName].length; ++i) {
-      callbacks[eventName][i]({
-        name: eventName
-      });
+  function onPollFeedback(data) {
+    console.log('onPollFeedback', data);
+    if (data.response.delta) {
+      parsePartialPollFeedbackInfo(data.response.set);
+    } else {
+      parseFullPollFeedbackInfo(data.response.set);
     }
+    notifyListeners(data.name);
+  }
+
+  function parsePartialPollFeedbackInfo(feedbackDelta) {
+    processFeedback(feedbackDelta);
+  }
+
+  function parseFullPollFeedbackInfo(feedbackData) {
+    // TODO: Support in future
   }
 
   function parsePartialPollResultsInfo(votesDelta) {
@@ -180,6 +228,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   function parseFullPollInfo(data) {
     pollInfo = data;
     active = pollInfo.isActive || false;
+    pollType = pollInfo.type || 'poll';
   }
 
   function isWebEnabled() {
@@ -245,6 +294,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
       }
       pollInfo = response;
       active = pollInfo.isActive || false;
+      pollType = pollInfo.type || 'poll';
       cb(null);
     });
   }
@@ -281,6 +331,48 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
       totalVotes = data.total;
       votesRaw = data.percentages;
       cb(null);
+    });
+  }
+
+  function resetFeedbackTimeStamps() {
+    for(var type in feedbackTimeStamps) {
+      if(!feedbackTimeStamps.hasOwnProperty(type)) continue;
+      feedbackTimeStamps[type] = 0;
+    }
+  }
+
+  function loadInitialFeedback(cb) {
+    var numRequests = 2;
+    var onFeedback = function() {
+      if(--numRequests > 0) return;
+      cb();
+    };
+    getFeedbackFromDB('starred', onFeedback, true);
+    getFeedbackFromDB('all', onFeedback, true);
+  }
+
+  function getFeedbackFromDB(type, cb, reset) {
+    if(reset) {
+      resetFeedbackTimeStamps();
+    }
+    request.get({
+      url: links.feedback,
+      data: {
+        state: type,
+        refDateTime: feedbackTimeStamps[type],
+        id: pollId
+      }
+    }, function(err, data) {
+      model.feedback[type] = [];
+      if(data && data.length) {
+        if(type === 'starred') {
+          feedbackTimeStamps[type] = data[0].starredTimeStamp;
+        } else {
+          feedbackTimeStamps[type] = data[0].receivedTimeStamp;
+        }
+        processFeedback(data, type);
+      }
+      cb();
     });
   }
 
@@ -339,6 +431,14 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     }
   }
 
+  function processFeedback(data, type) {
+    type = type || 'all';
+    for(var i = 0; i < data.length; ++i) {
+      model.feedback[type].push(data[i].message);
+      type === 'all' && model.feedback.unread.push(data[i].message);
+    }
+  }
+
   function getQuestionText() {
     return model.questionText;
   }
@@ -351,12 +451,21 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     return model.votes;
   }
 
+  function getFeedbackForView(type) {
+    type = type || 'all';
+    return model.feedback[type] || [];
+  }
+
   function getPollId() {
     return pollId;
   }
 
   function isActive() {
     return active;
+  }
+
+  function getType() {
+    return pollType;
   }
 
   /*
@@ -374,16 +483,17 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   return {
     init: initializeByAccountName,
     register: register,
-    update: initializeByPollId,
     reset: resetPoll,
     loadNext: loadNext,
     loadPrevious: loadPrevious,
     question: getQuestionText,
     options: getOptions,
     results: getResults,
+    feedback: getFeedbackForView,
     mediumState: isVotingEnabled,
     toggleActive: toggleActive,
     active: isActive,
+    type: getType,
     id: getPollId
   };
 })(jQuery, initPollId, options, presentationPageURLs, EventManager, SecureRequest);
