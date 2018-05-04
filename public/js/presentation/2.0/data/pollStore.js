@@ -342,9 +342,9 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   }
 
   function loadInitialFeedback(cb) {
-    var requests = 2;
+    var numRequests = 2;
     var onFeedback = function() {
-      if(--request > 0) return;
+      if(--numRequests > 0) return;
       cb();
     };
     getFeedbackFromDB('starred', onFeedback, true);
@@ -373,6 +373,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
       } else {
         model.feedback[type] = [];
       }
+      cb();
     });
   }
 

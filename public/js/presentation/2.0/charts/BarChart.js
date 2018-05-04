@@ -104,6 +104,7 @@ var BarChart = (function(hCharts) {
   BarChart.prototype.clear = function() {
     if (this.chart) {
       this.chart.destroy();
+      this.chart = null;
     }
   };
 
