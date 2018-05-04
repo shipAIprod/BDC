@@ -53,11 +53,11 @@ export const addSocialProfileToBody = async (req, res, next) => {
 
     if (user && req.query.type === 'signup') {
       if (user.socialId) {
-        const errorMessage = 'Seems you have Facebook account. Please try to login.';
+        const errorMessage = 'An account for this Facebook user already exists, please sign in.';
         return res.redirect(`/auth/login?error=${errorMessage}`);
       }
       if (user.email) {
-        const errorMessage = 'Email have already registered.';
+        const errorMessage = 'An account with this email already exists, please sign in with your password.';
         return res.redirect(`/auth/login?error=${errorMessage}`);
       }
       return res.redirect('/auth/login');
