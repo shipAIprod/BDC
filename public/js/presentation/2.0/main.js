@@ -33,6 +33,7 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
 
   function onPollNew() {
     $('.presentationchart').hide();
+    updateControlsUI(PollS.type());
     if(PollS.type() === 'poll') {
       FeedbackUI.clear();
     } else if(PollS.type() === 'qa') {
@@ -43,6 +44,11 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
     } else if(PollS.type() === 'wordCloud') {
       Charts.clear();
     }
+  }
+
+  function updateControlsUI(pollType) {
+    $('.presentation-side-body .sidebar-control').hide();
+    $('.presentation-side-body .' + pollType + '-control').show();
   }
 
   function introCountDown() {
