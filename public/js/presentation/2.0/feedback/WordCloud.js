@@ -1,8 +1,9 @@
 WordCloudView = (function() {
   'use strict';
 
-  var fontSize = 3;
+  var weightFactor = 3;
   var gridSize = 25;
+  var feedbackList = []; // TODO: group common words together, assign higher font size
   var containerClass = '.presentationchart--wordcloud';
   var options = {
     list: [],
@@ -55,19 +56,26 @@ WordCloudView = (function() {
 
       return colorClass;
     },
-    weightFactor: fontSize,
+    weightFactor: weightFactor,
     gridSize: gridSize,
     minRotation: 0,
     maxRotation: 0
   };
 
   function calibrateToWindowSize(width, height) {
-    // TODO: Re-calc grid and font size
+    // TODO: Re-calc grid and weight factor based on screen resolution
+  }
+
+  function generateFeedbackList(feedback) {
+    options.list = [];
+    for(var i = 0; i < feedback.length; ++i) {
+      options.list.push([feedback[i], Math.floor(Math.random() * 25) + 1]);
+    }
   }
 
   function initialize(feedback, properties) {
     calibrateToWindowSize(properties.width, properties.height);
-    options.list = feedback;
+    generateFeedbackList(feedback);
     WordCloud([$(containerClass)[0]], options);
   }
 
