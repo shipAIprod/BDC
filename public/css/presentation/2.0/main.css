@@ -3679,183 +3679,183 @@ i {
   border-color: rgba(255, 255, 255, 0.5);
 }
 
-.bluetheme .w0 {
+.bluetheme .c1 {
   color: #04C3F9 !important;
 }
 
-.bluetheme .w1 {
+.bluetheme .c2 {
   color: #04C3F9 !important;
 }
 
-.bluetheme .w2 {
+.bluetheme .c3 {
   color: #00CCFF !important;
 }
 
-.bluetheme .w3 {
+.bluetheme .c4 {
   color: #58DAFF !important;
 }
 
-.bluetheme .w4 {
+.bluetheme .c5 {
   color: #8BE1FF !important;
 }
 
-.bluetheme .w5 {
+.bluetheme .c6old {
   color: #B3ECFD !important;
 }
 
-.bluetheme .w6 {
+.bluetheme .c7old {
   color: #1A93DC !important;
 }
 
-.bluetheme .w7 {
+.bluetheme .c8old {
   color: #AAC8FF !important;
 }
 
-.bluetheme .w8 {
+.bluetheme .c5 {
   color: #516CCA !important;
 }
 
-.bluetheme .w9 {
+.bluetheme .c6 {
   color: #3754B5 !important;
 }
 
-.bluetheme .w10 {
+.bluetheme .c11old {
   color: #3754B5 !important;
 }
 
-.goldtheme .w0 {
+.goldtheme .c1old {
   color: #FCF572 !important;
 }
 
-.goldtheme .w1 {
+.goldtheme .c1old {
   color: #FCF572 !important;
 }
 
-.goldtheme .w2 {
+.goldtheme .c1 {
   color: #FBF024 !important;
 }
 
-.goldtheme .w3 {
+.goldtheme .c2 {
   color: #FCD743 !important;
 }
 
-.goldtheme .w4 {
+.goldtheme .c3old {
   color: #EDBE52 !important;
 }
 
-.goldtheme .w5 {
+.goldtheme .c4 {
   color: #CD8E24 !important;
 }
 
-.goldtheme .w6 {
+.goldtheme .c5 {
   color: #DC8C14 !important;
 }
 
-.goldtheme .w7 {
+.goldtheme .c5old {
   color: #E2780E !important;
 }
 
-.goldtheme .w8 {
+.goldtheme .c6 {
   color: #C2670C !important;
 }
 
-.goldtheme .w9 {
+.goldtheme .c7old {
   color: #A54014 !important;
 }
 
-.goldtheme .w10 {
+.goldtheme .c8old {
   color: #A54014 !important;
 }
 
-.greentheme .w0 {
+.greentheme .c1old {
   color: #00D9A3 !important;
 }
 
-.greentheme .w1 {
+.greentheme .c1old {
   color: #00D9A3 !important;
 }
 
-.greentheme .w2 {
+.greentheme .c1 {
   color: #2EFEB0 !important;
 }
 
-.greentheme .w3 {
+.greentheme .c2old {
   color: #5EFFCB !important;
 }
 
-.greentheme .w4 {
+.greentheme .c2 {
   color: #B3FFE7 !important;
 }
 
-.greentheme .w5 {
+.greentheme .c3 {
   color: #B4FECC !important;
 }
 
-.greentheme .w6 {
+.greentheme .c4 {
   color: #89F8AA !important;
 }
 
-.greentheme .w7 {
+.greentheme .c5 {
   color: #54EB58 !important;
 }
 
-.greentheme .w8 {
+.greentheme .c6 {
   color: #4FD528 !important;
 }
 
-.greentheme .w9 {
+.greentheme .c7old {
   color: #3EA71F !important;
 }
 
-.greentheme .w10 {
+.greentheme .c8old {
   color: #3EA71F !important;
 }
 
-.bwtheme .w0 {
+.bwtheme .c1old {
   color: #777 !important;
 }
 
-.bwtheme .w1 {
+.bwtheme .c1old {
   color: #888 !important;
 }
 
-.bwtheme .w2 {
+.bwtheme .c1 {
   color: #999 !important;
 }
 
-.bwtheme .w3 {
+.bwtheme .c2 {
   color: #AAA !important;
 }
 
-.bwtheme .w4 {
+.bwtheme .c3old {
   color: #BBB !important;
 }
 
-.bwtheme .w5 {
+.bwtheme .c3 {
   color: #CCC !important;
 }
 
-.bwtheme .w6 {
+.bwtheme .c4old {
   color: #666 !important;
 }
 
-.bwtheme .w7 {
+.bwtheme .c4 {
   color: #555 !important;
 }
 
-.bwtheme .w8 {
+.bwtheme .c5 {
   color: #444 !important;
 }
 
-.bwtheme .w9 {
+.bwtheme .c6old {
   color: #333 !important;
 }
 
-.bwtheme .w10 {
+.bwtheme .c6 {
   color: #222 !important;
 }
 
-.bwtheme.darktheme .w6 {
+.bwtheme.darktheme .c4 {
   color: #ccc !important;
 }
 
@@ -3863,7 +3863,7 @@ i {
   color: #ddd !important;
 }
 
-.bwtheme.darktheme .w8 {
+.bwtheme.darktheme .c5 {
   color: #eee !important;
 }
 
@@ -3871,7 +3871,7 @@ i {
   color: #fff !important;
 }
 
-.bwtheme.darktheme .w10 {
+.bwtheme.darktheme .c6 {
   color: #fff !important;
 }
 
