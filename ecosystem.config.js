@@ -37,8 +37,8 @@ module.exports = {
       CRON_AUTH_TOKEN_HASH: '861949948490c938527833bd520fd7ff97cdc2f512b62a24bfefb251d7a2504d',
       STATIC_BASE_PATH: 'https://static.excitem.com',
       UPLOADS_BASE_PATH: 'https://s3.amazonaws.com/ballot-upload/',
-      FACEBOOK_CLIENT_ID: '1424696187676302',
-      FACEBOOK_CLIENT_SECRET: '223c64a8df6c07f73538a581f9eeb9cb',
+      FACEBOOK_CLIENT_ID: '337844709614597',
+      FACEBOOK_CLIENT_SECRET: 'ebd3c834034bdc8a6726a40ca444567f',
       FACEBOOK_CALLBACK_URL: 'https://unlucky-fly-55.localtunnel.me/api/v1/auth/facebook/callback',
     },
     env_staging: {
@@ -61,6 +61,7 @@ module.exports = {
       MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
       CRON_AUTH_TOKEN_HASH: '1bb2b500b7cdab822c4bfb9282099ded5587118df3c6834660d375c547a801f4',
       twitterAuthCallback: 'https://pollqa.excitem.com/confirm?type=twitter',
+      FACEBOOK_CALLBACK_URL: 'https://pollqa.excitem.com/api/v1/auth/facebook/callback',
     },
     env_prod: {
       NODE_ENV: "prod",
@@ -85,6 +86,7 @@ module.exports = {
       supportMail: 'info@excitem.tv',
       MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
       CRON_AUTH_TOKEN_HASH: 'c6f8c17da32d3eff4b076964daed164c6ebef47a3e23c38689878f6a05e596d3'
+      FACEBOOK_CALLBACK_URL: 'https://poll.excitem.com/api/v1/auth/facebook/callback',
     },
     instances: 1,
     exec_mode: "cluster"
