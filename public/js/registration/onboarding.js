@@ -82,8 +82,15 @@ function getPhoneNumbers(areaCode, cb) {
 function initOnboarding() {
   token = localStorage.getItem('token');
   if (!token) {
-    location.href = basePath + 'api/v1/registration/signup';
-    return;
+    token = getParameterByName('token');
+
+    if (token) {
+      token = token.replace('#_', '');
+      localStorage.setItem('token', token);
+    } else {
+      location.href = basePath + 'api/v1/registration/signup';
+      return;
+    }
   }
   getUserByToken(token, function(userData) {
     user = userData;

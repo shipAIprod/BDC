@@ -25,6 +25,82 @@
   display: block;
 }
 
+#phone-list {
+  max-height: 215px;
+  overflow-y: scroll;
+}
+
+.delimitor {
+  font-size: 11px;
+  margin: 0;
+  position: relative;
+  color: rgba(38, 38, 51, 0.4);
+  min-height: 58px;
+  border-left: 1px solid rgba(38, 38, 51, 0.12);
+  margin: 0 10px;
+}
+.delimitor span {
+  margin-left: -8px;
+  padding: 3px 0;
+  background-color: #f1f3f8;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  line-height: 1em;
+}
+
+.delimitor--hor {
+  min-height: inherit;
+  text-align: center;
+  margin: 15px 0;
+  border-left: 0;
+}
+.delimitor--hor span {
+  background-color: #fff;
+  position: relative;
+}
+.delimitor--hor span:before,
+.delimitor--hor span:after {
+  content: "";
+  display: inline-block;
+  width: 25px;
+  height: 1px;
+  background-color: rgba(0, 0, 0, 0.1);
+  margin: 4px;
+}
+
+.btn.btn-facebook,
+.btn.btn-facebook:focus {
+  background-color: #3b5998;
+  color: #fff;
+  max-height: 41px;
+}
+.btn.btn-facebook:hover,
+.btn.btn-facebook:focus:hover {
+  background-color: #4264aa;
+  color: #fff;
+}
+.btn.btn-facebook:hover .icon-facebook,
+.btn.btn-facebook:focus:hover .icon-facebook {
+  color: #4264aa;
+}
+.btn.btn-facebook .icon-facebook,
+.btn.btn-facebook:focus .icon-facebook {
+  width: 18px;
+  height: 18px;
+  line-height: 22px;
+  text-align: right;
+  background-color: #fff;
+  color: #3b5998;
+  display: inline-block;
+  border-radius: 2px;
+  font-size: 1.1em;
+  vertical-align: middle;
+  position: relative;
+  top: -2px;
+  margin-right: 16px;
+  transition: 0.2s all;
+}
 .onboarding .onboarding__foot {
   padding-bottom: 50px;
 }

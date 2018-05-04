@@ -33,7 +33,7 @@ export default function(app) {
         {url: /\/play\//ig, methods: ['GET']},
         {url: /\/questionAnswer\//ig, methods: ['GET']},
         {url: /\/presentation\/(poll|user)/ig, methods: ['GET', 'POST', 'PUT']},
-        {url: /\/auth\/?$/ig, methods: ['POST']},
+        {url: /\/auth\/*/ig, methods: ['POST', 'GET']},
         {url: /^\/static\//ig, methods: ['GET']},
         {url: /\/users\/?$/ig, methods: ['POST']},
         {url: /\/poll\/scheduled\/start/ig, methods: ['POST']},
