@@ -35,6 +35,7 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
       FeedbackUI.clear();
     } else if(PollS.type() === 'qa') {
       // TODO
+      uiNotification.new('Unsupported poll type:', PollS.type());
     } else if(PollS.type() === 'wordCloud') {
       Charts.clear();
     }
