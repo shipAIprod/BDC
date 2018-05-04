@@ -68,7 +68,7 @@ WordCloudView = (function() {
   function initialize(feedback, properties) {
     calibrateToWindowSize(properties.width, properties.height);
     options.list = feedback;
-    WordCloud($(containerClass)[0], options);
+    WordCloud([$(containerClass)[0]], options);
   }
 
   function tearDown() {
