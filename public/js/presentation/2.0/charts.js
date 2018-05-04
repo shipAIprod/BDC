@@ -62,6 +62,10 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
     setupListeners();
   }
 
+  function tearDown() {
+    activeChart.handle.clear();
+  }
+
   function setupCharts() {
     for(var type in chartTypes) {
       if(!chartTypes.hasOwnProperty(type)) continue;
@@ -72,15 +76,16 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
   }
 
   function onPollResults(data) {
-    // Update active chart
+    if(PollS.type() !== 'poll') return;
     activeChart.handle.updateData(PollS.results());
   }
 
   function onPollUpdate(data) {
+    if(PollS.type() !== 'poll') return;
     if(SettingsS.get('showInstructions')) {
       showInstructions();
     } else {
-      createActiveChart();
+      setActiveChart(true);
     }
   }
 
@@ -205,12 +210,14 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
     $('#theme').removeClass('active');
     $('#type').addClass('active');
     $('.chart-theme-tab').hide();
+    $('.list-colordots').hide();
   }
 
   function switchToActiveChart() {
-    $('.presentationchart, .line-votes, .pie-info, .pielegend, .column-votes').hide();
+    $('.line-votes, .pie-info, .pielegend, .column-votes').hide();
     $('.' + chartTypes.instructions.buttonClass).prop('checked', false).checkbox('update');
     $('.chart-theme-tab').show();
+    $('.list-colordots').show();
     $('.' + activeChart.buttonClass).closest('.btn-group').find('.btn').removeClass('active');
     $('.' + activeChart.buttonClass).addClass('active');
 
@@ -235,11 +242,11 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
       var paddingHeight = 58;
 
       if(numOptions < 8) {
-        $('.' + activeChart.containerClass).removeClass('presentation__chart--scrollable');
-        $('.' + activeChart.containerClass).css({'min-height': 'unset'});
+        $('.presentation__chart').removeClass('presentation__chart--scrollable');
+        $('.presentation__chart').css({'min-height': 'unset'});
       } else {
-        $('.' + activeChart.containerClass).addClass('presentation__chart--scrollable');
-        $('.' + activeChart.containerClass).css({'min-height': (optionHeight * numOptions + optionGapHeight * (numOptions - 1) + paddingHeight) + 'px'});
+        $('.presentation__chart').addClass('presentation__chart--scrollable');
+        $('.presentation__chart').css({'min-height': (optionHeight * numOptions + optionGapHeight * (numOptions - 1) + paddingHeight) + 'px'});
       }
     } else if(activeChart.type === 'pie') {
       if(numOptions < 10) {
@@ -248,7 +255,7 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
         $('.pielegend ul').addClass('pie-legend-scrollable');
       }
     } else if(activeChart.type === 'column') {
-      // TODO: This will require horizontal scrolling, but may also need to account for option text length
+      // TODO: This will require horizontal scrolling, may also need to account for option text length
     }
     setTimeout(function() {
       reflow();
@@ -258,6 +265,7 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
   return {
     init: initialize,
     reflow: reflow,
-    initUI: initUI
+    initUI: initUI,
+    clear: tearDown
   };
 })(jQuery, PollStore, PageSettingsStore, ChartCreator, BarChart, PieChart, ColumnChart, InstructionsChart);

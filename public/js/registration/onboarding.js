@@ -25,7 +25,7 @@ function createPhoneNumberList(phoneNumbers) {
         $(event.target).addClass('active');
         selectedPhoneNumber = item;
         updateSelectedPhoneNumber();
-      })
+      });
     })(phoneNumbers[i]);
     $item.appendTo($parent);
   }
@@ -61,15 +61,19 @@ function updateSelectedPhoneNumber() {
   $('#selected-phone-number').text(selectedPhoneNumber.friendlyName);
 }
 
-function getPhoneNumbers(areaCode) {
+function getPhoneNumbers(areaCode, cb) {
   $.ajax({
-    url: basePath + 'api/v1//registration/available-phone-numbers',
-    data: { areaCode: areaCode },
+    url: basePath + 'api/v1/registration/available-phone-numbers',
+    data: {
+      areaCode: areaCode,
+      countryCode: $(".form-int").intlTelInput("getSelectedCountryData").iso2
+    },
     dataType: "json",
     contentType: "application/json; charset=utf-8",
     success: function(data) {
       phoneNumbers = data;
       createPhoneNumberList(phoneNumbers);
+      typeof cb === 'function' && cb();
     },
     type: 'GET'
   });
@@ -78,7 +82,8 @@ function getPhoneNumbers(areaCode) {
 function initOnboarding() {
   token = localStorage.getItem('token');
   if (!token) {
-    return location.href = basePath + 'api/v1/registration/signup';
+    location.href = basePath + 'api/v1/registration/signup';
+    return;
   }
   getUserByToken(token, function(userData) {
     user = userData;
@@ -112,7 +117,18 @@ function createDemoPoll() {
     url: basePath + 'api/v1/poll',
     type: 'POST',
     data: {
-      "question":"Demo Poll: How's your day going?","scheduled":false,"scheduledStart":null,"scheduledStop":null,"options":[{"text":"Getting lots done!"},{"text":"I'm hanging in there"},{"text":"...it's going"}],"textReply":"Thank you for your vote. Powered by swiftpolling.com","sources":{"SMS":true,"WEB":true},"voteLimit":1,"WEB":{"selectedTemplate":"generalActionnews","selectedBackground":"none","widgetVoting":true,"includeStoryLink":false,"includeNextPollLink":false,"storyLinkURL":null,"storyLinkText":null,"storyLinkImage":null,"resultsEnabled":true,"showCorrectOption":false,"nextLinkButtonTitle":null,"nextType":"none","nextPollId":null,"correctOptionId":null,"correctOptionPoints":null,"resultPageText":"Results","onPollClosing":null,"callToActionText":"","callToActionSelectedBackground":"none"},"sideEffects":[],"isActive":true,"type":"poll"
+      "question": "Demo Poll: How's your day going?",
+      "scheduled": false,
+      "scheduledStart": null,
+      "scheduledStop": null,
+      "options": [{ "text": "Getting lots done!" }, { "text": "I'm hanging in there" }, { "text": "...it's going" }],
+      "textReply": "Thank you for your vote. Powered by swiftpolling.com",
+      "sources": { "SMS": true, "WEB": true },
+      "voteLimit": 1,
+      "WEB": { "selectedTemplate": "generalActionnews", "selectedBackground": "none", "widgetVoting": true, "includeStoryLink": false, "includeNextPollLink": false, "storyLinkURL": null, "storyLinkText": null, "storyLinkImage": null, "resultsEnabled": true, "showCorrectOption": false, "nextLinkButtonTitle": null, "nextType": "none", "nextPollId": null, "correctOptionId": null, "correctOptionPoints": null, "resultPageText": "Results", "onPollClosing": null, "callToActionText": "", "callToActionSelectedBackground": "none" },
+      "sideEffects": [],
+      "isActive": true,
+      "type": "poll"
     },
     headers: {
       'Authorization': 'Bearer ' + token
@@ -207,4 +223,11 @@ $('#select-start-date').on('click', function() {
       }
     });
   }
+});
+
+$(".form-int").on("countrychange", function(e, countryData) {
+  getPhoneNumbers(null, function() {
+    selectedPhoneNumber = phoneNumbers[0];
+    updateSelectedPhoneNumber();
+  });
 });

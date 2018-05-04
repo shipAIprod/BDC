@@ -68,6 +68,8 @@ let insertPollDataIntoDDB = ({poll, user}, callback) => {
 };
 
 let clearPriorWebPollEndpointSettings = (playEndpoint, callback) => {
+  // TODO: Deprecated feature, remove or revive
+  return callback(false);
   let params = {
     TableName: "web-poll",
     KeyConditionExpression: "playEndpoint = :playEndpoint",
@@ -378,7 +380,7 @@ let insertData = ({poll, userId, makePollActive, isNew}, callback) => {
       TwitterHashtags.update(poll, makePollActive, cb);
     }
   ], (err, results) => {
-    if(err) return callback(true);
+    if(err) return callback(err);
     putPollDataIntoDDB({poll, userData, makePollActive, isNew}, callback);
   });
 };

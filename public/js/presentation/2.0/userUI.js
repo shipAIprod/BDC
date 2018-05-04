@@ -1,4 +1,4 @@
-var UserUI = (function($, UserS, PollS) {
+var UserUI = (function($, UserS, PollS, uiNotification) {
   'use strict';
 
   function initialize() {
@@ -18,7 +18,7 @@ var UserUI = (function($, UserS, PollS) {
     $('.logo-upload').on('change', function(e) {
       if(!e.target.files.length) return;
       if(UserS.uploading()) {
-        return notifyUser('Logo upload in progress, please wait', {
+        return uiNotification.new('Logo upload in progress, please wait', {
           type: 'warning',
           timeout: true
         });
@@ -30,14 +30,14 @@ var UserUI = (function($, UserS, PollS) {
       }, function(err) {
         if(err) {
           if(err.code && err.code === 'SIZE_LIMIT') {
-            notifyUser('Please ensure your image is under ' + UserS.getUploadFileSizeLimit() + 'MB');
+            uiNotification.new('Please ensure your image is under ' + UserS.getUploadFileSizeLimit() + 'MB');
           } else {
             $('.progress-bar').addClass('progress-bar-failed');
-            notifyUser('Please check your image file type and try again');
+            uiNotification.new('Please check your image file type and try again');
           }
         } else {
           $('.progress-bar').addClass('progress-bar-success');
-          notifyUser('Logo was successfully uploaded', {
+          uiNotification.new('Logo was successfully uploaded', {
             timeout: true,
             type: 'success'
           });
@@ -47,22 +47,6 @@ var UserUI = (function($, UserS, PollS) {
         }
       });
     });
-  }
-
-  function notifyUser(message, options) {
-    options = options || {};
-    var notification = {
-      type: 'error',
-      theme: 'relax',
-      text: message
-    };
-    if(options.timeout) {
-      notification.timeout = 5000;
-    }
-    if(options.type) {
-      notification.type = options.type;
-    }
-    new Noty(notification).show();
   }
 
   function setLogo(logo) {
@@ -116,4 +100,4 @@ var UserUI = (function($, UserS, PollS) {
   return {
     init: initialize
   };
-})(jQuery, UserStore, PollStore);
+})(jQuery, UserStore, PollStore, UiNotification);

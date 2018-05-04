@@ -1,4 +1,4 @@
-var Controller = (function($, UserS, PollS, SettingsS, PollUI, UserUI, Charts, Feedback) {
+var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts, FeedbackUI) {
   'use strict';
 
   function initialize() {
@@ -10,22 +10,45 @@ var Controller = (function($, UserS, PollS, SettingsS, PollUI, UserUI, Charts, F
     introCountDown();
     UserS.init(function(err) {
       if(err) {
-        new Noty({
-          type: 'error',
-          theme: 'relax',
-          text: 'Failed to obtain user information.'
-        }).show();
+        uiNotification.new('Failed to obtain user information.');
       }
       PollS.init(UserS.accountName());
+      PollS.register([
+        {
+          name: 'newActive',
+          callback: onPollNew
+        }
+      ]);
       PollUI.init();
       UserUI.init();
       Charts.init();
-      Feedback.init();
+      FeedbackUI.init();
       SettingsS.init(function() {
         initUI();
         Charts.initUI();
+        FeedbackUI.initUI();
       });
     });
+  }
+
+  function onPollNew() {
+    $('.presentationchart').hide();
+    updateControlsUI(PollS.type());
+    if(PollS.type() === 'poll') {
+      FeedbackUI.clear();
+    } else if(PollS.type() === 'qa') {
+      // TODO: BAL-1412
+      uiNotification.new('Unsupported poll type: ' + PollS.type(), {
+        timeout: true
+      });
+    } else if(PollS.type() === 'wordCloud') {
+      Charts.clear();
+    }
+  }
+
+  function updateControlsUI(pollType) {
+    $('.presentation-side-body .sidebar-control').hide();
+    $('.presentation-side-body .' + pollType + '-control').show();
   }
 
   function introCountDown() {
@@ -35,6 +58,7 @@ var Controller = (function($, UserS, PollS, SettingsS, PollUI, UserUI, Charts, F
       if (count === 0) {
         clearInterval(countdown);
         $('body').removeClass('introvisible');
+        chartReflow();
       }
       count--;
     }, 1000);
@@ -73,7 +97,7 @@ var Controller = (function($, UserS, PollS, SettingsS, PollUI, UserUI, Charts, F
     $('.btn-showintrobox').on('click', function(e) {
       e.preventDefault();
       if($('body').hasClass('introactive')) {
-        $('body').removeClass('introvisible introactive');
+        closeIntroScreen();
       } else {
         $('body').addClass('introactive');
       }
@@ -82,7 +106,7 @@ var Controller = (function($, UserS, PollS, SettingsS, PollUI, UserUI, Charts, F
     //-- Close intro
     $('.btn-closeintro').on('click', function(e) {
       e.preventDefault();
-      $('body').removeClass('introvisible introactive');
+      closeIntroScreen();
     });
 
     //-- FullScreen mode
@@ -101,6 +125,24 @@ var Controller = (function($, UserS, PollS, SettingsS, PollUI, UserUI, Charts, F
       $('body').toggleClass('darktheme');
       SettingsS.set('darkMode', $('body').hasClass('darktheme'));
     });
+
+    $('.btn-hideshowfooter').on('click', function (e) {
+      e.preventDefault();
+      $('body').toggleClass('footerhidden');
+
+      chartReflow();
+    });
+  }
+
+  function closeIntroScreen() {
+    $('body').removeClass('introvisible introactive');
+    chartReflow();
+  }
+
+  function chartReflow() {
+    setTimeout(function(){
+      Charts.reflow();
+    }, 350);
   }
 
   function toggleFullScreen() {
@@ -129,4 +171,4 @@ var Controller = (function($, UserS, PollS, SettingsS, PollUI, UserUI, Charts, F
   }
 
   initialize();
-})(jQuery, UserStore, PollStore, PageSettingsStore, PollUI, UserUI, Charts, Feedback);
+})(jQuery, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts, FeedbackUI);

@@ -40,7 +40,7 @@ export default (poll, optionsToResetVotes, callback) => {
   let informClientsOfResults = () => {
     clients.broadcast('/poll', pollId, 'results', {
       delta: false,
-      set: votePercentages.getPercentList(votePercentages.collectAnswers(paramsSources.Item))
+      set: votePercentages.calcVotePercentages(paramsSources.Item, true)
     });
   };
 

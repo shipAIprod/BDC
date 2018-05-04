@@ -23,7 +23,17 @@ var BarChart = (function(hCharts) {
         'rgba(136,197,48,0.7)',
         'rgba(68,135,235,0.7)',
         'rgba(255,196,37,0.7)',
-        'rgba(211,65,74,0.7)'
+        'rgba(211,65,74,0.7)',
+        'rgba(29,255,29,0.7)',
+        'rgba(251,0,229,0.7)',
+        'rgba(81,183,150,0.7)',
+        'rgba(120,12,237,0.7)',
+        'rgba(255,191,3,0.7)',
+        'rgba(214,29,29,0.7)',
+        'rgba(0,151,45,0.7)',
+        'rgba(25,229,158,0.7)',
+        'rgba(224,74,27,0.7)',
+        'rgba(251,159,55,0.7)'
       ],
       blue: ['rgba(75,139,238,.8)'],
       gold: ['rgba(205,142,36,.8)']
@@ -79,6 +89,9 @@ var BarChart = (function(hCharts) {
   BarChart.prototype.populateCategories = function(options) {
     this.categories = {};
     for (var i = 0; i < options.length; ++i) {
+      if(!isNaN(+options[i])) {
+        options[i] = ' ' + options[i];
+      }
       this.categories[options[i]] = i + 1;
     }
   };
@@ -86,6 +99,13 @@ var BarChart = (function(hCharts) {
   BarChart.prototype.reflow = function() {
     if (!this.chart) return;
     this.chart.reflow();
+  };
+
+  BarChart.prototype.clear = function() {
+    if (this.chart) {
+      this.chart.destroy();
+      this.chart = null;
+    }
   };
 
   BarChart.prototype.create = function(options, results, containerClass, colorScheme) {

@@ -267,8 +267,7 @@ const getAdjacentPollByPollId = (pollId, cb, next = true) => {
       where: {
         id: queryCondition,
         isDeleted: 0,
-        userId,
-        type: 'poll'
+        userId
       },
       order: orderCondition
     })
