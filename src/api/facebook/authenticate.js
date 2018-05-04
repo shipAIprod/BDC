@@ -49,18 +49,18 @@ function checkPermissions(token, callback) {
   request(permissionUrl, (error, response, body) => {
     body = body && JSON.parse(body);
     if (!body || body.error || !body.data || !body.data.length) {
-      typeof callback === 'function' && callback(false);
+      callback(false);
     } else {
       let grantedPermissionCounter = 0;
       body.data.forEach((elm) => {
         if (permissions.indexOf(elm.permission) !== -1 && elm.status === 'granted') {
-          grantedPermissionCounter++
+          grantedPermissionCounter++;
         }
       });
       if (grantedPermissionCounter < permissions.length) {
-        typeof callback === 'function' && callback(false);
+        callback(false);
       } else {
-        typeof callback === 'function' && callback(true);
+        callback(true);
       }
     }
   });
@@ -81,12 +81,13 @@ let confirm = (req, res) => {
         url += '&redirect_uri=' + redirect_uri;
         url += '&client_secret=' + FACEBOOK_APP_SECRET;
         url += '&code=' + code;
-        // url += '&scope=publish_pages,manage_pages,publish_actions,user_events';
+
         request(url, (error, response, body) => {
           let respBody = response && response.body && JSON.parse(response.body);
+          console.log('FB access_token', respBody);
           if (respBody && respBody.error) {
             console.log("respBody.error.message", respBody.error.message);
-          } else if (respBody.access_token){
+          } else if (respBody.access_token) {
             if (respBody.expires_in) {
               now.setSeconds(now.getSeconds() + respBody.expires_in);
             } else {
@@ -102,8 +103,12 @@ let confirm = (req, res) => {
               console.log('error', err);
               res.status(400).end();
             });
+          } else {
+            res.status(400).end();
           }
         });
+      } else {
+        res.status(400).end();
       }
   });
 };

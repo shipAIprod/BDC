@@ -13,7 +13,7 @@ router.put('/reset', authentication.reset);
 router.get('/pages', (req, res) => {
   pages.get(req.user.id, result => {
     res.send(result);
-  })
+  });
 });
 
 router.get('/posts', (req, res) => {
