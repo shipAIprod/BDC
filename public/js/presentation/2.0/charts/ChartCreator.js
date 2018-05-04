@@ -7,7 +7,8 @@ var ChartCreator = (function() {
        obj.prototype._createChart &&
        obj.prototype.populateSeries &&
        obj.prototype.updateColor &&
-       obj.prototype.updateData) {
+       obj.prototype.updateData &&
+       obj.prototype.clear) {
       chartTypes[type] = obj;
     }
     return ChartCreator;

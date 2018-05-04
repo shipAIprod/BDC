@@ -42,7 +42,7 @@ function getList(req, res, selected) {
     if (error) {
       return res.status(404).end();
     }
-    getFeedback.list(+user.id, (err, data) => {
+    getFeedback.list({userId: +user.id}, (err, data) => {
       if (err) {
         return res.status(400).json('error when getting list of feedback');
       }

@@ -62,6 +62,10 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
     setupListeners();
   }
 
+  function tearDown() {
+    activeChart.handle.clear();
+  }
+
   function setupCharts() {
     for(var type in chartTypes) {
       if(!chartTypes.hasOwnProperty(type)) continue;
@@ -77,6 +81,7 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
   }
 
   function onPollUpdate(data) {
+    if(PollS.type() !== 'poll') return;
     if(SettingsS.get('showInstructions')) {
       showInstructions();
     } else {
@@ -260,6 +265,7 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
   return {
     init: initialize,
     reflow: reflow,
-    initUI: initUI
+    initUI: initUI,
+    clear: tearDown
   };
 })(jQuery, PollStore, PageSettingsStore, ChartCreator, BarChart, PieChart, ColumnChart, InstructionsChart);

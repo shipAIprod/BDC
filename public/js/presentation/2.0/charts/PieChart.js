@@ -102,6 +102,12 @@ var PieChart = (function(hCharts) {
     this.chart.reflow();
   };
 
+  PieChart.prototype.clear = function() {
+    if (this.chart) {
+      this.chart.destroy();
+    }
+  };
+
   PieChart.prototype.create = function(options, results, containerClass, colorScheme) {
     this.updateColor(colorScheme, false);
     this.populateSeries(options, results);
