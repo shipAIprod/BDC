@@ -16,6 +16,7 @@ import Customer from '../../controllers/payment/customer';
 import userPhoneNumber from '../../controllers/user/phoneNumber';
 import Stripe from 'stripe';
 import { BadRequestError, HttpError } from '../../lib/errors/http';
+import { createJwtToken } from '../../lib/security';
 
 const maxPasswordCharCount = 8;
 
@@ -88,6 +89,13 @@ export function create(req, res, next) {
     return next(new BadRequestError('Invalid name'));
   }
   registrationData.name = req.body.name;
+
+  /* Check social credentials */
+  const { socialId, provider } = req.body;
+  if (socialId && provider) {
+    registrationData.socialId = socialId;
+    registrationData.provider = provider;
+  }
 
   req.body.accountName = null;
   User.create(registrationData)
@@ -362,3 +370,32 @@ export function getUserTransactions(req, res) {
     }
   });
 }
+
+export const changeAccountEmail = async (req, res) => {
+  const { id: userId } = req.user;
+  const { email } = req.body;
+
+  if (!email) {
+    return res.status(400).json({ err: 'You should specify email.' });
+  }
+
+  let user = await User.findOne({
+    where: { email },
+    raw: true,
+  });
+
+  if (user) {
+    return res.status(400).json({ err: 'User with this email exists. Please try to sign in' });
+  }
+
+  user = await User.findById(userId);
+  if (user) {
+    const updateResult = await User.update(
+      { email },
+      { where: { userId } },
+    );
+    res.json(updateResult);
+  } else {
+    res.status(404).json({ err: 'User not found' });
+  }
+};
