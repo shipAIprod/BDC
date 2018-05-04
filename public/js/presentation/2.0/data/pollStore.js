@@ -186,8 +186,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   }
 
   function parsePartialPollFeedbackInfo(feedbackDelta) {
-    model.feedback.all = model.feedback.all.concat(feedbackDelta);
-    model.feedback.unread = model.feedback.unread.concat(feedbackDelta);
+    processFeedback(feedbackDelta);
   }
 
   function parseFullPollFeedbackInfo(feedbackData) {
@@ -363,15 +362,14 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
         id: pollId
       }
     }, function(err, data) {
+      model.feedback[type] = [];
       if(data && data.length) {
         if(type === 'starred') {
           feedbackTimeStamps[type] = data[0].starredTimeStamp;
         } else {
           feedbackTimeStamps[type] = data[0].receivedTimeStamp;
         }
-        model.feedback[type] = data;
-      } else {
-        model.feedback[type] = [];
+        processFeedback(data, type);
       }
       cb();
     });
@@ -429,6 +427,14 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
       } else {
         model.votes.push(0);
       }
+    }
+  }
+
+  function processFeedback(data, type) {
+    type = type || 'all';
+    for(var i = 0; i < data.length; ++i) {
+      model.feedback[type].push(data[i].message);
+      type === 'all' && model.feedback.unread.push(data[i].message);
     }
   }
 

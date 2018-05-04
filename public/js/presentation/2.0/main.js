@@ -37,7 +37,7 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
       FeedbackUI.clear();
     } else if(PollS.type() === 'qa') {
       // TODO: BAL-1412
-      uiNotification.new('Unsupported poll type:' + PollS.type(), {
+      uiNotification.new('Unsupported poll type: ' + PollS.type(), {
         timeout: true
       });
     } else if(PollS.type() === 'wordCloud') {
