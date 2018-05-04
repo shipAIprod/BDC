@@ -22,6 +22,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     newActive: [],
     change: [],
     results: [],
+    feedback: []
   };
   var totalVotes = 0;
   var votesRaw;
