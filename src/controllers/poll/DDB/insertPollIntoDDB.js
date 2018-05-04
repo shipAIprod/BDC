@@ -68,6 +68,8 @@ let insertPollDataIntoDDB = ({poll, user}, callback) => {
 };
 
 let clearPriorWebPollEndpointSettings = (playEndpoint, callback) => {
+  // TODO: Deprecated feature, remove or revive
+  return callback(false);
   let params = {
     TableName: "web-poll",
     KeyConditionExpression: "playEndpoint = :playEndpoint",
