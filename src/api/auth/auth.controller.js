@@ -51,13 +51,14 @@ export const addSocialProfileToBody = async (req, res, next) => {
       raw: true,
     });
 
+    let errorMessage = '';
     if (user && req.query.type === 'signup') {
       if (user.socialId) {
-        const errorMessage = 'An account for this Facebook user already exists, please sign in.';
+        errorMessage = 'An account for this Facebook user already exists, please sign in.';
         return res.redirect(`/auth/login?error=${errorMessage}`);
       }
       if (user.email) {
-        const errorMessage = 'An account with this email already exists, please sign in with your password.';
+        errorMessage = 'An account with this email already exists, please sign in with your password.';
         return res.redirect(`/auth/login?error=${errorMessage}`);
       }
       return res.redirect('/auth/login');
@@ -68,7 +69,8 @@ export const addSocialProfileToBody = async (req, res, next) => {
         const token = createJwtToken({ id: user.id });
         return res.redirect(`/poll/list?token=${token}`);
       } else {
-        return res.redirect('/auth/login');
+        errorMessage = 'Unable to login, if you do not have an account, please sign up.';
+        return res.redirect(`/auth/login?error=${errorMessage}`);
       }
     }
 

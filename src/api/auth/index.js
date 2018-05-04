@@ -17,8 +17,7 @@ router.get('/facebook', (req, res, next) => {
   })(req, res, next);
 });
 
-router.get('/facebook/callback',
-  (req, res, next) => {
+router.get('/facebook/callback', (req, res, next) => {
     passport.authenticate('facebook', {
       session: false,
       callbackURL: `${process.env.FACEBOOK_CALLBACK_URL}?type=${req.query.type}`,
