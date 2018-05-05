@@ -37,8 +37,8 @@ module.exports = {
       CRON_AUTH_TOKEN_HASH: '861949948490c938527833bd520fd7ff97cdc2f512b62a24bfefb251d7a2504d',
       STATIC_BASE_PATH: 'https://static.excitem.com',
       UPLOADS_BASE_PATH: 'https://s3.amazonaws.com/ballot-upload/',
-      FACEBOOK_CLIENT_ID: '337844709614597',
-      FACEBOOK_CLIENT_SECRET: 'ebd3c834034bdc8a6726a40ca444567f',
+      FACEBOOK_CLIENT_ID: '773563192653801',
+      FACEBOOK_CLIENT_SECRET: '48fc5825ae71d8c7ec765bd36071b46c',
       FACEBOOK_CALLBACK_URL: 'https://unlucky-fly-55.localtunnel.me/api/v1/auth/facebook/callback',
     },
     env_staging: {

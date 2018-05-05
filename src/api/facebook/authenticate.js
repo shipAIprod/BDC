@@ -4,9 +4,6 @@ import MediumToken from '../../models/medium_token';
 
 const facebookMediumId = 1;
 
-const FACEBOOK_APP_ID = '773563192653801';
-const FACEBOOK_APP_SECRET = '48fc5825ae71d8c7ec765bd36071b46c';
-
 const getState = (req, res) => {
   const userId = req.user.id;
 
@@ -31,7 +28,7 @@ const getState = (req, res) => {
 
 function getNewToken(media_token, res) {
   const tmpToken = randtoken.generate(16);
-  let url = `https://www.facebook.com/dialog/oauth?client_id=${FACEBOOK_APP_ID}&state=${tmpToken}`;
+  let url = `https://www.facebook.com/dialog/oauth?client_id=${process.env.FACEBOOK_CLIENT_ID}&state=${tmpToken}`;
   url += '&scope=publish_pages,manage_pages,publish_actions,user_events';
   media_token.updateAttributes({
     secret: tmpToken,
@@ -85,9 +82,9 @@ const confirm = (req, res) => {
       return res.status(400).end();
     }
     let url = 'https://graph.facebook.com/v2.9/oauth/access_token?';
-    url += `client_id=${FACEBOOK_APP_ID}`;
+    url += `client_id=${process.env.FACEBOOK_CLIENT_ID}`;
     url += `&redirect_uri=${redirect_uri}`;
-    url += `&client_secret=${FACEBOOK_APP_SECRET}`;
+    url += `&client_secret=${process.env.FACEBOOK_CLIENT_SECRET}`;
     url += `&code=${code}`;
 
     request(url, (error, response, body) => {
