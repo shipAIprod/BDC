@@ -78,7 +78,7 @@ const confirm = (req, res) => {
   })
   .then((mediumToken) => {
     if (!mediumToken || !mediumToken.secret || mediumToken.secret !== state) {
-      console.log('FB dont have mediumToken', mediumToken);
+      console.log('FB dont have mediumToken or doesnt match secret');
       return res.status(400).end();
     }
     let url = 'https://graph.facebook.com/v2.9/oauth/access_token?';
