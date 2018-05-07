@@ -31,7 +31,35 @@ router.get('/facebook/callback', (req, res, next) => {
   resourceLimitController.insertInitialPlanResponseLimit,
   registrationController.insertUserSettings,
   registrationController.addDefaultView,
-  controller.facebookCallback,
+  controller.socialCallback,
+);
+
+router.get('/google', (req, res, next) => {
+  passport.authenticate('google', {
+    scope: [
+      'https://www.googleapis.com/auth/userinfo.email',
+      'https://www.googleapis.com/auth/userinfo.profile',
+    ],
+    session: false,
+    callbackURL: `${process.env.GOOGLE_CALLBACK_URL}?type=${req.query.type}`,
+  })(req, res, next)
+});
+
+router.get('/google/callback', (req, res, next) => {
+    passport.authenticate('google', {
+      session: false,
+      callbackURL: `${process.env.GOOGLE_CALLBACK_URL}?type=${req.query.type}`,
+    })(req, res, next);
+  },
+  controller.addSocialProfileToBody,
+  userController.create,
+  registrationController.giveInitialAccountName,
+  registrationController.setDefaultTemplates,
+  registrationController.giveInitialPlan,
+  resourceLimitController.insertInitialPlanResponseLimit,
+  registrationController.insertUserSettings,
+  registrationController.addDefaultView,
+  controller.socialCallback,
 );
 
 module.exports = router;

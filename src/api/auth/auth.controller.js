@@ -39,7 +39,8 @@ export function logout(req, res) {
 
 export const addSocialProfileToBody = async (req, res, next) => {
   if (req.user) {
-    const { name, email, id, provider } = req.user;
+    const { name, emails, id, provider } = req.user;
+    const email = emails && emails.length ? emails[0].value : '';
 
     const user = await User.findOne({
       where: {
@@ -54,7 +55,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
     let errorMessage = '';
     if (user && req.query.type === 'signup') {
       if (user.socialId) {
-        errorMessage = 'An account for this Facebook user already exists, please sign in.';
+        errorMessage = 'An account for this user already exists, please sign in.';
         return res.redirect(`/auth/login?error=${errorMessage}`);
       }
       if (user.email) {
@@ -88,10 +89,12 @@ export const addSocialProfileToBody = async (req, res, next) => {
   next();
 };
 
-export const facebookCallback = async (req, res, next) => {
+export const socialCallback = async (req, res, next) => {
   const token = createJwtToken({ id: req.body.userId });
   if (req.body.email.includes('_blank@swift.com')) {
     return res.redirect(`/api/v1/registration/signup-email?token=${token}`);
+  } else if (!req.user.phoneNumber) {
+    return res.redirect(`/api/v1/registration/signup-onboarding?token=${token}`);
   }
 
   return res.redirect(`/poll/list?token=${token}`);
