@@ -18,15 +18,10 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV) {
   }
 
   function appendQuestion(selector, question) {
-    var $question = $('<div class="question"></div>');
-    var $questionContent = $('<div class="question__content"></div>');
-    var $questionText = $('<p></p>');
-    var $timestamp = $('<p class="question__timestamp"></p>');
-    $questionText.text(question.text);
-    $timestamp.text(question.date);
-    $questionContent.append($questionText);
-    $questionContent.append($timestamp);
-    $question.append($questionContent);
+    var $question = $('.templates .question').clone();
+    $question.find('.question__content .question__timestamp').text(question.date);
+    $question.find('.question__content .question__message').text(question.text);
+
     var result = $(selector).append($question);
   }
 
