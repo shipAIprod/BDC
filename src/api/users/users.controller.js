@@ -303,8 +303,11 @@ export const getUserByPollId = (pollId, cb, getUserId = false) => {
         user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
       }
       cb(user);
-    })
-    .catch(err => cb(null));
+    });
+  })
+  .catch((err) => {
+    console.log('getUserByPollId: Failed', err);
+    cb(null);
   });
 };
 
