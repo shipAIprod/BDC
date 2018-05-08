@@ -44,7 +44,7 @@ function getNewToken (media_token, res) {
 }
 
 function checkPermissions(token, callback) {
-  const permissionUrl = 'https://graph.facebook.com/me/permissions?access_token=' + token;
+  const permissionUrl = 'https://graph.facebook.com/v2.9/me/permissions?access_token=' + token;
   const permissions = ['public_profile', 'publish_actions', 'publish_pages', 'manage_pages'];
   request(permissionUrl, (error, response, body) => {
     body = body && JSON.parse(body);
