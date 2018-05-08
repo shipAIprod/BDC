@@ -32,7 +32,7 @@ let getState = (req, res) => {
 function getNewToken (media_token, res) {
   let tmpToken = randtoken.generate(16);
   let url = 'https://www.facebook.com/dialog/oauth?client_id=' + FACEBOOK_APP_ID + '&state=' + tmpToken;
-  url += '&scope=publish_pages,manage_pages,publish_actions,user_events';
+  url += '&scope=publish_pages,manage_pages,publish_actions';
   media_token.updateAttributes({
     secret: tmpToken,
   }).then((resp) => {
@@ -45,7 +45,7 @@ function getNewToken (media_token, res) {
 
 function checkPermissions(token, callback) {
   const permissionUrl = 'https://graph.facebook.com/me/permissions?access_token=' + token;
-  const permissions = ['user_events', 'public_profile', 'publish_actions', 'publish_pages', 'manage_pages'];
+  const permissions = ['public_profile', 'publish_actions', 'publish_pages', 'manage_pages'];
   request(permissionUrl, (error, response, body) => {
     body = body && JSON.parse(body);
     if (!body || body.error || !body.data || !body.data.length) {
@@ -81,7 +81,7 @@ let confirm = (req, res) => {
         url += '&redirect_uri=' + redirect_uri;
         url += '&client_secret=' + FACEBOOK_APP_SECRET;
         url += '&code=' + code;
-        // url += '&scope=publish_pages,manage_pages,publish_actions,user_events';
+        // url += '&scope=publish_pages,manage_pages,publish_actions';
         request(url, (error, response, body) => {
           let respBody = response && response.body && JSON.parse(response.body);
           if (respBody && respBody.error) {
