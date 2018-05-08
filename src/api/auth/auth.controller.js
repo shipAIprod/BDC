@@ -93,8 +93,6 @@ export const socialCallback = async (req, res, next) => {
   const token = createJwtToken({ id: req.body.userId });
   if (req.body.email.includes('_blank@swift.com')) {
     return res.redirect(`/api/v1/registration/signup-email?token=${token}`);
-  } else if (!req.user.phoneNumber) {
-    return res.redirect(`/api/v1/registration/signup-onboarding?token=${token}`);
   }
 
   return res.redirect(`/poll/list?token=${token}`);
