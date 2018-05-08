@@ -177,9 +177,9 @@ const updateUser = (req, res) => {
   }
 };
 
-// Will start to fail after creating 170,586 accounts
+// Will start to fail after creating 150,903 accounts
 const getRandomAccountName = () => {
-  let firstLetterPossibilities = 'abcdefghijklmnopqrstuvwxyz';
+  let firstLetterPossibilities = 'abcdefghjkmnpqrstuvwxyz';
   let name = firstLetterPossibilities.charAt(Math.floor(Math.random() * firstLetterPossibilities.length));
   for(let i = 0; i < 4; ++i) {
     name += Math.ceil(Math.random() * 9);
