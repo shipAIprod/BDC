@@ -17,23 +17,6 @@ router.get('/facebook', (req, res, next) => {
   })(req, res, next);
 });
 
-router.get('/facebook/callback', (req, res, next) => {
-    passport.authenticate('facebook', {
-      session: false,
-      callbackURL: `${process.env.FACEBOOK_CALLBACK_URL}?type=${req.query.type}`,
-    })(req, res, next);
-  },
-  controller.addSocialProfileToBody,
-  userController.create,
-  registrationController.giveInitialAccountName,
-  registrationController.setDefaultTemplates,
-  registrationController.giveInitialPlan,
-  resourceLimitController.insertInitialPlanResponseLimit,
-  registrationController.insertUserSettings,
-  registrationController.addDefaultView,
-  controller.socialCallback,
-);
-
 router.get('/google', (req, res, next) => {
   passport.authenticate('google', {
     scope: [
@@ -42,13 +25,29 @@ router.get('/google', (req, res, next) => {
     ],
     session: false,
     callbackURL: `${process.env.GOOGLE_CALLBACK_URL}?type=${req.query.type}`,
-  })(req, res, next)
+  })(req, res, next);
 });
 
-router.get('/google/callback', (req, res, next) => {
-    passport.authenticate('google', {
+router.get('/:provider/callback',
+  (req, res, next) => {
+    let callbackURL = '';
+    const { provider } = req.params;
+    const { type } = req.query;
+
+    switch (provider) {
+      case 'facebook':
+        callbackURL = `${process.env.FACEBOOK_CALLBACK_URL}?type=${type}`;
+        break;
+      case 'google':
+        callbackURL = `${process.env.GOOGLE_CALLBACK_URL}?type=${type}`;
+        break;
+      default:
+        return res.status(400).send();
+    }
+
+    passport.authenticate(provider, {
+      callbackURL,
       session: false,
-      callbackURL: `${process.env.GOOGLE_CALLBACK_URL}?type=${req.query.type}`,
     })(req, res, next);
   },
   controller.addSocialProfileToBody,

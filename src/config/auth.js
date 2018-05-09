@@ -60,7 +60,7 @@ passport.use(new GoogleStrategy(
   },
   (accessToken, refreshToken, user, cb) => {
     cb(null, user);
-  }
+  },
 ));
 
 export default function(app) {

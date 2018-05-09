@@ -62,17 +62,24 @@ export const addSocialProfileToBody = async (req, res, next) => {
         errorMessage = 'An account with this email already exists, please sign in with your password.';
         return res.redirect(`/auth/login?error=${errorMessage}`);
       }
-      return res.redirect('/auth/login');
+
+      errorMessage = 'Something went wrong';
+      return res.redirect(`/auth/login?error=${errorMessage}`);
     }
 
     if (req.query.type === 'signin') {
       if (user) {
-        const token = createJwtToken({ id: user.id });
-        return res.redirect(`/poll/list?token=${token}`);
-      } else {
-        errorMessage = 'Unable to login, if you do not have an account, please sign up.';
+        if (user.socialId === id) {
+          const token = createJwtToken({ id: user.id });
+          return res.redirect(`/poll/list?token=${token}`);
+        }
+
+        errorMessage = 'You was registered with another social network, please sign in with another social network.';
         return res.redirect(`/auth/login?error=${errorMessage}`);
       }
+
+      errorMessage = 'Unable to login, if you do not have an account, please sign up.';
+      return res.redirect(`/auth/login?error=${errorMessage}`);
     }
 
     if (!user) {
