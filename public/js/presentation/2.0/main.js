@@ -47,7 +47,7 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
   }
 
   function updateControlsUI(pollType) {
-    $('.presentation-side-body .sidebar-control').hide();
+    $('.presentation-side-body .presentation-control').hide();
     $('.presentation-side-body .' + pollType + '-control').show();
   }
 
