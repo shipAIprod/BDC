@@ -7,10 +7,6 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV) {
     setupListeners();
     PollS.register([
       {
-        name: 'newActive',
-        callback: onPollFeedback
-      },
-      {
         name: 'feedback',
         callback: onPollFeedback
       }
