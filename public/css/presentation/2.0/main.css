@@ -2514,7 +2514,7 @@ i {
 .introactive .alert-inactive,
 .introvisible .presentation__chart,
 .introvisible .alert-inactive {
-  display: none;
+  visibility: hidden;
 }
 
 .introvisible .presentation__intro,
