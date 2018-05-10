@@ -38,6 +38,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     unread: 0,
     archived: 0
   };
+  var lastFeedbackDelta = [];
   var model = {
     questionText: '',
     optionTexts: [],
@@ -433,10 +434,16 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
 
   function processFeedback(data, type) {
     type = type || 'all';
+    lastFeedbackDelta = [];
     for(var i = 0; i < data.length; ++i) {
       model.feedback[type].push(data[i].message);
+      lastFeedbackDelta.push(data[i].message);
       type === 'all' && model.feedback.unread.push(data[i].message);
     }
+  }
+
+  function feedbackDelta() {
+    return lastFeedbackDelta;
   }
 
   function getQuestionText() {
@@ -490,6 +497,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     options: getOptions,
     results: getResults,
     feedback: getFeedbackForView,
+    lastReceivedFeedback: feedbackDelta,
     mediumState: isVotingEnabled,
     toggleActive: toggleActive,
     active: isActive,

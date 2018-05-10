@@ -2,10 +2,15 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV) {
   'use strict';
 
   var activeView = '';
+  var newPoll = false;
 
   function initialize() {
     setupListeners();
     PollS.register([
+      {
+        name: 'newActive',
+        callback: onPollNew
+      },
       {
         name: 'feedback',
         callback: onPollFeedback
@@ -34,6 +39,10 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV) {
     init && SettingsS.set('wordCloudTheme', newColorTheme);
   }
 
+  function onPollNew() {
+    newPoll = true;
+  }
+
   function onPollFeedback() {
     activeView = PollS.type();
     initUI();
@@ -41,10 +50,12 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV) {
       // TODO
     } else if(activeView === 'wordCloud') {
       $('.presentationchart--wordcloud').show();
-      WordCloudV.init(PollS.feedback(), {
+      WordCloudV.init(newPoll ? PollS.feedback() : PollS.lastReceivedFeedback(), {
         width: $(window).height(),
-        height: $(window).width()
+        height: $(window).width(),
+        reset: newPoll
       });
+      newPoll = false;
     }
   }
 

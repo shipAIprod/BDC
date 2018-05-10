@@ -3,7 +3,6 @@ WordCloudView = (function() {
 
   var weightFactor = 3;
   var gridSize = 25;
-  var feedbackList = []; // TODO: group common words together, assign higher font size
   var containerClass = '.presentationchart--wordcloud';
   var options = {
     list: [],
@@ -67,14 +66,34 @@ WordCloudView = (function() {
   }
 
   function generateFeedbackList(feedback) {
-    options.list = [];
-    for(var i = 0; i < feedback.length; ++i) {
-      options.list.push([feedback[i], Math.floor(Math.random() * 25) + 1]);
+    var feedbackList = {};
+    var i;
+    for(i = 0; i < feedback.length; ++i) {
+      feedback[i] = feedback[i].toLowerCase().trim();
+      if(!feedbackList[feedback[i]]) {
+        feedbackList[feedback[i]] = 0;
+      }
+      feedbackList[feedback[i]]++;
+    }
+
+    if(!options.list.length) {
+      for(var text in feedbackList) {
+        options.list.push([text, feedbackList[text]]);
+      }
+    } else {
+      for(i = 0; i < options.list.length; ++i) {
+        if(feedbackList[options.list[i][0]]) {
+          options.list[i][1] += feedbackList[options.list[i][0]];
+        }
+      }
     }
   }
 
   function initialize(feedback, properties) {
     calibrateToWindowSize(properties.width, properties.height);
+    if(properties.reset) {
+      options.list = [];
+    }
     generateFeedbackList(feedback);
     WordCloud([$(containerClass)[0]], options);
   }
