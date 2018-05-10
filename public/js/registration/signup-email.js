@@ -29,6 +29,7 @@ function initialize() {
   }
 
   var token = getParameterByName('token');
+  var planId = getParameterByName('planId');
 
   if (token) {
     token = token.replace('#_', '');
@@ -54,7 +55,8 @@ function initialize() {
       contentType: 'application/json; charset=utf-8',
       headers: { Authorization: 'Bearer ' + token },
       success: function () {
-        location.href = '/api/v1/registration/signup-onboarding?token=' + token;
+        var redirectURL = '/api/v1/registration/' + (planId ? 'signup-onboarding?token=' + token : 'signup-payment?token=' + token + '&planId=' + planId);
+        location.href = redirectURL;
       },
       error: function (err) {
         addErrorMessage(err.responseJSON.err);

@@ -10,17 +10,22 @@ const router = express.Router();
 router.post('/', controller.login);
 router.delete('/', controller.logout);
 router.get('/facebook', (req, res, next) => {
+  const { type, planId } = req.query;
+  const callbackURL = `${process.env.FACEBOOK_CALLBACK_URL}?type=${type}${planId ? '&planId=' + planId : ''}`;
   passport.authenticate('facebook', {
+    callbackURL,
     scope: 'email',
     session: false,
-    callbackURL: `${process.env.FACEBOOK_CALLBACK_URL}?type=${req.query.type}`,
   })(req, res, next);
 });
 
-router.get('/facebook/callback', (req, res, next) => {
+router.get('/facebook/callback',
+  (req, res, next) => {
+    const { type, planId } = req.query;
+    const callbackURL = `${process.env.FACEBOOK_CALLBACK_URL}?type=${type}${planId ? '&planId=' + planId : ''}`;
     passport.authenticate('facebook', {
+      callbackURL,
       session: false,
-      callbackURL: `${process.env.FACEBOOK_CALLBACK_URL}?type=${req.query.type}`,
     })(req, res, next);
   },
   controller.addSocialProfileToBody,

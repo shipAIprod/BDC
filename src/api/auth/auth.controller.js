@@ -39,7 +39,8 @@ export function logout(req, res) {
 
 export const addSocialProfileToBody = async (req, res, next) => {
   if (req.user) {
-    const { name, email, id, provider } = req.user;
+    const { name, emails, id, provider } = req.user;
+    const email = emails && emails.length ? emails[0].value : null;
 
     const user = await User.findOne({
       where: {
@@ -90,8 +91,14 @@ export const addSocialProfileToBody = async (req, res, next) => {
 
 export const facebookCallback = async (req, res, next) => {
   const token = createJwtToken({ id: req.body.userId });
+  const { planId } = req.query;
+
   if (req.body.email.includes('_blank@swift.com')) {
-    return res.redirect(`/api/v1/registration/signup-email?token=${token}`);
+    return res.redirect(`/api/v1/registration/signup-email?token=${token}${planId ? `&plandId=${planId}` : ''}`);
+  }
+
+  if (planId) {
+    return res.redirect(`/api/v1/registration/signup-payment?planId=${planId}&token=${token}`);
   }
 
   return res.redirect(`/poll/list?token=${token}`);

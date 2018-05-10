@@ -10,6 +10,12 @@ var currentPage;
 
 function initPayment () {
   selectedPlanId = getQueryParam('planId');
+  token = getQueryParam('token');
+
+  if (token) {
+    localStorage.setItem('token', token);
+  }
+
   token = localStorage.getItem('token');
   if (!token) {
     return location.href = basePath + 'api/v1/registration/signup';

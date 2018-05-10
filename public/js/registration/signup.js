@@ -38,6 +38,11 @@ function initSignUpPage() {
       type: 'POST'
     });
   });
+
+  $('#facebook-btn').on('click', function(e) {
+    e.preventDefault();
+    window.location.href = basePath + 'api/v1/auth/facebook?type=signup' + (selectedPlanId ? '&planId=' + selectedPlanId : '');
+  });
 }
 
 function checValidity() {
