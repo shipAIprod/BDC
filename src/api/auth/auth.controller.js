@@ -74,7 +74,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
           return res.redirect(`/poll/list?token=${token}`);
         }
 
-        errorMessage = 'You was registered with another social network, please sign in with another social network.';
+        errorMessage = 'Your email is already registered with another account. Please sign in with that account.';
         return res.redirect(`/auth/login?error=${errorMessage}`);
       }
 
