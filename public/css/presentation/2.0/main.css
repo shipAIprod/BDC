@@ -3340,6 +3340,7 @@ i {
   top: 0;
   bottom: 0;
   left: 55%;
+  display: none;
 }
 
 .pielegend>div {

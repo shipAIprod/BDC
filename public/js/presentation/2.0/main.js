@@ -32,7 +32,7 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
   }
 
   function onPollNew() {
-    $('.presentationchart').hide();
+    $('.presentationchart, .pielegend, .column-votes').hide();
     updateControlsUI(PollS.type());
     if(PollS.type() === 'poll') {
       FeedbackUI.clear();

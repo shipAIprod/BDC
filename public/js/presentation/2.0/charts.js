@@ -166,7 +166,7 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
 
   function showInstructions(init) {
     init && $('.' + chartTypes.instructions.buttonClass).prop('checked', true).checkbox('update');
-    $('.presentationchart, .line-votes, .pie-info, .pielegend, .column-votes').hide();
+    $('.presentationchart, .pielegend, .column-votes').hide();
     removeColorTab();
     chartTypes.instructions.handle.create(PollS.options(), chartTypes.instructions.containerClass);
     $('.presentation__chart .presentationchart--instructions').show();
@@ -214,7 +214,7 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
   }
 
   function switchToActiveChart() {
-    $('.line-votes, .pie-info, .pielegend, .column-votes').hide();
+    $('.pielegend, .column-votes').hide();
     $('.' + chartTypes.instructions.buttonClass).prop('checked', false).checkbox('update');
     $('.chart-theme-tab').show();
     $('.list-colordots').show();
