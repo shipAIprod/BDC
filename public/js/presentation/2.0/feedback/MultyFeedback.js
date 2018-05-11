@@ -27,8 +27,13 @@ var MultyFeedbacksView = (function () {
     $('.presentation__qasingle').addClass('hide');
   }
 
+  function clear() {
+    $('.presentation__qawall').empty();
+  }
+
   return {
     init: initMultyFeedbacks,
     show: showMulty,
+    clear: clear,
   };
 })();

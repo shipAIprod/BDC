@@ -36,11 +36,10 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
     updateControlsUI(PollS.type());
     if(PollS.type() === 'poll') {
       FeedbackUI.clear();
-    } else if(PollS.type() === 'qa') {
-      // TODO: BAL-1412
-      uiNotification.new('Unsupported poll type: ' + PollS.type(), {
-        timeout: true
-      });
+    } else if (PollS.type() === 'qa') {
+      FeedbackUI.clear();
+      $('#questions-type').removeClass('hidden');
+      $('#question-number').removeClass('hidden');
     } else if(PollS.type() === 'wordCloud') {
       Charts.clear();
     }

@@ -31,8 +31,13 @@ var SingleFeedbackView = (function () {
     $('.presentation__qasingle').removeClass('hide');
   }
 
+  function clear() {
+    $('.presentation__qasingle').empty();
+  }
+
   return {
     init: initSingleFeedbacks,
     show: showSingle,
+    clear: clear,
   };
 })();

@@ -15,6 +15,8 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
 
   function tearDown() {
     WordCloudV.clear();
+    SingleFeedbackView.clear();
+    MultyFeedbacksView.clear();
   }
 
   function initUI() {
