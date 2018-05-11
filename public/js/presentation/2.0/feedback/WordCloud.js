@@ -90,7 +90,7 @@ WordCloudView = (function() {
     } else {
       for (text in feedbackList) {
         if (feedbackList[text] - minOccurences > 0) {
-          options.list.push([text, minFontSize + ((feedbackList[text] - minOccurences) * (maxFontSize - minFontSize + 1) / (maxOccurences - minOccurences))]);
+          options.list.push([text, minFontSize + ((feedbackList[text] - minOccurences) * (maxFontSize - minFontSize) / (maxOccurences - minOccurences))]);
         } else {
           options.list.push([text, minFontSize + 1]);
         }
