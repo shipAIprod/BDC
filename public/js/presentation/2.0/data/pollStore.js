@@ -132,6 +132,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   }
 
   function activateFallBackMode(error) {
+    if(fallBackModeH) return;
     fallBackModeH = setInterval(populateStore, 2500);
   }
 
