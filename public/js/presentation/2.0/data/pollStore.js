@@ -109,6 +109,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   // Need to re-initialize store
   function onPollNew(data) {
     console.log('onPollNew', data);
+    deactivateFallBackMode();
     var newPollId;
     if(data.response) {
       pollInfo = data.response;
@@ -125,6 +126,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
 
   function onPollUpdate(data) {
     console.log('onPollUpdate', data);
+    deactivateFallBackMode();
     if (data.response.delta) {
       parsePartialPollInfo(data.response.set);
     } else {
@@ -136,6 +138,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
 
   function onPollResults(data) {
     console.log('onPollResults', data);
+    deactivateFallBackMode();
     if (data.response.delta) {
       parsePartialPollResultsInfo(data.response.set);
     } else {
@@ -331,7 +334,6 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   }
 
   function updateVotesModel() {
-    deactivateFallBackMode();
     if (!votesRaw) return;
     var optionData = [];
     if (pollInfo && pollInfo.poll_questions && pollInfo.poll_questions.length) {
