@@ -59,6 +59,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
       !pollId ||
       !accountName) return;
 
+    pollEventsManager.on('error', activateFallBackMode);
     pollEventsManager.addFilters([accountName, pollId]);
     pollEventsManager.listen(supportedEvents);
 
@@ -136,6 +137,10 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
         name: eventName
       });
     }
+  }
+
+  function activateFallBackMode(error) {
+    console.log('activateFallBackMode', error);
   }
 
   // Need to re-initialize store
