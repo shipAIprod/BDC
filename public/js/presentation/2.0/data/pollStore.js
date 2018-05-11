@@ -25,6 +25,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   var pollId = +initPollId;
   var haveResults = false;
   var active = false;
+  var fallBackModeH = null;
   var model = {
     questionText: '',
     optionTexts: [],
@@ -43,15 +44,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     pollEventsManager.addFilters([accountName, pollId]);
     pollEventsManager.listen(supportedEvents);
 
-    getPollInfo(function(err) {
-      if(err) return;
-      notifyListeners('newActive');
-    });
-    updateResults(function(err) {
-      if(err) return;
-      haveResults = true;
-      notifyListeners('results');
-    }, true);
+    populateStore();
 
     // Whenever we get events, we update models
     register([{
@@ -86,6 +79,10 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     pollId = newPollId;
     pollEventsManager.addFilters([pollId]);
 
+    populateStore(havePollInfo);
+  }
+
+  function populateStore(havePollInfo) {
     if (!havePollInfo) {
       getPollInfo(function(err) {
         if(err) return;
@@ -101,7 +98,12 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   }
 
   function activateFallBackMode(error) {
-    console.log('activateFallBackMode', error);
+    fallBackModeH = setInterval(populateStore, 2500);
+  }
+
+  function deactivateFallBackMode() {
+    fallBackModeH && clearInterval(fallBackModeH);
+    fallBackModeH = null;
   }
 
   // Need to re-initialize store
@@ -329,6 +331,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   }
 
   function updateVotesModel() {
+    deactivateFallBackMode();
     if (!votesRaw) return;
     var optionData = [];
     if (pollInfo && pollInfo.poll_questions && pollInfo.poll_questions.length) {
