@@ -184,6 +184,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
 
   function onPollFeedback(data) {
     console.log('onPollFeedback', data);
+    deactivateFallBackMode();
     if (data.response.delta) {
       parsePartialPollFeedbackInfo(data.response.set);
     } else {
