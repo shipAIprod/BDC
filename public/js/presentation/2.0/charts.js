@@ -195,7 +195,13 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
       }
     }
     var color = (activeChart.type === 'pie') ? 'default' : selectedColor;
-    activeChart.handle.create(options, results, activeChart.containerClass, color);
+    activeChart.handle.create({
+      options: options,
+      results: results,
+      containerClass: activeChart.containerClass,
+      colorScheme: color,
+      animate: PollS.mode()
+    });
     adjustChartHeight(options.length);
   }
 
