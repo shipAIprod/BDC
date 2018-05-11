@@ -55,10 +55,6 @@ WordCloudView = (function() {
     // TODO: Re-calc grid and weight factor based on screen resolution
   }
 
-  function getFontSize() {
-    //
-  }
-
   function generateFeedbackList(feedback) {
     var i;
     var text;
