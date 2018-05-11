@@ -33,6 +33,9 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
 
   function onPollNew() {
     $('.presentationchart, .pielegend, .column-votes').hide();
+    $('.presentation__chart').removeClass('presentation__chart--scrollable');
+    $('.presentation__chart').css({'min-height': 'unset'});
+
     updateControlsUI(PollS.type());
     if(PollS.type() === 'poll') {
       FeedbackUI.clear();
