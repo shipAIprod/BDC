@@ -482,6 +482,14 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     return pollType;
   }
 
+  function getMode() {
+    var mode = 'realtime';
+    if(fallBackModeH) {
+      mode = 'polling';
+    }
+    return mode;
+  }
+
   /*
    * DbC
    * eventCallbacks:
@@ -509,6 +517,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     toggleActive: toggleActive,
     active: isActive,
     type: getType,
-    id: getPollId
+    id: getPollId,
+    mode: getMode
   };
 })(jQuery, initPollId, options, presentationPageURLs, EventManager, SecureRequest);
