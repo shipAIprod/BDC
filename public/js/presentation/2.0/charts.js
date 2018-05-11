@@ -168,7 +168,10 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
     init && $('.' + chartTypes.instructions.buttonClass).prop('checked', true).checkbox('update');
     $('.presentationchart, .pielegend, .column-votes').hide();
     removeColorTab();
-    chartTypes.instructions.handle.create(PollS.options(), chartTypes.instructions.containerClass);
+    chartTypes.instructions.handle.create({
+      options: PollS.options(),
+      containerClass: chartTypes.instructions.containerClass
+    });
     $('.presentation__chart .presentationchart--instructions').show();
     !init && SettingsS.set('showInstructions', true);
   }
