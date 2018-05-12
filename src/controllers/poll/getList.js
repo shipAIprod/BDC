@@ -23,7 +23,8 @@ export function getPaginatedList(options, scsClb, errClb) {
   Poll.findAll({
       where: { userId, isDeleted: false },
       order: [
-        ['id', 'DESC']
+        ['position', 'ASC'],
+        ['id', 'DESC'],
       ],
       limit,
       offset: offset * limit,
@@ -135,6 +136,7 @@ export function getMinimalPollList(userId, scsClb, errClb) {
   Poll.findAll({
       where: { userId, isDeleted: false },
       order: [
+        ['position', 'ASC'],
         ['id', 'DESC']
       ],
       include: [

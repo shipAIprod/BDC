@@ -61,7 +61,10 @@ const getPollList = (req, res) => {
 const getMinimalPollList = (req, res) => {
 
   Poll.findAll({where: {userId: req.user.id, isDeleted: false},
-    order: [['id', 'DESC']],
+    order: [
+      ['position', 'ASC'],
+      ['id', 'DESC']
+    ],
     include: [
       {model: PollQuestion},
     ],

@@ -16,7 +16,10 @@ let getPollTotalCount = (req, res) => {
       model: PollSetting,
       where: pollSettingsWhere
   }],
-    order: [['id', 'DESC']],
+    order: [
+      ['position', 'ASC'],
+      ['id', 'DESC']
+    ],
   }).then(count => {
     res.status(200).json({count: count});
   });
