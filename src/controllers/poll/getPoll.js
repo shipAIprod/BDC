@@ -257,23 +257,24 @@ const getAdjacentPollByPollId = (pollId, cb, next = true) => {
     }
 
     let queryCondition = {
-      $gt: poll.position
+      $lt: poll.position
     };
     let orderCondition = [
-      ['position', 'ASC']
+      ['position', 'DESC']
     ];
 
     if(!next) {
       queryCondition = {
-        $lt: poll.position
+        $gt: poll.position
       };
-      orderCondition[0][1] = 'DESC';
+      orderCondition[0][1] = 'ASC';
     }
+
     Poll.findOne({
       where: {
         position: queryCondition,
         isDeleted: 0,
-        userId
+        userId: poll.userId
       },
       order: orderCondition
     })
