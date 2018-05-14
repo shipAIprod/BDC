@@ -6,20 +6,21 @@ import Plan from '../../models/plan';
 import VotePercentages from './votePercentages';
 
 const getPollList = (req, res) => {
-  if(req.query.minimal) {
+  if (req.query.minimal) {
     return getMinimalPollList(req, res);
   }
   Plan.findAll({}).then(plans => {
-
     let obj = {};
     plans.forEach((plan) => {
       obj[plan.id] = plan.name;
     });
     console.log('obj', obj);
     User.findAll({
-      order: [['id', 'DESC']],
+      order: [
+        ['id', 'DESC']
+      ],
       include: [
-        {model: Poll, include: {model: PollQuestion, include: PollOption}}
+        { model: Poll, include: { model: PollQuestion, include: PollOption } }
       ]
     }).then(users => {
       let userCounter = 0;
@@ -51,30 +52,32 @@ const getPollList = (req, res) => {
           res.send(users);
         }
       });
-
     });
   });
-
-
 };
 
 const getMinimalPollList = (req, res) => {
 
-  Poll.findAll({where: {userId: req.user.id, isDeleted: false},
+  Poll.findAll({
+    where: {
+      userId: req.user.id,
+      isDeleted: false
+    },
     order: [
-      ['position', 'ASC'],
-      ['id', 'DESC']
+      ['position', 'ASC']
     ],
     include: [
-      {model: PollQuestion},
+      {
+        model: PollQuestion
+      },
     ],
   })
-      .then(polls => {
-        res.send(polls);
-      })
-      .catch(err => {
-        res.status(500).end();
-      });
+  .then(polls => {
+    res.send(polls);
+  })
+  .catch(err => {
+    res.status(500).end();
+  });
 };
 
 export default getPollList;

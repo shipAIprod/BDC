@@ -8,7 +8,7 @@ module.exports = {
       {
         type: Sequelize.INTEGER,
         allowNull: false,
-        defaultValue: 2147483647,
+        defaultValue: 1
       }
     );
   },

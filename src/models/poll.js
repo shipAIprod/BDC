@@ -11,7 +11,7 @@ let Poll = database.define('poll', {
   position: {
     type: Sequelize.INTEGER,
     allowNull: false,
-    defaultValue: 2147483647,
+    defaultValue: 1
   },
 });
 

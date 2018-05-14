@@ -11,14 +11,17 @@ let getPollTotalCount = (req, res) => {
       }
     }
   }
-  Poll.count({where: {userId: req.user.id, isDeleted: false},
+  Poll.count({
+    where: {
+      userId: req.user.id,
+      isDeleted: false
+    },
     include: [{
       model: PollSetting,
       where: pollSettingsWhere
-  }],
+    }],
     order: [
-      ['position', 'ASC'],
-      ['id', 'DESC']
+      ['position', 'ASC']
     ],
   }).then(count => {
     res.status(200).json({count: count});
