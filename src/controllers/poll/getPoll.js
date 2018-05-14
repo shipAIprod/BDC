@@ -254,7 +254,7 @@ const getAdjacentPollByPollId = (pollId, cb, next = true) => {
       $gt: pollId
     };
     let orderCondition = [
-      ['id', 'ASC']
+      ['position', 'ASC']
     ];
 
     if(!next) {
