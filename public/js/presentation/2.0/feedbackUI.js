@@ -3,6 +3,7 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
 
   var activeView = '';
   var newPoll = false;
+  var isMulty = true;
 
   function initialize() {
     setupListeners();
@@ -28,7 +29,7 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     if(activeView === 'qa') {
       SingleFeedbackView.init(PollS.feedback());
       MultyFeedbacksView.init(PollS.feedback());
-      MultyFeedbacksView.show();
+      isMulty ? MultyFeedbacksView.show() : SingleFeedbackView.show();
     } else if(activeView === 'wordCloud') {
       switchColor(SettingsS.get('wordCloudTheme'), true);
     }
@@ -51,8 +52,10 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     activeView = PollS.type();
     initUI();
     if(activeView === 'qa') {
-      MultyFeedbacksView.init(PollS.feedback());
-      SingleFeedbackView.init(PollS.feedback());
+      var feedbacks = newPoll ? PollS.fullFeedback() : PollS.lastFullReceivedFeedback();
+      $('.presentation__chart').addClass('hidden');
+      MultyFeedbacksView.init(feedbacks);
+      SingleFeedbackView.init(feedbacks);
     } else if(activeView === 'wordCloud') {
       $('.presentationchart--wordcloud').show();
       WordCloudV.init(newPoll ? PollS.feedback() : PollS.lastReceivedFeedback(), {
@@ -60,8 +63,8 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
         height: $(window).width(),
         reset: newPoll
       });
-      newPoll = false;
     }
+    newPoll = false;
   }
 
   function setupListeners() {
@@ -89,12 +92,14 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
       console.log('Single clicked');
       e.preventDefault();
       SingleFeedbackView.show();
+      isMulty = false;
     });
 
     $('.btn-wall').on('click', function(e) {
       console.log('Multy clicked');
       e.preventDefault();
       MultyFeedbacksView.show();
+      isMulty = true;
     });
 
     $(window).resize(onPollFeedback);

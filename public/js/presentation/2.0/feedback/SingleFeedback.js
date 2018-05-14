@@ -1,8 +1,8 @@
 var SingleFeedbackView = (function () {
-  function appendQuestion(selector, question) {
+  function appendQuestion(selector, question) { // question is a string not object
     var $question = $('.templates .question').clone();
-    $question.find('.question__content .question__timestamp').text(question.date);
-    $question.find('.question__content .question__message').text(question.text);
+    $question.find('.question__timestamp').text(new Date(question.receivedTimeStamp).toLocaleString());
+    $question.find('.question__message').text(question.message);
 
     $(selector).append($question);
   }

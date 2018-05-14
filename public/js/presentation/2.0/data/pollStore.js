@@ -39,6 +39,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     archived: 0
   };
   var lastFeedbackDelta = [];
+  var lastFullFeedback = [];
   var fallBackModeH = null;
   var model = {
     questionText: '',
@@ -48,8 +49,14 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
       all: [],
       starred: [],
       unread: [],
-      archived: []
-    }
+      archived: [],
+    },
+    fullFeedback: {
+      all: [],
+      starred: [],
+      unread: [],
+      archived: [],
+    },
   };
 
   /*
@@ -372,6 +379,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
       }
     }, function(err, data) {
       model.feedback[type] = [];
+      model.fullFeedback[type] = [];
       if(data && data.length) {
         if(type === 'starred') {
           feedbackTimeStamps[type] = data[0].starredTimeStamp;
@@ -442,15 +450,22 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   function processFeedback(data, type) {
     type = type || 'all';
     lastFeedbackDelta = [];
+    lastFullFeedback = [];
     for(var i = 0; i < data.length; ++i) {
       model.feedback[type].push(data[i].message);
+      model.fullFeedback[type].push(data[i]);
       lastFeedbackDelta.push(data[i].message);
+      lastFullFeedback.push(data[i]);
       type === 'all' && model.feedback.unread.push(data[i].message);
     }
   }
 
   function feedbackDelta() {
     return lastFeedbackDelta;
+  }
+
+  function lastFullFeedbackDelta() {
+    return lastFullFeedback;
   }
 
   function getQuestionText() {
@@ -468,6 +483,11 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   function getFeedbackForView(type) {
     type = type || 'all';
     return model.feedback[type] || [];
+  }
+
+  function getFullFeedbackForView(type) {
+    type = type || 'all';
+    return model.fullFeedback[type] || [];
   }
 
   function getPollId() {
@@ -512,7 +532,9 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     options: getOptions,
     results: getResults,
     feedback: getFeedbackForView,
+    fullFeedback: getFullFeedbackForView,
     lastReceivedFeedback: feedbackDelta,
+    lastFullReceivedFeedback: lastFullFeedbackDelta,
     mediumState: isVotingEnabled,
     toggleActive: toggleActive,
     active: isActive,
