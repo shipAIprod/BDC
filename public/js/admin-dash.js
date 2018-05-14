@@ -57,6 +57,7 @@ var collectNewData = function () {
     newName: $('#acc-name').val().trim(),
     newLogo: $('#new-logo').val().trim(),
     newResponses: $('#responses').val().trim(),
+    newCountryCode: $('#new-countryCode').val().trim(),
     newNumber: $('#new-number').val().trim(),
     phoneSID: $('#phonesid').val().trim(),
     newActivateDate: newActivateDate,
@@ -175,6 +176,7 @@ const fillUserData = function (userData) {
   var expireDate = new Date(new Date (userData.userSettings.activatingDate).getTime() + 30 * 24 * 60 * 60 * 1000).toUTCString();
   $('.current-email').text(userData.user.email);
   $('.current-name').text(userData.user.accountName);
+  $('.current-country-code').text(userData.user.countryCode);
   $('.current-phone-number').text(userData.user.phoneNumber);
   $('.current-plan').text("ID: " + userData.user.plan.id + ", Price: $" + userData.user.plan.price + ", Name: " + userData.user.plan.name);
   $('.current-responses').text("Plan Limit: " + userData.responses.userResponses.planLimit + ", Available: " + (Number(userData.responses.userResponses.planLimit) - Number(userData.responses.userResponses.responseCount)) + ", Spent: " + userData.responses.userResponses.responseCount);

@@ -1,13 +1,15 @@
-export function normalizeUserData(user) {
-  const userData = user.dataValues;
-  delete userData.password;
-  delete userData.salt;
-  delete userData.date_created;
-  delete userData.date_updated;
-  delete userData.planId;
-  delete userData.active;
-  delete userData.email;
-  delete userData.externalToken;
-  delete userData.name;
-  return userData;
+export function censorUserData(user, relaxed) {
+  delete user.password;
+  delete user.salt;
+  delete user.date_updated;
+  delete user.active;
+  delete user.externalToken;
+  if(!relaxed) {
+    delete user.planId;
+    delete user.email;
+    delete user.name;
+    delete user.date_created;
+  }
+
+  return user;
 }

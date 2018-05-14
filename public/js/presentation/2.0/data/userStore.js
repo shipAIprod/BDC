@@ -2,6 +2,7 @@ var UserStore = (function($, links, request, assetsBase) {
   'use strict';
   var logo = '';
   var phoneNumber = '';
+  var formattedPhoneNumber = '';
   var accountName = '';
   var ready;
   var sizeLimit = 5;
@@ -17,6 +18,7 @@ var UserStore = (function($, links, request, assetsBase) {
       } else {
         ready = true;
         phoneNumber = data.phoneNumber;
+        formattedPhoneNumber = data.formattedPhoneNumber;
         accountName = data.accountName;
         logo = data.logo || '';
       }
@@ -30,6 +32,10 @@ var UserStore = (function($, links, request, assetsBase) {
 
   function getPhoneNumber() {
     return phoneNumber;
+  }
+
+  function getFormattedPhoneNumber() {
+    return formattedPhoneNumber;
   }
 
   function getLogo() {
@@ -84,6 +90,7 @@ var UserStore = (function($, links, request, assetsBase) {
     init: initialize,
     accountName: getAccountName,
     phoneNumber: getPhoneNumber,
+    formattedPhoneNumber: getFormattedPhoneNumber,
     logo: getLogo,
     newLogo: uploadLogo,
     getUploadFileSizeLimit: getUploadFileSizeLimit,

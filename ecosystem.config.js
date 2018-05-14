@@ -36,7 +36,10 @@ module.exports = {
       MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
       CRON_AUTH_TOKEN_HASH: '861949948490c938527833bd520fd7ff97cdc2f512b62a24bfefb251d7a2504d',
       STATIC_BASE_PATH: 'https://static.excitem.com',
-      UPLOADS_BASE_PATH: 'https://s3.amazonaws.com/ballot-upload/'
+      UPLOADS_BASE_PATH: 'https://s3.amazonaws.com/ballot-upload/',
+      FACEBOOK_CLIENT_ID: '773563192653801',
+      FACEBOOK_CLIENT_SECRET: '48fc5825ae71d8c7ec765bd36071b46c',
+      FACEBOOK_CALLBACK_URL: 'https://unlucky-fly-55.localtunnel.me/api/v1/auth/facebook/callback',
     },
     env_staging: {
       NODE_ENV: "staging",
@@ -44,6 +47,7 @@ module.exports = {
       SERVER_ORIGIN: 'https://pollqa.excitem.com',
       CACHE_URL: 'ballot-staging.vfn5vb.0001.use2.cache.amazonaws.com',
       CACHE_PORT: 6379,
+      DAX_URL: 'ballot-staging.vfn5vb.clustercfg.dax.use2.cache.amazonaws.com:8111',
       AWS_API_GW_CTRL_API_URL: 'https://voteqa.excitem.com',
       AUTH_API_URL: 'https://authqa.excitem.com',
       SERVERLESS_REGION: 'us-east-2',
@@ -57,6 +61,7 @@ module.exports = {
       MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
       CRON_AUTH_TOKEN_HASH: '1bb2b500b7cdab822c4bfb9282099ded5587118df3c6834660d375c547a801f4',
       twitterAuthCallback: 'https://pollqa.excitem.com/confirm?type=twitter',
+      FACEBOOK_CALLBACK_URL: 'https://pollqa.excitem.com/s/api/v1/auth/facebook/callback',
     },
     env_prod: {
       NODE_ENV: "prod",
@@ -80,7 +85,8 @@ module.exports = {
       stripeSecretKey: 'sk_live_X59H7debpkc21anAVQqmQ7Zy',
       supportMail: 'info@excitem.tv',
       MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
-      CRON_AUTH_TOKEN_HASH: 'c6f8c17da32d3eff4b076964daed164c6ebef47a3e23c38689878f6a05e596d3'
+      CRON_AUTH_TOKEN_HASH: 'c6f8c17da32d3eff4b076964daed164c6ebef47a3e23c38689878f6a05e596d3',
+      FACEBOOK_CALLBACK_URL: 'https://poll.excitem.com/s/api/v1/auth/facebook/callback',
     },
     instances: 1,
     exec_mode: "cluster"

@@ -15,7 +15,7 @@ function getPageByAccountName(accountName, res) {
       }
       res.render('questionAndAnswer', {
         pollInfo: JSON.stringify(poll),
-        user: JSON.stringify(UserHelper.normalizeUserData(user)),
+        user: JSON.stringify(UserHelper.censorUserData(user)),
         basePath: process.env.API_ROOT
       });
     });

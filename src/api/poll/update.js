@@ -31,6 +31,25 @@ const stop = (req, res) => {
   });
 };
 
+const updatePollPosition = (req, res) => {
+  const { pollId, oldPosition, newPosition } = req.body;
+  if(typeof pollId !== 'number' ||
+     typeof oldPosition !== 'number' ||
+     typeof newPosition !== 'number') {
+    return res.status(400).end();
+  }
+
+  update.pollPosition({
+    userId: req.user.id,
+    pollId,
+    oldPosition,
+    newPosition
+  }, (err) => {
+    err && console.log('Failed to update poll position', err);
+    res.status(err ? 400 : 200).end();
+  });
+};
+
 const stopUsingLink = (req, res) => {
   if(!req.body.pollId || !req.body.hash) {
     return res.status(400).end();
@@ -69,7 +88,13 @@ const remove = (req, res) => {
         if(err) {
           return res.status(400).json({ error: 'data was not removed from DDB'});
         }
-        res.send();
+        update.pollPositionsOnPollDeletion(pollId, req.user.id, (err) => {
+          if(err) {
+            return res.status(400).end({ error: 'Failed to re-order polls'});
+          }
+          res.send();
+        });
+
       });
     }, error => res.status(400).json({ error}));
 };
@@ -229,6 +254,7 @@ function returnActivationResult(req, res) {
 
 export default {
   stop,
+  position: updatePollPosition,
   stopUsingLink,
   remove,
   activate: function() {

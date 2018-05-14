@@ -1,6 +1,7 @@
 import { UniqueConstraintError } from 'sequelize/lib/errors';
 import User from './user.model';
 import Poll from '../../models/poll';
+import UserTour from '../../models/user_tour';
 import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
 import UserWidget from '../../models/user_widget';
@@ -11,9 +12,12 @@ import GroupAsset from '../../models/group_asset';
 import UserGroup from '../../models/user_group';
 import Group from '../../models/group';
 import Plan from '../../models/plan';
+import * as UserHelper from '../../helpers/user';
 import Customer from '../../controllers/payment/customer';
+import userPhoneNumber from '../../controllers/user/phoneNumber';
 import Stripe from 'stripe';
 import { BadRequestError, HttpError } from '../../lib/errors/http';
+import { createJwtToken } from '../../lib/security';
 
 const maxPasswordCharCount = 8;
 
@@ -31,7 +35,7 @@ export function me(req, res) {
   });
 }
 
-export function userInfo(userId, cb) {
+export function userInfo(userId, cb, slim = true) {
   User.findOne({
       where: {
         id: userId,
@@ -41,7 +45,16 @@ export function userInfo(userId, cb) {
         Group
       ],
     })
-    .then(user => cb(null, user))
+    .then((user) => {
+      if(user) {
+        UserHelper.censorUserData(user.dataValues, true);
+        user.dataValues.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+        if(slim) {
+          user = user.dataValues;
+        }
+      }
+      cb(null, user);
+    })
     .catch(err => cb(err));
 }
 
@@ -78,6 +91,13 @@ export function create(req, res, next) {
   }
   registrationData.name = req.body.name;
 
+  /* Check social credentials */
+  const { socialId, provider } = req.body;
+  if (socialId && provider) {
+    registrationData.socialId = socialId;
+    registrationData.provider = provider;
+  }
+
   req.body.accountName = null;
   User.create(registrationData)
     .then((user) => {
@@ -101,6 +121,44 @@ export function create(req, res, next) {
         next(err);
       }
     });
+}
+
+export function getUserTour(req, res) {
+  UserTour.findOne({
+    where: {
+      userId: req.user.id
+    }
+  })
+  .then((tour) => {
+    res[tour ? 'json' : 'status'](tour ? tour : 404).end();
+  })
+  .catch((err) => {
+    res.status(500).end();
+  });
+}
+
+export function saveUserTour(req, res) {
+  if(typeof req.body.tour !== 'string' ||
+     req.body.tour.length > 300) return res.status(400).end();
+
+  try {
+    const tourData = JSON.parse(req.body.tour);
+  } catch(e) {
+    console.log('Failed to save tour data: Corrupted JSON');
+    return res.status(400).end();
+  }
+
+  UserTour.upsert({
+    userId: req.user.id,
+    tour: req.body.tour,
+  })
+  .then(() => {
+    res.status(200).end();
+  })
+  .catch((err) => {
+    console.log('Failed to save user tour:', err);
+    res.status(500).end();
+  });
 }
 
 export function getUserTemplates(req, res) {
@@ -253,12 +311,18 @@ export function isFreeAccount(req, res) {
 
 export function getUserByAccountName(accountName, cb) {
   User.findOne({ where: { accountName } })
-    .then(user => cb(null, user))
+    .then((user) => {
+      if(user) {
+        user = user.dataValues;
+        user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+      }
+      cb(null, user);
+    })
     .catch(error => cb(error));
 }
 
 export const getUserByPollId = (pollId, cb, getUserId = false) => {
-  const attributes = ['accountName', 'phoneNumber', 'logo'];
+  const attributes = ['accountName', 'phoneNumber', 'countryCode', 'logo'];
   getUserId && attributes.push('userId');
   Poll.findOne({
     where: {
@@ -272,7 +336,17 @@ export const getUserByPollId = (pollId, cb, getUserId = false) => {
       },
       attributes
     })
-    .then(user => cb(user));
+    .then((user) => {
+      if(user) {
+        user = user.dataValues;
+        user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+      }
+      cb(user);
+    });
+  })
+  .catch((err) => {
+    console.log('getUserByPollId: Failed', err);
+    cb(null);
   });
 };
 
@@ -281,9 +355,15 @@ export const getBasicUserInfoByUserId = (userId, cb) => {
     where: {
       userId
     },
-    attributes: ['accountName', 'phoneNumber', 'logo']
+    attributes: ['accountName', 'phoneNumber', 'countryCode', 'logo']
   })
-  .then(user => cb(null, user))
+  .then((user) => {
+    if(user) {
+      user = user.dataValues;
+      user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+    }
+    cb(null, user);
+  })
   .catch(error => cb(error));
 };
 
@@ -332,3 +412,32 @@ export function getUserTransactions(req, res) {
     }
   });
 }
+
+export const changeAccountEmail = async (req, res) => {
+  const { id: userId } = req.user;
+  const { email } = req.body;
+
+  if (!email) {
+    return res.status(400).json({ err: 'You should specify email.' });
+  }
+
+  let user = await User.findOne({
+    where: { email },
+    raw: true,
+  });
+
+  if (user) {
+    return res.status(400).json({ err: 'User with this email exists. Please try to sign in' });
+  }
+
+  user = await User.findById(userId);
+  if (user) {
+    const updateResult = await User.update(
+      { email },
+      { where: { userId } },
+    );
+    res.json(updateResult);
+  } else {
+    res.status(404).json({ err: 'User not found' });
+  }
+};

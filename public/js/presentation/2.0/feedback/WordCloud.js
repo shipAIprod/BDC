@@ -1,63 +1,52 @@
 WordCloudView = (function() {
   'use strict';
 
-  var weightFactor = 3;
+  var weightFactor = 1;
+  var fontGroupSize = 15;
   var gridSize = 25;
-  var feedbackList = []; // TODO: group common words together, assign higher font size
+  var minFontSize = 30;
+  var maxFontSize = 120;
   var containerClass = '.presentationchart--wordcloud';
+  var weightStyles = {
+    1: {
+      color: 'rgb(245, 163, 122)',
+      class: 'c1'
+    },
+    2: {
+      color: 'rgb(136, 197, 48)',
+      class: 'c2'
+    },
+    3: {
+      color: 'rgb(248, 236, 152)',
+      class: 'c3'
+    },
+    4: {
+      color: 'rgb(209, 110, 246)',
+      class: 'c4'
+    },
+    5: {
+      color: 'rgb(211, 65, 74)',
+      class: 'c5'
+    },
+    6: {
+      color: 'rgb(245, 99, 106)',
+      class: 'c6'
+    },
+  };
+  var feedbackList = {};
   var options = {
     list: [],
     fontFamily: 'Rubik, "Helvetica Neue Light", "Helvetica Neue", Helvetica, Arial, "Lucida Grande", sans-serif',
     color: function(word, weight) {
-      var realColor;
-
-      if (weight > 0 && weight < 5) {
-        realColor = 'rgb(245, 163, 122)';
-      }
-      if (weight > 4 && weight < 10) {
-        realColor = 'rgb(136, 197, 48)';
-      }
-      if (weight > 9 && weight < 15) {
-        realColor = 'rgb(248, 236, 152)';
-      }
-      if (weight > 14 && weight < 20) {
-        realColor = 'rgb(209, 110, 246)';
-      }
-      if (weight > 19 && weight < 25) {
-        realColor = 'rgb(211, 65, 74)';
-      }
-      if (weight > 24) {
-        realColor = 'rgb(245, 99, 106)';
-      }
-
-      return realColor;
+      return weightStyles[Math.ceil(weight / fontGroupSize - minFontSize / fontGroupSize)].color;
     },
     classes: function(word, weight) {
-      var colorClass;
-
-      if (weight > 0 && weight < 5) {
-        colorClass = "c1";
-      }
-      if (weight > 4 && weight < 10) {
-        colorClass = "c2";
-      }
-      if (weight > 9 && weight < 15) {
-        colorClass = "c3";
-      }
-      if (weight > 14 && weight < 20) {
-        colorClass = "c4";
-      }
-      if (weight > 19 && weight < 25) {
-        colorClass = "c5";
-      }
-      if (weight > 24) {
-        colorClass = "c6";
-      }
-
-      return colorClass;
+      return weightStyles[Math.ceil(weight / fontGroupSize - minFontSize / fontGroupSize)].class;
     },
     weightFactor: weightFactor,
     gridSize: gridSize,
+    minSize: minFontSize,
+    abortThreshold: 5000,
     minRotation: 0,
     maxRotation: 0
   };
@@ -67,14 +56,49 @@ WordCloudView = (function() {
   }
 
   function generateFeedbackList(feedback) {
+    var i;
+    var text;
+    var maxOccurences = Math.max();
+    var minOccurences = Math.min();
+
     options.list = [];
-    for(var i = 0; i < feedback.length; ++i) {
-      options.list.push([feedback[i], Math.floor(Math.random() * 25) + 1]);
+
+    for (i = 0; i < feedback.length; ++i) {
+      feedback[i] = feedback[i].toLowerCase().trim();
+      if (!feedbackList[feedback[i]]) {
+        feedbackList[feedback[i]] = 0;
+      }
+      feedbackList[feedback[i]]++;
+    }
+
+    for (text in feedbackList) {
+      if (feedbackList[text] < minOccurences) {
+        minOccurences = feedbackList[text];
+      }
+      if (feedbackList[text] > maxOccurences) {
+        maxOccurences = feedbackList[text];
+      }
+    }
+    if (minOccurences === maxOccurences) {
+      for (text in feedbackList) {
+        options.list.push([text, 75]);
+      }
+    } else {
+      for (text in feedbackList) {
+        if (feedbackList[text] - minOccurences > 0) {
+          options.list.push([text, minFontSize + ((feedbackList[text] - minOccurences) * (maxFontSize - minFontSize) / (maxOccurences - minOccurences))]);
+        } else {
+          options.list.push([text, minFontSize + 1]);
+        }
+      }
     }
   }
 
   function initialize(feedback, properties) {
     calibrateToWindowSize(properties.width, properties.height);
+    if (properties.reset) {
+      feedbackList = {};
+    }
     generateFeedbackList(feedback);
     WordCloud([$(containerClass)[0]], options);
   }

@@ -21,27 +21,27 @@ export function getPaginatedList(options, scsClb, errClb) {
   }
 
   Poll.findAll({
-      where: { userId, isDeleted: false },
-      order: [
-        ['id', 'DESC']
-      ],
-      limit,
-      offset: offset * limit,
+    where: { userId, isDeleted: false },
+    order: [
+        ['position', 'ASC'],
+    ],
+    limit,
+    offset: offset * limit,
+    include: [{
+      model: PollQuestion,
+      include: PollOption,
+    },
+    {
+      model: PollSetting,
       include: [{
-          model: PollQuestion,
-          include: PollOption,
-        },
-        {
-          model: PollSetting,
-          include: [{
-            model: Poll,
-            include: { model: PollQuestion, attributes: ['question'] },
-            attributes: ['id'],
-          }],
-          where: pollSettingsWhere
-        },
-      ],
-    })
+        model: Poll,
+        include: { model: PollQuestion, attributes: ['question'] },
+        attributes: ['id'],
+      }],
+      where: pollSettingsWhere,
+    },
+    ],
+  })
     .then((polls) => {
       let result;
       let counter = 0;
@@ -49,10 +49,13 @@ export function getPaginatedList(options, scsClb, errClb) {
       polls.forEach((poll) => {
         let sum = 0;
         poll.id && VotePercentages.getResults(poll.id, (data) => {
-          for (const item in data.Item.Overall) {
-            if (!data.Item.Overall.hasOwnProperty(item)) continue;
-            sum += data.Item.Overall[item];
+          if(data && data.Item && data.Item.Overall) {
+            for (const item in data.Item.Overall) {
+              if (!data.Item.Overall.hasOwnProperty(item)) continue;
+              sum += data.Item.Overall[item];
+            }
           }
+
           poll.dataValues.voteCount = sum;
           counter++;
           if (counter === polls.length) {
@@ -71,80 +74,76 @@ export function getTotalPollCount(cb) {
   User.findAndCountAll({
     attributes: ['userId'],
     where: {
-      planId: 1
+      planId: 1,
     },
-    include: [
-    {
+    include: [{
       model: Poll,
       attributes: ['id', 'userId', 'isDeleted'],
       where: {
-        isDeleted: false
-      }
-    }]
+        isDeleted: false,
+      },
+    }],
   })
-  .then((result) => {
-    cb(null, result.count);
-  })
-  .catch((err) =>{
-    cb(err);
-  });
+    .then((result) => {
+      cb(null, result.count);
+    })
+    .catch((err) => {
+      cb(err);
+    });
 }
 
-export function getPublicList({lowerLimit, upperLimit}, cb) {
+export function getPublicList({ lowerLimit, upperLimit }, cb) {
   User.findAll({
     attributes: ['userId'],
     where: {
-      planId: 1
+      planId: 1,
     },
-    /*
-      duplicating: false is required due to a known bug
-      https://github.com/sequelize/sequelize/issues/3007
-      https://github.com/sequelize/sequelize/issues/6073
-    */
+      /*
+        duplicating: false is required due to a known bug
+        https://github.com/sequelize/sequelize/issues/3007
+        https://github.com/sequelize/sequelize/issues/6073
+      */
     offset: lowerLimit,
     limit: upperLimit - lowerLimit,
-    include: [
-    {
+    include: [{
       model: Poll,
       attributes: ['id', 'userId', 'isDeleted'],
       where: {
-        isDeleted: false
+        isDeleted: false,
       },
       duplicating: false,
       order: [
-        ['id', 'DESC']
+          ['id', 'DESC'],
       ],
-      include: [
-        {
-          model: PollQuestion,
-          duplicating: false,
-          attributes: ['pollId', 'question']
-        },
-      ]
-    }]
+      include: [{
+        model: PollQuestion,
+        duplicating: false,
+        attributes: ['pollId', 'question'],
+      }],
+    }],
   })
   .then((userData) => {
     cb(null, userData);
   })
-  .catch((err) =>{
+  .catch((err) => {
     cb(err);
   });
 }
 
 export function getMinimalPollList(userId, scsClb, errClb) {
   Poll.findAll({
-      where: { userId, isDeleted: false },
-      order: [
-        ['id', 'DESC']
-      ],
-      include: [
+    where: { userId, isDeleted: false },
+    order: [
+        ['position', 'ASC'],
+    ],
+    include: [
         { model: PollQuestion },
-      ],
-    })
-    .then((polls) => {
-      scsClb(polls);
-    })
-    .catch((err) => {
-      errClb();
-    });
+    ],
+  })
+  .then((polls) => {
+    scsClb(polls);
+  })
+  .catch((err) => {
+    errClb();
+  });
 }

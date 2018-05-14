@@ -166,7 +166,7 @@ $(document).ready(function(e) {
   if ($('.form-int').length !== 0) {
     $('.form-int').intlTelInput({
       preferredCountries: ['us', 'ca'],
-      onlyCountries: ['us', 'ca'],
+      onlyCountries: ['us', 'ca', 'gb'],
       //onlyCountries: ['at', 'au', 'be', 'br', 'ca', 'ch', 'cz', 'de', 'fr', 'hk', 'hu', 'es', 'gb', 'ie', 'il', 'it', 'lv', 'lt', 'my', 'mx', 'nl', 'no', 'ph', 'po', 'pt', 'pr', 'sg', 'kr', 'sp', 'se', 'sw', 'tw', 'us'],
       separateDialCode: true
     });

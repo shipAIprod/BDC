@@ -166,9 +166,12 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
 
   function showInstructions(init) {
     init && $('.' + chartTypes.instructions.buttonClass).prop('checked', true).checkbox('update');
-    $('.presentationchart, .line-votes, .pie-info, .pielegend, .column-votes').hide();
+    $('.presentationchart, .pielegend, .column-votes').hide();
     removeColorTab();
-    chartTypes.instructions.handle.create(PollS.options(), chartTypes.instructions.containerClass);
+    chartTypes.instructions.handle.create({
+      options: PollS.options(),
+      containerClass: chartTypes.instructions.containerClass
+    });
     $('.presentation__chart .presentationchart--instructions').show();
     !init && SettingsS.set('showInstructions', true);
   }
@@ -200,7 +203,13 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
       }
     }
     var color = (activeChart.type === 'pie') ? 'default' : selectedColor;
-    activeChart.handle.create(options, results, activeChart.containerClass, color);
+    activeChart.handle.create({
+      options: options,
+      results: results,
+      containerClass: activeChart.containerClass,
+      colorScheme: color,
+      animate: PollS.mode()
+    });
     adjustChartHeight(options.length);
   }
 
@@ -214,7 +223,7 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
   }
 
   function switchToActiveChart() {
-    $('.line-votes, .pie-info, .pielegend, .column-votes').hide();
+    $('.pielegend, .column-votes').hide();
     $('.' + chartTypes.instructions.buttonClass).prop('checked', false).checkbox('update');
     $('.chart-theme-tab').show();
     $('.list-colordots').show();

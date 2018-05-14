@@ -230,7 +230,7 @@ export const getUserId = (req, res, next) => {
         return res.status(404).end();
       }
       req.user = {
-        id: +user.dataValues.userId
+        id: +user.userId
       };
       req.body.pollId = req.pollId;
       next();

@@ -32,7 +32,10 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
   }
 
   function onPollNew() {
-    $('.presentationchart').hide();
+    $('.presentationchart, .pielegend, .column-votes').hide();
+    $('.presentation__chart').removeClass('presentation__chart--scrollable');
+    $('.presentation__chart').css({'min-height': 'unset'});
+
     updateControlsUI(PollS.type());
     if(PollS.type() === 'poll') {
       FeedbackUI.clear();
@@ -46,8 +49,8 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
   }
 
   function updateControlsUI(pollType) {
-    $('.presentation-side-body .sidebar-control').hide();
-    $('.presentation-side-body .' + pollType + '-control').show();
+    $('.presentation-side-body .presentation-control, .presentation__ctrlfooter .presentation-control').hide();
+    $('.presentation-side-body .' + pollType + '-control, .presentation__ctrlfooter .' + pollType + '-control').show();
   }
 
   function introCountDown() {

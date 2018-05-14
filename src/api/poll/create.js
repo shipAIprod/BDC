@@ -69,31 +69,36 @@ function createPollInMedias (req, res, next) {
 }
 
 function insertIntoRDS (req, res, next) {
-  createPoll.insertPoll(req.userId, req.body, (err, pollId) => {
+  update.pollPositionsOnPollCreation(req.userId, (err) => {
     if(err) {
       return res.errorHandler('RDS_poll_not_inserted');
     }
-    req.body.pollId = pollId;
-    createPoll.insertPollQuestion(req.body, (err, questionId) => {
+    createPoll.insertPoll(req.userId, req.body, (err, pollId) => {
       if(err) {
-        return res.errorHandler('RDS_question_not_inserted');
+        return res.errorHandler('RDS_poll_not_inserted');
       }
-      req.body.questionId = questionId;
-      createPoll.bulkInsertOptions(req.body, (err) => {
-        if (err) {
-          return res.errorHandler('RDS_options_not_inserted');
+      req.body.pollId = pollId;
+      createPoll.insertPollQuestion(req.body, (err, questionId) => {
+        if(err) {
+          return res.errorHandler('RDS_question_not_inserted');
         }
-        if(typeof req.body.WEB !== 'undefined' &&
-           typeof req.body.WEB.correctOptionId !== 'undefined') {
-          updateCorrectOptionId(req, (err) => {
-            if(err) {
-              return res.errorHandler('RDS_correct_option_update');
-            }
+        req.body.questionId = questionId;
+        createPoll.bulkInsertOptions(req.body, (err) => {
+          if (err) {
+            return res.errorHandler('RDS_options_not_inserted');
+          }
+          if(typeof req.body.WEB !== 'undefined' &&
+             typeof req.body.WEB.correctOptionId !== 'undefined') {
+            updateCorrectOptionId(req, (err) => {
+              if(err) {
+                return res.errorHandler('RDS_correct_option_update');
+              }
+              insertPollSettings(req, res, next);
+            });
+          } else {
             insertPollSettings(req, res, next);
-          });
-        } else {
-          insertPollSettings(req, res, next);
-        }
+          }
+        });
       });
     });
   });

@@ -8,6 +8,8 @@ router.get('/isFreeAccount', controller.isFreeAccount);
 router.get('/settings', controller.getUserSettings);
 router.get('/transactions', controller.getUserTransactions);
 router.get('/me', controller.me);
+router.get('/tour', controller.getUserTour);
+router.put('/tour', controller.saveUserTour);
 router.get('/templates', controller.getUserTemplates);
 router.get('/backgrounds', controller.getUserWidgetBackgrounds);
 router.post('/', controller.create);

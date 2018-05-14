@@ -29,6 +29,10 @@ let User = database.define('auth_user', {
     unique: true,
     allowNull: true,
   },
+  countryCode: {
+    type: Sequelize.STRING,
+    allowNull: true,
+  },
   password: {
     type: Sequelize.CHAR(255),
     allowNull: false,
@@ -48,7 +52,15 @@ let User = database.define('auth_user', {
   },
   planId: {
     type: Sequelize.INTEGER,
-  }
+  },
+  socialId: {
+    type: Sequelize.STRING,
+    allowNull: true,
+  },
+  provider: {
+    type: Sequelize.STRING,
+    allowNull: true,
+  },
 }, {
   underscored: true,
   freezeTableName: true,
