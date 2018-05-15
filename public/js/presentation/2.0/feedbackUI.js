@@ -4,6 +4,7 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
   var activeView = '';
   var newPoll = false;
   var isMulty = true;
+  var isAll = true;
 
   function initialize() {
     setupListeners();
@@ -27,8 +28,9 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
 
   function initUI() {
     if(activeView === 'qa') {
-      SingleFeedbackView.init(PollS.feedback());
-      MultyFeedbacksView.init(PollS.feedback());
+      var feedback = PollS.fullFeedback('all');
+      SingleFeedbackView.init(feedback);
+      MultyFeedbacksView.init(feedback);
       isMulty ? MultyFeedbacksView.show() : SingleFeedbackView.show();
     } else if(activeView === 'wordCloud') {
       switchColor(SettingsS.get('wordCloudTheme'), true);
@@ -52,7 +54,7 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     activeView = PollS.type();
     initUI();
     if(activeView === 'qa') {
-      var feedbacks = newPoll ? PollS.fullFeedback() : PollS.lastFullReceivedFeedback();
+      var feedbacks = newPoll ? PollS.fullFeedback(isAll ? 'all' : 'starred') : PollS.lastFullReceivedFeedback();
       $('.presentation__chart').addClass('hidden');
       MultyFeedbacksView.init(feedbacks);
       SingleFeedbackView.init(feedbacks);
@@ -91,6 +93,8 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     $('.btn-single').on('click', function(e) {
       console.log('Single clicked');
       e.preventDefault();
+      var feedback = PollS.fullFeedback(isAll ? 'all' : 'starred');
+      SingleFeedbackView.init(feedback);
       SingleFeedbackView.show();
       isMulty = false;
     });
@@ -98,8 +102,22 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     $('.btn-wall').on('click', function(e) {
       console.log('Multy clicked');
       e.preventDefault();
+      var feedback = PollS.fullFeedback(isAll ? 'all' : 'starred');
+      MultyFeedbacksView.init(feedback);
       MultyFeedbacksView.show();
       isMulty = true;
+    });
+
+    $('.all').on('click', function(e) {
+      var feedback = PollS.fullFeedback('all');
+      isMulty ? MultyFeedbacksView.init(feedback) : SingleFeedbackView.init(feedback);
+      isAll = true;
+    });
+
+    $('.starred').on('click', function(e) {
+      var feedback = PollS.fullFeedback('starred');
+      isMulty ? MultyFeedbacksView.init(feedback) : SingleFeedbackView.init(feedback);
+      isAll = false;
     });
 
     $(window).resize(onPollFeedback);

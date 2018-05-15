@@ -1,8 +1,8 @@
 var MultyFeedbacksView = (function () {
   function appendQuestion(selector, question) {
     var $question = $('.templates .question').clone();
-    $question.find('.question__timestamp').text(new Date(question.receivedTimeStamp).toLocaleString());
-    $question.find('.question__message').text(question.message);
+    $question.find('.question__timestamp').text(constructAnswerDate(question.receivedTimeStamp));
+    $question.find('.question__q').text(question.message);
 
     $(selector).append($question);
   }
