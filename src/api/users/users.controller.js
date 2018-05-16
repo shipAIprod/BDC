@@ -122,16 +122,26 @@ export function saveUserTour(req, res) {
   if(typeof req.body.tour !== 'string' ||
      req.body.tour.length > 300) return res.status(400).end();
 
+  // TODO: Fill this with expected property keys
+  const expectedProps = [];
+  const tourData = {};
   try {
-    const tourData = JSON.parse(req.body.tour);
+    const rawData = JSON.parse(req.body.tour);
+    if(typeof rawData !== 'object') {
+      return res.status(400).end();
+    }
+    expectedProps.forEach(function(prop) {
+      if(rawData.hasOwnProperty(prop)) {
+        tourData[prop] = rawData[prop];
+      }
+    });
   } catch(e) {
-    console.log('Failed to save tour data: Corrupted JSON');
     return res.status(400).end();
   }
 
   UserTour.upsert({
     userId: req.user.id,
-    tour: req.body.tour,
+    tour: JSON.stringify(tourData),
   })
   .then(() => {
     res.status(200).end();
