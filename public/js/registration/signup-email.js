@@ -1,5 +1,6 @@
 var $emailInput = $('input[name="email"]');
 var $formGroup = $emailInput.closest('.form-group');
+var basePath = '<%- basePath %>';
 
 function addErrorMessage(message) {
   $formGroup.addClass('has-error');
@@ -29,7 +30,7 @@ function initialize() {
   }
 
   var token = getParameterByName('token');
-  var planId = getParameterByName('planId');
+  var planId = localStorage.getItem('planId');
 
   if (token) {
     token = token.replace('#_', '');
@@ -55,7 +56,7 @@ function initialize() {
       contentType: 'application/json; charset=utf-8',
       headers: { Authorization: 'Bearer ' + token },
       success: function () {
-        var redirectURL = '/api/v1/registration/' + (planId ? 'signup-onboarding?token=' + token : 'signup-payment?token=' + token + '&planId=' + planId);
+        var redirectURL = '/api/v1/registration/' + (!planId ? 'signup-onboarding?token=' + token : 'signup-payment?planId=' + planId + '&token=' + token);
         location.href = redirectURL;
       },
       error: function (err) {

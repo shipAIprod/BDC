@@ -41,7 +41,11 @@ function initSignUpPage() {
 
   $('#facebook-btn').on('click', function(e) {
     e.preventDefault();
-    window.location.href = basePath + 'api/v1/auth/facebook?type=signup' + (selectedPlanId ? '&planId=' + selectedPlanId : '');
+    localStorage.setItem('provider', 'facebook');
+    localStorage.setItem('type', 'signup');
+    selectedPlanId = getQueryParam('planId');
+    selectedPlanId && localStorage.setItem('planId', selectedPlanId);
+    location.href = basePath + 'api/v1/auth/social';
   });
 }
 

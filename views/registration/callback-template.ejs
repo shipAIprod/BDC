@@ -1,0 +1,43 @@
+<html>
+
+<head>
+  <title>Please wait</title>
+</head>
+
+<body>
+  Please wait...
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
+  <script src="static/js/utils.js"></script>
+  <script>
+    $(document).ready(function($) {
+      var basePath = '<%- basePath %>';
+      var user = '<%- user %>';
+      var type = localStorage.getItem('type');
+      var planId = localStorage.getItem('planId');
+      var provider = localStorage.getItem('provider');
+      var url = basePath + 'api/v1/auth/';
+
+      if (type && provider && !planId) {
+        url += provider + '/callback?type=' + type;
+      }
+
+      if (type && provider && planId) {
+        url += provider + '/callback?type=' + type + '&planId=' + planId;
+      }
+
+      $.ajax({
+        url: url,
+        type: 'GET',
+        data: JSON.parse(user),
+        success: function(data) {
+          location.href = data;
+        },
+        error: function(err) {
+          console.log('error', err);
+        },
+      });
+    })
+  </script>
+</body>
+
+</html>
