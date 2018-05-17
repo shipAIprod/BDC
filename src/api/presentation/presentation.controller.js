@@ -60,6 +60,7 @@ export const updatePresentationPageSettings = (req, res) => {
   req.body.settings = JSON.parse(req.body.settings);
   const supportedChartColors = ['default', 'blue', 'gold'];
   const supportedChartTypes = ['bar', 'column', 'pie'];
+  const supportedWordCloudColors = ['bluetheme', 'goldtheme', 'greentheme', 'bwtheme'];
 
   const settings = {};
   for(let setting in req.body.settings) {
@@ -76,6 +77,10 @@ export const updatePresentationPageSettings = (req, res) => {
       settings[setting] = req.body.settings[setting];
     } else if(setting === 'showInstructions' &&
        typeof req.body.settings[setting] === 'boolean') {
+      settings[setting] = req.body.settings[setting];
+    } else if(setting === 'wordCloudTheme' &&
+      typeof req.body.settings[setting] === 'string' &&
+      supportedWordCloudColors.indexOf(req.body.settings[setting]) !== -1) {
       settings[setting] = req.body.settings[setting];
     }
   }
