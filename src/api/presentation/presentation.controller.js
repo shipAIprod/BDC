@@ -30,10 +30,10 @@ export const getPresentationPage = (req, res) => {
     getLinkInfo({
       link: req.query.eId
     }, (err, data) => {
+      req.model = getPresentationPageModel(data && data.selectedPollId, data);
       if(err) {
-        return res.status(404).end();
+        req.model.template = 'presentation/2.0/expired';
       }
-      req.model = getPresentationPageModel(data.selectedPollId, data);
       res.render(req.model.template, req.model);
     });
   } else {
