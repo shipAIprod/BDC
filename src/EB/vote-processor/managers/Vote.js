@@ -70,12 +70,16 @@ function updateAnalyticsByPollId(pollId, analytics, count) {
     if (err) {
       console.log('Query to DDB failed @ updateAnalyticsByPollId', err);
     }
+    console.log('Options incremented');
+    /*
+    TODO: Future feature, timeline
     insertToPollVoteAnalytics(count, pollId, function(error) {
       if (error) {
         console.log('Query to DDB failed @ insertToPollVoteAnalytics', err);
       }
       console.log('Options incremented');
     });
+    */
   });
 }
 
