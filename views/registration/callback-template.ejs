@@ -6,7 +6,7 @@
 
 <body>
   Please wait...
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
   <script src="static/js/utils.js"></script>
   <script>
     $(document).ready(function($) {
@@ -32,8 +32,8 @@
         success: function(data) {
           location.href = data;
         },
-        error: function(err) {
-          console.log('error', err);
+        error: function(err, errorMessage) {
+          $('body').append('<p>' + errorMessage + '</p>');
         },
       });
     })

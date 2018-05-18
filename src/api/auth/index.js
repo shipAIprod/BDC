@@ -11,12 +11,10 @@ const router = express.Router();
 
 router.post('/', controller.login);
 router.delete('/', controller.logout);
-router.get('/facebook', (req, res, next) => {
-  passport.authenticate('facebook', {
-    scope: 'email',
-    session: false,
-  })(req, res, next);
-});
+router.get('/facebook', passport.authenticate('facebook', {
+  scope: 'email',
+  session: false,
+}));
 
 router.get('/facebook/callback',
   controller.addSocialProfileToBody,
@@ -31,11 +29,9 @@ router.get('/facebook/callback',
 );
 
 router.get('/social',
-  (req, res, next) => {
-    passport.authenticate('facebook', {
-      session: false,
-    })(req, res, next);
-  },
+  passport.authenticate('facebook', {
+    session: false,
+  }),
   (req, res) => {
     const { _json, _raw, ...u } = req.user;
     const user = {
