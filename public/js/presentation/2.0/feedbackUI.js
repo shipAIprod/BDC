@@ -51,16 +51,13 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
   }
 
   function onPollFeedback() {
-    var appendQuestion = function(question) {
-      MultyFeedbacksView.append(question);
-      SingleFeedbackView.append(question);
-    };
     activeView = PollS.type();
     initUI();
     if(activeView === 'qa') {
       var feedbacks = newPoll ? PollS.feedback(isAll ? 'all' : 'starred', true) : PollS.lastReceivedFeedback(true);
       $('.presentation__chart').addClass('hidden');
-      feedbacks.forEach(appendQuestion);
+      SingleFeedbackView.init(feedbacks);
+      MultyFeedbacksView.init(feedbacks);
     } else if(activeView === 'wordCloud') {
       $('.presentationchart--wordcloud').show();
       WordCloudV.init(newPoll ? PollS.feedback() : PollS.lastReceivedFeedback(), {
@@ -97,8 +94,6 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
       e.preventDefault();
 
       if (isMulty) {
-        var feedback = PollS.feedback(isAll ? 'all' : 'starred', true);
-        SingleFeedbackView.init(feedback);
         SingleFeedbackView.show();
         isMulty = false;
       }
@@ -108,8 +103,6 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
       e.preventDefault();
 
       if (!isMulty) {
-        var feedback = PollS.feedback(isAll ? 'all' : 'starred', true);
-        MultyFeedbacksView.init(feedback);
         MultyFeedbacksView.show();
         isMulty = true;
       }

@@ -9,9 +9,13 @@ var MultyFeedbacksView = (function () {
     $('.list-questions').append($question);
   }
 
-  function initMultyFeedbacks(feedbacks) {
+  function clear() {
     $('.presentation__qawall').empty();
     $('.presentation__qawall').append('<div class="list-questions"></div>');
+  }
+
+  function initMultyFeedbacks(feedbacks) {
+    clear();
 
     feedbacks.forEach(appendQuestion);
 
@@ -25,10 +29,6 @@ var MultyFeedbacksView = (function () {
   function showMulty() {
     $('.presentation__qawall').removeClass('hide');
     $('.presentation__qasingle').addClass('hide');
-  }
-
-  function clear() {
-    $('.presentation__qawall').empty();
   }
 
   return {
