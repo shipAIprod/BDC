@@ -1,19 +1,19 @@
 var SingleFeedbackView = (function () {
-  function appendQuestion(selector, question) {
+  'use strict';
+
+  function appendQuestion(question) {
     var $question = $('.templates .question').clone();
     $question.find('.question__timestamp').text(constructAnswerDate(question.receivedTimeStamp));
     $question.find('.question__q').text(question.message);
 
-    $(selector).append($question);
+    $('.list-questions-single').append($question);
   }
 
   function initSingleFeedbacks(feedbacks) {
     $('.presentation__qasingle').empty();
     $('.presentation__qasingle').append('<div class="list-questions-single"></div>');
 
-    feedbacks.forEach(function(feedback) {
-      appendQuestion('.list-questions-single', feedback);
-    });
+    feedbacks.forEach(appendQuestion);
 
     $('.list-questions-single').owlCarousel({
       singleItem: true,
@@ -39,5 +39,6 @@ var SingleFeedbackView = (function () {
     init: initSingleFeedbacks,
     show: showSingle,
     clear: clear,
+    append: appendQuestion,
   };
 })();

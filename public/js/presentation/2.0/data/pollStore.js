@@ -460,12 +460,8 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     }
   }
 
-  function feedbackDelta() {
-    return lastFeedbackDelta;
-  }
-
-  function lastFullFeedbackDelta() {
-    return lastFullFeedback;
+  function feedbackDelta(raw = false) {
+    return raw ? lastFullFeedback : lastFeedbackDelta;
   }
 
   function getQuestionText() {
@@ -480,14 +476,9 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     return model.votes;
   }
 
-  function getFeedbackForView(type) {
+  function getFeedbackForView(type, raw = false) {
     type = type || 'all';
-    return model.feedback[type] || [];
-  }
-
-  function getFullFeedbackForView(type) {
-    type = type || 'all';
-    return model.fullFeedback[type] || [];
+    return raw ? model.fullFeedback[type] || [] : model.feedback[type] || [];
   }
 
   function getPollId() {
@@ -532,9 +523,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     options: getOptions,
     results: getResults,
     feedback: getFeedbackForView,
-    fullFeedback: getFullFeedbackForView,
     lastReceivedFeedback: feedbackDelta,
-    lastFullReceivedFeedback: lastFullFeedbackDelta,
     mediumState: isVotingEnabled,
     toggleActive: toggleActive,
     active: isActive,

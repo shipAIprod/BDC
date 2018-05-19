@@ -1,19 +1,19 @@
 var MultyFeedbacksView = (function () {
-  function appendQuestion(selector, question) {
+  'use strict';
+
+  function appendQuestion(question) {
     var $question = $('.templates .question').clone();
     $question.find('.question__timestamp').text(constructAnswerDate(question.receivedTimeStamp));
     $question.find('.question__q').text(question.message);
 
-    $(selector).append($question);
+    $('.list-questions').append($question);
   }
 
   function initMultyFeedbacks(feedbacks) {
     $('.presentation__qawall').empty();
     $('.presentation__qawall').append('<div class="list-questions"></div>');
 
-    feedbacks.forEach(function(feedback) {
-      appendQuestion('.list-questions', feedback);
-    });
+    feedbacks.forEach(appendQuestion);
 
     $('.list-questions').packery({
       itemSelector: '.question',
@@ -35,5 +35,6 @@ var MultyFeedbacksView = (function () {
     init: initMultyFeedbacks,
     show: showMulty,
     clear: clear,
+    append: appendQuestion,
   };
 })();

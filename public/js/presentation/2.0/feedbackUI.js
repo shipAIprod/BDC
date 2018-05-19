@@ -28,7 +28,7 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
 
   function initUI() {
     if(activeView === 'qa') {
-      var feedback = PollS.fullFeedback('all');
+      var feedback = PollS.feedback('all', true);
       SingleFeedbackView.init(feedback);
       MultyFeedbacksView.init(feedback);
       isMulty ? MultyFeedbacksView.show() : SingleFeedbackView.show();
@@ -51,13 +51,16 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
   }
 
   function onPollFeedback() {
+    var appendQuestion = function(question) {
+      MultyFeedbacksView.append(question);
+      SingleFeedbackView.append(question);
+    };
     activeView = PollS.type();
     initUI();
     if(activeView === 'qa') {
-      var feedbacks = newPoll ? PollS.fullFeedback(isAll ? 'all' : 'starred') : PollS.lastFullReceivedFeedback();
+      var feedbacks = newPoll ? PollS.feedback(isAll ? 'all' : 'starred', true) : PollS.lastReceivedFeedback(true);
       $('.presentation__chart').addClass('hidden');
-      MultyFeedbacksView.init(feedbacks);
-      SingleFeedbackView.init(feedbacks);
+      feedbacks.forEach(appendQuestion);
     } else if(activeView === 'wordCloud') {
       $('.presentationchart--wordcloud').show();
       WordCloudV.init(newPoll ? PollS.feedback() : PollS.lastReceivedFeedback(), {
@@ -91,33 +94,41 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     });
 
     $('.btn-single').on('click', function(e) {
-      console.log('Single clicked');
       e.preventDefault();
-      var feedback = PollS.fullFeedback(isAll ? 'all' : 'starred');
-      SingleFeedbackView.init(feedback);
-      SingleFeedbackView.show();
-      isMulty = false;
+
+      if (isMulty) {
+        var feedback = PollS.feedback(isAll ? 'all' : 'starred', true);
+        SingleFeedbackView.init(feedback);
+        SingleFeedbackView.show();
+        isMulty = false;
+      }
     });
 
     $('.btn-wall').on('click', function(e) {
-      console.log('Multy clicked');
       e.preventDefault();
-      var feedback = PollS.fullFeedback(isAll ? 'all' : 'starred');
-      MultyFeedbacksView.init(feedback);
-      MultyFeedbacksView.show();
-      isMulty = true;
+
+      if (!isMulty) {
+        var feedback = PollS.feedback(isAll ? 'all' : 'starred', true);
+        MultyFeedbacksView.init(feedback);
+        MultyFeedbacksView.show();
+        isMulty = true;
+      }
     });
 
     $('.all').on('click', function(e) {
-      var feedback = PollS.fullFeedback('all');
-      isMulty ? MultyFeedbacksView.init(feedback) : SingleFeedbackView.init(feedback);
-      isAll = true;
+      if (!isAll) {
+        var feedback = PollS.feedback('all', true);
+        isMulty ? MultyFeedbacksView.init(feedback) : SingleFeedbackView.init(feedback);
+        isAll = true;
+      }
     });
 
     $('.starred').on('click', function(e) {
-      var feedback = PollS.fullFeedback('starred');
-      isMulty ? MultyFeedbacksView.init(feedback) : SingleFeedbackView.init(feedback);
-      isAll = false;
+      if (isAll) {
+        var feedback = PollS.feedback('starred', true);
+        isMulty ? MultyFeedbacksView.init(feedback) : SingleFeedbackView.init(feedback);
+        isAll = false;
+      }
     });
 
     $(window).resize(onPollFeedback);
