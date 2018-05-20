@@ -45,7 +45,7 @@ function initSignUpPage() {
     localStorage.setItem('type', 'signup');
     selectedPlanId = getQueryParam('planId');
     selectedPlanId && localStorage.setItem('planId', selectedPlanId);
-    location.href = basePath + 'api/v1/auth/social';
+    location.href = basePath + 'api/v1/auth/facebook';
   });
 }
 
