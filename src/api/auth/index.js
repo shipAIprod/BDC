@@ -33,15 +33,9 @@ router.get('/social',
     session: false,
   }),
   (req, res) => {
-    const user = {
-      firstName: req.user.name.givenName,
-      lastName: req.user.name.familyName,
-      emails: req.user.emails,
-      id: req.user.id,
-      provider: req.user.provider,
-    };
-    const email = user.emails && user.emails.length ? user.emails[0].value : '';
-    user.email = email;
+    const { name: { firstName, lastName}, emails, id, provider } = req.user;
+    const email = emails && emails.length ? emails[0].value : '';
+    const user = { firstName, lastName, id, provider, email };
     res.render('registration/callback-template', {
       basePath,
       user: JSON.stringify(user),
