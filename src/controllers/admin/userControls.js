@@ -244,7 +244,7 @@ export const updateResponses = (newResponses, userId, callback) => {
     ExpressionAttributeValues: {
       ":limit": +newResponses
     },
-    ReturnValues: "UPDATED_NEW"
+    ReturnValues: "ALL_NEW"
   };
 
   connection.update(params, (err, data) => {
@@ -266,7 +266,7 @@ export const updatePhoneNumber = (newNumber, newPhoneSID, userId, callback) => {
     ExpressionAttributeValues: {
       ":number": +newNumber
     },
-    ReturnValues: "UPDATED_NEW"
+    ReturnValues: "ALL_NEW"
   };
 
   UserSettings.update(
@@ -321,7 +321,7 @@ export const updateEmail = (newEmail, userId, callback) => {
     ExpressionAttributeValues: {
       ":email": newEmail
     },
-    ReturnValues: "UPDATED_NEW"
+    ReturnValues: "ALL_NEW"
   };
 
   User.count({
@@ -395,7 +395,7 @@ export const updatePlan = (planId, userId, callback) => {
         ExpressionAttributeValues: {
           ":limit": +plan.value
         },
-        ReturnValues: "UPDATED_NEW"
+        ReturnValues: "ALL_NEW"
       };
       connection.update(params, (err, data) => {
         if (err) {
