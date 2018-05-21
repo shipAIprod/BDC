@@ -460,7 +460,8 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     }
   }
 
-  function feedbackDelta(raw = false) {
+  function feedbackDelta(raw) {
+    raw = raw || false;
     return raw ? lastFullFeedback : lastFeedbackDelta;
   }
 
@@ -476,8 +477,9 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     return model.votes;
   }
 
-  function getFeedbackForView(type, raw = false) {
+  function getFeedbackForView(type, raw) {
     type = type || 'all';
+    raw = raw || false;
     return raw ? model.fullFeedback[type] || [] : model.feedback[type] || [];
   }
 

@@ -1,12 +1,14 @@
 var SingleFeedbackView = (function () {
   'use strict';
 
+  var containerClass = '.list-questions-single';
+
   function appendQuestion(question) {
     var $question = $('.templates .question').clone();
     $question.find('.question__timestamp').text(constructAnswerDate(question.receivedTimeStamp));
     $question.find('.question__q').text(question.message);
 
-    $('.list-questions-single').append($question);
+    $(containerClass).append($question);
   }
 
   function initSingleFeedbacks(feedbacks) {
@@ -15,7 +17,7 @@ var SingleFeedbackView = (function () {
 
     feedbacks.forEach(appendQuestion);
 
-    $('.list-questions-single').owlCarousel({
+    $(containerClass).owlCarousel({
       singleItem: true,
       autoPlay: false,
       navigation: true,

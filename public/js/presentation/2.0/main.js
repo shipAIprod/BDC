@@ -39,12 +39,15 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
     updateControlsUI(PollS.type());
     if(PollS.type() === 'poll') {
       FeedbackUI.clear();
+      $('#questions-type').addClass('hidden');
+      $('#question-number').addClass('hidden');
     } else if (PollS.type() === 'qa') {
+      Charts.clear();
       FeedbackUI.clear();
-      $('#questions-type').removeClass('hidden');
-      $('#question-number').removeClass('hidden');
     } else if(PollS.type() === 'wordCloud') {
       Charts.clear();
+      $('#questions-type').addClass('hidden');
+      $('#question-number').addClass('hidden');
     }
   }
 

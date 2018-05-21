@@ -1,12 +1,14 @@
 var MultyFeedbacksView = (function () {
   'use strict';
 
+  var containerClass = '.list-questions';
+
   function appendQuestion(question) {
     var $question = $('.templates .question').clone();
     $question.find('.question__timestamp').text(constructAnswerDate(question.receivedTimeStamp));
     $question.find('.question__q').text(question.message);
 
-    $('.list-questions').append($question);
+    $(containerClass).append($question);
   }
 
   function clear() {
@@ -19,7 +21,7 @@ var MultyFeedbacksView = (function () {
 
     feedbacks.forEach(appendQuestion);
 
-    $('.list-questions').packery({
+    $(containerClass).packery({
       itemSelector: '.question',
       gutter: 10,
       percentPosition: true,
