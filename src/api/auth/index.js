@@ -5,24 +5,18 @@ import * as userController from '../users/users.controller';
 import registrationController from '../registration/controller';
 import resourceLimitController from '../../controllers/responseLimit';
 
+const basePath = process.env.API_ROOT;
+
 const router = express.Router();
 
 router.post('/', controller.login);
 router.delete('/', controller.logout);
-router.get('/facebook', (req, res, next) => {
-  passport.authenticate('facebook', {
-    scope: 'email',
-    session: false,
-    callbackURL: `${process.env.FACEBOOK_CALLBACK_URL}?type=${req.query.type}`,
-  })(req, res, next);
-});
+router.get('/facebook', passport.authenticate('facebook', {
+  scope: 'email',
+  session: false,
+}));
 
-router.get('/facebook/callback', (req, res, next) => {
-    passport.authenticate('facebook', {
-      session: false,
-      callbackURL: `${process.env.FACEBOOK_CALLBACK_URL}?type=${req.query.type}`,
-    })(req, res, next);
-  },
+router.get('/facebook/callback',
   controller.addSocialProfileToBody,
   userController.create,
   registrationController.giveInitialAccountName,
@@ -32,6 +26,21 @@ router.get('/facebook/callback', (req, res, next) => {
   registrationController.insertUserSettings,
   registrationController.addDefaultView,
   controller.facebookCallback,
+);
+
+router.get('/social',
+  passport.authenticate('facebook', {
+    session: false,
+  }),
+  (req, res) => {
+    const { name: { firstName, lastName}, emails, id, provider } = req.user;
+    const email = emails && emails.length ? emails[0].value : '';
+    const user = { firstName, lastName, id, provider, email };
+    res.render('registration/callback-template', {
+      basePath,
+      user: JSON.stringify(user),
+    });
+  },
 );
 
 module.exports = router;

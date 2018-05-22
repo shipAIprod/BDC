@@ -135,7 +135,10 @@
               </div>
               <p class="delimitor delimitor--hor"><span>OR</span></p>
               <div class="form-group form-group--tight">
-                <a href="api/v1/auth/facebook?type=signup" class="btn btn-facebook btn--withicon btn-block"><i class="icon-facebook"></i>Sign up with Facebook</a>
+                <button class="btn btn-facebook btn--withicon btn-block" id="facebook-btn">
+                    <i class="icon-facebook"></i>
+                    Sign up with Facebook
+                </button>
               </div>
               <div class="form-group form-group--additional text-center">
                 <p class="smalltype grey">By signing up you agree with our <a target="_blank" href="https://swift.excitem.com/Terms.php" class="btn-text">Terms &amp; Conditions.</a></p>
@@ -162,6 +165,7 @@
   <script src="static/js/custom-landing.js"></script>
   <script src="static/js/registration/index.js?v=2"></script>
   <script src="static/js/registration/signup.js"></script>
+  <script src="static/js/utils.js"></script>
   <script>
   basePath = '<%- basePath %>';
   initSignUpPage()
