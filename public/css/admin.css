@@ -12,14 +12,11 @@
 .email {
   padding-left: 10px;
 }
-.user-info, .update-user, .message {
+.user-info, .update-user {
   display: none;
 }
 h2 {
   text-align: center;
-}
-.message {
-  margin-top: 20px;
 }
 .error {
   color: red;
