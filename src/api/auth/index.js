@@ -41,9 +41,10 @@ router.get('/:provider/social',
     passport.authenticate(req.params.provider, { session: false })(req, res, next);
   },
   (req, res) => {
-    const { name: { firstName, lastName}, emails, id, provider, displayName } = req.user;
+    const { name: { familyName, givenName}, emails, id, provider, displayName } = req.user;
     const email = emails && emails.length ? emails[0].value : '';
-    const user = { firstName, lastName, id, provider, email, displayName };
+    const name = displayName || `${givenName} ${familyName}`;
+    const user = { id, provider, email, name };
     res.render('registration/callback-template', {
       basePath,
       user: JSON.stringify(user),

@@ -41,7 +41,7 @@ export function logout(req, res) {
 
 export const addSocialProfileToBody = async (req, res, next) => {
   if (Object.keys(req.query).length) {
-    const { firstName, lastName, email, id, provider, displayName, type } = req.query;
+    const { email, id, provider, name, type } = req.query;
 
     const user = await User.findOne({
       where: {
@@ -74,16 +74,15 @@ export const addSocialProfileToBody = async (req, res, next) => {
 
       errorMessage = 'Unable to login, if you do not have an account, please sign up.';
       return res.json(`${basePath}auth/login?error=${errorMessage}`);
-      }
     }
 
     if (!user) {
       req.body = {
         provider,
+        name,
         socialId: id,
         email: email || `${(new Date()).getTime()}_blank@swift.com`,
         password: Math.random().toString(36).slice(2),
-        name: displayName || `${firstName} ${lastName}`,
       };
     }
   }
