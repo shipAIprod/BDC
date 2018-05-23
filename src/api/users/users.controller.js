@@ -121,9 +121,7 @@ export function getUserTour(req, res) {
 export function saveUserTour(req, res) {
   if(typeof req.body.tour !== 'string' ||
      req.body.tour.length > 300) return res.status(400).end();
-
-  // TODO: Fill this with expected property keys
-  const expectedProps = [];
+  const expectedProps = ['showPollListTour', 'showBillingTour', 'showFeedbackTour', 'showCreatePollTour', 'showCreateQATour', 'showCreateWordCloudTour', 'showRegularDetailsTour', 'showFeedbackDetailsTour', 'showPowerPointEmbedTour'];
   const tourData = {};
   try {
     const rawData = JSON.parse(req.body.tour);
