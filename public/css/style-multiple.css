@@ -2296,7 +2296,6 @@ img.logo[src*=http] {
 .icheckbox_flat,
 .iradio_flat {
   display: inline-block;
-  *display: inline;
   vertical-align: middle;
   margin: 0;
   padding: 0;
@@ -2366,8 +2365,6 @@ img.logo[src*=http] {
   display: inline-block;
   text-align: center;
   zoom: 1;
-  *display: inline;
-  /*IE7 life-saver */
   margin: 1px;
   height: 40px;
   width: 40px;
@@ -2409,8 +2406,6 @@ img.logo[src*=http] {
 .owl-theme .owl-controls .owl-page {
   display: inline-block;
   zoom: 1;
-  *display: inline;
-  /*IE7 life-saver */
 }
 
 .owl-theme .owl-controls .owl-page span {

@@ -8,6 +8,10 @@ var ColumnChart = (function(hCharts) {
     }
     this.chart = null;
     this.series;
+    this.defaultAnimation = {
+      duration: 1000
+    };
+    this.animation;
     this.containerClass = '';
     this.selectedColorScheme = 'default';
     this.colors = {
@@ -104,10 +108,15 @@ var ColumnChart = (function(hCharts) {
     }
   };
 
-  ColumnChart.prototype.create = function(options, results, containerClass, colorScheme) {
-    this.updateColor(colorScheme, false);
-    this.populateSeries(options, results);
-    this.containerClass = containerClass;
+  ColumnChart.prototype.create = function(data) {
+    this.updateColor(data.colorScheme, false);
+    this.populateSeries(data.options, data.results);
+    if(data.animate && data.animate === 'polling') {
+      this.animation = false;
+    } else {
+      this.animation = this.defaultAnimation;
+    }
+    this.containerClass = data.containerClass;
     this._createChart();
     this._createLegend();
   };
@@ -184,6 +193,9 @@ var ColumnChart = (function(hCharts) {
       plotOptions: {
         column: {
           borderWidth: 0,
+        },
+        series: {
+          animation: this.animation
         }
       },
       series: [{

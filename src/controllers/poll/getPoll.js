@@ -246,28 +246,35 @@ const getUserLogo = (userId, cb) => {
 };
 
 const getAdjacentPollByPollId = (pollId, cb, next = true) => {
-  getPollOwner(pollId, (err, userId) => {
-    if(err || !userId) {
-      return cb(err || true);
+  Poll.findOne({
+    where: {
+      id: pollId
     }
+  })
+  .then((poll) => {
+    if(!poll || !poll.userId || !poll.position) {
+      return cb(true);
+    }
+
     let queryCondition = {
-      $gt: pollId
+      $lt: poll.position
     };
     let orderCondition = [
-      ['id', 'ASC']
+      ['position', 'DESC']
     ];
 
     if(!next) {
       queryCondition = {
-        $lt: pollId
+        $gt: poll.position
       };
-      orderCondition[0][1] = 'DESC';
+      orderCondition[0][1] = 'ASC';
     }
+
     Poll.findOne({
       where: {
-        id: queryCondition,
+        position: queryCondition,
         isDeleted: 0,
-        userId
+        userId: poll.userId
       },
       order: orderCondition
     })
@@ -280,6 +287,9 @@ const getAdjacentPollByPollId = (pollId, cb, next = true) => {
     .catch((err) => {
       cb(err);
     });
+  })
+  .catch((err) => {
+    cb(err);
   });
 };
 

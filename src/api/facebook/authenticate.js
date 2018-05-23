@@ -29,7 +29,7 @@ const getState = (req, res) => {
 function getNewToken(media_token, res) {
   const tmpToken = randtoken.generate(16);
   let url = `https://www.facebook.com/dialog/oauth?client_id=${process.env.FACEBOOK_CLIENT_ID}&state=${tmpToken}`;
-  url += '&scope=publish_pages,manage_pages,publish_actions,user_events';
+  url += '&scope=publish_pages,manage_pages,publish_actions';
   media_token.updateAttributes({
     secret: tmpToken,
   }).then((resp) => {
@@ -41,8 +41,8 @@ function getNewToken(media_token, res) {
 }
 
 function checkPermissions(token, callback) {
-  const permissionUrl = `https://graph.facebook.com/me/permissions?access_token=${token}`;
-  const permissions = ['user_events', 'public_profile', 'publish_actions', 'publish_pages', 'manage_pages'];
+  const permissionUrl = `https://graph.facebook.com/v2.9/me/permissions?access_token=${token}`;
+  const permissions = ['public_profile', 'publish_actions', 'publish_pages', 'manage_pages'];
   request(permissionUrl, (error, response, body) => {
     body = body && JSON.parse(body);
     if (!body || body.error || !body.data || !body.data.length) {
@@ -71,52 +71,52 @@ const confirm = (req, res) => {
   let now = new Date();
 
   MediumToken.findOne({
-    where: {
-      userId,
-      mediumId: facebookMediumId
-    }
-  })
-  .then((mediumToken) => {
-    if (!mediumToken || !mediumToken.secret || mediumToken.secret !== state) {
-      console.log('FB dont have mediumToken or doesnt match secret');
-      return res.status(400).end();
-    }
-    let url = 'https://graph.facebook.com/v2.9/oauth/access_token?';
-    url += `client_id=${process.env.FACEBOOK_CLIENT_ID}`;
-    url += `&redirect_uri=${redirect_uri}`;
-    url += `&client_secret=${process.env.FACEBOOK_CLIENT_SECRET}`;
-    url += `&code=${code}`;
-
-    request(url, (error, response, body) => {
-      const respBody = response && response.body && JSON.parse(response.body);
-      console.log('FB access_token', respBody);
-      if (respBody && respBody.error) {
-        console.log('respBody.error.message', respBody.error.message);
-      } else if (respBody.access_token) {
-        if (respBody.expires_in) {
-          now.setSeconds(now.getSeconds() + respBody.expires_in);
-        } else {
-          now = null;
-        }
-
-        mediumToken.updateAttributes({
-          token: respBody.access_token,
-          expiryDate: now,
-        }).then(() => {
-          res.send({});
-        }).catch((err) => {
-          console.log('error', err);
-          res.status(400).end();
-        });
-      } else {
-        res.status(400).end();
+      where: {
+        userId,
+        mediumId: facebookMediumId
       }
+    })
+    .then((mediumToken) => {
+      if (!mediumToken || !mediumToken.secret || mediumToken.secret !== state) {
+        console.log('FB dont have mediumToken or doesnt match secret');
+        return res.status(400).end();
+      }
+      let url = 'https://graph.facebook.com/v2.9/oauth/access_token?';
+      url += `client_id=${process.env.FACEBOOK_CLIENT_ID}`;
+      url += `&redirect_uri=${redirect_uri}`;
+      url += `&client_secret=${process.env.FACEBOOK_CLIENT_SECRET}`;
+      url += `&code=${code}`;
+
+      request(url, (error, response, body) => {
+        const respBody = response && response.body && JSON.parse(response.body);
+        console.log('FB access_token', respBody);
+        if (respBody && respBody.error) {
+          console.log('respBody.error.message', respBody.error.message);
+        } else if (respBody.access_token) {
+          if (respBody.expires_in) {
+            now.setSeconds(now.getSeconds() + respBody.expires_in);
+          } else {
+            now = null;
+          }
+
+          mediumToken.updateAttributes({
+            token: respBody.access_token,
+            expiryDate: now,
+          }).then(() => {
+            res.send({});
+          }).catch((err) => {
+            console.log('error', err);
+            res.status(400).end();
+          });
+        } else {
+          res.status(400).end();
+        }
+      });
+    })
+    .catch((err) => {
+      console.log('FB failed to get mediumToken', err);
+      res.status(500).end();
     });
-  })
-  .catch((err) => {
-    console.log('FB failed to get mediumToken', err);
-    res.status(500).end();
-  });
 };
 
 function reset(req, res) {

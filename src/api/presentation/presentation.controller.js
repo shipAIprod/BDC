@@ -30,10 +30,10 @@ export const getPresentationPage = (req, res) => {
     getLinkInfo({
       link: req.query.eId
     }, (err, data) => {
+      req.model = getPresentationPageModel(data && data.selectedPollId, data);
       if(err) {
-        return res.status(404).end();
+        req.model.template = 'presentation/2.0/expired';
       }
-      req.model = getPresentationPageModel(data.selectedPollId, data);
       res.render(req.model.template, req.model);
     });
   } else {
@@ -60,6 +60,7 @@ export const updatePresentationPageSettings = (req, res) => {
   req.body.settings = JSON.parse(req.body.settings);
   const supportedChartColors = ['default', 'blue', 'gold'];
   const supportedChartTypes = ['bar', 'column', 'pie'];
+  const supportedWordCloudColors = ['bluetheme', 'goldtheme', 'greentheme', 'bwtheme'];
 
   const settings = {};
   for(let setting in req.body.settings) {
@@ -76,6 +77,10 @@ export const updatePresentationPageSettings = (req, res) => {
       settings[setting] = req.body.settings[setting];
     } else if(setting === 'showInstructions' &&
        typeof req.body.settings[setting] === 'boolean') {
+      settings[setting] = req.body.settings[setting];
+    } else if(setting === 'wordCloudTheme' &&
+      typeof req.body.settings[setting] === 'string' &&
+      supportedWordCloudColors.indexOf(req.body.settings[setting]) !== -1) {
       settings[setting] = req.body.settings[setting];
     }
   }
@@ -230,7 +235,7 @@ export const getUserId = (req, res, next) => {
         return res.status(404).end();
       }
       req.user = {
-        id: +user.dataValues.userId
+        id: +user.userId
       };
       req.body.pollId = req.pollId;
       next();

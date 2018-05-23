@@ -38,6 +38,8 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     unread: 0,
     archived: 0
   };
+  var lastFeedbackDelta = [];
+  var fallBackModeH = null;
   var model = {
     questionText: '',
     optionTexts: [],
@@ -58,23 +60,11 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
       !pollId ||
       !accountName) return;
 
+    pollEventsManager.on('error', activateFallBackMode);
     pollEventsManager.addFilters([accountName, pollId]);
     pollEventsManager.listen(supportedEvents);
 
-    getPollInfo(function(err) {
-      if(err) return;
-      pollType !== 'poll' && loadInitialFeedback(function() {
-        haveFeedback = true;
-        notifyListeners('feedback');
-      });
-      notifyListeners('newActive');
-    });
-
-    updateResults(function(err) {
-      if(err) return;
-      haveResults = true;
-      notifyListeners('results');
-    }, true);
+    populateStore();
 
     // Whenever we get events, we update models
     register([{
@@ -110,6 +100,10 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     pollId = newPollId;
     pollEventsManager.addFilters([pollId]);
 
+    populateStore(havePollInfo);
+  }
+
+  function populateStore(havePollInfo) {
     if (!havePollInfo) {
       getPollInfo(function(err) {
         if(err) return;
@@ -137,9 +131,20 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     }
   }
 
+  function activateFallBackMode(error) {
+    if(fallBackModeH) return;
+    fallBackModeH = setInterval(populateStore, 2000);
+  }
+
+  function deactivateFallBackMode() {
+    fallBackModeH && clearInterval(fallBackModeH);
+    fallBackModeH = null;
+  }
+
   // Need to re-initialize store
   function onPollNew(data) {
     console.log('onPollNew', data);
+    deactivateFallBackMode();
     var newPollId;
     if(data.response) {
       pollInfo = data.response;
@@ -157,6 +162,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
 
   function onPollUpdate(data) {
     console.log('onPollUpdate', data);
+    deactivateFallBackMode();
     if (data.response.delta) {
       parsePartialPollInfo(data.response.set);
     } else {
@@ -168,6 +174,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
 
   function onPollResults(data) {
     console.log('onPollResults', data);
+    deactivateFallBackMode();
     if (data.response.delta) {
       parsePartialPollResultsInfo(data.response.set);
     } else {
@@ -178,6 +185,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
 
   function onPollFeedback(data) {
     console.log('onPollFeedback', data);
+    deactivateFallBackMode();
     if (data.response.delta) {
       parsePartialPollFeedbackInfo(data.response.set);
     } else {
@@ -433,10 +441,16 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
 
   function processFeedback(data, type) {
     type = type || 'all';
+    lastFeedbackDelta = [];
     for(var i = 0; i < data.length; ++i) {
       model.feedback[type].push(data[i].message);
+      lastFeedbackDelta.push(data[i].message);
       type === 'all' && model.feedback.unread.push(data[i].message);
     }
+  }
+
+  function feedbackDelta() {
+    return lastFeedbackDelta;
   }
 
   function getQuestionText() {
@@ -468,6 +482,14 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     return pollType;
   }
 
+  function getMode() {
+    var mode = 'realtime';
+    if(fallBackModeH) {
+      mode = 'polling';
+    }
+    return mode;
+  }
+
   /*
    * DbC
    * eventCallbacks:
@@ -490,10 +512,12 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     options: getOptions,
     results: getResults,
     feedback: getFeedbackForView,
+    lastReceivedFeedback: feedbackDelta,
     mediumState: isVotingEnabled,
     toggleActive: toggleActive,
     active: isActive,
     type: getType,
-    id: getPollId
+    id: getPollId,
+    mode: getMode
   };
 })(jQuery, initPollId, options, presentationPageURLs, EventManager, SecureRequest);

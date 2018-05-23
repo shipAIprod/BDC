@@ -22,9 +22,9 @@ var InstructionsChart = (function() {
     this.options = options;
   };
 
-  InstructionsChart.prototype.create = function(options, containerClass) {
-    this.populateSeries(options);
-    this.containerClass = containerClass;
+  InstructionsChart.prototype.create = function(data) {
+    this.populateSeries(data.options);
+    this.containerClass = data.containerClass;
     this._createChart();
   };
 

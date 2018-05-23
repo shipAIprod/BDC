@@ -25,5 +25,4 @@ const getPollList = (req, res) => {
   });
 };
 
-
 export default getPollList;

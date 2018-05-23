@@ -1,6 +1,7 @@
 import { UniqueConstraintError } from 'sequelize/lib/errors';
 import User from './user.model';
 import Poll from '../../models/poll';
+import UserTour from '../../models/user_tour';
 import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
 import UserWidget from '../../models/user_widget';
@@ -120,6 +121,44 @@ export function create(req, res, next) {
         next(err);
       }
     });
+}
+
+export function getUserTour(req, res) {
+  UserTour.findOne({
+    where: {
+      userId: req.user.id
+    }
+  })
+  .then((tour) => {
+    res[tour ? 'json' : 'status'](tour ? tour : 404).end();
+  })
+  .catch((err) => {
+    res.status(500).end();
+  });
+}
+
+export function saveUserTour(req, res) {
+  if(typeof req.body.tour !== 'string' ||
+     req.body.tour.length > 300) return res.status(400).end();
+
+  try {
+    const tourData = JSON.parse(req.body.tour);
+  } catch(e) {
+    console.log('Failed to save tour data: Corrupted JSON');
+    return res.status(400).end();
+  }
+
+  UserTour.upsert({
+    userId: req.user.id,
+    tour: req.body.tour,
+  })
+  .then(() => {
+    res.status(200).end();
+  })
+  .catch((err) => {
+    console.log('Failed to save user tour:', err);
+    res.status(500).end();
+  });
 }
 
 export function getUserTemplates(req, res) {
@@ -303,8 +342,11 @@ export const getUserByPollId = (pollId, cb, getUserId = false) => {
         user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
       }
       cb(user);
-    })
-    .catch(err => cb(null));
+    });
+  })
+  .catch((err) => {
+    console.log('getUserByPollId: Failed', err);
+    cb(null);
   });
 };
 
