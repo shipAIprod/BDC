@@ -13,6 +13,7 @@ function getGeneralTemplateModel() {
     voterInfoLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/`,
     userVoteLink: '',
     voteLink: '',
+    feedbackSubmissionLink: '',
     accountName: '',
     viewType: '',
     templateTitle: '',

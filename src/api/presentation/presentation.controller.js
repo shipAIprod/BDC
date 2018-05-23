@@ -303,29 +303,6 @@ export const getPreviousPollId = (req, res) => {
   }, false);
 };
 
-export const getFeedback = (req, res) => {
-  const states = ['all', 'unread', 'starred', 'archived'];
-  if(!req.pollId ||
-     !req.query.state ||
-     states.indexOf(req.query.state) === -1) {
-    return res.status(400).end();
-  }
-
-  const selector = {};
-  const refDateTime = req.query.refDateTime || 0;
-  if(req.query.state !== 'all') {
-    selector.selected = req.query.state;
-  }
-
-  feedback.list({pollId: req.pollId}, (err, data) => {
-    if (err) {
-      console.error('Failed to get feedback list', err);
-      return res.status(500).end();
-    }
-    res.json(data);
-  }, selector, refDateTime, 'latest');
-};
-
 export const savePresentationPageLink = (req, res) => {
   if (!req.body.id || isNaN(Number(req.body.id)) ||
      typeof req.body.canStartStopPolls !== 'boolean' ||

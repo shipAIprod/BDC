@@ -65,6 +65,37 @@ export function getList(req, res) {
   }, {selected: state, pollId: +req.query.pollId}, req.query.refDateTime, req.query.order);
 }
 
+export const getOpenFeedback = (req, res) => {
+  if(isNaN(Number(req.query.pollId))) {
+    return res.status(400).end();
+  }
+  req.query.state = 'starred';
+  next();
+};
+
+export const getListByPollId = (req, res) => {
+  const states = ['all', 'unread', 'starred', 'archived'];
+  if(!req.pollId ||
+     !req.query.state ||
+     states.indexOf(req.query.state) === -1) {
+    return res.status(400).end();
+  }
+
+  const selector = {};
+  const refDateTime = req.query.refDateTime || 0;
+  if(req.query.state !== 'all') {
+    selector.selected = req.query.state;
+  }
+
+  feedback.list({pollId: req.pollId}, (err, data) => {
+    if (err) {
+      console.error('Failed to get feedback list', err);
+      return res.status(500).end();
+    }
+    res.json(data);
+  }, selector, refDateTime, 'latest');
+};
+
 export function insertUserIds(req, res) {
   User.findAll({
     attributes: ['userId', 'phoneNumber']
