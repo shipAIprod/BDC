@@ -162,39 +162,68 @@ export function saveUserTour(req, res) {
 }
 
 export function getUserTemplates(req, res) {
-  return UserTemplate.findAll({
-      where: {
-        userId: req.user.id,
+  UserTemplate.findAll({
+    where: {
+      userId: req.user.id,
+    },
+  })
+  .then((templates) => {
+    const templateIds = [];
+    const pollTypeToTemplateType = {
+      poll: {
+        type: 'play'
       },
-    })
-    .then((templates) => {
-      const templateIds = [];
-
-      for (const template of templates) {
-        templateIds.push(template.templateId);
+      qa: {
+        type: 'feedback',
+        class: 'qa',
+      },
+      wordCloud: {
+        type: 'feedback',
+        class: 'wordCloud',
       }
-      Template.findAll({
-          where: {
-            templateId: {
-              $in: templateIds,
-            },
-            type: 'play',
-          },
-        })
-        .then((templatesData) => {
-          let count = 0;
-          for (const templateData of templatesData) {
-            Asset.findOne({ where: { id: templateData.assetId } })
-              .then((asset) => {
-                templateData.dataValues.image = asset.uri;
-                if (count === templatesData.length - 1) {
-                  res.status(200).json(templatesData);
-                }
-                count++;
-              });
+    };
+    const templateCriteria = {
+      templateId: {
+        $in: [],
+      },
+      type: 'play',
+    };
+    if(req.query.type && pollTypeToTemplateType[req.query.type]) {
+      if(pollTypeToTemplateType[req.query.type].type) {
+        templateCriteria.type = pollTypeToTemplateType[req.query.type].type;
+      }
+      if(pollTypeToTemplateType[req.query.type].class) {
+        templateCriteria.class = pollTypeToTemplateType[req.query.type].class;
+      }
+    }
+    for (const template of templates) {
+      templateIds.push(template.templateId);
+    }
+    templateCriteria.templateId.$in = templateIds;
+    Template.findAll({
+      where: templateCriteria,
+    })
+    .then((templatesData) => {
+      if(!templatesData || !templatesData.length) {
+        return res.status(404).end();
+      }
+      let count = 0;
+      for (const templateData of templatesData) {
+        Asset.findOne({ where: { id: templateData.assetId } })
+        .then((asset) => {
+          templateData.dataValues.image = asset.uri;
+          if (count === templatesData.length - 1) {
+            res.status(200).json(templatesData);
           }
+          count++;
         });
+      }
     });
+  })
+  .catch((err) => {
+    console.log('Failed to get user templates:', err);
+    res.status(400).end();
+  });
 }
 
 export function getUserWidgetBackgrounds(req, res) {

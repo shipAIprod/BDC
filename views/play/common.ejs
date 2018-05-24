@@ -4,9 +4,6 @@
 </a>
 <%- include('base'); %>
 <script type="text/javascript">
-  <%- include('controller/user-token', {
-    pollId: pollInfo === 'null' ? null : JSON.parse(pollInfo).id
-  }); %>
   <%- include('controller/general'); %>
   <%- include('../general/controller/game-token'); %>
   <%- include('../general/controller/session-token'); %>

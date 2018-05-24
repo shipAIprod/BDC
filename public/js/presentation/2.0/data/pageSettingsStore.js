@@ -39,4 +39,4 @@ var PageSettingsStore = (function(debounce, links, request, PollS) {
     set: updateProperty
   };
 
-})(debounce, presentationPageURLs, SecureRequest, PollStore);
+})(debounce, templateLinks, SecureRequest, PollStore);

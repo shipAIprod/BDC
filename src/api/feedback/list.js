@@ -65,11 +65,11 @@ export function getList(req, res) {
   }, {selected: state, pollId: +req.query.pollId}, req.query.refDateTime, req.query.order);
 }
 
-export const getOpenFeedback = (req, res) => {
-  if(isNaN(Number(req.query.pollId))) {
+export const getOpenFeedback = (req, res, next) => {
+  if(isNaN(Number(req.query.id))) {
     return res.status(400).end();
   }
-  req.query.state = 'starred';
+  req.pollId = +req.query.id;
   next();
 };
 
@@ -87,7 +87,7 @@ export const getListByPollId = (req, res) => {
     selector.selected = req.query.state;
   }
 
-  feedback.list({pollId: req.pollId}, (err, data) => {
+  getFeedback.list({pollId: req.pollId}, (err, data) => {
     if (err) {
       console.error('Failed to get feedback list', err);
       return res.status(500).end();

@@ -192,9 +192,8 @@ function getPollViewModel(poll, templateDescriptor) {
   if(!poll.poll_setting.WEBShowCorrectOption) {
     poll.poll_setting.WEBCorrectOptionId = null;
   }
-  // TODO: if poll type is qa or wordcloud ->
-  templateDescriptor.feedbackSubmissionLink = '';
   templateDescriptor.templateName = poll.poll_setting.WEBTemplateName || 'general';
+  templateDescriptor.initPollId = poll && poll.id;
   templateDescriptor.pollInfo = JSON.stringify(poll);
 }
 
@@ -220,7 +219,6 @@ function loadPlayTemplate(req, res) {
       }
       getPoll.getPollByPollId(req.pollId, (err, poll) => {
         !err && poll && getPollViewModel(poll, req.viewModel);
-        req.viewModel.accountName = req.accountName;
         res.render(req.viewModel.templateName, req.viewModel);
       });
     break;
@@ -228,7 +226,6 @@ function loadPlayTemplate(req, res) {
       req.viewModel.activePollLink += `${req.accountName}/active`;
       getPoll.getActivePollByAccount(req.accountName, (err, poll) => {
         !err && poll && getPollViewModel(poll, req.viewModel);
-        req.viewModel.accountName = req.accountName;
         res.render(req.viewModel.templateName, req.viewModel);
       });
     break;

@@ -2,20 +2,22 @@
 <html>
 
 <head>
+  <base href="<%- basePath %>">
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
   <title>Swift by Excitem</title>
   <meta name="author" content="Target">
   <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
   <link href="https://fonts.googleapis.com/css?family=Rubik:400,500" rel="stylesheet">
-  <link rel="icon" href="favicon.ico" type="image/x-icon" />
-  <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="css/style-landing-new.css">
+  <link rel="icon" href="static/img/favicon.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="static/css/bootstrap.min.css">
+  <link rel="stylesheet" href="static/css/style-landing-new.css">
+  <link rel="stylesheet" href="static/css/feedback-override.css">
 </head>
 
-<body class="join-event event-response event-response-withimage">
+<body class="join-event event-response">
   <div class="overlay"></div>
-  <div class="bgimg" style="background-image: url(img/bg-generic9.jpg)"></div>
+  <div class="bgimg" style="background-image: url(static/img/bg-generic9.jpg)"></div>
   <!-- Header -->
   <header class="header header--votecode">
     <!-- Logo -->
@@ -36,8 +38,11 @@
   <main class="content content--responseinit">
     <!-- Content Block -->
     <div class="cblock cblock--center cblock--responses notoppadding">
-      <div class="response-confirmation">
-        <p><i class="icon-checkmark"></i>Thanks, your answer is submitted</p>
+      <div class="response-confirmation success">
+        <p><i class="icon-checkmark"></i>Thanks, your feedback was submitted</p>
+      </div>
+      <div class="response-confirmation failed">
+        <p><i class="icon-x"></i>Failed to submit feedback, please try again</p>
       </div>
       <div class="cblock__head nobottomline">
         <p class="small grey">Question | Word Cloud</p>
@@ -46,8 +51,7 @@
           <!-- Form -->
           <div class="form-login">
             <div class="form-group form-group--tight form-group--response">
-              <!-- <p class="counter">25</p> -->
-              <label>Enter your answer</label>
+              <label>Enter your feedback</label>
               <input type="text" class="form-control form-control--largetype form-counted form-answer" name=" " value="" data-inputlength="25">
             </div>
             <div class="form-group form-group--tight">
@@ -87,20 +91,23 @@
     <section class="content">
       <!-- Content Block -->
       <div class="cblock cblock--center cblock--responses notoppadding">
-        <div class="response-confirmation">
-          <p><i class="icon-checkmark"></i>Thanks, your answer is submitted</p>
+        <div class="response-confirmation success">
+          <p><i class="icon-checkmark"></i>Thanks, your feedback was submitted</p>
+        </div>
+        <div class="response-confirmation failed">
+          <p><i class="icon-x"></i>Failed to submit feedback, please try again</p>
         </div>
         <div class="cblock__head">
           <p class="small grey">Question | Word Cloud</p>
           <h3 class="poll-question"></h3>
           <a href="#" class="btn btn-green btn-addresponse">
-            <span>Post Another</span>
+            <span>Post another</span>
           </a>
         </div>
         <div class="cblock__body cblock__body-tabs">
           <!-- Nav tabs -->
           <ul class="nav nav-tabs nav-tabs--simple" role="tablist">
-            <li role="presentation" class="active"><a href="#allresponses" aria-controls="all responses" role="tab" data-toggle="tab">Responses: 47</a></li>
+            <li role="presentation" class="active"><a href="#allresponses" aria-controls="all responses" role="tab" data-toggle="tab">Responses: <span class="feedback-count"></span></a></li>
             <!--
             <li role="presentation"><a href="#topresponses" aria-controls="top responses" role="tab" data-toggle="tab">Top responses</a></li>
             -->
@@ -120,8 +127,7 @@
               <div class="responses">
                 <ul class="list-unstyled list-responses list-responses--withlike"></ul>
               </div>
-            </div>
-            -->
+            </div> -->
           </div>
         </div>
       </div>
@@ -132,9 +138,9 @@
   <!-- EndAll Votes list -->
   <div class="templates">
     <ul>
-      <li>
+      <li class="feedback-list-item">
         <!-- add .active to heart -->
-        <a href="#" class="btn-likeresponse"><span class="numOccurences"></span><i class="icon-heart"></i></a><span class="feedback-message"></span>
+        <a href="#" class="btn-likeresponse hidden"><span class="numOccurences"></span><i class="icon-heart"></i></a><span class="feedback-message"></span>
         <span class="list-reponse-your hidden">Your response</span>
       </li>
     </ul>
@@ -151,6 +157,7 @@
   <script src="static/js/utils.js?v=3"></script>
   <script src="static/js/EventManager.js?v=4"></script>
   <script src="static/js/TokenManager.js"></script>
+  <script src="static/js/UserToken.js"></script>
   <script src="static/js/SecureRequest.js"></script>
   <script type="text/javascript">
       var staticContentLink = '<%- staticContentLink %>',
@@ -159,12 +166,38 @@
           wsPath = '<%- wsPath %>',
           apiPath = '<%- basePath %>',
           initPollId = '<%- initPollId %>',
-          presentationPageURLs = <%- presentationPageURLs %>;
+          accountName = '<%- accountName %>',
+          viewType = '<%- viewType %>',
+          options = {},
+          UIElements = {
+            onAnimation: '.animatedin',
+            question: '.poll-question',
+            feedbackList: '.list-responses',
+            feedbackCount: '.feedback-count',
+            showFeedbackInput: '.btn-addresponse',
+            showResponses: '.btn-seeallresponses',
+            allResponsesSlide: '.response-allvotes',
+            feedbackCharCount: '.form-counted',
+            feedbackCharCountAttr: 'data-inputlength',
+            feedbackInput: '.form-answer',
+            responseReceivedConfirmation: '.response-confirmation',
+            success: '.success',
+            failed: '.failed',
+            submitFeedback: '.btn-submitresponse',
+            feedbackListItem: '.feedback-list-item',
+            feedbackListItemText: '.feedback-message',
+            FeedbackListItemCount: '.numOccurences',
+            likeFeedback: '.btn-likeresponse',
+            userResponseMarker: '.list-reponse-your',
+            userLogoContainer: '.site-logo a',
+            backgroundImage: '.bgimg',
+          };
+          templateLinks = <%- templateLinks %>;
   </script>
   <script src="static/js/presentation/2.0/data/pollStore.js?v=3"></script>
-  <script src="static/js/presentation/2.0/data/userStore.js?v=3"></script>
-  <script src="static/js/presentation/2.0/pollUI.js?v=2"></script>
-  <script src="static/js/presentation/2.0/feedbackUI.js"></script>
+  <script src="static/js/feedback/feedbackList.js"></script>
+  <script src="static/js/feedback/pollUI.js"></script>
+  <script src="static/js/feedback/feedbackUI.js"></script>
   <script src="static/js/feedback/main.js"></script>
 </body>
 
