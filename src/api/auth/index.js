@@ -16,7 +16,15 @@ router.get('/facebook', passport.authenticate('facebook', {
   session: false,
 }));
 
-router.get('/facebook/callback',
+router.get('/google', passport.authenticate('google', {
+  scope: [
+    'https://www.googleapis.com/auth/userinfo.email',
+    'https://www.googleapis.com/auth/userinfo.profile',
+  ],
+  session: false,
+}));
+
+router.get('/social',
   controller.addSocialProfileToBody,
   userController.create,
   registrationController.giveInitialAccountName,
@@ -25,17 +33,18 @@ router.get('/facebook/callback',
   resourceLimitController.insertInitialPlanResponseLimit,
   registrationController.insertUserSettings,
   registrationController.addDefaultView,
-  controller.facebookCallback,
+  controller.socialCallback,
 );
 
-router.get('/social',
-  passport.authenticate('facebook', {
-    session: false,
-  }),
+router.get('/:provider/callback',
+  (req, res, next) => {
+    passport.authenticate(req.params.provider, { session: false })(req, res, next);
+  },
   (req, res) => {
-    const { name: { firstName, lastName}, emails, id, provider } = req.user;
+    const { name: { familyName, givenName}, emails, id, provider, displayName } = req.user;
     const email = emails && emails.length ? emails[0].value : '';
-    const user = { firstName, lastName, id, provider, email };
+    const name = displayName || `${givenName} ${familyName}`;
+    const user = { id, provider, email, name };
     res.render('registration/callback-template', {
       basePath,
       user: JSON.stringify(user),

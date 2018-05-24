@@ -47,6 +47,15 @@ function initSignUpPage() {
     selectedPlanId && localStorage.setItem('planId', selectedPlanId);
     location.href = basePath + 'api/v1/auth/facebook';
   });
+
+  $('#google-btn').on('click', function (e) {
+    e.preventDefault();
+    localStorage.setItem('provider', 'google');
+    localStorage.setItem('type', 'signup');
+    selectedPlanId = getQueryParam('planId');
+    selectedPlanId && localStorage.setItem('planId', selectedPlanId);
+    location.href = basePath + 'api/v1/auth/google';
+  });
 }
 
 function checValidity() {

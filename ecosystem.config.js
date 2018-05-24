@@ -40,6 +40,9 @@ module.exports = {
       FACEBOOK_CLIENT_ID: '773563192653801',
       FACEBOOK_CLIENT_SECRET: '48fc5825ae71d8c7ec765bd36071b46c',
       FACEBOOK_CALLBACK_URL: 'https://unlucky-fly-55.localtunnel.me/api/v1/auth/facebook/callback',
+      GOOGLE_CLIENT_ID: '',
+      GOOGLE_CLIENT_SECRET: '',
+      GOOGLE_CALLBACK_URL: 'https://lovely-chicken-10.localtunnel.me/api/v1/auth/google/callback'
     },
     env_staging: {
       NODE_ENV: "staging",

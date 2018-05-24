@@ -41,7 +41,7 @@ export function logout(req, res) {
 
 export const addSocialProfileToBody = async (req, res, next) => {
   if (Object.keys(req.query).length) {
-    const { firstName, lastName, email, id, provider } = req.query;
+    const { email, id, provider, name, type } = req.query;
 
     const user = await User.findOne({
       where: {
@@ -54,7 +54,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
     });
 
     let errorMessage = 'Something went wrong. Please try again';
-    if (user && req.query.type === 'signup') {
+    if (user && type === 'signup') {
       if (user.socialId) {
         errorMessage = 'An account for this Facebook user already exists, please sign in.';
         return res.json(`${basePath}auth/login?error=${errorMessage}`);
@@ -66,30 +66,30 @@ export const addSocialProfileToBody = async (req, res, next) => {
       return res.json(`${basePath}auth/login?error=${errorMessage}`);
     }
 
-    if (req.query.type === 'signin') {
+    if (type === 'signin') {
       if (user) {
         const token = createJwtToken({ id: user.id });
         return res.json(`${basePath}poll/list?token=${token}`);
-      } else {
-        errorMessage = 'Unable to login, if you do not have an account, please sign up.';
-        return res.json(`${basePath}auth/login?error=${errorMessage}`);
       }
+
+      errorMessage = 'Unable to login, if you do not have an account, please sign up.';
+      return res.json(`${basePath}auth/login?error=${errorMessage}`);
     }
 
     if (!user) {
       req.body = {
         provider,
+        name,
         socialId: id,
         email: email || `${(new Date()).getTime()}_blank@swift.com`,
         password: Math.random().toString(36).slice(2),
-        name: `${firstName} ${lastName}`,
       };
     }
   }
   next();
 };
 
-export const facebookCallback = async (req, res, next) => {
+export const socialCallback = async (req, res, next) => {
   const token = createJwtToken({ id: req.body.userId });
   const { planId } = req.query;
 
