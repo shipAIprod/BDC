@@ -24,7 +24,7 @@ router.get('/google', passport.authenticate('google', {
   session: false,
 }));
 
-router.get('/callback',
+router.get('/social',
   controller.addSocialProfileToBody,
   userController.create,
   registrationController.giveInitialAccountName,
@@ -36,7 +36,7 @@ router.get('/callback',
   controller.socialCallback,
 );
 
-router.get('/:provider/social',
+router.get('/:provider/callback',
   (req, res, next) => {
     passport.authenticate(req.params.provider, { session: false })(req, res, next);
   },
