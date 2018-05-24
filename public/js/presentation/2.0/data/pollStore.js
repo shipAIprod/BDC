@@ -1,4 +1,4 @@
-var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
+var PollStore = (function($, linkOptions, links, EventM, UserT, request) {
   'use strict';
   var pollEventsManager = new EventM('poll');
   var supportedEvents = [{
@@ -27,7 +27,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   var totalVotes = 0;
   var votesRaw;
   var pollInfo;
-  var pollId = +initPollId;
+  var pollId = null;
   var pollType = 'poll';
   var haveResults = false;
   var haveFeedback = false;
@@ -52,16 +52,19 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     }
   };
 
-  /*
-   * Called on startup
-   */
-  function initializeByAccountName(accountName) {
+  function initialize(filters) {
     if (!pollEventsManager ||
-      !pollId ||
-      !accountName) return;
+        !filters) return;
+
+    for(var i = 0; i < filters.length; ++i) {
+      if(!isNaN(+filters[i])) {
+        pollId = filters[i];
+        break;
+      }
+    }
 
     pollEventsManager.on('error', activateFallBackMode);
-    pollEventsManager.addFilters([accountName, pollId]);
+    pollEventsManager.addFilters(filters);
     pollEventsManager.listen(supportedEvents);
 
     populateStore();
@@ -85,11 +88,11 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   /*
    * Next/Prev poll, new active poll
    */
-  function initializeByPollId(newPollId, havePollInfo) {
+  function listenForNewPollId(newPollId, havePollInfo) {
     if (!pollEventsManager ||
-      !pollId ||
-      !newPollId ||
-      (newPollId === pollId)) return;
+        !pollId ||
+        !newPollId ||
+        (newPollId === pollId)) return;
 
     haveResults = false;
     haveFeedback = false;
@@ -149,7 +152,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     if(data.response) {
       pollInfo = data.response;
       newPollId = +data.response.id;
-      initializeByPollId(newPollId, true);
+      listenForNewPollId(newPollId, true);
       active = pollInfo.isActive || false;
       pollType = pollInfo.type || 'poll';
     } else {
@@ -271,7 +274,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
         return cb(err || true);
       }
       cb(null);
-      initializeByPollId(+response.nextPollId);
+      listenForNewPollId(+response.nextPollId);
     });
   }
 
@@ -284,7 +287,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
         return cb(err || true);
       }
       cb(null);
-      initializeByPollId(+response.prevPollId);
+      listenForNewPollId(+response.prevPollId);
     });
   }
 
@@ -384,6 +387,19 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     });
   }
 
+  function submitFeedback(text, cb) {
+    request.post({
+      url: links.submitFeedback,
+      data: {
+        pollId: pollId,
+        message: text,
+        voterId: UserT.get(pollId)
+      }
+    }, function(err, data) {
+      cb(err);
+    });
+  }
+
   function resetPoll(cb) {
     request.put({
       url: links.resetPoll,
@@ -396,6 +412,16 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
       }
       cb(null);
     });
+  }
+
+  function getBackgroundURL() {
+    if(pollInfo && pollInfo.poll_setting &&
+       pollInfo.poll_setting.WEBBackgroundURI &&
+       pollInfo.poll_setting.WEBBackgroundURI !== 'none') {
+      return links.staticContent + pollInfo.poll_setting.WEBBackgroundURI;
+    } else {
+      return "";
+    }
   }
 
   function updatePollModel() {
@@ -503,7 +529,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   }
 
   return {
-    init: initializeByAccountName,
+    init: initialize,
     register: register,
     reset: resetPoll,
     loadNext: loadNext,
@@ -511,6 +537,8 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     question: getQuestionText,
     options: getOptions,
     results: getResults,
+    submitFeedback: submitFeedback,
+    background: getBackgroundURL,
     feedback: getFeedbackForView,
     lastReceivedFeedback: feedbackDelta,
     mediumState: isVotingEnabled,
@@ -520,4 +548,4 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     id: getPollId,
     mode: getMode
   };
-})(jQuery, initPollId, options, presentationPageURLs, EventManager, SecureRequest);
+})(jQuery, options, templateLinks, EventManager, UserToken, SecureRequest);

@@ -1217,6 +1217,9 @@ i {
   width: 100%;
   height: 100%;
   z-index: -1;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
 }
 
 .event-response-withimage .bgimg:before {
@@ -5519,6 +5522,8 @@ i {
   display: flex;
   align-items: center;
   font-size: 1.3em;
+  padding-left: 5px;
+  padding-right: 5px;
 }
 
 .onboarding .onboarding__number.onboarding__number--dual>* {
@@ -5531,11 +5536,16 @@ i {
 
 .onboarding .onboarding__number.onboarding__number--dual .onboarding__numberint {
   text-align: right;
-  padding-right: 5px;
+  padding: 10px;
+  padding-right: 6px;
+  padding-left: 0;
+  margin: -12px 0;
+  border-right: 1px solid rgba(38, 38, 51, 0.08);
 }
 
 .onboarding .onboarding__number.onboarding__number--dual .onboarding__numberno {
   text-align: left;
+  padding-left: 10px;
 }
 
 .onboarding .onboarding__number.onboarding__number--dual .intl-tel-input {
@@ -5574,8 +5584,15 @@ i {
   outline: none;
 }
 
+.onboarding .onboarding__number.onboarding__number--dual .intl-tel-input .selected-flag .iti-arrow {
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 6px solid #555;
+  margin-left: 6px;
+}
+
 .onboarding .onboarding__number.onboarding__number--dual .intl-tel-input .selected-dial-code {
-  padding-right: 15px;
+  padding-right: 27px;
 }
 
 .onboarding .onboarding__changenumber {
@@ -8235,6 +8252,7 @@ i {
 
   .join-event .header {
     padding: 0;
+    padding-top: 4px;
   }
   .join-event .header .site-logo {
     position: absolute;
@@ -8945,6 +8963,13 @@ i {
     padding-bottom: 20px;
     border-bottom: 1px solid rgba(38, 38, 51, 0.1);
     margin-bottom: 0;
+  }
+
+  .event-response .header--votecode {
+    padding: 0;
+  }
+  .event-response .header .site-logo svg {
+    height: 40px;
   }
 }
 

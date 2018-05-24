@@ -7,7 +7,6 @@ import PresentationPageLink from '../../models/poll_presentation_link';
 import { getLinkInfo, upsertPresentationPageLink } from '../../controllers/poll/presentation';
 import hashGen from 'hash.js';
 import model from '../../controllers/model/template';
-import * as feedback from '../../controllers/feedback/get';
 import Redis from 'redis';
 
 const cache = Redis.createClient({
@@ -109,7 +108,7 @@ const getPresentationPageModel = (initPollId, options = {}) => {
   Object.assign(viewModel, {
     options: JSON.stringify(options),
     initPollId,
-    presentationPageURLs: JSON.stringify({
+    templateLinks: JSON.stringify({
       pollResults: `${viewModel.basePath}api/v1/poll/vote/percentages`,
       nextPoll: `${viewModel.basePath}presentation/poll/next`,
       previousPoll: `${viewModel.basePath}presentation/poll/prev`,
@@ -301,29 +300,6 @@ export const getPreviousPollId = (req, res) => {
       prevPollId
     });
   }, false);
-};
-
-export const getFeedback = (req, res) => {
-  const states = ['all', 'unread', 'starred', 'archived'];
-  if(!req.pollId ||
-     !req.query.state ||
-     states.indexOf(req.query.state) === -1) {
-    return res.status(400).end();
-  }
-
-  const selector = {};
-  const refDateTime = req.query.refDateTime || 0;
-  if(req.query.state !== 'all') {
-    selector.selected = req.query.state;
-  }
-
-  feedback.list({pollId: req.pollId}, (err, data) => {
-    if (err) {
-      console.error('Failed to get feedback list', err);
-      return res.status(500).end();
-    }
-    res.json(data);
-  }, selector, refDateTime, 'latest');
 };
 
 export const savePresentationPageLink = (req, res) => {

@@ -96,4 +96,4 @@ var UserStore = (function($, links, request, assetsBase) {
     getUploadFileSizeLimit: getUploadFileSizeLimit,
     uploading: isUploading
   };
-})(jQuery, presentationPageURLs, SecureRequest, assetsLink);
+})(jQuery, templateLinks, SecureRequest, assetsLink);
