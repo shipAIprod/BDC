@@ -6,6 +6,7 @@ import UserSettings from '../../models/user_settings';
 import UserTour from '../../models/user_tour';
 import View from '../../models/view';
 import Coupon from '../../controllers/payment/coupon';
+import Tour from '../../controllers/model/tour';
 import UserUpdate from '../../controllers/user/update';
 import twilioController from '../../controllers/twilio/controller';
 import Customer from '../../controllers/payment/customer';
@@ -331,17 +332,7 @@ const setDefaultTemplates = (req, res, next) => {
 };
 
 const setInitialTours = (req, res, next) => {
-  const tour = {
-    showPollListTour: true,
-    showBillingTour: true,
-    showFeedbackTour: true,
-    showCreatePollTour: true,
-    showCreateQATour: true,
-    showCreateWordCloudTour: true,
-    showRegularDetailsTour: true,
-    showFeedbackDetailsTour: true,
-    showPowerPointEmbedTour: true
-  };
+  const tour = Tour.getTour();
   UserTour.create({
     userId: req.body.userId,
     tour: JSON.stringify(tour),

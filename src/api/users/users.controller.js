@@ -13,6 +13,7 @@ import UserGroup from '../../models/user_group';
 import Group from '../../models/group';
 import Plan from '../../models/plan';
 import Customer from '../../controllers/payment/customer';
+import Tour from '../../controllers/model/tour';
 import Stripe from 'stripe';
 import { BadRequestError, HttpError } from '../../lib/errors/http';
 
@@ -121,7 +122,7 @@ export function getUserTour(req, res) {
 export function saveUserTour(req, res) {
   if(typeof req.body.tour !== 'string' ||
      req.body.tour.length > 300) return res.status(400).end();
-  const expectedProps = ['showPollListTour', 'showBillingTour', 'showFeedbackTour', 'showCreatePollTour', 'showCreateQATour', 'showCreateWordCloudTour', 'showRegularDetailsTour', 'showFeedbackDetailsTour', 'showPowerPointEmbedTour'];
+  const expectedProps = Object.keys(Tour.getTour());
   const tourData = {};
   try {
     const rawData = JSON.parse(req.body.tour);
@@ -134,6 +135,7 @@ export function saveUserTour(req, res) {
       }
     });
   } catch(e) {
+    console.log('Failed to save tour data: Corrupted JSON');
     return res.status(400).end();
   }
 
