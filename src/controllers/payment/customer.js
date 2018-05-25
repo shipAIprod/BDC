@@ -90,11 +90,11 @@ let updateCustomerCard = (userId, planId, amount, stripeCustomerId, token, succC
         console.log('successfully updated customer card data in payment log');
       });
     });
-  })
+  });
 };
 
 export default {
   getOrCreateCustomerId,
   getExistingCustomerId,
   updateCustomerCard,
-}
+};

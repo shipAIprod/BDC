@@ -1,0 +1,208 @@
+import * as controller from '../../controllers/admin/userControls.js';
+import { getCountryCallingCode } from 'libphonenumber-js';
+
+const errorResponse = (res, {status, text}) => {
+  res.status(status).json({
+    error: text,
+  });
+};
+
+export const getSearchPage = (req, res) => {
+  res.render('admin-dashboard/userSearch', {
+    basePath: process.env.API_ROOT,
+    redirectPath: process.env.SERVER_ORIGIN
+  });
+};
+
+export const isAdmin = (req, res, next) => {
+  let caller = req.user;
+  const isAdmin = controller.checkGroupsForAdmin(caller.groups);
+  if(!isAdmin) {
+    return res.status(404).end();
+  }
+  next();
+}
+
+export const getUserByEmail = (req, res) => {
+  if (!req.query.email) {
+    return errorResponse(res, {status: 400, text: "No Email"});
+  }
+  let email = req.query.email;
+  let userData = controller.findUserByEmail(email, (error, userData) => {
+    if (error) {
+      return errorResponse(res, error);
+    }
+    res.send({
+      userData
+    });
+  });
+};
+
+const updateAccountName = (req, res, next) => {
+  if(!req.body.newName) {
+    console.log("Empty account name");
+    next();
+    return;
+  }
+  let newAccountName = req.body.newName;
+  let userId = req.body.userId;
+  controller.updateAccountName(newAccountName, userId, (error) => {
+    if (error) {
+      return errorResponse(res, error);
+    }
+    next();
+  });
+};
+
+const updateUserLogo = (req, res, next) => {
+  let newLogo = req.body.newLogo;
+  if(!newLogo) {
+    console.log("Not updating logo");
+    next();
+    return;
+  }
+  if(newLogo.indexOf('http') === -1) {
+    return errorResponse(res, {status: 400, text: 'Missing "http" in front of the logo URL'});
+  }
+  let userId = req.body.userId;
+  controller.updateUserLogo(newLogo, userId, (error) => {
+    if (error) {
+      return errorResponse(res, error);
+    }
+    next();
+  });
+};
+
+const removeTemplates = (req, res, next) => {
+  let userId = req.body.userId;
+  controller.removeTemplates(userId, (error) => {
+    if (error) {
+      return errorResponse(res, error);
+    }
+    next();
+  });
+};
+
+const addTemplates = (req, res, next) => {
+  let newTemplates = req.body.newTemplates;
+  let userId = req.body.userId;
+  if (newTemplates.length === 0) {
+    return errorResponse(res, {status: 400, text: "No templates were selected"});
+  }
+  controller.addTemplates(newTemplates, userId, (error) => {
+    if (error) {
+      return errorResponse(res, error);
+    }
+    next();
+  });
+};
+
+const deleteStripeID = (req, res, next) => {
+  let deleteID = req.body.resetPaymentData;
+  if(Number(deleteID) === 0) {
+    console.log("Not deleting stripe id");
+    next();
+    return;
+  }
+  let userId = req.body.userId;
+  let result = controller.deleteStripeID(userId, (error) => {
+    if (error) {
+      return errorResponse(res, error);
+    }
+    next();
+  });
+};
+
+const updateExpiryDate = (req, res, next) => {
+  let newActivateDate = req.body.newActivateDate;
+  if(!newActivateDate || newActivateDate === 'false') {
+    console.log("Not changing expiry date");
+    next();
+    return;
+  }
+  let userId = req.body.userId;
+  controller.updateActivatingDate(newActivateDate, userId, (error) => {
+    if (error) {
+      return errorResponse(res, error);
+    }
+    next();
+  });
+};
+
+const updateResponses = (req, res, next) => {
+  let newResponses = req.body.newResponses;
+  if(!newResponses) {
+    console.log("Not updating responses");
+    next();
+    return;
+  }
+  let userId = req.body.userId;
+  controller.updateResponses(newResponses, userId, (error) => {
+    if (error) {
+      return errorResponse(res, error);
+    }
+    next();
+  });
+};
+
+const updatePhoneNumber = (req, res, next) => {
+  let newPhoneNumber = req.body.newNumber;
+  let newPhoneSID = req.body.phoneSID;
+  let newCountryCode = req.body.newCountryCode;
+  let userId = req.body.userId;
+  if(!newPhoneSID || !newPhoneNumber) {
+    console.log("Not updating phone number");
+    next();
+    return;
+  }
+  const newCountryCodeNumeric = !newCountryCode ? '1' : getCountryCallingCode(newCountryCode);
+  const newFullPhoneNumber = !newPhoneNumber ? 0 : +`${newCountryCodeNumeric}${newPhoneNumber}`;
+
+  controller.updatePhoneNumber({
+    newPhoneNumber,
+    newFullPhoneNumber,
+    newCountryCode,
+    newPhoneSID,
+    userId
+  }, (error) => {
+    if (error) {
+      return errorResponse(res, error);
+    }
+    next();
+  });
+};
+
+const updateEmail = (req, res, next) => {
+  let newEmail = req.body.newEmail;
+  let userId = req.body.userId;
+  if(!newEmail) {
+    console.log("Not updating email");
+    next();
+    return;
+  }
+  controller.updateEmail(newEmail, userId, (error) => {
+    if (error) {
+      return errorResponse(res, error);
+    }
+    next();
+  });
+};
+
+const updatePlan = (req, res, next) => {
+  let userId = req.body.userId;
+  let planId = req.body.newPlan;
+  if (!planId) {
+    res.status(200).end();
+    return;
+  }
+  controller.updatePlan(planId, userId, (error) => {
+    if (error) {
+      return errorResponse(res, error);
+    }
+    res.status(200).end();
+  });
+};
+
+export const updateUserData = () => {
+  return [updateAccountName, updateUserLogo, removeTemplates, addTemplates, deleteStripeID, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updatePlan];
+};

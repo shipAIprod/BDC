@@ -6,6 +6,7 @@
       <meta charset="utf-8">
       <link rel="icon" href="static/img/favicon.ico" type="image/x-icon" />
       <link rel="stylesheet" href="static/css/bootstrap.min.css">
+      <link rel="stylesheet" href="static/css/noty.css">
       <link rel="stylesheet" href="static/css/admin.css">
     </head>
     <body>
@@ -13,10 +14,9 @@
       <div class="container find-user">
           <h2>Find a User</h2>
           <form class="form-inline">
-            <input type="email" placeholder="Enter user's email" class="email form-control">
+            <input type="email" placeholder="Enter user's email" class="email form-control" autocomplete="on">
             <button type="submit" class="submit btn btn-default">Find User</button>
           </form>
-          <p class="message"></p>
       </div>
 
       <div class="container user-info">
@@ -24,6 +24,9 @@
           <tbody>
             <tr>
               <th scope="row" class="col-md-3">Account Name:</th><td class="current-name col-md-9"></td>
+            </tr>
+            <tr>
+              <th scope="row" class="col-md-3">Country Code:</th><td class="current-country-code col-md-9"></td>
             </tr>
             <tr>
               <th scope="row" class="col-md-3">Phone Number:</th><td class="current-phone-number col-md-9"></td>
@@ -55,23 +58,27 @@
         <div class="form-group">
           <div class="form-group">
             <label for="change-email">Enter User's New Email</label>
-            <input type="email" placeholder="Email" class="email form-control" id="change-email" autocomplete="off">
+            <input type="email" placeholder="Email" class="email form-control" id="change-email" autocomplete="on">
           </div>
           <div class="form-group">
             <label for="acc-name">Enter New Account Name</label>
-            <input type="text" placeholder="Account Name" id="acc-name" class="form-control" autocomplete="off">
+            <input type="text" placeholder="Account Name" id="acc-name" class="form-control" autocomplete="on">
           </div>
           <div class="form-group">
             <label for="new-logo">Enter Logo URL</label>
-            <input type="url" placeholder="URL" id="new-logo" class="form-control" autocomplete="off">
+            <input type="url" placeholder="URL" id="new-logo" class="form-control" autocomplete="on">
           </div>
           <div class="form-group">
             <label for="responses">Update Number of Responses</label>
-            <input type="number" placeholder="Number of responses" id="responses" min="0" class="form-control" autocomplete="off">
+            <input type="number" placeholder="Number of responses" id="responses" min="0" class="form-control" autocomplete="on">
+          </div>
+          <div class="form-group">
+            <label for="new-countryCode">Update Country Code</label>
+            <input type="text" placeholder="I.e: GB, IN, BR, etc (leave blank for US/CA)" id="new-countryCode" min="0" class="form-control" autocomplete="on" title="" maxlength="10">
           </div>
           <div class="form-group">
             <label for="new-number">Update Phone Number</label>
-            <input type="number" placeholder="Please input 10 digits without the country code" id="new-number" min="0" class="form-control" autocomplete="off" title="10 characters" maxlength="10">
+            <input type="number" placeholder="Please input 10 digits without the country code" id="new-number" min="0" class="form-control" autocomplete="on" title="10 characters" maxlength="10">
             <input type="text" placeholder="PhoneSID" min="0" id="phonesid" class="form-control" autocomplete="off">
           </div>
           <div class="form-group">
@@ -102,7 +109,6 @@
             <label for="change-templates">Change User Templates</label>
           </div>
         </div>
-        <p class="message"></p>
         <button type="submit" class="submit btn btn-default update">Update User Data</button>
       </div>
 
@@ -114,6 +120,8 @@
 
       <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.4/jquery.min.js"></script>
       <script src="static/js/lib/bootstrap.min.js"></script>
+      <script src="static/js/lib/noty.min.js"></script>
+      <script src="static/js/utils/uiNotification.js"></script>
       <script type="text/javascript" src="static/js/admin-dash.js"></script>
       <script>
         const basePath = '<%- basePath %>';

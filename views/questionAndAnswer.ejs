@@ -65,15 +65,10 @@
   <div class="presentation-head">
     <div class="presentation-vote">
       <ul class="list-inline list-voteoptions">
-        <%if (JSON.parse(pollInfo).poll_setting.smsEnabled && JSON.parse(user).phoneNumber) { %>
+        <%if (JSON.parse(pollInfo).poll_setting.smsEnabled && JSON.parse(user).formattedPhoneNumber) { %>
         <li class="list-vote-options-highlight">
           <p><i class="icon-phone picto"></i>Respond to</p>
-          <p class="list-vote-options-link">(<%
-              var phoneNumber = JSON.parse(user).phoneNumber.toString();
-              var prefix = phoneNumber.substring(0, 3);
-              var firstPart = phoneNumber.substring(3, 6);
-              var lastPart = phoneNumber.substring(6);
-            %><%= prefix %>) <%= firstPart %>-<%= lastPart %></p>
+          <p class="list-vote-options-link"><%= JSON.parse(user).formattedPhoneNumber %></p>
         </li>
         <% } %>
       </ul>

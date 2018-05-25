@@ -20,11 +20,11 @@
   display: none;
   text-decoration: line-through;
 }
+
 .discounted .old-price {
   display: block;
 }
 
-#phone-list {
-  max-height: 215px;
-  overflow-y: scroll;
+.onboarding .onboarding__foot {
+  padding-bottom: 50px;
 }

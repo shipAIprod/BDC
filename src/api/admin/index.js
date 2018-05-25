@@ -1,6 +1,6 @@
 import express from 'express';
 
-import * as controller from './admin';
+import * as controller from './userAccount';
 
 const router = express.Router();
 
