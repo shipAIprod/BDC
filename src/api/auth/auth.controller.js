@@ -69,7 +69,10 @@ export const addSocialProfileToBody = async (req, res, next) => {
     if (type === 'signin') {
       if (user) {
         const token = createJwtToken({ id: user.id });
-        return res.json(`${basePath}poll/list?token=${token}`);
+        return res.json({
+          token,
+          url: 'api/v1/poll/list',
+        });
       }
 
       errorMessage = 'Unable to login, if you do not have an account, please sign up.';
@@ -92,15 +95,18 @@ export const addSocialProfileToBody = async (req, res, next) => {
 export const socialCallback = async (req, res, next) => {
   const token = createJwtToken({ id: req.body.userId });
   const { planId } = req.query;
-
+  const response = {
+    token,
+    url: '',
+  };
 
   if (req.body.email.includes('_blank@swift.com')) {
-    return res.json(`${basePath}api/v1/registration/signup-email?token=${token}${planId ? `&plandId=${planId}` : ''}`);
+    response.url = `api/v1/registration/signup-email?${planId ? `&plandId=${planId}` : ''}`;
+  } else if (planId) {
+    response.url = `api/v1/registration/signup-payment?planId=${planId}`;
+  } else {
+    response.url = 'api/v1/poll/list';
   }
 
-  if (planId) {
-    return res.json(`${basePath}api/v1/registration/signup-payment?planId=${planId}&token=${token}`);
-  }
-
-  return res.json(`${basePath}poll/list?token=${token}`);
+  return res.json(response);
 };
