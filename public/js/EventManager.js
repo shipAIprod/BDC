@@ -10,6 +10,7 @@ function EventManager(resourceType) {
   this.events = [];
   this.activeInstances = [];
   this.pendingOperations = [];
+  this.errorCallback = null;
 
   this._watchConnection();
 }
@@ -33,6 +34,19 @@ EventManager.prototype._watchConnection = function() {
     self.ready = false;
     self.registered = false;
   });
+
+  this.client.on('error', function(error) {
+    if(error.type && error.type === 'TransportError' && errorCallback) {
+      errorCallback(error);
+    }
+  });
+};
+
+EventManager.prototype.on = function(type, cb) {
+  if(type === 'error' &&
+     typeof cb === 'function') {
+    errorCallback = cb;
+  }
 };
 
 EventManager.prototype.addFilters = function(instances) {
