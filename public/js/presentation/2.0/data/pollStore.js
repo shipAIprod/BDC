@@ -25,6 +25,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   var pollId = +initPollId;
   var haveResults = false;
   var active = false;
+  var fallBackModeH = null;
   var model = {
     questionText: '',
     optionTexts: [],
@@ -39,18 +40,11 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
       !pollId ||
       !accountName) return;
 
+    pollEventsManager.on('error', activateFallBackMode);
     pollEventsManager.addFilters([accountName, pollId]);
     pollEventsManager.listen(supportedEvents);
 
-    getPollInfo(function(err) {
-      if(err) return;
-      notifyListeners('newActive');
-    });
-    updateResults(function(err) {
-      if(err) return;
-      haveResults = true;
-      notifyListeners('results');
-    }, true);
+    populateStore();
 
     // Whenever we get events, we update models
     register([{
@@ -85,6 +79,10 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     pollId = newPollId;
     pollEventsManager.addFilters([pollId]);
 
+    populateStore(havePollInfo);
+  }
+
+  function populateStore(havePollInfo) {
     if (!havePollInfo) {
       getPollInfo(function(err) {
         if(err) return;
@@ -99,9 +97,20 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     }, true);
   }
 
+  function activateFallBackMode(error) {
+    if(fallBackModeH) return;
+    fallBackModeH = setInterval(populateStore, 2000);
+  }
+
+  function deactivateFallBackMode() {
+    fallBackModeH && clearInterval(fallBackModeH);
+    fallBackModeH = null;
+  }
+
   // Need to re-initialize store
   function onPollNew(data) {
     console.log('onPollNew', data);
+    deactivateFallBackMode();
     var newPollId;
     if(data.response) {
       pollInfo = data.response;
@@ -118,6 +127,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
 
   function onPollUpdate(data) {
     console.log('onPollUpdate', data);
+    deactivateFallBackMode();
     if (data.response.delta) {
       parsePartialPollInfo(data.response.set);
     } else {
@@ -129,6 +139,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
 
   function onPollResults(data) {
     console.log('onPollResults', data);
+    deactivateFallBackMode();
     if (data.response.delta) {
       parsePartialPollResultsInfo(data.response.set);
     } else {
@@ -359,6 +370,18 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     return active;
   }
 
+  function getType() {
+    return pollType;
+  }
+
+  function getMode() {
+    var mode = 'realtime';
+    if(fallBackModeH) {
+      mode = 'polling';
+    }
+    return mode;
+  }
+
   /*
    * DbC
    * eventCallbacks:
@@ -384,6 +407,8 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     mediumState: isVotingEnabled,
     toggleActive: toggleActive,
     active: isActive,
-    id: getPollId
+    type: getType,
+    id: getPollId,
+    mode: getMode
   };
 })(jQuery, initPollId, options, presentationPageURLs, EventManager, SecureRequest);

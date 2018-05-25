@@ -9,6 +9,10 @@ var BarChart = (function(hCharts) {
     this.chart = null;
     this.categories;
     this.series;
+    this.defaultAnimation = {
+      duration: 1000
+    };
+    this.animation;
     this.containerClass = '';
     this.selectedColorScheme = 'default';
     this.colors = {
@@ -101,11 +105,23 @@ var BarChart = (function(hCharts) {
     this.chart.reflow();
   };
 
-  BarChart.prototype.create = function(options, results, containerClass, colorScheme) {
-    this.updateColor(colorScheme, false);
-    this.populateCategories(options);
-    this.populateSeries(results);
-    this.containerClass = containerClass;
+  BarChart.prototype.clear = function() {
+    if (this.chart) {
+      this.chart.destroy();
+      this.chart = null;
+    }
+  };
+
+  BarChart.prototype.create = function(data) {
+    this.updateColor(data.colorScheme, false);
+    this.populateCategories(data.options);
+    this.populateSeries(data.results);
+    if(data.animate && data.animate === 'polling') {
+      this.animation = false;
+    } else {
+      this.animation = this.defaultAnimation;
+    }
+    this.containerClass = data.containerClass;
     this._createChart();
   };
 
@@ -188,6 +204,9 @@ var BarChart = (function(hCharts) {
           pointPadding: 0,
           maxPointWidth: 60,
           minPointLength: 10
+        },
+        series: {
+          animation: this.animation
         }
       },
       legend: {
