@@ -2510,6 +2510,13 @@ i {
   margin-bottom: 0;
 }
 
+.introactive .presentation__chart,
+.introactive .alert-inactive,
+.introvisible .presentation__chart,
+.introvisible .alert-inactive {
+  display: none;
+}
+
 .introvisible .presentation__intro,
 .introactive .presentation__intro {
   opacity: 1;

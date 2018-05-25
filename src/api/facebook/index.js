@@ -2,9 +2,7 @@ import express from 'express';
 import authentication from './authenticate';
 import pages from '../../controllers/facebook/pages';
 
-
 const router = express.Router();
-
 
 router.get('/authState', authentication.getState);
 router.get('/confirm', authentication.confirm);
@@ -13,7 +11,7 @@ router.put('/reset', authentication.reset);
 router.get('/pages', (req, res) => {
   pages.get(req.user.id, result => {
     res.send(result);
-  })
+  });
 });
 
 router.get('/posts', (req, res) => {

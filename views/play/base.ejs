@@ -20,6 +20,7 @@
 </script>
 <script src="socket.io/socket.io.js"></script>
 <script src="static/js/lib/fastclick.js"></script>
+<script src="https://cdn.ravenjs.com/3.25.1/raven.min.js" crossorigin="anonymous"></script>
 <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
 <script src="static/js/lib/bootstrap.min.js"></script>
 <!--<script src="//www.google.com/recaptcha/api.js"></script>-->
@@ -28,9 +29,12 @@
 <script src="static/js/lib/iframeResizer.contentWindow.min.js"></script>
 <script src="static/js/lib/prefixfree.min.js"></script>
 <script src="static/js/lib/jquery.animateNumber.min.js"></script>
-<script src="static/js/utils.js?v=2"></script>
-<script src="static/js/EventManager.js?v=3"></script>
+<script src="static/js/utils.js?v=3"></script>
+<script src="static/js/EventManager.js?v=4"></script>
 <script type="text/javascript">
   <%- include('controller/view'); %>
   <%- include('../general/controller/poll'); %>
+  $(function() {
+    Raven.config('https://5a663cb86a344530a096d9a4754f2a81@sentry.io/241088').install();
+  });
 </script>

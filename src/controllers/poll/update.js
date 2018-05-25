@@ -1,3 +1,4 @@
+import sequelize from 'sequelize';
 import Poll from '../../models/poll';
 import PollQuestion from '../../models/poll_question';
 import PollSetting from '../../models/poll_settings';
@@ -11,7 +12,7 @@ const updateByKeyValues = (pollId, userId, keys, values, successClb, errorClb) =
     typeof errorClb === 'function' && errorClb('missing parameter');
     return;
   }
-  Poll.findOne({where: {id: pollId, userId}})
+  Poll.findOne({ where: { id: pollId, userId } })
     .then((poll) => {
       if (!poll) {
         typeof errorClb === 'function' && errorClb('poll is not found');
@@ -24,22 +25,22 @@ const updateByKeyValues = (pollId, userId, keys, values, successClb, errorClb) =
       poll.updateAttributes(data).then(() => {
         typeof successClb === 'function' && successClb();
       }).catch((err) => {
-        typeof errorClb === 'function' && errorClb('poll is not updated: ' + err);
+        typeof errorClb === 'function' && errorClb(`poll is not updated: ${err}`);
       });
     }).catch((err) => {
-      typeof errorClb === 'function' && errorClb('poll is not found: ' + err);
+      typeof errorClb === 'function' && errorClb(`poll is not found: ${err}`);
     });
 };
 
 const updatePollQuestion = (data, clb) => {
   const questionId = data.questionId;
   const question = data.question;
-  PollQuestion.update({ question }, {where: {id: questionId}})
-              .then((updatedQuestion) => {
-                typeof clb === 'function' && clb(null);
-              }).catch((err) => {
-                typeof clb === 'function' && clb(err);
-              });
+  PollQuestion.update({ question }, { where: { id: questionId } })
+    .then((updatedQuestion) => {
+      typeof clb === 'function' && clb(null);
+    }).catch((err) => {
+      typeof clb === 'function' && clb(err);
+    });
 };
 
 const updatePollSettings = (data, clb) => {
@@ -77,7 +78,7 @@ const updatePollSettings = (data, clb) => {
     fbPollingType: data.FB && data.FB.type,
     fbPage: data.FB && data.FB.page,
     fbPostId: data.FB && data.FB.postId,
-  }, {where: {pollId}}).then(() => {
+  }, { where: { pollId } }).then(() => {
     typeof clb === 'function' && clb(null);
   }).catch((err) => {
     typeof clb === 'function' && clb(err);
@@ -86,7 +87,7 @@ const updatePollSettings = (data, clb) => {
 
 const removePollOptions = (questionId, optionIds, clb) => {
   PollOption.destroy({
-    where: {questionId, id: optionIds},
+    where: { questionId, id: optionIds },
   }).then((done) => {
     typeof clb === 'function' && clb();
   }).catch((err) => {
@@ -98,7 +99,7 @@ const updateOptions = (data, clb) => {
   const replaceOptions = (clb) => {
     let counter = 0;
     let erroredOut = false;
-    PollOption.findAll({where: {questionId}}).then((options) => {
+    PollOption.findAll({ where: { questionId } }).then((options) => {
       options.forEach((optionFromDB, key) => {
         if (erroredOut) return;
         const newOptionText = data.options[key] && data.options[key].text;
@@ -107,16 +108,16 @@ const updateOptions = (data, clb) => {
         newOptionText && PollOption.update({
           optionText: newOptionText,
           optionImage: newOptionImage,
-          TWHashtag: hashtag
-        }, {where: {id: optionFromDB.id}})
-           .then((updatedOption) => {
-             if (++counter === options.length) {
-               typeof clb === 'function' && clb();
-             }
-           }).catch((err) => {
-             erroredOut = true;
-             typeof clb === 'function' && clb(err);
-           });
+          TWHashtag: hashtag,
+        }, { where: { id: optionFromDB.id } })
+          .then((updatedOption) => {
+            if (++counter === options.length) {
+              typeof clb === 'function' && clb();
+            }
+          }).catch((err) => {
+            erroredOut = true;
+            typeof clb === 'function' && clb(err);
+          });
       });
     });
   };
@@ -149,7 +150,7 @@ const updateOptions = (data, clb) => {
   };
 
   let questionId = data.questionId;
-  PollOption.findAll({where: {questionId}}).then((options) => {
+  PollOption.findAll({ where: { questionId } }).then((options) => {
     if (data.options.length > options.length) {
       addOptions(data, options, clb);
     } else if (data.options.length < options.length) {
@@ -166,10 +167,119 @@ const updatePollType = (userId, data, clb) => {
   updateByKeyValues(pollId, userId, ['type'], [type],
     () => {
       clb();
-    }, error => {
+    }, (error) => {
       clb(error);
     });
-} ;
+};
+
+const pollPosition = ({ userId, pollId, oldPosition, newPosition }, cb) => {
+  if (oldPosition === newPosition) return cb(false);
+
+  const updateSurroundingPolls = (cb) => {
+    const positionChange = (oldPosition < newPosition) ? sequelize.literal('position - 1') : sequelize.literal('position + 1');
+    const positionQuery = {};
+    if (oldPosition < newPosition) {
+      positionQuery.$gt = oldPosition;
+      positionQuery.$lte = newPosition;
+    } else {
+      positionQuery.$gte = newPosition;
+      positionQuery.$lt = oldPosition;
+    }
+    Poll.update({
+      position: positionChange,
+    }, {
+      where: {
+        userId,
+        position: positionQuery,
+      },
+    })
+    .then(() => {
+      cb(null);
+    })
+    .catch((err) => {
+      console.log('Failed to re-order polls', err);
+      cb(err);
+    });
+  };
+
+  const updatePollPosition = (cb) => {
+    Poll.update({
+      position: newPosition,
+    }, {
+      where: {
+        userId,
+        id: pollId,
+      },
+    })
+    .then(() => {
+      cb(null);
+    })
+    .catch((err) => {
+      console.log('Failed to re-position poll', err);
+      cb(err);
+    });
+  };
+
+  updateSurroundingPolls((err) => {
+    if (err) {
+      return cb(err);
+    }
+    updatePollPosition((err) => {
+      cb(err || null);
+    });
+  });
+};
+
+const pollPositionsOnPollCreation = (userId, cb) => {
+  Poll.update({
+    position: sequelize.literal('position + 1'),
+  }, {
+    where: {
+      userId,
+      isDeleted: false,
+    },
+  })
+  .then(() => {
+    cb(null);
+  })
+  .catch((err) => {
+    console.log('Failed to re-order polls on poll creation', err);
+    cb(err);
+  });
+};
+
+const pollPositionsOnPollDeletion = (pollId, userId, cb) => {
+  Poll.findOne({
+    where: {
+      id: pollId,
+    },
+  })
+  .then((pollData) => {
+    if (!pollData || !pollData.position) return cb(true);
+    Poll.update({
+      position: sequelize.literal('position - 1'),
+    }, {
+      where: {
+        position: {
+          $gt: pollData.position,
+        },
+        userId,
+        isDeleted: false,
+      },
+    })
+      .then(() => {
+        cb(null);
+      })
+      .catch((err) => {
+        console.log('pollPositionsOnPollDeletion: Failed to re-order polls on poll deletion', err);
+        cb(err);
+      });
+  })
+  .catch((err) => {
+    console.log('pollPositionsOnPollDeletion: Failed to get poll info of deleted poll', err);
+    cb(err);
+  });
+};
 
 export default {
   updateByKeyValues,
@@ -177,4 +287,7 @@ export default {
   updatePollSettings,
   updateOptions,
   updatePollType,
+  pollPosition,
+  pollPositionsOnPollCreation,
+  pollPositionsOnPollDeletion,
 };

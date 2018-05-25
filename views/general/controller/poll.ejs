@@ -53,9 +53,8 @@ var Poll = (function() {
   function onNewActivePoll(data) {
     console.log('onNewActivePoll', data);
     if(['nextPoll', 'leaderboard', 'CTA', 'dynamic'].indexOf(viewType) === -1 ||
-       typeof data.response === 'undefined' ||
-       isNaN(Number(data.response.id))) return;
-    lastActivePollId = Number(data.response.id);
+       typeof data.response === 'undefined') return;
+    lastActivePollId = data.response.id && Number(data.response.id);
     hasActivePollChanged = true;
 
     if(typeof eventListeners['newActive'] === 'function') {
@@ -400,13 +399,13 @@ var Poll = (function() {
   }
 
   function storyLinkProps() {
-    if (!pollInfo.poll_setting.WEBStoryLinkURL.startsWith('http')) {
+    if (!pollInfo.poll_setting.WEBStoryLinkURL.lastIndexOf('http', 0) === 0) {
       pollInfo.poll_setting.WEBStoryLinkURL = 'http://' + pollInfo.poll_setting.WEBStoryLinkURL;
     }
     if (typeof pollInfo.poll_setting.WEBStoryLinkImage !== 'string') {
       pollInfo.poll_setting.WEBStoryLinkImage = '';
     } else if (pollInfo.poll_setting.WEBStoryLinkImage.length > 0 &&
-               !pollInfo.poll_setting.WEBStoryLinkImage.startsWith('http')) {
+               !pollInfo.poll_setting.WEBStoryLinkImage.lastIndexOf('http', 0) === 0) {
       pollInfo.poll_setting.WEBStoryLinkImage = 'http://' + pollInfo.poll_setting.WEBStoryLinkImage;
     }
     return {
