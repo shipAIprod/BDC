@@ -1,5 +1,5 @@
 import Sequelize from 'sequelize';
-import database from '../lib/database.js'
+import database from '../lib/database.js';
 import User from './user';
 
 let Poll = database.define('poll', {
@@ -7,7 +7,12 @@ let Poll = database.define('poll', {
   isActive: Sequelize.BOOLEAN,
   stopDate: Sequelize.DATE,
   isDeleted: Sequelize.BOOLEAN,
-  type: Sequelize.ENUM('poll', 'qa', 'wordCloud')
+  type: Sequelize.ENUM('poll', 'qa', 'wordCloud'),
+  position: {
+    type: Sequelize.INTEGER,
+    allowNull: false,
+    defaultValue: 1
+  },
 });
 
 User.hasMany(Poll, {foreignKey: 'userId'});

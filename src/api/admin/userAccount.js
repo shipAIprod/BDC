@@ -1,4 +1,5 @@
 import * as controller from '../../controllers/admin/userControls.js';
+import { getCountryCallingCode } from 'libphonenumber-js';
 
 const errorResponse = (res, {status, text}) => {
   res.status(status).json({
@@ -145,15 +146,25 @@ const updateResponses = (req, res, next) => {
 };
 
 const updatePhoneNumber = (req, res, next) => {
-  let newNumber = req.body.newNumber;
+  let newPhoneNumber = req.body.newNumber;
   let newPhoneSID = req.body.phoneSID;
+  let newCountryCode = req.body.newCountryCode;
   let userId = req.body.userId;
-  if(!newPhoneSID || !newNumber) {
+  if(!newPhoneSID || !newPhoneNumber) {
     console.log("Not updating phone number");
     next();
     return;
   }
-  controller.updatePhoneNumber(newNumber, newPhoneSID, userId, (error) => {
+  const newCountryCodeNumeric = !newCountryCode ? '1' : getCountryCallingCode(newCountryCode);
+  const newFullPhoneNumber = !newPhoneNumber ? 0 : +`${newCountryCodeNumeric}${newPhoneNumber}`;
+
+  controller.updatePhoneNumber({
+    newPhoneNumber,
+    newFullPhoneNumber,
+    newCountryCode,
+    newPhoneSID,
+    userId
+  }, (error) => {
     if (error) {
       return errorResponse(res, error);
     }

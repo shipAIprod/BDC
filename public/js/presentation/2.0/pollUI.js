@@ -117,4 +117,4 @@ var PollUI = (function($, linkOptions, links, PollS, uiNotification, TokenM, req
   return {
     init: initialize
   };
-})(jQuery, options, presentationPageURLs, PollStore, UiNotification, TokenManager, SecureRequest);
+})(jQuery, options, templateLinks, PollStore, UiNotification, TokenManager, SecureRequest);

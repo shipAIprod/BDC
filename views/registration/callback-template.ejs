@@ -1,0 +1,43 @@
+<html>
+
+<head>
+  <base href="<%- basePath %>">
+  <title>Please wait</title>
+</head>
+
+<body>
+  Please wait...
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+  <script src="static/js/utils.js"></script>
+  <script>
+    $(document).ready(function($) {
+      var basePath = '<%- basePath %>';
+      var user = '<%- user %>';
+      var type = localStorage.getItem('type');
+      var planId = localStorage.getItem('planId');
+      var url = basePath + 'api/v1/auth/social';
+
+      if (type && !planId) {
+        url += '?type=' + type;
+      } else if (type && planId) {
+        url += '?type=' + type + '&planId=' + planId;
+      } else {
+        url += '?type=signin';
+      }
+
+      $.ajax({
+        url: url,
+        type: 'GET',
+        data: JSON.parse(user),
+        success: function(data) {
+          location.href = data;
+        },
+        error: function(err, errorMessage) {
+          $('body').append('<p>' + errorMessage + '</p>');
+        },
+      });
+    })
+  </script>
+</body>
+
+</html>

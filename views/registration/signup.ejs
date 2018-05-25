@@ -135,7 +135,16 @@
               </div>
               <p class="delimitor delimitor--hor"><span>OR</span></p>
               <div class="form-group form-group--tight">
-                <a href="api/v1/auth/facebook?type=signup" class="btn btn-facebook btn--withicon btn-block"><i class="icon-facebook"></i>Sign up with Facebook</a>
+                <button class="btn btn-facebook btn--withicon btn-block" id="facebook-btn">
+                    <i class="icon-facebook"></i>
+                    Sign up with Facebook
+                </button>
+              </div>
+              <div class="form-group form-group--tight">
+                <button class="btn btn-google btn--withicon btn-block" id="google-btn">
+                  <i class="icon-google"></i>
+                  Sign up with Google
+                </button>
               </div>
               <div class="form-group form-group--additional text-center">
                 <p class="smalltype grey">By signing up you agree with our <a target="_blank" href="https://swift.excitem.com/Terms.php" class="btn-text">Terms &amp; Conditions.</a></p>
@@ -152,6 +161,7 @@
     </div>
   </main>
   <!-- End Content Block -->
+  <script src="https://cdn.ravenjs.com/3.25.1/raven.min.js" crossorigin="anonymous"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-polyfill/6.23.0/polyfill.min.js"></script>
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
   <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
@@ -159,8 +169,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/hideshowpassword/2.0.10/hideShowPassword.min.js"></script>
   <script src="static/js/lib/phanimate.jquery.js"></script>
   <script src="static/js/custom-landing.js"></script>
-  <script src="static/js/registration/index.js"></script>
+  <script src="static/js/registration/index.js?v=2"></script>
   <script src="static/js/registration/signup.js"></script>
+  <script src="static/js/utils.js"></script>
   <script>
   basePath = '<%- basePath %>';
   initSignUpPage()

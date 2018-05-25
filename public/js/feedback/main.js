@@ -1,0 +1,56 @@
+(function($, initPollId, accountName, viewType, uiSelectors, PollS, PollUI, FeedbackUI) {
+  'use strict';
+  var initPollSetup = false;
+
+  function initialize() {
+    var filters = [initPollId];
+    $('input[type="checkbox"].switch').checkbox({
+      toggle: true
+    });
+
+    initAnimation();
+    if(accountName) {
+      filters.push(accountName);
+    }
+
+    PollS.init(filters);
+    PollS.register([
+      {
+        name: 'newActive',
+        callback: onPollNew
+      }
+    ]);
+    PollUI.init();
+    FeedbackUI.init();
+  }
+
+  function initAnimation() {
+    setTimeout(function() {
+      $(uiSelectors.feedbackInput).focus();
+    }, 500);
+
+    $(uiSelectors.onAnimation).each(function() {
+      var self = this;
+      var counter = 0;
+
+      setTimeout(function() {
+        $(self).addClass('in');
+
+        setTimeout(function() {
+          $(self).addClass('stop');
+        }, 300);
+
+      }, 80 * counter++);
+    });
+  }
+
+  function onPollNew() {
+    if(['nextPoll', 'leaderboard', 'CTA', 'dynamic'].indexOf(viewType) !== -1 && initPollSetup) {
+      location.reload();
+    }
+    initPollSetup = true;
+  }
+
+  initialize();
+
+})(jQuery, initPollId, accountName, viewType, UIElements, PollStore, PollUI, FeedbackUI);

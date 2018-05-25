@@ -1,6 +1,7 @@
 import { UniqueConstraintError } from 'sequelize/lib/errors';
 import User from './user.model';
 import Poll from '../../models/poll';
+import UserTour from '../../models/user_tour';
 import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
 import UserWidget from '../../models/user_widget';
@@ -122,40 +123,107 @@ export function create(req, res, next) {
     });
 }
 
-export function getUserTemplates(req, res) {
-  return UserTemplate.findAll({
-      where: {
-        userId: req.user.id,
-      },
-    })
-    .then((templates) => {
-      const templateIds = [];
+export function getUserTour(req, res) {
+  UserTour.findOne({
+    where: {
+      userId: req.user.id
+    }
+  })
+  .then((tour) => {
+    res[tour ? 'json' : 'status'](tour ? tour : 404).end();
+  })
+  .catch((err) => {
+    res.status(500).end();
+  });
+}
 
-      for (const template of templates) {
-        templateIds.push(template.templateId);
+export function saveUserTour(req, res) {
+  if(typeof req.body.tour !== 'string' ||
+     req.body.tour.length > 300) return res.status(400).end();
+
+  try {
+    const tourData = JSON.parse(req.body.tour);
+  } catch(e) {
+    console.log('Failed to save tour data: Corrupted JSON');
+    return res.status(400).end();
+  }
+
+  UserTour.upsert({
+    userId: req.user.id,
+    tour: req.body.tour,
+  })
+  .then(() => {
+    res.status(200).end();
+  })
+  .catch((err) => {
+    console.log('Failed to save user tour:', err);
+    res.status(500).end();
+  });
+}
+
+export function getUserTemplates(req, res) {
+  UserTemplate.findAll({
+    where: {
+      userId: req.user.id,
+    },
+  })
+  .then((templates) => {
+    const templateIds = [];
+    const pollTypeToTemplateType = {
+      poll: {
+        type: 'play'
+      },
+      qa: {
+        type: 'feedback',
+        class: 'qa',
+      },
+      wordCloud: {
+        type: 'feedback',
+        class: 'wordCloud',
       }
-      Template.findAll({
-          where: {
-            templateId: {
-              $in: templateIds,
-            },
-            type: 'play',
-          },
-        })
-        .then((templatesData) => {
-          let count = 0;
-          for (const templateData of templatesData) {
-            Asset.findOne({ where: { id: templateData.assetId } })
-              .then((asset) => {
-                templateData.dataValues.image = asset.uri;
-                if (count === templatesData.length - 1) {
-                  res.status(200).json(templatesData);
-                }
-                count++;
-              });
+    };
+    const templateCriteria = {
+      templateId: {
+        $in: [],
+      },
+      type: 'play',
+    };
+    if(req.query.type && pollTypeToTemplateType[req.query.type]) {
+      if(pollTypeToTemplateType[req.query.type].type) {
+        templateCriteria.type = pollTypeToTemplateType[req.query.type].type;
+      }
+      if(pollTypeToTemplateType[req.query.type].class) {
+        templateCriteria.class = pollTypeToTemplateType[req.query.type].class;
+      }
+    }
+    for (const template of templates) {
+      templateIds.push(template.templateId);
+    }
+    templateCriteria.templateId.$in = templateIds;
+    Template.findAll({
+      where: templateCriteria,
+    })
+    .then((templatesData) => {
+      if(!templatesData || !templatesData.length) {
+        return res.status(404).end();
+      }
+      let count = 0;
+      for (const templateData of templatesData) {
+        Asset.findOne({ where: { id: templateData.assetId } })
+        .then((asset) => {
+          templateData.dataValues.image = asset.uri;
+          if (count === templatesData.length - 1) {
+            res.status(200).json(templatesData);
           }
+          count++;
         });
+      }
     });
+  })
+  .catch((err) => {
+    console.log('Failed to get user templates:', err);
+    res.status(400).end();
+  });
 }
 
 export function getUserWidgetBackgrounds(req, res) {

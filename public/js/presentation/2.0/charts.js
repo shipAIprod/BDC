@@ -223,7 +223,7 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
   }
 
   function switchToActiveChart() {
-    $('.pielegend, .column-votes').hide();
+    $('.presentationchart, .pielegend, .column-votes').hide();
     $('.' + chartTypes.instructions.buttonClass).prop('checked', false).checkbox('update');
     $('.chart-theme-tab').show();
     $('.list-colordots').show();

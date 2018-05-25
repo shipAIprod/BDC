@@ -43,11 +43,11 @@ const hasActivePoll = function(req, res, next) {
 };
 
 const getWebPollByPollId = function(req, res) {
-  if (isNaN(Number(req.params.pollId))) {
-    res.status(404).end();
-    return;
+  const pollId = req.params.pollId || req.query.id || null;
+  if (isNaN(Number(pollId))) {
+    return res.status(404).end();
   }
-  getPoll.getPollByPollId(req.params.pollId, (err, poll) => {
+  getPoll.getPollByPollId(pollId, (err, poll) => {
     if (err || !poll || !poll.poll_setting ||
         !poll.poll_setting.WEBVotingEnabled ||
         !poll.poll_setting.WEBTemplateName) {

@@ -25,393 +25,370 @@ export const findUserByEmail = (email, callback) => {
     userSettings: null,
     userTemplates: null,
     templates: null,
-    responses: null
+    responses: null,
   };
 
   User.findOne({
     where: {
-      email
+      email,
     },
     include: [
       Plan,
-      Group
-    ]
+      Group,
+    ],
   })
-  .then((user) => {
-    if (!user) {
-      console.log("no user found");
-      return callback({status: 500, text: 'User not found'});
-    }
-    userData.user = user;
-    let userId = user.id;
-    UserSettings.findOne({
-      where: {
-        userId
+    .then((user) => {
+      if (!user) {
+        console.log('no user found');
+        return callback({ status: 500, text: 'User not found' });
       }
-    })
-    .then((userSettings) => {
-      if (!userSettings) {
-        return callback({status: 500, text: 'User settings not found'});
-      }
-      userData.userSettings = userSettings;
-      UserTemplate.findAll({
+      userData.user = user;
+      const userId = user.id;
+      UserSettings.findOne({
         where: {
-          userId
-        }
+          userId,
+        },
       })
-      .then((userTemplates) => {
-        if (!userTemplates) {
-          return callback({status: 500, text: 'User templates not found'});
-        }
-        userData.userTemplates = userTemplates;
-        Template.findAll()
-        .then((templates) => {
-          if (!templates) {
-            return callback({status: 500, text: 'Error while getting template list'});
+        .then((userSettings) => {
+          if (!userSettings) {
+            return callback({ status: 500, text: 'User settings not found' });
           }
-          userData.templates = templates;
-          controller.getPlanInfo(userId, (planLimit) => {
-            userData.responses = {
-              userResponses: planLimit
-            }
-            callback(null, userData);
-          });
+          userData.userSettings = userSettings;
+          UserTemplate.findAll({
+            where: {
+              userId,
+            },
+          })
+            .then((userTemplates) => {
+              if (!userTemplates) {
+                return callback({ status: 500, text: 'User templates not found' });
+              }
+              userData.userTemplates = userTemplates;
+              Template.findAll()
+                .then((templates) => {
+                  if (!templates) {
+                    return callback({ status: 500, text: 'Error while getting template list' });
+                  }
+                  userData.templates = templates;
+                  controller.getPlanInfo(userId, (planLimit) => {
+                    userData.responses = {
+                      userResponses: planLimit,
+                    };
+                    callback(null, userData);
+                  });
+                })
+                .catch((err) => {
+                  console.log('Error getting templates from database', err);
+                  callback({ status: 500, text: 'Error while getting template list' });
+                });
+            })
+            .catch((err) => {
+              console.log('Error getting user templates from database', err);
+              callback({ status: 500, text: 'Error while getting user template list' });
+            });
         })
         .catch((err) => {
-          console.log('Error getting templates from database', err);
-          callback({status: 500, text: 'Error while getting template list'});
+          console.log('Error getting user settings from database', err);
+          callback({ status: 500, text: 'Error while getting user settings' });
         });
-      })
-      .catch((err) => {
-        console.log('Error getting user templates from database', err);
-        callback({status: 500, text: 'Error while getting user template list'});
-      });
     })
     .catch((err) => {
-      console.log('Error getting user settings from database', err);
-      callback({status: 500, text: 'Error while getting user settings'});
+      console.log('Error getting user from database', err);
+      callback({ status: 500, text: 'Error while getting user' });
     });
-  })
-  .catch((err) => {
-    console.log('Error getting user from database', err);
-    callback({status: 500, text: 'Error while getting user'});
-  });
-}
+};
 
 export const updateAccountName = (newAccountName, userId, callback) => {
   const pattern = /^[a-zA-Z0-9]*$/;
-  if(!pattern.test(newAccountName)) {
-    return callback({status: 400, text: 'Invalid account name'});
+  if (!pattern.test(newAccountName)) {
+    return callback({ status: 400, text: 'Invalid account name' });
   }
   User.count({
     where: {
-      accountName: newAccountName
-    }
+      accountName: newAccountName,
+    },
   })
-  .then((userCount) => {
-    if(userCount) {
-      return callback({status: 409, text: 'Account name already taken'});
-    }
-    User.update(
-      {
-        accountName: newAccountName
-      },
-      {
-        where: {
-          userId
-        }
+    .then((userCount) => {
+      if (userCount) {
+        return callback({ status: 409, text: 'Account name already taken' });
       }
-    )
-    .then(() => {
-      console.log('Updated account name');
-      callback(null);
+      User.update({
+        accountName: newAccountName,
+      }, {
+        where: {
+          userId,
+        },
+      })
+        .then(() => {
+          console.log('Updated account name');
+          callback(null);
+        })
+        .catch((err) => {
+          console.log('Error updating account name', err);
+          callback({ status: 500, text: 'Error while updating account name' });
+        });
     })
     .catch((err) => {
-      console.log('Error updating account name', err);
-      callback({status: 500, text: 'Error while updating account name'});
+      console.log("Couldn't update account name", err);
+      callback({ status: 500, text: 'Error while updating account name' });
     });
-  })
-  .catch((err) => {
-    console.log("Couldn't update account name", err);
-    callback({status: 500, text: 'Error while updating account name'});
-  });
 };
 
 export const updateUserLogo = (newLogo, userId, callback) => {
-  User.update(
-    {
-      logo: newLogo
+  User.update({
+    logo: newLogo,
+  }, {
+    where: {
+      userId,
     },
-    {
-      where: {
-        userId
-      }
-    }
-  )
-  .then(() => {
-    console.log("Changed user logo");
-    callback(null);
   })
-  .catch((err) => {
-    console.log("Could not update logo", err);
-    callback({status: 500, text: 'Could not update logo'});
-  });
+    .then(() => {
+      console.log('Changed user logo');
+      callback(null);
+    })
+    .catch((err) => {
+      console.log('Could not update logo', err);
+      callback({ status: 500, text: 'Could not update logo' });
+    });
 };
 
 export const removeTemplates = (userId, callback) => {
   UserTemplate.destroy({
     where: {
-      userId
-    }
+      userId,
+    },
   })
-  .then((data) => {
-    console.log("Templates deleted:", data);
-    callback(null);
-  })
-  .catch((err) => {
-    console.log("Couldn't delete templates", err);
-    callback({status: 500, text: 'Couldn\'t delete templates'});
-  });
+    .then((data) => {
+      console.log('Templates deleted:', data);
+      callback(null);
+    })
+    .catch((err) => {
+      console.log("Couldn't delete templates", err);
+      callback({ status: 500, text: 'Couldn\'t delete templates' });
+    });
 };
 
 export const addTemplates = (newTemplates, userId, callback) => {
-  let templates = [];
-  for (var i = 0; i < newTemplates.length; i++) {
+  const templates = [];
+  for (let i = 0; i < newTemplates.length; i++) {
     templates.push({
       userId,
-      templateId: +newTemplates[i]
+      templateId: +newTemplates[i],
     });
   }
   UserTemplate.bulkCreate(templates)
-  .then(() => {
-    console.log('Created new templates');
-    callback(null);
-  }).catch((err) => {
-    console.log('Error adding new templates', err);
-    callback({status: 500, text: 'Error while creating user templates'});
-  });
+    .then(() => {
+      console.log('Created new templates');
+      callback(null);
+    }).catch((err) => {
+      console.log('Error adding new templates', err);
+      callback({ status: 500, text: 'Error while creating user templates' });
+    });
 };
 
 export const deleteStripeID = (userId, callback) => {
-  UserSettings.update(
-    {
-      stripeCustomerId: null
+  UserSettings.update({
+    stripeCustomerId: null,
+  }, {
+    where: {
+      userId,
     },
-    {
-      where: {
-        userId
-      }
-    }
-  )
-  .then(() => {
-    console.log("Deleted StripeCustomerId");
-    callback(null);
   })
-  .catch((err) => {
-    console.log("Could not delete StripeCustomerId", err);
-    callback({status: 500, text: 'Error when deleting Stripe customerId'});
-  });
+    .then(() => {
+      console.log('Deleted StripeCustomerId');
+      callback(null);
+    })
+    .catch((err) => {
+      console.log('Could not delete StripeCustomerId', err);
+      callback({ status: 500, text: 'Error when deleting Stripe customerId' });
+    });
 };
 
 export const updateActivatingDate = (newActivateDate, userId, callback) => {
-  let activatingDate = new Date(newActivateDate);
-  UserSettings.update(
-    {
-      activatingDate: activatingDate.toISOString()
+  const activatingDate = new Date(newActivateDate);
+  UserSettings.update({
+    activatingDate: activatingDate.toISOString(),
+  }, {
+    where: {
+      userId,
     },
-    {
-      where: {
-        userId
-      }
-    }
-  )
-  .then((userSettings) => {
-    console.log("Updated account expiry date");
-    callback(null);
-  }).catch((err) => {
-    console.log('Error when changing activating date', err);
-    callback({status: 500, text: 'Error when changing activating date'});
-  });
+  })
+    .then((userSettings) => {
+      console.log('Updated account expiry date');
+      callback(null);
+    }).catch((err) => {
+      console.log('Error when changing activating date', err);
+      callback({ status: 500, text: 'Error when changing activating date' });
+    });
 };
 
 export const updateResponses = (newResponses, userId, callback) => {
-  let params = {
-    TableName: "user-info",
+  const params = {
+    TableName: 'user-info',
     Key: {
-      userId: +userId
+      userId: +userId,
     },
-    UpdateExpression: "set planLimit = :limit",
+    UpdateExpression: 'set planLimit = :limit',
     ExpressionAttributeValues: {
-      ":limit": +newResponses
+      ':limit': +newResponses,
     },
-    ReturnValues: "UPDATED_NEW"
+    ReturnValues: 'ALL_NEW',
   };
 
   connection.update(params, (err, data) => {
     if (err) {
-      console.log("Error when updating responses", err);
-      return callback({status: 500, text: 'Error when updating responses'});
+      console.log('Error when updating responses', err);
+      return callback({ status: 500, text: 'Error when updating responses' });
     }
     callback(null);
   });
 };
 
-export const updatePhoneNumber = (newNumber, newPhoneSID, userId, callback) => {
-  let params = {
-    TableName: "user-info",
+export const updatePhoneNumber = ({ newPhoneNumber, newFullPhoneNumber, newCountryCode, newPhoneSID, userId }, callback) => {
+  const params = {
+    TableName: 'user-info',
     Key: {
-      userId: +userId
+      userId: +userId,
     },
-    UpdateExpression: "set phoneNumber = :number",
+    UpdateExpression: 'set phoneNumber = :number',
     ExpressionAttributeValues: {
-      ":number": +newNumber
+      ':number': +newFullPhoneNumber,
     },
-    ReturnValues: "UPDATED_NEW"
+    ReturnValues: 'ALL_NEW',
   };
 
-  UserSettings.update(
-    {
-      phoneSID: newPhoneSID
+  UserSettings.update({
+    phoneSID: newPhoneSID,
+  }, {
+    where: {
+      userId,
     },
-    {
-      where: {
-        userId
-      }
-    }
-  )
-  .then(() => {
-    User.update(
-      {
-        phoneNumber: newNumber
-      },
-      {
-        where: {
-          userId
-        }
-      }
-    )
+  })
     .then(() => {
-      console.log("Updated phone number in auth_user");
-      connection.update(params, (err, data) => {
-        if (err) {
-          console.log("Error when updating phone number", err);
-          return callback({status: 500, text: 'Error when updating phone number'});
-        }
-        callback(null);
+      User.update({
+        phoneNumber: newPhoneNumber,
+        countryCode: newCountryCode || null,
+      }, {
+        where: {
+          userId,
+        },
       })
+        .then(() => {
+          console.log('Updated phone number in auth_user');
+          connection.update(params, (err, data) => {
+            if (err) {
+              console.log('Error when updating phone number', err);
+              return callback({ status: 500, text: 'Error when updating phone number' });
+            }
+            callback(null);
+          });
+        })
+        .catch((err) => {
+          console.log('Could not update auth_user', err);
+          callback({ status: 500, text: 'Error when updating phone number' });
+        });
     })
     .catch((err) => {
-      console.log("Could not update auth_user", err);
-      callback({status: 500, text: 'Error when updating phone number'});
+      console.log('Could not update user_settings', err);
+      callback({ status: 500, text: 'Error when updating phone SID' });
     });
-  })
-  .catch((err) => {
-    console.log("Could not update user_settings", err);
-    callback({status: 500, text: 'Error when updating phone SID'});
-  });
 };
 
 export const updateEmail = (newEmail, userId, callback) => {
-  let params = {
-    TableName: "user-info",
+  const params = {
+    TableName: 'user-info',
     Key: {
-      userId: +userId
+      userId: +userId,
     },
-    UpdateExpression: "set email = :email",
+    UpdateExpression: 'set email = :email',
     ExpressionAttributeValues: {
-      ":email": newEmail
+      ':email': newEmail,
     },
-    ReturnValues: "UPDATED_NEW"
+    ReturnValues: 'ALL_NEW',
   };
 
   User.count({
     where: {
-      email: newEmail
-    }
+      email: newEmail,
+    },
   })
-  .then((userCount) => {
-    if(userCount) {
-      return callback({status: 409, text: 'Email is already taken'});
-    }
-    User.update(
-      {
-        email: newEmail
-      },
-      {
-        where: {
-          userId
-        }
+    .then((userCount) => {
+      if (userCount) {
+        return callback({ status: 409, text: 'Email is already taken' });
       }
-    )
-    .then(() => {
-      console.log("Updated email in auth_user");
-      connection.update(params, (err, data) => {
-        if (err) {
-          console.log("Error when updating email", err);
-          return callback({status: 500, text: 'Error when updating email'});
-        }
-        callback(null);
-      });
+      User.update({
+        email: newEmail,
+      }, {
+        where: {
+          userId,
+        },
+      })
+        .then(() => {
+          console.log('Updated email in auth_user');
+          connection.update(params, (err, data) => {
+            if (err) {
+              console.log('Error when updating email', err);
+              return callback({ status: 500, text: 'Error when updating email' });
+            }
+            callback(null);
+          });
+        })
+        .catch((err) => {
+          console.log('Could not update auth_user', err);
+          callback({ status: 500, text: 'Error when updating email' });
+        });
     })
     .catch((err) => {
-      console.log("Could not update auth_user", err);
-      callback({status: 500, text: 'Error when updating email'});
+      console.log("Couldn't update email", err);
+      callback({ status: 500, text: 'Error while updating email' });
     });
-  })
-  .catch((err) => {
-    console.log("Couldn't update email", err);
-    callback({status: 500, text: 'Error while updating email'});
-  });
 };
 
 export const updatePlan = (planId, userId, callback) => {
   PlanLimits.findOne({
     where: {
-      planId
-    }
+      planId,
+    },
   })
-  .then((plan) => {
-    if (!plan) {
-      return callback({status: 500, text: 'Error when getting plan'});
-    }
-    User.update(
-      {
-        planId
-      },
-      {
-        where: {
-          userId
-        }
+    .then((plan) => {
+      if (!plan) {
+        return callback({ status: 500, text: 'Error when getting plan' });
       }
-    )
-    .then(() => {
-      console.log("Updated planId in auth_user");
-      let params = {
-        TableName: "user-info",
-        Key: {
-          userId: +userId
+      User.update({
+        planId,
+      }, {
+        where: {
+          userId,
         },
-        UpdateExpression: "set planLimit = :limit",
-        ExpressionAttributeValues: {
-          ":limit": +plan.value
-        },
-        ReturnValues: "UPDATED_NEW"
-      };
-      connection.update(params, (err, data) => {
-        if (err) {
-          console.log("Error when updating responses", err);
-          return callback({status: 500, text: 'Error when updating responses'});
-        }
-        callback(null);
-      });
+      })
+        .then(() => {
+          console.log('Updated planId in auth_user');
+          const params = {
+            TableName: 'user-info',
+            Key: {
+              userId: +userId,
+            },
+            UpdateExpression: 'set planLimit = :limit',
+            ExpressionAttributeValues: {
+              ':limit': +plan.value,
+            },
+            ReturnValues: 'ALL_NEW',
+          };
+          connection.update(params, (err, data) => {
+            if (err) {
+              console.log('Error when updating responses', err);
+              return callback({ status: 500, text: 'Error when updating responses' });
+            }
+            callback(null);
+          });
+        })
+        .catch((err) => {
+          console.log('Could not update auth_user', err);
+          callback({ status: 500, text: 'Error when updating planId' });
+        });
     })
     .catch((err) => {
-      console.log("Could not update auth_user", err);
-      callback({status: 500, text: 'Error when updating planId'});
+      console.log('Could not find plan', err);
+      callback({ status: 500, text: 'Error when finding plan' });
     });
-  })
-  .catch((err) => {
-    console.log("Could not find plan", err);
-    callback({status: 500, text: 'Error when finding plan'});
-  });
 };

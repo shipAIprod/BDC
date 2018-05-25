@@ -30,6 +30,7 @@ router.get('/vote/percentages', VotePercentages.getVotePercentages);
 router.post('/uploadToServer', load.singleFileUpload, load.returnUploadedFiles);
 router.get('/details/:id', details);
 router.put('/stop', update.stop);
+router.put('/position', update.position);
 router.put('/stopL', update.stopUsingLink);
 router.put('/activate', update.activate(), update.returnActivationResult);
 router.put('/activateL', update.activateUsingLink());
@@ -40,11 +41,11 @@ router.get('/:accountName/activePollId', active.getActivePollIdByAccountName);
 router.get('/activePoll', active.getActivePollByUserId);
 router.get('/active', active.hasActivePoll);
 router.get('/next', nextPoll.getLatestPollQuestions);
-router.get('/:pollId', active.getWebPollByPollId); // TODO: That needs to be removed ASAP
+router.get('/data', active.getWebPollByPollId); // TODO: That needs to be tokenized
+router.get('/:pollId', active.getWebPollByPollId); // TODO: That needs to be tokenized
 router.delete('/', update.remove);
 router.put('/reset', update.reset);
 router.post('/scheduled/start', update.isScheduledPollAuthTokenValid, update.activate(), twitterController.prepareData, twitterController.tweet());
 router.post('/scheduled/stop', update.isScheduledPollAuthTokenValid, update.stop);
-
 
 module.exports = router;

@@ -69,6 +69,18 @@
   margin: 4px;
 }
 
+.btn.btn-google,
+.btn.btn-google:focus {
+  background-color: #F44336;
+  color: #fff;
+  max-height: 41px;
+}
+.btn.btn-google:hover,
+.btn.btn-google:focus:hover {
+  background-color: #FF5252;
+  color: #fff;
+}
+
 .btn.btn-facebook,
 .btn.btn-facebook:focus {
   background-color: #3b5998;

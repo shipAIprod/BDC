@@ -1,0 +1,25 @@
+
+.templates {
+  display: none;
+}
+
+.response-confirmation.failed {
+  background-color: #fcecf3;
+  color: #d61064;
+}
+
+.event-response-withimage {
+  background-color: transparent;
+}
+
+.event-response-withimage .bgimg:before {
+  background-color: transparent;
+}
+
+.bgimg {
+  display: none;
+}
+
+.event-response-withimage .bgimg {
+  display: block;
+}

@@ -40,6 +40,9 @@ module.exports = {
       FACEBOOK_CLIENT_ID: '773563192653801',
       FACEBOOK_CLIENT_SECRET: '48fc5825ae71d8c7ec765bd36071b46c',
       FACEBOOK_CALLBACK_URL: 'https://unlucky-fly-55.localtunnel.me/api/v1/auth/facebook/callback',
+      GOOGLE_CLIENT_ID: '',
+      GOOGLE_CLIENT_SECRET: '',
+      GOOGLE_CALLBACK_URL: 'https://lovely-chicken-10.localtunnel.me/api/v1/auth/google/callback'
     },
     env_staging: {
       NODE_ENV: "staging",
@@ -62,6 +65,9 @@ module.exports = {
       CRON_AUTH_TOKEN_HASH: '1bb2b500b7cdab822c4bfb9282099ded5587118df3c6834660d375c547a801f4',
       twitterAuthCallback: 'https://pollqa.excitem.com/confirm?type=twitter',
       FACEBOOK_CALLBACK_URL: 'https://pollqa.excitem.com/s/api/v1/auth/facebook/callback',
+      GOOGLE_CLIENT_ID: '136130520317-e1ikbnbntf0crn6qfv0knivlfj9u34c6.apps.googleusercontent.com',
+      GOOGLE_CLIENT_SECRET: 'ohZp49V7oJW3W3mCJh8ivOTA',
+      GOOGLE_CALLBACK_URL: 'https://pollqa.excitem.com/s/api/v1/auth/google/callback'
     },
     env_prod: {
       NODE_ENV: "prod",
@@ -87,6 +93,9 @@ module.exports = {
       MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
       CRON_AUTH_TOKEN_HASH: 'c6f8c17da32d3eff4b076964daed164c6ebef47a3e23c38689878f6a05e596d3',
       FACEBOOK_CALLBACK_URL: 'https://poll.excitem.com/s/api/v1/auth/facebook/callback',
+      GOOGLE_CLIENT_ID: '156211527401-fv05qccg8dm74b5c7n8eudol633ft4a9.apps.googleusercontent.com',
+      GOOGLE_CLIENT_SECRET: 'cJtzXfrwbCoKxW7YXaii2PCR',
+      GOOGLE_CALLBACK_URL: 'https://poll.excitem.com/s/api/v1/auth/google/callback'
     },
     instances: 1,
     exec_mode: "cluster"

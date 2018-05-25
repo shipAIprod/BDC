@@ -14,6 +14,12 @@ function getGeneralTemplateModel() {
     userVoteLink: '',
     voteLink: '',
     accountName: '',
+    templateLinks: JSON.stringify({
+        staticContent: process.env.STATIC_BASE_PATH,
+        pollData: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/data`,
+        feedback: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/feedback/open`,
+        submitFeedback: `${process.env.AWS_API_GW_CTRL_API_URL}/api/logWebFeedback`,
+    }),
     viewType: '',
     templateTitle: '',
     OATemplatePage: '',
