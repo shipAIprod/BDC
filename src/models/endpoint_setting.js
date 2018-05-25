@@ -9,7 +9,7 @@ let EndpointSetting = database.define('endpoint_setting', {
     autoIncrement: true
   },
   userId: Sequelize.INTEGER,
-  requireLogin: {
+  gamify: {
     type: Sequelize.BOOLEAN,
     defaultValue: false
   }

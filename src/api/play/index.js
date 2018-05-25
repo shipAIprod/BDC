@@ -12,7 +12,7 @@ const clients = ExtClientMesaging({
   port: process.env.CACHE_PORT
 });
 
-router.get('/:firstParam/:secondParam?/:thirdParam?', controller.checkInputParams, endpointSettings.get, controller.loadPlayView);
+router.get('/:firstParam/:secondParam?/:thirdParam?', controller.checkInputParams, endpointSettings.getByAccountName, controller.loadPlayView);
 router.get('/user/vote/link/:authMethod', controller.getUserVoteLink);
 router.get('/a/b/c/OjG8KYgjzpTZ3KAnsVaEiiarQKVk8w', (req, res) => {
   res.render('loadTester', model.get());
