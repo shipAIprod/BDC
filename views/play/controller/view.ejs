@@ -2,7 +2,7 @@ var View = (function() {
   var noActivePoll = false,
       showingResults = false,
       storyLinkSupport = true,
-      requireLogin = <%- requireLogin %>;
+      gamify = <%- gamify %>;
 
   function backgroundUpdate() {
     var background = Poll.backgroundURI();
@@ -36,7 +36,7 @@ var View = (function() {
       skippedAccounts = [];
     }
 
-    if (requireLogin && skippedAccounts.indexOf(accountName) === -1) {
+    if (gamify && skippedAccounts.indexOf(accountName) === -1) {
       !token && logout();
       // Check token validity
       Poll.getVoterInfo(function() {
