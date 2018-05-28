@@ -122,7 +122,7 @@ export function getUserTour(req, res) {
 export function saveUserTour(req, res) {
   if(typeof req.body.tour !== 'string' ||
      req.body.tour.length > 300) return res.status(400).end();
-  const expectedProps = Object.keys(Tour.getTour());
+  const expectedProps = Object.keys(Tour.get());
   const tourData = {};
   try {
     const rawData = JSON.parse(req.body.tour);

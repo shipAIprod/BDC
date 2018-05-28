@@ -13,5 +13,5 @@ function getTourModel () {
 };
 
 export default {
-  getTour: getTourModel
+  get: getTourModel
 };

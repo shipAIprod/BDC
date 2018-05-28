@@ -332,10 +332,10 @@ const setDefaultTemplates = (req, res, next) => {
 };
 
 const setInitialTours = (req, res, next) => {
-  const tour = Tour.getTour();
+  const tourModel = Tour.get();
   UserTour.create({
     userId: req.body.userId,
-    tour: JSON.stringify(tour),
+    tour: JSON.stringify(tourModel),
   }).then(() => {
       next();
   }).catch((err) => {
