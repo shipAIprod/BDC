@@ -83,7 +83,7 @@ module.exports = {
       supportMail: 'info@excitem.tv',
       MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
       CRON_AUTH_TOKEN_HASH: 'c6f8c17da32d3eff4b076964daed164c6ebef47a3e23c38689878f6a05e596d3',
-      RELEASE_DATE: '052818',
+      RELEASE_DATE: '052818_2',
     },
     instances: 1,
     exec_mode: "cluster"
