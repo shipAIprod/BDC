@@ -296,7 +296,10 @@ export const getUserByPollId = (pollId, cb, getUserId = false) => {
       }
       cb(user);
     })
-    .catch(err => cb(null));
+    .catch((err) => {
+      console.log('Failed in getUserByPollId', err);
+      cb(null);
+    });
   });
 };
 
