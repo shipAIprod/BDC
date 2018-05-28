@@ -1573,4 +1573,11 @@ i {
   line-height: 1em;
 }
 
+.template {
+  display: none;
+}
+
+#reset-btn {
+  cursor: pointer;
+}
 /*# sourceMappingURL=style-pp.css.map */

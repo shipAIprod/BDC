@@ -13,6 +13,8 @@ $(document).ready(function ($) {
       success: function (data) {
         if (data && data.token) {
           localStorage.setItem('token', data.token);
+          localStorage.setItem('name', data.user.name);
+          location.href = basePath + 'api/v1/ppt/polls';
         }
       },
       error: function (err, message) {
