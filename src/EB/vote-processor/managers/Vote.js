@@ -77,7 +77,6 @@ function updateAnalyticsByPollId(pollId, analytics, count) {
       if (error) {
         console.log('Query to DDB failed @ insertToPollVoteAnalytics', err);
       }
-      console.log('Options incremented');
     });
     */
   });
