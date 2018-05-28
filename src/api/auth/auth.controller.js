@@ -71,7 +71,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
         const token = createJwtToken({ id: user.id });
         return res.json({
           token,
-          url: 'api/v1/poll/list',
+          url: 'poll/list',
         });
       }
 
@@ -105,7 +105,7 @@ export const socialCallback = async (req, res, next) => {
   } else if (planId) {
     response.url = `api/v1/registration/signup-payment?planId=${planId}`;
   } else {
-    response.url = 'api/v1/poll/list';
+    response.url = 'poll/list';
   }
 
   return res.json(response);
