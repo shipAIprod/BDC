@@ -1,4 +1,4 @@
-(function($, initPollId, accountName, viewType, uiSelectors, PollS, PollUI, FeedbackUI) {
+(function($, initPollId, accountName, viewType, uiSelectors, PollS, PlayV, PollUI, FeedbackUI) {
   'use strict';
   var initPollSetup = false;
 
@@ -20,6 +20,7 @@
         callback: onPollNew
       }
     ]);
+    PlayV.init();
     PollUI.init();
     FeedbackUI.init();
   }
@@ -53,4 +54,4 @@
 
   initialize();
 
-})(jQuery, initPollId, accountName, viewType, UIElements, PollStore, PollUI, FeedbackUI);
+})(jQuery, initPollId, accountName, viewType, UIElements, PollStore, playView, PollUI, FeedbackUI);

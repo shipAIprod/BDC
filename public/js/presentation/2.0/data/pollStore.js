@@ -1,4 +1,4 @@
-var PollStore = (function($, linkOptions, links, EventM, UserT, request) {
+var PollStore = (function($, linkOptions, viewType, links, EventM, UserT, request) {
   'use strict';
   var pollEventsManager = new EventM('poll');
   var supportedEvents = [{
@@ -297,7 +297,8 @@ var PollStore = (function($, linkOptions, links, EventM, UserT, request) {
     request.get({
       url: links.pollData,
       data: {
-        id: pollId
+        id: pollId,
+        viewType: viewType
       }
     }, function(err, response) {
       if (err || !response) {
@@ -548,4 +549,4 @@ var PollStore = (function($, linkOptions, links, EventM, UserT, request) {
     id: getPollId,
     mode: getMode
   };
-})(jQuery, options, templateLinks, EventManager, UserToken, SecureRequest);
+})(jQuery, options, viewType, templateLinks, EventManager, UserToken, SecureRequest);

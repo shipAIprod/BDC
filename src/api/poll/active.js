@@ -44,6 +44,7 @@ const hasActivePoll = function(req, res, next) {
 
 const getWebPollByPollId = function(req, res) {
   const pollId = req.params.pollId || req.query.id || null;
+  const viewType = req.query.viewType || 'static';
   if (isNaN(Number(pollId))) {
     return res.status(404).end();
   }
@@ -53,7 +54,9 @@ const getWebPollByPollId = function(req, res) {
         !poll.poll_setting.WEBTemplateName) {
       poll = null;
     } else {
-      poll.isActive = true;
+      if(['nextPoll', 'static'].indexOf(viewType) !== -1) {
+        poll.isActive = true;
+      }
       if(!poll.poll_setting.WEBShowCorrectOption) {
         poll.poll_setting.WEBCorrectOptionId = null;
       }
