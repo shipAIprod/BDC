@@ -1,4 +1,4 @@
-var PollStore = (function($, linkOptions, viewType, links, EventM, UserT, request) {
+var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, EventM, UserT, request) {
   'use strict';
   var pollEventsManager = new EventM('poll');
   var supportedEvents = [{
@@ -107,6 +107,13 @@ var PollStore = (function($, linkOptions, viewType, links, EventM, UserT, reques
   }
 
   function populateStore(havePollInfo) {
+    if(demoMode && demoData) {
+      loadDemoData(demoData);
+      setTimeout(function() {
+        notifyListeners('newActive');
+      }, 0);
+      return;
+    }
     if (!havePollInfo) {
       getPollInfo(function(err) {
         if(err) return;
@@ -289,6 +296,12 @@ var PollStore = (function($, linkOptions, viewType, links, EventM, UserT, reques
       cb(null);
       listenForNewPollId(+response.prevPollId);
     });
+  }
+
+  function loadDemoData(data) {
+    pollInfo = data;
+    active = pollInfo.isActive || false;
+    pollType = pollInfo.type || 'poll';
   }
 
   // This is called when the user clicks the next/prev links
@@ -549,4 +562,4 @@ var PollStore = (function($, linkOptions, viewType, links, EventM, UserT, reques
     id: getPollId,
     mode: getMode
   };
-})(jQuery, options, viewType, templateLinks, EventManager, UserToken, SecureRequest);
+})(jQuery, options, viewType, demoMode, demoData, templateLinks, EventManager, UserToken, SecureRequest);
