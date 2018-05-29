@@ -55,7 +55,7 @@ export default function(app) {
         {url: /\/on-air\/dynamic/ig, methods: ['GET']},
         {url: /\/socket\.io/ig, methods: ['GET']},
         {url: /\/open/ig, methods: ['GET', 'PUT', 'POST']},
-        {url: /\/ppt\/authorization/ig, methods: ['GET']},
+        {url: /\/ppt\//ig, methods: ['GET']},
       ],
     }));
 

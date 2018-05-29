@@ -119,11 +119,15 @@
   <script>
     var basePath = '<%- basePath %>';
   </script>
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
+  <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
   <script src="static/js/lib/bootstrap.min.js"></script>
   <script src="static/js/lib/prefixfree.min.js"></script>
   <script src="static/js/ppt-addin/ui.js"></script>
   <script src="static/js/ppt-addin/authorization.js"></script>
+  <script>
+    AddinUI.init();
+    Authorization.init();
+  </script>
 </body>
 
 </html>

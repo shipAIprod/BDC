@@ -1,32 +1,38 @@
-$(document).ready(function ($) {
-  $('#login-form').submit(function (e) {
-    e.preventDefault();
-    $.ajax({
-      method: 'POST',
-      url: basePath + 'api/v1/auth/',
-      data: JSON.stringify({
-        email: $(e.target).find('[name=email]').val(),
-        password: $(e.target).find('[name=password]').val(),
-      }),
-      dataType: 'json',
-      contentType: 'application/json; charset=utf-8',
-      success: function (data) {
-        if (data && data.token) {
-          localStorage.setItem('token', data.token);
-          localStorage.setItem('name', data.user.name);
-          location.href = basePath + 'api/v1/ppt/polls';
-        }
-      },
-      error: function (err, message) {
-        console.log(err, message);
-      },
+var Authorization = function () {
+  function initialize () {
+    $('#login-form').submit(function (e) {
+      e.preventDefault();
+      $.ajax({
+        method: 'POST',
+        url: basePath + 'api/v1/auth/',
+        data: JSON.stringify({
+          email: $(e.target).find('[name=email]').val(),
+          password: $(e.target).find('[name=password]').val(),
+        }),
+        dataType: 'json',
+        contentType: 'application/json; charset=utf-8',
+        success: function (data) {
+          if (data && data.token) {
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('name', data.user.name);
+            location.href = basePath + 'api/v1/ppt/polls';
+          }
+        },
+        error: function (err, message) {
+          console.log(err, message);
+        },
+      });
     });
-  });
 
-  $('#fb-button').on('click', function (e) {
-    e.preventDefault();
-    localStorage.setItem('provider', 'facebook');
-    localStorage.setItem('type', 'signin');
-    location.href = basePath + 'api/v1/auth/facebook';
-  });
-});
+    $('#fb-button').on('click', function (e) {
+      e.preventDefault();
+      localStorage.setItem('provider', 'facebook');
+      localStorage.setItem('type', 'signin');
+      location.href = basePath + 'api/v1/auth/facebook';
+    });
+  }
+
+  return {
+    init: initialize,
+  };
+}();

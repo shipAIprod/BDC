@@ -28,8 +28,8 @@
       <div class="confirmation">
         <p>Are you sure you want to reset this poll?</p>
         <div class="confirmation__cta">
-          <a href="#" class="btn btn-default btn-cancelconfirmation">Cancel</a>
-          <a href="#" class="btn btn-primary">Reset poll</a>
+          <button class="btn btn-default btn-cancelconfirmation">Cancel</button>
+          <button class="btn btn-primary btn-reset">Reset poll</button>
         </div>
       </div>
 
@@ -48,14 +48,14 @@
                 <i class="exicon-settings"></i>
                 <p>Configure</p>
               </a>
-              <a href="#" class="btn btn-icon">
+              <button id="refresh-btn" class="btn btn-icon">
                 <i class="exicon-refresh"></i>
                 <p>Refresh polls</p>
-              </a>
-              <a href="#" class="btn btn-icon">
+              </button>
+              <button id="signout-btn" class="btn btn-icon">
                 <i class="exicon-logout"></i>
                 <p>Sign out</p>
-              </a>
+              </button>
             </div>
           </div>
         </div>
@@ -121,11 +121,15 @@
   <script>
     var basePath = '<%- basePath %>';
   </script>
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
+  <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
   <script src="static/js/lib/bootstrap.min.js"></script>
   <script src="static/js/lib/prefixfree.min.js"></script>
   <script src="static/js/ppt-addin/ui.js"></script>
   <script src="static/js/ppt-addin/polls.js"></script>
+  <script>
+    AddinUI.init();
+    Poll.init();
+  </script>
 </body>
 
 </html>
