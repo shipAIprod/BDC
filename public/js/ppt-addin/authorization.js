@@ -1,5 +1,16 @@
 var Authorization = function () {
+  function initializeActoinHandlers() {
+    $('#fb-button').on('click', function (e) {
+      e.preventDefault();
+      localStorage.setItem('provider', 'facebook');
+      localStorage.setItem('type', 'signin');
+      location.href = basePath + 'api/v1/auth/facebook';
+    });
+  }
+
   function initialize () {
+    initializeActoinHandlers();
+
     $('#login-form').submit(function (e) {
       e.preventDefault();
       $.ajax({
@@ -22,13 +33,6 @@ var Authorization = function () {
           console.log(err, message);
         },
       });
-    });
-
-    $('#fb-button').on('click', function (e) {
-      e.preventDefault();
-      localStorage.setItem('provider', 'facebook');
-      localStorage.setItem('type', 'signin');
-      location.href = basePath + 'api/v1/auth/facebook';
     });
   }
 
