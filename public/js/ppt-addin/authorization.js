@@ -4,7 +4,7 @@ var Authorization = function () {
       e.preventDefault();
       localStorage.setItem('provider', 'facebook');
       localStorage.setItem('type', 'signin');
-      location.href = basePath + 'api/v1/auth/facebook';
+      location.href = urls.facebook;
     });
   }
 
@@ -15,7 +15,7 @@ var Authorization = function () {
       e.preventDefault();
       $.ajax({
         method: 'POST',
-        url: basePath + 'api/v1/auth/',
+        url: urls.auth,
         data: JSON.stringify({
           email: $(e.target).find('[name=email]').val(),
           password: $(e.target).find('[name=password]').val(),
@@ -26,7 +26,7 @@ var Authorization = function () {
           if (data && data.token) {
             localStorage.setItem('token', data.token);
             localStorage.setItem('name', data.user.name);
-            location.href = basePath + 'api/v1/ppt/polls';
+            location.href = urls.pollsPage;
           }
         },
         error: function (err, message) {
