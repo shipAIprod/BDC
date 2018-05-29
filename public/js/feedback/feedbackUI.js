@@ -6,7 +6,7 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
 
   function initialize() {
     setupListeners();
-    $().attr(uiSelectors.feedbackCharCountAttr, feedbackTextLimit);
+    $(uiSelectors.feedbackInput).attr(uiSelectors.feedbackCharCountAttr, feedbackTextLimit);
     PollS.register([{
         name: 'newActive',
         callback: onPollUpdate
@@ -22,19 +22,14 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
     //-- Submit Response
     $(uiSelectors.submitFeedback).on('click', function(e) {
       e.preventDefault();
-      var response = $(uiSelectors.feedbackInput).val().trim();
-      if (!response) return;
-      $(this).attr('disabled', true).addClass('btn--loading');
-      PollS.submitFeedback(response, function(err) {
-        $(uiSelectors.responseReceivedConfirmation + (err ? +uiSelectors.failed : uiSelectors.success)).addClass('response-confirmation-visible');
-        setTimeout(function() {
-          $(uiSelectors.responseReceivedConfirmation).removeClass('response-confirmation-visible');
-          $(uiSelectors.submitFeedback).removeClass('btn--loading').attr('disabled', false);
-        }, 700);
-        if (!err) {
-          showFeedbackList(true);
-        }
-      });
+      submitFeedback();
+    });
+
+    $(uiSelectors.feedbackInput).on('keydown', function(e) {
+      if(13 === +e.keyCode) {
+        e.preventDefault();
+        submitFeedback();
+      }
     });
 
     $(uiSelectors.showResponses).on('click', function(e) {
@@ -47,7 +42,8 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
       $(uiSelectors.allResponsesSlide).removeClass('response-allvotes--visible');
       $('.content--responseinit').removeClass('content--altstate');
 
-      $(uiSelectors.feedbackInput).val("");
+      $(uiSelectors.feedbackInput).val("").change();
+      $(uiSelectors.feedbackInput).attr(uiSelectors.feedbackCharCountAttr, feedbackTextLimit);
 
       setTimeout(function() {
         $(uiSelectors.feedbackInput).focus();
@@ -55,10 +51,9 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
     });
 
     $(uiSelectors.feedbackCharCount).each(function() {
-
-      var charactercount = parseInt($(this).attr(uiSelectors.feedbackCharCountAttr));
+      var characterCount = parseInt($(this).attr(uiSelectors.feedbackCharCountAttr));
       $(this).characterCounter({
-        limit: charactercount,
+        limit: characterCount,
         onExceed: function(count) {
           $('.form-group--response').addClass('has-error');
           $(uiSelectors.submitFeedback).addClass('disabled');
@@ -75,6 +70,22 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
       e.preventDefault();
       $(this).toggleClass('active');
       feedbackList.like();
+    });
+  }
+
+  function submitFeedback() {
+    var response = $(uiSelectors.feedbackInput).val().trim();
+    if (!response) return;
+    $(uiSelectors.submitFeedback).attr('disabled', true).addClass('btn--loading');
+    PollS.submitFeedback(response, function(err) {
+      $(uiSelectors.responseReceivedConfirmation + (err ? +uiSelectors.failed : uiSelectors.success)).addClass('response-confirmation-visible');
+      setTimeout(function() {
+        $(uiSelectors.responseReceivedConfirmation).removeClass('response-confirmation-visible');
+        $(uiSelectors.submitFeedback).removeClass('btn--loading').attr('disabled', false);
+      }, 700);
+      if (!err) {
+        showFeedbackList(true);
+      }
     });
   }
 
