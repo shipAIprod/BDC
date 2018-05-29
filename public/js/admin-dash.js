@@ -52,6 +52,25 @@ $(".update").on('click', function(ev) {
   updateUserData(collectedNewData, email);
 });
 
+$(".delete-user").on('click', function(ev) {
+  ev.preventDefault();
+  if (!token) {
+    window.location.href = redirectPath;
+    return;
+  }
+
+  const result = confirm("Pressing \"OK\" will delete the selected user. Click \"Cancel\" to close the dialog without deleting.");
+  if (result) {
+    UiNotification.new("Deleting user account...", {
+      type: "warning",
+      timeout: true
+    });
+    deleteUser(userId);
+  } else {
+    console.log("Not deleting user.");
+  }
+});
+
 var collectNewData = function() {
   var newTemplates = $('.checkbox input:checked').map(function() {
     return this.value;
@@ -119,6 +138,36 @@ const updateUserData = function(newData, email) {
       }
       console.log("Could not update user data", err);
       showErrorMessage(message);
+    }
+  });
+};
+
+const deleteUser = function(userId) {
+  $.ajax({
+    url: basePath + 'admin/user',
+    type: 'POST',
+    data: userId,
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      UiNotification.new("Successfully deleted user.", {
+        type: "success",
+        timeout: true
+      });
+      $('.user-info').hide();
+      $('.update-user').hide();
+    },
+    error: function(err) {
+      if (err.status === 401) {
+        window.location.href = redirectPath;
+      } else {
+        UiNotification.new("Could not delete user.", {
+          type: "error",
+          timeout: true
+        });
+        console.log("Error: ", err);
+      }
     }
   });
 };
