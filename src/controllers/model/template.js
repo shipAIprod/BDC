@@ -32,6 +32,8 @@ const getGeneralTemplateModel = function() {
         submitFeedback: `${process.env.AWS_API_GW_CTRL_API_URL}/api/logWebFeedback`,
     }),
     viewType: '',
+    initPollId: null,
+    demoMode: false,
     templateTitle: '',
     OATemplatePage: '',
     templateCheckLink: '',
