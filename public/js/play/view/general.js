@@ -6,8 +6,13 @@ var playView = (function($, viewType, PollS) {
     $('body').append(
       $('<div class="noActivePoll default"><span class="stayTuned">' + stayTunedText + '</span></div>')
     );
-    PollS.register([{
+    PollS.register([
+      {
         name: 'newActive',
+        callback: onPollNew
+      },
+      {
+        name: 'change',
         callback: onPollNew
       },
     ]);
