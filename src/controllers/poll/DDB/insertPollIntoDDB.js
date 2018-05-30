@@ -156,6 +156,8 @@ let insertWebPollIntoDDB = ({poll, userData, makePollActive}, callback) => {
         questionData.options.push({
           text: rawOptionData.optionText,
           image: rawOptionData.optionImage || false,
+          nextLink: rawOptionData.nextLink || false,
+          nextLinkType: rawOptionData.nextLinkType || false,
           id: +rawOptionData.id,
           order: +rawOptionData.order
         });
