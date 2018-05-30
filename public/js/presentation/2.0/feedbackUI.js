@@ -20,15 +20,27 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     ]);
   }
 
+  function showMulty() {
+    $('.presentation__qawall').removeClass('hide');
+    $('.presentation__qasingle').addClass('hide');
+  }
+
+  function showSingle() {
+    $('.presentation__qawall').addClass('hide');
+    $('.presentation__qasingle').removeClass('hide');
+  }
+
   function tearDown() {
     WordCloudV.clear();
     SingleFeedbackView.clear();
     MultyFeedbacksView.clear();
+    $('#questions-type').addClass('hidden');
+    $('#question-number').addClass('hidden');
   }
 
   function initUI() {
     if(activeView === 'qa') {
-      isMulty ? MultyFeedbacksView.show() : SingleFeedbackView.show();
+      isMulty ? showMulty() : showSingle();
     } else if(activeView === 'wordCloud') {
       switchColor(SettingsS.get('wordCloudTheme'), true);
     }
@@ -91,7 +103,7 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
       e.preventDefault();
 
       if (isMulty) {
-        SingleFeedbackView.show();
+        showSingle();
         isMulty = false;
       }
     });
@@ -100,7 +112,7 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
       e.preventDefault();
 
       if (!isMulty) {
-        MultyFeedbacksView.show();
+        showMulty();
         isMulty = true;
       }
     });

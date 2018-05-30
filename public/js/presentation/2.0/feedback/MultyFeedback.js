@@ -28,14 +28,8 @@ var MultyFeedbacksView = (function () {
     });
   }
 
-  function showMulty() {
-    $('.presentation__qawall').removeClass('hide');
-    $('.presentation__qasingle').addClass('hide');
-  }
-
   return {
     init: initMultyFeedbacks,
-    show: showMulty,
     clear: clear,
     append: appendQuestion,
   };

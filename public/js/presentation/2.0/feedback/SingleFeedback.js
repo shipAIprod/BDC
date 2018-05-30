@@ -28,18 +28,12 @@ var SingleFeedbackView = (function () {
     });
   }
 
-  function showSingle() {
-    $('.presentation__qawall').addClass('hide');
-    $('.presentation__qasingle').removeClass('hide');
-  }
-
   function clear() {
     $('.presentation__qasingle').empty();
   }
 
   return {
     init: initSingleFeedbacks,
-    show: showSingle,
     clear: clear,
     append: appendQuestion,
   };
