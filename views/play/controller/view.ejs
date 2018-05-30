@@ -1,8 +1,7 @@
 var View = (function() {
   var noActivePoll = false,
       showingResults = false,
-      storyLinkSupport = true,
-      gamify = <%- gamify %>;
+      storyLinkSupport = true;
 
   function backgroundUpdate() {
     var background = Poll.backgroundURI();
@@ -16,45 +15,7 @@ var View = (function() {
     }
     //-- Fast click for mobile devices
     FastClick.attach(document.body);
-
     if(!Poll.hasActiveLink()) return;
-    $(document).ajaxError(function(event, request, settings) {
-      if (request.status === 401) {
-        logout();
-      }
-    });
-
-    checkForValidSession();
-  }
-
-  function checkForValidSession() {
-    var token = GameToken.get();
-    var skippedAccounts = localStorage.getItem('skipped_registration');
-    try {
-      skippedAccounts = JSON.parse(skippedAccounts) || [];
-    } catch(e) {
-      skippedAccounts = [];
-    }
-
-    if (gamify && skippedAccounts.indexOf(accountName) === -1) {
-      !token && logout();
-      // Check token validity
-      Poll.getVoterInfo(function() {
-        //
-      });
-    }
-  }
-
-  function logout() {
-    localStorage.removeItem('authorization_token');
-    localStorage.removeItem('authType');
-    localStorage.removeItem('userId');
-    localStorage.removeItem('voterName');
-    window.location.href = Poll.getActiveLink() + '/login';
-  }
-
-  function getVoterName() {
-    return localStorage.getItem('voterName');
   }
 
   function initNoActivePoll() {
@@ -136,7 +97,6 @@ var View = (function() {
     next: getActionAfterVoting,
     init: init,
     logout: logout,
-    getVoterName: getVoterName,
     checkStoryLinkSupport: checkStoryLinkSupport,
     isStoryLinkSupported: isStoryLinkSupported
   };

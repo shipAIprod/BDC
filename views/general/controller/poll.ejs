@@ -134,10 +134,6 @@ var Poll = (function() {
     return activePollLink.length > 0;
   }
 
-  function hasRankingsLink() {
-    return rankingsLink.length > 0;
-  }
-
   function getUserVoteLink() {
     var authType = localStorage.getItem('authType');
     if(!userVoteLinkGenerator || !authType) return;
@@ -304,32 +300,6 @@ var Poll = (function() {
     return false;
   }
 
-  function getVoterInfo(cb) {
-    var userId = localStorage.getItem('userId'),
-        authType = localStorage.getItem('authType'),
-        token = GameToken.get();
-    if(!userId || !authType || ['email', 'facebook'].indexOf(authType) === -1 || !token || !voterInfoLink || !accountName) return cb(true);
-    if(authType === 'email') {
-      path = 'e/';
-    } else {
-      path = 's/';
-    }
-    $.ajax({
-      url: voterInfoLink + path + userId,
-      type: 'GET',
-      data: {accountName: accountName},
-      headers: {
-        'Authorization': token
-      },
-      success: function(data) {
-        cb(null, data);
-      },
-      error: function(err) {
-        cb(err);
-      }
-    });
-  }
-
   function getResults(cb, sum) {
     sum = sum || false;
     if(!requestId) return cb(true);
@@ -352,17 +322,6 @@ var Poll = (function() {
       }
 
       cb(null, votes);
-    })
-    .fail(function(err) {
-      cb(err);
-    });
-  }
-
-  function getRankings(cb) {
-    if(!rankingsLink) return cb(true);
-    $.get(rankingsLink)
-    .done(function(rankings) {
-      cb(null, rankings);
     })
     .fail(function(err) {
       cb(err);
@@ -501,7 +460,6 @@ var Poll = (function() {
     activePollChanged: activePollChanged,
     isActive: isVoteable,
     hasActiveLink: hasActiveLink,
-    hasRankingsLink: hasRankingsLink,
     removedStoryLink: removedStoryLink,
     addedStoryLink: addedStoryLink,
     haveStoryLink: haveStoryLink,
@@ -514,9 +472,7 @@ var Poll = (function() {
     getCTAMessage: getCTAMessage,
     resultsEnabled: resultsEnabled,
     getNextLink: getNextLink,
-    getRankings: getRankings,
     correctAnswer: getCorrectAnswer,
-    getVoterInfo: getVoterInfo,
     getActiveLink: getDynamicLink,
     getNextLinkButtonText: getNextLinkButtonText,
     getAccountLogo: getAccountLogoURI,
