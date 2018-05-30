@@ -31,6 +31,11 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
     });
   }
 
+  function hideQASettingButtons() {
+    $('#questions-type').addClass('hidden');
+    $('#question-number').addClass('hidden');
+  }
+
   function onPollNew() {
     $('.presentationchart, .pielegend, .column-votes').hide();
     $('.presentation__chart').removeClass('presentation__chart--scrollable');
@@ -39,12 +44,14 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
     updateControlsUI(PollS.type());
     if(PollS.type() === 'poll') {
       FeedbackUI.clear();
+      hideQASettingButtons();
     } else if (PollS.type() === 'qa') {
       Charts.clear();
       FeedbackUI.clear();
     } else if(PollS.type() === 'wordCloud') {
       Charts.clear();
       FeedbackUI.clear();
+      hideQASettingButtons();
     }
   }
 

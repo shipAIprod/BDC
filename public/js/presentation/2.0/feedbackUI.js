@@ -34,8 +34,6 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     WordCloudV.clear();
     SingleFeedbackView.clear();
     MultyFeedbacksView.clear();
-    $('#questions-type').addClass('hidden');
-    $('#question-number').addClass('hidden');
   }
 
   function initUI() {
