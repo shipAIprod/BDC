@@ -6,7 +6,7 @@ import User from '../../models/user';
 import hashGen from 'hash.js';
 import Group from '../../models/group';
 
-const basePath = process.env.API_ROOT;
+const basePath = process.env.SERVER_ORIGIN;
 
 export function login(req, res, next) {
 
@@ -40,6 +40,10 @@ export function logout(req, res) {
 }
 
 export const addSocialProfileToBody = async (req, res, next) => {
+  const response = {
+    token: null,
+    url: '',
+  };
   if (Object.keys(req.query).length) {
     const { email, id, provider, name, type } = req.query;
 
@@ -54,20 +58,21 @@ export const addSocialProfileToBody = async (req, res, next) => {
     });
 
     let errorMessage = 'Something went wrong. Please try again';
+
     if (user && type === 'signup') {
       if (user.socialId) {
         errorMessage = 'An account for this Facebook user already exists, please sign in.';
-        return res.json(`${basePath}auth/login?error=${errorMessage}`);
       }
       if (user.email) {
         errorMessage = 'An account with this email already exists, please sign in with your password.';
-        return res.json(`${basePath}auth/login?error=${errorMessage}`);
       }
-      return res.json(`${basePath}auth/login?error=${errorMessage}`);
+
+      response.url = `auth/login?error=${errorMessage}`;
+      return res.json(response);
     }
 
     if (type === 'signin') {
-      if (user) {
+      if (user && user.email === email && user.socialId === id) {
         const token = createJwtToken({ id: user.id });
         return res.json({
           token,
@@ -76,7 +81,8 @@ export const addSocialProfileToBody = async (req, res, next) => {
       }
 
       errorMessage = 'Unable to login, if you do not have an account, please sign up.';
-      return res.json(`${basePath}auth/login?error=${errorMessage}`);
+      response.url = `auth/login?error=${errorMessage}`;
+      return res.json(response);
     }
 
     if (!user) {

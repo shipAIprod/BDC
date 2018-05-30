@@ -5,7 +5,7 @@ import * as userController from '../users/users.controller';
 import registrationController from '../registration/controller';
 import resourceLimitController from '../../controllers/responseLimit';
 
-const basePath = process.env.API_ROOT;
+const basePath = process.env.SERVER_ORIGIN;
 
 const router = express.Router();
 
