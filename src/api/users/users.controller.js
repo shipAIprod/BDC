@@ -5,6 +5,7 @@ import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
 import UserWidget from '../../models/user_widget';
 import UserSettings from '../../models/user_settings';
+import EndpointSetting from '../../models/endpoint_setting';
 import Widget from '../../models/widget';
 import Asset from '../../models/asset';
 import GroupAsset from '../../models/group_asset';
@@ -40,7 +41,8 @@ export function userInfo(userId, cb, slim = true) {
       },
       include: [
         Plan,
-        Group
+        Group,
+        EndpointSetting
       ],
     })
     .then((user) => {
