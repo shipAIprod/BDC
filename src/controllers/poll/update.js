@@ -37,9 +37,9 @@ const updatePollQuestion = (data, clb) => {
   const question = data.question;
   PollQuestion.update({ question }, { where: { id: questionId } })
     .then((updatedQuestion) => {
-      typeof clb === 'function' && clb(null);
+      clb(null);
     }).catch((err) => {
-      typeof clb === 'function' && clb(err);
+      clb(err);
     });
 };
 
@@ -79,9 +79,9 @@ const updatePollSettings = (data, clb) => {
     fbPage: data.FB && data.FB.page,
     fbPostId: data.FB && data.FB.postId,
   }, { where: { pollId } }).then(() => {
-    typeof clb === 'function' && clb(null);
+    clb(null);
   }).catch((err) => {
-    typeof clb === 'function' && clb(err);
+    clb(err);
   });
 };
 
@@ -89,9 +89,9 @@ const removePollOptions = (questionId, optionIds, clb) => {
   PollOption.destroy({
     where: { questionId, id: optionIds },
   }).then((done) => {
-    typeof clb === 'function' && clb();
+    clb();
   }).catch((err) => {
-    typeof clb === 'function' && clb(err);
+    clb(err);
   });
 };
 
@@ -99,25 +99,39 @@ const updateOptions = (data, clb) => {
   const replaceOptions = (clb) => {
     let counter = 0;
     let erroredOut = false;
-    PollOption.findAll({ where: { questionId } }).then((options) => {
+    PollOption.findAll({
+      where: {
+        questionId
+      }
+    }).then((options) => {
       options.forEach((optionFromDB, key) => {
         if (erroredOut) return;
-        const newOptionText = data.options[key] && data.options[key].text;
-        const newOptionImage = data.options[key] && data.options[key].optionImage;
-        const hashtag = data.options[key] && data.options[key].TWHashtag;
+        if(!data.options[key]) {
+          ++counter;
+          return;
+        }
+        const newOptionText = data.options[key].text;
+        const newOptionImage = data.options[key].optionImage;
+        const hashtag = data.options[key].TWHashtag;
         newOptionText && PollOption.update({
           optionText: newOptionText,
           optionImage: newOptionImage,
           TWHashtag: hashtag,
-        }, { where: { id: optionFromDB.id } })
-          .then((updatedOption) => {
-            if (++counter === options.length) {
-              typeof clb === 'function' && clb();
-            }
-          }).catch((err) => {
-            erroredOut = true;
-            typeof clb === 'function' && clb(err);
-          });
+          nextLink: data.options[key].nextLink,
+          nextLinkType: data.options[key].nextLinkType,
+        }, {
+          where: {
+            id: optionFromDB.id
+          }
+        })
+        .then((updatedOption) => {
+          if (++counter === options.length) {
+            clb();
+          }
+        }).catch((err) => {
+          erroredOut = true;
+          clb(err);
+        });
       });
     });
   };
@@ -129,7 +143,7 @@ const updateOptions = (data, clb) => {
       questionId: data.questionId,
     }, (err) => {
       if (err) {
-        typeof clb === 'function' && clb(new Error('failed to insert options'));
+        clb(new Error('failed to insert options'));
       } else {
         replaceOptions(clb);
       }
@@ -143,7 +157,7 @@ const updateOptions = (data, clb) => {
     }
     removePollOptions(questionId, optionIds, (err) => {
       if (err) {
-        typeof clb === 'function' && clb(err);
+        clb(err);
       }
       replaceOptions(clb);
     });
