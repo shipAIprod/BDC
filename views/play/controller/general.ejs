@@ -14,7 +14,7 @@ var initAnim = false,
 
 $(document).ready(function() {
   View.init();
-  gamification.init(); // TODO: What if it's not loaded?
+  gamification && gamification.init();
   View.checkStoryLinkSupport($('.templates .story-link').length);
   preloader();
 
@@ -115,7 +115,7 @@ function preloader() {
     //-- Starting the showcase when loaded
     OnComplete: function() {
       $('.preloader').fadeOut(800, function() {
-        gamification.getVoterInfo(function(err, voter) {
+        gamification && gamification.getVoterInfo(function(err, voter) {
           if(err) return;
           var voterName = voter.name;
           var voterScore = voter.points;

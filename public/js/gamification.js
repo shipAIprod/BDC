@@ -1,4 +1,4 @@
-var gamification = (function($, Poll) {
+var gamification = (function($, rankingsL, Poll) {
   'use strict';
   // get user info
   // get user points
@@ -27,7 +27,7 @@ var gamification = (function($, Poll) {
       skippedAccounts = [];
     }
 
-    if (gamify && skippedAccounts.indexOf(accountName) === -1) {
+    if (skippedAccounts.indexOf(accountName) === -1) {
       !token && logout();
       // Check token validity
       getVoterInfo(function() {
@@ -67,8 +67,8 @@ var gamification = (function($, Poll) {
   }
 
   function getRankings(cb) {
-    if(!rankingsLink) return cb(true);
-    $.get(rankingsLink)
+    if(!rankingsL) return cb(true);
+    $.get(rankingsL)
     .done(function(rankings) {
       cb(null, rankings);
     })
@@ -78,7 +78,7 @@ var gamification = (function($, Poll) {
   }
 
   function hasRankingsLink() {
-    return rankingsLink.length > 0;
+    return rankingsL.length > 0;
   }
 
   function logout() {
@@ -96,4 +96,4 @@ var gamification = (function($, Poll) {
     getRankings: getRankings,
     getVoterInfo: getVoterInfo,
   };
-})(jQuery, Poll);
+})(jQuery, rankingsLink, Poll);

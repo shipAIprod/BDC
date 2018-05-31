@@ -3,6 +3,7 @@
   <i class="icon-arrow"></i>
 </a>
 <%- include('base'); %>
+<%- include('controller/gamify'); %>
 <script type="text/javascript">
   <%- include('controller/user-token', {
     pollId: pollInfo === 'null' ? null : JSON.parse(pollInfo).id

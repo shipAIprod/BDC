@@ -1,4 +1,11 @@
 
 <% if (gamify) { %>
+<script type="text/javascript">
+  var rankingsLink = <%- rankingsLink %>;
+</script>
 <script type="text/javascript" src="static/js/gamification.js"></script>
+<% } else { %>
+<script type="text/javascript">
+  var gamification = null;
+</script>
 <% } %>
