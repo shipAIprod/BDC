@@ -23,24 +23,22 @@ var Controller = (function($, initPollId, UserS, PollS, SettingsS, uiNotificatio
           callback: onPollNew
         }
       ]);
+      PollS.addSettingsStore(PageSettingsStore);
       PollUI.init();
       UserUI.init();
       Charts.init();
       FeedbackUI.init();
-      SettingsS.init(function() {
-        initUI();
-        Charts.initUI();
-        FeedbackUI.initUI();
-      });
     });
   }
 
   function onPollNew() {
     $('.presentationchart, .pielegend, .column-votes').hide();
+    $('.list-colordots').show();
     $('.presentation__chart').removeClass('presentation__chart--scrollable hidden');
     $('.presentation__chart').css({'min-height': 'unset'});
     $('.presentation__qa').addClass('hidden');
 
+    initUI();
     updateControlsUI(PollS.type());
     if(PollS.type() === 'poll') {
       FeedbackUI.clear();
@@ -140,6 +138,23 @@ var Controller = (function($, initPollId, UserS, PollS, SettingsS, uiNotificatio
       $('body').toggleClass('footerhidden');
 
       chartReflow();
+    });
+
+    // Used by charts + feedbackUI
+    $('.btn-group .btn').on('click', function(e) {
+      e.preventDefault();
+      $(this).closest('.btn-group').find('.btn').removeClass('active');
+      $(this).addClass('active');
+    });
+
+    $('.presentation__vote--dual p').fitText(3.5, {
+      minFontSize: '20px',
+      maxFontSize: '40px'
+    });
+
+    $('.presentation__vote--single p').fitText(2.5, {
+      minFontSize: '35px',
+      maxFontSize: '48px'
     });
   }
 

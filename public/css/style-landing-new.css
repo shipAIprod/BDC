@@ -1230,7 +1230,11 @@ i {
   left: 0;
   top: 0;
   position: absolute;
-  background-color: rgba(9, 34, 62, 0.65);
+  background-color: rgba(0, 0, 0, 0.35);
+}
+
+.event-response-withimage .bgimg--lightimg:before {
+  background-color: rgba(0, 0, 0, 0.65);
 }
 
 .event-response-withimage .cblock--responses {
@@ -1243,6 +1247,14 @@ i {
 
 .event-response-withimage .cblock--responses .cblock__body {
   border: none !important;
+}
+
+.event-response-withimage .cblock--responses .btn-text {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.event-response-withimage .cblock--responses .btn-text:hover {
+  color: #fff;
 }
 
 .event-response-withimage .logo-swift-svg .swift,
@@ -1265,6 +1277,26 @@ i {
 
 .event-response-withimage .list-responses>li {
   color: #262633;
+}
+
+.event-response-withimage .btn-green {
+  background-color: #fff;
+  color: #000;
+}
+
+.event-response-withimage .btn-green:hover {
+  background-color: rgba(255, 255, 255, 0.9);
+  color: #000;
+}
+
+.event-response-withimage .cblock__head {
+  background-color: rgba(0, 0, 0, 0.45);
+  padding: 20px 15px;
+}
+
+.event-response-withimage .btn.btn--withloader:before {
+  border-top-color: #777;
+  border-left-color: #777;
 }
 
 .cblock--responses {
@@ -4868,6 +4900,7 @@ i {
   background-position: center;
   background-size: cover;
   color: #fff;
+  overflow: hidden;
 }
 
 .page-404-img .overlay {
@@ -5522,7 +5555,7 @@ i {
   display: flex;
   align-items: center;
   font-size: 1.3em;
-  padding-left: 5px;
+  padding-left: 7px;
   padding-right: 5px;
 }
 
@@ -5535,26 +5568,43 @@ i {
 }
 
 .onboarding .onboarding__number.onboarding__number--dual .onboarding__numberint {
-  text-align: right;
-  padding: 10px;
-  padding-right: 6px;
+  padding: 5px;
   padding-left: 0;
   margin: -12px 0;
-  border-right: 1px solid rgba(38, 38, 51, 0.08);
+  text-align: left;
 }
 
 .onboarding .onboarding__number.onboarding__number--dual .onboarding__numberno {
   text-align: left;
-  padding-left: 10px;
+  padding-left: 2px;
 }
 
 .onboarding .onboarding__number.onboarding__number--dual .intl-tel-input {
   vertical-align: top;
   margin: 0;
+  padding: 4px 0;
+  padding-left: 12px;
   font-size: 20px;
   text-align: left;
   position: relative;
   top: -1px;
+  border-radius: 5px;
+  border: 1px solid rgba(38, 38, 51, 0.2);
+  box-shadow: 0 1px 2px rgba(38, 38, 51, 0.05);
+  transition: .2s all;
+  background-color: #fff;
+  background: -moz-linear-gradient(top, white 0%, #eeeeee 100%);
+  background: -webkit-linear-gradient(top, white 0%, #eeeeee 100%);
+  background: linear-gradient(to bottom, white 0%, #eeeeee 100%);
+  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#ffffff', endColorstr='#eeeeee', GradientType=0);
+  background-repeat: no-repeat;
+}
+
+.onboarding .onboarding__number.onboarding__number--dual .intl-tel-input:hover {
+  box-shadow: none;
+  border-color: rgba(38, 38, 51, 0.35);
+  background: none;
+  background-color: #fff;
 }
 
 .onboarding .onboarding__number.onboarding__number--dual .intl-tel-input .flag-container {
@@ -5574,7 +5624,12 @@ i {
 }
 
 .onboarding .onboarding__number.onboarding__number--dual .intl-tel-input .country-list {
+  border-radius: 5px;
   font-size: .8em;
+  margin-top: 7px;
+  margin-left: -14px;
+  max-width: 285px;
+  overflow-x: hidden;
 }
 
 .onboarding .onboarding__number.onboarding__number--dual .intl-tel-input .selected-flag {
@@ -6740,238 +6795,6 @@ i {
 .modal-backdrop {
   display: none;
   transition: .3s all;
-}
-
-
-/* Why Smartdesk */
-
-.why-smartdesk {
-  text-align: center;
-}
-
-.why-smartdesk img {
-  max-width: 100%;
-  height: auto;
-}
-
-.why-smartdesk .why-smartdesk__inner {
-  display: inline-block;
-  position: relative;
-}
-
-.why-smartdesk .why-satisfaction__after {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 0%;
-  overflow: hidden;
-  transition: all 2500ms cubic-bezier(0.205, 1.035, 0.32, 1);
-}
-
-.why-smartdesk .why-satisfaction__after img {
-  max-width: inherit;
-  height: 100%;
-  width: auto;
-}
-
-.why-smartdesk.after .why-satisfaction__after {
-  width: 100%;
-}
-
-.textblock__whyhelps {
-  margin-top: 30px;
-  position: relative;
-}
-
-
-/* Before / After */
-
-.before-after {
-  text-align: center;
-  margin-bottom: 100px;
-  position: relative;
-}
-
-.before-after .before-after__control {
-  position: relative;
-  display: inline-block;
-}
-
-.before-after .before-after__sliderholder {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -50px;
-  z-index: 4;
-}
-
-.before-after .before-after__action {
-  display: inline-block;
-  position: relative;
-}
-
-.before-after .before-after__imgmobile {
-  display: none;
-}
-
-.before-after img {
-  max-width: 100%;
-  height: auto;
-}
-
-.before-after .before-after__after {
-  top: 0;
-  left: 0;
-  position: absolute;
-  width: 0%;
-  height: 100%;
-  overflow: visible !important;
-}
-
-.before-after .before-after__after .before-after__mask {
-  overflow: hidden;
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  right: 0;
-}
-
-.before-after .before-after__after img {
-  max-width: inherit;
-  height: 100%;
-  width: auto;
-}
-
-.before-after .before-after__after .before-after__pointer {
-  width: 1px;
-  height: 116%;
-  background-color: rgba(241, 66, 77, 0.75);
-  position: absolute;
-  right: 0;
-  top: -3%;
-  z-index: 2;
-}
-
-.before-after .before-after__after .before-after__pointer p {
-  display: inline-block;
-  background-image: linear-gradient(-90deg, rgba(44, 81, 125, 0.23) 0%, rgba(44, 81, 125, 0.45) 100%);
-  color: #fff;
-  font-weight: 700;
-  font-size: 13px;
-  width: 80px;
-  padding: 8px 5px;
-  text-align: center;
-  margin: 0;
-  position: absolute;
-  bottom: 0;
-}
-
-.before-after .before-after__after .before-after__pointer p [class^="icon-"] {
-  font-size: .8em;
-  display: inline-block;
-}
-
-.before-after .before-after__after .before-after__pointer p:first-child {
-  border-top-left-radius: 16px;
-  border-bottom-left-radius: 16px;
-  right: 0;
-}
-
-.before-after .before-after__after .before-after__pointer p:first-child [class^="icon-"] {
-  transform: rotate(180deg);
-  margin-right: 8px;
-  animation: pulseleft ease-out 1.3s;
-  animation-iteration-count: infinite;
-}
-
-.before-after .before-after__after .before-after__pointer p:last-child {
-  border-top-right-radius: 16px;
-  border-bottom-right-radius: 16px;
-  background-image: linear-gradient(90deg, rgba(44, 81, 125, 0.23) 0%, rgba(44, 81, 125, 0.45) 100%);
-}
-
-.before-after .before-after__after .before-after__pointer p:last-child [class^="icon-"] {
-  margin-left: 8px;
-  animation: pulseright ease-out 1.3s;
-  animation-iteration-count: infinite;
-}
-
-.before-after.sliding .before-after__after .before-after__pointer p [class^="icon-"] {
-  animation: none;
-}
-
-@keyframes pulseleft {
-  0% {
-    transform: translateX(0) rotate(180deg);
-  }
-  80% {
-    transform: translateX(-5px) rotate(180deg);
-  }
-  100% {
-    transform: translateX(0) rotate(180deg);
-  }
-}
-
-@keyframes pulseright {
-  0% {
-    transform: translateX(0);
-  }
-  80% {
-    transform: translateX(5px);
-  }
-  100% {
-    transform: translateX(0);
-  }
-}
-
-
-/* Integrations */
-
-.integrations {
-  max-width: 940px;
-  margin: 0 auto;
-  margin-bottom: 35px;
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.integrations>* {
-  flex: 1 0 auto;
-}
-
-.integrations .integrations__robot {
-  width: 224px;
-  flex: 0 0 auto;
-  order: 1;
-}
-
-.integrations .integrations__robot .roboto__center img {
-  width: 70px;
-  height: auto;
-}
-
-.integrations .integrations__video {
-  order: 2;
-  width: 395px;
-  flex: 0 0 auto;
-}
-
-.integrations .integrations__opts {
-  order: 0;
-  text-align: right;
-  border: none;
-}
-
-#howbox {
-  position: relative;
-}
-
-.integrations-item,
-.videos-item {
-  position: relative;
 }
 
 .nav-tabs.nav-tabs--opts {

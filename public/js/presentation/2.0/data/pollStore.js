@@ -41,6 +41,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   var lastFeedbackDelta = [];
   var lastFullFeedback = [];
   var fallBackModeH = null;
+  var SettingsS = null;
   var model = {
     questionText: '',
     optionTexts: [],
@@ -128,7 +129,9 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
           haveFeedback = true;
           notifyListeners('feedback');
         });
-        notifyListeners('newActive');
+        loadPollSettings(function() {
+          notifyListeners('newActive');
+        });
       });
     }
 
@@ -446,6 +449,15 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     }
   }
 
+  function loadPollSettings(cb) {
+    if(!SettingsS) return cb();
+    SettingsS.init(cb);
+  }
+
+  function addSettingsStore(store) {
+    SettingsS = store;
+  }
+
   function updatePollModel() {
     updateQuestionModel();
     updateOptionsModel();
@@ -564,6 +576,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     question: getQuestionText,
     options: getOptions,
     results: getResults,
+    addSettingsStore: addSettingsStore,
     submitFeedback: submitFeedback,
     background: getBackgroundURL,
     feedback: getFeedbackForView,
