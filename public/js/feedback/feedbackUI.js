@@ -2,11 +2,14 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
   'use strict';
 
   var newPoll = false;
-  var feedbackTextLimit = 25;
+  var feedbackTextLimit = {
+    wordCloud: 25,
+    qa: 300,
+  };
 
   function initialize() {
     setupListeners();
-    $(uiSelectors.feedbackInput).attr(uiSelectors.feedbackCharCountAttr, feedbackTextLimit);
+    $(uiSelectors.feedbackInput).attr(uiSelectors.feedbackCharCountAttr, feedbackTextLimit[PollS.type()]);
     PollS.register([{
         name: 'newActive',
         callback: onPollUpdate
@@ -41,9 +44,7 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
       e.preventDefault();
       $(uiSelectors.allResponsesSlide).removeClass('response-allvotes--visible');
       $('.content--responseinit').removeClass('content--altstate');
-
       $(uiSelectors.feedbackInput).val("").change();
-      $(uiSelectors.feedbackInput).attr(uiSelectors.feedbackCharCountAttr, feedbackTextLimit);
 
       setTimeout(function() {
         $(uiSelectors.feedbackInput).focus();
