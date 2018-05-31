@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="static/css/bootstrap.min.css">
   <link rel="stylesheet" href="static/css/checkbox.css">
   <link rel="stylesheet" href="static/css/noty.css">
+  <link rel="stylesheet" href="static/css/owl.carousel.css">
+  <link rel="stylesheet" href="static/css/owl.theme.css">
   <link rel="stylesheet" href="static/css/presentation/2.0/main.css<%- versionSuffix %>">
 </head>
 
@@ -51,6 +53,16 @@
           </ul>
         </div>
       </div>
+
+      <div class="presentation__qa scrollbar">
+        <div class="presentation__qawall">
+          <div class="list-questions"></div>
+        </div>
+        <div class="presentation__qasingle">
+          <div class="list-questions-single"></div>
+        </div>
+      </div>
+
       <!-- Notification -->
       <div class="alert alert-warning alert-inactive" role="alert">
         The poll is inactive, please Start to start presenting
@@ -81,6 +93,13 @@
       </li>
     </ul>
     <img class="user-logo" src="">
+
+    <div class="question">
+      <div class="question__content">
+          <p class="question__q"></p>
+          <p class="question__timestamp"></p>
+      </div>
+    </div>
   </div>
   <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
   <script src="//code.highcharts.com/highcharts.js"></script>
@@ -93,6 +112,8 @@
   <script src="static/js/lib/checkbox.js"></script>
   <script src="static/js/lib/clipboard.min.js"></script>
   <script src="static/js/lib/noty.min.js"></script>
+  <script src="static/js/lib/owl.carousel.min.js"></script>
+  <script src="static/js/lib/packery.pkgd.min.js"></script>
   <script src="static/js/utils.js<%- versionSuffix %>"></script>
   <script src="static/js/EventManager.js<%- versionSuffix %>"></script>
   <script src="static/js/TokenManager.js<%- versionSuffix %>"></script>
@@ -113,6 +134,8 @@
   <script src="static/js/presentation/2.0/data/pageSettingsStore.js<%- versionSuffix %>"></script>
   <script src="static/js/utils/uiNotification.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/feedback/WordCloud.js<%- versionSuffix %>"></script>
+  <script src="static/js/presentation/2.0/feedback/MultyFeedback.js<%- versionSuffix %>"></script>
+  <script src="static/js/presentation/2.0/feedback/SingleFeedback.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/pollUI.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/userUI.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/feedbackUI.js<%- versionSuffix %>"></script>

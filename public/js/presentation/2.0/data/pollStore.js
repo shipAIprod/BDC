@@ -39,6 +39,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     archived: 0
   };
   var lastFeedbackDelta = [];
+  var lastFullFeedback = [];
   var fallBackModeH = null;
   var model = {
     questionText: '',
@@ -48,8 +49,14 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       all: [],
       starred: [],
       unread: [],
-      archived: []
-    }
+      archived: [],
+    },
+    fullFeedback: {
+      all: [],
+      starred: [],
+      unread: [],
+      archived: [],
+    },
   };
 
   function initialize(filters) {
@@ -389,6 +396,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       }
     }, function(err, data) {
       model.feedback[type] = [];
+      model.fullFeedback[type] = [];
       if(data && data.length) {
         if(type === 'starred') {
           feedbackTimeStamps[type] = data[0].starredTimeStamp;
@@ -482,15 +490,19 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   function processFeedback(data, type) {
     type = type || 'all';
     lastFeedbackDelta = [];
+    lastFullFeedback = [];
     for(var i = 0; i < data.length; ++i) {
       model.feedback[type].push(data[i].message);
+      model.fullFeedback[type].push(data[i]);
       lastFeedbackDelta.push(data[i].message);
+      lastFullFeedback.push(data[i]);
       type === 'all' && model.feedback.unread.push(data[i].message);
     }
   }
 
-  function feedbackDelta() {
-    return lastFeedbackDelta;
+  function feedbackDelta(raw) {
+    raw = raw || false;
+    return raw ? lastFullFeedback : lastFeedbackDelta;
   }
 
   function getQuestionText() {
@@ -505,9 +517,10 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     return model.votes;
   }
 
-  function getFeedbackForView(type) {
+  function getFeedbackForView(type, raw) {
     type = type || 'all';
-    return model.feedback[type] || [];
+    raw = raw || false;
+    return raw ? model.fullFeedback[type] || [] : model.feedback[type] || [];
   }
 
   function getPollId() {

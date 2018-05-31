@@ -1,8 +1,10 @@
-var FeedbackUI = (function($, PollS, SettingsS, WordCloudV) {
+var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, MultyFeedbacksView) {
   'use strict';
 
   var activeView = '';
   var newPoll = false;
+  var isMulty = true;
+  var isAll = true;
 
   function initialize() {
     setupListeners();
@@ -18,13 +20,25 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV) {
     ]);
   }
 
+  function showMulty() {
+    $('.presentation__qawall').removeClass('hide');
+    $('.presentation__qasingle').addClass('hide');
+  }
+
+  function showSingle() {
+    $('.presentation__qawall').addClass('hide');
+    $('.presentation__qasingle').removeClass('hide');
+  }
+
   function tearDown() {
     WordCloudV.clear();
+    SingleFeedbackView.clear();
+    MultyFeedbacksView.clear();
   }
 
   function initUI() {
     if(activeView === 'qa') {
-      // TODO
+      isMulty ? showMulty() : showSingle();
     } else if(activeView === 'wordCloud') {
       switchColor(SettingsS.get('wordCloudTheme'), true);
     }
@@ -51,7 +65,10 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV) {
     activeView = PollS.type();
     initUI();
     if(activeView === 'qa') {
-      // TODO
+      var feedback = newPoll ? PollS.feedback(isAll ? 'all' : 'starred', true) : PollS.lastReceivedFeedback(true);
+      $('.presentation__chart').addClass('hidden');
+      SingleFeedbackView.init(feedback);
+      MultyFeedbacksView.init(feedback);
     } else if(activeView === 'wordCloud') {
       $('.presentationchart--wordcloud').show();
       WordCloudV.init(newPoll ? PollS.feedback() : PollS.lastReceivedFeedback(), {
@@ -59,8 +76,8 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV) {
         height: $(window).width(),
         reset: newPoll
       });
-      newPoll = false;
     }
+    newPoll = false;
   }
 
   function setupListeners() {
@@ -89,6 +106,40 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV) {
       switchColor('bwtheme');
     });
 
+    $('.btn-single').on('click', function(e) {
+      e.preventDefault();
+
+      if (isMulty) {
+        showSingle();
+        isMulty = false;
+      }
+    });
+
+    $('.btn-wall').on('click', function(e) {
+      e.preventDefault();
+
+      if (!isMulty) {
+        showMulty();
+        isMulty = true;
+      }
+    });
+
+    $('.all').on('click', function(e) {
+      if (!isAll) {
+        var feedback = PollS.feedback('all', true);
+        isMulty ? MultyFeedbacksView.init(feedback) : SingleFeedbackView.init(feedback);
+        isAll = true;
+      }
+    });
+
+    $('.starred').on('click', function(e) {
+      if (isAll) {
+        var feedback = PollS.feedback('starred', true);
+        isMulty ? MultyFeedbacksView.init(feedback) : SingleFeedbackView.init(feedback);
+        isAll = false;
+      }
+    });
+
     $(window).resize(onPollFeedback);
   }
 
@@ -97,4 +148,4 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV) {
     clear: tearDown,
     initUI: initUI
   };
-})(jQuery, PollStore, PageSettingsStore, WordCloudView);
+})(jQuery, PollStore, PageSettingsStore, WordCloudView, SingleFeedbackView, MultyFeedbacksView);

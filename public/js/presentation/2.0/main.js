@@ -35,6 +35,11 @@ var Controller = (function($, initPollId, UserS, PollS, SettingsS, uiNotificatio
     });
   }
 
+  function hideQASettingButtons() {
+    $('#questions-type').addClass('hidden');
+    $('#question-number').addClass('hidden');
+  }
+
   function onPollNew() {
     $('.presentationchart, .pielegend, .column-votes').hide();
     $('.presentation__chart').removeClass('presentation__chart--scrollable');
@@ -43,13 +48,14 @@ var Controller = (function($, initPollId, UserS, PollS, SettingsS, uiNotificatio
     updateControlsUI(PollS.type());
     if(PollS.type() === 'poll') {
       FeedbackUI.clear();
-    } else if(PollS.type() === 'qa') {
-      // TODO: BAL-1412
-      uiNotification.new('Unsupported poll type: ' + PollS.type(), {
-        timeout: true
-      });
+      hideQASettingButtons();
+    } else if (PollS.type() === 'qa') {
+      Charts.clear();
+      FeedbackUI.clear();
     } else if(PollS.type() === 'wordCloud') {
       Charts.clear();
+      FeedbackUI.clear();
+      hideQASettingButtons();
     }
   }
 

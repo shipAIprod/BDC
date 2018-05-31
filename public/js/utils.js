@@ -48,3 +48,14 @@ function getParameterByName(name, url) {
   if (!results[2]) return '';
   return decodeURIComponent(results[2].replace(/\+/g, " "));
 }
+
+function constructAnswerDate(receivedTimeStamp) {
+    var timestamp = new Date(),
+      diff = timestamp - receivedTimeStamp,
+      days = Math.floor(diff / 86400000),
+      hours = Math.floor((diff % 86400000) / 3600000),
+      mins = Math.round(((diff % 86400000) % 3600000) / 60000),
+      daysStr = days ? days + ' days ' : '',
+      hourStr = hours ? hours + ' hours ' : '';
+    return  daysStr + hourStr + mins + ' mins ago';
+  }
