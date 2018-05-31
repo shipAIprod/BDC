@@ -9,7 +9,7 @@ var FeedbackList = (function ($, uiSelectors, request) {
   function add(feedback) {
     if(!feedback.length) return;
     var $feedback;
-    var insertionStrategy = feedback.length ? 'prepend' : 'append';
+    var insertionStrategy = currentLength ? 'prepend' : 'append';
     for(var i = 0; i < feedback.length; ++i) {
       $feedback = $('.templates ' + uiSelectors.feedbackListItem).clone();
       $feedback.find(uiSelectors.feedbackListItemText).text(feedback[i]);
