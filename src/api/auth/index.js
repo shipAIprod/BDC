@@ -5,7 +5,7 @@ import * as userController from '../users/users.controller';
 import registrationController from '../registration/controller';
 import resourceLimitController from '../../controllers/responseLimit';
 
-const basePath = process.env.API_ROOT;
+const basePath = process.env.SERVER_ORIGIN;
 
 const router = express.Router();
 
@@ -41,7 +41,7 @@ router.get('/:provider/callback',
     passport.authenticate(req.params.provider, { session: false })(req, res, next);
   },
   (req, res) => {
-    const { name: { familyName, givenName}, emails, id, provider, displayName } = req.user;
+    const { name: { familyName, givenName }, emails, id, provider, displayName } = req.user;
     const email = emails && emails.length ? emails[0].value : '';
     const name = displayName || `${givenName} ${familyName}`;
     const user = { id, provider, email, name };
