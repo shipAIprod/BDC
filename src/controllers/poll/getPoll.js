@@ -280,7 +280,6 @@ const getAdjacentPollByPollId = (pollId, cb, next = true) => {
       where: {
         position: queryCondition,
         isDeleted: 0,
-        type: 'poll', //TODO: Remove for next release
         userId: poll.userId
       },
       order: orderCondition

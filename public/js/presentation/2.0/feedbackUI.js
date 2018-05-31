@@ -34,6 +34,8 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     WordCloudV.clear();
     SingleFeedbackView.clear();
     MultyFeedbacksView.clear();
+    $('#questions-type').addClass('hidden');
+    $('#question-number').addClass('hidden');
   }
 
   function initUI() {
@@ -66,7 +68,6 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     initUI();
     if(activeView === 'qa') {
       var feedback = newPoll ? PollS.feedback(isAll ? 'all' : 'starred', true) : PollS.lastReceivedFeedback(true);
-      $('.presentation__chart').addClass('hidden');
       SingleFeedbackView.init(feedback);
       MultyFeedbacksView.init(feedback);
     } else if(activeView === 'wordCloud') {

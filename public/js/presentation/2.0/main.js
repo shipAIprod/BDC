@@ -35,27 +35,23 @@ var Controller = (function($, initPollId, UserS, PollS, SettingsS, uiNotificatio
     });
   }
 
-  function hideQASettingButtons() {
-    $('#questions-type').addClass('hidden');
-    $('#question-number').addClass('hidden');
-  }
-
   function onPollNew() {
     $('.presentationchart, .pielegend, .column-votes').hide();
-    $('.presentation__chart').removeClass('presentation__chart--scrollable');
+    $('.presentation__chart').removeClass('presentation__chart--scrollable hidden');
     $('.presentation__chart').css({'min-height': 'unset'});
+    $('.presentation__qa').addClass('hidden');
 
     updateControlsUI(PollS.type());
     if(PollS.type() === 'poll') {
       FeedbackUI.clear();
-      hideQASettingButtons();
     } else if (PollS.type() === 'qa') {
       Charts.clear();
       FeedbackUI.clear();
+      $('.presentation__qa').removeClass('hidden');
+      $('.presentation__chart').addClass('hidden');
     } else if(PollS.type() === 'wordCloud') {
       Charts.clear();
       FeedbackUI.clear();
-      hideQASettingButtons();
     }
   }
 
