@@ -47,7 +47,7 @@ router.get('/:provider/callback',
     const user = { id, provider, email, name };
     res.render('registration/callback-template', {
       basePath,
-      socialAuthLink: `${process.env.SERVER_ORIGIN}/`,
+      socialAuthLink: `${basePath}/api/v1/auth/social`,
       user: JSON.stringify(user),
     });
   },
