@@ -13,6 +13,7 @@ var MultiFeedbackView = (function () {
       if(init) {
         $(containerClass).append($question);
       } else {
+        $(containerClass).prepend($question);
         $(containerClass).packery('prepended', $question).packery('layout');
       }
     });
