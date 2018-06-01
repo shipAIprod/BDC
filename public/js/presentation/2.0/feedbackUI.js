@@ -1,4 +1,4 @@
-var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, MultyFeedbacksView) {
+var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, MultiFeedbackView) {
   'use strict';
 
   var activeView = '';
@@ -29,12 +29,19 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     $('.' + activeView + '-control .btn-group .btn').removeClass('active');
     $('.' + activeView + '-control .btn-group .btn-' + view).addClass('active');
     !init && SettingsS.set(activeView + 'Type', view);
+    if(view === 'wall') {
+      MultiFeedbackView.refresh();
+    } else if(view === 'single') {
+      SingleFeedbackView.refresh();
+    } else if(view === 'list') {
+      // TODO
+    }
   }
 
   function tearDown() {
     WordCloudV.clear();
     SingleFeedbackView.clear();
-    MultyFeedbacksView.clear();
+    MultiFeedbackView.clear();
     $('#questions-type').addClass('hidden');
     $('#question-number').addClass('hidden');
   }
@@ -71,9 +78,9 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     var feedback = PollS.feedback(feedbackType, true);
     var qaView = SettingsS.get(activeView + 'Type');
     if(qaView === 'wall') {
-      MultyFeedbacksView.init(feedback);
+      MultiFeedbackView.add(feedback, true);
     } else if(qaView === 'single') {
-      SingleFeedbackView.init(feedback);
+      SingleFeedbackView.add(feedback, true);
     } else if(qaView === 'list') {
       // TODO
     }
@@ -84,8 +91,8 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     initUI();
     if(activeView === 'qa') {
       var feedback = newPoll ? PollS.feedback(isAll ? 'all' : 'starred', true) : PollS.lastReceivedFeedback(true);
-      SingleFeedbackView.init(feedback);
-      MultyFeedbacksView.init(feedback);
+      SingleFeedbackView.add(feedback, newPoll);
+      MultiFeedbackView.add(feedback, newPoll);
     } else if(activeView === 'wordCloud') {
       $('.presentationchart--wordcloud').show();
       WordCloudV.init(newPoll ? PollS.feedback() : PollS.lastReceivedFeedback(), {
@@ -152,4 +159,4 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     init: initialize,
     clear: tearDown,
   };
-})(jQuery, PollStore, PageSettingsStore, WordCloudView, SingleFeedbackView, MultyFeedbacksView);
+})(jQuery, PollStore, PageSettingsStore, WordCloudView, SingleFeedbackView, MultiFeedbackView);

@@ -2,22 +2,27 @@ var SingleFeedbackView = (function () {
   'use strict';
 
   var containerClass = '.list-questions-single';
+  var handle = null;
 
-  function appendQuestion(question) {
-    var $question = $('.templates .question').clone();
-    $question.find('.question__timestamp').text(constructAnswerDate(question.receivedTimeStamp));
-    $question.find('.question__q').text(question.message);
-
-    $(containerClass).append($question);
+  function appendFeedback(feedbacks, init) {
+    init && clear();
+    feedbacks.forEach(function(question) {
+      var $question = $('.templates .question').clone();
+      $question.find('.question__timestamp').text(constructAnswerDate(question.receivedTimeStamp));
+      $question.find('.question__q').text(question.message);
+      if(init) {
+        // TODO: The order in which items are sent is DESC, should be ASC for this view, or prepend on add.owl.carousel
+        $(containerClass).append($question);
+      } else {
+        handle.trigger('add.owl.carousel', [$question, 0]);
+      }
+    });
+    init && initialize();
+    handle.trigger('refresh.owl.carousel');
   }
 
-  function initSingleFeedbacks(feedbacks) {
-    $('.presentation__qasingle').empty();
-    $('.presentation__qasingle').append('<div class="list-questions-single"></div>');
-
-    feedbacks.forEach(appendQuestion);
-
-    $(containerClass).owlCarousel({
+  function initialize() {
+    handle = $(containerClass).owlCarousel({
       singleItem: true,
       autoPlay: false,
       navigation: true,
@@ -30,11 +35,17 @@ var SingleFeedbackView = (function () {
 
   function clear() {
     $('.presentation__qasingle').empty();
+    $('.presentation__qasingle').append('<div class="list-questions-single"></div>');
+    handle = null;
+  }
+
+  function refresh() {
+    handle && handle.trigger('refresh.owl.carousel');
   }
 
   return {
-    init: initSingleFeedbacks,
+    add: appendFeedback,
     clear: clear,
-    append: appendQuestion,
+    refresh: refresh,
   };
 })();
