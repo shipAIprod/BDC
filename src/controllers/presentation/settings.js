@@ -33,6 +33,10 @@ const supportedSettings = {
     type: 'string',
     support: ['wall', 'single', 'list']
   },
+  'qaFeedbackType': {
+    type: 'string',
+    support: ['all', 'starred']
+  },
 };
 
 const fifteenDaysInSeconds = 60*60*24*15;

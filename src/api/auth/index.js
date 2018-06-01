@@ -5,7 +5,7 @@ import * as userController from '../users/users.controller';
 import registrationController from '../registration/controller';
 import resourceLimitController from '../../controllers/responseLimit';
 
-const basePath = process.env.SERVER_ORIGIN;
+const basePath = process.env.API_ROOT;
 
 const router = express.Router();
 
@@ -47,6 +47,7 @@ router.get('/:provider/callback',
     const user = { id, provider, email, name };
     res.render('registration/callback-template', {
       basePath,
+      socialAuthLink: `${process.env.SERVER_ORIGIN}/`,
       user: JSON.stringify(user),
     });
   },

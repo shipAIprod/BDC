@@ -3,12 +3,16 @@ var MultiFeedbackView = (function () {
 
   var containerClass = '.list-questions';
   var childClass = '.question';
+  var timeStampAttr = 'data-timestamp';
+  var timeStampText = '.question__timestamp';
+  var updateFeedbackTimeT = null;
 
   function appendFeedback(feedbacks, init) {
     init && clear();
     feedbacks.forEach(function(question) {
       var $question = $('.templates ' + childClass).clone();
-      $question.find('.question__timestamp').text(constructAnswerDate(question.receivedTimeStamp));
+      $question.attr(timeStampAttr, question.receivedTimeStamp);
+      $question.find(timeStampText).text(constructAnswerDate(question.receivedTimeStamp));
       $question.find('.question__q').text(question.message);
       if(init) {
         $(containerClass).append($question);
@@ -21,6 +25,7 @@ var MultiFeedbackView = (function () {
   }
 
   function clear() {
+    updateFeedbackTimeT && clearInterval(constructAnswerDate);
     $('.presentation__qawall').empty();
     $('.presentation__qawall').append('<div class="list-questions"></div>');
   }
@@ -30,6 +35,16 @@ var MultiFeedbackView = (function () {
       itemSelector: childClass,
       gutter: 10,
       percentPosition: true,
+    });
+
+    updateFeedbackTimeT = setInterval(updateFeedbackTimes, 15000);
+  }
+
+  function updateFeedbackTimes() {
+    $(containerClass + ' ' + childClass).each(function() {
+      var time = $(this).attr(timeStampAttr);
+      if(!time) return;
+      $(this).find(timeStampText).text(constructAnswerDate(time));
     });
   }
 

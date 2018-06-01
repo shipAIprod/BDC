@@ -75,6 +75,9 @@ var Controller = (function($, initPollId, UserS, PollS, SettingsS, uiNotificatio
     if(SettingsS.get('darkMode') === true) {
       $('.switch--theme').prop('checked', true).checkbox('update');
       $('body').addClass('darktheme');
+    } else {
+      $('.switch--theme').prop('checked', false).checkbox('update');
+      $('body').removeClass('darktheme');
     }
   }
 

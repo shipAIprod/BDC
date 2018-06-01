@@ -3,8 +3,6 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
 
   var activeView = '';
   var newPoll = false;
-  var isMulty = true;
-  var isAll = true;
 
   function initialize() {
     setupListeners();
@@ -38,6 +36,16 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     }
   }
 
+  function switchQAFeedbackType(feedbackType, init) {
+    if(!feedbackType && init) {
+      feedbackType = 'all';
+    }
+    $('.' + activeView + '-control .feedback-type .btn').removeClass('active');
+    $('.' + activeView + '-control .feedback-type .' + feedbackType).addClass('active');
+    !init && SettingsS.set('qaFeedbackType', feedbackType);
+    initQAView(feedbackType);
+  }
+
   function tearDown() {
     WordCloudV.clear();
     SingleFeedbackView.clear();
@@ -49,6 +57,7 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
   function initUI() {
     if(activeView === 'qa') {
       switchQAView(SettingsS.get(activeView + 'Type'), true);
+      switchQAFeedbackType(SettingsS.get(activeView + 'FeedbackType'), true);
     }
     switchColor(SettingsS.get(activeView + 'Theme'), true);
   }
@@ -90,7 +99,7 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     activeView = PollS.type();
     initUI();
     if(activeView === 'qa') {
-      var feedback = newPoll ? PollS.feedback(isAll ? 'all' : 'starred', true) : PollS.lastReceivedFeedback(true);
+      var feedback = newPoll ? PollS.feedback(SettingsS.get('qaFeedbackType') || 'all', true) : PollS.lastReceivedFeedback(true);
       SingleFeedbackView.add(feedback, newPoll);
       MultiFeedbackView.add(feedback, newPoll);
     } else if(activeView === 'wordCloud') {
@@ -141,15 +150,13 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     });
 
     $('.all').on('click', function(e) {
-      if (isAll) return;
-      initQAView('all');
-      isAll = true;
+      e.preventDefault();
+      switchQAFeedbackType('all');
     });
 
     $('.starred').on('click', function(e) {
-      if (!isAll) return;
-      initQAView('starred');
-      isAll = false;
+      e.preventDefault();
+      switchQAFeedbackType('starred');
     });
 
     $(window).resize(onPollFeedback);
