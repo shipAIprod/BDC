@@ -58,7 +58,6 @@ var ColumnChart = (function(hCharts) {
   };
 
   ColumnChart.prototype.updateColor = function(colorScheme, updateSeries) {
-    if (!this.chart) return;
     if(typeof updateSeries !== 'boolean') {
       updateSeries = true;
     }
@@ -75,6 +74,7 @@ var ColumnChart = (function(hCharts) {
   };
 
   ColumnChart.prototype.updateSeriesColor = function() {
+    if (!this.chart) return;
     var newSeries = [];
     for (var i = 0; i < this.series.length; ++i) {
       newSeries.push({
@@ -99,12 +99,13 @@ var ColumnChart = (function(hCharts) {
   };
 
   ColumnChart.prototype.reflow = function() {
-    this.chart.reflow();
+    this.chart && this.chart.reflow();
   };
 
   ColumnChart.prototype.clear = function() {
     if (this.chart) {
       this.chart.destroy();
+      this.chart = null;
     }
   };
 
@@ -136,9 +137,7 @@ var ColumnChart = (function(hCharts) {
 
   ColumnChart.prototype._createChart = function() {
     var self = this;
-    if (this.chart) {
-      this.chart.destroy();
-    }
+    this.clear();
     this.chart = hCharts.chart(this.containerClass, {
       chart: {
         backgroundColor: null,
