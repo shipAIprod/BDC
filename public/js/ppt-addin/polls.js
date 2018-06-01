@@ -21,6 +21,10 @@ var Poll = function () {
       $('.confirmation').addClass('confirmation--visible');
       currentPollId = id;
     });
+    $poll.find('.poll__link').on('click', function (e) {
+      e.preventDefault();
+      location.href = urls.pollConfig + '?pollId=' + id;
+    });
 
     $(containerClass).append($poll);
   }

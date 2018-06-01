@@ -1,4 +1,4 @@
-const basePath = process.env.API_ROOT;
+const basePath = process.env.SERVER_ORIGIN;
 
 const authorization = (req, res) => {
   res.render('ppt-addin/authorization', {
@@ -11,8 +11,19 @@ const authorization = (req, res) => {
   });
 };
 
-const configOpenended = (req, res) => {
-  res.render('ppt-addin/config-openended', { basePath });
+const pollConfig = (req, res) => {
+  const { pollId } = req.query;
+  res.render('ppt-addin/poll-config', {
+    basePath,
+    pollId,
+    urls: JSON.stringify({
+      pollsPage: `${basePath}api/v1/ppt/polls`,
+      resetPoll: `${basePath}api/v1/poll/reset`,
+      pollsList: `${basePath}api/v1/poll/list`,
+      pageSettings: `${basePath}presentation/poll/page/settings`,
+      authorizationPage: `${basePath}api/v1/ppt/authorization`,
+    }),
+  });
 };
 
 const polls = (req, res) => {
@@ -22,6 +33,7 @@ const polls = (req, res) => {
       resetPoll: `${basePath}api/v1/poll/reset`,
       pollsList: `${basePath}api/v1/poll/list`,
       authorizationPage: `${basePath}api/v1/ppt/authorization`,
+      pollConfig: `${basePath}api/v1/ppt/poll-config`,
       wordcloundIcon: `${basePath}static/img/icon-polltype-wordcloud.png`,
       qaIcon: `${basePath}static/img/icon-polltype-qa.png`,
       pollIcon: `${basePath}static/img/icon-polltype-poll.png`,
@@ -31,6 +43,6 @@ const polls = (req, res) => {
 
 module.exports = {
   authorization,
-  configOpenended,
+  pollConfig,
   polls,
 };
