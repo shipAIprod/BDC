@@ -125,11 +125,11 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     if (!havePollInfo) {
       getPollInfo(function(err) {
         if(err) return;
-        pollType !== 'poll' && loadInitialFeedback(function() {
-          haveFeedback = true;
-          notifyListeners('feedback');
-        });
         loadPollSettings(function() {
+          pollType !== 'poll' && loadInitialFeedback(function() {
+            haveFeedback = true;
+            notifyListeners('feedback');
+          });
           notifyListeners('newActive');
         });
       });

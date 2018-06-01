@@ -14,11 +14,11 @@ var SingleFeedbackView = (function () {
         // TODO: The order in which items are sent is DESC, should be ASC for this view, or prepend on add.owl.carousel
         $(containerClass).append($question);
       } else {
-        handle && handle.trigger('add.owl.carousel', [$question, 0]);
+        handle.trigger('add.owl.carousel', [$question, 0]);
       }
     });
     init && initialize();
-    handle && handle.trigger('refresh.owl.carousel');
+    handle.trigger('refresh.owl.carousel');
   }
 
   function initialize() {
