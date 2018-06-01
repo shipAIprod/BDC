@@ -177,6 +177,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     }
     if(!newPollId || newPollId !== pollId) {
       notifyListeners(data.name);
+      // Feedback is already available, let clients know
+      pollType !== 'poll' && notifyListeners('feedback');
     }
   }
 
