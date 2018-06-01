@@ -29,7 +29,7 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
     });
 
     $(uiSelectors.feedbackInput).on('keydown', function(e) {
-      if(13 === +e.keyCode) {
+      if(e.shiftKey && 13 === +e.keyCode) {
         e.preventDefault();
         submitFeedback();
       }
@@ -49,7 +49,8 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
       setTimeout(function() {
         $(uiSelectors.feedbackInput).focus();
       }, 500);
-    });
+    })
+    .click();
 
     $(uiSelectors.feedbackCharCount).each(function() {
       var characterCount = parseInt($(this).attr(uiSelectors.feedbackCharCountAttr));
