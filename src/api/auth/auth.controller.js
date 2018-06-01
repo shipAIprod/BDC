@@ -42,7 +42,7 @@ export function logout(req, res) {
 export const addSocialProfileToBody = async (req, res, next) => {
   const response = {
     token: null,
-    url: '',
+    url: basePath,
   };
   if (Object.keys(req.query).length) {
     const { email, id, provider, name, type } = req.query;
@@ -67,7 +67,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
         errorMessage = 'An account with this email already exists, please sign in with your password.';
       }
 
-      response.url = `auth/login?error=${errorMessage}`;
+      response.url += `/auth/login?error=${errorMessage}`;
       return res.json(response);
     }
 
@@ -76,12 +76,12 @@ export const addSocialProfileToBody = async (req, res, next) => {
         const token = createJwtToken({ id: user.id });
         return res.json({
           token,
-          url: 'poll/list',
+          url: `${basePath}/poll/list`,
         });
       }
 
       errorMessage = 'Unable to login, if you do not have an account, please sign up.';
-      response.url = `auth/login?error=${errorMessage}`;
+      response.url = `/auth/login?error=${errorMessage}`;
       return res.json(response);
     }
 
@@ -103,15 +103,15 @@ export const socialCallback = async (req, res, next) => {
   const { planId } = req.query;
   const response = {
     token,
-    url: '',
+    url: basePath,
   };
 
   if (req.body.email.includes('_blank@swift.com')) {
-    response.url = `api/v1/registration/signup-email?${planId ? `&plandId=${planId}` : ''}`;
+    response.url += `${process.env.API_ROOT}api/v1/registration/signup-email?${planId ? `&plandId=${planId}` : ''}`;
   } else if (planId) {
-    response.url = `api/v1/registration/signup-payment?planId=${planId}`;
+    response.url += `${process.env.API_ROOT}api/v1/registration/signup-payment?planId=${planId}`;
   } else {
-    response.url = 'poll/list';
+    response.url += `/poll/list`;
   }
 
   return res.json(response);
