@@ -384,6 +384,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       if(--numRequests > 0) return;
       cb();
     };
+    lastFeedbackDelta = [];
+    lastFullFeedback = [];
     getFeedbackFromDB('starred', onFeedback, true);
     getFeedbackFromDB('all', onFeedback, true);
   }
