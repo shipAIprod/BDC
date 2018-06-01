@@ -18,7 +18,7 @@ var SingleFeedbackView = (function () {
       }
     });
     init && initialize();
-    handle.trigger('refresh.owl.carousel');
+    handle && handle.trigger('refresh.owl.carousel');
   }
 
   function initialize() {
