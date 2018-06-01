@@ -78,6 +78,7 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
   function submitFeedback() {
     var response = $(uiSelectors.feedbackInput).val().trim();
     if (!response) return;
+    $(uiSelectors.feedbackInput).blur();
     $(uiSelectors.submitFeedback).attr('disabled', true).addClass('btn--loading');
     PollS.submitFeedback(response, function(err) {
       $(uiSelectors.responseReceivedConfirmation + (err ? +uiSelectors.failed : uiSelectors.success)).addClass('response-confirmation-visible');
@@ -92,6 +93,7 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
   }
 
   function showFeedbackList(submittedFeedback) {
+    $(uiSelectors.feedbackInput).blur();
     $(uiSelectors.allResponsesSlide).addClass('response-allvotes--visible');
     $('.content--responseinit').addClass('content--altstate');
   }
