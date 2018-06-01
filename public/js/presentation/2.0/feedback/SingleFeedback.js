@@ -31,6 +31,7 @@ var SingleFeedbackView = (function () {
       singleItem: true,
       autoPlay: false,
       navigation: true,
+      dots: false,
       paginationSpeed: 800,
       slideSpeed: 800,
       rewindNav: false,
