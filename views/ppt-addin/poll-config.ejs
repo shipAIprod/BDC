@@ -17,11 +17,8 @@
 
 <body>
 
-
-
   <!-- Content -->
   <main class="pluginui">
-
 
     <!-- Notification -->
     <div class="confirmation">
@@ -31,7 +28,6 @@
         <a href="#" class="btn btn-primary">Reset poll</a>
       </div>
     </div>
-
 
     <div class="polls">
 
@@ -75,44 +71,35 @@
                     </label>
                   </div>
 
+
+                  <div class="list-opts__switch">
+                    <label for="check-instructions">
+                      <input type="checkbox" class="switch switch--instructions" name="check-instructions" /> Instructions Only
+                    </label>
+                  </div>
+
                 </li>
 
                 <li>
-                  <p class="list-opts__label">Which questions to show</p>
+                  <p class="list-opts__label">Visualization type</p>
 
-                  <div class="btn-group btn-group-switch btn-group-rich-images btn-group-rich-icons">
-                    <a href="#" class="btn btn-outline active">
-                      <i class="exicon-checkcircle"></i>
-                      <p>All</p>
+                  <div class="btn-group btn-group-rich-images btn-group-charttype">
+                    <a href="#" class="btn btn-linechart active" data-chart=".presentationchart--line">
+                      <img src="static/img/menuicon-bar.png" alt="Bars">
+                      <p>Line bars</p>
                     </a>
-                    <a href="#" class="btn btn-outline">
-                      <i class="exicon-star"></i>
-                      <p>Currated</p>
+                    <a href="#" class="btn btn-columnchart" data-chart=".presentationchart--column">
+                      <img src="static/img/menuicon-column.png" alt="Column">
+                      <p>Column</p>
+                    </a>
+                    <a href="#" class="btn btn-piechart" data-chart=".presentationchart--pie">
+                      <img src="static/img/menuicon-pie.png" alt="Pie">
+                      <p>Pie Chart</p>
                     </a>
                   </div>
 
                 </li>
                 <li>
-
-                  <p class="list-opts__label">Presentation style</p>
-
-                  <div class="btn-group btn-group-rich-images btn-group-rich-icons">
-                    <a href="#" class="btn btn-outline btn-list active">
-                      <i class="exicon-list"></i>
-                      <p>List</p>
-                    </a>
-                    <a href="#" class="btn btn-outline btn-wall">
-                      <i class="exicon-grid"></i>
-                      <p>Wall</p>
-                    </a>
-                    <a href="#" class="btn btn-outline btn-single">
-                      <i class="exicon-single"></i>
-                      <p>Single</p>
-                    </a>
-                  </div>
-
-                </li>
-                <li class="nobottompadding">
                   <p class="list-opts__label">Color theme</p>
 
                   <ul class="list-unstyled list-colordots">
@@ -129,11 +116,6 @@
                     <li class="list-colordots-nopie">
                       <a href="#" class="btn-goldtheme">
                         <span class="circle circle-gold"></span>
-                      </a>
-                    </li>
-                    <li class="list-colordots-nopie">
-                      <a href="#" class="btn-greentheme">
-                        <span class="circle circle-green"></span>
                       </a>
                     </li>
                     <li class="list-colordots-nopie">
@@ -194,10 +176,11 @@
   <script src="static/js/lib/touch.js"></script>
   <script src="static/js/lib/checkbox.js"></script>
   <script src="static/js/ppt-addin/ui.js"></script>
+  <script src="static/js/ppt-addin/common-config.js"></script>
   <script src="static/js/ppt-addin/poll-config.js"></script>
   <script>
     AddinUI.init();
-    PollConfig.init();
+    Config.init();
   </script>
 </body>
 

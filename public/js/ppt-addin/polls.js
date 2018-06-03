@@ -9,6 +9,7 @@ var Poll = function () {
     var $poll = $('.template .poll').clone();
     var icon = getIconByType(pollInfo.type);
     var id = pollInfo.id;
+    var type = pollInfo.type;
 
     var createPoll = '/poll/create'; // check
 
@@ -23,7 +24,8 @@ var Poll = function () {
     });
     $poll.find('.poll__link').on('click', function (e) {
       e.preventDefault();
-      location.href = urls.pollConfig + '?pollId=' + id;
+      var url = (type === 'poll' ? urls.pollConfig : urls.qaConfig) + '?pollId=' + id;
+      location.href = url;
     });
 
     $(containerClass).append($poll);
@@ -86,11 +88,17 @@ var Poll = function () {
       }
     });
 
-    $('#refresh-btn').on('click', function () {
+    $('#refresh-btn').on('click', function (e) {
+      e.preventDefault();
       polls.forEach(function (poll) {
         resetPoll(poll.id, true);
       });
       getPolls();
+    });
+
+    $('#config-btn').on('click', function (e) {
+      e.preventDefault();
+      location.href = urls.generalConfig;
     });
   }
 
