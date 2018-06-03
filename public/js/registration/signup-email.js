@@ -15,7 +15,6 @@ function validateForm() {
   }
 
   var res = $emailInput.val().match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
-
   if (!res || !res.length) {
     addErrorMessage($formGroup, 'Invalid email address');
     return false;
@@ -28,7 +27,7 @@ function initialize() {
     $("[name=email]").siblings('label').addClass('active');
   }
 
-  var token = getParameterByName('token');
+  var token = localStorage.getItem('token');
   var planId = localStorage.getItem('planId');
 
   if (token) {
@@ -37,8 +36,6 @@ function initialize() {
     location.href = basePath + 'api/v1/registration/signup';
     return;
   }
-
-  localStorage.setItem('token', token);
 
   $('#create-user-form').submit(function(event) {
     event.preventDefault();
@@ -49,7 +46,7 @@ function initialize() {
     $.ajax({
       url: basePath + 'api/v1/registration/change-account-email',
       data: JSON.stringify({
-        email: $(event.target).find('[name=email]').val(),
+        email: $(event.target).find('[name=email]').val().trim(),
       }),
       dataType: 'json',
       contentType: 'application/json; charset=utf-8',
