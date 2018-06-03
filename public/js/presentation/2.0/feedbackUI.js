@@ -24,8 +24,8 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     }
     $('.presentation__qa .qa-view').addClass('hide');
     $('.presentation__qa' + view).removeClass('hide');
-    $('.' + activeView + '-control .btn-group .btn').removeClass('active');
-    $('.' + activeView + '-control .btn-group .btn-' + view).addClass('active');
+    $('.' + activeView + '-control .btn-group:not(.feedback-type) .btn').removeClass('active');
+    $('.' + activeView + '-control .btn-group:not(.feedback-type) .btn-' + view).addClass('active');
     !init && SettingsS.set(activeView + 'Type', view);
     if(view === 'wall') {
       MultiFeedbackView.refresh();
@@ -43,7 +43,6 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     $('.' + activeView + '-control .feedback-type .btn').removeClass('active');
     $('.' + activeView + '-control .feedback-type .' + feedbackType).addClass('active');
     !init && SettingsS.set('qaFeedbackType', feedbackType);
-    initQAView(feedbackType);
   }
 
   function tearDown() {
@@ -83,32 +82,35 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     newPoll = true;
   }
 
-  function initQAView(feedbackType) {
-    var feedback = PollS.feedback(feedbackType, true);
-    var qaView = SettingsS.get(activeView + 'Type');
+  function initQAView(init) {
+    var initView = newPoll || init;
+    var feedback = initView ? PollS.feedback(SettingsS.get('qaFeedbackType') || 'all', true) : PollS.lastReceivedFeedback(true);
+    var qaView = SettingsS.get(activeView + 'Type') || 'wall';
     if(qaView === 'wall') {
-      MultiFeedbackView.add(feedback, true);
+      MultiFeedbackView.add(feedback, initView);
     } else if(qaView === 'single') {
-      SingleFeedbackView.add(feedback, true);
+      SingleFeedbackView.add(feedback, initView);
     } else if(qaView === 'list') {
       // TODO
     }
+  }
+
+  function initWordCloudView() {
+    $('.presentationchart--wordcloud').show();
+    WordCloudV.init(newPoll ? PollS.feedback() : PollS.lastReceivedFeedback(), {
+      width: $(window).height(),
+      height: $(window).width(),
+      reset: newPoll
+    });
   }
 
   function onPollFeedback() {
     activeView = PollS.type();
     initUI();
     if(activeView === 'qa') {
-      var feedback = newPoll ? PollS.feedback(SettingsS.get('qaFeedbackType') || 'all', true) : PollS.lastReceivedFeedback(true);
-      SingleFeedbackView.add(feedback, newPoll);
-      MultiFeedbackView.add(feedback, newPoll);
+      initQAView();
     } else if(activeView === 'wordCloud') {
-      $('.presentationchart--wordcloud').show();
-      WordCloudV.init(newPoll ? PollS.feedback() : PollS.lastReceivedFeedback(), {
-        width: $(window).height(),
-        height: $(window).width(),
-        reset: newPoll
-      });
+      initWordCloudView();
     }
     newPoll = false;
   }
@@ -142,21 +144,25 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     $('.btn-single').on('click', function(e) {
       e.preventDefault();
       switchQAView('single');
+      initQAView(true);
     });
 
     $('.btn-wall').on('click', function(e) {
       e.preventDefault();
       switchQAView('wall');
+      initQAView(true);
     });
 
     $('.all').on('click', function(e) {
       e.preventDefault();
       switchQAFeedbackType('all');
+      initQAView(true);
     });
 
     $('.starred').on('click', function(e) {
       e.preventDefault();
       switchQAFeedbackType('starred');
+      initQAView(true);
     });
 
     $(window).resize(onPollFeedback);
