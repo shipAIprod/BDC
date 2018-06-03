@@ -122,17 +122,23 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       }, 0);
       return;
     }
-    if (!havePollInfo) {
+    var getPollSupplementaryInfo = function() {
+      loadPollSettings(function() {
+        pollType !== 'poll' && loadInitialFeedback(function() {
+          haveFeedback = true;
+          notifyListeners('feedback');
+        });
+        notifyListeners('newActive');
+      });
+    };
+
+    if(!havePollInfo) {
       getPollInfo(function(err) {
         if(err) return;
-        loadPollSettings(function() {
-          pollType !== 'poll' && loadInitialFeedback(function() {
-            haveFeedback = true;
-            notifyListeners('feedback');
-          });
-          notifyListeners('newActive');
-        });
+        getPollSupplementaryInfo();
       });
+    } else {
+      getPollSupplementaryInfo();
     }
 
     updateResults(function(err) {
