@@ -50,7 +50,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
     const user = await User.findOne({
       where: {
         $or: [
-          { email: { $eq: email } },
+          { email: { $eq: email || null } },
           { socialId: { $eq: id } },
         ],
       },
