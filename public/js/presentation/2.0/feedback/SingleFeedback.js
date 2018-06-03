@@ -28,14 +28,14 @@ var SingleFeedbackView = (function () {
 
   function initialize() {
     handle = $(containerClass).owlCarousel({
-      singleItem: true,
-      autoPlay: false,
-      navigation: true,
+      items: 1,
+      center: true,
       dots: false,
-      paginationSpeed: 800,
-      slideSpeed: 800,
-      rewindNav: false,
-      navigationText: ['<i class="icon-arrow"></i>', '<i class="icon-arrow"></i>'],
+      autoPlay: false,
+      rewind: false,
+      navText: ['<i class="icon-arrow"></i>', '<i class="icon-arrow"></i>'],
+      nav: true,
+      navSpeed: 800,
     });
 
     updateFeedbackTimeT = setInterval(updateFeedbackTimes, 15000);
@@ -51,8 +51,7 @@ var SingleFeedbackView = (function () {
 
   function clear() {
     updateFeedbackTimeT && clearInterval(updateFeedbackTimeT);
-    $('.presentation__qasingle').empty();
-    $('.presentation__qasingle').append('<div class="list-questions-single"></div>');
+    $(containerClass).empty();
     handle = null;
   }
 
