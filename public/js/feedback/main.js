@@ -9,6 +9,7 @@
     });
 
     initAnimation();
+    setupListeners();
     if(accountName) {
       filters.push(accountName);
     }
@@ -42,6 +43,12 @@
         }, 300);
 
       }, 80 * counter++);
+    });
+  }
+
+  function setupListeners() {
+    $('form').on('submit', function(e) {
+      e.preventDefault();
     });
   }
 
