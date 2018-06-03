@@ -1,7 +1,10 @@
 
 <% if (gamify) { %>
 <script type="text/javascript">
-  var rankingsLink = <%- rankingsLink %>;
+  var rankingsLink = <%- rankingsLink %>,
+      voterInfoLink = '<%- voterInfoLink %>',
+      userVoteLinkGenerator = '<%- userVoteLinkGenerator %>',
+      userVoteLink = '<%- userVoteLink %>';
 </script>
 <script type="text/javascript" src="static/js/gamification.js"></script>
 <% } else { %>

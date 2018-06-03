@@ -6,14 +6,11 @@ var Poll = (function() {
       viewType = '<%- viewType %>',
       activePollLink = '<%- activePollLink %>',
       activePollCheckLink = '<%- activePollCheckLink %>',
-      userVoteLink = '<%- userVoteLink %>',
       haveStoryLinkElement = false,
       isNewPoll = false,
       lastTemplateName = 'general',
       lastActivePollId = null,
       dynamicLink = '<%- dynamicLink %>',
-      userVoteLinkGenerator = '<%- userVoteLinkGenerator %>',
-      voterInfoLink = '<%- voterInfoLink %>',
       pollEventsManager = null,
       totalVotes = 0,
       votes = null,
@@ -35,7 +32,6 @@ var Poll = (function() {
   if(hasSettings()) {
     lastTemplateName = pollInfo.poll_setting.WEBTemplateName;
   }
-  getUserVoteLink();
 
   function registerForEvents(listeners) {
     pollEventsManager = new EventManager('poll');
@@ -133,18 +129,6 @@ var Poll = (function() {
     return activePollLink.length > 0;
   }
 
-  function getUserVoteLink() {
-    var authType = localStorage.getItem('authType');
-    if(!userVoteLinkGenerator || !authType) return;
-    $.get(userVoteLinkGenerator + authType)
-    .done(function(data) {
-      userVoteLink = data.userVoteLink;
-    })
-    .fail(function(err) {
-      //
-    });
-  }
-
   function vote(optionId, cb) {
     var haveCallback = typeof cb === 'function',
         numRequests = 2;
@@ -172,39 +156,13 @@ var Poll = (function() {
         invokeCallback();
       }
     });
-    userVote(voteObj, function() {
+    gamification && gamification.userVote(voteObj, function() {
       invokeCallback();
     });
     function invokeCallback() {
       if(--numRequests > 0) return;
       haveCallback && cb();
     }
-  }
-
-  function userVote(data, cb) {
-    var haveCallback = typeof cb === 'function';
-    var token = GameToken.get();
-    if(!userVoteLink || !data || !token) {
-      haveCallback && cb();
-      return;
-    }
-    $.ajax({
-      url: userVoteLink,
-      type: 'POST',
-      data: JSON.stringify(data),
-      headers: {
-        'Authorization': token
-      },
-      success: function(data) {
-        console.log('successfuly registered', data);
-      },
-      error: function(error) {
-        console.log('error', error, error.status);
-      },
-      complete: function() {
-        haveCallback && cb();
-      }
-    });
   }
 
   // TODO: Deprecated

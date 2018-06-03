@@ -1,4 +1,4 @@
-var gamification = (function($, rankingsL, Poll) {
+var gamification = (function($, rankingsL, Poll, accountName) {
   'use strict';
   // get user info
   // get user points
@@ -8,6 +8,7 @@ var gamification = (function($, rankingsL, Poll) {
   function initialize() {
     setupListeners();
     checkForValidSession();
+    getUserVoteLink();
   }
 
   function setupListeners() {
@@ -36,8 +37,72 @@ var gamification = (function($, rankingsL, Poll) {
     }
   }
 
+  function getUserVoteLink() {
+    var authType = localStorage.getItem('authType');
+    if(!userVoteLinkGenerator || !authType) return;
+    $.get(userVoteLinkGenerator + authType)
+    .done(function(data) {
+      userVoteLink = data.userVoteLink;
+    })
+    .fail(function(err) {
+      //
+    });
+  }
+
   function getVoterName() {
     return localStorage.getItem('voterName');
+  }
+
+  function userVote(data, cb) {
+    var haveCallback = typeof cb === 'function';
+    var token = GameToken.get();
+    if(!userVoteLink || !data || !token) {
+      haveCallback && cb();
+      return;
+    }
+    $.ajax({
+      url: userVoteLink,
+      type: 'POST',
+      data: JSON.stringify(data),
+      headers: {
+        'Authorization': token
+      },
+      success: function(data) {
+        console.log('successfuly registered', data);
+      },
+      error: function(error) {
+        console.log('error', error, error.status);
+      },
+      complete: function() {
+        haveCallback && cb();
+      }
+    });
+  }
+
+  function getVoterVotes(pollId, cb) {
+    var userId = localStorage.getItem('userId'),
+        authType = localStorage.getItem('authType'),
+        token = GameToken.get();
+    if(!userId || !authType || ['email', 'facebook'].indexOf(authType) === -1 || !token || !voterInfoLink || !pollId) return cb(true);
+    if(authType === 'email') {
+      path = 'e/';
+    } else {
+      path = 's/';
+    }
+    $.ajax({
+      url: voterInfoLink + path + userId + '/votes',
+      type: 'GET',
+      data: {pollId: pollId},
+      headers: {
+        'Authorization': token
+      },
+      success: function(data) {
+        cb(null, data);
+      },
+      error: function(err) {
+        cb(err);
+      }
+    });
   }
 
   function getVoterInfo(cb) {
@@ -92,8 +157,10 @@ var gamification = (function($, rankingsL, Poll) {
   return {
     init: initialize,
     voterName: getVoterName,
+    userVote: userVote,
+    getVotes: getVoterVotes,
     hasRankingsLink: hasRankingsLink,
     getRankings: getRankings,
     getVoterInfo: getVoterInfo,
   };
-})(jQuery, rankingsLink, Poll);
+})(jQuery, rankingsLink, Poll, accountName);
