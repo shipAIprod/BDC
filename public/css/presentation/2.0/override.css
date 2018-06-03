@@ -40,3 +40,7 @@
   margin-top: 1.5em;
   margin-bottom: .5em;
 }
+
+.icon-arrow.left {
+  transform: rotate(180deg);
+}

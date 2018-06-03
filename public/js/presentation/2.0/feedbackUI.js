@@ -104,11 +104,11 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     });
   }
 
-  function onPollFeedback() {
+  function onPollFeedback(init) {
     activeView = PollS.type();
     initUI();
     if(activeView === 'qa') {
-      initQAView();
+      initQAView(init);
     } else if(activeView === 'wordCloud') {
       initWordCloudView();
     }
@@ -165,7 +165,9 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
       initQAView(true);
     });
 
-    $(window).resize(onPollFeedback);
+    $(window).resize(function() {
+      onPollFeedback(true);
+    });
   }
 
   return {

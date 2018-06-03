@@ -33,7 +33,7 @@ var SingleFeedbackView = (function () {
       dots: false,
       autoPlay: false,
       rewind: false,
-      navText: ['<i class="icon-arrow"></i>', '<i class="icon-arrow"></i>'],
+      navText: ['<i class="icon-arrow-alt left"></i>', '<i class="icon-arrow-alt"></i>'],
       nav: true,
       navSpeed: 800,
     });
