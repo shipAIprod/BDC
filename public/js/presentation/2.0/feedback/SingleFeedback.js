@@ -6,7 +6,6 @@ var SingleFeedbackView = (function () {
   var timeStampAttr = 'data-timestamp';
   var timeStampText = '.question__timestamp';
   var updateFeedbackTimeT = null;
-  var handle = null;
 
   function appendFeedback(feedbacks, init) {
     init && clear();
@@ -18,15 +17,15 @@ var SingleFeedbackView = (function () {
       if(init) {
         $(containerClass).append($question);
       } else {
-        handle.trigger('add.owl.carousel', [$question, 0]);
+        $(containerClass).trigger('add.owl.carousel', [$question, 0]);
       }
     });
     init && initialize();
-    handle.trigger('refresh.owl.carousel');
+    $(containerClass).trigger('refresh.owl.carousel');
   }
 
   function initialize() {
-    handle = $(containerClass).owlCarousel({
+    $(containerClass).owlCarousel({
       items: 1,
       center: true,
       dots: false,
@@ -50,13 +49,12 @@ var SingleFeedbackView = (function () {
 
   function clear() {
     updateFeedbackTimeT && clearInterval(updateFeedbackTimeT);
-    handle && handle.trigger('destroy.owl.carousel');
+    $(containerClass).trigger('destroy.owl.carousel');
     $(containerClass).empty();
-    handle = null;
   }
 
   function refresh() {
-    handle && handle.trigger('refresh.owl.carousel');
+    $(containerClass).trigger('refresh.owl.carousel');
   }
 
   return {
