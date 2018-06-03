@@ -16,10 +16,9 @@ var SingleFeedbackView = (function () {
       $question.find(timeStampText).text(constructAnswerDate(question.receivedTimeStamp));
       $question.find('.question__q').text(question.message);
       if(init) {
-        // TODO: The order in which items are sent is DESC, should be ASC for this view, or prepend on add.owl.carousel
         $(containerClass).append($question);
       } else {
-        handle.trigger('add.owl.carousel', [$question]);
+        handle.trigger('add.owl.carousel', [$question, 0]);
       }
     });
     init && initialize();
@@ -51,6 +50,7 @@ var SingleFeedbackView = (function () {
 
   function clear() {
     updateFeedbackTimeT && clearInterval(updateFeedbackTimeT);
+    handle && handle.trigger('destroy.owl.carousel');
     $(containerClass).empty();
     handle = null;
   }

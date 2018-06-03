@@ -42,5 +42,6 @@
 }
 
 .icon-arrow-alt.left {
+  display: inline-block;
   transform: rotate(180deg);
 }
