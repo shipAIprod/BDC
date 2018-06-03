@@ -1,6 +1,5 @@
 var $emailInput = $('input[name="email"]');
 var $formGroup = $emailInput.closest('.form-group');
-var basePath = '<%- basePath %>';
 
 function addErrorMessage(message) {
   $formGroup.addClass('has-error');
@@ -26,7 +25,7 @@ function validateForm() {
 
 function initialize() {
   if ($("[name=email]").val()) {
-      $("[name=email]").siblings('label').addClass('active');
+    $("[name=email]").siblings('label').addClass('active');
   }
 
   var token = getParameterByName('token');
@@ -41,7 +40,7 @@ function initialize() {
 
   localStorage.setItem('token', token);
 
-  $('#create-user-form').submit(function (event) {
+  $('#create-user-form').submit(function(event) {
     event.preventDefault();
     if (!validateForm()) {
       return;
@@ -54,12 +53,14 @@ function initialize() {
       }),
       dataType: 'json',
       contentType: 'application/json; charset=utf-8',
-      headers: { Authorization: 'Bearer ' + token },
-      success: function () {
-        var redirectURL = '/api/v1/registration/' + (!planId ? 'signup-onboarding?token=' + token : 'signup-payment?planId=' + planId + '&token=' + token);
+      headers: {
+        Authorization: 'Bearer ' + token
+      },
+      success: function() {
+        var redirectURL = basePath + '/api/v1/registration/' + (!planId ? 'signup-onboarding?token=' + token : 'signup-payment?planId=' + planId + '&token=' + token);
         location.href = redirectURL;
       },
-      error: function (err) {
+      error: function(err) {
         addErrorMessage(err.responseJSON.err);
       },
       type: 'PUT',
