@@ -7534,8 +7534,8 @@ i {
 
 @font-face {
   font-family: 'icomoon';
-  src: url("../webfonts/icomoon.eot?-nddtoy");
-  src: url("../webfonts/icomoon.eot?#iefix-nddtoy") format("embedded-opentype"), url("../webfonts/icomoon.woff?-nddtoy") format("woff"), url("../webfonts/icomoon.ttf?-nddtoy") format("truetype"), url("../webfonts/icomoon.svg?-nddtoy#icomoon") format("svg");
+  src: url("../webfonts/icomoon/060218.eot?-nddtoy");
+  src: url("../webfonts/icomoon/060218.eot?#iefix-nddtoy") format("embedded-opentype"), url("../webfonts/icomoon/060218.woff?-nddtoy") format("woff"), url("../webfonts/icomoon/060218.ttf?-nddtoy") format("truetype"), url("../webfonts/icomoon/060218.svg?-nddtoy#icomoon") format("svg");
   font-weight: normal;
   font-style: normal;
 }
@@ -8872,5 +8872,8 @@ only screen and (min-resolution: 2dppx) {
   }
 }
 
+.btn--withicon i.fa {
+  font-size: 1.25em;
+}
 
 /*# sourceMappingURL=style-landing.css.map */
