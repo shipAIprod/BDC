@@ -54,7 +54,7 @@ function initialize() {
         Authorization: 'Bearer ' + token
       },
       success: function() {
-        var redirectURL = basePath + '/api/v1/registration/' + (!planId ? 'signup-onboarding?token=' + token : 'signup-payment?planId=' + planId + '&token=' + token);
+        var redirectURL = basePath + '/api/v1/registration/' + (!planId ? 'signup-onboarding' : 'signup-payment?planId=' + planId);
         location.href = redirectURL;
       },
       error: function(err) {
