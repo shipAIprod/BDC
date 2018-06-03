@@ -104,7 +104,7 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     });
   }
 
-  function onPollFeedback(init) {
+  function onPollFeedback(event, init) {
     activeView = PollS.type();
     initUI();
     if(activeView === 'qa') {
@@ -166,7 +166,7 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     });
 
     $(window).resize(function() {
-      onPollFeedback(true);
+      onPollFeedback(null, true);
     });
   }
 
