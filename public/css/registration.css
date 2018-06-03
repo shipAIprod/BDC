@@ -116,3 +116,7 @@
 .onboarding .onboarding__foot {
   padding-bottom: 50px;
 }
+
+.btn--withicon i.fa {
+  font-size: 1.25em;
+}
