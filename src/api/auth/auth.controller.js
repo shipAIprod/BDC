@@ -72,7 +72,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
     }
 
     if (type === 'signin') {
-      if (user && user.email === email && user.socialId === id) {
+      if (user && user.socialId === id) {
         const token = createJwtToken({ id: user.id });
         return res.json({
           token,
