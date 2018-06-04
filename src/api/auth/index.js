@@ -41,7 +41,7 @@ router.get('/:provider/callback',
     passport.authenticate(req.params.provider, {
       session: false,
     }, (err, user, info) => {
-      if(err) {
+      if(err || !user) {
         console.log('Social auth failed:', req.params.provider, err);
         return res.redirect(`${basePath}/api/v1/registration/signup`);
       }
