@@ -45,6 +45,7 @@ router.get('/:provider/callback',
         console.log('Social auth failed:', req.params.provider, err);
         return res.redirect(`${basePath}/api/v1/registration/signup`);
       }
+      req.user = user;
       next();
     })(req, res, next);
   },
