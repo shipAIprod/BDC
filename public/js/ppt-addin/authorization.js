@@ -26,6 +26,7 @@ var Authorization = function () {
           if (data && data.token) {
             localStorage.setItem('token', data.token);
             localStorage.setItem('name', data.user.name);
+            localStorage.setItem('userId', data.user.id);
             location.href = urls.pollsPage;
           }
         },

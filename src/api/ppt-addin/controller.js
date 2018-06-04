@@ -12,8 +12,10 @@ const authorization = (req, res) => {
 };
 
 const generalConfig = (req, res) => {
+  const { userId } = req.query;
   res.render('ppt-addin/general-config', {
     basePath,
+    userId,
     urls: JSON.stringify({
       pollsPage: `${basePath}api/v1/ppt/polls`,
       pollsList: `${basePath}api/v1/poll/list`,

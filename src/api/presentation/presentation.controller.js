@@ -58,7 +58,7 @@ export const updatePresentationPageSettings = (req, res) => {
     return res.status(400).end();
   }
   req.body.settings = JSON.parse(req.body.settings);
-  const supportedChartColors = ['default', 'blue', 'gold'];
+  const supportedChartColors = ['default', 'blue', 'gold', 'bw'];
   const supportedChartTypes = ['bar', 'column', 'pie'];
   const supportedWordCloudColors = ['bluetheme', 'goldtheme', 'greentheme', 'bwtheme'];
 

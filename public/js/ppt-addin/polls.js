@@ -98,7 +98,8 @@ var Poll = function () {
 
     $('#config-btn').on('click', function (e) {
       e.preventDefault();
-      location.href = urls.generalConfig;
+      var userId = localStorage.getItem('userId');
+      location.href = urls.generalConfig + '?userId=' + userId;
     });
   }
 
