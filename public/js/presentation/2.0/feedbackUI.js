@@ -86,6 +86,7 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     var initView = newPoll || init;
     var feedback = initView ? PollS.feedback(SettingsS.get('qaFeedbackType') || 'all', true) : PollS.lastReceivedFeedback(true);
     var qaView = SettingsS.get(activeView + 'Type') || 'wall';
+    console.log('initQAView', initView, qaView, feedback.length);
     if(qaView === 'wall') {
       MultiFeedbackView.add(feedback, initView);
     } else if(qaView === 'single') {

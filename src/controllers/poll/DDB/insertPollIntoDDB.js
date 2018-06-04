@@ -98,7 +98,7 @@ let clearPriorWebPollEndpointSettings = (playEndpoint, callback) => {
       ExpressionAttributeValues: {
         ':newVal': "null",
       },
-      ReturnValues: "UPDATED_NEW"
+      ReturnValues: "ALL_NEW"
     };
     connection.update(params, function(err, data) {
       if (err) {
@@ -245,7 +245,7 @@ let editPollAttributes = (poll, clb) => {
       ":generalLimit": poll.poll_setting.generalLimit,
       ":textReply": poll.poll_setting.textReply || 'Thank you for voting. Powered by swiftpolling.com'
     },
-    ReturnValues: "UPDATED_NEW"
+    ReturnValues: "ALL_NEW"
   };
   connection.update(params, function(err, data) {
     clb(err);

@@ -16,7 +16,7 @@ export function state(userId, feedbackId, newState, callback) {
       ":state": newState,
       ":userId": +userId
     },
-    ReturnValues: "UPDATED_NEW"
+    ReturnValues: "ALL_NEW"
   };
 
   if (newState === 'starred') {

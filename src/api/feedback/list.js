@@ -119,7 +119,7 @@ export function insertUserIds(req, res) {
       ExpressionAttributeValues: {
         ":userId": 0,
       },
-      ReturnValues: "UPDATED_NEW"
+      ReturnValues: "ALL_NEW"
     };
 
     connection.scan(getParams, function(err, data) {

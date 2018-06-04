@@ -61,7 +61,7 @@ function getUpdateParams(pollId, analytics) {
     },
     UpdateExpression: updateExpression,
     ExpressionAttributeValues: attributeValues,
-    ReturnValues: "UPDATED_NEW"
+    ReturnValues: "ALL_NEW"
   };
 }
 
