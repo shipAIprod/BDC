@@ -244,7 +244,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     var changeEvents = [];
     for(var i = 0; i < feedbackDelta.length; ++i) {
       if(feedbackDelta[i].newState) {
-        changeEvents.push(feedbackDelta.splice(i, 1));
+        changeEvents.concat(feedbackDelta.splice(i, 1));
       }
     }
     feedbackDelta.length && processFeedback(feedbackDelta);
