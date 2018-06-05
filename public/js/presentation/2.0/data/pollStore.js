@@ -413,6 +413,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   }
 
   function getFeedbackFromDB(type, cb) {
+    model.feedback[type].latestTimestamp = 0;
     request.get({
       url: links.feedback,
       data: {
