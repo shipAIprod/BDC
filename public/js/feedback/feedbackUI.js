@@ -102,10 +102,11 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
   }
 
   function onPollFeedback() {
-    if (newPoll) {
+    var init = newPoll || PollS.feedbackMoved();
+    if (init) {
       feedbackList.clear();
     }
-    feedbackList.add(newPoll ? PollS.feedback() : PollS.lastReceivedFeedback());
+    feedbackList.add(init ? PollS.feedback() : PollS.lastReceivedFeedback());
     newPoll = false;
   }
 
