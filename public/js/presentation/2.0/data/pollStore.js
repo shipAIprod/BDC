@@ -561,7 +561,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       model.feedback[feedback[i].newState].refresh = true;
       delete oldModel[feedback[i].feedbackId];
     }
-    updateFeedbackCache();
+    updateFeedbackCache(model.feedback[feedback[i].newState]);
   }
 
   function feedbackDelta(type, raw) {
