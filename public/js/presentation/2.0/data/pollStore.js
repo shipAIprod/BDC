@@ -38,15 +38,13 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     unread: 0,
     archived: 0
   };
-  var lastFeedbackDelta = [];
-  var lastFullFeedback = [];
   var fallBackModeH = null;
   var SettingsS = null;
   var model = {
     questionText: '',
     optionTexts: [],
     votes: [],
-    feedback: {
+    feedback: { // @TODO: Think of more efficient structure
       all: [],
       starred: [],
       unread: [],
@@ -58,6 +56,18 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       unread: [],
       archived: [],
     },
+  };
+  var lastFeedbackDelta = {
+    all: [],
+    starred: [],
+    unread: [],
+    archived: [],
+  };
+  var lastFullFeedback = {
+    all: [],
+    starred: [],
+    unread: [],
+    archived: [],
   };
 
   function initialize(filters) {
@@ -386,8 +396,6 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       if(--numRequests > 0) return;
       cb();
     };
-    lastFeedbackDelta = [];
-    lastFullFeedback = [];
     getFeedbackFromDB('starred', onFeedback, true);
     getFeedbackFromDB('all', onFeedback, true);
   }
@@ -406,6 +414,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     }, function(err, data) {
       model.feedback[type] = [];
       model.fullFeedback[type] = [];
+      lastFeedbackDelta[type] = [];
+      lastFullFeedback[type] = [];
       if(data && data.length) {
         if(type === 'starred') {
           feedbackTimeStamps[type] = data[0].starredTimeStamp;
@@ -505,22 +515,37 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     }
   }
 
-  function processFeedback(data, type) {
-    type = type || 'all';
-    lastFeedbackDelta = [];
-    lastFullFeedback = [];
-    for(var i = 0; i < data.length; ++i) {
-      model.feedback[type].push(data[i].message);
-      model.fullFeedback[type].push(data[i]);
-      lastFeedbackDelta.push(data[i].message);
-      lastFullFeedback.push(data[i]);
-      type === 'all' && model.feedback.unread.push(data[i].message);
+  function clearFeedback() {
+    for(var type in model.feedback) {
+      model.feedback[type] = [];
+      model.fullFeedback[type] = [];
+      lastFeedbackDelta[type] = [];
+      lastFullFeedback[type] = [];
     }
   }
 
-  function feedbackDelta(raw) {
+  function processFeedback(data, type) {
+    type = type || 'all';
+    lastFeedbackDelta[type] = [];
+    lastFullFeedback[type] = [];
+    for(var i = 0; i < data.length; ++i) {
+      model.feedback[type].push(data[i].message);
+      model.fullFeedback[type].push(data[i]);
+      lastFeedbackDelta[type].push(data[i].message);
+      lastFullFeedback[type].push(data[i]);
+      if(type === 'all') {
+        model.feedback.unread.push(data[i].message);
+        model.fullFeedback.unread.push(data[i]);
+        lastFeedbackDelta.unread.push(data[i].message);
+        lastFullFeedback.unread.push(data[i]);
+      }
+    }
+  }
+
+  function feedbackDelta(type, raw) {
+    type = type || 'all';
     raw = raw || false;
-    return raw ? lastFullFeedback : lastFeedbackDelta;
+    return raw ? lastFullFeedback[type] : lastFeedbackDelta[type];
   }
 
   function getQuestionText() {

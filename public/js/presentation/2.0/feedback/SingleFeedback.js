@@ -21,7 +21,7 @@ var SingleFeedbackView = (function () {
       }
     });
     init && initialize();
-    $(containerClass).trigger('refresh.owl.carousel');
+    $(containerClass).trigger('refresh.owl.carousel').removeClass('owl-hidden');
   }
 
   function initialize() {
