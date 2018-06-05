@@ -562,8 +562,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
         newModel = model.feedback[feedback[i].newState].raw;
         newModel[feedback[i].feedbackId] = oldModel[feedback[i].feedbackId];
         updatedStates[feedback[i].newState] = true;
+        model.feedback[feedback[i].newState].refresh = true;
       }
-      model.feedback[feedback[i].newState].refresh = true;
       delete oldModel[feedback[i].feedbackId];
     }
     for(var state in updatedStates) {
