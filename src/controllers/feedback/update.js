@@ -28,7 +28,6 @@ export function state(userId, feedbackId, newState, callback) {
     if (err) {
       return callback(err);
     }
-    console.log(data);
     callback(null, true);
   });
 }

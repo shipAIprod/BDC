@@ -18,7 +18,7 @@ function updateUsers({pollId, feedbackId, oldState, newState}) {
 export function stateChange(req, res) {
   const { id: feedbackId, oldState, newState, pollId } = req.body;
   if (!feedbackId || !oldState || !newState || !pollId ||
-    ['archived', 'unread', 'starred', 'removed'].indexOf(oldState) === -1 ||
+    ['archived', 'unread', 'starred'].indexOf(oldState) === -1 ||
     ['archived', 'unread', 'starred', 'removed'].indexOf(newState) === -1) {
     return res.status(400).json('Invalid data');
   }
