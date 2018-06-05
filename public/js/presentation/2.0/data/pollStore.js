@@ -550,6 +550,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   function changeFeedbackState(feedback) {
     var oldModel;
     var newModel;
+    var updatedStates = {};
 
     for(var i = 0; i < feedback.length; ++i) {
       oldModel = model.feedback[feedback[i].oldState].raw;
@@ -557,11 +558,14 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       if(feedback[i].newState !== 'removed') {
         newModel = model.feedback[feedback[i].newState].raw;
         newModel[feedback[i].feedbackId] = oldModel[feedback[i].feedbackId];
+        updatedStates[newState] = true;
       }
       model.feedback[feedback[i].newState].refresh = true;
       delete oldModel[feedback[i].feedbackId];
     }
-    updateFeedbackCache(model.feedback[feedback[i].newState]);
+    for(var state in updatedStates) {
+      updateFeedbackCache(state);
+    }
   }
 
   function feedbackDelta(type, raw) {
