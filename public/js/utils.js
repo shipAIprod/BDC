@@ -50,12 +50,12 @@ function getParameterByName(name, url) {
 }
 
 function constructAnswerDate(receivedTimeStamp) {
-    var timestamp = new Date(),
-      diff = timestamp - receivedTimeStamp,
-      days = Math.floor(diff / 86400000),
-      hours = Math.floor((diff % 86400000) / 3600000),
-      mins = Math.round(((diff % 86400000) % 3600000) / 60000),
-      daysStr = days ? days + ' days ' : '',
-      hourStr = hours ? hours + ' hours ' : '';
-    return  daysStr + hourStr + mins + ' mins ago';
-  }
+  var timestamp = new Date(),
+    diff = timestamp - receivedTimeStamp,
+    days = Math.floor(diff / 86400000),
+    hours = Math.floor((diff % 86400000) / 3600000),
+    mins = Math.round(((diff % 86400000) % 3600000) / 60000),
+    daysStr = days ? days + ' days ' : '',
+    hourStr = hours ? hours + ' hours ' : '';
+  return  daysStr + hourStr + mins + ' mins ago';
+}

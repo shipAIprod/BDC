@@ -1,8 +1,9 @@
-var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, MultiFeedbackView) {
+var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCloudV, SingleFeedbackView, MultiFeedbackView) {
   'use strict';
 
   var activeView = '';
   var newPoll = false;
+  var singleFeedbackViewNotify = debounce(_singleFeedbackViewNotify, 10000);
 
   function initialize() {
     setupListeners();
@@ -97,6 +98,13 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     }
   }
 
+  function _singleFeedbackViewNotify() {
+    uiNotification.new("New feedback awaits!", {
+      type: "success",
+      timeout: true
+    });
+  }
+
   function initWordCloudView() {
     $('.presentationchart--wordcloud').show();
     WordCloudV.init(newPoll ? PollS.feedback() : PollS.lastReceivedFeedback(), {
@@ -176,4 +184,4 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
     init: initialize,
     clear: tearDown,
   };
-})(jQuery, PollStore, PageSettingsStore, WordCloudView, SingleFeedbackView, MultiFeedbackView);
+})(jQuery, debounce, UiNotification, PollStore, PageSettingsStore, WordCloudView, SingleFeedbackView, MultiFeedbackView);
