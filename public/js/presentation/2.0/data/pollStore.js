@@ -553,14 +553,14 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
 
     for(var i = 0; i < feedback.length; ++i) {
       oldModel = model.feedback[feedback[i].oldState].raw;
-      if(!oldModel[feedback[i].feedbackId]) continue;
+      if(typeof oldModel[feedback[i].feedbackId] !== 'object') continue;
       if(feedback[i].newState !== 'removed') {
         newModel = model.feedback[feedback[i].newState].raw;
         newModel[feedback[i].feedbackId] = oldModel[feedback[i].feedbackId];
       }
+      model.feedback[feedback[i].newState].refresh = true;
       delete oldModel[feedback[i].feedbackId];
     }
-    model.feedback[feedback[i].newState].refresh = true;
     updateFeedbackCache();
   }
 
