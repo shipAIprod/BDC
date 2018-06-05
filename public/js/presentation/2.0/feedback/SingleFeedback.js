@@ -9,7 +9,9 @@ var SingleFeedbackView = (function () {
 
   function appendFeedback(feedbacks, init) {
     init && clear();
-    feedbacks.forEach(function(question) {
+    var question;
+    for(var id in feedbacks) {
+      question = feedbacks[id];
       var $question = $('.templates ' + childClass).clone();
       $question.attr(timeStampAttr, question.receivedTimeStamp);
       $question.find(timeStampText).text(constructAnswerDate(question.receivedTimeStamp));
@@ -19,7 +21,7 @@ var SingleFeedbackView = (function () {
       } else {
         $(containerClass).trigger('add.owl.carousel', [$question, 0]);
       }
-    });
+    };
     init && initialize();
     $(containerClass).trigger('refresh.owl.carousel').removeClass('owl-hidden');
   }

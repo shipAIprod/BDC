@@ -12,7 +12,6 @@ router.get('/starred', getList);
 router.get('/archived', getList);
 router.get('/open', getOpenFeedback, getListByPollId); // TODO: is this an appropriate path?
 router.put('/', stateChange);
-router.delete('/:id', remove);
 
 // Migrations
 router.get('/insertUserIds', insertUserIds);

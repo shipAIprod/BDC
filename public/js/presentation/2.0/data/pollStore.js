@@ -32,42 +32,54 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   var haveResults = false;
   var haveFeedback = false;
   var active = false;
-  var feedbackTimeStamps = {
-    all: 0,
-    starred: 0,
-    unread: 0,
-    archived: 0
-  };
   var fallBackModeH = null;
   var SettingsS = null;
   var model = {
     questionText: '',
     optionTexts: [],
     votes: [],
-    feedback: { // @TODO: Think of more efficient structure
-      all: [],
-      starred: [],
-      unread: [],
-      archived: [],
+    feedback: {
+      all: {
+        latestTimestamp: 0,
+        refresh: false,
+        lastReceived: {
+          raw: [],
+          messageCache: [],
+        },
+        raw: [],
+        messageCache: [],
+      },
+      starred: {
+        latestTimestamp: 0,
+        refresh: false,
+        lastReceived: {
+          raw: [],
+          messageCache: [],
+        },
+        raw: [],
+        messageCache: [],
+      },
+      unread: {
+        latestTimestamp: 0,
+        refresh: false,
+        lastReceived: {
+          raw: [],
+          messageCache: [],
+        },
+        raw: [],
+        messageCache: [],
+      },
+      archived: {
+        latestTimestamp: 0,
+        refresh: false,
+        lastReceived: {
+          raw: [],
+          messageCache: [],
+        },
+        raw: [],
+        messageCache: [],
+      },
     },
-    fullFeedback: {
-      all: [],
-      starred: [],
-      unread: [],
-      archived: [],
-    },
-  };
-  var lastFeedbackDelta = {
-    all: [],
-    starred: [],
-    unread: [],
-    archived: [],
-  };
-  var lastFullFeedback = {
-    all: [],
-    starred: [],
-    unread: [],
-    archived: [],
   };
 
   function initialize(filters) {
@@ -229,7 +241,14 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   }
 
   function parsePartialPollFeedbackInfo(feedbackDelta) {
-    processFeedback(feedbackDelta);
+    var changeEvents = [];
+    for(var i = 0; i < feedbackDelta.length; ++i) {
+      if(feedbackDelta[i].newState) {
+        changeEvents.push(feedbackDelta.splice(i, 1));
+      }
+    }
+    feedbackDelta.length && processFeedback(feedbackDelta);
+    changeEvents.length && changeFeedbackState(changeEvents);
   }
 
   function parseFullPollFeedbackInfo(feedbackData) {
@@ -383,47 +402,26 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     });
   }
 
-  function resetFeedbackTimeStamps() {
-    for(var type in feedbackTimeStamps) {
-      if(!feedbackTimeStamps.hasOwnProperty(type)) continue;
-      feedbackTimeStamps[type] = 0;
-    }
-  }
-
   function loadInitialFeedback(cb) {
     var numRequests = 2;
     var onFeedback = function() {
       if(--numRequests > 0) return;
       cb();
     };
-    getFeedbackFromDB('starred', onFeedback, true);
-    getFeedbackFromDB('all', onFeedback, true);
+    getFeedbackFromDB('starred', onFeedback);
+    getFeedbackFromDB('all', onFeedback);
   }
 
-  function getFeedbackFromDB(type, cb, reset) {
-    if(reset) {
-      resetFeedbackTimeStamps();
-    }
+  function getFeedbackFromDB(type, cb) {
     request.get({
       url: links.feedback,
       data: {
         state: type,
-        refDateTime: feedbackTimeStamps[type],
+        refDateTime: model.feedback[type].latestTimestamp,
         id: pollId
       }
     }, function(err, data) {
-      model.feedback[type] = [];
-      model.fullFeedback[type] = [];
-      lastFeedbackDelta[type] = [];
-      lastFullFeedback[type] = [];
-      if(data && data.length) {
-        if(type === 'starred') {
-          feedbackTimeStamps[type] = data[0].starredTimeStamp;
-        } else {
-          feedbackTimeStamps[type] = data[0].receivedTimeStamp;
-        }
-        processFeedback(data, type);
-      }
+      processFeedback(data || [], type, true);
       cb();
     });
   }
@@ -515,37 +513,61 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     }
   }
 
-  function clearFeedback() {
-    for(var type in model.feedback) {
-      model.feedback[type] = [];
-      model.fullFeedback[type] = [];
-      lastFeedbackDelta[type] = [];
-      lastFullFeedback[type] = [];
+  function processFeedback(data, type, init) {
+    type = type || 'all';
+    var feedbackModel = model.feedback[type];
+    feedbackModel.lastReceived.raw = [];
+    if(!data.length) return;
+    if(init) {
+      feedbackModel.latestTimestamp = (type === 'starred') ? data[0].starredTimeStamp : data[0].receivedTimeStamp;
+      feedbackModel.raw = [];
+    } else {
+      feedbackModel.latestTimestamp = (type === 'starred') ? data[data.length - 1].starredTimeStamp : data[data.length - 1].receivedTimeStamp;
+    }
+    for(var i = 0; i < data.length; ++i) {
+      feedbackModel.raw[data[i].feedbackId] = data[i];
+      if(!init) {
+        feedbackModel.lastReceived.raw[data[i].feedbackId] = data[i];
+      }
+    }
+    updateFeedbackCache(feedbackModel);
+  }
+
+  function updateFeedbackCache(model) {
+    var id;
+    model.messageCache = [];
+    model.lastReceived.messageCache = [];
+    for(id in model.raw) {
+      if(!model.raw.hasOwnProperty(id)) continue;
+      model.messageCache.push(model.raw[id].message);
+    }
+    for(id in model.lastReceived.raw) {
+      if(!model.lastReceived.raw.hasOwnProperty(id)) continue;
+      model.messageCache.push(model.lastReceived.raw[id].message);
     }
   }
 
-  function processFeedback(data, type) {
-    type = type || 'all';
-    lastFeedbackDelta[type] = [];
-    lastFullFeedback[type] = [];
-    for(var i = 0; i < data.length; ++i) {
-      model.feedback[type].push(data[i].message);
-      model.fullFeedback[type].push(data[i]);
-      lastFeedbackDelta[type].push(data[i].message);
-      lastFullFeedback[type].push(data[i]);
-      if(type === 'all') {
-        model.feedback.unread.push(data[i].message);
-        model.fullFeedback.unread.push(data[i]);
-        lastFeedbackDelta.unread.push(data[i].message);
-        lastFullFeedback.unread.push(data[i]);
+  function changeFeedbackState(feedback) {
+    var oldModel;
+    var newModel;
+
+    for(var i = 0; i < feedback.length; ++i) {
+      oldModel = model.feedback[feedback[i].oldState].raw;
+      if(!oldModel[feedback[i].feedbackId]) continue;
+      if(feedback[i].newState !== 'removed') {
+        newModel = model.feedback[feedback[i].newState].raw;
+        newModel[feedback[i].feedbackId] = oldModel[feedback[i].feedbackId];
       }
+      delete oldModel[feedback[i].feedbackId];
     }
+    model.feedback[feedback[i].newState].refresh = true;
+    updateFeedbackCache();
   }
 
   function feedbackDelta(type, raw) {
     type = type || 'all';
-    raw = raw || false;
-    return raw ? lastFullFeedback[type] : lastFeedbackDelta[type];
+    raw = raw ? 'raw' : 'messageCache';
+    return model.feedback[type].lastReceived[raw];
   }
 
   function getQuestionText() {
@@ -562,8 +584,13 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
 
   function getFeedbackForView(type, raw) {
     type = type || 'all';
-    raw = raw || false;
-    return raw ? model.fullFeedback[type] || [] : model.feedback[type] || [];
+    raw = raw ? 'raw' : 'messageCache';
+    return model.feedback[type][raw];
+  }
+
+  function feedbackStateChanged(type) {
+    type = type || 'all';
+    return model.feedback[type].refresh;
   }
 
   function getPollId() {
@@ -612,6 +639,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     background: getBackgroundURL,
     feedback: getFeedbackForView,
     lastReceivedFeedback: feedbackDelta,
+    feedbackMoved: feedbackStateChanged,
     mediumState: isVotingEnabled,
     toggleActive: toggleActive,
     active: isActive,

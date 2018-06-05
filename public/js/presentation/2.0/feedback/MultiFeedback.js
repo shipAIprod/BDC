@@ -9,7 +9,9 @@ var MultiFeedbackView = (function () {
 
   function appendFeedback(feedbacks, init) {
     init && clear();
-    feedbacks.forEach(function(question) {
+    var question;
+    for(var id in feedbacks) {
+      question = feedbacks[id];
       var $question = $('.templates ' + childClass).clone();
       $question.attr(timeStampAttr, question.receivedTimeStamp);
       $question.find(timeStampText).text(constructAnswerDate(question.receivedTimeStamp));
@@ -20,7 +22,7 @@ var MultiFeedbackView = (function () {
         $(containerClass).prepend($question);
         $(containerClass).packery('prepended', $question).packery('layout');
       }
-    });
+    };
     init && initialize();
   }
 
