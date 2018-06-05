@@ -553,6 +553,9 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     var updatedStates = {};
 
     for(var i = 0; i < feedback.length; ++i) {
+      if(feedback[i].oldState === 'unread') {
+        feedback[i].oldState = 'all';
+      }
       oldModel = model.feedback[feedback[i].oldState].raw;
       if(typeof oldModel[feedback[i].feedbackId] !== 'object') continue;
       if(feedback[i].newState !== 'removed') {
