@@ -39,7 +39,7 @@ export function stateChange(req, res) {
   if (newState === 'removed') {
     remove(feedbackId, onFeedbackUpdated);
   } else {
-    updateFeedback.state(req.user.id, feedbackId, state, onFeedbackUpdated);
+    updateFeedback.state(req.user.id, feedbackId, newState, onFeedbackUpdated);
   }
 }
 
