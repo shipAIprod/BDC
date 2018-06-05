@@ -3,7 +3,7 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
 
   var activeView = '';
   var newPoll = false;
-  var singleFeedbackViewNotify = debounce(_singleFeedbackViewNotify, 10000);
+  var singleFeedbackViewNotify = debounce(_singleFeedbackViewNotify, 10000, true);
 
   function initialize() {
     setupListeners();
@@ -93,6 +93,9 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
       MultiFeedbackView.add(feedback, initView);
     } else if(qaView === 'single') {
       SingleFeedbackView.add(feedback, initView);
+      if(!newPoll && !init) {
+        singleFeedbackViewNotify();
+      }
     } else if(qaView === 'list') {
       // TODO
     }
