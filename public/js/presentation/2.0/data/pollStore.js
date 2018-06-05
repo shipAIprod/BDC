@@ -543,7 +543,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     }
     for(id in model.lastReceived.raw) {
       if(!model.lastReceived.raw.hasOwnProperty(id)) continue;
-      model.messageCache.push(model.lastReceived.raw[id].message);
+      model.lastReceived.messageCache.push(model.lastReceived.raw[id].message);
     }
   }
 
