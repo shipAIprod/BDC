@@ -83,11 +83,11 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV, SingleFeedbackView, 
   }
 
   function initQAView(init) {
-    var initView = newPoll || init || PollS.feedbackMoved();
     var feedbackType = SettingsS.get('qaFeedbackType') || 'all';
+    var initView = newPoll || init || PollS.feedbackMoved(feedbackType);
     var feedback = initView ? PollS.feedback(feedbackType, true) : PollS.lastReceivedFeedback(feedbackType, true);
     var qaView = SettingsS.get(activeView + 'Type') || 'wall';
-    console.log('initQAView', initView, qaView);
+    console.log('initQAView', feedbackType, qaView, initView);
     if(qaView === 'wall') {
       MultiFeedbackView.add(feedback, initView);
     } else if(qaView === 'single') {
