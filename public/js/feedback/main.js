@@ -1,4 +1,4 @@
-(function($, initPollId, accountName, viewType, uiSelectors, PollS, PlayV, PollUI, FeedbackUI) {
+(function($, getParameterByName, initPollId, accountName, viewType, uiSelectors, PollS, PlayV, PollUI, FeedbackUI) {
   'use strict';
   var initPollSetup = false;
 
@@ -47,6 +47,10 @@
   }
 
   function setupListeners() {
+    var isEmbed = getParameterByName('e');
+    if(isEmbed) {
+      $('body').addClass('embed-version');
+    }
     $('form').on('submit', function(e) {
       e.preventDefault();
     });
@@ -61,4 +65,4 @@
 
   initialize();
 
-})(jQuery, initPollId, accountName, viewType, UIElements, PollStore, playView, PollUI, FeedbackUI);
+})(jQuery, getParameterByName, initPollId, accountName, viewType, UIElements, PollStore, playView, PollUI, FeedbackUI);
