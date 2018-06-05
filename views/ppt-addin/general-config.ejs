@@ -315,10 +315,11 @@
   <script src="static/js/ppt-addin/general-config.js"></script>
   <script>
     // Office.initialize = function (reason) {
-      AddinUI.init();
-      Config.init();
-      SettingsController.init(userId);
-      GeneralConfig.init();
+      SettingsController.init(userId, function () {
+        AddinUI.init();
+        Config.init();
+        GeneralConfig.init();
+      });
     // }
   </script>
 </body>
