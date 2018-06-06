@@ -10,10 +10,16 @@ var FeedbackList = (function ($, uiSelectors, request) {
     if(!feedback.length) return;
     var $feedback;
     var insertionStrategy = currentLength ? 'prepend' : 'append';
-    for(var i = 0; i < feedback.length; ++i) {
-      $feedback = $('.templates ' + uiSelectors.feedbackListItem).clone();
-      $feedback.find(uiSelectors.feedbackListItemText).text(feedback[i]);
-      $(uiSelectors.feedbackList)[insertionStrategy]($feedback);
+    for(var id in feedback) {
+      if(!feedback.hasOwnProperty(id)) continue;
+      if(feedback[id].action === 'add') {
+        $feedback = $('.templates ' + uiSelectors.feedbackListItem).clone();
+        $feedback.attr('data-id', id);
+        $feedback.find(uiSelectors.feedbackListItemText).text(feedback[id].message);
+        $(uiSelectors.feedbackList)[insertionStrategy]($feedback);
+      } else if(feedback[id].newState === 'removed') {
+        $(uiSelectors.feedbackList).find('[data-id="' + id + '"]').remove();
+      }
     }
     currentLength += feedback.length;
   }

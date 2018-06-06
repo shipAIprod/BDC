@@ -63,12 +63,14 @@ WordCloudView = (function() {
 
     options.list = [];
 
-    for (i = 0; i < feedback.length; ++i) {
-      feedback[i] = feedback[i].toLowerCase().trim();
-      if (!feedbackList[feedback[i]]) {
-        feedbackList[feedback[i]] = 0;
+    for(var id in feedback) {
+      if(!feedback.hasOwnProperty(id) ||
+         feedback[id].action !== 'add') continue;
+      feedback[id] = feedback[id].message.toLowerCase().trim();
+      if (!feedbackList[feedback[id]]) {
+        feedbackList[feedback[id]] = 0;
       }
-      feedbackList[feedback[i]]++;
+      feedbackList[feedback[id]]++;
     }
 
     for (text in feedbackList) {

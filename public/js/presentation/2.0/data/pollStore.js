@@ -41,7 +41,6 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     feedback: {
       all: {
         latestTimestamp: 0,
-        refresh: false,
         lastReceived: {
           raw: [],
           messageCache: [],
@@ -51,7 +50,6 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       },
       starred: {
         latestTimestamp: 0,
-        refresh: false,
         lastReceived: {
           raw: [],
           messageCache: [],
@@ -61,7 +59,6 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       },
       unread: {
         latestTimestamp: 0,
-        refresh: false,
         lastReceived: {
           raw: [],
           messageCache: [],
@@ -71,7 +68,6 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       },
       archived: {
         latestTimestamp: 0,
-        refresh: false,
         lastReceived: {
           raw: [],
           messageCache: [],
@@ -526,6 +522,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       feedbackModel.latestTimestamp = (type === 'starred') ? data[data.length - 1].starredTimeStamp : data[data.length - 1].receivedTimeStamp;
     }
     for(var i = 0; i < data.length; ++i) {
+      data[i].action = 'add';
       feedbackModel.raw[data[i].feedbackId] = data[i];
       if(!init) {
         feedbackModel.lastReceived.raw[data[i].feedbackId] = data[i];
@@ -536,15 +533,25 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
 
   function updateFeedbackCache(model) {
     var id;
-    model.messageCache = [];
-    model.lastReceived.messageCache = [];
+    model.messageCache = {};
+    model.lastReceived.messageCache = {};
     for(id in model.raw) {
       if(!model.raw.hasOwnProperty(id)) continue;
-      model.messageCache.push(model.raw[id].message);
+      model.messageCache[id] = {
+        action: model.raw[id].action,
+        message: model.raw[id].message
+      };
     }
     for(id in model.lastReceived.raw) {
       if(!model.lastReceived.raw.hasOwnProperty(id)) continue;
-      model.lastReceived.messageCache.push(model.lastReceived.raw[id].message);
+      if(model.lastReceived.raw[id].action === 'move') {
+        model.lastReceived.messageCache[id] = model.lastReceived.raw[id];
+      } else {
+        model.lastReceived.messageCache[id] = {
+          action: model.lastReceived.raw[id].action,
+          message: model.lastReceived.raw[id].message
+        };
+      }
     }
   }
 
@@ -560,13 +567,13 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       oldModel = model.feedback[feedback[i].oldState].raw;
       if(typeof oldModel[feedback[i].feedbackId] !== 'object') continue;
       if(feedback[i].newState !== 'removed') {
-        newModel = model.feedback[feedback[i].newState].raw;
-        newModel[feedback[i].feedbackId] = oldModel[feedback[i].feedbackId];
+        newModel = model.feedback[feedback[i].newState];
+        newModel.raw[feedback[i].feedbackId] = oldModel[feedback[i].feedbackId];
+        newModel.lastReceived.raw[feedback[i].feedbackId] = feedback[i];
         updatedStates[feedback[i].newState] = true;
-        model.feedback[feedback[i].newState].refresh = true;
       }
       delete oldModel[feedback[i].feedbackId];
-      model.feedback[feedback[i].oldState].refresh = true;
+      updatedStates[feedback[i].oldState] = true;
     }
     for(var state in updatedStates) {
       updateFeedbackCache(model.feedback[state]);
@@ -595,11 +602,6 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     type = type || 'all';
     raw = raw ? 'raw' : 'messageCache';
     return model.feedback[type][raw];
-  }
-
-  function feedbackStateChanged(type) {
-    type = type || 'all';
-    return model.feedback[type].refresh;
   }
 
   function getPollId() {
@@ -648,7 +650,6 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     background: getBackgroundURL,
     feedback: getFeedbackForView,
     lastReceivedFeedback: feedbackDelta,
-    feedbackMoved: feedbackStateChanged,
     mediumState: isVotingEnabled,
     toggleActive: toggleActive,
     active: isActive,

@@ -7,6 +7,7 @@ function updateUsers({pollId, feedbackId, oldState, newState}) {
     delta: true,
     set: [
       {
+        action: 'move',
         feedbackId,
         oldState,
         newState,
