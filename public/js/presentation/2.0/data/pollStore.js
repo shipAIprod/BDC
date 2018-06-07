@@ -536,13 +536,13 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
         newModel.diff[feedback[i].feedbackId].action = 'add';
         updatedStates[feedback[i].newState] = true;
       }
-      removeFrom = [];
+      removeFrom = {};
       if(feedback[i].newState === 'removed') {
         for(filter in model.feedback) {
-          removeFrom.push(filter);
+          removeFrom[filter] = true;
         }
       } else if(feedback[i].oldState !== 'all') {
-        removeFrom.push(feedback[i].oldState);
+        removeFrom[feedback[i].oldState] = true;
       }
       for(filter in removeFrom) {
         delete model.feedback[filter].raw[feedback[i].feedbackId];
