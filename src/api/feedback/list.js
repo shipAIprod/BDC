@@ -92,7 +92,7 @@ export const getListByPollId = (req, res) => {
       console.error('Failed to get feedback list', err);
       return res.status(500).end();
     }
-    res.json(data);
+    res.json(data.reverse());
   }, selector, refDateTime, 'latest');
 };
 
