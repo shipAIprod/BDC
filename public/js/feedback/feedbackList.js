@@ -7,12 +7,13 @@ var FeedbackList = (function ($, uiSelectors, request) {
   }
 
   function add(feedback, fullSet) {
-    if(!feedback.length) return;
     var $feedback;
     var message;
+    var counter = 0;
     var insertionStrategy = currentLength ? 'prepend' : 'append';
     for(var id in feedback) {
       if(!feedback.hasOwnProperty(id)) continue;
+      counter++;
       if(fullSet || feedback[id].action === 'add') {
         $feedback = $('.templates ' + uiSelectors.feedbackListItem).clone();
         $feedback.attr('data-id', id);
@@ -27,7 +28,7 @@ var FeedbackList = (function ($, uiSelectors, request) {
         $(uiSelectors.feedbackList).find('[data-id="' + id + '"]').remove();
       }
     }
-    currentLength += feedback.length;
+    currentLength += counter;
   }
 
   function like() {
