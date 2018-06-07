@@ -3,7 +3,7 @@ WordCloudView = (function() {
 
   var weightFactor = 1;
   var fontGroupSize = 15;
-  var gridSize = 25;
+  var gridSize = 20;
   var minFontSize = 30;
   var maxFontSize = 120;
   var containerClass = '.presentationchart--wordcloud';
@@ -34,6 +34,7 @@ WordCloudView = (function() {
     },
   };
   var feedbackList = {};
+  var numFeedback = 0;
   var options = {
     list: [],
     fontFamily: 'Rubik, "Helvetica Neue Light", "Helvetica Neue", Helvetica, Arial, "Lucida Grande", sans-serif',
@@ -47,8 +48,12 @@ WordCloudView = (function() {
     gridSize: gridSize,
     minSize: minFontSize,
     abortThreshold: 5000,
-    minRotation: 0,
-    maxRotation: 0
+    drawOutOfBound: true,
+    minRotation: -30,
+    maxRotation: 30,
+    rotationSteps: 6,
+    shuffle: true,
+    rotateRatio: 0.25,
   };
 
   function calibrateToWindowSize(width, height) {
@@ -64,6 +69,7 @@ WordCloudView = (function() {
     options.list = [];
     if(fullSet) {
       feedbackList = {};
+      numFeedback = 0;
     }
 
     for(var id in feedback) {
@@ -89,10 +95,12 @@ WordCloudView = (function() {
       if (feedbackList[text] > maxOccurences) {
         maxOccurences = feedbackList[text];
       }
+      ++numFeedback;
     }
+
     if (minOccurences === maxOccurences) {
       for (text in feedbackList) {
-        options.list.push([text, 75]); // @todo: should depend on how many words there are, will have to make it smaller
+        options.list.push([text, 75]);
       }
     } else {
       for (text in feedbackList) {
@@ -102,9 +110,9 @@ WordCloudView = (function() {
           options.list.push([text, minFontSize + 1]);
         }
       }
-      options.list.sort(function(a, b) {
-        return b.value - a.value;
-      });
+    }
+    for(i = 0; i < options.list.length; ++i) {
+      options.list[i][1] -= (10 * Math.floor(numFeedback/10));
     }
   }
 
