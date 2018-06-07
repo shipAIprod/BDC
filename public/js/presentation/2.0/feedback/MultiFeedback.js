@@ -1,13 +1,16 @@
 var MultiFeedbackView = (function () {
   'use strict';
 
+  var scrollContainer = '.presentation__qa';
   var containerClass = '.list-questions';
   var childClass = '.question';
   var timeStampAttr = 'data-timestamp';
   var timeStampText = '.question__timestamp';
   var updateFeedbackTimeT = null;
+  var scrollPosition;
 
   function appendFeedback(feedbacks, init) {
+    scrollPosition = $(scrollContainer).scrollTop();
     init && clear();
     var question;
     for(var id in feedbacks) {
@@ -29,6 +32,7 @@ var MultiFeedbackView = (function () {
       }
     }
     init && initialize();
+    $(scrollContainer).scrollTop(scrollTop);
   }
 
   function clear() {

@@ -6,8 +6,10 @@ var SingleFeedbackView = (function () {
   var timeStampAttr = 'data-timestamp';
   var timeStampText = '.question__timestamp';
   var updateFeedbackTimeT = null;
+  var feedbackInView;
 
   function appendFeedback(feedbacks, init) {
+    feedbackInView = $('.owl-item.active ' + childClass).attr('data-id') || null;
     init && clear();
     var question;
     for(var id in feedbacks) {
@@ -29,6 +31,9 @@ var SingleFeedbackView = (function () {
     }
     init && initialize();
     $(containerClass).trigger('refresh.owl.carousel').removeClass('owl-hidden');
+    if(feedbackInView && $(containerClass).find('[data-id="' + feedbackInView + '"]').length) {
+      $(containerClass).trigger('to.owl.carousel', [$('[data-id="' + id + '"]').closest('.owl-item').index(), 0]);
+    }
   }
 
   function initialize() {
