@@ -32,7 +32,7 @@ var SingleFeedbackView = (function () {
     init && initialize();
     $(containerClass).trigger('refresh.owl.carousel').removeClass('owl-hidden');
     if(feedbackInView && $(containerClass).find('[data-id="' + feedbackInView + '"]').length) {
-      $(containerClass).trigger('to.owl.carousel', [$('[data-id="' + id + '"]').closest('.owl-item').index(), 0]);
+      $(containerClass).trigger('to.owl.carousel', [$('[data-id="' + feedbackInView + '"]').closest('.owl-item').index(), 0]);
     }
   }
 
