@@ -527,6 +527,9 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       if(['unread', 'archived'].indexOf(feedback[i].oldState) !== -1) {
         feedback[i].oldState = 'all';
       }
+      if(['unread', 'archived'].indexOf(feedback[i].newState) !== -1) {
+        feedback[i].newState = 'all';
+      }
       oldModel = model.feedback[feedback[i].oldState];
       if(typeof oldModel.raw[feedback[i].feedbackId] !== 'object') continue;
       if(feedback[i].newState !== 'removed') {
