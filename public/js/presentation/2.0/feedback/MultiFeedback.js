@@ -12,17 +12,22 @@ var MultiFeedbackView = (function () {
     var question;
     for(var id in feedbacks) {
       question = feedbacks[id];
-      var $question = $('.templates ' + childClass).clone();
-      $question.attr(timeStampAttr, question.receivedTimeStamp);
-      $question.find(timeStampText).text(constructAnswerDate(question.receivedTimeStamp));
-      $question.find('.question__q').text(question.message);
-      if(init) {
-        $(containerClass).append($question);
-      } else {
-        $(containerClass).prepend($question);
-        $(containerClass).packery('prepended', $question).packery('layout');
+      if(init || question.action === 'add') {
+        var $question = $('.templates ' + childClass).clone();
+        $question.attr('data-id', question.feedbackId);
+        $question.attr(timeStampAttr, question.receivedTimeStamp);
+        $question.find(timeStampText).text(constructAnswerDate(question.receivedTimeStamp));
+        $question.find('.question__q').text(question.message);
+        if(init) {
+          $(containerClass).append($question);
+        } else {
+          $(containerClass).prepend($question);
+          $(containerClass).packery('prepended', $question).packery('layout');
+        }
+      } else if(question.action === 'remove') {
+        $(containerClass).find('[data-id="' + id +'"]').remove();
       }
-    };
+    }
     init && initialize();
   }
 

@@ -55,18 +55,27 @@ WordCloudView = (function() {
     // TODO: Re-calc grid and weight factor based on screen resolution
   }
 
-  function generateFeedbackList(feedback) {
+  function generateFeedbackList(feedback, fullSet) {
     var i;
     var text;
     var maxOccurences = Math.max();
     var minOccurences = Math.min();
 
     options.list = [];
+    if(fullSet) {
+      feedbackList = {};
+    }
 
     for(var id in feedback) {
-      if(!feedback.hasOwnProperty(id) ||
-         feedback[id].action !== 'add') continue;
-      feedback[id] = feedback[id].message.toLowerCase().trim();
+      if(!feedback.hasOwnProperty(id)) continue;
+      if(fullSet) {
+        feedback[id] = feedback[id].toLowerCase().trim();
+      } else if(feedback[id].action === 'add') {
+        feedback[id] = feedback[id].message.toLowerCase().trim();
+      } else {
+        continue;
+      }
+
       if (!feedbackList[feedback[id]]) {
         feedbackList[feedback[id]] = 0;
       }
@@ -98,10 +107,7 @@ WordCloudView = (function() {
 
   function initialize(feedback, properties) {
     calibrateToWindowSize(properties.width, properties.height);
-    if (properties.reset) {
-      feedbackList = {};
-    }
-    generateFeedbackList(feedback);
+    generateFeedbackList(feedback, properties.reset);
     WordCloud([$(containerClass)[0]], options);
   }
 

@@ -82,7 +82,6 @@ function processFeedback(feedbackInfo, callback) {
   feedback.push({
     PutRequest: {
       Item: {
-        action: 'add',
         feedbackId: feedbackId,
         userId: +feedbackInfo.userId,
         accountId: +feedbackInfo.accountId,
