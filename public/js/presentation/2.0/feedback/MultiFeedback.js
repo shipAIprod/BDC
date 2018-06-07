@@ -32,7 +32,7 @@ var MultiFeedbackView = (function () {
       }
     }
     init && initialize();
-    $(scrollContainer).scrollTop(scrollTop);
+    $(scrollContainer).scrollTop(scrollPosition);
   }
 
   function clear() {
