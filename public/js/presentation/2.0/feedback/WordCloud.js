@@ -92,7 +92,7 @@ WordCloudView = (function() {
     }
     if (minOccurences === maxOccurences) {
       for (text in feedbackList) {
-        options.list.push([text, 75]);
+        options.list.push([text, 75]); // @todo: should depend on how many words there are, will have to make it smaller
       }
     } else {
       for (text in feedbackList) {
@@ -102,6 +102,9 @@ WordCloudView = (function() {
           options.list.push([text, minFontSize + 1]);
         }
       }
+      options.list.sort(function(a, b) {
+        return b.value - a.value;
+      });
     }
   }
 
