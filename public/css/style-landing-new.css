@@ -8159,14 +8159,12 @@ i {
   .event-response .header .site-logo {
     bottom: 5px;
   }
-  .event-response .content {
-    display: block;
-  }
   .event-response .cblock--responses {
     margin: 0 auto;
   }
   .event-response .cblock--responses .cblock__head {
     padding-top: 15px;
+    padding-bottom: 15px;
     margin-bottom: 0;
   }
   .event-response .cblock--responses .cblock__body-responses {
