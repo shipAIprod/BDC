@@ -25,7 +25,7 @@ var MultiFeedbackView = (function () {
           $(containerClass).packery('prepended', $question).packery('layout');
         }
       } else if(question.action === 'remove') {
-        $(containerClass).find('[data-id="' + id +'"]').remove();
+        $(containerClass).packery('remove', $(containerClass).find('[data-id="' + id +'"]')).packery('layout');
       }
     }
     init && initialize();
