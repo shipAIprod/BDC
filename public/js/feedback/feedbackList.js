@@ -10,7 +10,6 @@ var FeedbackList = (function ($, uiSelectors, request) {
     var $feedback;
     var message;
     var counter = 0;
-    var insertionStrategy = currentLength ? 'prepend' : 'append';
     for(var id in feedback) {
       if(!feedback.hasOwnProperty(id)) continue;
       counter++;
@@ -23,7 +22,7 @@ var FeedbackList = (function ($, uiSelectors, request) {
           message = feedback[id].message;
         }
         $feedback.find(uiSelectors.feedbackListItemText).text(message);
-        $(uiSelectors.feedbackList)[insertionStrategy]($feedback);
+        $(uiSelectors.feedbackList).prepend($feedback);
       } else if(feedback[id].action === 'remove') {
         $(uiSelectors.feedbackList).find('[data-id="' + id + '"]').remove();
       }

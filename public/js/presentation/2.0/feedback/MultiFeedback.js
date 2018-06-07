@@ -21,10 +21,8 @@ var MultiFeedbackView = (function () {
         $question.attr(timeStampAttr, question.receivedTimeStamp);
         $question.find(timeStampText).text(constructAnswerDate(question.receivedTimeStamp));
         $question.find('.question__q').text(question.message);
-        if(init) {
-          $(containerClass).append($question);
-        } else {
-          $(containerClass).prepend($question);
+        $(containerClass).prepend($question);
+        if(!init) {
           $(containerClass).packery('prepended', $question).packery('layout');
         }
       } else if(question.action === 'remove') {

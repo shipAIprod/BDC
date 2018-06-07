@@ -21,7 +21,7 @@ var SingleFeedbackView = (function () {
         $question.find(timeStampText).text(constructAnswerDate(question.receivedTimeStamp));
         $question.find('.question__q').text(question.message);
         if(init) {
-          $(containerClass).append($question);
+          $(containerClass).prepend($question);
         } else {
           $(containerClass).trigger('add.owl.carousel', [$question, 0]);
         }
