@@ -93,7 +93,7 @@ export const getListByPollId = (req, res) => {
       return res.status(500).end();
     }
     res.json(data);
-  }, selector, refDateTime, 'oldest');
+  }, selector, refDateTime, 'latest');
 };
 
 export function insertUserIds(req, res) {
