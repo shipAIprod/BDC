@@ -47,11 +47,13 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
   }
 
   function tearDown() {
-    WordCloudV.clear();
-    SingleFeedbackView.clear();
-    MultiFeedbackView.clear();
-    $('#questions-type').addClass('hidden');
-    $('#question-number').addClass('hidden');
+    if(['poll', 'qa'].indexOf(PollS.type()) !== -1) {
+      WordCloudV.clear();
+    }
+    if(['poll', 'wordCloud'].indexOf(PollS.type()) !== -1) {
+      SingleFeedbackView.clear();
+      MultiFeedbackView.clear();
+    }
   }
 
   function initUI() {
