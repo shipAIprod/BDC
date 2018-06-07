@@ -42,14 +42,14 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       all: {
         latestTimestamp: 0,
         diff: {},
-        raw: [],
-        messageCache: [],
+        raw: {},
+        messageCache: {},
       },
       starred: {
         latestTimestamp: 0,
         diff: {},
-        raw: [],
-        messageCache: [],
+        raw: {},
+        messageCache: {},
       },
     },
   };
@@ -488,20 +488,24 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
 
   function processFeedback(data, type, init) {
     type = type || 'all';
-    model.feedback[type].diff = {};
     var feedbackModel = model.feedback[type];
-    if(!data.length) return;
+    feedbackModel.diff = {};
     if(init) {
-      feedbackModel.latestTimestamp = (type === 'starred') ? data[0].starredTimeStamp : data[0].receivedTimeStamp;
-      feedbackModel.raw = [];
-    } else {
-      feedbackModel.latestTimestamp = (type === 'starred') ? data[data.length - 1].starredTimeStamp : data[data.length - 1].receivedTimeStamp;
+      feedbackModel.raw = {};
     }
-    for(var i = 0; i < data.length; ++i) {
-      feedbackModel.raw[data[i].feedbackId] = data[i];
-      if(!init) {
-        feedbackModel.diff[data[i].feedbackId] = data[i];
-        feedbackModel.diff[data[i].feedbackId].action = 'add';
+
+    if(data.length) {
+      if(init) {
+        feedbackModel.latestTimestamp = (type === 'starred') ? data[0].starredTimeStamp : data[0].receivedTimeStamp;
+      } else {
+        feedbackModel.latestTimestamp = (type === 'starred') ? data[data.length - 1].starredTimeStamp : data[data.length - 1].receivedTimeStamp;
+      }
+      for(var i = 0; i < data.length; ++i) {
+        feedbackModel.raw[data[i].feedbackId] = data[i];
+        if(!init) {
+          feedbackModel.diff[data[i].feedbackId] = data[i];
+          feedbackModel.diff[data[i].feedbackId].action = 'add';
+        }
       }
     }
     updateFeedbackCache(feedbackModel);
