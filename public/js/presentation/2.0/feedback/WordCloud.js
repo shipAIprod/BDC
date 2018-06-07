@@ -108,9 +108,6 @@ WordCloudView = (function() {
         }
       }
     }
-    for(i = 0; i < options.list.length; ++i) {
-      options.list[i][1] -= (10 * Math.floor(numFeedback/10));
-    }
   }
 
   function initialize(feedback, properties) {
