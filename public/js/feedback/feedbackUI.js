@@ -105,7 +105,7 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
     if (newPoll) {
       feedbackList.clear();
     }
-    feedbackList.add(newPoll ? PollS.feedback() : PollS.lastReceivedFeedback());
+    feedbackList.add(newPoll ? PollS.feedback() : PollS.feedbackDiff(), newPoll);
     newPoll = false;
   }
 

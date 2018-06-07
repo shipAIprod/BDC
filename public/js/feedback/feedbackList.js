@@ -6,18 +6,24 @@ var FeedbackList = (function ($, uiSelectors, request) {
     currentLength = 0;
   }
 
-  function add(feedback) {
+  function add(feedback, fullSet) {
     if(!feedback.length) return;
     var $feedback;
+    var message;
     var insertionStrategy = currentLength ? 'prepend' : 'append';
     for(var id in feedback) {
       if(!feedback.hasOwnProperty(id)) continue;
-      if(feedback[id].action === 'add') {
+      if(fullSet || feedback[id].action === 'add') {
         $feedback = $('.templates ' + uiSelectors.feedbackListItem).clone();
         $feedback.attr('data-id', id);
-        $feedback.find(uiSelectors.feedbackListItemText).text(feedback[id].message);
+        if(fullSet) {
+          message = feedback[id];
+        } else {
+          message = feedback[id].message;
+        }
+        $feedback.find(uiSelectors.feedbackListItemText).text(message);
         $(uiSelectors.feedbackList)[insertionStrategy]($feedback);
-      } else if(feedback[id].newState === 'removed') {
+      } else if(feedback[id].action === 'remove') {
         $(uiSelectors.feedbackList).find('[data-id="' + id + '"]').remove();
       }
     }

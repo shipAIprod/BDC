@@ -86,7 +86,7 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
   function initQAView(init) {
     var feedbackType = SettingsS.get('qaFeedbackType') || 'all';
     var initView = newPoll || init;
-    var feedback = initView ? PollS.feedback(feedbackType, true) : PollS.lastReceivedFeedback(feedbackType);
+    var feedback = initView ? PollS.feedback(feedbackType, true) : PollS.feedbackDiff(feedbackType);
     var qaView = SettingsS.get(activeView + 'Type') || 'wall';
     console.log('initQAView', feedbackType, qaView, initView);
     if(qaView === 'wall') {
@@ -110,7 +110,7 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
 
   function initWordCloudView() {
     $('.presentationchart--wordcloud').show();
-    WordCloudV.init(newPoll ? PollS.feedback() : PollS.lastReceivedFeedback(), {
+    WordCloudV.init(newPoll ? PollS.feedback() : PollS.feedbackDiff(), {
       width: $(window).height(),
       height: $(window).width(),
       reset: newPoll
