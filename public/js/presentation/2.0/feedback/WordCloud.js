@@ -81,6 +81,7 @@ WordCloudView = (function() {
 
       if (!feedbackList[feedback[id]]) {
         feedbackList[feedback[id]] = 0;
+        numFeedback++;
       }
       feedbackList[feedback[id]]++;
     }
@@ -92,7 +93,6 @@ WordCloudView = (function() {
       if (feedbackList[text] > maxOccurences) {
         maxOccurences = feedbackList[text];
       }
-      ++numFeedback;
     }
 
     if (minOccurences === maxOccurences) {
