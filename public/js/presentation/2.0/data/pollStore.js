@@ -520,11 +520,11 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     var oldModel;
     var newModel;
     var updatedStates = {};
-    var isNonStarredFeedback;
+    var removeFrom = [];
+    var filter;
 
     for(var i = 0; i < feedback.length; ++i) {
-      isNonStarredFeedback = ['unread', 'archived'].indexOf(feedback[i].oldState) !== -1;
-      if(isNonStarredFeedback) {
+      if(['unread', 'archived'].indexOf(feedback[i].oldState) !== -1) {
         feedback[i].oldState = 'all';
       }
       oldModel = model.feedback[feedback[i].oldState];
@@ -536,13 +536,20 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
         newModel.diff[feedback[i].feedbackId].action = 'add';
         updatedStates[feedback[i].newState] = true;
       }
-      if(feedback[i].newState === 'removed' ||
-        (feedback[i].newState !== 'removed' && feedback[i].oldState !== 'all')) {
-        delete oldModel.raw[feedback[i].feedbackId];
-        oldModel.diff[feedback[i].feedbackId] = {
+      removeFrom = [];
+      if(feedback[i].newState === 'removed') {
+        for(filter in model.feedback) {
+          removeFrom.push(filter);
+        }
+      } else if(feedback[i].oldState !== 'all') {
+        removeFrom.push(feedback[i].oldState);
+      }
+      for(filter in removeFrom) {
+        delete model.feedback[filter].raw[feedback[i].feedbackId];
+        model.feedback[filter].diff[feedback[i].feedbackId] = {
           action: 'remove',
         };
-        updatedStates[feedback[i].oldState] = true;
+        updatedStates[filter] = true;
       }
     }
     for(var state in updatedStates) {
