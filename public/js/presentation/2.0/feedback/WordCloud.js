@@ -49,10 +49,9 @@ WordCloudView = (function() {
     minSize: minFontSize,
     abortThreshold: 5000,
     drawOutOfBound: true,
-    minRotation: -30,
-    maxRotation: 30,
+    minRotation: -15,
+    maxRotation: 15,
     rotationSteps: 6,
-    shuffle: true,
     rotateRatio: 0.25,
   };
 
