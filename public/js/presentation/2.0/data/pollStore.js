@@ -488,8 +488,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
 
   function processFeedback(data, type, init) {
     type = type || 'all';
+    model.feedback[type].diff = {};
     var feedbackModel = model.feedback[type];
-    feedbackModel.diff = {};
     if(!data.length) return;
     if(init) {
       feedbackModel.latestTimestamp = (type === 'starred') ? data[0].starredTimeStamp : data[0].receivedTimeStamp;
