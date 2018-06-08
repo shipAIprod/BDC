@@ -20,7 +20,7 @@ let createPoll = (userId, data, callback) => {
       }
     }
 
-    let $url = "https://graph.facebook.com/v2.5/" + fbPageId + "/feed";
+    let $url = "https://graph.facebook.com/v2.9/" + fbPageId + "/feed";
 
     let $post_question_url = $url + "?message=" + message +
       "&method=post&access_token=" + accessToken;

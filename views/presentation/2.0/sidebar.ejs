@@ -8,17 +8,63 @@
       <p class="theme-light">Dark Mode</p>
       <input type="checkbox" class="switch switch--theme" name=" " />
     </div>
-    <div class="presentation-item presentation-item--switch">
+    <div class="presentation-item presentation-item--switch presentation-control poll-control">
       <p class="theme-light">Instructions Mode</p>
       <input type="checkbox" class="switch switch--instructions" name=" " />
     </div>
+    <h6 class="presentation-control qa-control">Color theme</h6>
+    <div class="presentation-control qa-control">
+      <ul class="list-unstyled list-colordots">
+        <!--
+          <li class="list-colordots-nopie">
+            <a href="#" class="btn-mcolortheme">
+              <span class="circle circle-all"></span>
+            </a>
+          </li>
+        -->
+        <li class="list-colordots-nopie">
+          <a href="#" class="btn-bluetheme active">
+            <span class="circle circle-blue"></span>
+          </a>
+        </li>
+        <li class="list-colordots-nopie">
+          <a href="#" class="btn-goldtheme">
+            <span class="circle circle-gold"></span>
+          </a>
+        </li>
+        <li class="list-colordots-nopie">
+          <a href="#" class="btn-greentheme">
+            <span class="circle circle-green"></span>
+          </a>
+        </li>
+        <li class="list-colordots-nopie">
+          <a href="#" class="btn-bwtheme">
+            <span class="circle circle-bw"></span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="presentation-control qa-control">
+      <h6>Which responses to show</h6>
+      <div class="btn-group btn-group-switch feedback-type">
+        <a href="#" class="btn btn-outline all active">All</a>
+        <a href="#" class="btn btn-outline starred">Curated<i class="icon-star"></i></a>
+      </div>
+      <h6>Presentation style</h6>
+      <div class="btn-group btn-group-switch">
+        <!--<a href="#" class="btn btn-outline btn-list">List<i class="icon-list"></i></a>-->
+        <a href="#" class="btn btn-outline btn-wall active">Wall<i class="icon-grid"></i></a>
+        <a href="#" class="btn btn-outline btn-single">Single<i class="icon-single"></i></a>
+      </div>
+    </div>
+    <div class="distancer distancer--short presentation-control poll-control"></div>
     <!-- Nav tabs -->
-    <ul class="nav nav-tabs nav-tabs-chart" role="tablist">
+    <ul class="nav nav-tabs nav-tabs-chart presentation-control poll-control" role="tablist">
       <li role="presentation" class="chart-type-tab active"><a href="#type" aria-controls="presentation type" role="tab" data-toggle="tab">Chart type</a></li>
       <li role="presentation" class="chart-theme-tab"><a href="#theme" aria-controls="presentation theme" role="tab" data-toggle="tab">Color theme</a></li>
     </ul>
     <!-- Tab panes -->
-    <div class="tab-content">
+    <div class="tab-content presentation-control poll-control">
       <div role="tabpanel" class="tab-pane active" id="type">
         <div class="btn-group btn-group-rich btn-group-rich-images btn-group-charttype">
           <a href="#" class="btn btn-default btn-linechart active" data-chart=".presentationchart--line">
@@ -49,6 +95,41 @@
         </div>
       </div>
     </div>
+    <ul class="nav nav-tabs nav-tabs-chart presentation-control wordCloud-control" role="tablist">
+      <li role="presentation"><a href="#theme" aria-controls="presentation theme" role="tab" data-toggle="tab">Color theme</a></li>
+    </ul>
+    <!-- Tab panes -->
+    <div class="tab-content presentation-control wordCloud-control">
+      <div role="tabpanel" class="tab-pane active" id="theme">
+        <ul class="list-unstyled list-colordots">
+          <li class="list-colordots-nopie">
+            <a href="#" class="btn-mcolortheme active">
+              <span class="circle circle-all"></span>
+            </a>
+          </li>
+          <li class="list-colordots-nopie">
+            <a href="#" class="btn-bluetheme">
+              <span class="circle circle-blue"></span>
+            </a>
+          </li>
+          <li class="list-colordots-nopie">
+            <a href="#" class="btn-goldtheme">
+              <span class="circle circle-gold"></span>
+            </a>
+          </li>
+          <li class="list-colordots-nopie">
+            <a href="#" class="btn-greentheme">
+              <span class="circle circle-green"></span>
+            </a>
+          </li>
+          <li class="list-colordots-nopie">
+            <a href="#" class="btn-bwtheme">
+              <span class="circle circle-bw"></span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
     <div class="distancer distancer--supershort"></div>
     <div class="presentation-side-buttons">
       <a href="#" class="btn btn-outline btn-block btn--withendicon btn-showfullscreen">Full Screen<i class="icon-expand"></i></a>
@@ -71,8 +152,8 @@
           <span class="sr-only">0%</span>
         </div>
       </div>
-      <div class="distancer distancer--supershort"></div>
-      <a href="#" class="btn btn-outline btn-block btn-side btn--withendicon btn-poll-reset btn-poll-controls">Reset Poll Votes<i class="icon-refresh"></i></a>
+      <div class="distancer distancer--supershort presentation-control poll-control"></div>
+      <a href="#" class="btn btn-outline btn-block btn-side btn--withendicon btn-poll-reset btn-poll-controls presentation-control poll-control">Reset Poll Votes<i class="icon-refresh"></i></a>
     </div>
     <!--
       <a href="#" class="btn btn-default btn-share"><i class="icon-share"></i></a> -->

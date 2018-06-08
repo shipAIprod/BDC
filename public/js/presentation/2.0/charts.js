@@ -62,6 +62,10 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
     setupListeners();
   }
 
+  function tearDown() {
+    activeChart.handle.clear();
+  }
+
   function setupCharts() {
     for(var type in chartTypes) {
       if(!chartTypes.hasOwnProperty(type)) continue;
@@ -72,16 +76,13 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
   }
 
   function onPollResults(data) {
-    // Update active chart
+    if(PollS.type() !== 'poll') return;
     activeChart.handle.updateData(PollS.results());
   }
 
   function onPollUpdate(data) {
-    if(SettingsS.get('showInstructions')) {
-      showInstructions();
-    } else {
-      createActiveChart();
-    }
+    if(PollS.type() !== 'poll') return;
+    initUI();
   }
 
   function reflow() {
@@ -91,30 +92,22 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
 
   function initUI() {
     if(SettingsS.get('chartType') &&
-       chartTypes[SettingsS.get('chartType')] &&
-       activeChart !== chartTypes[SettingsS.get('chartType')]) {
+       chartTypes[SettingsS.get('chartType')]) {
       activeChart = chartTypes[SettingsS.get('chartType')];
-      setActiveChart(true);
     }
     if(SettingsS.get('showInstructions')) {
       showInstructions(true);
+    } else {
+      setActiveChart(true);
     }
-
     if(SettingsS.get('chartColor') &&
        supportedColors.indexOf(SettingsS.get('chartColor')) !== -1 &&
        selectedColor !== SettingsS.get('chartColor')) {
       updateChartColor(SettingsS.get('chartColor'), true);
     }
-
   }
 
   function setupListeners() {
-    $('.btn-group .btn').on('click', function(e) {
-      e.preventDefault();
-      $(this).closest('.btn-group').find('.btn').removeClass('active');
-      $(this).addClass('active');
-    });
-
     $('.list-colordots a').on('click', function (e) {
       e.preventDefault();
       $('.list-colordots a').removeClass('active');
@@ -161,7 +154,7 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
 
   function showInstructions(init) {
     init && $('.' + chartTypes.instructions.buttonClass).prop('checked', true).checkbox('update');
-    $('.presentationchart, .line-votes, .pie-info, .pielegend, .column-votes').hide();
+    $('.presentationchart, .pielegend, .column-votes').hide();
     removeColorTab();
     chartTypes.instructions.handle.create({
       options: PollS.options(),
@@ -218,7 +211,7 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
   }
 
   function switchToActiveChart() {
-    $('.presentationchart, .line-votes, .pie-info, .pielegend, .column-votes').hide();
+    $('.presentationchart, .pielegend, .column-votes').hide();
     $('.' + chartTypes.instructions.buttonClass).prop('checked', false).checkbox('update');
     $('.chart-theme-tab').show();
     $('.list-colordots').show();
@@ -269,6 +262,6 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
   return {
     init: initialize,
     reflow: reflow,
-    initUI: initUI
+    clear: tearDown
   };
 })(jQuery, PollStore, PageSettingsStore, ChartCreator, BarChart, PieChart, ColumnChart, InstructionsChart);

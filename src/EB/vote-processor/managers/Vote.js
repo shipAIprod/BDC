@@ -61,7 +61,7 @@ function getUpdateParams(pollId, analytics) {
     },
     UpdateExpression: updateExpression,
     ExpressionAttributeValues: attributeValues,
-    ReturnValues: "UPDATED_NEW"
+    ReturnValues: "ALL_NEW"
   };
 }
 
@@ -120,6 +120,7 @@ function canVoteOnPoll(voteInfo, callback) {
 }
 
 function processVote(voteInfo, callback) {
+  // TODO: SLS should be checking all of this, remove from here
   if (typeof voteInfo.optionId === 'undefined' ||
       typeof voteInfo.pollId === 'undefined' ||
       typeof voteInfo.source === 'undefined' ||

@@ -16,7 +16,7 @@ export function state(userId, feedbackId, newState, callback) {
       ":state": newState,
       ":userId": +userId
     },
-    ReturnValues: "UPDATED_NEW"
+    ReturnValues: "ALL_NEW"
   };
 
   if (newState === 'starred') {
@@ -28,7 +28,6 @@ export function state(userId, feedbackId, newState, callback) {
     if (err) {
       return callback(err);
     }
-    console.log(data);
     callback(null, true);
   });
 }

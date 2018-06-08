@@ -1,17 +1,17 @@
 var TokenManager = (function(storage, embedId) {
   'use strict';
 
-  const sessionToken = storage.getItem('token') || "";
-  const linkToken = embedId || "";
+  var sessionToken = storage.getItem('token') || "";
+  var linkToken = embedId || "";
 
-  const get = function() {
+  var get = function() {
     return {
       session: sessionToken,
       link: linkToken
     };
   };
 
-  const set = function() {
+  var set = function() {
     //...
   };
 

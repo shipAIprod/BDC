@@ -101,8 +101,7 @@ var BarChart = (function(hCharts) {
   };
 
   BarChart.prototype.reflow = function() {
-    if (!this.chart) return;
-    this.chart.reflow();
+    this.chart && this.chart.reflow();
   };
 
   BarChart.prototype.clear = function() {
@@ -128,7 +127,7 @@ var BarChart = (function(hCharts) {
   BarChart.prototype._createChart = function() {
     var self = this;
     if (this.chart) {
-      this.chart.destroy();
+      this.clear();
     }
     this.chart = hCharts.chart(this.containerClass, {
       chart: {

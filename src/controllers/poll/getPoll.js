@@ -207,9 +207,15 @@ const getPollQuestionByPollId = (pollId, cb) => {
 
 const getPollByPollId = (pollId, clb, getLogo = true) => {
   Poll.findOne({
-    where: { id: pollId, isDeleted: 0 },
+    where: {
+      id: pollId,
+      isDeleted: 0
+    },
     include: [
-      { model: PollQuestion, include: PollOption },
+      {
+        model: PollQuestion,
+        include: PollOption
+      },
       PollSettings,
     ]
   })
@@ -274,7 +280,6 @@ const getAdjacentPollByPollId = (pollId, cb, next = true) => {
       where: {
         position: queryCondition,
         isDeleted: 0,
-        type: 'poll', //TODO: Remove for next release
         userId: poll.userId
       },
       order: orderCondition

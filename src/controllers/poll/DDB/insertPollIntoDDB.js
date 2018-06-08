@@ -71,6 +71,8 @@ let insertPollDataIntoDDB = ({poll, user}, callback) => {
 };
 
 let clearPriorWebPollEndpointSettings = (playEndpoint, callback) => {
+  // TODO: We don't use views right now, disabling this for now
+  return callback(false);
   let params = {
     TableName: "web-poll",
     KeyConditionExpression: "playEndpoint = :playEndpoint",
@@ -96,7 +98,7 @@ let clearPriorWebPollEndpointSettings = (playEndpoint, callback) => {
       ExpressionAttributeValues: {
         ':newVal': "null",
       },
-      ReturnValues: "UPDATED_NEW"
+      ReturnValues: "ALL_NEW"
     };
     connection.update(params, function(err, data) {
       if (err) {
@@ -156,6 +158,8 @@ let insertWebPollIntoDDB = ({poll, userData, makePollActive}, callback) => {
         questionData.options.push({
           text: rawOptionData.optionText,
           image: rawOptionData.optionImage || false,
+          nextLink: rawOptionData.nextLink || false,
+          nextLinkType: rawOptionData.nextLinkType || false,
           id: +rawOptionData.id,
           order: +rawOptionData.order
         });
@@ -241,7 +245,7 @@ let editPollAttributes = (poll, clb) => {
       ":generalLimit": poll.poll_setting.generalLimit,
       ":textReply": poll.poll_setting.textReply || 'Thank you for voting. Powered by swiftpolling.com'
     },
-    ReturnValues: "UPDATED_NEW"
+    ReturnValues: "ALL_NEW"
   };
   connection.update(params, function(err, data) {
     clb(err);
@@ -324,6 +328,7 @@ let notifyClients = ({poll, userData, makePollActive, isNew}) => {
   var pollData = poll;
   var accountName = userData.accountName;
   if(makePollActive && (!pollData.isActive || isNew)) {
+    pollData.isActive = true;
     clients.broadcast('/poll', accountName, 'newActive', pollData);
   }
   pollData.isActive = makePollActive;

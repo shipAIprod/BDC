@@ -62,12 +62,12 @@ export function loadPlayView(req, res, next) {
     embedClass: typeof req.query.e !== 'undefined' ? 'embed' : '',
     accountName: req.accountName,
     dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}`,
-    requireLogin: req.requireLogin
+    gamify: req.gamify
   });
 
   switch(req.playState) {
     case 'preview':
-      req.viewModel.requireLogin = false;
+      req.viewModel.gamify = false;
       return getTemplatePreviewView(req, res);
     case 'login':
       return loadLoginTemplate(req, res);
@@ -78,7 +78,7 @@ export function loadPlayView(req, res, next) {
     case 'leaderboard':
       return loadLeaderboardTemplate(req, res);
     case 'static':
-      req.viewModel.requireLogin = false;
+      req.viewModel.gamify = false;
     case 'nextPoll':
     case 'dynamic':
       return loadPlayTemplate(req, res);
@@ -193,6 +193,7 @@ function getPollViewModel(poll, templateDescriptor) {
     poll.poll_setting.WEBCorrectOptionId = null;
   }
   templateDescriptor.templateName = poll.poll_setting.WEBTemplateName || 'general';
+  templateDescriptor.initPollId = poll && poll.id;
   templateDescriptor.pollInfo = JSON.stringify(poll);
 }
 
@@ -239,6 +240,8 @@ function getTemplatePreviewView(req, res) {
   req.templateInfo = JSON.parse(req.query.templateInfo);
   Object.assign(req.viewModel, {
     pollInfo: JSON.stringify(req.templateInfo.pollInfo),
+    initPollId: req.templateInfo.pollInfo.id,
+    demoMode: true,
     templateName: req.templateInfo.pollInfo.WEB.selectedTemplate
   });
 

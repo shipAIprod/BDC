@@ -104,6 +104,8 @@ const collectOptionsDataToInsert = (data) => {
       userOptionId: 321, // TODO: Generalize
       isDeleted: false,
       order: 2,
+      nextLink: option.nextLink || null,
+      nextLinkType: option.nextLinkType || null,
     });
   }
   return options;
