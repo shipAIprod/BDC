@@ -12,25 +12,14 @@
     }
 
     showHideLoader();
-    $.ajax({
-      url: forgotPasswordLink,
-      type: 'POST',
-      data: {
-        email: email,
-        endPointName: endPointName,
-      },
-      success: function(data) {
-        if(data && data.errorMessage) {
-          return showErrorMessage(data.errorMessage);
-        }
-        $('.form').text('Please check your email for further instructions.');
-      },
-      error: function(err) {
-        console.log('error', err);
-      },
-      complete: function() {
-        showHideLoader(false);
+    gamification.forgotPassword(email, function(err, data) {
+      showHideLoader(false);
+      if(err) {
+        return showErrorMessage('There was an error when trying to sign you in, please try again.');
+      } else if(data && data.errorMessage) {
+        return showErrorMessage(data.errorMessage);
       }
+      $('.form').text('Please check your email for further instructions.');
     });
   });
 

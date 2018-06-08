@@ -1,10 +1,12 @@
 
-<% if (gamify) { %>
+<% if (gamify && gamify.enabled) { %>
 <script type="text/javascript">
-  var rankingsLink = <%- rankingsLink %>,
-      voterInfoLink = '<%- voterInfoLink %>',
-      userVoteLinkGenerator = '<%- userVoteLinkGenerator %>',
-      userVoteLink = '<%- userVoteLink %>';
+  var gamificationData = {
+    links: <%- JSON.stringify(gamificationLinks) %>,
+    settings: <%- JSON.stringify(gamify) %>,
+    dynamicLink: '<%- dynamicLink %>',
+    accountName: '<%- accountName %>'
+  };
 </script>
 <script type="text/javascript" src="static/js/gamification.js"></script>
 <% } else { %>
