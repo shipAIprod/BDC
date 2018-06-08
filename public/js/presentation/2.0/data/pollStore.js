@@ -219,12 +219,20 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
         changeEvents = changeEvents.concat(feedbackDelta.splice(i, 1));
       }
     }
+    clearFeedbackDiffs();
     feedbackDelta.length && processFeedback(feedbackDelta);
     changeEvents.length && changeFeedbackState(changeEvents);
   }
 
   function parseFullPollFeedbackInfo(feedbackData) {
     // TODO: Support in future
+  }
+
+  function clearFeedbackDiffs() {
+    for(var filter in model.feedback) {
+      if(!model.feedback.hasOwnProperty(filter)) continue;
+      model.feedback[filter].diff = {};
+    }
   }
 
   function parsePartialPollResultsInfo(votesDelta) {
@@ -394,6 +402,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
         id: pollId
       }
     }, function(err, data) {
+      model.feedback[type].diff = {};
       processFeedback(data || [], type, true);
       cb();
     });
@@ -489,7 +498,6 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   function processFeedback(data, type, init) {
     type = type || 'all';
     var feedbackModel = model.feedback[type];
-    feedbackModel.diff = {};
     if(init) {
       feedbackModel.raw = {};
     }
@@ -534,9 +542,11 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       if(['unread', 'archived'].indexOf(feedback[i].newState) !== -1) {
         feedback[i].newState = 'all';
       }
+
       oldModel = model.feedback[feedback[i].oldState];
       if(typeof oldModel.raw[feedback[i].feedbackId] !== 'object') continue;
-      if(feedback[i].newState !== 'removed') {
+
+      if(['removed', 'all'].indexOf(feedback[i].newState) === -1) {
         newModel = model.feedback[feedback[i].newState];
         newModel.raw[feedback[i].feedbackId] = oldModel.raw[feedback[i].feedbackId];
         newModel.diff[feedback[i].feedbackId] = newModel.raw[feedback[i].feedbackId];
