@@ -118,8 +118,6 @@ function loadForgotPasswordTemplate (req, res) {
 }
 
 function loadResetPasswordTemplate (req, res) {
-  req.viewModel.resetPasswordLink = `${process.env.AWS_API_GW_CTRL_API_URL}/password/reset`;
-  req.viewModel.loginLink = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}/login`;
   req.viewModel.backgroundURI = 'static/img/fuse-bg.jpg';
   req.viewModel.logoURI = 'static/img/logo-fuse.png';
   req.viewModel.resetCode = req.query.resetCode;
@@ -129,8 +127,12 @@ function loadResetPasswordTemplate (req, res) {
 }
 
 function loadLoginTemplate(req, res) {
+  let templateName = 'login';
+  if(req.gamify && req.gamify.loginTemplate) {
+    templateName = req.gamify.loginTemplate;
+  }
   Object.assign(req.viewModel, {
-    templateName: 'login',
+    templateName,
     backgroundURI: 'static/img/fuse-bg.jpg',
     logoURI: 'static/img/logo-trivial-takedown.png',
     accountName: req.accountName,
@@ -240,6 +242,7 @@ function getGamificationLinks(accountName = '') {
     userVoteLink: '',
     userVoteLinkGenerator: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/user/vote/link/`,
     loginLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/login`,
+    resetPasswordLink: `${process.env.AWS_API_GW_CTRL_API_URL}/password/reset`,
     forgotPasswordTemplate: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/forgot-password`,
     forgotPasswordLink: `${process.env.AWS_API_GW_CTRL_API_URL}/password/forgot`,
     facebookSignInLink: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/signin/facebook`,
