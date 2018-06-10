@@ -244,3 +244,21 @@ function getTemplatePreviewView(req, res) {
 
   res.render(req.viewModel.templateName, req.viewModel);
 }
+
+function getGamificationLinks(accountName = '') {
+  return {
+    rankings: `${process.env.AWS_API_GW_CTRL_API_URL}/api/leaderboard/${accountName}`,
+    voterInfo: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/`,
+    userVote: '',
+    play: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}`,
+    userVoteLinkGenerator: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/user/vote/link/`,
+    login: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/login`,
+    resetPassword: `${process.env.AWS_API_GW_CTRL_API_URL}/password/reset`,
+    forgotPasswordTemplate: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/forgot-password`,
+    forgotPassword: `${process.env.AWS_API_GW_CTRL_API_URL}/password/forgot`,
+    facebookSignIn: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/signin/facebook`,
+    refreshToken: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/refresh/`,
+    voterSignUp: `${process.env.AWS_API_GW_CTRL_API_URL}/user/signup`,
+    voterSignIn: `${process.env.AWS_API_GW_CTRL_API_URL}/user/signin`,
+  };
+}
