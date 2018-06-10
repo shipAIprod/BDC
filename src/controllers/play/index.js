@@ -243,7 +243,7 @@ function getGamificationLinks(accountName = '') {
     rankings: `${process.env.AWS_API_GW_CTRL_API_URL}/api/leaderboard/${accountName}`,
     voterInfo: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/`,
     userVote: '',
-    play: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}`,
+    play: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}`,
     userVoteLinkGenerator: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/user/vote/link/`,
     login: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/login`,
     resetPassword: `${process.env.AWS_API_GW_CTRL_API_URL}/password/reset`,
