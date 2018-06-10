@@ -192,10 +192,10 @@
       var skippedAccounts = JSON.parse(localStorage.getItem('skipped_registration')) || [];
 
       if (remove) {
+        skippedAccounts.indexOf(accountName) !== -1 && skippedAccounts.splice(skippedAccounts.indexOf(accountName), 1);
+      } else {
         localStorage.removeItem('authorization_token');
         skippedAccounts.indexOf(accountName) === -1 && skippedAccounts.push(accountName);
-      } else {
-        skippedAccounts.indexOf(accountName) !== -1 && skippedAccounts.splice(skippedAccounts.indexOf(accountName), 1);
       }
 
       localStorage.setItem('skipped_registration', JSON.stringify(skippedAccounts));
