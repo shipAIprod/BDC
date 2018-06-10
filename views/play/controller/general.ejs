@@ -14,6 +14,7 @@ var initAnim = false,
 
 $(document).ready(function() {
   View.init();
+  gamification && gamification.init();
   View.checkStoryLinkSupport($('.templates .story-link').length);
   preloader();
 
@@ -38,7 +39,7 @@ $('.voting-options').on('click', 'a', function(e) {
 
 $('.header-logout a').on('click', function(e) {
   e.preventDefault();
-  View.logout();
+  gamification.logout();
 });
 
 $('.btn-results').on('click', function(e) {
@@ -114,7 +115,7 @@ function preloader() {
     //-- Starting the showcase when loaded
     OnComplete: function() {
       $('.preloader').fadeOut(800, function() {
-        Poll.getVoterInfo(function(err, voter) {
+        gamification && gamification.getVoterInfo(function(err, voter) {
           if(err) return;
           var voterName = voter.name;
           var voterScore = voter.points;

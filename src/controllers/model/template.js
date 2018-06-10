@@ -20,9 +20,6 @@ const getGeneralTemplateModel = function() {
     staticContentLink: process.env.STATIC_BASE_PATH,
     assetsLink: process.env.UPLOADS_BASE_PATH,
     activePollLink: '',
-    rankingsLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/leaderboard/`,
-    voterInfoLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/`,
-    userVoteLink: '',
     voteLink: '',
     accountName: '',
     templateLinks: JSON.stringify({
