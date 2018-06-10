@@ -203,8 +203,8 @@
 
     function getUserVoteLink() {
       var authType = localStorage.getItem('authType');
-      if (!links.userVoteGenerator || !authType) return;
-      $.get(links.userVoteGenerator + authType)
+      if (!links.userVoteLinkGenerator || !authType) return;
+      $.get(links.userVoteLinkGenerator + authType)
       .done(function(data) {
         links.userVote = data.userVoteLink;
       })
