@@ -96,7 +96,7 @@
       localStorage.setItem('userId', data.id);
       localStorage.setItem('authorization_token', data.authorization_token);
       localStorage.setItem('authType', authType);
-      updateSkippedAccounts(false);
+      updateSkippedAccounts(true);
       getUserName(data.id, authType, cb);
     }
 
@@ -187,11 +187,11 @@
       });
     }
 
-    function updateSkippedAccounts(add) {
-      add = add || true;
+    function updateSkippedAccounts(remove) {
+      remove = remove || false;
       var skippedAccounts = JSON.parse(localStorage.getItem('skipped_registration')) || [];
 
-      if (add) {
+      if (remove) {
         localStorage.removeItem('authorization_token');
         skippedAccounts.indexOf(accountName) === -1 && skippedAccounts.push(accountName);
       } else {
