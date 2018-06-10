@@ -246,7 +246,9 @@
     function getVoterVotes(pollId, cb) {
       var userId = localStorage.getItem('userId'),
         authType = localStorage.getItem('authType'),
+        path = '',
         token = GameToken.get();
+
       if (!userId || !authType || ['email', 'facebook'].indexOf(authType) === -1 || !token || !links.voterInfoLink || !pollId) return cb(true);
       if (authType === 'email') {
         path = 'e/';
@@ -272,6 +274,7 @@
     function getVoterInfo(cb) {
       var userId = localStorage.getItem('userId'),
         authType = localStorage.getItem('authType'),
+        path = '',
         token = GameToken.get();
       if (!userId || !authType || ['email', 'facebook'].indexOf(authType) === -1 || !token || !links.voterInfoLink || !accountName) return cb(true);
       if (authType === 'email') {
