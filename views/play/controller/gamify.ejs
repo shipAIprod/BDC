@@ -45,11 +45,11 @@
     }
 
     function refreshToken(refreshToken, cb) {
-      if (!links.refreshTokenLink) {
+      if (!links.refreshToken) {
         return cb(true);
       }
       $.ajax({
-        url: links.refreshTokenLink + refreshToken,
+        url: links.refreshToken + refreshToken,
         type: 'GET',
         success: function(data) {
           cb(null, data);
@@ -64,7 +64,7 @@
       var token = localStorage.getItem('authorization_token'),
         path = '';
 
-      if (!token || !links.voterInfoLink || !accountName || !authType || ['email', 'facebook'].indexOf(authType) === -1) {
+      if (!token || !links.voterInfo || !accountName || !authType || ['email', 'facebook'].indexOf(authType) === -1) {
         return callback(true);
       }
       if (authType === 'email') {
@@ -73,7 +73,7 @@
         path = 's/';
       }
       $.ajax({
-        url: links.voterInfoLink + path + userId,
+        url: links.voterInfo + path + userId,
         type: 'GET',
         headers: {
           'Authorization': token
@@ -96,7 +96,7 @@
       localStorage.setItem('userId', data.id);
       localStorage.setItem('authorization_token', data.authorization_token);
       localStorage.setItem('authType', authType);
-      updateSkippedAccounts(true);
+      updateSkippedAccounts(false);
       getUserName(data.id, authType, cb);
     }
 
@@ -147,7 +147,7 @@
       var response;
       var error;
       $.ajax({
-        url: links.forgotPasswordLink,
+        url: links.forgotPassword,
         type: 'POST',
         data: {
           email: email,
@@ -169,7 +169,7 @@
       var error;
       var response;
       $.ajax({
-        url: links.resetPasswordLink,
+        url: links.resetPassword,
         type: 'PUT',
         data: {
           password: input.password,
@@ -187,15 +187,15 @@
       });
     }
 
-    function updateSkippedAccounts(remove) {
-      remove = remove || false;
+    function updateSkippedAccounts(add) {
+      add = add || true;
       var skippedAccounts = JSON.parse(localStorage.getItem('skipped_registration')) || [];
 
-      if (remove) {
-        skippedAccounts.indexOf(accountName) !== -1 && skippedAccounts.splice(skippedAccounts.indexOf(accountName), 1);
-      } else {
+      if (add) {
         localStorage.removeItem('authorization_token');
         skippedAccounts.indexOf(accountName) === -1 && skippedAccounts.push(accountName);
+      } else {
+        skippedAccounts.indexOf(accountName) !== -1 && skippedAccounts.splice(skippedAccounts.indexOf(accountName), 1);
       }
 
       localStorage.setItem('skipped_registration', JSON.stringify(skippedAccounts));
@@ -203,10 +203,10 @@
 
     function getUserVoteLink() {
       var authType = localStorage.getItem('authType');
-      if (!links.userVoteLinkGenerator || !authType) return;
-      $.get(links.userVoteLinkGenerator + authType)
+      if (!links.userVoteGenerator || !authType) return;
+      $.get(links.userVoteGenerator + authType)
       .done(function(data) {
-        links.userVoteLink = data.userVoteLink;
+        links.userVote = data.userVoteLink;
       })
       .fail(function(err) {
         //
@@ -220,12 +220,12 @@
     function userVote(data, cb) {
       var haveCallback = typeof cb === 'function';
       var token = GameToken.get();
-      if (!links.userVoteLink || !data || !token) {
+      if (!links.userVote || !data || !token) {
         haveCallback && cb();
         return;
       }
       $.ajax({
-        url: links.userVoteLink,
+        url: links.userVote,
         type: 'POST',
         data: JSON.stringify(data),
         headers: {
@@ -248,15 +248,14 @@
         authType = localStorage.getItem('authType'),
         path = '',
         token = GameToken.get();
-
-      if (!userId || !authType || ['email', 'facebook'].indexOf(authType) === -1 || !token || !links.voterInfoLink || !pollId) return cb(true);
+      if (!userId || !authType || ['email', 'facebook'].indexOf(authType) === -1 || !token || !links.voterInfo || !pollId) return cb(true);
       if (authType === 'email') {
         path = 'e/';
       } else {
         path = 's/';
       }
       $.ajax({
-        url: links.voterInfoLink + path + userId + '/votes',
+        url: links.voterInfo + path + userId + '/votes',
         type: 'GET',
         data: { pollId: pollId },
         headers: {
@@ -276,14 +275,14 @@
         authType = localStorage.getItem('authType'),
         path = '',
         token = GameToken.get();
-      if (!userId || !authType || ['email', 'facebook'].indexOf(authType) === -1 || !token || !links.voterInfoLink || !accountName) return cb(true);
+      if (!userId || !authType || ['email', 'facebook'].indexOf(authType) === -1 || !token || !links.voterInfo || !accountName) return cb(true);
       if (authType === 'email') {
         path = 'e/';
       } else {
         path = 's/';
       }
       $.ajax({
-        url: links.voterInfoLink + path + userId,
+        url: links.voterInfo + path + userId,
         type: 'GET',
         data: { accountName: accountName },
         headers: {
@@ -318,7 +317,7 @@
       localStorage.removeItem('authType');
       localStorage.removeItem('userId');
       localStorage.removeItem('voterName');
-      window.location.href = links.loginLink;
+      window.location.href = links.login;
     }
 
     return {
