@@ -298,8 +298,8 @@
     }
 
     function getRankings(cb) {
-      if (!rankingsL) return cb(true);
-      $.get(rankingsL)
+      if (!links.rankings) return cb(true);
+      $.get(links.rankings)
         .done(function(rankings) {
           cb(null, rankings);
         })
