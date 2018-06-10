@@ -1,6 +1,6 @@
 var Leaderboard = (function() {
   var initAnim = false;
-  if (!gamification.hasRankingsLink()) return;
+  if (!gamification.getLink('rankings')) return;
 
   $('body').addClass('start');
   refreshRankings(function() {

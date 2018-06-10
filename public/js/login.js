@@ -73,8 +73,8 @@ function hideLoader() {
 $(document).ready(function($) {
   FastClick.attach(document.body);
   $('body').addClass('start');
-  $('.btn-facebook.sign-in').attr('href', gamification.getFBSignInLink());
-  $('.forgot-password').attr('href', gamification.getForgotPasswordTemplateLink());
+  $('.btn-facebook.sign-in').attr('href', gamification.getLink('facebookSignIn'));
+  $('.forgot-password').attr('href', gamification.getLink('forgotPasswordTemplate'));
 
   $('.btn-signupwithemail').on('click', function(e) {
     e.preventDefault();
@@ -120,7 +120,7 @@ $(document).ready(function($) {
 
     hideErrorMessage();
     gamification.updateSkippedAccounts();
-    window.location.href = gamification.getPlayLink();
+    window.location.href = gamification.getLink('play');
   });
 
   $('#signin').on('click', function(e) {
@@ -193,7 +193,7 @@ $(document).ready(function($) {
       }
       gamification.saveUserInfo(data, 'facebook', function(err) {
         if (err) hideLoader();
-        window.location.href = gamification.getPlayLink();
+        window.location.href = gamification.getLink('play');
       });
     });
   }

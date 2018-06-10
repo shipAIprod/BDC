@@ -21,7 +21,7 @@
       }
       $('.form').text('The password was reset, returning to login..');
       setTimeout(function() {
-        window.location.href = gamification.getLoginLink();
+        window.location.href = gamification.getLink('login');
       }, 3000);
       showHideLoader(false);
     });

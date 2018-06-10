@@ -105,22 +105,22 @@
       var error;
       showLoader();
       $.ajax({
-          url: links.voterSignIn,
-          type: 'POST',
-          data: {
-            email: data.email,
-            password: data.password
-          }
-        })
-        .done(function(data) {
-          response = data;
-        })
-        .fail(function(err) {
-          error = err;
-        })
-        .complete(function() {
-          cb(error, response);
-        });
+        url: links.voterSignIn,
+        type: 'POST',
+        data: {
+          email: data.email,
+          password: data.password
+        }
+      })
+      .done(function(data) {
+        response = data;
+      })
+      .fail(function(err) {
+        error = err;
+      })
+      .complete(function() {
+        cb(error, response);
+      });
     }
 
     function signUp(data, cb) {
@@ -128,19 +128,19 @@
       var response;
       var error;
       $.ajax({
-          url: links.voterSignUp,
-          type: 'POST',
-          data: data
-        })
-        .done(function(data) {
-          response = data;
-        })
-        .fail(function(err) {
-          error = err;
-        })
-        .complete(function() {
-          cb(error, response);
-        });
+        url: links.voterSignUp,
+        type: 'POST',
+        data: data
+      })
+      .done(function(data) {
+        response = data;
+      })
+      .fail(function(err) {
+        error = err;
+      })
+      .complete(function() {
+        cb(error, response);
+      });
     }
 
     function forgotPassword(email, cb) {
@@ -205,12 +205,12 @@
       var authType = localStorage.getItem('authType');
       if (!links.userVoteLinkGenerator || !authType) return;
       $.get(links.userVoteLinkGenerator + authType)
-        .done(function(data) {
-          links.userVoteLink = data.userVoteLink;
-        })
-        .fail(function(err) {
-          //
-        });
+      .done(function(data) {
+        links.userVoteLink = data.userVoteLink;
+      })
+      .fail(function(err) {
+        //
+      });
     }
 
     function getVoterName() {
@@ -306,28 +306,8 @@
         });
     }
 
-    function hasRankingsLink() {
-      return links.rankingsLink.length > 0;
-    }
-
-    function getFBSignInLink() {
-      return links.facebookSignInLink;
-    }
-
-    function getPlayLink() {
-      return links.dynamicLink;
-    }
-
-    function getLoginLink() {
-      return links.loginLink;
-    }
-
-    function getForgotPasswordTemplateLink() {
-      return links.forgotPasswordTemplate;
-    }
-
-    function getResetPasswordLink() {
-      return links.resetPasswordLink;
+    function getLink(name) {
+      return links[name] || null;
     }
 
     function logout() {
@@ -349,14 +329,9 @@
       voterName: getVoterName,
       userVote: userVote,
       getVotes: getVoterVotes,
-      hasRankingsLink: hasRankingsLink,
-      getPlayLink: getPlayLink,
-      getLoginLink: getLoginLink,
-      getFBSignInLink: getFBSignInLink,
-      getForgotPasswordTemplateLink: getForgotPasswordTemplateLink,
-      getResetPasswordLink: getResetPasswordLink,
       getRankings: getRankings,
       getVoterInfo: getVoterInfo,
+      getLink: getLink,
     };
   })(jQuery);
   </script>
