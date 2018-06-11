@@ -1,0 +1,11 @@
+import express from 'express';
+import modify from './modify';
+import get from './get';
+
+const router = express.Router();
+
+router.get('/settings', modify.enable);
+router.put('/enable', modify.enable);
+router.put('/leaderboard/enable', modify.leaderboardEnable);
+
+module.exports = router;

@@ -156,9 +156,11 @@ var Poll = (function() {
         invokeCallback();
       }
     });
-    gamification && gamification.userVote(voteObj, function() {
-      invokeCallback();
-    });
+    if(gamification && getVotingLimit() === 1) {
+      gamification.userVote(voteObj, function() {
+        invokeCallback();
+      });
+    }
     function invokeCallback() {
       if(--numRequests > 0) return;
       haveCallback && cb();
@@ -340,6 +342,10 @@ var Poll = (function() {
 
   function hasSettings() {
     return pollInfo && pollInfo.poll_setting;
+  }
+
+  function getVotingLimit() {
+    return hasSettings() && pollInfo.poll_setting.generalLimit || -1;
   }
 
   function backgroundURI() {
