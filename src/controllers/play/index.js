@@ -110,6 +110,9 @@ export function getUserVoteLink(req, res) {
 }
 
 function loadForgotPasswordTemplate (req, res) {
+  if(!req.gamify.enabled) {
+    return res.status(404).end();
+  }
   req.viewModel.backgroundURI = 'static/img/fuse-bg.jpg';
   req.viewModel.logoURI = 'static/img/logo-fuse.png';
   req.viewModel.templateName = 'forgot';
@@ -118,6 +121,9 @@ function loadForgotPasswordTemplate (req, res) {
 }
 
 function loadResetPasswordTemplate (req, res) {
+  if(!req.gamify.enabled) {
+    return res.status(404).end();
+  }
   req.viewModel.backgroundURI = 'static/img/fuse-bg.jpg';
   req.viewModel.logoURI = 'static/img/logo-fuse.png';
   req.viewModel.resetCode = req.query.resetCode;
@@ -127,6 +133,9 @@ function loadResetPasswordTemplate (req, res) {
 }
 
 function loadLoginTemplate(req, res) {
+  if(!req.gamify.enabled) {
+    return res.status(404).end();
+  }
   let templateName = 'login';
   if(req.gamify && req.gamify.loginTemplate) {
     templateName = req.gamify.loginTemplate;
@@ -142,10 +151,17 @@ function loadLoginTemplate(req, res) {
 }
 
 function loadLeaderboardTemplate(req, res) {
+  if(!req.gamify.leaderboardEnabled) {
+    return res.status(404).end();
+  }
   const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/`;
+  let templateName = 'leaderboard';
+  if(req.gamify && req.gamify.leaderboardTemplate) {
+    templateName = req.gamify.leaderboardTemplate;
+  }
 
   Object.assign(req.viewModel, {
-    templateName: 'leaderboard',
+    templateName,
     backgroundURI: 'static/img/fuse-bg.jpg',
     logoURI: 'static/img/logo-fuse.png',
     activePollCheckLink: `${pollLinkBase}${req.accountName}/activePollId`

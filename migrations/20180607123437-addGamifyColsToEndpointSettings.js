@@ -23,8 +23,9 @@ module.exports = {
         'endpoint_settings',
         'leaderboardEnabled',
         {
-          type: Sequelize.STRING,
-          allowNull: true
+          type: Sequelize.BOOLEAN,
+          allowNull: false,
+          defaultValue: false
         }
       ),
       queryInterface.addColumn(
@@ -47,8 +48,9 @@ module.exports = {
         'endpoint_settings',
         'canGamify',
         {
-          type: Sequelize.STRING,
-          allowNull: true
+          type: Sequelize.BOOLEAN,
+          allowNull: false,
+          defaultValue: false
         }
       ),
     ];

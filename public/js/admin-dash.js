@@ -77,7 +77,8 @@ var collectNewData = function() {
     newActivateDate: newActivateDate,
     resetPaymentData: $('#payment-reset option:selected').val(),
     newPlan: newPlan,
-    newTemplates: newTemplates
+    newTemplates: newTemplates,
+    gamification: $('#gamification').val(),
   };
 };
 
@@ -208,5 +209,6 @@ const fillUserData = function(userData) {
   createTemplates(userData);
   showUserTemplates(userData);
   $('#change-plan').val(userData.user.plan.id);
+  $('#gamification').val(+(userData.user.endpoint_settings && userData.user.endpoint_settings[0].canGamify));
   $('.update-user').show();
 };
