@@ -1,2 +1,159 @@
-var QaConfig = function() {
-}();
+var QaConfig = function(SettingsController, Config) {
+  var isGeneral = false;
+
+  function initializeActoinHandlers() {
+    $('input[name=check-dark]').on('click', function (e) {
+      SettingsController.set('darkMode', e.target.checked);
+    });
+
+    $('.btn-mcolortheme').on('click', function (e) {
+      console.log('color');
+      e.preventDefault();
+      if (!isGeneral || (isGeneral && Config.currentSetting() === 'other')) {
+        SettingsController.set('qaColor', 'default');
+      }
+    });
+
+    $('.btn-bluetheme').on('click', function (e) {
+      e.preventDefault();
+      if (!isGeneral || (isGeneral && Config.currentSetting() === 'other')) {
+        SettingsController.set('qaColor', 'blue');
+      }
+    });
+
+    $('.btn-goldtheme').on('click', function (e) {
+      e.preventDefault();
+      if (!isGeneral || (isGeneral && Config.currentSetting() === 'other')) {
+        SettingsController.set('qaColor', 'gold');
+      }
+    });
+
+    $('.btn-bwtheme').on('click', function (e) {
+      e.preventDefault();
+      if (!isGeneral || (isGeneral && Config.currentSetting() === 'other')) {
+        SettingsController.set('qaColor', 'bw');
+      }
+    });
+
+    $('.btn-greentheme').on('click', function (e) {
+      e.preventDefault();
+      if (!isGeneral || (isGeneral && Config.currentSetting() === 'other')) {
+        SettingsController.set('qaColor', 'green');
+      }
+    });
+
+    $('.btn-all').on('click', function (e) {
+      e.preventDefault();
+      SettingsController.set('qaType', 'all');
+    });
+
+    $('.btn-currated').on('click', function (e) {
+      e.preventDefault();
+      SettingsController.set('qaType', 'currated');
+    });
+
+    $('.btn-list').on('click', function (e) {
+      e.preventDefault();
+      SettingsController.set('presentationStyle', 'list');
+    });
+
+    $('.btn-wall').on('click', function (e) {
+      e.preventDefault();
+      SettingsController.set('presentationStyle', 'wall');
+    });
+
+    $('.btn-single').on('click', function (e) {
+      e.preventDefault();
+      SettingsController.set('presentationStyle', 'single');
+    });
+  }
+
+  function uploadSettings() {
+    var darkMode = SettingsController.get('darkMode');
+
+    $('.fs-checkbox-toggle').each(function (index) {
+      if ($(this).find('input[name=check-dark]').length && darkMode !== null) {
+        darkMode ? $(this).addClass('fs-checkbox-checked') : $(this).removeClass('fs-checkbox-checked');
+      }
+    });
+
+    if (SettingsController.get('qaType') === 'all') {
+      $('.btn-all').addClass('active');
+      $('.btn-currated').removeClass('active');
+    } else {
+      $('.btn-currated').addClass('active');
+      $('.btn-all').removeClass('active');
+    }
+
+    switch (SettingsController.get('presentationStyle')) {
+      case 'wall':
+        $('.btn-wall').addClass('active');
+        $('.btn-single').removeClass('active');
+        $('.btn-list').removeClass('active');
+        break;
+      case 'single':
+        $('.btn-single').addClass('active');
+        $('.btn-wall').removeClass('active');
+        $('.btn-list').removeClass('active');
+        break;
+      case 'list':
+      default:
+        $('.btn-list').addClass('active');
+        $('.btn-single').removeClass('active');
+        $('.btn-wall').removeClass('active');
+        break;
+    }
+
+    if (!isGeneral || Config.currentSetting() === 'other') {
+      switch (SettingsController.get('qaColor')) {
+        case 'blue':
+          $('.btn-bluetheme').addClass('active');
+          $('.btn-mcolortheme').removeClass('active');
+          $('.btn-goldtheme').removeClass('active');
+          $('.btn-bwtheme').removeClass('active');
+          $('.btn-greentheme').removeClass('active');
+          break;
+        case 'gold':
+          $('.btn-goldtheme').addClass('active');
+          $('.btn-mcolortheme').removeClass('active');
+          $('.btn-bluetheme').removeClass('active');
+          $('.btn-bwtheme').removeClass('active');
+          $('.btn-greentheme').removeClass('active');
+          break;
+        case 'bw':
+          $('.btn-bwtheme').addClass('active');
+          $('.btn-mcolortheme').removeClass('active');
+          $('.btn-bluetheme').removeClass('active');
+          $('.btn-goldtheme').removeClass('active');
+          $('.btn-greentheme').removeClass('active');
+          break;
+        case 'green':
+          $('.btn-greentheme').addClass('active');
+          $('.btn-bwtheme').removeClass('active');
+          $('.btn-mcolortheme').removeClass('active');
+          $('.btn-bluetheme').removeClass('active');
+          $('.btn-goldtheme').removeClass('active');
+          break;
+        case 'default':
+        default:
+          $('.btn-mcolortheme').addClass('active');
+          $('.btn-bluetheme').removeClass('active');
+          $('.btn-goldtheme').removeClass('active');
+          $('.btn-bwtheme').removeClass('active');
+          $('.btn-greentheme').removeClass('active');
+          break;
+      }
+    }
+  }
+
+  function initialize(generalFlag) {
+    isGeneral = generalFlag || false;
+    initializeActoinHandlers();
+    uploadSettings();
+  }
+
+  return {
+    init: initialize,
+    uploadUI: uploadSettings,
+  };
+}(SettingsController, Config);

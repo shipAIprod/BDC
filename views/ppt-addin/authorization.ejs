@@ -126,15 +126,13 @@
   <script src="static/js/lib/prefixfree.min.js"></script>
   <script src="static/js/lib/fabric.min.js"></script>
   <script src="static/js/utils.js"></script>
-  <script src="static/js/SecureRequest.js"></script>
-  <script src="static/js/presentation/2.0/data/pageSettingsStore.js"></script>
   <script src="static/js/ppt-addin/ui.js"></script>
   <script src="static/js/ppt-addin/authorization.js"></script>
   <script>
-    // Office.initialize = function (reason) {
+    Office.initialize = function (reason) {
       AddinUI.init();
       Authorization.init();
-    // };
+    };
   </script>
 </body>
 

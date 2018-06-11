@@ -1,5 +1,6 @@
 var Config = function () {
   var token = localStorage.getItem('token');
+  var currentTab = 'poll';
 
   function resetPoll() {
     $.ajax({
@@ -32,6 +33,18 @@ var Config = function () {
       resetPoll();
       $('.confirmation').removeClass('confirmation--visible');
     });
+
+    $('a[aria-controls=poll]').on('click', function (e) {
+      currentTab = 'poll';
+    });
+
+    $('a[aria-controls=other]').on('click', function (e) {
+      currentTab = 'other';
+    });
+  }
+
+  function getCurrentTab() {
+      return currentTab;
   }
 
   function initialize() {
@@ -44,5 +57,6 @@ var Config = function () {
 
   return {
     init: initialize,
+    currentSetting: getCurrentTab,
   };
 }();

@@ -17,6 +17,7 @@ var SettingsController = function () {
       },
       error: function (err) {
         console.log(err);
+        cb();
       },
     });
   }

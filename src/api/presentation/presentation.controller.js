@@ -63,6 +63,7 @@ export const updatePresentationPageSettings = (req, res) => {
   const supportedWordCloudColors = ['bluetheme', 'goldtheme', 'greentheme', 'bwtheme'];
   const supportedQaTypes = ['all', 'currated'];
   const supportedPresentationStyles = ['list', 'wall', 'single'];
+  const supportedQAColors = ['default', 'blue', 'gold', 'bw', 'green'];
 
   const settings = {};
   for(let setting in req.body.settings) {
@@ -85,9 +86,9 @@ export const updatePresentationPageSettings = (req, res) => {
       supportedWordCloudColors.indexOf(req.body.settings[setting]) !== -1) {
       settings[setting] = req.body.settings[setting];
     } else if (
-        setting === 'qaType' &&
-        typeof req.body.settings[setting] === 'string' &&
-        supportedQaTypes.includes(req.body.settings[setting])
+      setting === 'qaType' &&
+      typeof req.body.settings[setting] === 'string' &&
+      supportedQaTypes.includes(req.body.settings[setting])
     ) {
       settings[setting] = req.body.settings[setting];
     } else if (
@@ -99,6 +100,12 @@ export const updatePresentationPageSettings = (req, res) => {
     } else if (
       setting === 'autostart' &&
       typeof req.body.settings[setting] === 'boolean'
+    ) {
+      settings[setting] = req.body.settings[setting];
+    } else if (
+      setting === 'qaColor' &&
+      typeof req.body.settings[setting] === 'string' &&
+      supportedQAColors.includes(req.body.settings[setting])
     ) {
       settings[setting] = req.body.settings[setting];
     }

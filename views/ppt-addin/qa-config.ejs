@@ -77,11 +77,11 @@
                   <p class="list-opts__label">Which questions to show</p>
 
                   <div class="btn-group btn-group-switch btn-group-rich-images btn-group-rich-icons">
-                    <a href="#" class="btn btn-outline active">
+                    <a href="#" class="btn btn-outline active btn-all">
                       <i class="exicon-checkcircle"></i>
                       <p>All</p>
                     </a>
-                    <a href="#" class="btn btn-outline">
+                    <a href="#" class="btn btn-outline btn-currated">
                       <i class="exicon-star"></i>
                       <p>Currated</p>
                     </a>
@@ -184,6 +184,7 @@
     var pollId = '<%- pollId %>';
   </script>
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+  <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.debug.js"></script>
   <script src="static/js/lib/bootstrap.min.js"></script>
   <script src="static/js/lib/prefixfree.min.js"></script>
   <script src="static/js/lib/core.js"></script>
@@ -191,10 +192,16 @@
   <script src="static/js/lib/checkbox.js"></script>
   <script src="static/js/ppt-addin/ui.js"></script>
   <script src="static/js/ppt-addin/common-config.js"></script>
+  <script src="static/js/ppt-addin/settings.controller.js"></script>
   <script src="static/js/ppt-addin/qa-config.js"></script>
   <script>
-    AddinUI.init();
-    Config.init();
+    SettingsController.init(pollId, function () {
+      Office.initialize = function (reason) {
+        AddinUI.init();
+        Config.init();
+        QaConfig.init();
+      };
+    });
   </script>
 </body>
 
