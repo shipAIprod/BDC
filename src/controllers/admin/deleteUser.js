@@ -1,0 +1,478 @@
+import connection from '../../modules/DDBConnection';
+
+import MediumToken from '../../models/medium_token';
+import OnAirSchedule from '../../models/on_air_schedule';
+import PasswordReset from '../../models/password_reset';
+import PaymentLog from '../../models/payment_log';
+import PollOption from '../../models/poll_option';
+import PresentationPageLink from '../../models/poll_presentation_link';
+import PollQuestion from '../../models/poll_question';
+import PollSetting from '../../models/poll_settings';
+import Poll from '../../models/poll';
+import Tour from '../../models/tour';
+import UserGroup from '../../models/user_group';
+import UserNotification from '../../models/user_notifications';
+import UserSettings from '../../models/user_settings';
+import User from '../../models/user';
+
+// import EndpointSetting from '../../models/endpoint_setting';
+// import View from '../../models/view';
+// import UserWidget from '../../models/user_widget';
+
+const userPolls = [];
+
+export const deleteFromMediumTokens = (userId, callback) => {
+  MediumToken.destroy({
+    where: {
+      userId,
+    },
+  })
+  .then((data) => {
+    console.log('Medium token has been deleted:', data);
+    callback(null);
+  })
+  .catch((err) => {
+    console.log("Couldn't delete medium token", err);
+  });
+};
+
+export const deleteFromUserTours = (userId, callback) => {
+  Tour.destroy({
+    where: {
+      userId,
+    },
+  })
+  .then((data) => {
+    console.log('User tour has been deleted:', data);
+    callback(null);
+  })
+  .catch((err) => {
+    console.log("Couldn't delete user tour", err);
+  });
+};
+
+export const deleteFromPaymentLogs = (userId, callback) => {
+  PaymentLog.destroy({
+    where: {
+      userId,
+    },
+  })
+  .then((data) => {
+    console.log('Payment logs have been deleted:', data);
+    callback(null);
+  })
+  .catch((err) => {
+    console.log("Couldn't delete user payment logs", err);
+  });
+};
+
+export const deleteFromPasswordResets = (userId, callback) => {
+  PasswordReset.destroy({
+    where: {
+      userId,
+    },
+  })
+  .then((data) => {
+    console.log('Password reset request logs have been deleted:', data);
+    callback(null);
+  })
+  .catch((err) => {
+    console.log("Couldn't delete password reset requests", err);
+  });
+};
+
+export const deleteFromOnAirSchedules = (userId, callback) => {
+  OnAirSchedule.destroy({
+    where: {
+      userId,
+    },
+  })
+  .then((data) => {
+    console.log('On-air schedules have been deleted:', data);
+    callback(null);
+  })
+  .catch((err) => {
+    console.log("Couldn't delete On-air schedules", err);
+  });
+};
+
+
+export const deleteFromNotifications = (userId, callback) => {
+  UserNotification.destroy({
+    where: {
+      userId,
+    },
+  })
+  .then((data) => {
+    console.log('User notifications have been deleted:', data);
+    callback(null);
+  })
+  .catch((err) => {
+    console.log("Couldn't delete user notifications", err);
+  });
+};
+
+export const deleteFromUserSettings = (userid, callback) => {
+  UserSettings.destroy({
+    where: {
+      userId,
+    },
+  })
+  .then((data) => {
+    console.log('User settings have been deleted:', data);
+    callback(null);
+  })
+  .catch((err) => {
+    console.log("Couldn't delete user settings", err);
+  });
+};
+
+export const deleteFromUserGroups = (userid, callback) => {
+  UserGroup.destroy({
+    where: {
+      userId,
+    },
+  })
+  .then((data) => {
+    console.log('User groups have been deleted:', data);
+    callback(null);
+  })
+  .catch((err) => {
+    console.log("Couldn't delete user groups", err);
+  });
+};
+
+export const deleteFromUser = (userId, callback) => {
+  User.destroy({
+    where: {
+      userId,
+    }
+  })
+  .then((data) => {
+    console.log('Deleted User from RDS', data);
+    callback(null);
+  })
+  .catch((err) => {
+    console.log('Error when deleting user from RDS', err);
+    callback({ status: 500, text: 'Error when deleting user from RDS, contact eng'});
+  });
+};
+
+const deleteFromPresentationPageLink = (userPolls) => {
+  for (const poll of userPolls) {
+    PresentationPageLink.destroy({
+      where: {
+        pollId: +poll,
+      },
+    })
+    .then((data) => {
+      console.log('User poll presentation links have been deleted:', data);
+    })
+    .catch((err) => {
+      console.log("Couldn't delete poll presentation links", err);
+    });
+  }
+};
+
+const deleteFromPollSettings = (userPolls) => {
+  for (const poll of userPolls) {
+    PollSetting.destroy({
+      where: {
+        pollId: +poll,
+      },
+    })
+    .then((data) => {
+      console.log('User poll settings have been deleted:', data);
+    })
+    .catch((err) => {
+      console.log("Couldn't delete poll settings", err);
+    });
+  }
+};
+
+export const deleteFromPolls = (userId, callback) => {
+  Poll.destroy({
+    where: {
+      userId,
+    }
+  })
+  .then((data) => {
+    console.log('Deleted user polls', data);
+    callback(null);
+  })
+  .catch((err) => {
+    console.log('Could not delete user polls', err);
+    callback({ status: 500, text: 'Error while deleting user polls'});
+  });
+};
+
+export const deletePollInformation = (userid, callback) => {
+  Poll.findAll({
+    where: {
+      userId,
+    },
+  })
+    .then((polls) => {
+      if (!polls) {
+        return callback(null);
+      }
+      for (const poll of polls) {
+        userPolls.push(poll.id);
+      }
+      deleteFromPresentationPageLink(userPolls);
+      deleteFromPollSettings(userPolls);
+      const pollQuestions = [];
+      for (const poll of userPolls) {
+        PollQuestion.findAll({
+          where: {
+            pollId: +poll,
+          }
+        })
+          .then((foundQuestions) => {
+            if (!foundQuestions) {
+              // delete polls
+              deleteFromPolls(userId);
+            }
+            for (const question of foundQuestions) {
+              pollQuestions.push(question.id);
+            }
+            for (let i = 0; i < pollQuestions.length; i++) {
+              PollOption.destroy({
+                where: {
+                  questionId: +pollQuestions[i],
+                }
+              })
+                .then((data) => {
+                  console.log('User poll options have been deleted:', data);
+                  PollQuestion.destroy({
+                    where: {
+                      id: +pollQuestions[i],
+                    }
+                  })
+                  .then((data) => {
+                    console.log('User poll questions have been deleted:', data);
+                  })
+                  .catch((err) => {
+                    console.log("Couldn't delete user poll questions", err);
+                  });
+                })
+                .catch((err) => {
+                  console.log("Couldn't delete user poll options", err);
+                });
+            }
+          });
+      }
+    });
+};
+
+// delete from DDB
+
+export const deleteActivePollFromDDB = (userId, callback) => {
+  const params = {
+    TableName: "active-poll-ids",
+    IndexName: "user-id",
+    ProjectionExpression: "pollId, userId",
+    KeyConditionExpression: "userId = :userId",
+    ExpressionAttributeValues: {
+      ":userId": +userId,
+    }
+  };
+
+  connection.query(params, function(err, data) {
+   if (err) {
+     console.error("Cannot get user's active poll", JSON.stringify(err, null, 2));
+     callback(null);
+   } else {
+     console.log("User's active poll:", JSON.stringify(data, null, 2));
+     deleteFromActivePollIds(data, callback);
+     deleteActiveTwitterPoll(data, callback);
+     deleteFromDDBPolls(data, callback);
+   }
+  });
+};
+
+const deleteFromActivePollIds = (data, callback) => {
+  const params = {
+    TableName: 'active-poll-ids',
+    Key: {
+        pollId: +data.Items[0]['pollId'],
+      },
+  };
+  connection.delete(params, function(err, data) {
+    if (err) {
+      console.log("Could not delete active polls:", JSON.stringify(err, null, 2));
+    } else {
+      console.log("Deleted user's active polls", JSON.stringify(data, null, 2));
+    }
+  });
+}
+
+const deleteActiveTwitterPoll = (data, callback) => {
+  const params = {
+    TableName: "active-twitter-polls",
+    IndexName: "pollId-index",
+    ProjectionExpression: "pollId, hashtag",
+    KeyConditionExpression: "pollId = :pollId",
+    ExpressionAttributeValues: {
+      ":pollId": +data.Items[0]['pollId'],
+    }
+  };
+
+  connection.query(params, function(err, data) {
+   if (err) {
+     console.error("Cannot get user's active twitter poll", JSON.stringify(err, null, 2));
+     callback(null);
+   } else {
+     console.log("User's active twitter poll hashtags:", JSON.stringify(data, null, 2));
+     for (let i = 0; i < data.Items.length; i++) {
+       const params = {
+         TableName: 'active-twitter-polls',
+         Key: {
+             hashtag: data.Items[i]['hashtag'],
+           },
+       }
+       connection.delete(params, function(err, data) {
+         if (err) {
+           console.log("Could not delete active twitter poll hashtag:", JSON.stringify(err, null, 2));
+         } else {
+           console.log("Deleted user's active twitter poll hashtags", JSON.stringify(data, null, 2));
+         }
+       });
+     }
+   }
+  });
+};
+
+const deleteFromDDBPolls = (data, callback) => {
+  const params = {
+    TableName: 'poll',
+    Key: {
+      pollId: +data.Items[0]['pollId'],
+    },
+  };
+
+  connection.delete(params, function(err, data) {
+    if (err) {
+      console.error("Cannot delete user's active poll", JSON.stringify(err, null, 2));
+    } else {
+      console.log("Deleted user's active poll:", JSON.stringify(data, null, 2));
+    }
+  });
+};
+
+export const findAndDeleteFromFeedback = (userId, callback) => {
+  const feedbackIds = [];
+  const params = {
+    TableName: 'feedback',
+    IndexName: 'userId-starredTimeStamp-index',
+    ProjectionExpression: "feedbackId, userId",
+  };
+
+  connection.scan(params, function(err, data) {
+   if (err) {
+     console.error("Cannot get user's feedback", JSON.stringify(err, null, 2));
+   } else {
+     console.log("User feedback:", JSON.stringify(data, null, 2));
+     for (let i = 0; i < data.Items.length; i++) {
+       if (data.Items[i]['userId'] === userId) {
+         feedbackIds.push(data.Items[i]['feedbackId']);
+       }
+     }
+     deleteUserFeedback(feedbackIds, callback);
+   }
+  });
+};
+
+const deleteUserFeedback = (feedbackIds, callback) => {
+  for (let i = 0; i < feedbackIds.length; i++) {
+    const params = {
+      TableName: 'feedback',
+      Key: {
+        feedbackId: +feedbackIds[i],
+      }
+    };
+    connection.delete(params, function(err, data) {
+      if (err) {
+        console.log("Could not delete user's feedback", JSON.stringify(err, null, 2));
+      } else {
+        console.log("Deleted user's feedback", JSON.stringify(data, null, 2));
+        callback(null);
+      }
+    });
+  }
+};
+
+export const deleteFromAnalyticsOptionSource = () => {
+  for (let i = 0; i < userPolls.length; i++) {
+    const params = {
+      TableName: 'analytics-option-source',
+      Key: {
+        pollId: +userPolls[i],
+      }
+    };
+    connection.delete(params, function(err, data) {
+      if (err) {
+        console.log("Could not delete user's polls from analytics", JSON.stringify(err, null, 2));
+      } else {
+        console.log("Deleted user's polls from analytics", JSON.stringify(data, null, 2));
+        callback(null);
+      }
+    });
+  }
+};
+
+export const deleteFromAnalyticsOptionSource = () => {
+  for (let i = 0; i < userPolls.length; i++) {
+    const params = {
+      TableName: 'analytics-option-source',
+      Key: {
+        pollId: +userPolls[i],
+      }
+    };
+    connection.delete(params, function(err, data) {
+      if (err) {
+        console.log("Could not delete user's polls from analytics", JSON.stringify(err, null, 2));
+      } else {
+        console.log("Deleted user's polls from analytics", JSON.stringify(data, null, 2));
+        callback(null);
+      }
+    });
+  }
+};
+
+export const deleteFromWebPolls = () => {
+  for (let i = 0; i < userPolls.length; i++) {
+    const params = {
+      TableName: 'web-polls',
+      Key: {
+        pollId: +userPolls[i],
+      }
+    };
+    connection.delete(params, function(err, data) {
+      if (err) {
+        console.log("Could not delete user's polls from web polls", JSON.stringify(err, null, 2));
+      } else {
+        console.log("Deleted user's polls from web polls", JSON.stringify(data, null, 2));
+        callback(null);
+      }
+    });
+  }
+};
+
+export const deleteFromUserInfo = (userId, callback) => {
+  var params = {
+    TableName: 'user-info',
+    Key: {
+      userId: +userId,
+    },
+  };
+
+  connection.delete(params, function(err, data) {
+    if (err) {
+      console.log("Could not delete user", JSON.stringify(err, null, 2));
+    } else {
+      console.log("Deleted user from DDB", JSON.stringify(data, null, 2));
+      callback(null);
+    }
+  });
+};

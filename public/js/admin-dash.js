@@ -8,10 +8,7 @@ $(".find-user .submit").on('click', function(ev) {
     timeout: true
   });
   const email = $(".find-user .email").val().trim().toLowerCase();
-  if (!token) {
-    window.location.href = redirectPath;
-    return;
-  }
+  hasToken();
   if (!email) {
     UiNotification.new("Please enter an email to search", {
       type: "error",
@@ -24,10 +21,7 @@ $(".find-user .submit").on('click', function(ev) {
 
 $(".update").on('click', function(ev) {
   ev.preventDefault();
-  if (!token) {
-    window.location.href = redirectPath;
-    return;
-  }
+  hasToken();
   UiNotification.new("Updating user data", {
     type: "warning",
     timeout: true
@@ -54,12 +48,8 @@ $(".update").on('click', function(ev) {
 
 $(".delete-user").on('click', function(ev) {
   ev.preventDefault();
-  if (!token) {
-    window.location.href = redirectPath;
-    return;
-  }
-
-  const result = confirm("Pressing \"OK\" will delete the selected user. Click \"Cancel\" to close the dialog without deleting.");
+  hasToken();
+  const result = confirm("Pressing 'OK' will delete the selected user. Click 'Cancel' to close the dialog without deleting.");
   if (result) {
     UiNotification.new("Deleting user account...", {
       type: "warning",
@@ -70,6 +60,13 @@ $(".delete-user").on('click', function(ev) {
     console.log("Not deleting user.");
   }
 });
+
+const hasToken = function () {
+  if (!token) {
+    window.location.href = redirectPath;
+    return;
+  }
+};
 
 var collectNewData = function() {
   var newTemplates = $('.checkbox input:checked').map(function() {
@@ -162,7 +159,7 @@ const deleteUser = function(userId) {
       if (err.status === 401) {
         window.location.href = redirectPath;
       } else {
-        UiNotification.new("Could not delete user.", {
+        UiNotification.new("Unable to delete user, contact eng", {
           type: "error",
           timeout: true
         });
