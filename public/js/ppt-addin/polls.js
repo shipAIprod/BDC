@@ -5,13 +5,11 @@ var Poll = function () {
   var containerClass = '.polls__list .polls';
   var currentPollId = null;
 
-  function renderPoll(pollInfo) { // TODO: add+ button
+  function renderPoll(pollInfo) {
     var $poll = $('.template .poll').clone();
     var icon = getIconByType(pollInfo.type);
     var id = pollInfo.id;
     var type = pollInfo.type;
-
-    var createPoll = '/poll/create'; // check
 
     $poll.find('.poll__picto').prop('src', icon.url);
     $poll.find('.poll__picto').prop('alt', icon.type);
@@ -26,6 +24,10 @@ var Poll = function () {
       e.preventDefault();
       var url = (type === 'poll' ? urls.pollConfig : urls.qaConfig) + '?pollId=' + id;
       location.href = url;
+    });
+    $poll.find('.btn-add').on('click', function (e) {
+      e.preventDefault();
+      location.href = urls.presentation + '?id=' + id;
     });
 
     $(containerClass).append($poll);

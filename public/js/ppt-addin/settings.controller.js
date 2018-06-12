@@ -1,4 +1,4 @@
-var SettingsController = function () {
+var SettingsController = function (urls) {
   var settings = {};
   var pollId = '';
   var token = null;
@@ -42,9 +42,30 @@ var SettingsController = function () {
     });
   }
 
+  function uploadFile(url, data, done) {
+    var form = new FormData();
+    form.append('filename', data);
+
+    $.ajax({
+      url: url,
+      data: form,
+      headers: { Authorization: 'Bearer ' + token },
+      processData: false,
+      contentType: false,
+      type: 'POST',
+      success: function (data) {
+        done(null, data);
+      },
+      error: function (err) {
+        done(err, null);
+      },
+    });
+  }
+
   return {
     init: initialize,
     get: getSetting,
     set: setSetting,
+    uploadLogo: uploadFile,
   };
-}();
+}(urls);

@@ -21,6 +21,7 @@ const generalConfig = (req, res) => {
       pollsList: `${basePath}api/v1/poll/list`,
       pageSettings: `${basePath}presentation/poll/page/settings`,
       authorizationPage: `${basePath}api/v1/ppt/authorization`,
+      upload: `${basePath}api/v1/poll/uploadToServer`,
     }),
   });
 };
@@ -36,6 +37,7 @@ const qaConfig = (req, res) => {
       pollsList: `${basePath}api/v1/poll/list`,
       pageSettings: `${basePath}presentation/poll/page/settings`,
       authorizationPage: `${basePath}api/v1/ppt/authorization`,
+      presentation: `${basePath}presentation/poll`,
     }),
   });
 };
@@ -51,6 +53,7 @@ const pollConfig = (req, res) => {
       pollsList: `${basePath}api/v1/poll/list`,
       pageSettings: `${basePath}presentation/poll/page/settings`,
       authorizationPage: `${basePath}api/v1/ppt/authorization`,
+      presentation: `${basePath}presentation/poll`,
     }),
   });
 };
@@ -68,6 +71,7 @@ const polls = (req, res) => {
       wordcloundIcon: `${basePath}static/img/icon-polltype-wordcloud.png`,
       qaIcon: `${basePath}static/img/icon-polltype-qa.png`,
       pollIcon: `${basePath}static/img/icon-polltype-poll.png`,
+      presentation: `${basePath}presentation/poll`,
     }),
   });
 };

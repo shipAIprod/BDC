@@ -20,6 +20,14 @@ var GeneralConfig = function (SettingsController, QaConfig, PollConfig, Config) 
     $('input[name=check-instructions]').on('click', function (e) {
       SettingsController.set('showInstructions', e.target.checked);
     });
+
+    $('.logo-upload').on('change', function (e) {
+      if(!e.target.files.length) return;
+      SettingsController.uploadLogo(urls.upload, e.target.files[0], function (err, data) {
+        console.log(err);
+        console.log(data);
+      });
+    });
   }
 
   function uploadSettings() {

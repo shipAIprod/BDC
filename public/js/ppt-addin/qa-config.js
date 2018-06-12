@@ -2,6 +2,11 @@ var QaConfig = function(SettingsController, Config) {
   var isGeneral = false;
 
   function initializeActoinHandlers() {
+    $('.btn-add').on('click', function (e) {
+      e.preventDefault();
+      location.href = urls.presentation + '?id=' + pollId;
+    });
+
     $('input[name=check-dark]').on('click', function (e) {
       SettingsController.set('darkMode', e.target.checked);
     });
