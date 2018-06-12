@@ -1,8 +1,9 @@
-var FeedbackUI = (function($, PollS, SettingsS, WordCloudV) {
+var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCloudV, SingleFeedbackView, MultiFeedbackView) {
   'use strict';
 
   var activeView = '';
   var newPoll = false;
+  var singleFeedbackViewNotify = debounce(_singleFeedbackViewNotify, 10000, true);
 
   function initialize() {
     setupListeners();
@@ -18,28 +19,65 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV) {
     ]);
   }
 
+  function switchQAView(view, init) {
+    if(!view && init) {
+      view = 'wall';
+    }
+    $('.presentation__qa .qa-view').addClass('hide');
+    $('.presentation__qa' + view).removeClass('hide');
+    $('.' + activeView + '-control .btn-group:not(.feedback-type) .btn').removeClass('active');
+    $('.' + activeView + '-control .btn-group:not(.feedback-type) .btn-' + view).addClass('active');
+    !init && SettingsS.set(activeView + 'Type', view);
+    if(view === 'wall') {
+      MultiFeedbackView.refresh();
+    } else if(view === 'single') {
+      SingleFeedbackView.refresh();
+    } else if(view === 'list') {
+      // TODO
+    }
+  }
+
+  function switchQAFeedbackType(feedbackType, init) {
+    if(!feedbackType && init) {
+      feedbackType = 'all';
+    }
+    $('.' + activeView + '-control .feedback-type .btn').removeClass('active');
+    $('.' + activeView + '-control .feedback-type .' + feedbackType).addClass('active');
+    !init && SettingsS.set('qaFeedbackType', feedbackType);
+  }
+
   function tearDown() {
-    WordCloudV.clear();
+    if(['poll', 'qa'].indexOf(PollS.type()) !== -1) {
+      WordCloudV.clear();
+    }
+    if(['poll', 'wordCloud'].indexOf(PollS.type()) !== -1) {
+      SingleFeedbackView.clear();
+      MultiFeedbackView.clear();
+    }
   }
 
   function initUI() {
     if(activeView === 'qa') {
-      // TODO
-    } else if(activeView === 'wordCloud') {
-      switchColor(SettingsS.get('wordCloudTheme'), true);
+      switchQAView(SettingsS.get(activeView + 'Type'), true);
+      switchQAFeedbackType(SettingsS.get(activeView + 'FeedbackType'), true);
     }
+    switchColor(SettingsS.get(activeView + 'Theme'), true);
   }
 
   function switchColor(newColorTheme, init) {
     newColorTheme = newColorTheme || false;
     $('body').removeClass('greentheme bwtheme goldtheme bluetheme');
-    $('.wordCloud-control .list-colordots a').removeClass('active');
-    !init && SettingsS.set('wordCloudTheme', newColorTheme);
+    $('.' + activeView + '-control .list-colordots a').removeClass('active');
+    !init && SettingsS.set(activeView + 'Theme', newColorTheme);
     if(newColorTheme) {
       $('body').addClass(newColorTheme);
-      $('.wordCloud-control .list-colordots .btn-' + newColorTheme).addClass('active');
+      $('.' + activeView + '-control .list-colordots .btn-' + newColorTheme).addClass('active');
     } else {
-      $('.wordCloud-control .list-colordots .btn-mcolortheme').addClass('active');
+      if(activeView === 'wordCloud') {
+        $('.' + activeView + '-control .list-colordots .btn-mcolortheme').addClass('active');
+      } else if(activeView === 'qa') {
+        $('.' + activeView + '-control .list-colordots .btn-bluetheme').addClass('active');
+      }
     }
   }
 
@@ -47,20 +85,49 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV) {
     newPoll = true;
   }
 
-  function onPollFeedback() {
+  function initQAView(init) {
+    var feedbackType = SettingsS.get('qaFeedbackType') || 'all';
+    var initView = newPoll || init;
+    var feedback = initView ? PollS.feedback(feedbackType, true) : PollS.feedbackDiff(feedbackType);
+    var qaView = SettingsS.get(activeView + 'Type') || 'wall';
+    console.log('initQAView', feedbackType, qaView, initView);
+    if(qaView === 'wall') {
+      MultiFeedbackView.add(feedback, initView);
+    } else if(qaView === 'single') {
+      SingleFeedbackView.add(feedback, initView);
+      if(!newPoll && !init) {
+        singleFeedbackViewNotify();
+      }
+    } else if(qaView === 'list') {
+      // TODO
+    }
+  }
+
+  function _singleFeedbackViewNotify() {
+    uiNotification.new("New feedback awaits!", {
+      type: "success",
+      timeout: true
+    });
+  }
+
+  function initWordCloudView() {
+    $('.presentationchart--wordcloud').show();
+    WordCloudV.init(newPoll ? PollS.feedback() : PollS.feedbackDiff(), {
+      width: $(window).height(),
+      height: $(window).width(),
+      reset: newPoll
+    });
+  }
+
+  function onPollFeedback(event, init) {
     activeView = PollS.type();
     initUI();
     if(activeView === 'qa') {
-      // TODO
+      initQAView(init);
     } else if(activeView === 'wordCloud') {
-      $('.presentationchart--wordcloud').show();
-      WordCloudV.init(newPoll ? PollS.feedback() : PollS.lastReceivedFeedback(), {
-        width: $(window).height(),
-        height: $(window).width(),
-        reset: newPoll
-      });
-      newPoll = false;
+      initWordCloudView();
     }
+    newPoll = false;
   }
 
   function setupListeners() {
@@ -89,12 +156,37 @@ var FeedbackUI = (function($, PollS, SettingsS, WordCloudV) {
       switchColor('bwtheme');
     });
 
-    $(window).resize(onPollFeedback);
+    $('.btn-single').on('click', function(e) {
+      e.preventDefault();
+      switchQAView('single');
+      initQAView(true);
+    });
+
+    $('.btn-wall').on('click', function(e) {
+      e.preventDefault();
+      switchQAView('wall');
+      initQAView(true);
+    });
+
+    $('.all').on('click', function(e) {
+      e.preventDefault();
+      switchQAFeedbackType('all');
+      initQAView(true);
+    });
+
+    $('.starred').on('click', function(e) {
+      e.preventDefault();
+      switchQAFeedbackType('starred');
+      initQAView(true);
+    });
+
+    $(window).resize(function() {
+      onPollFeedback(null, true);
+    });
   }
 
   return {
     init: initialize,
     clear: tearDown,
-    initUI: initUI
   };
-})(jQuery, PollStore, PageSettingsStore, WordCloudView);
+})(jQuery, debounce, UiNotification, PollStore, PageSettingsStore, WordCloudView, SingleFeedbackView, MultiFeedbackView);

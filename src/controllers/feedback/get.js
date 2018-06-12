@@ -107,9 +107,9 @@ export function list({pollId, userId}, callback, properties = {}, refDateTime = 
   }
 
   if (order && order === 'oldest') {
-    params.KeyConditionExpression += "< :dTime";
+    params.KeyConditionExpression += " < :dTime";
   } else {
-    params.KeyConditionExpression += "> :dTime";
+    params.KeyConditionExpression += " > :dTime";
   }
 
   connection.query(params, function(err, data) {

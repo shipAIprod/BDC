@@ -1,3 +1,4 @@
+import connection from '../../modules/DDBConnection';
 import { UniqueConstraintError } from 'sequelize/lib/errors';
 import User from './user.model';
 import Poll from '../../models/poll';
@@ -6,6 +7,7 @@ import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
 import UserWidget from '../../models/user_widget';
 import UserSettings from '../../models/user_settings';
+import EndpointSetting from '../../models/endpoint_setting';
 import Widget from '../../models/widget';
 import Asset from '../../models/asset';
 import GroupAsset from '../../models/group_asset';
@@ -37,19 +39,20 @@ export function me(req, res) {
 
 export function userInfo(userId, cb, slim = true) {
   User.findOne({
-      where: {
-        id: userId,
-      },
-      include: [
-        Plan,
-        Group
-      ],
-    })
+    where: {
+      id: userId,
+    },
+    include: [
+      Plan,
+      Group,
+      EndpointSetting,
+    ],
+  })
     .then((user) => {
-      if(user) {
+      if (user) {
         UserHelper.censorUserData(user.dataValues, true);
         user.dataValues.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
-        if(slim) {
+        if (slim) {
           user = user.dataValues;
         }
       }
@@ -126,11 +129,11 @@ export function create(req, res, next) {
 export function getUserTour(req, res) {
   UserTour.findOne({
     where: {
-      userId: req.user.id
-    }
+      userId: req.user.id,
+    },
   })
   .then((tour) => {
-    res[tour ? 'json' : 'status'](tour ? tour : 404).end();
+    res[tour ? 'json' : 'status'](tour || 404).end();
   })
   .catch((err) => {
     res.status(500).end();
@@ -138,12 +141,12 @@ export function getUserTour(req, res) {
 }
 
 export function saveUserTour(req, res) {
-  if(typeof req.body.tour !== 'string' ||
+  if (typeof req.body.tour !== 'string' ||
      req.body.tour.length > 300) return res.status(400).end();
 
   try {
     const tourData = JSON.parse(req.body.tour);
-  } catch(e) {
+  } catch (e) {
     console.log('Failed to save tour data: Corrupted JSON');
     return res.status(400).end();
   }
@@ -162,39 +165,68 @@ export function saveUserTour(req, res) {
 }
 
 export function getUserTemplates(req, res) {
-  return UserTemplate.findAll({
-      where: {
-        userId: req.user.id,
+  UserTemplate.findAll({
+    where: {
+      userId: req.user.id,
+    },
+  })
+  .then((templates) => {
+    const templateIds = [];
+    const pollTypeToTemplateType = {
+      poll: {
+        type: 'play',
       },
-    })
-    .then((templates) => {
-      const templateIds = [];
-
-      for (const template of templates) {
-        templateIds.push(template.templateId);
+      qa: {
+        type: 'feedback',
+        class: 'qa',
+      },
+      wordCloud: {
+        type: 'feedback',
+        class: 'wordCloud',
+      },
+    };
+    const templateCriteria = {
+      templateId: {
+        $in: [],
+      },
+      type: 'play',
+    };
+    if (req.query.type && pollTypeToTemplateType[req.query.type]) {
+      if (pollTypeToTemplateType[req.query.type].type) {
+        templateCriteria.type = pollTypeToTemplateType[req.query.type].type;
       }
-      Template.findAll({
-          where: {
-            templateId: {
-              $in: templateIds,
-            },
-            type: 'play',
-          },
-        })
-        .then((templatesData) => {
-          let count = 0;
-          for (const templateData of templatesData) {
-            Asset.findOne({ where: { id: templateData.assetId } })
-              .then((asset) => {
-                templateData.dataValues.image = asset.uri;
-                if (count === templatesData.length - 1) {
-                  res.status(200).json(templatesData);
-                }
-                count++;
-              });
+      if (pollTypeToTemplateType[req.query.type].class) {
+        templateCriteria.class = pollTypeToTemplateType[req.query.type].class;
+      }
+    }
+    for (const template of templates) {
+      templateIds.push(template.templateId);
+    }
+    templateCriteria.templateId.$in = templateIds;
+    Template.findAll({
+      where: templateCriteria,
+    })
+    .then((templatesData) => {
+      if (!templatesData || !templatesData.length) {
+        return res.status(404).end();
+      }
+      let count = 0;
+      for (const templateData of templatesData) {
+        Asset.findOne({ where: { id: templateData.assetId } })
+        .then((asset) => {
+          templateData.dataValues.image = asset.uri;
+          if (count === templatesData.length - 1) {
+            res.status(200).json(templatesData);
           }
+          count++;
         });
+      }
     });
+  })
+  .catch((err) => {
+    console.log('Failed to get user templates:', err);
+    res.status(400).end();
+  });
 }
 
 export function getUserWidgetBackgrounds(req, res) {
@@ -216,36 +248,36 @@ export function getUserWidgetBackgrounds(req, res) {
 
 function getGroupBackgrounds(userId, cb) {
   Asset.findAll({
-      where: {
-        type: 'background',
-      },
+    where: {
+      type: 'background',
+    },
+    include: [{
+      model: GroupAsset,
       include: [{
-        model: GroupAsset,
+        model: Group,
         include: [{
-          model: Group,
-          include: [{
-            model: UserGroup,
-            where: {
-              userId,
-            },
-          }],
+          model: UserGroup,
+          where: {
+            userId,
+          },
         }],
       }],
-    })
+    }],
+  })
     .then(cb);
 }
 
 export function isUserTemplate(userId, templateId, cb) {
   UserTemplate.findOne({
-      where: {
-        userId,
-        templateId,
-      },
-      include: {
-        model: Template,
-        attributes: ['title'],
-      },
-    })
+    where: {
+      userId,
+      templateId,
+    },
+    include: {
+      model: Template,
+      attributes: ['title'],
+    },
+  })
     .then((data) => {
       if (!data || !data.templates ||
         !data.templates.length || !data.templates[0].title) {
@@ -312,7 +344,7 @@ export function isFreeAccount(req, res) {
 export function getUserByAccountName(accountName, cb) {
   User.findOne({ where: { accountName } })
     .then((user) => {
-      if(user) {
+      if (user) {
         user = user.dataValues;
         user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
       }
@@ -326,18 +358,18 @@ export const getUserByPollId = (pollId, cb, getUserId = false) => {
   getUserId && attributes.push('userId');
   Poll.findOne({
     where: {
-      id: pollId
-    }
+      id: pollId,
+    },
   })
   .then((poll) => {
     User.findOne({
       where: {
-        userId: poll.userId
+        userId: poll.userId,
       },
-      attributes
+      attributes,
     })
     .then((user) => {
-      if(user) {
+      if (user) {
         user = user.dataValues;
         user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
       }
@@ -353,12 +385,12 @@ export const getUserByPollId = (pollId, cb, getUserId = false) => {
 export const getBasicUserInfoByUserId = (userId, cb) => {
   User.findOne({
     where: {
-      userId
+      userId,
     },
-    attributes: ['accountName', 'phoneNumber', 'countryCode', 'logo']
+    attributes: ['accountName', 'phoneNumber', 'countryCode', 'logo'],
   })
   .then((user) => {
-    if(user) {
+    if (user) {
       user = user.dataValues;
       user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
     }
@@ -369,11 +401,11 @@ export const getBasicUserInfoByUserId = (userId, cb) => {
 
 export const setUserLogo = (logo, userId, cb) => {
   User.update({
-    logo
+    logo,
   }, {
     where: {
-      userId
-    }
+      userId,
+    },
   })
   .then((response) => {
     cb(null);
@@ -431,13 +463,23 @@ export const changeAccountEmail = async (req, res) => {
   }
 
   user = await User.findById(userId);
-  if (user) {
-    const updateResult = await User.update(
-      { email },
-      { where: { userId } },
-    );
-    res.json(updateResult);
-  } else {
-    res.status(404).json({ err: 'User not found' });
-  }
+  if (!user) return res.status(404).json({ err: 'User not found' });
+  let updateUser = await User.update(
+    { email },
+    { where: { userId } },
+  );
+  if(!updateUser) return res.json(updateUser);
+
+  updateUser = await connection.update({
+    TableName: 'user-info',
+    Key: {
+      userId: +userId,
+    },
+    UpdateExpression: 'set email = :email',
+    ExpressionAttributeValues: {
+      ':email': email,
+    },
+    ReturnValues: 'ALL_NEW',
+  }).promise();
+  res.json(updateUser);
 };

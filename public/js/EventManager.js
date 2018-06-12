@@ -36,16 +36,15 @@ EventManager.prototype._watchConnection = function() {
   });
 
   this.client.on('error', function(error) {
-    if(error.type && error.type === 'TransportError' && errorCallback) {
-      errorCallback(error);
+    if(error.type && error.type === 'TransportError' && self.errorCallback) {
+      self.errorCallback(error);
     }
   });
 };
 
 EventManager.prototype.on = function(type, cb) {
-  if(type === 'error' &&
-     typeof cb === 'function') {
-    errorCallback = cb;
+  if(type === 'error' && typeof cb === 'function') {
+    this.errorCallback = cb;
   }
 };
 

@@ -1,36 +1,56 @@
 import connection from '../../modules/DDBConnection';
 import * as updateFeedback from '../../controllers/feedback/update';
+import clients from '../event/clients';
 
-export function stateChange(req, res) {
-  if (!req.body.id || !req.body.id.length ||
-      !req.body.state || !req.body.state.length ||
-    ['archived', 'unread', 'starred'].indexOf(req.body.state) === -1) {
-    return res.status(400).json('Invalid data');
-  }
-
-  updateFeedback.state(req.user.id, req.body.id, req.body.state, (err, result) => {
-    if (err || !result) {
-      return res.status(400).json('feedback is not updated');
-    }
-    res.json(true);
+function updateUsers({pollId, feedbackId, oldState, newState}) {
+  clients.broadcast('/poll', pollId, 'feedback', {
+    delta: true,
+    set: [
+      {
+        action: 'move',
+        feedbackId,
+        oldState,
+        newState,
+      },
+    ],
   });
 }
 
-export function remove(req, res) {
-  if (!req.params.id || !req.params.id.length) {
-    return res.status(400).json('Invalid id');
+export function stateChange(req, res) {
+  const { id: feedbackId, oldState, newState, pollId } = req.body;
+  if (!feedbackId || !oldState || !newState || !pollId ||
+    ['archived', 'unread', 'starred'].indexOf(oldState) === -1 ||
+    ['archived', 'unread', 'starred', 'removed'].indexOf(newState) === -1) {
+    return res.status(400).json('Invalid data');
   }
-  const params = {
-    TableName: "feedback",
-    Key: {
-      "feedbackId": req.params.id
+  const onFeedbackUpdated = function(err) {
+    if (err) {
+      console.log('Feedback stateChange failed:', err);
+      return res.status(400).json('Failed to update feedback');
     }
+    updateUsers({
+      pollId,
+      feedbackId,
+      oldState,
+      newState,
+    });
+    res.json(true);
   };
 
-  connection.delete(params, function(err, data) {
-    if (err) {
-      return res.status(400).json(err);
-    }
-    res.json(true);
-  });
+  if (newState === 'removed') {
+    remove(feedbackId, onFeedbackUpdated);
+  } else {
+    updateFeedback.state(req.user.id, feedbackId, newState, onFeedbackUpdated);
+  }
+}
+
+function remove(feedbackId, cb) {
+  const params = {
+    TableName: 'feedback',
+    Key: {
+      feedbackId,
+    },
+  };
+
+  connection.delete(params, cb);
 }

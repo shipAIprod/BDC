@@ -49,7 +49,7 @@ function addGeneralLimits (items) {
           ExpressionAttributeValues: {
             ":limit": -1
           },
-          ReturnValues: "UPDATED_NEW"
+          ReturnValues: "ALL_NEW"
         };
 
         console.log(params);

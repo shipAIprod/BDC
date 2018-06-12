@@ -2,20 +2,12 @@ import Sequelize from 'sequelize';
 import active from '../poll/active';
 import getPoll from '../../controllers/poll/getPoll';
 import stopPoll from '../../controllers/poll/stop';
+import * as settings from '../../controllers/presentation/settings';
 import * as UserController from '../users/users.controller';
 import PresentationPageLink from '../../models/poll_presentation_link';
 import { getLinkInfo, upsertPresentationPageLink } from '../../controllers/poll/presentation';
 import hashGen from 'hash.js';
 import model from '../../controllers/model/template';
-import * as feedback from '../../controllers/feedback/get';
-import Redis from 'redis';
-
-const cache = Redis.createClient({
-  host: process.env.CACHE_URL || '127.0.0.1',
-  port: process.env.CACHE_PORT || 6379
-});
-
-const fifteenDaysInSeconds = 60*60*24*15;
 
 export const getPresentationPage = (req, res) => {
   if (!req.query.id && !req.query.eId) {
@@ -45,9 +37,9 @@ export const getPresentationPageSettings = (req, res) => {
   if(!req.pollId) {
     return res.status(400).end();
   }
-  cache.get(`presentationPageSettings_${req.pollId}`, function(err, data) {
-    if(err || !data) {
-      return res.status(404).end();
+  settings.get(req.pollId, (err, data) => {
+    if(err) {
+      return res.status(400).end();
     }
     res.json(data);
   });
@@ -57,61 +49,14 @@ export const updatePresentationPageSettings = (req, res) => {
   if(!req.body.settings || !req.pollId) {
     return res.status(400).end();
   }
-//   req.body.settings = JSON.parse(req.body.settings);
-  const supportedChartColors = ['default', 'blue', 'gold', 'bw'];
-  const supportedChartTypes = ['bar', 'column', 'pie'];
-  const supportedWordCloudColors = ['bluetheme', 'goldtheme', 'greentheme', 'bwtheme'];
-  const supportedQaTypes = ['all', 'currated'];
-  const supportedPresentationStyles = ['list', 'wall', 'single'];
-  const supportedQAColors = ['default', 'blue', 'gold', 'bw', 'green'];
 
-  const settings = {};
-  for(let setting in req.body.settings) {
-    if(setting === 'darkMode' &&
-       typeof req.body.settings[setting] === 'boolean') {
-      settings[setting] = req.body.settings[setting];
-    } else if(setting === 'chartColor' &&
-      typeof req.body.settings[setting] === 'string' &&
-      supportedChartColors.indexOf(req.body.settings[setting]) !== -1) {
-      settings[setting] = req.body.settings[setting];
-    } else if(setting === 'chartType' &&
-      typeof req.body.settings[setting] === 'string' &&
-      supportedChartTypes.indexOf(req.body.settings[setting]) !== -1) {
-      settings[setting] = req.body.settings[setting];
-    } else if(setting === 'showInstructions' &&
-       typeof req.body.settings[setting] === 'boolean') {
-      settings[setting] = req.body.settings[setting];
-    } else if(setting === 'wordCloudTheme' &&
-      typeof req.body.settings[setting] === 'string' &&
-      supportedWordCloudColors.indexOf(req.body.settings[setting]) !== -1) {
-      settings[setting] = req.body.settings[setting];
-    } else if (
-      setting === 'qaType' &&
-      typeof req.body.settings[setting] === 'string' &&
-      supportedQaTypes.includes(req.body.settings[setting])
-    ) {
-      settings[setting] = req.body.settings[setting];
-    } else if (
-      setting === 'presentationStyle' &&
-      typeof req.body.settings[setting] === 'string' &&
-      supportedPresentationStyles.includes(req.body.settings[setting])
-    ) {
-      settings[setting] = req.body.settings[setting];
-    } else if (
-      setting === 'autostart' &&
-      typeof req.body.settings[setting] === 'boolean'
-    ) {
-      settings[setting] = req.body.settings[setting];
-    } else if (
-      setting === 'qaColor' &&
-      typeof req.body.settings[setting] === 'string' &&
-      supportedQAColors.includes(req.body.settings[setting])
-    ) {
-      settings[setting] = req.body.settings[setting];
-    }
+  try {
+    req.body.settings = JSON.parse(req.body.settings);
+  } catch(e) {
+    console.log('updatePresentationPageSettings: Corrupted settings JSON');
+    return res.status(400).end();
   }
-
-  cache.setex('presentationPageSettings_' + req.pollId, fifteenDaysInSeconds, JSON.stringify(settings));
+  settings.save(req.pollId, req.body.settings);
   res.status(200).end();
 };
 
@@ -135,7 +80,7 @@ const getPresentationPageModel = (initPollId, options = {}) => {
   Object.assign(viewModel, {
     options: JSON.stringify(options),
     initPollId,
-    presentationPageURLs: JSON.stringify({
+    templateLinks: JSON.stringify({
       pollResults: `${viewModel.basePath}api/v1/poll/vote/percentages`,
       nextPoll: `${viewModel.basePath}presentation/poll/next`,
       previousPoll: `${viewModel.basePath}presentation/poll/prev`,
@@ -327,29 +272,6 @@ export const getPreviousPollId = (req, res) => {
       prevPollId
     });
   }, false);
-};
-
-export const getFeedback = (req, res) => {
-  const states = ['all', 'unread', 'starred', 'archived'];
-  if(!req.pollId ||
-     !req.query.state ||
-     states.indexOf(req.query.state) === -1) {
-    return res.status(400).end();
-  }
-
-  const selector = {};
-  const refDateTime = req.query.refDateTime || 0;
-  if(req.query.state !== 'all') {
-    selector.selected = req.query.state;
-  }
-
-  feedback.list({pollId: req.pollId}, (err, data) => {
-    if (err) {
-      console.error('Failed to get feedback list', err);
-      return res.status(500).end();
-    }
-    res.json(data);
-  }, selector, refDateTime, 'latest');
 };
 
 export const savePresentationPageLink = (req, res) => {

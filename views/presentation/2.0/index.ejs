@@ -13,7 +13,10 @@
   <link rel="stylesheet" href="static/css/bootstrap.min.css">
   <link rel="stylesheet" href="static/css/checkbox.css">
   <link rel="stylesheet" href="static/css/noty.css">
-  <link rel="stylesheet" href="static/css/presentation/2.0/main.css?v=3">
+  <link rel="stylesheet" href="static/css/owl.carousel.min.css">
+  <link rel="stylesheet" href="static/css/owl.theme.default.min.css">
+  <link rel="stylesheet" href="static/css/style-landing-new.css<%- versionSuffix %>">
+  <link rel="stylesheet" href="static/css/presentation/2.0/override.css<%- versionSuffix %>">
 </head>
 
 <body class="presentationmode introvisible">
@@ -51,6 +54,16 @@
           </ul>
         </div>
       </div>
+
+      <div class="presentation__qa scrollbar">
+        <div class="presentation__qawall qa-view">
+          <div class="list-questions"></div>
+        </div>
+        <div class="presentation__qasingle qa-view">
+          <div class="list-questions-single owl-carousel"></div>
+        </div>
+      </div>
+
       <!-- Notification -->
       <div class="alert alert-warning alert-inactive" role="alert">
         The poll is inactive, please Start to start presenting
@@ -81,6 +94,13 @@
       </li>
     </ul>
     <img class="user-logo" src="">
+
+    <div class="question">
+      <div class="question__content">
+          <p class="question__q"></p>
+          <p class="question__timestamp"></p>
+      </div>
+    </div>
   </div>
   <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
   <script src="//code.highcharts.com/highcharts.js"></script>
@@ -93,10 +113,14 @@
   <script src="static/js/lib/checkbox.js"></script>
   <script src="static/js/lib/clipboard.min.js"></script>
   <script src="static/js/lib/noty.min.js"></script>
-  <script src="static/js/utils.js?v=3"></script>
-  <script src="static/js/EventManager.js?v=4"></script>
-  <script src="static/js/TokenManager.js"></script>
-  <script src="static/js/SecureRequest.js"></script>
+  <script src="static/js/lib/owl.carousel.min.js"></script>
+  <script src="static/js/lib/packery.pkgd.min.js"></script>
+  <script src="static/js/lib/jquery.fittext.js"></script>
+  <script src="static/js/utils.js<%- versionSuffix %>"></script>
+  <script src="static/js/EventManager.js<%- versionSuffix %>"></script>
+  <script src="static/js/TokenManager.js<%- versionSuffix %>"></script>
+  <script src="static/js/UserToken.js<%- versionSuffix %>"></script>
+  <script src="static/js/SecureRequest.js<%- versionSuffix %>"></script>
   <script type="text/javascript">
       var staticContentLink = '<%- staticContentLink %>',
           assetsLink = '<%- assetsLink %>',
@@ -105,23 +129,28 @@
           apiPath = '<%- basePath %>',
           initPollId = '<%- initPollId %>',
           options = <%- options %>,
-          presentationPageURLs = <%- presentationPageURLs %>;
+          templateLinks = <%- templateLinks %>,
+          viewType = 'dynamic',
+          demoMode = false,
+          demoData = null;
   </script>
-  <script src="static/js/presentation/2.0/data/pollStore.js?v=3"></script>
-  <script src="static/js/presentation/2.0/data/userStore.js"></script>
-  <script src="static/js/presentation/2.0/data/pageSettingsStore.js"></script>
-  <script src="static/js/presentation/2.0/uiNotification.js"></script>
-  <script src="static/js/presentation/2.0/feedback/WordCloud.js"></script>
-  <script src="static/js/presentation/2.0/pollUI.js?v=2"></script>
-  <script src="static/js/presentation/2.0/userUI.js"></script>
-  <script src="static/js/presentation/2.0/feedbackUI.js"></script>
-  <script src="static/js/presentation/2.0/charts/ChartCreator.js?v=2"></script>
-  <script src="static/js/presentation/2.0/charts/BarChart.js?v=3"></script>
-  <script src="static/js/presentation/2.0/charts/PieChart.js?v=3"></script>
-  <script src="static/js/presentation/2.0/charts/ColumnChart.js?v=3"></script>
-  <script src="static/js/presentation/2.0/charts/InstructionsChart.js?v=2"></script>
-  <script src="static/js/presentation/2.0/charts.js?v=2"></script>
-  <script src="static/js/presentation/2.0/main.js?v=3"></script>
+  <script src="static/js/presentation/2.0/data/pollStore.js<%- versionSuffix %>"></script>
+  <script src="static/js/presentation/2.0/data/userStore.js<%- versionSuffix %>"></script>
+  <script src="static/js/presentation/2.0/data/pageSettingsStore.js<%- versionSuffix %>"></script>
+  <script src="static/js/utils/uiNotification.js<%- versionSuffix %>"></script>
+  <script src="static/js/presentation/2.0/feedback/WordCloud.js<%- versionSuffix %>"></script>
+  <script src="static/js/presentation/2.0/feedback/MultiFeedback.js<%- versionSuffix %>"></script>
+  <script src="static/js/presentation/2.0/feedback/SingleFeedback.js<%- versionSuffix %>"></script>
+  <script src="static/js/presentation/2.0/pollUI.js<%- versionSuffix %>"></script>
+  <script src="static/js/presentation/2.0/userUI.js<%- versionSuffix %>"></script>
+  <script src="static/js/presentation/2.0/feedbackUI.js<%- versionSuffix %>"></script>
+  <script src="static/js/presentation/2.0/charts/ChartCreator.js<%- versionSuffix %>"></script>
+  <script src="static/js/presentation/2.0/charts/BarChart.js<%- versionSuffix %>"></script>
+  <script src="static/js/presentation/2.0/charts/PieChart.js<%- versionSuffix %>"></script>
+  <script src="static/js/presentation/2.0/charts/ColumnChart.js<%- versionSuffix %>"></script>
+  <script src="static/js/presentation/2.0/charts/InstructionsChart.js<%- versionSuffix %>"></script>
+  <script src="static/js/presentation/2.0/charts.js<%- versionSuffix %>"></script>
+  <script src="static/js/presentation/2.0/main.js<%- versionSuffix %>"></script>
 </body>
 
 </html>

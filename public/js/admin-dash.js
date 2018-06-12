@@ -3,14 +3,20 @@ var userInfo;
 
 $(".find-user .submit").on('click', function(ev) {
   ev.preventDefault();
-  $('.find-user .message').removeClass("error").text("Waiting for Data...");
+  UiNotification.new("Waiting for Data...", {
+    type: "warning",
+    timeout: true
+  });
   const email = $(".find-user .email").val().trim().toLowerCase();
   if (!token) {
     window.location.href = redirectPath;
     return;
   }
   if (!email) {
-    alert("Please enter an email to search");
+    UiNotification.new("Please enter an email to search", {
+      type: "error",
+      timeout: true
+    });
     return;
   }
   getUserByEmail(email);
@@ -18,28 +24,36 @@ $(".find-user .submit").on('click', function(ev) {
 
 $(".update").on('click', function(ev) {
   ev.preventDefault();
-  if(!token) {
+  if (!token) {
     window.location.href = redirectPath;
     return;
   }
-  $('.find-user .message').hide();
-  $('.update-user .message').removeClass("error success").text("Updating user data").show();
+  UiNotification.new("Updating user data", {
+    type: "warning",
+    timeout: true
+  });
   var collectedNewData = collectNewData();
   var email = getLatestEmail();
-  if(collectedNewData.newEmail && !isEmailValid(collectedNewData.newEmail)) {
-    $('.update-user .message').removeClass("success").addClass("error").text("Email address is not valid").show();
+  if (collectedNewData.newEmail && !isEmailValid(collectedNewData.newEmail)) {
+    UiNotification.new("Email address is not valid", {
+      type: "error",
+      timeout: true
+    });
     return;
   }
-  if(collectedNewData.newNumber && !isPhoneValid(collectedNewData.newNumber)) {
-    $('.update-user .message').removeClass("success").addClass("error").text("Phone number is not valid").show();
+  if (collectedNewData.newNumber && !isPhoneValid(collectedNewData.newNumber)) {
+    UiNotification.new("Phone number is not valid", {
+      type: "error",
+      timeout: true
+    });
     return;
   }
-  collectedNewData = $.param(collectedNewData, true );
+  collectedNewData = $.param(collectedNewData, true);
   updateUserData(collectedNewData, email);
 });
 
-var collectNewData = function () {
-  var newTemplates = $('.checkbox input:checked').map(function () {
+var collectNewData = function() {
+  var newTemplates = $('.checkbox input:checked').map(function() {
     return this.value;
   }).get();
   var newActivateDate = false;
@@ -63,11 +77,12 @@ var collectNewData = function () {
     newActivateDate: newActivateDate,
     resetPaymentData: $('#payment-reset option:selected').val(),
     newPlan: newPlan,
-    newTemplates: newTemplates
+    newTemplates: newTemplates,
+    gamification: $('#gamification').val(),
   };
 };
 
-const getLatestEmail = function () {
+const getLatestEmail = function() {
   var email = userInfo.user.email.toLowerCase();
   var newEmail = $('#change-email').val().trim().toLowerCase();
   if (newEmail && email !== newEmail) {
@@ -76,17 +91,19 @@ const getLatestEmail = function () {
   return email;
 };
 
-const updateUserData = function (newData, email) {
+const updateUserData = function(newData, email) {
   $.ajax({
-    url: basePath + 'admin/controls' ,
+    url: basePath + 'admin/controls',
     type: 'POST',
     data: newData,
     headers: {
       'Authorization': 'Bearer ' + token
     },
     success: function() {
-      console.log("Updated user data");
-      $('.update-user .message').removeClass("error").addClass("success").text("Successfully updated user data").show();
+      UiNotification.new("Successfully updated user data", {
+        type: "success",
+        timeout: true
+      });
       $('.user-info').hide();
       $('.update-user').hide();
       getUserByEmail(email);
@@ -104,29 +121,30 @@ const updateUserData = function (newData, email) {
       console.log("Could not update user data", err);
       showErrorMessage(message);
     }
-  })
+  });
 };
 
-const showErrorMessage = function (message) {
-  $('.find-user .message').removeClass("success").addClass("error").text(message).show();
-  $('html,body').animate({scrollTop:0},0);
-  $('.update-user .message').hide();
-}
+const showErrorMessage = function(message) {
+  UiNotification.new(message, {
+    type: "error",
+    timeout: true
+  });
+};
 
-const isPhoneValid = function (number) {
+const isPhoneValid = function(number) {
   const pattern = /^\d+$/;
   return pattern.test(number);
 };
 
-const isEmailValid = function (email) {
+const isEmailValid = function(email) {
   const pattern = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/;
   return pattern.test(email);
 };
 
-const createTemplates = function (userData) {
+const createTemplates = function(userData) {
   $(".change-templates div").remove();
   var $checkbox;
-  for(var i = 0; i < userData.templates.length; i++) {
+  for (var i = 0; i < userData.templates.length; i++) {
     $checkbox = $('.template .checkbox').clone();
     $checkbox.find('input').prop('value', userData.templates[i].templateId);
     $checkbox.find('strong').text(userData.templates[i].name);
@@ -135,14 +153,13 @@ const createTemplates = function (userData) {
   }
 };
 
-const showUserTemplates = function (userData) {
-  for(var i = 0; i < userData.userTemplates.length; i++) {
+const showUserTemplates = function(userData) {
+  for (var i = 0; i < userData.userTemplates.length; i++) {
     $('.change-templates input[value=' + userData.userTemplates[i].templateId + ']').prop('checked', true);
   }
 };
 
 const getUserByEmail = function(email) {
-  $('.find-user .message').show();
   $.ajax({
     url: basePath + 'admin/user?email=' + email,
     type: 'GET',
@@ -150,30 +167,35 @@ const getUserByEmail = function(email) {
       'Authorization': 'Bearer ' + token
     },
     success: function(data) {
-      $('.find-user .message').hide();
       console.log(data);
+      UiNotification.new("Loading user data...", {
+        type: "success",
+        timeout: true
+      });
       fillUserData(data.userData);
     },
-    error: function (err) {
+    error: function(err) {
       if (err.status === 401) {
         window.location.href = redirectPath;
       } else {
         $('.user-info').hide();
-        $('.find-user .message').addClass("error").text("Something went wrong. Please reload the page and try again.");
-        alert("User not found");
+        UiNotification.new("User not found", {
+          type: "error",
+          timeout: true
+        });
       }
     }
   });
 };
 
-const fillUserData = function (userData) {
+const fillUserData = function(userData) {
   $(".update-user input").val('');
   $('#payment-reset').val(0);
   userId = userData.user.id;
   planId = userData.user.plan.id;
   userInfo = userData;
   var createdDate = new Date(userData.user.date_created).toUTCString();
-  var expireDate = new Date(new Date (userData.userSettings.activatingDate).getTime() + 30 * 24 * 60 * 60 * 1000).toUTCString();
+  var expireDate = new Date(new Date(userData.userSettings.activatingDate).getTime() + 30 * 24 * 60 * 60 * 1000).toUTCString();
   $('.current-email').text(userData.user.email);
   $('.current-name').text(userData.user.accountName);
   $('.current-country-code').text(userData.user.countryCode);
@@ -187,5 +209,6 @@ const fillUserData = function (userData) {
   createTemplates(userData);
   showUserTemplates(userData);
   $('#change-plan').val(userData.user.plan.id);
+  $('#gamification').val(+(userData.user.endpoint_settings && userData.user.endpoint_settings[0].canGamify));
   $('.update-user').show();
 };

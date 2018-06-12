@@ -1,4 +1,4 @@
-var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
+var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, EventM, UserT, request) {
   'use strict';
   var pollEventsManager = new EventM('poll');
   var supportedEvents = [{
@@ -27,41 +27,46 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   var totalVotes = 0;
   var votesRaw;
   var pollInfo;
-  var pollId = +initPollId;
+  var pollId = null;
   var pollType = 'poll';
   var haveResults = false;
   var haveFeedback = false;
   var active = false;
-  var feedbackTimeStamps = {
-    all: 0,
-    starred: 0,
-    unread: 0,
-    archived: 0
-  };
-  var lastFeedbackDelta = [];
   var fallBackModeH = null;
+  var SettingsS = null;
   var model = {
     questionText: '',
     optionTexts: [],
     votes: [],
     feedback: {
-      all: [],
-      starred: [],
-      unread: [],
-      archived: []
-    }
+      all: {
+        latestTimestamp: 0,
+        diff: {},
+        raw: {},
+        messageCache: {},
+      },
+      starred: {
+        latestTimestamp: 0,
+        diff: {},
+        raw: {},
+        messageCache: {},
+      },
+    },
   };
 
-  /*
-   * Called on startup
-   */
-  function initializeByAccountName(accountName) {
+  function initialize(filters) {
     if (!pollEventsManager ||
-      !pollId ||
-      !accountName) return;
+        !filters) return;
+
+    for(var i = 0; i < filters.length; ++i) {
+      if(!isNaN(+filters[i])) {
+        pollId = +filters[i];
+        break;
+      }
+    }
 
     pollEventsManager.on('error', activateFallBackMode);
-    pollEventsManager.addFilters([accountName, pollId]);
+    pollEventsManager.addFilters(filters);
     pollEventsManager.listen(supportedEvents);
 
     populateStore();
@@ -85,34 +90,49 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   /*
    * Next/Prev poll, new active poll
    */
-  function initializeByPollId(newPollId, havePollInfo) {
+  function listenForNewPollId(newPollId, havePollInfo) {
     if (!pollEventsManager ||
-      !pollId ||
-      !newPollId ||
-      (newPollId === pollId)) return;
+        !newPollId ||
+        (pollId && newPollId === pollId)) return false;
 
     haveResults = false;
     haveFeedback = false;
     active = false;
     havePollInfo = havePollInfo || false;
 
-    pollEventsManager.removeFilters([pollId]);
-    pollId = newPollId;
+    pollId && pollEventsManager.removeFilters([pollId]);
+    pollId = +newPollId;
     pollEventsManager.addFilters([pollId]);
 
     populateStore(havePollInfo);
+    return true;
   }
 
   function populateStore(havePollInfo) {
-    if (!havePollInfo) {
-      getPollInfo(function(err) {
-        if(err) return;
+    if(demoMode && demoData) {
+      loadDemoData(demoData);
+      setTimeout(function() {
+        notifyListeners('newActive');
+      }, 0);
+      return;
+    }
+    var getPollSupplementaryInfo = function() {
+      loadPollSettings(function() {
         pollType !== 'poll' && loadInitialFeedback(function() {
           haveFeedback = true;
           notifyListeners('feedback');
         });
         notifyListeners('newActive');
       });
+    };
+
+    if(!havePollInfo) {
+      getPollInfo(function(err) {
+        if(err) return;
+        getPollSupplementaryInfo();
+      });
+    } else {
+      getPollSupplementaryInfo();
     }
 
     updateResults(function(err) {
@@ -145,19 +165,17 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   function onPollNew(data) {
     console.log('onPollNew', data);
     deactivateFallBackMode();
-    var newPollId;
     if(data.response) {
       pollInfo = data.response;
-      newPollId = +data.response.id;
-      initializeByPollId(newPollId, true);
+      listenForNewPollId(+data.response.id, true);
       active = pollInfo.isActive || false;
       pollType = pollInfo.type || 'poll';
     } else {
       active = false;
     }
-    if(!newPollId || newPollId !== pollId) {
-      notifyListeners(data.name);
-    }
+    notifyListeners(data.name);
+    // Feedback is already available, let clients know
+    pollType !== 'poll' && notifyListeners('feedback');
   }
 
   function onPollUpdate(data) {
@@ -195,11 +213,26 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   }
 
   function parsePartialPollFeedbackInfo(feedbackDelta) {
-    processFeedback(feedbackDelta);
+    var changeEvents = [];
+    for(var i = 0; i < feedbackDelta.length; ++i) {
+      if(feedbackDelta[i].newState) {
+        changeEvents = changeEvents.concat(feedbackDelta.splice(i, 1));
+      }
+    }
+    clearFeedbackDiffs();
+    feedbackDelta.length && processFeedback(feedbackDelta);
+    changeEvents.length && changeFeedbackState(changeEvents);
   }
 
   function parseFullPollFeedbackInfo(feedbackData) {
     // TODO: Support in future
+  }
+
+  function clearFeedbackDiffs() {
+    for(var filter in model.feedback) {
+      if(!model.feedback.hasOwnProperty(filter)) continue;
+      model.feedback[filter].diff = {};
+    }
   }
 
   function parsePartialPollResultsInfo(votesDelta) {
@@ -271,7 +304,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
         return cb(err || true);
       }
       cb(null);
-      initializeByPollId(+response.nextPollId);
+      listenForNewPollId(+response.nextPollId);
     });
   }
 
@@ -284,8 +317,14 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
         return cb(err || true);
       }
       cb(null);
-      initializeByPollId(+response.prevPollId);
+      listenForNewPollId(+response.prevPollId);
     });
+  }
+
+  function loadDemoData(data) {
+    pollInfo = data;
+    active = pollInfo.isActive || false;
+    pollType = pollInfo.type || 'poll';
   }
 
   // This is called when the user clicks the next/prev links
@@ -294,7 +333,8 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     request.get({
       url: links.pollData,
       data: {
-        id: pollId
+        id: pollId,
+        viewType: viewType
       }
     }, function(err, response) {
       if (err || !response) {
@@ -342,45 +382,42 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     });
   }
 
-  function resetFeedbackTimeStamps() {
-    for(var type in feedbackTimeStamps) {
-      if(!feedbackTimeStamps.hasOwnProperty(type)) continue;
-      feedbackTimeStamps[type] = 0;
-    }
-  }
-
   function loadInitialFeedback(cb) {
     var numRequests = 2;
     var onFeedback = function() {
       if(--numRequests > 0) return;
       cb();
     };
-    getFeedbackFromDB('starred', onFeedback, true);
-    getFeedbackFromDB('all', onFeedback, true);
+    getFeedbackFromDB('starred', onFeedback);
+    getFeedbackFromDB('all', onFeedback);
   }
 
-  function getFeedbackFromDB(type, cb, reset) {
-    if(reset) {
-      resetFeedbackTimeStamps();
-    }
+  function getFeedbackFromDB(type, cb) {
+    model.feedback[type].latestTimestamp = 0;
     request.get({
       url: links.feedback,
       data: {
         state: type,
-        refDateTime: feedbackTimeStamps[type],
+        refDateTime: model.feedback[type].latestTimestamp,
         id: pollId
       }
     }, function(err, data) {
-      model.feedback[type] = [];
-      if(data && data.length) {
-        if(type === 'starred') {
-          feedbackTimeStamps[type] = data[0].starredTimeStamp;
-        } else {
-          feedbackTimeStamps[type] = data[0].receivedTimeStamp;
-        }
-        processFeedback(data, type);
-      }
+      model.feedback[type].diff = {};
+      processFeedback(data || [], type, true);
       cb();
+    });
+  }
+
+  function submitFeedback(text, cb) {
+    request.post({
+      url: links.submitFeedback,
+      data: {
+        pollId: pollId,
+        message: text,
+        voterId: UserT.get(pollId)
+      }
+    }, function(err, data) {
+      cb(err);
     });
   }
 
@@ -396,6 +433,25 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
       }
       cb(null);
     });
+  }
+
+  function getBackgroundURL() {
+    if(pollInfo && pollInfo.poll_setting &&
+       pollInfo.poll_setting.WEBBackgroundURI &&
+       pollInfo.poll_setting.WEBBackgroundURI !== 'none') {
+      return links.staticContent + pollInfo.poll_setting.WEBBackgroundURI;
+    } else {
+      return "";
+    }
+  }
+
+  function loadPollSettings(cb) {
+    if(!SettingsS) return cb();
+    SettingsS.init(cb);
+  }
+
+  function addSettingsStore(store) {
+    SettingsS = store;
   }
 
   function updatePollModel() {
@@ -439,18 +495,88 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     }
   }
 
-  function processFeedback(data, type) {
+  function processFeedback(data, type, init) {
     type = type || 'all';
-    lastFeedbackDelta = [];
-    for(var i = 0; i < data.length; ++i) {
-      model.feedback[type].push(data[i].message);
-      lastFeedbackDelta.push(data[i].message);
-      type === 'all' && model.feedback.unread.push(data[i].message);
+    var feedbackModel = model.feedback[type];
+    if(init) {
+      feedbackModel.raw = {};
+    }
+
+    if(data.length) {
+      if(init) {
+        feedbackModel.latestTimestamp = (type === 'starred') ? data[0].starredTimeStamp : data[0].receivedTimeStamp;
+      } else {
+        feedbackModel.latestTimestamp = (type === 'starred') ? data[data.length - 1].starredTimeStamp : data[data.length - 1].receivedTimeStamp;
+      }
+      for(var i = 0; i < data.length; ++i) {
+        feedbackModel.raw[data[i].feedbackId] = data[i];
+        if(!init) {
+          feedbackModel.diff[data[i].feedbackId] = data[i];
+          feedbackModel.diff[data[i].feedbackId].action = 'add';
+        }
+      }
+    }
+    updateFeedbackCache(feedbackModel);
+  }
+
+  function updateFeedbackCache(model) {
+    var id;
+    model.messageCache = {};
+    for(id in model.raw) {
+      if(!model.raw.hasOwnProperty(id)) continue;
+      model.messageCache[id] = model.raw[id].message;
     }
   }
 
-  function feedbackDelta() {
-    return lastFeedbackDelta;
+  function changeFeedbackState(feedback) {
+    var oldModel;
+    var newModel;
+    var updatedStates = {};
+    var removeFrom = [];
+    var filter;
+
+    for(var i = 0; i < feedback.length; ++i) {
+      if(['unread', 'archived'].indexOf(feedback[i].oldState) !== -1) {
+        feedback[i].oldState = 'all';
+      }
+      if(['unread', 'archived'].indexOf(feedback[i].newState) !== -1) {
+        feedback[i].newState = 'all';
+      }
+
+      oldModel = model.feedback[feedback[i].oldState];
+      if(typeof oldModel.raw[feedback[i].feedbackId] !== 'object') continue;
+
+      if(['removed', 'all'].indexOf(feedback[i].newState) === -1) {
+        newModel = model.feedback[feedback[i].newState];
+        newModel.raw[feedback[i].feedbackId] = oldModel.raw[feedback[i].feedbackId];
+        newModel.diff[feedback[i].feedbackId] = newModel.raw[feedback[i].feedbackId];
+        newModel.diff[feedback[i].feedbackId].action = 'add';
+        updatedStates[feedback[i].newState] = true;
+      }
+      removeFrom = {};
+      if(feedback[i].newState === 'removed') {
+        for(filter in model.feedback) {
+          removeFrom[filter] = true;
+        }
+      } else if(feedback[i].oldState !== 'all') {
+        removeFrom[feedback[i].oldState] = true;
+      }
+      for(filter in removeFrom) {
+        delete model.feedback[filter].raw[feedback[i].feedbackId];
+        model.feedback[filter].diff[feedback[i].feedbackId] = {
+          action: 'remove',
+        };
+        updatedStates[filter] = true;
+      }
+    }
+    for(var state in updatedStates) {
+      updateFeedbackCache(model.feedback[state]);
+    }
+  }
+
+  function feedbackDelta(type) {
+    type = type || 'all';
+    return model.feedback[type].diff;
   }
 
   function getQuestionText() {
@@ -465,9 +591,10 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     return model.votes;
   }
 
-  function getFeedbackForView(type) {
+  function getFeedbackForView(type, raw) {
     type = type || 'all';
-    return model.feedback[type] || [];
+    raw = raw ? 'raw' : 'messageCache';
+    return model.feedback[type][raw];
   }
 
   function getPollId() {
@@ -503,7 +630,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   }
 
   return {
-    init: initializeByAccountName,
+    init: initialize,
     register: register,
     reset: resetPoll,
     loadNext: loadNext,
@@ -511,8 +638,11 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     question: getQuestionText,
     options: getOptions,
     results: getResults,
+    addSettingsStore: addSettingsStore,
+    submitFeedback: submitFeedback,
+    background: getBackgroundURL,
     feedback: getFeedbackForView,
-    lastReceivedFeedback: feedbackDelta,
+    feedbackDiff: feedbackDelta,
     mediumState: isVotingEnabled,
     toggleActive: toggleActive,
     active: isActive,
@@ -520,4 +650,4 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     id: getPollId,
     mode: getMode
   };
-})(jQuery, initPollId, options, presentationPageURLs, EventManager, SecureRequest);
+})(jQuery, options, viewType, demoMode, demoData, templateLinks, EventManager, UserToken, SecureRequest);

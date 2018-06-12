@@ -1,4 +1,4 @@
-var UserToken = (function(pollId) {
+var UserToken = (function() {
   var tokens = JSON.parse(localStorage.getItem('playToken') || "{}");
 
   function uuidv4() {
@@ -8,10 +8,16 @@ var UserToken = (function(pollId) {
     });
   }
 
-  if (!tokens[pollId]) {
-    tokens[pollId] = uuidv4();
-    localStorage.setItem('playToken', JSON.stringify(tokens));
+  function getTokenByPollId(pollId) {
+    if (!tokens[pollId]) {
+      tokens[pollId] = uuidv4();
+      localStorage.setItem('playToken', JSON.stringify(tokens));
+    }
+
+    return tokens[pollId];
   }
 
-  return tokens[pollId];
-})(<%- pollId %>);
+  return {
+    get: getTokenByPollId
+  };
+})();

@@ -15,7 +15,6 @@ function validateForm() {
   }
 
   var res = $emailInput.val().match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
-
   if (!res || !res.length) {
     addErrorMessage($formGroup, 'Invalid email address');
     return false;
@@ -25,10 +24,11 @@ function validateForm() {
 
 function initialize() {
   if ($("[name=email]").val()) {
-      $("[name=email]").siblings('label').addClass('active');
+    $("[name=email]").siblings('label').addClass('active');
   }
 
-  var token = getParameterByName('token');
+  var token = localStorage.getItem('token');
+  var planId = localStorage.getItem('planId');
 
   if (token) {
     token = token.replace('#_', '');
@@ -37,9 +37,7 @@ function initialize() {
     return;
   }
 
-  localStorage.setItem('token', token);
-
-  $('#create-user-form').submit(function (event) {
+  $('#create-user-form').submit(function(event) {
     event.preventDefault();
     if (!validateForm()) {
       return;
@@ -48,15 +46,18 @@ function initialize() {
     $.ajax({
       url: basePath + 'api/v1/registration/change-account-email',
       data: JSON.stringify({
-        email: $(event.target).find('[name=email]').val(),
+        email: $(event.target).find('[name=email]').val().trim(),
       }),
       dataType: 'json',
       contentType: 'application/json; charset=utf-8',
-      headers: { Authorization: 'Bearer ' + token },
-      success: function () {
-        location.href = '/api/v1/registration/signup-onboarding?token=' + token;
+      headers: {
+        Authorization: 'Bearer ' + token
       },
-      error: function (err) {
+      success: function() {
+        var redirectURL = basePath + '/api/v1/registration/' + (!planId ? 'signup-onboarding' : 'signup-payment?planId=' + planId);
+        location.href = redirectURL;
+      },
+      error: function(err) {
         addErrorMessage(err.responseJSON.err);
       },
       type: 'PUT',

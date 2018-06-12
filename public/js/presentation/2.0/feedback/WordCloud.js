@@ -3,7 +3,7 @@ WordCloudView = (function() {
 
   var weightFactor = 1;
   var fontGroupSize = 15;
-  var gridSize = 25;
+  var gridSize = 20;
   var minFontSize = 30;
   var maxFontSize = 120;
   var containerClass = '.presentationchart--wordcloud';
@@ -34,6 +34,7 @@ WordCloudView = (function() {
     },
   };
   var feedbackList = {};
+  var numFeedback = 0;
   var options = {
     list: [],
     fontFamily: 'Rubik, "Helvetica Neue Light", "Helvetica Neue", Helvetica, Arial, "Lucida Grande", sans-serif',
@@ -47,28 +48,42 @@ WordCloudView = (function() {
     gridSize: gridSize,
     minSize: minFontSize,
     abortThreshold: 5000,
+    drawOutOfBound: true,
     minRotation: 0,
-    maxRotation: 0
+    maxRotation: 0,
   };
 
   function calibrateToWindowSize(width, height) {
     // TODO: Re-calc grid and weight factor based on screen resolution
   }
 
-  function generateFeedbackList(feedback) {
+  function generateFeedbackList(feedback, fullSet) {
     var i;
     var text;
     var maxOccurences = Math.max();
     var minOccurences = Math.min();
 
     options.list = [];
+    if(fullSet) {
+      feedbackList = {};
+      numFeedback = 0;
+    }
 
-    for (i = 0; i < feedback.length; ++i) {
-      feedback[i] = feedback[i].toLowerCase().trim();
-      if (!feedbackList[feedback[i]]) {
-        feedbackList[feedback[i]] = 0;
+    for(var id in feedback) {
+      if(!feedback.hasOwnProperty(id)) continue;
+      if(fullSet) {
+        feedback[id] = feedback[id].toLowerCase().trim();
+      } else if(feedback[id].action === 'add') {
+        feedback[id] = feedback[id].message.toLowerCase().trim();
+      } else {
+        continue;
       }
-      feedbackList[feedback[i]]++;
+
+      if (!feedbackList[feedback[id]]) {
+        feedbackList[feedback[id]] = 0;
+        numFeedback++;
+      }
+      feedbackList[feedback[id]]++;
     }
 
     for (text in feedbackList) {
@@ -79,6 +94,7 @@ WordCloudView = (function() {
         maxOccurences = feedbackList[text];
       }
     }
+
     if (minOccurences === maxOccurences) {
       for (text in feedbackList) {
         options.list.push([text, 75]);
@@ -96,10 +112,7 @@ WordCloudView = (function() {
 
   function initialize(feedback, properties) {
     calibrateToWindowSize(properties.width, properties.height);
-    if (properties.reset) {
-      feedbackList = {};
-    }
-    generateFeedbackList(feedback);
+    generateFeedbackList(feedback, properties.reset);
     WordCloud([$(containerClass)[0]], options);
   }
 

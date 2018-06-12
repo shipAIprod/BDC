@@ -1,4 +1,6 @@
 import * as controller from '../../controllers/admin/userControls.js';
+import gamify from '../../controllers/gamification';
+import { getCountryCallingCode } from 'libphonenumber-js';
 
 const errorResponse = (res, {status, text}) => {
   res.status(status).json({
@@ -145,15 +147,25 @@ const updateResponses = (req, res, next) => {
 };
 
 const updatePhoneNumber = (req, res, next) => {
-  let newNumber = req.body.newNumber;
+  let newPhoneNumber = req.body.newNumber;
   let newPhoneSID = req.body.phoneSID;
+  let newCountryCode = req.body.newCountryCode;
   let userId = req.body.userId;
-  if(!newPhoneSID || !newNumber) {
+  if(!newPhoneSID || !newPhoneNumber) {
     console.log("Not updating phone number");
     next();
     return;
   }
-  controller.updatePhoneNumber(newNumber, newPhoneSID, userId, (error) => {
+  const newCountryCodeNumeric = !newCountryCode ? '1' : getCountryCallingCode(newCountryCode);
+  const newFullPhoneNumber = !newPhoneNumber ? 0 : +`${newCountryCodeNumeric}${newPhoneNumber}`;
+
+  controller.updatePhoneNumber({
+    newPhoneNumber,
+    newFullPhoneNumber,
+    newCountryCode,
+    newPhoneSID,
+    userId
+  }, (error) => {
     if (error) {
       return errorResponse(res, error);
     }
@@ -181,11 +193,24 @@ const updatePlan = (req, res, next) => {
   let userId = req.body.userId;
   let planId = req.body.newPlan;
   if (!planId) {
-    res.status(200).end();
-    return;
+    return next();
   }
   controller.updatePlan(planId, userId, (error) => {
     if (error) {
+      return errorResponse(res, error);
+    }
+    next();
+  });
+};
+
+const enableGamification = (req, res, next) => {
+  const userId = req.body.userId;
+  const canGamify = +req.body.gamification;
+  if(isNaN(canGamify)) {
+    return res.status(200).end();
+  }
+  gamify.enable(canGamify, userId, (error) => {
+    if(error) {
       return errorResponse(res, error);
     }
     res.status(200).end();
@@ -193,5 +218,5 @@ const updatePlan = (req, res, next) => {
 };
 
 export const updateUserData = () => {
-  return [updateAccountName, updateUserLogo, removeTemplates, addTemplates, deleteStripeID, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updatePlan];
+  return [updateAccountName, updateUserLogo, removeTemplates, addTemplates, deleteStripeID, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updatePlan, enableGamification];
 };

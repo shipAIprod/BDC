@@ -46,7 +46,7 @@ export default (req, res) => {
         ExpressionAttributeValues: {
           ":phoneNumber": phoneNumber
         },
-        ReturnValues: "UPDATED_NEW"
+        ReturnValues: "ALL_NEW"
       };
       userUpdates.push(params);
     });

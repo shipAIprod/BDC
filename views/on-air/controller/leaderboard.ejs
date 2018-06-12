@@ -1,6 +1,6 @@
 var Leaderboard = (function() {
   var initAnim = false;
-  if (!Poll.hasRankingsLink()) return;
+  if (!gamification.getLink('rankings')) return;
 
   $('body').addClass('start');
   refreshRankings(function() {
@@ -29,7 +29,7 @@ var Leaderboard = (function() {
 
   function refreshRankings(cb) {
     var $rankings = $('.rankings');
-    Poll.getRankings(function(err, data) {
+    gamification.getRankings(function(err, data) {
       if(err || data.errorMessage) return;
 
       if(!data || !data.length) {
@@ -48,7 +48,7 @@ var Leaderboard = (function() {
         for (var i = 0; i < numUsers; ++i) {
           putRank(data[i], $container, i + 1);
         }
-        Poll.getVoterInfo(function(err, data) {
+        gamification.getVoterInfo(function(err, data) {
           var $userRow = $('<div/>'),
               userRowContent = '';
           if (!err && isNaN(parseInt(data.rank))) {
