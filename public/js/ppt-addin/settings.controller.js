@@ -16,7 +16,7 @@ var SettingsController = function () {
         cb();
       },
       error: function (err) {
-        console.log(err);
+        settings = {};
         cb();
       },
     });
@@ -27,15 +27,12 @@ var SettingsController = function () {
   }
 
   function setSetting(key, value) {
-    var parameter = {};
-    parameter[key] = value;
-    settings = Object.assign({}, settings, parameter);
+    settings[key] = value;
     $.ajax({
       method: 'POST',
       url: urls.pageSettings + '?id=' + pollId,
       headers: { Authorization: 'Bearer ' + token },
-      data: JSON.stringify({ settings: settings }),
-      contentType: 'application/json; charset=utf-8',
+      data: { settings: JSON.stringify(settings) },
       success: function (data) {
         console.log(data);
       },
