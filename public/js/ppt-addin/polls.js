@@ -1,4 +1,4 @@
-var Poll = function () {
+var Poll = function (Config) {
   'use strict';
 
   var polls = [];
@@ -52,26 +52,26 @@ var Poll = function () {
     });
   }
 
-  function resetPoll(pollId, disableReloadPolls) {
-    disableReloadPolls = disableReloadPolls || false;
-    $.ajax({
-      method: 'PUT',
-      url: urls.resetPoll,
-      headers: { Authorization: 'Bearer ' + token },
-      data: { pollId: pollId },
-      success: function (data) {
-        if (!disableReloadPolls) {
-          getPolls();
-        }
-        currentPollId = null;
-      },
-      error: function (err) {
-        console.log(err);
-      },
-    });
-  }
+  // function resetPoll(pollId, disableReloadPolls) {
+  //   disableReloadPolls = disableReloadPolls || false;
+  //   $.ajax({
+  //     method: 'PUT',
+  //     url: urls.resetPoll,
+  //     headers: { Authorization: 'Bearer ' + token },
+  //     data: { pollId: pollId },
+  //     success: function (data) {
+  //       if (!disableReloadPolls) {
+  //         getPolls();
+  //       }
+  //       currentPollId = null;
+  //     },
+  //     error: function (err) {
+  //       console.log(err);
+  //     },
+  //   });
+  // }
 
-  function initializeActoinHandlers() {
+  function initializeActionHandlers() {
     $('#signout-btn').on('click', function () {
       localStorage.removeItem('token');
       location.href = urls.authorizationPage;
@@ -86,18 +86,23 @@ var Poll = function () {
     $('.btn-reset').on('click', function (e) {
       e.preventDefault();
       if (currentPollId) {
-        resetPoll(currentPollId);
+        Config.resetPoll(currentPollId, function () {
+          getPolls();
         $('.confirmation').removeClass('confirmation--visible');
         currentPollId = null;
+        });
       }
     });
 
     $('#refresh-btn').on('click', function (e) {
       e.preventDefault();
       polls.forEach(function (poll) {
-        resetPoll(poll.id, true);
+        // resetPoll(poll.id, true);
+        Config.resetPoll(poll.id, function () {
+          getPolls();
+          currentPollId = null;
+        })
       });
-      getPolls();
     });
 
     $('#config-btn').on('click', function (e) {
@@ -133,7 +138,7 @@ var Poll = function () {
   }
 
   function initialize() {
-    initializeActoinHandlers();
+    initializeActionHandlers();
 
     if (token) {
       $('.header__msg h1').text('Welcome, ' + name);
@@ -146,4 +151,4 @@ var Poll = function () {
   return {
     init: initialize,
   };
-}();
+}(Config);

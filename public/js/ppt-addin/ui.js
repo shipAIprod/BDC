@@ -33,12 +33,12 @@ var AddinUI = function () {
     // -- Color dots
     $('.list-colordots').each(function () {
       var list = $(this);
-      var listlinks = list.find('a');
+      var listLinks = list.find('a');
 
-      listlinks.on('click', function (e) {
+      listLinks.on('click', function (e) {
         e.preventDefault();
 
-        listlinks.removeClass('active');
+        listLinks.removeClass('active');
         $(this).addClass('active');
       });
     });
@@ -47,11 +47,11 @@ var AddinUI = function () {
     // -- Toggle button group
     $('.btn-group').each(function () {
       var group = $(this);
-      var groupbtns = group.find('.btn');
+      var groupBtns = group.find('.btn');
 
-      groupbtns.on('click', function (e) {
+      groupBtns.on('click', function (e) {
         e.preventDefault();
-        groupbtns.removeClass('active');
+        groupBtns.removeClass('active');
         $(this).addClass('active');
       });
     });

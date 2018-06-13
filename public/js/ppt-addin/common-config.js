@@ -1,25 +1,25 @@
-var Config = function () {
+var Config = function (pollId, urls) {
   'use strict';
 
   var token = localStorage.getItem('token');
   var currentTab = 'poll';
 
-  function resetPoll() {
+  function resetPoll(pollId, cb) {
     $.ajax({
       method: 'PUT',
       url: urls.resetPoll,
       headers: { Authorization: 'Bearer ' + token },
       data: { pollId: pollId },
       success: function (data) {
-        console.log(data);
+        cb();
       },
       error: function (err) {
-        console.log(err);
+        cb();
       },
     });
   }
 
-  function initializeActoinHandlers() {
+  function initializeActionHandlers() {
     $('.btn-back').on('click', function (e) {
       e.preventDefault();
       location.href = urls.pollsPage;
@@ -32,26 +32,27 @@ var Config = function () {
 
     $('.btn-primary').on('click', function (e) {
       e.preventDefault();
-      resetPoll();
-      $('.confirmation').removeClass('confirmation--visible');
+      resetPoll(pollId, function () {
+        $('.confirmation').removeClass('confirmation--visible');
+      });
     });
 
-    $('a[aria-controls=poll]').on('click', function (e) {
+    $('.poll-tab').on('click', function (e) {
       currentTab = 'poll';
     });
 
-    $('a[aria-controls=other]').on('click', function (e) {
+    $('.other-tab').on('click', function (e) {
       currentTab = 'other';
     });
   }
 
   function getCurrentTab() {
-      return currentTab;
+    return currentTab;
   }
 
   function initialize() {
     if (token) {
-      initializeActoinHandlers();
+      initializeActionHandlers();
     } else {
       location.href = urls.authorizationPage;
     }
@@ -59,6 +60,7 @@ var Config = function () {
 
   return {
     init: initialize,
-    currentSetting: getCurrentTab,
+    currentTab: getCurrentTab,
+    resetPoll: resetPoll,
   };
-}();
+}(pollId, urls);

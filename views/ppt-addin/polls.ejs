@@ -121,20 +121,24 @@
   <script>
     var basePath = '<%- basePath %>';
     var urls = JSON.parse('<%- urls %>');
+    var pollId = localStorage.getItem('userId');
   </script>
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
   <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.debug.js"></script>
   <script src="static/js/lib/fabric.min.js"></script>
   <script src="static/js/lib/bootstrap.min.js"></script>
   <script src="static/js/lib/prefixfree.min.js"></script>
+  <script src="static/js/ppt-addin/authorization.controller.js"></script>
   <script src="static/js/utils.js"></script>
+  <script src="static/js/ppt-addin/common-config.js"></script>
   <script src="static/js/ppt-addin/ui.js"></script>
   <script src="static/js/ppt-addin/polls.js"></script>
   <script>
-    Office.initialize = function (reason) {
+    AuthorizationChecker.checkToken();
+    // Office.initialize = function (reason) {
       AddinUI.init();
       Poll.init();
-    }
+    // };
   </script>
 </body>
 

@@ -1,13 +1,13 @@
 var GeneralConfig = function (SettingsController, QaConfig, PollConfig, Config) {
   'use strict';
 
-  function initializeActoinHandlers() {
-    $('a[aria-controls=poll]').on('click', function (e) {
-      PollConfig.uploadUI();
+  function initializeActionHandlers() {
+    $('.poll-tab').on('click', function (e) {
+      PollConfig.uploadSettings();
     });
 
-    $('a[aria-controls=other]').on('click', function (e) {
-      QaConfig.uploadUI();
+    $('.other-tab').on('click', function (e) {
+      QaConfig.uploadSettings();
     });
 
     $('input[name=check-dark]').on('click', function (e) {
@@ -48,7 +48,7 @@ var GeneralConfig = function (SettingsController, QaConfig, PollConfig, Config) 
   }
 
   function initialize() {
-    initializeActoinHandlers();
+    initializeActionHandlers();
     uploadSettings();
   }
 

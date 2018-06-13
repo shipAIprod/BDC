@@ -179,18 +179,20 @@
   <script src="static/js/lib/core.js"></script>
   <script src="static/js/lib/touch.js"></script>
   <script src="static/js/lib/checkbox.js"></script>
+  <script src="static/js/ppt-addin/authorization.controller.js"></script>
   <script src="static/js/ppt-addin/ui.js"></script>
   <script src="static/js/ppt-addin/common-config.js"></script>
   <script src="static/js/ppt-addin/settings.controller.js"></script>
   <script src="static/js/ppt-addin/poll-config.js"></script>
   <script>
-    SettingsController.init(pollId, function () {
-      Office.initialize = function (reason) {
+    AuthorizationChecker.checkToken();
+    // Office.initialize = function (reason) {
+      SettingsController.init(pollId, function () {
         AddinUI.init();
         Config.init();
         PollConfig.init();
-      };
-    });
+      });
+    // };
   </script>
 </body>
 

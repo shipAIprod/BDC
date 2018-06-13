@@ -3,7 +3,7 @@ var PollConfig = function (SettingsController, Config) {
 
   var isGeneral = false;
 
-  function initializeActoinHandlers() {
+  function initializeActionHandlers() {
     $('.btn-add').on('click', function (e) {
       e.preventDefault();
       location.href = urls.presentation + '?id=' + pollId;
@@ -34,28 +34,28 @@ var PollConfig = function (SettingsController, Config) {
 
     $('.btn-mcolortheme').on('click', function (e) {
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentSetting() === 'poll')) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === 'poll')) {
         SettingsController.set('chartColor', 'default');
       }
     });
 
     $('.btn-bluetheme').on('click', function (e) {
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentSetting() === 'poll')) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === 'poll')) {
         SettingsController.set('chartColor', 'blue');
       }
     });
 
     $('.btn-goldtheme').on('click', function (e) {
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentSetting() === 'poll')) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === 'poll')) {
         SettingsController.set('chartColor', 'gold');
       }
     });
 
     $('.btn-bwtheme').on('click', function (e) {
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentSetting() === 'poll')) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === 'poll')) {
         SettingsController.set('chartColor', 'bw');
       }
     });
@@ -75,7 +75,7 @@ var PollConfig = function (SettingsController, Config) {
 
     switch (SettingsController.get('chartType')) {
       case 'column':
-        $('.btn-piechart').remove('active');
+        $('.btn-piechart').removeClass('active');
         $('.btn-columnchart').addClass('active');
         $('.btn-linechart').removeClass('active');
         break;
@@ -92,7 +92,7 @@ var PollConfig = function (SettingsController, Config) {
         break;
     }
 
-    if (!isGeneral || Config.currentSetting() === 'poll') {
+    if (!isGeneral || Config.currentTab() === 'poll') {
       switch (SettingsController.get('chartColor')) {
         case 'blue':
           $('.btn-mcolortheme').removeClass('active');
@@ -125,12 +125,12 @@ var PollConfig = function (SettingsController, Config) {
 
   function initialize(generalFlag) {
     isGeneral = generalFlag || false;
-    initializeActoinHandlers();
+    initializeActionHandlers();
     uploadSettings();
   }
 
   return {
     init: initialize,
-    uploadUI: uploadSettings,
+    uploadSettings: uploadSettings,
   };
 }(SettingsController, Config);

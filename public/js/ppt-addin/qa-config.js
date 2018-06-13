@@ -3,7 +3,7 @@ var QaConfig = function(SettingsController, Config) {
 
   var isGeneral = false;
 
-  function initializeActoinHandlers() {
+  function initializeActionHandlers() {
     $('.btn-add').on('click', function (e) {
       e.preventDefault();
       location.href = urls.presentation + '?id=' + pollId;
@@ -16,35 +16,35 @@ var QaConfig = function(SettingsController, Config) {
     $('.btn-mcolortheme').on('click', function (e) {
       console.log('color');
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentSetting() === 'other')) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === 'other')) {
         SettingsController.set('qaColor', 'default');
       }
     });
 
     $('.btn-bluetheme').on('click', function (e) {
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentSetting() === 'other')) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === 'other')) {
         SettingsController.set('qaColor', 'blue');
       }
     });
 
     $('.btn-goldtheme').on('click', function (e) {
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentSetting() === 'other')) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === 'other')) {
         SettingsController.set('qaColor', 'gold');
       }
     });
 
     $('.btn-bwtheme').on('click', function (e) {
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentSetting() === 'other')) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === 'other')) {
         SettingsController.set('qaColor', 'bw');
       }
     });
 
     $('.btn-greentheme').on('click', function (e) {
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentSetting() === 'other')) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === 'other')) {
         SettingsController.set('qaColor', 'green');
       }
     });
@@ -111,7 +111,7 @@ var QaConfig = function(SettingsController, Config) {
         break;
     }
 
-    if (!isGeneral || Config.currentSetting() === 'other') {
+    if (!isGeneral || Config.currentTab() === 'other') {
       switch (SettingsController.get('qaColor')) {
         case 'blue':
           $('.btn-bluetheme').addClass('active');
@@ -155,12 +155,12 @@ var QaConfig = function(SettingsController, Config) {
 
   function initialize(generalFlag) {
     isGeneral = generalFlag || false;
-    initializeActoinHandlers();
+    initializeActionHandlers();
     uploadSettings();
   }
 
   return {
     init: initialize,
-    uploadUI: uploadSettings,
+    uploadSettings: uploadSettings,
   };
 }(SettingsController, Config);
