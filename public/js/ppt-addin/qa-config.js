@@ -17,61 +17,61 @@ var QaConfig = function(SettingsController, Config) {
       console.log('color');
       e.preventDefault();
       if (!isGeneral || (isGeneral && Config.currentTab() === 'other')) {
-        SettingsController.set('qaColor', 'default');
+        SettingsController.set('qaTheme', 'default');
       }
     });
 
     $('.btn-bluetheme').on('click', function (e) {
       e.preventDefault();
       if (!isGeneral || (isGeneral && Config.currentTab() === 'other')) {
-        SettingsController.set('qaColor', 'blue');
+        SettingsController.set('qaTheme', 'bluetheme');
       }
     });
 
     $('.btn-goldtheme').on('click', function (e) {
       e.preventDefault();
       if (!isGeneral || (isGeneral && Config.currentTab() === 'other')) {
-        SettingsController.set('qaColor', 'gold');
+        SettingsController.set('qaTheme', 'goldtheme');
       }
     });
 
     $('.btn-bwtheme').on('click', function (e) {
       e.preventDefault();
       if (!isGeneral || (isGeneral && Config.currentTab() === 'other')) {
-        SettingsController.set('qaColor', 'bw');
+        SettingsController.set('qaTheme', 'bwtheme');
       }
     });
 
     $('.btn-greentheme').on('click', function (e) {
       e.preventDefault();
       if (!isGeneral || (isGeneral && Config.currentTab() === 'other')) {
-        SettingsController.set('qaColor', 'green');
+        SettingsController.set('qaTheme', 'greentheme');
       }
     });
 
     $('.btn-all').on('click', function (e) {
       e.preventDefault();
-      SettingsController.set('qaType', 'all');
+      SettingsController.set('qaFeedbackType', 'all');
     });
 
     $('.btn-currated').on('click', function (e) {
       e.preventDefault();
-      SettingsController.set('qaType', 'currated');
+      SettingsController.set('qaFeedbackType', 'starred');
     });
 
     $('.btn-list').on('click', function (e) {
       e.preventDefault();
-      SettingsController.set('presentationStyle', 'list');
+      SettingsController.set('qaType', 'list');
     });
 
     $('.btn-wall').on('click', function (e) {
       e.preventDefault();
-      SettingsController.set('presentationStyle', 'wall');
+      SettingsController.set('qaType', 'wall');
     });
 
     $('.btn-single').on('click', function (e) {
       e.preventDefault();
-      SettingsController.set('presentationStyle', 'single');
+      SettingsController.set('qaType', 'single');
     });
   }
 
@@ -84,7 +84,7 @@ var QaConfig = function(SettingsController, Config) {
       }
     });
 
-    if (SettingsController.get('qaType') === 'all') {
+    if (SettingsController.get('qaFeedbackType') === 'all') {
       $('.btn-all').addClass('active');
       $('.btn-currated').removeClass('active');
     } else {
@@ -92,7 +92,7 @@ var QaConfig = function(SettingsController, Config) {
       $('.btn-all').removeClass('active');
     }
 
-    switch (SettingsController.get('presentationStyle')) {
+    switch (SettingsController.get('qaType')) {
       case 'wall':
         $('.btn-wall').addClass('active');
         $('.btn-single').removeClass('active');
@@ -112,29 +112,29 @@ var QaConfig = function(SettingsController, Config) {
     }
 
     if (!isGeneral || Config.currentTab() === 'other') {
-      switch (SettingsController.get('qaColor')) {
-        case 'blue':
+      switch (SettingsController.get('qaTheme')) {
+        case 'bluetheme':
           $('.btn-bluetheme').addClass('active');
           $('.btn-mcolortheme').removeClass('active');
           $('.btn-goldtheme').removeClass('active');
           $('.btn-bwtheme').removeClass('active');
           $('.btn-greentheme').removeClass('active');
           break;
-        case 'gold':
+        case 'goldtheme':
           $('.btn-goldtheme').addClass('active');
           $('.btn-mcolortheme').removeClass('active');
           $('.btn-bluetheme').removeClass('active');
           $('.btn-bwtheme').removeClass('active');
           $('.btn-greentheme').removeClass('active');
           break;
-        case 'bw':
+        case 'bwtheme':
           $('.btn-bwtheme').addClass('active');
           $('.btn-mcolortheme').removeClass('active');
           $('.btn-bluetheme').removeClass('active');
           $('.btn-goldtheme').removeClass('active');
           $('.btn-greentheme').removeClass('active');
           break;
-        case 'green':
+        case 'greentheme':
           $('.btn-greentheme').addClass('active');
           $('.btn-bwtheme').removeClass('active');
           $('.btn-mcolortheme').removeClass('active');
