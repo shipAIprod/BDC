@@ -1,4 +1,6 @@
 var Poll = function () {
+  'use strict';
+
   var polls = [];
   var token = localStorage.getItem('token');
   var name = localStorage.getItem('name');

@@ -1,4 +1,6 @@
 var Authorization = function () {
+  'use strict';
+
   function initializeActoinHandlers() {
     $('#fb-button').on('click', function (e) {
       e.preventDefault();

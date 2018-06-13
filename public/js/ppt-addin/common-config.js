@@ -1,4 +1,6 @@
 var Config = function () {
+  'use strict';
+
   var token = localStorage.getItem('token');
   var currentTab = 'poll';
 

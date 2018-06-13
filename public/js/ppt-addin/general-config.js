@@ -1,4 +1,5 @@
 var GeneralConfig = function (SettingsController, QaConfig, PollConfig, Config) {
+  'use strict';
 
   function initializeActoinHandlers() {
     $('a[aria-controls=poll]').on('click', function (e) {

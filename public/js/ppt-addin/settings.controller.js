@@ -1,4 +1,6 @@
 var SettingsController = function (urls) {
+  'use strict';
+
   var settings = {};
   var pollId = '';
   var token = null;

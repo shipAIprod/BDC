@@ -1,4 +1,6 @@
 var AddinUI = function () {
+  'use strict';
+
   function initialize() {
     $('.btn-forgotpass').on('click', function (e) {
       e.preventDefault();

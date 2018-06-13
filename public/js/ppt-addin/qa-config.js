@@ -1,4 +1,6 @@
 var QaConfig = function(SettingsController, Config) {
+  'use strict';
+
   var isGeneral = false;
 
   function initializeActoinHandlers() {
