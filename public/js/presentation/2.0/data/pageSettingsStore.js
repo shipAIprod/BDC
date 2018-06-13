@@ -4,6 +4,7 @@ var PageSettingsStore = (function(debounce, links, request, PollS) {
   var save = debounce(_save, 300);
 
   function initialize(cb) {
+    properties = {};
     request.get({
       url: links.pageSettings + '?id=' + PollS.id()
     }, function(err, data) {
@@ -39,4 +40,4 @@ var PageSettingsStore = (function(debounce, links, request, PollS) {
     set: updateProperty
   };
 
-})(debounce, presentationPageURLs, SecureRequest, PollStore);
+})(debounce, templateLinks, SecureRequest, PollStore);

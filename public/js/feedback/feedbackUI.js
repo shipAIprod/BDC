@@ -1,0 +1,116 @@
+var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
+  'use strict';
+
+  var newPoll = false;
+  var feedbackTextLimit = {
+    wordCloud: 25,
+    qa: 300,
+  };
+
+  function initialize() {
+    setupListeners();
+    $(uiSelectors.feedbackInput).attr(uiSelectors.feedbackCharCountAttr, feedbackTextLimit[PollS.type()]);
+    PollS.register([{
+        name: 'newActive',
+        callback: onPollUpdate
+      },
+      {
+        name: 'feedback',
+        callback: onPollFeedback
+      }
+    ]);
+  }
+
+  function setupListeners() {
+    //-- Submit Response
+    $(uiSelectors.submitFeedback).on('click', function(e) {
+      e.preventDefault();
+      submitFeedback();
+    });
+
+    $(uiSelectors.feedbackInput).on('keydown', function(e) {
+      if(($(this).is('input') || e.shiftKey) && 13 === +e.keyCode) {
+        submitFeedback();
+      }
+    });
+
+    $(uiSelectors.showResponses).on('click', function(e) {
+      e.preventDefault();
+      showFeedbackList();
+    });
+
+    $(uiSelectors.showFeedbackInput).on('click', function(e) {
+      e.preventDefault();
+      $(uiSelectors.allResponsesSlide).removeClass('response-allvotes--visible');
+      $('.content--responseinit').removeClass('content--altstate');
+      $(uiSelectors.feedbackInput).val("").change();
+
+      setTimeout(function() {
+        $(uiSelectors.feedbackInput).focus();
+      }, 500);
+    })
+    .click();
+
+    $(uiSelectors.feedbackCharCount).each(function() {
+      var characterCount = parseInt($(this).attr(uiSelectors.feedbackCharCountAttr));
+      $(this).characterCounter({
+        limit: characterCount,
+        onExceed: function(count) {
+          $('.form-group--response').addClass('has-error');
+          $(uiSelectors.submitFeedback).addClass('disabled');
+        },
+        onDeceed: function(count) {
+          $('.form-group--response').removeClass('has-error');
+          $(uiSelectors.submitFeedback).removeClass('disabled');
+        }
+      });
+    });
+
+    // TODO: Like feedback, upcoming
+    $(uiSelectors.likeFeedback).on('click', function(e) {
+      e.preventDefault();
+      $(this).toggleClass('active');
+      feedbackList.like();
+    });
+  }
+
+  function submitFeedback() {
+    var response = $(uiSelectors.feedbackInput).val().trim();
+    if (!response) return;
+    $(uiSelectors.feedbackInput).blur();
+    $(uiSelectors.submitFeedback).attr('disabled', true).addClass('btn--loading');
+    PollS.submitFeedback(response, function(err) {
+      $(uiSelectors.responseReceivedConfirmation + (err ? +uiSelectors.failed : uiSelectors.success)).addClass('response-confirmation-visible');
+      setTimeout(function() {
+        $(uiSelectors.responseReceivedConfirmation).removeClass('response-confirmation-visible');
+        $(uiSelectors.submitFeedback).removeClass('btn--loading').attr('disabled', false);
+      }, 700);
+      if (!err) {
+        showFeedbackList(true);
+      }
+    });
+  }
+
+  function showFeedbackList(submittedFeedback) {
+    $(uiSelectors.feedbackInput).blur();
+    $(uiSelectors.allResponsesSlide).addClass('response-allvotes--visible');
+    $('.content--responseinit').addClass('content--altstate');
+  }
+
+  function onPollUpdate() {
+    newPoll = true;
+  }
+
+  function onPollFeedback() {
+    if (newPoll) {
+      feedbackList.clear();
+    }
+    feedbackList.add(newPoll ? PollS.feedback() : PollS.feedbackDiff(), newPoll);
+    newPoll = false;
+  }
+
+  return {
+    init: initialize
+  };
+
+})(jQuery, UIElements, PollStore, FeedbackList);

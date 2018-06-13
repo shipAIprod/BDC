@@ -6,8 +6,8 @@ var initAnim = false,
     openingAnim = false,
     singleVote = debounce(function(optionId) {
       Poll.vote(optionId, function() {
-        if(View.next() === 'nextLink') {
-          window.location.href = Poll.getNextLink();
+        if(View.next(optionId) === 'nextLink') {
+          window.location.href = Poll.getNextLink(optionId);
         }
       });
     }, 500, true);

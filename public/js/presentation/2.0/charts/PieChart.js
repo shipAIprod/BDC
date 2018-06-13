@@ -58,7 +58,6 @@ var PieChart = (function(hCharts) {
   };
 
   PieChart.prototype.updateColor = function(colorScheme, updateSeries) {
-    if (!this.chart) return;
     if(typeof updateSeries !== 'boolean') {
       updateSeries = true;
     }
@@ -79,6 +78,7 @@ var PieChart = (function(hCharts) {
   };
 
   PieChart.prototype.updateSeriesColor = function() {
+    if(!this.chart) return;
     var newSeries = [];
     for (var i = 0; i < this.series.length; ++i) {
       newSeries.push({
@@ -103,12 +103,13 @@ var PieChart = (function(hCharts) {
   };
 
   PieChart.prototype.reflow = function() {
-    this.chart.reflow();
+    this.chart && this.chart.reflow();
   };
 
   PieChart.prototype.clear = function() {
     if (this.chart) {
       this.chart.destroy();
+      this.chart = null;
     }
   };
 
@@ -145,7 +146,7 @@ var PieChart = (function(hCharts) {
   PieChart.prototype._createChart = function() {
     var self = this;
     if (this.chart) {
-      this.chart.destroy();
+      this.clear();
     }
     this.chart = hCharts.chart(this.containerClass, {
       chart: {

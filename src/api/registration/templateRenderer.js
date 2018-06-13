@@ -2,6 +2,8 @@ import controller from './controller';
 import twilioController from '../../controllers/twilio/controller';
 import PlanController from '../../controllers/plan/index';
 
+const basePath = process.env.API_ROOT;
+
 let renderSignUpTemplate = (req, res) => {
   res.render('registration/signup', {
     basePath: process.env.API_ROOT
@@ -53,6 +55,12 @@ let renderOnBoardingPage = (req, res) => {
   });
 };
 
+const renderEmailForm = (req, res) => {
+  res.render('registration/signup-email', {
+    basePath,
+  });
+};
+
 export default {
   renderSignUpTemplate,
   renderPlansPage,
@@ -60,4 +68,5 @@ export default {
   renderSuccessPage,
   renderPurchasePage,
   renderOnBoardingPage,
+  renderEmailForm,
 };

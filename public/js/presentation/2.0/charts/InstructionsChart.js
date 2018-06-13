@@ -28,6 +28,10 @@ var InstructionsChart = (function() {
     this._createChart();
   };
 
+  InstructionsChart.prototype.clear = function() {
+    $('.' + this.containerClass).empty();
+  };
+
   InstructionsChart.prototype._createChart = function() {
     $('.' + this.containerClass).empty();
     var $optionItem;

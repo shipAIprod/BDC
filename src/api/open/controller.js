@@ -75,7 +75,7 @@ function getFeedback (req, res, next) {
     excluded: (req.query.is_starred && req.query.is_starred === 'false' || req.query.is_starred === '0' ) ? 'starred': false
   };
 
-  getFeedbackController.list(req.userFromCustomerAPI.id, (err, data) => {
+  getFeedbackController.list({userId: req.userFromCustomerAPI.id}, (err, data) => {
   if (err) {
       console.log('error when getting feedback list ', err);
       return res.send(responseHandler.errorHandler(500, 'Error when getting feedback', req.query.output));

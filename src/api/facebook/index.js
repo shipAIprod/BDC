@@ -9,21 +9,19 @@ router.get('/confirm', authentication.confirm);
 router.put('/reset', authentication.reset);
 
 router.get('/pages', (req, res) => {
-  pages.get(req.user.id, result => {
+  pages.get(req.user.id, (result) => {
     res.send(result);
   });
 });
 
 router.get('/posts', (req, res) => {
   if (req.query.pageId) {
-    pages.getPosts(req.user.id, req.query.pageId, result => {
+    pages.getPosts(req.user.id, req.query.pageId, (result) => {
       res.send(result);
     });
   } else {
     res.status(400).json({ error: 'Missing parameter: Page id is missing'});
   }
 });
-
-// router.post('/', controller.create);
 
 module.exports = router;

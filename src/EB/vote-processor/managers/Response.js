@@ -31,7 +31,7 @@ function updateResponseCount(userId, count) {
     ExpressionAttributeValues: {
       ":val": +count,
     },
-    ReturnValues: "UPDATED_NEW"
+    ReturnValues: "ALL_NEW"
   };
 
   docClient.update(params, (err, data) => {

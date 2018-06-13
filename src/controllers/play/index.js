@@ -203,6 +203,7 @@ function getPollViewModel(poll, templateDescriptor) {
     poll.poll_setting.WEBCorrectOptionId = null;
   }
   templateDescriptor.templateName = poll.poll_setting.WEBTemplateName || 'general';
+  templateDescriptor.initPollId = poll && poll.id;
   templateDescriptor.pollInfo = JSON.stringify(poll);
 }
 
@@ -245,6 +246,8 @@ function getTemplatePreviewView(req, res) {
   req.templateInfo = JSON.parse(req.query.templateInfo);
   Object.assign(req.viewModel, {
     pollInfo: JSON.stringify(req.templateInfo.pollInfo),
+    initPollId: req.templateInfo.pollInfo.id,
+    demoMode: true,
     templateName: req.templateInfo.pollInfo.WEB.selectedTemplate
   });
 

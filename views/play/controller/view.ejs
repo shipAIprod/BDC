@@ -54,11 +54,11 @@ var View = (function() {
     showingResults = false;
   }
 
-  function getActionAfterVoting() {
+  function getActionAfterVoting(selectedOptionId) {
     if(Poll.resultsEnabled()) {
       // Show results
       return 'results';
-    } else if(Poll.getNextLink()) {
+    } else if(Poll.getNextLink(selectedOptionId)) {
       // Follow next link
       return 'nextLink';
     } else {

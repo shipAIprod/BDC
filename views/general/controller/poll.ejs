@@ -139,7 +139,7 @@ var Poll = (function() {
     var voteObj = {
       pollId: requestId,
       id: optionId,
-      userCookie: UserToken,
+      userCookie: UserToken.get(requestId),
       accountName: accountName
     };
     $.ajax({
@@ -369,10 +369,33 @@ var Poll = (function() {
     }
   }
 
-  function getNextLink() {
+  function getOptionProps(optionId) {
+    var props = {};
+    if(optionId && pollInfo && pollInfo.poll_questions &&
+       pollInfo.poll_questions[0] &&
+       pollInfo.poll_questions[0].poll_options) {
+      var options = pollInfo.poll_questions[0].poll_options;
+      for(var i = 0; i < options.length; ++i) {
+        if(optionId === options[i].id) {
+          props = options[i];
+          break;
+        }
+      }
+    }
+    return props;
+  }
+
+  function getNextLink(selectedOptionId) {
     var nextLink = '';
     var pollId = 0;
-    if (hasSettings() && viewType !== 'static' && getDynamicLink().length > 0) {
+    var optionProps = getOptionProps(+selectedOptionId);
+    if(optionProps.nextLink && optionProps.nextLinkType) {
+      if(optionProps.nextLinkType === 'poll') {
+        nextLink = getDynamicLink() + '/' + optionProps.nextLink;
+      } else {
+        nextLink = optionProps.nextLink;
+      }
+    } else if (hasSettings() && viewType !== 'static' && getDynamicLink().length > 0) {
       var nextType = pollInfo.poll_setting.WEBNextType || '';
       if (nextType === 'poll') {
         pollId = pollInfo.poll_setting.WEBNextPollId;

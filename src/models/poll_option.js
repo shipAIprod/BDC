@@ -7,6 +7,8 @@ let PollOption = database.define('poll_option', {
   optionText: Sequelize.STRING,
   TWHashtag: Sequelize.STRING,
   optionImage: Sequelize.STRING,
+  nextLink: Sequelize.STRING,
+  nextLinkType: Sequelize.STRING,
   userOptionId: Sequelize.INTEGER,
   order: Sequelize.INTEGER,
   isDeleted: Sequelize.BOOLEAN,

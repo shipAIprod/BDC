@@ -56,7 +56,7 @@ export function getList(req, res) {
     state = false;
   }
 
-  getFeedback.list(req.user.id, (err, data) => {
+  getFeedback.list({userId: req.user.id}, (err, data) => {
     if (err) {
       console.error('error when getting list of feedback', err);
       return res.status(500).json('error when getting list of feedback');
@@ -64,6 +64,37 @@ export function getList(req, res) {
     res.json(data);
   }, {selected: state, pollId: +req.query.pollId}, req.query.refDateTime, req.query.order);
 }
+
+export const getOpenFeedback = (req, res, next) => {
+  if(isNaN(Number(req.query.id))) {
+    return res.status(400).end();
+  }
+  req.pollId = +req.query.id;
+  next();
+};
+
+export const getListByPollId = (req, res) => {
+  const states = ['all', 'unread', 'starred', 'archived'];
+  if(!req.pollId ||
+     !req.query.state ||
+     states.indexOf(req.query.state) === -1) {
+    return res.status(400).end();
+  }
+
+  const selector = {};
+  const refDateTime = req.query.refDateTime || 0;
+  if(req.query.state !== 'all') {
+    selector.selected = req.query.state;
+  }
+
+  getFeedback.list({pollId: req.pollId}, (err, data) => {
+    if (err) {
+      console.error('Failed to get feedback list', err);
+      return res.status(500).end();
+    }
+    res.json(data.reverse());
+  }, selector, refDateTime, 'latest');
+};
 
 export function insertUserIds(req, res) {
   User.findAll({
@@ -88,7 +119,7 @@ export function insertUserIds(req, res) {
       ExpressionAttributeValues: {
         ":userId": 0,
       },
-      ReturnValues: "UPDATED_NEW"
+      ReturnValues: "ALL_NEW"
     };
 
     connection.scan(getParams, function(err, data) {
