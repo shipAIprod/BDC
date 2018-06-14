@@ -75,7 +75,7 @@ var QaConfig = function(SettingsController, Config) {
     });
   }
 
-  function uploadSettings() {
+  function updateSettings() {
     var darkMode = SettingsController.get('darkMode');
 
     $('.fs-checkbox-toggle').each(function (index) {
@@ -92,62 +92,40 @@ var QaConfig = function(SettingsController, Config) {
       $('.btn-all').removeClass('active');
     }
 
+    $('.qa-type a').removeClass('active');
+
     switch (SettingsController.get('qaType')) {
       case 'wall':
         $('.btn-wall').addClass('active');
-        $('.btn-single').removeClass('active');
-        $('.btn-list').removeClass('active');
         break;
       case 'single':
         $('.btn-single').addClass('active');
-        $('.btn-wall').removeClass('active');
-        $('.btn-list').removeClass('active');
         break;
       case 'list':
       default:
         $('.btn-list').addClass('active');
-        $('.btn-single').removeClass('active');
-        $('.btn-wall').removeClass('active');
         break;
     }
 
     if (!isGeneral || Config.currentTab() === 'other') {
+      $('.list-colordots a').removeClass('active');
+
       switch (SettingsController.get('qaTheme')) {
         case 'bluetheme':
           $('.btn-bluetheme').addClass('active');
-          $('.btn-mcolortheme').removeClass('active');
-          $('.btn-goldtheme').removeClass('active');
-          $('.btn-bwtheme').removeClass('active');
-          $('.btn-greentheme').removeClass('active');
           break;
         case 'goldtheme':
           $('.btn-goldtheme').addClass('active');
-          $('.btn-mcolortheme').removeClass('active');
-          $('.btn-bluetheme').removeClass('active');
-          $('.btn-bwtheme').removeClass('active');
-          $('.btn-greentheme').removeClass('active');
           break;
         case 'bwtheme':
           $('.btn-bwtheme').addClass('active');
-          $('.btn-mcolortheme').removeClass('active');
-          $('.btn-bluetheme').removeClass('active');
-          $('.btn-goldtheme').removeClass('active');
-          $('.btn-greentheme').removeClass('active');
           break;
         case 'greentheme':
           $('.btn-greentheme').addClass('active');
-          $('.btn-bwtheme').removeClass('active');
-          $('.btn-mcolortheme').removeClass('active');
-          $('.btn-bluetheme').removeClass('active');
-          $('.btn-goldtheme').removeClass('active');
           break;
         case 'default':
         default:
           $('.btn-mcolortheme').addClass('active');
-          $('.btn-bluetheme').removeClass('active');
-          $('.btn-goldtheme').removeClass('active');
-          $('.btn-bwtheme').removeClass('active');
-          $('.btn-greentheme').removeClass('active');
           break;
       }
     }
@@ -156,11 +134,11 @@ var QaConfig = function(SettingsController, Config) {
   function initialize(generalFlag) {
     isGeneral = generalFlag || false;
     initializeActionHandlers();
-    uploadSettings();
+    updateSettings();
   }
 
   return {
     init: initialize,
-    uploadSettings: uploadSettings,
+    updateSettings: updateSettings,
   };
 }(SettingsController, Config);

@@ -1,26 +1,17 @@
-var SettingsController = function (urls) {
+var SettingsController = function (urls, request) {
   'use strict';
 
   var settings = {};
   var pollId = '';
-  var token = null;
 
   function initialize(id, cb) {
     pollId = id;
-    token = localStorage.getItem('token');
-    $.ajax({
-      method: 'GET',
+    request.get({
       url: urls.pageSettings,
-      headers: { Authorization: 'Bearer ' + token },
       data: { id: pollId },
-      success: function (data) {
-        settings = data ? JSON.parse(data) : {};
-        cb();
-      },
-      error: function (err) {
-        settings = {};
-        cb();
-      },
+    }, function (err, data) {
+      settings = !err && data ? JSON.parse(data) : {};
+      cb();
     });
   }
 
@@ -30,38 +21,20 @@ var SettingsController = function (urls) {
 
   function setSetting(key, value) {
     settings[key] = value;
-    $.ajax({
-      method: 'POST',
+    request.post({
       url: urls.pageSettings + '?id=' + pollId,
-      headers: { Authorization: 'Bearer ' + token },
       data: { settings: JSON.stringify(settings) },
-      success: function (data) {
-        console.log(data);
-      },
-      error: function (err) {
-        console.log(err);
-      },
+    }, function (err, data) {
+      if (err) {
+        delete settings[key];
+      }
     });
   }
 
-  function uploadFile(url, data, done) {
+  function uploadFile(data, done) {
     var form = new FormData();
     form.append('filename', data);
-
-    $.ajax({
-      url: url,
-      data: form,
-      headers: { Authorization: 'Bearer ' + token },
-      processData: false,
-      contentType: false,
-      type: 'POST',
-      success: function (data) {
-        done(null, data);
-      },
-      error: function (err) {
-        done(err, null);
-      },
-    });
+    request.upload(urls.upload, form, function() {}, done);
   }
 
   return {
@@ -70,4 +43,4 @@ var SettingsController = function (urls) {
     set: setSetting,
     uploadLogo: uploadFile,
   };
-}(urls);
+}(urls, SecureRequest);

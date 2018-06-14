@@ -1,22 +1,14 @@
-var Config = function (pollId, urls) {
+var Config = function (pollId, urls, request) {
   'use strict';
 
   var token = localStorage.getItem('token');
   var currentTab = 'poll';
 
   function resetPoll(pollId, cb) {
-    $.ajax({
-      method: 'PUT',
+    request.put({
       url: urls.resetPoll,
-      headers: { Authorization: 'Bearer ' + token },
       data: { pollId: pollId },
-      success: function (data) {
-        cb();
-      },
-      error: function (err) {
-        cb();
-      },
-    });
+    }, cb);
   }
 
   function initializeActionHandlers() {
@@ -63,4 +55,4 @@ var Config = function (pollId, urls) {
     currentTab: getCurrentTab,
     resetPoll: resetPoll,
   };
-}(pollId, urls);
+}(pollId, urls, SecureRequest);

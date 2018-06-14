@@ -61,7 +61,7 @@ var PollConfig = function (SettingsController, Config) {
     });
   }
 
-  function uploadSettings() {
+  function updateSettings() {
     var darkMode = SettingsController.get('darkMode');
     var showInstructions = SettingsController.get('showInstructions');
 
@@ -73,51 +73,37 @@ var PollConfig = function (SettingsController, Config) {
       }
     });
 
+    $('.chart-type .btn').removeClass('active');
+
     switch (SettingsController.get('chartType')) {
       case 'column':
-        $('.btn-piechart').removeClass('active');
         $('.btn-columnchart').addClass('active');
-        $('.btn-linechart').removeClass('active');
         break;
       case 'bar':
-        $('.btn-piechart').removeClass('active');
-        $('.btn-columnchart').removeClass('active');
-        $('.btn-linechart').addClass('bar');
+        $('.btn-linechart').addClass('active');
         break;
       case 'pie':
       default:
         $('.btn-piechart').addClass('active');
-        $('.btn-columnchart').removeClass('active');
-        $('.btn-linechart').removeClass('active');
         break;
     }
 
     if (!isGeneral || Config.currentTab() === 'poll') {
+      $('.list-colordots a').removeClass('active');
+
       switch (SettingsController.get('chartColor')) {
         case 'blue':
-          $('.btn-mcolortheme').removeClass('active');
           $('.btn-bluetheme').addClass('active');
-          $('.btn-goldtheme').removeClass('active');
-          $('.btn-bwtheme').removeClass('active');
           break;
         case 'gold':
-          $('.btn-mcolortheme').removeClass('active');
-          $('.btn-bluetheme').removeClass('active');
           $('.btn-goldtheme').addClass('active');
-          $('.btn-bwtheme').removeClass('active');
           break;
         case 'bw':
-          $('.btn-mcolortheme').removeClass('active');
-          $('.btn-bluetheme').removeClass('active');
-          $('.btn-goldtheme').removeClass('active');
           $('.btn-bwtheme').addClass('active');
           break;
         case 'default':
         default:
           $('.btn-mcolortheme').addClass('active');
-          $('.btn-bluetheme').removeClass('active');
-          $('.btn-goldtheme').removeClass('active');
-          $('.btn-bwtheme').removeClass('active');
           break;
       }
     }
@@ -126,11 +112,11 @@ var PollConfig = function (SettingsController, Config) {
   function initialize(generalFlag) {
     isGeneral = generalFlag || false;
     initializeActionHandlers();
-    uploadSettings();
+    updateSettings();
   }
 
   return {
     init: initialize,
-    uploadSettings: uploadSettings,
+    updateSettings: updateSettings,
   };
 }(SettingsController, Config);

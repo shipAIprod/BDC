@@ -1,13 +1,13 @@
-var GeneralConfig = function (SettingsController, QaConfig, PollConfig, Config) {
+var GeneralConfig = function (SettingsController, QaConfig, PollConfig, Config, request) {
   'use strict';
 
   function initializeActionHandlers() {
     $('.poll-tab').on('click', function (e) {
-      PollConfig.uploadSettings();
+      PollConfig.updateSettings();
     });
 
     $('.other-tab').on('click', function (e) {
-      QaConfig.uploadSettings();
+      QaConfig.updateSettings();
     });
 
     $('input[name=check-dark]').on('click', function (e) {
@@ -24,14 +24,14 @@ var GeneralConfig = function (SettingsController, QaConfig, PollConfig, Config) 
 
     $('.logo-upload').on('change', function (e) {
       if(!e.target.files.length) return;
-      SettingsController.uploadLogo(urls.upload, e.target.files[0], function (err, data) {
+      SettingsController.uploadLogo(e.target.files[0], function (err, data) {
         console.log(err);
         console.log(data);
       });
     });
   }
 
-  function uploadSettings() {
+  function updateSettings() {
     var darkMode = SettingsController.get('darkMode');
     var autostart = SettingsController.get('autostart');
     var showInstructions = SettingsController.get('showInstructions');
@@ -49,10 +49,10 @@ var GeneralConfig = function (SettingsController, QaConfig, PollConfig, Config) 
 
   function initialize() {
     initializeActionHandlers();
-    uploadSettings();
+    updateSettings();
   }
 
   return {
     init: initialize,
   };
-}(SettingsController, QaConfig, PollConfig, Config);
+}(SettingsController, QaConfig, PollConfig, Config, SecureRequest);

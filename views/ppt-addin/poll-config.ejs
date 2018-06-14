@@ -44,7 +44,6 @@
 
       </div>
 
-
       <!-- Polls Config -->
       <div class="polls__config">
 
@@ -71,7 +70,6 @@
                     </label>
                   </div>
 
-
                   <div class="list-opts__switch">
                     <label for="check-instructions">
                       <input type="checkbox" class="switch switch--instructions" name="check-instructions" /> Instructions Only
@@ -83,7 +81,7 @@
                 <li>
                   <p class="list-opts__label">Visualization type</p>
 
-                  <div class="btn-group btn-group-rich-images btn-group-charttype">
+                  <div class="btn-group btn-group-rich-images btn-group-charttype chart-type">
                     <a href="#" class="btn btn-linechart active" data-chart=".presentationchart--line">
                       <img src="static/img/menuicon-bar.png" alt="Bars">
                       <p>Line bars</p>
@@ -127,19 +125,15 @@
 
                 </li>
 
-
-
               </ul>
 
             </form>
 
           </div>
 
-
         </div>
 
       </div>
-
 
       <!-- Footer -->
       <div class="polls__foot">
@@ -160,12 +154,8 @@
 
     </div>
 
-
   </main>
   <!-- End Content Block -->
-
-
-
 
   <script>
     var basePath = '<%- basePath %>';
@@ -179,6 +169,9 @@
   <script src="static/js/lib/core.js"></script>
   <script src="static/js/lib/touch.js"></script>
   <script src="static/js/lib/checkbox.js"></script>
+  <script src="static/js/utils.js"></script>
+  <script src="static/js/TokenManager.js"></script>
+  <script src="static/js/SecureRequest.js"></script>
   <script src="static/js/ppt-addin/authorization.controller.js"></script>
   <script src="static/js/ppt-addin/ui.js"></script>
   <script src="static/js/ppt-addin/common-config.js"></script>

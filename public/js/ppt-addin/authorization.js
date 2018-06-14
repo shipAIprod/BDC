@@ -1,7 +1,7 @@
 var Authorization = function () {
   'use strict';
 
-  function performLogin(email, password) {
+  function performLogin(email, password, cb) {
     $.ajax({
       method: 'POST',
       url: urls.auth,
@@ -11,14 +11,7 @@ var Authorization = function () {
       }),
       dataType: 'json',
       contentType: 'application/json; charset=utf-8',
-      success: function (data) {
-        if (data && data.token) {
-          localStorage.setItem('token', data.token);
-          localStorage.setItem('name', data.user.name);
-          localStorage.setItem('userId', data.user.id);
-          location.href = urls.pollsPage;
-        }
-      },
+      success: cb,
       error: function (err, message) {
         console.log(err, message);
       },
@@ -37,7 +30,14 @@ var Authorization = function () {
       e.preventDefault();
       var email = $(e.target).find('[name=email]').val();
       var password = $(e.target).find('[name=password]').val();
-      performLogin(email, password);
+      performLogin(email, password, function (data) {
+        if (data && data.token) {
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('name', data.user.name);
+          localStorage.setItem('userId', data.user.id);
+          location.href = urls.pollsPage;
+        }
+      });
     });
   }
 
