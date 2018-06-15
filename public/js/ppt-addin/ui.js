@@ -38,7 +38,7 @@ var AddinUI = function () {
 
     $('.btn-group .btn').on('click', function (e) {
       e.preventDefault();
-      $('.btn-group .btn').removeClass('active');
+      $(this).siblings().removeClass('active');
       $(this).addClass('active');
     });
 
