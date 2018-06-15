@@ -1,73 +1,16 @@
 <!DOCTYPE HTML>
 <html>
+<%- include('../components/head') %>
 
-<head>
-  <base href="<%- basePath %>">
-  <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-  <title>Swift by Excitem</title>
-  <meta name="author" content="Target">
-  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-  <link href="https://fonts.googleapis.com/css?family=Poppins:400,600" rel="stylesheet">
-  <link rel="icon" href="static/img/favicon.ico" type="image/x-icon" />
-  <link rel="stylesheet" href="static/css/bootstrap.min.css">
-  <link rel="stylesheet" href="static/css/style-pp.css">
-</head>
+  <body>
 
-<body>
+    <!-- Content -->
+    <main class="pluginui">
 
-  <!-- Content -->
-  <main class="pluginui">
+      <!-- Content Block -->
+      <div class="login">
 
-    <div class="polls">
-
-      <!-- Notification -->
-      <div class="confirmation">
-        <p>Are you sure you want to reset this poll?</p>
-        <div class="confirmation__cta">
-          <button class="btn btn-default btn-cancelconfirmation">Cancel</button>
-          <button class="btn btn-primary btn-reset">Reset poll</button>
-        </div>
-      </div>
-
-      <!-- Header -->
-      <div class="polls__head">
-
-        <div class="header">
-          <div class="header__msg">
-            <h1></h1>
-            <p>Select a poll from the list to proceed</p>
-          </div>
-          <div class="header__actions">
-            <div class="btngroup">
-              <button id="config-btn" class="btn btn-icon">
-                <i class="exicon-settings"></i>
-                <p>Configure</p>
-              </button>
-              <button id="refresh-btn" class="btn btn-icon">
-                <i class="exicon-refresh"></i>
-                <p>Refresh polls</p>
-              </button>
-              <button id="signout-btn" class="btn btn-icon">
-                <i class="exicon-logout"></i>
-                <p>Sign out</p>
-              </button>
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Polls List -->
-      <div class="polls__list scrollbar">
-        <div class="polls">
-        </div>
-      </div>
-
-      <!-- Footer -->
-      <div class="polls__foot">
-
-        <div class="site-logo">
+        <div class="login__logo site-logo animatedin">
 
           <svg class="logo-swift-svg" style="enable-background:new 0 0 107.1 54.6;" version="1.1" viewbox="0 0 107.1 54.6" x="0px"
             xmlns="http://www.w3.org/2000/svg" y="0px">
@@ -79,61 +22,99 @@
 
         </div>
 
-      </div>
+        <div class="login__body">
 
-    </div>
+          <!-- Form -->
+          <form class="form" id="login-form">
 
-    <div class="template">
-      <!-- Poll -->
-      <div class="poll">
-        <a href="#" class="poll__link">
-          <img class="poll__picto" src="" alt="Wordcloud" />
-          <div class="poll__title">
-            <h2></h2>
-            <p class="small grey poll__sec"></p>
-          </div>
-          <div class="poll__responses">
-            <p class="responses__no"></p>
-            <p class="small grey responses__label">Responses</p>
-          </div>
-        </a>
-        <div class="poll__actions">
-          <a id="reset-btn" class="btn-text btn-resetpoll">Reset</a>
-          <a href="#" class="btn btn-icon btn-add">
-            <p>Add</p>
-            <i class="exicon-pluscircle"></i>
-          </a>
+            <!-- Form: Login -->
+            <div class="form-login animatedin">
+
+              <h1>Welcome to Swift Polling</h1>
+              <p class="small">Sign in to your account to get started</p>
+
+              <div class="distancer distancer--supershort"></div>
+
+              <div class="form-group form-group--vert form-group--tight">
+                <input class="form-control" type="text" name="email" value="" placeholder="Enter email" />
+                <div class="form-group--withlink">
+                  <input class="form-control" type="password" name="password" value="" placeholder="Enter password" />
+                  <a href="#" class="form-group__link btn-forgotpass">Forgot?</a>
+                </div>
+              </div>
+
+              <div class="form-group form-group--tight">
+                <button type="submit" class="btn btn-primary btn-block">SIGN IN</button>
+              </div>
+              <div class="form-group form-group--tight">
+                <p class="ordelimit">
+                  <span>OR</span>
+                </p>
+              </div>
+              <div class="form-group form-group--tight">
+                <button type="submit" class="btn btn-facebook btn-block" id="fb-button">Sign in with Facebook</button>
+              </div>
+
+              <div class="form-group account-info">
+                <p>Don't have an account yet?
+                  <a href="api/v1/registration/signup">Sign Up></a>
+                </p>
+              </div>
+
+            </div>
+
+            <!-- Form Forgot Password -->
+            <div class="form-resetpass hidden-block">
+
+              <h1>Forgot password?</h1>
+              <p class="small">No worries, it happens. Enter your email and we'll send you reset password link.</p>
+
+              <div class="distancer distancer--supershort"></div>
+
+              <div class="form-group form-group--tight">
+                <input type="email" class="form-control" name=" " value="" placeholder="Enter your email" />
+              </div>
+              <div class="form-group form-group--tight">
+                <a href="#" class="btn btn-primary btn-block">Retrieve a new password</a>
+              </div>
+              <div class="distancer"></div>
+              <div class="form-group account-info">
+                <p>
+                  Remembered?
+                  <a href="#" class="btn-text btn-backlogin">Back</a>
+                </p>
+              </div>
+            </div>
+
+          </form>
+          <!-- End Form -->
+
         </div>
       </div>
-    </div>
+      <!-- End Content Block -->
 
-  </main>
-  <!-- End Content Block -->
+    </main>
+    <!-- End Content Block -->
+    <script>
+      var basePath = '<%- basePath %>';
+      var urls = JSON.parse('<%- urls %>');
 
-  <script>
-    var basePath = '<%- basePath %>';
-    var urls = JSON.parse('<%- urls %>');
-    var pollId = localStorage.getItem('userId');
-  </script>
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
-  <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.debug.js"></script>
-  <script src="static/js/lib/fabric.min.js"></script>
-  <script src="static/js/lib/bootstrap.min.js"></script>
-  <script src="static/js/lib/prefixfree.min.js"></script>
-  <script src="static/js/ppt-addin/authorization.controller.js"></script>
-  <script src="static/js/utils.js"></script>
-  <script src="static/js/TokenManager.js"></script>
-  <script src="static/js/SecureRequest.js"></script>
-  <script src="static/js/ppt-addin/common-config.js"></script>
-  <script src="static/js/ppt-addin/ui.js"></script>
-  <script src="static/js/ppt-addin/polls.js"></script>
-  <script>
-    AuthorizationChecker.checkToken();
-    // Office.initialize = function (reason) {
-      AddinUI.init();
-      Poll.init();
-    // };
-  </script>
-</body>
+    </script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+    <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.debug.js"></script>
+    <script src="static/js/lib/bootstrap.min.js"></script>
+    <script src="static/js/lib/prefixfree.min.js"></script>
+    <script src="static/js/lib/fabric.min.js"></script>
+    <script src="static/js/utils.js"></script>
+    <script src="static/js/ppt-addin/ui.js"></script>
+    <script src="static/js/ppt-addin/authorization.js"></script>
+    <script>
+      // Office.initialize = function (reason) {
+        AddinUI.init();
+        Authorization.init();
+      // };
+
+    </script>
+  </body>
 
 </html>

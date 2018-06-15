@@ -19,7 +19,7 @@ const urls = {
 };
 
 const authorization = (req, res) => {
-  res.render('ppt-addin/authorization', {
+  res.render('ppt-addin/pages/authorization', {
     basePath,
     urls: JSON.stringify(urls),
   });
@@ -27,7 +27,7 @@ const authorization = (req, res) => {
 
 const generalConfig = (req, res) => {
   const { userId } = req.query;
-  res.render('ppt-addin/general-config', {
+  res.render('ppt-addin/pages/general-config', {
     basePath,
     userId,
     urls: JSON.stringify(urls),
@@ -36,7 +36,7 @@ const generalConfig = (req, res) => {
 
 const qaConfig = (req, res) => {
   const { pollId } = req.query;
-  res.render('ppt-addin/qa-config', {
+  res.render('ppt-addin/pages/qa-config', {
     basePath,
     pollId,
     urls: JSON.stringify(urls),
@@ -45,7 +45,7 @@ const qaConfig = (req, res) => {
 
 const pollConfig = (req, res) => {
   const { pollId } = req.query;
-  res.render('ppt-addin/poll-config', {
+  res.render('ppt-addin/pages/poll-config', {
     basePath,
     pollId,
     urls: JSON.stringify(urls),
@@ -53,7 +53,7 @@ const pollConfig = (req, res) => {
 };
 
 const polls = (req, res) => {
-  res.render('ppt-addin/polls', {
+  res.render('ppt-addin/pages/polls', {
     basePath,
     urls: JSON.stringify(urls),
   });

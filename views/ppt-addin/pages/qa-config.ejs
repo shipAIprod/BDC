@@ -1,0 +1,77 @@
+<!DOCTYPE HTML>
+<html>
+<%- include('../components/head') %>
+
+  <body>
+    <main class="pluginui">
+      <%- include('../components/confirmation') %>
+
+        <div class="polls">
+          <!-- Header -->
+          <div class="polls__head polls__head--compact">
+            <div class="header">
+              <div class="header__msg">
+                <a href="#" class="btn-back">
+                  <i class="exicon-arrow"></i>Back</a>
+                <p>Configure the look and feel of your poll and insert it</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="polls__config">
+            <div class="config config--withctrl">
+              <div class="config__ctrl">
+                <a href="#" class="btn-text btn-resetpoll">Reset</a>
+                <a href="#" class="btn btn-icon btn-add">
+                  <p>Add to slide</p>
+                  <i class="exicon-pluscircle"></i>
+                </a>
+              </div>
+
+              <div class="config__opts">
+                <form class="form">
+                  <%- include('../components/qa-config') %>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <%- include('../components/footer') %>
+        </div>
+    </main>
+
+    <script>
+      var basePath = '<%- basePath %>';
+      var urls = JSON.parse('<%- urls %>');
+      var pollId = '<%- pollId %>';
+
+    </script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+    <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.debug.js"></script>
+    <script src="static/js/lib/bootstrap.min.js"></script>
+    <script src="static/js/lib/prefixfree.min.js"></script>
+    <script src="static/js/lib/core.js"></script>
+    <script src="static/js/lib/touch.js"></script>
+    <script src="static/js/lib/checkbox.js"></script>
+    <script src="static/js/utils.js"></script>
+    <script src="static/js/TokenManager.js"></script>
+    <script src="static/js/SecureRequest.js"></script>
+    <script src="static/js/ppt-addin/authorization.controller.js"></script>
+    <script src="static/js/ppt-addin/ui.js"></script>
+    <script src="static/js/ppt-addin/common-config.js"></script>
+    <script src="static/js/ppt-addin/settings.controller.js"></script>
+    <script src="static/js/ppt-addin/qa-config.js"></script>
+    <script>
+      AuthorizationChecker.checkToken();
+      // Office.initialize = function (reason) {
+      SettingsController.init(pollId, function () {
+        AddinUI.init();
+        Config.init();
+        QaConfig.init();
+      });
+      // };
+
+    </script>
+  </body>
+
+</html>
