@@ -43,11 +43,7 @@ var Config = function (pollId, urls, request) {
   }
 
   function initialize() {
-    if (token) {
-      initializeActionHandlers();
-    } else {
-      location.href = urls.authorizationPage;
-    }
+    initializeActionHandlers();
   }
 
   return {

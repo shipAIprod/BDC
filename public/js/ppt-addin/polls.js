@@ -71,8 +71,8 @@ var Poll = function (Config, request) {
       if (currentPollId) {
         Config.resetPoll(currentPollId, function () {
           getPolls(renderPolls);
-        $('.confirmation').removeClass('confirmation--visible');
-        currentPollId = null;
+          $('.confirmation').removeClass('confirmation--visible');
+          currentPollId = null;
         });
       }
     });
