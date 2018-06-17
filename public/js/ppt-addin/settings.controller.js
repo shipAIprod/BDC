@@ -9,6 +9,7 @@ var SettingsController = function (urls, request) {
     request.get({
       url: urls.pageSettings,
       data: { id: pollId },
+      contentType: 'application/json',
     }, function (err, data) {
       settings = !err && data ? JSON.parse(data) : {};
       cb();
@@ -23,7 +24,8 @@ var SettingsController = function (urls, request) {
     settings[key] = value;
     request.post({
       url: urls.pageSettings + '?id=' + pollId,
-      data: { settings: JSON.stringify(settings) },
+      data: JSON.stringify({ settings: settings }),
+      contentType: 'application/json',
     }, function (err, data) {
       if (err) {
         delete settings[key];

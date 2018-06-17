@@ -50,12 +50,6 @@ export const updatePresentationPageSettings = (req, res) => {
     return res.status(400).end();
   }
 
-  try {
-    req.body.settings = JSON.parse(req.body.settings);
-  } catch(e) {
-    console.log('updatePresentationPageSettings: Corrupted settings JSON');
-    return res.status(400).end();
-  }
   settings.save(req.pollId, req.body.settings);
   res.status(200).end();
 };
