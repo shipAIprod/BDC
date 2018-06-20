@@ -390,7 +390,7 @@ var Poll = (function() {
     var pollId = 0;
     var optionProps = getOptionProps(+selectedOptionId);
     if(optionProps.nextLink && optionProps.nextLinkType) {
-      if(optionProps.nextLinkType === 'poll') {
+      if(optionProps.nextLinkType === 'poll') { // callToAction, leaderboard, storyLink
         nextLink = getDynamicLink() + '/' + optionProps.nextLink;
       } else {
         nextLink = optionProps.nextLink;
