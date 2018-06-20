@@ -137,6 +137,7 @@ let insertWebPollIntoDDB = ({poll, userData, makePollActive}, callback) => {
         "resultsEnabled": poll.poll_setting.WEBResultsEnabled,
         "showCorrectOption": poll.poll_setting.WEBShowCorrectOption,
         "correctOptionId": poll.poll_setting.WEBCorrectOptionId || null,
+        "correctAnswerText": poll.poll_setting.WEBCorrectAnswerText || null,
         "correctOptionPoints": poll.poll_setting.WEBCorrectOptionPoints || false,
         "resultsPageText": poll.poll_setting.WEBResultPageText || false,
         "scheduled": !!poll.poll_setting.scheduled,
@@ -334,6 +335,7 @@ let notifyClients = ({poll, userData, makePollActive, isNew}) => {
   pollData.isActive = makePollActive;
   if(!pollData.poll_setting.WEBShowCorrectOption) {
     pollData.poll_setting.WEBCorrectOptionId = null;
+    pollData.poll_setting.WEBCorrectAnswerText = null;
   }
   clients.broadcast('/poll', pollData.id, 'change', {
     delta: false,
