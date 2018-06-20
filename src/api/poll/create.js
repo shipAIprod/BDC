@@ -89,7 +89,7 @@ function insertIntoRDS (req, res, next) {
           }
           if(typeof req.body.WEB !== 'undefined' &&
              typeof req.body.WEB.correctOptionId !== 'undefined') {
-            updateCorrectOptionId(req, (err) => {
+            updateCorrectOptionId(req.body, (err) => {
               if(err) {
                 return res.errorHandler('RDS_correct_option_update');
               }
@@ -105,20 +105,24 @@ function insertIntoRDS (req, res, next) {
 }
 
 function insertPollSettings (req, res, next) {
-  createPoll.insertPollSettings(req.body, () => {
+  createPoll.insertPollSettings(req.body, (err) => {
+    if(err) {
+      console.log('Failed insertPollSettings', err);
+    }
     next();
   });
 }
 
-function updateCorrectOptionId (req, clb) {
-  getPoll.getPollOptionsByQuestionId(req.body.questionId, (err, options) => {
+function updateCorrectOptionId (data, clb) {
+  getPoll.getPollOptionsByQuestionId(data.questionId, (err, options) => {
     if (err) {
       return clb(err);
     }
     let setOptionId = false;
+    data.WEB.correctOptionId = data.WEB.correctOptionId.trim();
     options.forEach(option => {
-      if(!setOptionId && option.optionText === req.body.WEB.correctOptionId) {
-        req.body.WEB.correctOptionId = option.id;
+      if(!setOptionId && option.optionText === data.WEB.correctOptionId) {
+        data.WEB.correctOptionId = option.id;
         setOptionId = true;
       }
     });
