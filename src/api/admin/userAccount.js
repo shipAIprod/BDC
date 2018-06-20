@@ -209,7 +209,7 @@ const enableGamification = (req, res, next) => {
   if(isNaN(canGamify)) {
     return res.status(200).end();
   }
-  gamify.enable(canGamify, userId, (error) => {
+  gamify.activate(canGamify, userId, (error) => {
     if(error) {
       return errorResponse(res, error);
     }
