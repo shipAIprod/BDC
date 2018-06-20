@@ -1,0 +1,97 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('../../static/head'); %>
+  <link href="https://fonts.googleapis.com/css?family=Lato:400,700" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style-mt.css">
+</head>
+
+<body class="user-vote <%- embedClass %>">
+  <!-- Preloader -->
+  <div class="preloader">
+    <div class="circle">
+      <canvas class="line" width="560" height="560"></canvas>
+      <div class="head">
+        <p class="show">POLL</p>
+        <h2></h2>
+        <div class="loadmsg">
+          <p class="percent"><span>0</span>%</p>
+          <p class="loading">LOADING</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- End Preloader -->
+  <!-- Poll -->
+  <section class="poll">
+    <!-- Bg image -->
+    <div class="bg" style="background-image: url(img/mt-bg.jpg)"></div>
+    <!-- Header -->
+    <div class="header play-user-name">
+      <p></p>
+    </div>
+    <!-- End Header -->
+    <!-- Main Content -->
+    <section class="main-content">
+      <!-- Question -->
+      <div class="question">
+        <img class="branding" src="static/img/header-logo.png" alt="Health & Fitness Expo" />
+      </div>
+      <!-- Votes -->
+      <div class="content content-scrollable">
+        <div class="content-inner">
+          <p class="form-question"><strong class="question-text"></strong></p>
+          <!-- Voting Box -->
+          <div class="vote-box vote-box--votes">
+            <div class="votes votes-noimg votes-qa voting-options">
+            </div>
+            <!-- Votes inline results -->
+            <div class="votes-results">
+              <p class="correct"><img src="static/img/icon-happy-smiley.png" alt="Happy Smiley" />Congrats, you're right! You've earned 1 entry!</p>
+              <p class="incorrect"><img src="static/img/icon-sad-smiley.png" alt="Sad Smiley" />Incorrect! The correct answer is Twice a year.</p>
+              <a href="mt-select-booth.html" class="btn btn-primary">SIGUE JUGANDO</a>
+            </div>
+          </div>
+          <!-- End Voting Box -->
+        </div>
+      </div>
+      <div class="footer" data-iframe-height="1">
+        <div class="footer-back">
+          <a href="<%- gamificationLinks.play %>" class="btn-back"><i class="icon-arrow"></i>REGRESAR</a>
+        </div>
+        <div class="footer-powered">
+          <p>Powered by</p>
+          <img src="static/img/logo-excitem-white.png" alt="Excitem" />
+        </div>
+        <div class="footer-logo-corner">
+          <!-- <img src="img/logo-fuse.png" alt="Fuse"/> -->
+        </div>
+      </div>
+    </section>
+    <!-- End Main Content -->
+  </section>
+  <!-- End Poll -->
+  <div class="templates">
+    <div class="vote poll-item custom-fuse">
+      <a href="#" class="">
+          <div class="vote-name">
+            <p></p>
+          </div>
+        </a>
+    </div>
+    <ul>
+      <li class="result-item">
+        <p class="name"></p>
+        <div class="barbg">
+          <div class="bar" data-perc="0">
+            <p class="perc">0%</p>
+          </div>
+        </div>
+      </li>
+    </ul>
+  </div>
+  <%- include('../../play/common'); %>
+</body>
+
+</html>

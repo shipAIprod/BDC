@@ -88,7 +88,8 @@ function insertIntoRDS (req, res, next) {
             return res.errorHandler('RDS_options_not_inserted');
           }
           if(typeof req.body.WEB !== 'undefined' &&
-             typeof req.body.WEB.correctOptionId !== 'undefined') {
+             typeof req.body.WEB.correctOptionId !== 'undefined' &&
+             req.body.WEB.correctOptionId) {
             updateCorrectOptionId(req.body, (err) => {
               if(err) {
                 return res.errorHandler('RDS_correct_option_update');
