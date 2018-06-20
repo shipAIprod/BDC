@@ -9,7 +9,7 @@ import resourceLimitController from '../../controllers/responseLimit/index';
 const router = express.Router();
 
 router.post('/createUser', [userController.create, controller.giveInitialAccountName, controller.setDefaultTemplates,
-  controller.giveInitialPlan, resourceLimitController.insertInitialPlanResponseLimit, controller.insertUserSettings, controller.addDefaultView, login]);
+  controller.giveInitialPlan, resourceLimitController.insertInitialPlanResponseLimit, controller.insertUserSettings, controller.insertEndpointSettings, controller.addDefaultView, login]);
 router.get('/signup', templateRenderer.renderSignUpTemplate);
 router.get('/signup-plans', templateRenderer.renderPlansPage);
 router.get('/signup-payment', templateRenderer.renderPaymentPage);

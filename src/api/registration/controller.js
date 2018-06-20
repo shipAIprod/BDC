@@ -4,6 +4,7 @@ import database from '../../lib/database.js';
 import Plan from '../../models/plan';
 import User from '../../models/user';
 import UserSettings from '../../models/user_settings';
+import endpointSetting from '../../models/endpoint_setting';
 import View from '../../models/view';
 import Coupon from '../../controllers/payment/coupon';
 import UserUpdate from '../../controllers/user/update';
@@ -268,6 +269,14 @@ const insertUserSettings = (req, res, next) => {
   });
 };
 
+const insertEndpointSettings = (req, res, next) => {
+  endpointSetting.create({ userId: req.body.userId }).then((endpointSetting) => {
+    next();
+  }).catch((err) => {
+    res.status(400).json('endpoint settings not created');
+  });
+};
+
 const addDefaultView = (req, res, next) => {
   View.create({
     userId: req.body.userId,
@@ -394,6 +403,7 @@ export default {
   checkCoupon,
   changePhoneNumber,
   insertUserSettings,
+  insertEndpointSettings,
   addDefaultView,
   giveInitialAccountName,
   setDefaultTemplates,
