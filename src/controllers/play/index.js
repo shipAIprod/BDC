@@ -206,6 +206,7 @@ function getPollViewModel(poll, templateDescriptor) {
   }
   if(!poll.poll_setting.WEBShowCorrectOption) {
     poll.poll_setting.WEBCorrectOptionId = null;
+    poll.poll_setting.WEBCorrectAnswerText = null;
   }
   templateDescriptor.templateName = poll.poll_setting.WEBTemplateName || 'general';
   templateDescriptor.initPollId = poll && poll.id;
