@@ -162,6 +162,27 @@
       $('body').addClass('start');
       gamification && gamification.init();
       preloader();
+      //pollId, answer, accountName
+      $(submitFeedback).click(function(e) {
+        e.preventDefault();
+        gamification && gamification.userVote({
+          pollId: PollStore.id(),
+          accountName: accountName,
+          answer: $(feedbackInput).text()
+        }, function(err, response) {
+          $('.votes-results p').css('display', 'none');
+          if(response && response.body &&
+             response.body.success) {
+            if(response.body.success === 'correct') {
+              $('.votes-results .correct').css('display', 'block');
+              $('.votes-results').fadeIn(350);
+            } else {
+              $('.votes-results .incorrect').css('display', 'block');
+              $('.votes-results').fadeIn(350);
+            }
+          }
+        });
+      });
     });
 
     function preloader() {
@@ -197,12 +218,6 @@
         }
       });
     }
-    /*
-    Changes:
-    Update editPollCorrectOptionPoints to save correct feedback answer
-    gamification.userVote, send feedback, SLS registerVote checks for feedback match, if none points = 0
-    Let client side know if they got points or not
-    */
   </script>
 </body>
 

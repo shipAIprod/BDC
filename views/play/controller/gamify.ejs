@@ -226,6 +226,8 @@
         haveCallback && cb();
         return;
       }
+      var response;
+      var error;
       $.ajax({
         url: links.userVote,
         type: 'POST',
@@ -234,13 +236,15 @@
           'Authorization': token
         },
         success: function(data) {
+          response = data;
           console.log('successfuly registered', data);
         },
-        error: function(error) {
-          console.log('error', error, error.status);
+        error: function(err) {
+          error = err;
+          console.log('error', err, err.status);
         },
         complete: function() {
-          haveCallback && cb();
+          haveCallback && cb(error, response);
         }
       });
     }
