@@ -188,7 +188,9 @@
     }
 
     function updateSkippedAccounts(add) {
-      add = add || true;
+      if(typeof add === 'undefined') {
+        add = true;
+      }
       var skippedAccounts = JSON.parse(localStorage.getItem('skipped_registration')) || [];
 
       if (add) {

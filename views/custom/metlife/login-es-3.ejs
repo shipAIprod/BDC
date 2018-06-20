@@ -1,0 +1,238 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <base href="<%- basePath %>">
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>Passport to Health</title>
+  <meta name="description" content="">
+  <meta name="author" content="">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <link href="https://fonts.googleapis.com/css?family=Lato:400,700" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/bootstrap.min.css">
+  <link rel="stylesheet" href="static/css/style-mt.css">
+</head>
+
+<body>
+  <!-- Btn back to start -->
+  <!-- <a href="#" class="btn btn-back btn-backtostart"><i class="icon-arrow"></i>BACK</a> -->
+  <!-- Poll -->
+  <section class="poll">
+    <!-- Bg image -->
+    <div class="bg" style="background-image: url(static/img/mt-bg.jpg)"></div>
+    <!-- Main Content -->
+    <section class="main-content">
+      <!-- Question -->
+      <div class="question">
+        <img class="branding" src="static/img/header-logo.png" alt="Health & Fitness Expo" />
+      </div>
+      <!-- Votes -->
+      <div class="content content-copy">
+        <div class="content-clip">
+          <div class="content-inner content-inner--narrow">
+            <form class="form form-registration" action="mt-select-booth.html">
+              <p class="error-message email-auth-error-message"></p>
+              <div class="form-group">
+                <input class="form-control fName" type="text" name=" " value="" placeholder="Nombre*" />
+              </div>
+              <div class="form-group">
+                <input class="form-control lName" type="text" name=" " value="" placeholder="Apellido*" />
+              </div>
+              <div class="row">
+                <div class="col-xs-4">
+                  <div class="form-group">
+                    <input class="form-control month" type="text" name=" " value="" placeholder="mm*" />
+                  </div>
+                </div>
+                <div class="col-xs-4">
+                  <div class="form-group">
+                    <input class="form-control day" type="text" name=" " value="" placeholder="dd*" />
+                  </div>
+                </div>
+                <div class="col-xs-4">
+                  <div class="form-group">
+                    <input class="form-control year" type="text" name=" " value="" placeholder="aaaa*" />
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <input class="form-control phoneNumber" type="tel" name=" " value="" placeholder="Teléfono*" />
+              </div>
+              <div class="form-group">
+                <input class="form-control email" type="email" name=" " value="" placeholder="E-Mail*" />
+              </div>
+              <div class="form-group">
+                <input class="form-control password" type="password" name=" " value="" placeholder="Contraseña*" />
+              </div>
+              <div class="form-group">
+                <input class="form-control zipCode" type="number" name=" " value="" placeholder="Código postal*" />
+              </div>
+              <div class="checkbox optIn">
+                <label>
+                  <input type="checkbox">Sí. Yo quiero recibir alertas de boletines de última hora e información acerca de promociones futuras de NBC New York.
+                </label>
+              </div>
+              <div class="checkbox optIn">
+                <label>
+                  <input type="checkbox">Sí. Yo quiero recibir alertas de boletines de última hora e información acerca de promociones futuras de Telemundo 47.
+                </label>
+              </div>
+              <div class="checkbox optIn">
+                <label>
+                  <input type="checkbox">Sí, por favor compartan mi dirección de correo electrónico con Quest Diagnostics con el propósito de recibir mensajes de mercadeo por parte de Quest Diagnostics.
+                </label>
+              </div>
+              <div class="checkbox optIn">
+                <label>
+                  <input type="checkbox">Sí, por favor compartan mi dirección de correo electrónico con Hackensack Meridian Health con el propósito de recibir mensajes de mercadeo por parte de Hackensack Meridian Health.
+                </label>
+              </div>
+              <div class="form-group">
+                <button id="signup" type="submit" class="btn btn-block btn-primary">INSCRÍBETE</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      <!-- End Content -->
+      <div class="footer">
+        <div class="footer-back">
+          <a href="<%- gamificationLinks.login %>?step=2" class="btn-back"><i class="icon-arrow"></i>REGRESAR</a>
+        </div>
+        <div class="footer-powered">
+          <p>Powered by</p>
+          <img src="static/img/logo-excitem-white.png" alt="Excitem" />
+        </div>
+        <div class="footer-logo-corner">
+          <!-- <img src="img/logo-fuse.png" alt="Fuse"/> -->
+        </div>
+      </div>
+    </section>
+    <!-- End Main Content -->
+  </section>
+  <!-- End Poll -->
+  <div class="loader-wrapper">
+    <div class="loader"></div>
+  </div>
+  <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+  <script src="static/js/lib/bootstrap.min.js"></script>
+  <script src="static/js/lib/jquery.DEPreLoad.js"></script>
+  <script src="static/js/lib/prefixfree.min.js"></script>
+  <script src="static/js/lib/fastclick.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.8.3/modernizr.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/webshim/1.16.0/dev/polyfiller.js"></script>
+  <%- include('../../play/controller/gamify'); %>
+  <script type="text/javascript">
+    $(document).ready(function($) {
+      FastClick.attach(document.body);
+      $('body').addClass('start');
+    });
+
+    function showLoader() {
+      $(".loader-wrapper").fadeIn(250);
+    }
+
+    function hideLoader() {
+      $(".loader-wrapper").fadeOut(250);
+    }
+
+    function showErrorMessage(message) {
+      if (!message.length) return;
+      $('.email-auth-error-message').text(message);
+      $('.email-auth-error-message').fadeIn(500);
+      hideLoader();
+      $('.content-clip').scrollTop(0);
+    }
+
+    function hideErrorMessage() {
+      $('.email-auth-error-message').text('');
+      $('.email-auth-error-message').hide();
+    }
+
+    function validateSignUpFields(data, clb) {
+      var errorMessage = '';
+      if (!data.name) {
+        errorMessage = 'Please provide your full name';
+      } else if (!data.birthday) {
+        errorMessage = 'Please provide a date of birth';
+      } else if (!data.phoneNumber) {
+        errorMessage = 'Please provide a phone number';
+      } else if (!data.email) {
+        errorMessage = 'Please provide an email';
+      } else if (!Array.isArray(data.email.match(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i))) {
+        errorMessage = 'The entered email is invalid';
+      } else if (!data.password) {
+        errorMessage = 'Please provide a password';
+      } else if (!data.zipCode) {
+        errorMessage = 'Please provide a zip code';
+      } else {
+        hideErrorMessage();
+      }
+
+      showErrorMessage(errorMessage);
+      clb(errorMessage.length > 0);
+    }
+
+    function toPlay(err) {
+      if (err) {
+        return hideLoader();
+      }
+      window.location.href = gamification.getLink('play');
+    }
+
+    function getBirthday() {
+      var month = $('.form-group .month').val();
+      var day = $('.form-group .day').val();
+      var year = $('.form-group .year').val();
+      if(!month || !day || !year) return null;
+      return month + '-' + day + '-' + year;
+    }
+
+    function getName() {
+      var fName = $('.form-group .fName').val();
+      var lName = $('.form-group .lName').val();
+      if(!fName && !lName) return null;
+      return fName + ' ' + lName;
+    }
+
+    function getOptIns() {
+      var optIns = [];
+      $('.optIn').each(function() {
+        if(!$(this).find('input').is(':checked')) return;
+        optIns.push($(this).find('span').text());
+      });
+      return optIns;
+    }
+
+    $('#signup').on('click', function(e) {
+      e.preventDefault();
+      var data = {
+        email: $('.form-group .email').val(),
+        password: $('.form-group .password').val(),
+        birthday: getBirthday(),
+        name: getName(),
+        zipCode: $('.form-group .zipCode').val(),
+        phoneNumber: $('.form-group .phoneNumber').val(),
+        optIns: JSON.stringify(getOptIns()),
+      };
+
+      validateSignUpFields(data, function(err) {
+        !err && gamification.signUp(data, function(err, data) {
+          if(err) {
+            return showErrorMessage('There was an error when trying to sign you up, please try again.');
+          } else if(data && data.errorMessage) {
+            return showErrorMessage(data.errorMessage);
+          }
+          gamification.saveUserInfo(data, 'email', toPlay);
+        });
+      });
+
+    });
+  </script>
+</body>
+
+</html>

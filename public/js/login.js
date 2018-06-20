@@ -137,7 +137,7 @@ $(document).ready(function($) {
         } else if(data && data.errorMessage) {
           return showErrorMessage(data.errorMessage);
         }
-        saveUserInfo(data, 'email');
+        gamification.saveUserInfo(data, 'email', toPlay);
       });
     });
   });
@@ -149,7 +149,10 @@ $(document).ready(function($) {
       password: $('.form-group .password').val(),
       birthday: $('.form-group .birthday').val(),
       acceptTerms: $('#accept-terms').is(":checked"),
-      name: $('.form-group .full-name').val()
+      name: $('.form-group .full-name').val(),
+      zipCode: '',
+      phoneNumber: '',
+      optIns: '',
     };
 
     validateSignUpFields(data, function(err) {
@@ -159,7 +162,7 @@ $(document).ready(function($) {
         } else if(data && data.errorMessage) {
           return showErrorMessage(data.errorMessage);
         }
-        saveUserInfo(data, 'email');
+        gamification.saveUserInfo(data, 'email', toPlay);
       });
     });
 
@@ -174,6 +177,13 @@ $(document).ready(function($) {
     e.preventDefault();
     openUrlInNewTab($(this).attr("href"));
   });
+
+  function toPlay(err) {
+    if (err) {
+      return hideLoader();
+    }
+    window.location.href = gamification.getLink('play');
+  }
 
   function openUrlInNewTab(url) {
     var win = window.open(url, '_blank');
@@ -191,10 +201,7 @@ $(document).ready(function($) {
       if (err || !data) {
         return hideLoader();
       }
-      gamification.saveUserInfo(data, 'facebook', function(err) {
-        if (err) hideLoader();
-        window.location.href = gamification.getLink('play');
-      });
+      gamification.saveUserInfo(data, 'facebook', toPlay);
     });
   }
 });

@@ -65,7 +65,7 @@ export function loadPlayView(req, res, next) {
     gamify: req.gamify
   });
 
-  if(req.gamify && req.gamify.enabled) {
+  if(req.gamify.enabled) {
     req.viewModel.gamificationLinks = getGamificationLinks(req.accountName);
   }
 
@@ -137,16 +137,21 @@ function loadLoginTemplate(req, res) {
     return res.status(404).end();
   }
   let templateName = 'login';
-  if(req.gamify && req.gamify.loginTemplate) {
-    templateName = req.gamify.loginTemplate;
+
+  if(req.gamify.loginTemplate) {
+    let step = 1;
+    if(!isNaN(+req.query.step)) {
+      step = +req.query.step;
+    }
+    templateName = `${req.gamify.loginTemplate}-${step}`;
   }
+
   Object.assign(req.viewModel, {
     templateName,
     backgroundURI: 'static/img/fuse-bg.jpg',
     logoURI: 'static/img/logo-trivial-takedown.png',
     accountName: req.accountName,
   });
-
   res.render(req.viewModel.templateName, req.viewModel);
 }
 
@@ -156,7 +161,7 @@ function loadLeaderboardTemplate(req, res) {
   }
   const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/`;
   let templateName = 'leaderboard';
-  if(req.gamify && req.gamify.leaderboardTemplate) {
+  if(req.gamify.leaderboardTemplate) {
     templateName = req.gamify.leaderboardTemplate;
   }
 
