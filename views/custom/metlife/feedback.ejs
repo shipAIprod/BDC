@@ -165,6 +165,8 @@
       //pollId, answer, accountName
       $(submitFeedback).click(function(e) {
         e.preventDefault();
+        // HACK
+        window.location.href = gamification && gamification.getLink('play');
         gamification && gamification.userVote({
           pollId: PollStore.id(),
           accountName: accountName,
