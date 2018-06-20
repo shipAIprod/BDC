@@ -163,7 +163,7 @@
       gamification && gamification.init();
       preloader();
       //pollId, answer, accountName
-      $(submitFeedback).click(function(e) {
+      $(UIElements.submitFeedback).click(function(e) {
         e.preventDefault();
         // HACK
         window.location.href = gamification && gamification.getLink('play');
