@@ -162,7 +162,8 @@
 
     function setupListeners() {
       $('.boothlinks .btn').click(function(e) {
-        e.preventDefault();
+        // HACK
+        //e.preventDefault();
         vote($(this).attr('option-id'));
       });
     }
