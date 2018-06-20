@@ -1745,3 +1745,11 @@ button:focus {
     font-size: 1.4em;
   }
 }
+
+.templates {
+  display: none;
+}
+
+.thankyou-end {
+  display: none;
+}

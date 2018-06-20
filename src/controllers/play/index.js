@@ -237,8 +237,8 @@ function loadPlayTemplate(req, res) {
       req.viewModel.activePollLink += `${req.accountName}/active`;
       getPoll.getActivePollByAccount(req.accountName, (err, poll) => {
         !err && poll && getPollViewModel(poll, req.viewModel);
-        res.render(req.viewModel.templateName, req.viewModel);
-      });
+        res.render('custom/metlife/vote', req.viewModel);
+      });//req.viewModel.templateName
     break;
   }
 }

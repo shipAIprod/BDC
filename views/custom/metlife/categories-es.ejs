@@ -1,0 +1,201 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <base href="<%- basePath %>">
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>Passport to Health</title>
+  <meta name="description" content="">
+  <meta name="author" content="">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="icon" href="static/img/favicon.ico" type="image/x-icon" />
+  <link href="https://fonts.googleapis.com/css?family=Lato:400,700" rel="stylesheet">
+  <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+  <link rel="stylesheet" href="static/css/style-mt.css">
+</head>
+
+<body>
+  <!-- Btn back to start -->
+  <!-- <a href="#" class="btn btn-back btn-backtostart"><i class="icon-arrow"></i>BACK</a> -->
+  <!-- Poll -->
+  <section class="poll <%- embedClass %>">
+    <!-- Bg image -->
+    <div class="bg" style="background-image: url(static/img/mt-bg.jpg)"></div>
+    <!-- Main Content -->
+    <section class="main-content">
+      <!-- Question -->
+      <div class="question">
+        <img class="branding" src="static/img/header-logo.png" alt="Health & Fitness Expo" />
+      </div>
+      <!-- Votes -->
+      <div class="content content-copy">
+        <div class="content-clip">
+          <div class="content-inner">
+            <p><strong>Por favor, selecciona un estand</strong></p>
+            <div class="boothlinks">
+              <!--
+                <a href="#" class="btn btn-primary btn-1">
+                  <div class="link-content">
+                    <img src="static/img/logo-quest-diagnostics.png" alt="Quest Diagnostics"/>
+                    <p>Blood Test</p>
+                  </div>
+                  <div class="link-booth">
+                    <p>BOOTH #128</p>
+                  </div>
+                </a> -->
+              <a href="#" class="btn btn-primary vote-1 btn-2">
+                <div class="link-content">
+                  <img class="logo-double" src="static/img/logo-quest-diagnostics.png" alt="Quest Diagnostics" />
+                  <!-- <p>Multiple Choice</p> -->
+                </div>
+                <div class="link-booth">
+                  <p>BOOTH #128</p>
+                </div>
+              </a>
+              <a href="#" class="btn btn-primary bluebg vote-2 btn-3">
+                <div class="link-content">
+                  <img class="logo" src="static/img/logo-hmh.png" alt="Hackensack Meridian Health" />
+                </div>
+                <div class="link-booth">
+                  <p>BOOTH #199</p>
+                </div>
+              </a>
+              <a href="#" class="btn btn-primary violetbg vote-3 btn-4">
+                <div class="link-content">
+                  <img class="logo" src="static/img/logo-stop-shop-pharmacy.png" alt="Stop & Shop Pharmacy" />
+                </div>
+                <div class="link-booth">
+                  <p>BOOTH #110</p>
+                </div>
+              </a>
+              <a href="#" class="btn btn-primary orangebg vote-4 btn-5">
+                <div class="link-content">
+                  <img class="logo-half" src="static/img/logo-telemundo.png" alt="Telemundo T47" />
+                  <p class="text-inline">FÚTBOL</p>
+                </div>
+                <div class="link-booth">
+                  <p>BOOTH #P6</p>
+                </div>
+              </a>
+              <a href="#" class="btn btn-primary greenbg vote-5 btn-6">
+                <div class="link-content">
+                  <p>FITNESS AGE CHALLENGE</p>
+                </div>
+                <div class="link-booth">
+                  <p>BOOTH #F11</p>
+                </div>
+              </a>
+              <a href="#" class="btn btn-primary pinkbg vote-6 btn-7">
+                <div class="link-content">
+                  <p>JAWONIO</p>
+                </div>
+                <div class="link-booth">
+                  <p>BOOTH #324</p>
+                </div>
+              </a>
+              <a href="#" class="btn btn-primary tealbg vote-7 btn-8">
+                <div class="link-content">
+                  <p>NJ EYE AND EAR</p>
+                </div>
+                <div class="link-booth">
+                  <p>BOOTH #201</p>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- End Content -->
+      <div class="footer" data-iframe-height="1">
+        <div class="footer-back">
+          <a href="<%- gamificationLinks.login %>?step=2" class="btn-back"><i class="icon-arrow"></i>REGRESAR</a>
+        </div>
+        <div class="footer-powered">
+          <p>Powered by</p>
+          <img src="static/img/logo-excitem-white.png" alt="Excitem" />
+        </div>
+        <div class="footer-logo-corner">
+          <p>&nbsp;</p>
+        </div>
+      </div>
+    </section>
+    <!-- End Main Content -->
+  </section>
+  <!-- End Poll -->
+  <script type="text/javascript" src="static/js/play/gameToken.js"></script>
+  <script type="text/javascript" src="static/js/play/sessionToken.js"></script>
+  <%- include('../../play/base'); %>
+  <%- include('../../play/controller/gamify'); %>
+  <script type="text/javascript">
+    var pollInfo = <%- pollInfo %>;
+    var pollId;
+    var selectedOptions;
+
+    init();
+
+    function init() {
+      $(document).ready(function() {
+        FastClick.attach(document.body);
+        $('body').addClass('start');
+
+        pollId = pollInfo.id;
+        if(pollInfo && pollInfo.poll_questions &&
+           pollInfo.poll_questions[0] &&
+           pollInfo.poll_questions[0].poll_options) {
+          var options = pollInfo.poll_questions[0].poll_options;
+          for(var i = 1; i <= options.length; ++i) {
+            $('.vote-' + i).attr('option-id', options[i - 1].id);
+          }
+        }
+
+        getSelectedOptions();
+        showSelectedOptions();
+        setupListeners();
+      });
+    }
+
+    function setupListeners() {
+      $('.boothlinks .btn').click(function(e) {
+        e.preventDefault();
+        vote($(this).attr('option-id'));
+      });
+    }
+
+    function showSelectedOptions() {
+      for(var i = 0; i < selectedOptions.length; ++i) {
+        $('.boothlinks .btn[option-id="' + selectedOptions[i] + '"]').addClass('disabled');
+      }
+    }
+
+    function vote(optionId) {
+      Poll.vote(optionId, function() {
+        saveSelectedOption(optionId);
+        setTimeout(function() {
+          if(View.next(optionId) === 'nextLink') {
+            window.location.href = Poll.getNextLink(optionId);
+          }
+        }, 500);
+      });
+    }
+
+    function getSelectedOptions() {
+      selectedOptions = localStorage.getItem('optionsForPoll' + pollId);
+      try {
+        selectedOptions = JSON.parse(selectedOptions) || [];
+      } catch (e) {
+        selectedOptions = [];
+      }
+    }
+
+    function saveSelectedOption(optionId) {
+      selectedOptions.push(optionId);
+      showSelectedOptions();
+      localStorage.setItem('optionsForPoll' + pollId, JSON.stringify(selectedOptions));
+    }
+  </script>
+</body>
+
+</html>

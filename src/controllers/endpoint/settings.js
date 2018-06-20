@@ -9,10 +9,8 @@ function getGamificationSetting(settings) {
      settings.endpoint_settings.length) {
     response = settings.endpoint_settings[0].dataValues;
   }
-  if(response.gamify) {
-    response.enabled = response.gamify;
-    delete response.gamify;
-  }
+  response.enabled = response.gamify;
+  delete response.gamify;
   return response;
 }
 
