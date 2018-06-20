@@ -168,7 +168,12 @@
       $(UIElements.submitFeedback).click(function(e) {
         e.preventDefault();
         // HACK
-        window.location.href = gamification && gamification.getLink('play');
+        $('.votes-results .correct').css('display', 'block');
+        $('.votes-results').fadeIn(350);
+        setTimeout(function() {
+          window.location.href = gamification && gamification.getLink('play');
+        }, 3000);
+
         gamification && gamification.userVote({
           pollId: PollStore.id(),
           accountName: accountName,
