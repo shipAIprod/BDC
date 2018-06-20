@@ -62,6 +62,9 @@
         <div class="presentation__qasingle qa-view">
           <div class="list-questions-single owl-carousel"></div>
         </div>
+        <div class="presentation__qalist">
+          <div class="list-questions-qa"></div>
+        </div>
       </div>
 
       <!-- Notification -->
@@ -95,10 +98,20 @@
     </ul>
     <img class="user-logo" src="">
 
-    <div class="question">
+    <div class="question common" id="">
       <div class="question__content">
           <p class="question__q"></p>
           <p class="question__timestamp"></p>
+      </div>
+    </div>
+
+    <div class="question active">
+      <div class="avatar">
+        <i class="icon-user"></i>
+      </div>
+      <div class="question__content">
+        <p class="question__q"></p>
+        <p class="question__timestamp"></p>
       </div>
     </div>
   </div>
@@ -141,6 +154,7 @@
   <script src="static/js/presentation/2.0/feedback/WordCloud.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/feedback/MultiFeedback.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/feedback/SingleFeedback.js<%- versionSuffix %>"></script>
+  <script src="static/js/presentation/2.0/feedback/ListFeedback.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/pollUI.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/userUI.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/feedbackUI.js<%- versionSuffix %>"></script>

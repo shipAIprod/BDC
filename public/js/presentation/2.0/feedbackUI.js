@@ -91,6 +91,7 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
     var feedback = initView ? PollS.feedback(feedbackType, true) : PollS.feedbackDiff(feedbackType);
     var qaView = SettingsS.get(activeView + 'Type') || 'wall';
     console.log('initQAView', feedbackType, qaView, initView);
+
     if(qaView === 'wall') {
       MultiFeedbackView.add(feedback, initView);
     } else if(qaView === 'single') {
@@ -99,7 +100,7 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
         singleFeedbackViewNotify();
       }
     } else if(qaView === 'list') {
-      // TODO
+      ListFeedbackView.init(feedback);
     }
   }
 
