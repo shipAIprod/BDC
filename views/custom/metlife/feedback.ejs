@@ -170,7 +170,7 @@
         gamification && gamification.userVote({
           pollId: PollStore.id(),
           accountName: accountName,
-          answer: $(feedbackInput).text().trim()
+          answer: $(UIElements.feedbackInput).val().trim()
         }, function(err, response) {
           $('.votes-results p').css('display', 'none');
           if(response && response.success) {
@@ -184,7 +184,7 @@
           }
           setTimeout(function() {
             var nextLink = PollStore.nextLink();
-            if(viewType !== 'static') {
+            if(nextLink && viewType !== 'static') {
               window.location.href = nextLink;
             }
           }, 3000);

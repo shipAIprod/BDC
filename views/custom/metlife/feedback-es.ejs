@@ -63,7 +63,7 @@
             <div class="votes-results">
               <p class="correct"><img src="static/img/icon-happy-smiley.png" alt="Happy Smiley" />¡Felicidades! ¡Ganaste X oportunidades más!</p>
               <p class="incorrect"><img src="static/img/icon-sad-smiley.png" alt="Sad Smiley" />¡Incorrecto! La respuesta es 2 veces al año.</p>
-              <a href="<%- gamificationLinks.play %>" class="btn btn-primary">CONTINUE PLAYING</a>
+              <a href="<%- gamificationLinks.play %>" class="btn btn-primary">SIGUE JUGANDO</a>
             </div>
           </div>
           <!-- End Voting Box -->
@@ -165,12 +165,12 @@
       gamification && gamification.init();
       preloader();
       //pollId, answer, accountName
-      $(submitFeedback).click(function(e) {
+      $(UIElements.submitFeedback).click(function(e) {
         e.preventDefault();
         gamification && gamification.userVote({
           pollId: PollStore.id(),
           accountName: accountName,
-          answer: $(feedbackInput).text()
+          answer: $(UIElements.feedbackInput).val().trim()
         }, function(err, response) {
           $('.votes-results p').css('display', 'none');
           if(response && response.success) {
@@ -182,6 +182,12 @@
               $('.votes-results').fadeIn(350);
             }
           }
+          setTimeout(function() {
+            var nextLink = PollStore.nextLink();
+            if(nextLink && viewType !== 'static') {
+              window.location.href = nextLink;
+            }
+          }, 3000);
         });
       });
     });
