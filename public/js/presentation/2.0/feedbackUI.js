@@ -1,4 +1,4 @@
-var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCloudV, SingleFeedbackView, MultiFeedbackView) {
+var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCloudV, SingleFeedbackView, MultiFeedbackView, ListFeedbackView) {
   'use strict';
 
   var activeView = '';
@@ -33,7 +33,6 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
     } else if(view === 'single') {
       SingleFeedbackView.refresh();
     } else if(view === 'list') {
-      // TODO
     }
   }
 
@@ -53,6 +52,7 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
     if(['poll', 'wordCloud'].indexOf(PollS.type()) !== -1) {
       SingleFeedbackView.clear();
       MultiFeedbackView.clear();
+      ListFeedbackView.clear();
     }
   }
 
@@ -100,7 +100,7 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
         singleFeedbackViewNotify();
       }
     } else if(qaView === 'list') {
-      ListFeedbackView.init(feedback);
+      ListFeedbackView.init(feedback, initView);
     }
   }
 
@@ -157,6 +157,12 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
       switchColor('bwtheme');
     });
 
+    $('.btn-list').on('click', function(e) {
+      e.preventDefault();
+      switchQAView('list');
+      initQAView(true);
+    });
+
     $('.btn-single').on('click', function(e) {
       e.preventDefault();
       switchQAView('single');
@@ -190,4 +196,4 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
     init: initialize,
     clear: tearDown,
   };
-})(jQuery, debounce, UiNotification, PollStore, PageSettingsStore, WordCloudView, SingleFeedbackView, MultiFeedbackView);
+})(jQuery, debounce, UiNotification, PollStore, PageSettingsStore, WordCloudView, SingleFeedbackView, MultiFeedbackView, ListFeedbackView);

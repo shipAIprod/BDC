@@ -16,7 +16,7 @@ var MultiFeedbackView = (function () {
     for(var id in feedbacks) {
       question = feedbacks[id];
       if(init || question.action === 'add') {
-        var $question = $('.templates ' + childClass).clone();
+        var $question = $('.templates ' + childClass + '.common').clone();
         $question.attr('data-id', question.feedbackId);
         $question.attr(timeStampAttr, question.receivedTimeStamp);
         $question.find(timeStampText).text(constructAnswerDate(question.receivedTimeStamp));

@@ -3,24 +3,32 @@ var ListFeedbackView = (function () {
 
   var containerClass = '.list-questions-qa';
 
-  function appendQuestion(question) {
+  function appendQuestion(question, isEven) {
+    var questionClass = isEven ? 'question--alt' : '';
     var $container = $(containerClass);
     var $question = $('.templates .question.active').clone();
+    $question.addClass(questionClass);
     $question.find('.question__timestamp').text(constructAnswerDate(question.receivedTimeStamp));
-    $question.find('.question__content p').text(question.message);
+    $question.find('.question__q').text(question.message);
 
-    $container.insertBefore($question, $container.firstChild);
+    $container.prepend($question);
   }
 
   function clear() {
-    $('.presentation__qalist').empty();
-    $('.presentation__qalist').append('<div class="list-questions-qa"></div>');
+    $('.list-questions-qa').empty();
   }
 
-  function initListFeedback(feedbacks) {
-    clear();
+  function initListFeedback(feedbacks, init) {
+    if (init) {
+      clear();
+    }
+    var index = 0;
 
-    feedbacks.forEach(appendQuestion);
+    for (var key in feedbacks) {
+      var feedback = feedbacks[key];
+      var isEven = index++ % 2 === 0;
+      appendQuestion(feedback, isEven);
+    }
   }
 
   return {
