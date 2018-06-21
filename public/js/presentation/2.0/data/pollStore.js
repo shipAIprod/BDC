@@ -28,6 +28,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   var votesRaw;
   var pollInfo;
   var pollId = null;
+  var accountName = null;
   var pollType = 'poll';
   var haveResults = false;
   var haveFeedback = false;
@@ -61,7 +62,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     for(var i = 0; i < filters.length; ++i) {
       if(!isNaN(+filters[i])) {
         pollId = +filters[i];
-        break;
+      } else {
+        accountName = filters[i];
       }
     }
 
@@ -574,6 +576,52 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     }
   }
 
+  function getOptionProps(optionId) {
+    var props = {};
+    if(optionId && pollInfo && pollInfo.poll_questions &&
+       pollInfo.poll_questions[0] &&
+       pollInfo.poll_questions[0].poll_options) {
+      var options = pollInfo.poll_questions[0].poll_options;
+      for(var i = 0; i < options.length; ++i) {
+        if(optionId === options[i].id) {
+          props = options[i];
+          break;
+        }
+      }
+    }
+    return props;
+  }
+
+  function getPlayLink() {
+    var append = accountName ? accountName + '/' : '';
+    return links.playBase + append;
+  }
+
+  function getNextLink(selectedOptionId) {
+    var nextLink = '';
+    var targetPollId = 0;
+    var optionProps = getOptionProps(+selectedOptionId);
+    if(optionProps.nextLink && optionProps.nextLinkType) {
+      if(optionProps.nextLinkType === 'poll') {
+        nextLink = getPlayLink() + optionProps.nextLink;
+      } else {
+        nextLink = optionProps.nextLink;
+      }
+    } else if (pollInfo && pollInfo.poll_setting) {
+      var nextType = pollInfo.poll_setting.WEBNextType || '';
+      if (nextType === 'poll') {
+        targetPollId = pollInfo.poll_setting.WEBNextPollId;
+        nextLink = (targetPollId) ? getPlayLink() + '/' + targetPollId : '';
+      } else if (nextType === 'leaderboard') {
+        nextLink = getPlayLink() + '/leaderboard';
+      } else if (nextType === 'callToAction') {
+        targetPollId = pollId;
+        nextLink = (targetPollId) ? getPlayLink() + '/' + targetPollId + '/message': '';
+      }
+    }
+    return nextLink;
+  }
+
   function feedbackDelta(type) {
     type = type || 'all';
     return model.feedback[type].diff;
@@ -638,6 +686,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     question: getQuestionText,
     options: getOptions,
     results: getResults,
+    nextLink: getNextLink,
     addSettingsStore: addSettingsStore,
     submitFeedback: submitFeedback,
     background: getBackgroundURL,

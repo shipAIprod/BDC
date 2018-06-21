@@ -76,7 +76,6 @@
   <!-- End Poll -->
   <div class="templates">
     <div class="vote poll-item custom-fuse">
-      <!-- HACK -->
       <a href="#" class="">
           <div class="vote-name">
             <p></p>
@@ -95,12 +94,6 @@
     </ul>
   </div>
   <%- include('../../play/common'); %>
-  <script type="text/javascript">
-    $('.voting-options').on('click', '.poll-item a', function(e) {
-      e.preventDefault();
-      window.location.href = gamification && gamification.getLink('play');
-    });
-  </script>
 </body>
 
 </html>

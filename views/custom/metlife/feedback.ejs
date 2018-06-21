@@ -112,8 +112,8 @@
   <script src="static/js/TokenManager.js"></script>
   <script src="static/js/UserToken.js"></script>
   <script src="static/js/SecureRequest.js"></script>
-  <script type="text/javascript" src="static/js/play/gameToken.js"></script>
-  <script type="text/javascript" src="static/js/play/sessionToken.js"></script>
+  <script src="static/js/play/gameToken.js"></script>
+  <script src="static/js/play/sessionToken.js"></script>
   <%- include('../../play/controller/gamify'); %>
   <script type="text/javascript">
   var staticContentLink = '<%- staticContentLink %>',
@@ -164,20 +164,13 @@
       $('body').addClass('start');
       gamification && gamification.init();
       preloader();
-      //pollId, answer, accountName
       $(UIElements.submitFeedback).click(function(e) {
         e.preventDefault();
-        // HACK
-        $('.votes-results .correct').css('display', 'block');
-        $('.votes-results').fadeIn(350);
-        setTimeout(function() {
-          window.location.href = gamification && gamification.getLink('play');
-        }, 3000);
 
         gamification && gamification.userVote({
           pollId: PollStore.id(),
           accountName: accountName,
-          answer: $(feedbackInput).text()
+          answer: $(feedbackInput).text().trim()
         }, function(err, response) {
           $('.votes-results p').css('display', 'none');
           if(response && response.body &&
@@ -190,6 +183,12 @@
               $('.votes-results').fadeIn(350);
             }
           }
+          setTimeout(function() {
+            var nextLink = PollStore.nextLink();
+            if(viewType !== 'static') {
+              window.location.href = nextLink;
+            }
+          }, 3000);
         });
       });
     });
