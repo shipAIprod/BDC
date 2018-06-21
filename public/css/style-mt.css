@@ -1753,3 +1753,7 @@ button:focus {
 .thankyou-end {
   display: none;
 }
+
+.boothlinks .btn.disabled {
+  pointer-events: auto;
+}
