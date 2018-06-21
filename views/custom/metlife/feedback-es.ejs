@@ -173,9 +173,8 @@
           answer: $(feedbackInput).text()
         }, function(err, response) {
           $('.votes-results p').css('display', 'none');
-          if(response && response.body &&
-             response.body.success) {
-            if(response.body.success === 'correct') {
+          if(response && response.success) {
+            if(response.success === 'correct') {
               $('.votes-results .correct').css('display', 'block');
               $('.votes-results').fadeIn(350);
             } else {
