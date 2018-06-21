@@ -37,27 +37,16 @@
             <form class="form form-registration" action="mt-select-booth.html">
               <p class="error-message email-auth-error-message"></p>
               <div class="form-group">
+                <span>Already Registered? <a href="#">Click Here</a></span>
+              </div>
+              <div class="form-group">
                 <input class="form-control fName" type="text" name=" " value="" placeholder="Nombre*" />
               </div>
               <div class="form-group">
                 <input class="form-control lName" type="text" name=" " value="" placeholder="Apellido*" />
               </div>
-              <div class="row">
-                <div class="col-xs-4">
-                  <div class="form-group">
-                    <input class="form-control month" type="text" name=" " value="" placeholder="mm*" />
-                  </div>
-                </div>
-                <div class="col-xs-4">
-                  <div class="form-group">
-                    <input class="form-control day" type="text" name=" " value="" placeholder="dd*" />
-                  </div>
-                </div>
-                <div class="col-xs-4">
-                  <div class="form-group">
-                    <input class="form-control year" type="text" name=" " value="" placeholder="aaaa*" />
-                  </div>
-                </div>
+              <div class="form-group">
+                <input class="form-control birthday" type="date" name=" " value="" placeholder="Date of Birth" />
               </div>
               <div class="form-group">
                 <input class="form-control phoneNumber" type="tel" name=" " value="" placeholder="Teléfono*" />
@@ -66,10 +55,18 @@
                 <input class="form-control email" type="email" name=" " value="" placeholder="E-Mail*" />
               </div>
               <div class="form-group">
+                <input class="form-control zipCode" type="number" name=" " value="" placeholder="Código postal*" />
+              </div>
+              <div class="form-group">
                 <input class="form-control password" type="password" name=" " value="" placeholder="Contraseña*" />
               </div>
               <div class="form-group">
-                <input class="form-control zipCode" type="number" name=" " value="" placeholder="Código postal*" />
+                <input class="form-control confirm-password" type="password" name=" " value="" placeholder="Confirm Password*" />
+              </div>
+              <div class="checkbox optIn terms">
+                <label>
+                  <input type="checkbox"><span>I agree to the <a href="#">terms and conditions</a>*</span>
+                </label>
               </div>
               <div class="checkbox optIn">
                 <label>
@@ -156,7 +153,9 @@
 
     function validateSignUpFields(data, clb) {
       var errorMessage = '';
-      if (!data.name) {
+      if(!$('.optIn.terms input').is(':checked')) {
+        errorMessage = 'Please accept the terms & conditions to proceed';
+      } else if (!data.name) {
         errorMessage = 'Please provide your full name';
       } else if (!data.birthday) {
         errorMessage = 'Please provide a date of birth';
@@ -168,6 +167,8 @@
         errorMessage = 'The entered email is invalid';
       } else if (!data.password) {
         errorMessage = 'Please provide a password';
+      } else if (data.password !== $('.confirm-password').val()) {
+        errorMessage = 'Please enter the same password';
       } else if (!data.zipCode) {
         errorMessage = 'Please provide a zip code';
       } else {
@@ -186,11 +187,7 @@
     }
 
     function getBirthday() {
-      var month = $('.form-group .month').val();
-      var day = $('.form-group .day').val();
-      var year = $('.form-group .year').val();
-      if(!month || !day || !year) return null;
-      return month + '-' + day + '-' + year;
+      return $('.form-group .birthday').val();
     }
 
     function getName() {
