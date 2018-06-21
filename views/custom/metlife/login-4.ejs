@@ -1,0 +1,153 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <base href="<%- basePath %>">
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>Passport to Health</title>
+  <meta name="description" content="">
+  <meta name="author" content="">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="icon" href="static/img/favicon.ico" type="image/x-icon" />
+  <link href="https://fonts.googleapis.com/css?family=Lato:400,700" rel="stylesheet">
+  <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+  <link rel="stylesheet" href="static/css/style-mt.css">
+</head>
+
+<body>
+  <!-- Btn back to start -->
+  <!-- <a href="#" class="btn btn-back btn-backtostart"><i class="icon-arrow"></i>BACK</a> -->
+  <!-- Poll -->
+  <section class="poll">
+    <!-- Bg image -->
+    <div class="bg" style="background-image: url(static/img/mt-bg.jpg)"></div>
+    <!-- Main Content -->
+    <section class="main-content">
+      <!-- Question -->
+      <div class="question">
+        <img class="branding" src="static/img/header-logo.png" alt="Health & Fitness Expo" />
+      </div>
+      <!-- Votes -->
+      <div class="content content-copy">
+        <div class="content-clip">
+          <div class="content-inner content-inner--narrow">
+            <form class="form form-registration" action="mt-select-booth.html">
+              <p class="error-message email-auth-error-message"></p>
+              <div class="form-group">
+                <input class="form-control email" type="email" name=" " value="" placeholder="E-Mail*" />
+              </div>
+              <div class="form-group">
+                <input class="form-control password" type="password" name=" " value="" placeholder="Password*" />
+              </div>
+              <div class="form-group">
+                <button id="signin" type="submit" class="btn btn-block btn-primary">Sign In</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      <!-- End Content -->
+      <div class="footer" data-iframe-height="1">
+        <div class="footer-back">
+          <a href="<%- gamificationLinks.login %>?step=3" class="btn-back"><i class="icon-arrow"></i>BACK</a>
+        </div>
+        <div class="footer-powered">
+          <p>Powered by</p>
+          <img src="static/img/logo-excitem-white.png" alt="Excitem" />
+        </div>
+        <div class="footer-logo-corner">
+          <!-- <img src="img/logo-fuse.png" alt="Fuse"/> -->
+        </div>
+      </div>
+    </section>
+    <!-- End Main Content -->
+  </section>
+  <!-- End Poll -->
+  <div class="loader-wrapper">
+    <div class="loader"></div>
+  </div>
+  <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+  <script src="static/js/lib/bootstrap.min.js"></script>
+  <script src="static/js/lib/jquery.DEPreLoad.js"></script>
+  <script src="static/js/lib/prefixfree.min.js"></script>
+  <script src="static/js/lib/fastclick.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.8.3/modernizr.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/webshim/1.16.0/dev/polyfiller.js"></script>
+  <script src="static/js/lib/iframeResizer.contentWindow.min.js"></script>
+  <%- include('../../play/controller/gamify'); %>
+  <script type="text/javascript">
+    $(document).ready(function($) {
+      FastClick.attach(document.body);
+      $('body').addClass('start');
+    });
+
+    function showLoader() {
+      $(".loader-wrapper").fadeIn(250);
+    }
+
+    function hideLoader() {
+      $(".loader-wrapper").fadeOut(250);
+    }
+
+    function showErrorMessage(message) {
+      if (!message.length) return;
+      $('.email-auth-error-message').text(message);
+      $('.email-auth-error-message').fadeIn(500);
+      hideLoader();
+      $('.content-clip').scrollTop(0);
+    }
+
+    function hideErrorMessage() {
+      $('.email-auth-error-message').text('');
+      $('.email-auth-error-message').hide();
+    }
+
+    function validateSignInFields(data, clb) {
+      var errorMessage = '';
+      if (!data.email) {
+        errorMessage = 'Please provide an email';
+      } else if (!Array.isArray(data.email.match(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i))) {
+        errorMessage = 'The entered email is invalid';
+      } else if (!data.password) {
+        errorMessage = 'Please provide a password';
+      } else {
+        hideErrorMessage();
+      }
+
+      showErrorMessage(errorMessage);
+      clb(errorMessage.length > 0);
+    }
+
+    function toPlay(err) {
+      if (err) {
+        return hideLoader();
+      }
+      window.location.href = gamification.getLink('play');
+    }
+
+    $('#signin').on('click', function(e) {
+      e.preventDefault();
+      var data = {
+        email: $('.form-group .email').val(),
+        password: $('.form-group .password').val(),
+      };
+
+      validateSignInFields(data, function(err) {
+        !err && gamification.signIn(data, function(err, data) {
+          if(err) {
+            return showErrorMessage('There was an error when trying to sign you up, please try again.');
+          } else if(data && data.errorMessage) {
+            return showErrorMessage(data.errorMessage);
+          }
+          gamification.saveUserInfo(data, 'email', toPlay);
+        });
+      });
+
+    });
+  </script>
+</body>
+
+</html>
