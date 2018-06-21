@@ -128,11 +128,11 @@
   <script type="text/javascript" src="static/js/play/gameToken.js"></script>
   <script type="text/javascript" src="static/js/play/sessionToken.js"></script>
   <%- include('../../play/base'); %>
-  <%- include('../../play/controller/gamify'); %>
   <script type="text/javascript">
     var pollInfo = <%- pollInfo %>;
     var pollId;
     var selectedOptions;
+    var gamification;
 
     init();
 

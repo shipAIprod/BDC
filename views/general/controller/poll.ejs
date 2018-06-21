@@ -170,6 +170,8 @@ var Poll = (function() {
         }
         invokeCallback();
       });
+    } else {
+      invokeCallback();
     }
     function invokeCallback() {
       if(--numRequests > 0) return;
