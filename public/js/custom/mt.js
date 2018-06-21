@@ -37,9 +37,7 @@ $(document).ready(function($) {
 
   $('.btn-closeoverlay').on('click', function(e) {
     e.preventDefault();
-
     $('body').removeClass('show-prize show-rules');
-
   });
 
   //-- Show correct / incorrect answer
