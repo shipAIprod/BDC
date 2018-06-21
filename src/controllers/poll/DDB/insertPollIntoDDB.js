@@ -322,7 +322,6 @@ let putPollDataIntoDDB = ({poll, userData, makePollActive, isNew}, callback) => 
       }
     });
   }
-  notifyClients({poll, userData, makePollActive, isNew});
 };
 
 let notifyClients = ({poll, userData, makePollActive, isNew}) => {
@@ -389,7 +388,10 @@ let insertData = ({poll, userId, makePollActive, isNew}, callback) => {
     }
   ], (err, results) => {
     if(err) return callback(err);
-    putPollDataIntoDDB({poll, userData, makePollActive, isNew}, callback);
+    putPollDataIntoDDB({poll, userData, makePollActive, isNew}, (err) => {
+      !err && notifyClients({poll, userData, makePollActive, isNew});
+      callback(err);
+    });
   });
 };
 
