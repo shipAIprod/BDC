@@ -1754,6 +1754,10 @@ button:focus {
   display: none;
 }
 
+.thankyou-inner {
+  margin: 0 auto;
+}
+
 .boothlinks .btn.disabled {
   pointer-events: auto;
 }
