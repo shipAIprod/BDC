@@ -77,6 +77,11 @@ function getSelectedOptions() {
 }
 
 function saveSelectedOption(optionId) {
+  for(var i = 0; i < selectedOptions.length; ++i) {
+    if(+selectedOptions[i] === +optionId) {
+      return;
+    }
+  }
   selectedOptions.push(optionId);
   localStorage.setItem('optionsForPoll' + pollId, JSON.stringify(selectedOptions));
   showSelectedOptions();
