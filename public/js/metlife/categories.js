@@ -45,10 +45,11 @@ function _thankUser() {
   if (selectedOptions.length === $('.boothlinks .btn').length) {
     if($('body').hasClass('lang-es')) {
       message = '¡Usted está ahora registrado para la oportunidad de ganar un “VIP Giants Experience”! Disfrute del resto de la Expo de Salud y Bienestar.';
+      $('.thankyou-end h5').text('Pasaporte completado!');
     } else {
       message = 'You’ve been entered to win a VIP Giants Experience! Enjoy the rest of the Health and Fitness Expo.';
+      $('.thankyou-end h5').text('Passport Complete!');
     }
-    $('.thankyou-end h5').text('Passport Complete!');
     $('.thankyou-end p').text(message);
     $('.thankyou-end').show();
     $('.thankyou-end').addClass('roll-in');
@@ -76,6 +77,11 @@ function getSelectedOptions() {
 }
 
 function saveSelectedOption(optionId) {
+  for(var i = 0; i < selectedOptions.length; ++i) {
+    if(+selectedOptions[i] === +optionId) {
+      return;
+    }
+  }
   selectedOptions.push(optionId);
   localStorage.setItem('optionsForPoll' + pollId, JSON.stringify(selectedOptions));
   showSelectedOptions();
