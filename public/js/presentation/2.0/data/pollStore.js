@@ -447,6 +447,16 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     }
   }
 
+  function getCorrectAnswer(type) {
+    type = type || 'option';
+    if(!pollInfo || !pollInfo.poll_setting) return false;
+    if(type === 'option') {
+      return pollInfo.poll_setting.WEBCorrectOptionId;
+    } else {
+      return pollInfo.poll_setting.WEBCorrectAnswerText;
+    }
+  }
+
   function loadPollSettings(cb) {
     if(!SettingsS) return cb();
     SettingsS.init(cb);
@@ -686,6 +696,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     question: getQuestionText,
     options: getOptions,
     results: getResults,
+    correctAnswer: getCorrectAnswer,
     nextLink: getNextLink,
     addSettingsStore: addSettingsStore,
     submitFeedback: submitFeedback,

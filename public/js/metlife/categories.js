@@ -35,6 +35,7 @@ function setupListeners() {
 
 function showSelectedOptions() {
   for (var i = 0; i < selectedOptions.length; ++i) {
+    if($('.boothlinks .btn[option-id="' + selectedOptions[i] + '"] .logo-double').length) continue;
     $('.boothlinks .btn[option-id="' + selectedOptions[i] + '"]').addClass('disabled');
   }
   thankUser();
@@ -45,12 +46,15 @@ function _thankUser() {
   if (selectedOptions.length === $('.boothlinks .btn').length) {
     if($('body').hasClass('lang-es')) {
       message = '¡Usted está ahora registrado para la oportunidad de ganar un “VIP Giants Experience”! Disfrute del resto de la Expo de Salud y Bienestar.';
-      $('.thankyou-end h5').text('Pasaporte completado!');
+      $('.thankyou-end h5').text('Pasaporte Completo!');
     } else {
       message = 'You’ve been entered to win a VIP Giants Experience! Enjoy the rest of the Health and Fitness Expo.';
       $('.thankyou-end h5').text('Passport Complete!');
     }
     $('.thankyou-end p').text(message);
+    $('.thankyou-end .thankyou-return').attr('href', gamification.getLink('login') + '?step=2');
+    $('.thankyou-end .thankyou-return').text('Close');
+    $('.thankyou-end .thankyou-return').show();
     $('.thankyou-end').show();
     $('.thankyou-end').addClass('roll-in');
   }
