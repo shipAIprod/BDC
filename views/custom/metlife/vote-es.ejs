@@ -94,6 +94,12 @@
     </ul>
   </div>
   <%- include('../../play/common'); %>
+  <script type="text/javascript">
+    $('.voting-options').on('click', '.vote a', function(e) {
+      e.preventDefault();
+      $('.voting-options .vote a').addClass('disabled');
+    });
+  </script>
 </body>
 
 </html>

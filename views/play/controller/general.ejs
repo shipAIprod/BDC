@@ -25,6 +25,7 @@ $(document).ready(function() {
 
 //-- Show Form and Results --//
 $('.voting-options').on('click', 'a', function(e) {
+  if($(this).hasClass('disabled')) return;
   e.preventDefault();
   var optionId = $(this).closest('.poll-item').attr('data-option');
   $(this).addClass('active selected');
