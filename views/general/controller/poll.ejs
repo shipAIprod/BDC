@@ -164,9 +164,10 @@ var Poll = (function() {
             $('.votes-results .correct').css('display', 'block');
             $('.votes-results').fadeIn(350);
           } else {
-            if(getFirstQuestion().trim().toLowerCase() === 'have you gotten your free health screening?' ||
-               getFirstQuestion().trim().toLowerCase() === '¿ Se ha hecho su chequeo médico gratuito ya?') {
+            if(getFirstQuestion().trim().toLowerCase() === 'have you gotten your free health screening?') {
               $('.votes-results .incorrect span').text('No worries, there are other booths to participate in! Get your complimentary health screening from Quest Diagnostic Health Center. Booth 128 in the MetLife 50 Club – 1st Floor.');
+            } else if(getFirstQuestion().trim().toLowerCase() === '¿ Se ha hecho su chequeo médico gratuito ya?') {
+              $('.votes-results .incorrect span').text('¡No se preocupe! Hay otros quioscos en donde participar. Hágase pruebas de salud gratuita, cortesía de Quest Diagnostic Health Center. Quiosco 128 en el MetLife 50 Club – primer piso.');
             } else {
               $('.votes-results .incorrect span').text('Incorrect!');
             }
