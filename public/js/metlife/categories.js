@@ -48,6 +48,7 @@ function _thankUser() {
     } else {
       message = 'You’ve been entered to win a VIP Giants Experience! Enjoy the rest of the Health and Fitness Expo.';
     }
+    $('.thankyou-end h5').text('Passport Complete!');
     $('.thankyou-end p').text(message);
     $('.thankyou-end').show();
     $('.thankyou-end').addClass('roll-in');
