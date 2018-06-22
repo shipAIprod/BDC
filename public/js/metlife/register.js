@@ -1,6 +1,14 @@
 $(document).ready(function($) {
   FastClick.attach(document.body);
   $('body').addClass('start');
+
+  $('.form-group .birthday').datepicker({
+    autoclose: true,
+    title: 'Date of Birth',
+    format: 'yyyy-mm-dd',
+    language: $('body').hasClass('lang-es') ? 'es' : 'en',
+  });
+  $('.form-group .birthday').datepicker('setDate', new Date());
 });
 
 function showLoader() {

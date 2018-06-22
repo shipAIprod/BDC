@@ -1762,12 +1762,6 @@ button:focus {
   pointer-events: auto;
 }
 
-input[type="date"]:before {
-  content: attr(placeholder) !important;
-  color: #aaa;
-  margin-right: 0.25em;
-}
-
-input[type="date"]:focus:before {
-  content: "" !important;
+.datepicker {
+  color: black;
 }
