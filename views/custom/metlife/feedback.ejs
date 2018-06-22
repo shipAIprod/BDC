@@ -16,7 +16,7 @@
 </head>
 
 <body class="join-event event-response <%- embedClass %>">
-  <!-- Preloader -->
+  <!-- Preloader
   <div class="preloader">
     <div class="circle">
       <canvas class="line" width="560" height="560"></canvas>
@@ -29,7 +29,7 @@
         </div>
       </div>
     </div>
-  </div>
+  </div>-->
   <!-- End Preloader -->
   <section class="poll">
     <!-- Bg image -->
@@ -61,8 +61,8 @@
             </form>
             <!-- Votes inline results -->
             <div class="votes-results">
-              <p class="correct"><img src="static/img/icon-happy-smiley.png" alt="Happy Smiley" />Congrats, you're right! You've earned 1 entry!</p>
-              <p class="incorrect"><img src="static/img/icon-sad-smiley.png" alt="Sad Smiley" />No worries, there are other booths to participate in! Get your complimentary health screening from Quest Diagnostic Health Center. Booth 128 in the MetLife 50 Club – 1st Floor.</p>
+              <p class="correct"><img src="static/img/icon-happy-smiley.png" alt="Happy Smiley" /><span>Congrats, you've earned an entry!</span></p>
+              <p class="incorrect"><img src="static/img/icon-sad-smiley.png" alt="Sad Smiley" /><span>No worries, there are other booths to participate in! Get your complimentary health screening from Quest Diagnostic Health Center. Booth 128 in the MetLife 50 Club – 1st Floor.</span></p>
               <a href="<%- gamificationLinks.play %>" class="btn btn-primary">CONTINUE PLAYING</a>
             </div>
           </div>
@@ -159,73 +159,7 @@
   <script src="static/js/feedback/pollUI.js"></script>
   <script src="static/js/feedback/feedbackUI.js"></script>
   <script src="static/js/feedback/main.js"></script>
-  <script type="text/javascript">
-    $(document).ready(function() {
-      $('body').addClass('start');
-      gamification && gamification.init();
-      preloader();
-      $(UIElements.submitFeedback).click(function(e) {
-        e.preventDefault();
-
-        gamification && gamification.userVote({
-          pollId: PollStore.id(),
-          accountName: accountName,
-          answer: $(UIElements.feedbackInput).val().trim()
-        }, function(err, response) {
-          $('.votes-results p').css('display', 'none');
-          if(response && response.success) {
-            if(response.success === 'correct') {
-              $('.votes-results .correct').css('display', 'block');
-              $('.votes-results').fadeIn(350);
-            } else {
-              $('.votes-results .incorrect').css('display', 'block');
-              $('.votes-results').fadeIn(350);
-            }
-          }
-          setTimeout(function() {
-            var nextLink = PollStore.nextLink();
-            if(nextLink && viewType !== 'static') {
-              window.location.href = nextLink;
-            }
-          }, 3000);
-        });
-      });
-    });
-
-    function preloader() {
-      //-- Preloader
-      var canvas = $(".preloader .line")[0],
-        context = canvas.getContext("2d");
-
-      context.beginPath();
-      context.arc(280, 280, 260, Math.PI * 1.5, Math.PI * 1.6);
-      context.strokeStyle = '#fff';
-      context.lineWidth = 5;
-      context.stroke();
-
-      var loader = $("body").DEPreLoad({
-        //-- Drawing circle on load
-        OnStep: function(percent) {
-
-          $(".preloader .line").animate({ opacity: 1 });
-          $(".preloader .percent").text(percent + "%");
-
-          if (percent > 5) {
-            context.clearRect(0, 0, canvas.width, canvas.height);
-            context.beginPath();
-            context.arc(130, 130, 110, Math.PI * 1.5, Math.PI * (1.5 + percent / 50), false);
-            context.stroke();
-          }
-        },
-        //-- Starting the showcase when loaded
-        OnComplete: function() {
-          $('.preloader').fadeOut(800, function() {
-            //
-          });
-        }
-      });
-    }
-  </script>
+  <script src="static/js/metlife/feedback.js"></script>
 </body>
 
 </html>

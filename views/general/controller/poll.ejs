@@ -130,8 +130,10 @@ var Poll = (function() {
   }
 
   function vote(optionId, cb) {
-    var haveCallback = typeof cb === 'function',
-        numRequests = 2;
+    var haveCallback = typeof cb === 'function';
+    var numRequests = 2;
+    var data;
+
     if(!voteLink || !requestId) {
       haveCallback && cb();
       return;
@@ -158,25 +160,7 @@ var Poll = (function() {
     });
     if(gamification && getVotingLimit() === 1) {
       gamification.userVote(voteObj, function(err, response) {
-        $('.votes-results p').css('display', 'none');
-        if(response && response.success) {
-          if(response.success === 'correct') {
-            $('.votes-results .correct').css('display', 'block');
-            $('.votes-results').fadeIn(350);
-          } else {
-            if(getFirstQuestion().trim().toLowerCase() === 'have you gotten your free health screening?') {
-              $('.votes-results .incorrect span').text('No worries, there are other booths to participate in! Get your complimentary health screening from Quest Diagnostic Health Center. Booth 128 in the MetLife 50 Club – 1st Floor.');
-            } else if(getFirstQuestion().trim().toLowerCase() === '¿ se ha hecho su chequeo médico gratuito ya?') {
-              $('.votes-results .incorrect span').text('¡No se preocupe! Hay otros quioscos en donde participar. Hágase pruebas de salud gratuita, cortesía de Quest Diagnostic Health Center. Quiosco 128 en el MetLife 50 Club – primer piso.');
-            } else if($('body').hasClass('lang-es')) {
-              $('.votes-results .incorrect span').text('¡Incorrecto!');
-            } else {
-              $('.votes-results .incorrect span').text('Incorrect!');
-            }
-            $('.votes-results .incorrect').css('display', 'block');
-            $('.votes-results').fadeIn(350);
-          }
-        }
+        data = {err: err, response: response};
         invokeCallback();
       });
     } else {
@@ -184,7 +168,7 @@ var Poll = (function() {
     }
     function invokeCallback() {
       if(--numRequests > 0) return;
-      haveCallback && cb();
+      haveCallback && cb(data || null);
     }
   }
 
@@ -443,8 +427,13 @@ var Poll = (function() {
     return pollInfo.userLogo || "";
   }
 
-  function getCorrectAnswer() {
-    return hasSettings() && pollInfo.poll_setting.WEBCorrectOptionId;
+  function getCorrectAnswer(type) {
+    type = type || 'option';
+    if(type === 'option') {
+      return hasSettings() && pollInfo.poll_setting.WEBCorrectOptionId;
+    } else {
+      return hasSettings() && pollInfo.poll_setting.WEBCorrectAnswerText;
+    }
   }
 
   function onClosing() {
