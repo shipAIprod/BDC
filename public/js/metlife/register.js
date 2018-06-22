@@ -1,5 +1,4 @@
 $(document).ready(function($) {
-  FastClick.attach(document.body);
   $('body').addClass('start');
 
   $('.form-group .birthday').datepicker({
