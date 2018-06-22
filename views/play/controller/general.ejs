@@ -230,7 +230,7 @@ function onMetlifeVote(data) {
         } else if(questionText === '¿ se ha hecho su chequeo médico gratuito ya?') {
           $('.votes-results .incorrect span').text('¡No se preocupe! Hay otros quioscos en donde participar. Hágase pruebas de salud gratuita, cortesía de Quest Diagnostic Health Center. Quiosco 128 en el MetLife 50 Club – primer piso.');
         } else if($('body').hasClass('lang-es')) {
-          $('.votes-results .incorrect span').text('¡Incorrecto! La respuesta es "' + correctAnswer + '"');
+          $('.votes-results .incorrect span').text('¡Incorrecto! La respuesta correcta es "' + correctAnswer + '"');
         } else {
           $('.votes-results .incorrect span').text('Incorrect! The correct answer is "' + correctAnswer +'"');
         }
