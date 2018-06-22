@@ -27,6 +27,7 @@ $(document).ready(function() {
         } else {
           $('.votes-results .correct span').text('You have already voted');
         }
+        $('.votes-results img').hide();
         $('.votes-results .correct').css('display', 'block');
         $('.votes-results').fadeIn(350);
       }
