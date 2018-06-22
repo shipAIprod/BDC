@@ -1,4 +1,5 @@
 import * as controller from '../../controllers/admin/userControls.js';
+import gamify from '../../controllers/gamification';
 import { getCountryCallingCode } from 'libphonenumber-js';
 
 const errorResponse = (res, {status, text}) => {
@@ -192,11 +193,24 @@ const updatePlan = (req, res, next) => {
   let userId = req.body.userId;
   let planId = req.body.newPlan;
   if (!planId) {
-    res.status(200).end();
-    return;
+    return next();
   }
   controller.updatePlan(planId, userId, (error) => {
     if (error) {
+      return errorResponse(res, error);
+    }
+    next();
+  });
+};
+
+const enableGamification = (req, res, next) => {
+  const userId = req.body.userId;
+  const canGamify = +req.body.gamification;
+  if(isNaN(canGamify)) {
+    return res.status(200).end();
+  }
+  gamify.activate(canGamify, userId, (error) => {
+    if(error) {
       return errorResponse(res, error);
     }
     res.status(200).end();
@@ -204,5 +218,5 @@ const updatePlan = (req, res, next) => {
 };
 
 export const updateUserData = () => {
-  return [updateAccountName, updateUserLogo, removeTemplates, addTemplates, deleteStripeID, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updatePlan];
+  return [updateAccountName, updateUserLogo, removeTemplates, addTemplates, deleteStripeID, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updatePlan, enableGamification];
 };

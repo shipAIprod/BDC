@@ -5,7 +5,7 @@
       <title>Find Users</title>
       <meta charset="utf-8">
       <link rel="icon" href="static/img/favicon.ico" type="image/x-icon" />
-      <link rel="stylesheet" href="static/css/bootstrap.min.css">
+      <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
       <link rel="stylesheet" href="static/css/noty.css">
       <link rel="stylesheet" href="static/css/admin.css">
     </head>
@@ -79,11 +79,19 @@
           <div class="form-group">
             <label for="new-number">Update Phone Number</label>
             <input type="number" placeholder="Please input 10 digits without the country code" id="new-number" min="0" class="form-control" autocomplete="on" title="10 characters" maxlength="10">
-            <input type="text" placeholder="PhoneSID" min="0" id="phonesid" class="form-control" autocomplete="off">
+            <input type="text" placeholder="PhoneSID" min="0" id="phonesid" class="form-control" autocomplete="on">
           </div>
           <div class="form-group">
             <label for="change-date">Change Account Expiry Date</label>
             <input type="date" class="form-control" id="change-date">
+          </div>
+          <div class="form-group">
+            <label for="gamification">Gamification</label>
+            <select class="form-control" id="gamification">
+              <option value="1">YES</option>
+              <option selected="selected" value="0">NO</option>
+            </select>
+            <p>Note: This only activates the feature (game settings page in dashboard),<br> you may still need to go to the account to turn it ON.</p>
           </div>
           <div class="form-group">
             <label for="payment-reset">Remove Account Payment Data</label>

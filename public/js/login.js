@@ -1,4 +1,5 @@
 var polyFillInitialized = false;
+
 function queryStringToJSON(queryString) {
   if (queryString.indexOf('?') > -1) {
     queryString = queryString.split('?')[1];
@@ -12,115 +13,8 @@ function queryStringToJSON(queryString) {
   return result;
 }
 
-function refreshToken(refreshToken, cb) {
-  if (!refreshTokenLink) {
-    return cb(true);
-  }
-  $.ajax({
-    url: refreshTokenLink + refreshToken,
-    type: 'GET',
-    success: function(data) {
-      cb(null, data);
-    },
-    error: function(err) {
-      cb(true);
-    }
-  });
-}
-
-function getUserName(userId, authType, callback) {
-  var token = localStorage.getItem('authorization_token'),
-      path = '';
-
-  if (!token || !voterInfoLink || !accountName || !authType || ['email', 'facebook'].indexOf(authType) === -1) {
-    return callback(true);
-  }
-  if(authType === 'email') {
-    path = 'e/';
-  } else  {
-    path = 's/';
-  }
-  $.ajax({
-    url: voterInfoLink + path + userId,
-    type: 'GET',
-    headers: {
-      'Authorization': token
-    },
-    data: {accountName: accountName},
-    success: function(data) {
-      if(data && (data.errorMessage || !data.name)) {
-        return callback(true);
-      }
-      localStorage.setItem('voterName', data.name);
-      callback(null);
-    },
-    error: function(err) {
-      callback(true);
-    }
-  });
-}
-
-function saveAndRedirect(data, authType) {
-  localStorage.setItem('userId', data.id);
-  localStorage.setItem('authorization_token', data.authorization_token);
-  localStorage.setItem('authType', authType);
-  updateSkippedAccounts(false);
-  getUserName(data.id, authType, function(err) {
-    if (err) hideLoader();
-    redirectToPlayPage();
-  });
-}
-
-function redirectToPlayPage() {
-  window.location.href = window.location.origin + window.location.pathname.replace('login', '');
-}
-
-function doSignIn(data) {
-  showLoader();
-  $.ajax({
-    url: voterSignIn,
-    type: 'POST',
-    data: {
-      email: data.email,
-      password: data.password
-    },
-    success: function(data) {
-      if (data && data.errorMessage) {
-        return showErrorMessage(data.errorMessage);
-      }
-      saveAndRedirect(data, 'email');
-    },
-    error: function(err) {
-      showErrorMessage('There was an error when trying to sign you up, please try again.');
-    }
-  });
-}
-
-function doSignUp(data) {
-  showLoader();
-  $.ajax({
-    url: voterSignUp,
-    type: 'POST',
-    data: {
-      email: data.email,
-      password: data.password,
-      birthday: data.birthday,
-      name: data.name
-    },
-    success: function(data) {
-      if (data && data.errorMessage) {
-        return showErrorMessage(data.errorMessage);
-      }
-      saveAndRedirect(data, 'email');
-    },
-    error: function(err) {
-      showErrorMessage('There was an error when trying to sign you up, please try again.');
-    }
-  });
-}
-
 function showErrorMessage(message) {
-  if(!message.length) return;
+  if (!message.length) return;
   $('.email-auth-error-message').text(message);
   $('.email-auth-error-message').fadeIn(500);
   hideLoader();
@@ -176,22 +70,11 @@ function hideLoader() {
   $(".loader-wrapper").fadeOut(250);
 }
 
-function updateSkippedAccounts(add) {
-  add = typeof add !== 'undefined' ? add : true;
-  var skippedAccounts = JSON.parse(localStorage.getItem('skipped_registration')) || [];
-
-  if (add) {
-    skippedAccounts.indexOf(accountName) === -1 && skippedAccounts.push(accountName);
-  } else {
-    skippedAccounts.indexOf(accountName) !== -1 && skippedAccounts.splice(skippedAccounts.indexOf(accountName), 1);
-  }
-
-  localStorage.setItem('skipped_registration', JSON.stringify(skippedAccounts));
-}
-
 $(document).ready(function($) {
   FastClick.attach(document.body);
   $('body').addClass('start');
+  $('.btn-facebook.sign-in').attr('href', gamification.getLink('facebookSignIn'));
+  $('.forgot-password').attr('href', gamification.getLink('forgotPasswordTemplate'));
 
   $('.btn-signupwithemail').on('click', function(e) {
     e.preventDefault();
@@ -199,7 +82,7 @@ $(document).ready(function($) {
     $('.form-start').fadeOut(250, function() {
       $('.form-email').removeClass('signin').addClass('signup');
       $('.form-email').fadeIn(250);
-      if( !polyFillInitialized ) {
+      if (!polyFillInitialized) {
         $.webshims.polyfill();
         polyFillInitialized = true;
       }
@@ -225,8 +108,8 @@ $(document).ready(function($) {
     });
   });
 
-  $('.form-email :input').keypress(function (e) {
-    if(Number(e.which) === 13) {
+  $('.form-email :input').keypress(function(e) {
+    if (Number(e.which) === 13) {
       $('.form-email button[type="submit"]:visible').click();
       return false;
     }
@@ -236,9 +119,8 @@ $(document).ready(function($) {
     e.preventDefault();
 
     hideErrorMessage();
-    localStorage.removeItem('authorization_token');
-    updateSkippedAccounts();
-    redirectToPlayPage();
+    gamification.updateSkippedAccounts();
+    window.location.href = gamification.getLink('play');
   });
 
   $('#signin').on('click', function(e) {
@@ -249,7 +131,14 @@ $(document).ready(function($) {
     };
 
     validateForSignIn(data, function(err) {
-      !err && doSignIn(data);
+      !err && gamification.signIn(data, function(err, data) {
+        if(err) {
+          return showErrorMessage('There was an error when trying to sign you in, please try again.');
+        } else if(data && data.errorMessage) {
+          return showErrorMessage(data.errorMessage);
+        }
+        gamification.saveUserInfo(data, 'email', toPlay);
+      });
     });
   });
 
@@ -260,11 +149,21 @@ $(document).ready(function($) {
       password: $('.form-group .password').val(),
       birthday: $('.form-group .birthday').val(),
       acceptTerms: $('#accept-terms').is(":checked"),
-      name: $('.form-group .full-name').val()
+      name: $('.form-group .full-name').val(),
+      zipCode: '',
+      phoneNumber: '',
+      optIns: '',
     };
 
     validateSignUpFields(data, function(err) {
-      !err && doSignUp(data);
+      !err && gamification.signUp(data, function(err, data) {
+        if(err) {
+          return showErrorMessage('There was an error when trying to sign you up, please try again.');
+        } else if(data && data.errorMessage) {
+          return showErrorMessage(data.errorMessage);
+        }
+        gamification.saveUserInfo(data, 'email', toPlay);
+      });
     });
 
   });
@@ -279,6 +178,13 @@ $(document).ready(function($) {
     openUrlInNewTab($(this).attr("href"));
   });
 
+  function toPlay(err) {
+    if (err) {
+      return hideLoader();
+    }
+    window.location.href = gamification.getLink('play');
+  }
+
   function openUrlInNewTab(url) {
     var win = window.open(url, '_blank');
     win.focus();
@@ -291,11 +197,11 @@ $(document).ready(function($) {
     $('#under-18').fadeIn(500);
   } else if (queryParameters.authorization_token && queryParameters.refresh_token) {
     showLoader();
-    refreshToken(queryParameters.refresh_token, function(err, data) {
+    gamification.refreshToken(queryParameters.refresh_token, function(err, data) {
       if (err || !data) {
         return hideLoader();
       }
-      saveAndRedirect(data, 'facebook');
+      gamification.saveUserInfo(data, 'facebook', toPlay);
     });
   }
 });
