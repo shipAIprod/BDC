@@ -45,10 +45,11 @@ function _thankUser() {
   if (selectedOptions.length === $('.boothlinks .btn').length) {
     if($('body').hasClass('lang-es')) {
       message = '¡Usted está ahora registrado para la oportunidad de ganar un “VIP Giants Experience”! Disfrute del resto de la Expo de Salud y Bienestar.';
+      $('.thankyou-end h5').text('Pasaporte completado!');
     } else {
       message = 'You’ve been entered to win a VIP Giants Experience! Enjoy the rest of the Health and Fitness Expo.';
+      $('.thankyou-end h5').text('Passport Complete!');
     }
-    $('.thankyou-end h5').text('Passport Complete!');
     $('.thankyou-end p').text(message);
     $('.thankyou-end').show();
     $('.thankyou-end').addClass('roll-in');
