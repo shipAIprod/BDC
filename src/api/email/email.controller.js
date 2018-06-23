@@ -3,21 +3,24 @@ import config from '../../config/environment';
 
 let sg = require('sendgrid')(config.SENDGRID_API_KEY);
 
-export function sendEmail ({subject, body, email, attachment: {data: attachData, type: attachType}}, cb) {
+export function sendEmail ({subject, body, email, attachment}, cb) {
   let fromEmail = new sendGridHelper.Email(config.SENDGRID_FROM_EMAIL);
   let toEmail = new sendGridHelper.Email(email);
   let content = new sendGridHelper.Content('text/html', body);
   fromEmail.name = 'Swift Support';
   let mail = new sendGridHelper.Mail(fromEmail, subject, toEmail, content);
 
-  if(attachData && attachType) {
-    let attachment = new sendGridHelper.Attachment();
-    let extension = attachType.indexOf('csv') !== -1 ? 'csv' : 'txt';
-    attachment.setContent(new Buffer(attachData).toString('base64') );
-    attachment.setType(attachType);
-    attachment.setFilename(`data.${extension}`);
-    attachment.setDisposition('attachment');
-    mail.addAttachment(attachment);
+  if(attachment) {
+    const {data: attachData, type: attachType} = attachment;
+    if(attachData && attachType) {
+      let attachment = new sendGridHelper.Attachment();
+      let extension = attachType.indexOf('csv') !== -1 ? 'csv' : 'txt';
+      attachment.setContent(new Buffer(attachData).toString('base64') );
+      attachment.setType(attachType);
+      attachment.setFilename(`data.${extension}`);
+      attachment.setDisposition('attachment');
+      mail.addAttachment(attachment);
+    }
   }
 
   let request = sg.emptyRequest({

@@ -61,7 +61,7 @@ module.exports = {
       DATABASE_USER: 'excitem',
       DATABASE_PASSWORD: 'mIRKXwmw?4PUA#&c',
       API_ROOT: '/s/',
-      supportMail: 'qa@excitem.tv',
+      supportMail: 'eng@excitem.tv',
       MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
       CRON_AUTH_TOKEN_HASH: '1bb2b500b7cdab822c4bfb9282099ded5587118df3c6834660d375c547a801f4',
       twitterAuthCallback: 'https://pollqa.excitem.com/confirm?type=twitter',
