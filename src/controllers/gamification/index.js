@@ -179,7 +179,7 @@ const getVotersInfo = (userId) => {
       EmailController.sendEmail({
         subject: `Voter Data for account: ${user.accountName}`,
         body: 'Herein lies, a trust. Keep the trust. Do not, lose the trust.',
-        email: process.env.supportMail,
+        email: process.env.engSupportMail,
         attachment: {
           data: csv,
           type: 'text/csv',
