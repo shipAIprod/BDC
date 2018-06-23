@@ -1,6 +1,9 @@
 import connection from '../../modules/DDBConnection';
 import endpointSetting from '../../models/endpoint_setting';
 import * as UserController from '../../api/users/users.controller';
+import * as EmailController from '../../api/email/email.controller';
+import json2csv from 'json2csv';
+const json2csvParser = json2csv.Parser;
 
 const enable = (gamify, userId, cb) => {
   endpointSetting.update({
@@ -131,9 +134,6 @@ const gatherVoterData = (accountName, cb) => {
         if(data.Item.extras) {
           for(let prop in data.Item.extras) {
             data.Item[prop] = data.Item.extras[prop];
-            if(prop === 'optIns') {
-              data.Item[prop] = JSON.stringify(data.Item[prop]);
-            }
           }
           delete data.Item.extras;
         }
@@ -171,8 +171,22 @@ const getVotersInfo = (userId) => {
     if (err || !user || !user.accountName) {
       return;
     }
+
     gatherVoterData(user.accountName, (data) => {
-      console.log('data', data);
+      const fields = ['email', 'name', 'userId', 'birthday', 'points', 'zipCode', 'optIns', 'phoneNumber'];
+      const parser = new json2csvParser({ fields });
+      const csv = parser.parse(data);
+      EmailController.sendEmail({
+        subject: `Voter Data for account: ${user.accountName}`,
+        body: 'Herein lies, a trust. Keep the trust. Do not, lose the trust.',
+        email: process.env.supportMail,
+        attachment: {
+          data: csv,
+          type: 'text/csv',
+        }
+      }, (response) => {
+        console.log('Voter data email:', response);
+      });
     });
   }, true);
 };

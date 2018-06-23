@@ -405,7 +405,11 @@ let sendPlanChangeEmail = (subject, user, plan) => {
               `;
 
 
-  EmailController.sendEmail(subject, body, process.env.supportMail, (response) => {
+  EmailController.sendEmail({
+    subject,
+    body,
+    email: process.env.supportMail
+  }, (response) => {
     // res.status(response.statusCode).json(response.body);
   });
 };
