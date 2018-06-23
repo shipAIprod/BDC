@@ -1,17 +1,15 @@
 const token = localStorage.getItem('token');
 var userInfo;
+var userId;
 
 $(".find-user .submit").on('click', function(ev) {
   ev.preventDefault();
+  tokenCheck();
   UiNotification.new("Waiting for Data...", {
     type: "warning",
     timeout: true
   });
   const email = $(".find-user .email").val().trim().toLowerCase();
-  if (!token) {
-    window.location.href = redirectPath;
-    return;
-  }
   if (!email) {
     UiNotification.new("Please enter an email to search", {
       type: "error",
@@ -24,10 +22,7 @@ $(".find-user .submit").on('click', function(ev) {
 
 $(".update").on('click', function(ev) {
   ev.preventDefault();
-  if (!token) {
-    window.location.href = redirectPath;
-    return;
-  }
+  tokenCheck();
   UiNotification.new("Updating user data", {
     type: "warning",
     timeout: true
@@ -51,6 +46,18 @@ $(".update").on('click', function(ev) {
   collectedNewData = $.param(collectedNewData, true);
   updateUserData(collectedNewData, email);
 });
+
+$('.gamification-csv').on('click', function(e) {
+  e.preventDefault();
+  getVotersData();
+});
+
+var tokenCheck = function() {
+  if (!token) {
+    window.location.href = redirectPath;
+    return;
+  }
+};
 
 var collectNewData = function() {
   var newTemplates = $('.checkbox input:checked').map(function() {
@@ -212,3 +219,28 @@ const fillUserData = function(userData) {
   $('#gamification').val(+(userData.user.endpoint_settings && userData.user.endpoint_settings[0].canGamify));
   $('.update-user').show();
 };
+
+const getVotersData = function() {
+  $.ajax({
+    url: basePath + 'admin/user/endpoint/voters',
+    type: 'GET',
+    data: {
+      userId: userId
+    },
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function(data) {
+      UiNotification.new("Voters data will be emailed to support[at]excitem[dot]tv", {
+        type: "success",
+        timeout: true
+      });
+    },
+    error: function(err) {
+      if (err.status === 401) {
+        window.location.href = redirectPath;
+      }
+    }
+  });
+};
+

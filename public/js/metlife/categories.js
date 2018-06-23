@@ -1,6 +1,5 @@
 var pollId;
-var selectedOptions;
-var thankUser = debounce(_thankUser, 1500);
+var selectedOptions = 0;
 
 init();
 
@@ -20,7 +19,6 @@ function init() {
       }
     }
 
-    getSelectedOptions();
     showSelectedOptions();
     setupListeners();
   });
@@ -34,16 +32,27 @@ function setupListeners() {
 }
 
 function showSelectedOptions() {
-  for (var i = 0; i < selectedOptions.length; ++i) {
-    if($('.boothlinks .btn[option-id="' + selectedOptions[i] + '"] .logo-double').length) continue;
-    $('.boothlinks .btn[option-id="' + selectedOptions[i] + '"]').addClass('disabled');
-  }
-  thankUser();
+  gamification && gamification.getPolls(function(err, response) {
+    if(!response || !response.data || !response.data.length) return;
+    var pollIds = [];
+    for(var i = 0; i < response.data.length; ++i) {
+      pollIds.push(response.data[i].pollId);
+    }
+    var pollId;
+    $('.boothlinks .btn').each(function() {
+      //if($(this).find('.logo-double').length) return;
+      pollId = Poll.getNextPollIdByOptionId($(this).attr('option-id'));
+      if(!pollId || pollIds.indexOf(pollId) === -1) return;
+      $(this).addClass('disabled');
+      ++selectedOptions;
+    });
+    thankUser();
+  });
 }
 
-function _thankUser() {
+function thankUser() {
   var message;
-  if (selectedOptions.length === $('.boothlinks .btn').length) {
+  if (selectedOptions === $('.boothlinks .btn').length) {
     if($('body').hasClass('lang-es')) {
       message = '¡Usted está ahora registrado para la oportunidad de ganar un “VIP Giants Experience”! Disfrute del resto de la Expo de Salud y Bienestar.';
       $('.thankyou-end h5').text('Pasaporte Completo!');
@@ -62,31 +71,10 @@ function _thankUser() {
 
 function vote(optionId) {
   Poll.vote(optionId, function() {
-    saveSelectedOption(optionId);
     setTimeout(function() {
       if (View.next(optionId) === 'nextLink') {
         window.location.href = Poll.getNextLink(optionId);
       }
     }, 500);
   });
-}
-
-function getSelectedOptions() {
-  selectedOptions = localStorage.getItem('optionsForPoll' + pollId);
-  try {
-    selectedOptions = JSON.parse(selectedOptions) || [];
-  } catch (e) {
-    selectedOptions = [];
-  }
-}
-
-function saveSelectedOption(optionId) {
-  for(var i = 0; i < selectedOptions.length; ++i) {
-    if(+selectedOptions[i] === +optionId) {
-      return;
-    }
-  }
-  selectedOptions.push(optionId);
-  localStorage.setItem('optionsForPoll' + pollId, JSON.stringify(selectedOptions));
-  showSelectedOptions();
 }

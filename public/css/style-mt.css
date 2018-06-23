@@ -1689,9 +1689,22 @@ button:focus {
 
 
 @media screen and (max-width: 480px) {
-
   .link-content .logo-double {
     max-width: 100%;
+  }
+  .link-content {
+    padding-right: 10px;
+  }
+  .boothlinks .btn {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .boothlinks .link-content p {
+    font-size: .85em;
+    line-height: 1.2em;
+  }
+  .link-booth p {
+    font-size: 10px;
   }
 }
 

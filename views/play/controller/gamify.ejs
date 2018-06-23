@@ -249,6 +249,32 @@
       });
     }
 
+    function getVoterPolls(cb) {
+      var userId = localStorage.getItem('userId'),
+        authType = localStorage.getItem('authType'),
+        path = '',
+        token = GameToken.get();
+      if (!userId || !authType || ['email', 'facebook'].indexOf(authType) === -1 || !token || !links.voterInfo || !pollId) return cb(true);
+      if (authType === 'email') {
+        path = 'e/';
+      } else {
+        path = 's/';
+      }
+      $.ajax({
+        url: links.voterInfo + path + 'polls',
+        type: 'GET',
+        headers: {
+          'Authorization': token
+        },
+        success: function(data) {
+          cb(null, data);
+        },
+        error: function(err) {
+          cb(err);
+        }
+      });
+    }
+
     function getVoterVotes(pollId, cb) {
       var userId = localStorage.getItem('userId'),
         authType = localStorage.getItem('authType'),
@@ -337,6 +363,7 @@
       voterName: getVoterName,
       userVote: userVote,
       getVotes: getVoterVotes,
+      getPolls: getVoterPolls,
       getRankings: getRankings,
       getVoterInfo: getVoterInfo,
       getLink: getLink,
