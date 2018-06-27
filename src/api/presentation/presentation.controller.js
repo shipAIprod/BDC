@@ -237,7 +237,7 @@ export const assignUserLogo = (req, res) => {
   if(!req.body.logo) {
     return res.status(400).end();
   }
-  UserController.setUserLogo(req.body.logo, req.user.id, (err) => {
+  UserController.setUserLogo(req.body.logo, req.token.id, (err) => {
     if(err) {
       return res.status(400).end();
     }

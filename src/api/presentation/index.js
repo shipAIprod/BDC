@@ -29,7 +29,7 @@ router.get('/poll/prev', controller.authenticate, controller.getPreviousPollId);
 router.get('/poll/feedback', controller.authenticate, feedback.getListByPollId);
 router.get('/poll/start', controller.authenticate, controller.getUserId, update.start());
 router.get('/poll/stop', controller.authenticate, controller.getUserId, update.stop);
-router.put('/user/logo', controller.authenticate, controller.getUserId, controller.assignUserLogo);
+router.put('/user/logo', controller.assignUserLogo);
 
 // Backwards compatibility with old presentation page route
 router.get('/poll/:id', controller.presentationPageOldRoute);
