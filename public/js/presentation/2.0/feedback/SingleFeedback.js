@@ -2,7 +2,7 @@ var SingleFeedbackView = (function () {
   'use strict';
 
   var containerClass = '.list-questions-single';
-  var childClass = '.question';
+  var childClass = '.question.common';
   var timeStampAttr = 'data-timestamp';
   var timeStampText = '.question__timestamp';
   var updateFeedbackTimeT = null;
@@ -15,7 +15,7 @@ var SingleFeedbackView = (function () {
     for(var id in feedbacks) {
       question = feedbacks[id];
       if(init || question.action === 'add') {
-        var $question = $('.templates ' + childClass + '.common').clone();
+        var $question = $('.templates ' + childClass).clone();
         $question.attr('data-id', question.feedbackId);
         $question.attr(timeStampAttr, question.receivedTimeStamp);
         $question.find(timeStampText).text(constructAnswerDate(question.receivedTimeStamp));

@@ -34,6 +34,5 @@ var ListFeedbackView = (function () {
   return {
     init: initListFeedback,
     clear: clear,
-    append: appendQuestion,
   };
 })();
