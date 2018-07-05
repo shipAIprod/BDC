@@ -136,7 +136,7 @@
     <script src="static/js/utils.js"></script>
     <script src="static/js/TokenManager.js"></script>
     <script src="static/js/SecureRequest.js"></script>
-    <script src="static/js/ppt-addin/authorization.controller.js"></script>
+    <script src="static/js/ppt-addin/authentication.js"></script>
     <script src="static/js/ppt-addin/ui.js"></script>
     <script src="static/js/ppt-addin/common-config.js"></script>
     <script src="static/js/ppt-addin/settings.controller.js"></script>
@@ -144,8 +144,8 @@
     <script src="static/js/ppt-addin/poll-config.js"></script>
     <script src="static/js/ppt-addin/general-config.js"></script>
     <script>
-      AuthorizationChecker.checkToken();
-      // Office.initialize = function (reason) {
+      Authentication.checkToken();
+      Office.initialize = function (reason) {
         SettingsController.init(pollId, function () {
           AddinUI.init();
           Config.init();
@@ -153,7 +153,7 @@
           QaConfig.init(true);
           GeneralConfig.init();
         });
-      // };
+      };
 
     </script>
   </body>

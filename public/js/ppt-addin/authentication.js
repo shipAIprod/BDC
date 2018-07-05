@@ -1,4 +1,4 @@
-var Authorization = function () {
+var Authentication = function () {
   'use strict';
 
   function performLogin(email, password, cb) {
@@ -16,6 +16,13 @@ var Authorization = function () {
         console.log(err, message);
       },
     });
+  }
+
+  function checkAuthorization() {
+    var token = localStorage.getItem('token');
+    if (!token) {
+      location.href = urls.authorizationPage;
+    }
   }
 
   function initializeActionHandlers() {
@@ -47,5 +54,6 @@ var Authorization = function () {
 
   return {
     init: initialize,
+    checkToken: checkAuthorization,
   };
 }();

@@ -57,7 +57,7 @@
     <script src="static/js/lib/fabric.min.js"></script>
     <script src="static/js/lib/bootstrap.min.js"></script>
     <script src="static/js/lib/prefixfree.min.js"></script>
-    <script src="static/js/ppt-addin/authorization.controller.js"></script>
+    <script src="static/js/ppt-addin/authentication.js"></script>
     <script src="static/js/utils.js"></script>
     <script src="static/js/TokenManager.js"></script>
     <script src="static/js/SecureRequest.js"></script>
@@ -65,11 +65,11 @@
     <script src="static/js/ppt-addin/ui.js"></script>
     <script src="static/js/ppt-addin/polls.js"></script>
     <script>
-      AuthorizationChecker.checkToken();
-      // Office.initialize = function (reason) {
+      Authentication.checkToken();
+      Office.initialize = function (reason) {
         AddinUI.init();
         Poll.init();
-      // };
+      };
 
     </script>
   </body>

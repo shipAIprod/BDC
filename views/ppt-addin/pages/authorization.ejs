@@ -107,12 +107,12 @@
     <script src="static/js/lib/fabric.min.js"></script>
     <script src="static/js/utils.js"></script>
     <script src="static/js/ppt-addin/ui.js"></script>
-    <script src="static/js/ppt-addin/authorization.js"></script>
+    <script src="static/js/ppt-addin/authentication.js"></script>
     <script>
-      // Office.initialize = function (reason) {
+      Office.initialize = function (reason) {
         AddinUI.init();
-        Authorization.init();
-      // };
+        Authentication.init();
+      };
 
     </script>
   </body>
