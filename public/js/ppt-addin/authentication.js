@@ -1,4 +1,4 @@
-var Authentication = function () {
+var Authentication = function (UiNotification) {
   'use strict';
 
   function performLogin(email, password, cb) {
@@ -14,6 +14,10 @@ var Authentication = function () {
       success: cb,
       error: function (err, message) {
         console.log(err, message);
+        UiNotification.new('Authorization failed', {
+          type: 'error',
+          timeout: true,
+        });
       },
     });
   }
@@ -56,4 +60,4 @@ var Authentication = function () {
     init: initialize,
     checkToken: checkAuthorization,
   };
-}();
+}(UiNotification);
