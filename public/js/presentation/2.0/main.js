@@ -1,4 +1,4 @@
-var Controller = (function($, initPollId, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts, FeedbackUI) {
+var Controller = (function($, options, initPollId, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts, FeedbackUI) {
   'use strict';
 
   function initialize() {
@@ -12,7 +12,7 @@ var Controller = (function($, initPollId, UserS, PollS, SettingsS, uiNotificatio
       var filters = [initPollId];
       if(err) {
         uiNotification.new('Failed to obtain user information.');
-      } else {
+      } else if(!options.hash) {
         filters.push(UserS.accountName());
       }
 
@@ -198,4 +198,4 @@ var Controller = (function($, initPollId, UserS, PollS, SettingsS, uiNotificatio
   }
 
   initialize();
-})(jQuery, initPollId, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts, FeedbackUI);
+})(jQuery, options, initPollId, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts, FeedbackUI);
