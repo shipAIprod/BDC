@@ -1,4 +1,4 @@
-var Poll = function (Config, request) {
+var Poll = function (Config, request, PageHandler, SettingsController, AddinUI, PollConfig, QaConfig) {
   'use strict';
 
   var polls = [];
@@ -15,8 +15,23 @@ var Poll = function (Config, request) {
 
     $poll.find('.poll__link').on('click', function (e) {
       e.preventDefault();
-      var url = (type === 'poll' ? urls.pollConfig : urls.qaConfig) + '?pollId=' + id;
-      location.href = url;
+      currentPollId = $(this).data('pollid');
+      localStorage.setItem('currentPollId', currentPollId);
+      if (type === 'poll') {
+        SettingsController.init(currentPollId, function() {
+          AddinUI.init();
+          Config.init();
+          PollConfig.init();
+          PageHandler.show('#poll-config');
+        });
+      } else {
+        SettingsController.init(currentPollId, function () {
+          AddinUI.init();
+          Config.init();
+          QaConfig.init();
+          PageHandler.show('#qa-config');
+        });
+      }
     });
 
     $poll.find('.btn-add').on('click', function (e) {
@@ -31,6 +46,7 @@ var Poll = function (Config, request) {
     var id = pollInfo.id;
     var type = pollInfo.type;
 
+    $poll.find('.poll__link').data('pollid', id);
     $poll.find('.poll__picto').prop('src', icon.url);
     $poll.find('.poll__picto').prop('alt', icon.type);
     $poll.find('h2').text(pollInfo.poll_questions[0].question);
@@ -81,12 +97,6 @@ var Poll = function (Config, request) {
       e.preventDefault();
       getPolls(renderPolls);
     });
-
-    $('#config-btn').on('click', function (e) {
-      e.preventDefault();
-      var userId = localStorage.getItem('userId');
-      location.href = urls.generalConfig + '?userId=' + userId;
-    });
   }
 
   function getIconByType(type) {
@@ -124,4 +134,4 @@ var Poll = function (Config, request) {
   return {
     init: initialize,
   };
-}(Config, SecureRequest);
+}(Config, SecureRequest, PageHandler, SettingsController, AddinUI, PollConfig, QaConfig);

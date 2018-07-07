@@ -46,7 +46,7 @@ var Authentication = function (UiNotification) {
           localStorage.setItem('token', data.token);
           localStorage.setItem('name', data.user.name);
           localStorage.setItem('userId', data.user.id);
-          location.href = urls.pollsPage;
+          location.href = urls.mainPage;
         }
       });
     });

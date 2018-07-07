@@ -2,6 +2,7 @@ var PollConfig = function (SettingsController, Config) {
   'use strict';
 
   var isGeneral = false;
+  var pollId = localStorage.getItem('currentPollId');
 
   function initializeActionHandlers() {
     $('.btn-add').on('click', function (e) {

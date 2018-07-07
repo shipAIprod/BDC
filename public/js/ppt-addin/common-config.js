@@ -1,8 +1,9 @@
-var Config = function (pollId, urls, request) {
+var Config = function (urls, request) {
   'use strict';
 
   var token = localStorage.getItem('token');
   var currentTab = 'poll';
+  var pollId = localStorage.getItem('currentPollId');
 
   function resetPoll(pollId, cb) {
     request.put({
@@ -12,21 +13,10 @@ var Config = function (pollId, urls, request) {
   }
 
   function initializeActionHandlers() {
-    $('.btn-back').on('click', function (e) {
-      e.preventDefault();
-      location.href = urls.pollsPage;
-    });
 
     $('.btn-cancelconfirmation').on('click', function (e) {
       e.preventDefault();
       $('.confirmation').removeClass('confirmation--visible');
-    });
-
-    $('.btn-primary').on('click', function (e) {
-      e.preventDefault();
-      resetPoll(pollId, function () {
-        $('.confirmation').removeClass('confirmation--visible');
-      });
     });
 
     $('.poll-tab').on('click', function (e) {
@@ -51,4 +41,4 @@ var Config = function (pollId, urls, request) {
     currentTab: getCurrentTab,
     resetPoll: resetPoll,
   };
-}(pollId, urls, SecureRequest);
+}(urls, SecureRequest);
