@@ -156,7 +156,7 @@ export const deleteFromUser = (userId, callback) => {
   });
 };
 
-const deleteFromPresentationPageLink = () => {
+const deleteFromPresentationPageLink = (userPolls) => {
   for (const poll of userPolls) {
     PresentationPageLink.destroy({
       where: {
@@ -172,7 +172,7 @@ const deleteFromPresentationPageLink = () => {
   }
 };
 
-const deleteFromPollSettings = () => {
+const deleteFromPollSettings = (userPolls) => {
   for (const poll of userPolls) {
     PollSetting.destroy({
       where: {
@@ -218,10 +218,10 @@ export const deletePollInformation = (userId, callback) => {
       for (const poll of polls) {
         userPolls.push(poll.id);
       }
-      deleteFromPresentationPageLink();
-      deleteFromPollSettings();
-      deleteFromAnalyticsOptionSource();
-      deleteFromWebPolls();
+      deleteFromPresentationPageLink(userPolls);
+      deleteFromPollSettings(userPolls);
+      deleteFromAnalyticsOptionSource(userPolls);
+      deleteFromWebPolls(userPolls);
       const pollQuestions = [];
       for (const poll of userPolls) {
         PollQuestion.findAll({
@@ -409,7 +409,7 @@ const deleteUserFeedback = (feedbackIds, callback) => {
   }
 };
 
-const deleteFromAnalyticsOptionSource = () => {
+const deleteFromAnalyticsOptionSource = (userPolls) => {
   for (let i = 0; i < userPolls.length; i++) {
     const params = {
       TableName: 'analytics-option-source',
@@ -428,7 +428,7 @@ const deleteFromAnalyticsOptionSource = () => {
   }
 };
 
-const deleteFromWebPolls = () => {
+const deleteFromWebPolls = (userPolls) => {
   for (let i = 0; i < userPolls.length; i++) {
     const params = {
       TableName: 'web-polls',
