@@ -26,6 +26,7 @@
     <script src="static/js/lib/touch.js"></script>
     <script src="static/js/lib/checkbox.js"></script>
     <script src="static/js/utils.js"></script>
+    <script src="static/js/utils/uiNotification.js"></script>
     <script src="static/js/TokenManager.js"></script>
     <script src="static/js/SecureRequest.js"></script>
     <script src="static/js/ppt-addin/settings.controller.js"></script>
@@ -35,7 +36,6 @@
     <script src="static/js/ppt-addin/poll-config.js"></script>
     <script src="static/js/ppt-addin/general-config.js"></script>
     <script src="static/js/ppt-addin/page.handler.js"></script>
-    <script src="static/js/utils/uiNotification.js"></script>
     <script src="static/js/ppt-addin/authentication.js"></script>
     <script src="static/js/SecureRequest.js"></script>
     <script src="static/js/ppt-addin/common-config.js"></script>
@@ -43,11 +43,13 @@
 
     <script>
       PageHandler.init();
-      Authentication.checkToken();
-      Office.initialize = function (reason) {
+      if (!Authentication.isAuthorized()) {
+        location.href = urls.authorizationPage;
+      }
+    //   Office.initialize = function (reason) {
         AddinUI.init();
         Poll.init();
-      };
+    //   };
     </script>
   </body>
 

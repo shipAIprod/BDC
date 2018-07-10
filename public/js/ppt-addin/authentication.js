@@ -2,6 +2,8 @@ var Authentication = function (UiNotification) {
   'use strict';
 
   function performLogin(email, password, cb) {
+    var error;
+    var response;
     $.ajax({
       method: 'POST',
       url: urls.auth,
@@ -11,22 +13,22 @@ var Authentication = function (UiNotification) {
       }),
       dataType: 'json',
       contentType: 'application/json; charset=utf-8',
-      success: cb,
+      success: function (response) {
+        cb(null, response);
+      },
       error: function (err, message) {
-        console.log(err, message);
-        UiNotification.new('Authorization failed', {
+        UiNotification.new('Incorrect email/password', {
           type: 'error',
           timeout: true,
         });
+        cb(err, null);
       },
     });
   }
 
   function checkAuthorization() {
     var token = localStorage.getItem('token');
-    if (!token) {
-      location.href = urls.authorizationPage;
-    }
+    return !!token;
   }
 
   function initializeActionHandlers() {
@@ -37,12 +39,19 @@ var Authentication = function (UiNotification) {
       location.href = urls.facebook;
     });
 
+    $('.btn-google').on('click', function (e) {
+      e.preventDefault();
+      localStorage.setItem('provider', 'google');
+      localStorage.setItem('type', 'signin');
+      location.href = urls.google;
+    });
+
     $('#login-form').submit(function (e) {
       e.preventDefault();
-      var email = $(e.target).find('[name=email]').val();
-      var password = $(e.target).find('[name=password]').val();
-      performLogin(email, password, function (data) {
-        if (data && data.token) {
+      var email = $(this).find('[name=email]').val();
+      var password = $(this).find('[name=password]').val();
+      performLogin(email, password, function (err, data) {
+        if (!err && data && data.token) {
           localStorage.setItem('token', data.token);
           localStorage.setItem('name', data.user.name);
           localStorage.setItem('userId', data.user.id);
@@ -58,6 +67,6 @@ var Authentication = function (UiNotification) {
 
   return {
     init: initialize,
-    checkToken: checkAuthorization,
+    isAuthorized: checkAuthorization,
   };
 }(UiNotification);

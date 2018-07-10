@@ -1,4 +1,4 @@
-var GeneralConfig = function (SettingsController, QaConfig, PollConfig, Config, request) {
+var GeneralConfig = function (SettingsController, QaConfig, PollConfig, Config, request, UiNotification) {
   'use strict';
 
   function initializeActionHandlers() {
@@ -25,7 +25,12 @@ var GeneralConfig = function (SettingsController, QaConfig, PollConfig, Config, 
     $('.logo-upload').on('change', function (e) {
       if(!e.target.files.length) return;
       SettingsController.uploadLogo(e.target.files[0], function (err, data) {
-        console.log(err);
+        if (err) {
+          UiNotification.new('Upload failed', {
+              type: 'error',
+              timeout: true,
+          });
+        }
         console.log(data);
       });
     });
@@ -55,4 +60,4 @@ var GeneralConfig = function (SettingsController, QaConfig, PollConfig, Config, 
   return {
     init: initialize,
   };
-}(SettingsController, QaConfig, PollConfig, Config, SecureRequest);
+}(SettingsController, QaConfig, PollConfig, Config, SecureRequest, UiNotification);

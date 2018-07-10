@@ -3,6 +3,7 @@ var SettingsController = function (urls, request) {
 
   var settings = {};
   var pollId = '';
+  var logo = '';
 
   function initialize(id, cb) {
     pollId = id;
@@ -18,6 +19,10 @@ var SettingsController = function (urls, request) {
 
   function getSetting(key) {
     return Object.keys(settings).indexOf(key) !== -1 ? settings[key] : null;
+  }
+
+  function getLogo() {
+    return logo;
   }
 
   function setSetting(key, value) {
@@ -36,7 +41,18 @@ var SettingsController = function (urls, request) {
   function uploadFile(data, done) {
     var form = new FormData();
     form.append('filename', data);
-    request.upload(urls.upload, form, function() {}, done);
+    request.upload(urls.upload, form, function() {}, function (err, response) {
+      logo = urls.assetsLink + response.uploadedFile;
+      request.put({
+        url: urls.userLogo,
+        data: { logo: logo },
+      }, function(err, data) {
+        if (err) {
+          return done(err);
+        }
+        done(null);
+      });
+    });
   }
 
   return {
@@ -44,5 +60,6 @@ var SettingsController = function (urls, request) {
     get: getSetting,
     set: setSetting,
     uploadLogo: uploadFile,
+    logo: getLogo,
   };
 }(urls, SecureRequest);
