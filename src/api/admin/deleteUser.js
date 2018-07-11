@@ -72,6 +72,16 @@ const deleteUserPollsRDS = (req, res, next) => {
   });
 };
 
+const deleteUserPollInfoRDS = (req, res, next) => {
+  const userId = req.body.userId;
+  controller.deletePollInformation(userId, (error) => {
+    if (error) {
+      return userAccount.errorResponse(res, error);
+    }
+    next();
+  });
+};
+
 const deleteUserTokens = (req, res, next) => {
   const userId = req.body.userId;
   controller.deleteFromMediumTokens(userId, (error) => {
@@ -102,16 +112,6 @@ const deletePasswordResets = (req, res, next) => {
   });
 };
 
-const deleteUserWidgets = (req, res, next) => {
-  const userId = req.body.userId;
-  controller.deleteFromUserWidgets(userId, (error) => {
-    if (error) {
-      return userAccount.errorResponse(res, error);
-    }
-    next();
-  });
-};
-
 const deleteUserSettings = (req, res, next) => {
   const userId = req.body.userId;
   console.log(req.body);
@@ -125,7 +125,7 @@ const deleteUserSettings = (req, res, next) => {
 
 const deleteAccountInfo = (req, res, next) => {
   const userId = req.body.userId;
-  controller.deleteFromAuthUser(userId, (error) => {
+  controller.deleteFromUser(userId, (error) => {
     if (error) {
       return userAccount.errorResponse(res, error);
     }
@@ -137,7 +137,7 @@ const deleteAccountInfo = (req, res, next) => {
 
 const deleteUserFeedback = (req, res, next) => {
   const userId = req.body.userId;
-  controller.deleteFromFeedback(userId, (error) => {
+  controller.findAndDeleteFromFeedback(userId, (error) => {
     if (error) {
       return userAccount.errorResponse(res, error);
     }
@@ -147,24 +147,7 @@ const deleteUserFeedback = (req, res, next) => {
 
 const deleteActivePolls = (req, res, next) => {
   const userId = req.body.userId;
-  controller.deleteFromActivePollIds(userId, (error) => {
-    if (error) {
-      return userAccount.errorResponse(res, error);
-    }
-    next();
-  });
-};
-
-const deleteUserPollsDDB = (req, res, next) => {
-  const userId = req.body.userId;
-  controller.deleteFromDDBPolls(userId, (error) => {
-    // this function will be chained to ones deleting from
-    // {
-    //  active-twitter-polls,
-    //  analytics-option-source,
-    //  vote-logs, // get voterid from here, chain to voter-points,
-    //  web-poll
-    // }
+  controller.deleteActivePollFromDDB(userId, (error) => {
     if (error) {
       return userAccount.errorResponse(res, error);
     }
@@ -183,14 +166,11 @@ const deleteUserInfo = (req, res, next) => {
 };
 
 export const deleteUser = () => {
-  return [concurrentOperations];
+  return [concurrentOperations, deleteUserPollInfoRDS, deleteUserPollsRDS, deleteUserSettings, deleteAccountInfo, deleteUserInfo];
 };
 
-
-//deleteUserTemplates, deleteUserEndpoints, deleteUserPolls, deleteUserWidgets, deleteAccountInfo, deleteUserFeedback, deleteActivePolls, deleteUserPolls, deleteUserInfo, deleteUserSettings,
-
 function concurrentOperations(req, res) {
-  const operations = [deleteUserTokens, deleteUserPayments, deletePasswordResets, deleteOnAirSchedules, deleteUserNotifications, deleteUserGroup, deleteUserEndpoints, deleteUserTemplates];
+  const operations = [deleteUserTokens, deleteUserPayments, deletePasswordResets, deleteOnAirSchedules, deleteUserNotifications, deleteUserGroup, deleteUserEndpoints, deleteUserTemplates, deleteUserFeedback, deleteActivePolls];
   let numOperations = operations.length;
   let errorStatus = false;
   for(let i = 0; i < numOperations; ++i) {

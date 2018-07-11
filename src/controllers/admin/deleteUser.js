@@ -112,7 +112,6 @@ export const deleteFromOnAirSchedules = (userId, callback) => {
   });
 };
 
-
 export const deleteFromNotifications = (userId, callback) => {
   UserNotification.destroy({
     where: {
@@ -187,9 +186,11 @@ const deleteFromPresentationPageLink = (userPolls) => {
     })
     .then((data) => {
       console.log('User poll presentation links have been deleted:', data);
+      callback(null);
     })
     .catch((err) => {
       console.log("Couldn't delete poll presentation links", err);
+      callback({ status: 500, text: 'Could not delete poll presentation link'});
     });
   }
 };
@@ -203,9 +204,11 @@ const deleteFromPollSettings = (userPolls) => {
     })
     .then((data) => {
       console.log('User poll settings have been deleted:', data);
+      callback(null);
     })
     .catch((err) => {
       console.log("Couldn't delete poll settings", err);
+      callback({ status: 500, text: 'Could not delete poll presentation link'});
     });
   }
 };
@@ -274,13 +277,16 @@ export const deletePollInformation = (userId, callback) => {
                   })
                   .then((data) => {
                     console.log('User poll questions have been deleted:', data);
+                    callback(null);
                   })
                   .catch((err) => {
                     console.log("Couldn't delete user poll questions", err);
+                    callback({ status: 500, text: "Couldn't delete user poll questions"});
                   });
                 })
                 .catch((err) => {
                   console.log("Couldn't delete user poll options", err);
+                  callback({ status: 500, text: "Couldn't delete user poll options"});
                 });
             }
           });
@@ -304,12 +310,16 @@ export const deleteActivePollFromDDB = (userId, callback) => {
   connection.query(params, function(err, data) {
    if (err) {
      console.error("Cannot get user's active poll", JSON.stringify(err, null, 2));
-     callback(null);
+     callback({ status: 500, text: "Couldn't get user's active poll"});
    } else {
      console.log("User's active poll:", JSON.stringify(data, null, 2));
-     deleteFromActivePollIds(data, callback);
-     deleteActiveTwitterPoll(data, callback);
-     deleteFromDDBPolls(data, callback);
+     if(data.Items.length > 0) {
+       deleteFromActivePollIds(data, callback);
+       deleteActiveTwitterPoll(data, callback);
+       deleteFromDDBPolls(data, callback);
+     } else {
+     callback(null);
+    }
    }
   });
 };
@@ -325,8 +335,10 @@ const deleteFromActivePollIds = (data, callback) => {
     connection.delete(params, function(err, data) {
       if (err) {
         console.log("Could not delete active polls:", JSON.stringify(err, null, 2));
+        callback({ status: 500, text: "Couldn't delete active polls"});
       } else {
         console.log("Deleted user's active polls", JSON.stringify(data, null, 2));
+        callback(null);
       }
     });
   }
@@ -360,8 +372,10 @@ const deleteActiveTwitterPoll = (data, callback) => {
          connection.delete(params, function(err, data) {
            if (err) {
              console.log("Could not delete active twitter poll hashtag:", JSON.stringify(err, null, 2));
+             callback({ status: 500, text: "Could not delete active twitter poll hashtag"});
            } else {
              console.log("Deleted user's active twitter poll hashtags", JSON.stringify(data, null, 2));
+             callback(null);
            }
          });
        }
@@ -382,8 +396,10 @@ const deleteFromDDBPolls = (data, callback) => {
     connection.delete(params, function(err, data) {
       if (err) {
         console.error("Cannot delete user's active poll", JSON.stringify(err, null, 2));
+        callback({ status: 500, text: "Cannot delete user's active poll"});
       } else {
         console.log("Deleted user's active poll:", JSON.stringify(data, null, 2));
+        callback(null);
       }
     });
   }
@@ -400,6 +416,7 @@ export const findAndDeleteFromFeedback = (userId, callback) => {
   connection.scan(params, function(err, data) {
    if (err) {
      console.error("Cannot get user's feedback", JSON.stringify(err, null, 2));
+     callback({ status: 500, text: "Cannot get user's feedback"});
    } else {
      console.log("User feedback:", JSON.stringify(data, null, 2));
      for (let i = 0; i < data.Items.length; i++) {
@@ -423,6 +440,7 @@ const deleteUserFeedback = (feedbackIds, callback) => {
     connection.delete(params, function(err, data) {
       if (err) {
         console.log("Could not delete user's feedback", JSON.stringify(err, null, 2));
+        callback({ status: 500, text: "Cannot delete user's feedback"});
       } else {
         console.log("Deleted user's feedback", JSON.stringify(data, null, 2));
         callback(null);
@@ -442,6 +460,7 @@ const deleteFromAnalyticsOptionSource = (userPolls) => {
     connection.delete(params, function(err, data) {
       if (err) {
         console.log("Could not delete user's polls from analytics", JSON.stringify(err, null, 2));
+        callback({ status: 500, text: "Could not delete user's polls from analytics"});
       } else {
         console.log("Deleted user's polls from analytics", JSON.stringify(data, null, 2));
         callback(null);
@@ -461,6 +480,7 @@ const deleteFromWebPolls = (userPolls) => {
     connection.delete(params, function(err, data) {
       if (err) {
         console.log("Could not delete user's polls from web polls", JSON.stringify(err, null, 2));
+        callback({ status: 500, text: "Could not delete user's polls from web polls"});
       } else {
         console.log("Deleted user's polls from web polls", JSON.stringify(data, null, 2));
         callback(null);
@@ -480,6 +500,7 @@ export const deleteFromUserInfo = (userId, callback) => {
   connection.delete(params, function(err, data) {
     if (err) {
       console.log("Could not delete user", JSON.stringify(err, null, 2));
+      callback({ status: 500, text: "Could not delete user from DDB"});
     } else {
       console.log("Deleted user from DDB", JSON.stringify(data, null, 2));
       callback(null);
