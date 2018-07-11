@@ -140,10 +140,11 @@ const updateUserData = function(newData, email) {
 };
 
 const deleteUser = function(userId) {
+  console.log(userId)
   $.ajax({
     url: basePath + 'admin/user',
     type: 'POST',
-    data: userId,
+    data: {userId: userId},
     headers: {
       'Authorization': 'Bearer ' + token
     },

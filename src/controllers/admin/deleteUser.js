@@ -9,15 +9,12 @@ import PresentationPageLink from '../../models/poll_presentation_link';
 import PollQuestion from '../../models/poll_question';
 import PollSetting from '../../models/poll_settings';
 import Poll from '../../models/poll';
-import Tour from '../../models/tour';
+// import Tour from '../../models/tour'; add tour when ready to merge with master
 import UserGroup from '../../models/user_group';
 import UserNotification from '../../models/user_notifications';
 import UserSettings from '../../models/user_settings';
 import User from '../../models/user';
-
-// import EndpointSetting from '../../models/endpoint_setting';
-// import View from '../../models/view';
-// import UserWidget from '../../models/user_widget';
+import EndpointSetting from '../../models/endpoint_setting';
 
 export const deleteFromMediumTokens = (userId, callback) => {
   MediumToken.destroy({
@@ -31,21 +28,39 @@ export const deleteFromMediumTokens = (userId, callback) => {
   })
   .catch((err) => {
     console.log("Couldn't delete medium token", err);
+    callback({status: 500, text: "Couldn't delete medium token"});
   });
 };
 
-export const deleteFromUserTours = (userId, callback) => {
-  Tour.destroy({
+// export const deleteFromUserTours = (userId, callback) => {
+//   Tour.destroy({
+//     where: {
+//       userId,
+//     },
+//   })
+//   .then((data) => {
+//     console.log('User tour has been deleted:', data);
+//     callback(null);
+//   })
+//   .catch((err) => {
+//     console.log("Couldn't delete user tour", err);
+//     callback({status: 500, text: "Couldn't delete user tour"});
+//   });
+// };
+
+export const deleteFromEndpointSettings = (userId, callback) => {
+  EndpointSetting.destroy({
     where: {
       userId,
     },
   })
   .then((data) => {
-    console.log('User tour has been deleted:', data);
+    console.log('Endpoint settings have been deleted:', data);
     callback(null);
   })
   .catch((err) => {
-    console.log("Couldn't delete user tour", err);
+    console.log("Couldn't delete endpoint settings", err);
+    callback({status: 500, text: "Couldn't delete endpoint settings"});
   });
 };
 
@@ -61,6 +76,7 @@ export const deleteFromPaymentLogs = (userId, callback) => {
   })
   .catch((err) => {
     console.log("Couldn't delete user payment logs", err);
+    callback({status: 500, text: "Couldn't delete user payment logs"});
   });
 };
 
@@ -76,6 +92,7 @@ export const deleteFromPasswordResets = (userId, callback) => {
   })
   .catch((err) => {
     console.log("Couldn't delete password reset requests", err);
+    callback({status: 500, text: "Couldn't delete password reset requests"});
   });
 };
 
@@ -91,6 +108,7 @@ export const deleteFromOnAirSchedules = (userId, callback) => {
   })
   .catch((err) => {
     console.log("Couldn't delete On-air schedules", err);
+    callback({status: 500, text: "Couldn't delete On-air schedules"});
   });
 };
 
@@ -107,6 +125,7 @@ export const deleteFromNotifications = (userId, callback) => {
   })
   .catch((err) => {
     console.log("Couldn't delete user notifications", err);
+    callback({status: 500, text: "Couldn't delete user notifications"});
   });
 };
 
@@ -122,10 +141,12 @@ export const deleteFromUserSettings = (userId, callback) => {
   })
   .catch((err) => {
     console.log("Couldn't delete user settings", err);
+    callback({status: 500, text: "Couldn't delete user settings"});
   });
 };
 
 export const deleteFromUserGroups = (userId, callback) => {
+  console.log(userId, "BL");
   UserGroup.destroy({
     where: {
       userId,
@@ -137,6 +158,7 @@ export const deleteFromUserGroups = (userId, callback) => {
   })
   .catch((err) => {
     console.log("Couldn't delete user groups", err);
+    callback({status: 500, text: "Couldn't delete user groups"});
   });
 };
 
