@@ -190,16 +190,13 @@ const getPollDataByPollId = (pollId, cb) => {
 
 // This is a hack middleware until BAL-1401 is completed
 export const getUserId = (req, res, next) => {
-  if(!req.pollId) {
-    return res.status(404).end();
-  }
   if(req.userId) {
     req.user = {
       id: +req.userId
     };
     req.body.pollId = req.pollId;
     next();
-  } else {
+  } else if(req.pollId) {
     UserController.getUserByPollId(req.pollId, (user) => {
       if(!user) {
         return res.status(404).end();
@@ -210,6 +207,8 @@ export const getUserId = (req, res, next) => {
       req.body.pollId = req.pollId;
       next();
     }, true);
+  } else {
+    return res.status(404).end();
   }
 };
 
@@ -237,7 +236,7 @@ export const assignUserLogo = (req, res) => {
   if(!req.body.logo) {
     return res.status(400).end();
   }
-  UserController.setUserLogo(req.body.logo, req.token.id, (err) => {
+  UserController.setUserLogo(req.body.logo, req.user.id, (err) => {
     if(err) {
       return res.status(400).end();
     }
