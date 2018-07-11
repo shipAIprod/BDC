@@ -3,7 +3,7 @@ import User from '../../models/user';
 
 function getGamificationSetting(settings) {
   let response = {
-    enabled: false
+    gamify: false
   };
   if(settings && settings.endpoint_settings &&
      settings.endpoint_settings.length) {
@@ -28,7 +28,7 @@ export function getByAccountName(req, res, next) {
       }]
     })
     .then((data) => {
-      req.gamify = getGamificationSetting(data.dataValues);
+      req.gamify = getGamificationSetting(data && data.dataValues);
       next();
     })
     .catch((err) => {
