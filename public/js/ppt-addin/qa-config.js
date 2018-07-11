@@ -3,6 +3,7 @@ var QaConfig = function(SettingsController, Config) {
 
   var isGeneral = false;
   var pollId = localStorage.getItem('currentPollId');
+  var feedbackPoll = 'feedbackPoll';
 
   function initializeActionHandlers() {
     $('.btn-add').on('click', function (e) {
@@ -17,35 +18,35 @@ var QaConfig = function(SettingsController, Config) {
     $('.btn-mcolortheme').on('click', function (e) {
       console.log('color');
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentTab() === 'other')) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === feedbackPoll)) {
         SettingsController.set('qaTheme', 'default');
       }
     });
 
     $('.btn-bluetheme').on('click', function (e) {
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentTab() === 'other')) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === feedbackPoll)) {
         SettingsController.set('qaTheme', 'bluetheme');
       }
     });
 
     $('.btn-goldtheme').on('click', function (e) {
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentTab() === 'other')) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === feedbackPoll)) {
         SettingsController.set('qaTheme', 'goldtheme');
       }
     });
 
     $('.btn-bwtheme').on('click', function (e) {
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentTab() === 'other')) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === feedbackPoll)) {
         SettingsController.set('qaTheme', 'bwtheme');
       }
     });
 
     $('.btn-greentheme').on('click', function (e) {
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentTab() === 'other')) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === feedbackPoll)) {
         SettingsController.set('qaTheme', 'greentheme');
       }
     });
@@ -108,7 +109,7 @@ var QaConfig = function(SettingsController, Config) {
         break;
     }
 
-    if (!isGeneral || Config.currentTab() === 'other') {
+    if (!isGeneral || Config.currentTab() === feedbackPoll) {
       $('.list-colordots a').removeClass('active');
 
       switch (SettingsController.get('qaTheme')) {

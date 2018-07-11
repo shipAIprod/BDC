@@ -3,6 +3,7 @@ var PollConfig = function (SettingsController, Config) {
 
   var isGeneral = false;
   var pollId = localStorage.getItem('currentPollId');
+  var optionPoll = 'optionPoll';
 
   function initializeActionHandlers() {
     $('.btn-add').on('click', function (e) {
@@ -35,28 +36,28 @@ var PollConfig = function (SettingsController, Config) {
 
     $('.btn-mcolortheme').on('click', function (e) {
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentTab() === 'poll')) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === optionPoll)) {
         SettingsController.set('chartColor', 'default');
       }
     });
 
     $('.btn-bluetheme').on('click', function (e) {
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentTab() === 'poll')) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === optionPoll)) {
         SettingsController.set('chartColor', 'blue');
       }
     });
 
     $('.btn-goldtheme').on('click', function (e) {
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentTab() === 'poll')) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === optionPoll)) {
         SettingsController.set('chartColor', 'gold');
       }
     });
 
     $('.btn-bwtheme').on('click', function (e) {
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentTab() === 'poll')) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === optionPoll)) {
         SettingsController.set('chartColor', 'bw');
       }
     });
@@ -89,7 +90,7 @@ var PollConfig = function (SettingsController, Config) {
         break;
     }
 
-    if (!isGeneral || Config.currentTab() === 'poll') {
+    if (!isGeneral || Config.currentTab() === optionPoll) {
       $('.list-colordots a').removeClass('active');
 
       switch (SettingsController.get('chartColor')) {

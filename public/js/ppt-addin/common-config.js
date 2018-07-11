@@ -2,7 +2,7 @@ var Config = function (urls, request) {
   'use strict';
 
   var token = localStorage.getItem('token');
-  var currentTab = 'poll';
+  var currentTab = 'optionPoll';
   var pollId = localStorage.getItem('currentPollId');
 
   function resetPoll(pollId, cb) {
@@ -20,11 +20,11 @@ var Config = function (urls, request) {
     });
 
     $('.poll-tab').on('click', function (e) {
-      currentTab = 'poll';
+      currentTab = 'optionPoll';
     });
 
     $('.other-tab').on('click', function (e) {
-      currentTab = 'other';
+      currentTab = 'feedbackPoll';
     });
   }
 
