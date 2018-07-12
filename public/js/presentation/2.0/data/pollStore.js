@@ -35,6 +35,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   var active = false;
   var fallBackModeH = null;
   var SettingsS = null;
+  var switchOnNewPoll = true;
   var model = {
     questionText: '',
     optionTexts: [],
@@ -55,7 +56,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     },
   };
 
-  function initialize(filters) {
+  function initialize(filters, options) {
     if (!pollEventsManager ||
         !filters) return;
 
@@ -66,6 +67,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
         accountName = filters[i];
       }
     }
+
+    parseOptions(options);
 
     pollEventsManager.on('error', activateFallBackMode);
     pollEventsManager.addFilters(filters);
@@ -87,6 +90,16 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
         callback: updateVotesModel
       }
     ]);
+  }
+
+  function parseOptions(options) {
+    for(var option in options) {
+      if(!options.hasOwnProperty(option)) continue;
+      if(option === 'switchOnNewPoll' &&
+         typeof options[option] === 'boolean') {
+        switchOnNewPoll = options[option];
+      }
+    }
   }
 
   /*
@@ -167,7 +180,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   function onPollNew(data) {
     console.log('onPollNew', data);
     deactivateFallBackMode();
-    if(data.response) {
+    if(data.response && switchOnNewPoll) {
       pollInfo = data.response;
       listenForNewPollId(+data.response.id, true);
       active = pollInfo.isActive || false;
