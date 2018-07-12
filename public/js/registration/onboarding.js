@@ -48,7 +48,9 @@ function _checkAccountNameUniqueness(newAccountName) {
   });
 }
 
-function updateSelectedPhoneNumber() {
+function updateSelectedPhoneNumber(index) {
+  if(typeof index !== 'number' || !phoneNumbers || !phoneNumbers.length) return;
+  selectedPhoneNumber = phoneNumbers[index];
   $('#selected-phone-number').text(selectedPhoneNumber.friendlyName);
 }
 
@@ -90,8 +92,7 @@ function initOnboarding() {
   });
   phoneNumbers = phoneList;
   createPhoneNumberList(phoneNumbers);
-  selectedPhoneNumber = phoneNumbers[0];
-  updateSelectedPhoneNumber();
+  updateSelectedPhoneNumber(0);
 
   $('.account-available').hide();
   $('.account-unavailable').hide();
@@ -99,10 +100,7 @@ function initOnboarding() {
 
 $('#select-phone-number').on('click', function() {
   var $item = $('.phone-number-item.active');
-  if ($item.length) {
-    selectedPhoneNumber = phoneNumbers[$item.attr('data-id')];
-    updateSelectedPhoneNumber();
-  }
+  $item.length && updateSelectedPhoneNumber(+$item.attr('data-id'));
 });
 
 $('#phone-list').on('click', '.phone-number-item', function() {
@@ -217,7 +215,6 @@ $(".form-int").on("countrychange", function(e, countryData) {
     $('.change-number-cta').text("please enter your preferred area code");
   }
   getPhoneNumbers(null, function() {
-    selectedPhoneNumber = phoneNumbers[0];
-    updateSelectedPhoneNumber();
+    updateSelectedPhoneNumber(0);
   });
 });
