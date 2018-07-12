@@ -1,6 +1,8 @@
 var Controller = (function($, options, initPollId, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts, FeedbackUI) {
   'use strict';
 
+  var mode = 'web';
+
   function initialize() {
     $('input[type="checkbox"].switch').checkbox({
       toggle: true
@@ -12,11 +14,17 @@ var Controller = (function($, options, initPollId, UserS, PollS, SettingsS, uiNo
       var filters = [initPollId];
       if(err) {
         uiNotification.new('Failed to obtain user information.');
-      } else if(!options.hash) {
+      } else {
         filters.push(UserS.accountName());
       }
 
-      PollS.init(filters);
+      if(options.hash) {
+        mode = 'embed';
+      }
+
+      PollS.init(filters, {
+        switchOnNewPoll: mode === 'web' ? true : false
+      });
       PollS.register([
         {
           name: 'newActive',
