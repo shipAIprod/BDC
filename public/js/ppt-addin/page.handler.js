@@ -13,8 +13,8 @@ var PageHandler = function (SettingsController, Config, AddinUI, GeneralConfig, 
       e.preventDefault();
       previousPage = currentPage;
       currentPage = '#general-config';
-      var currentPollId = localStorage.getItem('userId');
-      SettingsController.init(currentPollId, function () {
+      var configId = localStorage.getItem('userId');
+      SettingsController.init(configId, function () {
         Config.init();
         AddinUI.init();
         PollConfig.init(true);

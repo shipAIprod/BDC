@@ -13,11 +13,8 @@ var Poll = function (Config, request, PageHandler, SettingsController, AddinUI, 
     var id = pollInfo.id;
     var type = pollInfo.type;
 
-    $poll.find('.poll__link').data('pollid', id);
-    $poll.find('.poll__link').data('type', type);
-    $poll.find('.btn-add').data('pollid', id);
-    $poll.find('.poll-link').data('pollid', id);
-    $poll.find('.btn-resetpoll').data('pollid', id);
+    $poll.data('pollid', id);
+    $poll.data('type', type);
     $poll.find('.poll__picto').prop('src', icon.url);
     $poll.find('.poll__picto').prop('alt', icon.type);
     $poll.find('h2').text(pollInfo.poll_questions[0].question);
@@ -31,21 +28,21 @@ var Poll = function (Config, request, PageHandler, SettingsController, AddinUI, 
     $('.btn-resetpoll').on('click', function (e) {
       e.preventDefault();
       $('.confirmation').addClass('confirmation--visible');
-      currentPollId = $(this).data('pollid') || localStorage.getItem('currentPollId');
+      currentPollId = $(this).closest('.poll').data('pollid'); // || localStorage.getItem('currentPollId');
     });
 
     $('.btn-add').on('click', function (e) {
       e.preventDefault();
-      currentPollId = $(this).data('pollid');
+      currentPollId = $(this).closest('.poll').data('pollid');
       localStorage.setItem('currentPollId', currentPollId);
       location.href = urls.presentation + '?id=' + currentPollId;
     });
 
     $('.poll__link').on('click', function (e) {
       e.preventDefault();
-      currentPollId = $(this).data('pollid');
+      currentPollId = $(this).closest('.poll').data('pollid');
       localStorage.setItem('currentPollId', currentPollId);
-      var type = $(this).data('type');
+      var type = $(this).closest('.poll').data('type');
       AddinUI.init();
       Config.init();
       if (type === 'poll') {
