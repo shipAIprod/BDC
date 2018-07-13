@@ -177,7 +177,7 @@ export const deleteFromUser = (userId, callback) => {
   });
 };
 
-const deleteFromPresentationPageLink = (userPolls) => {
+const deleteFromPresentationPageLink = (userPolls, callback) => {
   for (const poll of userPolls) {
     PresentationPageLink.destroy({
       where: {
@@ -195,7 +195,7 @@ const deleteFromPresentationPageLink = (userPolls) => {
   }
 };
 
-const deleteFromPollSettings = (userPolls) => {
+const deleteFromPollSettings = (userPolls, callback) => {
   for (const poll of userPolls) {
     PollSetting.destroy({
       where: {
@@ -313,13 +313,14 @@ export const deleteActivePollFromDDB = (userId, callback) => {
      callback({ status: 500, text: "Couldn't get user's active poll"});
    } else {
      console.log("User's active poll:", JSON.stringify(data, null, 2));
-     if(data.Items.length > 0) {
+     if(!data.Items[0]) {
+       console.log("user does not have active polls, moving on")
+       callback(null);
+     } else {
        deleteFromActivePollIds(data, callback);
        deleteActiveTwitterPoll(data, callback);
        deleteFromDDBPolls(data, callback);
-     } else {
-     callback(null);
-    }
+     }
    }
   });
 };
@@ -424,7 +425,10 @@ export const findAndDeleteFromFeedback = (userId, callback) => {
          feedbackIds.push(data.Items[i]['feedbackId']);
        }
      }
-     deleteUserFeedback(feedbackIds, callback);
+     if (!feedbackIds[0]) {
+       console.log("user does not have feedback, moving on");
+       return callback(null);
+     } else deleteUserFeedback(feedbackIds, callback);
    }
   });
 };
@@ -449,7 +453,7 @@ const deleteUserFeedback = (feedbackIds, callback) => {
   }
 };
 
-const deleteFromAnalyticsOptionSource = (userPolls) => {
+const deleteFromAnalyticsOptionSource = (userPolls, callback) => {
   for (let i = 0; i < userPolls.length; i++) {
     const params = {
       TableName: 'analytics-option-source',
@@ -469,7 +473,7 @@ const deleteFromAnalyticsOptionSource = (userPolls) => {
   }
 };
 
-const deleteFromWebPolls = (userPolls) => {
+const deleteFromWebPolls = (userPolls, callback) => {
   for (let i = 0; i < userPolls.length; i++) {
     const params = {
       TableName: 'web-polls',

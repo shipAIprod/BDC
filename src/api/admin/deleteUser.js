@@ -73,6 +73,7 @@ const deleteUserPollsRDS = (req, res, next) => {
 };
 
 const deleteUserPollInfoRDS = (req, res, next) => {
+  console.log("about to delete some stuff"); // not getting this log even with the function running first in the list
   const userId = req.body.userId;
   controller.deletePollInformation(userId, (error) => {
     if (error) {
@@ -169,7 +170,9 @@ export const deleteUser = () => {
   return [concurrentOperations, deleteUserPollInfoRDS, deleteUserPollsRDS, deleteUserSettings, deleteAccountInfo, deleteUserInfo];
 };
 
-function concurrentOperations(req, res) {
+//
+
+function concurrentOperations(req, res, next) {
   const operations = [deleteUserTokens, deleteUserPayments, deletePasswordResets, deleteOnAirSchedules, deleteUserNotifications, deleteUserGroup, deleteUserEndpoints, deleteUserTemplates, deleteUserFeedback, deleteActivePolls];
   let numOperations = operations.length;
   let errorStatus = false;
@@ -184,6 +187,6 @@ function concurrentOperations(req, res) {
       return res.status(400).end();
     }
     if(--numOperations > 0) return;
-    res.status(200).end();
   }
+  next();
 }
