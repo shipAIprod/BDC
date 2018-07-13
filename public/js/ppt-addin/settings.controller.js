@@ -47,10 +47,7 @@ var SettingsController = function (urls, request) {
         url: urls.userLogo,
         data: { logo: logo },
       }, function(err, data) {
-        if (err) {
-          return done(err || null);
-        }
-        done(null);
+        done(err || null);
       });
     });
   }
