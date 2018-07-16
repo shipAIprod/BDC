@@ -74,6 +74,7 @@
     "passport-facebook": "^2.1.1",
     "passport-google-oauth20": "^1.0.0",
     "passport-local": "^1.0.0",
+    "puppeteer": "^1.6.0",
     "rand-token": "^0.3.0",
     "sendgrid": "^5.1.2",
     "sequelize": "^3.30.4",
