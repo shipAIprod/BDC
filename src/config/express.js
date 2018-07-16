@@ -58,7 +58,7 @@ export default function(app) {
         {url: /\/socket\.io/ig, methods: ['GET']},
         {url: /\/open/ig, methods: ['GET', 'PUT', 'POST']},
         {url: /\/ppt\//ig, methods: ['GET']},
-        {url: /\/facebook-parser/ig, methods: ['GET']},
+        {url: /\/facebook\/\w+\/\w+\/html\/votes/ig, methods: ['GET']},
       ],
     }));
 

@@ -1,0 +1,47 @@
+const puppeteer = require('puppeteer');
+
+export const getVotesFromPost = async (pageId, postId) => {
+  if(!pageId || !postId ||
+     typeof pageId !== 'number' ||
+     typeof postId !== 'number') {
+    return {};
+  }
+
+  try {
+    const browser = await puppeteer.launch();
+    const page = await browser.newPage();
+    await page.goto(`https://www.facebook.com/${pageId}/posts/${postId}`);
+    await Promise.race([
+      page.waitFor('._2utn'),
+      page.waitFor('._2utm'),
+      page.waitFor('._204q'),
+    ]);
+
+    const totalVotes = await page.evaluate(() => {
+      const votes = document.getElementsByClassName('_204q')[0].textContent;
+      return votes ? +votes.split(' ')[0] : 0;
+    });
+
+    const options = await page.evaluate((total) => {
+      const elements = document.getElementsByClassName('_2utf').length ? Array.prototype.slice.call(document.getElementsByClassName('_2utf')) : [];
+
+      const opts = {};
+
+      for (const element of elements) {
+        const percentage = Math.floor((parseInt(element.getElementsByClassName('_2utn')[0].innerText) / 100) * total);
+        const optionName = element.getElementsByClassName('_2utm')[0].innerText.toLowerCase().trim();
+
+        if(opts[optionName]) continue;
+        opts[optionName] = percentage;
+      }
+
+      return opts;
+    }, totalVotes);
+
+    browser.close();
+    return options;
+  } catch (err) {
+    console.log('parseFBPost failed:', err);
+    return {};
+  }
+};
