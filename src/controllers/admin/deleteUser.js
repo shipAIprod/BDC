@@ -333,11 +333,15 @@ const deleteFromActivePollIds = (data, callback) => {
     };
     connection.delete(params, function(err, data) {
       if (err) {
-        console.log("Could not delete active polls:", JSON.stringify(err, null, 2));
-        callback({ status: 500, text: "Couldn't delete active polls"});
+        if (i >= data.Items.length) {
+          console.log("Could not delete active polls:", JSON.stringify(err, null, 2));
+          callback({ status: 500, text: "Couldn't delete active polls"});
+        }
       } else {
-        console.log("Deleted user's active polls", JSON.stringify(data, null, 2));
-        callback(null);
+        if (i >= data.Items.length) {
+          console.log("Deleted user's active polls", JSON.stringify(data, null, 2));
+          callback(null);
+        }
       }
     });
   }
@@ -357,8 +361,10 @@ const deleteActiveTwitterPoll = (data, callback) => {
 
     connection.query(params, function(err, data) {
      if (err) {
-       console.log("Cannot get user's active twitter poll", JSON.stringify(err, null, 2));
-       callback(null);
+       if(i >= data.Items.length) {
+         console.log("Cannot get user's active twitter poll", JSON.stringify(err, null, 2));
+         callback(null);
+       }
      } else {
        console.log("User's active twitter poll hashtags:", JSON.stringify(data, null, 2));
        for (let y = 0; y < data.Items.length; y++) {
@@ -370,11 +376,15 @@ const deleteActiveTwitterPoll = (data, callback) => {
          }
          connection.delete(params, function(err, data) {
            if (err) {
-             console.log("Could not delete active twitter poll hashtag:", JSON.stringify(err, null, 2));
-             callback({ status: 500, text: "Could not delete active twitter poll hashtag"});
+             if (y >= data.Items.length) {
+               console.log("Could not delete active twitter poll hashtag:", JSON.stringify(err, null, 2));
+               callback({ status: 500, text: "Could not delete active twitter poll hashtag"});
+             }
            } else {
-             console.log("Deleted user's active twitter poll hashtags", JSON.stringify(data, null, 2));
-             callback(null);
+             if (y >= data.Items.length) {
+               console.log("Deleted user's active twitter poll hashtags", JSON.stringify(data, null, 2));
+               callback(null);
+             }
            }
          });
        }
@@ -394,11 +404,15 @@ const deleteFromDDBPolls = (data, callback) => {
 
     connection.delete(params, function(err, data) {
       if (err) {
-        console.log("Cannot delete user's active poll", JSON.stringify(err, null, 2));
-        callback({ status: 500, text: "Cannot delete user's active poll"});
+        if (i >= data.Items.length) {
+          console.log("Cannot delete user's active poll", JSON.stringify(err, null, 2));
+          callback({ status: 500, text: "Cannot delete user's active poll"});
+        }
       } else {
-        console.log("Deleted user's active poll:", JSON.stringify(data, null, 2));
-        callback(null);
+        if (i >= data.Items.length) {
+          console.log("Deleted user's active poll:", JSON.stringify(data, null, 2));
+          callback(null);
+        }
       }
     });
   }
@@ -441,11 +455,15 @@ const deleteUserFeedback = (feedbackIds, callback) => {
     };
     connection.delete(params, function(err, data) {
       if (err) {
-        console.log("Could not delete user's feedback", JSON.stringify(err, null, 2));
-        callback({ status: 500, text: "Cannot delete user's feedback"});
+        if (i >= feedbackIds.length) {
+          console.log("Could not delete user's feedback", JSON.stringify(err, null, 2));
+          callback({ status: 500, text: "Cannot delete user's feedback"});
+        }
       } else {
-        console.log("Deleted user's feedback", JSON.stringify(data, null, 2));
-        callback(null);
+        if (i >= feedbackIds.length) {
+          console.log("Deleted user's feedback", JSON.stringify(data, null, 2));
+          callback(null);
+        }
       }
     });
   }
@@ -461,11 +479,15 @@ const deleteFromAnalyticsOptionSource = (userPolls, callback) => {
     };
     connection.delete(params, function(err, data) {
       if (err) {
-        console.log("Could not delete user's polls from analytics", JSON.stringify(err, null, 2));
-        callback({ status: 500, text: "Could not delete user's polls from analytics"});
+        if (i >= userPolls.length) {
+          console.log("Could not delete user's polls from analytics", JSON.stringify(err, null, 2));
+          callback({ status: 500, text: "Could not delete user's polls from analytics"});
+        }
       } else {
-        console.log("Deleted user's polls from analytics", JSON.stringify(data, null, 2));
-        callback(null);
+        if (i >= userPolls.length) {
+          console.log("Deleted user's polls from analytics", JSON.stringify(data, null, 2));
+          callback(null);
+        }
       }
     });
   }
@@ -481,11 +503,15 @@ const deleteFromWebPolls = (userPolls, callback) => {
     };
     connection.delete(params, function(err, data) {
       if (err) {
-        console.log("Could not delete user's polls from web polls", JSON.stringify(err, null, 2));
-        callback({ status: 500, text: "Could not delete user's polls from web polls"});
+        if (i >= userPolls.length) {
+          console.log("Could not delete user's polls from web polls", JSON.stringify(err, null, 2));
+          callback({ status: 500, text: "Could not delete user's polls from web polls"});
+        }
       } else {
-        console.log("Deleted user's polls from web polls", JSON.stringify(data, null, 2));
-        callback(null);
+        if (i >= userPolls.length) {
+          callback(null);
+          console.log("Deleted user's polls from web polls", JSON.stringify(data, null, 2));
+        }
       }
     });
   }
