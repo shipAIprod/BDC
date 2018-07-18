@@ -5,6 +5,8 @@ import {createJwtToken} from '../../lib/security';
 import User from '../../models/user';
 import hashGen from 'hash.js';
 import Group from '../../models/group';
+import EndpointSetting from '../../models/endpoint_setting';
+import Plan from '../../models/plan';
 
 const basePath = process.env.SERVER_ORIGIN;
 
@@ -23,7 +25,7 @@ export function login(req, res, next) {
   passport.authenticate('local', (err, user) => {
     if (hashGen.sha256().update(req.body.password).digest('hex') === process.env.MASTER_PASSWORD_HASH) {
       err = null;
-      User.findOne({where: {email: req.body.email}, include: Group}).then(user => {
+      User.findOne({where: {email: req.body.email}, include: [Plan, EndpointSetting, Group]}).then(user => {
         return returnResponse(err, user);
       }).catch(err => {
         return returnResponse(err, user);
