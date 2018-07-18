@@ -73,7 +73,6 @@ const deleteUserPollsRDS = (req, res, next) => {
 };
 
 const deleteUserPollInfoRDS = (req, res, next) => {
-  console.log("about to delete some stuff"); // not getting this log even with the function running first in the list
   const userId = req.body.userId;
   controller.deletePollInformation(userId, (error) => {
     if (error) {
@@ -115,7 +114,6 @@ const deletePasswordResets = (req, res, next) => {
 
 const deleteUserSettings = (req, res, next) => {
   const userId = req.body.userId;
-  console.log(req.body);
   controller.deleteFromUserSettings(userId, (error) => {
     if (error) {
       return userAccount.errorResponse(res, error);

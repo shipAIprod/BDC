@@ -145,7 +145,6 @@ export const deleteFromUserSettings = (userId, callback) => {
 };
 
 export const deleteFromUserGroups = (userId, callback) => {
-  console.log(userId, "BL");
   UserGroup.destroy({
     where: {
       userId,
@@ -237,59 +236,58 @@ export const deletePollInformation = (userId, callback) => {
     },
   })
     .then((polls) => {
-      if (!polls) {
+      if (!polls[0]) {
+        console.log("User does not have any polls");
         return callback(null);
       }
       for (const poll of polls) {
         userPolls.push(poll.id);
       }
-      deleteFromPresentationPageLink(userPolls);
-      deleteFromPollSettings(userPolls);
-      deleteFromAnalyticsOptionSource(userPolls);
-      deleteFromWebPolls(userPolls);
-      const pollQuestions = [];
+      deleteFromPresentationPageLink(userPolls, callback);
+      deleteFromPollSettings(userPolls, callback);
+      deleteFromAnalyticsOptionSource(userPolls, callback);
+      deleteFromWebPolls(userPolls, callback);
       for (const poll of userPolls) {
-        PollQuestion.findAll({
+        PollQuestion.findOne({
           where: {
             pollId: +poll,
           }
         })
-          .then((foundQuestions) => {
-            if (!foundQuestions) {
-              // delete polls
-              deleteFromPolls(userId);
+          .then((foundQuestion) => {
+            if (!foundQuestion) {
+              return callback(null);
             }
-            for (const question of foundQuestions) {
-              pollQuestions.push(question.id);
-            }
-            for (let i = 0; i < pollQuestions.length; i++) {
-              PollOption.destroy({
-                where: {
-                  questionId: +pollQuestions[i],
-                }
-              })
+            const PollQuestionId = foundQuestion.dataValues.id;
+            PollOption.destroy({
+              where: {
+                questionId: +PollQuestionId,
+              }
+            })
+              .then((data) => {
+                console.log('User poll options have been deleted:', data);
+                PollQuestion.destroy({
+                  where: {
+                    id: +PollQuestionId,
+                  }
+                })
                 .then((data) => {
-                  console.log('User poll options have been deleted:', data);
-                  PollQuestion.destroy({
-                    where: {
-                      id: +pollQuestions[i],
-                    }
-                  })
-                  .then((data) => {
-                    console.log('User poll questions have been deleted:', data);
-                    callback(null);
-                  })
-                  .catch((err) => {
-                    console.log("Couldn't delete user poll questions", err);
-                    callback({ status: 500, text: "Couldn't delete user poll questions"});
-                  });
+                  console.log('User poll questions have been deleted:', data);
+                  callback(null);
                 })
                 .catch((err) => {
-                  console.log("Couldn't delete user poll options", err);
-                  callback({ status: 500, text: "Couldn't delete user poll options"});
+                  console.log("Couldn't delete user poll questions", err);
+                  callback({ status: 500, text: "Couldn't delete user poll questions"});
                 });
-            }
-          });
+              })
+              .catch((err) => {
+                console.log("Couldn't delete user poll options", err);
+                callback({ status: 500, text: "Couldn't delete user poll options"});
+              });
+          })
+          .catch((err) => {
+            console.log("Error when getting poll question");
+            callback({ status: 500, text: "Error when getting poll question"});
+          })
       }
     });
 };
@@ -309,13 +307,13 @@ export const deleteActivePollFromDDB = (userId, callback) => {
 
   connection.query(params, function(err, data) {
    if (err) {
-     console.error("Cannot get user's active poll", JSON.stringify(err, null, 2));
+     console.log("Cannot get user's active poll", JSON.stringify(err, null, 2));
      callback({ status: 500, text: "Couldn't get user's active poll"});
    } else {
      console.log("User's active poll:", JSON.stringify(data, null, 2));
      if(!data.Items[0]) {
-       console.log("user does not have active polls, moving on")
-       callback(null);
+       console.log("User does not have active polls");
+       return callback(null);
      } else {
        deleteFromActivePollIds(data, callback);
        deleteActiveTwitterPoll(data, callback);
@@ -359,7 +357,7 @@ const deleteActiveTwitterPoll = (data, callback) => {
 
     connection.query(params, function(err, data) {
      if (err) {
-       console.error("Cannot get user's active twitter poll", JSON.stringify(err, null, 2));
+       console.log("Cannot get user's active twitter poll", JSON.stringify(err, null, 2));
        callback(null);
      } else {
        console.log("User's active twitter poll hashtags:", JSON.stringify(data, null, 2));
@@ -396,7 +394,7 @@ const deleteFromDDBPolls = (data, callback) => {
 
     connection.delete(params, function(err, data) {
       if (err) {
-        console.error("Cannot delete user's active poll", JSON.stringify(err, null, 2));
+        console.log("Cannot delete user's active poll", JSON.stringify(err, null, 2));
         callback({ status: 500, text: "Cannot delete user's active poll"});
       } else {
         console.log("Deleted user's active poll:", JSON.stringify(data, null, 2));
@@ -416,7 +414,7 @@ export const findAndDeleteFromFeedback = (userId, callback) => {
 
   connection.scan(params, function(err, data) {
    if (err) {
-     console.error("Cannot get user's feedback", JSON.stringify(err, null, 2));
+     console.log("Cannot get user's feedback", JSON.stringify(err, null, 2));
      callback({ status: 500, text: "Cannot get user's feedback"});
    } else {
      console.log("User feedback:", JSON.stringify(data, null, 2));
@@ -503,7 +501,7 @@ export const deleteFromUserInfo = (userId, callback) => {
 
   connection.delete(params, function(err, data) {
     if (err) {
-      console.log("Could not delete user", JSON.stringify(err, null, 2));
+      console.log("Could not delete user from DDB", JSON.stringify(err, null, 2));
       callback({ status: 500, text: "Could not delete user from DDB"});
     } else {
       console.log("Deleted user from DDB", JSON.stringify(data, null, 2));
