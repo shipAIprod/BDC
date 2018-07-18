@@ -5,6 +5,7 @@ import {createJwtToken} from '../../lib/security';
 import User from '../../models/user';
 import hashGen from 'hash.js';
 import Group from '../../models/group';
+import userPhoneNumber from '../../controllers/user/phoneNumber';
 
 const basePath = process.env.SERVER_ORIGIN;
 
@@ -16,6 +17,7 @@ export function login(req, res, next) {
       const message = 'Incorrect credentials. Authentication failed.';
       return next(new ForbiddenError(message));
     }
+    user.dataValues.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
     const token = createJwtToken(user.token());
     return res.status(200).json({token, user});
   };
