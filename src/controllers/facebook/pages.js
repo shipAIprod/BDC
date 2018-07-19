@@ -40,9 +40,12 @@ const getFBPpages = (userId, callback) => {
 const getMediaPollsFromPosts = (posts) => {
   const mediaPolls = [];
   for (let i = 0; i < posts.length; i++) {
-    if (posts[i].attachments && posts[i].attachments.data &&
-        posts[i].attachments.data[0] && posts[i].attachments.data[0].type === 'media_question' &&
-        posts[i].attachments.data[0].target && posts[i].attachments.data[0].target.id) {
+    if (posts[i].attachments &&
+        posts[i].attachments.data &&
+        posts[i].attachments.data[0] &&
+        ['media_question', 'visual_poll'].indexOf(posts[i].attachments.data[0].type) !== -1 &&
+        posts[i].attachments.data[0].target &&
+        posts[i].attachments.data[0].target.id) {
       mediaPolls.push({
         message: posts[i].message,
         id: posts[i].attachments.data[0].target.id,
