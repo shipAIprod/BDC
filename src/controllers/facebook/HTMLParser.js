@@ -47,5 +47,6 @@ export const getVotesFromPost = async (pageId, postId) => {
     response = {};
   }
   browser && browser.close();
+  console.log('getVotesFromPost', pageId, postId, response);
   return response;
 };
