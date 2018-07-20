@@ -8,7 +8,12 @@ export const getVotesFromPost = async (pageId, postId) => {
   }
 
   try {
-    const browser = await puppeteer.launch({headless: true, args:['--no-sandbox']});
+    var browser = await puppeteer.launch({
+      headless: true,
+      args:['--no-sandbox']
+    });
+    var response;
+
     const page = await browser.newPage();
     await page.goto(`https://www.facebook.com/${pageId}/posts/${postId}`);
     await Promise.race([
@@ -24,13 +29,11 @@ export const getVotesFromPost = async (pageId, postId) => {
 
     const options = await page.evaluate((total) => {
       const elements = document.getElementsByClassName('_2utf').length ? Array.prototype.slice.call(document.getElementsByClassName('_2utf')) : [];
-
       const opts = {};
 
       for (const element of elements) {
         const percentage = Math.floor((parseInt(element.getElementsByClassName('_2utn')[0].innerText) / 100) * total);
         const optionName = element.getElementsByClassName('_2utm')[0].innerText.toLowerCase().trim();
-
         if(opts[optionName]) continue;
         opts[optionName] = percentage;
       }
@@ -38,10 +41,11 @@ export const getVotesFromPost = async (pageId, postId) => {
       return opts;
     }, totalVotes);
 
-    browser.close();
-    return options;
+    response = options;
   } catch (err) {
     console.log('parseFBPost failed:', err);
-    return {};
+    response = {};
   }
+  browser && browser.close();
+  return response;
 };
