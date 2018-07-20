@@ -44,9 +44,8 @@ export const getVotesFromPost = async (pageId, postId) => {
     response = options;
   } catch (err) {
     console.log('parseFBPost failed:', err);
-    response = {};
+    response = false;
   }
   browser && browser.close();
-  console.log('getVotesFromPost', pageId, postId, response);
   return response;
 };
