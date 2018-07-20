@@ -17,9 +17,9 @@ export const getVotesFromPost = async (pageId, postId) => {
     const page = await browser.newPage();
     await page.goto(`https://www.facebook.com/${pageId}/posts/${postId}`);
     await Promise.race([
-      page.waitFor('._2utn'),
-      page.waitFor('._2utm'),
-      page.waitFor('._204q'),
+      page.waitFor('._2utn', { timeout: 5000 }),
+      page.waitFor('._2utm', { timeout: 5000 }),
+      page.waitFor('._204q', { timeout: 5000 }),
     ]);
 
     const totalVotes = await page.evaluate(() => {
