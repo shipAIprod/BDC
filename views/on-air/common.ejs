@@ -3,6 +3,8 @@
 <script src="static/js/lib/prefixfree.min.js"></script>
 <script src="static/js/lib/jquery.textfill.min.js"></script>
 
+<script type="text/javascript" src="static/js/play/gameToken.js"></script>
+<script type="text/javascript" src="static/js/play/sessionToken.js"></script>
 <script type="text/javascript">
     var logo = false,
         staticContentLink = '<%- staticContentLink %>',
@@ -13,8 +15,6 @@
 
 <%- include('controller/view'); %>
 <%- include('../general/controller/poll'); %>
-<%- include('../general/controller/game-token'); %>
-<%- include('../general/controller/session-token'); %>
 <%- include('controller/reload'); %>
 <%- include('controller/reset'); %>
 </script>

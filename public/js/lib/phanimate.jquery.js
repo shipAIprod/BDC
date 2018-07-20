@@ -4,8 +4,8 @@
   $.fn.phAnim = function( options ) {
 
     var settings = $.extend({}, options),
-      label,
-      ph;
+        label,
+        ph;
 
     function getLabel(input) {
       return $(input).parent().find('label');
@@ -41,6 +41,7 @@
         label = getLabel($(this));
         label.addClass('active focusIn');
       }).on('focusout', function() {
+        if(!label) return;
         if( $(this).val() == '' ) {
           label.removeClass('active');
         }

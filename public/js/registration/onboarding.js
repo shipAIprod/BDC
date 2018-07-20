@@ -9,24 +9,15 @@ var checkAccountNameUniqueness = debounce(_checkAccountNameUniqueness, 500);
 function createPhoneNumberList(phoneNumbers) {
   var $parent = $('#phone-list');
   $parent.html('');
-  var $elm = $('<li><a class="phone-number-item"></a></li>'),
-    $item;
+  var $elm = $('<li><a class="phone-number-item"></a></li>');
+  var $item;
 
   var count = phoneNumbers.length > phoneCount ? phoneCount : phoneNumbers.length;
   for (var i = 0; i < count; i++) {
     $item = $elm.clone();
-
     $item.find('a').text(phoneNumbers[i].friendlyName)
       .attr('data-phone', phoneNumbers[i].number)
       .attr('data-id', i);
-    (function(item) {
-      $item.on('click', function(event) {
-        $('.phone-number-item').removeClass('active');
-        $(event.target).addClass('active');
-        selectedPhoneNumber = item;
-        updateSelectedPhoneNumber();
-      });
-    })(phoneNumbers[i]);
     $item.appendTo($parent);
   }
 }
@@ -57,7 +48,9 @@ function _checkAccountNameUniqueness(newAccountName) {
   });
 }
 
-function updateSelectedPhoneNumber() {
+function updateSelectedPhoneNumber(index) {
+  if(typeof index !== 'number' || !phoneNumbers || !phoneNumbers.length) return;
+  selectedPhoneNumber = phoneNumbers[index];
   $('#selected-phone-number').text(selectedPhoneNumber.friendlyName);
 }
 
@@ -99,8 +92,7 @@ function initOnboarding() {
   });
   phoneNumbers = phoneList;
   createPhoneNumberList(phoneNumbers);
-  selectedPhoneNumber = phoneNumbers[0];
-  updateSelectedPhoneNumber();
+  updateSelectedPhoneNumber(0);
 
   $('.account-available').hide();
   $('.account-unavailable').hide();
@@ -108,10 +100,12 @@ function initOnboarding() {
 
 $('#select-phone-number').on('click', function() {
   var $item = $('.phone-number-item.active');
-  if ($item.length) {
-    selectedPhoneNumber = phoneNumbers[$item.attr('data-id')];
-  }
-  updateSelectedPhoneNumber();
+  $item.length && updateSelectedPhoneNumber(+$item.attr('data-id'));
+});
+
+$('#phone-list').on('click', '.phone-number-item', function() {
+  $('.phone-number-item').removeClass('active');
+  $(this).addClass('active');
 });
 
 function updateUserData() {
@@ -221,7 +215,6 @@ $(".form-int").on("countrychange", function(e, countryData) {
     $('.change-number-cta').text("please enter your preferred area code");
   }
   getPhoneNumbers(null, function() {
-    selectedPhoneNumber = phoneNumbers[0];
-    updateSelectedPhoneNumber();
+    updateSelectedPhoneNumber(0);
   });
 });

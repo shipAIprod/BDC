@@ -1,5 +1,7 @@
-var Controller = (function($, initPollId, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts, FeedbackUI) {
+var Controller = (function($, options, initPollId, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts, FeedbackUI) {
   'use strict';
+
+  var mode = 'web';
 
   function initialize() {
     $('input[type="checkbox"].switch').checkbox({
@@ -16,7 +18,13 @@ var Controller = (function($, initPollId, UserS, PollS, SettingsS, uiNotificatio
         filters.push(UserS.accountName());
       }
 
-      PollS.init(filters);
+      if(options.hash) {
+        mode = 'embed';
+      }
+
+      PollS.init(filters, {
+        switchOnNewPoll: mode === 'web' ? true : false
+      });
       PollS.register([
         {
           name: 'newActive',
@@ -198,4 +206,4 @@ var Controller = (function($, initPollId, UserS, PollS, SettingsS, uiNotificatio
   }
 
   initialize();
-})(jQuery, initPollId, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts, FeedbackUI);
+})(jQuery, options, initPollId, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts, FeedbackUI);

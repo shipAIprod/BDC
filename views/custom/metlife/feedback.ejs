@@ -1,0 +1,165 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <base href="<%- basePath %>">
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>Swift by Excitem</title>
+  <meta name="author" content="Target">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <link href="https://fonts.googleapis.com/css?family=Rubik:400,500" rel="stylesheet">
+  <link rel="icon" href="static/img/favicon.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+  <link rel="stylesheet" href="static/css/widgets.css<%- versionSuffix %>">
+  <link rel="stylesheet" href="static/css/style-mt.css<%- versionSuffix %>">
+</head>
+
+<body class="join-event event-response <%- embedClass %>">
+  <!-- Preloader
+  <div class="preloader">
+    <div class="circle">
+      <canvas class="line" width="560" height="560"></canvas>
+      <div class="head">
+        <p class="show">POLL</p>
+        <h2 class="poll-question"></h2>
+        <div class="loadmsg">
+          <p class="percent"><span>0</span>%</p>
+          <p class="loading">LOADING</p>
+        </div>
+      </div>
+    </div>
+  </div>-->
+  <!-- End Preloader -->
+  <section class="poll">
+    <!-- Bg image -->
+    <div class="bg bgimg" style="background-image: url(static/img/mt-bg.jpg)"></div>
+    <!-- Header -->
+    <!--
+    <div class="header play-user-name">
+      <p></p>
+    </div>
+    -->
+    <!-- End Header -->
+    <!-- Main Content -->
+    <section class="main-content">
+      <!-- Question -->
+      <div class="question">
+        <img class="branding" src="static/img/header-logo.png" alt="Health & Fitness Expo" />
+      </div>
+      <!-- Votes -->
+      <div class="content">
+        <div class="content-inner">
+          <p class="form-question text-center"><strong class="poll-question"></strong></p>
+          <!-- Voting Box -->
+          <div class="vote-box vote-box--votes">
+            <form class="form form-secretanswer">
+              <div class="form-group form-group-dual">
+                <input class="form-control form-answer" type="text" name=" " value="" />
+                <button type="submit" class="btn btn-submitresponse"><img src="static/img/icon-arrow.png" alt=">" /></button>
+              </div>
+            </form>
+            <!-- Votes inline results -->
+            <div class="votes-results">
+              <p class="correct"><img src="static/img/icon-happy-smiley.png" alt="Happy Smiley" /><span>Congrats, you've earned an entry!</span></p>
+              <p class="incorrect"><img src="static/img/icon-sad-smiley.png" alt="Sad Smiley" /><span>No worries, there are other booths to participate in! Get your complimentary health screening from Quest Diagnostic Health Center. Booth 128 in the MetLife 50 Club – 1st Floor.</span></p>
+              <a href="<%- gamificationLinks.play %>" class="btn btn-primary">CONTINUE PLAYING</a>
+            </div>
+          </div>
+          <!-- End Voting Box -->
+        </div>
+      </div>
+      <!-- End Content -->
+      <div class="footer">
+        <div class="footer-back">
+          <a href="<%- gamificationLinks.play %>" class="btn-back"><i class="icon-arrow"></i>BACK</a>
+        </div>
+        <div class="footer-powered">
+          <p>Powered by</p>
+          <img src="static/img/logo-excitem-white.png" alt="Excitem" />
+        </div>
+        <div class="footer-logo-corner">
+          <!-- <img src="static/img/logo-fuse.png" alt="Fuse"/> -->
+        </div>
+      </div>
+    </section>
+    <!-- End Main Content -->
+  </section>
+  <div class="templates">
+    <ul>
+      <li class="feedback-list-item">
+        <!-- add .active to heart -->
+        <a href="#" class="btn-likeresponse hidden"><span class="numOccurences"></span><i class="icon-heart"></i></a><span class="feedback-message"></span>
+        <span class="list-reponse-your hidden">Your response</span>
+      </li>
+    </ul>
+  </div>
+  <footer class="footer" data-iframe-height="1"></footer>
+  <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+  <script src="socket.io/socket.io.js"></script>
+  <script src="static/js/lib/bootstrap.min.js"></script>
+  <script src="static/js/lib/prefixfree.min.js"></script>
+  <script src="static/js/lib/jquery.DEPreLoad.js"></script>
+  <script src="static/js/lib/core.js"></script>
+  <script src="static/js/lib/touch.js"></script>
+  <script src="static/js/lib/checkbox.js"></script>
+  <script src="static/js/lib/clipboard.min.js"></script>
+  <script src="static/js/lib/jquery.easing.1.3.js"></script>
+  <script src="static/js/lib/iframeResizer.contentWindow.min.js"></script>
+  <script src="static/js/lib/jquery.charactercounter.min.js"></script>
+  <script src="static/js/utils.js?v=3"></script>
+  <script src="static/js/EventManager.js?v=4"></script>
+  <script src="static/js/TokenManager.js"></script>
+  <script src="static/js/UserToken.js"></script>
+  <script src="static/js/SecureRequest.js"></script>
+  <script src="static/js/play/gameToken.js"></script>
+  <script src="static/js/play/sessionToken.js"></script>
+  <%- include('../../play/controller/gamify'); %>
+  <script type="text/javascript">
+  var staticContentLink = '<%- staticContentLink %>',
+    assetsLink = '<%- assetsLink %>',
+    wsOrigin = '<%- wsOrigin %>',
+    wsPath = '<%- wsPath %>',
+    apiPath = '<%- basePath %>',
+    initPollId = '<%- initPollId %>',
+    accountName = '<%- accountName %>',
+    viewType = '<%- viewType %>',
+    demoMode = <%- demoMode %>,
+    demoData = <%- pollInfo %>,
+    options = {},
+    UIElements = {
+      onAnimation: '.animatedin',
+      question: '.poll-question',
+      feedbackList: '.list-responses',
+      feedbackCount: '.feedback-count',
+      showFeedbackInput: '.btn-addresponse',
+      showResponses: '.btn-seeallresponses',
+      allResponsesSlide: '.response-allvotes',
+      feedbackCharCount: '.form-counted',
+      feedbackCharCountAttr: 'data-inputlength',
+      feedbackInput: '.form-answer',
+      responseReceivedConfirmation: '.response-confirmation',
+      success: '.success',
+      failed: '.failed',
+      submitFeedback: '.btn-submitresponse',
+      feedbackListItem: '.feedback-list-item',
+      feedbackListItemText: '.feedback-message',
+      FeedbackListItemCount: '.numOccurences',
+      likeFeedback: '.btn-likeresponse',
+      userResponseMarker: '.list-reponse-your',
+      userLogoContainer: '.site-logo a',
+      backgroundImage: '.bgimg',
+    },
+    templateLinks = <%- templateLinks %>;
+
+  </script>
+  <script src="static/js/presentation/2.0/data/pollStore.js<%- versionSuffix %>"></script>
+  <script src="static/js/feedback/feedbackList.js"></script>
+  <script src="static/js/play/view/general.js"></script>
+  <script src="static/js/feedback/pollUI.js"></script>
+  <script src="static/js/feedback/feedbackUI.js"></script>
+  <script src="static/js/feedback/main.js"></script>
+  <script src="static/js/metlife/feedback.js"></script>
+</body>
+
+</html>

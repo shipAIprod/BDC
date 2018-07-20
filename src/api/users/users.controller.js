@@ -17,6 +17,7 @@ import Plan from '../../models/plan';
 import * as UserHelper from '../../helpers/user';
 import Customer from '../../controllers/payment/customer';
 import userPhoneNumber from '../../controllers/user/phoneNumber';
+import Tour from '../../controllers/model/tour';
 import Stripe from 'stripe';
 import { BadRequestError, HttpError } from '../../lib/errors/http';
 import { createJwtToken } from '../../lib/security';
@@ -143,17 +144,26 @@ export function getUserTour(req, res) {
 export function saveUserTour(req, res) {
   if (typeof req.body.tour !== 'string' ||
      req.body.tour.length > 300) return res.status(400).end();
-
+  const expectedProps = Object.keys(Tour.get());
+  const tourData = {};
   try {
-    const tourData = JSON.parse(req.body.tour);
-  } catch (e) {
+    const rawData = JSON.parse(req.body.tour);
+    if(typeof rawData !== 'object') {
+      return res.status(400).end();
+    }
+    expectedProps.forEach(function(prop) {
+      if(rawData.hasOwnProperty(prop)) {
+        tourData[prop] = rawData[prop];
+      }
+    });
+  } catch(e) {
     console.log('Failed to save tour data: Corrupted JSON');
     return res.status(400).end();
   }
 
   UserTour.upsert({
     userId: req.user.id,
-    tour: req.body.tour,
+    tour: JSON.stringify(tourData),
   })
   .then(() => {
     res.status(200).end();
