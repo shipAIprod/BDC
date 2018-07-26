@@ -38,7 +38,7 @@ export function sendEmail ({subject, body, email, attachment}, cb) {
 }
 
 export function forgotPassword(req, res, next) {
-  let name = req.user.accountName;
+  let name = ""; // don't give away their name
   let subject = 'Password Reset Request';
   let URL = config.passwordResetLink + req.resetCode;
   let body = `Hi ${name} <br><br>
