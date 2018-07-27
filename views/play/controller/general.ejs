@@ -259,10 +259,10 @@ function updateVotes(data) {
     var $optionResult = bars.filter('[data-option="' + optionId + '"]').find('.bar');
 
       $optionResult.attr('data-perc', data[key]);
-    if(+data[key] > 85) {
-      $optionResult.addClass('altpercent');
+    if(+data[key] > 80) {
+      $optionResult.addClass('altpercent highvalue');
     } else {
-      $optionResult.removeClass('altpercent');
+      $optionResult.removeClass('altpercent highvalue');
     }
   }
   if (initAnim || View.showingResults()) {
