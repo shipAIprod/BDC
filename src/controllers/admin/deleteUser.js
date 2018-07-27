@@ -18,7 +18,6 @@ import EndpointSetting from '../../models/endpoint_setting';
 
 
 const tableInfo = {
-  // PollSettings: "Couldn't delete poll settings",
   AnalyticsOptionSource: {
     text: "Could not delete user's polls from analytics",
     tableName: "analytics-option-source",
@@ -26,8 +25,15 @@ const tableInfo = {
   WebPolls: {
     text: "Could not delete user's polls from web polls",
     tableName: "web-poll",
+  },
+  ActivePolls: {
+    text: "Could not delete active polls:",
+    tableName: "active-poll-ids"
+  },
+  DDBPolls: {
+    text: "Cannot delete user's active poll",
+    tableName: "poll"
   }
-
 }
 //
 // export const deleteFromMediumTokens = (userId, callback) => {
@@ -225,6 +231,51 @@ const deleteFromPollSettings = (userPolls, callback) => {
     });
   }
 };
+
+const deletePollQuestionsOptions = (userPolls, callback) => {
+  for (const poll of userPolls) {
+    PollQuestion.findOne({
+      where: {
+        pollId: +poll,
+      }
+    })
+      .then((foundQuestion) => {
+        if (!foundQuestion) {
+          return callback(null);
+        }
+        const PollQuestionId = foundQuestion.dataValues.id;
+        PollOption.destroy({
+          where: {
+            questionId: +PollQuestionId,
+          }
+        })
+          .then((data) => {
+            console.log('User poll options have been deleted:', data);
+            PollQuestion.destroy({
+              where: {
+                id: +PollQuestionId,
+              }
+            })
+            .then((data) => {
+              console.log('User poll questions have been deleted:', data);
+              callback(null);
+            })
+            .catch((err) => {
+              console.log("Couldn't delete user poll questions", err);
+              callback({ status: 500, text: "Couldn't delete user poll questions"});
+            });
+          })
+          .catch((err) => {
+            console.log("Couldn't delete user poll options", err);
+            callback({ status: 500, text: "Couldn't delete user poll options"});
+          });
+      })
+      .catch((err) => {
+        console.log("Error when getting poll question");
+        callback({ status: 500, text: "Error when getting poll question"});
+      })
+  }
+};
 //
 // export const deleteFromPolls = (userId, callback) => {
 //   Poll.destroy({
@@ -259,54 +310,11 @@ export const deletePollInformation = (userId, callback) => {
       }
       // call concurrent deletion here
       deletePollInfoConcurrently(userPolls, callback);
-      // create a separate function for deleting questions
-      // for (const poll of userPolls) {
-      //   PollQuestion.findOne({
-      //     where: {
-      //       pollId: +poll,
-      //     }
-      //   })
-      //     .then((foundQuestion) => {
-      //       if (!foundQuestion) {
-      //         return callback(null);
-      //       }
-      //       const PollQuestionId = foundQuestion.dataValues.id;
-      //       PollOption.destroy({
-      //         where: {
-      //           questionId: +PollQuestionId,
-      //         }
-      //       })
-      //         .then((data) => {
-      //           console.log('User poll options have been deleted:', data);
-      //           PollQuestion.destroy({
-      //             where: {
-      //               id: +PollQuestionId,
-      //             }
-      //           })
-      //           .then((data) => {
-      //             console.log('User poll questions have been deleted:', data);
-      //             callback(null);
-      //           })
-      //           .catch((err) => {
-      //             console.log("Couldn't delete user poll questions", err);
-      //             callback({ status: 500, text: "Couldn't delete user poll questions"});
-      //           });
-      //         })
-      //         .catch((err) => {
-      //           console.log("Couldn't delete user poll options", err);
-      //           callback({ status: 500, text: "Couldn't delete user poll options"});
-      //         });
-      //     })
-      //     .catch((err) => {
-      //       console.log("Error when getting poll question");
-      //       callback({ status: 500, text: "Error when getting poll question"});
-      //     })
-      // }
     });
 };
 
 function deletePollInfoConcurrently(userPolls, callback) {
-  const operations = [deleteFromPresentationPageLink, deleteFromPollSettings, deleteFromAnalyticsOptionSource, deleteFromWebPolls];
+  const operations = [deleteFromPresentationPageLink, deleteFromPollSettings, deleteFromAnalyticsOptionSource, deleteFromWebPolls, deletePollQuestionsOptions];
   let numOperations = operations.length;
   let errorStatus = false;
   for(let i = 0; i < numOperations; ++i) {
@@ -314,10 +322,10 @@ function deletePollInfoConcurrently(userPolls, callback) {
   }
 }
 
-const deleteByPollId = (deleteInfo,key, pollId, callback) => {
+const deleteByPollId = (deleteInfo, key, pollId, callback) => {
 
   const tableName = deleteInfo["tableName"];
-  const text = deleteInfo["text"];
+  const errorText = deleteInfo["text"];
   const params = {
     TableName: tableName
   };
@@ -359,79 +367,72 @@ const deleteFromWebPolls = (userPolls, callback) => {
   console.log("deleting something");
   let errorStatus = false;
   let numOperations = userPolls.length;
-  const tableName = tableInfo.WebPolls["tableName"];
-  const text = tableInfo.WebPolls["text"];
+  const deleteInfo = tableInfo.WebPolls;
 
   for(let i = 0; i < userPolls.length; ++i) {
-    console.log("delete?", userPolls[i]);
-    deleteByPollId(userPolls[i], tableName, text, finishedOperation);
-  }
-  function finishedOperation(err) {
-    if(errorStatus) return;
-    if(err) {
-      errorStatus = true;
-      return callback(err);
-    }
-    if(--numOperations > 0) return;
+    const key = {
+      pollId: +userPolls[i],
+    };
+    deleteByPollId(deleteInfo, key, userPolls[i], finishedOperation);
   }
 };
 //
 // // delete from DDB
 //
-// export const deleteActivePollFromDDB = (userId, callback) => {
-//   const params = {
-//     TableName: "active-poll-ids",
-//     IndexName: "user-id",
-//     ProjectionExpression: "pollId, userId",
-//     KeyConditionExpression: "userId = :userId",
-//     ExpressionAttributeValues: {
-//       ":userId": +userId,
-//     }
-//   };
-//
-//   connection.query(params, function(err, data) {
-//    if (err) {
-//      console.log("Cannot get user's active poll", JSON.stringify(err, null, 2));
-//      callback({ status: 500, text: "Couldn't get user's active poll"});
-//    } else {
-//      console.log("User's active poll:", JSON.stringify(data, null, 2));
-//      if(!data.Items[0]) {
-//        console.log("User does not have active polls");
-//        return callback(null);
-//      } else {
-//        deleteFromActivePollIds(data, callback);
-//        deleteActiveTwitterPoll(data, callback);
-//        deleteFromDDBPolls(data, callback);
-//      }
-//    }
-//   });
-// };
-//
-// const deleteFromActivePollIds = (data, callback) => {
-//   for (let i = 0; i < data.Items.length; i++) {
-//     const params = {
-//       TableName: 'active-poll-ids',
-//       Key: {
-//           pollId: +data.Items[i]['pollId'],
-//         },
-//     };
-//     connection.delete(params, function(err, data) {
-//       if (err) {
-//         if (i >= data.Items.length) {
-//           console.log("Could not delete active polls:", JSON.stringify(err, null, 2));
-//           callback({ status: 500, text: "Couldn't delete active polls"});
-//         }
-//       } else {
-//         console.log(data.Items)
-//         if (i >= data.Items.length) {
-//           console.log("Deleted user's active polls", JSON.stringify(data, null, 2));
-//           callback(null);
-//         }
-//       }
-//     });
-//   }
-// }
-//
+export const deleteActivePollFromDDB = (userId, callback) => {
+  const activePolls = [];
+  const params = {
+    TableName: "active-poll-ids",
+    IndexName: "user-id",
+    ProjectionExpression: "pollId, userId",
+    KeyConditionExpression: "userId = :userId",
+    ExpressionAttributeValues: {
+      ":userId": +userId,
+    }
+  };
+
+  connection.query(params, function(err, data) {
+   if (err) {
+     console.log("Cannot get user's active polls", JSON.stringify(err, null, 2));
+     callback({ status: 500, text: "Couldn't get user's active polls"});
+   } else {
+     if(!data.Items[0]) {
+       console.log("User does not have active polls");
+       return callback(null);
+     } else {
+       console.log("User's active polls:", JSON.stringify(data, null, 2));
+      for (let i = 0; i < data.Items.length; i++) {
+        activePolls.push(data.Items[i]['pollId']);
+      }
+      console.log(activePolls);
+      deleteActivePollInfoConcurrently(activePolls, callback);
+     }
+   }
+  });
+};
+
+function deleteActivePollInfoConcurrently (activePolls, callback) {
+  const operations = [deleteFromActivePollIds/*, deleteActiveTwitterPoll*/, deleteFromDDBPolls];
+  let numOperations = operations.length;
+  let errorStatus = false;
+  for(let i = 0; i < numOperations; ++i) {
+    operations[i](activePolls, finishedOperation);
+  }
+}
+
+const deleteFromActivePollIds = (activePolls, callback) => {
+  let errorStatus = false;
+  let numOperations = activePolls.length;
+  const deleteInfo = tableInfo.ActivePolls;
+
+  for(let i = 0; i < activePolls.length; ++i) {
+    const key = {
+      pollId: +activePolls[i],
+    };
+    deleteByPollId(deleteInfo, key, activePolls[i], finishedOperation);
+  }
+}
+
 // const deleteActiveTwitterPoll = (data, callback) => {
 //   for (let i = 0; i < data.Items.length; i++) {
 //     const params = {
@@ -477,31 +478,19 @@ const deleteFromWebPolls = (userPolls, callback) => {
 //     });
 //   }
 // };
-//
-// const deleteFromDDBPolls = (data, callback) => {
-//   for (let i = 0; i < data.Items.length; i++) {
-//     const params = {
-//       TableName: 'poll',
-//       Key: {
-//         pollId: +data.Items[i]['pollId'],
-//       },
-//     };
-//
-//     connection.delete(params, function(err, data) {
-//       if (err) {
-//         if (i >= data.Items.length) {
-//           console.log("Cannot delete user's active poll", JSON.stringify(err, null, 2));
-//           callback({ status: 500, text: "Cannot delete user's active poll"});
-//         }
-//       } else {
-//         if (i >= data.Items.length) {
-//           console.log("Deleted user's active poll:", JSON.stringify(data, null, 2));
-//           callback(null);
-//         }
-//       }
-//     });
-//   }
-// };
+
+const deleteFromDDBPolls = (activePolls, callback) => {
+  let errorStatus = false;
+  let numOperations = activePolls.length;
+  const deleteInfo = tableInfo.DDBPolls;
+
+  for(let i = 0; i < activePolls.length; ++i) {
+    const key = {
+      pollId: +activePolls[i],
+    };
+    deleteByPollId(deleteInfo, key, activePolls[i], finishedOperation);
+  }
+};
 //
 // export const findAndDeleteFromFeedback = (userId, callback) => {
 //   const feedbackIds = [];

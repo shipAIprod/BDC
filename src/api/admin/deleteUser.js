@@ -144,15 +144,15 @@ const deleteUserPollInfoRDS = (req, res, next) => {
 //   });
 // };
 //
-// const deleteActivePolls = (req, res, next) => {
-//   const userId = req.body.userId;
-//   controller.deleteActivePollFromDDB(userId, (error) => {
-//     if (error) {
-//       return userAccount.errorResponse(res, error);
-//     }
-//     next();
-//   });
-// };
+const deleteActivePolls = (req, res, next) => {
+  const userId = req.body.userId;
+  controller.deleteActivePollFromDDB(userId, (error) => {
+    if (error) {
+      return userAccount.errorResponse(res, error);
+    }
+    next();
+  });
+};
 //
 // const deleteUserInfo = (req, res, next) => {
 //   const userId = req.body.userId;
@@ -165,26 +165,26 @@ const deleteUserPollInfoRDS = (req, res, next) => {
 // };
 //
 export const deleteUser = () => {
-  return [/*concurrentOperations,*/ deleteUserPollInfoRDS, /*deleteUserPollsRDS, deleteUserSettings, deleteAccountInfo, deleteUserInfo*/];
+  return [concurrentOperations, deleteUserPollInfoRDS, /*deleteUserPollsRDS, deleteUserSettings, deleteAccountInfo, deleteUserInfo*/];
 };
 //
 // //concurrentOperations,
 //
-// function concurrentOperations(req, res, next) {
-//   const operations = [deleteUserTokens, deleteUserPayments, deletePasswordResets, deleteOnAirSchedules, deleteUserNotifications, deleteUserGroup, deleteUserEndpoints, deleteUserTemplates, deleteUserFeedback, deleteActivePolls];
-//   let numOperations = operations.length;
-//   let errorStatus = false;
-//   for(let i = 0; i < numOperations; ++i) {
-//     operations[i](req, res, finishedOperation);
-//   }
-//
-//   function finishedOperation(err) {
-//     if(errorStatus) return;
-//     if(err) {
-//       errorStatus = true;
-//       return res.status(400).end();
-//     }
-//     if(--numOperations > 0) return;
-//   }
-//   next();
-// }
+function concurrentOperations(req, res, next) {
+  const operations = [/*deleteUserTokens, deleteUserPayments, deletePasswordResets, deleteOnAirSchedules, deleteUserNotifications, deleteUserGroup, deleteUserEndpoints, deleteUserTemplates, deleteUserFeedback,*/ deleteActivePolls];
+  let numOperations = operations.length;
+  let errorStatus = false;
+  for(let i = 0; i < numOperations; ++i) {
+    operations[i](req, res, finishedOperation);
+  }
+
+  function finishedOperation(err) {
+    if(errorStatus) return;
+    if(err) {
+      errorStatus = true;
+      return res.status(400).end();
+    }
+    if(--numOperations > 0) return;
+  }
+  next();
+}
