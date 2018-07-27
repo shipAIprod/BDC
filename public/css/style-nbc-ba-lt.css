@@ -1047,9 +1047,9 @@ button:focus {
   font-family: 'icomoon';
   src: url('../webfonts/icomoon.eot?mfvsxb');
   src: url('../webfonts/icomoon.eot?#iefixmfvsxb') format('embedded-opentype'),
-  url('../webfonts/icomoon.woff?mfvsxb') format('woff'),
+  url('../webfonts/icomoon/060218.woff?mfvsxb') format('woff'),
   url('../webfonts/icomoon.ttf?mfvsxb') format('truetype'),
-  url('../webfonts/icomoon.svg?mfvsxb#icomoon') format('svg');
+  url('../webfonts/icomoon/060218.svg?mfvsxb#icomoon') format('svg');
   font-weight: normal;
   font-style: normal;
 }
