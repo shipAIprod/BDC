@@ -20,7 +20,7 @@
     <Host Name="Presentation" />
   </Hosts>
   <DefaultSettings>
-    <SourceLocation DefaultValue="https://ballot-test-123.localtunnel.me/api/v1/ppt/authorization" />
+    <SourceLocation DefaultValue="https://pollqa.excitem.com/s/api/v1/ppt/authorization" />
     <RequestedWidth>550</RequestedWidth>
     <RequestedHeight>500</RequestedHeight>
   </DefaultSettings>
