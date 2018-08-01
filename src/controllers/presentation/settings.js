@@ -11,7 +11,7 @@ const supportedSettings = {
   },
   'chartColor': {
     type: 'string',
-    support: ['default', 'blue', 'gold']
+    support: ['default', 'blue', 'gold', 'bw']
   },
   'chartType': {
     type: 'string',
@@ -27,7 +27,7 @@ const supportedSettings = {
   },
   'qaTheme': {
     type: 'string',
-    support: ['bluetheme', 'goldtheme', 'greentheme', 'bwtheme']
+    support: ['default', 'bluetheme', 'goldtheme', 'greentheme', 'bwtheme']
   },
   'qaType': {
     type: 'string',
