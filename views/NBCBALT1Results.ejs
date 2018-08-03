@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="static/css/style-nbc-ba-lt.css<%- versionSuffix %>">
 </head>
 
-<body class="">
+<body class="update-results">
   <!-- Screen -->
   <section class="lowerthird lowerthird-results">
     <div class="branding">
@@ -21,13 +21,16 @@
         <img src="static/img/bar-highlight-lights.png" alt="Lights"/>
       </div>
     </div>
-    <div class="contentbar">
+    <div class="contentbar contentbar-results">
       <div class="lowerthird-bg"></div>
       <div class="questionbox">
         <p class="question question-text"></p>
       </div>
+      <div class="ctabox">
+        <p>Vote now at <span>nbcbayarea.com/vote</span></p>
+      </div>
       <div class="results">
-        <ul class="list-unstyled list-resultbars result-options">
+        <ul class="list-unstyled list-resultbars list-resultbars-paddedtitle result-options">
         </ul>
       </div>
     </div>
@@ -46,11 +49,12 @@
       <li class="result-item">
         <div class="circle">
           <img class="option-image" src="" alt="">
+          <div class="resultbar">
+            <div class="bar option-percentage-bar" style="width: 0%"></div>
+          </div>
         </div>
-        <!--
         <p class="name option-text"></p>
-        <p class="bar-pct option-percentage"></p>
-        -->
+        <p class="bar-pct"><span class="bar-pctvalue option-percentage"></span></p>
       </li>
     </ul>
   </div>
