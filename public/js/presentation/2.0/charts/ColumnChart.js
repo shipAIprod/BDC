@@ -119,7 +119,11 @@ var ColumnChart = (function(hCharts) {
     }
     this.containerClass = data.containerClass;
     this._createChart();
-    this._createLegend();
+    if(data.mediumsEnabled.sms) {
+      this._createLegend();
+    } else {
+      this._hideLegend();
+    }
   };
 
   ColumnChart.prototype._createLegend = function() {
@@ -128,11 +132,14 @@ var ColumnChart = (function(hCharts) {
 
     $(this.series).each(function(index, value) {
       $legendItem = $('.templates .column-legend-item').clone();
-
       $legendItem.find('.badge').text(index + 1);
-
       $('.column-votes ul').append($legendItem);
     });
+    $('.column-votes').show();
+  };
+
+  ColumnChart.prototype._hideLegend = function() {
+    $('.column-votes').hide();
   };
 
   ColumnChart.prototype._createChart = function() {
