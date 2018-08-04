@@ -15,6 +15,11 @@
   visibility: hidden;
 }
 
+.presentation__intro.inactive-intro {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
 .presentation .presentation__chart.presentation__chart--scrollable {
   min-height: 630px;
   overflow-y: auto;

@@ -75,23 +75,21 @@ var UserUI = (function($, UserS, PollS, uiNotification) {
 
   function onPollUpdate() {
     var mediumsEnabled = PollS.mediumState();
-    if(mediumsEnabled.sms) {
-      $('.vote-by-sms').show();
-      $('.presentation__intro').addClass('presentation__intro--text');
-    } else {
-      $('.vote-by-sms').hide();
+    $('.presentationmode').removeClass('presentationmode--dual presentationmode--web presentationmode--text');
+    $('.presentation__intro').removeClass('inactive-intro');
+    if(mediumsEnabled.sms && mediumsEnabled.web) {
+      $('.presentationmode').addClass('presentationmode--dual');
+      $('.presentation__intro:not(.presentation__intro--dual)').addClass('inactive-intro');
+    } else if(mediumsEnabled.web) {
+      $('.presentationmode').addClass('presentationmode--web');
+      $('.presentation__intro:not(.presentation__intro--web)').addClass('inactive-intro');
+    } else if(mediumsEnabled.sms) {
+      $('.presentationmode').addClass('presentationmode--text');
+      $('.presentation__intro:not(.presentation__intro--sms)').addClass('inactive-intro');
     }
-    if(mediumsEnabled.web) {
-      $('.vote-by-web').show();
-      $('.presentation__intro').removeClass('presentation__intro--text');
-    } else {
-      $('.vote-by-web').hide();
-    }
-    if(!mediumsEnabled.sms || !mediumsEnabled.web) {
-      $('.presentation__vote .delimit').hide();
-    } else {
-      $('.presentation__vote .delimit').show();
-    }
+    $('.presentation__vote').css({
+      visibility: 'visible'
+    });
   }
 
   return {

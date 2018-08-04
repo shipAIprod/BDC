@@ -123,10 +123,10 @@ var PieChart = (function(hCharts) {
     }
     this.containerClass = data.containerClass;
     this._createChart();
-    this._createLegend();
+    this._createLegend(data.mediumsEnabled);
   };
 
-  PieChart.prototype._createLegend = function() {
+  PieChart.prototype._createLegend = function(mediumsEnabled) {
     var $legendItem;
     $('.pielegend li').remove();
 
@@ -137,6 +137,9 @@ var PieChart = (function(hCharts) {
       $legendItem.find('.colorcircle').css({
         'background-color': value.color
       });
+      if(!mediumsEnabled.sms) {
+        $legendItem.find('.list-pielegend-text').remove();
+      }
       $legendItem.find('.legend-option-text').text(value.name);
 
       $('.list-pielegend').append($legendItem);
