@@ -1,4 +1,4 @@
-var Poll = function (Config, request, PageHandler, SettingsController, AddinUI, PollConfig, QaConfig) {
+var Poll = function (Config, request, PageHandler, SettingsController, AddinUI, PollConfig, QaConfig, UiNotification) {
   'use strict';
 
   var polls = [];
@@ -102,7 +102,13 @@ var Poll = function (Config, request, PageHandler, SettingsController, AddinUI, 
 
     $('#refresh-btn').on('click', function (e) {
       e.preventDefault();
-      getPolls(renderPolls);
+      getPolls(function () {
+        renderPolls();
+        UiNotification.new('Polls were reloaded', {
+          type: 'success',
+          timeout: true,
+        });
+      });
     });
   }
 
@@ -143,4 +149,4 @@ var Poll = function (Config, request, PageHandler, SettingsController, AddinUI, 
   return {
     init: initialize,
   };
-}(Config, SecureRequest, PageHandler, SettingsController, AddinUI, PollConfig, QaConfig);
+}(Config, SecureRequest, PageHandler, SettingsController, AddinUI, PollConfig, QaConfig, UiNotification);
