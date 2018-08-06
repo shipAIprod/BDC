@@ -102,12 +102,10 @@ var Poll = function (Config, request, PageHandler, SettingsController, AddinUI, 
 
     $('#refresh-btn').on('click', function (e) {
       e.preventDefault();
-      getPolls(function () {
-        renderPolls();
-        UiNotification.new('Polls were reloaded', {
-          type: 'success',
-          timeout: true,
-        });
+      getPolls(renderPolls);
+      UiNotification.new('Polls were reloaded', {
+        type: 'success',
+        timeout: true,
       });
     });
   }
