@@ -25,6 +25,7 @@ export default function(app) {
   router.use('/notification', require('../api/notification'));
   router.use('/analytics', require('../api/analytics'));
   router.use('/questionAnswer', require('../api/qa'));
+  router.use('/ppt', require('../api/ppt-addin'));
   router.use('/gamification', require('../api/gamification'));
   /* eslint-enable global-require */
   // set the view engine to ejs

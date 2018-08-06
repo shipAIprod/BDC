@@ -2,6 +2,7 @@ var Controller = (function($, options, initPollId, UserS, PollS, SettingsS, uiNo
   'use strict';
 
   var mode = 'web';
+  var footerT = null;
 
   function initialize() {
     $('input[type="checkbox"].switch').checkbox({
@@ -9,7 +10,6 @@ var Controller = (function($, options, initPollId, UserS, PollS, SettingsS, uiNo
     });
 
     setupListeners();
-    introCountDown();
     UserS.init(function(err) {
       var filters = [initPollId];
       if(err) {
@@ -40,7 +40,7 @@ var Controller = (function($, options, initPollId, UserS, PollS, SettingsS, uiNo
   }
 
   function onPollNew() {
-    $('.presentationchart, .pielegend, .column-votes').hide();
+    $('.presentationchart:not(.chart-container), .pielegend, .column-votes').hide();
     $('.list-colordots').show();
     $('.presentation__chart').removeClass('presentation__chart--scrollable hidden');
     $('.presentation__chart').css({'min-height': 'unset'});
@@ -167,6 +167,17 @@ var Controller = (function($, options, initPollId, UserS, PollS, SettingsS, uiNo
       minFontSize: '35px',
       maxFontSize: '48px'
     });
+
+    footerT = setTimeout(hideFooter, 2000);
+    $('body').mousemove(function() {
+      clearTimeout(footerT);
+      footerT = setTimeout(hideFooter, 2000);
+      $('body').removeClass('footerhidden');
+    });
+  }
+
+  function hideFooter() {
+    $('body').addClass('footerhidden');
   }
 
   function closeIntroScreen() {

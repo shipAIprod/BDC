@@ -1,0 +1,60 @@
+<div class="polls template-page" id="polls">
+    <%- include('../components/confirmation') %>
+
+      <!-- Header -->
+    <div class="polls__head">
+      <div class="header">
+        <div class="header__msg">
+          <h1></h1>
+          <p>Select a poll from the list to proceed</p>
+        </div>
+        <div class="header__actions">
+          <div class="btngroup">
+            <button id="config-btn" class="btn btn-icon">
+              <i class="exicon-settings"></i>
+              <p>Configure</p>
+            </button>
+            <button id="refresh-btn" class="btn btn-icon">
+              <i class="exicon-refresh"></i>
+              <p>Refresh polls</p>
+            </button>
+            <button id="signout-btn" class="btn btn-icon">
+              <i class="exicon-logout"></i>
+              <p>Sign out</p>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+      <!-- Polls List -->
+    <div class="polls__list scrollbar">
+      <div class="polls">
+      </div>
+    </div>
+
+    <%- include('../components/footer') %>
+
+    <div class="template">
+      <div class="poll">
+        <a href="#" class="poll__link">
+          <img class="poll__picto" src="" alt="Wordcloud" />
+          <div class="poll__title">
+            <h2></h2>
+            <p class="small grey poll__sec"></p>
+          </div>
+          <div class="poll__responses">
+            <p class="responses__no"></p>
+            <p class="small grey responses__label">Responses</p>
+          </div>
+        </a>
+        <div class="poll__actions">
+          <a id="reset-btn" class="btn-text btn-resetpoll">Reset</a>
+          <a href="#" class="btn btn-icon btn-add">
+            <p>Add</p>
+            <i class="exicon-pluscircle"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
