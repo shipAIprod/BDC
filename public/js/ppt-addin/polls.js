@@ -21,6 +21,10 @@ var Poll = function (Config, request, PageHandler, SettingsController, AddinUI, 
     $poll.find('.poll__sec').text(new Date(pollInfo.createdAt).toLocaleString());
     $poll.find('.responses__no').text(pollInfo.voteCount);
 
+    if (pollInfo.type !== 'poll') {
+      $poll.find('.btn-resetpoll').remove();
+    }
+
     $(containerClass).append($poll);
   }
 
