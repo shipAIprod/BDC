@@ -220,6 +220,7 @@ function loadPlayTemplate(req, res) {
     templateName: 'general',
     activePollLink: pollLinkBase,
     voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
+    feedbackLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/logWebFeedback`,
   });
 
   switch(req.playState) {
