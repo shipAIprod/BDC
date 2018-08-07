@@ -3,6 +3,7 @@ var Poll = (function() {
       pollInfo = <%- pollInfo %>,
       apiPath = '<%- basePath %>',
       voteLink = '<%- voteLink %>',
+      feedbackLink = '<%- feedbackLink %>',
       viewType = '<%- viewType %>',
       activePollLink = '<%- activePollLink %>',
       activePollCheckLink = '<%- activePollCheckLink %>',
@@ -170,6 +171,34 @@ var Poll = (function() {
       if(--numRequests > 0) return;
       haveCallback && cb(data || null);
     }
+  }
+
+  function submitFeedback(text, cb) {
+    var haveCallback = typeof cb === 'function';
+
+    if(!feedbackLink || !requestId) {
+      haveCallback && cb();
+      return;
+    }
+    var voteObj = {
+      pollId: requestId,
+      message: text,
+      voterId: UserToken.get(requestId),
+    };
+    $.ajax({
+      url: feedbackLink,
+      type: 'POST',
+      data: voteObj,
+      success: function(response) {
+        console.log('Feedback submitted: ', response);
+      },
+      error: function(err) {
+        console.log('Failed to submit feedback: ', err);
+      },
+      complete: function() {
+        haveCallback && cb();
+      }
+    });
   }
 
   // TODO: Deprecated
@@ -460,6 +489,7 @@ var Poll = (function() {
 
   return {
     vote: vote,
+    submitFeedback: submitFeedback,
     results: getResults,
     getFirstQuestion: getFirstQuestion,
     getLatestModel: getActivePollData,
