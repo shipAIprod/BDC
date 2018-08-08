@@ -15,6 +15,7 @@
       var user = '<%- user %>';
       var type = localStorage.getItem('type');
       var planId = localStorage.getItem('planId');
+      var origin = localStorage.getItem('origin');
       var url = '<%- socialAuthLink %>';
 
       if (type && !planId) {
@@ -24,6 +25,11 @@
       } else {
         url += '?type=signin';
       }
+
+      if (!origin) {
+        origin = 'web';
+      }
+      url += '&origin=' + origin;
 
       $.ajax({
         url: url,
