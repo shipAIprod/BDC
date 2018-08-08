@@ -310,9 +310,9 @@ function updateVotes(data) {
 
       $optionResult.attr('data-perc', data[key]);
     if(+data[key] > 80) {
-      $optionResult.addClass('altpercent highvalue');
+      $optionResult.addClass('altpercent highvalue largeperc');
     } else {
-      $optionResult.removeClass('altpercent highvalue');
+      $optionResult.removeClass('altpercent highvalue largeperc');
     }
   }
   if (initAnim || View.showingResults()) {
