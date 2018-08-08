@@ -107,7 +107,7 @@ function canVoteOnPoll(voteInfo, callback) {
 
   const generalLimitPeriod = voteInfo.pollInfo.generalLimitPeriod || 'year';
   const timeZone = voteInfo.userInfo && voteInfo.userInfo.timeZone || 'UTC';
-  const remainingVotingPeriod = moment().tz(timeZone).endOf(generalLimitPeriod).diff(moment().tz(timeZone)).as('seconds');
+  const remainingVotingPeriod = moment().tz(timeZone).endOf(generalLimitPeriod).diff(moment().tz(timeZone), 'seconds');
 
   cache.get(voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes', function(err, votes) {
     if (err) {
