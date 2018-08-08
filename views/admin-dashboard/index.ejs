@@ -104,6 +104,10 @@
             </select>
           </div>
           <div class="form-group">
+            <label for="new-timeZone">Update <a href="https://en.wikipedia.org/wiki/List_of_tz_database_time_zones#List" target="_blank">Time Zone</a> (only required for enterprise)</label>
+            <input type="text" placeholder="I.e: America/Chicago" id="new-timeZone" class="form-control" autocomplete="on" title="">
+          </div>
+          <div class="form-group">
             <label for="change-plan">Select New Plan</label>
             <select class="form-control" id="change-plan">
               <option value="1">Free</option>
@@ -133,7 +137,7 @@
       <script src="static/js/lib/bootstrap.min.js"></script>
       <script src="static/js/lib/noty.min.js"></script>
       <script src="static/js/utils/uiNotification.js"></script>
-      <script type="text/javascript" src="static/js/admin-dash.js"></script>
+      <script src="static/js/admin-dash.js"></script>
       <script>
         const basePath = '<%- basePath %>';
         const redirectPath = '<% redirectPath %>';

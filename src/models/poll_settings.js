@@ -11,6 +11,7 @@ let PollSetting = database.define('poll_setting', {
   twitterEnabled: Sequelize.BOOLEAN,
   facebookEnabled: Sequelize.BOOLEAN,
   generalLimit: Sequelize.INTEGER,
+  generalLimitPeriod: Sequelize.STRING,
   fbPollingType: Sequelize.STRING,
   fbPage: Sequelize.STRING,
   fbPostId: Sequelize.STRING,
@@ -30,7 +31,7 @@ let PollSetting = database.define('poll_setting', {
   WEBNextPollId: Sequelize.INTEGER,
   WEBNextType: {
     type: Sequelize.STRING,
-    default: 'none'
+    defaultValue: 'none'
   },
   WEBResultsEnabled: Sequelize.BOOLEAN,
   WEBShowCorrectOption: Sequelize.BOOLEAN,

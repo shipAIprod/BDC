@@ -79,6 +79,7 @@ var collectNewData = function() {
     newLogo: $('#new-logo').val().trim(),
     newResponses: $('#responses').val().trim(),
     newCountryCode: $('#new-countryCode').val().trim(),
+    newTimeZone: $('#new-timeZone').val().trim(),
     newNumber: $('#new-number').val().trim(),
     phoneSID: $('#phonesid').val().trim(),
     newActivateDate: newActivateDate,

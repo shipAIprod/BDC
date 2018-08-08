@@ -9,7 +9,7 @@ const errorResponse = (res, { status, text }) => {
 };
 
 export const getSearchPage = (req, res) => {
-  res.render('admin-dashboard/userSearch', {
+  res.render('admin-dashboard/index', {
     basePath: process.env.API_ROOT,
     redirectPath: process.env.SERVER_ORIGIN
   });
@@ -189,6 +189,21 @@ const updateEmail = (req, res, next) => {
   });
 };
 
+const updateTimeZone = (req, res, next) => {
+  let newTimeZone = req.body.newTimeZone;
+  let userId = req.body.userId;
+  if (!newTimeZone) {
+    console.log("Skipping time zone");
+    return next();
+  }
+  controller.updateTimeZone(newTimeZone, userId, (error) => {
+    if (error) {
+      return errorResponse(res, error);
+    }
+    next();
+  });
+};
+
 const updatePlan = (req, res, next) => {
   let userId = req.body.userId;
   let planId = req.body.newPlan;
@@ -230,5 +245,5 @@ export const getVotersInfo = (req, res) => {
 };
 
 export const updateUserData = () => {
-  return [updateAccountName, updateUserLogo, removeTemplates, addTemplates, deleteStripeID, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updatePlan, enableGamification];
+  return [updateAccountName, updateUserLogo, removeTemplates, addTemplates, deleteStripeID, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updateTimeZone, updatePlan, enableGamification];
 };
