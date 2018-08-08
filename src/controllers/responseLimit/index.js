@@ -25,7 +25,7 @@ let insertInitialPlanResponseLimit = (req, res, next) => {
           "phoneNumber": 0,
           "email": req.body.email,
           "notification": {},
-          "UTCOffset": 0,
+          "timeZone": 'UTC',
         }
       };
 

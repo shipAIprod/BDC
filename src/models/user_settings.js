@@ -17,10 +17,10 @@ let UserSettings = database.define('user_settings', {
     type: Sequelize.DATE,
     defaultValue: Sequelize.NOW
   },
-  UTCOffset: {
-    type: Sequelize.FLOAT,
+  timeZone: {
+    type: Sequelize.STRING,
     allowNull: false,
-    defaultValue: 0,
+    defaultValue: 'UTC',
   }
 });
 

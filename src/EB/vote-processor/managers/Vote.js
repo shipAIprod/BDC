@@ -1,6 +1,7 @@
 const docClient = require('../helpers/DDBConnection');
 const Clients = require('../helpers/Clients');
 const Redis = require('redis');
+const moment = require('moment-timezone');
 const cache = Redis.createClient({
   host: process.env.CACHE_URL || '127.0.0.1',
   port: process.env.CACHE_PORT || 6379
@@ -103,14 +104,11 @@ function canVoteOnPoll(voteInfo, callback) {
   if (['FB', 'TW'].indexOf(voteInfo.source) !== -1 ||
       !voteInfo.pollInfo ||
       voteInfo.pollInfo.generalLimit === -1) return callback(true);
+
   const generalLimitPeriod = voteInfo.pollInfo.generalLimitPeriod || 'year';
-  const UTCOffset = voteInfo.userInfo && +voteInfo.userInfo.UTCOffset || 0;
-  let voterCacheExpiry = voterCacheExpiryDefault;
-  if(generalLimitPeriod === 'day') {
-    // Find seconds till end of day in other time zone
-  } else if(generalLimitPeriod === 'hour') {
-    // Find seconds till end of hour in other time zone
-  }
+  const timeZone = voteInfo.userInfo && voteInfo.userInfo.timeZone || 'UTC';
+  const remainingVotingPeriod = moment().tz(timeZone).endOf(generalLimitPeriod).diff(moment().tz(timeZone)).as('seconds');
+
   cache.get(voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes', function(err, votes) {
     if (err) {
       console.log('Cache get failed', err);
@@ -121,7 +119,7 @@ function canVoteOnPoll(voteInfo, callback) {
       return callback(false);
     }
     cache.incr(voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes');
-    cache.expire(voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes', voterCacheExpiry);
+    cache.expire(voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes', remainingVotingPeriod);
     cache.sadd(voteInfo.pollInfo.pollId + '|voters', voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes');
     callback(true);
   });
