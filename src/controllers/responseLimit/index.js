@@ -24,7 +24,8 @@ let insertInitialPlanResponseLimit = (req, res, next) => {
           "planLimit": planLimit.value,
           "phoneNumber": 0,
           "email": req.body.email,
-          "notification": {}
+          "notification": {},
+          "UTCOffset": 0,
         }
       };
 

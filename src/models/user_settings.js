@@ -16,6 +16,11 @@ let UserSettings = database.define('user_settings', {
   activatingDate: {
     type: Sequelize.DATE,
     defaultValue: Sequelize.NOW
+  },
+  UTCOffset: {
+    type: Sequelize.FLOAT,
+    allowNull: false,
+    defaultValue: 0,
   }
 });
 

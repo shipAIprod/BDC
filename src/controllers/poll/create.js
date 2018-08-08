@@ -59,6 +59,7 @@ const insertPollSettings = (data, callback) => {
     facebookEnabled: !!sources.FB,
     WEBVotingEnabled: !!sources.WEB,
     generalLimit: data.voteLimit,
+    generalLimitPeriod: data.voteLimitPeriod,
     smsEnabled: !!sources.SMS,
     textReply,
     WEBTemplateName: WEB.selectedTemplate,

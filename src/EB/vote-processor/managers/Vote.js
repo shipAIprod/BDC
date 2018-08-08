@@ -6,7 +6,7 @@ const cache = Redis.createClient({
   port: process.env.CACHE_PORT || 6379
 });
 
-const voterCacheExpiry = 2592000;
+const voterCacheExpiryDefault = 31104000;
 const votes = {};
 const analytics = {};
 
@@ -103,6 +103,14 @@ function canVoteOnPoll(voteInfo, callback) {
   if (['FB', 'TW'].indexOf(voteInfo.source) !== -1 ||
       !voteInfo.pollInfo ||
       voteInfo.pollInfo.generalLimit === -1) return callback(true);
+  const generalLimitPeriod = voteInfo.pollInfo.generalLimitPeriod || 'year';
+  const UTCOffset = voteInfo.userInfo && +voteInfo.userInfo.UTCOffset || 0;
+  let voterCacheExpiry = voterCacheExpiryDefault;
+  if(generalLimitPeriod === 'day') {
+    // Find seconds till end of day in other time zone
+  } else if(generalLimitPeriod === 'hour') {
+    // Find seconds till end of hour in other time zone
+  }
   cache.get(voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes', function(err, votes) {
     if (err) {
       console.log('Cache get failed', err);
