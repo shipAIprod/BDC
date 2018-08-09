@@ -55,6 +55,12 @@ $('.voting-options').on('click', '.feedback-option', function(e) {
   $('.feedback-item').slideToggle(250);
 });
 
+$('.voting-options').on('keypress', '.feedback-item input',function(e) {
+  if (Number(e.which) === 13) {
+    e.preventDefault();
+  }
+});
+
 $('.submit-inputs').on('click', function(e) {
   e.preventDefault();
   $(this).addClass('disabled'); // TODO: test
