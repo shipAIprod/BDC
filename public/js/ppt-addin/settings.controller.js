@@ -7,6 +7,8 @@ var SettingsController = function (urls, request) {
 
   function initialize(id, cb) {
     pollId = id;
+    logo = localStorage.getItem('logo');
+    $('#logo').attr('src', logo);
     request.get({
       url: urls.pageSettings,
       data: { id: pollId },
@@ -43,6 +45,7 @@ var SettingsController = function (urls, request) {
     form.append('filename', data);
     request.upload(urls.upload, form, function() {}, function (err, response) {
       logo = urls.assetsLink + response.uploadedFile;
+      localStorage.setItem('logo', logo);
       request.put({
         url: urls.userLogo,
         data: { logo: logo },

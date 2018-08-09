@@ -83,6 +83,7 @@ var Poll = function (Config, request, PageHandler, SettingsController, AddinUI, 
       localStorage.removeItem('currentPollId');
       localStorage.removeItem('name');
       localStorage.removeItem('userId');
+      localStorage.removeItem('logo');
       location.href = urls.authorizationPage;
     });
 

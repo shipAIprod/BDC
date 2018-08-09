@@ -55,6 +55,7 @@ var Authentication = function (UiNotification) {
           localStorage.setItem('token', data.token);
           localStorage.setItem('name', data.user.name);
           localStorage.setItem('userId', data.user.id);
+          localStorage.setItem('logo', data.user.logo);
           location.href = urls.mainPage;
         }
       });

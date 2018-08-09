@@ -24,14 +24,15 @@ var GeneralConfig = function (SettingsController, QaConfig, PollConfig, Config, 
 
     $('.logo-upload').on('change', function (e) {
       if(!e.target.files.length) return;
-      SettingsController.uploadLogo(e.target.files[0], function (err, data) {
+      SettingsController.uploadLogo(e.target.files[0], function (err) {
         if (err) {
           UiNotification.new('Upload failed', {
-              type: 'error',
-              timeout: true,
+            type: 'error',
+            timeout: true,
           });
         }
-        console.log(data);
+
+        $('#logo').attr('src', SettingsController.logo);
       });
     });
   }
