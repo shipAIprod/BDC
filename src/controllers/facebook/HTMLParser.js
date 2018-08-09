@@ -1,11 +1,27 @@
 const puppeteer = require('puppeteer');
 
-export const getVotesFromPost = async (pageId, postId) => {
+const getVotesFromPost = async (pageId, postId) => {
   if(!pageId || !postId ||
      typeof pageId !== 'number' ||
      typeof postId !== 'number') {
     return {};
   }
+
+  const pollTypes = {
+    regular: {
+      percentage: '._2utn',
+      pollItemClass: '_2utf',
+      optionTextClass: '_2utm',
+      totalVotesClass: '_204q',
+    },
+    image: {
+      percentage: '._22tv',
+      pollItemClass: '_204u',
+      optionTextClass: '_1gt-',
+      optionTextElement: 'span',
+      totalVotesClass: '_204q',
+    },
+  };
 
   try {
     var browser = await puppeteer.launch({
@@ -16,30 +32,43 @@ export const getVotesFromPost = async (pageId, postId) => {
 
     const page = await browser.newPage();
     await page.goto(`https://www.facebook.com/${pageId}/posts/${postId}`);
-    await Promise.race([
-      page.waitFor('._2utn', { timeout: 5000 }),
-      page.waitFor('._2utm', { timeout: 5000 }),
-      page.waitFor('._204q', { timeout: 5000 }),
+
+    const pollTypeTest = await Promise.race([
+      page.waitFor(pollTypes.regular.percentage, { timeout: 5000 }),
+      page.waitFor(pollTypes.image.percentage, { timeout: 5000 }),
     ]);
+    let selectedPollType = 'regular';
+    if(pollTypeTest._remoteObject.description.indexOf(pollTypes.image.percentage) !== -1) {
+      selectedPollType = 'image';
+    }
 
     const totalVotes = await page.evaluate(() => {
       const votes = document.getElementsByClassName('_204q')[0].textContent;
       return votes ? +votes.split(' ')[0] : 0;
     });
 
-    const options = await page.evaluate((total) => {
-      const elements = document.getElementsByClassName('_2utf').length ? Array.prototype.slice.call(document.getElementsByClassName('_2utf')) : [];
+    const options = await page.evaluate((total, selectors) => {
+      let elements = [];
+      if(document.getElementsByClassName(selectors.pollItemClass).length) {
+        elements = Array.prototype.slice.call(document.getElementsByClassName(selectors.pollItemClass));
+      }
       const opts = {};
 
       for (const element of elements) {
-        const percentage = Math.floor((parseInt(element.getElementsByClassName('_2utn')[0].innerText) / 100) * total);
-        const optionName = element.getElementsByClassName('_2utm')[0].innerText.toLowerCase().trim();
+        const percentage = Math.floor((parseInt(element.getElementsByClassName(selectors.percentage)[0].innerText) / 100) * total);
+        console.log('percentage', percentage);
+        let optionName = element.getElementsByClassName(selectors.optionTextClass)[0];
+        if(selectors.optionTextElement) {
+          optionName = optionName.getElementsByTagName(selectors.optionTextElement)[0].innerText.toLowerCase().trim();
+        } else {
+          optionName = optionName.innerText.toLowerCase().trim();
+        }
         if(opts[optionName]) continue;
         opts[optionName] = percentage;
       }
 
       return opts;
-    }, totalVotes);
+    }, totalVotes, pollTypes[selectedPollType]);
 
     response = options;
   } catch (err) {
@@ -47,5 +76,7 @@ export const getVotesFromPost = async (pageId, postId) => {
     response = false;
   }
   browser && browser.close();
-  return response;
+  console.log('response', response);
 };
+
+getVotesFromPost(1909279459309621, 2161923057378592);
