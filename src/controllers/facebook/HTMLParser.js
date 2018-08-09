@@ -1,6 +1,6 @@
 const puppeteer = require('puppeteer');
 
-const getVotesFromPost = async (pageId, postId) => {
+export const getVotesFromPost = async (pageId, postId) => {
   if(!pageId || !postId ||
      typeof pageId !== 'number' ||
      typeof postId !== 'number') {
@@ -9,13 +9,13 @@ const getVotesFromPost = async (pageId, postId) => {
 
   const pollTypes = {
     regular: {
-      percentage: '._2utn',
+      percentageClass: '_2utn',
       pollItemClass: '_2utf',
       optionTextClass: '_2utm',
       totalVotesClass: '_204q',
     },
     image: {
-      percentage: '._22tv',
+      percentageClass: '_22tv',
       pollItemClass: '_204u',
       optionTextClass: '_1gt-',
       optionTextElement: 'span',
@@ -34,11 +34,11 @@ const getVotesFromPost = async (pageId, postId) => {
     await page.goto(`https://www.facebook.com/${pageId}/posts/${postId}`);
 
     const pollTypeTest = await Promise.race([
-      page.waitFor(pollTypes.regular.percentage, { timeout: 5000 }),
-      page.waitFor(pollTypes.image.percentage, { timeout: 5000 }),
+      page.waitFor(`.${pollTypes.regular.percentageClass}`, { timeout: 5000 }),
+      page.waitFor(`.${pollTypes.image.percentageClass}`, { timeout: 5000 }),
     ]);
     let selectedPollType = 'regular';
-    if(pollTypeTest._remoteObject.description.indexOf(pollTypes.image.percentage) !== -1) {
+    if(pollTypeTest._remoteObject.description.indexOf(pollTypes.image.percentageClass) !== -1) {
       selectedPollType = 'image';
     }
 
@@ -55,8 +55,7 @@ const getVotesFromPost = async (pageId, postId) => {
       const opts = {};
 
       for (const element of elements) {
-        const percentage = Math.floor((parseInt(element.getElementsByClassName(selectors.percentage)[0].innerText) / 100) * total);
-        console.log('percentage', percentage);
+        const percentage = Math.floor((parseInt(element.getElementsByClassName(selectors.percentageClass)[0].innerText) / 100) * total);
         let optionName = element.getElementsByClassName(selectors.optionTextClass)[0];
         if(selectors.optionTextElement) {
           optionName = optionName.getElementsByTagName(selectors.optionTextElement)[0].innerText.toLowerCase().trim();
@@ -76,7 +75,5 @@ const getVotesFromPost = async (pageId, postId) => {
     response = false;
   }
   browser && browser.close();
-  console.log('response', response);
+  return response;
 };
-
-getVotesFromPost(1909279459309621, 2161923057378592);
