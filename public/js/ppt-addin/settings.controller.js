@@ -40,19 +40,25 @@ var SettingsController = function (urls, request) {
     });
   }
 
-  function uploadFile(data, done) {
+  function uploadFile(data, progressCb, done) {
     var form = new FormData();
     form.append('filename', data);
-    request.upload(urls.upload, form, function() {}, function (err, response) {
-      logo = urls.assetsLink + response.uploadedFile;
-      localStorage.setItem('logo', logo);
-      request.put({
-        url: urls.userLogo,
-        data: { logo: logo },
-      }, function(err, data) {
-        done(err || null);
+    request.upload(
+      urls.upload,
+      form,
+      function (progress) {
+        progressCb(progress);
+      },
+      function (err, response) {
+        logo = urls.assetsLink + response.uploadedFile;
+        localStorage.setItem('logo', logo);
+        request.put({
+          url: urls.userLogo,
+          data: { logo: logo },
+        }, function(err, data) {
+          done(err || null);
+        });
       });
-    });
   }
 
   return {
