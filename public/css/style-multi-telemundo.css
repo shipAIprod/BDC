@@ -4,7 +4,6 @@ body {
   font-size: 16px;
   color: #fff;
   background-color: #02104F;
-  overflow: hidden;
   padding-top: 70px;
 }
 
@@ -247,7 +246,7 @@ button:focus {
   left: 0;
   top: 0;
   width: 140%;
-  height: 100%;
+  height: 100vh;
   z-index: 0;
   opacity: 0;
   transition: .8s ease-out;
@@ -974,6 +973,10 @@ button:focus {
   display: none;
 }
 
+.other-input .form .form-group>label {
+  margin-bottom: 3px;
+}
+
 .results {
   width: 100%;
   padding: 0 20px;
@@ -1456,11 +1459,14 @@ button:focus {
   }
 
   .main-content {
-    height: 100vh;
+    height: auto;
+    display: block;
   }
   .content {
     overflow-y: hidden;
+    margin: 0 auto;
     /*
+
     display: flex;
     align-items: center;
     justify-content: center; */
