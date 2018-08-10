@@ -141,7 +141,12 @@ function createDemoPoll() {
 }
 
 function routeToPollsPage() {
-  window.location.href = '/poll/list';
+  var origin = localStorage.getItem('origin');
+  if (!origin || origin === 'web') {
+    location.href = '/poll/list';
+  } else {
+    location.href = '/api/v1/ppt/authorization';
+  }
 }
 
 $('#account-name').on('input paste', function(event) {
