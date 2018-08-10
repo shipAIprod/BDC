@@ -76,7 +76,7 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
 
   function submitFeedback() {
     var response = $(uiSelectors.feedbackInput).val().trim();
-    if (!response) return;
+    if (!response || response.length > feedbackTextLimit[PollS.type()]) return;
     $(uiSelectors.feedbackInput).blur();
     $(uiSelectors.submitFeedback).attr('disabled', true).addClass('btn--loading');
     PollS.submitFeedback(response, function(err) {
