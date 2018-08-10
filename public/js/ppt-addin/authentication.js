@@ -66,7 +66,7 @@ var Authentication = function (UiNotification) {
 
     $('#signup').on('click', function (e) {
       e.preventDefault();
-      setAuthorizationParameters(null, 'signup', 'ppt');
+      setAuthorizationParameters('self', 'signup', 'ppt');
       location.href = '/api/v1/registration/signup';
     });
   }
