@@ -2,6 +2,10 @@ import AWS from 'aws-sdk';
 import multer from 'multer';
 import multerS3 from 'multer-s3';
 import md5 from 'md5';
+import Request from 'request';
+import sharp from 'sharp';
+
+const rawReq = Request.defaults({ encoding: null });
 
 AWS.config.update({
   accessKeyId: process.env.AWS_API_GW_ACCESS_KEY,
@@ -13,10 +17,36 @@ const s3 = new AWS.S3();
 
 let returnUploadedFiles = (req, res) => {
   if (req.file) {
+    getThumbnail(req.file.key, req.file.location);
     res.send({uploadedFile: req.file.key});
   } else {
     return res.status(400).json({error: 'Invalid image type '});
   }
+};
+
+let getThumbnail = (fileName, path) => {
+  rawReq(path, (err, response, body) => {
+    sharp(new Buffer(body))
+    .resize(640, 360)
+    .max()
+    .toFormat('png')
+    .toBuffer()
+    .then((data, info) => {
+      console.log('sharp success', info);
+      s3.upload({
+        Bucket: 'ballot-upload',
+        ACL: 'public-read',
+        Body: data,
+        ContentType: 'image/png',
+        Key: `${fileName}.thumbnail.png`
+      }, (err, data) => {
+        console.log('s3 thumbnail upload', err, data);
+      });
+    })
+    .catch((err) => {
+      console.log('sharp failure', err);
+    });
+  });
 };
 
 function singleFileUpload(req, res, next) {
