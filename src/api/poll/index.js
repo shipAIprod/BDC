@@ -13,7 +13,6 @@ import VotePercentages from './votePercentages';
 import update from './update';
 import active from './active';
 import nextPoll from './next';
-import load from './upload';
 import twitterController from '../twitter/controller';
 import responseController from '../../controllers/responseLimit';
 
@@ -27,7 +26,6 @@ router.get('/list/public/:page?', pollListPublic);
 router.get('/list/public/single/:pollText', pollPagePublic);
 router.get('/total', getPollTotalCount);
 router.get('/vote/percentages', VotePercentages.getVotePercentages);
-router.post('/uploadToServer', load.singleFileUpload, load.returnUploadedFiles);
 router.get('/details/:id', details);
 router.put('/stop', update.stop);
 router.put('/position', update.position);

@@ -89,7 +89,7 @@ const getPresentationPageModel = (initPollId, options = {}) => {
       feedback: `${viewModel.basePath}presentation/poll/feedback`,
       userData: `${viewModel.basePath}presentation/user/data`,
       userLogo: `${viewModel.basePath}presentation/user/logo`,
-      uploadImageLink: `${viewModel.basePath}api/v1/poll/uploadToServer`,
+      uploadImageLink: `${viewModel.basePath}api/v1/asset/image/`,
       pageSettings: `${viewModel.basePath}presentation/poll/page/settings`,
       editPoll: `${process.env.SERVER_ORIGIN}/poll/edit/`,
       resetPoll: `${viewModel.basePath}api/v1/poll/reset`,
