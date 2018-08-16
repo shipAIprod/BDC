@@ -52,7 +52,9 @@ export const getVotesFromPost = async (pageId, postId) => {
       if(document.getElementsByClassName(selectors.pollItemClass).length) {
         elements = Array.prototype.slice.call(document.getElementsByClassName(selectors.pollItemClass));
       }
-      const opts = {};
+      const opts = {
+        _raw: []
+      };
 
       for (const element of elements) {
         const percentage = Math.floor((parseInt(element.getElementsByClassName(selectors.percentageClass)[0].innerText) / 100) * total);
@@ -64,7 +66,14 @@ export const getVotesFromPost = async (pageId, postId) => {
         }
         if(opts[optionName]) continue;
         opts[optionName] = percentage;
+        opts._raw.push({
+          percentage: element.getElementsByClassName(selectors.percentageClass)[0].innerText,
+          optionName,
+        });
       }
+
+      console.log('data', opts._raw);
+      delete opts._raw;
 
       return opts;
     }, totalVotes, pollTypes[selectedPollType]);
