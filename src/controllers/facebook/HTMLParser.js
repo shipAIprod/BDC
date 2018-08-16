@@ -72,11 +72,11 @@ export const getVotesFromPost = async (pageId, postId) => {
         });
       }
 
-      console.log('data', opts._raw);
-      delete opts._raw;
-
       return opts;
     }, totalVotes, pollTypes[selectedPollType]);
+
+    console.log('data', options._raw);
+    delete options._raw;
 
     response = options;
   } catch (err) {
