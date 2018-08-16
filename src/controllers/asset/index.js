@@ -16,6 +16,21 @@ export const addToMyAssets = ({assetId, userId}, cb) => {
   });
 };
 
+export const remove = ({assetId, userId}, cb) => {
+  UserAsset.destroy({
+    where: {
+      assetId,
+      userId,
+    }
+  })
+  .then(() => {
+    cb();
+  })
+  .catch((err) => {
+    cb(err);
+  });
+};
+
 export const newAsset = ({uri, type, label}, cb) => {
   uri = uri.replace(s3Path, '');
   Asset.create({

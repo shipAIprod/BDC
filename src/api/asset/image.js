@@ -144,8 +144,21 @@ const getMetaData = (req, res, next) => {
   }
 };
 
+const remove = (req, res) => {
+  if(isNaN(+req.query.assetId)) {
+    return res.status(400).end();
+  }
+  controller.remove({
+    assetId: req.query.assetId,
+    userId: req.user.id,
+  }, (err) => {
+    res.status(err ? 400: 200).end();
+  });
+};
+
 export default {
   uploadFromFormData,
   associate,
   getMetaData,
+  remove,
 };
