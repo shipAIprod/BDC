@@ -11,6 +11,7 @@ import EndpointSetting from '../../models/endpoint_setting';
 import Widget from '../../models/widget';
 import Asset from '../../models/asset';
 import GroupAsset from '../../models/group_asset';
+import UserAsset from '../../models/user_asset';
 import UserGroup from '../../models/user_group';
 import Group from '../../models/group';
 import Plan from '../../models/plan';
@@ -240,19 +241,66 @@ export function getUserTemplates(req, res) {
 }
 
 export function getUserWidgetBackgrounds(req, res) {
-  return getGroupBackgrounds(req.user.id, (groupBackgrounds) => {
-    if (groupBackgrounds && groupBackgrounds.length > 0) {
-      res.status(200).json(groupBackgrounds);
-    } else {
-      Asset.findAll({
-        where: {
-          type: 'background',
-          hidden: false,
-        },
-      }).then((backgrounds) => {
-        res.status(200).json(backgrounds);
-      });
+  let backgrounds = [];
+  getUserBackgrounds(req.user.id, (userBackgrounds) => {
+    if(userBackgrounds && userBackgrounds.length) {
+      for(let i = 0; i < userBackgrounds.length; ++i) {
+        userBackgrounds[i] = userBackgrounds[i].dataValues;
+        backgrounds.push(userBackgrounds[i]);
+      }
     }
+    getGroupBackgrounds(req.user.id, (groupBackgrounds) => {
+      if (groupBackgrounds && groupBackgrounds.length > 0) {
+        for(let i = 0; i < groupBackgrounds.length; ++i) {
+          groupBackgrounds[i] = groupBackgrounds[i].dataValues;
+          backgrounds.push(groupBackgrounds[i]);
+        }
+        res.json(backgrounds);
+      } else {
+        getPublicBackgrounds((publicBackgrounds) => {
+          if(publicBackgrounds && publicBackgrounds.length) {
+            for(let i = 0; i < publicBackgrounds.length; ++i) {
+              publicBackgrounds[i] = publicBackgrounds[i].dataValues;
+              backgrounds.push(publicBackgrounds[i]);
+            }
+          }
+          res.json(backgrounds);
+        });
+      }
+    });
+  });
+}
+
+function getPublicBackgrounds(cb) {
+  Asset.findAll({
+    where: {
+      type: 'background',
+      hidden: false,
+    },
+  })
+  .then(cb)
+  .catch(err => cb([]));
+}
+
+function getUserBackgrounds(userId, cb) {
+  Asset.findAll({
+    where: {
+      type: 'background',
+    },
+    include: [{
+      model: UserAsset,
+      include: [{
+        model: User,
+        where: {
+          userId,
+        },
+      }],
+    }],
+  })
+  .then(cb)
+  .catch(err => {
+    console.log('getting user backgrounds', err);
+    cb([]);
   });
 }
 
@@ -274,7 +322,8 @@ function getGroupBackgrounds(userId, cb) {
       }],
     }],
   })
-    .then(cb);
+  .then(cb)
+  .catch(err => cb([]));
 }
 
 export function isUserTemplate(userId, templateId, cb) {
@@ -288,16 +337,16 @@ export function isUserTemplate(userId, templateId, cb) {
       attributes: ['title'],
     },
   })
-    .then((data) => {
-      if (!data || !data.templates ||
-        !data.templates.length || !data.templates[0].title) {
-        return cb(true);
-      }
-      cb(null, data.templates[0].title);
-    })
-    .catch((err) => {
-      cb(err);
-    });
+  .then((data) => {
+    if (!data || !data.templates ||
+      !data.templates.length || !data.templates[0].title) {
+      return cb(true);
+    }
+    cb(null, data.templates[0].title);
+  })
+  .catch((err) => {
+    cb(err);
+  });
 }
 
 export function findUserByEmail(req, res, next) {

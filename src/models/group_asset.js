@@ -2,7 +2,7 @@ import Sequelize from 'sequelize';
 import database from '../lib/database.js';
 import Group from './group';
 
-let GroupAsset = database.define('group_asset', {
+const GroupAsset = database.define('group_asset', {
   groupId: {
     type: Sequelize.INTEGER,
     primaryKey: true,
