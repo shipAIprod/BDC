@@ -19,40 +19,51 @@
   <link rel="stylesheet" href="static/css/presentation/2.0/override.css<%- versionSuffix %>">
 </head>
 
-<body class="presentationmode introvisible">
+<body class="presentationmode">
   <!-- Presentation Sidebar -->
   <%- include('sidebar'); %>
   <!-- Presentation Mode Content -->
   <div class="presentation">
     <%- include('header'); %>
+    <!-- Guide -->
+    <%- include('intro'); %>
+    <!-- End Guide -->
     <div class="presentation__body">
-      <!-- Guide -->
-      <%- include('intro'); %>
-      <!-- End Guide -->
       <div class="presentation__title">
         <h1></h1>
       </div>
       <div class="presentation__chart">
-        <div class="presentationchart presentationchart--line presentationchart--lineleft" id="presentationchart--line"></div>
-        <div class="presentationchart presentationchart--pie" id="presentationchart--pie"></div>
-        <div class="presentationchart presentationchart--column" id="presentationchart--column"></div>
-        <div class="presentationchart presentationchart--instructions">
+        <div class="presentationchart presentationchart--line presentationchart--lineleft" id="presentationchart--line">
+        </div>
+
+        <!-- Column Chart with labels -->
+        <div class="presentationchart chart-container presentationchart--columnfull">
+          <div class="presentationchart presentationchart--column" id="presentationchart--column"></div>
+          <!-- Column chart votes list (Generated) -->
+          <div class="column-votes">
+            <ul class="list-unstyled list-votes">
+            </ul>
+          </div>
+        </div>
+
+        <!-- Pie Chart with legend -->
+        <div class="presentationchart chart-container presentationchart--piefull">
+          <div class="presentationchart presentationchart--pie" id="presentationchart--pie"></div>
+          <!-- Pie legend (Generated) -->
+          <div class="pielegend">
+            <div>
+              <ul class="list-unstyled list-pielegend">
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="presentationchart chart-container presentationchart--instructions">
           <ul class="list-unstyled list-instructions">
           </ul>
         </div>
         <div class="presentationchart presentationchart--wordcloud" style="background-color: rgb(255, 255, 255); position: relative;"></div>
-        <!-- Pie legend (Generated) -->
-        <div class="pielegend">
-          <div>
-            <ul class="list-unstyled list-pielegend">
-            </ul>
-          </div>
-        </div>
-        <!-- Column chart votes list (Generated) -->
-        <div class="column-votes">
-          <ul class="list-unstyled list-votes">
-          </ul>
-        </div>
+
       </div>
 
       <div class="presentation__qa scrollbar">
