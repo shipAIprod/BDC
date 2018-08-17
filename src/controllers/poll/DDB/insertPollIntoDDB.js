@@ -29,6 +29,7 @@ let insertPollDataIntoDDB = ({poll, user}, callback) => {
       TW_ON: !!poll.poll_setting.twitterEnabled,
       FB_ON: !!poll.poll_setting.facebookEnabled,
       generalLimit: poll.poll_setting.generalLimit,
+      generalLimitPeriod: poll.poll_setting.generalLimitPeriod,
       WEB_ON: !!poll.poll_setting.WEBVotingEnabled,
       SMS_ON: !!poll.poll_setting.smsEnabled,
       textReply: poll.poll_setting.textReply || 'Thank you for voting. Powered by swiftpolling.com',
@@ -144,6 +145,7 @@ let insertWebPollIntoDDB = ({poll, userData, makePollActive}, callback) => {
         "scheduledStart": poll.poll_setting.scheduledStart && poll.poll_setting.scheduledStart.toGMTString() || false,
         "scheduledStop": poll.poll_setting.scheduledStop && poll.poll_setting.scheduledStop.toGMTString() || false,
         "generalLimit": poll.poll_setting.generalLimit || -1,
+        "generalLimitPeriod": poll.poll_setting.generalLimitPeriod || 'year',
       },
       "TableName": 'web-poll'
     };
@@ -241,9 +243,10 @@ let editPollAttributes = (poll, clb) => {
     Key: {
       pollId: poll.id
     },
-    UpdateExpression: "set generalLimit = :generalLimit, textReply = :textReply",
+    UpdateExpression: "set generalLimit = :generalLimit, generalLimitPeriod = :generalLimitPeriod, textReply = :textReply",
     ExpressionAttributeValues: {
       ":generalLimit": poll.poll_setting.generalLimit,
+      ":generalLimitPeriod": poll.poll_setting.generalLimitPeriod,
       ":textReply": poll.poll_setting.textReply || 'Thank you for voting. Powered by swiftpolling.com'
     },
     ReturnValues: "ALL_NEW"

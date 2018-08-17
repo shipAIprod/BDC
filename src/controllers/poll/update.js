@@ -50,6 +50,7 @@ const updatePollSettings = (data, clb) => {
   PollSetting.update({
     pollId,
     generalLimit: data.voteLimit,
+    generalLimitPeriod: data.voteLimitPeriod,
     textReply,
     WEBVotingEnabled: !!data.WEB,
     WEBTemplateName: WEB.selectedTemplate,
