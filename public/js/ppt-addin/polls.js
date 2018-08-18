@@ -1,7 +1,11 @@
-var Poll = function (Config, request, PageHandler, SettingsController, AddinUI, PollConfig, QaConfig, UiNotification) {
+var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, PollConfig, QaConfig, UiNotification) {
   'use strict';
 
   var polls = [];
+  var numPolls = 0;
+  var pollsPerPage = 4;
+  var currentPage = 1;
+  var numPages = 5;
   var token = localStorage.getItem('token');
   var name = localStorage.getItem('name');
   var containerClass = '.polls__list .polls';
@@ -29,20 +33,20 @@ var Poll = function (Config, request, PageHandler, SettingsController, AddinUI, 
   }
 
   function initPollsEvents() {
-    $('.btn-resetpoll').on('click', function (e) {
+    $('.btn-resetpoll').on('click', function(e) {
       e.preventDefault();
       $('.confirmation').addClass('confirmation--visible');
       currentPollId = $(this).closest('.poll').data('pollid'); // || localStorage.getItem('currentPollId');
     });
 
-    $('.btn-add').on('click', function (e) {
+    $('.btn-add').on('click', function(e) {
       e.preventDefault();
       currentPollId = $(this).closest('.poll').data('pollid');
       localStorage.setItem('currentPollId', currentPollId);
       location.href = urls.presentation + '?id=' + currentPollId;
     });
 
-    $('.poll__link').on('click', function (e) {
+    $('.poll__link').on('click', function(e) {
       e.preventDefault();
       currentPollId = $(this).closest('.poll').data('pollid');
       localStorage.setItem('currentPollId', currentPollId);
@@ -55,7 +59,7 @@ var Poll = function (Config, request, PageHandler, SettingsController, AddinUI, 
           PageHandler.show('#poll-config');
         });
       } else {
-        SettingsController.init(currentPollId, function () {
+        SettingsController.init(currentPollId, function() {
           QaConfig.init();
           PageHandler.show('#qa-config');
         });
@@ -64,21 +68,51 @@ var Poll = function (Config, request, PageHandler, SettingsController, AddinUI, 
   }
 
   function renderPolls(err, data) {
-    if (!err && data && data.length) {
-      polls = data;
-      $(containerClass).empty();
-      polls.forEach(renderPoll);
-    }
+    if (err || !data || !data.length) return;
+    polls = data;
+    $(containerClass).empty();
+    polls.forEach(renderPoll);
 
     initPollsEvents();
   }
 
+  function renderPagination(err, data) {
+    if(err || !data) return;
+    numPolls = data.count || 0;
+    if(!numPolls) {
+      return $('.polls__pagination').hide();
+    }
+
+    var pageButton;
+    $('.pagination .page-button').remove();
+    if(numPolls >= pollsPerPage) {
+      for(var i = Math.max(0, currentPage - 3); i < Math.min(currentPage + 2, Math.ceil(numPolls/pollsPerPage)); ++i) {
+        pageButton = $('.template .page-button').clone();
+        pageButton.find('a').text(i + 1);
+        if((i + 1) === currentPage) {
+          pageButton.addClass('active');
+        }
+        $('.pagination .next-page').before(pageButton);
+      }
+    }
+    $('.polls__pagination').show();
+  }
+
   function getPolls(cb) {
-    request.get({ url: urls.pollsList }, cb);
+    request.get({
+      url: urls.pollsList + '?page=' + currentPage + '&limit=4'
+    }, cb);
+  }
+
+  function getNumPolls(cb) {
+    request.get({
+      url: urls.numPolls
+    }, cb);
   }
 
   function initializeActionHandlers() {
-    $('#signout-btn').on('click', function () {
+    $('#signout-btn').on('click', function(e) {
+      e.preventDefault();
       localStorage.removeItem('token');
       localStorage.removeItem('currentPollId');
       localStorage.removeItem('name');
@@ -87,17 +121,17 @@ var Poll = function (Config, request, PageHandler, SettingsController, AddinUI, 
       location.href = urls.authorizationPage;
     });
 
-    $('.btn-cancelconfirmation').on('click', function (e) {
+    $('.btn-cancelconfirmation').on('click', function(e) {
       e.preventDefault();
       $('.confirmation').removeClass('confirmation--visible');
       currentPollId = null;
     });
 
-    $('.btn-reset').on('click', function (e) {
+    $('.btn-reset').on('click', function(e) {
       e.preventDefault();
       currentPollId = currentPollId || localStorage.getItem('currentPollId');
       if (currentPollId) {
-        Config.resetPoll(currentPollId, function () {
+        Config.resetPoll(currentPollId, function() {
           getPolls(renderPolls);
           $('.confirmation').removeClass('confirmation--visible');
           currentPollId = null;
@@ -105,13 +139,35 @@ var Poll = function (Config, request, PageHandler, SettingsController, AddinUI, 
       }
     });
 
-    $('#refresh-btn').on('click', function (e) {
+    $('#refresh-btn').on('click', function(e) {
       e.preventDefault();
       getPolls(renderPolls);
+      getNumPolls(renderPagination);
       UiNotification.new('Polls were reloaded', {
         type: 'success',
         timeout: true,
       });
+    });
+
+    $('.previous-page').on('click', function(e) {
+      e.preventDefault();
+      currentPage = currentPage - 1 > 0 ? currentPage - 1 : 1;
+      getPolls(renderPolls);
+      getNumPolls(renderPagination);
+    });
+
+    $('.next-page').on('click', function(e) {
+      e.preventDefault();
+      currentPage = currentPage + 1 < Math.ceil(numPolls/pollsPerPage) ? currentPage + 1 : Math.ceil(numPolls/pollsPerPage);
+      getPolls(renderPolls);
+      getNumPolls(renderPagination);
+    });
+
+    $('.polls__pagination').on('click', '.page-button', function(e) {
+      e.preventDefault();
+      currentPage = +$(this).find('a').text();
+      getPolls(renderPolls);
+      getNumPolls(renderPagination);
     });
   }
 
@@ -147,6 +203,7 @@ var Poll = function (Config, request, PageHandler, SettingsController, AddinUI, 
     initializeActionHandlers();
     initUI();
     getPolls(renderPolls);
+    getNumPolls(renderPagination);
   }
 
   return {

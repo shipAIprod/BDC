@@ -5,6 +5,7 @@ const urls = {
   google: `${basePath}api/v1/auth/google`,
   auth: `${basePath}api/v1/auth/`,
   pollsList: `${basePath}api/v1/poll/list`,
+  numPolls: `${basePath}api/v1/poll/total`,
   pageSettings: `${basePath}presentation/poll/page/settings`,
   authorizationPage: `${basePath}api/v1/ppt/authorization`,
   mainPage: `${basePath}api/v1/ppt/main`,

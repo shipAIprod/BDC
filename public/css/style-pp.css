@@ -56,6 +56,7 @@ i {
   pointer-events: none;
 }
 
+
 /* --- General Layout and Styles --- */
 
 .notoppadding {
@@ -220,6 +221,7 @@ i {
   margin-bottom: 15px;
 }
 
+
 /* Loader */
 
 .element-loading {
@@ -306,6 +308,7 @@ i {
   transform: none;
 }
 
+
 /* Dropdown Menu */
 
 .dropdown-menu {
@@ -365,6 +368,7 @@ i {
   opacity: 1;
   transform: translateY(0);
 }
+
 
 /* --- Buttons --- */
 
@@ -614,10 +618,12 @@ i {
   min-width: 180px;
 }
 
+
 /* --- UI styles --- */
 
 .pluginui {
   width: 680px;
+  height: 450px;
   margin: 45px auto;
   background-color: #fff;
   position: relative;
@@ -646,6 +652,7 @@ i {
   width: 80px;
   height: auto;
 }
+
 
 /* --- Polls List styles --- */
 
@@ -907,6 +914,7 @@ i {
 .confirmation__cta .btn {
   min-width: 120px;
 }
+
 
 /* --- Config styles --- */
 
@@ -1189,6 +1197,7 @@ i {
   opacity: 0;
   cursor: pointer;
 }
+
 
 /* --- Forms --- */
 
@@ -1608,6 +1617,7 @@ i {
   content: "\e907";
 }
 
+
 /* Switch style */
 
 .fs-checkbox-toggle .fs-checkbox-marker {
@@ -1650,15 +1660,11 @@ i {
 }
 
 .template {
-    display: none;
-  }
+  display: none;
+}
 
-  #reset-btn {
-    cursor: pointer;
-  }
-
-.cfg-buttons button {
-  background-color: white;
+.btn-resetpoll {
+  cursor: pointer;
 }
 
 /*# sourceMappingURL=style-pp.css.map */
