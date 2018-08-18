@@ -23,16 +23,22 @@ var GeneralConfig = function (SettingsController, QaConfig, PollConfig, Config, 
     });
 
     $('.logo-upload').on('change', function (e) {
+      $('.progress-bar').css({width: '0%'});
       if(!e.target.files.length) return;
-      SettingsController.uploadLogo(e.target.files[0], function (err, data) {
-        if (err) {
-          UiNotification.new('Upload failed', {
+      SettingsController.uploadLogo(
+        e.target.files[0],
+        function(progress) {
+          $('.progress-bar').css({width: progress + '%'});
+        },
+        function (err) {
+          if (err) {
+            UiNotification.new('Upload failed', {
               type: 'error',
               timeout: true,
-          });
-        }
-        console.log(data);
-      });
+            });
+          }
+          $('#logo').attr('src', SettingsController.logo);
+        });
     });
   }
 

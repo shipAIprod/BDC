@@ -413,13 +413,6 @@ i {
   color: #fff;
 }
 
-.btn.btn-google,
-.btn.btn-google:focus {
-  background-color: #DC634E;
-  color: #fff;
-  max-height: 41px;
-}
-
 .btn.btn-facebook,
 .btn.btn-facebook:focus {
   background-color: #3B5998;
@@ -625,7 +618,6 @@ i {
 
 .pluginui {
   width: 680px;
-  /* height: 450px; */
   margin: 45px auto;
   background-color: #fff;
   position: relative;
@@ -699,7 +691,14 @@ i {
 
 .polls__list {
   flex: 1 1 auto;
-  overflow-y: auto;
+  min-height: 284px;
+  max-height: 318px;
+}
+
+.polls__list--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .poll {
@@ -741,6 +740,10 @@ i {
   font-size: 1em;
   margin: 0;
   margin-bottom: .3em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .poll__link:hover {
@@ -764,6 +767,7 @@ i {
 .poll__title {
   flex: 1 1 auto;
   padding-right: 12px;
+  min-width: 0;
 }
 
 .poll__responses {
@@ -795,6 +799,71 @@ i {
 .responses__label {
   margin: 0;
   line-height: 1em;
+}
+
+.empty {
+  border: 1px dotted rgba(38, 38, 51, 0.25);
+  background-color: rgba(38, 38, 51, 0.05);
+  margin: 20px;
+  padding: 35px 50px;
+  text-align: center;
+}
+
+.empty p {
+  font-size: .95em;
+  opacity: .75;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 25px;
+  max-width: 400px;
+}
+
+.empty .btn-primary {
+  min-width: 180px;
+}
+
+.empty-picto {
+  margin-bottom: 10px;
+}
+
+.empty-picto img {
+  width: 60px;
+  height: auto;
+}
+
+.polls__pagination {
+  text-align: right;
+  padding: 0 18px;
+}
+
+.pagination {
+  margin: 0;
+}
+
+.pagination>li>a {
+  padding: 7px 11px;
+  font-size: 13px;
+  color: rgba(38, 38, 51, 0.5);
+  line-height: 1em;
+  border: none;
+  border-radius: 2px !important;
+}
+
+.pagination>li>a:hover {
+  color: rgba(38, 38, 51, 0.8);
+}
+
+.pagination>li.disabled {
+  opacity: .2;
+}
+
+.pagination>li.active>a {
+  background-color: rgba(38, 38, 51, 0.35);
+}
+
+.pag-prev i {
+  display: inline-block;
+  transform: rotate(180deg);
 }
 
 .polls__foot {
@@ -1581,10 +1650,15 @@ i {
 }
 
 .template {
-  display: none;
+    display: none;
+  }
+
+  #reset-btn {
+    cursor: pointer;
+  }
+
+.cfg-buttons button {
+  background-color: white;
 }
 
-#reset-btn {
-  cursor: pointer;
-}
 /*# sourceMappingURL=style-pp.css.map */
