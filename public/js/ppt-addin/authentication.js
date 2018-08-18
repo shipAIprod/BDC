@@ -31,18 +31,22 @@ var Authentication = function (UiNotification) {
     return !!token;
   }
 
+  function setAuthorizationParameters(provider, type, origin) {
+    localStorage.setItem('provider', provider);
+    localStorage.setItem('type', type);
+    localStorage.setItem('origin', origin);
+  }
+
   function initializeActionHandlers() {
     $('#fb-button').on('click', function (e) {
       e.preventDefault();
-      localStorage.setItem('provider', 'facebook');
-      localStorage.setItem('type', 'signin');
+      setAuthorizationParameters('facebook', 'signin', 'ppt');
       location.href = urls.facebook;
     });
 
     $('.btn-google').on('click', function (e) {
       e.preventDefault();
-      localStorage.setItem('provider', 'google');
-      localStorage.setItem('type', 'signin');
+      setAuthorizationParameters('google', 'signin', 'ppt');
       location.href = urls.google;
     });
 
@@ -59,6 +63,12 @@ var Authentication = function (UiNotification) {
           location.href = urls.mainPage;
         }
       });
+    });
+
+    $('#signup').on('click', function (e) {
+      e.preventDefault();
+      setAuthorizationParameters('self', 'signup', 'ppt');
+      location.href = '/api/v1/registration/signup';
     });
   }
 

@@ -44,7 +44,7 @@ module.exports = {
       GOOGLE_CLIENT_ID: '136130520317-e1ikbnbntf0crn6qfv0knivlfj9u34c6.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'ohZp49V7oJW3W3mCJh8ivOTA',
       GOOGLE_CALLBACK_URL: 'https://lovely-chicken-10.localtunnel.me/api/v1/auth/google/callback',
-      RELEASE_DATE: '072718',
+      RELEASE_DATE: '081718',
     },
     env_staging: {
       NODE_ENV: "staging",
@@ -70,7 +70,7 @@ module.exports = {
       GOOGLE_CLIENT_ID: '136130520317-e1ikbnbntf0crn6qfv0knivlfj9u34c6.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'ohZp49V7oJW3W3mCJh8ivOTA',
       GOOGLE_CALLBACK_URL: 'https://pollqa.excitem.com/s/api/v1/auth/google/callback',
-      RELEASE_DATE: '072718',
+      RELEASE_DATE: '081718',
     },
     env_prod: {
       NODE_ENV: "prod",
@@ -82,8 +82,8 @@ module.exports = {
       AUTH_API_URL: 'https://auth.excitem.com',
       SERVERLESS_REGION: 'us-east-1',
       AWS_SERVERLESS_STAGE: 'dev',
-      twitterAppKey: '51iEIUQZBiTPb6scVqhRyA',
-      twitterAppSecret: 'vxlvlvjWifA95QMantNZNix6NnT2Y05zJRwEOamRrs',
+      twitterAppKey: '5idwQfaT2ySxOCQOFwXlqNCc9',
+      twitterAppSecret: 'F91SJWyBpu2WyvKDDouHjXB1YwUbiQX0zy4nRWdhpRbKYkGRQp',
       twitterAuthCallback: 'https://poll.excitem.com/confirm?type=twitter',
       DATABASE_URL: 'ballot-prod.chzlhqromgxp.us-east-1.rds.amazonaws.com',
       DATABASE_NAME: 'ballot_staging',
@@ -99,7 +99,7 @@ module.exports = {
       GOOGLE_CLIENT_ID: '156211527401-fv05qccg8dm74b5c7n8eudol633ft4a9.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'cJtzXfrwbCoKxW7YXaii2PCR',
       GOOGLE_CALLBACK_URL: 'https://poll.excitem.com/s/api/v1/auth/google/callback',
-      RELEASE_DATE: '072718',
+      RELEASE_DATE: '081718',
     },
     instances: 1,
     exec_mode: "cluster"

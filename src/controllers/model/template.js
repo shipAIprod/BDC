@@ -21,6 +21,7 @@ const getGeneralTemplateModel = function() {
     assetsLink: process.env.UPLOADS_BASE_PATH,
     activePollLink: '',
     voteLink: '',
+    feedbackLink: '',
     accountName: '',
     templateLinks: JSON.stringify({
         staticContent: process.env.STATIC_BASE_PATH,

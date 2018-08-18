@@ -451,13 +451,16 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   }
 
   function getBackgroundURL() {
+    let backgroundURL = '';
     if(pollInfo && pollInfo.poll_setting &&
        pollInfo.poll_setting.WEBBackgroundURI &&
        pollInfo.poll_setting.WEBBackgroundURI !== 'none') {
-      return links.staticContent + pollInfo.poll_setting.WEBBackgroundURI;
-    } else {
-      return "";
+      backgroundURL = pollInfo.poll_setting.WEBBackgroundURI;
     }
+    if(backgroundURL.indexOf('http') === -1) {
+      backgroundURL = links.staticContent + backgroundURL;
+    }
+    return backgroundURL;
   }
 
   function getCorrectAnswer(type) {

@@ -6,7 +6,10 @@ var View = (function() {
   function backgroundUpdate() {
     var background = Poll.backgroundURI();
     if(!background) return;
-    $('.bg').css({ 'background-image': 'url(' + staticContentLink + background + ')' });
+    if(background.indexOf('http') === -1) {
+      background = staticContentLink + background;
+    }
+    $('.bg').css({ 'background-image': 'url(' + background + ')' });
   }
 
   function init() {

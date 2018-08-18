@@ -1,4 +1,4 @@
-const basePath = `${process.env.API_ROOT}/`;
+const basePath = process.env.API_ROOT;
 
 const urls = {
   facebook: `${basePath}api/v1/auth/facebook`,

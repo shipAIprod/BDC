@@ -121,10 +121,10 @@ var BarChart = (function(hCharts) {
       this.animation = this.defaultAnimation;
     }
     this.containerClass = data.containerClass;
-    this._createChart();
+    this._createChart(data.mediumsEnabled);
   };
 
-  BarChart.prototype._createChart = function() {
+  BarChart.prototype._createChart = function(mediumsEnabled) {
     var self = this;
     if (this.chart) {
       this.clear();
@@ -161,7 +161,12 @@ var BarChart = (function(hCharts) {
           step: 1,
           useHTML: true,
           formatter: function() {
-            return '<span class="badgelabel">Text</span> <span class="badge">' + self.categories[this.value] + '</span>' + this.value;
+            var textingInstruction = '<span class="badgelabel">Text</span> <span class="badge">' + self.categories[this.value] + '</span>';
+            if(mediumsEnabled.sms) {
+              return textingInstruction + this.value;
+            } else {
+              return this.value;
+            }
           }
         },
         categories: Object.keys(this.categories)

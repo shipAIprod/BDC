@@ -41,21 +41,35 @@ function initSignUpPage() {
 
   $('#facebook-btn').on('click', function(e) {
     e.preventDefault();
-    localStorage.setItem('provider', 'facebook');
-    localStorage.setItem('type', 'signup');
+    setAuthorizationParameters('facebook', 'signup', 'web');
     selectedPlanId = getQueryParam('planId');
     selectedPlanId && localStorage.setItem('planId', selectedPlanId);
     location.href = basePath + 'api/v1/auth/facebook';
   });
 
-  $('#google-btn').on('click', function (e) {
+  $('#google-btn').on('click', function(e) {
     e.preventDefault();
-    localStorage.setItem('provider', 'google');
-    localStorage.setItem('type', 'signup');
+    setAuthorizationParameters('google', 'signup', 'web');
     selectedPlanId = getQueryParam('planId');
     selectedPlanId && localStorage.setItem('planId', selectedPlanId);
     location.href = basePath + 'api/v1/auth/google';
   });
+
+  $('.login-button').on('click', function(e) {
+    e.preventDefault();
+    var origin = localStorage.getItem('origin');
+    if (origin && origin === 'ppt') {
+      location.href = basePath + 'api/v1/ppt/authorization';
+    } else {
+      location.href = basePath + 'api/v1/auth/login';
+    }
+  });
+}
+
+function setAuthorizationParameters(provider, type, origin) {
+  localStorage.setItem('provider', provider);
+  localStorage.setItem('type', type);
+  localStorage.setItem('origin', origin);
 }
 
 function checValidity() {

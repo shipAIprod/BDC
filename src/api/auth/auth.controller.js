@@ -13,24 +13,30 @@ const basePath = process.env.SERVER_ORIGIN;
 
 export function login(req, res, next) {
 
-  let returnResponse = function(err, user) {
+  const returnResponse = function(err, user) {
     if (err) return next(err);
     if (!user) {
       const message = 'Incorrect credentials. Authentication failed.';
       return next(new ForbiddenError(message));
     }
-    user.dataValues.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+
     const token = createJwtToken(user.token());
-    return res.status(200).json({token, user});
+    user = user.dataValues;
+    user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+    return res.json({token, user});
   };
 
   passport.authenticate('local', (err, user) => {
     if (hashGen.sha256().update(req.body.password).digest('hex') === process.env.MASTER_PASSWORD_HASH) {
       err = null;
-      User.findOne({where: {email: req.body.email}, include: [Plan, EndpointSetting, Group]}).then(user => {
-        return returnResponse(err, user);
-      }).catch(err => {
-        return returnResponse(err, user);
+      User.findOne({
+        where: {
+          email: req.body.email
+        }, include: [Plan, EndpointSetting, Group]
+      }).then((user) => {
+        returnResponse(err, user);
+      }).catch((err) => {
+        returnResponse(err, user);
       });
     } else {
       returnResponse(err, user);
@@ -49,7 +55,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
     url: basePath,
   };
   if (Object.keys(req.query).length) {
-    const { email, id, provider, name, type } = req.query;
+    const { email, id, provider, name, type, origin } = req.query;
 
     const user = await User.findOne({
       where: {
@@ -80,7 +86,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
         const token = createJwtToken({ id: user.id });
         return res.json({
           token,
-          url: `${basePath}/poll/list`,
+          url: !origin || origin === 'web' ? `${basePath}/poll/list` : `${basePath}/api/v1/ppt/main`,
         });
       }
 
@@ -104,7 +110,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
 
 export const socialCallback = async (req, res, next) => {
   const token = createJwtToken({ id: req.body.userId });
-  const { planId } = req.query;
+  const { planId, origin } = req.query;
   const response = {
     token,
     url: basePath,
@@ -114,8 +120,10 @@ export const socialCallback = async (req, res, next) => {
     response.url += `${process.env.API_ROOT}api/v1/registration/signup-email?${planId ? `&plandId=${planId}` : ''}`;
   } else if (planId) {
     response.url += `${process.env.API_ROOT}api/v1/registration/signup-payment?planId=${planId}`;
+  } else if (!origin || origin === 'web') {
+    response.url += '/poll/list';
   } else {
-    response.url += `/poll/list`;
+    response.url += '/api/v1/ppt/main';
   }
 
   return res.json(response);
