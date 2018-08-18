@@ -13,15 +13,17 @@ const basePath = process.env.SERVER_ORIGIN;
 
 export function login(req, res, next) {
 
-  let returnResponse = function(err, user) {
+  const returnResponse = function(err, user) {
     if (err) return next(err);
     if (!user) {
       const message = 'Incorrect credentials. Authentication failed.';
       return next(new ForbiddenError(message));
     }
-    user.dataValues.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+
     const token = createJwtToken(user.token());
-    return res.status(200).json({token, user});
+    user = user.dataValues;
+    user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+    return res.json({token, user});
   };
 
   passport.authenticate('local', (err, user) => {
