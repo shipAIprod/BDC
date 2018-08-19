@@ -76,15 +76,6 @@ var AddinUI = function () {
         currobj += 1;
       });
     }
-
-    var logo = localStorage.getItem('logo');
-    if(logo) {
-      $('.logo-swift-svg').hide();
-      $('.user-logo').attr('src', logo).show();
-    } else {
-      $('.logo-swift-svg').show();
-      $('.user-logo').hide();
-    }
   }
 
   return {

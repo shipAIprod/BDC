@@ -8,7 +8,7 @@ var SettingsController = function (urls, request) {
   function initialize(id, cb) {
     pollId = id;
     logo = localStorage.getItem('logo');
-    $('#logo').attr('src', logo);
+
     request.get({
       url: urls.pageSettings,
       data: { id: pollId },

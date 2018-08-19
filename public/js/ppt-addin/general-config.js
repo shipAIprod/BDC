@@ -37,9 +37,22 @@ var GeneralConfig = function (SettingsController, QaConfig, PollConfig, Config, 
               timeout: true,
             });
           }
-          $('#logo').attr('src', SettingsController.logo);
+          updateLogoUI();
         });
     });
+  }
+
+  function updateLogoUI() {
+    var logo = SettingsController.logo();
+
+    if(logo) {
+      $('#logo').attr('src', logo);
+      $('.logo-swift-svg').hide();
+      $('.user-logo').attr('src', logo).show();
+    } else {
+      $('.logo-swift-svg').show();
+      $('.user-logo').hide();
+    }
   }
 
   function updateSettings() {
@@ -61,6 +74,7 @@ var GeneralConfig = function (SettingsController, QaConfig, PollConfig, Config, 
   function initialize() {
     initializeActionHandlers();
     updateSettings();
+    updateLogoUI();
   }
 
   return {

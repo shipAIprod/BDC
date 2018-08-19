@@ -9,7 +9,7 @@ const urls = {
   pageSettings: `${basePath}presentation/poll/page/settings`,
   authorizationPage: `${basePath}api/v1/ppt/authorization`,
   mainPage: `${basePath}api/v1/ppt/main`,
-  upload: `${basePath}api/v1/poll/uploadToServer`,
+  upload: `${basePath}api/v1/asset/image/logo`,
   userLogo: `${basePath}presentation/user/logo`,
   resetPoll: `${basePath}api/v1/poll/reset`,
   presentation: `${basePath}presentation/poll`,

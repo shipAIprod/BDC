@@ -13,15 +13,7 @@ var PageHandler = function (SettingsController, Config, AddinUI, GeneralConfig, 
       e.preventDefault();
       previousPage = currentPage;
       currentPage = '#general-config';
-      var configId = localStorage.getItem('userId');
-      SettingsController.init(configId, function () {
-        Config.init();
-        AddinUI.init();
-        PollConfig.init(true);
-        QaConfig.init(true);
-        GeneralConfig.init();
-        showPage(currentPage);
-      });
+      showPage(currentPage);
     });
 
     $('.btn-back').on('click', function(e) {
@@ -32,6 +24,15 @@ var PageHandler = function (SettingsController, Config, AddinUI, GeneralConfig, 
   }
 
   function initialize() {
+    var configId = localStorage.getItem('userId');
+    if(!configId) return;
+    SettingsController.init(configId, function () {
+      Config.init();
+      AddinUI.init();
+      PollConfig.init(true);
+      QaConfig.init(true);
+      GeneralConfig.init();
+    });
     showPage(currentPage);
     initializeActionHandlers();
   }
