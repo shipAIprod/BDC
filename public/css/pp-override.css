@@ -1,0 +1,13 @@
+.template {
+  display: none;
+}
+
+.btn-resetpoll {
+  cursor: pointer;
+}
+
+.user-logo {
+  width: 55px;
+  max-height: 30px;
+  overflow: hidden;
+}
