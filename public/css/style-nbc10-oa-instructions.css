@@ -1,11 +1,11 @@
 @font-face {
   font-family: 'ArtHouse Novinger Bold';
-  src: local('ArtHouse Novinger Bold'), url('/static/webfonts/AH-Novinger-Bold.ttf') format('truetype');
+  src: local('ArtHouse Novinger Bold'), url('../webfonts/AH-Novinger-Bold.ttf') format('truetype');
 }
 
 @font-face {
   font-family: 'ArtHouse Novinger Medium';
-  src: local('ArtHouse Novinger Medium'), url('/static/webfonts/AH-Novinger-Medium.ttf') format('truetype');
+  src: local('ArtHouse Novinger Medium'), url('../webfonts/AH-Novinger-Medium.ttf') format('truetype');
 }
 
 body {

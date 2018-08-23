@@ -1,6 +1,6 @@
 @font-face {
   font-family: 'ArtHouse Novinger Bold';
-  src: local('ArtHouse Novinger Bold'), url('/static/webfonts/AH-Novinger-Bold.ttf') format('truetype');
+  src: local('ArtHouse Novinger Bold'), url('../webfonts/AH-Novinger-Bold.ttf') format('truetype');
 }
 
 body {
