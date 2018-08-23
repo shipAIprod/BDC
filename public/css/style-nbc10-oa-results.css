@@ -1,0 +1,62 @@
+@font-face {
+  font-family: 'ArtHouse Novinger Bold';
+  src: local('ArtHouse Novinger Bold'), url('/static/webfonts/AH-Novinger-Bold.ttf') format('truetype');
+}
+
+body {
+  margin: 0;
+  background: #000;
+  overflow: hidden;
+  margin: 0;
+}
+
+img.bg-image {
+  width: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+#qText {
+  text-shadow: 5px 5px 1px #000;
+  moz-text-shadow: 5px 5px 1px #000;
+  -webkit-text-shadow: 5px 5px 1px #000;
+  text-transform: uppercase;
+  font: 65px 'ArtHouse Novinger Bold', 'Lucida Grande', 'Lucida Sans Unicode', Verdana, Arial, Helvetica, sans-serif;
+  color: white;
+  text-align: left;
+}
+
+.h2lbl {
+  text-transform: uppercase;
+  font: 42px 'ArtHouse Novinger Bold', 'Lucida Grande', 'Lucida Sans Unicode', Verdana, Arial, Helvetica, sans-serif;
+  color: #fbff84;
+  text-align: left;
+  width: 100%;
+  padding-left: 38px;
+  padding-bottom: 0px;
+  padding-top: 2px;
+  text-shadow: 5px 5px 1px #000;
+  moz-text-shadow: 5px 5px 1px #000;
+  -webkit-text-shadow: 5px 5px 1px #000;
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+
+.lblbar {
+  background: url('../img/philly_2_bar.png') repeat-x;
+  height: 58px;
+  float: left;
+  text-shadow: 5px 5px 1px #000;
+  moz-text-shadow: 5px 5px 1px #000;
+  -webkit-text-shadow: 5px 5px 1px #000;
+  margin-top: 13px;
+}
+
+.bar_cont {
+  background: url('../img/philly_2_holder.png') no-repeat;
+  width: 100%;
+  height: 90px;
+  padding-left: 15px;
+  margin-left: 40px;
+}
