@@ -1,19 +1,24 @@
-var SettingsController = function (urls, request) {
+var SettingsController = function(urls, request) {
   'use strict';
 
   var settings = {};
-  var pollId = '';
+  var settingsId = '';
+  var settingsFor = 'poll';
   var logo = '';
 
-  function initialize(id, cb) {
-    pollId = id;
+  function initialize({ id, idType }, cb) {
+    settingsId = id;
+    settingsFor = idType;
     logo = localStorage.getItem('logo');
 
     request.get({
       url: urls.pageSettings,
-      data: { id: pollId },
+      data: {
+        id: settingsId,
+        idType: settingsFor
+      },
       contentType: 'application/json',
-    }, function (err, data) {
+    }, function(err, data) {
       settings = !err && data ? JSON.parse(data) : {};
       cb();
     });
@@ -30,10 +35,12 @@ var SettingsController = function (urls, request) {
   function setSetting(key, value) {
     settings[key] = value;
     request.post({
-      url: urls.pageSettings + '?id=' + pollId,
-      data: JSON.stringify({ settings: settings }),
+      url: urls.pageSettings + '?id=' + settingsId + '&idType=' + settingsFor,
+      data: JSON.stringify({
+        settings: settings
+      }),
       contentType: 'application/json',
-    }, function (err, data) {
+    }, function(err, data) {
       if (err) {
         delete settings[key];
       }
@@ -46,10 +53,10 @@ var SettingsController = function (urls, request) {
     request.upload(
       urls.upload,
       form,
-      function (progress) {
+      function(progress) {
         progressCb(progress);
       },
-      function (err, response) {
+      function(err, response) {
         logo = urls.assetsLink + response.uploadedFile;
         localStorage.setItem('logo', logo);
         request.put({

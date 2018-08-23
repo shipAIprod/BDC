@@ -11,3 +11,7 @@
   max-height: 30px;
   overflow: hidden;
 }
+
+.pluginui {
+  overflow: scroll !important;
+}

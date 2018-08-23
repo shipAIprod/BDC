@@ -37,7 +37,12 @@ export const getPresentationPageSettings = (req, res) => {
   if(!req.pollId) {
     return res.status(400).end();
   }
-  settings.get(req.pollId, (err, data) => {
+  const idType = req.query.idType || 'poll';
+
+  settings.get({
+    id: req.pollId,
+    idType,
+  }, (err, data) => {
     if(err) {
       return res.status(400).end();
     }
@@ -49,8 +54,13 @@ export const updatePresentationPageSettings = (req, res) => {
   if(!req.body.settings || !req.pollId) {
     return res.status(400).end();
   }
+  const idType = req.query.idType || 'poll';
 
-  settings.save(req.pollId, req.body.settings);
+  settings.save({
+    id: req.pollId,
+    idType,
+    settings: req.body.settings,
+  });
   res.status(200).end();
 };
 

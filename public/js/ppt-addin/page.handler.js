@@ -1,4 +1,4 @@
-var PageHandler = function (SettingsController, Config, AddinUI, GeneralConfig, PollConfig, QaConfig) {
+var PageHandler = function (SettingsController, Config, AddinUI, GeneralConfig, PollConfig, QAConfig, WCConfig) {
 
   var currentPage = '#polls';
   var previousPage = '#polls';
@@ -26,11 +26,15 @@ var PageHandler = function (SettingsController, Config, AddinUI, GeneralConfig, 
   function initialize() {
     var configId = localStorage.getItem('userId');
     if(!configId) return;
-    SettingsController.init(configId, function () {
+    SettingsController.init({
+      id: configId,
+      idType: 'user'
+    }, function () {
       Config.init();
       AddinUI.init();
       PollConfig.init(true);
-      QaConfig.init(true);
+      QAConfig.init(true);
+      WCConfig.init(true);
       GeneralConfig.init();
     });
     showPage(currentPage);
@@ -41,4 +45,4 @@ var PageHandler = function (SettingsController, Config, AddinUI, GeneralConfig, 
     init: initialize,
     show: showPage,
   };
-}(SettingsController, Config, AddinUI, GeneralConfig, PollConfig, QaConfig);
+}(SettingsController, Config, AddinUI, GeneralConfig, PollConfig, QAConfig, WCConfig);

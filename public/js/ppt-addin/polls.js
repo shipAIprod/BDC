@@ -1,4 +1,4 @@
-var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, PollConfig, QaConfig, UiNotification) {
+var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, PollConfig, QAConfig, WCConfig, UiNotification) {
   'use strict';
 
   var polls = [];
@@ -54,13 +54,20 @@ var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, P
       AddinUI.init();
       Config.init();
       if (type === 'poll') {
-        SettingsController.init(currentPollId, function() {
+        SettingsController.init({
+          id: currentPollId,
+          idType: 'poll'
+        }, function() {
           PollConfig.init();
           PageHandler.show('#poll-config');
         });
       } else {
-        SettingsController.init(currentPollId, function() {
-          QaConfig.init();
+        SettingsController.init({
+          id: currentPollId,
+          idType: 'poll'
+        }, function() {
+          QAConfig.init();
+          WCConfig.init();
           PageHandler.show('#qa-config');
         });
       }
@@ -68,7 +75,17 @@ var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, P
   }
 
   function renderPolls(err, data) {
-    if (err || !data || !data.length) return;
+    if (err || !data || !data.length) {
+      return UiNotification.new('Unable to refresh polls', {
+        type: 'error',
+        timeout: true,
+      });
+    } else {
+      UiNotification.new('Refreshing polls..', {
+        type: 'success',
+        timeout: 'short',
+      });
+    }
     polls = data;
     $(containerClass).empty();
     polls.forEach(renderPoll);
@@ -143,10 +160,6 @@ var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, P
       e.preventDefault();
       getPolls(renderPolls);
       getNumPolls(renderPagination);
-      UiNotification.new('Polls were reloaded', {
-        type: 'success',
-        timeout: true,
-      });
     });
 
     $('.previous-page').on('click', function(e) {
@@ -209,4 +222,4 @@ var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, P
   return {
     init: initialize,
   };
-}(Config, SecureRequest, PageHandler, SettingsController, AddinUI, PollConfig, QaConfig, UiNotification);
+}(Config, SecureRequest, PageHandler, SettingsController, AddinUI, PollConfig, QAConfig, WCConfig, UiNotification);

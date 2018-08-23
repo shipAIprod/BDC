@@ -1,63 +1,54 @@
-var PollConfig = function (SettingsController, Config) {
+var PollConfig = function(SettingsController, Config) {
   'use strict';
 
   var isGeneral = false;
   var pollId = localStorage.getItem('currentPollId');
-  var optionPoll = 'optionPoll';
+  var optionedPoll = 'optionedPoll';
 
   function initializeActionHandlers() {
-    $('.btn-add').on('click', function (e) {
-      e.preventDefault();
-      location.href = urls.presentation + '?id=' + pollId;
-    });
-
-    $('input[name=check-dark]').on('click', function (e) {
-      SettingsController.set('darkMode', e.target.checked);
-    });
-
-    $('input[name=check-instructions]').on('click', function (e) {
+    $('input[name=check-instructions]').on('click', function(e) {
       SettingsController.set('showInstructions', e.target.checked);
     });
 
-    $('.btn-linechart').on('click', function (e) {
+    $('.btn-linechart').on('click', function(e) {
       e.preventDefault();
       SettingsController.set('chartType', 'bar');
     });
 
-    $('.btn-columnchart').on('click', function (e) {
+    $('.btn-columnchart').on('click', function(e) {
       e.preventDefault();
       SettingsController.set('chartType', 'column');
     });
 
-    $('.btn-piechart').on('click', function (e) {
+    $('.btn-piechart').on('click', function(e) {
       e.preventDefault();
       SettingsController.set('chartType', 'pie');
     });
 
-    $('.btn-mcolortheme').on('click', function (e) {
+    $('.btn-mcolortheme').on('click', function(e) {
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentTab() === optionPoll)) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === optionedPoll)) {
         SettingsController.set('chartColor', 'default');
       }
     });
 
-    $('.btn-bluetheme').on('click', function (e) {
+    $('.btn-bluetheme').on('click', function(e) {
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentTab() === optionPoll)) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === optionedPoll)) {
         SettingsController.set('chartColor', 'blue');
       }
     });
 
-    $('.btn-goldtheme').on('click', function (e) {
+    $('.btn-goldtheme').on('click', function(e) {
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentTab() === optionPoll)) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === optionedPoll)) {
         SettingsController.set('chartColor', 'gold');
       }
     });
 
-    $('.btn-bwtheme').on('click', function (e) {
+    $('.btn-bwtheme').on('click', function(e) {
       e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentTab() === optionPoll)) {
+      if (!isGeneral || (isGeneral && Config.currentTab() === optionedPoll)) {
         SettingsController.set('chartColor', 'bw');
       }
     });
@@ -67,7 +58,7 @@ var PollConfig = function (SettingsController, Config) {
     var darkMode = SettingsController.get('darkMode');
     var showInstructions = SettingsController.get('showInstructions');
 
-    $('.fs-checkbox-toggle').each(function (index) {
+    $('.fs-checkbox-toggle').each(function(index) {
       if ($(this).find('input[name=check-dark]').length && darkMode !== null) {
         darkMode ? $(this).addClass('fs-checkbox-checked') : $(this).removeClass('fs-checkbox-checked');
       } else if ($(this).find('input[name=check-instructions]').length && showInstructions !== null) {
@@ -90,7 +81,7 @@ var PollConfig = function (SettingsController, Config) {
         break;
     }
 
-    if (!isGeneral || Config.currentTab() === optionPoll) {
+    if (!isGeneral || Config.currentTab() === optionedPoll) {
       $('.list-colordots a').removeClass('active');
 
       switch (SettingsController.get('chartColor')) {

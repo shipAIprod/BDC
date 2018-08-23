@@ -1,113 +1,91 @@
 <div class="polls template-page hide" id="general-config">
-
-    <!-- Header -->
-    <div class="polls__head polls__head--compact">
-      <div class="header">
-        <div class="header__msg">
-          <a href="#" class="btn-back">
+  <!-- Header -->
+  <div class="polls__head polls__head--compact">
+    <div class="header">
+      <div class="header__msg">
+        <a href="#" class="btn-back">
             <i class="exicon-arrow"></i>Back</a>
-          <p>Configure the default look and feel of your polls</p>
-        </div>
+        <p>Configure the default look and feel of your polls</p>
       </div>
     </div>
-
-    <!-- Polls Config -->
-    <div class="polls__config">
-
-      <div class="config">
-
-        <div class="config__opts">
-
-          <form class="form">
-
-            <ul class="list-unstyled list-opts list-opts--center">
-              <li>
-
-                <p class="list-opts__label">General Settings</p>
-
-                <div class="list-opts__switch">
-                  <label for="check-dark">
-                    <input type="checkbox" class="switch switch--theme" name="check-dark" /> Dark Mode
-                  </label>
-                </div>
-
-                <div class="list-opts__switch">
-                  <label for="check-autostart">
-                    <input type="checkbox" class="switch switch--instructions" name="check-autostart" checked /> Auto start on slide
-                  </label>
-                </div>
-
-              </li>
-
-              <li>
-
-                <p class="list-opts__label">Upload logo</p>
-
-                <div class="upload-logo">
-
-                  <!-- Upload logo widget -->
-                  <div class="logobox">
-                    <div class="logobox-logo">
-                      <img src="static/img/logo-swift.png" alt="Logo" id="logo" />
-                    </div>
-                    <div class="logobox-action">
-                      <input type="file" name=" " class="logo-upload" />
-                      <p>Upload your logo
-                        <i class="exicon-upload"></i>
-                      </p>
-                    </div>
-                  </div>
-                  <div class="progress">
-                    <div class="progress-bar progress-bar-success" role="progressbar">
-                      <span class="sr-only">40% Complete (success)</span>
-                    </div>
-                  </div>
-                  <!-- End Upload logo widget -->
-
-                </div>
-
-              </li>
-
-            </ul>
-
-          </form>
-
-        </div>
-
-        <div class="config__opts">
-
-          <form class="form">
-
-            <!-- Nav tabs -->
-            <ul class="nav nav-tabs nav-tabs--simple nav-tabs--settings" role="tablist">
-              <li role="presentation" class="active">
-                <a href="#poll" aria-controls="poll" role="tab" data-toggle="tab" class="poll-tab">Poll</a>
-              </li>
-              <li role="presentation">
-                <a href="#other" aria-controls="other" role="tab" data-toggle="tab" class="other-tab">Open Ended & Word Cloud</a>
-              </li>
-            </ul>
-
-            <!-- Tab panes -->
-            <div class="tab-content">
-
-              <!-- Tab 1: Poll -->
-              <div role="tabpanel" class="tab-pane active" id="poll">
-                <%- include('../components/poll-config') %>
-              </div>
-
-              <!-- Tab 2: Other -->
-              <div role="tabpanel" class="tab-pane" id="other">
-                <%- include('../components/qa-config') %>
-              </div>
-            </div>
-
-          </form>
-
-        </div>
-      </div>
-    </div>
-
-    <%- include('../components/footer') %>
-
   </div>
+  <!-- Polls Config -->
+  <div class="polls__config">
+    <div class="config">
+      <div class="config__opts">
+        <form class="form">
+          <ul class="list-unstyled list-opts list-opts--center">
+            <li>
+              <p class="list-opts__label">General Settings</p>
+              <div class="list-opts__switch">
+                <label for="check-dark">
+                  <input type="checkbox" class="switch switch--theme" name="check-dark" /> Dark Mode
+                </label>
+              </div>
+              <div class="list-opts__switch">
+                <label for="check-autostart">
+                  <input type="checkbox" class="switch switch--instructions" name="check-autostart" checked /> Auto start on slide
+                </label>
+              </div>
+            </li>
+            <li>
+              <p class="list-opts__label">Upload logo</p>
+              <div class="upload-logo">
+                <!-- Upload logo widget -->
+                <div class="logobox">
+                  <div class="logobox-logo">
+                    <img src="static/img/logo-swift.png" alt="Logo" id="logo" />
+                  </div>
+                  <div class="logobox-action">
+                    <input type="file" name=" " class="logo-upload" />
+                    <p>Upload your logo
+                      <i class="exicon-upload"></i>
+                    </p>
+                  </div>
+                </div>
+                <div class="progress">
+                  <div class="progress-bar progress-bar-success" role="progressbar">
+                    <span class="sr-only">0% Complete (success)</span>
+                  </div>
+                </div>
+                <!-- End Upload logo widget -->
+              </div>
+            </li>
+          </ul>
+        </form>
+      </div>
+      <div class="config__opts">
+        <form class="form">
+          <!-- Nav tabs -->
+          <ul class="nav nav-tabs nav-tabs--simple nav-tabs--settings" role="tablist">
+            <li role="presentation" class="active">
+              <a href="#poll" aria-controls="poll" role="tab" data-toggle="tab" class="poll-tab">Poll</a>
+            </li>
+            <li role="presentation">
+              <a href="#openended" aria-controls="openended" role="tab" data-toggle="tab" class="open-ended-tab">Open Ended</a>
+            </li>
+            <li role="presentation">
+              <a href="#wordcloud" aria-controls="wordcloud" role="tab" data-toggle="tab" class="word-cloud-tab">Word Cloud</a>
+            </li>
+          </ul>
+          <!-- Tab panes -->
+          <div class="tab-content">
+            <!-- Tab 1: Poll -->
+            <div role="tabpanel" class="tab-pane active" id="poll">
+              <%- include('../components/poll-config') %>
+            </div>
+            <!-- Tab 2: Open Ended -->
+            <div role="tabpanel" class="tab-pane" id="openended">
+              <%- include('../components/qa-config') %>
+            </div>
+            <!-- Tab 3: Word Cloud -->
+            <div role="tabpanel" class="tab-pane" id="wordcloud">
+              <%- include('../components/wc-config') %>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <%- include('../components/footer') %>
+</div>
