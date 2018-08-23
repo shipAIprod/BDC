@@ -55,7 +55,7 @@ img.bg-image {
   text-align: left;
   width: 100%;
   padding-left: 38px;
-  background: url('/static/img/philly_2_divider.png') no-repeat bottom left;
+  background: url('../img/philly_2_divider.png') no-repeat bottom left;
   padding-bottom: 20px;
   text-shadow: 5px 5px 1px #000;
   moz-text-shadow: 5px 5px 1px #000;
