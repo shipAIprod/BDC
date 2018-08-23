@@ -1,0 +1,66 @@
+<!DOCTYPE HTML>
+<html class="zoom">
+
+<head>
+  <%- include('static/head'); %>
+  <link rel="stylesheet" href="static/css/style-nbc10-oa-results.css">
+</head>
+
+<body class="update-results">
+  <img id="bg" src="static/img/HSB_2018_Toyota.jpg" alt="" style="height:1080px; width:1920px; position:absolute;z-index:-2;" />
+  <div id="frameParent" style="height:607px;display:inline-block;position:absolute; width:1145px; margin-top:280px; margin-left: 386px;">
+    <div id="frame" style="position:relative;margin:0 auto;height:100%;">
+      <div class="report_box" id="status" style="margin-left:55px;margin-right:46px;height:414px;width:836px;">
+        <div id="chartdiv" align="center" class="poll-options"></div>
+      </div>
+    </div>
+  </div>
+  <script type="text/javascript">
+  setTimeout(function() {
+    fitText();
+  }, 2500);
+
+  function fitText() {
+    var container_h = $('#frameParent').height();
+    var content_h = $('#chartdiv').height();
+
+    if ((content_h) > container_h) {
+      $('.h2lbl').css('font-size', (parseInt($('.h2lbl').css('font-size')) - 1) + 'px');
+      $('.h2lbl span').css('font-size', parseInt($('.h2lbl').css('font-size')) + 'px');
+
+      fitText();
+    } else {
+      centerText();
+    }
+  }
+
+  function centerText() {
+    var container_h = parseInt($('#frameParent').height());
+    var content_h = parseInt($('#chartdiv').height());
+    var diff = container_h - content_h - 15;
+
+    if (diff < 0) {
+      diff = 0;
+    } else {
+      diff = diff / 2;
+    }
+
+    $('#frame').css("margin-top", parseInt(diff) + 'px');
+  }
+
+  </script>
+  <div class="templates">
+    <div class="poll-item">
+      <h2 class="h2lbl"><span class="option-text"></span> <span style="font-size:bold;font-size:60px;" class="option-percentage"></span></h2>
+      <div class="bar_cont">
+        <div class="lblbar option-result-bar"></div>
+      </div>
+    </div>
+  </div>
+  <%- include('on-air/common'); %>
+    <script type="text/javascript">
+    <%- include('on-air/controller/general'); %>
+    </script>
+</body>
+
+</html>

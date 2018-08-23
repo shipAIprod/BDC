@@ -76,11 +76,11 @@ function putPollContent() {
       numOptions = pollOptions.length;
 
   for (var i = 0; i < numOptions; ++i) {
-    putOption(pollOptions[i], i + 1);
+    putOption(pollOptions[i], i + 1, (i + 1) === numOptions);
   }
 }
 
-function putOption(optionData, index) {
+function putOption(optionData, index, isLast) {
   var $row = {},
     update = false;
   if (!$('.poll-item[data-option="' + optionData.id + '"]').length) {
@@ -98,6 +98,10 @@ function putOption(optionData, index) {
   // Option Image
   if (typeof optionData.optionImage === 'string') {
     $row.find('.option-image').attr('src', assetsLink + optionData.optionImage);
+  }
+
+  if(isLast) {
+    $row.addClass('lastchoice');
   }
 
   if (!update) {
