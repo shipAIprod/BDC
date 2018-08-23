@@ -1,0 +1,54 @@
+<!DOCTYPE HTML>
+<html class="zoom">
+
+<head>
+  <%- include('static/head'); %>
+  <link rel="stylesheet" href="static/css/style-nbc10-oa-instructions.css">
+</head>
+
+<body class="">
+  <img id="bg" src="static/img/HSB_2018_Toyota.jpg" alt="" style="height:1080px; width:1920px; position:absolute;z-index:-2;" />
+  <div id="frameParent" style="height:659px;display:inline-block;position:absolute; width:1145px; margin-top:231px; margin-left: 386px;">
+    <div id="frame" style="position:relative;margin:0 auto;height:100%;">
+      <div id="content" style="padding:0px 43.33px 0px 54px;" id="Question">
+        <div id="ins_container">
+          <h2 class="h2ins">VOTE BY TEXTING OR CALLING<br>
+                        <div class="phone_number_main">610-624-4111</div></h2> </div>
+        <div id="choices_container">
+          <div id="choices" class="poll-options">
+          </div>
+        </div>
+        <!-- end of choices container -->
+      </div>
+    </div>
+  </div>
+  <script type="text/javascript">
+  setTimeout(function() {
+    fitChoices();
+  }, 2500);
+
+
+  function fitChoices() {
+    var container_h = $('#choices_container').height(),
+      choice_h = $('#choices').height();
+    while (choice_h > container_h) {
+      $('.h2lbl').css('font-size', (parseInt($('.h2lbl').css('font-size')) - 1) + 'px');
+      $('.h2lbl').css('line-height', (parseInt($('.h2lbl').css('line-height')) - 1) + 'px');
+      container_h = $('#choices_container').height();
+      choice_h = $('#choices').height();
+    }
+  }
+
+  </script>
+  <div class="templates">
+    <div class="poll-item">
+      <h2 class="h2lbl"> <span style="color:#fbff84;font-size:23px;line-height:23px;">Text “<span class="option-index"></span>”</span> <br> <span class="option-text"></span></h2>
+    </div>
+  </div>
+  <%- include('on-air/common'); %>
+    <script type="text/javascript">
+    <%- include('on-air/controller/general'); %>
+    </script>
+</body>
+
+</html>
