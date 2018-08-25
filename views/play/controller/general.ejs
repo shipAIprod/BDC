@@ -1,4 +1,5 @@
 var initAnim = false,
+    isEmbedded = getParameterByName('e'),
     twoOptions = $('body').hasClass('two-options'),
     hasOptionDivider = $('.voting-options .option-divider').length > 0,
     showUserVote = $('body').hasClass('user-vote'),
@@ -20,6 +21,9 @@ var initAnim = false,
 $(document).ready(function() {
   View.init();
   gamification && gamification.init();
+  if(isEmbedded) {
+    $('body').addClass('embedmode');
+  }
   View.checkStoryLinkSupport($('.templates .story-link').length);
   preloader();
 

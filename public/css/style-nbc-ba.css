@@ -375,6 +375,7 @@ button:focus {
 .question {
   flex: 0 0 auto;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
@@ -383,11 +384,18 @@ button:focus {
   transform: translateY(-5vw) scale(1.1);
   opacity: 0;
   padding: 35px 25px;
+  padding-top: 15px;
 }
 
 .question-head {
   font-size: 1.9em;
   line-height: 1em;
+}
+
+.main-logo {
+  width: 160px;
+  height: auto;
+  margin-bottom: 15px;
 }
 
 
@@ -1011,6 +1019,14 @@ button:focus {
   padding-left: 58px;
 }
 
+.list-resultbars li:first-child {
+  margin-top: 0;
+}
+
+.list-resultbars li:last-child {
+  margin-bottom: 0;
+}
+
 .list-resultbars-noimg li {
   padding-left: 0;
 }
@@ -1121,6 +1137,7 @@ button:focus {
   display: inline-block;
   margin-top: 5px;
   position: relative;
+  overflow: hidden;
 }
 
 .bar {
@@ -1162,6 +1179,25 @@ button:focus {
 .list-resultbars-noimg .result-item .perc {
   font-size: 1.8em;
 }
+
+
+.embedmode .poll {
+  position: static;
+}
+
+.embedmode .main-content {
+  position: static;
+}
+
+.embedmode.show-results .main-content {
+  margin-left: -100%;
+}
+
+.embedmode .overlay .body {
+  align-items: flex-start;
+}
+
+
 
 @font-face {
   font-family: 'icomoon';
@@ -1436,6 +1472,10 @@ button:focus {
     max-width: inherit;
   }
 
+  .main-logo {
+    width: 200px;
+  }
+
   .question p {
     max-width: 500px;
   }
@@ -1502,7 +1542,7 @@ button:focus {
   }
   .results {
     max-width: 720px;
-    padding: 0;
+    padding: 15px 35px;
   }
 
   .footer-logo img {
@@ -1535,6 +1575,5 @@ button:focus {
     max-width: 720px;
   }
 }
-
 
 @media screen and (min-width: 845px) {}
