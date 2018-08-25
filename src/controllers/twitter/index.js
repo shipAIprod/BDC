@@ -64,9 +64,22 @@ function uploadImage(image, token, secret, callback) {
   });
 }
 
+function tweets(token, secret, cb) {
+  client.getTimeline("user_timeline", {
+      screen_name: "TExcitem"
+    },
+    token,
+    secret,
+    (err, data) => {
+      cb(err, data);
+    }
+  );
+}
+
 export default {
   postTweet,
   getTweetContent,
   updateTweetNumber,
-  uploadImage
-}
+  uploadImage,
+  tweets,
+};

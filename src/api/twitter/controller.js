@@ -50,11 +50,11 @@ function getCredentials(req, res, next) {
           if (data) {
             next();
           } else {
-            return res.errorHandler('Not authorized to post a tweet', 'TW');
+            return res.errorHandler('Not authorized with Twitter', 'TW');
           }
         });
       } else {
-        return res.errorHandler('Not authorized to post a tweet', 'TW');
+        return res.errorHandler('Not authorized with Twitter', 'TW');
       }
     });
 }
@@ -64,7 +64,7 @@ function checkTokens(req, res, next) {
     accessTokenSecret = req.mediumToken && req.mediumToken.secret;
 
   if (!accessToken || !accessTokenSecret) {
-    return res.errorHandler('Not authorized to post a tweet', 'TW');
+    return res.errorHandler('Not authorized with Twitter', 'TW');
   }
   req.accessToken = accessToken;
   req.accessTokenSecret = accessTokenSecret;
@@ -125,8 +125,18 @@ function prepareData(req, res, next) {
   next();
 }
 
+function getTweets(req, res) {
+  Controller.tweets(req.accessToken, req.accessTokenSecret, (err, data) => {
+    console.log('tweets', err, data);
+  });
+  res.successHandler(200);
+}
+
 export default {
   prepareData,
+  tweets() {
+    return [prepareData, getCredentials, checkTokens, getTweets];
+  },
   tweet() {
     return [getTweetContent, getCredentials, checkTokens, uploadMedia, postTweet, updateTweetNumber];
   }
