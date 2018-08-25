@@ -114,7 +114,7 @@ function updateTweetNumber(req, res) {
 }
 
 function prepareData(req, res, next) {
-  req.userId = req.user.id;
+  req.userId = 1; // Hack
   res.errorHandler = (error, source) => {
     res.status(400).json({ error, source });
   };
