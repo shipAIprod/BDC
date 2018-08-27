@@ -2,6 +2,7 @@ var shouldGetResults = $('body').hasClass('update-results'),
     showCorrectAnswer = $('body').hasClass('correct-answer'),
     hasTwoOptions = $('body').hasClass('two-options'),
     noOptions = $('body').hasClass('no-options'),
+    twoOptionSpecial = $('body').hasClass('two-option-sp'),
     initAnim = true;
 
 $(document).ready(function() {
@@ -35,10 +36,12 @@ function putPollContent() {
   var pollOptions = Poll.getOptions(),
       numOptions = hasTwoOptions ? 2 : pollOptions.length;
 
-  if(numOptions === 2) {
-    $('.contentbar').addClass('contentbar-two');
-  } else {
-    $('.contentbar').removeClass('contentbar-two');
+  if(twoOptionSpecial) {
+    if(numOptions === 2) {
+      $('.contentbar').addClass('contentbar-two');
+    } else {
+      $('.contentbar').removeClass('contentbar-two');
+    }
   }
 
   for (var i = 0; i < numOptions; ++i) {

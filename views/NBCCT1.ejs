@@ -1,0 +1,129 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head'); %>
+  <link rel="stylesheet" href="static/css/style-ct.css?v=3">
+</head>
+
+<body class="multiple multiple-altfont <%- embedClass %>">
+  <!-- Preloader -->
+  <div class="preloader">
+    <div class="circle">
+      <canvas class="line" width="560" height="560"></canvas>
+      <div class="head">
+        <p class="show">POLL</p>
+        <h2></h2>
+        <div class="loadmsg">
+          <p class="percent"><span>0</span>%</p>
+          <p class="loading">LOADING</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- End Preloader -->
+  <!-- Poll -->
+  <section class="poll poll--multiple">
+    <!-- Bg image -->
+    <div class="bg" style="background-image: url(static/img/ctlive-bg-voting.jpg)"></div>
+    <!-- Main Content -->
+    <section class="main-content">
+      <div class="play-user-name">
+        <p></p>
+      </div>
+      <!-- Header -->
+      <div class="header">
+        <div class="question">
+          <p></p>
+        </div>
+      </div>
+      <!-- End Header -->
+      <!-- Content -->
+      <div class="content">
+        <!-- Voting Box -->
+        <form class="vote" data-method="POST" enctype="multipart/form-data">
+          <div class="vote-box">
+            <ul class="list-votes list-votes-alt list-unstyled voting-options">
+            </ul>
+          </div>
+        </form>
+        <!-- End Voting Box -->
+      </div>
+      <!-- End Content -->
+      <!-- Footer -->
+      <footer class="footer" data-iframe-height="1">
+        <!--<div class="social">
+            <ul class="list-inline list-soc">
+                <li><a href="#"><i class="icon-facebook"></i></a></li>
+                <li><a href="#"><i class="icon-twitter"></i></a></li>
+            </ul>
+        </div>-->
+        <img class="logo" src="">
+      </footer>
+      <!-- End Footer -->
+    </section>
+    <!-- End Main Content -->
+    <!-- Chart Overlay -->
+    <div class="overlay overlay-noheadline overlay-chart results-section">
+      <div class="play-user-name">
+        <p></p>
+      </div>
+      <div class="head">
+        <a href="#" class="btn btn-back"><i class="icon-arrow"></i>BACK</a>
+      </div>
+      <div class="body">
+        <div class="chart-results">
+          <ul class="list-unstyled list-resultbars list-resultbars-alt3 result-options">
+          </ul>
+        </div>
+      </div>
+      <div class="overlay-footer">
+        <div class="overlay-footer-link">
+          <!--
+          <a href="#" class="overlay-link">Click here to learn more about this subject</a>
+          -->
+        </div>
+        <div class="overlay-footer-soc">
+          <!--
+          <div class="social">
+            <ul class="list-inline list-soc">
+              <li><p>Share:</p></li>
+              <li><a href="#"><i class="icon-facebook"></i></a></li>
+              <li><a href="#"><i class="icon-twitter"></i></a></li>
+            </ul>
+          </div>
+          -->
+        </div>
+      </div>
+    </div>
+    <!-- End Chart Overlay -->
+  </section>
+  <!-- End Poll -->
+  <div class="templates">
+    <ul>
+      <li class="poll-item">
+        <a href="#"></a>
+        <input type="hidden" class="label">
+      </li>
+      <li class="result-item">
+        <p class="name"></p>
+        <div class="barbg">
+          <div class="bar" data-perc="0">
+            <p class="perc">0%</p>
+          </div>
+        </div>
+      </li>
+    </ul>
+    <%- include('play/static/storyLink'); %>
+  </div>
+  <%- include('play/common'); %>
+    <script type="text/javascript">
+      $(document).ready(function() {
+        if (logo) {
+          $('.footer .logo').attr('src', logo);
+        }
+      });
+    </script>
+</body>
+
+</html>
