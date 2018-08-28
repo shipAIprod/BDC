@@ -3,6 +3,7 @@ import controller from '../../controllers/responseLimit';
 import User from '../../api/users/user.model';
 import Group from '../../models/group';
 import Plan from '../../models/plan';
+import EndpointSetting from '../../models/endpoint_setting';
 import UserSettings from '../../models/user_settings';
 import UserTemplate from '../../models/user_template';
 import PlanLimits from '../../models/plan_limit';
@@ -35,6 +36,7 @@ export const findUserByEmail = (email, callback) => {
     include: [
       Plan,
       Group,
+      EndpointSetting,
     ],
   })
     .then((user) => {

@@ -154,7 +154,7 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
 
   function showInstructions(init) {
     init && $('.' + chartTypes.instructions.buttonClass).prop('checked', true).checkbox('update');
-    $('.presentationchart, .pielegend, .column-votes').hide();
+    $('.presentationchart:not(.chart-container), .pielegend, .column-votes').hide();
     removeColorTab();
     chartTypes.instructions.handle.create({
       options: PollS.options(),
@@ -196,7 +196,8 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
       results: results,
       containerClass: activeChart.containerClass,
       colorScheme: color,
-      animate: PollS.mode()
+      animate: PollS.mode(),
+      mediumsEnabled: PollS.mediumState()
     });
     adjustChartHeight(options.length);
   }
@@ -211,7 +212,7 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
   }
 
   function switchToActiveChart() {
-    $('.presentationchart, .pielegend, .column-votes').hide();
+    $('.presentationchart:not(.chart-container), .pielegend, .column-votes').hide();
     $('.' + chartTypes.instructions.buttonClass).prop('checked', false).checkbox('update');
     $('.chart-theme-tab').show();
     $('.list-colordots').show();

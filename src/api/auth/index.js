@@ -32,8 +32,9 @@ router.get('/social',
   registrationController.giveInitialPlan,
   resourceLimitController.insertInitialPlanResponseLimit,
   registrationController.insertUserSettings,
+  registrationController.insertEndpointSettings,
   registrationController.addDefaultView,
-  controller.socialCallback,
+  controller.socialCallback
 );
 
 router.get('/:provider/callback',

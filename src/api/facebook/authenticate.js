@@ -29,7 +29,7 @@ const getState = (req, res) => {
 function getNewToken(media_token, res) {
   const tmpToken = randtoken.generate(16);
   let url = `https://www.facebook.com/dialog/oauth?client_id=${process.env.FACEBOOK_CLIENT_ID}&state=${tmpToken}`;
-  url += '&scope=publish_pages,manage_pages,publish_actions';
+  url += '&scope=publish_pages,manage_pages';
   media_token.updateAttributes({
     secret: tmpToken,
   }).then((resp) => {
@@ -42,7 +42,7 @@ function getNewToken(media_token, res) {
 
 function checkPermissions(token, callback) {
   const permissionUrl = `https://graph.facebook.com/v2.9/me/permissions?access_token=${token}`;
-  const permissions = ['public_profile', 'publish_actions', 'publish_pages', 'manage_pages'];
+  const permissions = ['public_profile', 'publish_pages', 'manage_pages'];
   request(permissionUrl, (error, response, body) => {
     body = body && JSON.parse(body);
     if (!body || body.error || !body.data || !body.data.length) {

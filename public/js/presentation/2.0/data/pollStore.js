@@ -28,12 +28,14 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   var votesRaw;
   var pollInfo;
   var pollId = null;
+  var accountName = null;
   var pollType = 'poll';
   var haveResults = false;
   var haveFeedback = false;
   var active = false;
   var fallBackModeH = null;
   var SettingsS = null;
+  var switchOnNewPoll = true;
   var model = {
     questionText: '',
     optionTexts: [],
@@ -54,16 +56,19 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     },
   };
 
-  function initialize(filters) {
+  function initialize(filters, options) {
     if (!pollEventsManager ||
         !filters) return;
 
     for(var i = 0; i < filters.length; ++i) {
       if(!isNaN(+filters[i])) {
         pollId = +filters[i];
-        break;
+      } else {
+        accountName = filters[i];
       }
     }
+
+    parseOptions(options);
 
     pollEventsManager.on('error', activateFallBackMode);
     pollEventsManager.addFilters(filters);
@@ -85,6 +90,16 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
         callback: updateVotesModel
       }
     ]);
+  }
+
+  function parseOptions(options) {
+    for(var option in options) {
+      if(!options.hasOwnProperty(option)) continue;
+      if(option === 'switchOnNewPoll' &&
+         typeof options[option] === 'boolean') {
+        switchOnNewPoll = options[option];
+      }
+    }
   }
 
   /*
@@ -165,7 +180,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   function onPollNew(data) {
     console.log('onPollNew', data);
     deactivateFallBackMode();
-    if(data.response) {
+    if(data.response && switchOnNewPoll) {
       pollInfo = data.response;
       listenForNewPollId(+data.response.id, true);
       active = pollInfo.isActive || false;
@@ -445,6 +460,16 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     }
   }
 
+  function getCorrectAnswer(type) {
+    type = type || 'option';
+    if(!pollInfo || !pollInfo.poll_setting) return false;
+    if(type === 'option') {
+      return pollInfo.poll_setting.WEBCorrectOptionId;
+    } else {
+      return pollInfo.poll_setting.WEBCorrectAnswerText;
+    }
+  }
+
   function loadPollSettings(cb) {
     if(!SettingsS) return cb();
     SettingsS.init(cb);
@@ -574,6 +599,52 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     }
   }
 
+  function getOptionProps(optionId) {
+    var props = {};
+    if(optionId && pollInfo && pollInfo.poll_questions &&
+       pollInfo.poll_questions[0] &&
+       pollInfo.poll_questions[0].poll_options) {
+      var options = pollInfo.poll_questions[0].poll_options;
+      for(var i = 0; i < options.length; ++i) {
+        if(optionId === options[i].id) {
+          props = options[i];
+          break;
+        }
+      }
+    }
+    return props;
+  }
+
+  function getPlayLink() {
+    var append = accountName ? accountName + '/' : '';
+    return links.playBase + append;
+  }
+
+  function getNextLink(selectedOptionId) {
+    var nextLink = '';
+    var targetPollId = 0;
+    var optionProps = getOptionProps(+selectedOptionId);
+    if(optionProps.nextLink && optionProps.nextLinkType) {
+      if(optionProps.nextLinkType === 'poll') {
+        nextLink = getPlayLink() + optionProps.nextLink;
+      } else {
+        nextLink = optionProps.nextLink;
+      }
+    } else if (pollInfo && pollInfo.poll_setting) {
+      var nextType = pollInfo.poll_setting.WEBNextType || '';
+      if (nextType === 'poll') {
+        targetPollId = pollInfo.poll_setting.WEBNextPollId;
+        nextLink = (targetPollId) ? getPlayLink() + '/' + targetPollId : '';
+      } else if (nextType === 'leaderboard') {
+        nextLink = getPlayLink() + '/leaderboard';
+      } else if (nextType === 'callToAction') {
+        targetPollId = pollId;
+        nextLink = (targetPollId) ? getPlayLink() + '/' + targetPollId + '/message': '';
+      }
+    }
+    return nextLink;
+  }
+
   function feedbackDelta(type) {
     type = type || 'all';
     return model.feedback[type].diff;
@@ -638,6 +709,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     question: getQuestionText,
     options: getOptions,
     results: getResults,
+    correctAnswer: getCorrectAnswer,
+    nextLink: getNextLink,
     addSettingsStore: addSettingsStore,
     submitFeedback: submitFeedback,
     background: getBackgroundURL,

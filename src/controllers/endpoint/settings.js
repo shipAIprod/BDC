@@ -2,13 +2,16 @@ import EndpointSetting from '../../models/endpoint_setting';
 import User from '../../models/user';
 
 function getGamificationSetting(settings) {
-  let gamify = false;
+  let response = {
+    gamify: false
+  };
   if(settings && settings.endpoint_settings &&
-     settings.endpoint_settings.length &&
-     settings.endpoint_settings[0].gamify) {
-    gamify = settings.endpoint_settings[0].gamify;
+     settings.endpoint_settings.length) {
+    response = settings.endpoint_settings[0].dataValues;
   }
-  return gamify;
+  response.enabled = response.gamify;
+  delete response.gamify;
+  return response;
 }
 
 export function getByAccountName(req, res, next) {
@@ -25,7 +28,7 @@ export function getByAccountName(req, res, next) {
       }]
     })
     .then((data) => {
-      req.gamify = getGamificationSetting(data);
+      req.gamify = getGamificationSetting(data && data.dataValues);
       next();
     })
     .catch((err) => {

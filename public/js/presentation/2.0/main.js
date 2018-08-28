@@ -1,5 +1,8 @@
-var Controller = (function($, initPollId, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts, FeedbackUI) {
+var Controller = (function($, options, initPollId, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts, FeedbackUI) {
   'use strict';
+
+  var mode = 'web';
+  var footerT = null;
 
   function initialize() {
     $('input[type="checkbox"].switch').checkbox({
@@ -7,7 +10,6 @@ var Controller = (function($, initPollId, UserS, PollS, SettingsS, uiNotificatio
     });
 
     setupListeners();
-    introCountDown();
     UserS.init(function(err) {
       var filters = [initPollId];
       if(err) {
@@ -16,7 +18,13 @@ var Controller = (function($, initPollId, UserS, PollS, SettingsS, uiNotificatio
         filters.push(UserS.accountName());
       }
 
-      PollS.init(filters);
+      if(options.hash) {
+        mode = 'embed';
+      }
+
+      PollS.init(filters, {
+        switchOnNewPoll: mode === 'web' ? true : false
+      });
       PollS.register([
         {
           name: 'newActive',
@@ -32,7 +40,7 @@ var Controller = (function($, initPollId, UserS, PollS, SettingsS, uiNotificatio
   }
 
   function onPollNew() {
-    $('.presentationchart, .pielegend, .column-votes').hide();
+    $('.presentationchart:not(.chart-container), .pielegend, .column-votes').hide();
     $('.list-colordots').show();
     $('.presentation__chart').removeClass('presentation__chart--scrollable hidden');
     $('.presentation__chart').css({'min-height': 'unset'});
@@ -159,6 +167,17 @@ var Controller = (function($, initPollId, UserS, PollS, SettingsS, uiNotificatio
       minFontSize: '35px',
       maxFontSize: '48px'
     });
+
+    footerT = setTimeout(hideFooter, 2000);
+    $('body').mousemove(function() {
+      clearTimeout(footerT);
+      footerT = setTimeout(hideFooter, 2000);
+      $('body').removeClass('footerhidden');
+    });
+  }
+
+  function hideFooter() {
+    $('body').addClass('footerhidden');
   }
 
   function closeIntroScreen() {
@@ -198,4 +217,4 @@ var Controller = (function($, initPollId, UserS, PollS, SettingsS, uiNotificatio
   }
 
   initialize();
-})(jQuery, initPollId, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts, FeedbackUI);
+})(jQuery, options, initPollId, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts, FeedbackUI);

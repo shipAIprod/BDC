@@ -5,7 +5,8 @@ var initAnim = false,
     basicStoryLink = $('body').hasClass('basic-story-link'),
     openingAnim = false,
     singleVote = debounce(function(optionId) {
-      Poll.vote(optionId, function() {
+      Poll.vote(optionId, function(data) {
+        data && onVoteCustom(data);
         if(View.next(optionId) === 'nextLink') {
           window.location.href = Poll.getNextLink(optionId);
         }
@@ -14,6 +15,7 @@ var initAnim = false,
 
 $(document).ready(function() {
   View.init();
+  gamification && gamification.init();
   View.checkStoryLinkSupport($('.templates .story-link').length);
   preloader();
 
@@ -24,6 +26,7 @@ $(document).ready(function() {
 
 //-- Show Form and Results --//
 $('.voting-options').on('click', 'a', function(e) {
+  if($(this).hasClass('disabled')) return;
   e.preventDefault();
   var optionId = $(this).closest('.poll-item').attr('data-option');
   $(this).addClass('active selected');
@@ -38,7 +41,7 @@ $('.voting-options').on('click', 'a', function(e) {
 
 $('.header-logout a').on('click', function(e) {
   e.preventDefault();
-  View.logout();
+  gamification.logout();
 });
 
 $('.btn-results').on('click', function(e) {
@@ -87,6 +90,9 @@ function preview() {
 }
 
 function preloader() {
+  if($('body').hasClass('no-preloader')) {
+    return preloaderComplete();
+  }
   //-- Preloader
   var canvas = $(".preloader .line")[0],
     context = canvas.getContext("2d");
@@ -113,39 +119,41 @@ function preloader() {
     },
     //-- Starting the showcase when loaded
     OnComplete: function() {
-      $('.preloader').fadeOut(800, function() {
-        Poll.getVoterInfo(function(err, voter) {
-          if(err) return;
-          var voterName = voter.name;
-          var voterScore = voter.points;
-          if(voterName) {
-            $('.play-user-name p').html('Welcome, ' + voterName + '. ' + '<strong>' + voterScore + ' </strong>');
-            $('.play-user-name').show();
-          }
-        });
-        if (!Poll.isActive()) {
-          $('body').removeClass('start').addClass('show-results voting-disabled');
-          var question = Poll.getFirstQuestion();
-          if (question.length) {
-            $('.question p, .question-text').text(question).show();
-          }
-        } else {
-          $('.results-section .head .question p').hide();
-          $('body').removeClass('show-results voting-disabled').addClass('start');
-        }
-
-        setTimeout(function() {
-          $('body').addClass('delayedstart');
-          if (!Poll.hasActiveLink()) {
-            preview();
-          }
-          if ($('.vote').length) {
-            animateQuestions();
-          }
-        }, 500);
-      });
+      $('.preloader').fadeOut(800, preloaderComplete);
     }
   });
+}
+
+function preloaderComplete() {
+  gamification && gamification.getVoterInfo(function(err, voter) {
+    if(err) return;
+    var voterName = voter.name;
+    var voterScore = voter.points;
+    if(voterName) {
+      $('.play-user-name p').html('Welcome, ' + voterName + '. ' + '<strong>' + voterScore + ' </strong>');
+      $('.play-user-name').show();
+    }
+  });
+  if (!Poll.isActive()) {
+    $('body').removeClass('start').addClass('show-results voting-disabled');
+    var question = Poll.getFirstQuestion();
+    if (question.length) {
+      $('.question p, .question-text').text(question).show();
+    }
+  } else {
+    $('.results-section .head .question p').hide();
+    $('body').removeClass('show-results voting-disabled').addClass('start');
+  }
+
+  setTimeout(function() {
+    $('body').addClass('delayedstart');
+    if (!Poll.hasActiveLink()) {
+      preview();
+    }
+    if ($('.vote').length) {
+      animateQuestions();
+    }
+  }, 500);
 }
 
 function animateQuestions() {
@@ -200,6 +208,50 @@ function hideResults() {
   $('.resultsPageMessage').remove();
 }
 
+function onVoteCustom(data) {
+  if($('body').hasClass('metlife')) {
+    onMetlifeVote(data);
+  }
+}
+
+function onMetlifeVote(data) {
+  if(data.response && data.response.success) {
+    var response = data.response;
+    $('.votes-results p').css('display', 'none');
+    if(response && response.success) {
+      if(response.success === 'correct') {
+        $('.votes-results .correct').css('display', 'block');
+        $('.votes-results').fadeIn(350);
+      } else {
+        var correctAnswer = $('.poll-item[data-option="' + Poll.correctAnswer() + '"] p').text();
+        var questionText = Poll.getFirstQuestion().trim().toLowerCase();
+        if(questionText === 'have you gotten your free health screening?') {
+          $('.votes-results .incorrect span').text('No worries, there are other booths to participate in! Get your complimentary health screening from Quest Diagnostic Health Center. Booth 128 in the MetLife 50 Club – 1st Floor.');
+        } else if(questionText === '¿ se ha hecho su chequeo médico gratuito ya?') {
+          $('.votes-results .incorrect span').text('¡No se preocupe! Hay otros quioscos en donde participar. Hágase pruebas de salud gratuita, cortesía de Quest Diagnostic Health Center. Quiosco 128 en el MetLife 50 Club – primer piso.');
+        } else if($('body').hasClass('lang-es')) {
+          $('.votes-results .incorrect span').text('¡Incorrecto! La respuesta correcta es "' + correctAnswer + '"');
+        } else {
+          $('.votes-results .incorrect span').text('Incorrect! The correct answer is "' + correctAnswer +'"');
+        }
+        $('.votes-results .incorrect').css('display', 'block');
+        $('.votes-results').fadeIn(350);
+      }
+    }
+  } else if(data.err && data.err.responseJSON &&
+    data.err.responseJSON.error &&
+    data.err.responseJSON.error.indexOf('already voted') !== -1) {
+    if($('body').hasClass('lang-es')) {
+      $('.votes-results .correct span').text('Usted ya ha votado');
+    } else {
+      $('.votes-results .correct span').text('You have already voted');
+    }
+    $('.votes-results img').hide();
+    $('.votes-results .correct').css('display', 'block');
+    $('.votes-results').fadeIn(350);
+  }
+}
+
 function updateVotes(data) {
   var bars = $('.result-options .result-item');
   for (var key in data) {
@@ -207,10 +259,10 @@ function updateVotes(data) {
     var $optionResult = bars.filter('[data-option="' + optionId + '"]').find('.bar');
 
       $optionResult.attr('data-perc', data[key]);
-    if(+data[key] > 85) {
-      $optionResult.addClass('altpercent');
+    if(+data[key] > 80) {
+      $optionResult.addClass('altpercent highvalue');
     } else {
-      $optionResult.removeClass('altpercent');
+      $optionResult.removeClass('altpercent highvalue');
     }
   }
   if (initAnim || View.showingResults()) {

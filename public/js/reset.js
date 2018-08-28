@@ -4,35 +4,28 @@
 
   $('.reset-pass-field').on('click', function () {
     hideErrorMessage();
-    const password = $('.password').val();
+    var password = $('.password').val();
     if (!password) {
       return showErrorMessage('Please provide a new password.');
     }
 
     showHideLoader();
-    $.ajax({
-      url: resetPasswordLink,
-      type: 'PUT',
-      data: {
-        password: password,
-        resetCode: resetCode,
-      },
-      success: function(data) {
+    gamification.resetPassword({
+      password: password,
+      resetCode: resetCode
+    }, function(err, data) {
+      if(err || (data && data.errorMessage)) {
         if(data && data.errorMessage) {
           return showErrorMessage(data.errorMessage);
         }
-        $('.form').text('The password was reset, returning to login..');
-        setTimeout(function() {
-          window.location.href = loginLink;
-        }, 3000);
-      },
-      error: function(err) {
-        console.log('error', err);
-      },
-      complete: function() {
-        showHideLoader(false);
       }
+      $('.form').text('The password was reset, returning to login..');
+      setTimeout(function() {
+        window.location.href = gamification.getLink('login');
+      }, 3000);
+      showHideLoader(false);
     });
+
   });
 
   function showErrorMessage(text) {

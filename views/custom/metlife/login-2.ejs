@@ -1,0 +1,111 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <base href="<%- basePath %>">
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>Passport to Health</title>
+  <meta name="description" content="">
+  <meta name="author" content="">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="icon" href="static/img/favicon.ico" type="image/x-icon" />
+  <link href="https://fonts.googleapis.com/css?family=Lato:400,700" rel="stylesheet">
+  <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+  <link rel="stylesheet" href="static/css/style-mt.css">
+</head>
+
+<body>
+  <!-- Btn back to start -->
+  <!-- <a href="#" class="btn btn-back btn-backtostart"><i class="icon-arrow"></i>BACK</a> -->
+  <!-- Poll -->
+  <section class="poll">
+    <!-- Bg image -->
+    <div class="bg" style="background-image: url(static/img/mt-bg.jpg)"></div>
+    <div class="bg"></div>
+    <!-- Main Content -->
+    <section class="main-content">
+      <!-- Question -->
+      <div class="question">
+        <img class="branding" src="static/img/header-logo.png" alt="Health & Fitness Expo" />
+        <h2>Welcome to Passport to Health</h2>
+        <p class="question-head">Please make your selection</p>
+      </div>
+      <!-- Votes -->
+      <div class="content">
+        <div class="content-clip">
+          <!-- Voting Box -->
+          <div class="vote-box">
+            <div class="votes votes-noimg">
+              <div class="vote vote1">
+                <a href="<%- gamificationLinks.login %>?step=3" class="item1" data-id="1">
+                  <div class="vote-name">
+                    <p>START</p>
+                  </div>
+                </a>
+              </div>
+              <div class="vote vote2">
+                <a href="#" class="item2 bluebg btn-prize" data-id="2">
+                  <div class="vote-name">
+                    <p>PRIZE</p>
+                  </div>
+                </a>
+              </div>
+              <div class="vote vote3">
+                <a href="#" class="item3 bluebg btn-rules" data-id="3">
+                  <div class="vote-name">
+                    <p>RULES</p>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
+          <!-- End Voting Box -->
+        </div>
+      </div>
+      <!-- End Content -->
+      <div class="footer" data-iframe-height="1">
+        <div class="footer-back">
+          <a href="<%- gamificationLinks.login %>" class="btn-back"><i class="icon-arrow"></i>BACK</a>
+        </div>
+        <div class="footer-powered">
+          <p>Powered by</p>
+          <img src="static/img/logo-excitem-white.png" alt="Excitem" />
+        </div>
+        <div class="footer-logo-corner">
+          <!-- <img src="static/img/logo-fuse.png" alt="Fuse"/> -->
+        </div>
+      </div>
+    </section>
+    <!-- End Main Content -->
+    <!-- Overlay: Prize -->
+    <div class="overlay overlay-prize">
+      <div class="head">
+        <a href="#" class="btn-closeoverlay">
+            <img src="static/img/icon-close.png" alt="Close"/>
+          </a>
+      </div>
+      <div class="body">
+        <h3>PRIZE</h3>
+        <p>VIP game day packages for one (1) winner and a guest. Each package will include two (2) game tickets to watch the Giants take on the Jacksonville Jaguars in our season home opener at MetLife Stadium on Sunday, September 9th at 1:00 pm.</p>
+        <p>We will also include one (1) parking pass and two (2) VIP Pre-Game passes to head down to the field to watch the Giants warm up before the game.</p>
+      </div>
+    </div>
+    <!-- End Overlay: Prize -->
+    <!-- Overlay: Rules -->
+    <%- include('rules'); %>
+    <!-- End Overlay: Rules -->
+  </section>
+  <!-- End Poll -->
+  <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+  <script src="static/js/lib/bootstrap.min.js"></script>
+  <script src="static/js/lib/jquery.DEPreLoad.js"></script>
+  <script src="static/js/lib/prefixfree.min.js"></script>
+  <script src="static/js/lib/fastclick.js"></script>
+  <script src="static/js/lib/iframeResizer.contentWindow.min.js"></script>
+  <script src="static/js/custom/mt.js"></script>
+</body>
+
+</html>

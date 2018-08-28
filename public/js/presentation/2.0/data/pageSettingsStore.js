@@ -6,7 +6,8 @@ var PageSettingsStore = (function(debounce, links, request, PollS) {
   function initialize(cb) {
     properties = {};
     request.get({
-      url: links.pageSettings + '?id=' + PollS.id()
+      url: links.pageSettings + '?id=' + PollS.id(),
+      contentType: 'application/json',
     }, function(err, data) {
       if(err || !data) return cb(err || null);
       properties = JSON.parse(data);
@@ -26,9 +27,8 @@ var PageSettingsStore = (function(debounce, links, request, PollS) {
   function _save() {
     request.post({
       url: links.pageSettings + '?id=' + PollS.id(),
-      data: {
-        settings: JSON.stringify(properties)
-      }
+      data: JSON.stringify({ settings: properties }),
+      contentType: 'application/json',
     }, function(err, data) {
       // ...
     });

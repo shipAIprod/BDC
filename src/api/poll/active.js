@@ -18,6 +18,7 @@ const getActivePollByAccountName = function(req, res, next) {
       poll = null;
     } else if(!poll.poll_setting.WEBShowCorrectOption) {
       poll.poll_setting.WEBCorrectOptionId = null;
+      poll.poll_setting.WEBCorrectAnswerText = null;
     }
     res.json(poll);
   });
@@ -59,6 +60,7 @@ const getWebPollByPollId = function(req, res) {
       }
       if(!poll.poll_setting.WEBShowCorrectOption) {
         poll.poll_setting.WEBCorrectOptionId = null;
+        poll.poll_setting.WEBCorrectAnswerText = null;
       }
     }
     res.send(poll);

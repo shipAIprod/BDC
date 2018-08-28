@@ -2,9 +2,10 @@
 <a href="#" class="btn btn-primary btn-nextpoll withlasticon">NEXT POLL
   <i class="icon-arrow"></i>
 </a>
+<script type="text/javascript" src="static/js/play/gameToken.js"></script>
+<script type="text/javascript" src="static/js/play/sessionToken.js"></script>
 <%- include('base'); %>
+<%- include('controller/gamify'); %>
 <script type="text/javascript">
   <%- include('controller/general'); %>
-  <%- include('../general/controller/game-token'); %>
-  <%- include('../general/controller/session-token'); %>
 </script>

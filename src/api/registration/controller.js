@@ -4,8 +4,11 @@ import database from '../../lib/database.js';
 import Plan from '../../models/plan';
 import User from '../../models/user';
 import UserSettings from '../../models/user_settings';
+import UserTour from '../../models/user_tour';
+import endpointSetting from '../../models/endpoint_setting';
 import View from '../../models/view';
 import Coupon from '../../controllers/payment/coupon';
+import Tour from '../../controllers/model/tour';
 import UserUpdate from '../../controllers/user/update';
 import twilioController from '../../controllers/twilio/controller';
 import Customer from '../../controllers/payment/customer';
@@ -268,6 +271,14 @@ const insertUserSettings = (req, res, next) => {
   });
 };
 
+const insertEndpointSettings = (req, res, next) => {
+  endpointSetting.create({ userId: req.body.userId }).then((endpointSetting) => {
+    next();
+  }).catch((err) => {
+    res.status(400).json('endpoint settings not created');
+  });
+};
+
 const addDefaultView = (req, res, next) => {
   View.create({
     userId: req.body.userId,
@@ -362,6 +373,19 @@ const setDefaultTemplates = (req, res, next) => {
     });
 };
 
+const setInitialTours = (req, res, next) => {
+  const tourModel = Tour.get();
+  UserTour.create({
+    userId: req.body.userId,
+    tour: JSON.stringify(tourModel),
+  }).then(() => {
+      next();
+  }).catch((err) => {
+    console.log('Failed to create user tours', err);
+    res.status(500).end();
+  });
+};
+
 const updateLimitAndSendPlanChangedEmail = (user, plan, previousPlanLimit = 0) => {
   resourceLimitController.updateLimit(plan.id, user.id, previousPlanLimit);
   sendPlanChangeEmail('User changed plan', user, plan);
@@ -381,7 +405,11 @@ let sendPlanChangeEmail = (subject, user, plan) => {
               `;
 
 
-  EmailController.sendEmail(subject, body, process.env.supportMail, (response) => {
+  EmailController.sendEmail({
+    subject,
+    body,
+    email: process.env.supportMail
+  }, (response) => {
     // res.status(response.statusCode).json(response.body);
   });
 };
@@ -394,9 +422,11 @@ export default {
   checkCoupon,
   changePhoneNumber,
   insertUserSettings,
+  insertEndpointSettings,
   addDefaultView,
   giveInitialAccountName,
   setDefaultTemplates,
+  setInitialTours,
   updateUser,
   updateUserCardInfo,
   checkAccountName,

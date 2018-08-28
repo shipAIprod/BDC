@@ -1,0 +1,63 @@
+var GeneralConfig = function (SettingsController, QaConfig, PollConfig, Config, request, UiNotification) {
+  'use strict';
+
+  function initializeActionHandlers() {
+    $('.poll-tab').on('click', function (e) {
+      PollConfig.updateSettings();
+    });
+
+    $('.other-tab').on('click', function (e) {
+      QaConfig.updateSettings();
+    });
+
+    $('input[name=check-dark]').on('click', function (e) {
+      SettingsController.set('darkMode', e.target.checked);
+    });
+
+    $('input[name=check-autostart]').on('click', function (e) {
+      SettingsController.set('autostart', e.target.checked);
+    });
+
+    $('input[name=check-instructions]').on('click', function (e) {
+      SettingsController.set('showInstructions', e.target.checked);
+    });
+
+    $('.logo-upload').on('change', function (e) {
+      if(!e.target.files.length) return;
+      SettingsController.uploadLogo(e.target.files[0], function (err, data) {
+        if (err) {
+          UiNotification.new('Upload failed', {
+              type: 'error',
+              timeout: true,
+          });
+        }
+        console.log(data);
+      });
+    });
+  }
+
+  function updateSettings() {
+    var darkMode = SettingsController.get('darkMode');
+    var autostart = SettingsController.get('autostart');
+    var showInstructions = SettingsController.get('showInstructions');
+
+    $('.fs-checkbox-toggle').each(function (index) {
+      if ($(this).find('input[name=check-dark]').length && darkMode !== null) {
+        darkMode ? $(this).addClass('fs-checkbox-checked') : $(this).removeClass('fs-checkbox-checked');
+      } else if ($(this).find('input[name=check-autostart]').length && autostart !== null) {
+        autostart ? $(this).addClass('fs-checkbox-checked') : $(this).removeClass('fs-checkbox-checked');
+      } else if ($(this).find('input[name=check-instructions]').length && showInstructions !== null) {
+        showInstructions ? $(this).addClass('fs-checkbox-checked') : $(this).removeClass('fs-checkbox-checked');
+      }
+    });
+  }
+
+  function initialize() {
+    initializeActionHandlers();
+    updateSettings();
+  }
+
+  return {
+    init: initialize,
+  };
+}(SettingsController, QaConfig, PollConfig, Config, SecureRequest, UiNotification);
