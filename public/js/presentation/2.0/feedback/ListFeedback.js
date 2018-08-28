@@ -4,8 +4,9 @@ var ListFeedbackView = (function () {
   var containerClass = '.list-questions-qa';
   var scrollContainer = '.presentation__qa';
   var scrollPosition;
+  var isEven = true;
 
-  function appendQuestion(question, isEven) {
+  function appendQuestion(question) {
     scrollPosition = $(scrollContainer).scrollTop();
     var questionClass = isEven ? 'question--alt' : '';
     var $container = $(containerClass);
@@ -16,6 +17,8 @@ var ListFeedbackView = (function () {
 
     $container.prepend($question);
     $(scrollContainer).scrollTop(scrollPosition);
+
+    isEven = !isEven;
   }
 
   function clear() {
@@ -26,11 +29,9 @@ var ListFeedbackView = (function () {
     if (init) {
       clear();
     }
-    var index = 0;
 
     for (var key in feedbacks) {
       var feedback = feedbacks[key];
-      var isEven = index++ % 2 === 0;
       appendQuestion(feedback, isEven);
     }
   }
