@@ -23,6 +23,7 @@ var ListFeedbackView = (function () {
 
   function clear() {
     $('.list-questions-qa').empty();
+    isEven = true;
   }
 
   function initListFeedback(feedbacks, init) {
