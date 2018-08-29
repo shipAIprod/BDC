@@ -1,4 +1,4 @@
-var wcConfig = function(SettingsController, Config) {
+var WCConfig = function(SettingsController, Config) {
   'use strict';
 
   var isGeneral = false;
