@@ -31,7 +31,7 @@ function authoriseWithToken(req, res, next) {
     next();
   }, (err) => {
     console.log('error when authenticating the user', err);
-    return res.send(responseHandler.errorHandler(400, 'Not authorized to access this poll!', req.query.output));
+    res.send(responseHandler.errorHandler(400, 'Not authorized to access this poll!', req.query.output));
   });
 }
 
@@ -52,7 +52,7 @@ function getPollDetails(req, res, next) {
       next();
     }, (err) => {
       console.log('error when getting poll by id', err);
-      res.send(responseHandler.noActivePoll(req.query.output));
+      res.send(responseHandler.errorHandler(400, 'Not authorized to access this poll!', req.query.output));
     });
   } else {
     res.sendStatus(404);
