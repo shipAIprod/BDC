@@ -1577,3 +1577,11 @@ button:focus {
 }
 
 @media screen and (min-width: 845px) {}
+
+.btn-nextpoll {
+  background-color: #2F83E0;
+}
+
+.btn-nextpoll:focus, .btn-nextpoll:hover {
+  background-color: #1A5DBD;
+}
