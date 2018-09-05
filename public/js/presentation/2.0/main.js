@@ -23,7 +23,7 @@ var Controller = (function($, options, initPollId, UserS, PollS, SettingsS, uiNo
       }
 
       PollS.init(filters, {
-        switchOnNewPoll: mode === 'web' ? true : false
+        switchOnNewPoll: mode === 'web' && !options.isAddIn ? true : false
       });
       PollS.register([
         {

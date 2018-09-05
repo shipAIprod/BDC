@@ -14,8 +14,10 @@ export const getPresentationPage = (req, res) => {
     return res.status(404).end();
   }
   if (!isNaN(Number(req.query.id))) {
+    const isAddIn = !!req.query.isAddIn;
     req.model = getPresentationPageModel(req.query.id, {
-      canStartStopPolls: true
+      canStartStopPolls: true,
+      isAddIn,
     });
     res.render(req.model.template, req.model);
   } else if (req.query.eId.length === 64) {
