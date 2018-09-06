@@ -200,6 +200,7 @@ i {
 
 .nav-tabs--simple>li {
   float: none;
+  white-space: nowrap;
 }
 
 .nav-tabs--simple>li>a {
