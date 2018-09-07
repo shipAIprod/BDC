@@ -16,7 +16,7 @@ var GeneralConfig = function(SettingsController, WCConfig, QAConfig, PollConfig,
 
     $('.btn-add').on('click', function(e) {
       e.preventDefault();
-      location.href = urls.presentation + '?id=' + pollId + '&isAddIn=true';
+      location.href = urls.presentation + '?id=' + pollId;
     });
 
     $('input[name=check-dark]').on('click', function(e) {

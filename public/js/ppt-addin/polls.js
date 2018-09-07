@@ -43,7 +43,7 @@ var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, P
       e.preventDefault();
       currentPollId = $(this).closest('.poll').data('pollid');
       localStorage.setItem('currentPollId', currentPollId);
-      location.href = urls.presentation + '?id=' + currentPollId + '&isAddIn=true';
+      location.href = urls.presentation + '?id=' + currentPollId;
     });
 
     $('.poll__link').on('click', function(e) {
