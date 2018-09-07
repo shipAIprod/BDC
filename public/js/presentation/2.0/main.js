@@ -22,6 +22,10 @@ var Controller = (function($, options, initPollId, UserS, PollS, SettingsS, uiNo
         mode = 'embed';
       }
 
+      if (localStorage.getItem('origin') === 'ppt') {
+        mode = localStorage.getItem('origin');
+      }
+
       PollS.init(filters, {
         switchOnNewPoll: mode === 'web' ? true : false
       });
