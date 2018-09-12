@@ -14,4 +14,5 @@
 
 .pluginui {
   overflow: scroll !important;
+  height: 470px;
 }
