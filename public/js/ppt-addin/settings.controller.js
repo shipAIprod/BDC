@@ -6,9 +6,9 @@ var SettingsController = function(urls, request) {
   var settingsFor = 'poll';
   var logo = '';
 
-  function initialize({ id, idType }, cb) {
-    settingsId = id;
-    settingsFor = idType;
+  function initialize(options, cb) {
+    settingsId = options.id;
+    settingsFor = options.idType;
     logo = localStorage.getItem('logo');
 
     request.get({
