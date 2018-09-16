@@ -13,6 +13,11 @@ var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, P
 
   function renderPoll(pollInfo) {
     var $poll = $('.template .poll').clone();
+
+    if (pollInfo.isActive) {
+      $poll.addClass('poll-active');
+    }
+
     var icon = getIconByType(pollInfo.type);
     var id = pollInfo.id;
     var type = pollInfo.type;
