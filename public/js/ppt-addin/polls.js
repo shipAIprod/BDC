@@ -46,7 +46,7 @@ var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, P
 
     $('.btn-add').on('click', function(e) {
       e.preventDefault();
-      currentPollId = $(this).closest('.poll').data('pollid');
+      currentPollId = $(this).closest('.poll').data('pollid') || currentPollId;
       localStorage.setItem('currentPollId', currentPollId);
       location.href = urls.presentation + '?id=' + currentPollId;
     });
@@ -58,24 +58,22 @@ var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, P
       var type = $(this).closest('.poll').data('type');
       AddinUI.init();
       Config.init();
-      if (type === 'poll') {
-        SettingsController.init({
-          id: currentPollId,
-          idType: 'poll'
-        }, function() {
+
+      SettingsController.init({
+        id: currentPollId,
+        idType: 'poll'
+      }, function() {
+        if (type === 'poll') {
           PollConfig.init();
           PageHandler.show('#poll-config');
-        });
-      } else {
-        SettingsController.init({
-          id: currentPollId,
-          idType: 'poll'
-        }, function() {
+        } else if (type === 'qa') {
           QAConfig.init();
-          WCConfig.init();
           PageHandler.show('#qa-config');
-        });
-      }
+        } else {
+          WCConfig.init();
+          PageHandler.show('#wc-config');
+        }
+      });
     });
   }
 
