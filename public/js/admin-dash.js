@@ -56,8 +56,6 @@ $(".delete-user").on('click', function(ev) {
       timeout: true
     });
     deleteUser(userId);
-  } else {
-    console.log("Not deleting user.");
   }
 });
 
