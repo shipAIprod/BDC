@@ -42,8 +42,8 @@ var Controller = (function($, options, initPollId, UserS, PollS, SettingsS, uiNo
       FeedbackUI.init();
     });
 
-    var objectFitImage = document.querySelector('img.intro-img');
-    objectFitImages(objectFitImage);
+    var introImage = document.querySelector('img.intro-img');
+    objectFitImages(introImage);
   }
 
   function onPollNew() {
