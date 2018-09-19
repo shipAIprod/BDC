@@ -1,16 +1,16 @@
 import * as controller from '../../controllers/admin/deleteUser.js';
 import * as userAccount from './userAccount.js';
 import * as userController from '../../controllers/admin/userControls';
-//
-// // const deleteUserTour = (req, res, next) => {
-// //   const userId = req.body.userId;
-// //   controller.deleteFromUserTours(userId, (error) => {
-// //     if (error) {
-// //       return userAccount.errorResponse(res, error);
-// //     }
-// //     next();
-// //   });
-// // };
+
+// const deleteUserTour = (req, res, next) => {
+//   const userId = req.body.userId;
+//   controller.deleteFromUserTours(userId, (error) => {
+//     if (error) {
+//       return userAccount.errorResponse(res, error);
+//     }
+//     next();
+//   });
+// };
 //
 // const deleteUserTemplates = (req, res, next) => {
 //   let userId = req.body.userId;
@@ -22,115 +22,85 @@ import * as userController from '../../controllers/admin/userControls';
 //   });
 // };
 //
-// const deleteUserNotifications = (req, res, next) => {
-//   const userId = req.body.userId;
+export const deleteUserNotifications = async (req, res, next) => { // works
+  const { userId } = req.body;
+  try {
+    const result = await controller.deleteFromNotifications(userId);
+    return res.json(result);
+  } catch (err) {
+    return res.status(400).json(err);
+  }
 //   controller.deleteFromNotifications(userId, (error) => {
 //     if (error) {
 //       return userAccount.errorResponse(res, error);
 //     }
 //     next();
 //   });
-// };
-//
-// const deleteUserGroup = (req, res, next) => {
-//   const userId = req.body.userId;
-//   controller.deleteFromUserGroups(userId, (error) => {
-//     if (error) {
-//       return userAccount.errorResponse(res, error);
-//     }
-//     next();
-//   });
-// };
-//
-// const deleteUserPayments = (req, res, next) => {
-//   const userId = req.body.userId;
-//   controller.deleteFromPaymentLogs(userId, (error) => {
-//     if (error) {
-//       return userAccount.errorResponse(res, error);
-//     }
-//     next();
-//   });
-// };
-//
-// const deleteUserEndpoints = (req, res, next) => {
-//   const userId = req.body.userId;
-//   controller.deleteFromEndpointSettings(userId, (error) => {
-//     if (error) {
-//       return userAccount.errorResponse(res, error);
-//     }
-//     next();
-//   });
-// };
-//
-// const deleteUserPollsRDS = (req, res, next) => {
-//   const userId = req.body.userId;
-//   controller.deleteFromPolls(userId, (error) => {
-//     if (error) {
-//       return userAccount.errorResponse(res, error);
-//     }
-//     next();
-//   });
-// };
-//
-const deleteUserPollInfoRDS = (req, res, next) => {
-  const userId = req.body.userId;
-  controller.deletePollInformation(userId, (error) => {
-    if (error) {
-      return userAccount.errorResponse(res, error);
-    }
-    next();
-  });
 };
 //
-// const deleteUserTokens = (req, res, next) => {
-//   const userId = req.body.userId;
-//   controller.deleteFromMediumTokens(userId, (error) => {
-//     if (error) {
-//       return userAccount.errorResponse(res, error);
-//     }
-//     next();
-//   });
-// };
-//
-// const deleteOnAirSchedules = (req, res, next) => {
-//   const userId = req.body.userId;
-//   controller.deleteFromOnAirSchedules(userId, (error) => {
-//     if (error) {
-//       return userAccount.errorResponse(res, error);
-//     }
-//     next();
-//   });
-// };
-//
-// const deletePasswordResets = (req, res, next) => {
-//   const userId = req.body.userId;
-//   controller.deleteFromPasswordResets(userId, (error) => {
-//     if (error) {
-//       return userAccount.errorResponse(res, error);
-//     }
-//     next();
-//   });
-// };
-//
-// const deleteUserSettings = (req, res, next) => {
-//   const userId = req.body.userId;
-//   controller.deleteFromUserSettings(userId, (error) => {
-//     if (error) {
-//       return userAccount.errorResponse(res, error);
-//     }
-//     next();
-//   });
-// };
-//
-// const deleteAccountInfo = (req, res, next) => {
-//   const userId = req.body.userId;
-//   controller.deleteFromUser(userId, (error) => {
-//     if (error) {
-//       return userAccount.errorResponse(res, error);
-//     }
-//     next();
-//   });
-// };
+export const deleteUserGroup = async (req, res, next) => { // works
+  const { userId } = req.body;
+  const result = await controller.deleteFromUserGroups(userId);
+  return res.json(result);
+};
+
+export const deleteUserPayments = async (req, res, next) => { // works
+  const { userId } = req.body;
+  const result = await controller.deleteFromPaymentLogs(userId);
+  return res.json(result);
+};
+
+export const deleteUserEndpoints = async (req, res, next) => { // works
+  const { userId } = req.body;
+  try {
+    const result = await controller.deleteFromEndpointSettings(userId);
+    return res.json(result);
+  } catch (err) {
+    return res.status(400).json(err);
+  }
+};
+
+export const deleteUserPollsRDS = async (req, res, next) => { // works
+  const { userId } = req.body;
+  const result = await controller.deleteFromPolls(userId);
+  return res.json(result);
+};
+
+export const deleteUserPollInfoRDS = async (req, res, next) => {
+  const { userId } = req.body;
+  const result = await controller.deletePollInformation(userId);
+  return res.json(result);
+};
+
+export const deleteUserTokens = async (req, res, next) => { // works
+  const { userId } = req.body;
+  const result = await controller.deleteFromMediumTokens(userId);
+  return res.json(result);
+};
+
+export const deleteOnAirSchedules = async (req, res, next) => { // works
+  const { userId } = req.body;
+  const result = await controller.deleteFromOnAirSchedules(userId);
+  return res.json(result);
+};
+
+export const deletePasswordResets = async (req, res, next) => { // works
+  const { userId } = req.body;
+  const result = await controller.deleteFromPasswordResets(userId);
+  return res.json(result);
+};
+
+export const deleteUserSettings = async (req, res, next) => { // works
+  const { userId } = req.body;
+  const result = await controller.deleteFromUserSettings(userId);
+  return res.json(result);
+};
+
+export const deleteAccountInfo = async (req, res, next) => { // works
+  const { userId } = req.body;
+  const result = await controller.deleteFromUser(userId);
+  return res.json(result);
+};
 //
 // // delete from DDB
 //

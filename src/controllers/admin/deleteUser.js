@@ -36,47 +36,55 @@ const tableInfo = {
   },
 };
 
-export const deleteFromMediumTokens = userId => MediumToken.destroy({ where: { userId } });
+export const deleteFromMediumTokens = userId => MediumToken.destroy({ where: { userId } }); // works
 
 // export const deleteFromUserTours = userId => Tour.destroy({ where: { userId } });
 
-export const deleteFromEndpointSettings = userId => EndpointSetting.destroy({ where: { userId } });
+export const deleteFromEndpointSettings = userId => EndpointSetting.destroy({ where: { userId } }); // works
 
-export const deleteFromPaymentLogs = userId => PaymentLog.destroy({ where: { userId } });
+export const deleteFromPaymentLogs = userId => PaymentLog.destroy({ where: { userId } }); // works
 
-export const deleteFromPasswordResets = userId => PasswordReset.destroy({ where: { userId } });
+export const deleteFromPasswordResets = userId => PasswordReset.destroy({ where: { userId } }); // works
 
-export const deleteFromOnAirSchedules = userId => OnAirSchedule.destroy({ where: { userId } });
+export const deleteFromOnAirSchedules = userId => OnAirSchedule.destroy({ where: { userId } }); // works
 
-export const deleteFromNotifications = userId => UserNotification.destroy({ where: { userId } });
+export const deleteFromNotifications = userId => UserNotification.destroy({ where: { userId } }); // works
 
-export const deleteFromUserSettings = userId => UserSettings.destroy({ where: { userId } });
+export const deleteFromUserSettings = userId => UserSettings.destroy({ where: { userId } }); // works
 
-export const deleteFromUserGroups = userId => UserGroup.destroy({ where: { userId } });
+export const deleteFromUserGroups = userId => UserGroup.destroy({ where: { userId } }); // works
 
-export const deleteFromUser = userId => User.destroy({ where: { userId } });
+export const deleteFromUser = userId => User.destroy({ where: { userId } }); // works
 
-export const deleteFromPresentationPageLink = (userPolls) => {
-  const deletions = userPolls.map(poll => PresentationPageLink.destroy({ where: { pollId: +poll } }));
+export const deleteFromPresentationPageLink = (userPolls) => { // works
+  const deletions = userPolls.map(poll => PresentationPageLink.destroy({ where: { pollId: +poll } }).catch());
   return Promise.all(deletions);
 };
 
-export const deleteFromPollSettings = (userPolls) => {
+export const deleteFromPollSettings = (userPolls) => { // works
   const deletions = userPolls.map(poll => PollSetting.destroy({ where: { pollId: +poll } }));
   return Promise.all(deletions);
 };
 
-export const getQuestionsOptions = (userPolls) => {
+export const getQuestions = (userPolls) => { // works
   const questions = userPolls.map(poll => PollQuestion.findOne({ where: { pollId: +poll }, raw: true }));
   return Promise.all(questions);
 };
 
-export const deletePollQuestionsOptions = (questions) => {
+// TODO: remove questions
+
+export const deleteQuestions = async (polls) => { // works
+  const deletions = polls.map(poll => PollQuestion.destroy({ where: { pollId: +poll } }));
+  return Promise.all(deletions);
+};
+
+export const deletePollQuestionsOptions = async (polls) => { // works
+  const questions = await getQuestions(polls);
   const deletions = questions.map(question => PollOption.destroy({ where: { questionId: +question.id } }));
   return Promise.all(deletions);
 };
 
-export const deleteFromPolls = userId => Poll.destroy({ where: { userId } });
+export const deleteFromPolls = userId => Poll.destroy({ where: { userId } }); // works
 
 export const getPollsIds = (userId) => {
   return Poll.findAll({ where: { userId } })
@@ -105,7 +113,7 @@ const deleteFromWebPolls = (userPolls) => {
 };
 
 export const deletePollInfoConcurrently = (userPolls) => {
-  const operations = [deleteFromPresentationPageLink, deleteFromPollSettings, deleteFromAnalyticsOptionSource, deleteFromWebPolls, deletePollQuestionsOptions];
+  const operations = [deleteFromPresentationPageLink, deleteFromPollSettings, deletePollQuestionsOptions, deleteQuestions]; // deleteFromAnalyticsOptionSource, deleteFromWebPolls]; // 1 works, 2 works
   const deletions = operations.map(operation => operation(userPolls));
   return Promise.all(deletions);
 };
@@ -113,7 +121,7 @@ export const deletePollInfoConcurrently = (userPolls) => {
 export const deletePollInformation = async (userId) => {
   const userPolls = await Poll
     .findAll({ where: { userId }, raw: true })
-    .map(poll => poll.id);
+    .map(poll => poll.id); // works
 
   const result = await deletePollInfoConcurrently(userPolls);
 
