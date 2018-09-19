@@ -41,6 +41,9 @@ var Controller = (function($, options, initPollId, UserS, PollS, SettingsS, uiNo
       Charts.init();
       FeedbackUI.init();
     });
+
+    var introImage = document.querySelector('img.intro-img');
+    objectFitImages(introImage);
   }
 
   function onPollNew() {
@@ -110,7 +113,9 @@ var Controller = (function($, options, initPollId, UserS, PollS, SettingsS, uiNo
 
       if (clicked.parents('.presentation-side').length === 0 &&
         clicked.parents('.modal').length === 0 &&
-        !clicked.hasClass('btn-settings')) {
+        !clicked.hasClass('btn-settings') &&
+        !clicked.hasClass('icon-settings')
+      ) {
         $('body').removeClass('sideopen');
       }
     });
