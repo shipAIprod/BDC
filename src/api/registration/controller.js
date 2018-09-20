@@ -182,7 +182,6 @@ const updateUser = (req, res) => {
     updateStatus = updateStatus && status;
     if(--fields > 0) return;
     if(updateStatus) {
-      console.log('fieldUpdated success');
       res.send({});
     } else {
       res.status(400).json({
