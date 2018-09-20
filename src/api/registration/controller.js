@@ -141,9 +141,10 @@ const changePhoneNumber = (req, res, next) => {
     ) {
     return res.status(400).end();
   }
-
+  console.log('changePhoneNumber');
   const user = req.user;
   twilioController.buyPhoneNumber(req.body.phoneNumber, user.email, (phoneSID) => {
+    console.log('buyPhoneNumber', phoneSID);
     req.body.countryCode = req.body.countryCode.toUpperCase();
     req.body.phoneNumber = req.body.phoneNumber.replace(`+${getCountryCallingCode(req.body.countryCode)}`, '');
     UserSettings.update({
@@ -154,6 +155,7 @@ const changePhoneNumber = (req, res, next) => {
       }
     })
     .then(() => {
+      console.log('userSettings.update');
       next();
     })
     .catch((err) => {
@@ -183,6 +185,7 @@ const updateUser = (req, res) => {
     updateStatus = updateStatus && status;
     if(--fields > 0) return;
     if(updateStatus) {
+      console.log('fieldUpdated success');
       res.send({});
     } else {
       res.status(400).json({
@@ -204,6 +207,7 @@ const updateUser = (req, res) => {
   };
 
   for (const key in fieldsToChange) {
+    console.log('fieldsToChange', key);
     if(!fieldsToChange[key]) continue;
     ++fields;
     updateField(req.user, key, fieldsToChange[key]);
