@@ -141,7 +141,6 @@ const changePhoneNumber = (req, res, next) => {
     ) {
     return res.status(400).end();
   }
-
   const user = req.user;
   twilioController.buyPhoneNumber(req.body.phoneNumber, user.email, (phoneSID) => {
     req.body.countryCode = req.body.countryCode.toUpperCase();

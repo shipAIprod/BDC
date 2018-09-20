@@ -1,6 +1,7 @@
 const puppeteer = require('puppeteer');
 
 export const getVotesFromPost = async (pageId, postId) => {
+  return {}; // TODO: Remove, temporary hack to reduce load on production servers
   if(!pageId || !postId ||
      typeof pageId !== 'number' ||
      typeof postId !== 'number') {
@@ -72,7 +73,7 @@ export const getVotesFromPost = async (pageId, postId) => {
     response = options;
   } catch (err) {
     console.log('parseFBPost failed:', err);
-    response = false;
+    response = {};
   }
   browser && browser.close();
   return response;
