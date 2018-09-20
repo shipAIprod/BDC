@@ -141,7 +141,7 @@ const changePhoneNumber = (req, res, next) => {
     ) {
     return res.status(400).end();
   }
-  console.log('changePhoneNumber');
+  console.log('changePhoneNumber', req.user, req.body);
   const user = req.user;
   twilioController.buyPhoneNumber(req.body.phoneNumber, user.email, (phoneSID) => {
     console.log('buyPhoneNumber', phoneSID);
