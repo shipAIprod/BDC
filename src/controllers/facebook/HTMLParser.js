@@ -1,8 +1,20 @@
 const puppeteer = require('puppeteer');
+var browser = null;
+
+const init = async () => {
+  try {
+    browser = await puppeteer.launch({
+      headless: true,
+      args:['--no-sandbox']
+    });
+  } catch(e) {
+    console.log('Failed to init browser', e);
+    browser = null;
+  }
+};
 
 export const getVotesFromPost = async (pageId, postId) => {
-  return {}; // TODO: Remove, temporary hack to reduce load on production servers
-  if(!pageId || !postId ||
+  if(!browser || !pageId || !postId ||
      typeof pageId !== 'number' ||
      typeof postId !== 'number') {
     return {};
@@ -25,13 +37,9 @@ export const getVotesFromPost = async (pageId, postId) => {
   };
 
   try {
-    var browser = await puppeteer.launch({
-      headless: true,
-      args:['--no-sandbox']
-    });
     var response;
 
-    const page = await browser.newPage();
+    var page = await browser.newPage();
     await page.goto(`https://www.facebook.com/${pageId}/posts/${postId}`);
 
     const pollTypeTest = await Promise.race([
@@ -74,7 +82,10 @@ export const getVotesFromPost = async (pageId, postId) => {
   } catch (err) {
     console.log('parseFBPost failed:', err);
     response = {};
+  } finally {
+    await page.close();
   }
-  browser && browser.close();
   return response;
 };
+
+init();
