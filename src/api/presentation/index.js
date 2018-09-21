@@ -7,6 +7,9 @@ import update from '../poll/update';
 
 const router = express.Router();
 
+// For custom presentation pages, login
+router.get('/login', controller.getPresentationLoginPage);
+
 // Presentation Page
 router.get('/poll', controller.getPresentationPage);
 

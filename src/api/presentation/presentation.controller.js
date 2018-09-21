@@ -95,7 +95,8 @@ const getPresentationPageModel = (initPollId, options = {}) => {
       resetPoll: `${viewModel.basePath}api/v1/poll/reset`,
       createPoll: `${process.env.SERVER_ORIGIN}/poll/create`,
     }),
-    template: 'presentation/2.0/index'
+    template: 'presentation/2.0/index',
+    login: 'presentation/2.0/login',
   });
   return viewModel;
 };
@@ -302,5 +303,12 @@ export const getPresentationPageLink = (req, res) => {
     }
     res.json(data);
   });
+};
+
+export const getPresentationLoginPage = (req, res) => {
+  req.model = getPresentationPageModel(-1, {
+    canStartStopPolls: true
+  });
+  res.render(req.model.login, req.model);
 };
 

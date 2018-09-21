@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html class=" -webkit-">
+<base href="<%- basePath %>">
+
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>Presentation Login</title>
+  <meta name="author" content="Target">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Rubik:400,500" />
+  <link href="//maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <link rel="icon" href="static/img/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tooltipster/3.3.0/css/tooltipster.min.css" />
+  <link rel="stylesheet" href="static/css/style-landing-new.css" />
+  <link rel="stylesheet" href="static/css/registration.css" />
+</head>
+
+<body class="pageloaded zoom-10-percent">
+  <div class="overlay"></div>
+  <!-- Header -->
+  <header class="header">
+    <!-- Logo -->
+    <div class="site-logo">
+      <a>
+      <img src="static/img/logo-swift-by-excitem.png" alt="Excitem">
+    </a>
+    </div>
+    <!-- End logo -->
+  </header>
+  <!-- End Header -->
+  <!-- Content -->
+  <main class="content">
+    <div class="container">
+      <!-- Content Block -->
+      <div class="cblock cblock--lesspadded">
+        <div class="cblock__body whitebg">
+          <div class="cblock__intro animatedin in stop">
+            <h4>Presentation Login</h4>
+          </div>
+          <form class="form form--narrow animatedin in stop" id="login-user-form">
+            <!-- Form: Login -->
+            <div class="form-login">
+              <div class="form-group form-group--animated form-group--animatedsuffix">
+                <i class="icon-email form__picto"></i>
+                <label for="kjURg">Your email</label>
+                <input type="email" class="form-control" name="email" value="" id="kjURg" placeholder="">
+                <p class="form__error">This field is required</p>
+              </div>
+              <div class="form-group form-group--animated form-group--passcontrol form-group--animatedsuffix" title="8 characters minimum">
+                <i class="icon-key form__picto"></i>
+                <label for="Akqtp">Password</label>
+                <input class="form-control form-password" type="password" name="password" value="" placeholder="" id="Akqtp">
+                <p class="form__error">This field is required</p>
+              </div>
+              <div class="form-group form-group--tight">
+                <input type="submit" value="Sign In" class="btn btn-green btn-block" />
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+      <!-- End Content Block -->
+    </div>
+  </main>
+  <!-- End Content Block -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-polyfill/6.23.0/polyfill.min.js"></script>
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prefixfree/1.0.7/prefixfree.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hideshowpassword/2.0.10/hideShowPassword.min.js"></script>
+  <script src="static/js/lib/phanimate.jquery.js?v=2"></script>
+  <script src="static/js/presentation/2.0/login.js"></script>
+  <script src="static/js/utils.js"></script>
+  <script>
+    var basePath = '<%- basePath %>';
+    LoginPage.init();
+  </script>
+</body>
+
+</html>

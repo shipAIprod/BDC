@@ -32,7 +32,7 @@ export default function(app) {
         {url: /\/favicon\.ico/ig, methods: ['GET']},
         {url: /\/play\//ig, methods: ['GET']},
         {url: /\/questionAnswer\//ig, methods: ['GET']},
-        {url: /\/presentation\/(poll|user)/ig, methods: ['GET', 'POST', 'PUT']},
+        {url: /\/presentation\/(poll|user|login)/ig, methods: ['GET', 'POST', 'PUT']},
         {url: /\/auth\//ig, methods: ['POST', 'GET']},
         {url: /^\/static\//ig, methods: ['GET']},
         {url: /\/users\/?$/ig, methods: ['POST']},
