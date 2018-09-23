@@ -1,8 +1,10 @@
+import passport from 'passport';
 import Sequelize from 'sequelize';
 import active from '../poll/active';
 import getPoll from '../../controllers/poll/getPoll';
 import stopPoll from '../../controllers/poll/stop';
 import * as settings from '../../controllers/presentation/settings';
+import * as customPresentation from '../../controllers/presentation/custom';
 import * as UserController from '../users/users.controller';
 import PresentationPageLink from '../../models/poll_presentation_link';
 import { getLinkInfo, upsertPresentationPageLink } from '../../controllers/poll/presentation';
@@ -94,13 +96,17 @@ const getPresentationPageModel = (initPollId, options = {}) => {
       feedback: `${viewModel.basePath}presentation/poll/feedback`,
       userData: `${viewModel.basePath}presentation/user/data`,
       userLogo: `${viewModel.basePath}presentation/user/logo`,
+      login: `${viewModel.basePath}presentation/login`,
+      customTemplate: `${viewModel.basePath}presentation/custom`,
+      presentationLink: `${viewModel.basePath}presentation/poll/link`,
       uploadImageLink: `${viewModel.basePath}api/v1/asset/image/`,
       pageSettings: `${viewModel.basePath}presentation/poll/page/settings`,
       editPoll: `${process.env.SERVER_ORIGIN}/poll/edit/`,
       resetPoll: `${viewModel.basePath}api/v1/poll/reset`,
       createPoll: `${process.env.SERVER_ORIGIN}/poll/create`,
     }),
-    template: 'presentation/2.0/index'
+    template: 'presentation/2.0/index',
+    login: 'presentation/2.0/login',
   });
   return viewModel;
 };
@@ -119,7 +125,11 @@ export const authenticate = (req, res, next) => {
       link: req.query.eId
     }, (err, data) => {
       if(err) {
-        return res.status(404).end();
+        if(req.route.path.indexOf('custom') !== -1) {
+          return res.redirect('login');
+        } else {
+          return res.status(404).end();
+        }
       }
       req.pollId = (!isNaN(Number(req.query.id)) && +req.query.id) || +data.selectedPollId;
       next();
@@ -309,3 +319,65 @@ export const getPresentationPageLink = (req, res) => {
   });
 };
 
+export const getPresentationLoginPage = (req, res) => {
+  req.model = getPresentationPageModel(-1, {
+    canStartStopPolls: true
+  });
+  res.render(req.model.login, req.model);
+};
+
+export const getCustomPresentationPage = (req, res) => {
+  customPresentation.getTemplateName(req.user.id, (err, templateName) => {
+    if(err || !templateName) {
+      return res.status(400).end();
+    }
+
+    req.model = getPresentationPageModel(req.pollId, {
+      canStartStopPolls: true
+    });
+    res.render(templateName, req.model);
+  });
+};
+
+export const presentationLogin = (req, res, next) => {
+  passport.authenticate('local', (err, user) => {
+    if(!err && user) {
+      req.user = user;
+      next();
+    } else {
+      res.status(401).end();
+    }
+  })(req, res, next);
+};
+
+export const getLatestUserPoll = (req, res, next) => {
+  getPoll.getLatestPollByUserId(req.user.id, (err, pollData) => {
+    if(err || !pollData) {
+      return res.status(400).end();
+    }
+    req.poll = pollData;
+    next();
+  });
+};
+
+export const setGetPresentationLink = (req, res, next) => {
+  upsertPresentationPageLink({
+    id: req.poll.id,
+    canStartStopPolls: true,
+    restrictToCurrentPoll: false,
+    expirationDays: 1,
+    link: hashGen.sha256().update(`${req.poll.id}${new Date().getTime()}`).digest('hex')
+  }, (err) => {
+    if(err) {
+      return res.status(400).end();
+    }
+    getLinkInfo({
+      pollId: req.poll.id
+    }, (err, data) => {
+      if(err) {
+        return res.json({});
+      }
+      res.json(data);
+    });
+  });
+};

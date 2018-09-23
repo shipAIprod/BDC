@@ -20,7 +20,9 @@ function authenticate(email, password) {
   return User.findOne({
     where: {
       email
-    }, include: [Plan, EndpointSetting, Group]
+    }, include: [
+      Plan, EndpointSetting, Group
+    ]
   }).then((user) => {
     if (!user) throw new IncorrectUsernameError();
     return user.verifyPassword(password)
