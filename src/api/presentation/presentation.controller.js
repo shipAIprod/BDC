@@ -120,7 +120,11 @@ export const authenticate = (req, res, next) => {
       link: req.query.eId
     }, (err, data) => {
       if(err) {
-        return res.status(404).end();
+        if(req.route.path.indexOf('custom') !== -1) {
+          return res.redirect('login');
+        } else {
+          return res.status(404).end();
+        }
       }
       req.pollId = (!isNaN(Number(req.query.id)) && +req.query.id) || +data.selectedPollId;
       next();
@@ -323,7 +327,7 @@ export const getCustomPresentationPage = (req, res) => {
       return res.status(400).end();
     }
 
-    req.model = getPresentationPageModel(-1, {
+    req.model = getPresentationPageModel(req.pollId, {
       canStartStopPolls: true
     });
     res.render(templateName, req.model);

@@ -29,9 +29,11 @@ const sumVoteCount = function(options) {
 
 const collectAnswers = function(data) {
   const answers = {};
-  for (const key in data.Overall) {
-    if(!data.Overall.hasOwnProperty(key)) continue;
-    answers[key] = data.Overall[key];
+  if(data && data.Overall) {
+    for (const key in data.Overall) {
+      if(!data.Overall.hasOwnProperty(key)) continue;
+      answers[key] = data.Overall[key];
+    }
   }
   return answers;
 };
