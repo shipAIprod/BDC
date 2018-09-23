@@ -318,13 +318,14 @@ export const getPresentationLoginPage = (req, res) => {
 };
 
 export const getCustomPresentationPage = (req, res) => {
-  req.model = getPresentationPageModel(-1, {
-    canStartStopPolls: true
-  });
   customPresentation.getTemplateName(req.user.id, (err, templateName) => {
     if(err || !templateName) {
-      return res.status(400);
+      return res.status(400).end();
     }
+
+    req.model = getPresentationPageModel(-1, {
+      canStartStopPolls: true
+    });
     res.render(templateName, req.model);
   });
 };
