@@ -362,7 +362,7 @@ const getLatestPollByUserId = (userId, cb) => {
       isDeleted: 0
     },
     order: [
-      ['id', 'DESC']
+      ['position']
     ]
   })
   .then((data) => {

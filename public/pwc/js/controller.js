@@ -61,7 +61,7 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
   ];
   var videoPlaying = false;
   var pollSlide = false;
-  var currentPoll = 0;
+  var currentPoll = 1;
   var newPoll = 1;
   var loadingPollData = false;
   var currentSlide = null;
@@ -214,7 +214,9 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
   }
 
   function loadPollData() {
-    if(currentPoll === newPoll) return;
+    if(currentPoll === newPoll) {
+      return setupSelectedPoll();
+    }
     loadingPollData = true;
     var loadFxn = 'loadPrevious';
     if(currentPoll > newPoll) {
@@ -231,17 +233,21 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
         currentPoll--;
       }
       if(currentPoll === newPoll) {
-        loadingPollData = false;
-        PollS.toggleActive(function(err) {
-          if(err) {
-            return uiNotification.new('Failed to activate new poll, please refresh the page');
-          }
-          pollSlideUI.refresh(currentPoll);
-        }, true);
+        setupSelectedPoll();
       } else {
         loadPollData();
       }
     });
+  }
+
+  function setupSelectedPoll() {
+    loadingPollData = false;
+    PollS.toggleActive(function(err) {
+      if(err) {
+        return uiNotification.new('Failed to activate new poll, please refresh the page');
+      }
+      pollSlideUI.refresh(currentPoll);
+    }, true);
   }
 
   function onNextSlideRequest() {
