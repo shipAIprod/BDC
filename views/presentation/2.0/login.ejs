@@ -37,7 +37,7 @@
       <div class="cblock cblock--lesspadded">
         <div class="cblock__body whitebg">
           <div class="cblock__intro animatedin in stop">
-            <h4>Presentation Login</h4>
+            <h4>Please log in to present</h4>
           </div>
           <form class="form form--narrow animatedin in stop" id="login-user-form">
             <!-- Form: Login -->
@@ -65,16 +65,21 @@
     </div>
   </main>
   <!-- End Content Block -->
+  <script type="text/javascript">
+    var basePath = '<%- basePath %>';
+    var templateLinks = <%- templateLinks %>;
+  </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-polyfill/6.23.0/polyfill.min.js"></script>
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
   <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/prefixfree/1.0.7/prefixfree.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/hideshowpassword/2.0.10/hideShowPassword.min.js"></script>
   <script src="static/js/lib/phanimate.jquery.js?v=2"></script>
-  <script src="static/js/presentation/2.0/login.js"></script>
   <script src="static/js/utils.js"></script>
-  <script>
-    var basePath = '<%- basePath %>';
+  <script src="static/js/TokenManager.js<%- versionSuffix %>"></script>
+  <script src="static/js/SecureRequest.js<%- versionSuffix %>"></script>
+  <script src="static/js/presentation/2.0/login.js"></script>
+  <script type="text/javascript">
     LoginPage.init();
   </script>
 </body>

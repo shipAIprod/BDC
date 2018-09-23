@@ -1,4 +1,4 @@
-var LoginPage = (function($) {
+var LoginPage = (function($, request, links) {
   'use strict';
 
   var $emailInput = $('input[name="email"]').closest('.form-group');
@@ -9,8 +9,8 @@ var LoginPage = (function($) {
       if (!validateFormFields()) {
         return;
       }
-      $.ajax({
-        url: basePath + 'api/v1/auth/',
+      request.post({
+        url: links.login,
         data: JSON.stringify({
           email: $(e.target).find('[name=email]').val(),
           password: $(e.target).find('[name=password]').val(),
@@ -18,17 +18,13 @@ var LoginPage = (function($) {
         type: 'POST',
         dataType: "json",
         contentType: "application/json; charset=utf-8",
-        success: function(data) {
-          if (data && data.token) {
-            localStorage.setItem('token', data.token);
-          }
-          console.log('auth response', data);
-          window.location.href = basePath + 'presentation/' + data.user.user_settings.customPresentationTemplate; //
-        },
-        error: function(err) {
+      }, function(err, data) {
+        if(err || !data) {
           console.log('Failed to login', err);
           addErrorMessage($emailInput, 'Incorrect email/password, please try again');
+          return;
         }
+        window.location.href = links.customTemplate + '?eId=' + data.hash;
       });
     });
 
@@ -61,4 +57,4 @@ var LoginPage = (function($) {
     init: init
   };
 
-})(jQuery);
+})(jQuery, SecureRequest, templateLinks);

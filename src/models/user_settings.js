@@ -21,6 +21,10 @@ let UserSettings = database.define('user_settings', {
     type: Sequelize.STRING,
     allowNull: false,
     defaultValue: 'UTC',
+  },
+  customPresentationTemplate: {
+    type: Sequelize.STRING,
+    allowNull: true,
   }
 });
 
