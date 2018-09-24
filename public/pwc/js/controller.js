@@ -83,6 +83,7 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
       PollS.init([initPollId], {
         switchOnNewPoll: false
       });
+      pollSlideUI.init();
       introUI.init();
     });
 
@@ -128,6 +129,8 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
         slideSequence.goTo(slideOfInterest3, 1);
       } else if (e.which === 52) { // '4'
         slideSequence.goTo(slideOfInterest4, 1);
+        } else if (e.which === 53) { // '5'
+        slideSequence.goTo(slideOfInterest5, 1);
       } else if(e.which === 37) { // 'left arrow'
         slideSequence.prev();
       } else if(e.which === 39) { // 'right arrow'
@@ -356,6 +359,12 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
       $('.btn-poll4').addClass('active');
     } else {
       $('.btn-poll4').removeClass('active');
+    }
+
+    if (id > slideOfInterest5 ) {
+      $('.btn-poll5').addClass('active');
+    } else {
+      $('.btn-poll5').removeClass('active');
     }
   }
 
