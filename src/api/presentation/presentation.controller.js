@@ -81,7 +81,7 @@ const getPresentationPageModel = (initPollId, options = {}) => {
   Object.assign(viewModel, {
     options: JSON.stringify(options),
     initPollId,
-    origin: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}`,
+    origin: '',
     templateLinks: JSON.stringify({
       pollResults: `${viewModel.basePath}api/v1/poll/vote/percentages`,
       nextPoll: `${viewModel.basePath}presentation/poll/next`,
