@@ -42,6 +42,14 @@ var Controller = (function($, initPollId, uiNotification, YT, UserS, PollS, poll
       pollSlideUI.init();
       introUI.init();
     });
+  }
+
+  function initYoutubeIframeAPI() {
+    var tag = document.createElement('script');
+    tag.id = 'iframe-api';
+    tag.src = 'https://www.youtube.com/iframe_api';
+    var firstScriptTag = document.getElementsByTagName('script')[0];
+    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
 
     window.onYouTubeIframeAPIReady = function() {
       for (var i = 0; i < playerIds.length; i++) {
