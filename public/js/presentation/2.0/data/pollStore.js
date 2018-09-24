@@ -318,8 +318,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       if (err || !response) {
         return cb(err || true);
       }
-      cb(null);
       listenForNewPollId(+response.nextPollId);
+      cb(null);
     });
   }
 
@@ -331,8 +331,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       if (err || !response) {
         return cb(err || true);
       }
-      cb(null);
       listenForNewPollId(+response.prevPollId);
+      cb(null);
     });
   }
 
@@ -362,10 +362,11 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     });
   }
 
-  function toggleActive(cb) {
+  function toggleActive(cb, force) {
+    force = force || false;
     if (!pollId || !linkOptions.canStartStopPolls) return cb(true);
     request.get({
-      url: active ? links.stopPoll : links.startPoll,
+      url: (!active || force) ? links.startPoll : links.stopPoll,
       data: {
         id: pollId
       }

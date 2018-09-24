@@ -333,26 +333,44 @@ const havePollAccess = (pollId, userId, cb) => {
 
 const getActiveInfoByUserId = (userId, cb) => {
   User.findOne({
-      attributes: ['accountName', 'userId'],
-      include: {
-        required: false,
-        model: Poll,
-        where: {
-          isActive: true,
-          isDeleted: false
-        },
-        attributes: ['id', 'userId']
-      },
+    attributes: ['accountName', 'userId'],
+    include: {
+      required: false,
+      model: Poll,
       where: {
-        userId
-      }
-    })
-    .then((data) => {
-      cb(null, data);
-    })
-    .catch((err) => {
-      cb(err);
-    });
+        isActive: true,
+        isDeleted: false
+      },
+      attributes: ['id', 'userId']
+    },
+    where: {
+      userId
+    }
+  })
+  .then((data) => {
+    cb(null, data);
+  })
+  .catch((err) => {
+    cb(err);
+  });
+};
+
+const getLatestPollByUserId = (userId, cb) => {
+  Poll.findOne({
+    where: {
+      userId,
+      isDeleted: 0
+    },
+    order: [
+      ['position']
+    ]
+  })
+  .then((data) => {
+    cb(null, data);
+  })
+  .catch((err) => {
+    cb(err);
+  });
 };
 
 export default {
@@ -362,6 +380,7 @@ export default {
   hasActivePoll,
   getPollByPollId,
   getPollOptionsByQuestionId,
+  getLatestPollByUserId,
   getActivePollByAccount,
   getActivePollIdByAccount,
   getPollOwner,
