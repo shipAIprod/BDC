@@ -273,7 +273,7 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
     // Turn off any video if it's playing
     if (videoPlaying) {
       for(var i = 0; i < players.length; ++i) {
-        players[i].stopVideo();
+        players[i].stopVideo && players[i].stopVideo();
       }
 
       videoPlaying = false;
@@ -294,7 +294,7 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
       var video = currentSlide.find('.seq-video');
       var videoId = parseInt(video.attr('data-videoid'));
 
-      players.length && players[videoId].playVideo();
+      players.length && players[videoId].playVideo && players[videoId].playVideo();
       videoPlaying = true;
     }
 
