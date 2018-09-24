@@ -77,9 +77,9 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
     });
 
     $(window).keydown(function(e) {
-      if (e.which === 98) { // 'b'
+      if (e.which === 66) { // 'b'
         showDecideModal();
-      } else if (e.which === 102) { // 'f'
+      } else if (e.which === 70) { // 'f'
         toggleFullScreen();
       }
 
@@ -154,11 +154,7 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
     });
 
     $('[data-slide]').on('click', function(e) {
-      e.preventDefault();
-
-      var slideNo = $(this).attr('data-slide');
-
-      slideSequence.goTo(slideNo, 1);
+      slideSequence.goTo(+$(this).attr('data-slide'), 1);
     });
 
     slideSequence.animationStarted = onNewSlide;
