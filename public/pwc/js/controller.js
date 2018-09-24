@@ -16,7 +16,7 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
     'vid11'
   ];
   var videoPlaying = false;
-  var pollSlide = false;
+  var slideType = '';
   var currentPoll = 1;
   var newPoll = 1;
   var loadingPollData = false;
@@ -213,7 +213,7 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
   }
 
   function onNextSlideRequest() {
-    if(pollSlide) {
+    if(slideType === 'poll') {
       var results = PollS.results();
       if(results[0] === results[1]) {
         showDecideModal();
@@ -222,6 +222,8 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
       } else {
         slideSequence.goTo(slideSequence.currentStepId + 2, 1);
       }
+    } else if(slideType === 'video' && $('.seq-canvas .seq-slide').eq(slideSequence.currentStepId).hasClass('seq-slide-video')) {
+      slideSequence.goTo(slideSequence.currentStepId + 2, 1);
     } else {
       slideSequence.next();
     }
@@ -278,19 +280,21 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
     // Setup for poll slide
     if (currentSlide.hasClass('seq-slide-poll')) {
       $('.btn-intro').removeClass('d-none');
-      pollSlide = true;
+      slideType = 'poll';
       setupPollSlide();
     } else {
       $('.btn-intro').addClass('d-none');
-      pollSlide = false;
     }
 
     // If slide is video autoplay video
     if (currentSlide.hasClass('seq-slide-video')) {
+      slideType = 'video';
       var video = currentSlide.find('.seq-video');
       var videoId = parseInt(video.attr('data-videoid'));
 
-      players.length && players[videoId].playVideo && players[videoId].playVideo();
+      players.length &&
+      players[videoId].playVideo &&
+      players[videoId].playVideo();
       videoPlaying = true;
     }
 
