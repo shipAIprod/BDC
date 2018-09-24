@@ -1,63 +1,19 @@
-var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlideUI, introUI) {
+var Controller = (function($, initPollId, uiNotification, YT, UserS, PollS, pollSlideUI, introUI) {
   'use strict';
 
   var players = [];
-  var playerInfoList = [{
-      id: 'vid1',
-      height: '390',
-      width: '640',
-      videoId: 'wgj2YM0fLEI'
-    }, {
-      id: 'vid2',
-      height: '390',
-      width: '640',
-      videoId: 'm2AZrB1bnv0'
-    }, {
-      id: 'vid3',
-      height: '390',
-      width: '640',
-      videoId: '4NtStu81tIk'
-    }, {
-      id: 'vid4',
-      height: '390',
-      width: '640',
-      videoId: 'I6eir-OML2M'
-    }, {
-      id: 'vid5',
-      height: '390',
-      width: '640',
-      videoId: '68IUx1YJZac'
-    }, {
-      id: 'vid6',
-      height: '390',
-      width: '640',
-      videoId: 'P5IAqCqRteA'
-    }, {
-      id: 'vid7',
-      height: '390',
-      width: '640',
-      videoId: 'lykyc8VYgMQ'
-    }, {
-      id: 'vid8',
-      height: '390',
-      width: '640',
-      videoId: '0zZZsqIUWxo'
-    }, {
-      id: 'vid9',
-      height: '390',
-      width: '640',
-      videoId: 'QqnfDpTmQlg'
-    }, {
-      id: 'vid10',
-      height: '390',
-      width: '640',
-      videoId: 'Owfoko0Waig'
-    }, {
-      id: 'vid11',
-      height: '390',
-      width: '640',
-      videoId: '5_ERgoqSZ7Y'
-    }
+  var playerIds = [
+    'vid1',
+    'vid2',
+    'vid3',
+    'vid4',
+    'vid5',
+    'vid6',
+    'vid7',
+    'vid8',
+    'vid9',
+    'vid10',
+    'vid11'
   ];
   var videoPlaying = false;
   var pollSlide = false;
@@ -88,10 +44,8 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
     });
 
     window.onYouTubeIframeAPIReady = function() {
-      if (typeof playerInfoList === 'undefined') return;
-
-      for (var i = 0; i < playerInfoList.length; i++) {
-        var currentPlayer = createPlayer(playerInfoList[i]);
+      for (var i = 0; i < playerIds.length; i++) {
+        var currentPlayer = createPlayer(playerIds[i]);
         players.push(currentPlayer);
       }
     };
@@ -293,24 +247,25 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
     }
   }
 
-  function createPlayer(playerInfo) {
-    return new YT.Player(playerInfo.id, {
-      height: playerInfo.height,
-      width: playerInfo.width,
-      videoId: playerInfo.videoId,
-      playerVars: {
-        'rel': 0,
+  function createPlayer(playerId) {
+    return new YT.Player(playerId, {
+      events: {
+        onReady: onPlayerReady
       }
     });
+  }
+
+  function onPlayerReady(e) {
+    console.log('onPlayerReady', e);
   }
 
   function onNewSlide(id, sequence) {
     currentSlide = $('.seq-canvas .seq-slide').eq(id - 1);
     // Turn off any video if it's playing
     if (videoPlaying) {
-      $(players).each(function(i) {
-        this.stopVideo();
-      });
+      for(var i = 0; i < players.length; ++i) {
+        players[i].stopVideo();
+      }
 
       videoPlaying = false;
     }
@@ -389,4 +344,4 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
   return {
     init: initialize
   };
-})(jQuery, initPollId, UiNotification, UserStore, PollStore, PollSlideUI, IntroUI);
+})(jQuery, initPollId, UiNotification, YT, UserStore, PollStore, PollSlideUI, IntroUI);
