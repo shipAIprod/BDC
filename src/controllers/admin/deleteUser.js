@@ -16,104 +16,128 @@ import UserSettings from '../../models/user_settings';
 import User from '../../models/user';
 import EndpointSetting from '../../models/endpoint_setting';
 
-
-const tableInfo = {
-  AnalyticsOptionSource: {
-    text: 'Could not delete user\'s polls from analytics',
-    tableName: 'analytics-option-source',
-  },
-  WebPolls: {
-    text: 'Could not delete user\'s polls from web polls',
-    tableName: 'web-poll',
-  },
-  ActivePolls: {
-    text: 'Could not delete active polls:',
-    tableName: 'active-poll-ids',
-  },
-  DDBPolls: {
-    text: 'Cannot delete user\'s active poll',
-    tableName: 'poll',
-  },
-};
-
-export const deleteFromMediumTokens = userId => MediumToken.destroy({ where: { userId } }); // works
+export const deleteFromMediumTokens = userId => MediumToken.destroy({ where: { userId } }).catch();
 
 // export const deleteFromUserTours = userId => Tour.destroy({ where: { userId } });
 
-export const deleteFromEndpointSettings = userId => EndpointSetting.destroy({ where: { userId } }); // works
+export const deleteFromEndpointSettings = userId => EndpointSetting.destroy({ where: { userId } }).catch();
 
-export const deleteFromPaymentLogs = userId => PaymentLog.destroy({ where: { userId } }); // works
+export const deleteFromPaymentLogs = userId => PaymentLog.destroy({ where: { userId } }).catch();
 
-export const deleteFromPasswordResets = userId => PasswordReset.destroy({ where: { userId } }); // works
+export const deleteFromPasswordResets = userId => PasswordReset.destroy({ where: { userId } }).catch();
 
-export const deleteFromOnAirSchedules = userId => OnAirSchedule.destroy({ where: { userId } }); // works
+export const deleteFromOnAirSchedules = userId => OnAirSchedule.destroy({ where: { userId } }).catch();
 
-export const deleteFromNotifications = userId => UserNotification.destroy({ where: { userId } }); // works
+export const deleteFromNotifications = userId => UserNotification.destroy({ where: { userId } }).catch();
 
-export const deleteFromUserSettings = userId => UserSettings.destroy({ where: { userId } }); // works
+export const deleteFromUserSettings = userId => UserSettings.destroy({ where: { userId } }).catch();
 
-export const deleteFromUserGroups = userId => UserGroup.destroy({ where: { userId } }); // works
+export const deleteFromUserGroups = userId => UserGroup.destroy({ where: { userId } }).catch();
 
-export const deleteFromUser = userId => User.destroy({ where: { userId } }); // works
+export const deleteFromUser = userId => User.destroy({ where: { userId } }).catch(); // check this
 
-export const deleteFromPresentationPageLink = (userPolls) => { // works
+export const deleteFromPolls = userId => Poll.destroy({ where: { userId } }).catch();
+
+const deleteFromPresentationPageLink = (userPolls) => {
   const deletions = userPolls.map(poll => PresentationPageLink.destroy({ where: { pollId: +poll } }).catch());
   return Promise.all(deletions);
 };
 
-export const deleteFromPollSettings = (userPolls) => { // works
-  const deletions = userPolls.map(poll => PollSetting.destroy({ where: { pollId: +poll } }));
+const deleteFromPollSettings = (userPolls) => {
+  const deletions = userPolls.map(poll => PollSetting.destroy({ where: { pollId: +poll } }).catch());
   return Promise.all(deletions);
 };
 
-export const getQuestions = (userPolls) => { // works
-  const questions = userPolls.map(poll => PollQuestion.findOne({ where: { pollId: +poll }, raw: true }));
+const getQuestions = (userPolls) => {
+  const questions = userPolls.map(poll => PollQuestion.findOne({ where: { pollId: +poll }, raw: true }).catch());
   return Promise.all(questions);
 };
 
-// TODO: remove questions
-
-export const deleteQuestions = async (polls) => { // works
-  const deletions = polls.map(poll => PollQuestion.destroy({ where: { pollId: +poll } }));
+const deleteQuestions = async (polls) => {
+  const deletions = polls.map(poll => PollQuestion.destroy({ where: { pollId: +poll } }).catch());
   return Promise.all(deletions);
 };
 
-export const deletePollQuestionsOptions = async (polls) => { // works
+const deletePollQuestionsOptions = async (polls) => {
   const questions = await getQuestions(polls);
-  const deletions = questions.map(question => PollOption.destroy({ where: { questionId: +question.id } }));
+  const deletions = questions.map(({ id }) => PollOption.destroy({ where: { questionId: +id } }).catch());
   return Promise.all(deletions);
 };
 
-export const deleteFromPolls = userId => Poll.destroy({ where: { userId } }); // works
-
-export const getPollsIds = (userId) => {
-  return Poll.findAll({ where: { userId } })
-    .then(polls => polls.map(poll => poll.id));
-};
-
-const deleteByPollId = (deleteInfo, key) => {
+const deleteFromDynamoDb = (table, condition) => {
   const params = {
-    TableName: deleteInfo.tableName,
-    Key: key,
+    TableName: table,
+    Key: condition,
   };
-
-  return connection.delete(params).promise();
+  return connection.delete(params).promise().catch();
 };
 
-const deleteFromAnalyticsOptionSource = (userPolls) => {
-  const deleteInfo = tableInfo.AnalyticsOptionSource;
-  const deletions = userPolls.map(poll => deleteByPollId(deleteInfo, +poll));
+export const deleteUserInfo = (userId) => {
+  const condition = { userId };
+  return deleteFromDynamoDb('user-info', condition);
+};
+
+const deleteActivePollIds = (pollIds) => {
+  const deletions = pollIds.map((pollId) => {
+    const condition = { pollId };
+    return deleteFromDynamoDb('active-poll-ids', condition);
+  });
   return Promise.all(deletions);
 };
 
-const deleteFromWebPolls = (userPolls) => {
-  const deleteInfo = tableInfo.WebPolls;
-  const deletions = userPolls.map(poll => deleteByPollId(deleteInfo, +poll));
+const deleteActiveTwitterPollIds = (pollIds) => {
+  const deletions = pollIds.map((pollId) => {
+    const condition = { pollId };
+    return deleteFromDynamoDb('active-twitter-polls', condition);
+  });
   return Promise.all(deletions);
 };
 
-export const deletePollInfoConcurrently = (userPolls) => {
-  const operations = [deleteFromPresentationPageLink, deleteFromPollSettings, deletePollQuestionsOptions, deleteQuestions]; // deleteFromAnalyticsOptionSource, deleteFromWebPolls]; // 1 works, 2 works
+const deleteFeedback = (pollIds) => {
+  const deletions = pollIds.map((pollId) => {
+    const condition = { pollId };
+    return deleteFromDynamoDb('feedback', condition);
+  });
+  return Promise.all(deletions);
+};
+
+const deletePoll = (pollIds) => {
+  const deletions = pollIds.map((pollId) => {
+    const condition = { pollId };
+    return deleteFromDynamoDb('poll', condition);
+  });
+  return Promise.all(deletions);
+};
+
+const deleteWebPoll = (pollIds) => {
+  const deletions = pollIds.map((pollId) => {
+    const condition = { pollId };
+    return deleteFromDynamoDb('web-poll', condition);
+  });
+  return Promise.all(deletions);
+};
+
+const deleteAnalyticsOptionSource = (pollIds) => {
+  const deletions = pollIds.map((pollId) => {
+    const condition = { pollId };
+    return deleteFromDynamoDb('analytics-option-source', condition);
+  });
+  return Promise.all(deletions);
+};
+
+const deletePollInfoConcurrently = (userPolls) => {
+  const operations = [
+    deleteFromPresentationPageLink,
+    deleteFromPollSettings,
+    deletePollQuestionsOptions,
+    deleteQuestions,
+    deleteAnalyticsOptionSource,
+    deleteWebPoll,
+    deletePoll,
+    deleteFeedback,
+    deleteActiveTwitterPollIds,
+    deleteActivePollIds,
+  ];
   const deletions = operations.map(operation => operation(userPolls));
   return Promise.all(deletions);
 };
@@ -121,119 +145,9 @@ export const deletePollInfoConcurrently = (userPolls) => {
 export const deletePollInformation = async (userId) => {
   const userPolls = await Poll
     .findAll({ where: { userId }, raw: true })
-    .map(poll => poll.id); // works
+    .map(poll => poll.id);
 
   const result = await deletePollInfoConcurrently(userPolls);
 
   return result;
-};
-
-// delete from DDB
-
-const deleteFromActivePollIds = (activePolls) => {
-  const deleteInfo = tableInfo.ActivePolls;
-  const deletions = activePolls.map(id => deleteByPollId(deleteInfo, { pollId: +id }));
-  return Promise.all(deletions);
-};
-
-const deleteActiveTwitterPoll = (data) => {
-  const deletions = data.Items.map((item) => {
-    const params = {
-      TableName: 'active-twitter-polls',
-      IndexName: 'pollId-index',
-      ProjectionExpression: 'pollId, hashtag',
-      KeyConditionExpression: 'pollId = :pollId',
-      ExpressionAttributeValues: {
-        ':pollId': +item.pollId,
-      },
-    };
-
-    return connection.query(params).promise()
-      .then(({ Items: polls}) => {
-        return polls.map((poll) => {
-          const query = {
-            TableName: 'active-twitter-polls',
-            Key: { hashtag: poll.hashtag },
-          };
-
-          return connection.delete(query).promise();
-        });
-      });
-  });
-
-  return Promise.all(deletions);
-};
-
-const deleteFromDDBPolls = (activePolls) => {
-  const deleteInfo = tableInfo.DDBPolls;
-  const deletions = activePolls.map(id => deleteByPollId(deleteInfo, { pollId: +id }));
-  return Promise.all(deletions);
-};
-
-const deleteActivePollInfoConcurrently = (activePolls) => {
-  const operations = [deleteFromActivePollIds, deleteActiveTwitterPoll, deleteFromDDBPolls];
-  const deletions = operations.map(operation => operation(activePolls));
-  return Promise.all(deletions);
-};
-
-export const deleteActivePollFromDDB = (userId) => {
-  const params = {
-    TableName: 'active-poll-ids',
-    IndexName: 'user-id',
-    ProjectionExpression: 'pollId, userId',
-    KeyConditionExpression: 'userId = :userId',
-    ExpressionAttributeValues: {
-      ':userId': +userId,
-    },
-  };
-
-  return connection.query(params).promise()
-    .then(data => data.Items.map(item => item.pollId))
-    .then(data => deleteActivePollInfoConcurrently(data));
-};
-
-export const deleteUserFeedback = (feedbackIds) => {
-  const deletions = feedbackIds.map((id) => {
-    const query = {
-      TableName: 'feedback',
-      Key: {
-        feedbackId: +id,
-      },
-    };
-    return connection
-      .delete(query)
-      .promise();
-  });
-
-  return Promise.all(deletions);
-};
-
-export const findAndDeleteFromFeedback = async (userId) => {
-  const { Items } = await connection
-    .scan({
-      TableName: 'feedback',
-      IndexName: 'userId-starredTimeStamp-index',
-      ProjectionExpression: 'feedbackId, userId',
-    })
-    .promise();
-
-  const userFeedbacks = Items
-    .filter(feedback => feedback.userId === userId)
-    .map(feedback => feedback.feedbackId);
-
-  const result = await deleteUserFeedback(userFeedbacks);
-
-  return result;
-};
-
-export const deleteFromUserInfo = (userId) => {
-  const query = {
-    TableName: 'user-info',
-    Key: {
-      userId: +userId,
-    },
-  };
-  return connection
-    .delete(query)
-    .promise();
 };
