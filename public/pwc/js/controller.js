@@ -53,9 +53,9 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
     firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
 
     window.onYouTubeIframeAPIReady = function() {
+      console.log('onYouTubeIframeAPIReady');
       for (var i = 0; i < playerIds.length; i++) {
-        var currentPlayer = createPlayer(playerIds[i]);
-        players.push(currentPlayer);
+        players.push(createPlayer(playerIds[i]));
       }
     };
   }
