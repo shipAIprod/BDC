@@ -34,7 +34,7 @@ var PollSlideUI = (function($, UserS, PollS) {
     var $percentage;
     for(var i = 0; i < results.length; ++i) {
       $percentage = $('.seq-slide-poll' + pollNumber + ' .duo .option' + i + ' .perc');
-      $percentage.attr('number', $percentage.attr('data-perc'));
+      $percentage.find('.percentage').prop('number', $percentage.attr('data-perc'));
       $percentage.attr('data-perc', results[i]);
     }
     updateScores();
