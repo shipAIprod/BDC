@@ -1,4 +1,4 @@
-var Controller = (function($, initPollId, uiNotification, YT, UserS, PollS, pollSlideUI, introUI) {
+var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlideUI, introUI) {
   'use strict';
 
   var players = [];
@@ -41,6 +41,7 @@ var Controller = (function($, initPollId, uiNotification, YT, UserS, PollS, poll
       });
       pollSlideUI.init();
       introUI.init();
+      initYoutubeIframeAPI();
     });
   }
 
@@ -352,4 +353,4 @@ var Controller = (function($, initPollId, uiNotification, YT, UserS, PollS, poll
   return {
     init: initialize
   };
-})(jQuery, initPollId, UiNotification, YT, UserStore, PollStore, PollSlideUI, IntroUI);
+})(jQuery, initPollId, UiNotification, UserStore, PollStore, PollSlideUI, IntroUI);
