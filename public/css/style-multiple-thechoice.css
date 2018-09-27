@@ -1173,7 +1173,7 @@ button:focus {
 }
 
 .icon-arrow:before {
-  content: "\e904";
+  content: "\e901";
 }
 
 .icon-ccard:before {
@@ -1498,6 +1498,11 @@ button:focus {
     right: 100%;
     transform: translateX(0) skewX(-14deg);
   }
+
+  .tlmd-arizona .list-resultbars .circle {
+    transform: translateX(0) skewX(0deg);
+  }
+
   .result-item p,
   .list-resultbars-noimg .result-item p {
     font-size: 1.8em;
@@ -1611,4 +1616,36 @@ button:focus {
 .tlmd-arizona .vote-name p {
   color: white;
   font-weight: 400;
+}
+
+.tlmd-arizona .bar {
+  background-color: #0e3183;
+}
+
+.tlmd-arizona .list-resultbars .circle {
+  transform: skewX(0deg);
+  box-shadow: 0 0 0 3px #0e3183;
+}
+
+.tlmd-arizona .list-resultbars .circle img {
+  transform: skewX(0deg);
+  width: 100%;
+  margin-left: 0;
+  margin-top: 0;
+}
+
+.tlmd-arizona .votes a.selected .circle {
+  transform: translateY(-50%) skewX(0deg);
+}
+
+.tlmd-arizona .vote .circle {
+  transform: translateY(-50%) skewX(0deg);
+}
+
+.tlmd-arizona .vote .circle img {
+  transform: skewX(0deg);
+}
+
+.tlmd-arizona .btn-back {
+  color: #000000;
 }
