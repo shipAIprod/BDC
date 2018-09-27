@@ -296,6 +296,8 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
       players[videoId].playVideo &&
       players[videoId].playVideo();
       videoPlaying = true;
+    } else {
+      slideType = '';
     }
 
     // Update slide paging
