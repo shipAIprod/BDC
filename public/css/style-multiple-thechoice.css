@@ -6,6 +6,11 @@ body {
   background-color: #666;
 }
 
+body.tlmd-arizona {
+  background-color: transparent;
+  font-family: museo, Helvetica Neue, Arial, Helvetica, sans-serif;
+}
+
 html,
 body {
   height: 100%;
@@ -19,6 +24,15 @@ h5,
 h6 {
   font-family: Arimo, Helvetica Neue, Arial, Helvetica, sans-serif;
   font-weight: 400;
+}
+
+.tlmd-arizona h1,
+.tlmd-arizona h2,
+.tlmd-arizona h3,
+.tlmd-arizona h4,
+.tlmd-arizona h5,
+.tlmd-arizona h6 {
+  font-family: museo, Helvetica Neue, Arial, Helvetica, sans-serif;
 }
 
 p {
@@ -600,10 +614,6 @@ button:focus {
   line-height: 1em;
 }
 
-
-
-
-
 .orcircle {
   width: 25px;
   height: 25px;
@@ -690,11 +700,11 @@ button:focus {
   top: -2px;
 }
 
-
-
-
-
 /* Preloader */
+
+.tlmd-arizona .preloader {
+  background-color: transparent !important;
+}
 
 .preloader {
   position: fixed;
@@ -1114,8 +1124,11 @@ button:focus {
   color: #fff;
 }
 
-
-
+@font-face {
+  font-family: 'museo';
+  src: url('../webfonts/Museo500-Regular.otf');
+  font-weight: 500;
+}
 
 @font-face {
   font-family: 'icomoon';
@@ -1415,6 +1428,11 @@ button:focus {
     background-size: auto;
     width: 100%;
   }
+
+  .tlmd-arizona .poll .bg {
+    background-image: none !important;
+  }
+
   .bgshadow {
     box-shadow: inset 0 0 45px 8px rgba(0, 0, 0, .32);
     position: absolute;
@@ -1576,4 +1594,21 @@ button:focus {
   .result-item p {
     font-size: 1.15em;
   }
+}
+
+.tlmd-arizona .vote .circle {
+  box-shadow: 0 0 0 4px #0e3183;
+  transform: translateY(-50%) skewX(0deg);
+}
+
+.tlmd-arizona .question-head {
+  background: transparent;
+  box-shadow: none;
+  color: #0e3183;
+  font-weight: 500;
+}
+
+.tlmd-arizona .vote-name p {
+  color: white;
+  font-weight: 400;
 }
