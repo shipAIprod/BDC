@@ -59,6 +59,9 @@ function subscriptionSetup(socket) {
       socket.leave(resourceId);
     }
   });
+  socket.on('error', (err) => {
+    console.log('Socket.IO Error', err);
+  });
 }
 
 function broadcast(resourceType, resourceId, event, message) {
