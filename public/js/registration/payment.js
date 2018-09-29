@@ -32,7 +32,7 @@ function initPayment () {
   if (!token) {
     return location.href = basePath + 'api/v1/registration/signup';
   } else {
-    localStorage.setItem('token', token);
+    BrowserStorage.set('token', token);
   }
 
   const urlArray = window.location.href.split('upgrade');

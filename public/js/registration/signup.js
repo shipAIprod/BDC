@@ -23,7 +23,7 @@ function initSignUpPage() {
       contentType: "application/json; charset=utf-8",
       success: function(data) {
         if (data && data.token) {
-          localStorage.setItem('token', data.token);
+          BrowserStorage.set('token', data.token);
         }
         window.location.href = basePath + 'api/v1/registration/signup-' + (selectedPlanId ? 'payment?planId=' + selectedPlanId : 'onboarding');
       },
@@ -41,19 +41,23 @@ function initSignUpPage() {
 
   $('#facebook-btn').on('click', function(e) {
     e.preventDefault();
-    localStorage.setItem('provider', 'facebook');
-    localStorage.setItem('type', 'signup');
+    BrowserStorage.set('provider', 'facebook', true);
+    BrowserStorage.set('type', 'signup', true);
     selectedPlanId = getQueryParam('planId');
-    selectedPlanId && localStorage.setItem('planId', selectedPlanId);
+    if(selectedPlanId) {
+      BrowserStorage.set('planId', selectedPlanId, true);
+    }
     location.href = basePath + 'api/v1/auth/facebook';
   });
 
   $('#google-btn').on('click', function (e) {
     e.preventDefault();
-    localStorage.setItem('provider', 'google');
-    localStorage.setItem('type', 'signup');
+    BrowserStorage.set('provider', 'google', true);
+    BrowserStorage.set('type', 'signup', true);
     selectedPlanId = getQueryParam('planId');
-    selectedPlanId && localStorage.setItem('planId', selectedPlanId);
+    if(selectedPlanId) {
+      BrowserStorage.set('planId', selectedPlanId, true);
+    }
     location.href = basePath + 'api/v1/auth/google';
   });
 }
