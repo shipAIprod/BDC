@@ -23,7 +23,7 @@ function initSignUpPage() {
       contentType: "application/json; charset=utf-8",
       success: function(data) {
         if (data && data.token) {
-          localStorage.setItem('token', data.token);
+          BrowserStorage.set('token', data.token);
         }
         window.location.href = basePath + 'api/v1/registration/signup-' + (selectedPlanId ? 'payment?planId=' + selectedPlanId : 'onboarding');
       },
@@ -43,7 +43,9 @@ function initSignUpPage() {
     e.preventDefault();
     setAuthorizationParameters('facebook', 'signup', 'web');
     selectedPlanId = getQueryParam('planId');
-    selectedPlanId && localStorage.setItem('planId', selectedPlanId);
+    if(selectedPlanId) {
+      BrowserStorage.set('planId', selectedPlanId, true);
+    }
     location.href = basePath + 'api/v1/auth/facebook';
   });
 
@@ -51,7 +53,9 @@ function initSignUpPage() {
     e.preventDefault();
     setAuthorizationParameters('google', 'signup', 'web');
     selectedPlanId = getQueryParam('planId');
-    selectedPlanId && localStorage.setItem('planId', selectedPlanId);
+    if(selectedPlanId) {
+      BrowserStorage.set('planId', selectedPlanId, true);
+    }
     location.href = basePath + 'api/v1/auth/google';
   });
 
@@ -67,9 +71,9 @@ function initSignUpPage() {
 }
 
 function setAuthorizationParameters(provider, type, origin) {
-  localStorage.setItem('provider', provider);
-  localStorage.setItem('type', type);
-  localStorage.setItem('origin', origin);
+  BrowserStorage.set('provider', provider, true);
+  BrowserStorage.set('type', type, true);
+  BrowserStorage.set('origin', origin, true);
 }
 
 function checValidity() {

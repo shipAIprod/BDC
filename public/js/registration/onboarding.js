@@ -79,7 +79,7 @@ function initOnboarding() {
 
     if (token) {
       token = token.replace('#_', '');
-      localStorage.setItem('token', token);
+      BrowserStorage.set('token', token);
     } else {
       location.href = basePath + 'api/v1/registration/signup';
       return;

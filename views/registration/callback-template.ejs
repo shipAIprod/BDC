@@ -13,9 +13,9 @@
     $(document).ready(function($) {
       var basePath = '<%- basePath %>';
       var user = '<%- user %>';
-      var type = localStorage.getItem('type');
-      var planId = localStorage.getItem('planId');
-      var origin = localStorage.getItem('origin');
+      var type = BrowserStorage.get('type', true);
+      var planId = BrowserStorage.get('planId', true);
+      var origin = BrowserStorage.get('origin', true);
       var url = '<%- socialAuthLink %>';
 
       if (type && !planId) {
@@ -36,7 +36,7 @@
         type: 'GET',
         data: JSON.parse(user),
         success: function(data) {
-          localStorage.setItem('token', data.token);
+          BrowserStorage.set('token', data.token);
           location.href = data.url;
         },
         error: function(err, errorMessage) {

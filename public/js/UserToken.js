@@ -13,7 +13,7 @@ var UserToken = (function() {
   function getTokenByPollId(pollId) {
     if (!tokens[pollId]) {
       tokens[pollId] = uuidv4();
-      localStorage.setItem('playToken', JSON.stringify(tokens));
+      BrowserStorage.set('playToken', JSON.stringify(tokens));
     }
 
     return tokens[pollId];
