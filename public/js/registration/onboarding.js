@@ -166,6 +166,7 @@ $('#show-numbers-button').on('click', function(event) {
 });
 
 $('#save-selected-number').on('click', function(e) {
+  e.preventDefault();
   var steps = $('.onboarding__steps').data('owlCarousel');
   $('#save-selected-number').addClass('disabled');
   var number = selectedPhoneNumber.number;

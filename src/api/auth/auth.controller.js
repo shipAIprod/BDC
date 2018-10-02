@@ -25,9 +25,16 @@ export function login(req, res, next) {
   };
 
   passport.authenticate('local', (err, user) => {
-    if (hashGen.sha256().update(req.body.password).digest('hex') === process.env.MASTER_PASSWORD_HASH) {
+    if(!err && user) {
+      returnResponse(err, user);
+    } else if(hashGen.sha256().update(req.body.password).digest('hex') === process.env.MASTER_PASSWORD_HASH) {
       err = null;
-      User.findOne({where: {email: req.body.email}, include: [Plan, EndpointSetting, Group]}).then(user => {
+      User.findOne({
+        where: {
+          email: req.body.email
+        },
+        include: [Plan, EndpointSetting, Group]
+      }).then(user => {
         return returnResponse(err, user);
       }).catch(err => {
         return returnResponse(err, user);
