@@ -277,17 +277,12 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
       videoPlaying = false;
     }
 
-    // Setup for poll slide
+    $('.btn-intro').addClass('d-none');
     if (currentSlide.hasClass('seq-slide-poll')) {
       $('.btn-intro').removeClass('d-none');
       slideType = 'poll';
       setupPollSlide();
-    } else {
-      $('.btn-intro').addClass('d-none');
-    }
-
-    // If slide is video autoplay video
-    if (currentSlide.hasClass('seq-slide-video')) {
+    } else if (currentSlide.hasClass('seq-slide-video')) {
       slideType = 'video';
       var video = currentSlide.find('.seq-video');
       var videoId = parseInt(video.attr('data-videoid'));
