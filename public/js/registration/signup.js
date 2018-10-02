@@ -41,22 +41,22 @@ function initSignUpPage() {
 
   $('#facebook-btn').on('click', function(e) {
     e.preventDefault();
-    BrowserStorage.set('provider', 'facebook', true);
-    BrowserStorage.set('type', 'signup', true);
+    BrowserStorage.set('provider', 'facebook');
+    BrowserStorage.set('type', 'signup');
     selectedPlanId = getQueryParam('planId');
     if(selectedPlanId) {
-      BrowserStorage.set('planId', selectedPlanId, true);
+      BrowserStorage.set('planId', selectedPlanId);
     }
     location.href = basePath + 'api/v1/auth/facebook';
   });
 
   $('#google-btn').on('click', function (e) {
     e.preventDefault();
-    BrowserStorage.set('provider', 'google', true);
-    BrowserStorage.set('type', 'signup', true);
+    BrowserStorage.set('provider', 'google');
+    BrowserStorage.set('type', 'signup');
     selectedPlanId = getQueryParam('planId');
     if(selectedPlanId) {
-      BrowserStorage.set('planId', selectedPlanId, true);
+      BrowserStorage.set('planId', selectedPlanId);
     }
     location.href = basePath + 'api/v1/auth/google';
   });
