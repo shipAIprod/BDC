@@ -66,7 +66,7 @@ function uploadImage(image, token, secret, callback) {
 
 function tweets(token, secret, cb) {
   client.getTimeline("user_timeline", {
-      screen_name: "TExcitem"
+      screen_name: "TExcitem" // TODO: Generalize
     },
     token,
     secret,
