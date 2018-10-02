@@ -458,7 +458,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
        pollInfo.poll_setting.WEBBackgroundURI !== 'none') {
       backgroundURL = pollInfo.poll_setting.WEBBackgroundURI;
     }
-    if(backgroundURL.indexOf('http') === -1) {
+    if(backgroundURL.length && backgroundURL.indexOf('http') === -1) {
       backgroundURL = links.staticContent + backgroundURL;
     }
     return backgroundURL;
