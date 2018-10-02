@@ -44,7 +44,7 @@ function initSignUpPage() {
     setAuthorizationParameters('facebook', 'signup', 'web');
     selectedPlanId = getQueryParam('planId');
     if(selectedPlanId) {
-      BrowserStorage.set('planId', selectedPlanId, true);
+      BrowserStorage.set('planId', selectedPlanId);
     }
     location.href = basePath + 'api/v1/auth/facebook';
   });
@@ -54,7 +54,7 @@ function initSignUpPage() {
     setAuthorizationParameters('google', 'signup', 'web');
     selectedPlanId = getQueryParam('planId');
     if(selectedPlanId) {
-      BrowserStorage.set('planId', selectedPlanId, true);
+      BrowserStorage.set('planId', selectedPlanId);
     }
     location.href = basePath + 'api/v1/auth/google';
   });
