@@ -51,6 +51,15 @@ let PollSetting = database.define('poll_setting', {
   TWImage: {
     type: Sequelize.STRING,
     allowNull: true
+  },
+  TWPollType: {
+    type: Sequelize.STRING,
+    allowNull: false,
+    defaultValue: 'hashTag'
+  },
+  TWPostId: {
+    type: Sequelize.STRING,
+    allowNull: true
   }
 }, {
   timestamps: false

@@ -1,5 +1,6 @@
 import MediumToken from '../../models/medium_token';
 import Controller from '../../controllers/twitter/index';
+import { parseTwitterPoll } from '../../controllers/social/HTMLParser';
 import Utils from './utils';
 
 const twitterId = 2;
@@ -48,6 +49,8 @@ function getCredentials(req, res, next) {
       if (mediumToken && mediumToken.token) {
         Utils.verifyCredentials(mediumToken.token, mediumToken.secret, (data) => {
           if (data) {
+            req.twitterId = data.id;
+            req.screenName = data.screen_name;
             next();
           } else {
             return res.errorHandler('Not authorized with Twitter', 'TW');
@@ -114,7 +117,7 @@ function updateTweetNumber(req, res) {
 }
 
 function prepareData(req, res, next) {
-  req.userId = 1; // TODO: Generalize
+  req.userId = req.user.id;
   res.errorHandler = (error, source) => {
     res.status(400).json({ error, source });
   };
@@ -126,11 +129,31 @@ function prepareData(req, res, next) {
 }
 
 function getTweets(req, res) {
-  Controller.tweets(req.accessToken, req.accessTokenSecret, (err, data) => {
-    console.log('tweets', err, data);
+  Controller.tweets({
+    token: req.accessToken,
+    secret: req.accessTokenSecret,
+    TwitterUserId: req.twitterId
+  }, (err, data) => {
+    if(err) {
+      console.log('Failed to get tweets:', err);
+      return res.status(400).end();
+    }
+    res.json(data);
   });
-  res.successHandler(200);
 }
+
+const getVotesFromTwitterPoll = async (req, res) => {
+  const { userId, postId } = req.params;
+  const url = `https://twitter.com/${userId}/status/${postId}`;
+
+  try {
+    await parseTwitterPoll(url, (result) => {
+      res.json(result);
+    });
+  } catch ({ message }) {
+    return res.status(400).json({ message });
+  }
+};
 
 export default {
   prepareData,
@@ -139,5 +162,6 @@ export default {
   },
   tweet() {
     return [getTweetContent, getCredentials, checkTokens, uploadMedia, postTweet, updateTweetNumber];
-  }
+  },
+  getVotesFromTwitterPoll,
 };

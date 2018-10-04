@@ -13,7 +13,7 @@ const init = async () => {
   }
 };
 
-export const getVotesFromPost = async (pageId, postId) => {
+export const parseFacebookPoll = async (pageId, postId) => {
   if(!browser || !pageId || !postId ||
      typeof pageId !== 'number' ||
      typeof postId !== 'number') {
@@ -86,6 +86,62 @@ export const getVotesFromPost = async (pageId, postId) => {
     await page.close();
   }
   return response;
+};
+
+const waitForFrame = async (page) => {
+  const frames = page.frames();
+  const framePromises = [];
+  for(let i = 0; i < frames.length; ++i) {
+    if(!frames.hasOwnProperty(i)) continue;
+    framePromises.push(frames[i].waitForSelector('.PollXChoice', { timeout: 5000 }));
+  }
+  return await Promise.race(framePromises);
+};
+
+export const parseTwitterPoll = async (url, cb) => {
+  if(!browser || !url) {
+    return cb({});
+  }
+
+  try {
+    var page = await browser.newPage();
+    await page.goto(url);
+
+    page.once('frameattached', async () => {
+      var result = {};
+      try {
+        const frame = await waitForFrame(page);
+        const total = await frame.$eval('.PollXChoice-footer--total', (el) => {
+          return +el.textContent.replace(/[^0-9]/g,'');
+        });
+        const options = await frame.$$eval('.PollXChoice-choice', (items, total) => {
+          return items.map((el) => {
+            const optionData = el.textContent.split(/\n/).join('').split('%');
+            return {
+              optionName: optionData[1],
+              percentage: +optionData[0],
+              votes: Math.round(total * +optionData[0] / 100),
+            };
+          });
+        }, total);
+
+        for (const option of options) {
+          result[option.optionName] = option.votes;
+        }
+
+        cb(result);
+      } catch(err) {
+        console.log('TwitterPoll parser failed on event', err);
+        cb({});
+      } finally {
+        await page.close();
+      }
+    });
+  } catch (err) {
+    console.log('TwitterPoll parser failed', err);
+    await page.close();
+    cb({});
+  }
 };
 
 init();
