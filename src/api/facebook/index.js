@@ -9,6 +9,7 @@ router.get('/authState', authentication.getState);
 router.get('/confirm', authentication.confirm);
 router.put('/reset', authentication.reset);
 
+// TODO: Clean up, move these to controller file(s)
 router.get('/pages', (req, res) => {
   pages.get(req.user.id, (result) => {
     res.send(result);

@@ -126,7 +126,7 @@ export const parseTwitterPoll = async (url, cb) => {
         }, total);
 
         for (const option of options) {
-          result[option.optionName] = option.votes;
+          result[option.optionName.trim().toLowerCase()] = option.votes;
         }
 
         cb(result);
