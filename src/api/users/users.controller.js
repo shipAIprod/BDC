@@ -240,6 +240,14 @@ export function getUserTemplates(req, res) {
   });
 }
 
+function getGroupIds(groups) {
+  const groupIds = [];
+  for(let i = 0; i < groups.length; ++i) {
+    groupIds.push(groups[i].groupId);
+  }
+  return groupIds;
+}
+
 export function getUserWidgetBackgrounds(req, res) {
   let backgrounds = [];
   getUserBackgrounds(req.user.id, (userBackgrounds) => {
@@ -249,7 +257,7 @@ export function getUserWidgetBackgrounds(req, res) {
         backgrounds.push(userBackgrounds[i]);
       }
     }
-    getGroupBackgrounds(req.user.id, (groupBackgrounds) => {
+    getGroupBackgrounds(getGroupIds(req.user.groups), (groupBackgrounds) => {
       if (groupBackgrounds && groupBackgrounds.length > 0) {
         for(let i = 0; i < groupBackgrounds.length; ++i) {
           groupBackgrounds[i] = groupBackgrounds[i].dataValues;
@@ -288,13 +296,10 @@ function getUserBackgrounds(userId, cb) {
       type: 'background',
     },
     include: [{
-      model: UserAsset,
-      include: [{
-        model: User,
-        where: {
-          userId,
-        },
-      }],
+      model: User,
+      where: {
+        userId,
+      },
     }],
   })
   .then(cb)
@@ -304,22 +309,18 @@ function getUserBackgrounds(userId, cb) {
   });
 }
 
-function getGroupBackgrounds(userId, cb) {
+function getGroupBackgrounds(groupIds, cb) {
   Asset.findAll({
     where: {
       type: 'background',
     },
     include: [{
-      model: GroupAsset,
-      include: [{
-        model: Group,
-        include: [{
-          model: UserGroup,
-          where: {
-            userId,
-          },
-        }],
-      }],
+      model: Group,
+      where: {
+        groupId: {
+          $in: groupIds
+        }
+      }
     }],
   })
   .then(cb)
@@ -344,9 +345,7 @@ export function isUserTemplate(userId, templateId, cb) {
     }
     cb(null, data.templates[0].title);
   })
-  .catch((err) => {
-    cb(err);
-  });
+  .catch((err) => cb(err));
 }
 
 export function findUserByEmail(req, res, next) {

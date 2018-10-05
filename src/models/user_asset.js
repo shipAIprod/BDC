@@ -18,12 +18,10 @@ const UserAsset = database.define('user_asset', {
   timestamps: false
 });
 
-UserAsset.belongsTo(User, {
-  foreignKey: 'userId',
-  targetKey: 'id',
-});
-Asset.hasOne(UserAsset, {
+Asset.belongsToMany(User, {
+  through: UserAsset,
   foreignKey: 'assetId',
+  otherKey: 'userId',
 });
 
 export default UserAsset;
