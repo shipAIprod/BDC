@@ -59,6 +59,7 @@ export default function(app) {
         {url: /\/open/ig, methods: ['GET', 'PUT', 'POST']},
         {url: /\/ppt\//ig, methods: ['GET']},
         {url: /\/facebook\/\w+\/\w+\/html\/votes/ig, methods: ['GET']},
+        {url: /\/twitter\/\w+\/\w+\/html\/votes/ig, methods: ['GET']},
       ],
     }));
 

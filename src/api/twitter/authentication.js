@@ -14,7 +14,17 @@ function haveCredentials(req, res, next) {
       if (mediumToken && mediumToken.token) {
         Utils.verifyCredentials(mediumToken.token, mediumToken.secret, (data) => {
           if (data) {
-            res.send({status: true});
+            updateUserId({
+              mediumToken: req.mediumToken,
+              externalUserId: data.id
+            }, (err) => {
+              if(err) {
+                next();
+                return;
+              }
+              res.send({status: true});
+            });
+
           } else {
             next();
           }
@@ -23,6 +33,16 @@ function haveCredentials(req, res, next) {
         next();
       }
     });
+}
+
+function updateUserId({mediumToken, externalUserId}, cb) {
+  mediumToken.updateAttributes({
+    externalUserId,
+  }).then(() => {
+    cb(null);
+  }).catch((err) => {
+    cb(err);
+  });
 }
 
 function getRequestToken(req, res, next) {
@@ -43,7 +63,7 @@ function getRequestToken(req, res, next) {
     }).then(() => {
       next();
     }).catch((err) => {
-      return res.status(400).json({error: 'could not update mediumToken'});
+      return res.status(400).json({error: 'Failed to update mediumToken'});
     });
   });
 }
@@ -59,7 +79,7 @@ function getMediumToken(req, res, next) {
       req.mediumToken = mediumToken;
       next();
     }).catch((err) => {
-      return res.status(400).json({error: 'could not get requestToken'});
+      return res.status(400).json({error: 'Failed to get requestToken'});
     });
 }
 
@@ -70,7 +90,7 @@ function getAndSaveAccessToken(req, res, next) {
   if (!requestToken || !oauthVerifier || !requestTokenSecret || !req.mediumToken) return res.status(400);
   client.getAccessToken(requestToken, requestTokenSecret, oauthVerifier, function(error, accessToken, accessTokenSecret, results) {
     if (error) {
-      return res.status(400).json({error: 'could not get access Token'});
+      return res.status(400).json({error: 'Failed to get access Token'});
     } else {
       req.mediumToken.updateAttributes({
         token: accessToken,
@@ -78,7 +98,7 @@ function getAndSaveAccessToken(req, res, next) {
       }).then(mediumToken => {
         res.json(mediumToken);
       }).catch(err => {
-        return res.status(400).json({error: 'Could not update medium token'});
+        return res.status(400).json({error: 'Failed to update medium token'});
       });
     }
   });

@@ -81,7 +81,9 @@ const insertPollSettings = (data, callback) => {
     WEBCallToActionText: WEB.callToActionText,
     WEBCallToActionSelectedBackground: WEB.callToActionSelectedBackground,
     TWText: data.TW && data.TW.TWText,
-    TWImage: data.TW && data.TW.TWImage
+    TWImage: data.TW && data.TW.TWImage,
+    TWPollType: data.TW && data.TW.TWPollType,
+    TWPostId: data.TW && data.TW.TWPostId,
   })
   .save()
   .then(() => {

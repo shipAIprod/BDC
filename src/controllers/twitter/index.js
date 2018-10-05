@@ -1,6 +1,11 @@
 import PollSettings from '../../models/poll_settings';
 import Utils from '../../api/twitter/utils';
 import request from 'request';
+import Redis from 'redis';
+const cache = Redis.createClient({
+  host: process.env.CACHE_URL || '127.0.0.1',
+  port: process.env.CACHE_PORT || 6379
+});
 
 const client = Utils.client;
 
@@ -64,9 +69,42 @@ function uploadImage(image, token, secret, callback) {
   });
 }
 
+function getTweets({token, secret, TwitterUserId}, cb) {
+  client.getTimeline('user_timeline', {
+      user_id: TwitterUserId,
+      count: 100,
+      exclude_replies: true,
+      include_rts: false
+    },
+    token,
+    secret,
+    cb
+  );
+}
+
+function saveTweetsToCache(TwitterUserId, data) {
+  cache.setex(`TweetsFor${TwitterUserId}`, 60, JSON.stringify(data));
+}
+
+function tweets({token, secret, TwitterUserId}, cb) {
+  cache.get(`TweetsFor${TwitterUserId}`, (err, data) => {
+    if(err || !data) {
+      getTweets({token, secret, TwitterUserId}, (err, data) => {
+        cb(err, data);
+        if(!err && data) {
+          saveTweetsToCache(TwitterUserId, data);
+        }
+      });
+    } else {
+      cb(null, JSON.parse(data));
+    }
+  });
+}
+
 export default {
   postTweet,
   getTweetContent,
   updateTweetNumber,
-  uploadImage
-}
+  uploadImage,
+  tweets,
+};

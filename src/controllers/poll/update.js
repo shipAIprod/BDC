@@ -76,6 +76,8 @@ const updatePollSettings = (data, clb) => {
     scheduledStop: data.scheduledStop,
     TWText: data.TW && data.TW.TWText,
     TWImage: data.TW && data.TW.TWImage,
+    TWPollType: data.TW && data.TW.TWPollType,
+    TWPostId: data.TW && data.TW.TWPostId,
     facebookEnabled: !!data.sources.FB,
     fbPollingType: data.FB && data.FB.type,
     fbPage: data.FB && data.FB.page,
