@@ -1,7 +1,7 @@
 const AWS        = require('aws-sdk');
 const cloudwatch = new AWS.CloudWatch();
 
-const putMetric = async (namespace, metricName, tableName, value) => {
+const putMetric = (namespace, metricName, tableName, value, cb = () => {}) => {
   let req = {
     MetricData: [
       {
@@ -19,12 +19,13 @@ const putMetric = async (namespace, metricName, tableName, value) => {
     ],
     Namespace: namespace
   };
-  await cloudwatch.putMetricData(req).promise();
+  cloudwatch.putMetricData(req, cb);
 };
 
-const putVoteMetric = async (count) => await putMetric('ballot', 'dynamodb_scaling_write_reqs_count', 'analytics-option-source', count);
-const putResponseMetric = async (count) => await putMetric('ballot', 'dynamodb_scaling_write_reqs_count', 'user-info', count);
-const putFeedbackMetric = async (count) => await putMetric('ballot', 'dynamodb_scaling_write_reqs_count', 'feedback', count);
+const putBallotMetric = (tableName) => (count, cb) => putMetric('ballot', 'dynamodb_scaling_write_reqs_count', tableName, count, cb);
+const putVoteMetric = (count, cb) => putBallotMetric('analytics-option-source')(count, cb);
+const putResponseMetric = (count, cb) => putBallotMetric('user-info')(count, cb);
+const putFeedbackMetric = (count, cb) => putBallotMetric('feedback')(count, cb);
 
 module.exports = {
   put: {
