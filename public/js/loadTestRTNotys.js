@@ -9,6 +9,8 @@ var optionIds = {
   1463: [3662, 3663, 3671, 3672, 3673],
   1553: [3886, 3887, 3888],
 };
+var votingDomains = ['votel', 'voteqa', 'vote'];
+
 var votePeriod;
 var numVotesPerPeriod;
 var numClients;
@@ -18,6 +20,7 @@ var testing = false;
 var siHandle = null;
 
 var selectedAccountName = accountNames[+getParameterByName('a')];
+var votingDomain = votingDomains[+getParameterByName('a')];
 
 var supportedEvents = [
   {
@@ -66,7 +69,7 @@ function createClient() {
 function sendVote() {
   var pollId = pollIds[selectedAccountName][Math.floor(Math.random() * pollIds[selectedAccountName].length)];
   var optionId = optionIds[pollId][Math.floor(Math.random() * optionIds[pollId].length)];
-  $.post('https://votel.excitem.com/api/receiveWebVote', {
+  $.post('https://' + votingDomain + '.excitem.com/api/receiveWebVote', {
     pollId: pollId,
     id: optionId,
     userCookie: uuidv4(),

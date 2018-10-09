@@ -1,4 +1,5 @@
 const docClient = require('../helpers/DDBConnection');
+const ddbMetric = require('../helpers/DDBMetric');
 
 const responses = {};
 
@@ -14,11 +15,14 @@ function track(inputData) {
 }
 
 function saveResponses() {
+  let users = 0;
   for (let userId in responses) {
     if (!responses.hasOwnProperty(userId)) return;
+    users++;
     updateResponseCount(userId, responses[userId]);
     delete responses[userId];
   }
+  ddbMetric.put.userInfo(users);
 }
 
 function updateResponseCount(userId, count) {

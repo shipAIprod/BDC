@@ -1,5 +1,6 @@
 const docClient = require('../helpers/DDBConnection');
 const Clients = require('../helpers/Clients');
+const ddbMetric = require('../helpers/DDBMetric');
 const utils = require('../helpers/utils');
 const async = require('async');
 
@@ -7,6 +8,15 @@ const DDBBatchLimit = 25;
 const tableName = 'feedback';
 let feedback = [];
 let pollFeedback = {};
+
+function batchPut() {
+  if(!feedback.length) return;
+  var batches = [];
+  while(feedback.length) {
+    batches.push(feedback.splice(0, DDBBatchLimit));
+  }
+  executePut(batches, tableName);
+}
 
 function executePut(batches, table) {
   let executions = [];
@@ -32,6 +42,7 @@ function executePut(batches, table) {
 }
 
 function onTick() {
+  ddbMetric.put.feedback(feedback.length);
   batchPut();
   notifyClients();
 }
@@ -48,21 +59,6 @@ function broadcast(pollId) {
   Clients.broadcast('poll', pollId, 'feedback', {
     delta: true,
     set: pollFeedback[pollId]
-  });
-}
-
-function batchPut() {
-  if(!feedback.length) return;
-  var batches = [];
-  while(feedback.length) {
-    batches.push(feedback.splice(0, DDBBatchLimit));
-  }
-  executePut(batches, tableName);
-}
-
-function injest(inputData, callback) {
-  processFeedback(inputData, function(err) {
-    return callback(err);
   });
 }
 
@@ -112,5 +108,5 @@ function processFeedback(feedbackInfo, callback) {
 
 module.exports = {
   onTick,
-  injest
+  injest: processFeedback
 };
