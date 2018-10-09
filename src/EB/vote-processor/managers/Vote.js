@@ -72,7 +72,7 @@ function updateAnalyticsByPollId(pollId, analytics, count) {
     if (err) {
       console.log('Query to DDB failed @ updateAnalyticsByPollId', err);
     }
-    console.log('Options incremented');
+    console.log('Analytics updated', pollId, count, '-', new Date);
     /*
     TODO: Future feature, timeline
     insertToPollVoteAnalytics(count, pollId, function(error) {
@@ -178,7 +178,6 @@ function processVotes() {
   let polls = 0;
   for (let pollId in votes) {
     if (!votes.hasOwnProperty(pollId)) continue;
-    console.log('processVotes:', pollId);
     polls++;
 
     // Notify clients
