@@ -9,7 +9,7 @@ var optionIds = {
   1463: [3662, 3663, 3671, 3672, 3673],
   1553: [3886, 3887, 3888],
 };
-var votingDomains = ['votel', 'voteqa', 'vote'];
+var votingDomains = ['voteqa', 'vote', 'votel'];
 
 var votePeriod;
 var numVotesPerPeriod;

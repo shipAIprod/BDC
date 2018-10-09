@@ -72,7 +72,7 @@ function updateAnalyticsByPollId(pollId, analytics, count) {
     if (err) {
       console.log('Query to DDB failed @ updateAnalyticsByPollId', err);
     }
-    console.log('Analytics updated', pollId, count, '-', new Date);
+    console.log('Analytics updated', pollId, '-', new Date);
     /*
     TODO: Future feature, timeline
     insertToPollVoteAnalytics(count, pollId, function(error) {
@@ -93,6 +93,7 @@ function broadcast(pollId) {
 }
 
 function injest(inputData, callback) {
+  console.log('injest', inputData, '-', new Date);
   canVoteOnPoll(inputData, function(canVote) {
     if(!canVote) return callback(true);
     processVote(inputData, function(err) {
