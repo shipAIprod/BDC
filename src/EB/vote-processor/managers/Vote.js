@@ -2,6 +2,7 @@ const docClient = require('../helpers/DDBConnection');
 const Clients = require('../helpers/Clients');
 const Redis = require('redis');
 const moment = require('moment-timezone');
+const ddbMetric = require('../helpers/DDBMetric');
 const cache = Redis.createClient({
   host: process.env.CACHE_URL || '127.0.0.1',
   port: process.env.CACHE_PORT || 6379
@@ -174,9 +175,11 @@ function processVote(voteInfo, callback) {
 }
 
 function processVotes() {
+  let polls = 0;
   for (let pollId in votes) {
     if (!votes.hasOwnProperty(pollId)) continue;
     console.log('processVotes:', pollId);
+    polls++;
 
     // Notify clients
     broadcast(pollId);
@@ -187,6 +190,7 @@ function processVotes() {
     delete analytics[pollId];
     delete votes[pollId];
   }
+  ddbMetric.put.voteAnalytics(polls);
 }
 
 module.exports = {
