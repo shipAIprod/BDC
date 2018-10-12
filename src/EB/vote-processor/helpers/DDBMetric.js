@@ -1,36 +1,44 @@
 const AWS        = require('aws-sdk');
 const cloudwatch = new AWS.CloudWatch();
+const namespace = 'ballot';
+const metricName = 'dynamodb_scaling_write_reqs_count';
 
-const putMetric = (namespace, metricName, tableName, value, cb = () => {}) => {
-  let req = {
-    MetricData: [
-      {
-        MetricName: metricName,
-        Dimensions: [
-          {
-            Name: 'TableName',
-            Value: tableName
-          }
-        ],
-        Timestamp: new Date,
-        Unit: 'Count',
-        Value: value
-      }
-    ],
-    Namespace: namespace
+const putMetrics = ({tableName, GSINames}, value) => {
+  const putMetric = (tableName, GSIName = '') => {
+    const dimensions = [];
+    if(GSIName.length) {
+      dimensions.push({
+        Name: 'GlobalSecondaryIndexName',
+        Value: GSIName
+      });
+    }
+    dimensions.push({
+      Name: 'TableName',
+      Value: tableName
+    });
+    let req = {
+      MetricData: [
+        {
+          MetricName: metricName,
+          Dimensions: dimensions,
+          Timestamp: new Date,
+          Unit: 'Count',
+          Value: value
+        }
+      ],
+      Namespace: namespace
+    };
+    cloudwatch.putMetricData(req, () => {});
   };
-  cloudwatch.putMetricData(req, cb);
+  putMetric(tableName);
+  if(typeof GSINames !== 'undefined' &&
+     Array.isArray(GSINames)) {
+    for(let i = 0; i < GSINames.length; ++i) {
+      putMetric(tableName, GSINames[i]);
+    }
+  }
 };
 
-const putBallotMetric = (tableName) => (count, cb) => putMetric('ballot', 'dynamodb_scaling_write_reqs_count', tableName, count, cb);
-const putVoteMetric = (count, cb) => putBallotMetric('analytics-option-source')(count, cb);
-const putResponseMetric = (count, cb) => putBallotMetric('user-info')(count, cb);
-const putFeedbackMetric = (count, cb) => putBallotMetric('feedback')(count, cb);
-
 module.exports = {
-  put: {
-    voteAnalytics: putVoteMetric,
-    userInfo: putResponseMetric,
-    feedback: putFeedbackMetric
-  }
+  put: putMetrics
 };
