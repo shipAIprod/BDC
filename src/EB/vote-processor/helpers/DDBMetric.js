@@ -4,7 +4,7 @@ const namespace = 'ballot';
 const metricName = 'dynamodb_scaling_write_reqs_count';
 
 const putMetrics = ({tableName, GSINames}, value) => {
-  const putMetric = (tableName, GSIName = '') => {
+  const putMetric = (GSIName = '') => {
     const dimensions = [];
     if(GSIName.length) {
       dimensions.push({
@@ -30,11 +30,11 @@ const putMetrics = ({tableName, GSINames}, value) => {
     };
     cloudwatch.putMetricData(req, () => {});
   };
-  putMetric(tableName);
+  putMetric();
   if(typeof GSINames !== 'undefined' &&
      Array.isArray(GSINames)) {
     for(let i = 0; i < GSINames.length; ++i) {
-      putMetric(tableName, GSINames[i]);
+      putMetric(GSINames[i]);
     }
   }
 };
