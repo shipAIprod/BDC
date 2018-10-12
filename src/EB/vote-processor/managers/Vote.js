@@ -190,7 +190,7 @@ function processVotes() {
     delete analytics[pollId];
     delete votes[pollId];
   }
-  ddbMetric.put.voteAnalytics(polls);
+  ddbMetric.put({tableName: 'analytics-option-source'}, polls);
 }
 
 module.exports = {

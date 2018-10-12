@@ -42,7 +42,10 @@ function executePut(batches, table) {
 }
 
 function onTick() {
-  ddbMetric.put.feedback(feedback.length);
+  ddbMetric.put({
+    tableName,
+    GSINames: ['userId-receivedTimeStamp-index','pollId-receivedTimeStamp-index']
+  }, feedback.length);
   batchPut();
   notifyClients();
 }
