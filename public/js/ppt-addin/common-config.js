@@ -1,9 +1,9 @@
 var Config = function (urls, request) {
   'use strict';
 
-  var token = localStorage.getItem('token');
+  var token = AddInSettings.get('token');
   var currentTab = 'optionedPoll';
-  var pollId = localStorage.getItem('currentPollId');
+  var pollId = AddInSettings.get('currentPollId');
 
   function resetPoll(pollId, cb) {
     request.put({

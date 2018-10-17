@@ -12,7 +12,7 @@
     <script>
       var basePath = '<%- basePath %>';
       var urls = JSON.parse('<%- urls %>');
-      var pollId = localStorage.getItem('userId');
+      var pollId = AddInSettings.get('userId');
     </script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
     <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.debug.js"></script>
@@ -38,14 +38,27 @@
     <script src="static/js/ppt-addin/authentication.js"></script>
     <script src="static/js/ppt-addin/polls.js"></script>
     <script>
-      PageHandler.init();
-      if (!Authentication.isAuthorized()) {
-        location.href = urls.authorizationPage;
+      var AddInSettings = null;
+      function setup() {
+        AddInSettings = Office.context.document.settings;
+        AddinUI.init();
+        Poll.init();
+        PageHandler.init();
+        if (!Authentication.isAuthorized()) {
+          location.href = urls.authorizationPage;
+        }
       }
-      // Office.initialize = function (reason) {
-      AddinUI.init();
-      Poll.init();
-      // };
+      if(typeof Office === 'undefined') {
+        AddInSettings = {
+          remove: AddInSettings.remove,
+          get: AddInSettings.get,
+          set: AddInSettings.remove,
+          saveAsync: function() {}
+        };
+        setup();
+      } else {
+        Office.onReady(setup);
+      }
     </script>
   </body>
 

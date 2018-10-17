@@ -9,7 +9,7 @@ var SettingsController = function(urls, request) {
   function initialize(options, cb) {
     settingsId = options.id;
     settingsFor = options.idType;
-    logo = localStorage.getItem('logo');
+    logo = AddInSettings.get('logo');
 
     request.get({
       url: urls.pageSettings,
@@ -58,7 +58,7 @@ var SettingsController = function(urls, request) {
       },
       function(err, response) {
         logo = urls.assetsLink + response.uploadedFile;
-        localStorage.setItem('logo', logo);
+        AddInSettings.set('logo', logo);
         request.put({
           url: urls.userLogo,
           data: { logo: logo },

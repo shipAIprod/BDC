@@ -21,7 +21,7 @@
   </Hosts>
   <DefaultSettings>
     <SourceLocation DefaultValue="https://pollqa.excitem.com/s/api/v1/ppt/authorization" />
-    <RequestedWidth>550</RequestedWidth>
+    <RequestedWidth>900</RequestedWidth>
     <RequestedHeight>500</RequestedHeight>
   </DefaultSettings>
   <Permissions>ReadWriteDocument</Permissions>

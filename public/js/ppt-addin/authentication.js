@@ -27,14 +27,14 @@ var Authentication = function (UiNotification) {
   }
 
   function checkAuthorization() {
-    var token = localStorage.getItem('token');
+    var token = AddInSettings.get('token');
     return !!token;
   }
 
   function setAuthorizationParameters(provider, type, origin) {
-    localStorage.setItem('provider', provider);
-    localStorage.setItem('type', type);
-    localStorage.setItem('origin', origin);
+    AddInSettings.set('provider', provider);
+    AddInSettings.set('type', type);
+    AddInSettings.set('origin', origin);
   }
 
   function initializeActionHandlers() {
@@ -56,11 +56,11 @@ var Authentication = function (UiNotification) {
       var password = $(this).find('[name=password]').val();
       performLogin(email, password, function (err, data) {
         if (!err && data && data.token) {
-          localStorage.setItem('token', data.token);
-          localStorage.setItem('name', data.user.name);
-          localStorage.setItem('userId', data.user.id);
-          localStorage.setItem('logo', data.user.logo);
-          location.href = urls.mainPage;
+          AddInSettings.set('token', data.token);
+          AddInSettings.set('name', data.user.name);
+          AddInSettings.set('userId', data.user.id);
+          AddInSettings.set('logo', data.user.logo);
+          location.href = urls.mainPage; // TODO: Here we should check for currentPollId
         }
       });
     });
@@ -72,7 +72,19 @@ var Authentication = function (UiNotification) {
     });
   }
 
+  function reRoute(dontRouteToPollsPage) {
+    dontRouteToPollsPage = dontRouteToPollsPage || false;
+    var pollId = AddInSettings.get('currentPollId');
+    if(pollId) {
+      // TODO: Route to the presentation page
+    } else if(!dontRouteToPollsPage) {
+      // TODO: Route to polls page
+    }
+  }
+
   function initialize () {
+    // TODO: If routed here from social auth, check for pollId
+    reRoute(true);
     initializeActionHandlers();
   }
 

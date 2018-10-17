@@ -90,10 +90,23 @@
     <script src="static/js/ppt-addin/ui.js"></script>
     <script src="static/js/ppt-addin/authentication.js"></script>
     <script>
-      // Office.initialize = function (reason) {
-      AddinUI.init();
-      Authentication.init();
-      // };
+      var AddInSettings = null;
+      function setup() {
+        AddInSettings = Office.context.document.settings;
+        AddinUI.init();
+        Authentication.init();
+      }
+      if(typeof Office === 'undefined') {
+        AddInSettings = {
+          remove: AddInSettings.remove,
+          get: AddInSettings.get,
+          set: AddInSettings.remove,
+          saveAsync: function() {}
+        };
+        setup();
+      } else {
+        Office.onReady(setup);
+      }
     </script>
   </body>
 

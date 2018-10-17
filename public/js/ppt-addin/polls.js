@@ -6,8 +6,8 @@ var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, P
   var pollsPerPage = 4;
   var currentPage = 1;
   var numPages = 5;
-  var token = localStorage.getItem('token');
-  var name = localStorage.getItem('name');
+  var token = AddInSettings.get('token');
+  var name = AddInSettings.get('name');
   var containerClass = '.polls__list .polls';
   var currentPollId = null;
 
@@ -41,20 +41,20 @@ var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, P
     $('.btn-resetpoll').on('click', function(e) {
       e.preventDefault();
       $('.confirmation').addClass('confirmation--visible');
-      currentPollId = $(this).closest('.poll').data('pollid'); // || localStorage.getItem('currentPollId');
+      currentPollId = $(this).closest('.poll').data('pollid'); // || AddInSettings.get('currentPollId');
     });
 
     $('.btn-add').on('click', function(e) {
       e.preventDefault();
       currentPollId = $(this).closest('.poll').data('pollid') || currentPollId;
-      localStorage.setItem('currentPollId', currentPollId);
+      AddInSettings.set('currentPollId', currentPollId);
       location.href = urls.presentation + '?id=' + currentPollId;
     });
 
     $('.poll__link').on('click', function(e) {
       e.preventDefault();
       currentPollId = $(this).closest('.poll').data('pollid');
-      localStorage.setItem('currentPollId', currentPollId);
+      AddInSettings.set('currentPollId', currentPollId);
       var type = $(this).closest('.poll').data('type');
       AddinUI.init();
       Config.init();
@@ -133,11 +133,11 @@ var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, P
   function initializeActionHandlers() {
     $('#signout-btn').on('click', function(e) {
       e.preventDefault();
-      localStorage.removeItem('token');
-      localStorage.removeItem('currentPollId');
-      localStorage.removeItem('name');
-      localStorage.removeItem('userId');
-      localStorage.removeItem('logo');
+      AddInSettings.remove('token');
+      AddInSettings.remove('currentPollId');
+      AddInSettings.remove('name');
+      AddInSettings.remove('userId');
+      AddInSettings.remove('logo');
       location.href = urls.authorizationPage;
     });
 
@@ -149,7 +149,7 @@ var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, P
 
     $('.btn-reset').on('click', function(e) {
       e.preventDefault();
-      currentPollId = currentPollId || localStorage.getItem('currentPollId');
+      currentPollId = currentPollId || AddInSettings.get('currentPollId');
       if (currentPollId) {
         Config.resetPoll(currentPollId, function() {
           getPolls(renderPolls);

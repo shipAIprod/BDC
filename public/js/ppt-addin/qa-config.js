@@ -2,7 +2,7 @@ var QAConfig = function(SettingsController, Config) {
   'use strict';
 
   var isGeneral = false;
-  var pollId = localStorage.getItem('currentPollId');
+  var pollId = AddInSettings.get('currentPollId');
   var qaPoll = 'qaPoll';
 
   function initializeActionHandlers() {

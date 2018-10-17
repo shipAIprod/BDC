@@ -24,7 +24,7 @@ var PageHandler = function (SettingsController, Config, AddinUI, GeneralConfig, 
   }
 
   function initialize() {
-    var configId = localStorage.getItem('userId');
+    var configId = AddInSettings.get('userId');
     if(!configId) return;
     SettingsController.init({
       id: configId,
