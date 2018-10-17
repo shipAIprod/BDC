@@ -44,6 +44,7 @@ export function lastReceivedByUserId(userId, callback) {
   });
 }
 
+// TODO: This function needs to be updates to handle LastEvaluatedKey
 export function list({pollId, userId}, callback, properties = {}, refDateTime = 0, order) {
   if(!pollId && !userId) {
     return callback(true);
@@ -52,6 +53,7 @@ export function list({pollId, userId}, callback, properties = {}, refDateTime = 
   refDateTime = isNaN(+refDateTime) ? 0 : +refDateTime;
   let key;
   let sortField;
+  const limit = 100;
 
   if(userId) {
     key = 'userId';
@@ -116,6 +118,6 @@ export function list({pollId, userId}, callback, properties = {}, refDateTime = 
     if (err) {
       return callback(err);
     }
-    callback(null, !data || !data.Items ? [] : data.Items);
+    callback(null, (!data || !data.Items) ? [] : data.Items.slice(0, limit));
   });
 }
