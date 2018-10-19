@@ -1,4 +1,4 @@
-const hashCode = function(text) {
+const hashCode = function(text = '') {
   var hash = 0, i, chr;
   if (text.length === 0) return hash;
   for (i = 0; i < text.length; i++) {
