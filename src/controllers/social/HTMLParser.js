@@ -1,11 +1,27 @@
 const puppeteer = require('puppeteer');
 var browser = null;
 
+const cleanup = async () => {
+  if(!browser) return;
+  try {
+    await browser.close();
+  } catch(e) {
+    console.log('Failed to close browser', e);
+  } finally {
+    browser = null;
+  }
+};
+
 const init = async () => {
   try {
+    await cleanup();
     browser = await puppeteer.launch({
       headless: true,
       args:['--no-sandbox']
+    });
+    browser.isClosed = false;
+    browser.process().once('close', () => {
+      browser.isClosed = true;
     });
   } catch(e) {
     console.log('Failed to init browser', e);
@@ -133,6 +149,7 @@ export const parseTwitterPoll = async (url, cb) => {
       } catch(err) {
         console.log('TwitterPoll parser failed on event', err);
         cb({});
+        browser.isClosed && init();
       } finally {
         await page.close();
       }
@@ -141,6 +158,7 @@ export const parseTwitterPoll = async (url, cb) => {
     console.log('TwitterPoll parser failed', err);
     await page.close();
     cb({});
+    browser.isClosed && init();
   }
 };
 
