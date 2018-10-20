@@ -19,13 +19,11 @@ const init = async () => {
       headless: true,
       args:['--no-sandbox']
     });
-    browser.isClosed = false;
-    browser.process().once('close', () => {
-      browser.isClosed = true;
-    });
+    browser.once('disconnected', init);
   } catch(e) {
     console.log('Failed to init browser', e);
     browser = null;
+    setTimeout(init, 1000);
   }
 };
 
@@ -56,7 +54,9 @@ export const parseFacebookPoll = async (pageId, postId) => {
     var response;
 
     var page = await browser.newPage();
-    await page.goto(`https://www.facebook.com/${pageId}/posts/${postId}`);
+    await page.goto(`https://www.facebook.com/${pageId}/posts/${postId}`, {
+      timeout: 7500
+    });
 
     const pollTypeTest = await Promise.race([
       page.waitFor(`.${pollTypes.regular.percentageClass}`, { timeout: 5000 }),
@@ -114,16 +114,32 @@ const waitForFrame = async (page) => {
   return await Promise.race(framePromises);
 };
 
+const timeOutPromise = (t) => new Promise((y,n) => setTimeout(y,t));
+
 export const parseTwitterPoll = async (url, cb) => {
   if(!browser || !url) {
     return cb({});
   }
+  console.log('parseTwitterPoll:', url);
 
   try {
     var page = await browser.newPage();
-    await page.goto(url);
+    const missingFrameCleanUpT = null;
 
-    page.once('frameattached', async () => {
+    const cleanUpPage = async (data = {}) => {
+      try {
+        if(typeof page === 'object') {
+          await page.close();
+        }
+      } catch(e) {
+        console.log('Failed to clean up page', e);
+      } finally {
+        cb(data);
+      }
+    };
+
+    const getResults = async () => {
+      clearTimeout(missingFrameCleanUpT);
       var result = {};
       try {
         const frame = await waitForFrame(page);
@@ -145,20 +161,23 @@ export const parseTwitterPoll = async (url, cb) => {
           result[option.optionName.trim().toLowerCase()] = option.votes;
         }
 
-        cb(result);
+        console.log('Results:', result);
+        await cleanUpPage(result);
       } catch(err) {
         console.log('TwitterPoll parser failed on event', err);
-        cb({});
-        browser.isClosed && init();
-      } finally {
-        await page.close();
+        await cleanUpPage();
       }
+    };
+
+    await page.goto(url, {
+      timeout: 7500
     });
+    page.once('error', cleanUpPage);
+    missingFrameCleanUpT = setTimeout(cleanUpPage, 7500);
+    page.once('frameattached', getResults);
   } catch (err) {
     console.log('TwitterPoll parser failed', err);
-    await page.close();
-    cb({});
-    browser.isClosed && init();
+    await cleanUpPage();
   }
 };
 
