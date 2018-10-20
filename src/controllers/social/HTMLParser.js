@@ -6,7 +6,7 @@ const cleanup = async () => {
   try {
     await browser.close();
   } catch(e) {
-    console.log('Failed to close browser', e);
+    console.log(new Date, 'Failed to close browser', e);
   } finally {
     browser = null;
   }
@@ -21,7 +21,7 @@ const init = async () => {
     });
     browser.once('disconnected', init);
   } catch(e) {
-    console.log('Failed to init browser', e);
+    console.log(new Date, 'Failed to init browser', e);
     browser = null;
     setTimeout(init, 1000);
   }
@@ -96,7 +96,7 @@ export const parseFacebookPoll = async (pageId, postId) => {
 
     response = options;
   } catch (err) {
-    console.log('parseFBPost failed:', err);
+    console.log(new Date, 'parseFBPost failed:', err);
     response = {};
   } finally {
     await page.close();
@@ -120,7 +120,7 @@ export const parseTwitterPoll = async (url, cb) => {
   if(!browser || !url) {
     return cb({});
   }
-  console.log('parseTwitterPoll:', url);
+  console.log(new Date, 'parseTwitterPoll:', url);
 
   try {
     var page = await browser.newPage();
@@ -132,7 +132,7 @@ export const parseTwitterPoll = async (url, cb) => {
           await page.close();
         }
       } catch(e) {
-        console.log('Failed to clean up page', e);
+        console.log(new Date, 'Failed to clean up page', e);
       } finally {
         cb(data);
       }
@@ -161,10 +161,10 @@ export const parseTwitterPoll = async (url, cb) => {
           result[option.optionName.trim().toLowerCase()] = option.votes;
         }
 
-        console.log('Results:', result);
+        console.log(new Date, 'Results:', result);
         await cleanUpPage(result);
       } catch(err) {
-        console.log('TwitterPoll parser failed on event', err);
+        console.log(new Date, 'TwitterPoll parser failed on event', err);
         await cleanUpPage();
       }
     };
@@ -176,7 +176,7 @@ export const parseTwitterPoll = async (url, cb) => {
     missingFrameCleanUpT = setTimeout(cleanUpPage, 7500);
     page.once('frameattached', getResults);
   } catch (err) {
-    console.log('TwitterPoll parser failed', err);
+    console.log(new Date, 'TwitterPoll parser failed', err);
     await cleanUpPage();
   }
 };
