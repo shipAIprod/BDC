@@ -124,7 +124,7 @@ export const parseTwitterPoll = async (url, cb) => {
 
   try {
     var page = await browser.newPage();
-    const missingFrameCleanUpT = null;
+    let missingFrameCleanUpT = null;
 
     const cleanUpPage = async (data = {}) => {
       try {
