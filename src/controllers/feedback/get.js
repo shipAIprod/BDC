@@ -73,6 +73,7 @@ export function list({pollId, userId}, callback, properties = {}, refDateTime = 
     ExpressionAttributeValues: {
       [`:${key}`]: userId || pollId,
       ":dTime": refDateTime,
+      ":cacheBreakParam": (new Date).getTime().toString(16),
     }
   };
 
@@ -111,6 +112,12 @@ export function list({pollId, userId}, callback, properties = {}, refDateTime = 
   } else {
     params.KeyConditionExpression += " > :dTime";
   }
+
+  const cacheBreakExpression = 'author <> :cacheBreakParam';
+  if(params.FilterExpression.length) {
+    params.FilterExpression += ' AND ';
+  }
+  params.FilterExpression += cacheBreakExpression;
 
   connection.query(params, function(err, data) {
     if (err) {
