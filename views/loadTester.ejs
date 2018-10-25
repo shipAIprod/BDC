@@ -1,35 +1,51 @@
 <!DOCTYPE html>
 <html>
+
 <head>
   <base href="<%- basePath %>">
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
   <title>Load Tester</title>
 </head>
+
 <body>
-  <base href="">
-  <label># of cxns</label>
-  <input type="text" id="numCxns" placeholder="# of cxns" value="1">
+  <img style="max-width: 520px;" src="https://static.excitem.com/loadTest1.png">
   <br>
-  <label>Test length (ms)</label>
-  <input type="text" id="time" placeholder="Test length (ms)" value="60000">
+  <label>Environment</label>
+  <input id="environment" disabled type="text" value="Unknown">
   <br>
-  <label>Votes per period</label>
-  <input type="text" id="votesPerPeriod" placeholder="Votes per period" value="1">
+  <div class="inputs">
+    <label>Type of Request </label>
+    <select id="requestEndpoint">
+      <option selected value="receiveWebVote">Votes</option>
+      <option value="logWebFeedback">Feedback</option>
+    </select>
+    <br>
+    <label>Rate of Increase (requests/second)</label>
+    <input type="text" id="rateOfIncrease" placeholder="5" value="5">
+    <br>
+    <label>Peak Requests (# of Requests)</label>
+    <input type="text" id="peakRequests" placeholder="50" value="50">
+    <br>
+    <label>Plateau Period (ms)</label>
+    <input type="text" id="plateauPeriod" placeholder="60000" value="60000">
+    <br>
+    <label>Rate of Decrease (requests/second)</label>
+    <input type="text" id="rateOfDecrease" placeholder="2" value="2">
+  </div>
   <br>
-  <label>Vote period (ms)</label>
-  <input type="text" id="votePeriod" placeholder="Vote period (ms)" value="1000">
+  <button id="startLoadTest">Start</button><br><br>
+  <label>Requests Sent</label>
+  <input type="text" id="requestsSent" value="0" disabled>
   <br>
-  <button>Start</button><br><br>
-  <label>Messages Sent</label>
-  <input type="text" id="messagesSent" value="0" disabled>
+  <label>Requests Received</label>
+  <input type="text" id="requestsReceived" value="0" disabled>
   <br>
-  <label>Messages Received</label>
-  <input type="text" id="messagesReceived" value="0" disabled>
-  <br>
+  <label>Note: Check CloudWatch to follow test progress</label>
   <script type="text/javascript">
-      var wsOrigin = '<%- wsOrigin %>',
-          wsPath = '<%- wsPath %>';
+  var wsOrigin = '<%- wsOrigin %>',
+    wsPath = '<%- wsPath %>';
+
   </script>
   <script src="socket.io/socket.io.js"></script>
   <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
@@ -37,4 +53,5 @@
   <script src="static/js/utils.js<%- versionSuffix %>"></script>
   <script src="static/js/loadTestRTNotys.js"></script>
 </body>
+
 </html>

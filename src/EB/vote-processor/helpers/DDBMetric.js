@@ -21,6 +21,7 @@ const putMetrics = ({tableName, GSINames}, value) => {
         {
           MetricName: metricName,
           Dimensions: dimensions,
+          StorageResolution: 1,
           Timestamp: new Date,
           Unit: 'Count',
           Value: value
