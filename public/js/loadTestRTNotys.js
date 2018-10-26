@@ -8,15 +8,15 @@ var loadTest = (function() {
   };
   var envParams = {
     prod: {
-      accountName: 'excitem',
-      pollId: 1463,
-      optionIds: [3662, 3663, 3671, 3672, 3673],
-      domain: 'vote'
-    },
-    staging: {
       accountName: 'enttest',
       pollId: 1553,
       optionIds: [3886, 3887, 3888],
+      domain: 'vote'
+    },
+    staging: {
+      accountName: 'excitem',
+      pollId: 1463,
+      optionIds: [3662, 3663, 3671, 3672, 3673],
       domain: 'voteqa'
     },
     local: {
