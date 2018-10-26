@@ -2,7 +2,7 @@ var QAConfig = function(SettingsController, Config) {
   'use strict';
 
   var isGeneral = false;
-  var pollId = AddInSettings.get('currentPollId');
+  var pollId;
   var qaPoll = 'qaPoll';
 
   function initializeActionHandlers() {
@@ -116,6 +116,7 @@ var QAConfig = function(SettingsController, Config) {
   }
 
   function initialize(generalFlag) {
+    pollId = AddInSettings.get('currentPollId');
     isGeneral = generalFlag || false;
     initializeActionHandlers();
     updateSettings();

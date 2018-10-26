@@ -6,8 +6,8 @@ var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, P
   var pollsPerPage = 4;
   var currentPage = 1;
   var numPages = 5;
-  var token = AddInSettings.get('token');
-  var name = AddInSettings.get('name');
+  var token;
+  var name;
   var containerClass = '.polls__list .polls';
   var currentPollId = null;
 
@@ -216,6 +216,8 @@ var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, P
   }
 
   function initialize() {
+    token = AddInSettings.get('token');
+    name = AddInSettings.get('name');
     initializeActionHandlers();
     initUI();
     getPolls(renderPolls);

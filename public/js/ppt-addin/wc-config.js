@@ -2,7 +2,7 @@ var WCConfig = function(SettingsController, Config) {
   'use strict';
 
   var isGeneral = false;
-  var pollId = AddInSettings.get('currentPollId');
+  var pollId;
   var wcPoll = 'wcPoll';
 
   function initializeActionHandlers() {
@@ -68,6 +68,7 @@ var WCConfig = function(SettingsController, Config) {
   }
 
   function initialize(generalFlag) {
+    pollId = AddInSettings.get('currentPollId');
     isGeneral = generalFlag || false;
     initializeActionHandlers();
     updateSettings();

@@ -1,9 +1,9 @@
 var Config = function (urls, request) {
   'use strict';
 
-  var token = AddInSettings.get('token');
   var currentTab = 'optionedPoll';
-  var pollId = AddInSettings.get('currentPollId');
+  var token;
+  var pollId;
 
   function resetPoll(pollId, cb) {
     request.put({
@@ -38,6 +38,8 @@ var Config = function (urls, request) {
   }
 
   function initialize() {
+    token = AddInSettings.get('token');
+    pollId = AddInSettings.get('currentPollId');
     initializeActionHandlers();
   }
 

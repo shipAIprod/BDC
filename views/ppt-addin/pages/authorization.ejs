@@ -91,22 +91,21 @@
     <script src="static/js/ppt-addin/authentication.js"></script>
     <script>
       var AddInSettings = null;
-      function setup() {
-        AddInSettings = Office.context.document.settings;
+      function setup(info) {
+        if(info.platform) {
+          AddInSettings = Office.context.document.settings;
+        } else {
+          AddInSettings = {
+            remove: localStorage.removeItem.bind(localStorage),
+            get: localStorage.getItem.bind(localStorage),
+            set: localStorage.setItem.bind(localStorage),
+            saveAsync: function() {}
+          };
+        }
         AddinUI.init();
         Authentication.init();
       }
-      if(typeof Office === 'undefined') {
-        AddInSettings = {
-          remove: AddInSettings.remove,
-          get: AddInSettings.get,
-          set: AddInSettings.remove,
-          saveAsync: function() {}
-        };
-        setup();
-      } else {
-        Office.onReady(setup);
-      }
+      Office.onReady(setup);
     </script>
   </body>
 
