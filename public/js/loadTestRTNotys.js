@@ -37,7 +37,7 @@ var loadTest = (function() {
   ];
   var env = '';
 
-  function onResults() {
+  function onResults(data) {
     var votes = 0;
     for (var optionId in data.response.set) {
       votes += data.response.set[optionId];
