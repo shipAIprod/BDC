@@ -61,7 +61,6 @@ var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, P
 
       SettingsController.init({
         id: currentPollId,
-        idType: 'poll'
       }, function() {
         if (type === 'poll') {
           PollConfig.init();

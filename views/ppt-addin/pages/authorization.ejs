@@ -93,12 +93,12 @@
       var AddInSettings = null;
       function setup(info) {
         if(info.platform) {
-          AddInSettings = Office.context.document.settings;
+          AddInSettings = Office.context.document.settings.bind(Office.context.document);
         } else {
           AddInSettings = {
-            remove: localStorage.removeItem.bind(localStorage),
-            get: localStorage.getItem.bind(localStorage),
-            set: localStorage.setItem.bind(localStorage),
+            remove: BrowserStorage.remove,
+            get: BrowserStorage.get,
+            set: BrowserStorage.set,
             saveAsync: function() {}
           };
         }

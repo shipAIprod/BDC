@@ -5,17 +5,23 @@ var SettingsController = function(urls, request) {
   var settingsId = '';
   var settingsFor = 'poll';
   var logo = '';
+  var saveSettings = debounce(_saveSettings, 400);
 
   function initialize(options, cb) {
-    settingsId = options.id;
-    settingsFor = options.idType;
+    if(options.id) {
+      settingsId = options.id;
+      settingsFor = 'poll';
+    } else {
+      settingsId = 0;
+      settingsFor = 'user';
+    }
+
     logo = AddInSettings.get('logo');
 
     request.get({
       url: urls.pageSettings,
       data: {
         id: settingsId,
-        idType: settingsFor
       },
       contentType: 'application/json',
     }, function(err, data) {
@@ -34,16 +40,18 @@ var SettingsController = function(urls, request) {
 
   function setSetting(key, value) {
     settings[key] = value;
+    saveSettings();
+  }
+
+  function _saveSettings() {
     request.post({
-      url: urls.pageSettings + '?id=' + settingsId + '&idType=' + settingsFor,
+      url: urls.pageSettings + '?id=' + settingsId,
       data: JSON.stringify({
         settings: settings
       }),
       contentType: 'application/json',
     }, function(err, data) {
-      if (err) {
-        delete settings[key];
-      }
+      //
     });
   }
 

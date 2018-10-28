@@ -13,7 +13,6 @@
       var basePath = '<%- basePath %>';
       var urls = JSON.parse('<%- urls %>');
       var AddInSettings = null;
-      var pollId = 0;
     </script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
     <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.debug.js"></script>
@@ -41,16 +40,15 @@
     <script>
       function setup(info) {
         if(info.platform) {
-          AddInSettings = Office.context.document.settings;
+          AddInSettings = Office.context.document.settings.bind(Office.context.document);
         } else {
           AddInSettings = {
-            remove: localStorage.removeItem.bind(localStorage),
-            get: localStorage.getItem.bind(localStorage),
-            set: localStorage.setItem.bind(localStorage),
+            remove: BrowserStorage.remove,
+            get: BrowserStorage.get,
+            set: BrowserStorage.set,
             saveAsync: function() {}
           };
         }
-        pollId = AddInSettings.get('userId');
         AddinUI.init();
         Poll.init();
         PageHandler.init();

@@ -101,7 +101,7 @@ var BrowserStorage = (function() {
 
   function set(key, data, sessionOnly) {
     sessionOnly = sessionOnly || false;
-    if(sessionOnly && haveSessionStorage &&
+    if(sessionOnly &&
        canSaveToSessionStore) {
       sessionStorage.setItem(key, data);
     } else if(haveLocalStorage &&
@@ -112,7 +112,7 @@ var BrowserStorage = (function() {
 
   function remove(key, sessionOnly) {
     sessionOnly = sessionOnly || false;
-    if(sessionOnly && haveSessionStorage &&
+    if(sessionOnly &&
        canSaveToSessionStore) {
       sessionStorage.removeItem(key);
     } else if(haveLocalStorage &&

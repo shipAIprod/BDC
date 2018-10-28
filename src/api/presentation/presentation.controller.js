@@ -36,30 +36,42 @@ export const getPresentationPage = (req, res) => {
 };
 
 export const getPresentationPageSettings = (req, res) => {
-  if(!req.pollId) {
+  if(!req.pollId && !req.userId) {
     return res.status(400).end();
   }
-  const idType = req.query.idType || 'poll';
+  const idType = typeof req.pollId === 'number' ? 'poll' : 'user';
 
   settings.get({
-    id: req.pollId,
+    id: req.pollId || req.userId,
     idType,
   }, (err, data) => {
-    if(err) {
-      return res.status(400).end();
+    if(err || !data) {
+      if(idType === 'poll' && req.userId) {
+        settings.get({
+          id: req.userId,
+          idType: 'user'
+        }, (err, data) => {
+          if(err) {
+            return res.status(400).end();
+          }
+          res.json(data);
+        });
+      } else {
+        return res.status(400).end();
+      }
     }
     res.json(data);
   });
 };
 
 export const updatePresentationPageSettings = (req, res) => {
-  if(!req.body.settings || !req.pollId) {
+  if(!req.body.settings || (!req.pollId && !req.userId)) {
     return res.status(400).end();
   }
-  const idType = req.query.idType || 'poll';
+  const idType = typeof req.pollId === 'number' ? 'poll' : 'user';
 
   settings.save({
-    id: req.pollId,
+    id: req.pollId || req.userId,
     idType,
     settings: req.body.settings,
   });
