@@ -1,5 +1,4 @@
 var SecureRequest = (function ($, TokenM) {
-  var tokens = TokenM.get();
 
   function ajax(params, cb) {
     var error = null;
@@ -20,6 +19,7 @@ var SecureRequest = (function ($, TokenM) {
   }
 
   function addAuthParams(params) {
+    var tokens = TokenM.get();
     if(tokens.link) {
       var connector = '?';
       if(params.url.indexOf('?') !== -1) {

@@ -1,20 +1,19 @@
-var storageService = localStorage;
-if(typeof AddInSettings !== 'undefined') {
-  storageService = AddInSettings;
-} else if(typeof BrowserStorage !== 'undefined') {
-  storageService = BrowserStorage;
-}
-
-var TokenManager = (function(storage, embedId) {
+var TokenManager = (function(embedId) {
   'use strict';
 
-  var sessionToken = storage.getItem('token') || "";
-  var linkToken = embedId || "";
+  var storage = function() {
+    var service = BrowserStorage;
+    if(typeof AddInSettings !== 'undefined') {
+      service = AddInSettings;
+    }
+    return service;
+  };
 
   var get = function() {
+    var storageService = storage();
     return {
-      session: sessionToken,
-      link: linkToken
+      session: storageService && storageService.get('token') || "",
+      link: embedId || ""
     };
   };
 
@@ -26,4 +25,4 @@ var TokenManager = (function(storage, embedId) {
     get: get,
     set: set
   };
-})(storageService, getParameterByName('eId'));
+})(getParameterByName('eId'));
