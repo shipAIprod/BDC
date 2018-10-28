@@ -129,6 +129,7 @@
   <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
   <script src="//code.highcharts.com/highcharts.js"></script>
   <script src="socket.io/socket.io.js"></script>
+  <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.debug.js"></script>
   <script src="static/js/lib/wordcloud2.js"></script>
   <script src="static/js/lib/bootstrap.min.js"></script>
   <script src="static/js/lib/prefixfree.min.js"></script>
@@ -147,17 +148,26 @@
   <script src="static/js/UserToken.js<%- versionSuffix %>"></script>
   <script src="static/js/SecureRequest.js<%- versionSuffix %>"></script>
   <script type="text/javascript">
-      var staticContentLink = '<%- staticContentLink %>',
-          assetsLink = '<%- assetsLink %>',
-          wsOrigin = '<%- wsOrigin %>',
-          wsPath = '<%- wsPath %>',
-          apiPath = '<%- basePath %>',
-          initPollId = '<%- initPollId %>',
-          options = <%- options %>,
-          templateLinks = <%- templateLinks %>,
-          viewType = 'dynamic',
-          demoMode = false,
-          demoData = null;
+    var staticContentLink = '<%- staticContentLink %>',
+        assetsLink = '<%- assetsLink %>',
+        wsOrigin = '<%- wsOrigin %>',
+        wsPath = '<%- wsPath %>',
+        apiPath = '<%- basePath %>',
+        initPollId = '<%- initPollId %>',
+        options = <%- options %>,
+        templateLinks = <%- templateLinks %>,
+        viewType = 'dynamic',
+        demoMode = false,
+        demoData = null,
+        AddInSettings = null;
+
+    function setup(info) {
+      if(info.platform) {
+        AddInSettings = Office.context.document.settings;
+      }
+    }
+
+    Office.onReady(setup);
   </script>
   <script src="static/js/presentation/2.0/data/pollStore.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/data/userStore.js<%- versionSuffix %>"></script>
