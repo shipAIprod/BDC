@@ -40,7 +40,7 @@
     <script>
       function setup(info) {
         if(info.platform) {
-          AddInSettings = Office.context.document.settings.bind(Office.context.document);
+          AddInSettings = Office.context.document.settings;
         } else {
           AddInSettings = {
             remove: BrowserStorage.remove,

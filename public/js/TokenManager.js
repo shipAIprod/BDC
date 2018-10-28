@@ -1,3 +1,10 @@
+var storageService = localStorage;
+if(typeof AddInSettings !== 'undefined') {
+  storageService = AddInSettings;
+} else if(typeof BrowserStorage !== 'undefined') {
+  storageService = BrowserStorage;
+}
+
 var TokenManager = (function(storage, embedId) {
   'use strict';
 
@@ -19,4 +26,4 @@ var TokenManager = (function(storage, embedId) {
     get: get,
     set: set
   };
-})(localStorage, getParameterByName('eId'));
+})(storageService, getParameterByName('eId'));
