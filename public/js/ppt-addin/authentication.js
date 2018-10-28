@@ -58,7 +58,6 @@ var Authentication = function (UiNotification) {
         if (!err && data && data.token) {
           AddInSettings.set('token', data.token);
           AddInSettings.set('name', data.user.name);
-          AddInSettings.set('userId', data.user.id);
           AddInSettings.set('logo', data.user.logo);
           location.href = urls.mainPage; // TODO: Here we should check for currentPollId
         }

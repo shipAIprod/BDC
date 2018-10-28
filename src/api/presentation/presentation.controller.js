@@ -45,22 +45,22 @@ export const getPresentationPageSettings = (req, res) => {
     id: req.pollId || req.userId,
     idType,
   }, (err, data) => {
-    if(err || !data) {
-      if(idType === 'poll' && req.userId) {
-        settings.get({
-          id: req.userId,
-          idType: 'user'
-        }, (err, data) => {
-          if(err) {
-            return res.status(400).end();
-          }
-          res.json(data);
-        });
-      } else {
-        return res.status(400).end();
-      }
+    if(err) {
+      return res.status(400).end();
     }
-    res.json(data);
+    if(!data && idType === 'poll' && req.userId) {
+      settings.get({
+        id: req.userId,
+        idType: 'user'
+      }, (err, data) => {
+        if(err) {
+          return res.status(400).end();
+        }
+        res.json(data);
+      });
+    } else {
+      res.json(data);
+    }
   });
 };
 
