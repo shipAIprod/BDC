@@ -1,4 +1,4 @@
-var Controller = (function($, options, initPollId, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts, FeedbackUI) {
+var Controller = (function($, options, initPollId, links, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts, FeedbackUI) {
   'use strict';
 
   var mode = 'web';
@@ -112,12 +112,16 @@ var Controller = (function($, options, initPollId, UserS, PollS, SettingsS, uiNo
       var clicked = $(e.target);
 
       if (clicked.parents('.presentation-side').length === 0 &&
-        clicked.parents('.modal').length === 0 &&
-        !clicked.hasClass('btn-settings') &&
-        !clicked.hasClass('icon-settings')
-      ) {
+          clicked.parents('.modal').length === 0 &&
+          !clicked.hasClass('btn-settings') &&
+          !clicked.hasClass('icon-settings')) {
         $('body').removeClass('sideopen');
       }
+    });
+
+    $('.back-to-ppt-addin').on('click', function(e) {
+      e.preventDefault();
+      window.location.href = links.PPTAddinMainPage;
     });
 
     //-- Show intro
@@ -228,4 +232,4 @@ var Controller = (function($, options, initPollId, UserS, PollS, SettingsS, uiNo
   return {
     init: initialize
   };
-})(jQuery, options, initPollId, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts, FeedbackUI);
+})(jQuery, options, initPollId, templateLinks, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts, FeedbackUI);

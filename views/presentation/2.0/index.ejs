@@ -183,6 +183,11 @@
     function setup(info) {
       if(info.platform) {
         AddInSettings = Office.context.document.settings;
+        AddInSettings.set = function(key, value) {
+          Office.context.document.settings.set(key, value);
+          this.saveAsync();
+        };
+        $('.back-to-ppt-addin').show();
       }
       Controller.init();
     }

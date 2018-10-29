@@ -59,7 +59,7 @@ var Authentication = function (UiNotification) {
           AddInSettings.set('token', data.token);
           AddInSettings.set('name', data.user.name);
           AddInSettings.set('logo', data.user.logo);
-          location.href = urls.mainPage; // TODO: Here we should check for currentPollId
+          reRoute();
         }
       });
     });
@@ -71,19 +71,17 @@ var Authentication = function (UiNotification) {
     });
   }
 
-  function reRoute(dontRouteToPollsPage) {
-    dontRouteToPollsPage = dontRouteToPollsPage || false;
+  function reRoute() {
     var pollId = AddInSettings.get('currentPollId');
     if(pollId) {
-      // TODO: Route to the presentation page
-    } else if(!dontRouteToPollsPage) {
-      // TODO: Route to polls page
+      location.href = urls.presentation + '?id=' + pollId;
+    } else {
+      location.href = urls.mainPage;
     }
   }
 
   function initialize () {
     // TODO: If routed here from social auth, check for pollId
-    reRoute(true);
     initializeActionHandlers();
   }
 
