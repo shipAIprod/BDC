@@ -159,15 +159,7 @@
         viewType = 'dynamic',
         demoMode = false,
         demoData = null,
-        AddInSettings = null;
-
-    function setup(info) {
-      if(info.platform) {
-        AddInSettings = Office.context.document.settings;
-      }
-    }
-
-    Office.onReady(setup);
+        AddInSettings;
   </script>
   <script src="static/js/presentation/2.0/data/pollStore.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/data/userStore.js<%- versionSuffix %>"></script>
@@ -187,6 +179,16 @@
   <script src="static/js/presentation/2.0/charts/InstructionsChart.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/charts.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/main.js<%- versionSuffix %>"></script>
+  <script type="text/javascript">
+    function setup(info) {
+      if(info.platform) {
+        AddInSettings = Office.context.document.settings;
+      }
+      Controller.init();
+    }
+
+    Office.onReady(setup);
+  </script>
 </body>
 
 </html>

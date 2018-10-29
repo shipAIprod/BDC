@@ -225,5 +225,7 @@ var Controller = (function($, options, initPollId, UserS, PollS, SettingsS, uiNo
     }
   }
 
-  initialize();
+  return {
+    init: initialize
+  };
 })(jQuery, options, initPollId, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts, FeedbackUI);
