@@ -43,7 +43,9 @@
           AddInSettings = Office.context.document.settings;
           AddInSettings.set = function(key, value) {
             Office.context.document.settings.set(key, value);
-            this.saveAsync();
+            this.saveAsync(function(status) {
+              //
+            });
           };
         } else {
           AddInSettings = {
