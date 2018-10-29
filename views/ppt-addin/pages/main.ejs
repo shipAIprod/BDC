@@ -41,18 +41,12 @@
       function setup(info) {
         if(info.platform) {
           AddInSettings = Office.context.document.settings;
-          AddInSettings.set = function(key, value) {
-            Office.context.document.settings.set(key, value);
-            this.saveAsync(function(status) {
-              //
-            });
-          };
         } else {
           AddInSettings = {
             remove: BrowserStorage.remove,
             get: BrowserStorage.get,
             set: BrowserStorage.set,
-            saveAsync: function() {}
+            saveAsync: function(cb) {cb();}
           };
         }
         AddinUI.init();

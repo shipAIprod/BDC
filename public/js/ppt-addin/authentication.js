@@ -41,13 +41,13 @@ var Authentication = function (UiNotification) {
     $('#fb-button').on('click', function (e) {
       e.preventDefault();
       setAuthorizationParameters('facebook', 'signin', 'ppt');
-      location.href = urls.facebook;
+      next(urls.facebook);
     });
 
     $('.btn-google').on('click', function (e) {
       e.preventDefault();
       setAuthorizationParameters('google', 'signin', 'ppt');
-      location.href = urls.google;
+      next(urls.google);
     });
 
     $('#login-form').submit(function (e) {
@@ -67,21 +67,35 @@ var Authentication = function (UiNotification) {
     $('#signup').on('click', function (e) {
       e.preventDefault();
       setAuthorizationParameters('self', 'signup', 'ppt');
-      location.href = urls.signup;
+      next(urls.signup);
+    });
+  }
+
+  function next(url) {
+    AddInSettings.saveAsync(function(result) {
+      if(result && result.status === Office.AsyncResultStatus.Failed) {
+        return UiNotification.new('Failed to save settings', {
+          type: 'error',
+          timeout: true,
+        });
+      }
+      location.href = url;
     });
   }
 
   function reRoute() {
+    if(!checkAuthorization()) return;
     var pollId = AddInSettings.get('currentPollId');
     if(pollId) {
-      location.href = urls.presentation + '?id=' + pollId;
+      next(urls.presentation + '?id=' + pollId);
     } else {
-      location.href = urls.mainPage;
+      next(urls.mainPage);
     }
   }
 
   function initialize () {
     // TODO: If routed here from social auth, check for pollId
+    reRoute();
     initializeActionHandlers();
   }
 
