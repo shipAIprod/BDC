@@ -1,4 +1,4 @@
-var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, PollConfig, QAConfig, WCConfig, UiNotification) {
+var Poll = function(Config, request, Auth, UiNotification, PageHandler, SettingsController, addIn, AddinUI, PollConfig, QAConfig, WCConfig) {
   'use strict';
 
   var polls = [];
@@ -41,20 +41,20 @@ var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, P
     $('.btn-resetpoll').on('click', function(e) {
       e.preventDefault();
       $('.confirmation').addClass('confirmation--visible');
-      currentPollId = $(this).closest('.poll').data('pollid'); // || AddInSettings.get('currentPollId');
+      currentPollId = $(this).closest('.poll').data('pollid'); // || BrowserStorage.get('currentPollId');
     });
 
     $('.btn-add').on('click', function(e) {
       e.preventDefault();
       currentPollId = $(this).closest('.poll').data('pollid') || currentPollId;
-      AddInSettings.set('currentPollId', currentPollId);
-      location.href = urls.presentation + '?id=' + currentPollId;
+      BrowserStorage.set('currentPollId', currentPollId);
+      addIn.next(urls.presentation + '?id=' + currentPollId);
     });
 
     $('.poll__link').on('click', function(e) {
       e.preventDefault();
       currentPollId = $(this).closest('.poll').data('pollid');
-      AddInSettings.set('currentPollId', currentPollId);
+      BrowserStorage.set('currentPollId', currentPollId);
       var type = $(this).closest('.poll').data('type');
       AddinUI.init();
       Config.init();
@@ -62,16 +62,18 @@ var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, P
       SettingsController.init({
         id: currentPollId,
       }, function() {
-        if (type === 'poll') {
-          PollConfig.init();
-          PageHandler.show('#poll-config');
-        } else if (type === 'qa') {
-          QAConfig.init();
-          PageHandler.show('#qa-config');
-        } else {
-          WCConfig.init();
-          PageHandler.show('#wc-config');
-        }
+        BrowserStorage.save(function(result) {
+          if (type === 'poll') {
+            PollConfig.init();
+            PageHandler.show('#poll-config');
+          } else if (type === 'qa') {
+            QAConfig.init();
+            PageHandler.show('#qa-config');
+          } else {
+            WCConfig.init();
+            PageHandler.show('#wc-config');
+          }
+        });
       });
     });
   }
@@ -132,12 +134,7 @@ var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, P
   function initializeActionHandlers() {
     $('#signout-btn').on('click', function(e) {
       e.preventDefault();
-      AddInSettings.remove('token');
-      AddInSettings.remove('currentPollId');
-      AddInSettings.remove('name');
-      AddInSettings.remove('userId');
-      AddInSettings.remove('logo');
-      location.href = urls.authorizationPage;
+      Auth.logout();
     });
 
     $('.btn-cancelconfirmation').on('click', function(e) {
@@ -148,7 +145,7 @@ var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, P
 
     $('.btn-reset').on('click', function(e) {
       e.preventDefault();
-      currentPollId = currentPollId || AddInSettings.get('currentPollId');
+      currentPollId = currentPollId || BrowserStorage.get('currentPollId');
       if (currentPollId) {
         Config.resetPoll(currentPollId, function() {
           getPolls(renderPolls);
@@ -215,8 +212,8 @@ var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, P
   }
 
   function initialize() {
-    token = AddInSettings.get('token');
-    name = AddInSettings.get('name');
+    token = BrowserStorage.get('token');
+    name = BrowserStorage.get('name');
     initializeActionHandlers();
     initUI();
     getPolls(renderPolls);
@@ -226,4 +223,4 @@ var Poll = function(Config, request, PageHandler, SettingsController, AddinUI, P
   return {
     init: initialize,
   };
-}(Config, SecureRequest, PageHandler, SettingsController, AddinUI, PollConfig, QAConfig, WCConfig, UiNotification);
+}(Config, SecureRequest, Authentication, UiNotification, PageHandler, SettingsController, AddIn, AddinUI, PollConfig, QAConfig, WCConfig);

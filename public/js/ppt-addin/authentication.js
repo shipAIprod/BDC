@@ -1,4 +1,4 @@
-var Authentication = function (UiNotification) {
+var Authentication = function ($, UiNotification, addIn) {
   'use strict';
 
   function performLogin(email, password, cb) {
@@ -27,27 +27,27 @@ var Authentication = function (UiNotification) {
   }
 
   function checkAuthorization() {
-    var token = AddInSettings.get('token');
+    var token = BrowserStorage.get('token');
     return !!token;
   }
 
   function setAuthorizationParameters(provider, type, origin) {
-    AddInSettings.set('provider', provider);
-    AddInSettings.set('type', type);
-    AddInSettings.set('origin', origin);
+    BrowserStorage.set('provider', provider);
+    BrowserStorage.set('type', type);
+    BrowserStorage.set('origin', origin);
   }
 
   function initializeActionHandlers() {
     $('#fb-button').on('click', function (e) {
       e.preventDefault();
       setAuthorizationParameters('facebook', 'signin', 'ppt');
-      next(urls.facebook);
+      addIn.next(urls.facebook);
     });
 
     $('.btn-google').on('click', function (e) {
       e.preventDefault();
       setAuthorizationParameters('google', 'signin', 'ppt');
-      next(urls.google);
+      addIn.next(urls.google);
     });
 
     $('#login-form').submit(function (e) {
@@ -56,9 +56,9 @@ var Authentication = function (UiNotification) {
       var password = $(this).find('[name=password]').val();
       performLogin(email, password, function (err, data) {
         if (!err && data && data.token) {
-          AddInSettings.set('token', data.token);
-          AddInSettings.set('name', data.user.name);
-          AddInSettings.set('logo', data.user.logo);
+          BrowserStorage.set('token', data.token);
+          BrowserStorage.set('name', data.user.name);
+          BrowserStorage.set('logo', data.user.logo);
           reRoute();
         }
       });
@@ -67,40 +67,47 @@ var Authentication = function (UiNotification) {
     $('#signup').on('click', function (e) {
       e.preventDefault();
       setAuthorizationParameters('self', 'signup', 'ppt');
-      next(urls.signup);
+      addIn.next(urls.signup);
     });
   }
 
-  function next(url) {
-    AddInSettings.saveAsync(function(result) {
-      if(result && result.status === Office.AsyncResultStatus.Failed) {
-        return UiNotification.new('Failed to save settings', {
-          type: 'error',
-          timeout: true,
-        });
+  function logout() {
+    BrowserStorage.remove('token');
+    BrowserStorage.remove('currentPollId');
+    BrowserStorage.remove('name');
+    BrowserStorage.remove('userId');
+    BrowserStorage.remove('logo');
+    addIn.next(urls.authorizationPage);
+  }
+
+  function listenFor401() {
+    $(document).ajaxComplete(function(ev, xhr, details) {
+      if(xhr.status === 401 && details.url.indexOf(window.location.host) !== -1) {
+        logout();
       }
-      location.href = url;
     });
   }
 
   function reRoute() {
     if(!checkAuthorization()) return;
-    var pollId = AddInSettings.get('currentPollId');
+    var pollId = BrowserStorage.get('currentPollId');
     if(pollId) {
-      next(urls.presentation + '?id=' + pollId);
+      addIn.next(urls.presentation + '?id=' + pollId);
     } else {
-      next(urls.mainPage);
+      addIn.next(urls.mainPage);
     }
   }
 
   function initialize () {
     // TODO: If routed here from social auth, check for pollId
+    listenFor401();
     reRoute();
     initializeActionHandlers();
   }
 
   return {
     init: initialize,
+    logout: logout,
     isAuthorized: checkAuthorization,
   };
-}(UiNotification);
+}(jQuery, UiNotification, AddIn);

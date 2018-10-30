@@ -16,7 +16,7 @@ var SettingsController = function(urls, request) {
       settingsFor = 'user';
     }
 
-    logo = AddInSettings.get('logo');
+    logo = BrowserStorage.get('logo');
 
     request.get({
       url: urls.pageSettings,
@@ -65,13 +65,18 @@ var SettingsController = function(urls, request) {
         progressCb(progress);
       },
       function(err, response) {
+        // TODO: Check err
         logo = urls.assetsLink + response.uploadedFile;
-        AddInSettings.set('logo', logo);
+
         request.put({
           url: urls.userLogo,
           data: { logo: logo },
         }, function(err, data) {
-          done(err || null);
+          // TODO: Check err
+          BrowserStorage.set('logo', logo);
+          BrowserStorage.save(function(result) {
+            done(err || null);
+          });
         });
       });
   }

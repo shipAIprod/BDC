@@ -1,18 +1,9 @@
-var TokenManager = (function(embedId) {
+var TokenManager = (function(embedId, storage) {
   'use strict';
 
-  var storage = function() {
-    var service = BrowserStorage;
-    if(typeof AddInSettings !== 'undefined') {
-      service = AddInSettings;
-    }
-    return service;
-  };
-
   var get = function() {
-    var storageService = storage();
     return {
-      session: storageService && storageService.get('token') || "",
+      session: storage.get('token') || "",
       link: embedId || ""
     };
   };
@@ -25,4 +16,4 @@ var TokenManager = (function(embedId) {
     get: get,
     set: set
   };
-})(getParameterByName('eId'));
+})(getParameterByName('eId'), BrowserStorage);

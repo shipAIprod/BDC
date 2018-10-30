@@ -68,7 +68,7 @@ var WCConfig = function(SettingsController, Config) {
   }
 
   function initialize(generalFlag) {
-    pollId = AddInSettings.get('currentPollId');
+    pollId = BrowserStorage.get('currentPollId');
     isGeneral = generalFlag || false;
     initializeActionHandlers();
     updateSettings();

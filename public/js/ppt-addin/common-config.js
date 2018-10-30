@@ -38,8 +38,8 @@ var Config = function (urls, request) {
   }
 
   function initialize() {
-    token = AddInSettings.get('token');
-    pollId = AddInSettings.get('currentPollId');
+    token = BrowserStorage.get('token');
+    pollId = BrowserStorage.get('currentPollId');
     initializeActionHandlers();
   }
 

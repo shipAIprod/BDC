@@ -61,75 +61,61 @@ function constructAnswerDate(receivedTimeStamp) {
 }
 
 var BrowserStorage = (function() {
-  'use strict';
+'use strict';
 
-  var haveSessionStorage = true;
-  var haveLocalStorage = true;
-  var canSaveToLocalStore = true;
-  var canSaveToSessionStore = true;
+  var type = 'local';
+  var stores = {
+    local: {
+      get: function() {return null;},
+      set: function() {},
+      remove: function() {},
+      saveAsync: function(cb) {cb();}
+    }
+  };
 
   function init() {
     if(typeof localStorage === 'undefined') {
-      haveLocalStorage = false;
-    }
-    if(typeof sessionStorage === 'undefined') {
-      haveSessionStorage = false;
+      return;
     }
 
-    saveTest();
+    stores.local.get = localStorage.getItem.bind(localStorage);
+    stores.local.set = localStorage.setItem.bind(localStorage);
+    stores.local.remove = localStorage.removeItem.bind(localStorage);
+
+    setTest();
   }
 
-  function saveTest() {
-    if(haveLocalStorage) {
-      try {
-        localStorage.setItem('test', 'test');
-      } catch(e) {
-        canSaveToLocalStore = false;
-        // Might be Safari in private browsing mode
-        alert('Your browser does not support storage of settings. If you are using Safari in private mode, please switch to normal mode to resolve this issue.');
-      }
-    }
-
-    if(haveSessionStorage) {
-      try {
-        sessionStorage.setItem('test', 'test');
-      } catch(e) {
-        canSaveToSessionStore = false;
-      }
+  function setTest() {
+    try {
+      stores['local'].set('test', 'test');
+    } catch(e) {
+      stores['local'].set = function() {};
+      stores['local'].remove = function() {};
+      // Might be Safari in private browsing mode
+      alert('Your browser does not support storage of settings. If you are using Safari in private mode, please switch to normal mode to resolve this issue.');
     }
   }
 
-  function set(key, data, sessionOnly) {
-    sessionOnly = sessionOnly || false;
-    if(sessionOnly &&
-       canSaveToSessionStore) {
-      sessionStorage.setItem(key, data);
-    } else if(haveLocalStorage &&
-       canSaveToLocalStore) {
-      localStorage.setItem(key, data);
-    }
+  function set(key, data) {
+    stores[type].set(key, data);
   }
 
-  function remove(key, sessionOnly) {
-    sessionOnly = sessionOnly || false;
-    if(sessionOnly &&
-       canSaveToSessionStore) {
-      sessionStorage.removeItem(key);
-    } else if(haveLocalStorage &&
-       canSaveToLocalStore) {
-      localStorage.removeItem(key);
-    }
+  function remove(key) {
+    stores[type].remove(key);
   }
 
-  function get(key, sessionOnly) {
-    sessionOnly = sessionOnly || false;
-    var data = null;
-    if(sessionOnly && haveSessionStorage) {
-      data = sessionStorage.getItem(key);
-    } else if(haveLocalStorage) {
-      data = localStorage.getItem(key);
-    }
-    return data;
+  function get(key) {
+    return stores[type].get(key);
+  }
+
+  function save(cb) {
+    stores[type].saveAsync(cb);
+  }
+
+  function switchStore(store) {
+    // It is up to the store to maintain same interface
+    stores['ext'] = store;
+    type = 'ext';
   }
 
   init();
@@ -137,7 +123,9 @@ var BrowserStorage = (function() {
   return {
     set: set,
     get: get,
-    remove: remove
+    remove: remove,
+    save: save,
+    updateStore: switchStore,
   };
 
 })();

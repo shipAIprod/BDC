@@ -16,7 +16,7 @@ var GeneralConfig = function(SettingsController, WCConfig, QAConfig, PollConfig,
 
     $('.btn-add').on('click', function(e) {
       e.preventDefault();
-      var pollId = AddInSettings.get('currentPollId');
+      var pollId = BrowserStorage.get('currentPollId');
       location.href = urls.presentation + '?id=' + pollId;
     });
 
