@@ -116,7 +116,7 @@ export function list({pollId, userId}, callback, properties = {}, refDateTime = 
   }
 
   const cacheBreakExpression = 'author <> :cacheBreakParam';
-  if(params.FilterExpression.length) {
+  if(params.FilterExpression) {
     params.FilterExpression += ' AND ';
   }
   params.FilterExpression += cacheBreakExpression;
