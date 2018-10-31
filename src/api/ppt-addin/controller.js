@@ -4,6 +4,7 @@ const urls = {
   facebook: `${basePath}api/v1/auth/facebook`,
   google: `${basePath}api/v1/auth/google`,
   auth: `${basePath}api/v1/auth/`,
+  authCheck: `${basePath}api/v1/users/me`,
   signup: `${basePath}api/v1/registration/signup`,
   pollsList: `${basePath}api/v1/poll/list`,
   numPolls: `${basePath}api/v1/poll/total`,

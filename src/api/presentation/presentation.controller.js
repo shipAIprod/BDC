@@ -115,6 +115,7 @@ const getPresentationPageModel = (initPollId, options = {}) => {
       uploadImageLink: `${viewModel.basePath}api/v1/asset/image/`,
       pageSettings: `${viewModel.basePath}presentation/poll/page/settings`,
       PPTAddinMainPage: `${viewModel.basePath}api/v1/ppt/main`,
+      PPTAddinAuthPage: `${viewModel.basePath}api/v1/ppt/authorization`,
       editPoll: `${process.env.SERVER_ORIGIN}/poll/edit/`,
       resetPoll: `${viewModel.basePath}api/v1/poll/reset`,
       createPoll: `${process.env.SERVER_ORIGIN}/poll/create`,

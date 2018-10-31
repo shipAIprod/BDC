@@ -2,7 +2,6 @@ var Config = function (urls, request) {
   'use strict';
 
   var currentTab = 'optionedPoll';
-  var token;
   var pollId;
 
   function resetPoll(pollId, cb) {
@@ -38,7 +37,6 @@ var Config = function (urls, request) {
   }
 
   function initialize() {
-    token = BrowserStorage.get('token');
     pollId = BrowserStorage.get('currentPollId');
     initializeActionHandlers();
   }

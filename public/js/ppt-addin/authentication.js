@@ -26,9 +26,22 @@ var Authentication = function ($, UiNotification, addIn) {
     });
   }
 
-  function checkAuthorization() {
+  function checkAuthorization(cb) {
     var token = BrowserStorage.get('token');
-    return !!token;
+    $.ajax({
+      url: urls.authCheck,
+      type: 'GET',
+      contentType: 'application/json',
+      headers: {
+        "Authorization": 'bearer ' + token
+      },
+      success: function(response) {
+        cb(true);
+      },
+      error: function(err) {
+        cb(false);
+      }
+    });
   }
 
   function setAuthorizationParameters(provider, type, origin) {
@@ -72,6 +85,7 @@ var Authentication = function ($, UiNotification, addIn) {
   }
 
   function logout() {
+    if(window.location.href.indexOf(urls.authorizationPage) !== -1) return;
     BrowserStorage.remove('token');
     BrowserStorage.remove('currentPollId');
     BrowserStorage.remove('name');
@@ -88,26 +102,28 @@ var Authentication = function ($, UiNotification, addIn) {
     });
   }
 
-  function reRoute() {
-    if(!checkAuthorization()) return;
-    var pollId = BrowserStorage.get('currentPollId');
-    if(pollId) {
-      addIn.next(urls.presentation + '?id=' + pollId);
-    } else {
-      addIn.next(urls.mainPage);
-    }
+  function reRoute(lightInit) {
+    checkAuthorization(function(authorized) {
+      if(!authorized || lightInit) return;
+      var pollId = BrowserStorage.get('currentPollId');
+      if(pollId) {
+        addIn.next(urls.presentation + '?id=' + pollId);
+      } else {
+        addIn.next(urls.mainPage);
+      }
+    });
   }
 
-  function initialize () {
+  function initialize (lightInit) {
     // TODO: If routed here from social auth, check for pollId
+    lightInit = lightInit || false;
     listenFor401();
-    reRoute();
-    initializeActionHandlers();
+    reRoute(lightInit);
+    !lightInit && initializeActionHandlers();
   }
 
   return {
     init: initialize,
     logout: logout,
-    isAuthorized: checkAuthorization,
   };
 }(jQuery, UiNotification, AddIn);
