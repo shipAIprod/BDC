@@ -1,5 +1,5 @@
-var GameToken = (function(pollId) {
-  var token = localStorage.getItem('authorization_token') || "";
+var GameToken = (function(storage) {
+  var token = storage.get('authorization_token') || "";
 
   function getToken() {
     return token;
@@ -17,4 +17,4 @@ var GameToken = (function(pollId) {
     get: getToken,
     refresh: refreshToken
   };
-})();
+})(BrowserStorage);

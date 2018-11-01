@@ -1,4 +1,4 @@
-var Controller = (function($, options, initPollId, links, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts, FeedbackUI) {
+var Controller = (function($, options, initPollId, links, storage, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts, FeedbackUI) {
   'use strict';
 
   var mode = 'web';
@@ -22,8 +22,8 @@ var Controller = (function($, options, initPollId, links, UserS, PollS, Settings
         mode = 'embed';
       }
 
-      if (localStorage.getItem('origin') === 'ppt') {
-        mode = localStorage.getItem('origin');
+      if (storage.get('origin') === 'ppt') {
+        mode = storage.get('origin');
       }
 
       PollS.init(filters, {
@@ -232,4 +232,4 @@ var Controller = (function($, options, initPollId, links, UserS, PollS, Settings
   return {
     init: initialize
   };
-})(jQuery, options, initPollId, templateLinks, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts, FeedbackUI);
+})(jQuery, options, initPollId, templateLinks, BrowserStorage, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts, FeedbackUI);

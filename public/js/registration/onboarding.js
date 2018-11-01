@@ -73,7 +73,7 @@ function getPhoneNumbers(areaCode, cb) {
 }
 
 function initOnboarding() {
-  token = localStorage.getItem('token');
+  token = BrowserStorage.get('token');
   if (!token) {
     token = getParameterByName('token');
 
@@ -141,7 +141,7 @@ function createDemoPoll() {
 }
 
 function routeToPollsPage() {
-  var origin = localStorage.getItem('origin');
+  var origin = BrowserStorage.get('origin');
   if (!origin || origin === 'web') {
     location.href = '/poll/list';
   } else {

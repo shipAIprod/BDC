@@ -61,7 +61,7 @@ function initSignUpPage() {
 
   $('.login-button').on('click', function(e) {
     e.preventDefault();
-    var origin = localStorage.getItem('origin');
+    var origin = BrowserStorage.get('origin');
     if (origin && origin === 'ppt') {
       location.href = basePath + 'api/v1/ppt/authorization';
     } else {

@@ -1,5 +1,5 @@
-var SessionToken = (function(pollId) {
-  var token = localStorage.getItem('token') || "";
+var SessionToken = (function(storage) {
+  var token = storage.get('token') || "";
 
   function getToken() {
     return token;
@@ -17,4 +17,4 @@ var SessionToken = (function(pollId) {
     get: getToken,
     refresh: refreshToken
   };
-})();
+})(BrowserStorage);

@@ -25,7 +25,7 @@ function getUrlParameter(sParam) {
 
 function initPayment () {
   selectedPlanId = getUrlParameter('planId');
-  token = localStorage.getItem('token');
+  token = BrowserStorage.get('token');
   if (!token) {
     token = getUrlParameter('token');
   }
