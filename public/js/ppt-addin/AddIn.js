@@ -24,6 +24,12 @@ var AddIn = (function($, Office, storage) {
       setupStore(info);
       cb();
     });
+    Office.initialize = function() {
+      if (OfficeHelpers.Authenticator.isAuthDialog()) return;
+      var authenticator = new OfficeHelpers.Authenticator();
+      authenticator.endpoints.registerFacebookAuth('773563192653801');
+      //authenticator.endpoints.registerGoogleAuth('client id here');
+    };
   }
 
   return {

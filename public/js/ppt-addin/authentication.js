@@ -54,7 +54,21 @@ var Authentication = function ($, UiNotification, addIn) {
     $('#fb-button').on('click', function (e) {
       e.preventDefault();
       setAuthorizationParameters('facebook', 'signin', 'ppt');
-      addIn.next(urls.facebook);
+      authenticator
+      .authenticate(OfficeHelpers.DefaultEndpoints.Facebook)
+      .then(function (token) {
+        UiNotification.new('FB auth: ' + token, {
+          type: 'success',
+          timeout: true,
+        });
+        console.log('FB auth', token);
+        //BrowserStorage.set('token', data.token);
+        //BrowserStorage.set('name', data.user.name);
+        //BrowserStorage.set('logo', data.user.logo);
+        //reRoute();
+      })
+      .catch(OfficeHelpers.Utilities.log);
+      //addIn.next(urls.facebook);
     });
 
     $('.btn-google').on('click', function (e) {
