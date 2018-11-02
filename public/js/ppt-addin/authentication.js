@@ -56,7 +56,7 @@ var Authentication = function ($, UiNotification, addIn) {
       setAuthorizationParameters('facebook', 'signin', 'ppt');
       var authenticator = addIn.OfficeAuthHelper();
       authenticator
-      .authenticate(OfficeHelpers.DefaultEndpoints.Facebook)
+      .authenticate(OfficeHelpers.DefaultEndpoints.Facebook, true)
       .then(function (token) {
         $.post(urls.log, {message: JSON.stringify(token)});
         //BrowserStorage.set('token', data.token);
