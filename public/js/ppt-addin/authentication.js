@@ -54,6 +54,7 @@ var Authentication = function ($, UiNotification, addIn) {
     $('#fb-button').on('click', function (e) {
       e.preventDefault();
       setAuthorizationParameters('facebook', 'signin', 'ppt');
+      var authenticator = addIn.OfficeAuthHelper();
       authenticator
       .authenticate(OfficeHelpers.DefaultEndpoints.Facebook)
       .then(function (token) {

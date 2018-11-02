@@ -1,5 +1,6 @@
 var AddIn = (function($, Office, storage) {
 'use strict';
+  var officeAuthHelper;
 
   function next(url) {
     storage.save(function(result) {
@@ -26,14 +27,19 @@ var AddIn = (function($, Office, storage) {
     });
     Office.initialize = function() {
       if (OfficeHelpers.Authenticator.isAuthDialog()) return;
-      var authenticator = new OfficeHelpers.Authenticator();
-      authenticator.endpoints.registerFacebookAuth('773563192653801');
-      //authenticator.endpoints.registerGoogleAuth('client id here');
+      officeAuthHelper = new OfficeHelpers.Authenticator();
+      officeAuthHelper.endpoints.registerFacebookAuth('773563192653801');
+      //officeAuthHelper.endpoints.registerGoogleAuth('client id here');
     };
+  }
+
+  function getAuthenticator() {
+    return officeAuthHelper;
   }
 
   return {
     init: initialize,
     next: next,
+    OfficeAuthHelper: getAuthenticator
   };
 })(jQuery, Office, BrowserStorage);
