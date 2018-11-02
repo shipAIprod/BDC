@@ -145,7 +145,7 @@ function routeToPollsPage() {
   if (!origin || origin === 'web') {
     location.href = '/poll/list';
   } else {
-    location.href = '/api/v1/ppt/authorization';
+    location.href = basePath + 'api/v1/ppt/authorization';
   }
 }
 

@@ -82,6 +82,29 @@ var Authentication = function ($, UiNotification, addIn) {
       setAuthorizationParameters('self', 'signup', 'ppt');
       addIn.next(urls.signup);
     });
+
+    $('.reset-password-link').on('click', function(e) {
+      e.preventDefault();
+      if(!$('.forgot-password-email').val() || !$('.forgot-password-email')[0].checkValidity()) {
+        return UiNotification.new('Please check your email and try again', {
+          type: 'error',
+          timeout: true,
+        });
+      }
+      sendPasswordResetEmail($('.forgot-password-email').val(), function(err, response) {
+        if(err) {
+          UiNotification.new('Please check your email and try again', {
+            type: 'error',
+            timeout: true,
+          });
+        } else {
+          UiNotification.new('Please check your email, we have sent a password reset link', {
+            type: 'success',
+            timeout: true,
+          });
+        }
+      });
+    });
   }
 
   function logout() {
@@ -99,6 +122,24 @@ var Authentication = function ($, UiNotification, addIn) {
       if(xhr.status === 401 && details.url.indexOf(window.location.host) !== -1) {
         logout();
       }
+    });
+  }
+
+  function sendPasswordResetEmail(email, cb) {
+    $.ajax({
+      method: 'POST',
+      url: urls.forgotPassword,
+      data: JSON.stringify({
+        email: email,
+      }),
+      dataType: 'json',
+      contentType: 'application/json; charset=utf-8',
+      success: function (response) {
+        cb(null, response);
+      },
+      error: function (err, message) {
+        cb(err, null);
+      },
     });
   }
 
