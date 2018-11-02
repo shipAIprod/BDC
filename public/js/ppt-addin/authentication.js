@@ -58,11 +58,7 @@ var Authentication = function ($, UiNotification, addIn) {
       authenticator
       .authenticate(OfficeHelpers.DefaultEndpoints.Facebook)
       .then(function (token) {
-        UiNotification.new('FB auth: ' + JSON.stringify(token), {
-          type: 'success',
-          timeout: true,
-        });
-        console.log('FB auth', token);
+        $.post(urls.log, {message: JSON.stringify(token)});
         //BrowserStorage.set('token', data.token);
         //BrowserStorage.set('name', data.user.name);
         //BrowserStorage.set('logo', data.user.logo);

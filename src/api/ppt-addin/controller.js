@@ -6,6 +6,7 @@ const urls = {
   auth: `${basePath}api/v1/auth/`,
   forgotPassword: `${basePath}api/v1/password/forgot`,
   authCheck: `${basePath}api/v1/users/me`,
+  log: `${basePath}api/v1/open/log`,
   signup: `${basePath}api/v1/registration/signup`,
   pollsList: `${basePath}api/v1/poll/list`,
   numPolls: `${basePath}api/v1/poll/total`,

@@ -196,6 +196,16 @@ function starFeedback(req, res, next) {
   });
 }
 
+function log(req, res) {
+  try {
+    const message = JSON.parse(req.body.message);
+    console.log('[EXT-LOG]', message);
+  } catch(e) {
+    console.log('bad message');
+  }
+  res.status(200).end();
+}
+
 export default {
   authoriseWithToken,
   getPollDetails,
@@ -205,6 +215,7 @@ export default {
   formReqForPollCreation,
   starFeedback,
   stopPoll,
+  log,
   responseHandlerForPoll: responseHandler.forPoll,
   responseHandlerForPollList: responseHandler.forPollList,
   responseHandlerForFeedback: responseHandler.forFeedback,
