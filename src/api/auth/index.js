@@ -4,6 +4,7 @@ import * as controller from './auth.controller';
 import * as userController from '../users/users.controller';
 import registrationController from '../registration/controller';
 import resourceLimitController from '../../controllers/responseLimit';
+import model from '../../controllers/model/template';
 
 const basePath = process.env.API_ROOT;
 
@@ -55,11 +56,11 @@ router.get('/:provider/callback',
     const email = emails && emails.length ? emails[0].value : '';
     const name = displayName || `${givenName} ${familyName}`;
     const user = { id, provider, email, name };
-    res.render('registration/callback-template', {
-      basePath,
+    const templateModel = Object.assign(model.get(), {
       socialAuthLink: `${basePath}api/v1/auth/social`,
       user: JSON.stringify(user),
     });
+    res.render('registration/callback-template', templateModel);
   },
 );
 
