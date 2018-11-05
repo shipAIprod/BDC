@@ -69,7 +69,7 @@ function uploadImage(image, token, secret, callback) {
   });
 }
 
-function getTweets({token, secret, TwitterUserId}, cb) {
+function getTweetsFromTwitter({token, secret, TwitterUserId}, cb) {
   client.getTimeline('user_timeline', {
       user_id: TwitterUserId,
       count: 100,
@@ -86,17 +86,25 @@ function saveTweetsToCache(TwitterUserId, data) {
   cache.setex(`TweetsFor${TwitterUserId}`, 60, JSON.stringify(data));
 }
 
-function tweets({token, secret, TwitterUserId}, cb) {
+function getTweetsFromCache(TwitterUserId, cb) {
   cache.get(`TweetsFor${TwitterUserId}`, (err, data) => {
     if(err || !data) {
-      getTweets({token, secret, TwitterUserId}, (err, data) => {
+      cb(null);
+    } else {
+      cb(JSON.parse(data));
+    }
+  });
+}
+
+function tweets({token, secret, TwitterUserId}, cb) {
+  getTweetsFromCache(TwitterUserId, (data) => {
+    if(!data) {
+      getTweetsFromTwitter({token, secret, TwitterUserId}, (err, data) => {
         cb(err, data);
-        if(!err && data) {
-          saveTweetsToCache(TwitterUserId, data);
-        }
+        !err && data && saveTweetsToCache(TwitterUserId, data);
       });
     } else {
-      cb(null, JSON.parse(data));
+      cb(null, data);
     }
   });
 }
