@@ -89,6 +89,7 @@ function saveTweetsToCache(TwitterUserId, data) {
 function getTweetsFromCache(TwitterUserId, cb) {
   cache.get(`TweetsFor${TwitterUserId}`, (err, data) => {
     if(err || !data) {
+      err && console.error('Failed to get tweets from cache:', err);
       cb(null);
     } else {
       cb(JSON.parse(data));
@@ -101,6 +102,7 @@ function tweets({token, secret, TwitterUserId}, cb) {
     if(!data) {
       getTweetsFromTwitter({token, secret, TwitterUserId}, (err, data) => {
         cb(err, data);
+        err && console.error('Failed to get tweets from Twitter:', err);
         !err && data && saveTweetsToCache(TwitterUserId, data);
       });
     } else {
