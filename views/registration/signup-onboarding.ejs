@@ -301,6 +301,7 @@
       </div>
     </div>
   </div>
+  <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.debug.js"></script>
   <script src="https://cdn.ravenjs.com/3.25.1/raven.min.js" crossorigin="anonymous"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-polyfill/6.23.0/polyfill.min.js"></script>
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
@@ -314,8 +315,15 @@
   <script src="static/js/registration/index.js?v=2"></script>
   <script src="static/js/registration/onboarding.js"></script>
   <script>
-  basePath = '<%- basePath %>';
-  phoneList = <%- JSON.stringify(phoneList) %>;
-  initOnboarding();
+    basePath = '<%- basePath %>';
+    phoneList = <%- JSON.stringify(phoneList) %>;
 
+    function setup(info) {
+      if(info.platform && Office.context && Office.context.document) {
+        BrowserStorage.updateStore(Office.context.document.settings);
+      }
+      initOnboarding();
+    }
+
+    Office.onReady(setup);
   </script>
