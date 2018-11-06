@@ -15,7 +15,7 @@ var AddIn = (function($, Office, storage) {
   }
 
   function setupStore(info) {
-    if (info.platform) {
+    if (info.platform && Office.context && Office.context.document) {
       storage.updateStore(Office.context.document.settings);
     }
   }
