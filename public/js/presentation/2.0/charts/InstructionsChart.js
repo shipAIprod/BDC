@@ -8,7 +8,7 @@ var InstructionsChart = (function($, ofi) {
     }
     this.options = [];
     this.containerClass = '';
-    ofi($('img.intro-img')[0]);
+    ofi();
   }
 
   InstructionsChart.prototype.updateColor = function(color) {
