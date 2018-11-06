@@ -1,4 +1,4 @@
-var Controller = (function($, options, initPollId, links, storage, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts, FeedbackUI) {
+var Controller = (function($, options, initPollId, links, storage, ofi, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts, FeedbackUI) {
   'use strict';
 
   var mode = 'web';
@@ -42,8 +42,7 @@ var Controller = (function($, options, initPollId, links, storage, UserS, PollS,
       FeedbackUI.init();
     });
 
-    var introImage = document.querySelector('img.intro-img');
-    objectFitImages(introImage);
+    ofi();
   }
 
   function onPollNew() {
@@ -232,4 +231,4 @@ var Controller = (function($, options, initPollId, links, storage, UserS, PollS,
   return {
     init: initialize
   };
-})(jQuery, options, initPollId, templateLinks, BrowserStorage, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts, FeedbackUI);
+})(jQuery, options, initPollId, templateLinks, BrowserStorage, objectFitImages, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts, FeedbackUI);
