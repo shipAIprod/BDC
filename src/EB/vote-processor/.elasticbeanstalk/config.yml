@@ -1,0 +1,14 @@
+branch-defaults:
+  default:
+    environment: ballotVoteProcessor-env
+environment-defaults:
+  ballotVoteProcessor-env:
+    branch: null
+    repository: null
+global:
+  application_name: ballot-vote-processor
+  default_ec2_keyname: ballot-staging
+  default_platform: 64bit Amazon Linux 2018.03 v4.5.4 running Node.js
+  default_region: us-east-2
+  profile: eb-cli
+  sc: null

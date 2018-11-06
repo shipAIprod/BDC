@@ -1,4 +1,4 @@
-var InstructionsChart = (function() {
+var InstructionsChart = (function($, ofi) {
   'use strict';
 
   function InstructionsChart(args) {
@@ -8,6 +8,7 @@ var InstructionsChart = (function() {
     }
     this.options = [];
     this.containerClass = '';
+    ofi($('img.intro-img')[0]);
   }
 
   InstructionsChart.prototype.updateColor = function(color) {
@@ -44,4 +45,4 @@ var InstructionsChart = (function() {
   };
 
   return InstructionsChart;
-}());
+}(jQuery, objectFitImages));
