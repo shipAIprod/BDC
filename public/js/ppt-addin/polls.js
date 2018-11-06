@@ -79,10 +79,15 @@ var Poll = function(Config, request, Auth, UiNotification, PageHandler, Settings
   }
 
   function renderPolls(err, data) {
-    if (err || !data || !data.length) {
+    if (err || !data) {
       return UiNotification.new('Unable to refresh polls', {
         type: 'error',
         timeout: true,
+      });
+    } else if(!data.length) {
+      return UiNotification.new('You do not have any polls', {
+        type: 'success',
+        timeout: 'short',
       });
     } else {
       UiNotification.new('Refreshing polls..', {

@@ -15,15 +15,16 @@ var AddIn = (function($, Office, storage) {
   }
 
   function setupStore(info) {
-    if (info.platform && Office.context && Office.context.document) {
+    var storeAvailable = info.platform && Office.context && Office.context.document;
+    if (storeAvailable) {
       storage.updateStore(Office.context.document.settings);
     }
+    return storeAvailable;
   }
 
   function initialize(cb) {
     Office.onReady(function(info) {
-      setupStore(info);
-      cb();
+      cb(setupStore(info));
     });
     Office.initialize = function() {
       if (OfficeHelpers.Authenticator.isAuthDialog()) return;
