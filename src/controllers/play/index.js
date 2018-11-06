@@ -59,7 +59,7 @@ export function loadPlayView(req, res, next) {
   req.viewModel = model.get();
   Object.assign(req.viewModel, {
     viewType: req.playState,
-    embedClass: typeof req.query.e !== 'undefined' ? 'embed' : '',
+    embedClass: typeof req.query.e !== 'undefined' ? 'embed embedmode' : '',
     accountName: req.accountName,
     dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}`,
     gamify: req.gamify

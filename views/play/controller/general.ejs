@@ -1,5 +1,4 @@
 var initAnim = false,
-    isEmbedded = getParameterByName('e'),
     twoOptions = $('body').hasClass('two-options'),
     hasOptionDivider = $('.voting-options .option-divider').length > 0,
     showUserVote = $('body').hasClass('user-vote'),
@@ -21,9 +20,6 @@ var initAnim = false,
 $(document).ready(function() {
   View.init();
   gamification && gamification.init();
-  if(isEmbedded) {
-    $('body').addClass('embedmode');
-  }
   View.checkStoryLinkSupport($('.templates .story-link').length);
   preloader();
 
@@ -485,7 +481,7 @@ function putVoteOption(optionData, index, isLastOption) {
   if (!update) {
     if(twoOptions && hasOptionDivider) {
       if(index > 1) {
-        $row.find('.vote-name-plaque').attr('src', 'static/img/plaque-two-right.png');
+        $row.find('.vote-name-plaque').attr('src', $row.find('.vote-name-plaque').attr('src').replace('left', 'right'));
         $('.voting-options').append($row);
       } else {
         $('.voting-options').prepend($row);
