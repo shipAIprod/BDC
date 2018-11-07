@@ -199,7 +199,8 @@ function starFeedback(req, res, next) {
 function log(req, res) {
   try {
     const message = JSON.parse(req.body.message);
-    console.log('[EXT-LOG]', message);
+    console.log('[EXT-LOG][MSG]', message);
+    console.log('[EXT-LOG][CKE]', req.cookies);
   } catch(e) {
     console.log('bad message');
   }
