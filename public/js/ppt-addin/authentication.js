@@ -1,4 +1,4 @@
-var Authentication = function ($, UiNotification, addIn) {
+var Authentication = function ($, UiNotification, addIn, storage) {
   'use strict';
 
   function performLogin(email, password, cb) {
@@ -27,7 +27,7 @@ var Authentication = function ($, UiNotification, addIn) {
   }
 
   function checkAuthorization(cb) {
-    var token = BrowserStorage.get('token');
+    var token = storage.get('token');
     $.ajax({
       url: urls.authCheck,
       type: 'GET',
@@ -45,9 +45,9 @@ var Authentication = function ($, UiNotification, addIn) {
   }
 
   function setAuthorizationParameters(provider, type, origin) {
-    BrowserStorage.set('provider', provider);
-    BrowserStorage.set('type', type);
-    BrowserStorage.set('origin', origin);
+    storage.set('provider', provider);
+    storage.set('type', type);
+    storage.set('origin', origin);
   }
 
   function initializeActionHandlers() {
@@ -61,9 +61,9 @@ var Authentication = function ($, UiNotification, addIn) {
       .authenticate(OfficeHelpers.DefaultEndpoints.Facebook, true)
       .then(function (token) {
         $.post(urls.log, {message: JSON.stringify(token)});
-        //BrowserStorage.set('token', data.token);
-        //BrowserStorage.set('name', data.user.name);
-        //BrowserStorage.set('logo', data.user.logo);
+        //storage.set('token', data.token);
+        //storage.set('name', data.user.name);
+        //storage.set('logo', data.user.logo);
         //reRoute();
       })
       .catch(OfficeHelpers.Utilities.log);
@@ -82,9 +82,9 @@ var Authentication = function ($, UiNotification, addIn) {
       var password = $(this).find('[name=password]').val();
       performLogin(email, password, function (err, data) {
         if (!err && data && data.token) {
-          BrowserStorage.set('token', data.token);
-          BrowserStorage.set('name', data.user.name);
-          BrowserStorage.set('logo', data.user.logo);
+          storage.set('token', data.token);
+          storage.set('name', data.user.name);
+          storage.set('logo', data.user.logo);
           reRoute();
         }
       });
@@ -122,11 +122,12 @@ var Authentication = function ($, UiNotification, addIn) {
 
   function logout() {
     if(window.location.href.indexOf(urls.authorizationPage) !== -1) return;
-    BrowserStorage.remove('token');
-    BrowserStorage.remove('currentPollId');
-    BrowserStorage.remove('name');
-    BrowserStorage.remove('userId');
-    BrowserStorage.remove('logo');
+    storage.remove('token');
+    storage.remove('currentPollId');
+    storage.remove('name');
+    storage.remove('userId');
+    storage.remove('logo');
+    storage.set('signOut', 1);
     addIn.next(urls.authorizationPage);
   }
 
@@ -159,7 +160,8 @@ var Authentication = function ($, UiNotification, addIn) {
   function reRoute(lightInit) {
     checkAuthorization(function(authorized) {
       if(!authorized || lightInit) return;
-      var pollId = BrowserStorage.get('currentPollId');
+      var pollId = storage.get('currentPollId');
+      storage.remove('signOut');
       if(pollId) {
         addIn.next(urls.presentation + '?id=' + pollId);
       } else {
@@ -170,7 +172,19 @@ var Authentication = function ($, UiNotification, addIn) {
       setTimeout(function() {
         reRoute(lightInit);
       }, 3000);
+    } else {
+      checkForGlobalSignout();
     }
+  }
+
+  function checkForGlobalSignout() {
+    var signOutFlag;
+    setInterval(function() {
+      signOutFlag = storage.get('signOut');
+      if(signOutFlag) {
+        logout();
+      }
+    }, 3000);
   }
 
   function initialize (lightInit) {
@@ -185,4 +199,4 @@ var Authentication = function ($, UiNotification, addIn) {
     init: initialize,
     logout: logout,
   };
-}(jQuery, UiNotification, AddIn);
+}(jQuery, UiNotification, AddIn, BrowserStorage);
