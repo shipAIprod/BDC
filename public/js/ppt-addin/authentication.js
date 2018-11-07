@@ -54,6 +54,8 @@ var Authentication = function ($, UiNotification, addIn) {
     $('#fb-button').on('click', function (e) {
       e.preventDefault();
       setAuthorizationParameters('facebook', 'signin', 'ppt');
+      addIn.next(urls.facebook);
+      /*
       var authenticator = addIn.OfficeAuthHelper();
       authenticator
       .authenticate(OfficeHelpers.DefaultEndpoints.Facebook, true)
@@ -65,7 +67,7 @@ var Authentication = function ($, UiNotification, addIn) {
         //reRoute();
       })
       .catch(OfficeHelpers.Utilities.log);
-      //addIn.next(urls.facebook);
+      */
     });
 
     $('.btn-google').on('click', function (e) {
