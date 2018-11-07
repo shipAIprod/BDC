@@ -20,7 +20,7 @@ export const getPresentationPage = (req, res) => {
       canStartStopPolls: true,
     });
     res.render(req.model.template, req.model);
-  } else if (req.query.eId.length === 64) {
+  } else if (req.query.eId && req.query.eId.length === 64) {
     getLinkInfo({
       link: req.query.eId
     }, (err, data) => {

@@ -63,14 +63,11 @@ function constructAnswerDate(receivedTimeStamp) {
 var BrowserStorage = (function() {
 'use strict';
 
-  var type = 'local';
-  var stores = {
-    local: {
-      get: function() {return null;},
-      set: function() {},
-      remove: function() {},
-      saveAsync: function(cb) {cb();}
-    }
+  var source = null;
+  var store = {
+    get: function() {return null;},
+    set: function() {},
+    remove: function() {},
   };
 
   function init() {
@@ -78,44 +75,65 @@ var BrowserStorage = (function() {
       return;
     }
 
-    stores.local.get = localStorage.getItem.bind(localStorage);
-    stores.local.set = localStorage.setItem.bind(localStorage);
-    stores.local.remove = localStorage.removeItem.bind(localStorage);
+    store.get = localStorage.getItem.bind(localStorage);
+    store.set = localStorage.setItem.bind(localStorage);
+    store.remove = localStorage.removeItem.bind(localStorage);
 
     setTest();
   }
 
   function setTest() {
     try {
-      stores['local'].set('test', 'test');
+      store.set('test', 'test');
     } catch(e) {
-      stores['local'].set = function() {};
-      stores['local'].remove = function() {};
+      store.set = function() {};
+      store.remove = function() {};
       // Might be Safari in private browsing mode
       alert('Your browser does not support storage of settings. If you are using Safari in private mode, please switch to normal mode to resolve this issue.');
     }
   }
 
   function set(key, data) {
-    stores[type].set(key, data);
+    store.set(key, data);
+    setInSource(key, data);
   }
 
   function remove(key) {
-    stores[type].remove(key);
+    store.remove(key);
+    removeFromSource(key);
   }
 
   function get(key) {
-    return stores[type].get(key);
+    var data = store.get(key);
+    if(data === null) {
+      data = getFromSource(key);
+      data && set(key, data);
+    }
+    return data;
+  }
+
+  function getFromSource(key) {
+    return source ? source.get(key) : null;
+  }
+
+  function setInSource(key, value) {
+    if(source) {
+      source.set(key, value);
+    }
+  }
+
+  function removeFromSource(key) {
+    if(source) {
+      source.remove(key);
+    }
   }
 
   function save(cb) {
-    stores[type].saveAsync(cb);
+    source ? source.saveAsync(cb) : cb();
   }
 
-  function switchStore(store) {
-    // It is up to the store to maintain same interface
-    stores['ext'] = store;
-    type = 'ext';
+  function setSource(newSource) {
+    source = newSource;
   }
 
   init();
@@ -125,7 +143,7 @@ var BrowserStorage = (function() {
     get: get,
     remove: remove,
     save: save,
-    updateStore: switchStore,
+    setSource: setSource,
   };
 
 })();

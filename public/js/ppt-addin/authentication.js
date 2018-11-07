@@ -164,6 +164,11 @@ var Authentication = function ($, UiNotification, addIn) {
         addIn.next(urls.mainPage);
       }
     });
+    if(!lightInit) {
+      setTimeout(function() {
+        reRoute(lightInit);
+      }, 3000);
+    }
   }
 
   function initialize (lightInit) {

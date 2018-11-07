@@ -97,19 +97,6 @@
         AddinUI.init();
         Authentication.init();
       });
-      $('input[name="email"]').keypress(function(e) {
-        e.preventDefault();
-        if(e.which === 97) {
-          // a
-          localStorage.setItem('test_date', new Date);
-        } else if(e.which === 98) {
-          // b
-          UiNotification.new('reading:' +  localStorage.getItem('test_date'), {
-            type: 'success',
-            timeout: true,
-          });
-        }
-      });
     </script>
   </body>
 

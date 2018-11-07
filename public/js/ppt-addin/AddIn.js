@@ -17,7 +17,7 @@ var AddIn = (function($, Office, storage) {
   function setupStore(info) {
     var storeAvailable = info.platform && Office.context && Office.context.document;
     if (storeAvailable) {
-      storage.updateStore(Office.context.document.settings);
+      storage.setSource(Office.context.document.settings);
       $.post(urls.log, {message: JSON.stringify(Office)});
     }
     return storeAvailable;
