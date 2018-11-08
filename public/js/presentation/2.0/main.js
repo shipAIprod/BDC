@@ -191,6 +191,7 @@ var Controller = (function($, options, initPollId, links, storage, ofi, UserS, P
 
   function hideFooter() {
     $('body').addClass('footerhidden');
+    chartReflow();
   }
 
   function closeIntroScreen() {
