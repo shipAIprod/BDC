@@ -1,4 +1,5 @@
 var Controller = (function($, options, initPollId, links, storage, ofi, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts, FeedbackUI) {
+
   'use strict';
 
   var mode = 'web';
