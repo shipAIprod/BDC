@@ -179,6 +179,7 @@ var Controller = (function($, options, initPollId, UserS, PollS, SettingsS, uiNo
 
   function hideFooter() {
     $('body').addClass('footerhidden');
+    chartReflow();
   }
 
   function closeIntroScreen() {
