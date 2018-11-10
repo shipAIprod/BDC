@@ -110,7 +110,7 @@ const getPresentationPageModel = (initPollId, options = {}) => {
       userData: `${viewModel.basePath}presentation/user/data`,
       userLogo: `${viewModel.basePath}presentation/user/logo`,
       login: `${viewModel.basePath}presentation/login`,
-      log: `${basePath}api/v1/open/log`,
+      log: `${viewModel.basePath}api/v1/open/log`,
       customTemplate: `${viewModel.basePath}presentation/custom`,
       presentationLink: `${viewModel.basePath}presentation/poll/link`,
       uploadImageLink: `${viewModel.basePath}api/v1/asset/image/`,
