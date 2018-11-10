@@ -252,7 +252,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
 
   function parsePartialPollResultsInfo(votesDelta) {
     for (var optionId in votesDelta) {
-      let votes = votesByOptionId['id' + optionId];
+      var votes = votesByOptionId['id' + optionId];
       if (typeof votes === 'undefined' ||
         isNaN(Number(votesDelta[optionId]))) continue;
       votes.count += votesDelta[optionId];
@@ -465,7 +465,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   }
 
   function getBackgroundURL() {
-    let backgroundURL = '';
+    var backgroundURL = '';
     if (pollInfo && pollInfo.poll_setting &&
       pollInfo.poll_setting.WEBBackgroundURI &&
       pollInfo.poll_setting.WEBBackgroundURI !== 'none') {
