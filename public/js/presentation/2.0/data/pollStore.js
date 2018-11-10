@@ -25,7 +25,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     feedback: []
   };
   var totalVotes = 0;
-  var votesRaw;
+  var votesByOptionId = {};
   var pollInfo;
   var pollId = null;
   var accountName = null;
@@ -58,10 +58,10 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
 
   function initialize(filters, options) {
     if (!pollEventsManager ||
-        !filters) return;
+      !filters) return;
 
-    for(var i = 0; i < filters.length; ++i) {
-      if(!isNaN(+filters[i])) {
+    for (var i = 0; i < filters.length; ++i) {
+      if (!isNaN(+filters[i])) {
         pollId = +filters[i];
       } else {
         accountName = filters[i];
@@ -93,10 +93,10 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   }
 
   function parseOptions(options) {
-    for(var option in options) {
-      if(!options.hasOwnProperty(option)) continue;
-      if(option === 'switchOnNewPoll' &&
-         typeof options[option] === 'boolean') {
+    for (var option in options) {
+      if (!options.hasOwnProperty(option)) continue;
+      if (option === 'switchOnNewPoll' &&
+        typeof options[option] === 'boolean') {
         switchOnNewPoll = options[option];
       }
     }
@@ -107,8 +107,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
    */
   function listenForNewPollId(newPollId, havePollInfo) {
     if (!pollEventsManager ||
-        !newPollId ||
-        (pollId && newPollId === pollId)) return false;
+      !newPollId ||
+      (pollId && newPollId === pollId)) return false;
 
     haveResults = false;
     haveFeedback = false;
@@ -124,7 +124,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   }
 
   function populateStore(havePollInfo) {
-    if(demoMode && demoData) {
+    if (demoMode && demoData) {
       loadDemoData(demoData);
       setTimeout(function() {
         notifyListeners('newActive');
@@ -141,9 +141,9 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       });
     };
 
-    if(!havePollInfo) {
+    if (!havePollInfo) {
       getPollInfo(function(err) {
-        if(err) return;
+        if (err) return;
         getPollSupplementaryInfo();
       });
     } else {
@@ -151,7 +151,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     }
 
     updateResults(function(err) {
-      if(err) return;
+      if (err) return;
       haveResults = true;
       notifyListeners('results');
     }, true);
@@ -167,7 +167,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   }
 
   function activateFallBackMode(error) {
-    if(fallBackModeH) return;
+    if (fallBackModeH) return;
     fallBackModeH = setInterval(populateStore, 2000);
   }
 
@@ -180,7 +180,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   function onPollNew(data) {
     console.log('onPollNew', data);
     deactivateFallBackMode();
-    if(data.response && switchOnNewPoll) {
+    if (data.response && switchOnNewPoll) {
       pollInfo = data.response;
       listenForNewPollId(+data.response.id, true);
       active = pollInfo.isActive || false;
@@ -229,8 +229,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
 
   function parsePartialPollFeedbackInfo(feedbackDelta) {
     var changeEvents = [];
-    for(var i = 0; i < feedbackDelta.length; ++i) {
-      if(feedbackDelta[i].newState) {
+    for (var i = 0; i < feedbackDelta.length; ++i) {
+      if (feedbackDelta[i].newState) {
         changeEvents = changeEvents.concat(feedbackDelta.splice(i, 1));
       }
     }
@@ -244,33 +244,36 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   }
 
   function clearFeedbackDiffs() {
-    for(var filter in model.feedback) {
-      if(!model.feedback.hasOwnProperty(filter)) continue;
+    for (var filter in model.feedback) {
+      if (!model.feedback.hasOwnProperty(filter)) continue;
       model.feedback[filter].diff = {};
     }
   }
 
   function parsePartialPollResultsInfo(votesDelta) {
-    var oldTotal = totalVotes;
-    var voteCounts = [];
     for (var optionId in votesDelta) {
-      if (typeof votesRaw['id' + optionId] !== 'number' ||
+      let votes = votesByOptionId['id' + optionId];
+      if (typeof votes !== 'number' ||
         isNaN(Number(votesDelta[optionId]))) continue;
-      voteCounts['id' + optionId] = ((votesRaw['id' + optionId] / 100 * oldTotal) + votesDelta[optionId]);
+      votes.count += votesDelta[optionId];
       totalVotes += votesDelta[optionId];
     }
-    for (var option in votesRaw) {
-      if (voteCounts[option]) {
-        votesRaw[option] = Math.round(voteCounts[option] / totalVotes * 100);
-      } else if (votesRaw[option]) {
-        votesRaw[option] = Math.round(votesRaw[option] * oldTotal / totalVotes);
+    var totalPercentage = 0;
+    var option;
+    for (option in votesByOptionId) {
+      votesByOptionId[option].percentage = Math.round(votesByOptionId[option].count / totalVotes * 100);
+      while ((totalPercentage + votesByOptionId[option].percentage) > 100) {
+        --votesByOptionId[option].percentage;
       }
+      totalPercentage += votesByOptionId[option].percentage;
+    }
+    while (totalPercentage < 100) {
+      ++votesByOptionId[option].percentage;
     }
   }
 
   function parseFullPollResultsInfo(voteData) {
-    votesRaw = voteData.percentages;
-    totalVotes = voteData.total;
+    setInitialVotes(voteData);
   }
 
   function parsePartialPollInfo(data) {
@@ -392,16 +395,26 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
         (sum && (isNaN(Number(data.total)) ||
           typeof data.percentages !== 'object'))
       ) return cb(err || true);
-      totalVotes = data.total;
-      votesRaw = data.percentages;
+      setInitialVotes(data);
       cb(null);
     });
+  }
+
+  function setInitialVotes(data) {
+    totalVotes = data.total;
+    votesByOptionId = {};
+    for(var option in data.percentages) {
+      votesByOptionId[option] = {
+        count: Math.round(data.percentages[option] / 100 * totalVotes),
+        percentage: data.percentages[option]
+      };
+    }
   }
 
   function loadInitialFeedback(cb) {
     var numRequests = 2;
     var onFeedback = function() {
-      if(--numRequests > 0) return;
+      if (--numRequests > 0) return;
       cb();
     };
     getFeedbackFromDB('starred', onFeedback);
@@ -453,12 +466,12 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
 
   function getBackgroundURL() {
     let backgroundURL = '';
-    if(pollInfo && pollInfo.poll_setting &&
-       pollInfo.poll_setting.WEBBackgroundURI &&
-       pollInfo.poll_setting.WEBBackgroundURI !== 'none') {
+    if (pollInfo && pollInfo.poll_setting &&
+      pollInfo.poll_setting.WEBBackgroundURI &&
+      pollInfo.poll_setting.WEBBackgroundURI !== 'none') {
       backgroundURL = pollInfo.poll_setting.WEBBackgroundURI;
     }
-    if(backgroundURL.length && backgroundURL.indexOf('http') === -1) {
+    if (backgroundURL.length && backgroundURL.indexOf('http') === -1) {
       backgroundURL = links.staticContent + backgroundURL;
     }
     return backgroundURL;
@@ -466,8 +479,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
 
   function getCorrectAnswer(type) {
     type = type || 'option';
-    if(!pollInfo || !pollInfo.poll_setting) return false;
-    if(type === 'option') {
+    if (!pollInfo || !pollInfo.poll_setting) return false;
+    if (type === 'option') {
       return pollInfo.poll_setting.WEBCorrectOptionId;
     } else {
       return pollInfo.poll_setting.WEBCorrectAnswerText;
@@ -475,7 +488,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   }
 
   function loadPollSettings(cb) {
-    if(!SettingsS) return cb();
+    if (!SettingsS) return cb();
     SettingsS.init(cb);
   }
 
@@ -509,15 +522,14 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   }
 
   function updateVotesModel() {
-    if (!votesRaw) return;
     var optionData = [];
     if (pollInfo && pollInfo.poll_questions && pollInfo.poll_questions.length) {
       optionData = pollInfo.poll_questions[0].poll_options;
     }
     model.votes = [];
     for (var i = 0; i < optionData.length; ++i) {
-      if (typeof votesRaw['id' + optionData[i].id] !== 'undefined') {
-        model.votes.push(votesRaw['id' + optionData[i].id]);
+      if (typeof votesByOptionId['id' + optionData[i].id] !== 'undefined') {
+        model.votes.push(votesByOptionId['id' + optionData[i].id].percentage);
       } else {
         model.votes.push(0);
       }
@@ -527,19 +539,19 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   function processFeedback(data, type, init) {
     type = type || 'all';
     var feedbackModel = model.feedback[type];
-    if(init) {
+    if (init) {
       feedbackModel.raw = {};
     }
 
-    if(data.length) {
-      if(init) {
+    if (data.length) {
+      if (init) {
         feedbackModel.latestTimestamp = (type === 'starred') ? data[0].starredTimeStamp : data[0].receivedTimeStamp;
       } else {
         feedbackModel.latestTimestamp = (type === 'starred') ? data[data.length - 1].starredTimeStamp : data[data.length - 1].receivedTimeStamp;
       }
-      for(var i = 0; i < data.length; ++i) {
+      for (var i = 0; i < data.length; ++i) {
         feedbackModel.raw[data[i].feedbackId] = data[i];
-        if(!init) {
+        if (!init) {
           feedbackModel.diff[data[i].feedbackId] = data[i];
           feedbackModel.diff[data[i].feedbackId].action = 'add';
         }
@@ -551,8 +563,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   function updateFeedbackCache(model) {
     var id;
     model.messageCache = {};
-    for(id in model.raw) {
-      if(!model.raw.hasOwnProperty(id)) continue;
+    for (id in model.raw) {
+      if (!model.raw.hasOwnProperty(id)) continue;
       model.messageCache[id] = model.raw[id].message;
     }
   }
@@ -564,18 +576,18 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     var removeFrom = [];
     var filter;
 
-    for(var i = 0; i < feedback.length; ++i) {
-      if(['unread', 'archived'].indexOf(feedback[i].oldState) !== -1) {
+    for (var i = 0; i < feedback.length; ++i) {
+      if (['unread', 'archived'].indexOf(feedback[i].oldState) !== -1) {
         feedback[i].oldState = 'all';
       }
-      if(['unread', 'archived'].indexOf(feedback[i].newState) !== -1) {
+      if (['unread', 'archived'].indexOf(feedback[i].newState) !== -1) {
         feedback[i].newState = 'all';
       }
 
       oldModel = model.feedback[feedback[i].oldState];
-      if(typeof oldModel.raw[feedback[i].feedbackId] !== 'object') continue;
+      if (typeof oldModel.raw[feedback[i].feedbackId] !== 'object') continue;
 
-      if(['removed', 'all'].indexOf(feedback[i].newState) === -1) {
+      if (['removed', 'all'].indexOf(feedback[i].newState) === -1) {
         newModel = model.feedback[feedback[i].newState];
         newModel.raw[feedback[i].feedbackId] = oldModel.raw[feedback[i].feedbackId];
         newModel.diff[feedback[i].feedbackId] = newModel.raw[feedback[i].feedbackId];
@@ -583,14 +595,14 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
         updatedStates[feedback[i].newState] = true;
       }
       removeFrom = {};
-      if(feedback[i].newState === 'removed') {
-        for(filter in model.feedback) {
+      if (feedback[i].newState === 'removed') {
+        for (filter in model.feedback) {
           removeFrom[filter] = true;
         }
-      } else if(feedback[i].oldState !== 'all') {
+      } else if (feedback[i].oldState !== 'all') {
         removeFrom[feedback[i].oldState] = true;
       }
-      for(filter in removeFrom) {
+      for (filter in removeFrom) {
         delete model.feedback[filter].raw[feedback[i].feedbackId];
         model.feedback[filter].diff[feedback[i].feedbackId] = {
           action: 'remove',
@@ -598,19 +610,19 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
         updatedStates[filter] = true;
       }
     }
-    for(var state in updatedStates) {
+    for (var state in updatedStates) {
       updateFeedbackCache(model.feedback[state]);
     }
   }
 
   function getOptionProps(optionId) {
     var props = {};
-    if(optionId && pollInfo && pollInfo.poll_questions &&
-       pollInfo.poll_questions[0] &&
-       pollInfo.poll_questions[0].poll_options) {
+    if (optionId && pollInfo && pollInfo.poll_questions &&
+      pollInfo.poll_questions[0] &&
+      pollInfo.poll_questions[0].poll_options) {
       var options = pollInfo.poll_questions[0].poll_options;
-      for(var i = 0; i < options.length; ++i) {
-        if(optionId === options[i].id) {
+      for (var i = 0; i < options.length; ++i) {
+        if (optionId === options[i].id) {
           props = options[i];
           break;
         }
@@ -628,8 +640,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     var nextLink = '';
     var targetPollId = 0;
     var optionProps = getOptionProps(+selectedOptionId);
-    if(optionProps.nextLink && optionProps.nextLinkType) {
-      if(optionProps.nextLinkType === 'poll') {
+    if (optionProps.nextLink && optionProps.nextLinkType) {
+      if (optionProps.nextLinkType === 'poll') {
         nextLink = getPlayLink() + optionProps.nextLink;
       } else {
         nextLink = optionProps.nextLink;
@@ -643,7 +655,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
         nextLink = getPlayLink() + '/leaderboard';
       } else if (nextType === 'callToAction') {
         targetPollId = pollId;
-        nextLink = (targetPollId) ? getPlayLink() + '/' + targetPollId + '/message': '';
+        nextLink = (targetPollId) ? getPlayLink() + '/' + targetPollId + '/message' : '';
       }
     }
     return nextLink;
@@ -686,7 +698,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
 
   function getMode() {
     var mode = 'realtime';
-    if(fallBackModeH) {
+    if (fallBackModeH) {
       mode = 'polling';
     }
     return mode;
