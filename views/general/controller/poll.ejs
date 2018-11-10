@@ -14,7 +14,8 @@ var Poll = (function() {
       dynamicLink = '<%- dynamicLink %>',
       pollEventsManager = null,
       totalVotes = 0,
-      votes = null,
+      votePercByOptionId = {},
+      voteCountByOptionId = {},
       supportedEvents = [
         {
           name: 'newActive',
@@ -68,7 +69,7 @@ var Poll = (function() {
     }
 
     if(typeof eventListeners['change'] === 'function') {
-      eventListeners['change'](votes);
+      eventListeners['change'](votePercByOptionId);
     }
   }
 
@@ -82,31 +83,47 @@ var Poll = (function() {
     }
 
     if(typeof eventListeners['results'] === 'function') {
-      eventListeners['results'](votes);
+      eventListeners['results'](votePercByOptionId);
     }
   }
 
   function parsePartialPollResultsInfo(votesDelta) {
-    var oldTotal = totalVotes;
-    var voteCounts = [];
-    for(var optionId in votesDelta) {
-      if(typeof votes['id' + optionId] !== 'number' ||
-         isNaN(Number(votesDelta[optionId]))) continue;
-      voteCounts['id' + optionId] = ((votes['id' + optionId] / 100 * oldTotal) + votesDelta[optionId]);
+    for (var optionId in votesDelta) {
+      voteCountByOptionId['id' + optionId] += votesDelta[optionId];
       totalVotes += votesDelta[optionId];
     }
-    for(var option in votes) {
-      if(voteCounts[option]) {
-        votes[option] = Math.round(voteCounts[option] / totalVotes * 100);
-      } else if(votes[option]) {
-        votes[option] = Math.round(votes[option] * oldTotal / totalVotes);
+    var totalPercentage = 0;
+    var option;
+    for (option in votePercByOptionId) {
+      votePercByOptionId[option] = Math.round(voteCountByOptionId[option] / totalVotes * 100);
+      while ((totalPercentage + votePercByOptionId[option]) > 100) {
+        --votePercByOptionId[option];
       }
+      totalPercentage += votePercByOptionId[option];
+    }
+    while (totalPercentage < 100) {
+      ++votePercByOptionId[option];
     }
   }
 
   function parseFullPollResultsInfo(voteData) {
-    votes = voteData.percentages;
-    totalVotes = voteData.total;
+    setInitialVotes(voteData);
+  }
+
+  function setInitialVotes(data) {
+    var newPercentages;
+    if(data.total) {
+      totalVotes = data.total;
+      newPercentages = data.percentages;
+    } else {
+      newPercentages = data;
+    }
+
+    votePercByOptionId = {};
+    for(var option in newPercentages) {
+      votePercByOptionId[option] = newPercentages[option];
+      voteCountByOptionId[option] = Math.round(newPercentages[option] / 100 * totalVotes);
+    }
   }
 
   function parsePartialPollInfo(data) {
@@ -307,14 +324,8 @@ var Poll = (function() {
           typeof data.percentages !== 'object')
          )
         ) return cb(true);
-      if(sum) {
-        totalVotes = data.total;
-        votes = data.percentages;
-      } else {
-        votes = data;
-      }
-
-      cb(null, votes);
+      setInitialVotes(data);
+      cb(null, votePercByOptionId);
     })
     .fail(function(err) {
       cb(err);
