@@ -46,4 +46,4 @@ var AddIn = (function($, Office, storage, urls) {
     next: next,
     OfficeAuthHelper: getAuthenticator
   };
-})(jQuery, Office, BrowserStorage, templateLinks);
+})(jQuery, Office, BrowserStorage, urls);
