@@ -1,4 +1,4 @@
-var AddIn = (function($, Office, storage) {
+var AddIn = (function($, Office, storage, urls) {
 'use strict';
   var officeAuthHelper;
 
@@ -46,4 +46,4 @@ var AddIn = (function($, Office, storage) {
     next: next,
     OfficeAuthHelper: getAuthenticator
   };
-})(jQuery, Office, BrowserStorage);
+})(jQuery, Office, BrowserStorage, templateLinks);
