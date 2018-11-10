@@ -253,7 +253,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   function parsePartialPollResultsInfo(votesDelta) {
     for (var optionId in votesDelta) {
       let votes = votesByOptionId['id' + optionId];
-      if (typeof votes !== 'number' ||
+      if (typeof votes === 'undefined' ||
         isNaN(Number(votesDelta[optionId]))) continue;
       votes.count += votesDelta[optionId];
       totalVotes += votesDelta[optionId];
