@@ -31,7 +31,7 @@ export function sendEmail ({subject, body, email, attachment}, cb) {
 
   sg.API(request, function (error, response) {
     if (error) {
-      console.log('sendEmail failed:', error);
+      console.log('sendEmail failed:', error.message);
     }
     typeof cb === 'function' && cb(response);
   });
