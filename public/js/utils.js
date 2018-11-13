@@ -63,7 +63,11 @@ function constructAnswerDate(receivedTimeStamp) {
 var BrowserStorage = (function() {
 'use strict';
 
-  var source = null;
+  var instanceStore = {
+    get: function() {return null;},
+    set: function() {},
+    remove: function() {},
+  };
   var store = {
     get: function() {return null;},
     set: function() {},
@@ -78,62 +82,67 @@ var BrowserStorage = (function() {
     store.get = localStorage.getItem.bind(localStorage);
     store.set = localStorage.setItem.bind(localStorage);
     store.remove = localStorage.removeItem.bind(localStorage);
+    if(typeof sessionStorage !== 'undefined') {
+      instanceStore.get = sessionStorage.getItem.bind(sessionStorage);
+      instanceStore.set = sessionStorage.setItem.bind(sessionStorage);
+      instanceStore.remove = sessionStorage.removeItem.bind(sessionStorage);
+    }
 
     setTest();
   }
 
   function setTest() {
     try {
-      store.set('test', 'test');
+      store.set('test', new Date);
     } catch(e) {
       store.set = function() {};
       store.remove = function() {};
+      instanceStore.set = function() {};
+      instanceStore.remove = function() {};
       // Might be Safari in private browsing mode
       alert('Your browser does not support storage of settings. If you are using Safari in private mode, please switch to normal mode to resolve this issue.');
     }
   }
 
-  function set(key, data) {
-    store.set(key, data);
-    setInSource(key, data);
+  function set(key, data, instanceOnly) {
+    instanceOnly = instanceOnly || false;
+    !instanceOnly && store.set(key, data);
+    setForInstance(key, data);
   }
 
   function remove(key) {
     store.remove(key);
-    removeFromSource(key);
+    removeForInstance(key);
   }
 
-  function get(key) {
+  function get(key, instanceOnly) {
+    instanceOnly = instanceOnly || false;
     var data = store.get(key);
     if(data === null) {
-      data = getFromSource(key);
-      data && set(key, data);
+      data = getFromInstanceStore(key);
+      data && !instanceOnly && set(key, data);
     }
     return data;
   }
 
-  function getFromSource(key) {
-    return source ? source.get(key) : null;
+  function getFromInstanceStore(key) {
+    return instanceStore.get(key);
   }
 
-  function setInSource(key, value) {
-    if(source) {
-      source.set(key, value);
-    }
+  function setForInstance(key, value) {
+    instanceStore.set(key, value);
   }
 
-  function removeFromSource(key) {
-    if(source) {
-      source.remove(key);
-    }
+  function removeForInstance(key) {
+    instanceStore.remove(key);
   }
 
   function save(cb) {
-    source ? source.saveAsync(cb) : cb();
+    instanceStore.saveAsync ? instanceStore.saveAsync(cb) : cb();
   }
 
-  function setSource(newSource) {
-    source = newSource;
+  function setInstanceStore(newInstanceStore) {
+    instanceStore = newInstanceStore;
   }
 
   init();
@@ -143,7 +152,7 @@ var BrowserStorage = (function() {
     get: get,
     remove: remove,
     save: save,
-    setSource: setSource,
+    newInstanceStore: setInstanceStore,
   };
 
 })();

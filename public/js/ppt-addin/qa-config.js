@@ -1,4 +1,4 @@
-var QAConfig = function(SettingsController, Config) {
+var QAConfig = function(SettingsController, Config, storage) {
   'use strict';
 
   var isGeneral = false;
@@ -116,7 +116,7 @@ var QAConfig = function(SettingsController, Config) {
   }
 
   function initialize(generalFlag) {
-    pollId = BrowserStorage.get('currentPollId');
+    pollId = storage.get('currentPollId', true);
     isGeneral = generalFlag || false;
     initializeActionHandlers();
     updateSettings();
@@ -126,4 +126,4 @@ var QAConfig = function(SettingsController, Config) {
     init: initialize,
     updateSettings: updateSettings,
   };
-}(SettingsController, Config);
+}(SettingsController, Config, BrowserStorage);

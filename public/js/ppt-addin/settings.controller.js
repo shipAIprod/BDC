@@ -1,4 +1,4 @@
-var SettingsController = function(urls, request) {
+var SettingsController = function(urls, request, storage) {
   'use strict';
 
   var settings = {};
@@ -16,7 +16,7 @@ var SettingsController = function(urls, request) {
       settingsFor = 'user';
     }
 
-    logo = BrowserStorage.get('logo');
+    logo = storage.get('logo');
 
     request.get({
       url: urls.pageSettings,
@@ -73,8 +73,8 @@ var SettingsController = function(urls, request) {
           data: { logo: logo },
         }, function(err, data) {
           // TODO: Check err
-          BrowserStorage.set('logo', logo);
-          BrowserStorage.save(function(result) {
+          storage.set('logo', logo);
+          storage.save(function(result) {
             done(err || null);
           });
         });
@@ -88,4 +88,4 @@ var SettingsController = function(urls, request) {
     uploadLogo: uploadFile,
     logo: getLogo,
   };
-}(urls, SecureRequest);
+}(urls, SecureRequest, BrowserStorage);

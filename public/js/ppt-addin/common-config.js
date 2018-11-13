@@ -1,4 +1,4 @@
-var Config = function (urls, request) {
+var Config = function (urls, request, storage) {
   'use strict';
 
   var currentTab = 'optionedPoll';
@@ -37,7 +37,7 @@ var Config = function (urls, request) {
   }
 
   function initialize() {
-    pollId = BrowserStorage.get('currentPollId');
+    pollId = storage.get('currentPollId', true);
     initializeActionHandlers();
   }
 
@@ -46,4 +46,4 @@ var Config = function (urls, request) {
     currentTab: getCurrentTab,
     resetPoll: resetPoll,
   };
-}(urls, SecureRequest);
+}(urls, SecureRequest, BrowserStorage);

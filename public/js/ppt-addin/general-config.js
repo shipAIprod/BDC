@@ -1,4 +1,4 @@
-var GeneralConfig = function(SettingsController, WCConfig, QAConfig, PollConfig, Config, request, UiNotification) {
+var GeneralConfig = function(SettingsController, storage, WCConfig, QAConfig, PollConfig, Config, request, UiNotification) {
   'use strict';
 
   function initializeActionHandlers() {
@@ -16,7 +16,7 @@ var GeneralConfig = function(SettingsController, WCConfig, QAConfig, PollConfig,
 
     $('.btn-add').on('click', function(e) {
       e.preventDefault();
-      var pollId = BrowserStorage.get('currentPollId');
+      var pollId = storage.get('currentPollId', true);
       location.href = urls.presentation + '?id=' + pollId;
     });
 
@@ -90,4 +90,4 @@ var GeneralConfig = function(SettingsController, WCConfig, QAConfig, PollConfig,
   return {
     init: initialize,
   };
-}(SettingsController, WCConfig, QAConfig, PollConfig, Config, SecureRequest, UiNotification);
+}(SettingsController, BrowserStorage, WCConfig, QAConfig, PollConfig, Config, SecureRequest, UiNotification);

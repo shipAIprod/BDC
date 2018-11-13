@@ -160,7 +160,7 @@ var Authentication = function ($, UiNotification, addIn, storage) {
   function reRoute(lightInit) {
     checkAuthorization(function(authorized) {
       if(!authorized || lightInit) return;
-      var pollId = storage.get('currentPollId');
+      var pollId = storage.get('currentPollId', true);
       storage.remove('signOut');
       if(pollId) {
         addIn.next(urls.presentation + '?id=' + pollId);

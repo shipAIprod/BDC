@@ -1,4 +1,4 @@
-var Poll = function(Config, request, Auth, UiNotification, PageHandler, SettingsController, addIn, AddinUI, PollConfig, QAConfig, WCConfig) {
+var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler, SettingsController, addIn, AddinUI, PollConfig, QAConfig, WCConfig) {
   'use strict';
 
   var polls = [];
@@ -41,20 +41,20 @@ var Poll = function(Config, request, Auth, UiNotification, PageHandler, Settings
     $('.btn-resetpoll').on('click', function(e) {
       e.preventDefault();
       $('.confirmation').addClass('confirmation--visible');
-      currentPollId = $(this).closest('.poll').data('pollid'); // || BrowserStorage.get('currentPollId');
+      currentPollId = $(this).closest('.poll').data('pollid'); // || storage.get('currentPollId', true);
     });
 
     $('.btn-add').on('click', function(e) {
       e.preventDefault();
       currentPollId = $(this).closest('.poll').data('pollid') || currentPollId;
-      BrowserStorage.set('currentPollId', currentPollId);
+      storage.set('currentPollId', currentPollId, true);
       addIn.next(urls.presentation + '?id=' + currentPollId);
     });
 
     $('.poll__link').on('click', function(e) {
       e.preventDefault();
       currentPollId = $(this).closest('.poll').data('pollid');
-      BrowserStorage.set('currentPollId', currentPollId);
+      storage.set('currentPollId', currentPollId, true);
       var type = $(this).closest('.poll').data('type');
       AddinUI.init();
       Config.init();
@@ -62,7 +62,7 @@ var Poll = function(Config, request, Auth, UiNotification, PageHandler, Settings
       SettingsController.init({
         id: currentPollId,
       }, function() {
-        BrowserStorage.save(function(result) {
+        storage.save(function(result) {
           if (type === 'poll') {
             PollConfig.init();
             PageHandler.show('#poll-config');
@@ -150,7 +150,7 @@ var Poll = function(Config, request, Auth, UiNotification, PageHandler, Settings
 
     $('.btn-reset').on('click', function(e) {
       e.preventDefault();
-      currentPollId = currentPollId || BrowserStorage.get('currentPollId');
+      currentPollId = currentPollId || storage.get('currentPollId', true);
       if (currentPollId) {
         Config.resetPoll(currentPollId, function() {
           getPolls(renderPolls);
@@ -217,8 +217,8 @@ var Poll = function(Config, request, Auth, UiNotification, PageHandler, Settings
   }
 
   function initialize() {
-    token = BrowserStorage.get('token');
-    name = BrowserStorage.get('name');
+    token = storage.get('token');
+    name = storage.get('name');
     initializeActionHandlers();
     initUI();
     getPolls(renderPolls);
@@ -228,4 +228,4 @@ var Poll = function(Config, request, Auth, UiNotification, PageHandler, Settings
   return {
     init: initialize,
   };
-}(Config, SecureRequest, Authentication, UiNotification, PageHandler, SettingsController, AddIn, AddinUI, PollConfig, QAConfig, WCConfig);
+}(Config, SecureRequest, BrowserStorage, Authentication, UiNotification, PageHandler, SettingsController, AddIn, AddinUI, PollConfig, QAConfig, WCConfig);
