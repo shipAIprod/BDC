@@ -144,6 +144,12 @@
     </div>
   </main>
   <!-- End Content Block -->
+  <script type="text/javascript">
+    var basePath = '<%- basePath %>';
+    var urls = {
+      log: basePath + 'api/v1/open/log'
+    };
+  </script>
   <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.debug.js"></script>
   <script src="https://cdn.ravenjs.com/3.25.1/raven.min.js" crossorigin="anonymous"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-polyfill/6.23.0/polyfill.min.js"></script>
@@ -158,8 +164,6 @@
   <script src="static/js/registration/index.js?v=2"></script>
   <script src="static/js/registration/signup.js"></script>
   <script>
-    basePath = '<%- basePath %>';
-
     AddIn.init(function() {
       initSignUpPage();
     });
