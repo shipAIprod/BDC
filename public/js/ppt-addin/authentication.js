@@ -190,7 +190,6 @@ var Authentication = function ($, UiNotification, addIn, storage) {
   }
 
   function initialize (lightInit) {
-    // TODO: If routed here from social auth, check for pollId
     lightInit = lightInit || false;
     listenFor401();
     reRoute(lightInit);
