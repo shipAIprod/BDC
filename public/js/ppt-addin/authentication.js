@@ -1,6 +1,7 @@
 var Authentication = function ($, UiNotification, addIn, storage) {
   'use strict';
   var officeAuthHelper;
+  var loggingOut = false;
 
   function performLogin(email, password, cb) {
     var error;
@@ -121,6 +122,8 @@ var Authentication = function ($, UiNotification, addIn, storage) {
   }
 
   function logout() {
+    if(loggingOut) return;
+    loggingOut = true;
     if(window.location.href.indexOf(urls.authorizationPage) !== -1) return;
     storage.remove('token');
     storage.remove('currentPollId');
