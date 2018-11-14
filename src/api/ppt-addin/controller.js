@@ -5,9 +5,9 @@ const urls = {
   google: `${basePath}api/v1/auth/google`, // TODO: remove
   auth: `${basePath}api/v1/auth/`,
   authBase: `${process.env.NODE_ENV === 'local' ? basePath : process.env.SERVER_ORIGIN}`,
-  authFacebook: `${process.env.NODE_ENV === 'local' ? '' : basePath.substring(1)}api/v1/auth/facebook`,
+  authFacebook: `${process.env.NODE_ENV === 'local' ? '' : basePath}api/v1/auth/facebook`,
   authFacebookCb: `${process.env.SERVER_ORIGIN}${basePath}api/v1/auth/facebook/callback`,
-  authGoogle: `${process.env.NODE_ENV === 'local' ? '' : basePath.substring(1)}api/v1/auth/google`,
+  authGoogle: `${process.env.NODE_ENV === 'local' ? '' : basePath}api/v1/auth/google`,
   authGoogleCb: `${process.env.SERVER_ORIGIN}${basePath}api/v1/auth/google/callback`,
   forgotPassword: `${basePath}api/v1/password/forgot`,
   authCheck: `${basePath}api/v1/users/me`,
