@@ -37,6 +37,8 @@ var Authentication = function ($, UiNotification, addIn, storage) {
         "Authorization": 'bearer ' + token
       },
       success: function(response) {
+        storage.set('name', response.name);
+        storage.set('logo', response.logo);
         cb(true);
       },
       error: function(err) {
@@ -55,15 +57,10 @@ var Authentication = function ($, UiNotification, addIn, storage) {
     $('#fb-button').on('click', function (e) {
       e.preventDefault();
       setAuthorizationParameters('facebook', 'signin', 'ppt');
-      //addIn.next(urls.facebook);
       officeAuthHelper
       .authenticate('ExciteM_Facebook', true)
       .then(function (token) {
         $.post(urls.log, {message: JSON.stringify(token)});
-        //storage.set('token', data.token);
-        //storage.set('name', data.user.name);
-        //storage.set('logo', data.user.logo);
-        //reRoute();
       })
       .catch(OfficeHelpers.Utilities.log);
     });
@@ -71,7 +68,12 @@ var Authentication = function ($, UiNotification, addIn, storage) {
     $('.btn-google').on('click', function (e) {
       e.preventDefault();
       setAuthorizationParameters('google', 'signin', 'ppt');
-      addIn.next(urls.google);
+      officeAuthHelper
+      .authenticate('ExciteM_Google', true)
+      .then(function (token) {
+        $.post(urls.log, {message: JSON.stringify(token)});
+      })
+      .catch(OfficeHelpers.Utilities.log);
     });
 
     $('#login-form').submit(function (e) {
@@ -123,7 +125,6 @@ var Authentication = function ($, UiNotification, addIn, storage) {
     storage.remove('token');
     storage.remove('currentPollId');
     storage.remove('name');
-    storage.remove('userId');
     storage.remove('logo');
     storage.set('signOut', 1);
     addIn.next(urls.authorizationPage);
@@ -158,7 +159,7 @@ var Authentication = function ($, UiNotification, addIn, storage) {
   function reRoute(lightInit) {
     checkAuthorization(function(authorized) {
       if(!authorized || lightInit) return;
-      var pollId = storage.get('currentPollId', true);
+      var pollId = storage.get('currentPollId', true); // TODO: What happens if a different user signs in? We still have the old data here
       storage.remove('signOut');
       if(pollId) {
         addIn.next(urls.presentation + '?id=' + pollId);
