@@ -1,6 +1,5 @@
 var AddIn = (function($, Office, storage, urls) {
 'use strict';
-  var officeAuthHelper;
 
   function next(url) {
     storage.save(function(result) {
@@ -27,23 +26,10 @@ var AddIn = (function($, Office, storage, urls) {
     Office.onReady(function(info) {
       cb(setupStore(info));
     });
-    /*
-    Office.initialize = function() {
-      if (OfficeHelpers.Authenticator.isAuthDialog()) return;
-      officeAuthHelper = new OfficeHelpers.Authenticator();
-      officeAuthHelper.endpoints.registerFacebookAuth('773563192653801');
-      //officeAuthHelper.endpoints.registerGoogleAuth('client id here');
-    };
-    */
-  }
-
-  function getAuthenticator() {
-    return officeAuthHelper;
   }
 
   return {
     init: initialize,
-    next: next,
-    OfficeAuthHelper: getAuthenticator
+    next: next
   };
 })(jQuery, Office, BrowserStorage, urls);

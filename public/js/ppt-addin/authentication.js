@@ -1,5 +1,6 @@
 var Authentication = function ($, UiNotification, addIn, storage) {
   'use strict';
+  var officeAuthHelper;
 
   function performLogin(email, password, cb) {
     var error;
@@ -54,11 +55,9 @@ var Authentication = function ($, UiNotification, addIn, storage) {
     $('#fb-button').on('click', function (e) {
       e.preventDefault();
       setAuthorizationParameters('facebook', 'signin', 'ppt');
-      addIn.next(urls.facebook);
-      /*
-      var authenticator = addIn.OfficeAuthHelper();
-      authenticator
-      .authenticate(OfficeHelpers.DefaultEndpoints.Facebook, true)
+      //addIn.next(urls.facebook);
+      officeAuthHelper
+      .authenticate('ExciteM_Facebook')
       .then(function (token) {
         $.post(urls.log, {message: JSON.stringify(token)});
         //storage.set('token', data.token);
@@ -67,7 +66,6 @@ var Authentication = function ($, UiNotification, addIn, storage) {
         //reRoute();
       })
       .catch(OfficeHelpers.Utilities.log);
-      */
     });
 
     $('.btn-google').on('click', function (e) {
@@ -193,6 +191,20 @@ var Authentication = function ($, UiNotification, addIn, storage) {
     listenFor401();
     reRoute(lightInit);
     !lightInit && initializeActionHandlers();
+    Office.onReady(function(info) {
+      if (OfficeHelpers.Authenticator.isAuthDialog()) return;
+      officeAuthHelper = new OfficeHelpers.Authenticator();
+      officeAuthHelper.endpoints.add('ExciteM_Facebook', {
+        baseUrl: urls.authBase,
+        authorizeUrl: urls.authFacebook,
+        redirectUrl: urls.authFacebookCb,
+      });
+      officeAuthHelper.endpoints.add('ExciteM_Google', {
+        baseUrl: urls.authBase,
+        authorizeUrl: urls.authGoogle,
+        redirectUrl: urls.authGoogleCb,
+      });
+    });
   }
 
   return {
