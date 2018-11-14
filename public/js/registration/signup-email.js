@@ -28,7 +28,7 @@ function initialize() {
   }
 
   var token = BrowserStorage.get('token');
-  var planId = BrowserStorage.get('planId', true);
+  var planId = BrowserStorage.get('planId');
 
   if (token) {
     token = token.replace('#_', '');

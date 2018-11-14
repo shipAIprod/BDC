@@ -71,9 +71,9 @@ function initSignUpPage() {
 }
 
 function setAuthorizationParameters(provider, type, origin) {
-  BrowserStorage.set('provider', provider, true);
-  BrowserStorage.set('type', type, true);
-  BrowserStorage.set('origin', origin, true);
+  BrowserStorage.set('provider', provider);
+  BrowserStorage.set('type', type);
+  BrowserStorage.set('origin', origin);
 }
 
 function checValidity() {

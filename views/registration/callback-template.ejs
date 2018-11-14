@@ -13,9 +13,9 @@
     $(document).ready(function($) {
       var basePath = '<%- basePath %>';
       var user = '<%- user %>';
-      var type = BrowserStorage.get('type', true);
-      var planId = BrowserStorage.get('planId', true);
-      var origin = BrowserStorage.get('origin', true);
+      var type = BrowserStorage.get('type');
+      var planId = BrowserStorage.get('planId');
+      var origin = BrowserStorage.get('origin');
       var url = '<%- socialAuthLink %>';
 
       if (type && !planId) {
