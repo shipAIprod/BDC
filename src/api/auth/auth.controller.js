@@ -89,7 +89,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
         const token = createJwtToken({ id: user.id });
         return res.json({
           token,
-          url: !origin || origin === 'web' ? `${basePath}/poll/list` : `${basePath}/api/v1/ppt/main`,
+          url: !origin || origin === 'web' ? `${basePath}/poll/list` : `${basePath}${process.env.API_ROOT}api/v1/ppt/main`,
         });
       }
 
@@ -126,7 +126,7 @@ export const socialCallback = async (req, res, next) => {
   } else if (!origin || origin === 'web') {
     response.url += '/poll/list';
   } else {
-    response.url += '/api/v1/ppt/main';
+    response.url += `${process.env.API_ROOT}api/v1/ppt/main`;
   }
 
   return res.json(response);
