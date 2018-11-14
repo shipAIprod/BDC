@@ -57,7 +57,7 @@ var Authentication = function ($, UiNotification, addIn, storage) {
       setAuthorizationParameters('facebook', 'signin', 'ppt');
       //addIn.next(urls.facebook);
       officeAuthHelper
-      .authenticate('ExciteM_Facebook')
+      .authenticate('ExciteM_Facebook', true)
       .then(function (token) {
         $.post(urls.log, {message: JSON.stringify(token)});
         //storage.set('token', data.token);
