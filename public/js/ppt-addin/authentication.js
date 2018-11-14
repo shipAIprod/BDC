@@ -38,8 +38,8 @@ var Authentication = function ($, UiNotification, addIn, storage) {
         "Authorization": 'bearer ' + token
       },
       success: function(response) {
-        storage.set('name', response.name);
-        storage.set('logo', response.logo);
+        storage.set('name', response.name || 'User');
+        storage.set('logo', response.logo || '');
         cb(true);
       },
       error: function(err) {
@@ -84,8 +84,8 @@ var Authentication = function ($, UiNotification, addIn, storage) {
       performLogin(email, password, function (err, data) {
         if (!err && data && data.token) {
           storage.set('token', data.token);
-          storage.set('name', data.user.name);
-          storage.set('logo', data.user.logo);
+          storage.set('name', data.user.name || 'User');
+          storage.set('logo', data.user.logo || '');
           reRoute();
         }
       });
