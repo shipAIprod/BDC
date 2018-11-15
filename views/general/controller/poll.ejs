@@ -112,7 +112,7 @@ var Poll = (function() {
 
   function setInitialVotes(data) {
     var newPercentages;
-    if(data.total) {
+    if(typeof data.total !== 'undefined') {
       totalVotes = data.total;
       newPercentages = data.percentages;
     } else {
