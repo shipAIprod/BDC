@@ -135,7 +135,7 @@ var Authentication = function ($, UiNotification, addIn, storage) {
 
   function listenFor401() {
     $(document).ajaxComplete(function(ev, xhr, details) {
-      if(xhr.status === 401 && details.url.indexOf(window.location.host) !== -1) {
+      if(xhr.status === 401 && (details.url.indexOf('/') === 0 || details.url.indexOf(window.location.host) !== -1)) {
         logout();
       }
     });

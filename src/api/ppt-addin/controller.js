@@ -1,8 +1,6 @@
 const basePath = process.env.API_ROOT;
 
 const urls = {
-  facebook: `${basePath}api/v1/auth/facebook`, // TODO: remove
-  google: `${basePath}api/v1/auth/google`, // TODO: remove
   auth: `${basePath}api/v1/auth/`,
   authBase: `${process.env.NODE_ENV === 'local' ? basePath : process.env.SERVER_ORIGIN}`,
   authFacebook: `${process.env.NODE_ENV === 'local' ? '' : basePath}api/v1/auth/facebook`,
