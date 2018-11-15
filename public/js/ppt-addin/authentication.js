@@ -195,7 +195,14 @@ var Authentication = function ($, UiNotification, addIn, storage) {
     reRoute(lightInit);
     !lightInit && initializeActionHandlers();
     Office.onReady(function(info) {
-      if (OfficeHelpers.Authenticator.isAuthDialog()) return;
+      var isAuthDialog = OfficeHelpers.Authenticator.isAuthDialog();
+      $.post(urls.log, {
+        message: JSON.stringify({
+          url: window.location.href,
+          isAuthDialog: isAuthDialog
+        })
+      });
+      if (isAuthDialog) return;
       officeAuthHelper = new OfficeHelpers.Authenticator();
       officeAuthHelper.endpoints.add('ExciteM_Facebook', {
         baseUrl: urls.authBase,
