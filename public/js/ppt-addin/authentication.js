@@ -63,7 +63,9 @@ var Authentication = function ($, UiNotification, addIn, storage) {
       .then(function (token) {
         $.post(urls.log, {message: JSON.stringify(token)});
       })
-      .catch(OfficeHelpers.Utilities.log);
+      .catch(function(err) {
+        $.post(urls.log, {message: JSON.stringify(err)});
+      });
     });
 
     $('.btn-google').on('click', function (e) {
@@ -74,7 +76,9 @@ var Authentication = function ($, UiNotification, addIn, storage) {
       .then(function (token) {
         $.post(urls.log, {message: JSON.stringify(token)});
       })
-      .catch(OfficeHelpers.Utilities.log);
+      .catch(function(err) {
+        $.post(urls.log, {message: JSON.stringify(err)});
+      });
     });
 
     $('#login-form').submit(function (e) {
