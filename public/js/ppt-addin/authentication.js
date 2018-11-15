@@ -61,10 +61,10 @@ var Authentication = function ($, UiNotification, addIn, storage) {
       officeAuthHelper
       .authenticate('ExciteM_Facebook', true)
       .then(function (token) {
-        $.post(urls.log, {message: JSON.stringify(token)});
+        //
       })
       .catch(function(err) {
-        $.post(urls.log, {message: JSON.stringify(err)});
+        //
       });
     });
 
@@ -74,10 +74,10 @@ var Authentication = function ($, UiNotification, addIn, storage) {
       officeAuthHelper
       .authenticate('ExciteM_Google', true)
       .then(function (token) {
-        $.post(urls.log, {message: JSON.stringify(token)});
+        //
       })
       .catch(function(err) {
-        $.post(urls.log, {message: JSON.stringify(err)});
+        //
       });
     });
 
@@ -200,13 +200,7 @@ var Authentication = function ($, UiNotification, addIn, storage) {
     !lightInit && initializeActionHandlers();
     Office.onReady(function(info) {
       var isAuthDialog = OfficeHelpers.Authenticator.isAuthDialog();
-      $.post(urls.log, {
-        message: JSON.stringify({
-          url: window.location.href,
-          isAuthDialog: isAuthDialog
-        })
-      });
-      if (isAuthDialog) return;
+      if (isAuthDialog || lightInit) return;
       officeAuthHelper = new OfficeHelpers.Authenticator();
       officeAuthHelper.endpoints.add('ExciteM_Facebook', {
         baseUrl: urls.authBase,
