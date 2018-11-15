@@ -12,9 +12,9 @@
   <IconUrl DefaultValue="https://localhost:3000/assets/icon-32.png" />
   <HighResolutionIconUrl DefaultValue="https://localhost:3000/assets/logo-filled.png"/>
   <AppDomains>
-    <AppDomain>poll.excitem.com</AppDomain>
-    <AppDomain>pollqa.excitem.com</AppDomain>
-    <AppDomain>excitem.com</AppDomain>
+    <AppDomain>https://poll.excitem.com</AppDomain>
+    <AppDomain>https://pollqa.excitem.com</AppDomain>
+    <AppDomain>https://excitem.com</AppDomain>
   </AppDomains>
   <Hosts>
     <Host Name="Presentation" />
