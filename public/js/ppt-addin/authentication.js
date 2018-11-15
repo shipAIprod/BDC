@@ -38,12 +38,10 @@ var Authentication = function ($, UiNotification, addIn, storage) {
         "Authorization": 'bearer ' + token
       },
       success: function(response) {
-        storage.set('name', response.name || 'User');
-        storage.set('logo', response.logo || '');
-        cb(true);
+        cb(null, response);
       },
       error: function(err) {
-        cb(false);
+        cb(err);
       }
     });
   }
@@ -164,8 +162,10 @@ var Authentication = function ($, UiNotification, addIn, storage) {
   }
 
   function reRoute(lightInit) {
-    checkAuthorization(function(authorized) {
-      if(!authorized || lightInit) return;
+    checkAuthorization(function(err, data) {
+      if(err || lightInit) return;
+      storage.set('name', data.name || 'User');
+      storage.set('logo', data.logo || '');
       var pollId = storage.get('currentPollId', true); // TODO: What happens if a different user signs in? We still have the old data here
       storage.remove('signOut');
       if(pollId) {
