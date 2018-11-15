@@ -28,10 +28,12 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
     $poll.find('.poll__picto').prop('alt', icon.type);
     $poll.find('h2').text(pollInfo.poll_questions[0].question);
     $poll.find('.poll__sec').text(new Date(pollInfo.createdAt).toLocaleString());
-    $poll.find('.responses__no').text(pollInfo.voteCount);
 
     if (pollInfo.type !== 'poll') {
       $poll.find('.btn-resetpoll').remove();
+      $poll.find('.poll__responses').hide();
+    } else {
+      $poll.find('.responses__no').text(pollInfo.voteCount);
     }
 
     $(containerClass).append($poll);

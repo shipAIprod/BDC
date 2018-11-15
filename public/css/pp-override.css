@@ -7,9 +7,7 @@
 }
 
 .user-logo {
-  width: 55px;
-  max-height: 30px;
-  overflow: hidden;
+  height: 30px;
 }
 
 .pluginui {
