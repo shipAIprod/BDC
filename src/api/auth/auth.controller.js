@@ -126,7 +126,7 @@ export const socialCallback = async (req, res, next) => {
   } else if (!origin || origin === 'web') {
     response.url += '/poll/list';
   } else {
-    response.url += `${process.env.API_ROOT}api/v1/ppt/main`;
+    response.url += `${process.env.API_ROOT}api/v1/ppt/main?error=0`;
   }
 
   return res.json(response);
