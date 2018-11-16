@@ -1,4 +1,4 @@
-var UserStore = (function($, links, request, assetsBase) {
+var UserStore = (function($, links, request, assetsBase, storage) {
   'use strict';
   var logo = '';
   var phoneNumber = '';
@@ -21,6 +21,7 @@ var UserStore = (function($, links, request, assetsBase) {
         formattedPhoneNumber = data.formattedPhoneNumber;
         accountName = data.accountName;
         logo = data.logo || '';
+        storage.set('logo', logo);
       }
       cb(!ready);
     });
@@ -39,7 +40,7 @@ var UserStore = (function($, links, request, assetsBase) {
   }
 
   function getLogo() {
-    return logo;
+    return storage.get('logo');
   }
 
   function getUploadFileSizeLimit() {
@@ -82,6 +83,7 @@ var UserStore = (function($, links, request, assetsBase) {
       if(err) {
         return cb(err);
       }
+      storage.set('logo', logo);
       cb(null);
     });
   }
@@ -96,4 +98,4 @@ var UserStore = (function($, links, request, assetsBase) {
     getUploadFileSizeLimit: getUploadFileSizeLimit,
     uploading: isUploading
   };
-})(jQuery, templateLinks, SecureRequest, assetsLink);
+})(jQuery, templateLinks, SecureRequest, assetsLink, BrowserStorage);

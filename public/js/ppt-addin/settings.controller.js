@@ -16,7 +16,7 @@ var SettingsController = function(urls, request, storage) {
       settingsFor = 'user';
     }
 
-    logo = storage.get('logo');
+    getLogo();
 
     request.get({
       url: urls.pageSettings,
@@ -35,6 +35,7 @@ var SettingsController = function(urls, request, storage) {
   }
 
   function getLogo() {
+    logo = storage.get('logo');
     return logo;
   }
 
