@@ -42,8 +42,6 @@ var UserUI = (function($, UserS, PollS, uiNotification) {
             type: 'success'
           });
           $(self).val('');
-          var logo = UserS.logo();
-          logo && setLogo(logo);
         }
       });
     });
@@ -69,6 +67,10 @@ var UserUI = (function($, UserS, PollS, uiNotification) {
   function updateUI() {
     $('.phone-number').text(UserS.formattedPhoneNumber());
     $('.web-endpoint').text(UserS.accountName());
+    setInterval(updateLogoUI, 3000);
+  }
+
+  function updateLogoUI() {
     var logo = UserS.logo();
     logo && setLogo(logo);
   }

@@ -47,7 +47,6 @@ var GeneralConfig = function(SettingsController, storage, WCConfig, QAConfig, Po
               timeout: true,
             });
           }
-          updateLogoUI();
         });
     });
   }
@@ -84,7 +83,7 @@ var GeneralConfig = function(SettingsController, storage, WCConfig, QAConfig, Po
   function initialize() {
     initializeActionHandlers();
     updateSettings();
-    updateLogoUI();
+    setInterval(updateLogoUI, 3000);
   }
 
   return {
