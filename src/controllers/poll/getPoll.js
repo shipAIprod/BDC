@@ -269,7 +269,7 @@ const getAdjacentPollByPollId = (pollId, cb, next = true) => {
       ['position', 'DESC']
     ];
 
-    if(!next) {
+    if(next) {
       queryCondition = {
         $gt: poll.position
       };
