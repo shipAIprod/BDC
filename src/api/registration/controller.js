@@ -18,8 +18,16 @@ import Template from '../../models/template';
 import UserTemplate from '../../models/user_template';
 import * as EmailController from '../email/email.controller';
 import resourceLimitController from '../../controllers/responseLimit/index';
+import getPoll from '../../controllers/poll/getPoll';
+import updatePoll from '../../controllers/poll/update';
 import Stripe from 'stripe';
 import randtoken from 'rand-token';
+
+const DDBThroughput = {
+  local: 1,
+  staging: 7,
+  prod: 30
+};
 
 const getPlan = (req, res) => {
   PlanController.getPlanById(req.query.planId, (plan) => {
@@ -68,7 +76,7 @@ const changePlan = (req, res) => {
     if (plan.price === 0) {
       if (user.planId !== plan.id) {
         return UserUpdate(user, ['planId'], [plan.id], () => {
-          updateLimitAndSendPlanChangedEmail(user, plan);
+          onPlanChange(user, plan);
           res.send({});
         }, () => {
           res.status(400).json({ error: 'User plan was not changed' });
@@ -88,11 +96,11 @@ const changePlan = (req, res) => {
           if (currentPlanId === 1 || currentPlanId === 8) {
             resourceLimitController.getPlanInfo(userId, (planInfo) => {
               let previousPlanLimit = planInfo.planLimit;
-              updateLimitAndSendPlanChangedEmail(user, plan, previousPlanLimit);
+              onPlanChange(user, plan, previousPlanLimit);
               res.send({});
             });
           } else {
-            updateLimitAndSendPlanChangedEmail(user, plan);
+            onPlanChange(user, plan);
             res.send({});
           }
         }, () => {
@@ -385,10 +393,38 @@ const setInitialTours = (req, res, next) => {
   });
 };
 
-const updateLimitAndSendPlanChangedEmail = (user, plan, previousPlanLimit = 0) => {
+const onPlanChange = async (user, plan, previousPlanLimit = 0) => {
+  if(plan.id >  2 && plan.id !== 8) {
+    await updatePollTextReplies(user.id);
+  }
   resourceLimitController.updateLimit(plan.id, user.id, previousPlanLimit);
   sendPlanChangeEmail('User changed plan', user, plan);
 };
+
+const updatePollTextReplies = async (userId) => {
+  let polls = await getPoll.getAllPollsByUserId(userId);
+  polls = getPoll.filterPollsByTextReply(polls, {
+    filter: '. Powered by swiftpolling.com',
+    replace: ''
+  });
+  await processTextReplyUpdates(polls);
+};
+
+const processTextReplyUpdates = async (polls) => {
+  const maxRequests = DDBThroughput[process.env.NODE_ENV];
+  let numRequests = 0;
+  while(numRequests < maxRequests && polls.length) {
+    const poll = polls.shift();
+    await updatePoll.updateTextReply({
+      pollId: poll.id,
+      textReply: poll.poll_setting.textReply
+    });
+    numRequests++;
+  }
+  polls.length && setTimeout(async () => {
+    await processTextReplyUpdates(polls);
+  }, 1000);
+}
 
 let sendPlanChangeEmail = (subject, user, plan) => {
   let { id: userId, name: userName, email: email } = user;

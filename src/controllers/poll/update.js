@@ -4,6 +4,8 @@ import PollQuestion from '../../models/poll_question';
 import PollSetting from '../../models/poll_settings';
 import PollOption from '../../models/poll_option';
 import createPoll from '../../controllers/poll/create';
+import pollFromDDB from '../../controllers/poll/DDB/getPoll';
+import updatePoll from '../../controllers/poll/DDB/updatePoll';
 
 const updateByKeyValues = (pollId, userId, keys, values, successClb, errorClb) => {
   if (!pollId || !userId || !keys ||
@@ -297,12 +299,32 @@ const pollPositionsOnPollDeletion = (pollId, userId, cb) => {
   });
 };
 
+const updateTextReply = async ({pollId, textReply}) => {
+  await updateTextReplyDDB({pollId, textReply});
+  await updateTextReplyRDS({pollId, textReply});
+};
+
+const updateTextReplyDDB = async ({pollId, textReply}) => {
+  return await updatePoll.textReply(pollId, textReply);
+};
+
+const updateTextReplyRDS = async ({pollId, textReply}) => {
+  return await PollSetting.update({
+    textReply,
+  }, {
+    where: {
+      pollId
+    }
+  });
+};
+
 export default {
   updateByKeyValues,
   updatePollQuestion,
   updatePollSettings,
   updateOptions,
   updatePollType,
+  updateTextReply,
   pollPosition,
   pollPositionsOnPollCreation,
   pollPositionsOnPollDeletion,
