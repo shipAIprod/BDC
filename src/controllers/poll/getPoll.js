@@ -373,6 +373,34 @@ const getLatestPollByUserId = (userId, cb) => {
   });
 };
 
+const getAllPollsByUserId = async (userId) => {
+  return await Poll.findAll({
+    where: {
+      userId,
+      isDeleted: 0
+    },
+    include: PollSettings,
+    order: [
+      ['position']
+    ]
+  });
+};
+
+const filterPollsByTextReply = (polls, {filter, replace}) => {
+  const matchingSet = [];
+  polls.forEach((poll) => {
+    if(poll.poll_setting &&
+       poll.poll_setting.textReply &&
+       poll.poll_setting.textReply.toLowerCase().indexOf(filter.toLowerCase()) !== -1) {
+      if(typeof replace === 'string') {
+        poll.poll_setting.textReply = poll.poll_setting.textReply.replace(filter, replace);
+      }
+      matchingSet.push(poll);
+    }
+  });
+  return matchingSet;
+};
+
 export default {
   getActive,
   getPollByPollIdAndUserId,
@@ -386,5 +414,7 @@ export default {
   getPollOwner,
   getAdjacentPollByPollId,
   getActiveInfoByUserId,
-  havePollAccess
+  havePollAccess,
+  getAllPollsByUserId,
+  filterPollsByTextReply
 };
