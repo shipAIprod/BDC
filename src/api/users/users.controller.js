@@ -1,21 +1,27 @@
+import connection from '../../modules/DDBConnection';
 import { UniqueConstraintError } from 'sequelize/lib/errors';
 import User from './user.model';
 import Poll from '../../models/poll';
+import UserTour from '../../models/user_tour';
 import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
 import UserWidget from '../../models/user_widget';
 import UserSettings from '../../models/user_settings';
+import EndpointSetting from '../../models/endpoint_setting';
 import Widget from '../../models/widget';
 import Asset from '../../models/asset';
 import GroupAsset from '../../models/group_asset';
+import UserAsset from '../../models/user_asset';
 import UserGroup from '../../models/user_group';
 import Group from '../../models/group';
 import Plan from '../../models/plan';
 import * as UserHelper from '../../helpers/user';
 import Customer from '../../controllers/payment/customer';
 import userPhoneNumber from '../../controllers/user/phoneNumber';
+import Tour from '../../controllers/model/tour';
 import Stripe from 'stripe';
 import { BadRequestError, HttpError } from '../../lib/errors/http';
+import { createJwtToken } from '../../lib/security';
 
 const maxPasswordCharCount = 8;
 
@@ -35,19 +41,20 @@ export function me(req, res) {
 
 export function userInfo(userId, cb, slim = true) {
   User.findOne({
-      where: {
-        id: userId,
-      },
-      include: [
-        Plan,
-        Group
-      ],
-    })
+    where: {
+      id: userId,
+    },
+    include: [
+      Plan,
+      Group,
+      EndpointSetting,
+    ],
+  })
     .then((user) => {
-      if(user) {
+      if (user) {
         UserHelper.censorUserData(user.dataValues, true);
         user.dataValues.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
-        if(slim) {
+        if (slim) {
           user = user.dataValues;
         }
       }
@@ -89,6 +96,13 @@ export function create(req, res, next) {
   }
   registrationData.name = req.body.name;
 
+  /* Check social credentials */
+  const { socialId, provider } = req.body;
+  if (socialId && provider) {
+    registrationData.socialId = socialId;
+    registrationData.provider = provider;
+  }
+
   req.body.accountName = null;
   User.create(registrationData)
     .then((user) => {
@@ -114,101 +128,224 @@ export function create(req, res, next) {
     });
 }
 
-export function getUserTemplates(req, res) {
-  return UserTemplate.findAll({
-      where: {
-        userId: req.user.id,
-      },
-    })
-    .then((templates) => {
-      const templateIds = [];
-
-      for (const template of templates) {
-        templateIds.push(template.templateId);
-      }
-      Template.findAll({
-          where: {
-            templateId: {
-              $in: templateIds,
-            },
-            type: 'play',
-          },
-        })
-        .then((templatesData) => {
-          let count = 0;
-          for (const templateData of templatesData) {
-            Asset.findOne({ where: { id: templateData.assetId } })
-              .then((asset) => {
-                templateData.dataValues.image = asset.uri;
-                if (count === templatesData.length - 1) {
-                  res.status(200).json(templatesData);
-                }
-                count++;
-              });
-          }
-        });
-    });
-}
-
-export function getUserWidgetBackgrounds(req, res) {
-  return getGroupBackgrounds(req.user.id, (groupBackgrounds) => {
-    if (groupBackgrounds && groupBackgrounds.length > 0) {
-      res.status(200).json(groupBackgrounds);
-    } else {
-      Asset.findAll({
-        where: {
-          type: 'background',
-          hidden: false,
-        },
-      }).then((backgrounds) => {
-        res.status(200).json(backgrounds);
-      });
-    }
+export function getUserTour(req, res) {
+  UserTour.findOne({
+    where: {
+      userId: req.user.id,
+    },
+  })
+  .then((tour) => {
+    res[tour ? 'json' : 'status'](tour || 404).end();
+  })
+  .catch((err) => {
+    res.status(500).end();
   });
 }
 
-function getGroupBackgrounds(userId, cb) {
-  Asset.findAll({
-      where: {
-        type: 'background',
+export function saveUserTour(req, res) {
+  if (typeof req.body.tour !== 'string' ||
+     req.body.tour.length > 300) return res.status(400).end();
+  const expectedProps = Object.keys(Tour.get());
+  const tourData = {};
+  try {
+    const rawData = JSON.parse(req.body.tour);
+    if(typeof rawData !== 'object') {
+      return res.status(400).end();
+    }
+    expectedProps.forEach(function(prop) {
+      if(rawData.hasOwnProperty(prop)) {
+        tourData[prop] = rawData[prop];
+      }
+    });
+  } catch(e) {
+    console.log('Failed to save tour data: Corrupted JSON');
+    return res.status(400).end();
+  }
+
+  UserTour.upsert({
+    userId: req.user.id,
+    tour: JSON.stringify(tourData),
+  })
+  .then(() => {
+    res.status(200).end();
+  })
+  .catch((err) => {
+    console.log('Failed to save user tour:', err);
+    res.status(500).end();
+  });
+}
+
+export function getUserTemplates(req, res) {
+  UserTemplate.findAll({
+    where: {
+      userId: req.user.id,
+    },
+  })
+  .then((templates) => {
+    const templateIds = [];
+    const pollTypeToTemplateType = {
+      poll: {
+        type: 'play',
       },
-      include: [{
-        model: GroupAsset,
-        include: [{
-          model: Group,
-          include: [{
-            model: UserGroup,
-            where: {
-              userId,
-            },
-          }],
-        }],
-      }],
+      qa: {
+        type: 'feedback',
+        class: 'qa',
+      },
+      wordCloud: {
+        type: 'feedback',
+        class: 'wordCloud',
+      },
+    };
+    const templateCriteria = {
+      templateId: {
+        $in: [],
+      },
+      type: 'play',
+    };
+    if (req.query.type && pollTypeToTemplateType[req.query.type]) {
+      if (pollTypeToTemplateType[req.query.type].type) {
+        templateCriteria.type = pollTypeToTemplateType[req.query.type].type;
+      }
+      if (pollTypeToTemplateType[req.query.type].class) {
+        templateCriteria.class = pollTypeToTemplateType[req.query.type].class;
+      }
+    }
+    for (const template of templates) {
+      templateIds.push(template.templateId);
+    }
+    templateCriteria.templateId.$in = templateIds;
+    Template.findAll({
+      where: templateCriteria,
     })
-    .then(cb);
+    .then((templatesData) => {
+      if (!templatesData || !templatesData.length) {
+        return res.status(404).end();
+      }
+      let count = 0;
+      for (const templateData of templatesData) {
+        Asset.findOne({ where: { id: templateData.assetId } })
+        .then((asset) => {
+          templateData.dataValues.image = asset.uri;
+          if (count === templatesData.length - 1) {
+            res.status(200).json(templatesData);
+          }
+          count++;
+        });
+      }
+    });
+  })
+  .catch((err) => {
+    console.log('Failed to get user templates:', err);
+    res.status(400).end();
+  });
+}
+
+function getGroupIds(groups) {
+  const groupIds = [];
+  for(let i = 0; i < groups.length; ++i) {
+    groupIds.push(groups[i].groupId);
+  }
+  return groupIds;
+}
+
+export function getUserWidgetBackgrounds(req, res) {
+  let backgrounds = [];
+  getUserBackgrounds(req.user.id, (userBackgrounds) => {
+    if(userBackgrounds && userBackgrounds.length) {
+      for(let i = 0; i < userBackgrounds.length; ++i) {
+        userBackgrounds[i] = userBackgrounds[i].dataValues;
+        backgrounds.push(userBackgrounds[i]);
+      }
+    }
+    getGroupBackgrounds(getGroupIds(req.user.groups), (groupBackgrounds) => {
+      if (groupBackgrounds && groupBackgrounds.length > 0) {
+        for(let i = 0; i < groupBackgrounds.length; ++i) {
+          groupBackgrounds[i] = groupBackgrounds[i].dataValues;
+          backgrounds.push(groupBackgrounds[i]);
+        }
+        res.json(backgrounds);
+      } else {
+        getPublicBackgrounds((publicBackgrounds) => {
+          if(publicBackgrounds && publicBackgrounds.length) {
+            for(let i = 0; i < publicBackgrounds.length; ++i) {
+              publicBackgrounds[i] = publicBackgrounds[i].dataValues;
+              backgrounds.push(publicBackgrounds[i]);
+            }
+          }
+          res.json(backgrounds);
+        });
+      }
+    });
+  });
+}
+
+function getPublicBackgrounds(cb) {
+  Asset.findAll({
+    where: {
+      type: 'background',
+      hidden: false,
+    },
+  })
+  .then(cb)
+  .catch(err => cb([]));
+}
+
+function getUserBackgrounds(userId, cb) {
+  Asset.findAll({
+    where: {
+      type: 'background',
+    },
+    include: [{
+      model: User,
+      where: {
+        userId,
+      },
+    }],
+  })
+  .then(cb)
+  .catch(err => {
+    console.log('getting user backgrounds', err);
+    cb([]);
+  });
+}
+
+function getGroupBackgrounds(groupIds, cb) {
+  Asset.findAll({
+    where: {
+      type: 'background',
+    },
+    include: [{
+      model: Group,
+      where: {
+        groupId: {
+          $in: groupIds
+        }
+      }
+    }],
+  })
+  .then(cb)
+  .catch(err => cb([]));
 }
 
 export function isUserTemplate(userId, templateId, cb) {
   UserTemplate.findOne({
-      where: {
-        userId,
-        templateId,
-      },
-      include: {
-        model: Template,
-        attributes: ['title'],
-      },
-    })
-    .then((data) => {
-      if (!data || !data.templates ||
-        !data.templates.length || !data.templates[0].title) {
-        return cb(true);
-      }
-      cb(null, data.templates[0].title);
-    })
-    .catch((err) => {
-      cb(err);
-    });
+    where: {
+      userId,
+      templateId,
+    },
+    include: {
+      model: Template,
+      attributes: ['title'],
+    },
+  })
+  .then((data) => {
+    if (!data || !data.templates ||
+      !data.templates.length || !data.templates[0].title) {
+      return cb(true);
+    }
+    cb(null, data.templates[0].title);
+  })
+  .catch((err) => cb(err));
 }
 
 export function findUserByEmail(req, res, next) {
@@ -265,7 +402,7 @@ export function isFreeAccount(req, res) {
 export function getUserByAccountName(accountName, cb) {
   User.findOne({ where: { accountName } })
     .then((user) => {
-      if(user) {
+      if (user) {
         user = user.dataValues;
         user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
       }
@@ -279,39 +416,39 @@ export const getUserByPollId = (pollId, cb, getUserId = false) => {
   getUserId && attributes.push('userId');
   Poll.findOne({
     where: {
-      id: pollId
-    }
+      id: pollId,
+    },
   })
   .then((poll) => {
     User.findOne({
       where: {
-        userId: poll.userId
+        userId: poll.userId,
       },
-      attributes
+      attributes,
     })
     .then((user) => {
-      if(user) {
+      if (user) {
         user = user.dataValues;
         user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
       }
       cb(user);
-    })
-    .catch((err) => {
-      console.log('Failed in getUserByPollId', err);
-      cb(null);
     });
+  })
+  .catch((err) => {
+    console.log('getUserByPollId: Failed', err);
+    cb(null);
   });
 };
 
 export const getBasicUserInfoByUserId = (userId, cb) => {
   User.findOne({
     where: {
-      userId
+      userId,
     },
-    attributes: ['accountName', 'phoneNumber', 'countryCode', 'logo']
+    attributes: ['accountName', 'phoneNumber', 'countryCode', 'logo'],
   })
   .then((user) => {
-    if(user) {
+    if (user) {
       user = user.dataValues;
       user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
     }
@@ -322,11 +459,11 @@ export const getBasicUserInfoByUserId = (userId, cb) => {
 
 export const setUserLogo = (logo, userId, cb) => {
   User.update({
-    logo
+    logo,
   }, {
     where: {
-      userId
-    }
+      userId,
+    },
   })
   .then((response) => {
     cb(null);
@@ -365,3 +502,42 @@ export function getUserTransactions(req, res) {
     }
   });
 }
+
+export const changeAccountEmail = async (req, res) => {
+  const { id: userId } = req.user;
+  const { email } = req.body;
+
+  if (!email) {
+    return res.status(400).json({ err: 'You should specify email.' });
+  }
+
+  let user = await User.findOne({
+    where: { email },
+    raw: true,
+  });
+
+  if (user) {
+    return res.status(400).json({ err: 'User with this email exists. Please try to sign in' });
+  }
+
+  user = await User.findById(userId);
+  if (!user) return res.status(404).json({ err: 'User not found' });
+  let updateUser = await User.update(
+    { email },
+    { where: { userId } },
+  );
+  if(!updateUser) return res.json(updateUser);
+
+  updateUser = await connection.update({
+    TableName: 'user-info',
+    Key: {
+      userId: +userId,
+    },
+    UpdateExpression: 'set email = :email',
+    ExpressionAttributeValues: {
+      ':email': email,
+    },
+    ReturnValues: 'ALL_NEW',
+  }).promise();
+  res.json(updateUser);
+};

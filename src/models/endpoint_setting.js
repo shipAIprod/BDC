@@ -9,10 +9,36 @@ let EndpointSetting = database.define('endpoint_setting', {
     autoIncrement: true
   },
   userId: Sequelize.INTEGER,
-  requireLogin: {
+  gamify: {
     type: Sequelize.BOOLEAN,
     defaultValue: false
-  }
+  },
+  loginTemplate: {
+    type: Sequelize.STRING,
+    allowNull: true
+  },
+  leaderboardTemplate: {
+    type: Sequelize.STRING,
+    allowNull: true
+  },
+  leaderboardEnabled: {
+    type: Sequelize.BOOLEAN,
+    allowNull: false,
+    defaultValue: false
+  },
+  gameName: {
+    type: Sequelize.STRING,
+    allowNull: true
+  },
+  logo: {
+    type: Sequelize.STRING,
+    allowNull: true
+  },
+  canGamify: {
+    type: Sequelize.BOOLEAN,
+    allowNull: false,
+    defaultValue: false
+  },
 }, {
   timestamps: false
 });

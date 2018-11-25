@@ -59,6 +59,7 @@ const insertPollSettings = (data, callback) => {
     facebookEnabled: !!sources.FB,
     WEBVotingEnabled: !!sources.WEB,
     generalLimit: data.voteLimit,
+    generalLimitPeriod: data.voteLimitPeriod,
     smsEnabled: !!sources.SMS,
     textReply,
     WEBTemplateName: WEB.selectedTemplate,
@@ -73,6 +74,7 @@ const insertPollSettings = (data, callback) => {
     WEBResultsEnabled: WEB.resultsEnabled,
     WEBShowCorrectOption: WEB.showCorrectOption,
     WEBCorrectOptionId: WEB.correctOptionId,
+    WEBCorrectAnswerText: WEB.correctAnswerText,
     WEBCorrectOptionPoints: WEB.correctOptionPoints,
     WEBResultPageText: WEB.resultPageText,
     WEBOnPollClosing: WEB.onPollClosing,
@@ -104,6 +106,8 @@ const collectOptionsDataToInsert = (data) => {
       userOptionId: 321, // TODO: Generalize
       isDeleted: false,
       order: 2,
+      nextLink: option.nextLink || null,
+      nextLinkType: option.nextLinkType || null,
     });
   }
   return options;

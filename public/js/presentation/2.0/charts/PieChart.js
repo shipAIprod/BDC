@@ -58,7 +58,6 @@ var PieChart = (function(hCharts) {
   };
 
   PieChart.prototype.updateColor = function(colorScheme, updateSeries) {
-    if (!this.chart) return;
     if(typeof updateSeries !== 'boolean') {
       updateSeries = true;
     }
@@ -79,6 +78,7 @@ var PieChart = (function(hCharts) {
   };
 
   PieChart.prototype.updateSeriesColor = function() {
+    if(!this.chart) return;
     var newSeries = [];
     for (var i = 0; i < this.series.length; ++i) {
       newSeries.push({
@@ -103,12 +103,13 @@ var PieChart = (function(hCharts) {
   };
 
   PieChart.prototype.reflow = function() {
-    this.chart.reflow();
+    this.chart && this.chart.reflow();
   };
 
   PieChart.prototype.clear = function() {
     if (this.chart) {
       this.chart.destroy();
+      this.chart = null;
     }
   };
 
@@ -122,10 +123,10 @@ var PieChart = (function(hCharts) {
     }
     this.containerClass = data.containerClass;
     this._createChart();
-    this._createLegend();
+    this._createLegend(data.mediumsEnabled);
   };
 
-  PieChart.prototype._createLegend = function() {
+  PieChart.prototype._createLegend = function(mediumsEnabled) {
     var $legendItem;
     $('.pielegend li').remove();
 
@@ -136,6 +137,9 @@ var PieChart = (function(hCharts) {
       $legendItem.find('.colorcircle').css({
         'background-color': value.color
       });
+      if(!mediumsEnabled.sms) {
+        $legendItem.find('.list-pielegend-text').remove();
+      }
       $legendItem.find('.legend-option-text').text(value.name);
 
       $('.list-pielegend').append($legendItem);
@@ -145,7 +149,7 @@ var PieChart = (function(hCharts) {
   PieChart.prototype._createChart = function() {
     var self = this;
     if (this.chart) {
-      this.chart.destroy();
+      this.clear();
     }
     this.chart = hCharts.chart(this.containerClass, {
       chart: {

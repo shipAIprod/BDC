@@ -1,9 +1,22 @@
 import EndpointSetting from '../../models/endpoint_setting';
 import User from '../../models/user';
 
-export function get(req, res, next) {
+function getGamificationSetting(settings) {
+  let response = {
+    gamify: false
+  };
+  if(settings && settings.endpoint_settings &&
+     settings.endpoint_settings.length) {
+    response = settings.endpoint_settings[0].dataValues;
+  }
+  response.enabled = response.gamify;
+  delete response.gamify;
+  return response;
+}
+
+export function getByAccountName(req, res, next) {
   if (!req.accountName) {
-    req.requireLogin = false;
+    req.gamify = false;
     next();
   } else {
     User.findOne({
@@ -15,16 +28,29 @@ export function get(req, res, next) {
       }]
     })
     .then((data) => {
-      req.requireLogin = false;
-      if(data && data.endpoint_settings &&
-         data.endpoint_settings.length &&
-         data.endpoint_settings[0].requireLogin) {
-        req.requireLogin = data.endpoint_settings[0].requireLogin;
-      }
+      req.gamify = getGamificationSetting(data && data.dataValues);
       next();
     })
     .catch((err) => {
       return res.status(400).end();
     });
   }
+}
+
+export function getByUserId(req, res) {
+  User.findOne({
+    where: {
+      userId: req.user.id
+    },
+    include: [{
+      model: EndpointSetting
+    }]
+  })
+  .then((data) => {
+    req.gamify = getGamificationSetting(data);
+    next();
+  })
+  .catch((err) => {
+    return res.status(400).end();
+  });
 }

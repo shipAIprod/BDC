@@ -1,8 +1,9 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
 import Group from './group';
+import Asset from './asset';
 
-let GroupAsset = database.define('group_asset', {
+const GroupAsset = database.define('group_asset', {
   groupId: {
     type: Sequelize.INTEGER,
     primaryKey: true,
@@ -17,9 +18,10 @@ let GroupAsset = database.define('group_asset', {
   timestamps: false
 });
 
-GroupAsset.belongsTo(Group, {
-  foreignKey: 'groupId',
-  targetKey: 'groupId'
+Asset.belongsToMany(Group, {
+  through: GroupAsset,
+  foreignKey: 'assetId',
+  otherKey: 'groupId'
 });
 
 export default GroupAsset;

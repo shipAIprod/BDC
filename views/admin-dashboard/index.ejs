@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+  <html>
+    <base href="<%- basePath %>">
+    <head>
+      <title>Find Users</title>
+      <meta charset="utf-8">
+      <link rel="icon" href="static/img/favicon.ico" type="image/x-icon" />
+      <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+      <link rel="stylesheet" href="static/css/noty.css">
+      <link rel="stylesheet" href="static/css/admin.css">
+    </head>
+    <body>
+
+      <div class="container find-user">
+          <h2>Find a User</h2>
+          <form class="form-inline">
+            <input type="email" placeholder="Enter user's email" class="email form-control" autocomplete="on">
+            <button type="submit" class="submit btn btn-default">Find User</button>
+          </form>
+      </div>
+
+      <div class="container user-info">
+        <table class="table table-striped table-bordered">
+          <tbody>
+            <tr>
+              <th scope="row" class="col-md-3">Account Name:</th><td class="current-name col-md-9"></td>
+            </tr>
+            <tr>
+              <th scope="row" class="col-md-3">Country Code:</th><td class="current-country-code col-md-9"></td>
+            </tr>
+            <tr>
+              <th scope="row" class="col-md-3">Phone Number:</th><td class="current-phone-number col-md-9"></td>
+            </tr>
+            <tr>
+              <th scope="row" class="col-md-3">Email:</th><td class="current-email col-md-9"></td>
+            </tr>
+            <tr>
+              <th scope="row" class="col-md-3">Plan:</th><td class="current-plan col-md-9"></td>
+            </tr>
+            <tr>
+              <th scope="row" class="col-md-3">Responses:</th><td class="current-responses col-md-9"></td>
+            </tr>
+            <tr>
+              <th scope="row" class="col-md-3">Logo URL:</th><td class="current-logo col-md-9"></td>
+            </tr>
+            <tr>
+              <th scope="row" class="col-md-3">Created:</th><td class="creation-date col-md-9"></td>
+            </tr>
+            <tr>
+              <th scope="row" class="col-md-3">Expires:</th><td class="expiry-date col-md-9"></td>
+            </tr>
+            <tr>
+              <th scope="row" class="col-md-3">Game Voters Info</th><td class="gamification-csv col-md-9"><a href="#">Send email</a></td>
+            </tr>
+          </tbody>
+        </table>
+        <button class="delete-user btn btn-danger">Delete User</button>
+      </div>
+
+      <div class="container update-user">
+        <h2>Update User Data</h2>
+        <div class="form-group">
+          <div class="form-group">
+            <label for="change-email">Enter User's New Email</label>
+            <input type="email" placeholder="Email" class="email form-control" id="change-email" autocomplete="on">
+          </div>
+          <div class="form-group">
+            <label for="acc-name">Enter New Account Name</label>
+            <input type="text" placeholder="Account Name" id="acc-name" class="form-control" autocomplete="on">
+          </div>
+          <div class="form-group">
+            <label for="new-logo">Enter Logo URL</label>
+            <input type="url" placeholder="URL" id="new-logo" class="form-control" autocomplete="on">
+          </div>
+          <div class="form-group">
+            <label for="responses">Update Number of Responses</label>
+            <input type="number" placeholder="Number of responses" id="responses" min="0" class="form-control" autocomplete="on">
+          </div>
+          <div class="form-group">
+            <label for="new-countryCode">Update Country Code</label>
+            <input type="text" placeholder="I.e: GB, IN, BR, etc (leave blank for US/CA)" id="new-countryCode" min="0" class="form-control" autocomplete="on" title="" maxlength="10">
+          </div>
+          <div class="form-group">
+            <label for="new-number">Update Phone Number</label>
+            <input type="number" placeholder="Please input 10 digits without the country code" id="new-number" min="0" class="form-control" autocomplete="on" title="10 characters" maxlength="10">
+            <input type="text" placeholder="PhoneSID" min="0" id="phonesid" class="form-control" autocomplete="on">
+          </div>
+          <div class="form-group">
+            <label for="change-date">Change Account Expiry Date</label>
+            <input type="date" class="form-control" id="change-date">
+          </div>
+          <div class="form-group">
+            <label for="gamification">Gamification</label>
+            <select class="form-control" id="gamification">
+              <option value="1">YES</option>
+              <option selected="selected" value="0">NO</option>
+            </select>
+            <p>Note: This only activates the feature (game settings page in dashboard),<br> you may still need to go to the account to turn it ON.</p>
+          </div>
+          <div class="form-group">
+            <label for="payment-reset">Remove Account Payment Data</label>
+            <select class="form-control" id="payment-reset">
+              <option value="1">YES</option>
+              <option selected="selected" value="0">NO</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-timeZone">Update <a href="https://en.wikipedia.org/wiki/List_of_tz_database_time_zones#List" target="_blank">Time Zone</a> (only required for enterprise)</label>
+            <input type="text" placeholder="I.e: America/Chicago" id="new-timeZone" class="form-control" autocomplete="on" title="">
+          </div>
+          <div class="form-group">
+            <label for="change-plan">Select New Plan</label>
+            <select class="form-control" id="change-plan">
+              <option value="1">Free</option>
+              <option value="2">Basic</option>
+              <option value="3">Premium</option>
+              <option value="6">Presentation</option>
+              <option value="4">Pro</option>
+              <option value="5">Conference</option>
+              <option value="7">Conference Plus</option>
+              <option value="12">Enterprise</option>
+            </select>
+          </div>
+          <div class="form-group change-templates">
+            <label for="change-templates">Change User Templates</label>
+          </div>
+        </div>
+        <button type="submit" class="submit btn btn-success update">Update User Data</button>
+      </div>
+
+      <div class='template'>
+        <div class='checkbox'>
+          <label><input type='checkbox'><strong></strong> Type: <em></em></label>
+        </div>
+      </div>
+
+      <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.4/jquery.min.js"></script>
+      <script src="static/js/lib/bootstrap.min.js"></script>
+      <script src="static/js/lib/noty.min.js"></script>
+      <script src="static/js/utils/uiNotification.js"></script>
+      <script src="static/js/admin-dash.js"></script>
+      <script>
+        const basePath = '<%- basePath %>';
+        const redirectPath = '<% redirectPath %>';
+      </script>
+    </body>
+  </html>

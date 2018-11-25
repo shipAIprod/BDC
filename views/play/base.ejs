@@ -4,7 +4,7 @@
       <img class="picto" src="static/img/icon-checkmark-large.png" alt="Complete">
       <h5>Thank You!</h5>
       <p>Thanks for casting your vote. Stay tuned for more!</p>
-      <!--<a href="#" class="btn btn-wide btn-primary">Return to poll</a>-->
+      <a href="#" class="btn btn-wide btn-primary thankyou-return" style="display: none;">Return to poll</a>
     </div>
   </div>
 </section>
@@ -31,6 +31,7 @@
 <script src="static/js/lib/jquery.animateNumber.min.js"></script>
 <script src="static/js/utils.js?v=3"></script>
 <script src="static/js/EventManager.js?v=4"></script>
+<script src="static/js/UserToken.js?"></script>
 <script type="text/javascript">
   <%- include('controller/view'); %>
   <%- include('../general/controller/poll'); %>

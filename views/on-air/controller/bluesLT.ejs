@@ -2,6 +2,7 @@ var shouldGetResults = $('body').hasClass('update-results'),
     showCorrectAnswer = $('body').hasClass('correct-answer'),
     hasTwoOptions = $('body').hasClass('two-options'),
     noOptions = $('body').hasClass('no-options'),
+    twoOptionSpecial = $('body').hasClass('two-option-sp'),
     initAnim = true;
 
 $(document).ready(function() {
@@ -15,6 +16,9 @@ function updateVotes() {
     if(err) return;
     for (var key in data) {
       $('.result-item[data-option="' + key.match(/\d+/)[0] + '"] .option-percentage').text(data[key] + '%');
+      $('.result-item[data-option="' + key.match(/\d+/)[0] + '"] .option-percentage-bar').css({
+        width: data[key] + '%'
+      });
     }
   });
 }
@@ -31,6 +35,14 @@ function putPollContent() {
   if(noOptions) return;
   var pollOptions = Poll.getOptions(),
       numOptions = hasTwoOptions ? 2 : pollOptions.length;
+
+  if(twoOptionSpecial) {
+    if(numOptions === 2) {
+      $('.contentbar').addClass('contentbar-two');
+    } else {
+      $('.contentbar').removeClass('contentbar-two');
+    }
+  }
 
   for (var i = 0; i < numOptions; ++i) {
     putOption(pollOptions[i], i + 1);

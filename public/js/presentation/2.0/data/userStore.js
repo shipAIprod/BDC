@@ -60,7 +60,7 @@ var UserStore = (function($, links, request, assetsBase) {
     formData.append('filename', file);
     uploadInProgress = true;
 
-    request.upload(links.uploadImageLink, formData, function(progress) {
+    request.upload(links.uploadImageLink + 'logo', formData, function(progress) {
       progressCb(progress);
     }, function(err, data) {
       uploadInProgress = false;
@@ -96,4 +96,4 @@ var UserStore = (function($, links, request, assetsBase) {
     getUploadFileSizeLimit: getUploadFileSizeLimit,
     uploading: isUploading
   };
-})(jQuery, presentationPageURLs, SecureRequest, assetsLink);
+})(jQuery, templateLinks, SecureRequest, assetsLink);

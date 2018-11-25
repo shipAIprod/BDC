@@ -1,14 +1,15 @@
 const token = localStorage.getItem('token');
 var userInfo;
+var userId;
 
 $(".find-user .submit").on('click', function(ev) {
   ev.preventDefault();
+  tokenCheck();
   UiNotification.new("Waiting for Data...", {
     type: "warning",
     timeout: true
   });
   const email = $(".find-user .email").val().trim().toLowerCase();
-  hasToken();
   if (!email) {
     UiNotification.new("Please enter an email to search", {
       type: "error",
@@ -21,7 +22,7 @@ $(".find-user .submit").on('click', function(ev) {
 
 $(".update").on('click', function(ev) {
   ev.preventDefault();
-  hasToken();
+  tokenCheck();
   UiNotification.new("Updating user data", {
     type: "warning",
     timeout: true
@@ -48,7 +49,7 @@ $(".update").on('click', function(ev) {
 
 $(".delete-user").on('click', function(ev) {
   ev.preventDefault();
-  hasToken();
+  tokenCheck();
   const result = confirm("Pressing 'OK' will delete the selected user. Click 'Cancel' to close the dialog without deleting.");
   if (result) {
     UiNotification.new("Deleting user account...", {
@@ -59,7 +60,12 @@ $(".delete-user").on('click', function(ev) {
   }
 });
 
-const hasToken = function () {
+$('.gamification-csv').on('click', function(e) {
+  e.preventDefault();
+  getVotersData();
+});
+
+var tokenCheck = function() {
   if (!token) {
     window.location.href = redirectPath;
     return;
@@ -86,12 +92,14 @@ var collectNewData = function() {
     newLogo: $('#new-logo').val().trim(),
     newResponses: $('#responses').val().trim(),
     newCountryCode: $('#new-countryCode').val().trim(),
+    newTimeZone: $('#new-timeZone').val().trim(),
     newNumber: $('#new-number').val().trim(),
     phoneSID: $('#phonesid').val().trim(),
     newActivateDate: newActivateDate,
     resetPaymentData: $('#payment-reset option:selected').val(),
     newPlan: newPlan,
-    newTemplates: newTemplates
+    newTemplates: newTemplates,
+    gamification: $('#gamification').val(),
   };
 };
 
@@ -253,5 +261,31 @@ const fillUserData = function(userData) {
   createTemplates(userData);
   showUserTemplates(userData);
   $('#change-plan').val(userData.user.plan.id);
+  $('#gamification').val(+(userData.user.endpoint_settings && userData.user.endpoint_settings[0].canGamify));
   $('.update-user').show();
 };
+
+const getVotersData = function() {
+  $.ajax({
+    url: basePath + 'admin/user/endpoint/voters',
+    type: 'GET',
+    data: {
+      userId: userId
+    },
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function(data) {
+      UiNotification.new("Voters data will be emailed to support[at]excitem[dot]tv", {
+        type: "success",
+        timeout: true
+      });
+    },
+    error: function(err) {
+      if (err.status === 401) {
+        window.location.href = redirectPath;
+      }
+    }
+  });
+};
+

@@ -18,6 +18,7 @@ const getActivePollByAccountName = function(req, res, next) {
       poll = null;
     } else if(!poll.poll_setting.WEBShowCorrectOption) {
       poll.poll_setting.WEBCorrectOptionId = null;
+      poll.poll_setting.WEBCorrectAnswerText = null;
     }
     res.json(poll);
   });
@@ -43,19 +44,23 @@ const hasActivePoll = function(req, res, next) {
 };
 
 const getWebPollByPollId = function(req, res) {
-  if (isNaN(Number(req.params.pollId))) {
-    res.status(404).end();
-    return;
+  const pollId = req.params.pollId || req.query.id || null;
+  const viewType = req.query.viewType || 'static';
+  if (isNaN(Number(pollId))) {
+    return res.status(404).end();
   }
-  getPoll.getPollByPollId(req.params.pollId, (err, poll) => {
+  getPoll.getPollByPollId(pollId, (err, poll) => {
     if (err || !poll || !poll.poll_setting ||
         !poll.poll_setting.WEBVotingEnabled ||
         !poll.poll_setting.WEBTemplateName) {
       poll = null;
     } else {
-      poll.isActive = true;
+      if(['nextPoll', 'static'].indexOf(viewType) !== -1) {
+        poll.isActive = true;
+      }
       if(!poll.poll_setting.WEBShowCorrectOption) {
         poll.poll_setting.WEBCorrectOptionId = null;
+        poll.poll_setting.WEBCorrectAnswerText = null;
       }
     }
     res.send(poll);

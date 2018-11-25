@@ -1,9 +1,11 @@
-var accountNames = ['excitem', 'enttest'];
+var accountNames = ['excitem', 'enttest', 'a12321'];
 var pollIds = {
+  'a12321': [632],
   'excitem': [1463],
   'enttest': [1553],
 };
 var optionIds = {
+  632: [1480, 1481, 1482],
   1463: [3662, 3663, 3671, 3672, 3673],
   1553: [3886, 3887, 3888],
 };
@@ -64,7 +66,7 @@ function createClient() {
 function sendVote() {
   var pollId = pollIds[selectedAccountName][Math.floor(Math.random() * pollIds[selectedAccountName].length)];
   var optionId = optionIds[pollId][Math.floor(Math.random() * optionIds[pollId].length)];
-  $.post('https://voteqa.excitem.com/api/receiveWebVote', {
+  $.post('https://votel.excitem.com/api/receiveWebVote', {
     pollId: pollId,
     id: optionId,
     userCookie: uuidv4(),

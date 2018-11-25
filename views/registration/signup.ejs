@@ -9,6 +9,7 @@
   <meta name="author" content="Target">
   <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Rubik:400,500" />
+  <link href="//maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
   <link rel="icon" href="static/img/favicon.ico" type="image/x-icon">
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -31,7 +32,7 @@
     }
   </script>
   <script>
-  if (window.location.host === 'pollqa.excitem.com') {
+    if (window.location.host === 'pollqa.excitem.com') {
     window.heap = window.heap || [], heap.load = function(e, t) { window.heap.appid = e, window.heap.config = t = t || {}; var r = t.forceSSL || "https:" === document.location.protocol,
         a = document.createElement("script");
       a.type = "text/javascript", a.async = !0, a.src = (r ? "https:" : "http:") + "//cdn.heapanalytics.com/js/heap-" + e + ".js"; var n = document.getElementsByTagName("script")[0];
@@ -59,7 +60,7 @@
   <script>(function(){var w=window;var ic=w.Intercom;if(typeof ic==="function"){ic('reattach_activator');ic('update',intercomSettings);}else{var d=document;var i=function(){i.c(arguments)};i.q=[];i.c=function(args){i.q.push(args)};w.Intercom=i;function l(){var s=d.createElement('script');s.type='text/javascript';s.async=true;s.src='https://widget.intercom.io/widget/sybzgfzi';var x=d.getElementsByTagName('script')[0];x.parentNode.insertBefore(s,x);}if(w.attachEvent){w.attachEvent('onload',l);}else{w.addEventListener('load',l,false);}}})()</script>
   <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tooltipster/3.3.0/css/tooltipster.min.css" />
-  <link rel="stylesheet" href="static/css/style-landing.css" />
+  <link rel="stylesheet" href="static/css/style-landing-new.css" />
   <link rel="stylesheet" href="static/css/registration.css" />
 </head>
 
@@ -70,24 +71,6 @@
   </noscript>
   <!-- End Google Tag Manager (noscript) -->
   <div class="overlay"></div>
-  <!-- Mobile Bar -->
-  <div class="mobilebar">
-    <!-- Logo -->
-    <div class="site-logo">
-      <a>
-      <img src="static/img/logo-swift-by-excitem.png" alt="Excitem">
-    </a>
-    </div>
-    <!-- End logo -->
-    <!-- Mobile menu -->
-    <a class="btn-mobile-menu">
-    <span class="btn-mobile-menu__line1"></span>
-    <span class="btn-mobile-menu__line2"></span>
-    <span class="btn-mobile-menu__line3"></span>
-    <p>MENU</p>
-  </a>
-  </div>
-  <!-- End Mobile Bar -->
   <!-- Header -->
   <header class="header">
     <!-- Logo -->
@@ -133,8 +116,21 @@
               <div class="form-group form-group--tight">
                 <input type="submit" value="Create my account" class="btn btn-green btn-block" />
               </div>
+              <p class="delimitor delimitor--hor"><span>OR</span></p>
+              <div class="form-group form-group--tight">
+                <button class="btn btn-facebook btn--withicon btn-block" id="facebook-btn">
+                  <i class="fa fa-facebook-square"></i>
+                  Sign up with Facebook
+                </button>
+              </div>
+              <div class="form-group form-group--tight">
+                <button class="btn btn-google btn--withicon btn-block" id="google-btn">
+                  <i class="fa fa-google"></i>
+                  Sign up with Google
+                </button>
+              </div>
               <div class="form-group form-group--additional text-center">
-                <p class="smalltype grey">By signing up you agree with our <a target="_blank" href="https://swift.excitem.com/Terms.php" class="btn-text">Terms &amp; Conditions.</a></p>
+                <p class="smalltype grey">By signing up you agree with our <a target="_blank" href="https://swift.excitem.com/terms.html" class="btn-text">Terms &amp; Conditions.</a></p>
               </div>
               <hr>
               <div class="form-group form-group--additional text-center">
@@ -154,10 +150,11 @@
   <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/prefixfree/1.0.7/prefixfree.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/hideshowpassword/2.0.10/hideShowPassword.min.js"></script>
-  <script src="static/js/lib/phanimate.jquery.js"></script>
+  <script src="static/js/lib/phanimate.jquery.js?v=2"></script>
   <script src="static/js/custom-landing.js"></script>
   <script src="static/js/registration/index.js?v=2"></script>
   <script src="static/js/registration/signup.js"></script>
+  <script src="static/js/utils.js"></script>
   <script>
   basePath = '<%- basePath %>';
   initSignUpPage()

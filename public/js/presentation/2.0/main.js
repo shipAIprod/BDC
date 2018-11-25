@@ -1,5 +1,8 @@
-var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts) {
+var Controller = (function($, options, initPollId, UserS, PollS, SettingsS, uiNotification, PollUI, UserUI, Charts, FeedbackUI, ofi) {
   'use strict';
+
+  var mode = 'web';
+  var footerT = null;
 
   function initialize() {
     $('input[type="checkbox"].switch').checkbox({
@@ -7,20 +10,61 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
     });
 
     setupListeners();
-    introCountDown();
     UserS.init(function(err) {
+      var filters = [initPollId];
       if(err) {
         uiNotification.new('Failed to obtain user information.');
+      } else {
+        filters.push(UserS.accountName());
       }
-      PollS.init(UserS.accountName());
+
+      if(options.hash) {
+        mode = 'embed';
+      }
+
+      PollS.init(filters, {
+        switchOnNewPoll: mode === 'web' ? true : false
+      });
+      PollS.register([
+        {
+          name: 'newActive',
+          callback: onPollNew
+        }
+      ]);
+      PollS.addSettingsStore(PageSettingsStore);
       PollUI.init();
       UserUI.init();
       Charts.init();
-      SettingsS.init(function() {
-        initUI();
-        Charts.initUI();
-      });
+      FeedbackUI.init();
     });
+    ofi();
+  }
+
+  function onPollNew() {
+    $('.presentationchart:not(.chart-container), .pielegend, .column-votes').hide();
+    $('.list-colordots').show();
+    $('.presentation__chart').removeClass('presentation__chart--scrollable hidden');
+    $('.presentation__chart').css({'min-height': 'unset'});
+    $('.presentation__qa').addClass('hidden');
+
+    initUI();
+    updateControlsUI(PollS.type());
+    if(PollS.type() === 'poll') {
+      FeedbackUI.clear();
+    } else if (PollS.type() === 'qa') {
+      Charts.clear();
+      FeedbackUI.clear();
+      $('.presentation__qa').removeClass('hidden');
+      $('.presentation__chart').addClass('hidden');
+    } else if(PollS.type() === 'wordCloud') {
+      Charts.clear();
+      FeedbackUI.clear();
+    }
+  }
+
+  function updateControlsUI(pollType) {
+    $('.presentation-side-body .presentation-control, .presentation__ctrlfooter .presentation-control').hide();
+    $('.presentation-side-body .' + pollType + '-control, .presentation__ctrlfooter .' + pollType + '-control').show();
   }
 
   function introCountDown() {
@@ -40,6 +84,9 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
     if(SettingsS.get('darkMode') === true) {
       $('.switch--theme').prop('checked', true).checkbox('update');
       $('body').addClass('darktheme');
+    } else {
+      $('.switch--theme').prop('checked', false).checkbox('update');
+      $('body').removeClass('darktheme');
     }
   }
 
@@ -104,6 +151,35 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
 
       chartReflow();
     });
+
+    // Used by charts + feedbackUI
+    $('.btn-group .btn').on('click', function(e) {
+      e.preventDefault();
+      $(this).closest('.btn-group').find('.btn').removeClass('active');
+      $(this).addClass('active');
+    });
+
+    $('.presentation__vote--dual p').fitText(3.5, {
+      minFontSize: '20px',
+      maxFontSize: '40px'
+    });
+
+    $('.presentation__vote--single p').fitText(2.5, {
+      minFontSize: '35px',
+      maxFontSize: '48px'
+    });
+
+    footerT = setTimeout(hideFooter, 2000);
+    $('body').mousemove(function() {
+      clearTimeout(footerT);
+      footerT = setTimeout(hideFooter, 2000);
+      $('body').removeClass('footerhidden');
+    });
+  }
+
+  function hideFooter() {
+    $('body').addClass('footerhidden');
+    chartReflow();
   }
 
   function closeIntroScreen() {
@@ -143,4 +219,4 @@ var Controller = (function($, UserS, PollS, SettingsS, uiNotification, PollUI, U
   }
 
   initialize();
-})(jQuery, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts);
+})(jQuery, options, initPollId, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts, FeedbackUI, objectFitImages);

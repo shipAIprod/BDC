@@ -165,7 +165,7 @@ const getPollByPollIdAndUserId = (pollId, userId, successClb, errorClb) => {
       PollSettings,
     ]
   }).then((poll) => {
-    if (poll) {
+    if (poll && poll.poll_setting) {
       if (poll.poll_setting.WEBVotingEnabled) {
         return getWebTemplateClass(poll, (err, type) => {
           if (err) {
@@ -207,9 +207,15 @@ const getPollQuestionByPollId = (pollId, cb) => {
 
 const getPollByPollId = (pollId, clb, getLogo = true) => {
   Poll.findOne({
-    where: { id: pollId, isDeleted: 0 },
+    where: {
+      id: pollId,
+      isDeleted: 0
+    },
     include: [
-      { model: PollQuestion, include: PollOption },
+      {
+        model: PollQuestion,
+        include: PollOption
+      },
       PollSettings,
     ]
   })
@@ -263,7 +269,7 @@ const getAdjacentPollByPollId = (pollId, cb, next = true) => {
       ['position', 'DESC']
     ];
 
-    if(!next) {
+    if(next) {
       queryCondition = {
         $gt: poll.position
       };
@@ -274,7 +280,6 @@ const getAdjacentPollByPollId = (pollId, cb, next = true) => {
       where: {
         position: queryCondition,
         isDeleted: 0,
-        type: 'poll', //TODO: Remove for next release
         userId: poll.userId
       },
       order: orderCondition
@@ -328,26 +333,44 @@ const havePollAccess = (pollId, userId, cb) => {
 
 const getActiveInfoByUserId = (userId, cb) => {
   User.findOne({
-      attributes: ['accountName', 'userId'],
-      include: {
-        required: false,
-        model: Poll,
-        where: {
-          isActive: true,
-          isDeleted: false
-        },
-        attributes: ['id', 'userId']
-      },
+    attributes: ['accountName', 'userId'],
+    include: {
+      required: false,
+      model: Poll,
       where: {
-        userId
-      }
-    })
-    .then((data) => {
-      cb(null, data);
-    })
-    .catch((err) => {
-      cb(err);
-    });
+        isActive: true,
+        isDeleted: false
+      },
+      attributes: ['id', 'userId']
+    },
+    where: {
+      userId
+    }
+  })
+  .then((data) => {
+    cb(null, data);
+  })
+  .catch((err) => {
+    cb(err);
+  });
+};
+
+const getLatestPollByUserId = (userId, cb) => {
+  Poll.findOne({
+    where: {
+      userId,
+      isDeleted: 0
+    },
+    order: [
+      ['position']
+    ]
+  })
+  .then((data) => {
+    cb(null, data);
+  })
+  .catch((err) => {
+    cb(err);
+  });
 };
 
 export default {
@@ -357,6 +380,7 @@ export default {
   hasActivePoll,
   getPollByPollId,
   getPollOptionsByQuestionId,
+  getLatestPollByUserId,
   getActivePollByAccount,
   getActivePollIdByAccount,
   getPollOwner,

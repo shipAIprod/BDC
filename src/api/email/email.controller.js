@@ -3,12 +3,25 @@ import config from '../../config/environment';
 
 let sg = require('sendgrid')(config.SENDGRID_API_KEY);
 
-export function sendEmail (subject, bodyText, email, cb) {
+export function sendEmail ({subject, body, email, attachment}, cb) {
   let fromEmail = new sendGridHelper.Email(config.SENDGRID_FROM_EMAIL);
   let toEmail = new sendGridHelper.Email(email);
-  let content = new sendGridHelper.Content('text/html', bodyText);
+  let content = new sendGridHelper.Content('text/html', body);
   fromEmail.name = 'Swift Support';
   let mail = new sendGridHelper.Mail(fromEmail, subject, toEmail, content);
+
+  if(attachment) {
+    const {data: attachData, type: attachType} = attachment;
+    if(attachData && attachType) {
+      let attachment = new sendGridHelper.Attachment();
+      let extension = attachType.indexOf('csv') !== -1 ? 'csv' : 'txt';
+      attachment.setContent(new Buffer(attachData).toString('base64') );
+      attachment.setType(attachType);
+      attachment.setFilename(`data.${extension}`);
+      attachment.setDisposition('attachment');
+      mail.addAttachment(attachment);
+    }
+  }
 
   let request = sg.emptyRequest({
     method: 'POST',
@@ -18,14 +31,14 @@ export function sendEmail (subject, bodyText, email, cb) {
 
   sg.API(request, function (error, response) {
     if (error) {
-      console.log('Error response received');
+      console.log('sendEmail failed:', error.message);
     }
     typeof cb === 'function' && cb(response);
   });
 }
 
 export function forgotPassword(req, res, next) {
-  let name = req.user.accountName;
+  let name = ""; // don't give away their name
   let subject = 'Password Reset Request';
   let URL = config.passwordResetLink + req.resetCode;
   let body = `Hi ${name} <br><br>
@@ -45,11 +58,11 @@ export function forgotPassword(req, res, next) {
                 text-decoration: none;">
               Reset Your Password</a> <br><br>
               If you have not requested to reset your Swift Polling password, please ignore this email. <br><br>
-              
+
               Thanks, <br>
               Swift Support`;
 
-  sendEmail(subject, body, req.user.email, (response) => {
+  sendEmail({subject, body, email: req.user.email}, (response) => {
     res.status(response.statusCode).json(response.body);
   });
 }

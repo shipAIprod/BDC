@@ -1,0 +1,91 @@
+@font-face {
+  font-family: 'ArtHouse Novinger Bold';
+  src: local('ArtHouse Novinger Bold'), url('../webfonts/AH-Novinger-Bold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'ArtHouse Novinger Medium';
+  src: local('ArtHouse Novinger Medium'), url('../webfonts/AH-Novinger-Medium.ttf') format('truetype');
+}
+
+body {
+  margin: 0;
+  background: #000;
+  overflow: hidden;
+  margin: 0;
+}
+
+img.bg-image {
+  width: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.h2q {
+  text-transform: uppercase;
+  font: 65px 'ArtHouse Novinger Bold', 'Lucida Grande', 'Lucida Sans Unicode', Verdana, Arial, Helvetica, sans-serif;
+  line-height: 65px;
+  color: white;
+  text-align: left;
+  /*padding-bottom:25px; */
+  padding-left: 8px;
+  text-shadow: 5px 5px 1px #000;
+  moz-text-shadow: 5px 5px 1px #000;
+  -webkit-text-shadow: 5px 5px 1px #000;
+}
+
+.h2ins {
+
+  color: white;
+  Text-align: left;
+  text-transform: uppercase;
+  font: 40px 'ArtHouse Novinger Bold', 'Lucida Grande', 'Lucida Sans Unicode', Verdana, Arial, Helvetica, sans-serif;
+  padding-left: 38px;
+  text-shadow: 5px 5px 1px #000;
+  moz-text-shadow: 5px 5px 1px #000;
+  -webkit-text-shadow: 5px 5px 1px #000;
+}
+
+.h2lbl {
+  text-transform: uppercase;
+  font: 65px 'ArtHouse Novinger Bold', 'Lucida Grande', 'Lucida Sans Unicode', Verdana, Arial, Helvetica, sans-serif;
+  line-height: 66px;
+  color: white;
+  text-align: left;
+  width: 100%;
+  padding-left: 38px;
+  background: url('../img/philly_2_divider.png') no-repeat bottom left;
+  padding-bottom: 20px;
+  text-shadow: 5px 5px 1px #000;
+  moz-text-shadow: 5px 5px 1px #000;
+  -webkit-text-shadow: 5px 5px 1px #000;
+}
+
+.phone_number_main {
+  font: 80px 'ArtHouse Novinger Medium', 'Lucida Grande', 'Lucida Sans Unicode', Verdana, Arial, Helvetica, sans-serif;
+  line-height: 78px;
+}
+
+.phone_number_second {
+  font: 90px 'ArtHouse Novinger Medium', 'Lucida Grande', 'Lucida Sans Unicode', Verdana, Arial, Helvetica, sans-serif;
+  color: white;
+  text-align: right;
+  margin-right: 189px;
+}
+
+#question_container {
+  padding-top: 67px;
+  height: 220px;
+  overflow: hidden;
+}
+
+#ins_container {
+  padding-top: 12px;
+  height: 180px;
+}
+
+#choices_container {
+  height: 420px;
+  padding-top: 15px;
+}

@@ -13,6 +13,7 @@ export default function(app) {
   router.use('/email', require('../api/email'));
   router.use('/password', require('../api/password'));
   router.use('/poll', require('../api/poll'));
+  router.use('/asset', require('../api/asset'));
   router.use('/feedback', require('../api/feedback'));
   router.use('/facebook', require('../api/facebook'));
   router.use('/twitter', require('../api/twitter'));
@@ -25,6 +26,7 @@ export default function(app) {
   router.use('/notification', require('../api/notification'));
   router.use('/analytics', require('../api/analytics'));
   router.use('/questionAnswer', require('../api/qa'));
+  router.use('/gamification', require('../api/gamification'));
   /* eslint-enable global-require */
   // set the view engine to ejs
   app.set('view engine', 'ejs');
@@ -33,7 +35,7 @@ export default function(app) {
   app.use('/play', require('../api/play'));
   app.use('/on-air', require('../api/on-air'));
   app.use('/presentation', require('../api/presentation'));
-  app.use('/questionAnswer', require('../api/qa/page'));
+  app.use('/questionAnswer', require('../api/qa/page')); // TODO: Remove, deprecated
   app.use('/admin', require('../api/admin'));
 
   app.route('/*')

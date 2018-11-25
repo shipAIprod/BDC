@@ -1,15 +1,14 @@
 import express from 'express';
 import templateRenderer from './templateRenderer';
 import controller from './controller';
-import {login} from '../auth/auth.controller'
+import {login} from '../auth/auth.controller';
 import * as userController from '../users/users.controller';
 // import * as controller from './auth.controller';
 import resourceLimitController from '../../controllers/responseLimit/index';
 
 const router = express.Router();
 
-router.post('/createUser', [userController.create, controller.giveInitialAccountName, controller.setDefaultTemplates,
-  controller.giveInitialPlan, resourceLimitController.insertInitialPlanResponseLimit, controller.insertUserSettings, controller.addDefaultView, login]);
+router.post('/createUser', [userController.create, controller.giveInitialAccountName, controller.setDefaultTemplates, controller.setInitialTours, controller.giveInitialPlan, resourceLimitController.insertInitialPlanResponseLimit, controller.insertUserSettings, controller.insertEndpointSettings, controller.addDefaultView, login]);
 router.get('/signup', templateRenderer.renderSignUpTemplate);
 router.get('/signup-plans', templateRenderer.renderPlansPage);
 router.get('/signup-payment', templateRenderer.renderPaymentPage);
@@ -25,5 +24,9 @@ router.put('/updateCardInfo', controller.updateUserCardInfo);
 router.get('/available-phone-numbers', controller.getPhoneNumbers);
 router.put('/changePhoneNumber', controller.changePhoneNumber, controller.updateUser);
 router.put('/changeEventDate', controller.changeEventDate);
+router.put('/change-account-email', userController.changeAccountEmail);
+router.get('/signup-email', templateRenderer.renderEmailForm);
+// router.post('/plans', controller.getPlans);
+// router.delete('/', controller.logout);
 
 module.exports = router;

@@ -1,0 +1,112 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head'); %>
+  <link rel="stylesheet" href="static/css/style-ct-two.css">
+</head>
+
+<body class="two-options <%- embedClass %>">
+  <!-- Preloader -->
+  <div class="preloader">
+    <div class="circle">
+      <canvas class="line" width="560" height="560"></canvas>
+      <div class="head">
+        <p class="show">POLL</p>
+        <h2></h2>
+        <div class="loadmsg">
+          <p class="percent"><span>0</span>%</p>
+          <p class="loading">LOADING</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- End Preloader -->
+  <!-- Btn back to start -->
+  <a href="#" class="btn btn-back btn-backtostart"><i class="icon-arrow"></i>BACK</a>
+  <!-- Btn Next -->
+  <a href="#" class="btn btn-primary btn-nextpoll withlasticon">NEXT POLL<i class="icon-arrow"></i></a>
+  <!-- Poll -->
+  <section class="poll">
+    <!-- Bg image -->
+    <div class="bg" style="background-image: url(static/img/ctlive-bg-voting.jpg)"></div>
+    <%- include('play/components/fuse-header') %>
+    <!-- Main Content -->
+    <section class="main-content">
+      <!-- Question -->
+      <div class="question">
+        <p class="question-head"></p>
+      </div>
+      <!-- Votes -->
+      <div class="content">
+        <!-- Voting Box -->
+        <div class="vote-box">
+          <div class="votes voting-options">
+            <div class="vote vote-or option-divider">
+              <div class="orcircle">OR</div>
+            </div>
+          </div>
+        </div>
+        <!-- End Voting Box -->
+      </div>
+      <!-- End Content -->
+      <div class="footer" data-iframe-height="1">
+        <div class="footer-logo">
+          <img src="static/img/logo-ctlive.png" alt="NBC CT" />
+        </div>
+        <div class="footer-logo-corner">
+        </div>
+        <div class="footer-powered">
+          <p>Powered by</p>
+          <img src="static/img/logo-excitem-white.png" alt="Excitem" />
+        </div>
+      </div>
+    </section>
+    <!-- End Main Content -->
+    <!-- Chart Overlay -->
+    <div class="overlay results-section">
+      <div class="body">
+        <div class="chart-results">
+          <div class="bars result-options">
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- End Chart Overlay -->
+  </section>
+  <!-- End Poll -->
+  <div class="templates">
+    <div class="vote poll-item custom-fuse">
+      <a href="#" class="">
+        <div class="circle">
+          <div class="circle-inner poll-item-img">
+            <img src="" alt="" />
+          </div>
+          <div class="circle-outter">
+            <img src="static/img/shadow-circle-yellow.png" alt="Shadow" />
+          </div>
+        </div>
+        <div class="vote-name">
+          <img class="vote-name-plaque" src="static/img/plaque-two-left-yellow.png" alt="" />
+          <p></p>
+        </div>
+      </a>
+    </div>
+    <div class="result-item">
+      <div class="barbg">
+        <div class="bar" style="height: 0%" data-perc="">
+          <div class="barperc">
+            <p class="perc">0%</p>
+          </div>
+        </div>
+      </div>
+      <div class="circle result-item-img">
+        <img src="" alt="" />
+      </div>
+      <p class="name"></p>
+    </div>
+  </div>
+  <%- include('play/common'); %>
+</body>
+
+</html>

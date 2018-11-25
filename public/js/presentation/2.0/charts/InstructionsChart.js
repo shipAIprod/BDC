@@ -1,4 +1,4 @@
-var InstructionsChart = (function() {
+var InstructionsChart = (function($) {
   'use strict';
 
   function InstructionsChart(args) {
@@ -28,6 +28,10 @@ var InstructionsChart = (function() {
     this._createChart();
   };
 
+  InstructionsChart.prototype.clear = function() {
+    $('.' + this.containerClass).empty();
+  };
+
   InstructionsChart.prototype._createChart = function() {
     $('.' + this.containerClass).empty();
     var $optionItem;
@@ -40,4 +44,4 @@ var InstructionsChart = (function() {
   };
 
   return InstructionsChart;
-}());
+}(jQuery));

@@ -1,0 +1,132 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <base href="<%- basePath %>">
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>Passport to Health</title>
+  <meta name="description" content="">
+  <meta name="author" content="">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="icon" href="static/img/favicon.ico" type="image/x-icon" />
+  <link href="https://fonts.googleapis.com/css?family=Lato:400,700" rel="stylesheet">
+  <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+  <link rel="stylesheet" href="static/css/style-mt.css<%- versionSuffix %>">
+</head>
+
+<body class="lang-es">
+  <!-- Btn back to start -->
+  <!-- <a href="#" class="btn btn-back btn-backtostart"><i class="icon-arrow"></i>BACK</a> -->
+  <!-- Poll -->
+  <section class="poll">
+    <!-- Bg image -->
+    <div class="bg" style="background-image: url(static/img/mt-bg.jpg)"></div>
+    <!-- Main Content -->
+    <section class="main-content">
+      <!-- Question -->
+      <div class="question">
+        <img class="branding" src="static/img/header-logo.png" alt="Health & Fitness Expo" />
+      </div>
+      <!-- Votes -->
+      <div class="content content-copy">
+        <div class="content-clip">
+          <div class="content-inner content-inner--narrow">
+            <form class="form form-registration" action="mt-select-booth.html">
+              <p class="error-message email-auth-error-message"></p>
+              <div class="form-group">
+                <span>¿Ya está registrado? <a href="<%- gamificationLinks.login %>?step=4">Clic aquí</a></span>
+              </div>
+              <div class="form-group">
+                <input class="form-control fName" type="text" name=" " value="" placeholder="Nombre*" />
+              </div>
+              <div class="form-group">
+                <input class="form-control lName" type="text" name=" " value="" placeholder="Apellido*" />
+              </div>
+              <div class="form-group">
+                <label>Fecha de nacimiento*</label>
+                <input class="form-control birthday" type="date" name=" " value="" placeholder="Fecha de nacimiento*" />
+              </div>
+              <div class="form-group">
+                <input class="form-control phoneNumber" type="tel" name=" " value="" placeholder="Teléfono*" />
+              </div>
+              <div class="form-group">
+                <input class="form-control email" type="email" name=" " value="" placeholder="E-Mail*" />
+              </div>
+              <div class="form-group">
+                <input class="form-control zipCode" type="number" name=" " value="" placeholder="Código postal*" />
+              </div>
+              <div class="form-group">
+                <input class="form-control password" type="password" name=" " value="" placeholder="Contraseña*" />
+              </div>
+              <div class="form-group">
+                <input class="form-control confirm-password" type="password" name=" " value="" placeholder="Confirme la contraseña*" />
+              </div>
+              <div class="checkbox optIn terms">
+                <label>
+                  <input type="checkbox"><span>Estoy de acuerdos con las <a class="btn-rules" href="#">Términos y Condiciones</a>*</span>
+                </label>
+              </div>
+              <div class="checkbox optIn">
+                <label>
+                  <input type="checkbox"><span>Sí. Yo quiero recibir alertas de boletines de última hora e información acerca de promociones futuras de NBC New York.</span>
+                </label>
+              </div>
+              <div class="checkbox optIn">
+                <label>
+                  <input type="checkbox"><span>Sí. Yo quiero recibir alertas de boletines de última hora e información acerca de promociones futuras de Telemundo 47.</span>
+                </label>
+              </div>
+              <div class="checkbox optIn">
+                <label>
+                  <input type="checkbox"><span>Sí, por favor compartan mi dirección de correo electrónico con Quest Diagnostics con el propósito de recibir mensajes de mercadeo por parte de Quest Diagnostics.</span>
+                </label>
+              </div>
+              <div class="checkbox optIn">
+                <label>
+                  <input type="checkbox"><span>Sí, por favor compartan mi dirección de correo electrónico con Hackensack Meridian Health con el propósito de recibir mensajes de mercadeo por parte de Hackensack Meridian Health.</span>
+                </label>
+              </div>
+              <div class="form-group">
+                <button id="signup" type="submit" class="btn btn-block btn-primary">INSCRÍBETE</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      <!-- End Content -->
+      <div class="footer" data-iframe-height="1">
+        <div class="footer-back">
+          <a href="<%- gamificationLinks.login %>?step=2" class="btn-back"><i class="icon-arrow"></i>REGRESAR</a>
+        </div>
+        <div class="footer-powered">
+          <p>Powered by</p>
+          <img src="static/img/logo-excitem-white.png" alt="Excitem" />
+        </div>
+        <div class="footer-logo-corner">
+          <!-- <img src="img/logo-fuse.png" alt="Fuse"/> -->
+        </div>
+      </div>
+      <%- include('rules-es'); %>
+    </section>
+    <!-- End Main Content -->
+  </section>
+  <!-- End Poll -->
+  <div class="loader-wrapper">
+    <div class="loader"></div>
+  </div>
+  <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+  <script src="static/js/lib/bootstrap.min.js"></script>
+  <script src="static/js/lib/jquery.DEPreLoad.js"></script>
+  <script src="static/js/lib/prefixfree.min.js"></script>
+  <script src="static/js/lib/fastclick.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.8.3/modernizr.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/webshim/1.16.0/dev/polyfiller.js"></script>
+  <script src="static/js/lib/iframeResizer.contentWindow.min.js"></script>
+  <%- include('../../play/controller/gamify'); %>
+  <script src="static/js/metlife/register.js<%- versionSuffix %>"></script>
+</body>
+
+</html>

@@ -13,7 +13,6 @@ import VotePercentages from './votePercentages';
 import update from './update';
 import active from './active';
 import nextPoll from './next';
-import load from './upload';
 import twitterController from '../twitter/controller';
 import responseController from '../../controllers/responseLimit';
 
@@ -27,7 +26,6 @@ router.get('/list/public/:page?', pollListPublic);
 router.get('/list/public/single/:pollText', pollPagePublic);
 router.get('/total', getPollTotalCount);
 router.get('/vote/percentages', VotePercentages.getVotePercentages);
-router.post('/uploadToServer', load.singleFileUpload, load.returnUploadedFiles);
 router.get('/details/:id', details);
 router.put('/stop', update.stop);
 router.put('/position', update.position);
@@ -41,7 +39,8 @@ router.get('/:accountName/activePollId', active.getActivePollIdByAccountName);
 router.get('/activePoll', active.getActivePollByUserId);
 router.get('/active', active.hasActivePoll);
 router.get('/next', nextPoll.getLatestPollQuestions);
-router.get('/:pollId', active.getWebPollByPollId); // TODO: That needs to be removed ASAP
+router.get('/data', active.getWebPollByPollId); // TODO: That needs to be tokenized
+router.get('/:pollId', active.getWebPollByPollId); // TODO: That needs to be tokenized
 router.delete('/', update.remove);
 router.put('/reset', update.reset);
 router.post('/scheduled/start', update.isScheduledPollAuthTokenValid, update.activate(), twitterController.prepareData, twitterController.tweet());

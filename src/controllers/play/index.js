@@ -59,15 +59,19 @@ export function loadPlayView(req, res, next) {
   req.viewModel = model.get();
   Object.assign(req.viewModel, {
     viewType: req.playState,
-    embedClass: typeof req.query.e !== 'undefined' ? 'embed' : '',
+    embedClass: typeof req.query.e !== 'undefined' ? 'embed embedmode' : '',
     accountName: req.accountName,
     dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}`,
-    requireLogin: req.requireLogin
+    gamify: req.gamify
   });
+
+  if(req.gamify.enabled) {
+    req.viewModel.gamificationLinks = getGamificationLinks(req.accountName);
+  }
 
   switch(req.playState) {
     case 'preview':
-      req.viewModel.requireLogin = false;
+      req.viewModel.gamify = false;
       return getTemplatePreviewView(req, res);
     case 'login':
       return loadLoginTemplate(req, res);
@@ -78,7 +82,7 @@ export function loadPlayView(req, res, next) {
     case 'leaderboard':
       return loadLeaderboardTemplate(req, res);
     case 'static':
-      req.viewModel.requireLogin = false;
+      req.viewModel.gamify = false;
     case 'nextPoll':
     case 'dynamic':
       return loadPlayTemplate(req, res);
@@ -106,18 +110,20 @@ export function getUserVoteLink(req, res) {
 }
 
 function loadForgotPasswordTemplate (req, res) {
-  req.viewModel.forgotPasswordLink = `${process.env.AWS_API_GW_CTRL_API_URL}/password/forgot`;
+  if(!req.gamify.enabled) {
+    return res.status(404).end();
+  }
   req.viewModel.backgroundURI = 'static/img/fuse-bg.jpg';
   req.viewModel.logoURI = 'static/img/logo-fuse.png';
   req.viewModel.templateName = 'forgot';
-  req.viewModel.endPointName = req.accountName;
 
   res.render(req.viewModel.templateName, req.viewModel);
 }
 
 function loadResetPasswordTemplate (req, res) {
-  req.viewModel.resetPasswordLink = `${process.env.AWS_API_GW_CTRL_API_URL}/password/reset`;
-  req.viewModel.loginLink = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}/login`;
+  if(!req.gamify.enabled) {
+    return res.status(404).end();
+  }
   req.viewModel.backgroundURI = 'static/img/fuse-bg.jpg';
   req.viewModel.logoURI = 'static/img/logo-fuse.png';
   req.viewModel.resetCode = req.query.resetCode;
@@ -127,32 +133,42 @@ function loadResetPasswordTemplate (req, res) {
 }
 
 function loadLoginTemplate(req, res) {
+  if(!req.gamify.enabled) {
+    return res.status(404).end();
+  }
+  let templateName = 'login';
+
+  if(req.gamify.loginTemplate) {
+    let step = 1;
+    if(!isNaN(+req.query.step)) {
+      step = +req.query.step;
+    }
+    templateName = `${req.gamify.loginTemplate}-${step}`;
+  }
+
   Object.assign(req.viewModel, {
-    templateName: 'login',
+    templateName,
     backgroundURI: 'static/img/fuse-bg.jpg',
     logoURI: 'static/img/logo-trivial-takedown.png',
     accountName: req.accountName,
-    forgotPasswordLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}/forgot-password`,
-    authSigninLink: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/signin/facebook`,
-    refreshTokenLink: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/refresh/`,
-    voterInfoLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/`,
-    voterSignUp: `${process.env.AWS_API_GW_CTRL_API_URL}/user/signup`,
-    voterSignIn: `${process.env.AWS_API_GW_CTRL_API_URL}/user/signin`,
-    dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}`,
   });
-
   res.render(req.viewModel.templateName, req.viewModel);
 }
 
 function loadLeaderboardTemplate(req, res) {
+  if(!req.gamify.leaderboardEnabled) {
+    return res.status(404).end();
+  }
   const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/`;
+  let templateName = 'leaderboard';
+  if(req.gamify.leaderboardTemplate) {
+    templateName = req.gamify.leaderboardTemplate;
+  }
 
   Object.assign(req.viewModel, {
-    templateName: 'leaderboard',
+    templateName,
     backgroundURI: 'static/img/fuse-bg.jpg',
     logoURI: 'static/img/logo-fuse.png',
-    rankingsLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/leaderboard/${req.accountName}`,
-    dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}`,
     activePollCheckLink: `${pollLinkBase}${req.accountName}/activePollId`
   });
 
@@ -164,7 +180,6 @@ function loadCTATemplate(req, res) {
 
   Object.assign(req.viewModel, {
     templateName: 'CTAPlain',
-    dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}`,
     activePollCheckLink: `${pollLinkBase}${req.accountName}/activePollId`
   });
 
@@ -191,8 +206,10 @@ function getPollViewModel(poll, templateDescriptor) {
   }
   if(!poll.poll_setting.WEBShowCorrectOption) {
     poll.poll_setting.WEBCorrectOptionId = null;
+    poll.poll_setting.WEBCorrectAnswerText = null;
   }
   templateDescriptor.templateName = poll.poll_setting.WEBTemplateName || 'general';
+  templateDescriptor.initPollId = poll && poll.id;
   templateDescriptor.pollInfo = JSON.stringify(poll);
 }
 
@@ -203,8 +220,7 @@ function loadPlayTemplate(req, res) {
     templateName: 'general',
     activePollLink: pollLinkBase,
     voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
-    voterInfoLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/`,
-    userVoteLinkGenerator: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/user/vote/link/`
+    feedbackLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/logWebFeedback`,
   });
 
   switch(req.playState) {
@@ -213,8 +229,6 @@ function loadPlayTemplate(req, res) {
       req.viewModel.activePollLink += req.pollId;
       if(req.playState !== 'static') {
         req.viewModel.activePollCheckLink = `${pollLinkBase}${req.accountName}/activePollId`;
-      } else {
-        req.viewModel.userVoteLinkGenerator = '';
       }
       getPoll.getPollByPollId(req.pollId, (err, poll) => {
         !err && poll && getPollViewModel(poll, req.viewModel);
@@ -239,8 +253,28 @@ function getTemplatePreviewView(req, res) {
   req.templateInfo = JSON.parse(req.query.templateInfo);
   Object.assign(req.viewModel, {
     pollInfo: JSON.stringify(req.templateInfo.pollInfo),
+    initPollId: req.templateInfo.pollInfo.id,
+    demoMode: true,
     templateName: req.templateInfo.pollInfo.WEB.selectedTemplate
   });
 
   res.render(req.viewModel.templateName, req.viewModel);
+}
+
+function getGamificationLinks(accountName = '') {
+  return {
+    rankings: `${process.env.AWS_API_GW_CTRL_API_URL}/api/leaderboard/${accountName}`,
+    voterInfo: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/`,
+    userVote: '',
+    play: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}`,
+    userVoteLinkGenerator: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/user/vote/link/`,
+    login: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/login`,
+    resetPassword: `${process.env.AWS_API_GW_CTRL_API_URL}/password/reset`,
+    forgotPasswordTemplate: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/forgot-password`,
+    forgotPassword: `${process.env.AWS_API_GW_CTRL_API_URL}/password/forgot`,
+    facebookSignIn: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/signin/facebook`,
+    refreshToken: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/refresh/`,
+    voterSignUp: `${process.env.AWS_API_GW_CTRL_API_URL}/user/signup`,
+    voterSignIn: `${process.env.AWS_API_GW_CTRL_API_URL}/user/signin`,
+  };
 }

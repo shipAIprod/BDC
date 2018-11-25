@@ -3,21 +3,19 @@ var Poll = (function() {
       pollInfo = <%- pollInfo %>,
       apiPath = '<%- basePath %>',
       voteLink = '<%- voteLink %>',
+      feedbackLink = '<%- feedbackLink %>',
       viewType = '<%- viewType %>',
       activePollLink = '<%- activePollLink %>',
       activePollCheckLink = '<%- activePollCheckLink %>',
-      userVoteLink = '<%- userVoteLink %>',
-      rankingsLink = '<%- rankingsLink %>',
       haveStoryLinkElement = false,
       isNewPoll = false,
       lastTemplateName = 'general',
       lastActivePollId = null,
       dynamicLink = '<%- dynamicLink %>',
-      userVoteLinkGenerator = '<%- userVoteLinkGenerator %>',
-      voterInfoLink = '<%- voterInfoLink %>',
       pollEventsManager = null,
       totalVotes = 0,
-      votes = null,
+      votePercByOptionId = {},
+      voteCountByOptionId = {},
       supportedEvents = [
         {
           name: 'newActive',
@@ -36,7 +34,6 @@ var Poll = (function() {
   if(hasSettings()) {
     lastTemplateName = pollInfo.poll_setting.WEBTemplateName;
   }
-  getUserVoteLink();
 
   function registerForEvents(listeners) {
     pollEventsManager = new EventManager('poll');
@@ -72,7 +69,7 @@ var Poll = (function() {
     }
 
     if(typeof eventListeners['change'] === 'function') {
-      eventListeners['change'](votes);
+      eventListeners['change'](votePercByOptionId);
     }
   }
 
@@ -86,31 +83,47 @@ var Poll = (function() {
     }
 
     if(typeof eventListeners['results'] === 'function') {
-      eventListeners['results'](votes);
+      eventListeners['results'](votePercByOptionId);
     }
   }
 
   function parsePartialPollResultsInfo(votesDelta) {
-    var oldTotal = totalVotes;
-    var voteCounts = [];
-    for(var optionId in votesDelta) {
-      if(typeof votes['id' + optionId] !== 'number' ||
-         isNaN(Number(votesDelta[optionId]))) continue;
-      voteCounts['id' + optionId] = ((votes['id' + optionId] / 100 * oldTotal) + votesDelta[optionId]);
+    for (var optionId in votesDelta) {
+      voteCountByOptionId['id' + optionId] += votesDelta[optionId];
       totalVotes += votesDelta[optionId];
     }
-    for(var option in votes) {
-      if(voteCounts[option]) {
-        votes[option] = Math.round(voteCounts[option] / totalVotes * 100);
-      } else if(votes[option]) {
-        votes[option] = Math.round(votes[option] * oldTotal / totalVotes);
+    var totalPercentage = 0;
+    var option;
+    for (option in votePercByOptionId) {
+      votePercByOptionId[option] = Math.round(voteCountByOptionId[option] / totalVotes * 100);
+      while ((totalPercentage + votePercByOptionId[option]) > 100) {
+        --votePercByOptionId[option];
       }
+      totalPercentage += votePercByOptionId[option];
+    }
+    while (totalPercentage < 100) {
+      ++votePercByOptionId[option];
     }
   }
 
   function parseFullPollResultsInfo(voteData) {
-    votes = voteData.percentages;
-    totalVotes = voteData.total;
+    setInitialVotes(voteData);
+  }
+
+  function setInitialVotes(data) {
+    var newPercentages;
+    if(typeof data.total !== 'undefined') {
+      totalVotes = data.total;
+      newPercentages = data.percentages;
+    } else {
+      newPercentages = data;
+    }
+
+    votePercByOptionId = {};
+    for(var option in newPercentages) {
+      votePercByOptionId[option] = newPercentages[option];
+      voteCountByOptionId[option] = Math.round(newPercentages[option] / 100 * totalVotes);
+    }
   }
 
   function parsePartialPollInfo(data) {
@@ -134,25 +147,11 @@ var Poll = (function() {
     return activePollLink.length > 0;
   }
 
-  function hasRankingsLink() {
-    return rankingsLink.length > 0;
-  }
-
-  function getUserVoteLink() {
-    var authType = localStorage.getItem('authType');
-    if(!userVoteLinkGenerator || !authType) return;
-    $.get(userVoteLinkGenerator + authType)
-    .done(function(data) {
-      userVoteLink = data.userVoteLink;
-    })
-    .fail(function(err) {
-      //
-    });
-  }
-
   function vote(optionId, cb) {
-    var haveCallback = typeof cb === 'function',
-        numRequests = 2;
+    var haveCallback = typeof cb === 'function';
+    var numRequests = 2;
+    var data;
+
     if(!voteLink || !requestId) {
       haveCallback && cb();
       return;
@@ -160,7 +159,7 @@ var Poll = (function() {
     var voteObj = {
       pollId: requestId,
       id: optionId,
-      userCookie: UserToken,
+      userCookie: UserToken.get(requestId),
       accountName: accountName
     };
     $.ajax({
@@ -177,34 +176,41 @@ var Poll = (function() {
         invokeCallback();
       }
     });
-    userVote(voteObj, function() {
+    if(gamification && getVotingLimit() === 1) {
+      gamification.userVote(voteObj, function(err, response) {
+        data = {err: err, response: response};
+        invokeCallback();
+      });
+    } else {
       invokeCallback();
-    });
+    }
     function invokeCallback() {
       if(--numRequests > 0) return;
-      haveCallback && cb();
+      haveCallback && cb(data || null);
     }
   }
 
-  function userVote(data, cb) {
+  function submitFeedback(text, cb) {
     var haveCallback = typeof cb === 'function';
-    var token = GameToken.get();
-    if(!userVoteLink || !data || !token) {
+
+    if(!feedbackLink || !requestId) {
       haveCallback && cb();
       return;
     }
+    var voteObj = {
+      pollId: requestId,
+      message: text,
+      voterId: UserToken.get(requestId),
+    };
     $.ajax({
-      url: userVoteLink,
+      url: feedbackLink,
       type: 'POST',
-      data: JSON.stringify(data),
-      headers: {
-        'Authorization': token
+      data: voteObj,
+      success: function(response) {
+        console.log('Feedback submitted: ', response);
       },
-      success: function(data) {
-        console.log('successfuly registered', data);
-      },
-      error: function(error) {
-        console.log('error', error, error.status);
+      error: function(err) {
+        console.log('Failed to submit feedback: ', err);
       },
       complete: function() {
         haveCallback && cb();
@@ -304,32 +310,6 @@ var Poll = (function() {
     return false;
   }
 
-  function getVoterInfo(cb) {
-    var userId = localStorage.getItem('userId'),
-        authType = localStorage.getItem('authType'),
-        token = GameToken.get();
-    if(!userId || !authType || ['email', 'facebook'].indexOf(authType) === -1 || !token || !voterInfoLink || !accountName) return cb(true);
-    if(authType === 'email') {
-      path = 'e/';
-    } else {
-      path = 's/';
-    }
-    $.ajax({
-      url: voterInfoLink + path + userId,
-      type: 'GET',
-      data: {accountName: accountName},
-      headers: {
-        'Authorization': token
-      },
-      success: function(data) {
-        cb(null, data);
-      },
-      error: function(err) {
-        cb(err);
-      }
-    });
-  }
-
   function getResults(cb, sum) {
     sum = sum || false;
     if(!requestId) return cb(true);
@@ -344,25 +324,8 @@ var Poll = (function() {
           typeof data.percentages !== 'object')
          )
         ) return cb(true);
-      if(sum) {
-        totalVotes = data.total;
-        votes = data.percentages;
-      } else {
-        votes = data;
-      }
-
-      cb(null, votes);
-    })
-    .fail(function(err) {
-      cb(err);
-    });
-  }
-
-  function getRankings(cb) {
-    if(!rankingsLink) return cb(true);
-    $.get(rankingsLink)
-    .done(function(rankings) {
-      cb(null, rankings);
+      setInitialVotes(data);
+      cb(null, votePercByOptionId);
     })
     .fail(function(err) {
       cb(err);
@@ -426,6 +389,10 @@ var Poll = (function() {
     return pollInfo && pollInfo.poll_setting;
   }
 
+  function getVotingLimit() {
+    return hasSettings() && pollInfo.poll_setting.generalLimit || -1;
+  }
+
   function backgroundURI() {
     var key = 'WEBBackgroundURI';
     if(viewType === 'CTA') {
@@ -447,10 +414,43 @@ var Poll = (function() {
     }
   }
 
-  function getNextLink() {
+  function getOptionProps(optionId) {
+    var props = {};
+    if(optionId && pollInfo && pollInfo.poll_questions &&
+       pollInfo.poll_questions[0] &&
+       pollInfo.poll_questions[0].poll_options) {
+      var options = pollInfo.poll_questions[0].poll_options;
+      for(var i = 0; i < options.length; ++i) {
+        if(optionId === options[i].id) {
+          props = options[i];
+          break;
+        }
+      }
+    }
+    return props;
+  }
+
+  function getNextPollIdByOptionId(optionId) {
+    var optionProps = getOptionProps(+optionId);
+    var pollId = null;
+    if(optionProps.nextLink && optionProps.nextLinkType &&
+       optionProps.nextLinkType === 'poll') {
+      pollId = +optionProps.nextLink;
+    }
+    return pollId;
+  }
+
+  function getNextLink(selectedOptionId) {
     var nextLink = '';
     var pollId = 0;
-    if (hasSettings() && viewType !== 'static' && getDynamicLink().length > 0) {
+    var optionProps = getOptionProps(+selectedOptionId);
+    if(optionProps.nextLink && optionProps.nextLinkType) {
+      if(optionProps.nextLinkType === 'poll') { // callToAction, leaderboard, storyLink
+        nextLink = getDynamicLink() + '/' + optionProps.nextLink;
+      } else {
+        nextLink = optionProps.nextLink;
+      }
+    } else if (hasSettings() && viewType !== 'static' && getDynamicLink().length > 0) {
       var nextType = pollInfo.poll_setting.WEBNextType || '';
       if (nextType === 'poll') {
         pollId = pollInfo.poll_setting.WEBNextPollId;
@@ -477,8 +477,13 @@ var Poll = (function() {
     return pollInfo.userLogo || "";
   }
 
-  function getCorrectAnswer() {
-    return hasSettings() && pollInfo.poll_setting.WEBCorrectOptionId;
+  function getCorrectAnswer(type) {
+    type = type || 'option';
+    if(type === 'option') {
+      return hasSettings() && pollInfo.poll_setting.WEBCorrectOptionId;
+    } else {
+      return hasSettings() && pollInfo.poll_setting.WEBCorrectAnswerText;
+    }
   }
 
   function onClosing() {
@@ -495,13 +500,13 @@ var Poll = (function() {
 
   return {
     vote: vote,
+    submitFeedback: submitFeedback,
     results: getResults,
     getFirstQuestion: getFirstQuestion,
     getLatestModel: getActivePollData,
     activePollChanged: activePollChanged,
     isActive: isVoteable,
     hasActiveLink: hasActiveLink,
-    hasRankingsLink: hasRankingsLink,
     removedStoryLink: removedStoryLink,
     addedStoryLink: addedStoryLink,
     haveStoryLink: haveStoryLink,
@@ -514,9 +519,8 @@ var Poll = (function() {
     getCTAMessage: getCTAMessage,
     resultsEnabled: resultsEnabled,
     getNextLink: getNextLink,
-    getRankings: getRankings,
+    getNextPollIdByOptionId: getNextPollIdByOptionId,
     correctAnswer: getCorrectAnswer,
-    getVoterInfo: getVoterInfo,
     getActiveLink: getDynamicLink,
     getNextLinkButtonText: getNextLinkButtonText,
     getAccountLogo: getAccountLogoURI,

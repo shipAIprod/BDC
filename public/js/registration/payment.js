@@ -8,12 +8,33 @@ var amountOff = 0;
 var selectedPlan;
 var currentPage;
 
+function getUrlParameter(sParam) {
+  var sPageURL = decodeURIComponent(window.location.search.substring(1)),
+      sURLVariables = sPageURL.split('&'),
+      sParameterName,
+      i;
+
+  for (i = 0; i < sURLVariables.length; i++) {
+      sParameterName = sURLVariables[i].split('=');
+
+      if (sParameterName[0] === sParam) {
+          return sParameterName[1] === undefined ? true : sParameterName[1];
+      }
+  }
+}
+
 function initPayment () {
-  selectedPlanId = getQueryParam('planId');
+  selectedPlanId = getUrlParameter('planId');
   token = localStorage.getItem('token');
   if (!token) {
-    return location.href = basePath + 'api/v1/registration/signup';
+    token = getUrlParameter('token');
   }
+  if (!token) {
+    return location.href = basePath + 'api/v1/registration/signup';
+  } else {
+    localStorage.setItem('token', token);
+  }
+
   const urlArray = window.location.href.split('upgrade');
   if (urlArray.length > 1) {
     currentPage = 'upgrade';

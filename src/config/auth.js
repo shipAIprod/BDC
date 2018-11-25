@@ -1,6 +1,10 @@
 import passport from 'passport';
 import {Strategy} from 'passport-local';
+import { Strategy as FacebookStrategy } from 'passport-facebook';
+import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import Group from '../models/group';
+import EndpointSetting from '../models/endpoint_setting';
+import Plan from '../models/plan';
 
 import User from '../api/users/user.model';
 import {
@@ -13,7 +17,13 @@ import {
  * Define authentication strategy
  */
 function authenticate(email, password) {
-  return User.findOne({where: {email}, include: Group}).then((user) => {
+  return User.findOne({
+    where: {
+      email
+    }, include: [
+      Plan, EndpointSetting, Group
+    ]
+  }).then((user) => {
     if (!user) throw new IncorrectUsernameError();
     return user.verifyPassword(password)
       .then((valid) => {
@@ -37,6 +47,29 @@ passport.use(new Strategy({
       }
     });
 }));
+
+passport.use(new FacebookStrategy(
+  {
+    clientID: process.env.FACEBOOK_CLIENT_ID,
+    clientSecret: process.env.FACEBOOK_CLIENT_SECRET,
+    callbackURL: process.env.FACEBOOK_CALLBACK_URL,
+    profileFields: ['id', 'emails', 'name'],
+  },
+  async (accessToken, refreshToken, user, cb) => {
+    cb(null, user);
+  },
+));
+
+passport.use(new GoogleStrategy(
+  {
+    clientID: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    callbackURL: process.env.GOOGLE_CALLBACK_URL,
+  },
+  (accessToken, refreshToken, user, cb) => {
+    cb(null, user);
+  },
+));
 
 export default function(app) {
   app.use(passport.initialize());

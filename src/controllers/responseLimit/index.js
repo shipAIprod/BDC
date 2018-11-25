@@ -24,7 +24,8 @@ let insertInitialPlanResponseLimit = (req, res, next) => {
           "planLimit": planLimit.value,
           "phoneNumber": 0,
           "email": req.body.email,
-          "notification": {}
+          "notification": {},
+          "timeZone": 'UTC',
         }
       };
 
@@ -58,7 +59,7 @@ let updateLimit = (planId, userId, previousPlanLimit = 0) => {
           ":l": planLimit.value + previousPlanLimit,
           ":notificationObj": {}
         },
-        ReturnValues: "UPDATED_NEW"
+        ReturnValues: "ALL_NEW"
       };
       connection.update(params, (err, data) => {
         if (err) {
@@ -179,7 +180,7 @@ let updatePhoneNumber = (userId, phoneNumber, countryCode) => {
     ExpressionAttributeValues: {
       ":phone": phoneNumber
     },
-    ReturnValues: "UPDATED_NEW"
+    ReturnValues: "ALL_NEW"
   };
   connection.update(params, (err, data) => {
     if (err) {

@@ -18,21 +18,10 @@ let UserGroup = database.define('user_group', {
   timestamps: false
 });
 
-Group.hasMany(UserGroup, {
-  foreignKey: 'groupId',
-  sourceKey: 'groupId'
-});
-
 User.belongsToMany(Group, {
   through: UserGroup,
   foreignKey: 'userId',
   otherKey: 'groupId'
-});
-
-Group.belongsToMany(User, {
-  through: UserGroup,
-  foreignKey: 'groupId',
-  otherKey: 'userId'
 });
 
 export default UserGroup;

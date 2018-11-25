@@ -1,20 +1,15 @@
+import passport from 'passport';
 import Sequelize from 'sequelize';
 import active from '../poll/active';
 import getPoll from '../../controllers/poll/getPoll';
 import stopPoll from '../../controllers/poll/stop';
+import * as settings from '../../controllers/presentation/settings';
+import * as customPresentation from '../../controllers/presentation/custom';
 import * as UserController from '../users/users.controller';
 import PresentationPageLink from '../../models/poll_presentation_link';
 import { getLinkInfo, upsertPresentationPageLink } from '../../controllers/poll/presentation';
 import hashGen from 'hash.js';
 import model from '../../controllers/model/template';
-import Redis from 'redis';
-
-const cache = Redis.createClient({
-  host: process.env.CACHE_URL || '127.0.0.1',
-  port: process.env.CACHE_PORT || 6379
-});
-
-const fifteenDaysInSeconds = 60*60*24*15;
 
 export const getPresentationPage = (req, res) => {
   if (!req.query.id && !req.query.eId) {
@@ -29,10 +24,10 @@ export const getPresentationPage = (req, res) => {
     getLinkInfo({
       link: req.query.eId
     }, (err, data) => {
+      req.model = getPresentationPageModel(data && data.selectedPollId, data);
       if(err) {
-        return res.status(404).end();
+        req.model.template = 'presentation/2.0/expired';
       }
-      req.model = getPresentationPageModel(data.selectedPollId, data);
       res.render(req.model.template, req.model);
     });
   } else {
@@ -44,9 +39,9 @@ export const getPresentationPageSettings = (req, res) => {
   if(!req.pollId) {
     return res.status(400).end();
   }
-  cache.get(`presentationPageSettings_${req.pollId}`, function(err, data) {
-    if(err || !data) {
-      return res.status(404).end();
+  settings.get(req.pollId, (err, data) => {
+    if(err) {
+      return res.status(400).end();
     }
     res.json(data);
   });
@@ -56,30 +51,13 @@ export const updatePresentationPageSettings = (req, res) => {
   if(!req.body.settings || !req.pollId) {
     return res.status(400).end();
   }
-  req.body.settings = JSON.parse(req.body.settings);
-  const supportedChartColors = ['default', 'blue', 'gold'];
-  const supportedChartTypes = ['bar', 'column', 'pie'];
-
-  const settings = {};
-  for(let setting in req.body.settings) {
-    if(setting === 'darkMode' &&
-       typeof req.body.settings[setting] === 'boolean') {
-      settings[setting] = req.body.settings[setting];
-    } else if(setting === 'chartColor' &&
-      typeof req.body.settings[setting] === 'string' &&
-      supportedChartColors.indexOf(req.body.settings[setting]) !== -1) {
-      settings[setting] = req.body.settings[setting];
-    } else if(setting === 'chartType' &&
-      typeof req.body.settings[setting] === 'string' &&
-      supportedChartTypes.indexOf(req.body.settings[setting]) !== -1) {
-      settings[setting] = req.body.settings[setting];
-    } else if(setting === 'showInstructions' &&
-       typeof req.body.settings[setting] === 'boolean') {
-      settings[setting] = req.body.settings[setting];
-    }
+  try {
+    req.body.settings = JSON.parse(req.body.settings);
+  } catch(e) {
+    console.log('updatePresentationPageSettings: Corrupted settings JSON');
+    return res.status(400).end();
   }
-
-  cache.setex('presentationPageSettings_' + req.pollId, fifteenDaysInSeconds, JSON.stringify(settings));
+  settings.save(req.pollId, req.body.settings);
   res.status(200).end();
 };
 
@@ -103,22 +81,28 @@ const getPresentationPageModel = (initPollId, options = {}) => {
   Object.assign(viewModel, {
     options: JSON.stringify(options),
     initPollId,
-    presentationPageURLs: JSON.stringify({
+    origin: '',
+    templateLinks: JSON.stringify({
       pollResults: `${viewModel.basePath}api/v1/poll/vote/percentages`,
       nextPoll: `${viewModel.basePath}presentation/poll/next`,
       previousPoll: `${viewModel.basePath}presentation/poll/prev`,
       startPoll: `${viewModel.basePath}presentation/poll/start`,
       stopPoll: `${viewModel.basePath}presentation/poll/stop`,
       pollData: `${viewModel.basePath}presentation/poll/data`,
+      feedback: `${viewModel.basePath}presentation/poll/feedback`,
       userData: `${viewModel.basePath}presentation/user/data`,
       userLogo: `${viewModel.basePath}presentation/user/logo`,
-      uploadImageLink: `${viewModel.basePath}api/v1/poll/uploadToServer`,
+      login: `${viewModel.basePath}presentation/login`,
+      customTemplate: `${viewModel.basePath}presentation/custom`,
+      presentationLink: `${viewModel.basePath}presentation/poll/link`,
+      uploadImageLink: `${viewModel.basePath}api/v1/asset/image/`,
       pageSettings: `${viewModel.basePath}presentation/poll/page/settings`,
       editPoll: `${process.env.SERVER_ORIGIN}/poll/edit/`,
       resetPoll: `${viewModel.basePath}api/v1/poll/reset`,
       createPoll: `${process.env.SERVER_ORIGIN}/poll/create`,
     }),
-    template: 'presentation/2.0/index'
+    template: 'presentation/2.0/index',
+    login: 'presentation/2.0/login',
   });
   return viewModel;
 };
@@ -137,16 +121,19 @@ export const authenticate = (req, res, next) => {
       link: req.query.eId
     }, (err, data) => {
       if(err) {
-        console.log('auth', err);
-        return res.status(404).end();
+        if(req.route.path.indexOf('custom') !== -1) {
+          return res.redirect('login');
+        } else {
+          return res.status(404).end();
+        }
       }
-      req.pollId = req.query.id || data.selectedPollId;
+      req.pollId = (!isNaN(Number(req.query.id)) && +req.query.id) || +data.selectedPollId;
       next();
     });
   } else if(req.token.id) {
     // Auth by userId
     req.userId = req.token.id;
-    req.pollId = (!isNaN(Number(req.query.id)) && req.query.id) || null;
+    req.pollId = (!isNaN(Number(req.query.id)) && +req.query.id) || null;
     next();
   } else {
     res.status(404).end();
@@ -154,6 +141,10 @@ export const authenticate = (req, res, next) => {
 };
 
 export const getPollData = (req, res) => {
+  if(!req.pollId) {
+    return res.status(404).end();
+  }
+
   if(req.userId) {
     getPollDataByUserId(req.userId, req.pollId, (err, data) => {
       if(err) {
@@ -161,15 +152,13 @@ export const getPollData = (req, res) => {
       }
       res.json(data);
     });
-  } else if(req.pollId) {
+  } else {
     getPollDataByPollId(req.pollId, (err, data) => {
       if(err) {
         return res.status(404).end();
       }
       res.json(data);
     });
-  } else {
-    res.status(404).end();
   }
 };
 
@@ -216,7 +205,7 @@ export const getUserId = (req, res, next) => {
     req.user = {
       id: +req.userId
     };
-    req.body.pollId = +req.query.id;
+    req.body.pollId = req.pollId;
     next();
   } else if(req.pollId) {
     UserController.getUserByPollId(req.pollId, (user) => {
@@ -226,11 +215,11 @@ export const getUserId = (req, res, next) => {
       req.user = {
         id: +user.userId
       };
-      req.body.pollId = +req.query.id;
+      req.body.pollId = req.pollId;
       next();
     }, true);
   } else {
-    res.status(404).end();
+    return res.status(404).end();
   }
 };
 
@@ -267,11 +256,10 @@ export const assignUserLogo = (req, res) => {
 };
 
 export const getNextPollId = (req, res) => {
-  const pollId = req.pollId || req.query.id;
-  if(!pollId) {
+  if(!req.pollId) {
     return res.status(400).end();
   }
-  getPoll.getAdjacentPollByPollId(pollId, (err, nextPollId) => {
+  getPoll.getAdjacentPollByPollId(req.pollId, (err, nextPollId) => {
     if(err || !nextPollId) {
       return res.status(404).end();
     }
@@ -282,11 +270,10 @@ export const getNextPollId = (req, res) => {
 };
 
 export const getPreviousPollId = (req, res) => {
-  const pollId = req.pollId || req.query.id;
-  if(!pollId) {
+  if(!req.pollId) {
     return res.status(400).end();
   }
-  getPoll.getAdjacentPollByPollId(pollId, (err, prevPollId) => {
+  getPoll.getAdjacentPollByPollId(req.pollId, (err, prevPollId) => {
     if(err || !prevPollId) {
       return res.status(404).end();
     }
@@ -328,3 +315,65 @@ export const getPresentationPageLink = (req, res) => {
   });
 };
 
+export const getPresentationLoginPage = (req, res) => {
+  req.model = getPresentationPageModel(-1, {
+    canStartStopPolls: true
+  });
+  res.render(req.model.login, req.model);
+};
+
+export const getCustomPresentationPage = (req, res) => {
+  customPresentation.getTemplateName(req.user.id, (err, templateName) => {
+    if(err || !templateName) {
+      return res.status(400).end();
+    }
+
+    req.model = getPresentationPageModel(req.pollId, {
+      canStartStopPolls: true
+    });
+    res.render(templateName, req.model);
+  });
+};
+
+export const presentationLogin = (req, res, next) => {
+  passport.authenticate('local', (err, user) => {
+    if(!err && user) {
+      req.user = user;
+      next();
+    } else {
+      res.status(401).end();
+    }
+  })(req, res, next);
+};
+
+export const getLatestUserPoll = (req, res, next) => {
+  getPoll.getLatestPollByUserId(req.user.id, (err, pollData) => {
+    if(err || !pollData) {
+      return res.status(400).end();
+    }
+    req.poll = pollData;
+    next();
+  });
+};
+
+export const setGetPresentationLink = (req, res, next) => {
+  upsertPresentationPageLink({
+    id: req.poll.id,
+    canStartStopPolls: true,
+    restrictToCurrentPoll: false,
+    expirationDays: 1,
+    link: hashGen.sha256().update(`${req.poll.id}${new Date().getTime()}`).digest('hex')
+  }, (err) => {
+    if(err) {
+      return res.status(400).end();
+    }
+    getLinkInfo({
+      pollId: req.poll.id
+    }, (err, data) => {
+      if(err) {
+        return res.json({});
+      }
+      res.json(data);
+    });
+  });
+};

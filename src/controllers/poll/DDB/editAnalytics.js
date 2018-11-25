@@ -90,6 +90,7 @@ export default (poll, optionsToResetVotes, callback) => {
       },
     }, (err, data) => {
       if (err) {
+        console.log('getExistingAnalytics: Failed to get analytics', err);
         return cb(true);
       }
       cb(null, data.Item);

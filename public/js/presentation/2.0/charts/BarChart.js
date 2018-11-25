@@ -101,8 +101,7 @@ var BarChart = (function(hCharts) {
   };
 
   BarChart.prototype.reflow = function() {
-    if (!this.chart) return;
-    this.chart.reflow();
+    this.chart && this.chart.reflow();
   };
 
   BarChart.prototype.clear = function() {
@@ -122,13 +121,13 @@ var BarChart = (function(hCharts) {
       this.animation = this.defaultAnimation;
     }
     this.containerClass = data.containerClass;
-    this._createChart();
+    this._createChart(data.mediumsEnabled);
   };
 
-  BarChart.prototype._createChart = function() {
+  BarChart.prototype._createChart = function(mediumsEnabled) {
     var self = this;
     if (this.chart) {
-      this.chart.destroy();
+      this.clear();
     }
     this.chart = hCharts.chart(this.containerClass, {
       chart: {
@@ -162,7 +161,12 @@ var BarChart = (function(hCharts) {
           step: 1,
           useHTML: true,
           formatter: function() {
-            return '<span class="badgelabel">Text</span> <span class="badge">' + self.categories[this.value] + '</span>' + this.value;
+            var textingInstruction = '<span class="badgelabel">Text</span> <span class="badge">' + self.categories[this.value] + '</span>';
+            if(mediumsEnabled.sms) {
+              return textingInstruction + this.value;
+            } else {
+              return this.value;
+            }
           }
         },
         categories: Object.keys(this.categories)

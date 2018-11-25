@@ -52,26 +52,34 @@ let User = database.define('auth_user', {
   },
   planId: {
     type: Sequelize.INTEGER,
-  }
+  },
+  socialId: {
+    type: Sequelize.STRING,
+    allowNull: true,
+  },
+  provider: {
+    type: Sequelize.STRING,
+    allowNull: true,
+  },
 }, {
   underscored: true,
   freezeTableName: true,
   createdAt: 'date_created',
-  updatedAt: 'date_updated',
-  instanceMethods: {
-    verifyPassword(password) {
-      return security.hashPassword(password, this.salt)
-        .then(passwordHash => (passwordHash === this.password));
-    },
-    toJSON() {
-      return _.omit(this.get(), ['password', 'salt']);
-    },
-    token() {
-      return _.pick(this.get(), ['id']);
-    },
-  },
-  classMethods: {},
+  updatedAt: 'date_updated'
 });
+
+User.prototype.verifyPassword = function(password) {
+  return security.hashPassword(password, this.salt)
+    .then(passwordHash => (passwordHash === this.password));
+};
+
+User.prototype.toJSON = function() {
+  return _.omit(this.get(), ['password', 'salt']);
+};
+
+User.prototype.token = function() {
+  return _.pick(this.get(), ['id']);
+};
 
 export default User;
 

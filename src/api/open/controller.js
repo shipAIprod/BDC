@@ -7,60 +7,68 @@ import * as updateFeedback from '../../controllers/feedback/update';
 import * as responseHandler from '../../controllers/customerAPI/responseHandler';
 import stopPollController from '../../controllers/poll/stop';
 
-function authoriseWithToken (req, res, next) {
+const skipEmailCheckRoutes = ['/poll/:pollId'];
+
+function authoriseWithToken(req, res, next) {
   if (req.query.output === 'xml') {
     res.set('Content-Type', 'text/xml');
   }
   if (!req.query.token) {
     return res.send(responseHandler.errorHandler(320, 'Token is required!', req.query.output));
   }
-  if (!req.query.email) {
-    //return res.send(responseHandler.errorHandler(321, 'E_mail is required!', req.query.output)); @TODO not supported for some APIs: should be changed later
+
+  if (!req.query.email && skipEmailCheckRoutes.indexOf(req.route.path) === -1) {
+    return res.send(responseHandler.errorHandler(321, 'Email is required!', req.query.output));
   }
+  const providedEmail = req.query.email;
 
   getUser.usingToken(req.query.token, (user) => {
-     if (user.email !== req.query.email) {
-       //return res.send(responseHandler.errorHandler(325, 'No user matched!', req.query.output)); @TODO not supported for some APIs: should be changed later
-     }
+    if (user.email !== providedEmail && skipEmailCheckRoutes.indexOf(req.route.path) === -1) {
+      return res.send(responseHandler.errorHandler(325, 'No user matched!', req.query.output));
+    }
+
     req.userFromCustomerAPI = user;
     next();
   }, (err) => {
     console.log('error when authenticating the user', err);
-    return res.send(responseHandler.errorHandler(400, 'Not authorized to access this poll!', req.query.output));
+    res.send(responseHandler.errorHandler(400, 'Not authorized to access this poll!', req.query.output));
   });
 }
 
-function getPollDetails (req, res, next) {
-  if(req.query.pollId) {
-    getPoll.getPollByPollIdAndUserId(req.query.pollId, req.userFromCustomerAPI.id, (poll) => {
-      req.poll = poll;
-      next();
-    }, (err) => {
-      console.log('error when getting poll by id', err);
-      res.send(responseHandler.noActivePoll(req.query.output));
-    });
-  } else {
+function getPollDetails(req, res, next) {
+  const pollId = req.params.pollId;
+  if (pollId === 'active') {
     getPoll.getActive(req.userFromCustomerAPI.id, (poll) => {
-      if(poll) {
+      if (poll) {
         req.poll = poll;
         next();
       } else {
         res.send(responseHandler.noActivePoll(req.query.output));
       }
     });
+  } else if (!isNaN(+pollId)) {
+    getPoll.getPollByPollIdAndUserId(pollId, req.userFromCustomerAPI.id, (poll) => {
+      req.poll = poll;
+      next();
+    }, (err) => {
+      console.log('error when getting poll by id', err);
+      res.send(responseHandler.errorHandler(400, 'Not authorized to access this poll!', req.query.output));
+    });
+  } else {
+    res.sendStatus(404);
   }
 }
 
-function getPollAnalytics (req, res, next) {
+function getPollAnalytics(req, res, next) {
   getAnalyticsForPoll(req.poll.id, (analytics) => {
     req.poll.analytics = analytics;
     next();
   }, () => {
-    return res.status(400).json({error: 'failed to get analytics data'});
+    return res.status(400).json({ error: 'failed to get analytics data' });
   });
 }
 
-function getPollList (req, res, next) {
+function getPollList(req, res, next) {
   list.getMinimalPollList(req.userFromCustomerAPI.id, (polls) => {
     req.polls = polls;
     next();
@@ -69,14 +77,14 @@ function getPollList (req, res, next) {
   });
 }
 
-function getFeedback (req, res, next) {
+function getFeedback(req, res, next) {
   const stateExpression = {
     selected: (req.query.is_starred && req.query.is_starred === 'true' || req.query.is_starred === '1') ? 'starred' : false,
-    excluded: (req.query.is_starred && req.query.is_starred === 'false' || req.query.is_starred === '0' ) ? 'starred': false
+    excluded: (req.query.is_starred && req.query.is_starred === 'false' || req.query.is_starred === '0') ? 'starred' : false
   };
 
-  getFeedbackController.list(req.userFromCustomerAPI.id, (err, data) => {
-  if (err) {
+  getFeedbackController.list({ userId: req.userFromCustomerAPI.id }, (err, data) => {
+    if (err) {
       console.log('error when getting feedback list ', err);
       return res.send(responseHandler.errorHandler(500, 'Error when getting feedback', req.query.output));
     }
@@ -85,7 +93,7 @@ function getFeedback (req, res, next) {
   }, stateExpression);
 }
 
-function prepareData (req, res, next) {
+function formReqForPollCreation(req, res, next) {
   const data = {
     isActive: true,
     sources: {}
@@ -160,11 +168,12 @@ function prepareData (req, res, next) {
   next();
 }
 
-function stopPoll (req, res, next) {
+function stopPoll(req, res, next) {
   const pollId = req.query.pollId;
   if (!pollId) {
     return res.send(responseHandler.errorHandler(328, 'Poll ID is missing', req.query.output));
   }
+
   stopPollController(pollId, req.userFromCustomerAPI.id, (error) => {
     if (error) {
       return res.send(responseHandler.errorHandler(325, 'No user matched. Wrong token and/or email.', req.query.output));
@@ -173,7 +182,7 @@ function stopPoll (req, res, next) {
   });
 }
 
-function starFeedback (req, res, next) {
+function starFeedback(req, res, next) {
   const star = req.query.star && req.query.star === '0' ? false : true;
   updateFeedback.state(req.userFromCustomerAPI.id, req.query.feedbackId, star ? 'starred' : 'archived', (err, result) => {
     if (err) {
@@ -193,7 +202,7 @@ export default {
   getPollAnalytics,
   getPollList,
   getFeedback,
-  prepareData,
+  formReqForPollCreation,
   starFeedback,
   stopPoll,
   responseHandlerForPoll: responseHandler.forPoll,

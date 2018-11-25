@@ -19,4 +19,4 @@ function usingToken (token, successClb, errClb ) {
 
 export default {
   usingToken
-}
+};

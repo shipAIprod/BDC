@@ -19,4 +19,4 @@ function verifyCredentials(accessToken, accessTokenSecret, callback) {
 export default {
   client,
   verifyCredentials
-}
+};

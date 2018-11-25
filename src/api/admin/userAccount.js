@@ -1,4 +1,5 @@
-import * as controller from '../../controllers/admin/userControls.js';
+import * as controller from '../../controllers/admin/userControls';
+import gamify from '../../controllers/gamification';
 import { getCountryCallingCode } from 'libphonenumber-js';
 
 export const errorResponse = (res, {status, text}) => {
@@ -8,7 +9,7 @@ export const errorResponse = (res, {status, text}) => {
 };
 
 export const getSearchPage = (req, res) => {
-  res.render('admin-dashboard/userSearch', {
+  res.render('admin-dashboard/index', {
     basePath: process.env.API_ROOT,
     redirectPath: process.env.SERVER_ORIGIN
   });
@@ -17,15 +18,15 @@ export const getSearchPage = (req, res) => {
 export const isAdmin = (req, res, next) => {
   let caller = req.user;
   const isAdmin = controller.checkGroupsForAdmin(caller.groups);
-  if(!isAdmin) {
+  if (!isAdmin) {
     return res.status(404).end();
   }
   next();
-}
+};
 
 export const getUserByEmail = (req, res) => {
   if (!req.query.email) {
-    return errorResponse(res, {status: 400, text: "No Email"});
+    return errorResponse(res, { status: 400, text: "No Email" });
   }
   let email = req.query.email;
   let userData = controller.findUserByEmail(email, (error, userData) => {
@@ -39,7 +40,7 @@ export const getUserByEmail = (req, res) => {
 };
 
 const updateAccountName = (req, res, next) => {
-  if(!req.body.newName) {
+  if (!req.body.newName) {
     console.log("Empty account name");
     next();
     return;
@@ -56,13 +57,13 @@ const updateAccountName = (req, res, next) => {
 
 const updateUserLogo = (req, res, next) => {
   let newLogo = req.body.newLogo;
-  if(!newLogo) {
+  if (!newLogo) {
     console.log("Not updating logo");
     next();
     return;
   }
-  if(newLogo.indexOf('http') === -1) {
-    return errorResponse(res, {status: 400, text: 'Missing "http" in front of the logo URL'});
+  if (newLogo.indexOf('http') === -1) {
+    return errorResponse(res, { status: 400, text: 'Missing "http" in front of the logo URL' });
   }
   let userId = req.body.userId;
   controller.updateUserLogo(newLogo, userId, (error) => {
@@ -87,7 +88,7 @@ const addTemplates = (req, res, next) => {
   let newTemplates = req.body.newTemplates;
   let userId = req.body.userId;
   if (newTemplates.length === 0) {
-    return errorResponse(res, {status: 400, text: "No templates were selected"});
+    return errorResponse(res, { status: 400, text: "No templates were selected" });
   }
   controller.addTemplates(newTemplates, userId, (error) => {
     if (error) {
@@ -99,7 +100,7 @@ const addTemplates = (req, res, next) => {
 
 const deleteStripeID = (req, res, next) => {
   let deleteID = req.body.resetPaymentData;
-  if(Number(deleteID) === 0) {
+  if (Number(deleteID) === 0) {
     console.log("Not deleting stripe id");
     next();
     return;
@@ -115,7 +116,7 @@ const deleteStripeID = (req, res, next) => {
 
 const updateExpiryDate = (req, res, next) => {
   let newActivateDate = req.body.newActivateDate;
-  if(!newActivateDate || newActivateDate === 'false') {
+  if (!newActivateDate || newActivateDate === 'false') {
     console.log("Not changing expiry date");
     next();
     return;
@@ -131,7 +132,7 @@ const updateExpiryDate = (req, res, next) => {
 
 const updateResponses = (req, res, next) => {
   let newResponses = req.body.newResponses;
-  if(!newResponses) {
+  if (!newResponses) {
     console.log("Not updating responses");
     next();
     return;
@@ -150,7 +151,7 @@ const updatePhoneNumber = (req, res, next) => {
   let newPhoneSID = req.body.phoneSID;
   let newCountryCode = req.body.newCountryCode;
   let userId = req.body.userId;
-  if(!newPhoneSID || !newPhoneNumber) {
+  if (!newPhoneSID || !newPhoneNumber) {
     console.log("Not updating phone number");
     next();
     return;
@@ -175,7 +176,7 @@ const updatePhoneNumber = (req, res, next) => {
 const updateEmail = (req, res, next) => {
   let newEmail = req.body.newEmail;
   let userId = req.body.userId;
-  if(!newEmail) {
+  if (!newEmail) {
     console.log("Not updating email");
     next();
     return;
@@ -188,14 +189,42 @@ const updateEmail = (req, res, next) => {
   });
 };
 
+const updateTimeZone = (req, res, next) => {
+  let newTimeZone = req.body.newTimeZone;
+  let userId = req.body.userId;
+  if (!newTimeZone) {
+    console.log("Skipping time zone");
+    return next();
+  }
+  controller.updateTimeZone(newTimeZone, userId, (error) => {
+    if (error) {
+      return errorResponse(res, error);
+    }
+    next();
+  });
+};
+
 const updatePlan = (req, res, next) => {
   let userId = req.body.userId;
   let planId = req.body.newPlan;
   if (!planId) {
-    res.status(200).end();
-    return;
+    return next();
   }
   controller.updatePlan(planId, userId, (error) => {
+    if (error) {
+      return errorResponse(res, error);
+    }
+    next();
+  });
+};
+
+const enableGamification = (req, res, next) => {
+  const userId = req.body.userId;
+  const canGamify = +req.body.gamification;
+  if (isNaN(canGamify)) {
+    return res.status(200).end();
+  }
+  gamify.activate(canGamify, userId, (error) => {
     if (error) {
       return errorResponse(res, error);
     }
@@ -203,6 +232,18 @@ const updatePlan = (req, res, next) => {
   });
 };
 
+export const getVotersInfo = (req, res) => {
+  const userId = req.query.userId;
+  if(!userId) {
+    return errorResponse(res, {
+      status: 400,
+      text: 'Missing info'
+    });
+  }
+  res.status(200).end();
+  gamify.getVotersInfo(userId);
+};
+
 export const updateUserData = () => {
-  return [updateAccountName, updateUserLogo, removeTemplates, addTemplates, deleteStripeID, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updatePlan];
+  return [updateAccountName, updateUserLogo, removeTemplates, addTemplates, deleteStripeID, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updateTimeZone, updatePlan, enableGamification];
 };

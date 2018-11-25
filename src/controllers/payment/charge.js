@@ -18,13 +18,21 @@ const doCharge = (userId, planId, amount, customerId, coupon, clb, errClb) => {
   }
 };
 
+const uuidv4 = () => {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+    var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+};
+
 let create = (userId, planId, amount, customerId, clb) => {
   stripe.charges.create({
     amount: Math.ceil(amount),
     currency: 'usd',
     customer: customerId,
+  }, {
+    idempotency_key: uuidv4()
   }, (err, charge) => {
-    console.log(charge);
     if (err) {
       console.log('error in the charge', err);
       typeof clb === 'function' && clb(true);
@@ -42,7 +50,7 @@ let create = (userId, planId, amount, customerId, clb) => {
       };
       PaymentLog.insertPaymentLog(userId, planId, amount / 100, customerData, (data) => {
         clb();
-        console.log('successfully inserted customer card data to payment log');
+        console.log('successfully inserted customer card data to payment log for userId:', userId);
       });
     }
   });

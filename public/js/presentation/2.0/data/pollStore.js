@@ -1,4 +1,4 @@
-var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
+var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, EventM, UserT, request) {
   'use strict';
   var pollEventsManager = new EventM('poll');
   var supportedEvents = [{
@@ -12,36 +12,66 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     {
       name: 'results',
       callback: onPollResults
+    },
+    {
+      name: 'feedback',
+      callback: onPollFeedback
     }
   ];
   var callbacks = {
     newActive: [],
     change: [],
     results: [],
+    feedback: []
   };
   var totalVotes = 0;
-  var votesRaw;
+  var votesByOptionId = {};
   var pollInfo;
-  var pollId = +initPollId;
+  var pollId = null;
+  var accountName = null;
+  var pollType = 'poll';
   var haveResults = false;
+  var haveFeedback = false;
   var active = false;
   var fallBackModeH = null;
+  var SettingsS = null;
+  var switchOnNewPoll = true;
   var model = {
     questionText: '',
     optionTexts: [],
-    votes: []
+    votes: [],
+    feedback: {
+      all: {
+        latestTimestamp: 0,
+        diff: {},
+        raw: {},
+        messageCache: {},
+      },
+      starred: {
+        latestTimestamp: 0,
+        diff: {},
+        raw: {},
+        messageCache: {},
+      },
+    },
   };
 
-  /*
-   * Called on startup
-   */
-  function initializeByAccountName(accountName) {
+  function initialize(filters, options) {
     if (!pollEventsManager ||
-      !pollId ||
-      !accountName) return;
+      !filters) return;
+
+    for (var i = 0; i < filters.length; ++i) {
+      if (!isNaN(+filters[i])) {
+        pollId = +filters[i];
+      } else {
+        accountName = filters[i];
+      }
+    }
+
+    parseOptions(options);
 
     pollEventsManager.on('error', activateFallBackMode);
-    pollEventsManager.addFilters([accountName, pollId]);
+    pollEventsManager.addFilters(filters);
     pollEventsManager.listen(supportedEvents);
 
     populateStore();
@@ -62,43 +92,82 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     ]);
   }
 
+  function parseOptions(options) {
+    for (var option in options) {
+      if (!options.hasOwnProperty(option)) continue;
+      if (option === 'switchOnNewPoll' &&
+        typeof options[option] === 'boolean') {
+        switchOnNewPoll = options[option];
+      }
+    }
+  }
+
   /*
    * Next/Prev poll, new active poll
    */
-  function initializeByPollId(newPollId, havePollInfo) {
+  function listenForNewPollId(newPollId, havePollInfo) {
     if (!pollEventsManager ||
-      !pollId ||
       !newPollId ||
-      (newPollId === pollId)) return;
+      (pollId && newPollId === pollId)) return false;
 
     haveResults = false;
+    haveFeedback = false;
     active = false;
     havePollInfo = havePollInfo || false;
 
-    pollEventsManager.removeFilters([pollId]);
-    pollId = newPollId;
+    pollId && pollEventsManager.removeFilters([pollId]);
+    pollId = +newPollId;
     pollEventsManager.addFilters([pollId]);
 
     populateStore(havePollInfo);
+    return true;
   }
 
   function populateStore(havePollInfo) {
-    if (!havePollInfo) {
-      getPollInfo(function(err) {
-        if(err) return;
+    if (demoMode && demoData) {
+      loadDemoData(demoData);
+      setTimeout(function() {
+        notifyListeners('newActive');
+      }, 0);
+      return;
+    }
+    var getPollSupplementaryInfo = function() {
+      loadPollSettings(function() {
+        pollType !== 'poll' && loadInitialFeedback(function() {
+          haveFeedback = true;
+          notifyListeners('feedback');
+        });
         notifyListeners('newActive');
       });
+    };
+
+    if (!havePollInfo) {
+      getPollInfo(function(err) {
+        if (err) return;
+        getPollSupplementaryInfo();
+      });
+    } else {
+      getPollSupplementaryInfo();
     }
 
     updateResults(function(err) {
-      if(err) return;
+      if (err) return;
       haveResults = true;
       notifyListeners('results');
     }, true);
   }
 
+  function notifyListeners(eventName) {
+    if (!callbacks[eventName]) return;
+    for (var i = 0; i < callbacks[eventName].length; ++i) {
+      callbacks[eventName][i]({
+        name: eventName
+      });
+    }
+  }
+
   function activateFallBackMode(error) {
-    if(fallBackModeH) return;
+    if (fallBackModeH) return;
     fallBackModeH = setInterval(populateStore, 2000);
   }
 
@@ -111,18 +180,17 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   function onPollNew(data) {
     console.log('onPollNew', data);
     deactivateFallBackMode();
-    var newPollId;
-    if(data.response) {
+    if (data.response && switchOnNewPoll) {
       pollInfo = data.response;
-      newPollId = +data.response.id;
-      initializeByPollId(newPollId, true);
+      listenForNewPollId(+data.response.id, true);
       active = pollInfo.isActive || false;
+      pollType = pollInfo.type || 'poll';
     } else {
       active = false;
     }
-    if(!newPollId || newPollId !== pollId) {
-      notifyListeners(data.name);
-    }
+    notifyListeners(data.name);
+    // Feedback is already available, let clients know
+    pollType !== 'poll' && notifyListeners('feedback');
   }
 
   function onPollUpdate(data) {
@@ -148,36 +216,64 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     notifyListeners(data.name);
   }
 
-  function notifyListeners(eventName) {
-    if (!callbacks[eventName]) return;
-    for (var i = 0; i < callbacks[eventName].length; ++i) {
-      callbacks[eventName][i]({
-        name: eventName
-      });
+  function onPollFeedback(data) {
+    console.log('onPollFeedback', data);
+    deactivateFallBackMode();
+    if (data.response.delta) {
+      parsePartialPollFeedbackInfo(data.response.set);
+    } else {
+      parseFullPollFeedbackInfo(data.response.set);
+    }
+    notifyListeners(data.name);
+  }
+
+  function parsePartialPollFeedbackInfo(feedbackDelta) {
+    var changeEvents = [];
+    for (var i = 0; i < feedbackDelta.length; ++i) {
+      if (feedbackDelta[i].newState) {
+        changeEvents = changeEvents.concat(feedbackDelta.splice(i, 1));
+      }
+    }
+    clearFeedbackDiffs();
+    feedbackDelta.length && processFeedback(feedbackDelta);
+    changeEvents.length && changeFeedbackState(changeEvents);
+  }
+
+  function parseFullPollFeedbackInfo(feedbackData) {
+    // TODO: Support in future
+  }
+
+  function clearFeedbackDiffs() {
+    for (var filter in model.feedback) {
+      if (!model.feedback.hasOwnProperty(filter)) continue;
+      model.feedback[filter].diff = {};
     }
   }
 
   function parsePartialPollResultsInfo(votesDelta) {
-    var oldTotal = totalVotes;
-    var voteCounts = [];
     for (var optionId in votesDelta) {
-      if (typeof votesRaw['id' + optionId] !== 'number' ||
+      var votes = votesByOptionId['id' + optionId];
+      if (typeof votes === 'undefined' ||
         isNaN(Number(votesDelta[optionId]))) continue;
-      voteCounts['id' + optionId] = ((votesRaw['id' + optionId] / 100 * oldTotal) + votesDelta[optionId]);
+      votes.count += votesDelta[optionId];
       totalVotes += votesDelta[optionId];
     }
-    for (var option in votesRaw) {
-      if (voteCounts[option]) {
-        votesRaw[option] = Math.round(voteCounts[option] / totalVotes * 100);
-      } else if (votesRaw[option]) {
-        votesRaw[option] = Math.round(votesRaw[option] * oldTotal / totalVotes);
+    var totalPercentage = 0;
+    var option;
+    for (option in votesByOptionId) {
+      votesByOptionId[option].percentage = Math.round(votesByOptionId[option].count / totalVotes * 100);
+      while ((totalPercentage + votesByOptionId[option].percentage) > 100) {
+        --votesByOptionId[option].percentage;
       }
+      totalPercentage += votesByOptionId[option].percentage;
+    }
+    while (totalPercentage < 100) {
+      ++votesByOptionId[option].percentage;
     }
   }
 
   function parseFullPollResultsInfo(voteData) {
-    votesRaw = voteData.percentages;
-    totalVotes = voteData.total;
+    setInitialVotes(voteData);
   }
 
   function parsePartialPollInfo(data) {
@@ -191,6 +287,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   function parseFullPollInfo(data) {
     pollInfo = data;
     active = pollInfo.isActive || false;
+    pollType = pollInfo.type || 'poll';
   }
 
   function isWebEnabled() {
@@ -224,8 +321,8 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
       if (err || !response) {
         return cb(err || true);
       }
+      listenForNewPollId(+response.nextPollId);
       cb(null);
-      initializeByPollId(+response.nextPollId);
     });
   }
 
@@ -237,9 +334,15 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
       if (err || !response) {
         return cb(err || true);
       }
+      listenForNewPollId(+response.prevPollId);
       cb(null);
-      initializeByPollId(+response.prevPollId);
     });
+  }
+
+  function loadDemoData(data) {
+    pollInfo = data;
+    active = pollInfo.isActive || false;
+    pollType = pollInfo.type || 'poll';
   }
 
   // This is called when the user clicks the next/prev links
@@ -248,7 +351,8 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     request.get({
       url: links.pollData,
       data: {
-        id: pollId
+        id: pollId,
+        viewType: viewType
       }
     }, function(err, response) {
       if (err || !response) {
@@ -256,14 +360,16 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
       }
       pollInfo = response;
       active = pollInfo.isActive || false;
+      pollType = pollInfo.type || 'poll';
       cb(null);
     });
   }
 
-  function toggleActive(cb) {
+  function toggleActive(cb, force) {
+    force = force || false;
     if (!pollId || !linkOptions.canStartStopPolls) return cb(true);
     request.get({
-      url: active ? links.stopPoll : links.startPoll,
+      url: (!active || force) ? links.startPoll : links.stopPoll,
       data: {
         id: pollId
       }
@@ -289,9 +395,58 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
         (sum && (isNaN(Number(data.total)) ||
           typeof data.percentages !== 'object'))
       ) return cb(err || true);
-      totalVotes = data.total;
-      votesRaw = data.percentages;
+      setInitialVotes(data);
       cb(null);
+    });
+  }
+
+  function setInitialVotes(data) {
+    totalVotes = data.total;
+    votesByOptionId = {};
+    for(var option in data.percentages) {
+      votesByOptionId[option] = {
+        count: Math.round(data.percentages[option] / 100 * totalVotes),
+        percentage: data.percentages[option]
+      };
+    }
+  }
+
+  function loadInitialFeedback(cb) {
+    var numRequests = 2;
+    var onFeedback = function() {
+      if (--numRequests > 0) return;
+      cb();
+    };
+    getFeedbackFromDB('starred', onFeedback);
+    getFeedbackFromDB('all', onFeedback);
+  }
+
+  function getFeedbackFromDB(type, cb) {
+    model.feedback[type].latestTimestamp = 0;
+    request.get({
+      url: links.feedback,
+      data: {
+        state: type,
+        refDateTime: model.feedback[type].latestTimestamp,
+        id: pollId
+      }
+    }, function(err, data) {
+      model.feedback[type].diff = {};
+      processFeedback(data || [], type, true);
+      cb();
+    });
+  }
+
+  function submitFeedback(text, cb) {
+    request.post({
+      url: links.submitFeedback,
+      data: {
+        pollId: pollId,
+        message: text,
+        voterId: UserT.get(pollId)
+      }
+    }, function(err, data) {
+      cb(err);
     });
   }
 
@@ -307,6 +462,38 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
       }
       cb(null);
     });
+  }
+
+  function getBackgroundURL() {
+    var backgroundURL = '';
+    if (pollInfo && pollInfo.poll_setting &&
+      pollInfo.poll_setting.WEBBackgroundURI &&
+      pollInfo.poll_setting.WEBBackgroundURI !== 'none') {
+      backgroundURL = pollInfo.poll_setting.WEBBackgroundURI;
+    }
+    if (backgroundURL.length && backgroundURL.indexOf('http') === -1) {
+      backgroundURL = links.staticContent + backgroundURL;
+    }
+    return backgroundURL;
+  }
+
+  function getCorrectAnswer(type) {
+    type = type || 'option';
+    if (!pollInfo || !pollInfo.poll_setting) return false;
+    if (type === 'option') {
+      return pollInfo.poll_setting.WEBCorrectOptionId;
+    } else {
+      return pollInfo.poll_setting.WEBCorrectAnswerText;
+    }
+  }
+
+  function loadPollSettings(cb) {
+    if (!SettingsS) return cb();
+    SettingsS.init(cb);
+  }
+
+  function addSettingsStore(store) {
+    SettingsS = store;
   }
 
   function updatePollModel() {
@@ -335,19 +522,148 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   }
 
   function updateVotesModel() {
-    if (!votesRaw) return;
     var optionData = [];
     if (pollInfo && pollInfo.poll_questions && pollInfo.poll_questions.length) {
       optionData = pollInfo.poll_questions[0].poll_options;
     }
     model.votes = [];
     for (var i = 0; i < optionData.length; ++i) {
-      if (typeof votesRaw['id' + optionData[i].id] !== 'undefined') {
-        model.votes.push(votesRaw['id' + optionData[i].id]);
+      if (typeof votesByOptionId['id' + optionData[i].id] !== 'undefined') {
+        model.votes.push(votesByOptionId['id' + optionData[i].id].percentage);
       } else {
         model.votes.push(0);
       }
     }
+  }
+
+  function processFeedback(data, type, init) {
+    type = type || 'all';
+    var feedbackModel = model.feedback[type];
+    if (init) {
+      feedbackModel.raw = {};
+    }
+
+    if (data.length) {
+      if (init) {
+        feedbackModel.latestTimestamp = (type === 'starred') ? data[0].starredTimeStamp : data[0].receivedTimeStamp;
+      } else {
+        feedbackModel.latestTimestamp = (type === 'starred') ? data[data.length - 1].starredTimeStamp : data[data.length - 1].receivedTimeStamp;
+      }
+      for (var i = 0; i < data.length; ++i) {
+        feedbackModel.raw[data[i].feedbackId] = data[i];
+        if (!init) {
+          feedbackModel.diff[data[i].feedbackId] = data[i];
+          feedbackModel.diff[data[i].feedbackId].action = 'add';
+        }
+      }
+    }
+    updateFeedbackCache(feedbackModel);
+  }
+
+  function updateFeedbackCache(model) {
+    var id;
+    model.messageCache = {};
+    for (id in model.raw) {
+      if (!model.raw.hasOwnProperty(id)) continue;
+      model.messageCache[id] = model.raw[id].message;
+    }
+  }
+
+  function changeFeedbackState(feedback) {
+    var oldModel;
+    var newModel;
+    var updatedStates = {};
+    var removeFrom = [];
+    var filter;
+
+    for (var i = 0; i < feedback.length; ++i) {
+      if (['unread', 'archived'].indexOf(feedback[i].oldState) !== -1) {
+        feedback[i].oldState = 'all';
+      }
+      if (['unread', 'archived'].indexOf(feedback[i].newState) !== -1) {
+        feedback[i].newState = 'all';
+      }
+
+      oldModel = model.feedback[feedback[i].oldState];
+      if (typeof oldModel.raw[feedback[i].feedbackId] !== 'object') continue;
+
+      if (['removed', 'all'].indexOf(feedback[i].newState) === -1) {
+        newModel = model.feedback[feedback[i].newState];
+        newModel.raw[feedback[i].feedbackId] = oldModel.raw[feedback[i].feedbackId];
+        newModel.diff[feedback[i].feedbackId] = newModel.raw[feedback[i].feedbackId];
+        newModel.diff[feedback[i].feedbackId].action = 'add';
+        updatedStates[feedback[i].newState] = true;
+      }
+      removeFrom = {};
+      if (feedback[i].newState === 'removed') {
+        for (filter in model.feedback) {
+          removeFrom[filter] = true;
+        }
+      } else if (feedback[i].oldState !== 'all') {
+        removeFrom[feedback[i].oldState] = true;
+      }
+      for (filter in removeFrom) {
+        delete model.feedback[filter].raw[feedback[i].feedbackId];
+        model.feedback[filter].diff[feedback[i].feedbackId] = {
+          action: 'remove',
+        };
+        updatedStates[filter] = true;
+      }
+    }
+    for (var state in updatedStates) {
+      updateFeedbackCache(model.feedback[state]);
+    }
+  }
+
+  function getOptionProps(optionId) {
+    var props = {};
+    if (optionId && pollInfo && pollInfo.poll_questions &&
+      pollInfo.poll_questions[0] &&
+      pollInfo.poll_questions[0].poll_options) {
+      var options = pollInfo.poll_questions[0].poll_options;
+      for (var i = 0; i < options.length; ++i) {
+        if (optionId === options[i].id) {
+          props = options[i];
+          break;
+        }
+      }
+    }
+    return props;
+  }
+
+  function getPlayLink() {
+    var append = accountName ? accountName + '/' : '';
+    return links.playBase + append;
+  }
+
+  function getNextLink(selectedOptionId) {
+    var nextLink = '';
+    var targetPollId = 0;
+    var optionProps = getOptionProps(+selectedOptionId);
+    if (optionProps.nextLink && optionProps.nextLinkType) {
+      if (optionProps.nextLinkType === 'poll') {
+        nextLink = getPlayLink() + optionProps.nextLink;
+      } else {
+        nextLink = optionProps.nextLink;
+      }
+    } else if (pollInfo && pollInfo.poll_setting) {
+      var nextType = pollInfo.poll_setting.WEBNextType || '';
+      if (nextType === 'poll') {
+        targetPollId = pollInfo.poll_setting.WEBNextPollId;
+        nextLink = (targetPollId) ? getPlayLink() + '/' + targetPollId : '';
+      } else if (nextType === 'leaderboard') {
+        nextLink = getPlayLink() + '/leaderboard';
+      } else if (nextType === 'callToAction') {
+        targetPollId = pollId;
+        nextLink = (targetPollId) ? getPlayLink() + '/' + targetPollId + '/message' : '';
+      }
+    }
+    return nextLink;
+  }
+
+  function feedbackDelta(type) {
+    type = type || 'all';
+    return model.feedback[type].diff;
   }
 
   function getQuestionText() {
@@ -360,6 +676,12 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
 
   function getResults() {
     return model.votes;
+  }
+
+  function getFeedbackForView(type, raw) {
+    type = type || 'all';
+    raw = raw ? 'raw' : 'messageCache';
+    return model.feedback[type][raw];
   }
 
   function getPollId() {
@@ -376,7 +698,7 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
 
   function getMode() {
     var mode = 'realtime';
-    if(fallBackModeH) {
+    if (fallBackModeH) {
       mode = 'polling';
     }
     return mode;
@@ -395,15 +717,21 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
   }
 
   return {
-    init: initializeByAccountName,
+    init: initialize,
     register: register,
-    update: initializeByPollId,
     reset: resetPoll,
     loadNext: loadNext,
     loadPrevious: loadPrevious,
     question: getQuestionText,
     options: getOptions,
     results: getResults,
+    correctAnswer: getCorrectAnswer,
+    nextLink: getNextLink,
+    addSettingsStore: addSettingsStore,
+    submitFeedback: submitFeedback,
+    background: getBackgroundURL,
+    feedback: getFeedbackForView,
+    feedbackDiff: feedbackDelta,
     mediumState: isVotingEnabled,
     toggleActive: toggleActive,
     active: isActive,
@@ -411,4 +739,4 @@ var PollStore = (function($, initPollId, linkOptions, links, EventM, request) {
     id: getPollId,
     mode: getMode
   };
-})(jQuery, initPollId, options, presentationPageURLs, EventManager, SecureRequest);
+})(jQuery, options, viewType, demoMode, demoData, templateLinks, EventManager, UserToken, SecureRequest);

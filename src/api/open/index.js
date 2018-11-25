@@ -5,23 +5,36 @@ import twitterController from '../twitter/controller';
 
 const router = express.Router();
 
-router.post('/poll', controller.authoriseWithToken, controller.prepareData,
-  create.createPoll(), twitterController.tweet());
+router.post('/poll',
+  controller.authoriseWithToken,
+  controller.formReqForPollCreation,
+  create.createPoll(),
+  twitterController.tweet());
 
-router.get('/poll', controller.authoriseWithToken, controller.getPollDetails,
-  controller.getPollAnalytics, controller.responseHandlerForPoll);
-
-router.put('/poll/stop', controller.authoriseWithToken, controller.stopPoll,
+router.put('/poll/stop',
+  controller.authoriseWithToken,
+  controller.stopPoll,
   controller.responseHandlerForStopPoll);
 
-router.get('/pollList', controller.authoriseWithToken, controller.getPollList,
+router.get('/poll/list',
+  controller.authoriseWithToken,
+  controller.getPollList,
   controller.responseHandlerForPollList);
 
-router.get('/feedback', controller.authoriseWithToken, controller.getFeedback,
+router.get('/poll/:pollId',
+  controller.authoriseWithToken,
+  controller.getPollDetails,
+  controller.getPollAnalytics,
+  controller.responseHandlerForPoll);
+
+router.get('/feedback',
+  controller.authoriseWithToken,
+  controller.getFeedback,
   controller.responseHandlerForFeedback);
 
-router.put('/feedback/star', controller.authoriseWithToken, controller.starFeedback,
+router.put('/feedback/star',
+  controller.authoriseWithToken,
+  controller.starFeedback,
   controller.responseHandlerForStarFeedback);
-
 
 module.exports = router;

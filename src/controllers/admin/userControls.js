@@ -3,6 +3,7 @@ import controller from '../../controllers/responseLimit';
 import User from '../../api/users/user.model';
 import Group from '../../models/group';
 import Plan from '../../models/plan';
+import EndpointSetting from '../../models/endpoint_setting';
 import UserSettings from '../../models/user_settings';
 import UserTemplate from '../../models/user_template';
 import PlanLimits from '../../models/plan_limit';
@@ -35,6 +36,7 @@ export const findUserByEmail = (email, callback) => {
     include: [
       Plan,
       Group,
+      EndpointSetting,
     ],
   })
     .then((user) => {
@@ -292,6 +294,45 @@ export const updatePhoneNumber = ({ newPhoneNumber, newFullPhoneNumber, newCount
       console.log('Could not update user_settings', err);
       callback({ status: 500, text: 'Error when updating phone SID' });
     });
+};
+
+export const updateTimeZone = (newTimeZone, userId, callback) => {
+  const params = {
+    TableName: 'user-info',
+    Key: {
+      userId: +userId,
+    },
+    UpdateExpression: 'set #timeZone = :timeZone',
+    ExpressionAttributeNames: {
+      "#timeZone": "timeZone"
+    },
+    ExpressionAttributeValues: {
+      ':timeZone': newTimeZone,
+    },
+    ReturnValues: 'ALL_NEW',
+  };
+
+  UserSettings.update({
+    timeZone: newTimeZone,
+  }, {
+    where: {
+      userId,
+    },
+  })
+  .then(() => {
+    console.log('Updated timeZone in auth_user');
+    connection.update(params, (err, data) => {
+      if (err) {
+        console.log('Error when updating timeZone', err);
+        return callback({ status: 500, text: 'Error when updating timeZone' });
+      }
+      callback(null);
+    });
+  })
+  .catch((err) => {
+    console.log('Could not update timeZone @ auth_user', err);
+    callback({ status: 500, text: 'Error when updating timeZone' });
+  });
 };
 
 export const updateEmail = (newEmail, userId, callback) => {
