@@ -63,3 +63,7 @@
   color: #fff;
   background-color: rgba(38, 38, 51, 0.45);
 }
+
+input::-ms-clear, input::-ms-reveal {
+  display: none;
+}
