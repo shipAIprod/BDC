@@ -146,11 +146,10 @@ const updateUserData = function(newData, email) {
 };
 
 const deleteUser = function(userId) {
-  console.log(userId)
+  console.log(userId);
   $.ajax({
-    url: basePath + 'admin/user',
-    type: 'POST',
-    data: {userId: userId},
+    url: basePath + 'admin/user/' + userId,
+    type: 'DELETE',
     headers: {
       'Authorization': 'Bearer ' + token
     },
@@ -288,4 +287,3 @@ const getVotersData = function() {
     }
   });
 };
-
