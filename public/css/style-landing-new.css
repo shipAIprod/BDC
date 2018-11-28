@@ -9322,6 +9322,16 @@ i {
     font-size: 2em;
   }
 
+  .presentation__info h1 {
+    font-size: 25px;
+  }
+
+  .presentation__info .highlight {
+    font-size: 54px;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
   .navbar-default {
     position: fixed;
     display: block;
