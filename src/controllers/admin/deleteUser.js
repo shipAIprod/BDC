@@ -109,7 +109,7 @@ const DDBDeleteHelper = (() => {
   }
 })();
 
-const DDBGetHelper = (() {
+const DDBGetHelper = (() => {
   const get = async (params) => {
     return await connection.query(params).promise().catch();
   };
@@ -124,17 +124,17 @@ const DDBGetHelper = (() {
   };
 
   const collect = (paramSets, keyName, cb) => {
-    const keys = [];
+    let keys = [];
     const maxRequests = process.env.DDB_THROUGHPUT;
-    const paramIndex = 0;
+    let paramIndex = 0;
     const extractKeys = (data) => {
       if (!data) return;
-      keys = [...keys, ...data.map({ [keyName]: keyValue } => keyValue)];
+      keys = [...keys, ...data.map(({ [keyName]: keyValue }) => keyValue)];
     };
 
     const loopT = setInterval(async () => {
       for (let i = 0; i < maxRequests && (paramIndex !== paramSets.length); ++i) {
-        await DDBGetHelper.query(paramSets[paramIndex], extractKeys);
+        await DDBGetHelper.query(paramSets[paramIndex++], extractKeys);
       }
       if(paramIndex === paramSets.length) {
         // TODO: We also need to make sure all the processing is done
@@ -150,26 +150,26 @@ const DDBGetHelper = (() {
 })();
 
 const getFeedbackIds = (pollIds, cb) => {
-  const paramSets = pollIds.map(pollId => {
+  const paramSets = pollIds.map(pollId => ({
     TableName: 'feedback',
     IndexName: "pollId-receivedTimeStamp-index",
     KeyConditionExpression: "pollId = :pollId",
     ExpressionAttributeValues: {
       ":pollId": pollId,
     }
-  });
+  }));
   DDBGetHelper.collect(paramSets, 'feedbackId', cb);
 };
 
 const getHashtags = (pollIds, cb) => {
-  const paramSets = pollIds.map(pollId => {
+  const paramSets = pollIds.map(pollId => ({
     TableName: 'active-twitter-polls',
     IndexName: "pollId-index",
     KeyConditionExpression: "pollId = :pollId",
     ExpressionAttributeValues: {
       ":pollId": pollId,
     }
-  });
+  }));
   DDBGetHelper.collect(paramSets, 'hashtag', cb);
 };
 
