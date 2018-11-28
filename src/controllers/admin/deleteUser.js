@@ -84,7 +84,7 @@ const DDBDeleteHelper = (() => {
   const getBatches = () => {
     const maxRequests = process.env.DDB_THROUGHPUT > 25 ? 25 : process.env.DDB_THROUGHPUT;
     const batches = [];
-    for (tableName in requests) {
+    for (let tableName in requests) {
       while (requests[tableName].length) {
         batches.push({
           RequestItems: {
@@ -98,14 +98,18 @@ const DDBDeleteHelper = (() => {
 
   const execute = () => {
     const batches = getBatches();
-    setInterval(async () => {
-      connection.batchWrite(batches.pop()).promise().catch();
+    const loopT = setInterval(async () => {
+      if(!batches.length) {
+        return clearInterval(loopT);
+      }
+      const result = await connection.batchWrite(batches.pop()).promise().catch();
     }, 1000);
   };
 
   return {
     add: addRequest,
-    remove: execute
+    remove: execute,
+    _show: () => console.log('DDBDeleteHelper batches', JSON.stringify(getBatches()))
   }
 })();
 
@@ -129,15 +133,15 @@ const DDBGetHelper = (() => {
     let paramIndex = 0;
     const extractKeys = (data) => {
       if (!data) return;
-      keys = [...keys, ...data.map(({ [keyName]: keyValue }) => keyValue)];
+      keys = [...keys, ...data.map(({
+        [keyName]: keyValue }) => keyValue)];
     };
 
     const loopT = setInterval(async () => {
       for (let i = 0; i < maxRequests && (paramIndex !== paramSets.length); ++i) {
-        await DDBGetHelper.query(paramSets[paramIndex++], extractKeys);
+        await query(paramSets[paramIndex++], extractKeys);
       }
-      if(paramIndex === paramSets.length) {
-        // TODO: We also need to make sure all the processing is done
+      if (paramIndex === paramSets.length) {
         clearInterval(loopT);
         cb(keys);
       }
@@ -175,13 +179,13 @@ const getHashtags = (pollIds, cb) => {
 
 const deleteActiveTwitterPollIds = (pollId) => {
   return new Promise((resolve, reject) => {
-    getHashtags([pollId], (hashtags) => hashtags.map((hashtag) => DDBDeleteHelper.add('active-twitter-polls', hashtag)) && resolve());
+    getHashtags([pollId], (hashtags) => hashtags.map((hashtag) => DDBDeleteHelper.add('active-twitter-polls', {hashtag})) && resolve());
   });
 };
 
 const deleteFeedback = (pollIds) => {
   return new Promise((resolve, reject) => {
-    getFeedbackIds(pollIds, (feedbackIds) => feedbackIds.map((feedbackId) => DDBDeleteHelper.add('feedback', feedbackId)) && resolve());
+    getFeedbackIds(pollIds, (feedbackIds) => feedbackIds.map((feedbackId) => DDBDeleteHelper.add('feedback', {feedbackId})) && resolve());
   });
 };
 
@@ -190,40 +194,40 @@ const deleteOptionPoints = async (pollIds) => {
   ids = ids.map(({ id }) => id);
   ids = await getOptions(ids);
   ids = ids.map(({ id }) => id);
-  ids.map((optionId) => DDBDeleteHelper.add('option-points', optionId));
+  ids.map((optionId) => DDBDeleteHelper.add('option-points', {optionId}));
 };
 
 const deleteUserInfo = (userId) => {
-  DDBDeleteHelper.add('user-info', userId);
+  DDBDeleteHelper.add('user-info', {userId});
 };
 
 const deleteActivePollIds = (pollId) => {
-  DDBDeleteHelper.add('active-poll-ids', pollId);
+  DDBDeleteHelper.add('active-poll-ids', {pollId});
 };
 
 const deletePoll = (pollIds) => {
-  pollIds.map((pollId) => DDBDeleteHelper.add('poll', pollId));
+  pollIds.map((pollId) => DDBDeleteHelper.add('poll', {pollId}));
 };
 
 const deleteWebPoll = (pollIds) => {
-  pollIds.map((pollId) => DDBDeleteHelper.add('web-poll', pollId));
+  pollIds.map((pollId) => DDBDeleteHelper.add('web-poll', {pollId}));
 };
 
 const deleteAnalyticsOptionSource = (pollIds) => {
-  pollIds.map((pollId) => DDBDeleteHelper.add('analytics-option-source', pollId));
+  pollIds.map((pollId) => DDBDeleteHelper.add('analytics-option-source', {pollId}));
 };
 
 const deleteFromDDB = async (userId, pollIds) => {
-  const activePoll = await getActivePoll();
+  const activePoll = await getActivePoll(userId);
   await deleteFeedback(pollIds);
-  await deleteActiveTwitterPollIds(pollIds);
+  if(activePoll && activePoll.id) {
+    await deleteActiveTwitterPollIds(activePoll.id);
+    deleteActivePollIds(activePoll.id);
+  }
   await deleteOptionPoints(pollIds);
   deleteAnalyticsOptionSource(pollIds);
   deleteWebPoll(pollIds);
   deletePoll(pollIds);
-  if(activePoll && activePoll.id) {
-    deleteActivePollIds(activePoll.id);
-  }
   deleteUserInfo(userId);
   DDBDeleteHelper.remove();
 };

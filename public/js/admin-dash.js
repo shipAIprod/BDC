@@ -50,12 +50,7 @@ $(".update").on('click', function(ev) {
 $(".delete-user").on('click', function(ev) {
   ev.preventDefault();
   tokenCheck();
-  const result = confirm("Pressing 'OK' will delete the selected user. Click 'Cancel' to close the dialog without deleting.");
-  if (result) {
-    UiNotification.new("Deleting user account...", {
-      type: "warning",
-      timeout: true
-    });
+  if (confirm("Are you sure you would like to remove this user's data?")) {
     deleteUser(userId);
   }
 });
@@ -146,7 +141,6 @@ const updateUserData = function(newData, email) {
 };
 
 const deleteUser = function(userId) {
-  console.log(userId);
   $.ajax({
     url: basePath + 'admin/user/' + userId,
     type: 'DELETE',
@@ -154,11 +148,10 @@ const deleteUser = function(userId) {
       'Authorization': 'Bearer ' + token
     },
     success: function() {
-      UiNotification.new("Successfully deleted user.", {
-        type: "success",
+      UiNotification.new("Deleting user account, isupport will be emailed when it's done", {
+        type: "warning",
         timeout: true
       });
-      $('.user-info').hide();
       $('.update-user').hide();
     },
     error: function(err) {
