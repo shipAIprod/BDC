@@ -16,6 +16,7 @@ import UserTemplate from '../../models/user_template';
 import UserAsset from '../../models/user_asset';
 import User from '../../models/user';
 import EndpointSetting from '../../models/endpoint_setting';
+import * as EmailController from '../../api/email/email.controller';
 // import Tour from '../../models/tour'; // add tour when ready to merge with master
 
 const getUserPollIds = async (userId) => await Poll
@@ -24,6 +25,7 @@ const getUserPollIds = async (userId) => await Poll
 const getActivePoll = async (userId) => await Poll.findOne({ where: { isActive: true, isDeleted: false, userId }, raw: true }).catch();
 const getQuestions = async (pollIds) => await PollQuestion.findAll({ where: { pollId: pollIds }, raw: true }).catch();
 const getOptions = async (questionIds) => await PollOption.findAll({ where: { questionId: questionIds }, raw: true }).catch();
+const getUserInfo = async (userId) => await User.findOne({ where: { userId }, raw: true }).catch();
 
 // const deleteFromUserTours = userId => Tour.destroy({ where: { userId } });
 
@@ -57,9 +59,8 @@ const deleteFromPollSettings = pollIds => PollSetting.destroy({ where: { pollId:
 
 const deleteQuestions = pollIds => PollQuestion.destroy({ where: { pollId: pollIds } }).catch();
 
-const deletePollQuestionsOptions = async (polls) => {
-  let questionIds = await getQuestions(polls);
-  questionIds = questionIds.map(({ id }) => id);
+const deletePollQuestionsOptions = async (pollIds) => {
+  const questionIds = (await getQuestions(pollIds)).map(({ id }) => id);
   return PollOption.destroy({ where: { questionId: questionIds } }).catch();
 };
 
@@ -190,10 +191,8 @@ const deleteFeedback = (pollIds) => {
 };
 
 const deleteOptionPoints = async (pollIds) => {
-  let ids = await getQuestions(pollIds);
-  ids = ids.map(({ id }) => id);
-  ids = await getOptions(ids);
-  ids = ids.map(({ id }) => id);
+  let ids = (await getQuestions(pollIds)).map(({ id }) => id);
+  ids = (await getOptions(ids)).map(({ id }) => id);
   ids.map((optionId) => DDBDeleteHelper.add('option-points', {optionId}));
 };
 
@@ -232,8 +231,8 @@ const deleteFromDDB = async (userId, pollIds) => {
   DDBDeleteHelper.remove();
 };
 
-const deleteFromIndependentTables = async (userId, pollIds) => {
-  return await promise.all([
+const deleteFromIndependentTables = async (userId, pollIds) =>
+  await Promise.all([
     deleteFromMediumTokens(userId),
     deleteFromEndpointSettings(userId),
     deleteFromPaymentLogs(userId),
@@ -248,21 +247,33 @@ const deleteFromIndependentTables = async (userId, pollIds) => {
     deleteFromPresentationPageLink(pollIds),
     deleteFromPollSettings(pollIds),
   ]);
-};
 
-const deleteFromCoreTables = async (userId) => {
-  return await promise.all([
+const deleteFromCoreTables = async (userId) =>
+  await Promise.all([
     deleteFromPolls(userId),
     deleteFromAuthUser(userId)
   ]);
-};
+
+const notifyTeam = (user) => {
+  EmailController.sendEmail({
+    subject: `User Deleted ${user.email}`,
+    body: `All data for this user has been removed.`,
+    email: process.env.supportMail
+  }, (response) => {
+    //
+  });
+}
 
 const deleteUserContent = async (userId) => {
-  const userPolls = await getUserPollIds(userId);
-  await deleteFromDDB(userId, userPolls);
-  await deleteFromIndependentTables(userId, pollIds);
-  await deleteQuestions(pollIds);
-  await deleteFromCoreTables(userId);
+  const userInfo = await getUserInfo(userId);
+  if(userInfo) {
+    const pollIds = await getUserPollIds(userId);
+    await deleteFromDDB(userId, pollIds);
+    await deleteFromIndependentTables(userId, pollIds);
+    await deleteQuestions(pollIds);
+    await deleteFromCoreTables(userId);
+    notifyTeam(userInfo);
+  }
 };
 
 export default {
