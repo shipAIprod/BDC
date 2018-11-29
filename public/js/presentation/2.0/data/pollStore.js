@@ -269,6 +269,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     }
     while (totalPercentage < 100) {
       ++votesByOptionId[option].percentage;
+      totalPercentage += votesByOptionId[option].percentage;
     }
   }
 
