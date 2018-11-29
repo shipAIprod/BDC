@@ -200,7 +200,7 @@ var Authentication = function ($, UiNotification, addIn, storage) {
     !lightInit && initializeActionHandlers();
     Office.onReady(function(info) {
       var isAuthDialog = OfficeHelpers.Authenticator.isAuthDialog();
-      if (isAuthDialog || lightInit) return;
+      if (isAuthDialog) return;
       officeAuthHelper = new OfficeHelpers.Authenticator();
       officeAuthHelper.endpoints.add('ExciteM_Facebook', {
         baseUrl: urls.authBase,

@@ -9,7 +9,7 @@ const urls = {
   authGoogleCb: `${process.env.SERVER_ORIGIN}${basePath}api/v1/auth/google/callback`,
   forgotPassword: `${basePath}api/v1/password/forgot`,
   authCheck: `${basePath}api/v1/users/me`,
-  log: `${basePath}api/v1/open/log`,
+  log: process.env.NODE_ENV !== 'prod' ? `${basePath}api/v1/open/log` : '',
   signup: `${basePath}api/v1/registration/signup`,
   pollsList: `${basePath}api/v1/poll/list`,
   numPolls: `${basePath}api/v1/poll/total`,

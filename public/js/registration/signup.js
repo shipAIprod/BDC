@@ -2,9 +2,13 @@ var selectedPlanId;
 
 var $emailInput = $('input[name="email"]');
 var $formGroup = $emailInput.closest('.form-group');
+var env = 'web';
 
-function initSignUpPage() {
+function initSignUpPage(officeReady) {
   selectedPlanId = getQueryParam('planId');
+  if(officeReady) {
+    env = 'ppt';
+  }
   $('#create-user-form').submit(function(event) {
     event.preventDefault();
     if (!checValidity()) {
@@ -41,7 +45,7 @@ function initSignUpPage() {
 
   $('#facebook-btn').on('click', function(e) {
     e.preventDefault();
-    setAuthorizationParameters('facebook', 'signup', 'web');
+    setAuthorizationParameters('facebook', 'signup', env);
     selectedPlanId = getQueryParam('planId');
     if(selectedPlanId) {
       BrowserStorage.set('planId', selectedPlanId);
@@ -51,7 +55,7 @@ function initSignUpPage() {
 
   $('#google-btn').on('click', function(e) {
     e.preventDefault();
-    setAuthorizationParameters('google', 'signup', 'web');
+    setAuthorizationParameters('google', 'signup', env);
     selectedPlanId = getQueryParam('planId');
     if(selectedPlanId) {
       BrowserStorage.set('planId', selectedPlanId);
