@@ -228,6 +228,7 @@ const deleteFromDDB = async (userId, pollIds) => {
   deleteWebPoll(pollIds);
   deletePoll(pollIds);
   deleteUserInfo(userId);
+  //DDBDeleteHelper._show(); // TODO: For Debugging
   DDBDeleteHelper.remove();
 };
 
