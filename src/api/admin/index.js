@@ -1,13 +1,14 @@
 import express from 'express';
 
-import * as searchAndEdit from './userAccount.js';
+import * as controller from './userAccount';
+import * as remove from './deleteUser';
 
 const router = express.Router();
 
-router.get('/search', searchAndEdit.getSearchPage);
-router.use(searchAndEdit.isAdmin);
-router.get('/user', searchAndEdit.getUserByEmail);
-router.get('/user/endpoint/voters', searchAndEdit.getVotersInfo);
-router.post('/controls', searchAndEdit.updateUserData());
+router.use(controller.isAdmin);
+router.get('/search', controller.getSearchPage);
+router.get('/user', controller.getUserByEmail);
+router.post('/controls', controller.updateUserData());
+router.delete('/user/:userId', remove.deleteUserInfo);
 
 module.exports = router;
