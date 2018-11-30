@@ -8,6 +8,8 @@ const urls = {
   authGoogle: `${process.env.NODE_ENV === 'local' ? '' : basePath}api/v1/auth/google`,
   authGoogleCb: `${process.env.SERVER_ORIGIN}${basePath}api/v1/auth/google/callback`,
   forgotPassword: `${basePath}api/v1/password/forgot`,
+  authFacebookURL: `${basePath}api/v1/auth/facebook`,
+  authGoogleURL: `${basePath}api/v1/auth/google`,
   authCheck: `${basePath}api/v1/users/me`,
   log: process.env.NODE_ENV !== 'prod' ? `${basePath}api/v1/open/log` : '',
   signup: `${basePath}api/v1/registration/signup`,

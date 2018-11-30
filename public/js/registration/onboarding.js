@@ -140,6 +140,12 @@ function createDemoPoll() {
   });
 }
 
+function onSignIn(userInfo) {
+  if(userInfo && userInfo.phoneNumber) {
+    location.href = basePath + 'api/v1/ppt/authorization';
+  }
+}
+
 function routeToPollsPage() {
   var origin = BrowserStorage.get('origin');
   if (!origin || origin === 'web') {

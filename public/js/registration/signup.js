@@ -3,15 +3,17 @@ var selectedPlanId;
 var $emailInput = $('input[name="email"]');
 var $formGroup = $emailInput.closest('.form-group');
 var env = 'web';
+var reRouting = false;
 
 function initSignUpPage(officeReady) {
   selectedPlanId = getQueryParam('planId');
   if(officeReady) {
     env = 'ppt';
   }
+  $('input[name="accountName"]').focus();
   $('#create-user-form').submit(function(event) {
     event.preventDefault();
-    if (!checValidity()) {
+    if (!checkValidity()) {
       return;
     }
     // Set identity early
@@ -29,7 +31,7 @@ function initSignUpPage(officeReady) {
         if (data && data.token) {
           BrowserStorage.set('token', data.token);
         }
-        window.location.href = basePath + 'api/v1/registration/signup-' + (selectedPlanId ? 'payment?planId=' + selectedPlanId : 'onboarding');
+        onSignIn(data);
       },
       error: function(err) {
         console.log('some error here', err);
@@ -50,7 +52,7 @@ function initSignUpPage(officeReady) {
     if(selectedPlanId) {
       BrowserStorage.set('planId', selectedPlanId);
     }
-    location.href = basePath + 'api/v1/auth/facebook';
+    Authentication.facebookAuth();
   });
 
   $('#google-btn').on('click', function(e) {
@@ -60,7 +62,7 @@ function initSignUpPage(officeReady) {
     if(selectedPlanId) {
       BrowserStorage.set('planId', selectedPlanId);
     }
-    location.href = basePath + 'api/v1/auth/google';
+    Authentication.googleAuth();
   });
 
   $('.login-button').on('click', function(e) {
@@ -74,13 +76,23 @@ function initSignUpPage(officeReady) {
   });
 }
 
+function onSignIn(userInfo) {
+  if(reRouting) return;
+  reRouting = true;
+  if(userInfo.phoneNumber) {
+    window.location.href = urls.mainPage;
+  } else {
+    window.location.href = basePath + 'api/v1/registration/signup-' + (selectedPlanId ? 'payment?planId=' + selectedPlanId : 'onboarding');
+  }
+}
+
 function setAuthorizationParameters(provider, type, origin) {
   BrowserStorage.set('provider', provider);
   BrowserStorage.set('type', type);
   BrowserStorage.set('origin', origin);
 }
 
-function checValidity() {
+function checkValidity() {
   $('.form-group').removeClass('has-error');
 
   // user name validity

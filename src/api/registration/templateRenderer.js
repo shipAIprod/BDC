@@ -11,11 +11,17 @@ let renderSignUpTemplate = (req, res) => {
   res.render('registration/signup', getTemplateModel({
     PPTLinks: JSON.stringify({
       log: process.env.NODE_ENV !== 'prod' ? `${basePath}api/v1/open/log` : '',
+      auth: `${basePath}api/v1/auth/`,
+      forgotPassword: `${basePath}api/v1/password/forgot`,
+      authCheck: `${basePath}api/v1/users/me`,
       authBase: `${process.env.NODE_ENV === 'local' ? basePath : process.env.SERVER_ORIGIN}`,
       authFacebook: `${process.env.NODE_ENV === 'local' ? '' : basePath}api/v1/auth/facebook`,
       authFacebookCb: `${process.env.SERVER_ORIGIN}${basePath}api/v1/auth/facebook/callback`,
       authGoogle: `${process.env.NODE_ENV === 'local' ? '' : basePath}api/v1/auth/google`,
       authGoogleCb: `${process.env.SERVER_ORIGIN}${basePath}api/v1/auth/google/callback`,
+      authFacebookURL: `${basePath}api/v1/auth/facebook`,
+      authGoogleURL: `${basePath}api/v1/auth/google`,
+      mainPage: `${basePath}api/v1/ppt/main`
     })
   }));
 };

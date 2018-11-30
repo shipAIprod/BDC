@@ -1,5 +1,6 @@
-var AddIn = (function($, Office, storage, urls) {
+var AddIn = (function($, Office, storage, UiNotification, urls) {
 'use strict';
+  var routing = false;
 
   function next(url) {
     storage.save(function(result) {
@@ -11,6 +12,23 @@ var AddIn = (function($, Office, storage, urls) {
       }
       location.href = url;
     });
+  }
+
+  function onLogout() {
+    if(routing) return;
+    routing = true;
+    next(urls.authorizationPage);
+  }
+
+  function onLogin() {
+    if(routing) return;
+    routing = true;
+    var pollId = storage.get('currentPollId', true); // TODO: What happens if a different user signs in? We still have the old data here
+    if(pollId) {
+      next(urls.presentation + '?id=' + pollId);
+    } else {
+      next(urls.mainPage);
+    }
   }
 
   function setupStore(info) {
@@ -29,6 +47,8 @@ var AddIn = (function($, Office, storage, urls) {
 
   return {
     init: initialize,
-    next: next
+    next: next,
+    onLogout: onLogout,
+    onLogin: onLogin
   };
-})(jQuery, Office, BrowserStorage, urls);
+})(jQuery, Office, BrowserStorage, UiNotification, urls);
