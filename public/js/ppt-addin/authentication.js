@@ -165,7 +165,7 @@ var Authentication = function ($, storage, urlParam) {
   function checkForSocialErrors() {
     var socialAuthError = urlParam('error');
     if(socialAuthError) {
-      storage.set('socialAuthError', socialAuthError, true);
+      storage.set('socialAuthError', socialAuthError);
     }
   }
 

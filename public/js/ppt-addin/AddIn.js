@@ -33,7 +33,7 @@ var AddIn = (function($, Office, storage, UiNotification, urls) {
 
   function listenForAlerts() {
     setInterval(function() {
-      var error = storage.get('socialAuthError', true);
+      var error = storage.get('socialAuthError');
       if(error) {
         UiNotification.new(error, {
           type: 'error',
