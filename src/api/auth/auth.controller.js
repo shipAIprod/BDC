@@ -73,14 +73,11 @@ export const addSocialProfileToBody = async (req, res, next) => {
     let errorMessage = 'Something went wrong. Please try again';
 
     if (user && type === 'signup') {
-      if (user.socialId) {
-        errorMessage = 'An account for this Facebook user already exists, please sign in.';
-      }
-      if (user.email) {
-        errorMessage = 'An account with this email already exists, please sign in with your password.';
+      if (user.socialId || user.email) {
+        errorMessage = 'An account for this user already exists, please sign in.';
       }
 
-      response.url += `/auth/login?error=${errorMessage}`;
+      response.url +=  (!origin || origin === 'web') ? `/auth/login?error=${errorMessage}` : `${basePath}${process.env.API_ROOT}api/v1/ppt/authorization?error=${errorMessage}`;
       return res.json(response);
     }
 
@@ -94,7 +91,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
       }
 
       errorMessage = 'Unable to login, if you do not have an account, please sign up.';
-      response.url = `/auth/login?error=${errorMessage}`;
+      response.url = (!origin || origin === 'web') ? `/auth/login?error=${errorMessage}` : `${basePath}${process.env.API_ROOT}api/v1/ppt/authorization?error=${errorMessage}`;
       return res.json(response);
     }
 

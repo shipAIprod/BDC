@@ -69,27 +69,25 @@ var Authentication = function ($, storage) {
     setAuthorizationParameters('self', 'signup', env);
   }
 
-  function facebookAuth() {
-    setAuthorizationParameters('facebook', 'signin', 'ppt');
+  function facebookAuth(newUser) {
+    newUser = newUser || false;
+    setAuthorizationParameters('facebook', newUser ? 'signup' : 'signin', 'ppt');
     if(officeReady) {
       officeAuthHelper
       .authenticate('ExciteM_Facebook', true)
       .then(function (token) {})
       .catch(function(err) {});
-    } else {
-      window.location.href = urls.authFacebookURL;
     }
   }
 
   function googleAuth() {
-    setAuthorizationParameters('google', 'signin', 'ppt');
+    newUser = newUser || false;
+    setAuthorizationParameters('google', newUser ? 'signup' : 'signin', 'ppt');
     if(officeReady) {
       officeAuthHelper
       .authenticate('ExciteM_Google', true)
       .then(function (token) {})
       .catch(function(err) {});
-    } else {
-      window.location.href = urls.authGoogleURL;
     }
   }
 

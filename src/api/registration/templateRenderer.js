@@ -9,6 +9,10 @@ const getTemplateModel = modelCurry(model.get());
 let renderSignUpTemplate = (req, res) => {
   const basePath = process.env.API_ROOT;
   res.render('registration/signup', getTemplateModel({
+    socialAuthLinks: JSON.stringify({
+      google: `${basePath}api/v1/auth/google`,
+      facebook: `${basePath}api/v1/auth/facebook`
+    }),
     PPTLinks: JSON.stringify({
       log: process.env.NODE_ENV !== 'prod' ? `${basePath}api/v1/open/log` : '',
       auth: `${basePath}api/v1/auth/`,
@@ -19,8 +23,6 @@ let renderSignUpTemplate = (req, res) => {
       authFacebookCb: `${process.env.SERVER_ORIGIN}${basePath}api/v1/auth/facebook/callback`,
       authGoogle: `${process.env.NODE_ENV === 'local' ? '' : basePath}api/v1/auth/google`,
       authGoogleCb: `${process.env.SERVER_ORIGIN}${basePath}api/v1/auth/google/callback`,
-      authFacebookURL: `${basePath}api/v1/auth/facebook`,
-      authGoogleURL: `${basePath}api/v1/auth/google`,
       mainPage: `${basePath}api/v1/ppt/main`
     })
   }));

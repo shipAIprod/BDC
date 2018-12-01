@@ -52,7 +52,11 @@ function initSignUpPage(officeReady) {
     if(selectedPlanId) {
       BrowserStorage.set('planId', selectedPlanId);
     }
-    Authentication.facebookAuth();
+    if(env === 'ppt') {
+      Authentication.facebookAuth();
+    } else {
+      window.location.href = socialAuthLinks.facebook;
+    }
   });
 
   $('#google-btn').on('click', function(e) {
@@ -62,16 +66,19 @@ function initSignUpPage(officeReady) {
     if(selectedPlanId) {
       BrowserStorage.set('planId', selectedPlanId);
     }
-    Authentication.googleAuth();
+    if(env === 'ppt') {
+      Authentication.googleAuth();
+    } else {
+      window.location.href = socialAuthLinks.google;
+    }
   });
 
   $('.login-button').on('click', function(e) {
     e.preventDefault();
-    var origin = BrowserStorage.get('origin');
-    if (origin && origin === 'ppt') {
-      location.href = basePath + 'api/v1/ppt/authorization';
+    if (env === 'ppt') {
+      window.location.href = basePath + 'api/v1/ppt/authorization';
     } else {
-      location.href = basePath + 'api/v1/auth/login';
+      window.location.href = basePath + 'api/v1/auth/login';
     }
   });
 }

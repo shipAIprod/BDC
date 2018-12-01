@@ -140,7 +140,7 @@ function createDemoPoll() {
   });
 }
 
-function onSignIn(userInfo) {
+function onSignInPPT(userInfo) {
   if(userInfo && userInfo.phoneNumber) {
     location.href = basePath + 'api/v1/ppt/authorization';
   }
