@@ -78,7 +78,7 @@ function initSignUpPage(officeReady) {
     if (env === 'ppt') {
       window.location.href = basePath + 'api/v1/ppt/authorization';
     } else {
-      window.location.href = basePath + 'api/v1/auth/login';
+      window.location.href = '/auth/login';
     }
   });
 }

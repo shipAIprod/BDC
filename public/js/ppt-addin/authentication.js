@@ -162,6 +162,13 @@ var Authentication = function ($, storage, urlParam) {
     });
   }
 
+  function checkForSocialErrors() {
+    var socialAuthError = urlParam('error');
+    if(socialAuthError) {
+      storage.set('socialAuthError', socialAuthError, true);
+    }
+  }
+
   function initialize (options) {
     if(options.pageType === 'auth') {
       isAuthPage = true;
@@ -175,17 +182,16 @@ var Authentication = function ($, storage, urlParam) {
     if(options.officeReady) {
       officeReady = options.officeReady;
     }
-    var socialAuthError = urlParam('error');
-    if(socialAuthError) {
-      storage.set('socialAuthError', socialAuthError, true);
-    }
+
     if(!isAuthPage) {
       listenFor401();
       checkForGlobalSignout();
     } else {
       reRoute();
     }
+
     Office.onReady(function(info) {
+      checkForSocialErrors();
       var isAuthDialog = OfficeHelpers.Authenticator.isAuthDialog();
       if (isAuthDialog) return;
       setupSocialAuth();
