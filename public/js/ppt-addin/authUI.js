@@ -29,7 +29,6 @@
 
   $('#signup').on('click', function (e) {
     e.preventDefault();
-    auth.onSignUp('ppt');
     addIn.next(links.signup);
   });
 
@@ -55,15 +54,4 @@
       }
     });
   });
-
-  setInterval(function() {
-    var error = storage.get('socialAuthError', true);
-    if(error) {
-      notice.new(error, {
-        type: 'error',
-        timeout: 'long',
-      });
-      storage.remove('socialAuthError');
-    }
-  }, 2000);
 })(urls, AddIn, BrowserStorage, UiNotification, Authentication);

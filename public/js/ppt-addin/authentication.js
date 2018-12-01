@@ -65,10 +65,6 @@ var Authentication = function ($, storage, urlParam) {
     storage.set('origin', origin);
   }
 
-  function onSignUp(env) {
-    setAuthorizationParameters('self', 'signup', env);
-  }
-
   function facebookAuth(newUser) {
     newUser = newUser || false;
     setAuthorizationParameters('facebook', newUser ? 'signup' : 'signin', 'ppt');
@@ -200,7 +196,6 @@ var Authentication = function ($, storage, urlParam) {
     init: initialize,
     login: performLogin,
     logout: logout,
-    onSignUp: onSignUp,
     facebookAuth: facebookAuth,
     googleAuth: googleAuth,
     sendPasswordResetEmail: sendPasswordResetEmail

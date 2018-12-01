@@ -31,6 +31,19 @@ var AddIn = (function($, Office, storage, UiNotification, urls) {
     }
   }
 
+  function listenForAlerts() {
+    setInterval(function() {
+      var error = storage.get('socialAuthError', true);
+      if(error) {
+        UiNotification.new(error, {
+          type: 'error',
+          timeout: 'long',
+        });
+        storage.remove('socialAuthError');
+      }
+    }, 2000);
+  }
+
   function setupStore(info) {
     var storeAvailable = info.platform && Office.context && Office.context.document;
     if (storeAvailable) {
@@ -42,6 +55,7 @@ var AddIn = (function($, Office, storage, UiNotification, urls) {
   function initialize(cb) {
     Office.onReady(function(info) {
       cb(setupStore(info));
+      listenForAlerts();
     });
   }
 
