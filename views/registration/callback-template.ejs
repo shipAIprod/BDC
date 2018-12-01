@@ -28,7 +28,7 @@
         data: JSON.parse(user),
         success: function(data) {
           BrowserStorage.set('token', data.token);
-          location.href = data.url;
+          window.location.href = data.url;
         },
         error: function(err, errorMessage) {
           $('body').append('<p>' + errorMessage + '</p>');

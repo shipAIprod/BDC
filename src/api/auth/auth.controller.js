@@ -60,7 +60,6 @@ export const addSocialProfileToBody = async (req, res, next) => {
   if (Object.keys(req.query).length) {
     const { email, id, provider, name, type, origin } = req.query;
 
-    console.log('Social Login Try', email, id, provider, name, type, origin);
     const user = await User.findOne({
       where: {
         $or: [
@@ -78,21 +77,19 @@ export const addSocialProfileToBody = async (req, res, next) => {
         errorMessage = 'An account for this user already exists, please sign in.';
       }
 
-      response.url +=  (!origin || origin === 'web') ? `/auth/login?error=${errorMessage}` : `${basePath}${process.env.API_ROOT}api/v1/ppt/authorization?error=${errorMessage}`;
+      response.url +=  (!origin || origin === 'web') ? `/auth/login?error=${errorMessage}` : `${process.env.API_ROOT}api/v1/ppt/authorization?error=${errorMessage}`;
       return res.json(response);
     }
 
     if (type === 'signin') {
       if (user && user.socialId === id) {
-        const token = createJwtToken({ id: user.id });
-        return res.json({
-          token,
-          url: !origin || origin === 'web' ? `${basePath}/poll/list` : `${basePath}${process.env.API_ROOT}api/v1/ppt/main?error=0`,
-        });
+        response.token = createJwtToken({ id: user.id });
+        response.url += (!origin || origin === 'web') ? `/poll/list` : `${process.env.API_ROOT}api/v1/ppt/main?error=0`
+        return res.json(response);
       }
 
       errorMessage = 'Unable to login, if you do not have an account, please sign up.';
-      response.url = (!origin || origin === 'web') ? `/auth/login?error=${errorMessage}` : `${basePath}${process.env.API_ROOT}api/v1/ppt/authorization?error=${errorMessage}`;
+      response.url += (!origin || origin === 'web') ? `/auth/login?error=${errorMessage}` : `${process.env.API_ROOT}api/v1/ppt/authorization?error=${errorMessage}`;
       return res.json(response);
     }
 
