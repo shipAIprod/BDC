@@ -339,6 +339,9 @@
           onLogout: AddIn.onLogout,
           officeReady: officeReady
         });
+        Intercom('update', {
+          "hide_default_launcher": false
+        });
       }
     });
   </script>
