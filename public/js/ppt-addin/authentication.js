@@ -1,4 +1,4 @@
-var Authentication = function ($, storage) {
+var Authentication = function ($, storage, urlParam) {
 'use strict';
 
   var officeAuthHelper = null;
@@ -179,6 +179,10 @@ var Authentication = function ($, storage) {
     if(options.officeReady) {
       officeReady = options.officeReady;
     }
+    var socialAuthError = urlParam('error');
+    if(socialAuthError) {
+      storage.set('socialAuthError', socialAuthError, true);
+    }
     if(!isAuthPage) {
       listenFor401();
       checkForGlobalSignout();
@@ -201,4 +205,4 @@ var Authentication = function ($, storage) {
     googleAuth: googleAuth,
     sendPasswordResetEmail: sendPasswordResetEmail
   };
-}(jQuery, BrowserStorage);
+}(jQuery, BrowserStorage, getParameterByName);
