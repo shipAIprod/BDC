@@ -60,6 +60,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
   if (Object.keys(req.query).length) {
     const { email, id, provider, name, type, origin } = req.query;
 
+    console.log('Social Login Try', email, id, provider, name, type, origin);
     const user = await User.findOne({
       where: {
         $or: [

@@ -15,20 +15,11 @@
       var user = '<%- user %>';
       var type = BrowserStorage.get('type');
       var planId = BrowserStorage.get('planId');
-      var origin = BrowserStorage.get('origin');
-      var url = '<%- socialAuthLink %>';
+      var origin = BrowserStorage.get('origin') || 'web';
+      var url = '<%- socialAuthLink %>?type=';
 
-      if (type && !planId) {
-        url += '?type=' + type;
-      } else if (type && planId) {
-        url += '?type=' + type + '&planId=' + planId;
-      } else {
-        url += '?type=signin';
-      }
-
-      if (!origin) {
-        origin = 'web';
-      }
+      url += type ? type : 'signin';
+      url += planId ? '&planId=' + planId : '';
       url += '&origin=' + origin;
 
       $.ajax({
