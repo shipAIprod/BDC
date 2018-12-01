@@ -181,7 +181,9 @@
           onLogout: AddIn.onLogout,
           officeReady: officeReady
         });
-        Intercom('hide');
+        Intercom('onShow', function() {
+          Intercom('hide');
+        });
         Intercom('update', {
           "hide_default_launcher": true
         });
