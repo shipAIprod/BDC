@@ -488,7 +488,7 @@ export function getUserTransactions(req, res) {
   Customer.getExistingCustomerId(req.user.id, (customerId) => {
     if (customerId) {
       stripe.charges.list({
-        limit: 5,
+        limit: 50,
         customer: customerId,
       }, (err, charges) => {
         if (err) {

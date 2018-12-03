@@ -22,6 +22,7 @@ export default function(app) {
   router.use('/migrate', require('../api/migrate'));
   router.use('/card', require('../api/card'));
   router.use('/open', require('../api/open'));
+  router.use('/stripe', require('../api/stripe'));
   router.use('/winners', require('../api/winners'));
   router.use('/notification', require('../api/notification'));
   router.use('/analytics', require('../api/analytics'));
