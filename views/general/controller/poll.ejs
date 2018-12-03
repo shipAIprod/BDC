@@ -103,6 +103,7 @@ var Poll = (function() {
     }
     while (totalPercentage < 100) {
       ++votePercByOptionId[option];
+      totalPercentage += votePercByOptionId[option];
     }
   }
 
