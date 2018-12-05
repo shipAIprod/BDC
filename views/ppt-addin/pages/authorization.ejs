@@ -95,6 +95,7 @@
     <script src="static/js/ppt-addin/authUI.js" type="text/javascript"></script>
     <script type="text/javascript">
       AddIn.init(function(officeReady) {
+        console.log('officeReady', officeReady);
         AddinUI.init();
         Authentication.init({
           pageType: 'auth',
