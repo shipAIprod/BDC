@@ -67,3 +67,15 @@
 input::-ms-clear, input::-ms-reveal {
   display: none;
 }
+
+@media screen and (max-width: 992px) {
+  .presentation__info h1 {
+    font-size: 25px;
+  }
+
+  .presentation__info .highlight {
+    font-size: 54px;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}

@@ -9322,16 +9322,6 @@ i {
     font-size: 2em;
   }
 
-  .presentation__info h1 {
-    font-size: 25px;
-  }
-
-  .presentation__info .highlight {
-    font-size: 54px;
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-
   .navbar-default {
     position: fixed;
     display: block;
@@ -10156,6 +10146,42 @@ i {
 
   .promo__form .form-group .btn-join {
     min-width: 90px;
+  }
+}
+
+@media screen and (max-width: 850px) {
+  .presentation__web {
+    text-align: center;
+    height: 50px;
+  }
+
+  .presentation__web p {
+    font-size: 24px;
+  }
+
+  .presentation__info h1 {
+    font-size: 36px;
+  }
+
+  .presentation__info .highlight {
+    font-size: 36px;
+  }
+
+  .presentation__intro--dual .presentation__intropanes {
+    bottom: 50px;
+  }
+
+  .table.table-intro {
+    margin-top: 20px;
+    margin-bottom: 0;
+  }
+
+  .table.table-intro>tbody>tr>td {
+    padding: 12px;
+  }
+
+  .table.table-intro p {
+    font-size: 1.3em;
   }
 }
 
