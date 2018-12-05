@@ -167,7 +167,7 @@ function initSelectedPlan (selectedPlan) {
 
 function updateUserData (paymentData) {
   const data = {
-    paymentData: paymentData  ,
+    paymentData: paymentData,
     planId: selectedPlanId,
     coupon: selectedCoupon,
   };
