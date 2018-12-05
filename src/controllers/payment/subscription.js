@@ -9,7 +9,7 @@ const create = ({customer, quantity, coupon, user}, cb) => {
       customer,
       items: [
         {
-          plan: 'plan_E5GrFTIv28elKm',
+          plan: 'plan_E5GrFTIv28elKm', // TODO: Generalize
           quantity
         },
       ]
