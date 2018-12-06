@@ -107,6 +107,7 @@ var Authentication = function ($, storage, urlParam) {
   function listenFor401() {
     $(document).ajaxComplete(function(ev, xhr, details) {
       if(xhr.status === 401 && (details.url.indexOf('/') === 0 || details.url.indexOf(window.location.host) !== -1)) {
+        console.log('listenFor401 logout');
         logout();
       }
     });
