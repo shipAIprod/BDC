@@ -57,6 +57,7 @@ var AddIn = (function($, Office, storage, UiNotification, urls) {
 
   function initialize(cb) {
     Office.onReady(function(info) {
+      console.log('Office Env:', info);
       cb(setupStore(info));
       listenForAlerts();
     });
