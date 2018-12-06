@@ -201,8 +201,18 @@ var Authentication = function ($, storage, urlParam) {
 
     Office.onReady(function(info) {
       checkForSocialErrors();
-      var isAuthDialog = OfficeHelpers.Authenticator.isAuthDialog();
-      if (isAuthDialog) return;
+      try {
+        var isAuthDialog = OfficeHelpers.Authenticator.isAuthDialog();
+        if (isAuthDialog) {
+          setTimeout(function() {
+            window.close();
+          }, 2000);
+          return;
+        }
+      } catch(e) {
+        window.close();
+      }
+
       setupSocialAuth();
     });
   }
