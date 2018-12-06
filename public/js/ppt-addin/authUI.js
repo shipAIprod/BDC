@@ -29,7 +29,7 @@
 
   $('#signup').on('click', function (e) {
     e.preventDefault();
-    addIn.emailSignUp();
+    auth.emailSignUp();
   });
 
   $('.reset-password-link').on('click', function(e) {
