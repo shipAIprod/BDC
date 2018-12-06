@@ -49,7 +49,8 @@ let renderPurchasePage = (req, res) => {
 let renderOnBoardingPage = (req, res) => {
   twilioController.getPhoneNumbersByAreaCode(null, 'US', (phoneList) => {
     res.render('registration/signup-onboarding', getTemplateModel({
-      phoneList
+      phoneList,
+      PPTLinks: JSON.stringify(model.getPPT())
     }));
   });
 };
