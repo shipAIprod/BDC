@@ -86,14 +86,19 @@ function initSignUpPage(officeReady) {
 function onSignIn(userInfo) {
   if(reRouting) return;
   reRouting = true;
+  var nextLink = '';
+  if(userInfo.phoneNumber) {
+    nextLink = urls.mainPage;
+  } else {
+    nextLink = basePath + 'api/v1/registration/signup-' + (selectedPlanId ? 'payment?planId=' + selectedPlanId : 'onboarding');
+  }
   if(env === 'ppt') {
     Authentication.emailSignIn(userInfo);
-  }
-  if(userInfo.phoneNumber) {
-    window.location.href = urls.mainPage;
+    AddIn.next(nextLink);
   } else {
-    window.location.href = basePath + 'api/v1/registration/signup-' + (selectedPlanId ? 'payment?planId=' + selectedPlanId : 'onboarding');
+    window.location.href = nextLink;
   }
+
 }
 
 function setAuthorizationParameters(provider, type, origin) {
