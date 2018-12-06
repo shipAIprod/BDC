@@ -30,6 +30,7 @@
   $('#signup').on('click', function (e) {
     e.preventDefault();
     auth.emailSignUp();
+    addIn.next(urls.signup);
   });
 
   $('.reset-password-link').on('click', function(e) {

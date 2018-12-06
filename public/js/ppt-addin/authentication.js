@@ -67,7 +67,6 @@ var Authentication = function ($, storage, urlParam) {
 
   function emailSignUp() {
     setAuthorizationParameters('self', 'signup', 'ppt');
-    next(urls.signup);
   }
 
   function facebookAuth(newUser) {
