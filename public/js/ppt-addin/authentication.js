@@ -65,6 +65,11 @@ var Authentication = function ($, storage, urlParam) {
     storage.set('origin', origin);
   }
 
+  function emailSignUp() {
+    setAuthorizationParameters('self', 'signup', 'ppt');
+    next(urls.signup);
+  }
+
   function facebookAuth(newUser) {
     newUser = newUser || false;
     setAuthorizationParameters('facebook', newUser ? 'signup' : 'signin', 'ppt');
@@ -76,7 +81,7 @@ var Authentication = function ($, storage, urlParam) {
     }
   }
 
-  function googleAuth() {
+  function googleAuth(newUser) {
     newUser = newUser || false;
     setAuthorizationParameters('google', newUser ? 'signup' : 'signin', 'ppt');
     if(officeReady) {
@@ -204,6 +209,7 @@ var Authentication = function ($, storage, urlParam) {
     logout: logout,
     facebookAuth: facebookAuth,
     googleAuth: googleAuth,
+    emailSignUp: emailSignUp,
     sendPasswordResetEmail: sendPasswordResetEmail
   };
 }(jQuery, BrowserStorage, getParameterByName);
