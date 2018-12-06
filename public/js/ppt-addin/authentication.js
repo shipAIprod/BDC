@@ -69,6 +69,10 @@ var Authentication = function ($, storage, urlParam) {
     setAuthorizationParameters('self', 'signup', 'ppt');
   }
 
+  function emailSignIn(userInfo) {
+    setUserParams(userInfo);
+  }
+
   function facebookAuth(newUser) {
     newUser = newUser || false;
     setAuthorizationParameters('facebook', newUser ? 'signup' : 'signin', 'ppt');
@@ -210,6 +214,7 @@ var Authentication = function ($, storage, urlParam) {
     facebookAuth: facebookAuth,
     googleAuth: googleAuth,
     emailSignUp: emailSignUp,
+    emailSignIn: emailSignIn,
     sendPasswordResetEmail: sendPasswordResetEmail
   };
 }(jQuery, BrowserStorage, getParameterByName);

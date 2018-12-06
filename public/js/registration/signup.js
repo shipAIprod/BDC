@@ -86,6 +86,9 @@ function initSignUpPage(officeReady) {
 function onSignIn(userInfo) {
   if(reRouting) return;
   reRouting = true;
+  if(env === 'ppt') {
+    Authentication.emailSignIn(userInfo);
+  }
   if(userInfo.phoneNumber) {
     window.location.href = urls.mainPage;
   } else {
