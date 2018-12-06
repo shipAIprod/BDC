@@ -30,6 +30,7 @@
   $('#signup').on('click', function (e) {
     e.preventDefault();
     auth.emailSignUp();
+    console.log('emailSignUp', urls.signup);
     addIn.next(urls.signup);
   });
 

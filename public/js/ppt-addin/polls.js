@@ -50,6 +50,7 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
       e.preventDefault();
       currentPollId = $(this).closest('.poll').data('pollid') || currentPollId;
       storage.set('currentPollId', currentPollId, true);
+      console.log('presentation', urls.presentation + '?id=' + currentPollId);
       addIn.next(urls.presentation + '?id=' + currentPollId);
     });
 

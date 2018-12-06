@@ -17,6 +17,7 @@ var AddIn = (function($, Office, storage, UiNotification, urls) {
   function onLogout() {
     if(routing) return;
     routing = true;
+    console.log('onLogout', urls.authorizationPage);
     next(urls.authorizationPage);
   }
 
@@ -25,8 +26,10 @@ var AddIn = (function($, Office, storage, UiNotification, urls) {
     routing = true;
     var pollId = storage.get('currentPollId', true); // TODO: What happens if a different user signs in? We still have the old data here
     if(pollId) {
+      console.log('onLogin presentation', urls.presentation + '?id=' + pollId);
       next(urls.presentation + '?id=' + pollId);
     } else {
+      console.log('onLogin main', urls.mainPage);
       next(urls.mainPage);
     }
   }
