@@ -99,11 +99,24 @@ var PollUI = (function($, linkOptions, links, PollS, uiNotification, TokenM, req
 
     $('.btn-poll-reset').on('click', function(e) {
       e.preventDefault();
-      if(confirm('Are you sure you want to reset poll votes?')) {
-        PollS.reset(function(err) {
-          err && uiNotification.new('Failed to reset poll votes.' + errorMessageCTAString());
-        });
-      }
+      $('.confirmation').addClass('confirmation--visible');
+    });
+
+    $('.btn-cancelconfirmation').on('click', function(e) {
+      e.preventDefault();
+      $('.confirmation').removeClass('confirmation--visible');
+    });
+
+    $('.btn-reset-confirmation').on('click', function(e) {
+      e.preventDefault();
+      $('.confirmation').removeClass('confirmation--visible');
+      resetPoll();
+    });
+  }
+
+  function resetPoll() {
+    PollS.reset(function(err) {
+      err && uiNotification.new('Failed to reset poll votes.' + errorMessageCTAString());
     });
   }
 

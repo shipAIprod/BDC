@@ -117,6 +117,12 @@ var Controller = (function($, options, initPollId, links, storage, ofi, UserS, P
           !clicked.hasClass('icon-settings')) {
         $('body').removeClass('sideopen');
       }
+
+      if (clicked.parents('.confirmation').length === 0 &&
+          !clicked.hasClass('confirmation') &&
+          !clicked.hasClass('btn-poll-reset')) {
+        $('.confirmation').removeClass('confirmation--visible');
+      }
     });
 
     $('.back-to-ppt-addin').on('click', function(e) {
