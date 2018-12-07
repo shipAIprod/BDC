@@ -49,6 +49,7 @@ var AddIn = (function($, Office, storage, UiNotification, urls) {
 
   function setupStore(info) {
     var storeAvailable = info.platform && Office.context && Office.context.document;
+    console.log('setupStore', info.platform, Office.context.document);
     if (storeAvailable) {
       storage.newInstanceStore(Office.context.document.settings);
     }
