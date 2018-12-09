@@ -1,4 +1,8 @@
 
-export default {
+const handle = (event) => {
+  //
+};
 
+export default {
+  handle
 };

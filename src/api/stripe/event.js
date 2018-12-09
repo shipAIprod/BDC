@@ -16,12 +16,19 @@ const injest = (req, res) => {
     console.log('Stripe Event:', JSON.stringify(event));
     switch(req.params.object) {
       case 'plan':
+        Plan.handle(event);
+      break;
       case 'charge':
+        Charge.handle(event);
+      break;
       case 'subscription':
+        Subscription.handle(event);
+      break;
       case 'invoice':
-        // TODO: Plan.handle(event); // etc
+        Invoice.handle(event);
       break;
     }
+    return;// TODO: Remove
     switch(event.type) {
       case 'invoice.created':
         // userSettings.stripeCustomerId

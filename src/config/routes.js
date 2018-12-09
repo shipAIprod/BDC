@@ -1,5 +1,4 @@
 import express from 'express';
-import winston from 'winston';
 
 import {HttpError, UnauthorizedError} from '../lib/errors/http';
 
@@ -39,10 +38,9 @@ export default function(app) {
   app.use('/questionAnswer', require('../api/qa/page')); // TODO: Remove, deprecated
   app.use('/admin', require('../api/admin'));
 
-  app.route('/*')
-    .get((req, res) => {
-      res.status(404).end();
-    });
+  app.route('/*').get((req, res) => {
+    res.status(404).end();
+  });
 
   /**
    * Default error handler
