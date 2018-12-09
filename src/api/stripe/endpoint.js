@@ -1,11 +1,13 @@
 import crypto from 'crypto';
 
 const auth = (username, password) => {
+  if(process.env.NODE_ENV === 'local') {
+    return true;
+  }
   const hash = crypto
-               .createHmac('sha256', '')
+               .createHmac('sha256', process.env.stripeEndpointAuthSecret)
                .update(`${username}.${password}`)
                .digest('hex');
-  console.log('auth', username, password, hash, process.env.stripeEndpointAuth);
   return hash === process.env.stripeEndpointAuth;
 };
 
