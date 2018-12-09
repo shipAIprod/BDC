@@ -4,33 +4,50 @@ import Limit from '../../models/limit';
 import Feature from '../../models/feature';
 import PlanFeature from '../../models/plan_feature';
 
-let getPlanById = (planId, successClb, errorClb) => {
-  Plan.findOne({where: {id: planId}, include: [{model: PlanLimit, include: Limit}, {model: PlanFeature, include: Feature}]})
-    .then(plan => {
-      if(plan) {
-        successClb(plan);
-      } else {
-        errorClb();
+const getPlanById = (planId, successClb, errorClb) => {
+  Plan.findOne({
+    where: {
+      id: planId
+    }, include: [
+      {
+        model: PlanLimit,
+        include: Limit
+      }, {
+        model: PlanFeature,
+        include: Feature
       }
-    })
-    .catch(err => {
-      console.log('error when getting plan by id', planId, err);
-      errorClb(err );
-    })
+    ]
+  })
+  .then(plan => {
+    if (plan) {
+      successClb(plan);
+    } else {
+      errorClb();
+    }
+  })
+  .catch(err => {
+    console.log('error when getting plan by id', planId, err);
+    errorClb(err);
+  });
 };
 
-let getPlans = (successClb, errorClb) => {
-  Plan.findAll({where: {internalId: {$and: [{$ne: 'web_only'}, {$ne: 'enterprise'}]}},
-  include: [{model: PlanLimit, include: Limit},
-    {model: PlanFeature, include: Feature}],
-    order: [['price', 'ASC'],]})
-    .then(planList => {
-      if (planList) {
-        successClb(planList);
-      } else {
-        errorClb();
-      }
-    }).catch(err => {
+const getPlans = (successClb, errorClb) => {
+  Plan.findAll({
+    where: { internalId: { $and: [{ $ne: 'web_only' }, { $ne: 'enterprise' }] } },
+    include: [{ model: PlanLimit, include: Limit },
+      { model: PlanFeature, include: Feature }
+    ],
+    order: [
+      ['price', 'ASC'],
+    ]
+  })
+  .then(planList => {
+    if (planList) {
+      successClb(planList);
+    } else {
+      errorClb();
+    }
+  }).catch(err => {
     console.log(err);
     errorClb(err);
   });
@@ -39,4 +56,4 @@ let getPlans = (successClb, errorClb) => {
 export default {
   getPlanById,
   getPlans
-}
+};

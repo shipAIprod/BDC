@@ -13,6 +13,7 @@ import UserUpdate from '../../controllers/user/update';
 import twilioController from '../../controllers/twilio/controller';
 import Customer from '../../controllers/payment/customer';
 import Charge from '../../controllers/payment/charge';
+import Subscription from '../../controllers/payment/subscription';
 import PlanController from '../../controllers/plan/index';
 import Template from '../../models/template';
 import UserTemplate from '../../models/user_template';
@@ -64,52 +65,105 @@ const checkCoupon = (req, res) => {
 };
 
 const changePlan = (req, res) => {
-  const paymentData = req.body.paymentData;
-  const userId = req.user.id;
-  const coupon = req.body.coupon;
-  const planId = req.body.planId;
+  const {
+    paymentData,
+    coupon,
+    planId,
+    monthly
+  } = req.body;
   const user = req.user;
-  const currentPlanId = user.planId;
+  const {
+    id: userId,
+    planId: currentPlanId
+  } = user;
+
+  // TODO: Figure out final cost based on: location (+), time length (+), isRecurring (-), user situation (-)
   PlanController.getPlanById(planId, (plan) => {
     const currentPlanPrice = user.plan.price;
 
     if (plan.price === 0) {
-      if (user.planId !== plan.id) {
-        return UserUpdate(user, ['planId'], [plan.id], () => {
-          onPlanChange(user, plan);
-          res.send({});
-        }, () => {
+      return switchToFreePlan(user, plan, (err) => {
+        if(err) {
           res.status(400).json({ error: 'User plan was not changed' });
-        });
-      }
-      return res.send({});
+        } else {
+          res.send({});
+        }
+      });
     }
+
     const amount = plan.price - currentPlanPrice;
     Customer.getOrCreateCustomerId(userId, planId, amount, user.email, paymentData, (customerId) => {
       if (!customerId) {
         return res.status(400).json({ error: 'User plan was not changed' });
       }
 
-      Charge.doCharge(userId, plan.id, amount, customerId, coupon, (err) => {
-        if (err) return res.status(400).json({ error: 'Error when charging the card' });
-        UserUpdate(user, ['planId'], [plan.id], () => {
-          if (currentPlanId === 1 || currentPlanId === 8) {
-            resourceLimitController.getPlanInfo(userId, (planInfo) => {
-              let previousPlanLimit = planInfo.planLimit;
-              onPlanChange(user, plan, previousPlanLimit);
-              res.send({});
-            });
-          } else {
-            onPlanChange(user, plan);
-            res.send({});
+      const onStripeOpComplete = (error) => {
+        if(error) {
+          return res.status(400).json({ error });
+        }
+        onPlanUpgrade(user, plan, (error) => {
+          if(error) {
+            return res.status(400).json({ error });
           }
-        }, () => {
-          res.status(400).json({ error: 'User plan was not changed' });
+          res.send({});
         });
-      });
+      };
+
+      if(monthly) {
+        Subscription.create({
+          customer: customerId,
+          quantity: plan.plan_limits[0].value,
+          coupon,
+          user,
+        }, onStripeOpComplete);
+      } else {
+        oneTimeCharge(
+          user,
+          plan.id,
+          amount,
+          customerId,
+          coupon,
+          onStripeOpComplete
+        );
+      }
     });
   }, () => {
     res.status(400).json({ error: "Selected plan doesn't exist" });
+  });
+};
+
+const switchToFreePlan = (user, plan, cb) => {
+  if (user.planId === plan.id) {
+    return cb(null);
+  }
+  UserUpdate(user, ['planId'], [plan.id], () => {
+    updateLimitAndSendPlanChangedEmail(user, plan);
+    cb(null);
+  }, () => {
+    cb(true);
+  });
+};
+
+const oneTimeCharge = (user, plan, amount, customerId, coupon, cb) => {
+  Charge.doCharge(user.id, plan.id, amount, customerId, coupon, (err) => {
+    cb(err ? 'Error when charging the card' : null);
+  });
+};
+
+const onPlanUpgrade = (user, plan, cb) => {
+  UserUpdate(user, ['planId'], [plan.id], () => {
+    if (user.planId === 1 || user.planId === 8) {
+      resourceLimitController.getPlanInfo(user.id, (planInfo) => {
+        let previousPlanLimit = planInfo.planLimit;
+        updateLimitAndSendPlanChangedEmail(user, plan, previousPlanLimit);
+        cb(null);
+      });
+    } else {
+      updateLimitAndSendPlanChangedEmail(user, plan);
+      cb(null);
+    }
+  }, () => {
+    cb('User plan was not changed');
   });
 };
 
