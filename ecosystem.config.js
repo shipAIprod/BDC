@@ -33,7 +33,7 @@ module.exports = {
       stripePublishableKey: 'pk_test_x92KXQbyZ2QdschTVW8h3NAo',
       stripeSecretKey: 'sk_test_GbCK3jYIUQe5uAXZBhdeOarW',
       stripeWebhookSecret: 'whsec_dxFIB5ETJdanSfwrRgjMwTBq8GzOtU36',
-      stripeEndpointAuth: '46d2db1c725d31fffe3427dd697d6af8d5eb3327e9f75b35317d7fe3133e4e7f',
+      stripeEndpointAuth: '8089965cee2a4b385080857e13cce5b58d3f8dd0969deafa80dbbe9b096583af',
       supportMail: '',
       engSupportMail: 'support@excitem.tv',
       MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
