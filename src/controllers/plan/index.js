@@ -1,26 +1,47 @@
 import Plan from '../../models/plan';
 import PlanLimit from '../../models/plan_limit';
+import PlanTier from '../../models/plan_tier';
+import PlanLength from '../../models/plan_length';
+import PlanUserStatus from '../../models/plan_user_status';
+import PlanLocation from '../../models/plan_location';
 import Limit from '../../models/limit';
 import Feature from '../../models/feature';
 import PlanFeature from '../../models/plan_feature';
+
+const normalizePlanInfo = (plansInfo) =>
+  plansInfo.map((plan) => {
+    plan.name = plan.plan_tier.name;
+    plan.location = plan.plan_location.name;
+    plan.user_status = plan.plan_user_status.name;
+    plan.length = plan.plan_length.name;
+    return plan;
+  });
+
+const filterPlanList = (planList) =>
+  planList.filter((plan) => ['Web Only', 'enterprise'].indexOf(plan.name) === -1);
 
 const getPlanById = (planId, successClb, errorClb) => {
   Plan.findOne({
     where: {
       id: planId
-    }, include: [
+    },
+    include: [
       {
         model: PlanLimit,
         include: Limit
       }, {
         model: PlanFeature,
         include: Feature
-      }
+      },
+      PlanTier,
+      PlanLocation,
+      PlanUserStatus,
+      PlanLength
     ]
   })
   .then(plan => {
     if (plan) {
-      successClb(plan);
+      successClb(normalizePlanInfo([plan])[0]);
     } else {
       errorClb();
     }
@@ -33,9 +54,13 @@ const getPlanById = (planId, successClb, errorClb) => {
 
 const getPlans = (successClb, errorClb) => {
   Plan.findAll({
-    where: { internalId: { $and: [{ $ne: 'web_only' }, { $ne: 'enterprise' }] } },
-    include: [{ model: PlanLimit, include: Limit },
-      { model: PlanFeature, include: Feature }
+    include: [
+      { model: PlanLimit, include: Limit },
+      { model: PlanFeature, include: Feature },
+      PlanTier,
+      PlanLocation,
+      PlanUserStatus,
+      PlanLength
     ],
     order: [
       ['price', 'ASC'],
@@ -43,7 +68,7 @@ const getPlans = (successClb, errorClb) => {
   })
   .then(planList => {
     if (planList) {
-      successClb(planList);
+      successClb(filterPlanList(normalizePlanInfo(planList)));
     } else {
       errorClb();
     }
