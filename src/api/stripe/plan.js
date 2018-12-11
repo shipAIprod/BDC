@@ -1,21 +1,90 @@
+import PlanCharacteristics from '../../controllers/plan/characteristics';
+import PlanController from '../../controllers/plan/index';
+
+// If we have this Stripe plan linked to one of our plans, break the link
+const processInActiveStripePlan = async (externalId) => {
+  let plan = await PlanController.getPlanByExternalId(externalId);
+  if(plan) {
+    await PlanController.unlinkPlan(externalId);
+  }
+};
+
+// We either link to this Stripe plan, or create it
+const processActiveStripePlan = async ({ planName, planLength, externalId, price, recurringPrice }) => {
+  const [tier, location, userStatus] = planName.split('.');
+  const Tier = await PlanCharacteristics.tier(tier);
+  const Location = await PlanCharacteristics.tier(location);
+  const UserStatus = await PlanCharacteristics.tier(userStatus);
+  const Length = await PlanCharacteristics.tier(planLength);
+  if(!Tier ||
+     !Location ||
+     !UserStatus ||
+     !Length) {
+    return;
+  }
+  const characteristics = {
+    tierId: Tier.id,
+    locationId: Location.id,
+    userStatusId: UserStatus.id,
+    lengthId: Length.id
+  };
+  const plan = await PlanController.getPlanByCharacteristics(characteristics);
+  if(plan) {
+    await PlanController.updatePlan({
+      planId: plan.id,
+      externalId,
+      price,
+      recurringPrice,
+      responses
+    });
+  } else {
+    await PlanController.setupNewPlan(Object.assign(
+      characteristics, {
+      externalId,
+      price,
+      recurringPrice,
+      responses
+    }));
+  }
+};
 
 /*
   Here, we make sure our plans are in sync with Stripe
 */
-const handle = (event) => {
+const handle = async (event) => {
   const { type } = event;
   switch(type) {
     case 'plan.created':
     // ignore
+    break;
     case 'plan.deleted':
     // if an active plan for us, re-write to null
+    break;
     case 'plan.updated':
-    // check the name for characteristics <tier>.<location>.<user_type>
-    // check the recurring length (monthly/yearly)
-    // if show: 1, link it to a plan of ours via externalId
-    // if we dont have this plan, add it (if missing any identifying parameter like location, ignore)
-    // if show: 0 or key missing, de-link it from a plan of ours or ignore
-    // the plans we currently have: US, standard
+      const {
+        id: externalId,
+        metaData: {
+          show: showPlan,
+          oneTime: price,
+          responses
+        },
+        amount,
+        name: planName,
+        interval: planLength
+      } = event.data.object;
+
+      if(!showPlan) {
+        await processInActiveStripePlan(externalId);
+      } else {
+        await processActiveStripePlan({
+          planName,
+          planLength,
+          externalId,
+          recurringPrice: Math.round(amount / 100),
+          price,
+          responses
+        });
+      }
     break;
   }
 };

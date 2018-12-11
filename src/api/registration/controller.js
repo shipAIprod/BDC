@@ -61,7 +61,7 @@ const changePlan = (req, res) => {
     paymentData,
     coupon,
     planId,
-    monthly
+    recurring
   } = req.body;
   const user = req.user;
   const {
@@ -69,7 +69,6 @@ const changePlan = (req, res) => {
     planId: currentPlanId
   } = user;
 
-  // TODO: Figure out final cost based on: location (+), time length (+), isRecurring (-), user situation (-)
   PlanController.getPlanById(planId, (plan) => {
     const currentPlanPrice = user.plan.price;
 
@@ -101,12 +100,12 @@ const changePlan = (req, res) => {
         });
       };
 
-      if(monthly) {
+      if(recurring) {
         Subscription.create({
           customer: customerId,
-          quantity: plan.plan_limits[0].value,
-          coupon,
           user,
+          plan,
+          coupon,
         }, onStripeOpComplete);
       } else {
         oneTimeCharge(
@@ -143,7 +142,13 @@ const oneTimeCharge = (user, plan, amount, customerId, coupon, cb) => {
 };
 
 const onPlanUpgrade = (user, plan, cb) => {
-  UserUpdate(user, ['planId'], [plan.id], () => {
+  UserUpdate(user, ['planId'], [plan.id], async () => {
+    if(plan.length === 'year') {
+      const accountExpiryResponse = await extendAccountExpiryToYear(user.id);
+      if(!accountExpiryResponse) {
+        return cb('Failed to extend account expiry');
+      }
+    }
     if (user.planId === 1 || user.planId === 8) {
       resourceLimitController.getPlanInfo(user.id, (planInfo) => {
         let previousPlanLimit = planInfo.planLimit;
@@ -360,19 +365,38 @@ const checkAccountName = (req, res) => {
     });
 };
 
-const changeEventDate = (req, res) => {
+// TODO: Remove, highly insecure
+const changeEventDate = async (req, res) => {
   if (!req.user.id || !req.body.date) {
     return res.status(400).json({ error: 'missing parameters' });
   }
   const activatingDate = new Date(+req.body.date);
-  UserSettings.update({ activatingDate: activatingDate.toISOString() }, { where: { userId: req.user.id } })
-    .then((userSettings) => {
-      res.send({});
-    }).catch((err) => {
-      res.status(400).json({ error: 'error when changing activating date' });
-      console.log('error when changing activating date', err);
-    });
+  const result = await updateActivatingDate(req.user.id, activatingDate);
+  if(result) {
+    res.send({});
+  } else {
+    console.log('error when changing activating date', result);
+    res.status(400).json({ error: 'error when changing activating date' });
+  }
 };
+
+const updateActivatingDate = async (userId, activatingDate = new Date()) =>
+  await UserSettings.update({
+    activatingDate: activatingDate.toISOString()
+  }, {
+    where: {
+      userId
+    }
+  });
+
+const extendAccountExpiryToYear = async (userId) =>
+  await userSettings.update({
+    activatingDate: Sequelize.fn('DATE_ADD', Sequelize.col('activatingDate'), 'INTERVAL 11 MONTH')
+  }, {
+    where: {
+      userId
+    }
+  });
 
 const giveInitialPlan = (req, res, next) => {
   Plan.findOne({ where: { price: 0 } }).then((plan) => {

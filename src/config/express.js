@@ -42,6 +42,7 @@ export default function(app) {
         {url: /^\/static\//ig, methods: ['GET']},
         {url: /\/users\/?$/ig, methods: ['POST']},
         {url: /\/stripe\//ig, methods: ['POST']},
+        {url: /\/plan\//ig, methods: ['GET']},
         {url: /\/poll\/scheduled\/start/ig, methods: ['POST']},
         {url: /\/poll\/scheduled\/stop/ig, methods: ['POST']},
         {url: /\/poll\/stopL/ig, methods: ['PUT']},

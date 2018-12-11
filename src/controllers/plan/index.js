@@ -8,17 +8,48 @@ import Limit from '../../models/limit';
 import Feature from '../../models/feature';
 import PlanFeature from '../../models/plan_feature';
 
+const planResponseLimitId = 1;
+
 const normalizePlanInfo = (plansInfo) =>
   plansInfo.map((plan) => {
-    plan.name = plan.plan_tier.name;
-    plan.location = plan.plan_location.name;
-    plan.user_status = plan.plan_user_status.name;
-    plan.length = plan.plan_length.name;
+    if(plan) {
+      plan = plan.dataValues;
+      Object.assign(plan, {
+        name: plan.plan_tier.name,
+        location: plan.plan_location.name,
+        user_status: plan.plan_user_status.name,
+        length: plan.plan_length.name
+      });
+      delete plan.plan_tier;
+      delete plan.plan_location;
+      delete plan.plan_user_status;
+      delete plan.plan_length;
+    }
     return plan;
   });
 
 const filterPlanList = (planList) =>
   planList.filter((plan) => ['Web Only', 'enterprise'].indexOf(plan.name) === -1);
+
+const getPlanByExternalId = async (externalId) =>
+  normalizePlanInfo([await Plan.findOne({
+    where: {
+      externalId
+    },
+    include: [
+      {
+        model: PlanLimit,
+        include: Limit
+      }, {
+        model: PlanFeature,
+        include: Feature
+      },
+      PlanTier,
+      PlanLocation,
+      PlanUserStatus,
+      PlanLength
+    ]
+  })])[0];
 
 const getPlanById = (planId, successClb, errorClb) => {
   Plan.findOne({
@@ -78,7 +109,147 @@ const getPlans = (successClb, errorClb) => {
   });
 };
 
+const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, lengthId }) =>
+  normalizePlanInfo([await Plan.findOne({
+    include: [
+      {
+        model: PlanLimit,
+        include: Limit
+      }, {
+        model: PlanFeature,
+        include: Feature
+      },
+      {
+        model: PlanTier,
+        where: {
+          id: tierId
+        }
+      },
+      {
+        model: PlanLocation,
+        where: {
+          id: locationId
+        }
+      },
+      {
+        model: PlanUserStatus,
+        where: {
+          id: userStatusId
+        }
+      },
+      {
+        model: PlanLength,
+        where: {
+          id: lengthId
+        }
+      },
+    ]
+  })])[0];
+
+const getPlansByCharacteristics = async ({ location, userStatus, length }) =>
+  filterPlanList(normalizePlanInfo(await Plan.findAll({
+    include: [
+      {
+        model: PlanLimit,
+        include: Limit
+      },
+      {
+        model: PlanFeature,
+        include: Feature
+      },
+      PlanTier,
+      {
+        model: PlanLocation,
+        where: {
+          name: location
+        }
+      },
+      {
+        model: PlanUserStatus,
+        where: {
+          name: userStatus
+        }
+      },
+      {
+        model: PlanLength,
+        where: {
+          name: length
+        }
+      }
+    ]
+  })));
+
+const createPlanLimit = async ({ planId, responses }) =>
+  await PlanLimit.build({
+    planId,
+    limitId: planResponseLimitId,
+    value: responses
+  }).save();
+
+const createPlan = async ({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId }) =>
+  await Plan.build({
+    externalId,
+    price,
+    recurringPrice,
+    tierId,
+    locationId,
+    userStatusId,
+    lengthId
+  }).save();
+
+const setupNewPlan = async ({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId, responses }) => {
+  const plan = await createPlan({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId });
+  if(plan) {
+    await createPlanLimit({ planId: plan.id, responses });
+  }
+}
+
+const unlinkPlan = async (externalId) =>
+  await Plan.update({
+    externalId: null,
+  }, {
+    where: {
+      externalId
+    }
+  });
+
+const updatePlanResponses = async ({ planId, responses }) =>
+  await PlanLimit.update({
+    value: responses
+  }, {
+    where: {
+      planId,
+      limitId: planResponseLimitId
+    }
+  });
+
+const updatePlan = ({ planId, externalId, price, recurringPrice, responses }) => {
+  const params = {
+    externalId
+  };
+  const updates = [];
+  if(price) {
+    params.price = price;
+  }
+  if(recurringPrice) {
+    params.recurringPrice = recurringPrice;
+  }
+  updates.push(Plan.update(params, {
+    where: {
+      id: planId
+    }
+  }));
+  responses && updates.push(updatePlanResponses({ planId, responses }));
+  return Promise.all(updates);
+};
+
 export default {
   getPlanById,
-  getPlans
+  getPlanByExternalId,
+  getPlanByCharacteristics,
+  getPlansByCharacteristics,
+  getPlans,
+  setupNewPlan,
+  unlinkPlan,
+  updatePlan
 };
