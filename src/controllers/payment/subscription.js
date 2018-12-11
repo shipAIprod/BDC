@@ -3,15 +3,15 @@ import PaymentLog from './createUpdate';
 import Coupon from './coupon';
 import userPlan from '../user/plan';
 
-const create = ({customer, quantity, coupon, user}, cb) => {
+const create = ({customer, user, plan, coupon}, cb) => {
   Coupon.get(coupon, async (couponData) => {
     const params = {
       customer,
       items: [
         {
-          plan: 'plan_E5GrFTIv28elKm', // TODO: Generalize
-          quantity
-        },
+          plan: plan.externalId,
+          quantity: plan.plan_limits[0].value
+        }
       ]
     };
     if([1, 8].indexOf(user.planId) === -1) {

@@ -8,7 +8,7 @@ import Plan from './plan';
 const stripe = Stripe(process.env.stripeSecretKey);
 const stripeWebhookSecret = process.env.stripeWebhookSecret;
 
-const injest = (req, res) => {
+const injest = async (req, res) => {
   const signature = req.headers['stripe-signature'];
   try {
     let event = stripe.webhooks.constructEvent(req.rawBody, signature, stripeWebhookSecret);
@@ -16,7 +16,7 @@ const injest = (req, res) => {
     console.log('Stripe Event:', JSON.stringify(event));
     switch(req.params.object) {
       case 'plan':
-        Plan.handle(event);
+        await Plan.handle(event);
       break;
       case 'charge':
         Charge.handle(event);
