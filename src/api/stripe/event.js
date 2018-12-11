@@ -11,7 +11,7 @@ const stripeWebhookSecret = process.env.stripeWebhookSecret;
 const injest = async (req, res) => {
   const signature = req.headers['stripe-signature'];
   try {
-    let event = stripe.webhooks.constructEvent(req.rawBody, signature, stripeWebhookSecret);
+    const event = stripe.webhooks.constructEvent(req.rawBody, signature, stripeWebhookSecret);
     res.status(200).end();
     console.log('Stripe Event:', JSON.stringify(event));
     switch(req.params.object) {

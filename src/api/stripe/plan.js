@@ -5,17 +5,18 @@ import PlanCharacteristics from '../../controllers/plan/characteristics';
 const processInActiveStripePlan = async (externalId) => {
   let plan = await PlanController.getPlanByExternalId(externalId);
   if(plan) {
+    console.log('Unlinking plan');
     await PlanController.unlinkPlan(externalId);
   }
 };
 
 // We either link to this Stripe plan, or create it
-const processActiveStripePlan = async ({ planName, planLength, externalId, price, recurringPrice }) => {
+const processActiveStripePlan = async ({ planName, planLength, externalId, price, recurringPrice, responses }) => {
   const [tier, location, userStatus] = planName.split('.');
   const Tier = await PlanCharacteristics.tier(tier);
-  const Location = await PlanCharacteristics.tier(location);
-  const UserStatus = await PlanCharacteristics.tier(userStatus);
-  const Length = await PlanCharacteristics.tier(planLength);
+  const Location = await PlanCharacteristics.location(location);
+  const UserStatus = await PlanCharacteristics.userStatus(userStatus);
+  const Length = await PlanCharacteristics.length(planLength);
   if(!Tier ||
      !Location ||
      !UserStatus ||
@@ -30,6 +31,7 @@ const processActiveStripePlan = async ({ planName, planLength, externalId, price
   };
   const plan = await PlanController.getPlanByCharacteristics(characteristics);
   if(plan) {
+    console.log('Updating plan');
     await PlanController.updatePlan({
       planId: plan.id,
       externalId,
@@ -38,6 +40,7 @@ const processActiveStripePlan = async ({ planName, planLength, externalId, price
       responses
     });
   } else {
+    console.log('Creating new plan');
     await PlanController.setupNewPlan(Object.assign(
       characteristics, {
       externalId,
@@ -69,7 +72,7 @@ const handle = async (event) => {
           oneTime: price,
           responses
         },
-        name: planName,
+        nickname: planName,
         interval: planLength
       } = event.data.object;
 
