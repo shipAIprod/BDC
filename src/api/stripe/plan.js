@@ -61,7 +61,10 @@ const handle = async (event) => {
     // ignore
     break;
     case 'plan.deleted':
-    // if an active plan for us, re-write to null
+      const {
+        id: externalId,
+      } = event.data.object;
+      await processInActiveStripePlan(externalId);
     break;
     case 'plan.updated':
       const {

@@ -148,6 +148,11 @@ const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, leng
 
 const getPlansByCharacteristics = async ({ location, userStatus, length }) =>
   filterPlanList(normalizePlanInfo(await Plan.findAll({
+    where: {
+      externalId: {
+        $ne: null
+      }
+    },
     include: [
       {
         model: PlanLimit,
