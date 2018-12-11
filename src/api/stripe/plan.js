@@ -1,6 +1,5 @@
 import PlanController from '../../controllers/plan/index';
 import PlanCharacteristics from '../../controllers/plan/characteristics';
-import StripePlan from '../../controllers/plan/stripe';
 
 // If we have this Stripe plan linked to one of our plans, break the link
 const processInActiveStripePlan = async (externalId) => {
@@ -65,21 +64,14 @@ const handle = async (event) => {
       const {
         id: externalId,
         amount,
-        name: planName,
-        interval: planLength
-      } = event.data.object;
-
-      const planInfo = await StripePlan.get(externalId);
-      if(!planInfo) {
-        return;
-      }
-      const {
-        metaData: {
+        metadata: {
           show: showPlan,
           oneTime: price,
           responses
-        }
-      } = planInfo;
+        },
+        name: planName,
+        interval: planLength
+      } = event.data.object;
 
       if(!showPlan) {
         await processInActiveStripePlan(externalId);
