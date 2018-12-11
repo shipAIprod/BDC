@@ -2,7 +2,7 @@ import * as controller from '../../controllers/admin/userControls';
 import gamify from '../../controllers/gamification';
 import { getCountryCallingCode } from 'libphonenumber-js';
 
-const errorResponse = (res, { status, text }) => {
+export const errorResponse = (res, {status, text}) => {
   res.status(status).json({
     error: text,
   });

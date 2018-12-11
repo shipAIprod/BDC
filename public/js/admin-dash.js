@@ -47,6 +47,14 @@ $(".update").on('click', function(ev) {
   updateUserData(collectedNewData, email);
 });
 
+$(".delete-user").on('click', function(ev) {
+  ev.preventDefault();
+  tokenCheck();
+  if (confirm("Are you sure you would like to remove this user's data?")) {
+    deleteUser(userId);
+  }
+});
+
 $('.gamification-csv').on('click', function(e) {
   e.preventDefault();
   getVotersData();
@@ -128,6 +136,34 @@ const updateUserData = function(newData, email) {
       }
       console.log("Could not update user data", err);
       showErrorMessage(message);
+    }
+  });
+};
+
+const deleteUser = function(userId) {
+  $.ajax({
+    url: basePath + 'admin/user/' + userId,
+    type: 'DELETE',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      UiNotification.new("Deleting user account, isupport will be emailed when it's done", {
+        type: "warning",
+        timeout: true
+      });
+      $('.update-user').hide();
+    },
+    error: function(err) {
+      if (err.status === 401) {
+        window.location.href = redirectPath;
+      } else {
+        UiNotification.new("Unable to delete user, contact eng", {
+          type: "error",
+          timeout: true
+        });
+        console.log("Error: ", err);
+      }
     }
   });
 };
@@ -244,4 +280,3 @@ const getVotersData = function() {
     }
   });
 };
-
