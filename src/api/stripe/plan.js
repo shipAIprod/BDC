@@ -78,9 +78,8 @@ const handle = async (event) => {
         interval: planLength
       } = event.data.object;
 
-      if(!showPlan) {
-        await processInActiveStripePlan(externalId);
-      } else {
+      await processInActiveStripePlan(externalId);
+      if(showPlan) {
         await processActiveStripePlan({
           planName,
           planLength,
