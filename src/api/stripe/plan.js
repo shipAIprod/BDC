@@ -56,19 +56,18 @@ const processActiveStripePlan = async ({ planName, planLength, externalId, price
 */
 const handle = async (event) => {
   const { type } = event;
+  const {
+    id: externalId,
+  } = event.data.object;
   switch(type) {
     case 'plan.created':
     // ignore
     break;
     case 'plan.deleted':
-      const {
-        id: externalId,
-      } = event.data.object;
       await processInActiveStripePlan(externalId);
     break;
     case 'plan.updated':
       const {
-        id: externalId,
         amount,
         metadata: {
           show: showPlan,
