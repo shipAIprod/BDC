@@ -98,14 +98,18 @@ var Authentication = function ($, storage, urlParam) {
   function logout() {
     if(loggingOut) return;
     loggingOut = true;
-    storage.remove('token');
-    storage.remove('currentPollId');
-    storage.remove('name');
-    storage.remove('logo');
+    _cacheClear();
     storage.set('signOut', 1);
     if(typeof callbacks.onLogout === 'function') {
       callbacks.onLogout();
     }
+  }
+
+  function _cacheClear() {
+    storage.remove('token');
+    storage.remove('currentPollId');
+    storage.remove('name');
+    storage.remove('logo');
   }
 
   function listenFor401() {
@@ -221,6 +225,7 @@ var Authentication = function ($, storage, urlParam) {
     init: initialize,
     login: performLogin,
     logout: logout,
+    _cacheClear: _cacheClear, // TODO: Testing only, remove
     facebookAuth: facebookAuth,
     googleAuth: googleAuth,
     emailSignUp: emailSignUp,
