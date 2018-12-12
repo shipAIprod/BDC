@@ -11,6 +11,7 @@
   <Description DefaultValue="Insert your poll results directly into your slide" />
   <IconUrl DefaultValue="https://pollqa.excitem.com/s/static/img/orange-dot-32.png" />
   <HighResolutionIconUrl DefaultValue="https://pollqa.excitem.com/s/static/img/orange-dot-64.png"/>
+  <SupportUrl DefaultValue="https://support.excitem.com/" />
   <AppDomains>
     <AppDomain>https://poll.excitem.com</AppDomain>
     <AppDomain>https://pollqa.excitem.com</AppDomain>
