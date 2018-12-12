@@ -132,7 +132,7 @@ export const authenticate = (req, res, next) => {
         req.token.id) &&
       !(req.query.eId &&
       req.query.eId.length === 64)) {
-    return res.status(404).end();
+    return res.status(401).end();
   }
 
   if(req.query.eId) {
@@ -144,7 +144,7 @@ export const authenticate = (req, res, next) => {
         if(req.route.path.indexOf('custom') !== -1) {
           return res.redirect('login');
         } else {
-          return res.status(404).end();
+          return res.status(401).end();
         }
       }
       req.pollId = (!isNaN(Number(req.query.id)) && +req.query.id) || +data.selectedPollId;
@@ -156,7 +156,7 @@ export const authenticate = (req, res, next) => {
     req.pollId = (!isNaN(Number(req.query.id)) && +req.query.id) || null;
     next();
   } else {
-    res.status(404).end();
+    res.status(401).end();
   }
 };
 
