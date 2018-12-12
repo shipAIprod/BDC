@@ -152,7 +152,7 @@ var ColumnChart = (function(hCharts) {
         plotBorderWidth: null,
         plotShadow: false,
         type: 'column',
-        marginBottom: 10,
+        marginBottom: 75,
         style: {
           fontFamily: 'Rubik'
         }
