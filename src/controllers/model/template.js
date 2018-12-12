@@ -61,6 +61,7 @@ const getPPTTemplateModel = () => ({
   authCheck: `${basePath}api/v1/users/me`,
   log: process.env.NODE_ENV !== 'prod' ? `${basePath}api/v1/open/log` : '',
   signup: `${basePath}api/v1/registration/signup`,
+  onboarding: `${basePath}api/v1/registration/signup-onboarding`,
   pollsList: `${basePath}api/v1/poll/list`,
   numPolls: `${basePath}api/v1/poll/total`,
   pageSettings: `${basePath}presentation/poll/page/settings`,

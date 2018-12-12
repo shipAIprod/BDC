@@ -15,6 +15,7 @@
     e.preventDefault();
     var email = $(this).find('[name=email]').val();
     var password = $(this).find('[name=password]').val();
+    auth.emailAuth('signin');
     auth.login(email, password, function (err, data) {
       if (err) {
         notice.new('Incorrect email/password', {
@@ -22,14 +23,14 @@
           timeout: true,
         });
       } else {
-        addIn.onLogin();
+        addIn.onLogin(data);
       }
     });
   });
 
   $('#signup').on('click', function (e) {
     e.preventDefault();
-    auth.emailSignUp();
+    auth.emailAuth('signup');
     console.log('emailSignUp', urls.signup);
     addIn.next(urls.signup);
   });

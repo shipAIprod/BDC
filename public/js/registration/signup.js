@@ -87,7 +87,7 @@ function onSignIn(userInfo) {
   if(reRouting) return;
   reRouting = true;
   var nextLink = '';
-  if(userInfo.phoneNumber) {
+  if(env === 'ppt' && userInfo.phoneNumber) {
     nextLink = urls.mainPage;
   } else {
     nextLink = basePath + 'api/v1/registration/signup-' + (selectedPlanId ? 'payment?planId=' + selectedPlanId : 'onboarding');

@@ -21,11 +21,13 @@ var AddIn = (function($, Office, storage, UiNotification, urls) {
     next(urls.authorizationPage);
   }
 
-  function onLogin() {
+  function onLogin(userInfo) {
     if(routing) return;
     routing = true;
     var pollId = storage.get('currentPollId', true); // TODO: What happens if a different user signs in? We still have the old data here
-    if(pollId) {
+    if(userInfo && !userInfo.phoneNumber) {
+      next(urls.onboarding);
+    } else if(pollId) {
       console.log('onLogin presentation', urls.presentation + '?id=' + pollId);
       next(urls.presentation + '?id=' + pollId);
     } else {

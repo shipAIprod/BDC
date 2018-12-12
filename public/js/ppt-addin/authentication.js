@@ -65,8 +65,8 @@ var Authentication = function ($, storage, urlParam) {
     storage.set('origin', origin);
   }
 
-  function emailSignUp() {
-    setAuthorizationParameters('self', 'signup', 'ppt');
+  function emailAuth(type) {
+    setAuthorizationParameters('self', type, 'ppt');
   }
 
   function emailSignIn(userInfo) {
@@ -229,7 +229,7 @@ var Authentication = function ($, storage, urlParam) {
     _cacheClear: _cacheClear, // TODO: Testing only, remove
     facebookAuth: facebookAuth,
     googleAuth: googleAuth,
-    emailSignUp: emailSignUp,
+    emailAuth: emailAuth,
     emailSignIn: emailSignIn,
     sendPasswordResetEmail: sendPasswordResetEmail
   };
