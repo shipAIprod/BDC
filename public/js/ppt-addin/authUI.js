@@ -23,7 +23,7 @@
           timeout: true,
         });
       } else {
-        addIn.onLogin(data);
+        addIn.onLogin(data.user);
       }
     });
   });
