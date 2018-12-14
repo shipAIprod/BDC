@@ -109,3 +109,8 @@ input::-ms-clear, input::-ms-reveal {
 .confirmation__cta .btn {
   min-width: 120px;
 }
+
+.list-questions-single .question .question__content {
+  word-wrap: break-word;
+  word-break: break-all;
+}
