@@ -25,7 +25,7 @@ var PollUI = (function($, linkOptions, links, PollS, uiNotification, TokenM, req
       $('.presentation-side-buttons .btn-poll-new').attr('href', links.createPoll);
       // TODO: Remove, testing
       setTimeout(function() {
-        console.log('Show the footer!');
+        console.log('Show the footer!', $('.presentation__ctrlfooter.regular').length);
         $('.presentation__ctrlfooter.regular').show();
       }, 0);
       authenticationMethod = 'session';
