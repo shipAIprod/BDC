@@ -44,3 +44,7 @@ body {
   -webkit-box-shadow: none;
   box-shadow: none;
 }
+
+.logobox .logobox-logo {
+  background-color: #eee;
+}
