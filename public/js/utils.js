@@ -117,11 +117,15 @@ var BrowserStorage = (function() {
 
   function get(key, instanceOnly) {
     instanceOnly = instanceOnly || false;
+
+    if(instanceOnly) {
+      return getFromInstanceStore(key);
+    }
     var data = store.get(key);
     if(data === null) {
       data = getFromInstanceStore(key);
-      data && !instanceOnly && set(key, data);
     }
+    data && set(key, data);
     return data;
   }
 
