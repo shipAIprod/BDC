@@ -1,3 +1,8 @@
+
+body {
+  background-color: #fff;
+}
+
 .template {
   display: none;
 }
@@ -8,10 +13,6 @@
 
 .user-logo {
   height: 30px;
-}
-
-.pluginui {
-  overflow: scroll !important;
 }
 
 .poll-active {
