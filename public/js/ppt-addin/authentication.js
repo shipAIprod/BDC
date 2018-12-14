@@ -155,7 +155,6 @@ var Authentication = function ($, storage, urlParam) {
 
   function checkForGlobalSignout() {
     setInterval(function() {
-      console.log('checkForGlobalSignout', storage.get('signOut'));
       if(storage.get('signOut')) {
         logout();
       }

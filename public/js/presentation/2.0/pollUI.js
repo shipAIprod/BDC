@@ -13,6 +13,7 @@ var PollUI = (function($, linkOptions, links, PollS, uiNotification, TokenM, req
       callback: onPollUpdate
     }]);
     var tokens = TokenM.get();
+    console.log('PollUI Footer', tokens);
     if(tokens.link) {
       $('.presentation-side-buttons .btn-poll-controls').hide();
       $('.presentation-side-buttons .second-distancer').hide();
