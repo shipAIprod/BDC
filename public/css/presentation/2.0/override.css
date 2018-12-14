@@ -110,7 +110,7 @@ input::-ms-clear, input::-ms-reveal {
   min-width: 120px;
 }
 
-.list-questions-single .question .question__content {
+.question .question__content {
   word-wrap: break-word;
   word-break: break-all;
 }
