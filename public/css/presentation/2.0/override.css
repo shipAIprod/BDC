@@ -25,9 +25,9 @@
   overflow-y: auto;
 }
 
-.presentation__ctrlfooter {
+/*.presentation__ctrlfooter {
   display: none;
-}
+}*/
 
 .fullscreen .btn-fullscreen .icon-expand:before, .fullscreen .btn-showfullscreen .icon-expand:before {
   content: "\e925";

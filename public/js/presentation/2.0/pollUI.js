@@ -23,11 +23,7 @@ var PollUI = (function($, linkOptions, links, PollS, uiNotification, TokenM, req
     } else if(tokens.session.length) {
       $('.presentation-side-buttons .btn-poll-edit').attr('href', links.editPoll + PollS.id());
       $('.presentation-side-buttons .btn-poll-new').attr('href', links.createPoll);
-      // TODO: Remove, testing
-      setTimeout(function() {
-        console.log('Show the footer!', $('.presentation__ctrlfooter.regular').length);
-        $('.presentation__ctrlfooter.regular').show();
-      }, 0);
+      $('.presentation__ctrlfooter.regular').show();
       authenticationMethod = 'session';
     } else {
       uiNotification.new('Failed to load page, please log in');
