@@ -14,16 +14,20 @@ var PollUI = (function($, linkOptions, links, PollS, uiNotification, TokenM, req
     }]);
     var tokens = TokenM.get();
     console.log('PollUI Footer', tokens);
-    if(tokens.link) {
+    if(tokens.link.length) {
       $('.presentation-side-buttons .btn-poll-controls').hide();
       $('.presentation-side-buttons .second-distancer').hide();
       $('.presentation__ctrlfooter.embed').show();
       $('body').addClass('presentationmode--embed');
       authenticationMethod = 'link';
-    } else if(tokens.session) {
+    } else if(tokens.session.length) {
       $('.presentation-side-buttons .btn-poll-edit').attr('href', links.editPoll + PollS.id());
       $('.presentation-side-buttons .btn-poll-new').attr('href', links.createPoll);
-      $('.presentation__ctrlfooter.regular').show();
+      // TODO: Remove, testing
+      setTimeout(function() {
+        console.log('Show the footer!');
+        $('.presentation__ctrlfooter.regular').show();
+      }, 0);
       authenticationMethod = 'session';
     } else {
       uiNotification.new('Failed to load page, please log in');
