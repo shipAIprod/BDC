@@ -10149,7 +10149,7 @@ i {
   }
 }
 
-@media screen and (max-width: 850px) {
+@media screen and (max-width: 900px) {
   .presentation__web {
     text-align: center;
     height: 50px;
