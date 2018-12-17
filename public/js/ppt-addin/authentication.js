@@ -207,14 +207,8 @@ var Authentication = function ($, storage, urlParam) {
       checkForSocialErrors();
       try {
         var isAuthDialog = OfficeHelpers.Authenticator.isAuthDialog();
-        if (isAuthDialog) {
-          setTimeout(function() {
-            window.close();
-          }, 2000);
-          return;
-        }
       } catch(e) {
-        window.close();
+        console.log('Error when trying to close auth dialog', e);
       }
 
       setupSocialAuth();

@@ -60,7 +60,7 @@ router.get('/:provider/callback',
       socialAuthLink: `${basePath}api/v1/auth/social`,
       user: JSON.stringify(user),
     });
-    res.render('registration/callback-template', templateModel);
+    res.render('registration/social-auth-callback-template', templateModel);
   },
 );
 
