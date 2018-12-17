@@ -105,7 +105,7 @@ module.exports = {
       GOOGLE_CLIENT_ID: '156211527401-fv05qccg8dm74b5c7n8eudol633ft4a9.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'cJtzXfrwbCoKxW7YXaii2PCR',
       GOOGLE_CALLBACK_URL: 'https://poll.excitem.com/s/api/v1/auth/google/callback',
-      RELEASE_DATE: '111618',
+      RELEASE_DATE: '121618',
     },
     instances: 1,
     exec_mode: "cluster"
