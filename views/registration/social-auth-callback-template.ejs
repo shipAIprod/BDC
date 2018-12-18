@@ -33,7 +33,7 @@
             BrowserStorage.set('token', data.token);
             BrowserStorage.remove('signOut');
           }
-          if(data.url) {
+          if(data.url && !windowId) {
             window.location.href = data.url;
           }
         },
