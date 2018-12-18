@@ -29,12 +29,14 @@
         type: 'GET',
         data: JSON.parse(user),
         success: function(data) {
-          if(data.token) {
-            BrowserStorage.set('token', data.token);
+          if(data) {
             BrowserStorage.remove('signOut');
-          }
-          if(data.url && !windowId) {
-            window.location.href = data.url;
+            if(data.token) {
+              BrowserStorage.set('token', data.token);
+            }
+            if(data.url) {
+              window.location.href = data.url;
+            }
           }
         },
         error: function(err, errorMessage) {

@@ -9,20 +9,20 @@ const createStore = (req, res) => {
   });
 };
 
-const setToken = (req, res) => {
-  const { id, token } = req.body;
+const setMessage = (req, res) => {
+  const { id, message } = req.body;
   if(typeof id !== 'string' ||
       id.length !== 36 ||
-     typeof token !== 'string' ||
-      token.length > 255) {
+     typeof message !== 'string' ||
+      message.length > 255) {
     return res.status(404).end();
   }
-  controller.setToken((err) =>
+  controller.setMessage({ id, message }, (err) =>
     res.status(err ? 404 : 200).end()
   );
 };
 
-const getToken = (req, res) => {
+const getMessage = (req, res) => {
   const { id, secret } = req.query;
   if(typeof id !== 'string' ||
       id.length !== 36 ||
@@ -30,13 +30,13 @@ const getToken = (req, res) => {
       secret.length !== 96) {
     return res.status(404).end();
   }
-  controller.getToken({ id, secret }, (err, token) =>
-    err ? res.status(404).end() : res.json({ token })
+  controller.getMessage({ id, secret }, (err, message) =>
+    err ? res.status(404).end() : res.json({ message })
   );
 };
 
 export default {
   create: createStore,
-  setToken,
-  getToken
+  setMessage,
+  getMessage
 };

@@ -37,34 +37,41 @@ const create = (cb) => {
   });
 };
 
-// Save the token for this id
-const setToken = ({ id, token }, cb) => {
+// Save the message for this id (token || error string)
+const setMessage = ({ id, message, isError }, cb) => {
   cache.get(id, (err, data) => {
     if (err || !data) {
       return cb(true);
     }
-    cache.setex(`${id}_token`, fiveMinutes, token);
+    const content = {
+      [isError ? 'error' : 'token']: message
+    };
+    cache.setex(`${id}_message`, fiveMinutes, JSON.stringify(content));
     cb(null);
   });
 };
 
-// Retrieve the token given an id & secret pair
-const getToken = ({ id, secret }, cb) => {
+// Retrieve the message given an id & secret pair
+const getMessage = ({ id, secret }, cb) => {
   cache.get(id, (err, data) => {
     if (err || !data || hashGen.sha256().update(secret).digest('hex') !== data) {
       return cb(true);
     }
-    cache.get(`${id}_token`, (err, data) => {
+    cache.get(`${id}_message`, (err, data) => {
       if (err || !data) {
         return cb(true);
       }
-      cb(null, data);
+      try {
+        cb(null, JSON.parse(data));
+      } catch(e) {
+        cb(null, {});
+      }
     });
   });
 };
 
 export default {
   create,
-  setToken,
-  getToken
+  setMessage,
+  getMessage
 };
