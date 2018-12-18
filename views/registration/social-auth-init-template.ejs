@@ -11,13 +11,24 @@
   <script src="static/js/utils.js<%- versionSuffix %>"></script>
   <script>
     $(document).ready(function($) {
+      var basePath = '<%- basePath %>';
+      var url = '<%- socialAuthLink %>';
+      var provider = '<%- provider %>';
       var windowId = getParameterByName('wId');
-      var oAuthURL = getParameterByName('oAuth');
+      var newUser = +getParameterByName('nU');
+
       if(windowId) {
         BrowserStorage.set('windowId', windowId, true);
       }
-      window.location.href = oAuthURL;
+      setAuthorizationParameters(provider, newUser ? 'signup' : 'signin', 'ppt');
+      window.location.href = url;
     });
+
+    function setAuthorizationParameters(provider, type, origin) {
+      storage.set('provider', provider);
+      storage.set('type', type);
+      storage.set('origin', origin);
+    }
   </script>
 </body>
 

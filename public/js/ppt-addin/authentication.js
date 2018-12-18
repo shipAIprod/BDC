@@ -5,6 +5,8 @@ var Authentication = function ($, storage, urlParam) {
   var loggingOut = false;
   var isAuthPage = false;
   var officeReady = false;
+  var PPTId = null;
+  var PPTSecret = null;
   var callbacks = {
     onLogin: null,
     onLogout: null
@@ -75,24 +77,16 @@ var Authentication = function ($, storage, urlParam) {
 
   function facebookAuth(newUser) {
     newUser = newUser || false;
+    var newUserParam = newUser ? 1 : 0;
     setAuthorizationParameters('facebook', newUser ? 'signup' : 'signin', 'ppt');
-    if(officeReady) {
-      officeAuthHelper
-      .authenticate('ExciteM_Facebook', true)
-      .then(function (token) {})
-      .catch(function(err) {});
-    }
+    window.open(urls.authFacebookInit + '?wId=' + PPTId + '&nU=' + newUserParam);
   }
 
   function googleAuth(newUser) {
     newUser = newUser || false;
+    var newUserParam = newUser ? 1 : 0;
     setAuthorizationParameters('google', newUser ? 'signup' : 'signin', 'ppt');
-    if(officeReady) {
-      officeAuthHelper
-      .authenticate('ExciteM_Google', true)
-      .then(function (token) {})
-      .catch(function(err) {});
-    }
+    window.open(urls.authGoogleInit + '?wId=' + PPTId + '&nU=' + newUserParam);
   }
 
   function logout() {
@@ -139,12 +133,28 @@ var Authentication = function ($, storage, urlParam) {
     });
   }
 
-  function reRoute() {
+  function awaitSocialAuth() {
+    $.ajax({
+      method: 'GET',
+      url: urls.socialToken,
+      data: {
+        id: PPTId,
+        secret: PPTSecret
+      },
+      success: function (data) {
+        storage.set('token', data.token);
+        attemptLogin();
+      },
+      error: function (err, message) {
+        setTimeout(awaitSocialAuth, 2500);
+      },
+    });
+  }
+
+  function attemptLogin() {
     checkAuthorization(function(err, data) {
       if(err) {
-        return setTimeout(function() {
-          reRoute();
-        }, 3000);
+        return;
       }
       setUserParams(data);
       if(typeof callbacks.onLogin === 'function') {
@@ -161,25 +171,26 @@ var Authentication = function ($, storage, urlParam) {
     }, 3000);
   }
 
-  function setupSocialAuth() {
-    officeAuthHelper = new OfficeHelpers.Authenticator();
-    officeAuthHelper.endpoints.add('ExciteM_Facebook', {
-      baseUrl: urls.authBase,
-      authorizeUrl: urls.authFacebook,
-      redirectUrl: urls.authFacebookCb,
-    });
-    officeAuthHelper.endpoints.add('ExciteM_Google', {
-      baseUrl: urls.authBase,
-      authorizeUrl: urls.authGoogle,
-      redirectUrl: urls.authGoogleCb,
-    });
-  }
-
   function checkForSocialErrors() {
     var socialAuthError = urlParam('error');
     if(socialAuthError && +socialAuthError !== 0) {
       storage.set('socialAuthError', socialAuthError);
     }
+  }
+
+  function createAuthId() {
+    $.ajax({
+      method: 'POST',
+      url: urls.socialToken,
+      success: function (response) {
+        console.log('createAuthId', response);
+        PPTId = response.id;
+        PPTSecret = response.secret;
+      },
+      error: function (err, message) {
+        console.log('Failed to create auth id', err);
+      },
+    });
   }
 
   function initialize (options) {
@@ -196,23 +207,13 @@ var Authentication = function ($, storage, urlParam) {
       officeReady = options.officeReady;
     }
 
+    createAuthId();
     if(!isAuthPage) {
       listenFor401();
       checkForGlobalSignout();
     } else {
-      reRoute();
+      awaitSocialAuth();
     }
-
-    Office.onReady(function(info) {
-      checkForSocialErrors();
-      try {
-        var isAuthDialog = OfficeHelpers.Authenticator.isAuthDialog();
-      } catch(e) {
-        console.log('Error when trying to close auth dialog', e);
-      }
-
-      setupSocialAuth();
-    });
   }
 
   return {
