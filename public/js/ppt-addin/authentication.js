@@ -7,6 +7,7 @@ var Authentication = function ($, storage, urlParam) {
   var officeReady = false;
   var PPTId = null;
   var PPTSecret = null;
+  var authWindow = null;
   var callbacks = {
     onLogin: null,
     onLogout: null
@@ -79,14 +80,14 @@ var Authentication = function ($, storage, urlParam) {
     newUser = newUser || false;
     var newUserParam = newUser ? 1 : 0;
     setAuthorizationParameters('facebook', newUser ? 'signup' : 'signin', 'ppt');
-    window.open(urls.authFacebookInit + '?wId=' + PPTId + '&nU=' + newUserParam);
+    authWindow = window.open(urls.authFacebookInit + '?wId=' + PPTId + '&nU=' + newUserParam);
   }
 
   function googleAuth(newUser) {
     newUser = newUser || false;
     var newUserParam = newUser ? 1 : 0;
     setAuthorizationParameters('google', newUser ? 'signup' : 'signin', 'ppt');
-    window.open(urls.authGoogleInit + '?wId=' + PPTId + '&nU=' + newUserParam);
+    authWindow = window.open(urls.authGoogleInit + '?wId=' + PPTId + '&nU=' + newUserParam);
   }
 
   function logout() {
@@ -143,6 +144,7 @@ var Authentication = function ($, storage, urlParam) {
       },
       success: function (data) {
         storage.set('token', data.token);
+        authWindow && authWindow.close();
         attemptLogin();
       },
       error: function (err, message) {
