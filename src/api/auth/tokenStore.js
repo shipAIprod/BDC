@@ -31,7 +31,7 @@ const getMessage = (req, res) => {
     return res.status(404).end();
   }
   controller.getMessage({ id, secret }, (err, message) =>
-    err ? res.status(404).end() : res.json({ message })
+    err ? res.status(404).end() : res.json(message)
   );
 };
 
