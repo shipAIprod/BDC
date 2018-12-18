@@ -25,9 +25,9 @@
     });
 
     function setAuthorizationParameters(provider, type, origin) {
-      storage.set('provider', provider);
-      storage.set('type', type);
-      storage.set('origin', origin);
+      BrowserStorage.set('provider', provider);
+      BrowserStorage.set('type', type);
+      BrowserStorage.set('origin', origin);
     }
   </script>
 </body>
