@@ -8,6 +8,7 @@ import Group from '../../models/group';
 import EndpointSetting from '../../models/endpoint_setting';
 import Plan from '../../models/plan';
 import userPhoneNumber from '../../controllers/user/phoneNumber';
+import tokenStore from '../../controllers/auth/tokenStore';
 
 const basePath = process.env.SERVER_ORIGIN;
 
@@ -52,13 +53,21 @@ export function logout(req, res) {
   res.json({ status: "success" });
 }
 
+// The browser is acting as a proxy, so save the token for the actual requester
+const saveToken = ({ id, token }, cb) => {
+  if(!id) {
+    return cb(null);
+  }
+  tokenStore.setToken({ id, token }, (err) => cb(err));
+};
+
 export const addSocialProfileToBody = async (req, res, next) => {
   const response = {
     token: null,
     url: basePath,
   };
   if (Object.keys(req.query).length) {
-    const { email, id, provider, name, type, origin } = req.query;
+    const { email, id, provider, name, type, origin, windowId } = req.query;
 
     const user = await User.findOne({
       where: {
@@ -85,7 +94,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
       if (user && user.socialId === id) {
         response.token = createJwtToken({ id: user.id });
         response.url += (!origin || origin === 'web') ? `/poll/list` : `${process.env.API_ROOT}api/v1/ppt/main?error=0`
-        return res.json(response);
+        return saveToken({ id: windowId, token: response.token }, (err) => res.json(response));
       }
 
       errorMessage = 'Unable to login, if you do not have an account, please sign up.';
@@ -108,7 +117,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
 
 export const socialCallback = async (req, res, next) => {
   const token = createJwtToken({ id: req.body.userId });
-  const { planId, origin } = req.query;
+  const { planId, origin, windowId } = req.query;
   const response = {
     token,
     url: basePath,
@@ -124,5 +133,5 @@ export const socialCallback = async (req, res, next) => {
     response.url += `${process.env.API_ROOT}api/v1/ppt/main?error=0`;
   }
 
-  return res.json(response);
+  saveToken({ id: windowId, token: response.token }, (err) => res.json(response));
 };

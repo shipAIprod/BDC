@@ -60,6 +60,7 @@ export default function(app) {
         {url: /\/response\/insert\/limits/ig, methods: ['GET']},
         {url: /\/migrate/ig, methods: ['GET']},
         {url: /\/feedback\/open/ig, methods: ['GET']},
+        {url: /\/auth\/social\/token/ig, methods: ['GET', 'PUT', 'POST']},
         {url: /\/on-air\/static/ig, methods: ['GET']},
         {url: /\/on-air\/dynamic/ig, methods: ['GET']},
         {url: /\/socket\.io/ig, methods: ['GET']},

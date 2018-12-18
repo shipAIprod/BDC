@@ -15,20 +15,24 @@
       var user = '<%- user %>';
       var type = BrowserStorage.get('type');
       var planId = BrowserStorage.get('planId');
+      var windowId = BrowserStorage.get('windowId', true);
       var origin = BrowserStorage.get('origin') || 'web';
       var url = '<%- socialAuthLink %>?type=';
 
       url += type ? type : 'signin';
       url += planId ? '&planId=' + planId : '';
       url += '&origin=' + origin;
+      url += '&windowId=' + windowId;
 
       $.ajax({
         url: url,
         type: 'GET',
         data: JSON.parse(user),
         success: function(data) {
-          BrowserStorage.set('token', data.token);
-          window.location.href = data.url;
+          data.token && BrowserStorage.set('token', data.token);
+          if(data.url) {
+            window.location.href = data.url;
+          }
         },
         error: function(err, errorMessage) {
           $('body').append('<p>' + errorMessage + '</p>');
