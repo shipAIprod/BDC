@@ -53,18 +53,20 @@ export function logout(req, res) {
   res.json({ status: "success" });
 }
 
-// The browser is acting as a proxy, so save the token for the actual requester
-const saveToken = ({ id, token }, cb) => {
+const socialAuthResponse = ({ id, token, errorMessage }, cb) => {
   if(!id) {
-    return cb(null);
+    return cb(null, true);
   }
-  tokenStore.setToken({ id, token }, (err) => cb(err));
+  const message = token || errorMessage;
+  const isError = !token && errorMessage;
+  // The browser is acting as a proxy, so save the token for the actual requester
+  tokenStore.setMessage({ id, message, isError }, (err) => cb(err));
 };
 
 export const addSocialProfileToBody = async (req, res, next) => {
   const response = {
     token: null,
-    url: basePath,
+    url: basePath
   };
   if (Object.keys(req.query).length) {
     const { email, id, provider, name, type, origin, windowId } = req.query;
@@ -87,19 +89,19 @@ export const addSocialProfileToBody = async (req, res, next) => {
       }
 
       response.url +=  (!origin || origin === 'web') ? `/auth/login?error=${errorMessage}` : `${process.env.API_ROOT}api/v1/ppt/authorization?error=${errorMessage}`;
-      return res.json(response);
+      return socialAuthResponse({ id: windowId, token: response.token, errorMessage }, (err, sendResponse) => res.json(sendResponse ? response : {}));
     }
 
     if (type === 'signin') {
       if (user && user.socialId === id) {
         response.token = createJwtToken({ id: user.id });
         response.url += (!origin || origin === 'web') ? `/poll/list` : `${process.env.API_ROOT}api/v1/ppt/main?error=0`
-        return saveToken({ id: windowId, token: response.token }, (err) => res.json(response));
+        return socialAuthResponse({ id: windowId, token: response.token }, (err, sendResponse) => res.json(sendResponse ? response : {}));
       }
 
       errorMessage = 'Unable to login, if you do not have an account, please sign up.';
       response.url += (!origin || origin === 'web') ? `/auth/login?error=${errorMessage}` : `${process.env.API_ROOT}api/v1/ppt/authorization?error=${errorMessage}`;
-      return res.json(response);
+      return socialAuthResponse({ id: windowId, token: response.token, errorMessage }, (err, sendResponse) => res.json(sendResponse ? response : {}));
     }
 
     if (!user) {
@@ -133,5 +135,5 @@ export const socialCallback = async (req, res, next) => {
     response.url += `${process.env.API_ROOT}api/v1/ppt/main?error=0`;
   }
 
-  saveToken({ id: windowId, token: response.token }, (err) => res.json(response));
+  saveToken({ id: windowId, token: response.token }, (err, sendResponse) => res.json(sendResponse ? response : {}));
 };

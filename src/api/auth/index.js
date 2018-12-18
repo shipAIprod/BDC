@@ -79,7 +79,7 @@ router.get('/:provider/init', (req, res) => {
 });
 
 router.post('/social/token', tokenStore.create);
-//router.put('/social/token', tokenStore.setToken); // TODO, not needed, remove
-router.get('/social/token', tokenStore.getToken);
+//router.put('/social/token', tokenStore.setMessage); // TODO, not needed, remove
+router.get('/social/token', tokenStore.getMessage);
 
 module.exports = router;

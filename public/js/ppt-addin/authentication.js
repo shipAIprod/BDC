@@ -143,9 +143,13 @@ var Authentication = function ($, storage, urlParam) {
         secret: PPTSecret
       },
       success: function (data) {
-        storage.set('token', data.token);
+        if(data.token) {
+          storage.set('token', data.token);
+          attemptLogin();
+        } else if(data.error) {
+          reportSocialAuthError(data.error);
+        }
         authWindow && authWindow.close();
-        attemptLogin();
       },
       error: function (err, message) {
         setTimeout(awaitSocialAuth, 2500);
@@ -153,15 +157,21 @@ var Authentication = function ($, storage, urlParam) {
     });
   }
 
-  function attemptLogin() {
+  function attemptLogin(errCb) {
     checkAuthorization(function(err, data) {
       if(err) {
-        return;
+        return errCb && errCb(err);
       }
       setUserParams(data);
       if(typeof callbacks.onLogin === 'function') {
         callbacks.onLogin(data);
       }
+    });
+  }
+
+  function perpetualLogin() {
+    attemptLogin(function(err) {
+      setTimeout(perpetualLogin, 2500);
     });
   }
 
@@ -173,11 +183,8 @@ var Authentication = function ($, storage, urlParam) {
     }, 3000);
   }
 
-  function checkForSocialErrors() {
-    var socialAuthError = urlParam('error');
-    if(socialAuthError && +socialAuthError !== 0) {
-      storage.set('socialAuthError', socialAuthError);
-    }
+  function reportSocialAuthError(errorMessage) {
+    storage.set('socialAuthError', errorMessage);
   }
 
   function createAuthId() {
@@ -215,6 +222,7 @@ var Authentication = function ($, storage, urlParam) {
       checkForGlobalSignout();
     } else {
       awaitSocialAuth();
+      perpetualLogin();
     }
   }
 
