@@ -29,7 +29,10 @@
         type: 'GET',
         data: JSON.parse(user),
         success: function(data) {
-          data.token && BrowserStorage.set('token', data.token);
+          if(data.token) {
+            BrowserStorage.set('token', data.token);
+            BrowserStorage.remove('signOut');
+          }
           if(data.url) {
             window.location.href = data.url;
           }
