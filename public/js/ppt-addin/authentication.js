@@ -169,6 +169,12 @@ var Authentication = function ($, storage, urlParam) {
     });
   }
 
+  function perpetualLogin() {
+    attemptLogin(function(err) {
+      setTimeout(perpetualLogin, 2500);
+    });
+  }
+
   function checkForGlobalSignout() {
     setInterval(function() {
       if(storage.get('signOut')) {
@@ -216,9 +222,7 @@ var Authentication = function ($, storage, urlParam) {
       checkForGlobalSignout();
     } else {
       awaitSocialAuth();
-      attemptLogin(function(err) {
-        setTimeout(attemptLogin, 2500);
-      });
+      perpetualLogin();
     }
   }
 
