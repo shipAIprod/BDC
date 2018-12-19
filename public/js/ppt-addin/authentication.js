@@ -1,7 +1,6 @@
 var Authentication = function ($, storage, urlParam) {
 'use strict';
 
-  var officeAuthHelper = null;
   var loggingOut = false;
   var isAuthPage = false;
   var officeReady = false;
