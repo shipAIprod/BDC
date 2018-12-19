@@ -66,7 +66,7 @@ var AddIn = (function($, Office, storage, UiNotification, urls) {
   }
 
   function setupStore(info, cb) {
-    var storeAvailable = info.host && info.host === 'Powerpoint';
+    var storeAvailable = info.host && info.host === 'PowerPoint';
     console.log('setupStore', storeAvailable);
     if(!storeAvailable) return cb(false);
     getStore(function(store) {
