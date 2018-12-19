@@ -217,7 +217,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   }
 
   function onPollFeedback(data) {
-    console.log('onPollFeedback', data);
+    console.log('onPollFeedback', JSON.stringify(data));
     deactivateFallBackMode();
     if (data.response.delta) {
       parsePartialPollFeedbackInfo(data.response.set);
@@ -231,7 +231,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     var changeEvents = [];
     for (var i = 0; i < feedbackDelta.length; ++i) {
       if (feedbackDelta[i].newState) {
-        changeEvents = changeEvents.concat(feedbackDelta.splice(i, 1));
+        changeEvents = changeEvents.concat(feedbackDelta.splice(i--, 1));
       }
     }
     clearFeedbackDiffs();
