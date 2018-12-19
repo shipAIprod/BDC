@@ -28,7 +28,7 @@ const normalizePlanInfo = (plansInfo) =>
     return plan;
   });
 
-const filterPlanList = (planList) =>
+const filterOutSpecialPlans = (planList) =>
   planList.filter((plan) => ['Web Only', 'enterprise'].indexOf(plan.name) === -1);
 
 const getPlanByExternalId = async (externalId) =>
@@ -99,7 +99,7 @@ const getPlans = (successClb, errorClb) => {
   })
   .then(planList => {
     if (planList) {
-      successClb(filterPlanList(normalizePlanInfo(planList)));
+      successClb(filterOutSpecialPlans(normalizePlanInfo(planList)));
     } else {
       errorClb();
     }
@@ -147,7 +147,7 @@ const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, leng
   })])[0];
 
 const getPlansByCharacteristics = async ({ location, userStatus, length }) =>
-  filterPlanList(normalizePlanInfo(await Plan.findAll({
+  filterOutSpecialPlans(normalizePlanInfo(await Plan.findAll({
     where: {
       externalId: {
         $ne: null

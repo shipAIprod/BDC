@@ -64,6 +64,11 @@ const checkCoupon = (req, res) => {
   });
 };
 
+const updateLimitAndSendPlanChangedEmail = (user, plan, previousPlanLimit = 0) => {
+  resourceLimitController.updateLimit(plan.id, user.id, previousPlanLimit);
+  sendPlanChangeEmail('User changed plan', user, plan);
+};
+
 const changePlan = (req, res) => {
   const {
     paymentData,
