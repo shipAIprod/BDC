@@ -68,12 +68,14 @@ var QAConfig = function(SettingsController, Config, storage) {
   }
 
   function updateSettings() {
-    if (SettingsController.get('qaFeedbackType') === 'all') {
-      $('.btn-all').addClass('active');
-      $('.btn-currated').removeClass('active');
-    } else {
-      $('.btn-currated').addClass('active');
-      $('.btn-all').removeClass('active');
+    if(SettingsController.get('qaFeedbackType')) {
+      if (SettingsController.get('qaFeedbackType') === 'all') {
+        $('.btn-all').addClass('active');
+        $('.btn-currated').removeClass('active');
+      } else {
+        $('.btn-currated').addClass('active');
+        $('.btn-all').removeClass('active');
+      }
     }
 
     $('.qa-type a').removeClass('active');
