@@ -214,11 +214,11 @@ var Authentication = function ($, storage, urlParam) {
       officeReady = options.officeReady;
     }
 
-    createAuthId();
     if(!isAuthPage) {
       listenFor401();
       checkForGlobalSignout();
     } else {
+      createAuthId();
       awaitSocialAuth();
       perpetualLogin();
     }
