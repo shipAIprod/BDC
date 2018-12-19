@@ -191,7 +191,6 @@ var Authentication = function ($, storage, urlParam) {
       method: 'POST',
       url: urls.socialToken,
       success: function (response) {
-        console.log('createAuthId', response);
         PPTId = response.id;
         PPTSecret = response.secret;
       },
