@@ -50,13 +50,29 @@ var AddIn = (function($, Office, storage, UiNotification, urls) {
     }, 2000);
   }
 
-  function setupStore(info) {
-    var storeAvailable = info.platform && Office.context && Office.context.document;
-    console.log('setupStore', info.platform, Office.context.document);
-    if (storeAvailable) {
-      storage.newInstanceStore(Office.context.document.settings);
+  function getStore(cb, retries) {
+    retries = retries || 0;
+    if(!Office.context ||
+       !Office.context.document ||
+       !Office.context.document.settings) {
+      if(retries === 75) return cb(false);
+      setTimeout(function() {
+        getStore(cb, ++retries);
+      }, 100);
+    } else {
+      console.log('retries', retries);
+      cb(Office.context.document.settings);
     }
-    return storeAvailable;
+  }
+
+  function setupStore(info, cb) {
+    var storeAvailable = info.host && info.host === 'Powerpoint';
+    console.log('setupStore', storeAvailable);
+    if(!storeAvailable) return cb(false);
+    getStore(function(store) {
+      store && storage.newInstanceStore(store);
+      cb(typeof store === 'object');
+    });
   }
 
   function initialize(cb) {
@@ -64,7 +80,9 @@ var AddIn = (function($, Office, storage, UiNotification, urls) {
     Office.onReady(function(info) {
       $(document).ready(function () {
         console.log('Office Env:', info);
-        cb(setupStore(info));
+        setupStore(info, function(ready) {
+          cb(ready);
+        });
         listenForAlerts();
       });
     });
