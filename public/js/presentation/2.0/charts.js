@@ -94,6 +94,7 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
     if(SettingsS.get('chartType') &&
        chartTypes[SettingsS.get('chartType')]) {
       activeChart = chartTypes[SettingsS.get('chartType')];
+      updateChartButtonUI();
     }
     if(SettingsS.get('showInstructions')) {
       showInstructions(true);
@@ -202,6 +203,11 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
     adjustChartHeight(options.length);
   }
 
+  function updateChartButtonUI() {
+    $('.' + activeChart.buttonClass).closest('.btn-group').find('.btn').removeClass('active');
+    $('.' + activeChart.buttonClass).addClass('active');
+  }
+
   function removeColorTab() {
     $('.chart-theme-tab').removeClass('active');
     $('.chart-type-tab').addClass('active');
@@ -216,8 +222,7 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
     $('.' + chartTypes.instructions.buttonClass).prop('checked', false).checkbox('update');
     $('.chart-theme-tab').show();
     $('.list-colordots').show();
-    $('.' + activeChart.buttonClass).closest('.btn-group').find('.btn').removeClass('active');
-    $('.' + activeChart.buttonClass).addClass('active');
+    updateChartButtonUI();
 
     switch(activeChart.type) {
       case 'bar':
