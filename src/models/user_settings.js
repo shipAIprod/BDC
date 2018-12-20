@@ -10,6 +10,9 @@ let UserSettings = database.define('user_settings', {
   stripeCustomerId: {
     type: Sequelize.STRING,
   },
+  stripeSubscriptionId: {
+    type: Sequelize.STRING
+  },
   phoneSID: {
     type: Sequelize.STRING,
   },
