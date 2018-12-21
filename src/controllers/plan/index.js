@@ -146,13 +146,13 @@ const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, leng
     ]
   })])[0];
 
-const getPlansByCharacteristics = async ({ location, userStatus, length }) =>
+const getPlansByCharacteristics = async ({ location, userStatus, length, isRecurring }) =>
   filterOutSpecialPlans(normalizePlanInfo(await Plan.findAll({
-    where: {
+    where: isRecurring ? {
       externalId: {
         $ne: null
       }
-    },
+    } : {},
     include: [
       {
         model: PlanLimit,
