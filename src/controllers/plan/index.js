@@ -18,12 +18,14 @@ const normalizePlanInfo = (plansInfo) =>
         name: plan.plan_tier.name,
         location: plan.plan_location.name,
         user_status: plan.plan_user_status.name,
-        length: plan.plan_length.name
+        length: plan.plan_length.name,
+        responses: plan.plan_limits.length > 0 ? plan.plan_limits[0].value : 0
       });
       delete plan.plan_tier;
       delete plan.plan_location;
       delete plan.plan_user_status;
       delete plan.plan_length;
+      delete plan.plan_limits;
     }
     return plan;
   });
