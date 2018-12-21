@@ -1,10 +1,10 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import Plan from './plan';
+import PlanTier from './plan_tier';
 import Feature from './feature';
 
 let PlanFeature = database.define('plan_feature', {
-  planId: {
+  tierId: {
     type: Sequelize.INTEGER,
     allowNull: false,
   },
@@ -18,7 +18,7 @@ let PlanFeature = database.define('plan_feature', {
   }
 });
 
-Plan.hasMany(PlanFeature, {foreignKey: 'planId'});
+PlanTier.hasMany(PlanFeature, {foreignKey: 'tierId'});
 PlanFeature.belongsTo(Feature, {foreignKey: 'featureId'});
 
 export default PlanFeature;

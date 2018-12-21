@@ -113,12 +113,12 @@ function initPlansData (plans) {
       $item.removeClass('hide');
       $item.removeClass('sample-plan');
 
-      if (plan.plan_features && plan.plan_features.length) {
+      if (plan.features && plan.features.length) {
         var $li;
-        for (var i = 0; i < plan.plan_features.length; i++) {
+        for (var i = 0; i < plan.features.length; i++) {
           $li = $('<li>');
-          $li.text(plan.plan_features[i].feature.displayName);
-          $li.addClass(plan.plan_features[i].isEnabled ? 'list-planfeats__in' : 'list-planfeats__out');
+          $li.text(plan.features[i].displayName);
+          $li.addClass(plan.features[i].isEnabled ? 'list-planfeats__in' : 'list-planfeats__out');
           $item.find('.list-planfeats').append($li);
         }
       }
@@ -152,12 +152,12 @@ function initSelectedPlan (selectedPlan) {
     if (selectedPlan.price === 0) {
       $('#doPayment').text('Continue');
     }
-    if (selectedPlan.plan_features && selectedPlan.plan_features.length) {
+    if (selectedPlan.features && selectedPlan.features.length) {
       var $li;
-      for (var i = 0; i < selectedPlan.plan_features.length; i++) {
+      for (var i = 0; i < selectedPlan.features.length; i++) {
         $li = $('<li>');
-        $li.text(selectedPlan.plan_features[i].feature.displayName);
-        $li.addClass(selectedPlan.plan_features[i].isEnabled ? 'list-planfeats__in' : 'list-planfeats__out');
+        $li.text(selectedPlan.features[i].displayName);
+        $li.addClass(selectedPlan.features[i].isEnabled ? 'list-planfeats__in' : 'list-planfeats__out');
         $('.selected-plan .list-planfeats').append($li);
       }
     }
