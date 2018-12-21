@@ -21,6 +21,14 @@ const normalizePlanInfo = (plansInfo) =>
         length: plan.plan_length.name,
         responses: plan.plan_limits.length > 0 ? plan.plan_limits[0].value : 0
       });
+      plan.features = [];
+      for(const i in plan.plan_tier.plan_features) {
+        const featureInfo = plan.plan_tier.plan_features[i];
+        plan.features.push({
+          displayName: featureInfo.feature.displayName,
+          isEnabled: featureInfo.isEnabled
+        });
+      }
       delete plan.plan_tier;
       delete plan.plan_location;
       delete plan.plan_user_status;
@@ -42,11 +50,14 @@ const getPlanByExternalId = async (externalId) =>
       {
         model: PlanLimit,
         include: Limit
-      }, {
-        model: PlanFeature,
-        include: Feature
       },
-      PlanTier,
+      {
+        model: PlanTier,
+        include: [{
+          model: PlanFeature,
+          include: Feature
+        }]
+      },
       PlanLocation,
       PlanUserStatus,
       PlanLength
@@ -63,10 +74,12 @@ const getPlanById = (planId, successClb, errorClb) => {
         model: PlanLimit,
         include: Limit
       }, {
-        model: PlanFeature,
-        include: Feature
+        model: PlanTier,
+        include: [{
+          model: PlanFeature,
+          include: Feature
+        }]
       },
-      PlanTier,
       PlanLocation,
       PlanUserStatus,
       PlanLength
@@ -89,8 +102,13 @@ const getPlans = (successClb, errorClb) => {
   Plan.findAll({
     include: [
       { model: PlanLimit, include: Limit },
-      { model: PlanFeature, include: Feature },
-      PlanTier,
+      {
+        model: PlanTier,
+        include: [{
+          model: PlanFeature,
+          include: Feature
+        }]
+      },
       PlanLocation,
       PlanUserStatus,
       PlanLength
@@ -117,15 +135,16 @@ const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, leng
       {
         model: PlanLimit,
         include: Limit
-      }, {
-        model: PlanFeature,
-        include: Feature
       },
       {
         model: PlanTier,
         where: {
           id: tierId
-        }
+        },
+        include: [{
+          model: PlanFeature,
+          include: Feature
+        }]
       },
       {
         model: PlanLocation,
@@ -161,10 +180,12 @@ const getPlansByCharacteristics = async ({ location, userStatus, length, isRecur
         include: Limit
       },
       {
-        model: PlanFeature,
-        include: Feature
+        model: PlanTier,
+        include: [{
+          model: PlanFeature,
+          include: Feature
+        }]
       },
-      PlanTier,
       {
         model: PlanLocation,
         where: {
