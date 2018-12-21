@@ -104,7 +104,7 @@ function initPlansData (plans) {
       $item.find('.plan-name').text(plan.name);
 
 
-      $item.find('.plan-response-amount').text(plan.plan_limits[0].value);
+      $item.find('.plan-response-amount').text(plan.responses);
       if (plan.price === null) {
         $item.find('.amount').text('Contact Us');
       } else {
@@ -148,7 +148,7 @@ function initSelectedPlan (selectedPlan) {
     } else {
       $('#selected-plan-price').text(selectedPlan.price);
     }
-    $('.selected-plan .list-planfeats__val').text(selectedPlan.plan_limits[0].value);
+    $('.selected-plan .list-planfeats__val').text(selectedPlan.responses);
     if (selectedPlan.price === 0) {
       $('#doPayment').text('Continue');
     }
