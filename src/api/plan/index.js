@@ -14,7 +14,7 @@ router.get('/all', async (req, res) => {
      !location ||
      !userStatus ||
      isNaN(+isRecurring)) {
-    return res.status(404).end();
+    return res.json([]);
   }
   res.json(await PlanController.getPlansByCharacteristics({
     length,

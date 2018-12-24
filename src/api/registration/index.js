@@ -26,7 +26,5 @@ router.put('/changePhoneNumber', controller.changePhoneNumber, controller.update
 router.put('/changeEventDate', controller.changeEventDate);
 router.put('/change-account-email', userController.changeAccountEmail);
 router.get('/signup-email', templateRenderer.renderEmailForm);
-// router.post('/plans', controller.getPlans);
-// router.delete('/', controller.logout);
 
 module.exports = router;
