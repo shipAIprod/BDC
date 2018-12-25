@@ -39,7 +39,7 @@ const normalizePlanInfo = (plansInfo) =>
   });
 
 const filterOutSpecialPlans = (planList) =>
-  planList.filter((plan) => ['Web Only', 'enterprise'].indexOf(plan.name) === -1);
+  planList.filter((plan) => ['Web Only', 'enterprise', 'noPlan'].indexOf(plan.name) === -1);
 
 const getPlanByExternalId = async (externalId) =>
   normalizePlanInfo([await Plan.findOne({
