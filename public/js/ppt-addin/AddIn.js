@@ -80,6 +80,10 @@ var AddIn = (function($, Office, storage, UiNotification, urls) {
     Office.onReady(function(info) {
       $(document).ready(function () {
         console.log('Office Env:', info);
+        UiNotification.new('Test: ' + JSON.stringify(info), {
+          type: 'warning',
+          timeout: 'long',
+        });
         setupStore(info, function(ready) {
           cb(ready);
         });
