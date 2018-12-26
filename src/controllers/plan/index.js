@@ -26,7 +26,8 @@ const normalizePlanInfo = (plansInfo) =>
         const featureInfo = plan.plan_tier.plan_features[i];
         plan.features.push({
           displayName: featureInfo.feature.displayName,
-          isEnabled: featureInfo.isEnabled
+          isEnabled: featureInfo.isEnabled,
+          extra: featureInfo.feature.extra
         });
       }
       delete plan.plan_tier;

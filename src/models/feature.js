@@ -8,6 +8,9 @@ let Feature = database.define('feature', {
     },
     displayName: {
       type: Sequelize.STRING,
+    },
+    extra: {
+      type: Sequelize.BOOLEAN
     }
   }, {
   timestamps: false,
