@@ -4,6 +4,7 @@ import database from '../../lib/database.js';
 import Plan from '../../models/plan';
 import User from '../../models/user';
 import UserSettings from '../../models/user_settings';
+import userSettings from '../../controllers/user/settings';
 import UserTour from '../../models/user_tour';
 import endpointSetting from '../../models/endpoint_setting';
 import View from '../../models/view';
@@ -64,9 +65,12 @@ const checkCoupon = (req, res) => {
   });
 };
 
-const updateLimitAndSendPlanChangedEmail = (user, plan, previousPlanLimit = 0) => {
-  resourceLimitController.updateLimit(plan.id, user.id, previousPlanLimit);
-  sendPlanChangeEmail('User changed plan', user, plan);
+const updateLimitAndSendPlanChangedEmail = async (user, plan, previousPlanLimit = 0) => {
+  Subscription.cancel(user.plan.stripeSubscriptionId, (err) => {
+    resourceLimitController.updateLimit(plan.id, user.id, previousPlanLimit);
+    await userSettings.updateActivatingDate(user.id);
+    sendPlanChangeEmail('User changed plan', user, plan);
+  });
 };
 
 const changePlan = (req, res) => {
@@ -82,7 +86,7 @@ const changePlan = (req, res) => {
     planId: currentPlanId
   } = user;
 
-  PlanController.getPlanById(planId, (plan) => {
+  PlanController.getPlanById(planId, async (plan) => {
     const currentPlanPrice = user.plan.price;
 
     if (plan.price === 0) {
@@ -378,30 +382,6 @@ const checkAccountName = (req, res) => {
     });
 };
 
-// TODO: Remove, highly insecure
-const changeEventDate = async (req, res) => {
-  if (!req.user.id || !req.body.date) {
-    return res.status(400).json({ error: 'missing parameters' });
-  }
-  const activatingDate = new Date(+req.body.date);
-  const result = await updateActivatingDate(req.user.id, activatingDate);
-  if(result) {
-    res.send({});
-  } else {
-    console.log('error when changing activating date', result);
-    res.status(400).json({ error: 'error when changing activating date' });
-  }
-};
-
-const updateActivatingDate = async (userId, activatingDate = new Date()) =>
-  await UserSettings.update({
-    activatingDate: activatingDate.toISOString()
-  }, {
-    where: {
-      userId
-    }
-  });
-
 const extendAccountExpiryToYear = async (userId) =>
   await UserSettings.update({
     activatingDate: Sequelize.fn('DATE_ADD', Sequelize.col('activatingDate'), 'INTERVAL 11 MONTH')
@@ -548,6 +528,5 @@ export default {
   updateUser,
   updateUserCardInfo,
   checkAccountName,
-  changeEventDate,
   giveInitialPlan,
 };

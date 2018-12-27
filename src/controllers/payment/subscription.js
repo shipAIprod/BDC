@@ -57,6 +57,9 @@ const create = ({customer, user, plan, coupon}, cb) => {
 
 // TODO: Need to integrate with new frontend
 const cancel = (subscriptionId, cb) => {
+  if(!subscriptionId) {
+    return cb(null);
+  }
   stripe.subscriptions.del(subscriptionId, async (err, confirmation) => {
     err && console.log('Stripe failed delete subscription:', err);
     await clearSubscriptionId(subscriptionId);

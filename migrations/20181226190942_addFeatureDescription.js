@@ -13,7 +13,7 @@ module.exports = {
         Promise.all([
             {
               name: 'unlimitedQs',
-              description: 'No limit to the number of questions you create. The only limit applies is how many votes or responses we collect'
+              description: 'No limit to the number of questions you create. The only limit is how many responses your account collects'
             },
             {
               name: 'smsVote',
@@ -25,11 +25,11 @@ module.exports = {
             },
             {
               name: 'PPTIntegration',
-              description: 'Add polls to your PowerPoint slides by generating a special link'
+              description: 'Add polls to your PowerPoint slides'
             },
             {
               name: 'allQsTypes',
-              description: 'All available formats will be available'
+              description: 'Multiple choice, open ended, and word cloud'
             },
             {
               name: 'qa',
