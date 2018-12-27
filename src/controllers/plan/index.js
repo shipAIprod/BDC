@@ -25,7 +25,9 @@ const normalizePlanInfo = (plansInfo) =>
       for(const i in plan.plan_tier.plan_features) {
         const featureInfo = plan.plan_tier.plan_features[i];
         plan.features.push({
+          name: featureInfo.feature.name,
           displayName: featureInfo.feature.displayName,
+          description: featureInfo.feature.description,
           isEnabled: featureInfo.isEnabled,
           extra: featureInfo.feature.extra
         });

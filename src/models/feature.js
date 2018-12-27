@@ -7,10 +7,13 @@ let Feature = database.define('feature', {
       allowNull: false,
     },
     displayName: {
-      type: Sequelize.STRING,
+      type: Sequelize.STRING
     },
     extra: {
       type: Sequelize.BOOLEAN
+    },
+    description: {
+      type: Sequelize.STRING
     }
   }, {
   timestamps: false,
