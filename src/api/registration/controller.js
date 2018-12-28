@@ -65,8 +65,8 @@ const checkCoupon = (req, res) => {
   });
 };
 
-const updateLimitAndSendPlanChangedEmail = async (user, plan, previousPlanLimit = 0) => {
-  Subscription.cancel(user.plan.stripeSubscriptionId, (err) => {
+const updateLimitAndSendPlanChangedEmail = (user, plan, previousPlanLimit = 0) => {
+  Subscription.cancel(user.plan.stripeSubscriptionId, async (err) => {
     resourceLimitController.updateLimit(plan.id, user.id, previousPlanLimit);
     await userSettings.updateActivatingDate(user.id);
     sendPlanChangeEmail('User changed plan', user, plan);
