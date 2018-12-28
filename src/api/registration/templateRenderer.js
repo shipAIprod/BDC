@@ -23,6 +23,7 @@ let renderPlansPage = (req, res) => {
 };
 
 let renderPaymentPage = (req, res) => {
+  // TODO: Generalize this, should request plans separately, not here
   PlanController.getPlans(plans => {
     if (plans) {
       res.render('registration/signup-payment', getTemplateModel({

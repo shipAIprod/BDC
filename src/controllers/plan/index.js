@@ -25,8 +25,11 @@ const normalizePlanInfo = (plansInfo) =>
       for(const i in plan.plan_tier.plan_features) {
         const featureInfo = plan.plan_tier.plan_features[i];
         plan.features.push({
+          name: featureInfo.feature.name,
           displayName: featureInfo.feature.displayName,
-          isEnabled: featureInfo.isEnabled
+          description: featureInfo.feature.description,
+          isEnabled: featureInfo.isEnabled,
+          extra: featureInfo.feature.extra
         });
       }
       delete plan.plan_tier;
@@ -39,7 +42,7 @@ const normalizePlanInfo = (plansInfo) =>
   });
 
 const filterOutSpecialPlans = (planList) =>
-  planList.filter((plan) => ['Web Only', 'enterprise'].indexOf(plan.name) === -1);
+  planList.filter((plan) => ['Web Only', 'enterprise', 'noPlan'].indexOf(plan.name) === -1);
 
 const getPlanByExternalId = async (externalId) =>
   normalizePlanInfo([await Plan.findOne({

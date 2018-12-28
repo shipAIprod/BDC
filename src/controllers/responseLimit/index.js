@@ -54,9 +54,10 @@ let updateLimit = (planId, userId, previousPlanLimit = 0) => {
         Key: {
           userId
         },
-        UpdateExpression: "set planLimit = :l, notification = :notificationObj",
+        UpdateExpression: "set planLimit = :pL, responseCount = :rC, notification = :notificationObj",
         ExpressionAttributeValues: {
-          ":l": planLimit.value + previousPlanLimit,
+          ":pL": planLimit.value + previousPlanLimit,
+          ":rC": 0,
           ":notificationObj": {}
         },
         ReturnValues: "ALL_NEW"

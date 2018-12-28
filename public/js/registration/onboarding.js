@@ -200,26 +200,6 @@ $('#save-selected-number').on('click', function(e) {
   });
 });
 
-$('#select-start-date').on('click', function() {
-  var selectedDate = $('#select-date-input').val();
-  if (selectedDate) {
-    var date = new Date(selectedDate);
-    $.ajax({
-      url: basePath + 'api/v1/registration/changeEventDate',
-      type: 'PUT',
-      data: {
-        date: date.getTime(),
-      },
-      headers: {
-        'Authorization': 'Bearer ' + token
-      },
-      success: function(data) {
-        //
-      }
-    });
-  }
-});
-
 $(".form-int").on("countrychange", function(e, countryData) {
   if(['US', 'CA'].indexOf(countryData.iso2.toUpperCase()) === -1) {
     $('.change-number-cta').text("please enter a pattern of digits");
