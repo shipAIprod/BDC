@@ -127,8 +127,8 @@ export const socialCallback = async (req, res, next) => {
 
   if (req.body.email.includes('_blank@swift.com')) {
     response.url += `${process.env.API_ROOT}api/v1/registration/signup-email?${planId ? `&plandId=${planId}` : ''}`;
-  //} else if (planId) {
-  //  response.url += `${process.env.API_ROOT}api/v1/registration/signup-payment?planId=${planId}`;
+  } else if (planId) {
+    response.url += `/billing?planId=${planId}`;
   } else if (!origin || origin === 'web') {
     response.url += '/poll/list';
   } else {
