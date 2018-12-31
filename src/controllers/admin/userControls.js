@@ -37,6 +37,7 @@ export const findUserByEmail = (email, callback) => {
       Plan,
       Group,
       EndpointSetting,
+      UserSettings
     ],
   })
     .then((user) => {

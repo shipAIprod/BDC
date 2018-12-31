@@ -48,6 +48,7 @@ export function userInfo(userId, cb, slim = true) {
       Plan,
       Group,
       EndpointSetting,
+      UserSettings
     ],
   })
     .then((user) => {
