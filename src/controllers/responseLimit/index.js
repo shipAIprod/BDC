@@ -43,34 +43,32 @@ let insertInitialPlanResponseLimit = (req, res, next) => {
   });
 };
 
-let updateLimit = (planId, userId, previousPlanLimit = 0) => {
-  if (!planId) {
-    planId = 1;
+const updateLimit = (plan, userId) => {
+  const params = {
+    TableName: 'user-info',
+    Key: {
+      userId
+    },
+    UpdateExpression: "set notification = :notificationObj, ",
+    ExpressionAttributeValues: {
+      ":pL": planLimit.value,
+      ":notificationObj": {}
+    },
+    ReturnValues: "ALL_NEW"
+  };
+
+  if(plan.recurring) {
+    params.UpdateExpression += "planLimit = :pL, responseCount = :rC";
+    params.ExpressionAttributeValues[":rC"] = 0;
+  } else {
+    params.UpdateExpression += "planLimit = planLimit + :pL";
   }
-  getPlanLimit(planId, (planLimit) => {
-    if (planLimit) {
-      let params = {
-        TableName: 'user-info',
-        Key: {
-          userId
-        },
-        UpdateExpression: "set planLimit = :pL, responseCount = :rC, notification = :notificationObj",
-        ExpressionAttributeValues: {
-          ":pL": planLimit.value + previousPlanLimit,
-          ":rC": 0,
-          ":notificationObj": {}
-        },
-        ReturnValues: "ALL_NEW"
-      };
-      connection.update(params, (err, data) => {
-        if (err) {
-          console.error("Unable to update item. Error JSON:", JSON.stringify(err, null, 2));
-        } else {
-          console.log("UpdateItem succeeded:", JSON.stringify(data, null, 2));
-        }
-      });
+
+  connection.update(params, (err, data) => {
+    if (err) {
+      console.error("Unable to update item. Error JSON:", JSON.stringify(err, null, 2));
     } else {
-      console.log('error getting PlanLimit');
+      console.log("UpdateItem succeeded:", JSON.stringify(data, null, 2));
     }
   });
 };

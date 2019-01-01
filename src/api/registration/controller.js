@@ -65,9 +65,12 @@ const checkCoupon = (req, res) => {
   });
 };
 
-const updateLimitAndSendPlanChangedEmail = (user, plan, previousPlanLimit = 0) => {
+const updateLimitAndSendPlanChangedEmail = (user, plan, isRecurring = true) => {
   Subscription.cancel(user.plan.stripeSubscriptionId, async (err) => {
-    resourceLimitController.updateLimit(plan.id, user.id, previousPlanLimit);
+    if(plan.id > 2 && plan.id !== 8) {
+      await updatePollTextReplies(user.id);
+    }
+    resourceLimitController.updateLimit(plan, user.id);
     await userSettings.updateActivatingDate(user.id);
     sendPlanChangeEmail('User changed plan', user, plan);
   });
@@ -87,8 +90,7 @@ const changePlan = (req, res) => {
   } = user;
 
   PlanController.getPlanById(planId, async (plan) => {
-    const currentPlanPrice = user.plan.price;
-
+    plan.recurring = recurring;
     if (plan.price === 0) {
       return switchToFreePlan(user, plan, (err) => {
         if(err) {
@@ -99,8 +101,7 @@ const changePlan = (req, res) => {
       });
     }
 
-    const amount = plan.price - currentPlanPrice;
-    Customer.getOrCreateCustomerId(userId, planId, amount, user.email, paymentData, (customerId) => {
+    Customer.getOrCreateCustomerId(userId, planId, plan.price, user.email, paymentData, (customerId) => {
       if (!customerId) {
         return res.status(400).json({ error: 'User plan was not changed' });
       }
@@ -128,7 +129,7 @@ const changePlan = (req, res) => {
         oneTimeCharge(
           user,
           plan.id,
-          amount,
+          plan.price,
           customerId,
           coupon,
           onStripeOpComplete
@@ -166,16 +167,8 @@ const onPlanUpgrade = (user, plan, cb) => {
         return cb('Failed to extend account expiry');
       }
     }
-    if (user.planId === 1 || user.planId === 8) {
-      resourceLimitController.getPlanInfo(user.id, (planInfo) => {
-        let previousPlanLimit = planInfo.planLimit;
-        updateLimitAndSendPlanChangedEmail(user, plan, previousPlanLimit);
-        cb(null);
-      });
-    } else {
-      updateLimitAndSendPlanChangedEmail(user, plan);
-      cb(null);
-    }
+    updateLimitAndSendPlanChangedEmail(user, plan);
+    cb(null);
   }, () => {
     cb('User plan was not changed');
   });
@@ -454,14 +447,6 @@ const setInitialTours = (req, res, next) => {
     console.log('Failed to create user tours', err);
     res.status(500).end();
   });
-};
-
-const onPlanChange = async (user, plan, previousPlanLimit = 0) => {
-  if(plan.id >  2 && plan.id !== 8) {
-    await updatePollTextReplies(user.id);
-  }
-  resourceLimitController.updateLimit(plan.id, user.id, previousPlanLimit);
-  sendPlanChangeEmail('User changed plan', user, plan);
 };
 
 const updatePollTextReplies = async (userId) => {
