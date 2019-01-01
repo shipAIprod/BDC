@@ -20,6 +20,7 @@ router.get('/plan', controller.getPlan);
 router.get('/plans', controller.getPlans);
 router.get('/check-coupon', controller.checkCoupon);
 router.put('/changePlan', controller.changePlan);
+router.put('/unsubscribePlan', controller.unsubscribePlan);
 router.put('/updateCardInfo', controller.updateUserCardInfo);
 router.get('/available-phone-numbers', controller.getPhoneNumbers);
 router.put('/changePhoneNumber', controller.changePhoneNumber, controller.updateUser);

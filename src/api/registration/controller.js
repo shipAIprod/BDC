@@ -66,13 +66,19 @@ const checkCoupon = (req, res) => {
 };
 
 const updateLimitAndSendPlanChangedEmail = (user, plan, isRecurring = true) => {
-  Subscription.cancel(user.plan.stripeSubscriptionId, async (err) => {
+  Subscription.cancel(user.user_setting.stripeSubscriptionId, async (err) => {
     if(plan.id > 2 && plan.id !== 8) {
       await updatePollTextReplies(user.id);
     }
     resourceLimitController.updateLimit(plan, user.id);
     await userSettings.updateActivatingDate(user.id);
     sendPlanChangeEmail('User changed plan', user, plan);
+  });
+};
+
+const unsubscribePlan = (req, res) => {
+  Subscription.cancel(req.user.user_setting.stripeSubscriptionId, (err) => {
+    res.status(err ? 400 : 200).end();
   });
 };
 
@@ -501,6 +507,7 @@ export default {
   getPlans,
   getPlan,
   changePlan,
+  unsubscribePlan,
   getPhoneNumbers,
   checkCoupon,
   changePhoneNumber,
