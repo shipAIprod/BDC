@@ -7,6 +7,7 @@ import hashGen from 'hash.js';
 import Group from '../../models/group';
 import EndpointSetting from '../../models/endpoint_setting';
 import Plan from '../../models/plan';
+import UserSettings from '../../models/user_settings';
 import userPhoneNumber from '../../controllers/user/phoneNumber';
 import tokenStore from '../../controllers/auth/tokenStore';
 
@@ -36,7 +37,7 @@ export function login(req, res, next) {
         where: {
           email: req.body.email
         },
-        include: [Plan, EndpointSetting, Group]
+        include: [Plan, EndpointSetting, Group, UserSettings]
       }).then(user => {
         return returnResponse(err, user);
       }).catch(err => {
@@ -127,8 +128,8 @@ export const socialCallback = async (req, res, next) => {
 
   if (req.body.email.includes('_blank@swift.com')) {
     response.url += `${process.env.API_ROOT}api/v1/registration/signup-email?${planId ? `&plandId=${planId}` : ''}`;
-  //} else if (planId) {
-  //  response.url += `${process.env.API_ROOT}api/v1/registration/signup-payment?planId=${planId}`;
+  } else if (planId) {
+    response.url += `/billing?planId=${planId}`;
   } else if (!origin || origin === 'web') {
     response.url += '/poll/list';
   } else {

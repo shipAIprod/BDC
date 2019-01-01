@@ -15,7 +15,8 @@ const handle = async (event) => {
   const userInfo = await getUserFromSubscriptionId(event.data.object.subscription);
   if(!userInfo) return;
   resourceLimitController.getPlanInfo(userInfo.userId, async (plan) => {
-    resourceLimitController.updateLimit(plan.id, userInfo.userId);
+    plan.recurring = true;
+    resourceLimitController.updateLimit(plan, userInfo.userId);
     await userSettings.updateActivatingDate(userInfo.userId);
   });
 };
