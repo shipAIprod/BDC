@@ -9,6 +9,8 @@ function initSignUpPage(officeReady) {
   selectedPlanId = getQueryParam('planId');
   if(officeReady) {
     env = 'ppt';
+  } else {
+    perpetualLogin();
   }
   $('input[name="accountName"]').focus();
   $('#create-user-form').submit(function(event) {
@@ -87,8 +89,12 @@ function onSignIn(userInfo) {
   if(reRouting) return;
   reRouting = true;
   var nextLink = '';
-  if(env === 'ppt' && userInfo.phoneNumber) {
-    nextLink = urls.mainPage;
+  if(userInfo.phoneNumber) {
+    if(env === 'ppt') {
+      nextLink = urls.mainPage;
+    } else {
+      nextLink = urls.pollsList;
+    }
   } else {
     nextLink = basePath + 'api/v1/registration/signup-' + (selectedPlanId ? 'payment?planId=' + selectedPlanId : 'onboarding');
   }
@@ -99,6 +105,39 @@ function onSignIn(userInfo) {
     window.location.href = nextLink;
   }
 
+}
+
+function checkAuthorization(cb) {
+  var token = BrowserStorage.get('token');
+  $.ajax({
+    url: urls.authCheck,
+    type: 'GET',
+    contentType: 'application/json',
+    headers: {
+      "Authorization": 'bearer ' + token
+    },
+    success: function(response) {
+      cb(null, response);
+    },
+    error: function(err) {
+      cb(err);
+    }
+  });
+}
+
+function attemptLogin(errCb) {
+  checkAuthorization(function(err, data) {
+    if(err) {
+      return errCb && errCb(err);
+    }
+    onSignIn();
+  });
+}
+
+function perpetualLogin() {
+  attemptLogin(function(err) {
+    setTimeout(perpetualLogin, 2500);
+  });
 }
 
 function setAuthorizationParameters(provider, type, origin) {

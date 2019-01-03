@@ -8,7 +8,7 @@ module.exports = {
     name: 'ballot-app',
     script: 'src/index.js',
     watch: true,
-    ignore_watch: ["node_modules", ".git", "spec", "EB"],
+    ignore_watch: ["node_modules", ".git", "spec", "EB", "public"],
     watch_options: {
       followSymLinks: true
     },
