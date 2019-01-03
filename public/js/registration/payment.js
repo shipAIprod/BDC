@@ -7,6 +7,22 @@ var percentOff = 0;
 var amountOff = 0;
 var selectedPlan;
 var currentPage;
+var env = '';
+var links = {
+  localhost: {
+    signup: 'http://localhost:9000/api/v1/registration/signup',
+    pricing: 'http://localhost:3000/pricing.html'
+  },
+  pollqa: {
+    signup: 'https://pollqa.excitem.com/s/api/v1/registration/signup',
+    pricing: 'https://swiftqa.excitem.com/pricing.html'
+  },
+  poll: {
+    signup: 'https://poll.excitem.com/s/api/v1/registration/signup',
+    pricing: 'https://swift.excitem.com/pricing.html'
+  }
+};
+var $samplePlan = $('.sample-plan');
 
 function getUrlParameter(sParam) {
   var sPageURL = decodeURIComponent(window.location.search.substring(1)),
@@ -46,9 +62,24 @@ function initPayment () {
     userEmail = user.email;
   });
 
+  for(var host in links) {
+    if(window.location.hostname.indexOf(host) !== -1) {
+      env = host;
+      break;
+    }
+  }
+
   initPlansData(allPlans);
   definePaymentHandler();
   initPaymentButton();
+  initListeners();
+}
+
+function initListeners() {
+  $('.btn-changeplan').click(function(e) {
+    e.preventDefault();
+    window.location.href = links[env].pricing;
+  });
 }
 
 function getFinalAmount (amount) {
@@ -84,48 +115,8 @@ function initPaymentButton () {
 
 function initPlansData (plans) {
   if (plans && plans.length && plans instanceof Array) {
-    var $samplePlan = $('.sample-plan'),
-      $item,
-      $parent = $('.plans-parent');
-    $parent.html('');
-    var planCount = 0;
-    plans.forEach(function(plan) {
-      if (plan.name === 'Free'  && currentPage === 'upgrade') return;
-      if (plan.name === 'Conference Plus') return;
-      if (selectedPlanId && plan.id == selectedPlanId) {
-        selectedPlan = plan;
-      } else if (!selectedPlanId && plan.price === 0) {
-        selectedPlan = plan;
-      }
+    processPlansList(plans);
 
-      $item = $samplePlan.clone();
-      $item.addClass('plan-id-' + plan.id);
-      $item.find('.select-plan').attr('data-plan-id', plan.id);
-      $item.find('.plan-name').text(plan.name);
-
-
-      $item.find('.plan-response-amount').text(plan.responses);
-      if (plan.price === null) {
-        $item.find('.amount').text('Contact Us');
-      } else {
-        $item.find('.plan-price').text(plan.price);
-      }
-      $item.removeClass('hide');
-      $item.removeClass('sample-plan');
-
-      if (plan.features && plan.features.length) {
-        var $li;
-        for (var i = 0; i < plan.features.length; i++) {
-          $li = $('<li>');
-          $li.text(plan.features[i].displayName);
-          $li.addClass(plan.features[i].isEnabled ? 'list-planfeats__in' : 'list-planfeats__out');
-          $item.find('.list-planfeats').append($li);
-        }
-      }
-      planCount++;
-      $item.appendTo($parent);
-    });
-    $('#planCount').text(planCount);
     $('.select-plan').click(function (event) {
       const planId = event.target.dataset.planId;
       if (currentPage === 'upgrade') {
@@ -137,6 +128,54 @@ function initPlansData (plans) {
     selectedPlanId = selectedPlan.id;
     initSelectedPlan(selectedPlan);
   }
+}
+
+function processPlansList(plans) {
+  var $item,
+      $parent = $('.plans-parent'),
+      planCount = 0;
+  $parent.html('');
+
+  plans.forEach(function(plan) {
+    if (plan.name === 'Free' && currentPage === 'upgrade') return;
+    if (plan.name === 'Conference Plus') return;
+    if (selectedPlanId && plan.id == selectedPlanId) {
+      selectedPlan = plan;
+    } else if (!selectedPlanId && plan.price === 0) {
+      selectedPlan = plan;
+    }
+
+    //$item = getPlanItem(plan);
+    //$item.appendTo($parent);
+    planCount++;
+  });
+  $('#planCount').text(planCount);
+}
+
+function getPlanItem(plan) {
+  var $item = $samplePlan.clone();
+  $item.addClass('plan-id-' + plan.id);
+  $item.find('.select-plan').attr('data-plan-id', plan.id);
+  $item.find('.plan-name').text(plan.name);
+  $item.find('.plan-response-amount').text(plan.responses);
+  if (plan.price === null) {
+    $item.find('.amount').text('Contact Us');
+  } else {
+    $item.find('.plan-price').text(plan.price);
+  }
+  $item.removeClass('hide sample-plan');
+
+  if (plan.features && plan.features.length) {
+    var $li;
+    for (var i = 0; i < plan.features.length; i++) {
+      if(plan.features[i].extra) continue;
+      $li = $('<li>');
+      $li.text(plan.features[i].displayName);
+      $li.addClass(plan.features[i].isEnabled ? 'list-planfeats__in' : 'list-planfeats__out');
+      $item.find('.list-planfeats').append($li);
+    }
+  }
+  return $item;
 }
 
 function initSelectedPlan (selectedPlan) {
@@ -155,6 +194,7 @@ function initSelectedPlan (selectedPlan) {
     if (selectedPlan.features && selectedPlan.features.length) {
       var $li;
       for (var i = 0; i < selectedPlan.features.length; i++) {
+        if(selectedPlan.features[i].extra) continue;
         $li = $('<li>');
         $li.text(selectedPlan.features[i].displayName);
         $li.addClass(selectedPlan.features[i].isEnabled ? 'list-planfeats__in' : 'list-planfeats__out');
