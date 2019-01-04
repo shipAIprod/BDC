@@ -36,7 +36,7 @@ const processActiveStripePlan = async ({ planName, planLength, externalId, price
       planId: plan.id,
       externalId,
       price,
-      recurringPrice,
+      recurringPrice: recurringPrice * responses,
       responses
     });
   } else {
@@ -45,7 +45,7 @@ const processActiveStripePlan = async ({ planName, planLength, externalId, price
       characteristics, {
       externalId,
       price,
-      recurringPrice,
+      recurringPrice: recurringPrice * responses,
       responses
     }));
   }
