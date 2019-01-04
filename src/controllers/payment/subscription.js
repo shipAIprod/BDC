@@ -33,7 +33,7 @@ const create = ({customer, user, plan, coupon}, cb) => {
       items: [
         {
           plan: plan.externalId,
-          quantity: plan.plan_limits[0].value
+          quantity: plan.responses
         }
       ]
     };
