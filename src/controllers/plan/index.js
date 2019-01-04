@@ -17,7 +17,7 @@ const normalizePlanInfo = (plansInfo) =>
       Object.assign(plan, {
         name: plan.plan_tier.name,
         location: plan.plan_location.name,
-        user_status: plan.plan_user_status.name,
+        userStatus: plan.plan_user_status.name,
         length: plan.plan_length.name,
         responses: plan.plan_limits.length > 0 ? plan.plan_limits[0].value : 0
       });
