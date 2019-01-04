@@ -51,7 +51,7 @@ const updateLimit = (plan, userId) => {
     },
     UpdateExpression: "set notification = :notificationObj, ",
     ExpressionAttributeValues: {
-      ":pL": planLimit.value,
+      ":pL": plan.responses,
       ":notificationObj": {}
     },
     ReturnValues: "ALL_NEW"
