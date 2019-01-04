@@ -43,7 +43,10 @@ const getPhoneNumbersByAreaCode = (areaCode, countryCode, clb) => {
   });
 };
 
-const buyPhoneNumber = (phoneNumber, email, clb, errClb) => {
+const buyPhoneNumber = ({phoneNumber, email, isTest}, clb, errClb) => {
+  if(isTest) {
+    return clb(null);
+  }
   client.incomingPhoneNumbers.create({
     friendlyName: `Ballot - ${email}`,
     smsUrl: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveSMS`,
