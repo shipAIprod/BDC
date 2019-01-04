@@ -130,7 +130,7 @@ function attemptLogin(errCb) {
     if(err) {
       return errCb && errCb(err);
     }
-    onSignIn();
+    onSignIn(data);
   });
 }
 
