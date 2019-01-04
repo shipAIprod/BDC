@@ -244,14 +244,11 @@ const unlinkPlan = async (externalId) =>
     }
   });
 
-const updatePlanResponses = async ({ planId, responses }) =>
-  await PlanLimit.update({
+const upsertPlanResponses = async ({ planId, responses }) =>
+  await PlanLimit.upsert({
+    planId,
+    limitId: planResponseLimitId,
     value: responses
-  }, {
-    where: {
-      planId,
-      limitId: planResponseLimitId
-    }
   });
 
 const updatePlan = ({ planId, externalId, price, recurringPrice, responses }) => {
@@ -270,7 +267,7 @@ const updatePlan = ({ planId, externalId, price, recurringPrice, responses }) =>
       id: planId
     }
   }));
-  responses && updates.push(updatePlanResponses({ planId, responses }));
+  responses && updates.push(upsertPlanResponses({ planId, responses }));
   return Promise.all(updates);
 };
 
