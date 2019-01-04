@@ -383,7 +383,7 @@ const checkAccountName = (req, res) => {
 
 const extendAccountExpiryToYear = async (userId) =>
   await UserSettings.update({
-    activatingDate: Sequelize.fn('DATE_ADD', Sequelize.col('activatingDate'), 'INTERVAL 11 MONTH')
+    activatingDate: Sequelize.fn('DATE_ADD', Sequelize.col('activatingDate'), Sequelize.literal('INTERVAL 11 MONTH'))
   }, {
     where: {
       userId
