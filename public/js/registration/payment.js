@@ -7,6 +7,7 @@ var percentOff = 0;
 var amountOff = 0;
 var selectedPlan;
 var currentPage;
+var recurring = 0;
 var env = '';
 var links = {
   localhost: {
@@ -41,6 +42,14 @@ function getUrlParameter(sParam) {
 
 function initPayment () {
   selectedPlanId = getUrlParameter('planId');
+  if(selectedPlanId) {
+    selectedPlanId = selectedPlanId.split('r');
+    if(selectedPlanId.length === 2) {
+      recurring = 1;
+    }
+    selectedPlanId = selectedPlanId[0];
+  }
+
   token = BrowserStorage.get('token');
   if (!token) {
     token = getUrlParameter('token');
@@ -210,6 +219,7 @@ function updateUserData (paymentData) {
     paymentData: paymentData,
     planId: selectedPlanId,
     coupon: selectedCoupon,
+    recurring: recurring
   };
   $.ajax({
     url: basePath + 'api/v1/registration/changePlan',
