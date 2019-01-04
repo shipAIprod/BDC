@@ -244,12 +244,16 @@ const unlinkPlan = async (externalId) =>
     }
   });
 
-const upsertPlanResponses = async ({ planId, responses }) =>
-  await PlanLimit.upsert({
-    planId,
-    limitId: planResponseLimitId,
+const updatePlanResponses = async ({ planId, responses }) =>
+  await PlanLimit.update({
     value: responses
-  });
+  }, {
+    where: {
+      planId,
+      limitId: planResponseLimitId
+    }
+  })
+  .then(async (status) => !status[0] && await createPlanLimit({ planId, responses }));
 
 const updatePlan = ({ planId, externalId, price, recurringPrice, responses }) => {
   const params = {
@@ -267,7 +271,7 @@ const updatePlan = ({ planId, externalId, price, recurringPrice, responses }) =>
       id: planId
     }
   }));
-  responses && updates.push(upsertPlanResponses({ planId, responses }));
+  responses && updates.push(updatePlanResponses({ planId, responses }));
   return Promise.all(updates);
 };
 
@@ -281,3 +285,4 @@ export default {
   unlinkPlan,
   updatePlan
 };
+
