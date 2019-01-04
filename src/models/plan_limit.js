@@ -6,15 +6,15 @@ import Limit from './limit';
 let PlanLimit = database.define('plan_limit', {
   planId: {
     type: Sequelize.INTEGER,
-    allowNull: false,
+    allowNull: false
   },
   limitId: {
     type: Sequelize.INTEGER,
-    allowNull: false,
+    allowNull: false
   },
   value: {
     type: Sequelize.INTEGER,
-    allowNull: false,
+    allowNull: false
   }
 });
 
