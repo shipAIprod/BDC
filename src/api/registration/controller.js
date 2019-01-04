@@ -216,8 +216,13 @@ const changePhoneNumber = (req, res, next) => {
     ) {
     return res.status(400).end();
   }
+  const isTest = req.body.test;
   const user = req.user;
-  twilioController.buyPhoneNumber(req.body.phoneNumber, user.email, (phoneSID) => {
+  twilioController.buyPhoneNumber({
+    phoneNumber: req.body.phoneNumber,
+    email: user.email,
+    isTest
+  }, (phoneSID) => {
     req.body.countryCode = req.body.countryCode.toUpperCase();
     req.body.phoneNumber = req.body.phoneNumber.replace(`+${getCountryCallingCode(req.body.countryCode)}`, '');
     UserSettings.update({

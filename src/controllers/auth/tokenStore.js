@@ -1,19 +1,13 @@
 import Redis from 'redis';
 import crypto from 'crypto';
 import hashGen from 'hash.js';
+import utils from '../../helpers/utils';
 
 const cache = Redis.createClient({
   host: process.env.CACHE_URL || '127.0.0.1',
   port: process.env.CACHE_PORT || 6379
 });
 const fiveMinutes = 60 * 5;
-
-const uuidv4 = () =>
-  'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    var r = Math.random() * 16 | 0,
-      v = c == 'x' ? r : (r & 0x3 | 0x8);
-    return v.toString(16);
-  });
 
 const pseudoRandomString = (cb) => {
   crypto.randomBytes(48, function(err, buffer) {
@@ -28,7 +22,7 @@ const pseudoRandomString = (cb) => {
 // Generate id & secret pair
 const create = (cb) => {
   pseudoRandomString((secret) => {
-    const id = uuidv4();
+    const id = utils.uuidv4();
     cache.setex(id, fiveMinutes, hashGen.sha256().update(secret).digest('hex'));
     cb({
       id,
