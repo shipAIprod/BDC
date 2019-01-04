@@ -93,7 +93,7 @@ function onSignIn(userInfo) {
     if(env === 'ppt') {
       nextLink = urls.mainPage;
     } else {
-      nextLink = urls.pollsList;
+      nextLink = urls.pollList;
     }
   } else {
     nextLink = basePath + 'api/v1/registration/signup-' + (selectedPlanId ? 'payment?planId=' + selectedPlanId : 'onboarding');

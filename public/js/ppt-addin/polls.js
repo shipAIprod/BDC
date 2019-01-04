@@ -129,7 +129,7 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
 
   function getPolls(cb) {
     request.get({
-      url: urls.pollsList + '?page=' + currentPage + '&limit=4'
+      url: urls.pollListData + '?page=' + currentPage + '&limit=4'
     }, cb);
   }
 
