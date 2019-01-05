@@ -203,6 +203,8 @@ function initSelectedPlan (selectedPlan) {
     } else {
       if(recurring === 1) {
         $('.plan-length').text('/month');
+      } else if (selectedPlan.price === 0) {
+        $('.plan-length').text('30 days');
       } else {
         $('.plan-length').text('one time, 30 days');
       }

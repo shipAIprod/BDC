@@ -10,7 +10,9 @@ const getTimeToExpiry = async (userId) => {
     raw: true
   });
 
-  return expirationTime - (Date.now() - (new Date(activatingDate)).getTime());
+  const timeToExpiryInMilliseconds = expirationTime + (new Date(activatingDate)).getTime() - Date.now();
+
+  return timeToExpiryInMilliseconds > 0 ? timeToExpiryInMilliseconds : 0;
 };
 
 export default {
