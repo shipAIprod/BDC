@@ -38,7 +38,10 @@ const create = ({customer, user, plan, coupon}, cb) => {
       ]
     };
     if([1, 8].indexOf(user.planId) === -1) {
-      params.trial_end = await userPlan.getTimeToExpiry(user.id);
+      const timeLeftInPlan = await userPlan.getTimeToExpiry(user.id);
+      if(timeLeftInPlan > 0) {
+        params.trial_end = timeLeftInPlan;
+      }
     }
     if(couponData) {
       params.items[0].coupon = coupon;
