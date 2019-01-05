@@ -60,6 +60,10 @@ function initPayment () {
     BrowserStorage.set('token', token);
   }
 
+  if(recurring === 1) {
+    $('.no-monthly').hide();
+  }
+
   const urlArray = window.location.href.split('upgrade');
   if (urlArray.length > 1) {
     currentPage = 'upgrade';
@@ -189,8 +193,21 @@ function getPlanItem(plan) {
 
 function initSelectedPlan (selectedPlan) {
   if (selectedPlan && selectedPlan.name) {
-    // selectedPlanId = selectedPlan.id;
     $('#plan-name').text(selectedPlan.name);
+    if(selectedPlan.length === 'year') {
+      if(recurring === 1) {
+        $('.plan-length').text('/month, billed annually');
+      } else {
+        $('.plan-length').text('one time, 12 months');
+      }
+    } else {
+      if(recurring === 1) {
+        $('.plan-length').text('/month');
+      } else {
+        $('.plan-length').text('one time, 30 days');
+      }
+    }
+
     if (selectedPlan.price === null) {
       $('.selected-plan .amount').text('Contact Us');
     } else {

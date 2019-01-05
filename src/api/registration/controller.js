@@ -1,4 +1,3 @@
-import Sequelize from 'sequelize';
 import { parseNumber, getCountryCallingCode } from 'libphonenumber-js';
 import database from '../../lib/database.js';
 import Plan from '../../models/plan';
@@ -70,8 +69,10 @@ const updateLimitAndSendPlanChangedEmail = (user, plan, isRecurring = true) => {
     if(plan.id > 2 && plan.id !== 8) {
       await updatePollTextReplies(user.id);
     }
-    resourceLimitController.updateLimit(plan, user.id);
-    await userSettings.updateActivatingDate(user.id);
+    if(!plan.recurring) {
+      resourceLimitController.updateLimit(plan, user.id);
+      await userSettings.updateActivatingDate(user.id, plan.length);
+    }
     sendPlanChangeEmail('User changed plan', user, plan);
   });
 };
@@ -167,12 +168,6 @@ const oneTimeCharge = (user, plan, amount, customerId, coupon, cb) => {
 
 const onPlanUpgrade = (user, plan, cb) => {
   UserUpdate(user, ['planId'], [plan.id], async () => {
-    if(plan.length === 'year') {
-      const accountExpiryResponse = await extendAccountExpiryToYear(user.id);
-      if(!accountExpiryResponse) {
-        return cb('Failed to extend account expiry');
-      }
-    }
     updateLimitAndSendPlanChangedEmail(user, plan);
     cb(null);
   }, () => {
@@ -385,15 +380,6 @@ const checkAccountName = (req, res) => {
       console.log('error when checking account name availability');
     });
 };
-
-const extendAccountExpiryToYear = async (userId) =>
-  await UserSettings.update({
-    activatingDate: Sequelize.fn('DATE_ADD', Sequelize.col('activatingDate'), Sequelize.literal('INTERVAL 11 MONTH'))
-  }, {
-    where: {
-      userId
-    }
-  });
 
 const giveInitialPlan = (req, res, next) => {
   Plan.findOne({ where: { price: 0 } }).then((plan) => {
