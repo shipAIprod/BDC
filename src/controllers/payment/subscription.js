@@ -9,7 +9,7 @@ const updateSubscriptionByUserId = async (subscriptionId, userId) =>
     stripeSubscriptionId: subscriptionId
   }, {
     where: {
-      userId: userId
+      userId
     }
   });
 
@@ -37,10 +37,15 @@ const create = ({customer, user, plan, coupon}, cb) => {
         }
       ]
     };
+    let trial = {
+      active: false
+    };
     if([1, 8].indexOf(user.planId) === -1) {
       const timeLeftInPlan = await userPlan.getTimeToExpiry(user.id);
       if(timeLeftInPlan > 0) {
         params.trial_end = Date.now() + timeLeftInPlan;
+        trial.active = true;
+        trial.time = timeLeftInPlan;
       }
     }
     if(couponData) {
@@ -53,7 +58,7 @@ const create = ({customer, user, plan, coupon}, cb) => {
         return cb(errorMessage);
       }
       const saveSubscriptionId = await updateSubscriptionByUserId(subscription.id, user.id);
-      cb(saveSubscriptionId ? null : errorMessage);
+      cb(saveSubscriptionId ? null : errorMessage, { trial });
     });
   });
 };
