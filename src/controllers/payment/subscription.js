@@ -42,6 +42,7 @@ const create = ({customer, user, plan, coupon}, cb) => {
     };
     if([1, 8].indexOf(user.planId) === -1) {
       const timeLeftInPlan = await userPlan.getTimeToExpiry(user.id);
+      console.log('timeLeftInPlan', timeLeftInPlan);
       if(timeLeftInPlan > 0) {
         params.trial_end = Date.now() + timeLeftInPlan;
         trial.active = true;
