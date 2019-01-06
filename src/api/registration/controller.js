@@ -21,6 +21,7 @@ import * as EmailController from '../email/email.controller';
 import resourceLimitController from '../../controllers/responseLimit/index';
 import getPoll from '../../controllers/poll/getPoll';
 import updatePoll from '../../controllers/poll/update';
+import insertNotification from '../../controllers/notification/insert';
 import Stripe from 'stripe';
 import randtoken from 'rand-token';
 
@@ -113,9 +114,16 @@ const changePlan = (req, res) => {
         return res.status(400).json({ error: 'User plan was not changed' });
       }
 
-      const onStripeOpComplete = (error) => {
+      const onStripeOpComplete = async (error, response = {}) => {
         if(error) {
           return res.status(400).json({ error });
+        }
+        if(response.trial.active) {
+          await insertNotification.new({
+            text: `Your new plan (${plan.name}), will kick in ${Math.round(trial.time/60/60/24)} days, when your current plan expires`,
+            url: null,
+            userIds: [userId]
+          });
         }
         onPlanUpgrade(user, plan, (error) => {
           if(error) {
