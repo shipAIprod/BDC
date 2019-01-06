@@ -2,6 +2,7 @@ import UserSettings from '../../models/user_settings';
 import userSettings from '../../controllers/user/settings';
 import resourceLimitController from '../../controllers/responseLimit/index';
 import planController from '../../controllers/plan/index';
+import userPlan from '../../controllers/user/plan';
 
 const getUserFromSubscriptionId = async (subscriptionId) =>
   await UserSettings.findOne({
@@ -16,9 +17,16 @@ const handle = async (event) => {
   if(!userInfo) return;
   console.log('User for invoice.payment_succeeded', userInfo.dataValues);
   resourceLimitController.getPlanInfo(userInfo.userId, async (plan) => {
-    plan.recurring = true;
-    resourceLimitController.updateLimit(plan, userInfo.userId);
-    await userSettings.updateActivatingDate(userInfo.userId, plan.length);
+    planController.getPlanById(await userPlan.getPlanId(userInfo.userId),
+      (planInfo) => {
+        if(!planInfo) return;
+        plan = Object.assign(plan, planInfo);
+        plan.recurring = true;
+        resourceLimitController.updateLimit(plan, userInfo.userId);
+        await userSettings.updateActivatingDate(userInfo.userId, plan.length);
+      },
+      (err) => {}
+    );
   });
 };
 

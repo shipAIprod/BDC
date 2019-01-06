@@ -68,6 +68,9 @@ const getPlanByExternalId = async (externalId) =>
   })])[0];
 
 const getPlanById = (planId, successClb, errorClb) => {
+  if(!planId) {
+    return errorClb(true);
+  }
   Plan.findOne({
     where: {
       id: planId
@@ -92,7 +95,7 @@ const getPlanById = (planId, successClb, errorClb) => {
     if (plan) {
       successClb(normalizePlanInfo([plan])[0]);
     } else {
-      errorClb();
+      errorClb(true);
     }
   })
   .catch(err => {
@@ -124,7 +127,7 @@ const getPlans = (successClb, errorClb) => {
     if (planList) {
       successClb(filterOutSpecialPlans(normalizePlanInfo(planList)));
     } else {
-      errorClb();
+      errorClb(true);
     }
   }).catch(err => {
     console.log(err);
