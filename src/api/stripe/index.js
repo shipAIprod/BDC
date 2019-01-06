@@ -9,6 +9,6 @@ router.use(basicAuth({
     authorizer: endpoint.auth
 }));
 
-router.post('/event/:object', event.injest);
+router.post('/event', event.injest);
 
 module.exports = router;
