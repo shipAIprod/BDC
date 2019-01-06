@@ -52,7 +52,7 @@ const create = ({customer, user, plan, coupon}, cb) => {
       params.items[0].coupon = coupon;
     }
     stripe.subscriptions.create(params, async (err, subscription) => {
-      const errorMessage = 'Failed to subscribe user to plan, please try again or contact support';
+      const errorMessage = 'Failed to subscribe to plan, please try again or contact support';
       if(err) {
         console.log('Stripe failed create subscription:', err);
         return cb(errorMessage);
