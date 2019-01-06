@@ -18,7 +18,7 @@ const handle = async (event) => {
   console.log('User for invoice.payment_succeeded', userInfo.dataValues);
   resourceLimitController.getPlanInfo(userInfo.userId, async (plan) => {
     planController.getPlanById(await userPlan.getPlanId(userInfo.userId),
-      (planInfo) => {
+      async (planInfo) => {
         if(!planInfo) return;
         plan = Object.assign(plan, planInfo);
         plan.recurring = true;
