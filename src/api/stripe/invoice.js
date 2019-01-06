@@ -14,6 +14,7 @@ const handle = async (event) => {
   if(event.type !== 'invoice.payment_succeeded') return;
   const userInfo = await getUserFromSubscriptionId(event.data.object.subscription);
   if(!userInfo) return;
+  console.log('User for invoice.payment_succeeded', userInfo);
   resourceLimitController.getPlanInfo(userInfo.userId, async (plan) => {
     plan.recurring = true;
     resourceLimitController.updateLimit(plan, userInfo.userId);
