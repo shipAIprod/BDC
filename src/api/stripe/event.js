@@ -3,6 +3,7 @@ import PaymentLog from '../../controllers/payment/createUpdate';
 import Invoice from './invoice';
 import Charge from './charge';
 import Subscription from './subscription';
+import Customer from './customer';
 import Plan from './plan';
 
 const stripe = Stripe(process.env.stripeSecretKey);
@@ -14,27 +15,23 @@ const injest = async (req, res) => {
     const event = stripe.webhooks.constructEvent(req.rawBody, signature, stripeWebhookSecret);
     res.status(200).end();
     console.log('Stripe Event:', JSON.stringify(event));
-    switch(req.params.object) {
-      case 'plan':
+    switch(event.type) {
+      case 'plan.created':
+      case 'plan.deleted':
+      case 'plan.updated':
         await Plan.handle(event);
       break;
-      case 'charge':
-        Charge.handle(event);
+      case 'invoice.payment_succeeded':
+        await Invoice.handle(event);
       break;
-      case 'subscription':
-        Subscription.handle(event);
+      case 'customer.subscription.deleted':
+        await Customer.handle(event);
       break;
-      case 'invoice':
-        Invoice.handle(event);
-      break;
-    }
-    return;// TODO: Remove
-    switch(event.type) {
       case 'invoice.created':
         // userSettings.stripeCustomerId
         // event.data.object.customer <- customerId
         // event.data.object.total
-        PaymentLog.insertPaymentLog();
+        // PaymentLog.insertPaymentLog();
       break;
       case 'charge.succeeded':
         // update entry in payment logs
@@ -48,16 +45,12 @@ const injest = async (req, res) => {
         // event.data.object.card.fingerprint
         // event.data.object.card.exp_year
         // event.data.object.card.exp_month
-        PaymentLog.updatePaymentLog();
-        // Extend account expiry
+        // PaymentLog.updatePaymentLog();
       break;
       case 'charge.failed':
         // update entry in payment logs
       break;
       case 'invoice.upcoming':
-        // TODO: Track?
-      break;
-      case 'customer.subscription.deleted':
         // TODO: Track?
       break;
     }
