@@ -120,7 +120,7 @@ const changePlan = (req, res) => {
         }
         if(response.trial.active) {
           await insertNotification.new({
-            text: `Your new plan (${plan.name}), will kick in ${Math.round(trial.time/60/60/24)} days, when your current plan expires`,
+            text: `Your new plan (${plan.name}), will kick in ${Math.round(response.trial.time/60/60/24)} days, when your current plan expires`,
             url: null,
             userIds: [userId]
           });
