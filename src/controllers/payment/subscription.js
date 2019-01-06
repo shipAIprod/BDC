@@ -44,7 +44,7 @@ const create = ({customer, user, plan, coupon}, cb) => {
       const timeLeftInPlan = await userPlan.getTimeToExpiry(user.id);
       console.log('timeLeftInPlan', timeLeftInPlan);
       if(timeLeftInPlan > 0) {
-        params.trial_end = Date.now() + timeLeftInPlan;
+        params.trial_end = Math.round(Date.now() / 1000) + timeLeftInPlan;
         trial.active = true;
         trial.time = timeLeftInPlan;
       }
