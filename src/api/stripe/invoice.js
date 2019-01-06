@@ -16,18 +16,15 @@ const handle = async (event) => {
   const userInfo = await getUserFromSubscriptionId(event.data.object.subscription);
   if(!userInfo) return;
   console.log('User for invoice.payment_succeeded', userInfo.dataValues);
-  resourceLimitController.getPlanInfo(userInfo.userId, async (plan) => {
-    planController.getPlanById(await userPlan.getPlanId(userInfo.userId),
-      async (planInfo) => {
-        if(!planInfo) return;
-        plan = Object.assign(plan, planInfo);
-        plan.recurring = true;
-        resourceLimitController.updateLimit(plan, userInfo.userId);
-        await userSettings.updateActivatingDate(userInfo.userId, plan.length);
-      },
-      (err) => {}
-    );
-  });
+  planController.getPlanById(await userPlan.getPlanId(userInfo.userId),
+    async (plan) => {
+      if(!plan) return;
+      plan.recurring = true;
+      resourceLimitController.updateLimit(plan, userInfo.userId);
+      await userSettings.updateActivatingDate(userInfo.userId, plan.length);
+    },
+    (err) => {}
+  );
 };
 
 export default {
