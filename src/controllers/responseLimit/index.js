@@ -64,6 +64,7 @@ const updateLimit = (plan, userId) => {
     params.UpdateExpression += "planLimit = planLimit + :pL";
   }
 
+  console.log('updateLimit', params);
   connection.update(params, (err, data) => {
     if (err) {
       console.error("Unable to update item. Error JSON:", JSON.stringify(err, null, 2));
