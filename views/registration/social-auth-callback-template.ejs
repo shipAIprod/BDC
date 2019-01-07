@@ -15,14 +15,14 @@
       var user = '<%- user %>';
       var type = BrowserStorage.get('type');
       var planId = BrowserStorage.get('planId');
-      var windowId = BrowserStorage.get('windowId', true) || 0;
+      var windowId = BrowserStorage.get('windowId', true);
       var origin = BrowserStorage.get('origin') || 'web';
       var url = '<%- socialAuthLink %>?type=';
 
       url += type ? type : 'signin';
       url += planId ? '&planId=' + planId : '';
+      url += windowId ? '&windowId=' + windowId : '';
       url += '&origin=' + origin;
-      url += '&windowId=' + windowId;
 
       $.ajax({
         url: url,
