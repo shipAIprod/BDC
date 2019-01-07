@@ -180,9 +180,9 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
       return setupSelectedPoll();
     }
     loadingPollData = true;
-    var loadFxn = 'loadPrevious';
+    var loadFxn = 'loadNext';
     if(currentPoll > newPoll) {
-      loadFxn = 'loadNext';
+      loadFxn = 'loadPrevious';
     }
     PollS[loadFxn](function(err) {
       if(err) {
