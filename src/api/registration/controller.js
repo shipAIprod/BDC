@@ -168,8 +168,8 @@ const switchToFreePlan = (user, plan, cb) => {
   });
 };
 
-const oneTimeCharge = (user, plan, amount, customerId, coupon, cb) => {
-  Charge.doCharge(user.id, plan.id, amount, customerId, coupon, (err) => {
+const oneTimeCharge = (user, planId, amount, customerId, coupon, cb) => {
+  Charge.doCharge(user.id, planId, amount, customerId, coupon, (err) => {
     cb(err ? 'Error when charging the card' : null);
   });
 };
