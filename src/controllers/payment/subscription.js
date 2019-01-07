@@ -40,6 +40,8 @@ const create = ({customer, user, plan, coupon}, cb) => {
     let trial = {
       active: false
     };
+    /*
+    // TODO: Was considering letting them finish their current plan (by having a trial period for the new plan before first non-zero invoice), but it seems the expectation will be an immediate switch over
     if([1, 8].indexOf(user.planId) === -1) {
       const timeLeftInPlan = await userPlan.getTimeToExpiry(user.id);
       console.log('timeLeftInPlan', timeLeftInPlan);
@@ -49,6 +51,7 @@ const create = ({customer, user, plan, coupon}, cb) => {
         trial.time = timeLeftInPlan;
       }
     }
+    */
     if(couponData) {
       params.items[0].coupon = coupon;
     }

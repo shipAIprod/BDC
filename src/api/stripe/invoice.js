@@ -12,7 +12,7 @@ const getUserFromSubscriptionId = async (subscriptionId) =>
   });
 
 const handle = async (event) => {
-  if(event.type !== 'invoice.payment_succeeded') return;
+  if(event.type !== 'invoice.payment_succeeded' || event.data.object.total === 0) return;
   const userInfo = await getUserFromSubscriptionId(event.data.object.subscription);
   if(!userInfo) return;
   console.log('User for invoice.payment_succeeded', userInfo.dataValues);
