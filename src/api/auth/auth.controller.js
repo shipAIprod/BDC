@@ -136,5 +136,5 @@ export const socialCallback = async (req, res, next) => {
     response.url += `${process.env.API_ROOT}api/v1/ppt/main?error=0`;
   }
 
-  saveToken({ id: windowId, token: response.token }, (err, sendResponse) => res.json(sendResponse ? response : {}));
+  socialAuthResponse({ id: windowId, token: response.token }, (err, sendResponse) => res.json(sendResponse ? response : {}));
 };
