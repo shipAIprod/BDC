@@ -190,9 +190,9 @@ var Controller = (function($, initPollId, uiNotification, UserS, PollS, pollSlid
         return uiNotification.new('Failed to load poll data, please refresh the page');
       }
       if(loadFxn === 'loadPrevious') {
-        currentPoll++;
-      } else {
         currentPoll--;
+      } else {
+        currentPoll++;
       }
       if(currentPoll === newPoll) {
         setupSelectedPoll();
