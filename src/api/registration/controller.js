@@ -118,7 +118,7 @@ const changePlan = (req, res) => {
         if(error) {
           return res.status(400).json({ error });
         }
-        if(response.trial.active) {
+        if(response.trial && response.trial.active) {
           await insertNotification.new({
             text: `Your new plan (${plan.name}), will kick in ${Math.round(response.trial.time/60/60/24)} days, when your current plan expires`,
             url: null,
