@@ -8,19 +8,19 @@ router.get('/all', async (req, res) => {
     length,
     location,
     userStatus,
-    isRecurring
+    isRecurring,
+    responses
   } = req.query;
-  if(!length ||
-     !location ||
-     !userStatus ||
-     isNaN(+isRecurring)) {
+  if(!location ||
+     !userStatus) {
     return res.json([]);
   }
   res.json(await PlanController.getPlansByCharacteristics({
-    length,
+    length: length || null,
     location,
     userStatus,
-    isRecurring: +isRecurring
+    isRecurring: +isRecurring || null,
+    responses: responses || null
   }));
 });
 
