@@ -175,11 +175,11 @@ const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, leng
 
 const getPlansByCharacteristics = async ({ location, userStatus, length, isRecurring }) =>
   filterOutSpecialPlans(normalizePlanInfo(await Plan.findAll({
-    where: isRecurring ? {
+    where: {
       externalId: {
         $ne: null
       }
-    } : {},
+    },
     include: [
       {
         model: PlanLimit,
@@ -232,6 +232,7 @@ const createPlan = async ({ externalId, price, recurringPrice, tierId, locationI
   }).save();
 
 const setupNewPlan = async ({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId, responses }) => {
+  price = price || null;
   const plan = await createPlan({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId });
   if(plan) {
     await createPlanLimit({ planId: plan.id, responses });
@@ -263,9 +264,7 @@ const updatePlan = ({ planId, externalId, price, recurringPrice, responses }) =>
     externalId
   };
   const updates = [];
-  if(price) {
-    params.price = price;
-  }
+  params.price = price || null;
   if(recurringPrice) {
     params.recurringPrice = recurringPrice;
   }

@@ -129,6 +129,9 @@ function initPaymentButton () {
 function initPlansData (plans) {
   if (plans && plans.length && plans instanceof Array) {
     processPlansList(plans);
+    if(recurring === 1) {
+      selectedPlan.price = selectedPlan.recurringPrice;
+    }
 
     $('.select-plan').click(function (event) {
       const planId = event.target.dataset.planId;
