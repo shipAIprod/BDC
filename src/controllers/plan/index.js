@@ -173,7 +173,7 @@ const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, leng
     ]
   })])[0];
 
-const getPlansByCharacteristics = async ({ location, userStatus, length, isRecurring }) =>
+const getPlansByCharacteristics = async ({ location, userStatus, length, isRecurring, responses }) =>
   filterOutSpecialPlans(normalizePlanInfo(await Plan.findAll({
     where: {
       externalId: {
@@ -183,6 +183,16 @@ const getPlansByCharacteristics = async ({ location, userStatus, length, isRecur
     include: [
       {
         model: PlanLimit,
+        where: responses === null ? {
+          limitId: {
+            $ne: null
+          }
+        } : {
+          limitId: planResponseLimitId,
+          value: {
+            $gte: responses
+          }
+        },
         include: Limit
       },
       {
@@ -207,7 +217,9 @@ const getPlansByCharacteristics = async ({ location, userStatus, length, isRecur
       {
         model: PlanLength,
         where: {
-          name: length
+          name: length === null ? {
+            $ne: null
+          } : length
         }
       }
     ]
