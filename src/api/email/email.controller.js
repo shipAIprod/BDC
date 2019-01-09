@@ -42,7 +42,11 @@ export function demoRequest(req, res) {
      req.body.email.length > 320) {
     return res.status(400).end();
   }
-  sendEmail({'Enterprise Polling Solutions - Demo Request', req.body.email, email: process.env.supportMail}, (response) => {
+  sendEmail({
+    subject: 'Enterprise Polling Solutions - Demo Request',
+    body: req.body.email,
+    email: process.env.supportMail
+  }, (response) => {
     res.status(response.statusCode).end();
   });
 }
