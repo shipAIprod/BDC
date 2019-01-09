@@ -1,60 +1,27 @@
 'use strict';
-
-const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+const records = [
+  { tierId: 4, featureId: 13, isEnabled: true},
+  { tierId: 5, featureId: 13, isEnabled: true},
+  { tierId: 5, featureId: 14, isEnabled: true},
+  { tierId: 6, featureId: 13, isEnabled: true},
+  { tierId: 6, featureId: 14, isEnabled: true},
+  { tierId: 7, featureId: 13, isEnabled: true},
+  { tierId: 7, featureId: 14, isEnabled: true},
+];
 
 module.exports = {
   up: function(queryInterface, Sequelize) {
-    return queryInterface.bulkInsert('plan_features', [
-      {
-        featureId: 13,
-        tierId: 4,
-        isEnabled: true,
-        createdAt: now,
-        updatedAt: now
-      },
-      {
-        featureId: 13,
-        tierId: 5,
-        isEnabled: true,
-        createdAt: now,
-        updatedAt: now
-      },
-      {
-        featureId: 14,
-        tierId: 5,
-        isEnabled: true,
-        createdAt: now,
-        updatedAt: now
-      },
-      {
-        featureId: 13,
-        tierId: 6,
-        isEnabled: true,
-        createdAt: now,
-        updatedAt: now
-      },
-      {
-        featureId: 14,
-        tierId: 6,
-        isEnabled: true,
-        createdAt: now,
-        updatedAt: now
-      },
-      {
-        featureId: 13,
-        tierId: 7,
-        isEnabled: true,
-        createdAt: now,
-        updatedAt: now
-      },
-      {
-        featureId: 14,
-        tierId: 7,
-        isEnabled: true,
-        createdAt: now,
-        updatedAt: now
-      },
-    ]);
+    const promises = records.map((r) =>
+      queryInterface.sequelize.query(`
+        UPDATE plan_features
+        SET isEnabled = :isEnabled
+        WHERE featureId = :featureId AND
+        tierId = :tierId
+      `, {
+        replacements: r
+      })
+    );
+    return Promise.all(promises);
   },
-  down: function(queryInterface, Sequelize) {}
+  down: function (queryInterface, Sequelize) {}
 };
