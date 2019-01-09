@@ -37,6 +37,16 @@ export function sendEmail ({subject, body, email, attachment}, cb) {
   });
 }
 
+export function demoRequest(req, res) {
+  if(typeof req.body.email !== 'string' ||
+     req.body.email.length > 320) {
+    return res.status(400).end();
+  }
+  sendEmail({'Enterprise Polling Solutions - Demo Request', req.body.email, email: process.env.supportMail}, (response) => {
+    res.status(response.statusCode).end();
+  });
+}
+
 export function forgotPassword(req, res, next) {
   let name = ""; // don't give away their name
   let subject = 'Password Reset Request';

@@ -61,6 +61,7 @@ export default function(app) {
         {url: /\/migrate/ig, methods: ['GET']},
         {url: /\/feedback\/open/ig, methods: ['GET']},
         {url: /\/auth\/social\/token/ig, methods: ['GET', 'PUT', 'POST']},
+        {url: /\/email\/demo/ig, methods: ['POST']},
         {url: /\/on-air\/static/ig, methods: ['GET']},
         {url: /\/on-air\/dynamic/ig, methods: ['GET']},
         {url: /\/socket\.io/ig, methods: ['GET']},
