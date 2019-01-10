@@ -130,7 +130,7 @@ function initPlansData (plans) {
   if (plans && plans.length && plans instanceof Array) {
     processPlansList(plans);
     if(recurring === 1) {
-      selectedPlan.price = selectedPlan.recurringPrice;
+      selectedPlan.price = selectedPlan.recurringPrice * 12;
     }
 
     $('.select-plan').click(function (event) {
