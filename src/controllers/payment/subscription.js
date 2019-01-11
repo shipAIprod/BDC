@@ -27,6 +27,9 @@ const clearSubscriptionId = async (subscriptionId) =>
   await updateSubscriptionBySubscriptionId(subscriptionId, null);
 
 const create = ({customer, user, plan, coupon}, cb) => {
+  if(!plan.externalId) {
+    return cb(true);
+  }
   Coupon.get(coupon, async (couponData) => {
     const params = {
       customer,
@@ -72,8 +75,11 @@ const cancel = (subscriptionId, cb) => {
     return cb(null);
   }
   stripe.subscriptions.del(subscriptionId, async (err, confirmation) => {
-    err && console.log('Stripe failed delete subscription:', err);
-    await clearSubscriptionId(subscriptionId);
+    if(err) {
+      console.log('Stripe failed delete subscription:', err);
+    } else {
+      await clearSubscriptionId(subscriptionId);
+    }
     cb(err);
   });
 };
