@@ -199,13 +199,13 @@ function initSelectedPlan (selectedPlan) {
     $('#plan-name').text(selectedPlan.name);
     if(selectedPlan.length === 'year') {
       if(recurring === 1) {
-        $('.plan-length').text('/month, billed annually');
+        $('.plan-length').text('$' + selectedPlan.recurringPrice + '/month, billed annually');
       } else {
         $('.plan-length').text('one time, 12 months');
       }
     } else {
       if(recurring === 1) {
-        $('.plan-length').text('/month');
+        $('.plan-length').text('$' + selectedPlan.recurringPrice + '/month');
       } else if (selectedPlan.price === 0) {
         $('.plan-length').text('30 days');
       } else {
@@ -218,7 +218,7 @@ function initSelectedPlan (selectedPlan) {
     } else {
       $('#selected-plan-price').text(selectedPlan.price);
     }
-    $('.selected-plan .list-planfeats__val').text(selectedPlan.responses);
+    $('.selected-plan .list-planfeats__val').text((selectedPlan.length === 'year') ? 12 * selectedPlan.responses : selectedPlan.responses);
     if (selectedPlan.price === 0) {
       $('#doPayment').text('Continue');
     }

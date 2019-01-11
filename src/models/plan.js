@@ -8,7 +8,7 @@ let Plan = database.define('plan', {
   },
   price: {
     type: Sequelize.INTEGER,
-    allowNull: false,
+    allowNull: true,
   },
   featureList: {
     type: Sequelize.TEXT,
