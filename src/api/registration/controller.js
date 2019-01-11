@@ -94,11 +94,15 @@ const changePlan = (req, res) => {
   const user = req.user;
   const {
     id: userId,
-    planId: currentPlanId
+    planId: currentPlanId,
+    plan: {
+      tierId: currentPlanTier
+    }
   } = user;
 
   PlanController.getPlanById(planId, async (plan) => {
     plan.recurring = recurring;
+    plan.previousPlanFree = +currentPlanTier === 1;
     if (plan.price === 0) {
       return switchToFreePlan(user, plan, (err) => {
         if(err) {
