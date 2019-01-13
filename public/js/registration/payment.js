@@ -95,21 +95,29 @@ function initListeners() {
   });
 }
 
-function getFinalAmount (amount) {
-  if (percentOff) {
-    amount -= (amount * percentOff) / 100;
-  } else if (amountOff) {
-    amount -= amountOff;
+function getFinalAmount(amount, length) {
+  var discountedPrice = amount;
+  length = length || 'month';
+  if(length === 'year') {
+    discountedPrice *= 12;
   }
-  amount = amount < 0 ? 0 : amount;
-  return +amount.toFixed(2);
+  if(percentOff) {
+    discountedPrice *= (1 - (percentOff / 100));
+  } else if(amountOff) {
+    discountedPrice -= amountOff;
+  }
+  discountedPrice = (discountedPrice < 0) ? 0 : discountedPrice;
+  if(length === 'year') {
+    discountedPrice /= 12;
+  }
+  return +discountedPrice.toFixed(2);
 }
 
 function initPaymentButton () {
   $('#doPayment').on('click', function (event) {
     event.preventDefault();
     if (selectedPlan.price) {
-      var amount = getFinalAmount(selectedPlan.price)*100;
+      var amount = getFinalAmount(selectedPlan.price, selectedPlan.length) * 100;
       if (amount > 0) {
         handler.open({
           email: userEmail,
@@ -285,7 +293,7 @@ function applyCouponToPlans () {
       return;
     }
 
-    var amount = getFinalAmount(plan.price);
+    var amount = getFinalAmount(plan.price, plan.length);
     $item.find('.old-price .plan-price').text(plan.price);
     $item.find('.amount .plan-price').text(amount);
   });
@@ -309,8 +317,13 @@ function checkCoupon () {
           percentOff = data.percent_off;
           amountOff = data.amount_off/100;
           $('.promo-code-status').text('Your promo code was successfully applied').removeClass('text-danger').addClass('text-success');
-          var amount = getFinalAmount(selectedPlan.price);
+          var amount = getFinalAmount(selectedPlan.price, selectedPlan.length);
           $('#selected-plan-price').text(amount);
+          if(amount !== selectedPlan.price) {
+            $('.amount .old-price').text('$' + selectedPlan.price).removeClass('hidden');
+          } else {
+            $('.amount .old-price').addClass('hidden');
+          }
           applyCouponToPlans();
         } else {
           $('.promo-code-status').text('Your promo code is not valid').removeClass('text-success').addClass('text-danger');

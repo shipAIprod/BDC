@@ -11,12 +11,12 @@
   cursor: pointer;
 }
 
-.old-price {
+p.old-price {
   display: none;
   text-decoration: line-through;
 }
 
-.discounted .old-price {
+.discounted p.old-price {
   display: block;
 }
 
@@ -118,4 +118,14 @@
 
 .plan-length {
   font-size: 0.7em;
+}
+
+.amount .old-price {
+  text-decoration: line-through;
+  color: #666;
+  font-weight: 100;
+}
+
+.hidden {
+  display: none;
 }

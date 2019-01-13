@@ -22,7 +22,6 @@ const updateSubscriptionBySubscriptionId = async (oldSubscriptionId, newSubscrip
     }
   });
 
-// TODO: If a user's payment is overdue, we need to show that on the billing page
 const clearSubscriptionId = async (subscriptionId) =>
   await updateSubscriptionBySubscriptionId(subscriptionId, null);
 
@@ -58,6 +57,15 @@ const create = ({customer, user, plan, coupon}, cb) => {
     if(couponData) {
       params.items[0].coupon = coupon;
     }
+    /*
+    stripe.coupons.create({
+      amount_off: 25,
+      max_redemptions: 1,
+      duration: 'once'
+    }, function(err, coupon) {
+      // coupon.id
+    });
+    */
     stripe.subscriptions.create(params, async (err, subscription) => {
       const errorMessage = 'Failed to subscribe to plan, please try again or contact support';
       if(err) {
