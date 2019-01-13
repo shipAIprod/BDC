@@ -55,7 +55,7 @@ const create = ({customer, user, plan, coupon}, cb) => {
     }
     */
     if(couponData) {
-      params.items[0].coupon = coupon;
+      params.coupon = coupon;
     }
     /*
     stripe.coupons.create({
