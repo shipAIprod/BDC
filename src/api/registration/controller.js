@@ -113,7 +113,7 @@ const changePlan = (req, res) => {
       });
     }
 
-    Customer.getOrCreateCustomerId(userId, planId, plan.price, user.email, paymentData, (customerId) => {
+    Customer.getOrCreateCustomerId(userId, planId, plan.price || plan.recurringPrice, user.email, paymentData, (customerId) => {
       if (!customerId) {
         return res.status(400).json({ error: 'User plan was not changed' });
       }
