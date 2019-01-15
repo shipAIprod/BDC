@@ -57,14 +57,13 @@ const updateLimit = (plan, userId) => {
     ReturnValues: "ALL_NEW"
   };
 
-  if(plan.recurring || (plan.previousPlanFree)) {
+  if(plan.previousPlanFree) {
     params.UpdateExpression += "planLimit = :pL, responseCount = :rC";
     params.ExpressionAttributeValues[":rC"] = 0;
   } else {
     params.UpdateExpression += "planLimit = planLimit + :pL";
   }
 
-  console.log('updateLimit', params);
   connection.update(params, (err, data) => {
     if (err) {
       console.error("Unable to update item. Error JSON:", JSON.stringify(err, null, 2));
