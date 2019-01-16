@@ -229,6 +229,7 @@ function initSelectedPlan (selectedPlan) {
     $('.selected-plan .list-planfeats__val').text((selectedPlan.length === 'year') ? 12 * selectedPlan.responses : selectedPlan.responses);
     if (selectedPlan.price === 0) {
       $('#doPayment').text('Continue');
+      $('.add-promo-code').addClass('hidden');
     }
     if (selectedPlan.features && selectedPlan.features.length) {
       var $li;
