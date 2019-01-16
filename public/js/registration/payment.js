@@ -233,10 +233,9 @@ function initSelectedPlan (selectedPlan) {
     if (selectedPlan.features && selectedPlan.features.length) {
       var $li;
       for (var i = 0; i < selectedPlan.features.length; i++) {
-        if(selectedPlan.features[i].extra) continue;
+        if(selectedPlan.features[i].extra || !selectedPlan.features[i].isEnabled) continue;
         $li = $('<li>');
         $li.text(selectedPlan.features[i].displayName);
-        $li.addClass(selectedPlan.features[i].isEnabled ? 'list-planfeats__in' : 'list-planfeats__out');
         $('.selected-plan .list-planfeats').append($li);
       }
     }
