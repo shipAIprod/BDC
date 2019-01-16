@@ -12,15 +12,18 @@ var env = '';
 var links = {
   localhost: {
     signup: 'http://localhost:9000/api/v1/registration/signup',
-    pricing: 'http://localhost:3000/pricing.html'
+    pricing: 'http://localhost:3000/pricing.html',
+    pricingEdu: 'http://localhost:3000/pricing-edu.html'
   },
   pollqa: {
     signup: 'https://pollqa.excitem.com/s/api/v1/registration/signup',
-    pricing: 'https://swiftqa.excitem.com/pricing.html'
+    pricing: 'https://swiftqa.excitem.com/pricing.html',
+    pricingEdu: 'https://swiftqa.excitem.com/pricing-edu.html'
   },
   poll: {
     signup: 'https://poll.excitem.com/s/api/v1/registration/signup',
-    pricing: 'https://swift.excitem.com/pricing.html'
+    pricing: 'https://swift.excitem.com/pricing.html',
+    pricingEdu: 'https://swift.excitem.com/pricing-edu.html'
   }
 };
 var $samplePlan = $('.sample-plan');
@@ -91,7 +94,11 @@ function initPayment () {
 function initListeners() {
   $('.btn-changeplan').click(function(e) {
     e.preventDefault();
-    window.location.href = links[env].pricing;
+    if(selectedPlan.userStatus === 'edu') {
+      window.location.href = links[env].pricingEdu;
+    } else {
+      window.location.href = links[env].pricing;
+    }
   });
 }
 
