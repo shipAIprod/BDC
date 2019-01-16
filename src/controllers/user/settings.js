@@ -1,14 +1,18 @@
 import Sequelize from 'sequelize';
 import UserSettings from '../../models/user_settings';
+import UserPlan from '../../controllers/user/plan';
 
-const updateActivatingDate = async (userId, planLength) =>
-  await UserSettings.update({
+const updateActivatingDate = async (userId, planLength) => {
+  const daysToExpiry = (await UserPlan.getTimeToExpiry(userId)) / 60 / 60 / 24;
+  if(planLength === 'month' && daysToExpiry > 30) return;
+  return await UserSettings.update({
     activatingDate: (planLength === 'year') ? Sequelize.fn('DATE_ADD', (new Date()).toISOString().slice(0, 19).replace('T', ' '), Sequelize.literal('INTERVAL 11 MONTH')) : (new Date()).toISOString()
   }, {
     where: {
       userId
     }
   });
+};
 
 export default {
   updateActivatingDate: updateActivatingDate
