@@ -273,8 +273,15 @@ function updateUserData (paymentData) {
         window.location.href = basePath + 'api/v1/registration/signup-onboarding';
       }
     },
-    error: function (error) {
-      console.log(error);
+    error: function (data) {
+      if(data.responseJSON && data.responseJSON.error) {
+        new Noty({
+          type: 'error',
+          theme: 'relax',
+          text: data.responseJSON.error,
+          timeout: 7500
+        }).show();
+      }
     },
     type: 'PUT',
   });
