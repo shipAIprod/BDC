@@ -53,7 +53,7 @@ const checkCoupon = (req, res) => {
   }
   Coupon.get(req.query.coupon, (coupon) => {
     console.log('coupon', coupon);
-    if (coupon) {
+    if (coupon && coupon.valid) {
       res.send({
         percent_off: coupon.percent_off,
         currency: coupon.currency,
