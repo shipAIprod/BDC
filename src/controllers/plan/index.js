@@ -183,7 +183,7 @@ const getPlansByCharacteristics = async ({ location, userStatus, length, isRecur
     include: [
       {
         model: PlanLimit,
-        where: responses === null ? {
+        where: !responses ? {
           limitId: {
             $ne: null
           }
@@ -217,7 +217,7 @@ const getPlansByCharacteristics = async ({ location, userStatus, length, isRecur
       {
         model: PlanLength,
         where: {
-          name: length === null ? {
+          name: !length ? {
             $ne: null
           } : length
         }

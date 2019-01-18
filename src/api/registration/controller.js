@@ -396,27 +396,48 @@ const checkAccountName = (req, res) => {
     });
 };
 
-const giveInitialPlan = (req, res, next) => {
-  Plan.findOne({ where: { price: 0 } }).then((plan) => {
-    if (plan) {
-      User.update({ planId: plan.id }, { where: { userId: req.body.userId } })
-        .then((updated) => {
-          req.planId = plan.id;
-          req.body.id = req.body.userId;
-          sendPlanChangeEmail('New user registered', req.body, plan);
-          next();
-        })
-        .catch((err) => {
-          console.log('error when giving the user initial planId', err);
-          res.status(400).json({ error: "we weren't able to give you an initial plan" });
-        });
-    } else {
-      console.log('there are no free plan');
-      res.status(400).json({ error: 'there is no free plan in our database' });
+const giveInitialPlan = async (req, res, next) => {
+  const plans = await PlanController.getPlansByCharacteristics({
+    location: 'us',
+    userStatus: 's',
+    length: 'month',
+    isRecurring: 0
+  });
+  if(!plans || !plans.length) {
+    console.log('Failed to get plans for giveInitialPlan:', plans);
+    return res.status(400).end();
+  }
+
+  let freePlan = null;
+  for(const plan of plans) {
+    if(plan.name === 'Free') {
+      freePlan = plan;
+      break;
     }
-  }).catch((err) => {
-    console.log('error when getting free plan id', err);
-    res.status(400).json({ error: 'there is no free plan in our database' });
+  }
+  if(!freePlan) {
+    console.log('Failed to find free plan for giveInitialPlan');
+    return res.status(400).end();
+  }
+
+  User.update({
+    planId: freePlan.id
+  }, {
+    where: {
+      userId: req.body.userId
+    }
+  })
+  .then((updated) => {
+    req.planId = freePlan.id;
+    req.body.id = req.body.userId;
+    sendPlanChangeEmail('New user registered', req.body, freePlan);
+    next();
+  })
+  .catch((err) => {
+    console.log('Failed to assign an initial plan for giveInitialPlan:', err);
+    res.status(400).json({
+      error: 'Failed to assign an initial plan'
+    });
   });
 };
 
@@ -488,7 +509,7 @@ const processTextReplyUpdates = async (polls) => {
 
 let sendPlanChangeEmail = (subject, user, plan) => {
   let { id: userId, name: userName, email: email } = user;
-  let planName = plan.name;
+  let planName = `[${plan.name}][${plan.location}][${plan.userStatus}][${plan.length}]`;
   let planId = plan.id;
   const body = `Hi Swift support,<br><br>
               User has changed the plan:<br><br>
