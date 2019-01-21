@@ -105,7 +105,6 @@ const collectOptionsDataToInsert = (data) => {
       optionText: option.text,
       optionImage: option.optionImage || null,
       TWHashtag: option.TWHashtag || null,
-      userOptionId: 321, // TODO: Generalize
       isDeleted: false,
       order: 2,
       nextLink: option.nextLink || null,
