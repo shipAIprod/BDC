@@ -5,7 +5,7 @@
   "author": "ExM Eng",
   "license": "MIT",
   "dependencies": {
-    "amazon-dax-client": "^1.1.2",
+    "amazon-dax-client": "^1.1.4",
     "async": "^2.6.0",
     "aws-sdk": "^2.229.1",
     "body-parser": "^1.18.2",
