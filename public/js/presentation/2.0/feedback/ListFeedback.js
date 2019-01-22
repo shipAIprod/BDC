@@ -8,17 +8,20 @@ var ListFeedbackView = (function () {
 
   function appendQuestion(question) {
     scrollPosition = $(scrollContainer).scrollTop();
-    var questionClass = isEven ? 'question--alt' : '';
     var $container = $(containerClass);
-    var $question = $('.templates .question.active').clone();
-    $question.addClass(questionClass);
-    $question.find('.question__timestamp').text(constructAnswerDate(question.receivedTimeStamp));
-    $question.find('.question__q').text(question.message);
+    if(question.action === 'add') {
+      var $question = $('.templates .question.active').clone();
+      $question.addClass(isEven ? 'question--alt' : '');
+      $question.attr('data-id', question.feedbackId);
+      $question.find('.question__timestamp').text(constructAnswerDate(question.receivedTimeStamp));
+      $question.find('.question__q').text(question.message);
 
-    $container.prepend($question);
+      $container.prepend($question);
+      isEven = !isEven;
+    } else if(question.action === 'remove') {
+      $container.find('[data-id="' + question.feedbackId + '"]').remove();
+    }
     $(scrollContainer).scrollTop(scrollPosition);
-
-    isEven = !isEven;
   }
 
   function clear() {
@@ -31,8 +34,10 @@ var ListFeedbackView = (function () {
       clear();
     }
 
+    var feedback;
     for (var key in feedbacks) {
-      var feedback = feedbacks[key];
+      feedback = feedbacks[key];
+      feedback.feedbackId = key;
       appendQuestion(feedback, isEven);
     }
   }
