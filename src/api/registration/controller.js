@@ -226,7 +226,7 @@ const changePhoneNumber = (req, res, next) => {
     ) {
     return res.status(400).end();
   }
-  const isTest = req.body.test;
+  const isTest = +req.body.test;
   const user = req.user;
   twilioController.buyPhoneNumber({
     phoneNumber: req.body.phoneNumber,
