@@ -41,6 +41,7 @@ module.exports = {
       stripeEndpointAuthSecret: 'f54667cdd9d4acbe75520fa10863d94561cbb6199f52b4aaf9c040c7e502c429',
       supportMail: '',
       engSupportMail: 'support@excitem.tv',
+      marketingMail: 'swift@excitem.tv',
       DDB_THROUGHPUT: 1,
       MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
       CRON_AUTH_TOKEN_HASH: '861949948490c938527833bd520fd7ff97cdc2f512b62a24bfefb251d7a2504d',

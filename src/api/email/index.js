@@ -4,6 +4,6 @@ import * as EmailController from './email.controller';
 const router = express.Router();
 
 router.post('/forgot-password', EmailController.forgotPassword);
-router.post('/demo', EmailController.demoRequest);
+router.post('/list', EmailController.listRequest);
 
 module.exports = router;
