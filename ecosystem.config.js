@@ -102,7 +102,7 @@ module.exports = {
       API_ROOT: '/s/',
       stripePublishableKey: 'pk_live_1ka4HVUg0OI4Ec5qb9XGviJ6',
       stripeSecretKey: 'sk_live_X59H7debpkc21anAVQqmQ7Zy',
-      stripeWebhookSecret: '',
+      stripeWebhookSecret: 'whsec_lygWaX8A7MUegGB4eWB8NJYnjI94sUp6',
       supportMail: 'info@excitem.tv',
       marketingMail: 'swift@excitem.tv',
       DDB_THROUGHPUT: 30,
