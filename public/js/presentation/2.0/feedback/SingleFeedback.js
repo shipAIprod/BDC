@@ -2,7 +2,7 @@ var SingleFeedbackView = (function () {
   'use strict';
 
   var containerClass = '.list-questions-single';
-  var childClass = '.question';
+  var childClass = '.question.common';
   var timeStampAttr = 'data-timestamp';
   var timeStampText = '.question__timestamp';
   var updateFeedbackTimeT = null;

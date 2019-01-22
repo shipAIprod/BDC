@@ -73,13 +73,13 @@ function getPhoneNumbers(areaCode, cb) {
 }
 
 function initOnboarding() {
-  token = localStorage.getItem('token');
+  token = BrowserStorage.get('token');
   if (!token) {
     token = getParameterByName('token');
 
     if (token) {
       token = token.replace('#_', '');
-      localStorage.setItem('token', token);
+      BrowserStorage.set('token', token);
     } else {
       location.href = basePath + 'api/v1/registration/signup';
       return;
@@ -140,8 +140,19 @@ function createDemoPoll() {
   });
 }
 
+function onSignInPPT(userInfo) {
+  if(userInfo && userInfo.phoneNumber) {
+    location.href = basePath + 'api/v1/ppt/authorization';
+  }
+}
+
 function routeToPollsPage() {
-  window.location.href = '/poll/list';
+  var origin = BrowserStorage.get('origin');
+  if (!origin || origin === 'web') {
+    location.href = '/poll/list';
+  } else {
+    location.href = basePath + 'api/v1/ppt/authorization';
+  }
 }
 
 $('#account-name').on('input paste', function(event) {
@@ -169,44 +180,7 @@ $('#save-selected-number').on('click', function(e) {
   e.preventDefault();
   var steps = $('.onboarding__steps').data('owlCarousel');
   $('#save-selected-number').addClass('disabled');
-  var number = selectedPhoneNumber.number;
-  $.ajax({
-    url: basePath + 'api/v1/registration/changePhoneNumber',
-    type: 'PUT',
-    data: {
-      phoneNumber: number,
-      countryCode: $(".form-int").intlTelInput("getSelectedCountryData").iso2
-    },
-    headers: {
-      'Authorization': 'Bearer ' + token
-    },
-    success: function(data) {
-      routeToPollsPage();
-    },
-    error: function() {
-      $('#save-selected-number').removeClass('disabled');
-    }
-  });
-});
-
-$('#select-start-date').on('click', function() {
-  var selectedDate = $('#select-date-input').val();
-  if (selectedDate) {
-    var date = new Date(selectedDate);
-    $.ajax({
-      url: basePath + 'api/v1/registration/changeEventDate',
-      type: 'PUT',
-      data: {
-        date: date.getTime(),
-      },
-      headers: {
-        'Authorization': 'Bearer ' + token
-      },
-      success: function(data) {
-        //
-      }
-    });
-  }
+  savePhoneNumber(selectedPhoneNumber.number);
 });
 
 $(".form-int").on("countrychange", function(e, countryData) {
@@ -219,3 +193,30 @@ $(".form-int").on("countrychange", function(e, countryData) {
     updateSelectedPhoneNumber(0);
   });
 });
+
+function saveRandomPhoneNumber() {
+  var number = '+' + (Math.round(Math.random() * 9999999) + 14080000000);
+  savePhoneNumber(number);
+}
+
+function savePhoneNumber(phoneNumber) {
+  $.ajax({
+    url: basePath + 'api/v1/registration/changePhoneNumber',
+    type: 'PUT',
+    data: {
+      phoneNumber: phoneNumber,
+      countryCode: $(".form-int").intlTelInput("getSelectedCountryData").iso2,
+      test: 1
+    },
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function(data) {
+      routeToPollsPage();
+    },
+    error: function() {
+      $('#save-selected-number').removeClass('disabled');
+    }
+  });
+}
+

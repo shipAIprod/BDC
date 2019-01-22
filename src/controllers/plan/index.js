@@ -1,42 +1,302 @@
 import Plan from '../../models/plan';
 import PlanLimit from '../../models/plan_limit';
+import PlanTier from '../../models/plan_tier';
+import PlanLength from '../../models/plan_length';
+import PlanUserStatus from '../../models/plan_user_status';
+import PlanLocation from '../../models/plan_location';
 import Limit from '../../models/limit';
 import Feature from '../../models/feature';
 import PlanFeature from '../../models/plan_feature';
 
-let getPlanById = (planId, successClb, errorClb) => {
-  Plan.findOne({where: {id: planId}, include: [{model: PlanLimit, include: Limit}, {model: PlanFeature, include: Feature}]})
-    .then(plan => {
-      if(plan) {
-        successClb(plan);
-      } else {
-        errorClb();
+const planResponseLimitId = 1;
+
+const normalizePlanInfo = (plansInfo) =>
+  plansInfo.map((plan) => {
+    if(plan) {
+      plan = plan.dataValues;
+      Object.assign(plan, {
+        name: plan.plan_tier.name,
+        location: plan.plan_location.name,
+        userStatus: plan.plan_user_status.name,
+        length: plan.plan_length.name,
+        responses: plan.plan_limits.length > 0 ? plan.plan_limits[0].value : 0
+      });
+      plan.features = [];
+      for(const i in plan.plan_tier.plan_features) {
+        const featureInfo = plan.plan_tier.plan_features[i];
+        plan.features.push({
+          name: featureInfo.feature.name,
+          displayName: featureInfo.feature.displayName,
+          description: featureInfo.feature.description,
+          isEnabled: featureInfo.isEnabled,
+          extra: featureInfo.feature.extra
+        });
       }
-    })
-    .catch(err => {
-      console.log('error when getting plan by id', planId, err);
-      errorClb(err );
-    })
+      delete plan.plan_tier;
+      delete plan.plan_location;
+      delete plan.plan_user_status;
+      delete plan.plan_length;
+      delete plan.plan_limits;
+    }
+    return plan;
+  });
+
+const filterOutSpecialPlans = (planList) =>
+  planList.filter((plan) => ['Web Only', 'enterprise', 'noPlan'].indexOf(plan.name) === -1);
+
+const getPlanByExternalId = async (externalId) =>
+  normalizePlanInfo([await Plan.findOne({
+    where: {
+      externalId
+    },
+    include: [
+      {
+        model: PlanLimit,
+        include: Limit
+      },
+      {
+        model: PlanTier,
+        include: [{
+          model: PlanFeature,
+          include: Feature
+        }]
+      },
+      PlanLocation,
+      PlanUserStatus,
+      PlanLength
+    ]
+  })])[0];
+
+const getPlanById = (planId, successClb, errorClb) => {
+  if(!planId) {
+    return errorClb(true);
+  }
+  Plan.findOne({
+    where: {
+      id: planId
+    },
+    include: [
+      {
+        model: PlanLimit,
+        include: Limit
+      }, {
+        model: PlanTier,
+        include: [{
+          model: PlanFeature,
+          include: Feature
+        }]
+      },
+      PlanLocation,
+      PlanUserStatus,
+      PlanLength
+    ]
+  })
+  .then(plan => {
+    if (plan) {
+      successClb(normalizePlanInfo([plan])[0]);
+    } else {
+      errorClb(true);
+    }
+  })
+  .catch(err => {
+    console.log('error when getting plan by id', planId, err);
+    errorClb(err);
+  });
 };
 
-let getPlans = (successClb, errorClb) => {
-  Plan.findAll({where: {internalId: {$and: [{$ne: 'web_only'}, {$ne: 'enterprise'}]}},
-  include: [{model: PlanLimit, include: Limit},
-    {model: PlanFeature, include: Feature}],
-    order: [['price', 'ASC'],]})
-    .then(planList => {
-      if (planList) {
-        successClb(planList);
-      } else {
-        errorClb();
-      }
-    }).catch(err => {
+const getPlans = (successClb, errorClb) => {
+  Plan.findAll({
+    include: [
+      { model: PlanLimit, include: Limit },
+      {
+        model: PlanTier,
+        include: [{
+          model: PlanFeature,
+          include: Feature
+        }]
+      },
+      PlanLocation,
+      PlanUserStatus,
+      PlanLength
+    ],
+    order: [
+      ['price', 'ASC'],
+    ]
+  })
+  .then(planList => {
+    if (planList) {
+      successClb(filterOutSpecialPlans(normalizePlanInfo(planList)));
+    } else {
+      errorClb(true);
+    }
+  }).catch(err => {
     console.log(err);
     errorClb(err);
   });
 };
 
+const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, lengthId }) =>
+  normalizePlanInfo([await Plan.findOne({
+    include: [
+      {
+        model: PlanLimit,
+        include: Limit
+      },
+      {
+        model: PlanTier,
+        where: {
+          id: tierId
+        },
+        include: [{
+          model: PlanFeature,
+          include: Feature
+        }]
+      },
+      {
+        model: PlanLocation,
+        where: {
+          id: locationId
+        }
+      },
+      {
+        model: PlanUserStatus,
+        where: {
+          id: userStatusId
+        }
+      },
+      {
+        model: PlanLength,
+        where: {
+          id: lengthId
+        }
+      },
+    ]
+  })])[0];
+
+const getPlansByCharacteristics = async ({ location, userStatus, length, isRecurring, responses }) =>
+  filterOutSpecialPlans(normalizePlanInfo(await Plan.findAll({
+    where: {
+      externalId: {
+        $ne: null
+      }
+    },
+    include: [
+      {
+        model: PlanLimit,
+        where: !responses ? {
+          limitId: {
+            $ne: null
+          }
+        } : {
+          limitId: planResponseLimitId,
+          value: {
+            $gte: responses
+          }
+        },
+        include: Limit
+      },
+      {
+        model: PlanTier,
+        include: [{
+          model: PlanFeature,
+          include: Feature
+        }]
+      },
+      {
+        model: PlanLocation,
+        where: {
+          name: location
+        }
+      },
+      {
+        model: PlanUserStatus,
+        where: {
+          name: userStatus
+        }
+      },
+      {
+        model: PlanLength,
+        where: {
+          name: !length ? {
+            $ne: null
+          } : length
+        }
+      }
+    ]
+  })));
+
+const createPlanLimit = async ({ planId, responses }) =>
+  await PlanLimit.build({
+    planId,
+    limitId: planResponseLimitId,
+    value: responses
+  }).save();
+
+const createPlan = async ({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId }) =>
+  await Plan.build({
+    externalId,
+    price,
+    recurringPrice,
+    tierId,
+    locationId,
+    userStatusId,
+    lengthId
+  }).save();
+
+const setupNewPlan = async ({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId, responses }) => {
+  price = price || null;
+  const plan = await createPlan({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId });
+  if(plan) {
+    await createPlanLimit({ planId: plan.id, responses });
+  }
+}
+
+const unlinkPlan = async (externalId) =>
+  await Plan.update({
+    externalId: null,
+  }, {
+    where: {
+      externalId
+    }
+  });
+
+const updatePlanResponses = async ({ planId, responses }) =>
+  await PlanLimit.update({
+    value: responses
+  }, {
+    where: {
+      planId,
+      limitId: planResponseLimitId
+    }
+  })
+  .then(async (status) => !status[0] && await createPlanLimit({ planId, responses }));
+
+const updatePlan = ({ planId, externalId, price, recurringPrice, responses }) => {
+  const params = {
+    externalId
+  };
+  const updates = [];
+  params.price = price || null;
+  if(recurringPrice) {
+    params.recurringPrice = recurringPrice;
+  }
+  updates.push(Plan.update(params, {
+    where: {
+      id: planId
+    }
+  }));
+  responses && updates.push(updatePlanResponses({ planId, responses }));
+  return Promise.all(updates);
+};
+
 export default {
   getPlanById,
-  getPlans
-}
+  getPlanByExternalId,
+  getPlanByCharacteristics,
+  getPlansByCharacteristics,
+  getPlans,
+  setupNewPlan,
+  unlinkPlan,
+  updatePlan
+};
+

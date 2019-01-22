@@ -1,5 +1,4 @@
 import express from 'express';
-import winston from 'winston';
 
 import {HttpError, UnauthorizedError} from '../lib/errors/http';
 
@@ -13,6 +12,7 @@ export default function(app) {
   router.use('/email', require('../api/email'));
   router.use('/password', require('../api/password'));
   router.use('/poll', require('../api/poll'));
+  router.use('/plan', require('../api/plan'));
   router.use('/asset', require('../api/asset'));
   router.use('/feedback', require('../api/feedback'));
   router.use('/facebook', require('../api/facebook'));
@@ -22,10 +22,12 @@ export default function(app) {
   router.use('/migrate', require('../api/migrate'));
   router.use('/card', require('../api/card'));
   router.use('/open', require('../api/open'));
+  router.use('/stripe', require('../api/stripe'));
   router.use('/winners', require('../api/winners'));
   router.use('/notification', require('../api/notification'));
   router.use('/analytics', require('../api/analytics'));
   router.use('/questionAnswer', require('../api/qa'));
+  router.use('/ppt', require('../api/ppt-addin'));
   router.use('/gamification', require('../api/gamification'));
   /* eslint-enable global-require */
   // set the view engine to ejs
@@ -38,10 +40,9 @@ export default function(app) {
   app.use('/questionAnswer', require('../api/qa/page')); // TODO: Remove, deprecated
   app.use('/admin', require('../api/admin'));
 
-  app.route('/*')
-    .get((req, res) => {
-      res.status(404).end();
-    });
+  app.route('/*').get((req, res) => {
+    res.status(404).end();
+  });
 
   /**
    * Default error handler

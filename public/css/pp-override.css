@@ -1,0 +1,50 @@
+
+body {
+  background-color: #fff;
+}
+
+.template {
+  display: none;
+}
+
+.btn-resetpoll {
+  cursor: pointer;
+}
+
+.user-logo {
+  height: 30px;
+}
+
+.poll-active {
+  background-color: rgba(16, 214, 130, 0.07);
+  box-shadow: inset 2px 0 rgba(16, 214, 130, 0.8);
+}
+
+.btn.btn-google,
+.btn.btn-google:focus {
+  background-color: #F44336;
+  color: #fff;
+  max-height: 41px;
+}
+
+.btn.btn-google:hover,
+.btn.btn-google:focus:hover {
+  background-color: #f5554a;
+  color: #fff;
+}
+
+.btn.btn-green {
+  background-color: #10D682;
+  color: #fff;
+}
+
+.btn.btn-green:hover {
+  background-color: #12ed90;
+  color: #fff;
+  -webkit-box-shadow: none;
+  box-shadow: none;
+}
+
+.logobox .logobox-logo {
+  background-color: #eee;
+}

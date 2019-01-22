@@ -3,7 +3,7 @@ var MultiFeedbackView = (function () {
 
   var scrollContainer = '.presentation__qa';
   var containerClass = '.list-questions';
-  var childClass = '.question';
+  var childClass = '.question.common';
   var timeStampAttr = 'data-timestamp';
   var timeStampText = '.question__timestamp';
   var updateFeedbackTimeT = null;

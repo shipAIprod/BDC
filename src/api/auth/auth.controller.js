@@ -7,21 +7,25 @@ import hashGen from 'hash.js';
 import Group from '../../models/group';
 import EndpointSetting from '../../models/endpoint_setting';
 import Plan from '../../models/plan';
+import UserSettings from '../../models/user_settings';
 import userPhoneNumber from '../../controllers/user/phoneNumber';
+import tokenStore from '../../controllers/auth/tokenStore';
 
 const basePath = process.env.SERVER_ORIGIN;
 
 export function login(req, res, next) {
 
-  let returnResponse = function(err, user) {
+  const returnResponse = function(err, user) {
     if (err) return next(err);
     if (!user) {
       const message = 'Incorrect credentials. Authentication failed.';
       return next(new ForbiddenError(message));
     }
-    user.dataValues.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+
     const token = createJwtToken(user.token());
-    return res.status(200).json({token, user});
+    user = user.dataValues;
+    user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+    return res.json({token, user});
   };
 
   passport.authenticate('local', (err, user) => {
@@ -33,7 +37,7 @@ export function login(req, res, next) {
         where: {
           email: req.body.email
         },
-        include: [Plan, EndpointSetting, Group]
+        include: [Plan, EndpointSetting, Group, UserSettings]
       }).then(user => {
         return returnResponse(err, user);
       }).catch(err => {
@@ -50,13 +54,23 @@ export function logout(req, res) {
   res.json({ status: "success" });
 }
 
+const socialAuthResponse = ({ id, token, errorMessage }, cb) => {
+  if(!id) {
+    return cb(null, true);
+  }
+  const message = token || errorMessage;
+  const isError = !token && errorMessage;
+  // The browser is acting as a proxy, so save the token for the actual requester
+  tokenStore.setMessage({ id, message, isError }, (err) => cb(err));
+};
+
 export const addSocialProfileToBody = async (req, res, next) => {
   const response = {
     token: null,
-    url: basePath,
+    url: basePath
   };
   if (Object.keys(req.query).length) {
-    const { email, id, provider, name, type } = req.query;
+    const { email, id, provider, name, type, origin, windowId } = req.query;
 
     const user = await User.findOne({
       where: {
@@ -71,29 +85,24 @@ export const addSocialProfileToBody = async (req, res, next) => {
     let errorMessage = 'Something went wrong. Please try again';
 
     if (user && type === 'signup') {
-      if (user.socialId) {
-        errorMessage = 'An account for this Facebook user already exists, please sign in.';
-      }
-      if (user.email) {
-        errorMessage = 'An account with this email already exists, please sign in with your password.';
+      if (user.socialId || user.email) {
+        errorMessage = 'An account for this user already exists, please sign in.';
       }
 
-      response.url += `/auth/login?error=${errorMessage}`;
-      return res.json(response);
+      response.url +=  (!origin || origin === 'web') ? `/auth/login?error=${errorMessage}` : `${process.env.API_ROOT}api/v1/ppt/authorization?error=${errorMessage}`;
+      return socialAuthResponse({ id: windowId, token: response.token, errorMessage }, (err, sendResponse) => res.json(sendResponse ? response : {}));
     }
 
     if (type === 'signin') {
       if (user && user.socialId === id) {
-        const token = createJwtToken({ id: user.id });
-        return res.json({
-          token,
-          url: `${basePath}/poll/list`,
-        });
+        response.token = createJwtToken({ id: user.id });
+        response.url += (!origin || origin === 'web') ? `/poll/list` : `${process.env.API_ROOT}api/v1/ppt/main?error=0`
+        return socialAuthResponse({ id: windowId, token: response.token }, (err, sendResponse) => res.json(sendResponse ? response : {}));
       }
 
       errorMessage = 'Unable to login, if you do not have an account, please sign up.';
-      response.url = `/auth/login?error=${errorMessage}`;
-      return res.json(response);
+      response.url += (!origin || origin === 'web') ? `/auth/login?error=${errorMessage}` : `${process.env.API_ROOT}api/v1/ppt/authorization?error=${errorMessage}`;
+      return socialAuthResponse({ id: windowId, token: response.token, errorMessage }, (err, sendResponse) => res.json(sendResponse ? response : {}));
     }
 
     if (!user) {
@@ -111,7 +120,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
 
 export const socialCallback = async (req, res, next) => {
   const token = createJwtToken({ id: req.body.userId });
-  const { planId } = req.query;
+  const { planId, origin, windowId } = req.query;
   const response = {
     token,
     url: basePath,
@@ -121,9 +130,11 @@ export const socialCallback = async (req, res, next) => {
     response.url += `${process.env.API_ROOT}api/v1/registration/signup-email?${planId ? `&plandId=${planId}` : ''}`;
   } else if (planId) {
     response.url += `${process.env.API_ROOT}api/v1/registration/signup-payment?planId=${planId}`;
+  } else if (!origin || origin === 'web') {
+    response.url += '/poll/list';
   } else {
-    response.url += `/poll/list`;
+    response.url += `${process.env.API_ROOT}api/v1/ppt/main?error=0`;
   }
 
-  return res.json(response);
+  socialAuthResponse({ id: windowId, token: response.token }, (err, sendResponse) => res.json(sendResponse ? response : {}));
 };

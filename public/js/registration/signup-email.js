@@ -27,8 +27,8 @@ function initialize() {
     $("[name=email]").siblings('label').addClass('active');
   }
 
-  var token = localStorage.getItem('token');
-  var planId = localStorage.getItem('planId');
+  var token = BrowserStorage.get('token');
+  var planId = BrowserStorage.get('planId');
 
   if (token) {
     token = token.replace('#_', '');

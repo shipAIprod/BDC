@@ -37,4 +37,8 @@ router.put('/feedback/star',
   controller.starFeedback,
   controller.responseHandlerForStarFeedback);
 
+if(process.env.NODE_ENV !== 'prod') {
+  router.post('/log', controller.log);
+}
+
 module.exports = router;

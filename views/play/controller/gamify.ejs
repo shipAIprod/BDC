@@ -26,7 +26,7 @@
 
     function checkForValidSession() {
       var token = GameToken.get();
-      var skippedAccounts = localStorage.getItem('skipped_registration');
+      var skippedAccounts = BrowserStorage.get('skipped_registration');
       try {
         skippedAccounts = JSON.parse(skippedAccounts) || [];
       } catch (e) {
@@ -61,7 +61,7 @@
     }
 
     function getUserName(userId, authType, callback) {
-      var token = localStorage.getItem('authorization_token'),
+      var token = BrowserStorage.get('authorization_token'),
         path = '';
 
       if (!token || !links.voterInfo || !accountName || !authType || ['email', 'facebook'].indexOf(authType) === -1) {
@@ -83,7 +83,7 @@
           if (data && (data.errorMessage || !data.name)) {
             return callback(true);
           }
-          localStorage.setItem('voterName', data.name);
+          BrowserStorage.set('voterName', data.name);
           callback(null);
         },
         error: function(err) {
@@ -93,9 +93,9 @@
     }
 
     function saveUserInfo(data, authType, cb) {
-      localStorage.setItem('userId', data.id);
-      localStorage.setItem('authorization_token', data.authorization_token);
-      localStorage.setItem('authType', authType);
+      BrowserStorage.set('userId', data.id);
+      BrowserStorage.set('authorization_token', data.authorization_token);
+      BrowserStorage.set('authType', authType);
       updateSkippedAccounts(false);
       getUserName(data.id, authType, cb);
     }
@@ -191,20 +191,20 @@
       if(typeof add === 'undefined') {
         add = true;
       }
-      var skippedAccounts = JSON.parse(localStorage.getItem('skipped_registration')) || [];
+      var skippedAccounts = JSON.parse(BrowserStorage.get('skipped_registration')) || [];
 
       if (add) {
-        localStorage.removeItem('authorization_token');
+        BrowserStorage.remove('authorization_token');
         skippedAccounts.indexOf(accountName) === -1 && skippedAccounts.push(accountName);
       } else {
         skippedAccounts.indexOf(accountName) !== -1 && skippedAccounts.splice(skippedAccounts.indexOf(accountName), 1);
       }
 
-      localStorage.setItem('skipped_registration', JSON.stringify(skippedAccounts));
+      BrowserStorage.set('skipped_registration', JSON.stringify(skippedAccounts));
     }
 
     function getUserVoteLink() {
-      var authType = localStorage.getItem('authType');
+      var authType = BrowserStorage.get('authType');
       if (!links.userVoteLinkGenerator || !authType) return;
       $.get(links.userVoteLinkGenerator + authType)
       .done(function(data) {
@@ -216,7 +216,7 @@
     }
 
     function getVoterName() {
-      return localStorage.getItem('voterName');
+      return BrowserStorage.get('voterName');
     }
 
     function userVote(data, cb) {
@@ -250,8 +250,8 @@
     }
 
     function getVoterPolls(cb) {
-      var userId = localStorage.getItem('userId'),
-        authType = localStorage.getItem('authType'),
+      var userId = BrowserStorage.get('userId'),
+        authType = BrowserStorage.get('authType'),
         path = '',
         token = GameToken.get();
       if (!userId || !authType || ['email', 'facebook'].indexOf(authType) === -1 || !token || !links.voterInfo || !pollId) return cb(true);
@@ -276,8 +276,8 @@
     }
 
     function getVoterVotes(pollId, cb) {
-      var userId = localStorage.getItem('userId'),
-        authType = localStorage.getItem('authType'),
+      var userId = BrowserStorage.get('userId'),
+        authType = BrowserStorage.get('authType'),
         path = '',
         token = GameToken.get();
       if (!userId || !authType || ['email', 'facebook'].indexOf(authType) === -1 || !token || !links.voterInfo || !pollId) return cb(true);
@@ -303,8 +303,8 @@
     }
 
     function getVoterInfo(cb) {
-      var userId = localStorage.getItem('userId'),
-        authType = localStorage.getItem('authType'),
+      var userId = BrowserStorage.get('userId'),
+        authType = BrowserStorage.get('authType'),
         path = '',
         token = GameToken.get();
       if (!userId || !authType || ['email', 'facebook'].indexOf(authType) === -1 || !token || !links.voterInfo || !accountName) return cb(true);
@@ -345,10 +345,10 @@
     }
 
     function logout() {
-      localStorage.removeItem('authorization_token');
-      localStorage.removeItem('authType');
-      localStorage.removeItem('userId');
-      localStorage.removeItem('voterName');
+      BrowserStorage.remove('authorization_token');
+      BrowserStorage.remove('authType');
+      BrowserStorage.remove('userId');
+      BrowserStorage.remove('voterName');
       window.location.href = links.login;
     }
 

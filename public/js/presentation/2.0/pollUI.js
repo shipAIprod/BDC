@@ -13,13 +13,13 @@ var PollUI = (function($, linkOptions, links, PollS, uiNotification, TokenM, req
       callback: onPollUpdate
     }]);
     var tokens = TokenM.get();
-    if(tokens.link) {
+    if(tokens.link.length) {
       $('.presentation-side-buttons .btn-poll-controls').hide();
       $('.presentation-side-buttons .second-distancer').hide();
       $('.presentation__ctrlfooter.embed').show();
       $('body').addClass('presentationmode--embed');
       authenticationMethod = 'link';
-    } else if(tokens.session) {
+    } else if(tokens.session.length) {
       $('.presentation-side-buttons .btn-poll-edit').attr('href', links.editPoll + PollS.id());
       $('.presentation-side-buttons .btn-poll-new').attr('href', links.createPoll);
       $('.presentation__ctrlfooter.regular').show();
@@ -99,11 +99,24 @@ var PollUI = (function($, linkOptions, links, PollS, uiNotification, TokenM, req
 
     $('.btn-poll-reset').on('click', function(e) {
       e.preventDefault();
-      if(confirm('Are you sure you want to reset poll votes?')) {
-        PollS.reset(function(err) {
-          err && uiNotification.new('Failed to reset poll votes.' + errorMessageCTAString());
-        });
-      }
+      $('.confirmation').addClass('confirmation--visible');
+    });
+
+    $('.btn-cancelconfirmation').on('click', function(e) {
+      e.preventDefault();
+      $('.confirmation').removeClass('confirmation--visible');
+    });
+
+    $('.btn-reset-confirmation').on('click', function(e) {
+      e.preventDefault();
+      $('.confirmation').removeClass('confirmation--visible');
+      resetPoll();
+    });
+  }
+
+  function resetPoll() {
+    PollS.reset(function(err) {
+      err && uiNotification.new('Failed to reset poll votes.' + errorMessageCTAString());
     });
   }
 

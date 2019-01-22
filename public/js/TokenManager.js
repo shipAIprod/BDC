@@ -1,13 +1,10 @@
-var TokenManager = (function(storage, embedId) {
+var TokenManager = (function(embedId, storage) {
   'use strict';
-
-  var sessionToken = storage.getItem('token') || "";
-  var linkToken = embedId || "";
 
   var get = function() {
     return {
-      session: sessionToken,
-      link: linkToken
+      session: storage.get('token') || "",
+      link: embedId || ""
     };
   };
 
@@ -19,4 +16,4 @@ var TokenManager = (function(storage, embedId) {
     get: get,
     set: set
   };
-})(localStorage, getParameterByName('eId'));
+})(getParameterByName('eId'), BrowserStorage);

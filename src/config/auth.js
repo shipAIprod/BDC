@@ -5,6 +5,7 @@ import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import Group from '../models/group';
 import EndpointSetting from '../models/endpoint_setting';
 import Plan from '../models/plan';
+import UserSettings from '../models/user_settings';
 
 import User from '../api/users/user.model';
 import {
@@ -21,15 +22,15 @@ function authenticate(email, password) {
     where: {
       email
     }, include: [
-      Plan, EndpointSetting, Group
+      Plan, EndpointSetting, Group, UserSettings
     ]
   }).then((user) => {
     if (!user) throw new IncorrectUsernameError();
     return user.verifyPassword(password)
-      .then((valid) => {
-        if (!valid) throw new IncorrectPasswordError();
-        return user;
-      });
+    .then((valid) => {
+      if (!valid) throw new IncorrectPasswordError();
+      return user;
+    });
   });
 }
 

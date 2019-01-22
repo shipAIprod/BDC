@@ -1,0 +1,29 @@
+<div class="polls template-page hide" id="qa-config">
+  <%- include('../components/confirmation') %>
+    <!-- Header -->
+    <div class="polls__head polls__head--compact">
+      <div class="header">
+        <div class="header__msg">
+          <a href="#" class="btn-back">
+          <i class="exicon-arrow"></i>Back</a>
+          <p>Configure the look & feel of your poll</p>
+        </div>
+      </div>
+    </div>
+    <div class="polls__config">
+      <div class="config config--withctrl">
+        <div class="config__ctrl">
+          <a href="#" class="btn btn-icon btn-add">
+            <p>Add to slide</p>
+            <i class="exicon-pluscircle"></i>
+          </a>
+        </div>
+        <div class="config__opts">
+          <form class="form">
+            <%- include('../components/qa-config') %>
+          </form>
+        </div>
+      </div>
+    </div>
+    <%- include('../components/footer') %>
+</div>

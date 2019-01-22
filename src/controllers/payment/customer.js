@@ -16,11 +16,11 @@ let getOrCreateCustomerId = (userId, planId, amount, userEmail, paymentData, clb
           console.log("error when updating user's customer id settings", err);
           clb(null);
         });
-      })
+      });
     } else {
       return clb(null);
     }
-  })
+  });
 };
 
 let getExistingCustomerId = (userId, clb) => {

@@ -1,0 +1,35 @@
+<html>
+
+<head>
+  <base href="<%- basePath %>">
+  <title>Please wait</title>
+</head>
+
+<body>
+  Please wait...
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+  <script src="static/js/utils.js<%- versionSuffix %>"></script>
+  <script>
+    $(document).ready(function($) {
+      var basePath = '<%- basePath %>';
+      var url = '<%- socialAuthLink %>';
+      var provider = '<%- provider %>';
+      var windowId = getParameterByName('wId');
+      var newUser = +getParameterByName('nU');
+
+      if(windowId) {
+        BrowserStorage.set('windowId', windowId, true);
+      }
+      setAuthorizationParameters(provider, newUser ? 'signup' : 'signin', 'ppt');
+      window.location.href = url;
+    });
+
+    function setAuthorizationParameters(provider, type, origin) {
+      BrowserStorage.set('provider', provider);
+      BrowserStorage.set('type', type);
+      BrowserStorage.set('origin', origin);
+    }
+  </script>
+</body>
+
+</html>

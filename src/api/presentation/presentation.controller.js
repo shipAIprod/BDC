@@ -17,10 +17,10 @@ export const getPresentationPage = (req, res) => {
   }
   if (!isNaN(Number(req.query.id))) {
     req.model = getPresentationPageModel(req.query.id, {
-      canStartStopPolls: true
+      canStartStopPolls: true,
     });
     res.render(req.model.template, req.model);
-  } else if (req.query.eId.length === 64) {
+  } else if (req.query.eId && req.query.eId.length === 64) {
     getLinkInfo({
       link: req.query.eId
     }, (err, data) => {
@@ -36,28 +36,45 @@ export const getPresentationPage = (req, res) => {
 };
 
 export const getPresentationPageSettings = (req, res) => {
-  if(!req.pollId) {
+  if(!req.pollId && !req.userId) {
     return res.status(400).end();
   }
-  settings.get(req.pollId, (err, data) => {
+  const idType = typeof req.pollId === 'number' ? 'poll' : 'user';
+
+  settings.get({
+    id: req.pollId || req.userId,
+    idType,
+  }, (err, data) => {
     if(err) {
       return res.status(400).end();
     }
-    res.json(data);
+    if(!data && idType === 'poll' && req.userId) {
+      settings.get({
+        id: req.userId,
+        idType: 'user'
+      }, (err, data) => {
+        if(err) {
+          return res.status(400).end();
+        }
+        res.json(data);
+      });
+    } else {
+      res.json(data);
+    }
   });
 };
 
 export const updatePresentationPageSettings = (req, res) => {
-  if(!req.body.settings || !req.pollId) {
+  if(!req.body.settings || (!req.pollId && !req.userId)) {
     return res.status(400).end();
   }
-  try {
-    req.body.settings = JSON.parse(req.body.settings);
-  } catch(e) {
-    console.log('updatePresentationPageSettings: Corrupted settings JSON');
-    return res.status(400).end();
-  }
-  settings.save(req.pollId, req.body.settings);
+  const idType = typeof req.pollId === 'number' ? 'poll' : 'user';
+
+  settings.save({
+    id: req.pollId || req.userId,
+    idType,
+    settings: req.body.settings,
+  });
   res.status(200).end();
 };
 
@@ -93,10 +110,13 @@ const getPresentationPageModel = (initPollId, options = {}) => {
       userData: `${viewModel.basePath}presentation/user/data`,
       userLogo: `${viewModel.basePath}presentation/user/logo`,
       login: `${viewModel.basePath}presentation/login`,
+      log: `${viewModel.basePath}api/v1/open/log`,
       customTemplate: `${viewModel.basePath}presentation/custom`,
       presentationLink: `${viewModel.basePath}presentation/poll/link`,
       uploadImageLink: `${viewModel.basePath}api/v1/asset/image/`,
       pageSettings: `${viewModel.basePath}presentation/poll/page/settings`,
+      PPTAddinMainPage: `${viewModel.basePath}api/v1/ppt/main`,
+      authorizationPage: `${viewModel.basePath}api/v1/ppt/authorization`,
       editPoll: `${process.env.SERVER_ORIGIN}/poll/edit/`,
       resetPoll: `${viewModel.basePath}api/v1/poll/reset`,
       createPoll: `${process.env.SERVER_ORIGIN}/poll/create`,
@@ -112,7 +132,7 @@ export const authenticate = (req, res, next) => {
         req.token.id) &&
       !(req.query.eId &&
       req.query.eId.length === 64)) {
-    return res.status(404).end();
+    return res.status(401).end();
   }
 
   if(req.query.eId) {
@@ -124,7 +144,7 @@ export const authenticate = (req, res, next) => {
         if(req.route.path.indexOf('custom') !== -1) {
           return res.redirect('login');
         } else {
-          return res.status(404).end();
+          return res.status(401).end();
         }
       }
       req.pollId = (!isNaN(Number(req.query.id)) && +req.query.id) || +data.selectedPollId;
@@ -136,7 +156,7 @@ export const authenticate = (req, res, next) => {
     req.pollId = (!isNaN(Number(req.query.id)) && +req.query.id) || null;
     next();
   } else {
-    res.status(404).end();
+    res.status(401).end();
   }
 };
 

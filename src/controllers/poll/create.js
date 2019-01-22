@@ -81,7 +81,9 @@ const insertPollSettings = (data, callback) => {
     WEBCallToActionText: WEB.callToActionText,
     WEBCallToActionSelectedBackground: WEB.callToActionSelectedBackground,
     TWText: data.TW && data.TW.TWText,
-    TWImage: data.TW && data.TW.TWImage
+    TWImage: data.TW && data.TW.TWImage,
+    TWPollType: data.TW && data.TW.TWPollType,
+    TWPostId: data.TW && data.TW.TWPostId,
   })
   .save()
   .then(() => {
@@ -103,7 +105,6 @@ const collectOptionsDataToInsert = (data) => {
       optionText: option.text,
       optionImage: option.optionImage || null,
       TWHashtag: option.TWHashtag || null,
-      userOptionId: 321, // TODO: Generalize
       isDeleted: false,
       order: 2,
       nextLink: option.nextLink || null,

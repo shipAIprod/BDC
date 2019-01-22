@@ -37,6 +37,22 @@ export function sendEmail ({subject, body, email, attachment}, cb) {
   });
 }
 
+export function listRequest(req, res) {
+  if(typeof req.body.email !== 'string' ||
+     req.body.email.length > 320 ||
+     typeof req.body.type !== 'string' ||
+     req.body.type.length > 50) {
+    return res.status(400).end();
+  }
+  sendEmail({
+    subject: req.body.type,
+    body: req.body.email,
+    email: process.env.marketingMail
+  }, (response) => {
+    res.status(response.statusCode).end();
+  });
+}
+
 export function forgotPassword(req, res, next) {
   let name = ""; // don't give away their name
   let subject = 'Password Reset Request';

@@ -5,10 +5,12 @@ import insertAnalytics from '../../controllers/poll/DDB/editAnalytics';
 import getPoll from '../../controllers/poll/getPoll';
 import { getUserIdByLink } from '../../controllers/poll/presentation';
 import responseController from '../../controllers/responseLimit';
-import resetPollVotes from '../../controllers/poll/DDB/resetPollVotes';
+import resetPollVoters from '../../controllers/poll/DDB/resetPollVoters';
+import logger from '../../controllers/aws/logging';
 import User from '../../models/user';
 import PollSettings from '../../models/poll_settings';
 import stopPoll from '../../controllers/poll/stop';
+import VotePercentages from '../../api/poll/votePercentages';
 import clients from '../event/clients';
 import hash from 'hash.js';
 
@@ -218,18 +220,28 @@ const getActivationLink = (req, res, next) => {
 
 const reset = (req, res) => {
   const pollId = req.body.pollId;
+  const logStream = 'poll-resets';
   if (!pollId) {
     return res.status(400).json({ error: 'missing parameter: poll id is required'});
   }
   getPoll.getPollByPollIdAndUserId(pollId, req.user.id, (poll) => {
-    insertAnalytics(poll, 'all', (err) => {
-      if (err) {
-        return res.status(400).json({error: 'data is not reseted'});
-      }
+    VotePercentages.getResults(poll.id, (data) => {
+      data.reason = 'Results snapshot before poll reset';
+      logger.put({
+        message: JSON.stringify(data),
+        category: logStream
+      }, (err) => {
+        err && console.log(`Failed logger ${logStream}`, err);
+      });
+      insertAnalytics(poll, 'all', (err) => {
+        if (err) {
+          return res.status(400).json({error: 'data is not reseted'});
+        }
 
-      resetPollVotes(pollId, (err)  => {
-        console.log('resetPollVotes', err);
-        res.send({poll});
+        resetPollVoters(pollId, (err)  => {
+          console.log('resetPollVoters', err);
+          res.send({poll});
+        });
       });
     });
   }, () => res.status(400).json({ error: 'data was not removed from DDB'}));

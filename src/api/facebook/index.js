@@ -1,6 +1,6 @@
 import express from 'express';
 import authentication from './authenticate';
-import { getVotesFromPost } from '../../controllers/facebook/HTMLParser';
+import { parseFacebookPoll } from '../../controllers/social/HTMLParser';
 import pages from '../../controllers/facebook/pages';
 
 const router = express.Router();
@@ -9,6 +9,7 @@ router.get('/authState', authentication.getState);
 router.get('/confirm', authentication.confirm);
 router.put('/reset', authentication.reset);
 
+// TODO: Clean up, move these to controller file(s)
 router.get('/pages', (req, res) => {
   pages.get(req.user.id, (result) => {
     res.send(result);
@@ -27,7 +28,7 @@ router.get('/posts', (req, res) => {
 router.get('/:pageId/:postId/html/votes', async (req, res) => {
   const { pageId, postId } = req.params;
   try {
-    const options = await getVotesFromPost(+pageId, +postId);
+    const options = await parseFacebookPoll(+pageId, +postId);
     return res.json(options);
   } catch ({ message }) {
     return res.status(400).json({ message });

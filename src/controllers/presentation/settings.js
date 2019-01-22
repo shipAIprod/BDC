@@ -11,7 +11,7 @@ const supportedSettings = {
   },
   'chartColor': {
     type: 'string',
-    support: ['default', 'blue', 'gold']
+    support: ['default', 'blue', 'gold', 'bw']
   },
   'chartType': {
     type: 'string',
@@ -27,7 +27,7 @@ const supportedSettings = {
   },
   'qaTheme': {
     type: 'string',
-    support: ['bluetheme', 'goldtheme', 'greentheme', 'bwtheme']
+    support: ['default', 'bluetheme', 'goldtheme', 'greentheme', 'bwtheme']
   },
   'qaType': {
     type: 'string',
@@ -39,13 +39,20 @@ const supportedSettings = {
   },
 };
 
+const supportedIdTypes = ['poll', 'user'];
 const fifteenDaysInSeconds = 60*60*24*15;
 
-export const get = (pollId, cb) => {
-  cache.get(`presentationPageSettings_${pollId}`, cb);
+export const get = ({id, idType}, cb) => {
+  if(supportedIdTypes.indexOf(idType) === -1) {
+    return cb(true);
+  }
+  cache.get(`presentationPageSettings_${idType}_${id}`, cb);
 };
 
-export const save = (pollId, rawInput) => {
+export const save = ({id, idType, settings: rawInput}) => {
+  if(supportedIdTypes.indexOf(idType) === -1) {
+    return;
+  }
   const settings = {};
   for(let setting in rawInput) {
     if(!rawInput.hasOwnProperty(setting)) continue;
@@ -57,5 +64,5 @@ export const save = (pollId, rawInput) => {
     }
     settings[setting] = rawInput[setting];
   }
-  cache.setex('presentationPageSettings_' + pollId, fifteenDaysInSeconds, JSON.stringify(settings));
+  cache.setex(`presentationPageSettings_${idType}_${id}`, fifteenDaysInSeconds, JSON.stringify(settings));
 };

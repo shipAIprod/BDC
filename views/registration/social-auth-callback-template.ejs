@@ -1,0 +1,50 @@
+<html>
+
+<head>
+  <base href="<%- basePath %>">
+  <title>Please wait</title>
+</head>
+
+<body>
+  Please wait...
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+  <script src="static/js/utils.js<%- versionSuffix %>"></script>
+  <script>
+    $(document).ready(function($) {
+      var basePath = '<%- basePath %>';
+      var user = '<%- user %>';
+      var type = BrowserStorage.get('type');
+      var planId = BrowserStorage.get('planId');
+      var windowId = BrowserStorage.get('windowId', true);
+      var origin = BrowserStorage.get('origin') || 'web';
+      var url = '<%- socialAuthLink %>?type=';
+
+      url += type ? type : 'signin';
+      url += planId ? '&planId=' + planId : '';
+      url += windowId ? '&windowId=' + windowId : '';
+      url += '&origin=' + origin;
+
+      $.ajax({
+        url: url,
+        type: 'GET',
+        data: JSON.parse(user),
+        success: function(data) {
+          if(data) {
+            BrowserStorage.remove('signOut');
+            if(data.token) {
+              BrowserStorage.set('token', data.token);
+            }
+            if(data.url) {
+              window.location.href = data.url;
+            }
+          }
+        },
+        error: function(err, errorMessage) {
+          $('body').append('<p>' + errorMessage + '</p>');
+        },
+      });
+    });
+  </script>
+</body>
+
+</html>

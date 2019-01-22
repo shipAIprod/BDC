@@ -1,9 +1,9 @@
-import Sequelize from 'sequelize';
 import { parseNumber, getCountryCallingCode } from 'libphonenumber-js';
 import database from '../../lib/database.js';
 import Plan from '../../models/plan';
 import User from '../../models/user';
 import UserSettings from '../../models/user_settings';
+import userSettings from '../../controllers/user/settings';
 import UserTour from '../../models/user_tour';
 import endpointSetting from '../../models/endpoint_setting';
 import View from '../../models/view';
@@ -13,13 +13,23 @@ import UserUpdate from '../../controllers/user/update';
 import twilioController from '../../controllers/twilio/controller';
 import Customer from '../../controllers/payment/customer';
 import Charge from '../../controllers/payment/charge';
+import Subscription from '../../controllers/payment/subscription';
 import PlanController from '../../controllers/plan/index';
 import Template from '../../models/template';
 import UserTemplate from '../../models/user_template';
 import * as EmailController from '../email/email.controller';
 import resourceLimitController from '../../controllers/responseLimit/index';
+import getPoll from '../../controllers/poll/getPoll';
+import updatePoll from '../../controllers/poll/update';
+import insertNotification from '../../controllers/notification/insert';
 import Stripe from 'stripe';
 import randtoken from 'rand-token';
+
+const DDBThroughput = {
+  local: 1,
+  staging: 7,
+  prod: 30
+};
 
 const getPlan = (req, res) => {
   PlanController.getPlanById(req.query.planId, (plan) => {
@@ -43,7 +53,7 @@ const checkCoupon = (req, res) => {
   }
   Coupon.get(req.query.coupon, (coupon) => {
     console.log('coupon', coupon);
-    if (coupon) {
+    if (coupon && coupon.valid) {
       res.send({
         percent_off: coupon.percent_off,
         currency: coupon.currency,
@@ -55,53 +65,128 @@ const checkCoupon = (req, res) => {
   });
 };
 
-const changePlan = (req, res) => {
-  const paymentData = req.body.paymentData;
-  const userId = req.user.id;
-  const coupon = req.body.coupon;
-  const planId = req.body.planId;
-  const user = req.user;
-  const currentPlanId = user.planId;
-  PlanController.getPlanById(planId, (plan) => {
-    const currentPlanPrice = user.plan.price;
-
-    if (plan.price === 0) {
-      if (user.planId !== plan.id) {
-        return UserUpdate(user, ['planId'], [plan.id], () => {
-          updateLimitAndSendPlanChangedEmail(user, plan);
-          res.send({});
-        }, () => {
-          res.status(400).json({ error: 'User plan was not changed' });
-        });
-      }
-      return res.send({});
+const updateLimitAndSendPlanChangedEmail = (user, plan, isRecurring = true) => {
+  Subscription.cancel(user.user_setting.stripeSubscriptionId, async (err) => {
+    if(plan.id > 2 && plan.id !== 8) {
+      await updatePollTextReplies(user.id);
     }
-    const amount = plan.price - currentPlanPrice;
-    Customer.getOrCreateCustomerId(userId, planId, amount, user.email, paymentData, (customerId) => {
+    if(!plan.recurring) {
+      await userSettings.updateActivatingDate(user.id, plan.length);
+      resourceLimitController.updateLimit(plan, user.id);
+    } else if(plan.previousPlanFree) {
+      plan.responses = 0;
+      resourceLimitController.updateLimit(plan, user.id);
+    }
+    sendPlanChangeEmail('User changed plan', user, plan);
+  });
+};
+
+const unsubscribePlan = (req, res) => {
+  Subscription.cancel(req.user.user_setting.stripeSubscriptionId, (err) => {
+    res.status(err ? 400 : 200).end();
+  });
+};
+
+const changePlan = (req, res) => {
+  const {
+    paymentData,
+    coupon,
+    planId,
+    recurring
+  } = req.body;
+  const user = req.user;
+  const {
+    id: userId,
+    planId: currentPlanId,
+    plan: {
+      tierId: currentPlanTier
+    }
+  } = user;
+
+  PlanController.getPlanById(planId, async (plan) => {
+    plan.recurring = recurring;
+    plan.previousPlanFree = +currentPlanTier === 1;
+    if (plan.price === 0) {
+      return switchToFreePlan(user, plan, (err) => {
+        if(err) {
+          res.status(400).json({ error: 'User plan was not changed' });
+        } else {
+          res.send({});
+        }
+      });
+    }
+
+    Customer.getOrCreateCustomerId(userId, planId, plan.price || plan.recurringPrice, user.email, paymentData, (customerId) => {
       if (!customerId) {
         return res.status(400).json({ error: 'User plan was not changed' });
       }
 
-      Charge.doCharge(userId, plan.id, amount, customerId, coupon, (err) => {
-        if (err) return res.status(400).json({ error: 'Error when charging the card' });
-        UserUpdate(user, ['planId'], [plan.id], () => {
-          if (currentPlanId === 1 || currentPlanId === 8) {
-            resourceLimitController.getPlanInfo(userId, (planInfo) => {
-              let previousPlanLimit = planInfo.planLimit;
-              updateLimitAndSendPlanChangedEmail(user, plan, previousPlanLimit);
-              res.send({});
-            });
-          } else {
-            updateLimitAndSendPlanChangedEmail(user, plan);
-            res.send({});
+      const onStripeOpComplete = async (error, response = {}) => {
+        if(error) {
+          return res.status(400).json({ error });
+        }
+        if(response.trial && response.trial.active) {
+          await insertNotification.new({
+            text: `Your new plan (${plan.name}), will kick in ${Math.round(response.trial.time/60/60/24)} days, when your current plan expires`,
+            url: null,
+            userIds: [userId]
+          });
+        }
+        onPlanUpgrade(user, plan, (error) => {
+          if(error) {
+            return res.status(400).json({ error });
           }
-        }, () => {
-          res.status(400).json({ error: 'User plan was not changed' });
+          res.send({});
         });
-      });
+      };
+
+      if(recurring) {
+        Subscription.create({
+          customer: customerId,
+          user,
+          plan,
+          coupon,
+        }, onStripeOpComplete);
+      } else {
+        oneTimeCharge(
+          user,
+          plan.id,
+          plan.price,
+          customerId,
+          coupon,
+          onStripeOpComplete
+        );
+      }
     });
   }, () => {
     res.status(400).json({ error: "Selected plan doesn't exist" });
+  });
+};
+
+const switchToFreePlan = (user, plan, cb) => {
+  if (user.planId === plan.id) {
+    return cb(null);
+  }
+  UserUpdate(user, ['planId'], [plan.id], () => {
+    updateLimitAndSendPlanChangedEmail(user, plan);
+    cb(null);
+  }, () => {
+    cb(true);
+  });
+};
+
+const oneTimeCharge = (user, planId, amount, customerId, coupon, cb) => {
+  Charge.doCharge(user.id, planId, amount, customerId, coupon, (err) => {
+    cb(err ? 'Error when charging the card' : null);
+  });
+};
+
+const onPlanUpgrade = (user, plan, cb) => {
+  UserUpdate(user, ['planId'], [plan.id], async () => {
+    updateLimitAndSendPlanChangedEmail(user, plan);
+    cb(null);
+  }, () => {
+    cb('User plan was not changed');
   });
 };
 
@@ -141,8 +226,13 @@ const changePhoneNumber = (req, res, next) => {
     ) {
     return res.status(400).end();
   }
+  const isTest = req.body.test;
   const user = req.user;
-  twilioController.buyPhoneNumber(req.body.phoneNumber, user.email, (phoneSID) => {
+  twilioController.buyPhoneNumber({
+    phoneNumber: req.body.phoneNumber,
+    email: user.email,
+    isTest
+  }, (phoneSID) => {
     req.body.countryCode = req.body.countryCode.toUpperCase();
     req.body.phoneNumber = req.body.phoneNumber.replace(`+${getCountryCallingCode(req.body.countryCode)}`, '');
     UserSettings.update({
@@ -306,41 +396,48 @@ const checkAccountName = (req, res) => {
     });
 };
 
-const changeEventDate = (req, res) => {
-  if (!req.user.id || !req.body.date) {
-    return res.status(400).json({ error: 'missing parameters' });
+const giveInitialPlan = async (req, res, next) => {
+  const plans = await PlanController.getPlansByCharacteristics({
+    location: 'us',
+    userStatus: 's',
+    length: 'month',
+    isRecurring: 0
+  });
+  if(!plans || !plans.length) {
+    console.log('Failed to get plans for giveInitialPlan:', plans);
+    return res.status(400).end();
   }
-  const activatingDate = new Date(+req.body.date);
-  UserSettings.update({ activatingDate: activatingDate.toISOString() }, { where: { userId: req.user.id } })
-    .then((userSettings) => {
-      res.send({});
-    }).catch((err) => {
-      res.status(400).json({ error: 'error when changing activating date' });
-      console.log('error when changing activating date', err);
-    });
-};
 
-const giveInitialPlan = (req, res, next) => {
-  Plan.findOne({ where: { price: 0 } }).then((plan) => {
-    if (plan) {
-      User.update({ planId: plan.id }, { where: { userId: req.body.userId } })
-        .then((updated) => {
-          req.planId = plan.id;
-          req.body.id = req.body.userId;
-          sendPlanChangeEmail('New user registered', req.body, plan);
-          next();
-        })
-        .catch((err) => {
-          console.log('error when giving the user initial planId', err);
-          res.status(400).json({ error: "we weren't able to give you an initial plan" });
-        });
-    } else {
-      console.log('there are no free plan');
-      res.status(400).json({ error: 'there is no free plan in our database' });
+  let freePlan = null;
+  for(const plan of plans) {
+    if(plan.name === 'Free') {
+      freePlan = plan;
+      break;
     }
-  }).catch((err) => {
-    console.log('error when getting free plan id', err);
-    res.status(400).json({ error: 'there is no free plan in our database' });
+  }
+  if(!freePlan) {
+    console.log('Failed to find free plan for giveInitialPlan');
+    return res.status(400).end();
+  }
+
+  User.update({
+    planId: freePlan.id
+  }, {
+    where: {
+      userId: req.body.userId
+    }
+  })
+  .then((updated) => {
+    req.planId = freePlan.id;
+    req.body.id = req.body.userId;
+    sendPlanChangeEmail('New user registered', req.body, freePlan);
+    next();
+  })
+  .catch((err) => {
+    console.log('Failed to assign an initial plan for giveInitialPlan:', err);
+    res.status(400).json({
+      error: 'Failed to assign an initial plan'
+    });
   });
 };
 
@@ -385,14 +482,34 @@ const setInitialTours = (req, res, next) => {
   });
 };
 
-const updateLimitAndSendPlanChangedEmail = (user, plan, previousPlanLimit = 0) => {
-  resourceLimitController.updateLimit(plan.id, user.id, previousPlanLimit);
-  sendPlanChangeEmail('User changed plan', user, plan);
+const updatePollTextReplies = async (userId) => {
+  let polls = await getPoll.getAllPollsByUserId(userId);
+  polls = getPoll.filterPollsByTextReply(polls, {
+    filter: '. Powered by swiftpolling.com',
+    replace: ''
+  });
+  await processTextReplyUpdates(polls);
 };
+
+const processTextReplyUpdates = async (polls) => {
+  const maxRequests = DDBThroughput[process.env.NODE_ENV];
+  let numRequests = 0;
+  while(numRequests < maxRequests && polls.length) {
+    const poll = polls.shift();
+    await updatePoll.updateTextReply({
+      pollId: poll.id,
+      textReply: poll.poll_setting.textReply
+    });
+    numRequests++;
+  }
+  polls.length && setTimeout(async () => {
+    await processTextReplyUpdates(polls);
+  }, 1000);
+}
 
 let sendPlanChangeEmail = (subject, user, plan) => {
   let { id: userId, name: userName, email: email } = user;
-  let planName = plan.name;
+  let planName = `[${plan.name}][${plan.location}][${plan.userStatus}][${plan.length}]`;
   let planId = plan.id;
   const body = `Hi Swift support,<br><br>
               User has changed the plan:<br><br>
@@ -417,6 +534,7 @@ export default {
   getPlans,
   getPlan,
   changePlan,
+  unsubscribePlan,
   getPhoneNumbers,
   checkCoupon,
   changePhoneNumber,
@@ -429,6 +547,5 @@ export default {
   updateUser,
   updateUserCardInfo,
   checkAccountName,
-  changeEventDate,
   giveInitialPlan,
 };

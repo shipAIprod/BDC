@@ -2,12 +2,20 @@ var selectedPlanId;
 
 var $emailInput = $('input[name="email"]');
 var $formGroup = $emailInput.closest('.form-group');
+var env = 'web';
+var reRouting = false;
 
-function initSignUpPage() {
+function initSignUpPage(officeReady) {
   selectedPlanId = getQueryParam('planId');
+  if(officeReady) {
+    env = 'ppt';
+  } else {
+    perpetualLogin();
+  }
+  $('input[name="accountName"]').focus();
   $('#create-user-form').submit(function(event) {
     event.preventDefault();
-    if (!checValidity()) {
+    if (!checkValidity()) {
       return;
     }
     // Set identity early
@@ -23,9 +31,9 @@ function initSignUpPage() {
       contentType: "application/json; charset=utf-8",
       success: function(data) {
         if (data && data.token) {
-          localStorage.setItem('token', data.token);
+          BrowserStorage.set('token', data.token);
         }
-        window.location.href = basePath + 'api/v1/registration/signup-' + (selectedPlanId ? 'payment?planId=' + selectedPlanId : 'onboarding');
+        onSignIn(data);
       },
       error: function(err) {
         console.log('some error here', err);
@@ -41,24 +49,104 @@ function initSignUpPage() {
 
   $('#facebook-btn').on('click', function(e) {
     e.preventDefault();
-    localStorage.setItem('provider', 'facebook');
-    localStorage.setItem('type', 'signup');
     selectedPlanId = getQueryParam('planId');
-    selectedPlanId && localStorage.setItem('planId', selectedPlanId);
-    location.href = basePath + 'api/v1/auth/facebook';
+    if(selectedPlanId) {
+      BrowserStorage.set('planId', selectedPlanId);
+    }
+    if(env === 'ppt') {
+      Authentication.facebookAuth(true);
+    } else {
+      setAuthorizationParameters('facebook', 'signup', env);
+      window.location.href = socialAuthLinks.facebook;
+    }
   });
 
-  $('#google-btn').on('click', function (e) {
+  $('#google-btn').on('click', function(e) {
     e.preventDefault();
-    localStorage.setItem('provider', 'google');
-    localStorage.setItem('type', 'signup');
     selectedPlanId = getQueryParam('planId');
-    selectedPlanId && localStorage.setItem('planId', selectedPlanId);
-    location.href = basePath + 'api/v1/auth/google';
+    if(selectedPlanId) {
+      BrowserStorage.set('planId', selectedPlanId);
+    }
+    if(env === 'ppt') {
+      Authentication.googleAuth(true);
+    } else {
+      setAuthorizationParameters('google', 'signup', env);
+      window.location.href = socialAuthLinks.google;
+    }
+  });
+
+  $('.login-button').on('click', function(e) {
+    e.preventDefault();
+    if (env === 'ppt') {
+      window.location.href = basePath + 'api/v1/ppt/authorization';
+    } else {
+      window.location.href = '/auth/login';
+    }
   });
 }
 
-function checValidity() {
+function onSignIn(userInfo) {
+  if(reRouting) return;
+  reRouting = true;
+  var nextLink = '';
+  if(userInfo.phoneNumber) {
+    if(env === 'ppt') {
+      nextLink = urls.mainPage;
+    } else {
+      nextLink = urls.pollList;
+    }
+  } else {
+    nextLink = basePath + 'api/v1/registration/signup-' + (selectedPlanId ? 'payment?planId=' + selectedPlanId : 'onboarding');
+  }
+  if(env === 'ppt') {
+    Authentication.emailSignIn(userInfo);
+    AddIn.next(nextLink);
+  } else {
+    window.location.href = nextLink;
+  }
+
+}
+
+function checkAuthorization(cb) {
+  var token = BrowserStorage.get('token');
+  $.ajax({
+    url: urls.authCheck,
+    type: 'GET',
+    contentType: 'application/json',
+    headers: {
+      "Authorization": 'bearer ' + token
+    },
+    success: function(response) {
+      cb(null, response);
+    },
+    error: function(err) {
+      cb(err);
+    }
+  });
+}
+
+function attemptLogin(errCb) {
+  checkAuthorization(function(err, data) {
+    if(err) {
+      return errCb && errCb(err);
+    }
+    onSignIn(data);
+  });
+}
+
+function perpetualLogin() {
+  attemptLogin(function(err) {
+    setTimeout(perpetualLogin, 2500);
+  });
+}
+
+function setAuthorizationParameters(provider, type, origin) {
+  BrowserStorage.set('provider', provider);
+  BrowserStorage.set('type', type);
+  BrowserStorage.set('origin', origin);
+}
+
+function checkValidity() {
   $('.form-group').removeClass('has-error');
 
   // user name validity

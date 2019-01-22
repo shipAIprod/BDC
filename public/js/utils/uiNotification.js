@@ -8,7 +8,14 @@ var UiNotification = (function(notify) {
       text: message
     };
     if(options.timeout) {
-      notification.timeout = 5000;
+      if(typeof options.timeout === 'boolean') {
+        notification.timeout = 5000;
+      } else if(options.timeout === 'short') {
+        notification.timeout = 2500;
+      } else if(options.timeout === 'long') {
+        notification.timeout = 7500;
+      }
+
     }
     if(options.type) {
       notification.type = options.type;

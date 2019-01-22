@@ -2,6 +2,7 @@ const docClient = require('../helpers/DDBConnection');
 const Clients = require('../helpers/Clients');
 const Redis = require('redis');
 const moment = require('moment-timezone');
+const ddbMetric = require('../helpers/DDBMetric');
 const cache = Redis.createClient({
   host: process.env.CACHE_URL || '127.0.0.1',
   port: process.env.CACHE_PORT || 6379
@@ -71,7 +72,7 @@ function updateAnalyticsByPollId(pollId, analytics, count) {
     if (err) {
       console.log('Query to DDB failed @ updateAnalyticsByPollId', err);
     }
-    console.log('Options incremented');
+    console.log('Analytics updated', pollId, '-', new Date);
     /*
     TODO: Future feature, timeline
     insertToPollVoteAnalytics(count, pollId, function(error) {
@@ -92,6 +93,7 @@ function broadcast(pollId) {
 }
 
 function injest(inputData, callback) {
+  console.log('injest', inputData, '-', new Date);
   canVoteOnPoll(inputData, function(canVote) {
     if(!canVote) return callback(true);
     processVote(inputData, function(err) {
@@ -174,9 +176,10 @@ function processVote(voteInfo, callback) {
 }
 
 function processVotes() {
+  let polls = 0;
   for (let pollId in votes) {
     if (!votes.hasOwnProperty(pollId)) continue;
-    console.log('processVotes:', pollId);
+    polls++;
 
     // Notify clients
     broadcast(pollId);
@@ -187,6 +190,7 @@ function processVotes() {
     delete analytics[pollId];
     delete votes[pollId];
   }
+  ddbMetric.put({tableName: 'analytics-option-source'}, polls);
 }
 
 module.exports = {

@@ -25,9 +25,9 @@
   overflow-y: auto;
 }
 
-.presentation__ctrlfooter {
+/*.presentation__ctrlfooter {
   display: none;
-}
+}*/
 
 .fullscreen .btn-fullscreen .icon-expand:before, .fullscreen .btn-showfullscreen .icon-expand:before {
   content: "\e925";
@@ -62,4 +62,55 @@
 .darktheme .presentation-side-body .presentation-control .btn-group-switch .btn.active:hover {
   color: #fff;
   background-color: rgba(38, 38, 51, 0.45);
+}
+
+input::-ms-clear, input::-ms-reveal {
+  display: none;
+}
+
+@media screen and (max-width: 992px) {
+  .presentation__info h1 {
+    font-size: 25px;
+  }
+
+  .presentation__info .highlight {
+    font-size: 54px;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+.confirmation {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: #fff;
+  text-align: center;
+  padding: 35px;
+  z-index: 10;
+  -webkit-transition: all 350ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: all 350ms cubic-bezier(0.23, 1, 0.32, 1);
+  opacity: 0;
+  visibility: hidden;
+  -webkit-transform: rotateX(60deg) translateY(-120px);
+  transform: rotateX(60deg) translateY(-120px);
+}
+
+.confirmation.confirmation--visible {
+  opacity: 1;
+  visibility: visible;
+  -webkit-transform: rotateX(0deg) translateY(0);
+  transform: rotateX(0deg) translateY(0);
+  -webkit-box-shadow: 0 3px 12px rgba(38, 38, 51, 0.1);
+  box-shadow: 0 3px 12px rgba(38, 38, 51, 0.1);
+}
+
+.confirmation__cta .btn {
+  min-width: 120px;
+}
+
+.question .question__content {
+  word-wrap: break-word;
+  word-break: break-word;
 }

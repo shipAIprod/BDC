@@ -20,13 +20,11 @@ router.get('/plan', controller.getPlan);
 router.get('/plans', controller.getPlans);
 router.get('/check-coupon', controller.checkCoupon);
 router.put('/changePlan', controller.changePlan);
+router.put('/unsubscribePlan', controller.unsubscribePlan);
 router.put('/updateCardInfo', controller.updateUserCardInfo);
 router.get('/available-phone-numbers', controller.getPhoneNumbers);
 router.put('/changePhoneNumber', controller.changePhoneNumber, controller.updateUser);
-router.put('/changeEventDate', controller.changeEventDate);
 router.put('/change-account-email', userController.changeAccountEmail);
 router.get('/signup-email', templateRenderer.renderEmailForm);
-// router.post('/plans', controller.getPlans);
-// router.delete('/', controller.logout);
 
 module.exports = router;

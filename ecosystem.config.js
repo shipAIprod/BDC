@@ -1,5 +1,6 @@
 
 const now = Date.now();
+const releaseDateString = '111618';
 
 module.exports = {
 
@@ -7,7 +8,7 @@ module.exports = {
     name: 'ballot-app',
     script: 'src/index.js',
     watch: true,
-    ignore_watch: ["node_modules", ".git", "spec", "EB"],
+    ignore_watch: ["node_modules", ".git", "spec", "EB", "public"],
     watch_options: {
       followSymLinks: true
     },
@@ -35,8 +36,12 @@ module.exports = {
       API_ROOT: 'http://localhost:9000/',
       stripePublishableKey: 'pk_test_x92KXQbyZ2QdschTVW8h3NAo',
       stripeSecretKey: 'sk_test_GbCK3jYIUQe5uAXZBhdeOarW',
+      stripeWebhookSecret: 'whsec_dxFIB5ETJdanSfwrRgjMwTBq8GzOtU36',
+      stripeEndpointAuth: '3e1dc25cf927b585db812387a94435fb0c05bb8d4099f6cd7b6b24f24cbe97ed',
+      stripeEndpointAuthSecret: 'f54667cdd9d4acbe75520fa10863d94561cbb6199f52b4aaf9c040c7e502c429',
       supportMail: '',
       engSupportMail: 'support@excitem.tv',
+      marketingMail: 'eng@excitem.tv',
       DDB_THROUGHPUT: 1,
       MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
       CRON_AUTH_TOKEN_HASH: '861949948490c938527833bd520fd7ff97cdc2f512b62a24bfefb251d7a2504d',
@@ -48,7 +53,7 @@ module.exports = {
       GOOGLE_CLIENT_ID: '136130520317-e1ikbnbntf0crn6qfv0knivlfj9u34c6.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'ohZp49V7oJW3W3mCJh8ivOTA',
       GOOGLE_CALLBACK_URL: 'https://lovely-chicken-10.localtunnel.me/api/v1/auth/google/callback',
-      RELEASE_DATE: '111618_' + now,
+      RELEASE_DATE: releaseDateString + '_' + now,
     },
     env_staging: {
       NODE_ENV: "staging",
@@ -75,7 +80,7 @@ module.exports = {
       GOOGLE_CLIENT_ID: '136130520317-e1ikbnbntf0crn6qfv0knivlfj9u34c6.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'ohZp49V7oJW3W3mCJh8ivOTA',
       GOOGLE_CALLBACK_URL: 'https://pollqa.excitem.com/s/api/v1/auth/google/callback',
-      RELEASE_DATE: '111618_' + now,
+      RELEASE_DATE: releaseDateString + '_' + now,
     },
     env_prod: {
       NODE_ENV: "prod",
@@ -97,7 +102,9 @@ module.exports = {
       API_ROOT: '/s/',
       stripePublishableKey: 'pk_live_1ka4HVUg0OI4Ec5qb9XGviJ6',
       stripeSecretKey: 'sk_live_X59H7debpkc21anAVQqmQ7Zy',
+      stripeWebhookSecret: 'whsec_lygWaX8A7MUegGB4eWB8NJYnjI94sUp6',
       supportMail: 'info@excitem.tv',
+      marketingMail: 'swift@excitem.tv',
       DDB_THROUGHPUT: 30,
       MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
       CRON_AUTH_TOKEN_HASH: 'c6f8c17da32d3eff4b076964daed164c6ebef47a3e23c38689878f6a05e596d3',
@@ -105,7 +112,7 @@ module.exports = {
       GOOGLE_CLIENT_ID: '156211527401-fv05qccg8dm74b5c7n8eudol633ft4a9.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'cJtzXfrwbCoKxW7YXaii2PCR',
       GOOGLE_CALLBACK_URL: 'https://poll.excitem.com/s/api/v1/auth/google/callback',
-      RELEASE_DATE: '121618',
+      RELEASE_DATE: releaseDateString,
     },
     instances: 1,
     exec_mode: "cluster"

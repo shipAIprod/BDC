@@ -1,13 +1,16 @@
 import express from 'express';
 import passport from 'passport';
+import tokenStore from './tokenStore';
 import * as controller from './auth.controller';
 import * as userController from '../users/users.controller';
 import registrationController from '../registration/controller';
 import resourceLimitController from '../../controllers/responseLimit';
+import model from '../../controllers/model/template';
 
 const basePath = process.env.API_ROOT;
 
 const router = express.Router();
+const supportedProviders = ['google', 'facebook'];
 
 router.post('/', controller.login);
 router.delete('/', controller.logout);
@@ -55,12 +58,27 @@ router.get('/:provider/callback',
     const email = emails && emails.length ? emails[0].value : '';
     const name = displayName || `${givenName} ${familyName}`;
     const user = { id, provider, email, name };
-    res.render('registration/callback-template', {
-      basePath,
-      socialAuthLink: `${basePath}/api/v1/auth/social`,
+    const templateModel = Object.assign(model.get(), {
+      socialAuthLink: `${basePath}api/v1/auth/social`,
       user: JSON.stringify(user),
     });
+    res.render('registration/social-auth-callback-template', templateModel);
   },
 );
+
+router.get('/:provider/init', (req, res) => {
+  const provider = req.params.provider;
+  if(supportedProviders.indexOf(provider) === -1) {
+    return res.status(404).end();
+  }
+  const templateModel = Object.assign(model.get(), {
+    socialAuthLink: `${basePath}api/v1/auth/${provider}`,
+    provider,
+  });
+  res.render('registration/social-auth-init-template', templateModel);
+});
+
+router.post('/social/token', tokenStore.create);
+router.get('/social/token', tokenStore.getMessage);
 
 module.exports = router;

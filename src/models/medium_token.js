@@ -11,6 +11,10 @@ let MediumToken = database.define('medium_token', {
   requestSecret: Sequelize.STRING,
   requestToken: Sequelize.STRING,
   expiryDate: Sequelize.INTEGER,
+  externalUserId: {
+    type: Sequelize.STRING,
+    allowNull: true,
+  }
 }, {
   timestamps: false
 });

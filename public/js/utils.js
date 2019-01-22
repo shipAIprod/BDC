@@ -59,3 +59,120 @@ function constructAnswerDate(receivedTimeStamp) {
     hourStr = hours ? hours + ' hours ' : '';
   return  daysStr + hourStr + mins + ' mins ago';
 }
+
+var BrowserStorage = (function() {
+'use strict';
+
+  var instanceStore = {
+    get: function() {return null;},
+    set: function() {},
+    remove: function() {},
+    clear: function() {},
+  };
+  var store = {
+    get: function() {return null;},
+    set: function() {},
+    remove: function() {},
+    clear: function() {}
+  };
+
+  function init() {
+    if(typeof localStorage === 'undefined') {
+      return;
+    }
+
+    store.get = localStorage.getItem.bind(localStorage);
+    store.set = localStorage.setItem.bind(localStorage);
+    store.remove = localStorage.removeItem.bind(localStorage);
+    store.clear = localStorage.clear.bind(localStorage);
+    if(typeof sessionStorage !== 'undefined') {
+      instanceStore.get = sessionStorage.getItem.bind(sessionStorage);
+      instanceStore.set = sessionStorage.setItem.bind(sessionStorage);
+      instanceStore.remove = sessionStorage.removeItem.bind(sessionStorage);
+      instanceStore.clear = sessionStorage.clear.bind(sessionStorage);
+    }
+
+    setTest();
+  }
+
+  function setTest() {
+    try {
+      store.set('test', new Date);
+    } catch(e) {
+      store.set = function() {};
+      store.remove = function() {};
+      store.clear = function() {};
+      instanceStore.set = function() {};
+      instanceStore.remove = function() {};
+      instanceStore.clear = function() {};
+      // Might be Safari in private browsing mode
+      alert('Your browser does not support storage of settings. If you are using Safari in private mode, please switch to normal mode to resolve this issue.');
+    }
+  }
+
+  function set(key, data, instanceOnly) {
+    instanceOnly = instanceOnly || false;
+    !instanceOnly && store.set(key, data);
+    setForInstance(key, data);
+  }
+
+  function remove(key) {
+    store.remove(key);
+    removeForInstance(key);
+  }
+
+  function clear() {
+    store.clear();
+    clearFromInstance();
+  }
+
+  function get(key, instanceOnly) {
+    instanceOnly = instanceOnly || false;
+
+    if(instanceOnly) {
+      return getFromInstanceStore(key);
+    }
+    var data = store.get(key);
+    if(data === null) {
+      data = getFromInstanceStore(key);
+    }
+    data && set(key, data);
+    return data;
+  }
+
+  function getFromInstanceStore(key) {
+    return instanceStore.get(key);
+  }
+
+  function setForInstance(key, value) {
+    instanceStore.set(key, value);
+  }
+
+  function removeForInstance(key) {
+    instanceStore.remove(key);
+  }
+
+  function clearFromInstance() {
+    instanceStore.clear && instanceStore.clear();
+  }
+
+  function save(cb) {
+    instanceStore.saveAsync ? instanceStore.saveAsync(cb) : cb();
+  }
+
+  function setInstanceStore(newInstanceStore) {
+    instanceStore = newInstanceStore;
+  }
+
+  init();
+
+  return {
+    set: set,
+    get: get,
+    remove: remove,
+    save: save,
+    clear: clear,
+    newInstanceStore: setInstanceStore,
+  };
+
+})();
