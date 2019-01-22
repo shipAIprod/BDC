@@ -41,6 +41,22 @@ let create = (userId, planId, amount, email, source, clb) => {
     email,
     source,
   }).then(function (customer) {
+    if(!customer.cards ||
+       !customer.cards.data ||
+       !customer.cards.data.length) {
+      customer.cards = {
+        data: [
+          {
+            id: null,
+            brand: null,
+            last4: null,
+            fingerprint: null,
+            exp_month: null,
+            exp_year: null
+          }
+        ]
+      };
+    }
     let customerData = {
       customerId: customer.id,
       cardId: customer.cards.data[0].id,
