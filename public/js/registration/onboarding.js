@@ -180,7 +180,7 @@ $('#save-selected-number').on('click', function(e) {
   e.preventDefault();
   var steps = $('.onboarding__steps').data('owlCarousel');
   $('#save-selected-number').addClass('disabled');
-  savePhoneNumber(selectedPhoneNumber.number);
+  savePhoneNumber(selectedPhoneNumber.number, 0);
 });
 
 $(".form-int").on("countrychange", function(e, countryData) {
@@ -196,17 +196,17 @@ $(".form-int").on("countrychange", function(e, countryData) {
 
 function saveRandomPhoneNumber() {
   var number = '+' + (Math.round(Math.random() * 9999999) + 14080000000);
-  savePhoneNumber(number);
+  savePhoneNumber(number, 1);
 }
 
-function savePhoneNumber(phoneNumber) {
+function savePhoneNumber(phoneNumber, test) {
   $.ajax({
     url: basePath + 'api/v1/registration/changePhoneNumber',
     type: 'PUT',
     data: {
       phoneNumber: phoneNumber,
       countryCode: $(".form-int").intlTelInput("getSelectedCountryData").iso2,
-      test: 1
+      test: test
     },
     headers: {
       'Authorization': 'Bearer ' + token
