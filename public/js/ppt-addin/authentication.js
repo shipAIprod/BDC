@@ -104,7 +104,7 @@ var Authentication = function ($, storage, urlParam) {
     storage.remove('currentPollId');
     storage.remove('name');
     storage.remove('logo');
-    storage.clear();
+    storage.remove('origin');
   }
 
   function listenFor401() {
