@@ -7,7 +7,7 @@
   <Version>1.0.0.0</Version>
   <ProviderName>ExciteM</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
-  <DisplayName DefaultValue="Swift for Powerpoint" />
+  <DisplayName DefaultValue="Swift Polling" />
   <Description DefaultValue="Insert your poll results directly into your slide" />
   <IconUrl DefaultValue="https://pollqa.excitem.com/s/static/img/swift-ppt-32.png" />
   <HighResolutionIconUrl DefaultValue="https://pollqa.excitem.com/s/static/img/swift-ppt-64.png"/>
