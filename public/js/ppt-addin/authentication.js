@@ -148,12 +148,13 @@ var Authentication = function ($, storage, urlParam) {
           attemptLogin();
         } else if(data.error) {
           reportSocialAuthError(data.error);
+          setTimeout(awaitSocialAuth, 2500);
         }
         authWindow && authWindow.close();
       },
       error: function (err, message) {
         setTimeout(awaitSocialAuth, 2500);
-      },
+      }
     });
   }
 
