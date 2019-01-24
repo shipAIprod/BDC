@@ -83,6 +83,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
     });
 
     let errorMessage = 'Something went wrong. Please try again';
+    console.log('Social auth user:', user);
 
     if (user && type === 'signup') {
       if (user.socialId || user.email) {
