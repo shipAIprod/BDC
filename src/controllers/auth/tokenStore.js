@@ -60,6 +60,7 @@ const getMessage = ({ id, secret }, cb) => {
       } catch(e) {
         cb(null, {});
       }
+      cache.del(`${id}_message`);
     });
   });
 };
