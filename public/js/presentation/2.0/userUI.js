@@ -66,7 +66,7 @@ var UserUI = (function($, UserS, PollS, uiNotification) {
 
   function updateUI() {
     $('.phone-number').text(UserS.formattedPhoneNumber());
-    $('.web-endpoint').text(UserS.accountName());
+    $('.web-endpoint').text(UserS.accountName().toUpperCase());
     setInterval(updateLogoUI, 3000);
   }
 
