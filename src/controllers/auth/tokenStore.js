@@ -33,9 +33,7 @@ const create = (cb) => {
 
 // Save the message for this id (token || error string)
 const setMessage = ({ id, message, isError }, cb) => {
-  console.log('setMessage', id, message, isError);
   cache.get(id, (err, data) => {
-    console.log('cache check', id, err, data);
     if (err || !data) {
       return cb(true);
     }
