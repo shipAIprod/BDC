@@ -30,6 +30,7 @@ const getMessage = (req, res) => {
       secret.length !== 96) {
     return res.status(404).end();
   }
+  // TODO: Need to tell the client if the key expired
   controller.getMessage({ id, secret }, (err, message) =>
     err ? res.status(404).end() : res.json(message)
   );

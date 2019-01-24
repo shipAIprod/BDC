@@ -41,6 +41,7 @@ const setMessage = ({ id, message, isError }, cb) => {
       [isError ? 'error' : 'token']: message
     };
     cache.setex(`${id}_message`, fiveMinutes, JSON.stringify(content));
+    cache.expire(id);
     cb(null);
   });
 };
