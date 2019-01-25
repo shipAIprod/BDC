@@ -17,6 +17,7 @@ const setMessage = (req, res) => {
     message.length > 255) {
     return res.status(404).end();
   }
+  console.log('setMessage attempt', id, message);
   controller.setMessage({ id, message }, (err) =>
     res.status(err ? 404 : 200).end()
   );
