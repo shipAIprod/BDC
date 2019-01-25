@@ -78,6 +78,7 @@ router.get('/:provider/init', (req, res) => {
   res.render('registration/social-auth-init-template', templateModel);
 });
 
+// TODO: Switch these to JWT
 router.post('/social/token', tokenStore.create);
 router.get('/social/token', tokenStore.getMessage);
 

@@ -1,5 +1,5 @@
-var Authentication = function ($, storage, urlParam) {
-'use strict';
+var Authentication = function($, storage, urlParam) {
+  'use strict';
 
   var loggingOut = false;
   var isAuthPage = false;
@@ -24,14 +24,14 @@ var Authentication = function ($, storage, urlParam) {
       }),
       dataType: 'json',
       contentType: 'application/json; charset=utf-8',
-      success: function (data) {
-        if(data && data.token) {
+      success: function(data) {
+        if (data && data.token) {
           storage.set('token', data.token);
           setUserParams(data.user);
         }
         cb(null, data);
       },
-      error: function (err, message) {
+      error: function(err, message) {
         cb(err, null);
       },
     });
@@ -90,11 +90,11 @@ var Authentication = function ($, storage, urlParam) {
   }
 
   function logout() {
-    if(loggingOut) return;
+    if (loggingOut) return;
     loggingOut = true;
     _cacheClear();
     storage.set('signOut', 1);
-    if(typeof callbacks.onLogout === 'function') {
+    if (typeof callbacks.onLogout === 'function') {
       callbacks.onLogout();
     }
   }
@@ -109,7 +109,7 @@ var Authentication = function ($, storage, urlParam) {
 
   function listenFor401() {
     $(document).ajaxComplete(function(ev, xhr, details) {
-      if(xhr.status === 401 && (details.url.indexOf('/') === 0 || details.url.indexOf(window.location.host) !== -1)) {
+      if (xhr.status === 401 && (details.url.indexOf('/') === 0 || details.url.indexOf(window.location.host) !== -1)) {
         console.log('listenFor401 logout');
         logout();
       }
@@ -125,10 +125,10 @@ var Authentication = function ($, storage, urlParam) {
       }),
       dataType: 'json',
       contentType: 'application/json; charset=utf-8',
-      success: function (response) {
+      success: function(response) {
         cb(null, response);
       },
-      error: function (err, message) {
+      error: function(err, message) {
         cb(err, null);
       },
     });
@@ -142,17 +142,22 @@ var Authentication = function ($, storage, urlParam) {
         id: PPTId,
         secret: PPTSecret
       },
-      success: function (data) {
-        if(data.token) {
+      success: function(data) {
+        if(data.token || data.error) {
+          authWindow && authWindow.close();
+        }
+        if (data.token) {
           storage.set('token', data.token);
           attemptLogin();
-        } else if(data.error) {
-          reportSocialAuthError(data.error);
+        } else {
+          data.error && reportSocialAuthError(data.error);
           setTimeout(awaitSocialAuth, 2500);
         }
-        authWindow && authWindow.close();
       },
-      error: function (err, message) {
+      error: function(err, message) {
+        if(err.status === 401) {
+          createAuthId();
+        }
         setTimeout(awaitSocialAuth, 2500);
       }
     });
@@ -160,11 +165,11 @@ var Authentication = function ($, storage, urlParam) {
 
   function attemptLogin(errCb) {
     checkAuthorization(function(err, data) {
-      if(err) {
+      if (err) {
         return errCb && errCb(err);
       }
       setUserParams(data);
-      if(typeof callbacks.onLogin === 'function') {
+      if (typeof callbacks.onLogin === 'function') {
         callbacks.onLogin(data);
       }
     });
@@ -178,7 +183,7 @@ var Authentication = function ($, storage, urlParam) {
 
   function checkForGlobalSignout() {
     setInterval(function() {
-      if(storage.get('signOut')) {
+      if (storage.get('signOut')) {
         logout();
       }
     }, 3000);
@@ -192,31 +197,31 @@ var Authentication = function ($, storage, urlParam) {
     $.ajax({
       method: 'POST',
       url: urls.socialToken,
-      success: function (response) {
+      success: function(response) {
         PPTId = response.id;
         PPTSecret = response.secret;
       },
-      error: function (err, message) {
+      error: function(err, message) {
         console.log('Failed to create auth id', err);
       },
     });
   }
 
-  function initialize (options) {
-    if(options.pageType === 'auth') {
+  function initialize(options) {
+    if (options.pageType === 'auth') {
       isAuthPage = true;
     }
-    if(options.onLogin) {
+    if (options.onLogin) {
       callbacks.onLogin = options.onLogin;
     }
-    if(options.onLogout) {
+    if (options.onLogout) {
       callbacks.onLogout = options.onLogout;
     }
-    if(options.officeReady) {
+    if (options.officeReady) {
       officeReady = options.officeReady;
     }
 
-    if(!isAuthPage) {
+    if (!isAuthPage) {
       listenFor401();
       checkForGlobalSignout();
     } else {
