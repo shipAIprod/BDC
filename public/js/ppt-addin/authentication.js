@@ -143,6 +143,9 @@ var Authentication = function($, storage, urlParam) {
         secret: PPTSecret
       },
       success: function(data) {
+        if(data.token || data.error) {
+          authWindow && authWindow.close();
+        }
         if (data.token) {
           storage.set('token', data.token);
           attemptLogin();
@@ -150,7 +153,6 @@ var Authentication = function($, storage, urlParam) {
           data.error && reportSocialAuthError(data.error);
           setTimeout(awaitSocialAuth, 2500);
         }
-        authWindow && authWindow.close();
       },
       error: function(err, message) {
         if(err.status === 401) {

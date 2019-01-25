@@ -55,7 +55,6 @@ export function logout(req, res) {
 }
 
 const socialAuthResponse = ({ id, token, errorMessage }, cb) => {
-  console.log('socialAuthResponse', id, token, errorMessage);
   if(!id) {
     return cb(null, true);
   }

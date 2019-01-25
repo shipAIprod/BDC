@@ -11,7 +11,6 @@ const createStore = (req, res) => {
 
 const setMessage = (req, res) => {
   const { id, message } = req.body;
-  console.log('setMessage attempt', id, message);
   if (typeof id !== 'string' ||
     id.length !== 36 ||
     typeof message !== 'string' ||
