@@ -40,6 +40,7 @@ const setMessage = ({ id, message, isError }, cb) => {
     const content = {
       [isError ? 'error' : 'token']: message
     };
+    console.log('Social Auth setMessage', id, message);
     cache.setex(`${id}_message`, fiveMinutes, JSON.stringify(content));
     cb(null);
   });
