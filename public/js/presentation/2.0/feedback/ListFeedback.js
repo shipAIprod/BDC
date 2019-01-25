@@ -6,10 +6,10 @@ var ListFeedbackView = (function () {
   var scrollPosition;
   var isEven = true;
 
-  function appendQuestion(question) {
+  function appendQuestion(question, init) {
     scrollPosition = $(scrollContainer).scrollTop();
     var $container = $(containerClass);
-    if(question.action === 'add') {
+    if(init || question.action === 'add') {
       var $question = $('.templates .question.active').clone();
       $question.addClass(isEven ? 'question--alt' : '');
       $question.attr('data-id', question.feedbackId);
@@ -38,7 +38,7 @@ var ListFeedbackView = (function () {
     for (var key in feedbacks) {
       feedback = feedbacks[key];
       feedback.feedbackId = key;
-      appendQuestion(feedback, isEven);
+      appendQuestion(feedback, init);
     }
   }
 
