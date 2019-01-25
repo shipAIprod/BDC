@@ -1,7 +1,7 @@
 import controller from '../../controllers/auth/tokenStore';
 
 const createStore = (req, res) => {
-  controller.create(({id, secret}) => {
+  controller.create(({ id, secret }) => {
     res.json({
       id,
       secret
@@ -11,10 +11,10 @@ const createStore = (req, res) => {
 
 const setMessage = (req, res) => {
   const { id, message } = req.body;
-  if(typeof id !== 'string' ||
-      id.length !== 36 ||
-     typeof message !== 'string' ||
-      message.length > 255) {
+  if (typeof id !== 'string' ||
+    id.length !== 36 ||
+    typeof message !== 'string' ||
+    message.length > 255) {
     return res.status(404).end();
   }
   controller.setMessage({ id, message }, (err) =>
@@ -24,15 +24,14 @@ const setMessage = (req, res) => {
 
 const getMessage = (req, res) => {
   const { id, secret } = req.query;
-  if(typeof id !== 'string' ||
-      id.length !== 36 ||
-     typeof secret !== 'string' ||
-      secret.length !== 96) {
-    return res.status(404).end();
+  if (typeof id !== 'string' ||
+    id.length !== 36 ||
+    typeof secret !== 'string' ||
+    secret.length !== 96) {
+    return res.status(401).end();
   }
-  // TODO: Need to tell the client if the key expired
   controller.getMessage({ id, secret }, (err, message) =>
-    err ? res.status(404).end() : res.json(message)
+    (err !== null) ? res.status(err.code).end() : res.json(message)
   );
 };
 

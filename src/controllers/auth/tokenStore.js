@@ -41,7 +41,6 @@ const setMessage = ({ id, message, isError }, cb) => {
       [isError ? 'error' : 'token']: message
     };
     cache.setex(`${id}_message`, fiveMinutes, JSON.stringify(content));
-    cache.expire(id);
     cb(null);
   });
 };
@@ -49,16 +48,26 @@ const setMessage = ({ id, message, isError }, cb) => {
 // Retrieve the message given an id & secret pair
 const getMessage = ({ id, secret }, cb) => {
   cache.get(id, (err, data) => {
-    if (err || !data || hashGen.sha256().update(secret).digest('hex') !== data) {
-      return cb(true);
+    if (err) {
+      return cb({
+        code: 500
+      });
+    } else if(!data || hashGen.sha256().update(secret).digest('hex') !== data) {
+      return cb({
+        code: 401
+      });
     }
+    cache.expire(id, fiveMinutes);
     cache.get(`${id}_message`, (err, data) => {
-      if (err || !data) {
-        return cb(true);
+      if (err) {
+        return cb({
+          code: 500
+        });
       }
+      data = data || '{}';
       try {
         cb(null, JSON.parse(data));
-      } catch(e) {
+      } catch (e) {
         cb(null, {});
       }
       cache.del(`${id}_message`);
