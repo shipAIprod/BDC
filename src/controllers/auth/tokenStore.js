@@ -65,6 +65,7 @@ const getMessage = ({ id, secret }, cb) => {
         });
       }
       data = data || '{}';
+      console.log('Social Auth getMessage', id, data);
       try {
         cb(null, JSON.parse(data));
       } catch (e) {
