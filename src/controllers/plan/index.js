@@ -41,8 +41,8 @@ const normalizePlanInfo = (plansInfo) =>
     return plan;
   });
 
-const filterOutSpecialPlans = (planList) =>
-  planList.filter((plan) => ['Web Only', 'enterprise', 'noPlan'].indexOf(plan.name) === -1);
+const filterOutSpecialPlans = (planList, keepEnterprise = false) =>
+  planList.filter((plan) => ['Web Only', keepEnterprise ? '' : 'enterprise', 'noPlan'].indexOf(plan.name) === -1);
 
 const getPlanByExternalId = async (externalId) =>
   normalizePlanInfo([await Plan.findOne({
@@ -104,7 +104,7 @@ const getPlanById = (planId, successClb, errorClb) => {
   });
 };
 
-const getPlans = (successClb, errorClb) => {
+const getPlans = (successClb, errorClb, keepEnterprise = false) => {
   Plan.findAll({
     include: [
       { model: PlanLimit, include: Limit },
@@ -125,7 +125,7 @@ const getPlans = (successClb, errorClb) => {
   })
   .then(planList => {
     if (planList) {
-      successClb(filterOutSpecialPlans(normalizePlanInfo(planList)));
+      successClb(filterOutSpecialPlans(normalizePlanInfo(planList), keepEnterprise));
     } else {
       errorClb(true);
     }
