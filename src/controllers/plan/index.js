@@ -106,6 +106,11 @@ const getPlanById = (planId, successClb, errorClb) => {
 
 const getPlans = (successClb, errorClb, keepEnterprise = false) => {
   Plan.findAll({
+    where: {
+      externalId: {
+        $ne: null
+      }
+    },
     include: [
       { model: PlanLimit, include: Limit },
       {
