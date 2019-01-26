@@ -75,7 +75,7 @@ export const findUserByEmail = (email, callback) => {
           });
         }, (err) => {
           callback({ status: 500, text: 'Error while getting plans info' });
-        });
+        }, true);
       })
       .catch((err) => {
         console.log('Error getting templates from database', err);
