@@ -14,7 +14,7 @@ let create = (userId, plan, amount, customerId, clb) => {
     amount,
     currency: 'usd',
     customer: customerId,
-    metaData: {
+    metadata: {
       planName: `[${plan.name}][${plan.location}][${plan.userStatus}][${plan.length}]`,
       discount: ((plan.price - (amount / 100)) / plan.price * 100).toFixed(2)
     }
