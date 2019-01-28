@@ -3,17 +3,21 @@ import utils from '../../helpers/utils';
 const stripe = require('stripe')(process.env.stripeSecretKey);
 import PaymentLog from './createUpdate';
 
-const doCharge = (userId, planId, amount, customerId, coupon, clb, errClb) => {
-  Coupon.getDiscountedPrice({ coupon, amount }, (finalCost) => {
-    create(userId, planId, finalCost, customerId, clb);
+const doCharge = (userId, plan, customerId, coupon, clb, errClb) => {
+  Coupon.getDiscountedPrice({ coupon, amount: plan.price }, (finalCost) => {
+    create(userId, plan, Math.ceil(finalCost), customerId, clb);
   });
 };
 
-let create = (userId, planId, amount, customerId, clb) => {
+let create = (userId, plan, amount, customerId, clb) => {
   stripe.charges.create({
-    amount: Math.ceil(amount),
+    amount,
     currency: 'usd',
     customer: customerId,
+    metaData: {
+      planName: `[${plan.name}][${plan.location}][${plan.userStatus}][${plan.length}]`,
+      discount: ((plan.price - (amount / 100)) / plan.price * 100).toFixed(2)
+    }
   }, {
     idempotency_key: utils.uuidv4()
   }, (err, charge) => {
@@ -32,7 +36,7 @@ let create = (userId, planId, amount, customerId, clb) => {
         chargeId: charge.id,
         status: (charge.status === 'paid') ? 'Completed' : 'Error'
       };
-      PaymentLog.insertPaymentLog(userId, planId, amount / 100, customerData, (data) => {
+      PaymentLog.insertPaymentLog(userId, plan.id, amount / 100, customerData, (data) => {
         clb();
         console.log('successfully inserted customer card data to payment log for userId:', userId);
       });
@@ -41,6 +45,5 @@ let create = (userId, planId, amount, customerId, clb) => {
 };
 
 export default {
-  doCharge,
-  create,
+  doCharge
 };
