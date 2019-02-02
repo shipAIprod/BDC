@@ -1,8 +1,8 @@
 var GameToken = (function(storage) {
-  var token = storage.get('authorization_token') || "";
+  'use strict';
 
   function getToken() {
-    return token;
+    return storage.get('authorization_token') || "";
   }
 
   function setToken() {
