@@ -17,6 +17,7 @@ const getFBPpages = (userId, callback) => {
           error && console.log('Failed getFBPpages FB pages request', error);
           let result = [];
           if (respBody && respBody.data && respBody.data.length) {
+            console.log('getFBPpages', respBody.data);
             let item;
             for (let i = 0; i < respBody.data.length; i++) {
               item = respBody.data[i];
@@ -30,6 +31,8 @@ const getFBPpages = (userId, callback) => {
           }
           callback(result);
         });
+      } else {
+        callback([]);
       }
     })
     .catch((err) => {
