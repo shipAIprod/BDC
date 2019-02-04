@@ -17,11 +17,13 @@ const getFBPpages = (userId, callback) => {
           error && console.log('Failed getFBPpages FB pages request', error);
           let result = [];
           if (respBody && respBody.data && respBody.data.length) {
-            console.log('getFBPpages', respBody.data);
             let item;
             for (let i = 0; i < respBody.data.length; i++) {
               item = respBody.data[i];
-              if (item.perms && item.perms.length && item.perms.indexOf('ADMINISTER') > -1) {
+              if (items.tasks &&
+                  items.tasks.length &&
+                  (item.tasks.indexOf('CREATE_CONTENT') !== -1 ||
+                   item.tasks.indexOf('ADVERTISE') !== -1)) {
                 result.push({
                   name: item.name,
                   id: item.id,
