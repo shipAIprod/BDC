@@ -20,8 +20,8 @@ const getFBPpages = (userId, callback) => {
             let item;
             for (let i = 0; i < respBody.data.length; i++) {
               item = respBody.data[i];
-              if (items.tasks &&
-                  items.tasks.length &&
+              if (item.tasks &&
+                  item.tasks.length &&
                   (item.tasks.indexOf('CREATE_CONTENT') !== -1 ||
                    item.tasks.indexOf('ADVERTISE') !== -1)) {
                 result.push({
