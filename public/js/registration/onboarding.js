@@ -180,7 +180,7 @@ $('#save-selected-number').on('click', function(e) {
   e.preventDefault();
   var steps = $('.onboarding__steps').data('owlCarousel');
   $('#save-selected-number').addClass('disabled');
-  savePhoneNumber(selectedPhoneNumber.number, 0);
+  selectedPhoneNumber && savePhoneNumber(selectedPhoneNumber.number, 0);
 });
 
 $(".form-int").on("countrychange", function(e, countryData) {
