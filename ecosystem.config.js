@@ -1,6 +1,5 @@
 
 const now = Date.now();
-const releaseDateString = '111618';
 
 module.exports = {
 
@@ -53,7 +52,7 @@ module.exports = {
       GOOGLE_CLIENT_ID: '136130520317-e1ikbnbntf0crn6qfv0knivlfj9u34c6.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'ohZp49V7oJW3W3mCJh8ivOTA',
       GOOGLE_CALLBACK_URL: 'https://lovely-chicken-10.localtunnel.me/api/v1/auth/google/callback',
-      RELEASE_DATE: releaseDateString + '_' + now,
+      RELEASE_DATE: now,
     },
     env_staging: {
       NODE_ENV: "staging",
@@ -80,7 +79,7 @@ module.exports = {
       GOOGLE_CLIENT_ID: '136130520317-e1ikbnbntf0crn6qfv0knivlfj9u34c6.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'ohZp49V7oJW3W3mCJh8ivOTA',
       GOOGLE_CALLBACK_URL: 'https://pollqa.excitem.com/s/api/v1/auth/google/callback',
-      RELEASE_DATE: releaseDateString + '_' + now,
+      RELEASE_DATE: now,
     },
     env_prod: {
       NODE_ENV: "prod",
@@ -112,7 +111,7 @@ module.exports = {
       GOOGLE_CLIENT_ID: '156211527401-fv05qccg8dm74b5c7n8eudol633ft4a9.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'cJtzXfrwbCoKxW7YXaii2PCR',
       GOOGLE_CALLBACK_URL: 'https://poll.excitem.com/s/api/v1/auth/google/callback',
-      RELEASE_DATE: releaseDateString,
+      RELEASE_DATE: now,
     },
     instances: 1,
     exec_mode: "cluster"

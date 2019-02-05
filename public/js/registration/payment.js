@@ -125,7 +125,9 @@ function initPaymentButton () {
     event.preventDefault();
     if (selectedPlan.price) {
       var amount = getFinalAmount(selectedPlan.price, selectedPlan.length) * 100;
-      if (amount > 0) {
+      if (amount > 0 &&
+          typeof handler === 'object' &&
+          typeof handler.open === 'function') {
         handler.open({
           email: userEmail,
           amount: amount,
