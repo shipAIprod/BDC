@@ -44,16 +44,15 @@ export function lastReceivedByUserId(userId, callback) {
   });
 }
 
-// TODO: This function needs to be updates to handle LastEvaluatedKey
-export function list({pollId, userId}, callback, properties = {}, refDateTime = 0, order) {
-  if(!pollId && !userId) {
-    return callback(true);
-  }
-
-  refDateTime = isNaN(+refDateTime) ? 0 : +refDateTime;
+const getFeedbackQueryParams = ({
+    pollId,
+    userId,
+    properties,
+    refDateTime,
+    order
+  }) => {
   let key;
   let sortField;
-  const limit = 100;
 
   if(userId) {
     key = 'userId';
@@ -79,6 +78,7 @@ export function list({pollId, userId}, callback, properties = {}, refDateTime = 
     }
   };
 
+  params.FilterExpression = "";
   if (properties.selected) {
     params.FilterExpression = "#state = :st";
     params.ExpressionAttributeNames = {
@@ -121,10 +121,57 @@ export function list({pollId, userId}, callback, properties = {}, refDateTime = 
   }
   params.FilterExpression += cacheBreakExpression;
 
+  return params;
+};
+
+const DDBQuery = (params, cb) => {
   connection.query(params, function(err, data) {
     if (err) {
-      return callback(err);
+      return cb(err);
     }
-    callback(null, (!data || !data.Items) ? [] : data.Items.slice(0, limit));
+    if (data.LastEvaluatedKey) {
+      params.ExclusiveStartKey = data.LastEvaluatedKey;
+    } else {
+      delete params.ExclusiveStartKey;
+    }
+    cb(null, (!data || !data.Items) ? [] : data.Items);
   });
+};
+
+export function list({ pollId, userId, properties, refDateTime, order, limit }, callback) {
+  if(!pollId && !userId) {
+    return callback(true);
+  }
+
+  refDateTime = isNaN(+refDateTime) ? 0 : +refDateTime;
+  properties = properties || {};
+  limit = limit || 100;
+  order = order || false;
+
+  const params = getFeedbackQueryParams({
+    pollId,
+    userId,
+    properties,
+    refDateTime,
+    order
+  });
+  let feedbackPool = [];
+
+  const aggregator = (err, data) => {
+    if(err) {
+      console.log('Failed to get feedback:', err);
+      callback(null, feedbackPool);
+    }
+    feedbackPool = feedbackPool.concat(data);
+    if(limit !== -1 && feedbackPool.length > limit) {
+      feedbackPool = feedbackPool.slice(0, limit);
+    }
+    if(feedbackPool.length !== limit && params.ExclusiveStartKey) {
+      DDBQuery(params, aggregator);
+    } else {
+      callback(null, feedbackPool);
+    }
+  };
+
+  DDBQuery(params, aggregator);
 }
