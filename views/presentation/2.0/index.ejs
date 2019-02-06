@@ -17,6 +17,12 @@
   <link rel="stylesheet" href="static/css/owl.theme.default.min.css">
   <link rel="stylesheet" href="static/css/style-landing-new.css<%- versionSuffix %>">
   <link rel="stylesheet" href="static/css/presentation/2.0/override.css<%- versionSuffix %>">
+  <script src="https://unpkg.com/core-js/client/core.min.js"></script>
+  <% if(environment !== 'prod') { %>
+  <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.debug.js"></script>
+  <% } else { %>
+  <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script>
+  <% } %>
 </head>
 
 <body class="presentationmode">
@@ -140,8 +146,6 @@
         demoMode = false,
         demoData = null;
   </script>
-  <script src="https://unpkg.com/core-js/client/core.min.js"></script>
-  <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.debug.js"></script>
   <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
   <script src="static/js/lib/noty.min.js"></script>
   <script src="//code.highcharts.com/highcharts.js"></script>
