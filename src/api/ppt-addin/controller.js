@@ -5,6 +5,7 @@ const basePath = process.env.API_ROOT;
 const authorization = (req, res) => {
   res.render('ppt-addin/pages/authorization', {
     basePath,
+    environment: process.env.NODE_ENV,
     urls: JSON.stringify(model.getPPT()),
   });
 };
@@ -12,6 +13,7 @@ const authorization = (req, res) => {
 const main = (req, res) => {
   res.render('ppt-addin/pages/main', {
     basePath,
+    environment: process.env.NODE_ENV,
     urls: JSON.stringify(model.getPPT()),
   });
 };
