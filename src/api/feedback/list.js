@@ -1,6 +1,9 @@
 import connection from '../../modules/DDBConnection';
 import User from '../../models/user';
 import * as getFeedback from '../../controllers/feedback/get';
+import pollInfo from '../../controllers/poll/getPoll';
+import json2csv from 'json2csv';
+const json2csvParser = json2csv.Parser;
 
 export function getCount(req, res) {
   const params = {
@@ -56,13 +59,21 @@ export function getList(req, res) {
     state = false;
   }
 
-  getFeedback.list({userId: req.user.id}, (err, data) => {
+  getFeedback.list({
+    userId: req.user.id,
+    properties: {
+      selected: state,
+      pollId: +req.query.pollId
+    },
+    refDateTime: req.query.refDateTime,
+    order: req.query.order
+  }, (err, data) => {
     if (err) {
       console.error('error when getting list of feedback', err);
       return res.status(500).json('error when getting list of feedback');
     }
     res.json(data);
-  }, {selected: state, pollId: +req.query.pollId}, req.query.refDateTime, req.query.order);
+  });
 }
 
 export const getOpenFeedback = (req, res, next) => {
@@ -87,13 +98,65 @@ export const getListByPollId = (req, res) => {
     selector.selected = req.query.state;
   }
 
-  getFeedback.list({pollId: req.pollId}, (err, data) => {
+  getFeedback.list({
+    pollId: req.pollId,
+    properties: selector,
+    refDateTime,
+    order: 'latest'
+  }, (err, data) => {
     if (err) {
       console.error('Failed to get feedback list', err);
       return res.status(500).end();
     }
     res.json(data.reverse());
-  }, selector, refDateTime, 'latest');
+  });
+};
+
+export const getCSV = (req, res) => {
+  const { pollId } = req.params;
+  if(isNaN(+pollId)) {
+    return res.status(400).end();
+  }
+  pollInfo.getPollByPollId(pollId, (err, pollInfo) => {
+    if(err) {
+      console.log('Failed to get poll info', err);
+      return res.status(500).end();
+    }
+    if(!pollInfo.poll_questions ||
+       !pollInfo.poll_questions[0] ||
+       !pollInfo.poll_questions[0].question) {
+      pollInfo.poll_questions = [{
+        question: 'Question'
+      }];
+    }
+    getFeedback.list({
+      pollId: +pollId,
+      limit: -1,
+      order: 'latest'
+    }, (err, data) => {
+      if (err) {
+        console.error('Failed to get feedback list', err);
+        return res.status(500).end();
+      }
+      const rows = [];
+      for(let i = 0; i < data.length; ++i) {
+        rows.push({
+          Question: pollInfo.poll_questions[0].question,
+          Message: data[i].message,
+          Author: (isNaN(+data[i].author)) ? 'Web User' : data[i].author,
+          DateTime: new Date(data[i].receivedTimeStamp).toUTCString(),
+          State: data[i].state,
+          Source: data[i].source
+        });
+      }
+
+      const headers = ['Question', 'Message', 'Author', 'DateTime', 'State', 'Source'];
+      const parser = new json2csvParser({ fields: headers });
+      const CSV = parser.parse(rows);
+      res.attachment(`${pollInfo.poll_questions[0].question}-feedback-${new Date().toLocaleString()}.csv`);
+      res.send(CSV);
+    });
+  }, false);
 };
 
 export function insertUserIds(req, res) {
