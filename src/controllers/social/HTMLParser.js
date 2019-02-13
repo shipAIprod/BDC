@@ -68,8 +68,13 @@ export const parseFacebookPoll = async (pageId, postId) => {
     }
 
     const totalVotes = await page.evaluate(() => {
-      const votes = document.getElementsByClassName('_204q')[0].textContent;
-      return votes ? +votes.split(' ')[0] : 0;
+      let votesString = document.getElementsByClassName('_204q')[0].textContent.toLowerCase().split(' ')[0];
+      if(votesString.indexOf('k') !== -1) {
+        votesString = votesString.replace('k', '') * 1000;
+      } else if(votesString.indexOf('m') !== -1) {
+        votesString = votesString.replace('m', '') * 1000000;
+      }
+      return (isNaN(+votesString) ? 0 : +votesString);
     });
 
     const options = await page.evaluate((total, selectors) => {
