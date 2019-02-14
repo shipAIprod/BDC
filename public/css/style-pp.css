@@ -656,10 +656,22 @@ i {
   overflow: hidden;
   -webkit-perspective: 1000px;
   perspective: 1000px;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+}
+
+.pluginui>* {
+  -webkit-box-flex: 1;
+  -ms-flex: 1 1 auto;
+  flex: 1 1 auto;
 }
 
 .login {
-  max-width: 260px;
+  max-width: 245px;
   margin: 0 auto;
   text-align: center;
 }
@@ -678,6 +690,82 @@ i {
 .site-logo svg {
   width: 80px;
   height: auto;
+}
+
+.login__logo {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  padding: 0;
+}
+
+.login__body {
+  padding-top: 25px;
+}
+
+.login__body h2 {
+  font-size: 1.3em;
+  font-weight: 700;
+  margin: 0;
+  margin-bottom: 5px;
+}
+
+.login__body .intro {
+  margin-bottom: 25px;
+}
+
+.login__body .form-intro {
+  margin-bottom: 0;
+}
+
+.login__body .small {
+  font-size: .75em;
+}
+
+.pluginui__promo {
+  text-align: center;
+  padding: 12px 0;
+  position: relative;
+}
+
+.video-promo {
+  display: inline-block;
+  position: relative;
+  width: 340px;
+  margin: 100px 0;
+}
+
+.video-promo .comp {
+  width: 100%;
+  height: auto;
+}
+
+.video-promo .videoscreen,
+.video-promo .screen {
+  position: absolute;
+  height: auto;
+  width: 71.3%;
+  left: 15.5%;
+  top: 7%;
+}
+
+.privacy {
+  padding-bottom: 12px;
+  padding-left: 12px;
+  font-size: 12px;
+  text-align: left;
+  position: absolute;
+  left: 0;
+  bottom: 0;
+}
+
+.privacy a {
+  color: rgba(38, 38, 51, 0.35);
+  line-height: 1em;
+}
+
+.privacy a:hover {
+  color: rgba(38, 38, 51, 0.65);
 }
 
 /* --- Polls List styles --- */
@@ -1506,12 +1594,13 @@ i {
 .account-info {
   text-align: center;
   font-size: .85em;
-  padding-top: 25px;
+  padding-top: 10px;
 }
 
 .account-info p {
   margin: 0;
   color: rgba(38, 38, 51, 0.5);
+  font-size: .8em;
 }
 
 .account-info a {
@@ -1626,6 +1715,312 @@ i {
 .copy-status p {
   margin: 0;
   line-height: 1.2em;
+}
+
+.popmessage {
+  position: absolute;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #fff;
+  z-index: 10;
+  -webkit-transition: all 400ms cubic-bezier(0.19, 1, 0.22, 1);
+  transition: all 400ms cubic-bezier(0.19, 1, 0.22, 1);
+  -webkit-transform: scale(0.3);
+  transform: scale(0.3);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.popmessage h5 {
+  font-weight: 600;
+  font-size: 1.1em;
+  line-height: 1.3em;
+  margin-bottom: 6px;
+}
+
+.popmessage p {
+  font-size: .9em;
+}
+
+.popmessage.active {
+  -webkit-transform: scale(1);
+  transform: scale(1);
+  opacity: 1;
+  visibility: visible;
+}
+
+.popmessage.active .popmessage__inner {
+  -webkit-transform: translateY(0);
+  transform: translateY(0);
+  -webkit-transition-delay: .15s;
+  transition-delay: .15s;
+  opacity: 1;
+}
+
+.popmessage.active .popmessage__picto {
+  -webkit-transform: scale(1);
+  transform: scale(1);
+  -webkit-transition-delay: .15s;
+  transition-delay: .15s;
+}
+
+.popmessage__inner {
+  width: 100%;
+  max-width: 340px;
+  text-align: center;
+  -webkit-transform: translateY(10px);
+  transform: translateY(10px);
+  -webkit-transition: .35s ease-out;
+  transition: .35s ease-out;
+  opacity: 0;
+}
+
+.popmessage__cta {
+  margin-top: 25px;
+}
+
+.popmessage__cta .btn {
+  min-width: 140px;
+}
+
+.popmessage__picto {
+  font-size: 3em;
+  margin-bottom: 20px;
+  display: block;
+  -webkit-transition: all 500ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: all 500ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  -webkit-transform: scale(0);
+  transform: scale(0);
+}
+
+.popmessage--confirmation .popmessage__picto {
+  color: #10D682;
+}
+
+.popmessage--error {
+  background-color: #f9e6e3;
+  -webkit-box-shadow: inset 0 0 0 15px #fff;
+  box-shadow: inset 0 0 0 15px #fff;
+}
+
+.popmessage--error .popmessage__picto {
+  color: #DC634E;
+  -webkit-transform: scale(0) rotate(45deg);
+  transform: scale(0) rotate(45deg);
+}
+
+.popmessage--error.active .popmessage__picto {
+  -webkit-transform: scale(1) rotate(45deg);
+  transform: scale(1) rotate(45deg);
+  -webkit-transition-delay: .15s;
+  transition-delay: .15s;
+}
+
+/* Loader */
+.loading .loader {
+  opacity: 1;
+  visibility: visible;
+}
+
+.loader {
+  position: absolute;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 30;
+  background-color: rgba(255, 255, 255, 0.9);
+  opacity: 0;
+  visibility: hidden;
+  -webkit-transition: .3s all;
+  transition: .3s all;
+}
+
+.sp-circle {
+  margin: 100px auto;
+  width: 40px;
+  height: 40px;
+  position: relative;
+}
+
+.sp-circle .sp-child {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.sp-circle .sp-child:before {
+  content: '';
+  display: block;
+  margin: 0 auto;
+  width: 15%;
+  height: 15%;
+  background-color: #F1424D;
+  border-radius: 100%;
+  -webkit-animation: sp-circleBounceDelay 1.2s infinite ease-in-out both;
+  animation: sp-circleBounceDelay 1.2s infinite ease-in-out both;
+}
+
+.sp-circle .sp-circle2 {
+  -webkit-transform: rotate(30deg);
+  transform: rotate(30deg);
+}
+
+.sp-circle .sp-circle3 {
+  -webkit-transform: rotate(60deg);
+  transform: rotate(60deg);
+}
+
+.sp-circle .sp-circle4 {
+  -webkit-transform: rotate(90deg);
+  transform: rotate(90deg);
+}
+
+.sp-circle .sp-circle5 {
+  -webkit-transform: rotate(120deg);
+  transform: rotate(120deg);
+}
+
+.sp-circle .sp-circle6 {
+  -webkit-transform: rotate(150deg);
+  transform: rotate(150deg);
+}
+
+.sp-circle .sp-circle7 {
+  -webkit-transform: rotate(180deg);
+  transform: rotate(180deg);
+}
+
+.sp-circle .sp-circle8 {
+  -webkit-transform: rotate(210deg);
+  transform: rotate(210deg);
+}
+
+.sp-circle .sp-circle9 {
+  -webkit-transform: rotate(240deg);
+  transform: rotate(240deg);
+}
+
+.sp-circle .sp-circle10 {
+  -webkit-transform: rotate(270deg);
+  transform: rotate(270deg);
+}
+
+.sp-circle .sp-circle11 {
+  -webkit-transform: rotate(300deg);
+  transform: rotate(300deg);
+}
+
+.sp-circle .sp-circle12 {
+  -webkit-transform: rotate(330deg);
+  transform: rotate(330deg);
+}
+
+.sp-circle .sp-circle2:before {
+  -webkit-animation-delay: -1.1s;
+  animation-delay: -1.1s;
+}
+
+.sp-circle .sp-circle3:before {
+  -webkit-animation-delay: -1s;
+  animation-delay: -1s;
+}
+
+.sp-circle .sp-circle4:before {
+  -webkit-animation-delay: -0.9s;
+  animation-delay: -0.9s;
+}
+
+.sp-circle .sp-circle5:before {
+  -webkit-animation-delay: -0.8s;
+  animation-delay: -0.8s;
+}
+
+.sp-circle .sp-circle6:before {
+  -webkit-animation-delay: -0.7s;
+  animation-delay: -0.7s;
+}
+
+.sp-circle .sp-circle7:before {
+  -webkit-animation-delay: -0.6s;
+  animation-delay: -0.6s;
+}
+
+.sp-circle .sp-circle8:before {
+  -webkit-animation-delay: -0.5s;
+  animation-delay: -0.5s;
+}
+
+.sp-circle .sp-circle9:before {
+  -webkit-animation-delay: -0.4s;
+  animation-delay: -0.4s;
+}
+
+.sp-circle .sp-circle10:before {
+  -webkit-animation-delay: -0.3s;
+  animation-delay: -0.3s;
+}
+
+.sp-circle .sp-circle11:before {
+  -webkit-animation-delay: -0.2s;
+  animation-delay: -0.2s;
+}
+
+.sp-circle .sp-circle12:before {
+  -webkit-animation-delay: -0.1s;
+  animation-delay: -0.1s;
+}
+
+@-webkit-keyframes sp-circleBounceDelay {
+
+  0%,
+  80%,
+  100% {
+    -webkit-transform: scale(0);
+    transform: scale(0);
+  }
+
+  40% {
+    -webkit-transform: scale(1);
+    transform: scale(1);
+  }
+}
+
+@keyframes sp-circleBounceDelay {
+
+  0%,
+  80%,
+  100% {
+    -webkit-transform: scale(0);
+    transform: scale(0);
+  }
+
+  40% {
+    -webkit-transform: scale(1);
+    transform: scale(1);
+  }
 }
 
 @font-face {
@@ -1749,4 +2144,3 @@ i {
   font-weight: 400;
   line-height: 1em;
 }
-
