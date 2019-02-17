@@ -2,7 +2,9 @@ import Stripe from 'stripe';
 import UserSettings from '../../models/user_settings';
 import PaymentLog from './createUpdate';
 
-let getOrCreateCustomerId = (userId, planId, amount, userEmail, paymentData, clb) => {
+const stripe = Stripe(process.env.stripeSecretKey);
+
+const getOrCreateCustomerId = (userId, planId, amount, userEmail, paymentData, clb) => {
   getExistingCustomerId(userId, (stripeCustomerId) => {
     if (stripeCustomerId) {
       return clb(stripeCustomerId, false);
@@ -23,7 +25,7 @@ let getOrCreateCustomerId = (userId, planId, amount, userEmail, paymentData, clb
   });
 };
 
-let getExistingCustomerId = (userId, clb) => {
+const getExistingCustomerId = (userId, clb) => {
   UserSettings.findOne({where: {userId: userId}})
   .then((userSettings) => {
     if (userSettings) return clb(userSettings.stripeCustomerId);
@@ -34,8 +36,8 @@ let getExistingCustomerId = (userId, clb) => {
   });
 };
 
-let create = (userId, planId, amount, email, source, clb) => {
-  let stripe = Stripe(process.env.stripeSecretKey);
+const create = (userId, planId, amount, email, source, clb) => {
+
   console.log(email, source);
   stripe.customers.create({
     email,
@@ -73,8 +75,7 @@ let create = (userId, planId, amount, email, source, clb) => {
   });
 };
 
-let updateCustomerCard = (userId, planId, amount, stripeCustomerId, token, succClb, errClb) => {
-  let stripe = Stripe(process.env.stripeSecretKey);
+const updateCustomerCard = (userId, planId, amount, stripeCustomerId, token, succClb, errClb) => {
   stripe.customers.createSource(stripeCustomerId, {
     source: token.id
   }, function(err, card) {
@@ -109,8 +110,42 @@ let updateCustomerCard = (userId, planId, amount, stripeCustomerId, token, succC
   });
 };
 
+const removeCustomerCard = (userId, cb) => {
+  getExistingCustomerId(userId, (customerId) => {
+    if(!customerId) return cb(null);
+    stripe.customers.retrieve(customerId,
+      function(err, customer) {
+        if(err) {
+          return cb(err);
+        }
+        if(!customer ||
+           customer.deleted ||
+           !customer.default_source) {
+          return cb(null);
+        }
+        stripe.customers.deleteSource(
+          customerId,
+          customer.default_source,
+          async (err, source) => {
+            if(err) {
+              return cb(err);
+            }
+            try {
+              await PaymentLog.clearPaymentLogs(userId);
+              cb(null);
+            } catch (err) {
+              cb(err);
+            }
+          }
+        );
+      }
+    );
+  });
+};
+
 export default {
   getOrCreateCustomerId,
   getExistingCustomerId,
   updateCustomerCard,
+  removeCustomerCard
 };

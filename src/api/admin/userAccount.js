@@ -1,8 +1,11 @@
 import * as controller from '../../controllers/admin/userControls';
 import gamify from '../../controllers/gamification';
+import Customer from '../../controllers/payment/customer';
 import { getCountryCallingCode } from 'libphonenumber-js';
 
 export const errorResponse = (res, {status, text}) => {
+  status = status || 400;
+  text = text || 'error';
   res.status(status).json({
     error: text,
   });
@@ -41,7 +44,7 @@ export const getUserByEmail = (req, res) => {
 
 const updateAccountName = (req, res, next) => {
   if (!req.body.newName) {
-    console.log("Empty account name");
+    console.log("Skipping update account name");
     next();
     return;
   }
@@ -58,7 +61,7 @@ const updateAccountName = (req, res, next) => {
 const updateUserLogo = (req, res, next) => {
   let newLogo = req.body.newLogo;
   if (!newLogo) {
-    console.log("Not updating logo");
+    console.log("Skipping updating logo");
     next();
     return;
   }
@@ -101,7 +104,7 @@ const addTemplates = (req, res, next) => {
 const deleteStripeID = (req, res, next) => {
   let deleteID = req.body.resetPaymentData;
   if (Number(deleteID) === 0) {
-    console.log("Not deleting stripe id");
+    console.log("Skipping deleting stripe id");
     next();
     return;
   }
@@ -117,7 +120,7 @@ const deleteStripeID = (req, res, next) => {
 const updateExpiryDate = (req, res, next) => {
   let newActivateDate = req.body.newActivateDate;
   if (!newActivateDate || newActivateDate === 'false') {
-    console.log("Not changing expiry date");
+    console.log("Skipping changing expiry date");
     next();
     return;
   }
@@ -133,7 +136,7 @@ const updateExpiryDate = (req, res, next) => {
 const updateResponses = (req, res, next) => {
   let newResponses = req.body.newResponses;
   if (!newResponses) {
-    console.log("Not updating responses");
+    console.log("Skipping updating responses");
     next();
     return;
   }
@@ -152,7 +155,7 @@ const updatePhoneNumber = (req, res, next) => {
   let newCountryCode = req.body.newCountryCode;
   let userId = req.body.userId;
   if (!newPhoneSID || !newPhoneNumber) {
-    console.log("Not updating phone number");
+    console.log("Skipping updating phone number");
     next();
     return;
   }
@@ -177,7 +180,7 @@ const updateEmail = (req, res, next) => {
   let newEmail = req.body.newEmail;
   let userId = req.body.userId;
   if (!newEmail) {
-    console.log("Not updating email");
+    console.log("Skipping updating email");
     next();
     return;
   }
@@ -193,7 +196,7 @@ const updateTimeZone = (req, res, next) => {
   let newTimeZone = req.body.newTimeZone;
   let userId = req.body.userId;
   if (!newTimeZone) {
-    console.log("Skipping time zone");
+    console.log('Skipping time zone');
     return next();
   }
   controller.updateTimeZone(newTimeZone, userId, (error) => {
@@ -208,6 +211,7 @@ const updatePlan = (req, res, next) => {
   let userId = req.body.userId;
   let planId = req.body.newPlan;
   if (!planId) {
+    console.log('Skipping update plan');
     return next();
   }
   controller.updatePlan(planId, userId, (error) => {
@@ -222,13 +226,14 @@ const enableGamification = (req, res, next) => {
   const userId = req.body.userId;
   const canGamify = +req.body.gamification;
   if (isNaN(canGamify)) {
-    return res.status(200).end();
+    console.log('Skipping enable gamification');
+    return next();
   }
   gamify.activate(canGamify, userId, (error) => {
     if (error) {
       return errorResponse(res, error);
     }
-    res.status(200).end();
+    next();
   });
 };
 
@@ -244,6 +249,19 @@ export const getVotersInfo = (req, res) => {
   gamify.getVotersInfo(userId);
 };
 
+export const removeUserCardInfo = (req, res) => {
+  const { userId, removeCustomerCard } = req.body;
+  if(isNaN(removeCustomerCard) || !+removeCustomerCard) {
+    console.log('Skipping remove user card info');
+    return res.status(200).end();
+  }
+
+  Customer.removeCustomerCard(+userId, (error) =>
+    error ? console.log(`Failed removeCustomerCard for userId (${userId})`, error) ||
+    errorResponse(res, error) : res.status(200).end()
+  );
+};
+
 export const updateUserData = () => {
-  return [updateAccountName, updateUserLogo, removeTemplates, addTemplates, deleteStripeID, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updateTimeZone, updatePlan, enableGamification];
+  return [updateAccountName, updateUserLogo, removeTemplates, addTemplates, deleteStripeID, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updateTimeZone, updatePlan, enableGamification, removeUserCardInfo];
 };

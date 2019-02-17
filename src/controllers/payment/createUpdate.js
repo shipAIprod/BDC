@@ -28,7 +28,11 @@ const updatePaymentLog = (userId, customer, callback) => {
     fingerprint: customer.cards.data[0].fingerprint,
     expMonth: customer.cards.data[0].exp_month,
     expYear: customer.cards.data[0].exp_year,
-  }, {where: {userId}})
+  }, {
+    where: {
+      userId
+    }
+  })
   .then(updatedPaymentLog => {
     console.log('Payment log successfully updated');
     callback(updatedPaymentLog);
@@ -38,7 +42,15 @@ const updatePaymentLog = (userId, customer, callback) => {
   });
 };
 
+const clearPaymentLogs = async (userId) =>
+  await PaymentLog.destroy({
+    where: {
+      userId
+    }
+  }).catch();
+
 export default {
   insertPaymentLog,
   updatePaymentLog,
+  clearPaymentLogs
 };
