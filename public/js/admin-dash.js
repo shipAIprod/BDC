@@ -92,6 +92,7 @@ var collectNewData = function() {
     phoneSID: $('#phonesid').val().trim(),
     newActivateDate: newActivateDate,
     resetPaymentData: $('#payment-reset option:selected').val(),
+    removeCustomerCard: $('#remove-card-info option:selected').val(),
     newPlan: newPlan,
     newTemplates: newTemplates,
     gamification: $('#gamification').val(),
@@ -235,6 +236,7 @@ const getUserByEmail = function(email) {
 const fillUserData = function(userData) {
   $(".update-user input").val('');
   $('#payment-reset').val(0);
+  $('#remove-card-info').val(0);
   userId = userData.user.id;
   planId = userData.user.plan.id;
   userInfo = userData;

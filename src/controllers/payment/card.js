@@ -1,6 +1,5 @@
 import CardInfo from '../../models/payment_log';
 
-
 const getInfo = (userId, clb) => {
   CardInfo.findOne({where: {userId}, order: [['id', 'DESC']]})
   .then ( (cardInfo) => {
