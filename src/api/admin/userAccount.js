@@ -43,6 +43,7 @@ export const getUserByEmail = (req, res) => {
 };
 
 const updateAccountName = (req, res, next) => {
+  console.log('test', req.body);
   if (!req.body.newName) {
     console.log("Skipping update account name");
     next();
@@ -78,7 +79,11 @@ const updateUserLogo = (req, res, next) => {
 };
 
 const removeTemplates = (req, res, next) => {
-  let userId = req.body.userId;
+  const { userId, newTemplates } = req.body;
+  if(!(newTemplates instanceof Array)) {
+    console.log("Skipping deleting templates");
+    return next();
+  }
   controller.removeTemplates(userId, (error) => {
     if (error) {
       return errorResponse(res, error);
@@ -88,8 +93,11 @@ const removeTemplates = (req, res, next) => {
 };
 
 const addTemplates = (req, res, next) => {
-  let newTemplates = req.body.newTemplates;
-  let userId = req.body.userId;
+  const { userId, newTemplates } = req.body;
+  if(!(newTemplates instanceof Array)) {
+    console.log("Skipping new templates");
+    return next();
+  }
   if (newTemplates.length === 0) {
     return errorResponse(res, { status: 400, text: "No templates were selected" });
   }
