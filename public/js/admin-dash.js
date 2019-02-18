@@ -60,6 +60,15 @@ $('.gamification-csv').on('click', function(e) {
   getVotersData();
 });
 
+$('#change-templates').on('change', function(e) {
+  e.preventDefault();
+  if(this.value === '1') {
+    $('.templates').show();
+  } else {
+    $('.templates').hide();
+  }
+})
+
 var tokenCheck = function() {
   if (!token) {
     window.location.href = redirectPath;
@@ -94,7 +103,7 @@ var collectNewData = function() {
     resetPaymentData: $('#payment-reset option:selected').val(),
     removeCustomerCard: $('#remove-card-info option:selected').val(),
     newPlan: newPlan,
-    newTemplates: newTemplates,
+    newTemplates: ($('#change-templates').val() === '1') ? newTemplates : null,
     gamification: $('#gamification').val(),
   };
 };
@@ -187,20 +196,20 @@ const isEmailValid = function(email) {
 };
 
 const createTemplates = function(userData) {
-  $(".change-templates div").remove();
+  $(".templates div").remove();
   var $checkbox;
   for (var i = 0; i < userData.templates.length; i++) {
     $checkbox = $('.template .checkbox').clone();
     $checkbox.find('input').prop('value', userData.templates[i].templateId);
     $checkbox.find('strong').text(userData.templates[i].name);
     $checkbox.find('em').text(userData.templates[i].type);
-    $('.change-templates').append($checkbox);
+    $('.templates').append($checkbox);
   }
 };
 
 const showUserTemplates = function(userData) {
   for (var i = 0; i < userData.userTemplates.length; i++) {
-    $('.change-templates input[value=' + userData.userTemplates[i].templateId + ']').prop('checked', true);
+    $('.templates input[value=' + userData.userTemplates[i].templateId + ']').prop('checked', true);
   }
 };
 
@@ -252,8 +261,10 @@ const fillUserData = function(userData) {
   $('.creation-date').text(createdDate);
   $('.expiry-date').text(expireDate);
   $('.user-info').show();
+  $('.templates').show();
   createTemplates(userData);
   showUserTemplates(userData);
+  $('#change-templates').val('0').change();
   $('#gamification').val(+(userData.user.endpoint_settings && userData.user.endpoint_settings[0].canGamify));
   $('.update-user').show();
   $('#change-plan').empty();
