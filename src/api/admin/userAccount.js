@@ -43,7 +43,6 @@ export const getUserByEmail = (req, res) => {
 };
 
 const updateAccountName = (req, res, next) => {
-  console.log('test', req.body);
   if (!req.body.newName) {
     console.log("Skipping update account name");
     next();
@@ -109,15 +108,15 @@ const addTemplates = (req, res, next) => {
   });
 };
 
-const deleteStripeID = (req, res, next) => {
+const deleteStripeCustId = (req, res, next) => {
   let deleteID = req.body.resetPaymentData;
-  if (Number(deleteID) === 0) {
+  if (!Number(deleteID)) {
     console.log("Skipping deleting stripe id");
     next();
     return;
   }
   let userId = req.body.userId;
-  let result = controller.deleteStripeID(userId, (error) => {
+  let result = controller.deleteStripeCustId(userId, (error) => {
     if (error) {
       return errorResponse(res, error);
     }
@@ -271,5 +270,5 @@ export const removeUserCardInfo = (req, res) => {
 };
 
 export const updateUserData = () => {
-  return [updateAccountName, updateUserLogo, removeTemplates, addTemplates, deleteStripeID, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updateTimeZone, updatePlan, enableGamification, removeUserCardInfo];
+  return [updateAccountName, updateUserLogo, removeTemplates, addTemplates, deleteStripeCustId, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updateTimeZone, updatePlan, enableGamification, removeUserCardInfo];
 };
