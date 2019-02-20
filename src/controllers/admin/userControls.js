@@ -1,5 +1,6 @@
 import connection from '../../modules/DDBConnection';
 import controller from '../../controllers/responseLimit';
+import UserSettingsController from '../../controllers/user/settings';
 import PlanController from '../../controllers/plan/index';
 import User from '../../api/users/user.model';
 import Group from '../../models/group';
@@ -379,50 +380,37 @@ export const updateEmail = (newEmail, userId, callback) => {
 };
 
 export const updatePlan = (planId, userId, callback) => {
-  PlanLimits.findOne({
-      where: {
-        planId,
-      },
-    })
-    .then((plan) => {
-      if (!plan) {
-        return callback({ status: 500, text: 'Error when getting plan' });
+  PlanController.getPlanById(planId, (plan) => {
+    if (!plan) {
+      return callback({ status: 500, text: 'Error when getting plan' });
+    }
+    updatePlanId(planId, userId, async (err) => {
+      if(err) {
+        return callback({ status: 500, text: 'Error when updating planId' });
       }
-      User.update({
-          planId,
-        }, {
-          where: {
-            userId,
-          },
-        })
-        .then(() => {
-          console.log('Updated planId in auth_user');
-          const params = {
-            TableName: 'user-info',
-            Key: {
-              userId: +userId,
-            },
-            UpdateExpression: 'set planLimit = :limit',
-            ExpressionAttributeValues: {
-              ':limit': +plan.value,
-            },
-            ReturnValues: 'ALL_NEW',
-          };
-          connection.update(params, (err, data) => {
-            if (err) {
-              console.log('Error when updating responses', err);
-              return callback({ status: 500, text: 'Error when updating responses' });
-            }
-            callback(null);
-          });
-        })
-        .catch((err) => {
-          console.log('Could not update auth_user', err);
-          callback({ status: 500, text: 'Error when updating planId' });
-        });
-    })
-    .catch((err) => {
-      console.log('Could not find plan', err);
-      callback({ status: 500, text: 'Error when finding plan' });
+      console.log(`Updated plan for user(${userId}) to planId(${planId})`);
+      const responses = (plan.length === 'year' ? 12 : 1) * +plan.responses;
+      await UserSettingsController.updateActivatingDate(userId, plan.length);
+      updateResponses(responses, userId, (output) => callback(output));
     });
+  }, (err) => {
+    callback({ status: 500, text: 'Error getting plan info' });
+  });
+};
+
+const updatePlanId = (planId, userId, cb) => {
+  User.update({
+    planId,
+  }, {
+    where: {
+      userId,
+    },
+  })
+  .then(() => {
+    cb(null);
+  })
+  .catch((err) => {
+    console.log('Could not update auth_user', err);
+    cb(err);
+  });
 };
