@@ -129,3 +129,7 @@ p.old-price {
 .hidden {
   display: none;
 }
+
+.form .form-group.form-group--withbutton .form-control {
+  min-width: 1px;
+}
