@@ -221,9 +221,19 @@ const getPhoneNumbers = (req, res) => {
 const changePhoneNumber = (req, res, next) => {
   if(!req.body ||
      !req.body.phoneNumber || !req.body.phoneNumber.length ||
-     !req.body.countryCode || !req.body.countryCode.length ||
-     !parseNumber(req.body.phoneNumber, req.body.countryCode.toUpperCase()).country
+     !req.body.countryCode || !req.body.countryCode.length
     ) {
+    return res.status(400).end();
+  }
+  let countryCodeNumeric;
+  try {
+    req.body.countryCode = req.body.countryCode.toUpperCase();
+    if(!parseNumber(req.body.phoneNumber, req.body.countryCode).country) {
+      return res.status(400).end();
+    }
+    countryCodeNumeric = getCountryCallingCode(req.body.countryCode);
+  } catch(e) {
+    console.log('Failed to parse phoneNumber', e);
     return res.status(400).end();
   }
   const isTest = +req.body.test;
@@ -233,8 +243,7 @@ const changePhoneNumber = (req, res, next) => {
     email: user.email,
     isTest
   }, (phoneSID) => {
-    req.body.countryCode = req.body.countryCode.toUpperCase();
-    req.body.phoneNumber = req.body.phoneNumber.replace(`+${getCountryCallingCode(req.body.countryCode)}`, '');
+    req.body.phoneNumber = req.body.phoneNumber.replace(`+${countryCodeNumeric}`, '');
     UserSettings.update({
       phoneSID
     }, {
@@ -242,14 +251,13 @@ const changePhoneNumber = (req, res, next) => {
         userId: user.id
       }
     })
-    .then(() => {
-      next();
-    })
+    .then(() => next())
     .catch((err) => {
-      console.log('error when updating phone number SID', err);
+      console.log('Error when updating phone number SID', err);
       res.status(400).json({ error: 'phone number is not changed' });
     });
-  }, () => {
+  }, (err) => {
+    console.log('Faied to bug phone number', err);
     res.status(400).end();
   });
 };

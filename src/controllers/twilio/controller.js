@@ -55,10 +55,9 @@ const buyPhoneNumber = ({phoneNumber, email, isTest}, clb, errClb) => {
     // voiceMethod: "GET"
   }, (err, number) => {
     if (err) {
-      console.log('error when buying phone number', err);
-      return errClb();
+      return errClb(err);
     }
-    console.log('twilio bought phone number ', number.phoneNumber);
+    console.log('Twilio bought phone number ', number.phoneNumber);
     clb(number.sid);
   });
 };

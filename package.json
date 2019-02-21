@@ -61,7 +61,7 @@
     "js2xmlparser": "^3.0.0",
     "json2csv": "^4.1.4",
     "jsonwebtoken": "^8.2.1",
-    "libphonenumber-js": "^1.1.10",
+    "libphonenumber-js": "^1.7.8",
     "lodash": "^4.17.4",
     "lusca": "^1.4.1",
     "md5": "^2.2.1",
@@ -84,7 +84,7 @@
     "socket.io-emitter": "^3.1.1",
     "socket.io-redis": "^5.2.0",
     "stripe": "^4.23.1",
-    "twilio": "^3.4.0",
+    "twilio": "^3.28.1",
     "webpack": "^3.3.0",
     "winston": "^2.3.1"
   },
