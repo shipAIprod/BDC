@@ -226,10 +226,11 @@ const changePhoneNumber = (req, res, next) => {
   }
   let countryCodeNumeric;
   try {
-    if(!parseNumber(req.body.phoneNumber, req.body.countryCode.toUpperCase()).country) {
+    req.body.countryCode = req.body.countryCode.toUpperCase();
+    if(!parseNumber(req.body.phoneNumber, req.body.countryCode).country) {
       return res.status(400).end();
     }
-    countryCodeNumeric = getCountryCallingCode(req.body.countryCode.toUpperCase());
+    countryCodeNumeric = getCountryCallingCode(req.body.countryCode);
   } catch(e) {
     console.log('Failed to parse phoneNumber', e);
     return res.status(400).end();
