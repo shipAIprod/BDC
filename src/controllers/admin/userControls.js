@@ -390,7 +390,7 @@ export const updatePlan = (planId, userId, callback) => {
       }
       console.log(`Updated plan for user(${userId}) to planId(${planId})`);
       const responses = (plan.length === 'year' ? 12 : 1) * +plan.responses;
-      await UserSettingsController.updateActivatingDate(userId, plan.length);
+      await UserSettingsController.updateActivatingDate(userId, plan.length, true);
       updateResponses(responses, userId, (output) => callback(output));
     });
   }, (err) => {
