@@ -269,6 +269,27 @@ export const removeUserCardInfo = (req, res) => {
   );
 };
 
+const fakeSubscription = async (req, res) => {
+  const { userId, enable } = req.body;
+  if(isNaN(enable)) {
+    return res.status(400).end();
+  }
+  if(+enable) {
+    await controller.addFakeSubscription(userId);
+  } else {
+    await controller.removeFakeSubscription(userId);
+  }
+  res.status(200).end();
+};
+
+export const singleOperation = async (req, res) => {
+  if(req.params.operation === 'fakeSubscription') {
+    return fakeSubscription(req, res);
+  } else {
+    res.status(404).end();
+  }
+};
+
 export const updateUserData = () => {
   return [updateAccountName, updateUserLogo, removeTemplates, addTemplates, deleteStripeCustId, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updateTimeZone, updatePlan, enableGamification, removeUserCardInfo];
 };
