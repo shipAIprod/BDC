@@ -414,3 +414,23 @@ const updatePlanId = (planId, userId, cb) => {
     cb(err);
   });
 };
+
+export const addFakeSubscription = async (userId) =>
+  await UserSettings.update({
+    stripeSubscriptionId: 'exm_test'
+  }, {
+    where: {
+      userId,
+      stripeSubscriptionId: null
+    }
+  });
+
+export const removeFakeSubscription = async (userId) =>
+  await UserSettings.update({
+    stripeSubscriptionId: null
+  }, {
+    where: {
+      userId,
+      stripeSubscriptionId: 'exm_test'
+    }
+  });
