@@ -51,7 +51,6 @@ const updateLimit = (plan, userId) => {
     },
     UpdateExpression: "set notification = :notificationObj, ",
     ExpressionAttributeValues: {
-      ":pL": (plan.length === 'year') ? 12 * plan.responses : plan.responses,
       ":notificationObj": {}
     },
     ReturnValues: "ALL_NEW"
@@ -59,8 +58,10 @@ const updateLimit = (plan, userId) => {
 
   if(plan.previousPlan && plan.previousPlan.name === 'Free') {
     params.UpdateExpression += "planLimit = planLimit - :pL, responseCount = :rC";
+    params.ExpressionAttributeValues[":pL"] = plan.previousPlan.responses;
     params.ExpressionAttributeValues[":rC"] = 0;
   } else {
+    params.ExpressionAttributeValues[":pL"] = (plan.length === 'year') ? 12 * plan.responses : plan.responses;
     params.UpdateExpression += "planLimit = planLimit + :pL";
   }
 
