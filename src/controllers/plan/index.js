@@ -104,6 +104,28 @@ const getPlanById = (planId, successClb, errorClb) => {
   });
 };
 
+const getPlanByIdAsync = async (planId) =>
+  normalizePlanInfo([await Plan.findOne({
+    where: {
+      id: planId
+    },
+    include: [
+      {
+        model: PlanLimit,
+        include: Limit
+      }, {
+        model: PlanTier,
+        include: [{
+          model: PlanFeature,
+          include: Feature
+        }]
+      },
+      PlanLocation,
+      PlanUserStatus,
+      PlanLength
+    ]
+  })])[0];
+
 const getPlans = (successClb, errorClb, keepEnterprise = false) => {
   Plan.findAll({
     include: [
@@ -291,6 +313,7 @@ const updatePlan = ({ planId, externalId, price, recurringPrice, responses }) =>
 
 export default {
   getPlanById,
+  getPlanByIdAsync,
   getPlanByExternalId,
   getPlanByCharacteristics,
   getPlansByCharacteristics,

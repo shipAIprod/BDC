@@ -20,7 +20,6 @@ const handle = async (event) => {
     async (plan) => {
       if(!plan) return;
       plan.recurring = true;
-      console.log('Invoice handle:', event);
       resourceLimitController.updateLimit(plan, userInfo.userId);
       await userSettings.updateActivatingDate(userInfo.userId, plan.length);
     },
