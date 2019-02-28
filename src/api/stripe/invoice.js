@@ -20,6 +20,9 @@ const handle = async (event) => {
     async (plan) => {
       if(!plan) return;
       plan.recurring = true;
+      if(plan.length === 'year') {
+        plan.responses *= 12;
+      }
       resourceLimitController.updateLimit(plan, userInfo.userId);
       await userSettings.updateActivatingDate(userInfo.userId, plan.length);
     },
