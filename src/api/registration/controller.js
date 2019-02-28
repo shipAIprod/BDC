@@ -74,7 +74,6 @@ const updateLimitAndSendPlanChangedEmail = (user, plan, isRecurring = true) => {
       await userSettings.updateActivatingDate(user.id, plan.length);
       resourceLimitController.updateLimit(plan, user.id);
     } else if(plan.previousPlan.name === 'Free') {
-      plan.responses = plan.previousPlan.responses;
       resourceLimitController.updateLimit(plan, user.id);
     }
     sendPlanChangeEmail('User changed plan', user, plan);

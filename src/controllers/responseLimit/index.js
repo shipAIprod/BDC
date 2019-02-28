@@ -56,7 +56,7 @@ const updateLimit = (plan, userId) => {
     ReturnValues: "ALL_NEW"
   };
 
-  if(plan.previousPlan && plan.previousPlan.name === 'Free') {
+  if(plan.recurring && plan.previousPlan && plan.previousPlan.name === 'Free') {
     params.UpdateExpression += "planLimit = planLimit - :pL, responseCount = :rC";
     params.ExpressionAttributeValues[":pL"] = plan.previousPlan.responses;
     params.ExpressionAttributeValues[":rC"] = 0;
