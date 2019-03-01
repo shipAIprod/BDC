@@ -1,6 +1,7 @@
 import * as controller from '../../controllers/admin/userControls';
 import gamify from '../../controllers/gamification';
 import Customer from '../../controllers/payment/customer';
+import Subscription from '../../controllers/payment/subscription';
 import { getCountryCallingCode } from 'libphonenumber-js';
 
 export const errorResponse = (res, {status, text}) => {
@@ -271,7 +272,7 @@ export const removeUserCardInfo = (req, res) => {
 
 const fakeSubscription = async (req, res) => {
   const { userId, enable } = req.body;
-  if(isNaN(enable)) {
+  if(isNaN(enable) || isNaN(+userId)) {
     return res.status(400).end();
   }
   if(+enable) {
@@ -282,12 +283,23 @@ const fakeSubscription = async (req, res) => {
   res.status(200).end();
 };
 
-export const singleOperation = async (req, res) => {
+const clearSubscription = async (req, res) => {
+  const { userId } = req.body;
+  if(isNaN(+userId)) {
+    return res.status(400).end();
+  }
+  Subscription.cancelByUserId(userId, (err) => {
+    res.status(err ? 500 : 200).end();
+  });
+}
+
+export const singleOperation = (req, res) => {
   if(req.params.operation === 'fakeSubscription') {
     return fakeSubscription(req, res);
-  } else {
-    res.status(404).end();
+  } else if(req.params.operation === 'clearSubscription') {
+    return clearSubscription(req, res);
   }
+  res.status(404).end();
 };
 
 export const updateUserData = () => {
