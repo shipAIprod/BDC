@@ -182,22 +182,22 @@ export const addTemplates = (newTemplates, userId, callback) => {
     });
 };
 
-export const deleteStripeID = (userId, callback) => {
+export const deleteStripeCustId = (userId, callback) => {
   UserSettings.update({
-      stripeCustomerId: null,
-    }, {
-      where: {
-        userId,
-      },
-    })
-    .then(() => {
-      console.log('Deleted StripeCustomerId');
-      callback(null);
-    })
-    .catch((err) => {
-      console.log('Could not delete StripeCustomerId', err);
-      callback({ status: 500, text: 'Error when deleting Stripe customerId' });
-    });
+    stripeCustomerId: null,
+  }, {
+    where: {
+      userId,
+    },
+  })
+  .then(() => {
+    console.log('Deleted StripeCustomerId');
+    callback(null);
+  })
+  .catch((err) => {
+    console.log('Could not delete StripeCustomerId', err);
+    callback({ status: 500, text: 'Error when deleting Stripe customerId' });
+  });
 };
 
 export const updateActivatingDate = (newActivateDate, userId, callback) => {
@@ -414,3 +414,23 @@ const updatePlanId = (planId, userId, cb) => {
     cb(err);
   });
 };
+
+export const addFakeSubscription = async (userId) =>
+  await UserSettings.update({
+    stripeSubscriptionId: 'exm_test'
+  }, {
+    where: {
+      userId,
+      stripeSubscriptionId: null
+    }
+  });
+
+export const removeFakeSubscription = async (userId) =>
+  await UserSettings.update({
+    stripeSubscriptionId: null
+  }, {
+    where: {
+      userId,
+      stripeSubscriptionId: 'exm_test'
+    }
+  });

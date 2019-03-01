@@ -49,19 +49,17 @@ const updateLimit = (plan, userId) => {
     Key: {
       userId
     },
-    UpdateExpression: "set notification = :notificationObj, ",
+    UpdateExpression: "set notification = :notificationObj, planLimit = planLimit + :pL",
     ExpressionAttributeValues: {
-      ":pL": (plan.length === 'year') ? 12 * plan.responses : plan.responses,
+      ":pL": plan.responses,
       ":notificationObj": {}
     },
     ReturnValues: "ALL_NEW"
   };
 
-  if(plan.previousPlanFree) {
-    params.UpdateExpression += "planLimit = :pL, responseCount = :rC";
+  if(plan.responses < 0) {
+    params.UpdateExpression += ", responseCount = :rC";
     params.ExpressionAttributeValues[":rC"] = 0;
-  } else {
-    params.UpdateExpression += "planLimit = planLimit + :pL";
   }
 
   connection.update(params, (err, data) => {

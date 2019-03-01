@@ -83,17 +83,34 @@ const cancel = (subscriptionId, cb) => {
     return cb(null);
   }
   stripe.subscriptions.del(subscriptionId, async (err, confirmation) => {
-    if(err) {
+    if(err && err.code !== 'resource_missing') {
       console.log('Stripe failed delete subscription:', err);
     } else {
+      err = null;
       await clearSubscriptionId(subscriptionId);
     }
     cb(err);
   });
 };
 
+const cancelByUserId = async (userId, cb) => {
+  try {
+    const subscriptionId = (await UserSettings.findOne({
+      where: {
+        userId
+      },
+      raw: true
+    })).stripeSubscriptionId;
+    cancel(subscriptionId, cb);
+  } catch(e) {
+    console.log('Failed to cancel subscription', e);
+    cb(e);
+  }
+};
+
 export default {
   create,
   cancel,
+  cancelByUserId,
   clear: clearSubscriptionId
 };

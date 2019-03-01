@@ -18,7 +18,7 @@ function getDiscountedPrice ({ coupon, amount }, callback) {
       if(couponData.percent_off) {
         amount -= (amount * couponData.percent_off) / 100;
       } else if(couponData.amount_off) {
-        amount -= couponData.amount_off;
+        amount -= couponData.amount_off / 100;
       }
     }
     callback((+amount.toFixed(2)) * 100);

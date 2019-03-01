@@ -72,9 +72,15 @@ const updateLimitAndSendPlanChangedEmail = (user, plan, isRecurring = true) => {
     }
     if(!plan.recurring) {
       await userSettings.updateActivatingDate(user.id, plan.length);
+      if(plan.length === 'year') {
+        plan.responses *= 12;
+      }
+      if(plan.previousPlan.name === 'Free') {
+        plan.responses -= plan.previousPlan.responses;
+      }
       resourceLimitController.updateLimit(plan, user.id);
-    } else if(plan.previousPlanFree) {
-      plan.responses = 0;
+    } else if(plan.previousPlan.name === 'Free') {
+      plan.responses = -plan.previousPlan.responses;
       resourceLimitController.updateLimit(plan, user.id);
     }
     sendPlanChangeEmail('User changed plan', user, plan);
@@ -105,7 +111,7 @@ const changePlan = (req, res) => {
 
   PlanController.getPlanById(planId, async (plan) => {
     plan.recurring = recurring;
-    plan.previousPlanFree = +currentPlanTier === 1;
+    plan.previousPlan = await PlanController.getPlanByIdAsync(currentPlanId);
     if (plan.price === 0) {
       return switchToFreePlan(user, plan, (err) => {
         if(err) {
