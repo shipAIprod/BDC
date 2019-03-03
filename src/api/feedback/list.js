@@ -5,31 +5,68 @@ import pollInfo from '../../controllers/poll/getPoll';
 import json2csv from 'json2csv';
 const json2csvParser = json2csv.Parser;
 
-export function getCount(req, res) {
+const getCountQueryParams = ({ userId, pollId, LastEvaluatedKey }) => {
   const params = {
     TableName: "feedback",
     IndexName: "userId-receivedTimeStamp-index",
     Select: "COUNT",
     KeyConditionExpression: "userId = :userId",
     ExpressionAttributeValues: {
-      ":userId": +req.user.id,
+      ":userId": +userId,
     }
   };
-
-  if (req.query.pollId && !isNaN(+req.query.pollId)) {
-    params.FilterExpression = "#pollId = :pollId";
-    params.ExpressionAttributeNames = {"#pollId": "pollId"};
-    params.ExpressionAttributeValues[":pollId"] = +req.query.pollId;
+  if(LastEvaluatedKey) {
+    params.ExclusiveStartKey = LastEvaluatedKey;
   }
 
+  if (pollId && !isNaN(+pollId)) {
+    params.FilterExpression = "#pollId = :pollId";
+    params.ExpressionAttributeNames = {"#pollId": "pollId"};
+    params.ExpressionAttributeValues[":pollId"] = +pollId;
+  }
+
+  return params;
+};
+
+const getFeedbackCount = ({ userId, pollId, continueKey }, cb) => {
+  const params = getCountQueryParams({
+    userId,
+    pollId,
+    LastEvaluatedKey: continueKey
+  });
   connection.query(params, function(err, data) {
     if (err) {
+      return cb(err);
+    }
+    cb(null, (!data || !data.Count) ? 0 : +data.Count, data.LastEvaluatedKey);
+  });
+};
+
+const feedbackCountAggregator = ({ userId, pollId }, cb) => {
+  let feedbackCount = 0;
+  const onFeedbackCount = (err, count, continueKey) => {
+    if(err) {
+      return cb(err);
+    }
+    feedbackCount += count;
+    if(!continueKey) {
+      return cb(null, feedbackCount);
+    }
+    getFeedbackCount({ userId, pollId, continueKey }, onFeedbackCount);
+  };
+  getFeedbackCount({ userId, pollId }, onFeedbackCount);
+};
+
+export function getCount(req, res) {
+  feedbackCountAggregator({
+    userId: req.user.id,
+    pollId: req.query.pollId
+  }, (err, count) => {
+    if (err) {
+      console.log('Feedback getCount failed', err);
       return res.status(500).json(err);
     }
-    if(!data || !data.Count) {
-      return res.json(0);
-    }
-    res.json(data.Count);
+    res.json(count);
   });
 }
 
