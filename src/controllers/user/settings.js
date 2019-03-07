@@ -14,6 +14,16 @@ const updateActivatingDate = async (userId, planLength, strict = false) => {
   });
 };
 
+const enableTextReply = async (userId, enable = 0) =>
+  await UserSettings.update({
+    textReplyEnabled: enable
+  }, {
+    where: {
+      userId
+    }
+  });
+
 export default {
-  updateActivatingDate: updateActivatingDate
+  updateActivatingDate: updateActivatingDate,
+  enableTextReply
 };

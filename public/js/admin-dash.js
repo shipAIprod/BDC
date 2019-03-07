@@ -105,6 +105,7 @@ var collectNewData = function() {
     newPlan: newPlan,
     newTemplates: ($('#change-templates').val() === '1') ? newTemplates : null,
     gamification: $('#gamification').val(),
+    textReplyEnabled: $('#text-reply').val()
   };
 };
 
@@ -266,6 +267,7 @@ const fillUserData = function(userData) {
   showUserTemplates(userData);
   $('#change-templates').val('0').change();
   $('#gamification').val(+(userData.user.endpoint_settings && userData.user.endpoint_settings[0].canGamify));
+  $('#text-reply').val(userData.user.user_setting.textReplyEnabled);
   $('.update-user').show();
   $('#change-plan').empty();
   for(var i = 0; i < userData.plans.length; ++i) {
