@@ -31,10 +31,20 @@ const updatePollsPageLength = async (userId, pollsPerPage = 10) =>
     }
   });
 
+const enableTextReply = async (userId, enable = 0) =>
+  await UserSettings.update({
+    textReplyEnabled: enable
+  }, {
+    where: {
+      userId
+    }
+  });
+
 export default {
   updateActivatingDate: updateActivatingDate,
   pollsPerPage: {
     get: getPollsPageLength,
     update: updatePollsPageLength
-  }
+  },
+  enableTextReply
 };

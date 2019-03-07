@@ -34,6 +34,11 @@ let UserSettings = database.define('user_settings', {
     type: Sequelize.INTEGER,
     allowNull: false,
     defaultValue: 10,
+  },
+  textReplyEnabled: {
+    type: Sequelize.INTEGER,
+    allowNull: false,
+    defaultValue: 1
   }
 });
 
