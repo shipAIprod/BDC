@@ -1,4 +1,3 @@
-import async from 'async';
 import User from '../../../models/user';
 import View from '../../../models/view';
 import connection from '../../../modules/DDBConnection';
