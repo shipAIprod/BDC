@@ -150,8 +150,9 @@ function insertIntoDDB (req, res, next) {
         next();
       });
     });
-  }, () => {
+  }, (err) => {
     // Failed to get poll
+    console.log('insertIntoDDB', err);
     req.body.pollId = null;
     next();
   });
