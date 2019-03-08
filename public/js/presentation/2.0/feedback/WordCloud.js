@@ -25,6 +25,7 @@ WordCloudView = (function($, d3, WordCloud) {
       return fontSizeColors[Math.ceil(d.size / fontSizeGroup - minFontSize / fontSizeGroup)];
     },
     minSize: minFontSize,
+    padding: 1,
     rotate: 0,
     width: 1,
     height: 1
@@ -121,7 +122,7 @@ WordCloudView = (function($, d3, WordCloud) {
     layout = WordCloud()
     .size([options.width, options.height])
     .words(options.list)
-    .padding(3)
+    .padding(options.padding)
     .rotate(options.rotate)
     .fontSize(function(d) { return d.size; })
     .on("end", draw);
