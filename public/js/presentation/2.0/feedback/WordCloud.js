@@ -1,60 +1,38 @@
-WordCloudView = (function() {
+WordCloudView = (function($, d3, WordCloud) {
   'use strict';
 
-  var weightFactor = 1;
-  var fontGroupSize = 15;
-  var gridSize = 20;
+  var fontSizeGroup = 15;
   var minFontSize = 30;
-  var maxFontSize = 120;
+  var maxFontSize = 150;
   var containerClass = '.presentationchart--wordcloud';
-  var weightStyles = {
-    1: {
-      color: 'rgb(245, 163, 122)',
-      class: 'c1'
-    },
-    2: {
-      color: 'rgb(136, 197, 48)',
-      class: 'c2'
-    },
-    3: {
-      color: 'rgb(248, 236, 152)',
-      class: 'c3'
-    },
-    4: {
-      color: 'rgb(209, 110, 246)',
-      class: 'c4'
-    },
-    5: {
-      color: 'rgb(211, 65, 74)',
-      class: 'c5'
-    },
-    6: {
-      color: 'rgb(245, 99, 106)',
-      class: 'c6'
-    },
+  var fontSizeColors = {
+    1: 'rgb(245, 163, 122)',
+    2: 'rgb(136, 197, 48)',
+    3: 'rgb(248, 236, 152)',
+    4: 'rgb(209, 110, 246)',
+    5: 'rgb(211, 65, 74)',
+    6: 'rgb(245, 99, 106)',
+    7: 'rgb(8, 141, 165)',
+    8: 'rgb(0, 0, 128)'
   };
+  var layout = {};
   var feedbackList = {};
   var numFeedback = 0;
   var options = {
     list: [],
     fontFamily: 'Rubik, "Helvetica Neue Light", "Helvetica Neue", Helvetica, Arial, "Lucida Grande", sans-serif',
-    color: function(word, weight) {
-      return weightStyles[Math.ceil(weight / fontGroupSize - minFontSize / fontGroupSize)].color;
+    color: function(d) {
+      return fontSizeColors[Math.ceil(d.size / fontSizeGroup - minFontSize / fontSizeGroup)];
     },
-    classes: function(word, weight) {
-      return weightStyles[Math.ceil(weight / fontGroupSize - minFontSize / fontGroupSize)].class;
-    },
-    weightFactor: weightFactor,
-    gridSize: gridSize,
     minSize: minFontSize,
-    abortThreshold: 5000,
-    drawOutOfBound: true,
-    minRotation: 0,
-    maxRotation: 0,
+    rotate: 0,
+    width: 1,
+    height: 1
   };
 
   function calibrateToWindowSize(width, height) {
-    // TODO: Re-calc grid and weight factor based on screen resolution
+    options.width = $(containerClass).width();
+    options.height = $(containerClass).height();
   }
 
   function generateFeedbackList(feedback, fullSet) {
@@ -64,16 +42,16 @@ WordCloudView = (function() {
     var minOccurences = Math.min();
 
     options.list = [];
-    if(fullSet) {
+    if (fullSet) {
       feedbackList = {};
       numFeedback = 0;
     }
 
-    for(var id in feedback) {
-      if(!feedback.hasOwnProperty(id)) continue;
-      if(fullSet) {
+    for (var id in feedback) {
+      if (!feedback.hasOwnProperty(id)) continue;
+      if (fullSet) {
         feedback[id] = feedback[id].toLowerCase().trim();
-      } else if(feedback[id].action === 'add') {
+      } else if (feedback[id].action === 'add') {
         feedback[id] = feedback[id].message.toLowerCase().trim();
       } else {
         continue;
@@ -97,23 +75,64 @@ WordCloudView = (function() {
 
     if (minOccurences === maxOccurences) {
       for (text in feedbackList) {
-        options.list.push([text, 75]);
+        options.list.push({
+          text: text,
+          size: 60
+        });
       }
     } else {
       for (text in feedbackList) {
         if (feedbackList[text] - minOccurences > 0) {
-          options.list.push([text, minFontSize + ((feedbackList[text] - minOccurences) * (maxFontSize - minFontSize) / (maxOccurences - minOccurences))]);
+          options.list.push({
+            text: text,
+            size: minFontSize + ((feedbackList[text] - minOccurences) * (maxFontSize - minFontSize) / (maxOccurences - minOccurences))
+          });
         } else {
-          options.list.push([text, minFontSize + 1]);
+          options.list.push({
+            text: text,
+            size: minFontSize + 1
+          });
         }
       }
     }
   }
 
+  function draw(words) {
+    d3
+    .select(containerClass).append("svg")
+    .attr("width", layout.size()[0])
+    .attr("height", layout.size()[1])
+    .append("g")
+    .attr("transform", "translate(" + layout.size()[0] / 2 + "," + layout.size()[1] / 2 + ")")
+    .selectAll("text")
+    .data(words)
+    .enter().append("text")
+    .style("font-size", function(d) { return d.size + "px"; })
+    .style("font-family", options.fontFamily)
+    .style("fill", function(d) { return options.color(d); })
+    .attr("text-anchor", "middle")
+    .attr("transform", function(d) {
+      return "translate(" + [d.x, d.y] + ")rotate(" + d.rotate + ")";
+    })
+    .text(function(d) { return d.text; });
+  }
+
+  function create() {
+    layout = WordCloud()
+    .size([options.width, options.height])
+    .words(options.list)
+    .padding(3)
+    .rotate(options.rotate)
+    .fontSize(function(d) { return d.size; })
+    .on("end", draw);
+    layout.start();
+  }
+
   function initialize(feedback, properties) {
-    calibrateToWindowSize(properties.width, properties.height);
+    tearDown();
+    calibrateToWindowSize();
     generateFeedbackList(feedback, properties.reset);
-    WordCloud([$(containerClass)[0]], options);
+    create();
   }
 
   function tearDown() {
@@ -124,4 +143,4 @@ WordCloudView = (function() {
     init: initialize,
     clear: tearDown,
   };
-})();
+})(jQuery, d3, d3.layout.cloud);
