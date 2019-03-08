@@ -1,37 +1,19 @@
 WordCloudView = (function($, d3, WordCloud) {
   'use strict';
 
-  var weightFactor = 1;
-  var fontGroupSize = 15;
-  var gridSize = 20;
+  var fontSizeGroup = 15;
   var minFontSize = 30;
-  var maxFontSize = 120;
+  var maxFontSize = 150;
   var containerClass = '.presentationchart--wordcloud';
-  var weightStyles = {
-    1: {
-      color: 'rgb(245, 163, 122)',
-      class: 'c1'
-    },
-    2: {
-      color: 'rgb(136, 197, 48)',
-      class: 'c2'
-    },
-    3: {
-      color: 'rgb(248, 236, 152)',
-      class: 'c3'
-    },
-    4: {
-      color: 'rgb(209, 110, 246)',
-      class: 'c4'
-    },
-    5: {
-      color: 'rgb(211, 65, 74)',
-      class: 'c5'
-    },
-    6: {
-      color: 'rgb(245, 99, 106)',
-      class: 'c6'
-    },
+  var fontSizeColors = {
+    1: 'rgb(245, 163, 122)',
+    2: 'rgb(136, 197, 48)',
+    3: 'rgb(248, 236, 152)',
+    4: 'rgb(209, 110, 246)',
+    5: 'rgb(211, 65, 74)',
+    6: 'rgb(245, 99, 106)',
+    7: 'rgb(8, 141, 165)',
+    8: 'rgb(0, 0, 128)'
   };
   var layout = {};
   var feedbackList = {};
@@ -39,23 +21,18 @@ WordCloudView = (function($, d3, WordCloud) {
   var options = {
     list: [],
     fontFamily: 'Rubik, "Helvetica Neue Light", "Helvetica Neue", Helvetica, Arial, "Lucida Grande", sans-serif',
-    color: function(word, weight) {
-      return weightStyles[Math.ceil(weight / fontGroupSize - minFontSize / fontGroupSize)].color;
+    color: function(d) {
+      return fontSizeColors[Math.ceil(d.size / fontSizeGroup - minFontSize / fontSizeGroup)];
     },
-    classes: function(word, weight) {
-      return weightStyles[Math.ceil(weight / fontGroupSize - minFontSize / fontGroupSize)].class;
-    },
-    weightFactor: weightFactor,
-    gridSize: gridSize,
     minSize: minFontSize,
-    abortThreshold: 5000,
-    drawOutOfBound: true,
-    minRotation: 0,
-    maxRotation: 0,
+    rotate: 0,
+    width: 1,
+    height: 1
   };
 
   function calibrateToWindowSize(width, height) {
-    // TODO: Re-calc grid and weight factor based on screen resolution
+    options.width = $(containerClass).width();
+    options.height = $(containerClass).height();
   }
 
   function generateFeedbackList(feedback, fullSet) {
@@ -100,7 +77,7 @@ WordCloudView = (function($, d3, WordCloud) {
       for (text in feedbackList) {
         options.list.push({
           text: text,
-          size: 75
+          size: 60
         });
       }
     } else {
@@ -131,7 +108,8 @@ WordCloudView = (function($, d3, WordCloud) {
     .data(words)
     .enter().append("text")
     .style("font-size", function(d) { return d.size + "px"; })
-    .style("font-family", "Impact")
+    .style("font-family", options.fontFamily)
+    .style("fill", function(d) { return options.color(d); })
     .attr("text-anchor", "middle")
     .attr("transform", function(d) {
       return "translate(" + [d.x, d.y] + ")rotate(" + d.rotate + ")";
@@ -139,22 +117,22 @@ WordCloudView = (function($, d3, WordCloud) {
     .text(function(d) { return d.text; });
   }
 
-  function create(props) {
+  function create() {
     layout = WordCloud()
-    .size([props.width, props.height])
+    .size([options.width, options.height])
     .words(options.list)
-    .padding(5)
-    .rotate(function() { return ~~(Math.random() * 2) * 90; })
-    .font("Impact")
+    .padding(3)
+    .rotate(options.rotate)
     .fontSize(function(d) { return d.size; })
     .on("end", draw);
     layout.start();
   }
 
   function initialize(feedback, properties) {
-    calibrateToWindowSize(properties.width, properties.height);
+    tearDown();
+    calibrateToWindowSize();
     generateFeedbackList(feedback, properties.reset);
-    create(properties);
+    create();
   }
 
   function tearDown() {
