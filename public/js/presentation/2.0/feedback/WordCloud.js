@@ -26,6 +26,7 @@ WordCloudView = (function($, d3, WordCloud) {
     },
     minSize: minFontSize,
     padding: 5,
+    spiral: "rectangular",
     rotate: 0,
     width: 1,
     height: 1
@@ -122,6 +123,7 @@ WordCloudView = (function($, d3, WordCloud) {
     layout = WordCloud()
     .size([options.width, options.height])
     .words(options.list)
+    .spiral(options.spiral)
     .padding(options.padding)
     .rotate(options.rotate)
     .fontSize(function(d) { return d.size; })
