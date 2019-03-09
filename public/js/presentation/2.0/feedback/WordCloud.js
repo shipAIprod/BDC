@@ -25,7 +25,7 @@ WordCloudView = (function($, d3, WordCloud) {
       return fontSizeColors[Math.ceil(d.size / fontSizeGroup - minFontSize / fontSizeGroup)];
     },
     minSize: minFontSize,
-    padding: 1,
+    padding: 3,
     rotate: 0,
     width: 1,
     height: 1
