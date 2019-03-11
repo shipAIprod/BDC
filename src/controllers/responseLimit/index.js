@@ -57,7 +57,7 @@ const updateLimit = (plan, userId) => {
     ReturnValues: "ALL_NEW"
   };
 
-  if(plan.responses < 0) {
+  if(plan.clearUsedResponses) {
     params.UpdateExpression += ", responseCount = :rC";
     params.ExpressionAttributeValues[":rC"] = 0;
   }
