@@ -250,7 +250,7 @@ const removeUserCardInfo = (req, res, next) => {
   const { userId, removeCustomerCard } = req.body;
   if(isNaN(removeCustomerCard) || !+removeCustomerCard) {
     console.log('Skipping remove user card info');
-    next();
+    return next();
   }
 
   Customer.removeCustomerCard(+userId, (error) =>
@@ -262,7 +262,7 @@ const removeUserCardInfo = (req, res, next) => {
 const enableTextReply = async (req, res) => {
   const { userId, textReplyEnabled } = req.body;
   if(isNaN(textReplyEnabled)) {
-    console.log('Skipping remove user card info');
+    console.log('Skipping text reply enable');
     return res.status(200).end();
   }
   try {
