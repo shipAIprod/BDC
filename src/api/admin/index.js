@@ -8,8 +8,8 @@ const router = express.Router();
 router.use(controller.isAdmin);
 router.get('/search', controller.getSearchPage);
 router.get('/user', controller.getUserByEmail);
-router.post('/controls', controller.updateUserData());
 router.post('/controls/:operation', controller.singleOperation);
+router.post('/controls', controller.updateUserData());
 router.delete('/user/:userId', remove.deleteUserInfo);
 
 module.exports = router;
