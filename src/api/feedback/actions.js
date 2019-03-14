@@ -59,7 +59,6 @@ function remove(feedbackId, cb) {
 export const deleteForPoll = (req, res) => {
   const { pollId, state } = req.params;
   if(isNaN(+pollId)) {
-    console.log('deleteForPoll 400', pollId, state);
     return res.status(400).end();
   }
   deleteFeedback.forPoll({
