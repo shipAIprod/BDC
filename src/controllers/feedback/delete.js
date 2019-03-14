@@ -36,7 +36,7 @@ const forPoll = ({ pollId, state }, cb) => {
     order: 'latest',
     limit: -1,
     properties: {
-      state
+      selected: state
     }
   }, (err, data) => {
     if(err) {
