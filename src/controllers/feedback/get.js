@@ -155,9 +155,6 @@ export function list({ pollId, userId, properties, refDateTime, order, limit }, 
     refDateTime,
     order
   });
-  if(limit === -1) {
-    console.log('params', params);
-  }
   let feedbackPool = [];
 
   const aggregator = (err, data) => {
