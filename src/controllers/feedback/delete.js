@@ -48,8 +48,7 @@ const forPoll = ({ pollId, state }, cb) => {
         state: 'noFeedback'
       });
     }
-    console.log('forPoll', data.length);
-    //batchProcess(formBatches(data));
+    batchProcess(formBatches(data));
     cb(null, {
       state: 'processing'
     });
