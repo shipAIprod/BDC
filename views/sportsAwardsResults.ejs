@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>Sports Awards</title>
+  <meta name="description" content="">
+  <meta name="author" content="">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link href='//fonts.googleapis.com/css?family=Lato:400,900' rel='stylesheet'>
+  <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+  <link rel="stylesheet" href="static/css/style-sport-awards.css">
+</head>
+
+<body>
+  <section class="lowerthird lowerthird-results">
+    <div class="branding">
+      <p>Powered by ExciteM - Real-time results</p>
+    </div>
+    <div class="contentbar contentbar-results">
+      <div class="contentqa">
+        <div class="questionbox">
+          <p class="question question-text"></p>
+        </div>
+        <div class="results">
+          <ul class="list-unstyled list-resultbars result-options">
+          </ul>
+        </div>
+        <div class="ctabox">
+          <p>Text your vote to: <span class="phone-number"></span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="templates">
+    <li class="result-item" data-perc="29">
+      <div class="doughnut">
+      </div>
+      <div class="circle">
+        <img class="option-image" src="" alt="">
+      </div>
+      <p class="name">Text <span class="vote option-index"></span> for <span class="option-text"></span></p>
+      <p class="bar-pct"><span class="bar-pctvalue option-percent"></span><span>%</span></p>
+    </li>
+  </div>
+  <footer class="footer" data-iframe-height="1"></footer>
+  <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+  <script src="socket.io/socket.io.js"></script>
+  <script src="static/js/lib/bootstrap.min.js"></script>
+  <script src="static/js/lib/prefixfree.min.js"></script>
+  <script src="static/js/lib/iframeResizer.contentWindow.min.js"></script>
+  <script src="static/js/lib/jquery.animateNumber.min.js"></script>
+  <script src="static/js/lib/jquery.circliful.min.js"></script>
+  <script src="static/js/utils.js<%- versionSuffix %>"></script>
+  <script src="static/js/EventManager.js?v=4"></script>
+  <script src="static/js/TokenManager.js"></script>
+  <script src="static/js/UserToken.js"></script>
+  <script src="static/js/SecureRequest.js"></script>
+  <script type="text/javascript">
+    var staticContentLink = '<%- staticContentLink %>',
+        assetsLink = '<%- assetsLink %>',
+        wsOrigin = '<%- wsOrigin %>',
+        wsPath = '<%- wsPath %>',
+        apiPath = '<%- basePath %>',
+        initPollId = '<%- initPollId %>',
+        accountName = '<%- accountName %>',
+        options = {},
+        templateLinks = <%- templateLinks %>,
+        urls = <%- templateLinks %>,
+        viewType = 'dynamic',
+        demoMode = false,
+        demoData = null;
+  </script>
+  <script src="static/js/presentation/2.0/data/pollStore.js?v=3"></script>
+  <script src="static/js/play/view/stayTuned.js"></script>
+  <script src="static/js/play/main.js"></script>
+</body>
+
+</html>

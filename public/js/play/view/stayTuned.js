@@ -1,4 +1,4 @@
-var playView = (function($, viewType, PollS) {
+var StayTunedView = (function($, viewType, PollS) {
   'use strict';
 
   function initialize() {
