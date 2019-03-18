@@ -4,6 +4,8 @@ var View = (function() {
       storyLinkSupport = true;
 
   function backgroundUpdate() {
+    var dontUpdateBackground = $('body.no-background-update').length;
+    if(dontUpdateBackground > 0) return;
     var background = Poll.backgroundURI();
     if(!background) return;
     if(background.indexOf('http') === -1) {
