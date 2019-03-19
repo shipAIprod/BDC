@@ -158,8 +158,7 @@ const changePlan = (req, res) => {
       } else {
         oneTimeCharge(
           user,
-          plan.id,
-          plan.price,
+          plan,
           customerId,
           coupon,
           onStripeOpComplete
@@ -183,8 +182,8 @@ const switchToFreePlan = (user, plan, cb) => {
   });
 };
 
-const oneTimeCharge = (user, planId, amount, customerId, coupon, cb) => {
-  Charge.doCharge(user.id, planId, amount, customerId, coupon, (err) => {
+const oneTimeCharge = (user, plan, customerId, coupon, cb) => {
+  Charge.doCharge(user.id, plan, customerId, coupon, (err) => {
     cb(err ? 'Error when charging the card' : null);
   });
 };

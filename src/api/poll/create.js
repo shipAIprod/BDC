@@ -10,7 +10,8 @@ import errorCodes from '../../errorHandlers/createPoll';
 
 function prepareData (req, res, next) {
   req.userId = req.user.id;
-  res.errorHandler = errorCode => {
+  res.errorHandler = (errorCode) => {
+    console.log('errorHandler', errorCode);
     return this.status(errorCodes[errorCode].status).json({ error: errorCodes[errorCode].message});
   };
   next();
@@ -140,18 +141,20 @@ function insertIntoDDB (req, res, next) {
 
       insertDataIntoDDB({
         poll,
-        userId: req.userId,
+        userData: req.user,
         makePollActive: !!req.body.isActive,
         isNew: true
       }, (err) => {
         if(err) {
+          console.log('insertDataIntoDDB', err);
           return res.errorHandler('DDB_error');
         }
         next();
       });
     });
-  }, () => {
+  }, (err) => {
     // Failed to get poll
+    console.log('insertIntoDDB', err);
     req.body.pollId = null;
     next();
   });

@@ -14,6 +14,37 @@ const updateActivatingDate = async (userId, planLength, strict = false) => {
   });
 };
 
+const getPollsPageLength = async (userId) =>
+  (await UserSettings.findOne({
+    where: {
+      userId
+    },
+    raw: true
+  })).pollsPageLength;
+
+const updatePollsPageLength = async (userId, pollsPerPage = 10) =>
+  await UserSettings.update({
+    pollsPageLength: pollsPerPage
+  }, {
+    where: {
+      userId
+    }
+  });
+
+const enableTextReply = async (userId, enable = 0) =>
+  await UserSettings.update({
+    textReplyEnabled: enable
+  }, {
+    where: {
+      userId
+    }
+  });
+
 export default {
-  updateActivatingDate: updateActivatingDate
+  updateActivatingDate: updateActivatingDate,
+  pollsPerPage: {
+    get: getPollsPageLength,
+    update: updatePollsPageLength
+  },
+  enableTextReply
 };

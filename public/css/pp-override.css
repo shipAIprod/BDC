@@ -48,3 +48,8 @@ body {
 .logobox .logobox-logo {
   background-color: #eee;
 }
+
+.no-polls {
+  margin: 0 auto;
+  display: none;
+}

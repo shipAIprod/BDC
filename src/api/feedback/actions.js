@@ -1,5 +1,6 @@
 import connection from '../../modules/DDBConnection';
 import * as updateFeedback from '../../controllers/feedback/update';
+import deleteFeedback from '../../controllers/feedback/delete';
 import clients from '../event/clients';
 
 function updateUsers({pollId, feedbackId, oldState, newState}) {
@@ -54,3 +55,14 @@ function remove(feedbackId, cb) {
 
   connection.delete(params, cb);
 }
+
+export const deleteForPoll = (req, res) => {
+  const { pollId, state } = req.params;
+  if(isNaN(+pollId)) {
+    return res.status(400).end();
+  }
+  deleteFeedback.forPoll({
+    state,
+    pollId: +pollId
+  }, (err, info) => err ? res.status(500).end() : res.json(info).end());
+};

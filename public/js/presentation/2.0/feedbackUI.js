@@ -114,8 +114,8 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
   function initWordCloudView() {
     $('.presentationchart--wordcloud').show();
     WordCloudV.init(newPoll ? PollS.feedback() : PollS.feedbackDiff(), {
-      width: $(window).height(),
-      height: $(window).width(),
+      width: $(window).width(),
+      height: $(window).height(),
       reset: newPoll
     });
   }
