@@ -412,7 +412,19 @@ export function getUserByAccountName(accountName, cb) {
     .catch(error => cb(error));
 }
 
-export const getUserByPollId = (pollId, cb, getUserId = false) => {
+export const getUserByPollId = (pollId, cb) =>
+  Poll.findOne({
+    where: {
+      id: pollId,
+    },
+  })
+  .then((poll) => userInfo(poll.userId, cb, true))
+  .catch((err) => {
+    console.log('getUserByPollId: Failed', err);
+    cb(err);
+  });
+
+export const getBasicUserInfoByPollId = (pollId, cb, getUserId = false) => {
   const attributes = ['accountName', 'phoneNumber', 'countryCode', 'logo'];
   getUserId && attributes.push('userId');
   Poll.findOne({
@@ -420,7 +432,7 @@ export const getUserByPollId = (pollId, cb, getUserId = false) => {
       id: pollId,
     },
   })
-  .then((poll) => {
+  .then((poll) =>
     User.findOne({
       where: {
         userId: poll.userId,
@@ -433,10 +445,10 @@ export const getUserByPollId = (pollId, cb, getUserId = false) => {
         user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
       }
       cb(user);
-    });
-  })
+    })
+  )
   .catch((err) => {
-    console.log('getUserByPollId: Failed', err);
+    console.log('getBasicUserInfoByPollId: Failed', err);
     cb(null);
   });
 };
