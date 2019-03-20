@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <%- include('static/head'); %>
+  <link href='//fonts.googleapis.com/css?family=Lato:400,900' rel='stylesheet'>
+  <link rel="stylesheet" href="static/css/style-sport-awards.css">
+</head>
+
+<body class="no-preloader">
+  <section class="lowerthird lowerthird-results">
+    <div class="branding">
+      <p>Powered by ExciteM - Real-time results</p>
+    </div>
+    <div class="contentbar contentbar-results">
+      <div class="contentqa">
+        <div class="questionbox">
+          <p class="question question-text"></p>
+        </div>
+        <div class="results">
+          <ul class="list-unstyled list-resultbars result-options">
+          </ul>
+        </div>
+        <div class="ctabox">
+          <p>Text your vote to: <span class="phone-number">(855) 615-3600</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="templates">
+    <li class="result-item custom-fuse option-text-with-icon">
+      <div class="doughnut">
+      </div>
+      <div class="circle result-item-img">
+        <img class="option-image" src="" alt="">
+      </div>
+      <p class="name">Text <span class="vote option-index"></span> for <span class="option-text"></span></p>
+      <p class="bar-pct"><span class="bar-pctvalue option-percent"></span><span>%</span></p>
+    </li>
+  </div>
+  <footer class="footer" data-iframe-height="1"></footer>
+  <%- include('play/common'); %>
+  <script src="static/js/lib/jquery.circliful.min.js"></script>
+  <script type="text/javascript">
+  (function() {
+    Poll.registerForUpdates({
+      'newActive': setupDoughnuts,
+      'change': setupDoughnuts,
+      'results': setupDoughnuts
+    });
+
+    function setupDoughnuts() {
+      var colors = ['#3CA2F2', '#FFFFFF', '#ED462F'];
+      $('.result-options .result-item').each(function(index, value) {
+        var percentage = $(this).attr('data-perc') || 0;
+        $(this).find('.doughnut').empty();
+        $(this).find('.doughnut').circliful({
+          animationStep: 5,
+          foregroundBorderWidth: 22,
+          backgroundBorderWidth: 22,
+          backgroundColor: 'rgba(255,255,255,.15)',
+          foregroundColor: colors[index] || '#FFFFFF',
+          fontColor: 'transparent',
+          percent: +percentage
+        });
+        $(this).find('.option-percent').text(percentage);
+      });
+    }
+
+    Poll.results(setupDoughnuts);
+  })();
+  </script>
+</body>
+
+</html>

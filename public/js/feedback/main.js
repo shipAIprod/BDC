@@ -1,4 +1,4 @@
-(function($, getParameterByName, initPollId, accountName, viewType, uiSelectors, PollS, PlayV, PollUI, FeedbackUI) {
+(function($, getParameterByName, initPollId, accountName, viewType, uiSelectors, PollS, stayTunedV, PollUI, FeedbackUI) {
   'use strict';
   var initPollSetup = false;
 
@@ -21,7 +21,7 @@
         callback: onPollNew
       }
     ]);
-    PlayV.init();
+    stayTunedV.init();
     PollUI.init();
     FeedbackUI.init();
   }
@@ -65,4 +65,4 @@
 
   initialize();
 
-})(jQuery, getParameterByName, initPollId, accountName, viewType, UIElements, PollStore, playView, PollUI, FeedbackUI);
+})(jQuery, getParameterByName, initPollId, accountName, viewType, UIElements, PollStore, StayTunedView, PollUI, FeedbackUI);
