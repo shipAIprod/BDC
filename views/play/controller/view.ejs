@@ -1,7 +1,8 @@
 var View = (function() {
   var noActivePoll = false,
       showingResults = false,
-      storyLinkSupport = true;
+      storyLinkSupport = true,
+      onReadyListeners = [];
 
   function backgroundUpdate() {
     var dontUpdateBackground = $('body.no-background-update').length;
@@ -90,6 +91,22 @@ var View = (function() {
     return storyLinkSupport;
   }
 
+  function onReady(cb) {
+    if(typeof cb === 'function') {
+      onReadyListeners.push(cb);
+    }
+  }
+
+  function alertReadyEventListeners() {
+    for(var i = 0; i < onReadyListeners.length; ++i) {
+      onReadyListeners[i]();
+    }
+  }
+
+  function ready() {
+    alertReadyEventListeners();
+  }
+
   return {
     isIE11: !!window.MSInputMethodContext && !!document.documentMode,
     setBackground: backgroundUpdate,
@@ -101,6 +118,8 @@ var View = (function() {
     hideResults: hideResults,
     next: getActionAfterVoting,
     init: init,
+    ready: ready,
+    onReady: onReady,
     checkStoryLinkSupport: checkStoryLinkSupport,
     isStoryLinkSupported: isStoryLinkSupported
   };
