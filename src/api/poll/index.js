@@ -9,6 +9,7 @@ import pollListPublic from './listPublic';
 import pollPagePublic from './pagePublic';
 import pollListAllUsers from './allUsers'; // TODO: Deprecated
 import getPollTotalCount from './totalCount';
+import pollsPageLength from './pollsPageLength';
 import VotePercentages from './votePercentages';
 import update from './update';
 import active from './active';
@@ -25,6 +26,8 @@ router.get('/list', pollList);
 router.get('/list/public/:page?', pollListPublic);
 router.get('/list/public/single/:pollText', pollPagePublic);
 router.get('/total', getPollTotalCount);
+router.get('/pageLength', pollsPageLength.get);
+router.put('/pageLength', pollsPageLength.update);
 router.get('/vote/percentages', VotePercentages.getVotePercentages);
 router.get('/details/:id', details);
 router.put('/stop', update.stop);

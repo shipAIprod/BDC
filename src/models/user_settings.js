@@ -29,6 +29,16 @@ let UserSettings = database.define('user_settings', {
   customPresentationTemplate: {
     type: Sequelize.STRING,
     allowNull: true,
+  },
+  pollsPageLength: {
+    type: Sequelize.INTEGER,
+    allowNull: false,
+    defaultValue: 10,
+  },
+  textReplyEnabled: {
+    type: Sequelize.INTEGER,
+    allowNull: false,
+    defaultValue: 1
   }
 });
 

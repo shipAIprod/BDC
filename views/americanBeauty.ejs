@@ -1,0 +1,140 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head'); %>
+  <link rel="stylesheet" href="static/css/style-multiple-astar.css">
+</head>
+
+<body class="noscroll user-vote no-background-update <%- embedClass %>">
+  <!-- Preloader -->
+  <div class="preloader">
+    <div class="circle">
+      <canvas class="line" width="560" height="560"></canvas>
+      <div class="head">
+        <p class="show">POLL</p>
+        <h2></h2>
+        <div class="loadmsg">
+          <p class="percent"><span>0</span>%</p>
+          <p class="loading">LOADING</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- End Preloader -->
+  <!-- Btn back to start -->
+  <a href="#" class="btn btn-back btn-backtostart"><i class="icon-arrow"></i>BACK</a>
+  <!-- Btn Next -->
+  <a href="#" class="btn btn-primary btn-nextpoll withlasticon">NEXT POLL<i class="icon-arrow"></i></a>
+  <!-- Poll -->
+  <section class="poll">
+    <!-- Bg image -->
+    <div class="bg" style="background-image: url(static/img/glitter-bg.jpg)"></div>
+    <%- include('play/components/fuse-header') %>
+    <!-- Main Content -->
+    <section class="main-content">
+      <!-- Question -->
+      <div class="question">
+        <p class="question-head"></p>
+      </div>
+      <!-- Votes -->
+      <div class="content">
+        <!-- Voting Box -->
+        <div class="vote-box">
+          <div class="votes voting-options">
+          </div>
+        </div>
+        <!-- End Voting Box -->
+      </div>
+      <!-- End Content -->
+      <div class="vote-info">
+        <h3>Watch the LIVE finale on March 27th at 10/9c on Lifetime!</h3>
+        <p>Voting closes at 10:45pm EST on Wednesday, March 27th.</p>
+      </div>
+      <div class="branding">
+        <img src="static/img/logo-american-beauty.png" alt="Amerian Beauty">
+        <p>
+          <a href="https://americanbeautystar.com/terms-conditions/" target="_blank">Terms and conditions</a>
+        </p>
+      </div>
+      <div class="footer" data-iframe-height="1">
+        <div class="footer-logo">
+        </div>
+        <div class="footer-logo-corner">
+        </div>
+        <div class="footer-powered">
+          <p>Powered by</p>
+          <img src="static/img/logo-excitem-white.png" alt="Excitem" />
+        </div>
+      </div>
+    </section>
+    <!-- End Main Content -->
+    <!-- Chart Overlay -->
+    <div class="overlay results-section">
+      <div class="body">
+        <div class="results">
+          <ul class="list-unstyled list-resultbars result-options">
+          </ul>
+        </div>
+      </div>
+    </div>
+    <!-- End Chart Overlay -->
+  </section>
+  <!-- End Poll -->
+  <div class="templates">
+    <ul>
+      <li class="result-item">
+        <div class="circle result-item-img">
+          <img src="" alt="" />
+        </div>
+        <p class="name"></p>
+        <div class="barbg">
+          <p class="perc">0%</p>
+          <div class="bar" data-perc="" style="width: 0%; overflow: hidden;">
+          </div>
+        </div>
+      </li>
+    </ul>
+    <div class="vote poll-item custom-fuse option-text-with-icon">
+      <a href="#" class="">
+        <img class="vote-item-bg" src="static/img/plaque-multi-black.png" alt=""/>
+        <img class="vote-item-bg-active" src="static/img/plaque-multi-active-white.png" alt=""/>
+        <div class="circle poll-item-img">
+          <div class="circle-img">
+            <img src="" alt="" />
+          </div>
+          <div class="circle-inner">
+            <img src="" alt="" />
+          </div>
+        </div>
+        <div class="vote-name">
+          <p class="option-text"></p>
+          <p class="small desc-1">Centreville, VA</p>
+          <p class="small desc-2">East Rutherford, NJ</p>
+          <p class="small desc-3">Melbourne, AUS</p>
+        </div>
+      </a>
+      <a href="https://americanbeautystar.com/contestant/axel-vasquez/" class="btn-more link-1" target="_blank">See Axel's final looks</a>
+      <a href="https://americanbeautystar.com/contestant/diana-osorio/" class="btn-more link-2" target="_blank">See Diana's final looks</a>
+      <a href="https://americanbeautystar.com/contestant/lucy-garland/" class="btn-more link-3" target="_blank">See Lucy's final looks</a>
+    </div>
+  </div>
+  <%- include('play/common'); %>
+  <script type="text/javascript" src="static/js/lib/jquery-canvas-sparkles.min.js"></script>
+  <script type="text/javascript">
+    $(document).ready(function() {
+      $('.bg').sparkle({
+        color: "#FFFFFF",
+        count: 50,
+        overlap: 0,
+        speed: 1,
+        minSize: 4,
+        maxSize: 10,
+        direction: "both"
+      });
+      $('.bg').trigger("start.sparkle");
+    });
+  </script>
+</body>
+
+</html>

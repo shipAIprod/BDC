@@ -221,23 +221,23 @@ const getPollDataByPollId = (pollId, cb) => {
 
 // This is a hack middleware until BAL-1401 is completed
 export const getUserId = (req, res, next) => {
+  req.body.pollId = req.pollId;
   if(req.userId) {
-    req.user = {
-      id: +req.userId
-    };
-    req.body.pollId = req.pollId;
-    next();
-  } else if(req.pollId) {
-    UserController.getUserByPollId(req.pollId, (user) => {
-      if(!user) {
+    UserController.userInfo(req.userId, (err, user) => {
+      if(err || !user) {
         return res.status(404).end();
       }
-      req.user = {
-        id: +user.userId
-      };
-      req.body.pollId = req.pollId;
+      req.user = user;
       next();
     }, true);
+  } else if(req.pollId) {
+    UserController.getUserByPollId(req.pollId, (err, user) => {
+      if(err || !user) {
+        return res.status(404).end();
+      }
+      req.user = user;
+      next();
+    });
   } else {
     return res.status(404).end();
   }
@@ -252,12 +252,12 @@ export const getUserData = (req, res) => {
       res.json(data);
     });
   } else if(req.pollId) {
-    UserController.getUserByPollId(req.pollId, (user) => {
+    UserController.getBasicUserInfoByPollId(req.pollId, (user) => {
       if(!user) {
         return res.status(404).end();
       }
       res.json(user);
-    });
+    }, true);
   } else {
     res.status(404).end();
   }

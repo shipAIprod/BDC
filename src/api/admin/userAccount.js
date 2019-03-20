@@ -3,6 +3,7 @@ import gamify from '../../controllers/gamification';
 import Customer from '../../controllers/payment/customer';
 import Subscription from '../../controllers/payment/subscription';
 import { getCountryCallingCode } from 'libphonenumber-js';
+import userSettings from '../../controllers/user/settings';
 
 export const errorResponse = (res, {status, text}) => {
   status = status || 400;
@@ -245,6 +246,34 @@ const enableGamification = (req, res, next) => {
   });
 };
 
+const removeUserCardInfo = (req, res, next) => {
+  const { userId, removeCustomerCard } = req.body;
+  if(isNaN(removeCustomerCard) || !+removeCustomerCard) {
+    console.log('Skipping remove user card info');
+    return next();
+  }
+
+  Customer.removeCustomerCard(+userId, (error) =>
+    error ? console.log(`Failed removeCustomerCard for userId (${userId})`, error) ||
+    errorResponse(res, error) : next()
+  );
+};
+
+const enableTextReply = async (req, res) => {
+  const { userId, textReplyEnabled } = req.body;
+  if(isNaN(textReplyEnabled)) {
+    console.log('Skipping text reply enable');
+    return res.status(200).end();
+  }
+  try {
+    await userSettings.enableTextReply(userId, +textReplyEnabled);
+    res.status(200).end();
+  } catch(e) {
+    console.log('Failed to enableTextReply', e);
+    res.status(500).end();
+  }
+};
+
 export const getVotersInfo = (req, res) => {
   const userId = req.query.userId;
   if(!userId) {
@@ -255,19 +284,6 @@ export const getVotersInfo = (req, res) => {
   }
   res.status(200).end();
   gamify.getVotersInfo(userId);
-};
-
-export const removeUserCardInfo = (req, res) => {
-  const { userId, removeCustomerCard } = req.body;
-  if(isNaN(removeCustomerCard) || !+removeCustomerCard) {
-    console.log('Skipping remove user card info');
-    return res.status(200).end();
-  }
-
-  Customer.removeCustomerCard(+userId, (error) =>
-    error ? console.log(`Failed removeCustomerCard for userId (${userId})`, error) ||
-    errorResponse(res, error) : res.status(200).end()
-  );
 };
 
 const fakeSubscription = async (req, res) => {
@@ -303,5 +319,5 @@ export const singleOperation = (req, res) => {
 };
 
 export const updateUserData = () => {
-  return [updateAccountName, updateUserLogo, removeTemplates, addTemplates, deleteStripeCustId, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updateTimeZone, updatePlan, enableGamification, removeUserCardInfo];
+  return [updateAccountName, updateUserLogo, removeTemplates, addTemplates, deleteStripeCustId, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updateTimeZone, updatePlan, enableGamification, removeUserCardInfo, enableTextReply];
 };

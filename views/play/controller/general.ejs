@@ -4,6 +4,7 @@ var initAnim = false,
     showUserVote = $('body').hasClass('user-vote'),
     basicStoryLink = $('body').hasClass('basic-story-link'),
     openingAnim = false,
+    reactivityReady = false,
     noResults = $('body').hasClass('no-results'),
     lastOptionCollectsFeedback = $('body').hasClass('last-option-collect-feedback'),
     hasMultiOption = $('body').hasClass('multi-option'),
@@ -29,7 +30,7 @@ $(document).ready(function() {
 });
 
 //-- Show Form and Results --//
-$('.voting-options').on('click', 'a', function(e) {
+$('.voting-options').on('click', 'a:not(.btn-more)', function(e) {
   e.preventDefault();
   if($(this).hasClass('disabled')) return;
   $(this).addClass('active');
@@ -133,6 +134,7 @@ function setupReactivity() {
       'change': refreshView,
       'results': updateVotes
     });
+    reactivityReady = true;
   }, true);
 }
 
@@ -323,6 +325,9 @@ function updateVotes(data) {
   }
   if (initAnim || View.showingResults()) {
     animateBars();
+  }
+  if(reactivityReady) {
+    $('body').addClass('vote-received');
   }
 }
 

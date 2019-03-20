@@ -82,26 +82,28 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
   }
 
   function renderPolls(err, data) {
+    $('.no-polls').hide();
     if (err || !data) {
       return UiNotification.new('Unable to refresh polls', {
         type: 'error',
         timeout: true,
       });
-    } else if(!data.length) {
+    }
+    $(containerClass + ' .poll').remove();
+    if(!data.length) {
+      $('.no-polls').show();
       return UiNotification.new('You do not have any polls', {
         type: 'success',
         timeout: 'short',
       });
-    } else {
-      UiNotification.new('Refreshing polls..', {
-        type: 'success',
-        timeout: 'short',
-      });
     }
-    polls = data;
-    $(containerClass).empty();
-    polls.forEach(renderPoll);
 
+    UiNotification.new('Refreshing polls..', {
+      type: 'success',
+      timeout: 'short',
+    });
+    polls = data;
+    polls.forEach(renderPoll);
     initPollsEvents();
   }
 

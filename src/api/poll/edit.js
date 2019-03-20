@@ -42,7 +42,7 @@ let editPollInDDB = (req, res) => {
 
       insertDataIntoDDB({
         poll,
-        userId: req.user.id,
+        userData: req.user,
         makePollActive: poll.isActive,
         isNew: false
       }, (err) => {

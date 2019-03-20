@@ -132,7 +132,7 @@ const activate = (req, res, next) => {
       () => {
           insertDataIntoDDB({
             poll: currentPoll,
-            userId: req.user.id,
+            userData: req.user,
             makePollActive: true,
             isNew: false
           }, (err) => {
