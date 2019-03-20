@@ -42,33 +42,34 @@
   <%- include('play/common'); %>
   <script src="static/js/lib/jquery.circliful.min.js"></script>
   <script type="text/javascript">
-  (function() {
+  function setupDoughnuts() {
+    var colors = ['#3CA2F2', '#FFFFFF', '#ED462F'];
+    $('.result-options .result-item').each(function(index, value) {
+      var percentage = $(this).attr('data-perc') || 0;
+      $(this).find('.doughnut').empty();
+      $(this).find('.doughnut').circliful({
+        animationStep: 5,
+        foregroundBorderWidth: 22,
+        backgroundBorderWidth: 22,
+        backgroundColor: 'rgba(255,255,255,.15)',
+        foregroundColor: colors[index] || '#FFFFFF',
+        fontColor: 'transparent',
+        percent: +percentage
+      });
+      $(this).find('.option-percent').text(percentage);
+    });
+  }
+
+  function initDoughnutController() {
     Poll.registerForUpdates({
       'newActive': setupDoughnuts,
       'change': setupDoughnuts,
       'results': setupDoughnuts
     });
+    setupDoughnuts();
+  }
 
-    function setupDoughnuts() {
-      var colors = ['#3CA2F2', '#FFFFFF', '#ED462F'];
-      $('.result-options .result-item').each(function(index, value) {
-        var percentage = $(this).attr('data-perc') || 0;
-        $(this).find('.doughnut').empty();
-        $(this).find('.doughnut').circliful({
-          animationStep: 5,
-          foregroundBorderWidth: 22,
-          backgroundBorderWidth: 22,
-          backgroundColor: 'rgba(255,255,255,.15)',
-          foregroundColor: colors[index] || '#FFFFFF',
-          fontColor: 'transparent',
-          percent: +percentage
-        });
-        $(this).find('.option-percent').text(percentage);
-      });
-    }
-
-    Poll.results(setupDoughnuts);
-  })();
+  View.onReady(initDoughnutController);
   </script>
 </body>
 
