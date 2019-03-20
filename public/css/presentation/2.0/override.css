@@ -114,3 +114,7 @@ input::-ms-clear, input::-ms-reveal {
   word-wrap: break-word;
   word-break: break-word;
 }
+
+.templates {
+  display: none;
+}
