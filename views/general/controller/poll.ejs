@@ -77,7 +77,7 @@ var Poll = (function() {
       parseFullPollInfo(data.set);
     }
 
-    if(typeof eventListeners['change'] === 'function') {
+    if(eventListeners['change'].length) {
       for(var i = 0; i < eventListeners['change'].length; ++i) {
         eventListeners['change'][i](votePercByOptionId);
       }
@@ -93,7 +93,7 @@ var Poll = (function() {
       parseFullPollResultsInfo(data.set);
     }
 
-    if(typeof eventListeners['results'] === 'function') {
+    if(eventListeners['results'].length) {
       for(var i = 0; i < eventListeners['results'].length; ++i) {
         eventListeners['results'][i](votePercByOptionId);
       }
