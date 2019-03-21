@@ -237,6 +237,7 @@ var Controller = (function($, options, initPollId, links, storage, ofi, UserS, P
   }
 
   return {
-    init: initialize
+    init: initialize,
+    _refresh: onPollNew
   };
 })(jQuery, options, initPollId, templateLinks, BrowserStorage, objectFitImages, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts, FeedbackUI);
