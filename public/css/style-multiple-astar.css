@@ -1797,7 +1797,7 @@ button:focus {
   }
 
   .question {
-    padding: 45px 0;
+    padding: 75px 0 45px 0;
   }
 
   .preloader {
@@ -1874,6 +1874,12 @@ button:focus {
 
   .votes .btn-more {
     font-size: .95em;
+  }
+}
+
+@media screen and (max-width: 1024px) {
+  .question {
+    padding: 45px 0;
   }
 }
 
