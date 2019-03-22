@@ -6,6 +6,7 @@ var initAnim = false,
     openingAnim = false,
     reactivityReady = false,
     noResults = $('body').hasClass('no-results'),
+    noVotes = $('body').hasClass('no-votes'),
     lastOptionCollectsFeedback = $('body').hasClass('last-option-collect-feedback'),
     hasMultiOption = $('body').hasClass('multi-option'),
     templateReady = false,
@@ -419,7 +420,7 @@ function putPollContent() {
     numOptions = 2;
   }
   for (var i = 0; i < numOptions; ++i) {
-    putVoteOption(pollOptions[i], i + 1, i + 1 === numOptions);
+    !noVotes && putVoteOption(pollOptions[i], i + 1, i + 1 === numOptions);
     !noResults && putResultOption(pollOptions[i], i + 1);
   }
   if(!showUserVote) {

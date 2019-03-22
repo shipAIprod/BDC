@@ -208,7 +208,13 @@ function getPollViewModel(poll, templateDescriptor) {
     poll.poll_setting.WEBCorrectOptionId = null;
     poll.poll_setting.WEBCorrectAnswerText = null;
   }
-  templateDescriptor.templateName = poll.poll_setting.WEBTemplateName || 'general';
+  if(templateDescriptor.viewType === 'dynamic' &&
+     poll.poll_setting.WEBOnPollClosing === 'hide' &&
+     !poll.isActive) {
+    templateDescriptor.templateName = 'awaitNewActivePoll';
+  } else {
+    templateDescriptor.templateName = poll.poll_setting.WEBTemplateName || 'general';
+  }
   templateDescriptor.initPollId = poll && poll.id;
   templateDescriptor.pollInfo = JSON.stringify(poll);
 }
