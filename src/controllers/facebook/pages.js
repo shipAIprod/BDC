@@ -2,7 +2,7 @@ import MediumToken from '../../models/medium_token';
 import request from 'request';
 
 const fbId = 1;
-const fbURL = 'https://graph.facebook.com/v2.8/';
+const fbURL = 'https://graph.facebook.com/v3.2/';
 const pageLimit = 5;
 
 const getFBPpages = (userId, callback) => {
