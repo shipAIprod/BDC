@@ -16,7 +16,32 @@ function usingToken (token, successClb, errClb ) {
   });
 }
 
+const byType = async (type) => {
+  const users = await User.findAll({
+    attributes: ['userId'],
+    where: {
+      planId: (type === 'enterprise') ? 12 : (type === 'public') ? { $ne: 12 } : { $ne: null }
+    },
+    raw: true
+  });
+  return users.map((user) => user.userId);
+}
+
+const byEmail = async (email) => {
+  const user = await User.findOne({
+    attributes: ['userId'],
+    where: {
+      email: {
+        $like: email
+      }
+    },
+    raw: true
+  });
+  return user.userId;
+};
 
 export default {
-  usingToken
+  usingToken,
+  byType,
+  byEmail
 };

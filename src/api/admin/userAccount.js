@@ -1,6 +1,8 @@
 import * as controller from '../../controllers/admin/userControls';
 import gamify from '../../controllers/gamification';
+import getUsers from '../../controllers/user/get';
 import Customer from '../../controllers/payment/customer';
+import insertNotification from '../../controllers/notification/insert';
 import Subscription from '../../controllers/payment/subscription';
 import { getCountryCallingCode } from 'libphonenumber-js';
 import userSettings from '../../controllers/user/settings';
@@ -21,8 +23,7 @@ export const getSearchPage = (req, res) => {
 };
 
 export const isAdmin = (req, res, next) => {
-  let caller = req.user;
-  const isAdmin = controller.checkGroupsForAdmin(caller.groups);
+  const isAdmin = controller.checkGroupsForAdmin(req.user.groups);
   if (!isAdmin) {
     return res.status(404).end();
   }
@@ -308,6 +309,51 @@ const clearSubscription = async (req, res) => {
     res.status(err ? 500 : 200).end();
   });
 }
+
+export const notifyUsers = async (req, res) => {
+  let { recipients, url, message: text } = req.body;
+  try {
+    recipients = JSON.parse(recipients);
+    if(!Array.isArray(recipients) ||
+       !recipients.length ||
+       !text ||
+       !text.length) {
+      return res.status(400).end();
+    }
+  } catch(e) {
+    return res.status(400).end();
+  }
+  res.status(200).end();
+
+  url = url || '';
+  const specialRecipients = ['all', 'enterprise', 'public'];
+  let numRecipients = recipients.length;
+  let userIds = [];
+
+  const notify = async () => {
+    if(--numRecipients > 0) return;
+    userIds = userIds.filter((value, index, self) =>
+      self.indexOf(value) === index
+    )
+    userIds.length && await insertNotification.new({
+      text,
+      url,
+      userIds
+    });
+  };
+  try {
+    recipients.map(async (recipient) => {
+      if(specialRecipients.indexOf(recipient) !== -1) {
+        userIds = userIds.concat(await getUsers.byType(recipient));
+      } else if(recipient.indexOf('@') !== -1) {
+        userIds.push(await getUsers.byEmail(recipient));
+      }
+      notify();
+    });
+  } catch(e) {
+    console.log('Admin Tools: Failed to notifyUsers:', e);
+  }
+};
 
 export const singleOperation = (req, res) => {
   if(req.params.operation === 'fakeSubscription') {

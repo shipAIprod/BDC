@@ -11,7 +11,7 @@ import UserTemplate from '../../models/user_template';
 import PlanLimits from '../../models/plan_limit';
 import Template from '../../models/template';
 
-export function checkGroupsForAdmin(groups) {
+export function checkGroupsForAdmin(groups = []) {
   let isAdmin = false;
   for (let i = 0; i < groups.length; ++i) {
     if (['admin'].indexOf(groups[i].dataValues.name.toLowerCase().trim()) !== -1) {
