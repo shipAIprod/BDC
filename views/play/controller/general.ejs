@@ -136,6 +136,7 @@ function setupReactivity() {
       'results': updateVotes
     });
     reactivityReady = true;
+    View.ready();
   }, true);
 }
 
@@ -192,10 +193,7 @@ function preloaderComplete() {
   });
   if (!Poll.isActive()) {
     $('body').removeClass('start').addClass('show-results voting-disabled');
-    var question = Poll.getFirstQuestion();
-    if (question.length) {
-      $('.question p, .question-text').text(question).show();
-    }
+    setupQuestion();
   } else {
     $('.results-section .head .question p').hide();
     $('body').removeClass('show-results voting-disabled').addClass('start');
@@ -315,9 +313,9 @@ function updateVotes(data) {
   var bars = $('.result-options .result-item');
   for (var key in data) {
     var optionId = key.match(/\d+/)[0];
+    bars.filter('[data-option="' + optionId + '"]').attr('data-perc', data[key]);
     var $optionResult = bars.filter('[data-option="' + optionId + '"]').find('.bar');
-
-      $optionResult.attr('data-perc', data[key]);
+    $optionResult.attr('data-perc', data[key]);
     if(+data[key] > 80) {
       $optionResult.addClass('altpercent largeperc highvalue');
     } else {
@@ -401,9 +399,26 @@ function init() {
   }
 }
 
+function setupQuestion() {
+  var question = Poll.getFirstQuestion();
+  if (question.length) {
+    $('.question p, .question-text').text(question).show();
+
+    if (question.length > 65) {
+      $('.question p, .question-text').addClass('small');
+    }
+    if (question.length > 92) {
+      $('.question p, .question-text').addClass('smaller');
+    }
+    if (question.length > 110) {
+      $('.question p, .question-text').addClass('smallest');
+    }
+  }
+}
+
 function putPollContent() {
   $('.preloader h2').text(Poll.getFirstQuestion());
-  $('.question p, .question-text').text(Poll.getFirstQuestion());
+  setupQuestion();
   if (Poll.getNextLinkButtonText() && Poll.getNextLink()) {
     $('.btn-nextpoll').attr('href', Poll.getNextLink()).html(Poll.getNextLinkButtonText() + '<i class="icon-arrow"></i>').show();
   } else {
@@ -415,7 +430,8 @@ function putPollContent() {
 
   var pollOptions = Poll.getOptions(),
       $row = null,
-      numOptions = pollOptions.length;
+      numOptions = pollOptions.length,
+      haveVoteTemplate = !!$('.templates .poll-item').length;
   if (twoOptions) {
     numOptions = 2;
   }
@@ -515,8 +531,18 @@ function putResultOption(optionData, index) {
 
   $row.attr('data-option', optionData.id);
 
+  // Customize based on template
+  var templateId = $row[0].className;
   // Option Text
-  $row.find('.name').text(optionData.optionText);
+  if (templateId.indexOf('custom-fuse') !== -1 &&
+      templateId.indexOf('option-text-with-icon') !== -1) {
+    $row.find('.option-text').text(optionData.optionText);
+  } else {
+    $row.find('.name').text(optionData.optionText);
+  }
+
+  $row.find('.option-index').text(index);
+
   // Option Image
   if (typeof optionData.optionImage === 'string') {
     $row.find('.result-item-img img').attr('src', assetsLink + optionData.optionImage);
@@ -524,8 +550,6 @@ function putResultOption(optionData, index) {
     $row.find('.result-item-img').addClass('no-image');
   }
 
-  // Customize based on template
-  var templateId = $row[0].className;
   if (templateId.indexOf('yes-no') !== -1) {
     if (index === 2) {
       $row.find('.circle').addClass('circle-no');

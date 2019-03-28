@@ -12,7 +12,7 @@ var Poll = (function() {
       lastTemplateName = 'general',
       lastActivePollId = null,
       dynamicLink = '<%- dynamicLink %>',
-      pollEventsManager = null,
+      pollEventsManager = new EventManager('poll'),
       totalVotes = 0,
       votePercByOptionId = {},
       voteCountByOptionId = {},
@@ -28,23 +28,30 @@ var Poll = (function() {
           callback: onPollResultsUpdate
         }
       ],
-      eventListeners = {};
+      eventListeners = {
+        newActive: [],
+        change: [],
+        results: []
+      };
 
   // Init
+  var filters = [accountName];
+  if(pollInfo && pollInfo.id) {
+    filters.push(pollInfo.id);
+  }
+  pollEventsManager.addFilters(filters);
+  pollEventsManager.listen(supportedEvents);
   if(hasSettings()) {
     lastTemplateName = pollInfo.poll_setting.WEBTemplateName;
   }
 
   function registerForEvents(listeners) {
-    pollEventsManager = new EventManager('poll');
     if(!pollEventsManager) return;
-    eventListeners = listeners;
-    var filters = [accountName];
-    if(pollInfo && pollInfo.id) {
-      filters.push(pollInfo.id);
+    for(var type in listeners) {
+      if(eventListeners[type]) {
+        eventListeners[type].push(listeners[type]);
+      }
     }
-    pollEventsManager.addFilters(filters);
-    pollEventsManager.listen(supportedEvents);
   }
 
   function onNewActivePoll(data) {
@@ -54,8 +61,10 @@ var Poll = (function() {
     lastActivePollId = data.response.id && Number(data.response.id);
     hasActivePollChanged = true;
 
-    if(typeof eventListeners['newActive'] === 'function') {
-      eventListeners['newActive']();
+    if(eventListeners['newActive'].length) {
+      for(var i = 0; i < eventListeners['newActive'].length; ++i) {
+        eventListeners['newActive'][i]();
+      }
     }
   }
 
@@ -68,8 +77,10 @@ var Poll = (function() {
       parseFullPollInfo(data.set);
     }
 
-    if(typeof eventListeners['change'] === 'function') {
-      eventListeners['change'](votePercByOptionId);
+    if(eventListeners['change'].length) {
+      for(var i = 0; i < eventListeners['change'].length; ++i) {
+        eventListeners['change'][i](votePercByOptionId);
+      }
     }
   }
 
@@ -82,8 +93,10 @@ var Poll = (function() {
       parseFullPollResultsInfo(data.set);
     }
 
-    if(typeof eventListeners['results'] === 'function') {
-      eventListeners['results'](votePercByOptionId);
+    if(eventListeners['results'].length) {
+      for(var i = 0; i < eventListeners['results'].length; ++i) {
+        eventListeners['results'][i](votePercByOptionId);
+      }
     }
   }
 
