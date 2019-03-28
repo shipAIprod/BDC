@@ -185,7 +185,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       listenForNewPollId(+data.response.id, true);
       active = pollInfo.isActive || false;
       pollType = pollInfo.type || 'poll';
-    } else {
+    }
+    if (!data.response) {
       active = false;
     }
     notifyListeners(data.name);
