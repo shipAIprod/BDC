@@ -180,13 +180,15 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   function onPollNew(data) {
     console.log('onPollNew', data);
     deactivateFallBackMode();
-    if (data.response && switchOnNewPoll) {
-      pollInfo = data.response;
-      listenForNewPollId(+data.response.id, true);
-      active = pollInfo.isActive || false;
-      pollType = pollInfo.type || 'poll';
-    } else {
-      active = false;
+    if(switchOnNewPoll) {
+      if (data.response) {
+        pollInfo = data.response;
+        listenForNewPollId(+data.response.id, true);
+        active = pollInfo.isActive || false;
+        pollType = pollInfo.type || 'poll';
+      } else {
+        active = false;
+      }
     }
     notifyListeners(data.name);
     // Feedback is already available, let clients know
