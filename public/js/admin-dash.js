@@ -20,6 +20,35 @@ $(".find-user .submit").on('click', function(ev) {
   getUserByEmail(email);
 });
 
+$('.send-notification').on('click', function(ev) {
+  ev.preventDefault();
+  if(!$('#notification-message').val().length) {
+    return UiNotification.new("Message required to send notification", {
+      type: "error",
+      timeout: true
+    });
+  } else if(!$('#notification-recipients').val().length) {
+    return UiNotification.new("Recipients required to send notification", {
+      type: "error",
+      timeout: true
+    });
+  }
+  var recipients = $('#notification-recipients').val().split(',');
+  for(var i = 0; i < recipients.length; ++i) {
+    recipients[i] = recipients[i].toLowerCase().trim();
+    if(!recipients[i].length) {
+      recipients.splice(i, 1);
+      --i;
+    }
+  }
+  var data = {
+    recipients: JSON.stringify(recipients),
+    url: $('#notification-url').val(),
+    message: $('#notification-message').val()
+  };
+  notifyUsers(data);
+});
+
 $(".update").on('click', function(ev) {
   ev.preventDefault();
   tokenCheck();
@@ -69,14 +98,14 @@ $('#change-templates').on('change', function(e) {
   }
 })
 
-var tokenCheck = function() {
+const tokenCheck = function() {
   if (!token) {
     window.location.href = redirectPath;
     return;
   }
 };
 
-var collectNewData = function() {
+const collectNewData = function() {
   var newTemplates = $('.checkbox input:checked').map(function() {
     return this.value;
   }).get();
@@ -107,6 +136,30 @@ var collectNewData = function() {
     gamification: $('#gamification').val(),
     textReplyEnabled: $('#text-reply').val()
   };
+};
+
+const notifyUsers = function(data) {
+  $.ajax({
+    url: basePath + 'admin/notifyUsers',
+    type: 'POST',
+    data: data,
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      UiNotification.new("Notifying users...", {
+        type: "success",
+        timeout: true
+      });
+    },
+    error: function(err) {
+      if (err.status === 401) {
+        window.location.href = redirectPath;
+      }
+      console.log("Failed to notify users", err);
+      showErrorMessage("Failed to notify users");
+    }
+  });
 };
 
 const getLatestEmail = function() {
