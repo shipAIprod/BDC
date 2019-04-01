@@ -12,7 +12,7 @@ module.exports = {
 
   jwt: {
     secret: process.env.JWT_SECRET,
-    expires: '4h',
+    expires: '1d',
   },
   passwordResetLink: 'http://pollqa.excitem.com/password/reset/',
 };

@@ -54,6 +54,18 @@ export function logout(req, res) {
   res.json({ status: "success" });
 }
 
+export function refresh(req, res) {
+  const userId = req.token && req.token.id;
+  if(!userId) {
+    return res.status(400).end();
+  }
+  res.json({
+    token: createJwtToken({
+      id: userId
+    })
+  });
+}
+
 const socialAuthResponse = ({ id, token, errorMessage }, cb) => {
   if(!id) {
     return cb(null, true);
