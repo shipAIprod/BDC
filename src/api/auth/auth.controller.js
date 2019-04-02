@@ -54,6 +54,23 @@ export function logout(req, res) {
   res.json({ status: "success" });
 }
 
+export function refresh(req, res) {
+  const userId = req.token && req.token.id;
+  const expiryTime = req.token.exp - Math.round(Date.now() / 1000);
+  const threeHours = 10800;
+  if(!userId) {
+    return res.status(400).end();
+  }
+  if(expiryTime < threeHours) {
+    return res.json({
+      token: createJwtToken({
+        id: userId
+      })
+    });
+  }
+  res.status(200).end();
+}
+
 const socialAuthResponse = ({ id, token, errorMessage }, cb) => {
   if(!id) {
     return cb(null, true);
