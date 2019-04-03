@@ -101,7 +101,7 @@ export const parseFacebookPoll = async (pageId, postId) => {
 
     response = options;
   } catch (err) {
-    console.log(new Date, 'parseFBPost failed:', err);
+    console.log(new Date, `parseFBPost failed [${pageId}][${postId}]:`, err);
     response = {};
   } finally {
     await page.close();
@@ -125,7 +125,6 @@ export const parseTwitterPoll = async (url, cb) => {
   if(!browser || !url) {
     return cb({});
   }
-  console.log(new Date, 'parseTwitterPoll:', url);
 
   try {
     var page = await browser.newPage();
@@ -166,7 +165,6 @@ export const parseTwitterPoll = async (url, cb) => {
           result[option.optionName.trim().toLowerCase()] = option.votes;
         }
 
-        console.log(new Date, 'Results:', result);
         await cleanUpPage(result);
       } catch(err) {
         console.log(new Date, 'TwitterPoll parser failed on event', err);
@@ -181,7 +179,7 @@ export const parseTwitterPoll = async (url, cb) => {
     missingFrameCleanUpT = setTimeout(cleanUpPage, 7500);
     page.once('frameattached', getResults);
   } catch (err) {
-    console.log(new Date, 'TwitterPoll parser failed', err);
+    console.log(new Date, `TwitterPoll parser failed [${url}]:`, err);
     await cleanUpPage();
   }
 };
