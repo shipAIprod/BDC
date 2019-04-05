@@ -60,10 +60,10 @@ export const parseFacebookPoll = async (pageId, postId) => {
 
     let selectedPollType = 'regular';
     try {
-      await page.waitFor(`.${pollTypes.regular.percentageClass}`, { timeout: 5000 });
+      await page.waitFor(`.${pollTypes.regular.percentageClass}`, { timeout: 10000 });
     } catch(e) {
       try {
-        await page.waitFor(`.${pollTypes.image.percentageClass}`, { timeout: 5000 });
+        await page.waitFor(`.${pollTypes.image.percentageClass}`, { timeout: 10000 });
         selectedPollType = 'image';
       } catch(e) {
         throw new Error('Page is login gated, expired, or deleted');
@@ -117,7 +117,7 @@ const waitForFrame = async (page) => {
   const framePromises = [];
   for (let i = 0; i < frames.length; ++i) {
     if (!frames.hasOwnProperty(i)) continue;
-    framePromises.push(frames[i].waitForSelector('.PollXChoice', { timeout: 5000 }));
+    framePromises.push(frames[i].waitForSelector('.PollXChoice', { timeout: 10000 }));
   }
   return await Promise.race(framePromises);
 };
