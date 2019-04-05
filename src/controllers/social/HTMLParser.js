@@ -58,6 +58,8 @@ export const parseFacebookPoll = async (pageId, postId) => {
       timeout: 20000
     });
 
+
+    console.log('debug info', page.url(), await page.title());
     let selectedPollType = 'regular';
     try {
       await page.waitFor(`.${pollTypes.regular.percentageClass}`, { timeout: 10000 });
