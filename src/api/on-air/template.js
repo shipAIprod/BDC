@@ -50,7 +50,8 @@ export function loadOnAirTemplate(req, res, next) {
   Object.assign(req.viewModel, {
     OATemplatePage: '',
     templateCheckLink: '',
-    viewType: 'on-air'
+    viewType: 'on-air',
+    gamify: {}
   });
 
   if (req.reload) {
