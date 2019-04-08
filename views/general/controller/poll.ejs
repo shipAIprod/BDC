@@ -12,7 +12,7 @@ var Poll = (function() {
       lastTemplateName = 'general',
       lastActivePollId = null,
       dynamicLink = '<%- dynamicLink %>',
-      pollEventsManager = new EventManager('poll'),
+      pollEventsManager = typeof EventManager === 'undefined' ? null : new EventManager('poll'),
       totalVotes = 0,
       votePercByOptionId = {},
       voteCountByOptionId = {},
@@ -35,12 +35,14 @@ var Poll = (function() {
       };
 
   // Init
-  var filters = [accountName];
-  if(pollInfo && pollInfo.id) {
-    filters.push(pollInfo.id);
+  if(pollEventsManager) {
+    var filters = [accountName];
+    if(pollInfo && pollInfo.id) {
+      filters.push(pollInfo.id);
+    }
+    pollEventsManager.addFilters(filters);
+    pollEventsManager.listen(supportedEvents);
   }
-  pollEventsManager.addFilters(filters);
-  pollEventsManager.listen(supportedEvents);
   if(hasSettings()) {
     lastTemplateName = pollInfo.poll_setting.WEBTemplateName;
   }
