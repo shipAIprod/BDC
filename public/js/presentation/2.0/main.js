@@ -97,6 +97,15 @@ var Controller = (function($, options, initPollId, links, storage, ofi, UserS, P
   }
 
   function setupListeners() {
+    var onResizeFunc = 'smartresize';
+    $.fn[] = function(fn) {
+      return fn ? this.bind('resize', debounce(fn)) : this.trigger(onResizeFunc);
+    };
+
+    $(window).smartresize(function() {
+      UserUI.update();
+    });
+
     //-- Open & Close Settings
     $('.btn-showsettings').on('click', function(e) {
       e.preventDefault();
@@ -155,6 +164,7 @@ var Controller = (function($, options, initPollId, links, storage, ofi, UserS, P
     //-- Add body class in fullscreen mode
     $(document).on('webkitfullscreenchange mozfullscreenchange fullscreenchange MSFullscreenChange', function() {
       $('body').toggleClass('fullscreen');
+      UserUI.update();
     });
 
     //-- Visual theme change

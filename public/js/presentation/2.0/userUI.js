@@ -67,6 +67,9 @@ var UserUI = (function($, UserS, PollS, uiNotification) {
   function updateUI() {
     $('.phone-number').text(UserS.formattedPhoneNumber());
     $('.web-endpoint').text(UserS.accountName().toUpperCase());
+    $('.presentation__votetitle').quickfit({
+      max: 18
+    });
     setInterval(updateLogoUI, 3000);
   }
 
@@ -95,6 +98,7 @@ var UserUI = (function($, UserS, PollS, uiNotification) {
   }
 
   return {
-    init: initialize
+    init: initialize,
+    update: updateUI
   };
 })(jQuery, UserStore, PollStore, UiNotification);
