@@ -1508,8 +1508,6 @@ button:focus {
 
 }
 
-
-
 /* -- Portrait mode media query -- */
 @media only screen and (orientation: portrait) {
   .portraitmsg {
@@ -1563,8 +1561,4 @@ button:focus {
   .nameplate p {
     font-size: 1.5em;
   }
-}
-
-.show-results .list-resultbars .doughnut {
-  left: 49.5%
 }
