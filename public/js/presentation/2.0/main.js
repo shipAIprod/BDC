@@ -98,7 +98,7 @@ var Controller = (function($, options, initPollId, links, storage, ofi, UserS, P
 
   function setupListeners() {
     var onResizeFunc = 'smartresize';
-    $.fn[] = function(fn) {
+    $.fn[onResizeFunc] = function(fn) {
       return fn ? this.bind('resize', debounce(fn)) : this.trigger(onResizeFunc);
     };
 
