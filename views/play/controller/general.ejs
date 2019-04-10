@@ -614,7 +614,7 @@ function showHideCaptcha() {
 function refreshView(results) {
   console.log('refreshView');
   if (!Poll.isActive()) {
-    if (Poll.onClosing() !== 'result') {
+    if (Poll.onClosing() !== 'results') {
       View.setInactive();
     } else {
       refreshPoll();

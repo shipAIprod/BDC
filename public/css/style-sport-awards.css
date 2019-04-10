@@ -1564,3 +1564,7 @@ button:focus {
     font-size: 1.5em;
   }
 }
+
+.show-results .list-resultbars .doughnut {
+  left: 49.5%
+}
