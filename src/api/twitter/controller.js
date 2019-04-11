@@ -142,19 +142,6 @@ function getTweets(req, res) {
   });
 }
 
-const getVotesFromTwitterPoll = async (req, res) => {
-  const { userId, postId } = req.params;
-  const url = `https://twitter.com/${userId}/status/${postId}`;
-
-  try {
-    await parseTwitterPoll(url, (result) => {
-      res.json(result);
-    });
-  } catch ({ message }) {
-    return res.status(400).json({ message });
-  }
-};
-
 export default {
   prepareData,
   tweets() {
@@ -162,6 +149,5 @@ export default {
   },
   tweet() {
     return [getTweetContent, getCredentials, checkTokens, uploadMedia, postTweet, updateTweetNumber];
-  },
-  getVotesFromTwitterPoll,
+  }
 };
