@@ -97,6 +97,15 @@ var Controller = (function($, options, initPollId, links, storage, ofi, UserS, P
   }
 
   function setupListeners() {
+    var onResizeFunc = 'smartresize';
+    $.fn[onResizeFunc] = function(fn) {
+      return fn ? this.bind('resize', debounce(fn, 200)) : this.trigger(onResizeFunc);
+    };
+
+    $(window).smartresize(function() {
+      UserUI.update();
+    });
+
     //-- Open & Close Settings
     $('.btn-showsettings').on('click', function(e) {
       e.preventDefault();
@@ -155,6 +164,7 @@ var Controller = (function($, options, initPollId, links, storage, ofi, UserS, P
     //-- Add body class in fullscreen mode
     $(document).on('webkitfullscreenchange mozfullscreenchange fullscreenchange MSFullscreenChange', function() {
       $('body').toggleClass('fullscreen');
+      UserUI.update();
     });
 
     //-- Visual theme change
@@ -237,6 +247,7 @@ var Controller = (function($, options, initPollId, links, storage, ofi, UserS, P
   }
 
   return {
-    init: initialize
+    init: initialize,
+    _refresh: onPollNew
   };
 })(jQuery, options, initPollId, templateLinks, BrowserStorage, objectFitImages, UserStore, PollStore, PageSettingsStore, UiNotification, PollUI, UserUI, Charts, FeedbackUI);

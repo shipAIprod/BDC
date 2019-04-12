@@ -1,5 +1,7 @@
 import express from 'express';
 import passport from 'passport';
+import expressJwt from 'express-jwt';
+import config from '../../config/environment';
 import tokenStore from './tokenStore';
 import * as controller from './auth.controller';
 import * as userController from '../users/users.controller';
@@ -81,5 +83,12 @@ router.get('/:provider/init', (req, res) => {
 // TODO: Switch these to JWT
 router.post('/social/token', tokenStore.create);
 router.get('/social/token', tokenStore.getMessage);
+
+router.use(expressJwt({
+  secret: config.jwt.secret,
+  requestProperty: 'token',
+  credentialsRequired: false
+}));
+router.post('/refresh', controller.refresh);
 
 module.exports = router;

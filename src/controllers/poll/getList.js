@@ -6,8 +6,8 @@ import PollSetting from '../../models/poll_settings';
 import VotePercentages from '../../api/poll/votePercentages';
 import sequelize from 'sequelize';
 
-export function getPaginatedList(options, scsClb, errClb) {
-  let { userId, page, limit, filter } = options;
+export const getPaginatedList = async (options, cb) => {
+  let { userId, page, limit, filter, question } = options;
   const offset = page && parseInt(page) && parseInt(page) - 1 || 0;
   limit = limit && parseInt(limit) || 10;
   const pollSettingsWhere = { id: { $gt: 0 } };
@@ -20,8 +20,11 @@ export function getPaginatedList(options, scsClb, errClb) {
     }
   }
 
-  Poll.findAll({
-    where: { userId, isDeleted: false },
+  const polls = await Poll.findAll({
+    where: {
+      userId,
+      isDeleted: false
+    },
     order: [
         ['position', 'ASC'],
     ],
@@ -29,45 +32,49 @@ export function getPaginatedList(options, scsClb, errClb) {
     offset: offset * limit,
     include: [{
       model: PollQuestion,
+      where: {
+        question: question ? {
+          $like: `%${question}%`
+        } : {
+          $ne: null
+        }
+      },
       include: PollOption,
     },
     {
       model: PollSetting,
       include: [{
         model: Poll,
-        include: { model: PollQuestion, attributes: ['question'] },
+        include: {
+          model: PollQuestion,
+          attributes: ['question'],
+        },
         attributes: ['id'],
       }],
       where: pollSettingsWhere,
     },
     ],
-  })
-    .then((polls) => {
-      let result;
-      let counter = 0;
-      if (!polls.length) return scsClb([]);
-      polls.forEach((poll) => {
-        let sum = 0;
-        poll.id && VotePercentages.getResults(poll.id, (data) => {
-          if(data && data.Item && data.Item.Overall) {
-            for (const item in data.Item.Overall) {
-              if (!data.Item.Overall.hasOwnProperty(item)) continue;
-              sum += data.Item.Overall[item];
-            }
-          }
+  });
+  let result;
+  let counter = 0;
+  if (!polls.length) cb([]);
+  polls.forEach((poll) => {
+    let sum = 0;
+    poll.id && VotePercentages.getResults(poll.id, (data) => {
+      if(data && data.Item && data.Item.Overall) {
+        for (const item in data.Item.Overall) {
+          if (!data.Item.Overall.hasOwnProperty(item)) continue;
+          sum += data.Item.Overall[item];
+        }
+      }
 
-          poll.dataValues.voteCount = sum;
-          counter++;
-          if (counter === polls.length) {
-            scsClb(polls);
-          }
-        });
-      });
-    })
-    .catch((err) => {
-      console.log('error when getting poll list ', err);
-      errClb();
+      poll.dataValues.voteCount = sum;
+      counter++;
+      if (counter === polls.length) {
+        cb(polls);
+      }
     });
+  });
 }
 
 export function getTotalPollCount(cb) {

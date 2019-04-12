@@ -5,6 +5,26 @@
   <%- include('static/head'); %>
   <link href='//fonts.googleapis.com/css?family=Lato:400,900' rel='stylesheet'>
   <link rel="stylesheet" href="static/css/style-sport-awards.css">
+  <style type="text/css">
+    .show-results .ctabox {
+      display: none;
+    }
+    .show-results .list-resultbars .doughnut {
+      left: 49.5%
+    }
+    .show-results .list-resultbars .circle {
+      width: 200px;
+      height: 200px;
+    }
+    .show-results .result-item p {
+      line-height: 1.8em;
+      font-size: 2.4em;
+    }
+    .show-results .list-resultbars .doughnut {
+      width: 350px;
+      height: 350px;
+    }
+  </style>
 </head>
 
 <body class="no-preloader no-votes">
@@ -35,7 +55,7 @@
       <div class="circle result-item-img">
         <img class="option-image" src="" alt="">
       </div>
-      <p class="name">Text <span class="vote option-index"></span> for <span class="option-text"></span></p>
+      <p class="name">Text <!--<span class="vote option-index"></span> for --><span class="option-text"></span></p>
       <p class="bar-pct"><span class="bar-pctvalue option-percent"></span><span>%</span></p>
     </li>
   </div>
@@ -43,10 +63,15 @@
   <%- include('play/common'); %>
   <script src="static/js/lib/jquery.circliful.min.js"></script>
   <script type="text/javascript">
-  function setupDoughnuts() {
+  var setupDoughnuts = debounce(_setupDoughnuts, 2500);
+
+  function _setupDoughnuts(manualPercentage) {
+    if(typeof manualPercentage !== 'number') {
+      manualPercentage = 0;
+    }
     var colors = ['#3CA2F2', '#FFFFFF', '#ED462F'];
     $('.result-options .result-item').each(function(index, value) {
-      var percentage = $(this).attr('data-perc') || 0;
+      var percentage = manualPercentage || $(this).attr('data-perc') || 0;
       $(this).find('.doughnut').empty();
       $(this).find('.doughnut').circliful({
         animationStep: 5,
@@ -63,11 +88,43 @@
 
   function initDoughnutController() {
     Poll.registerForUpdates({
-      'newActive': setupDoughnuts,
-      'change': setupDoughnuts,
+      'newActive': onPollChange,
+      'change': onPollChange,
       'results': setupDoughnuts
     });
-    setupDoughnuts();
+    onPollChange();
+  }
+
+  function onPollChange() {
+    Poll.isActive() && setupDoughnuts();
+    !Poll.isActive() && Poll.onClosing() === 'results' && setupForInactivePoll();
+  }
+
+  function setupForInactivePoll() {
+    $('.question-text').text('AND THE WINNER IS...');
+    $('.result-item .name').each(function() {
+      var $name = $(this).find('.option-text').clone();
+      $(this)
+      .empty()
+      .append($name);
+    });
+    var winningIndex = 0;
+    var highestPercentage = 0;
+    $('.result-options .result-item').each(function(index, value) {
+      var percentage = +$(this).attr('data-perc') || 0;
+      if(percentage > highestPercentage) {
+        highestPercentage = percentage;
+        winningIndex = index;
+      }
+    });
+    if(highestPercentage > 0) {
+      $('.result-options .result-item:not(.result' + (winningIndex + 1) + ')').hide();
+      $('.result-options .result-item .bar-pct').hide();
+      setupDoughnuts(100);
+    } else {
+      setupDoughnuts();
+    }
+    $('body').addClass('start');
   }
 
   View.onReady(initDoughnutController);
