@@ -193,6 +193,7 @@
       Controller.init();
       if(officeReady) {
         $('.back-to-ppt-addin').show();
+        $('.btn-showfullscreen').hide();
         Authentication.init({
           pageType: 'app',
           onLogin: AddIn.onLogin,
