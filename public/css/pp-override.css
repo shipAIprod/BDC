@@ -53,3 +53,7 @@ body {
   margin: 0 auto;
   display: none;
 }
+
+.poll__link h2 {
+  white-space: normal;
+}

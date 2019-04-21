@@ -98,9 +98,10 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
       });
     }
 
-    UiNotification.new('Refreshing polls..', {
+    UiNotification.new('Refreshing polls...', {
       type: 'success',
       timeout: 'short',
+      notificationType: 'transactional'
     });
     polls = data;
     polls.forEach(renderPoll);
