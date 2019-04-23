@@ -63,7 +63,7 @@
   <%- include('play/common'); %>
   <script src="static/js/lib/jquery.circliful.min.js"></script>
   <script type="text/javascript">
-  var setupDoughnuts = debounce(_setupDoughnuts, 2500);
+  var setupDoughnuts = throttle(_setupDoughnuts, 2500);
 
   function _setupDoughnuts(manualPercentage) {
     if(typeof manualPercentage !== 'number') {
@@ -74,7 +74,7 @@
       var percentage = manualPercentage || $(this).attr('data-perc') || 0;
       $(this).find('.doughnut').empty();
       $(this).find('.doughnut').circliful({
-        animationStep: 5,
+        animationStep: 8,
         foregroundBorderWidth: 22,
         backgroundBorderWidth: 22,
         backgroundColor: 'rgba(255,255,255,.15)',
