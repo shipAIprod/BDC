@@ -4,6 +4,7 @@ var AddIn = (function($, Office, storage, UiNotification, urls) {
 
   function next(url) {
     storage.save(function(result) {
+      console.log('Storage save status:', result);
       if (result && result.status === Office.AsyncResultStatus.Failed) {
         return UiNotification.new('Failed to save settings', {
           type: 'error',
