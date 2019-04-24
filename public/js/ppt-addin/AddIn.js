@@ -4,7 +4,6 @@ var AddIn = (function($, Office, storage, UiNotification, urls) {
 
   function next(url) {
     storage.save(function(result) {
-      console.log('Storage save status:', result);
       if (result && result.status === Office.AsyncResultStatus.Failed) {
         return UiNotification.new('Failed to save settings', {
           type: 'error',
@@ -66,13 +65,22 @@ var AddIn = (function($, Office, storage, UiNotification, urls) {
     }
   }
 
+  function getActiveFileView(cb) {
+    Office.context.document.getActiveViewAsync(function (asyncResult) {
+      cb(asyncResult.status === "failed" ? 'read' : asyncResult.value);
+    });
+  }
+
   function setupStore(info, cb) {
     var storeAvailable = info.host && info.platform;
     console.log('setupStore', storeAvailable);
     if(!storeAvailable) return cb(false);
     getStore(function(store) {
       store && storage.newInstanceStore(store);
-      cb(typeof store === 'object');
+      getActiveFileView(function(mode) {
+        storage.setInstanceMode(mode);
+        cb(typeof store === 'object');
+      });
     });
   }
 
