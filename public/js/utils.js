@@ -75,6 +75,7 @@ var BrowserStorage = (function() {
     remove: function() {},
     clear: function() {}
   };
+  var instanceMode = 'edit';
 
   function init() {
     if(typeof localStorage === 'undefined') {
@@ -145,23 +146,27 @@ var BrowserStorage = (function() {
   }
 
   function setForInstance(key, value) {
-    instanceStore.set(key, value);
+    instanceMode === 'edit' && instanceStore.set(key, value);
   }
 
   function removeForInstance(key) {
-    instanceStore.remove(key);
+    instanceMode === 'edit' && instanceStore.remove(key);
   }
 
   function clearFromInstance() {
-    instanceStore.clear && instanceStore.clear();
+    instanceMode === 'edit' && instanceStore.clear && instanceStore.clear();
   }
 
   function save(cb) {
-    instanceStore.saveAsync ? instanceStore.saveAsync(cb) : cb();
+    (instanceMode === 'edit' && instanceStore.saveAsync) ? instanceStore.saveAsync(cb) : cb();
   }
 
   function setInstanceStore(newInstanceStore) {
     instanceStore = newInstanceStore;
+  }
+
+  function setInstanceMode(newMode) {
+    instanceMode = newMode;
   }
 
   init();
@@ -172,6 +177,7 @@ var BrowserStorage = (function() {
     remove: remove,
     save: save,
     clear: clear,
+    setInstanceMode: setInstanceMode,
     newInstanceStore: setInstanceStore,
   };
 
