@@ -11,6 +11,7 @@ function EventManager(resourceType) {
   this.activeInstances = [];
   this.pendingOperations = [];
   this.errorCallback = null;
+  this.reconnectCallback = null;
 
   this._watchConnection();
 }
@@ -26,6 +27,7 @@ EventManager.prototype._watchConnection = function() {
       const instances = self.activeInstances;
       self.activeInstances = [];
       self._register(instances);
+      self.reconnectCallback && self.reconnectCallback();
     }
   });
 
@@ -45,6 +47,8 @@ EventManager.prototype._watchConnection = function() {
 EventManager.prototype.on = function(type, cb) {
   if(type === 'error' && typeof cb === 'function') {
     this.errorCallback = cb;
+  } else if(type === 'reconnect' && typeof cb === 'function') {
+    this.reconnectCallback = cb;
   }
 };
 

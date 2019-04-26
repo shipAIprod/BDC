@@ -42,6 +42,9 @@ var Poll = (function() {
     }
     pollEventsManager.addFilters(filters);
     pollEventsManager.listen(supportedEvents);
+    pollEventsManager.on('reconnect', function() {
+      getResults(function() {}, true);
+    });
   }
   if(hasSettings()) {
     lastTemplateName = pollInfo.poll_setting.WEBTemplateName;
@@ -120,8 +123,6 @@ var Poll = (function() {
       ++votePercByOptionId[option];
       totalPercentage += votePercByOptionId[option];
     }
-    console.log('voteCountByOptionId', JSON.stringify(voteCountByOptionId));
-    console.log('votePercByOptionId', JSON.stringify(votePercByOptionId));
   }
 
   function parseFullPollResultsInfo(voteData) {
