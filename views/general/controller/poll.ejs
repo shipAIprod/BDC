@@ -120,6 +120,8 @@ var Poll = (function() {
       ++votePercByOptionId[option];
       totalPercentage += votePercByOptionId[option];
     }
+    console.log('voteCountByOptionId', JSON.stringify(voteCountByOptionId));
+    console.log('votePercByOptionId', JSON.stringify(votePercByOptionId));
   }
 
   function parseFullPollResultsInfo(voteData) {
