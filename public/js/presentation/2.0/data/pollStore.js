@@ -70,7 +70,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
 
     parseOptions(options);
 
-    pollEventsManager.on('error', activateFallBackMode);
+    pollEventsManager.on('reconnect', populateStore);
     pollEventsManager.addFilters(filters);
     pollEventsManager.listen(supportedEvents);
 
@@ -166,20 +166,9 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     }
   }
 
-  function activateFallBackMode(error) {
-    if (fallBackModeH) return;
-    fallBackModeH = setInterval(populateStore, 2000);
-  }
-
-  function deactivateFallBackMode() {
-    fallBackModeH && clearInterval(fallBackModeH);
-    fallBackModeH = null;
-  }
-
   // Need to re-initialize store
   function onPollNew(data) {
     console.log('onPollNew', data);
-    deactivateFallBackMode();
     if (data.response && switchOnNewPoll) {
       pollInfo = data.response;
       listenForNewPollId(+data.response.id, true);
@@ -196,7 +185,6 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
 
   function onPollUpdate(data) {
     console.log('onPollUpdate', data);
-    deactivateFallBackMode();
     if (data.response.delta) {
       parsePartialPollInfo(data.response.set);
     } else {
@@ -208,7 +196,6 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
 
   function onPollResults(data) {
     console.log('onPollResults', data);
-    deactivateFallBackMode();
     if (data.response.delta) {
       parsePartialPollResultsInfo(data.response.set);
     } else {
@@ -219,7 +206,6 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
 
   function onPollFeedback(data) {
     console.log('onPollFeedback', JSON.stringify(data));
-    deactivateFallBackMode();
     if (data.response.delta) {
       parsePartialPollFeedbackInfo(data.response.set);
     } else {

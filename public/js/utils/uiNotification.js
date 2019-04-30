@@ -20,6 +20,11 @@ var UiNotification = (function(notify) {
     if(options.type) {
       notification.type = options.type;
     }
+    if(options.notificationType && options.notificationType === 'transactional') {
+      notification.queue = message;
+      notification.killer = message;
+    }
+
     new notify(notification).show();
   }
 

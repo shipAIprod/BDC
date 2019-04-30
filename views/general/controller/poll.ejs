@@ -42,6 +42,11 @@ var Poll = (function() {
     }
     pollEventsManager.addFilters(filters);
     pollEventsManager.listen(supportedEvents);
+    pollEventsManager.on('reconnect', function() {
+      getResults(function(err, data) {
+        notifyOnResultsCallbacks();
+      }, true);
+    });
   }
   if(hasSettings()) {
     lastTemplateName = pollInfo.poll_setting.WEBTemplateName;
@@ -95,6 +100,10 @@ var Poll = (function() {
       parseFullPollResultsInfo(data.set);
     }
 
+    notifyOnResultsCallbacks();
+  }
+
+  function notifyOnResultsCallbacks() {
     if(eventListeners['results'].length) {
       for(var i = 0; i < eventListeners['results'].length; ++i) {
         eventListeners['results'][i](votePercByOptionId);
