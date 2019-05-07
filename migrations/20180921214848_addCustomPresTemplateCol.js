@@ -2,7 +2,7 @@
 
 module.exports = {
   up: function (queryInterface, Sequelize) {
-    return [
+    return Promise.all([
       queryInterface.addColumn(
         'user_settings',
         'customPresentationTemplate',
@@ -11,7 +11,7 @@ module.exports = {
           allowNull: true,
         }
       )
-    ];
+    ]);
   },
   down: function (queryInterface, Sequelize) {}
 };

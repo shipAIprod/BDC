@@ -2,7 +2,7 @@
 
 module.exports = {
   up: function (queryInterface, Sequelize) {
-    return [
+    return Promise.all([
       queryInterface.addColumn(
         'poll_options',
         'nextLink',
@@ -19,7 +19,7 @@ module.exports = {
           allowNull: true
         }
       ),
-    ];
+    ]);
   },
   down: function (queryInterface, Sequelize) {}
 };
