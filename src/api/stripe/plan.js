@@ -79,16 +79,14 @@ const handle = async (event) => {
       } = event.data.object;
 
       await processInActiveStripePlan(externalId);
-      if(showPlan) {
-        await processActiveStripePlan({
-          planName,
-          planLength,
-          externalId,
-          recurringPrice: Math.round(amount / 100),
-          price,
-          responses
-        });
-      }
+      (+showPlan === 1) && await processActiveStripePlan({
+        planName,
+        planLength,
+        externalId,
+        recurringPrice: Math.round(amount / 100),
+        price,
+        responses
+      });
     break;
   }
 };
