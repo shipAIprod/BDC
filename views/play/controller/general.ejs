@@ -611,6 +611,11 @@ function showHideCaptcha() {
 }
 */
 
+
+function setCTAString() {
+  $('#cta-sting').html()
+}
+
 function refreshView(results) {
   console.log('refreshView');
   if (!Poll.isActive()) {
@@ -631,6 +636,7 @@ function refreshView(results) {
   }
   View.setBackground();
   results && updateVotes(results);
+  setCTAString();
 }
 
 function routeToActivePoll() {

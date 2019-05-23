@@ -308,7 +308,26 @@ const clearSubscription = async (req, res) => {
   Subscription.cancelByUserId(userId, (err) => {
     res.status(err ? 500 : 200).end();
   });
-}
+};
+
+const updateCTAString = async (req, res, next) => {
+  const { ctaString, userId } = req.body;
+  if(isNaN(+userId)) {
+    return res.status(400).end();
+  }
+
+  if (!ctaString) {
+    console.log("Skipping updating CTA String");
+    return next();
+  }
+
+  controller.updateCTAString(ctaString, userId, (error) => {
+    if (error) {
+      return errorResponse(res, error);
+    }
+    next();
+  });
+};
 
 export const notifyUsers = async (req, res) => {
   let { recipients, url, message: text } = req.body;
@@ -334,7 +353,7 @@ export const notifyUsers = async (req, res) => {
     if(--numRecipients > 0) return;
     userIds = userIds.filter((value, index, self) =>
       self.indexOf(value) === index
-    )
+    );
     userIds.length && await insertNotification.new({
       text,
       url,
@@ -365,5 +384,5 @@ export const singleOperation = (req, res) => {
 };
 
 export const updateUserData = () => {
-  return [updateAccountName, updateUserLogo, removeTemplates, addTemplates, deleteStripeCustId, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updateTimeZone, updatePlan, enableGamification, removeUserCardInfo, enableTextReply];
+  return [updateAccountName, updateUserLogo, removeTemplates, addTemplates, deleteStripeCustId, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updateTimeZone, updatePlan, updateCTAString, enableGamification, removeUserCardInfo, enableTextReply];
 };

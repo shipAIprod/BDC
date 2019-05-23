@@ -434,3 +434,20 @@ export const removeFakeSubscription = async (userId) =>
       stripeSubscriptionId: 'exm_test'
     }
   });
+
+export const updateCTAString = (ctaString, userId, callback) => {
+  UserSettings.update({
+    ctaString
+  }, {
+    where: {
+      userId,
+    },
+  })
+  .then((userSettings) => {
+    console.log('Updated account CTA String');
+    callback(null);
+  }).catch((err) => {
+    console.log('Error when changing CTA String', err);
+    callback({ status: 500, text: 'Error when changing CTA String' });
+  });
+};

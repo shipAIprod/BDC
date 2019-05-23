@@ -55,6 +55,7 @@ export function setPollData(req, cb) {
     req.viewModel.accountName = accountName;
     req.viewModel.rankingsLink += accountName;
     req.viewModel.reload = req.reload;
+    req.viewModel.ctaString = req.user.user_setting.ctaString;
 
     if (req.reload) {
       getPoll.getActivePollByAccount(accountName, (err, poll) => {

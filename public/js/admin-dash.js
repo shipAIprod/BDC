@@ -134,7 +134,8 @@ const collectNewData = function() {
     newPlan: newPlan,
     newTemplates: ($('#change-templates').val() === '1') ? newTemplates : null,
     gamification: $('#gamification').val(),
-    textReplyEnabled: $('#text-reply').val()
+    textReplyEnabled: $('#text-reply').val(),
+    ctaString: $('#update-cta-string').val()
   };
 };
 
@@ -314,6 +315,7 @@ const fillUserData = function(userData) {
   $('.current-logo').text(userData.user.logo);
   $('.creation-date').text(createdDate);
   $('.expiry-date').text(expireDate);
+  $('.cta-string').text(userData.user.user_setting.ctaString);
   $('.user-info').show();
   $('.templates').show();
   createTemplates(userData);
