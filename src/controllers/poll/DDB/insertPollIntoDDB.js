@@ -19,7 +19,7 @@ const insertPollDataIntoDDB = async ({ poll, user }) => {
     Item: {
       pollId: poll.id,
       userId: user.id,
-      textReplyEnabled: user.user_setting.textReplyEnabled,
+      textReplyEnabled: (user.user_setting && user.user_setting.textReplyEnabled) || true,
       phoneNumber,
       created: Date.now(),
       isActive: true,
