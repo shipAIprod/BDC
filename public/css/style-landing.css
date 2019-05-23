@@ -3192,7 +3192,7 @@ i {
 .presentation .presentation__chart {
   flex: 1 1 auto;
   position: relative;
-  margin-bottom: 30px;
+  margin-bottom: 52px;
 }
 
 .presentation .presentation__chart.presentation__chart--scrollable {
@@ -3267,7 +3267,7 @@ i {
   position: relative;
   overflow-y: auto;
   overflow-x: hidden;
-  margin-bottom: 30px;
+  margin-bottom: 53px;
 }
 
 .presentationmode--text .list-guidesteps--web {
@@ -3353,7 +3353,9 @@ i {
 }
 
 .footerhidden .presentation__helperpointer {
-  bottom: 125%;
+  bottom: 195%;
+  opacity: 1;
+  visibility: visible;
 }
 
 .footerhidden .presentation__ctrlfooter {
@@ -3403,9 +3405,7 @@ i {
 }
 
 .footerhidden.pollstopped .presentation__helperpointer {
-  bottom: 195%;
-  opacity: 1;
-  visibility: visible;
+  bottom: 125%;
 }
 
 .presentation__logo {
@@ -3566,7 +3566,6 @@ i {
   bottom: 53px;
   width: 100%;
   transition: all 350ms cubic-bezier(0.77, 0, 0.175, 1);
-  display: none;
 }
 
 .presentationmode--embed .presentation__nav>.btn-prev,
@@ -3575,12 +3574,12 @@ i {
 }
 
 .pollstopped .alert-inactive {
-  display: block;
+  display: none;
 }
 
 .pollstopped .presentation__chart,
 .pollstopped .presentation__qa {
-  margin-bottom: 52px;
+  margin-bottom: 30px;
 }
 
 .introvisible .presentation__intro,
@@ -3593,6 +3592,10 @@ i {
 .introactive .presentation__ctrlfooter {
   opacity: 0;
   visibility: hidden;
+}
+
+.introvisible .presentation__ctrlfooter,
+.introactive .presentation__ctrlfooter {
   display: none;
 }
 
