@@ -2,7 +2,7 @@
 
 module.exports = {
   up: function (queryInterface, Sequelize) {
-    return Promise.all([
+    return [
       queryInterface.addColumn(
         'auth_user',
         'countryCode',
@@ -11,10 +11,10 @@ module.exports = {
           allowNull: true
         }
       )
-    ]);
+    ];
   },
   down: function (queryInterface, Sequelize) {
-    return Promise.all([
+    return [
       queryInterface.removeColumn(
         'auth_user',
         'countryCode',
@@ -23,6 +23,6 @@ module.exports = {
           allowNull: true
         }
       )
-    ]);
+    ];
   }
 };

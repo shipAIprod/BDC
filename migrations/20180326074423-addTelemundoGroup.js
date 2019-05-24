@@ -3,12 +3,10 @@
 module.exports = {
   up: function (queryInterface, Sequelize) {
 
-    return Promise.all([
-      queryInterface.bulkInsert('groups', [
+    return queryInterface.bulkInsert('groups', [
         {
           name: 'Telemundo'
         }
-      ])
     ]);
   },
 

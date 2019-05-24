@@ -2,10 +2,8 @@
 
 module.exports = {
   up: function (queryInterface, Sequelize) {
-    return Promise.all([
-      queryInterface.bulkInsert('user_groups', [
+    return queryInterface.bulkInsert('user_groups', [
         {groupId: 4, userId: 1},
-      ])
     ]);
   },
 

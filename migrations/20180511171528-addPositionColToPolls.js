@@ -2,8 +2,7 @@
 
 module.exports = {
   up: function (queryInterface, Sequelize) {
-    return Promise.all([
-      queryInterface.addColumn(
+    return queryInterface.addColumn(
         'polls',
         'position',
         {
@@ -11,8 +10,7 @@ module.exports = {
           allowNull: false,
           defaultValue: 1
         }
-      )
-    ]);
+    );
   },
   down: function (queryInterface, Sequelize) {}
 };
