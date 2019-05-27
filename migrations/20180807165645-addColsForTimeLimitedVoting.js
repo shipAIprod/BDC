@@ -2,7 +2,7 @@
 
 module.exports = {
   up: function (queryInterface, Sequelize) {
-    return [
+    return Promise.all([
       queryInterface.addColumn(
         'poll_settings',
         'generalLimitPeriod',
@@ -21,7 +21,7 @@ module.exports = {
           defaultValue: 'UTC'
         }
       ),
-    ];
+    ]);
   },
   down: function (queryInterface, Sequelize) {}
 };

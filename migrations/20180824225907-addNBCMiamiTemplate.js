@@ -2,7 +2,7 @@
 
 module.exports = {
   up: function (queryInterface, Sequelize) {
-    return [
+    return Promise.all([
       queryInterface.bulkInsert('templates', [
         {
           templateId: 48,
@@ -26,7 +26,7 @@ module.exports = {
       queryInterface.sequelize.query(`
         INSERT INTO user_templates (userId, templateId) Select 1, templateId from templates where templateId > 47
       `)
-    ];
+    ]);
   },
   down: function (queryInterface, Sequelize) {}
 };

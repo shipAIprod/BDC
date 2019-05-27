@@ -2,7 +2,7 @@
 
 module.exports = {
   up: function (queryInterface, Sequelize) {
-    return [
+    return Promise.all([
       queryInterface.sequelize.query(`
         UPDATE templates set title = 'NBCBALT1Instructions', name = 'NBC Bay Area LT 1 Instructions' WHERE templateId = 42
       `),
@@ -33,7 +33,7 @@ module.exports = {
       queryInterface.sequelize.query(`
         INSERT INTO user_templates (userId, templateId) Select 1, templateId from templates where templateId > 42
       `)
-    ];
+    ]);
   },
   down: function (queryInterface, Sequelize) {}
 };

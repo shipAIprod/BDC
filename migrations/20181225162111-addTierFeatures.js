@@ -4,7 +4,8 @@ const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
 
 module.exports = {
   up: function(queryInterface, Sequelize) {
-    return queryInterface.bulkInsert('plan_features', [{
+    return queryInterface.bulkInsert('plan_features', [
+      {
         featureId: 1,
         tierId: 1,
         isEnabled: true,

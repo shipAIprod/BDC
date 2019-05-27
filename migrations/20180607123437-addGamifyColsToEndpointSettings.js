@@ -2,7 +2,7 @@
 
 module.exports = {
   up: function (queryInterface, Sequelize) {
-    return [
+    return Promise.all([
       queryInterface.addColumn(
         'endpoint_settings',
         'loginTemplate',
@@ -53,7 +53,7 @@ module.exports = {
           defaultValue: false
         }
       ),
-    ];
+    ]);
   },
   down: function (queryInterface, Sequelize) {}
 };

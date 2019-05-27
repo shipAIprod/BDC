@@ -2,7 +2,7 @@
 
 module.exports = {
   up: function(queryInterface, Sequelize) {
-    return [
+    return Promise.all([
     queryInterface.sequelize.query(`
       DELETE FROM user_templates
       WHERE templateId = 21
@@ -15,7 +15,7 @@ module.exports = {
       DELETE FROM templates
       WHERE name = 'High 5 Game'
     `),
-    ];
+    ]);
   },
   down: function (queryInterface, Sequelize) {}
 };
