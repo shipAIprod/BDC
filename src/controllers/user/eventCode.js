@@ -18,7 +18,7 @@ const getUniqueEventCode = async () => {
       }
     }
   });
-  numDigits = 4;
+  let numDigits = 4;
   while(numUsers >= (8 * Math.pow(10, numDigits - 1))) {
     numDigits++;
   }
