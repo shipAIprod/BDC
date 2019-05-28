@@ -94,14 +94,14 @@ export const findUserByEmail = (email, callback) => {
   });
 };
 
-export const updateAccountName = (newAccountName, userId, callback) => {
+export const updateEventCode = (newEventCode, userId, callback) => {
   const pattern = /^[a-zA-Z0-9]*$/;
-  if (!pattern.test(newAccountName)) {
+  if (!pattern.test(newEventCode)) {
     return callback({ status: 400, text: 'Invalid account name' });
   }
   User.count({
       where: {
-        accountName: newAccountName,
+        eventCode: newEventCode,
       },
     })
     .then((userCount) => {
@@ -109,7 +109,7 @@ export const updateAccountName = (newAccountName, userId, callback) => {
         return callback({ status: 409, text: 'Account name already taken' });
       }
       User.update({
-          accountName: newAccountName,
+          eventCode: newEventCode,
         }, {
           where: {
             userId,

@@ -21,7 +21,7 @@ var PollSlideUI = (function($, UserS, PollS) {
 
   function setupUI() {
     $('.seq-slide-poll' + pollNumber + ' .phone-number').text(UserS.formattedPhoneNumber());
-    $('.seq-slide-poll' + pollNumber + ' .web-endpoint').text(UserS.accountName());
+    $('.seq-slide-poll' + pollNumber + ' .web-endpoint').text(UserS.eventCode());
     var options = PollS.options();
     for(var i = 0; i < options.length; ++i) {
       $('.seq-slide-poll' + pollNumber + ' .seq-poll-voting .option' + i).text('for ' + options[i]);

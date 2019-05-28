@@ -25,6 +25,7 @@ const getGeneralTemplateModel = function() {
     voteLink: '',
     feedbackLink: '',
     accountName: '',
+    eventCode: '',
     templateLinks: JSON.stringify({
       staticContent: process.env.STATIC_BASE_PATH,
       pollData: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/data`,

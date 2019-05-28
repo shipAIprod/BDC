@@ -19,6 +19,7 @@ function getGeneralFeedbackTemplateModel() {
         submission: '',
     },
     accountName: '',
+    eventCode: '',
     viewType: '',
     templateTitle: '',
     OATemplatePage: '',

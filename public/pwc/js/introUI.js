@@ -23,7 +23,7 @@ var IntroUI = (function($, UserS, PollS) {
 
   function setupUI() {
     $('.phone-number').text(UserS.formattedPhoneNumber());
-    $('.web-endpoint').text(UserS.accountName());
+    $('.web-endpoint').text(UserS.eventCode());
   }
 
   function setupListeners() {

@@ -121,7 +121,7 @@ const collectNewData = function() {
   return {
     userId: userId,
     newEmail: $('#change-email').val().trim().toLowerCase(),
-    newName: $('#acc-name').val().trim(),
+    newEventCode: $('#event-code').val().trim(),
     newLogo: $('#new-logo').val().trim(),
     newResponses: $('#responses').val().trim(),
     newCountryCode: $('#new-countryCode').val().trim(),
@@ -306,7 +306,7 @@ const fillUserData = function(userData) {
   var createdDate = new Date(userData.user.date_created).toUTCString();
   var expireDate = new Date(new Date(userData.user.user_setting.activatingDate).getTime() + 30 * 24 * 60 * 60 * 1000).toUTCString();
   $('.current-email').text(userData.user.email);
-  $('.current-name').text(userData.user.accountName);
+  $('.event-code').text(userData.user.eventCode);
   $('.current-country-code').text(userData.user.countryCode);
   $('.current-phone-number').text(userData.user.phoneNumber);
   $('.current-plan').text("ID: " + userData.user.plan.id + ", Price: $" + userData.user.plan.price + " (recurring: $" + userData.user.plan.recurringPrice + "), Name: [" + userData.user.plan.name + "][" + userData.user.plan.location + "][" + userData.user.plan.userStatus + "][" + userData.user.plan.length + "]");

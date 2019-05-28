@@ -4,6 +4,8 @@ import Plan from '../../models/plan';
 import User from '../../models/user';
 import UserSettings from '../../models/user_settings';
 import userSettings from '../../controllers/user/settings';
+import userEventCode from '../../controllers/user/eventCode';
+import utils from '../../helpers/utils';
 import UserTour from '../../models/user_tour';
 import endpointSetting from '../../models/endpoint_setting';
 import View from '../../models/view';
@@ -84,6 +86,16 @@ const updateLimitAndSendPlanChangedEmail = (user, plan, isRecurring = true) => {
       plan.responses = -plan.previousPlan.responses;
       plan.clearUsedResponses = true;
       resourceLimitController.updateLimit(plan, user.id);
+    }
+    if(plan.previousPlan.name === 'Web Only') {
+      try {
+        await userEventCode.assignNew({
+          webOnly: false,
+          userId: user.id
+        });
+      } catch(e) {
+        console.log('Failed userEventCode.assignNew', e);
+      }
     }
     sendPlanChangeEmail('User changed plan', user, plan);
   });
@@ -317,54 +329,35 @@ const updateUser = (req, res) => {
   }
 };
 
-// Will start to fail after creating 150,903 accounts
-const getRandomAccountName = () => {
-  let firstLetterPossibilities = 'abcdefghjkmnpqrstuvwxyz';
-  let name = firstLetterPossibilities.charAt(Math.floor(Math.random() * firstLetterPossibilities.length));
-  for(let i = 0; i < 4; ++i) {
-    name += Math.ceil(Math.random() * 9);
+const getUniqueAccountName = async (cb) => {
+  let accountName = '';
+  let user = {};
+  while(user) {
+    accountName = utils.uuidv4();
+    user = await User.findOne({
+      where: {
+        accountName
+      }
+    });
   }
-  return name;
+  return accountName;
 };
 
-const getUniqueAccountName = (cb) => {
-  const accountName = getRandomAccountName();
-  User.findOne({
-    where: {
-      accountName
-    }
-  })
-  .then((user) => {
-    if(user) {
-      getUniqueAccountName(cb);
-    } else {
-      cb(null, accountName);
-    }
-  })
-  .catch((err) => {
-    cb(err);
-  });
-};
-
-const giveInitialAccountName = (req, res, next) => {
-  getUniqueAccountName((err, accountName) => {
-    if(err) {
-      return res.status(500).end();
-    }
-    User.update({
+const giveInitialAccountName = async (req, res, next) => {
+  try {
+    let accountName = await getUniqueAccountName();
+    await User.update({
       accountName
     }, {
       where: {
         userId: req.body.userId
       }
-    })
-    .then(() => {
-      next();
-    })
-    .catch((err) => {
-      res.status(400).end();
     });
-  });
+    next();
+  } catch(e) {
+    console.log('Failed giveInitialAccountName', e);
+    res.status(500).end();
+  }
 };
 
 const insertUserSettings = (req, res, next) => {
