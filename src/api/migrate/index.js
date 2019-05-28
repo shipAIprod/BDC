@@ -7,7 +7,6 @@ import addRemovedPollsByHussain from '../../controllers/poll/DDB/addRemovedPolls
 import addWebPolls from '../../controllers/poll/DDB/addWebPolls';
 import analyticsOptionSourceNewStructure from '../../controllers/poll/DDB/analyticsOptionSourceNewStructure';
 import updateDDBPhoneNumbers from '../../controllers/user/DDB/updatePhoneNumbers';
-import eventCodes from '../../controllers/user/assignEventCodes';
 
 const router = express.Router();
 
@@ -18,6 +17,5 @@ router.get('/addRemovedPollsByHussain', addRemovedPollsByHussain);
 router.get('/addWebPolls', addWebPolls);
 router.get('/analyticsOptionSourceNewStructure', analyticsOptionSourceNewStructure);
 router.get('/updateDDBPhoneNumbers', updateDDBPhoneNumbers);
-router.get('/addEventCodesForActiveUsers', eventCodes.assign);
 
 module.exports = router;

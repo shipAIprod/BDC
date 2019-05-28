@@ -1,19 +1,29 @@
 import User from '../../models/user';
 
-const getRandomEventCode = (webOnly) => {
+const getRandomEventCode = (numDigits = 4) => {
   let name = '';
-  let numDigits = webOnly ? 5 : 4;
   for(let i = 0; i < numDigits; ++i) {
     name += Math.ceil(Math.random() * 9);
   }
   return name;
 };
 
-const getUniqueEventCode = async (webOnly = false) => {
+const getUniqueEventCode = async () => {
   let eventCode = '';
   let user = {};
+  const numUsers = await User.count({
+    where: {
+      planId: {
+        $ne: 8 // Web Only
+      }
+    }
+  });
+  numDigits = 4;
+  while(numUsers >= (8 * Math.pow(10, numDigits - 1))) {
+    numDigits++;
+  }
   while(user) {
-    eventCode = getRandomEventCode(webOnly);
+    eventCode = getRandomEventCode(numDigits);
     user = await User.findOne({
       where: {
         eventCode
@@ -23,8 +33,8 @@ const getUniqueEventCode = async (webOnly = false) => {
   return eventCode;
 };
 
-export const assignEventCode = async ({ webOnly, userId }) => {
-  let eventCode = await getUniqueEventCode(webOnly);
+export const assignEventCode = async ({ userId }) => {
+  let eventCode = await getUniqueEventCode();
   await User.update({
     eventCode
   }, {

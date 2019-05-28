@@ -133,7 +133,6 @@ export function create(req, res, next) {
 export const setEventCode = async (req, res, next) => {
   try {
     await userEventCode.assignNew({
-      webOnly: req.body.webOnly,
       userId: req.body.userId
     });
     next();

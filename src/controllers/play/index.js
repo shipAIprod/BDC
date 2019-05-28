@@ -120,7 +120,11 @@ export const routeByEventCode = async (req, res) => {
       },
       raw: true
     });
-    res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}`);
+    if(!accountName) {
+      res.status(400).end();
+    } else {
+      res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}`);
+    }
   } catch (e) {
     console.log('Failed routeByEventCode', e);
     res.status(500).end();

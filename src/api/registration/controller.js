@@ -90,7 +90,6 @@ const updateLimitAndSendPlanChangedEmail = (user, plan, isRecurring = true) => {
     if(plan.previousPlan.name === 'Web Only') {
       try {
         await userEventCode.assignNew({
-          webOnly: false,
           userId: user.id
         });
       } catch(e) {
