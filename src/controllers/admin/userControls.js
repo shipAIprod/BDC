@@ -435,19 +435,19 @@ export const removeFakeSubscription = async (userId) =>
     }
   });
 
-export const updateCTAString = (ctaString, userId, callback) => {
-  UserSettings.update({
-    ctaString
-  }, {
-    where: {
-      userId,
-    },
-  })
-  .then((userSettings) => {
+export const updateCTAString = async (ctaString, userId, callback) => {
+  try {
+    await UserSettings.update({
+      ctaString
+    }, {
+      where: {
+        userId,
+      },
+    });
     console.log('Updated account CTA String');
     callback(null);
-  }).catch((err) => {
+  } catch (e) {
     console.log('Error when changing CTA String', err);
     callback({ status: 500, text: 'Error when changing CTA String' });
-  });
+  }
 };
