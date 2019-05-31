@@ -323,6 +323,7 @@ const updateCTAString = async (req, res, next) => {
 
   try {
     await controller.updateCTAString(ctaString, userId);
+    next();
   } catch (err) {
     console.log('Error when changing CTA String', err);
     return res.status(500).json('Error when changing CTA String');
