@@ -321,12 +321,12 @@ const updateCTAString = async (req, res, next) => {
     return next();
   }
 
-  controller.updateCTAString(ctaString, userId, (error) => {
-    if (error) {
-      return errorResponse(res, error);
-    }
-    next();
-  });
+  try {
+    await controller.updateCTAString(ctaString, userId);
+  } catch (err) {
+    console.log('Error when changing CTA String', err);
+    return res.status(500).json('Error when changing CTA String');
+  }
 };
 
 export const notifyUsers = async (req, res) => {
