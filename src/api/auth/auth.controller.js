@@ -12,6 +12,7 @@ import userPhoneNumber from '../../controllers/user/phoneNumber';
 import tokenStore from '../../controllers/auth/tokenStore';
 
 const basePath = process.env.SERVER_ORIGIN;
+const oneHourInSeconds = 3600;
 
 export function login(req, res, next) {
 
@@ -56,19 +57,19 @@ export function logout(req, res) {
 
 export function refresh(req, res) {
   const userId = req.token && req.token.id;
-  const expiryTime = req.token.exp - Math.round(Date.now() / 1000);
-  const threeHours = 10800;
   if(!userId) {
     return res.status(400).end();
   }
-  if(expiryTime < threeHours) {
-    return res.json({
+  const elapsedTime = Math.round(Date.now() / 1000) - req.token.iat;
+  if(elapsedTime >= oneHourInSeconds) {
+    res.json({
       token: createJwtToken({
         id: userId
       })
     });
+  } else {
+    res.status(200).end();
   }
-  res.status(200).end();
 }
 
 const socialAuthResponse = ({ id, token, errorMessage }, cb) => {
