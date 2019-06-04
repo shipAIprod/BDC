@@ -123,6 +123,7 @@ function canVoteOnPoll(voteInfo, callback) {
     cache.incr(voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes');
     cache.expire(voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes', remainingVotingPeriod);
     cache.sadd(voteInfo.pollInfo.pollId + '|voters', voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes');
+    cache.expire(voteInfo.pollInfo.pollId + '|voters', remainingVotingPeriod);
     callback(true);
   });
 }

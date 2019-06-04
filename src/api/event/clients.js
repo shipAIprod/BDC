@@ -71,6 +71,7 @@ function broadcast(resourceType, resourceId, event, message) {
     ['string', 'number'].indexOf(typeof resourceId) === -1 ||
     typeof event !== 'string' ||
     typeof message === 'undefined') {
+    console.log('broadcast', resourceType, resourceId, event, message);
     throw new Error('Missing parameters');
   } else if (!supportedResourceTypes[resourceType] ||
     supportedResourceTypes[resourceType].indexOf(event) === -1) {
