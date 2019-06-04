@@ -249,50 +249,17 @@ function getGroupIds(groups) {
   return groupIds;
 }
 
-export function getUserWidgetBackgrounds(req, res) {
-  let backgrounds = [];
-  getUserBackgrounds(req.user.id, (userBackgrounds) => {
-    if(userBackgrounds && userBackgrounds.length) {
-      for(let i = 0; i < userBackgrounds.length; ++i) {
-        userBackgrounds[i] = userBackgrounds[i].dataValues;
-        backgrounds.push(userBackgrounds[i]);
-      }
-    }
-    getGroupBackgrounds(getGroupIds(req.user.groups), (groupBackgrounds) => {
-      if (groupBackgrounds && groupBackgrounds.length > 0) {
-        for(let i = 0; i < groupBackgrounds.length; ++i) {
-          groupBackgrounds[i] = groupBackgrounds[i].dataValues;
-          backgrounds.push(groupBackgrounds[i]);
-        }
-        res.json(backgrounds);
-      } else {
-        getPublicBackgrounds((publicBackgrounds) => {
-          if(publicBackgrounds && publicBackgrounds.length) {
-            for(let i = 0; i < publicBackgrounds.length; ++i) {
-              publicBackgrounds[i] = publicBackgrounds[i].dataValues;
-              backgrounds.push(publicBackgrounds[i]);
-            }
-          }
-          res.json(backgrounds);
-        });
-      }
-    });
-  });
-}
-
-function getPublicBackgrounds(cb) {
-  Asset.findAll({
+const getPublicBackgrounds = async (cb) =>
+  await Asset.findAll({
     where: {
       type: 'background',
       hidden: false,
     },
-  })
-  .then(cb)
-  .catch(err => cb([]));
-}
+    raw: true
+  });
 
-function getUserBackgrounds(userId, cb) {
-  Asset.findAll({
+const getUserBackgrounds = async (userId) =>
+  await Asset.findAll({
     where: {
       type: 'background',
     },
@@ -302,15 +269,10 @@ function getUserBackgrounds(userId, cb) {
         userId,
       },
     }],
-  })
-  .then(cb)
-  .catch(err => {
-    console.log('getting user backgrounds', err);
-    cb([]);
+    raw: true
   });
-}
 
-function getGroupBackgrounds(groupIds, cb) {
+const getGroupBackgrounds = async (groupIds, cb) =>
   Asset.findAll({
     where: {
       type: 'background',
@@ -323,10 +285,32 @@ function getGroupBackgrounds(groupIds, cb) {
         }
       }
     }],
-  })
-  .then(cb)
-  .catch(err => cb([]));
-}
+    raw: true
+  });
+
+export const getUserWidgetBackgrounds = async (req, res) => {
+  let backgrounds = [];
+
+  const appendBackgrounds = (newbackgrounds, owner) => {
+    newbackgrounds = newbackgrounds || [];
+    newbackgrounds.map((background) => {
+      background.owner = owner;
+      backgrounds.push(background);
+    });
+  };
+
+  try {
+    appendBackgrounds(await getUserBackgrounds(req.user.id), 'user');
+    const groupBackgrounds = await getGroupBackgrounds(getGroupIds(req.user.groups));
+    appendBackgrounds(groupBackgrounds, 'group');
+    if(!groupBackgrounds || !groupBackgrounds.length) {
+      appendBackgrounds(await getPublicBackgrounds(), 'public');
+    }
+  } catch(e) {
+    console.log('Failed getUserBackgrounds', e);
+  }
+  res.json(backgrounds);
+};
 
 export function isUserTemplate(userId, templateId, cb) {
   UserTemplate.findOne({
