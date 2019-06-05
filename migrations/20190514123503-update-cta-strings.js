@@ -14,7 +14,6 @@ const records = [
   { onAirTemplateTitle: 'NBCCTLT12Opts', ctaString: '<p>Vote now at <span>nbcctlive.com</span></p>'},
   { onAirTemplateTitle: 'NBCCTLT1Images', ctaString: '<p>Vote now at <span>nbcctlive.com</span></p>'},
   { onAirTemplateTitle: 'NBCCTLT2Images', ctaString: '<p>Vote now at <span>nbcctlive.com</span></p>'},
-  { onAirTemplateTitle: 'SportAwardResult', ctaString: '<p>Text your vote to: <span class="phone-number">(855) 615-3600</span></p>'},
 
 ];
 
