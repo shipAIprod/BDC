@@ -434,3 +434,13 @@ export const removeFakeSubscription = async (userId) =>
       stripeSubscriptionId: 'exm_test'
     }
   });
+
+
+export const updateCTAString = async (ctaString, userId) =>
+  await UserSettings.update({
+    ctaString
+  }, {
+    where: {
+      userId,
+    },
+  });

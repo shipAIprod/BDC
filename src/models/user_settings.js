@@ -39,6 +39,10 @@ let UserSettings = database.define('user_settings', {
     type: Sequelize.INTEGER,
     allowNull: false,
     defaultValue: 1
+  },
+  ctaString: {
+    type: Sequelize.STRING,
+    allowNull: true
   }
 });
 

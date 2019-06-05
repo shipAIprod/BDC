@@ -23,9 +23,14 @@ function updateVotes() {
   });
 }
 
+function setCTAString() {
+  $('#cta-string').html(ctaString);
+}
+
 function refreshPoll() {
   putPollContent();
   shouldGetResults && updateVotes();
+  setCTAString();
 }
 
 function putPollContent() {
