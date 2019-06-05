@@ -1,40 +1,20 @@
+import sequelize from 'sequelize';
 import User from '../../models/user';
+import PossibleEventCode from '../../models/possible_event_code';
 
-const getRandomEventCode = (numDigits = 4) => {
-  let name = '';
-  for(let i = 0; i < numDigits; ++i) {
-    name += Math.ceil(Math.random() * 9);
-  }
-  return name;
-};
-
-const getUniqueEventCode = async () => {
-  let eventCode = '';
-  let user = {};
-  const numUsers = await User.count({
+const getUniqueEventCode = async () =>
+  PossibleEventCode.findOne({
     where: {
-      planId: {
-        $ne: 8 // Web Only
+      code: {
+        $notIn: sequelize.literal('(SELECT CAST(eventCode AS UNSIGNED) AS numEventCode FROM auth_user WHERE eventCode IS NOT NULL HAVING numEventCode > 0 ORDER BY numEventCode)')
       }
-    }
+    },
+    order: [['code', 'ASC']],
+    raw: true
   });
-  let numDigits = 4;
-  while(+numUsers >= (8 * Math.pow(10, numDigits - 1))) {
-    numDigits++;
-  }
-  while(user) {
-    eventCode = getRandomEventCode(numDigits);
-    user = await User.findOne({
-      where: {
-        eventCode
-      }
-    });
-  }
-  return eventCode;
-};
 
 export const assignEventCode = async ({ userId }) => {
-  let eventCode = await getUniqueEventCode();
+  let eventCode = (await getUniqueEventCode()).code || null;
   await User.update({
     eventCode
   }, {
