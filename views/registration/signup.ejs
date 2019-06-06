@@ -144,16 +144,19 @@
       <!-- End Content Block -->
     </div>
   </main>
+  <div id="recaptcha-container"></div>
   <!-- End Content Block -->
   <script type="text/javascript">
     var basePath = '<%- basePath %>';
     var socialAuthLinks = JSON.parse('<%- socialAuthLinks %>');
     var urls = JSON.parse('<%- PPTLinks %>');
+    var recaptchaKey = '<%- recaptchaClientKey %>';
+    var grecaptchaClientId = null;
     var UiNotification = {
       new: function() {}
     };
   </script>
-  <script src="https://www.google.com/recaptcha/api.js?render=<%- recaptchaClientKey %>"></script>
+  <script src="https://www.google.com/recaptcha/api.js?render=explicit&onload=onRecaptchaLoadCb"></script>
   <script src="https://unpkg.com/core-js-bundle@3.0.0/minified.js"></script>
   <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.debug.js"></script>
   <script src="https://cdn.ravenjs.com/3.25.1/raven.min.js" crossorigin="anonymous"></script>
@@ -189,6 +192,14 @@
         });
       }
     });
+
+    function onRecaptchaLoadCb() {
+      grecaptchaClientId = grecaptcha.render('recaptcha-container', {
+        'sitekey': recaptchaKey,
+        'badge': 'bottomleft',
+        'size': 'invisible'
+      });
+    }
   </script>
 </body>
 

@@ -1,3 +1,4 @@
+import request from 'request-promise-native';
 import { parseNumber, getCountryCallingCode } from 'libphonenumber-js';
 import database from '../../lib/database.js';
 import Plan from '../../models/plan';
@@ -498,6 +499,34 @@ const updatePollTextReplies = async (userId) => {
   await processTextReplyUpdates(polls);
 };
 
+const reCaptchaVerify = async (req, res, next) => {
+  const {
+    extra: {
+      recaptchaToken
+    }
+  } = req.body;
+  try {
+    const reCaptchaRes = await request({
+      method: 'POST',
+      uri: 'https://www.google.com/recaptcha/api/siteverify',
+      form: {
+        secret: process.env.GRECAPTCHA_SECRET_KEY,
+        response: recaptchaToken
+      },
+      json: true
+    });
+    if(!reCaptchaRes.success ||
+       reCaptchaRes.action !== 'signup' ||
+       reCaptchaRes.score < 0.5) {
+      throw new Error('Possible BOT/FAKE request');
+    }
+    next();
+  } catch(e) {
+    console.log('Failed reCaptchaVerify', e);
+    res.status(400).end();
+  }
+};
+
 const processTextReplyUpdates = async (polls) => {
   const maxRequests = DDBThroughput[process.env.NODE_ENV];
   let numRequests = 0;
@@ -544,6 +573,7 @@ export default {
   unsubscribePlan,
   getPhoneNumbers,
   checkCoupon,
+  reCaptchaVerify,
   changePhoneNumber,
   insertUserSettings,
   insertEndpointSettings,

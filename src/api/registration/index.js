@@ -9,6 +9,7 @@ import resourceLimitController from '../../controllers/responseLimit/index';
 const router = express.Router();
 
 router.post('/createUser', [
+  controller.reCaptchaVerify,
   userController.create,
   controller.giveInitialAccountName,
   userController.setEventCode,
