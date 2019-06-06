@@ -501,17 +501,18 @@ const updatePollTextReplies = async (userId) => {
 
 const reCaptchaVerify = async (req, res, next) => {
   const {
-    extra: {
-      recaptchaToken
-    }
+    extra
   } = req.body;
   try {
+    if(!extra || !extra.recaptchaToken) {
+      throw new Error('Missing recaptchaToken');
+    }
     const reCaptchaRes = await request({
       method: 'POST',
       uri: 'https://www.google.com/recaptcha/api/siteverify',
       form: {
         secret: process.env.GRECAPTCHA_SECRET_KEY,
-        response: recaptchaToken
+        response: extra.recaptchaToken
       },
       json: true
     });
