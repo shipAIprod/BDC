@@ -15,6 +15,11 @@ const getUniqueEventCode = async () =>
 
 export const assignEventCode = async ({ userId }) => {
   let eventCode = (await getUniqueEventCode()).code || null;
+  if(!eventCode) {
+    // TODO: Send an email here to eng@excitem.tv
+    console.log('We have run out of event codes or DB cxn down');
+    return;
+  }
   await User.update({
     eventCode
   }, {
