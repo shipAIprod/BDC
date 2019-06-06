@@ -24,6 +24,11 @@ let User = database.define('auth_user', {
     unique: true,
     allowNull: true
   },
+  eventCode: {
+    type: Sequelize.STRING,
+    unique: true,
+    allowNull: true
+  },
   phoneNumber: {
     type: Sequelize.BIGINT,
     unique: true,

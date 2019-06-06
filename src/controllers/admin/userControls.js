@@ -94,39 +94,39 @@ export const findUserByEmail = (email, callback) => {
   });
 };
 
-export const updateAccountName = (newAccountName, userId, callback) => {
+export const updateEventCode = (newEventCode, userId, callback) => {
   const pattern = /^[a-zA-Z0-9]*$/;
-  if (!pattern.test(newAccountName)) {
-    return callback({ status: 400, text: 'Invalid account name' });
+  if (!pattern.test(newEventCode)) {
+    return callback({ status: 400, text: 'Invalid event code' });
   }
   User.count({
       where: {
-        accountName: newAccountName,
+        eventCode: newEventCode,
       },
     })
     .then((userCount) => {
       if (userCount) {
-        return callback({ status: 409, text: 'Account name already taken' });
+        return callback({ status: 409, text: 'Event code already taken' });
       }
       User.update({
-          accountName: newAccountName,
+          eventCode: newEventCode,
         }, {
           where: {
             userId,
           },
         })
         .then(() => {
-          console.log('Updated account name');
+          console.log('Updated event code');
           callback(null);
         })
         .catch((err) => {
-          console.log('Error updating account name', err);
-          callback({ status: 500, text: 'Error while updating account name' });
+          console.log('Error updating event code', err);
+          callback({ status: 500, text: 'Error while updating event code' });
         });
     })
     .catch((err) => {
-      console.log("Couldn't update account name", err);
-      callback({ status: 500, text: 'Error while updating account name' });
+      console.log("Couldn't update event code", err);
+      callback({ status: 500, text: 'Error while updating event code' });
     });
 };
 

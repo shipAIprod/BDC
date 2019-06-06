@@ -1,6 +1,7 @@
 import getPoll from '../poll/getPoll';
 import model from '../model/template';
 import customTemplates from '../../config/templates/custom';
+import User from '../../models/user';
 
 /**
   * Supported Routes:
@@ -108,6 +109,27 @@ export function getUserVoteLink(req, res) {
   }
   res.json({userVoteLink});
 }
+
+export const routeByEventCode = async (req, res) => {
+  try {
+    const { eventCode } = req.params;
+    const { accountName } = await User.findOne({
+      attributes: ['accountName'],
+      where: {
+        eventCode
+      },
+      raw: true
+    });
+    if(!accountName) {
+      res.status(400).end();
+    } else {
+      res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}`);
+    }
+  } catch (e) {
+    console.log('Failed routeByEventCode', e);
+    res.status(500).end();
+  }
+};
 
 function loadForgotPasswordTemplate (req, res) {
   if(!req.gamify.enabled) {

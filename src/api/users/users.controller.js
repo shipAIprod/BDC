@@ -19,6 +19,7 @@ import * as UserHelper from '../../helpers/user';
 import Customer from '../../controllers/payment/customer';
 import userPhoneNumber from '../../controllers/user/phoneNumber';
 import Tour from '../../controllers/model/tour';
+import userEventCode from '../../controllers/user/eventCode';
 import Stripe from 'stripe';
 import { BadRequestError, HttpError } from '../../lib/errors/http';
 import { createJwtToken } from '../../lib/security';
@@ -128,6 +129,18 @@ export function create(req, res, next) {
       }
     });
 }
+
+export const setEventCode = async (req, res, next) => {
+  try {
+    await userEventCode.assignNew({
+      userId: req.body.userId
+    });
+    next();
+  } catch(e) {
+    console.log('Failed setEventCode', e);
+    res.status(500).end();
+  }
+};
 
 export function getUserTour(req, res) {
   UserTour.findOne({

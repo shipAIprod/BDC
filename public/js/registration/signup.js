@@ -20,30 +20,13 @@ function initSignUpPage(officeReady) {
     }
     // Set identity early
     heap.identify($(event.target).find('[name=email]').val());
-    $.ajax({
-      url: basePath + 'api/v1/registration/createUser',
-      data: JSON.stringify({
-        name: $(event.target).find('[name=accountName]').val(),
-        email: $(event.target).find('[name=email]').val(),
-        password: $(event.target).find('[name=password]').val(),
-      }),
-      dataType: "json",
-      contentType: "application/json; charset=utf-8",
-      success: function(data) {
-        if (data && data.token) {
-          BrowserStorage.set('token', data.token);
-        }
-        onSignIn(data);
-      },
-      error: function(err) {
-        console.log('some error here', err);
-        var errorMessage;
-        if (err.status === 409) {
-          errorMessage = err.message;
-          addErrorMessage($formGroup, 'This email is taken');
-        }
-      },
-      type: 'POST'
+    grecaptcha.ready(function() {
+      grecaptcha.execute(grecaptchaClientId, {
+        action: 'signup'
+      })
+      .then(function(token) {
+        requestCreateUser($(event.target), token);
+      });
     });
   });
 
@@ -82,6 +65,37 @@ function initSignUpPage(officeReady) {
     } else {
       window.location.href = '/auth/login';
     }
+  });
+}
+
+function requestCreateUser($form, recaptchaToken) {
+  $.ajax({
+    url: basePath + 'api/v1/registration/createUser',
+    data: JSON.stringify({
+      name: $form.find('[name=accountName]').val(),
+      email: $form.find('[name=email]').val(),
+      password: $form.find('[name=password]').val(),
+      extra: {
+        recaptchaToken: recaptchaToken
+      }
+    }),
+    dataType: "json",
+    contentType: "application/json; charset=utf-8",
+    success: function(data) {
+      if (data && data.token) {
+        BrowserStorage.set('token', data.token);
+      }
+      onSignIn(data);
+    },
+    error: function(err) {
+      console.log('some error here', err);
+      var errorMessage;
+      if (err.status === 409) {
+        errorMessage = err.message;
+        addErrorMessage($formGroup, 'This email is taken');
+      }
+    },
+    type: 'POST'
   });
 }
 

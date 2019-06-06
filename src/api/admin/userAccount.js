@@ -45,15 +45,14 @@ export const getUserByEmail = (req, res) => {
   });
 };
 
-const updateAccountName = (req, res, next) => {
-  if (!req.body.newName) {
-    console.log("Skipping update account name");
+const updateEventCode = (req, res, next) => {
+  const { newEventCode, userId } = req.body;
+  if (!newEventCode) {
+    console.log("Skipping update event code");
     next();
     return;
   }
-  let newAccountName = req.body.newName;
-  let userId = req.body.userId;
-  controller.updateAccountName(newAccountName, userId, (error) => {
+  controller.updateEventCode(newEventCode, userId, (error) => {
     if (error) {
       return errorResponse(res, error);
     }
@@ -385,5 +384,5 @@ export const singleOperation = (req, res) => {
 };
 
 export const updateUserData = () => {
-  return [updateAccountName, updateUserLogo, removeTemplates, addTemplates, deleteStripeCustId, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updateTimeZone, updatePlan, updateCTAString, enableGamification, removeUserCardInfo, enableTextReply];
+  return [updateEventCode, updateUserLogo, removeTemplates, addTemplates, deleteStripeCustId, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updateTimeZone, updatePlan, updateCTAString, enableGamification, removeUserCardInfo, enableTextReply];
 };

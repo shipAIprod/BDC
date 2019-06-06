@@ -13,7 +13,8 @@ let renderSignUpTemplate = (req, res) => {
       google: `${basePath}api/v1/auth/google`,
       facebook: `${basePath}api/v1/auth/facebook`
     }),
-    PPTLinks: JSON.stringify(model.getPPT())
+    PPTLinks: JSON.stringify(model.getPPT()),
+    recaptchaClientKey: process.env.GRECAPTCHA_CLIENT_KEY
   }));
 };
 

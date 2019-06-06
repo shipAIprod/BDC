@@ -52,6 +52,8 @@ module.exports = {
       GOOGLE_CLIENT_ID: '136130520317-e1ikbnbntf0crn6qfv0knivlfj9u34c6.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'ohZp49V7oJW3W3mCJh8ivOTA',
       GOOGLE_CALLBACK_URL: 'https://lovely-chicken-10.localtunnel.me/api/v1/auth/google/callback',
+      GRECAPTCHA_CLIENT_KEY: '6LdGZKUUAAAAAHugZNmUmkjMh5HXtqVq0kfehkTs',
+      GRECAPTCHA_SECRET_KEY: '6LdGZKUUAAAAAMxMAi42I4X7HIMPHV3udTZWxFQs',
       RELEASE_DATE: now,
     },
     env_staging: {
