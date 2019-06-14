@@ -34,11 +34,11 @@ var PollUI = (function($, linkOptions, links, PollS, uiNotification, TokenM, req
 
   function setEnablePollButtonState(activeState) {
     if (activeState) {
-      $('.btn-startpoll').removeClass('alternatestate');
-      $('body').removeClass('pollstopped');
-    } else {
       $('.btn-startpoll').addClass('alternatestate');
       $('body').addClass('pollstopped');
+    } else {
+      $('.btn-startpoll').removeClass('alternatestate');
+      $('body').removeClass('pollstopped');
     }
   }
 
