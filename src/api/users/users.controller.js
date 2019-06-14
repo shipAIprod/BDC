@@ -438,7 +438,7 @@ export const getUserByPollId = (pollId, cb) =>
   });
 
 export const getBasicUserInfoByPollId = (pollId, cb, getUserId = false) => {
-  const attributes = ['accountName', 'phoneNumber', 'countryCode', 'logo'];
+  const attributes = ['accountName', 'eventCode', 'phoneNumber', 'countryCode', 'logo'];
   getUserId && attributes.push('userId');
   Poll.findOne({
     where: {
@@ -471,7 +471,7 @@ export const getBasicUserInfoByUserId = (userId, cb) => {
     where: {
       userId,
     },
-    attributes: ['accountName', 'phoneNumber', 'countryCode', 'logo'],
+    attributes: ['accountName', 'eventCode', 'phoneNumber', 'countryCode', 'logo'],
   })
   .then((user) => {
     if (user) {
