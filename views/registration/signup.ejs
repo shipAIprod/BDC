@@ -177,18 +177,20 @@
   <script>
     AddIn.init(function(officeReady) {
       initSignUpPage(officeReady);
-      if(officeReady) {
-        Authentication.init({
-          pageType: 'auth',
-          onLogin: onSignIn,
-          onLogout: AddIn.onLogout,
-          officeReady: officeReady
-        });
+      if (officeReady || googleSlidesReady()) {
         Intercom('onShow', function() {
           Intercom('hide');
         });
         Intercom('update', {
           "hide_default_launcher": true
+        });
+      }
+      if (officeReady) {
+        Authentication.init({
+          pageType: 'auth',
+          onLogin: onSignIn,
+          onLogout: AddIn.onLogout,
+          officeReady: officeReady
         });
       }
     });

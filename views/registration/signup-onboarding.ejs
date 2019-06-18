@@ -337,18 +337,20 @@
 
     AddIn.init(function(officeReady) {
       initOnboarding();
+      if (officeReady || googleSlidesReady()) {
+        Intercom('onShow', function() {
+          Intercom('hide');
+        });
+        Intercom('update', {
+          "hide_default_launcher": true
+        });
+      }
       if(officeReady) {
         Authentication.init({
           pageType: 'app',
           onLogin: onSignInPPT,
           onLogout: AddIn.onLogout,
           officeReady: officeReady
-        });
-        Intercom('onShow', function() {
-          Intercom('hide');
-        });
-        Intercom('update', {
-          "hide_default_launcher": true
         });
       }
     });
