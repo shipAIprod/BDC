@@ -118,3 +118,24 @@ input::-ms-clear, input::-ms-reveal {
 .templates {
   display: none;
 }
+
+
+.presentationmode--text-feedback .list-guidesteps--web {
+  display: none;
+}
+
+.presentationmode--text-feedback .list-guidesteps--text {
+  display: -webkit-inline-box;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+}
+
+.presentationmode--text-feedback .presentation .presentation__head .presentation__header--text {
+  display: block;
+}
+
+.presentationmode--text-feedback .presentation .presentation__head .presentation__header--all,
+.presentationmode--text-feedback .presentation .presentation__head .presentation__header--web {
+  display: none;
+}
+

@@ -45,15 +45,14 @@ export const getUserByEmail = (req, res) => {
   });
 };
 
-const updateAccountName = (req, res, next) => {
-  if (!req.body.newName) {
-    console.log("Skipping update account name");
+const updateEventCode = (req, res, next) => {
+  const { newEventCode, userId } = req.body;
+  if (!newEventCode) {
+    console.log("Skipping update event code");
     next();
     return;
   }
-  let newAccountName = req.body.newName;
-  let userId = req.body.userId;
-  controller.updateAccountName(newAccountName, userId, (error) => {
+  controller.updateEventCode(newEventCode, userId, (error) => {
     if (error) {
       return errorResponse(res, error);
     }
@@ -308,7 +307,27 @@ const clearSubscription = async (req, res) => {
   Subscription.cancelByUserId(userId, (err) => {
     res.status(err ? 500 : 200).end();
   });
-}
+};
+
+const updateCTAString = async (req, res, next) => {
+  const { ctaString, userId } = req.body;
+  if(isNaN(+userId)) {
+    return res.status(400).end();
+  }
+
+  if (!ctaString) {
+    console.log("Skipping updating CTA String");
+    return next();
+  }
+
+  try {
+    await controller.updateCTAString(ctaString, userId);
+    next();
+  } catch (err) {
+    console.log('Error when changing CTA String', err);
+    return res.status(500).json('Error when changing CTA String');
+  }
+};
 
 export const notifyUsers = async (req, res) => {
   let { recipients, url, message: text } = req.body;
@@ -334,7 +353,7 @@ export const notifyUsers = async (req, res) => {
     if(--numRecipients > 0) return;
     userIds = userIds.filter((value, index, self) =>
       self.indexOf(value) === index
-    )
+    );
     userIds.length && await insertNotification.new({
       text,
       url,
@@ -365,5 +384,5 @@ export const singleOperation = (req, res) => {
 };
 
 export const updateUserData = () => {
-  return [updateAccountName, updateUserLogo, removeTemplates, addTemplates, deleteStripeCustId, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updateTimeZone, updatePlan, enableGamification, removeUserCardInfo, enableTextReply];
+  return [updateEventCode, updateUserLogo, removeTemplates, addTemplates, deleteStripeCustId, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updateTimeZone, updatePlan, updateCTAString, enableGamification, removeUserCardInfo, enableTextReply];
 };

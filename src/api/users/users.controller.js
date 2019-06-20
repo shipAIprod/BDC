@@ -19,6 +19,7 @@ import * as UserHelper from '../../helpers/user';
 import Customer from '../../controllers/payment/customer';
 import userPhoneNumber from '../../controllers/user/phoneNumber';
 import Tour from '../../controllers/model/tour';
+import userEventCode from '../../controllers/user/eventCode';
 import Stripe from 'stripe';
 import { BadRequestError, HttpError } from '../../lib/errors/http';
 import { createJwtToken } from '../../lib/security';
@@ -128,6 +129,18 @@ export function create(req, res, next) {
       }
     });
 }
+
+export const setEventCode = async (req, res, next) => {
+  try {
+    await userEventCode.assignNew({
+      userId: req.body.userId
+    });
+    next();
+  } catch(e) {
+    console.log('Failed setEventCode', e);
+    res.status(500).end();
+  }
+};
 
 export function getUserTour(req, res) {
   UserTour.findOne({
@@ -249,50 +262,17 @@ function getGroupIds(groups) {
   return groupIds;
 }
 
-export function getUserWidgetBackgrounds(req, res) {
-  let backgrounds = [];
-  getUserBackgrounds(req.user.id, (userBackgrounds) => {
-    if(userBackgrounds && userBackgrounds.length) {
-      for(let i = 0; i < userBackgrounds.length; ++i) {
-        userBackgrounds[i] = userBackgrounds[i].dataValues;
-        backgrounds.push(userBackgrounds[i]);
-      }
-    }
-    getGroupBackgrounds(getGroupIds(req.user.groups), (groupBackgrounds) => {
-      if (groupBackgrounds && groupBackgrounds.length > 0) {
-        for(let i = 0; i < groupBackgrounds.length; ++i) {
-          groupBackgrounds[i] = groupBackgrounds[i].dataValues;
-          backgrounds.push(groupBackgrounds[i]);
-        }
-        res.json(backgrounds);
-      } else {
-        getPublicBackgrounds((publicBackgrounds) => {
-          if(publicBackgrounds && publicBackgrounds.length) {
-            for(let i = 0; i < publicBackgrounds.length; ++i) {
-              publicBackgrounds[i] = publicBackgrounds[i].dataValues;
-              backgrounds.push(publicBackgrounds[i]);
-            }
-          }
-          res.json(backgrounds);
-        });
-      }
-    });
-  });
-}
-
-function getPublicBackgrounds(cb) {
-  Asset.findAll({
+const getPublicBackgrounds = async (cb) =>
+  await Asset.findAll({
     where: {
       type: 'background',
       hidden: false,
     },
-  })
-  .then(cb)
-  .catch(err => cb([]));
-}
+    raw: true
+  });
 
-function getUserBackgrounds(userId, cb) {
-  Asset.findAll({
+const getUserBackgrounds = async (userId) =>
+  await Asset.findAll({
     where: {
       type: 'background',
     },
@@ -302,15 +282,10 @@ function getUserBackgrounds(userId, cb) {
         userId,
       },
     }],
-  })
-  .then(cb)
-  .catch(err => {
-    console.log('getting user backgrounds', err);
-    cb([]);
+    raw: true
   });
-}
 
-function getGroupBackgrounds(groupIds, cb) {
+const getGroupBackgrounds = async (groupIds, cb) =>
   Asset.findAll({
     where: {
       type: 'background',
@@ -323,10 +298,32 @@ function getGroupBackgrounds(groupIds, cb) {
         }
       }
     }],
-  })
-  .then(cb)
-  .catch(err => cb([]));
-}
+    raw: true
+  });
+
+export const getUserWidgetBackgrounds = async (req, res) => {
+  let backgrounds = [];
+
+  const appendBackgrounds = (newbackgrounds, owner) => {
+    newbackgrounds = newbackgrounds || [];
+    newbackgrounds.map((background) => {
+      background.owner = owner;
+      backgrounds.push(background);
+    });
+  };
+
+  try {
+    appendBackgrounds(await getUserBackgrounds(req.user.id), 'user');
+    const groupBackgrounds = await getGroupBackgrounds(getGroupIds(req.user.groups));
+    appendBackgrounds(groupBackgrounds, 'group');
+    if(!groupBackgrounds || !groupBackgrounds.length) {
+      appendBackgrounds(await getPublicBackgrounds(), 'public');
+    }
+  } catch(e) {
+    console.log('Failed getUserBackgrounds', e);
+  }
+  res.json(backgrounds);
+};
 
 export function isUserTemplate(userId, templateId, cb) {
   UserTemplate.findOne({
@@ -425,7 +422,7 @@ export const getUserByPollId = (pollId, cb) =>
   });
 
 export const getBasicUserInfoByPollId = (pollId, cb, getUserId = false) => {
-  const attributes = ['accountName', 'phoneNumber', 'countryCode', 'logo'];
+  const attributes = ['accountName', 'eventCode', 'phoneNumber', 'countryCode', 'logo'];
   getUserId && attributes.push('userId');
   Poll.findOne({
     where: {
@@ -458,7 +455,7 @@ export const getBasicUserInfoByUserId = (userId, cb) => {
     where: {
       userId,
     },
-    attributes: ['accountName', 'phoneNumber', 'countryCode', 'logo'],
+    attributes: ['accountName', 'eventCode', 'phoneNumber', 'countryCode', 'logo'],
   })
   .then((user) => {
     if (user) {

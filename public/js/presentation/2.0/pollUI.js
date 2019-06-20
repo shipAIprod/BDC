@@ -33,7 +33,7 @@ var PollUI = (function($, linkOptions, links, PollS, uiNotification, TokenM, req
   }
 
   function setEnablePollButtonState(activeState) {
-    if(activeState) {
+    if (activeState) {
       $('.btn-startpoll').addClass('alternatestate');
       $('body').addClass('pollstopped');
     } else {

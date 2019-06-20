@@ -63,10 +63,15 @@ function refreshPoll() {
   }
   putPollContent();
   getResults && updateVotes();
+  setCTAString();
 }
 
 function init() {
   $('.poll-options .poll-item').remove();
+}
+
+function setCTAString() {
+  $('#cta-string').html(ctaString);
 }
 
 function putPollContent() {

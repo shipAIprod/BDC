@@ -66,7 +66,7 @@ var UserUI = (function($, UserS, PollS, uiNotification) {
 
   function updateUI() {
     $('.phone-number').text(UserS.formattedPhoneNumber());
-    $('.web-endpoint').text(UserS.accountName().toUpperCase());
+    $('.web-endpoint').text(UserS.eventCode().toUpperCase());
     $('.presentation__votetitle').quickfit({
       max: 18
     });
@@ -80,17 +80,30 @@ var UserUI = (function($, UserS, PollS, uiNotification) {
 
   function onPollUpdate() {
     var mediumsEnabled = PollS.mediumState();
-    $('.presentationmode').removeClass('presentationmode--dual presentationmode--web presentationmode--text');
+    $('.presentationmode').removeClass('presentationmode--dual presentationmode--web presentationmode--text presentationmode--dual-feedback presentationmode--text-feedback');
     $('.presentation__intro').removeClass('inactive-intro');
-    if(mediumsEnabled.sms && mediumsEnabled.web) {
-      $('.presentationmode').addClass('presentationmode--dual');
-      $('.presentation__intro:not(.presentation__intro--dual)').addClass('inactive-intro');
-    } else if(mediumsEnabled.web) {
-      $('.presentationmode').addClass('presentationmode--web');
-      $('.presentation__intro:not(.presentation__intro--web)').addClass('inactive-intro');
-    } else if(mediumsEnabled.sms) {
-      $('.presentationmode').addClass('presentationmode--text');
-      $('.presentation__intro:not(.presentation__intro--sms)').addClass('inactive-intro');
+    if(PollS.type() === 'poll') {
+      if(mediumsEnabled.sms && mediumsEnabled.web) {
+        $('.presentationmode').addClass('presentationmode--dual');
+        $('.presentation__intro:not(.presentation__intro--dual)').addClass('inactive-intro');
+      } else if(mediumsEnabled.web) {
+        $('.presentationmode').addClass('presentationmode--web');
+        $('.presentation__intro:not(.presentation__intro--web)').addClass('inactive-intro');
+      } else if(mediumsEnabled.sms) {
+        $('.presentationmode').addClass('presentationmode--text');
+        $('.presentation__intro:not(.presentation__intro--sms)').addClass('inactive-intro');
+      }
+    } else {
+      if(mediumsEnabled.sms && mediumsEnabled.web) {
+        $('.presentationmode').addClass('presentationmode--dual-feedback');
+        $('.presentation__intro:not(.presentation__intro--dual-feedback)').addClass('inactive-intro');
+      } else if(mediumsEnabled.web) {
+        $('.presentationmode').addClass('presentationmode--web');
+        $('.presentation__intro:not(.presentation__intro--web)').addClass('inactive-intro');
+      } else if(mediumsEnabled.sms) {
+        $('.presentationmode').addClass('presentationmode--text-feedback');
+        $('.presentation__intro:not(.presentation__intro--sms-feedback)').addClass('inactive-intro');
+      }
     }
     $('.presentation__vote').css({
       visibility: 'visible'

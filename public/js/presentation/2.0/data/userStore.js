@@ -4,6 +4,7 @@ var UserStore = (function($, links, request, assetsBase, storage) {
   var phoneNumber = '';
   var formattedPhoneNumber = '';
   var accountName = '';
+  var eventCode = '';
   var ready;
   var sizeLimit = 5;
   var uploadInProgress = false;
@@ -20,6 +21,7 @@ var UserStore = (function($, links, request, assetsBase, storage) {
         phoneNumber = data.phoneNumber;
         formattedPhoneNumber = data.formattedPhoneNumber;
         accountName = data.accountName;
+        eventCode = data.eventCode;
         logo = data.logo || '';
         storage.set('logo', logo);
       }
@@ -29,6 +31,10 @@ var UserStore = (function($, links, request, assetsBase, storage) {
 
   function getAccountName() {
     return accountName;
+  }
+
+  function getEventCode() {
+    return eventCode;
   }
 
   function getPhoneNumber() {
@@ -90,6 +96,7 @@ var UserStore = (function($, links, request, assetsBase, storage) {
 
   return {
     init: initialize,
+    eventCode: getEventCode,
     accountName: getAccountName,
     phoneNumber: getPhoneNumber,
     formattedPhoneNumber: getFormattedPhoneNumber,

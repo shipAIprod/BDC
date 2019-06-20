@@ -12,7 +12,7 @@ module.exports = {
         `)
       );
     }
-    return queries;
+    return Promise.all(queries);
   },
   down: function (queryInterface, Sequelize) {}
 };
