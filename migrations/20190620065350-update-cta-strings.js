@@ -20,13 +20,10 @@ const records = [
 module.exports = {
   up: function(queryInterface, Sequelize) {
     const promises = records.map((r) => queryInterface.sequelize.query(`
-    UPDATE user_settings
-    SET ctaString=:ctaString
-    WHERE userId IN (
-      SELECT userId FROM user_templates AS ut
-      JOIN templates AS t
-      WHERE ut.templateId=t.templateId AND t.title =:onAirTemplateTitle
-    );
+    UPDATE user_settings 
+    INNER JOIN user_templates ON user_templates.userId = user_settings.userId 
+    INNER JOIN templates ON user_templates.templateId=templates.templateId AND templates.title =:onAirTemplateTitle
+    SET ctaString=:ctaString;
     `, {
       replacements: r
     }));
