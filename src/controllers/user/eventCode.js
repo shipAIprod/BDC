@@ -6,7 +6,7 @@ const getUniqueEventCode = async () =>
   PossibleEventCode.findOne({
     where: {
       code: {
-        $notIn: sequelize.literal('(SELECT CAST(eventCode AS UNSIGNED) AS numEventCode FROM auth_user WHERE eventCode IS NOT NULL HAVING numEventCode > 0 ORDER BY numEventCode)')
+        $notIn: sequelize.literal("(SELECT eventCode FROM auth_user WHERE eventCode REGEXP '^[0-9]+$' ORDER BY eventCode)")
       }
     },
     order: [['code', 'ASC']],
