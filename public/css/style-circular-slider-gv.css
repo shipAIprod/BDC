@@ -1075,7 +1075,7 @@ a:focus, button:focus {
     content: "\e903";
 }
 .icon-arrow:before {
-    content: "\e904";
+    content: "\e901";
 }
 .icon-ccard:before {
     content: "\e905";
