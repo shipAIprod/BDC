@@ -21,10 +21,10 @@ module.exports = {
         },
       ]),
       queryInterface.sequelize.query(`
-        UPDATE templates AS A JOIN assets as B ON A.name = B.label SET assetId = B.id WHERE A.templateId > 59
+        UPDATE templates AS A JOIN assets as B ON A.name = B.label SET assetId = B.id WHERE A.templateId > 58
       `),
       queryInterface.sequelize.query(`
-        INSERT INTO user_templates (userId, templateId) Select 1, templateId from templates where templateId > 59
+        INSERT INTO user_templates (userId, templateId) Select 1, templateId from templates where templateId > 58
       `)
     ]);
   },
