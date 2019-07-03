@@ -172,7 +172,7 @@ var Poll = (function() {
     return activePollLink.length > 0;
   }
 
-  function vote(optionId, cb) {
+  function vote(params, cb) {
     var haveCallback = typeof cb === 'function';
     var numRequests = 2;
     var data;
@@ -183,9 +183,10 @@ var Poll = (function() {
     }
     var voteObj = {
       pollId: requestId,
-      id: optionId,
+      id: params.optionId,
       userCookie: UserToken.get(requestId),
-      accountName: accountName
+      accountName: accountName,
+      count: params.count || 1
     };
     $.ajax({
       url: voteLink,
