@@ -194,8 +194,7 @@
       if (googleSlidesReady() || officeReady) {
         $('.back-to-ppt-addin').show();
         $('.btn-showfullscreen').hide();
-      }
-      if (officeReady) {
+
         Authentication.init({
           pageType: 'app',
           onLogin: AddIn.onLogin,

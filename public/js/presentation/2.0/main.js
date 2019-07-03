@@ -140,7 +140,7 @@ var Controller = (function($, options, initPollId, links, storage, ofi, UserS, P
 
       if (googleSlidesReady()) {
         window.parent && window.parent.postMessage(
-          JSON.stringify({'enable': false, href: location.href}),
+          JSON.stringify({'enable': false, href: location.href, token: localStorage.getItem('token')}),
           'https://docs.google.com'
         );
       }

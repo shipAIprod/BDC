@@ -41,14 +41,12 @@
         AddinUI.init();
         Poll.init();
         PageHandler.init();
-        if (officeReady) {
           Authentication.init({
             pageType: 'app',
             onLogin: AddIn.onLogin,
             onLogout: AddIn.onLogout,
             officeReady: officeReady
           });
-        }
       });
     </script>
   </body>

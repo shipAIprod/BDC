@@ -104,14 +104,12 @@
   AddIn.init(function(officeReady) {
     console.log('officeReady', officeReady);
     AddinUI.init();
-    if (officeReady) {
       Authentication.init({
         pageType: 'auth',
         onLogin: AddIn.onLogin,
         onLogout: AddIn.onLogout,
         officeReady: officeReady
       });
-    }
   });
 
   </script>
