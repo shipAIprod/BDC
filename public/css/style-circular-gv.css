@@ -64,7 +64,7 @@ a:focus, button:focus {
   padding-right: 35px;
 }
 
-.btn-primary, 
+.btn-primary,
 .btn-primary:focus {
   background-color: #7455A1;
 }
@@ -144,27 +144,27 @@ a:focus, button:focus {
   margin-right: 5px;
   position: relative;
   top: 1px;
-  -webkit-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940); 
-  -moz-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940); 
-  -o-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940); 
-  transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940); 
+  -webkit-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940);
+  -moz-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940);
+  -o-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940);
+  transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940);
 }
 .btn-text.withlasticon [class^="icon-"] {
   margin-left: 4px;
   margin-right: 5px;
   position: relative;
   top: 1px;
-  -webkit-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940); 
-  -moz-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940); 
-  -o-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940); 
-  transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940); 
+  -webkit-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940);
+  -moz-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940);
+  -o-transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940);
+  transition: all 300ms cubic-bezier(0.250, 0.460, 0.450, 0.940);
 }
 
 .btn.withlasticon:hover .icon-arrow,
 .btn.withlasticon:hover .icon-arrow-alt {
   margin-left: 15px;
   margin-right: 0;
-} 
+}
 .btn-text.withlasticon:hover .icon-arrow {
   margin-left: 9px;
   margin-right: 0;
@@ -273,16 +273,14 @@ a:focus, button:focus {
 /* Poll */
 
 .poll {
-  position: fixed;
-  left: 0;
-  top: 0;
   width: 100%;
   height: 100%;
+  min-height: 560px;
 }
 .poll .bg {
   background-repeat: no-repeat;
   background-size: cover;
-  position: absolute;
+  position: fixed;
   left: 0;
   top: 0;
   width: 140%;
@@ -320,7 +318,7 @@ a:focus, button:focus {
   z-index: 5;
   opacity: 0;
   transform: translate3d(0, -50px, 0);
-  -webkit-transition: all 500ms cubic-bezier(0.165, 0.840, 0.440, 1.000); 
+  -webkit-transition: all 500ms cubic-bezier(0.165, 0.840, 0.440, 1.000);
   transition: all 500ms cubic-bezier(0.165, 0.840, 0.440, 1.000);
 }
 .header p {
@@ -344,7 +342,7 @@ a:focus, button:focus {
   text-align: center;
   padding: 0 20px;
   padding-top: 50px;
-  -webkit-transition: all 450ms cubic-bezier(0.175, 0.885, 0.320, 1.275) 150ms; 
+  -webkit-transition: all 450ms cubic-bezier(0.175, 0.885, 0.320, 1.275) 150ms;
   transition: all 450ms cubic-bezier(0.175, 0.885, 0.320, 1.275) 150ms;
   transform: translateY(-5vw) scale(1.1);
   opacity: 0;
@@ -486,19 +484,19 @@ a:focus, button:focus {
   text-align: right;
 }
 .votes .item1:hover {
-  
+
 }
 .votes .item1:active {
-  
+
 }
 .votes .item2 {
   text-align: left;
 }
 .votes .item2:hover {
-  
+
 }
 .votes .item2:active {
-  
+
 }
 
 
@@ -523,7 +521,7 @@ a:focus, button:focus {
   border-radius: 50%;
   position: relative;
   z-index: 10;
-  -webkit-transition: all 250ms cubic-bezier(0.215, 0.610, 0.355, 1.000);  
+  -webkit-transition: all 250ms cubic-bezier(0.215, 0.610, 0.355, 1.000);
   transition: all 250ms cubic-bezier(0.215, 0.610, 0.355, 1.000);
 }
 
@@ -543,7 +541,7 @@ a:focus, button:focus {
   padding-top: 1.5em;
   text-align: center;
   position: relative;
-  -webkit-transition: all 500ms cubic-bezier(0.165, 0.840, 0.440, 1.000); 
+  -webkit-transition: all 500ms cubic-bezier(0.165, 0.840, 0.440, 1.000);
   transition: all 500ms cubic-bezier(0.165, 0.840, 0.440, 1.000);
   opacity: 0;
   transform: translateY(20vw);
@@ -717,11 +715,8 @@ a:focus, button:focus {
 .main-content {
   -webkit-transition: all 500ms cubic-bezier(0.860, 0.000, 0.070, 1.000) 200ms;
   transition: all 500ms cubic-bezier(0.860, 0.000, 0.070, 1.000) 200ms;
-  position: absolute;
-  left: 0;
-  top: 0;
   width: 100%;
-  bottom: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
 }
@@ -1146,7 +1141,7 @@ a:focus, button:focus {
 }
 .icon-youtube:before {
     content: "\e926";
-} 
+}
 
 
 
@@ -1161,7 +1156,7 @@ a:focus, button:focus {
     left: auto;
     top: auto;
   }
-  
+
   .vote-box-delimited:before {
     display: none;
   }
@@ -1203,21 +1198,27 @@ a:focus, button:focus {
     display: block;
     padding-bottom: 25px;
   }
-  
-  
+
+
 }
 
 
 
-@media screen and (max-width: 600px) and (orientation: landscape)
+@media only screen and (max-width: 1000px) and (orientation: landscape)
 {
-  
-
+  .poll {
+    min-height: inherit;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .main-content {
+    position: relative;
+  }
 }
 
 
 @media only screen and (max-width: 360px) {
- 
+
   .thankyou-inner .picto {
     width: 100px;
   }
@@ -1226,22 +1227,22 @@ a:focus, button:focus {
 
 /* -- Landscape mode media query -- */
 @media only screen and (orientation: landscape) {
-  
+
 }
 
 /* -- Portrait mode media query -- */
 @media only screen and (orientation: portrait) {
 
-  
+
 }
 
 @media screen and (min-width: 400px) and  (orientation: portrait) {
-  
+
 }
 
 
 @media screen and (min-width: 700px) {
-  
+
   body {
     overflow: hidden;
   }
@@ -1322,8 +1323,8 @@ a:focus, button:focus {
   .footer-logo-corner img {
     width: 90px;
   }
-  
-  
+
+
   .btn-nextpoll {
     display: inline-block;
     position: absolute;
@@ -1341,7 +1342,7 @@ a:focus, button:focus {
     visibility: visible;
     opacity: 1;
   }
-  
+
   .bars .result-item--correct:after {
     top: -7%;
     width: 50px;
@@ -1352,7 +1353,7 @@ a:focus, button:focus {
 
 
 @media screen and (max-width: 320px) {
-  
+
   .bars p {
     font-size: 1em;
   }
@@ -1362,6 +1363,6 @@ a:focus, button:focus {
   .barbg {
     height: 220px;
   }
-  
-  
+
+
 }
