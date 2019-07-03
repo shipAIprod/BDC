@@ -2,8 +2,8 @@
   <script type="text/javascript">
   var gamification = (function($) {
     'use strict';
-    var links = <%- JSON.stringify(gamificationLinks) %>,
-      settings = <%- JSON.stringify(gamify) %>,
+    var links = JSON.parse('<%- gamificationLinks %>'),
+      settings = JSON.parse('<%- gamify %>'),
       dynamicLink = '<%- dynamicLink %>',
       accountName = '<%- accountName %>';
 
