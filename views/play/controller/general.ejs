@@ -1,5 +1,6 @@
 var initAnim = false,
     twoOptions = $('body').hasClass('two-options'),
+    isSlider = $('body').hasClass('two-opt-slider'),
     hasOptionDivider = $('.voting-options .option-divider').length > 0,
     showUserVote = $('body').hasClass('user-vote'),
     basicStoryLink = $('body').hasClass('basic-story-link'),
@@ -10,13 +11,19 @@ var initAnim = false,
     lastOptionCollectsFeedback = $('body').hasClass('last-option-collect-feedback'),
     hasMultiOption = $('body').hasClass('multi-option'),
     templateReady = false,
-    singleVote = debounce(function(optionId) {
-      Poll.vote(optionId, function(data) {
-        data && onVoteCustom(data);
-        if(!hasMultiOption && View.next(optionId) === 'nextLink') {
-          window.location.href = Poll.getNextLink(optionId);
-        }
-      });
+    submitVotes = debounce(function(votes, cb) {
+      var numVotes = votes.length;
+      var cb = cb || function() {};
+      var onVote = function() {
+        if(--numVotes > 0) return;
+        cb();
+      }
+      for(var i = 0; i < votes.length; ++i) {
+        Poll.vote({
+          optionId: votes[i].optionId,
+          count: votes[i].count || 1
+        }, onVote);
+      }
     }, 500, true);
 
 $(document).ready(function() {
@@ -33,7 +40,7 @@ $(document).ready(function() {
 //-- Show Form and Results --//
 $('.voting-options').on('click', 'a:not(.btn-more)', function(e) {
   e.preventDefault();
-  if($(this).hasClass('disabled')) return;
+  if(isSlider || $(this).hasClass('disabled')) return;
   $(this).addClass('active');
   if(hasMultiOption) {
     $(this).toggleClass('selected');
@@ -43,13 +50,32 @@ $('.voting-options').on('click', 'a:not(.btn-more)', function(e) {
   }
 
   var optionId = $(this).closest('.poll-item').attr('data-option');
-  singleVote(optionId);
-  switch(View.next()) {
-    case 'results':
-      return switchToResults(optionId);
-    case 'thankyou':
-      return thankYouForVoting();
-  }
+  submitVotes([{
+    optionId: optionId
+  }], function(data) {
+    data && onVoteCustom(data);
+    if(!hasMultiOption && View.next(optionId) === 'nextLink') {
+      window.location.href = Poll.getNextLink(optionId);
+    }
+  });
+  afterVoting(optionId);
+});
+
+$('.btn-slider-vote').on('click', function(e) {
+  e.preventDefault();
+  if(!isSlider) return;
+  var sliderValue = Math.round($('.vote-slider').attr('value') / 10);
+  var optionVotes = [];
+  (sliderValue > 0) && optionVotes.push({
+    optionId: $('.vote2').attr('data-option'),
+    count: sliderValue
+  });
+  (sliderValue < 10) && optionVotes.push({
+    optionId: $('.vote1').attr('data-option'),
+    count: 10 - sliderValue
+  });
+  submitVotes(optionVotes);
+  afterVoting();
 });
 
 $('.voting-options').on('click', '.feedback-option', function(e) {
@@ -76,7 +102,9 @@ $('.submit-inputs').on('click', function(e) {
         inputSubmitted();
       }
     } else {
-      Poll.vote($parent.attr('data-option'), inputSubmitted);
+      Poll.vote({
+        optionId: $parent.attr('data-option')
+      }, inputSubmitted);
     }
   });
 
@@ -229,6 +257,15 @@ function showView() {
     $('body').removeClass('show-results');
   }
   View.setActive();
+}
+
+function afterVoting(optionId) {
+  switch(View.next()) {
+    case 'results':
+      return switchToResults(optionId);
+    case 'thankyou':
+      return thankYouForVoting();
+  }
 }
 
 function switchToResults(optionId) {

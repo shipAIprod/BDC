@@ -1,0 +1,204 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head', {GTMContainerId: 'GTM-TJCRW6Q'}); %>
+  <link rel="stylesheet" href="static/css/nouislider.min.css">
+  <link rel="stylesheet" href="static/css/style-circular-slider-gv.css">
+  <style type="text/css">
+    .item1, .item2 {
+      cursor: default;
+    }
+
+    @media screen and (min-width: 700px) {
+      .btn-slider-vote {
+        display: inline-block;
+        position: absolute;
+        bottom: 20px;
+        left: auto;
+        right: 20px;
+        padding: 20px 50px;
+        transform: scale(1);
+        visibility: visible;
+        opacity: 1;
+      }
+      .show-results .btn-slider-vote {
+        transform: scale(.2);
+        opacity: 0;
+        visibility: hidden;
+        transition: transform 350ms cubic-bezier(0.175, 0.885, 0.320, 1.275) 2300ms, opacity 200ms linear 2300ms;
+      }
+    }
+
+    .btn-slider-vote {
+      display: block;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      transform: translateY(0);
+      opacity: 1;
+      z-index: 35;
+    }
+
+    .show-results .btn-slider-vote {
+      transform: translateY(100%);
+      transition-delay: 2300ms;
+      opacity: 0;
+    }
+  </style>
+</head>
+
+<body class="two-options two-opt-slider <%- embedClass %>">
+  <div class="preloader">
+    <div class="circle">
+      <canvas class="line" width="560" height="560"></canvas>
+      <div class="head">
+        <p class="show">POLL</p>
+        <h2></h2>
+        <div class="loadmsg">
+          <p class="percent"><span>0</span>%</p>
+          <p class="loading">LOADING</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <a href="#" class="btn btn-back btn-backtostart"><i class="icon-arrow"></i>BACK</a>
+  <section class="poll">
+    <!-- Bg image -->
+    <div class="bg" style="background-image: url(static/img/slider-bg.jpg)"></div>
+    <%- include('play/components/fuse-header') %>
+    <!-- Main Content -->
+    <section class="main-content">
+      <!-- Question -->
+      <div class="question">
+        <p class="question-head"></p>
+      </div>
+      <!-- Votes -->
+      <div class="content">
+        <!-- Voting Box -->
+        <div class="vote-box">
+          <div class="votes voting-options">
+          </div>
+          <div class="vote-slider">
+            <div id="touchslide"></div>
+          </div>
+        </div>
+        <!-- End Voting Box -->
+      </div>
+      <!-- End Content -->
+      <div class="footer" data-iframe-height="1">
+        <div class="footer-logo">
+          <img src="static/img/logo-gv-white.svg" alt="Grass Valley - A Belden Brand">
+        </div>
+        <div class="footer-logo-corner">
+        </div>
+        <div class="footer-powered">
+          <p>Powered by</p>
+          <img src="static/img/logo-excitem-white.png" alt="ExciteM" />
+        </div>
+      </div>
+    </section>
+    <!-- End Main Content -->
+    <!-- Chart Overlay -->
+    <div class="overlay results-section">
+      <div class="body">
+        <div class="chart-results">
+          <div class="bars result-options">
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- End Chart Overlay -->
+    <div class="templates">
+      <div class="vote poll-item custom-fuse">
+        <a href="#" class="">
+          <div class="circle">
+            <div class="circle-inner poll-item-img">
+              <img src="" alt=""/>
+              <img class="circle-reflection" src="static/img/lightreflection-circle.png" alt="Light Reflection"/>
+            </div>
+            <div class="circle-outter">
+              <img src="static/img/shadow-circle-blank.png" alt="Shadow"/>
+            </div>
+          </div>
+          <div class="vote-name">
+            <p></p>
+          </div>
+        </a>
+      </div>
+      <div class="result-item">
+        <div class="barbg">
+          <div class="bar" style="height: 0%" data-perc="">
+            <p class="perc"><span class="value">0</span>%</p>
+          </div>
+        </div>
+        <div class="circle result-item-img">
+          <img src="" alt="" />
+        </div>
+        <p class="name"></p>
+      </div>
+    </div>
+  </section>
+  <a href="#" class="btn btn-primary btn-slider-vote withlasticon"><i class="icon-arrow"></i>SUBMIT</a>
+
+  <script src="static/js/lib/nouislider.min.js"></script>
+  <%- include('play/common'); %>
+  <script type="text/javascript">
+    var SliderController = (function ($, Slider, Poll) {
+      'use strict';
+      var slider = $('#touchslide')[0];
+
+      function init() {
+        Slider.create(slider, {
+          start: [50],
+          connect: false,
+          behaviour: 'tap',
+          range: {
+            'min': 0,
+            'max': 100
+          }
+        });
+
+        slider.noUiSlider.on('update', onSliderUpdate);
+
+        $('.noUi-handle').on('click touchstart', function () {
+          $(this).addClass('noanim');
+        });
+
+        $('body').on('showPoll', reset);
+      }
+
+      function reset() {
+        slider.noUiSlider.set(50);
+      }
+
+      function onSliderUpdate() {
+        var slideValue = Math.floor(slider.noUiSlider.get());
+        var difference = (50 - slideValue);
+        var scaleUp = 1 + (difference / 500);
+        var scaleDn = 2 - scaleUp;
+
+        $('.vote1 .circle').attr('style', 'transform:scale(' + scaleUp + ')');
+        $('.vote2 .circle').attr('style', 'transform:scale(' + scaleDn + ')');
+
+        if (slideValue >= 95) {
+          $('.vote2').addClass('selected');
+        } else {
+          $('.vote2').removeClass('selected');
+        }
+        if (slideValue <= 5) {
+          $('.vote1').addClass('selected');
+        } else {
+          $('.vote1').removeClass('selected');
+        }
+        $('.vote-slider').attr('value', slideValue);
+      }
+
+      init();
+
+    })(jQuery, noUiSlider, Poll);
+  </script>
+</body>
+
+</html>

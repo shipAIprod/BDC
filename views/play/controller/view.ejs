@@ -58,6 +58,7 @@ var View = (function() {
 
   function hideResults() {
     showingResults = false;
+    $('body').trigger('showPoll');
   }
 
   function getActionAfterVoting(selectedOptionId) {
