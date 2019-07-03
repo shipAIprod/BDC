@@ -17,6 +17,7 @@ export function validateStaticOAInputs(req, res, next) {
     }
     req.templateTitle = title;
     req.pollId = req.query.pollId;
+    req.accountName = req.user.accountName;
     next();
   });
 }
@@ -61,6 +62,8 @@ export function loadOnAirTemplate(req, res, next) {
   } else {
     req.viewModel.activePollLink = `${pollLinkBase}details/${req.pollId}`;
   }
+
+  req.viewModel.gamificationLinks = model.getGamificationLinks(req.accountName);
   req.viewModel.templateTitle = req.templateTitle;
   controller.setPollData(req, (err) => {
     if(err) {
