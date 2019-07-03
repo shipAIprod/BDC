@@ -70,7 +70,9 @@ function thankUser() {
 }
 
 function vote(optionId) {
-  Poll.vote(optionId, function() {
+  Poll.vote({
+    optionId: optionId
+  }, function() {
     setTimeout(function() {
       if (View.next(optionId) === 'nextLink') {
         window.location.href = Poll.getNextLink(optionId);
