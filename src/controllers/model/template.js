@@ -35,6 +35,7 @@ const getGeneralTemplateModel = function() {
     }),
     gamificationLinks: {},
     viewType: '',
+    ctaString: '',
     initPollId: null,
     demoMode: false,
     templateTitle: '',

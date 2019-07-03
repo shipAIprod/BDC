@@ -1,109 +1,111 @@
-var Leaderboard = (function() {
-  var initAnim = false;
-  if (!gamification.getLink('rankings')) return;
+<script type="text/javascript">
+  var Leaderboard = (function() {
+    var initAnim = false;
+    if (!gamification.getLink('rankings')) return;
 
-  $('body').addClass('start');
-  refreshRankings(function() {
-    animateRows(refreshView);
-  });
+    $('body').addClass('start');
+    refreshRankings(function() {
+      animateRows(refreshView);
+    });
 
-  routeToActivePoll();
-  setInterval(function() {
     routeToActivePoll();
-  }, 1500);
+    setInterval(function() {
+      routeToActivePoll();
+    }, 1500);
 
-  function animateRows(cb) {
-    if(initAnim) return;
-    var $options = $('.rankings .user-rank');
-    $options.each(function(index) {
-      var currentItem = $(this);
-      setTimeout(function() {
-        currentItem.addClass('active');
-        if(index + 1 === $options.length) {
-          initAnim = true;
-          cb();
-        }
-      }, 400 * index);
-    });
-  }
-
-  function refreshRankings(cb) {
-    var $rankings = $('.rankings');
-    gamification.getRankings(function(err, data) {
-      if(err || data.errorMessage) return;
-
-      if(!data || !data.length) {
-        if (!$rankings.find('.user-rank').length) {
-          putRank({
-            voterId: 0,
-            name: 'Stay tuned for rankings!',
-            points: '',
-            rank: ''
-          }, $rankings);
-        }
-        typeof cb === 'function' && cb();
-      } else {
-        var numUsers = data.length,
-            $container = $('<div/>');
-        for (var i = 0; i < numUsers; ++i) {
-          putRank(data[i], $container, i + 1);
-        }
-        gamification.getVoterInfo(function(err, data) {
-          var $userRow = $('<div/>'),
-              userRowContent = '';
-          if (!err && isNaN(parseInt(data.rank))) {
-            putRank(data, $userRow);
-            userRowContent = $userRow.html();
+    function animateRows(cb) {
+      if(initAnim) return;
+      var $options = $('.rankings .user-rank');
+      $options.each(function(index) {
+        var currentItem = $(this);
+        setTimeout(function() {
+          currentItem.addClass('active');
+          if(index + 1 === $options.length) {
+            initAnim = true;
+            cb();
           }
-          $rankings.html($container.html() + userRowContent);
+        }, 400 * index);
+      });
+    }
+
+    function refreshRankings(cb) {
+      var $rankings = $('.rankings');
+      gamification.getRankings(function(err, data) {
+        if(err || data.errorMessage) return;
+
+        if(!data || !data.length) {
+          if (!$rankings.find('.user-rank').length) {
+            putRank({
+              voterId: 0,
+              name: 'Stay tuned for rankings!',
+              points: '',
+              rank: ''
+            }, $rankings);
+          }
           typeof cb === 'function' && cb();
-        });
-      }
-    });
-  }
-
-  function putRank(voter, $container, index) {
-    index = index || 0;
-    var $row = $('.templates .user-rank').clone();
-
-    initAnim && $row.addClass('active');
-    $row.attr('data-id', voter.voterId);
-    $row.find('.bar-name .bar-animated-text').text(voter.name);
-    $row.find('.bar-score .bar-animated-text').text(voter.points);
-
-    if (!index) {
-      $row.addClass('bar-highlight');
-      if (voter.voterId !== 0) {
-        $row.find('img').attr('src', 'static/img/bar-bg-alt-highlight.png');
-      }
-      if (voter.rank.length > 3) {
-        $row.find('.bar-position').css({'padding-right': 0});
-      }
-      $row.find('.bar-position p').text(voter.rank);
-    } else {
-      // TODO: Get user's rank
-      $row.find('.bar-position p').text(index);
+        } else {
+          var numUsers = data.length,
+              $container = $('<div/>');
+          for (var i = 0; i < numUsers; ++i) {
+            putRank(data[i], $container, i + 1);
+          }
+          gamification.getVoterInfo(function(err, data) {
+            var $userRow = $('<div/>'),
+                userRowContent = '';
+            if (!err && isNaN(parseInt(data.rank))) {
+              putRank(data, $userRow);
+              userRowContent = $userRow.html();
+            }
+            $rankings.html($container.html() + userRowContent);
+            typeof cb === 'function' && cb();
+          });
+        }
+      });
     }
 
-    if (voter.voterId === 0) {
-      $row.find('.bar-position').remove();
-      $row.find('.bar-score').remove();
+    function putRank(voter, $container, index) {
+      index = index || 0;
+      var $row = $('.templates .user-rank').clone();
+
+      initAnim && $row.addClass('active');
+      $row.attr('data-id', voter.voterId);
+      $row.find('.bar-name .bar-animated-text').text(voter.name);
+      $row.find('.bar-score .bar-animated-text').text(voter.points);
+
+      if (!index) {
+        $row.addClass('bar-highlight');
+        if (voter.voterId !== 0) {
+          $row.find('img').attr('src', 'static/img/bar-bg-alt-highlight.png');
+        }
+        if (voter.rank.length > 3) {
+          $row.find('.bar-position').css({'padding-right': 0});
+        }
+        $row.find('.bar-position p').text(voter.rank);
+      } else {
+        // TODO: Get user's rank
+        $row.find('.bar-position p').text(index);
+      }
+
+      if (voter.voterId === 0) {
+        $row.find('.bar-position').remove();
+        $row.find('.bar-score').remove();
+      }
+
+      $container.append($row);
     }
 
-    $container.append($row);
-  }
+    function refreshView() {
+      pollers.push(setInterval(function() {
+        refreshRankings();
+      }, 2500));
+    }
 
-  function refreshView() {
-    pollers.push(setInterval(function() {
-      refreshRankings();
-    }, 2500));
-  }
+    function routeToActivePoll() {
+      Poll.activePollChanged(function(err, hasChanged) {
+        if(err || !hasChanged) return;
+        window.location.href = Poll.getActiveLink();
+      });
+    }
 
-  function routeToActivePoll() {
-    Poll.activePollChanged(function(err, hasChanged) {
-      if(err || !hasChanged) return;
-      window.location.href = Poll.getActiveLink();
-    });
-  }
-
-})();
+  })();
+</script>
