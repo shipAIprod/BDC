@@ -377,6 +377,13 @@ export const getLatestUserPoll = (req, res, next) => {
 };
 
 export const setGetPresentationLink = (req, res, next) => {
+  if (!(req.poll && req.poll.id)) {
+    if (req.body.pollId) {
+      req.poll = {id: req.body.pollId};
+    } else {
+      return res.status(400).end();
+    }
+  }
   upsertPresentationPageLink({
     id: req.poll.id,
     canStartStopPolls: true,
