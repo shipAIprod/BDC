@@ -60,7 +60,7 @@ var AddIn = (function($, Office, storage, UiNotification, urls, request) {
       if (response['command']) {
         if (response['command'] === 'generateGetEmbedLink') {
           request.post({
-            url: `${urls.presentationLink}`,
+            url: urls.presentationLink,
             data: JSON.stringify({
               id: parseInt(response['pollId']),
             }),
@@ -68,7 +68,7 @@ var AddIn = (function($, Office, storage, UiNotification, urls, request) {
           }, function(err, linkData) {
             if (!err && linkData) {
               window.parent && window.parent.postMessage(
-                JSON.stringify({'embedLink': `https://pollqa.excitem.com${linkData.link}`}),
+                JSON.stringify({'embedLink': `${urls.serverOrigin}${linkData.link}`}),
                 'https://docs.google.com'
               );
             }

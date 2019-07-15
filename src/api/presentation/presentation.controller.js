@@ -120,6 +120,7 @@ const getPresentationPageModel = (initPollId, options = {}) => {
       editPoll: `${process.env.SERVER_ORIGIN}/poll/edit/`,
       resetPoll: `${viewModel.basePath}api/v1/poll/reset`,
       createPoll: `${process.env.SERVER_ORIGIN}/poll/create`,
+      serverOrigin: process.env.SERVER_ORIGIN,
     }),
     template: 'presentation/2.0/index',
     login: 'presentation/2.0/login',
