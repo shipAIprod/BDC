@@ -60,16 +60,15 @@ var AddIn = (function($, Office, storage, UiNotification, urls, request) {
       if (response['command']) {
         if (response['command'] === 'generateGetEmbedLink') {
           request.post({
-            url: `${urls.presentation}/link`,
-            data: {
-              id: response['pollId'],
-            },
+            url: `${urls.presentationLink}`,
+            data: JSON.stringify({
+              id: parseInt(response['pollId']),
+            }),
             contentType: 'application/json',
-          }, function(err, data) {
-            if (!err && data) {
-              var linkData = JSON.parse(data);
+          }, function(err, linkData) {
+            if (!err && linkData) {
               window.parent && window.parent.postMessage(
-                JSON.stringify({'embedLink': `${process.env.API_ROOT}presentation/poll?eId=${linkData.hash}`}),
+                JSON.stringify({'embedLink': `https://pollqa.excitem.com${linkData.link}`}),
                 'https://docs.google.com'
               );
             }

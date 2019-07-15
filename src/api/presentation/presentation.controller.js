@@ -377,9 +377,11 @@ export const getLatestUserPoll = (req, res, next) => {
 };
 
 export const setGetPresentationLink = (req, res, next) => {
+  let expirationDays = 1;
   if (!(req.poll && req.poll.id)) {
-    if (req.body.pollId) {
-      req.poll = {id: req.body.pollId};
+    if (req.body.id) {
+      req.poll = {id: parseInt(req.body.id)};
+      expirationDays = 9999;
     } else {
       return res.status(400).end();
     }
@@ -388,7 +390,7 @@ export const setGetPresentationLink = (req, res, next) => {
     id: req.poll.id,
     canStartStopPolls: true,
     restrictToCurrentPoll: false,
-    expirationDays: 1,
+    expirationDays,
     link: hashGen.sha256().update(`${req.poll.id}${new Date().getTime()}`).digest('hex')
   }, (err) => {
     if(err) {
