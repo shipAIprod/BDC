@@ -52,13 +52,13 @@ var AddIn = (function($, Office, storage, UiNotification, urls, request) {
 
   function listenForPostMessages() {
     var ORIGIN = 'https://docs.google.com';
-    function listener(event) {
+    var listener = function (event) {
       if (event.origin !== ORIGIN) {
         return;
       }
-      var response = JSON.parse(event.data);
-      if (response['command']) {
-        if (response['command'] === 'generateGetEmbedLink') {
+      try {
+        var response = JSON.parse(event.data);
+        if (response['command'] && response['command'] === 'generateGetEmbedLink') {
           request.post({
             url: urls.presentationLink,
             data: JSON.stringify({
@@ -74,8 +74,10 @@ var AddIn = (function($, Office, storage, UiNotification, urls, request) {
             }
           });
         }
+      } catch (error) {
+        console.log('error', error);
       }
-    }
+    };
 
     addEventListener("message", listener, false);
   }
