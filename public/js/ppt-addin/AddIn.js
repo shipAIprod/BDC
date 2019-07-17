@@ -68,7 +68,7 @@ var AddIn = (function($, Office, storage, UiNotification, urls, request) {
           }, function(err, linkData) {
             if (!err && linkData) {
               window.parent && window.parent.postMessage(
-                JSON.stringify({'embedLink': `${urls.serverOrigin}${linkData.link}`}),
+                JSON.stringify({'embedLink': urls.serverOrigin + linkData.link}),
                 'https://docs.google.com'
               );
             }

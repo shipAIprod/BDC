@@ -377,21 +377,26 @@ export const getLatestUserPoll = (req, res, next) => {
   });
 };
 
-export const setGetPresentationLink = (req, res, next) => {
-  let expirationDays = 1;
-  if (!(req.poll && req.poll.id)) {
-    if (req.body.id) {
-      req.poll = {id: parseInt(req.body.id)};
-      expirationDays = 9999;
-    } else {
-      return res.status(400).end();
-    }
+export const checkAndSetPoll = async (req, res, next) => {
+  if (req.poll && req.poll.id) {
+    next();
+  } else if (req.body.id) {
+    getPoll.getPollByPollId(req.body.id, (err, pollData) => {
+      if (err || !pollData) {
+        return res.status(400).end();
+      }
+      req.poll = pollData;
+      next();
+    }, false);
   }
+};
+
+export const setGetPresentationLink = (req, res, next) => {
   upsertPresentationPageLink({
     id: req.poll.id,
     canStartStopPolls: true,
     restrictToCurrentPoll: false,
-    expirationDays,
+    expirationDays: 99999,
     link: hashGen.sha256().update(`${req.poll.id}${new Date().getTime()}`).digest('hex')
   }, (err) => {
     if(err) {
