@@ -33,7 +33,9 @@ const getGeneralTemplateModel = function() {
       submitFeedback: `${process.env.AWS_API_GW_CTRL_API_URL}/api/logWebFeedback`,
       submitVote: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
       pollResults: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/vote/percentages`,
-      playBase: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/`
+      playBase: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/`,
+      nextPoll: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}presentation/poll/next`,
+      previousPoll: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}presentation/poll/prev`
     }),
     gamificationLinks: {},
     viewType: '',
