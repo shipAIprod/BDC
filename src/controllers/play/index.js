@@ -113,6 +113,7 @@ export function getUserVoteLink(req, res) {
 export const routeByEventCode = async (req, res) => {
   try {
     const { eventCode } = req.params;
+    const { eId } = req.query;
     const { accountName } = await User.findOne({
       attributes: ['accountName'],
       where: {
@@ -123,7 +124,7 @@ export const routeByEventCode = async (req, res) => {
     if(!accountName) {
       res.status(400).end();
     } else {
-      res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}`);
+      res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}${eId ? `?eId=${eId}` : '' }`);
     }
   } catch (e) {
     console.log('Failed routeByEventCode', e);
