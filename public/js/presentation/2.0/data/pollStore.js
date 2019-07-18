@@ -439,7 +439,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   }
 
   function vote(params, cb) {
-    if(params.optionIndex) {
+    if(!isNaN(params.optionIndex)) {
       params.optionId = getOptionId(params.optionIndex);
     }
     request.post({
