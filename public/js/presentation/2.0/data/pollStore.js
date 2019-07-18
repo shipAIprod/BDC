@@ -438,6 +438,24 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     });
   }
 
+  function vote(params, cb) {
+    if(params.optionIndex) {
+      params.optionId = getOptionId(params.optionIndex);
+    }
+    request.post({
+      url: links.submitVote,
+      data: {
+        pollId: pollId,
+        id: params.optionId,
+        userCookie: UserT.get(pollId),
+        accountName: accountName,
+        count: params.count || 1
+      }
+    }, function(err, data) {
+      cb(err);
+    });
+  }
+
   function resetPoll(cb) {
     request.put({
       url: links.resetPoll,
@@ -619,6 +637,22 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     return props;
   }
 
+  function getOptionId(index) {
+    var optionId = null;
+    if (!isNaN(index) && pollInfo && pollInfo.poll_questions &&
+      pollInfo.poll_questions[0] &&
+      pollInfo.poll_questions[0].poll_options) {
+      var options = pollInfo.poll_questions[0].poll_options;
+      for (var i = 0; i < options.length; ++i) {
+        if (index === i) {
+          optionId = options[i].id;
+          break;
+        }
+      }
+    }
+    return optionId;
+  }
+
   function getPlayLink() {
     var append = accountName ? accountName + '/' : '';
     return links.playBase + append;
@@ -717,6 +751,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     nextLink: getNextLink,
     addSettingsStore: addSettingsStore,
     submitFeedback: submitFeedback,
+    vote: vote,
     background: getBackgroundURL,
     feedback: getFeedbackForView,
     feedbackDiff: feedbackDelta,
