@@ -34,6 +34,12 @@ var Controller = (function($, initPollId, PollS, pollSlideUI) {
     PollS.init([initPollId], {
       switchOnNewPoll: false
     });
+    PollS.register([
+      {
+        name: 'newActive',
+        callback: setupSelectedPoll
+      }
+    ]);
     pollSlideUI.init();
     initYoutubeIframeAPI();
   }
@@ -170,7 +176,7 @@ var Controller = (function($, initPollId, PollS, pollSlideUI) {
 
   function loadPollData() {
     if(currentPoll === newPoll) {
-      return setupSelectedPoll();
+      return;
     }
     loadingPollData = true;
     var loadFxn = 'loadNext';
@@ -187,9 +193,7 @@ var Controller = (function($, initPollId, PollS, pollSlideUI) {
       } else {
         currentPoll++;
       }
-      if(currentPoll === newPoll) {
-        setupSelectedPoll();
-      } else {
+      if(currentPoll !== newPoll) {
         loadPollData();
       }
     });
