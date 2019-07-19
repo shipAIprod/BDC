@@ -218,46 +218,49 @@ const getActivationLink = (req, res, next) => {
   });
 };
 
-const reset = (req, res) => {
-  const pollId = req.body.pollId;
-  const logStream = 'poll-resets';
-  if (!pollId) {
-    return res.status(400).json({ error: 'missing parameter: poll id is required'});
-  }
-  getPoll.getPollByPollIdAndUserId(pollId, req.user.id, (poll) => {
-    VotePercentages.getResults(poll.id, (data) => {
-      data.reason = 'Results snapshot before poll reset';
-      logger.put({
-        message: JSON.stringify(data),
-        category: logStream
-      }, (err) => {
-        err && console.log(`Failed logger ${logStream}`, err);
-      });
-      insertAnalytics(poll, 'all', (err) => {
-        if (err) {
-          return res.status(400).json({error: 'poll results were not reset'});
-        }
-
-        resetPollVoters(pollId, (err) => {
-          console.log('resetPollVoters', err);
-          res.send({poll});
-        });
-      });
+const resetPoll = (poll, cb = () => {}) =>
+  VotePercentages.getResults(poll.id, (data) => {
+    data.reason = 'Results snapshot before poll reset';
+    logger.put({
+      message: JSON.stringify(data),
+      category: 'poll-resets'
+    }, (err) => err);
+    insertAnalytics(poll, 'all', (err) => {
+      if (err) {
+        return cb(err);
+      }
+      resetPollVoters(poll.id, (err) => err);
+      cb(null);
     });
-  }, () => res.status(400).json({ error: 'poll results were not reset'}));
+  });
+
+const reset = (req, res) => {
+  const { pollId } = req.body;
+  if (!pollId) {
+    return res.status(400).end();
+  }
+  getPoll.getPollByPollIdAndUserId(pollId, req.user.id, (poll) =>
+    resetPoll(poll, (err) =>
+      err ? res.status(400).end()
+      : res.send({ poll })
+    ),
+    () => res.status(400).end()
+  );
 };
 
+// TODO: Move this off the API servers
 const resetAll = async (req, res) => {
-  res.status(200).end();
-  // TODO: Find efficient way to do this
-  //const polls = await getPoll.getAllPollsByUserId(userId);
-  //polls.map(async (poll) => {
-  //});
-  // Get polls by userId
-  // For each poll
-  // Get results
-  // Log
-  // Reset
+  try {
+    res.status(200).end();
+    const polls = await getPoll.getAllPollsByUserId(req.user.id);
+    const wait = (t) => new Promise((y, n) => setTimeout(() => y(), t));
+    for(const poll of polls) {
+      await wait(300); // This is so our CloudWatch logging is not throttled
+      resetPoll(poll);
+    }
+  } catch(e) {
+    console.log('Failed to get user polls', e);
+  }
 };
 
 const isScheduledPollAuthTokenValid = (req, res, next) => {
