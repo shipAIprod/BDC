@@ -108,51 +108,54 @@ var Controller = (function($, initPollId, PollS, pollSlideUI) {
 
     $('.btn-prev').on('click', function(e) {
       e.preventDefault();
+      if(loadingPollData) return;
       slideSequence.prev();
     });
 
     $('.btn-next').on('click', function(e) {
       e.preventDefault();
+      if(loadingPollData) return;
       onNextSlideRequest();
     });
 
     $('.btn-poll1').on('click', function(e) {
       e.preventDefault();
-
+      if(loadingPollData) return;
       slideSequence.goTo(slideOfInterest1, 1);
     });
 
     $('.btn-poll2').on('click', function(e) {
       e.preventDefault();
-
+      if(loadingPollData) return;
       slideSequence.goTo(slideOfInterest2, 1);
     });
 
     $('.btn-poll3').on('click', function(e) {
       e.preventDefault();
-
+      if(loadingPollData) return;
       slideSequence.goTo(slideOfInterest3, 1);
     });
 
     $('.btn-poll4').on('click', function(e) {
       e.preventDefault();
-
+      if(loadingPollData) return;
       slideSequence.goTo(slideOfInterest4, 1);
     });
 
     $('.btn-poll5').on('click', function(e) {
       e.preventDefault();
-
+      if(loadingPollData) return;
       slideSequence.goTo(slideOfInterest5, 1);
     });
 
     $('.btn-home').on('click', function(e) {
       e.preventDefault();
-
+      if(loadingPollData) return;
       slideSequence.goTo(1, 1);
     });
 
     $('[data-slide]').on('click', function(e) {
+      if(loadingPollData) return;
       slideSequence.goTo(+$(this).attr('data-slide'), 1);
     });
 
@@ -271,7 +274,7 @@ var Controller = (function($, initPollId, PollS, pollSlideUI) {
 
     $('.btn-intro').addClass('d-none');
     if (currentSlide.hasClass('seq-slide-poll')) {
-      $('.btn-intro').removeClass('d-none');
+      //$('.btn-intro').removeClass('d-none');
       slideType = 'poll';
       setupPollSlide();
     } else if (currentSlide.hasClass('seq-slide-video')) {
