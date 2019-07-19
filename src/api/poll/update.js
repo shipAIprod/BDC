@@ -88,7 +88,7 @@ const remove = (req, res) => {
         userId
       }, (err) => {
         if(err) {
-          return res.status(400).json({ error: 'data was not removed from DDB'});
+          return res.status(400).json({ error: 'Failed to remove'});
         }
         update.pollPositionsOnPollDeletion(pollId, req.user.id, (err) => {
           if(err) {
@@ -125,7 +125,7 @@ const activate = (req, res, next) => {
         return res.status(400).json({ error: "This poll is SMS Enabled, and you have a Web Only account. Please upgrade to re-activate this poll."});
       }
       callback(true);
-    }, () => res.status(400).json({ error: 'data was not removed from DDB'}));
+    }, () => res.status(400).json({ error: 'Failed to activate'}));
   };
   const doActivate = (stoppedPollId) => {
     update.updateByKeyValues(pollId, userId, ['isActive'], [true],
@@ -158,7 +158,7 @@ const activate = (req, res, next) => {
               userId
             }, (err) => {
               if(err) {
-                return res.status(400).json({ error: 'data was not removed from DDB'});
+                return res.status(400).json({ error: 'Failed to activate'});
               }
               doActivate(poll.id);
             });
@@ -197,7 +197,7 @@ const activateWeb = (req, res) => {
     });
     res.send();
   }).catch(err => {
-    return res.status(400).json({error: 'couldn\'t activate web voting'});
+    return res.status(400).json({error: 'Failed to activate web voting'});
   });
 };
 
@@ -235,16 +235,29 @@ const reset = (req, res) => {
       });
       insertAnalytics(poll, 'all', (err) => {
         if (err) {
-          return res.status(400).json({error: 'data is not reseted'});
+          return res.status(400).json({error: 'poll results were not reset'});
         }
 
-        resetPollVoters(pollId, (err)  => {
+        resetPollVoters(pollId, (err) => {
           console.log('resetPollVoters', err);
           res.send({poll});
         });
       });
     });
-  }, () => res.status(400).json({ error: 'data was not removed from DDB'}));
+  }, () => res.status(400).json({ error: 'poll results were not reset'}));
+};
+
+const resetAll = async (req, res) => {
+  res.status(200).end();
+  // TODO: Find efficient way to do this
+  //const polls = await getPoll.getAllPollsByUserId(userId);
+  //polls.map(async (poll) => {
+  //});
+  // Get polls by userId
+  // For each poll
+  // Get results
+  // Log
+  // Reset
 };
 
 const isScheduledPollAuthTokenValid = (req, res, next) => {
@@ -279,6 +292,7 @@ export default {
     return [activate, returnActivationResult];
   },
   reset,
+  resetAll,
   isScheduledPollAuthTokenValid,
   activateWeb,
   returnActivationResult

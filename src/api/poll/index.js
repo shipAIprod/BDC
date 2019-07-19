@@ -46,6 +46,7 @@ router.get('/data', active.getWebPollByPollId); // TODO: That needs to be tokeni
 router.get('/:pollId', active.getWebPollByPollId); // TODO: That needs to be tokenized
 router.delete('/', update.remove);
 router.put('/reset', update.reset);
+router.put('/reset/all', update.resetAll);
 router.post('/scheduled/start', update.isScheduledPollAuthTokenValid, update.activate(), twitterController.prepareData, twitterController.tweet());
 router.post('/scheduled/stop', update.isScheduledPollAuthTokenValid, update.stop);
 
