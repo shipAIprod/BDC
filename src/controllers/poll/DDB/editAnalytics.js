@@ -8,6 +8,9 @@ import votePercentages from '../../../api/poll/votePercentages';
  * @param callback
  */
 export default (poll, optionsToResetVotes, callback) => {
+  if(!poll || !poll.poll_questions || !poll.poll_questions[0]) {
+    return callback(false);
+  }
   let options = poll.poll_questions[0].poll_options;
   let pollId = poll.id;
   let paramsSources = {

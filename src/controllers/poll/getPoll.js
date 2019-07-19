@@ -162,7 +162,7 @@ const getPollByPollIdAndUserId = (pollId, userId, successClb, errorClb) => {
         model: PollQuestion,
         include: PollOption,
       },
-      PollSettings,
+      PollSettings
     ]
   }).then((poll) => {
     if (poll && poll.poll_setting) {
@@ -379,7 +379,13 @@ const getAllPollsByUserId = async (userId) => {
       userId,
       isDeleted: 0
     },
-    include: PollSettings,
+    include: [
+      {
+        model: PollQuestion,
+        include: PollOption,
+      },
+      PollSettings
+    ],
     order: [
       ['position']
     ]
