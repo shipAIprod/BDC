@@ -8,46 +8,32 @@ AWS.config.update({
 
 const cloudWatchLogs = new AWS.CloudWatchLogs();
 
-const getSequenceToken = (category, cb) => {
-  cloudWatchLogs.describeLogStreams({
+const getSequenceToken = async (category) => {
+  const { logStreams } = await cloudWatchLogs.describeLogStreams({
     logGroupName: `ballot-${process.env.NODE_ENV}-events`,
     logStreamNamePrefix: category,
-  }, (err, data) => {
-    if (err || !data) {
-      console.log('Failed getSequenceToken', err);
-      return cb(err);
+  }).promise();
+  for(const logStream of logStreams) {
+    if(logStream.logStreamName === category &&
+       logStream.uploadSequenceToken) {
+      return logStream.uploadSequenceToken;
     }
-    for(let i = 0; i < data.logStreams.length; ++i) {
-      if(data.logStreams[i].logStreamName === category &&
-         data.logStreams[i].uploadSequenceToken) {
-        return cb(null, data.logStreams[i].uploadSequenceToken);
-      }
-    }
-    return cb(true);
-  });
+  }
+  return null;
 };
 
-const put = ({message, category}, cb) => {
-  getSequenceToken(category, (err, sequenceToken) => {
-    const params = {
-      logEvents: [
-        {
-          message,
-          timestamp: Date.now()
-        }
-      ],
-      logGroupName: `ballot-${process.env.NODE_ENV}-events`,
-      logStreamName: category,
-    };
-    if(sequenceToken) {
-      params.sequenceToken = sequenceToken;
-    }
-    cloudWatchLogs.putLogEvents(params, (err, data) => {
-      err && console.log('Failed putLogEvents', err);
-      cb(err || null);
-    });
-  });
-};
+const put = async ({ message, category }) =>
+  cloudWatchLogs.putLogEvents({
+    logEvents: [
+      {
+        message,
+        timestamp: Date.now()
+      }
+    ],
+    logGroupName: `ballot-${process.env.NODE_ENV}-events`,
+    logStreamName: category,
+    sequenceToken: await getSequenceToken(category)
+  }).promise();
 
 export default {
   put
