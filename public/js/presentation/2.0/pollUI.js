@@ -30,6 +30,13 @@ var PollUI = (function($, linkOptions, links, PollS, uiNotification, TokenM, req
     if(!linkOptions.canStartStopPolls) {
       $('.btn-startpoll').addClass('disabled');
     }
+
+    if (googleSlidesReady()) {
+      window.parent && window.parent.postMessage(
+        JSON.stringify({'enable': true, href: location.href}),
+        'https://docs.google.com'
+      );
+    }
   }
 
   function setEnablePollButtonState(activeState) {

@@ -137,6 +137,13 @@ var Controller = (function($, options, initPollId, links, storage, ofi, UserS, P
     $('.back-to-ppt-addin').on('click', function(e) {
       e.preventDefault();
       window.location.href = links.PPTAddinMainPage;
+
+      if (googleSlidesReady()) {
+        window.parent && window.parent.postMessage(
+          JSON.stringify({'enable': false, href: location.href}),
+          'https://docs.google.com'
+        );
+      }
     });
 
     //-- Show intro
