@@ -17,6 +17,7 @@ router.get('/poll', controller.getPresentationPage);
 // Dashboard
 router.get('/poll/link', controller.getPresentationPageLink);
 router.put('/poll/link', controller.savePresentationPageLink);
+router.post('/poll/link', controller.checkAndSetPoll, controller.setGetPresentationLink);
 
 // Presentation Page Data/Controls
 router.use(expressJwt({

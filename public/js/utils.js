@@ -60,6 +60,10 @@ function constructAnswerDate(receivedTimeStamp) {
   return  daysStr + hourStr + mins + ' mins ago';
 }
 
+function googleSlidesReady() {
+  return window.location.ancestorOrigins && window.location.ancestorOrigins[0] === 'https://docs.google.com';
+}
+
 var BrowserStorage = (function() {
 'use strict';
 

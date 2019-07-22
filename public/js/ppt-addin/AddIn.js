@@ -1,4 +1,4 @@
-var AddIn = (function($, Office, storage, UiNotification, urls) {
+var AddIn = (function($, Office, storage, UiNotification, urls, request) {
 'use strict';
   var routing = false;
 
@@ -50,6 +50,38 @@ var AddIn = (function($, Office, storage, UiNotification, urls) {
     }, 2000);
   }
 
+  function listenForPostMessages() {
+    var ORIGIN = 'https://docs.google.com';
+    var listener = function (event) {
+      if (event.origin !== ORIGIN) {
+        return;
+      }
+      try {
+        var response = JSON.parse(event.data);
+        if (response['command'] && response['command'] === 'generateGetEmbedLink') {
+          request.post({
+            url: urls.presentationLink,
+            data: JSON.stringify({
+              id: parseInt(response['pollId']),
+            }),
+            contentType: 'application/json',
+          }, function(err, linkData) {
+            if (!err && linkData) {
+              window.parent && window.parent.postMessage(
+                JSON.stringify({'embedLink': urls.serverOrigin + linkData.link}),
+                'https://docs.google.com'
+              );
+            }
+          });
+        }
+      } catch (error) {
+        console.log('error', error);
+      }
+    };
+
+    addEventListener("message", listener, false);
+  }
+
   function getStore(cb, retries) {
     retries = retries || 0;
     if(!Office.context ||
@@ -93,6 +125,7 @@ var AddIn = (function($, Office, storage, UiNotification, urls) {
           cb(ready);
         });
         listenForAlerts();
+        googleSlidesReady() && listenForPostMessages();
       });
     });
   }
@@ -103,4 +136,4 @@ var AddIn = (function($, Office, storage, UiNotification, urls) {
     onLogout: onLogout,
     onLogin: onLogin
   };
-})(jQuery, Office, BrowserStorage, UiNotification, urls);
+})(jQuery, Office, BrowserStorage, UiNotification, urls, SecureRequest);

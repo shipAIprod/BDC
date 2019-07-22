@@ -120,6 +120,7 @@ const getPresentationPageModel = (initPollId, options = {}) => {
       editPoll: `${process.env.SERVER_ORIGIN}/poll/edit/`,
       resetPoll: `${viewModel.basePath}api/v1/poll/reset`,
       createPoll: `${process.env.SERVER_ORIGIN}/poll/create`,
+      serverOrigin: process.env.SERVER_ORIGIN,
     }),
     template: 'presentation/2.0/index',
     login: 'presentation/2.0/login',
@@ -376,12 +377,26 @@ export const getLatestUserPoll = (req, res, next) => {
   });
 };
 
+export const checkAndSetPoll = async (req, res, next) => {
+  if (req.poll && req.poll.id) {
+    next();
+  } else if (req.body.id) {
+    getPoll.getPollByPollId(req.body.id, (err, pollData) => {
+      if (err || !pollData) {
+        return res.status(400).end();
+      }
+      req.poll = pollData;
+      next();
+    }, false);
+  }
+};
+
 export const setGetPresentationLink = (req, res, next) => {
   upsertPresentationPageLink({
     id: req.poll.id,
     canStartStopPolls: true,
     restrictToCurrentPoll: false,
-    expirationDays: 1,
+    expirationDays: 99999,
     link: hashGen.sha256().update(`${req.poll.id}${new Date().getTime()}`).digest('hex')
   }, (err) => {
     if(err) {
