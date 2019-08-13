@@ -22,11 +22,11 @@ var Controller = (function($, initPollId, PollS, pollSlideUI) {
   var loadingPollData = false;
   var currentSlide = null;
   var slideSequence;
-  var slideOfInterest1 = 6,
-      slideOfInterest2 = 9,
-      slideOfInterest3 = 12,
-      slideOfInterest4 = 15,
-      slideOfInterest5 = 18;
+  var slideOfInterest1 = 4,
+      slideOfInterest2 = 7,
+      slideOfInterest3 = 10,
+      slideOfInterest4 = 13,
+      slideOfInterest5 = 16;
 
   function initialize() {
     setupUI();
