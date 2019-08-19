@@ -1,5 +1,6 @@
 const accountSid = process.env.TWILIO_ACCOUNT_SID;
 const authToken = process.env.TWILIO_AUTH_TOKEN;
+const addressSid = process.env.TWILIO_ADDRESS_SID;
 import twilio from 'twilio';
 
 const client = new twilio(accountSid, authToken);
@@ -52,6 +53,7 @@ const buyPhoneNumber = ({phoneNumber, email, isTest}, clb, errClb) => {
     smsUrl: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveSMS`,
     voiceUrl: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveCall`,
     phoneNumber,
+    addressSid
     // voiceMethod: "GET"
   }, (err, number) => {
     if (err) {
