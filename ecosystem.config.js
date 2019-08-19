@@ -21,6 +21,7 @@ module.exports = {
       JWT_SECRET: 'sIW7Rg5j&xnlXIrrE%z?N3CnzI*V3$',
       TWILIO_ACCOUNT_SID: 'AC5a150dbb030c2d146da4836404399fce',
       TWILIO_AUTH_TOKEN: 'd3da24755a5d0820cc7fce5f64eb641c',
+      TWILIO_ADDRESS_SID: 'AD011bc24d9433d104dabe2cfcec691d2b',
       twitterAppKey: 'MLy9SlkqKeQDCsIVjAp3syTbi',
       twitterAppSecret: 'ZVSHdwEYHi18SgEUTSYbFDNbd0naugzdOfrlGosGfD5Lr8zqv2',
       twitterAuthCallback: 'http://localhost:8080/confirm?type=twitter',
