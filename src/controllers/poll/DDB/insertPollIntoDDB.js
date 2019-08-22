@@ -284,10 +284,14 @@ const insertData = async ({ poll, userData, makePollActive, isNew }, callback) =
       await removeWebPollFromDDB(poll);
     }
     TwitterHashtags.update(poll, makePollActive, async (err) => {
-      if(err) return callback(err);
-      await putPollDataIntoDDB({ poll, userData, makePollActive });
-      notifyClients({ poll, userData, makePollActive, isNew });
-      callback(null);
+      if (err) return callback(err);
+      try {
+        await putPollDataIntoDDB({ poll, userData, makePollActive });
+        notifyClients({ poll, userData, makePollActive, isNew });
+        callback(null);
+      } catch(e) {
+        callback(e);
+      }
     });
   } catch(e) {
     console.log('insertData: Failed to insertPollIntoDDB', e);
