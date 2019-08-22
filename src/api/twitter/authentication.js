@@ -36,7 +36,7 @@ function haveCredentials(req, res, next) {
 }
 
 function updateUserId({mediumToken, externalUserId}, cb) {
-  mediumToken.updateAttributes({
+  mediumToken.update({
     externalUserId,
   }).then(() => {
     cb(null);
@@ -57,7 +57,7 @@ function getRequestToken(req, res, next) {
       requestTokenSecret
     };
 
-    req.mediumToken && req.mediumToken.updateAttributes({
+    req.mediumToken && req.mediumToken.update({
       requestToken,
       requestSecret: requestTokenSecret
     }).then(() => {
@@ -92,7 +92,7 @@ function getAndSaveAccessToken(req, res, next) {
     if (error) {
       return res.status(400).json({error: 'Failed to get access Token'});
     } else {
-      req.mediumToken.updateAttributes({
+      req.mediumToken.update({
         token: accessToken,
         secret: accessTokenSecret
       }).then(mediumToken => {
