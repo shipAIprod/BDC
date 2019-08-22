@@ -24,7 +24,7 @@ const updateByKeyValues = (pollId, userId, keys, values, successClb, errorClb) =
         data[keys[i]] = values[i];
       }
 
-      poll.updateAttributes(data).then(() => {
+      poll.update(data).then(() => {
         typeof successClb === 'function' && successClb();
       }).catch((err) => {
         typeof errorClb === 'function' && errorClb(`poll is not updated: ${err}`);
