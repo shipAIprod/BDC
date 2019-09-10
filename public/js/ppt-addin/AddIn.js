@@ -52,6 +52,12 @@ var AddIn = (function($, Office, storage, UiNotification, urls, request) {
 
   function listenForPostMessages() {
     var ORIGIN = 'https://docs.google.com';
+    var sendEmbedLinkViaPostMessage = function(link) {
+      window.parent && window.parent.postMessage(
+        JSON.stringify({'embedLink': urls.serverOrigin + link}),
+        'https://docs.google.com'
+      );
+    };
     var listener = function (event) {
       if (event.origin !== ORIGIN) {
         return;
@@ -59,18 +65,25 @@ var AddIn = (function($, Office, storage, UiNotification, urls, request) {
       try {
         var response = JSON.parse(event.data);
         if (response['command'] && response['command'] === 'generateGetEmbedLink') {
-          request.post({
-            url: urls.presentationLink,
-            data: JSON.stringify({
-              id: parseInt(response['pollId']),
-            }),
-            contentType: 'application/json',
-          }, function(err, linkData) {
-            if (!err && linkData) {
-              window.parent && window.parent.postMessage(
-                JSON.stringify({'embedLink': urls.serverOrigin + linkData.link}),
-                'https://docs.google.com'
-              );
+          request.get({
+            url: urls.presentationLink +'?id=' + parseInt(response['pollId']),
+            contentType: 'application/json'
+          }, function(err, data) {
+            if (err) return;
+            if (!data) {
+              request.post({
+                url: urls.presentationLink,
+                data: JSON.stringify({
+                  id: parseInt(response['pollId']),
+                }),
+                contentType: 'application/json'
+              }, function(err, linkData) {
+                if (!err && linkData) {
+                  sendEmbedLinkViaPostMessage(linkData.link);
+                }
+              });
+            } else {
+              sendEmbedLinkViaPostMessage(data.link);
             }
           });
         }
