@@ -64,13 +64,13 @@ var AddIn = (function($, Office, storage, UiNotification, urls, request) {
       }
       try {
         var response = JSON.parse(event.data);
-        if (response['command'] && response['command'] === 'generateGetEmbedLink') {
+        if (response['command'] && response['command'] === 'generateGetEmbedLink' && !isNaN(parseInt(response['pollId']))) {
           request.get({
             url: urls.presentationLink +'?id=' + parseInt(response['pollId']),
             contentType: 'application/json'
           }, function(err, data) {
             if (err) return;
-            if (!data) {
+            if (!data || !data.link) {
               request.post({
                 url: urls.presentationLink,
                 data: JSON.stringify({
