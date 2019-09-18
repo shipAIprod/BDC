@@ -50,6 +50,27 @@ var AddIn = (function($, Office, storage, UiNotification, urls, request) {
     }, 2000);
   }
 
+  function getEmbedLinkByPollId(pollId, cb) {
+    request.get({
+      url: urls.presentationLink +'?id=' + pollId,
+      contentType: 'application/json'
+    }, function(err, data) {
+      cb(err, data);
+    });
+  }
+
+  function createEmbedLinkByPollId(pollId, cb) {
+    request.post({
+      url: urls.presentationLink,
+      data: JSON.stringify({
+        id: pollId,
+      }),
+      contentType: 'application/json'
+    }, function(err, linkData) {
+      cb(err, linkData);
+    });
+  }
+
   function listenForPostMessages() {
     var ORIGIN = 'https://docs.google.com';
     var sendEmbedLinkViaPostMessage = function(link) {
@@ -63,23 +84,15 @@ var AddIn = (function($, Office, storage, UiNotification, urls, request) {
         return;
       }
       try {
-        var response = JSON.parse(event.data);
-        if (response['command'] && response['command'] === 'generateGetEmbedLink' && !isNaN(parseInt(response['pollId']))) {
-          request.get({
-            url: urls.presentationLink +'?id=' + parseInt(response['pollId']),
-            contentType: 'application/json'
-          }, function(err, data) {
+        var response = JSON.parse(event.data),
+            pollId = parseInt(response['pollId']);
+        if (response['command'] && response['command'] === 'generateGetEmbedLink' && !isNaN(pollId)) {
+          getEmbedLinkByPollId(pollId, function(err, data) {
             if (err) return;
             if (!data || !data.link) {
-              request.post({
-                url: urls.presentationLink,
-                data: JSON.stringify({
-                  id: parseInt(response['pollId']),
-                }),
-                contentType: 'application/json'
-              }, function(err, linkData) {
-                if (!err && linkData) {
-                  sendEmbedLinkViaPostMessage(linkData.link);
+              createEmbedLinkByPollId(pollId, function(err, data) {
+                if (!err && data) {
+                  sendEmbedLinkViaPostMessage(data.link);
                 }
               });
             } else {
