@@ -73,30 +73,24 @@ var AddIn = (function($, Office, storage, UiNotification, urls, request) {
 
   function listenForPostMessages() {
     var ORIGIN = 'https://docs.google.com';
-    var sendEmbedLinkViaPostMessage = function(link) {
-      window.parent && window.parent.postMessage(
-        JSON.stringify({'embedLink': urls.serverOrigin + link}),
-        'https://docs.google.com'
-      );
-    };
     var listener = function (event) {
       if (event.origin !== ORIGIN) {
         return;
       }
       try {
         var response = JSON.parse(event.data),
-            pollId = parseInt(response['pollId']);
-        if (response['command'] && response['command'] === 'generateGetEmbedLink' && !isNaN(pollId)) {
+            pollId = parseInt(response.pollId);
+        if (response.command && response.command === 'generateGetEmbedLink' && !isNaN(pollId)) {
           getEmbedLinkByPollId(pollId, function(err, data) {
             if (err) return;
             if (!data || !data.link) {
               createEmbedLinkByPollId(pollId, function(err, data) {
                 if (!err && data) {
-                  sendEmbedLinkViaPostMessage(data.link);
+                  PostMessage.sendEmbedLink(data.link, ORIGIN);
                 }
               });
             } else {
-              sendEmbedLinkViaPostMessage(data.link);
+              PostMessage.sendEmbedLink(data.link, ORIGIN);
             }
           });
         }
