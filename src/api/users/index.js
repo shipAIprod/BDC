@@ -1,5 +1,6 @@
 import express from 'express';
 import * as controller from './users.controller';
+import * as adminController from '../admin/deleteUser';
 
 const router = express.Router();
 
@@ -13,5 +14,6 @@ router.put('/tour', controller.saveUserTour);
 router.get('/templates', controller.getUserTemplates);
 router.get('/backgrounds', controller.getUserWidgetBackgrounds);
 router.post('/', controller.create);
+router.delete('/scheduled/:userId', controller.isUserDeletionAuthTokenValid, adminController.deleteUserInfo);
 
 module.exports = router;
