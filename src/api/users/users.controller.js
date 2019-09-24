@@ -554,10 +554,6 @@ export const changeAccountEmail = async (req, res) => {
 };
 
 export const isUserDeletionAuthTokenValid = (req, res, next) => {
-  let token = hash.sha256().update(req.get('token')).digest('hex');
-  if (token === process.env.CRON_AUTH_TOKEN_HASH) {
-    next();
-  } else {
-    return res.status(400).json({error: 'not permitted!'});
-  }
+  const token = hash.sha256().update(req.get('token')).digest('hex');
+  token === process.env.CRON_AUTH_TOKEN_HASH ? next() : res.status(401).end();
 };
