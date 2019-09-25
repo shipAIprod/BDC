@@ -32,10 +32,7 @@ var PollUI = (function($, linkOptions, links, PollS, uiNotification, TokenM, req
     }
 
     if (googleSlidesReady()) {
-      window.parent && window.parent.postMessage(
-        JSON.stringify({'enable': true, href: location.href}),
-        'https://docs.google.com'
-      );
+      PostMessage.send({'enable': true, href: location.href}, 'https://docs.google.com');
     }
   }
 

@@ -139,10 +139,7 @@ var Controller = (function($, options, initPollId, links, storage, ofi, UserS, P
       window.location.href = links.PPTAddinMainPage;
 
       if (googleSlidesReady()) {
-        window.parent && window.parent.postMessage(
-          JSON.stringify({'enable': false, href: location.href}),
-          'https://docs.google.com'
-        );
+        PostMessage.send({'enable': false, href: location.href}, 'https://docs.google.com');
       }
     });
 
