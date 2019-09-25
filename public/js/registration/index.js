@@ -1,5 +1,5 @@
 $(function() {
-  Raven.config('https://5a663cb86a344530a096d9a4754f2a81@sentry.io/241088').install();
+  Sentry.init({ dsn: 'https://5a663cb86a344530a096d9a4754f2a81@sentry.io/241088' });
 });
 
 function getUserByToken (token, callback){

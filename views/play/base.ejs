@@ -20,7 +20,7 @@
 </script>
 <script src="socket.io/socket.io.js"></script>
 <script src="static/js/lib/fastclick.js"></script>
-<script src="https://cdn.ravenjs.com/3.25.1/raven.min.js" crossorigin="anonymous"></script>
+<script src="https://browser.sentry-cdn.com/5.6.3/bundle.min.js" integrity="sha384-/Cqa/8kaWn7emdqIBLk3AkFMAHBk0LObErtMhO+hr52CntkaurEnihPmqYj3uJho" crossorigin="anonymous"></script>
 <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
 <script src="static/js/lib/bootstrap.min.js"></script>
 <!--<script src="//www.google.com/recaptcha/api.js"></script>-->
@@ -38,6 +38,6 @@
   <%- include('controller/view'); %>
   <%- include('../general/controller/poll'); %>
   $(function() {
-    Raven.config('https://5a663cb86a344530a096d9a4754f2a81@sentry.io/241088').install();
+    Sentry.init({ dsn: 'https://5a663cb86a344530a096d9a4754f2a81@sentry.io/241088' });
   });
 </script>
