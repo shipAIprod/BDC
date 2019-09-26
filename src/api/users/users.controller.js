@@ -23,6 +23,7 @@ import userEventCode from '../../controllers/user/eventCode';
 import Stripe from 'stripe';
 import { BadRequestError, HttpError } from '../../lib/errors/http';
 import { createJwtToken } from '../../lib/security';
+import hash from 'hash.js';
 
 const maxPasswordCharCount = 8;
 
@@ -550,4 +551,9 @@ export const changeAccountEmail = async (req, res) => {
     ReturnValues: 'ALL_NEW',
   }).promise();
   res.json(updateUser);
+};
+
+export const isUserDeletionAuthTokenValid = (req, res, next) => {
+  const token = hash.sha256().update(req.get('token')).digest('hex');
+  token === process.env.CRON_AUTH_TOKEN_HASH ? next() : res.status(401).end();
 };
