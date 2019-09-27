@@ -14,8 +14,7 @@ let renderSignUpTemplate = (req, res) => {
       facebook: `${basePath}api/v1/auth/facebook`
     }),
     PPTLinks: JSON.stringify(model.getPPT()),
-    recaptchaClientKey: process.env.GRECAPTCHA_CLIENT_KEY,
-    environment: process.env.NODE_ENV
+    recaptchaClientKey: process.env.GRECAPTCHA_CLIENT_KEY
   }));
 };
 
@@ -53,8 +52,7 @@ let renderOnBoardingPage = (req, res) => {
   twilioController.getPhoneNumbersByAreaCode(null, 'US', (phoneList) => {
     res.render('registration/signup-onboarding', getTemplateModel({
       phoneList,
-      PPTLinks: JSON.stringify(model.getPPT()),
-      environment: process.env.NODE_ENV
+      PPTLinks: JSON.stringify(model.getPPT())
     }));
   });
 };
