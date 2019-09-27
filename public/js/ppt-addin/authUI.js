@@ -32,7 +32,7 @@
     e.preventDefault();
     auth.emailAuth('signup');
     console.log('emailSignUp', urls.signup);
-    addIn.next(urls.signup);
+    addIn.next(urls.signup + 'referrer=ppt');
   });
 
   $('.reset-password-link').on('click', function(e) {

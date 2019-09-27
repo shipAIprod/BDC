@@ -103,6 +103,8 @@ function onSignIn(userInfo) {
   if(reRouting) return;
   reRouting = true;
   var nextLink = '';
+
+  getParameterByName('referrer') !== 'ppt' && BrowserStorage.set('origin', 'web');
   if(userInfo.phoneNumber) {
     if(env === 'ppt') {
       nextLink = urls.mainPage;
