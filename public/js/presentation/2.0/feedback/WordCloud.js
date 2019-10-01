@@ -32,6 +32,18 @@ WordCloudView = (function($, d3, WordCloud) {
     height: 1
   };
 
+  function calculateMaxMinFonts() {
+    var bestBrowserWidth = 1680,
+        bestBrowserHeight = 1050,
+        bestMinFontSize = 30,
+        bestMaxFontSize = 150;
+
+    minFontSize = Math.min(Math.ceil(window.innerWidth * bestMinFontSize / bestBrowserWidth),
+      Math.ceil(window.innerHeight * bestMinFontSize / bestBrowserHeight));
+    maxFontSize = Math.min(Math.floor(window.innerWidth * bestMaxFontSize / bestBrowserWidth),
+      Math.floor(window.innerHeight * bestMaxFontSize / bestBrowserHeight));
+  }
+
   function calibrateToWindowSize(width, height) {
     options.width = $(containerClass).width();
     options.height = $(containerClass).height();
@@ -49,6 +61,7 @@ WordCloudView = (function($, d3, WordCloud) {
       numFeedback = 0;
     }
 
+    calculateMaxMinFonts();
     for (var id in feedback) {
       if (!feedback.hasOwnProperty(id)) continue;
       if (fullSet) {
