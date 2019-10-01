@@ -61,7 +61,6 @@ WordCloudView = (function($, d3, WordCloud) {
       numFeedback = 0;
     }
 
-    calculateMaxMinFonts();
     for (var id in feedback) {
       if (!feedback.hasOwnProperty(id)) continue;
       if (fullSet) {
@@ -145,6 +144,7 @@ WordCloudView = (function($, d3, WordCloud) {
   }
 
   function initialize(feedback, properties) {
+    calculateMaxMinFonts();
     tearDown();
     calibrateToWindowSize();
     generateFeedbackList(feedback, properties.reset);
