@@ -4,6 +4,7 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
   var activeView = '';
   var newPoll = false;
   var singleFeedbackViewNotify = debounce(_singleFeedbackViewNotify, 10000, true);
+  var debounceOnPollFeedback = debounce(_callOnPollFeedback, 700);
   var timeout;
 
   function initialize() {
@@ -112,6 +113,10 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
     });
   }
 
+  function _callOnPollFeedback() {
+    onPollFeedback(null, true);
+  }
+
   function initWordCloudView() {
     $('.presentationchart--wordcloud').show();
     WordCloudV.init(newPoll ? PollS.feedback() : PollS.feedbackDiff(), {
@@ -188,12 +193,7 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
       initQAView(true);
     });
 
-    $(window).resize(function() {
-      clearTimeout(timeout);
-      timeout = setTimeout(function() {
-        onPollFeedback(null, true);
-      }, 700);
-    });
+    $(window).resize(debounceOnPollFeedback);
   }
 
   return {
