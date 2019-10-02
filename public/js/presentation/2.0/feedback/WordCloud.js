@@ -1,6 +1,10 @@
 WordCloudView = (function($, d3, WordCloud) {
   'use strict';
 
+  var bestBrowserWidth = 1680;
+  var bestBrowserHeight = 1050;
+  var bestMinFontSize = 30;
+  var bestMaxFontSize = 150;
   var fontSizeGroup = 15;
   var minFontSize = 30;
   var maxFontSize = 150;
@@ -31,6 +35,13 @@ WordCloudView = (function($, d3, WordCloud) {
     width: 1,
     height: 1
   };
+
+  function calculateMaxMinFonts() {
+    minFontSize = Math.min(Math.ceil(window.innerWidth * bestMinFontSize / bestBrowserWidth),
+      Math.ceil(window.innerHeight * bestMinFontSize / bestBrowserHeight));
+    maxFontSize = Math.min(Math.floor(window.innerWidth * bestMaxFontSize / bestBrowserWidth),
+      Math.floor(window.innerHeight * bestMaxFontSize / bestBrowserHeight));
+  }
 
   function calibrateToWindowSize(width, height) {
     options.width = $(containerClass).width();
@@ -132,6 +143,7 @@ WordCloudView = (function($, d3, WordCloud) {
   }
 
   function initialize(feedback, properties) {
+    calculateMaxMinFonts();
     tearDown();
     calibrateToWindowSize();
     generateFeedbackList(feedback, properties.reset);
