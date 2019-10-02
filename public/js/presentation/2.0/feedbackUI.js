@@ -4,6 +4,7 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
   var activeView = '';
   var newPoll = false;
   var singleFeedbackViewNotify = debounce(_singleFeedbackViewNotify, 10000, true);
+  var timeout;
 
   function initialize() {
     setupListeners();
@@ -188,7 +189,10 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
     });
 
     $(window).resize(function() {
-      onPollFeedback(null, true);
+      clearTimeout(timeout);
+      timeout = setTimeout(function() {
+        onPollFeedback(null, true);
+      }, 700);
     });
   }
 
