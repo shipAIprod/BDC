@@ -52,7 +52,7 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
       storage.set('currentPollId', currentPollId, true);
       console.log('presentation', urls.presentation + '?id=' + currentPollId);
       if (googleSlidesReady()) {
-        PostMessage.send({'insert': true, href: urls.presentation + '?id=' + currentPollId}, 'https://docs.google.com');
+        PostMessage.send({'insert': true, href: urls.serverOrigin + urls.presentation + '?id=' + currentPollId}, 'https://docs.google.com');
       } else {
         addIn.next(urls.presentation + '?id=' + currentPollId);
       }

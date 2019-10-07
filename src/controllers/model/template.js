@@ -72,6 +72,7 @@ const getGamificationLinks = (accountName) =>
   });
 
 const getPPTTemplateModel = () => ({
+  serverOrigin: process.env.SERVER_ORIGIN,
   auth: `${basePath}api/v1/auth/`,
   authBase: `${process.env.NODE_ENV === 'local' ? basePath : process.env.SERVER_ORIGIN}`,
   authFacebookInit: `${process.env.SERVER_ORIGIN}${basePath}api/v1/auth/facebook/init`,
