@@ -51,7 +51,11 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
       currentPollId = $(this).closest('.poll').data('pollid') || currentPollId;
       storage.set('currentPollId', currentPollId, true);
       console.log('presentation', urls.presentation + '?id=' + currentPollId);
-      addIn.next(urls.presentation + '?id=' + currentPollId);
+      if (googleSlidesReady()) {
+        PostMessage.send({'insert': true, href: urls.presentation + '?id=' + currentPollId}, 'https://docs.google.com');
+      } else {
+        addIn.next(urls.presentation + '?id=' + currentPollId);
+      }
     });
 
     $('.poll__link').on('click', function(e) {

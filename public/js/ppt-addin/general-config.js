@@ -1,4 +1,4 @@
-var GeneralConfig = function(SettingsController, storage, WCConfig, QAConfig, PollConfig, Config, request, UiNotification) {
+var GeneralConfig = function(SettingsController, storage, WCConfig, QAConfig, PollConfig, Config, addIn, request, UiNotification) {
   'use strict';
 
   function initializeActionHandlers() {
@@ -17,7 +17,11 @@ var GeneralConfig = function(SettingsController, storage, WCConfig, QAConfig, Po
     $('.btn-add').on('click', function(e) {
       e.preventDefault();
       var pollId = storage.get('currentPollId', true);
-      location.href = urls.presentation + '?id=' + pollId;
+      if (googleSlidesReady()) {
+        PostMessage.send({'insert': true, href: urls.presentation + '?id=' + pollId}, 'https://docs.google.com');
+      } else {
+        addIn.next(urls.presentation + '?id=' + pollId);
+      }
     });
 
     $('input[name=check-dark]').on('click', function(e) {
@@ -89,4 +93,4 @@ var GeneralConfig = function(SettingsController, storage, WCConfig, QAConfig, Po
   return {
     init: initialize,
   };
-}(SettingsController, BrowserStorage, WCConfig, QAConfig, PollConfig, Config, SecureRequest, UiNotification);
+}(SettingsController, BrowserStorage, WCConfig, QAConfig, PollConfig, Config, AddIn, SecureRequest, UiNotification);
