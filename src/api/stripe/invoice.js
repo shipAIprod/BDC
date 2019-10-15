@@ -25,6 +25,7 @@ const handle = async (event) => {
       }
       resourceLimitController.updateLimit(plan, userInfo.userId);
       await userSettings.updateActivatingDate(userInfo.userId, plan.length);
+      await userSettings.resetDeactivatingDate(userInfo.userId);
     },
     (err) => {}
   );

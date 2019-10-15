@@ -14,6 +14,16 @@ const updateActivatingDate = async (userId, planLength, strict = false) => {
   });
 };
 
+const resetDeactivatingDate = async (userId) =>
+  await UserSettings.update({
+    deactivatingDate: null
+  }, {
+    where: {
+      userId
+    }
+  });
+
+
 const getPollsPageLength = async (userId) =>
   (await UserSettings.findOne({
     where: {
@@ -42,6 +52,7 @@ const enableTextReply = async (userId, enable = 0) =>
 
 export default {
   updateActivatingDate: updateActivatingDate,
+  resetDeactivatingDate,
   pollsPerPage: {
     get: getPollsPageLength,
     update: updatePollsPageLength
