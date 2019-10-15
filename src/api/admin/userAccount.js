@@ -126,7 +126,7 @@ const deleteStripeCustId = (req, res, next) => {
   });
 };
 
-const updateExpiryDate = (req, res, next) => {
+const updateExpiryDate = async (req, res, next) => {
   let newActivateDate = req.body.newActivateDate;
   if (!newActivateDate || newActivateDate === 'false') {
     console.log("Skipping changing expiry date");
@@ -134,6 +134,7 @@ const updateExpiryDate = (req, res, next) => {
     return;
   }
   let userId = req.body.userId;
+  await userSettings.resetDeactivatingDate(userId);
   controller.updateActivatingDate(newActivateDate, userId, (error) => {
     if (error) {
       return errorResponse(res, error);
