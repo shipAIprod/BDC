@@ -43,6 +43,10 @@ let UserSettings = database.define('user_settings', {
   ctaString: {
     type: Sequelize.STRING,
     allowNull: true
+  },
+  deactivatingDate: {
+    type: Sequelize.DATE,
+    allowNull: true
   }
 });
 
