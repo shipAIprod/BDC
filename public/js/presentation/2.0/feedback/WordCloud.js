@@ -88,9 +88,10 @@ WordCloudView = (function($, d3, WordCloud) {
 
     if (minOccurences === maxOccurences) {
       for (text in feedbackList) {
+        const fontSize = window.innerWidth < 550 || window.innerHeight < 550 ? 30 : 60;
         options.list.push({
           text: text,
-          size: 60
+          size: fontSize
         });
       }
     } else {
