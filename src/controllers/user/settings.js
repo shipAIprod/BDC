@@ -14,8 +14,8 @@ const updateActivatingDate = async (userId, planLength, strict = false) => {
   });
 };
 
-const resetDeactivatingDate = async (userId) =>
-  await UserSettings.update({
+const resetDeactivatingDate = (userId) =>
+  UserSettings.update({
     deactivatingDate: null
   }, {
     where: {
