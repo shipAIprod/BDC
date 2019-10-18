@@ -75,6 +75,7 @@ const updateLimitAndSendPlanChangedEmail = (user, plan, isRecurring = true) => {
     }
     if(!plan.recurring) {
       await userSettings.updateActivatingDate(user.id, plan.length);
+      await userSettings.resetDeactivatingDate(user.id);
       if(plan.length === 'year') {
         plan.responses *= 12;
       }
