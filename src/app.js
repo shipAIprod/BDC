@@ -1,6 +1,7 @@
 import http from 'http';
 import express from 'express';
 import winston from 'winston';
+import * as Sentry from '@sentry/node';
 
 import config from './config/environment';
 import database from './lib/database';
@@ -8,6 +9,12 @@ import database from './lib/database';
 // Setup server
 const app = express();
 const server = http.createServer(app);
+
+process.env.ENV !== 'local' && Sentry.init({
+  dsn: 'https://850e9d0d7469411e9a1360958711fbba@sentry.io/1788533',
+  environment: process.env.ENV
+});
+process.env.ENV !== 'local' && app.use(Sentry.Handlers.requestHandler()) && app.use(Sentry.Handlers.errorHandler());
 
 require('./config/express').default(app);
 require('./config/routes').default(app);
