@@ -45,6 +45,7 @@
   },
   "dependencies": {
     "@sentry/node": "^5.7.1",
+    "@sendgrid/mail": "^6.4.0",
     "amazon-dax-client": "^1.1.4",
     "async": "^2.5.0",
     "aws-api-gateway-client": "^0.2.7",
@@ -81,7 +82,6 @@
     "rand-token": "^0.4.0",
     "request": "^2.88.0",
     "request-promise-native": "^1.0.7",
-    "sendgrid": "^5.1.2",
     "sequelize": "^4.44.0",
     "sharp": "^0.22.1",
     "socket.io": "^2.1.1",
