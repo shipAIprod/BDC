@@ -14,7 +14,7 @@ export function sendEmail({ subject, body, email, attachment }, cb) {
     html: body
   };
 
-  if (attachment && attachment.data && attachment.data) {
+  if (attachment && attachment.data && attachment.type) {
     const {data, type} = attachment;
     const extension = type.indexOf('csv') !== -1 ? 'csv' : 'txt';
     message.attachments = [
