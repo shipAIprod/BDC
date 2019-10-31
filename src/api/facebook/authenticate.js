@@ -30,7 +30,7 @@ function getNewToken(media_token, res) {
   const tmpToken = randtoken.generate(16);
   let url = `https://www.facebook.com/dialog/oauth?client_id=${process.env.FACEBOOK_CLIENT_ID}&state=${tmpToken}`;
   url += '&scope=publish_pages,manage_pages';
-  media_token.updateAttributes({
+  media_token.update({
     secret: tmpToken,
   }).then((resp) => {
     res.send({ status: false, url });
@@ -99,7 +99,7 @@ const confirm = (req, res) => {
             now = null;
           }
 
-          mediumToken.updateAttributes({
+          mediumToken.update({
             token: respBody.access_token,
             expiryDate: now,
           }).then(() => {
