@@ -54,7 +54,7 @@ function initialize() {
         Authorization: 'Bearer ' + token
       },
       success: function() {
-        getParameterByName('referrer') !== 'ppt' && setAuthorizationParameters('self', 'signup', 'ppt');
+        getParameterByName('referrer') !== 'ppt' && setAuthorizationParameters('self', 'signup', 'web');
         var redirectURL = basePath + '/api/v1/registration/' + (!planId ? 'signup-onboarding' : 'signup-payment?planId=' + planId);
         location.href = redirectURL;
       },

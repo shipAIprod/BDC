@@ -104,7 +104,7 @@ function onSignIn(userInfo) {
   reRouting = true;
   var nextLink = '';
 
-  getParameterByName('referrer') !== 'ppt' && setAuthorizationParameters('self', 'signin', 'ppt');
+  getParameterByName('referrer') !== 'ppt' && setAuthorizationParameters('self', 'signin', 'web');
   if(userInfo.phoneNumber) {
     if(env === 'ppt') {
       nextLink = urls.mainPage;
