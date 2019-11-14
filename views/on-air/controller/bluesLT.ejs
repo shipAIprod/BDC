@@ -2,6 +2,7 @@ var shouldGetResults = $('body').hasClass('update-results'),
     showCorrectAnswer = $('body').hasClass('correct-answer'),
     hasTwoOptions = $('body').hasClass('two-options'),
     noOptions = $('body').hasClass('no-options'),
+    haveSlantedResultBars = $('body').hasClass('slanted-result-bars'),
     twoOptionSpecial = $('body').hasClass('two-option-sp'),
     initAnim = true;
 
@@ -16,9 +17,11 @@ function updateVotes() {
     if(err) return;
     for (var key in data) {
       $('.result-item[data-option="' + key.match(/\d+/)[0] + '"] .option-percentage').text(data[key] + '%');
-      $('.result-item[data-option="' + key.match(/\d+/)[0] + '"] .option-percentage-bar').css({
-        width: data[key] + '%'
-      });
+      $('.result-item[data-option="' + key.match(/\d+/)[0] + '"] .option-percentage-bar').css(
+        haveSlantedResultBars ?
+        { right: 100 - data[key] + '%' } :
+        { width: data[key] + '%' }
+      );
     }
   });
 }
@@ -67,6 +70,8 @@ function putOption(optionData, index) {
   $row.attr('data-option', optionData.id);
 
   // Option Text
+  $row.find('.option-index').text(index);
+  $row.find('.text-option-index').text('Text "' + index + '"');
   $row.find('.option-text').text(optionData.optionText);
   // Option Image
   if (typeof optionData.optionImage === 'string') {
