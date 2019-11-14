@@ -6,7 +6,7 @@
   "scripts": {
     "test": "gulp test"
   },
-  "author": "Paytsar Hakobyan <paytsar@excitem.tv>",
+  "author": "ExM Eng <eng@excitem.tv>",
   "license": "MIT",
   "devDependencies": {
     "babel-plugin-transform-object-rest-spread": "^6.23.0",

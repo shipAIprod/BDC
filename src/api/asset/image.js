@@ -41,8 +41,10 @@ const uploadFromBuffer = ({imageData, fileName}, cb) => {
 const getThumbnail = ({path}, cb) => {
   rawReq(path, (err, response, body) => {
     sharp(new Buffer(body))
-    .resize(640, 360)
-    .max()
+    .resize(640, 360, {
+      fit: sharp.fit.inside,
+      withoutEnlargement: true
+    })
     .toFormat('png')
     .toBuffer()
     .then((data, info) => {
