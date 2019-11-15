@@ -6,6 +6,7 @@ var initAnim = false,
     basicStoryLink = $('body').hasClass('basic-story-link'),
     openingAnim = false,
     reactivityReady = false,
+    haveSlantedResultBars = $('body').hasClass('slanted-result-bars'),
     noResults = $('body').hasClass('no-results'),
     noVotes = $('body').hasClass('no-votes'),
     lastOptionCollectsFeedback = $('body').hasClass('last-option-collect-feedback'),
@@ -138,11 +139,11 @@ $('body').on('click', '.btn-back', function(e) {
   $('.voting-options a').removeClass('active selected');
   $('.result-options .result-item').removeClass('active');
 
-  if (verticalBars) {
-    $('.result-options .bar').stop(true, true).animate({ 'height': '5%' }, 500);
-  } else {
-    $('.result-options .bar').stop(true, true).animate({ 'width': '5%' }, 500);
-  }
+  $('.result-options .bar').stop(true, true).animate(
+    verticalBars ?
+    (haveSlantedResultBars ? { top: '5%' } : { height: '5%' }) :
+    (haveSlantedResultBars ? { right: '95%' } : { width: '5%' })
+  , 500);
   showUserVote && $('.result-options .result-item').removeClass('result-item--selected');
   View.hideResults();
 });
@@ -399,17 +400,17 @@ function animateBars() {
       verticalBars = $('.result-options').hasClass('bars');
 
     if (!View.isIE11) {
-      if (verticalBars) {
-        $(this).stop(true, true).animate({ 'height': endvaluePerc }, 1200);
-      } else {
-        $(this).stop(true, true).animate({ 'width': endvaluePerc }, 1200);
-      }
+      $(this).stop(true, true).animate(
+        verticalBars ?
+        (haveSlantedResultBars ? { top: endvaluePerc } : { height: endvaluePerc }) :
+        (haveSlantedResultBars ? { right: 100 - parseInt(endvaluePerc) + '%' } : { width: endvaluePerc })
+      , 1200);
     } else {
-      if (verticalBars) {
-        $(this).css({ 'height': endvaluePerc });
-      } else {
-        $(this).css({ 'width': endvaluePerc });
-      }
+      $(this).css(
+        verticalBars ?
+        (haveSlantedResultBars ? { top: endvaluePerc } : { height: endvaluePerc }) :
+        (haveSlantedResultBars ? { right: 100 - parseInt(endvaluePerc) + '%' } : { width: endvaluePerc })
+      );
     }
     $(this).closest('.result-item').find('.perc').text(endvaluePerc);
   });
