@@ -1,0 +1,109 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head'); %>
+  <link href="//fonts.googleapis.com/css?family=Oswald:400,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style-lt-o.css<%- versionSuffix %>">
+</head>
+
+<body class="update-results slanted-result-bars">
+  <!-- Screen -->
+  <section class="lowerthird lowerthird-results">
+    <div class="branding">
+      <p>Powered by <img src="static/img/logo-gv.png" alt="Grass Valley"> - Real-time results</p>
+    </div>
+    <div class="contentbar">
+      <div class="animbar animbar-tl">
+        <div class="animbar-inner">
+          <img class="animbar-bar" src="static/img/bar-highlight.png" alt="Line"/>
+        </div>
+        <div class="animbar-highlight">
+          <img src="static/img/bar-highlight-lights.png" alt="Lights"/>
+        </div>
+      </div>
+
+      <div class="animbar animbar-tr">
+        <div class="animbar-inner">
+          <img class="animbar-bar" src="static/img/bar-highlight.png" alt="Line"/>
+        </div>
+        <div class="animbar-highlight">
+          <img src="static/img/bar-highlight-lights.png" alt="Lights"/>
+        </div>
+      </div>
+
+      <div class="animbar animbar-alt animbar-lower animbar-ll">
+        <div class="animbar-inner">
+          <img class="animbar-bar" src="static/img/bar-highlight.png" alt="Line"/>
+        </div>
+        <div class="animbar-highlight">
+          <img src="static/img/bar-highlight-lights.png" alt="Lights"/>
+        </div>
+      </div>
+
+      <div class="lowerthird-branding">
+        <img src="static/img/logo-uni-o.png" alt="University of Oregon"/>
+      </div>
+
+      <div class="questionbox">
+        <p class="question question-text"></p>
+      </div>
+
+      <div class="results">
+        <ul class="list-unstyled list-resultbars result-options">
+        </ul>
+      </div>
+
+      <div class="ctabox">
+        <div id="cta-string" class="ctabox-box">
+        </div>
+        <div class="ctabox-box">
+          <p>Or visit:</p>
+          <p class="large">MYOREGONDUCKS.COM</p>
+        </div>
+        <div class="animbar">
+          <div class="animbar-inner">
+            <img class="animbar-bar" src="static/img/bar-highlight.png" alt="Line"/>
+          </div>
+          <div class="animbar-highlight">
+            <img src="static/img/bar-highlight-lights.png" alt="Lights"/>
+          </div>
+        </div>
+
+        <div class="animbar animbar-alt animbar-lower">
+          <div class="animbar-inner">
+            <img class="animbar-bar" src="static/img/bar-highlight.png" alt="Line"/>
+          </div>
+          <div class="animbar-highlight">
+            <img src="static/img/bar-highlight-lights.png" alt="Lights"/>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End Screen -->
+  <div class="templates">
+    <ul>
+      <li class="result-item">
+        <div class="result-vote">
+          <p class="vote">
+            <span class="text-option-index"></span>
+          </p>
+        </div>
+        <div class="result-result">
+          <p class="name option-text"></p>
+          <div class="barbg">
+            <div class="bar option-percentage-bar" style="right: 0%"></div>
+          </div>
+        </div>
+        <p class="perc"><span class="option-percentage">0</span></p>
+      </li>
+    </ul>
+  </div>
+  <%- include('on-air/common'); %>
+  <script type="text/javascript">
+    <%- include('on-air/controller/bluesLT'); %>
+  </script>
+</body>
+
+</html>

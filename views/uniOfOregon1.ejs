@@ -1,0 +1,112 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head'); %>
+  <link rel="stylesheet" href="static/css/style-uniOfOregon1.css?v=3">
+</head>
+
+<body class="multiple multiple-altfont slanted-result-bars <%- embedClass %>">
+  <!-- Preloader -->
+  <div class="preloader">
+    <div class="circle">
+      <canvas class="line" width="560" height="560"></canvas>
+      <div class="head">
+        <p class="show">POLL</p>
+        <h2></h2>
+        <div class="loadmsg">
+          <p class="percent"><span>0</span>%</p>
+          <p class="loading">LOADING</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- End Preloader -->
+  <!-- Poll -->
+  <section class="poll">
+    <!-- Bg image -->
+    <div class="bg" style="background-image: url(static/img/uni-o-bg.jpg)"></div>
+    <!-- Main Content -->
+    <section class="main-content">
+      <!-- Game bar -->
+      <div class="gamebar">
+        <p>GAME OF THE WEEK</p>
+      </div>
+      <div class="play-user-name">
+        <p></p>
+      </div>
+      <!-- Header -->
+      <div class="header">
+        <div class="question">
+          <p></p>
+        </div>
+      </div>
+      <!-- End Header -->
+      <!-- Content -->
+      <div class="content">
+        <!-- Voting Box -->
+        <div class="vote-box">
+          <ul class="list-votes list-votes-alt list-unstyled voting-options">
+          </ul>
+        </div>
+        <!-- End Voting Box -->
+      </div>
+      <!-- End Content -->
+      <!-- Footer -->
+      <footer class="footer" data-iframe-height="1">
+        <img class="foot-logo" src="static/img/logo-uni-o.png" alt="University of Oregon">
+        <div class="branding">
+          <p>Powered by <img src="static/img/logo-gv.png" alt="Grass Valley"></p>
+        </div>
+      </footer>
+      <!-- End Footer -->
+    </section>
+    <!-- End Main Content -->
+    <!-- Chart Overlay -->
+    <div class="overlay overlay-noheadline overlay-chart overlay-withfooteroverlay results-section">
+      <div class="play-user-name">
+        <p></p>
+      </div>
+      <div class="head">
+        <a href="#" class="btn btn-back"><i class="icon-arrow"></i>BACK</a>
+      </div>
+      <div class="body">
+        <div class="chart-results">
+          <ul class="list-unstyled list-resultbars result-options">
+          </ul>
+        </div>
+      </div>
+    </div>
+    <!-- End Chart Overlay -->
+  </section>
+  <!-- End Poll -->
+  <div class="templates">
+    <ul>
+      <li class="poll-item">
+        <a href="#"></a>
+        <input type="hidden" class="label">
+      </li>
+      <li class="result-item">
+        <p class="name"></p>
+        <div class="voteres">
+          <p class="perc">0%</p>
+          <div class="barbg">
+            <div class="bar">
+            </div>
+          </div>
+        </div>
+      </li>
+    </ul>
+    <%- include('play/static/storyLink'); %>
+  </div>
+  <%- include('play/common'); %>
+    <script type="text/javascript">
+      $(document).ready(function() {
+        if (logo) {
+          $('.footer .logo').attr('src', logo);
+        }
+      });
+    </script>
+</body>
+
+</html>
