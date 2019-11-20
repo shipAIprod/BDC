@@ -10,11 +10,11 @@ import database from './lib/database';
 const app = express();
 const server = http.createServer(app);
 
-process.env.ENV !== 'local' && Sentry.init({
+process.env.NODE_ENV !== 'local' && Sentry.init({
   dsn: 'https://850e9d0d7469411e9a1360958711fbba@sentry.io/1788533',
-  environment: process.env.ENV
+  environment: process.env.NODE_ENV
 });
-process.env.ENV !== 'local' && app.use(Sentry.Handlers.requestHandler()) && app.use(Sentry.Handlers.errorHandler());
+process.env.NODE_ENV !== 'local' && app.use(Sentry.Handlers.requestHandler()) && app.use(Sentry.Handlers.errorHandler());
 
 require('./config/express').default(app);
 require('./config/routes').default(app);
