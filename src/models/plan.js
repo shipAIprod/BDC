@@ -21,6 +21,10 @@ let Plan = database.define('plan', {
   extraInfo: {
     type: Sequelize.STRING,
     allowNull: true
+  },
+  phoneNumberCount: {
+    type: Sequelize.INTEGER,
+    allowNull: true
   }
 });
 

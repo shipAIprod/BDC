@@ -17,6 +17,7 @@ import UserAsset from '../../models/user_asset';
 import User from '../../models/user';
 import EndpointSetting from '../../models/endpoint_setting';
 import * as EmailController from '../../api/email/email.controller';
+import * as MessagingService from "../../controllers/twilio/messagingService";
 // import Tour from '../../models/tour'; // add tour when ready to merge with master
 
 const getUserPollIds = async (userId) => await Poll
@@ -25,7 +26,7 @@ const getUserPollIds = async (userId) => await Poll
 const getActivePoll = async (userId) => await Poll.findOne({ where: { isActive: true, isDeleted: false, userId }, raw: true }).catch();
 const getQuestions = async (pollIds) => await PollQuestion.findAll({ where: { pollId: pollIds }, raw: true }).catch();
 const getOptions = async (questionIds) => await PollOption.findAll({ where: { questionId: questionIds }, raw: true }).catch();
-const getUserInfo = async (userId) => await User.findOne({ where: { userId }, raw: true }).catch();
+const getUserInfo = async (userId) => await User.findOne({ where: { userId }, include: [ UserSettings ], raw: true }).catch();
 
 // const deleteFromUserTours = userId => Tour.destroy({ where: { userId } });
 
@@ -263,12 +264,23 @@ const notifyTeam = (user) => {
   }, (response) => {
     //
   });
-}
+};
+
+const deletePhoneNumbers = (user) => {
+  const messagingSid = user['user_setting.messagingSid'];
+  const phoneSID = user['user_setting.phoneSID'];
+  if (messagingSid) {
+    return MessagingService.removeServicePhoneNumbers(messagingSid, null);
+  } else if (phoneSID) {
+    return MessagingService.removePhoneNumber(messagingSid, phoneSID);
+  }
+};
 
 const deleteUserContent = async (userId) => {
   const userInfo = await getUserInfo(userId);
   if(userInfo) {
     const pollIds = await getUserPollIds(userId);
+    await deletePhoneNumbers(userInfo);
     await deleteFromDDB(userId, pollIds);
     await deleteFromIndependentTables(userId, pollIds);
     await deleteQuestions(pollIds);
