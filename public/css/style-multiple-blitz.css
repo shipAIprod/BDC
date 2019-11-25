@@ -500,6 +500,12 @@ a:focus, button:focus {
   font-family: Helvetica Neue, Arial, Helvetica, sans-serif, sans;
   color: #000;
 }
+.dark .footer-powered {
+  opacity: 0.75;
+}
+.dark .footer-powered p {
+  color: #fff;
+}
 .footer-powered img {
   width: 60px;
   height: auto;
@@ -751,6 +757,15 @@ a:focus, button:focus {
 .btn-backtostart:focus {
   color: #000;
 }
+.dark .btn-backtostart {
+  color: #F5F5F5;
+}
+
+.dark .btn-backtostart:hover,
+.dark .btn-backtostart:focus {
+  color: #fff;
+}
+
 .show-results .btn-backtostart {
   bottom: 0;
   opacity: 1;
