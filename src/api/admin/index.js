@@ -11,6 +11,7 @@ router.get('/user', controller.getUserByEmail);
 router.post('/controls/:operation', controller.singleOperation);
 router.post('/controls', controller.updateUserData());
 router.delete('/user/:userId', remove.deleteUserInfo);
+router.get('/user/endpoint/voters', controller.getVotersInfo);
 router.post('/notifyUsers', controller.notifyUsers);
 
 module.exports = router;
