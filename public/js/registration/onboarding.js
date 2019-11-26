@@ -148,7 +148,7 @@ function onSignInPPT(userInfo) {
 
 function routeToPollsPage() {
   var origin = BrowserStorage.get('origin');
-  if (!origin || origin === 'web') {
+  if (!googleSlidesReady() && (!origin || origin === 'web')) {
     location.href = '/poll/list';
   } else {
     location.href = basePath + 'api/v1/ppt/authorization';
