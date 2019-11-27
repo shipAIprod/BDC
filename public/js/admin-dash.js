@@ -112,6 +112,23 @@ $(".add-phone-number button").on('click', function(e) {
   addPhoneNumbers(userId, phoneNumberCount);
 });
 
+$('.phone-number-list').on('click', '.delete-phone-number', function(e) {
+  e.preventDefault();
+  var $row = $(this).closest('tr'),
+      phoneSid = $row.data('phoneSid'),
+      serviceSid = $row.data('serviceSid');
+  removePhoneNumber(serviceSid, phoneSid, function(isRemoved) {
+    isRemoved && $row.hide(300);
+  });
+});
+
+$('.service-name button').on('click', function(e) {
+  e.preventDefault();
+  var serviceSid = $(this).data('serviceId'),
+      phoneSid = $(this).data('phoneSid');
+  removeMessagingService(serviceSid, phoneSid, userId);
+});
+
 const tokenCheck = function() {
   if (!token) {
     window.location.href = redirectPath;
@@ -349,12 +366,8 @@ const addPhoneNumbers = function(userId, phoneNumberCount) {
 const removePhoneNumber = function(serviceSid, phoneSid, cb) {
   if (!confirm("Are you sure you want to remove phone number from messaging service")) return;
   $.ajax({
-    url: basePath + 'admin/messagingService/phoneNumber',
+    url: basePath + 'admin/messagingService/' + serviceSid + '/phoneNumber/' + phoneSid,
     type: 'DELETE',
-    data: {
-      serviceSid: serviceSid,
-      phoneSid: phoneSid
-    },
     headers: {
       'Authorization': 'Bearer ' + token
     },
@@ -384,30 +397,23 @@ const isMainPhoneNumber = function(phoneSID) {
   return userInfo.user.user_setting.phoneSID === phoneSID;
 };
 
+const createPhoneNumberRow = function(phoneNumber) {
+  var phoneSid = phoneNumber.sid;
+  var serviceSid = phoneNumber.serviceSid;
+  var $phoneItem = $('.template .phone-item').clone();
+  $phoneItem.find('td:first-child').text(phoneSid);
+  $phoneItem.find('td:nth-child(2)').text(phoneNumber.phoneNumber);
+  isMainPhoneNumber(phoneSid) && $phoneItem.find('td button').closest('td').html('<i>Main</i>');
+  $phoneItem.data('phoneSid', phoneSid);
+  $phoneItem.data('serviceSid', serviceSid);
+  return $phoneItem;
+};
+
 const showMessagingServicePhoneNumbers = function(phoneNumbers) {
-  var $phoneItem,
-      phoneSid,
-      serviceSid;
+  var $phoneItem;
   $('.phone-number-list tr').remove();
   for (var i = 0; i < phoneNumbers.length; i++) {
-    phoneSid = phoneNumbers[i].sid;
-    serviceSid = phoneNumbers[i].serviceSid;
-    $phoneItem = $('.template .phone-item').clone();
-    $phoneItem.find('td:first-child').text(phoneSid);
-    $phoneItem.find('td:nth-child(2)').text(phoneNumbers[i].phoneNumber);
-    if (isMainPhoneNumber(phoneSid)) {
-      $phoneItem.find('td button').closest('td').html('<i>Main</i>');
-    } else {
-      (function(phoneSid, serviceSid) {
-        var $row;
-        $phoneItem.find('td button').on('click', function() {
-          $row = $(this).closest('tr');
-          removePhoneNumber(serviceSid, phoneSid, function(isRemoved) {
-            isRemoved && $row.hide(300);
-          });
-        });
-      })(phoneSid, serviceSid);
-    }
+    $phoneItem = createPhoneNumberRow(phoneNumbers[i]);
     $('.phone-number-list table').append($phoneItem);
   }
 };
@@ -477,9 +483,8 @@ const showMessagingService = function(userId) {
     if (data.phoneNumbers && data.phoneNumbers.length) {
       $('.messaging-service .no-messaging-service').hide();
       $('.messaging-service .available-messaging-service').show();
-      $('.service-name button').off('click').one('click', function() {
-        removeMessagingService(data.sid, userInfo.user.user_setting.phoneSID, userId);
-      });
+      $('.service-name button').data('serviceId', data.sid);
+      $('.service-name button').data('phoneSid', userInfo.user.user_setting.phoneSID);
       showMessagingServicePhoneNumbers(data.phoneNumbers);
     } else {
       !data.sid && $('.messaging-service .no-messaging-service').show();

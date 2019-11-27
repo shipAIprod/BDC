@@ -2,7 +2,7 @@ import express from 'express';
 
 import * as controller from './userAccount';
 import * as remove from './deleteUser';
-import * as messagingService from "../../controllers/twilio/messagingService";
+import * as messagingService from "./messagingService";
 
 const router = express.Router();
 
@@ -17,7 +17,7 @@ router.post('/notifyUsers', controller.notifyUsers);
 router.post('/messagingService', messagingService.createMessagingServiceWithPhoneNumbers);
 router.get('/messagingService', messagingService.getMessagingService);
 router.delete('/messagingService', messagingService.removeMessagingService);
-router.delete('/messagingService/phoneNumber', messagingService.deletePhoneNumber);
+router.delete('/messagingService/:serviceSid/phoneNumber/:phoneSid', messagingService.deletePhoneNumber);
 router.post('/messagingService/phoneNumbers', messagingService.addPhoneNumbers);
 
 module.exports = router;

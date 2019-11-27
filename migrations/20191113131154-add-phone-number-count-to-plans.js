@@ -8,25 +8,21 @@ const records = [
 
 module.exports = {
   up: (queryInterface, Sequelize) => {
-    return Promise.all([
-      queryInterface.addColumn(
-        'plans',
-        'phoneNumberCount',
-        {
-          type: Sequelize.INTEGER,
-          allowNull: true
-        }
-      )
-    ]).then(() => {
-      const promises = records.map((r) => queryInterface.sequelize.query(`
+    return queryInterface.addColumn(
+      'plans',
+      'phoneNumberCount',
+      {
+        type: Sequelize.INTEGER,
+        allowNull: true
+      }
+    ).then(() =>
+      Promise.all(records.map((r) => queryInterface.sequelize.query(`
         UPDATE plans 
         SET phoneNumberCount=:count
         WHERE id=:planId;
-      `, {
-        replacements: r
-      }));
-      return Promise.all(promises);
-    })
+      `, { replacements: r })
+      ))
+    );
   },
   down: (queryInterface, Sequelize) => {}
 };

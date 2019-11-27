@@ -16,6 +16,7 @@ import UserTemplate from '../../models/user_template';
 import UserAsset from '../../models/user_asset';
 import User from '../../models/user';
 import EndpointSetting from '../../models/endpoint_setting';
+import TwilioController from '../../controllers/twilio/controller';
 import * as EmailController from '../../api/email/email.controller';
 import * as MessagingService from "../../controllers/twilio/messagingService";
 // import Tour from '../../models/tour'; // add tour when ready to merge with master
@@ -272,7 +273,7 @@ const deletePhoneNumbers = (user) => {
   if (messagingSid) {
     return MessagingService.removeServicePhoneNumbers(messagingSid, null);
   } else if (phoneSID) {
-    return MessagingService.removePhoneNumber(messagingSid, phoneSID);
+    return TwilioController.removePhoneNumber(phoneSID);
   }
 };
 
