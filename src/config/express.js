@@ -45,6 +45,7 @@ export default function(app) {
         {url: /\/plan\//ig, methods: ['GET']},
         {url: /\/poll\/scheduled\/start/ig, methods: ['POST']},
         {url: /\/poll\/scheduled\/stop/ig, methods: ['POST']},
+        {url: /\/poll\/scheduled\/report\/\w+$/ig, methods: ['GET']},
         {url: /\/poll\/stopL/ig, methods: ['PUT']},
         {url: /\/poll\/activateL/ig, methods: ['PUT']},
         {url: /\/poll\/\w+\/active/ig, methods: ['GET']},
