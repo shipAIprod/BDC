@@ -107,8 +107,8 @@ const removePhoneNumber = (serviceSid, phoneSid) =>
 
 const removeServicePhoneNumbers = async (serviceSid, mainPhoneSid) => {
   const phoneNumbers = await getMessagingServicePhoneNumbers(serviceSid);
-  return Promise.all(phoneNumbers.map(async (phoneNumber) =>
-    mainPhoneSid !== phoneNumber.sid && await removePhoneNumber(serviceSid, phoneNumber.sid)
+  return Promise.all(phoneNumbers.map((phoneNumber) =>
+    mainPhoneSid !== phoneNumber.sid && removePhoneNumber(serviceSid, phoneNumber.sid)
   ));
 };
 

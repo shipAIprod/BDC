@@ -118,7 +118,7 @@ $('.phone-number-list').on('click', '.delete-phone-number', function(e) {
       phoneSid = $row.data('phoneSid'),
       serviceSid = $row.data('serviceSid');
   removePhoneNumber(serviceSid, phoneSid, function(isRemoved) {
-    isRemoved && $row.hide(300);
+    isRemoved && $row.hide(300) && $row.remove();
   });
 });
 
@@ -401,8 +401,8 @@ const createPhoneNumberRow = function(phoneNumber) {
   var phoneSid = phoneNumber.sid;
   var serviceSid = phoneNumber.serviceSid;
   var $phoneItem = $('.template .phone-item').clone();
-  $phoneItem.find('td:first-child').text(phoneSid);
-  $phoneItem.find('td:nth-child(2)').text(phoneNumber.phoneNumber);
+  $phoneItem.find('.phone-sid-col').text(phoneSid);
+  $phoneItem.find('.phone-number-col').text(phoneNumber.phoneNumber);
   isMainPhoneNumber(phoneSid) && $phoneItem.find('td button').closest('td').html('<i>Main</i>');
   $phoneItem.data('phoneSid', phoneSid);
   $phoneItem.data('serviceSid', serviceSid);
