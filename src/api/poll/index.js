@@ -50,6 +50,6 @@ router.put('/reset', update.reset);
 router.put('/reset/all', update.resetAll);
 router.post('/scheduled/start', update.isScheduledPollAuthTokenValid, update.activate(), twitterController.prepareData, twitterController.tweet());
 router.post('/scheduled/stop', update.isScheduledPollAuthTokenValid, update.stop);
-router.get('/scheduled/report/:period', pollReport.isAuthTokenValid, pollReport.getWeeklyReport);
+router.get('/scheduled/report/:period', pollReport.isAuthTokenValid, pollReport.getReport);
 
 module.exports = router;
