@@ -12,6 +12,7 @@ function initSignUpPage(officeReady) {
   } else {
     perpetualLogin();
   }
+  setAuthorizationParameters('self', 'signup', env);
   $('input[name="accountName"]').focus();
   $('#create-user-form').submit(function(event) {
     event.preventDefault();
@@ -103,8 +104,6 @@ function onSignIn(userInfo) {
   if(reRouting) return;
   reRouting = true;
   var nextLink = '';
-
-  getParameterByName('referrer') !== 'ppt' && setAuthorizationParameters('self', 'signin', 'web');
   if(userInfo.phoneNumber) {
     if(env === 'ppt') {
       nextLink = urls.mainPage;
@@ -120,7 +119,6 @@ function onSignIn(userInfo) {
   } else {
     window.location.href = nextLink;
   }
-
 }
 
 function checkAuthorization(cb) {
