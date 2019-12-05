@@ -27,5 +27,5 @@ function getQueryParam (param) {
       return searchArr[1];
     }
   }
-};
+}
 
