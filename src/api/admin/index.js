@@ -2,7 +2,6 @@ import express from 'express';
 
 import * as controller from './userAccount';
 import * as remove from './deleteUser';
-import * as messagingService from "./messagingService";
 
 const router = express.Router();
 
@@ -14,10 +13,6 @@ router.post('/controls', controller.updateUserData());
 router.delete('/user/:userId', remove.deleteUserInfo);
 router.post('/notifyUsers', controller.notifyUsers);
 
-router.post('/messagingService', messagingService.createMessagingServiceWithPhoneNumbers);
-router.get('/messagingService', messagingService.getMessagingService);
-router.delete('/messagingService', messagingService.removeMessagingService);
-router.delete('/messagingService/:serviceSid/phoneNumber/:phoneSid', messagingService.deletePhoneNumber);
-router.post('/messagingService/phoneNumbers', messagingService.addPhoneNumbers);
+router.use('/messagingService', require('../messagingService'));
 
 module.exports = router;

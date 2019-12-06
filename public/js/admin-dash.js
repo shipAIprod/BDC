@@ -170,6 +170,12 @@ const collectNewData = function() {
   };
 };
 
+const checkUnauthorizedError = function(error) {
+  if (error.status === 401) {
+    window.location.href = redirectPath;
+  }
+};
+
 const notifyUsers = function(data) {
   $.ajax({
     url: basePath + 'admin/notifyUsers',
@@ -185,9 +191,7 @@ const notifyUsers = function(data) {
       });
     },
     error: function(err) {
-      if (err.status === 401) {
-        window.location.href = redirectPath;
-      }
+      checkUnauthorizedError(err);
       console.log("Failed to notify users", err);
       showErrorMessage("Failed to notify users");
     }
@@ -221,9 +225,7 @@ const updateUserData = function(newData, email) {
       getUserByEmail(email);
     },
     error: function(err) {
-      if (err.status === 401) {
-        window.location.href = redirectPath;
-      }
+      checkUnauthorizedError(err);
       var message = "";
       if (err.status === 409) {
         message = "Account name or email already taken";
@@ -251,15 +253,12 @@ const deleteUser = function(userId) {
       $('.update-user').hide();
     },
     error: function(err) {
-      if (err.status === 401) {
-        window.location.href = redirectPath;
-      } else {
-        UiNotification.new("Unable to delete user, contact eng", {
-          type: "error",
-          timeout: true
-        });
-        console.log("Error: ", err);
-      }
+      checkUnauthorizedError(err);
+      UiNotification.new("Unable to delete user, contact eng", {
+        type: "error",
+        timeout: true
+      });
+      console.log("Error: ", err);
     }
   });
 };
@@ -318,15 +317,12 @@ const createMessagingServiceWithPhoneNumbers = function(userId, phoneNumberCount
       showMessagingService(userId);
     },
     error: function(err) {
-      if (err.status === 401) {
-        window.location.href = redirectPath;
-      } else {
-        var errorMessage = err.responseJSON.error + ' <br> ' + err.responseJSON.message;
-        UiNotification.new(errorMessage, {
-          type: 'error',
-          timeout: true
-        });
-      }
+      checkUnauthorizedError(err);
+      var errorMessage = err.responseJSON.error + ' <br> ' + err.responseJSON.message;
+      UiNotification.new(errorMessage, {
+        type: 'error',
+        timeout: true
+      });
     }
   });
 };
@@ -350,15 +346,12 @@ const addPhoneNumbers = function(userId, phoneNumberCount) {
       showMessagingService(userId);
     },
     error: function(err) {
-      if (err.status === 401) {
-        window.location.href = redirectPath;
-      } else {
-        var errorMessage = err.responseJSON.error + ' <br> ' + err.responseJSON.message;
-        UiNotification.new(errorMessage, {
-          type: 'error',
-          timeout: true
-        });
-      }
+      checkUnauthorizedError(err);
+      var errorMessage = err.responseJSON.error + ' <br> ' + err.responseJSON.message;
+      UiNotification.new(errorMessage, {
+        type: 'error',
+        timeout: true
+      });
     }
   });
 };
@@ -379,15 +372,12 @@ const removePhoneNumber = function(serviceSid, phoneSid, cb) {
       cb(true);
     },
     error: function(err) {
-      if (err.status === 401) {
-        window.location.href = redirectPath;
-      } else {
-        var errorMessage = err.responseJSON.error + ' <br> ' + err.responseJSON.message;
-        UiNotification.new(errorMessage, {
-          type: 'error',
-          timeout: true
-        });
-      }
+      checkUnauthorizedError(err);
+      var errorMessage = err.responseJSON.error + ' <br> ' + err.responseJSON.message;
+      UiNotification.new(errorMessage, {
+        type: 'error',
+        timeout: true
+      });
       cb(false);
     }
   });
@@ -397,7 +387,7 @@ const isMainPhoneNumber = function(phoneSID) {
   return userInfo.user.user_setting.phoneSID === phoneSID;
 };
 
-const createPhoneNumberRow = function(phoneNumber) {
+const createPhoneNumberData = function(phoneNumber) {
   var phoneSid = phoneNumber.sid;
   var serviceSid = phoneNumber.serviceSid;
   var $phoneItem = $('.template .phone-item').clone();
@@ -413,7 +403,7 @@ const showMessagingServicePhoneNumbers = function(phoneNumbers) {
   var $phoneItem;
   $('.phone-number-list tr').remove();
   for (var i = 0; i < phoneNumbers.length; i++) {
-    $phoneItem = createPhoneNumberRow(phoneNumbers[i]);
+    $phoneItem = createPhoneNumberData(phoneNumbers[i]);
     $('.phone-number-list table').append($phoneItem);
   }
 };
@@ -432,14 +422,11 @@ const getMessagingService = function(userId, cb) {
       cb(data);
     },
     error: function(err) {
-      if (err.status === 401) {
-        window.location.href = redirectPath;
-      } else {
-        UiNotification.new("Messaging Service not found", {
-          type: "error",
-          timeout: true
-        });
-      }
+      checkUnauthorizedError(err);
+      UiNotification.new("Messaging Service not found", {
+        type: "error",
+        timeout: true
+      });
     }
   });
 };
@@ -447,13 +434,8 @@ const getMessagingService = function(userId, cb) {
 const removeMessagingService = function(serviceSid, phoneSID, userId) {
   if (!confirm("Are you sure you want to remove the messaging service")) return;
   $.ajax({
-    url: basePath + 'admin/messagingService',
+    url: basePath + 'admin/messagingService/' + serviceSid,
     type: 'DELETE',
-    data: {
-      userId: userId,
-      serviceSid: serviceSid,
-      mainPhoneSid: phoneSID
-    },
     headers: {
       'Authorization': 'Bearer ' + token
     },
@@ -465,14 +447,11 @@ const removeMessagingService = function(serviceSid, phoneSID, userId) {
       showMessagingService(userId);
     },
     error: function(err) {
-      if (err.status === 401) {
-        window.location.href = redirectPath;
-      } else {
-        UiNotification.new("Failed to remove messaging service", {
-          type: "error",
-          timeout: true
-        });
-      }
+      checkUnauthorizedError(err);
+      UiNotification.new("Failed to remove messaging service", {
+        type: "error",
+        timeout: true
+      });
     }
   });
 };
@@ -510,15 +489,12 @@ const getUserByEmail = function(email) {
       fillUserData(data.userData);
     },
     error: function(err) {
-      if (err.status === 401) {
-        window.location.href = redirectPath;
-      } else {
-        $('.user-info').hide();
-        UiNotification.new("User not found", {
-          type: "error",
-          timeout: true
-        });
-      }
+      checkUnauthorizedError(err);
+      $('.user-info').hide();
+      UiNotification.new("User not found", {
+        type: "error",
+        timeout: true
+      });
     }
   });
 };
@@ -575,9 +551,7 @@ const getVotersData = function() {
       });
     },
     error: function(err) {
-      if (err.status === 401) {
-        window.location.href = redirectPath;
-      }
+      checkUnauthorizedError(err);
     }
   });
 };

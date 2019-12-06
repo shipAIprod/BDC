@@ -58,6 +58,8 @@ const updateMessagingServiceSid = (userId, serviceSid) =>
     }
   });
 
+const getUserSettingByServiceSid = (serviceSid) => UserSettings.findOne({ where: { messagingSid: serviceSid } });
+
 export default {
   updateActivatingDate: updateActivatingDate,
   resetDeactivatingDate,
@@ -66,5 +68,6 @@ export default {
     update: updatePollsPageLength
   },
   enableTextReply,
-  updateMessagingServiceSid
+  updateMessagingServiceSid,
+  getUserSettingByServiceSid
 };

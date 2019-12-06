@@ -1,15 +1,13 @@
 import twilio from 'twilio';
 
-import twilioController from "./controller";
-import Plan from "../../models/plan";
-import UserSettings from "../../models/user_settings";
-import User from '../../models/user';
+import twilioController from './controller';
+import Plan from '../../models/plan';
 
 const accountSid = process.env.TWILIO_ACCOUNT_SID;
 const authToken = process.env.TWILIO_AUTH_TOKEN;
 const client = new twilio(accountSid, authToken);
 
-const buyRandomPhoneNumber = (phoneNumber, email, isTest = false) =>
+const buyPhoneNumber = (phoneNumber, email, isTest = false) =>
   new Promise((resolve, reject) => {
     twilioController.buyPhoneNumber({
       phoneNumber: phoneNumber,
@@ -34,8 +32,8 @@ const addPhoneNumber = (serviceSid, phoneSid) =>
   .phoneNumbers
   .create({ phoneNumberSid: phoneSid });
 
-const addAccountPhoneNumber = async (serviceSid, phoneSid) =>
-  await addPhoneNumber(serviceSid, phoneSid);
+const addAccountPhoneNumber = (serviceSid, phoneSid) =>
+  addPhoneNumber(serviceSid, phoneSid);
 
 const getAreaCode = (phoneNumber, countryCode) =>
   countryCode === 'GB' ? phoneNumber.substring(0, 4) : phoneNumber.substring(0, 3);
@@ -58,37 +56,21 @@ const addPhoneNumbersToService = async (data) => {
   const areaCode = getAreaCode('' + phoneNumber, countryCode);
   const randomPhoneNumbers = await getRandomPhoneNumbers(areaCode, countryCode, +phoneNumberCount);
   return Promise.all(randomPhoneNumbers.map(async (randomPhoneNumber, i) => {
-    const phoneSid = await buyRandomPhoneNumber(randomPhoneNumber.number, `${email} - ${i + 1}`);
+    const phoneSid = await buyPhoneNumber(randomPhoneNumber.number, `${email} - ${i + 1}`);
     await addPhoneNumber(serviceSid, phoneSid);
   }));
 };
 
-const getUserData = async (userId) => {
-  try {
-    const user = await User.findOne({
-      where: {
-        userId
-      },
-      include: [ UserSettings ]
-    });
-    const { email, phoneNumber, countryCode, user_setting: {phoneSID, messagingSid} } = user;
-    return { email, phoneNumber, countryCode, phoneSID, messagingSid };
-  } catch (error) {
-    console.log('Failed to get User data');
-    return {};
-  }
-};
-
-const fetchMessagingService = async (serviceSid) =>
-  await client.messaging.services(serviceSid)
+const fetchMessagingService = (serviceSid) =>
+  client.messaging.services(serviceSid)
     .fetch();
 
 const removeService = (serviceSid) =>
   client.messaging.services(serviceSid)
   .remove();
 
-const getMessagingServicePhoneNumbers = async (serviceSid) =>
-  await client.messaging.services(serviceSid)
+const getMessagingServicePhoneNumbers = (serviceSid) =>
+  client.messaging.services(serviceSid)
     .phoneNumbers
     .list({limit: 20});
 
@@ -113,7 +95,6 @@ const removeServicePhoneNumbers = async (serviceSid, mainPhoneSid) => {
 };
 
 export default {
-  getUserData,
   addPhoneNumbersToService,
   createMessagingService,
   addAccountPhoneNumber,

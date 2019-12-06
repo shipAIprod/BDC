@@ -234,8 +234,8 @@ const deleteFromDDB = async (userId, pollIds) => {
   DDBDeleteHelper.remove();
 };
 
-const deleteFromIndependentTables = async (userId, pollIds) =>
-  await Promise.all([
+const deleteFromIndependentTables = (userId, pollIds) =>
+  Promise.all([
     deleteFromMediumTokens(userId),
     deleteFromEndpointSettings(userId),
     deleteFromPaymentLogs(userId),
@@ -251,8 +251,8 @@ const deleteFromIndependentTables = async (userId, pollIds) =>
     deleteFromPollSettings(pollIds),
   ]);
 
-const deleteFromCoreTables = async (userId) =>
-  await Promise.all([
+const deleteFromCoreTables = (userId) =>
+  Promise.all([
     deleteFromPolls(userId),
     deleteFromAuthUser(userId)
   ]);
