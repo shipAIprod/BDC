@@ -58,7 +58,12 @@ function initialize() {
         location.href = redirectURL;
       },
       error: function(err) {
-        addErrorMessage(err.responseJSON.err);
+        if (err.status === 401) {
+          location.href = basePath + 'api/v1/registration/signup';
+          return;
+        }
+        var message = err.responseJSON ? err.responseJSON.err : 'Something went wrong.';
+        addErrorMessage(message);
       },
       type: 'PUT',
     });
