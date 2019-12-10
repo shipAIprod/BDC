@@ -18,6 +18,7 @@ const updateByKeyValues = (pollId, userId, keys, values, successClb, errorClb) =
     .then((poll) => {
       if (!poll) {
         typeof errorClb === 'function' && errorClb('poll is not found');
+        return;
       }
       const data = {};
       for (let i = 0; i < keys.length; i++) {
