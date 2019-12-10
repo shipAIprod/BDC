@@ -12,6 +12,7 @@ function initSignUpPage(officeReady) {
   } else {
     perpetualLogin();
   }
+  setAuthorizationParameters('self', 'signup', env);
   $('input[name="accountName"]').focus();
   $('#create-user-form').submit(function(event) {
     event.preventDefault();
@@ -118,7 +119,6 @@ function onSignIn(userInfo) {
   } else {
     window.location.href = nextLink;
   }
-
 }
 
 function checkAuthorization(cb) {
