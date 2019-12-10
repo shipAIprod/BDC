@@ -170,10 +170,21 @@ const collectNewData = function() {
   };
 };
 
-const checkUnauthorizedError = function(error) {
+const showErrorMessage = function(message) {
+  UiNotification.new(message, {
+    type: "error",
+    timeout: true
+  });
+};
+
+const requestErrorHandler = function(error, logMessage, message) {
   if (error.status === 401) {
     window.location.href = redirectPath;
   }
+  message = message || error.responseJSON.error + ' <br> ' + error.responseJSON.message;
+  logMessage = logMessage || message;
+  showErrorMessage(message);
+  console.log(logMessage, err);
 };
 
 const notifyUsers = function(data) {
@@ -191,9 +202,7 @@ const notifyUsers = function(data) {
       });
     },
     error: function(err) {
-      checkUnauthorizedError(err);
-      console.log("Failed to notify users", err);
-      showErrorMessage("Failed to notify users");
+      requestErrorHandler(err, null, 'Failed to notify users');
     }
   });
 };
@@ -225,15 +234,13 @@ const updateUserData = function(newData, email) {
       getUserByEmail(email);
     },
     error: function(err) {
-      checkUnauthorizedError(err);
       var message = "";
       if (err.status === 409) {
         message = "Account name or email already taken";
       } else {
         message = "Something went wrong when updating user information. Please check your input fields and try again";
       }
-      console.log("Could not update user data", err);
-      showErrorMessage(message);
+      requestErrorHandler(err, 'Could not update user data', message);
     }
   });
 };
@@ -253,20 +260,8 @@ const deleteUser = function(userId) {
       $('.update-user').hide();
     },
     error: function(err) {
-      checkUnauthorizedError(err);
-      UiNotification.new("Unable to delete user, contact eng", {
-        type: "error",
-        timeout: true
-      });
-      console.log("Error: ", err);
+      requestErrorHandler(err, null, 'Unable to delete user, contact eng');
     }
-  });
-};
-
-const showErrorMessage = function(message) {
-  UiNotification.new(message, {
-    type: "error",
-    timeout: true
   });
 };
 
@@ -317,12 +312,7 @@ const createMessagingServiceWithPhoneNumbers = function(userId, phoneNumberCount
       showMessagingService(userId);
     },
     error: function(err) {
-      checkUnauthorizedError(err);
-      var errorMessage = err.responseJSON.error + ' <br> ' + err.responseJSON.message;
-      UiNotification.new(errorMessage, {
-        type: 'error',
-        timeout: true
-      });
+      requestErrorHandler(err);
     }
   });
 };
@@ -346,12 +336,7 @@ const addPhoneNumbers = function(userId, phoneNumberCount) {
       showMessagingService(userId);
     },
     error: function(err) {
-      checkUnauthorizedError(err);
-      var errorMessage = err.responseJSON.error + ' <br> ' + err.responseJSON.message;
-      UiNotification.new(errorMessage, {
-        type: 'error',
-        timeout: true
-      });
+      requestErrorHandler(err);
     }
   });
 };
@@ -372,12 +357,7 @@ const removePhoneNumber = function(serviceSid, phoneSid, cb) {
       cb(true);
     },
     error: function(err) {
-      checkUnauthorizedError(err);
-      var errorMessage = err.responseJSON.error + ' <br> ' + err.responseJSON.message;
-      UiNotification.new(errorMessage, {
-        type: 'error',
-        timeout: true
-      });
+      requestErrorHandler(err);
       cb(false);
     }
   });
@@ -422,11 +402,7 @@ const getMessagingService = function(userId, cb) {
       cb(data);
     },
     error: function(err) {
-      checkUnauthorizedError(err);
-      UiNotification.new("Messaging Service not found", {
-        type: "error",
-        timeout: true
-      });
+      requestErrorHandler(err, null, 'Messaging Service not found');
     }
   });
 };
@@ -447,11 +423,7 @@ const removeMessagingService = function(serviceSid, phoneSID, userId) {
       showMessagingService(userId);
     },
     error: function(err) {
-      checkUnauthorizedError(err);
-      UiNotification.new("Failed to remove messaging service", {
-        type: "error",
-        timeout: true
-      });
+      requestErrorHandler(err, null, 'Failed to remove messaging service');
     }
   });
 };
@@ -489,12 +461,8 @@ const getUserByEmail = function(email) {
       fillUserData(data.userData);
     },
     error: function(err) {
-      checkUnauthorizedError(err);
+      requestErrorHandler(err, null, 'User not found');
       $('.user-info').hide();
-      UiNotification.new("User not found", {
-        type: "error",
-        timeout: true
-      });
     }
   });
 };
@@ -551,7 +519,7 @@ const getVotersData = function() {
       });
     },
     error: function(err) {
-      checkUnauthorizedError(err);
+      requestErrorHandler(err);
     }
   });
 };
