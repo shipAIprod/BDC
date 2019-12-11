@@ -177,14 +177,13 @@ const showErrorMessage = function(message) {
   });
 };
 
-const requestErrorHandler = function(error, logMessage, message) {
+const requestErrorHandler = function(error, message) {
   if (error.status === 401) {
     window.location.href = redirectPath;
   }
   message = message || error.responseJSON.error + ' <br> ' + error.responseJSON.message;
-  logMessage = logMessage || message;
   showErrorMessage(message);
-  console.log(logMessage, err);
+  console.log(message, error);
 };
 
 const notifyUsers = function(data) {
@@ -202,7 +201,7 @@ const notifyUsers = function(data) {
       });
     },
     error: function(err) {
-      requestErrorHandler(err, null, 'Failed to notify users');
+      requestErrorHandler(err, 'Failed to notify users');
     }
   });
 };
@@ -240,7 +239,7 @@ const updateUserData = function(newData, email) {
       } else {
         message = "Something went wrong when updating user information. Please check your input fields and try again";
       }
-      requestErrorHandler(err, 'Could not update user data', message);
+      requestErrorHandler(err, message);
     }
   });
 };
@@ -260,7 +259,7 @@ const deleteUser = function(userId) {
       $('.update-user').hide();
     },
     error: function(err) {
-      requestErrorHandler(err, null, 'Unable to delete user, contact eng');
+      requestErrorHandler(err, 'Unable to delete user, contact eng');
     }
   });
 };
@@ -402,7 +401,7 @@ const getMessagingService = function(userId, cb) {
       cb(data);
     },
     error: function(err) {
-      requestErrorHandler(err, null, 'Messaging Service not found');
+      requestErrorHandler(err, 'Messaging Service not found');
     }
   });
 };
@@ -423,7 +422,7 @@ const removeMessagingService = function(serviceSid, phoneSID, userId) {
       showMessagingService(userId);
     },
     error: function(err) {
-      requestErrorHandler(err, null, 'Failed to remove messaging service');
+      requestErrorHandler(err, 'Failed to remove messaging service');
     }
   });
 };
@@ -461,7 +460,7 @@ const getUserByEmail = function(email) {
       fillUserData(data.userData);
     },
     error: function(err) {
-      requestErrorHandler(err, null, 'User not found');
+      requestErrorHandler(err, 'User not found');
       $('.user-info').hide();
     }
   });
