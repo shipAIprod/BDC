@@ -233,7 +233,7 @@ const updateUserCardInfo = (req, res) => {
 const getPhoneNumbers = (req, res) => {
   const areaCode = req.query.areaCode || null;
   const countryCode = req.query.countryCode || 'US';
-  twilioController.getPhoneNumbersByAreaCode(areaCode, countryCode, (list) => {
+  twilioController.getPhoneNumbersByAreaCode(areaCode, countryCode, null, (list) => {
     res.send(list);
   });
 };

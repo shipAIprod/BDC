@@ -373,8 +373,8 @@ const getLatestPollByUserId = (userId, cb) => {
   });
 };
 
-const getAllPollsByUserId = async (userId) => {
-  return await Poll.findAll({
+const getAllPollsByUserId = (userId) =>
+  Poll.findAll({
     where: {
       userId,
       isDeleted: 0
@@ -390,7 +390,6 @@ const getAllPollsByUserId = async (userId) => {
       ['position']
     ]
   });
-};
 
 const filterPollsByTextReply = (polls, {filter, replace}) => {
   const matchingSet = [];

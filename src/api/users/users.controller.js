@@ -263,8 +263,8 @@ function getGroupIds(groups) {
   return groupIds;
 }
 
-const getPublicBackgrounds = async (cb) =>
-  await Asset.findAll({
+const getPublicBackgrounds = (cb) =>
+  Asset.findAll({
     where: {
       type: 'background',
       hidden: false,
@@ -272,8 +272,8 @@ const getPublicBackgrounds = async (cb) =>
     raw: true
   });
 
-const getUserBackgrounds = async (userId) =>
-  await Asset.findAll({
+const getUserBackgrounds = (userId) =>
+  Asset.findAll({
     where: {
       type: 'background',
     },
@@ -286,7 +286,7 @@ const getUserBackgrounds = async (userId) =>
     raw: true
   });
 
-const getGroupBackgrounds = async (groupIds, cb) =>
+const getGroupBackgrounds = (groupIds, cb) =>
   Asset.findAll({
     where: {
       type: 'background',
@@ -556,4 +556,20 @@ export const changeAccountEmail = async (req, res) => {
 export const isUserDeletionAuthTokenValid = (req, res, next) => {
   const token = hash.sha256().update(req.get('token')).digest('hex');
   token === process.env.CRON_AUTH_TOKEN_HASH ? next() : res.status(401).end();
+};
+
+export const getUserTwilioData = async (userId) => {
+  try {
+    const user = await User.findOne({
+      where: {
+        userId
+      },
+      include: [ UserSettings ]
+    });
+    const { email, phoneNumber, countryCode, user_setting: {phoneSID, messagingSid} } = user;
+    return { email, phoneNumber, countryCode, phoneSID, messagingSid };
+  } catch (error) {
+    console.log('Failed to get User data');
+    return {};
+  }
 };

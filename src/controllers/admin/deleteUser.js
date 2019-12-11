@@ -16,7 +16,9 @@ import UserTemplate from '../../models/user_template';
 import UserAsset from '../../models/user_asset';
 import User from '../../models/user';
 import EndpointSetting from '../../models/endpoint_setting';
+import TwilioController from '../../controllers/twilio/controller';
 import * as EmailController from '../../api/email/email.controller';
+import * as MessagingService from "../../controllers/twilio/messagingService";
 // import Tour from '../../models/tour'; // add tour when ready to merge with master
 
 const getUserPollIds = async (userId) => await Poll
@@ -25,7 +27,7 @@ const getUserPollIds = async (userId) => await Poll
 const getActivePoll = async (userId) => await Poll.findOne({ where: { isActive: true, isDeleted: false, userId }, raw: true }).catch();
 const getQuestions = async (pollIds) => await PollQuestion.findAll({ where: { pollId: pollIds }, raw: true }).catch();
 const getOptions = async (questionIds) => await PollOption.findAll({ where: { questionId: questionIds }, raw: true }).catch();
-const getUserInfo = async (userId) => await User.findOne({ where: { userId }, raw: true }).catch();
+const getUserInfo = async (userId) => await User.findOne({ where: { userId }, include: [ UserSettings ], raw: true }).catch();
 
 // const deleteFromUserTours = userId => Tour.destroy({ where: { userId } });
 
@@ -232,8 +234,8 @@ const deleteFromDDB = async (userId, pollIds) => {
   DDBDeleteHelper.remove();
 };
 
-const deleteFromIndependentTables = async (userId, pollIds) =>
-  await Promise.all([
+const deleteFromIndependentTables = (userId, pollIds) =>
+  Promise.all([
     deleteFromMediumTokens(userId),
     deleteFromEndpointSettings(userId),
     deleteFromPaymentLogs(userId),
@@ -249,8 +251,8 @@ const deleteFromIndependentTables = async (userId, pollIds) =>
     deleteFromPollSettings(pollIds),
   ]);
 
-const deleteFromCoreTables = async (userId) =>
-  await Promise.all([
+const deleteFromCoreTables = (userId) =>
+  Promise.all([
     deleteFromPolls(userId),
     deleteFromAuthUser(userId)
   ]);
@@ -263,12 +265,23 @@ const notifyTeam = (user) => {
   }, (response) => {
     //
   });
-}
+};
+
+const deletePhoneNumbers = (user) => {
+  const messagingSid = user['user_setting.messagingSid'];
+  const phoneSID = user['user_setting.phoneSID'];
+  if (messagingSid) {
+    return MessagingService.removeServicePhoneNumbers(messagingSid, null);
+  } else if (phoneSID) {
+    return TwilioController.removePhoneNumber(phoneSID);
+  }
+};
 
 const deleteUserContent = async (userId) => {
   const userInfo = await getUserInfo(userId);
   if(userInfo) {
     const pollIds = await getUserPollIds(userId);
+    await deletePhoneNumbers(userInfo);
     await deleteFromDDB(userId, pollIds);
     await deleteFromIndependentTables(userId, pollIds);
     await deleteQuestions(pollIds);

@@ -4,8 +4,8 @@ import resourceLimitController from '../../controllers/responseLimit/index';
 import planController from '../../controllers/plan/index';
 import userPlan from '../../controllers/user/plan';
 
-const getUserFromSubscriptionId = async (subscriptionId) =>
-  await UserSettings.findOne({
+const getUserFromSubscriptionId = (subscriptionId) =>
+  UserSettings.findOne({
     where: {
       stripeSubscriptionId: subscriptionId
     }

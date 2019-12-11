@@ -96,7 +96,38 @@ $('#change-templates').on('change', function(e) {
   } else {
     $('.templates').hide();
   }
-})
+});
+
+$(".messaging-service .submit").on('click', function(e) {
+  e.preventDefault();
+  tokenCheck();
+  var phoneNumberCount = $(".no-messaging-service option:selected").val();
+  createMessagingServiceWithPhoneNumbers(userId, phoneNumberCount);
+});
+
+$(".add-phone-number button").on('click', function(e) {
+  e.preventDefault();
+  tokenCheck();
+  var phoneNumberCount = $(".add-phone-number option:selected").val();
+  addPhoneNumbers(userId, phoneNumberCount);
+});
+
+$('.phone-number-list').on('click', '.delete-phone-number', function(e) {
+  e.preventDefault();
+  var $row = $(this).closest('tr'),
+      phoneSid = $row.data('phoneSid'),
+      serviceSid = $row.data('serviceSid');
+  removePhoneNumber(serviceSid, phoneSid, function(isRemoved) {
+    isRemoved && $row.hide(300) && $row.remove();
+  });
+});
+
+$('.service-name button').on('click', function(e) {
+  e.preventDefault();
+  var serviceSid = $(this).data('serviceId'),
+      phoneSid = $(this).data('phoneSid');
+  removeMessagingService(serviceSid, phoneSid, userId);
+});
 
 const tokenCheck = function() {
   if (!token) {
@@ -139,6 +170,22 @@ const collectNewData = function() {
   };
 };
 
+const showErrorMessage = function(message) {
+  UiNotification.new(message, {
+    type: "error",
+    timeout: true
+  });
+};
+
+const requestErrorHandler = function(error, message) {
+  if (error.status === 401) {
+    window.location.href = redirectPath;
+  }
+  message = message || error.responseJSON.error + ' <br> ' + error.responseJSON.message;
+  showErrorMessage(message);
+  console.log(message, error);
+};
+
 const notifyUsers = function(data) {
   $.ajax({
     url: basePath + 'admin/notifyUsers',
@@ -154,11 +201,7 @@ const notifyUsers = function(data) {
       });
     },
     error: function(err) {
-      if (err.status === 401) {
-        window.location.href = redirectPath;
-      }
-      console.log("Failed to notify users", err);
-      showErrorMessage("Failed to notify users");
+      requestErrorHandler(err, 'Failed to notify users');
     }
   });
 };
@@ -190,17 +233,13 @@ const updateUserData = function(newData, email) {
       getUserByEmail(email);
     },
     error: function(err) {
-      if (err.status === 401) {
-        window.location.href = redirectPath;
-      }
       var message = "";
       if (err.status === 409) {
         message = "Account name or email already taken";
       } else {
         message = "Something went wrong when updating user information. Please check your input fields and try again";
       }
-      console.log("Could not update user data", err);
-      showErrorMessage(message);
+      requestErrorHandler(err, message);
     }
   });
 };
@@ -220,23 +259,8 @@ const deleteUser = function(userId) {
       $('.update-user').hide();
     },
     error: function(err) {
-      if (err.status === 401) {
-        window.location.href = redirectPath;
-      } else {
-        UiNotification.new("Unable to delete user, contact eng", {
-          type: "error",
-          timeout: true
-        });
-        console.log("Error: ", err);
-      }
+      requestErrorHandler(err, 'Unable to delete user, contact eng');
     }
-  });
-};
-
-const showErrorMessage = function(message) {
-  UiNotification.new(message, {
-    type: "error",
-    timeout: true
   });
 };
 
@@ -268,6 +292,158 @@ const showUserTemplates = function(userData) {
   }
 };
 
+const createMessagingServiceWithPhoneNumbers = function(userId, phoneNumberCount) {
+  $.ajax({
+    url: basePath + 'admin/messagingService',
+    type: 'POST',
+    data: {
+      userId: userId,
+      phoneNumberCount: phoneNumberCount
+    },
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      UiNotification.new('Successfully created messaging service with ' + phoneNumberCount + ' phone numbers' , {
+        type: 'success',
+        timeout: true
+      });
+      showMessagingService(userId);
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+};
+
+const addPhoneNumbers = function(userId, phoneNumberCount) {
+  $.ajax({
+    url: basePath + 'admin/messagingService/phoneNumbers',
+    type: 'POST',
+    data: {
+      userId: userId,
+      phoneNumberCount: phoneNumberCount
+    },
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      UiNotification.new('Successfully added phone numbers to messaging service' , {
+        type: 'success',
+        timeout: true
+      });
+      showMessagingService(userId);
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+};
+
+const removePhoneNumber = function(serviceSid, phoneSid, cb) {
+  if (!confirm("Are you sure you want to remove phone number from messaging service")) return;
+  $.ajax({
+    url: basePath + 'admin/messagingService/' + serviceSid + '/phoneNumber/' + phoneSid,
+    type: 'DELETE',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      UiNotification.new("Successfully removed phone number from messaging service", {
+        type: "success",
+        timeout: true
+      });
+      cb(true);
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+      cb(false);
+    }
+  });
+};
+
+const isMainPhoneNumber = function(phoneSID) {
+  return userInfo.user.user_setting.phoneSID === phoneSID;
+};
+
+const createPhoneNumberData = function(phoneNumber) {
+  var phoneSid = phoneNumber.sid;
+  var serviceSid = phoneNumber.serviceSid;
+  var $phoneItem = $('.template .phone-item').clone();
+  $phoneItem.find('.phone-sid-col').text(phoneSid);
+  $phoneItem.find('.phone-number-col').text(phoneNumber.phoneNumber);
+  isMainPhoneNumber(phoneSid) && $phoneItem.find('td button').closest('td').html('<i>Main</i>');
+  $phoneItem.data('phoneSid', phoneSid);
+  $phoneItem.data('serviceSid', serviceSid);
+  return $phoneItem;
+};
+
+const showMessagingServicePhoneNumbers = function(phoneNumbers) {
+  var $phoneItem;
+  $('.phone-number-list tr').remove();
+  for (var i = 0; i < phoneNumbers.length; i++) {
+    $phoneItem = createPhoneNumberData(phoneNumbers[i]);
+    $('.phone-number-list table').append($phoneItem);
+  }
+};
+
+const getMessagingService = function(userId, cb) {
+  $.ajax({
+    url: basePath + 'admin/messagingService',
+    type: 'GET',
+    data: {
+      userId: userId
+    },
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function(data) {
+      cb(data);
+    },
+    error: function(err) {
+      requestErrorHandler(err, 'Messaging Service not found');
+    }
+  });
+};
+
+const removeMessagingService = function(serviceSid, phoneSID, userId) {
+  if (!confirm("Are you sure you want to remove the messaging service")) return;
+  $.ajax({
+    url: basePath + 'admin/messagingService/' + serviceSid,
+    type: 'DELETE',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      UiNotification.new("Successfully removed messaging service", {
+        type: "success",
+        timeout: true
+      });
+      showMessagingService(userId);
+    },
+    error: function(err) {
+      requestErrorHandler(err, 'Failed to remove messaging service');
+    }
+  });
+};
+
+const showMessagingService = function(userId) {
+  getMessagingService(userId, function(data) {
+    data.friendlyName ? $('.service-friendly-name').html('Messaging Service - <b>' + data.friendlyName + '</b>') : $('.service-friendly-name').text('');
+    if (data.phoneNumbers && data.phoneNumbers.length) {
+      $('.messaging-service .no-messaging-service').hide();
+      $('.messaging-service .available-messaging-service').show();
+      $('.service-name button').data('serviceId', data.sid);
+      $('.service-name button').data('phoneSid', userInfo.user.user_setting.phoneSID);
+      showMessagingServicePhoneNumbers(data.phoneNumbers);
+    } else {
+      !data.sid && $('.messaging-service .no-messaging-service').show();
+      $('.messaging-service .available-messaging-service').hide();
+    }
+    $('.messaging-service').show();
+  });
+};
+
 const getUserByEmail = function(email) {
   $.ajax({
     url: basePath + 'admin/user?email=' + email,
@@ -284,15 +460,8 @@ const getUserByEmail = function(email) {
       fillUserData(data.userData);
     },
     error: function(err) {
-      if (err.status === 401) {
-        window.location.href = redirectPath;
-      } else {
-        $('.user-info').hide();
-        UiNotification.new("User not found", {
-          type: "error",
-          timeout: true
-        });
-      }
+      requestErrorHandler(err, 'User not found');
+      $('.user-info').hide();
     }
   });
 };
@@ -329,6 +498,7 @@ const fillUserData = function(userData) {
     $('#change-plan').append($("<option value='" + userData.plans[i].id + "'>[" + userData.plans[i].name + "][" + userData.plans[i].location + "][" + userData.plans[i].userStatus + "][" + userData.plans[i].length + "]</option>"));
   }
   $('#change-plan').val(userData.user.plan.id);
+  showMessagingService(userId);
 };
 
 const getVotersData = function() {
@@ -348,9 +518,7 @@ const getVotersData = function() {
       });
     },
     error: function(err) {
-      if (err.status === 401) {
-        window.location.href = redirectPath;
-      }
+      requestErrorHandler(err);
     }
   });
 };

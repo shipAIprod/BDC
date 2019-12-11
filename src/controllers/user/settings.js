@@ -23,7 +23,6 @@ const resetDeactivatingDate = (userId) =>
     }
   });
 
-
 const getPollsPageLength = async (userId) =>
   (await UserSettings.findOne({
     where: {
@@ -50,6 +49,17 @@ const enableTextReply = async (userId, enable = 0) =>
     }
   });
 
+const updateMessagingServiceSid = (userId, serviceSid) =>
+  UserSettings.update({
+    messagingSid: serviceSid
+  }, {
+    where: {
+      userId
+    }
+  });
+
+const getUserSettingByServiceSid = (serviceSid) => UserSettings.findOne({ where: { messagingSid: serviceSid } });
+
 export default {
   updateActivatingDate: updateActivatingDate,
   resetDeactivatingDate,
@@ -57,5 +67,7 @@ export default {
     get: getPollsPageLength,
     update: updatePollsPageLength
   },
-  enableTextReply
+  enableTextReply,
+  updateMessagingServiceSid,
+  getUserSettingByServiceSid
 };
