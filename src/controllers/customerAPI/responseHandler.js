@@ -1,6 +1,7 @@
 import moment from 'moment';
 import js2xmlparser from 'js2xmlparser';
 import votePercentages from '../../api/poll/votePercentages';
+import userPhoneNumber from '../../controllers/user/phoneNumber';
 
 export function forPoll(req, res) {
   if (!req.poll.poll_questions ||
@@ -22,7 +23,7 @@ export function forPoll(req, res) {
     creationDate: req.poll.createdAt,
     latestChange: req.poll.updatedAt,
     phone: req.userFromCustomerAPI.phoneNumber,
-    formattedPhone: req.userFromCustomerAPI.phoneNumber,
+    formattedPhone: userPhoneNumber.format(req.userFromCustomerAPI.phoneNumber, req.userFromCustomerAPI.countryCode),
     totalVotes: 0,
     question: req.poll.poll_questions[0].question,
     choices: { choice: [] }
