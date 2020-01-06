@@ -5,6 +5,27 @@ import PollOption from '../../models/poll_option';
 import PollSetting from '../../models/poll_settings';
 import * as EmailController from "../../api/email/email.controller";
 import json2csv from 'json2csv';
+import VotePercentages from "../../api/poll/votePercentages";
+
+const getVotes = (pollId) => {
+  const votes = { SMS: 0, WEB: 0, Overall: 0 };
+  const collectVotes = (data, key) => {
+    for (const item in data) {
+      if (!data.hasOwnProperty(item)) continue;
+      votes[key] += data[item];
+    }
+  };
+  return new Promise((resolve, reject) => {
+    if (!pollId) return reject();
+    VotePercentages.getResults(pollId, (data) => {
+      for (const key of Object.keys(votes)) {
+        if (!data || !data.Item || !data.Item[key]) continue;
+        collectVotes(data.Item[key], key);
+      }
+      resolve(votes);
+    });
+  });
+};
 
 const getAllPollsCreatedAfter = async (dateCreated) => {
   const userPolls = await User.findAll({
@@ -20,17 +41,18 @@ const getAllPollsCreatedAfter = async (dateCreated) => {
       order: [['position']]
     }]
   });
-  return userPolls.map(item =>
-    item.polls.map(poll => ({
-      email: item.email,
-      accountName: item.accountName,
-      name: item.name,
-      type: poll.type,
-      createdAt: poll.createdAt,
-      questions: poll.poll_questions[0].question,
-      answers: poll.poll_questions[0].poll_options.map(option => option.optionText)
-    }))
-  ).reduce((result, innerArr) => [...result, ...innerArr], []);
+  return Promise.all(userPolls.map(item =>
+      item.polls.map(async poll => ({
+        email: item.email,
+        accountName: item.accountName,
+        name: item.name,
+        type: poll.type,
+        createdAt: poll.createdAt,
+        questions: poll.poll_questions[0].question,
+        answers: poll.poll_questions[0].poll_options.map(option => option.optionText),
+        votes: await getVotes(poll.id)
+      }))
+  ).reduce((result, innerArr) => [...result, ...innerArr], []));
 };
 
 const generateCSVFile = (polls) => {
@@ -52,6 +74,10 @@ const generateCSVFile = (polls) => {
   {
     label: 'Poll Answers',
     value: 'answers'
+  },
+  {
+    label: 'Poll Votes',
+    value: 'votes'
   }];
   const json2csvParser = new json2csv.Parser({ fields });
   return json2csvParser.parse(polls);
