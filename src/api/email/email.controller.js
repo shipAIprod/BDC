@@ -42,10 +42,11 @@ export function listRequest(req, res) {
      req.body.type.length > 50) {
     return res.status(400).end();
   }
+  const email = req.body.emailTo || process.env.marketingMail;
   sendEmail({
     subject: req.body.type,
     body: req.body.email,
-    email: process.env.marketingMail
+    email
   }, (response) => {
     res.status(response.statusCode).end();
   });
