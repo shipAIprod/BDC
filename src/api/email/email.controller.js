@@ -3,6 +3,8 @@ import config from '../../config/environment';
 
 sgMail.setApiKey(config.SENDGRID_API_KEY);
 
+const RECIPIENT_EMAILS = ['leads@excitem.tv'];
+
 export function sendEmail({ subject, body, email, attachment }, cb) {
   const message = {
     to: email,
@@ -36,10 +38,13 @@ export function sendEmail({ subject, body, email, attachment }, cb) {
 }
 
 export function listRequest(req, res) {
-  if(typeof req.body.email !== 'string' ||
+  if (typeof req.body.email !== 'string' ||
      req.body.email.length > 320 ||
      typeof req.body.type !== 'string' ||
      req.body.type.length > 50) {
+    return res.status(400).end();
+  }
+  if (req.body.emailTo && RECIPIENT_EMAILS.indexOf(req.body.emailTo) === -1) {
     return res.status(400).end();
   }
   const email = req.body.emailTo || process.env.marketingMail;
