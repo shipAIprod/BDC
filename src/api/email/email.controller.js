@@ -55,6 +55,7 @@ export function listRequest(req, res) {
     });
   } catch (error) {
     console.log('Error in the listRequest function', error);
+    res.status(400).json({ error: 'Error while sending an email'});
   }
 }
 
