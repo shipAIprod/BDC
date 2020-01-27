@@ -1,42 +1,7 @@
 (function(links, addIn, storage, notice, auth) {
 'use strict';
 
-  $('#fb-button').on('click', function (e) {
-    e.preventDefault();
-    auth.facebookAuth();
-  });
-
-  $('.btn-google').on('click', function (e) {
-    e.preventDefault();
-    auth.googleAuth();
-  });
-
-  $('#login-form').submit(function (e) {
-    e.preventDefault();
-    var email = $(this).find('[name=email]').val();
-    var password = $(this).find('[name=password]').val();
-    auth.emailAuth('signin');
-    auth.login(email, password, function (err, data) {
-      if (err) {
-        notice.new('Incorrect email/password', {
-          type: 'error',
-          timeout: true,
-        });
-      } else {
-        addIn.onLogin(data.user);
-      }
-    });
-  });
-
-  $('#signup').on('click', function (e) {
-    e.preventDefault();
-    auth.emailAuth('signup');
-    console.log('emailSignUp', urls.signup);
-    addIn.next(urls.signup);
-  });
-
-  $('.reset-password-link').on('click', function(e) {
-    e.preventDefault();
+  function sendForgotPasswordRequest() {
     if(!$('.forgot-password-email').val() || !$('.forgot-password-email')[0].checkValidity()) {
       return notice.new('Please check your email and try again', {
         type: 'error',
@@ -56,5 +21,48 @@
         });
       }
     });
+  }
+
+  function loginUser() {
+    var email = $(this).find('[name=email]').val();
+    var password = $(this).find('[name=password]').val();
+    auth.emailAuth('signin');
+    auth.login(email, password, function (err, data) {
+      if (err) {
+        notice.new('Incorrect email/password', {
+          type: 'error',
+          timeout: true,
+        });
+      } else {
+        addIn.onLogin(data.user);
+      }
+    });
+  }
+
+  $('#fb-button').on('click', function (e) {
+    e.preventDefault();
+    auth.facebookAuth();
+  });
+
+  $('.btn-google').on('click', function (e) {
+    e.preventDefault();
+    auth.googleAuth();
+  });
+
+  $('#login-form').submit(function (e) {
+    e.preventDefault();
+    $('.form-login').is(':visible') ? loginUser() : sendForgotPasswordRequest();
+  });
+
+  $('#signup').on('click', function (e) {
+    e.preventDefault();
+    auth.emailAuth('signup');
+    console.log('emailSignUp', urls.signup);
+    addIn.next(urls.signup);
+  });
+
+  $('.reset-password-link').on('click', function(e) {
+    e.preventDefault();
+    sendForgotPasswordRequest();
   });
 })(urls, AddIn, BrowserStorage, UiNotification, Authentication);
