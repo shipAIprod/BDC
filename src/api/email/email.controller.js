@@ -50,9 +50,9 @@ export function listRequest(req, res) {
       subject,
       body: message,
       email
-    }, (response) => {
-      res.status(response.statusCode).end();
-    });
+    }, (response) =>
+      res.status(response.statusCode).end()
+    );
   } catch (error) {
     console.log('Error in the listRequest function', error);
     res.status(400).json({ error: 'Error while sending an email'});
