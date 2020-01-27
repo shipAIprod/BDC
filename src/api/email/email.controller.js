@@ -3,6 +3,8 @@ import config from '../../config/environment';
 
 sgMail.setApiKey(config.SENDGRID_API_KEY);
 
+const RECIPIENT_EMAILS = { 'leads': process.env.leadsMail };
+
 export function sendEmail({ subject, body, email, attachment }, cb) {
   const message = {
     to: email,
@@ -36,19 +38,25 @@ export function sendEmail({ subject, body, email, attachment }, cb) {
 }
 
 export function listRequest(req, res) {
-  if(typeof req.body.email !== 'string' ||
-     req.body.email.length > 320 ||
-     typeof req.body.type !== 'string' ||
-     req.body.type.length > 50) {
-    return res.status(400).end();
+  try {
+    const { email: message, type:  subject, list } = req.body;
+    if (typeof message !== 'string' || message.length > 320 ||
+      typeof subject !== 'string' || subject.length > 50 ||
+      (list && !RECIPIENT_EMAILS[list])) {
+      return res.status(400).end();
+    }
+    const email =  !list ? process.env.marketingMail : RECIPIENT_EMAILS[list];
+    sendEmail({
+      subject,
+      body: message,
+      email
+    }, (response) =>
+      res.status(response.statusCode).end()
+    );
+  } catch (error) {
+    console.log('Error in the listRequest function', error);
+    res.status(400).json({ error: 'Error while sending an email'});
   }
-  sendEmail({
-    subject: req.body.type,
-    body: req.body.email,
-    email: process.env.marketingMail
-  }, (response) => {
-    res.status(response.statusCode).end();
-  });
 }
 
 export function forgotPassword(req, res, next) {
