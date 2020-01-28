@@ -1,18 +1,29 @@
 (function(links, addIn, storage, notice, auth) {
 'use strict';
 
-  $('#fb-button').on('click', function (e) {
-    e.preventDefault();
-    auth.facebookAuth();
-  });
+  function sendForgotPasswordRequest() {
+    if (!$('.forgot-password-email').val() || !$('.forgot-password-email')[0].checkValidity()) {
+      return notice.new('Please check your email and try again', {
+        type: 'error',
+        timeout: true,
+      });
+    }
+    auth.sendPasswordResetEmail($('.forgot-password-email').val(), function(err, response) {
+      if (err) {
+        notice.new('Please check your email and try again', {
+          type: 'error',
+          timeout: true,
+        });
+      } else {
+        notice.new('Please check your email, we have sent a password reset link', {
+          type: 'success',
+          timeout: true,
+        });
+      }
+    });
+  }
 
-  $('.btn-google').on('click', function (e) {
-    e.preventDefault();
-    auth.googleAuth();
-  });
-
-  $('#login-form').submit(function (e) {
-    e.preventDefault();
+  function loginUser() {
     var email = $(this).find('[name=email]').val();
     var password = $(this).find('[name=password]').val();
     auth.emailAuth('signin');
@@ -26,6 +37,26 @@
         addIn.onLogin(data.user);
       }
     });
+  }
+
+  $('#fb-button').on('click', function (e) {
+    e.preventDefault();
+    auth.facebookAuth();
+  });
+
+  $('.btn-google').on('click', function (e) {
+    e.preventDefault();
+    auth.googleAuth();
+  });
+
+  $('#login-form').submit(function (e) {
+    e.preventDefault();
+    loginUser();
+  });
+
+  $('#forgot-password-form').submit(function (e) {
+    e.preventDefault();
+    sendForgotPasswordRequest();
   });
 
   $('#signup').on('click', function (e) {
@@ -33,28 +64,5 @@
     auth.emailAuth('signup');
     console.log('emailSignUp', urls.signup);
     addIn.next(urls.signup);
-  });
-
-  $('.reset-password-link').on('click', function(e) {
-    e.preventDefault();
-    if(!$('.forgot-password-email').val() || !$('.forgot-password-email')[0].checkValidity()) {
-      return notice.new('Please check your email and try again', {
-        type: 'error',
-        timeout: true,
-      });
-    }
-    auth.sendPasswordResetEmail($('.forgot-password-email').val(), function(err, response) {
-      if(err) {
-        notice.new('Please check your email and try again', {
-          type: 'error',
-          timeout: true,
-        });
-      } else {
-        notice.new('Please check your email, we have sent a password reset link', {
-          type: 'success',
-          timeout: true,
-        });
-      }
-    });
   });
 })(urls, AddIn, BrowserStorage, UiNotification, Authentication);
