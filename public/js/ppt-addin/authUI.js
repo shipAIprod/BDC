@@ -2,14 +2,14 @@
 'use strict';
 
   function sendForgotPasswordRequest() {
-    if(!$('.forgot-password-email').val() || !$('.forgot-password-email')[0].checkValidity()) {
+    if (!$('.forgot-password-email').val() || !$('.forgot-password-email')[0].checkValidity()) {
       return notice.new('Please check your email and try again', {
         type: 'error',
         timeout: true,
       });
     }
     auth.sendPasswordResetEmail($('.forgot-password-email').val(), function(err, response) {
-      if(err) {
+      if (err) {
         notice.new('Please check your email and try again', {
           type: 'error',
           timeout: true,
@@ -51,7 +51,12 @@
 
   $('#login-form').submit(function (e) {
     e.preventDefault();
-    $('.form-login').is(':visible') ? loginUser() : sendForgotPasswordRequest();
+    loginUser();
+  });
+
+  $('#forgot-password-form').submit(function (e) {
+    e.preventDefault();
+    sendForgotPasswordRequest();
   });
 
   $('#signup').on('click', function (e) {
@@ -59,10 +64,5 @@
     auth.emailAuth('signup');
     console.log('emailSignUp', urls.signup);
     addIn.next(urls.signup);
-  });
-
-  $('.reset-password-link').on('click', function(e) {
-    e.preventDefault();
-    sendForgotPasswordRequest();
   });
 })(urls, AddIn, BrowserStorage, UiNotification, Authentication);
