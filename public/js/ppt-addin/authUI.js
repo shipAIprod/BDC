@@ -23,9 +23,9 @@
     });
   }
 
-  function loginUser() {
-    var email = $(this).find('[name=email]').val();
-    var password = $(this).find('[name=password]').val();
+  function loginUser(form) {
+    var email = $(form).find('[name=email]').val();
+    var password = $(form).find('[name=password]').val();
     auth.emailAuth('signin');
     auth.login(email, password, function (err, data) {
       if (err) {
@@ -51,7 +51,7 @@
 
   $('#login-form').submit(function (e) {
     e.preventDefault();
-    loginUser();
+    loginUser(this);
   });
 
   $('#forgot-password-form').submit(function (e) {
