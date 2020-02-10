@@ -10651,3 +10651,13 @@ only screen and (min-resolution: 2dppx) {
     background-image: url("../img/flags@2x.png");
   }
 }
+
+
+#presentation-qr {
+  display: none;
+  width: 100px;
+  height: 100px;
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+}
