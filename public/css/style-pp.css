@@ -1712,6 +1712,10 @@ i {
   margin-right: 8px;
 }
 
+.polls {
+  display: none;
+}
+
 .copy-status p {
   margin: 0;
   line-height: 1.2em;
