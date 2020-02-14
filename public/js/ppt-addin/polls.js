@@ -5,8 +5,6 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
   var numPolls = 0;
   var pollsPerPage = 4;
   var currentPage = 1;
-  var numPages = 5;
-  var token;
   var name;
   var containerClass = '.polls__list .polls';
   var currentPollId = null;
@@ -227,12 +225,15 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
   }
 
   function initialize() {
-    token = storage.get('token');
-    name = storage.get('name');
-    initializeActionHandlers();
-    initUI();
-    getPolls(renderPolls);
-    getNumPolls(renderPagination);
+    Authentication.checkAuthorization(function(err, data) {
+      if (err) return;
+      $('.polls').show();
+      name = storage.get('name');
+      initializeActionHandlers();
+      initUI();
+      getPolls(renderPolls);
+      getNumPolls(renderPagination);
+    });
   }
 
   return {

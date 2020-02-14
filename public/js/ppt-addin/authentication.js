@@ -240,6 +240,7 @@ var Authentication = function($, storage, urlParam) {
     googleAuth: googleAuth,
     emailAuth: emailAuth,
     emailSignIn: emailSignIn,
-    sendPasswordResetEmail: sendPasswordResetEmail
+    sendPasswordResetEmail: sendPasswordResetEmail,
+    checkAuthorization: checkAuthorization
   };
 }(jQuery, BrowserStorage, getParameterByName);
