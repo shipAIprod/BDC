@@ -19,6 +19,7 @@ import EndpointSetting from '../../models/endpoint_setting';
 import TwilioController from '../../controllers/twilio/controller';
 import * as EmailController from '../../api/email/email.controller';
 import * as MessagingService from "../../controllers/twilio/messagingService";
+import PossibleEventCode from "../../models/possible_event_code";
 // import Tour from '../../models/tour'; // add tour when ready to merge with master
 
 const getUserPollIds = async (userId) => await Poll
@@ -277,16 +278,24 @@ const deletePhoneNumbers = (user) => {
   }
 };
 
+const releaseEventCode = (eventCode) =>
+  PossibleEventCode.update({ used: null }, { where: { code: eventCode } });
+
 const deleteUserContent = async (userId) => {
-  const userInfo = await getUserInfo(userId);
-  if(userInfo) {
-    const pollIds = await getUserPollIds(userId);
-    await deletePhoneNumbers(userInfo);
-    await deleteFromDDB(userId, pollIds);
-    await deleteFromIndependentTables(userId, pollIds);
-    await deleteQuestions(pollIds);
-    await deleteFromCoreTables(userId);
-    notifyTeam(userInfo);
+  try {
+    const userInfo = await getUserInfo(userId);
+    if (userInfo) {
+      await releaseEventCode(userInfo.eventCode);
+      const pollIds = await getUserPollIds(userId);
+      await deletePhoneNumbers(userInfo);
+      await deleteFromDDB(userId, pollIds);
+      await deleteFromIndependentTables(userId, pollIds);
+      await deleteQuestions(pollIds);
+      await deleteFromCoreTables(userId);
+      notifyTeam(userInfo);
+    }
+  } catch (error) {
+    console.log('error', error);
   }
 };
 

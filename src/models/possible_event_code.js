@@ -6,6 +6,10 @@ const PossibleEventCode = database.define('possible_event_code', {
     type: Sequelize.INTEGER,
     primaryKey: true,
     allowNull: false
+  },
+  used: {
+    type: Sequelize.BOOLEAN,
+    allowNull: true
   }
 }, {
   timestamps: false
