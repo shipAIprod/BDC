@@ -72,6 +72,7 @@ const getGamificationLinks = (accountName) =>
   });
 
 const getPPTTemplateModel = () => ({
+  serverOrigin: process.env.SERVER_ORIGIN,
   auth: `${basePath}api/v1/auth/`,
   authBase: `${process.env.NODE_ENV === 'local' ? basePath : process.env.SERVER_ORIGIN}`,
   authFacebookInit: `${process.env.SERVER_ORIGIN}${basePath}api/v1/auth/facebook/init`,
@@ -92,6 +93,7 @@ const getPPTTemplateModel = () => ({
   userLogo: `${basePath}presentation/user/logo`,
   resetPoll: `${basePath}api/v1/poll/reset`,
   presentation: `${basePath}presentation/poll`,
+  presentationLink: `${basePath}presentation/poll/link`,
   wordcloundIcon: `${basePath}static/img/icon-polltype-wordcloud.png`,
   qaIcon: `${basePath}static/img/icon-polltype-qa.png`,
   pollIcon: `${basePath}static/img/icon-polltype-poll.png`,

@@ -113,6 +113,7 @@ const getPresentationPageModel = (initPollId, options = {}) => {
       log: `${viewModel.basePath}api/v1/open/log`,
       customTemplate: `${viewModel.basePath}presentation/custom`,
       presentationLink: `${viewModel.basePath}presentation/poll/link`,
+      presentation: `${viewModel.basePath}presentation/poll`,
       uploadImageLink: `${viewModel.basePath}api/v1/asset/image/`,
       pageSettings: `${viewModel.basePath}presentation/poll/page/settings`,
       PPTAddinMainPage: `${viewModel.basePath}api/v1/ppt/main`,

@@ -233,7 +233,7 @@ const updateUserCardInfo = (req, res) => {
 const getPhoneNumbers = (req, res) => {
   const areaCode = req.query.areaCode || null;
   const countryCode = req.query.countryCode || 'US';
-  twilioController.getPhoneNumbersByAreaCode(areaCode, countryCode, (list) => {
+  twilioController.getPhoneNumbersByAreaCode(areaCode, countryCode, null, (list) => {
     res.send(list);
   });
 };
@@ -543,7 +543,7 @@ const processTextReplyUpdates = async (polls) => {
   polls.length && setTimeout(async () => {
     await processTextReplyUpdates(polls);
   }, 1000);
-}
+};
 
 let sendPlanChangeEmail = (subject, user, plan) => {
   let { id: userId, name: userName, email: email } = user;
@@ -587,4 +587,5 @@ export default {
   updateUserCardInfo,
   checkAccountName,
   giveInitialPlan,
+  updatePollTextReplies
 };

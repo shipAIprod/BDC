@@ -249,10 +249,10 @@ const putPollDataIntoDDBForInactivePoll = async ({ poll, userData }) =>
   )
   .then(async () => editPollCorrectOptionPoints(poll));
 
-const putPollDataIntoDDB = async ({ poll, userData, makePollActive }) =>
+const putPollDataIntoDDB = ({ poll, userData, makePollActive }) =>
   (makePollActive) ?
-  await putPollDataIntoDDBForActivePoll({ poll, userData })
-  : await putPollDataIntoDDBForInactivePoll({ poll, userData });
+  putPollDataIntoDDBForActivePoll({ poll, userData })
+  : putPollDataIntoDDBForInactivePoll({ poll, userData });
 
 const notifyClients = ({ poll, userData, makePollActive, isNew }) => {
   var pollData = poll;

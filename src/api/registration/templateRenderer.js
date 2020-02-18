@@ -49,7 +49,7 @@ let renderPurchasePage = (req, res) => {
 };
 
 let renderOnBoardingPage = (req, res) => {
-  twilioController.getPhoneNumbersByAreaCode(null, 'US', (phoneList) => {
+  twilioController.getPhoneNumbersByAreaCode(null, 'US', null, (phoneList) => {
     res.render('registration/signup-onboarding', getTemplateModel({
       phoneList,
       PPTLinks: JSON.stringify(model.getPPT())

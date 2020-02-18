@@ -11,26 +11,24 @@ const updateByKeyValues = (pollId, userId, keys, values, successClb, errorClb) =
   if (!pollId || !userId || !keys ||
     !keys.length || !values || !values.length ||
     keys.length !== values.length) {
-    typeof errorClb === 'function' && errorClb('missing parameter');
-    return;
+    return errorClb('missing parameter');
   }
   Poll.findOne({ where: { id: pollId, userId } })
     .then((poll) => {
       if (!poll) {
-        typeof errorClb === 'function' && errorClb('poll is not found');
+        return errorClb('poll is not found');
       }
       const data = {};
       for (let i = 0; i < keys.length; i++) {
         data[keys[i]] = values[i];
       }
-
       poll.update(data).then(() => {
-        typeof successClb === 'function' && successClb();
+        successClb();
       }).catch((err) => {
-        typeof errorClb === 'function' && errorClb(`poll is not updated: ${err}`);
+        errorClb(`poll is not updated: ${err}`);
       });
     }).catch((err) => {
-      typeof errorClb === 'function' && errorClb(`poll is not found: ${err}`);
+      errorClb(`poll is not found: ${err}`);
     });
 };
 

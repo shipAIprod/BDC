@@ -6,6 +6,7 @@ import insertNotification from '../../controllers/notification/insert';
 import Subscription from '../../controllers/payment/subscription';
 import { getCountryCallingCode } from 'libphonenumber-js';
 import userSettings from '../../controllers/user/settings';
+import registrationController from '../registration/controller';
 
 export const errorResponse = (res, {status, text}) => {
   status = status || 400;
@@ -224,9 +225,12 @@ const updatePlan = (req, res, next) => {
     console.log('Skipping update plan');
     return next();
   }
-  controller.updatePlan(planId, userId, (error) => {
+  controller.updatePlan(planId, userId, async (error) => {
     if (error) {
       return errorResponse(res, error);
+    }
+    if (planId > 2 && planId !== 8) {
+      await registrationController.updatePollTextReplies(userId);
     }
     next();
   });

@@ -16,7 +16,7 @@ const supportedCountries = {
   }
 };
 
-const getPhoneNumbersByAreaCode = (areaCode, countryCode, clb) => {
+const getPhoneNumbersByAreaCode = (areaCode, countryCode, limit, clb) => {
   const list = [];
   countryCode = countryCode.toUpperCase();
   if(!supportedCountries[countryCode]) {
@@ -26,6 +26,9 @@ const getPhoneNumbersByAreaCode = (areaCode, countryCode, clb) => {
     smsEnabled: true,
     //voiceEnabled: true, // (optional)
   };
+  if (limit) {
+    options.limit = limit;
+  }
   if(['US', 'CA'].indexOf(countryCode) !== -1) {
     options.areaCode = areaCode;
   } else {
@@ -64,7 +67,12 @@ const buyPhoneNumber = ({phoneNumber, email, isTest}, clb, errClb) => {
   });
 };
 
+const removePhoneNumber = (phoneSid) =>
+  client.incomingPhoneNumbers(phoneSid)
+  .remove();
+
 export default {
   getPhoneNumbersByAreaCode,
   buyPhoneNumber,
+  removePhoneNumber
 };

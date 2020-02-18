@@ -27,3 +27,16 @@ h2 {
 .template {
   display: none;
 }
+.inline-select {
+  display: inline-block;
+  margin: 0 10px;
+  width: 80px;
+}
+.messaging-service {
+  display: none;
+}
+.no-messaging-service select {
+  margin: 0 10px;
+  display: inline-block;
+  width: 70px;
+}

@@ -32,10 +32,7 @@ var PollUI = (function($, linkOptions, links, PollS, uiNotification, TokenM, req
     }
 
     if (googleSlidesReady()) {
-      window.parent && window.parent.postMessage(
-        JSON.stringify({'enable': true, href: location.href}),
-        'https://docs.google.com'
-      );
+      PostMessage.send({'enable': true, href: location.href}, 'https://docs.google.com');
     }
   }
 
@@ -73,34 +70,46 @@ var PollUI = (function($, linkOptions, links, PollS, uiNotification, TokenM, req
     $('.btn-prev').on('click', function(e) {
       e.preventDefault();
       PollS.loadPrevious(function(err) {
-        if(!err) return;
-        var errorMessage = '';
-        var options = {};
-        if(err && err.status === 404) {
-          errorMessage = 'There are no earlier polls.';
-          options.type = 'warning';
-          options.timeout = true;
+        if (!err) {
+          googleSlidesReady() && PostMessage.send({
+            'enable': true,
+            href: urls.serverOrigin + urls.presentation + '?id=' + PollS.id()
+          }, 'https://docs.google.com');
         } else {
-          errorMessage = 'Failed to load previous poll.' + errorMessageCTAString();
+          var errorMessage = '';
+          var options = {};
+          if (err && err.status === 404) {
+            errorMessage = 'There are no earlier polls.';
+            options.type = 'warning';
+            options.timeout = true;
+          } else {
+            errorMessage = 'Failed to load previous poll.' + errorMessageCTAString();
+          }
+          uiNotification.new(errorMessage, options);
         }
-        uiNotification.new(errorMessage, options);
       });
     });
 
     $('.btn-next').on('click', function(e) {
       e.preventDefault();
       PollS.loadNext(function(err) {
-        if(!err) return;
-        var errorMessage = '';
-        var options = {};
-        if(err && err.status === 404) {
-          errorMessage = 'There are no later polls.';
-          options.type = 'warning';
-          options.timeout = true;
+        if (!err) {
+          googleSlidesReady() && PostMessage.send({
+            'enable': true,
+            href: urls.serverOrigin + urls.presentation + '?id=' + PollS.id()
+          }, 'https://docs.google.com');
         } else {
-          errorMessage = 'Failed to load next poll.' + errorMessageCTAString();
+          var errorMessage = '';
+          var options = {};
+          if (err && err.status === 404) {
+            errorMessage = 'There are no later polls.';
+            options.type = 'warning';
+            options.timeout = true;
+          } else {
+            errorMessage = 'Failed to load next poll.' + errorMessageCTAString();
+          }
+          uiNotification.new(errorMessage, options);
         }
-        uiNotification.new(errorMessage, options);
       });
     });
 

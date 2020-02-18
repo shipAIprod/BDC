@@ -14,15 +14,14 @@ const updateActivatingDate = async (userId, planLength, strict = false) => {
   });
 };
 
-const resetDeactivatingDate = async (userId) =>
-  await UserSettings.update({
+const resetDeactivatingDate = (userId) =>
+  UserSettings.update({
     deactivatingDate: null
   }, {
     where: {
       userId
     }
   });
-
 
 const getPollsPageLength = async (userId) =>
   (await UserSettings.findOne({
@@ -50,6 +49,17 @@ const enableTextReply = async (userId, enable = 0) =>
     }
   });
 
+const updateMessagingServiceSid = (userId, serviceSid) =>
+  UserSettings.update({
+    messagingSid: serviceSid
+  }, {
+    where: {
+      userId
+    }
+  });
+
+const getUserSettingByServiceSid = (serviceSid) => UserSettings.findOne({ where: { messagingSid: serviceSid } });
+
 export default {
   updateActivatingDate: updateActivatingDate,
   resetDeactivatingDate,
@@ -57,5 +67,7 @@ export default {
     get: getPollsPageLength,
     update: updatePollsPageLength
   },
-  enableTextReply
+  enableTextReply,
+  updateMessagingServiceSid,
+  getUserSettingByServiceSid
 };

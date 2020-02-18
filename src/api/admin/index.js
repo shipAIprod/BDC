@@ -14,4 +14,6 @@ router.delete('/user/:userId', remove.deleteUserInfo);
 router.get('/user/endpoint/voters', controller.getVotersInfo);
 router.post('/notifyUsers', controller.notifyUsers);
 
+router.use('/messagingService', require('../messagingService'));
+
 module.exports = router;
