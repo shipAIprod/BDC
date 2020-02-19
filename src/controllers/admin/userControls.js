@@ -10,6 +10,7 @@ import UserSettings from '../../models/user_settings';
 import UserTemplate from '../../models/user_template';
 import PlanLimits from '../../models/plan_limit';
 import Template from '../../models/template';
+import UserEventCode from '../../controllers/user/eventCode';
 
 export function checkGroupsForAdmin(groups = []) {
   let isAdmin = false;
@@ -94,40 +95,27 @@ export const findUserByEmail = (email, callback) => {
   });
 };
 
-export const updateEventCode = (newEventCode, userId, callback) => {
+export const updateEventCode = async (newEventCode, userId, callback) => {
   const pattern = /^[a-zA-Z0-9]*$/;
   if (!pattern.test(newEventCode)) {
-    return callback({ status: 400, text: 'Invalid event code' });
+    return callback({status: 400, text: 'Invalid event code'});
   }
-  User.count({
+  try {
+    const userCount = await User.count({
       where: {
         eventCode: newEventCode,
       },
-    })
-    .then((userCount) => {
-      if (userCount) {
-        return callback({ status: 409, text: 'Event code already taken' });
-      }
-      User.update({
-          eventCode: newEventCode,
-        }, {
-          where: {
-            userId,
-          },
-        })
-        .then(() => {
-          console.log('Updated event code');
-          callback(null);
-        })
-        .catch((err) => {
-          console.log('Error updating event code', err);
-          callback({ status: 500, text: 'Error while updating event code' });
-        });
-    })
-    .catch((err) => {
-      console.log("Couldn't update event code", err);
-      callback({ status: 500, text: 'Error while updating event code' });
     });
+    if (userCount) {
+      return callback({status: 409, text: 'Event code already taken'});
+    }
+    await UserEventCode.assignNew({ userId, eventCode: newEventCode });
+    console.log('Updated event code');
+    callback(null);
+  } catch (error) {
+    console.log("Couldn't update event code", err);
+    callback({status: 500, text: 'Error while updating event code'});
+  }
 };
 
 export const updateUserLogo = (newLogo, userId, callback) => {
