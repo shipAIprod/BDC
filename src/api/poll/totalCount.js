@@ -1,9 +1,10 @@
 import Poll from '../../models/poll';
 import PollSetting from '../../models/poll_settings';
 import PollQuestion from '../../models/poll_question';
+const { Op } = require("sequelize");
 
 let getPollTotalCount = (req, res) => {
-  const pollSettingsWhere = {id: {$gt: 0}};
+  const pollSettingsWhere = {id: { [Op.gt]: 0 }};
   const { filter, question } = req.query;
   if (filter) {
     const allowedFilterValues = ['facebookEnabled', 'twitterEnabled', 'WEBVotingEnabled', 'smsEnabled', 'scheduled'];
@@ -25,9 +26,9 @@ let getPollTotalCount = (req, res) => {
       model: PollQuestion,
       where: {
         question: question ? {
-          $like: `%${question}%`
+          [Op.like]: `%${question}%`
         } : {
-          $ne: null
+          [Op.ne]: null
         }
       },
     }],

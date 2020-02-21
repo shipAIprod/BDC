@@ -4,13 +4,13 @@ import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import PollSetting from '../../models/poll_settings';
 import VotePercentages from '../../api/poll/votePercentages';
-import sequelize from 'sequelize';
+const { Op } = require("sequelize");
 
 export const getPaginatedList = async (options, cb) => {
   let { userId, page, limit, filter, question } = options;
   const offset = page && parseInt(page) && parseInt(page) - 1 || 0;
   limit = limit && parseInt(limit) || 10;
-  const pollSettingsWhere = { id: { $gt: 0 } };
+  const pollSettingsWhere = { id: { [Op.gt]: 0 } };
   if (filter) {
     const allowedFilterValues = ['facebookEnabled', 'twitterEnabled', 'WEBVotingEnabled', 'smsEnabled', 'scheduled'];
     for (let i = 0; i < filter.length; i++) {
@@ -34,9 +34,9 @@ export const getPaginatedList = async (options, cb) => {
       model: PollQuestion,
       where: {
         question: question ? {
-          $like: `%${question}%`
+          [Op.like]: `%${question}%`
         } : {
-          $ne: null
+          [Op.ne]: null
         }
       },
       include: PollOption,

@@ -13,6 +13,7 @@ import stopPoll from '../../controllers/poll/stop';
 import VotePercentages from '../../api/poll/votePercentages';
 import clients from '../event/clients';
 import hash from 'hash.js';
+const { Op } = require("sequelize");
 
 /**
  * 1. update RDS set is Active to false
@@ -184,7 +185,7 @@ const activateWeb = (req, res) => {
   }, {
     where: {
       pollId: req.body.pollId,
-      WEBTemplateName: {$ne: null}
+      WEBTemplateName: {[Op.ne]: null}
     }
   }).then(data => {
     clients.broadcast('/poll', req.body.pollId, 'change', {

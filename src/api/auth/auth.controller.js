@@ -10,6 +10,7 @@ import Plan from '../../models/plan';
 import UserSettings from '../../models/user_settings';
 import userPhoneNumber from '../../controllers/user/phoneNumber';
 import tokenStore from '../../controllers/auth/tokenStore';
+const { Op } = require("sequelize");
 
 const basePath = process.env.SERVER_ORIGIN;
 const oneHourInSeconds = 3600;
@@ -92,9 +93,9 @@ export const addSocialProfileToBody = async (req, res, next) => {
 
     const user = await User.findOne({
       where: {
-        $or: [
-          { email: { $eq: email || null } },
-          { socialId: { $eq: id } },
+        [Op.or]: [
+          { email: email || null },
+          { socialId: id },
         ],
       },
       raw: true,

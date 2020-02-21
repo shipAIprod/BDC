@@ -7,6 +7,7 @@ import PlanLocation from '../../models/plan_location';
 import Limit from '../../models/limit';
 import Feature from '../../models/feature';
 import PlanFeature from '../../models/plan_feature';
+const { Op } = require("sequelize");
 
 const planResponseLimitId = 1;
 
@@ -199,7 +200,7 @@ const getPlansByCharacteristics = async ({ location, userStatus, length, isRecur
   filterOutSpecialPlans(normalizePlanInfo(await Plan.findAll({
     where: {
       externalId: {
-        $ne: null
+        [Op.ne]: null
       }
     },
     include: [
@@ -207,12 +208,12 @@ const getPlansByCharacteristics = async ({ location, userStatus, length, isRecur
         model: PlanLimit,
         where: !responses ? {
           limitId: {
-            $ne: null
+            [Op.ne]: null
           }
         } : {
           limitId: planResponseLimitId,
           value: {
-            $gte: responses
+            [Op.gte]: responses
           }
         },
         include: Limit
@@ -240,7 +241,7 @@ const getPlansByCharacteristics = async ({ location, userStatus, length, isRecur
         model: PlanLength,
         where: {
           name: !length ? {
-            $ne: null
+            [Op.ne]: null
           } : length
         }
       }

@@ -4,8 +4,8 @@ import PollQuestion from '../../models/poll_question';
 import PollSetting from '../../models/poll_settings';
 import PollOption from '../../models/poll_option';
 import createPoll from '../../controllers/poll/create';
-import pollFromDDB from '../../controllers/poll/DDB/getPoll';
 import updatePoll from '../../controllers/poll/DDB/updatePoll';
+const { Op } = sequelize;
 
 const updateByKeyValues = (pollId, userId, keys, values, successClb, errorClb) => {
   if (!pollId || !userId || !keys ||
@@ -195,14 +195,7 @@ const pollPosition = ({ userId, pollId, oldPosition, newPosition }, cb) => {
 
   const updateSurroundingPolls = (cb) => {
     const positionChange = (oldPosition < newPosition) ? sequelize.literal('position - 1') : sequelize.literal('position + 1');
-    const positionQuery = {};
-    if (oldPosition < newPosition) {
-      positionQuery.$gt = oldPosition;
-      positionQuery.$lte = newPosition;
-    } else {
-      positionQuery.$gte = newPosition;
-      positionQuery.$lt = oldPosition;
-    }
+    let positionQuery = oldPosition < newPosition ? {[Op.gt]: oldPosition, [Op.lte]: newPosition} : {[Op.gte]: newPosition, [Op.lt]: oldPosition};
     Poll.update({
       position: positionChange,
     }, {
@@ -279,7 +272,7 @@ const pollPositionsOnPollDeletion = (pollId, userId, cb) => {
     }, {
       where: {
         position: {
-          $gt: pollData.position,
+          [Op.gt]: pollData.position,
         },
         userId,
         isDeleted: false,
