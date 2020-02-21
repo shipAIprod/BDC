@@ -67,7 +67,6 @@ let User = database.define('auth_user', {
     allowNull: true,
   },
 }, {
-  underscored: true,
   freezeTableName: true,
   createdAt: 'date_created',
   updatedAt: 'date_updated'

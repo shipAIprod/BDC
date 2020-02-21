@@ -3,13 +3,13 @@ let authToken = process.env.TWILIO_AUTH_TOKEN;
 import twilio from 'twilio';
 import User from '../../models/user';
 import UserSettings from '../../models/user_settings';
-
+const { Op } = require("sequelize");
 
 let client = new twilio(accountSid, authToken);
 
 export default (req, res) => {
   res.send({});
-  User.findAll({where: {phoneNumber: {$ne: null}}})
+  User.findAll({where: {phoneNumber: { [Op.ne]: null }}})
     .then(users => {
       let user;
       console.log(users);
@@ -22,7 +22,6 @@ export default (req, res) => {
 
 function checkPhoneNumbers (user) {
   let phoneNumber = user.phoneNumber;
-  console.log('phoneNumber -- ', phoneNumber);
   if (phoneNumber) {
     let options = {
       phoneNumber

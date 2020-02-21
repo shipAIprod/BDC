@@ -24,6 +24,7 @@ import Stripe from 'stripe';
 import { BadRequestError, HttpError } from '../../lib/errors/http';
 import { createJwtToken } from '../../lib/security';
 import hash from 'hash.js';
+const { Op } = require("sequelize");
 
 const maxPasswordCharCount = 8;
 
@@ -213,7 +214,7 @@ export function getUserTemplates(req, res) {
     };
     const templateCriteria = {
       templateId: {
-        $in: [],
+        [Op.in]: [],
       },
       type: 'play',
     };
@@ -228,7 +229,7 @@ export function getUserTemplates(req, res) {
     for (const template of templates) {
       templateIds.push(template.templateId);
     }
-    templateCriteria.templateId.$in = templateIds;
+    templateCriteria.templateId = { [Op.in]: templateIds };
     Template.findAll({
       where: templateCriteria,
     })
@@ -295,7 +296,7 @@ const getGroupBackgrounds = (groupIds, cb) =>
       model: Group,
       where: {
         groupId: {
-          $in: groupIds
+          [Op.in]: groupIds
         }
       }
     }],
@@ -534,7 +535,7 @@ export const changeAccountEmail = async (req, res) => {
     return res.status(400).json({ err: 'User with this email exists. Please try to sign in' });
   }
 
-  user = await User.findById(userId);
+  user = await User.findByPk(userId);
   if (!user) return res.status(404).json({ err: 'User not found' });
   let updateUser = await User.update(
     { email },
