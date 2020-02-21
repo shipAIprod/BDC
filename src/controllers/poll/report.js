@@ -6,6 +6,7 @@ import PollSetting from '../../models/poll_settings';
 import * as EmailController from "../../api/email/email.controller";
 import json2csv from 'json2csv';
 import VotePercentages from "../../api/poll/votePercentages";
+const { Op } = require("sequelize");
 
 const getVotes = (pollId) => {
   const votes = { SMS: 0, WEB: 0, Overall: 0 };
@@ -33,7 +34,7 @@ const getAllPollsCreatedAfter = async (dateCreated) => {
       model: Poll,
       where: {
         createdAt: {
-          $gt: dateCreated
+          [Op.gt]: dateCreated
         },
         isDeleted: 0
       },

@@ -4,6 +4,7 @@ import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import PollSettings from '../../models/poll_settings';
 import Template from '../../models/template';
+const { Op } = require("sequelize");
 
 const getActive = (userId, clb) => {
   Poll.findOne({
@@ -263,7 +264,7 @@ const getAdjacentPollByPollId = (pollId, cb, next = true) => {
     }
 
     let queryCondition = {
-      $lt: poll.position
+      [Op.lt]: poll.position
     };
     let orderCondition = [
       ['position', 'DESC']
@@ -271,7 +272,7 @@ const getAdjacentPollByPollId = (pollId, cb, next = true) => {
 
     if(next) {
       queryCondition = {
-        $gt: poll.position
+        [Op.gt]: poll.position
       };
       orderCondition[0][1] = 'ASC';
     }

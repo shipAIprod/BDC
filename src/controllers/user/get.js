@@ -1,4 +1,5 @@
 import User from '../../models/user';
+const { Op } = require("sequelize");
 
 function usingToken (token, successClb, errClb ) {
   if (!token || typeof successClb !== "function") {
@@ -20,19 +21,19 @@ const byType = async (type) => {
   const users = await User.findAll({
     attributes: ['userId'],
     where: {
-      planId: (type === 'enterprise') ? 12 : (type === 'public') ? { $ne: 12 } : { $ne: null }
+      planId: (type === 'enterprise') ? 12 : (type === 'public') ? { [Op.ne]: 12 } : { [Op.ne]: null }
     },
     raw: true
   });
   return users.map((user) => user.userId);
-}
+};
 
 const byEmail = async (email) => {
   const user = await User.findOne({
     attributes: ['userId'],
     where: {
       email: {
-        $like: email
+        [Op.like]: email
       }
     },
     raw: true

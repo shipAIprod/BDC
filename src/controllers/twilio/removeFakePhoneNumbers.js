@@ -1,9 +1,10 @@
 import User from '../../models/user';
 import UserSettings from '../../models/user_settings';
+const { Op } = require("sequelize");
 
 export default (req, res) => {
   console.log('===================');
-  User.findAll({where: {phoneNumber: {$ne: null}}})
+  User.findAll({where: {phoneNumber: { [Op.ne]: null }}})
     .then(users => {
     console.log(users.length);
     if(users && users.length) {
@@ -18,7 +19,7 @@ export default (req, res) => {
 }
 
 function checkIfPhoneSIDExist (user) {
-  UserSettings.findOne({where: {userId: user.id, $or: [{phoneSID: null}, {phoneSID: ''}]}})
+  UserSettings.findOne({where: {userId: user.id, [Op.or]: [{phoneSID: null}, {phoneSID: ''}]}})
     .then(settings => {
       console.log(user.id, settings);
       if(settings) {
