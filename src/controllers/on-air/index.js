@@ -1,6 +1,5 @@
 import * as userController from '../../api/users/users.controller';
 import getPoll from '../poll/getPoll';
-import model from '../model/template';
 import OnAirSchedule from '../../models/on_air_schedule';
 import Template from '../../models/template';
 import Asset from '../../models/asset';
@@ -8,6 +7,7 @@ import UserTemplate from '../../models/user_template';
 import moment from 'moment';
 import sequelize from 'sequelize';
 import database from '../../lib/database';
+const { Op } = sequelize;
 
 export function checkTemplateOwnership({userId, templateId}, cb) {
   userController.isUserTemplate(userId, templateId, (err, title) => {
@@ -28,7 +28,7 @@ export function getActiveOATemplate(userId, cb) {
     ],
     having: {
       showingDateTime: {
-        $lte: new Date(),
+        [Op.lte]: new Date(),
       },
     },
     include: Template,
