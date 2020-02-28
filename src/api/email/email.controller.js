@@ -3,7 +3,7 @@ import config from '../../config/environment';
 
 sgMail.setApiKey(config.SENDGRID_API_KEY);
 
-const RECIPIENT_EMAILS = { 'leads': process.env.leadsMail };
+const RECIPIENT_EMAILS = { 'leads': process.env.leadsMail, 'sales': process.env.salesMail, };
 
 export function sendEmail({ subject, body, email, attachment }, cb) {
   const message = {
