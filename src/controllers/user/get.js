@@ -52,9 +52,25 @@ const allUsersByGroup = (name) =>
     }
   });
 
+const byGroup = async (name, excludeUserIds) =>
+  User.findOne({
+    include: {
+      model: Group,
+      where: {
+        name
+      }
+    },
+    where: {
+      userId: {
+        [Op.notIn]: excludeUserIds
+      }
+    }
+  });
+
 export default {
   usingToken,
   byType,
   byEmail,
-  allUsersByGroup
+  allUsersByGroup,
+  byGroup
 };

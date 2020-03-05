@@ -186,6 +186,21 @@ const getPollByPollIdAndUserId = (pollId, userId, successClb, errorClb) => {
   });
 };
 
+const getPollByPollQuestionAndUserId = (question, userId) =>
+  Poll.findOne({
+    where: {
+      userId,
+      isDeleted: false,
+    },
+    include: [{
+      model: PollQuestion,
+      where: {
+        question
+      },
+      include: PollOption,
+    }]
+  });
+
 const getPollQuestionByPollId = (pollId, cb) => {
   Poll.findOne({
       attributes: ['id', 'isDeleted'],
@@ -426,6 +441,7 @@ const getPollByQuestionAndUserId = (question, userId) =>
 export default {
   getActive,
   getPollByPollIdAndUserId,
+  getPollByPollQuestionAndUserId,
   getPollQuestionByPollId,
   hasActivePoll,
   getPollByPollId,

@@ -1,7 +1,10 @@
+import AceController from '../../controllers/ace/event';
+
 let server = null;
 const supportedResourceTypes = {
   '/poll': ['newActive', 'change', 'results', 'feedback'],
   '/OATemplate': ['newActive'],
+  '/ACEPoll': ['roomName', 'noAccount', 'polls', 'activate', 'results'],
 };
 
 function logger(message) {
@@ -23,6 +26,9 @@ function setup(sServer = null) {
 }
 
 function subscriptionSetup(socket) {
+  if (socket.adapter.nsp.name === '/ACEPoll') {
+    AceController.subscriptionSetup(socket);
+  }
   socket.on('register', (resourceIds) => {
     if(!resourceIds ||
        !Array.isArray(resourceIds)) {
