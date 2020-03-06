@@ -27,7 +27,7 @@ var AddIn = (function($, Office, storage, UiNotification, urls, request) {
     var pollId = storage.get('currentPollId', true);
     console.log('currentPollId', pollId);
     if(userInfo && !userInfo.phoneNumber) {
-      next(urls.onboarding);
+      next(urls.pollList);
     } else if(pollId) {
       console.log('onLogin presentation', urls.presentation + '?id=' + pollId);
       next(urls.presentation + '?id=' + pollId);
