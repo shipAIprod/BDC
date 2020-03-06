@@ -63,6 +63,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tooltipster/3.3.0/css/tooltipster.min.css" />
   <link rel="stylesheet" href="static/css/style-landing-new.css" />
   <link rel="stylesheet" href="static/css/registration.css" />
+  <link rel="stylesheet" href="static/css/registration-new.css" />
 </head>
 
 <body class="pageloaded zoom-10-percent">
@@ -75,11 +76,12 @@
   <!-- Header -->
   <header class="header">
     <!-- Logo -->
-    <div class="site-logo">
+    <div class="site-logo login-signup-logo animatedin">
       <a>
-      <img src="static/img/logo-swift-by-excitem.png" alt="Excitem">
-    </a>
-    </div>
+        <img src="static/img/swift.svg" alt="Swift by Excitem">
+        <p class="tagline">Real-time audience polling</p>
+      </a>
+  </div>
     <!-- End logo -->
   </header>
   <!-- End Header -->
@@ -89,60 +91,59 @@
       <!-- Content Block -->
       <div class="cblock cblock--lesspadded">
         <div class="cblock__body whitebg">
-          <div class="cblock__intro animatedin in stop">
-            <h4>It's fast and easy to get started.</h4>
-            <p class="cblock__introlight">Create an account to continue.</p>
-          </div>
-          <form class="form form--narrow animatedin in stop" id="create-user-form">
+          <form class="form form--loginbox animatedin" id="create-user-form">
             <!-- Form: Login -->
             <div class="form-login">
-              <div class="form-group form-group--animated form-group--animatedsuffix">
-                <i class="icon-user form__picto"></i>
-                <label for="SzzDY" class="">Full name</label>
-                <input type="text" class="form-control" name="accountName" value="" id="SzzDY" placeholder="" tabindex="1" autofocus>
+              <h4 class="text-center">Create your account</h4>
+              <div class="form-group">
+                <input type="text" class="form-control form-lined" name="accountName" value="" id="SzzDY" placeholder="Full name" tabindex="1" autofocus>
                 <p class="form__error">This field is required</p>
               </div>
-              <div class="form-group form-group--animated form-group--animatedsuffix">
-                <i class="icon-email form__picto"></i>
-                <label for="kjURg">Your email</label>
-                <input type="email" class="form-control" name="email" value="" id="kjURg" placeholder="" tabindex="2">
+              <div class="form-group">
+                <input type="email" class="form-control form-lined" name="email" value="" id="kjURg" placeholder="Email" tabindex="2">
                 <p class="form__error">This field is required</p>
               </div>
-              <div class="form-group form-group--animated form-group--passcontrol" title="8 characters minimum">
-                <label for="Akqtp">Password</label>
-                <input class="form-control form-password" type="password" name="password" value="" placeholder="" id="Akqtp" tabindex="3">
+              <div class="form-group form-group--passcontrol" title="8 characters minimum">
+                <input class="form-control form-password form-lined" type="password" name="password" value="" placeholder="Password" id="Akqtp" tabindex="3">
                 <p class="form__error">This field is required</p>
                 <a class="btn-showhidepassword pointer">Show</a>
               </div>
               <div class="form-group form-group--tight">
-                <input type="submit" value="Create my account" class="btn btn-green btn-block" tabindex="4"/>
+                <input type="submit" value="Create account" class="btn btn-green btn-block" tabindex="4"/>
               </div>
-              <p class="delimitor delimitor--hor"><span>OR</span></p>
-              <div class="form-group form-group--tight">
-                <button class="btn btn-facebook btn--withicon btn-block" id="facebook-btn">
-                  <i class="fa fa-facebook-square"></i>
-                  Sign up with Facebook
-                </button>
+              <p class="delimitor delimitor--hor"><span>or sign up with</span></p>
+              <div class="row">
+                <div class="col-xs-6">
+                    <button class="btn btn-google btn--withicon btn-block" id="google-btn">
+                        <img src="static/img/google-g.svg" alt="Google G">
+                        Google
+                    </button>
+                  </div>
+                  <div class="col-xs-6">
+                    <button class="btn btn-facebook btn--withicon btn-block" id="facebook-btn">
+                        <img src="static/img/facebook-f.svg" alt="Facebook F">
+                        Facebook
+                    </button>
+                  </div>
               </div>
-              <div class="form-group form-group--tight">
-                <button class="btn btn-google btn--withicon btn-block" id="google-btn">
-                  <i class="fa fa-google"></i>
-                  Sign up with Google
-                </button>
-              </div>
+              
               <div class="form-group form-group--additional text-center">
-                <p class="smalltype grey">By signing up you agree with our <a target="_blank" href="https://swift.excitem.com/terms.html" class="btn-text">Terms &amp; Conditions.</a></p>
-              </div>
-              <hr>
-              <div class="form-group form-group--additional text-center">
-                <p class="smalltype grey"><a href="#" class="btn-text login-button">Already have an account?</a></p>
+                <p class="tcagree">By signing up you agree with our <a target="_blank" href="https://swift.excitem.com/terms.html" class="btn-text">Terms &amp; Conditions.</a></p>
               </div>
             </div>
           </form>
+
+            <div class="present-account text-center animatedin">
+                <p class="smalltype grey"><a href="#" class="btn-text login-button">Already have an account? <span>Log in</span></a></p>
+            </div>
+
+          
         </div>
       </div>
       <!-- End Content Block -->
     </div>
+
+    
   </main>
   <div id="recaptcha-container"></div>
   <!-- End Content Block -->
