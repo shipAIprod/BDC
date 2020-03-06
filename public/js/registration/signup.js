@@ -103,19 +103,12 @@ function requestCreateUser($form, recaptchaToken) {
 function onSignIn(userInfo) {
   if (reRouting) return;
   reRouting = true;
-  var nextLink = '';
-
-  if (env === 'ppt') {
-    nextLink = urls.mainPage;
-  } else {
-    nextLink = urls.pollList;
-  }
 
   if (env === 'ppt') {
     Authentication.emailSignIn(userInfo);
-    AddIn.next(nextLink);
+    AddIn.next(urls.mainPage);
   } else {
-    window.location.href = nextLink;
+    window.location.href = urls.pollList;
   }
 }
 
