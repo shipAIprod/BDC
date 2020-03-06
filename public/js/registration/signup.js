@@ -101,19 +101,17 @@ function requestCreateUser($form, recaptchaToken) {
 }
 
 function onSignIn(userInfo) {
-  if(reRouting) return;
+  if (reRouting) return;
   reRouting = true;
   var nextLink = '';
-  if(userInfo.phoneNumber) {
-    if(env === 'ppt') {
-      nextLink = urls.mainPage;
-    } else {
-      nextLink = urls.pollList;
-    }
+
+  if (env === 'ppt') {
+    nextLink = urls.mainPage;
   } else {
-    nextLink = basePath + 'api/v1/registration/signup-' + (selectedPlanId ? 'payment?planId=' + selectedPlanId : 'onboarding');
+    nextLink = urls.pollList;
   }
-  if(env === 'ppt') {
+
+  if (env === 'ppt') {
     Authentication.emailSignIn(userInfo);
     AddIn.next(nextLink);
   } else {
