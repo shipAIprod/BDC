@@ -92,7 +92,7 @@ export function getLastReceived(req, res) {
 
 export function getList(req, res) {
   let state = req.path.substring(req.path.lastIndexOf('/') + 1);
-  if (['unread', 'archived', 'starred', 'profane'].indexOf(state) === -1) {
+  if (['unread', 'archived', 'starred'].indexOf(state) === -1) {
     state = false;
   }
 
@@ -122,7 +122,7 @@ export const getOpenFeedback = (req, res, next) => {
 };
 
 export const getListByPollId = (req, res) => {
-  const states = ['all', 'unread', 'starred', 'archived', 'profane'];
+  const states = ['all', 'unread', 'starred', 'archived'];
   if(!req.pollId ||
      !req.query.state ||
      states.indexOf(req.query.state) === -1) {

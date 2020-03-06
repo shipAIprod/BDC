@@ -20,8 +20,8 @@ function updateUsers({pollId, feedbackId, oldState, newState}) {
 export function stateChange(req, res) {
   const { id: feedbackId, oldState, newState, pollId } = req.body;
   if (!feedbackId || !oldState || !newState || !pollId ||
-    ['archived', 'unread', 'starred', 'profane'].indexOf(oldState) === -1 ||
-    ['archived', 'unread', 'starred', 'profane', 'removed'].indexOf(newState) === -1) {
+    ['archived', 'unread', 'starred'].indexOf(oldState) === -1 ||
+    ['archived', 'unread', 'starred', 'removed'].indexOf(newState) === -1) {
     return res.status(400).json('Invalid data');
   }
   const onFeedbackUpdated = function(err) {

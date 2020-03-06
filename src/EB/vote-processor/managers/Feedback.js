@@ -3,7 +3,6 @@ const Clients = require('../helpers/Clients');
 const ddbMetric = require('../helpers/DDBMetric');
 const utils = require('../helpers/utils');
 const async = require('async');
-const Filter = require('bad-words');
 
 const DDBBatchLimit = 25;
 const tableName = 'feedback';
@@ -78,7 +77,6 @@ function processFeedback(feedbackInfo, callback) {
 
   const feedbackId = utils.uuidv4();
   const timeReceived = new Date().getTime();
-  const filter = new Filter();
 
   feedback.push({
     PutRequest: {
@@ -90,7 +88,7 @@ function processFeedback(feedbackInfo, callback) {
         pollId: +feedbackInfo.pollId,
         author: feedbackInfo.voterId,
         receivedTimeStamp: timeReceived,
-        state: filter.isProfane(feedbackInfo.feedback) ? 'profane' : 'unread',
+        state: 'unread',
         source: feedbackInfo.source,
         message: feedbackInfo.feedback
       }
@@ -104,7 +102,7 @@ function processFeedback(feedbackInfo, callback) {
     feedbackId: feedbackId,
     pollId: +feedbackInfo.pollId,
     receivedTimeStamp: timeReceived,
-    state: filter.isProfane(feedbackInfo.feedback) ? 'profane' : 'unread',
+    state: 'unread',
     source: feedbackInfo.source,
     message: feedbackInfo.feedback
   });
