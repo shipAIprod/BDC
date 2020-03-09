@@ -223,7 +223,7 @@ function getPollViewModel(poll, templateDescriptor) {
     return;
   }
   if(poll.poll_setting.WEBVotingEnabled &&
-     ['nextPoll', 'static'].indexOf(templateDescriptor.viewType) !== -1) {
+     ['nextPoll'].includes(templateDescriptor.viewType)) {
     // Hack
     poll.isActive = true;
   }
