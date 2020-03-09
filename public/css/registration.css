@@ -1,135 +1,143 @@
-
-.promo-code-status {
-  text-align: center;
+.cblock--nopadding {
+  padding: 0;
 }
 
-#plan-name {
-  min-height: 25px;
+.login-signup-logo img,
+.header .login-signup-logo img {
+  width: 65px;
+  height: auto;
+  margin-bottom: 6px;
 }
 
-.pointer {
-  cursor: pointer;
-}
-
-p.old-price {
-  display: none;
-  text-decoration: line-through;
-}
-
-.discounted p.old-price {
-  display: block;
-}
-
-#phone-list {
-  max-height: 215px;
-  overflow-y: scroll;
-}
-
-.delimitor {
+.login-signup-logo .tagline,
+.header .login-signup-logo .tagline {
   font-size: 11px;
-  margin: 0;
-  position: relative;
-  color: rgba(38, 38, 51, 0.4);
-  min-height: 58px;
-  border-left: 1px solid rgba(38, 38, 51, 0.12);
-  margin: 0 10px;
-}
-.delimitor span {
-  margin-left: -8px;
-  padding: 3px 0;
-  background-color: #f1f3f8;
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  line-height: 1em;
 }
 
-.delimitor--hor {
-  min-height: inherit;
-  text-align: center;
-  margin: 15px 0;
-  border-left: 0;
-}
-.delimitor--hor span {
-  background-color: #fff;
-  position: relative;
-}
-.delimitor--hor span:before,
-.delimitor--hor span:after {
-  content: "";
-  display: inline-block;
-  width: 25px;
-  height: 1px;
-  background-color: rgba(0, 0, 0, 0.1);
-  margin: 4px;
+.login-signup-logo a,
+.header .login-signup-logo a {
+  color: #000;
 }
 
-.btn.btn-google,
-.btn.btn-google:focus {
-  background-color: #F44336;
-  color: #fff;
-  max-height: 41px;
-}
-.btn.btn-google:hover,
-.btn.btn-google:focus:hover {
-  background-color: #FF5252;
-  color: #fff;
+.form--loginbox {
+  max-width: 500px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 8px;
+  padding: 45px 25px;
+  -webkit-box-shadow: 0 6px 40px rgba(55, 55, 55, 0.08);
+  box-shadow: 0 6px 40px rgba(55, 55, 55, 0.08);
 }
 
-.btn.btn-facebook,
-.btn.btn-facebook:focus {
-  background-color: #3b5998;
-  color: #fff;
-  max-height: 41px;
-}
-.btn.btn-facebook:hover,
-.btn.btn-facebook:focus:hover {
-  background-color: #4264aa;
-  color: #fff;
-}
-.btn.btn-facebook:hover .icon-facebook,
-.btn.btn-facebook:focus:hover .icon-facebook {
-  color: #4264aa;
-}
-.btn.btn-facebook .icon-facebook,
-.btn.btn-facebook:focus .icon-facebook {
-  width: 18px;
-  height: 18px;
-  line-height: 22px;
-  text-align: right;
-  background-color: #fff;
-  color: #3b5998;
-  display: inline-block;
-  border-radius: 2px;
-  font-size: 1.1em;
-  vertical-align: middle;
-  position: relative;
-  top: -2px;
-  margin-right: 16px;
-  transition: 0.2s all;
-}
-.onboarding .onboarding__foot {
-  padding-bottom: 50px;
+.form--loginbox .btn {
+  border-radius: 4px;
 }
 
-.btn--withicon i.fa {
-  font-size: 1.25em;
+.form--loginbox .btn-facebook,
+.form--loginbox .btn-google {
+  background: transparent;
+  padding: 6px 0;
+  font-weight: 400;
+  color: rgba(36, 38, 45, 0.65);
+  display: -webkit-inline-box;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
 }
 
-.plan-length {
-  font-size: 0.7em;
+.form--loginbox .btn-facebook:hover,
+.form--loginbox .btn-google:hover {
+  color: #24262D;
+  background: transparent;
 }
 
-.amount .old-price {
-  text-decoration: line-through;
-  color: #666;
-  font-weight: 100;
+.form--loginbox .btn-facebook img,
+.form--loginbox .btn-google img {
+  width: 20px;
+  height: auto;
+  margin-right: 8px;
 }
 
-.hidden {
+.form--loginbox .delimitor {
+  font-size: 12px;
+  margin: 25px 0;
+  border-bottom: none;
+}
+
+.form--loginbox .delimitor span::before, .form--loginbox .delimitor span::after {
   display: none;
 }
 
-.form .form-group.form-group--withbutton .form-control {
-  min-width: 1px;
+.form--loginbox .form-lined {
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  border-radius: 0;
+  padding-left: 0;
 }
+
+.form--loginbox .tcagree {
+  margin-top: 30px;
+  font-size: 11px;
+  color: rgba(36, 38, 45, 0.25);
+}
+
+.form--loginbox .tcagree a {
+  color: rgba(36, 38, 45, 0.25);
+  border-bottom: 1px solid rgba(36, 38, 45, 0.1);
+}
+
+.form-login {
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.form-login h4 {
+  font-weight: 400;
+  font-size: 1em;
+  margin-bottom: 35px;
+}
+
+.present-account {
+  margin-top: 45px;
+  margin-bottom: 25px;
+}
+
+.present-account a {
+  color: rgba(36, 38, 45, 0.25);
+}
+
+.present-account a span {
+  border-bottom: 1px solid rgba(36, 38, 45, 0.2);
+}
+
+.present-account a:hover span {
+  border-bottom-color: transparent;
+}
+
+@media only screen and (min-height: 801px) {
+  .form--loginbox {
+    margin-top: 50px;
+  }
+  .present-account {
+    margin-top: 100px;
+  }
+}
+
+@media only screen and (max-width: 767px) {
+  .form--loginbox {
+    max-width: inherit;
+    margin-left: 10px;
+    margin-right: 10px;
+  }
+  .form--loginbox {
+    margin-top: 0;
+    padding: 25px;
+  }
+}
+/*# sourceMappingURL=registration-new.css.map */
