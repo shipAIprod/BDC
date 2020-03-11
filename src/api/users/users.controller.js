@@ -15,6 +15,7 @@ import UserAsset from '../../models/user_asset';
 import UserGroup from '../../models/user_group';
 import Group from '../../models/group';
 import Plan from '../../models/plan';
+import PlanTier from '../../models/plan_tier';
 import * as UserHelper from '../../helpers/user';
 import Customer from '../../controllers/payment/customer';
 import userPhoneNumber from '../../controllers/user/phoneNumber';
@@ -48,10 +49,13 @@ export function userInfo(userId, cb, slim = true) {
       id: userId,
     },
     include: [
-      Plan,
+      {
+        model: Plan,
+        include: [PlanTier],
+      },
       Group,
       EndpointSetting,
-      UserSettings
+      UserSettings,
     ],
   })
     .then((user) => {
@@ -59,7 +63,7 @@ export function userInfo(userId, cb, slim = true) {
         UserHelper.censorUserData(user.dataValues, true);
         user.dataValues.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
         if (slim) {
-          user = user.dataValues;
+          user = user.toJSON();
         }
       }
       cb(null, user);
