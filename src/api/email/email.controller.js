@@ -33,7 +33,7 @@ export function sendEmail({ subject, body, email, attachment }, cb) {
     if (error) {
       console.log('sendEmail failed:', error.message);
     }
-    cb(result[0]);
+    cb(result ? result[0] : {});
   });
 }
 
