@@ -112,16 +112,10 @@ export const addSocialProfileToBody = async (req, res, next) => {
       return socialAuthResponse({ id: windowId, token: response.token, errorMessage }, (err, sendResponse) => res.json(sendResponse ? response : {}));
     }
 
-    if (type === 'signin') {
-      if (user && user.socialId === id) {
-        response.token = createJwtToken({ id: user.id });
-        response.url += (!origin || origin === 'web') ? `/poll/list` : `${process.env.API_ROOT}api/v1/ppt/main?error=0`
-        return socialAuthResponse({ id: windowId, token: response.token }, (err, sendResponse) => res.json(sendResponse ? response : {}));
-      }
-
-      errorMessage = 'Unable to login, if you do not have an account, please sign up.';
-      response.url += (!origin || origin === 'web') ? `/auth/login?error=${errorMessage}` : `${process.env.API_ROOT}api/v1/ppt/authorization?error=${errorMessage}`;
-      return socialAuthResponse({ id: windowId, token: response.token, errorMessage }, (err, sendResponse) => res.json(sendResponse ? response : {}));
+    if (type === 'signin' && user && user.socialId === id) {
+      response.token = createJwtToken({ id: user.id });
+      response.url += (!origin || origin === 'web') ? `/poll/list` : `${process.env.API_ROOT}api/v1/ppt/main?error=0`
+      return socialAuthResponse({ id: windowId, token: response.token }, (err, sendResponse) => res.json(sendResponse ? response : {}));
     }
 
     if (!user) {
