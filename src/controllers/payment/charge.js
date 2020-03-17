@@ -1,3 +1,4 @@
+//@Todo remove this (deprecated)
 import Coupon from '../../controllers/payment/coupon';
 import utils from '../../helpers/utils';
 const stripe = require('stripe')(process.env.stripeSecretKey);
