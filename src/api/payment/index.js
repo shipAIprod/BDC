@@ -1,7 +1,8 @@
-import controller from "../../controllers/payment/intent";
 import express from "express";
 const router = express.Router();
 
-router.post('/create-setup-intent', controller.createSetupIntent);
+import controller from "../../controllers/payment/intent";
+
+router.post('/create-setup-intent', async (req, res) => res.send(await controller.createSetupIntent()));
 
 module.exports = router;

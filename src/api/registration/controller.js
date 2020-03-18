@@ -22,7 +22,7 @@ import resourceLimitController from '../../controllers/responseLimit/index';
 import getPoll from '../../controllers/poll/getPoll';
 import updatePoll from '../../controllers/poll/update';
 import insertNotification from '../../controllers/notification/insert';
-import PaymentIntent from "../../controllers/payment/intent";
+import paymentIntent from "../../controllers/payment/intent";
 
 
 const DDBThroughput = {
@@ -189,7 +189,7 @@ const switchToFreePlan = (user, plan, cb) => {
 
 const oneTimeCharge = async (user, plan, customerId, coupon) => {
   const finalCost = await Coupon.getDiscountedPrice({ coupon, amount: plan.price });
-  return PaymentIntent.createPaymentIntent({ customerId, amount: Math.ceil(finalCost), plan, user });
+  return paymentIntent.createPaymentIntent({ customerId, amount: Math.ceil(finalCost), plan, user });
 };
 
 const onPlanUpgrade = (user, plan, cb) => {
