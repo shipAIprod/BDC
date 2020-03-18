@@ -1,6 +1,6 @@
 import express from 'express';
 
-import {HttpError, UnauthorizedError} from '../lib/errors/http';
+import template from '../api/registration/templateRenderer';
 
 export default function(app) {
   const router = express.Router();
@@ -33,6 +33,8 @@ export default function(app) {
   // set the view engine to ejs
   app.set('view engine', 'ejs');
   app.use('/api/v1', router);
+  app.get('/api/v2/registration/signup', template.renderSignUpTemplateV2);
+  app.get('/api/v3/registration/signup', template.renderSignUpTemplateV3);
   app.use('/static', express.static('public'));
   app.use('/play', require('../api/play'));
   app.use('/on-air', require('../api/on-air'));

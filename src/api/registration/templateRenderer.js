@@ -18,6 +18,30 @@ let renderSignUpTemplate = (req, res) => {
   }));
 };
 
+const renderSignUpTemplateV2 = (req, res) => {
+  const basePath = process.env.API_ROOT;
+  res.render('registration/signup-v2', getTemplateModel({
+    socialAuthLinks: JSON.stringify({
+      google: `${basePath}api/v1/auth/google`,
+      facebook: `${basePath}api/v1/auth/facebook`
+    }),
+    PPTLinks: JSON.stringify(model.getPPT()),
+    recaptchaClientKey: process.env.GRECAPTCHA_CLIENT_KEY
+  }));
+};
+
+const renderSignUpTemplateV3 = (req, res) => {
+  const basePath = process.env.API_ROOT;
+  res.render('registration/signup-v3', getTemplateModel({
+    socialAuthLinks: JSON.stringify({
+      google: `${basePath}api/v1/auth/google`,
+      facebook: `${basePath}api/v1/auth/facebook`
+    }),
+    PPTLinks: JSON.stringify(model.getPPT()),
+    recaptchaClientKey: process.env.GRECAPTCHA_CLIENT_KEY
+  }));
+};
+
 let renderPlansPage = (req, res) => {
   console.log('in rendering function');
   res.render('registration/signup-plans', getTemplateModel());
@@ -69,4 +93,6 @@ export default {
   renderPurchasePage,
   renderOnBoardingPage,
   renderEmailForm,
+  renderSignUpTemplateV2,
+  renderSignUpTemplateV3,
 };
