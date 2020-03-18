@@ -7,9 +7,7 @@ export const getQRCode = async (req, res, next) => {
   try {
     const { eventCode } = req.params;
     const url = `${process.env.API_ROOT}play/event/${eventCode}`;
-
     const qrCode = await getBase64QRCode(url);
-
     res.send({ data: qrCode });
   } catch (err) {
     console.error(err); // eslint-disable-line
