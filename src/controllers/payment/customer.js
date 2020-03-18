@@ -12,7 +12,6 @@ const getOrCreateCustomerId = async (userId, planId, amount, userEmail, paymentM
     }
     if (!paymentMethod) return { customerId: null };
     const customerId = await create(userId, planId, amount, userEmail, paymentMethod);
-    if (!customerId) return { customerId: null };
     await UserSettings.update({ stripeCustomerId: customerId }, { where: { userId } });
     return { customerId, created: true };
   } catch (error) {
@@ -24,7 +23,7 @@ const getOrCreateCustomerId = async (userId, planId, amount, userEmail, paymentM
 const getExistingCustomerId = async (userId) => {
   try {
     const userSettings = await UserSettings.findOne({ where: { userId: userId } });
-    return (userSettings) ? userSettings.stripeCustomerId : null;
+    return (userSettings || {}).stripeCustomerId || null;
   } catch (error) {
     return null;
   }
