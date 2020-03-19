@@ -22,8 +22,8 @@ var QRCode = (function($, UserStore) {
     });
   }
 
-  function initialize(mode) {
-    if (mode === 'web') {
+  function showQR(isWebEnabled) {
+    if (isWebEnabled) {
       receiveQRCode(function (err, res) {
         if (!err && res && res.data) {
           insertQROnPage(res.data);
@@ -33,6 +33,6 @@ var QRCode = (function($, UserStore) {
   }
 
   return {
-    init: initialize,
+    showQR
   };
 })(jQuery, UserStore);
