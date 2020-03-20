@@ -23,7 +23,7 @@ import getPoll from '../../controllers/poll/getPoll';
 import updatePoll from '../../controllers/poll/update';
 import insertNotification from '../../controllers/notification/insert';
 import paymentIntent from "../../controllers/payment/intent";
-
+const { body, validationResult } = require('express-validator');
 
 const DDBThroughput = {
   local: 1,
@@ -201,6 +201,23 @@ const onPlanUpgrade = (user, plan, cb) => {
   });
 };
 
+const validateCardParameters = async (req, res, next) => {
+  await body('planId', 'planId is required and should be a number').isInt().run(req);
+  await body('email', 'email is required').isEmail().run(req);
+  await body('paymentMethod', 'paymentMethod is required and should be a string').isString().run(req);
+
+  const result = (validationResult.withDefaults({
+    formatter: (error) => {
+      return error.msg
+    }
+  }))(req);
+
+  if (!result.isEmpty()) {
+    return res.status(400).json({ error: 'Missing parameters', details: result.array() });
+  }
+  next();
+};
+
 const updateUserCardInfo = async (req, res) => {
   const amount = 0;
   try {
@@ -212,15 +229,11 @@ const updateUserCardInfo = async (req, res) => {
     if (created) {
       res.send({});
     } else {
-      try {
-        await Customer.updateCustomerCard(req.user.id, planId, amount, customerId, paymentMethod);
-        res.send({});
-      } catch (error) {
-        res.status(400).json(error);
-      }
+      await Customer.updateCustomerCard(req.user.id, planId, amount, customerId, paymentMethod);
+      res.send({});
     }
   } catch (error) {
-    res.status(400).json({ error: 'Missing parameters' });
+    res.status(400).json(error);
   }
 };
 
@@ -582,5 +595,6 @@ export default {
   checkAccountName,
   giveInitialPlan,
   updatePollTextReplies,
-  onPlanUpgrade
+  onPlanUpgrade,
+  validateCardParameters
 };
