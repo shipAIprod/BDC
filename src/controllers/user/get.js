@@ -1,5 +1,6 @@
 import User from '../../models/user';
 const { Op } = require("sequelize");
+import Group from '../../models/group';
 
 function usingToken (token, successClb, errClb ) {
   if (!token || typeof successClb !== "function") {
@@ -41,8 +42,19 @@ const byEmail = async (email) => {
   return user.userId;
 };
 
+const allUsersByGroup = (name) =>
+  User.findAll({
+    include: {
+      model: Group,
+      where: {
+        name
+      }
+    }
+  });
+
 export default {
   usingToken,
   byType,
-  byEmail
+  byEmail,
+  allUsersByGroup
 };

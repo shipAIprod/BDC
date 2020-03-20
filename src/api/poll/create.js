@@ -12,7 +12,7 @@ function prepareData (req, res, next) {
   req.userId = req.user.id;
   res.errorHandler = (errorCode) => {
     console.log('errorHandler', errorCode);
-    return this.status(errorCodes[errorCode].status).json({ error: errorCodes[errorCode].message});
+    return res.status(errorCodes[errorCode].status).json({ error: errorCodes[errorCode].message});
   };
   next();
 }

@@ -11,6 +11,7 @@ import Template from '../../models/template';
 import UserSettings from '../../models/user_settings';
 import EndpointSetting from '../../models/endpoint_setting';
 import Asset from '../../models/asset';
+import UserGroup from '../../models/user_group';
 import Group from '../../models/group';
 import Plan from '../../models/plan';
 import PlanTier from '../../models/plan_tier';
@@ -618,6 +619,12 @@ export const getUserTwilioData = async (userId) => {
     return {};
   }
 };
+
+export const insertUserGroup = (groupId, userId) =>
+  UserGroup.create({
+    groupId,
+    userId
+  });
 
 export const getUserByCustomerId = (stripeCustomerId) =>
   User.findOne({
