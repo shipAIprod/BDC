@@ -1,0 +1,337 @@
+@charset "UTF-8";
+
+.cblock--nopadding {
+  padding: 0;
+}
+
+.signup-page {
+  background: url("../img/signup-bg.svg") no-repeat top right;
+  background-size: auto 100%;
+}
+
+.mt-2 {
+  margin-top: 1rem;
+}
+
+.mt-3 {
+  margin-top: 1.5rem;
+}
+
+.mt-4 {
+  margin-top: 2rem;
+}
+
+.mt-5 {
+  margin-top: 2.5rem;
+}
+
+.login-signup-logo img,
+.header .login-signup-logo img {
+  width: 65px;
+  height: auto;
+  margin-bottom: 6px;
+}
+
+.login-signup-logo .tagline,
+.header .login-signup-logo .tagline {
+  font-size: 12px;
+  color: #707583;
+}
+
+.login-signup-logo a,
+.header .login-signup-logo a {
+  color: #000;
+}
+
+.loginboxo {
+  background: #fff;
+  border-radius: 8px;
+  padding: 45px 25px;
+  -webkit-box-shadow: 0 6px 40px rgba(55, 55, 55, 0.08);
+  box-shadow: 0 6px 40px rgba(55, 55, 55, 0.08);
+  max-width: 980px;
+  min-height: 370px;
+  margin: 0 auto;
+  width: 100%;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+}
+
+.loginboxo > * {
+  -webkit-box-flex: 1;
+  -ms-flex: 1;
+  flex: 1;
+}
+
+.loginboxo h3 {
+  font-size: 1.2rem;
+  font-weight: 400;
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.loginboxo--narrow {
+  max-width: 540px;
+}
+
+.loginboxo__inner--narrow {
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.illustration {
+  max-width: 400px;
+  width: 100%;
+  height: auto;
+}
+
+.socialin {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+}
+
+.socialin .btn + .btn {
+  margin-left: 4px;
+  margin-top: 0;
+}
+
+.form--loginbox .btn {
+  border-radius: 4px;
+}
+
+.form--loginbox .text-muted {
+  color: rgba(36, 38, 45, 0.35);
+}
+
+.form--loginbox .btn-facebook,
+.form--loginbox .btn-google {
+  background: transparent;
+  padding: 10px;
+  font-weight: 400;
+  background: rgba(224, 227, 231, 0.3);
+  color: rgba(36, 38, 45, 0.65);
+  display: -webkit-inline-box;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+}
+
+.form--loginbox .btn-facebook:hover,
+.form--loginbox .btn-google:hover {
+  color: #24262D;
+  background: rgba(224, 227, 231, 0.15);
+}
+
+.form--loginbox .btn-facebook img,
+.form--loginbox .btn-google img {
+  width: 20px;
+  height: auto;
+  margin-right: 8px;
+}
+
+.form--loginbox .delimitor {
+  font-size: 12px;
+  margin: 25px 0;
+  border-bottom: none;
+}
+
+.form--loginbox .delimitor span::before, .form--loginbox .delimitor span::after {
+  display: none;
+}
+
+.form--loginbox .form-lined {
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  border-radius: 0;
+  padding-left: 0;
+}
+
+.form--loginbox .tcagree {
+  margin-top: 30px;
+  font-size: 11px;
+  color: rgba(36, 38, 45, 0.25);
+}
+
+.form--loginbox .tcagree a {
+  color: rgba(36, 38, 45, 0.25);
+  border-bottom: 1px solid rgba(36, 38, 45, 0.1);
+}
+
+.form--loginbox .btn-text-muted {
+  color: rgba(36, 38, 45, 0.25);
+  border-bottom: 1px solid rgba(36, 38, 45, 0.2);
+}
+
+.form--loginbox .btn-text-muted:hover {
+  color: rgba(36, 38, 45, 0.75);
+}
+
+.form-login {
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.form-login h4 {
+  font-weight: 400;
+  font-size: 1em;
+  margin-bottom: 35px;
+}
+
+.present-account {
+  margin-top: 45px;
+  margin-bottom: 25px;
+}
+
+.present-account a {
+  color: rgba(36, 38, 45, 0.25);
+}
+
+.present-account a span {
+  border-bottom: 1px solid rgba(36, 38, 45, 0.2);
+}
+
+.present-account a:hover span {
+  border-bottom-color: transparent;
+}
+
+.btn-loginuser {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  border: 1px solid rgba(36, 38, 45, 0.08);
+  font-size: 14px;
+  padding: 7px 12px;
+  border-radius: 30px;
+  color: rgba(36, 38, 45, 0.8);
+  margin-bottom: 30px;
+}
+
+.btn-loginuser:hover {
+  color: #24262d;
+  border-color: rgba(36, 38, 45, 0.5);
+}
+
+.btn-loginuser img {
+  width: 20px;
+  height: auto;
+  margin-right: 8px;
+  opacity: .25;
+}
+
+.btn-loginuser span {
+  min-width: 1px;
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sslide blockquote {
+  border-left: 0;
+  color: #878C9E;
+}
+
+.sslide blockquote > .first {
+  position: relative;
+}
+
+.sslide blockquote > .first::before {
+  color: #DEE4F7;
+  content: '“';
+  display: block;
+  height: 10px;
+  line-height: 10px;
+  font-size: 4rem;
+  font-family: "Georgia";
+  margin-top: 15px;
+  margin-bottom: -8px;
+}
+
+.sslide blockquote .small {
+  font-size: 12px;
+  color: #878C9E;
+  opacity: .65;
+}
+
+.sslide-img {
+  max-width: 140px;
+  height: auto;
+  margin-bottom: 35px;
+}
+
+@media only screen and (min-height: 801px) {
+  .loginboxo {
+    margin-top: 50px;
+  }
+  .present-account {
+    margin-top: 100px;
+  }
+}
+
+@media only screen and (max-width: 992px) {
+  .form-login {
+    max-width: 260px;
+  }
+  .loginboxo--narrow .form-login {
+    max-width: 300px;
+  }
+}
+
+@media only screen and (max-width: 767px) {
+  .signup-page {
+    background: none;
+  }
+  .header {
+    padding-bottom: 0;
+  }
+  .header .login-signup-logo .tagline {
+    font-size: 10px;
+  }
+  .cblock.cblock--lesspadded {
+    padding-top: 0;
+  }
+  .loginboxo {
+    max-width: inherit;
+    margin-left: 0;
+    margin-right: 10px;
+    margin-top: 0;
+    padding: 25px;
+    padding-top: 20px;
+    -webkit-box-shadow: none;
+    box-shadow: none;
+    -webkit-box-align: start;
+    -ms-flex-align: start;
+    align-items: flex-start;
+  }
+  .loginboxo__promo {
+    display: none;
+  }
+  .form-login {
+    max-width: 280px;
+  }
+  .form-login h4 {
+    margin-bottom: 20px;
+  }
+}
+
+@media only screen and (max-width: 360px) {
+  .signup-page {
+    padding-top: 0;
+  }
+}
+/*# sourceMappingURL=registration-new.css.map */
