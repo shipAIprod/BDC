@@ -48,7 +48,7 @@
   border-radius: 8px;
   padding: 45px 25px;
   -webkit-box-shadow: 0 6px 40px rgba(55, 55, 55, 0.08);
-          box-shadow: 0 6px 40px rgba(55, 55, 55, 0.08);
+  box-shadow: 0 6px 40px rgba(55, 55, 55, 0.08);
   max-width: 980px;
   min-height: 370px;
   margin: 0 auto;
@@ -57,8 +57,8 @@
   display: -ms-flexbox;
   display: flex;
   -webkit-box-align: center;
-      -ms-flex-align: center;
-          align-items: center;
+  -ms-flex-align: center;
+  align-items: center;
 }
 
 .loginboxo > * {
