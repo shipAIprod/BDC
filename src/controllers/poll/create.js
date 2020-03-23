@@ -58,6 +58,7 @@ const insertPollSettings = (data, callback) => {
     twitterEnabled: !!sources.TW,
     facebookEnabled: !!sources.FB,
     WEBVotingEnabled: !!sources.WEB,
+    anonymousVoting: data.anonymousVoting,
     generalLimit: data.voteLimit,
     generalLimitPeriod: data.voteLimitPeriod,
     smsEnabled: !!sources.SMS,
