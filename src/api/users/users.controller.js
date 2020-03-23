@@ -620,7 +620,7 @@ export const getUserTwilioData = async (userId) => {
   }
 };
 
-export const insertUserGroup = (groupId, userId) =>
+export const addUserToGroup = (groupId, userId) =>
   UserGroup.create({
     groupId,
     userId

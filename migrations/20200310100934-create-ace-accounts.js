@@ -22,11 +22,12 @@ try {
 const addAccount = (item) =>
   request({
     method: 'POST',
-    uri: `${API_ROOT}api/v1/migrate/addAceAccount`,
+    uri: `${API_ROOT}api/v1/migrate/addAccount`,
     body: {
       name: `ACE${ item + 1 }`,
       email: `ace${ item + 1 }@excitem.tv`,
-      password: `ace${ item + 1 }@excitem.tv`
+      password: `ace${ item + 1 }@excitem.tv`,
+      groupName: 'Ace'
     },
     json: true
   });

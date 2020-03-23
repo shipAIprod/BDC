@@ -76,7 +76,7 @@ const polls = [
 const createPoll = (body) =>
   request({
     method: 'POST',
-    uri: `${API_ROOT}api/v1/migrate/addAcePoll`,
+    uri: `${API_ROOT}api/v1/migrate/addPoll`,
     body,
     json: true
   });
@@ -84,7 +84,7 @@ const createPoll = (body) =>
 const getAceUsers = () =>
   request({
     method: 'GET',
-    uri: `${API_ROOT}api/v1/migrate/getAceUsers`,
+    uri: `${API_ROOT}api/v1/migrate/getUsers/Ace`,
     json: true
   });
 

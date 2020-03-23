@@ -1,11 +1,11 @@
 import controller from '../../api/registration/controller';
 import * as userController from '../../api/users/users.controller';
 import resourceLimitController from '../../controllers/responseLimit';
-import aceController from '../../controllers/ace/account';
+import accountController from '../../controllers/migrate/account';
 
-const insertUserGroup = async (req, res, next) => {
+const addUserToGroup = async (req, res, next) => {
   try {
-    await aceController.insertUserGroup(req.body);
+    await accountController.addUserToGroup(req.body);
     next();
   } catch (error) {
     return res.status(400).json('Failed to insert into user_groups table');
@@ -14,10 +14,10 @@ const insertUserGroup = async (req, res, next) => {
 
 const getAll = async (req, res) => {
   try {
-    const users = await aceController.getAll();
+    const users = await accountController.getAll(req.params);
     return res.json(users);
   } catch (error) {
-    return res.status(400).json('Failed to get Ace accounts');
+    return res.status(400).json('Failed to get accounts');
   }
 };
 
@@ -27,7 +27,7 @@ const createAccount = [
   userController.create,
   controller.giveInitialAccountName,
   userController.setEventCode,
-  insertUserGroup,
+  addUserToGroup,
   controller.setDefaultTemplates,
   controller.setInitialTours,
   controller.giveInitialPlan,
