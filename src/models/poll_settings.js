@@ -10,6 +10,7 @@ let PollSetting = database.define('poll_setting', {
   scheduledStop: Sequelize.DATE,
   twitterEnabled: Sequelize.BOOLEAN,
   facebookEnabled: Sequelize.BOOLEAN,
+  anonymousVoting: Sequelize.BOOLEAN,
   generalLimit: Sequelize.INTEGER,
   generalLimitPeriod: Sequelize.STRING,
   fbPollingType: Sequelize.STRING,
