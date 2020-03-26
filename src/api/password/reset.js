@@ -1,5 +1,6 @@
-import * as User from '../users/users.controller';
+import { updateUserPasswordById } from '../users/users.controller';
 import ForgotPasswordModel from '../../models/password_reset';
+import User from '../../models/user';
 
 const findResetCode = async (req, res, next) => {
   try {
@@ -28,6 +29,31 @@ const findResetCode = async (req, res, next) => {
   }
 };
 
+const verifyNewPassword = async (req, res, next) => {
+  try {
+    const { password } = req.body;
+
+    if (!password) {
+      return res.sendStatus(400);
+    }
+
+    const user = await User.findOne({ where: { id: req.userId } });
+
+    const isSamePassword = await user.verifyPassword(password);
+
+    if (isSamePassword) {
+      return res.status(400).json({
+        error: 'Previous password isn\'t allowed. Please enter new password.',
+        code: 'PREVIOUS_PASSWORD_NOT_ALLOWED'
+      });
+    }
+
+    next();
+  } catch (err) {
+    res.sendStatus(500);
+  }
+};
+
 const invalidateResetLink = async (req, res) => {
   try {
     const { code } = req.body;
@@ -50,5 +76,10 @@ const invalidateResetLink = async (req, res) => {
 };
 
 export default function() {
-  return [findResetCode, User.updateUserPasswordById, invalidateResetLink];
+  return [
+    findResetCode,
+    verifyNewPassword,
+    updateUserPasswordById,
+    invalidateResetLink
+  ];
 }

@@ -374,8 +374,8 @@ export function updateUserPasswordById(req, res, next) {
   }
 
   if (req.body.password.length < maxPasswordCharCount) {
-    const message = `The password length should be at least ${maxPasswordCharCount} characters`;
-    res.status(400).json({ message, code: 'SHORT_PASS' });
+    const error = `The password length should be at least ${maxPasswordCharCount} characters`;
+    res.status(400).json({ error, code: 'SHORT_PASS' });
     return;
   }
 
