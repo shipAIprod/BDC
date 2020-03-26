@@ -27,7 +27,7 @@ function setup(sServer = null) {
 
 function subscriptionSetup(socket) {
   if (socket.adapter.nsp.name === '/ACEPoll') {
-    AceController.subscriptionSetup(socket);
+    return AceController.subscriptionSetup(socket);
   }
   socket.on('register', (resourceIds) => {
     if(!resourceIds ||

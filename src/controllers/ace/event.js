@@ -1,13 +1,13 @@
-import getUsers from '../../controllers/user/get';
+import getUser from '../../controllers/user/get';
 import getPolls from '../../controllers/poll/getPoll';
-import getKeywords from "../poll/DDB/getKeywords";
+import getKeywordsInfo from "../poll/DDB/getKeywordsInfo";
 import clients from "../../api/event/clients";
 
 const groupName = 'ace';
 
 const reserveAccount = async (rooms) => {
   try {
-    const user = await getUsers.byGroup(groupName, rooms);
+    const user = await getUser.byGroup(groupName, rooms);
     return user.id;
   } catch (error) {
     return null;
@@ -27,8 +27,7 @@ const subscriptionSetup = (socket) => {
     } else {
       const date = new Date();
       const timestamp = date.getTime();
-      socket.join(`noAccount ${timestamp}`);
-      clients.broadcast('/ACEPoll', `noAccount ${timestamp}`, 'noAccount', 'No available account');
+      socket.emit('noAccountAvailable');
     }
   });
 
@@ -37,9 +36,9 @@ const subscriptionSetup = (socket) => {
       const room = getRooms(socket.rooms)[0];
       const poll = await getPolls.getPollByPollQuestionAndUserId(message, room);
       if (!poll || !poll.id) return clients.broadcast('/ACEPoll', room, 'polls',  {});
-      const keywords = await getKeywords(poll.id);
-      if (!keywords) return clients.broadcast('/ACEPoll', room, 'polls', {});
-      clients.broadcast('/ACEPoll', room, 'polls',  { pollId: poll.id, pollQuestion: message, options: keywords});
+      const keywordsInfo = await getKeywordsInfo(poll.id);
+      if (!keywordsInfo) return clients.broadcast('/ACEPoll', room, 'polls', {});
+      clients.broadcast('/ACEPoll', room, 'polls',  { pollId: poll.id, pollQuestion: message, options: keywordsInfo});
     } catch(error) {
       console.log('error', error);
     }
