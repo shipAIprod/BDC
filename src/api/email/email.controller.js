@@ -59,11 +59,11 @@ export function listRequest(req, res) {
   }
 }
 
-export function forgotPassword(req, res, next) {
-  let name = ""; // don't give away their name
-  let subject = 'Password Reset Request';
-  let URL = config.passwordResetLink + req.resetCode;
-  let body = `Hi ${name} <br><br>
+export function forgotPassword(req, res) {
+  const name = ''; // don't give away their name
+  const subject = 'Password Reset Request';
+  const URL = config.passwordResetLink + req.data.resetCode;
+  const body = `Hi ${name} <br><br>
               Click the button below to reset your password <br><br>
               <a href="${URL}" style="display: inline-block;
                 padding: 6px 12px;

@@ -1,22 +1,41 @@
+import randomString from 'crypto-random-string';
+
 import * as User from '../users/users.controller';
 import ForgotPasswordModel from '../../models/password_reset';
 import { forgotPassword as sendEmail } from '../email/email.controller';
-import md5 from 'js-md5';
 
-let saveForgotPasswordCode = function(req, res, next) {
-  let expireDate = new Date(new Date().getTime() + (24 * 60 * 60 * 1000));
-  let resetCode = md5(Date.now().toString() + req.user.email);
+const saveForgotPasswordCode = async (req, res, next) => {
+  try {
+    if (!req.data) {
+      req.data = {};
+    }
 
-  ForgotPasswordModel.create({
-    userId: req.user.id,
-    resetCode: resetCode,
-    expireDate: expireDate
-  }).then(passwordReset => {
-    req.resetCode = passwordReset.resetCode;
+    const { id: userId } = req.user;
+
+    const expireDate = new Date(new Date().getTime() + (24 * 60 * 60 * 1000));
+    const resetCode = randomString({ length: 64 });
+
+    await ForgotPasswordModel.update(
+      {
+        valid: false
+      },
+      {
+        where: {
+          userId,
+          valid: true
+        }
+      },
+    );
+
+    const resetPassword = await ForgotPasswordModel.create({ userId, resetCode, expireDate });
+
+    req.data.resetCode = resetPassword.resetCode;
     next();
-  });
+  } catch (err) {
+    res.sendStatus(500);
+  }
 };
 
 export default function() {
   return [User.findUserByEmail, saveForgotPasswordCode, sendEmail];
-};
+}

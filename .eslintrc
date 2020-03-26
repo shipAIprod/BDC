@@ -2,6 +2,8 @@
   "extends": "airbnb",
   "rules": {
     "object-curly-spacing": 0,
-    "space-before-function-paren": 0
+    "space-before-function-paren": 0,
+    "comma-dangle": ["error", "never"],
+    "consistent-return": 0
   }
 }
