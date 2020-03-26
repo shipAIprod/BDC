@@ -90,10 +90,12 @@ function requestCreateUser($form, recaptchaToken) {
     },
     error: function(err) {
       console.log('some error here', err);
-      var errorMessage;
       if (err.status === 409) {
-        errorMessage = err.message;
         addErrorMessage($formGroup, 'This email is taken');
+      }
+
+      if (err.status === 400) {
+        addErrorMessage($('input[name="password"]').closest('.form-group'), err.responseText);
       }
     },
     type: 'POST'
