@@ -60,8 +60,8 @@ const create = async ({customer, user, plan, coupon}, cb) => {
     }
 
     const subscription = await stripe.subscriptions.create(params);
-    const saveSubscriptionId = await updateSubscriptionByUserId(subscription.id, user.id);
-    cb(saveSubscriptionId ? null : errorMessage, { trial });
+    const savedSubscriptionId = await updateSubscriptionByUserId(subscription.id, user.id);
+    cb(savedSubscriptionId ? null : errorMessage, { trial });
   } catch (error) {
     console.log('Stripe failed create subscription:', error);
     const errorMessage = 'Failed to subscribe to plan, please try again or contact support';
