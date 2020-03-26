@@ -375,7 +375,7 @@ export const updateUserPasswordById = async (req, res, next) => {
 
     if (!isStongPassword(password)) {
       return res.status(400).json({
-        message: INVALID_PASSWORD_ERROR_MESSAGE,
+        error: INVALID_PASSWORD_ERROR_MESSAGE,
         code: 'INVALID_PASSWORD'
       });
     }

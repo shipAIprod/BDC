@@ -1,8 +1,26 @@
+import moment from 'moment';
+import { Op } from 'sequelize';
 import randomString from 'crypto-random-string';
 
 import * as User from '../users/users.controller';
 import ForgotPasswordModel from '../../models/password_reset';
 import { forgotPassword as sendEmail } from '../email/email.controller';
+
+const isLimitReached = async (userId) => {
+  const dateWithFiveMinutesLimit = moment().subtract(5, 'minutes').toDate();
+
+  const resetPasswordCodeList = await ForgotPasswordModel.findAll({
+    where: {
+      userId,
+      valid: true,
+      createdAt: {
+        [Op.gt]: dateWithFiveMinutesLimit
+      }
+    }
+  });
+
+  return resetPasswordCodeList && resetPasswordCodeList.length;
+};
 
 const saveForgotPasswordCode = async (req, res, next) => {
   try {
@@ -12,7 +30,16 @@ const saveForgotPasswordCode = async (req, res, next) => {
 
     const { id: userId } = req.user;
 
-    const expireDate = new Date(new Date().getTime() + (24 * 60 * 60 * 1000));
+    const limitReached = await isLimitReached(userId);
+
+    if (limitReached) {
+      return res.status(400).json({
+        code: 'TIME_LIMIT_REACHED',
+        message: 'Please try again in 5 minutes'
+      });
+    }
+
+    const expireDate = moment().add(1, 'day').toDate();
     const resetCode = randomString({ length: 64 });
 
     await ForgotPasswordModel.update(
