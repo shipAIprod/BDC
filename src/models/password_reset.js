@@ -1,8 +1,8 @@
 import Sequelize from 'sequelize';
-import database from '../lib/database.js'
+import database from '../lib/database';
 import User from './user';
 
-let PasswordReset = database.define('password_reset', {
+const PasswordReset = database.define('password_reset', {
   userId: Sequelize.INTEGER,
   resetCode: Sequelize.STRING,
   expireDate: Sequelize.DATE,

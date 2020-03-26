@@ -1,33 +1,54 @@
 import * as User from '../users/users.controller';
 import ForgotPasswordModel from '../../models/password_reset';
-import { forgotPassword as sendEmail } from '../email/email.controller';
-import md5 from 'js-md5';
 
-let findResetCode = function(req, res, next) {
-  let code = req.body.code;
-  ForgotPasswordModel.findOne({where: {resetCode: code}})
-    .then(item => {
-      if (!item) {
-        res.status(404).json({error: 'record not found', code: 'NO_CODE'});
-        return;
-      }
-      if (item.expireDate < new Date(Date.now()) || !item.valid) {
-        res.status(410).json({error: 'reset code expired', code: 'CODE_EXPIRED'});
-        return;
-      }
-      req.userId = item.userId;
-      next();
-    });
+const findResetCode = async (req, res, next) => {
+  try {
+    const { code = null } = req.body;
+
+    const resetCode = await ForgotPasswordModel.findOne({ where: { resetCode: code } });
+
+    if (!resetCode) {
+      return res.status(404).json({
+        error: 'record not found',
+        code: 'NO_CODE'
+      });
+    }
+
+    if (resetCode.expireDate < new Date(Date.now()) || !resetCode.valid) {
+      return res.status(410).json({
+        error: 'reset code expired',
+        code: 'CODE_EXPIRED'
+      });
+    }
+
+    req.userId = resetCode.userId;
+    next();
+  } catch (err) {
+    res.sendStatus(500);
+  }
 };
 
-let invalidateResetLink = function(req, res, next) {
-  let code = req.body.code;
-  ForgotPasswordModel.update({valid: false}, {where: {resetCode: code}})
-     .then(response => {
-       res.status(200).json({success: 'password has been successfully updated'});
-     });
+const invalidateResetLink = async (req, res) => {
+  try {
+    const { code } = req.body;
+
+    await ForgotPasswordModel.update(
+      {
+        valid: false
+      },
+      {
+        where: {
+          resetCode: code
+        }
+      },
+    );
+
+    res.json({ success: 'password has been successfully updated' });
+  } catch (err) {
+    res.sendStatus(500);
+  }
 };
 
 export default function() {
   return [findResetCode, User.updateUserPasswordById, invalidateResetLink];
-};
+}
