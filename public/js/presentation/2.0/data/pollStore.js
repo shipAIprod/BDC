@@ -557,7 +557,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       }
       for (var i = 0; i < data.length; ++i) {
         feedbackModel.raw[data[i].feedbackId] = data[i];
-        if (!init) {
+        if (!init && data[i].state !== 'profane') {
           feedbackModel.diff[data[i].feedbackId] = data[i];
           feedbackModel.diff[data[i].feedbackId].action = 'add';
         }
