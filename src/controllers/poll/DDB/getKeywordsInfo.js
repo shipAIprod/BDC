@@ -20,7 +20,5 @@ const getKeywordsInfo = async (pollId) => {
   }
 };
 
-export default {
-  getKeywordsInfo
-}
+export default getKeywordsInfo;
 
