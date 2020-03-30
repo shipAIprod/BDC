@@ -3,22 +3,14 @@ const stripe = require("stripe")(process.env.stripeSecretKey);
 const createSetupIntent = () => stripe.setupIntents.create();
 
 const getDefaultPaymentMethod = async (customerId) => {
-  try {
-    const customer = await stripe.customers.retrieve(customerId);
-    const { invoice_settings: { default_payment_method: defaultPaymentMethod } } = customer;
-    return defaultPaymentMethod;
-  } catch (error) {
-    console.log('Failed to get the Customer', error);
-    return null;
-  }
+  const customer = await stripe.customers.retrieve(customerId);
+  const { invoice_settings: { default_payment_method: defaultPaymentMethod } } = customer;
+  return defaultPaymentMethod;
 };
 
 const createPaymentIntent = async ({ customerId, amount, plan, user }) => {
+  const defaultPaymentMethod = await getDefaultPaymentMethod(customerId);
   try {
-    const defaultPaymentMethod = await getDefaultPaymentMethod(customerId);
-    if (!defaultPaymentMethod) {
-      return { error: 'Failed to get the Customer' };
-    }
     const paymentIntent = await stripe.paymentIntents.create({
       amount,
       currency: 'usd',
