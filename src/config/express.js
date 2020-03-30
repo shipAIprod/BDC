@@ -29,7 +29,7 @@ export default function(app) {
       } else {
         req.rawBody = buf;
       }
-    },
+    }
   }));
   app.use(expressJwt({secret: config.jwt.secret, requestProperty: 'token'})
     .unless({
