@@ -47,7 +47,7 @@ const getPlans = (req, res) => {
   }, () => res.status(400).json({ error: 'error when getting plans list' }));
 };
 
-const checkCoupon = async (req, res) => {
+const checkCoupon = async (req, res, next) => {
   if (!req.query.coupon) {
     return res.status(400).json({ error: 'Missing parameter: please add coupon to the request' });
   }
@@ -63,7 +63,7 @@ const checkCoupon = async (req, res) => {
       res.send({});
     }
   } catch (error) {
-    res.send({});
+    next(error);
   }
 };
 
@@ -107,72 +107,76 @@ const unsubscribePlan = (req, res) => {
   });
 };
 
-const changePlan = (req, res) => {
-  const {
-    paymentData,
-    coupon,
-    planId,
-    recurring
-  } = req.body;
-  const user = req.user;
-  const {
-    id: userId,
-    planId: currentPlanId,
-    plan: {
-      tierId: currentPlanTier
-    }
-  } = user;
-
-  PlanController.getPlanById(planId, async (plan) => {
-    plan.recurring = recurring;
-    plan.previousPlan = await PlanController.getPlanByIdAsync(currentPlanId);
-    if (plan.price === 0) {
-      return switchToFreePlan(user, plan, (err) => {
-        if(err) {
-          res.status(400).json({ error: 'User plan was not changed' });
-        } else {
-          res.send({});
-        }
-      });
-    }
-
-    const { customerId, created } = await Customer.getOrCreateCustomerId(userId, planId, plan.price || plan.recurringPrice, user.email, paymentData);
-    if (!customerId) {
-      return res.status(400).json({ error: 'User plan was not changed' });
-    }
-
-    const onStripeOpComplete = async (error, response = {}) => {
-      if (error) {
-        return res.status(400).json({ error });
+const changePlan = (req, res, next) => {
+  try {
+    const {
+      paymentData,
+      coupon,
+      planId,
+      recurring
+    } = req.body;
+    const user = req.user;
+    const {
+      id: userId,
+      planId: currentPlanId,
+      plan: {
+        tierId: currentPlanTier
       }
-      if (response.trial && response.trial.active) {
-        await insertNotification.new({
-          text: `Your new plan (${plan.name}), will kick in ${Math.round(response.trial.time/60/60/24)} days, when your current plan expires`,
-          url: null,
-          userIds: [userId]
+    } = user;
+
+    PlanController.getPlanById(planId, async (plan) => {
+      plan.recurring = recurring;
+      plan.previousPlan = await PlanController.getPlanByIdAsync(currentPlanId);
+      if (plan.price === 0) {
+        return switchToFreePlan(user, plan, (err) => {
+          if(err) {
+            res.status(400).json({ error: 'User plan was not changed' });
+          } else {
+            res.send({});
+          }
         });
       }
-      onPlanUpgrade(user, plan, (error) => {
+
+      const { customerId, created } = await Customer.getOrCreateCustomerId(userId, planId, plan.price || plan.recurringPrice, user.email, paymentData);
+      if (!customerId) {
+        return res.status(400).json({ error: 'User plan was not changed' });
+      }
+
+      const onStripeOpComplete = async (error, response = {}) => {
         if (error) {
           return res.status(400).json({ error });
         }
-        res.send({});
-      });
-    };
+        if (response.trial && response.trial.active) {
+          await insertNotification.new({
+            text: `Your new plan (${plan.name}), will kick in ${Math.round(response.trial.time/60/60/24)} days, when your current plan expires`,
+            url: null,
+            userIds: [userId]
+          });
+        }
+        onPlanUpgrade(user, plan, (error) => {
+          if (error) {
+            return res.status(400).json({ error });
+          }
+          res.send({});
+        });
+      };
 
-    if (recurring) {
-      Subscription.create({
-        customer: customerId,
-        user,
-        plan,
-        coupon,
-      }, onStripeOpComplete);
-    } else {
-      res.send(await oneTimeCharge(user, plan, customerId, coupon));
-    }
-  }, () => {
-    res.status(400).json({ error: "Selected plan doesn't exist" });
-  });
+      if (recurring) {
+        Subscription.create({
+          customer: customerId,
+          user,
+          plan,
+          coupon,
+        }, onStripeOpComplete);
+      } else {
+        res.send(await oneTimeCharge(user, plan, customerId, coupon));
+      }
+    }, () => {
+      res.status(400).json({ error: "Selected plan doesn't exist" });
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
 const switchToFreePlan = (user, plan, cb) => {
@@ -234,7 +238,7 @@ const updateUserCardInfo = async (req, res) => {
       res.send({});
     }
   } catch (error) {
-    res.status(400).json(error);
+    next(error);
   }
 };
 

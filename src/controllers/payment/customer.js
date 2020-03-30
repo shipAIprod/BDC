@@ -5,19 +5,14 @@ import PaymentLog from './createUpdate';
 const stripe = Stripe(process.env.stripeSecretKey);
 
 const getOrCreateCustomerId = async (userId, planId, amount, userEmail, paymentMethod) => {
-  try {
-    const stripeCustomerId = await getExistingCustomerId(userId);
-    if (stripeCustomerId) {
-      return { customerId: stripeCustomerId, created: false };
-    }
-    if (!paymentMethod) return { customerId: null };
-    const customerId = await create(userId, planId, amount, userEmail, paymentMethod);
-    await UserSettings.update({ stripeCustomerId: customerId }, { where: { userId } });
-    return { customerId, created: true };
-  } catch (error) {
-    console.log('error in getOrCreateCustomerId', error);
-    return { customerId: null };
+  const stripeCustomerId = await getExistingCustomerId(userId);
+  if (stripeCustomerId) {
+    return { customerId: stripeCustomerId, created: false };
   }
+  if (!paymentMethod) return { customerId: null };
+  const customerId = await create(userId, planId, amount, userEmail, paymentMethod);
+  await UserSettings.update({ stripeCustomerId: customerId }, { where: { userId } });
+  return { customerId, created: true };
 };
 
 const getExistingCustomerId = async (userId) => {
@@ -47,17 +42,11 @@ const updateCustomerCard = async (userId, planId, amount, stripeCustomerId, paym
 };
 
 const create = async (userId, planId, amount, email, paymentMethod) => {
-  try {
-    const customer = await stripe.customers.create({
-      email
-    });
-    await updateCustomerCard(userId, planId, amount, customer.id, paymentMethod);
-    return customer.id;
-  } catch (error) {
-    console.log('Error while creating customer', error);
-    return null;
-  }
-
+  const customer = await stripe.customers.create({
+    email
+  });
+  await updateCustomerCard(userId, planId, amount, customer.id, paymentMethod);
+  return customer.id;
 };
 
 const removeCustomerCard = async (userId, cb) => {

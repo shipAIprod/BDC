@@ -494,22 +494,26 @@ export function getUserSettings(req, res) {
     });
 }
 
-export const getUserTransactions = async (req, res) => {
-  const stripe = Stripe(process.env.stripeSecretKey);
-  const customerId = await Customer.getExistingCustomerId(req.user.id);
-  if (customerId) {
-    stripe.charges.list({
-      limit: 50,
-      customer: customerId,
-    }, (err, charges) => {
-      if (err) {
-        console.log('err', err);
-        return res.status(400).json({ err: 'Error while getting charges list' });
-      }
-      res.send(charges);
-    });
-  } else {
-    return res.status(400).json({ err: 'Error while getting charges list' });
+export const getUserTransactions = async (req, res, next) => {
+  try {
+    const stripe = Stripe(process.env.stripeSecretKey);
+    const customerId = await Customer.getExistingCustomerId(req.user.id);
+    if (customerId) {
+      stripe.charges.list({
+        limit: 50,
+        customer: customerId,
+      }, (err, charges) => {
+        if (err) {
+          console.log('err', err);
+          return res.status(400).json({ err: 'Error while getting charges list' });
+        }
+        res.send(charges);
+      });
+    } else {
+      return res.status(400).json({ err: 'Error while getting charges list' });
+    }
+  } catch (error) {
+    next(error);
   }
 };
 
