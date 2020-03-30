@@ -21,6 +21,7 @@ export default function(app) {
   router.use('/response', require('../api/response'));
   router.use('/migrate', require('../api/migrate'));
   router.use('/card', require('../api/card'));
+  router.use('/payment', require('../api/payment'));
   router.use('/open', require('../api/open'));
   router.use('/stripe', require('../api/stripe'));
   router.use('/winners', require('../api/winners'));

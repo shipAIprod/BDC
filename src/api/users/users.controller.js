@@ -508,9 +508,10 @@ export function getUserSettings(req, res) {
     });
 }
 
-export function getUserTransactions(req, res) {
-  const stripe = Stripe(process.env.stripeSecretKey);
-  Customer.getExistingCustomerId(req.user.id, (customerId) => {
+export const getUserTransactions = async (req, res, next) => {
+  try {
+    const stripe = Stripe(process.env.stripeSecretKey);
+    const customerId = await Customer.getExistingCustomerId(req.user.id);
     if (customerId) {
       stripe.charges.list({
         limit: 50,
@@ -525,8 +526,10 @@ export function getUserTransactions(req, res) {
     } else {
       return res.status(400).json({ err: 'Error while getting charges list' });
     }
-  });
-}
+  } catch (error) {
+    next(error);
+  }
+};
 
 export const changeAccountEmail = async (req, res) => {
   const { id: userId } = req.user;
@@ -587,3 +590,13 @@ export const getUserTwilioData = async (userId) => {
     return {};
   }
 };
+
+export const getUserByCustomerId = (stripeCustomerId) =>
+  User.findOne({
+    include: [{
+      model: UserSettings,
+      where: {
+        stripeCustomerId
+      }
+    }]
+  });

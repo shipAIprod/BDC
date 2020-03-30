@@ -1,7 +1,7 @@
-const stripe = require('stripe')(process.env.stripeSecretKey);
-import PaymentLog from './createUpdate';
+const stripe = require('stripe')(process.env.stripeSecretKey, {
+  apiVersion: '2020-03-02',
+});
 import Coupon from './coupon';
-import userPlan from '../user/plan';
 import UserSettings from '../../models/user_settings';
 
 const updateSubscriptionByUserId = async (subscriptionId, userId) =>
@@ -25,11 +25,12 @@ const updateSubscriptionBySubscriptionId = async (oldSubscriptionId, newSubscrip
 const clearSubscriptionId = async (subscriptionId) =>
   await updateSubscriptionBySubscriptionId(subscriptionId, null);
 
-const create = ({customer, user, plan, coupon}, cb) => {
-  if(!plan.externalId) {
+const create = async ({customer, user, plan, coupon}, cb) => {
+  if (!plan.externalId) {
     return cb(true);
   }
-  Coupon.get(coupon, async (couponData) => {
+  try {
+    const couponData = await Coupon.get(coupon);
     const params = {
       customer,
       items: [
@@ -54,28 +55,18 @@ const create = ({customer, user, plan, coupon}, cb) => {
       }
     }
     */
-    if(couponData) {
+    if (couponData) {
       params.coupon = coupon;
     }
-    /*
-    stripe.coupons.create({
-      amount_off: 25,
-      max_redemptions: 1,
-      duration: 'once'
-    }, function(err, coupon) {
-      // coupon.id
-    });
-    */
-    stripe.subscriptions.create(params, async (err, subscription) => {
-      const errorMessage = 'Failed to subscribe to plan, please try again or contact support';
-      if(err) {
-        console.log('Stripe failed create subscription:', err);
-        return cb(errorMessage);
-      }
-      const saveSubscriptionId = await updateSubscriptionByUserId(subscription.id, user.id);
-      cb(saveSubscriptionId ? null : errorMessage, { trial });
-    });
-  });
+
+    const subscription = await stripe.subscriptions.create(params);
+    const savedSubscriptionId = await updateSubscriptionByUserId(subscription.id, user.id);
+    cb(savedSubscriptionId ? null : errorMessage, { trial });
+  } catch (error) {
+    console.log('Stripe failed create subscription:', error);
+    const errorMessage = 'Failed to subscribe to plan, please try again or contact support';
+    return cb(errorMessage);
+  }
 };
 
 const cancel = (subscriptionId, cb) => {

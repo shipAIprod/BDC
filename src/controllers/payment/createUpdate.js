@@ -1,24 +1,19 @@
 import PaymentLog from '../../models/payment_log';
 
-const insertPaymentLog = (userId, planId, amount, customer, callback) => {
+const insertPaymentLog = (userId, planId, amount, customer) =>
   PaymentLog.build({
     userId,
     planId,
     amount,
     chargeId: customer.chargeId || null,
     customerId: customer.customerId,
-    cardId: customer.cardId,
     brand: customer.brand,
     last4: customer.last4,
     fingerprint: customer.fingerprint,
-    expMonth: customer.expMonth,
-    expYear: customer.expYear,
+    expMonth: customer.exp_month,
+    expYear: customer.exp_year,
     status: customer.status || null
-  }).save().then((data) => {
-    console.log('successfully inserted payment log ');
-    callback(data);
-  });
-};
+  }).save();
 
 const updatePaymentLog = (userId, customer, callback) => {
   PaymentLog.update({

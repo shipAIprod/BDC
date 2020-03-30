@@ -252,16 +252,20 @@ const enableGamification = (req, res, next) => {
 };
 
 const removeUserCardInfo = (req, res, next) => {
-  const { userId, removeCustomerCard } = req.body;
-  if(isNaN(removeCustomerCard) || !+removeCustomerCard) {
-    console.log('Skipping remove user card info');
-    return next();
-  }
+  try {
+    const { userId, removeCustomerCard } = req.body;
+    if (isNaN(removeCustomerCard) || !+removeCustomerCard) {
+      console.log('Skipping remove user card info');
+      return next();
+    }
 
-  Customer.removeCustomerCard(+userId, (error) =>
-    error ? console.log(`Failed removeCustomerCard for userId (${userId})`, error) ||
-    errorResponse(res, error) : next()
-  );
+    Customer.removeCustomerCard(+userId, (error) =>
+      error ? console.log(`Failed removeCustomerCard for userId (${userId})`, error) ||
+        errorResponse(res, error) : next()
+    );
+  } catch (error) {
+    next(error);
+  }
 };
 
 const enableTextReply = async (req, res) => {
