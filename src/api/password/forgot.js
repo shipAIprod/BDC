@@ -59,6 +59,7 @@ const saveForgotPasswordCode = async (req, res, next) => {
     req.data.resetCode = resetPassword.resetCode;
     next();
   } catch (err) {
+    console.error(err);
     res.sendStatus(500);
   }
 };
