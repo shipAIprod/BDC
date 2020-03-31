@@ -1,40 +1,9 @@
 const docClient = require('../helpers/DDBConnection');
 const Clients = require('../helpers/Clients');
-const Redis = require('redis');
-const moment = require('moment-timezone');
-const ddbMetric = require('../helpers/DDBMetric');
-const cache = Redis.createClient({
-  host: process.env.CACHE_URL || '127.0.0.1',
-  port: process.env.CACHE_PORT || 6379
-});
+const Cache = require('../helpers/Cache');
 
-const voterCacheExpiryDefault = 31104000;
 const votes = {};
 const analytics = {};
-
-function insertToPollVoteAnalytics(count, pollId, callback) {
-  const dateTime = new Date();
-  const timestamp = dateTime.setSeconds(0, 0);
-  const params = {
-    TableName: "poll-vote-analytics",
-    Key: {
-      "pollId": +pollId,
-      "timestamp": timestamp
-    },
-    UpdateExpression: "add voteCount :inc",
-    ExpressionAttributeValues: {
-      ':inc': +count || 1,
-    },
-    ReturnValues: "ALL_NEW"
-  };
-
-  docClient.update(params, function(err, data) {
-    if (err) {
-      return callback('Query to DDB failed @ insertToPollVoteAnalytics');
-    }
-    return callback(null, 'updated poll-vote-analytics');
-  });
-}
 
 function getUpdateParams(pollId, analytics) {
   let updateExpression = 'set ';
@@ -89,42 +58,6 @@ function broadcast(pollId) {
   Clients.broadcast('poll', pollId, 'results', {
     delta: true,
     set: votes[pollId]
-  });
-}
-
-function injest(inputData, callback) {
-  console.log('injest', inputData, '-', new Date);
-  canVoteOnPoll(inputData, function(canVote) {
-    if(!canVote) return callback(true);
-    processVote(inputData, function(err) {
-      callback(err);
-    });
-  });
-}
-
-function canVoteOnPoll(voteInfo, callback) {
-  if (['FB', 'TW'].indexOf(voteInfo.source) !== -1 ||
-      !voteInfo.pollInfo ||
-      voteInfo.pollInfo.generalLimit === -1) return callback(true);
-
-  const generalLimitPeriod = voteInfo.pollInfo.generalLimitPeriod || 'year';
-  const timeZone = voteInfo.userInfo && voteInfo.userInfo.timeZone || 'UTC';
-  const remainingVotingPeriod = moment().tz(timeZone).endOf(generalLimitPeriod).diff(moment().tz(timeZone), 'seconds');
-
-  cache.get(voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes', function(err, votes) {
-    if (err) {
-      console.log('Cache get failed', err);
-      return callback(false);
-    }
-    votes = +votes;
-    if (votes >= voteInfo.pollInfo.generalLimit) {
-      return callback(false);
-    }
-    cache.incr(voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes');
-    cache.expire(voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes', remainingVotingPeriod);
-    cache.sadd(voteInfo.pollInfo.pollId + '|voters', voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes');
-    cache.expire(voteInfo.pollInfo.pollId + '|voters', remainingVotingPeriod);
-    callback(true);
   });
 }
 
@@ -192,6 +125,16 @@ function processVotes() {
     delete votes[pollId];
   }
   //ddbMetric.put({tableName: 'analytics-option-source'}, polls);
+}
+
+function injest(inputData, callback) {
+  console.log('injest', inputData, '-', new Date());
+  Cache.canVoteOnPoll(inputData, function(canVote) {
+    if (!canVote) return callback(true);
+    processVote(inputData, function(err) {
+      callback(err);
+    });
+  });
 }
 
 module.exports = {
