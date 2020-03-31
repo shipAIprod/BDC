@@ -139,3 +139,6 @@ input::-ms-clear, input::-ms-reveal {
   display: none;
 }
 
+.qr-code {
+  margin: 0 0 0 auto;
+}

@@ -1,4 +1,4 @@
-var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, EventM, UserT, request) {
+var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, EventM, UserT, request, QRCode) {
   'use strict';
   var pollEventsManager = new EventM('poll');
   var supportedEvents = [{
@@ -192,6 +192,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     }
     // Need to let pollUI, various charts and instructions controllers know whats up
     notifyListeners(data.name);
+    QRCode.showQR(isWebEnabled());
   }
 
   function onPollResults(data) {
@@ -349,6 +350,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       pollInfo = response;
       active = pollInfo.isActive || false;
       pollType = pollInfo.type || 'poll';
+      QRCode.showQR(isWebEnabled());
       cb(null);
     });
   }
@@ -762,4 +764,4 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     id: getPollId,
     mode: getMode
   };
-})(jQuery, options, viewType, demoMode, demoData, templateLinks, EventManager, UserToken, SecureRequest);
+})(jQuery, options, viewType, demoMode, demoData, templateLinks, EventManager, UserToken, SecureRequest, QRCode);
