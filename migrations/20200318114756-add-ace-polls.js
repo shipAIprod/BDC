@@ -25,10 +25,32 @@ const defaultData = {
   "scheduledStop": null,
   "textReply": "Thank you for your vote",
   "sources": {
-    "SMS": true
+    "WEB": true
   },
   "voteLimit": 1,
   "voteLimitPeriod": "year",
+  "WEB": {
+    "selectedTemplate": "aceGeneral",
+    "selectedBackground": "none",
+    "widgetVoting": true,
+    "includeStoryLink": false,
+    "includeNextPollLink": false,
+    "storyLinkURL": null,
+    "storyLinkText": null,
+    "storyLinkImage": null,
+    "resultsEnabled": true,
+    "showCorrectOption": false,
+    "nextLinkButtonTitle": null,
+    "nextType": "none",
+    "nextPollId": null,
+    "correctOptionId": null,
+    "correctAnswerText": null,
+    "correctOptionPoints": null,
+    "resultPageText": "Results",
+    "onPollClosing": "tuned",
+    "callToActionText": "",
+    "callToActionSelectedBackground": "none"
+  },
   "sideEffects": [],
   "isActive": false,
   "type": "poll"
