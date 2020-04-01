@@ -8,6 +8,7 @@ import cors from 'cors';
 import config from './environment';
 
 import * as UserController from '../../src/api/users/users.controller';
+import User from '../models/user';
 
 export default function(app) {
   const env = app.get('env');
@@ -73,6 +74,21 @@ export default function(app) {
         {url: /\/twitter\/\w+\/\w+\/html\/votes/ig, methods: ['GET']}
       ]
     }));
+
+  app.use(async (req, res, next) => {
+    if (req.token && req.token.id) {
+      const user = await User.findOne({ where: { id: req.token.id }});
+
+      req.token = req.token || null;
+
+      if (user.revision !== req.token.revision) {
+        req.logout();
+        return res.sendStatus(401);
+      }
+    }
+
+    next();
+  });
 
   app.use((req, res, next) => {
     if (!req.token || !req.token.id) {

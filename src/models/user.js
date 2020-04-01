@@ -4,20 +4,20 @@ import database from '../lib/database.js';
 import * as security from '../lib/security';
 import Plan from './plan';
 
-let User = database.define('auth_user', {
+const User = database.define('auth_user', {
   id: {
     type: Sequelize.INTEGER,
     field: 'userId',
     primaryKey: true,
-    autoIncrement: true,
+    autoIncrement: true
   },
   name: {
-    type: Sequelize.STRING,
+    type: Sequelize.STRING
   },
   email: {
     type: Sequelize.STRING,
     unique: true,
-    allowNull: false,
+    allowNull: false
   },
   accountName: {
     type: Sequelize.STRING,
@@ -32,40 +32,43 @@ let User = database.define('auth_user', {
   phoneNumber: {
     type: Sequelize.BIGINT,
     unique: true,
-    allowNull: true,
+    allowNull: true
   },
   countryCode: {
     type: Sequelize.STRING,
-    allowNull: true,
+    allowNull: true
   },
   password: {
     type: Sequelize.CHAR(255),
-    allowNull: false,
+    allowNull: false
   },
   salt: {
     type: Sequelize.CHAR(64),
-    allowNull: false,
+    allowNull: false
   },
   active: {
     type: Sequelize.BOOLEAN(),
     allowNull: false,
-    defaultValue: false,
+    defaultValue: false
   },
   logo: {
     type: Sequelize.STRING,
     allowNull: true
   },
   planId: {
-    type: Sequelize.INTEGER,
+    type: Sequelize.INTEGER
   },
   socialId: {
     type: Sequelize.STRING,
-    allowNull: true,
+    allowNull: true
   },
   provider: {
     type: Sequelize.STRING,
-    allowNull: true,
+    allowNull: true
   },
+  revision: {
+    type: Sequelize.INTEGER
+  }
 }, {
   freezeTableName: true,
   createdAt: 'date_created',
@@ -82,7 +85,7 @@ User.prototype.toJSON = function() {
 };
 
 User.prototype.token = function() {
-  return _.pick(this.get(), ['id']);
+  return _.pick(this.get(), ['id', 'revision']);
 };
 
 export default User;
