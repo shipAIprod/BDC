@@ -21,9 +21,6 @@ let PaymentLog = database.define('payment_log', {
   customerId: {
     type: Sequelize.STRING,
   },
-  chargeId: {
-    type: Sequelize.STRING,
-  },
   cardId: {
     type: Sequelize.STRING,
   },

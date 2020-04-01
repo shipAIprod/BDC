@@ -1,7 +1,5 @@
 import request from 'request-promise-native';
 import { parseNumber, getCountryCallingCode } from 'libphonenumber-js';
-import database from '../../lib/database.js';
-import Plan from '../../models/plan';
 import User from '../../models/user';
 import UserSettings from '../../models/user_settings';
 import userSettings from '../../controllers/user/settings';
@@ -15,7 +13,6 @@ import Tour from '../../controllers/model/tour';
 import UserUpdate from '../../controllers/user/update';
 import twilioController from '../../controllers/twilio/controller';
 import Customer from '../../controllers/payment/customer';
-import Charge from '../../controllers/payment/charge';
 import Subscription from '../../controllers/payment/subscription';
 import PlanController from '../../controllers/plan/index';
 import Template from '../../models/template';
@@ -25,8 +22,8 @@ import resourceLimitController from '../../controllers/responseLimit/index';
 import getPoll from '../../controllers/poll/getPoll';
 import updatePoll from '../../controllers/poll/update';
 import insertNotification from '../../controllers/notification/insert';
-import Stripe from 'stripe';
-import randtoken from 'rand-token';
+import paymentIntent from "../../controllers/payment/intent";
+const { body: checkBody, validationResult } = require('express-validator');
 
 const DDBThroughput = {
   local: 1,
@@ -50,12 +47,12 @@ const getPlans = (req, res) => {
   }, () => res.status(400).json({ error: 'error when getting plans list' }));
 };
 
-const checkCoupon = (req, res) => {
+const checkCoupon = async (req, res, next) => {
   if (!req.query.coupon) {
     return res.status(400).json({ error: 'Missing parameter: please add coupon to the request' });
   }
-  Coupon.get(req.query.coupon, (coupon) => {
-    console.log('coupon', coupon);
+  try {
+    const coupon = await Coupon.get(req.query.coupon);
     if (coupon && coupon.valid) {
       res.send({
         percent_off: coupon.percent_off,
@@ -65,7 +62,9 @@ const checkCoupon = (req, res) => {
     } else {
       res.send({});
     }
-  });
+  } catch (error) {
+    next(error);
+  }
 };
 
 const updateLimitAndSendPlanChangedEmail = (user, plan, isRecurring = true) => {
@@ -108,45 +107,46 @@ const unsubscribePlan = (req, res) => {
   });
 };
 
-const changePlan = (req, res) => {
-  const {
-    paymentData,
-    coupon,
-    planId,
-    recurring
-  } = req.body;
-  const user = req.user;
-  const {
-    id: userId,
-    planId: currentPlanId,
-    plan: {
-      tierId: currentPlanTier
-    }
-  } = user;
+const changePlan = (req, res, next) => {
+  try {
+    const {
+      paymentData,
+      coupon,
+      planId,
+      recurring
+    } = req.body;
+    const user = req.user;
+    const {
+      id: userId,
+      planId: currentPlanId,
+      plan: {
+        tierId: currentPlanTier
+      }
+    } = user;
 
-  PlanController.getPlanById(planId, async (plan) => {
-    plan.recurring = recurring;
-    plan.previousPlan = await PlanController.getPlanByIdAsync(currentPlanId);
-    if (plan.price === 0) {
-      return switchToFreePlan(user, plan, (err) => {
-        if(err) {
-          res.status(400).json({ error: 'User plan was not changed' });
-        } else {
-          res.send({});
-        }
-      });
-    }
+    PlanController.getPlanById(planId, async (plan) => {
+      plan.recurring = recurring;
+      plan.previousPlan = await PlanController.getPlanByIdAsync(currentPlanId);
+      if (plan.price === 0) {
+        return switchToFreePlan(user, plan, (err) => {
+          if(err) {
+            res.status(400).json({ error: 'User plan was not changed' });
+          } else {
+            res.send({});
+          }
+        });
+      }
 
-    Customer.getOrCreateCustomerId(userId, planId, plan.price || plan.recurringPrice, user.email, paymentData, (customerId) => {
+      const { customerId, created } = await Customer.getOrCreateCustomerId(userId, planId, plan.price || plan.recurringPrice, user.email, paymentData);
       if (!customerId) {
         return res.status(400).json({ error: 'User plan was not changed' });
       }
 
       const onStripeOpComplete = async (error, response = {}) => {
-        if(error) {
+        if (error) {
           return res.status(400).json({ error });
         }
-        if(response.trial && response.trial.active) {
+        if (response.trial && response.trial.active) {
           await insertNotification.new({
             text: `Your new plan (${plan.name}), will kick in ${Math.round(response.trial.time/60/60/24)} days, when your current plan expires`,
             url: null,
@@ -154,14 +154,14 @@ const changePlan = (req, res) => {
           });
         }
         onPlanUpgrade(user, plan, (error) => {
-          if(error) {
+          if (error) {
             return res.status(400).json({ error });
           }
           res.send({});
         });
       };
 
-      if(recurring) {
+      if (recurring) {
         Subscription.create({
           customer: customerId,
           user,
@@ -169,18 +169,14 @@ const changePlan = (req, res) => {
           coupon,
         }, onStripeOpComplete);
       } else {
-        oneTimeCharge(
-          user,
-          plan,
-          customerId,
-          coupon,
-          onStripeOpComplete
-        );
+        res.send(await oneTimeCharge(user, plan, customerId, coupon));
       }
+    }, () => {
+      res.status(400).json({ error: "Selected plan doesn't exist" });
     });
-  }, () => {
-    res.status(400).json({ error: "Selected plan doesn't exist" });
-  });
+  } catch (error) {
+    next(error);
+  }
 };
 
 const switchToFreePlan = (user, plan, cb) => {
@@ -195,10 +191,9 @@ const switchToFreePlan = (user, plan, cb) => {
   });
 };
 
-const oneTimeCharge = (user, plan, customerId, coupon, cb) => {
-  Charge.doCharge(user.id, plan, customerId, coupon, (err) => {
-    cb(err ? 'Error when charging the card' : null);
-  });
+const oneTimeCharge = async (user, plan, customerId, coupon) => {
+  const finalCost = await Coupon.getDiscountedPrice({ coupon, amount: plan.price });
+  return paymentIntent.createPaymentIntent({ customerId, amount: Math.ceil(finalCost), plan, user });
 };
 
 const onPlanUpgrade = (user, plan, cb) => {
@@ -210,24 +205,41 @@ const onPlanUpgrade = (user, plan, cb) => {
   });
 };
 
-const updateUserCardInfo = (req, res) => {
-  const stripe = Stripe(process.env.stripeSecretKey);
+const validateCardParameters = [
+  checkBody('planId', 'planId is required and should be a number').isInt(),
+  checkBody('email', 'email is required').isEmail(),
+  checkBody('paymentMethod', 'paymentMethod is required and should be a string').isString(),
+  (req, res, next) => {
+    const result = (validationResult.withDefaults({
+      formatter: (error) => {
+        return error.msg
+      }
+    }))(req);
+
+    if (!result.isEmpty()) {
+      return res.status(400).json({error: 'Missing parameters', details: result.array()});
+    }
+    next();
+  }
+];
+
+const updateUserCardInfo = async (req, res) => {
   const amount = 0;
-  const planId = req.body.planId;
-  Customer.getOrCreateCustomerId(req.user.id, planId, amount, req.body.token.email, req.body.token, (stripeCustomerId, created) => {
-    if (!stripeCustomerId) {
-      res.status(400).json({ error: 'Error when creating stripe customer' });
+  try {
+    const { planId, email, paymentMethod } = req.body;
+    const { customerId, created } = await Customer.getOrCreateCustomerId(req.user.id, planId, amount, email, paymentMethod);
+    if (!customerId) {
+      return res.status(400).json({ error: 'Error when creating stripe customer' });
     }
     if (created) {
       res.send({});
     } else {
-      Customer.updateCustomerCard(req.user.id, planId, amount, stripeCustomerId, req.body.token, () => {
-        res.send({});
-      }, (msg) => {
-        res.status(400).json(msg);
-      });
+      await Customer.updateCustomerCard(req.user.id, planId, amount, customerId, paymentMethod);
+      res.send({});
     }
-  });
+  } catch (error) {
+    next(error);
+  }
 };
 
 const getPhoneNumbers = (req, res) => {
@@ -587,5 +599,7 @@ export default {
   updateUserCardInfo,
   checkAccountName,
   giveInitialPlan,
-  updatePollTextReplies
+  updatePollTextReplies,
+  onPlanUpgrade,
+  validateCardParameters
 };

@@ -12,9 +12,9 @@ import * as UserController from '../../src/api/users/users.controller';
 export default function(app) {
   const env = app.get('env');
 
-  app.use(function(req, res, next) {
+  app.use((req, res, next) => {
     // check for AJAX request and turn off caching
-    if(req.xhr) res.set('Expires', '-1');
+    if (req.xhr) res.set('Expires', '-1');
     next();
   });
 
@@ -23,13 +23,13 @@ export default function(app) {
   app.use(bodyParser.urlencoded({extended: false}));
   app.use(bodyParser.json({
     verify(req, res, buf) {
-      var url = req.originalUrl;
+      const url = req.originalUrl;
       if (url.indexOf('/stripe/event') !== -1) {
-          req.rawBody = buf.toString();
+        req.rawBody = buf.toString();
       } else {
         req.rawBody = buf;
       }
-    },
+    }
   }));
   app.use(expressJwt({secret: config.jwt.secret, requestProperty: 'token'})
     .unless({
@@ -70,11 +70,11 @@ export default function(app) {
         {url: /\/open/ig, methods: ['GET', 'PUT', 'POST']},
         {url: /\/ppt\//ig, methods: ['GET']},
         {url: /\/facebook\/\w+\/\w+\/html\/votes/ig, methods: ['GET']},
-        {url: /\/twitter\/\w+\/\w+\/html\/votes/ig, methods: ['GET']},
-      ],
+        {url: /\/twitter\/\w+\/\w+\/html\/votes/ig, methods: ['GET']}
+      ]
     }));
 
-  app.use(function(req, res, next) {
+  app.use((req, res, next) => {
     if (!req.token || !req.token.id) {
       req.user = {};
       next();
@@ -90,21 +90,21 @@ export default function(app) {
 
   if (env !== 'test') {
     app.use(lusca({
-      xframe: 'SAMEORIGIN',
+      xframe: 'DENY',
       hsts: {
         maxAge: 31536000, // 1 year, in seconds
         includeSubDomains: true,
-        preload: true,
+        preload: true
       },
-      xssProtection: true,
+      xssProtection: true
     }));
 
-    app.use(function (req, res, next) {
+    app.use((req, res, next) => {
       if (req.path.indexOf('/presentation/poll') !== -1 ||
           req.path.indexOf('/play/') !== -1 ||
           req.path.indexOf('/ppt/') !== -1 ||
           req.path.indexOf('/registration/') !== -1) {
-        res.removeHeader("X-Frame-Options");
+        res.removeHeader('X-Frame-Options');
       }
       next();
     });

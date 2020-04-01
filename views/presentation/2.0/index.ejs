@@ -87,6 +87,8 @@
 
       <canvas id="presentation-qr"></canvas>
     </div>
+    <!-- QR-code block -->
+    <%- include('qr-code'); %>
     <!-- Page Footer -->
     <%- include('footer'); %>
     <!-- End Page Footer -->
@@ -170,8 +172,9 @@
   <script src="static/js/ppt-addin/authentication.js" type="text/javascript"></script>
   <script src="static/js/EventManager.js<%- versionSuffix %>"></script>
   <script src="static/js/UserToken.js<%- versionSuffix %>"></script>
-  <script src="static/js/presentation/2.0/data/pollStore.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/data/userStore.js<%- versionSuffix %>"></script>
+  <script src="static/js/presentation/2.0/qr-code.js<%- versionSuffix %>"></script>
+  <script src="static/js/presentation/2.0/data/pollStore.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/data/pageSettingsStore.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/feedback/WordCloud.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/feedback/MultiFeedback.js<%- versionSuffix %>"></script>

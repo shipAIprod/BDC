@@ -4,143 +4,67 @@ import PaymentLog from './createUpdate';
 
 const stripe = Stripe(process.env.stripeSecretKey);
 
-const getOrCreateCustomerId = (userId, planId, amount, userEmail, paymentData, clb) => {
-  getExistingCustomerId(userId, (stripeCustomerId) => {
-    if (stripeCustomerId) {
-      return clb(stripeCustomerId, false);
-    }
-    if (paymentData) {
-      create(userId, planId, amount, userEmail, paymentData.id, (customerId) => {
-        if (!customerId) return clb(null);
-        UserSettings.update({stripeCustomerId: customerId}, {where: {userId}}).then ( () => {
-          return clb(customerId, true);
-        }).catch(err => {
-          console.log("error when updating user's customer id settings", err);
-          clb(null);
-        });
-      });
-    } else {
-      return clb(null);
-    }
-  });
+const getOrCreateCustomerId = async (userId, planId, amount, userEmail, paymentMethod) => {
+  const stripeCustomerId = await getExistingCustomerId(userId);
+  if (stripeCustomerId) {
+    return { customerId: stripeCustomerId, created: false };
+  }
+  if (!paymentMethod) return { customerId: null };
+  const customerId = await create(userId, planId, amount, userEmail, paymentMethod);
+  await UserSettings.update({ stripeCustomerId: customerId }, { where: { userId } });
+  return { customerId, created: true };
 };
 
-const getExistingCustomerId = (userId, clb) => {
-  UserSettings.findOne({where: {userId: userId}})
-  .then((userSettings) => {
-    if (userSettings) return clb(userSettings.stripeCustomerId);
-    clb(null);
-  }).catch(err => {
-    console.log('error getting user', err);
-    clb(null);
-  });
+const getExistingCustomerId = async (userId) => {
+  try {
+    const userSettings = await UserSettings.findOne({ where: { userId: userId } });
+    return (userSettings || {}).stripeCustomerId || null;
+  } catch (error) {
+    return null;
+  }
 };
 
-const create = (userId, planId, amount, email, source, clb) => {
-
-  console.log(email, source);
-  stripe.customers.create({
-    email,
-    source,
-  }).then(function (customer) {
-    if(!customer.cards ||
-       !customer.cards.data ||
-       !customer.cards.data.length) {
-      customer.cards = {
-        data: [
-          {
-            id: null,
-            brand: null,
-            last4: null,
-            fingerprint: null,
-            exp_month: null,
-            exp_year: null
-          }
-        ]
-      };
-    }
+const updateCustomerCard = async (userId, planId, amount, stripeCustomerId, paymentMethodId) => {
+  try {
+    const paymentMethod = await stripe.paymentMethods.attach(paymentMethodId, { customer: stripeCustomerId });
+    await stripe.customers.update(stripeCustomerId, {
+      invoice_settings: { default_payment_method: paymentMethodId }
+    });
     let customerData = {
-      customerId: customer.id,
-      cardId: customer.cards.data[0].id,
-      brand: customer.cards.data[0].brand,
-      last4: customer.cards.data[0].last4,
-      fingerprint: customer.cards.data[0].fingerprint,
-      expMonth: customer.cards.data[0].exp_month,
-      expYear: customer.cards.data[0].exp_year
+      customerId: stripeCustomerId,
     };
-    PaymentLog.insertPaymentLog(userId, planId, amount, customerData, (data) => {
-      clb(customer.id);
-      console.log('successfully inserted customer card data to payment log');
-    });
-  });
+    await PaymentLog.insertPaymentLog(userId, planId, amount, {...customerData, ...paymentMethod.card});
+    console.log('successfully inserted customer card data to payment log');
+  } catch (error) {
+    console.log('error when updating user card info', error);
+    throw new Error('error when updating user card info');
+  }
 };
 
-const updateCustomerCard = (userId, planId, amount, stripeCustomerId, token, succClb, errClb) => {
-  stripe.customers.createSource(stripeCustomerId, {
-    source: token.id
-  }, function(err, card) {
-    if (err) {
-      console.log('error adding new card', err);
-      errClb({error: 'Error adding new card'});
-      return;
+const create = async (userId, planId, amount, email, paymentMethod) => {
+  const customer = await stripe.customers.create({
+    email
+  });
+  await updateCustomerCard(userId, planId, amount, customer.id, paymentMethod);
+  return customer.id;
+};
+
+const removeCustomerCard = async (userId, cb) => {
+  try {
+    const customerId = await getExistingCustomerId(userId);
+    if (!customerId) return cb(null);
+    const customer = await stripe.customers.retrieve(customerId);
+    if (!customer ||
+      !customer.invoice_settings ||
+      !customer.invoice_settings.default_payment_method) {
+      return cb(null);
     }
-    console.log('Successfully created', card);
-    stripe.customers.update(stripeCustomerId, {
-      default_source: card.id
-    }, function(err, customer) {
-      if (err) {
-        console.log('error when updating user card info', err);
-        errClb({error: 'error when updating user card info'});
-        return;
-      }
-      let customerData = {
-        customerId: customer.id,
-        cardId: customer.cards.data[0].id,
-        brand: customer.cards.data[0].brand,
-        last4: customer.cards.data[0].last4,
-        fingerprint: customer.cards.data[0].fingerprint,
-        expMonth: customer.cards.data[0].exp_month,
-        expYear: customer.cards.data[0].exp_year
-      };
-      PaymentLog.insertPaymentLog(userId, planId, amount, customerData, (data) => {
-        succClb({});
-        console.log('successfully updated customer card data in payment log');
-      });
-    });
-  });
-};
-
-const removeCustomerCard = (userId, cb) => {
-  getExistingCustomerId(userId, (customerId) => {
-    if(!customerId) return cb(null);
-    stripe.customers.retrieve(customerId,
-      function(err, customer) {
-        if(err) {
-          return cb(err);
-        }
-        if(!customer ||
-           customer.deleted ||
-           !customer.default_source) {
-          return cb(null);
-        }
-        stripe.customers.deleteSource(
-          customerId,
-          customer.default_source,
-          async (err, source) => {
-            if(err) {
-              return cb(err);
-            }
-            try {
-              await PaymentLog.clearPaymentLogs(userId);
-              cb(null);
-            } catch (err) {
-              cb(err);
-            }
-          }
-        );
-      }
-    );
-  });
+    await stripe.paymentMethods.detach(customer.invoice_settings.default_payment_method);
+    await PaymentLog.clearPaymentLogs(userId);
+    cb(null);
+  } catch (error) {
+    cb(error);
+  }
 };
 
 export default {

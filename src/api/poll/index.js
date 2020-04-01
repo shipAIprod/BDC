@@ -7,7 +7,7 @@ import analytics from './analytics';
 import pollList from './list';
 import pollListPublic from './listPublic';
 import pollPagePublic from './pagePublic';
-import pollListAllUsers from './allUsers'; // TODO: Deprecated
+
 import getPollTotalCount from './totalCount';
 import pollsPageLength from './pollsPageLength';
 import VotePercentages from './votePercentages';
@@ -17,6 +17,7 @@ import nextPoll from './next';
 import twitterController from '../twitter/controller';
 import responseController from '../../controllers/responseLimit';
 import pollReport from './report';
+import { getQRCode } from './qr-code';
 
 const router = express.Router();
 
@@ -51,5 +52,6 @@ router.put('/reset/all', update.resetAll);
 router.post('/scheduled/start', update.isScheduledPollAuthTokenValid, update.activate(), twitterController.prepareData, twitterController.tweet());
 router.post('/scheduled/stop', update.isScheduledPollAuthTokenValid, update.stop);
 router.get('/scheduled/report/:period', pollReport.isAuthTokenValid, pollReport.getReport);
+router.get('/qr-code/:eventCode', getQRCode);
 
 module.exports = router;

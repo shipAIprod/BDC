@@ -1,18 +1,16 @@
-import connection from '../../modules/DDBConnection';
+import Stripe from 'stripe';
+import hash from 'hash.js';
 import { UniqueConstraintError } from 'sequelize/lib/errors';
+
+import connection from '../../modules/DDBConnection';
 import User from './user.model';
 import Poll from '../../models/poll';
 import UserTour from '../../models/user_tour';
 import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
-import UserWidget from '../../models/user_widget';
 import UserSettings from '../../models/user_settings';
 import EndpointSetting from '../../models/endpoint_setting';
-import Widget from '../../models/widget';
 import Asset from '../../models/asset';
-import GroupAsset from '../../models/group_asset';
-import UserAsset from '../../models/user_asset';
-import UserGroup from '../../models/user_group';
 import Group from '../../models/group';
 import Plan from '../../models/plan';
 import PlanTier from '../../models/plan_tier';
@@ -21,13 +19,10 @@ import Customer from '../../controllers/payment/customer';
 import userPhoneNumber from '../../controllers/user/phoneNumber';
 import Tour from '../../controllers/model/tour';
 import userEventCode from '../../controllers/user/eventCode';
-import Stripe from 'stripe';
 import { BadRequestError, HttpError } from '../../lib/errors/http';
-import { createJwtToken } from '../../lib/security';
-import hash from 'hash.js';
-const { Op } = require("sequelize");
+import { isStongPassword, INVALID_PASSWORD_ERROR_MESSAGE } from '../../helpers/password.helper';
 
-const maxPasswordCharCount = 8;
+const { Op } = require('sequelize');
 
 export function index(req, res) {
   return User.findAll()
@@ -78,63 +73,65 @@ export function userInfo(userId, cb, slim = true) {
  * @param  {Object} res Result
  * @return {User}   User model
  */
-export function create(req, res, next) {
-  const registrationData = {};
-  /* Check password */
-  if (!req.body.password || typeof req.body.password !== 'string' || req.body.password.length < maxPasswordCharCount) {
-    const message = `The password length should be at least ${maxPasswordCharCount} characters`;
-    return next(new BadRequestError(message));
-  }
-  registrationData.password = req.body.password;
+export const create = async (req, res, next) => {
+  try {
+    const { password, email, name, socialId, provider } = req.body;
 
-  /* Check email */
-  if (!req.body.email || typeof req.body.email !== 'string') {
-    return next(new BadRequestError('Email is not provided'));
-  }
+    const registrationData = {};
+    /* Check password */
+    if (!password || typeof password !== 'string' || !isStongPassword(password)) {
+      return next(new BadRequestError(INVALID_PASSWORD_ERROR_MESSAGE));
+    }
+    registrationData.password = password;
 
-  const emailValidity = req.body.email.match(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
-  if (!emailValidity || !emailValidity.length) {
-    return next(new BadRequestError('Invalid email'));
-  }
-  registrationData.email = req.body.email;
+    /* Check email */
+    if (!email || typeof email !== 'string') {
+      return next(new BadRequestError('Email is not provided'));
+    }
 
-  /* Check name */
-  if (!req.body.name || typeof req.body.name !== 'string') {
-    return next(new BadRequestError('Invalid name'));
-  }
-  registrationData.name = req.body.name;
+    const emailValidity = email.match(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
+    if (!emailValidity || !emailValidity.length) {
+      return next(new BadRequestError('Invalid email'));
+    }
+    registrationData.email = email;
 
-  /* Check social credentials */
-  const { socialId, provider } = req.body;
-  if (socialId && provider) {
-    registrationData.socialId = socialId;
-    registrationData.provider = provider;
-  }
+    /* Check name */
+    if (!name || typeof name !== 'string') {
+      return next(new BadRequestError('Invalid name'));
+    }
+    registrationData.name = name;
 
-  req.body.accountName = null;
-  User.create(registrationData)
-    .then((user) => {
-      req.body.userId = user.id;
-      req.body.email = user.email;
-      next();
-    })
-    .catch((err) => {
-      if (err instanceof UniqueConstraintError) {
-        let message = '';
-        const fieldName = err.errors[0] && err.errors[0].path;
-        if (fieldName === 'email') {
-          message = 'User with the specified email already exists';
-        } else if (fieldName === 'accountName') {
-          message = 'User with the specified account name exists';
-        } else if (fieldName === 'phoneNumber') {
-          message = 'User with the specified phone number exists';
-        }
-        next(new HttpError(message, 409));
-      } else {
-        next(err);
+    /* Check social credentials */
+    if (socialId && provider) {
+      registrationData.socialId = socialId;
+      registrationData.provider = provider;
+    }
+
+    req.body.accountName = null;
+
+    const user = await User.create(registrationData);
+
+    req.body.userId = user.id;
+    req.body.email = user.email;
+
+    next();
+  } catch (err) {
+    if (err instanceof UniqueConstraintError) {
+      let message = '';
+      const fieldName = err.errors[0] && err.errors[0].path;
+      if (fieldName === 'email') {
+        message = 'User with the specified email already exists';
+      } else if (fieldName === 'accountName') {
+        message = 'User with the specified account name exists';
+      } else if (fieldName === 'phoneNumber') {
+        message = 'User with the specified phone number exists';
       }
-    });
-}
+      next(new HttpError(message, 409));
+    } else {
+      next(err);
+    }
+  }
+};
 
 export const setEventCode = async (req, res, next) => {
   try {
@@ -368,24 +365,36 @@ export function findUserByEmail(req, res, next) {
     });
 }
 
-export function updateUserPasswordById(req, res, next) {
-  if (!req.body.password || !req.userId) {
-    next(new BadRequestError({ error: 'missing data' }));
-  }
+export const updateUserPasswordById = async (req, res, next) => {
+  try {
+    const { password } = req.body;
 
-  if (req.body.password.length < maxPasswordCharCount) {
-    const message = `The password length should be at least ${maxPasswordCharCount} characters`;
-    res.status(400).json({ message, code: 'SHORT_PASS' });
-    return;
-  }
+    if (!password || !req.userId) {
+      return next(new BadRequestError({ error: 'missing data' }));
+    }
 
-  User.update({ password: req.body.password }, {
-    individualHooks: true,
-    where: { id: req.userId },
-  }).then((user) => {
+    if (!isStongPassword(password)) {
+      return res.status(400).json({
+        error: INVALID_PASSWORD_ERROR_MESSAGE,
+        code: 'INVALID_PASSWORD'
+      });
+    }
+
+    await User.update(
+      { password },
+      {
+        individualHooks: true,
+        where: {
+          id: req.userId
+        }
+      }
+    );
+
     next();
-  });
-}
+  } catch (err) {
+    res.sendStatus(500);
+  }
+};
 
 export function isFreeAccount(req, res) {
   const userId = req.user.id;
@@ -499,9 +508,10 @@ export function getUserSettings(req, res) {
     });
 }
 
-export function getUserTransactions(req, res) {
-  const stripe = Stripe(process.env.stripeSecretKey);
-  Customer.getExistingCustomerId(req.user.id, (customerId) => {
+export const getUserTransactions = async (req, res, next) => {
+  try {
+    const stripe = Stripe(process.env.stripeSecretKey);
+    const customerId = await Customer.getExistingCustomerId(req.user.id);
     if (customerId) {
       stripe.charges.list({
         limit: 50,
@@ -516,8 +526,10 @@ export function getUserTransactions(req, res) {
     } else {
       return res.status(400).json({ err: 'Error while getting charges list' });
     }
-  });
-}
+  } catch (error) {
+    next(error);
+  }
+};
 
 export const changeAccountEmail = async (req, res) => {
   const { id: userId } = req.user;
@@ -578,3 +590,13 @@ export const getUserTwilioData = async (userId) => {
     return {};
   }
 };
+
+export const getUserByCustomerId = (stripeCustomerId) =>
+  User.findOne({
+    include: [{
+      model: UserSettings,
+      where: {
+        stripeCustomerId
+      }
+    }]
+  });
