@@ -1,4 +1,5 @@
 import passport from 'passport';
+import randomString from 'crypto-random-string';
 
 import {ForbiddenError} from '../../lib/errors/http';
 import {createJwtToken} from '../../lib/security';
@@ -14,6 +15,19 @@ const { Op } = require("sequelize");
 
 const basePath = process.env.SERVER_ORIGIN;
 const oneHourInSeconds = 3600;
+
+const generateRandomPassword = () => {
+  const shuffle = () => Math.random() - 0.5 > 0;
+
+  const lower = randomString({ length: 5 });
+  const upper = randomString({ length: 5, type: 'distinguishable' });
+  const numeric = randomString({ length: 3, type: 'numeric' });
+  const symbols = randomString({ length: 3, characters: '!@#$%^&*' });
+
+  return [...lower, ...upper, ...numeric, ...symbols]
+    .sort(shuffle)
+    .join('');
+};
 
 export function login(req, res, next) {
 
@@ -124,7 +138,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
         name,
         socialId: id,
         email: email || `${(new Date()).getTime()}_blank@swift.com`,
-        password: Math.random().toString(36).slice(2),
+        password: generateRandomPassword()
       };
     }
   }
