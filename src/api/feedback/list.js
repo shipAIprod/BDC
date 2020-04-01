@@ -177,10 +177,13 @@ export const getCSV = (req, res) => {
       }
       const rows = [];
       for(let i = 0; i < data.length; ++i) {
+        const author = pollInfo.poll_setting.anonymousVoting
+          ? 'Anonymous'
+          : (isNaN(+data[i].author) ? 'Web User' : data[i].author);
         rows.push({
           Question: pollInfo.poll_questions[0].question,
           Message: data[i].message,
-          Author: (isNaN(+data[i].author)) ? 'Web User' : data[i].author,
+          Author: author,
           DateTime: new Date(data[i].receivedTimeStamp).toUTCString(),
           State: data[i].state,
           Source: data[i].source

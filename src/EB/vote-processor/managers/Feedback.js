@@ -1,6 +1,6 @@
 const docClient = require('../helpers/DDBConnection');
 const Clients = require('../helpers/Clients');
-const ddbMetric = require('../helpers/DDBMetric');
+const Cache = require('../helpers/Cache');
 const utils = require('../helpers/utils');
 const async = require('async');
 const Filter = require('bad-words');
@@ -111,7 +111,15 @@ function processFeedback(feedbackInfo, callback) {
   callback(false);
 }
 
+function injest(inputData, callback) {
+  console.log('injest', inputData, '-', new Date());
+  Cache.canVoteOnPoll(inputData, function(canVote) {
+    if (!canVote) return callback(true);
+    processFeedback(inputData, callback);
+  });
+}
+
 module.exports = {
   onTick,
-  injest: processFeedback
+  injest,
 };
