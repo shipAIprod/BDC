@@ -14,8 +14,8 @@ export default database.import('User', (sequelize, DataTypes) => {
     if (user.changed('password')) {
       return security.hashPassword(user.password, user.salt)
         .then((passwordHash) => {
-          // eslint-disable-next-line no-param-reassign
-          user.password = passwordHash;
+          user.password = passwordHash; // eslint-disable-line no-param-reassign
+          user.revision = user.revision ? user.revision + 1 : 1; // eslint-disable-line
         });
     }
     return Promise.resolve();
