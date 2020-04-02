@@ -8,7 +8,6 @@ import cors from 'cors';
 import config from './environment';
 
 import * as UserController from '../../src/api/users/users.controller';
-import User from '../models/user';
 
 export default function(app) {
   const env = app.get('env');
@@ -76,31 +75,24 @@ export default function(app) {
     }));
 
   app.use(async (req, res, next) => {
-    if (req.token && req.token.id) {
-      const user = await User.findOne({ where: { id: req.token.id }});
-
-      req.token = req.token || null;
-
-      if (user.revision !== req.token.revision) {
-        req.logout();
-        return res.sendStatus(401);
-      }
-    }
-
-    next();
-  });
-
-  app.use((req, res, next) => {
-    if (!req.token || !req.token.id) {
+    try {
       req.user = {};
-      next();
-    } else {
-      const userId = req.token.id;
-      UserController.userInfo(userId, (err, user) => {
-        if (err) return next(err);
+
+      if (req.token && req.token.id) {
+        req.token.revision = req.token.revision || null;
+
+        const user = await UserController.userInfo(req.token.id);
+
+        if (user.revision !== req.token.revision) {
+          return res.sendStatus(401);
+        }
+
         req.user = user;
-        next();
-      }, false);
+      }
+
+      next();
+    } catch (err) {
+      next(err);
     }
   });
 
