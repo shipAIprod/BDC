@@ -2,6 +2,14 @@ import { updateUserPasswordById } from '../users/users.controller';
 import ForgotPasswordModel from '../../models/password_reset';
 import User from '../../models/user';
 
+const ERROR_CODES = {
+  NO_CODE: 'NO_CODE',
+  CODE_EXPIRED: 'CODE_EXPIRED',
+  PREVIOUS_PASSWORD_NOT_ALLOWED: 'PREVIOUS_PASSWORD_NOT_ALLOWED'
+};
+
+const isValidResetCode = code => code.expireDate > new Date(Date.now()) && code.valid;
+
 const findResetCode = async (req, res, next) => {
   try {
     const { code = null } = req.body;
@@ -11,22 +19,27 @@ const findResetCode = async (req, res, next) => {
     if (!resetCode) {
       return res.status(404).json({
         error: 'record not found',
-        code: 'NO_CODE'
-      });
-    }
-
-    if (resetCode.expireDate < new Date(Date.now()) || !resetCode.valid) {
-      return res.status(410).json({
-        error: 'reset code expired',
-        code: 'CODE_EXPIRED'
+        code: ERROR_CODES.NO_CODE
       });
     }
 
     req.userId = resetCode.userId;
+    req.resetCode = resetCode;
     next();
   } catch (err) {
     res.sendStatus(500);
   }
+};
+
+const validateCode = (req, res, next) => {
+  if (!isValidResetCode(req.resetCode)) {
+    return res.status(410).json({
+      error: 'reset code expired',
+      code: ERROR_CODES.CODE_EXPIRED
+    });
+  }
+
+  next();
 };
 
 const verifyNewPassword = async (req, res, next) => {
@@ -44,7 +57,7 @@ const verifyNewPassword = async (req, res, next) => {
     if (isSamePassword) {
       return res.status(400).json({
         error: 'Previous password isn\'t allowed. Please enter new password.',
-        code: 'PREVIOUS_PASSWORD_NOT_ALLOWED'
+        code: ERROR_CODES.PREVIOUS_PASSWORD_NOT_ALLOWED
       });
     }
 
@@ -75,11 +88,26 @@ const invalidateResetLink = async (req, res) => {
   }
 };
 
-export default function() {
-  return [
-    findResetCode,
-    verifyNewPassword,
-    updateUserPasswordById,
-    invalidateResetLink
-  ];
-}
+const checkResetCodeController = (req, res) => {
+  const isValid = isValidResetCode(req.resetCode);
+  const payload = { isValid };
+
+  if (!isValid) {
+    payload.code = ERROR_CODES.CODE_EXPIRED;
+  }
+
+  res.json(payload);
+};
+
+export const validateResetCode = () => [
+  findResetCode,
+  checkResetCodeController
+];
+
+export const resetPassword = () => [
+  findResetCode,
+  validateCode,
+  verifyNewPassword,
+  updateUserPasswordById,
+  invalidateResetLink
+];
