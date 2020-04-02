@@ -28,16 +28,16 @@ export function index(req, res) {
     .then(users => res.status(200).json({ users }));
 }
 
-export function me(req, res) {
-  userInfo(req.user.id, (err, user) => {
-    if (err) {
-      return res.status(404).end();
-    }
-    res.json(user);
-  });
-}
+export const me = async (req, res) => {
+  try {
+    res.json(req.user);
+  } catch (err) {
+    res.sendStatus(404);
+  }
+};
 
-export function userInfo(userId, cb, slim = true) {
+// TODO: delete this method and use userInfo (promise supported) instead
+export function userInfoDeprecated(userId, cb, slim = true) {
   User.findOne({
     where: {
       id: userId,
@@ -61,6 +61,34 @@ export function userInfo(userId, cb, slim = true) {
     })
     .catch(err => cb(err));
 }
+
+export const userInfo = async (userId, slim = true) => {
+  const user = await User.findOne({
+    where: {
+      id: userId
+    },
+    include: [
+      {
+        model: Plan,
+        include: [PlanTier]
+      },
+      Group,
+      EndpointSetting,
+      UserSettings
+    ]
+  });
+
+  if (user) {
+    UserHelper.censorUserData(user.dataValues, true);
+    user.dataValues.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+
+    if (slim) {
+      return user.toJSON();
+    }
+  }
+
+  return user;
+};
 
 /**
  * Register a new user and authenticate the user
@@ -426,7 +454,7 @@ export const getUserByPollId = (pollId, cb) =>
       id: pollId,
     },
   })
-  .then((poll) => userInfo(poll.userId, cb, true))
+  .then((poll) => userInfoDeprecated(poll.userId, cb, true))
   .catch((err) => {
     console.log('getUserByPollId: Failed', err);
     cb(err);
