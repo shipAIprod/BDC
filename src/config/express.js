@@ -74,17 +74,25 @@ export default function(app) {
       ]
     }));
 
-  app.use((req, res, next) => {
-    if (!req.token || !req.token.id) {
+  app.use(async (req, res, next) => {
+    try {
       req.user = {};
-      next();
-    } else {
-      const userId = req.token.id;
-      UserController.userInfo(userId, (err, user) => {
-        if (err) return next(err);
+
+      if (req.token && req.token.id) {
+        req.token.revision = req.token.revision || null;
+
+        const user = await UserController.userInfo(req.token.id);
+
+        if (user.revision !== req.token.revision) {
+          return res.sendStatus(401);
+        }
+
         req.user = user;
-        next();
-      }, false);
+      }
+
+      next();
+    } catch (err) {
+      next(err);
     }
   });
 

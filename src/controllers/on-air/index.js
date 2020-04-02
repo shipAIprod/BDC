@@ -47,7 +47,7 @@ export function getActiveOATemplate(userId, cb) {
 }
 
 export function setPollData(req, cb) {
-  userController.userInfo(req.user.id, (err, {accountName}) => {
+  userController.userInfoDeprecated(req.user.id, (err, {accountName}) => {
     if (err || !accountName) {
       return cb(true);
     }

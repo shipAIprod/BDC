@@ -167,7 +167,7 @@ const gatherVoterData = (accountName, cb) => {
 };
 
 const getVotersInfo = (userId) => {
-  UserController.userInfo(userId, (err, user) => {
+  UserController.userInfoDeprecated(userId, (err, user) => {
     if (err || !user || !user.accountName) {
       return;
     }
