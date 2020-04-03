@@ -88,7 +88,7 @@ const invalidateResetLink = async (req, res) => {
   }
 };
 
-const checkResetCodeController = (req, res) => {
+const checkResetCodeValidity = (req, res) => {
   const isValid = isValidResetCode(req.resetCode);
   const payload = { isValid };
 
@@ -101,7 +101,7 @@ const checkResetCodeController = (req, res) => {
 
 export const validateResetCode = () => [
   findResetCode,
-  checkResetCodeController
+  checkResetCodeValidity
 ];
 
 export const resetPassword = () => [
