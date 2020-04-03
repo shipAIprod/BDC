@@ -1,6 +1,6 @@
 let stripe = require("stripe")(process.env.stripeSecretKey);
 
-const get = (coupon) => !coupon ? Promise.reject('No Coupon') : stripe.coupons.retrieve(coupon);
+const get = (coupon) => !coupon ? Promise.resolve(null) : stripe.coupons.retrieve(coupon);
 
 const getDiscountedPrice = async ({ coupon, amount }) => {
   try {

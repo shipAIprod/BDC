@@ -11,7 +11,7 @@ let updateByKeyValues = (user, keys, values, successClb, errorClb) => {
   for (let i = 0; i < keys.length; i++) {
     data[keys[i]] = values[i];
   }
-  user.update(data).then(() => {
+  User.update(data, { where: { userId: user.id }}).then(() => {
     typeof successClb === 'function' && successClb();
   }).catch((err) => {
     console.log(err);
