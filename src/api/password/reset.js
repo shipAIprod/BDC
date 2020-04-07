@@ -10,6 +10,18 @@ const ERROR_CODES = {
 
 const isValidResetCode = code => code.expireDate > new Date(Date.now()) && code.valid;
 
+const putResetCodeToBody = (req, res, next) => {
+  const { code } = req.query;
+
+  if (!code) {
+    return res.sendStatus(400);
+  }
+
+  req.body = { code };
+
+  next();
+};
+
 const findResetCode = async (req, res, next) => {
   try {
     const { code = null } = req.body;
@@ -100,6 +112,7 @@ const checkResetCodeValidity = (req, res) => {
 };
 
 export const validateResetCode = () => [
+  putResetCodeToBody,
   findResetCode,
   checkResetCodeValidity
 ];
