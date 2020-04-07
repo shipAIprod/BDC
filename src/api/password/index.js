@@ -6,6 +6,6 @@ const router = express.Router();
 
 router.post('/forgot', forgotPassword());
 router.put('/reset', resetPassword());
-router.put('/validate-reset-code', validateResetCode());
+router.get('/validate-reset-code', validateResetCode());
 
 module.exports = router;
