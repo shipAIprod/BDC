@@ -67,6 +67,23 @@ function initSignUpPage(officeReady) {
       window.location.href = '/auth/login';
     }
   });
+
+  $('#Akqtp').on('keyup', function(e) {
+    var target = e.target;
+    var element = $(target).closest('.form-group');
+
+    if (!isStrongPassword(target.value)) {
+      addErrorMessage(element, 'Weak password. Please, edit to sign up.');
+    } else {
+      deleteErrorMessage(element);
+    }
+  });
+}
+
+function isStrongPassword(password) {
+  var strongRegex = /^(?=.*[A-Z])(?=.*[!@#$%^&*])(?=.*[0-9])(?=.*[a-z]).{8,}$/;
+
+  return strongRegex.test(password);
 }
 
 function requestCreateUser($form, recaptchaToken) {
@@ -188,6 +205,12 @@ function addErrorMessage($formGroup, message) {
   $formGroup.addClass('has-error');
   $formGroup.find('.form__error').text(message);
 }
+
+function deleteErrorMessage($formGroup) {
+  $formGroup.removeClass('has-error');
+  $formGroup.find('.form__error').text('');
+}
+
 // check if the input fields are prefield
 (function() {
   if ($("[name=accountName]").val()) {
