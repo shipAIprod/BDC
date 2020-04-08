@@ -69,9 +69,10 @@ function initSignUpPage(officeReady) {
   });
 
   $('#Akqtp').on('keyup', function(e) {
-    var element = $('input[name="password"]').closest('.form-group');
+    var target = e.target;
+    var element = $(target).closest('.form-group');
 
-    if (!isStrongPassword(e.target.value)) {
+    if (!isStrongPassword(target.value)) {
       addErrorMessage(element, 'Weak password. Please, edit to sign up.');
     } else {
       deleteErrorMessage(element);
