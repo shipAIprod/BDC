@@ -1,0 +1,115 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+    <%- include('static/head'); %>
+    <link href="https://fonts.googleapis.com/css?family=Roboto:400,700" rel="stylesheet">
+    <link rel="stylesheet" href="static/css/style-multiple-video.css<%- versionSuffix %>">
+</head>
+
+<body class="user-vote <%- embedClass %>">
+<!-- Google Tag Manager (noscript) -->
+<% var containerIds = ['GTM-PW4D72M'];
+        for (var i in containerIds) { %>
+    <noscript>
+        <iframe src="https://www.googletagmanager.com/ns.html?id=<%= containerIds[i] %>"
+                height="0" width="0" style="display:none;visibility:hidden">
+        </iframe>
+    </noscript>
+<% } %>
+<!-- end for -->
+<!-- End Google Tag Manager (noscript) -->
+<!-- Preloader -->
+<div class="preloader">
+    <div class="circle">
+        <canvas class="line" width="560" height="560"></canvas>
+        <div class="head">
+            <p class="show">POLL</p>
+            <h2></h2>
+            <div class="loadmsg">
+                <p class="percent"><span>0</span>%</p>
+                <p class="loading">LOADING</p>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End Preloader -->
+<!-- Poll -->
+<section class="poll">
+    <!-- Bg image -->
+    <div class="bg"></div>
+
+    <!-- Main Content -->
+    <section class="main-content">
+        <!-- Controls-->
+        <div class="controls">
+            <a href="#" class="btn btn-primary btn-showresults btn-results">Show Results</a>
+            <a href="#" class="btn btn-outline btn-continue">Continue</a>
+        </div>
+
+        <!-- Question -->
+        <div class="question">
+            <p class="question-head"></p>
+        </div>
+
+        <!-- Votes -->
+        <div class="content">
+            <!-- Voting Box -->
+            <div class="vote-box">
+                <div class="votes votes-noimg voting-options result-options">
+                </div>
+            </div>
+            <!-- End Voting Box -->
+        </div>
+        <!-- End Content -->
+        <div class="footer">
+            <p class="total-votes">Total votes: <strong>0</strong></p>
+            <a href="http://www.excitem.tv/" target="_blank" class="footer-powered">
+                <p>Powered by</p>
+                <img src="static/img/logo-excitem-white.png" alt="Excitem"/>
+            </a>
+        </div>
+    </section>
+    <!-- End Main Content -->
+    <!-- Chart Overlay -->
+    <div class="overlay results-section">
+        <div class="body">
+            <div class="results">
+                <ul class="list-unstyled list-resultbars list-resultbars-noimg result-options">
+                </ul>
+            </div>
+        </div>
+    </div>
+    <!-- End Chart Overlay -->
+</section>
+
+<!-- End Poll -->
+<div class="templates">
+    <div class="vote vote1 poll-item result-item custom-ace">
+        <a href="#" class="item1" data-id="1">
+            <div class="vote-name">
+                <p></p>
+            </div>
+            <div class="vote-vote">
+                <svg width="20px" height="54px" viewBox="0 0 20 54" version="1.1" xmlns="http://www.w3.org/2000/svg"
+                     xmlns:xlink="http://www.w3.org/1999/xlink">
+                    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                        <g id="vimeo-voting2" transform="translate(-1440.000000, -595.000000)" fill="#FFFFFF">
+                            <path d="M1440,595 L1460,622.693649 L1440,649 L1440,595 Z" id="brisi"></path>
+                        </g>
+                    </g>
+                </svg>
+                <p>text <span class="badge">A1</span> to <span class="large">12345</span></p>
+            </div>
+            <div class="barbg">
+                <p class="perc"><span class="value">0</span>%</p>
+                <div class="bar" data-perc="37"></div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<%- include('play/common'); %>
+</body>
+
+</html>

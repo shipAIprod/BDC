@@ -234,8 +234,8 @@ async function getPollViewModel(poll, templateDescriptor) {
   if (!poll.poll_setting) {
     return;
   }
-  if (poll.poll_setting.WEBVotingEnabled &&
-    ['nextPoll', 'static'].indexOf(templateDescriptor.viewType) !== -1) {
+  if(poll.poll_setting.WEBVotingEnabled &&
+     ['nextPoll'].includes(templateDescriptor.viewType)) {
     // Hack
     poll.isActive = true;
   }
