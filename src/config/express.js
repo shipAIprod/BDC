@@ -59,6 +59,7 @@ export default function(app) {
         {url: /\/poll\/list\/public/ig, methods: ['GET']},
         {url: /\/password\/\w+\/?$/ig, methods: ['POST']},
         {url: /\/password\/reset\/?$/ig, methods: ['PUT']},
+        {url: /\/password\/validate-reset-code\/?$/ig, methods: ['GET']},
         {url: /\/response\/insert\/limits/ig, methods: ['GET']},
         {url: /\/migrate/ig, methods: ['GET']},
         {url: /\/feedback\/open/ig, methods: ['GET']},
