@@ -13,6 +13,7 @@ import EndpointSetting from '../../models/endpoint_setting';
 import Asset from '../../models/asset';
 import Group from '../../models/group';
 import Plan from '../../models/plan';
+import PlanTier from '../../models/plan_tier';
 import * as UserHelper from '../../helpers/user';
 import Customer from '../../controllers/payment/customer';
 import userPhoneNumber from '../../controllers/user/phoneNumber';
