@@ -1,7 +1,5 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import Group from './group';
-import Asset from './asset';
 
 const GroupAsset = database.define('group_asset', {
   groupId: {
@@ -16,12 +14,6 @@ const GroupAsset = database.define('group_asset', {
   }
 }, {
   timestamps: false
-});
-
-Asset.belongsToMany(Group, {
-  through: GroupAsset,
-  foreignKey: 'assetId',
-  otherKey: 'groupId'
 });
 
 export default GroupAsset;
