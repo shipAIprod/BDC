@@ -549,6 +549,9 @@ export const getUserTransactions = async (req, res, next) => {
           console.log('err', err);
           return res.status(400).json({ err: 'Error while getting charges list' });
         }
+        charges.data.map(charge =>
+          charge.card = charge.payment_method_details && charge.payment_method_details.card
+        );
         res.send(charges);
       });
     } else {
