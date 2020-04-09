@@ -60,7 +60,8 @@ let PollSetting = database.define('poll_setting', {
   TWPostId: {
     type: Sequelize.STRING,
     allowNull: true
-  }
+  },
+  keywordsEnabled: Sequelize.BOOLEAN
 }, {
   timestamps: false
 });

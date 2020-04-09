@@ -82,6 +82,7 @@ const updatePollSettings = (data, clb) => {
     fbPollingType: data.FB && data.FB.type,
     fbPage: data.FB && data.FB.page,
     fbPostId: data.FB && data.FB.postId,
+    keywordsEnabled: data.keywordsEnabled
   }, { where: { pollId } }).then(() => {
     clb(null);
   }).catch((err) => {
