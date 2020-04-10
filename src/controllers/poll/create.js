@@ -84,7 +84,7 @@ const insertPollSettings = (data, callback) => {
     TWText: data.TW && data.TW.TWText,
     TWImage: data.TW && data.TW.TWImage,
     TWPollType: data.TW && data.TW.TWPollType,
-    TWPostId: data.TW && data.TW.TWPostId,
+    TWPostId: data.TW && data.TW.TWPostId
   })
   .save()
   .then(() => {
