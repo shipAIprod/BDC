@@ -49,24 +49,25 @@ const updateLimit = (plan, userId) => {
     Key: {
       userId
     },
-    UpdateExpression: "set notification = :notificationObj, planLimit = planLimit + :pL",
+    UpdateExpression: 'set notification = :notificationObj, planLimit = planLimit + :pL',
     ExpressionAttributeValues: {
-      ":pL": plan.responses,
-      ":notificationObj": {}
+      ':pL': plan.responses,
+      ':notificationObj': {}
     },
-    ReturnValues: "ALL_NEW"
+    ReturnValues: 'ALL_NEW'
   };
 
-  if(plan.clearUsedResponses) {
-    params.UpdateExpression += ", responseCount = :rC";
-    params.ExpressionAttributeValues[":rC"] = 0;
+
+  if (plan.clearUsedResponses) {
+    params.UpdateExpression += ', responseCount = :rC';
+    params.ExpressionAttributeValues[':rC'] = 0;
   }
 
   connection.update(params, (err, data) => {
     if (err) {
-      console.error("Unable to update item. Error JSON:", JSON.stringify(err, null, 2));
+      console.error('Unable to update item. Error JSON:', JSON.stringify(err, null, 2));
     } else {
-      console.log("UpdateItem succeeded:", JSON.stringify(data, null, 2));
+      console.log('UpdateItem succeeded:', JSON.stringify(data, null, 2));
     }
   });
 };

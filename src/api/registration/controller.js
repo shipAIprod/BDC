@@ -72,23 +72,19 @@ const updateLimitAndSendPlanChangedEmail = (user, plan, isRecurring = true) => {
     if(plan.id > 2 && plan.id !== 8) {
       await updatePollTextReplies(user.id);
     }
-    if(!plan.recurring) {
+    if (!plan.recurring) {
       await userSettings.updateActivatingDate(user.id, plan.length);
       await userSettings.resetDeactivatingDate(user.id);
-      if(plan.length === 'year') {
+      if (plan.length === 'year') {
         plan.responses *= 12;
       }
-      if(plan.previousPlan.name === 'Free') {
-        plan.responses -= plan.previousPlan.responses;
-        plan.clearUsedResponses = true;
-      }
-      resourceLimitController.updateLimit(plan, user.id);
-    } else if(plan.previousPlan.name === 'Free') {
-      plan.responses = -plan.previousPlan.responses;
+    }
+    if (plan.previousPlan.name === 'Free') {
+      plan.responses -= plan.previousPlan.responses;
       plan.clearUsedResponses = true;
       resourceLimitController.updateLimit(plan, user.id);
     }
-    if(plan.previousPlan.name === 'Web Only') {
+    if (plan.previousPlan.name === 'Web Only') {
       try {
         await userEventCode.assignNew({
           userId: user.id
