@@ -5,7 +5,7 @@ const createSetupIntent = () => stripe.setupIntents.create();
 const getDefaultPaymentMethod = async (customerId) => {
   const customer = await stripe.customers.retrieve(customerId);
   const { invoice_settings: { default_payment_method: defaultPaymentMethod } } = customer;
-  return defaultPaymentMethod;
+  return defaultPaymentMethod ? defaultPaymentMethod : customer.default_card;
 };
 
 const createPaymentIntent = async ({ customerId, amount, plan, user }) => {
@@ -27,6 +27,7 @@ const createPaymentIntent = async ({ customerId, amount, plan, user }) => {
     });
     return { intent: paymentIntent };
   } catch (error) {
+    console.log('error', error);
     const paymentIntentRetrieved = await stripe.paymentIntents.retrieve(error.raw.payment_intent.id);
     return { intent: paymentIntentRetrieved };
   }
