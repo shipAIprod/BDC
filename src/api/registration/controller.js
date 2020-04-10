@@ -78,8 +78,12 @@ const updateLimitAndSendPlanChangedEmail = (user, plan, isRecurring = true) => {
       if (plan.length === 'year') {
         plan.responses *= 12;
       }
-    }
-    if (plan.previousPlan.name === 'Free') {
+      if (plan.previousPlan.name === 'Free') {
+        plan.responses -= plan.previousPlan.responses;
+        plan.clearUsedResponses = true;
+      }
+      resourceLimitController.updateLimit(plan, user.id);
+    } else if (plan.previousPlan.name === 'Free') {
       plan.responses -= plan.previousPlan.responses;
       plan.clearUsedResponses = true;
       resourceLimitController.updateLimit(plan, user.id);
