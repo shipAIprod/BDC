@@ -3,6 +3,7 @@ node_modules
 .tmp
 .idea
 .publish
+/config
 /models
 npm-debug.log
 coverage
@@ -11,3 +12,4 @@ dist
 dev.db
 .vscode
 .elasticbeanstalk
+dump.rdb

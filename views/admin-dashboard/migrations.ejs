@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<base href="<%- basePath %>">
+<head>
+    <title>Admin Tools</title>
+    <meta charset="utf-8">
+    <link rel="icon" href="static/img/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+    <link rel="stylesheet" href="static/css/noty.css">
+    <link rel="stylesheet" href="static/css/admin.css">
+</head>
+<body>
+
+<div class="container">
+    <div class="form-group">
+        <button class="btn btn-info" id="add-ace-accounts">Add ACE accounts</button>
+    </div>
+    <div class="form-group">
+        <button class="btn btn-info" id="add-ace-polls">Add ACE polls</button>
+    </div>
+</div>
+
+<script>
+    const basePath = '<%- basePath %>';
+    const redirectPath = '<% redirectPath %>';
+</script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.4/jquery.min.js"></script>
+<script src="static/js/lib/bootstrap.min.js"></script>
+<script src="static/js/lib/noty.min.js"></script>
+<script src="static/js/utils.js"></script>
+<script src="static/js/utils/uiNotification.js"></script>
+<script src="static/js/migrations.js"></script>
+
+</body>
+</html>

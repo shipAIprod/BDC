@@ -23,6 +23,12 @@ export const getSearchPage = (req, res) => {
   });
 };
 
+export const getMigrationPage = (req, res) =>
+  res.render('admin-dashboard/migrations', {
+    basePath: process.env.API_ROOT,
+    redirectPath: process.env.SERVER_ORIGIN
+  });
+
 export const isAdmin = (req, res, next) => {
   const isAdmin = controller.checkGroupsForAdmin(req.user.groups);
   if (!isAdmin) {

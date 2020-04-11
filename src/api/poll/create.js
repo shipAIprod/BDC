@@ -7,6 +7,7 @@ import getPoll from '../../controllers/poll/getPoll';
 import update from '../../controllers/poll/update';
 import removePollDDB from '../../controllers/poll/DDB/removePoll';
 import errorCodes from '../../errorHandlers/createPoll';
+import PollQuestion from "../../models/poll_question";
 
 function prepareData (req, res, next) {
   req.userId = req.user.id;
@@ -164,11 +165,24 @@ function successHandler (req, res) {
   return res.send({pollId: req.body.pollId});
 }
 
+const checkQuestionDoesntExist = async (req, res, next) => {
+  try {
+    const { question } = req.body;
+    const poll = await getPoll.getPollByQuestion(question);
+    poll ? res.status(400).json({ error: 'Poll Exists' }) : next();
+  } catch (error) {
+    next(error);
+  }
+};
+
 export default {
   insertIntoDDB,
   prepareData,
   successHandler,
   createPoll: function() {
     return [checkIfActivePollExist, createPollInMedias, insertIntoRDS, insertIntoDDB];
+  },
+  createPollIfNotExist: () => {
+    return [checkQuestionDoesntExist, checkIfActivePollExist, createPollInMedias, insertIntoRDS, insertIntoDDB];
   },
 };
