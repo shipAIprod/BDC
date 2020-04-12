@@ -55,6 +55,7 @@ const injest = async (req, res) => {
       break;
       case 'payment_intent.succeeded':
         try {
+          if (!event.data.object.metadata.planId) return;
           const user = await UserController.getUserByCustomerId(event.data.object.customer);
           const plan = await PlanController.getPlanByIdAsync(event.data.object.metadata.planId);
           plan.previousPlan = await PlanController.getPlanByIdAsync(user.planId);
