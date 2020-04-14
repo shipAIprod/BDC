@@ -4,7 +4,8 @@ import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import PollSettings from '../../models/poll_settings';
 import Template from '../../models/template';
-const { Op } = require("sequelize");
+
+const { Op } = require('sequelize');
 
 const getActive = (userId, clb) => {
   Poll.findOne({
@@ -48,16 +49,16 @@ const getActivePollIdByAccount = (accountName, clb) => {
 
 const getActivePollByAccount = (accountName, clb) => {
   User.findOne({
-      where: { accountName },
-      include: [{
-        model: Poll,
-        where: { isActive: true, isDeleted: false },
-        include: [
-          { model: PollQuestion, include: PollOption },
-          PollSettings,
-        ],
-      }],
-    })
+    where: { accountName },
+    include: [{
+      model: Poll,
+      where: { isActive: true, isDeleted: false },
+      include: [
+        { model: PollQuestion, include: PollOption },
+        PollSettings,
+      ],
+    }],
+  })
     .then((user) => {
       if (user && user.polls && user.polls.length) {
         if (user.logo) {
@@ -87,23 +88,23 @@ const getLastActivePoll = (accountName, clb) => {
         return clb(null);
       }
       Poll.findAll({
-          order: [
-            ['stopDate', 'DESC']
-          ],
-          limit: 1,
-          where: { isActive: false, userId: user.id, isDeleted: false },
-          include: [
-            { model: PollQuestion, include: PollOption },
-            PollSettings,
-          ],
-        })
+        order: [
+          ['stopDate', 'DESC']
+        ],
+        limit: 1,
+        where: { isActive: false, userId: user.id, isDeleted: false },
+        include: [
+          { model: PollQuestion, include: PollOption },
+          PollSettings,
+        ],
+      })
         .then((poll) => {
           if (user.logo) {
             poll[0].dataValues.userLogo = user.logo;
           }
           clb(poll[0]);
         })
-        .catch((err) => {
+        .catch(() => {
           clb(null);
         });
     });
@@ -137,10 +138,10 @@ const hasActivePoll = (userId, clb) => {
 
 const getPollOptionsByQuestionId = (questionId, clb) => {
   PollOption.findAll({
-      where: {
-        questionId,
-      },
-    })
+    where: {
+      questionId,
+    },
+  })
     .then((options) => {
       clb(null, options);
     })
@@ -159,7 +160,8 @@ const getPollByPollIdAndUserId = (pollId, userId, successClb, errorClb) => {
       userId,
       isDeleted: false,
     },
-    include: [{
+    include: [
+      {
         model: PollQuestion,
         include: PollOption,
       },
@@ -188,16 +190,16 @@ const getPollByPollIdAndUserId = (pollId, userId, successClb, errorClb) => {
 
 const getPollQuestionByPollId = (pollId, cb) => {
   Poll.findOne({
-      attributes: ['id', 'isDeleted'],
-      where: {
-        id: pollId,
-        isDeleted: false
-      },
-      include: [{
-        model: PollQuestion,
-        attributes: ['pollId', 'question']
-      }]
-    })
+    attributes: ['id', 'isDeleted'],
+    where: {
+      id: pollId,
+      isDeleted: false
+    },
+    include: [{
+      model: PollQuestion,
+      attributes: ['pollId', 'question']
+    }]
+  })
     .then((poll) => {
       cb(null, poll);
     })
@@ -221,7 +223,7 @@ const getPollByPollId = (pollId, clb, getLogo = true) => {
     ]
   })
   .then((poll) => {
-    if(getLogo) {
+    if (getLogo) {
       getUserLogo(poll.userId, (logo) => {
         if (logo) {
           poll.dataValues.userLogo = logo;
@@ -259,18 +261,18 @@ const getAdjacentPollByPollId = (pollId, cb, next = true) => {
     }
   })
   .then((poll) => {
-    if(!poll || !poll.userId || !poll.position) {
+    if (!poll || !poll.userId || !poll.position) {
       return cb(true);
     }
 
     let queryCondition = {
       [Op.lt]: poll.position
     };
-    let orderCondition = [
+    const orderCondition = [
       ['position', 'DESC']
     ];
 
-    if(next) {
+    if (next) {
       queryCondition = {
         [Op.gt]: poll.position
       };
@@ -286,7 +288,7 @@ const getAdjacentPollByPollId = (pollId, cb, next = true) => {
       order: orderCondition
     })
     .then((pollData) => {
-      if(!pollData || !pollData.id) {
+      if (!pollData || !pollData.id) {
         return cb(null, null);
       }
       cb(null, pollData.id);
@@ -302,12 +304,12 @@ const getAdjacentPollByPollId = (pollId, cb, next = true) => {
 
 const getPollOwner = (pollId, clb) => {
   Poll.findOne({
-      where: {
-        id: pollId,
-        isDeleted: 0
-      },
-      attributes: ['userId'],
-    })
+    where: {
+      id: pollId,
+      isDeleted: 0
+    },
+    attributes: ['userId'],
+  })
     .then((poll) => {
       clb(null, poll.userId);
     })
@@ -374,6 +376,18 @@ const getLatestPollByUserId = (userId, cb) => {
   });
 };
 
+const getLatestPollWithSettingsByUserId = (userId) =>
+  Poll.findOne({
+    where: {
+      userId,
+      isDeleted: 0
+    },
+    include: [PollSettings],
+    order: [
+      ['createdAt', 'DESC']
+    ]
+  });
+
 const getAllPollsByUserId = (userId) =>
   Poll.findAll({
     where: {
@@ -395,10 +409,10 @@ const getAllPollsByUserId = (userId) =>
 const filterPollsByTextReply = (polls, {filter, replace}) => {
   const matchingSet = [];
   polls.forEach((poll) => {
-    if(poll.poll_setting &&
+    if (poll.poll_setting &&
        poll.poll_setting.textReply &&
        poll.poll_setting.textReply.toLowerCase().indexOf(filter.toLowerCase()) !== -1) {
-      if(typeof replace === 'string') {
+      if (typeof replace === 'string') {
         poll.poll_setting.textReply = poll.poll_setting.textReply.replace(filter, replace);
       }
       matchingSet.push(poll);
@@ -415,6 +429,7 @@ export default {
   getPollByPollId,
   getPollOptionsByQuestionId,
   getLatestPollByUserId,
+  getLatestPollWithSettingsByUserId,
   getActivePollByAccount,
   getActivePollIdByAccount,
   getPollOwner,
