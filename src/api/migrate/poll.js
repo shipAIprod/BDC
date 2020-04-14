@@ -1,6 +1,7 @@
 const addUserId = (req, res, next) => {
   try {
-    const { userId } = req.body;
+    const userId = req.body.userId || req.params.userId;
+    if (!userId) throw new Error();
     req.user = { id: userId };
     next();
   } catch (error) {

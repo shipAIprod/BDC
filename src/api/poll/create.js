@@ -165,10 +165,10 @@ function successHandler (req, res) {
   return res.send({pollId: req.body.pollId});
 }
 
-const checkQuestionDoesntExist = async (req, res, next) => {
+const isQuestionMissing = async (req, res, next) => {
   try {
-    const { question } = req.body;
-    const poll = await getPoll.getPollByQuestion(question);
+    const { body: { question }, user } = req;
+    const poll = await getPoll.getPollByQuestionAndUserId(question, user.id);
     poll ? res.status(400).json({ error: 'Poll Exists' }) : next();
   } catch (error) {
     next(error);
@@ -182,7 +182,5 @@ export default {
   createPoll: function() {
     return [checkIfActivePollExist, createPollInMedias, insertIntoRDS, insertIntoDDB];
   },
-  createPollIfNotExist: () => {
-    return [checkQuestionDoesntExist, checkIfActivePollExist, createPollInMedias, insertIntoRDS, insertIntoDDB];
-  },
+  isQuestionMissing
 };

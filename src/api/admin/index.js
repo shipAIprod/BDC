@@ -5,6 +5,9 @@ import * as remove from './deleteUser';
 import accountService from '../migrate/account';
 import pollService from '../migrate/poll';
 import create from '../poll/create';
+import pollList from '../poll/list';
+import pollListService from '../open/controller';
+import addKeywords from '../../controllers/poll/DDB/addPollKeywords';
 
 const router = express.Router();
 
@@ -22,6 +25,8 @@ router.use('/messagingService', require('../messagingService'));
 
 router.get('/users/:groupName', accountService.getAll);
 router.post('/account', accountService.create);
-router.post('/poll', pollService.addUserId, create.prepareData, create.createPollIfNotExist(), pollService.outputSuccess);
+router.post('/poll', pollService.addUserId, create.prepareData, create.isQuestionMissing, create.createPoll(), pollService.outputSuccess);
+router.get('/poll/list/:userId', pollService.addUserId, pollList, pollListService.responseHandlerForPollList);
+router.post('/keyword', addKeywords);
 
 module.exports = router;

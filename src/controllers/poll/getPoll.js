@@ -407,11 +407,20 @@ const filterPollsByTextReply = (polls, {filter, replace}) => {
   return matchingSet;
 };
 
-const getPollByQuestion = (question) =>
-  PollQuestion.findOne({
+const getPollByQuestionAndUserId = (question, userId) =>
+  Poll.findOne({
     where: {
-      question
-    }
+      isDeleted: 0,
+      userId
+    },
+    include: [
+      {
+        model: PollQuestion,
+        where: {
+          question
+        }
+      }
+    ]
   });
 
 export default {
@@ -430,5 +439,5 @@ export default {
   havePollAccess,
   getAllPollsByUserId,
   filterPollsByTextReply,
-  getPollByQuestion
+  getPollByQuestionAndUserId
 };

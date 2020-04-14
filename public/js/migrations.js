@@ -1,5 +1,8 @@
 const token = localStorage.getItem('token');
 
+const keywordPrefixes = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
+  'AA', 'AB', 'AC', 'AD', 'AE', 'AF', 'AG', 'AH', 'AI', 'AJ', 'AK', 'AL', 'AM', 'AN', 'AO', 'AP', 'AQ', 'AR', 'AS', 'AT', 'AU', 'AV', 'AW', 'AX'];
+
 const defaultPollData = {
   "scheduled": false,
   "scheduledStart": null,
@@ -212,7 +215,7 @@ const createPoll = (data) =>
     type: 'POST',
     data: JSON.stringify(data),
     dataType: 'json',
-    contentType: "application/json",
+    contentType: 'application/json',
     headers: {
       'Authorization': 'Bearer ' + token
     }
@@ -227,14 +230,37 @@ const getUsersByGroup = (groupName) =>
     }
   });
 
+const getUserPolls = (userId) =>
+  $.ajax({
+    url: `${basePath}admin/poll/list/${userId}?page=1&limit=100`,
+    type: 'GET',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    }
+  });
+
+const insertKeywordsToDDB = (data) => {
+  $.ajax({
+    url: `${basePath}admin/keyword`,
+    type: 'POST',
+    data: JSON.stringify(data),
+    dataType: 'json',
+    contentType: 'application/json',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    }
+  });
+};
+
+
 const getAceUsers = (groupName) => getUsersByGroup(groupName);
 
 const createAcePoll = async () => {
   const promises = [];
   try {
     const users = await getAceUsers('Ace');
-    users.map((user) => {
-      acePolls.map((poll) => {
+    users.forEach((user) => {
+      acePolls.forEach((poll) => {
         promises.push(createPoll({
           ...poll,
           ...defaultPollData,
@@ -256,6 +282,48 @@ const createAcePoll = async () => {
   }
 };
 
+const getKeywordItem = (pollId, option, index, userId, k) => ({
+  pollId,
+  optionId: option.id,
+  optionText: option.optionText,
+  keyword: `${keywordPrefixes[index]}${k + 1}`,
+  userId
+});
+
+const insertKeywords = async (start, end) => {
+  const promises = [];
+  let userPolls = [];
+  try {
+    const users = await getAceUsers('Ace');
+    users.map(async (user, i) => {
+      if (i >= start && i <= end) {
+        userPolls = await getUserPolls(user.id);
+        userPolls.map(async (poll) => {
+          poll.poll_questions[0].poll_options.map(async (option, k) => {
+            promises.push(await insertKeywordsToDDB(getKeywordItem(poll.id, option, i, user.id, k)));
+          });
+        })
+      }
+    });
+    await Promise.all(promises);
+    UiNotification.new("Successfully Inserted keywords", {
+      type: "success",
+      timeout: true
+    });
+  } catch (error) {
+   console.log('error', error);
+    UiNotification.new("Failed to inserted keywords", {
+      type: "error",
+      timeout: true
+    });
+  }
+};
+
 $('#add-ace-accounts').on('click', (e) => createAceAccounts());
 
-$('#add-ace-polls').on('click', (e) => createAcePoll());
+$('#add-ace-polls').on('click', async (e) => {
+  await createAcePoll();
+  await insertKeywords(0, 15);
+  await insertKeywords(16, 34);
+  await insertKeywords(35, 50);
+});
