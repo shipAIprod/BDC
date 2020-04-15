@@ -18,6 +18,7 @@ import twitterController from '../twitter/controller';
 import responseController from '../../controllers/responseLimit';
 import pollReport from './report';
 import { getQRCode } from './qr-code';
+import { getCountries, requestPhoneNumber } from './phone';
 
 const router = express.Router();
 
@@ -44,6 +45,8 @@ router.get('/:accountName/activePollId', active.getActivePollIdByAccountName);
 router.get('/activePoll', active.getActivePollByUserId);
 router.get('/active', active.hasActivePoll);
 router.get('/next', nextPoll.getLatestPollQuestions);
+router.get('/countries', getCountries);
+router.get('/request-phone', requestPhoneNumber);
 router.get('/latest', active.getLatestPoll);
 router.get('/data', active.getWebPollByPollId); // TODO: That needs to be tokenized
 router.get('/:pollId', active.getWebPollByPollId); // TODO: That needs to be tokenized
