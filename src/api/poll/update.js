@@ -220,34 +220,37 @@ const getActivationLink = (req, res, next) => {
   });
 };
 
-const resetPoll = (poll, cb = () => {}) =>
-  VotePercentages.getResults(poll.id, (data) => {
-    data.reason = 'Results snapshot before poll reset';
-    logger.put({
-      message: JSON.stringify(data),
-      category: 'poll-resets'
-    }, (err) => err);
+const resetPoll = async (poll, sequenceHolder) => {
+  const data = await VotePercentages.getAsyncResults(poll.id);
+  data.reason = 'Results snapshot before poll reset';
+  const log = await logger.put({
+    message: JSON.stringify(data),
+    category: 'poll-resets',
+    sequenceToken: (sequenceHolder || {}).sequenceToken
+  });
+  sequenceHolder.sequenceToken = log.nextSequenceToken;
+  return new Promise((resolve, reject) => {
     insertAnalytics(poll, 'all', (err) => {
-      if (err) {
-        return cb(err);
-      }
+      if (err) return reject(err);
       resetPollVoters(poll.id, (err) => err);
-      cb(null);
+      resolve(null);
     });
   });
+};
 
 const reset = (req, res) => {
   const { pollId } = req.body;
   if (!pollId) {
     return res.status(400).end();
   }
-  getPoll.getPollByPollIdAndUserId(pollId, req.user.id, (poll) =>
-    resetPoll(poll, (err) =>
-      err ? res.status(400).end()
-      : res.send({ poll })
-    ),
-    () => res.status(400).end()
-  );
+  getPoll.getPollByPollIdAndUserId(pollId, req.user.id, async (poll) => {
+    try {
+      await resetPoll(poll, {});
+      res.send({ poll });
+    } catch (error) {
+      res.status(400).end();
+    }
+  }, () => res.status(400).end());
 };
 
 // TODO: Move this off the API servers
@@ -256,9 +259,9 @@ const resetAll = async (req, res) => {
     res.status(200).end();
     const polls = await getPoll.getAllPollsByUserId(req.user.id);
     const wait = (t) => new Promise((y, n) => setTimeout(() => y(), t));
-    for(const poll of polls) {
-      await wait(300); // This is so our CloudWatch logging is not throttled
-      resetPoll(poll);
+    const sequenceHolder = {};
+    for (const poll of polls) {
+      await resetPoll(poll, sequenceHolder);
     }
   } catch(e) {
     console.log('Failed to get user polls', e);

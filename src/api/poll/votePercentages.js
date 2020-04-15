@@ -17,6 +17,14 @@ const getResults = function(pollId, cb) {
   });
 };
 
+const getAsyncResults = async (pollId) =>
+  connection.get({
+    TableName: 'analytics-option-source',
+    Key: {
+      pollId,
+    },
+  }).promise();
+
 const sumVoteCount = function(options) {
   let sum = 0;
   for (const key in options) {
@@ -134,6 +142,7 @@ const getVotePercentages = (req, res) => {
 export default {
   getVotePercentages,
   getResults,
+  getAsyncResults,
   getPercentList,
   collectAnswers,
   calcVotePercentages
