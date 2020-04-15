@@ -22,7 +22,7 @@ const getSequenceToken = async (category) => {
   return null;
 };
 
-const put = async ({ message, category }) =>
+const put = async ({ message, category, sequenceToken }) =>
   cloudWatchLogs.putLogEvents({
     logEvents: [
       {
@@ -32,7 +32,7 @@ const put = async ({ message, category }) =>
     ],
     logGroupName: `ballot-${process.env.NODE_ENV}-events`,
     logStreamName: category,
-    sequenceToken: await getSequenceToken(category)
+    sequenceToken: sequenceToken || await getSequenceToken(category)
   }).promise();
 
 export default {
