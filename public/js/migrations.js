@@ -198,7 +198,7 @@ const addAceAccount = (item) =>
   addAccount(item, {
     name: `ACE${item + 1}`,
     email: `ace${item + 1}@excitem.tv`,
-    password: `ace${item + 1}@excitem.tv`,
+    password: `ace${item + 1}@excitem.tvA1w@X`,
     groupName: 'Ace'
   });
 
@@ -253,12 +253,12 @@ const insertKeywordsToDDB = (data) => {
 };
 
 
-const getAceUsers = (groupName) => getUsersByGroup(groupName);
+const getAceUsers = () => getUsersByGroup('Ace');
 
 const createAcePoll = async () => {
   const promises = [];
   try {
-    const users = await getAceUsers('Ace');
+    const users = await getAceUsers();
     users.forEach((user) => {
       acePolls.forEach((poll) => {
         promises.push(createPoll({

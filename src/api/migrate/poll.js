@@ -5,7 +5,7 @@ const addUserId = (req, res, next) => {
     req.user = { id: userId };
     next();
   } catch (error) {
-    return res.status(400).json('User is not defined');
+    res.status(400).json('User is not defined');
   }
 };
 

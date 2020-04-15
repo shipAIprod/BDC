@@ -4,7 +4,6 @@ import getUser from "../user/get";
 
 const addUserToGroup = async (body) => {
   const { groupName } = body;
-  console.log('groupName', groupName, body);
   if (!groupName) return;
   const group = await GroupController.getGroupByName(groupName);
   const { userId } = body;

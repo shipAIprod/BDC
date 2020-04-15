@@ -8,16 +8,18 @@ const addUserToGroup = async (req, res, next) => {
     await accountController.addUserToGroup(req.body);
     next();
   } catch (error) {
-    return res.status(400).json('Failed to insert into user_groups table');
+    error.status = 400;
+    next(error);
   }
 };
 
 const getAll = async (req, res) => {
   try {
     const users = await accountController.getAll(req.params);
-    return res.json(users);
+    res.json(users);
   } catch (error) {
-    return res.status(400).json('Failed to get accounts');
+    error.status = 400;
+    next(error);
   }
 };
 
