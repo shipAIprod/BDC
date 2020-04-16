@@ -169,7 +169,7 @@ const isQuestionMissing = async (req, res, next) => {
   try {
     const { body: { question }, user } = req;
     const poll = await getPoll.getPollByQuestionAndUserId(question, user.id);
-    if (!poll) throw new Error('Poll Exists');
+    if (poll) throw new Error('Poll Exists');
     next();
   } catch (error) {
     error.status = 400;
