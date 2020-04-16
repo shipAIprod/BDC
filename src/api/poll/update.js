@@ -7,13 +7,14 @@ import { getUserIdByLink } from '../../controllers/poll/presentation';
 import responseController from '../../controllers/responseLimit';
 import resetPollVoters from '../../controllers/poll/DDB/resetPollVoters';
 import logger from '../../controllers/aws/logging';
-import User from '../../models/user';
+import {UnauthorizedError} from '../../lib/errors/http';
 import PollSettings from '../../models/poll_settings';
 import stopPoll from '../../controllers/poll/stop';
 import VotePercentages from '../../api/poll/votePercentages';
 import clients from '../event/clients';
 import hash from 'hash.js';
-const { Op } = require("sequelize");
+import * as UserController from '../users/users.controller';
+const { Op } = require('sequelize');
 
 /**
  * 1. update RDS set is Active to false
@@ -281,6 +282,27 @@ function returnActivationResult(req, res) {
   return res.send(returnData);
 }
 
+const checkSocketRoom = (req, res, next) => {
+  try {
+    const { roomName, resourceType } = req.body;
+    const rooms = clients.getRooms(resourceType);
+    if (rooms.indexOf(roomName) === -1) {
+      return next(new UnauthorizedError('Socket room is not found'));
+    } else {
+      UserController.getUserByAccountName(roomName, (error, user) => {
+        if (error) {
+          return next(new UnauthorizedError('User not found'));
+        }
+        req.user = user;
+        next();
+      });
+    }
+  } catch (error) {
+    error.status = 400;
+    next(error);
+  }
+};
+
 export default {
   stop,
   position: updatePollPosition,
@@ -299,5 +321,6 @@ export default {
   resetAll,
   isScheduledPollAuthTokenValid,
   activateWeb,
-  returnActivationResult
+  returnActivationResult,
+  checkSocketRoom
 };

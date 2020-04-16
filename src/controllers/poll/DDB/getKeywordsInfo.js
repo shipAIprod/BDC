@@ -13,12 +13,10 @@ const getKeywordsInfo = async (pollId) => {
         ":pollId": pollId
       }
     }).promise();
-    return (keywords && keywords.Items) ? keywords.Items : null;
+    return (keywords || {}).Items || null;
   } catch (error) {
-    console.log('error', error);
     return null;
   }
 };
 
 export default getKeywordsInfo;
-

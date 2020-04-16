@@ -1,48 +1,75 @@
-import getUser from '../../controllers/user/get';
+import sequelize from '../../lib/database.js';
 import getPolls from '../../controllers/poll/getPoll';
-import getKeywordsInfo from "../poll/DDB/getKeywordsInfo";
-import clients from "../../api/event/clients";
+import clients from '../../api/event/clients';
+import * as UserController from '../../api/users/users.controller';
+import { reserveAccount, resetAccountVotes, activatePoll, stopPoll } from './actions';
 
-const groupName = 'ace';
+const resourceType = '/ACEPoll';
 
-const reserveAccount = async (rooms) => {
+const getAccount = async () => {
+  let transaction;
   try {
-    const user = await getUser.byGroup(groupName, rooms);
-    return user.id;
+    const rooms = clients.getRooms('/ACEPoll');
+    transaction = await sequelize.transaction({ autocommit: false });
+    const accountName = await reserveAccount(rooms, transaction);
+    await transaction.commit();
+    return accountName;
+  } catch (error) {
+    if (transaction) await transaction.rollback();
+    throw new Error('Failed to reserve an account');
+  }
+};
+
+const getRoom = (socket) => {
+  try {
+    return clients.getRooms(resourceType, socket.rooms)[0];
   } catch (error) {
     return null;
   }
 };
 
-const getRooms = (rooms) =>
-  Object.keys(rooms).filter(key => !isNaN(parseInt(key))).map(key => parseInt(key));
-
 const subscriptionSetup = (socket) => {
   socket.on('reserveAccount', async () => {
-    const nameSpaceRooms = getRooms(socket.adapter.rooms);
-    const userId = await reserveAccount(nameSpaceRooms);
-    if (userId) {
-      socket.join(userId);
-      clients.broadcast('/ACEPoll', userId, 'roomName', userId);
-    } else {
-      const date = new Date();
-      const timestamp = date.getTime();
+    try {
+      const accountName = await getAccount();
+      socket.join(accountName);
+      await resetAccountVotes(accountName, resourceType);
+      clients.broadcast('/ACEPoll', accountName, 'roomName', accountName);
+    } catch (error) {
       socket.emit('noAccountAvailable');
     }
   });
 
-  socket.on('getPoll', async (message) => {
-    try {
-      const room = getRooms(socket.rooms)[0];
-      const poll = await getPolls.getPollByPollQuestionAndUserId(message, room);
-      if (!poll || !poll.id) return clients.broadcast('/ACEPoll', room, 'polls',  {});
-      const keywordsInfo = await getKeywordsInfo(poll.id);
-      if (!keywordsInfo) return clients.broadcast('/ACEPoll', room, 'polls', {});
-      clients.broadcast('/ACEPoll', room, 'polls',  { pollId: poll.id, pollQuestion: message, options: keywordsInfo});
-    } catch(error) {
-      console.log('error', error);
-    }
-  })
+  socket.on('getPoll', (message) => {
+    const room = getRoom(socket);
+    if (!room) return;
+    UserController.getUserByAccountName(room, async (error, user) => {
+      try {
+        if (error || !user) throw new Error('Count not find the account');
+        const poll = await getPolls.getPollByPollQuestionAndUserId(message, user.id);
+        if (!poll || !poll.id) throw new Error('Could not find the poll');
+        await activatePoll(room, resourceType, poll.id);
+        clients.broadcast(resourceType, room, 'newActive',  { pollId: poll.id });
+      } catch (error) {
+        clients.broadcast(resourceType, room, 'newActive',  {});
+      }
+    });
+  });
+
+  socket.on('stopPoll', (pollId) => {
+    const room = getRoom(socket);
+    if (!room) return;
+    UserController.getUserByAccountName(room, async (error, user) => {
+      try {
+        if (error || !user) throw new Error('Count not find the account');
+        if (isNaN(Number(pollId))) throw new Error('Incorrect pollId');
+        await stopPoll(room, resourceType, pollId);
+        clients.broadcast(resourceType, room, 'stopped',  { pollId });
+      } catch (error) {
+        clients.broadcast(resourceType, room, 'stopped', {});
+      }
+    });
+  });
 };
 
 export default {

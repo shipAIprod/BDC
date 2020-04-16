@@ -52,4 +52,8 @@ router.post('/scheduled/start', update.isScheduledPollAuthTokenValid, update.act
 router.post('/scheduled/stop', update.isScheduledPollAuthTokenValid, update.stop);
 router.get('/scheduled/report/:period', pollReport.isAuthTokenValid, pollReport.getReport);
 
+router.put('/activateS', update.checkSocketRoom, update.start());
+router.put('/stopS', update.checkSocketRoom, update.stop);
+router.put('/resetS', update.checkSocketRoom, update.resetAll);
+
 module.exports = router;

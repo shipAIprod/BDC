@@ -1,10 +1,11 @@
 import AceController from '../../controllers/ace/event';
 
 let server = null;
+let rooms = {};
 const supportedResourceTypes = {
   '/poll': ['newActive', 'change', 'results', 'feedback'],
   '/OATemplate': ['newActive'],
-  '/ACEPoll': ['roomName', 'noAccount', 'polls', 'activate', 'results'],
+  '/ACEPoll': ['roomName', 'noAccount', 'newActive', 'stopped', 'activate', 'results'],
 };
 
 function logger(message) {
@@ -26,6 +27,7 @@ function setup(sServer = null) {
 }
 
 function subscriptionSetup(socket) {
+  rooms = socket.adapter.rooms;
   if (socket.adapter.nsp.name === '/ACEPoll') {
     return AceController.subscriptionSetup(socket);
   }
@@ -88,7 +90,13 @@ function broadcast(resourceType, resourceId, event, message) {
   server.of(resourceType).in(resourceId).emit(event, message);
 }
 
+const getRooms = (resourceType, roomList) => {
+  roomList = roomList || rooms;
+  return Object.keys(roomList).filter(key => key.indexOf(`${resourceType}#`) === -1);
+};
+
 export default {
   setup,
   broadcast,
+  getRooms
 };

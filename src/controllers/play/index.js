@@ -2,6 +2,7 @@ import getPoll from '../poll/getPoll';
 import model from '../model/template';
 import customTemplates from '../../config/templates/custom';
 import User from '../../models/user';
+import getKeywordsInfo from '../poll/DDB/getKeywordsInfo';
 
 /**
   * Supported Routes:
@@ -66,11 +67,11 @@ export function loadPlayView(req, res, next) {
     gamify: req.gamify
   });
 
-  if(req.gamify.enabled) {
+  if (req.gamify.enabled) {
     req.viewModel.gamificationLinks = model.getGamificationLinks(req.accountName);
   }
 
-  switch(req.playState) {
+  switch (req.playState) {
     case 'preview':
       req.viewModel.gamify = false;
       return getTemplatePreviewView(req, res);
@@ -218,22 +219,38 @@ function loadCustomTemplate(req, res) {
   });
 }
 
-function getPollViewModel(poll, templateDescriptor) {
+const addKeywordsToOptions = async (poll) => {
+  const keywordsInfo = await getKeywordsInfo(poll.id);
+  keywordsInfo.length && poll.poll_questions[0].poll_options.map(option => {
+    keywordsInfo.map(item => {
+      if (option.optionText === item.optionText) {
+        option.keyword = item.keyword;
+      }
+    });
+  });
+};
+
+async function getPollViewModel(poll, templateDescriptor) {
   if (!poll.poll_setting) {
     return;
   }
-  if(poll.poll_setting.WEBVotingEnabled &&
-     ['nextPoll', 'static'].indexOf(templateDescriptor.viewType) !== -1) {
+  if (poll.poll_setting.WEBVotingEnabled &&
+    ['nextPoll', 'static'].indexOf(templateDescriptor.viewType) !== -1) {
     // Hack
     poll.isActive = true;
   }
-  if(!poll.poll_setting.WEBShowCorrectOption) {
+  if (!poll.poll_setting.WEBShowCorrectOption) {
     poll.poll_setting.WEBCorrectOptionId = null;
     poll.poll_setting.WEBCorrectAnswerText = null;
   }
-  if(templateDescriptor.viewType === 'dynamic' &&
-     poll.poll_setting.WEBOnPollClosing === 'hide' &&
-     !poll.isActive) {
+
+  if (poll.poll_setting.keywordsEnabled) {
+    poll = poll.get({ plain: true });
+    await addKeywordsToOptions(poll);
+  }
+  if (templateDescriptor.viewType === 'dynamic' &&
+    poll.poll_setting.WEBOnPollClosing === 'hide' &&
+    !poll.isActive) {
     templateDescriptor.templateName = 'awaitNewActivePoll';
   } else {
     templateDescriptor.templateName = poll.poll_setting.WEBTemplateName || 'general';
@@ -259,15 +276,15 @@ function loadPlayTemplate(req, res) {
       if(req.playState !== 'static') {
         req.viewModel.activePollCheckLink = `${pollLinkBase}${req.accountName}/activePollId`;
       }
-      getPoll.getPollByPollId(req.pollId, (err, poll) => {
-        !err && poll && getPollViewModel(poll, req.viewModel);
+      getPoll.getPollByPollId(req.pollId, async (err, poll) => {
+        !err && poll && await getPollViewModel(poll, req.viewModel);
         res.render(req.viewModel.templateName, req.viewModel);
       });
     break;
     case 'dynamic':
       req.viewModel.activePollLink += `${req.accountName}/active`;
-      getPoll.getActivePollByAccount(req.accountName, (err, poll) => {
-        !err && poll && getPollViewModel(poll, req.viewModel);
+      getPoll.getActivePollByAccount(req.accountName, async (err, poll) => {
+        !err && poll && await getPollViewModel(poll, req.viewModel);
         res.render(req.viewModel.templateName, req.viewModel);
       });
     break;

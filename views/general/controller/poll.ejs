@@ -524,6 +524,10 @@ var Poll = (function() {
     return hasSettings() && pollInfo.poll_setting.WEBResultsEnabled;
   }
 
+  function getTotalVotes() {
+    return totalVotes;
+  }
+
   return {
     vote: vote,
     submitFeedback: submitFeedback,
@@ -550,6 +554,7 @@ var Poll = (function() {
     getActiveLink: getDynamicLink,
     getNextLinkButtonText: getNextLinkButtonText,
     getAccountLogo: getAccountLogoURI,
-    registerForUpdates: registerForEvents
+    registerForUpdates: registerForEvents,
+    getTotalVotes: getTotalVotes
   };
 })();

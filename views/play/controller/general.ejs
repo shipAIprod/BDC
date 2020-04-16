@@ -13,6 +13,7 @@ var initAnim = false,
     lastOptionCollectsFeedback = $('body').hasClass('last-option-collect-feedback'),
     hasMultiOption = $('body').hasClass('multi-option'),
     templateReady = false,
+    totalVotes = 0,
     submitVotes = debounce(function(votes, cb) {
       var numVotes = votes.length;
       var cb = cb || function() {};
@@ -171,6 +172,7 @@ function setupReactivity() {
         setupReactivity();
       }, 500);
     }
+    totalVotes = Poll.getTotalVotes();
     updateVotes(data);
     Poll.registerForUpdates({
       'newActive': routeToActivePoll,
@@ -387,6 +389,7 @@ function updateVotes(data) {
   if(reactivityReady) {
     $('body').addClass('vote-received');
   }
+  $('.total-votes .strong').length && $('.total-votes .strong').text(totalVotes);
 }
 
 function initAnimateBars() {
@@ -538,6 +541,9 @@ function putVoteOption(optionData, index, isLastOption) {
     }
     $row.addClass('vote' + index);
     $row.find('> a').addClass('item' + index);
+  } else if (templateId.indexOf('custom-ace') !== -1) {
+    $row.find('.vote-name p').text(optionData.optionText);
+    $row.find('.vote-vote .badge').text(optionData.keyword);
   } else {
     $row.find('> a').text(optionData.optionText);
   }
