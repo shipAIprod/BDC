@@ -7,6 +7,7 @@ const defaultPollData = {
   "scheduled": false,
   "scheduledStart": null,
   "scheduledStop": null,
+  "keywordsEnabled": true,
   "textReply": "Thank you for your vote",
   "sources": {
     "WEB": true
