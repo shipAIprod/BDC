@@ -17,7 +17,7 @@ const getResults = function(pollId, cb) {
   });
 };
 
-const getAsyncResults = async (pollId) =>
+const getResultsAsync = async (pollId) =>
   connection.get({
     TableName: 'analytics-option-source',
     Key: {
@@ -142,7 +142,7 @@ const getVotePercentages = (req, res) => {
 export default {
   getVotePercentages,
   getResults,
-  getAsyncResults,
+  getResultsAsync,
   getPercentList,
   collectAnswers,
   calcVotePercentages

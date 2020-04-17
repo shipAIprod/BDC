@@ -221,7 +221,7 @@ const getActivationLink = (req, res, next) => {
 };
 
 const resetPoll = async (poll, sequenceHolder) => {
-  const data = await VotePercentages.getAsyncResults(poll.id);
+  const data = await VotePercentages.getResultsAsync(poll.id);
   data.reason = 'Results snapshot before poll reset';
   const log = await logger.put({
     message: JSON.stringify(data),
@@ -238,7 +238,7 @@ const resetPoll = async (poll, sequenceHolder) => {
   });
 };
 
-const reset = (req, res) => {
+const reset = (req, res, next) => {
   const { pollId } = req.body;
   if (!pollId) {
     return res.status(400).end();
@@ -248,9 +248,13 @@ const reset = (req, res) => {
       await resetPoll(poll, {});
       res.send({ poll });
     } catch (error) {
-      res.status(400).end();
+      error.status = 400;
+      next(error);
     }
-  }, () => res.status(400).end());
+  }, (error) => {
+    error.status = 400;
+    next(error);
+  });
 };
 
 // TODO: Move this off the API servers
