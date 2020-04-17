@@ -27,6 +27,6 @@ router.get('/users/:groupName', accountService.getAll);
 router.post('/account', accountService.create);
 router.post('/poll', pollService.addUserId, create.prepareData, create.isQuestionMissing, create.createPoll(), pollService.outputSuccess);
 router.get('/poll/list/:userId', pollService.addUserId, pollList, pollListService.responseHandlerForPollList);
-router.post('/keyword', addKeywords);
+router.post('/keyword', addKeyword);
 
 module.exports = router;

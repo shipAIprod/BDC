@@ -184,6 +184,16 @@ const acePolls = [
   },
 ];
 
+const setPlan = (data) =>
+  $.ajax({
+    url: `${basePath}admin/controls`,
+    type: 'POST',
+    data,
+    headers: {
+      'Authorization': 'Bearer ' + token
+    }
+  });
+
 const addAccount = (item, data) =>
   $.ajax({
     url: `${basePath}admin/account`,
@@ -194,19 +204,23 @@ const addAccount = (item, data) =>
     }
   });
 
-const addAceAccount = (item) =>
-  addAccount(item, {
+const addAceAccount = (item) => {
+  const password = `Ace${item + 1}@${Math.random().toString(36).slice(2)}`;
+  console.log('email=', `ace${item + 1}@excitem.tv`, 'password=', password);
+  return addAccount(item, {
     name: `ACE${item + 1}`,
     email: `ace${item + 1}@excitem.tv`,
-    password: `ace${item + 1}@excitem.tvA1w@X`,
+    password,
     groupName: 'Ace'
   });
+};
 
 const createAceAccounts = () =>
   [...Array(50).keys()].reduce((promise, item) => {
     return promise
-      .then((result) => addAceAccount(item).then(result => console.log(result)))
-      .catch(console.error);
+      .then((result) => addAceAccount(item).then((result) =>
+        setPlan({ userId: result.id, newPlan: 12 })
+      )).catch(console.error);
   }, Promise.resolve());
 
 const createPoll = (data) =>
@@ -251,7 +265,6 @@ const insertKeywordsToDDB = (data) => {
     }
   });
 };
-
 
 const getAceUsers = () => getUsersByGroup('Ace');
 

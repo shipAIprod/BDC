@@ -23,7 +23,7 @@ const getAll = async (req, res) => {
   }
 };
 
-const outputSuccess = (req, res) => res.json({ name: req.body.name });
+const outputSuccess = (req, res) => res.json({ name: req.body.name, id: req.body.userId });
 
 const createAccount = [
   userController.create,
