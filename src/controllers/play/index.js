@@ -224,7 +224,7 @@ const addKeywordsToOptions = async (poll) => {
   keywordsInfo.length && poll.poll_questions[0].poll_options.map(option => {
     keywordsInfo.map(item => {
       if (option.optionText === item.optionText) {
-        option.keyword = item.keyword;
+        option.dataValues.keyword = item.keyword;
       }
     });
   });
@@ -245,7 +245,6 @@ async function getPollViewModel(poll, templateDescriptor) {
   }
 
   if (poll.poll_setting.keywordsEnabled) {
-    poll = poll.get({ plain: true });
     await addKeywordsToOptions(poll);
   }
   if (templateDescriptor.viewType === 'dynamic' &&

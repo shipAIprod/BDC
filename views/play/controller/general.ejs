@@ -389,7 +389,7 @@ function updateVotes(data) {
   if(reactivityReady) {
     $('body').addClass('vote-received');
   }
-  $('.total-votes .strong').length && $('.total-votes .strong').text(totalVotes);
+  $('.total-votes-count').length && $('.total-votes-count').text(totalVotes);
 }
 
 function initAnimateBars() {
@@ -543,7 +543,7 @@ function putVoteOption(optionData, index, isLastOption) {
     $row.find('> a').addClass('item' + index);
   } else if (templateId.indexOf('custom-ace') !== -1) {
     $row.find('.vote-name p').text(optionData.optionText);
-    $row.find('.vote-vote .badge').text(optionData.keyword);
+    $row.find('.keyword').text(optionData.keyword);
   } else {
     $row.find('> a').text(optionData.optionText);
   }
