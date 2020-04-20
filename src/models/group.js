@@ -1,7 +1,10 @@
 import Sequelize from 'sequelize';
-import database from '../lib/database.js';
 
-let Group = database.define('group', {
+import Asset from './asset';
+import GroupAsset from './group_asset';
+import database from '../lib/database';
+
+const Group = database.define('group', {
   groupId: {
     type: Sequelize.INTEGER,
     primaryKey: true,
@@ -10,6 +13,12 @@ let Group = database.define('group', {
   name: Sequelize.STRING
 }, {
   timestamps: false
+});
+
+Asset.belongsToMany(Group, {
+  through: GroupAsset,
+  foreignKey: 'assetId',
+  otherKey: 'groupId'
 });
 
 export default Group;

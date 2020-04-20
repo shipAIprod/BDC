@@ -6,7 +6,7 @@ const getBase64QRCode = promisify(QRCode.toDataURL);
 export const getQRCode = async (req, res, next) => {
   try {
     const { eventCode } = req.params;
-    const url = `${process.env.API_ROOT}play/event/${eventCode}`;
+    const url = `${process.env.SERVER_ORIGIN}/${process.env.API_ROOT}play/event/${eventCode}`;
     const qrCode = await getBase64QRCode(url);
     res.send({ data: qrCode });
   } catch (err) {

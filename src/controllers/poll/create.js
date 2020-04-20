@@ -12,14 +12,14 @@ const insertPoll = (userId, data, callback) => {
     isDeleted: false,
     type: data.type
   })
-  .save()
-  .then((data) => {
-    console.log('inserted poll id is ', data.dataValues.id);
-    callback(null, data.dataValues.id);
-  })
-  .catch((err) => {
-    callback(err);
-  });
+    .save()
+    .then((data) => {
+      console.log('inserted poll id is ', data.dataValues.id);
+      callback(null, data.dataValues.id);
+    })
+    .catch((err) => {
+      callback(err);
+    });
 };
 
 const insertPollQuestion = (data, callback) => {
@@ -31,13 +31,13 @@ const insertPollQuestion = (data, callback) => {
     order: 2,
     isDeleted: false,
   })
-  .save()
-  .then((data) => {
-    callback(null, data.dataValues.id);
-  })
-  .catch((err) => {
-    callback(err);
-  });
+    .save()
+    .then((data) => {
+      callback(null, data.dataValues.id);
+    })
+    .catch((err) => {
+      callback(err);
+    });
 };
 
 const insertPollSettings = (data, callback) => {
@@ -84,15 +84,15 @@ const insertPollSettings = (data, callback) => {
     TWText: data.TW && data.TW.TWText,
     TWImage: data.TW && data.TW.TWImage,
     TWPollType: data.TW && data.TW.TWPollType,
-    TWPostId: data.TW && data.TW.TWPostId,
+    TWPostId: data.TW && data.TW.TWPostId
   })
-  .save()
-  .then(() => {
-    callback(null);
-  })
-  .catch((err) => {
-    callback(err);
-  });
+    .save()
+    .then(() => {
+      callback(null);
+    })
+    .catch((err) => {
+      callback(err);
+    });
 };
 
 const collectOptionsDataToInsert = (data) => {
@@ -118,9 +118,9 @@ const collectOptionsDataToInsert = (data) => {
 const bulkInsertOptions = (data, clb) => {
   const options = collectOptionsDataToInsert(data);
   PollOption.bulkCreate(options)
-  .then((data) => {
-    clb(null);
-  }).catch((err) => {
+    .then((data) => {
+      clb(null);
+    }).catch((err) => {
     clb(err);
   });
 };
