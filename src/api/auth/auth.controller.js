@@ -144,7 +144,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
       }
 
       if (email && user.email === email && user.provider !== provider) {
-        errorMessage = 'User with this email exists. Please try to login using username and password.';
+        errorMessage = 'Please sign in using the method you used to initially sign up (one of email, Facebook, or Google).';
         response.url += (!origin || origin === 'web')
           ? `/auth/login?error=${errorMessage}`
           : `${process.env.API_ROOT}api/v1/ppt/authorization?error=${errorMessage}`;
