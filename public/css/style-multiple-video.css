@@ -171,7 +171,9 @@ a:focus, button:focus {
   margin-right: 0;
 }
 
-.btn-continue {
+.btn-continue,
+#continue-video,
+#poll-results {
   display: none;
 }
 

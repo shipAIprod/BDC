@@ -43,8 +43,8 @@
     <section class="main-content">
         <!-- Controls-->
         <div class="controls">
-            <a href="#" class="btn btn-primary btn-showresults btn-results">Show Results</a>
-            <a href="#" class="btn btn-outline btn-continue">Continue</a>
+            <a href="#" class="btn btn-primary btn-showresults btn-results" id="poll-results">Show Results</a>
+            <a href="#" class="btn btn-outline btn-continue" id="continue-video">Continue</a>
         </div>
 
         <!-- Question -->
@@ -110,6 +110,11 @@
 </div>
 
 <%- include('play/common'); %>
+<script>
+    var urls = [];
+</script>
+<script type="text/javascript" src="static/js/postMessage.js"></script>
+<script type="text/javascript" src="static/js/custom/ace.js"></script>
 </body>
 
 </html>
