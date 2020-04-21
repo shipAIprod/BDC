@@ -90,9 +90,20 @@ function broadcast(resourceType, resourceId, event, message) {
   server.of(resourceType).in(resourceId).emit(event, message);
 }
 
-const getRooms = (resourceType, roomList) => {
-  roomList = roomList || rooms;
-  return Object.keys(roomList).filter(key => key.indexOf(`${resourceType}#`) === -1);
+const getRooms = async (resourceType, roomList) => {
+  try {
+    return new Promise((resolve, reject) => {
+      if (roomList) {
+         return resolve(Object.keys(roomList).filter(key => key.indexOf(`${resourceType}#`) === -1));
+      }
+      server.of('/ACEPoll').adapter.allRooms((err, rooms) => {
+        if (err) return reject(err);
+        resolve(rooms);
+      });
+    });
+  } catch(error) {
+    return [];
+  }
 };
 
 export default {

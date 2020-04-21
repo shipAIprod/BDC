@@ -282,10 +282,10 @@ function returnActivationResult(req, res) {
   return res.send(returnData);
 }
 
-const checkSocketRoom = (req, res, next) => {
+const checkSocketRoom = async (req, res, next) => {
   try {
     const { roomName, resourceType } = req.body;
-    const rooms = clients.getRooms(resourceType);
+    const rooms = await clients.getRooms(resourceType);
     if (rooms.indexOf(roomName) === -1) {
       return next(new UnauthorizedError('Socket room is not found'));
     } else {

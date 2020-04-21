@@ -20,9 +20,10 @@ const getAccount = async () => {
   }
 };
 
-const getRoom = (socket) => {
+const getRoom = async (socket) => {
   try {
-    return clients.getRooms(resourceType, socket.rooms)[0];
+    const rooms = await clients.getRooms(resourceType, socket.rooms);
+    return rooms[0];
   } catch (error) {
     return null;
   }
@@ -32,7 +33,7 @@ const subscriptionSetup = (socket) => {
   socket.on('reserveAccount', async () => {
     try {
       const accountName = await getAccount();
-      socket.join(accountName);
+      await socket.join(accountName);
       await resetAccountVotes(accountName, resourceType);
       clients.broadcast('/ACEPoll', accountName, 'roomName', accountName);
     } catch (error) {
@@ -40,8 +41,8 @@ const subscriptionSetup = (socket) => {
     }
   });
 
-  socket.on('getPoll', (message) => {
-    const room = getRoom(socket);
+  socket.on('getPoll', async (message) => {
+    const room = await getRoom(socket);
     if (!room) return;
     UserController.getUserByAccountName(room, async (error, user) => {
       try {
@@ -56,12 +57,12 @@ const subscriptionSetup = (socket) => {
     });
   });
 
-  socket.on('stopPoll', (pollId) => {
-    const room = getRoom(socket);
+  socket.on('stopPoll', async (pollId) => {
+    const room = await getRoom(socket);
     if (!room) return;
     UserController.getUserByAccountName(room, async (error, user) => {
       try {
-        if (error || !user) throw new Error('Count not find the account');
+        if (error || !user) throw new Error('Could not find the account');
         if (isNaN(Number(pollId))) throw new Error('Incorrect pollId');
         await stopPoll(room, resourceType, pollId);
         clients.broadcast(resourceType, room, 'stopped',  { pollId });
