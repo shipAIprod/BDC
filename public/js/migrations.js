@@ -24,7 +24,7 @@ const defaultPollData = {
     "storyLinkText": null,
     "storyLinkImage": null,
     "resultsEnabled": true,
-    "showCorrectOption": false,
+    "showCorrectOption": true,
     "nextLinkButtonTitle": null,
     "nextType": "none",
     "nextPollId": null,
@@ -32,7 +32,7 @@ const defaultPollData = {
     "correctAnswerText": null,
     "correctOptionPoints": null,
     "resultPageText": "Results",
-    "onPollClosing": "tuned",
+    "onPollClosing": "results",
     "callToActionText": "",
     "callToActionSelectedBackground": "none"
   },
