@@ -225,24 +225,7 @@ function preloader() {
   });
 }
 
-function preloaderComplete() {
-  gamification && gamification.getVoterInfo(function(err, voter) {
-    if(err) return;
-    var voterName = voter.name;
-    var voterScore = voter.points;
-    if(voterName) {
-      $('.play-user-name p').html('Welcome, ' + voterName + '. ' + '<strong>' + voterScore + ' </strong>');
-      $('.play-user-name').show();
-    }
-  });
-  if (!Poll.isActive()) {
-    $('body').removeClass('start').addClass('show-results voting-disabled');
-    setupQuestion();
-  } else {
-    $('.results-section .head .question p').hide();
-    $('body').removeClass('show-results voting-disabled').addClass('start');
-  }
-
+function showQuestions() {
   templateReady = true;
 
   setTimeout(function() {
@@ -254,6 +237,40 @@ function preloaderComplete() {
       animateQuestions();
     }
   }, 500);
+}
+
+function preloaderComplete() {
+  gamification && gamification.getVoterInfo(function(err, voter) {
+    if(err) return;
+    var voterName = voter.name;
+    var voterScore = voter.points;
+    if(voterName) {
+      $('.play-user-name p').html('Welcome, ' + voterName + '. ' + '<strong>' + voterScore + ' </strong>');
+      $('.play-user-name').show();
+    }
+  });
+  var withIntro = $('body').hasClass('withintro');
+
+  if (withIntro) {
+    $('.intro').addClass('show');
+
+    $('.btn-closeintro').on('click', function(e) {
+      e.preventDefault();
+      $('.intro').removeClass('show');
+
+      $('body').addClass('start');
+      showQuestions();
+    });
+  } else {
+    if (!Poll.isActive()) {
+      $('body').removeClass('start').addClass('show-results voting-disabled');
+      setupQuestion();
+    } else {
+      $('.results-section .head .question p').hide();
+      $('body').removeClass('show-results voting-disabled').addClass('start');
+    }
+    showQuestions();
+  }
 }
 
 function animateQuestions() {

@@ -34,6 +34,27 @@
     </div>
 </div>
 <!-- End Preloader -->
+
+<!-- Explanation -->
+<section class="intro">
+    <div class="intro-content">
+        <div>
+            <div class="intro-inner">
+                <div class="intro-icon">
+                    <img src="static/img/phone-text.svg" alt="Text code to displayed number">
+                </div>
+                <div class="intro-msg">
+                    <p>Once you see the poll, submit the keyword to the mentioned phone number. The keyword
+                        will be highlighted next to each response option.</p>
+                </div>
+            </div>
+            <div class="text-center intro-cta">
+                <a href="#" class="btn btn-primary btn-closeintro">Continue</a>
+            </div>
+        </div>
+    </div>
+</section>
+
 <!-- Poll -->
 <section class="poll">
     <!-- Bg image -->
@@ -47,9 +68,31 @@
             <a href="#" class="btn btn-outline btn-continue" id="continue-video">Continue</a>
         </div>
 
-        <!-- Question -->
         <div class="question">
             <p class="question-head"></p>
+
+            <!-- Answer explanation desktop -->
+            <div class="vote-explanation">
+                <div class="vote-explanation-more">
+                    This question has an explanation. <a href="#" class="btn-text btn-showexplanation">Read more</a>
+                </div>
+                <div class="vote-explanation-inner">
+                    <p>
+                        Donec at tristique ante. Nullam hendrerit euismod molestie. Fusce consectetur lacinia ipsum eu fermentum. Sed convallis quis lacus ac elementum.
+                        <a href="#" class="btn-text" target="_blank">Read More</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Answer explanation mobile -->
+        <div class="vote-explanation-mobile">
+            <a href="#" class="btn btn-closeexplanation">Close</a>
+            <div class="vote-explanation-inner">
+                <p>Donec at tristique ante. Nullam hendrerit euismod molestie. Fusce consectetur lacinia ipsum eu fermentum. Sed convallis quis lacus ac elementum.
+                    <a href="#" class="btn-text" target="_blank">Read More</a>
+                </p>
+            </div>
         </div>
 
         <!-- Votes -->
@@ -71,15 +114,6 @@
         </div>
     </section>
     <!-- End Main Content -->
-    <!-- Chart Overlay -->
-    <div class="overlay results-section">
-        <div class="body">
-            <div class="results">
-                <ul class="list-unstyled list-resultbars list-resultbars-noimg result-options">
-                </ul>
-            </div>
-        </div>
-    </div>
     <!-- End Chart Overlay -->
 </section>
 
@@ -107,6 +141,8 @@
             </div>
         </a>
     </div>
+    
+    <a href="#" class="btn-text read-more" target="_blank">Read More</a>
 </div>
 
 <%- include('play/common'); %>
