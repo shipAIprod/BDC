@@ -17,20 +17,17 @@ $(document).ready(function($) {
   }
 
   function putStoryLink() {
-    if (Poll.haveStoryLink()) {
-      var storyLink = Poll.getStoryLink();
-      if (!storyLink.text && !storyLink.url) {
-        $('.vote-explanation').hide();
-      } else {
-        storyLink.text && $('.vote-explanation-inner p').html(storyLink.text + ' ');
-        if (storyLink.url) {
-          var $link = $('.templates .read-more').clone();
-          $link.attr('href', storyLink.url);
-          $('.vote-explanation-inner p').append($link);
-        }
-      }
-    } else {
+    var storyLink = Poll.getStoryLink();
+    if (!storyLink.text && !storyLink.url) {
       $('.vote-explanation').hide();
+    } else {
+      console.log('storyLink.text', storyLink.text);
+      storyLink.text && $('.vote-explanation-inner p').html(storyLink.text + ' ');
+      if (storyLink.url) {
+        var $link = $('.templates .read-more').clone();
+        $link.attr('href', storyLink.url);
+        $('.vote-explanation-inner p').append($link);
+      }
     }
   }
 

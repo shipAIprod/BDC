@@ -388,7 +388,7 @@ var Poll = (function() {
   }
 
   function storyLinkProps() {
-    if (!pollInfo.poll_setting.WEBStoryLinkURL.lastIndexOf('http', 0) === 0) {
+    if (pollInfo.poll_setting.WEBStoryLinkURL && !pollInfo.poll_setting.WEBStoryLinkURL.lastIndexOf('http', 0) === 0) {
       pollInfo.poll_setting.WEBStoryLinkURL = 'http://' + pollInfo.poll_setting.WEBStoryLinkURL;
     }
     if (typeof pollInfo.poll_setting.WEBStoryLinkImage !== 'string') {
