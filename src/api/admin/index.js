@@ -7,7 +7,7 @@ import pollService from '../migrate/poll';
 import create from '../poll/create';
 import pollList from '../poll/list';
 import pollListService from '../open/controller';
-import addKeywords from '../../controllers/poll/DDB/addPollKeywords';
+import addKeyword from '../../controllers/poll/DDB/addPollKeyword';
 
 const router = express.Router();
 
