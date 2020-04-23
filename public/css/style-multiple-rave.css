@@ -557,6 +557,33 @@ button:focus {
 }
 
 
+.embed .poll {
+    position: static;
+    overflow: hidden;
+    min-height: 500px;
+}
+.embed .poll .bg {
+    position: fixed;
+}
+.embed .main-content {
+    position: static;
+}
+.embed .content {
+    position: static;
+    transform: none;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 25px 0;
+}
+.embed .footer {
+    position: static;
+}
+.embed .footer .logo {
+    position: static;
+}
+.embed.show-results .main-content {
+    margin-left: -100%;
+}
 
 .list-votesx a {
     display: block;
@@ -1431,10 +1458,10 @@ button:focus {
     font-size: 10px;
     position: relative;
     text-indent: -9999em;
-    border-top: .6em solid rgba(255, 255, 255, .2);
-    border-right: .6em solid rgba(255, 255, 255, .2);
-    border-bottom: .6em solid rgba(255, 255, 255, .2);
-    border-left: .6em solid rgba(255, 255, 255, .65);
+    border-top: .6em solid rgba(255,255,255, .2);
+    border-right: .6em solid rgba(255,255,255, .2);
+    border-bottom: .6em solid rgba(255,255,255, .2);
+    border-left: .6em solid rgba(255,255,255, .65);
     -webkit-transform: translateZ(0);
     -ms-transform: translateZ(0);
     transform: translateZ(0);
@@ -1478,7 +1505,7 @@ button:focus {
     left: 0;
     top: 0;
     right: 0;
-    bottom: 0;
+    height: 100%;
     z-index: 10;
     background-color: #9E77CE;
     display: flex;
@@ -1488,6 +1515,7 @@ button:focus {
     opacity: 0;
     visibility: hidden;
     transform: translateY(-5%) scale(1.25);
+    overflow-y: auto;
 }
 .auth.visible {
     opacity: 1;
@@ -1502,7 +1530,7 @@ button:focus {
 }
 .auth-head {
     text-align: center;
-    padding: 35px;
+    padding: 25px 35px;
     flex: 0 0 auto;
     background-color: #753CBD;
     width: 100%;
@@ -1510,7 +1538,7 @@ button:focus {
 .auth-head h2 {
     font-family: "Poppins", Helvetica Neue, Helvetica, Arial, sans-serif;
     font-weight: 400;
-    font-size: 2.8em;
+    font-size: 24px;
     max-width: 550px;
     margin: 0 auto;
 }
@@ -1535,11 +1563,11 @@ button:focus {
     text-align: left;
 }
 .auth.form .form-control {
-    height: 62px;
+    height: 50px;
     font-size: 20px;
 }
 .auth-body p {
-    font-size: 1.7em;
+    font-size: 15px;
     text-align: center;
 }
 .auth-foot {
@@ -1796,7 +1824,7 @@ button:focus {
 }
 
 .form .form-group > label {
-    font-size: 17px;
+    font-size: 15px;
     display: block;
     font-weight: 400;
 }
