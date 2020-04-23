@@ -6,11 +6,13 @@
       settings = <%- JSON.stringify(gamify) %>,
       dynamicLink = '<%- dynamicLink %>',
       accountName = '<%- accountName %>';
+    var samePageLogin = false;
 
     /*
       @todo: Use SecureRequest instead of $.ajax
     */
-    function initialize() {
+    function initialize(authStep) {
+      samePageLogin = authStep || false;
       setupListeners();
       checkForValidSession();
       getUserVoteLink();
@@ -25,6 +27,7 @@
     }
 
     function checkForValidSession() {
+      $('body').trigger('initAuth');
       var token = GameToken.get();
       var skippedAccounts = BrowserStorage.get('skipped_registration');
       try {
@@ -38,8 +41,8 @@
           return logout();
         }
         // Check token validity
-        getVoterInfo(function() {
-          //
+        getVoterInfo(function(err, data) {
+          !err && $('body').trigger('authComplete');
         });
       }
     }
@@ -84,6 +87,7 @@
             return callback(true);
           }
           BrowserStorage.set('voterName', data.name);
+          $('body').trigger('authComplete');
           callback(null);
         },
         error: function(err) {
@@ -349,7 +353,10 @@
       BrowserStorage.remove('authType');
       BrowserStorage.remove('userId');
       BrowserStorage.remove('voterName');
-      window.location.href = links.login;
+      $('body').trigger('authFailed');
+      if(!samePageLogin) {
+        window.location.href = links.login;
+      }
     }
 
     return {
