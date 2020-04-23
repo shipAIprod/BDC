@@ -41,6 +41,15 @@ const subscriptionSetup = (socket) => {
     }
   });
 
+  socket.on('deregister', async () => {
+    try {
+      const room = await getRoom(socket);
+      await socket.leave(room);
+    } catch (error) {
+      console.log('Failed to leave the room', error);
+    }
+  });
+
   socket.on('getPoll', async (message) => {
     const room = await getRoom(socket);
     if (!room) return;
