@@ -9,7 +9,7 @@ const resourceType = '/ACEPoll';
 const getAccount = async () => {
   let transaction;
   try {
-    const rooms = clients.getRooms('/ACEPoll');
+    const rooms = await clients.getRooms('/ACEPoll');
     transaction = await sequelize.transaction({ autocommit: false });
     const accountName = await reserveAccount(rooms, transaction);
     await transaction.commit();
