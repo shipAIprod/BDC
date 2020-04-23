@@ -5,6 +5,7 @@ var initAnim = false,
     hasOptionDivider = $('.voting-options .option-divider').length > 0,
     showUserVote = $('body').hasClass('user-vote'),
     basicStoryLink = $('body').hasClass('basic-story-link'),
+    hasAuthStep = $('body').hasClass('auth-step'),
     openingAnim = false,
     reactivityReady = false,
     haveSlantedResultBars = $('body').hasClass('slanted-result-bars'),
@@ -30,7 +31,7 @@ var initAnim = false,
 
 $(document).ready(function() {
   View.init();
-  gamification && gamification.init();
+  gamification && gamification.init(hasAuthStep);
   View.checkStoryLinkSupport($('.templates .story-link').length);
   preloader();
 
@@ -218,9 +219,19 @@ function preloader() {
     },
     //-- Starting the showcase when loaded
     OnComplete: function() {
-      $('.preloader').fadeOut(800, preloaderComplete);
+      $('.preloader').fadeOut(800, function() {
+        if(hasAuthStep) {
+          awaitAuthComplete();
+        } else {
+          preloaderComplete();
+        }
+      });
     }
   });
+}
+
+function awaitAuthComplete() {
+  $('body').on('authComplete', preloaderComplete);
 }
 
 function preloaderComplete() {
