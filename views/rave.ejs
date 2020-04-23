@@ -3,8 +3,8 @@
 
 <head>
   <%- include('static/head'); %>
-  <link rel="stylesheet" href="static/css/style-multiple-rave.css">
-  <link rel="stylesheet" href="static/css/style-multiple-rave-custom.css">
+  <link rel="stylesheet" href="static/css/style-multiple-rave.css<%- versionSuffix %>">
+  <link rel="stylesheet" href="static/css/style-multiple-rave-custom.css<%- versionSuffix %>">
 </head>
 
 <body class="multiple auth-step">
@@ -130,7 +130,7 @@
   </div>
   <%- include('play/common'); %>
   <script type="text/javascript" src="static/js/lib/fakerator.min.js"></script>
-  <script type="text/javascript" src="static/js/custom/rave.js"></script>
+  <script type="text/javascript" src="static/js/custom/rave.js<%- versionSuffix %>"></script>
   <script type="text/javascript">
   (function($) {
     var items = new Array(),
