@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="static/css/style-multiple-video.css<%- versionSuffix %>">
 </head>
 
-<body class="user-vote <%- embedClass %>">
+<body class="user-vote no-preloader <%- embedClass %>">
 <!-- Google Tag Manager (noscript) -->
 <% var containerIds = ['GTM-PW4D72M'];
         for (var i in containerIds) { %>
@@ -19,21 +19,6 @@
 <% } %>
 <!-- end for -->
 <!-- End Google Tag Manager (noscript) -->
-<!-- Preloader -->
-<div class="preloader">
-    <div class="circle">
-        <canvas class="line" width="560" height="560"></canvas>
-        <div class="head">
-            <p class="show">POLL</p>
-            <h2></h2>
-            <div class="loadmsg">
-                <p class="percent"><span>0</span>%</p>
-                <p class="loading">LOADING</p>
-            </div>
-        </div>
-    </div>
-</div>
-<!-- End Preloader -->
 
 <!-- Explanation -->
 <section class="intro">

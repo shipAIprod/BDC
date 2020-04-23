@@ -145,12 +145,6 @@ a:focus, button:focus {
   border-bottom-color: transparent;
 }
 
-.btn-continue,
-#continue-video,
-#poll-results {
-  display: none;
-}
-
 .darkoverlay {
   position: fixed;
   top: 0;
@@ -531,6 +525,7 @@ a:focus, button:focus {
   font-size: 1.2em;
   padding: 10px 20px;
   font-weight: 700;
+  z-index: 100;
 }
 .perc .value {
   font-size: 1.4em;

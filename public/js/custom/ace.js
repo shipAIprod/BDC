@@ -9,11 +9,6 @@ $(document).ready(function($) {
       e.preventDefault();
       PostMessage.send({'command': 'continueVideo'}, ORIGIN);
     });
-
-    $('#poll-results').on('click', function(e) {
-      e.preventDefault();
-      PostMessage.send({'command': 'showResults'}, ORIGIN);
-    });
   }
 
   function putStoryLink() {
