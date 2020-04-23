@@ -40,6 +40,7 @@ $('body').on('initAuth', function() {
 
 $('body').on('authFailed', function() {
   $('.auth').addClass('visible');
+  hideLoader();
 });
 
 $('body').on('authComplete', function() {
