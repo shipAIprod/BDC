@@ -406,6 +406,7 @@ function updateVotes(data) {
   if(reactivityReady) {
     $('body').addClass('vote-received');
   }
+  totalVotes = Poll.getTotalVotes();
   $('.total-votes-count').length && $('.total-votes-count').text(totalVotes);
 }
 
