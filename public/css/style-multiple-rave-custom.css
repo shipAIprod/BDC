@@ -23,3 +23,24 @@
   padding: 10px;
   background: rgba(255, 255, 255, 0.5);
 }
+
+.embed .auth-head {
+  padding: 15px;
+}
+
+.embed .auth-content {
+  margin: 10px;
+  padding: 25px 15px;
+}
+
+.embed .auth.form .form-control {
+  font-size: 15px;
+}
+
+.embed .auth-body .form-group {
+  margin-top: 15px;
+}
+
+.embed .auth-head h2 p {
+  display: none;
+}
