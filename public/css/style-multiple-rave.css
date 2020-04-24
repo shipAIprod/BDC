@@ -2560,3 +2560,21 @@ button:focus {
 
 
 }
+
+.header p {
+    font-size: 1em;
+}
+
+.auth-foot .btn {
+    font-size: 1.1em;
+    padding: 15px;
+}
+
+.auth-body p {
+    font-size: 14px;
+}
+
+.list-votes a {
+    padding: 7px 15px;
+    font-size: 1em;
+}
