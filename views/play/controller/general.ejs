@@ -31,6 +31,7 @@ var initAnim = false,
 
 $(document).ready(function() {
   View.init();
+  hasAuthStep && awaitAuthComplete();
   gamification && gamification.init(hasAuthStep);
   View.checkStoryLinkSupport($('.templates .story-link').length);
   preloader();
@@ -220,11 +221,7 @@ function preloader() {
     //-- Starting the showcase when loaded
     OnComplete: function() {
       $('.preloader').fadeOut(800, function() {
-        if(hasAuthStep) {
-          awaitAuthComplete();
-        } else {
-          preloaderComplete();
-        }
+        !hasAuthStep && preloaderComplete();
       });
     }
   });
