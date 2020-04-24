@@ -6,6 +6,7 @@ var initAnim = false,
     showUserVote = $('body').hasClass('user-vote'),
     basicStoryLink = $('body').hasClass('basic-story-link'),
     hasAuthStep = $('body').hasClass('auth-step'),
+    isEmbedded = $('body').hasClass('embed'),
     openingAnim = false,
     reactivityReady = false,
     haveSlantedResultBars = $('body').hasClass('slanted-result-bars'),
@@ -703,5 +704,5 @@ function refreshView(results) {
 
 function routeToActivePoll() {
   console.log('routeToActivePoll');
-  window.location.href = Poll.getActiveLink();
+  window.location.href = Poll.getActiveLink() + ( isEmbedded ? '?e=1' : '' );
 }

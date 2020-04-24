@@ -560,6 +560,7 @@ button:focus {
 .embed .poll {
     position: static;
     overflow: hidden;
+    height: auto;
     min-height: 500px;
 }
 .embed .poll .bg {
@@ -567,6 +568,7 @@ button:focus {
 }
 .embed .main-content {
     position: static;
+    min-height: 500px;
 }
 .embed .content {
     position: static;
