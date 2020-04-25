@@ -1,7 +1,7 @@
 $(document).ready(function($) {
   var ORIGIN = 'https://ourclimateourfuture.org';
   var voteCount = 0;
-  var timestamp = Math.round(new Date().getTime() / 1000);
+  var timestamp;
   var interval;
 
   function attachEvents() {
@@ -34,20 +34,29 @@ $(document).ready(function($) {
   }
 
   /**
-   * Automatically stop the poll if there is an inactivity at least 30 minutes
+   * Automatically stop the poll if there is an inactivity at least 30 seconds
    */
   function checkVotes() {
     if (voteCount !== totalVotes) {
       voteCount = totalVotes;
       timestamp = Math.round(new Date().getTime() / 1000);
-    } else if (Math.round(new Date().getTime() / 1000) - timestamp === 30) {
+    } else if (timestamp && Math.round(new Date().getTime() / 1000) - timestamp === 30) {
       PostMessage.send({'command': 'continueVideo'}, ORIGIN);
       clearInterval(interval);
     }
   }
 
   function checkInactivity() {
-    interval = setInterval(checkVotes, 1000);
+    var withIntro = $('body').hasClass('withintro');
+    if (withIntro) {
+      $('.btn-closeintro').on('click', function(e) {
+        timestamp = Math.round(new Date().getTime() / 1000);
+        interval = setInterval(checkVotes, 1000);
+      });
+    } else {
+      timestamp = Math.round(new Date().getTime() / 1000);
+      interval = setInterval(checkVotes, 1000);
+    }
   }
 
   function listenForPostMessages() {
