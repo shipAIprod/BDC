@@ -59,11 +59,14 @@ export function checkInputParams(req, res, next) {
 
 export function loadPlayView(req, res, next) {
   req.viewModel = model.get();
+  const { e, intro } = req.query;
+  const introString = typeof intro !== 'undefined' ? '?intro=1' : '';
   Object.assign(req.viewModel, {
     viewType: req.playState,
-    embedClass: typeof req.query.e !== 'undefined' ? 'embed embedmode' : '',
+    embedClass: typeof e !== 'undefined' ? 'embed embedmode' : '',
+    introClass: typeof intro !== 'undefined' ? 'withintro' : '',
     accountName: req.accountName,
-    dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}`,
+    dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}${introString}`,
     gamify: req.gamify
   });
 

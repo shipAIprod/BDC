@@ -522,14 +522,14 @@ a:focus, button:focus {
   width: 0%;
 }
 .perc {
-  font-size: 1.2em;
+  font-size: 1.4em;
   padding: 10px 20px;
   font-weight: 700;
   z-index: 100;
 }
-.perc .value {
-  font-size: 1.4em;
-}
+/*.perc .value {*/
+/*  font-size: 1.4em;*/
+/*}*/
 
 
 /* Introscreen */
