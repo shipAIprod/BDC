@@ -88,9 +88,9 @@ const acePolls = [
   {
     "question": "By studying ice cores, scientists have shown that when carbon dioxide levels in the atmosphere are higher…",
     "options": [{
-      "text": "Earth’s average temperature is higher"
+      "text": "Earth\'s average temperature is higher"
     }, {
-      "text": "Earth’s average temperature is lower"
+      "text": "Earth\'s average temperature is lower"
     }, {
       "text": "Average rain and snowfall rates are higher"
     }, {
@@ -98,11 +98,11 @@ const acePolls = [
     }],
     "WEB": {
       "storyLinkText": "In the past, higher CO2 levels are correlated with higher temperature levels.",
-      "correctOptionId": "Earth’s average temperature is higher"
+      "correctOptionId": "Earth\'s average temperature is higher"
     }
   },
   {
-    "question": "How much do you agree with this statement? “It’s unfair that those who are the least responsible for all the CO2 pollution are often the ones who suffer the most from climate change.",
+    "question": "How much do you agree with this statement? \"It's unfair that those who are the least responsible for all the CO2 pollution are often the ones who suffer the most from climate change.\"",
     "options": [{
       "text": "Strongly disagree"
     }, {
@@ -162,7 +162,7 @@ const acePolls = [
     }]
   },
   {
-    "question": "What’s your DOT?",
+    "question": "What\'s your DOT?",
     "options": [{
       "text": "#LessMeat"
     }, {
