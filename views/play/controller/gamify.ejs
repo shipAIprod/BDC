@@ -107,7 +107,6 @@
     function signIn(data, cb) {
       var response;
       var error;
-      showLoader();
       $.ajax({
         url: links.voterSignIn,
         type: 'POST',
@@ -128,7 +127,6 @@
     }
 
     function signUp(data, cb) {
-      showLoader();
       var response;
       var error;
       $.ajax({
