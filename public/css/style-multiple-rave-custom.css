@@ -56,3 +56,7 @@
 .auth-body p {
   font-size: 14px;
 }
+
+.intl-tel-input {
+  display: block;
+}
