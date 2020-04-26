@@ -95,6 +95,8 @@ const rave = (function() {
                 } else {
                   showErrorMessage(data.errorMessage);
                 }
+              } else {
+                gamification.saveUserInfo(data, 'email', function() {});
               }
             });
           } else {
