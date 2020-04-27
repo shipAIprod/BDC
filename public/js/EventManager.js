@@ -46,7 +46,7 @@ EventManager.prototype._watchConnection = function() {
   });
 
   this.client.on('error', function(error) {
-    console.log('Client error', error);
+    console.log('Client error', JSON.stringify(error));
     if(error.type && error.type === 'TransportError' && self.errorCallback) {
       self.errorCallback(error);
     }
