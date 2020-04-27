@@ -32,7 +32,7 @@ var initAnim = false,
 
 $(document).ready(function() {
   View.init();
-  hasAuthStep && awaitAuthComplete();
+  hasAuthStep && awaitAuth();
   gamification && gamification.init(hasAuthStep);
   View.checkStoryLinkSupport($('.templates .story-link').length);
   preloader();
@@ -228,7 +228,7 @@ function preloader() {
   });
 }
 
-function awaitAuthComplete() {
+function awaitAuth() {
   $('body').on('authComplete', preloaderComplete);
 }
 
