@@ -46,6 +46,9 @@ var Poll = (function() {
       getResults(function(err, data) {
         notifyOnResultsCallbacks();
       }, true);
+      getActivePollData(function(err) {
+        !err && isNewPoll && window.location.reload(true);
+      });
     });
   }
   if(hasSettings()) {
@@ -246,6 +249,7 @@ var Poll = (function() {
 
   // TODO: Deprecated
   function getActivePollData(cb) {
+    cb = cb || function() {};
     if(!activePollLink) return cb(true);
     var token = SessionToken.get();
     var headers = {};
