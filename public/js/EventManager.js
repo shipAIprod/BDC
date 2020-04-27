@@ -31,6 +31,10 @@ EventManager.prototype._watchConnection = function() {
     }
   });
 
+  this.client.on('connect_error', function(error) {
+    console.log('connect_error', error)
+  }
+
   this.client.on('disconnect', function() {
     console.log('Client disconnected');
     self.ready = false;
