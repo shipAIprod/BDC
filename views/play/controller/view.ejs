@@ -32,12 +32,14 @@ var View = (function() {
     if (noActivePoll) return;
     noActivePoll = true;
     showNoActiveScreen();
+    $('body').addClass('noActive');
   }
 
   function hideNoActivePoll() {
     if (!noActivePoll) return;
     noActivePoll = false;
     hideNoActiveScreen();
+    $('body').removeClass('noActive');
   }
 
   function showNoActiveScreen() {

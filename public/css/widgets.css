@@ -1,3 +1,7 @@
+body.noActive {
+  overflow: hidden;
+}
+
 .noActivePoll {
   position: absolute;
   width: 100%;
