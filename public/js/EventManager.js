@@ -32,7 +32,7 @@ EventManager.prototype._watchConnection = function() {
   });
 
   this.client.on('connect_error', function(error) {
-    console.log('connect_error', error)
+    console.log('Client connect error', error)
   });
 
   this.client.on('disconnect', function() {
@@ -41,7 +41,12 @@ EventManager.prototype._watchConnection = function() {
     self.registered = false;
   });
 
+  this.client.on('reconnect_error', function(error) {
+    console.log('Client reconnect error', error)
+  });
+
   this.client.on('error', function(error) {
+    console.log('Client error', error);
     if(error.type && error.type === 'TransportError' && self.errorCallback) {
       self.errorCallback(error);
     }
