@@ -14,7 +14,6 @@
     */
     function initialize(authStep) {
       samePageLogin = authStep || false;
-      console.log('test1');
       setupListeners();
       checkForValidSession();
       getUserVoteLink();
@@ -40,17 +39,18 @@
 
       if (skippedAccounts.indexOf(accountName) === -1) {
         if (!token) {
-          console.log('test2');
           return logout();
         }
         // Check token validity
         getVoterInfo(function(err, data) {
           if(!err) {
-            console.log('test3');
             $('body').trigger('authComplete');
             authState = 'success';
           }
         });
+      } else {
+        $('body').trigger('authAborted');
+        authState = 'aborted';
       }
     }
 
@@ -94,7 +94,6 @@
             return callback(true);
           }
           BrowserStorage.set('voterName', data.name);
-          console.log('test4');
           $('body').trigger('authComplete');
           authState = 'success';
           callback(null);
@@ -364,7 +363,6 @@
       BrowserStorage.remove('authType');
       BrowserStorage.remove('userId');
       BrowserStorage.remove('voterName');
-      console.log('test5');
       $('body').trigger('authFailed');
       authState = 'failed';
       if(!samePageLogin) {
