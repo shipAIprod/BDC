@@ -56,10 +56,9 @@ const rave = (function() {
   };
 
   const setupListeners = function() {
+    onAuthStateChange();
     const authState = gamification.getAuthState();
-    if(!authState) {
-      onAuthStateChange();
-    } else if(authState === 'success') {
+    if(authState === 'success') {
       hideLoader();
     } else if(['failed', 'aborted'].indexOf(authState) !== -1) {
       $('.auth').addClass('visible');
