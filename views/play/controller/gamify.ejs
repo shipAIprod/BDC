@@ -7,6 +7,7 @@
       dynamicLink = '<%- dynamicLink %>',
       accountName = '<%- accountName %>';
     var samePageLogin = false;
+    var authState = null;
 
     /*
       @todo: Use SecureRequest instead of $.ajax
@@ -42,7 +43,10 @@
         }
         // Check token validity
         getVoterInfo(function(err, data) {
-          !err && $('body').trigger('authComplete');
+          if(!err) {
+            $('body').trigger('authComplete');
+            authState = 'success';
+          }
         });
       }
     }
@@ -88,6 +92,7 @@
           }
           BrowserStorage.set('voterName', data.name);
           $('body').trigger('authComplete');
+          authState = 'success';
           callback(null);
         },
         error: function(err) {
@@ -346,12 +351,17 @@
       return links[name] || null;
     }
 
+    function getAuthState() {
+      return authState;
+    }
+
     function logout() {
       BrowserStorage.remove('authorization_token');
       BrowserStorage.remove('authType');
       BrowserStorage.remove('userId');
       BrowserStorage.remove('voterName');
       $('body').trigger('authFailed');
+      authState = 'failed';
       if(!samePageLogin) {
         window.location.href = links.login;
       }
@@ -359,6 +369,7 @@
 
     return {
       init: initialize,
+      getAuthState: getAuthState,
       signIn: signIn,
       signUp: signUp,
       resetPassword: resetPassword,
