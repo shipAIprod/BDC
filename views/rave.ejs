@@ -3,7 +3,6 @@
 
 <head>
   <%- include('static/head'); %>
-  <link rel="stylesheet" href="static/css/intlTelInput.css">
   <link rel="stylesheet" href="static/css/style-multiple-rave.css<%- versionSuffix %>">
   <link rel="stylesheet" href="static/css/style-multiple-rave-custom.css<%- versionSuffix %>">
 </head>
@@ -42,9 +41,7 @@
         <p class="error-message email-auth-error-message"></p>
         <div class="form-group">
           <input class="form-control email" type="email" placeholder="Email">
-        </div>
-        <div class="form-group">
-          <input class="form-control phoneNumber" type="tel" placeholder="Phone Number">
+          <input class="form-control password" type="hidden" value="rAVe">
         </div>
       </div>
       <div class="auth-foot">
@@ -132,7 +129,6 @@
     <div class="loader"></div>
   </div>
   <%- include('play/common'); %>
-  <script src="static/js/intlTelInput.min.js"></script>
   <script type="text/javascript" src="static/js/lib/fakerator.min.js"></script>
   <script type="text/javascript" src="static/js/custom/rave.js<%- versionSuffix %>"></script>
   <script type="text/javascript">

@@ -21,25 +21,12 @@ const rave = (function() {
     $('.email-auth-error-message').hide();
   };
 
-  const formatPhoneNumber = function() {
-    if (typeof intlTelInputUtils !== 'undefined') {
-      var currentText = $('.phoneNumber').intlTelInput("getNumber", intlTelInputUtils.numberFormat.E164);
-      if (typeof currentText === 'string') {
-        $('.phoneNumber').intlTelInput('setNumber', currentText);
-      }
-    }
-  }
-
   const validateFormFields = function(data) {
     var errorMessage = '';
     if (!data.email) {
       errorMessage = 'Please provide an email';
     } else if (!Array.isArray(data.email.match(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i))) {
       errorMessage = 'The entered email is invalid';
-    } else if (!data.phoneNumber) {
-      errorMessage = 'Please provide a phone number';
-    } else if(!$('.phoneNumber').intlTelInput('isValidNumber')) {
-      errorMessage = 'The entered phone number is invalid';
     } else {
       hideErrorMessage();
     }
@@ -52,8 +39,6 @@ const rave = (function() {
     $('body').on('initAuth', function() {
       showLoader();
     });
-
-    $('.phoneNumber').on("keyup change", formatPhoneNumber);
 
     $('body').on('authFailed', function() {
       $('.auth').addClass('visible');
@@ -71,9 +56,8 @@ const rave = (function() {
       }
       var params = {
         email: $('.form-group .email').val(),
-        password: $('.phoneNumber').intlTelInput('getNumber'),
+        password: $('.password').val(),
         birthday: fakerator.date.between(new Date('Jan 1 1940'), new Date('Jan 1 1980')),
-        phoneNumber: +$('.phoneNumber').intlTelInput('getNumber'),
         name: fakerator.names.name()
       };
 
@@ -91,7 +75,7 @@ const rave = (function() {
                 showErrorMessage('We were unable to retrieve your information, please try again.');
               } else if(data && data.errorMessage) {
                 if(data.errorMessage.indexOf('Incorrect') !== -1) {
-                  showErrorMessage('Your email or phone number does not match our records, please try again');
+                  showErrorMessage('Your email does not match our records, please try again');
                 } else {
                   showErrorMessage(data.errorMessage);
                 }
@@ -111,12 +95,6 @@ const rave = (function() {
 
   const init = function() {
     setupListeners();
-    $('.phoneNumber').intlTelInput({
-      preferredCountries: ['us', 'ca'],
-      nationalMode: true,
-      initialCountry: 'us',
-      utilsScript: 'https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/12.1.0/js/utils.js'
-    });
   };
 
   init();})();
