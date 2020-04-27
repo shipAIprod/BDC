@@ -31,22 +31,13 @@ EventManager.prototype._watchConnection = function() {
     }
   });
 
-  this.client.on('connect_error', function(error) {
-    console.log('Client connect error', error)
-  });
-
   this.client.on('disconnect', function() {
     console.log('Client disconnected');
     self.ready = false;
     self.registered = false;
   });
 
-  this.client.on('reconnect_error', function(error) {
-    console.log('Client reconnect error', error)
-  });
-
   this.client.on('error', function(error) {
-    console.log('Client error', JSON.stringify(error));
     if(error.type && error.type === 'TransportError' && self.errorCallback) {
       self.errorCallback(error);
     }
