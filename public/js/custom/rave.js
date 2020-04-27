@@ -1,13 +1,26 @@
+const showLoader = function() {
+  $(".loader-wrapper").fadeIn(250);
+};
+
+const hideLoader = function() {
+  $(".loader-wrapper").fadeOut(250);
+};
+
+$('body').on('initAuth', function() {
+  showLoader();
+});
+
+$('body').on('authFailed', function() {
+  $('.auth').addClass('visible');
+  hideLoader();
+});
+
+$('body').on('authComplete', function(e) {
+  hideLoader();
+});
+
 const rave = (function() {
   var fakerator = null;
-
-  const showLoader = function() {
-    $(".loader-wrapper").fadeIn(250);
-  };
-
-  const hideLoader = function() {
-    $(".loader-wrapper").fadeOut(250);
-  };
 
   const showErrorMessage = function(message) {
     if (!message.length) return;
@@ -36,19 +49,6 @@ const rave = (function() {
   };
 
   const setupListeners = function() {
-    $('body').on('initAuth', function() {
-      showLoader();
-    });
-
-    $('body').on('authFailed', function() {
-      $('.auth').addClass('visible');
-      hideLoader();
-    });
-
-    $('body').on('authComplete', function(e, verified) {
-      hideLoader();
-    });
-
     $('.btn-enter').on('click', function(e) {
       e.preventDefault();
       if (!fakerator) {
@@ -97,4 +97,5 @@ const rave = (function() {
     setupListeners();
   };
 
-  init();})();
+  init();
+})();
