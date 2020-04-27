@@ -45,6 +45,11 @@ const rave = (function() {
       hideLoader();
     });
 
+    $('body').on('authAborted', function() {
+      $('.auth').addClass('visible');
+      hideLoader();
+    });
+
     $('body').on('authComplete', function(e) {
       hideLoader();
     });
@@ -56,7 +61,7 @@ const rave = (function() {
       onAuthStateChange();
     } else if(authState === 'success') {
       hideLoader();
-    } else if(authState === 'failed') {
+    } else if(['failed', 'aborted'].indexOf(authState) !== -1) {
       $('.auth').addClass('visible');
       hideLoader();
     }
