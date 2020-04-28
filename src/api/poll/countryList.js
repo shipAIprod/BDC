@@ -1,5 +1,5 @@
 import countriesList from 'countries-list';
-import { forOwn } from 'lodash';
+import { forOwn, sortBy } from 'lodash';
 
 import { sendEmail } from '../email/email.controller';
 
@@ -11,7 +11,7 @@ forOwn(countriesList.countries, ({ name }, code) => {
 
 export const getCountryByCode = (code) => countriesList.countries[code];
 
-export const getCountriesList = () => countries;
+export const getCountriesList = () => sortBy(countries, ['name']);
 
 export const sendRequestMessage = (userEmail, country) => new Promise((resolve) => {
   sendEmail({
