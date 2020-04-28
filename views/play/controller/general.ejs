@@ -482,7 +482,7 @@ function init() {
 function setupQuestion() {
   var question = Poll.getFirstQuestion();
   if (question.length) {
-    $('.question p, .question-text').text(question).show();
+    $('.question p, .question-text').html(question).show();
 
     if (question.length > 65) {
       $('.question p, .question-text').addClass('small');

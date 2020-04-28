@@ -37,10 +37,11 @@ $(document).ready(function($) {
    * Automatically stop the poll if there is an inactivity at least 30 seconds
    */
   function checkVotes() {
-    if (voteCount !== totalVotes) {
-      voteCount = totalVotes;
-      timestamp = Math.round(new Date().getTime() / 1000);
-    } else if (timestamp && Math.round(new Date().getTime() / 1000) - timestamp === 30) {
+    if (totalVotes !== 0) {
+      clearInterval(interval);
+    } else if (timestamp && Math.round(new Date().getTime() / 1000) - timestamp === 60) {
+      switchToResults();
+    } else if (timestamp && Math.round(new Date().getTime() / 1000) - timestamp === 90) {
       PostMessage.send({'command': 'continueVideo'}, ORIGIN);
       clearInterval(interval);
     }
