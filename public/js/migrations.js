@@ -97,12 +97,12 @@ const acePolls = [
       "text": "Average rain and snowfall rates are lower"
     }],
     "WEB": {
-      "storyLinkText": "In the past, higher CO2 levels are correlated with higher temperature levels.",
+      "storyLinkText": "In the past, higher CO<sub>2</sub> levels are correlated with higher temperature levels.",
       "correctOptionId": "Earth\'s average temperature is higher"
     }
   },
   {
-    "question": "How much do you agree with this statement? \"It's unfair that those who are the least responsible for all the CO2 pollution are often the ones who suffer the most from climate change.\"",
+    "question": "How much do you agree with this statement? \"It's unfair that those who are the least responsible for all the CO<sub>2</sub> pollution are often the ones who suffer the most from climate change.\"",
     "options": [{
       "text": "Strongly disagree"
     }, {
@@ -133,7 +133,7 @@ const acePolls = [
     }
   },
   {
-    "question": "Which of these types of electricity production is most effective at reducing CO2 emissions?",
+    "question": "Which of these types of electricity production is most effective at reducing CO<sub>2</sub> emissions?",
     "options": [{
       "text": "Solar farms"
     }, {
@@ -145,7 +145,7 @@ const acePolls = [
     }],
     "WEB": {
       "storyLinkURL": "https://www.cnn.com/interactive/2019/04/specials/climate-change-solutions-quiz/index.html",
-      "storyLinkText": "According to Project Drawdown, a ranking of the top 100 solutions to climate change, building wind turbines on land is one of the best ways to reduce our CO2 emissions – they can be built quickly and sit on land used for farming or grazing. Next on the list is solar farms, followed by nuclear and lastly, wave-generated power",
+      "storyLinkText": "According to Project Drawdown, a ranking of the top 100 solutions to climate change, building wind turbines on land is one of the best ways to reduce CO<sub>2</sub> emissions. #2 is solar farms, # 3 is nuclear, #4 is wave-generated power.",
       "correctOptionId": "Wind turbines on land"
     }
   },
@@ -308,7 +308,7 @@ const insertKeywords = async (start, end) => {
   const promises = [];
   let userPolls = [];
   try {
-    const users = await getAceUsers('Ace');
+    const users = await getAceUsers();
     users.map(async (user, i) => {
       if (i >= start && i <= end) {
         userPolls = await getUserPolls(user.id);
