@@ -258,6 +258,7 @@ async function getPollViewModel(poll, templateDescriptor) {
     templateDescriptor.templateName = poll.poll_setting.WEBTemplateName || 'general';
   }
   templateDescriptor.initPollId = poll && poll.id;
+  templateDescriptor.pollLink = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${poll.id}`;
   templateDescriptor.pollInfo = JSON.stringify(poll);
 }
 

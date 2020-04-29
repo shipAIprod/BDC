@@ -136,6 +136,10 @@ a:focus, button:focus {
   font-size: 1em;
 }
 
+#continue-video {
+  display: none;
+}
+
 .btn-text {
   color: var(--primary);
   border-bottom: 1px solid var(--primary);
