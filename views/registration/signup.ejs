@@ -104,8 +104,17 @@
               </div>
               <div class="form-group form-group--passcontrol" title="8 characters minimum">
                 <input class="form-control form-password form-lined" type="password" name="password" value="" placeholder="Password" id="Akqtp" tabindex="3">
-                <p class="form__error">This field is required</p>
-                <a class="btn-showhidepassword pointer">Show</a>
+                <div class="show-hide-password-block">
+                  <span id="valid-password" class="form__success">Strong password</span>
+                  <span><a class="btn-showhidepassword show-hide-psw pointer">Show</a></span>
+                </div>
+                <div class="requirement-block">
+                  <p id="password-capital-letter-check" class="form__error">&#8226; At least one capital letter</p>
+                  <p id="password-small-letter-check" class="form__error">&#8226; At least one small letter</p>
+                  <p id="password-number-check" class="form__error">&#8226; At least one number</p>
+                  <p id="password-specific-character-check" class="form__error">&#8226; At least one specific symbol (!@#$%^&*)</p>
+                  <p id="password-length-check" class="form__error">&#8226; At least 8 characters</p>
+                </div>
               </div>
               <div class="form-group form-group--tight">
                 <input type="submit" value="Create account" class="btn btn-green btn-block" tabindex="4"/>

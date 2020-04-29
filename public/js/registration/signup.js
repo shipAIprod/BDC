@@ -6,6 +6,8 @@ var env = 'web';
 var reRouting = false;
 
 function initSignUpPage(officeReady) {
+  $('#valid-password').css('visibility', 'hidden');
+
   selectedPlanId = getQueryParam('planId');
   if(officeReady) {
     env = 'ppt';
@@ -73,10 +75,83 @@ function initSignUpPage(officeReady) {
     var element = $(target).closest('.form-group');
 
     if (!isStrongPassword(target.value)) {
+      $('#valid-password').css('visibility', 'hidden');
+      $('.requirement-block').removeClass('hidden-block');
       addErrorMessage(element, 'Weak password. Please, edit to sign up.');
     } else {
+      $('#valid-password').css('visibility', 'visible');
+      $('.requirement-block').addClass('hidden-block');
       deleteErrorMessage(element);
     }
+
+    validatePassword(target.value);
+  });
+}
+
+function hasCapitalLetter(password) {
+  return /.*[A-Z].*/.test(password);
+}
+
+function hasSmallLetter(password) {
+  return /.*[a-z].*/.test(password);
+}
+
+function hasNumber(password) {
+  return /.*\d.*/.test(password);
+}
+
+function hasSpecialCharacter(password) {
+  return /.*[!@#$%^&*].*/.test(password);
+}
+
+function isCorrectLength(password) {
+  return password.length >= 8;
+}
+
+function processPasswordValidation(selector, isValid) {
+  var element = $(selector);
+  var errorSymbol = '\u2718';
+  var successSymbol = '\u2714';
+  var text = element.text().replace(' ' + successSymbol, '').replace(' ' + errorSymbol, '');
+
+  if (isValid) {
+    element.removeClass('form__error');
+    element.addClass('form__success');
+    element.text(text + ' ' + successSymbol);
+  } else {
+    element.removeClass('form__success');
+    element.addClass('form__error');
+    element.text(text + ' ' + errorSymbol);
+  }
+}
+
+var passwordValidator = [
+  {
+    selector: '#password-capital-letter-check',
+    isValid: hasCapitalLetter,
+  },
+  {
+    selector: '#password-small-letter-check',
+    isValid: hasSmallLetter
+  },
+  {
+    selector: '#password-number-check',
+    isValid: hasNumber
+  },
+  {
+    selector: '#password-specific-character-check',
+    isValid: hasSpecialCharacter
+  },
+  {
+    selector: '#password-length-check',
+    isValid: isCorrectLength
+  }
+];
+
+function validatePassword(password) {
+  passwordValidator.forEach(function (el) {
+    var isValid = el.isValid(password);
+    processPasswordValidation(el.selector, isValid);
   });
 }
 
@@ -203,12 +278,10 @@ function checkValidity() {
 
 function addErrorMessage($formGroup, message) {
   $formGroup.addClass('has-error');
-  $formGroup.find('.form__error').text(message);
 }
 
 function deleteErrorMessage($formGroup) {
   $formGroup.removeClass('has-error');
-  $formGroup.find('.form__error').text('');
 }
 
 // check if the input fields are prefield
