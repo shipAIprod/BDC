@@ -14,6 +14,7 @@ var initAnim = false,
     hasMultiOption = $('body').hasClass('multi-option'),
     templateReady = false,
     totalVotes = 0,
+    currentVotes = {},
     submitVotes = debounce(function(votes, cb) {
       var numVotes = votes.length;
       var cb = cb || function() {};
@@ -388,6 +389,7 @@ function onMetlifeVote(data) {
 }
 
 function updateVotes(data) {
+  currentVotes = data;
   var bars = $('.result-options .result-item');
   for (var key in data) {
     var optionId = key.match(/\d+/)[0];

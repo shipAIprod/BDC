@@ -1,13 +1,36 @@
 $(document).ready(function($) {
   var ORIGIN = 'https://ourclimateourfuture.org';
-  var voteCount = 0;
   var timestamp;
   var interval;
+
+  function collectData() {
+    var pollInfo = Poll.getPollInfo();
+    var data = [
+      ['Date: ' + new Date(pollInfo.stopDate), '', 'Results (in #s)', 'Results (%)']
+    ];
+    var options = pollInfo.poll_questions[0].poll_options;
+    var votePercent = 0;
+    var voteCount = 0;
+    var question = pollInfo.poll_questions[0].question.replace('<sub>', '').replace('</sub>', '');
+    data.push(['Poll', question, '', '']);
+    if (typeof currentVotes === 'undefined') return data;
+    for (var i = 0; i < options.length; ++i) {
+      votePercent = currentVotes['id' + options[i].id];
+      if (votePercent !== 0) {
+        voteCount = Math.round(totalVotes * votePercent / 100);
+      } else {
+        voteCount = 0;
+      }
+      data.push(['Option ' + (i + 1), options[i].optionText, voteCount, currentVotes['id' + options[i].id]]);
+    }
+    data.push(['Total', '---', totalVotes, '100%']);
+    return data;
+  }
 
   function attachEvents() {
     $('#continue-video').on('click', function(e) {
       e.preventDefault();
-      PostMessage.send({'command': 'continueVideo'}, ORIGIN);
+      PostMessage.send({'command': 'continueVideo', 'pollResults': collectData()}, ORIGIN);
     });
   }
 
@@ -16,7 +39,6 @@ $(document).ready(function($) {
     if (!storyLink.text && !storyLink.url) {
       $('.vote-explanation').hide();
     } else {
-      console.log('storyLink.text', storyLink.text);
       storyLink.text && $('.vote-explanation-inner p').html(storyLink.text + ' ');
       if (storyLink.url) {
         var $link = $('.templates .read-more').clone();
@@ -42,7 +64,7 @@ $(document).ready(function($) {
     } else if (timestamp && Math.round(new Date().getTime() / 1000) - timestamp === 60) {
       switchToResults();
     } else if (timestamp && Math.round(new Date().getTime() / 1000) - timestamp === 90) {
-      PostMessage.send({'command': 'continueVideo'}, ORIGIN);
+      PostMessage.send({'command': 'continueVideo', 'pollResults': collectData()}, ORIGIN);
       clearInterval(interval);
     }
   }
