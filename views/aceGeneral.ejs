@@ -29,12 +29,26 @@
                     <img src="static/img/phone-text.svg" alt="Text code to displayed number">
                 </div>
                 <div class="intro-msg">
-                    <p>Once you see the poll, submit the keyword to the mentioned phone number. The keyword
-                        will be highlighted next to each response option.</p>
+                    <p>
+                        We are excited to introduce live polling as a new feature of Our Climate Our Future!
+                        Live polling allows you to gauge students’ learning by seeing responses to questions
+                        on your screen in real time. Students respond to questions via texting and must be
+                        13 years or older to participate. Opt out anytime.
+                    </p>
+                    <p>
+                        When you see the poll on the screen, use your phone to text in the correct code.
+                        When everyone has responded, click “Show Results” to see the results of your poll.
+                        <a href="https://ourclimateourfuture.org/live-polling/" target="_blank">Learn more about live polling.</a>
+                    </p>
                 </div>
             </div>
             <div class="text-center intro-cta">
                 <a href="#" class="btn btn-primary btn-closeintro">Continue</a>
+            </div>
+            <div class="intro-notice">
+                By participating in live polling, students are agreeing to receive periodic text messages
+                from Alliance for Climate Education (ACE). Message and data rates may apply.
+                Text STOP to 42108 to quit or HELP for information.
             </div>
         </div>
     </div>
@@ -49,7 +63,7 @@
     <section class="main-content">
         <!-- Controls-->
         <div class="controls">
-            <a href="<%- pollLink %>" target="_blank" style="color: #FED544; float: left;">poll link</a>
+<!--            <a href="<%- pollLink %>" target="_blank" style="color: #FED544; float: left;">poll link</a>-->
             <a href="#" class="btn btn-primary btn-showresults btn-results" id="poll-results">Show Results</a>
             <a href="#" class="btn btn-outline btn-continue" id="continue-video">Continue</a>
         </div>
@@ -92,11 +106,16 @@
         </div>
         <!-- End Content -->
         <div class="footer">
-            <p class="total-votes">Total votes: <strong class="total-votes-count">0</strong></p>
+            <p class="total-votes">One vote per person. Total votes: <strong class="total-votes-count">0</strong></p>
             <a href="http://www.excitem.tv/" target="_blank" class="footer-powered">
                 <p>Powered by</p>
                 <img src="static/img/logo-excitem-white.png" alt="Excitem"/>
             </a>
+        </div>
+        <div class="footer-note">
+            By participating in live polling, students are agreeing to receive periodic text messages
+            from Alliance for Climate Education (ACE). Message and data rates may apply. Text STOP
+            to 42108 to quit or HELP for information.
         </div>
     </section>
     <!-- End Main Content -->
