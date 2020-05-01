@@ -1,3 +1,5 @@
+import getPoll from '../../controllers/poll/getPoll';
+
 const addUserId = (req, res, next) => {
   try {
     const userId = req.body.userId || req.params.userId;
@@ -11,7 +13,19 @@ const addUserId = (req, res, next) => {
 
 const outputSuccess = (req, res) => res.json({ name: req.body.name });
 
+const getPollsByQuestion = async (req, res) => {
+  try {
+    const { question } = req.query;
+    const polls = await getPoll.getPollsByQuestion(question);
+    res.json(polls);
+  } catch (error) {
+    error.status = 400;
+    next(error);
+  }
+};
+
 export default {
   addUserId,
-  outputSuccess
+  outputSuccess,
+  getPollsByQuestion
 }

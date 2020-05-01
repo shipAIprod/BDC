@@ -55,18 +55,20 @@ const acePolls = [
     }]
   },
   {
-    "question": "How does the U.S. compare to the rest of the world in its use of natural resources?",
+    "question": "Per person, the U.S. is ranked ___ in the world in its use of resources:",
     "options": [{
-      "text": "The U.S. uses more natural resources than most other countries"
+      "text": "#15"
     }, {
-      "text": "The U.S. uses about the same amount of natural resources as other countries"
+      "text": "#7"
     }, {
-      "text": "The U.S. uses fewer natural resources than other countries"
+      "text": "#3"
+    }, {
+      "text": "#1"
     }],
     "WEB": {
       "storyLinkURL": "https://data.footprintnetwork.org/#/?/",
-      "storyLinkText": "Per capita, Americans are the 7th most resource-consuming people in the world.",
-      "correctOptionId": "The U.S. uses about the same amount of natural resources as other countries"
+      "storyLinkText": "Put your hand up and make some noise for your answer. How many of you think it’s A? B? C? D? The answer is B. Per capita, Americans are the 7th most resource-consuming people in the world.",
+      "correctOptionId": "#7"
     }
   },
   {
@@ -81,7 +83,7 @@ const acePolls = [
       "text": "Coal"
     }],
     "WEB": {
-      "storyLinkText": "Coal is a fossil fuel, as is oil and natural gas.",
+      "storyLinkText": "Coal is a fossil fuel, as are oil and natural gas",
       "correctOptionId": "Coal"
     }
   },
@@ -102,15 +104,15 @@ const acePolls = [
     }
   },
   {
-    "question": "How much do you agree with this statement? \"It's unfair that those who are the least responsible for all the CO<sub>2</sub> pollution are often the ones who suffer the most from climate change.\"",
+    "question": "\"It's unfair that those who are the least responsible for CO<sub>2</sub> pollution suffer the most from climate change.\" Do you agree?",
     "options": [{
       "text": "Strongly disagree"
     }, {
-      "text": "Disagree somewhat"
+      "text": "Somewhat disagree"
     }, {
       "text": "Neither agree nor disagree"
     }, {
-      "text": "Agree somewhat"
+      "text": "Somewhat agree"
     }, {
       "text": "Strongly agree"
     }]
@@ -174,16 +176,70 @@ const acePolls = [
     }]
   },
   {
-    "question": "Are you ready to step up and take action to solve climate change?",
+    "question": "What percent of teenagers in the U.S. say they are motivated to act on climate?",
     "options": [{
-      "text": "Yes!"
+      "text": "23%"
     }, {
-      "text": "Not yet"
+      "text": "38%"
     }, {
-      "text": "Maybe"
-    }]
+      "text": "54%"
+    }, {
+      "text": "68%"
+    }],
+    "WEB": {
+      "storyLinkURL": "https://www.washingtonpost.com/science/most-american-teens-are-frightened-by-climate-change-poll-finds-and-about-1-in-4-are-taking-action/2019/09/15/1936da1c-d639-11e9-9610-fb56c5522e1c_story.html?noredirect=on",
+      "storyLinkText": "A majority of American teens say they feel afraid and angry, but also motivated. ",
+      "correctOptionId": "54%"
+    }
   },
 ];
+
+const editPolls = [{
+  "question": "Per person, the U.S. is ranked ___ in the world in its use of resources:",
+  "options": [{
+    "text": "#15"
+  }, {
+    "text": "#7"
+  }, {
+    "text": "#3"
+  }, {
+    "text": "#1"
+  }],
+  "WEB": {
+    "storyLinkURL": "https://data.footprintnetwork.org/#/?/",
+    "storyLinkText": "Put your hand up and make some noise for your answer. How many of you think it's A? B? C? D? The answer is B. Per capita, Americans are the 7th most resource-consuming people in the world.",
+    "correctOptionId": "#7"
+  }
+}, {
+  "question": "\"It's unfair that those who are the least responsible for CO<sub>2</sub> pollution suffer the most from climate change.\" Do you agree?",
+  "options": [{
+    "text": "Strongly disagree"
+  }, {
+    "text": "Somewhat disagree"
+  }, {
+    "text": "Neither agree nor disagree"
+  }, {
+    "text": "Somewhat agree"
+  }, {
+    "text": "Strongly agree"
+  }]
+}, {
+  "question": "What percent of teenagers in the U.S. say they are motivated to act on climate?",
+  "options": [{
+    "text": "23%"
+  }, {
+    "text": "38%"
+  }, {
+    "text": "54%"
+  }, {
+    "text": "68%"
+  }],
+  "WEB": {
+    "storyLinkURL": "https://www.washingtonpost.com/science/most-american-teens-are-frightened-by-climate-change-poll-finds-and-about-1-in-4-are-taking-action/2019/09/15/1936da1c-d639-11e9-9610-fb56c5522e1c_story.html?noredirect=on",
+    "storyLinkText": "A majority of American teens say they feel afraid and angry, but also motivated. ",
+    "correctOptionId": "54%"
+  }
+},];
 
 const setPlan = (data) =>
   $.ajax({
@@ -236,6 +292,17 @@ const createPoll = (data) =>
     }
   });
 
+const removePoll = (pollId, userId) =>
+  $.ajax({
+    url: `${basePath}admin/${userId}/poll?pollId=${pollId}`,
+    type: 'DELETE',
+    dataType: 'json',
+    contentType: 'application/json',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    }
+  });
+
 const getUsersByGroup = (groupName) =>
   $.ajax({
     url: `${basePath}admin/users/${groupName}`,
@@ -248,6 +315,15 @@ const getUsersByGroup = (groupName) =>
 const getUserPolls = (userId) =>
   $.ajax({
     url: `${basePath}admin/poll/list/${userId}?page=1&limit=100`,
+    type: 'GET',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    }
+  });
+
+const getPollsByQuestion = (question) =>
+  $.ajax({
+    url: `${basePath}admin/poll?question=${question}`,
     type: 'GET',
     headers: {
       'Authorization': 'Bearer ' + token
@@ -267,14 +343,36 @@ const insertKeywordsToDDB = (data) => {
   });
 };
 
+const removeKeyword = (pollId) =>
+  $.ajax({
+    url: `${basePath}admin/keyword?pollId=${pollId}`,
+    type: 'DELETE',
+    dataType: 'json',
+    contentType: 'application/json',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    }
+  });
+
+const getKeywordLetter = (userId) =>
+  $.ajax({
+    url: `${basePath}admin/keyword/${userId}`,
+    type: 'GET',
+    dataType: 'json',
+    contentType: 'application/json',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    }
+  });
+
 const getAceUsers = () => getUsersByGroup('Ace');
 
-const createAcePoll = async () => {
+const createAcePoll = async (polls) => {
   const promises = [];
   try {
     const users = await getAceUsers();
     users.forEach((user) => {
-      acePolls.forEach((poll) => {
+      polls.forEach((poll) => {
         promises.push(createPoll({
           ...poll,
           ...defaultPollData,
@@ -333,11 +431,89 @@ const insertKeywords = async (start, end) => {
   }
 };
 
+const insertNewKeywords = async (polls) => {
+  const userLetters = {};
+  const promises = [];
+
+  try {
+    polls.map(async (poll) => {
+      let letter;
+      if (userLetters[poll.userId]) {
+        letter = userLetters[poll.userId];
+      } else {
+        const keywordLetter = await getKeywordLetter(poll.userId);
+        letter = keywordLetter.letter;
+        userLetters[keywordLetter.userId] = letter;
+      }
+      poll.poll_questions[0].poll_options.map(async (option, k) => {
+        promises.push(await insertKeywordsToDDB({
+          pollId: poll.id,
+          optionId: option.id,
+          optionText: option.optionText,
+          keyword: `${letter}${k + 1}`,
+          userId: poll.userId
+        }));
+      });
+
+      await Promise.all(promises);
+      UiNotification.new("Successfully Inserted keywords", {
+        type: "success",
+        timeout: true
+      });
+    });
+  } catch (error) {
+    console.log('error', error);
+    UiNotification.new("Failed to inserted keywords", {
+      type: "error",
+      timeout: true
+    });
+  }
+};
+
+const removeAcePoll = async (question) => {
+  const promises = [];
+  try {
+    const polls = await getPollsByQuestion(question);
+    polls.forEach((poll) => {
+      promises.push(removePoll(poll.id, poll.userId));
+      promises.push(removeKeyword(poll.id));
+    });
+
+    await Promise.all(promises);
+    UiNotification.new("Successfully created polls for ACE accounts", {
+      type: "success",
+      timeout: true
+    });
+  } catch (error) {
+    UiNotification.new("Failed to delete poll", {
+      type: "error",
+      timeout: true
+    });
+  }
+};
+
 $('#add-ace-accounts').on('click', (e) => createAceAccounts());
 
 $('#add-ace-polls').on('click', async (e) => {
-  await createAcePoll();
+  await createAcePoll(acePolls);
   await insertKeywords(0, 15);
   await insertKeywords(16, 34);
   await insertKeywords(35, 50);
 });
+
+
+$('#remove-poll').on('click', async (e) => {
+  const question = 'Are you ready to step up and take action to solve climate change?';
+  await removeAcePoll(question);
+});
+
+$('#add-new-polls').on('click', async (e) => {
+  await createAcePoll(editPolls);
+  const userPolls = [];
+
+  for await (let poll of editPolls) {
+    userPolls.push(...(await getPollsByQuestion(poll.question)));
+  }
+  await insertNewKeywords(userPolls);
+});
+

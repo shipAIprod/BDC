@@ -5,9 +5,12 @@ import * as remove from './deleteUser';
 import accountService from '../migrate/account';
 import pollService from '../migrate/poll';
 import create from '../poll/create';
+import update from '../poll/update';
 import pollList from '../poll/list';
 import pollListService from '../open/controller';
 import addKeyword from '../../controllers/poll/DDB/addPollKeyword';
+import removeKeyword from '../../controllers/poll/DDB/removePollKeyword';
+import getKeyLetter from '../../controllers/poll/DDB/getKeyLetter';
 
 const router = express.Router();
 
@@ -26,7 +29,11 @@ router.use('/messagingService', require('../messagingService'));
 router.get('/users/:groupName', accountService.getAll);
 router.post('/account', accountService.create);
 router.post('/poll', pollService.addUserId, create.prepareData, create.isQuestionMissing, create.createPoll(), pollService.outputSuccess);
+router.get('/poll', pollService.getPollsByQuestion);
+router.delete('/:userId/poll', pollService.addUserId, update.remove);
 router.get('/poll/list/:userId', pollService.addUserId, pollList, pollListService.responseHandlerForPollList);
 router.post('/keyword', addKeyword);
+router.delete('/keyword', removeKeyword);
+router.get('/keyword/:userId', getKeyLetter);
 
 module.exports = router;

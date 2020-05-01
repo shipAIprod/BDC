@@ -438,6 +438,22 @@ const getPollByQuestionAndUserId = (question, userId) =>
     ]
   });
 
+const getPollsByQuestion = (question) =>
+  Poll.findAll({
+    where: {
+      isDeleted: 0
+    },
+    include: [
+      {
+        model: PollQuestion,
+        where: {
+          question
+        },
+        include: PollOption,
+      }
+    ]
+  });
+
 export default {
   getActive,
   getPollByPollIdAndUserId,
@@ -455,5 +471,6 @@ export default {
   havePollAccess,
   getAllPollsByUserId,
   filterPollsByTextReply,
-  getPollByQuestionAndUserId
+  getPollByQuestionAndUserId,
+  getPollsByQuestion
 };
