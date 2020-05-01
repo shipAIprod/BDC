@@ -6,11 +6,14 @@
       settings = <%- JSON.stringify(gamify) %>,
       dynamicLink = '<%- dynamicLink %>',
       accountName = '<%- accountName %>';
+    var samePageLogin = false;
+    var authState = null;
 
     /*
       @todo: Use SecureRequest instead of $.ajax
     */
-    function initialize() {
+    function initialize(authStep) {
+      samePageLogin = authStep || false;
       setupListeners();
       checkForValidSession();
       getUserVoteLink();
@@ -25,6 +28,7 @@
     }
 
     function checkForValidSession() {
+      $('body').trigger('initAuth');
       var token = GameToken.get();
       var skippedAccounts = BrowserStorage.get('skipped_registration');
       try {
@@ -38,9 +42,15 @@
           return logout();
         }
         // Check token validity
-        getVoterInfo(function() {
-          //
+        getVoterInfo(function(err, data) {
+          if(!err) {
+            $('body').trigger('authComplete');
+            authState = 'success';
+          }
         });
+      } else {
+        $('body').trigger('authAborted');
+        authState = 'aborted';
       }
     }
 
@@ -84,6 +94,8 @@
             return callback(true);
           }
           BrowserStorage.set('voterName', data.name);
+          $('body').trigger('authComplete');
+          authState = 'success';
           callback(null);
         },
         error: function(err) {
@@ -103,7 +115,6 @@
     function signIn(data, cb) {
       var response;
       var error;
-      showLoader();
       $.ajax({
         url: links.voterSignIn,
         type: 'POST',
@@ -124,7 +135,6 @@
     }
 
     function signUp(data, cb) {
-      showLoader();
       var response;
       var error;
       $.ajax({
@@ -344,16 +354,25 @@
       return links[name] || null;
     }
 
+    function getAuthState() {
+      return authState;
+    }
+
     function logout() {
       BrowserStorage.remove('authorization_token');
       BrowserStorage.remove('authType');
       BrowserStorage.remove('userId');
       BrowserStorage.remove('voterName');
-      window.location.href = links.login;
+      $('body').trigger('authFailed');
+      authState = 'failed';
+      if(!samePageLogin) {
+        window.location.href = links.login;
+      }
     }
 
     return {
       init: initialize,
+      getAuthState: getAuthState,
       signIn: signIn,
       signUp: signUp,
       resetPassword: resetPassword,

@@ -54,6 +54,7 @@ export default function(app) {
         {url: /\/poll\/stopS/ig, methods: ['PUT']},
         {url: /\/poll\/resetS/ig, methods: ['PUT']},
         {url: /\/poll\/\w+\/active/ig, methods: ['GET']},
+        {url: /\/poll\/[\w-]+\/active/ig, methods: ['GET']},
         {url: /\/poll\/\w+\/activePollId/ig, methods: ['GET']},
         {url: /\/poll\/\d+$/ig, methods: ['GET']},
         {url: /\/poll\/data/ig, methods: ['GET']},

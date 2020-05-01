@@ -5,6 +5,8 @@ var initAnim = false,
     hasOptionDivider = $('.voting-options .option-divider').length > 0,
     showUserVote = $('body').hasClass('user-vote'),
     basicStoryLink = $('body').hasClass('basic-story-link'),
+    hasAuthStep = $('body').hasClass('auth-step'),
+    isEmbedded = $('body').hasClass('embed'),
     openingAnim = false,
     reactivityReady = false,
     haveSlantedResultBars = $('body').hasClass('slanted-result-bars'),
@@ -32,7 +34,8 @@ var initAnim = false,
 
 $(document).ready(function() {
   View.init();
-  gamification && gamification.init();
+  hasAuthStep && awaitAuth();
+  gamification && gamification.init(hasAuthStep);
   View.checkStoryLinkSupport($('.templates .story-link').length);
   preloader();
 
@@ -221,7 +224,9 @@ function preloader() {
     },
     //-- Starting the showcase when loaded
     OnComplete: function() {
-      $('.preloader').fadeOut(800, preloaderComplete);
+      $('.preloader').fadeOut(800, function() {
+        !hasAuthStep && preloaderComplete();
+      });
     }
   });
 }
@@ -238,6 +243,10 @@ function showQuestions() {
       animateQuestions();
     }
   }, 500);
+}
+
+function awaitAuth() {
+  $('body').on('authComplete', preloaderComplete);
 }
 
 function preloaderComplete() {
@@ -721,5 +730,5 @@ function refreshView(results) {
 
 function routeToActivePoll() {
   console.log('routeToActivePoll');
-  window.location.href = Poll.getActiveLink();
+  window.location.href = Poll.getActiveLink() + ( isEmbedded ? '?e=1' : '' );
 }

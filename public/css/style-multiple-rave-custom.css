@@ -1,0 +1,62 @@
+.loader-wrapper {
+  background: rgba(0, 0, 0, .6);
+  position: fixed;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  z-index: 1000;
+}
+
+.loader-wrapper.active {
+  display:inline-block;
+}
+
+.error-message {
+  display: none;
+  margin-bottom: 20px;
+  color: #ff2020;
+  font-size: 15px;
+  font-weight: normal;
+  letter-spacing: 0.8px;
+  border: 2px solid;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.embed .auth-head {
+  padding: 15px;
+}
+
+.embed .auth-content {
+  padding: 25px 15px;
+}
+
+.embed .auth.form .form-control {
+  font-size: 15px;
+}
+
+.embed .auth-body .form-group {
+  margin-top: 15px;
+}
+
+.embed .auth-head h2 p {
+  display: none;
+}
+
+.header p {
+  font-size: 1em;
+}
+
+.auth-foot .btn {
+  font-size: 1.1em;
+  padding: 15px;
+}
+
+.auth-body p {
+  font-size: 14px;
+}
+
+.intl-tel-input {
+  display: block;
+}

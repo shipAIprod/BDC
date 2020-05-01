@@ -33,6 +33,7 @@ var Poll = (function() {
         change: [],
         results: []
       };
+  const manuallyUpdateState = throttle(_manuallyUpdateState, 5000);
 
   // Init
   if(pollEventsManager) {
@@ -42,11 +43,8 @@ var Poll = (function() {
     }
     pollEventsManager.addFilters(filters);
     pollEventsManager.listen(supportedEvents);
-    pollEventsManager.on('reconnect', function() {
-      getResults(function(err, data) {
-        notifyOnResultsCallbacks();
-      }, true);
-    });
+    pollEventsManager.on('reconnect', manuallyUpdateState);
+    pollEventsManager.on('error', manuallyUpdateState);
   }
   if(hasSettings()) {
     lastTemplateName = pollInfo.poll_setting.WEBTemplateName;
@@ -73,6 +71,15 @@ var Poll = (function() {
         eventListeners['newActive'][i]();
       }
     }
+  }
+
+  function _manuallyUpdateState() {
+    getResults(function(err, data) {
+      notifyOnResultsCallbacks();
+    }, true);
+    getActivePollData(function(err) {
+      !err && isNewPoll && window.location.reload(true);
+    });
   }
 
   function onPollChange(data) {
@@ -246,6 +253,7 @@ var Poll = (function() {
 
   // TODO: Deprecated
   function getActivePollData(cb) {
+    cb = cb || function() {};
     if(!activePollLink) return cb(true);
     var token = SessionToken.get();
     var headers = {};

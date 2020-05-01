@@ -1,0 +1,197 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head'); %>
+  <link rel="stylesheet" href="static/css/style-multiple-rave.css<%- versionSuffix %>">
+  <link rel="stylesheet" href="static/css/style-multiple-rave-custom.css<%- versionSuffix %>">
+</head>
+
+<body class="multiple auth-step <%- embedClass %>">
+  <% var containerIds = ['GTM-PW4D72M'];
+  for (var i in containerIds) { %>
+  <noscript>
+    <iframe src="https://www.googletagmanager.com/ns.html?id=<%= containerIds[i] %>" height="0" width="0" style="display:none;visibility:hidden">
+    </iframe>
+  </noscript>
+  <% } %>
+  <!-- Preloader -->
+  <div class="preloader">
+    <div class="circle">
+      <canvas class="line" width="560" height="560"></canvas>
+      <div class="head">
+        <p class="show">POLL</p>
+        <h2></h2>
+        <div class="loadmsg">
+          <p class="percent"><span>0</span>%</p>
+          <p class="loading">LOADING</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- End Preloader -->
+  <!-- Login -->
+  <form class="form auth">
+    <div class="auth-head">
+      <h2><p>Welcome to </p>LAVNCH WEEK!</h2>
+    </div>
+    <div class="auth-content">
+      <div class="auth-body">
+        <p>Please enter the email you used to register for the event to participate in CTS RU credit and to interact with the presenters.</p>
+        <p class="error-message email-auth-error-message"></p>
+        <div class="form-group">
+          <input class="form-control email" type="email" placeholder="Email">
+          <input class="form-control password" type="hidden" value="rAVe">
+        </div>
+      </div>
+      <div class="auth-foot">
+        <button type="submit" class="btn btn-primary btn-block btn-enter">Enter</button>
+      </div>
+    </div>
+  </form>
+  <!-- Poll -->
+  <section class="poll" data-iframe-height="1">
+    <!-- Bg image -->
+    <div class="bg" style="background-image: url(static/img/rave.jpg)"></div>
+    <!-- Main Content -->
+    <section class="main-content">
+      <!-- Header -->
+      <div class="header">
+        <div class="question">
+          <p></p>
+        </div>
+      </div>
+      <!-- End Header -->
+      <!-- Content -->
+      <div class="content">
+        <!-- Voting Box -->
+        <form class="vote" data-method="POST" enctype="multipart/form-data">
+          <div class="vote-box">
+            <ul class="list-votes list-unstyled voting-options">
+            </ul>
+          </div>
+          <div id="captcha">
+            <div class="g-recaptcha" data-sitekey="6LeufvoSAAAAABheTXwluH_54kHRsitYj1CJpH_h" data-theme="dark"></div>
+          </div>
+        </form>
+        <!-- End Voting Box -->
+      </div>
+      <!-- End Content -->
+      <!-- Footer -->
+      <footer class="footer">
+        <!--<div class="social">
+            <ul class="list-inline list-soc">
+                <li><a href="#"><i class="icon-facebook"></i></a></li>
+                <li><a href="#"><i class="icon-twitter"></i></a></li>
+            </ul>
+        </div>-->
+        <img class="logo" src="">
+      </footer>
+      <!-- End Footer -->
+    </section>
+    <!-- End Main Content -->
+    <!-- Chart Overlay -->
+    <div class="overlay overlay-chart results-section">
+      <div class="head">
+        <div class="question">
+          <p></p>
+        </div>
+        <a href="#" class="btn btn-back"><i class="icon-arrow"></i>BACK</a>
+      </div>
+      <div class="body">
+        <div class="chart-results">
+          <ul class="list-unstyled list-resultbars result-options">
+          </ul>
+        </div>
+      </div>
+    </div>
+    <!-- End Chart Overlay -->
+  </section>
+  <!-- End Poll -->
+  <div class="templates">
+    <ul>
+      <li class="poll-item">
+        <a href="#"></a>
+        <input type="hidden" class="label">
+      </li>
+      <li class="result-item">
+        <p class="name"></p>
+        <div class="barbg">
+          <div class="bar" data-perc="0">
+            <p class="perc">0%</p>
+          </div>
+        </div>
+      </li>
+    </ul>
+  <%- include('play/static/storyLink'); %>
+  </div>
+  <div class="loader-wrapper">
+    <div class="loader"></div>
+  </div>
+  <%- include('play/common'); %>
+  <script type="text/javascript" src="static/js/lib/fakerator.min.js"></script>
+  <script type="text/javascript" src="static/js/custom/rave.js<%- versionSuffix %>"></script>
+  <script type="text/javascript">
+  (function($) {
+    var items = new Array(),
+      current = 0;
+
+    /* Callbacks */
+    var OnStep = function(Percent) {};
+    var OnComplete = function() {};
+
+    // Get all images from css and <img> tag
+    var getImages = function(element) {
+      $(element).find('*:not(script)').each(function() {
+        var url = "";
+
+        if ($(this).css('background-image').indexOf('none') == -1 && $(this).css('background-image').indexOf('-gradient') == -1) {
+          url = $(this).css('background-image');
+          if (url.indexOf('url') != -1) {
+            var temp = url.match(/url\((.*?)\)/);
+            url = temp[1].replace(/\"/g, '');
+          }
+        } else if ($(this).get(0).nodeName.toLowerCase() == 'img' && typeof($(this).attr('src')) != 'undefined') {
+          url = $(this).attr('src');
+        }
+
+        if (url.length > 0) {
+          items.push(url);
+        }
+      });
+    };
+
+    var loadComplete = function() {
+      current++;
+
+      OnStep(Math.round((current / items.length) * 100));
+
+      if (current == items.length) {
+        OnComplete();
+      }
+    };
+
+    var loadImg = function(url) {
+      $(new Image()).load(loadComplete).error(loadComplete).attr('src', url);
+    };
+
+    $.fn.DEPreLoad = function(options) {
+      return this.each(function() {
+        /* Set Callbacks */
+        if (typeof(options.OnStep) !== "undefined") OnStep = options.OnStep;
+        if (typeof(options.OnComplete) !== "undefined") OnComplete = options.OnComplete;
+
+        getImages(this);
+
+        for (var i = 0; i < items.length; i++) {
+          loadImg(items[i]);
+        }
+      });
+    };
+
+  })(jQuery);
+
+  </script>
+</body>
+
+</html>

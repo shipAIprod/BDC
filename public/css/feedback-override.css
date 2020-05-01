@@ -27,3 +27,7 @@
 .stayTuned {
   color: #fff;
 }
+
+.join-event.event-response.embed-version .cblock {
+  overflow: visible;
+}
