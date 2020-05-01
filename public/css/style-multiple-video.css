@@ -145,6 +145,7 @@ a:focus, button:focus {
   border-bottom-color: transparent;
 }
 
+
 .darkoverlay {
   position: fixed;
   top: 0;
@@ -251,7 +252,7 @@ a:focus, button:focus {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 40px 60px;
+  padding: 20px 60px;
   perspective: 2000px;
 }
 
@@ -281,10 +282,39 @@ a:focus, button:focus {
 
 .controls {
   flex: 0 0 auto;
-  text-align: right;
   opacity: 0;
   transition: all 450ms cubic-bezier(0.175, 0.885, 0.320, 1.275);
   transform: translateY(10px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.controls-l {
+  display: flex;
+  align-items: center;
+}
+.controls-r {
+  text-align: right;
+}
+.controls .btn-text:hover,
+.controls .btn-text:focus {
+  color: #fff;
+  border-bottom-color: transparent;
+}
+.controls .btn-primary:hover {
+  animation: none;
+}
+.voting-info {
+  font-size: 1.6em;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 450ms cubic-bezier(0.175, 0.885, 0.320, 1.275);
+}
+.show-results .voting-info {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+  transition-delay: 3.5s;
 }
 
 .start .header {
@@ -320,7 +350,21 @@ a:focus, button:focus {
   line-height: 1.2em;
 }
 
-
+.pulse {
+  animation: pulse 1.8s infinite;
+  animation-timing-function: ease-out;
+}
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(254, 213, 68, 0);
+  }
+  80% {
+    box-shadow: 0 0 0 6px rgba(254, 213, 68, .3);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(254, 213, 68, 0);
+  }
+}
 
 /* Content Block */
 .content {
@@ -395,6 +439,7 @@ a:focus, button:focus {
   height: 100%;
   width: 20px;
 }
+.barbg .badge,
 .vote-vote .badge {
   background: var(--tertiary);
   padding: 4px 6px;
@@ -434,6 +479,18 @@ a:focus, button:focus {
   position: absolute;
   top: 2px;
   left: 0;
+  animation: scalePulse 1.3s infinite ease-in-out;
+}
+@keyframes scalePulse {
+  0% {
+    transform: scale(1);
+  }
+  70% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 .show-results .vote.result-item--correct .vote-name p {
   padding-left: 36px;
@@ -513,6 +570,9 @@ a:focus, button:focus {
   transform: translateY(20px);
   opacity: 0;
 }
+.barbg .badge {
+  margin-right: 12px;
+}
 .bar {
   position: absolute;
   background: var(--secondary);
@@ -524,12 +584,10 @@ a:focus, button:focus {
 .perc {
   font-size: 1.4em;
   padding: 10px 20px;
+  padding-right: 10px;
   font-weight: 700;
   z-index: 100;
 }
-/*.perc .value {*/
-/*  font-size: 1.4em;*/
-/*}*/
 
 
 /* Introscreen */
@@ -996,6 +1054,11 @@ a:focus, button:focus {
 }
 
 
+@media screen and (max-width: 1200px) {
+  .vote-name p {
+    font-size: .9em;
+  }
+}
 
 @media screen and (max-width: 992px) {
   .main-content {
@@ -1132,9 +1195,15 @@ a:focus, button:focus {
   .vote-vote svg {
     left: -7px;
   }
+  .barbg .badge,
   .vote-vote .badge {
     font-size: 1.1em;
     padding: 2px 5px;
+  }
+  .barbg .badge {
+    margin-right: 2px;
+    position: relative;
+    top: 1px;
   }
   .vote-vote .large {
     font-size: 1.1em;
@@ -1145,6 +1214,7 @@ a:focus, button:focus {
   .perc {
     font-size: 1.05em;
     padding: 2px 10px;
+    padding-right: 3px;
   }
   .footer {
     padding-top: 0;
@@ -1235,6 +1305,19 @@ a:focus, button:focus {
     padding-top: 10px;
     font-size: 0.55em;
   }
+  .controls .btn-text {
+    font-size: 8px;
+  }
+  .controls-l {
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
+  .controls-r {
+    flex: 0 0 auto;
+  }
+  .voting-info {
+    font-size: 10px;
+  }
 }
 
 @media only screen and (max-width: 540px) {
@@ -1252,6 +1335,7 @@ a:focus, button:focus {
     font-size: 0.5em;
   }
 }
+
 
 
 /* -- Landscape mode media query -- */
