@@ -67,7 +67,7 @@ const acePolls = [
     }],
     "WEB": {
       "storyLinkURL": "https://data.footprintnetwork.org/#/?/",
-      "storyLinkText": "Put your hand up and make some noise for your answer. How many of you think it’s A? B? C? D? The answer is B. Per capita, Americans are the 7th most resource-consuming people in the world.",
+      "storyLinkText": "Answer: #7. Per capita, Americans are the 7th most resource-consuming people in the world.",
       "correctOptionId": "#7"
     }
   },
@@ -83,7 +83,7 @@ const acePolls = [
       "text": "Coal"
     }],
     "WEB": {
-      "storyLinkText": "Coal is a fossil fuel, as are oil and natural gas",
+      "storyLinkText": "Answer: Coal. Coal is a fossil fuel, as are oil and natural gas",
       "correctOptionId": "Coal"
     }
   },
@@ -99,7 +99,7 @@ const acePolls = [
       "text": "Average rain and snowfall rates are lower"
     }],
     "WEB": {
-      "storyLinkText": "In the past, higher CO<sub>2</sub> levels are correlated with higher temperature levels.",
+      "storyLinkText": "Answer: Earth's average temperature is higher. In the past, higher CO<sub>2</sub> levels are correlated with higher temperature levels.",
       "correctOptionId": "Earth\'s average temperature is higher"
     }
   },
@@ -130,7 +130,7 @@ const acePolls = [
     }],
     "WEB": {
       "storyLinkURL": "https://bigthink.com/politics-current-affairs/climate-change-poll-americans?rebelltitem=1#rebelltitem1",
-      "storyLinkText": "97% of climate scientists agree that humans are responsible for climate change.",
+      "storyLinkText": "Answer: 97%. 97% of climate scientists agree that humans are responsible for climate change.",
       "correctOptionId": "97%"
     }
   },
@@ -147,7 +147,7 @@ const acePolls = [
     }],
     "WEB": {
       "storyLinkURL": "https://www.cnn.com/interactive/2019/04/specials/climate-change-solutions-quiz/index.html",
-      "storyLinkText": "According to Project Drawdown, a ranking of the top 100 solutions to climate change, building wind turbines on land is one of the best ways to reduce CO<sub>2</sub> emissions. #2 is solar farms, # 3 is nuclear, #4 is wave-generated power.",
+      "storyLinkText": "Answer: Wind turbines on land. According to Project Drawdown, a ranking of the top 100 solutions to climate change, building wind turbines on land is one of the best ways to reduce CO<sub>2</sub> emissions. Of these options, #2 is solar farms, # 3 is nuclear, #4 is wave-generated power.",
       "correctOptionId": "Wind turbines on land"
     }
   },
@@ -188,7 +188,7 @@ const acePolls = [
     }],
     "WEB": {
       "storyLinkURL": "https://www.washingtonpost.com/science/most-american-teens-are-frightened-by-climate-change-poll-finds-and-about-1-in-4-are-taking-action/2019/09/15/1936da1c-d639-11e9-9610-fb56c5522e1c_story.html?noredirect=on",
-      "storyLinkText": "A majority of American teens say they feel afraid and angry, but also motivated. ",
+      "storyLinkText": "Answer: 54%. A majority of American teens say they feel afraid and angry, but also motivated.",
       "correctOptionId": "54%"
     }
   },
@@ -207,7 +207,7 @@ const editPolls = [{
   }],
   "WEB": {
     "storyLinkURL": "https://data.footprintnetwork.org/#/?/",
-    "storyLinkText": "Put your hand up and make some noise for your answer. How many of you think it's A? B? C? D? The answer is B. Per capita, Americans are the 7th most resource-consuming people in the world.",
+    "storyLinkText": "Answer: #7. Per capita, Americans are the 7th most resource-consuming people in the world.",
     "correctOptionId": "#7"
   }
 }, {
@@ -236,7 +236,7 @@ const editPolls = [{
   }],
   "WEB": {
     "storyLinkURL": "https://www.washingtonpost.com/science/most-american-teens-are-frightened-by-climate-change-poll-finds-and-about-1-in-4-are-taking-action/2019/09/15/1936da1c-d639-11e9-9610-fb56c5522e1c_story.html?noredirect=on",
-    "storyLinkText": "A majority of American teens say they feel afraid and angry, but also motivated. ",
+    "storyLinkText": "Answer: 54%. A majority of American teens say they feel afraid and angry, but also motivated.",
     "correctOptionId": "54%"
   }
 },];
