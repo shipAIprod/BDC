@@ -83,7 +83,7 @@ const acePolls = [
       "text": "Coal"
     }],
     "WEB": {
-      "storyLinkText": "Answer: Coal. Coal is a fossil fuel, as are oil and natural gas",
+      "storyLinkText": "Answer: Coal. Coal is a fossil fuel, as are oil and natural gas.",
       "correctOptionId": "Coal"
     }
   },
