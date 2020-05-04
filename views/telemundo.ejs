@@ -1,0 +1,46 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head'); %>
+  <link href='//fonts.googleapis.com/css?family=Poppins:400,700' rel='stylesheet'>
+  <link rel="stylesheet" href="static/css/style-telemundo.css">
+</head>
+
+<body class="resultspanel blue-theme update-results">
+  <!-- Screen -->
+  <section class="fullresults">
+    <div class="fullresults-header">
+      <div class="fullresults-title" id="cta-string">
+      </div>
+    </div>
+    <div class="fullresults-body">
+      <p class="fullresults-question question-text"></p>
+      <div class="fullresults-results poll-options">
+      </div>
+    </div>
+  </section>
+  <!-- End Screen -->
+  <div class="templates">
+    <div class="result poll-item">
+      <div class="perc">
+        <p data-perc="0" class="option-percentage">0%</p>
+      </div>
+      <div class="bar">
+        <div class="resultbar">
+          <div class="resultbar-bar option-result-bar" data-perc="0" style="width: 0%;"></div>
+        </div>
+      </div>
+      <div class="title">
+        <p class="option-text"></p>
+      </div>
+    </div>
+  </div>
+  <%- include('on-air/common'); %>
+  <script src="static/js/lib/countUp.min.js"></script>
+  <script type="text/javascript">
+    <%- include('on-air/controller/general'); %>
+  </script>
+</body>
+
+</html>
