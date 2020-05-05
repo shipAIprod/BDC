@@ -24,10 +24,10 @@ module.exports = {
     ])
     .then(() => Promise.all([
       queryInterface.sequelize.query(`
-        UPDATE templates AS A JOIN assets as B ON A.name = B.label SET assetId = B.id WHERE A.templateId > 60
+        UPDATE templates AS A JOIN assets as B ON A.name = B.label SET assetId = B.id WHERE A.templateId > 69
       `),
       queryInterface.sequelize.query(`
-        INSERT INTO user_templates (userId, templateId) Select 1, templateId from templates where templateId > 60
+        INSERT INTO user_templates (userId, templateId) Select 1, templateId from templates where templateId > 69
       `)
     ]));
   },
