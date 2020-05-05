@@ -95,6 +95,7 @@ function putOption(optionData, index, isLast) {
     update = true;
   }
 
+  $row.addClass('result' + index);
   initAnim && !noActiveOptions && $row.addClass('active');
   $row.attr('data-option', optionData.id);
   $row.find('.bar-answer .bar-animated-text, .option-text').text(optionData.optionText);
