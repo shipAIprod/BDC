@@ -116,6 +116,10 @@ button:focus {
   transform: rotate(180deg);
 }
 
+.blue-back-btn {
+  color: #144aa8;
+}
+
 .btn-default {
   color: #fff;
   background-color: #777;
