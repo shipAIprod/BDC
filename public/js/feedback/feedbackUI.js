@@ -7,6 +7,8 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
     qa: 300,
   };
 
+  var isAlreadySubmitted = false;
+
   function initialize() {
     setupListeners();
     $(uiSelectors.feedbackInput).attr(uiSelectors.feedbackCharCountAttr, feedbackTextLimit[PollS.type()]);
@@ -25,7 +27,10 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
     //-- Submit Response
     $(uiSelectors.submitFeedback).on('click', function(e) {
       e.preventDefault();
-      submitFeedback();
+
+      if (!isAlreadySubmitted) {
+        submitFeedback();
+      }
     });
 
     $(uiSelectors.feedbackInput).on('keydown', function(e) {
@@ -75,6 +80,7 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
   }
 
   function submitFeedback() {
+    isAlreadySubmitted = true;
     var response = $(uiSelectors.feedbackInput).val().trim();
     if (!response || response.length > feedbackTextLimit[PollS.type()]) return;
     $(uiSelectors.feedbackInput).blur();
@@ -84,6 +90,7 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
       setTimeout(function() {
         $(uiSelectors.responseReceivedConfirmation).removeClass('response-confirmation-visible');
         $(uiSelectors.submitFeedback).removeClass('btn--loading').attr('disabled', false);
+        isAlreadySubmitted = false;
       }, 700);
       if (!err) {
         showFeedbackList(true);
