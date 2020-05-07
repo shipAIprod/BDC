@@ -6241,7 +6241,8 @@ i {
   box-shadow: none;
 }
 
-.form .form-group.has-error .form__error {
+.form .form-group.has-error .form__error,
+.form .form-group.has-error .form-input-error {
   display: block;
 }
 
@@ -6366,7 +6367,7 @@ i {
 
 .form .form-group.form-group--passcontrol .btn-showhidepassword {
   display: inline-block;
-  padding: 12px 10px;
+  padding: 0 10px;
   position: absolute;
   right: 0;
   bottom: 0;
@@ -6375,13 +6376,15 @@ i {
   font-size: 11px;
   font-weight: 500;
   text-transform: uppercase;
+  top: 12px;
 }
 
 .pointer {
   cursor: pointer;
 }
 
-.form .form__error {
+.form .form__error,
+.form .form-input-error {
   display: block;
   color: #F3A6B5;
   padding: 3px 6px;
@@ -6390,7 +6393,7 @@ i {
   border-bottom-right-radius: 4px;
   margin-top: -1px;
   display: none;
-  font-weight: bold;
+  font-weight: normal;
 }
 
 .form .form__success {
