@@ -6379,6 +6379,11 @@ i {
   top: 12px;
 }
 
+.form .form-group.form-group--passcontrol .btn-showhidepassword.show-password-v1 {
+  top: 33px;
+  float: right;
+}
+
 .pointer {
   cursor: pointer;
 }
