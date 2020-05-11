@@ -153,6 +153,8 @@ function validatePassword(password) {
     var isValid = el.isValid(password);
     processPasswordValidation(el.selector, isValid);
   });
+
+  $('#submit-btn').attr('disabled', !isStrongPassword(password));
 }
 
 function isStrongPassword(password) {
