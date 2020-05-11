@@ -109,8 +109,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
           { email: email || null },
           { socialId: id },
         ],
-      },
-      raw: true,
+      }
     });
 
     let errorMessage = 'Something went wrong. Please try again';
@@ -132,7 +131,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
 
     if (type === 'signin' && user) {
       if (user.socialId === id && user.provider === provider) {
-        response.token = createJwtToken({ id: user.id });
+        response.token = createJwtToken(user.token());
         response.url += (!origin || origin === 'web')
           ? '/poll/list'
           : `${process.env.API_ROOT}api/v1/ppt/main?error=0`;

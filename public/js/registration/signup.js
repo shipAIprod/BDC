@@ -5,6 +5,63 @@ var $formGroup = $emailInput.closest('.form-group');
 var env = 'web';
 var reRouting = false;
 
+
+function addErrorMessage($formGroup, message) {
+  $formGroup.addClass('has-error');
+  $formGroup.find('.form-input-error').text(message);
+}
+
+function deleteErrorMessage($formGroup) {
+  $formGroup.removeClass('has-error');
+}
+
+function processPasswordValidation(selector, isValid) {
+  var element = $(selector);
+  var errorSymbol = '\u2718';
+  var successSymbol = '\u2714';
+  var text = element.text().replace(' ' + successSymbol, '').replace(' ' + errorSymbol, '');
+  if (isValid) {
+    element.removeClass('form__error');
+    element.addClass('form__success');
+    element.text(text + ' ' + successSymbol);
+  } else {
+    element.removeClass('form__success');
+    element.addClass('form__error');
+    element.text(text + ' ' + errorSymbol);
+  }
+}
+
+function validatePassword(password) {
+  var invalidCriterias = [];
+  passwordValidator.forEach(function (el) {
+    var isValid = el.isValid(password);
+    invalidCriterias.push(el);
+    processPasswordValidation(el.selector, isValid);
+  });
+
+  $('#submit-btn').attr('disabled', !isStrongPassword(password));
+
+  return !!invalidCriterias.length;
+}
+
+function validatePasswordField(target) {
+  var element = $(target).closest('.form-group');
+  var isValid = true;
+
+  if (!isStrongPassword(target.value)) {
+    $('#valid-password').css('visibility', 'hidden');
+    $('.requirement-block').removeClass('hidden-block');
+    addErrorMessage(element, 'Weak password. Please, edit to sign up.');
+    isValid = false;
+  } else {
+    $('#valid-password').css('visibility', 'visible');
+    $('.requirement-block').addClass('hidden-block');
+    deleteErrorMessage(element);
+  }
+
+  return validatePassword(target.value) && isValid;
+}
+
 function initSignUpPage(officeReady) {
   $('#valid-password').css('visibility', 'hidden');
 
@@ -72,19 +129,7 @@ function initSignUpPage(officeReady) {
 
   $('#Akqtp').on('keyup', function(e) {
     var target = e.target;
-    var element = $(target).closest('.form-group');
-
-    if (!isStrongPassword(target.value)) {
-      $('#valid-password').css('visibility', 'hidden');
-      $('.requirement-block').removeClass('hidden-block');
-      addErrorMessage(element, 'Weak password. Please, edit to sign up.');
-    } else {
-      $('#valid-password').css('visibility', 'visible');
-      $('.requirement-block').addClass('hidden-block');
-      deleteErrorMessage(element);
-    }
-
-    validatePassword(target.value);
+    validatePasswordField(target);
   });
 }
 
@@ -106,23 +151,6 @@ function hasSpecialCharacter(password) {
 
 function isCorrectLength(password) {
   return password.length >= 8;
-}
-
-function processPasswordValidation(selector, isValid) {
-  var element = $(selector);
-  var errorSymbol = '\u2718';
-  var successSymbol = '\u2714';
-  var text = element.text().replace(' ' + successSymbol, '').replace(' ' + errorSymbol, '');
-
-  if (isValid) {
-    element.removeClass('form__error');
-    element.addClass('form__success');
-    element.text(text + ' ' + successSymbol);
-  } else {
-    element.removeClass('form__success');
-    element.addClass('form__error');
-    element.text(text + ' ' + errorSymbol);
-  }
 }
 
 var passwordValidator = [
@@ -147,15 +175,6 @@ var passwordValidator = [
     isValid: isCorrectLength
   }
 ];
-
-function validatePassword(password) {
-  passwordValidator.forEach(function (el) {
-    var isValid = el.isValid(password);
-    processPasswordValidation(el.selector, isValid);
-  });
-
-  $('#submit-btn').attr('disabled', !isStrongPassword(password));
-}
 
 function isStrongPassword(password) {
   var strongRegex = /^(?=.*[A-Z])(?=.*[!@#$%^&*])(?=.*[0-9])(?=.*[a-z]).{8,}$/;
@@ -249,41 +268,20 @@ function setAuthorizationParameters(provider, type, origin) {
 
 function checkValidity() {
   $('.form-group').removeClass('has-error');
+  var isValid = validatePasswordField($('#Akqtp')[0]);
 
   // user name validity
   if (!$('input[name="accountName"]').val()) {
     addErrorMessage($('input[name="accountName"]').closest('.form-group'), 'This field is required');
-    return;
+    isValid = false;
   }
 
   //check email validity
   if (!$emailInput.val()) {
     addErrorMessage($formGroup, 'This field is required');
-    return false;
+    isValid = false;
   }
-  var res = $emailInput.val().match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
-  if (!res || !res.length) {
-    addErrorMessage($formGroup, 'Invalid email address');
-    return false;
-  }
-
-  //check password validity
-  if (!$('input[name="password"]').val()) {
-    addErrorMessage($('input[name="password"]').closest('.form-group'), 'This field is required');
-    return false;
-  } else if ($('input[name="password"]').val().length < 8) {
-    addErrorMessage($('input[name="password"]').closest('.form-group'), 'The password length should be at least 8 characters');
-    return false;
-  }
-  return true;
-}
-
-function addErrorMessage($formGroup, message) {
-  $formGroup.addClass('has-error');
-}
-
-function deleteErrorMessage($formGroup) {
-  $formGroup.removeClass('has-error');
+  return isValid;
 }
 
 // check if the input fields are prefield

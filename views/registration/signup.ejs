@@ -96,18 +96,17 @@
               <h4 class="text-center">Create your account</h4>
               <div class="form-group">
                 <input type="text" class="form-control form-lined" name="accountName" value="" id="SzzDY" placeholder="Full name" tabindex="1" autofocus>
-                <p class="form__error">This field is required</p>
+                <p class="form-input-error"></p>
               </div>
               <div class="form-group">
                 <input type="email" class="form-control form-lined" name="email" value="" id="kjURg" placeholder="Email" tabindex="2">
-                <p class="form__error">This field is required</p>
+                <p class="form-input-error"></p>
               </div>
               <div class="form-group form-group--passcontrol" title="8 characters minimum">
+                <a class="btn-showhidepassword show-hide-psw pointer show-password-v1">Show</a>
                 <input class="form-control form-password form-lined" type="password" name="password" value="" placeholder="Password" id="Akqtp" tabindex="3">
-                <div class="show-hide-password-block">
-                  <span id="valid-password" class="form__success">Strong password</span>
-                  <span><a class="btn-showhidepassword show-hide-psw pointer">Show</a></span>
-                </div>
+                <span id="valid-password" class="form__success">Strong password</span>
+                <p class="form-input-error"></p>
                 <div class="requirement-block">
                   <p id="password-capital-letter-check" class="form__error">&#8226; At least one capital letter</p>
                   <p id="password-small-letter-check" class="form__error">&#8226; At least one small letter</p>

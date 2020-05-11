@@ -90,7 +90,8 @@ function processFeedback(feedbackInfo, callback) {
         pollId: +feedbackInfo.pollId,
         author: feedbackInfo.voterId,
         receivedTimeStamp: timeReceived,
-        state: filter.isProfane(feedbackInfo.feedback) ? 'profane' : 'unread',
+        // state: filter.isProfane(feedbackInfo.feedback) ? 'profane' : 'unread',
+        state: 'unread',
         source: feedbackInfo.source,
         message: feedbackInfo.feedback
       }
@@ -104,7 +105,8 @@ function processFeedback(feedbackInfo, callback) {
     feedbackId: feedbackId,
     pollId: +feedbackInfo.pollId,
     receivedTimeStamp: timeReceived,
-    state: filter.isProfane(feedbackInfo.feedback) ? 'profane' : 'unread',
+    // state: filter.isProfane(feedbackInfo.feedback) ? 'profane' : 'unread',
+    state: 'unread',
     source: feedbackInfo.source,
     message: feedbackInfo.feedback
   });
