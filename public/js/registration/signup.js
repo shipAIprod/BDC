@@ -38,6 +38,9 @@ function validatePassword(password) {
     invalidCriterias.push(el);
     processPasswordValidation(el.selector, isValid);
   });
+
+  $('#submit-btn').attr('disabled', !isStrongPassword(password));
+
   return !!invalidCriterias.length;
 }
 
