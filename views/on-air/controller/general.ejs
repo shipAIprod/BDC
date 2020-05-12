@@ -83,6 +83,10 @@ function putPollContent() {
   for (var i = 0; i < numOptions; ++i) {
     putOption(pollOptions[i], i + 1, (i + 1) === numOptions);
   }
+
+  if (Poll.getSMSNumber()) {
+    $('.instructions-phone .content-cta-phone').text(Poll.getSMSNumber());
+  }
 }
 
 function putOption(optionData, index, isLast) {

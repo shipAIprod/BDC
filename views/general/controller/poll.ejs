@@ -362,6 +362,13 @@ var Poll = (function() {
     return pollInfo.poll_questions[0].poll_options;
   }
 
+  function getSMSNumber() {
+    return pollInfo
+      && pollInfo.poll_setting
+      && pollInfo.poll_setting.smsEnabled
+      && pollInfo.poll_setting.smsNumber;
+  }
+
   function getFirstQuestion() {
     if(pollInfo && pollInfo.poll_questions && pollInfo.poll_questions.length) {
       return pollInfo.poll_questions[0].question;
@@ -538,6 +545,7 @@ var Poll = (function() {
     haveStoryLink: haveStoryLink,
     diff: shouldRedrawView,
     getOptions: getOptions,
+    getSMSNumber: getSMSNumber,
     getStoryLink: storyLinkProps,
     onClosing: onClosing,
     resultsPageText: resultsPageText,
