@@ -1,6 +1,7 @@
 var Poll = (function() {
   var requestId = <%- pollInfo === 'null' ? false : JSON.parse(pollInfo).id %>,
       pollInfo = <%- pollInfo %>,
+      userPhoneNumber = '<%- userPhoneNumber %>',
       apiPath = '<%- basePath %>',
       voteLink = '<%- voteLink %>',
       feedbackLink = '<%- feedbackLink %>',
@@ -366,7 +367,7 @@ var Poll = (function() {
     return pollInfo
       && pollInfo.poll_setting
       && pollInfo.poll_setting.smsEnabled
-      && pollInfo.poll_setting.smsNumber;
+      && userPhoneNumber;
   }
 
   function getFirstQuestion() {
