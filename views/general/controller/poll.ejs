@@ -1,7 +1,7 @@
 var Poll = (function() {
   var requestId = <%- pollInfo === 'null' ? false : JSON.parse(pollInfo).id %>,
       pollInfo = <%- pollInfo %>,
-      userPhoneNumber = '<%- userPhoneNumber %>',
+      userPhoneNumber = '<%- typeof userPhoneNumber === 'string' ? userPhoneNumber : '' %>',
       apiPath = '<%- basePath %>',
       voteLink = '<%- voteLink %>',
       feedbackLink = '<%- feedbackLink %>',
