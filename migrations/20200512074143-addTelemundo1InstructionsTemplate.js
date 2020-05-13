@@ -6,8 +6,8 @@ module.exports = {
       queryInterface.bulkInsert('templates', [
         {
           templateId: 71,
-          title: 'encuestaInstructions',
-          name: 'Encuesta Instructions',
+          title: 'telemundo1Instructions',
+          name: 'Telemundo1 Instructions',
           assetId: 201,
           type: 'on-air',
           class: 'instructions',
@@ -16,9 +16,9 @@ module.exports = {
       ]),
       queryInterface.bulkInsert('assets', [
         {
-          uri: '/static/img/encuestaInstructions.jpg',
+          uri: '/static/img/telemundo1Instructions.jpg',
           type: 'template',
-          label: 'Encuesta Instructions'
+          label: 'Telemundo1 Instructions'
         }
       ])
     ])

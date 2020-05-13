@@ -7,7 +7,7 @@ module.exports = {
         {
           templateId: 72,
           title: 'nbc1Instructions',
-          name: 'NBC Instructions',
+          name: 'NBC1 Instructions',
           assetId: 201,
           type: 'on-air',
           class: 'instructions',
@@ -18,7 +18,7 @@ module.exports = {
         {
           uri: '/static/img/nbc1Instructions.jpg',
           type: 'template',
-          label: 'NBC Instructions'
+          label: 'NBC1 Instructions'
         }
       ])
     ])
