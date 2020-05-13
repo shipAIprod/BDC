@@ -1,0 +1,42 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head'); %>
+  <link href='//fonts.googleapis.com/css?family=Poppins:400,700' rel='stylesheet'>
+  <link rel="stylesheet" href="static/css/style-telemundo.css">
+</head>
+
+<body class="resultspanel blue-theme resultspanel-instructions">
+  <!-- Full results -->
+  <section class="fullresults">
+    <div class="fullresults-body">
+      <div class="questionbox">
+        <span class="fullresults-question question-text"> </span>
+      </div>
+      <div class="instructions">
+        <ul class="list-unstyled list-instructions poll-options">
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="instructions-phone">
+    <p class="content-cta-phone"> (000) XXX-XXXX </p>
+  </div>
+
+  <!-- End Screen -->
+  <div class="templates">
+    <li class="poll-item">
+      <span class="badge">Opcion</span> for
+      <span class="option-vote option-text"></span>
+    </li>
+  </div>
+  
+  <%- include('on-air/common'); %>
+  <script type="text/javascript">
+    <%- include('on-air/controller/general'); %>
+  </script>
+</body>
+
+</html>

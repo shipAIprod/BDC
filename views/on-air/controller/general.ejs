@@ -83,6 +83,10 @@ function putPollContent() {
   for (var i = 0; i < numOptions; ++i) {
     putOption(pollOptions[i], i + 1, (i + 1) === numOptions);
   }
+
+  if (Poll.getSMSNumber()) {
+    $('.instructions-phone .content-cta-phone').text(Poll.getSMSNumber());
+  }
 }
 
 function putOption(optionData, index, isLast) {
@@ -95,6 +99,7 @@ function putOption(optionData, index, isLast) {
     update = true;
   }
 
+  $row.addClass('result' + index);
   initAnim && !noActiveOptions && $row.addClass('active');
   $row.attr('data-option', optionData.id);
   $row.find('.bar-answer .bar-animated-text, .option-text').text(optionData.optionText);
