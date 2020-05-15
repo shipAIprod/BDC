@@ -8,6 +8,7 @@ import User from '../../models/user';
 import Group from '../../models/group';
 import EndpointSetting from '../../models/endpoint_setting';
 import Plan from '../../models/plan';
+import PlanTier from '../../models/plan_tier';
 import UserSettings from '../../models/user_settings';
 import userPhoneNumber from '../../controllers/user/phoneNumber';
 import tokenStore from '../../controllers/auth/tokenStore';
@@ -53,10 +54,16 @@ export function login(req, res, next) {
         where: {
           email: req.body.email
         },
-        include: [Plan, EndpointSetting, Group, UserSettings]
+        include: [
+          {
+            model: Plan,
+            include: [PlanTier]
+          },
+          EndpointSetting, Group, UserSettings
+        ]
       })
-        .then(user => returnResponse(err, user))
-        .catch(err => returnResponse(err, user));
+        .then(populatedUser => returnResponse(null, populatedUser))
+        .catch(dbError => returnResponse(dbError, user));
     } else {
       returnResponse(err, user);
     }

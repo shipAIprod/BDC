@@ -5,6 +5,7 @@ import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import Group from '../models/group';
 import EndpointSetting from '../models/endpoint_setting';
 import Plan from '../models/plan';
+import PlanTier from '../models/plan_tier';
 import UserSettings from '../models/user_settings';
 
 import User from '../api/users/user.model';
@@ -21,8 +22,12 @@ function authenticate(email, password) {
   return User.findOne({
     where: {
       email
-    }, include: [
-      Plan, EndpointSetting, Group, UserSettings
+    },
+    include: [
+      {
+        model: Plan,
+        include: [PlanTier]
+      }, EndpointSetting, Group, UserSettings
     ]
   }).then((user) => {
     if (!user) throw new IncorrectUsernameError();
