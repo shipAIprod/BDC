@@ -77,15 +77,14 @@ export function logout(req, res) {
 
 export function refresh(req, res) {
   const userId = req.token && req.token.id;
-  if (!userId) {
+  const revision = req.token && req.token.revision;
+  if (!userId || !revision) {
     return res.status(400).end();
   }
   const elapsedTime = Math.round(Date.now() / 1000) - req.token.iat;
   if (elapsedTime >= oneHourInSeconds) {
     res.json({
-      token: createJwtToken({
-        id: userId
-      })
+      token: createJwtToken({ id: userId, revision })
     });
   } else {
     res.status(200).end();
