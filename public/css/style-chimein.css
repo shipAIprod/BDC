@@ -519,6 +519,9 @@ a:focus, button:focus {
   opacity: 0;
   transform: translateY(50px);
 }
+.content-cta-phone {
+  font-size: 70px;
+}
 .list-instructions {
   font-weight: 700;
   font-size: 55px;
