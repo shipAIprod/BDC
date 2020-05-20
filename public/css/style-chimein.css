@@ -286,7 +286,6 @@ a:focus, button:focus {
   position: absolute;
   left: 100px;
   right: 100px;
-  bottom: 0;
   top: 70px;
   transition: all 800ms cubic-bezier(0.175, 0.885, 0.320, 1.275);
   transform: scale(.6) translateY(150px);
@@ -319,9 +318,6 @@ a:focus, button:focus {
 }
 .fullresults-vote p {
   font-size: 36px;
-}
-.fullresults-body {
-  padding: 80px 100px;
 }
 .fullresults-question {
   color: #12253A;
@@ -411,10 +407,11 @@ a:focus, button:focus {
 .blue-theme .fullresults {
   background-color: transparent;
   background-image: none;
-  bottom:  auto;
-  left: 300px;
-  top: 120px;
-  right: 300px
+  bottom: 200px;
+  left: 380px;
+  top: 340px;
+  right: 350px;
+  overflow: scroll;
 }
 .blue-theme .fullresults-header {
   text-align: center;
@@ -426,9 +423,6 @@ a:focus, button:focus {
   font-size: 36px;
   color: #80afe8;
   font-weight: normal;
-}
-.blue-theme .fullresults-body {
-  padding-top: 200px;
 }
 .blue-theme .fullresults-question {
   text-align: left;
@@ -564,6 +558,26 @@ a:focus, button:focus {
   opacity: 1;
   transform: translateY(0);
   transition-delay: 2.1s;
+}
+.start .list-instructions > li:nth-child(4) {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 2.4s;
+}
+.start .list-instructions > li:nth-child(5) {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 2.7s;
+}
+.start .list-instructions > li:nth-child(6) {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 3s;
+}
+.start .list-instructions > li:nth-child(7) {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 3.3s;
 }
 
 @font-face {
