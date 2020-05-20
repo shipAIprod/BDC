@@ -128,7 +128,7 @@ function processVotes() {
   //ddbMetric.put({tableName: 'analytics-option-source'}, polls);
 }
 
-const insertToPollVoters = ({ voterId, source, pollId, optionId, feedback: optionText, dateTime }, callback) =>
+const insertToPollVoters = ({ voterId, source, pollId, optionId, feedback: optionText, dateTime }) =>
   docClient.put({
     TableName: 'poll-voters',
     Item: {
@@ -140,15 +140,19 @@ const insertToPollVoters = ({ voterId, source, pollId, optionId, feedback: optio
       source,
       optionText
     }
-  }, (err) => callback(err));
+  }).promise();
 
 function injest(inputData, callback) {
   console.log('injest', inputData, '-', new Date());
-  Cache.canVoteOnPoll(inputData, function(canVote) {
+  Cache.canVoteOnPoll(inputData, (canVote) => {
     if (!canVote) return callback(true);
-    processVote(inputData, function(err) {
+    processVote(inputData, async (err) => {
       if (err) return callback(err);
-      insertToPollVoters(inputData, (err) => callback(err));
+      try {
+        await insertToPollVoters(inputData);
+      } catch (error) {
+        callback(error);
+      }
     });
   });
 }

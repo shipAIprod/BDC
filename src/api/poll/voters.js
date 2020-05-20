@@ -2,8 +2,14 @@ import getVotersByPollId from '../../controllers/poll/DDB/getVoters';
 
 const getVoters = async (req, res, next) => {
   try {
-    const { pollId } = req.params;
-    const { source } = req.query;
+    const {
+      params: {
+        pollId
+      },
+      query: {
+        source
+      }
+    } = req;
     const voters = await getVotersByPollId(pollId, source);
     res.send(voters.Items);
   } catch (error) {
