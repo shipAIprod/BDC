@@ -19,6 +19,7 @@ import responseController from '../../controllers/responseLimit';
 import pollReport from './report';
 import { getQRCode } from './qr-code';
 import { getCountries, requestPhoneNumber } from './phone';
+import getVoters from './voters';
 
 const router = express.Router();
 
@@ -57,5 +58,6 @@ router.post('/scheduled/start', update.isScheduledPollAuthTokenValid, update.act
 router.post('/scheduled/stop', update.isScheduledPollAuthTokenValid, update.stop);
 router.get('/scheduled/report/:period', pollReport.isAuthTokenValid, pollReport.getReport);
 router.get('/qr-code/:eventCode', getQRCode);
+router.get('/:pollId/voters', getVoters);
 
 module.exports = router;

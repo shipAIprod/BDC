@@ -119,7 +119,7 @@ const activate = (req, res, next) => {
         return res.status(400).json({ error: "poll doesn't exist"});
       }
       currentPoll = poll;
-      if (req.user.planId  !== 8) {
+      if (req.user.planId !== 8) {
         return callback(true);
       }
       if(currentPoll.poll_setting.smsEnabled) {

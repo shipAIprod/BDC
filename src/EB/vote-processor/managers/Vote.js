@@ -1,6 +1,7 @@
 const docClient = require('../helpers/DDBConnection');
 const Clients = require('../helpers/Clients');
 const Cache = require('../helpers/Cache');
+const utils = require('../helpers/utils');
 
 const votes = {};
 const analytics = {};
@@ -127,12 +128,31 @@ function processVotes() {
   //ddbMetric.put({tableName: 'analytics-option-source'}, polls);
 }
 
+const insertToPollVoters = ({ voterId, source, pollId, optionId, feedback: optionText, dateTime }) =>
+  docClient.put({
+    TableName: 'poll-voters',
+    Item: {
+      voteId: utils.uuidv4(),
+      optionId,
+      pollId,
+      voterId,
+      dateTime,
+      source,
+      optionText
+    }
+  }).promise();
+
 function injest(inputData, callback) {
   console.log('injest', inputData, '-', new Date());
-  Cache.canVoteOnPoll(inputData, function(canVote) {
+  Cache.canVoteOnPoll(inputData, (canVote) => {
     if (!canVote) return callback(true);
-    processVote(inputData, function(err) {
-      callback(err);
+    processVote(inputData, async (err) => {
+      if (err) return callback(err);
+      try {
+        await insertToPollVoters(inputData);
+      } catch (error) {
+        callback(error);
+      }
     });
   });
 }
