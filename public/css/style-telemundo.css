@@ -287,13 +287,14 @@ a:focus, button:focus {
 .fullresults {
   background-image:linear-gradient(-90deg,rgb(243,250,252) 0%,rgb(236,243,247) 100%);
   position: absolute;
-  left: 120px;
+  left: 200px;
   right: 100px;
-  bottom: 0;
-  top: 90px;
+  bottom: 100px;
+  top: 290px;
   transition: all 800ms cubic-bezier(0.175, 0.885, 0.320, 1.275);
   transform: scale(.6) translateY(150px);
   opacity: 0;
+  overflow: scroll;
 }
 .start .fullresults {
   opacity: 1;
@@ -322,9 +323,6 @@ a:focus, button:focus {
 }
 .fullresults-vote p {
   font-size: 36px;
-}
-.fullresults-body {
-  padding: 80px 100px;
 }
 .fullresults-question {
   color: #12253A;
@@ -411,7 +409,6 @@ a:focus, button:focus {
 .blue-theme .fullresults {
   background-color: transparent;
   background-image: none;
-  bottom:  auto;
 }
 .blue-theme .fullresults-header {
   text-align: center;
@@ -424,9 +421,6 @@ a:focus, button:focus {
   color: #80afe8;
   font-weight: normal;
 }
-.blue-theme .fullresults-body {
-  padding-top: 200px;
-}
 .blue-theme .fullresults-question {
   text-align: center;
   color: #fff;
@@ -436,7 +430,7 @@ a:focus, button:focus {
   padding-bottom: 45px;
 }
 .blue-theme .fullresults-results {
-  padding-left: 300px;
+  padding-left: 400px;
 }
 .blue-theme .fullresults .result p {
   color: #fff;
@@ -608,7 +602,7 @@ a:focus, button:focus {
   transform: translateY(0);
   transition-delay: 1.5s;
 }
-.start .list-instructions > li:nth-child(3) {
+.start .list-instructions > li {
   opacity: 1;
   transform: translateY(0);
   transition-delay: 1.8s;

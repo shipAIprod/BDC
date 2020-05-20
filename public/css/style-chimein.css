@@ -559,25 +559,10 @@ a:focus, button:focus {
   transform: translateY(0);
   transition-delay: 2.1s;
 }
-.start .list-instructions > li:nth-child(4) {
+.start .list-instructions > li {
   opacity: 1;
   transform: translateY(0);
   transition-delay: 2.4s;
-}
-.start .list-instructions > li:nth-child(5) {
-  opacity: 1;
-  transform: translateY(0);
-  transition-delay: 2.7s;
-}
-.start .list-instructions > li:nth-child(6) {
-  opacity: 1;
-  transform: translateY(0);
-  transition-delay: 3s;
-}
-.start .list-instructions > li:nth-child(7) {
-  opacity: 1;
-  transform: translateY(0);
-  transition-delay: 3.3s;
 }
 
 @font-face {
