@@ -4,8 +4,6 @@ import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import PollSettings from '../../models/poll_settings';
 import Template from '../../models/template';
-const { Op } = require("sequelize");
-
 const { Op } = require('sequelize');
 
 const getActive = (userId, clb) => {
