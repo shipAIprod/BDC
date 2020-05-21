@@ -14,6 +14,7 @@ import VotePercentages from '../../api/poll/votePercentages';
 import clients from '../event/clients';
 import hash from 'hash.js';
 import * as UserController from '../users/users.controller';
+import ActivationLock from '../../controllers/poll/activationLock';
 const { Op } = require('sequelize');
 
 /**
@@ -110,10 +111,13 @@ const remove = (req, res) => {
  * @param req
  * @param res
  */
-const activate = (req, res, next) => {
+const activate = async (req, res, next) => {
   const pollId = req.body.pollId;
   const userId = req.user.id;
   let currentPoll;
+  if (await ActivationLock.isLocked(userId)) {
+    return res.status(403).json({ error: 'Activation is in progress' });
+  }
   const canBeActivated = (callback) => {
     getPoll.getPollByPollIdAndUserId(req.body.pollId, userId, (poll) => {
       if (!poll) {
@@ -132,23 +136,28 @@ const activate = (req, res, next) => {
   const doActivate = (stoppedPollId) => {
     update.updateByKeyValues(pollId, userId, ['isActive'], [true],
       () => {
-          insertDataIntoDDB({
-            poll: currentPoll,
-            userData: req.user,
-            makePollActive: true,
-            isNew: false
-          }, (err) => {
-            if (err) {
-              return res.status(400);
-            }
-            req.returnData = {
-              stoppedPollId
-            };
-            next();
-          });
-      }, error => res.status(400).json({ error}));
+        insertDataIntoDDB({
+          poll: currentPoll,
+          userData: req.user,
+          makePollActive: true,
+          isNew: false
+        }, (err) => {
+          ActivationLock.unlock(userId);
+          if (err) {
+            return res.status(400);
+          }
+          req.returnData = {
+            stoppedPollId
+          };
+          next();
+        });
+      }, (error) => {
+        ActivationLock.unlock(userId);
+        res.status(400).json({ error})
+      });
   };
   canBeActivated(() => {
+    ActivationLock.set(userId);
     getPoll.getActive(userId, (poll) => {
       if (poll) {
         update.updateByKeyValues(poll.id, userId, ['isActive'], [false], () => {
@@ -159,7 +168,8 @@ const activate = (req, res, next) => {
               isDeletion: false,
               userId
             }, (err) => {
-              if(err) {
+              if (err) {
+                ActivationLock.unlock(userId);
                 return res.status(400).json({ error: 'Failed to activate'});
               }
               doActivate(poll.id);
@@ -167,9 +177,14 @@ const activate = (req, res, next) => {
             console.log('Poll settings updated for poll ', pollId);
             console.log('returned data  ', data);
           }).catch(err => {
+            ActivationLock.unlock(userId);
             console.log('error when updating poll settings scheduled', err);
+            return res.status(400);
           });
-        }, error => res.status(400).json({ error}));
+        }, (error) => {
+          ActivationLock.unlock(userId);
+          res.status(400).json({ error});
+        });
       } else {
         doActivate();
       }
