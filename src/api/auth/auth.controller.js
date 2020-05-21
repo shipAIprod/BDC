@@ -12,8 +12,6 @@ import PlanTier from '../../models/plan_tier';
 import UserSettings from '../../models/user_settings';
 import userPhoneNumber from '../../controllers/user/phoneNumber';
 import tokenStore from '../../controllers/auth/tokenStore';
-const { Op } = require("sequelize");
-
 const { Op } = require('sequelize');
 
 const basePath = process.env.SERVER_ORIGIN;
