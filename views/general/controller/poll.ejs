@@ -1,6 +1,7 @@
 var Poll = (function() {
   var requestId = <%- pollInfo === 'null' ? false : JSON.parse(pollInfo).id %>,
       pollInfo = <%- pollInfo %>,
+      userPhoneNumber = '<%- typeof userPhoneNumber === 'string' ? userPhoneNumber : '' %>',
       apiPath = '<%- basePath %>',
       voteLink = '<%- voteLink %>',
       feedbackLink = '<%- feedbackLink %>',
@@ -370,6 +371,13 @@ var Poll = (function() {
     return pollInfo.poll_questions[0].poll_options;
   }
 
+  function getSMSNumber() {
+    return pollInfo
+      && pollInfo.poll_setting
+      && pollInfo.poll_setting.smsEnabled
+      && userPhoneNumber;
+  }
+
   function getFirstQuestion() {
     if(pollInfo && pollInfo.poll_questions && pollInfo.poll_questions.length) {
       return pollInfo.poll_questions[0].question;
@@ -554,6 +562,7 @@ var Poll = (function() {
     haveStoryLink: haveStoryLink,
     diff: shouldRedrawView,
     getOptions: getOptions,
+    getSMSNumber: getSMSNumber,
     getStoryLink: storyLinkProps,
     onClosing: onClosing,
     resultsPageText: resultsPageText,

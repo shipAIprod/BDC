@@ -1328,7 +1328,8 @@ i {
   border-bottom: 1px solid #ddd;
 }
 
-.logobox .logobox-logo img {
+.logobox .logobox-logo img,
+.logobox .logobox-logo svg {
   position: absolute;
   left: 50%;
   top: 50%;

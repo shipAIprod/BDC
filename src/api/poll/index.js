@@ -7,7 +7,7 @@ import analytics from './analytics';
 import pollList from './list';
 import pollListPublic from './listPublic';
 import pollPagePublic from './pagePublic';
-import pollListAllUsers from './allUsers'; // TODO: Deprecated
+
 import getPollTotalCount from './totalCount';
 import pollsPageLength from './pollsPageLength';
 import VotePercentages from './votePercentages';
@@ -17,6 +17,9 @@ import nextPoll from './next';
 import twitterController from '../twitter/controller';
 import responseController from '../../controllers/responseLimit';
 import pollReport from './report';
+import { getQRCode } from './qr-code';
+import { getCountries, requestPhoneNumber } from './phone';
+import getVoters from './voters';
 
 const router = express.Router();
 
@@ -43,6 +46,9 @@ router.get('/:accountName/activePollId', active.getActivePollIdByAccountName);
 router.get('/activePoll', active.getActivePollByUserId);
 router.get('/active', active.hasActivePoll);
 router.get('/next', nextPoll.getLatestPollQuestions);
+router.get('/countries', getCountries);
+router.get('/request-phone', requestPhoneNumber);
+router.get('/latest', active.getLatestPoll);
 router.get('/data', active.getWebPollByPollId); // TODO: That needs to be tokenized
 router.get('/:pollId', active.getWebPollByPollId); // TODO: That needs to be tokenized
 router.delete('/', update.remove);
@@ -51,6 +57,8 @@ router.put('/reset/all', update.resetAll);
 router.post('/scheduled/start', update.isScheduledPollAuthTokenValid, update.activate(), twitterController.prepareData, twitterController.tweet());
 router.post('/scheduled/stop', update.isScheduledPollAuthTokenValid, update.stop);
 router.get('/scheduled/report/:period', pollReport.isAuthTokenValid, pollReport.getReport);
+router.get('/qr-code/:eventCode', getQRCode);
+router.get('/:pollId/voters', getVoters);
 
 router.put('/activateS', update.checkSocketRoom, update.start());
 router.put('/stopS', update.checkSocketRoom, update.stop);

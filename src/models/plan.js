@@ -1,10 +1,10 @@
 import Sequelize from 'sequelize';
-import database from '../lib/database.js';
+import database from '../lib/database';
 
-let Plan = database.define('plan', {
+const Plan = database.define('plan', {
   externalId: {
     type: Sequelize.STRING,
-    allowNull: true
+    allowNull: true,
   },
   price: {
     type: Sequelize.INTEGER,
@@ -12,7 +12,7 @@ let Plan = database.define('plan', {
   },
   featureList: {
     type: Sequelize.TEXT,
-    allowNull: true
+    allowNull: true,
   },
   recurringPrice: {
     type: Sequelize.INTEGER,
@@ -20,12 +20,15 @@ let Plan = database.define('plan', {
   },
   extraInfo: {
     type: Sequelize.STRING,
-    allowNull: true
+    allowNull: true,
   },
   phoneNumberCount: {
     type: Sequelize.INTEGER,
-    allowNull: true
-  }
+    allowNull: true,
+  },
+  tierId: {
+    type: Sequelize.INTEGER,
+  },
 });
 
 export default Plan;

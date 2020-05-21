@@ -1,0 +1,46 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head'); %>
+  <link href='//fonts.googleapis.com/css?family=Poppins:400,700' rel='stylesheet'>
+  <link rel="stylesheet" href="static/css/style-chimein.css">
+</head>
+
+<body class="resultspanel blue-theme resultspanel-instructions">
+  <!-- Full results -->
+  <section class="fullresults">
+    <div class="fullresults-body">
+      <div class="questionbox">
+        <span class="fullresults-question question-text"> </span>
+      </div>
+      <br />
+      <div class="instructions">
+        <div class="instructions-phone">
+          <div class="instructions-intro">
+            Vote by texting or calling:
+            <p class="content-cta-phone"> (000) XXX-XXXX </p>
+          </div>
+        </div>
+      
+        <ul class="list-unstyled list-instructions poll-options">
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- End Screen -->
+  <div class="templates">
+    <li class="poll-item">
+      Text <span class="badge option-index"></span>
+      for <span class="option-vote option-text"></span>
+    </li>
+  </div>
+  
+  <%- include('on-air/common'); %>
+  <script type="text/javascript">
+    <%- include('on-air/controller/general'); %>
+  </script>
+</body>
+
+</html>

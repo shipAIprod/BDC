@@ -1,9 +1,10 @@
 import Sequelize from 'sequelize';
-import database from '../lib/database.js';
-import Asset from './asset';
-import GroupAsset from "./group_asset";
 
-let Group = database.define('group', {
+import Asset from './asset';
+import GroupAsset from './group_asset';
+import database from '../lib/database';
+
+const Group = database.define('group', {
   groupId: {
     type: Sequelize.INTEGER,
     primaryKey: true,

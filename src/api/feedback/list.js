@@ -92,7 +92,7 @@ export function getLastReceived(req, res) {
 
 export function getList(req, res) {
   let state = req.path.substring(req.path.lastIndexOf('/') + 1);
-  if (['unread', 'archived', 'starred'].indexOf(state) === -1) {
+  if (['unread', 'archived', 'starred', 'profane'].indexOf(state) === -1) {
     state = false;
   }
 
@@ -122,7 +122,7 @@ export const getOpenFeedback = (req, res, next) => {
 };
 
 export const getListByPollId = (req, res) => {
-  const states = ['all', 'unread', 'starred', 'archived'];
+  const states = ['all', 'unread', 'starred', 'archived', 'profane'];
   if(!req.pollId ||
      !req.query.state ||
      states.indexOf(req.query.state) === -1) {
@@ -177,10 +177,13 @@ export const getCSV = (req, res) => {
       }
       const rows = [];
       for(let i = 0; i < data.length; ++i) {
+        const author = pollInfo.poll_setting.anonymousVoting
+          ? 'Anonymous'
+          : (isNaN(+data[i].author) ? 'Web User' : data[i].author);
         rows.push({
           Question: pollInfo.poll_questions[0].question,
           Message: data[i].message,
-          Author: (isNaN(+data[i].author)) ? 'Web User' : data[i].author,
+          Author: author,
           DateTime: new Date(data[i].receivedTimeStamp).toUTCString(),
           State: data[i].state,
           Source: data[i].source

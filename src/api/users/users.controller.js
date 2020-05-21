@@ -45,10 +45,13 @@ export function userInfoDeprecated(userId, cb, slim = true) {
       id: userId,
     },
     include: [
-      Plan,
+      {
+        model: Plan,
+        include: [PlanTier],
+      },
       Group,
       EndpointSetting,
-      UserSettings
+      UserSettings,
     ],
   })
     .then((user) => {
@@ -56,7 +59,7 @@ export function userInfoDeprecated(userId, cb, slim = true) {
         UserHelper.censorUserData(user.dataValues, true);
         user.dataValues.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
         if (slim) {
-          user = user.dataValues;
+          user = user.toJSON();
         }
       }
       cb(null, user);
@@ -619,6 +622,7 @@ export const getUserTwilioData = async (userId) => {
     return {};
   }
 };
+
 
 export const addUserToGroup = (groupId, userId) =>
   UserGroup.create({

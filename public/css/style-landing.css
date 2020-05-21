@@ -5763,6 +5763,10 @@ i {
   text-transform: uppercase;
 }
 
+.pointer {
+  cursor: pointer;
+}
+
 .form .form__error {
   display: block;
   background-color: rgba(220, 99, 78, 0.12);

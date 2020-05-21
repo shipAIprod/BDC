@@ -272,7 +272,8 @@ function updateUserData (paymentData) {
       if (currentPage === 'upgrade') {
         window.location.href = basePath + '../';
       } else {
-        window.location.href = basePath + 'api/v1/registration/signup-onboarding';
+        // window.location.href = basePath + 'api/v1/registration/signup-onboarding';
+        window.location.href = '/poll/list';
       }
     },
     error: function (data) {

@@ -1,4 +1,3 @@
-import controller from './controller';
 import twilioController from '../../controllers/twilio/controller';
 import PlanController from '../../controllers/plan/index';
 import model from '../../controllers/model/template';
@@ -6,30 +5,36 @@ import model from '../../controllers/model/template';
 const modelCurry = base => (options = {}) => Object.assign(base, options);
 const getTemplateModel = modelCurry(model.get());
 
-let renderSignUpTemplate = (req, res) => {
+const getSignUpTemplate = viewPath => (req, res) => {
   const basePath = process.env.API_ROOT;
-  res.render('registration/signup', getTemplateModel({
+  res.render(viewPath, getTemplateModel({
     socialAuthLinks: JSON.stringify({
       google: `${basePath}api/v1/auth/google`,
-      facebook: `${basePath}api/v1/auth/facebook`
+      facebook: `${basePath}api/v1/auth/facebook`,
     }),
     PPTLinks: JSON.stringify(model.getPPT()),
-    recaptchaClientKey: process.env.GRECAPTCHA_CLIENT_KEY
+    recaptchaClientKey: process.env.GRECAPTCHA_CLIENT_KEY,
   }));
 };
 
-let renderPlansPage = (req, res) => {
+const renderSignUpTemplate = getSignUpTemplate('registration/signup');
+
+const renderSignUpTemplateV2 = getSignUpTemplate('registration/signup-v2');
+
+const renderSignUpTemplateV3 = getSignUpTemplate('registration/signup-v3');
+
+const renderPlansPage = (req, res) => {
   console.log('in rendering function');
   res.render('registration/signup-plans', getTemplateModel());
 };
 
-let renderPaymentPage = (req, res) => {
+const renderPaymentPage = (req, res) => {
   // TODO: Generalize this, should request plans separately, not here
-  PlanController.getPlans(plans => {
+  PlanController.getPlans((plans) => {
     if (plans) {
       res.render('registration/signup-payment', getTemplateModel({
         StripeKey: process.env.stripePublishableKey,
-        plans
+        plans,
       }));
     } else {
       res.status(400).json({ error: 'error when getting this page, please try again' });
@@ -37,22 +42,21 @@ let renderPaymentPage = (req, res) => {
   }, () => {
     res.status(400).json({ error: 'error when getting this page, please try again' });
   });
-
 };
 
-let renderSuccessPage = (req, res) => {
+const renderSuccessPage = (req, res) => {
   res.render('registration/signup-success', getTemplateModel());
 };
 
-let renderPurchasePage = (req, res) => {
+const renderPurchasePage = (req, res) => {
   res.render('registration/purchase-success', getTemplateModel());
 };
 
-let renderOnBoardingPage = (req, res) => {
+const renderOnBoardingPage = (req, res) => {
   twilioController.getPhoneNumbersByAreaCode(null, 'US', null, (phoneList) => {
     res.render('registration/signup-onboarding', getTemplateModel({
       phoneList,
-      PPTLinks: JSON.stringify(model.getPPT())
+      PPTLinks: JSON.stringify(model.getPPT()),
     }));
   });
 };
@@ -69,4 +73,6 @@ export default {
   renderPurchasePage,
   renderOnBoardingPage,
   renderEmailForm,
+  renderSignUpTemplateV2,
+  renderSignUpTemplateV3,
 };

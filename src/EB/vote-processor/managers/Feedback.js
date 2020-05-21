@@ -1,8 +1,9 @@
 const docClient = require('../helpers/DDBConnection');
 const Clients = require('../helpers/Clients');
-const ddbMetric = require('../helpers/DDBMetric');
+const Cache = require('../helpers/Cache');
 const utils = require('../helpers/utils');
 const async = require('async');
+const Filter = require('bad-words');
 
 const DDBBatchLimit = 25;
 const tableName = 'feedback';
@@ -77,6 +78,7 @@ function processFeedback(feedbackInfo, callback) {
 
   const feedbackId = utils.uuidv4();
   const timeReceived = new Date().getTime();
+  const filter = new Filter();
 
   feedback.push({
     PutRequest: {
@@ -88,6 +90,7 @@ function processFeedback(feedbackInfo, callback) {
         pollId: +feedbackInfo.pollId,
         author: feedbackInfo.voterId,
         receivedTimeStamp: timeReceived,
+        // state: filter.isProfane(feedbackInfo.feedback) ? 'profane' : 'unread',
         state: 'unread',
         source: feedbackInfo.source,
         message: feedbackInfo.feedback
@@ -102,6 +105,7 @@ function processFeedback(feedbackInfo, callback) {
     feedbackId: feedbackId,
     pollId: +feedbackInfo.pollId,
     receivedTimeStamp: timeReceived,
+    // state: filter.isProfane(feedbackInfo.feedback) ? 'profane' : 'unread',
     state: 'unread',
     source: feedbackInfo.source,
     message: feedbackInfo.feedback
@@ -109,7 +113,15 @@ function processFeedback(feedbackInfo, callback) {
   callback(false);
 }
 
+function injest(inputData, callback) {
+  console.log('injest', inputData, '-', new Date());
+  Cache.canVoteOnPoll(inputData, function(canVote) {
+    if (!canVote) return callback(true);
+    processFeedback(inputData, callback);
+  });
+}
+
 module.exports = {
   onTick,
-  injest: processFeedback
+  injest,
 };

@@ -6241,8 +6241,17 @@ i {
   box-shadow: none;
 }
 
-.form .form-group.has-error .form__error {
+.form .form-group.has-error .form__error,
+.form .form-group.has-error .form-input-error {
   display: block;
+}
+
+.form .form-group .red {
+  color: #F3A6B5;
+}
+
+.form .form-group .green {
+  color: #65d78396;
 }
 
 .form .form-group.form-group--tight {
@@ -6358,7 +6367,7 @@ i {
 
 .form .form-group.form-group--passcontrol .btn-showhidepassword {
   display: inline-block;
-  padding: 12px 10px;
+  padding: 0 10px;
   position: absolute;
   right: 0;
   bottom: 0;
@@ -6367,18 +6376,62 @@ i {
   font-size: 11px;
   font-weight: 500;
   text-transform: uppercase;
+  top: 12px;
 }
 
-.form .form__error {
+.form .form-group.form-group--passcontrol .btn-showhidepassword.show-password-v1 {
+  top: 33px;
+  float: right;
+}
+
+.pointer {
+  cursor: pointer;
+}
+
+.form .form__error,
+.form .form-input-error {
   display: block;
-  background-color: rgba(220, 99, 78, 0.12);
-  color: #DC634E;
+  color: #F3A6B5;
   padding: 3px 6px;
   font-size: 13px;
   border-bottom-left-radius: 4px;
   border-bottom-right-radius: 4px;
   margin-top: -1px;
   display: none;
+  font-weight: normal;
+}
+
+.form .form__success {
+  display: block;
+  color: #65d78396;
+  padding: 3px 6px;
+  font-size: 13px;
+  border-bottom-left-radius: 4px;
+  border-bottom-right-radius: 4px;
+  margin-top: -1px;
+  font-weight: bold;
+}
+
+.form .show-hide-psw {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: row-reverse !important;
+}
+
+.requirement-block {
+  padding-top: 10px;
+}
+
+#valid-password {
+  color: #13945D;
+  background-color: #71ef9145;
+  font-weight: normal;
+}
+
+.show-hide-password-block {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .form .form-head {

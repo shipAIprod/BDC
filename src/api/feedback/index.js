@@ -10,6 +10,7 @@ router.get('/count', getCount);
 router.get('/unread', getList);
 router.get('/starred', getList);
 router.get('/archived', getList);
+router.get('/profane', getList);
 router.get('/csv/:pollId', getCSV);
 router.get('/open', getOpenFeedback, getListByPollId); // TODO: is this an appropriate path?
 router.put('/', stateChange);

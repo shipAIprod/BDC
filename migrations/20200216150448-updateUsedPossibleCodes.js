@@ -8,13 +8,11 @@ module.exports = {
       }
     )
     .then((codes) => {
-      const promises = codes.map((data) =>
-        queryInterface.sequelize.query(
-          `UPDATE possible_event_codes SET used=1 WHERE code = ${data.eventCode}`, {
-          type: Sequelize.QueryTypes.UPDATE
-        })
-      );
-      return Promise.all(promises);
+      const inStr = codes.map(e => e.eventCode).join(", ");
+      return queryInterface.sequelize.query(
+        `UPDATE possible_event_codes SET used=1 WHERE code IN (${inStr})`, {
+        type: Sequelize.QueryTypes.UPDATE
+      });
     }),
 
   down: (queryInterface, Sequelize) => { }

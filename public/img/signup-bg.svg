@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="834px" height="1024px" viewBox="0 0 834 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 63.1 (92452) - https://sketch.com -->
+    <title>signup-bg</title>
+    <desc>Created with Sketch.</desc>
+    <g id="final" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" opacity="0.100000001">
+        <g id="signup2" transform="translate(-606.000000, 0.000000)">
+            <g id="signup-bg" transform="translate(494.252002, -299.739196)">
+                <rect id="Rectangle" fill="#FE4854" style="mix-blend-mode: multiply;" transform="translate(776.995995, 559.000000) rotate(-315.000000) translate(-776.995995, -559.000000) " x="507.495995" y="39" width="539" height="1040" rx="269.5"></rect>
+                <rect id="Rectangle-Copy" fill="#00D680" style="mix-blend-mode: multiply;" transform="translate(558.500000, 1115.493037) rotate(-315.000000) translate(-558.500000, -1115.493037) " x="289" y="595.493037" width="539" height="1040" rx="269.5"></rect>
+            </g>
+        </g>
+    </g>
+</svg>
