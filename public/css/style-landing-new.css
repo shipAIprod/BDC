@@ -6401,6 +6401,13 @@ i {
   font-weight: normal;
 }
 
+#create-user-form .form__error,
+#create-user-form .form-input-error {
+  padding: 5px 0;
+  color: rgba(38, 38, 51, 0.6);
+  font-size: 12px;
+}
+
 .form .form__success {
   display: block;
   color: #65d78396;
