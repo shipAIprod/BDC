@@ -32,38 +32,36 @@ function processPasswordValidation(selector, isValid) {
 }
 
 function validatePassword(password) {
-  var invalidCriterias = [];
-  passwordValidator.forEach(function (el) {
-    var isValid = el.isValid(password);
-    invalidCriterias.push(el);
-    processPasswordValidation(el.selector, isValid);
-  });
-
-  $('#submit-btn').attr('disabled', !isStrongPassword(password));
-
-  return !!invalidCriterias.length;
+  var isValid = isOkPassword(password) || isStrongPassword(password);
+  $('#submit-btn').attr('disabled', !isValid);
+  return isValid;
 }
 
 function validatePasswordField(target) {
   var element = $(target).closest('.form-group');
   var isValid = true;
 
-  if (!isStrongPassword(target.value)) {
-    $('#valid-password').css('visibility', 'hidden');
-    $('.requirement-block').removeClass('hidden-block');
-    addErrorMessage(element, 'Weak password. Please, edit to sign up.');
-    isValid = false;
-  } else {
-    $('#valid-password').css('visibility', 'visible');
-    $('.requirement-block').addClass('hidden-block');
+  if (isStrongPassword(target.value)) {
+    $('#valid-strong-password').show();
+    $('#valid-ok-password').hide();
     deleteErrorMessage(element);
+  } else if (isOkPassword(target.value)) {
+    $('#valid-ok-password').show();
+    $('#valid-strong-password').hide();
+
+    deleteErrorMessage(element);
+  } else {
+    $('#valid-ok-password').hide();
+    $('#valid-strong-password').hide();
+    addErrorMessage(element, 'Password needs to contain at least: one capital letter, one number, and a minimum of 8 characters.');
+    isValid = false;
   }
 
   return validatePassword(target.value) && isValid;
 }
 
 function initSignUpPage(officeReady) {
-  $('#valid-password').css('visibility', 'hidden');
+  $('#valid-strong-password, #valid-ok-password').hide();
 
   selectedPlanId = getQueryParam('planId');
   if(officeReady) {
@@ -177,9 +175,13 @@ var passwordValidator = [
 ];
 
 function isStrongPassword(password) {
-  var strongRegex = /^(?=.*[A-Z])(?=.*[!@#$%^&*])(?=.*[0-9])(?=.*[a-z]).{8,}$/;
-
+  var strongRegex = /^(?=.*[A-Z])(?=.*[!@#$%^&*])(?=.*[0-9])(?=.*[a-z]).{12,}$/;
   return strongRegex.test(password);
+}
+
+function isOkPassword(password) {
+  var okRegex = /^(?=.*[A-Z])(?=.*[0-9]).{8,}$/;
+  return okRegex.test(password);
 }
 
 function requestCreateUser($form, recaptchaToken) {
