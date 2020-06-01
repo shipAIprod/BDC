@@ -334,13 +334,26 @@ const getGroupBackgrounds = (groupIds, cb) =>
   });
 
 export const getUserWidgetBackgrounds = async (req, res) => {
-  let backgrounds = [];
+  const isExcludedBackground = (bg) => {
+    const excludedBackgroundLabels = [
+      'American Flag Light',
+      'Big Game',
+      'White House'
+    ];
+
+    return excludedBackgroundLabels.includes(bg.label);
+  };
+
+  const backgrounds = [];
 
   const appendBackgrounds = (newbackgrounds, owner) => {
     newbackgrounds = newbackgrounds || [];
     newbackgrounds.map((background) => {
       background.owner = owner;
-      backgrounds.push(background);
+
+      if (!isExcludedBackground(background)) {
+        backgrounds.push(background);
+      }
     });
   };
 
