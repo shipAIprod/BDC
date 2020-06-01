@@ -6408,7 +6408,9 @@ i {
   font-size: 12px;
 }
 
-.form .form__success {
+.form .form__success,
+.form .form-weak-password,
+.form .form-ok-password  {
   display: block;
   color: #65d78396;
   padding: 3px 6px;
@@ -6417,6 +6419,14 @@ i {
   border-bottom-right-radius: 4px;
   margin-top: -1px;
   font-weight: bold;
+}
+
+.form .form-weak-password {
+  color: #f1715c!important
+}
+
+.form .form-ok-password {
+  color: #ffc107!important;
 }
 
 .form .show-hide-psw {

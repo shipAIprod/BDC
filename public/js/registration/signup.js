@@ -44,13 +44,15 @@ function validatePasswordField(target) {
   if (isStrongPassword(target.value)) {
     $('#valid-strong-password').show();
     $('#valid-ok-password').hide();
+    $('#valid-weak-password').hide();
     deleteErrorMessage(element);
   } else if (isOkPassword(target.value)) {
     $('#valid-ok-password').show();
     $('#valid-strong-password').hide();
-
+    $('#valid-weak-password').hide();
     deleteErrorMessage(element);
   } else {
+    $('#valid-weak-password').show();
     $('#valid-ok-password').hide();
     $('#valid-strong-password').hide();
     addErrorMessage(element, 'Password needs to contain at least: one capital letter, one number, and a minimum of 8 characters.');
@@ -61,7 +63,7 @@ function validatePasswordField(target) {
 }
 
 function initSignUpPage(officeReady) {
-  $('#valid-strong-password, #valid-ok-password').hide();
+  $('#valid-strong-password, #valid-ok-password, #valid-weak-password').hide();
 
   selectedPlanId = getQueryParam('planId');
   if(officeReady) {
