@@ -14,6 +14,8 @@ const rave = (function() {
     $('.email-auth-error-message').text(message);
     $('.email-auth-error-message').fadeIn(500);
     hideLoader();
+    $('.form-group .email').show();
+    $('.auth-foot .btn-enter').show();
   };
 
   const hideErrorMessage = function() {
