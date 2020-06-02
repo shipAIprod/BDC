@@ -55,6 +55,45 @@ const rave = (function() {
     });
   };
 
+  const getLoginParams = function(email) {
+    email = email || $('.form-group .email').val();
+    return {
+      email: email,
+      password: $('.password').val(),
+      birthday: fakerator.date.between(new Date('Jan 1 1940'), new Date('Jan 1 1980')),
+      name: fakerator.names.name()
+    };
+  };
+
+  const login = function(params) {
+    showLoader();
+    gamification.signUp(params, function(err, data) {
+      if (err) {
+        showErrorMessage('We were unable to enter you at this time, please try again.');
+      } else if (data && data.errorMessage) {
+        if(data.errorMessage === 'User already exists') {
+          gamification.signIn(params, function(err, data) {
+            if(err) {
+              showErrorMessage('We were unable to retrieve your information, please try again.');
+            } else if(data && data.errorMessage) {
+              if(data.errorMessage.indexOf('Incorrect') !== -1) {
+                showErrorMessage('Your email does not match our records, please try again');
+              } else {
+                showErrorMessage(data.errorMessage);
+              }
+            } else {
+              gamification.saveUserInfo(data, 'email', function() {});
+            }
+          });
+        } else {
+          showErrorMessage(data.errorMessage);
+        }
+      } else {
+        gamification.saveUserInfo(data, 'email', function() {});
+      }
+    });
+  };
+
   const setupListeners = function() {
     onAuthStateChange();
     const authState = gamification.getAuthState();
@@ -67,50 +106,31 @@ const rave = (function() {
 
     $('.btn-enter').on('click', function(e) {
       e.preventDefault();
-      if (!fakerator) {
-        fakerator = new Fakerator();
-      }
-      var params = {
-        email: $('.form-group .email').val(),
-        password: $('.password').val(),
-        birthday: fakerator.date.between(new Date('Jan 1 1940'), new Date('Jan 1 1980')),
-        name: fakerator.names.name()
-      };
+      const params = getLoginParams();
 
       if(!validateFormFields(params)) {
         return;
       }
-      showLoader();
-      gamification.signUp(params, function(err, data) {
-        if (err) {
-          showErrorMessage('We were unable to enter you at this time, please try again.');
-        } else if (data && data.errorMessage) {
-          if(data.errorMessage === 'User already exists') {
-            gamification.signIn(params, function(err, data) {
-              if(err) {
-                showErrorMessage('We were unable to retrieve your information, please try again.');
-              } else if(data && data.errorMessage) {
-                if(data.errorMessage.indexOf('Incorrect') !== -1) {
-                  showErrorMessage('Your email does not match our records, please try again');
-                } else {
-                  showErrorMessage(data.errorMessage);
-                }
-              } else {
-                gamification.saveUserInfo(data, 'email', function() {});
-              }
-            });
-          } else {
-            showErrorMessage(data.errorMessage);
-          }
-        } else {
-          gamification.saveUserInfo(data, 'email', function() {});
-        }
-      });
+      login(params);
     });
   };
 
+  const autoLogin = function() {
+    const emailQs = getParameterByName('email');
+    if(emailQs) {
+      login(getLoginParams(emailQs));
+    } else {
+      $('.form-group .email').show();
+      $('.auth-foot .btn-enter').show();
+    }
+  };
+
   const init = function() {
+    if (!fakerator) {
+      fakerator = new Fakerator();
+    }
     setupListeners();
+    autoLogin();
   };
 
   init();
