@@ -343,7 +343,6 @@ img.logo[src*=http] {
 .poll .bg:before {
   content: "";
   display: inline-block;
-  background-color: rgba(9, 34, 62, 0.65);
   position: absolute;
   left: 0;
   top: 0;
