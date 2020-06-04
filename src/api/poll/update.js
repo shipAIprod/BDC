@@ -310,6 +310,56 @@ const checkSocketRoom = async (req, res, next) => {
   }
 };
 
+const allowedToUpdate = async (req, res, next) => {
+  try {
+    const {
+      body: {
+        pollId
+      },
+      user: {
+        id: userId
+      }
+    } = req;
+    const poll = await getPoll.getPollByPollIdAndUserIdAsync(userId, pollId);
+    if (poll) {
+      next();
+    } else {
+      throw new Error('Not allowed to update');
+    }
+  } catch (error) {
+    error.status = 400;
+    next(error);
+  }
+};
+
+const setProperty = async (req, res, next) => {
+  try {
+    const allowedProperties = [
+      'feedbackUpvotingEnabled',
+      'feedbackModerationEnabled',
+      'profanityFilterEnabled',
+      'anonymousVoting'
+    ];
+    const {
+      propertyName,
+      value,
+      pollId
+    } = req.body;
+    if (allowedProperties.indexOf(propertyName) === -1) {
+      return res.status(400).json({ error: 'not permitted!' });
+    }
+    await update.setProperty({
+      propertyName,
+      value,
+      pollId
+    });
+    res.send();
+  } catch (error) {
+    error.status = 400;
+    next(error);
+  }
+};
+
 export default {
   stop,
   position: updatePollPosition,
@@ -329,5 +379,7 @@ export default {
   isScheduledPollAuthTokenValid,
   activateWeb,
   returnActivationResult,
-  checkSocketRoom
+  checkSocketRoom,
+  allowedToUpdate,
+  setProperty
 };

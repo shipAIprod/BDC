@@ -28,16 +28,15 @@ const batchProcess = async (batches) => {
   if(!batch) return;
   await batchWrite(batch);
   setTimeout(() => batchProcess(batches), 100);
-}
+};
 
 const forPoll = ({ pollId, state }, cb) => {
+  const properties = (state === 'all') ? {} : { selected: state };
   getFeedback.list({
     pollId,
     order: 'latest',
     limit: -1,
-    properties: {
-      selected: state
-    }
+    properties
   }, (err, data) => {
     if(err) {
       console.log('Failed to delete feedback forPoll', err);

@@ -5,7 +5,7 @@ import pollInfo from '../../controllers/poll/getPoll';
 import json2csv from 'json2csv';
 const json2csvParser = json2csv.Parser;
 
-const getCountQueryParams = ({ userId, pollId, LastEvaluatedKey }) => {
+const getCountQueryParams = ({ userId, pollId, type, LastEvaluatedKey }) => {
   const params = {
     TableName: "feedback",
     IndexName: "userId-receivedTimeStamp-index",
@@ -15,7 +15,7 @@ const getCountQueryParams = ({ userId, pollId, LastEvaluatedKey }) => {
       ":userId": +userId,
     }
   };
-  if(LastEvaluatedKey) {
+  if (LastEvaluatedKey) {
     params.ExclusiveStartKey = LastEvaluatedKey;
   }
 
@@ -25,13 +25,27 @@ const getCountQueryParams = ({ userId, pollId, LastEvaluatedKey }) => {
     params.ExpressionAttributeValues[":pollId"] = +pollId;
   }
 
+  if (type) {
+    if (params.FilterExpression) {
+      params.FilterExpression += " AND #type = :type";
+    } else {
+      params.FilterExpression = "#type = :type";
+    }
+    if (params.ExpressionAttributeNames) {
+      params.ExpressionAttributeNames['#type'] = 'type';
+    } else {
+      params.ExpressionAttributeNames = {"#type": "type"};
+    }
+    params.ExpressionAttributeValues[":type"] = type;
+  }
   return params;
 };
 
-const getFeedbackCount = ({ userId, pollId, continueKey }, cb) => {
+const getFeedbackCount = ({ userId, pollId, type, continueKey }, cb) => {
   const params = getCountQueryParams({
     userId,
     pollId,
+    type,
     LastEvaluatedKey: continueKey
   });
   connection.query(params, function(err, data) {
@@ -42,7 +56,7 @@ const getFeedbackCount = ({ userId, pollId, continueKey }, cb) => {
   });
 };
 
-const feedbackCountAggregator = ({ userId, pollId }, cb) => {
+const feedbackCountAggregator = ({ userId, pollId, type }, cb) => {
   let feedbackCount = 0;
   const onFeedbackCount = (err, count, continueKey) => {
     if(err) {
@@ -52,15 +66,16 @@ const feedbackCountAggregator = ({ userId, pollId }, cb) => {
     if(!continueKey) {
       return cb(null, feedbackCount);
     }
-    getFeedbackCount({ userId, pollId, continueKey }, onFeedbackCount);
+    getFeedbackCount({ userId, pollId, type, continueKey }, onFeedbackCount);
   };
-  getFeedbackCount({ userId, pollId }, onFeedbackCount);
+  getFeedbackCount({ userId, pollId, type }, onFeedbackCount);
 };
 
 export function getCount(req, res) {
   feedbackCountAggregator({
     userId: req.user.id,
-    pollId: req.query.pollId
+    pollId: req.query.pollId,
+    type: req.query.type || ''
   }, (err, count) => {
     if (err) {
       console.log('Feedback getCount failed', err);
@@ -70,7 +85,7 @@ export function getCount(req, res) {
   });
 }
 
-export function getLastReceived(req, res) {
+export function getLastReceived(req, res, next) {
   if(req.query.pollId && !isNaN(Number(req.query.pollId))) {
     getFeedback.lastReceivedByPollId(Number(req.query.pollId), (err, feedback) => {
       if (err) {
@@ -80,13 +95,19 @@ export function getLastReceived(req, res) {
       res.json(feedback);
     });
   } else {
-    getFeedback.lastReceivedByUserId(req.user.id, (err, feedback) => {
-      if (err) {
-        console.log('error when getting last received datetime by userId', err);
-        return res.status(500).json('error getting last received datetime');
-      }
-      res.json(feedback);
-    });
+    try {
+      const { type } = req.query;
+      getFeedback.lastReceivedByUserId(req.user.id, type, (err, feedback) => {
+        if (err) {
+          console.log('error when getting last received datetime by userId', err);
+          return res.status(500).json('error getting last received datetime');
+        }
+        res.json(feedback);
+      });
+    } catch (error) {
+      error.status = 400;
+      next(error);
+    }
   }
 }
 
@@ -100,6 +121,7 @@ export function getList(req, res) {
     userId: req.user.id,
     properties: {
       selected: state,
+      type: req.query.type,
       pollId: +req.query.pollId
     },
     refDateTime: req.query.refDateTime,

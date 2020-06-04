@@ -62,7 +62,19 @@ let PollSetting = database.define('poll_setting', {
     type: Sequelize.STRING,
     allowNull: true
   },
-  keywordsEnabled: Sequelize.BOOLEAN
+  keywordsEnabled: Sequelize.BOOLEAN,
+  feedbackUpvotingEnabled: {
+    type: Sequelize.BOOLEAN,
+    defaultValue: true
+  },
+  feedbackModerationEnabled: {
+    type: Sequelize.BOOLEAN,
+    defaultValue: false
+  },
+  profanityFilterEnabled: {
+    type: Sequelize.BOOLEAN,
+    defaultValue: false
+  }
 }, {
   timestamps: false
 });

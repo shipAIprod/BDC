@@ -63,5 +63,6 @@ router.get('/:pollId/voters', getVoters);
 router.put('/activateS', update.checkSocketRoom, update.start());
 router.put('/stopS', update.checkSocketRoom, update.stop);
 router.put('/resetS', update.checkSocketRoom, update.resetAll);
+router.put('/property', update.allowedToUpdate, update.setProperty);
 
 module.exports = router;
