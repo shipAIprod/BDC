@@ -4,12 +4,10 @@ const isStongPassword = (password) => {
   /**
    * Password regex rules:
    * - at least one capital letter
-   * - at least one small letter
    * - at least one number
-   * - at least one special character
    * - min length is 8 symbols
    */
-  const strongRegex = /^(?=.*[A-Z])(?=.*[!@#$%^&*])(?=.*[0-9])(?=.*[a-z]).{8,}$/;
+  const strongRegex = /^(?=.*[A-Z])(?=.*[0-9]).{8,}$/;
 
   return strongRegex.test(password);
 };
