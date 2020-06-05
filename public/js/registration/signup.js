@@ -42,19 +42,19 @@ function validatePasswordField(target) {
   var isValid = true;
 
   if (isStrongPassword(target.value)) {
-    $('#valid-strong-password').show();
-    $('#valid-ok-password').hide();
-    $('#valid-weak-password').hide();
+    $('#valid-strong-password').removeClass('hidden');
+    $('#valid-ok-password').addClass('hidden');
+    $('#valid-weak-password').addClass('hidden');
     deleteErrorMessage(element);
   } else if (isOkPassword(target.value)) {
-    $('#valid-ok-password').show();
-    $('#valid-strong-password').hide();
-    $('#valid-weak-password').hide();
+    $('#valid-ok-password').removeClass('hidden');
+    $('#valid-strong-password').addClass('hidden');
+    $('#valid-weak-password').addClass('hidden');
     deleteErrorMessage(element);
   } else {
-    $('#valid-weak-password').show();
-    $('#valid-ok-password').hide();
-    $('#valid-strong-password').hide();
+    $('#valid-weak-password').removeClass('hidden');
+    $('#valid-ok-password').addClass('hidden');
+    $('#valid-strong-password').addClass('hidden');
     addErrorMessage(element, 'Password needs to contain at least: one capital letter, one number, and a minimum of 8 characters.');
     isValid = false;
   }
@@ -63,8 +63,6 @@ function validatePasswordField(target) {
 }
 
 function initSignUpPage(officeReady) {
-  $('#valid-strong-password, #valid-ok-password, #valid-weak-password').hide();
-
   selectedPlanId = getQueryParam('planId');
   if(officeReady) {
     env = 'ppt';
