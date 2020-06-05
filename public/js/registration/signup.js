@@ -52,7 +52,9 @@ function validatePasswordField(target) {
     $('#valid-weak-password').addClass('hidden');
     deleteErrorMessage(element);
   } else {
-    $('#valid-weak-password').removeClass('hidden');
+    target.value.length
+      ? $('#valid-weak-password').removeClass('hidden')
+      : $('#valid-weak-password').addClass('hidden');
     $('#valid-ok-password').addClass('hidden');
     $('#valid-strong-password').addClass('hidden');
     addErrorMessage(element, 'Password needs to contain at least: one capital letter, one number, and a minimum of 8 characters.');
