@@ -1,0 +1,85 @@
+'use strict';
+
+const settingsStore = (function($, producerApi, debounce) {
+  var settings = {
+    templateSize: {
+      defaultValue: 1,
+      value: 1
+    },
+    chroma: {
+      defaultValue: false,
+      value: false
+    },
+    questionFontSize: {
+      defaultValue: null,
+      value: null
+    },
+    optionFontSize: {
+      defaultValue: null,
+      value: null
+    }
+  };
+  var userTemplateId;
+  var firstInit = true;
+
+  const _saveSetting = function(key) {
+    return function(value) {
+      return producerApi
+      .setSetting(userTemplateId, {
+        key: key,
+        value: value
+      });
+    };
+  };
+
+  const set = function(setting) {
+    settings[setting.key].oldValue = settings[setting.key].value;
+    settings[setting.key].value = setting.value;
+    settings[setting.key].req(setting.value);
+  };
+
+  const get = function(key) {
+    return settings[key].value;
+  };
+
+  const getAll = function() {
+    const data = {};
+    for(const key in settings) {
+      data[key] = settings[key].value;
+    }
+    return data;
+  };
+
+  const init = function(id) {
+    var value;
+    userTemplateId = id;
+    for(const key in settings) {
+      firstInit && (settings[key].req = debounce(_saveSetting(key), 450));
+      settings[key].value = settings[key].defaultValue;
+      firstInit = false;
+    }
+    return producerApi
+    .getSettings(id)
+    .then(function(data) {
+      data.properties.forEach(function(property) {
+        try {
+          value = JSON.parse(property.value);
+        } catch(e) {
+          value = property.value;
+        }
+        delete settings[property.key].oldValue;
+        settings[property.key].value = value;
+      });
+    })
+    .catch(function(err) {
+      // TODO: Noty?
+    });
+  };
+
+  return {
+    init: init,
+    get: get,
+    getAll, getAll,
+    set: set
+  };
+})(jQuery, producerApi, debounce);

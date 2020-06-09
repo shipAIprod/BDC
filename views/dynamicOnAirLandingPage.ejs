@@ -271,9 +271,9 @@
   <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
   <script>
     var accountName = getParameterByName('aN');
+    var templateId = getParameterByName('id');
 
-    accountName &&
-    getOnAirTemplate(accountName, function(err, templatePage) {
+    getOnAirTemplate(function(err, templatePage) {
       if(err) {
         document.getElementById('error-message').style.display = 'block';
         return;
@@ -294,11 +294,11 @@
       return decodeURIComponent(results[2].replace(/\+/g, " "));
     }
 
-    function getOnAirTemplate(accountName, cb) {
+    function getOnAirTemplate(cb) {
       var token = localStorage.getItem('token');
-      if(!token) return cb(true);
+      if(!token || !accountName) return cb(true);
       $.ajax({
-        url: 'on-air/d/' + accountName,
+        url: 'on-air/d/' + accountName + (templateId ? ('?id=' + templateId) : ''),
         type: 'GET',
         headers: {
           'Authorization': 'Bearer ' + token
@@ -311,6 +311,10 @@
         cb(true);
       });
     }
+    window.onload = function() {
+      typeof parent.templateVfx !== 'undefined' &&
+      parent.templateVfx.iframeReady();
+    };
   </script>
 </body>
 </html>
