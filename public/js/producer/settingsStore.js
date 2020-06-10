@@ -33,6 +33,7 @@ const settingsStore = (function($, producerApi, debounce) {
   };
 
   const set = function(setting) {
+    if(typeof setting.value === 'undefined') return;
     settings[setting.key].oldValue = settings[setting.key].value;
     settings[setting.key].value = setting.value;
     settings[setting.key].req(setting.value);
@@ -54,10 +55,12 @@ const settingsStore = (function($, producerApi, debounce) {
     var value;
     userTemplateId = id;
     for(const key in settings) {
-      firstInit && (settings[key].req = debounce(_saveSetting(key), 450));
+      if(firstInit) {
+        settings[key].req = debounce(_saveSetting(key), 450);
+      }
       settings[key].value = settings[key].defaultValue;
-      firstInit = false;
     }
+    firstInit = false;
     return producerApi
     .getSettings(id)
     .then(function(data) {

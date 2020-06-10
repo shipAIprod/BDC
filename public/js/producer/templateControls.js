@@ -1,6 +1,7 @@
 'use strict';
 
 const templateControls = (function($, settingsStore, templateVfx, debounce) {
+  var hidden = true;
 
   const _hideSettingsBar = function() {
     $('body').addClass('ctrlshidden');
@@ -67,9 +68,9 @@ const templateControls = (function($, settingsStore, templateVfx, debounce) {
       } else {
         key = 'optionFontSize';
       }
-      var fontSize = settingsStore.get(key) - 1;
-      if(fontSize < 10) {
-        fontSize = 10;
+      var fontSize = settingsStore.get(key) - 0.5;
+      if(fontSize < 1) {
+        fontSize = 1;
       }
       settingsStore.set({
         key: key,
@@ -86,9 +87,9 @@ const templateControls = (function($, settingsStore, templateVfx, debounce) {
       } else {
         key = 'optionFontSize';
       }
-      var fontSize = settingsStore.get(key) + 1;
-      if(fontSize > 120) {
-        fontSize = 120;
+      var fontSize = settingsStore.get(key) + 0.5;
+      if(fontSize > 10) {
+        fontSize = 10;
       }
       settingsStore.set({
         key: key,
@@ -98,11 +99,12 @@ const templateControls = (function($, settingsStore, templateVfx, debounce) {
     });
 
     window.onmousemove = function() {
-      $('body').removeClass('ctrlshidden');
+      !hidden && $('body').removeClass('ctrlshidden');
       hideSettingsBar();
     };
 
     $('body').on('iframeReady', function() {
+      hidden = false;
       const settings = settingsStore.getAll();
       for(const key in settings) {
         templateVfx[key](settings[key]);

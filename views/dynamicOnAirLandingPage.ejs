@@ -267,11 +267,18 @@
 </head>
 <body>
   <span id="error-message" class="error-message" style="display: none;"><b>ERROR:</b> Failed to load the on-air template. Please ensure you are logged in and refresh the page.</span>
-  <span class="cssload-loader"><span class="cssload-loader-inner"></span></span>
+  <span id="instruction-message" class="instruction-message" style="display: none;">Please select an on-air template from the left to see it here.</span>
+  <!--<span class="cssload-loader"><span class="cssload-loader-inner"></span></span>-->
   <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
   <script>
     var accountName = getParameterByName('aN');
     var templateId = getParameterByName('id');
+
+    if(!templateId) {
+      $('#instruction-message').show();
+    } else {
+      $('#instruction-message').hide();
+    }
 
     getOnAirTemplate(function(err, templatePage) {
       if(err) {
@@ -311,10 +318,15 @@
         cb(true);
       });
     }
-    window.onload = function() {
-      typeof parent.templateVfx !== 'undefined' &&
-      parent.templateVfx.iframeReady();
-    };
+    $(document).ready(function() {
+      // Some templates have an intitial loading animation
+      setTimeout(() => {
+        console.log('iframe onload', parent.templateVfx, templateId);
+        typeof parent.templateVfx !== 'undefined' &&
+        templateId &&
+        parent.templateVfx.iframeReady();
+      }, 1000);
+    });
   </script>
 </body>
 </html>
