@@ -13,18 +13,12 @@ module.exports = {
         }
       },
       key: {
-        type: Sequelize.STRING
+        type: Sequelize.STRING,
+        primaryKey: true
       },
       value: {
         type: Sequelize.STRING
       }
-    }, {
-      indexes: [
-        {
-          unique: true,
-          fields: ['userFeatureId', 'key']
-        }
-      ]
     }),
   down: (queryInterface, Sequelize) => {
   }
