@@ -143,6 +143,8 @@ export const create = async (req, res, next) => {
     req.body.userId = user.id;
     req.body.email = user.email;
 
+    req.user = user;
+
     next();
   } catch (err) {
     if (err instanceof UniqueConstraintError) {
