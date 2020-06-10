@@ -174,10 +174,9 @@ export const addSocialProfileToBody = async (req, res, next) => {
 };
 
 export const socialCallback = async (req, res) => {
-  const token = createJwtToken({ id: req.body.userId });
   const { planId, origin, windowId } = req.query;
   const response = {
-    token,
+    token: createJwtToken(req.user.token()),
     url: basePath,
   };
 
