@@ -1,7 +1,7 @@
 import connection from '../../modules/DDBConnection';
 import UserFeature from '../../models/user_feature';
 import Feature from '../../models/feature';
-import UserFeatureProperties from '../../models/user_features_properies';
+import UserFeatureProperties from '../../models/user_features_properties';
 
 const getUserFeatures = async (userId) => {
   const data = [];

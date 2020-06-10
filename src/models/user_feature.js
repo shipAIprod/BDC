@@ -2,7 +2,7 @@ import Sequelize from 'sequelize';
 import database from '../lib/database.js';
 import User from './user';
 import Feature from './feature';
-import UserFeatureProperties from './user_features_properies';
+import UserFeatureProperties from './user_features_properties';
 
 let UserFeature = database.define('user_feature', {
   id: {

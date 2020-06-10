@@ -21,7 +21,7 @@ import * as EmailController from '../../api/email/email.controller';
 import * as MessagingService from "../../controllers/twilio/messagingService";
 import PossibleEventCode from "../../models/possible_event_code";
 import UserFeature from '../../models/user_feature';
-import UserFeatureProperties from '../../models/user_features_properies';
+import UserFeatureProperties from '../../models/user_features_properties';
 // import Tour from '../../models/tour'; // add tour when ready to merge with master
 const { Op } = require('sequelize');
 
