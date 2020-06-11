@@ -57,14 +57,15 @@ const getFeedbackQueryParams = ({
   let key;
   let sortField;
 
-  if(userId) {
+  if (userId) {
     key = 'userId';
   } else {
     key = 'pollId';
   }
-
   if (properties.selected === 'starred') {
-    sortField = 'starredTimeStamp';
+    sortField = properties.sortBy === 'popularity' ? 'voteCount' : 'starredTimeStamp';
+  } else if (properties.sortBy === 'popularity') {
+    sortField = 'voteCount';
   } else {
     sortField = 'receivedTimeStamp';
   }

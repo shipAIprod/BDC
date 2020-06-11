@@ -71,7 +71,7 @@ const isAudienceQaProfanityEnabled = async (userId) => {
   const userInfo = await docClient.get({
     TableName: 'user-info',
     Key: {
-      'userId': userId
+      'userId': +userId
     }
   }).promise();
   return userInfo.Item && userInfo.Item.profanityFilterEnabled;
@@ -122,7 +122,10 @@ async function processFeedback(feedbackInfo, callback) {
         receivedTimeStamp: timeReceived,
         state: await isProfane(feedbackInfo) ? 'profane' : 'unread',
         source: feedbackInfo.source,
-        message: feedbackInfo.feedback
+        message: feedbackInfo.feedback,
+        authorName: feedbackInfo.authorName || '',
+        type: feedbackInfo.feedbackType || '',
+        voteCount: feedbackInfo.voteCount || 0
       }
     }
   });

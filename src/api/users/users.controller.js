@@ -665,6 +665,19 @@ export const getUserFeatures = async (req, res, next) => {
   }
 };
 
+export const getFeaturesByUserId = async (req, res, next) => {
+  try {
+    const {
+      userId
+    } = req.query;
+    const features = await FeaturesController.getUserFeatures(userId);
+    return res.json(features);
+  } catch (error) {
+    error.status = 400;
+    next(error);
+  }
+};
+
 export const setProperty = async (req, res, next) => {
   try {
     const allowedProperties = [
