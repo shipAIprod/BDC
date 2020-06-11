@@ -1,12 +1,217 @@
 @charset "UTF-8";
+@font-face {
+  font-family: 'excitemuicon';
+  src: url("../fonts/excitemuicon.woff?hq5") format("truetype"), url("../fonts/excitemuicon.woff?hq5") format("woff"), url("../fonts/excitemuicon.svg?hq5#excitemuicon") format("svg");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
 
-.cblock--nopadding {
-  padding: 0;
+[class^="exicon-"], [class*=" exicon-"] {
+  /* use !important to prevent issues with browser extensions that change fonts */
+  font-family: 'excitemuicon' !important;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  /* Better Font Rendering =========== */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.exicon-qa-alt:before {
+  content: "\e93b";
+}
+
+.exicon-user:before {
+  content: "\e93a";
+}
+
+.exicon-widgetpreview:before {
+  content: "\e939";
+}
+
+.exicon-delete-alt:before {
+  content: "\e934";
+}
+
+.exicon-archive:before {
+  content: "\e935";
+}
+
+.exicon-checkcircle:before {
+  content: "\e936";
+}
+
+.exicon-time:before {
+  content: "\e937";
+}
+
+.exicon-like:before {
+  content: "\e938";
+}
+
+.exicon-people:before {
+  content: "\e930";
+}
+
+.exicon-votes:before {
+  content: "\e931";
+}
+
+.exicon-bar-chart:before {
+  content: "\e932";
+}
+
+.exicon-pie-chart:before {
+  content: "\e933";
+}
+
+.exicon-embed:before {
+  content: "\e92b";
+}
+
+.exicon-powerpoint:before {
+  content: "\e92c";
+}
+
+.exicon-copy:before {
+  content: "\e92d";
+}
+
+.exicon-present-alt:before {
+  content: "\e92e";
+}
+
+.exicon-edit:before {
+  content: "\e92f";
+}
+
+.exicon-play:before {
+  content: "\e928";
+}
+
+.exicon-pause:before {
+  content: "\e929";
+}
+
+.exicon-filter:before {
+  content: "\e92a";
+}
+
+.exicon-type-multi-lg:before {
+  content: "\e925";
+}
+
+.exicon-type-openended-lg:before {
+  content: "\e926";
+}
+
+.exicon-type-wordcloud-lg:before {
+  content: "\e927";
+}
+
+.exicon-pluscircle:before {
+  content: "\e924";
+}
+
+.exicon-delete:before {
+  content: "\e923";
+}
+
+.exicon-threedots-v:before {
+  content: "\e91f";
+}
+
+.exicon-type-multi:before {
+  content: "\e920";
+}
+
+.exicon-type-openended:before {
+  content: "\e921";
+}
+
+.exicon-type-wordcloud:before {
+  content: "\e922";
+}
+
+.exicon-caret-b:before {
+  content: "\e912";
+}
+
+.exicon-caret-l:before {
+  content: "\e913";
+}
+
+.exicon-fb:before {
+  content: "\e914";
+}
+
+.exicon-handle:before {
+  content: "\e915";
+}
+
+.exicon-image-plus:before {
+  content: "\e916";
+}
+
+.exicon-info:before {
+  content: "\e917";
+}
+
+.exicon-logout:before {
+  content: "\e918";
+}
+
+.exicon-mobile-menu:before {
+  content: "\e919";
+}
+
+.exicon-notification:before {
+  content: "\e91a";
+}
+
+.exicon-sms:before {
+  content: "\e91b";
+}
+
+.exicon-tw:before {
+  content: "\e91c";
+}
+
+.exicon-web:before {
+  content: "\e91d";
+}
+
+.exicon-x:before {
+  content: "\e91e";
+}
+
+.exicon-education:before {
+  content: "\e911";
+}
+
+.exicon-checkmark:before {
+  content: "\e90f";
+}
+
+.exicon-refresh:before {
+  content: "\e910";
+}
+
+.exicon-cta-link:before {
+  content: "\e90c";
 }
 
 .signup-page {
   background: url("../img/signup-bg.svg") no-repeat top right;
   background-size: auto 100%;
+}
+
+.cblock--nopadding {
+  padding: 0;
 }
 
 .mt-2 {
@@ -48,7 +253,7 @@
   border-radius: 8px;
   padding: 45px 25px;
   -webkit-box-shadow: 0 6px 40px rgba(55, 55, 55, 0.08);
-  box-shadow: 0 6px 40px rgba(55, 55, 55, 0.08);
+          box-shadow: 0 6px 40px rgba(55, 55, 55, 0.08);
   max-width: 980px;
   min-height: 370px;
   margin: 0 auto;
@@ -57,14 +262,14 @@
   display: -ms-flexbox;
   display: flex;
   -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
+      -ms-flex-align: center;
+          align-items: center;
 }
 
 .loginboxo > * {
   -webkit-box-flex: 1;
-  -ms-flex: 1;
-  flex: 1;
+      -ms-flex: 1;
+          flex: 1;
 }
 
 .loginboxo h3 {
@@ -119,11 +324,11 @@
   display: -ms-inline-flexbox;
   display: inline-flex;
   -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
+      -ms-flex-align: center;
+          align-items: center;
   -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
+      -ms-flex-pack: center;
+          justify-content: center;
 }
 
 .form--loginbox .btn-facebook:hover,
@@ -159,7 +364,7 @@
 
 .form--loginbox .tcagree {
   margin-top: 30px;
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(36, 38, 45, 0.25);
 }
 
@@ -210,8 +415,8 @@
   display: -ms-flexbox;
   display: flex;
   -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
+      -ms-flex-pack: center;
+          justify-content: center;
   border: 1px solid rgba(36, 38, 45, 0.08);
   font-size: 14px;
   padding: 7px 12px;
@@ -274,6 +479,84 @@
   margin-bottom: 35px;
 }
 
+.form .form-group.form-group--passcontrol .btn-showhidepassword {
+  top: 0px;
+  bottom: auto;
+}
+
+.password-guide {
+  padding: 25px 0;
+}
+
+@media only screen and (max-width: 991px) {
+  .password-guide {
+    display: none;
+  }
+  .password-guide.visible {
+    display: block;
+  }
+}
+
+@media only screen and (min-width: 992px) {
+  .password-guide {
+    position: absolute;
+    left: 110%;
+    top: 0;
+    padding: 14px 20px;
+    background-color: #fff;
+    width: 300px;
+    border-radius: 3px;
+    -webkit-box-shadow: 0 3px 16px rgba(69, 72, 86, 0.1);
+            box-shadow: 0 3px 16px rgba(69, 72, 86, 0.1);
+    opacity: 0;
+    -webkit-transform: translateX(-8px);
+            transform: translateX(-8px);
+    visibility: hidden;
+    -webkit-transition: all 350ms cubic-bezier(0.165, 0.84, 0.44, 1);
+    transition: all 350ms cubic-bezier(0.165, 0.84, 0.44, 1);
+  }
+  .password-guide.visible {
+    opacity: 1;
+    visibility: visible;
+    -webkit-transform: translateX(0);
+            transform: translateX(0);
+  }
+}
+
+.password-guide h3 {
+  font-size: .95rem;
+  line-height: 1.3em;
+  margin: 0;
+  margin-bottom: 12px;
+}
+
+.password-guide .list-checks {
+  font-size: .85rem;
+}
+
+.password-guide .list-checks > li {
+  margin: 4px 0;
+  padding-left: 26px;
+}
+
+.password-guide .list-checks > li::before {
+  content: "\e90f";
+  font-family: "excitemuicon";
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
+  font-size: 8px;
+  margin-top: 0px;
+  border: none;
+  background-color: rgba(18, 199, 108, 0.15);
+}
+
+.password-guide .list-checks > li.not::before {
+  content: "\e91e";
+  background-color: rgba(238, 66, 77, 0.15);
+  color: #ee424d;
+}
+
 @media only screen and (min-height: 801px) {
   .loginboxo {
     margin-top: 50px;
@@ -313,10 +596,10 @@
     padding: 25px;
     padding-top: 20px;
     -webkit-box-shadow: none;
-    box-shadow: none;
+            box-shadow: none;
     -webkit-box-align: start;
-    -ms-flex-align: start;
-    align-items: flex-start;
+        -ms-flex-align: start;
+            align-items: flex-start;
   }
   .loginboxo__promo {
     display: none;
