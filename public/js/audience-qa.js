@@ -103,14 +103,14 @@ $(document).ready(function(e) {
     });
   }
 
-  function voteForQuestion(feedbackId, vouteCount, cb) {
-    vouteCount = vouteCount || 1;
+  function voteForQuestion(feedbackId, voteCount, cb) {
+    voteCount = voteCount || 1;
     $.ajax({
       type: 'PUT',
       data: {
         voterId: UserToken.getTokenByAccountName(accountName),
         feedbackId: feedbackId,
-        vouteCount: vouteCount
+        voteCount: voteCount
       },
       url: links.voteForFeedback,
       success: function(data) {
