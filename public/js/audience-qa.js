@@ -10,6 +10,8 @@ $(document).ready(function(e) {
   var $nameInput = $('.form-name');
   var popularInterval = null;
   var latestInterval = null;
+  var features = {};
+  var socialUpvoteEnabled = true;
 
   function addItem(data, tab, append) {
     append = append || false;
@@ -27,6 +29,7 @@ $(document).ready(function(e) {
     } else {
       $item.find('.answer-actions .btn-upvote').removeClass('disabled');
     }
+    !features.feedbackUpvotingEnabled && $item.find('.answer-actions .btn-upvote').hide();
     if (append) {
       $item.appendTo(tab).slideDown(250);
     } else {
@@ -233,16 +236,20 @@ $(document).ready(function(e) {
   }
 
   function refreshLayout(data) {
-    var enabled = false;
     data.forEach(function(item) {
-      if (item.name === 'audienceQa' && item.enabled === 'true') {
-        enabled = true;
-      }
+      features[item.name] = item.enabled === 'true';
     });
-    if (enabled) {
+    if (features.audienceQa) {
       if (!popularInterval && !latestInterval) {
         startPolling();
         hideStayTuned();
+      }
+      if (socialUpvoteEnabled !== features.feedbackUpvotingEnabled) {
+        socialUpvoteEnabled = features.feedbackUpvotingEnabled;
+        latestPopularCount = 0;
+        lastPopularCount = 0;
+        getLatestFeedbackList();
+        getPopularFeedbackList();
       }
     } else {
       stopPolling();
@@ -250,7 +257,7 @@ $(document).ready(function(e) {
     }
   }
 
-  function checkAudienceQaState() {
+  function getFeatures() {
     $.ajax({
       url: apiPath + 'api/v1/open/user/features',
       type: 'GET',
@@ -283,12 +290,13 @@ $(document).ready(function(e) {
     setLinkColors();
     getLatestFeedbackList();
     getPopularFeedbackList();
+    getFeatures();
     if (audienceQaEnabled) {
       startPolling();
     } else {
       showStayTuned();
     }
-    setInterval(checkAudienceQaState, 5000);
+    setInterval(getFeatures, 5000);
   }
 
   function insertQuestion(content, authorName) {
