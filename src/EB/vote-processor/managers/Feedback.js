@@ -84,13 +84,14 @@ const isPollProfanityEnabled = async (pollId) => {
       'pollId': +pollId
     }
   }).promise();
+  console.log('pollInfo', pollInfo);
   return (pollInfo.Item || {}).profanityFilterEnabled;
 };
 
 const isProfane = async (feedbackInfo) => {
   let profanityEnabled = false;
   try {
-    if (feedbackInfo.pollId) {
+    if (feedbackInfo.pollId && feedbackInfo.pollId !== -1) {
       profanityEnabled = await isPollProfanityEnabled(feedbackInfo.pollId);
     } else {
       profanityEnabled = await isAudienceQaProfanityEnabled(feedbackInfo.userId);
