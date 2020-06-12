@@ -467,12 +467,12 @@ const getPollsByQuestion = (question) =>
     ]
   });
 
-const getPollByPollIdAndUserIdAsync = (userId, id) =>
+const getPollByPollIdAndUserIdAsync = (userId, pollId) =>
   Poll.findOne({
     where: {
       isDeleted: 0,
       userId,
-      id
+      id: pollId
     },
     include: [{
       model: PollSettings

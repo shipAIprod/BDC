@@ -13,7 +13,6 @@ let UserFeature = database.define('user_feature', {
   },
   userId: {
     type: Sequelize.INTEGER,
-    primaryKey: true,
     autoIncrement: false,
     references: {
       model: 'auth_user',
@@ -22,7 +21,6 @@ let UserFeature = database.define('user_feature', {
   },
   featureId: {
     type: Sequelize.INTEGER,
-    primaryKey: true,
     autoIncrement: false,
     references: {
       model: 'feature',

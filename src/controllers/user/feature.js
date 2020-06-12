@@ -62,7 +62,7 @@ const setProfanityProperty = (userId, enabled) =>
   }).promise();
 
 const setProperty = async ({ propertyName, key, value, userId }) => {
-  const { id: featureId} = await getFeatureByName(propertyName);
+  const { id: featureId } = await getFeatureByName(propertyName);
   const { id: userFeatureId } = await getUserFeature(userId, featureId);
   if (propertyName === 'profanityFilterEnabled') {
     await setProfanityProperty(userId, value);
@@ -71,7 +71,7 @@ const setProperty = async ({ propertyName, key, value, userId }) => {
     value: `${value}`
   }, {
     where: {
-      userFeatureId: userFeatureId,
+      userFeatureId,
       key
     }
   });

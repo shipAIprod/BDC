@@ -655,10 +655,10 @@ export const getUserByCustomerId = (stripeCustomerId) =>
     }]
   });
 
-export const getUserFeatures = async (req, res, next) => {
+export const getFeaturesForCurrentUser = async (req, res, next) => {
   try {
     const features = await FeaturesController.getUserFeatures(req.user.id);
-    return res.json(features);
+    res.json(features);
   } catch (error) {
     error.status = 400;
     next(error);
@@ -671,7 +671,7 @@ export const getFeaturesByUserId = async (req, res, next) => {
       userId
     } = req.query;
     const features = await FeaturesController.getUserFeatures(userId);
-    return res.json(features);
+    res.json(features);
   } catch (error) {
     error.status = 400;
     next(error);
@@ -698,7 +698,7 @@ export const setProperty = async (req, res, next) => {
       }
     } = req;
     if (allowedProperties.indexOf(propertyName) === -1) {
-      return res.status(400).json({ error: 'not permitted!' });
+      return res.sendStatus(403);
     }
     await FeaturesController.setProperty({
       propertyName,

@@ -90,7 +90,8 @@ export function getLastReceived(req, res, next) {
     getFeedback.lastReceivedByPollId(Number(req.query.pollId), (err, feedback) => {
       if (err) {
         console.log('error when getting last received datetime by pollId', err);
-        return res.status(500).json('error getting last received datetime');
+        err.status = 500;
+        return next(err);
       }
       res.json(feedback);
     });
@@ -100,7 +101,8 @@ export function getLastReceived(req, res, next) {
       getFeedback.lastReceivedByUserId(req.user.id, type, (err, feedback) => {
         if (err) {
           console.log('error when getting last received datetime by userId', err);
-          return res.status(500).json('error getting last received datetime');
+          err.status = 500;
+          return next(err);
         }
         res.json(feedback);
       });

@@ -15,7 +15,7 @@ router.get('/templates', controller.getUserTemplates);
 router.get('/backgrounds', controller.getUserWidgetBackgrounds);
 router.post('/', controller.create);
 router.delete('/scheduled/:userId', controller.isUserDeletionAuthTokenValid, adminController.deleteUserInfo);
-router.get('/features', controller.getUserFeatures);
+router.get('/features', controller.getFeaturesForCurrentUser);
 router.put('/feature/property', controller.setProperty);
 
 module.exports = router;

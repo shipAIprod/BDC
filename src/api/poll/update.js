@@ -346,7 +346,7 @@ const setProperty = async (req, res, next) => {
       pollId
     } = req.body;
     if (allowedProperties.indexOf(propertyName) === -1) {
-      return res.status(400).json({ error: 'not permitted!' });
+      return res.sendStatus(400);
     }
     await update.setProperty({
       propertyName,

@@ -229,14 +229,13 @@ function loadCustomTemplate(req, res) {
 }
 
 const isAudienceQaEnabled = async (userId) => {
-  let audienceQaEnabled = false;
-  const features = await FeaturesController.getUserFeatures(userId);
-  features && features.forEach((feature) => {
-    if (feature.name === 'audienceQa') {
-      audienceQaEnabled = feature.enabled === 'true';
-    }
-  });
-  return audienceQaEnabled;
+  try {
+    const features = await FeaturesController.getUserFeatures(userId);
+    const data = features.filter((feature) => feature.name === 'audienceQa');
+    return data.length ? data[0].enabled === 'true' : false;
+  } catch (error) {
+    return false;
+  }
 };
 
 const loadAudienceTemplate = (req, res) => {

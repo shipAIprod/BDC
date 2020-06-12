@@ -12,7 +12,8 @@ let UserFeatureProperties = database.define('user_feature_properties', {
     }
   },
   key: {
-    type: Sequelize.STRING
+    type: Sequelize.STRING,
+    primaryKey: true
   },
   value: {
     type: Sequelize.STRING

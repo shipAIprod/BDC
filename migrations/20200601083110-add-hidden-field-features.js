@@ -6,9 +6,10 @@ module.exports = {
     queryInterface.addColumn(
       'features',
       'hidden',
-      Sequelize.BOOLEAN
-    ).then(() =>
-      queryInterface.sequelize.query(`UPDATE features SET hidden=false`)
+      {
+        type: Sequelize.BOOLEAN,
+        defaultValue: false
+      }
     ),
   down: (queryInterface, Sequelize) => {}
 };

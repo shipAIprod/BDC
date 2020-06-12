@@ -74,7 +74,7 @@ const isAudienceQaProfanityEnabled = async (userId) => {
       'userId': +userId
     }
   }).promise();
-  return userInfo.Item && userInfo.Item.profanityFilterEnabled;
+  return (userInfo.Item || {}).profanityFilterEnabled;
 };
 
 const isPollProfanityEnabled = async (pollId) => {
@@ -84,17 +84,22 @@ const isPollProfanityEnabled = async (pollId) => {
       'pollId': +pollId
     }
   }).promise();
-  return pollInfo.Item && pollInfo.Item.profanityFilterEnabled;
+  return (pollInfo.Item || {}).profanityFilterEnabled;
 };
 
 const isProfane = async (feedbackInfo) => {
   let profanityEnabled = false;
-  if (feedbackInfo.pollId) {
-    profanityEnabled = await isPollProfanityEnabled(feedbackInfo.pollId);
-  } else {
-    profanityEnabled = await isAudienceQaProfanityEnabled(feedbackInfo.userId);
+  try {
+    if (feedbackInfo.pollId) {
+      profanityEnabled = await isPollProfanityEnabled(feedbackInfo.pollId);
+    } else {
+      profanityEnabled = await isAudienceQaProfanityEnabled(feedbackInfo.userId);
+    }
+    return profanityEnabled && filter.isProfane(feedbackInfo.feedback);
+  } catch (error) {
+    console.log('isProfane function failed. Error:', error);
+    return false;
   }
-  return profanityEnabled && filter.isProfane(feedbackInfo.feedback);
 };
 
 async function processFeedback(feedbackInfo, callback) {

@@ -2,7 +2,7 @@ import * as UserController from '../users/users.controller';
 import * as UserHelper from '../../helpers/user';
 import getPoll from '../../controllers/poll/getPoll';
 import * as getFeedback from '../../controllers/feedback/get';
-import FeaturesController from '../../controllers/user/feature';
+import featuresController from '../../controllers/user/feature';
 
 function getPageByAccountName(accountName, res) {
   getPoll.getActivePollByAccount(accountName, (err, poll) => {
@@ -31,14 +31,13 @@ export function getQAPage(req, res, next) {
 }
 
 const isModerationEnabled = async (userId) => {
-  let enabled = false;
-  const features = await FeaturesController.getUserFeatures(userId);
-  features && features.forEach((feature) => {
-    if (feature.name === 'feedbackModerationEnabled') {
-      enabled = feature.enabled === 'true';
-    }
-  });
-  return enabled;
+  try {
+    const features = await featuresController.getUserFeatures(userId);
+    const moderationObject = features.filter((feature) => feature.name === 'feedbackModerationEnabled');
+    return moderationObject.length ? moderationObject[0].enabled === 'true' : false;
+  } catch (error) {
+    return false;
+  }
 };
 
 const getList = async(req, res, next, selected) => {
@@ -58,7 +57,7 @@ const getList = async(req, res, next, selected) => {
       }
     } = req;
     if (!accountName) {
-      return res.status(400).end();
+      throw new Error('accountName is not defined');
     }
 
     if (pollId && !isNaN(+pollId)) {
@@ -91,7 +90,8 @@ const getList = async(req, res, next, selected) => {
         order: order
       }, (err, data) => {
         if (err) {
-          return res.status(400).json('error when getting list of feedback');
+          error.status = 400;
+          return next(error);
         }
         res.json(data);
       });

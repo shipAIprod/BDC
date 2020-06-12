@@ -11,7 +11,6 @@ module.exports = {
       },
       userId: {
         type: Sequelize.INTEGER,
-        primaryKey: true,
         autoIncrement: false,
         references: {
           model: 'auth_user',
@@ -20,7 +19,6 @@ module.exports = {
       },
       featureId: {
         type: Sequelize.INTEGER,
-        primaryKey: true,
         autoIncrement: false,
         references: {
           model: 'features',

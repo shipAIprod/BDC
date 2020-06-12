@@ -16,7 +16,8 @@ let Feature = database.define('feature', {
     type: Sequelize.STRING
   },
   hidden: {
-    type: Sequelize.BOOLEAN
+    type: Sequelize.BOOLEAN,
+    defaultValue: false
   }
 }, {
   timestamps: false,
