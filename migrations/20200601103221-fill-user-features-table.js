@@ -16,7 +16,7 @@ module.exports = {
 
     users.forEach((user) => {
       features.forEach(async (feature) => {
-        let enabled = ['audienceQa', 'feedbackUpvotingEnabled'].indexOf(feature.name) !== -1;;
+        let enabled = ['audienceQa', 'feedbackUpvotingEnabled'].indexOf(feature.name) !== -1;
         const data = await queryInterface.sequelize.query(`
           INSERT INTO user_features (userId, featureId) VALUES (${ user.userId }, ${ feature.id })
         `, { type: QueryTypes.INSERT });
