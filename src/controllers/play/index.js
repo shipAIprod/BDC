@@ -248,7 +248,7 @@ const loadAudienceTemplate = (req, res) => {
   });
 
   UserController.getUserByAccountName(req.accountName, async (error, user) => {
-    if (error) {
+    if (error || !user) {
       return res.status(404).end();
     }
     const audienceQaEnabled = await isAudienceQaEnabled(user.id);
