@@ -16,6 +16,17 @@ var View = (function() {
     $('.bg').css({ 'transform': 'scale3d(1, 1, 1)' });
   }
 
+  function addHeader() {
+    var header = getParameterByName('h');
+    if (+header === 1) {
+      if (audienceQaEnabled) {
+        var header = $('.header-template .grid-head').clone();
+        $('body').append(header);
+        $('body').addClass('has-header');
+      }
+    }
+  }
+
   function init() {
     if (!captchaEnabled) {
       $('#captcha').remove();
@@ -23,6 +34,7 @@ var View = (function() {
     //-- Fast click for mobile devices
     FastClick.attach(document.body);
     if(!Poll.hasActiveLink()) return;
+    addHeader();
   }
 
   function initNoActivePoll() {

@@ -22,6 +22,7 @@ import Tour from '../../controllers/model/tour';
 import userEventCode from '../../controllers/user/eventCode';
 import { BadRequestError, HttpError } from '../../lib/errors/http';
 import { isStongPassword, INVALID_PASSWORD_ERROR_MESSAGE } from '../../helpers/password.helper';
+import FeaturesController from '../../controllers/user/feature';
 
 const { Op } = require('sequelize');
 
@@ -83,6 +84,8 @@ export const userInfo = async (userId, slim = true) => {
     ]
   });
 
+  const features = await FeaturesController.getUserFeatures(userId);
+  user.dataValues.features = features;
   if (user) {
     UserHelper.censorUserData(user.dataValues, true);
     user.dataValues.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
@@ -638,7 +641,6 @@ export const getUserTwilioData = async (userId) => {
   }
 };
 
-
 export const addUserToGroup = (groupId, userId) =>
   UserGroup.create({
     groupId,
@@ -654,3 +656,61 @@ export const getUserByCustomerId = (stripeCustomerId) =>
       }
     }]
   });
+
+export const getFeaturesForCurrentUser = async (req, res, next) => {
+  try {
+    const features = await FeaturesController.getUserFeatures(req.user.id);
+    res.json(features);
+  } catch (error) {
+    error.status = 400;
+    next(error);
+  }
+};
+
+export const getFeaturesByUserId = async (req, res, next) => {
+  try {
+    const {
+      userId
+    } = req.query;
+    const features = await FeaturesController.getUserFeatures(userId);
+    res.json(features);
+  } catch (error) {
+    error.status = 400;
+    next(error);
+  }
+};
+
+export const setProperty = async (req, res, next) => {
+  try {
+    const allowedProperties = [
+      'audienceQa',
+      'feedbackUpvotingEnabled',
+      'feedbackModerationEnabled',
+      'profanityFilterEnabled',
+      'anonymityEnabled'
+    ];
+    const {
+      body: {
+        propertyName,
+        key,
+        value
+      },
+      user: {
+        id: userId
+      }
+    } = req;
+    if (allowedProperties.indexOf(propertyName) === -1) {
+      return res.sendStatus(403);
+    }
+    await FeaturesController.setProperty({
+      propertyName,
+      key,
+      value,
+      userId
+    });
+    res.send();
+  } catch (error) {
+    error.status = 400;
+    next(error);
+  }
+};

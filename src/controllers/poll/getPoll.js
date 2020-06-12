@@ -467,6 +467,18 @@ const getPollsByQuestion = (question) =>
     ]
   });
 
+const getPollByPollIdAndUserIdAsync = (userId, pollId) =>
+  Poll.findOne({
+    where: {
+      isDeleted: 0,
+      userId,
+      id: pollId
+    },
+    include: [{
+      model: PollSettings
+    }]
+  });
+
 export default {
   getActive,
   getPollByPollIdAndUserId,
@@ -486,5 +498,6 @@ export default {
   getAllPollsByUserId,
   filterPollsByTextReply,
   getPollByQuestionAndUserId,
-  getPollsByQuestion
+  getPollsByQuestion,
+  getPollByPollIdAndUserIdAsync
 };
