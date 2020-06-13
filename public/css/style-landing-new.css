@@ -6412,7 +6412,7 @@ i {
 .form .form-weak-password,
 .form .form-ok-password  {
   display: block;
-  color: #65d78396;
+  color: #0a940f;
   padding: 3px 0;
   font-size: 13px;
   border-bottom-left-radius: 4px;
@@ -6422,11 +6422,11 @@ i {
 }
 
 .form .form-weak-password {
-  color: #f1715c!important
+  color: #0a940f!important
 }
 
 .form .form-ok-password {
-  color: #ffc107!important;
+  color: #0a940f!important;
 }
 
 .form .show-hide-psw {
