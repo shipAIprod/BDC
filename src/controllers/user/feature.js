@@ -63,7 +63,13 @@ const setProfanityProperty = (userId, enabled) =>
 
 const setProperty = async ({ propertyName, key, value, userId }) => {
   const { id: featureId } = await getFeatureByName(propertyName);
+  if (!featureId) {
+    throw new Error('Feature not found');
+  }
   const { id: userFeatureId } = await getUserFeature(userId, featureId);
+  if (!featureId) {
+    throw new Error('Feature is not available for this user');
+  }
   if (propertyName === 'profanityFilterEnabled') {
     await setProfanityProperty(userId, value);
   }

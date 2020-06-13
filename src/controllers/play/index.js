@@ -231,8 +231,8 @@ function loadCustomTemplate(req, res) {
 const isAudienceQaEnabled = async (userId) => {
   try {
     const features = await FeaturesController.getUserFeatures(userId);
-    const data = features.filter((feature) => feature.name === 'audienceQa');
-    return data.length ? data[0].enabled === 'true' : false;
+    const data = features.find((feature) => feature.name === 'audienceQa');
+    return data && data.enabled === 'true';
   } catch (error) {
     return false;
   }
