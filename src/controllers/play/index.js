@@ -356,7 +356,9 @@ function getTemplatePreviewView(req, res) {
     pollInfo: JSON.stringify(req.templateInfo.pollInfo),
     initPollId: req.templateInfo.pollInfo.id,
     demoMode: true,
-    templateName: req.templateInfo.pollInfo.WEB.selectedTemplate
+    templateName: req.templateInfo.pollInfo.WEB.selectedTemplate,
+    audienceQaEnabled: false,
+    audienceQaLink: false
   });
 
   res.render(req.viewModel.templateName, req.viewModel);
