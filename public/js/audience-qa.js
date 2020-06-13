@@ -20,7 +20,7 @@ $(document).ready(function(e) {
     $item.find('.avatar').text(letter);
     $item.find('.user-name').text(data.authorName);
     $item.find('.answer-copy').text(data.message);
-    $item.find('.answer-actions .btn-upvote').text(data.voteCount);
+    $item.find('.answer-actions .btn-upvote .mb-0').text(data.voteCount);
     $item.addClass('author' +data.author);
     $item.data('author', data.author);
     $item.data('feedbackId', data.feedbackId);
@@ -381,17 +381,17 @@ $(document).ready(function(e) {
       feedbackId && voteForQuestion(feedbackId, -1, function(data) {
         if ( data.voteRemoved) {
           $button.removeClass('active');
-          voteCount = Number($button.text()) - 1;
+          voteCount = Number($button.find('.mb-0').text()) - 1;
           voteCount = voteCount > 0 ? voteCount : 0;
-          $button.text(voteCount);
+          $button.find('.mb-0').text(voteCount);
         }
       });
     } else {
       feedbackId && voteForQuestion(feedbackId, 1, function (data) {
         if (data.voteAdded) {
           $button.addClass('active');
-          voteCount = Number($button.text()) + 1;
-          $button.text(voteCount);
+          voteCount = Number($button.find('.mb-0').text()) + 1;
+          $button.find('.mb-0').text(voteCount);
         }
       });
     }

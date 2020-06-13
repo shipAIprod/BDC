@@ -89,20 +89,21 @@
       <!-- Popular / Recent answers -->
       <ul class="nav nav-tabs nav-tabs-simple" id="answerTab" role="tablist">
         <li class="nav-item">
-          <a class="nav-link active" id="pop-tab" data-toggle="tab" href="#pop" role="tab" aria-controls="pop"
-             aria-selected="true">Popular</a>
+          <a class="nav-link active" id="rec-tab" data-toggle="tab" href="#rec" role="tab" aria-controls="rec"
+             aria-selected="false">Recent</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" id="rec-tab" data-toggle="tab" href="#rec" role="tab" aria-controls="rec"
-             aria-selected="false">Recent</a>
+          <a class="nav-link" id="pop-tab" data-toggle="tab" href="#pop" role="tab" aria-controls="pop"
+             aria-selected="true">Popular</a>
         </li>
       </ul>
 
       <div class="tab-content" id="answerTabContent">
-        <!-- Popular -->
-        <div class="tab-pane fade show active" id="pop" role="tabpanel" aria-labelledby="pop-tab">
+        <!-- Recent -->
+        <div class="tab-pane fade" id="rec" role="tabpanel" aria-labelledby="rec-tab">
           <p class="float-right answers-no text-muted">0 answers</p>
-          <div class="answers popular-answers">
+
+          <div class="answers recent-answers answers-blank">
             <div class="empty">
               <img src="static/img/empty-no-answers.svg" alt="Observatory listening to signals from space illustration">
               <p>No answers yet</p>
@@ -110,11 +111,10 @@
           </div>
         </div>
 
-        <!-- Recent -->
-        <div class="tab-pane fade" id="rec" role="tabpanel" aria-labelledby="rec-tab">
+        <!-- Popular -->
+        <div class="tab-pane fade show active" id="pop" role="tabpanel" aria-labelledby="pop-tab">
           <p class="float-right answers-no text-muted">0 answers</p>
-
-          <div class="answers recent-answers answers-blank">
+          <div class="answers popular-answers">
             <div class="empty">
               <img src="static/img/empty-no-answers.svg" alt="Observatory listening to signals from space illustration">
               <p>No answers yet</p>
