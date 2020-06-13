@@ -15,53 +15,30 @@ function deleteErrorMessage($formGroup) {
   $formGroup.removeClass('has-error');
 }
 
-function processPasswordValidation(selector, isValid) {
-  var element = $(selector);
-  var errorSymbol = '\u2718';
-  var successSymbol = '\u2714';
-  var text = element.text().replace(' ' + successSymbol, '').replace(' ' + errorSymbol, '');
-  if (isValid) {
-    element.removeClass('form__error');
-    element.addClass('form__success');
-    element.text(text + ' ' + successSymbol);
-  } else {
-    element.removeClass('form__success');
-    element.addClass('form__error');
-    element.text(text + ' ' + errorSymbol);
-  }
-}
-
-function validatePassword(password) {
-  var isValid = isOkPassword(password) || isStrongPassword(password);
-  $('#submit-btn').attr('disabled', !isValid);
-  return isValid;
-}
-
 function validatePasswordField(target) {
   var element = $(target).closest('.form-group');
   var isValid = true;
+  const passwordStrengthMetrics = zxcvbn(target.value);
 
-  if (isStrongPassword(target.value)) {
-    $('#valid-strong-password').removeClass('hidden');
-    $('#valid-ok-password').addClass('hidden');
-    $('#valid-weak-password').addClass('hidden');
-    deleteErrorMessage(element);
-  } else if (isOkPassword(target.value)) {
-    $('#valid-ok-password').removeClass('hidden');
-    $('#valid-strong-password').addClass('hidden');
-    $('#valid-weak-password').addClass('hidden');
-    deleteErrorMessage(element);
+  $('.password-strength').addClass('hidden');
+  const lengthCheck = isCorrectLength(target.value);
+  const symbolCheck = hasSpecialCharacter(target.value);
+  $('.password-guide .length-check')[lengthCheck ? 'removeClass' : 'addClass' ]('not');
+  $('.password-guide .symbol-check')[symbolCheck ? 'removeClass' : 'addClass' ]('not');
+  if (lengthCheck && symbolCheck) {
+    if (passwordStrengthMetrics.score === 3) {
+      $('#valid-ok-password').removeClass('hidden');
+    } else if (passwordStrengthMetrics.score === 4) {
+      $('#valid-strong-password').removeClass('hidden');
+    } else {
+      $('#valid-weak-password').removeClass('hidden');
+    }
   } else {
-    target.value.length
-      ? $('#valid-weak-password').removeClass('hidden')
-      : $('#valid-weak-password').addClass('hidden');
-    $('#valid-ok-password').addClass('hidden');
-    $('#valid-strong-password').addClass('hidden');
-    addErrorMessage(element, 'Password needs to contain at least: one capital letter, one number, and a minimum of 8 characters.');
     isValid = false;
   }
 
-  return validatePassword(target.value) && isValid;
+  $('#submit-btn').attr('disabled', !isValid);
+  return isValid;
 }
 
 function initSignUpPage(officeReady) {
@@ -131,59 +108,22 @@ function initSignUpPage(officeReady) {
     var target = e.target;
     validatePasswordField(target);
   });
-}
 
-function hasCapitalLetter(password) {
-  return /.*[A-Z].*/.test(password);
-}
-
-function hasSmallLetter(password) {
-  return /.*[a-z].*/.test(password);
-}
-
-function hasNumber(password) {
-  return /.*\d.*/.test(password);
+  $('.form-password')
+  .on('focus', function() {
+    $('.password-guide').addClass('visible');
+  })
+  .on('blur', function() {
+    $('.password-guide').removeClass('visible');
+  });
 }
 
 function hasSpecialCharacter(password) {
-  return /.*[!@#$%^&*].*/.test(password);
+  return /[~`!#$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/g.test(password);
 }
 
 function isCorrectLength(password) {
   return password.length >= 8;
-}
-
-var passwordValidator = [
-  {
-    selector: '#password-capital-letter-check',
-    isValid: hasCapitalLetter,
-  },
-  {
-    selector: '#password-small-letter-check',
-    isValid: hasSmallLetter
-  },
-  {
-    selector: '#password-number-check',
-    isValid: hasNumber
-  },
-  {
-    selector: '#password-specific-character-check',
-    isValid: hasSpecialCharacter
-  },
-  {
-    selector: '#password-length-check',
-    isValid: isCorrectLength
-  }
-];
-
-function isStrongPassword(password) {
-  var strongRegex = /^(?=.*[A-Z])(?=.*[!@#$%^&*])(?=.*[0-9])(?=.*[a-z]).{12,}$/;
-  return strongRegex.test(password);
-}
-
-function isOkPassword(password) {
-  var okRegex = /^(?=.*[A-Z])(?=.*[0-9]).{8,}$/;
-  return okRegex.test(password);
 }
 
 function requestCreateUser($form, recaptchaToken) {
