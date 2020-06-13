@@ -89,6 +89,8 @@ const getFeedbackQueryParams = ({
       "#state": "state"
     };
     params.ExpressionAttributeValues[":st"] = properties.selected;
+  } else {
+    properties.excluded = 'profane';
   }
 
   if (properties.excluded) {
