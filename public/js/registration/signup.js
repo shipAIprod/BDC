@@ -119,7 +119,7 @@ function initSignUpPage(officeReady) {
 }
 
 function hasSpecialCharacter(password) {
-  return /[~`!#$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/g.test(password);
+  return /[~`!#@$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/g.test(password);
 }
 
 function isCorrectLength(password) {
