@@ -33,8 +33,8 @@ export function getQAPage(req, res, next) {
 const isModerationEnabled = async (userId) => {
   try {
     const features = await featuresController.getUserFeatures(userId);
-    const moderationObject = features.filter((feature) => feature.name === 'feedbackModerationEnabled');
-    return moderationObject.length ? moderationObject[0].enabled === 'true' : false;
+    const data = features.find((feature) => feature.name === 'feedbackModerationEnabled');
+    return data && data.enabled === 'true';
   } catch (error) {
     return false;
   }
