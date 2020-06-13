@@ -235,10 +235,7 @@ $(document).ready(function(e) {
     latestInterval = null;
   }
 
-  function refreshLayout(data) {
-    data.forEach(function(item) {
-      features[item.name] = item.enabled === 'true';
-    });
+  function refreshLayout() {
     if (features.audienceQa) {
       if (!popularInterval && !latestInterval) {
         startPolling();
@@ -266,7 +263,10 @@ $(document).ready(function(e) {
       },
       contentType: 'application/json',
       success: function(data) {
-        refreshLayout(data);
+        data.forEach(function(item) {
+          features[item.name] = item.enabled === 'true';
+        });
+        refreshLayout();
       }
     });
   }
@@ -288,9 +288,9 @@ $(document).ready(function(e) {
   function initUI() {
     showHideHeader();
     setLinkColors();
+    getFeatures();
     getLatestFeedbackList();
     getPopularFeedbackList();
-    getFeatures();
     if (audienceQaEnabled) {
       startPolling();
     } else {

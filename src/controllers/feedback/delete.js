@@ -30,16 +30,17 @@ const batchProcess = async (batches) => {
   setTimeout(() => batchProcess(batches), 100);
 };
 
-const forPoll = ({ pollId, state }, cb) => {
+const deleteFeedback = ({ pollId, userId, state }, cb) => {
   const properties = (state === 'all') ? {} : { selected: state };
   getFeedback.list({
     pollId,
     order: 'latest',
     limit: -1,
+    userId,
     properties
   }, (err, data) => {
-    if(err) {
-      console.log('Failed to delete feedback forPoll', err);
+    if (err) {
+      console.log('Failed to get Feedback list to delete', err);
       return cb(err);
     }
     if(!data || !data.length) {
@@ -54,6 +55,15 @@ const forPoll = ({ pollId, state }, cb) => {
   });
 };
 
+const forPoll = ({ pollId, state }, cb) => {
+  deleteFeedback({ pollId, state }, cb);
+};
+
+const forUser = ({ userId, state }, cb) => {
+  userId && deleteFeedback({ pollId: -1, state, userId }, cb);
+};
+
 export default {
-  forPoll
+  forPoll,
+  forUser
 };
