@@ -336,14 +336,14 @@ img.logo[src*=http] {
   height: 100%;
   z-index: 0;
   opacity: 0;
-  transition: .8s ease-out;
-  transform: scale3d(1.2, 1.2, 1.2);
+  /* transition: .8s ease-out; */
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
 }
 
 .poll .bg:before {
   content: "";
   display: inline-block;
-  background-color: rgba(9, 34, 62, 0.65);
   position: absolute;
   left: 0;
   top: 0;
@@ -362,7 +362,7 @@ img.logo[src*=http] {
 
 .start .poll .bg {
   opacity: 1;
-  transform: scale3d(1, 1, 1);
+  transform: scale3d(0, 0, 0);
 }
 
 .poll--wide .bg {

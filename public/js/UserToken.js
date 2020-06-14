@@ -1,7 +1,8 @@
 var UserToken = (function(storage) {
   'use strict';
 
-  var tokens = JSON.parse(storage.get('playToken') || "{}");
+  var tokens = JSON.parse(storage.get('playToken') || '{}');
+  var accountTokens = JSON.parse(storage.get('audienceQAToken') || '{}');
 
   function uuidv4() {
     return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
@@ -19,7 +20,17 @@ var UserToken = (function(storage) {
     return tokens[pollId];
   }
 
+  function getTokenByAccountName(accountName) {
+    if (!accountTokens[accountName]) {
+      accountTokens[accountName] = uuidv4();
+      storage.set('audienceQAToken', JSON.stringify(accountTokens));
+    }
+
+    return accountTokens[accountName];
+  }
+
   return {
-    get: getTokenByPollId
+    get: getTokenByPollId,
+    getTokenByAccountName
   };
 })(BrowserStorage);

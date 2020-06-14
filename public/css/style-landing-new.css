@@ -6367,7 +6367,7 @@ i {
 
 .form .form-group.form-group--passcontrol .btn-showhidepassword {
   display: inline-block;
-  padding: 0 10px;
+  padding: 12px 10px;
   position: absolute;
   right: 0;
   bottom: 0;
@@ -6412,7 +6412,7 @@ i {
 .form .form-weak-password,
 .form .form-ok-password  {
   display: block;
-  color: #65d78396;
+  color: #0a940f;
   padding: 3px 0;
   font-size: 13px;
   border-bottom-left-radius: 4px;
@@ -6422,11 +6422,11 @@ i {
 }
 
 .form .form-weak-password {
-  color: #f1715c!important
+  color: #0a940f!important
 }
 
 .form .form-ok-password {
-  color: #ffc107!important;
+  color: #0a940f!important;
 }
 
 .form .show-hide-psw {
@@ -10730,4 +10730,85 @@ only screen and (min-resolution: 2dppx) {
   position: absolute;
   bottom: 5px;
   right: 5px;
+}
+
+@font-face {
+  font-family: 'excitemuicon';
+  src: url("../webfonts/excitemuicon.woff?hq5") format("truetype"), url("../webfonts/excitemuicon.woff?hq5") format("woff"), url("../webfonts/excitemuicon.svg?hq5#excitemuicon") format("svg");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+.password-guide {
+  padding: 25px 0;
+}
+
+@media only screen and (max-width: 991px) {
+  .password-guide {
+    display: none;
+  }
+  .password-guide.visible {
+    display: block;
+  }
+}
+
+@media only screen and (min-width: 992px) {
+  .password-guide {
+    position: absolute;
+    left: 110%;
+    top: 0;
+    padding: 14px 20px;
+    background-color: #fff;
+    width: 300px;
+    border-radius: 3px;
+    -webkit-box-shadow: 0 3px 16px rgba(69, 72, 86, 0.1);
+            box-shadow: 0 3px 16px rgba(69, 72, 86, 0.1);
+    opacity: 0;
+    -webkit-transform: translateX(-8px);
+            transform: translateX(-8px);
+    visibility: hidden;
+    -webkit-transition: all 350ms cubic-bezier(0.165, 0.84, 0.44, 1);
+    transition: all 350ms cubic-bezier(0.165, 0.84, 0.44, 1);
+  }
+  .password-guide.visible {
+    opacity: 1;
+    visibility: visible;
+    -webkit-transform: translateX(0);
+            transform: translateX(0);
+  }
+}
+
+.password-guide h3 {
+  font-size: .95rem;
+  line-height: 1.3em;
+  margin: 0;
+  margin-bottom: 12px;
+}
+
+.password-guide .list-checks {
+  font-size: .85rem;
+}
+
+.password-guide .list-checks > li {
+  margin: 4px 0;
+  padding-left: 26px;
+}
+
+.password-guide .list-checks > li::before {
+  content: "\e90f";
+  font-family: "excitemuicon";
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
+  font-size: 8px;
+  margin-top: 0px;
+  border: none;
+  background-color: rgba(18, 199, 108, 0.15);
+}
+
+.password-guide .list-checks > li.not::before {
+  content: "\e91e";
+  background-color: rgba(238, 66, 77, 0.15);
+  color: #ee424d;
 }
