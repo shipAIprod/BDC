@@ -152,15 +152,11 @@ $(document).ready(function(e) {
     getFeedbackList('all', function(data) {
       if (data.length) {
         getVotedFeedbackList();
-        if (data.length === latestPopularCount) {
-          return;
-        }
         $recentAnswers.removeClass('answers-blank');
-        latestPopularCount = data.length;
         $recentAnswers.find('.answer').remove();
         initializeList(data, $recentAnswers);
-        setQuestionCount($('#rec'));
       } else {
+        $recentAnswers.find('.answer').remove();
         !$('#rec .answer').length && $recentAnswers.addClass('answers-blank');
       }
     });
@@ -169,17 +165,14 @@ $(document).ready(function(e) {
   function getPopularFeedbackList() {
     getFeedbackList('popularity', function(data) {
       if (data.length) {
-        if (data.length === lastPopularCount) {
-          return;
-        }
         $popularAnswers.removeClass('answers-blank');
-        lastPopularCount = data.length;
         $popularAnswers.find('.answer').remove();
         initializeList(data, $popularAnswers);
-        setQuestionCount($('#pop'));
       } else {
+        $popularAnswers.find('.answer').remove();
         !$('#pop .answer').length && $popularAnswers.addClass('answers-blank');
       }
+      setQuestionCount($('#pop'));
     });
   }
 
