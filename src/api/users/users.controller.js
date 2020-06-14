@@ -109,9 +109,11 @@ export const create = async (req, res, next) => {
   try {
     const { password, email, name, socialId, provider } = req.body;
 
+    const hasSpecialCharacter = (str) => /[~`!#@$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/g.test(str);
+
     const registrationData = {};
     /* Check password */
-    if (!password || typeof password !== 'string' || !isStongPassword(password)) {
+    if (typeof password !== 'string' || password.length < 8 || !hasSpecialCharacter(password)) {
       return next(new BadRequestError(INVALID_PASSWORD_ERROR_MESSAGE));
     }
     registrationData.password = password;
