@@ -10,10 +10,19 @@ const getDefault = () =>
     raw: true
   });
 
+const featureEnabledSetting = {
+  audienceQa: true,
+  feedbackUpvotingEnabled: true,
+  feedbackModerationEnabled: false,
+  anonymityEnabled: false,
+  profanityFilterEnabled: false
+};
+
 const addFeaturesForUser = async (userId) => {
   const defaultFeatures = await getDefault();
   const userFeatures = await UserFeature.bulkCreate(defaultFeatures.map(({ id: featureId }) => ({ userId, featureId })));
-  await UserFeatureProperties.bulkCreate(userFeatures.map(({ dataValues: { id: userFeatureId } }) => ({ userFeatureId, key: 'enabled', value: true })));
+  const getFeatureById = (id) => defaultFeatures.find(({ id: featureId }) => id === featureId);
+  await UserFeatureProperties.bulkCreate(userFeatures.map(({ dataValues: { id: userFeatureId, featureId } }) => ({ userFeatureId, key: 'enabled', value: featureEnabledSetting[(getFeatureById(featureId) || {}).name] || false })));
 };
 
 export default {
