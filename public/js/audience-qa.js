@@ -152,9 +152,11 @@ $(document).ready(function(e) {
     getFeedbackList('all', function(data) {
       if (data.length) {
         getVotedFeedbackList();
+        var y = window.scrollY;
         $recentAnswers.removeClass('answers-blank');
         $recentAnswers.find('.answer').remove();
         initializeList(data, $recentAnswers);
+        y && window.scroll(0, y);
       } else {
         $recentAnswers.find('.answer').remove();
         !$('#rec .answer').length && $recentAnswers.addClass('answers-blank');
