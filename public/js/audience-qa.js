@@ -124,7 +124,7 @@ $(document).ready(function(e) {
 
   function setQuestionCount($rootElement) {
     var count = $rootElement.find('.answer').length;
-    $rootElement.find('.answers-no').text(count + ' answers');
+    $rootElement.find('.answers-no').text(count + ' questions');
   }
 
   /**
@@ -160,6 +160,7 @@ $(document).ready(function(e) {
         !$('#rec .answer').length && $recentAnswers.addClass('answers-blank');
       }
     });
+    setQuestionCount($('#rec'));
   }
 
   function getPopularFeedbackList() {
