@@ -149,7 +149,7 @@ export const routeByEventCode = async (req, res) => {
       if (!activePoll && audienceQaEnabled) {
         res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/audienceQa${eId ? `?eId=${eId}` : '' }`);
       } else {
-        res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}?h=1${eId ? `?eId=${eId}` : '' }`);
+        res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}?h=1${eId ? `&eId=${eId}` : '' }`);
       }
 
     }
