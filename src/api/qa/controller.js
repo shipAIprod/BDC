@@ -23,6 +23,24 @@ function getPageByAccountName(accountName, res) {
   });
 }
 
+export const getUserByAccountName = (req, res, next) => {
+  try {
+    const {
+      accountName
+    } = req.params;
+    UserController.getUserByAccountName(accountName, (error, user) => {
+      if (error) {
+        next(error);
+      }
+      req.user = user;
+      next();
+    });
+  } catch (error) {
+    error.status = 400;
+    next(error);
+  }
+};
+
 export function getQAPage(req, res, next) {
   if (!req.params.accountName) {
     return res.status(404).end();
@@ -53,7 +71,8 @@ const getList = async(req, res, next, selected) => {
         order,
         type,
         sortBy,
-        checkModeration
+        checkModeration,
+        limit
       }
     } = req;
     if (!accountName) {
@@ -87,7 +106,8 @@ const getList = async(req, res, next, selected) => {
         userId: +user.id,
         properties: stateExpression,
         refDateTime: refDateTime,
-        order: order
+        order: order,
+        limit
       }, (err, data) => {
         if (err) {
           error.status = 400;

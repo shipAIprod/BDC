@@ -12,6 +12,10 @@ $(document).ready(function(e) {
   var latestInterval = null;
   var features = {};
   var socialUpvoteEnabled = true;
+  var loading = false;
+  var loadedCount = {};
+  var limit = 20;
+  var pageLimit = 20;
 
   function addItem(data, tab, append) {
     append = append || false;
@@ -80,7 +84,8 @@ $(document).ready(function(e) {
         order: 'latest',
         type: 'audienceQa',
         checkModeration: true,
-        sortBy: filter === 'popularity' ? filter : null
+        sortBy: filter === 'popularity' ? filter : null,
+        limit: limit
       },
       contentType: 'application/json',
       success: function(data) {
@@ -122,9 +127,26 @@ $(document).ready(function(e) {
     });
   }
 
-  function setQuestionCount($rootElement) {
-    var count = $rootElement.find('.answer').length;
-    $rootElement.find('.answers-no').text(count + ' questions');
+  function getCount(hasVote, cb) {
+    $.ajax({
+      url: apiPath + 'api/v1/questionAnswer/count/' + accountName,
+      type: 'GET',
+      data: {
+        type: 'audienceQa',
+        hasVote: hasVote
+      },
+      contentType: 'application/json',
+      success: function(data) {
+        cb(data);
+      }
+    });
+  }
+
+  function setQuestionCount($rootElement, type) {
+    var hasVote = type !== 'all';
+    getCount(hasVote, function(count) {
+      $rootElement.find('.answers-no').text(count + ' questions');
+    });
   }
 
   /**
@@ -150,6 +172,8 @@ $(document).ready(function(e) {
 
   function getLatestFeedbackList() {
     getFeedbackList('all', function(data) {
+      loadedCount.all = data.length;
+      loading = false;
       if (data.length) {
         getVotedFeedbackList();
         var y = window.scrollY;
@@ -162,11 +186,14 @@ $(document).ready(function(e) {
         !$('#rec .answer').length && $recentAnswers.addClass('answers-blank');
       }
     });
-    setQuestionCount($('#rec'));
+    setQuestionCount($('#rec'), 'all');
   }
+
 
   function getPopularFeedbackList() {
     getFeedbackList('popularity', function(data) {
+      loadedCount.popular = data.length;
+      loading = false;
       if (data.length) {
         $popularAnswers.removeClass('answers-blank');
         $popularAnswers.find('.answer').remove();
@@ -175,7 +202,7 @@ $(document).ready(function(e) {
         $popularAnswers.find('.answer').remove();
         !$('#pop .answer').length && $popularAnswers.addClass('answers-blank');
       }
-      setQuestionCount($('#pop'));
+      setQuestionCount($('#pop'), 'popularity');
     });
   }
 
@@ -280,6 +307,24 @@ $(document).ready(function(e) {
       $('.nav-tabs').addClass('rave-tabs');
     }
   }
+  
+  function getActiveTab() {
+    const $activeTab = $('#answerTab a.active');
+    return $activeTab.attr('id') === 'pop-tab' ? 'popular' : 'all';
+  }
+
+  function setupInfiniteScroll() {
+    $(window).scroll(function() {
+      var bottomPosition = $(document).height() - ($(window).scrollTop() + $(window).height());
+      var activeTab = getActiveTab();
+
+      if (bottomPosition < 100 && !loading && loadedCount[activeTab] === limit) {
+        loading = true;
+        limit += pageLimit;
+        activeTab === 'all' ? getLatestFeedbackList() : getPopularFeedbackList();
+      }
+    });
+  }
 
   function initUI() {
     showHideHeader();
@@ -293,6 +338,7 @@ $(document).ready(function(e) {
       showStayTuned();
     }
     setInterval(getFeatures, 5000);
+    setupInfiniteScroll();
   }
 
   function insertQuestion(content, authorName) {
