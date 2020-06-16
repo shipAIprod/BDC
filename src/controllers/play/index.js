@@ -61,9 +61,18 @@ export function checkInputParams(req, res, next) {
   next();
 }
 
+const getSearchString = ({ e, intro, h }) => {
+  const queryParameters = {};
+  typeof intro !== 'undefined' && (queryParameters.intro = 1);
+  typeof e !== 'undefined' && (queryParameters.e = e);
+  h === '1' && (queryParameters.h = h);
+  return new URLSearchParams(queryParameters);
+};
+
 export function loadPlayView(req, res, next) {
   req.viewModel = model.get();
   const { e, intro } = req.query;
+  const activeLinkParams = getSearchString(req.query);
   const introString = typeof intro !== 'undefined' ? '?intro=1' : '';
   Object.assign(req.viewModel, {
     viewType: req.playState,
@@ -71,6 +80,7 @@ export function loadPlayView(req, res, next) {
     introClass: typeof intro !== 'undefined' ? 'withintro' : '',
     accountName: req.accountName,
     dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}${introString}`,
+    activeLinkParams: `${activeLinkParams}`,
     gamify: req.gamify
   });
 
@@ -124,17 +134,24 @@ export const routeByEventCode = async (req, res) => {
   try {
     const { eventCode } = req.params;
     const { eId } = req.query;
-    const { accountName } = await User.findOne({
-      attributes: ['accountName'],
+    const { accountName, userId } = await User.findOne({
+      attributes: ['accountName', 'userId'],
       where: {
         eventCode
       },
       raw: true
     });
-    if(!accountName) {
+    if (!accountName || !userId) {
       res.status(400).end();
     } else {
-      res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}${eId ? `?eId=${eId}` : '' }`);
+      const audienceQaEnabled = await isAudienceQaEnabled(userId);
+      const activePoll = await getPoll.hasActivePollAsync(userId);
+      if (!activePoll && audienceQaEnabled) {
+        res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/audienceQa${eId ? `?eId=${eId}` : '' }`);
+      } else {
+        res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}?h=1${eId ? `?eId=${eId}` : '' }`);
+      }
+
     }
   } catch (e) {
     console.log('Failed routeByEventCode', e);
