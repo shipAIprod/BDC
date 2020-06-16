@@ -1,6 +1,6 @@
 $(document).ready(function(e) {
   var lastReceived = 0;
-  var maxCharacterCount = 160;
+  var maxCharacterCount = 350;
   var lastPopularCount = 0;
   var latestPopularCount = 0;
   var $recentAnswers = $('.recent-answers');
@@ -12,6 +12,7 @@ $(document).ready(function(e) {
   var latestInterval = null;
   var features = {};
   var socialUpvoteEnabled = true;
+  var voteUpdateInProgress = false;
 
   function addItem(data, tab, append) {
     append = append || false;
@@ -124,7 +125,7 @@ $(document).ready(function(e) {
 
   function setQuestionCount($rootElement) {
     var count = $rootElement.find('.answer').length;
-    $rootElement.find('.answers-no').text(count + ' answers');
+    $rootElement.find('.answers-no').text(count + ' questions');
   }
 
   /**
@@ -152,34 +153,30 @@ $(document).ready(function(e) {
     getFeedbackList('all', function(data) {
       if (data.length) {
         getVotedFeedbackList();
-        if (data.length === latestPopularCount) {
-          return;
-        }
+        var y = window.scrollY;
         $recentAnswers.removeClass('answers-blank');
-        latestPopularCount = data.length;
         $recentAnswers.find('.answer').remove();
         initializeList(data, $recentAnswers);
-        setQuestionCount($('#rec'));
+        y && window.scroll(0, y);
       } else {
+        $recentAnswers.find('.answer').remove();
         !$('#rec .answer').length && $recentAnswers.addClass('answers-blank');
       }
     });
+    setQuestionCount($('#rec'));
   }
 
   function getPopularFeedbackList() {
     getFeedbackList('popularity', function(data) {
       if (data.length) {
-        if (data.length === lastPopularCount) {
-          return;
-        }
         $popularAnswers.removeClass('answers-blank');
-        lastPopularCount = data.length;
         $popularAnswers.find('.answer').remove();
         initializeList(data, $popularAnswers);
-        setQuestionCount($('#pop'));
       } else {
+        $popularAnswers.find('.answer').remove();
         !$('#pop .answer').length && $popularAnswers.addClass('answers-blank');
       }
+      setQuestionCount($('#pop'));
     });
   }
 
@@ -374,12 +371,15 @@ $(document).ready(function(e) {
 
   $('.answers').on('click', '.answer-actions .btn-upvote', function (e) {
     e.preventDefault();
+    if (voteUpdateInProgress) return;
+    voteUpdateInProgress = true;
     var $button = $(this);
     var feedbackId = $button.closest('.answer').data('feedbackId');
     var voteCount = 0;
     if ($button.hasClass('active')) {
       feedbackId && voteForQuestion(feedbackId, -1, function(data) {
-        if ( data.voteRemoved) {
+        voteUpdateInProgress = false;
+        if (data.voteRemoved) {
           $button.removeClass('active');
           voteCount = Number($button.find('.mb-0').text()) - 1;
           voteCount = voteCount > 0 ? voteCount : 0;
@@ -388,6 +388,7 @@ $(document).ready(function(e) {
       });
     } else {
       feedbackId && voteForQuestion(feedbackId, 1, function (data) {
+        voteUpdateInProgress = false;
         if (data.voteAdded) {
           $button.addClass('active');
           voteCount = Number($button.find('.mb-0').text()) + 1;
