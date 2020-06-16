@@ -1,6 +1,6 @@
 $(document).ready(function(e) {
   var lastReceived = 0;
-  var maxCharacterCount = 160;
+  var maxCharacterCount = 350;
   var lastPopularCount = 0;
   var latestPopularCount = 0;
   var $recentAnswers = $('.recent-answers');
@@ -12,6 +12,7 @@ $(document).ready(function(e) {
   var latestInterval = null;
   var features = {};
   var socialUpvoteEnabled = true;
+  var voteUpdateInProgress = false;
 
   function addItem(data, tab, append) {
     append = append || false;
@@ -370,12 +371,15 @@ $(document).ready(function(e) {
 
   $('.answers').on('click', '.answer-actions .btn-upvote', function (e) {
     e.preventDefault();
+    if (voteUpdateInProgress) return;
+    voteUpdateInProgress = true;
     var $button = $(this);
     var feedbackId = $button.closest('.answer').data('feedbackId');
     var voteCount = 0;
     if ($button.hasClass('active')) {
       feedbackId && voteForQuestion(feedbackId, -1, function(data) {
-        if ( data.voteRemoved) {
+        voteUpdateInProgress = false;
+        if (data.voteRemoved) {
           $button.removeClass('active');
           voteCount = Number($button.find('.mb-0').text()) - 1;
           voteCount = voteCount > 0 ? voteCount : 0;
@@ -384,6 +388,7 @@ $(document).ready(function(e) {
       });
     } else {
       feedbackId && voteForQuestion(feedbackId, 1, function (data) {
+        voteUpdateInProgress = false;
         if (data.voteAdded) {
           $button.addClass('active');
           voteCount = Number($button.find('.mb-0').text()) + 1;
