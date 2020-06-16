@@ -13,6 +13,7 @@ var Poll = (function() {
       lastTemplateName = 'general',
       lastActivePollId = null,
       dynamicLink = '<%- dynamicLink %>',
+      activeLinkParams = '<%- activeLinkParams %>',
       pollEventsManager = typeof EventManager === 'undefined' ? null : new EventManager('poll'),
       totalVotes = 0,
       votePercByOptionId = {},
@@ -515,6 +516,10 @@ var Poll = (function() {
     return dynamicLink;
   }
 
+  function getActiveLinkParams() {
+    return activeLinkParams;
+  }
+
   function getAccountLogoURI() {
     return pollInfo.userLogo || "";
   }
@@ -573,6 +578,7 @@ var Poll = (function() {
     getNextPollIdByOptionId: getNextPollIdByOptionId,
     correctAnswer: getCorrectAnswer,
     getActiveLink: getDynamicLink,
+    getActiveLinkParams: getActiveLinkParams,
     getNextLinkButtonText: getNextLinkButtonText,
     getAccountLogo: getAccountLogoURI,
     registerForUpdates: registerForEvents,
