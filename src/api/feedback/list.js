@@ -125,7 +125,7 @@ export async function getCount(req, res, next) {
       if (err) {
         console.log('Feedback getCount failed', err);
         err.status = 500;
-        next(err);
+        return next(err);
       }
       res.json(count);
     });
