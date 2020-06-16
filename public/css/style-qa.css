@@ -1319,4 +1319,9 @@ body {
 .stayTuned {
     color: #fff;
 }
+
+.answer-copy {
+    word-wrap: break-word;
+    word-break: break-word;
+}
 /*# sourceMappingURL=style-qa.css.map */

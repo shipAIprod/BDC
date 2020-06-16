@@ -316,6 +316,7 @@ body.noActive {
   background-color: transparent;
 }
 
-.has-header section.poll {
+.has-header section.poll,
+.has-header .results-section {
   margin-top: 60px;
 }
