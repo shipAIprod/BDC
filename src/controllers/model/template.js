@@ -54,6 +54,8 @@ const getGeneralTemplateModel = function() {
     embedClass: '',
     userVoteLinkGenerator: '',
     versionSuffix: "?v=" + hashCode(process.env.RELEASE_DATE),
+    audienceQaEnabled: false,
+    audienceQaLink: false
   };
 };
 

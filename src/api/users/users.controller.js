@@ -21,7 +21,7 @@ import userPhoneNumber from '../../controllers/user/phoneNumber';
 import Tour from '../../controllers/model/tour';
 import userEventCode from '../../controllers/user/eventCode';
 import { BadRequestError, HttpError } from '../../lib/errors/http';
-import { isStongPassword, INVALID_PASSWORD_ERROR_MESSAGE } from '../../helpers/password.helper';
+import { INVALID_PASSWORD_ERROR_MESSAGE } from '../../helpers/password.helper';
 import FeaturesController from '../../controllers/user/feature';
 
 const { Op } = require('sequelize');
@@ -98,6 +98,8 @@ export const userInfo = async (userId, slim = true) => {
   return user;
 };
 
+const hasSpecialCharacter = (str) => /[~`!#@$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/g.test(str);
+
 /**
  * Register a new user and authenticate the user
  *
@@ -108,8 +110,6 @@ export const userInfo = async (userId, slim = true) => {
 export const create = async (req, res, next) => {
   try {
     const { password, email, name, socialId, provider } = req.body;
-
-    const hasSpecialCharacter = (str) => /[~`!#@$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/g.test(str);
 
     const registrationData = {};
     /* Check password */
@@ -422,7 +422,7 @@ export const updateUserPasswordById = async (req, res, next) => {
       return next(new BadRequestError({ error: 'missing data' }));
     }
 
-    if (!isStongPassword(password)) {
+    if (typeof password !== 'string' || password.length < 8 || !hasSpecialCharacter(password)) {
       return res.status(400).json({
         error: INVALID_PASSWORD_ERROR_MESSAGE,
         code: 'INVALID_PASSWORD'
@@ -441,7 +441,8 @@ export const updateUserPasswordById = async (req, res, next) => {
 
     next();
   } catch (err) {
-    res.sendStatus(500);
+    err.status = 500;
+    next(err);
   }
 };
 

@@ -31,7 +31,7 @@
   <% if (activePollURL) { %>
     <div class="grid-head">
       <div class="topnav">
-        <a href="<%= activePollURL %>" class="nav-link">
+        <a href="<%= activePollURL %>?h=1" class="nav-link">
           <i class="exicon-bar-chart"></i>
           Polls
         </a>
@@ -48,7 +48,7 @@
       <form class="form form-ask">
         <div class="form-ask-head">
           <p>Ask the speaker</p>
-          <p class="form-ask-count text-muted">160</p>
+          <p class="form-ask-count text-muted">350</p>
         </div>
         <div class="form-ask-inner">
           <a href="#" class="form-ask-fake">
@@ -56,7 +56,7 @@
           </a>
           <div class="form-group form-group-q mb-0">
             <textarea class="form-control form-area form-question" placeholder="Enter your question..."
-                      maxlength="160"></textarea>
+                      maxlength="350"></textarea>
             <div class="form-group-submit-inner">
               <div class="input-name">
                 <i class="exicon-user"></i>
@@ -100,8 +100,8 @@
 
       <div class="tab-content" id="answerTabContent">
         <!-- Recent -->
-        <div class="tab-pane fade" id="rec" role="tabpanel" aria-labelledby="rec-tab">
-          <p class="float-right answers-no text-muted">0 answers</p>
+        <div class="tab-pane fade show active" id="rec" role="tabpanel" aria-labelledby="rec-tab">
+          <p class="float-right answers-no text-muted">0 questions</p>
 
           <div class="answers recent-answers answers-blank">
             <div class="empty">
@@ -112,8 +112,8 @@
         </div>
 
         <!-- Popular -->
-        <div class="tab-pane fade show active" id="pop" role="tabpanel" aria-labelledby="pop-tab">
-          <p class="float-right answers-no text-muted">0 answers</p>
+        <div class="tab-pane fade" id="pop" role="tabpanel" aria-labelledby="pop-tab">
+          <p class="float-right answers-no text-muted">0 questions</p>
           <div class="answers popular-answers">
             <div class="empty">
               <img src="static/img/empty-no-answers.svg" alt="Observatory listening to signals from space illustration">
