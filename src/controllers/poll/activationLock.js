@@ -5,7 +5,7 @@ const cache = Redis.createClient({
   port: process.env.CACHE_PORT || 6379
 });
 const Redlock = require('redlock');
-const expiryMilliseconds = 30000;
+const expiryMilliseconds = 20000;
 
 const redlock = new Redlock(
   [ cache ],
@@ -18,7 +18,7 @@ const redlock = new Redlock(
 );
 
 redlock.on('clientError', (err) => {
-  console.error('A redis error has occurred:', err);
+  Sentry.captureException(err, { data: { message: 'Error when setting poll activation lock' } });
 });
 
 const set = async (userId) => {
