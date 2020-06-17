@@ -112,84 +112,96 @@ const remove = (req, res) => {
  * @param res
  */
 const activate = async (req, res, next) => {
-  const pollId = req.body.pollId;
-  const userId = req.user.id;
-  let currentPoll;
-  if (await ActivationLock.isLocked(userId)) {
-    return res.status(403).json({ error: 'Activation is in progress' });
-  }
-  const canBeActivated = (callback) => {
-    getPoll.getPollByPollIdAndUserId(req.body.pollId, userId, (poll) => {
-      if (!poll) {
-        return res.status(400).json({ error: "poll doesn't exist"});
-      }
-      currentPoll = poll;
-      if (req.user.planId !== 8) {
-        return callback(true);
-      }
-      if(currentPoll.poll_setting.smsEnabled) {
-        return res.status(400).json({ error: "This poll is SMS Enabled, and you have a Web Only account. Please upgrade to re-activate this poll."});
-      }
-      callback(true);
-    }, () => res.status(400).json({ error: 'Failed to activate'}));
-  };
-  const doActivate = (stoppedPollId) => {
-    update.updateByKeyValues(pollId, userId, ['isActive'], [true],
-      () => {
-        insertDataIntoDDB({
-          poll: currentPoll,
-          userData: req.user,
-          makePollActive: true,
-          isNew: false
-        }, (err) => {
-          ActivationLock.unlock(userId);
-          if (err) {
-            return res.status(400);
-          }
-          req.returnData = {
-            stoppedPollId
-          };
-          next();
-        });
-      }, (error) => {
-        ActivationLock.unlock(userId);
-        res.status(400).json({ error})
-      });
-  };
-  canBeActivated(() => {
-    ActivationLock.set(userId);
-    getPoll.getActive(userId, (poll) => {
-      if (poll) {
-        update.updateByKeyValues(poll.id, userId, ['isActive'], [false], () => {
-          PollSettings.update({scheduled: false},{where: {pollId: poll.id}})
-          .then(data => {
-            removePollDDB({
-              pollId: poll.id,
-              isDeletion: false,
-              userId
-            }, (err) => {
-              if (err) {
-                ActivationLock.unlock(userId);
-                return res.status(400).json({ error: 'Failed to activate'});
-              }
-              doActivate(poll.id);
-            });
-            console.log('Poll settings updated for poll ', pollId);
-            console.log('returned data  ', data);
-          }).catch(err => {
-            ActivationLock.unlock(userId);
-            console.log('error when updating poll settings scheduled', err);
-            return res.status(400);
+  let lock = null;
+  try {
+    const pollId = req.body.pollId;
+    const userId = req.user.id;
+    let currentPoll;
+    lock = await ActivationLock.set(userId);
+    const canBeActivated = (callback) => {
+      getPoll.getPollByPollIdAndUserId(req.body.pollId, userId, (poll) => {
+        if (!poll) {
+          return callback(false, 'poll doesn\'t exist');
+        }
+        currentPoll = poll;
+        if (req.user.planId !== 8) {
+          return callback(true);
+        }
+        if (currentPoll.poll_setting.smsEnabled) {
+          return callback(false, 'This poll is SMS Enabled, and you have a Web Only account. Please upgrade to re-activate this poll.');
+        }
+        callback(true);
+      }, () => callback(false, 'Failed to activate'));
+    };
+    const doActivate = (stoppedPollId) => {
+      update.updateByKeyValues(pollId, userId, ['isActive'], [true],
+        () => {
+          insertDataIntoDDB({
+            poll: currentPoll,
+            userData: req.user,
+            makePollActive: true,
+            isNew: false
+          }, (err) => {
+            lock.unlock();
+            if (err) {
+              return res.status(400);
+            }
+            req.returnData = {
+              stoppedPollId
+            };
+            next();
           });
         }, (error) => {
-          ActivationLock.unlock(userId);
-          res.status(400).json({ error});
+          lock.unlock();
+          res.status(400).json({ error })
         });
-      } else {
-        doActivate();
+    };
+    canBeActivated(async (activationAllowed, errorMessage) => {
+      if (!activationAllowed) {
+        lock.unlock();
+        return res.status(400).json({ error: errorMessage });
       }
+      getPoll.getActive(userId, (poll) => {
+        if (poll) {
+          update.updateByKeyValues(poll.id, userId, ['isActive'], [false], () => {
+            PollSettings.update({ scheduled: false }, { where: { pollId: poll.id } })
+              .then(data => {
+                removePollDDB({
+                  pollId: poll.id,
+                  isDeletion: false,
+                  userId
+                }, (err) => {
+                  if (err) {
+                    lock.unlock();
+                    return res.status(400).json({ error: 'Failed to activate' });
+                  }
+                  doActivate(poll.id);
+                });
+                console.log('Poll settings updated for poll ', pollId);
+                console.log('returned data  ', data);
+              }).catch(err => {
+              lock.unlock();
+              console.log('error when updating poll settings scheduled', err);
+              return res.status(400);
+            });
+          }, (error) => {
+            lock.unlock();
+            res.status(400).json({ error });
+          });
+        } else {
+          doActivate();
+        }
+      });
     });
-  });
+  } catch (error) {
+    lock && lock.unlock();
+    if (error.message === 'Activation is in progress') {
+      res.status(400).json({ error: error.message });
+    } else {
+      error.status = 400;
+      next(error);
+    }
+  }
 };
 
 const activateWeb = (req, res) => {

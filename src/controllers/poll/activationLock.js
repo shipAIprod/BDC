@@ -4,25 +4,31 @@ const cache = Redis.createClient({
   host: process.env.CACHE_URL || '127.0.0.1',
   port: process.env.CACHE_PORT || 6379
 });
-const getAsync = promisify(cache.get).bind(cache);
-const expirySeconds = 30;
+const Redlock = require('redlock');
+const expiryMilliseconds = 30000;
 
-const set = (userId) => cache.setex(`lock-poll-activate-${userId}`, expirySeconds, 1);
+const redlock = new Redlock(
+  [ cache ],
+  {
+    driftFactor: 0.01,
+    retryCount:  0,
+    retryDelay:  200,
+    retryJitter:  200
+  }
+);
 
-const get = (userId) => getAsync(`lock-poll-activate-${userId}`);
+redlock.on('clientError', (err) => {
+  console.error('A redis error has occurred:', err);
+});
 
-const isLocked = async (userId) => {
+const set = async (userId) => {
   try {
-    return !!(await get(userId));
-  } catch (e) {
-    return false;
+    return await redlock.lock(`lock-poll-activate-${userId}`, expiryMilliseconds);
+  } catch (error) {
+    throw new Error('Activation is in progress');
   }
 };
 
-const unlock = (userId) => cache.del(`lock-poll-activate-${userId}`);
-
 export default {
-  isLocked,
-  set,
-  unlock
+  set
 };
