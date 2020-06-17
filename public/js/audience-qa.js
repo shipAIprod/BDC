@@ -360,6 +360,7 @@ $(document).ready(function(e) {
         $questionForm.addClass('form-ask-withname');
       }
       $questionInput.val('');
+      $questionInput.trigger('keyup');
     });
   }
 
