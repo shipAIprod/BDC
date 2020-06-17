@@ -1,15 +1,20 @@
 import connection from '../../modules/DDBConnection';
 
-export function lastReceivedByPollId(pollId, callback) {
+export async function lastReceivedByPollId(pollId, callback) {
   const params = {
-    TableName: "feedback",
-    IndexName: "pollId-receivedTimeStamp-index",
+    TableName: 'feedback',
+    IndexName: 'pollId-receivedTimeStamp-index',
     ScanIndexForward: false,
-    ProjectionExpression: "receivedTimeStamp",
-    KeyConditionExpression: "pollId = :pollId",
+    FilterExpression: '#state <> :st',
+    ProjectionExpression: 'receivedTimeStamp',
+    KeyConditionExpression: 'pollId = :pollId',
     Limit: 1,
+    ExpressionAttributeNames: {
+      '#state': 'state'
+    },
     ExpressionAttributeValues: {
-      ":pollId": pollId,
+      ':pollId': pollId,
+      ':st': 'profane'
     }
   };
 
@@ -17,25 +22,26 @@ export function lastReceivedByPollId(pollId, callback) {
     if (err) {
       return callback(err);
     }
-
     callback(null, (!data || !data.Items) ? [] :  data.Items);
   });
 }
 
-export function lastReceivedByUserId(userId, type, callback) {
+export async function lastReceivedByUserId(userId, type, callback) {
   const params = {
-    TableName: "feedback",
-    IndexName: "userId-receivedTimeStamp-index",
+    TableName: 'feedback',
+    IndexName: 'userId-receivedTimeStamp-index',
     ScanIndexForward: false,
-    ProjectionExpression: "receivedTimeStamp",
-    FilterExpression: "#type = :type",
-    KeyConditionExpression: "userId = :userId",
+    ProjectionExpression: 'receivedTimeStamp',
+    FilterExpression: '#type = :type AND #state <> :st',
+    KeyConditionExpression: 'userId = :userId',
     ExpressionAttributeNames: {
-      "#type": "type"
+      '#type': 'type',
+      '#state': 'state'
     },
     ExpressionAttributeValues: {
-      ":userId": userId,
-      ":type": type
+      ':userId': userId,
+      ':type': type,
+      ':st': 'profane'
     }
   };
 
@@ -43,7 +49,7 @@ export function lastReceivedByUserId(userId, type, callback) {
     if (err) {
       return callback(err);
     }
-    callback(null, (!data || !data.Items) ? [] :  data.Items);
+    callback(null, (!data || !data.Items) ? [] : data.Items);
   });
 }
 
