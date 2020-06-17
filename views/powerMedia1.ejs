@@ -1,0 +1,112 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head'); %>
+  <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style-powermedia-horizontal.css<%- versionSuffix %>">
+</head>
+
+<body class="<%- embedClass %>">
+  <% var containerIds = ['GTM-PW4D72M'];
+  for (var i in containerIds) { %>
+  <noscript>
+    <iframe src="https://www.googletagmanager.com/ns.html?id=<%= containerIds[i] %>" height="0" width="0" style="display:none;visibility:hidden">
+    </iframe>
+  </noscript>
+  <% } %>
+  <!-- Preloader -->
+  <div class="preloader">
+    <div class="circle">
+      <canvas class="line" width="560" height="560"></canvas>
+      <div class="head">
+        <img class="loadlogo" src="static/img/swift-wh.svg" alt="Swift">
+        <div class="loadmsg">
+          <p class="percent"><span>0</span>%</p>
+          <p class="loading">LOADING</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- End Preloader -->
+  <!-- Poll -->
+  <section class="poll">
+    <!-- Bg image -->
+    <div class="bg"></div>
+    <!-- Main Content -->
+    <section class="main-content">
+      <!-- Content -->
+      <div class="content">
+         <!-- Branding -->
+        <div class="branding">
+          <img src="static/img/powerMedia/summit-burnout-rivals.png" alt="Summit Burnout Rivals">
+        </div>
+        <div class="vote-box">
+          <!-- Question -->
+          <div class="question">
+            <p class="question-head"></p>
+          </div>
+          <div class="votes votes-noimg voting-options">
+          </div>
+          <div id="captcha">
+            <div class="g-recaptcha" data-sitekey="6LeufvoSAAAAABheTXwluH_54kHRsitYj1CJpH_h" data-theme="dark"></div>
+          </div>
+        </div>
+      </div>
+      <!-- End Content -->
+      <!-- Footer -->
+      <div class="footer" data-iframe-height="1">
+        <div class="footer-logo">
+          <!-- <img src="img/logo-trivial-takedown.png" alt="Trivial Takedown"/> -->
+        </div>
+        <div class="footer-logo-corner">
+          <!-- <img src="img/logo-fuse.png" alt="Fuse"/> -->
+        </div>
+        <div class="footer-powered">
+          <p>Powered by</p>
+          <img src="static/img/excitem-wh.svg" alt="Excitem"/>
+        </div>
+      </div>
+      <!-- End Footer -->
+    </section>
+    <!-- End Main Content -->
+    <!-- Chart Overlay -->
+    <div class="overlay results-section">
+      <div class="body">
+        <div class="results">
+          <p class="thankyou">Thank you for your vote!</p>
+          <ul class="list-unstyled list-resultbars list-resultbars-noimg result-options hidden">
+          </ul>
+        </div>
+      </div>
+    </div>
+    <!-- End Chart Overlay -->
+  </section>
+  <!-- End Poll -->
+  <div class="templates">
+    <ul>
+      <li class="">
+        <a href="#"></a>
+        <input type="hidden" class="label">
+      </li>
+      <div class="vote poll-item custom-fuse">
+        <a href="#" class="">
+          <div class="vote-name">
+            <p></p>
+          </div>
+        </a>
+      </div>
+      <li class="result-item">
+        <p class="name"></p>
+        <div class="barbg">
+          <div class="bar" data-perc="0">
+            <p class="perc">0%</p>
+          </div>
+        </div>
+      </li>
+    </ul>
+  <%- include('play/static/storyLink'); %>
+  </div>
+  <%- include('play/common'); %>
+</body>
+</html>

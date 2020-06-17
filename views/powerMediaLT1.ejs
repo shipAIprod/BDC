@@ -1,0 +1,81 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head'); %>
+  <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style-lt-powerautomobiles2.css<%- versionSuffix %>">
+</head>
+
+<body class="update-results">
+  <!-- Screen -->
+  <section class="lowerthird lowerthird-results">
+    <div class="branding">
+      <p>Powered by ExciteM - Real-time results</p>
+    </div>
+    <div class="animbar">
+      <div class="animbar-inner">
+        <img class="animbar-bar" src="static/img/bar-highlight.png" alt="Line"/>
+      </div>
+      <div class="animbar-highlight">
+        <img src="static/img/bar-highlight-lights.png" alt="Lights"/>
+      </div>
+    </div>
+    <div class="contentbar contentbar-results contentbar-ct contentbar-alttitle">
+      <div class="lowerthird-bg"></div>
+      <div class="lowerthird-branding">
+        <img src="static/img/powerMedia/summit-burnout-rivals.png" alt="Summit Burnout Rivals"/>
+      </div>
+      <div class="questionbox">
+        <p class="question question-text"></p>
+      </div>
+      <div class="ctabox">
+        <span class="ctabox-bg">
+          <div id="cta-string">
+          </div>
+        </span>
+      </div>
+      <div class="results">
+        <ul class="list-unstyled list-resultbars list-resultbars-paddedtitle result-options">
+        </ul>
+      </div>
+    </div>
+    <div class="animbar animbar-alt animbar-lower">
+      <div class="animbar-inner">
+        <img class="animbar-bar" src="static/img/bar-highlight.png" alt="Line"/>
+      </div>
+      <div class="animbar-highlight">
+        <img src="static/img/bar-highlight-lights.png" alt="Lights"/>
+      </div>
+    </div>
+  </section>
+  <!-- End Screen -->
+  <div class="templates">
+    <ul>
+      <li class="result-item">
+        <div class="circle">
+          <div class="result-perc">
+            <p><span class="val bar-pctvalue option-percentage">0</span></p>
+          </div>
+          <img class="option-image" src="" alt="">
+        </div>
+        <div class="result-title">
+          <p class="name option-text"></p>
+          <div class="result-result">
+            <div class="result-result">
+              <div class="barbg">
+                <div class="bar option-percentage-bar" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+    </ul>
+  </div>
+  <%- include('on-air/common'); %>
+  <script type="text/javascript">
+    <%- include('on-air/controller/bluesLT'); %>
+  </script>
+</body>
+
+</html>
