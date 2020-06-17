@@ -5,7 +5,6 @@
   --text-color: #fff;
   --bg-color: #000;
   --brand-color: #ec0827;
-  --bg-img-url: url(../img/powerMedia/power-automobiles-bg.png);
 }
 
 body {
@@ -283,7 +282,7 @@ a:focus, button:focus {
   height: 100%;
 }
 .poll .bg {
-  background-image: var(--bg-img-url);
+  background-image: url(../img/powerMedia/power-automobiles-bg.png);
   background-repeat: no-repeat;
   background-size: cover;
   position: absolute;

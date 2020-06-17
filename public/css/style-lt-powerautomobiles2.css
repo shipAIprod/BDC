@@ -4,7 +4,6 @@
   --brand-color: #EC0827;
   --bg-color: #222;
   --lt-height: 200px;
-  --lt-background: url(../img/powerMedia/power-automobiles-bg.png);
   --text-color: #fff;
   --scorebar-bg: rgba(255,255,255,.15);
   --scorebar-color: #EC0827;
@@ -625,7 +624,7 @@ a:focus, button:focus {
   top: 0;
   bottom: 0;
   width: 100%;
-  background-image: var(--lt-background);
+  background-image: url(../img/powerMedia/power-automobiles-bg.png);
   background-repeat: no-repeat;
   background-position: bottom center;
   background-size: 100% auto;
