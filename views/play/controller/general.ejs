@@ -405,7 +405,7 @@ function updateVotes(data) {
     bars.filter('[data-option="' + optionId + '"]').attr('data-perc', data[key]);
     var $optionResult = bars.filter('[data-option="' + optionId + '"]').find('.bar');
     $optionResult.attr('data-perc', data[key]);
-    if(+data[key] > 80) {
+    if(+data[key] > 70) {
       $optionResult.addClass('altpercent largeperc highvalue');
     } else {
       $optionResult.removeClass('altpercent largeperc highvalue');
