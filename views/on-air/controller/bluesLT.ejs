@@ -44,8 +44,7 @@ function init() {
 }
 
 function putPollContent() {
-  const question = Poll.getFirstQuestion();
-  question.length && $('.question-text').text(question);
+  $('.question-text').text(Poll.getFirstQuestion());
   showCorrectAnswer && $('.result-item[data-option="' + Poll.correctAnswer() + '"]').addClass('result-item--correct');
 
   if(noOptions) return;
@@ -60,6 +59,7 @@ function putPollContent() {
     }
   }
 
+  if(!pollOptions.length) return init();
   for (var i = 0; i < numOptions; ++i) {
     putOption(pollOptions[i], i + 1);
   }
