@@ -39,6 +39,7 @@ router.get('/social',
   resourceLimitController.insertInitialPlanResponseLimit,
   registrationController.insertUserSettings,
   registrationController.insertEndpointSettings,
+  registrationController.insertDefaultFeatures,
   registrationController.addDefaultView,
   controller.socialCallback
 );
