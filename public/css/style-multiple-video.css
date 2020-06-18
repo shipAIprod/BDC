@@ -548,11 +548,6 @@ a:focus, button:focus {
   transition: all 2s cubic-bezier(0.250, 0.460, 0.450, 0.940);
 }
 
-/*.vote-explanation .vote-explanation-inner,*/
-/*.show-results .result-item--correct {*/
-/*  display: none;*/
-/*}*/
-
 .vote-explanation p {
   font-size: 20px;
 }
