@@ -5,6 +5,11 @@
   --text-color: #fff;
   --bg-color: #000;
   --brand-color: #ec0827;
+  --bg-img-url: url(../img/powerMedia/power-automobiles-bg.png);
+  --results-bar-bg: rgba(255,255,255,.15);
+  --results-bar-color: none;
+  --results-bar-gradient: linear-gradient(to top, rgba(236, 8, 39, .3) 0%,rgba(236, 8, 39, 1) 100%);
+  --results-perc-color: #fff;
 }
 
 body {
@@ -929,18 +934,21 @@ a:focus, button:focus {
   padding: 15px 35px;
 }
 .list-resultbars {
-  margin: 0;
+  display: flex;
+  align-items: flex-end;
+}
+.list-resultbars li {
+  margin: 0 8px;
+  padding-left: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  flex: 1 1 auto;
+  text-align: center;
 }
 .list-resultbars li {
   margin: 10px 0;
   position: relative;
   padding-left: 58px;
-}
-.list-resultbars li:first-child {
-  margin-top: 0;
-}
-.list-resultbars li:last-child {
-  margin-bottom: 0;
 }
 .list-resultbars-noimg li {
   padding-left: 0;
@@ -950,6 +958,7 @@ a:focus, button:focus {
 }
 .result-item p {
   margin: 0;
+  margin-top: 4px;
   line-height: 1.2em;
 }
 .list-resultbars .circle {
@@ -969,29 +978,22 @@ a:focus, button:focus {
 }
 
 .list-resultbars .result-item--selected .barbg {
-  background-color: #fff;
+  background-color: rgba(255,255,255,.65);
 }
-.list-resultbars .result-item--selected .bar {
-  background-color: #144aa8;
-}
-.list-resultbars .result-item--selected .perc {
-  color: #3CA2FC;
-}
-.list-resultbars .result-item--selected p {
-  color: #222;
-}
-.list-resultbars .result-item--selected .name:after {
+.list-resultbars .result-item--selected:after {
   content: "Your vote";
   display: inline-block;
-  background-color: #3CA2FC;
-  color: #fff;
+  background-color: rgba(255,255,255,.65);
+  color: #000;
   padding: 0 5px;
-  font-size: .5em;
-  margin-left: 8px;
+  padding-top: 2px;
+  font-size: 12px;
   text-transform: uppercase;
-  position: relative;
-  top: -2px;
-  letter-spacing: 1px;
+  position: absolute;
+  top: 105%;
+  left: 50%;
+  transform: translateX(-50%);
+  line-height: 1.1em;;
 }
 .list-resultbars .result-item--selected .circle {
   box-shadow: 0 0 0 4px #413595, 0 0 8px 6px rgba(43, 35, 103, .5);
@@ -1011,44 +1013,25 @@ a:focus, button:focus {
   display: none;
 }
 
-
-.bars > * {
-  display: inline-block;
-  vertical-align: top;
-  width: 50%;
-  padding: 0 15px;
-  margin-right: -4px;
-  text-align: center;
-}
-.bars p {
-  margin: 0;
-  line-height: 1.1em;
-  font-weight: 700;
-  font-size: 1.2em;
-  color: #F24738;
-}
 .barbg {
-  width: 100%;
-  height: 50px;
-  background-color: #fff;
+  width: 50px;
+  height: 70px;
+  margin: 0 auto;
+  background-color: var(--results-bar-bg);
   display: inline-block;
-  margin-top: 5px;
   position: relative;
   overflow: hidden;
 }
 
 .bar {
-  height: 100%;
-  width: 5%;
+  width: 100%;
+  height: 1%;
   position: absolute;
-  top: 0;
+  bottom: 0;
   left: 0;
-  background-color: #144aa8;
-  background: -moz-linear-gradient(left, rgba(60,162,252,1) 0%, rgba(20,74,168,1) 100%);
-  background: -webkit-linear-gradient(left, rgba(60,162,252,1) 0%,rgba(20,74,168,1) 100%);
-  background: linear-gradient(to right, rgba(60,162,252,1) 0%,rgba(20,74,168,1) 100%);
-  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#3ca2fc', endColorstr='#144aa8',GradientType=1 );
-  padding-right: 5px;
+  background-color: var(--results-bar-color);
+  background: var(--results-bar-gradient);
+  padding-top: 5px;
   text-align: left;
   overflow: visible !important;
 }
@@ -1060,18 +1043,17 @@ a:focus, button:focus {
   line-height: 50px;
 }
 .bar .perc {
-  color: #144aa8;
+  color: var(--results-perc-color);
   position: relative;
-  margin-left: calc(100% + 12px);
+  top: -36px;
+  text-align: center;
 }
 .bar.highvalue .perc {
-  margin-left: calc(100% - 100px);
-  padding-right: 5px;
-  text-align: right;
   color: #fff;
+  top: 0;
 }
 .list-resultbars-noimg .result-item .perc {
-  font-size: 1.8em;
+  font-size: 1.5em;
 }
 
 
@@ -1346,18 +1328,15 @@ a:focus, button:focus {
   }
   
   .barbg {
-    height: 50px;
-    width: 100%;
+    width: 80px;
   }
   .bar .perc,
   .list-resultbars-noimg .result-item .bar p {
-    line-height: 50px;
-    font-size: 1.8em;
+    line-height: 1em;
+    font-size: 1.5em;
   }
-  
-  .list-resultbars li {
-    margin: 18px 0;
-    padding-left: 0;
+  .list-resultbars-noimg .result-item .perc {
+    font-size: 1.8em;
   }
   .list-resultbars .circle {
     width: 11vh;
@@ -1370,16 +1349,16 @@ a:focus, button:focus {
   .result-item p,
   .list-resultbars-noimg .result-item p {
     font-size: 1.35em;
+    margin-top: 5px;
   }
-  
-  .bars .circle {
-    width: 120px;
-    height: 120px;
-  }
-  
-  .vote .circle {
-    width: 86px;
-    height: 86px;
+
+  .result-item .name {
+    display: inline-block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    position: relative;
   }
   
   .question-head {

@@ -4,6 +4,7 @@
   --brand-color: #EC0827;
   --bg-color: #222;
   --lt-height: 200px;
+  --lt-background: url(../img/powerMedia/power-automobiles-bg.png);
   --text-color: #fff;
   --scorebar-bg: rgba(255,255,255,.15);
   --scorebar-color: #EC0827;
@@ -984,14 +985,15 @@ a:focus, button:focus {
   background: -webkit-linear-gradient(top, rgba(0,0,0,0) 0%,rgba(0,0,0,0.81) 70%,rgba(0,0,0,0.81) 100%);
   background: linear-gradient(to bottom, rgba(0,0,0,0) 0%,rgba(0,0,0,0.81) 70%,rgba(0,0,0,0.81) 100%);
   filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#00000000', endColorstr='#cf000000',GradientType=0 );
+  padding: 0 8px;
   padding-top: 30px;
-  padding-bottom: 3px;
 }
 .result-item .result-perc p {
   color: #fff;
   font-size: 30px;
   text-shadow: 0 0 15px rgba(0,0,0,.75);
   line-height: 1em;
+  text-align: left;
 }
 .result-result {
   position: absolute;
