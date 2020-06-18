@@ -127,6 +127,32 @@ a:focus, button:focus {
   color: #ffa900;
 }
 
+.show-correct {
+  text-align: center;
+}
+
+.btn-show-correct-answer,
+.btn-show-correct-answer:hover,
+.btn-show-correct-answer:active,
+.btn-show-correct-answer:hover:active {
+  border-radius: 0;
+  padding: 15px 10px;
+  background-color: transparent;
+  border-bottom: 2px solid var(--primary);
+  color: var(--primary);
+}
+
+.btn-show-correct-answer:hover,
+.btn-show-correct-answer:active,
+.btn-show-correct-answer:focus,
+.btn-show-correct-answer:hover:active {
+  color: #ffa900;
+  border-bottom: 2px solid #ffa900;
+  box-shadow: none;
+  outline: 0;
+  outline-offset: 0;
+}
+
 .larger {
   font-size: 1.05em;
 }
@@ -466,7 +492,7 @@ a:focus, button:focus {
   position: relative;;
   transition: all 350ms cubic-bezier(0.175, 0.885, 0.320, 1.275);
 }
-.vote.result-item--correct  .vote-name p::before {
+.vote.result-item--correct .vote-name p::before {
   content: "";
   display: inline-block;
   width: 37px;
@@ -492,37 +518,54 @@ a:focus, button:focus {
     transform: scale(1);
   }
 }
-.show-results .vote.result-item--correct .vote-name p {
+.show-correct-option .vote.result-item--correct .vote-name p {
   padding-left: 36px;
-  transition-delay: 2s;
+  transition-delay: 0.7s;
 }
-.show-results .result-item--correct  .vote-name p::before {
+
+.show-correct-option .result-item--correct .vote-name p::before {
   opacity: 1;
   transform: scale(1);
   margin-right: 8px;
-  transition-delay: 2s;
+  transition-delay: 0.7s;
 }
-.vote-explanation {
-  transition: all 1s cubic-bezier(0.250, 0.460, 0.450, 0.940);
-  max-height: 0;
-  overflow: hidden;
-}
+
 .vote-explanation-inner {
   border-left: 5px solid rgba(255,255,255,.5);
   margin-top: 12px;
   margin-bottom: 3px;
   padding-left: 25px;
 }
+
+.vote-explanation,
+.vote-explanation-inner {
+  transition: all 1s cubic-bezier(0.250, 0.460, 0.450, 0.940);
+  max-height: 0;
+  overflow: hidden;
+}
+
+.vote-explanation-inner {
+  transition: all 2s cubic-bezier(0.250, 0.460, 0.450, 0.940);
+}
+
+/*.vote-explanation .vote-explanation-inner,*/
+/*.show-results .result-item--correct {*/
+/*  display: none;*/
+/*}*/
+
 .vote-explanation p {
   font-size: 20px;
 }
 .vote-explanation .btn-text:hover {
   color: #fff;
 }
-.show-results .vote-explanation {
+.show-results .vote-explanation,
+.show-correct-option .vote-explanation-inner,
+.show-correct {
   max-height: 100px;
-  transition-delay: 3s;
+  transition-delay: 1.5s;
 }
+
 .btn-closeexplanation {
   position: absolute;
   right: 20px;
@@ -846,7 +889,6 @@ a:focus, button:focus {
   }
 }
 
-
 /* Overlay Form */
 
 
@@ -863,6 +905,13 @@ a:focus, button:focus {
   opacity: 0;
   visibility: hidden;
 }
+
+.show-correct-option .show-correct {
+  transition: all 500ms cubic-bezier(0.250, 0.460, 0.450, 0.940);
+  max-height: 0;
+  overflow: hidden;
+}
+
 .show-results .total-votes {
   opacity: 1;
   transform: translateY(0);
@@ -1110,7 +1159,7 @@ a:focus, button:focus {
     height: 23px;
     top: -5px;
   }
-  .show-results .vote.result-item--correct .vote-name p {
+  .show-correct-option .vote.result-item--correct .vote-name p {
     padding-left: 26px;
   }
   .vote-explanation .btn-text,
@@ -1286,7 +1335,7 @@ a:focus, button:focus {
     top: -2px;
     left: -1px;
   }
-  .show-results .vote.result-item--correct .vote-name p {
+  .show-correct-option .vote.result-item--correct .vote-name p {
     padding-left: 14px;
   }
   .vote-explanation p {
