@@ -31,13 +31,21 @@ function setCTAString() {
 }
 
 function refreshPoll() {
+  if (Poll.diff()) {
+    init();
+  }
   putPollContent();
   shouldGetResults && updateVotes();
   setCTAString();
 }
 
+function init() {
+  $('.result-options .result-item').remove();
+}
+
 function putPollContent() {
-  $('.question-text').text(Poll.getFirstQuestion());
+  const question = Poll.getFirstQuestion();
+  question.length && $('.question-text').text(question);
   showCorrectAnswer && $('.result-item[data-option="' + Poll.correctAnswer() + '"]').addClass('result-item--correct');
 
   if(noOptions) return;
@@ -88,5 +96,5 @@ function refreshView() {
     Poll.getLatestModel(function(err) {
       refreshPoll();
     });
-  }, 1200));
+  }, 2000));
 }

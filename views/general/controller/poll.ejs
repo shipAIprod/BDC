@@ -369,7 +369,7 @@ var Poll = (function() {
   }
 
   function getOptions() {
-    return pollInfo.poll_questions[0].poll_options;
+    return ((pollInfo || {}).poll_questions || [{}])[0].poll_options || [];
   }
 
   function getSMSNumber() {
