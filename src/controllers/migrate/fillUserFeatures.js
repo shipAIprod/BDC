@@ -36,7 +36,11 @@ async function processUpdates() {
 
 export default async (req, res) => {
   try {
-    const users = await User.findAll();
+    const users = await database.query(`
+      SELECT u.* FROM auth_user AS u LEFT
+      JOIN user_features AS f ON f.userId = u.userId
+       WHERE f.featureId IS NULL ORDER BY u.userId ASC
+    `, { type: Sequelize.QueryTypes.SELECT });
     if (!users) {
       res.status(404).end();
     }
@@ -48,12 +52,12 @@ export default async (req, res) => {
     if (!features) {
       res.status(404).end();
     }
-      processerHandle = setInterval(processUpdates, 1000);
+    processerHandle = setInterval(processUpdates, 1000);
     users.forEach((user) => {
       features.forEach(async (feature) => {
         let enabled = ['audienceQa', 'feedbackUpvotingEnabled'].indexOf(feature.name) !== -1;
         dataToInsert.push({
-          userId: user.id,
+          userId: user.userId,
           featureId: feature.id,
           enabled
         });
