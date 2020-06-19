@@ -1258,6 +1258,8 @@ body {
 @media only screen and (max-width: 767px) {
     .answers-no {
         margin-right: 0;
+        position: absolute;
+        right: 0;
     }
 }
 
@@ -1325,7 +1327,7 @@ body {
     word-break: break-word;
 }
 
-body {
+body.no-header {
     padding-top: 0;
 }
 
@@ -1349,8 +1351,13 @@ body {
         flex-direction: column;
         height: 100%;
         position: relative;
+        padding-bottom: 60px;
+    }
+
+    .no-header .grid-inner {
         padding-bottom: 50px;
     }
+
     .nav-tabs {
         flex: 0 0 auto;
     }
@@ -1372,11 +1379,15 @@ body {
         background-color: #F4F5F7;
         position: absolute;
         top: auto;
-        bottom: 0;
+        bottom: 60px;
         left: -15px;
         right: -15px;
         margin: 0;
         box-shadow: 0 -2px 16px rgba(50,50,50,.15);
+    }
+
+    .no-header .form-ask {
+        bottom: 0;
     }
     .form-ask-inner {
         background-color: #F4F5F7;

@@ -71,12 +71,13 @@ const getSearchString = ({ e, intro, h }) => {
 
 export function loadPlayView(req, res, next) {
   req.viewModel = model.get();
-  const { e, intro } = req.query;
+  const { e, intro, h } = req.query;
   const activeLinkParams = getSearchString(req.query);
   const introString = typeof intro !== 'undefined' ? '?intro=1' : '';
   Object.assign(req.viewModel, {
     viewType: req.playState,
     embedClass: typeof e !== 'undefined' ? 'embed embedmode' : '',
+    headerClass: h !== '1' ? 'no-header' : '',
     introClass: typeof intro !== 'undefined' ? 'withintro' : '',
     accountName: req.accountName,
     dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}${introString}`,
