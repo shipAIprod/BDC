@@ -1365,6 +1365,7 @@ body.no-header {
         flex: 1 1 auto;
         overflow: hidden;
         margin: 0 -15px;
+        overflow-y: scroll;
     }
     .tab-pane {
         height: 100%;
