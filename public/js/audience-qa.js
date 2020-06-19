@@ -315,16 +315,19 @@ $(document).ready(function(e) {
   }
 
   function setupInfiniteScroll() {
-    $(window).scroll(function() {
-      var bottomPosition = $(document).height() - ($(window).scrollTop() + $(window).height());
+    const scrollHandler = function() {
+      var element = this;
+      var parentHeight = ($.isWindow(element)) ? $(document).height() : $(element)[0].scrollHeight;
+      var bottomPosition = parentHeight - ($(element).scrollTop() + $(element).height());
       var activeTab = getActiveTab();
-
-      if (bottomPosition < 100 && !loading && loadedCount[activeTab] === limit) {
+      if (bottomPosition < 120 && !loading && loadedCount[activeTab] === limit) {
         loading = true;
         limit += pageLimit;
         activeTab === 'all' ? getLatestFeedbackList() : getPopularFeedbackList();
       }
-    });
+    };
+    $(window).scroll(scrollHandler);
+    $('#answerTabContent').scroll(scrollHandler);public/css/style-qa.css
   }
 
   function initUI() {
