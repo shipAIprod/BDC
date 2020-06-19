@@ -34,6 +34,6 @@ var QRCode = (function($, UserStore) {
   }
 
   return {
-    showQR
+    showQR: showQR
   };
 })(jQuery, UserStore);
