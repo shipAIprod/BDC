@@ -31,6 +31,6 @@ var UserToken = (function(storage) {
 
   return {
     get: getTokenByPollId,
-    getTokenByAccountName
+    getTokenByAccountName: getTokenByAccountName
   };
 })(BrowserStorage);
