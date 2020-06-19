@@ -6,6 +6,6 @@ export const isModerationEnabled = async (userId) => {
     const data = features.find((feature) => feature.name === 'feedbackModerationEnabled');
     return data && data.enabled === 'true';
   } catch (error) {
-    return false;
+    return true;
   }
 };
