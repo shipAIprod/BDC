@@ -52,6 +52,7 @@ const getGeneralTemplateModel = function() {
     captchaEnabled: false,
     dynamicLink: '',
     embedClass: '',
+    headerClass: '',
     userVoteLinkGenerator: '',
     versionSuffix: "?v=" + hashCode(process.env.RELEASE_DATE),
     audienceQaEnabled: false,
