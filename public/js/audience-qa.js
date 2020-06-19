@@ -328,6 +328,7 @@ $(document).ready(function(e) {
     };
     $(window).scroll(scrollHandler);
     $('#answerTabContent').scroll(scrollHandler);
+    $('.tab-pane').scroll(scrollHandler);
   }
 
   function initUI() {

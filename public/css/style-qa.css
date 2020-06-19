@@ -1369,6 +1369,7 @@ body.no-header {
     }
     .tab-pane {
         height: 100%;
+        overflow-y: auto;
         padding-bottom: 50px;
     }
     .answers {
