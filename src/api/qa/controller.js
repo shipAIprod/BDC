@@ -2,7 +2,7 @@ import * as UserController from '../users/users.controller';
 import * as UserHelper from '../../helpers/user';
 import getPoll from '../../controllers/poll/getPoll';
 import * as getFeedback from '../../controllers/feedback/get';
-import featuresController from '../../controllers/user/feature';
+import { isModerationEnabled } from '../../controllers/qa';
 
 function getPageByAccountName(accountName, res) {
   getPoll.getActivePollByAccount(accountName, (err, poll) => {
@@ -48,16 +48,6 @@ export function getQAPage(req, res, next) {
   }
   return getPageByAccountName(req.params.accountName, res);
 }
-
-const isModerationEnabled = async (userId) => {
-  try {
-    const features = await featuresController.getUserFeatures(userId);
-    const data = features.find((feature) => feature.name === 'feedbackModerationEnabled');
-    return data && data.enabled === 'true';
-  } catch (error) {
-    return false;
-  }
-};
 
 const getList = async(req, res, next, selected) => {
   try {

@@ -2,10 +2,11 @@ import connection from '../../modules/DDBConnection';
 import User from '../../models/user';
 import * as getFeedback from '../../controllers/feedback/get';
 import pollInfo from '../../controllers/poll/getPoll';
+import { isModerationEnabled } from '../../controllers/qa';
 import json2csv from 'json2csv';
 const json2csvParser = json2csv.Parser;
 
-const getCountQueryParams = ({ userId, pollId, type, checkProfanity, hasVote, LastEvaluatedKey }) => {
+const getCountQueryParams = ({ userId, pollId, type, checkProfanity, hasVote, moderationEnabled, LastEvaluatedKey }) => {
   const params = {
     TableName: "feedback",
     IndexName: "userId-receivedTimeStamp-index",
@@ -39,7 +40,19 @@ const getCountQueryParams = ({ userId, pollId, type, checkProfanity, hasVote, La
     params.ExpressionAttributeValues[':type'] = type;
   }
 
-  if (checkProfanity) {
+  if (moderationEnabled) {
+    if (params.FilterExpression) {
+      params.FilterExpression += ' AND #state = :st';
+    } else {
+      params.FilterExpression = '#state = :st';
+    }
+    if (params.ExpressionAttributeNames) {
+      params.ExpressionAttributeNames['#state'] = 'state';
+    } else {
+      params.ExpressionAttributeNames = { '#state': 'state' };
+    }
+    params.ExpressionAttributeValues[':st'] = 'starred';
+  } else if (checkProfanity) {
     if (params.FilterExpression) {
       params.FilterExpression += ' AND #state <> :st';
     } else {
@@ -69,13 +82,14 @@ const getCountQueryParams = ({ userId, pollId, type, checkProfanity, hasVote, La
   return params;
 };
 
-const getFeedbackCount = ({ userId, pollId, type, checkProfanity, hasVote, continueKey }, cb) => {
+const getFeedbackCount = ({ userId, pollId, type, checkProfanity, hasVote, moderationEnabled, continueKey }, cb) => {
   const params = getCountQueryParams({
     userId,
     pollId,
     type,
     checkProfanity,
     hasVote,
+    moderationEnabled,
     LastEvaluatedKey: continueKey
   });
   connection.query(params, function(err, data) {
@@ -86,7 +100,7 @@ const getFeedbackCount = ({ userId, pollId, type, checkProfanity, hasVote, conti
   });
 };
 
-const feedbackCountAggregator = ({ userId, pollId, type, checkProfanity, hasVote }, cb) => {
+const feedbackCountAggregator = ({ userId, pollId, type, checkProfanity, hasVote, moderationEnabled }, cb) => {
   let feedbackCount = 0;
   const onFeedbackCount = async (err, count, continueKey) => {
     if (err) {
@@ -96,9 +110,9 @@ const feedbackCountAggregator = ({ userId, pollId, type, checkProfanity, hasVote
     if (!continueKey) {
       return cb(null, feedbackCount);
     }
-    getFeedbackCount({ userId, pollId, type, checkProfanity, hasVote, continueKey }, onFeedbackCount);
+    getFeedbackCount({ userId, pollId, type, checkProfanity, hasVote, moderationEnabled, continueKey }, onFeedbackCount);
   };
-  getFeedbackCount({ userId, pollId, type, checkProfanity, hasVote }, onFeedbackCount);
+  getFeedbackCount({ userId, pollId, type, checkProfanity, hasVote, moderationEnabled }, onFeedbackCount);
 };
 
 export async function getCount(req, res, next) {
@@ -115,11 +129,13 @@ export async function getCount(req, res, next) {
       }
     } = req;
 
+    const moderationEnabled = await isModerationEnabled(userId);
     feedbackCountAggregator({
       userId,
       pollId,
       type: type || '',
       checkProfanity: checkProfanity || true,
+      moderationEnabled,
       hasVote: hasVote === 'true' || false
     }, (err, count) => {
       if (err) {
