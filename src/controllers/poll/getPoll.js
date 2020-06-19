@@ -135,6 +135,8 @@ const hasActivePoll = (userId, clb) => {
   });
 };
 
+const hasActivePollAsync = (userId) => Poll.findOne({ where: { isActive: true, userId } });
+
 const getPollOptionsByQuestionId = (questionId, clb) => {
   PollOption.findAll({
     where: {
@@ -485,6 +487,7 @@ export default {
   getPollByPollQuestionAndUserId,
   getPollQuestionByPollId,
   hasActivePoll,
+  hasActivePollAsync,
   getPollByPollId,
   getPollOptionsByQuestionId,
   getLatestPollByUserId,

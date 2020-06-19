@@ -730,5 +730,5 @@ function refreshView(results) {
 
 function routeToActivePoll() {
   console.log('routeToActivePoll');
-  window.location.href = Poll.getActiveLink() + ( isEmbedded ? '?e=1' : '' );
+  window.location.href = Poll.getActiveLink() + '?' + Poll.getActiveLinkParams();
 }

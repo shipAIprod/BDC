@@ -28,6 +28,7 @@ function getGeneralFeedbackTemplateModel() {
     captchaEnabled: false,
     dynamicLink: '',
     embedClass: '',
+    headerClass: '',
     userVoteLinkGenerator: ''
   };
 }
