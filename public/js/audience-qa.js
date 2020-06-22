@@ -327,7 +327,7 @@ $(document).ready(function(e) {
       }
     };
     $(window).scroll(scrollHandler);
-    $('#answerTabContent').scroll(scrollHandler);public/css/style-qa.css
+    $('#answerTabContent').scroll(scrollHandler);
   }
 
   function initUI() {
