@@ -17,6 +17,12 @@ $(document).ready(function(e) {
   var loadedCount = {};
   var limit = 20;
   var pageLimit = 20;
+  var popularFeedbackRequestStart;
+  var popularFeedbackRequestEnd;
+  var latestFeedbackRequestStart;
+  var latestFeedbackRequestEnd;
+  var featuresRequestStart;
+  var featuresRequestEnd;
 
   function addItem(data, tab, append) {
     append = append || false;
@@ -172,7 +178,12 @@ $(document).ready(function(e) {
   }*/
 
   function getLatestFeedbackList() {
+    if (latestFeedbackRequestEnd && latestFeedbackRequestStart && latestFeedbackRequestStart > latestFeedbackRequestEnd) {
+      return;
+    }
+    latestFeedbackRequestStart = new Date();
     getFeedbackList('all', function(data) {
+      latestFeedbackRequestEnd = new Date();
       loadedCount.all = data.length;
       loading = false;
       if (data.length) {
@@ -192,7 +203,12 @@ $(document).ready(function(e) {
 
 
   function getPopularFeedbackList() {
+    if (popularFeedbackRequestEnd && popularFeedbackRequestStart && popularFeedbackRequestStart > popularFeedbackRequestEnd) {
+      return;
+    }
+    popularFeedbackRequestStart = new Date();
     getFeedbackList('popularity', function(data) {
+      popularFeedbackRequestEnd = new Date();
       loadedCount.popular = data.length;
       loading = false;
       if (data.length) {
@@ -279,6 +295,10 @@ $(document).ready(function(e) {
   }
 
   function getFeatures() {
+    if (featuresRequestEnd && featuresRequestStart && featuresRequestStart > featuresRequestEnd) {
+      return;
+    }
+    featuresRequestStart = new Date();
     $.ajax({
       url: apiPath + 'api/v1/open/user/features',
       type: 'GET',
@@ -287,6 +307,7 @@ $(document).ready(function(e) {
       },
       contentType: 'application/json',
       success: function(data) {
+        featuresRequestEnd = new Date();
         data.forEach(function(item) {
           features[item.name] = item.enabled === 'true';
         });
