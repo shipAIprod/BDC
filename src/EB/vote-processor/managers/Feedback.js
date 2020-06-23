@@ -61,7 +61,7 @@ function notifyClients() {
 }
 
 function broadcast(pollId) {
-  Clients.broadcast('poll', pollId, 'feedback', {
+  pollId !== -1 && Clients.broadcast('poll', pollId, 'feedback', {
     delta: true,
     set: pollFeedback[pollId]
   });
@@ -130,6 +130,7 @@ async function processFeedback(feedbackInfo, callback) {
         source: feedbackInfo.source,
         message: feedbackInfo.feedback,
         authorName: feedbackInfo.authorName || '',
+        authorEmail: feedbackInfo.authorEmail || '',
         type: feedbackInfo.feedbackType || '',
         voteCount: feedbackInfo.voteCount || 0
       }
