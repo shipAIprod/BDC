@@ -23,6 +23,7 @@ $(document).ready(function(e) {
   var latestFeedbackRequestEnd;
   var featuresRequestStart;
   var featuresRequestEnd;
+  var authorEmail = '';
 
   function addItem(data, tab, append) {
     append = append || false;
@@ -232,7 +233,8 @@ $(document).ready(function(e) {
         feedback: text,
         voterId: UserToken.getTokenByAccountName(accountName),
         userId: +userId,
-        authorName: authorName
+        authorName: authorName,
+        authorEmail: authorEmail
       },
       success: function(data) {
         if (data.length) {
@@ -329,6 +331,10 @@ $(document).ready(function(e) {
       $('.nav-tabs').addClass('rave-tabs');
     }
   }
+
+  function getAuthorEmail() {
+    authorEmail = getParameterByName('email');
+  }
   
   function getActiveTab() {
     const $activeTab = $('#answerTab a.active');
@@ -354,6 +360,7 @@ $(document).ready(function(e) {
   function initUI() {
     showHideHeader();
     setLinkColors();
+    getAuthorEmail();
     getFeatures();
     getLatestFeedbackList();
     getPopularFeedbackList();
