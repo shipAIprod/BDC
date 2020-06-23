@@ -13,6 +13,19 @@ $(document).ready(function(e) {
   var features = {};
   var socialUpvoteEnabled = true;
   var voteUpdateInProgress = false;
+  var loading = false;
+  var loadedCount = {};
+  var limit = 20;
+  var pageLimit = 20;
+  var popularFeedbackRequestStart;
+  var popularFeedbackRequestEnd;
+  var latestFeedbackRequestStart;
+  var latestFeedbackRequestEnd;
+  var featuresRequestStart;
+  var featuresRequestEnd;
+  var scrollY = 0;
+  var scrollableContainer;
+  var authorEmail = '';
 
   function addItem(data, tab, append) {
     append = append || false;
@@ -81,7 +94,8 @@ $(document).ready(function(e) {
         order: 'latest',
         type: 'audienceQa',
         checkModeration: true,
-        sortBy: filter === 'popularity' ? filter : null
+        sortBy: filter === 'popularity' ? filter : null,
+        limit: limit
       },
       contentType: 'application/json',
       success: function(data) {
@@ -123,9 +137,26 @@ $(document).ready(function(e) {
     });
   }
 
-  function setQuestionCount($rootElement) {
-    var count = $rootElement.find('.answer').length;
-    $rootElement.find('.answers-no').text(count + ' questions');
+  function getCount(hasVote, cb) {
+    $.ajax({
+      url: apiPath + 'api/v1/questionAnswer/count/' + accountName,
+      type: 'GET',
+      data: {
+        type: 'audienceQa',
+        hasVote: hasVote
+      },
+      contentType: 'application/json',
+      success: function(data) {
+        cb(data);
+      }
+    });
+  }
+
+  function setQuestionCount($rootElement, type) {
+    var hasVote = type !== 'all';
+    getCount(hasVote, function(count) {
+      $rootElement.find('.answers-no').text(count + ' questions');
+    });
   }
 
   /**
@@ -150,33 +181,48 @@ $(document).ready(function(e) {
   }*/
 
   function getLatestFeedbackList() {
+    if (latestFeedbackRequestEnd && latestFeedbackRequestStart && latestFeedbackRequestStart > latestFeedbackRequestEnd) {
+      return;
+    }
+    latestFeedbackRequestStart = new Date();
     getFeedbackList('all', function(data) {
+      latestFeedbackRequestEnd = new Date();
+      loadedCount.all = data.length;
+      loading = false;
       if (data.length) {
         getVotedFeedbackList();
-        var y = window.scrollY;
         $recentAnswers.removeClass('answers-blank');
         $recentAnswers.find('.answer').remove();
         initializeList(data, $recentAnswers);
-        y && window.scroll(0, y);
+        scrollY && scrollableContainer && scrollableContainer.scrollTop(scrollY);
       } else {
         $recentAnswers.find('.answer').remove();
         !$('#rec .answer').length && $recentAnswers.addClass('answers-blank');
       }
     });
-    setQuestionCount($('#rec'));
+    setQuestionCount($('#rec'), 'all');
   }
 
+
   function getPopularFeedbackList() {
+    if (popularFeedbackRequestEnd && popularFeedbackRequestStart && popularFeedbackRequestStart > popularFeedbackRequestEnd) {
+      return;
+    }
+    popularFeedbackRequestStart = new Date();
     getFeedbackList('popularity', function(data) {
+      popularFeedbackRequestEnd = new Date();
+      loadedCount.popular = data.length;
+      loading = false;
       if (data.length) {
         $popularAnswers.removeClass('answers-blank');
         $popularAnswers.find('.answer').remove();
         initializeList(data, $popularAnswers);
+        scrollY && scrollableContainer && scrollableContainer.scrollTop(scrollY);
       } else {
         $popularAnswers.find('.answer').remove();
         !$('#pop .answer').length && $popularAnswers.addClass('answers-blank');
       }
-      setQuestionCount($('#pop'));
+      setQuestionCount($('#pop'), 'popularity');
     });
   }
 
@@ -189,7 +235,8 @@ $(document).ready(function(e) {
         feedback: text,
         voterId: UserToken.getTokenByAccountName(accountName),
         userId: +userId,
-        authorName: authorName
+        authorName: authorName,
+        authorEmail: authorEmail
       },
       success: function(data) {
         if (data.length) {
@@ -252,6 +299,10 @@ $(document).ready(function(e) {
   }
 
   function getFeatures() {
+    if (featuresRequestEnd && featuresRequestStart && featuresRequestStart > featuresRequestEnd) {
+      return;
+    }
+    featuresRequestStart = new Date();
     $.ajax({
       url: apiPath + 'api/v1/open/user/features',
       type: 'GET',
@@ -260,6 +311,7 @@ $(document).ready(function(e) {
       },
       contentType: 'application/json',
       success: function(data) {
+        featuresRequestEnd = new Date();
         data.forEach(function(item) {
           features[item.name] = item.enabled === 'true';
         });
@@ -282,9 +334,38 @@ $(document).ready(function(e) {
     }
   }
 
+  function getAuthorEmail() {
+    authorEmail = getParameterByName('email');
+  }
+  
+  function getActiveTab() {
+    const $activeTab = $('#answerTab a.active');
+    return $activeTab.attr('id') === 'pop-tab' ? 'popular' : 'all';
+  }
+
+  function setupInfiniteScroll() {
+    const scrollHandler = function() {
+      var element = this;
+      scrollY = $(element).scrollTop();
+      scrollableContainer = $(element);
+      var parentHeight = ($.isWindow(element)) ? $(document).height() : $(element)[0].scrollHeight;
+      var bottomPosition = parentHeight - ($(element).scrollTop() + $(element).height());
+      var activeTab = getActiveTab();
+      if (bottomPosition < 120 && !loading && loadedCount[activeTab] === limit) {
+        loading = true;
+        limit += pageLimit;
+        activeTab === 'all' ? getLatestFeedbackList() : getPopularFeedbackList();
+      }
+    };
+    $(window).scroll(scrollHandler);
+    $('#answerTabContent').scroll(scrollHandler);
+    $('.tab-pane').scroll(scrollHandler);
+  }
+
   function initUI() {
     showHideHeader();
     setLinkColors();
+    getAuthorEmail();
     getFeatures();
     getLatestFeedbackList();
     getPopularFeedbackList();
@@ -294,6 +375,7 @@ $(document).ready(function(e) {
       showStayTuned();
     }
     setInterval(getFeatures, 5000);
+    setupInfiniteScroll();
   }
 
   function insertQuestion(content, authorName) {
@@ -314,6 +396,7 @@ $(document).ready(function(e) {
         $questionForm.addClass('form-ask-withname');
       }
       $questionInput.val('');
+      $questionInput.trigger('keyup');
     });
   }
 
@@ -396,6 +479,10 @@ $(document).ready(function(e) {
         }
       });
     }
+  });
+
+  $('.nav-item').on('click', function() {
+    scrollableContainer && scrollableContainer.scrollTop(0);
   });
 
   initUI();

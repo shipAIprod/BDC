@@ -2,7 +2,7 @@ import * as UserController from '../users/users.controller';
 import * as UserHelper from '../../helpers/user';
 import getPoll from '../../controllers/poll/getPoll';
 import * as getFeedback from '../../controllers/feedback/get';
-import featuresController from '../../controllers/user/feature';
+import { isModerationEnabled } from '../../controllers/qa';
 
 function getPageByAccountName(accountName, res) {
   getPoll.getActivePollByAccount(accountName, (err, poll) => {
@@ -23,22 +23,31 @@ function getPageByAccountName(accountName, res) {
   });
 }
 
+export const getUserByAccountName = (req, res, next) => {
+  try {
+    const {
+      accountName
+    } = req.params;
+    UserController.getUserByAccountName(accountName, (error, user) => {
+      if (error) {
+        error.status = 400;
+        return next(error);
+      }
+      req.user = user;
+      next();
+    });
+  } catch (error) {
+    error.status = 400;
+    next(error);
+  }
+};
+
 export function getQAPage(req, res, next) {
   if (!req.params.accountName) {
     return res.status(404).end();
   }
   return getPageByAccountName(req.params.accountName, res);
 }
-
-const isModerationEnabled = async (userId) => {
-  try {
-    const features = await featuresController.getUserFeatures(userId);
-    const data = features.find((feature) => feature.name === 'feedbackModerationEnabled');
-    return data && data.enabled === 'true';
-  } catch (error) {
-    return false;
-  }
-};
 
 const getList = async(req, res, next, selected) => {
   try {
@@ -53,7 +62,8 @@ const getList = async(req, res, next, selected) => {
         order,
         type,
         sortBy,
-        checkModeration
+        checkModeration,
+        limit
       }
     } = req;
     if (!accountName) {
@@ -87,7 +97,8 @@ const getList = async(req, res, next, selected) => {
         userId: +user.id,
         properties: stateExpression,
         refDateTime: refDateTime,
-        order: order
+        order: order,
+        limit
       }, (err, data) => {
         if (err) {
           error.status = 400;
