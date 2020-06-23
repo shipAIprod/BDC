@@ -23,6 +23,7 @@ $(document).ready(function(e) {
   var latestFeedbackRequestEnd;
   var featuresRequestStart;
   var featuresRequestEnd;
+  var scrollY = 0;
 
   function addItem(data, tab, append) {
     append = append || false;
@@ -188,11 +189,10 @@ $(document).ready(function(e) {
       loading = false;
       if (data.length) {
         getVotedFeedbackList();
-        const y = $(window).scrollTop() || $('body').scrollTop();
         $recentAnswers.removeClass('answers-blank');
         $recentAnswers.find('.answer').remove();
         initializeList(data, $recentAnswers);
-        y && $('html, body').scrollTop(y);
+        scrollY && $('html, body').scrollTop(scrollY);
       } else {
         $recentAnswers.find('.answer').remove();
         !$('#rec .answer').length && $recentAnswers.addClass('answers-blank');
@@ -338,6 +338,7 @@ $(document).ready(function(e) {
   function setupInfiniteScroll() {
     const scrollHandler = function() {
       var element = this;
+      scrollY = $(element).scrollTop();
       var parentHeight = ($.isWindow(element)) ? $(document).height() : $(element)[0].scrollHeight;
       var bottomPosition = parentHeight - ($(element).scrollTop() + $(element).height());
       var activeTab = getActiveTab();
