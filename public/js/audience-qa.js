@@ -188,11 +188,11 @@ $(document).ready(function(e) {
       loading = false;
       if (data.length) {
         getVotedFeedbackList();
-        var y = window.scrollY;
+        const y = $(window).scrollTop();
         $recentAnswers.removeClass('answers-blank');
         $recentAnswers.find('.answer').remove();
         initializeList(data, $recentAnswers);
-        y && window.scroll(0, y);
+        y && $(window).scrollTop(y);
       } else {
         $recentAnswers.find('.answer').remove();
         !$('#rec .answer').length && $recentAnswers.addClass('answers-blank');
