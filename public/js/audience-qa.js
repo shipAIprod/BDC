@@ -24,6 +24,7 @@ $(document).ready(function(e) {
   var featuresRequestStart;
   var featuresRequestEnd;
   var scrollY = 0;
+  var scrollableContainer;
 
   function addItem(data, tab, append) {
     append = append || false;
@@ -192,7 +193,7 @@ $(document).ready(function(e) {
         $recentAnswers.removeClass('answers-blank');
         $recentAnswers.find('.answer').remove();
         initializeList(data, $recentAnswers);
-        scrollY && $('html, body').scrollTop(scrollY);
+        scrollY && scrollableContainer && scrollableContainer.scrollTop(scrollY);
       } else {
         $recentAnswers.find('.answer').remove();
         !$('#rec .answer').length && $recentAnswers.addClass('answers-blank');
@@ -339,6 +340,7 @@ $(document).ready(function(e) {
     const scrollHandler = function() {
       var element = this;
       scrollY = $(element).scrollTop();
+      scrollableContainer = $(element);
       var parentHeight = ($.isWindow(element)) ? $(document).height() : $(element)[0].scrollHeight;
       var bottomPosition = parentHeight - ($(element).scrollTop() + $(element).height());
       var activeTab = getActiveTab();
