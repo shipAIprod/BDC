@@ -217,6 +217,7 @@ $(document).ready(function(e) {
         $popularAnswers.removeClass('answers-blank');
         $popularAnswers.find('.answer').remove();
         initializeList(data, $popularAnswers);
+        scrollY && scrollableContainer && scrollableContainer.scrollTop(scrollY);
       } else {
         $popularAnswers.find('.answer').remove();
         !$('#pop .answer').length && $popularAnswers.addClass('answers-blank');
