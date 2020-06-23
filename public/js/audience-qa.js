@@ -473,5 +473,9 @@ $(document).ready(function(e) {
     }
   });
 
+  $('.nav-item').on('click', function() {
+    scrollableContainer && scrollableContainer.scrollTop(0);
+  });
+
   initUI();
 });
