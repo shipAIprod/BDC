@@ -120,6 +120,7 @@ const activate = (req, res, next) => {
         return res.status(400).json({ error: "poll doesn't exist"});
       }
       currentPoll = poll;
+      if (currentPoll.isActive) return next();
       if (req.user.planId !== 8) {
         return callback(true);
       }
