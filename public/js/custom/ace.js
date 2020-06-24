@@ -32,11 +32,6 @@ $(document).ready(function($) {
       e.preventDefault();
       PostMessage.send({'command': 'continueVideo', 'pollResults': collectData()}, ORIGIN);
     });
-
-    $('#show-correct-answer').on('click', function(e) {
-      e.preventDefault();
-      $('.show-results').addClass('show-correct-option');
-    });
   }
 
   function putStoryLink() {
@@ -99,13 +94,13 @@ $(document).ready(function($) {
           case 'enableControls':
             $('#continue-video').show();
             $('#poll-results').show();
-          break;
+            break;
           case 'showIntro':
             showIntro();
-          break;
+            break;
           case 'checkInactivity':
             checkInactivity();
-          break;
+            break;
         }
       } catch (error) {
         console.log('error', error);

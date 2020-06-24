@@ -23,6 +23,8 @@ $(document).ready(function(e) {
   var latestFeedbackRequestEnd;
   var featuresRequestStart;
   var featuresRequestEnd;
+  var scrollY = 0;
+  var scrollableContainer;
   var authorEmail = '';
 
   function addItem(data, tab, append) {
@@ -189,11 +191,10 @@ $(document).ready(function(e) {
       loading = false;
       if (data.length) {
         getVotedFeedbackList();
-        var y = window.scrollY;
         $recentAnswers.removeClass('answers-blank');
         $recentAnswers.find('.answer').remove();
         initializeList(data, $recentAnswers);
-        y && window.scroll(0, y);
+        scrollY && scrollableContainer && scrollableContainer.scrollTop(scrollY);
       } else {
         $recentAnswers.find('.answer').remove();
         !$('#rec .answer').length && $recentAnswers.addClass('answers-blank');
@@ -216,6 +217,7 @@ $(document).ready(function(e) {
         $popularAnswers.removeClass('answers-blank');
         $popularAnswers.find('.answer').remove();
         initializeList(data, $popularAnswers);
+        scrollY && scrollableContainer && scrollableContainer.scrollTop(scrollY);
       } else {
         $popularAnswers.find('.answer').remove();
         !$('#pop .answer').length && $popularAnswers.addClass('answers-blank');
@@ -344,6 +346,8 @@ $(document).ready(function(e) {
   function setupInfiniteScroll() {
     const scrollHandler = function() {
       var element = this;
+      scrollY = $(element).scrollTop();
+      scrollableContainer = $(element);
       var parentHeight = ($.isWindow(element)) ? $(document).height() : $(element)[0].scrollHeight;
       var bottomPosition = parentHeight - ($(element).scrollTop() + $(element).height());
       var activeTab = getActiveTab();
@@ -355,6 +359,7 @@ $(document).ready(function(e) {
     };
     $(window).scroll(scrollHandler);
     $('#answerTabContent').scroll(scrollHandler);
+    $('.tab-pane').scroll(scrollHandler);
   }
 
   function initUI() {
@@ -474,6 +479,10 @@ $(document).ready(function(e) {
         }
       });
     }
+  });
+
+  $('.nav-item').on('click', function() {
+    scrollableContainer && scrollableContainer.scrollTop(0);
   });
 
   initUI();

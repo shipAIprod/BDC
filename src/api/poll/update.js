@@ -124,6 +124,7 @@ const activate = async (req, res, next) => {
           return callback(false, 'poll doesn\'t exist');
         }
         currentPoll = poll;
+        if (currentPoll.isActive) return next();
         if (req.user.planId !== 8) {
           return callback(true);
         }
