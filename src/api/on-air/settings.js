@@ -5,9 +5,7 @@ import BallotError from '../../lib/errors/BallotError';
 
 const attachToRequestByUserTemplateId = async (req, res, next) => {
   try {
-    if(!req.data) {
-      req.data = {};
-    }
+    req.data = req.data || {};
     const {
       params: {
         userTemplateId

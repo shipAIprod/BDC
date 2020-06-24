@@ -2,6 +2,12 @@
 
 const templateControls = (function($, settingsStore, templateVfx, debounce) {
   var hidden = true;
+  const templateSizeStep = 0.05;
+  const maxTemplateSize = 1;
+  const minTemplateSize = 0.05;
+  const fontSizeStep = 0.5;
+  const minFontSize = 1;
+  const maxFontSize = 10;
 
   const _hideSettingsBar = function() {
     $('body').addClass('ctrlshidden');
@@ -36,9 +42,9 @@ const templateControls = (function($, settingsStore, templateVfx, debounce) {
 
     $('.btn-plus').on('click', function(e) {
       e.preventDefault();
-      var scale = settingsStore.get('templateSize') + 0.05;
-      if(scale > 1) {
-        scale = 1;
+      var scale = settingsStore.get('templateSize') + templateSizeStep;
+      if(scale > maxTemplateSize) {
+        scale = maxTemplateSize;
       }
       settingsStore.set({
         key: 'templateSize',
@@ -49,9 +55,9 @@ const templateControls = (function($, settingsStore, templateVfx, debounce) {
 
     $('.btn-minus').on('click', function(e) {
       e.preventDefault();
-      var scale = settingsStore.get('templateSize') - 0.05;
-      if(scale < 0.05) {
-        scale = 0.05;
+      var scale = settingsStore.get('templateSize') - templateSizeStep;
+      if(scale < minTemplateSize) {
+        scale = minTemplateSize;
       }
       settingsStore.set({
         key: 'templateSize',
@@ -62,12 +68,7 @@ const templateControls = (function($, settingsStore, templateVfx, debounce) {
 
     $('.btn-fontminus').on('click', function(e) {
       e.preventDefault();
-      var key;
-      if($(this).closest('.question-font-size').length) {
-        key = 'questionFontSize';
-      } else {
-        key = 'optionFontSize';
-      }
+      const key = $(this).closest('.question-font-size').length ? 'questionFontSize' : 'optionFontSize';
       var fontSize = settingsStore.get(key) - 0.5;
       if(fontSize < 1) {
         fontSize = 1;
@@ -81,12 +82,7 @@ const templateControls = (function($, settingsStore, templateVfx, debounce) {
 
     $('.btn-fontplus').on('click', function(e) {
       e.preventDefault();
-      var key;
-      if($(this).closest('.question-font-size').length) {
-        key = 'questionFontSize';
-      } else {
-        key = 'optionFontSize';
-      }
+      const key = $(this).closest('.question-font-size').length ? 'questionFontSize' : 'optionFontSize';
       var fontSize = settingsStore.get(key) + 0.5;
       if(fontSize > 10) {
         fontSize = 10;
