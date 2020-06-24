@@ -3,6 +3,8 @@ import model from '../model/template';
 import customTemplates from '../../config/templates/custom';
 import User from '../../models/user';
 import getKeywordsInfo from '../poll/DDB/getKeywordsInfo';
+import * as UserController from '../../api/users/users.controller';
+import FeaturesController from '../user/feature';
 
 /**
   * Supported Routes:
@@ -45,6 +47,8 @@ export function checkInputParams(req, res, next) {
         req.playState = 'forgot-password';
       } else if (req.params.secondParam.toLowerCase().trim() === 'reset-password') {
         req.playState = 'reset-password';
+      } else if (req.params.secondParam.toLowerCase().trim() === 'audienceqa') {
+        req.playState = 'audienceQA';
       } else if (typeof customTemplates.play[req.accountName] === 'object' &&
                  typeof customTemplates.play[req.accountName][req.params.secondParam] === 'string') {
         req.playState = 'custom';
@@ -57,16 +61,27 @@ export function checkInputParams(req, res, next) {
   next();
 }
 
+const getSearchString = ({ e, intro, h }) => {
+  const queryParameters = {};
+  typeof intro !== 'undefined' && (queryParameters.intro = 1);
+  typeof e !== 'undefined' && (queryParameters.e = e);
+  h === '1' && (queryParameters.h = h);
+  return new URLSearchParams(queryParameters);
+};
+
 export function loadPlayView(req, res, next) {
   req.viewModel = model.get();
-  const { e, intro } = req.query;
+  const { e, intro, h } = req.query;
+  const activeLinkParams = getSearchString(req.query);
   const introString = typeof intro !== 'undefined' ? '?intro=1' : '';
   Object.assign(req.viewModel, {
     viewType: req.playState,
     embedClass: typeof e !== 'undefined' ? 'embed embedmode' : '',
+    headerClass: h !== '1' ? 'no-header' : '',
     introClass: typeof intro !== 'undefined' ? 'withintro' : '',
     accountName: req.accountName,
     dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}${introString}`,
+    activeLinkParams: `${activeLinkParams}`,
     gamify: req.gamify
   });
 
@@ -86,6 +101,8 @@ export function loadPlayView(req, res, next) {
       return loadResetPasswordTemplate(req, res);
     case 'leaderboard':
       return loadLeaderboardTemplate(req, res);
+    case 'audienceQA':
+      return loadAudienceTemplate(req, res);
     case 'static':
       req.viewModel.gamify = false;
     case 'nextPoll':
@@ -118,17 +135,24 @@ export const routeByEventCode = async (req, res) => {
   try {
     const { eventCode } = req.params;
     const { eId } = req.query;
-    const { accountName } = await User.findOne({
-      attributes: ['accountName'],
+    const { accountName, userId } = await User.findOne({
+      attributes: ['accountName', 'userId'],
       where: {
         eventCode
       },
       raw: true
     });
-    if(!accountName) {
+    if (!accountName || !userId) {
       res.status(400).end();
     } else {
-      res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}${eId ? `?eId=${eId}` : '' }`);
+      const audienceQaEnabled = await isAudienceQaEnabled(userId);
+      const activePoll = await getPoll.hasActivePollAsync(userId);
+      if (!activePoll && audienceQaEnabled) {
+        res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/audienceQa${eId ? `?eId=${eId}` : '' }`);
+      } else {
+        res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}?h=1${eId ? `&eId=${eId}` : '' }`);
+      }
+
     }
   } catch (e) {
     console.log('Failed routeByEventCode', e);
@@ -222,6 +246,43 @@ function loadCustomTemplate(req, res) {
   });
 }
 
+const isAudienceQaEnabled = async (userId) => {
+  try {
+    const features = await FeaturesController.getUserFeatures(userId);
+    const data = features.find((feature) => feature.name === 'audienceQa');
+    return data && data.enabled === 'true';
+  } catch (error) {
+    return false;
+  }
+};
+
+const loadAudienceTemplate = (req, res) => {
+  const templateName = 'audience';
+  Object.assign(req.viewModel, {
+    templateName,
+    accountName: req.accountName,
+    basePath: process.env.API_ROOT,
+    activePollURL: ''
+  });
+
+  UserController.getUserByAccountName(req.accountName, async (error, user) => {
+    if (error || !user) {
+      return res.status(404).end();
+    }
+    const audienceQaEnabled = await isAudienceQaEnabled(user.id);
+    Object.assign(req.viewModel, { user, audienceQaEnabled });
+
+    getPoll.getActivePollByAccount(req.accountName, async (err, poll) => {
+      if (!err && poll && poll.isActive) {
+        Object.assign(req.viewModel, {
+          activePollURL: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}`
+        });
+      }
+      res.render(req.viewModel.templateName, req.viewModel);
+    });
+  });
+};
+
 const addKeywordsToOptions = async (poll) => {
   const keywordsInfo = await getKeywordsInfo(poll.id);
   keywordsInfo.length && poll.poll_questions[0].poll_options.map(option => {
@@ -270,6 +331,8 @@ function loadPlayTemplate(req, res) {
     activePollLink: pollLinkBase,
     voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
     feedbackLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/logWebFeedback`,
+    audienceQaEnabled: false,
+    audienceQaLink: false
   });
 
   switch(req.playState) {
@@ -288,6 +351,13 @@ function loadPlayTemplate(req, res) {
       req.viewModel.activePollLink += `${req.accountName}/active`;
       getPoll.getActivePollByAccount(req.accountName, async (err, poll) => {
         !err && poll && await getPollViewModel(poll, req.viewModel);
+        if (poll && poll.userId) {
+          const audienceQaEnabled = await isAudienceQaEnabled(poll.userId);
+          Object.assign(req.viewModel, {
+            audienceQaEnabled,
+            audienceQaLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}/audienceQA`,
+          });
+        }
         res.render(req.viewModel.templateName, req.viewModel);
       });
     break;
@@ -304,7 +374,9 @@ function getTemplatePreviewView(req, res) {
     pollInfo: JSON.stringify(req.templateInfo.pollInfo),
     initPollId: req.templateInfo.pollInfo.id,
     demoMode: true,
-    templateName: req.templateInfo.pollInfo.WEB.selectedTemplate
+    templateName: req.templateInfo.pollInfo.WEB.selectedTemplate,
+    audienceQaEnabled: false,
+    audienceQaLink: false
   });
 
   res.render(req.viewModel.templateName, req.viewModel);

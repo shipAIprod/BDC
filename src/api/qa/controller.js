@@ -2,6 +2,7 @@ import * as UserController from '../users/users.controller';
 import * as UserHelper from '../../helpers/user';
 import getPoll from '../../controllers/poll/getPoll';
 import * as getFeedback from '../../controllers/feedback/get';
+import { isModerationEnabled } from '../../controllers/qa';
 
 function getPageByAccountName(accountName, res) {
   getPoll.getActivePollByAccount(accountName, (err, poll) => {
@@ -22,6 +23,25 @@ function getPageByAccountName(accountName, res) {
   });
 }
 
+export const getUserByAccountName = (req, res, next) => {
+  try {
+    const {
+      accountName
+    } = req.params;
+    UserController.getUserByAccountName(accountName, (error, user) => {
+      if (error) {
+        error.status = 400;
+        return next(error);
+      }
+      req.user = user;
+      next();
+    });
+  } catch (error) {
+    error.status = 400;
+    next(error);
+  }
+};
+
 export function getQAPage(req, res, next) {
   if (!req.params.accountName) {
     return res.status(404).end();
@@ -29,38 +49,74 @@ export function getQAPage(req, res, next) {
   return getPageByAccountName(req.params.accountName, res);
 }
 
-function getList(req, res, selected) {
-  const stateExpression = selected ? { selected } : {};
-  if (!req.params.accountName) {
-    return res.status(400).end();
-  }
-
-  if (req.query.pollId && !isNaN(+req.query.pollId)) {
-    stateExpression['pollId'] = +req.query.pollId;
-  }
-  UserController.getUserByAccountName(req.params.accountName, (error, user) => {
-    if (error) {
-      return res.status(404).end();
-    }
-    getFeedback.list({
-      userId: +user.id,
-      properties: stateExpression,
-      refDateTime: req.query.refDateTime,
-      order: req.query.order
-    }, (err, data) => {
-      if (err) {
-        return res.status(400).json('error when getting list of feedback');
+const getList = async(req, res, next, selected) => {
+  try {
+    const stateExpression = selected ? { selected } : {};
+    const {
+      params: {
+        accountName
+      },
+      query: {
+        pollId,
+        refDateTime,
+        order,
+        type,
+        sortBy,
+        checkModeration,
+        limit
       }
-      res.json(data);
+    } = req;
+    if (!accountName) {
+      throw new Error('accountName is not defined');
+    }
+
+    if (pollId && !isNaN(+pollId)) {
+      stateExpression['pollId'] = +req.query.pollId;
+    }
+
+    if (type) {
+      stateExpression['type'] = type
+    }
+
+    if (sortBy) {
+      stateExpression['sortBy'] = sortBy;
+    }
+
+    UserController.getUserByAccountName(accountName, async (error, user) => {
+      if (error) {
+        return res.status(404).end();
+      }
+
+      if (checkModeration === 'true') {
+        const moderationEnabled = await isModerationEnabled(+user.id);
+        if (moderationEnabled) {
+          stateExpression.selected = 'starred';
+        }
+      }
+      getFeedback.list({
+        userId: +user.id,
+        properties: stateExpression,
+        refDateTime: refDateTime,
+        order: order,
+        limit
+      }, (err, data) => {
+        if (err) {
+          error.status = 400;
+          return next(error);
+        }
+        res.json(data);
+      });
     });
-  });
+  } catch (error) {
+    error.status = 400;
+    next(error);
+  }
+};
 
+export function getAllQA(req, res, next) {
+  return getList(req, res, next);
 }
 
-export function getAllQA(req, res) {
-  getList(req, res);
-}
-
-export function getStarredQA(req, res) {
-  getList(req, res, 'starred');
+export function getStarredQA(req, res, next) {
+  return getList(req, res, next, 'starred');
 }

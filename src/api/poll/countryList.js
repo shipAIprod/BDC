@@ -5,8 +5,12 @@ import { sendEmail } from '../email/email.controller';
 
 const countries = [];
 
+const EXCLUDE_COUNTRY_CODES = ['CA', 'GB', 'US'];
+
 forOwn(countriesList.countries, ({ name }, code) => {
-  countries.push({ code, name });
+  if (!EXCLUDE_COUNTRY_CODES.includes(code)) {
+    countries.push({ code, name });
+  }
 });
 
 export const getCountryByCode = (code) => countriesList.countries[code];

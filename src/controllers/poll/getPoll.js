@@ -135,6 +135,8 @@ const hasActivePoll = (userId, clb) => {
   });
 };
 
+const hasActivePollAsync = (userId) => Poll.findOne({ where: { isActive: true, userId } });
+
 const getPollOptionsByQuestionId = (questionId, clb) => {
   PollOption.findAll({
     where: {
@@ -467,12 +469,25 @@ const getPollsByQuestion = (question) =>
     ]
   });
 
+const getPollByPollIdAndUserIdAsync = (userId, pollId) =>
+  Poll.findOne({
+    where: {
+      isDeleted: 0,
+      userId,
+      id: pollId
+    },
+    include: [{
+      model: PollSettings
+    }]
+  });
+
 export default {
   getActive,
   getPollByPollIdAndUserId,
   getPollByPollQuestionAndUserId,
   getPollQuestionByPollId,
   hasActivePoll,
+  hasActivePollAsync,
   getPollByPollId,
   getPollOptionsByQuestionId,
   getLatestPollByUserId,
@@ -486,5 +501,6 @@ export default {
   getAllPollsByUserId,
   filterPollsByTextReply,
   getPollByQuestionAndUserId,
-  getPollsByQuestion
+  getPollsByQuestion,
+  getPollByPollIdAndUserIdAsync
 };

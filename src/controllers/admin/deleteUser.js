@@ -20,11 +20,18 @@ import TwilioController from '../../controllers/twilio/controller';
 import * as EmailController from '../../api/email/email.controller';
 import * as MessagingService from "../../controllers/twilio/messagingService";
 import PossibleEventCode from "../../models/possible_event_code";
+import UserFeature from '../../models/user_feature';
+import UserFeatureProperties from '../../models/user_features_properties';
 // import Tour from '../../models/tour'; // add tour when ready to merge with master
+const { Op } = require('sequelize');
 
 const getUserPollIds = async (userId) => await Poll
   .findAll({ where: { userId }, raw: true }).catch()
   .map(poll => poll.id);
+
+const getFeatureIds = async (userId) => await UserFeature
+    .findAll({ where: { userId }, raw: true }).catch()
+    .map(feature => feature.id);
 const getActivePoll = async (userId) => await Poll.findOne({ where: { isActive: true, isDeleted: false, userId }, raw: true }).catch();
 const getQuestions = async (pollIds) => await PollQuestion.findAll({ where: { pollId: pollIds }, raw: true }).catch();
 const getOptions = async (questionIds) => await PollOption.findAll({ where: { questionId: questionIds }, raw: true }).catch();
@@ -47,6 +54,10 @@ const deleteFromNotifications = userId => UserNotification.destroy({ where: { us
 const deleteFromUserSettings = userId => UserSettings.destroy({ where: { userId } }).catch();
 
 const deleteFromUserGroups = userId => UserGroup.destroy({ where: { userId } }).catch();
+
+const deleteFromUserFeatures = userId => UserFeature.destroy({ where: { userId } }).catch();
+
+const deleteFromUserFeaturesProperties = featureIds => UserFeatureProperties.destroy({ where: { userFeatureId: { [Op.in]: featureIds } } }).catch();
 
 const deleteFromUserTemplates = userId => UserTemplate.destroy({ where: { userId } }).catch();
 
@@ -235,7 +246,7 @@ const deleteFromDDB = async (userId, pollIds) => {
   DDBDeleteHelper.remove();
 };
 
-const deleteFromIndependentTables = (userId, pollIds) =>
+const deleteFromIndependentTables = (userId, pollIds, featureIds) =>
   Promise.all([
     deleteFromMediumTokens(userId),
     deleteFromEndpointSettings(userId),
@@ -245,6 +256,8 @@ const deleteFromIndependentTables = (userId, pollIds) =>
     deleteFromNotifications(userId),
     deleteFromUserSettings(userId),
     deleteFromUserGroups(userId),
+    deleteFromUserFeaturesProperties(featureIds),
+    deleteFromUserFeatures(userId),
     deleteFromUserTemplates(userId),
     deleteFromUserAssets(userId),
     deletePollQuestionsOptions(pollIds),
@@ -285,13 +298,14 @@ const deleteUserContent = async (userId) => {
   try {
     const userInfo = await getUserInfo(userId);
     if (userInfo) {
-      await releaseEventCode(userInfo.eventCode);
       const pollIds = await getUserPollIds(userId);
       await deletePhoneNumbers(userInfo);
       await deleteFromDDB(userId, pollIds);
-      await deleteFromIndependentTables(userId, pollIds);
+      const featureIds = await getFeatureIds(userId);
+      await deleteFromIndependentTables(userId, pollIds, featureIds);
       await deleteQuestions(pollIds);
       await deleteFromCoreTables(userId);
+      await releaseEventCode(userInfo.eventCode);
       notifyTeam(userInfo);
     }
   } catch (error) {

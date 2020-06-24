@@ -21,7 +21,8 @@ import userPhoneNumber from '../../controllers/user/phoneNumber';
 import Tour from '../../controllers/model/tour';
 import userEventCode from '../../controllers/user/eventCode';
 import { BadRequestError, HttpError } from '../../lib/errors/http';
-import { isStongPassword, INVALID_PASSWORD_ERROR_MESSAGE } from '../../helpers/password.helper';
+import { INVALID_PASSWORD_ERROR_MESSAGE } from '../../helpers/password.helper';
+import FeaturesController from '../../controllers/user/feature';
 
 const { Op } = require('sequelize');
 
@@ -83,6 +84,8 @@ export const userInfo = async (userId, slim = true) => {
     ]
   });
 
+  const features = await FeaturesController.getUserFeatures(userId);
+  user.dataValues.features = features;
   if (user) {
     UserHelper.censorUserData(user.dataValues, true);
     user.dataValues.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
@@ -94,6 +97,8 @@ export const userInfo = async (userId, slim = true) => {
 
   return user;
 };
+
+const hasSpecialCharacter = (str) => /[~`!#@$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/g.test(str);
 
 /**
  * Register a new user and authenticate the user
@@ -108,7 +113,7 @@ export const create = async (req, res, next) => {
 
     const registrationData = {};
     /* Check password */
-    if (!password || typeof password !== 'string' || !isStongPassword(password)) {
+    if (typeof password !== 'string' || password.length < 8 || !hasSpecialCharacter(password)) {
       return next(new BadRequestError(INVALID_PASSWORD_ERROR_MESSAGE));
     }
     registrationData.password = password;
@@ -142,6 +147,8 @@ export const create = async (req, res, next) => {
 
     req.body.userId = user.id;
     req.body.email = user.email;
+
+    req.user = user;
 
     next();
   } catch (err) {
@@ -415,7 +422,7 @@ export const updateUserPasswordById = async (req, res, next) => {
       return next(new BadRequestError({ error: 'missing data' }));
     }
 
-    if (!isStongPassword(password)) {
+    if (typeof password !== 'string' || password.length < 8 || !hasSpecialCharacter(password)) {
       return res.status(400).json({
         error: INVALID_PASSWORD_ERROR_MESSAGE,
         code: 'INVALID_PASSWORD'
@@ -434,7 +441,8 @@ export const updateUserPasswordById = async (req, res, next) => {
 
     next();
   } catch (err) {
-    res.sendStatus(500);
+    err.status = 500;
+    next(err);
   }
 };
 
@@ -636,7 +644,6 @@ export const getUserTwilioData = async (userId) => {
   }
 };
 
-
 export const addUserToGroup = (groupId, userId) =>
   UserGroup.create({
     groupId,
@@ -652,3 +659,61 @@ export const getUserByCustomerId = (stripeCustomerId) =>
       }
     }]
   });
+
+export const getFeaturesForCurrentUser = async (req, res, next) => {
+  try {
+    const features = await FeaturesController.getUserFeatures(req.user.id);
+    res.json(features);
+  } catch (error) {
+    error.status = 400;
+    next(error);
+  }
+};
+
+export const getFeaturesByUserId = async (req, res, next) => {
+  try {
+    const {
+      userId
+    } = req.query;
+    const features = await FeaturesController.getUserFeatures(userId);
+    res.json(features);
+  } catch (error) {
+    error.status = 400;
+    next(error);
+  }
+};
+
+export const setProperty = async (req, res, next) => {
+  try {
+    const allowedProperties = [
+      'audienceQa',
+      'feedbackUpvotingEnabled',
+      'feedbackModerationEnabled',
+      'profanityFilterEnabled',
+      'anonymityEnabled'
+    ];
+    const {
+      body: {
+        propertyName,
+        key,
+        value
+      },
+      user: {
+        id: userId
+      }
+    } = req;
+    if (allowedProperties.indexOf(propertyName) === -1) {
+      return res.sendStatus(403);
+    }
+    await FeaturesController.setProperty({
+      propertyName,
+      key,
+      value,
+      userId
+    });
+    res.send();
+  } catch (error) {
+    error.status = 400;
+    next(error);
+  }
+};

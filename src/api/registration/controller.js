@@ -15,6 +15,7 @@ import twilioController from '../../controllers/twilio/controller';
 import Customer from '../../controllers/payment/customer';
 import Subscription from '../../controllers/payment/subscription';
 import PlanController from '../../controllers/plan/index';
+import Feature from '../../controllers/feature';
 import Template from '../../models/template';
 import UserTemplate from '../../models/user_template';
 import * as EmailController from '../email/email.controller';
@@ -385,6 +386,17 @@ const insertEndpointSettings = (req, res, next) => {
   });
 };
 
+const insertDefaultFeatures = async (req, res, next) => {
+  try {
+    await Feature.addFeaturesForUser(req.body.userId);
+    next();
+  } catch(e) {
+    e.status = 400;
+    e.message = 'Failed to add default features';
+    next(e);
+  }
+};
+
 const addDefaultView = (req, res, next) => {
   View.create({
     userId: req.body.userId,
@@ -587,6 +599,7 @@ export default {
   changePhoneNumber,
   insertUserSettings,
   insertEndpointSettings,
+  insertDefaultFeatures,
   addDefaultView,
   giveInitialAccountName,
   setDefaultTemplates,

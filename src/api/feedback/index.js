@@ -1,7 +1,7 @@
 import express from 'express';
 
 import { getList, getCount, getLastReceived, insertUserIds, getListByPollId, getOpenFeedback, getCSV } from './list';
-import { stateChange, deleteForPoll} from './actions';
+import { stateChange, deleteForPoll, deleteForUser } from './actions';
 
 const router = express.Router();
 
@@ -15,6 +15,7 @@ router.get('/csv/:pollId', getCSV);
 router.get('/open', getOpenFeedback, getListByPollId); // TODO: is this an appropriate path?
 router.put('/', stateChange);
 router.delete('/poll/:pollId/:state', deleteForPoll);
+router.delete('/user/:state', deleteForUser);
 
 // Migrations
 router.get('/insertUserIds', insertUserIds);

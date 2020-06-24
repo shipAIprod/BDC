@@ -5,6 +5,7 @@ import PollSetting from '../../models/poll_settings';
 import PollOption from '../../models/poll_option';
 import createPoll from '../../controllers/poll/create';
 import updatePoll from '../../controllers/poll/DDB/updatePoll';
+import connection from '../../modules/DDBConnection';
 const { Op } = sequelize;
 
 const updateByKeyValues = (pollId, userId, keys, values, successClb, errorClb) => {
@@ -313,6 +314,32 @@ const updateTextReplyRDS = async ({pollId, textReply}) => {
   });
 };
 
+const setProfanityProperty = (pollId, enabled) =>
+  connection.update({
+    TableName: 'poll',
+    Key: {
+      pollId: +pollId,
+    },
+    UpdateExpression: 'set profanityFilterEnabled = :enabled',
+    ExpressionAttributeValues: {
+      ':enabled': enabled,
+    },
+    ReturnValues: 'ALL_NEW',
+  }).promise();
+
+const setProperty = async ({ propertyName, value, pollId }) => {
+  const params = {};
+  params[propertyName] = value;
+  if (propertyName === 'profanityFilterEnabled') {
+    await setProfanityProperty(pollId, value);
+  }
+  return PollSetting.update(params, {
+    where: {
+      pollId
+    }
+  });
+};
+
 export default {
   updateByKeyValues,
   updatePollQuestion,
@@ -323,4 +350,5 @@ export default {
   pollPosition,
   pollPositionsOnPollCreation,
   pollPositionsOnPollDeletion,
+  setProperty
 };

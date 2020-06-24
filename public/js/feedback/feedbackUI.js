@@ -80,9 +80,9 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
   }
 
   function submitFeedback() {
-    isAlreadySubmitted = true;
     var response = $(uiSelectors.feedbackInput).val().trim();
     if (!response || response.length > feedbackTextLimit[PollS.type()]) return;
+    isAlreadySubmitted = true;
     $(uiSelectors.feedbackInput).blur();
     $(uiSelectors.submitFeedback).attr('disabled', true).addClass('btn--loading');
     PollS.submitFeedback(response, function(err) {

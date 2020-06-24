@@ -1,15 +1,20 @@
 import connection from '../../modules/DDBConnection';
 
-export function lastReceivedByPollId(pollId, callback) {
+export async function lastReceivedByPollId(pollId, callback) {
   const params = {
-    TableName: "feedback",
-    IndexName: "pollId-receivedTimeStamp-index",
+    TableName: 'feedback',
+    IndexName: 'pollId-receivedTimeStamp-index',
     ScanIndexForward: false,
-    ProjectionExpression: "receivedTimeStamp",
-    KeyConditionExpression: "pollId = :pollId",
+    FilterExpression: '#state <> :st',
+    ProjectionExpression: 'receivedTimeStamp',
+    KeyConditionExpression: 'pollId = :pollId',
     Limit: 1,
+    ExpressionAttributeNames: {
+      '#state': 'state'
+    },
     ExpressionAttributeValues: {
-      ":pollId": pollId,
+      ':pollId': pollId,
+      ':st': 'profane'
     }
   };
 
@@ -17,21 +22,26 @@ export function lastReceivedByPollId(pollId, callback) {
     if (err) {
       return callback(err);
     }
-
     callback(null, (!data || !data.Items) ? [] :  data.Items);
   });
 }
 
-export function lastReceivedByUserId(userId, callback) {
+export async function lastReceivedByUserId(userId, type, callback) {
   const params = {
-    TableName: "feedback",
-    IndexName: "userId-receivedTimeStamp-index",
+    TableName: 'feedback',
+    IndexName: 'userId-receivedTimeStamp-index',
     ScanIndexForward: false,
-    ProjectionExpression: "receivedTimeStamp",
-    KeyConditionExpression: "userId = :userId",
-    Limit: 1,
+    ProjectionExpression: 'receivedTimeStamp',
+    FilterExpression: '#type = :type AND #state <> :st',
+    KeyConditionExpression: 'userId = :userId',
+    ExpressionAttributeNames: {
+      '#type': 'type',
+      '#state': 'state'
+    },
     ExpressionAttributeValues: {
-      ":userId": userId,
+      ':userId': userId,
+      ':type': type,
+      ':st': 'profane'
     }
   };
 
@@ -39,8 +49,7 @@ export function lastReceivedByUserId(userId, callback) {
     if (err) {
       return callback(err);
     }
-
-    callback(null, (!data || !data.Items) ? [] :  data.Items);
+    callback(null, (!data || !data.Items) ? [] : data.Items);
   });
 }
 
@@ -54,14 +63,15 @@ const getFeedbackQueryParams = ({
   let key;
   let sortField;
 
-  if(userId) {
+  if (userId) {
     key = 'userId';
   } else {
     key = 'pollId';
   }
-
   if (properties.selected === 'starred') {
-    sortField = 'starredTimeStamp';
+    sortField = properties.sortBy === 'popularity' ? 'voteCount' : 'starredTimeStamp';
+  } else if (properties.sortBy === 'popularity') {
+    sortField = 'voteCount';
   } else {
     sortField = 'receivedTimeStamp';
   }
@@ -85,6 +95,8 @@ const getFeedbackQueryParams = ({
       "#state": "state"
     };
     params.ExpressionAttributeValues[":st"] = properties.selected;
+  } else {
+    properties.excluded = 'profane';
   }
 
   if (properties.excluded) {
@@ -93,6 +105,20 @@ const getFeedbackQueryParams = ({
       "#state": "state"
     };
     params.ExpressionAttributeValues[":st"] = properties.excluded;
+  }
+
+  if (properties.type) {
+    if (params.FilterExpression) {
+      params.FilterExpression += " AND #type = :type";
+    } else {
+      params.FilterExpression = "#type = :type";
+    }
+    if (params.ExpressionAttributeNames) {
+      params.ExpressionAttributeNames['#type'] = 'type';
+    } else {
+      params.ExpressionAttributeNames = {"#type": "type"};
+    }
+    params.ExpressionAttributeValues[":type"] = properties.type;
   }
 
   if (properties.pollId) {
