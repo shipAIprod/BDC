@@ -150,11 +150,15 @@ export const getUserByPollId = (pollId, cb) =>
     cb(err);
   });
 
+export const isFreeAccount = (user) => user.plan && planLib.isFree(user.plan.price);
+
+export const isAdmin = (user) => user.groups && user.groups.some(({ name }) => groupLib.isAdmin(name));
+
 export const toJSON = (user) => {
   const copy = {
     ...user,
-    isFreePlan: user.plan && planLib.isFree(user.plan.price),
-    isAdmin: user.groups && user.groups.some(({ name }) => groupLib.isAdmin(name))
+    isFreeAccount: isFreeAccount(user),
+    isAdmin: isAdmin(user)
   };
   delete copy.password;
   delete copy.salt;

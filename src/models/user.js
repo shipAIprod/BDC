@@ -95,18 +95,7 @@ User.prototype.verifyPassword = function(password) {
 };
 
 User.prototype.toJSON = function() {
-  // const copy = _.omit(this.get(), ['password', 'salt', 'plan', 'groups']);
-  // copy.isAdmin = this.isAdmin();
-  // copy.isFreeAccount = this.isFreeAccount();
   return userLib.toJSON(this.get());
-};
-
-User.prototype.isAdmin = function() {
-  return this.groups && this.groups.some((group) => group.isAdmin);
-};
-
-User.prototype.isFreeAccount = function() {
-  return this.plan.isFree;
 };
 
 User.prototype.token = function() {

@@ -1,6 +1,8 @@
+import * as userLib from '../users';
+
 const accessGroups = {
   owner: ({ user, resource }) => user.id === (resource.ownerUserId || resource.userId),
-  admin: ({ user }) => user.isAdmin
+  admin: ({ user }) => userLib.isAdmin(user)
 };
 
 export const checkAccess = ({

@@ -22,8 +22,4 @@ Asset.belongsToMany(Group, {
   otherKey: 'groupId'
 });
 
-Group.prototype.isAdmin = function() {
-  return groupLib.isAdmin(this.name);
-};
-
 export default Group;

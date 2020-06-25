@@ -345,17 +345,15 @@ export const updateUserPasswordById = async (req, res, next) => {
   }
 };
 
-//TODO: DEPRECATE ROUTE - DATA SHOULD BE ON USER RES BODY
+//TODO: DEPRECATE ROUTE - CALL THE PLAN IN STEAD WITH THE isFree DECORATION
 export const isFreeAccount = (req, res, next) => {
   try {
     const {
       data: {
-        user: {
-          isFreeAccount: freeUser
-        }
+        user
       }
     } = req;
-    res.json({ freeUser });
+    res.json({ freeUser: userLib.isFreeAccount(user) });
   } catch(e) {
     next(e);
   }
