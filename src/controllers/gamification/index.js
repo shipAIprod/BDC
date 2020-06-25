@@ -1,7 +1,7 @@
 import connection from '../../modules/DDBConnection';
 import endpointSetting from '../../models/endpoint_setting';
-import * as UserController from '../../api/users';
 import * as EmailController from '../../api/email/email.controller';
+import * as userLib from '../../lib/users';
 import json2csv from 'json2csv';
 const json2csvParser = json2csv.Parser;
 
@@ -167,7 +167,7 @@ const gatherVoterData = (accountName, cb) => {
 };
 
 const getVotersInfo = (userId) => {
-  UserController.userInfoDeprecated(userId, (err, user) => {
+  userLib.userInfoDeprecated(userId, (err, user) => {
     if (err || !user || !user.accountName) {
       return;
     }

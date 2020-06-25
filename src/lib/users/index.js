@@ -6,6 +6,7 @@ import UserSettings from '../../models/user_settings';
 import User from '../../api/users/user.model';
 import BallotError from '../../lib/errors/BallotError';
 import EndpointSetting from '../../models/endpoint_setting';
+import * as UserHelper from '../../helpers/user';
 
 export const getOne = async (userId) => {
   try {
@@ -96,3 +97,53 @@ export const getTwilioData = async (userId) => {
     throw new BallotError({ message: e, id: 'USER_GET_USER_TWILIO_DATA', statusCode: 500 });
   }
 };
+
+//TODO: delete this method and use userInfo (promise supported) instead
+export const userInfoDeprecated = (userId, cb) => {
+  User.findOne({
+    where: {
+      id: userId,
+    },
+    include: [
+      {
+        model: Plan,
+        include: [PlanTier],
+      },
+      Group,
+      EndpointSetting,
+      UserSettings,
+    ],
+  })
+    .then((user) => {
+      if (user) {
+        UserHelper.censorUserData(user.dataValues, true);
+        user = user.toJSON();
+      }
+      cb(null, user);
+    })
+    .catch((err) => cb(err));
+};
+
+//TODO: REPLACE CALLBACK PATTERN
+export const getUserByAccountName = (accountName, cb) => {
+  User.findOne({ where: { accountName } })
+    .then((user) => {
+      if (user) {
+        user = user.dataValues;
+      }
+      cb(null, user);
+    })
+    .catch((error) => cb(error));
+};
+
+//TODO: CONSOLIDATE WITH getBasicInfoByPollId
+export const getUserByPollId = (pollId, cb) =>
+  Poll.findOne({
+    where: {
+      id: pollId,
+    },
+  })
+  .then((poll) => userInfoDeprecated(poll.userId, cb))
+  .catch((err) => {
+    cb(err);
+  });

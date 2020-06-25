@@ -1,4 +1,5 @@
 import * as userController from '../../api/users';
+import * as userLib from '../../lib/users';
 import getPoll from '../poll/getPoll';
 import OnAirSchedule from '../../models/on_air_schedule';
 import Template from '../../models/template';
@@ -7,10 +8,11 @@ import UserTemplate from '../../models/user_template';
 import moment from 'moment';
 import sequelize from 'sequelize';
 import database from '../../lib/database';
+import * as userTemplateLib from '../../lib/userTemplates';
 const { Op } = sequelize;
 
 export function checkTemplateOwnership({userId, templateId}, cb) {
-  userController.isUserTemplate(userId, templateId, (err, title) => {
+  userTemplateLib.isUserTemplate(userId, templateId, (err, title) => {
     if (err) {
       return cb(true);
     }
@@ -47,7 +49,7 @@ export function getActiveOATemplate(userId, cb) {
 }
 
 export function setPollData(req, cb) {
-  userController.userInfoDeprecated(req.user.id, (err, {accountName}) => {
+  userLib.userInfoDeprecated(req.user.id, (err, {accountName}) => {
     if (err || !accountName) {
       return cb(true);
     }

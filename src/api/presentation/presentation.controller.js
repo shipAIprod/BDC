@@ -225,7 +225,7 @@ const getPollDataByPollId = (pollId, cb) => {
 export const getUserId = (req, res, next) => {
   req.body.pollId = req.pollId;
   if (req.userId) {
-    UserController.userInfoDeprecated(req.userId, (err, user) => {
+    userLib.userInfoDeprecated(req.userId, (err, user) => {
       if (err || !user) {
         return res.status(404).end();
       }
@@ -233,7 +233,7 @@ export const getUserId = (req, res, next) => {
       next();
     });
   } else if (req.pollId) {
-    UserController.getUserByPollId(req.pollId, (err, user) => {
+    userLib.getUserByPollId(req.pollId, (err, user) => {
       if (err || !user) {
         return res.status(404).end();
       }

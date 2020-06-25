@@ -1,7 +1,7 @@
 import sequelize from '../../lib/database.js';
 import getPolls from '../../controllers/poll/getPoll';
 import clients from '../../api/event/clients';
-import * as UserController from '../../api/users';
+import * as userLib from '../../lib/users';
 import { reserveAccount, resetAccountVotes, activatePoll, stopPoll } from './actions';
 
 const resourceType = '/ACEPoll';
@@ -53,7 +53,7 @@ const subscriptionSetup = (socket) => {
   socket.on('getPoll', async (message) => {
     const room = await getRoom(socket);
     if (!room) return;
-    UserController.getUserByAccountName(room, async (error, user) => {
+    userLib.getUserByAccountName(room, async (error, user) => {
       try {
         if (error || !user) throw new Error('Count not find the account');
         const poll = await getPolls.getPollByPollQuestionAndUserId(message, user.id);
@@ -69,7 +69,7 @@ const subscriptionSetup = (socket) => {
   socket.on('stopPoll', async (pollId) => {
     const room = await getRoom(socket);
     if (!room) return;
-    UserController.getUserByAccountName(room, async (error, user) => {
+    userLib.getUserByAccountName(room, async (error, user) => {
       try {
         if (error || !user) throw new Error('Could not find the account');
         if (isNaN(Number(pollId))) throw new Error('Incorrect pollId');

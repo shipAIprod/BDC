@@ -6,12 +6,7 @@ import Poll from '../../models/poll';
 import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
 import UserSettings from '../../models/user_settings';
-import EndpointSetting from '../../models/endpoint_setting';
 import Asset from '../../models/asset';
-import Group from '../../models/group';
-import Plan from '../../models/plan';
-import PlanTier from '../../models/plan_tier';
-import * as UserHelper from '../../helpers/user';
 import Customer from '../../controllers/payment/customer';
 import Tour from '../../controllers/model/tour';
 import userEventCode from '../../controllers/user/eventCode';
@@ -24,6 +19,7 @@ import * as userTourLib from '../../lib/userTours';
 import { body as checkBody } from 'express-validator';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as stripePaymentProviderLib from '../../lib/providers/payment/stripe';
+import * as assetLib from '../../lib/assets';
 
 export const index = async (req, res, next) => {
   try {
@@ -32,32 +28,6 @@ export const index = async (req, res, next) => {
   } catch(e) {
     next(e);
   }
-};
-
-//TODO: delete this method and use userInfo (promise supported) instead
-export const userInfoDeprecated = (userId, cb) => {
-  User.findOne({
-    where: {
-      id: userId,
-    },
-    include: [
-      {
-        model: Plan,
-        include: [PlanTier],
-      },
-      Group,
-      EndpointSetting,
-      UserSettings,
-    ],
-  })
-    .then((user) => {
-      if (user) {
-        UserHelper.censorUserData(user.dataValues, true);
-        user = user.toJSON();
-      }
-      cb(null, user);
-    })
-    .catch((err) => cb(err));
 };
 
 /**
@@ -276,53 +246,6 @@ export const getUserTemplates = async (req, res, next) => {
   }
 };
 
-export const getGroupIds = (groups) => {
-  const groupIds = [];
-  for (let i = 0; i < groups.length; ++i) {
-    groupIds.push(groups[i].groupId);
-  }
-  return groupIds;
-};
-
-export const getPublicBackgrounds = () =>
-  Asset.findAll({
-    where: {
-      type: 'background',
-      hidden: false,
-    },
-    raw: true
-  });
-
-export const getUserBackgrounds = (userId) =>
-  Asset.findAll({
-    where: {
-      type: 'background',
-    },
-    include: [{
-      model: User,
-      where: {
-        userId,
-      },
-    }],
-    raw: true
-  });
-
-export const getGroupBackgrounds = (groupIds) =>
-  Asset.findAll({
-    where: {
-      type: 'background',
-    },
-    include: [{
-      model: Group,
-      where: {
-        groupId: {
-          [Op.in]: groupIds
-        }
-      }
-    }],
-    raw: true
-  });
-
 export const getUserWidgetBackgrounds = async (req, res, next) => {
   try {
     const {
@@ -342,6 +265,14 @@ export const getUserWidgetBackgrounds = async (req, res, next) => {
 
     const backgrounds = [];
 
+    const getGroupIds = (groups) => {
+      const groupIds = [];
+      for (let i = 0; i < groups.length; ++i) {
+        groupIds.push(groups[i].groupId);
+      }
+      return groupIds;
+    };
+
     const appendBackgrounds = (newbackgrounds = [], owner) =>
       newbackgrounds.filter((background) =>
         !excludedBackgroundLabels.some((label) => 
@@ -352,39 +283,17 @@ export const getUserWidgetBackgrounds = async (req, res, next) => {
         backgrounds.push(background);
       });
 
-    appendBackgrounds(await getUserBackgrounds(userId), 'user');
-    const groupBackgrounds = await getGroupBackgrounds(getGroupIds(groups));
+    appendBackgrounds(await assetLib.getUserBackgrounds(userId), 'user');
+    const groupBackgrounds = await assetLib.getGroupBackgrounds(getGroupIds(groups));
     appendBackgrounds(groupBackgrounds, 'group');
     if (!groupBackgrounds || !groupBackgrounds.length) {
-      appendBackgrounds(await getPublicBackgrounds(), 'public');
+      appendBackgrounds(await assetLib.getPublicBackgrounds(), 'public');
     }
 
     res.json(backgrounds);
   } catch(e) {
     next(e);
   }
-};
-
-//TODO: MOVE TO LIB
-export const isUserTemplate = (userId, templateId, cb) => {
-  UserTemplate.findOne({
-    where: {
-      userId,
-      templateId,
-    },
-    include: {
-      model: Template,
-      attributes: ['title'],
-    },
-  })
-  .then((data) => {
-    if (!data || !data.templates ||
-      !data.templates.length || !data.templates[0].title) {
-      return cb(true);
-    }
-    cb(null, data.templates[0].title);
-  })
-  .catch((err) => cb(err));
 };
 
 //TODO: IMPLEMENT TRY/CATCH NEXT(E) PATTERN
@@ -451,30 +360,6 @@ export const isFreeAccount = (req, res, next) => {
     next(e);
   }
 };
-
-//TODO: MOVE TO LIB
-export const getUserByAccountName = (accountName, cb) => {
-  User.findOne({ where: { accountName } })
-    .then((user) => {
-      if (user) {
-        user = user.dataValues;
-      }
-      cb(null, user);
-    })
-    .catch((error) => cb(error));
-};
-
-//TODO: MOVE TO LIB
-export const getUserByPollId = (pollId, cb) =>
-  Poll.findOne({
-    where: {
-      id: pollId,
-    },
-  })
-  .then((poll) => userInfoDeprecated(poll.userId, cb))
-  .catch((err) => {
-    cb(err);
-  });
 
 export const getUserSettings = async (req, res, next) => {
   try {

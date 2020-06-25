@@ -1,7 +1,7 @@
-import * as UserController from '../users';
 import * as UserHelper from '../../helpers/user';
 import getPoll from '../../controllers/poll/getPoll';
 import * as getFeedback from '../../controllers/feedback/get';
+import * as userLib from '../../lib/users';
 
 function getPageByAccountName(accountName, res) {
   getPoll.getActivePollByAccount(accountName, (err, poll) => {
@@ -9,7 +9,7 @@ function getPageByAccountName(accountName, res) {
       return res.status(404).end();
     }
 
-    UserController.getUserByAccountName(accountName, (error, user) => {
+    userLib.getUserByAccountName(accountName, (error, user) => {
       if (error) {
         return res.status(404).end();
       }
@@ -38,7 +38,7 @@ function getList(req, res, selected) {
   if (req.query.pollId && !isNaN(+req.query.pollId)) {
     stateExpression['pollId'] = +req.query.pollId;
   }
-  UserController.getUserByAccountName(req.params.accountName, (error, user) => {
+  userLib.getUserByAccountName(req.params.accountName, (error, user) => {
     if (error) {
       return res.status(404).end();
     }
