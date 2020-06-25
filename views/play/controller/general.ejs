@@ -192,6 +192,12 @@ function setupReactivity() {
 
 function detectMissedEvents() {
   const pollInfo = Poll.getPollInfo();
+  if (!pollInfo) {
+    return setTimeout(function() {
+      detectMissedEvents();
+    }, 500);
+  }
+  if (!pollInfo.WEBVotingEnabled) return;
   const userId = pollInfo.userId;
   userId && Poll.getActivePollByUserId(userId, function(err, activePoll) {
     ++activePollRequestCount;
