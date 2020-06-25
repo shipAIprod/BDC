@@ -1,19 +1,50 @@
 import express from 'express';
-import * as controller from './users.controller';
 import * as adminController from '../admin/deleteUser';
+import userApi from './users.controller';
+import permissionApi from '../permissions';
 
 const router = express.Router();
 
-router.get('/', controller.index);
-router.get('/isFreeAccount', controller.isFreeAccount);
-router.get('/settings', controller.getUserSettings);
-router.get('/transactions', controller.getUserTransactions);
-router.get('/me', controller.me);
-router.get('/tour', controller.getUserTour);
-router.put('/tour', controller.saveUserTour);
-router.get('/templates', controller.getUserTemplates);
-router.get('/backgrounds', controller.getUserWidgetBackgrounds);
-router.post('/', controller.create);
-router.delete('/scheduled/:userId', controller.isUserDeletionAuthTokenValid, adminController.deleteUserInfo);
+router.get('/',
+  userApi.index,
+  userApi.toJSON
+);
+router.post('/',
+  userApi.create
+);
+router.delete('/scheduled/:userId',
+  userApi.isUserDeletionAuthTokenValid,
+  adminController.deleteUserInfo
+);
+router.param('userId',
+  userApi.attachToRequest
+);
+router.use('/:userId*',
+  permissionApi.checkAccess({ resource: 'user', groups: ['admin', 'owner', 'self'] })
+);
+router.get('/:userId',
+  userApi.toJSON
+);
+router.get('/:userId/isFreeAccount',
+  userApi.isFreeAccount
+);
+router.get('/:userId/settings',
+  userApi.getUserSettings
+);
+router.get('/:userId/transactions',
+  userApi.getUserTransactions
+);
+router.get('/:userId/tour',
+  userApi.getUserTour
+);
+router.put('/:userId/tour',
+  userApi.saveUserTour
+);
+router.get('/:userId/templates',
+  userApi.getUserTemplates
+);
+router.get('/:userId/backgrounds',
+  userApi.getUserWidgetBackgrounds
+);
 
 module.exports = router;

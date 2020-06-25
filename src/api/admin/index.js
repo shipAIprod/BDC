@@ -1,5 +1,4 @@
 import express from 'express';
-
 import * as controller from './userAccount';
 import * as remove from './deleteUser';
 import accountService from '../migrate/account';
@@ -11,10 +10,13 @@ import pollListService from '../open/controller';
 import addKeyword from '../../controllers/poll/DDB/addPollKeyword';
 import removeKeyword from '../../controllers/poll/DDB/removePollKeyword';
 import getKeyLetter from '../../controllers/poll/DDB/getKeyLetter';
+import permissionApi from '../permissions';
 
 const router = express.Router();
 
-router.use(controller.isAdmin);
+router.use(
+  permissionApi.isAdmin
+);
 router.get('/search', controller.getSearchPage);
 router.get('/migration', controller.getMigrationPage);
 router.get('/user', controller.getUserByEmail);

@@ -68,6 +68,12 @@ const User = database.define('auth_user', {
   },
   revision: {
     type: Sequelize.INTEGER
+  },
+  ownerUserId: {
+    type: Sequelize.DataTypes.VIRTUAL,
+    get() {
+      return this.id;
+    }
   }
 }, {
   freezeTableName: true,
@@ -77,11 +83,22 @@ const User = database.define('auth_user', {
 
 User.prototype.verifyPassword = function(password) {
   return security.hashPassword(password, this.salt)
-    .then(passwordHash => (passwordHash === this.password));
+    .then((passwordHash) => (passwordHash === this.password));
 };
 
 User.prototype.toJSON = function() {
-  return _.omit(this.get(), ['password', 'salt']);
+  const copy = _.omit(this.get(), ['password', 'salt', 'plan', 'groups']);
+  copy.isAdmin = this.isAdmin();
+  copy.isFreeAccount = this.isFreeAccount();
+  return copy;
+};
+
+User.prototype.isAdmin = function() {
+  return this.groups && this.groups.some((group) => group.isAdmin);
+};
+
+User.prototype.isFreeAccount = function() {
+  return this.plan && this.plan.price === 0;
 };
 
 User.prototype.token = function() {

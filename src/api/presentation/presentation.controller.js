@@ -1,15 +1,15 @@
 import passport from 'passport';
-import Sequelize from 'sequelize';
-import active from '../poll/active';
 import getPoll from '../../controllers/poll/getPoll';
-import stopPoll from '../../controllers/poll/stop';
 import * as settings from '../../controllers/presentation/settings';
 import * as customPresentation from '../../controllers/presentation/custom';
 import * as UserController from '../users/users.controller';
-import PresentationPageLink from '../../models/poll_presentation_link';
 import { getLinkInfo, upsertPresentationPageLink } from '../../controllers/poll/presentation';
 import hashGen from 'hash.js';
 import model from '../../controllers/model/template';
+
+const { body: checkBody } = require('express-validator');
+const handleValidationErrors = require('../../lib/handleValidationErrors');
+const userLib = require('../../lib/users');
 
 export const getPresentationPage = (req, res) => {
   if (!req.query.id && !req.query.eId) {
@@ -246,16 +246,16 @@ export const getUserId = (req, res, next) => {
 };
 
 export const getUserData = (req, res) => {
-  if(req.userId) {
+  if (req.userId) {
     UserController.getBasicUserInfoByUserId(req.userId, (err, data) => {
-      if(err) {
+      if (err) {
         return res.status(404).end();
       }
       res.json(data);
     });
-  } else if(req.pollId) {
+  } else if (req.pollId) {
     UserController.getBasicUserInfoByPollId(req.pollId, (user) => {
-      if(!user) {
+      if (!user) {
         return res.status(404).end();
       }
       res.json(user);
@@ -265,24 +265,26 @@ export const getUserData = (req, res) => {
   }
 };
 
-export const assignUserLogo = (req, res) => {
-  if(!req.body.logo) {
-    return res.status(400).end();
-  }
-  UserController.setUserLogo(req.body.logo, req.user.id, (err) => {
-    if(err) {
-      return res.status(400).end();
+export const assignUserLogo = [
+  checkBody('logo').isString().not().isEmpty(),
+  handleValidationErrors,
+  async (req, res) => {
+    try {
+      await userLib.setUserLogo(req.body.logo, req.user.id);
+      res.sendStatus(200);
+    } catch (e) {
+      // TODO: replace with next(e) pattern
+      res.sendStatus(400);
     }
-    res.status(200).end();
-  });
-};
+  }
+];
 
 export const getNextPollId = (req, res) => {
-  if(!req.pollId) {
+  if (!req.pollId) {
     return res.status(400).end();
   }
   getPoll.getAdjacentPollByPollId(req.pollId, (err, nextPollId) => {
-    if(err || !nextPollId) {
+    if (err || !nextPollId) {
       return res.status(404).end();
     }
     res.json({
@@ -292,11 +294,11 @@ export const getNextPollId = (req, res) => {
 };
 
 export const getPreviousPollId = (req, res) => {
-  if(!req.pollId) {
+  if (!req.pollId) {
     return res.status(400).end();
   }
   getPoll.getAdjacentPollByPollId(req.pollId, (err, prevPollId) => {
-    if(err || !prevPollId) {
+    if (err || !prevPollId) {
       return res.status(404).end();
     }
     res.json({
@@ -316,7 +318,7 @@ export const savePresentationPageLink = (req, res) => {
 
   upsertPresentationPageLink(req.body, (err) => {
     let status = 200;
-    if(err) {
+    if (err) {
       status = 400;
     }
     res.status(status).end();
@@ -330,7 +332,7 @@ export const getPresentationPageLink = (req, res) => {
   getLinkInfo({
     pollId: req.query.id
   }, (err, data) => {
-    if(err) {
+    if (err) {
       return res.json({});
     }
     res.json(data);
@@ -346,7 +348,7 @@ export const getPresentationLoginPage = (req, res) => {
 
 export const getCustomPresentationPage = (req, res) => {
   customPresentation.getTemplateName(req.user.id, (err, templateName) => {
-    if(err || !templateName) {
+    if (err || !templateName) {
       return res.status(400).end();
     }
 
@@ -359,7 +361,7 @@ export const getCustomPresentationPage = (req, res) => {
 
 export const presentationLogin = (req, res, next) => {
   passport.authenticate('local', (err, user) => {
-    if(!err && user) {
+    if (!err && user) {
       req.user = user;
       next();
     } else {
@@ -370,7 +372,7 @@ export const presentationLogin = (req, res, next) => {
 
 export const getLatestUserPoll = (req, res, next) => {
   getPoll.getLatestPollByUserId(req.user.id, (err, pollData) => {
-    if(err || !pollData) {
+    if (err || !pollData) {
       return res.status(400).end();
     }
     req.poll = pollData;
@@ -392,7 +394,7 @@ export const checkAndSetPoll = async (req, res, next) => {
   }
 };
 
-export const setGetPresentationLink = (req, res, next) => {
+export const setGetPresentationLink = (req, res) => {
   upsertPresentationPageLink({
     id: req.poll.id,
     canStartStopPolls: true,
@@ -400,13 +402,13 @@ export const setGetPresentationLink = (req, res, next) => {
     expirationDays: 99999,
     link: hashGen.sha256().update(`${req.poll.id}${new Date().getTime()}`).digest('hex')
   }, (err) => {
-    if(err) {
+    if (err) {
       return res.status(400).end();
     }
     getLinkInfo({
       pollId: req.poll.id
-    }, (err, data) => {
-      if(err) {
+    }, (e, data) => {
+      if (e) {
         return res.json({});
       }
       res.json(data);
