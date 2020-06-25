@@ -199,9 +199,8 @@ function detectMissedEvents() {
   }
   const userId = pollInfo.userId;
   userId && Poll.getActivePollByUserId(userId, function(err, activePoll) {
-    if (!activePoll.WEB) return;
     ++activePollRequestCount;
-    if ((activePoll && !Poll.isActive()) || (!activePoll && Poll.isActive())) {
+    if ((activePoll && !Poll.isActive() && activePoll.WEB) || (!activePoll && Poll.isActive())) {
       routeToActivePoll();
     } else {
       if (activePollRequestCount >= 5) return;

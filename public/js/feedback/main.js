@@ -12,9 +12,8 @@
     }
     const userId = pollInfo.userId;
     userId && PollS.getActivePollByUserId(userId, function(err, activePoll) {
-      if (!activePoll.WEB) return;
       ++activePollRequestCount;
-      if ((activePoll && !PollS.active()) || (!activePoll && PollS.active())) {
+      if ((activePoll && !PollS.active() && activePoll.WEB) || (!activePoll && PollS.active())) {
         onPollNew();
       } else {
         if (activePollRequestCount >= 5) return;
