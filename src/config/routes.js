@@ -33,7 +33,7 @@ export default function(app) {
   app.set('view engine', 'ejs');
   app.use('/api/v1', router);
   app.get('/api/v2/registration/signup', template.renderSignUpTemplateV2);
-  app.get('/api/v3/registration/signup', template.renderSignUpTemplateV3);
+  // app.get('/api/v3/registration/signup', template.renderSignUpTemplateV3);
   app.use('/static', express.static('public'));
   app.use('/play', require('../api/play'));
   app.use('/on-air', require('../api/on-air'));

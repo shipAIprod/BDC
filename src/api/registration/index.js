@@ -18,6 +18,7 @@ router.post('/createUser', [
   resourceLimitController.insertInitialPlanResponseLimit,
   controller.insertUserSettings,
   controller.insertEndpointSettings,
+  controller.insertDefaultFeatures,
   controller.addDefaultView,
   login
 ]);

@@ -7,6 +7,7 @@ import EndpointSetting from '../models/endpoint_setting';
 import Plan from '../models/plan';
 import PlanTier from '../models/plan_tier';
 import UserSettings from '../models/user_settings';
+import FeaturesController from '../controllers/user/feature';
 
 import User from '../api/users/user.model';
 import {
@@ -32,8 +33,10 @@ function authenticate(email, password) {
   }).then((user) => {
     if (!user) throw new IncorrectUsernameError();
     return user.verifyPassword(password)
-    .then((valid) => {
+    .then(async (valid) => {
       if (!valid) throw new IncorrectPasswordError();
+      const features = await FeaturesController.getUserFeatures(user.id);
+      user.dataValues.features = features;
       return user;
     });
   });

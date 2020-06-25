@@ -25,7 +25,6 @@ const putResetCodeToBody = (req, res, next) => {
 const findResetCode = async (req, res, next) => {
   try {
     const { code = null } = req.body;
-
     const resetCode = await ForgotPasswordModel.findOne({ where: { resetCode: code } });
 
     if (!resetCode) {
@@ -39,7 +38,8 @@ const findResetCode = async (req, res, next) => {
     req.resetCode = resetCode;
     next();
   } catch (err) {
-    res.sendStatus(500);
+    err.status = 500;
+    next(err);
   }
 };
 
@@ -63,7 +63,6 @@ const verifyNewPassword = async (req, res, next) => {
     }
 
     const user = await User.findOne({ where: { id: req.userId } });
-
     const isSamePassword = await user.verifyPassword(password);
 
     if (isSamePassword) {
@@ -75,7 +74,8 @@ const verifyNewPassword = async (req, res, next) => {
 
     next();
   } catch (err) {
-    res.sendStatus(500);
+    err.status = 500;
+    next(err);
   }
 };
 
@@ -96,7 +96,8 @@ const invalidateResetLink = async (req, res) => {
 
     res.json({ success: 'password has been successfully updated' });
   } catch (err) {
-    res.sendStatus(500);
+    err.status = 500;
+    next(err);
   }
 };
 

@@ -66,3 +66,18 @@ export const deleteForPoll = (req, res) => {
     pollId: +pollId
   }, (err, info) => err ? res.status(500).end() : res.json(info).end());
 };
+
+export const deleteForUser = (req, res) => {
+  const {
+    user: {
+      id: userId
+    },
+    params: {
+      state
+    }
+  } = req;
+  deleteFeedback.forUser({
+    state,
+    userId
+  }, (err, info) => err ? res.status(500).end() : res.json(info).end());
+};

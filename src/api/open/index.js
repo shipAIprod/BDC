@@ -2,6 +2,7 @@ import express from 'express';
 import controller from './controller';
 import create from '../poll/create';
 import twitterController from '../twitter/controller';
+import * as userApi from '../users';
 
 const router = express.Router();
 
@@ -36,6 +37,12 @@ router.put('/feedback/star',
   controller.authoriseWithToken,
   controller.starFeedback,
   controller.responseHandlerForStarFeedback);
+
+router.param('userId', userApi.attachToRequest);
+
+router.get('/user/:userId/features',
+  userApi.getFeaturesByUserId
+);
 
 if(process.env.NODE_ENV !== 'prod') {
   router.post('/log', controller.log);

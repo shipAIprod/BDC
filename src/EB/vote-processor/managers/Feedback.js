@@ -9,6 +9,7 @@ const DDBBatchLimit = 25;
 const tableName = 'feedback';
 let feedback = [];
 let pollFeedback = {};
+const filter = new Filter();
 
 function batchPut() {
   if(!feedback.length) return;
@@ -60,13 +61,49 @@ function notifyClients() {
 }
 
 function broadcast(pollId) {
-  Clients.broadcast('poll', pollId, 'feedback', {
+  pollId !== -1 && Clients.broadcast('poll', pollId, 'feedback', {
     delta: true,
     set: pollFeedback[pollId]
   });
 }
 
-function processFeedback(feedbackInfo, callback) {
+const isAudienceQaProfanityEnabled = async (userId) => {
+  const userInfo = await docClient.get({
+    TableName: 'user-info',
+    Key: {
+      'userId': +userId
+    }
+  }).promise();
+  return (userInfo.Item || {}).profanityFilterEnabled;
+};
+
+const isPollProfanityEnabled = async (pollId) => {
+  const pollInfo = await docClient.get({
+    TableName: 'poll',
+    Key: {
+      'pollId': +pollId
+    }
+  }).promise();
+  console.log('pollInfo', pollInfo);
+  return (pollInfo.Item || {}).profanityFilterEnabled;
+};
+
+const isProfane = async (feedbackInfo) => {
+  let profanityEnabled = false;
+  try {
+    if (feedbackInfo.pollId && feedbackInfo.pollId !== -1) {
+      profanityEnabled = await isPollProfanityEnabled(feedbackInfo.pollId);
+    } else {
+      profanityEnabled = await isAudienceQaProfanityEnabled(feedbackInfo.userId);
+    }
+    return profanityEnabled && filter.isProfane(feedbackInfo.feedback);
+  } catch (error) {
+    console.log('isProfane function failed. Error:', error);
+    return false;
+  }
+};
+
+async function processFeedback(feedbackInfo, callback) {
   if (!feedbackInfo.accountId || isNaN(+feedbackInfo.accountId) ||
       !feedbackInfo.userId || isNaN(+feedbackInfo.userId) ||
       !feedbackInfo.pollId || isNaN(+feedbackInfo.pollId) ||
@@ -78,7 +115,6 @@ function processFeedback(feedbackInfo, callback) {
 
   const feedbackId = utils.uuidv4();
   const timeReceived = new Date().getTime();
-  const filter = new Filter();
 
   feedback.push({
     PutRequest: {
@@ -90,10 +126,13 @@ function processFeedback(feedbackInfo, callback) {
         pollId: +feedbackInfo.pollId,
         author: feedbackInfo.voterId,
         receivedTimeStamp: timeReceived,
-        // state: filter.isProfane(feedbackInfo.feedback) ? 'profane' : 'unread',
-        state: 'unread',
+        state: await isProfane(feedbackInfo) ? 'profane' : 'unread',
         source: feedbackInfo.source,
-        message: feedbackInfo.feedback
+        message: feedbackInfo.feedback,
+        authorName: feedbackInfo.authorName || '',
+        authorEmail: feedbackInfo.authorEmail || '',
+        type: feedbackInfo.feedbackType || '',
+        voteCount: feedbackInfo.voteCount || 0
       }
     }
   });
@@ -105,8 +144,7 @@ function processFeedback(feedbackInfo, callback) {
     feedbackId: feedbackId,
     pollId: +feedbackInfo.pollId,
     receivedTimeStamp: timeReceived,
-    // state: filter.isProfane(feedbackInfo.feedback) ? 'profane' : 'unread',
-    state: 'unread',
+    state: await isProfane(feedbackInfo) ? 'profane' : 'unread',
     source: feedbackInfo.source,
     message: feedbackInfo.feedback
   });

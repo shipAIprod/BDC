@@ -16,6 +16,12 @@ router.delete('/scheduled/:userId',
   userApi.isUserDeletionAuthTokenValid,
   adminController.deleteUserInfo
 );
+router.get('/features',
+  userApi.getUserFeatures
+);
+router.put('/feature/property',
+  userApi.setProperty
+);
 router.param('userId',
   userApi.attachToRequest
 );

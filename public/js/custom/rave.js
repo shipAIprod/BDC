@@ -14,6 +14,8 @@ const rave = (function() {
     $('.email-auth-error-message').text(message);
     $('.email-auth-error-message').fadeIn(500);
     hideLoader();
+    $('.form-group .email').show();
+    $('.auth-content .btn-enter').show();
   };
 
   const hideErrorMessage = function() {
@@ -104,7 +106,7 @@ const rave = (function() {
       hideLoader();
     }
 
-    $('.btn-enter').on('click', function(e) {
+    $('.auth-content .btn-enter').on('click', function(e) {
       e.preventDefault();
       const params = getLoginParams();
 
@@ -121,7 +123,7 @@ const rave = (function() {
       login(getLoginParams(emailQs));
     } else {
       $('.form-group .email').show();
-      $('.auth-foot .btn-enter').show();
+      $('.auth-content .btn-enter').show();
     }
   };
 

@@ -94,13 +94,13 @@ $(document).ready(function($) {
           case 'enableControls':
             $('#continue-video').show();
             $('#poll-results').show();
-          break;
+            break;
           case 'showIntro':
             showIntro();
-          break;
+            break;
           case 'checkInactivity':
             checkInactivity();
-          break;
+            break;
         }
       } catch (error) {
         console.log('error', error);

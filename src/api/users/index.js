@@ -2,7 +2,6 @@ import hash from 'hash.js';
 import { UniqueConstraintError } from 'sequelize/lib/errors';
 import connection from '../../modules/DDBConnection';
 import User from './user.model';
-import Poll from '../../models/poll';
 import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
 import UserSettings from '../../models/user_settings';
@@ -20,6 +19,7 @@ import { body as checkBody } from 'express-validator';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as stripePaymentProviderLib from '../../lib/providers/payment/stripe';
 import * as assetLib from '../../lib/assets';
+import FeaturesController from '../../controllers/user/feature';
 
 export const index = async (req, res, next) => {
   try {
@@ -448,6 +448,75 @@ export const isUserDeletionAuthTokenValid = (req, res, next) => {
   }
 
   res.status(401).end();
+};
+
+export const getUserFeatures = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          id: userId
+        }
+      }
+    } = req;
+    const features = await FeaturesController.getUserFeatures(userId);
+    res.json(features);
+  } catch (error) {
+    error.status = 400;
+    next(error);
+  }
+};
+
+export const getFeaturesByUserId = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          id: userId
+        }
+      }
+    } = req;
+    const features = await FeaturesController.getUserFeatures(userId);
+    res.json(features);
+  } catch (error) {
+    error.status = 400;
+    next(error);
+  }
+};
+
+export const setProperty = async (req, res, next) => {
+  try {
+    const allowedProperties = [
+      'audienceQa',
+      'feedbackUpvotingEnabled',
+      'feedbackModerationEnabled',
+      'profanityFilterEnabled',
+      'anonymityEnabled'
+    ];
+    const {
+      body: {
+        propertyName,
+        key,
+        value
+      },
+      user: {
+        id: userId
+      }
+    } = req;
+    if (allowedProperties.indexOf(propertyName) === -1) {
+      return res.sendStatus(403);
+    }
+    await FeaturesController.setProperty({
+      propertyName,
+      key,
+      value,
+      userId
+    });
+    res.send();
+  } catch (error) {
+    error.status = 400;
+    next(error);
+  }
 };
 
 export const attachToRequest = async (req, res, next, userId) => {

@@ -12,6 +12,8 @@ import PlanTier from '../../models/plan_tier';
 import UserSettings from '../../models/user_settings';
 import userPhoneNumber from '../../controllers/user/phoneNumber';
 import tokenStore from '../../controllers/auth/tokenStore';
+import FeaturesController from '../../controllers/user/feature';
+
 const { Op } = require('sequelize');
 
 const basePath = process.env.SERVER_ORIGIN;
@@ -61,7 +63,11 @@ export function login(req, res, next) {
           EndpointSetting, Group, UserSettings
         ]
       })
-        .then(populatedUser => returnResponse(null, populatedUser))
+        .then(async (populatedUser) => {
+          const features = await FeaturesController.getUserFeatures(populatedUser.id);
+          populatedUser.dataValues.features = features;
+          returnResponse(null, populatedUser);
+        })
         .catch(dbError => returnResponse(dbError, user));
     } else {
       returnResponse(err, user);
@@ -174,10 +180,9 @@ export const addSocialProfileToBody = async (req, res, next) => {
 };
 
 export const socialCallback = async (req, res) => {
-  const token = createJwtToken({ id: req.body.userId });
   const { planId, origin, windowId } = req.query;
   const response = {
-    token,
+    token: createJwtToken(req.user.token()),
     url: basePath,
   };
 

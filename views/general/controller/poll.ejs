@@ -5,6 +5,7 @@ var Poll = (function() {
       apiPath = '<%- basePath %>',
       voteLink = '<%- voteLink %>',
       feedbackLink = '<%- feedbackLink %>',
+      getActivePoll = '<%- getActivePoll %>',
       viewType = '<%- viewType %>',
       activePollLink = '<%- activePollLink %>',
       activePollCheckLink = '<%- activePollCheckLink %>',
@@ -13,6 +14,7 @@ var Poll = (function() {
       lastTemplateName = 'general',
       lastActivePollId = null,
       dynamicLink = '<%- dynamicLink %>',
+      activeLinkParams = '<%- activeLinkParams %>',
       pollEventsManager = typeof EventManager === 'undefined' ? null : new EventManager('poll'),
       totalVotes = 0,
       votePercByOptionId = {},
@@ -252,6 +254,20 @@ var Poll = (function() {
     });
   }
 
+  // @todo change to getActivePollByAccountName
+  function getActivePollByUserId(userId, cb) {
+    $.ajax({
+      url: getActivePoll + userId,
+      type: 'GET',
+      success: function(response) {
+        cb(null, response);
+      },
+      error: function(err) {
+        cb(error);
+      }
+    });
+  }
+
   // TODO: Deprecated
   function getActivePollData(cb) {
     cb = cb || function() {};
@@ -368,7 +384,7 @@ var Poll = (function() {
   }
 
   function getOptions() {
-    return pollInfo.poll_questions[0].poll_options;
+    return ((pollInfo || {}).poll_questions || [{}])[0].poll_options || [];
   }
 
   function getSMSNumber() {
@@ -515,6 +531,10 @@ var Poll = (function() {
     return dynamicLink;
   }
 
+  function getActiveLinkParams() {
+    return activeLinkParams;
+  }
+
   function getAccountLogoURI() {
     return pollInfo.userLogo || "";
   }
@@ -573,10 +593,12 @@ var Poll = (function() {
     getNextPollIdByOptionId: getNextPollIdByOptionId,
     correctAnswer: getCorrectAnswer,
     getActiveLink: getDynamicLink,
+    getActiveLinkParams: getActiveLinkParams,
     getNextLinkButtonText: getNextLinkButtonText,
     getAccountLogo: getAccountLogoURI,
     registerForUpdates: registerForEvents,
     getTotalVotes: getTotalVotes,
-    getPollInfo: getPollInfo
+    getPollInfo: getPollInfo,
+    getActivePollByUserId: getActivePollByUserId
   };
 })();

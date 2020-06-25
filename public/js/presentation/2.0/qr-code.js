@@ -23,6 +23,7 @@ var QRCode = (function($, UserStore) {
   }
 
   function showQR(isWebEnabled) {
+    if (!UserStore.eventCode()) return;
     if (isWebEnabled) {
       receiveQRCode(function (err, res) {
         if (!err && res && res.data) {
@@ -33,6 +34,6 @@ var QRCode = (function($, UserStore) {
   }
 
   return {
-    showQR
+    showQR: showQR
   };
 })(jQuery, UserStore);
