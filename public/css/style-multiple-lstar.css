@@ -489,7 +489,7 @@ button:focus {
 .embed .footer .logo {
     position: static;
 }
-.embed.show-results .main-content {
+.embed.show-results:not(.auth-step) .main-content {
     margin-left: -100%;
 }
 
@@ -1447,15 +1447,15 @@ button:focus {
     height: 100%;
 }
 
-.show-results .main-content {
+.show-results:not(.auth-step) .main-content {
     left: -100%;
 }
 
-.show-results .overlay-chart {
+.show-results:not(.auth-step) .overlay-chart {
     left: 0;
 }
 
-.show-results .bg {
+.show-results:not(.auth-step) .bg {
     left: -20%;
 }
 
