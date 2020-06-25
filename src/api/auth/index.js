@@ -4,7 +4,7 @@ import expressJwt from 'express-jwt';
 import config from '../../config/environment';
 import tokenStore from './tokenStore';
 import * as controller from './auth.controller';
-import * as userController from '../users/users.controller';
+import * as userController from '../users';
 import registrationController from '../registration/controller';
 import resourceLimitController from '../../controllers/responseLimit';
 import model from '../../controllers/model/template';

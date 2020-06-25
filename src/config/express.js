@@ -1,13 +1,12 @@
+import * as Sentry from '@sentry/node';
 import compression from 'compression';
 import bodyParser from 'body-parser';
 import expressJwt from 'express-jwt';
-
 import lusca from 'lusca';
 import cors from 'cors';
-
 import config from './environment';
-
-import * as UserController from '../../src/api/users/users.controller';
+import * as userLib from '../../src/lib/users';
+import BallotError from '../../src/lib/errors/BallotError';
 
 export default function(app) {
   const env = app.get('env');
@@ -87,10 +86,10 @@ export default function(app) {
       if (req.token && req.token.id) {
         req.token.revision = req.token.revision || null;
 
-        const user = await UserController.userInfo(req.token.id);
+        const user = await userLib.getOne(req.token.id);
 
         if (user.revision !== req.token.revision) {
-          return res.sendStatus(401);
+          throw new BallotError({ message: 'invalid revision', id: 'EXPRESS_INVALID_REVISION', statusCode: 401 });
         }
 
         req.user = user;

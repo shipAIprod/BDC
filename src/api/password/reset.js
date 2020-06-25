@@ -1,4 +1,4 @@
-import { updateUserPasswordById } from '../users/users.controller';
+import { updateUserPasswordById } from '../users';
 import ForgotPasswordModel from '../../models/password_reset';
 import User from '../../models/user';
 
@@ -8,7 +8,7 @@ const ERROR_CODES = {
   PREVIOUS_PASSWORD_NOT_ALLOWED: 'PREVIOUS_PASSWORD_NOT_ALLOWED'
 };
 
-const isValidResetCode = code => code.expireDate > new Date(Date.now()) && code.valid;
+const isValidResetCode = (code) => code.expireDate > new Date(Date.now()) && code.valid;
 
 const putResetCodeToBody = (req, res, next) => {
   const { code } = req.query;

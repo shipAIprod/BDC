@@ -13,7 +13,7 @@ import stopPoll from '../../controllers/poll/stop';
 import VotePercentages from '../../api/poll/votePercentages';
 import clients from '../event/clients';
 import hash from 'hash.js';
-import * as UserController from '../users/users.controller';
+import * as UserController from '../users';
 const { Op } = require('sequelize');
 
 /**

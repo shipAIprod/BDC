@@ -1,4 +1,4 @@
-import * as userController from '../../api/users/users.controller';
+import * as userController from '../../api/users';
 import getPoll from '../poll/getPoll';
 import OnAirSchedule from '../../models/on_air_schedule';
 import Template from '../../models/template';

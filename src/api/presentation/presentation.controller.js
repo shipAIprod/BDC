@@ -2,7 +2,7 @@ import passport from 'passport';
 import getPoll from '../../controllers/poll/getPoll';
 import * as settings from '../../controllers/presentation/settings';
 import * as customPresentation from '../../controllers/presentation/custom';
-import * as UserController from '../users/users.controller';
+import * as UserController from '../users';
 import { getLinkInfo, upsertPresentationPageLink } from '../../controllers/poll/presentation';
 import hashGen from 'hash.js';
 import model from '../../controllers/model/template';
@@ -231,7 +231,7 @@ export const getUserId = (req, res, next) => {
       }
       req.user = user;
       next();
-    }, true);
+    });
   } else if (req.pollId) {
     UserController.getUserByPollId(req.pollId, (err, user) => {
       if (err || !user) {

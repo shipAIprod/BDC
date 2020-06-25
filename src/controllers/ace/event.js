@@ -1,7 +1,7 @@
 import sequelize from '../../lib/database.js';
 import getPolls from '../../controllers/poll/getPoll';
 import clients from '../../api/event/clients';
-import * as UserController from '../../api/users/users.controller';
+import * as UserController from '../../api/users';
 import { reserveAccount, resetAccountVotes, activatePoll, stopPoll } from './actions';
 
 const resourceType = '/ACEPoll';

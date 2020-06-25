@@ -1,4 +1,4 @@
-import * as userController from '../../api/users/users.controller';
+import * as userController from '../../api/users';
 import * as controller from '../../controllers/on-air';
 import model from '../../controllers/model/template';
 

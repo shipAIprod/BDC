@@ -1,4 +1,4 @@
-import * as UserController from '../users/users.controller';
+import * as UserController from '../users';
 import * as UserHelper from '../../helpers/user';
 import getPoll from '../../controllers/poll/getPoll';
 import * as getFeedback from '../../controllers/feedback/get';

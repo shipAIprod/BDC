@@ -6,9 +6,7 @@ import template from '../api/registration/templateRenderer';
 export default function(app) {
   const router = express.Router();
 
-  router.use(['/user', '/users'], require('../api/users'));
-  router.use('/templates', require('../api/users'));
-  router.use('/backgrounds', require('../api/users'));
+  router.use(['/user', '/users'], require('../routes/users'));
   router.use('/auth', require('../api/auth'));
   router.use('/email', require('../api/email'));
   router.use('/password', require('../api/password'));
@@ -45,25 +43,5 @@ export default function(app) {
 
   app.route('/*').get((req, res) => {
     res.status(404).end();
-  });
-
-  /**
-   * Default error handler
-   *
-   * Requires the full set of arguments to distinct from a regular middleware
-   *
-   * @param  {Error|Object}   err  Error that is passed via next functions
-   * @param  {Request}        req  Request object 
-   * @param  {ServerResponse} res  Server response crafted in the endpoint
-   * @param  {Function}       next Continues the express middleware stack
-   */
-  app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
-    if (err.name === 'UnauthorizedError') {
-      res.status(401).end();
-    } else {
-      // eslint-disable-next-line no-console
-      process.env.NODE_ENV === 'local' ? console.error(err) : Sentry.captureException(err);
-      !res.headersSent && res.status(err.statusCode || 500).send({ id: err.id || 'error' });
-    }
   });
 }

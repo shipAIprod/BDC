@@ -1,6 +1,6 @@
 import connection from '../../modules/DDBConnection';
 import endpointSetting from '../../models/endpoint_setting';
-import * as UserController from '../../api/users/users.controller';
+import * as UserController from '../../api/users';
 import * as EmailController from '../../api/email/email.controller';
 import json2csv from 'json2csv';
 const json2csvParser = json2csv.Parser;
@@ -188,7 +188,7 @@ const getVotersInfo = (userId) => {
         console.log('Voter data email:', response);
       });
     });
-  }, true);
+  });
 };
 
 export default {

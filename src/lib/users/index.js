@@ -5,6 +5,7 @@ import PlanTier from '../../models/plan_tier';
 import UserSettings from '../../models/user_settings';
 import User from '../../api/users/user.model';
 import BallotError from '../../lib/errors/BallotError';
+import EndpointSetting from '../../models/endpoint_setting';
 
 export const getOne = async (userId) => {
   try {
@@ -15,7 +16,7 @@ export const getOne = async (userId) => {
       include: [{
         model: Plan,
         include: [PlanTier]
-      }, Group]
+      }, Group, EndpointSetting, UserSettings]
     });
   } catch(e) {
     throw new BallotError({ message: e, id: 'USER_GET_ONE', status: 500 });
@@ -36,14 +37,6 @@ export const setUserLogo = async (logo, userId) => {
   }
 };
 
-export const findAll = async () => {
-  try {
-    return await User.findAll();
-  } catch (e) {
-    throw new BallotError({ message: e, id: 'USER_FIND_ALL', status: 500 });
-  }
-};
-
 export const getByCustomerId = async (stripeCustomerId) => {
   try {
     return await User.findOne({
@@ -59,7 +52,7 @@ export const getByCustomerId = async (stripeCustomerId) => {
   }
 };
 
-export const getBasicUserInfoByPollId = async (pollId) => {
+export const getBasicInfoByPollId = async (pollId) => {
   try {
     return User.findOne({
       include: [{
@@ -75,7 +68,7 @@ export const getBasicUserInfoByPollId = async (pollId) => {
   }
 };
 
-export const getBasicUserInfoByUserId = async (userId) => {
+export const getBasicInfoByUserId = async (userId) => {
   try {
     return await User.findOne({
       where: {
@@ -89,7 +82,7 @@ export const getBasicUserInfoByUserId = async (userId) => {
 };
 
 //TODO: DEPRECATE NON-TYPED RETURN FUNCTION
-export const getUserTwilioData = async (userId) => {
+export const getTwilioData = async (userId) => {
   try {
     const user = await User.findOne({
       where: {
