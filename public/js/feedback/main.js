@@ -1,6 +1,29 @@
 (function($, getParameterByName, initPollId, accountName, viewType, uiSelectors, PollS, stayTunedV, PollUI, FeedbackUI) {
   'use strict';
   var initPollSetup = false;
+  var activePollRequestCount = 0;
+
+  function detectMissedEvents() {
+    const pollInfo = PollS.getPollInfo();
+    if (!pollInfo) {
+      return setTimeout(function() {
+        detectMissedEvents();
+      }, 500);
+    }
+    const userId = pollInfo.userId;
+    userId && PollS.getActivePollByUserId(userId, function(err, activePoll) {
+      if (!activePoll.WEB) return;
+      ++activePollRequestCount;
+      if ((activePoll && !PollS.active()) || (!activePoll && PollS.active())) {
+        onPollNew();
+      } else {
+        if (activePollRequestCount >= 5) return;
+        return setTimeout(function() {
+          detectMissedEvents();
+        }, 500);
+      }
+    });
+  }
 
   function initialize() {
     var filters = [initPollId];
@@ -24,6 +47,7 @@
     stayTunedV.init();
     PollUI.init();
     FeedbackUI.init();
+    detectMissedEvents();
   }
 
   function initAnimation() {
