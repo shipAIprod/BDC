@@ -6,10 +6,11 @@ import * as UserController from '../users/users.controller';
 import { getLinkInfo, upsertPresentationPageLink } from '../../controllers/poll/presentation';
 import hashGen from 'hash.js';
 import model from '../../controllers/model/template';
+import BallotError from '../../lib/errors/BallotError';
 
-const { body: checkBody } = require('express-validator');
-const handleValidationErrors = require('../../lib/handleValidationErrors');
-const userLib = require('../../lib/users');
+import { body as checkBody } from 'express-validator';
+import handleValidationErrors from '../../lib/handleValidationErrors';
+import userLib from '../../lib/users';
 
 export const getPresentationPage = (req, res) => {
   if (!req.query.id && !req.query.eId) {
@@ -245,23 +246,24 @@ export const getUserId = (req, res, next) => {
   }
 };
 
-export const getUserData = (req, res) => {
-  if (req.userId) {
-    UserController.getBasicUserInfoByUserId(req.userId, (err, data) => {
-      if (err) {
-        return res.status(404).end();
-      }
-      res.json(data);
-    });
-  } else if (req.pollId) {
-    UserController.getBasicUserInfoByPollId(req.pollId, (user) => {
-      if (!user) {
-        return res.status(404).end();
-      }
-      res.json(user);
-    }, true);
-  } else {
-    res.status(404).end();
+export const getUserData = async (req, res, next) => {
+  try {
+    const {
+      userId,
+      pollId
+    } = req;
+
+    if(!userId && !pollId) {
+      throw new BallotError({ id: 'PRESENTATION_GET_USER_DATA_INVALID', statusCode: 400 });
+    }
+
+    const user = userLib[(userId) ? 'getBasicUserInfoByUserId' : 'getBasicUserInfoByPollId'](userId ? userId : pollId);
+    if(!user) {
+      throw new BallotError({ id: 'PRESENTATION_GET_USER_DATA_NOT_FOUND', statusCode: 404 });
+    }
+    res.json(user);
+  } catch(e) {
+    next(e);
   }
 };
 

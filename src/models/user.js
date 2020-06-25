@@ -3,6 +3,7 @@ import Sequelize from 'sequelize';
 import database from '../lib/database.js';
 import * as security from '../lib/security';
 import Plan from './plan';
+import phoneNumber from '../controllers/user/phoneNumber';
 
 const User = database.define('auth_user', {
   id: {
@@ -73,6 +74,12 @@ const User = database.define('auth_user', {
     type: Sequelize.DataTypes.VIRTUAL,
     get() {
       return this.id;
+    }
+  },
+  formattedPhoneNumber: {
+    type: Sequelize.DataTypes.VIRTUAL,
+    get() {
+      return phoneNumber.format(this.phoneNumber, this.countryCode);
     }
   }
 }, {

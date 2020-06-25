@@ -54,7 +54,6 @@ const userInfoDeprecated = (userId, cb, slim = true) => {
     .then((user) => {
       if (user) {
         UserHelper.censorUserData(user.dataValues, true);
-        user.dataValues.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
         if (slim) {
           user = user.toJSON();
         }
@@ -82,7 +81,6 @@ const userInfo = async (userId, slim = true) => {
 
   if (user) {
     UserHelper.censorUserData(user.dataValues, true);
-    user.dataValues.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
 
     if (slim) {
       return user.toJSON();
@@ -166,7 +164,6 @@ const setEventCode = async (req, res, next) => {
     });
     next();
   } catch (e) {
-    console.log('Failed setEventCode', e);
     res.status(500).end();
   }
 };
@@ -485,7 +482,6 @@ const getUserByAccountName = (accountName, cb) => {
     .then((user) => {
       if (user) {
         user = user.dataValues;
-        user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
       }
       cb(null, user);
     })
@@ -502,55 +498,6 @@ const getUserByPollId = (pollId, cb) =>
   .catch((err) => {
     cb(err);
   });
-
-const getBasicUserInfoByPollId = (pollId, cb, getUserId = false) => {
-  const attributes = ['accountName', 'eventCode', 'phoneNumber', 'countryCode', 'logo'];
-  if (getUserId) {
-    attributes.push('userId');
-  }
-
-  Poll.findOne({
-    where: {
-      id: pollId,
-    },
-  })
-  .then((poll) =>
-    User.findOne({
-      where: {
-        userId: poll.userId,
-      },
-      attributes,
-    })
-    .then((user) => {
-      if (user) {
-        user = user.dataValues;
-        user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
-      }
-      cb(user);
-    })
-  )
-  .catch((err) => {
-    console.log('getBasicUserInfoByPollId: Failed', err);
-    cb(null);
-  });
-};
-
-const getBasicUserInfoByUserId = (userId, cb) => {
-  User.findOne({
-    where: {
-      userId,
-    },
-    attributes: ['accountName', 'eventCode', 'phoneNumber', 'countryCode', 'logo'],
-  })
-  .then((user) => {
-    if (user) {
-      user = user.dataValues;
-      user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
-    }
-    cb(null, user);
-  })
-  .catch((error) => cb(error));
-};
 
 const getUserSettings = async (req, res, next) => {
   try {
@@ -708,8 +655,6 @@ module.exports = {
   isFreeAccount,
   getUserByAccountName,
   getUserByPollId,
-  getBasicUserInfoByPollId,
-  getBasicUserInfoByUserId,
   getUserSettings,
   getUserTransactions,
   changeAccountEmail,

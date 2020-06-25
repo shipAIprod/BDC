@@ -1,12 +1,12 @@
 import Group from '../../models/group';
 import Plan from '../../models/plan';
+import Poll from '../../models/poll';
 import PlanTier from '../../models/plan_tier';
 import UserSettings from '../../models/user_settings';
 import User from '../../api/users/user.model';
 import BallotError from '../../lib/errors/BallotError';
-import groupLib from '../groups';
 
-const getOne = async (userId) => {
+export const getOne = async (userId) => {
   try {
     return await User.findOne({
       where: {
@@ -22,7 +22,7 @@ const getOne = async (userId) => {
   }
 };
 
-const setUserLogo = async (logo, userId) => {
+export const setUserLogo = async (logo, userId) => {
   try {
     return await User.update({
       logo,
@@ -36,7 +36,7 @@ const setUserLogo = async (logo, userId) => {
   }
 };
 
-const findAll = async () => {
+export const findAll = async () => {
   try {
     return await User.findAll();
   } catch (e) {
@@ -44,7 +44,7 @@ const findAll = async () => {
   }
 };
 
-const getByCustomerId = async (stripeCustomerId) => {
+export const getByCustomerId = async (stripeCustomerId) => {
   try {
     return await User.findOne({
       include: [{
@@ -59,9 +59,31 @@ const getByCustomerId = async (stripeCustomerId) => {
   }
 };
 
-module.exports = {
-  getOne,
-  setUserLogo,
-  findAll,
-  getByCustomerId
+export const getBasicUserInfoByPollId = async (pollId) => {
+  try {
+    return User.findOne({
+      include: [{
+        model: Poll,
+        where: {
+          id: pollId
+        },
+      }],
+      attributes: ['accountName', 'eventCode', 'phoneNumber', 'countryCode', 'logo', 'formattedPhoneNumber', 'userId'],
+    });
+  } catch(e) {
+    throw new BallotError({ message: e, id: 'USER_GET_BASIC_INFO_BY_POLL_ID_NOT_FOUND', statusCode: 500 });
+  }
+};
+
+export const getBasicUserInfoByUserId = async (userId) => {
+  try {
+    return await User.findOne({
+      where: {
+        userId,
+      },
+      attributes: ['accountName', 'eventCode', 'phoneNumber', 'countryCode', 'logo', 'formattedPhoneNumber'],
+    });
+  } catch(e) {
+    throw new BallotError({ message: e, id: 'USER_GET_BASIC_INFO_BY_USER_ID_NOT_FOUND', statusCode: 500 });
+  }
 };
