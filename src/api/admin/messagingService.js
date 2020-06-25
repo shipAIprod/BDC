@@ -1,8 +1,7 @@
 import userSettings from '../../controllers/user/settings';
 import UserSettings from '../../models/user_settings';
 import controller from '../../controllers/twilio/messagingService';
-import * as userController from '../users/users.controller';
-import userLib from '../../lib/users';
+import * as userLib from '../../lib/users';
 
 export const addPhoneNumbers = async (req, res) => {
   try {

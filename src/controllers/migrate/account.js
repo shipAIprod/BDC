@@ -1,7 +1,6 @@
 import GroupController from '../group';
 import getUser from "../user/get";
-
-const userGroupLib = require('../../lib/userGroups');
+import * as userGroupLib from '../../lib/userGroups';
 
 const addUserToGroup = async (body) => {
   const { groupName } = body;

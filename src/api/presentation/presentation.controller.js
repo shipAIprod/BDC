@@ -7,10 +7,9 @@ import { getLinkInfo, upsertPresentationPageLink } from '../../controllers/poll/
 import hashGen from 'hash.js';
 import model from '../../controllers/model/template';
 import BallotError from '../../lib/errors/BallotError';
-
 import { body as checkBody } from 'express-validator';
 import handleValidationErrors from '../../lib/handleValidationErrors';
-import userLib from '../../lib/users';
+import * as userLib from '../../lib/users';
 
 export const getPresentationPage = (req, res) => {
   if (!req.query.id && !req.query.eId) {

@@ -4,9 +4,7 @@ import Customer from './customer';
 import Plan from './plan';
 import Registration from '../registration/controller';
 import PlanController from '../../controllers/plan';
-import * as UserController from '../../api/users/users.controller';
-
-const userLib = require('../../lib/users');
+import * as userLib from '../../lib/users';
 
 const stripe = Stripe(process.env.stripeSecretKey);
 const stripeWebhookSecret = process.env.stripeWebhookSecret;

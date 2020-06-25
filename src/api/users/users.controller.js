@@ -23,7 +23,7 @@ import * as userLib from '../../lib/users';
 import * as userTourLib from '../../lib/userTours';
 import { body as checkBody } from 'express-validator';
 import handleValidationErrors from '../../lib/handleValidationErrors';
-import stripePaymentProviderLib from '../../lib/providers/payment/stripe';
+import * as stripePaymentProviderLib from '../../lib/providers/payment/stripe';
 
 export const index = async (req, res, next) => {
   try {
