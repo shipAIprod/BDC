@@ -55,6 +55,7 @@ const rave = (function() {
       });
   
       $('body').on('authComplete', function(e) {
+        $('.auth').removeClass('visible');
         hideLoader();
       });
     };
