@@ -197,9 +197,9 @@ function detectMissedEvents() {
       detectMissedEvents();
     }, 500);
   }
-  if (!pollInfo.WEBVotingEnabled) return;
   const userId = pollInfo.userId;
   userId && Poll.getActivePollByUserId(userId, function(err, activePoll) {
+    if (!activePoll.WEB) return;
     ++activePollRequestCount;
     if ((activePoll && !Poll.isActive()) || (!activePoll && Poll.isActive())) {
       routeToActivePoll();

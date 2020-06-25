@@ -10,9 +10,9 @@
         detectMissedEvents();
       }, 500);
     }
-    if (!pollInfo.WEBVotingEnabled) return;
     const userId = pollInfo.userId;
     userId && PollS.getActivePollByUserId(userId, function(err, activePoll) {
+      if (!activePoll.WEB) return;
       ++activePollRequestCount;
       if ((activePoll && !PollS.active()) || (!activePoll && PollS.active())) {
         onPollNew();
