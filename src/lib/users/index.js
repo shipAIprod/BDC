@@ -7,6 +7,8 @@ import User from '../../api/users/user.model';
 import BallotError from '../../lib/errors/BallotError';
 import EndpointSetting from '../../models/endpoint_setting';
 import * as UserHelper from '../../helpers/user';
+import * as groupLib from '../../lib/groups';
+import * as planLib from '../../lib/plans';
 
 export const getOne = async (userId) => {
   try {
@@ -147,3 +149,18 @@ export const getUserByPollId = (pollId, cb) =>
   .catch((err) => {
     cb(err);
   });
+
+export const toJSON = (user) => {
+  const copy = {
+    ...user,
+    isFreePlan: user.plan && planLib.isFree(user.plan.price),
+    isAdmin: user.groups && user.groups.some(({ name }) => groupLib.isAdmin(name))
+  };
+  delete copy.password;
+  delete copy.salt;
+  delete copy.plan;
+  delete copy.groups;
+  delete copy.endpoint_settings;
+  delete copy.user_setting;
+  return copy;
+};

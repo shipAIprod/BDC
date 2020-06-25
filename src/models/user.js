@@ -4,6 +4,7 @@ import database from '../lib/database.js';
 import * as security from '../lib/security';
 import Plan from './plan';
 import phoneNumber from '../controllers/user/phoneNumber';
+import * as userLib from '../lib/users';
 
 const User = database.define('auth_user', {
   id: {
@@ -94,10 +95,10 @@ User.prototype.verifyPassword = function(password) {
 };
 
 User.prototype.toJSON = function() {
-  const copy = _.omit(this.get(), ['password', 'salt', 'plan', 'groups']);
-  copy.isAdmin = this.isAdmin();
-  copy.isFreeAccount = this.isFreeAccount();
-  return copy;
+  // const copy = _.omit(this.get(), ['password', 'salt', 'plan', 'groups']);
+  // copy.isAdmin = this.isAdmin();
+  // copy.isFreeAccount = this.isFreeAccount();
+  return userLib.toJSON(this.get());
 };
 
 User.prototype.isAdmin = function() {
@@ -105,7 +106,7 @@ User.prototype.isAdmin = function() {
 };
 
 User.prototype.isFreeAccount = function() {
-  return this.plan && this.plan.price === 0;
+  return this.plan.isFree;
 };
 
 User.prototype.token = function() {

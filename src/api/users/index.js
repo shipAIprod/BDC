@@ -546,10 +546,10 @@ export const toJSON = (req, res) => {
   } = req;
 
   if (user) {
-    return res.json(user);
+    return res.json(userLib.toJSON(user.get()));
   }
   if (users) {
-    return res.json(users);
+    return res.json(users.map((user) => userLib.toJSON(user.get())));
   }
 
   res.sendStatus(404);

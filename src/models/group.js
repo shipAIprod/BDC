@@ -3,6 +3,7 @@ import Sequelize from 'sequelize';
 import Asset from './asset';
 import GroupAsset from './group_asset';
 import database from '../lib/database';
+import * as groupLib from '../lib/groups';
 
 const Group = database.define('group', {
   groupId: {
@@ -22,7 +23,7 @@ Asset.belongsToMany(Group, {
 });
 
 Group.prototype.isAdmin = function() {
-  return this.name === 'Admin';
+  return groupLib.isAdmin(this.name);
 };
 
 export default Group;

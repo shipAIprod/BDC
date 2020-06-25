@@ -1,5 +1,6 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database';
+import * as planLib from '../lib/plans';
 
 const Plan = database.define('plan', {
   externalId: {
@@ -30,5 +31,9 @@ const Plan = database.define('plan', {
     type: Sequelize.INTEGER,
   },
 });
+
+Plan.prototype.isFree = function() {
+  return planLib.isFree(this.price);
+};
 
 export default Plan;
