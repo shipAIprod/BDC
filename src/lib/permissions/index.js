@@ -1,12 +1,9 @@
-import groupLib from '../groups';
-import userLib from '../users';
-
 const accessGroups = {
   owner: ({ user, resource }) => user.id === (resource.ownerUserId || resource.userId),
   admin: ({ user }) => user.isAdmin
 };
 
-const checkAccess = ({
+export const checkAccess = ({
   user,
   resource,
   groups
@@ -17,7 +14,3 @@ const checkAccess = ({
     }
     return false;
   });
-
-module.exports = {
-  checkAccess
-};

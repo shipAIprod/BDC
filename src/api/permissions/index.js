@@ -1,7 +1,7 @@
 import BallotError from '../../lib/errors/BallotError';
-import permissionsLib from '../../lib/permissions';
+import * as permissionsLib from '../../lib/permissions';
 
-const isAdmin = (req, res, next) => {
+export const isAdmin = (req, res, next) => {
   try {
     const { user } = req;
 
@@ -15,7 +15,7 @@ const isAdmin = (req, res, next) => {
   }
 };
 
-const checkAccess = ({ resource, groups }) => (req, res, next) => {
+export const checkAccess = ({ resource, groups }) => (req, res, next) => {
   try {
     const testResource = req.data[resource];
 
@@ -33,9 +33,4 @@ const checkAccess = ({ resource, groups }) => (req, res, next) => {
   } catch (e) {
     next(new BallotError({ message: e, id: 'ACCESS_DENIED', statusCode: 401 }));
   }
-};
-
-module.exports = {
-  isAdmin,
-  checkAccess
 };

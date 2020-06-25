@@ -1,7 +1,7 @@
 import express from 'express';
 import * as adminController from '../admin/deleteUser';
-import userApi from './users.controller';
-import permissionApi from '../permissions';
+import * as userApi from './users.controller';
+import * as permissionApi from '../permissions';
 
 const router = express.Router();
 

@@ -87,3 +87,19 @@ export const getBasicUserInfoByUserId = async (userId) => {
     throw new BallotError({ message: e, id: 'USER_GET_BASIC_INFO_BY_USER_ID_NOT_FOUND', statusCode: 500 });
   }
 };
+
+//TODO: DEPRECATE NON-TYPED RETURN FUNCTION
+export const getUserTwilioData = async (userId) => {
+  try {
+    const user = await User.findOne({
+      where: {
+        userId
+      },
+      include: [UserSettings]
+    });
+    const { email, phoneNumber, countryCode, user_setting: { phoneSID, messagingSid } } = user;
+    return { email, phoneNumber, countryCode, phoneSID, messagingSid };
+  } catch(e) {
+    throw new BallotError({ message: e, id: 'USER_GET_USER_TWILIO_DATA', statusCode: 500 });
+  }
+};

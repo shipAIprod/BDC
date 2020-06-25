@@ -13,30 +13,29 @@ import Plan from '../../models/plan';
 import PlanTier from '../../models/plan_tier';
 import * as UserHelper from '../../helpers/user';
 import Customer from '../../controllers/payment/customer';
-import userPhoneNumber from '../../controllers/user/phoneNumber';
 import Tour from '../../controllers/model/tour';
 import userEventCode from '../../controllers/user/eventCode';
 import { BadRequestError, HttpError } from '../../lib/errors/http';
 import { isStongPassword, INVALID_PASSWORD_ERROR_MESSAGE } from '../../helpers/password.helper';
 import { Op } from 'sequelize';
 import BallotError from '../../lib/errors/BallotError';
-import userLib from '../../lib/users';
-import userTourLib from '../../lib/userTours';
+import * as userLib from '../../lib/users';
+import * as userTourLib from '../../lib/userTours';
 import { body as checkBody } from 'express-validator';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import stripePaymentProviderLib from '../../lib/providers/payment/stripe';
 
-const index = async (req, res, next) => {
+export const index = async (req, res, next) => {
   try {
     req.data.users = await userLib.findAll();
     next();
-  } catch (e) {
+  } catch(e) {
     next(e);
   }
 };
 
 // TODO: delete this method and use userInfo (promise supported) instead
-const userInfoDeprecated = (userId, cb, slim = true) => {
+export const userInfoDeprecated = (userId, cb, slim = true) => {
   User.findOne({
     where: {
       id: userId,
@@ -63,7 +62,7 @@ const userInfoDeprecated = (userId, cb, slim = true) => {
     .catch((err) => cb(err));
 };
 
-const userInfo = async (userId, slim = true) => {
+export const userInfo = async (userId, slim = true) => {
   const user = await User.findOne({
     where: {
       id: userId
@@ -97,7 +96,7 @@ const userInfo = async (userId, slim = true) => {
  * @param  {Object} res Result
  * @return {User}   User model
  */
-const create = async (req, res, next) => {
+export const create = async (req, res, next) => {
   try {
     const { password, email, name, socialId, provider } = req.body;
 
@@ -157,7 +156,7 @@ const create = async (req, res, next) => {
   }
 };
 
-const setEventCode = async (req, res, next) => {
+export const setEventCode = async (req, res, next) => {
   try {
     await userEventCode.assignNew({
       userId: req.body.userId
@@ -168,7 +167,7 @@ const setEventCode = async (req, res, next) => {
   }
 };
 
-const getUserTour = async (req, res, next) => {
+export const getUserTour = async (req, res, next) => {
   try {
     const {
       data: {
@@ -188,7 +187,7 @@ const getUserTour = async (req, res, next) => {
   }
 };
 
-const saveUserTour = [
+export const saveUserTour = [
   checkBody('tour').isString().not().isEmpty().isLength({ max: 300 }),
   handleValidationErrors,
   async (req, res, next) => {
@@ -229,7 +228,7 @@ const saveUserTour = [
   }
 ];
 
-const getUserTemplates = async (req, res, next) => {
+export const getUserTemplates = async (req, res, next) => {
   try {
     const {
       query: {
@@ -305,7 +304,7 @@ const getUserTemplates = async (req, res, next) => {
   }
 };
 
-const getGroupIds = (groups) => {
+export const getGroupIds = (groups) => {
   const groupIds = [];
   for (let i = 0; i < groups.length; ++i) {
     groupIds.push(groups[i].groupId);
@@ -313,7 +312,7 @@ const getGroupIds = (groups) => {
   return groupIds;
 };
 
-const getPublicBackgrounds = () =>
+export const getPublicBackgrounds = () =>
   Asset.findAll({
     where: {
       type: 'background',
@@ -322,7 +321,7 @@ const getPublicBackgrounds = () =>
     raw: true
   });
 
-const getUserBackgrounds = (userId) =>
+export const getUserBackgrounds = (userId) =>
   Asset.findAll({
     where: {
       type: 'background',
@@ -336,7 +335,7 @@ const getUserBackgrounds = (userId) =>
     raw: true
   });
 
-const getGroupBackgrounds = (groupIds) =>
+export const getGroupBackgrounds = (groupIds) =>
   Asset.findAll({
     where: {
       type: 'background',
@@ -352,7 +351,7 @@ const getGroupBackgrounds = (groupIds) =>
     raw: true
   });
 
-const getUserWidgetBackgrounds = async (req, res, next) => {
+export const getUserWidgetBackgrounds = async (req, res, next) => {
   try {
     const {
       data: {
@@ -394,7 +393,7 @@ const getUserWidgetBackgrounds = async (req, res, next) => {
   }
 };
 
-const isUserTemplate = (userId, templateId, cb) => {
+export const isUserTemplate = (userId, templateId, cb) => {
   UserTemplate.findOne({
     where: {
       userId,
@@ -415,7 +414,7 @@ const isUserTemplate = (userId, templateId, cb) => {
   .catch((err) => cb(err));
 };
 
-const findUserByEmail = (req, res, next) => {
+export const findUserByEmail = (req, res, next) => {
   if (!req.body.email) {
     res.status(404).json({ error: 'User not found', code: 'EMPTY_EMAIL' });
     return;
@@ -431,7 +430,7 @@ const findUserByEmail = (req, res, next) => {
     });
 };
 
-const updateUserPasswordById = async (req, res, next) => {
+export const updateUserPasswordById = async (req, res, next) => {
   try {
     const { password } = req.body;
 
@@ -462,7 +461,7 @@ const updateUserPasswordById = async (req, res, next) => {
   }
 };
 
-const isFreeAccount = (req, res, next) => {
+export const isFreeAccount = (req, res, next) => {
   try {
     const {
       data: {
@@ -477,7 +476,7 @@ const isFreeAccount = (req, res, next) => {
   }
 };
 
-const getUserByAccountName = (accountName, cb) => {
+export const getUserByAccountName = (accountName, cb) => {
   User.findOne({ where: { accountName } })
     .then((user) => {
       if (user) {
@@ -488,7 +487,7 @@ const getUserByAccountName = (accountName, cb) => {
     .catch((error) => cb(error));
 };
 
-const getUserByPollId = (pollId, cb) =>
+export const getUserByPollId = (pollId, cb) =>
   Poll.findOne({
     where: {
       id: pollId,
@@ -499,7 +498,7 @@ const getUserByPollId = (pollId, cb) =>
     cb(err);
   });
 
-const getUserSettings = async (req, res, next) => {
+export const getUserSettings = async (req, res, next) => {
   try {
     const {
       data: {
@@ -514,7 +513,7 @@ const getUserSettings = async (req, res, next) => {
   }
 };
 
-const getUserTransactions = async (req, res, next) => {
+export const getUserTransactions = async (req, res, next) => {
   try {
     const {
       data: {
@@ -540,7 +539,7 @@ const getUserTransactions = async (req, res, next) => {
   }
 };
 
-const changeAccountEmail = async (req, res) => {
+export const changeAccountEmail = async (req, res) => {
   const { id: userId } = req.user;
   const { email } = req.body;
 
@@ -579,7 +578,7 @@ const changeAccountEmail = async (req, res) => {
   res.json(updateUser);
 };
 
-const isUserDeletionAuthTokenValid = (req, res, next) => {
+export const isUserDeletionAuthTokenValid = (req, res, next) => {
   const token = hash.sha256().update(req.get('token')).digest('hex');
   if (token === process.env.CRON_AUTH_TOKEN_HASH) {
     return next();
@@ -588,23 +587,7 @@ const isUserDeletionAuthTokenValid = (req, res, next) => {
   res.status(401).end();
 };
 
-const getUserTwilioData = async (userId) => {
-  try {
-    const user = await User.findOne({
-      where: {
-        userId
-      },
-      include: [UserSettings]
-    });
-    const { email, phoneNumber, countryCode, user_setting: {phoneSID, messagingSid} } = user;
-    return { email, phoneNumber, countryCode, phoneSID, messagingSid };
-  } catch (error) {
-    console.log('Failed to get User data');
-    return {};
-  }
-};
-
-const attachToRequest = async (req, res, next, userId) => {
+export const attachToRequest = async (req, res, next, userId) => {
   try {
     const {
       user: {
@@ -622,13 +605,14 @@ const attachToRequest = async (req, res, next, userId) => {
   }
 };
 
-const toJSON = (req, res) => {
+export const toJSON = (req, res) => {
   const {
     data: {
       user,
       users
     }
   } = req;
+
   if (user) {
     return res.json(user);
   }
@@ -636,30 +620,5 @@ const toJSON = (req, res) => {
     return res.json(users);
   }
 
-  res.sendStatus(200);
-};
-
-module.exports = {
-  index,
-  userInfoDeprecated,
-  userInfo,
-  create,
-  setEventCode,
-  getUserTour,
-  saveUserTour,
-  getUserTemplates,
-  getUserWidgetBackgrounds,
-  isUserTemplate,
-  findUserByEmail,
-  updateUserPasswordById,
-  isFreeAccount,
-  getUserByAccountName,
-  getUserByPollId,
-  getUserSettings,
-  getUserTransactions,
-  changeAccountEmail,
-  isUserDeletionAuthTokenValid,
-  getUserTwilioData,
-  attachToRequest,
-  toJSON
+  res.sendStatus(404);
 };

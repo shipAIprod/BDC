@@ -10,7 +10,7 @@ import pollListService from '../open/controller';
 import addKeyword from '../../controllers/poll/DDB/addPollKeyword';
 import removeKeyword from '../../controllers/poll/DDB/removePollKeyword';
 import getKeyLetter from '../../controllers/poll/DDB/getKeyLetter';
-import permissionApi from '../permissions';
+import * as permissionApi from '../permissions';
 
 const router = express.Router();
 
