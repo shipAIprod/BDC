@@ -1892,6 +1892,22 @@ button:focus {
     font-weight: 400;
     margin-bottom: 2px;
 }
+.theme-lstar .overlay .head {
+    padding-bottom: 16px;
+}
+.theme-lstar .overlay .body {
+    position: static;
+    top: auto;
+    transform: none;
+    padding-top: 0;
+}
+.theme-lstar .overlay .question {
+    padding-top: 25px;
+    padding-bottom: 0;
+}
+.theme-lstar .overlay .question p {
+    font-size: 1.6rem;
+}
 
 /*
 .show-results .overlay-chart {
