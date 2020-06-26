@@ -21,6 +21,14 @@ import * as stripePaymentProviderLib from '../../lib/providers/payment/stripe';
 import * as assetLib from '../../lib/assets';
 import FeaturesController from '../../controllers/user/feature';
 
+const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
+  'audienceQa',
+  'feedbackUpvotingEnabled',
+  'feedbackModerationEnabled',
+  'profanityFilterEnabled',
+  'anonymityEnabled'
+]);
+
 export const index = async (req, res, next) => {
   try {
     req.data.users = await userLib.findAll();
@@ -482,40 +490,33 @@ export const getFeaturesByUserId = async (req, res, next) => {
   }
 };
 
-export const setProperty = async (req, res, next) => {
-  try {
-    const allowedProperties = [
-      'audienceQa',
-      'feedbackUpvotingEnabled',
-      'feedbackModerationEnabled',
-      'profanityFilterEnabled',
-      'anonymityEnabled'
-    ];
-    const {
-      body: {
+export const setProperty = [
+  checkBody('propertyName').isIn(SET_PROPERTY_ALLOWED_KEYS),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        body: {
+          propertyName,
+          key,
+          value
+        },
+        user: {
+          id: userId
+        }
+      } = req;
+      await FeaturesController.setProperty({
         propertyName,
         key,
-        value
-      },
-      user: {
-        id: userId
-      }
-    } = req;
-    if (allowedProperties.indexOf(propertyName) === -1) {
-      return res.sendStatus(403);
+        value,
+        userId
+      });
+      res.sendStatus(200);
+    } catch(e) {
+      next(e);
     }
-    await FeaturesController.setProperty({
-      propertyName,
-      key,
-      value,
-      userId
-    });
-    res.send();
-  } catch (error) {
-    error.status = 400;
-    next(error);
   }
-};
+];
 
 export const attachToRequest = async (req, res, next, userId) => {
   try {
