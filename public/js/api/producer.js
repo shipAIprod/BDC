@@ -2,10 +2,16 @@
 
 const producerApi = (function ($, req) {
 
+  const apiPrefix = function() {
+    const host = window.location.host;
+    return host.indexOf('localhost') !== -1 ?
+    '' : '/s';
+  };
+
   const getOnAirTemplates = function() {
     return new Promise(function(y, n) {
       req.get({
-        url: '/on-air/templates'
+        url: apiPrefix() + '/on-air/templates'
       }, function(err, data) {
         err ? n(err) : y(data);
       });
@@ -15,7 +21,7 @@ const producerApi = (function ($, req) {
   const getSettings = function(templateId) {
     return new Promise(function(y, n) {
       req.get({
-        url: '/on-air/template/' + templateId + '/settings'
+        url: apiPrefix() + '/on-air/template/' + templateId + '/settings'
       }, function(err, data) {
         err ? n(err) : y(data);
       });
@@ -25,7 +31,7 @@ const producerApi = (function ($, req) {
   const setSetting = function(templateId, setting) {
     return new Promise(function(y, n) {
       req.patch({
-        url: '/on-air/template/' + templateId + '/setting/' + setting.key,
+        url: apiPrefix() + '/on-air/template/' + templateId + '/setting/' + setting.key,
         data: {
           settingValue: setting.value
         }
