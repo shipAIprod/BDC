@@ -6,6 +6,12 @@ var templateVfx = (function($) {
   const $iframe = $('.prod-canvas');
   const $zoomText = $('.zoom-perc');
 
+  const apiPrefix = function() {
+    const host = window.location.host;
+    return host.indexOf('localhost') !== -1 ?
+    '' : '/s';
+  };
+
   const chroma = function(isOn) {
     $('body')[isOn ? 'addClass' : 'removeClass']('show-chroma');
     $('#sw-chroma').prop('checked', isOn);
@@ -35,7 +41,7 @@ var templateVfx = (function($) {
 
   const init = function(data) {
     $parent.addClass('loading');
-    $iframe.attr('src', '/on-air/dynamic' + '?aN=' + data.accountName + '&id=' + data.id);
+    $iframe.attr('src', apiPrefix() + '/on-air/dynamic' + '?aN=' + data.accountName + '&id=' + data.id);
   };
 
   return {
