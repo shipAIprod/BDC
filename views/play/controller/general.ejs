@@ -203,7 +203,7 @@ function detectMissedEvents() {
     if ((activePoll && !Poll.isActive() && activePoll.WEB) || (!activePoll && Poll.isActive())) {
       routeToActivePoll();
     } else {
-      if (activePollRequestCount >= 5) return;
+      if (activePollRequestCount >= 10) return;
       return setTimeout(function() {
         detectMissedEvents();
       }, 500);
