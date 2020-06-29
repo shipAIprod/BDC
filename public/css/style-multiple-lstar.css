@@ -1797,7 +1797,7 @@ button:focus {
     width: 30px;
     text-align: left;
 }
-.horizontal .largevalue .perc {
+.horizontal .highvalue .perc {
     position: static;
     right: auto;
     color: var(--text-color);
@@ -1870,7 +1870,7 @@ button:focus {
     text-align: left;
     color: var(--results-bar-color);
 }
-.theme-lstar .largevalue .perc {
+.theme-lstar .highvalue .perc {
     position: static;
     left: auto;
     width: auto;
