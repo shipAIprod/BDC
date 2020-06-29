@@ -3,7 +3,7 @@ import model from '../model/template';
 import customTemplates from '../../config/templates/custom';
 import User from '../../models/user';
 import getKeywordsInfo from '../poll/DDB/getKeywordsInfo';
-import * as UserController from '../../api/users/users.controller';
+import * as userLib from '../../lib/users';
 import FeaturesController from '../user/feature';
 
 /**
@@ -265,7 +265,7 @@ const loadAudienceTemplate = (req, res) => {
     activePollURL: ''
   });
 
-  UserController.getUserByAccountName(req.accountName, async (error, user) => {
+  userLib.getUserByAccountName(req.accountName, async (error, user) => {
     if (error || !user) {
       return res.status(404).end();
     }
