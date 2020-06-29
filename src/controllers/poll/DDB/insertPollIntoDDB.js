@@ -165,6 +165,8 @@ const insertPollIdsIntoDDB = async ({ poll, user }) =>
       userId: user.id,
       TW: !!poll.poll_setting.twitterEnabled,
       FB: !!poll.poll_setting.facebookEnabled,
+      WEB: !!poll.poll_setting.WEBVotingEnabled,
+      SMS: !!poll.poll_setting.smsEnabled
     },
     TableName: 'active-poll-ids'
   }).promise();

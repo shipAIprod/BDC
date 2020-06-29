@@ -74,12 +74,14 @@
 
             <!-- Answer explanation desktop -->
             <div class="vote-explanation">
+                <div class="show-correct">
+                    <button class="btn btn-sm btn-show-correct-answer btn-continue" id="show-correct-answer">Show correct answer</button>
+                </div>
                 <div class="vote-explanation-more">
                     This question has an explanation. <a href="#" class="btn-text btn-showexplanation">Read more</a>
                 </div>
                 <div class="vote-explanation-inner">
                     <p>
-
                         <a href="#" class="btn-text" target="_blank">Read More</a>
                     </p>
                 </div>
@@ -148,16 +150,16 @@
             </div>
         </a>
     </div>
-
+    
     <a href="#" class="btn-text read-more" target="_blank">Read More</a>
 </div>
 
 <%- include('play/common'); %>
 <script>
-  var urls = [];
+    var urls = [];
 </script>
-<script type="text/javascript" src="static/js/postMessage.js"></script>
-<script type="text/javascript" src="static/js/custom/ace.js"></script>
+<script type="text/javascript" src="static/js/postMessage.js<%- versionSuffix %>"></script>
+<script type="text/javascript" src="static/js/custom/ace.js<%- versionSuffix %>"></script>
 </body>
 
 </html>

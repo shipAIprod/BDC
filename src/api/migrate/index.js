@@ -8,6 +8,10 @@ import addWebPolls from '../../controllers/poll/DDB/addWebPolls';
 import analyticsOptionSourceNewStructure from '../../controllers/poll/DDB/analyticsOptionSourceNewStructure';
 import updateDDBPhoneNumbers from '../../controllers/user/DDB/updatePhoneNumbers';
 import fillUserFeature from '../../controllers/migrate/fillUserFeatures';
+import { getTheFirstAccount, sendReply } from '../../controllers/migrate/recoverBrokenAccounts';
+import * as userController from '../users/users.controller';
+import controller from '../registration/controller';
+import resourceLimitController from '../../controllers/responseLimit';
 
 const router = express.Router();
 
@@ -19,5 +23,17 @@ router.get('/addWebPolls', addWebPolls);
 router.get('/analyticsOptionSourceNewStructure', analyticsOptionSourceNewStructure);
 router.get('/updateDDBPhoneNumbers', updateDDBPhoneNumbers);
 router.get('/fillUserFeature', fillUserFeature);
+router.get('/fillMissingDataForOneAccount',
+  getTheFirstAccount,
+  userController.setEventCode,
+  controller.setDefaultTemplates,
+  controller.setInitialTours,
+  controller.giveInitialPlan,
+  resourceLimitController.insertInitialPlanResponseLimit,
+  controller.insertUserSettings,
+  controller.insertEndpointSettings,
+  controller.addDefaultView,
+  sendReply
+);
 
 module.exports = router;

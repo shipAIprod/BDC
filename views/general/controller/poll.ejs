@@ -5,6 +5,8 @@ var Poll = (function() {
       apiPath = '<%- basePath %>',
       voteLink = '<%- voteLink %>',
       feedbackLink = '<%- feedbackLink %>',
+      templateLinks = <%- templateLinks %>,
+      getActivePoll = templateLinks.getActivePoll,
       viewType = '<%- viewType %>',
       activePollLink = '<%- activePollLink %>',
       activePollCheckLink = '<%- activePollCheckLink %>',
@@ -249,6 +251,20 @@ var Poll = (function() {
       },
       complete: function() {
         haveCallback && cb();
+      }
+    });
+  }
+
+  // @todo change to getActivePollByAccountName
+  function getActivePollByUserId(userId, cb) {
+    $.ajax({
+      url: getActivePoll + userId,
+      type: 'GET',
+      success: function(response) {
+        cb(null, response);
+      },
+      error: function(err) {
+        cb(error);
       }
     });
   }
@@ -583,6 +599,7 @@ var Poll = (function() {
     getAccountLogo: getAccountLogoURI,
     registerForUpdates: registerForEvents,
     getTotalVotes: getTotalVotes,
-    getPollInfo: getPollInfo
+    getPollInfo: getPollInfo,
+    getActivePollByUserId: getActivePollByUserId
   };
 })();

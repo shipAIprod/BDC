@@ -17,6 +17,7 @@ var initAnim = false,
     templateReady = false,
     totalVotes = 0,
     currentVotes = {},
+    activePollRequestCount = 0,
     submitVotes = debounce(function(votes, cb) {
       var numVotes = votes.length;
       var cb = cb || function() {};
@@ -42,6 +43,7 @@ $(document).ready(function() {
   if (!Poll.hasActiveLink()) return;
   refreshView();
   setupReactivity();
+  detectMissedEvents();
 });
 
 //-- Show Form and Results --//
@@ -186,6 +188,27 @@ function setupReactivity() {
     reactivityReady = true;
     View.ready();
   }, true);
+}
+
+function detectMissedEvents() {
+  const pollInfo = Poll.getPollInfo();
+  if (!pollInfo) {
+    return setTimeout(function() {
+      detectMissedEvents();
+    }, 500);
+  }
+  const userId = pollInfo.userId;
+  userId && Poll.getActivePollByUserId(userId, function(err, activePoll) {
+    ++activePollRequestCount;
+    if ((activePoll && !Poll.isActive() && activePoll.WEB) || (!activePoll && Poll.isActive())) {
+      routeToActivePoll();
+    } else {
+      if (activePollRequestCount >= 10) return;
+      return setTimeout(function() {
+        detectMissedEvents();
+      }, 500);
+    }
+  });
 }
 
 function preview() {
