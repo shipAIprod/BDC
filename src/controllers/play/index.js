@@ -80,7 +80,6 @@ export function loadPlayView(req, res, next) {
     headerClass: h !== '1' ? 'no-header' : '',
     introClass: typeof intro !== 'undefined' ? 'withintro' : '',
     accountName: req.accountName,
-    getActivePoll: `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/active/`,
     dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}${introString}`,
     activeLinkParams: `${activeLinkParams}`,
     gamify: req.gamify
