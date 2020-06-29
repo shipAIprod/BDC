@@ -1,5 +1,4 @@
 /* eslint-disable global-require */
-import * as Sentry from '@sentry/node';
 import express from 'express';
 import template from '../api/registration/templateRenderer';
 

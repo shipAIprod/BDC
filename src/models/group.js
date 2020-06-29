@@ -3,7 +3,6 @@ import Sequelize from 'sequelize';
 import Asset from './asset';
 import GroupAsset from './group_asset';
 import database from '../lib/database';
-import * as groupLib from '../lib/groups';
 
 const Group = database.define('group', {
   groupId: {

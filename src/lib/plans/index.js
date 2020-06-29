@@ -1,3 +1,1 @@
-export const isFree = function(price) {
-  return price === 0;
-};
+export const isFree = (price) => price === 0;

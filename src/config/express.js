@@ -1,4 +1,3 @@
-import * as Sentry from '@sentry/node';
 import compression from 'compression';
 import bodyParser from 'body-parser';
 import expressJwt from 'express-jwt';

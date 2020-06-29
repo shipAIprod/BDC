@@ -1,8 +1,11 @@
 import hash from 'hash.js';
+import { body as checkBody } from 'express-validator';
+import { Op } from 'sequelize';
 import { UniqueConstraintError } from 'sequelize/lib/errors';
+
 import connection from '../../modules/DDBConnection';
 import User from './user.model';
-import UserTemplate from '../../models/user_template';
+import UserTemplate from '../../models/user_template';  
 import Template from '../../models/template';
 import UserSettings from '../../models/user_settings';
 import Asset from '../../models/asset';
@@ -11,11 +14,9 @@ import Tour from '../../controllers/model/tour';
 import userEventCode from '../../controllers/user/eventCode';
 import { BadRequestError, HttpError } from '../../lib/errors/http';
 import { isStongPassword, INVALID_PASSWORD_ERROR_MESSAGE } from '../../helpers/password.helper';
-import { Op } from 'sequelize';
 import BallotError from '../../lib/errors/BallotError';
 import * as userLib from '../../lib/users';
 import * as userTourLib from '../../lib/userTours';
-import { body as checkBody } from 'express-validator';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as stripePaymentProviderLib from '../../lib/providers/payment/stripe';
 import * as assetLib from '../../lib/assets';
@@ -113,7 +114,7 @@ export const setEventCode = async (req, res, next) => {
     });
     next();
   } catch (e) {
-    res.status(500).end();
+    next(e);
   }
 };
 
@@ -197,7 +198,6 @@ export const getUserTemplates = async (req, res, next) => {
       },
     });
 
-    const templateIds = [];
     const pollTypeToTemplateType = {
       poll: {
         type: 'play',
@@ -225,10 +225,7 @@ export const getUserTemplates = async (req, res, next) => {
         templateCriteria.class = pollTypeToTemplateType[type].class;
       }
     }
-    for (const template of templates) {
-      templateIds.push(template.templateId);
-    }
-    templateCriteria.templateId = { [Op.in]: templateIds };
+    templateCriteria.templateId = { [Op.in]: templates.map(({templateId}) => templateId) };
 
     const templatesData = await Template.findAll({
       where: templateCriteria,
