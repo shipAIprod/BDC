@@ -518,6 +518,20 @@ export const setProperty = [
   }
 ];
 
+export const getStayTunedBackgrounds = async (req, res, next) => {
+  try {
+    const {
+      user: {
+        id: userId
+      }
+    } = req;
+    res.json(await assetLib.getUserStayTunedBackgrounds(userId));
+  } catch (err) {
+    err.status = 500;
+    next(err);
+  }
+};
+
 export const attachToRequest = async (req, res, next, userId) => {
   try {
     const {

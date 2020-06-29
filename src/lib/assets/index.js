@@ -41,3 +41,17 @@ export const getGroupBackgrounds = (groupIds) =>
     }],
     raw: true
   });
+
+export const getUserStayTunedBackgrounds = (userId) =>
+  Asset.findAll({
+    where: { type: 'stay-tuned' },
+    include: [{
+      model: User,
+      where: { userId }
+    }],
+    raw: true
+  })
+    .then((list) => list.map((bg) => {
+      const { hidden, id, label, type, uri } = bg;
+      return { hidden, id, label, type, uri, owner: 'user' };
+    }));

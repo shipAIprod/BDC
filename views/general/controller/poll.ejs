@@ -5,7 +5,8 @@ var Poll = (function() {
       apiPath = '<%- basePath %>',
       voteLink = '<%- voteLink %>',
       feedbackLink = '<%- feedbackLink %>',
-      getActivePoll = '<%- getActivePoll %>',
+      templateLinks = <%- templateLinks %>,
+      getActivePoll = templateLinks.getActivePoll,
       viewType = '<%- viewType %>',
       activePollLink = '<%- activePollLink %>',
       activePollCheckLink = '<%- activePollCheckLink %>',
@@ -560,6 +561,13 @@ var Poll = (function() {
     return hasSettings() && pollInfo.poll_setting.WEBResultsEnabled;
   }
 
+  function getStayTunedTemplate() {
+    if (pollInfo.poll_setting && pollInfo.poll_setting.stayTunedTemplate === 'custom') {
+      return `${pollInfo.poll_setting.stayTunedTemplate}?background=${pollInfo.poll_setting.stayTunedBackground}`;
+    }
+    return pollInfo.poll_setting.stayTunedTemplate || 'rainbow';
+  }
+
   function getTotalVotes() {
     return totalVotes;
   }
@@ -597,6 +605,7 @@ var Poll = (function() {
     getNextLinkButtonText: getNextLinkButtonText,
     getAccountLogo: getAccountLogoURI,
     registerForUpdates: registerForEvents,
+    getStayTunedTemplate: getStayTunedTemplate,
     getTotalVotes: getTotalVotes,
     getPollInfo: getPollInfo,
     getActivePollByUserId: getActivePollByUserId

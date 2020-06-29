@@ -14,6 +14,7 @@ module.exports = {
     env: {
       NODE_ENV: "local",
       PORT: 9000,
+      FRONTEND_PORT: 8080,
       CDN_ORIGIN: '',
       SERVER_ORIGIN: '',
       CACHE_URL: 'localhost',

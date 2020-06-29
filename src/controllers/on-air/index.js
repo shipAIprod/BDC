@@ -5,11 +5,19 @@ import OnAirSchedule from '../../models/on_air_schedule';
 import Template from '../../models/template';
 import Asset from '../../models/asset';
 import UserTemplate from '../../models/user_template';
+import UserTemplateProperties from '../../models/user_template_properties';
 import moment from 'moment';
 import sequelize from 'sequelize';
 import database from '../../lib/database';
 import * as userTemplateLib from '../../lib/userTemplates';
+import BallotError from '../../lib/errors/BallotError';
 const { Op } = sequelize;
+const possibleUserTemplatePropertyKeys = [
+  'chroma',
+  'questionFontSize',
+  'optionFontSize',
+  'templateSize'
+];
 
 export function checkTemplateOwnership({userId, templateId}, cb) {
   userTemplateLib.isUserTemplate(userId, templateId, (err, title) => {
@@ -142,12 +150,65 @@ export function getSchedule(userId, templateId, cb) {
   });
 }
 
+export const isKnownUserTemplateProperty = (key) => possibleUserTemplatePropertyKeys.indexOf(key) !== -1;
+
+export const getUserTemplate = async ({ userId, userTemplateId }) => {
+  try {
+    const {
+      id,
+      templates: [
+        {
+          templateId,
+          name
+        }
+      ],
+      user_template_properties: properties
+    } = await UserTemplate.findOne({
+      where: {
+        userId,
+        id: userTemplateId
+      },
+      attributes: ['id'],
+      include: [
+        {
+          model: Template,
+          where: {
+            type: 'on-air'
+          },
+          attributes: ['templateId', 'title', 'name']
+        },
+        UserTemplateProperties
+      ]
+    });
+    return {
+      id,
+      templateId,
+      name,
+      properties
+    };
+  } catch(e) {
+    throw new BallotError({ message: e, id: 'GET_USER_TEMPLATE_PROPERTIES', statusCode: 400 });
+  }
+};
+
+export const updateUserTemplateProperty = async ({ userTemplateId, key, value }) => {
+  try {
+    return await UserTemplateProperties.upsert({
+      userTemplateId,
+      key,
+      value
+    });
+  } catch(e) {
+    throw new BallotError({ message: e, id: 'UPDATE_USER_TEMPLATE_PROPERTY', statusCode: 500 });
+  }
+};
+
 export function getTemplates(userId, cb) {
   UserTemplate.findAll({
     where: {
       userId
     },
-    attributes: [],
+    attributes: ['id'],
     order: [
       [sequelize.literal('templates.name'), 'ASC']
     ],
@@ -167,7 +228,12 @@ export function getTemplates(userId, cb) {
     if(!data || !data.length) {
       return cb(true);
     }
-    cb(null, data);
+    cb(null, data.map(({ id, templates: [{ templateId, asset, name }] }) => ({
+      id,
+      templateId,
+      image: `${process.env.NODE_ENV === 'local' ? `http://localhost:${process.env.FRONTEND_PORT}` : ''}${asset.uri}`,
+      name
+    })));
   })
   .catch((err) => {
     cb(err);

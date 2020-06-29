@@ -3,15 +3,9 @@ import * as controller from '../../controllers/play';
 import * as endpointSettings from '../../controllers/endpoint/settings';
 import model from '../../controllers/model/template';
 
-import ExtClientMesaging from 'socket.io-emitter';
-
 const router = express.Router();
 
-const clients = ExtClientMesaging({
-  host: process.env.CACHE_URL,
-  port: process.env.CACHE_PORT
-});
-
+router.get('/stay-tuned-template/:stayTunedTemplate', controller.renderStayTunedTemplate);
 router.get('/event/:eventCode', controller.routeByEventCode);
 router.get('/:firstParam/:secondParam?/:thirdParam?', controller.checkInputParams, endpointSettings.getByAccountName, controller.loadPlayView);
 router.get('/user/vote/link/:authMethod', controller.getUserVoteLink);

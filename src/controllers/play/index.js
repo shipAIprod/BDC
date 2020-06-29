@@ -80,7 +80,6 @@ export function loadPlayView(req, res, next) {
     headerClass: h !== '1' ? 'no-header' : '',
     introClass: typeof intro !== 'undefined' ? 'withintro' : '',
     accountName: req.accountName,
-    getActivePoll: `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/active/`,
     dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}${introString}`,
     activeLinkParams: `${activeLinkParams}`,
     gamify: req.gamify
@@ -382,3 +381,19 @@ function getTemplatePreviewView(req, res) {
 
   res.render(req.viewModel.templateName, req.viewModel);
 }
+
+export const renderStayTunedTemplate = (req, res) => {
+  const validStayTunedValues = ['plain', 'yellow', 'rainbow', 'custom'];
+
+  const { stayTunedTemplate } = req.params;
+  const { background } = req.query;
+
+  if (!validStayTunedValues.includes(stayTunedTemplate)) {
+    return res.sendStatus(400);
+  }
+
+  res.render(`stay-tuned/${stayTunedTemplate}`, {
+    basePath: process.env.API_ROOT,
+    backgroundUrl: background || null
+  });
+};

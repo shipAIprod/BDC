@@ -52,5 +52,8 @@ router.get('/:userId/templates',
 router.get('/:userId/backgrounds',
   userApi.getUserWidgetBackgrounds
 );
+router.get('/:userId/tuned-backgrounds',
+  userApi.getStayTunedBackgrounds
+);
 
 module.exports = router;

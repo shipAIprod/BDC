@@ -64,6 +64,11 @@ $('.voting-options').on('click', 'a:not(.btn-more)', function(e) {
   submitVotes([{
     optionId: optionId
   }], function(data) {
+    if (Poll.viewType === 'preview') {
+      var item = $('[data-option="' + optionId + '"] > .barbg > .bar');
+      item.attr('data-perc', 100);
+    }
+
     onVotesSubmissionComplete(data, optionId);
   });
   afterVoting(optionId);
@@ -203,7 +208,7 @@ function detectMissedEvents() {
     if ((activePoll && !Poll.isActive() && activePoll.WEB) || (!activePoll && Poll.isActive())) {
       routeToActivePoll();
     } else {
-      if (activePollRequestCount >= 5) return;
+      if (activePollRequestCount >= 10) return;
       return setTimeout(function() {
         detectMissedEvents();
       }, 500);

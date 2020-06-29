@@ -16,7 +16,7 @@
       if ((activePoll && !PollS.active() && activePoll.WEB) || (!activePoll && PollS.active())) {
         onPollNew();
       } else {
-        if (activePollRequestCount >= 5) return;
+        if (activePollRequestCount >= 10) return;
         return setTimeout(function() {
           detectMissedEvents();
         }, 500);
