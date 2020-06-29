@@ -64,6 +64,11 @@ $('.voting-options').on('click', 'a:not(.btn-more)', function(e) {
   submitVotes([{
     optionId: optionId
   }], function(data) {
+    if (Poll.viewType === 'preview') {
+      var item = $('[data-option="' + optionId + '"] > .barbg > .bar');
+      item.attr('data-perc', 100);
+    }
+
     onVotesSubmissionComplete(data, optionId);
   });
   afterVoting(optionId);

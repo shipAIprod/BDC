@@ -381,3 +381,19 @@ function getTemplatePreviewView(req, res) {
 
   res.render(req.viewModel.templateName, req.viewModel);
 }
+
+export const renderStayTunedTemplate = (req, res) => {
+  const validStayTunedValues = ['plain', 'yellow', 'rainbow', 'custom'];
+
+  const { stayTunedTemplate } = req.params;
+  const { background } = req.query;
+
+  if (!validStayTunedValues.includes(stayTunedTemplate)) {
+    return res.sendStatus(400);
+  }
+
+  res.render(`stay-tuned/${stayTunedTemplate}`, {
+    basePath: process.env.API_ROOT,
+    backgroundUrl: background || null
+  });
+};

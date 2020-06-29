@@ -23,6 +23,7 @@ const bucketAssoc = {
   optionImage: 'poll',
   tweetImage: 'poll',
   logo: 'poll',
+  'stay-tuned': 'template',
   background: 'template'
 };
 

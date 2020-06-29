@@ -13,6 +13,7 @@ router.get('/tour', controller.getUserTour);
 router.put('/tour', controller.saveUserTour);
 router.get('/templates', controller.getUserTemplates);
 router.get('/backgrounds', controller.getUserWidgetBackgrounds);
+router.get('/tuned-backgrounds', controller.getStayTunedBackgrounds);
 router.post('/', controller.create);
 router.delete('/scheduled/:userId', controller.isUserDeletionAuthTokenValid, adminController.deleteUserInfo);
 router.get('/features', controller.getFeaturesForCurrentUser);
