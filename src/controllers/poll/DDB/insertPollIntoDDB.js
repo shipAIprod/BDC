@@ -104,6 +104,8 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
       "templateType": poll.poll_setting.WEBTemplateType || 'list',
       "backgroundName": poll.poll_setting.WEBBackgroundURI || '/8bcf9a0ef6dfe79c43e8ea8347d4a5b357d87433503cf9.90515299.jpg',
       "onPollClosing": poll.poll_setting.WEBOnPollClosing || 'tuned',
+      "stayTunedTemplate": poll.poll_setting.stayTunedTemplate || 'rainbow',
+      stayTunedBackground: poll.poll_setting.stayTunedBackground || null,
       "preloaderEnabled": true,
       "votingEnabled": poll.poll_setting.WEBVotingWidget || true,
       "storyLinkURL": poll.poll_setting.WEBStoryLinkURL || false,

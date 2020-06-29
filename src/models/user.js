@@ -3,6 +3,8 @@ import Sequelize from 'sequelize';
 import database from '../lib/database.js';
 import * as security from '../lib/security';
 import Plan from './plan';
+import phoneNumber from '../controllers/user/phoneNumber';
+import * as userLib from '../lib/users';
 
 const User = database.define('auth_user', {
   id: {
@@ -68,6 +70,18 @@ const User = database.define('auth_user', {
   },
   revision: {
     type: Sequelize.INTEGER
+  },
+  ownerUserId: {
+    type: Sequelize.DataTypes.VIRTUAL,
+    get() {
+      return this.id;
+    }
+  },
+  formattedPhoneNumber: {
+    type: Sequelize.DataTypes.VIRTUAL,
+    get() {
+      return phoneNumber.format(this.phoneNumber, this.countryCode);
+    }
   }
 }, {
   freezeTableName: true,
@@ -77,11 +91,11 @@ const User = database.define('auth_user', {
 
 User.prototype.verifyPassword = function(password) {
   return security.hashPassword(password, this.salt)
-    .then(passwordHash => (passwordHash === this.password));
+    .then((passwordHash) => (passwordHash === this.password));
 };
 
 User.prototype.toJSON = function() {
-  return _.omit(this.get(), ['password', 'salt']);
+  return userLib.toJSON(this.get());
 };
 
 User.prototype.token = function() {

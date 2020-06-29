@@ -13,7 +13,7 @@ import stopPoll from '../../controllers/poll/stop';
 import VotePercentages from '../../api/poll/votePercentages';
 import clients from '../event/clients';
 import hash from 'hash.js';
-import * as UserController from '../users/users.controller';
+import * as userLib from '../../lib/users';
 import ActivationLock from '../../controllers/poll/activationLock';
 const { Op } = require('sequelize');
 
@@ -324,7 +324,7 @@ const checkSocketRoom = async (req, res, next) => {
     if (rooms.indexOf(roomName) === -1) {
       return next(new UnauthorizedError('Socket room is not found'));
     } else {
-      UserController.getUserByAccountName(roomName, (error, user) => {
+      userLib.getUserByAccountName(roomName, (error, user) => {
         if (error) {
           return next(new UnauthorizedError('User not found'));
         }

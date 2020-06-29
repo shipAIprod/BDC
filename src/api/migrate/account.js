@@ -1,5 +1,5 @@
 import controller from '../../api/registration/controller';
-import * as userController from '../../api/users/users.controller';
+import * as userController from '../../api/users';
 import resourceLimitController from '../../controllers/responseLimit';
 import accountController from '../../controllers/migrate/account';
 
@@ -13,7 +13,7 @@ const addUserToGroup = async (req, res, next) => {
   }
 };
 
-const getAll = async (req, res) => {
+const getAll = async (req, res, next) => {
   try {
     const users = await accountController.getAll(req.params);
     res.json(users);

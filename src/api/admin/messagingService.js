@@ -1,12 +1,12 @@
 import userSettings from '../../controllers/user/settings';
 import UserSettings from '../../models/user_settings';
 import controller from '../../controllers/twilio/messagingService';
-import * as userController from '../users/users.controller';
+import * as userLib from '../../lib/users';
 
 export const addPhoneNumbers = async (req, res) => {
   try {
     const { userId, phoneNumberCount } = req.body;
-    const { email, phoneNumber, countryCode, messagingSid } = await userController.getUserTwilioData(userId);
+    const { email, phoneNumber, countryCode, messagingSid } = await userLib.getTwilioData(userId);
     await controller.addPhoneNumbersToService({ phoneNumber, countryCode, phoneNumberCount, email, serviceSid: messagingSid });
     res.status(200).end();
   } catch (error) {
@@ -17,7 +17,7 @@ export const addPhoneNumbers = async (req, res) => {
 export const createMessagingServiceWithPhoneNumbers = async (req, res) => {
   try {
     const { userId, phoneNumberCount } = req.body;
-    const { email, phoneNumber, countryCode, phoneSID } = await userController.getUserTwilioData(userId);
+    const { email, phoneNumber, countryCode, phoneSID } = await userLib.getTwilioData(userId);
     if (!phoneSID) {
       return res.status(400).json({ error: 'Account does not have main phone number' }).end();
     }

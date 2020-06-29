@@ -324,6 +324,20 @@ const getUserBackgrounds = (userId) =>
     raw: true
   });
 
+const getUserStayTunedBackgrounds = (userId) =>
+  Asset.findAll({
+    where: { type: 'stay-tuned' },
+    include: [{
+      model: User,
+      where: { userId }
+    }],
+    raw: true
+  })
+    .then(list => list.map((bg) => {
+      const { hidden, id, label, type, uri } = bg;
+      return { hidden, id, label, type, uri, owner: 'user' };
+    }));
+
 const getGroupBackgrounds = (groupIds, cb) =>
   Asset.findAll({
     where: {
@@ -339,6 +353,16 @@ const getGroupBackgrounds = (groupIds, cb) =>
     }],
     raw: true
   });
+
+export const getStayTunedBackgrounds = async (req, res, next) => {
+  try {
+    const backgrounds = await getUserStayTunedBackgrounds(req.user.id);
+    res.send(backgrounds);
+  } catch (err) {
+    err.status = 500;
+    next(err);
+  }
+};
 
 export const getUserWidgetBackgrounds = async (req, res) => {
   const isExcludedBackground = (bg) => {

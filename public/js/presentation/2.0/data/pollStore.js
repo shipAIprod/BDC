@@ -752,6 +752,13 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     }
   }
 
+  function getStayTunedTemplate() {
+    if (pollInfo.poll_setting && pollInfo.poll_setting.stayTunedTemplate === 'custom') {
+      return `${pollInfo.poll_setting.stayTunedTemplate}?background=${pollInfo.poll_setting.stayTunedBackground}`;
+    }
+    return pollInfo.poll_setting.stayTunedTemplate || 'rainbow';
+  }
+
   return {
     init: initialize,
     register: register,
@@ -775,6 +782,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     type: getType,
     id: getPollId,
     mode: getMode,
+    getStayTunedTemplate: getStayTunedTemplate,
     getPollInfo: getPollInfo,
     getActivePollByUserId: getActivePollByUserId
   };
