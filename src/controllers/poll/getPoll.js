@@ -173,7 +173,7 @@ const getPollByPollIdAndUserId = (pollId, userId, successClb, errorClb) => {
       if (poll.poll_setting.WEBVotingEnabled) {
         return getWebTemplateClass(poll, (err, type) => {
           if (err) {
-            errorClb(err);
+            return errorClb(err);
           }
           poll.poll_setting.WEBTemplateType = type;
           successClb(poll);
