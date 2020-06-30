@@ -105,3 +105,5 @@ User.prototype.token = function() {
 export default User;
 
 User.belongsTo(Plan, {foreignKey: 'planId'});
+
+Plan.hasMany(User, {foreignKey: 'planId'});
