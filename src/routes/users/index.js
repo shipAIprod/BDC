@@ -2,6 +2,7 @@ import express from 'express';
 import * as adminController from '../../api/admin/deleteUser';
 import * as userApi from '../../api/users';
 import * as permissionApi from '../../api/permissions';
+import * as planApi from '../../api/plans';
 
 const router = express.Router();
 
@@ -54,6 +55,10 @@ router.get('/:userId/backgrounds',
 );
 router.get('/:userId/tuned-backgrounds',
   userApi.getStayTunedBackgrounds
+);
+router.get('/:userId/plan',
+  userApi.getPlan,
+  planApi.toJSON
 );
 
 module.exports = router;
