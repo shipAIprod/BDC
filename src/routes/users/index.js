@@ -27,7 +27,7 @@ router.param('userId',
   userApi.attachToRequest
 );
 router.use('/:userId*',
-  permissionApi.checkAccess({ resource: 'user', groups: ['admin', 'owner', 'self'] })
+  permissionApi.checkAccess({ resource: 'user', groups: ['admin', 'owner'] })
 );
 router.get('/:userId',
   userApi.toJSON
