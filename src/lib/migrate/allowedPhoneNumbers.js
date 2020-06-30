@@ -55,7 +55,7 @@ export const batchAdd = async () => {
 export const batchRemove = async () => {
   try {
     const items = [];
-    recordsToRemove.map(item =>
+    recordsToRemove.map((item) =>
       items.push({
         DeleteRequest: {
           Key: {
