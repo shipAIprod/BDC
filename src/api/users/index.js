@@ -32,6 +32,8 @@ const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'anonymityEnabled'
 ]);
 
+const hasSpecialCharacter = (str) => /[~`!#@$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/g.test(str);
+
 export const index = async (req, res, next) => {
   try {
     req.data.users = await userLib.findAll();
@@ -55,7 +57,7 @@ export const create = async (req, res, next) => {
 
     const registrationData = {};
     /* Check password */
-    if (!password || typeof password !== 'string' || !isStongPassword(password)) {
+    if (typeof password !== 'string' || password.length < 8 || !hasSpecialCharacter(password)) {
       return next(new BadRequestError(INVALID_PASSWORD_ERROR_MESSAGE));
     }
     registrationData.password = password;
@@ -90,6 +92,7 @@ export const create = async (req, res, next) => {
     req.body.userId = user.id;
     req.body.email = user.email;
 
+    req.user = user;
     next();
   } catch (err) {
     if (err instanceof UniqueConstraintError) {
