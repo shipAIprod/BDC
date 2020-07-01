@@ -267,20 +267,16 @@ $(document).ready(function(e) {
   }
 
   function refreshLayout() {
-    console.log('oldFeatures.audienceQa !== features.audienceQa', oldFeatures, features)
     if (oldFeatures.audienceQa !== features.audienceQa ||
       oldFeatures.feedbackUpvotingEnabled !== features.feedbackUpvotingEnabled) {
       if (features.audienceQa) {
-        console.log('hideStayTuned')
         hideStayTuned();
         startPolling();
       } else {
-        console.log('stop polling');
         stopPolling = true;
         showStayTuned();
       }
     }
-
   }
 
   function getFeatures() {
