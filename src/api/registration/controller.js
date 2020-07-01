@@ -363,6 +363,7 @@ const giveInitialAccountName = async (req, res, next) => {
         userId: req.body.userId
       }
     });
+    req.body.accountName = accountName;
     next();
   } catch(e) {
     console.log('Failed giveInitialAccountName', e);
