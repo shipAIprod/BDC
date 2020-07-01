@@ -3,6 +3,7 @@ import * as adminController from '../../api/admin/deleteUser';
 import * as userApi from '../../api/users';
 import * as permissionApi from '../../api/permissions';
 import * as planApi from '../../api/plans';
+import * as featureApi from '../../api/features';
 
 const router = express.Router();
 
@@ -16,12 +17,6 @@ router.post('/',
 router.delete('/scheduled/:userId',
   userApi.isUserDeletionAuthTokenValid,
   adminController.deleteUserInfo
-);
-router.get('/features',
-  userApi.getUserFeatures
-);
-router.put('/feature/property',
-  userApi.setProperty
 );
 router.param('userId',
   userApi.attachToRequest
@@ -59,6 +54,13 @@ router.get('/:userId/tuned-backgrounds',
 router.get('/:userId/plan',
   userApi.getPlan,
   planApi.toJSON
+);
+router.get('/:userId/features',
+  userApi.getFeatures,
+  featureApi.toJSON
+);
+router.put('/:userId/feature/property',
+  userApi.setProperty
 );
 
 module.exports = router;

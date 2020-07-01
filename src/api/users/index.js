@@ -21,6 +21,7 @@ import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as stripePaymentProviderLib from '../../lib/providers/payment/stripe';
 import * as assetLib from '../../lib/assets';
 import * as planLib from '../../lib/plans';   
+import * as featureLib from '../../lib/features';
 import FeaturesController from '../../controllers/user/feature';
 
 const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
@@ -35,7 +36,7 @@ export const index = async (req, res, next) => {
   try {
     req.data.users = await userLib.findAll();
     next();
-  } catch(e) {
+  } catch (e) {
     next(e);
   }
 };
@@ -174,7 +175,7 @@ export const saveUserTour = [
 
       await userTourLib.saveUserTour({ userId, tourData });
       res.sendStatus(200);
-    } catch(e) {
+    } catch (e) {
       next(e);
     }
   }
@@ -233,7 +234,11 @@ export const getUserTemplates = async (req, res, next) => {
     });
     
     if (!templatesData || !templatesData.length) {
-      throw new BallotError({ message: 'template data not found', id: 'USERS_GET_TEMPLATES_NOT_FOUND', statusCode: 404 });
+      throw new BallotError({ 
+        message: 'template data not found',
+        id: 'USERS_GET_TEMPLATES_NOT_FOUND', 
+        statusCode: 404 
+      });
     }
 
     let count = 0;
@@ -247,7 +252,7 @@ export const getUserTemplates = async (req, res, next) => {
     }
 
     res.json(templatesData);
-  } catch(e) {
+  } catch (e) {
     next(e);
   }
 };
@@ -297,7 +302,7 @@ export const getUserWidgetBackgrounds = async (req, res, next) => {
     }
 
     res.json(backgrounds);
-  } catch(e) {
+  } catch (e) {
     next(e);
   }
 };
@@ -360,7 +365,7 @@ export const isFreeAccount = (req, res, next) => {
       }
     } = req;
     res.json({ freeUser: userLib.isFreeAccount(user) });
-  } catch(e) {
+  } catch (e) {
     next(e);
   }
 };
@@ -375,7 +380,7 @@ export const getUserSettings = async (req, res, next) => {
       }
     } = req;
     res.json(await UserSettings.findOne({ where: { userId } }));
-  } catch(e) {
+  } catch (e) {
     next(e);
   }
 };
@@ -392,7 +397,11 @@ export const getUserTransactions = async (req, res, next) => {
     const customerId = await Customer.getExistingCustomerId(userId);
 
     if (!customerId) {
-      throw new BallotError({ message: 'customer id not found', id: 'USER_GET_TRANSACTIONS_CUSTOMER_ID', statusCode: 400 });
+      throw new BallotError({ 
+        message: 'customer id not found', 
+        id: 'USER_GET_TRANSACTIONS_CUSTOMER_ID', 
+        statusCode: 400 
+      });
     }
 
     const charges = await stripePaymentProviderLib.getChargesList({ customerId });
@@ -401,7 +410,7 @@ export const getUserTransactions = async (req, res, next) => {
     });
 
     res.json(charges);
-  } catch(e) {
+  } catch (e) {
     next(e);
   }
 };
@@ -471,7 +480,7 @@ export const getUserFeatures = async (req, res, next) => {
   }
 };
 
-export const getFeaturesByUserId = async (req, res, next) => {
+export const getFeatures = async (req, res, next) => {
   try {
     const {
       data: {
@@ -480,8 +489,8 @@ export const getFeaturesByUserId = async (req, res, next) => {
         }
       }
     } = req;
-    const features = await FeaturesController.getUserFeatures(userId);
-    res.json(features);
+    req.data.features = await featureLib.getFeaturesByUserId(userId);
+    next();
   } catch (error) {
     error.status = 400;
     next(error);
@@ -510,7 +519,7 @@ export const setProperty = [
         userId
       });
       res.sendStatus(200);
-    } catch(e) {
+    } catch (e) {
       next(e);
     }
   }
