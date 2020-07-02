@@ -21,7 +21,7 @@ export const getOne = async (userId) => {
         include: [PlanTier]
       }, Group, EndpointSetting, UserSettings]
     });
-  } catch(e) {
+  } catch (e) {
     throw new BallotError({ message: e, id: 'USER_GET_ONE', status: 500 });
   }
 };
@@ -66,7 +66,7 @@ export const getBasicInfoByPollId = async (pollId) => {
       }],
       attributes: ['accountName', 'eventCode', 'phoneNumber', 'countryCode', 'logo', 'formattedPhoneNumber', 'userId'],
     });
-  } catch(e) {
+  } catch (e) {
     throw new BallotError({ message: e, id: 'USER_GET_BASIC_INFO_BY_POLL_ID_NOT_FOUND', statusCode: 500 });
   }
 };
@@ -79,7 +79,7 @@ export const getBasicInfoByUserId = async (userId) => {
       },
       attributes: ['accountName', 'eventCode', 'phoneNumber', 'countryCode', 'logo', 'formattedPhoneNumber'],
     });
-  } catch(e) {
+  } catch (e) {
     throw new BallotError({ message: e, id: 'USER_GET_BASIC_INFO_BY_USER_ID_NOT_FOUND', statusCode: 500 });
   }
 };
@@ -95,7 +95,7 @@ export const getTwilioData = async (userId) => {
     });
     const { email, phoneNumber, countryCode, user_setting: { phoneSID, messagingSid } } = user;
     return { email, phoneNumber, countryCode, phoneSID, messagingSid };
-  } catch(e) {
+  } catch (e) {
     throw new BallotError({ message: e, id: 'USER_GET_USER_TWILIO_DATA', statusCode: 500 });
   }
 };

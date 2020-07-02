@@ -28,7 +28,7 @@ const { Op } = require('sequelize');
 
 export function index(req, res) {
   return User.findAll()
-    .then(users => res.status(200).json({ users }));
+    .then((users) => res.status(200).json({ users }));
 }
 
 export const me = async (req, res) => {
@@ -392,10 +392,10 @@ export const getUserWidgetBackgrounds = async (req, res) => {
     appendBackgrounds(await getUserBackgrounds(req.user.id), 'user');
     const groupBackgrounds = await getGroupBackgrounds(getGroupIds(req.user.groups));
     appendBackgrounds(groupBackgrounds, 'group');
-    if(!groupBackgrounds || !groupBackgrounds.length) {
+    if (!groupBackgrounds || !groupBackgrounds.length) {
       appendBackgrounds(await getPublicBackgrounds(), 'public');
     }
-  } catch(e) {
+  } catch (e) {
     console.log('Failed getUserBackgrounds', e);
   }
   res.json(backgrounds);
