@@ -13,7 +13,7 @@ import Customer from '../../controllers/payment/customer';
 import Tour from '../../controllers/model/tour';
 import userEventCode from '../../controllers/user/eventCode';
 import { BadRequestError, HttpError } from '../../lib/errors/http';
-import { isStongPassword, INVALID_PASSWORD_ERROR_MESSAGE } from '../../helpers/password.helper';
+import { INVALID_PASSWORD_ERROR_MESSAGE } from '../../helpers/password.helper';
 import BallotError from '../../lib/errors/BallotError';
 import * as userLib from '../../lib/users';
 import * as userTourLib from '../../lib/userTours';
@@ -336,7 +336,7 @@ export const updateUserPasswordById = async (req, res, next) => {
       return next(new BadRequestError({ error: 'missing data' }));
     }
 
-    if (!isStongPassword(password)) {
+    if (typeof password !== 'string' || password.length < 8 || !hasSpecialCharacter(password)) {
       return res.status(400).json({
         error: INVALID_PASSWORD_ERROR_MESSAGE,
         code: 'INVALID_PASSWORD'
@@ -355,7 +355,8 @@ export const updateUserPasswordById = async (req, res, next) => {
 
     next();
   } catch (err) {
-    res.sendStatus(500);
+    err.status = 500;
+    next(err);
   }
 };
 
