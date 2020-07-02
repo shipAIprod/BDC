@@ -165,6 +165,6 @@ export const toJSON = (user) => {
   delete copy.plan;
   delete copy.groups;
   delete copy.endpoint_settings;
-  delete copy.user_setting;
+  // delete copy.user_setting;
   return copy;
 };
