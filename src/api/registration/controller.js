@@ -268,7 +268,7 @@ const changePhoneNumber = [
   handleValidationErrors,
   async (req, res, next) => {
     try {
-      let {
+      const {
         body: {
           phoneNumber,
           countryCode,
