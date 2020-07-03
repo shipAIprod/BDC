@@ -7,18 +7,17 @@ const accountSid = process.env.TWILIO_ACCOUNT_SID;
 const authToken = process.env.TWILIO_AUTH_TOKEN;
 const client = new twilio(accountSid, authToken);
 
-const buyPhoneNumber = (phoneNumber, email, isTest = false) =>
-  new Promise((resolve, reject) => {
-    twilioController.buyPhoneNumber({
+const buyPhoneNumber = async (phoneNumber, email, isTest = false) => {
+  try {
+    return await twilioController.buyPhoneNumber({
       phoneNumber: phoneNumber,
       email: email,
       isTest
-    }, (phoneSID) => {
-      resolve(phoneSID);
-    }, (error) => {
-      reject(`Could not buy a random phone number ${error}`);
     });
-  });
+  } catch (e) {
+    throw new Error(`Could not buy a random phone number ${e}`);
+  }
+};
 
 const createMessagingService = (email) =>
   client.messaging.services.create({

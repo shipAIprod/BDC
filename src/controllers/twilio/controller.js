@@ -1,7 +1,11 @@
+import twilio from 'twilio';
+import * as Sentry from '@sentry/node';
+
+import BallotError from '../../lib/errors/BallotError';
+
 const accountSid = process.env.TWILIO_ACCOUNT_SID;
 const authToken = process.env.TWILIO_AUTH_TOKEN;
 const addressSid = process.env.TWILIO_ADDRESS_SID;
-import twilio from 'twilio';
 
 const client = new twilio(accountSid, authToken);
 const supportedCountries = {
@@ -19,7 +23,7 @@ const supportedCountries = {
 const getPhoneNumbersByAreaCode = (areaCode, countryCode, limit, clb) => {
   const list = [];
   countryCode = countryCode.toUpperCase();
-  if(!supportedCountries[countryCode]) {
+  if (!supportedCountries[countryCode]) {
     return clb(list);
   }
   const options = {
@@ -29,7 +33,7 @@ const getPhoneNumbersByAreaCode = (areaCode, countryCode, limit, clb) => {
   if (limit) {
     options.limit = limit;
   }
-  if(['US', 'CA'].indexOf(countryCode) !== -1) {
+  if (['US', 'CA'].indexOf(countryCode) !== -1) {
     options.areaCode = areaCode;
   } else {
     options.contains = areaCode;
@@ -47,25 +51,36 @@ const getPhoneNumbersByAreaCode = (areaCode, countryCode, limit, clb) => {
   });
 };
 
-const buyPhoneNumber = ({phoneNumber, email, isTest}, clb, errClb) => {
-  if(isTest) {
-    return clb(null);
-  }
-  client.incomingPhoneNumbers.create({
-    friendlyName: `Ballot - ${email}`,
-    smsUrl: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveSMS`,
-    voiceUrl: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveCall`,
-    phoneNumber,
-    addressSid
-    // voiceMethod: "GET"
-  }, (err, number) => {
-    if (err) {
-      return errClb(err);
+const buyPhoneNumber = async ({ phoneNumber, email, isTest }) => 
+  new Promise((y, n) => {
+    if (isTest) {
+      return y(null);
     }
-    console.log('Twilio bought phone number ', number.phoneNumber);
-    clb(number.sid);
+    
+    client.incomingPhoneNumbers.create({
+      friendlyName: `Ballot - ${email}`,
+      smsUrl: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveSMS`,
+      voiceUrl: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveCall`,
+      phoneNumber,
+      addressSid
+    }, (e, number) => {
+      if (e) {
+        return n(new BallotError({
+          message: e,
+          id: 'TWILIO BUY PHONE NUMBER',
+          statusCode: 500
+        }));
+      }
+
+      Sentry.configureScope((scope) => {
+        scope.setTag('sid', number.sid);
+        scope.setTag('phoneNumber', number.phoneNumber);
+      });
+      Sentry.captureMessage('Twilio phone number purchased');
+
+      y(number.sid);
+    });
   });
-};
 
 const removePhoneNumber = (phoneSid) =>
   client.incomingPhoneNumbers(phoneSid)
