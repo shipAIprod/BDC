@@ -33,7 +33,7 @@ const getPhoneNumbersByAreaCode = (areaCode, countryCode, limit, clb) => {
   if (limit) {
     options.limit = limit;
   }
-  if (['US', 'CA'].indexOf(countryCode) !== -1) {
+  if (['US', 'CA'].includes(countryCode)) {
     options.areaCode = areaCode;
   } else {
     options.contains = areaCode;
@@ -52,9 +52,9 @@ const getPhoneNumbersByAreaCode = (areaCode, countryCode, limit, clb) => {
 };
 
 const buyPhoneNumber = async ({ phoneNumber, email, isTest }) => 
-  new Promise((y, n) => {
+  new Promise((resolve, reject) => {
     if (isTest) {
-      return y(null);
+      return resolve(null);
     }
     
     client.incomingPhoneNumbers.create({
@@ -65,7 +65,7 @@ const buyPhoneNumber = async ({ phoneNumber, email, isTest }) =>
       addressSid
     }, (e, number) => {
       if (e) {
-        return n(new BallotError({
+        return reject(new BallotError({
           message: e,
           id: 'TWILIO BUY PHONE NUMBER',
           statusCode: 500
@@ -78,7 +78,7 @@ const buyPhoneNumber = async ({ phoneNumber, email, isTest }) =>
       });
       Sentry.captureMessage('Twilio phone number purchased');
 
-      y(number.sid);
+      resolve(number.sid);
     });
   });
 
