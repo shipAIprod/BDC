@@ -21,6 +21,7 @@ import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as stripePaymentProviderLib from '../../lib/providers/payment/stripe';
 import * as assetLib from '../../lib/assets';
 import FeaturesController from '../../controllers/user/feature';
+import inboundVotersLib from '../../lib/inboundVoters';
 
 const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'audienceQa',
@@ -542,6 +543,65 @@ export const attachToRequest = async (req, res, next, userId) => {
       throw new BallotError({ message: 'user not found', id: 'USER_NOT_FOUND', statusCode: 404 });
     }
     next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const addInboundVoters = [
+  checkBody('phoneNumbers').isArray().not().isEmpty(),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        user: {
+          id: userId
+        },
+        body: {
+          phoneNumbers
+        }
+      } = req;
+      await inboundVotersLib.batchAdd(userId, phoneNumbers);
+      res.sendStatus(200);
+    } catch (e) {
+      next(e);
+    }
+  }
+];
+
+export const allowedToRemoveVoter = async (req, res, next) => {
+  try {
+    const {
+      params: {
+        voterId
+      },
+      user: {
+        id: userId
+      }
+    } = req;
+    await inboundVotersLib.checkOwner(userId, voterId);
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const removeInboundVoter = async (req, res, next) => {
+  try {
+    const {
+      voterId
+    } = req.params;
+    await inboundVotersLib.removeVoter(voterId);
+    res.sendStatus(200);
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const removeAllInboundVoters = async (req, res, next) => {
+  try {
+    await inboundVotersLib.removeAll();
+    res.sendStatus(200);
   } catch (e) {
     next(e);
   }

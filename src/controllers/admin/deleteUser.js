@@ -168,6 +168,7 @@ const DDBGetHelper = (() => {
   };
 })();
 
+
 const getFeedbackIds = (pollIds, cb) => {
   const paramSets = pollIds.map(pollId => ({
     TableName: 'feedback',

@@ -12,7 +12,6 @@ import { getTheFirstAccount, sendReply } from '../../controllers/migrate/recover
 import * as userApi from '../users';
 import controller from '../registration/controller';
 import resourceLimitController from '../../controllers/responseLimit';
-import { addPhoneNumbers, removePhoneNumbers } from '../../api/migrate/allowedPhoneNumbers';
 
 const router = express.Router();
 
@@ -36,7 +35,5 @@ router.get('/fillMissingDataForOneAccount',
   controller.addDefaultView,
   sendReply
 );
-router.get('/allowPhoneNumbers', addPhoneNumbers);
-router.get('/removeAllowedPhoneNumbers', removePhoneNumbers);
 
 module.exports = router;
