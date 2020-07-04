@@ -256,7 +256,7 @@ export const getUserData = async (req, res, next) => {
       throw new BallotError({ id: 'PRESENTATION_GET_USER_DATA_INVALID', statusCode: 400 });
     }
 
-    const user = userLib[(userId) ? 'getBasicInfoByUserId' : 'getBasicInfoByPollId'](userId ? userId : pollId);
+    const user = await userLib[(userId) ? 'getBasicInfoByUserId' : 'getBasicInfoByPollId'](userId ? userId : pollId);
     if (!user) {
       throw new BallotError({ id: 'PRESENTATION_GET_USER_DATA_NOT_FOUND', statusCode: 404 });
     }
