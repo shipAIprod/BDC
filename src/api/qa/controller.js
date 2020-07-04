@@ -28,7 +28,7 @@ export const getUserByAccountName = (req, res, next) => {
     const {
       accountName
     } = req.params;
-    UserController.getUserByAccountName(accountName, (error, user) => {
+    userLib.getUserByAccountName(accountName, (error, user) => {
       if (error) {
         error.status = 400;
         return next(error);

@@ -20,6 +20,7 @@ import * as userTourLib from '../../lib/userTours';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as stripePaymentProviderLib from '../../lib/providers/payment/stripe';
 import * as assetLib from '../../lib/assets';
+import * as planLib from '../../lib/plans';   
 import FeaturesController from '../../controllers/user/feature';
 import inboundVotersLib from '../../lib/inboundVoters';
 
@@ -527,6 +528,22 @@ export const getStayTunedBackgrounds = async (req, res, next) => {
   } catch (err) {
     err.status = 500;
     next(err);
+  }
+};
+
+export const getPlan = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          id: userId
+        }
+      }
+    } = req;
+    req.data.plan = await planLib.getByUserId(userId);
+    next();
+  } catch (e) {
+    next(e);
   }
 };
 
