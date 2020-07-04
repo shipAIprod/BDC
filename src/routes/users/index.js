@@ -22,6 +22,16 @@ router.get('/features',
 router.put('/feature/property',
   userApi.setProperty
 );
+router.post('/inboundVoters',
+  userApi.addInboundVoters
+);
+router.delete('/inboundVoters/all',
+  userApi.removeAllInboundVoters
+);
+router.delete('/inboundVoter/:voterId',
+  userApi.allowedToRemoveVoter,
+  userApi.removeInboundVoter
+);
 router.param('userId',
   userApi.attachToRequest
 );
