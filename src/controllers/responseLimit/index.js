@@ -22,18 +22,18 @@ let getPlanLimit = async (planId) => {
   }
 };
 
-let insertInitialPlanResponseLimit = async (req, res, next) => {
+let setPlanResponseLimit = async (req, res, next) => {
   try {
     const {
-      planId
+      data: {
+        planId
+      }
     } = req;
-    const planLimit = await getPlanLimit(planId);
-    if (planLimit) {
-      await userInfoDDBLib.add(planLimit, req.body);
-      next();
-    } else {
+    req.data.planLimit =  await getPlanLimit(planId);
+    if (!req.data.planLimit) {
       throw new BallotError({ message: 'No plan limit found', id: 'GET_PLAN_LIMIT', status: 404 });
     }
+    next();
   } catch (e) {
     next(e);
   }
@@ -185,7 +185,7 @@ let updatePhoneNumber = (userId, phoneNumber, countryCode) => {
 };
 
 export default {
-  insertInitialPlanResponseLimit,
+  setPlanResponseLimit,
   updateLimit,
   getPlanInfo,
   insertResponseLimitsForExistingUsers,

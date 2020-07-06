@@ -23,6 +23,7 @@ import * as assetLib from '../../lib/assets';
 import * as planLib from '../../lib/plans';   
 import * as featureLib from '../../lib/features';
 import FeaturesController from '../../controllers/user/feature';
+import * as userInfoDDBLib from '../../lib/userInfo';
 
 const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'audienceQa',
@@ -53,7 +54,13 @@ export const index = async (req, res, next) => {
 //TODO: ADD EXPRESS-VALIDATOR PATTERN
 export const create = async (req, res, next) => {
   try {
-    const { password, email, name, socialId, provider } = req.body;
+    const {
+      password,
+      email,
+      name,
+      socialId,
+      provider
+    } = req.data || req.body;
 
     const registrationData = {};
     /* Check password */
@@ -84,15 +91,15 @@ export const create = async (req, res, next) => {
       registrationData.socialId = socialId;
       registrationData.provider = provider;
     }
-
-    req.body.accountName = null;
-
     const user = await User.create(registrationData);
-
-    req.body.userId = user.id;
-    req.body.email = user.email;
-
-    req.user = user;
+    req.data = {
+      ...req.data,
+      ...{
+        accountName: null,
+        userId: user.id,
+        email: user.email
+      }
+    };
     next();
   } catch (err) {
     if (err instanceof UniqueConstraintError) {
@@ -114,8 +121,13 @@ export const create = async (req, res, next) => {
 
 export const setEventCode = async (req, res, next) => {
   try {
+    const {
+      data: {
+        userId
+      }
+    } = req;
     await userEventCode.assignNew({
-      userId: req.body.userId
+      userId
     });
     next();
   } catch (e) {
@@ -553,6 +565,14 @@ export const getPlan = async (req, res, next) => {
       }
     } = req;
     req.data.plan = await planLib.getByUserId(userId);
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+export const saveUserInfo = async (req, res, next) => {
+  try {
+    await userInfoDDBLib.add(req.data);
     next();
   } catch (e) {
     next(e);

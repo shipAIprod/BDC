@@ -1,7 +1,7 @@
 import connection from '../../modules/DDBConnection';
 import BallotError from '../../lib/errors/BallotError';
 
-export const add = (planLimit, { userId, accountName, email }) => {
+export const add = ({ planLimit, userId, accountName, email }) => {
   try {
     return connection.put({
       TableName: 'user-info',

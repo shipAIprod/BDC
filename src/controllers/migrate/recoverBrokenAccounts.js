@@ -15,7 +15,7 @@ export const getTheFirstAccount = async (req, res, next) => {
       }
     });
     if (user) {
-      req.body = {
+      req.data = {
         userId: user.id,
         email: user.email,
         name: user.name
@@ -31,5 +31,5 @@ export const getTheFirstAccount = async (req, res, next) => {
 };
 
 export const sendReply = (req, res) => {
-  res.json({ message: `all required data is inserted for ${req.body.email}` });
+  res.json({ message: `all required data is inserted for ${req.data.email}` });
 };
