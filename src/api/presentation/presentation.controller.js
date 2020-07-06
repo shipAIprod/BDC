@@ -1,13 +1,13 @@
 import passport from 'passport';
+import { body as checkBody } from 'express-validator';
+
 import getPoll from '../../controllers/poll/getPoll';
 import * as settings from '../../controllers/presentation/settings';
 import * as customPresentation from '../../controllers/presentation/custom';
-import * as UserController from '../users';
 import { getLinkInfo, upsertPresentationPageLink } from '../../controllers/poll/presentation';
 import hashGen from 'hash.js';
 import model from '../../controllers/model/template';
 import BallotError from '../../lib/errors/BallotError';
-import { body as checkBody } from 'express-validator';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as userLib from '../../lib/users';
 
@@ -252,16 +252,16 @@ export const getUserData = async (req, res, next) => {
       pollId
     } = req;
 
-    if(!userId && !pollId) {
+    if (!userId && !pollId) {
       throw new BallotError({ id: 'PRESENTATION_GET_USER_DATA_INVALID', statusCode: 400 });
     }
 
-    const user = userLib[(userId) ? 'getBasicUserInfoByUserId' : 'getBasicUserInfoByPollId'](userId ? userId : pollId);
-    if(!user) {
+    const user = await userLib[(userId) ? 'getBasicInfoByUserId' : 'getBasicInfoByPollId'](userId ? userId : pollId);
+    if (!user) {
       throw new BallotError({ id: 'PRESENTATION_GET_USER_DATA_NOT_FOUND', statusCode: 404 });
     }
     res.json(user);
-  } catch(e) {
+  } catch (e) {
     next(e);
   }
 };
