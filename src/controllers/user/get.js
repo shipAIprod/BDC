@@ -1,7 +1,6 @@
 import User from '../../models/user';
 const { Op } = require("sequelize");
 import Group from '../../models/group';
-import UserSettings from '../../models/user_settings';
 
 function usingToken (token, successClb, errClb ) {
   if (!token || typeof successClb !== "function") {
@@ -68,22 +67,10 @@ const byGroup = (name, excludeAccountNames, transaction = null) =>
     }
   }, { transaction });
 
-/**
- * @todo move this to user lib after merging to master
- */
-const byUserId = (userId) =>
-  User.findOne({
-    where: {
-      userId
-    },
-    include: [ UserSettings ]
-  });
-
 export default {
   usingToken,
   byType,
   byEmail,
   allUsersByGroup,
-  byGroup,
-  byUserId
+  byGroup
 };

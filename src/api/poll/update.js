@@ -302,18 +302,12 @@ const resetAll = async (req, res) => {
 };
 
 const isScheduledPollAuthTokenValid = async (req, res, next) => {
-  let token = hash.sha256().update(req.body.token).digest('hex');
-  if (token === process.env.CRON_AUTH_TOKEN_HASH) {
-    try {
-      req.user = await getUser.byUserId(req.body.userId);
-      next();
-    } catch (e) {
-      e.status = 400;
-      next(e);
-    }
-  } else {
-    return res.status(401).end();
-  }
+  const {
+    token
+  } = req.body;
+
+  const authToken = hash.sha256().update(token).digest('hex');
+  authToken === process.env.CRON_AUTH_TOKEN_HASH ? next() : res.status(401).end();
 };
 
 function returnActivationResult(req, res) {
