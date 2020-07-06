@@ -3,6 +3,7 @@ import controller from './controller';
 import create from '../poll/create';
 import twitterController from '../twitter/controller';
 import * as userApi from '../users';
+import * as featureApi from '../features';
 
 const router = express.Router();
 
@@ -41,10 +42,11 @@ router.put('/feedback/star',
 router.param('userId', userApi.attachToRequest);
 
 router.get('/user/:userId/features',
-  userApi.getFeaturesByUserId
+  userApi.getFeatures,
+  featureApi.toJSON
 );
 
-if(process.env.NODE_ENV !== 'prod') {
+if (process.env.NODE_ENV !== 'prod') {
   router.post('/log', controller.log);
 }
 

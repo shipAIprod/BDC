@@ -1,5 +1,7 @@
 import request from 'request-promise-native';
 import { parseNumber, getCountryCallingCode } from 'libphonenumber-js';
+import { body as checkBody } from 'express-validator';
+
 import User from '../../models/user';
 import UserSettings from '../../models/user_settings';
 import userSettings from '../../controllers/user/settings';
@@ -23,8 +25,10 @@ import resourceLimitController from '../../controllers/responseLimit/index';
 import getPoll from '../../controllers/poll/getPoll';
 import updatePoll from '../../controllers/poll/update';
 import insertNotification from '../../controllers/notification/insert';
-import paymentIntent from "../../controllers/payment/intent";
-const { body: checkBody, validationResult } = require('express-validator');
+import paymentIntent from '../../controllers/payment/intent';
+import handleValidationErrors from '../../lib/handleValidationErrors';
+import BallotError from '../../lib/errors/BallotError';
+import * as userSettingLib from '../../lib/userSettings';
 
 const DDBThroughput = {
   local: 1,
@@ -247,49 +251,60 @@ const getPhoneNumbers = (req, res) => {
   });
 };
 
-const changePhoneNumber = (req, res, next) => {
-  if(!req.body ||
-     !req.body.phoneNumber || !req.body.phoneNumber.length ||
-     !req.body.countryCode || !req.body.countryCode.length
-    ) {
-    return res.status(400).end();
-  }
-  let countryCodeNumeric;
+const getGenericCallingCode = ({ countryCode }) => {
   try {
-    req.body.countryCode = req.body.countryCode.toUpperCase();
-    if(!parseNumber(req.body.phoneNumber, req.body.countryCode).country) {
-      return res.status(400).end();
-    }
-    countryCodeNumeric = getCountryCallingCode(req.body.countryCode);
-  } catch(e) {
-    console.log('Failed to parse phoneNumber', e);
-    return res.status(400).end();
+    return getCountryCallingCode(countryCode);
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'REGISTRATION_GET_GENERIC_CALLING_CODE', statusCode: 500 });
   }
-  const isTest = +req.body.test;
-  const user = req.user;
-  twilioController.buyPhoneNumber({
-    phoneNumber: req.body.phoneNumber,
-    email: user.email,
-    isTest
-  }, (phoneSID) => {
-    req.body.phoneNumber = req.body.phoneNumber.replace(`+${countryCodeNumeric}`, '');
-    UserSettings.update({
-      phoneSID
-    }, {
-      where: {
-        userId: user.id
-      }
-    })
-    .then(() => next())
-    .catch((err) => {
-      console.log('Error when updating phone number SID', err);
-      res.status(400).json({ error: 'phone number is not changed' });
-    });
-  }, (err) => {
-    console.log('Faied to bug phone number', err);
-    res.status(400).end();
-  });
 };
+
+const changePhoneNumber = [
+  checkBody('phoneNumber').isString().not().isEmpty(),
+  checkBody('countryCode').isString().not().isEmpty().custom((countryCode, { req }) =>
+    !!parseNumber(req.body.phoneNumber, countryCode).country
+  ),
+  checkBody('test').optional().isBoolean().toBoolean(),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        body: {
+          phoneNumber,
+          countryCode,
+          test: isTest
+        },
+        user: {
+          id: userId,
+          email
+        }
+      } = req;
+
+      req.body.countryCode = countryCode.toUpperCase();
+
+      const countryCodeNumeric = getGenericCallingCode({ countryCode, phoneNumber });
+
+      const phoneSID = await twilioController.buyPhoneNumber({
+        phoneNumber,
+        email,
+        isTest
+      });
+      
+      req.body.phoneNumber = phoneNumber.replace(`+${countryCodeNumeric}`, '');
+
+      await userSettingLib.updateByUserId({ 
+        userId,
+        data: {
+          phoneSID
+        }
+      });
+
+      next();
+    } catch (e) {
+      next(e);
+    }
+  }
+];
 
 const updateUser = (req, res) => {
   if (!req.user || !req.body) {

@@ -13,7 +13,7 @@ import Customer from '../../controllers/payment/customer';
 import Tour from '../../controllers/model/tour';
 import userEventCode from '../../controllers/user/eventCode';
 import { BadRequestError, HttpError } from '../../lib/errors/http';
-import { isStongPassword, INVALID_PASSWORD_ERROR_MESSAGE } from '../../helpers/password.helper';
+import { INVALID_PASSWORD_ERROR_MESSAGE } from '../../helpers/password.helper';
 import BallotError from '../../lib/errors/BallotError';
 import * as userLib from '../../lib/users';
 import * as userTourLib from '../../lib/userTours';
@@ -21,6 +21,7 @@ import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as stripePaymentProviderLib from '../../lib/providers/payment/stripe';
 import * as assetLib from '../../lib/assets';
 import * as planLib from '../../lib/plans';   
+import * as featureLib from '../../lib/features';
 import FeaturesController from '../../controllers/user/feature';
 import inboundVotersLib from '../../lib/inboundVoters';
 
@@ -32,11 +33,13 @@ const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'anonymityEnabled'
 ]);
 
+const hasSpecialCharacter = (str) => /[~`!#@$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/g.test(str);
+
 export const index = async (req, res, next) => {
   try {
     req.data.users = await userLib.findAll();
     next();
-  } catch(e) {
+  } catch (e) {
     next(e);
   }
 };
@@ -55,7 +58,7 @@ export const create = async (req, res, next) => {
 
     const registrationData = {};
     /* Check password */
-    if (!password || typeof password !== 'string' || !isStongPassword(password)) {
+    if (typeof password !== 'string' || password.length < 8 || !hasSpecialCharacter(password)) {
       return next(new BadRequestError(INVALID_PASSWORD_ERROR_MESSAGE));
     }
     registrationData.password = password;
@@ -90,6 +93,7 @@ export const create = async (req, res, next) => {
     req.body.userId = user.id;
     req.body.email = user.email;
 
+    req.user = user;
     next();
   } catch (err) {
     if (err instanceof UniqueConstraintError) {
@@ -175,7 +179,7 @@ export const saveUserTour = [
 
       await userTourLib.saveUserTour({ userId, tourData });
       res.sendStatus(200);
-    } catch(e) {
+    } catch (e) {
       next(e);
     }
   }
@@ -234,7 +238,11 @@ export const getUserTemplates = async (req, res, next) => {
     });
     
     if (!templatesData || !templatesData.length) {
-      throw new BallotError({ message: 'template data not found', id: 'USERS_GET_TEMPLATES_NOT_FOUND', statusCode: 404 });
+      throw new BallotError({ 
+        message: 'template data not found',
+        id: 'USERS_GET_TEMPLATES_NOT_FOUND', 
+        statusCode: 404 
+      });
     }
 
     let count = 0;
@@ -248,7 +256,7 @@ export const getUserTemplates = async (req, res, next) => {
     }
 
     res.json(templatesData);
-  } catch(e) {
+  } catch (e) {
     next(e);
   }
 };
@@ -298,7 +306,7 @@ export const getUserWidgetBackgrounds = async (req, res, next) => {
     }
 
     res.json(backgrounds);
-  } catch(e) {
+  } catch (e) {
     next(e);
   }
 };
@@ -329,7 +337,7 @@ export const updateUserPasswordById = async (req, res, next) => {
       return next(new BadRequestError({ error: 'missing data' }));
     }
 
-    if (!isStongPassword(password)) {
+    if (typeof password !== 'string' || password.length < 8 || !hasSpecialCharacter(password)) {
       return res.status(400).json({
         error: INVALID_PASSWORD_ERROR_MESSAGE,
         code: 'INVALID_PASSWORD'
@@ -348,7 +356,8 @@ export const updateUserPasswordById = async (req, res, next) => {
 
     next();
   } catch (err) {
-    res.sendStatus(500);
+    err.status = 500;
+    next(err);
   }
 };
 
@@ -361,7 +370,7 @@ export const isFreeAccount = (req, res, next) => {
       }
     } = req;
     res.json({ freeUser: userLib.isFreeAccount(user) });
-  } catch(e) {
+  } catch (e) {
     next(e);
   }
 };
@@ -376,7 +385,7 @@ export const getUserSettings = async (req, res, next) => {
       }
     } = req;
     res.json(await UserSettings.findOne({ where: { userId } }));
-  } catch(e) {
+  } catch (e) {
     next(e);
   }
 };
@@ -393,7 +402,11 @@ export const getUserTransactions = async (req, res, next) => {
     const customerId = await Customer.getExistingCustomerId(userId);
 
     if (!customerId) {
-      throw new BallotError({ message: 'customer id not found', id: 'USER_GET_TRANSACTIONS_CUSTOMER_ID', statusCode: 400 });
+      throw new BallotError({ 
+        message: 'customer id not found', 
+        id: 'USER_GET_TRANSACTIONS_CUSTOMER_ID', 
+        statusCode: 400 
+      });
     }
 
     const charges = await stripePaymentProviderLib.getChargesList({ customerId });
@@ -402,7 +415,7 @@ export const getUserTransactions = async (req, res, next) => {
     });
 
     res.json(charges);
-  } catch(e) {
+  } catch (e) {
     next(e);
   }
 };
@@ -472,7 +485,7 @@ export const getUserFeatures = async (req, res, next) => {
   }
 };
 
-export const getFeaturesByUserId = async (req, res, next) => {
+export const getFeatures = async (req, res, next) => {
   try {
     const {
       data: {
@@ -481,8 +494,8 @@ export const getFeaturesByUserId = async (req, res, next) => {
         }
       }
     } = req;
-    const features = await FeaturesController.getUserFeatures(userId);
-    res.json(features);
+    req.data.features = await featureLib.getFeaturesByUserId(userId);
+    next();
   } catch (error) {
     error.status = 400;
     next(error);
@@ -511,7 +524,7 @@ export const setProperty = [
         userId
       });
       res.sendStatus(200);
-    } catch(e) {
+    } catch (e) {
       next(e);
     }
   }
