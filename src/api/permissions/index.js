@@ -4,8 +4,8 @@ import * as permissionsLib from '../../lib/permissions';
 export const isAdmin = (req, res, next) => {
   try {
     const { user } = req;
-
-    if (!permissionsLib.checkAccess({ resource: {}, user })) {
+    
+    if (!permissionsLib.checkAccess({ resource: {}, user, groups: ['admin'] })) {
       throw Error('access denied');
     }
 

@@ -21,6 +21,7 @@
     "no-console": "error",
     "no-undef": "error",
     "global-require": "error",
-    "keyword-spacing": ["error", { "before": true, "after": true }]
+    "keyword-spacing": ["error", { "before": true, "after": true }],
+    "max-len": ["error", { "code": 120 }]
   }
 }
