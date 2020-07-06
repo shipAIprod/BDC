@@ -1,0 +1,170 @@
+import Group from '../../models/group';
+import Plan from '../../models/plan';
+import Poll from '../../models/poll';
+import PlanTier from '../../models/plan_tier';
+import UserSettings from '../../models/user_settings';
+import User from '../../api/users/user.model';
+import BallotError from '../../lib/errors/BallotError';
+import EndpointSetting from '../../models/endpoint_setting';
+import * as UserHelper from '../../helpers/user';
+import * as groupLib from '../../lib/groups';
+import * as planLib from '../../lib/plans';
+
+export const getOne = async (userId) => {
+  try {
+    return await User.findOne({
+      where: {
+        userId
+      },
+      include: [{
+        model: Plan,
+        include: [PlanTier]
+      }, Group, EndpointSetting, UserSettings]
+    });
+  } catch(e) {
+    throw new BallotError({ message: e, id: 'USER_GET_ONE', status: 500 });
+  }
+};
+
+export const setUserLogo = async (logo, userId) => {
+  try {
+    return await User.update({
+      logo,
+    }, {
+      where: {
+        userId,
+      },
+    });
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'USER_SET_LOGO', status: 500 });
+  }
+};
+
+export const getByCustomerId = async (stripeCustomerId) => {
+  try {
+    return await User.findOne({
+      include: [{
+        model: UserSettings,
+        where: {
+          stripeCustomerId
+        }
+      }]
+    });
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'USER_GET_BY_CUSTOMER_ID', status: 500 });
+  }
+};
+
+export const getBasicInfoByPollId = async (pollId) => {
+  try {
+    return User.findOne({
+      include: [{
+        model: Poll,
+        where: {
+          id: pollId
+        },
+      }],
+      attributes: ['accountName', 'eventCode', 'phoneNumber', 'countryCode', 'logo', 'formattedPhoneNumber', 'userId'],
+    });
+  } catch(e) {
+    throw new BallotError({ message: e, id: 'USER_GET_BASIC_INFO_BY_POLL_ID_NOT_FOUND', statusCode: 500 });
+  }
+};
+
+export const getBasicInfoByUserId = async (userId) => {
+  try {
+    return await User.findOne({
+      where: {
+        userId,
+      },
+      attributes: ['accountName', 'eventCode', 'phoneNumber', 'countryCode', 'logo', 'formattedPhoneNumber'],
+    });
+  } catch(e) {
+    throw new BallotError({ message: e, id: 'USER_GET_BASIC_INFO_BY_USER_ID_NOT_FOUND', statusCode: 500 });
+  }
+};
+
+//TODO: DEPRECATE NON-TYPED RETURN FUNCTION
+export const getTwilioData = async (userId) => {
+  try {
+    const user = await User.findOne({
+      where: {
+        userId
+      },
+      include: [UserSettings]
+    });
+    const { email, phoneNumber, countryCode, user_setting: { phoneSID, messagingSid } } = user;
+    return { email, phoneNumber, countryCode, phoneSID, messagingSid };
+  } catch(e) {
+    throw new BallotError({ message: e, id: 'USER_GET_USER_TWILIO_DATA', statusCode: 500 });
+  }
+};
+
+//TODO: delete this method and use userInfo (promise supported) instead
+export const userInfoDeprecated = (userId, cb) => {
+  User.findOne({
+    where: {
+      id: userId,
+    },
+    include: [
+      {
+        model: Plan,
+        include: [PlanTier],
+      },
+      Group,
+      EndpointSetting,
+      UserSettings,
+    ],
+  })
+    .then((user) => {
+      if (user) {
+        UserHelper.censorUserData(user.dataValues, true);
+        user = user.toJSON();
+      }
+      cb(null, user);
+    })
+    .catch((err) => cb(err));
+};
+
+//TODO: REPLACE CALLBACK PATTERN
+export const getUserByAccountName = (accountName, cb) => {
+  User.findOne({ where: { accountName } })
+    .then((user) => {
+      if (user) {
+        user = user.dataValues;
+      }
+      cb(null, user);
+    })
+    .catch((error) => cb(error));
+};
+
+//TODO: CONSOLIDATE WITH getBasicInfoByPollId
+export const getUserByPollId = (pollId, cb) =>
+  Poll.findOne({
+    where: {
+      id: pollId,
+    },
+  })
+  .then((poll) => userInfoDeprecated(poll.userId, cb))
+  .catch((err) => {
+    cb(err);
+  });
+
+export const isFreeAccount = (user) => user.plan && planLib.isFree(user.plan.price);
+
+export const isAdmin = (user) => user.groups && user.groups.some(({ name }) => groupLib.isAdmin(name));
+
+export const toJSON = (user) => {
+  const copy = {
+    ...user,
+    isFreeAccount: isFreeAccount(user),
+    isAdmin: isAdmin(user)
+  };
+  delete copy.password;
+  delete copy.salt;
+  delete copy.plan;
+  delete copy.groups;
+  delete copy.endpoint_settings;
+  delete copy.user_setting;
+  return copy;
+};

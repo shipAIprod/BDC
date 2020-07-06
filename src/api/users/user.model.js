@@ -2,7 +2,7 @@ import database from '../../lib/database';
 import * as security from '../../lib/security';
 import User from '../../models/user';
 
-export default database.import('User', (sequelize, DataTypes) => {
+export default database.import('User', () => {
   User.beforeValidate((user) => {
     if (user.isNewRecord) {
       // eslint-disable-next-line no-param-reassign

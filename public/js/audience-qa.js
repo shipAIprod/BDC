@@ -304,11 +304,8 @@ $(document).ready(function(e) {
     }
     featuresRequestStart = new Date();
     $.ajax({
-      url: apiPath + 'api/v1/open/user/features',
+      url: apiPath + 'api/v1/open/user/' + userId + '/features',
       type: 'GET',
-      data: {
-        userId: userId
-      },
       contentType: 'application/json',
       success: function(data) {
         featuresRequestEnd = new Date();

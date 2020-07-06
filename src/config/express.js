@@ -1,13 +1,11 @@
 import compression from 'compression';
 import bodyParser from 'body-parser';
 import expressJwt from 'express-jwt';
-
 import lusca from 'lusca';
 import cors from 'cors';
-
 import config from './environment';
-
-import * as UserController from '../../src/api/users/users.controller';
+import * as userLib from '../../src/lib/users';
+import BallotError from '../../src/lib/errors/BallotError';
 
 export default function(app) {
   const env = app.get('env');
@@ -31,54 +29,56 @@ export default function(app) {
       }
     }
   }));
+  const publicPaths = [
+    {url: /\/favicon\.ico/ig, methods: ['GET']},
+    {url: /\/play\//ig, methods: ['GET']},
+    {url: /\/questionAnswer\//ig, methods: ['GET']},
+    {url: /\/presentation\/(poll|user|login|custom)/ig, methods: ['GET', 'POST', 'PUT']},
+    {url: /\/auth\//ig, methods: ['POST', 'GET']},
+    {url: /\/admin\/migration/ig, methods: ['GET']},
+    {url: /^\/static\//ig, methods: ['GET']},
+    {url: /\/users\/?$/ig, methods: ['POST']},
+    {url: /\/users\/scheduled\/\d+$/ig, methods: ['DELETE']},
+    {url: /\/stripe\//ig, methods: ['POST']},
+    {url: /\/plan\//ig, methods: ['GET']},
+    {url: /\/poll\/scheduled\/start/ig, methods: ['POST']},
+    {url: /\/poll\/scheduled\/stop/ig, methods: ['POST']},
+    {url: /\/poll\/scheduled\/report\/\w+$/ig, methods: ['GET']},
+    {url: /\/poll\/stopL/ig, methods: ['PUT']},
+    {url: /\/poll\/activateL/ig, methods: ['PUT']},
+    {url: /\/poll\/activateS/ig, methods: ['PUT']},
+    {url: /\/poll\/stopS/ig, methods: ['PUT']},
+    {url: /\/poll\/resetS/ig, methods: ['PUT']},
+    {url: /\/poll\/\w+\/active/ig, methods: ['GET']},
+    {url: /\/poll\/[\w-]+\/active/ig, methods: ['GET']},
+    {url: /\/poll\/\w+\/activePollId/ig, methods: ['GET']},
+    {url: /\/poll\/\d+$/ig, methods: ['GET']},
+    {url: /\/poll\/data/ig, methods: ['GET']},
+    {url: /\/poll\/vote\/percentages/ig, methods: ['GET']},
+    {url: /\/poll\/vote\/submit/ig, methods: ['POST']},
+    {url: /\/registration/ig, methods: ['GET', 'POST']},
+    {url: /\/poll\/list\/public/ig, methods: ['GET']},
+    {url: /\/password\/\w+\/?$/ig, methods: ['POST']},
+    {url: /\/password\/reset\/?$/ig, methods: ['PUT']},
+    {url: /\/password\/validate-reset-code\/?$/ig, methods: ['GET']},
+    {url: /\/response\/insert\/limits/ig, methods: ['GET']},
+    {url: /\/migrate/ig, methods: ['GET']},
+    {url: /\/feedback\/open/ig, methods: ['GET']},
+    {url: /\/auth\/social\/token/ig, methods: ['GET', 'PUT', 'POST']},
+    {url: /\/email\/list/ig, methods: ['POST']},
+    {url: /\/on-air\/static/ig, methods: ['GET']},
+    {url: /\/on-air\/producer/ig, methods: ['GET']},
+    {url: /\/on-air\/dynamic/ig, methods: ['GET']},
+    {url: /\/socket\.io/ig, methods: ['GET']},
+    {url: /\/open/ig, methods: ['GET', 'PUT', 'POST']},
+    {url: /\/ppt\//ig, methods: ['GET']},
+    {url: /\/facebook\/\w+\/\w+\/html\/votes/ig, methods: ['GET']},
+    {url: /\/twitter\/\w+\/\w+\/html\/votes/ig, methods: ['GET']}
+  ];
   app.use(expressJwt({secret: config.jwt.secret, requestProperty: 'token'})
-    .unless({
-      path: [
-        {url: /\/favicon\.ico/ig, methods: ['GET']},
-        {url: /\/play\//ig, methods: ['GET']},
-        {url: /\/questionAnswer\//ig, methods: ['GET']},
-        {url: /\/presentation\/(poll|user|login|custom)/ig, methods: ['GET', 'POST', 'PUT']},
-        {url: /\/auth\//ig, methods: ['POST', 'GET']},
-        {url: /\/admin\/migration/ig, methods: ['GET']},
-        {url: /^\/static\//ig, methods: ['GET']},
-        {url: /\/users\/?$/ig, methods: ['POST']},
-        {url: /\/users\/scheduled\/\d+$/ig, methods: ['DELETE']},
-        {url: /\/stripe\//ig, methods: ['POST']},
-        {url: /\/plan\//ig, methods: ['GET']},
-        {url: /\/poll\/scheduled\/start/ig, methods: ['POST']},
-        {url: /\/poll\/scheduled\/stop/ig, methods: ['POST']},
-        {url: /\/poll\/scheduled\/report\/\w+$/ig, methods: ['GET']},
-        {url: /\/poll\/stopL/ig, methods: ['PUT']},
-        {url: /\/poll\/activateL/ig, methods: ['PUT']},
-        {url: /\/poll\/activateS/ig, methods: ['PUT']},
-        {url: /\/poll\/stopS/ig, methods: ['PUT']},
-        {url: /\/poll\/resetS/ig, methods: ['PUT']},
-        {url: /\/poll\/\w+\/active/ig, methods: ['GET']},
-        {url: /\/poll\/[\w-]+\/active/ig, methods: ['GET']},
-        {url: /\/poll\/\w+\/activePollId/ig, methods: ['GET']},
-        {url: /\/poll\/\d+$/ig, methods: ['GET']},
-        {url: /\/poll\/data/ig, methods: ['GET']},
-        {url: /\/poll\/vote\/percentages/ig, methods: ['GET']},
-        {url: /\/poll\/vote\/submit/ig, methods: ['POST']},
-        {url: /\/registration/ig, methods: ['GET', 'POST']},
-        {url: /\/poll\/list\/public/ig, methods: ['GET']},
-        {url: /\/password\/\w+\/?$/ig, methods: ['POST']},
-        {url: /\/password\/reset\/?$/ig, methods: ['PUT']},
-        {url: /\/password\/validate-reset-code\/?$/ig, methods: ['GET']},
-        {url: /\/response\/insert\/limits/ig, methods: ['GET']},
-        {url: /\/migrate/ig, methods: ['GET']},
-        {url: /\/feedback\/open/ig, methods: ['GET']},
-        {url: /\/auth\/social\/token/ig, methods: ['GET', 'PUT', 'POST']},
-        {url: /\/email\/list/ig, methods: ['POST']},
-        {url: /\/on-air\/static/ig, methods: ['GET']},
-        {url: /\/on-air\/dynamic/ig, methods: ['GET']},
-        {url: /\/socket\.io/ig, methods: ['GET']},
-        {url: /\/open/ig, methods: ['GET', 'PUT', 'POST']},
-        {url: /\/ppt\//ig, methods: ['GET']},
-        {url: /\/facebook\/\w+\/\w+\/html\/votes/ig, methods: ['GET']},
-        {url: /\/twitter\/\w+\/\w+\/html\/votes/ig, methods: ['GET']}
-      ]
-    }));
+  .unless({
+    path: publicPaths
+  }));
 
   app.use(async (req, res, next) => {
     try {
@@ -87,10 +87,10 @@ export default function(app) {
       if (req.token && req.token.id) {
         req.token.revision = req.token.revision || null;
 
-        const user = await UserController.userInfo(req.token.id);
+        const user = await userLib.getOne(req.token.id);
 
         if (user.revision !== req.token.revision) {
-          return res.sendStatus(401);
+          throw new BallotError({ message: 'invalid revision', id: 'EXPRESS_INVALID_REVISION', statusCode: 401 });
         }
 
         req.user = user;
@@ -117,7 +117,8 @@ export default function(app) {
       if (req.path.indexOf('/presentation/poll') !== -1 ||
           req.path.indexOf('/play/') !== -1 ||
           req.path.indexOf('/ppt/') !== -1 ||
-          req.path.indexOf('/registration/') !== -1) {
+          req.path.indexOf('/registration/') !== -1 ||
+          req.path.indexOf('/on-air/') !== -1) {
         res.removeHeader('X-Frame-Options');
       }
       next();

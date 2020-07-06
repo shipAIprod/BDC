@@ -2,8 +2,7 @@ import express from 'express';
 import templateRenderer from './templateRenderer';
 import controller from './controller';
 import {login} from '../auth/auth.controller';
-import * as userController from '../users/users.controller';
-// import * as controller from './auth.controller';
+import * as userController from '../users';
 import resourceLimitController from '../../controllers/responseLimit/index';
 
 const router = express.Router();
