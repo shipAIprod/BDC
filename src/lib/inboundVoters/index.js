@@ -1,13 +1,15 @@
 import connection from '../../modules/DDBConnection';
 import BallotError from '../../lib/errors/BallotError';
 
+const batchWriteLimit = 25;
+
 const batchAdd = async (userId, phoneNumbers) => {
   try {
     const items = [];
-    if (phoneNumbers.length) {
+    if (!phoneNumbers.length) {
       return;
     }
-    const phoneNumbersToWrite = phoneNumbers.splice(0, 25);
+    const phoneNumbersToWrite = phoneNumbers.splice(0, batchWriteLimit);
     phoneNumbersToWrite.map((phoneNumber) =>
       items.push({
         PutRequest: {
@@ -20,12 +22,12 @@ const batchAdd = async (userId, phoneNumbers) => {
       })
     );
 
-    const response = await connection.batchWrite({
+    await connection.batchWrite({
       RequestItems: {
         'cleared-phone-numbers': items
       }
     }).promise();
-    await batchAdd(userId, phoneNumbers);
+    setTimeout(async () => (await batchAdd(userId, phoneNumbers)), 500);
   } catch (e) {
     throw new BallotError({ message: e, id: 'ALLOW_PHONE_NUMBERS', statusCode: 500 });
   }
@@ -45,9 +47,13 @@ const getClearedPhoneNumbers = async (ExclusiveStartKey) => {
   }
 };
 
-const removeBulk = async (recordsToRemove) => {
+const removeBulk = async (phoneNumbers) => {
   try {
     const items = [];
+    if (!phoneNumbers.length) {
+      return;
+    }
+    const recordsToRemove = phoneNumbers.splice(0, batchWriteLimit);
     recordsToRemove.map((item) =>
       items.push({
         DeleteRequest: {
@@ -57,13 +63,12 @@ const removeBulk = async (recordsToRemove) => {
         }
       })
     );
-
-    console.log('items', items);
     await connection.batchWrite({
       RequestItems: {
         'cleared-phone-numbers': items
       }
     }).promise();
+    setTimeout(async () => (await removeBulk(phoneNumbers)), 500);
   } catch (e) {
     throw new BallotError({ message: e, id: 'REMOVE_CLEARED_PHONE_NUMBERS', statusCode: 500 });
   }
