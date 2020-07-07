@@ -577,6 +577,22 @@ export const attachToRequest = async (req, res, next, userId) => {
   }
 };
 
+export const attachToObject = async (req, res, next) => {
+  try {
+    const {
+      userId
+    } = req.body;
+
+    req.user = await userLib.getOne(userId);
+    if (!req.user) {
+      throw new BallotError({ message: 'user not found', id: 'USER_NOT_FOUND', statusCode: 404 });
+    }
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
 export const toJSON = (req, res) => {
   const {
     data: {
