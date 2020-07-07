@@ -99,7 +99,7 @@ module.exports = {
       twitterAppKey: '5idwQfaT2ySxOCQOFwXlqNCc9',
       twitterAppSecret: 'F91SJWyBpu2WyvKDDouHjXB1YwUbiQX0zy4nRWdhpRbKYkGRQp',
       twitterAuthCallback: 'https://poll.excitem.com/confirm?type=twitter',
-      DATABASE_URL: 'ballot-prod.chzlhqromgxp.us-east-1.rds.amazonaws.com',
+      DATABASE_URL: 'ballot-prod-1.cluster-chzlhqromgxp.us-east-1.rds.amazonaws.com',
       DATABASE_NAME: 'ballot_staging',
       DATABASE_USER: 'excitem',
       DATABASE_PASSWORD: 'O4Ll#2C5nt#llUiXF$z?J4g$D0?bGM',
