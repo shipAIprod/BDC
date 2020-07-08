@@ -150,7 +150,9 @@ function injest(inputData, callback) {
       if (err) return callback(err);
       try {
         await insertToPollVoters(inputData);
+        callback(false);
       } catch (error) {
+        console.log('insertToPollVoters err', error);
         callback(error);
       }
     });
