@@ -465,7 +465,7 @@ const giveInitialPlan = async (req, res, next) => {
     if (!plans || !plans.length) {
       throw new Error('Failed to get initial plans');
     }
-    const freePlan = plans.find((plan) => plan.name === 'free');
+    const freePlan = plans.find((plan) => plan.name === 'Free');
     if (!freePlan) {
       throw new Error('Failed to find a free initial plan');
     }
