@@ -196,14 +196,7 @@ function setupReactivity() {
 }
 
 function detectMissedEvents() {
-  const pollInfo = Poll.getPollInfo();
-  if (!pollInfo) {
-    return setTimeout(function() {
-      detectMissedEvents();
-    }, 500);
-  }
-  const userId = pollInfo.userId;
-  userId && Poll.getActivePollByUserId(userId, function(err, activePoll) {
+  accountName && Poll.getActivePollByAccountName(accountName, function(err, activePoll) {
     ++activePollRequestCount;
     if ((activePoll && !Poll.isActive() && activePoll.WEB) || (!activePoll && Poll.isActive())) {
       routeToActivePoll();
