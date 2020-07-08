@@ -359,9 +359,9 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     return pollInfo;
   }
   
-  function getActivePollByUserId(userId, cb) {
+  function getActivePollByAccountName(accountName, cb) {
     request.get({
-      url: links.getActivePoll + userId
+      url: links.getActivePoll + accountName
     }, function(error, response) {
       cb(null, response);
     });
@@ -776,6 +776,6 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     id: getPollId,
     mode: getMode,
     getPollInfo: getPollInfo,
-    getActivePollByUserId: getActivePollByUserId
+    getActivePollByAccountName: getActivePollByAccountName
   };
 })(jQuery, options, viewType, demoMode, demoData, templateLinks, EventManager, UserToken, SecureRequest, QRCode);

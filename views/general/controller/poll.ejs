@@ -254,16 +254,15 @@ var Poll = (function() {
     });
   }
 
-  // @todo change to getActivePollByAccountName
-  function getActivePollByUserId(userId, cb) {
+  function getActivePollByAccountName(accountName, cb) {
     $.ajax({
-      url: getActivePoll + userId,
+      url: getActivePoll + accountName,
       type: 'GET',
       success: function(response) {
         cb(null, response);
       },
       error: function(err) {
-        cb(error);
+        cb(err);
       }
     });
   }
@@ -599,6 +598,6 @@ var Poll = (function() {
     registerForUpdates: registerForEvents,
     getTotalVotes: getTotalVotes,
     getPollInfo: getPollInfo,
-    getActivePollByUserId: getActivePollByUserId
+    getActivePollByAccountName: getActivePollByAccountName
   };
 })();
