@@ -299,7 +299,7 @@ $(document).ready(function(e) {
 
   function showHideHeader() {
     var header = getParameterByName('h');
-    if (Number.isNaN(Number(header)) || Number(header) === 0) {
+    if (isNaN(Number(header)) || Number(header) === 0) {
       $('.grid-head').hide();
     }
   }

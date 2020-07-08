@@ -35,7 +35,10 @@ router.put('/changePlan', controller.changePlan);
 router.put('/unsubscribePlan', controller.unsubscribePlan);
 router.put('/updateCardInfo',  controller.validateCardParameters, controller.updateUserCardInfo);
 router.get('/available-phone-numbers', controller.getPhoneNumbers);
-router.put('/changePhoneNumber', controller.changePhoneNumber, controller.updateUser);
+router.put('/changePhoneNumber',
+  controller.changePhoneNumber,
+  controller.updateUser
+);
 router.put('/change-account-email', userController.changeAccountEmail);
 router.get('/signup-email', templateRenderer.renderEmailForm);
 
