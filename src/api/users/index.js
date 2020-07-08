@@ -591,8 +591,8 @@ export const addInboundVoters = [
           phoneNumbers
         }
       } = req;
-      await inboundVotersLib.batchAdd(userId, phoneNumbers);
       res.sendStatus(200);
+      await inboundVotersLib.batchAdd(userId, phoneNumbers);
     } catch (e) {
       next(e);
     }
@@ -621,8 +621,8 @@ export const removeInboundVoter = async (req, res, next) => {
     const {
       voterId
     } = req.params;
-    await inboundVotersLib.removeVoter(voterId);
     res.sendStatus(200);
+    await inboundVotersLib.removeVoter(voterId);
   } catch (e) {
     next(e);
   }
@@ -630,8 +630,8 @@ export const removeInboundVoter = async (req, res, next) => {
 
 export const removeAllInboundVoters = async (req, res, next) => {
   try {
-    await inboundVotersLib.removeAll();
     res.sendStatus(200);
+    await inboundVotersLib.removeAll();
   } catch (e) {
     next(e);
   }
