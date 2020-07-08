@@ -67,7 +67,6 @@ const byGroup = (name, excludeAccountNames, transaction = null) =>
     }
   }, { transaction });
 
-
 export default {
   usingToken,
   byType,

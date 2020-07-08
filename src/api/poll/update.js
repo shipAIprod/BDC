@@ -300,16 +300,13 @@ const resetAll = async (req, res) => {
   }
 };
 
-const isScheduledPollAuthTokenValid = (req, res, next) => {
-  let token = hash.sha256().update(req.body.token).digest('hex');
-  if (token === process.env.CRON_AUTH_TOKEN_HASH) {
-    req.user = {
-      id: req.body.userId
-    };
-    next();
-  } else {
-    return res.status(400).json({error: 'not permitted!'});
-  }
+const isScheduledPollAuthTokenValid = async (req, res, next) => {
+  const {
+    token
+  } = req.body;
+
+  const authToken = hash.sha256().update(token).digest('hex');
+  authToken === process.env.CRON_AUTH_TOKEN_HASH ? next() : res.status(401).end();
 };
 
 function returnActivationResult(req, res) {
