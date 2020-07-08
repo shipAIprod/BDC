@@ -91,6 +91,9 @@ $(document).ready(function(e) {
       contentType: 'application/json',
       success: function(data) {
         cb(data);
+      },
+      error: function(err) {
+        cb();
       }
     });
   }
@@ -174,6 +177,12 @@ $(document).ready(function(e) {
   function getLatestFeedbackList(recursive) {
     if (stopPolling) return;
     getFeedbackList('all', function(data) {
+      if (recursive) {
+        setTimeout(function() {
+          getLatestFeedbackList(recursive);
+        }, 5000);
+      }
+      if (!data) return;
       loadedCount.all = data.length;
       loading = false;
       if (data.length) {
@@ -186,19 +195,19 @@ $(document).ready(function(e) {
         $recentAnswers.find('.answer').remove();
         !$('#rec .answer').length && $recentAnswers.addClass('answers-blank');
       }
-      if (recursive) {
-        return setTimeout(function() {
-          getLatestFeedbackList(recursive);
-        }, 5000);
-      }
     });
     setQuestionCount($('#rec'), 'all');
   }
 
-
   function getPopularFeedbackList(recursive) {
     if (stopPolling) return;
     getFeedbackList('popularity', function(data) {
+      if (recursive) {
+        setTimeout(function() {
+          getPopularFeedbackList(recursive);
+        }, 5000);
+      }
+      if (!data) return;
       loadedCount.popular = data.length;
       loading = false;
       if (data.length) {
@@ -209,11 +218,6 @@ $(document).ready(function(e) {
       } else {
         $popularAnswers.find('.answer').remove();
         !$('#pop .answer').length && $popularAnswers.addClass('answers-blank');
-      }
-      if (recursive) {
-        return setTimeout(function() {
-          getPopularFeedbackList(recursive);
-        }, 5000);
       }
       setQuestionCount($('#pop'), 'popularity');
     });
@@ -290,6 +294,8 @@ $(document).ready(function(e) {
           features[item.name] = item.enabled === 'true';
         });
         refreshLayout();
+      },
+      complete: function() {
         return setTimeout(function() {
           getFeatures();
         }, 5000);
