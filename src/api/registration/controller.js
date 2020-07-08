@@ -462,21 +462,12 @@ const giveInitialPlan = async (req, res, next) => {
       length: 'month',
       isRecurring: 0
     });
-    if(!plans || !plans.length) {
-      console.log('Failed to get plans for giveInitialPlan:', plans);
-      return res.status(400).end();
+    if (!plans || !plans.length) {
+      throw new Error('Failed to get initial plans');
     }
-
-    let freePlan = null;
-    for(const plan of plans) {
-      if(plan.name === 'Free') {
-        freePlan = plan;
-        break;
-      }
-    }
-    if(!freePlan) {
-      console.log('Failed to find free plan for giveInitialPlan');
-      return res.status(400).end();
+    const freePlan = plans.find((plan) => plan.name === 'free');
+    if (!freePlan) {
+      throw new Error('Failed to find a free initial plan');
     }
 
     User.update({
@@ -486,18 +477,15 @@ const giveInitialPlan = async (req, res, next) => {
         userId
       }
     })
-      .then((updated) => {
-        req.data.planId = freePlan.id;
-        req.data.id = userId;
-        sendPlanChangeEmail('New user registered', req.data, freePlan);
-        next();
-      })
-      .catch((err) => {
-        console.log('Failed to assign an initial plan for giveInitialPlan:', err);
-        res.status(400).json({
-          error: 'Failed to assign an initial plan'
-        });
-      });
+    .then((updated) => {
+      req.data.planId = freePlan.id;
+      req.data.id = userId;
+      sendPlanChangeEmail('New user registered', req.data, freePlan);
+      next();
+    })
+    .catch((e) => {
+      next(new BallotError({ message: e, id: 'GIVE_INITIAL_PLAN', statusCode: 400 }));
+    });
   } catch (e) {
     next(e);
   }

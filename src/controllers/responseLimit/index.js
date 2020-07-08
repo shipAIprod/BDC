@@ -18,7 +18,7 @@ let getPlanLimit = async (planId) => {
     });
     return (planLimit || {}).value || 0;
   } catch (e) {
-    throw new BallotError({ message: 'Failed to get plan limit', id: 'GET_PLAN_LIMIT', status: 500 });
+    throw new BallotError({ message: e, id: 'GET_PLAN_LIMIT', status: 500 });
   }
 };
 
