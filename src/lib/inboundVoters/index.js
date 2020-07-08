@@ -106,7 +106,7 @@ const checkOwner = async (userId, voterId) => {
     throw new BallotError({
       message: e,
       id: 'INBOUND_VOTERS_CHECK_OWNER',
-      statusCode: 400
+      statusCode: 401
     });
   }
 };
