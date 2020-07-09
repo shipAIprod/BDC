@@ -370,14 +370,20 @@ const getUniqueAccountName = async (cb) => {
 
 const giveInitialAccountName = async (req, res, next) => {
   try {
-    let accountName = await getUniqueAccountName();
+    const {
+      data: {
+        userId
+      }
+    } = req;
+    const accountName = await getUniqueAccountName();
     await User.update({
       accountName
     }, {
       where: {
-        userId: req.body.userId
+        userId
       }
     });
+    req.data.accountName = accountName;
     next();
   } catch(e) {
     console.log('Failed giveInitialAccountName', e);
@@ -386,7 +392,7 @@ const giveInitialAccountName = async (req, res, next) => {
 };
 
 const insertUserSettings = (req, res, next) => {
-  UserSettings.create({ userId: req.body.userId }).then((userSettings) => {
+  UserSettings.create({ userId: req.data.userId }).then((userSettings) => {
     next();
   }).catch((err) => {
     res.status(400).json('initial settings are not created');
@@ -394,7 +400,7 @@ const insertUserSettings = (req, res, next) => {
 };
 
 const insertEndpointSettings = (req, res, next) => {
-  endpointSetting.create({ userId: req.body.userId }).then((endpointSetting) => {
+  endpointSetting.create({ userId: req.data.userId }).then((endpointSetting) => {
     next();
   }).catch((err) => {
     res.status(400).json('endpoint settings not created');
@@ -403,18 +409,21 @@ const insertEndpointSettings = (req, res, next) => {
 
 const insertDefaultFeatures = async (req, res, next) => {
   try {
-    await Feature.addFeaturesForUser(req.body.userId);
+    const {
+      data: {
+        userId
+      }
+    } = req;
+    await Feature.addFeaturesForUser(userId);
     next();
   } catch(e) {
-    e.status = 400;
-    e.message = 'Failed to add default features';
     next(e);
   }
 };
 
 const addDefaultView = (req, res, next) => {
   View.create({
-    userId: req.body.userId,
+    userId: req.data.userId,
     type: 'play',
     name: 'poll',
   }).then((view) => {
@@ -441,48 +450,45 @@ const checkAccountName = (req, res) => {
 };
 
 const giveInitialPlan = async (req, res, next) => {
-  const plans = await PlanController.getPlansByCharacteristics({
-    location: 'us',
-    userStatus: 's',
-    length: 'month',
-    isRecurring: 0
-  });
-  if(!plans || !plans.length) {
-    console.log('Failed to get plans for giveInitialPlan:', plans);
-    return res.status(400).end();
-  }
-
-  let freePlan = null;
-  for(const plan of plans) {
-    if(plan.name === 'Free') {
-      freePlan = plan;
-      break;
-    }
-  }
-  if(!freePlan) {
-    console.log('Failed to find free plan for giveInitialPlan');
-    return res.status(400).end();
-  }
-
-  User.update({
-    planId: freePlan.id
-  }, {
-    where: {
-      userId: req.body.userId
-    }
-  })
-  .then((updated) => {
-    req.planId = freePlan.id;
-    req.body.id = req.body.userId;
-    sendPlanChangeEmail('New user registered', req.body, freePlan);
-    next();
-  })
-  .catch((err) => {
-    console.log('Failed to assign an initial plan for giveInitialPlan:', err);
-    res.status(400).json({
-      error: 'Failed to assign an initial plan'
+  try {
+    const {
+      data: {
+        userId
+      }
+    } = req;
+    const plans = await PlanController.getPlansByCharacteristics({
+      location: 'us',
+      userStatus: 's',
+      length: 'month',
+      isRecurring: 0
     });
-  });
+    if (!plans || !plans.length) {
+      throw new Error('Failed to get initial plans');
+    }
+    const freePlan = plans.find((plan) => plan.name === 'Free');
+    if (!freePlan) {
+      throw new Error('Failed to find a free initial plan');
+    }
+
+    User.update({
+      planId: freePlan.id
+    }, {
+      where: {
+        userId
+      }
+    })
+    .then((updated) => {
+      req.data.planId = freePlan.id;
+      req.data.id = userId;
+      sendPlanChangeEmail('New user registered', req.data, freePlan);
+      next();
+    })
+    .catch((e) => {
+      next(new BallotError({ message: e, id: 'GIVE_INITIAL_PLAN', statusCode: 400 }));
+    });
+  } catch (e) {
+    next(e);
+  }
 };
 
 const setDefaultTemplates = (req, res, next) => {
@@ -495,7 +501,7 @@ const setDefaultTemplates = (req, res, next) => {
       const templatesInfo = [];
       for (const template of templates) {
         templatesInfo.push({
-          userId: req.body.userId,
+          userId: req.data.userId,
           templateId: template.templateId,
         });
       }
@@ -516,7 +522,7 @@ const setDefaultTemplates = (req, res, next) => {
 const setInitialTours = (req, res, next) => {
   const tourModel = Tour.get();
   UserTour.create({
-    userId: req.body.userId,
+    userId: req.data.userId,
     tour: JSON.stringify(tourModel),
   }).then(() => {
       next();
