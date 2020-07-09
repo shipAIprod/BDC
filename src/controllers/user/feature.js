@@ -2,51 +2,40 @@ import connection from '../../modules/DDBConnection';
 import UserFeature from '../../models/user_feature';
 import Feature from '../../models/feature';
 import UserFeatureProperties from '../../models/user_features_properties';
+import BallotError from '../../lib/errors/BallotError';
+import * as featureLib from '../../lib/features';
 
 const getUserFeatures = async (userId) => {
-  const data = [];
-  const features = await Feature.findAll({
-    include: [{
-      model: UserFeature,
-      where: {
-        userId
-      },
-      include: [ UserFeatureProperties ]
-    }]
-  });
-
-  features.forEach((feature) => {
-    const {
-      name,
-      displayName,
-      user_features: [{
-        user_feature_properties: properties
-      }]
-    } = feature;
-    const obj = {
-      name,
-      displayName
-    };
-    properties.forEach((property) => obj[property.key] = property.value);
-    data.push(obj);
-  });
-  return data;
+  const features = await featureLib.getFeaturesByUserId(userId);
+  return features.map((feature) => featureLib.toJSON(feature.get()));
 };
 
-const getFeatureByName = (name) =>
-  Feature.findOne({
-    where: {
-      name
-    }
-  });
+//TODO: move to features lib
+const getFeatureByName = async (name) => {  
+  try {
+    return await Feature.findOne({
+      where: {
+        name
+      }
+    });
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'USER_FEATURE_GET_BY_NAME', statusCode: 500 });
+  }
+};
 
-const getUserFeature = (userId, featureId) =>
-  UserFeature.findOne({
-    where: {
-      userId,
-      featureId
-    }
-  });
+//TODO: move to userFeatures lib
+const getFeature = async (userId, featureId) => {
+  try {
+    return await UserFeature.findOne({
+      where: {
+        userId,
+        featureId
+      }
+    });
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'USER_FEATURE_GET_ONE', statusCode: 500 });
+  }
+};
 
 const setUserFeature = (userId, propertyName, enabled) =>
   connection.update({
@@ -62,25 +51,38 @@ const setUserFeature = (userId, propertyName, enabled) =>
   }).promise();
 
 const setProperty = async ({ propertyName, key, value, userId, allowedProperties }) => {
+  //TODO: MOVE TO A MIDDLEWARE
   const { id: featureId } = await getFeatureByName(propertyName);
   if (!featureId) {
-    throw new Error('Feature not found');
+    throw new BallotError({ message: 'Feature not found', id: 'USER_FEATURE_SET_PROPERTY', statusCode: 404 });
   }
-  const { id: userFeatureId } = await getUserFeature(userId, featureId);
+
+  //TODO: MOVE TO AUTH MIDDLEWARE
+  const { id: userFeatureId } = await getFeature(userId, featureId);
   if (!featureId) {
-    throw new Error('Feature is not available for this user');
+    throw new BallotError({ 
+      message: 'Feature is not available for this user',
+      id: 'USER_FEATURE_SET_PROPERTY',
+      statusCode: 403 
+    });
   }
   if (allowedProperties.indexOf(propertyName) !== -1) {
     await setUserFeature(userId, propertyName, value);
   }
-  return UserFeatureProperties.update({
-    value: `${value}`
-  }, {
-    where: {
-      userFeatureId,
-      key
-    }
-  });
+  
+  //TODO: MOVE TO userFeatureProperties LIB
+  try {
+    return UserFeatureProperties.update({
+      value: `${value}`
+    }, {
+      where: {
+        userFeatureId,
+        key
+      }
+    });
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'USER_FEATURE_SET_PROPERTY', statusCode: 500 });
+  }
 };
 
 export default {

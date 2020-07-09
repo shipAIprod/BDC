@@ -4,14 +4,7 @@
   var activePollRequestCount = 0;
 
   function detectMissedEvents() {
-    const pollInfo = PollS.getPollInfo();
-    if (!pollInfo) {
-      return setTimeout(function() {
-        detectMissedEvents();
-      }, 500);
-    }
-    const userId = pollInfo.userId;
-    userId && PollS.getActivePollByUserId(userId, function(err, activePoll) {
+    accountName && PollS.getActivePollByAccountName(accountName, function(err, activePoll) {
       ++activePollRequestCount;
       if ((activePoll && !PollS.active() && activePoll.WEB) || (!activePoll && PollS.active())) {
         onPollNew();

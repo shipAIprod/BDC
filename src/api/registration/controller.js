@@ -1,5 +1,7 @@
 import request from 'request-promise-native';
 import { parseNumber, getCountryCallingCode } from 'libphonenumber-js';
+import { body as checkBody } from 'express-validator';
+
 import User from '../../models/user';
 import UserSettings from '../../models/user_settings';
 import userSettings from '../../controllers/user/settings';
@@ -23,8 +25,10 @@ import resourceLimitController from '../../controllers/responseLimit/index';
 import getPoll from '../../controllers/poll/getPoll';
 import updatePoll from '../../controllers/poll/update';
 import insertNotification from '../../controllers/notification/insert';
-import paymentIntent from "../../controllers/payment/intent";
-const { body: checkBody, validationResult } = require('express-validator');
+import paymentIntent from '../../controllers/payment/intent';
+import handleValidationErrors from '../../lib/handleValidationErrors';
+import BallotError from '../../lib/errors/BallotError';
+import * as userSettingLib from '../../lib/userSettings';
 
 const DDBThroughput = {
   local: 1,
@@ -247,49 +251,60 @@ const getPhoneNumbers = (req, res) => {
   });
 };
 
-const changePhoneNumber = (req, res, next) => {
-  if(!req.body ||
-     !req.body.phoneNumber || !req.body.phoneNumber.length ||
-     !req.body.countryCode || !req.body.countryCode.length
-    ) {
-    return res.status(400).end();
-  }
-  let countryCodeNumeric;
+const getGenericCallingCode = ({ countryCode }) => {
   try {
-    req.body.countryCode = req.body.countryCode.toUpperCase();
-    if(!parseNumber(req.body.phoneNumber, req.body.countryCode).country) {
-      return res.status(400).end();
-    }
-    countryCodeNumeric = getCountryCallingCode(req.body.countryCode);
-  } catch(e) {
-    console.log('Failed to parse phoneNumber', e);
-    return res.status(400).end();
+    return getCountryCallingCode(countryCode);
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'REGISTRATION_GET_GENERIC_CALLING_CODE', statusCode: 500 });
   }
-  const isTest = +req.body.test;
-  const user = req.user;
-  twilioController.buyPhoneNumber({
-    phoneNumber: req.body.phoneNumber,
-    email: user.email,
-    isTest
-  }, (phoneSID) => {
-    req.body.phoneNumber = req.body.phoneNumber.replace(`+${countryCodeNumeric}`, '');
-    UserSettings.update({
-      phoneSID
-    }, {
-      where: {
-        userId: user.id
-      }
-    })
-    .then(() => next())
-    .catch((err) => {
-      console.log('Error when updating phone number SID', err);
-      res.status(400).json({ error: 'phone number is not changed' });
-    });
-  }, (err) => {
-    console.log('Faied to bug phone number', err);
-    res.status(400).end();
-  });
 };
+
+const changePhoneNumber = [
+  checkBody('phoneNumber').isString().not().isEmpty(),
+  checkBody('countryCode').isString().not().isEmpty().custom((countryCode, { req }) =>
+    !!parseNumber(req.body.phoneNumber, countryCode).country
+  ),
+  checkBody('test').optional().isBoolean().toBoolean(),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        body: {
+          phoneNumber,
+          countryCode,
+          test: isTest
+        },
+        user: {
+          id: userId,
+          email
+        }
+      } = req;
+
+      req.body.countryCode = countryCode.toUpperCase();
+
+      const countryCodeNumeric = getGenericCallingCode({ countryCode, phoneNumber });
+
+      const phoneSID = await twilioController.buyPhoneNumber({
+        phoneNumber,
+        email,
+        isTest
+      });
+      
+      req.body.phoneNumber = phoneNumber.replace(`+${countryCodeNumeric}`, '');
+
+      await userSettingLib.updateByUserId({ 
+        userId,
+        data: {
+          phoneSID
+        }
+      });
+
+      next();
+    } catch (e) {
+      next(e);
+    }
+  }
+];
 
 const updateUser = (req, res) => {
   if (!req.user || !req.body) {
@@ -355,14 +370,20 @@ const getUniqueAccountName = async (cb) => {
 
 const giveInitialAccountName = async (req, res, next) => {
   try {
-    let accountName = await getUniqueAccountName();
+    const {
+      data: {
+        userId
+      }
+    } = req;
+    const accountName = await getUniqueAccountName();
     await User.update({
       accountName
     }, {
       where: {
-        userId: req.body.userId
+        userId
       }
     });
+    req.data.accountName = accountName;
     next();
   } catch(e) {
     console.log('Failed giveInitialAccountName', e);
@@ -371,7 +392,7 @@ const giveInitialAccountName = async (req, res, next) => {
 };
 
 const insertUserSettings = (req, res, next) => {
-  UserSettings.create({ userId: req.body.userId }).then((userSettings) => {
+  UserSettings.create({ userId: req.data.userId }).then((userSettings) => {
     next();
   }).catch((err) => {
     res.status(400).json('initial settings are not created');
@@ -379,7 +400,7 @@ const insertUserSettings = (req, res, next) => {
 };
 
 const insertEndpointSettings = (req, res, next) => {
-  endpointSetting.create({ userId: req.body.userId }).then((endpointSetting) => {
+  endpointSetting.create({ userId: req.data.userId }).then((endpointSetting) => {
     next();
   }).catch((err) => {
     res.status(400).json('endpoint settings not created');
@@ -388,18 +409,21 @@ const insertEndpointSettings = (req, res, next) => {
 
 const insertDefaultFeatures = async (req, res, next) => {
   try {
-    await Feature.addFeaturesForUser(req.body.userId);
+    const {
+      data: {
+        userId
+      }
+    } = req;
+    await Feature.addFeaturesForUser(userId);
     next();
   } catch(e) {
-    e.status = 400;
-    e.message = 'Failed to add default features';
     next(e);
   }
 };
 
 const addDefaultView = (req, res, next) => {
   View.create({
-    userId: req.body.userId,
+    userId: req.data.userId,
     type: 'play',
     name: 'poll',
   }).then((view) => {
@@ -426,48 +450,45 @@ const checkAccountName = (req, res) => {
 };
 
 const giveInitialPlan = async (req, res, next) => {
-  const plans = await PlanController.getPlansByCharacteristics({
-    location: 'us',
-    userStatus: 's',
-    length: 'month',
-    isRecurring: 0
-  });
-  if(!plans || !plans.length) {
-    console.log('Failed to get plans for giveInitialPlan:', plans);
-    return res.status(400).end();
-  }
-
-  let freePlan = null;
-  for(const plan of plans) {
-    if(plan.name === 'Free') {
-      freePlan = plan;
-      break;
-    }
-  }
-  if(!freePlan) {
-    console.log('Failed to find free plan for giveInitialPlan');
-    return res.status(400).end();
-  }
-
-  User.update({
-    planId: freePlan.id
-  }, {
-    where: {
-      userId: req.body.userId
-    }
-  })
-  .then((updated) => {
-    req.planId = freePlan.id;
-    req.body.id = req.body.userId;
-    sendPlanChangeEmail('New user registered', req.body, freePlan);
-    next();
-  })
-  .catch((err) => {
-    console.log('Failed to assign an initial plan for giveInitialPlan:', err);
-    res.status(400).json({
-      error: 'Failed to assign an initial plan'
+  try {
+    const {
+      data: {
+        userId
+      }
+    } = req;
+    const plans = await PlanController.getPlansByCharacteristics({
+      location: 'us',
+      userStatus: 's',
+      length: 'month',
+      isRecurring: 0
     });
-  });
+    if (!plans || !plans.length) {
+      throw new Error('Failed to get initial plans');
+    }
+    const freePlan = plans.find((plan) => plan.name === 'Free');
+    if (!freePlan) {
+      throw new Error('Failed to find a free initial plan');
+    }
+
+    User.update({
+      planId: freePlan.id
+    }, {
+      where: {
+        userId
+      }
+    })
+    .then((updated) => {
+      req.data.planId = freePlan.id;
+      req.data.id = userId;
+      sendPlanChangeEmail('New user registered', req.data, freePlan);
+      next();
+    })
+    .catch((e) => {
+      next(new BallotError({ message: e, id: 'GIVE_INITIAL_PLAN', statusCode: 400 }));
+    });
+  } catch (e) {
+    next(e);
+  }
 };
 
 const setDefaultTemplates = (req, res, next) => {
@@ -480,7 +501,7 @@ const setDefaultTemplates = (req, res, next) => {
       const templatesInfo = [];
       for (const template of templates) {
         templatesInfo.push({
-          userId: req.body.userId,
+          userId: req.data.userId,
           templateId: template.templateId,
         });
       }
@@ -501,7 +522,7 @@ const setDefaultTemplates = (req, res, next) => {
 const setInitialTours = (req, res, next) => {
   const tourModel = Tour.get();
   UserTour.create({
-    userId: req.body.userId,
+    userId: req.data.userId,
     tour: JSON.stringify(tourModel),
   }).then(() => {
       next();

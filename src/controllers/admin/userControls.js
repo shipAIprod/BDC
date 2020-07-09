@@ -4,24 +4,11 @@ import UserSettingsController from '../../controllers/user/settings';
 import PlanController from '../../controllers/plan/index';
 import User from '../../api/users/user.model';
 import Group from '../../models/group';
-import Plan from '../../models/plan';
 import EndpointSetting from '../../models/endpoint_setting';
 import UserSettings from '../../models/user_settings';
 import UserTemplate from '../../models/user_template';
-import PlanLimits from '../../models/plan_limit';
 import Template from '../../models/template';
 import UserEventCode from '../../controllers/user/eventCode';
-
-export function checkGroupsForAdmin(groups = []) {
-  let isAdmin = false;
-  for (let i = 0; i < groups.length; ++i) {
-    if (['admin'].indexOf(groups[i].dataValues.name.toLowerCase().trim()) !== -1) {
-      isAdmin = true;
-      break;
-    }
-  }
-  return isAdmin;
-}
 
 export const findUserByEmail = (email, callback) => {
   const userData = {

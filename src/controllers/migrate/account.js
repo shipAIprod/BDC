@@ -1,13 +1,13 @@
-import * as userController from '../../api/users/users.controller';
 import GroupController from '../group';
 import getUser from "../user/get";
+import * as userGroupLib from '../../lib/userGroups';
 
 const addUserToGroup = async (body) => {
   const { groupName } = body;
   if (!groupName) return;
   const group = await GroupController.getGroupByName(groupName);
   const { userId } = body;
-  await userController.addUserToGroup(group.groupId, userId);
+  await userGroupLib.addUserToGroup(group.groupId, userId);
 };
 
 const getAll = ({ groupName }) => groupName ? getUser.allUsersByGroup(groupName) : [];

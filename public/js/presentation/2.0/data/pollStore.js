@@ -359,9 +359,9 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     return pollInfo;
   }
   
-  function getActivePollByUserId(userId, cb) {
+  function getActivePollByAccountName(accountName, cb) {
     request.get({
-      url: links.getActivePoll + userId
+      url: links.getActivePoll + accountName
     }, function(error, response) {
       cb(null, response);
     });
@@ -752,6 +752,13 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     }
   }
 
+  function getStayTunedTemplate() {
+    if (pollInfo.poll_setting && pollInfo.poll_setting.stayTunedTemplate === 'custom') {
+      return pollInfo.poll_setting.stayTunedTemplate + '?background=' + pollInfo.poll_setting.stayTunedBackground;
+    }
+    return pollInfo.poll_setting.stayTunedTemplate || 'rainbow';
+  }
+
   return {
     init: initialize,
     register: register,
@@ -775,7 +782,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     type: getType,
     id: getPollId,
     mode: getMode,
+    getStayTunedTemplate: getStayTunedTemplate,
     getPollInfo: getPollInfo,
-    getActivePollByUserId: getActivePollByUserId
+    getActivePollByAccountName: getActivePollByAccountName
   };
 })(jQuery, options, viewType, demoMode, demoData, templateLinks, EventManager, UserToken, SecureRequest, QRCode);

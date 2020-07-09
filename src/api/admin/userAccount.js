@@ -29,14 +29,6 @@ export const getMigrationPage = (req, res) =>
     redirectPath: process.env.SERVER_ORIGIN
   });
 
-export const isAdmin = (req, res, next) => {
-  const isAdmin = controller.checkGroupsForAdmin(req.user.groups);
-  if (!isAdmin) {
-    return res.status(404).end();
-  }
-  next();
-};
-
 export const getUserByEmail = (req, res) => {
   if (!req.query.email) {
     return errorResponse(res, { status: 400, text: "No Email" });

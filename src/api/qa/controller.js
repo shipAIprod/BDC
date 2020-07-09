@@ -1,7 +1,7 @@
-import * as UserController from '../users/users.controller';
 import * as UserHelper from '../../helpers/user';
 import getPoll from '../../controllers/poll/getPoll';
 import * as getFeedback from '../../controllers/feedback/get';
+import * as userLib from '../../lib/users';
 import { isModerationEnabled } from '../../controllers/qa';
 
 function getPageByAccountName(accountName, res) {
@@ -10,7 +10,7 @@ function getPageByAccountName(accountName, res) {
       return res.status(404).end();
     }
 
-    UserController.getUserByAccountName(accountName, (error, user) => {
+    userLib.getUserByAccountName(accountName, (error, user) => {
       if (error) {
         return res.status(404).end();
       }
@@ -28,7 +28,7 @@ export const getUserByAccountName = (req, res, next) => {
     const {
       accountName
     } = req.params;
-    UserController.getUserByAccountName(accountName, (error, user) => {
+    userLib.getUserByAccountName(accountName, (error, user) => {
       if (error) {
         error.status = 400;
         return next(error);
@@ -75,14 +75,14 @@ const getList = async(req, res, next, selected) => {
     }
 
     if (type) {
-      stateExpression['type'] = type
+      stateExpression['type'] = type;
     }
 
     if (sortBy) {
       stateExpression['sortBy'] = sortBy;
     }
 
-    UserController.getUserByAccountName(accountName, async (error, user) => {
+    userLib.getUserByAccountName(accountName, async (error, user) => {
       if (error) {
         return res.status(404).end();
       }
