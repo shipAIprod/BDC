@@ -1,5 +1,6 @@
 import Stripe from 'stripe';
 import hash from 'hash.js';
+import { body as checkBody } from 'express-validator';
 import { UniqueConstraintError } from 'sequelize/lib/errors';
 
 import connection from '../../modules/DDBConnection';
@@ -15,6 +16,7 @@ import UserGroup from '../../models/user_group';
 import Group from '../../models/group';
 import Plan from '../../models/plan';
 import PlanTier from '../../models/plan_tier';
+import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as UserHelper from '../../helpers/user';
 import Customer from '../../controllers/payment/customer';
 import userPhoneNumber from '../../controllers/user/phoneNumber';
@@ -23,6 +25,7 @@ import userEventCode from '../../controllers/user/eventCode';
 import { BadRequestError, HttpError } from '../../lib/errors/http';
 import { INVALID_PASSWORD_ERROR_MESSAGE } from '../../helpers/password.helper';
 import FeaturesController from '../../controllers/user/feature';
+import inboundVotersLib from '../../lib/inboundVoters';
 
 const { Op } = require('sequelize');
 
@@ -715,5 +718,64 @@ export const setProperty = async (req, res, next) => {
   } catch (error) {
     error.status = 400;
     next(error);
+  }
+};
+
+export const addInboundVoters = [
+  checkBody('phoneNumbers').isArray().not().isEmpty(),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        user: {
+          id: userId
+        },
+        body: {
+          phoneNumbers
+        }
+      } = req;
+      res.sendStatus(200);
+      await inboundVotersLib.batchAdd(userId, phoneNumbers);
+    } catch (e) {
+      next(e);
+    }
+  }
+];
+
+export const allowedToRemoveVoter = async (req, res, next) => {
+  try {
+    const {
+      params: {
+        voterId
+      },
+      user: {
+        id: userId
+      }
+    } = req;
+    await inboundVotersLib.checkOwner(userId, voterId);
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const removeInboundVoter = async (req, res, next) => {
+  try {
+    const {
+      voterId
+    } = req.params;
+    res.sendStatus(200);
+    await inboundVotersLib.removeVoter(voterId);
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const removeAllInboundVoters = async (req, res, next) => {
+  try {
+    res.sendStatus(200);
+    await inboundVotersLib.removeAll();
+  } catch (e) {
+    next(e);
   }
 };
