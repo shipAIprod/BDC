@@ -1,6 +1,7 @@
 import User from '../../models/user';
 const { Op } = require("sequelize");
 import Group from '../../models/group';
+import UserSettings from '../../models/user_settings';
 
 function usingToken (token, successClb, errClb ) {
   if (!token || typeof successClb !== "function") {
@@ -72,5 +73,6 @@ export default {
   byType,
   byEmail,
   allUsersByGroup,
-  byGroup
+  byGroup,
+  byUserId
 };

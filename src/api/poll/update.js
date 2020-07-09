@@ -10,6 +10,7 @@ import logger from '../../controllers/aws/logging';
 import {UnauthorizedError} from '../../lib/errors/http';
 import PollSettings from '../../models/poll_settings';
 import stopPoll from '../../controllers/poll/stop';
+import getUser from '../../controllers/user/get';
 import VotePercentages from '../../api/poll/votePercentages';
 import clients from '../event/clients';
 import hash from 'hash.js';
