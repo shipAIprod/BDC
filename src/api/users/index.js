@@ -23,6 +23,7 @@ import * as assetLib from '../../lib/assets';
 import * as planLib from '../../lib/plans';   
 import * as featureLib from '../../lib/features';
 import FeaturesController from '../../controllers/user/feature';
+import inboundVotersLib from '../../lib/inboundVoters';
 import * as userInfoDDBLib from '../../lib/userInfo';
 
 const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
@@ -592,6 +593,65 @@ export const attachToRequest = async (req, res, next, userId) => {
       throw new BallotError({ message: 'user not found', id: 'USER_NOT_FOUND', statusCode: 404 });
     }
     next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const addInboundVoters = [
+  checkBody('phoneNumbers').isArray().not().isEmpty(),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        user: {
+          id: userId
+        },
+        body: {
+          phoneNumbers
+        }
+      } = req;
+      res.sendStatus(200);
+      await inboundVotersLib.batchAdd(userId, phoneNumbers);
+    } catch (e) {
+      next(e);
+    }
+  }
+];
+
+export const allowedToRemoveVoter = async (req, res, next) => {
+  try {
+    const {
+      params: {
+        voterId
+      },
+      user: {
+        id: userId
+      }
+    } = req;
+    await inboundVotersLib.checkOwner(userId, voterId);
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const removeInboundVoter = async (req, res, next) => {
+  try {
+    const {
+      voterId
+    } = req.params;
+    res.sendStatus(200);
+    await inboundVotersLib.removeVoter(voterId);
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const removeAllInboundVoters = async (req, res, next) => {
+  try {
+    res.sendStatus(200);
+    await inboundVotersLib.removeAll();
   } catch (e) {
     next(e);
   }
