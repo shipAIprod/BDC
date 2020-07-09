@@ -43,6 +43,11 @@ var SecureRequest = (function ($, TokenM) {
     ajax(params, cb);
   }
 
+  function patch(params, cb) {
+    params.type = 'PATCH';
+    ajax(params, cb);
+  }
+
   function post(params, cb) {
     params.type = 'POST';
     ajax(params, cb);
@@ -105,6 +110,7 @@ var SecureRequest = (function ($, TokenM) {
   return {
     get: get,
     put: put,
+    patch: patch,
     post: post,
     delete: remove,
     upload: upload

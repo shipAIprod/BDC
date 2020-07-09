@@ -12,7 +12,15 @@ function getDynamicPage(req, res) {
   });
 }
 
+function getProducerPage(req, res) {
+  res.render('on-air/producer', {
+    basePath: process.env.API_ROOT,
+    accountName: req.user.accountName
+  });
+}
+
 export default {
   static: getStaticPage,
-  dynamic: getDynamicPage
+  dynamic: getDynamicPage,
+  producer: getProducerPage
 };

@@ -25,13 +25,20 @@ export function validateStaticOAInputs(req, res, next) {
 export function validateDynamicOAInputs(req, res, next) {
   req.accountName = req.params.accountName;
   req.reload = true;
-  controller.getActiveOATemplate(req.user.id, (err, templateTitle) => {
+
+  const process = (err, templateTitle) => {
     if (err || !templateTitle) {
       return res.status(404).end();
     }
     req.templateTitle = templateTitle;
     next();
-  });
+  };
+
+  if(typeof req.query.id === 'string') {
+    controller.checkTemplateOwnership({ userId: req.user.id, templateId: req.query.id }, process);
+  } else {
+    controller.getActiveOATemplate(req.user.id, process);
+  }
 }
 
 export function activeTemplate(req, res) {
@@ -58,7 +65,7 @@ export function loadOnAirTemplate(req, res, next) {
   if (req.reload) {
     req.viewModel.activePollLink = `${pollLinkBase}activePoll`;
     req.viewModel.OATemplatePage = `${OALinkBase}/d/${req.accountName}`;
-    req.viewModel.templateCheckLink = `${OALinkBase}/activeTemplateTitle`;
+    req.viewModel.templateCheckLink = req.query.id ? '' : `${OALinkBase}/activeTemplateTitle`;
   } else {
     req.viewModel.activePollLink = `${pollLinkBase}details/${req.pollId}`;
   }
@@ -76,10 +83,12 @@ export function loadOnAirTemplate(req, res, next) {
 export function getTemplates(req, res) {
   controller.getTemplates(req.user.id, (err, templates) => {
     if(err) {
-      console.log('err', err);
       return res.status(400).end();
     }
-    res.json(templates);
+    res.json({
+      accountName: req.user.accountName,
+      templates
+    });
   });
 }
 

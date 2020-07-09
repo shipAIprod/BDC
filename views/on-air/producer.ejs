@@ -1,0 +1,165 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+  <base href="<%- basePath %>">
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>Producer</title>
+  <meta name="description" content="">
+  <meta name="author" content="">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="icon" href="static/img/favicon.ico" type="image/x-icon" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+  <link rel="stylesheet" href="static/css/producer.min.css">
+  <link rel="stylesheet" href="static/css/producer-override.css">
+</head>
+
+<body class="side-open ctrlshidden">
+  <!-- Aseet Preview -->
+  <div class="prod-preview">
+  </div>
+  <!-- Side menu - content picker -->
+  <section class="prod-sidemenu">
+    <div class="prod-ctrl">
+      <a href="#" class="side-toggle">
+        <svg width="5px" height="6px" viewBox="0 0 5 6" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+          <polyline id="Path" stroke="#FFFFFF" points="3.8761965 0 1 2.8761965 3.8761965 5.752393"></polyline>
+        </svg>
+      </a>
+    </div>
+    <div class="prod-sidemenu-head">
+      <svg class="logo" style="enable-background:new 0 0 50.2 18.8;" version="1.1" viewbox="0 0 50.2 18.8" x="0px" xmlns="http://www.w3.org/2000/svg" y="0px">
+        <style>
+          .st0{fill-rule:evenodd;clip-rule:evenodd; fill: #fff   } .st1{fill:#F0414C;} 
+        </style>
+        <g>
+          <path class="st0" d="M50.2,8.2v2.6H45c0,0.5,0,0.9,0,1.3c0,1.1,0.4,2.1,1.3,2.9c0.7,0.7,1.6,1,2.6,1c0.3,0,0.7,0,1,0 c0.1,0,0.2,0,0.3,0v2.5c0,0,0,0,0,0c-1.4,0.1-2.8,0-4.1-0.7c-1.9-1-3.1-2.6-3.5-4.8c-0.1-0.3-0.1-0.7-0.1-1c0-2,0-4.1,0-6.1V5.7H45 v2.5H50.2z"></path>
+          <path class="st0" d="M24.4,18.8c-1.4,0-2.7-0.6-3.6-1.6c0,0,0,0,0,0c-0.7,0.8-1.5,1.3-2.6,1.5c-0.3,0.1-0.7,0.1-1,0.1c-2.2,0-4-1.5-4.5-3.5 c-0.1-0.3-0.1-0.7-0.1-1.1c0-2.4,0-4.8,0-7.2l0-0.6c0-0.1,0-0.2,0-0.3l0-0.3h2.6l0,2.5c0,1.8,0,3.5,0,5.3c0,0.3,0,0.6,0.1,0.9 c0.2,1.2,0.9,1.9,2,1.9c1.2,0,2-0.7,2.1-1.9c0-0.4,0.1-0.8,0.1-1.2c0-1.6,0-3.2,0-4.9l0-2.5h2.6l0,2.6c0,1.6,0,3.3,0,4.9 c0,0.5,0.1,1,0.2,1.5c0.2,1,0.9,1.5,1.9,1.5c0.1,0,0.2,0,0.3,0c1-0.1,1.7-0.8,1.8-1.8c0-0.4,0-0.7,0-1c0-1.7,0-3.5,0-5.2l0-2.4H29 l0,0.4c0,0.1,0,0.2,0,0.4c0,0.8,0,1.6,0,2.4c0,1.7,0,3.5,0,5.3c0,2-1.1,3.7-2.9,4.4C25.6,18.7,25,18.8,24.4,18.8z"></path>
+          <path class="st0" d="M35.2,18.5l0-3.9c0-3.2,0-6.4,0-9.6c0-0.7,0.1-1.4,0.2-1.9c0.5-1.7,1.7-2.8,3.4-3c0.3,0,0.6-0.1,1-0.1c0.3,0,0.6,0,0.8,0 c0.3,0,0.6,0,0.9,0h0.2v2.5l-1.3,0c-0.1,0-0.2,0-0.4,0c-0.8,0-1.4,0.2-1.8,0.6c-0.4,0.4-0.5,0.9-0.5,1.7c0,0.2,0,0.4,0,0.6l0,0.1 h3.7v2.6h-3.7v10.3H35.2z"></path>
+          <rect class="st0" height="12.8" width="2.6" x="30.6" y="5.7"></rect>
+          <path class="st1" d="M31.9,4.7c-0.9,0-1.5-0.6-1.6-1.5c0-0.4,0.1-0.8,0.4-1.1c0.3-0.3,0.7-0.5,1.1-0.5c0.9,0,1.5,0.6,1.5,1.5 c0,0.5-0.1,0.9-0.4,1.1C32.8,4.5,32.4,4.7,31.9,4.7L31.9,4.7z"></path>
+          <path class="st0" d="M8,18.6H0v-2.5h8c0.7,0,1.3-0.6,1.3-1.4c0-0.7-0.6-1.4-1.3-1.4H3.8C1.7,13.4,0,11.7,0,9.6s1.7-3.8,3.8-3.8h4.5v2.5H3.8 C3,8.2,2.4,8.8,2.4,9.6c0,0.7,0.6,1.4,1.3,1.4H8c2.1,0,3.8,1.7,3.8,3.8S10.1,18.6,8,18.6z"></path>
+        </g>
+      </svg>
+      <p>Producer</p>
+      <h5>Select content</h5>
+    </div>
+    <div class="prod-sidemenu-body">
+      <div class="prod-assets">
+      </div>
+    </div>
+    <div class="prod-sidemenu-foot">
+      <a href="#" class="side-toggle">
+        <svg width="5px" height="6px" viewBox="0 0 5 6" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+          <polyline id="Path" stroke="#FFFFFF" points="3.8761965 0 1 2.8761965 3.8761965 5.752393"></polyline>
+        </svg>
+        Hide
+      </a>
+    </div>
+  </section>
+
+
+  <!-- Quick menu - adjustments -->
+  <section class="prod-quickmenu autohide">
+    <div class="prod-quickmenu-inner">
+      <div class="ctrl-box">
+        <div class="ctrl-box-info">
+          <p>Zoom: <span class="zoom-perc">100</span>%</p>
+        </div>
+        <a href="#" class="btn-simple btn-minus">-</a>
+        <a href="#" class="btn-simple btn-plus">+</a>
+      </div>
+      <div class="ctrl-box question-font-size">
+        <div class="ctrl-box-info">
+          <p>Question font:</p>
+        </div>
+        <a href="#" class="btn-simple btn-fontminus">-</a>
+        <a href="#" class="btn-simple btn-fontplus">+</a>
+      </div>
+      <div class="ctrl-box option-font-size">
+        <div class="ctrl-box-info">
+          <p>Options font:</p>
+        </div>
+        <a href="#" class="btn-simple btn-fontminus">-</a>
+        <a href="#" class="btn-simple btn-fontplus">+</a>
+      </div>
+      <!--<div class="ctrl-box">
+        <div class="ctrl-box-info">
+          <p>Pri / Sec Color</p>
+        </div>
+        <div class="colorbox" style="background-color: #F0414C;"></div>
+        <div class="colorbox" style="background-color: #0f1c60;"></div>
+      </div>-->
+      <div class="ctrl-box">
+        <div class="ctrl-box-info">
+          <div class="custom-control custom-switch">
+            <input type="checkbox" class="custom-control-input sw-chroma" id="sw-chroma">
+            <label class="custom-control-label" for="sw-chroma">Chroma</label>
+          </div>
+        </div>
+      </div>
+      <!--<div class="ctrl-box">
+        <a href="#" class="btn-showsettings settings-toggle">
+          <svg class="icon-cog" style="enable-background:new 0 0 17.2 17.2;" version="1.1" viewbox="0 0 17.2 17.2" x="0px" xmlns="http://www.w3.org/2000/svg" y="0px">
+            <path stroke="#fff" stroke-width="1.5" d="M15.1,6.6h-0.3c-0.1-0.3-0.2-0.7-0.4-1l0.2-0.2c0.6-0.6,0.6-1.5,0-2.1l-0.7-0.7c-0.6-0.6-1.5-0.6-2.1,0 l-0.2,0.2c-0.3-0.2-0.7-0.3-1-0.4V2.1c0-0.8-0.7-1.5-1.5-1.5h-1c-0.8,0-1.5,0.7-1.5,1.5v0.3c-0.3,0.1-0.7,0.2-1,0.4L5.4,2.6 C4.8,2,3.9,2,3.3,2.6L2.6,3.3C2,3.9,2,4.8,2.6,5.4l0.2,0.2c-0.2,0.3-0.3,0.7-0.4,1H2.1c-0.8,0-1.5,0.7-1.5,1.5v1 c0,0.8,0.7,1.5,1.5,1.5h0.3c0.1,0.3,0.2,0.7,0.4,1l-0.2,0.2c-0.6,0.6-0.6,1.5,0,2.1l0.7,0.7c0.6,0.6,1.5,0.6,2.1,0l0.2-0.2 c0.3,0.2,0.7,0.3,1,0.4v0.3c0,0.8,0.7,1.5,1.5,1.5h1c0.8,0,1.5-0.7,1.5-1.5v-0.3c0.3-0.1,0.7-0.2,1-0.4l0.2,0.2 c0.6,0.6,1.5,0.6,2.1,0l0.7-0.7c0.6-0.6,0.6-1.5,0-2.1l-0.2-0.2c0.2-0.3,0.3-0.7,0.4-1h0.3c0.8,0,1.5-0.7,1.5-1.5v-1 C16.6,7.3,15.9,6.6,15.1,6.6L15.1,6.6z M8.6,12.1c-1.9,0-3.5-1.6-3.5-3.5s1.6-3.5,3.5-3.5s3.5,1.6,3.5,3.5S10.5,12.1,8.6,12.1z"></path>
+          </svg>
+          Settings
+        </a>
+      </div>-->
+    </div>
+  </section>
+
+    <!-- Content -->
+  <section class="prod-content">
+    <div class="prod-iframe">
+      <iframe width="1920" height="1080" src="/on-air/dynamic" class="prod-canvas"></iframe>
+    </div>
+  </div>
+
+  <!-- Additional Settings -->
+  <section class="prod-settings">
+    <a href="#" class="btn-closesettings">
+      <svg viewBox="0 0 9 8" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+        <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round">
+          <g id="r" stroke="#fff">
+            <line x1="1.10422557" y1="0.226708501" x2="8.18700548" y2="7.30948841" id="Path"></line>
+            <line x1="1.10422557" y1="0.226708501" x2="8.18700548" y2="7.30948841" id="Path" transform="translate(4.645616, 3.768098) scale(-1, 1) translate(-4.645616, -3.768098) "></line>
+          </g>
+        </g>
+      </svg>
+    </a>
+    <div class="prod-settings-head">
+      <p>Template Details</p>
+    </div>
+    <div class="prod-settings-body">
+      <form class="form">
+        <div class="form-group">
+          <p>This is a group of settings: logo, additional colors, chroma color, title text...</p>
+        </div>
+      </form>
+    </div>
+  </section>
+  <div class="templates" style="display: none;">
+    <a href="#" class="prod-asset" data-id="">
+      <img src="" alt="">
+      <p></p>
+    </a>
+  </div>
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.4/jquery.min.js"></script>
+  <script src="static/js/lib/bootstrap.min.js"></script>
+  <script src="static/js/lib/prefixfree.min.js"></script>
+  <script src="static/js/utils.js"></script>
+  <script src="static/js/TokenManager.js"></script>
+  <script src="static/js/SecureRequest.js"></script>
+  <script src="static/js/api/producer.js"></script>
+  <script src="static/js/producer/settingsStore.js"></script>
+  <script src="static/js/producer/templateVfx.js"></script>
+  <script src="static/js/producer/templateSelector.js"></script>
+  <script src="static/js/producer/templateControls.js"></script>
+  <script src="static/js/producer/index.js"></script>
+</body>
+
+</html>
