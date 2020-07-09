@@ -8,6 +8,7 @@ import addWebPolls from '../../controllers/poll/DDB/addWebPolls';
 import analyticsOptionSourceNewStructure from '../../controllers/poll/DDB/analyticsOptionSourceNewStructure';
 import updateDDBPhoneNumbers from '../../controllers/user/DDB/updatePhoneNumbers';
 import fillUserFeature from '../../controllers/migrate/fillUserFeatures';
+import fillUserFeatureDDB from '../../controllers/migrate/fillUserFeaturesDDB';
 import { getTheFirstAccount, sendReply } from '../../controllers/migrate/recoverBrokenAccounts';
 import * as userController from '../users/users.controller';
 import controller from '../registration/controller';
@@ -23,6 +24,7 @@ router.get('/addWebPolls', addWebPolls);
 router.get('/analyticsOptionSourceNewStructure', analyticsOptionSourceNewStructure);
 router.get('/updateDDBPhoneNumbers', updateDDBPhoneNumbers);
 router.get('/fillUserFeature', fillUserFeature);
+router.get('/fillUserFeatureDDB', fillUserFeatureDDB);
 router.get('/fillMissingDataForOneAccount',
   getTheFirstAccount,
   userController.setEventCode,
