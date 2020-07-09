@@ -1534,3 +1534,16 @@ button:focus {
     font-size: 15px;
   }
 }
+
+/* IE 11 alignment fixes */
+.main-content {
+  display: block;
+}
+
+.question {
+  display: block;   
+}
+
+.content {
+  display: block;
+}
