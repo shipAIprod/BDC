@@ -1,0 +1,62 @@
+'use strict';
+
+const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
+  const $container = $('.prod-assets');
+  var templates = [];
+  var accountName;
+
+  const getTemplateUi = function(template) {
+    const $template = $('.templates .prod-asset').clone();
+    $template.attr('data-id', template.id);
+    $template.find('img').attr('src', template.image);
+    $template.find('p').text(template.name);
+    return $template;
+  };
+
+  const populateTemplates = function() {
+    return producerApi
+    .getOnAirTemplates()
+    .then(function(data) {
+      $container.find('.prod-asset').remove();
+      templates = [];
+      accountName = data.accountName;
+      data.templates.forEach(function(template) {
+        templates.push(template);
+        $container.append(getTemplateUi(template));
+      });
+    })
+    .catch(function(err) {
+      //
+    });
+  };
+
+  const setupListeners = function() {
+    $container.on('click', '.prod-asset', function(e) {
+      e.preventDefault();
+      const id = +$(this).attr('data-id');
+      const template = templates.find(function(item) { return item.id === id; });
+      $('.prod-asset').removeClass('active');
+      $(this).addClass('active');
+      settingsStore
+      .init(id)
+      .then(function() {
+        return templateVfx.init({
+          accountName: accountName,
+          id: template.templateId
+        });
+      })
+      .catch(function() {
+        // TODO: Noty?
+      });
+    });
+  };
+
+  const init = function() {
+    populateTemplates();
+    setupListeners();
+  };
+
+  return {
+    init: init
+  };
+})(jQuery, producerApi, settingsStore, templateVfx);
