@@ -709,7 +709,8 @@ export const setProperty = async (req, res, next) => {
       propertyName,
       key,
       value,
-      userId
+      userId,
+      allowedProperties
     });
     res.send();
   } catch (error) {

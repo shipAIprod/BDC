@@ -48,20 +48,20 @@ const getUserFeature = (userId, featureId) =>
     }
   });
 
-const setProfanityProperty = (userId, enabled) =>
+const setUserFeature = (userId, propertyName, enabled) =>
   connection.update({
     TableName: 'user-info',
     Key: {
       userId: +userId,
     },
-    UpdateExpression: 'set profanityFilterEnabled = :enabled',
+    UpdateExpression: `SET ${propertyName} = :enabled`,
     ExpressionAttributeValues: {
       ':enabled': enabled,
     },
     ReturnValues: 'ALL_NEW',
   }).promise();
 
-const setProperty = async ({ propertyName, key, value, userId }) => {
+const setProperty = async ({ propertyName, key, value, userId, allowedProperties }) => {
   const { id: featureId } = await getFeatureByName(propertyName);
   if (!featureId) {
     throw new Error('Feature not found');
@@ -70,8 +70,8 @@ const setProperty = async ({ propertyName, key, value, userId }) => {
   if (!featureId) {
     throw new Error('Feature is not available for this user');
   }
-  if (propertyName === 'profanityFilterEnabled') {
-    await setProfanityProperty(userId, value);
+  if (allowedProperties.indexOf(propertyName) !== -1) {
+    await setUserFeature(userId, propertyName, value);
   }
   return UserFeatureProperties.update({
     value: `${value}`
@@ -85,5 +85,6 @@ const setProperty = async ({ propertyName, key, value, userId }) => {
 
 export default {
   getUserFeatures,
-  setProperty
+  setProperty,
+  setUserFeature
 };
