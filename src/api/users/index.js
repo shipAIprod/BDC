@@ -25,6 +25,7 @@ import * as featureLib from '../../lib/features';
 import FeaturesController from '../../controllers/user/feature';
 import inboundVotersLib from '../../lib/inboundVoters';
 import * as userInfoDDBLib from '../../lib/userInfo';
+import adminDeleteUserController from '../../controllers/admin/deleteUser';
 
 const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'audienceQa',
@@ -652,6 +653,22 @@ export const removeAllInboundVoters = async (req, res, next) => {
   try {
     res.sendStatus(200);
     await inboundVotersLib.removeAll();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const remove = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          id: userId
+        }
+      }
+    } = req;
+    res.sendStatus(200);
+    await adminDeleteUserController.process(userId);
   } catch (e) {
     next(e);
   }

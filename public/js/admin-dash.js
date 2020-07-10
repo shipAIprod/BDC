@@ -246,7 +246,7 @@ const updateUserData = function(newData, email) {
 
 const deleteUser = function(userId) {
   $.ajax({
-    url: basePath + 'admin/user/' + userId,
+    url: basePath + 'user/' + userId,
     type: 'DELETE',
     headers: {
       'Authorization': 'Bearer ' + token
