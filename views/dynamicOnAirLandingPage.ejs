@@ -332,7 +332,7 @@
     }
     $(document).ready(function() {
       // Some templates have an intitial loading animation
-      setTimeout(() => {
+      setTimeout(function() {
         console.log('iframe onload', parent.templateVfx, templateId);
         typeof parent.templateVfx !== 'undefined' &&
         templateId &&
