@@ -84,7 +84,7 @@ const settingsStore = (function($, producerApi, debounce) {
   return {
     init: init,
     get: get,
-    getAll, getAll,
+    getAll: getAll,
     set: set
   };
 })(jQuery, producerApi, debounce);

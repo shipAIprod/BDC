@@ -100,9 +100,10 @@ const templateControls = (function($, settingsStore, templateVfx, debounce) {
     };
 
     $('body').on('iframeReady', function() {
+      var key;
       hidden = false;
       const settings = settingsStore.getAll();
-      for(const key in settings) {
+      for(key in settings) {
         templateVfx[key](settings[key]);
       }
     });
