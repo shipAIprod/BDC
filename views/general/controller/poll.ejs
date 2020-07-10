@@ -519,6 +519,8 @@ var Poll = (function() {
       } else if (nextType === 'callToAction') {
         pollId = pollInfo.id;
         nextLink = (pollId) ? getDynamicLink() + '/' + pollId + '/message': '';
+      } else if (nextType === 'storyLink') {
+        nextLink = pollInfo.poll_setting.WEBStoryLinkURL;
       }
     }
     return nextLink;
