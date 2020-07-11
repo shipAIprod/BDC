@@ -18,4 +18,18 @@ router.delete('/scheduled/:userId', controller.isUserDeletionAuthTokenValid, adm
 router.get('/features', controller.getFeaturesForCurrentUser);
 router.put('/feature/property', controller.setProperty);
 
+/**
+ * @todo move to routes/users/index.js (implemented in the master)
+ */
+router.post('/inboundVoters',
+  controller.addInboundVoters
+);
+router.delete('/inboundVoters/all',
+  controller.removeAllInboundVoters
+);
+router.delete('/inboundVoter/:voterId',
+  controller.allowedToRemoveVoter,
+  controller.removeInboundVoter
+);
+
 module.exports = router;

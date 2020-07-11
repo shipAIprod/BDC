@@ -142,7 +142,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     };
 
     if (!havePollInfo) {
-      getPollInfo(function(err) {
+      setPollInfo(function(err) {
         if (err) return;
         getPollSupplementaryInfo();
       });
@@ -335,7 +335,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   }
 
   // This is called when the user clicks the next/prev links
-  function getPollInfo(cb) {
+  function setPollInfo(cb) {
     if (!pollId) return cb(true);
     request.get({
       url: links.pollData,
@@ -352,6 +352,18 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       pollType = pollInfo.type || 'poll';
       QRCode.showQR(isWebEnabled());
       cb(null);
+    });
+  }
+
+  function getPollInfo() {
+    return pollInfo;
+  }
+  
+  function getActivePollByUserId(userId, cb) {
+    request.get({
+      url: links.getActivePoll + userId
+    }, function(error, response) {
+      cb(error, response);
     });
   }
 
@@ -762,6 +774,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     active: isActive,
     type: getType,
     id: getPollId,
-    mode: getMode
+    mode: getMode,
+    getPollInfo: getPollInfo,
+    getActivePollByUserId: getActivePollByUserId
   };
 })(jQuery, options, viewType, demoMode, demoData, templateLinks, EventManager, UserToken, SecureRequest, QRCode);

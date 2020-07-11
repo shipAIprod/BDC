@@ -70,7 +70,7 @@ module.exports = {
       AUTH_API_URL: 'https://authqa.excitem.com',
       SERVERLESS_REGION: 'us-east-2',
       AWS_SERVERLESS_STAGE: 'staging',
-      DATABASE_URL: 'ballot-staging.chpy1foll7ej.us-east-2.rds.amazonaws.com',
+      DATABASE_URL: 'ballot-staging-2.cluster-chpy1foll7ej.us-east-2.rds.amazonaws.com',
       DATABASE_NAME: 'ballot_staging',
       DATABASE_USER: 'excitem',
       DATABASE_PASSWORD: 'mIRKXwmw?4PUA#&c',

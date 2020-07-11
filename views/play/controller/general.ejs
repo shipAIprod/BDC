@@ -14,9 +14,11 @@ var initAnim = false,
     noVotes = $('body').hasClass('no-votes'),
     lastOptionCollectsFeedback = $('body').hasClass('last-option-collect-feedback'),
     hasMultiOption = $('body').hasClass('multi-option'),
+    hasVoteResultsComboButtons = $('body').hasClass('vote-results-combo'),
     templateReady = false,
     totalVotes = 0,
     currentVotes = {},
+    activePollRequestCount = 0,
     submitVotes = debounce(function(votes, cb) {
       var numVotes = votes.length;
       var cb = cb || function() {};
@@ -42,6 +44,7 @@ $(document).ready(function() {
   if (!Poll.hasActiveLink()) return;
   refreshView();
   setupReactivity();
+  detectMissedEvents();
 });
 
 //-- Show Form and Results --//
@@ -186,6 +189,27 @@ function setupReactivity() {
     reactivityReady = true;
     View.ready();
   }, true);
+}
+
+function detectMissedEvents() {
+  const pollInfo = Poll.getPollInfo();
+  if (!pollInfo) {
+    return setTimeout(function() {
+      detectMissedEvents();
+    }, 500);
+  }
+  const userId = pollInfo.userId;
+  userId && Poll.getActivePollByUserId(userId, function(err, activePoll) {
+    ++activePollRequestCount;
+    if (!err && ((activePoll && !Poll.isActive() && activePoll.WEB) || (!activePoll && Poll.isActive()))) {
+      routeToActivePoll();
+    } else {
+      if (activePollRequestCount >= 10) return;
+      return setTimeout(function() {
+        detectMissedEvents();
+      }, 500);
+    }
+  });
 }
 
 function preview() {
@@ -399,7 +423,9 @@ function onMetlifeVote(data) {
 
 function updateVotes(data) {
   currentVotes = data;
-  var bars = $('.result-options .result-item');
+  var bars = !hasVoteResultsComboButtons ?
+    $('.result-options .result-item') :
+    $('.voting-options .poll-item');
   for (var key in data) {
     var optionId = key.match(/\d+/)[0];
     bars.filter('[data-option="' + optionId + '"]').attr('data-perc', data[key]);
@@ -442,10 +468,11 @@ function initAnimateBars() {
 
 //-- Animate bars function
 function animateBars() {
-  $('.result-options .result-item .bar').each(function() {
+  const $options = $( (!hasVoteResultsComboButtons ? '.result-options .result-item' : '.voting-options .poll-item') + ' .bar');
+  $options.each(function() {
     var endvalue = $(this).attr('data-perc'),
       endvaluePerc = $(this).attr('data-perc') + '%',
-      verticalBars = $('.result-options').hasClass('bars');
+      verticalBars = $(!hasVoteResultsComboButtons ? '.result-options' : '.voting-options').hasClass('bars');
 
     if (!View.isIE11) {
       $(this).stop(true, true).animate(
@@ -460,7 +487,7 @@ function animateBars() {
         (haveSlantedResultBars ? { right: 100 - parseInt(endvaluePerc) + '%' } : { width: endvaluePerc })
       );
     }
-    $(this).closest('.result-item').find('.perc').text(endvaluePerc);
+    $(this).closest( !hasVoteResultsComboButtons ? '.result-item' : '.poll-item').find('.perc').text(endvaluePerc);
   });
 }
 

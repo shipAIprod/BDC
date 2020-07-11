@@ -1,31 +1,22 @@
 $(document).ready(function(e) {
   var lastReceived = 0;
   var maxCharacterCount = 350;
-  var lastPopularCount = 0;
-  var latestPopularCount = 0;
   var $recentAnswers = $('.recent-answers');
   var $popularAnswers = $('.popular-answers');
   var $questionForm = $('.form-ask');
   var $questionInput = $('.form-question');
   var $nameInput = $('.form-name');
-  var popularInterval = null;
-  var latestInterval = null;
   var features = {};
-  var socialUpvoteEnabled = true;
+  var oldFeatures = {};
   var voteUpdateInProgress = false;
   var loading = false;
   var loadedCount = {};
   var limit = 20;
   var pageLimit = 20;
-  var popularFeedbackRequestStart;
-  var popularFeedbackRequestEnd;
-  var latestFeedbackRequestStart;
-  var latestFeedbackRequestEnd;
-  var featuresRequestStart;
-  var featuresRequestEnd;
   var scrollY = 0;
   var scrollableContainer;
   var authorEmail = '';
+  var stopPolling = false;
 
   function addItem(data, tab, append) {
     append = append || false;
@@ -100,6 +91,9 @@ $(document).ready(function(e) {
       contentType: 'application/json',
       success: function(data) {
         cb(data);
+      },
+      error: function(err) {
+        cb();
       }
     });
   }
@@ -180,13 +174,15 @@ $(document).ready(function(e) {
     });
   }*/
 
-  function getLatestFeedbackList() {
-    if (latestFeedbackRequestEnd && latestFeedbackRequestStart && latestFeedbackRequestStart > latestFeedbackRequestEnd) {
-      return;
-    }
-    latestFeedbackRequestStart = new Date();
+  function getLatestFeedbackList(recursive) {
+    if (stopPolling) return;
     getFeedbackList('all', function(data) {
-      latestFeedbackRequestEnd = new Date();
+      if (recursive) {
+        setTimeout(function() {
+          getLatestFeedbackList(recursive);
+        }, 5000);
+      }
+      if (!data) return;
       loadedCount.all = data.length;
       loading = false;
       if (data.length) {
@@ -203,14 +199,15 @@ $(document).ready(function(e) {
     setQuestionCount($('#rec'), 'all');
   }
 
-
-  function getPopularFeedbackList() {
-    if (popularFeedbackRequestEnd && popularFeedbackRequestStart && popularFeedbackRequestStart > popularFeedbackRequestEnd) {
-      return;
-    }
-    popularFeedbackRequestStart = new Date();
+  function getPopularFeedbackList(recursive) {
+    if (stopPolling) return;
     getFeedbackList('popularity', function(data) {
-      popularFeedbackRequestEnd = new Date();
+      if (recursive) {
+        setTimeout(function() {
+          getPopularFeedbackList(recursive);
+        }, 5000);
+      }
+      if (!data) return;
       loadedCount.popular = data.length;
       loading = false;
       if (data.length) {
@@ -268,41 +265,26 @@ $(document).ready(function(e) {
   }
 
   function startPolling() {
-    popularInterval = setInterval(getPopularFeedbackList, 5000);
-    latestInterval = setInterval(getLatestFeedbackList, 5000);
-  }
-
-  function stopPolling() {
-    popularInterval && clearInterval(popularInterval);
-    latestInterval && clearInterval(latestInterval);
-    popularInterval = null;
-    latestInterval = null;
+    stopPolling = false;
+    getPopularFeedbackList(true);
+    getLatestFeedbackList(true);
   }
 
   function refreshLayout() {
-    if (features.audienceQa) {
-      if (!popularInterval && !latestInterval) {
-        startPolling();
+    if (oldFeatures.audienceQa !== features.audienceQa ||
+      oldFeatures.feedbackUpvotingEnabled !== features.feedbackUpvotingEnabled) {
+      if (features.audienceQa) {
         hideStayTuned();
+        startPolling();
+      } else {
+        stopPolling = true;
+        showStayTuned();
       }
-      if (socialUpvoteEnabled !== features.feedbackUpvotingEnabled) {
-        socialUpvoteEnabled = features.feedbackUpvotingEnabled;
-        latestPopularCount = 0;
-        lastPopularCount = 0;
-        getLatestFeedbackList();
-        getPopularFeedbackList();
-      }
-    } else {
-      stopPolling();
-      showStayTuned();
     }
   }
 
   function getFeatures() {
-    if (featuresRequestEnd && featuresRequestStart && featuresRequestStart > featuresRequestEnd) {
-      return;
-    }
-    featuresRequestStart = new Date();
+    oldFeatures = Object.assign({}, features);
     $.ajax({
       url: apiPath + 'api/v1/open/user/features',
       type: 'GET',
@@ -311,18 +293,22 @@ $(document).ready(function(e) {
       },
       contentType: 'application/json',
       success: function(data) {
-        featuresRequestEnd = new Date();
         data.forEach(function(item) {
           features[item.name] = item.enabled === 'true';
         });
         refreshLayout();
+      },
+      complete: function() {
+        return setTimeout(function() {
+          getFeatures();
+        }, 5000);
       }
     });
   }
 
   function showHideHeader() {
     var header = getParameterByName('h');
-    if (Number.isNaN(Number(header)) || Number(header) === 0) {
+    if (isNaN(Number(header)) || Number(header) === 0) {
       $('.grid-head').hide();
     }
   }
@@ -354,7 +340,7 @@ $(document).ready(function(e) {
       if (bottomPosition < 120 && !loading && loadedCount[activeTab] === limit) {
         loading = true;
         limit += pageLimit;
-        activeTab === 'all' ? getLatestFeedbackList() : getPopularFeedbackList();
+        activeTab === 'all' ? getLatestFeedbackList(false) : getPopularFeedbackList(false);
       }
     };
     $(window).scroll(scrollHandler);
@@ -367,14 +353,11 @@ $(document).ready(function(e) {
     setLinkColors();
     getAuthorEmail();
     getFeatures();
-    getLatestFeedbackList();
-    getPopularFeedbackList();
     if (audienceQaEnabled) {
       startPolling();
     } else {
       showStayTuned();
     }
-    setInterval(getFeatures, 5000);
     setupInfiniteScroll();
   }
 

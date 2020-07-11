@@ -3,8 +3,8 @@
     --font-weight: 700;
     --loader-bg-color: transparent;
     --text-color: #fff;
-    --bg-color: #753CBD;
-    --brand-color: #753CBD;
+    --bg-color: #f78d2d;
+    --brand-color: #f78d2d;
     --bg-img-url: none;
 }
 
@@ -452,7 +452,7 @@ button:focus {
 .start .list-votes a.active,
 .start .list-votes a.active {
     background-color: #fff;
-    color: #753CBD;
+    color: var(--brand-color);
     position: relative;
     z-index: 2;
     transform: scale(1.05);
@@ -1345,7 +1345,7 @@ button:focus {
     text-align: center;
     padding: 25px 35px;
     flex: 0 0 auto;
-    background-color: #753CBD;
+    background-color: var(--bg-color);
     width: 100%;
 }
 .auth-head h2 {
@@ -1391,7 +1391,7 @@ button:focus {
 }
 
 .horizontal .auth {
-    background-color: #753CBD;
+    background-color: var(--bg-color);
 }
 .horizontal .auth-head {
     padding: 15px 35px;

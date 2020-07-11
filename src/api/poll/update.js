@@ -10,6 +10,7 @@ import logger from '../../controllers/aws/logging';
 import {UnauthorizedError} from '../../lib/errors/http';
 import PollSettings from '../../models/poll_settings';
 import stopPoll from '../../controllers/poll/stop';
+import getUser from '../../controllers/user/get';
 import VotePercentages from '../../api/poll/votePercentages';
 import clients from '../event/clients';
 import hash from 'hash.js';
@@ -273,15 +274,18 @@ const resetAll = async (req, res) => {
   }
 };
 
-const isScheduledPollAuthTokenValid = (req, res, next) => {
+const isScheduledPollAuthTokenValid = async (req, res, next) => {
   let token = hash.sha256().update(req.body.token).digest('hex');
   if (token === process.env.CRON_AUTH_TOKEN_HASH) {
-    req.user = {
-      id: req.body.userId
-    };
-    next();
+    try {
+      req.user = await getUser.byUserId(req.body.userId);
+      next();
+    } catch (e) {
+      e.status = 400;
+      next(e);
+    }
   } else {
-    return res.status(400).json({error: 'not permitted!'});
+    return res.status(401).end();
   }
 };
 

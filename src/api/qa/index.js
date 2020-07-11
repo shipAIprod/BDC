@@ -6,6 +6,7 @@ import { getCount } from '../feedback/list';
 
 const router = express.Router();
 
+router.get('/:userId', controller.getAllQAByUserId);
 router.get('/all/:accountName', controller.getAllQA);
 router.get('/starred/:accountName', controller.getStarredQA);
 router.get('/count/:accountName', controller.getUserByAccountName, getCount);
