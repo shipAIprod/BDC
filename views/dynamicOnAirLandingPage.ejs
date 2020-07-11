@@ -285,6 +285,7 @@
   <script>
     var accountName = getParameterByName('aN');
     var templateId = getParameterByName('id');
+    var ready = false;
 
     if(!templateId) {
       $('#instruction-message').show();
@@ -331,10 +332,11 @@
     $(document).ready(function() {
       // Some templates have an intitial loading animation
       setTimeout(function() {
-        console.log('iframe onload', window.parent.templateVfx, templateId);
-        typeof window.parent.templateVfx !== 'undefined' &&
+        ready = true;
+        console.log('iframe onload', parent.templateVfx, templateId);
+        typeof parent.templateVfx !== 'undefined' &&
         templateId &&
-        window.parent.templateVfx.iframeReady();
+        parent.templateVfx.iframeReady();
       }, 1000);
     });
   </script>
