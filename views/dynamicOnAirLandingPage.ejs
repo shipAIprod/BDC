@@ -285,6 +285,7 @@
   <script>
     var accountName = getParameterByName('aN');
     var templateId = getParameterByName('id');
+    const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
     var ready = false;
 
     if(!templateId) {
@@ -298,9 +299,9 @@
         document.getElementById('error-message').style.display = 'block';
         return;
       }
-      document.open();
+      !isIE11 && document.open();
       document.write(templatePage);
-      document.close();
+      !isIE11 && document.close();
       window.focus();
     });
 

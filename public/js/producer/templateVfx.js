@@ -5,6 +5,7 @@ var templateVfx = (function($) {
   const $parent = $('.prod-iframe');
   const $iframe = $('.prod-canvas');
   const $zoomText = $('.zoom-perc');
+  const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
   var iframePollCycles;
 
   const apiPrefix = function() {
@@ -49,7 +50,6 @@ var templateVfx = (function($) {
   };
 
   const init = function(data) {
-    const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
     $parent.addClass('loading');
     $iframe.attr('src', apiPrefix() + '/on-air/dynamic' + '?aN=' + data.accountName + '&id=' + data.id);
     if(isIE11()) {
