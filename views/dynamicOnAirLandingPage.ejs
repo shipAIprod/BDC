@@ -297,7 +297,7 @@
         document.getElementById('error-message').style.display = 'block';
         return;
       }
-      $('html').html(templatePage);
+      document.write(templatePage);
       window.focus();
     });
 
