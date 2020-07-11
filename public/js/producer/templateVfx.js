@@ -6,7 +6,6 @@ var templateVfx = (function($) {
   const $iframe = $('.prod-canvas');
   const $zoomText = $('.zoom-perc');
   const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
-  var iframePollCycles;
 
   const apiPrefix = function() {
     const host = window.location.host;
@@ -41,21 +40,10 @@ var templateVfx = (function($) {
     $('body').trigger('iframeReady');
   };
 
-  const waitForIframeReadyIE11 = function() {
-    if ($iframe[0].contentWindow.processed) {
-      return iframeReady();
-    }
-    --iframePollCycles;
-    iframePollCycles && setTimeout(waitForIframeReadyIE11, 750);
-  };
-
   const init = function(data) {
     $parent.addClass('loading');
     $iframe.attr('src', apiPrefix() + '/on-air/dynamic' + '?aN=' + data.accountName + '&id=' + data.id);
-    if(isIE11()) {
-      iframePollCycles = 20;
-      waitForIframeReadyIE11();
-    }
+    isIE11 && setTimeout(iframeReady, 5000);
   };
 
   return {
