@@ -285,8 +285,8 @@
   <script>
     var accountName = getParameterByName('aN');
     var templateId = getParameterByName('id');
+    var processed = false;
     const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
-    var ready = false;
 
     if(!templateId) {
       $('#instruction-message').show();
@@ -335,7 +335,7 @@
     $(document).ready(function() {
       // Some templates have an intitial loading animation
       setTimeout(function() {
-        ready = true;
+        processed = true;
         console.log('iframe onload', parent.templateVfx, templateId);
         typeof parent.templateVfx !== 'undefined' &&
         templateId &&

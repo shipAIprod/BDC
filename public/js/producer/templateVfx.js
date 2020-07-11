@@ -42,7 +42,7 @@ var templateVfx = (function($) {
   };
 
   const waitForIframeReadyIE11 = function() {
-    if ($iframe[0].contentWindow.ready) {
+    if ($iframe[0].contentWindow.processed) {
       return iframeReady();
     }
     --iframePollCycles;
