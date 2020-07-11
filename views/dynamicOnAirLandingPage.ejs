@@ -331,10 +331,10 @@
     $(document).ready(function() {
       // Some templates have an intitial loading animation
       setTimeout(function() {
-        console.log('iframe onload', parent.templateVfx, templateId);
-        typeof parent.templateVfx !== 'undefined' &&
+        console.log('iframe onload', window.parent.templateVfx, templateId);
+        typeof window.parent.templateVfx !== 'undefined' &&
         templateId &&
-        parent.templateVfx.iframeReady();
+        window.parent.templateVfx.iframeReady();
       }, 1000);
     });
   </script>
