@@ -295,7 +295,7 @@
     }
 
     getOnAirTemplate(function(err, templatePage) {
-      if(err) {
+      if(err && templateId) {
         document.getElementById('error-message').style.display = 'block';
         return;
       }
