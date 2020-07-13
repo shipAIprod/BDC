@@ -106,7 +106,7 @@ const rave = (function() {
       return new Noty({
         type: 'error',
         theme: 'metroui',
-        text: 'Gamification just be enabled to use this template'
+        text: 'Gamification must be enabled to use this template'
       }).show();
     }
     const authState = gamification.getAuthState();
