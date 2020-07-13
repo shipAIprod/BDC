@@ -3,17 +3,16 @@ import User from '../../models/user';
 import * as getFeedback from '../../controllers/feedback/get';
 import pollInfo from '../../controllers/poll/getPoll';
 import { isModerationEnabled } from '../../controllers/qa';
-import json2csv from 'json2csv';
-const json2csvParser = json2csv.Parser;
+import { Parser as json2csvParser } from 'json2csv';
 
 const getCountQueryParams = ({ userId, pollId, type, checkProfanity, hasVote, moderationEnabled, LastEvaluatedKey }) => {
   const params = {
-    TableName: "feedback",
-    IndexName: "userId-receivedTimeStamp-index",
-    Select: "COUNT",
-    KeyConditionExpression: "userId = :userId",
+    TableName: 'feedback',
+    IndexName: 'userId-receivedTimeStamp-index',
+    Select: 'COUNT',
+    KeyConditionExpression: 'userId = :userId',
     ExpressionAttributeValues: {
-      ":userId": +userId,
+      ':userId': +userId,
     }
   };
   if (LastEvaluatedKey) {
@@ -21,9 +20,9 @@ const getCountQueryParams = ({ userId, pollId, type, checkProfanity, hasVote, mo
   }
 
   if (pollId && !isNaN(+pollId)) {
-    params.FilterExpression = "#pollId = :pollId";
-    params.ExpressionAttributeNames = {"#pollId": "pollId"};
-    params.ExpressionAttributeValues[":pollId"] = +pollId;
+    params.FilterExpression = '#pollId = :pollId';
+    params.ExpressionAttributeNames = {'#pollId': 'pollId'};
+    params.ExpressionAttributeValues[':pollId'] = +pollId;
   }
 
   if (type) {
@@ -110,7 +109,7 @@ const feedbackCountAggregator = ({ userId, pollId, type, checkProfanity, hasVote
     if (!continueKey) {
       return cb(null, feedbackCount);
     }
-    getFeedbackCount({ userId, pollId, type, checkProfanity, hasVote, moderationEnabled, continueKey }, onFeedbackCount);
+    getFeedbackCount({userId, pollId, type, checkProfanity, hasVote, moderationEnabled, continueKey }, onFeedbackCount);
   };
   getFeedbackCount({ userId, pollId, type, checkProfanity, hasVote, moderationEnabled }, onFeedbackCount);
 };
@@ -152,7 +151,7 @@ export async function getCount(req, res, next) {
 }
 
 export function getLastReceived(req, res, next) {
-  if(req.query.pollId && !isNaN(Number(req.query.pollId))) {
+  if (req.query.pollId && !isNaN(Number(req.query.pollId))) {
     getFeedback.lastReceivedByPollId(Number(req.query.pollId), (err, feedback) => {
       if (err) {
         console.log('error when getting last received datetime by pollId', err);
@@ -204,7 +203,7 @@ export function getList(req, res) {
 }
 
 export const getOpenFeedback = (req, res, next) => {
-  if(isNaN(Number(req.query.id))) {
+  if (isNaN(Number(req.query.id))) {
     return res.status(400).end();
   }
   req.pollId = +req.query.id;
@@ -213,7 +212,7 @@ export const getOpenFeedback = (req, res, next) => {
 
 export const getListByPollId = (req, res) => {
   const states = ['all', 'unread', 'starred', 'archived', 'profane'];
-  if(!req.pollId ||
+  if (!req.pollId ||
      !req.query.state ||
      states.indexOf(req.query.state) === -1) {
     return res.status(400).end();
@@ -221,7 +220,7 @@ export const getListByPollId = (req, res) => {
 
   const selector = {};
   const refDateTime = req.query.refDateTime || 0;
-  if(req.query.state !== 'all') {
+  if (req.query.state !== 'all') {
     selector.selected = req.query.state;
   }
 
@@ -241,15 +240,15 @@ export const getListByPollId = (req, res) => {
 
 export const getCSV = (req, res) => {
   const { pollId } = req.params;
-  if(isNaN(+pollId)) {
+  if (isNaN(+pollId)) {
     return res.status(400).end();
   }
   pollInfo.getPollByPollId(pollId, (err, pollInfo) => {
-    if(err) {
+    if (err) {
       console.log('Failed to get poll info', err);
       return res.status(500).end();
     }
-    if(!pollInfo.poll_questions ||
+    if (!pollInfo.poll_questions ||
        !pollInfo.poll_questions[0] ||
        !pollInfo.poll_questions[0].question) {
       pollInfo.poll_questions = [{
@@ -260,30 +259,30 @@ export const getCSV = (req, res) => {
       pollId: +pollId,
       limit: -1,
       order: 'latest'
-    }, (err, data) => {
+    }, (err, data = []) => {
       if (err) {
         console.error('Failed to get feedback list', err);
         return res.status(500).end();
       }
-      const rows = [];
-      for(let i = 0; i < data.length; ++i) {
-        const author = pollInfo.poll_setting.anonymousVoting
-          ? 'Anonymous'
-          : (isNaN(+data[i].author) ? 'Web User' : data[i].author);
-        rows.push({
-          Question: pollInfo.poll_questions[0].question,
-          Message: data[i].message,
-          Author: author,
-          DateTime: new Date(data[i].receivedTimeStamp).toUTCString(),
-          State: data[i].state,
-          Source: data[i].source
-        });
-      }
+
+      const [{ question }] = pollInfo.poll_questions;
+
+      const rows = data.map(({ author, message, receivedTimeStamp, state, source }) => {
+        const answerAuthor = isNaN(+author) ? 'Web User' : author;
+        return {
+          Question: question,
+          Message: message,
+          Author: answerAuthor,
+          DateTime: new Date(receivedTimeStamp).toUTCString(),
+          State: state,
+          Source: source
+        };
+      });
 
       const headers = ['Question', 'Message', 'Author', 'DateTime', 'State', 'Source'];
       const parser = new json2csvParser({ fields: headers });
       const CSV = parser.parse(rows);
-      res.attachment(`${pollInfo.poll_questions[0].question}-feedback-${new Date().toLocaleString()}.csv`);
+      res.attachment(`${question}-feedback-${new Date().toLocaleString()}.csv`);
       res.send(CSV);
     });
   }, false);
@@ -292,35 +291,35 @@ export const getCSV = (req, res) => {
 export function insertUserIds(req, res) {
   User.findAll({
     attributes: ['userId', 'phoneNumber']
-  }).then(users => {
+  }).then((users) => {
     let phoneNumberUserIdMap = {};
     users.forEach((user) => {
-      if(user.phoneNumber) {
+      if (user.phoneNumber) {
         phoneNumberUserIdMap[user.phoneNumber] = user.dataValues.userId;
       }
     });
     const getParams = {
-      TableName: "feedback",
-      ProjectionExpression: "feedbackId, accountId, userId",
+      TableName: 'feedback',
+      ProjectionExpression: 'feedbackId, accountId, userId',
     };
     let updateParams = {
-      TableName: "feedback",
+      TableName: 'feedback',
       Key: {
-        "feedbackId": 0
+        feedbackId: 0
       },
-      UpdateExpression: "set userId = :userId",
+      UpdateExpression: 'set userId = :userId',
       ExpressionAttributeValues: {
-        ":userId": 0,
+        ':userId': 0,
       },
-      ReturnValues: "ALL_NEW"
+      ReturnValues: 'ALL_NEW'
     };
 
     connection.scan(getParams, function(err, data) {
       if (err || !data || !data.Items || !data.Items.length) {
         res.status(400).end();
       } else {
-        data.Items.forEach(feedback => {
-          if(feedback.userId || !phoneNumberUserIdMap[feedback.accountId]) return;
+        data.Items.forEach((feedback) => {
+          if (feedback.userId || !phoneNumberUserIdMap[feedback.accountId]) return;
           updateParams.Key.feedbackId = feedback.feedbackId;
           updateParams.ExpressionAttributeValues[':userId'] = +phoneNumberUserIdMap[feedback.accountId];
           connection.update(updateParams, function(err, data) {});
