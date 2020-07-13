@@ -11,16 +11,18 @@ const rave = (function() {
 
   const showErrorMessage = function(message) {
     if (!message.length) return;
-    $('.email-auth-error-message').text(message);
-    $('.email-auth-error-message').fadeIn(500);
+    $('.email-auth-error-message')
+    .text(message)
+    .fadeIn(500);
     hideLoader();
     $('.form-group .email').show();
     $('.auth-content .btn-enter').show();
   };
 
   const hideErrorMessage = function() {
-    $('.email-auth-error-message').text('');
-    $('.email-auth-error-message').hide();
+    $('.email-auth-error-message')
+    .text('')
+    .hide();
   };
 
   const validateFormFields = function(data) {
@@ -52,7 +54,8 @@ const rave = (function() {
       hideLoader();
     });
 
-    $('body').on('authComplete', function(e) {
+    $('body').on('authComplete', function() {
+      $('.auth').removeClass('visible');
       hideLoader();
     });
   };
@@ -98,6 +101,14 @@ const rave = (function() {
 
   const setupListeners = function() {
     onAuthStateChange();
+
+    if(!gamification) {
+      return new Noty({
+        type: 'error',
+        theme: 'metroui',
+        text: 'Gamification just be enabled to use this template'
+      }).show();
+    }
     const authState = gamification.getAuthState();
     if(authState === 'success') {
       hideLoader();
@@ -119,7 +130,7 @@ const rave = (function() {
 
   const autoLogin = function() {
     const emailQs = getParameterByName('email');
-    if(emailQs) {
+    if(gamification && emailQs) {
       login(getLoginParams(emailQs));
     } else {
       $('.form-group .email').show();
