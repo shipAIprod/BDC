@@ -316,12 +316,14 @@ button:focus {
   position: absolute;
   left: 0;
   top: 0;
-  width: 140%;
   height: 100%;
   z-index: 0;
   opacity: 0;
   transition: .8s ease-out;
   transform: scale3d(1.2, 1.2, 1.2);
+
+  position: fixed;
+  width: 100%;
 }
 
 .poll .bg:before {
@@ -1420,7 +1422,7 @@ button:focus {
 @media screen and (min-width: 700px) {
 
   body {
-    overflow: hidden;
+    overflow-x: hidden;
   }
 
   .content {
