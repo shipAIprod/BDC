@@ -5,6 +5,7 @@ var templateVfx = (function($) {
   const $parent = $('.prod-iframe');
   const $iframe = $('.prod-canvas');
   const $zoomText = $('.zoom-perc');
+  const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
 
   const apiPrefix = function() {
     const host = window.location.host;
@@ -42,6 +43,7 @@ var templateVfx = (function($) {
   const init = function(data) {
     $parent.addClass('loading');
     $iframe.attr('src', apiPrefix() + '/on-air/dynamic' + '?aN=' + data.accountName + '&id=' + data.id);
+    isIE11 && setTimeout(iframeReady, 5000);
   };
 
   return {

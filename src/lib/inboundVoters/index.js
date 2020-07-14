@@ -21,7 +21,6 @@ const batchAdd = async (userId, phoneNumbers) => {
         }
       })
     );
-
     await connection.batchWrite({
       RequestItems: {
         'cleared-phone-numbers': items

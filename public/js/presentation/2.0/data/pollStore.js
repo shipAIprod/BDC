@@ -363,7 +363,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     request.get({
       url: links.getActivePoll + accountName
     }, function(error, response) {
-      cb(null, response);
+      cb(error, response);
     });
   }
 
