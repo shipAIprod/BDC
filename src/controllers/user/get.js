@@ -73,6 +73,5 @@ export default {
   byType,
   byEmail,
   allUsersByGroup,
-  byGroup,
-  byUserId
+  byGroup
 };
