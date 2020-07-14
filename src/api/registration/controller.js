@@ -1,5 +1,5 @@
 import request from 'request-promise-native';
-import Sentry from '@sentry/node';
+import * as Sentry from '@sentry/node';
 import { parseNumber, getCountryCallingCode } from 'libphonenumber-js';
 import User from '../../models/user';
 import UserSettings from '../../models/user_settings';
