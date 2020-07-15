@@ -102,6 +102,7 @@ export const create = async (req, res, next) => {
         email: user.email
       }
     };
+    req.user = user;
     next();
   } catch (err) {
     if (err instanceof UniqueConstraintError) {
