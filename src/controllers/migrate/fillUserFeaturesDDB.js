@@ -59,6 +59,6 @@ export default async (req, res) => {
     submittedJobs = true;
   } catch (e) {
     console.log('Add user features to user-info table', e);
-    res.status(500).end();
+    next(e);
   }
 };
