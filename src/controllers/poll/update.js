@@ -5,6 +5,7 @@ import PollSetting from '../../models/poll_settings';
 import PollOption from '../../models/poll_option';
 import createPoll from '../../controllers/poll/create';
 import updatePoll from '../../controllers/poll/DDB/updatePoll';
+import BallotError from '../../lib/errors/BallotError';
 import connection from '../../modules/DDBConnection';
 const { Op } = sequelize;
 
@@ -316,30 +317,40 @@ const updateTextReplyRDS = async ({pollId, textReply}) => {
   });
 };
 
-const setProfanityProperty = (pollId, enabled) =>
-  connection.update({
-    TableName: 'poll',
-    Key: {
-      pollId: +pollId,
-    },
-    UpdateExpression: 'set profanityFilterEnabled = :enabled',
-    ExpressionAttributeValues: {
-      ':enabled': enabled,
-    },
-    ReturnValues: 'ALL_NEW',
-  }).promise();
+const setPollDDBProperty = (pollId, property, enabled) => {
+  try {
+    const propertyName = property === 'anonymousVoting' ? 'anonymityEnabled' : property;
+    return connection.update({
+      TableName: 'poll',
+      Key: {
+        pollId: +pollId,
+      },
+      UpdateExpression: `SET ${propertyName} = :enabled`,
+      ExpressionAttributeValues: {
+        ':enabled': enabled,
+      },
+      ReturnValues: 'ALL_NEW',
+    }).promise();
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'SET_POLL_DDB_PROPERTY', statusCode: 500 });
+  }
+};
 
 const setProperty = async ({ propertyName, value, pollId }) => {
-  const params = {};
-  params[propertyName] = value;
-  if (propertyName === 'profanityFilterEnabled') {
-    await setProfanityProperty(pollId, value);
-  }
-  return PollSetting.update(params, {
-    where: {
-      pollId
+  try {
+    const params = {};
+    params[propertyName] = value;
+    if (['profanityFilterEnabled', 'anonymousVoting'].indexOf(propertyName) !== -1) {
+      await setPollDDBProperty(pollId, propertyName, value);
     }
-  });
+    return PollSetting.update(params, {
+      where: {
+        pollId
+      }
+    });
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'SET_POLL_PROPERTY', statusCode: 500 });
+  }
 };
 
 export default {
