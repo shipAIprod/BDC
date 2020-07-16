@@ -294,7 +294,7 @@ const deletePhoneNumbers = (user) => {
 const releaseEventCode = (eventCode) =>
   PossibleEventCode.update({ used: null }, { where: { code: eventCode } });
 
-const process = async (userId) => {
+const processDeletion = async (userId) => {
   try {
     const userInfo = await getUserInfo(userId);
     if (userInfo) {
@@ -320,5 +320,5 @@ const process = async (userId) => {
 };
 
 export default {
-  process
+  process: processDeletion
 };
