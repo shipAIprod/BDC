@@ -246,7 +246,7 @@ const deleteFromDDB = async (userId, pollIds) => {
   DDBDeleteHelper.remove();
 };
 
-const deleteFromIndependentTables = (userId, pollIds, featureIds) =>
+const deleteFromIndependentTables = (userId, pollIds) =>
   Promise.all([
     deleteFromMediumTokens(userId),
     deleteFromEndpointSettings(userId),
@@ -256,8 +256,6 @@ const deleteFromIndependentTables = (userId, pollIds, featureIds) =>
     deleteFromNotifications(userId),
     deleteFromUserSettings(userId),
     deleteFromUserGroups(userId),
-    deleteFromUserFeaturesProperties(featureIds),
-    deleteFromUserFeatures(userId),
     deleteFromUserTemplates(userId),
     deleteFromUserAssets(userId),
     deletePollQuestionsOptions(pollIds),
@@ -302,7 +300,9 @@ const deleteUserContent = async (userId) => {
       await deletePhoneNumbers(userInfo);
       await deleteFromDDB(userId, pollIds);
       const featureIds = await getFeatureIds(userId);
-      await deleteFromIndependentTables(userId, pollIds, featureIds);
+      await deleteFromIndependentTables(userId, pollIds);
+      await deleteFromUserFeaturesProperties(featureIds);
+      await deleteFromUserFeatures(userId);
       await deleteQuestions(pollIds);
       await deleteFromCoreTables(userId);
       await releaseEventCode(userInfo.eventCode);
