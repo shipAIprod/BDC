@@ -496,6 +496,9 @@ function refreshPoll() {
   //showHideCaptcha();
   putPollContent();
   putStoryLink();
+  if(typeof cssVars === 'function') {
+    cssVars({});
+  }
 }
 
 function init() {
