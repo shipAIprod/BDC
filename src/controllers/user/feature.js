@@ -37,26 +37,20 @@ const getFeature = async (userId, featureId) => {
   }
 };
 
-//TODO: MOVE TO DDB PROVIDER LIB
-const setProfanityProperty = async (userId, enabled) => {
-  try {
-    return await connection.update({
-      TableName: 'user-info',
-      Key: {
-        userId: +userId,
-      },
-      UpdateExpression: 'set profanityFilterEnabled = :enabled',
-      ExpressionAttributeValues: {
-        ':enabled': enabled,
-      },
-      ReturnValues: 'ALL_NEW',
-    }).promise();
-  } catch (e) {
-    throw new BallotError({ message: e, id: 'USER_FEATURE_SET_PROFANITY', statusCode: 500 });
-  }
-};
+const setUserFeature = (userId, propertyName, enabled) =>
+  connection.update({
+    TableName: 'user-info',
+    Key: {
+      userId: +userId,
+    },
+    UpdateExpression: `SET ${propertyName} = :enabled`,
+    ExpressionAttributeValues: {
+      ':enabled': enabled,
+    },
+    ReturnValues: 'ALL_NEW',
+  }).promise();
 
-const setProperty = async ({ propertyName, key, value, userId }) => {
+const setProperty = async ({ propertyName, key, value, userId, allowedProperties }) => {
   //TODO: MOVE TO A MIDDLEWARE
   const { id: featureId } = await getFeatureByName(propertyName);
   if (!featureId) {
@@ -72,9 +66,8 @@ const setProperty = async ({ propertyName, key, value, userId }) => {
       statusCode: 403 
     });
   }
-
-  if (propertyName === 'profanityFilterEnabled') {
-    await setProfanityProperty(userId, value);
+  if (allowedProperties.indexOf(propertyName) !== -1) {
+    await setUserFeature(userId, propertyName, value);
   }
   
   //TODO: MOVE TO userFeatureProperties LIB
@@ -94,5 +87,6 @@ const setProperty = async ({ propertyName, key, value, userId }) => {
 
 export default {
   getUserFeatures,
-  setProperty
+  setProperty,
+  setUserFeature
 };
