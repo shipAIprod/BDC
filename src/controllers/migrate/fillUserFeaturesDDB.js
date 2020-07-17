@@ -5,9 +5,9 @@ import FeaturesController from '../user/feature';
 let submittedJobs = false;
 const userUpdates = [];
 const processLimit = {
-  local: 2,
-  staging: 10,
-  prod: 30
+  local: 10,
+  staging: 30,
+  prod: 100
 };
 let processerHandle;
 
@@ -33,7 +33,7 @@ export default async (req, res) => {
     if (!users) {
       res.status(404).end();
     }
-    processerHandle = setInterval(processUpdates, 1000);
+    processerHandle = setInterval(processUpdates, 200);
     res.status(200).end();
     for (const user of users) {
       const features = await FeaturesController.getUserFeatures(+user.id);
