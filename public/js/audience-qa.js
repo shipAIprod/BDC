@@ -286,11 +286,8 @@ $(document).ready(function(e) {
   function getFeatures() {
     oldFeatures = Object.assign({}, features);
     $.ajax({
-      url: apiPath + 'api/v1/open/user/features',
+      url: apiPath + 'api/v1/open/user/' + userId + '/features',
       type: 'GET',
-      data: {
-        userId: userId
-      },
       contentType: 'application/json',
       success: function(data) {
         data.forEach(function(item) {

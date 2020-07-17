@@ -24,6 +24,8 @@ let PollSetting = database.define('poll_setting', {
   WEBTemplateName: Sequelize.STRING,
   WEBBackgroundURI: Sequelize.STRING,
   WEBOnPollClosing: Sequelize.STRING,
+  stayTunedTemplate: Sequelize.STRING,
+  stayTunedBackground: Sequelize.STRING,
   WEBWidgetVoting: Sequelize.BOOLEAN,
   WEBStoryLinkURL: Sequelize.STRING,
   WEBStoryLinkText: Sequelize.STRING,

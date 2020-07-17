@@ -2,21 +2,21 @@ import express from 'express';
 import templateRenderer from './templateRenderer';
 import controller from './controller';
 import {login} from '../auth/auth.controller';
-import * as userController from '../users/users.controller';
-// import * as controller from './auth.controller';
+import * as userApi from '../users';
 import resourceLimitController from '../../controllers/responseLimit/index';
 
 const router = express.Router();
 
 router.post('/createUser', [
   controller.reCaptchaVerify,
-  userController.create,
+  userApi.create,
   controller.giveInitialAccountName,
-  userController.setEventCode,
+  userApi.setEventCode,
   controller.setDefaultTemplates,
   controller.setInitialTours,
   controller.giveInitialPlan,
-  resourceLimitController.insertInitialPlanResponseLimit,
+  resourceLimitController.setPlanResponseLimit,
+  userApi.saveUserInfo,
   controller.insertUserSettings,
   controller.insertEndpointSettings,
   controller.insertDefaultFeatures,
@@ -36,8 +36,11 @@ router.put('/changePlan', controller.changePlan);
 router.put('/unsubscribePlan', controller.unsubscribePlan);
 router.put('/updateCardInfo',  controller.validateCardParameters, controller.updateUserCardInfo);
 router.get('/available-phone-numbers', controller.getPhoneNumbers);
-router.put('/changePhoneNumber', controller.changePhoneNumber, controller.updateUser);
-router.put('/change-account-email', userController.changeAccountEmail);
+router.put('/changePhoneNumber',
+  controller.changePhoneNumber,
+  controller.updateUser
+);
+router.put('/change-account-email', userApi.changeAccountEmail);
 router.get('/signup-email', templateRenderer.renderEmailForm);
 
 module.exports = router;

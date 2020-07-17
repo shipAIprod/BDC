@@ -9,9 +9,10 @@ import analyticsOptionSourceNewStructure from '../../controllers/poll/DDB/analyt
 import updateDDBPhoneNumbers from '../../controllers/user/DDB/updatePhoneNumbers';
 import fillUserFeature from '../../controllers/migrate/fillUserFeatures';
 import { getTheFirstAccount, sendReply } from '../../controllers/migrate/recoverBrokenAccounts';
-import * as userController from '../users/users.controller';
+import * as userApi from '../users';
 import controller from '../registration/controller';
 import resourceLimitController from '../../controllers/responseLimit';
+import { addAccountNames } from '../../api/migrate/userInfo';
 
 const router = express.Router();
 
@@ -25,15 +26,17 @@ router.get('/updateDDBPhoneNumbers', updateDDBPhoneNumbers);
 router.get('/fillUserFeature', fillUserFeature);
 router.get('/fillMissingDataForOneAccount',
   getTheFirstAccount,
-  userController.setEventCode,
+  userApi.setEventCode,
   controller.setDefaultTemplates,
   controller.setInitialTours,
   controller.giveInitialPlan,
-  resourceLimitController.insertInitialPlanResponseLimit,
+  resourceLimitController.setPlanResponseLimit,
+  userApi.saveUserInfo,
   controller.insertUserSettings,
   controller.insertEndpointSettings,
   controller.addDefaultView,
   sendReply
 );
+router.get('/addAccountNamesToUserInfo', addAccountNames);
 
 module.exports = router;
