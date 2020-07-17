@@ -317,10 +317,10 @@ const updateTextReplyRDS = async ({pollId, textReply}) => {
   });
 };
 
-const setPollDDBProperty = (pollId, property, enabled) => {
+const setPollDDBProperty = async (pollId, property, enabled) => {
   try {
     const propertyName = property === 'anonymousVoting' ? 'anonymityEnabled' : property;
-    return connection.update({
+    await connection.update({
       TableName: 'poll',
       Key: {
         pollId: +pollId,
@@ -343,7 +343,7 @@ const setProperty = async ({ propertyName, value, pollId }) => {
     if (['profanityFilterEnabled', 'anonymousVoting'].indexOf(propertyName) !== -1) {
       await setPollDDBProperty(pollId, propertyName, value);
     }
-    return PollSetting.update(params, {
+    await PollSetting.update(params, {
       where: {
         pollId
       }

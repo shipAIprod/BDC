@@ -67,7 +67,7 @@ function broadcast(pollId) {
   });
 }
 
-const isUserFeatureEnabled = async (userId, featureName) => {
+const isUserLevelFeatureEnabled = async (userId, featureName) => {
   const userInfo = await docClient.get({
     TableName: 'user-info',
     Key: {
@@ -77,7 +77,7 @@ const isUserFeatureEnabled = async (userId, featureName) => {
   return (userInfo.Item || {})[featureName];
 };
 
-const isPollFeatureEnabled = async (pollId, featureName) => {
+const isPollLevelFeatureEnabled = async (pollId, featureName) => {
   const pollInfo = await docClient.get({
     TableName: 'poll',
     Key: {
@@ -90,8 +90,8 @@ const isPollFeatureEnabled = async (pollId, featureName) => {
 const isProfane = async (feedbackInfo) => {
   try {
     const profanityEnabled = (feedbackInfo || {}).pollId !== -1 ?
-      await isPollFeatureEnabled(feedbackInfo.pollId, 'profanityFilterEnabled') :
-      await isUserFeatureEnabled(feedbackInfo.userId, 'profanityFilterEnabled');
+      await isPollLevelFeatureEnabled(feedbackInfo.pollId, 'profanityFilterEnabled') :
+      await isUserLevelFeatureEnabled(feedbackInfo.userId, 'profanityFilterEnabled');
     return profanityEnabled && filter.isProfane(feedbackInfo.feedback);
   } catch (e) {
     console.log('isProfane function failed. Error:', e);
@@ -102,8 +102,8 @@ const isProfane = async (feedbackInfo) => {
 const isAnonymous = async (feedbackInfo) => {
   try {
     return ((feedbackInfo || {}).pollId !== -1 ?
-      await isPollFeatureEnabled(feedbackInfo.pollId, 'anonymityEnabled') :
-      await isUserFeatureEnabled(feedbackInfo.userId, 'anonymityEnabled'));
+      await isPollLevelFeatureEnabled(feedbackInfo.pollId, 'anonymityEnabled') :
+      await isUserLevelFeatureEnabled(feedbackInfo.userId, 'anonymityEnabled'));
   } catch (e) {
     console.log('isAnonymous function failed. Error:', e);
     return false;

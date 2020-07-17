@@ -49,6 +49,14 @@ export function getQAPage(req, res, next) {
   return getPageByAccountName(req.params.accountName, res);
 }
 
+const setAuthor = (data) => {
+  data.forEach((item) => {
+    item.authorName = item.isAnonymous ? 'Anonymous' : item.authorName;
+    item.author = item.isAnonymous && item.accountIdType === 'phoneNumber' ? 'Anonymous' : item.author;
+  });
+  return data
+};
+
 /**
  * @todo remove this after moving audience Q&A api to lambda
  */
@@ -102,7 +110,7 @@ const getListByUserId = async(req, res, next, selected) => {
         error.status = 400;
         return next(error);
       }
-      res.json(data);
+      res.json(setAuthor(data));
     });
   } catch (error) {
     error.status = 400;
@@ -165,7 +173,7 @@ const getList = async(req, res, next, selected) => {
           error.status = 400;
           return next(error);
         }
-        res.json(data);
+        res.json(setAuthor(data));
       });
     });
   } catch (error) {
