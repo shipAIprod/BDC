@@ -185,6 +185,7 @@ export function getList(req, res) {
     state = false;
   }
 
+  // @todo: Migrate to SLS
   getFeedback.list({
     userId: req.user.id,
     properties: {
@@ -225,6 +226,7 @@ export const getListByPollId = (req, res) => {
     selector.selected = req.query.state;
   }
 
+  // @todo: Migrate to SLS
   getFeedback.list({
     pollId: req.pollId,
     properties: selector,
@@ -256,6 +258,7 @@ export const getCSV = (req, res) => {
         question: 'Question'
       }];
     }
+    // @todo: Migrate to SLS
     getFeedback.list({
       pollId: +pollId,
       limit: -1,

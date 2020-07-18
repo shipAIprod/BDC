@@ -17,7 +17,7 @@ export default function(app) {
   router.use('/twitter', require('../api/twitter'));
   router.use('/registration', require('../api/registration'));
   router.use('/response', require('../api/response'));
-  router.use('/migrate', require('../api/migrate'));
+  router.use('/migrate', require('../api/migrate')); // @todo: Only admin users should be able to access this api
   router.use('/card', require('../api/card'));
   router.use('/payment', require('../api/payment'));
   router.use('/open', require('../api/open'));
