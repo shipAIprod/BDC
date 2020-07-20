@@ -20,7 +20,7 @@ $(document).ready(function(e) {
 
   function addItem(data, tab, append) {
     append = append || false;
-    var authorName = features.anonymityEnabled && data.isAnonymous ? 'Anonymous' : data.authorName;
+    var authorName = data.authorName;
     var letter = authorName ? authorName[0] : '';
     var $item = $('.templates .answer').clone();
     $item.find('.avatar').text(letter);
@@ -281,6 +281,11 @@ $(document).ready(function(e) {
         stopPolling = true;
         showStayTuned();
       }
+    }
+    if (features.anonymityEnabled) {
+      $questionForm.addClass('anonymous-question');
+    } else {
+      $questionForm.removeClass('anonymous-question');
     }
   }
 
