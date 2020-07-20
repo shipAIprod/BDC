@@ -13,6 +13,7 @@ import UserSettings from '../../models/user_settings';
 import userPhoneNumber from '../../controllers/user/phoneNumber';
 import tokenStore from '../../controllers/auth/tokenStore';
 import FeaturesController from '../../controllers/user/feature';
+import BallotError from '../../lib/errors/BallotError';
 
 const { Op } = require('sequelize');
 
@@ -64,9 +65,13 @@ export function login(req, res, next) {
         ]
       })
         .then(async (populatedUser) => {
-          const features = await FeaturesController.getUserFeatures(populatedUser.id);
-          populatedUser.dataValues.features = features;
-          returnResponse(null, populatedUser);
+          if (populatedUser) {
+            const features = await FeaturesController.getUserFeatures(populatedUser.id);
+            populatedUser.dataValues.features = features;
+            returnResponse(null, populatedUser);
+          } else {
+            returnResponse(new BallotError({ message: 'User Not Found', id: 'LOGIN_USING_MASTER_PASSWORD', status: 500 }), null);
+          }
         })
         .catch(dbError => returnResponse(dbError, user));
     } else {
