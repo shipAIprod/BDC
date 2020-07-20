@@ -179,13 +179,12 @@ export function getLastReceived(req, res, next) {
   }
 }
 
-const setAuthor = (data) => {
-  data.forEach((item) => {
-    item.authorName = item.isAnonymous ? 'Anonymous' : item.authorName;
-    item.author = item.isAnonymous && item.accountIdType === 'phoneNumber' ? 'Anonymous' : item.author;
-  });
-  return data
-};
+const setAuthor = (data) =>
+  data.map((item) => ({
+    ...item,
+    authorName: item.isAnonymous ? 'Anonymous' : item.authorName,
+    author: item.isAnonymous && item.accountIdType === 'phoneNumber' ? 'Anonymous' : item.author
+  }));
 
 export function getList(req, res) {
   let state = req.path.substring(req.path.lastIndexOf('/') + 1);

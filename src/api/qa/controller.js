@@ -49,13 +49,12 @@ export function getQAPage(req, res, next) {
   return getPageByAccountName(req.params.accountName, res);
 }
 
-const setAuthor = (data) => {
-  data.forEach((item) => {
-    item.authorName = item.isAnonymous ? 'Anonymous' : item.authorName;
-    item.author = item.isAnonymous && item.accountIdType === 'phoneNumber' ? 'Anonymous' : item.author;
-  });
-  return data
-};
+const setAuthor = (data) =>
+  data.map((item) => ({
+    ...item,
+    authorName: item.isAnonymous ? 'Anonymous' : item.authorName,
+    author: item.isAnonymous && item.accountIdType === 'phoneNumber' ? 'Anonymous' : item.author
+  }));
 
 /**
  * @todo remove this after moving audience Q&A api to lambda
