@@ -1016,7 +1016,7 @@ body {
 }
 
 .rave-tabs.nav-tabs-simple > li > .nav-link::before {
-    background-color: #f98e2b;
+    background-color: #007cc2;
 }
 
 .nav-tabs-simple > li > .nav-link:hover {
@@ -1030,7 +1030,7 @@ body {
 }
 
 .rave-tabs.nav-tabs-simple > li > .nav-link.active {
-    color: #f98e2b;
+    color: #007cc2;
 }
 
 .nav-tabs-simple > li > .nav-link.active::before {
