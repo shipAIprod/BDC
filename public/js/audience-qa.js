@@ -282,11 +282,7 @@ $(document).ready(function(e) {
         showStayTuned();
       }
     }
-    if (features.anonymityEnabled) {
-      $questionForm.addClass('anonymous-question');
-    } else {
-      $questionForm.removeClass('anonymous-question');
-    }
+    $questionForm[ features.anonymityEnabled ? 'addClass' : 'removeClass' ]('anonymous-question');
   }
 
   function getFeatures() {
