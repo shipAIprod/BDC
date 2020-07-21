@@ -756,9 +756,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     if (((pollInfo || {}).poll_settings || {}).stayTunedTemplate === 'custom') {
       return pollInfo.poll_setting.stayTunedTemplate + '?background=' + pollInfo.poll_setting.stayTunedBackground;
     }
-    return pollInfo && pollInfo.poll_setting && pollInfo.poll_setting.stayTunedTemplate
-      ? pollInfo.poll_setting.stayTunedTemplate
-      : 'rainbow';
+
+    return ((pollInfo || {}).poll_settings || {}).stayTunedTemplate || 'rainbow';
   }
 
   return {
