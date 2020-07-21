@@ -20,10 +20,11 @@ $(document).ready(function(e) {
 
   function addItem(data, tab, append) {
     append = append || false;
-    var letter = data.authorName ? data.authorName[0] : '';
+    var authorName = data.authorName;
+    var letter = authorName ? authorName[0] : '';
     var $item = $('.templates .answer').clone();
     $item.find('.avatar').text(letter);
-    $item.find('.user-name').text(data.authorName);
+    $item.find('.user-name').text(authorName);
     $item.find('.answer-copy').text(data.message);
     $item.find('.answer-actions .btn-upvote .mb-0').text(data.voteCount);
     $item.addClass('author' +data.author);
@@ -281,6 +282,7 @@ $(document).ready(function(e) {
         showStayTuned();
       }
     }
+    $questionForm[ features.anonymityEnabled ? 'addClass' : 'removeClass' ]('anonymous-question');
   }
 
   function getFeatures() {
