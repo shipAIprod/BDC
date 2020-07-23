@@ -50,17 +50,16 @@ const archiveFeedback = ({ pollId, userId, newState }, cb) => {
         state: 'noFeedback'
       });
     }
-    for (let i = 0; i < data.length; i++) {
-      try {
-        await state(
+    try {
+      for (let i = 0; i < data.length; i++) {
+        state(
           userId,
           data[i].feedbackId,
           'archived'
         );
-        cb(null, true);
-      } catch (err) {
-        cb(err);
       }
+    } catch (e) {
+      cb(e);
     }
     cb(null, {
       state: 'processing'
