@@ -185,19 +185,23 @@ function stopPoll(req, res, next) {
   });
 }
 
-function starFeedback(req, res, next) {
+const starFeedback = async (req, res, next) => {
   const star = req.query.star && req.query.star === '0' ? false : true;
-  updateFeedback.state(req.userFromCustomerAPI.id, req.query.feedbackId, star ? 'starred' : 'archived', (err, result) => {
-    if (err) {
-      if (err.code === 'ConditionalCheckFailedException') {
-        return res.send(responseHandler.errorHandler(400, 'Not authorized to modify this comment!', req.query.output));
-      }
-      console.log('error when starring the feedback', err);
-      return res.send(responseHandler.errorHandler(500, 'Error when starring the feedback', req.query.output));
-    }
+  try {
+    await updateFeedback.state(
+      req.userFromCustomerAPI.id,
+      req.query.feedbackId,
+      star ? 'starred' : 'archived',
+    );
     next();
-  });
-}
+  } catch (err) {
+    if (err.code === 'ConditionalCheckFailedException') {
+      return res.send(responseHandler.errorHandler(400, 'Not authorized to modify this comment!', req.query.output));
+    }
+    console.log('error when starring the feedback', err);
+    return res.send(responseHandler.errorHandler(500, 'Error when starring the feedback', req.query.output));
+  }
+};
 
 function log(req, res) {
   try {

@@ -17,14 +17,14 @@ function updateUsers({pollId, feedbackId, oldState, newState}) {
   });
 }
 
-export function stateChange(req, res) {
+export const stateChange = async (req, res) => {
   const { id: feedbackId, oldState, newState, pollId } = req.body;
   if (!feedbackId || !oldState || !newState || !pollId ||
     ['archived', 'unread', 'starred', 'profane'].indexOf(oldState) === -1 ||
     ['archived', 'unread', 'starred', 'profane', 'removed'].indexOf(newState) === -1) {
     return res.status(400).json('Invalid data');
   }
-  const onFeedbackUpdated = function(err) {
+  const onFeedbackUpdated = (err) => {
     if (err) {
       console.log('Feedback stateChange failed:', err);
       return res.status(400).json('Failed to update feedback');
@@ -41,7 +41,12 @@ export function stateChange(req, res) {
   if (newState === 'removed') {
     remove(feedbackId, onFeedbackUpdated);
   } else {
-    updateFeedback.state(req.user.id, feedbackId, newState, onFeedbackUpdated);
+    try {
+      await updateFeedback.state(req.user.id, feedbackId, newState);
+      onFeedbackUpdated(null, true);
+    } catch (err) {
+      onFeedbackUpdated(err);
+    }
   }
 }
 
@@ -68,6 +73,21 @@ export const deleteForPoll = (req, res) => {
 };
 
 export const deleteForUser = (req, res) => {
+  const {
+    user: {
+      id: userId
+    },
+    params: {
+      state
+    }
+  } = req;
+  deleteFeedback.forUser({
+    state,
+    userId
+  }, (err, info) => err ? res.status(500).end() : res.json(info).end());
+};
+
+export const archiveForUser = (req, res) => {
   const {
     user: {
       id: userId

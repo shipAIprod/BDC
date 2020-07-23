@@ -1,7 +1,7 @@
 import express from 'express';
 
 import { getList, getCount, getLastReceived, insertUserIds, getListByPollId, getOpenFeedback, getCSV } from './list';
-import { stateChange, deleteForPoll, deleteForUser } from './actions';
+import { stateChange, deleteForPoll, deleteForUser, archiveForUser } from './actions';
 
 const router = express.Router();
 
@@ -16,6 +16,7 @@ router.get('/open', getOpenFeedback, getListByPollId); // TODO: is this an appro
 router.put('/', stateChange);
 router.delete('/poll/:pollId/:state', deleteForPoll);
 router.delete('/user/:state', deleteForUser);
+router.post('/archive', archiveForUser);
 
 // Migrations
 router.get('/insertUserIds', insertUserIds);
