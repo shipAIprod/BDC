@@ -406,6 +406,10 @@ var Poll = (function() {
     return hasSettings() && pollInfo.poll_setting.WEBVotingEnabled && pollInfo.isActive && pollInfo.poll_questions.length > 0;
   }
 
+  function isDynamicLink() {
+    return viewType === 'dynamic';
+  }
+
   function removedStoryLink() {
     haveStoryLinkElement = false;
   }
@@ -579,6 +583,7 @@ var Poll = (function() {
     getLatestModel: getActivePollData,
     activePollChanged: activePollChanged,
     isActive: isVoteable,
+    isDynamicLink: isDynamicLink,
     hasActiveLink: hasActiveLink,
     removedStoryLink: removedStoryLink,
     addedStoryLink: addedStoryLink,
