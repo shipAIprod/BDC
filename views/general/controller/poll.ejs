@@ -65,8 +65,7 @@ var Poll = (function() {
 
   function onNewActivePoll(data) {
     console.log('onNewActivePoll', data);
-    if(['nextPoll', 'leaderboard', 'CTA', 'dynamic'].indexOf(viewType) === -1 ||
-       typeof data.response === 'undefined') return;
+    if(!isDynamicLink() || typeof data.response === 'undefined') return;
     lastActivePollId = data.response.id && Number(data.response.id);
     hasActivePollChanged = true;
 
@@ -401,12 +400,13 @@ var Poll = (function() {
     return '';
   }
 
+  // For static links, poll is always voteable, for dynamic, depends on active state
   function isVoteable() {
-    return hasSettings() && pollInfo.poll_setting.WEBVotingEnabled && pollInfo.isActive && pollInfo.poll_questions.length > 0;
+    return hasSettings() && pollInfo.poll_setting.WEBVotingEnabled && pollInfo.poll_questions.length > 0 && ( isDynamicLink() ? pollInfo.isActive : true);
   }
 
   function isDynamicLink() {
-    return viewType === 'dynamic';
+    return ['dynamic', 'nextPoll', 'CTA', 'leaderboard'].indexOf(viewType) !== -1;
   }
 
   function removedStoryLink() {
