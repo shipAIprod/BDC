@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="234px" height="296px" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Rectangle Copy 41</title>
+    <defs>
+        <linearGradient x1="21.4549144%" y1="4.79345934%" x2="64.3016699%" y2="89.7387749%" id="linearGradient-1">
+            <stop stop-color="#FFFFFF" offset="0%"></stop>
+            <stop stop-color="#FFFFFF" stop-opacity="0" offset="36.7213894%"></stop>
+            <stop stop-color="#FFFFFF" offset="100%"></stop>
+        </linearGradient>
+    </defs>
+    <g id="Final" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" opacity="0.400000006">
+        <g id="excitem-nbc-miami5-full" transform="translate(-1295.000000, -215.000000)" stroke="url(#linearGradient-1)" stroke-width="2">
+            <rect id="Rectangle-Copy-41" x="1296" y="216" width="232" height="294" rx="4"></rect>
+        </g>
+    </g>
+</svg>
