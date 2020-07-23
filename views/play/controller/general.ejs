@@ -44,7 +44,7 @@ $(document).ready(function() {
   if (!Poll.hasActiveLink()) return;
   refreshView();
   setupReactivity();
-  detectMissedEvents();
+  Poll.isDynamicLink() && detectMissedActivePollEvent();
 });
 
 //-- Show Form and Results --//
@@ -196,7 +196,7 @@ function setupReactivity() {
   }, true);
 }
 
-function detectMissedEvents() {
+function detectMissedActivePollEvent() {
   accountName && Poll.getActivePollByAccountName(accountName, function(err, activePoll) {
     ++activePollRequestCount;
     if (!err && ((activePoll && !Poll.isActive() && activePoll.WEB) || (!activePoll && Poll.isActive()))) {
@@ -204,7 +204,7 @@ function detectMissedEvents() {
     } else {
       if (activePollRequestCount >= 10) return;
       return setTimeout(function() {
-        detectMissedEvents();
+        detectMissedActivePollEvent();
       }, 500);
     }
   });
