@@ -1387,7 +1387,7 @@ i {
   flex: 0 0 auto;
 
   /* IE 11 alignment fix */
-  display: inline-block;
+  display: block;
 }
 
 .cblock--responses .cblock__head p {
@@ -1518,7 +1518,7 @@ i {
 }
 
 .list-responses--withlike>li {
-  position: relative;
+  position: relative; 
 }
 
 .list-responses--withliketop .btn-likeresponse {
