@@ -87,17 +87,15 @@ export const deleteForUser = (req, res) => {
   }, (err, info) => err ? res.status(500).end() : res.json(info).end());
 };
 
-export const archiveForUser = (req, res) => {
-  const {
-    user: {
-      id: userId
-    },
-    params: {
-      state
-    }
-  } = req;
-  deleteFeedback.forUser({
-    state,
-    userId
-  }, (err, info) => err ? res.status(500).end() : res.json(info).end());
+export const archiveForUser = async (req, res, next) => {
+  try {
+    const {
+      user: {
+        id: userId
+      }
+    } = req;
+    res.json(await updateFeedback.archiveAll({ userId }));
+  } catch (e) {
+    next(e);
+  }
 };

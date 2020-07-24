@@ -33,20 +33,19 @@ export const state = (userId, feedbackId, newState) => new Promise((resolve, rej
   });
 });
 
-const archiveFeedback = ({ pollId, userId }, cb) => {
+export const archiveAll = ({ userId }) => new Promise((resolve, reject) => {
   getFeedback.list({
-    pollId,
+    pollId: -1,
     order: 'latest',
     limit: -1,
     userId,
     properties: {}
-  }, async (err, data) => {
+  }, (err, data) => {
     if (err) {
-      console.log('Failed to get Feedback list to delete', err);
-      return cb(err);
+      return reject(err);
     }
     if (!data || !data.length) {
-      return cb(null, {
+      return resolve({
         state: 'noFeedback'
       });
     }
@@ -59,14 +58,10 @@ const archiveFeedback = ({ pollId, userId }, cb) => {
         );
       }
     } catch (e) {
-      cb(e);
+      reject(e);
     }
-    cb(null, {
+    resolve({
       state: 'processing'
     });
   });
-};
-
-export const forUser = ({ userId, state }, cb) => {
-  (userId) && archiveFeedback({ pollId: -1, state, userId }, cb);
-};
+});
