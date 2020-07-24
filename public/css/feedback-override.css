@@ -31,3 +31,9 @@
 .join-event.event-response.embed-version .cblock {
   overflow: visible;
 }
+
+.word-cloud-content {
+  width: 40%;
+  margin: 0 auto;
+  max-width: 500px;
+}

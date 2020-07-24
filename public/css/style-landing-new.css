@@ -726,7 +726,8 @@ i {
 
   /* IE 11 alignment fix */
   display: table;
-  width: 100%;
+  max-width: 450px;
+  margin: 0 auto; 
   height: 100%;
 }
 
@@ -1518,7 +1519,6 @@ i {
 
 .list-responses--withlike>li {
   position: relative;
-  padding-right: 80px;
 }
 
 .list-responses--withliketop .btn-likeresponse {
