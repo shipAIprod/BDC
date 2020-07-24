@@ -3630,6 +3630,18 @@ i {
   font-size: 2.45em;
 }
 
+@media only screen and (max-height: 600px) {
+  .presentation .presentation__title h1 {
+    font-size: 1.5em;
+  }
+}
+
+@media only screen and (max-width: 700px) {
+  .presentation .presentation__title h1 {
+    font-size: 1.5em;
+  }
+}
+
 .presentation .presentation__title .badge {
   background-color: rgba(38, 38, 51, 0.08);
   position: relative;
@@ -5254,7 +5266,7 @@ i {
 
 .presentationchart.presentationchart--column {
   display: none;
-  bottom: 70px;
+  bottom: 0;
 }
 
 .presentationchart.presentationchart--columnweb {
