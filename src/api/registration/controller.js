@@ -1,4 +1,5 @@
 import request from 'request-promise-native';
+import * as Sentry from '@sentry/node';
 import { parseNumber, getCountryCallingCode } from 'libphonenumber-js';
 import User from '../../models/user';
 import UserSettings from '../../models/user_settings';
@@ -540,7 +541,9 @@ const reCaptchaVerify = async (req, res, next) => {
     if(!reCaptchaRes.success ||
        reCaptchaRes.action !== 'signup' ||
        reCaptchaRes.score < 0.5) {
-      throw new Error('Possible BOT/FAKE request');
+      // @todo: Temporarily removing this, as it's eating away half our traffic
+      // throw new Error('Possible BOT/FAKE request');
+      Sentry.captureMessage(reCaptchaRes);
     }
     next();
   } catch(e) {

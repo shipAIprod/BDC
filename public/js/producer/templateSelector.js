@@ -30,11 +30,19 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
     });
   };
 
+  const getTemplateById = function(id) {
+    var result = templates[ [].find ? 'find' : 'filter' ](function(item) { return item.id === id; });
+    if(result.length) {
+      result = result[0];
+    }
+    return result;
+  };
+
   const setupListeners = function() {
     $container.on('click', '.prod-asset', function(e) {
       e.preventDefault();
       const id = +$(this).attr('data-id');
-      const template = templates.find(function(item) { return item.id === id; });
+      const template = getTemplateById(id);
       $('.prod-asset').removeClass('active');
       $(this).addClass('active');
       settingsStore
