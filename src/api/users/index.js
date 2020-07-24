@@ -536,7 +536,7 @@ export const setProperty = [
         key,
         value,
         userId,
-        SET_PROPERTY_ALLOWED_KEYS
+        allowedProperties: SET_PROPERTY_ALLOWED_KEYS
       });
       res.sendStatus(200);
     } catch (e) {
