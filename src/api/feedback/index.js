@@ -16,7 +16,7 @@ router.get('/open', getOpenFeedback, getListByPollId); // TODO: is this an appro
 router.put('/', stateChange);
 router.delete('/poll/:pollId/:state', deleteForPoll);
 router.delete('/user/:state', deleteForUser);
-router.post('/archive', archiveForUser);
+router.post('/all/archive', archiveForUser);
 
 // Migrations
 router.get('/insertUserIds', insertUserIds);
