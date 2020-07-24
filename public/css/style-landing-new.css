@@ -726,7 +726,8 @@ i {
 
   /* IE 11 alignment fix */
   display: table;
-  width: 100%;
+  max-width: 450px;
+  margin: 0 auto; 
   height: 100%;
 }
 
@@ -1386,7 +1387,7 @@ i {
   flex: 0 0 auto;
 
   /* IE 11 alignment fix */
-  display: inline-block;
+  display: block;
 }
 
 .cblock--responses .cblock__head p {
@@ -1517,8 +1518,7 @@ i {
 }
 
 .list-responses--withlike>li {
-  position: relative;
-  padding-right: 80px;
+  position: relative; 
 }
 
 .list-responses--withliketop .btn-likeresponse {
