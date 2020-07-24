@@ -33,7 +33,7 @@ export const state = (userId, feedbackId, newState) => new Promise((resolve, rej
   });
 });
 
-const archiveFeedback = ({ pollId, userId, newState }, cb) => {
+const archiveFeedback = ({ pollId, userId }, cb) => {
   getFeedback.list({
     pollId,
     order: 'latest',
