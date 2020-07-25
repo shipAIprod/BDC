@@ -4,6 +4,7 @@ const noPercentageSign = $('body').hasClass('no-percentage-sign');
 const responsiveText = $('body').hasClass('responsive-text');
 const noActiveOptions = $('body').hasClass('no-active-option');
 const hasVerticalBars = $('body').hasClass('vertical-bars');
+const isLowerThird = $('body').hasClass('lower-third');
 var initAnim = false;
 
 $(document).ready(function() {
@@ -85,7 +86,7 @@ function putPollContent() {
   const pollOptions = Poll.getOptions();
   const numOptions = pollOptions.length;
 
-  if(numOptions === 2) {
+  if(numOptions === 2 && !isLowerThird) {
     $('main').addClass('swcontent-2options');
   }
   var hasImages = false;
