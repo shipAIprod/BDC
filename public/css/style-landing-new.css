@@ -725,10 +725,17 @@ i {
   justify-content: center;
 
   /* IE 11 alignment fix */
-  display: table;
+  display: block;
   width: 450px;
   max-width: 100%;
   margin: 0 auto; 
+  height: 100%;
+}
+
+
+.join-event .content .v-align {
+  display: table;
+  width: 100%;
   height: 100%;
 }
 
