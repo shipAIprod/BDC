@@ -33,8 +33,9 @@ export const state = (userId, feedbackId, newState) => new Promise((resolve, rej
   });
 });
 
-export const archiveAll = ({ userId }) => new Promise((resolve, reject) => {
+export const archiveAll = ({ userId, pollId }) => new Promise((resolve, reject) => {
   getFeedback.list({
+    pollId,
     order: 'latest',
     limit: -1,
     userId,
