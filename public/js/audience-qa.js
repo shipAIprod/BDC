@@ -79,7 +79,7 @@ $(document).ready(function(e) {
       initializeList([]);
     }
     $.ajax({
-      url: apiPath + 'api/v1/questionAnswer/all/' + accountName,
+      url: qaApi + accountName,
       type: 'GET',
       data: {
         refDateTime: filter === 'popularity' ? 0 : lastReceived,

@@ -83,6 +83,7 @@ function getFeedback(req, res, next) {
     excluded: (req.query.is_starred && req.query.is_starred === 'false' || req.query.is_starred === '0') ? 'starred' : false
   };
 
+  // @todo: Migrate to SLS
   getFeedbackController.list({
     userId: req.userFromCustomerAPI.id,
     properties: stateExpression

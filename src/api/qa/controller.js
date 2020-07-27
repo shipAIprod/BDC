@@ -1,8 +1,6 @@
 import * as UserHelper from '../../helpers/user';
 import getPoll from '../../controllers/poll/getPoll';
-import * as getFeedback from '../../controllers/feedback/get';
 import * as userLib from '../../lib/users';
-import { isModerationEnabled } from '../../controllers/qa';
 
 function getPageByAccountName(accountName, res) {
   getPoll.getActivePollByAccount(accountName, (err, poll) => {
