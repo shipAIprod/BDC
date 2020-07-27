@@ -726,7 +726,8 @@ i {
 
   /* IE 11 alignment fix */
   display: table;
-  max-width: 450px;
+  width: 450px;
+  max-width: 100%;
   margin: 0 auto; 
   height: 100%;
 }
