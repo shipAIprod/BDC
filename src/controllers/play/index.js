@@ -263,7 +263,8 @@ const loadAudienceTemplate = (req, res) => {
     accountName: req.accountName,
     basePath: process.env.API_ROOT,
     activePollURL: '',
-    qaApi: `${process.env.AWS_API_GW_CTRL_API_URL}/api/public/qa/`
+    qaApi: `${process.env.AWS_API_GW_CTRL_API_URL}/api/public/qa/`,
+    userFeatureApi: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/features/`
   });
 
   userLib.getUserByAccountName(req.accountName, async (error, user) => {
