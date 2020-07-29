@@ -265,24 +265,39 @@ export const getCSV = (req, res) => {
         return res.status(500).end();
       }
 
-      const [{ question }] = pollInfo.poll_questions;
+      const [{ question: pollQuestion }] = pollInfo.poll_questions;
 
-      const rows = data.map(({ author, message, receivedTimeStamp, state, source }) => {
-        const answerAuthor = isNaN(+author) ? 'Web User' : author;
-        return {
-          Question: question,
-          Message: message,
-          Author: answerAuthor,
-          DateTime: new Date(receivedTimeStamp).toUTCString(),
-          State: state,
-          Source: source
-        };
+      const dataRows = data.map((answer) => {
+        const {
+          isAnonymous,
+          accountIdType,
+          author,
+          message: Message,
+          receivedTimeStamp,
+          state: State,
+          source: Source
+        } = answer;
+
+        const Author = isAnonymous
+          ? 'Anonymous'
+          : accountIdType === 'phoneNumber'
+            ? author
+            : 'Web User';
+
+          return {
+            Question: pollQuestion,
+            Message,
+            Author,
+            DateTime: new Date(receivedTimeStamp).toUTCString(),
+            State,
+            Source
+          };
       });
 
       const headers = ['Question', 'Message', 'Author', 'DateTime', 'State', 'Source'];
       const parser = new json2csvParser({ fields: headers });
-      const CSV = parser.parse(rows);
-      res.attachment(`${question}-feedback-${new Date().toLocaleString()}.csv`);
+      const CSV = parser.parse(dataRows);
+      res.attachment(`${pollQuestion}-feedback-${new Date().toLocaleString()}.csv`);
       res.send(CSV);
     });
   }, false);
@@ -291,18 +306,8 @@ export const getCSV = (req, res) => {
 export function insertUserIds(req, res) {
   User.findAll({
     attributes: ['userId', 'phoneNumber']
-  }).then((users) => {
-    let phoneNumberUserIdMap = {};
-    users.forEach((user) => {
-      if (user.phoneNumber) {
-        phoneNumberUserIdMap[user.phoneNumber] = user.dataValues.userId;
-      }
-    });
-    const getParams = {
-      TableName: 'feedback',
       ProjectionExpression: 'feedbackId, accountId, userId',
     };
-    let updateParams = {
       TableName: 'feedback',
       Key: {
         feedbackId: 0
