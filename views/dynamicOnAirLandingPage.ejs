@@ -285,6 +285,8 @@
   <script>
     var accountName = getParameterByName('aN');
     var templateId = getParameterByName('id');
+    var processed = false;
+    const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
 
     if(!templateId) {
       $('#instruction-message').show();
@@ -293,13 +295,13 @@
     }
 
     getOnAirTemplate(function(err, templatePage) {
-      if(err) {
+      if(err && templateId) {
         document.getElementById('error-message').style.display = 'block';
         return;
       }
-      document.open();
+      !isIE11 && document.open();
       document.write(templatePage);
-      document.close();
+      !isIE11 && document.close();
       window.focus();
     });
 
@@ -332,7 +334,8 @@
     }
     $(document).ready(function() {
       // Some templates have an intitial loading animation
-      setTimeout(() => {
+      setTimeout(function() {
+        processed = true;
         console.log('iframe onload', parent.templateVfx, templateId);
         typeof parent.templateVfx !== 'undefined' &&
         templateId &&

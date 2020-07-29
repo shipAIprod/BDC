@@ -1,5 +1,4 @@
 import connection from '../../modules/DDBConnection';
-import getPoll from '../../controllers/poll/getPoll';
 import MediumToken from '../../models/medium_token';
 import OnAirSchedule from '../../models/on_air_schedule';
 import PasswordReset from '../../models/password_reset';
@@ -22,6 +21,8 @@ import * as MessagingService from "../../controllers/twilio/messagingService";
 import PossibleEventCode from "../../models/possible_event_code";
 import UserFeature from '../../models/user_feature';
 import UserFeatureProperties from '../../models/user_features_properties';
+import BallotError from '../../lib/errors/BallotError';
+
 // import Tour from '../../models/tour'; // add tour when ready to merge with master
 const { Op } = require('sequelize');
 
@@ -247,7 +248,7 @@ const deleteFromDDB = async (userId, pollIds) => {
   DDBDeleteHelper.remove();
 };
 
-const deleteFromIndependentTables = (userId, pollIds, featureIds) =>
+const deleteFromIndependentTables = (userId, pollIds) =>
   Promise.all([
     deleteFromMediumTokens(userId),
     deleteFromEndpointSettings(userId),
@@ -257,8 +258,6 @@ const deleteFromIndependentTables = (userId, pollIds, featureIds) =>
     deleteFromNotifications(userId),
     deleteFromUserSettings(userId),
     deleteFromUserGroups(userId),
-    deleteFromUserFeaturesProperties(featureIds),
-    deleteFromUserFeatures(userId),
     deleteFromUserTemplates(userId),
     deleteFromUserAssets(userId),
     deletePollQuestionsOptions(pollIds),
@@ -295,7 +294,7 @@ const deletePhoneNumbers = (user) => {
 const releaseEventCode = (eventCode) =>
   PossibleEventCode.update({ used: null }, { where: { code: eventCode } });
 
-const deleteUserContent = async (userId) => {
+const processDeletion = async (userId) => {
   try {
     const userInfo = await getUserInfo(userId);
     if (userInfo) {
@@ -303,17 +302,23 @@ const deleteUserContent = async (userId) => {
       await deletePhoneNumbers(userInfo);
       await deleteFromDDB(userId, pollIds);
       const featureIds = await getFeatureIds(userId);
-      await deleteFromIndependentTables(userId, pollIds, featureIds);
+      await deleteFromIndependentTables(userId, pollIds);
+      await deleteFromUserFeaturesProperties(featureIds);
+      await deleteFromUserFeatures(userId);
       await deleteQuestions(pollIds);
       await deleteFromCoreTables(userId);
       await releaseEventCode(userInfo.eventCode);
       notifyTeam(userInfo);
     }
   } catch (error) {
-    console.log('error', error);
+    throw new BallotError({
+      message: error,
+      id: 'DELETE_USER_PROCESS',
+      statusCode: 500
+    });    
   }
 };
 
 export default {
-  deleteUserContent
-}
+  process: processDeletion
+};

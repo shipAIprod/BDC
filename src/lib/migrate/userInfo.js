@@ -34,7 +34,7 @@ export const addAccountNames = async () => {
       throw new Error('users not found');
     }
 
-    processerHandle = setInterval(processUpdates, 1000);
+    processerHandle = setInterval(processUpdates, 250);
     users.forEach((user) => {
       const accountName = user.accountName;
       const params = {

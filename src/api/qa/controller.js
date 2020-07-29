@@ -1,8 +1,6 @@
 import * as UserHelper from '../../helpers/user';
 import getPoll from '../../controllers/poll/getPoll';
-import * as getFeedback from '../../controllers/feedback/get';
 import * as userLib from '../../lib/users';
-import { isModerationEnabled } from '../../controllers/qa';
 
 function getPageByAccountName(accountName, res) {
   getPoll.getActivePollByAccount(accountName, (err, poll) => {
@@ -48,6 +46,74 @@ export function getQAPage(req, res, next) {
   }
   return getPageByAccountName(req.params.accountName, res);
 }
+
+const setAuthor = (data) =>
+  data.map((item) => ({
+    ...item,
+    authorName: item.isAnonymous ? 'Anonymous' : item.authorName,
+    author: item.isAnonymous && item.accountIdType === 'phoneNumber' ? 'Anonymous' : item.author
+  }));
+
+/**
+ * @todo remove this after moving audience Q&A api to lambda
+ */
+const getListByUserId = async(req, res, next, selected) => {
+  try {
+    const stateExpression = selected ? { selected } : {};
+    const {
+      params: {
+        userId
+      },
+      query: {
+        pollId,
+        refDateTime,
+        order,
+        type,
+        sortBy,
+        checkModeration,
+        limit
+      }
+    } = req;
+    if (!userId || isNaN(+userId)) {
+      throw new Error('userId is not defined');
+    }
+
+    if (pollId && !isNaN(+pollId)) {
+      stateExpression['pollId'] = +req.query.pollId;
+    }
+
+    if (type) {
+      stateExpression['type'] = type
+    }
+
+    if (sortBy) {
+      stateExpression['sortBy'] = sortBy;
+    }
+
+    if (checkModeration === 'true') {
+      const moderationEnabled = await isModerationEnabled(+userId);
+      if (moderationEnabled) {
+        stateExpression.selected = 'starred';
+      }
+    }
+    getFeedback.list({
+      userId: +userId,
+      properties: stateExpression,
+      refDateTime: refDateTime,
+      order: order,
+      limit
+    }, (err, data) => {
+      if (err) {
+        error.status = 400;
+        return next(error);
+      }
+      res.json(setAuthor(data));
+    });
+  } catch (error) {
+    error.status = 400;
+    next(error);
+  }
+};
 
 const getList = async(req, res, next, selected) => {
   try {
@@ -104,7 +170,7 @@ const getList = async(req, res, next, selected) => {
           error.status = 400;
           return next(error);
         }
-        res.json(data);
+        res.json(setAuthor(data));
       });
     });
   } catch (error) {
@@ -119,4 +185,8 @@ export function getAllQA(req, res, next) {
 
 export function getStarredQA(req, res, next) {
   return getList(req, res, next, 'starred');
+}
+
+export function getAllQAByUserId(req, res, next) {
+  return getListByUserId(req, res, next);
 }

@@ -1,5 +1,4 @@
 import express from 'express';
-import * as adminController from '../../api/admin/deleteUser';
 import * as userApi from '../../api/users';
 import * as permissionApi from '../../api/permissions';
 import * as planApi from '../../api/plans';
@@ -7,6 +6,9 @@ import * as featureApi from '../../api/features';
 
 const router = express.Router();
 
+router.param('userId',
+  userApi.attachToRequest
+);
 router.get('/',
   userApi.index,
   userApi.toJSON
@@ -16,7 +18,7 @@ router.post('/',
 );
 router.delete('/scheduled/:userId',
   userApi.isUserDeletionAuthTokenValid,
-  adminController.deleteUserInfo
+  userApi.remove
 );
 router.get('/features',
   userApi.getUserFeatures
@@ -34,14 +36,15 @@ router.delete('/inboundVoter/:voterId',
   userApi.allowedToRemoveVoter,
   userApi.removeInboundVoter
 );
-router.param('userId',
-  userApi.attachToRequest
-);
 router.use('/:userId*',
   permissionApi.checkAccess({ resource: 'user', groups: ['admin', 'owner'] })
 );
 router.get('/:userId',
   userApi.toJSON
+);
+router.delete('/:userId',
+  permissionApi.isAdmin,
+  userApi.remove
 );
 router.get('/:userId/isFreeAccount',
   userApi.isFreeAccount

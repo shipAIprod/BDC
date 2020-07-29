@@ -89,7 +89,7 @@ export default function(app) {
 
         const user = await userLib.getOne(req.token.id);
 
-        if (user.revision !== req.token.revision) {
+        if (!user || user.revision !== req.token.revision) {
           throw new BallotError({ message: 'invalid revision', id: 'EXPRESS_INVALID_REVISION', statusCode: 401 });
         }
 

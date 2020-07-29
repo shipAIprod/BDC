@@ -363,7 +363,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     request.get({
       url: links.getActivePoll + accountName
     }, function(error, response) {
-      cb(null, response);
+      cb(error, response);
     });
   }
 
@@ -753,10 +753,11 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   }
 
   function getStayTunedTemplate() {
-    if (pollInfo.poll_setting && pollInfo.poll_setting.stayTunedTemplate === 'custom') {
+    if (((pollInfo || {}).poll_setting || {}).stayTunedTemplate === 'custom') {
       return pollInfo.poll_setting.stayTunedTemplate + '?background=' + pollInfo.poll_setting.stayTunedBackground;
     }
-    return pollInfo.poll_setting.stayTunedTemplate || 'rainbow';
+
+    return ((pollInfo || {}).poll_setting || {}).stayTunedTemplate || 'rainbow';
   }
 
   return {

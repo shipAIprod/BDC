@@ -65,8 +65,7 @@ var Poll = (function() {
 
   function onNewActivePoll(data) {
     console.log('onNewActivePoll', data);
-    if(['nextPoll', 'leaderboard', 'CTA', 'dynamic'].indexOf(viewType) === -1 ||
-       typeof data.response === 'undefined') return;
+    if(!isDynamicLink() || typeof data.response === 'undefined') return;
     lastActivePollId = data.response.id && Number(data.response.id);
     hasActivePollChanged = true;
 
@@ -401,8 +400,13 @@ var Poll = (function() {
     return '';
   }
 
+  // For static links, poll is always voteable, for dynamic, depends on active state
   function isVoteable() {
-    return hasSettings() && pollInfo.poll_setting.WEBVotingEnabled && pollInfo.isActive && pollInfo.poll_questions.length > 0;
+    return hasSettings() && pollInfo.poll_setting.WEBVotingEnabled && pollInfo.poll_questions.length > 0 && ( isDynamicLink() ? pollInfo.isActive : true);
+  }
+
+  function isDynamicLink() {
+    return ['dynamic', 'nextPoll', 'CTA', 'leaderboard'].indexOf(viewType) !== -1;
   }
 
   function removedStoryLink() {
@@ -518,6 +522,8 @@ var Poll = (function() {
       } else if (nextType === 'callToAction') {
         pollId = pollInfo.id;
         nextLink = (pollId) ? getDynamicLink() + '/' + pollId + '/message': '';
+      } else if (nextType === 'storyLink') {
+        nextLink = pollInfo.poll_setting.WEBStoryLinkURL;
       }
     }
     return nextLink;
@@ -561,10 +567,10 @@ var Poll = (function() {
   }
 
   function getStayTunedTemplate() {
-    if (pollInfo.poll_setting && pollInfo.poll_setting.stayTunedTemplate === 'custom') {
+    if (((pollInfo || {}).poll_setting || {}).stayTunedTemplate === 'custom') {
       return pollInfo.poll_setting.stayTunedTemplate + '?background=' + pollInfo.poll_setting.stayTunedBackground;
     }
-    return pollInfo.poll_setting.stayTunedTemplate || 'rainbow';
+    return ((pollInfo || {}).poll_setting || {}).stayTunedTemplate || 'rainbow';
   }
 
   function getTotalVotes() {
@@ -583,6 +589,7 @@ var Poll = (function() {
     getLatestModel: getActivePollData,
     activePollChanged: activePollChanged,
     isActive: isVoteable,
+    isDynamicLink: isDynamicLink,
     hasActiveLink: hasActiveLink,
     removedStoryLink: removedStoryLink,
     addedStoryLink: addedStoryLink,

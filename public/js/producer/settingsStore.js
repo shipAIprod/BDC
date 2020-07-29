@@ -45,7 +45,8 @@ const settingsStore = (function($, producerApi, debounce) {
 
   const getAll = function() {
     const data = {};
-    for(const key in settings) {
+    var key;
+    for(key in settings) {
       data[key] = settings[key].value;
     }
     return data;
@@ -53,8 +54,9 @@ const settingsStore = (function($, producerApi, debounce) {
 
   const init = function(id) {
     var value;
+    var key;
     userTemplateId = id;
-    for(const key in settings) {
+    for(key in settings) {
       if(firstInit) {
         settings[key].req = debounce(_saveSetting(key), 450);
       }
@@ -82,7 +84,7 @@ const settingsStore = (function($, producerApi, debounce) {
   return {
     init: init,
     get: get,
-    getAll, getAll,
+    getAll: getAll,
     set: set
   };
 })(jQuery, producerApi, debounce);

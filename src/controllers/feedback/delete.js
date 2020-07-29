@@ -32,6 +32,7 @@ const batchProcess = async (batches) => {
 
 const deleteFeedback = ({ pollId, userId, state }, cb) => {
   const properties = (state === 'all') ? {} : { selected: state };
+  // @todo: Migrate to SLS
   getFeedback.list({
     pollId,
     order: 'latest',

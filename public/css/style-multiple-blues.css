@@ -316,12 +316,14 @@ button:focus {
   position: absolute;
   left: 0;
   top: 0;
-  width: 140%;
   height: 100%;
   z-index: 0;
   opacity: 0;
   transition: .8s ease-out;
   transform: scale3d(1.2, 1.2, 1.2);
+
+  position: fixed;
+  width: 100%;
 }
 
 .poll .bg:before {
@@ -835,7 +837,6 @@ button:focus {
 }
 
 .show-results .footer {
-  transform: translateY(20vw);
   transition-delay: 500ms;
   opacity: 0;
   visibility: hidden;
@@ -904,7 +905,7 @@ button:focus {
 /* Results Overlay */
 
 .overlay {
-  position: fixed;
+  position: relative;
   top: 0;
   left: 100%;
   width: 100%;
@@ -1007,14 +1008,6 @@ button:focus {
   opacity: .85;
 }
 
-.list-resultbars .result-item--selected .barbg {}
-
-.list-resultbars .result-item--selected .bar {}
-
-.list-resultbars .result-item--selected .perc {}
-
-.list-resultbars .result-item--selected p {}
-
 .list-resultbars .result-item--selected .circle {
   left: 12px;
   bottom: 12px;
@@ -1049,10 +1042,6 @@ button:focus {
   background-size: 30% auto;
   background-color: rgba(0, 0, 0, .45);
 }
-
-.list-resultbars .result-item--correct .bar {}
-
-.list-resultbars .result-item--correct .perc {}
 
 .list-resultbars-noimg .result-item--correct,
 .list-resultbars-noimg .result-item--selected {
@@ -1420,7 +1409,7 @@ button:focus {
 @media screen and (min-width: 700px) {
 
   body {
-    overflow: hidden;
+    overflow-x: hidden;
   }
 
   .content {

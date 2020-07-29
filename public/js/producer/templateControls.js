@@ -31,6 +31,10 @@ const templateControls = (function($, settingsStore, templateVfx, debounce) {
       $('body').removeClass('settings-open');
     });
 
+    $('.producer-control').on('click', function(e) {
+      hideSettingsBar();
+    });
+
     $('.sw-chroma').on('change', function(e) {
       e.preventDefault();
       settingsStore.set({
@@ -100,16 +104,17 @@ const templateControls = (function($, settingsStore, templateVfx, debounce) {
     };
 
     $('body').on('iframeReady', function() {
+      var key;
       hidden = false;
       const settings = settingsStore.getAll();
-      for(const key in settings) {
+      for(key in settings) {
         templateVfx[key](settings[key]);
       }
     });
   };
 
   const init = function() {
-   setupListeners();
+    setupListeners();
   };
 
   return {

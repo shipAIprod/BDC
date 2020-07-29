@@ -25,6 +25,7 @@ import * as featureLib from '../../lib/features';
 import FeaturesController from '../../controllers/user/feature';
 import inboundVotersLib from '../../lib/inboundVoters';
 import * as userInfoDDBLib from '../../lib/userInfo';
+import adminDeleteUserController from '../../controllers/admin/deleteUser';
 
 const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'audienceQa',
@@ -101,6 +102,7 @@ export const create = async (req, res, next) => {
         email: user.email
       }
     };
+    req.user = user;
     next();
   } catch (err) {
     if (err instanceof UniqueConstraintError) {
@@ -533,7 +535,8 @@ export const setProperty = [
         propertyName,
         key,
         value,
-        userId
+        userId,
+        allowedProperties: SET_PROPERTY_ALLOWED_KEYS
       });
       res.sendStatus(200);
     } catch (e) {
@@ -652,6 +655,22 @@ export const removeAllInboundVoters = async (req, res, next) => {
   try {
     res.sendStatus(200);
     await inboundVotersLib.removeAll();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const remove = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          id: userId
+        }
+      }
+    } = req;
+    res.sendStatus(200);
+    await adminDeleteUserController.process(userId);
   } catch (e) {
     next(e);
   }

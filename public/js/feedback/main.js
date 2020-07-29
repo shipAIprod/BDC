@@ -6,7 +6,7 @@
   function detectMissedEvents() {
     accountName && PollS.getActivePollByAccountName(accountName, function(err, activePoll) {
       ++activePollRequestCount;
-      if ((activePoll && !PollS.active() && activePoll.WEB) || (!activePoll && PollS.active())) {
+      if (!err && ((activePoll && !PollS.active() && activePoll.WEB) || (!activePoll && PollS.active()))) {
         onPollNew();
       } else {
         if (activePollRequestCount >= 10) return;

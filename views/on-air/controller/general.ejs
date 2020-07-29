@@ -1,9 +1,11 @@
-var getResults = $('body').hasClass('update-results'),
-    showCorrectAnswer = $('body').hasClass('correct-answer'),
-    noPercentageSign = $('body').hasClass('no-percentage-sign'),
-    responsiveText = $('body').hasClass('responsive-text'),
-    noActiveOptions = $('body').hasClass('no-active-option'),
-    initAnim = false;
+const getResults = $('body').hasClass('update-results');
+const showCorrectAnswer = $('body').hasClass('correct-answer');
+const noPercentageSign = $('body').hasClass('no-percentage-sign');
+const responsiveText = $('body').hasClass('responsive-text');
+const noActiveOptions = $('body').hasClass('no-active-option');
+const hasVerticalBars = $('body').hasClass('vertical-bars');
+const isLowerThird = $('body').hasClass('lower-third');
+var initAnim = false;
 
 $(document).ready(function() {
   if (!Poll.hasActiveLink()) return;
@@ -52,7 +54,11 @@ function updateVotes() {
       .text(percent);
       $optionElem
       .find('.option-result-bar')
-      .animate({'width': data[key] + '%'}, 700);
+      .animate(
+        hasVerticalBars ?
+        {'height': data[key] + '%'} :
+        {'width': data[key] + '%'}
+      , 700);
     }
   });
 }
@@ -77,12 +83,20 @@ function setCTAString() {
 function putPollContent() {
   $('.header-question h1, .question-text').text(Poll.getFirstQuestion());
   showCorrectAnswer && $('.poll-item[data-option="' + Poll.correctAnswer() + '"]').addClass('bar-best active-best result-item--correct');
-  var pollOptions = Poll.getOptions(),
-      numOptions = pollOptions.length;
+  const pollOptions = Poll.getOptions();
+  const numOptions = pollOptions.length;
 
+  if(numOptions === 2 && !isLowerThird) {
+    $('main').addClass('swcontent-2options');
+  }
+  var hasImages = false;
   for (var i = 0; i < numOptions; ++i) {
     putOption(pollOptions[i], i + 1, (i + 1) === numOptions);
+    if(typeof pollOptions[i].optionImage === 'string') {
+      hasImages = true;
+    }
   }
+  !hasImages && $('main').addClass('swcontent-noimages');
 
   if (Poll.getSMSNumber()) {
     $('.instructions-phone .content-cta-phone').text(Poll.getSMSNumber());
