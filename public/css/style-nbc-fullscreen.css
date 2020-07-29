@@ -23,6 +23,7 @@
   --result-bar-gradient: linear-gradient(180deg, #D63741 0%, rgba(214,55,65,0.45) 100%);
   --result-bar-color: #fff;
   --result-bar-fontsize: 80px;
+  --result-bar-fontsize-horizontal: 70px;
   --result-box-fontsize-noimage: 62px;
   --result-bar-fontsize-noimage: 100px;
   --result-box-height-2options: 540px;
@@ -42,9 +43,9 @@
   --background-img-height-lowerthird: 186px;
   --question-topmargin-lowerthird: 16px;
   --question-leftmargin-lowerthird: 24px;
-  --result-img-height-lowerthird: 110px;
+  --result-img-height-lowerthird: 90px;
   --result-box-fontsize-lowerthird: 2.2rem;
-  --result-bar-fontsize-lowerthird: 4rem;
+  --result-bar-fontsize-lowerthird: 3.5rem;
 }
 
 @font-face {
@@ -188,6 +189,7 @@ h1, h2, h3, h4, h5, h6 {
       grid-template-rows: 1fr;
   grid-auto-rows: 1fr;
   grid-gap: 50px;
+  width: 100%;
 }
 
 .rblock {
@@ -413,8 +415,8 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--question-color-hor);
 }
 
-.swcontent-horizontal .rblock-perc p .rblock-val {
-  font-size: 1.1em;
+.swcontent-horizontal .rblock-perc p {
+  font-size: var(--result-bar-fontsize-horizontal);
 }
 
 .swcontent-horizontal .swresults {
@@ -438,7 +440,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .swcontent-horizontal .rblock-img {
-  width: var(--result-img-width-hor);
+  width: var(--result-img-width-hor); 
 }
 
 .swcontent-horizontal.swcontent-2options .swresults {
