@@ -200,6 +200,8 @@ h1, h2, h3, h4, h5, h6 {
   -webkit-transform: rotate3d(1, 1, 0, 90deg) scale(1.2);
           transform: rotate3d(1, 1, 0, 90deg) scale(1.2);
   opacity: 0;
+  display: flex !important;
+  flex-direction: column;
 }
 
 .rblock h2 {
@@ -211,6 +213,7 @@ h1, h2, h3, h4, h5, h6 {
   position: relative;
   z-index: 6;
   line-height: 1em;
+  flex: 1 1 auto;
 }
 
 .rblock-boxborder {
@@ -224,6 +227,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .rblock-img {
   width: 50%;
+  flex: 0 0 auto;
   height: var(--result-img-height);
   margin-left: -12px;
   margin-bottom: -2px;
@@ -396,12 +400,21 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--votelink-gradient-hor);
 }
 
+.swcontent-horizontal .swquest {
+  width: 90%;
+}
+
 .swcontent-horizontal .swquestion {
   margin-top: var(--question-topmargin-hor);
+  max-width: 100%;
 }
 
 .swcontent-horizontal .swquestion h1 {
   color: var(--question-color-hor);
+}
+
+.swcontent-horizontal .rblock-perc p .rblock-val {
+  font-size: 1.1em;
 }
 
 .swcontent-horizontal .swresults {
