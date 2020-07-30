@@ -89,6 +89,12 @@ h1, h2, h3, h4, h5, h6 {
   right: 100px;
   bottom: 50px;
   font-family: Arial, Helvetica, sans-serif;
+  vertical-align: middle;
+}
+
+.branding img {
+  height: 20px;
+  vertical-align: baseline;
 }
 
 .swbg {
@@ -443,7 +449,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .swcontent-horizontal .rblock-img {
-  width: var(--result-img-width-hor); 
+  width: var(--result-img-width-hor);
 }
 
 .swcontent-horizontal.swcontent-2options .swresults {
