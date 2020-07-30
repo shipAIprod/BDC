@@ -440,8 +440,22 @@ h1, h2, h3, h4, h5, h6 {
   display: -ms-grid;
   display: grid;
   -ms-grid-columns: 1fr 1fr 1fr 1fr;
-      grid-template-columns: 1fr 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
   width: 100%;
+}
+
+body[option-count="2"] .swcontent-horizontal .swresultblocks {
+  -ms-grid-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
+  width: 50%;
+  margin: 0 auto; 
+}
+
+body[option-count="3"] .swcontent-horizontal .swresultblocks {
+  -ms-grid-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
+  width: 75%;
+  margin: 0 auto; 
 }
 
 .swcontent-horizontal .rblock {
@@ -539,6 +553,20 @@ h1, h2, h3, h4, h5, h6 {
   -ms-grid-columns: 1fr 1fr 1fr 1fr;
       grid-template-columns: 1fr 1fr 1fr 1fr;
   grid-gap: 15px;
+}
+
+body[option-count="2"] .swcontent-lthird .swresultblocks {
+  -ms-grid-columns: 1fr 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
+  width: 50%;
+  margin: 0 auto;
+}
+
+body[option-count="3"] .swcontent-lthird .swresultblocks {
+  -ms-grid-columns: 1fr 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
+  width: 75%;
+  margin: 0 auto;
 }
 
 .swcontent-lthird .rblock {
