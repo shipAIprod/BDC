@@ -117,6 +117,9 @@ h1, h2, h3, h4, h5, h6 {
   opacity: 0;
   -webkit-transition: all 1400ms cubic-bezier(0.19, 1, 0.22, 1);
   transition: all 1400ms cubic-bezier(0.19, 1, 0.22, 1);
+  text-transform: uppercase;
+  font-size: var(--votelink-fontsize);
+  font-weight: 700;
 }
 
 .swvotelink p {
