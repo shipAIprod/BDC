@@ -2,15 +2,6 @@ var StayTunedView = (function($, viewType, PollS) {
   'use strict';
 
   function initialize() {
-    var stayTunedFrame = $('<iframe>', {
-      id: 'stay-tuned-iframe',
-      frameborder: 0,
-      scrolling: 'no',
-      class: 'stay-tuned__iframe'
-    });
-
-    $('body').append(stayTunedFrame);
-  
     PollS.register([
       {
         name: 'newActive',
@@ -25,9 +16,6 @@ var StayTunedView = (function($, viewType, PollS) {
 
   function onPollNew() {
     if (['nextPoll', 'leaderboard', 'CTA', 'dynamic'].indexOf(viewType) !== -1) {
-      var stayTunedTemplateUrl = apiPath + 'play/stay-tuned-template/' + PollS.getStayTunedTemplate();
-      $('#stay-tuned-iframe').attr('src', stayTunedTemplateUrl);
-
       if(PollS.active()) {
         hideStayTunedScreen();
       } else {
