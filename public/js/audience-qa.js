@@ -288,13 +288,11 @@ $(document).ready(function(e) {
   function getFeatures() {
     oldFeatures = Object.assign({}, features);
     $.ajax({
-      url: apiPath + 'api/v1/open/user/' + userId + '/features',
+      url: userFeatureApi,
       type: 'GET',
       contentType: 'application/json',
       success: function(data) {
-        data.forEach(function(item) {
-          features[item.name] = item.enabled === 'true';
-        });
+        features = data;
         refreshLayout();
       },
       complete: function() {
