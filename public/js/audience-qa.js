@@ -373,6 +373,7 @@ $(document).ready(function(e) {
       var userName = $nameInput.val();
       if (userName !== '') {
         $('.dropdown-user-name, .dropdown-user-name-input').text(userName);
+        $('.logged-user .avatar').text(userName[0]);
         $questionForm.addClass('form-ask-withname');
       }
       $questionInput.val('');
@@ -411,6 +412,7 @@ $(document).ready(function(e) {
 
     if (userName.length > 0) {
       $('.dropdown-user-name, .dropdown-user-name-input').text(userName);
+      $('.logged-user .avatar').text(userName[0]);
       $questionForm.addClass('form-ask-withname');
       closeQuestionInput();
     }
