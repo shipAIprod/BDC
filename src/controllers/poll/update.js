@@ -121,9 +121,9 @@ const updateOptions = (data, clb) => {
           return;
         }
         const newOptionText = data.options[key].text;
-        const newOptionImage = data.options[key].optionImage;
+        const newOptionImage = data.options[key].optionImage || null;
         const hashtag = data.options[key].TWHashtag;
-        newOptionText && PollOption.update({
+        PollOption.update({
           optionText: newOptionText,
           optionImage: newOptionImage,
           TWHashtag: hashtag,
