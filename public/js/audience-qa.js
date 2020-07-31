@@ -134,7 +134,7 @@ $(document).ready(function(e) {
 
   function getCount(hasVote, cb) {
     $.ajax({
-      url: apiPath + 'api/v1/questionAnswer/count/' + accountName,
+      url: qaCountApi,
       type: 'GET',
       data: {
         type: 'audienceQa',
