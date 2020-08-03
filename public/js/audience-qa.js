@@ -286,7 +286,7 @@ $(document).ready(function(e) {
   }
 
   function getFeatures() {
-    oldFeatures = Object.assign({}, features);
+    oldFeatures = JSON.parse(JSON.stringify(features));
     $.ajax({
       url: userFeatureApi,
       type: 'GET',
