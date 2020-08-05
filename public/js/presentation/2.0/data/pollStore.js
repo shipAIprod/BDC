@@ -621,7 +621,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
         newModel.diff[feedback[i].feedbackId].action = 'add';
         updatedStates[feedback[i].newState] = true;
         if (feedback[i].oldState === 'archived' && feedback[i].newState === 'starred') {
-          model.feedback['all'] = newModel;
+          model.feedback['all'].raw[feedback[i].feedbackId] = newModel.raw[feedback[i].feedbackId];
         }
       }
       removeFrom = {};
