@@ -749,6 +749,21 @@ body {
     display: block;
 }
 
+.anonymous-voter {
+    padding-left: 25px;
+    color: #9AA1BA;
+    display: none;
+}
+
+.anonymous-question .anonymous-voter {
+    display: inline-block;
+}
+
+.anonymous-question .input-name,
+.anonymous-question .dropdown-name {
+    display: none;
+}
+
 .form-group-q {
     display: none;
     position: relative;
@@ -797,6 +812,9 @@ body {
         border-right: none;
         padding-left: 15px;
         font-size: .9rem;
+    }
+    .anonymous-voter {
+        padding-left: 15px;
     }
 }
 

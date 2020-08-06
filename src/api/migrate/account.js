@@ -1,11 +1,11 @@
 import controller from '../../api/registration/controller';
-import * as userController from '../../api/users/users.controller';
+import * as userApi from '../../api/users';
 import resourceLimitController from '../../controllers/responseLimit';
 import accountController from '../../controllers/migrate/account';
 
 const addUserToGroup = async (req, res, next) => {
   try {
-    await accountController.addUserToGroup(req.body);
+    await accountController.addUserToGroup(req.data);
     next();
   } catch (error) {
     error.status = 400;
@@ -13,7 +13,7 @@ const addUserToGroup = async (req, res, next) => {
   }
 };
 
-const getAll = async (req, res) => {
+const getAll = async (req, res, next) => {
   try {
     const users = await accountController.getAll(req.params);
     res.json(users);
@@ -23,17 +23,18 @@ const getAll = async (req, res) => {
   }
 };
 
-const outputSuccess = (req, res) => res.json({ name: req.body.name, id: req.body.userId });
+const outputSuccess = (req, res) => res.json({ name: req.data.name, id: req.data.userId });
 
 const createAccount = [
-  userController.create,
+  userApi.create,
   controller.giveInitialAccountName,
-  userController.setEventCode,
+  userApi.setEventCode,
   addUserToGroup,
   controller.setDefaultTemplates,
   controller.setInitialTours,
   controller.giveInitialPlan,
-  resourceLimitController.insertInitialPlanResponseLimit,
+  resourceLimitController.setPlanResponseLimit,
+  userApi.saveUserInfo,
   controller.insertUserSettings,
   controller.insertEndpointSettings,
   controller.addDefaultView,

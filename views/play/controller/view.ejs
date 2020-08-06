@@ -38,7 +38,15 @@ var View = (function() {
   }
 
   function initNoActivePoll() {
-    $('body').append($('<div class="noActivePoll default"><span class="stayTuned">' + ($('.templates .no-active-poll').val() || "Please Stay Tuned ...") + '</span></div>'));
+    var stayTunedFrame = $('<iframe>', {
+      src: basePath + 'play/stay-tuned-template/' + Poll.getStayTunedTemplate(),
+      id: 'stay-tuned-iframe',
+      frameborder: 0,
+      scrolling: 'no',
+      class: 'stay-tuned__iframe'
+    });
+
+    $('body').append(stayTunedFrame);
   }
 
   function showNoActivePoll() {

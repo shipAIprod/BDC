@@ -1,35 +1,711 @@
-import express from 'express';
-import * as controller from './users.controller';
-import * as adminController from '../admin/deleteUser';
+import hash from 'hash.js';
+import { body as checkBody } from 'express-validator';
+import { Op } from 'sequelize';
+import { UniqueConstraintError } from 'sequelize/lib/errors';
 
-const router = express.Router();
+import connection from '../../modules/DDBConnection';
+import User from './user.model';
+import UserTemplate from '../../models/user_template';  
+import Template from '../../models/template';
+import UserSettings from '../../models/user_settings';
+import Asset from '../../models/asset';
+import Customer from '../../controllers/payment/customer';
+import Tour from '../../controllers/model/tour';
+import userEventCode from '../../controllers/user/eventCode';
+import { BadRequestError, HttpError } from '../../lib/errors/http';
+import { INVALID_PASSWORD_ERROR_MESSAGE } from '../../helpers/password.helper';
+import BallotError from '../../lib/errors/BallotError';
+import * as userLib from '../../lib/users';
+import * as userTourLib from '../../lib/userTours';
+import handleValidationErrors from '../../lib/handleValidationErrors';
+import * as stripePaymentProviderLib from '../../lib/providers/payment/stripe';
+import * as assetLib from '../../lib/assets';
+import * as planLib from '../../lib/plans';   
+import * as featureLib from '../../lib/features';
+import FeaturesController from '../../controllers/user/feature';
+import inboundVotersLib from '../../lib/inboundVoters';
+import * as userInfoDDBLib from '../../lib/userInfo';
+import adminDeleteUserController from '../../controllers/admin/deleteUser';
 
-router.get('/', controller.index);
-router.get('/isFreeAccount', controller.isFreeAccount);
-router.get('/settings', controller.getUserSettings);
-router.get('/transactions', controller.getUserTransactions);
-router.get('/me', controller.me);
-router.get('/tour', controller.getUserTour);
-router.put('/tour', controller.saveUserTour);
-router.get('/templates', controller.getUserTemplates);
-router.get('/backgrounds', controller.getUserWidgetBackgrounds);
-router.post('/', controller.create);
-router.delete('/scheduled/:userId', controller.isUserDeletionAuthTokenValid, adminController.deleteUserInfo);
-router.get('/features', controller.getFeaturesForCurrentUser);
-router.put('/feature/property', controller.setProperty);
+const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
+  'audienceQa',
+  'feedbackUpvotingEnabled',
+  'feedbackModerationEnabled',
+  'profanityFilterEnabled',
+  'anonymityEnabled'
+]);
+
+const hasSpecialCharacter = (str) => /[~`!#@$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/g.test(str);
+
+export const index = async (req, res, next) => {
+  try {
+    req.data.users = await userLib.findAll();
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
 
 /**
- * @todo move to routes/users/index.js (implemented in the master)
+ * Register a new user and authenticate the user
+ *
+ * @param  {Object} req Request
+ * @param  {Object} res Result
+ * @return {User}   User model
  */
-router.post('/inboundVoters',
-  controller.addInboundVoters
-);
-router.delete('/inboundVoters/all',
-  controller.removeAllInboundVoters
-);
-router.delete('/inboundVoter/:voterId',
-  controller.allowedToRemoveVoter,
-  controller.removeInboundVoter
-);
+//TODO: ADD EXPRESS-VALIDATOR PATTERN
+export const create = async (req, res, next) => {
+  try {
+    const {
+      password,
+      email,
+      name,
+      socialId,
+      provider
+    } = req.data || req.body;
 
-module.exports = router;
+    const registrationData = {};
+    /* Check password */
+    if (typeof password !== 'string' || password.length < 8 || !hasSpecialCharacter(password)) {
+      return next(new BadRequestError(INVALID_PASSWORD_ERROR_MESSAGE));
+    }
+    registrationData.password = password;
+
+    /* Check email */
+    if (!email || typeof email !== 'string') {
+      return next(new BadRequestError('Email is not provided'));
+    }
+
+    const emailValidity = email.match(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
+    if (!emailValidity || !emailValidity.length) {
+      return next(new BadRequestError('Invalid email'));
+    }
+    registrationData.email = email;
+
+    /* Check name */
+    if (!name || typeof name !== 'string') {
+      return next(new BadRequestError('Invalid name'));
+    }
+    registrationData.name = name;
+
+    /* Check social credentials */
+    if (socialId && provider) {
+      registrationData.socialId = socialId;
+      registrationData.provider = provider;
+    }
+    const user = await User.create(registrationData);
+    req.data = {
+      ...req.data,
+      ...{
+        accountName: null,
+        userId: user.id,
+        email: user.email
+      }
+    };
+    req.user = user;
+    next();
+  } catch (err) {
+    if (err instanceof UniqueConstraintError) {
+      let message = '';
+      const fieldName = err.errors[0] && err.errors[0].path;
+      if (fieldName === 'email') {
+        message = 'User with the specified email already exists';
+      } else if (fieldName === 'accountName') {
+        message = 'User with the specified account name exists';
+      } else if (fieldName === 'phoneNumber') {
+        message = 'User with the specified phone number exists';
+      }
+      next(new HttpError(message, 409));
+    } else {
+      next(err);
+    }
+  }
+};
+
+export const setEventCode = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        userId
+      }
+    } = req;
+    await userEventCode.assignNew({
+      userId
+    });
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const getUserTour = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          id: userId
+        }
+      }
+    } = req;
+    const tour = await userTourLib.getUserTour(userId);
+    if (tour) {
+      return res.json(tour);
+    }
+
+    res.sendStatus(404);
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const saveUserTour = [
+  checkBody('tour').isString().not().isEmpty().isLength({ max: 300 }),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        body: {
+          tour
+        },
+        data: {
+          user: {
+            id: userId
+          }
+        }
+      } = req;
+
+      const expectedProps = Object.keys(Tour.get());
+      const tourData = {};
+
+      try {
+        const rawData = JSON.parse(tour);
+        if (typeof rawData !== 'object') {
+          throw new Error('invalid type');
+        }
+        expectedProps.forEach(function(prop) {
+          if (rawData.hasOwnProperty(prop)) {
+            tourData[prop] = rawData[prop];
+          }
+        });
+      } catch (e) {
+        throw new BallotError({ message: e, id: 'USER_SAVE_TOUR_CORRUPT', statusCode: 400 });
+      }
+
+      await userTourLib.saveUserTour({ userId, tourData });
+      res.sendStatus(200);
+    } catch (e) {
+      next(e);
+    }
+  }
+];
+
+export const getUserTemplates = async (req, res, next) => {
+  try {
+    const {
+      query: {
+        type
+      },
+      data: {
+        user: {
+          id: userId
+        }
+      }
+    } = req;
+    
+    const templates = await UserTemplate.findAll({
+      where: {
+        userId,
+      },
+    });
+
+    const pollTypeToTemplateType = {
+      poll: {
+        type: 'play',
+      },
+      qa: {
+        type: 'feedback',
+        class: 'qa',
+      },
+      wordCloud: {
+        type: 'feedback',
+        class: 'wordCloud',
+      },
+    };
+    const templateCriteria = {
+      templateId: {
+        [Op.in]: [],
+      },
+      type: 'play',
+    };
+    if (type && pollTypeToTemplateType[type]) {
+      if (pollTypeToTemplateType[type].type) {
+        templateCriteria.type = pollTypeToTemplateType[type].type;
+      }
+      if (pollTypeToTemplateType[type].class) {
+        templateCriteria.class = pollTypeToTemplateType[type].class;
+      }
+    }
+    templateCriteria.templateId = { [Op.in]: templates.map(({templateId}) => templateId) };
+
+    const templatesData = await Template.findAll({
+      where: templateCriteria,
+    });
+    
+    if (!templatesData || !templatesData.length) {
+      throw new BallotError({ 
+        message: 'template data not found',
+        id: 'USERS_GET_TEMPLATES_NOT_FOUND', 
+        statusCode: 404 
+      });
+    }
+
+    let count = 0;
+    for (const templateData of templatesData) {
+      const asset = await Asset.findOne({ where: { id: templateData.assetId } });
+      templateData.dataValues.image = asset.uri;
+      if (count === templatesData.length - 1) {
+        break;
+      }
+      count++;
+    }
+
+    res.json(templatesData);
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const getUserWidgetBackgrounds = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          id: userId,
+          groups
+        }
+      }
+    } = req;
+
+    const excludedBackgroundLabels = [
+      'American Flag Light',
+      'Big Game',
+      'White House'
+    ];
+
+    const backgrounds = [];
+
+    const getGroupIds = (groups) => {
+      const groupIds = [];
+      for (let i = 0; i < groups.length; ++i) {
+        groupIds.push(groups[i].groupId);
+      }
+      return groupIds;
+    };
+
+    const appendBackgrounds = (newbackgrounds = [], owner) =>
+      newbackgrounds.filter((background) =>
+        !excludedBackgroundLabels.some((label) => 
+          label.includes(background.label)
+        )
+      ).forEach((background) => {
+        background.owner = owner;
+        backgrounds.push(background);
+      });
+
+    appendBackgrounds(await assetLib.getUserBackgrounds(userId), 'user');
+    const groupBackgrounds = await assetLib.getGroupBackgrounds(getGroupIds(groups));
+    appendBackgrounds(groupBackgrounds, 'group');
+    if (!groupBackgrounds || !groupBackgrounds.length) {
+      appendBackgrounds(await assetLib.getPublicBackgrounds(), 'public');
+    }
+
+    res.json(backgrounds);
+  } catch (e) {
+    next(e);
+  }
+};
+
+//TODO: IMPLEMENT TRY/CATCH NEXT(E) PATTERN
+export const findUserByEmail = (req, res, next) => {
+  if (!req.body.email) {
+    res.status(404).json({ error: 'User not found', code: 'EMPTY_EMAIL' });
+    return;
+  }
+  return User.findOne({ where: { email: req.body.email } })
+    .then((user) => {
+      if (!user) {
+        res.status(404).json({ error: 'User not found', code: 'NO_USER' });
+        return;
+      }
+      req.user = user;
+      next();
+    });
+};
+
+//TODO: IMPLEMENT TRY/CATCH NEXT(E) PATTERN
+export const updateUserPasswordById = async (req, res, next) => {
+  try {
+    const { password } = req.body;
+
+    if (!password || !req.userId) {
+      return next(new BadRequestError({ error: 'missing data' }));
+    }
+
+    if (typeof password !== 'string' || password.length < 8 || !hasSpecialCharacter(password)) {
+      return res.status(400).json({
+        error: INVALID_PASSWORD_ERROR_MESSAGE,
+        code: 'INVALID_PASSWORD'
+      });
+    }
+
+    await User.update(
+      { password },
+      {
+        individualHooks: true,
+        where: {
+          id: req.userId
+        }
+      }
+    );
+
+    next();
+  } catch (err) {
+    err.status = 500;
+    next(err);
+  }
+};
+
+//TODO: DEPRECATE ROUTE - CALL THE PLAN IN STEAD WITH THE isFree DECORATION
+export const isFreeAccount = (req, res, next) => {
+  try {
+    const {
+      data: {
+        user
+      }
+    } = req;
+    res.json({ freeUser: userLib.isFreeAccount(user) });
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const getUserSettings = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          id: userId
+        }
+      }
+    } = req;
+    res.json(await UserSettings.findOne({ where: { userId } }));
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const getUserTransactions = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          id: userId
+        }
+      }
+    } = req;
+    const customerId = await Customer.getExistingCustomerId(userId);
+
+    if (!customerId) {
+      throw new BallotError({ 
+        message: 'customer id not found', 
+        id: 'USER_GET_TRANSACTIONS_CUSTOMER_ID', 
+        statusCode: 400 
+      });
+    }
+
+    const charges = await stripePaymentProviderLib.getChargesList({ customerId });
+    charges.data.forEach((charge) => {
+      charge.card = (charge.payment_method_details || {}).card;
+    });
+
+    res.json(charges);
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const changeAccountEmail = async (req, res) => {
+  const { id: userId } = req.user;
+  const { email } = req.body;
+
+  if (!email) {
+    return res.status(400).json({ err: 'You should specify email.' });
+  }
+
+  let user = await User.findOne({
+    where: { email },
+    raw: true,
+  });
+
+  if (user) {
+    return res.status(400).json({ err: 'User with this email exists. Please try to sign in' });
+  }
+
+  user = await User.findByPk(userId);
+  if (!user) return res.status(404).json({ err: 'User not found' });
+  let updateUser = await User.update(
+    { email },
+    { where: { userId } },
+  );
+  if (!updateUser) return res.json(updateUser);
+
+  updateUser = await connection.update({
+    TableName: 'user-info',
+    Key: {
+      userId: +userId,
+    },
+    UpdateExpression: 'set email = :email',
+    ExpressionAttributeValues: {
+      ':email': email,
+    },
+    ReturnValues: 'ALL_NEW',
+  }).promise();
+  res.json(updateUser);
+};
+
+export const isUserDeletionAuthTokenValid = (req, res, next) => {
+  const token = hash.sha256().update(req.get('token')).digest('hex');
+  if (token === process.env.CRON_AUTH_TOKEN_HASH) {
+    return next();
+  }
+
+  res.status(401).end();
+};
+
+export const getUserFeatures = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          id: userId
+        }
+      }
+    } = req;
+    const features = await FeaturesController.getUserFeatures(userId);
+    res.json(features);
+  } catch (error) {
+    error.status = 400;
+    next(error);
+  }
+};
+
+export const getFeatures = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          id: userId
+        }
+      }
+    } = req;
+    req.data.features = await featureLib.getFeaturesByUserId(userId);
+    next();
+  } catch (error) {
+    error.status = 400;
+    next(error);
+  }
+};
+
+export const setProperty = [
+  checkBody('propertyName').isIn(SET_PROPERTY_ALLOWED_KEYS),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        body: {
+          propertyName,
+          key,
+          value
+        },
+        user: {
+          id: userId
+        }
+      } = req;
+      await FeaturesController.setProperty({
+        propertyName,
+        key,
+        value,
+        userId,
+        allowedProperties: SET_PROPERTY_ALLOWED_KEYS
+      });
+      res.sendStatus(200);
+    } catch (e) {
+      next(e);
+    }
+  }
+];
+
+export const getStayTunedBackgrounds = async (req, res, next) => {
+  try {
+    const {
+      user: {
+        id: userId
+      }
+    } = req;
+    res.json(await assetLib.getUserStayTunedBackgrounds(userId));
+  } catch (err) {
+    err.status = 500;
+    next(err);
+  }
+};
+
+export const getPlan = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          id: userId
+        }
+      }
+    } = req;
+    req.data.plan = await planLib.getByUserId(userId);
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+export const saveUserInfo = async (req, res, next) => {
+  try {
+    await userInfoDDBLib.add(req.data);
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const attachToRequest = async (req, res, next, userId) => {
+  try {
+    const {
+      user: {
+        id: authUserId
+      }
+    } = req;
+    req.data = req.data || {};
+    req.data.user = await userLib.getOne(userId === 'me' ? authUserId : userId);
+    if (!req.data.user) {
+      throw new BallotError({ message: 'user not found', id: 'USER_NOT_FOUND', statusCode: 404 });
+    }
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const addInboundVoters = [
+  checkBody('phoneNumbers').isArray().not().isEmpty(),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        user: {
+          id: userId
+        },
+        body: {
+          phoneNumbers
+        }
+      } = req;
+      res.sendStatus(200);
+      await inboundVotersLib.batchAdd(userId, phoneNumbers);
+    } catch (e) {
+      next(e);
+    }
+  }
+];
+
+export const allowedToRemoveVoter = async (req, res, next) => {
+  try {
+    const {
+      params: {
+        voterId
+      },
+      user: {
+        id: userId
+      }
+    } = req;
+    await inboundVotersLib.checkOwner(userId, voterId);
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const removeInboundVoter = async (req, res, next) => {
+  try {
+    const {
+      voterId
+    } = req.params;
+    res.sendStatus(200);
+    await inboundVotersLib.removeVoter(voterId);
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const removeAllInboundVoters = async (req, res, next) => {
+  try {
+    res.sendStatus(200);
+    await inboundVotersLib.removeAll();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const remove = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          id: userId
+        }
+      }
+    } = req;
+    res.sendStatus(200);
+    await adminDeleteUserController.process(userId);
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const attachToObject = async (req, res, next) => {
+  try {
+    const {
+      userId
+    } = req.body;
+
+    req.user = await userLib.getOne(userId);
+    if (!req.user) {
+      throw new BallotError({ message: 'user not found', id: 'USER_NOT_FOUND', statusCode: 404 });
+    }
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const toJSON = (req, res) => {
+  const {
+    data: {
+      user,
+      users
+    }
+  } = req;
+
+  if (user) {
+    return res.json(userLib.toJSON(user.get()));
+  }
+  if (users) {
+    return res.json(users.map((user) => userLib.toJSON(user.get())));
+  }
+
+  res.sendStatus(404);
+};

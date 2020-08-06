@@ -53,6 +53,12 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
         raw: {},
         messageCache: {},
       },
+      archived: {
+        latestTimestamp: 0,
+        diff: {},
+        raw: {},
+        messageCache: {},
+      },
     },
   };
 
@@ -359,9 +365,9 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     return pollInfo;
   }
   
-  function getActivePollByUserId(userId, cb) {
+  function getActivePollByAccountName(accountName, cb) {
     request.get({
-      url: links.getActivePoll + userId
+      url: links.getActivePoll + accountName
     }, function(error, response) {
       cb(error, response);
     });
@@ -414,13 +420,14 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   }
 
   function loadInitialFeedback(cb) {
-    var numRequests = 2;
+    var numRequests = 3;
     var onFeedback = function() {
       if (--numRequests > 0) return;
       cb();
     };
     getFeedbackFromDB('starred', onFeedback);
     getFeedbackFromDB('all', onFeedback);
+    getFeedbackFromDB('archived', onFeedback);
   }
 
   function getFeedbackFromDB(type, cb) {
@@ -597,25 +604,28 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     var filter;
 
     for (var i = 0; i < feedback.length; ++i) {
-      if (['unread', 'archived'].indexOf(feedback[i].oldState) !== -1) {
+      if (['unread'].indexOf(feedback[i].oldState) !== -1) {
         feedback[i].oldState = 'all';
       }
-      if (['unread', 'archived'].indexOf(feedback[i].newState) !== -1) {
+      if (['unread'].indexOf(feedback[i].newState) !== -1) {
         feedback[i].newState = 'all';
       }
 
       oldModel = model.feedback[feedback[i].oldState];
       if (typeof oldModel.raw[feedback[i].feedbackId] !== 'object') continue;
 
-      if (['removed', 'all'].indexOf(feedback[i].newState) === -1) {
+      if (['removed', 'archived'].indexOf(feedback[i].newState) === -1) {
         newModel = model.feedback[feedback[i].newState];
         newModel.raw[feedback[i].feedbackId] = oldModel.raw[feedback[i].feedbackId];
         newModel.diff[feedback[i].feedbackId] = newModel.raw[feedback[i].feedbackId];
         newModel.diff[feedback[i].feedbackId].action = 'add';
         updatedStates[feedback[i].newState] = true;
+        if (feedback[i].oldState === 'archived' && feedback[i].newState === 'starred') {
+          model.feedback['all'].raw[feedback[i].feedbackId] = newModel.raw[feedback[i].feedbackId];
+        }
       }
       removeFrom = {};
-      if (feedback[i].newState === 'removed') {
+      if (feedback[i].newState === 'removed' || feedback[i].newState === 'archived') {
         for (filter in model.feedback) {
           removeFrom[filter] = true;
         }
@@ -623,7 +633,10 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
         removeFrom[feedback[i].oldState] = true;
       }
       for (filter in removeFrom) {
-        delete model.feedback[filter].raw[feedback[i].feedbackId];
+        if (feedback[i].newState === 'archived' && model.feedback[filter].raw[feedback[i].feedbackId]) {
+          model.feedback['archived'].raw[feedback[i].feedbackId] = model.feedback[filter].raw[feedback[i].feedbackId];
+        }
+        filter !== 'archived' &&  (delete model.feedback[filter].raw[feedback[i].feedbackId]);
         model.feedback[filter].diff[feedback[i].feedbackId] = {
           action: 'remove',
         };
@@ -752,6 +765,14 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     }
   }
 
+  function getStayTunedTemplate() {
+    if (((pollInfo || {}).poll_setting || {}).stayTunedTemplate === 'custom') {
+      return pollInfo.poll_setting.stayTunedTemplate + '?background=' + pollInfo.poll_setting.stayTunedBackground;
+    }
+
+    return ((pollInfo || {}).poll_setting || {}).stayTunedTemplate || 'rainbow';
+  }
+
   return {
     init: initialize,
     register: register,
@@ -775,7 +796,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     type: getType,
     id: getPollId,
     mode: getMode,
+    getStayTunedTemplate: getStayTunedTemplate,
     getPollInfo: getPollInfo,
-    getActivePollByUserId: getActivePollByUserId
+    getActivePollByAccountName: getActivePollByAccountName
   };
 })(jQuery, options, viewType, demoMode, demoData, templateLinks, EventManager, UserToken, SecureRequest, QRCode);

@@ -180,6 +180,7 @@ var ColumnChart = (function(hCharts) {
       },
       yAxis: {
         min: 0,
+        max: 100,
         gridLineColor: 'rgba(0,0,0,.3)',
         title: {
           text: ""

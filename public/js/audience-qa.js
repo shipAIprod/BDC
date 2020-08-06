@@ -20,10 +20,11 @@ $(document).ready(function(e) {
 
   function addItem(data, tab, append) {
     append = append || false;
-    var letter = data.authorName ? data.authorName[0] : '';
+    var authorName = data.authorName;
+    var letter = authorName ? authorName[0] : '';
     var $item = $('.templates .answer').clone();
     $item.find('.avatar').text(letter);
-    $item.find('.user-name').text(data.authorName);
+    $item.find('.user-name').text(authorName);
     $item.find('.answer-copy').text(data.message);
     $item.find('.answer-actions .btn-upvote .mb-0').text(data.voteCount);
     $item.addClass('author' +data.author);
@@ -78,7 +79,7 @@ $(document).ready(function(e) {
       initializeList([]);
     }
     $.ajax({
-      url: apiPath + 'api/v1/questionAnswer/all/' + accountName,
+      url: qaApi + accountName,
       type: 'GET',
       data: {
         refDateTime: filter === 'popularity' ? 0 : lastReceived,
@@ -133,7 +134,7 @@ $(document).ready(function(e) {
 
   function getCount(hasVote, cb) {
     $.ajax({
-      url: apiPath + 'api/v1/questionAnswer/count/' + accountName,
+      url: qaCountApi,
       type: 'GET',
       data: {
         type: 'audienceQa',
@@ -281,21 +282,17 @@ $(document).ready(function(e) {
         showStayTuned();
       }
     }
+    $questionForm[ features.anonymityEnabled ? 'addClass' : 'removeClass' ]('anonymous-question');
   }
 
   function getFeatures() {
-    oldFeatures = Object.assign({}, features);
+    oldFeatures = JSON.parse(JSON.stringify(features));
     $.ajax({
-      url: apiPath + 'api/v1/open/user/features',
+      url: userFeatureApi,
       type: 'GET',
-      data: {
-        userId: userId
-      },
       contentType: 'application/json',
       success: function(data) {
-        data.forEach(function(item) {
-          features[item.name] = item.enabled === 'true';
-        });
+        features = data;
         refreshLayout();
       },
       complete: function() {
@@ -376,6 +373,7 @@ $(document).ready(function(e) {
       var userName = $nameInput.val();
       if (userName !== '') {
         $('.dropdown-user-name, .dropdown-user-name-input').text(userName);
+        $('.logged-user .avatar').text(userName[0]);
         $questionForm.addClass('form-ask-withname');
       }
       $questionInput.val('');
@@ -414,6 +412,7 @@ $(document).ready(function(e) {
 
     if (userName.length > 0) {
       $('.dropdown-user-name, .dropdown-user-name-input').text(userName);
+      $('.logged-user .avatar').text(userName[0]);
       $questionForm.addClass('form-ask-withname');
       closeQuestionInput();
     }
