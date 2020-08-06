@@ -625,7 +625,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
         }
       }
       removeFrom = {};
-      if (feedback[i].newState === 'removed' || feedback[i].newState === 'archived') {
+      if (['removed', 'archived'].indexOf(feedback[i].newState) !== -1) {
         for (filter in model.feedback) {
           removeFrom[filter] = true;
         }
