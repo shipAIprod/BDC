@@ -331,22 +331,23 @@ function loadPlayTemplate(req, res) {
     activePollLink: pollLinkBase,
     voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
     feedbackLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/logWebFeedback`,
+    getPollSettingsByIdLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/settings`,
     audienceQaEnabled: false,
     audienceQaLink: false
   });
 
-  switch(req.playState) {
+  switch (req.playState) {
     case 'static':
     case 'nextPoll':
       req.viewModel.activePollLink += req.pollId;
-      if(req.playState !== 'static') {
+      if (req.playState !== 'static') {
         req.viewModel.activePollCheckLink = `${pollLinkBase}${req.accountName}/activePollId`;
       }
-      getPoll.getPollByPollId(req.pollId, async (err, poll) => {
-        !err && poll && await getPollViewModel(poll, req.viewModel);
-        res.render(req.viewModel.templateName, req.viewModel);
-      });
-    break;
+      // getPoll.getPollByPollId(req.pollId, async (err, poll) => {
+      //   !err && poll && await getPollViewModel(poll, req.viewModel);
+      res.render(req.viewModel.templateName, req.viewModel);
+      // });
+      break;
     case 'dynamic':
       req.viewModel.activePollLink += `${req.accountName}/active`;
       getPoll.getActivePollByAccount(req.accountName, async (err, poll) => {
@@ -360,7 +361,8 @@ function loadPlayTemplate(req, res) {
         }
         res.render(req.viewModel.templateName, req.viewModel);
       });
-    break;
+      break;
+    default:
   }
 }
 
