@@ -613,11 +613,6 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       if (['archived'].indexOf(feedback[i].newState) !== -1) {
         feedback[i].newState = 'removed';
       }
-      if (feedback[i].oldState === 'archived' && feedback[i].newState === 'starred') {
-        loadInitialFeedback(function() {
-          jQuery(window).trigger('resize');
-        })
-      }
 
       oldModel = model.feedback[feedback[i].oldState];
       if (typeof oldModel.raw[feedback[i].feedbackId] !== 'object') continue;
