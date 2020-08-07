@@ -97,7 +97,7 @@ const getFeedbackQueryParams = ({
     params.ExpressionAttributeValues[":st"] = properties.selected;
   } else {
     properties.excludedStates = ['profane'];
-    !properties.includedStates.includes('archived') && properties.excludedStates.push('archived');
+    !(properties.includedStates || []).includes('archived') && properties.excludedStates.push('archived');
   }
 
   if (properties.excludedStates) {
