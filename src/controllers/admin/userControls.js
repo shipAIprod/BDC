@@ -9,6 +9,8 @@ import UserSettings from '../../models/user_settings';
 import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
 import UserEventCode from '../../controllers/user/eventCode';
+import BallotError from '../../lib/errors/BallotError';
+const { Op } = require('sequelize');
 
 export const findUserByEmail = (email, callback) => {
   const userData = {
@@ -123,38 +125,34 @@ export const updateUserLogo = (newLogo, userId, callback) => {
     });
 };
 
-export const removeTemplates = (userId, callback) => {
-  UserTemplate.destroy({
+export const removeTemplates = async (userId, templateIds) => {
+  try {
+    return await UserTemplate.destroy({
       where: {
         userId,
+        templateId: {
+          [Op.in]: templateIds
+        }
       },
-    })
-    .then((data) => {
-      console.log('Templates deleted:', data);
-      callback(null);
-    })
-    .catch((err) => {
-      console.log("Couldn't delete templates", err);
-      callback({ status: 500, text: 'Couldn\'t delete templates' });
     });
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'REMOVE_TEMPLATES', statusCode: 500 });
+  }
 };
 
-export const addTemplates = (newTemplates, userId, callback) => {
-  const templates = [];
-  for (let i = 0; i < newTemplates.length; i++) {
-    templates.push({
-      userId,
-      templateId: +newTemplates[i],
-    });
+export const addTemplates = async (newTemplates, userId) => {
+  try {
+    const templates = [];
+    for (let i = 0; i < newTemplates.length; i++) {
+      templates.push({
+        userId,
+        templateId: +newTemplates[i],
+      });
+    }
+    return await UserTemplate.bulkCreate(templates);
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'ADD_TEMPLATES', statusCode: 500 });
   }
-  UserTemplate.bulkCreate(templates)
-    .then(() => {
-      console.log('Created new templates');
-      callback(null);
-    }).catch((err) => {
-      console.log('Error adding new templates', err);
-      callback({ status: 500, text: 'Error while creating user templates' });
-    });
 };
 
 export const deleteStripeCustId = (userId, callback) => {
