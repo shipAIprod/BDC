@@ -52,13 +52,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
         diff: {},
         raw: {},
         messageCache: {},
-      },
-      archived: {
-        latestTimestamp: 0,
-        diff: {},
-        raw: {},
-        messageCache: {},
-      },
+      }
     },
   };
 
@@ -427,7 +421,6 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     };
     getFeedbackFromDB('starred', onFeedback);
     getFeedbackFromDB('all', onFeedback);
-    getFeedbackFromDB('archived', onFeedback);
   }
 
   function getFeedbackFromDB(type, cb) {
