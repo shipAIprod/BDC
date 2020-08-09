@@ -143,12 +143,12 @@ export const removeTemplates = async (userId, templateIds) => {
 export const addTemplates = async (newTemplates, userId) => {
   try {
     const templates = [];
-    for (let i = 0; i < newTemplates.length; i++) {
+    newTemplates.map((templateId) => {
       templates.push({
         userId,
-        templateId: +newTemplates[i],
+        templateId: +templateId,
       });
-    }
+    });
     return await UserTemplate.bulkCreate(templates);
   } catch (e) {
     throw new BallotError({ message: e, id: 'ADD_TEMPLATES', statusCode: 500 });
