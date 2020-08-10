@@ -82,6 +82,9 @@ const updateUserLogo = (req, res, next) => {
 const updateTemplates = async (req, res, next) => {
   try {
     const { userId, newTemplates } = req.body;
+    if (!(newTemplates instanceof Array)) {
+      return next();
+    }
     const userTemplateIds = await userTemplateLib.getUserTemplateIds(userId);
     const removedTemplateIds = userTemplateIds.filter((id) => {
       const index = newTemplates.indexOf(id);
