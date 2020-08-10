@@ -414,7 +414,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
   }
 
   function loadInitialFeedback(cb) {
-    var numRequests = 3;
+    var numRequests = 2;
     var onFeedback = function() {
       if (--numRequests > 0) return;
       cb();
