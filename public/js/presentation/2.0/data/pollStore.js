@@ -52,13 +52,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
         diff: {},
         raw: {},
         messageCache: {},
-      },
-      archived: {
-        latestTimestamp: 0,
-        diff: {},
-        raw: {},
-        messageCache: {},
-      },
+      }
     },
   };
 
@@ -427,7 +421,6 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     };
     getFeedbackFromDB('starred', onFeedback);
     getFeedbackFromDB('all', onFeedback);
-    getFeedbackFromDB('archived', onFeedback);
   }
 
   function getFeedbackFromDB(type, cb) {
@@ -610,22 +603,22 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       if (['unread'].indexOf(feedback[i].newState) !== -1) {
         feedback[i].newState = 'all';
       }
+      if (['archived'].indexOf(feedback[i].newState) !== -1) {
+        feedback[i].newState = 'removed';
+      }
 
       oldModel = model.feedback[feedback[i].oldState];
       if (typeof oldModel.raw[feedback[i].feedbackId] !== 'object') continue;
 
-      if (['removed', 'archived'].indexOf(feedback[i].newState) === -1) {
+      if (['removed', 'all'].indexOf(feedback[i].newState) === -1) {
         newModel = model.feedback[feedback[i].newState];
         newModel.raw[feedback[i].feedbackId] = oldModel.raw[feedback[i].feedbackId];
         newModel.diff[feedback[i].feedbackId] = newModel.raw[feedback[i].feedbackId];
         newModel.diff[feedback[i].feedbackId].action = 'add';
         updatedStates[feedback[i].newState] = true;
-        if (feedback[i].oldState === 'archived' && feedback[i].newState === 'starred') {
-          model.feedback['all'].raw[feedback[i].feedbackId] = newModel.raw[feedback[i].feedbackId];
-        }
       }
       removeFrom = {};
-      if (feedback[i].newState === 'removed' || feedback[i].newState === 'archived') {
+      if (feedback[i].newState === 'removed') {
         for (filter in model.feedback) {
           removeFrom[filter] = true;
         }
@@ -633,10 +626,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
         removeFrom[feedback[i].oldState] = true;
       }
       for (filter in removeFrom) {
-        if (feedback[i].newState === 'archived' && model.feedback[filter].raw[feedback[i].feedbackId]) {
-          model.feedback['archived'].raw[feedback[i].feedbackId] = model.feedback[filter].raw[feedback[i].feedbackId];
-        }
-        filter !== 'archived' &&  (delete model.feedback[filter].raw[feedback[i].feedbackId]);
+        delete model.feedback[filter].raw[feedback[i].feedbackId];
         model.feedback[filter].diff[feedback[i].feedbackId] = {
           action: 'remove',
         };
