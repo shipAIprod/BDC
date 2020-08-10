@@ -9,6 +9,6 @@ export const getChargesList = (customerId) => new Promise((y, n) => {
     limit: 50,
     customer: customerId,
   }, (err, charges) => {
-    (err) ? n(new BallotError({ message: err, id: 'USER_GROUP_CREATE', status: 500 })) : y(charges);
+    (err) ? n(new BallotError({ message: err, id: 'GET_CHARGES_LIST', status: 500 })) : y(charges);
   });
 });
