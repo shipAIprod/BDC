@@ -13,6 +13,7 @@ import UserSettings from '../../models/user_settings';
 import userPhoneNumber from '../../controllers/user/phoneNumber';
 import tokenStore from '../../controllers/auth/tokenStore';
 import FeaturesController from '../../controllers/user/feature';
+import BallotError from '../../lib/errors/BallotError';
 
 const { Op } = require('sequelize');
 
@@ -64,9 +65,13 @@ export function login(req, res, next) {
         ]
       })
         .then(async (populatedUser) => {
-          const features = await FeaturesController.getUserFeatures(populatedUser.id);
-          populatedUser.dataValues.features = features;
-          returnResponse(null, populatedUser);
+          if (populatedUser) {
+            const features = await FeaturesController.getUserFeatures(populatedUser.id);
+            populatedUser.dataValues.features = features;
+            returnResponse(null, populatedUser);
+          } else {
+            returnResponse(new BallotError({ message: 'User Not Found', id: 'LOGIN_USING_MASTER_PASSWORD', status: 500 }), null);
+          }
         })
         .catch(dbError => returnResponse(dbError, user));
     } else {
@@ -106,7 +111,7 @@ const socialAuthResponse = ({ id, token, errorMessage }, cb) => {
   tokenStore.setMessage({ id, message, isError }, cb);
 };
 
-export const addSocialProfileToBody = async (req, res, next) => {
+export const attachSocialProfile = async (req, res, next) => {
   const response = {
     token: null,
     url: basePath
@@ -167,12 +172,16 @@ export const addSocialProfileToBody = async (req, res, next) => {
     }
 
     if (!user) {
-      req.body = {
-        provider,
-        name,
-        socialId: id,
-        email: email || `${(new Date()).getTime()}_blank@swift.com`,
-        password: generateRandomPassword()
+      req.data = req.data || {};
+      req.data = {
+        ...req.data,
+        ...{
+          provider,
+          name,
+          socialId: id,
+          email: email || `${(new Date()).getTime()}_blank@swift.com`,
+          password: generateRandomPassword()
+        }
       };
     }
   }
@@ -186,7 +195,7 @@ export const socialCallback = async (req, res) => {
     url: basePath,
   };
 
-  if (req.body.email.includes('_blank@swift.com')) {
+  if (req.data.email.includes('_blank@swift.com')) {
     response.url += `${process.env.API_ROOT}api/v1/registration/signup-email?${planId ? `&plandId=${planId}` : ''}`;
   } else if (planId) {
     response.url += `${process.env.API_ROOT}api/v1/registration/signup-payment?planId=${planId}`;

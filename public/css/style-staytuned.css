@@ -1,0 +1,4759 @@
+body {
+  font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background-color: #F17C58;
+}
+
+.custom {
+  position: absolute;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  width: 100%;
+  height: 100%;
+  filter: blur(3px);
+  -webkit-filter: blur(3px);
+  z-index: -1;
+}
+
+.simplebg {
+  background-color: #F6A821;
+}
+
+.simplebg .staytuned-msg h2 {
+  text-transform: none;
+}
+
+.imagebg {
+  background-color: #000;
+}
+
+.imagebg .staytuned {
+  background-color: #fff;
+  background-image: url("../img/stay-tuned-bg.jpeg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+}
+
+.imagebg .staytuned::before {
+  content: "";
+  display: inline-block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.25);
+}
+
+.imagebg .staytuned-msg {
+  position: relative;
+  z-index: 2;
+}
+
+.imagebg .staytuned-msg h2 {
+  text-transform: none;
+  font-size: 6rem;
+}
+
+.staytuned {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  height: 100vh;
+  background: linear-gradient(45deg, #F17C58, #E94584, #24AADB, #27DBB1, #FFDC18, #FF3706);
+  background-size: 600% 100%;
+  -webkit-animation: gradientbg 40s linear infinite;
+  animation: gradientbg 40s linear infinite;
+  -webkit-animation-direction: alternate;
+  animation-direction: alternate;
+  color: #fff;
+}
+
+.staytuned-2 {
+  overflow: hidden;
+  background: #FFC072;
+  -webkit-animation: none;
+  animation: none;
+}
+
+.staytuned-2 .staytuned-msg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  -webkit-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+}
+
+.staytuned-2 .staytuned-msg h2 {
+  font-size: 8em;
+  line-height: 1em;
+  text-transform: none;
+  margin-bottom: 25px;
+}
+
+.staytuned-2 .staytuned-msg p {
+  font-size: 2em;
+}
+
+.staytuned-3 {
+  -webkit-animation: none;
+  animation: none;
+  background: none;
+}
+
+@-webkit-keyframes gradientbg {
+  0% {
+    background-position: 0%;
+  }
+
+  50% {
+    background-position: 100%;
+  }
+
+  100% {
+    background-position: 0%;
+  }
+}
+
+@keyframes gradientbg {
+  0% {
+    background-position: 0%;
+  }
+
+  50% {
+    background-position: 100%;
+  }
+
+  100% {
+    background-position: 0%;
+  }
+}
+
+.staytuned-msg {
+  text-align: center;
+}
+
+.staytuned-msg h2 {
+  text-transform: uppercase;
+}
+
+.waitingline {
+  margin-top: 3rem;
+  overflow: hidden;
+  position: relative;
+  height: 2px;
+  border-radius: 4px;
+  max-width: 180px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.waitingline::before {
+  content: '';
+  position: absolute;
+  left: -130%;
+  width: 100%;
+  height: 100%;
+  -webkit-animation: progress 4.2s linear infinite;
+  animation: progress 4.2s linear infinite;
+  border-radius: 4px;
+}
+
+@-webkit-keyframes progress {
+  0% {
+    left: -110%;
+    background: #fff;
+  }
+
+  50% {
+    left: 110%;
+    background: #fff;
+  }
+
+  51% {
+    background: #fff;
+  }
+
+  100% {
+    background: #fff;
+  }
+}
+
+@keyframes progress {
+  0% {
+    left: -110%;
+    background: #fff;
+  }
+
+  50% {
+    left: 110%;
+    background: #fff;
+  }
+
+  51% {
+    background: #fff;
+  }
+
+  100% {
+    background: #fff;
+  }
+}
+
+.star {
+  width: 40em;
+  height: 40em;
+  font-size: 10px;
+  position: relative;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  -webkit-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+}
+
+.star .face {
+  position: absolute;
+  border-radius: 50%;
+  border-style: solid;
+  -webkit-animation: staranimate 5s linear infinite;
+  animation: staranimate 5s linear infinite;
+}
+
+.star .face:nth-child(1) {
+  width: 100%;
+  height: 100%;
+  color: white;
+  border-color: currentColor transparent transparent currentColor;
+  border-width: 0.2em 0.2em 0em 0em;
+  --deg: -45deg;
+  -webkit-animation-direction: normal;
+  animation-direction: normal;
+}
+
+.star .face .circle {
+  position: absolute;
+  width: 50%;
+  height: 0.1em;
+  top: 50%;
+  left: 50%;
+  background-color: transparent;
+  -webkit-transform: rotate(var(--deg));
+  transform: rotate(var(--deg));
+  -webkit-transform-origin: left;
+  transform-origin: left;
+}
+
+.star .face .circle::before {
+  position: absolute;
+  top: -0.5em;
+  right: -0.5em;
+  content: '';
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  border-radius: 50%;
+  -webkit-box-shadow: 0 0 2em, 0 0 4em, 0 0 6em, 0 0 8em, 0 0 10em, 0 0 0 0.5em rgba(255, 255, 0, 0.1);
+  box-shadow: 0 0 2em, 0 0 4em, 0 0 6em, 0 0 8em, 0 0 10em, 0 0 0 0.5em rgba(255, 255, 0, 0.1);
+}
+
+@-webkit-keyframes staranimate {
+  to {
+    -webkit-transform: rotate(1turn);
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes staranimate {
+  to {
+    -webkit-transform: rotate(1turn);
+    transform: rotate(1turn);
+  }
+}
+
+.brand {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  padding: 12px;
+  text-align: center;
+}
+
+.brand img {
+  width: 70px;
+  height: auto;
+}
+
+.bubbles {
+  top: 0;
+  right: 0;
+  left: 0;
+  bottom: 0;
+  -webkit-perspective: 1200px;
+  perspective: 1200px;
+  -webkit-perspective-origin: 50% 50%;
+  perspective-origin: 50% 50%;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  width: 100%;
+}
+
+.bubbles .bubble {
+  border-radius: 100%;
+  -webkit-transform: translateY(800px) scale(0);
+  transform: translateY(800px) scale(0);
+  opacity: 0.8;
+  -webkit-animation-name: bubbles;
+  animation-name: bubbles;
+  -webkit-animation-iteration-count: infinite;
+  animation-iteration-count: infinite;
+  -webkit-animation-timing-function: ease-in-out;
+  animation-timing-function: ease-in-out;
+  position: relative;
+  -webkit-filter: blur(8px);
+  filter: blur(8px);
+}
+
+.bubbles .bubble:before {
+  content: '';
+  position: absolute;
+  top: 10%;
+  left: 5%;
+  width: 90%;
+  height: 50%;
+  border-radius: 100%;
+  -webkit-filter: blur(5px);
+  filter: blur(5px);
+}
+
+.bubble:nth-of-type(1) {
+  width: 89px;
+  height: 89px;
+  top: 92vh;
+  left: 33vw;
+  -webkit-animation-delay: 0.01333s;
+  animation-delay: 0.01333s;
+  -webkit-animation-duration: 35s;
+  animation-duration: 35s;
+}
+
+.bubble:nth-of-type(2) {
+  width: 124px;
+  height: 124px;
+  top: 24vh;
+  left: 12vw;
+  -webkit-animation-delay: 0.02667s;
+  animation-delay: 0.02667s;
+  -webkit-animation-duration: 21s;
+  animation-duration: 21s;
+}
+
+.bubble:nth-of-type(3) {
+  width: 30px;
+  height: 30px;
+  top: 83vh;
+  left: 34vw;
+  -webkit-animation-delay: 0.04s;
+  animation-delay: 0.04s;
+  -webkit-animation-duration: 28s;
+  animation-duration: 28s;
+}
+
+.bubble:nth-of-type(4) {
+  width: 30px;
+  height: 30px;
+  top: 9vh;
+  left: 14vw;
+  -webkit-animation-delay: 0.05333s;
+  animation-delay: 0.05333s;
+  -webkit-animation-duration: 15s;
+  animation-duration: 15s;
+}
+
+.bubble:nth-of-type(5) {
+  width: 76px;
+  height: 76px;
+  top: 43vh;
+  left: 22vw;
+  -webkit-animation-delay: 0.06667s;
+  animation-delay: 0.06667s;
+  -webkit-animation-duration: 34s;
+  animation-duration: 34s;
+}
+
+.bubble:nth-of-type(6) {
+  width: 115px;
+  height: 115px;
+  top: 71vh;
+  left: 51vw;
+  -webkit-animation-delay: 0.08s;
+  animation-delay: 0.08s;
+  -webkit-animation-duration: 11s;
+  animation-duration: 11s;
+}
+
+.bubble:nth-of-type(7) {
+  width: 113px;
+  height: 113px;
+  top: 69vh;
+  left: 49vw;
+  -webkit-animation-delay: 0.09333s;
+  animation-delay: 0.09333s;
+  -webkit-animation-duration: 6s;
+  animation-duration: 6s;
+}
+
+.bubble:nth-of-type(8) {
+  width: 26px;
+  height: 26px;
+  top: 54vh;
+  left: 1vw;
+  -webkit-animation-delay: 0.10667s;
+  animation-delay: 0.10667s;
+  -webkit-animation-duration: 14s;
+  animation-duration: 14s;
+}
+
+.bubble:nth-of-type(9) {
+  width: 130px;
+  height: 130px;
+  top: 85vh;
+  left: 46vw;
+  -webkit-animation-delay: 0.12s;
+  animation-delay: 0.12s;
+  -webkit-animation-duration: 16s;
+  animation-duration: 16s;
+}
+
+.bubble:nth-of-type(10) {
+  width: 85px;
+  height: 85px;
+  top: 31vh;
+  left: 22vw;
+  -webkit-animation-delay: 0.13333s;
+  animation-delay: 0.13333s;
+  -webkit-animation-duration: 15s;
+  animation-duration: 15s;
+}
+
+.bubble:nth-of-type(11) {
+  width: 77px;
+  height: 77px;
+  top: 78vh;
+  left: 37vw;
+  -webkit-animation-delay: 0.14667s;
+  animation-delay: 0.14667s;
+  -webkit-animation-duration: 15s;
+  animation-duration: 15s;
+}
+
+.bubble:nth-of-type(12) {
+  width: 15px;
+  height: 15px;
+  top: 48vh;
+  left: 74vw;
+  -webkit-animation-delay: 0.16s;
+  animation-delay: 0.16s;
+  -webkit-animation-duration: 16s;
+  animation-duration: 16s;
+}
+
+.bubble:nth-of-type(13) {
+  width: 49px;
+  height: 49px;
+  top: 73vh;
+  left: 16vw;
+  -webkit-animation-delay: 0.17333s;
+  animation-delay: 0.17333s;
+  -webkit-animation-duration: 34s;
+  animation-duration: 34s;
+}
+
+.bubble:nth-of-type(14) {
+  width: 7px;
+  height: 7px;
+  top: 100vh;
+  left: 48vw;
+  -webkit-animation-delay: 0.18667s;
+  animation-delay: 0.18667s;
+  -webkit-animation-duration: 13s;
+  animation-duration: 13s;
+}
+
+.bubble:nth-of-type(15) {
+  width: 98px;
+  height: 98px;
+  top: 52vh;
+  left: 94vw;
+  -webkit-animation-delay: 0.2s;
+  animation-delay: 0.2s;
+  -webkit-animation-duration: 35s;
+  animation-duration: 35s;
+}
+
+.bubble:nth-of-type(16) {
+  width: 115px;
+  height: 115px;
+  top: 83vh;
+  left: 24vw;
+  -webkit-animation-delay: 0.21333s;
+  animation-delay: 0.21333s;
+  -webkit-animation-duration: 14s;
+  animation-duration: 14s;
+}
+
+.bubble:nth-of-type(17) {
+  width: 43px;
+  height: 43px;
+  top: 89vh;
+  left: 56vw;
+  -webkit-animation-delay: 0.22667s;
+  animation-delay: 0.22667s;
+  -webkit-animation-duration: 11s;
+  animation-duration: 11s;
+}
+
+.bubble:nth-of-type(18) {
+  width: 80px;
+  height: 80px;
+  top: 54vh;
+  left: 44vw;
+  -webkit-animation-delay: 0.24s;
+  animation-delay: 0.24s;
+  -webkit-animation-duration: 35s;
+  animation-duration: 35s;
+}
+
+.bubble:nth-of-type(19) {
+  width: 99px;
+  height: 99px;
+  top: 87vh;
+  left: 83vw;
+  -webkit-animation-delay: 0.25333s;
+  animation-delay: 0.25333s;
+  -webkit-animation-duration: 15s;
+  animation-duration: 15s;
+}
+
+.bubble:nth-of-type(20) {
+  width: 90px;
+  height: 90px;
+  top: 26vh;
+  left: 77vw;
+  -webkit-animation-delay: 0.26667s;
+  animation-delay: 0.26667s;
+  -webkit-animation-duration: 17s;
+  animation-duration: 17s;
+}
+
+.bubble:nth-of-type(21) {
+  width: 45px;
+  height: 45px;
+  top: 5vh;
+  left: 6vw;
+  -webkit-animation-delay: 0.28s;
+  animation-delay: 0.28s;
+  -webkit-animation-duration: 39s;
+  animation-duration: 39s;
+}
+
+.bubble:nth-of-type(22) {
+  width: 126px;
+  height: 126px;
+  top: 26vh;
+  left: 98vw;
+  -webkit-animation-delay: 0.29333s;
+  animation-delay: 0.29333s;
+  -webkit-animation-duration: 30s;
+  animation-duration: 30s;
+}
+
+.bubble:nth-of-type(23) {
+  width: 113px;
+  height: 113px;
+  top: 11vh;
+  left: 81vw;
+  -webkit-animation-delay: 0.30667s;
+  animation-delay: 0.30667s;
+  -webkit-animation-duration: 34s;
+  animation-duration: 34s;
+}
+
+.bubble:nth-of-type(24) {
+  width: 54px;
+  height: 54px;
+  top: 87vh;
+  left: 40vw;
+  -webkit-animation-delay: 0.32s;
+  animation-delay: 0.32s;
+  -webkit-animation-duration: 18s;
+  animation-duration: 18s;
+}
+
+.bubble:nth-of-type(25) {
+  width: 39px;
+  height: 39px;
+  top: 4vh;
+  left: 16vw;
+  -webkit-animation-delay: 0.33333s;
+  animation-delay: 0.33333s;
+  -webkit-animation-duration: 38s;
+  animation-duration: 38s;
+}
+
+.bubble:nth-of-type(26) {
+  width: 19px;
+  height: 19px;
+  top: 19vh;
+  left: 68vw;
+  -webkit-animation-delay: 0.34667s;
+  animation-delay: 0.34667s;
+  -webkit-animation-duration: 22s;
+  animation-duration: 22s;
+}
+
+.bubble:nth-of-type(27) {
+  width: 24px;
+  height: 24px;
+  top: 19vh;
+  left: 74vw;
+  -webkit-animation-delay: 0.36s;
+  animation-delay: 0.36s;
+  -webkit-animation-duration: 31s;
+  animation-duration: 31s;
+}
+
+.bubble:nth-of-type(28) {
+  width: 80px;
+  height: 80px;
+  top: 87vh;
+  left: 93vw;
+  -webkit-animation-delay: 0.37333s;
+  animation-delay: 0.37333s;
+  -webkit-animation-duration: 24s;
+  animation-duration: 24s;
+}
+
+.bubble:nth-of-type(29) {
+  width: 110px;
+  height: 110px;
+  top: 47vh;
+  left: 80vw;
+  -webkit-animation-delay: 0.38667s;
+  animation-delay: 0.38667s;
+  -webkit-animation-duration: 11s;
+  animation-duration: 11s;
+}
+
+.bubble:nth-of-type(30) {
+  width: 87px;
+  height: 87px;
+  top: 76vh;
+  left: 29vw;
+  -webkit-animation-delay: 0.4s;
+  animation-delay: 0.4s;
+  -webkit-animation-duration: 14s;
+  animation-duration: 14s;
+}
+
+.bubble:nth-of-type(31) {
+  width: 87px;
+  height: 87px;
+  top: 44vh;
+  left: 31vw;
+  -webkit-animation-delay: 0.41333s;
+  animation-delay: 0.41333s;
+  -webkit-animation-duration: 15s;
+  animation-duration: 15s;
+}
+
+.bubble:nth-of-type(32) {
+  width: 61px;
+  height: 61px;
+  top: 7vh;
+  left: 93vw;
+  -webkit-animation-delay: 0.42667s;
+  animation-delay: 0.42667s;
+  -webkit-animation-duration: 24s;
+  animation-duration: 24s;
+}
+
+.bubble:nth-of-type(33) {
+  width: 64px;
+  height: 64px;
+  top: 88vh;
+  left: 53vw;
+  -webkit-animation-delay: 0.44s;
+  animation-delay: 0.44s;
+  -webkit-animation-duration: 10s;
+  animation-duration: 10s;
+}
+
+.bubble:nth-of-type(34) {
+  width: 43px;
+  height: 43px;
+  top: 9vh;
+  left: 69vw;
+  -webkit-animation-delay: 0.45333s;
+  animation-delay: 0.45333s;
+  -webkit-animation-duration: 33s;
+  animation-duration: 33s;
+}
+
+.bubble:nth-of-type(35) {
+  width: 35px;
+  height: 35px;
+  top: 56vh;
+  left: 45vw;
+  -webkit-animation-delay: 0.46667s;
+  animation-delay: 0.46667s;
+  -webkit-animation-duration: 16s;
+  animation-duration: 16s;
+}
+
+.bubble:nth-of-type(36) {
+  width: 32px;
+  height: 32px;
+  top: 34vh;
+  left: 42vw;
+  -webkit-animation-delay: 0.48s;
+  animation-delay: 0.48s;
+  -webkit-animation-duration: 5s;
+  animation-duration: 5s;
+}
+
+.bubble:nth-of-type(37) {
+  width: 44px;
+  height: 44px;
+  top: 49vh;
+  left: 98vw;
+  -webkit-animation-delay: 0.49333s;
+  animation-delay: 0.49333s;
+  -webkit-animation-duration: 6s;
+  animation-duration: 6s;
+}
+
+.bubble:nth-of-type(38) {
+  width: 46px;
+  height: 46px;
+  top: 80vh;
+  left: 45vw;
+  -webkit-animation-delay: 0.50667s;
+  animation-delay: 0.50667s;
+  -webkit-animation-duration: 20s;
+  animation-duration: 20s;
+}
+
+.bubble:nth-of-type(39) {
+  width: 19px;
+  height: 19px;
+  top: 71vh;
+  left: 21vw;
+  -webkit-animation-delay: 0.52s;
+  animation-delay: 0.52s;
+  -webkit-animation-duration: 25s;
+  animation-duration: 25s;
+}
+
+.bubble:nth-of-type(40) {
+  width: 26px;
+  height: 26px;
+  top: 48vh;
+  left: 68vw;
+  -webkit-animation-delay: 0.53333s;
+  animation-delay: 0.53333s;
+  -webkit-animation-duration: 38s;
+  animation-duration: 38s;
+}
+
+.bubble:nth-of-type(41) {
+  width: 40px;
+  height: 40px;
+  top: 34vh;
+  left: 61vw;
+  -webkit-animation-delay: 0.54667s;
+  animation-delay: 0.54667s;
+  -webkit-animation-duration: 37s;
+  animation-duration: 37s;
+}
+
+.bubble:nth-of-type(42) {
+  width: 3px;
+  height: 3px;
+  top: 16vh;
+  left: 45vw;
+  -webkit-animation-delay: 0.56s;
+  animation-delay: 0.56s;
+  -webkit-animation-duration: 29s;
+  animation-duration: 29s;
+}
+
+.bubble:nth-of-type(43) {
+  width: 25px;
+  height: 25px;
+  top: 59vh;
+  left: 7vw;
+  -webkit-animation-delay: 0.57333s;
+  animation-delay: 0.57333s;
+  -webkit-animation-duration: 23s;
+  animation-duration: 23s;
+}
+
+.bubble:nth-of-type(44) {
+  width: 17px;
+  height: 17px;
+  top: 73vh;
+  left: 36vw;
+  -webkit-animation-delay: 0.58667s;
+  animation-delay: 0.58667s;
+  -webkit-animation-duration: 19s;
+  animation-duration: 19s;
+}
+
+.bubble:nth-of-type(45) {
+  width: 87px;
+  height: 87px;
+  top: 10vh;
+  left: 71vw;
+  -webkit-animation-delay: 0.6s;
+  animation-delay: 0.6s;
+  -webkit-animation-duration: 10s;
+  animation-duration: 10s;
+}
+
+.bubble:nth-of-type(46) {
+  width: 98px;
+  height: 98px;
+  top: 56vh;
+  left: 28vw;
+  -webkit-animation-delay: 0.61333s;
+  animation-delay: 0.61333s;
+  -webkit-animation-duration: 11s;
+  animation-duration: 11s;
+}
+
+.bubble:nth-of-type(47) {
+  width: 72px;
+  height: 72px;
+  top: 11vh;
+  left: 89vw;
+  -webkit-animation-delay: 0.62667s;
+  animation-delay: 0.62667s;
+  -webkit-animation-duration: 31s;
+  animation-duration: 31s;
+}
+
+.bubble:nth-of-type(48) {
+  width: 108px;
+  height: 108px;
+  top: 77vh;
+  left: 8vw;
+  -webkit-animation-delay: 0.64s;
+  animation-delay: 0.64s;
+  -webkit-animation-duration: 27s;
+  animation-duration: 27s;
+}
+
+.bubble:nth-of-type(49) {
+  width: 93px;
+  height: 93px;
+  top: 32vh;
+  left: 66vw;
+  -webkit-animation-delay: 0.65333s;
+  animation-delay: 0.65333s;
+  -webkit-animation-duration: 22s;
+  animation-duration: 22s;
+}
+
+.bubble:nth-of-type(50) {
+  width: 120px;
+  height: 120px;
+  top: 66vh;
+  left: 50vw;
+  -webkit-animation-delay: 0.66667s;
+  animation-delay: 0.66667s;
+  -webkit-animation-duration: 39s;
+  animation-duration: 39s;
+}
+
+.bubble:nth-of-type(51) {
+  width: 106px;
+  height: 106px;
+  top: 92vh;
+  left: 56vw;
+  -webkit-animation-delay: 0.68s;
+  animation-delay: 0.68s;
+  -webkit-animation-duration: 28s;
+  animation-duration: 28s;
+}
+
+.bubble:nth-of-type(52) {
+  width: 64px;
+  height: 64px;
+  top: 34vh;
+  left: 44vw;
+  -webkit-animation-delay: 0.69333s;
+  animation-delay: 0.69333s;
+  -webkit-animation-duration: 20s;
+  animation-duration: 20s;
+}
+
+.bubble:nth-of-type(53) {
+  width: 97px;
+  height: 97px;
+  top: 39vh;
+  left: 88vw;
+  -webkit-animation-delay: 0.70667s;
+  animation-delay: 0.70667s;
+  -webkit-animation-duration: 16s;
+  animation-duration: 16s;
+}
+
+.bubble:nth-of-type(54) {
+  width: 118px;
+  height: 118px;
+  top: 93vh;
+  left: 7vw;
+  -webkit-animation-delay: 0.72s;
+  animation-delay: 0.72s;
+  -webkit-animation-duration: 9s;
+  animation-duration: 9s;
+}
+
+.bubble:nth-of-type(55) {
+  width: 29px;
+  height: 29px;
+  top: 97vh;
+  left: 11vw;
+  -webkit-animation-delay: 0.73333s;
+  animation-delay: 0.73333s;
+  -webkit-animation-duration: 31s;
+  animation-duration: 31s;
+}
+
+.bubble:nth-of-type(56) {
+  width: 81px;
+  height: 81px;
+  top: 30vh;
+  left: 23vw;
+  -webkit-animation-delay: 0.74667s;
+  animation-delay: 0.74667s;
+  -webkit-animation-duration: 33s;
+  animation-duration: 33s;
+}
+
+.bubble:nth-of-type(57) {
+  width: 25px;
+  height: 25px;
+  top: 25vh;
+  left: 42vw;
+  -webkit-animation-delay: 0.76s;
+  animation-delay: 0.76s;
+  -webkit-animation-duration: 30s;
+  animation-duration: 30s;
+}
+
+.bubble:nth-of-type(58) {
+  width: 61px;
+  height: 61px;
+  top: 84vh;
+  left: 39vw;
+  -webkit-animation-delay: 0.77333s;
+  animation-delay: 0.77333s;
+  -webkit-animation-duration: 5s;
+  animation-duration: 5s;
+}
+
+.bubble:nth-of-type(59) {
+  width: 108px;
+  height: 108px;
+  top: 54vh;
+  left: 54vw;
+  -webkit-animation-delay: 0.78667s;
+  animation-delay: 0.78667s;
+  -webkit-animation-duration: 27s;
+  animation-duration: 27s;
+}
+
+.bubble:nth-of-type(60) {
+  width: 109px;
+  height: 109px;
+  top: 26vh;
+  left: 8vw;
+  -webkit-animation-delay: 0.8s;
+  animation-delay: 0.8s;
+  -webkit-animation-duration: 31s;
+  animation-duration: 31s;
+}
+
+.bubble:nth-of-type(61) {
+  width: 26px;
+  height: 26px;
+  top: 28vh;
+  left: 30vw;
+  -webkit-animation-delay: 0.81333s;
+  animation-delay: 0.81333s;
+  -webkit-animation-duration: 39s;
+  animation-duration: 39s;
+}
+
+.bubble:nth-of-type(62) {
+  width: 3px;
+  height: 3px;
+  top: 39vh;
+  left: 42vw;
+  -webkit-animation-delay: 0.82667s;
+  animation-delay: 0.82667s;
+  -webkit-animation-duration: 14s;
+  animation-duration: 14s;
+}
+
+.bubble:nth-of-type(63) {
+  width: 27px;
+  height: 27px;
+  top: 35vh;
+  left: 24vw;
+  -webkit-animation-delay: 0.84s;
+  animation-delay: 0.84s;
+  -webkit-animation-duration: 19s;
+  animation-duration: 19s;
+}
+
+.bubble:nth-of-type(64) {
+  width: 100px;
+  height: 100px;
+  top: 32vh;
+  left: 35vw;
+  -webkit-animation-delay: 0.85333s;
+  animation-delay: 0.85333s;
+  -webkit-animation-duration: 20s;
+  animation-duration: 20s;
+}
+
+.bubble:nth-of-type(65) {
+  width: 86px;
+  height: 86px;
+  top: 84vh;
+  left: 75vw;
+  -webkit-animation-delay: 0.86667s;
+  animation-delay: 0.86667s;
+  -webkit-animation-duration: 12s;
+  animation-duration: 12s;
+}
+
+.bubble:nth-of-type(66) {
+  width: 61px;
+  height: 61px;
+  top: 51vh;
+  left: 32vw;
+  -webkit-animation-delay: 0.88s;
+  animation-delay: 0.88s;
+  -webkit-animation-duration: 29s;
+  animation-duration: 29s;
+}
+
+.bubble:nth-of-type(67) {
+  width: 50px;
+  height: 50px;
+  top: 4vh;
+  left: 67vw;
+  -webkit-animation-delay: 0.89333s;
+  animation-delay: 0.89333s;
+  -webkit-animation-duration: 16s;
+  animation-duration: 16s;
+}
+
+.bubble:nth-of-type(68) {
+  width: 93px;
+  height: 93px;
+  top: 88vh;
+  left: 14vw;
+  -webkit-animation-delay: 0.90667s;
+  animation-delay: 0.90667s;
+  -webkit-animation-duration: 29s;
+  animation-duration: 29s;
+}
+
+.bubble:nth-of-type(69) {
+  width: 60px;
+  height: 60px;
+  top: 40vh;
+  left: 6vw;
+  -webkit-animation-delay: 0.92s;
+  animation-delay: 0.92s;
+  -webkit-animation-duration: 8s;
+  animation-duration: 8s;
+}
+
+.bubble:nth-of-type(70) {
+  width: 108px;
+  height: 108px;
+  top: 60vh;
+  left: 66vw;
+  -webkit-animation-delay: 0.93333s;
+  animation-delay: 0.93333s;
+  -webkit-animation-duration: 36s;
+  animation-duration: 36s;
+}
+
+.bubble:nth-of-type(71) {
+  width: 130px;
+  height: 130px;
+  top: 30vh;
+  left: 16vw;
+  -webkit-animation-delay: 0.94667s;
+  animation-delay: 0.94667s;
+  -webkit-animation-duration: 33s;
+  animation-duration: 33s;
+}
+
+.bubble:nth-of-type(72) {
+  width: 48px;
+  height: 48px;
+  top: 3vh;
+  left: 91vw;
+  -webkit-animation-delay: 0.96s;
+  animation-delay: 0.96s;
+  -webkit-animation-duration: 14s;
+  animation-duration: 14s;
+}
+
+.bubble:nth-of-type(73) {
+  width: 111px;
+  height: 111px;
+  top: 31vh;
+  left: 74vw;
+  -webkit-animation-delay: 0.97333s;
+  animation-delay: 0.97333s;
+  -webkit-animation-duration: 5s;
+  animation-duration: 5s;
+}
+
+.bubble:nth-of-type(74) {
+  width: 93px;
+  height: 93px;
+  top: 71vh;
+  left: 53vw;
+  -webkit-animation-delay: 0.98667s;
+  animation-delay: 0.98667s;
+  -webkit-animation-duration: 22s;
+  animation-duration: 22s;
+}
+
+.bubble:nth-of-type(75) {
+  width: 9px;
+  height: 9px;
+  top: 49vh;
+  left: 26vw;
+  -webkit-animation-delay: 1s;
+  animation-delay: 1s;
+  -webkit-animation-duration: 8s;
+  animation-duration: 8s;
+}
+
+.bubble:nth-of-type(76) {
+  width: 65px;
+  height: 65px;
+  top: 61vh;
+  left: 3vw;
+  -webkit-animation-delay: 1.01333s;
+  animation-delay: 1.01333s;
+  -webkit-animation-duration: 17s;
+  animation-duration: 17s;
+}
+
+.bubble:nth-of-type(77) {
+  width: 44px;
+  height: 44px;
+  top: 36vh;
+  left: 36vw;
+  -webkit-animation-delay: 1.02667s;
+  animation-delay: 1.02667s;
+  -webkit-animation-duration: 30s;
+  animation-duration: 30s;
+}
+
+.bubble:nth-of-type(78) {
+  width: 70px;
+  height: 70px;
+  top: 4vh;
+  left: 84vw;
+  -webkit-animation-delay: 1.04s;
+  animation-delay: 1.04s;
+  -webkit-animation-duration: 24s;
+  animation-duration: 24s;
+}
+
+.bubble:nth-of-type(79) {
+  width: 29px;
+  height: 29px;
+  top: 39vh;
+  left: 95vw;
+  -webkit-animation-delay: 1.05333s;
+  animation-delay: 1.05333s;
+  -webkit-animation-duration: 30s;
+  animation-duration: 30s;
+}
+
+.bubble:nth-of-type(80) {
+  width: 66px;
+  height: 66px;
+  top: 30vh;
+  left: 10vw;
+  -webkit-animation-delay: 1.06667s;
+  animation-delay: 1.06667s;
+  -webkit-animation-duration: 5s;
+  animation-duration: 5s;
+}
+
+.bubble:nth-of-type(81) {
+  width: 80px;
+  height: 80px;
+  top: 52vh;
+  left: 58vw;
+  -webkit-animation-delay: 1.08s;
+  animation-delay: 1.08s;
+  -webkit-animation-duration: 7s;
+  animation-duration: 7s;
+}
+
+.bubble:nth-of-type(82) {
+  width: 46px;
+  height: 46px;
+  top: 25vh;
+  left: 54vw;
+  -webkit-animation-delay: 1.09333s;
+  animation-delay: 1.09333s;
+  -webkit-animation-duration: 9s;
+  animation-duration: 9s;
+}
+
+.bubble:nth-of-type(83) {
+  width: 14px;
+  height: 14px;
+  top: 95vh;
+  left: 87vw;
+  -webkit-animation-delay: 1.10667s;
+  animation-delay: 1.10667s;
+  -webkit-animation-duration: 19s;
+  animation-duration: 19s;
+}
+
+.bubble:nth-of-type(84) {
+  width: 121px;
+  height: 121px;
+  top: 5vh;
+  left: 18vw;
+  -webkit-animation-delay: 1.12s;
+  animation-delay: 1.12s;
+  -webkit-animation-duration: 21s;
+  animation-duration: 21s;
+}
+
+.bubble:nth-of-type(85) {
+  width: 66px;
+  height: 66px;
+  top: 29vh;
+  left: 3vw;
+  -webkit-animation-delay: 1.13333s;
+  animation-delay: 1.13333s;
+  -webkit-animation-duration: 23s;
+  animation-duration: 23s;
+}
+
+.bubble:nth-of-type(86) {
+  width: 108px;
+  height: 108px;
+  top: 48vh;
+  left: 88vw;
+  -webkit-animation-delay: 1.14667s;
+  animation-delay: 1.14667s;
+  -webkit-animation-duration: 18s;
+  animation-duration: 18s;
+}
+
+.bubble:nth-of-type(87) {
+  width: 20px;
+  height: 20px;
+  top: 20vh;
+  left: 41vw;
+  -webkit-animation-delay: 1.16s;
+  animation-delay: 1.16s;
+  -webkit-animation-duration: 23s;
+  animation-duration: 23s;
+}
+
+.bubble:nth-of-type(88) {
+  width: 72px;
+  height: 72px;
+  top: 49vh;
+  left: 96vw;
+  -webkit-animation-delay: 1.17333s;
+  animation-delay: 1.17333s;
+  -webkit-animation-duration: 24s;
+  animation-duration: 24s;
+}
+
+.bubble:nth-of-type(89) {
+  width: 90px;
+  height: 90px;
+  top: 6vh;
+  left: 73vw;
+  -webkit-animation-delay: 1.18667s;
+  animation-delay: 1.18667s;
+  -webkit-animation-duration: 28s;
+  animation-duration: 28s;
+}
+
+.bubble:nth-of-type(90) {
+  width: 111px;
+  height: 111px;
+  top: 96vh;
+  left: 68vw;
+  -webkit-animation-delay: 1.2s;
+  animation-delay: 1.2s;
+  -webkit-animation-duration: 27s;
+  animation-duration: 27s;
+}
+
+.bubble:nth-of-type(91) {
+  width: 41px;
+  height: 41px;
+  top: 94vh;
+  left: 57vw;
+  -webkit-animation-delay: 1.21333s;
+  animation-delay: 1.21333s;
+  -webkit-animation-duration: 17s;
+  animation-duration: 17s;
+}
+
+.bubble:nth-of-type(92) {
+  width: 9px;
+  height: 9px;
+  top: 23vh;
+  left: 95vw;
+  -webkit-animation-delay: 1.22667s;
+  animation-delay: 1.22667s;
+  -webkit-animation-duration: 26s;
+  animation-duration: 26s;
+}
+
+.bubble:nth-of-type(93) {
+  width: 36px;
+  height: 36px;
+  top: 64vh;
+  left: 100vw;
+  -webkit-animation-delay: 1.24s;
+  animation-delay: 1.24s;
+  -webkit-animation-duration: 21s;
+  animation-duration: 21s;
+}
+
+.bubble:nth-of-type(94) {
+  width: 19px;
+  height: 19px;
+  top: 78vh;
+  left: 56vw;
+  -webkit-animation-delay: 1.25333s;
+  animation-delay: 1.25333s;
+  -webkit-animation-duration: 26s;
+  animation-duration: 26s;
+}
+
+.bubble:nth-of-type(95) {
+  width: 119px;
+  height: 119px;
+  top: 18vh;
+  left: 48vw;
+  -webkit-animation-delay: 1.26667s;
+  animation-delay: 1.26667s;
+  -webkit-animation-duration: 26s;
+  animation-duration: 26s;
+}
+
+.bubble:nth-of-type(96) {
+  width: 48px;
+  height: 48px;
+  top: 56vh;
+  left: 87vw;
+  -webkit-animation-delay: 1.28s;
+  animation-delay: 1.28s;
+  -webkit-animation-duration: 27s;
+  animation-duration: 27s;
+}
+
+.bubble:nth-of-type(97) {
+  width: 17px;
+  height: 17px;
+  top: 89vh;
+  left: 28vw;
+  -webkit-animation-delay: 1.29333s;
+  animation-delay: 1.29333s;
+  -webkit-animation-duration: 35s;
+  animation-duration: 35s;
+}
+
+.bubble:nth-of-type(98) {
+  width: 70px;
+  height: 70px;
+  top: 20vh;
+  left: 82vw;
+  -webkit-animation-delay: 1.30667s;
+  animation-delay: 1.30667s;
+  -webkit-animation-duration: 25s;
+  animation-duration: 25s;
+}
+
+.bubble:nth-of-type(99) {
+  width: 14px;
+  height: 14px;
+  top: 52vh;
+  left: 50vw;
+  -webkit-animation-delay: 1.32s;
+  animation-delay: 1.32s;
+  -webkit-animation-duration: 30s;
+  animation-duration: 30s;
+}
+
+.bubble:nth-of-type(100) {
+  width: 98px;
+  height: 98px;
+  top: 98vh;
+  left: 1vw;
+  -webkit-animation-delay: 1.33333s;
+  animation-delay: 1.33333s;
+  -webkit-animation-duration: 25s;
+  animation-duration: 25s;
+}
+
+.bubble:nth-of-type(101) {
+  width: 90px;
+  height: 90px;
+  top: 29vh;
+  left: 42vw;
+  -webkit-animation-delay: 1.34667s;
+  animation-delay: 1.34667s;
+  -webkit-animation-duration: 25s;
+  animation-duration: 25s;
+}
+
+.bubble:nth-of-type(102) {
+  width: 39px;
+  height: 39px;
+  top: 74vh;
+  left: 88vw;
+  -webkit-animation-delay: 1.36s;
+  animation-delay: 1.36s;
+  -webkit-animation-duration: 32s;
+  animation-duration: 32s;
+}
+
+.bubble:nth-of-type(103) {
+  width: 4px;
+  height: 4px;
+  top: 46vh;
+  left: 57vw;
+  -webkit-animation-delay: 1.37333s;
+  animation-delay: 1.37333s;
+  -webkit-animation-duration: 33s;
+  animation-duration: 33s;
+}
+
+.bubble:nth-of-type(104) {
+  width: 120px;
+  height: 120px;
+  top: 85vh;
+  left: 39vw;
+  -webkit-animation-delay: 1.38667s;
+  animation-delay: 1.38667s;
+  -webkit-animation-duration: 35s;
+  animation-duration: 35s;
+}
+
+.bubble:nth-of-type(105) {
+  width: 7px;
+  height: 7px;
+  top: 85vh;
+  left: 14vw;
+  -webkit-animation-delay: 1.4s;
+  animation-delay: 1.4s;
+  -webkit-animation-duration: 8s;
+  animation-duration: 8s;
+}
+
+.bubble:nth-of-type(106) {
+  width: 72px;
+  height: 72px;
+  top: 97vh;
+  left: 45vw;
+  -webkit-animation-delay: 1.41333s;
+  animation-delay: 1.41333s;
+  -webkit-animation-duration: 29s;
+  animation-duration: 29s;
+}
+
+.bubble:nth-of-type(107) {
+  width: 17px;
+  height: 17px;
+  top: 4vh;
+  left: 63vw;
+  -webkit-animation-delay: 1.42667s;
+  animation-delay: 1.42667s;
+  -webkit-animation-duration: 5s;
+  animation-duration: 5s;
+}
+
+.bubble:nth-of-type(108) {
+  width: 48px;
+  height: 48px;
+  top: 17vh;
+  left: 71vw;
+  -webkit-animation-delay: 1.44s;
+  animation-delay: 1.44s;
+  -webkit-animation-duration: 15s;
+  animation-duration: 15s;
+}
+
+.bubble:nth-of-type(109) {
+  width: 31px;
+  height: 31px;
+  top: 47vh;
+  left: 76vw;
+  -webkit-animation-delay: 1.45333s;
+  animation-delay: 1.45333s;
+  -webkit-animation-duration: 34s;
+  animation-duration: 34s;
+}
+
+.bubble:nth-of-type(110) {
+  width: 66px;
+  height: 66px;
+  top: 48vh;
+  left: 15vw;
+  -webkit-animation-delay: 1.46667s;
+  animation-delay: 1.46667s;
+  -webkit-animation-duration: 9s;
+  animation-duration: 9s;
+}
+
+.bubble:nth-of-type(111) {
+  width: 111px;
+  height: 111px;
+  top: 63vh;
+  left: 24vw;
+  -webkit-animation-delay: 1.48s;
+  animation-delay: 1.48s;
+  -webkit-animation-duration: 30s;
+  animation-duration: 30s;
+}
+
+.bubble:nth-of-type(112) {
+  width: 77px;
+  height: 77px;
+  top: 15vh;
+  left: 47vw;
+  -webkit-animation-delay: 1.49333s;
+  animation-delay: 1.49333s;
+  -webkit-animation-duration: 24s;
+  animation-duration: 24s;
+}
+
+.bubble:nth-of-type(113) {
+  width: 108px;
+  height: 108px;
+  top: 52vh;
+  left: 6vw;
+  -webkit-animation-delay: 1.50667s;
+  animation-delay: 1.50667s;
+  -webkit-animation-duration: 34s;
+  animation-duration: 34s;
+}
+
+.bubble:nth-of-type(114) {
+  width: 73px;
+  height: 73px;
+  top: 38vh;
+  left: 53vw;
+  -webkit-animation-delay: 1.52s;
+  animation-delay: 1.52s;
+  -webkit-animation-duration: 24s;
+  animation-duration: 24s;
+}
+
+.bubble:nth-of-type(115) {
+  width: 126px;
+  height: 126px;
+  top: 68vh;
+  left: 38vw;
+  -webkit-animation-delay: 1.53333s;
+  animation-delay: 1.53333s;
+  -webkit-animation-duration: 16s;
+  animation-duration: 16s;
+}
+
+.bubble:nth-of-type(116) {
+  width: 50px;
+  height: 50px;
+  top: 59vh;
+  left: 60vw;
+  -webkit-animation-delay: 1.54667s;
+  animation-delay: 1.54667s;
+  -webkit-animation-duration: 12s;
+  animation-duration: 12s;
+}
+
+.bubble:nth-of-type(117) {
+  width: 120px;
+  height: 120px;
+  top: 70vh;
+  left: 96vw;
+  -webkit-animation-delay: 1.56s;
+  animation-delay: 1.56s;
+  -webkit-animation-duration: 26s;
+  animation-duration: 26s;
+}
+
+.bubble:nth-of-type(118) {
+  width: 14px;
+  height: 14px;
+  top: 32vh;
+  left: 34vw;
+  -webkit-animation-delay: 1.57333s;
+  animation-delay: 1.57333s;
+  -webkit-animation-duration: 36s;
+  animation-duration: 36s;
+}
+
+.bubble:nth-of-type(119) {
+  width: 20px;
+  height: 20px;
+  top: 71vh;
+  left: 81vw;
+  -webkit-animation-delay: 1.58667s;
+  animation-delay: 1.58667s;
+  -webkit-animation-duration: 8s;
+  animation-duration: 8s;
+}
+
+.bubble:nth-of-type(120) {
+  width: 97px;
+  height: 97px;
+  top: 4vh;
+  left: 46vw;
+  -webkit-animation-delay: 1.6s;
+  animation-delay: 1.6s;
+  -webkit-animation-duration: 31s;
+  animation-duration: 31s;
+}
+
+.bubble:nth-of-type(121) {
+  width: 67px;
+  height: 67px;
+  top: 100vh;
+  left: 34vw;
+  -webkit-animation-delay: 1.61333s;
+  animation-delay: 1.61333s;
+  -webkit-animation-duration: 7s;
+  animation-duration: 7s;
+}
+
+.bubble:nth-of-type(122) {
+  width: 5px;
+  height: 5px;
+  top: 46vh;
+  left: 15vw;
+  -webkit-animation-delay: 1.62667s;
+  animation-delay: 1.62667s;
+  -webkit-animation-duration: 17s;
+  animation-duration: 17s;
+}
+
+.bubble:nth-of-type(123) {
+  width: 124px;
+  height: 124px;
+  top: 28vh;
+  left: 98vw;
+  -webkit-animation-delay: 1.64s;
+  animation-delay: 1.64s;
+  -webkit-animation-duration: 11s;
+  animation-duration: 11s;
+}
+
+.bubble:nth-of-type(124) {
+  width: 40px;
+  height: 40px;
+  top: 39vh;
+  left: 99vw;
+  -webkit-animation-delay: 1.65333s;
+  animation-delay: 1.65333s;
+  -webkit-animation-duration: 12s;
+  animation-duration: 12s;
+}
+
+.bubble:nth-of-type(125) {
+  width: 5px;
+  height: 5px;
+  top: 97vh;
+  left: 61vw;
+  -webkit-animation-delay: 1.66667s;
+  animation-delay: 1.66667s;
+  -webkit-animation-duration: 22s;
+  animation-duration: 22s;
+}
+
+.bubble:nth-of-type(126) {
+  width: 57px;
+  height: 57px;
+  top: 25vh;
+  left: 33vw;
+  -webkit-animation-delay: 1.68s;
+  animation-delay: 1.68s;
+  -webkit-animation-duration: 25s;
+  animation-duration: 25s;
+}
+
+.bubble:nth-of-type(127) {
+  width: 8px;
+  height: 8px;
+  top: 19vh;
+  left: 2vw;
+  -webkit-animation-delay: 1.69333s;
+  animation-delay: 1.69333s;
+  -webkit-animation-duration: 21s;
+  animation-duration: 21s;
+}
+
+.bubble:nth-of-type(128) {
+  width: 128px;
+  height: 128px;
+  top: 3vh;
+  left: 66vw;
+  -webkit-animation-delay: 1.70667s;
+  animation-delay: 1.70667s;
+  -webkit-animation-duration: 10s;
+  animation-duration: 10s;
+}
+
+.bubble:nth-of-type(129) {
+  width: 16px;
+  height: 16px;
+  top: 18vh;
+  left: 77vw;
+  -webkit-animation-delay: 1.72s;
+  animation-delay: 1.72s;
+  -webkit-animation-duration: 26s;
+  animation-duration: 26s;
+}
+
+.bubble:nth-of-type(130) {
+  width: 9px;
+  height: 9px;
+  top: 66vh;
+  left: 84vw;
+  -webkit-animation-delay: 1.73333s;
+  animation-delay: 1.73333s;
+  -webkit-animation-duration: 12s;
+  animation-duration: 12s;
+}
+
+.bubble:nth-of-type(131) {
+  width: 30px;
+  height: 30px;
+  top: 48vh;
+  left: 17vw;
+  -webkit-animation-delay: 1.74667s;
+  animation-delay: 1.74667s;
+  -webkit-animation-duration: 19s;
+  animation-duration: 19s;
+}
+
+.bubble:nth-of-type(132) {
+  width: 6px;
+  height: 6px;
+  top: 79vh;
+  left: 36vw;
+  -webkit-animation-delay: 1.76s;
+  animation-delay: 1.76s;
+  -webkit-animation-duration: 21s;
+  animation-duration: 21s;
+}
+
+.bubble:nth-of-type(133) {
+  width: 108px;
+  height: 108px;
+  top: 11vh;
+  left: 6vw;
+  -webkit-animation-delay: 1.77333s;
+  animation-delay: 1.77333s;
+  -webkit-animation-duration: 33s;
+  animation-duration: 33s;
+}
+
+.bubble:nth-of-type(134) {
+  width: 96px;
+  height: 96px;
+  top: 56vh;
+  left: 5vw;
+  -webkit-animation-delay: 1.78667s;
+  animation-delay: 1.78667s;
+  -webkit-animation-duration: 37s;
+  animation-duration: 37s;
+}
+
+.bubble:nth-of-type(135) {
+  width: 63px;
+  height: 63px;
+  top: 19vh;
+  left: 66vw;
+  -webkit-animation-delay: 1.8s;
+  animation-delay: 1.8s;
+  -webkit-animation-duration: 5s;
+  animation-duration: 5s;
+}
+
+.bubble:nth-of-type(136) {
+  width: 81px;
+  height: 81px;
+  top: 21vh;
+  left: 20vw;
+  -webkit-animation-delay: 1.81333s;
+  animation-delay: 1.81333s;
+  -webkit-animation-duration: 10s;
+  animation-duration: 10s;
+}
+
+.bubble:nth-of-type(137) {
+  width: 109px;
+  height: 109px;
+  top: 93vh;
+  left: 50vw;
+  -webkit-animation-delay: 1.82667s;
+  animation-delay: 1.82667s;
+  -webkit-animation-duration: 9s;
+  animation-duration: 9s;
+}
+
+.bubble:nth-of-type(138) {
+  width: 8px;
+  height: 8px;
+  top: 91vh;
+  left: 89vw;
+  -webkit-animation-delay: 1.84s;
+  animation-delay: 1.84s;
+  -webkit-animation-duration: 33s;
+  animation-duration: 33s;
+}
+
+.bubble:nth-of-type(139) {
+  width: 112px;
+  height: 112px;
+  top: 63vh;
+  left: 1vw;
+  -webkit-animation-delay: 1.85333s;
+  animation-delay: 1.85333s;
+  -webkit-animation-duration: 39s;
+  animation-duration: 39s;
+}
+
+.bubble:nth-of-type(140) {
+  width: 68px;
+  height: 68px;
+  top: 94vh;
+  left: 2vw;
+  -webkit-animation-delay: 1.86667s;
+  animation-delay: 1.86667s;
+  -webkit-animation-duration: 9s;
+  animation-duration: 9s;
+}
+
+.bubble:nth-of-type(141) {
+  width: 48px;
+  height: 48px;
+  top: 45vh;
+  left: 94vw;
+  -webkit-animation-delay: 1.88s;
+  animation-delay: 1.88s;
+  -webkit-animation-duration: 22s;
+  animation-duration: 22s;
+}
+
+.bubble:nth-of-type(142) {
+  width: 16px;
+  height: 16px;
+  top: 99vh;
+  left: 13vw;
+  -webkit-animation-delay: 1.89333s;
+  animation-delay: 1.89333s;
+  -webkit-animation-duration: 25s;
+  animation-duration: 25s;
+}
+
+.bubble:nth-of-type(143) {
+  width: 125px;
+  height: 125px;
+  top: 21vh;
+  left: 76vw;
+  -webkit-animation-delay: 1.90667s;
+  animation-delay: 1.90667s;
+  -webkit-animation-duration: 8s;
+  animation-duration: 8s;
+}
+
+.bubble:nth-of-type(144) {
+  width: 92px;
+  height: 92px;
+  top: 60vh;
+  left: 61vw;
+  -webkit-animation-delay: 1.92s;
+  animation-delay: 1.92s;
+  -webkit-animation-duration: 8s;
+  animation-duration: 8s;
+}
+
+.bubble:nth-of-type(145) {
+  width: 48px;
+  height: 48px;
+  top: 47vh;
+  left: 57vw;
+  -webkit-animation-delay: 1.93333s;
+  animation-delay: 1.93333s;
+  -webkit-animation-duration: 11s;
+  animation-duration: 11s;
+}
+
+.bubble:nth-of-type(146) {
+  width: 83px;
+  height: 83px;
+  top: 46vh;
+  left: 9vw;
+  -webkit-animation-delay: 1.94667s;
+  animation-delay: 1.94667s;
+  -webkit-animation-duration: 13s;
+  animation-duration: 13s;
+}
+
+.bubble:nth-of-type(147) {
+  width: 103px;
+  height: 103px;
+  top: 67vh;
+  left: 1vw;
+  -webkit-animation-delay: 1.96s;
+  animation-delay: 1.96s;
+  -webkit-animation-duration: 39s;
+  animation-duration: 39s;
+}
+
+.bubble:nth-of-type(148) {
+  width: 9px;
+  height: 9px;
+  top: 3vh;
+  left: 28vw;
+  -webkit-animation-delay: 1.97333s;
+  animation-delay: 1.97333s;
+  -webkit-animation-duration: 21s;
+  animation-duration: 21s;
+}
+
+.bubble:nth-of-type(149) {
+  width: 23px;
+  height: 23px;
+  top: 51vh;
+  left: 42vw;
+  -webkit-animation-delay: 1.98667s;
+  animation-delay: 1.98667s;
+  -webkit-animation-duration: 18s;
+  animation-duration: 18s;
+}
+
+.bubble:nth-of-type(150) {
+  width: 12px;
+  height: 12px;
+  top: 65vh;
+  left: 42vw;
+  -webkit-animation-delay: 2s;
+  animation-delay: 2s;
+  -webkit-animation-duration: 6s;
+  animation-duration: 6s;
+}
+
+.bubble:nth-of-type(151) {
+  width: 31px;
+  height: 31px;
+  top: 16vh;
+  left: 10vw;
+  -webkit-animation-delay: 2.01333s;
+  animation-delay: 2.01333s;
+  -webkit-animation-duration: 33s;
+  animation-duration: 33s;
+}
+
+.bubble:nth-of-type(152) {
+  width: 125px;
+  height: 125px;
+  top: 53vh;
+  left: 33vw;
+  -webkit-animation-delay: 2.02667s;
+  animation-delay: 2.02667s;
+  -webkit-animation-duration: 30s;
+  animation-duration: 30s;
+}
+
+.bubble:nth-of-type(153) {
+  width: 5px;
+  height: 5px;
+  top: 39vh;
+  left: 6vw;
+  -webkit-animation-delay: 2.04s;
+  animation-delay: 2.04s;
+  -webkit-animation-duration: 11s;
+  animation-duration: 11s;
+}
+
+.bubble:nth-of-type(154) {
+  width: 31px;
+  height: 31px;
+  top: 82vh;
+  left: 9vw;
+  -webkit-animation-delay: 2.05333s;
+  animation-delay: 2.05333s;
+  -webkit-animation-duration: 29s;
+  animation-duration: 29s;
+}
+
+.bubble:nth-of-type(155) {
+  width: 38px;
+  height: 38px;
+  top: 66vh;
+  left: 19vw;
+  -webkit-animation-delay: 2.06667s;
+  animation-delay: 2.06667s;
+  -webkit-animation-duration: 34s;
+  animation-duration: 34s;
+}
+
+.bubble:nth-of-type(156) {
+  width: 2px;
+  height: 2px;
+  top: 56vh;
+  left: 31vw;
+  -webkit-animation-delay: 2.08s;
+  animation-delay: 2.08s;
+  -webkit-animation-duration: 33s;
+  animation-duration: 33s;
+}
+
+.bubble:nth-of-type(157) {
+  width: 27px;
+  height: 27px;
+  top: 49vh;
+  left: 72vw;
+  -webkit-animation-delay: 2.09333s;
+  animation-delay: 2.09333s;
+  -webkit-animation-duration: 31s;
+  animation-duration: 31s;
+}
+
+.bubble:nth-of-type(158) {
+  width: 55px;
+  height: 55px;
+  top: 67vh;
+  left: 6vw;
+  -webkit-animation-delay: 2.10667s;
+  animation-delay: 2.10667s;
+  -webkit-animation-duration: 7s;
+  animation-duration: 7s;
+}
+
+.bubble:nth-of-type(159) {
+  width: 40px;
+  height: 40px;
+  top: 89vh;
+  left: 42vw;
+  -webkit-animation-delay: 2.12s;
+  animation-delay: 2.12s;
+  -webkit-animation-duration: 30s;
+  animation-duration: 30s;
+}
+
+.bubble:nth-of-type(160) {
+  width: 83px;
+  height: 83px;
+  top: 55vh;
+  left: 20vw;
+  -webkit-animation-delay: 2.13333s;
+  animation-delay: 2.13333s;
+  -webkit-animation-duration: 9s;
+  animation-duration: 9s;
+}
+
+.bubble:nth-of-type(161) {
+  width: 84px;
+  height: 84px;
+  top: 10vh;
+  left: 15vw;
+  -webkit-animation-delay: 2.14667s;
+  animation-delay: 2.14667s;
+  -webkit-animation-duration: 33s;
+  animation-duration: 33s;
+}
+
+.bubble:nth-of-type(162) {
+  width: 98px;
+  height: 98px;
+  top: 71vh;
+  left: 64vw;
+  -webkit-animation-delay: 2.16s;
+  animation-delay: 2.16s;
+  -webkit-animation-duration: 18s;
+  animation-duration: 18s;
+}
+
+.bubble:nth-of-type(163) {
+  width: 79px;
+  height: 79px;
+  top: 95vh;
+  left: 70vw;
+  -webkit-animation-delay: 2.17333s;
+  animation-delay: 2.17333s;
+  -webkit-animation-duration: 21s;
+  animation-duration: 21s;
+}
+
+.bubble:nth-of-type(164) {
+  width: 120px;
+  height: 120px;
+  top: 96vh;
+  left: 98vw;
+  -webkit-animation-delay: 2.18667s;
+  animation-delay: 2.18667s;
+  -webkit-animation-duration: 37s;
+  animation-duration: 37s;
+}
+
+.bubble:nth-of-type(165) {
+  width: 91px;
+  height: 91px;
+  top: 95vh;
+  left: 95vw;
+  -webkit-animation-delay: 2.2s;
+  animation-delay: 2.2s;
+  -webkit-animation-duration: 23s;
+  animation-duration: 23s;
+}
+
+.bubble:nth-of-type(166) {
+  width: 71px;
+  height: 71px;
+  top: 27vh;
+  left: 40vw;
+  -webkit-animation-delay: 2.21333s;
+  animation-delay: 2.21333s;
+  -webkit-animation-duration: 30s;
+  animation-duration: 30s;
+}
+
+.bubble:nth-of-type(167) {
+  width: 68px;
+  height: 68px;
+  top: 94vh;
+  left: 19vw;
+  -webkit-animation-delay: 2.22667s;
+  animation-delay: 2.22667s;
+  -webkit-animation-duration: 15s;
+  animation-duration: 15s;
+}
+
+.bubble:nth-of-type(168) {
+  width: 2px;
+  height: 2px;
+  top: 30vh;
+  left: 62vw;
+  -webkit-animation-delay: 2.24s;
+  animation-delay: 2.24s;
+  -webkit-animation-duration: 8s;
+  animation-duration: 8s;
+}
+
+.bubble:nth-of-type(169) {
+  width: 80px;
+  height: 80px;
+  top: 66vh;
+  left: 55vw;
+  -webkit-animation-delay: 2.25333s;
+  animation-delay: 2.25333s;
+  -webkit-animation-duration: 8s;
+  animation-duration: 8s;
+}
+
+.bubble:nth-of-type(170) {
+  width: 94px;
+  height: 94px;
+  top: 33vh;
+  left: 11vw;
+  -webkit-animation-delay: 2.26667s;
+  animation-delay: 2.26667s;
+  -webkit-animation-duration: 23s;
+  animation-duration: 23s;
+}
+
+.bubble:nth-of-type(171) {
+  width: 127px;
+  height: 127px;
+  top: 58vh;
+  left: 35vw;
+  -webkit-animation-delay: 2.28s;
+  animation-delay: 2.28s;
+  -webkit-animation-duration: 31s;
+  animation-duration: 31s;
+}
+
+.bubble:nth-of-type(172) {
+  width: 100px;
+  height: 100px;
+  top: 20vh;
+  left: 4vw;
+  -webkit-animation-delay: 2.29333s;
+  animation-delay: 2.29333s;
+  -webkit-animation-duration: 27s;
+  animation-duration: 27s;
+}
+
+.bubble:nth-of-type(173) {
+  width: 102px;
+  height: 102px;
+  top: 52vh;
+  left: 35vw;
+  -webkit-animation-delay: 2.30667s;
+  animation-delay: 2.30667s;
+  -webkit-animation-duration: 38s;
+  animation-duration: 38s;
+}
+
+.bubble:nth-of-type(174) {
+  width: 26px;
+  height: 26px;
+  top: 53vh;
+  left: 62vw;
+  -webkit-animation-delay: 2.32s;
+  animation-delay: 2.32s;
+  -webkit-animation-duration: 26s;
+  animation-duration: 26s;
+}
+
+.bubble:nth-of-type(175) {
+  width: 89px;
+  height: 89px;
+  top: 74vh;
+  left: 65vw;
+  -webkit-animation-delay: 2.33333s;
+  animation-delay: 2.33333s;
+  -webkit-animation-duration: 5s;
+  animation-duration: 5s;
+}
+
+.bubble:nth-of-type(176) {
+  width: 108px;
+  height: 108px;
+  top: 84vh;
+  left: 100vw;
+  -webkit-animation-delay: 2.34667s;
+  animation-delay: 2.34667s;
+  -webkit-animation-duration: 22s;
+  animation-duration: 22s;
+}
+
+.bubble:nth-of-type(177) {
+  width: 61px;
+  height: 61px;
+  top: 54vh;
+  left: 4vw;
+  -webkit-animation-delay: 2.36s;
+  animation-delay: 2.36s;
+  -webkit-animation-duration: 5s;
+  animation-duration: 5s;
+}
+
+.bubble:nth-of-type(178) {
+  width: 92px;
+  height: 92px;
+  top: 6vh;
+  left: 76vw;
+  -webkit-animation-delay: 2.37333s;
+  animation-delay: 2.37333s;
+  -webkit-animation-duration: 33s;
+  animation-duration: 33s;
+}
+
+.bubble:nth-of-type(179) {
+  width: 8px;
+  height: 8px;
+  top: 99vh;
+  left: 97vw;
+  -webkit-animation-delay: 2.38667s;
+  animation-delay: 2.38667s;
+  -webkit-animation-duration: 8s;
+  animation-duration: 8s;
+}
+
+.bubble:nth-of-type(180) {
+  width: 36px;
+  height: 36px;
+  top: 6vh;
+  left: 91vw;
+  -webkit-animation-delay: 2.4s;
+  animation-delay: 2.4s;
+  -webkit-animation-duration: 34s;
+  animation-duration: 34s;
+}
+
+.bubble:nth-of-type(181) {
+  width: 42px;
+  height: 42px;
+  top: 29vh;
+  left: 58vw;
+  -webkit-animation-delay: 2.41333s;
+  animation-delay: 2.41333s;
+  -webkit-animation-duration: 17s;
+  animation-duration: 17s;
+}
+
+.bubble:nth-of-type(182) {
+  width: 17px;
+  height: 17px;
+  top: 97vh;
+  left: 29vw;
+  -webkit-animation-delay: 2.42667s;
+  animation-delay: 2.42667s;
+  -webkit-animation-duration: 23s;
+  animation-duration: 23s;
+}
+
+.bubble:nth-of-type(183) {
+  width: 115px;
+  height: 115px;
+  top: 21vh;
+  left: 52vw;
+  -webkit-animation-delay: 2.44s;
+  animation-delay: 2.44s;
+  -webkit-animation-duration: 20s;
+  animation-duration: 20s;
+}
+
+.bubble:nth-of-type(184) {
+  width: 59px;
+  height: 59px;
+  top: 49vh;
+  left: 56vw;
+  -webkit-animation-delay: 2.45333s;
+  animation-delay: 2.45333s;
+  -webkit-animation-duration: 26s;
+  animation-duration: 26s;
+}
+
+.bubble:nth-of-type(185) {
+  width: 45px;
+  height: 45px;
+  top: 38vh;
+  left: 17vw;
+  -webkit-animation-delay: 2.46667s;
+  animation-delay: 2.46667s;
+  -webkit-animation-duration: 8s;
+  animation-duration: 8s;
+}
+
+.bubble:nth-of-type(186) {
+  width: 51px;
+  height: 51px;
+  top: 79vh;
+  left: 8vw;
+  -webkit-animation-delay: 2.48s;
+  animation-delay: 2.48s;
+  -webkit-animation-duration: 5s;
+  animation-duration: 5s;
+}
+
+.bubble:nth-of-type(187) {
+  width: 45px;
+  height: 45px;
+  top: 86vh;
+  left: 51vw;
+  -webkit-animation-delay: 2.49333s;
+  animation-delay: 2.49333s;
+  -webkit-animation-duration: 20s;
+  animation-duration: 20s;
+}
+
+.bubble:nth-of-type(188) {
+  width: 4px;
+  height: 4px;
+  top: 69vh;
+  left: 56vw;
+  -webkit-animation-delay: 2.50667s;
+  animation-delay: 2.50667s;
+  -webkit-animation-duration: 6s;
+  animation-duration: 6s;
+}
+
+.bubble:nth-of-type(189) {
+  width: 17px;
+  height: 17px;
+  top: 37vh;
+  left: 61vw;
+  -webkit-animation-delay: 2.52s;
+  animation-delay: 2.52s;
+  -webkit-animation-duration: 5s;
+  animation-duration: 5s;
+}
+
+.bubble:nth-of-type(190) {
+  width: 74px;
+  height: 74px;
+  top: 83vh;
+  left: 59vw;
+  -webkit-animation-delay: 2.53333s;
+  animation-delay: 2.53333s;
+  -webkit-animation-duration: 39s;
+  animation-duration: 39s;
+}
+
+.bubble:nth-of-type(191) {
+  width: 127px;
+  height: 127px;
+  top: 24vh;
+  left: 23vw;
+  -webkit-animation-delay: 2.54667s;
+  animation-delay: 2.54667s;
+  -webkit-animation-duration: 20s;
+  animation-duration: 20s;
+}
+
+.bubble:nth-of-type(192) {
+  width: 125px;
+  height: 125px;
+  top: 20vh;
+  left: 62vw;
+  -webkit-animation-delay: 2.56s;
+  animation-delay: 2.56s;
+  -webkit-animation-duration: 25s;
+  animation-duration: 25s;
+}
+
+.bubble:nth-of-type(193) {
+  width: 15px;
+  height: 15px;
+  top: 76vh;
+  left: 25vw;
+  -webkit-animation-delay: 2.57333s;
+  animation-delay: 2.57333s;
+  -webkit-animation-duration: 14s;
+  animation-duration: 14s;
+}
+
+.bubble:nth-of-type(194) {
+  width: 116px;
+  height: 116px;
+  top: 19vh;
+  left: 52vw;
+  -webkit-animation-delay: 2.58667s;
+  animation-delay: 2.58667s;
+  -webkit-animation-duration: 37s;
+  animation-duration: 37s;
+}
+
+.bubble:nth-of-type(195) {
+  width: 88px;
+  height: 88px;
+  top: 74vh;
+  left: 24vw;
+  -webkit-animation-delay: 2.6s;
+  animation-delay: 2.6s;
+  -webkit-animation-duration: 32s;
+  animation-duration: 32s;
+}
+
+.bubble:nth-of-type(196) {
+  width: 4px;
+  height: 4px;
+  top: 43vh;
+  left: 70vw;
+  -webkit-animation-delay: 2.61333s;
+  animation-delay: 2.61333s;
+  -webkit-animation-duration: 20s;
+  animation-duration: 20s;
+}
+
+.bubble:nth-of-type(197) {
+  width: 72px;
+  height: 72px;
+  top: 35vh;
+  left: 4vw;
+  -webkit-animation-delay: 2.62667s;
+  animation-delay: 2.62667s;
+  -webkit-animation-duration: 30s;
+  animation-duration: 30s;
+}
+
+.bubble:nth-of-type(198) {
+  width: 100px;
+  height: 100px;
+  top: 66vh;
+  left: 58vw;
+  -webkit-animation-delay: 2.64s;
+  animation-delay: 2.64s;
+  -webkit-animation-duration: 39s;
+  animation-duration: 39s;
+}
+
+.bubble:nth-of-type(199) {
+  width: 52px;
+  height: 52px;
+  top: 51vh;
+  left: 32vw;
+  -webkit-animation-delay: 2.65333s;
+  animation-delay: 2.65333s;
+  -webkit-animation-duration: 5s;
+  animation-duration: 5s;
+}
+
+.bubble:nth-of-type(200) {
+  width: 81px;
+  height: 81px;
+  top: 79vh;
+  left: 50vw;
+  -webkit-animation-delay: 2.66667s;
+  animation-delay: 2.66667s;
+  -webkit-animation-duration: 7s;
+  animation-duration: 7s;
+}
+
+.bubble:nth-of-type(201) {
+  width: 36px;
+  height: 36px;
+  top: 24vh;
+  left: 6vw;
+  -webkit-animation-delay: 2.68s;
+  animation-delay: 2.68s;
+  -webkit-animation-duration: 37s;
+  animation-duration: 37s;
+}
+
+.bubble:nth-of-type(202) {
+  width: 106px;
+  height: 106px;
+  top: 44vh;
+  left: 82vw;
+  -webkit-animation-delay: 2.69333s;
+  animation-delay: 2.69333s;
+  -webkit-animation-duration: 12s;
+  animation-duration: 12s;
+}
+
+.bubble:nth-of-type(203) {
+  width: 15px;
+  height: 15px;
+  top: 59vh;
+  left: 44vw;
+  -webkit-animation-delay: 2.70667s;
+  animation-delay: 2.70667s;
+  -webkit-animation-duration: 37s;
+  animation-duration: 37s;
+}
+
+.bubble:nth-of-type(204) {
+  width: 100px;
+  height: 100px;
+  top: 36vh;
+  left: 26vw;
+  -webkit-animation-delay: 2.72s;
+  animation-delay: 2.72s;
+  -webkit-animation-duration: 31s;
+  animation-duration: 31s;
+}
+
+.bubble:nth-of-type(205) {
+  width: 109px;
+  height: 109px;
+  top: 26vh;
+  left: 14vw;
+  -webkit-animation-delay: 2.73333s;
+  animation-delay: 2.73333s;
+  -webkit-animation-duration: 15s;
+  animation-duration: 15s;
+}
+
+.bubble:nth-of-type(206) {
+  width: 76px;
+  height: 76px;
+  top: 60vh;
+  left: 25vw;
+  -webkit-animation-delay: 2.74667s;
+  animation-delay: 2.74667s;
+  -webkit-animation-duration: 28s;
+  animation-duration: 28s;
+}
+
+.bubble:nth-of-type(207) {
+  width: 81px;
+  height: 81px;
+  top: 64vh;
+  left: 22vw;
+  -webkit-animation-delay: 2.76s;
+  animation-delay: 2.76s;
+  -webkit-animation-duration: 32s;
+  animation-duration: 32s;
+}
+
+.bubble:nth-of-type(208) {
+  width: 117px;
+  height: 117px;
+  top: 10vh;
+  left: 27vw;
+  -webkit-animation-delay: 2.77333s;
+  animation-delay: 2.77333s;
+  -webkit-animation-duration: 35s;
+  animation-duration: 35s;
+}
+
+.bubble:nth-of-type(209) {
+  width: 12px;
+  height: 12px;
+  top: 61vh;
+  left: 99vw;
+  -webkit-animation-delay: 2.78667s;
+  animation-delay: 2.78667s;
+  -webkit-animation-duration: 36s;
+  animation-duration: 36s;
+}
+
+.bubble:nth-of-type(210) {
+  width: 104px;
+  height: 104px;
+  top: 82vh;
+  left: 51vw;
+  -webkit-animation-delay: 2.8s;
+  animation-delay: 2.8s;
+  -webkit-animation-duration: 21s;
+  animation-duration: 21s;
+}
+
+.bubble:nth-of-type(211) {
+  width: 11px;
+  height: 11px;
+  top: 42vh;
+  left: 94vw;
+  -webkit-animation-delay: 2.81333s;
+  animation-delay: 2.81333s;
+  -webkit-animation-duration: 38s;
+  animation-duration: 38s;
+}
+
+.bubble:nth-of-type(212) {
+  width: 21px;
+  height: 21px;
+  top: 60vh;
+  left: 62vw;
+  -webkit-animation-delay: 2.82667s;
+  animation-delay: 2.82667s;
+  -webkit-animation-duration: 25s;
+  animation-duration: 25s;
+}
+
+.bubble:nth-of-type(213) {
+  width: 91px;
+  height: 91px;
+  top: 21vh;
+  left: 98vw;
+  -webkit-animation-delay: 2.84s;
+  animation-delay: 2.84s;
+  -webkit-animation-duration: 19s;
+  animation-duration: 19s;
+}
+
+.bubble:nth-of-type(214) {
+  width: 3px;
+  height: 3px;
+  top: 64vh;
+  left: 3vw;
+  -webkit-animation-delay: 2.85333s;
+  animation-delay: 2.85333s;
+  -webkit-animation-duration: 5s;
+  animation-duration: 5s;
+}
+
+.bubble:nth-of-type(215) {
+  width: 47px;
+  height: 47px;
+  top: 64vh;
+  left: 68vw;
+  -webkit-animation-delay: 2.86667s;
+  animation-delay: 2.86667s;
+  -webkit-animation-duration: 7s;
+  animation-duration: 7s;
+}
+
+.bubble:nth-of-type(216) {
+  width: 127px;
+  height: 127px;
+  top: 65vh;
+  left: 10vw;
+  -webkit-animation-delay: 2.88s;
+  animation-delay: 2.88s;
+  -webkit-animation-duration: 27s;
+  animation-duration: 27s;
+}
+
+.bubble:nth-of-type(217) {
+  width: 47px;
+  height: 47px;
+  top: 39vh;
+  left: 49vw;
+  -webkit-animation-delay: 2.89333s;
+  animation-delay: 2.89333s;
+  -webkit-animation-duration: 36s;
+  animation-duration: 36s;
+}
+
+.bubble:nth-of-type(218) {
+  width: 83px;
+  height: 83px;
+  top: 14vh;
+  left: 89vw;
+  -webkit-animation-delay: 2.90667s;
+  animation-delay: 2.90667s;
+  -webkit-animation-duration: 16s;
+  animation-duration: 16s;
+}
+
+.bubble:nth-of-type(219) {
+  width: 24px;
+  height: 24px;
+  top: 71vh;
+  left: 93vw;
+  -webkit-animation-delay: 2.92s;
+  animation-delay: 2.92s;
+  -webkit-animation-duration: 29s;
+  animation-duration: 29s;
+}
+
+.bubble:nth-of-type(220) {
+  width: 122px;
+  height: 122px;
+  top: 100vh;
+  left: 7vw;
+  -webkit-animation-delay: 2.93333s;
+  animation-delay: 2.93333s;
+  -webkit-animation-duration: 33s;
+  animation-duration: 33s;
+}
+
+.bubble:nth-of-type(221) {
+  width: 4px;
+  height: 4px;
+  top: 64vh;
+  left: 96vw;
+  -webkit-animation-delay: 2.94667s;
+  animation-delay: 2.94667s;
+  -webkit-animation-duration: 28s;
+  animation-duration: 28s;
+}
+
+.bubble:nth-of-type(222) {
+  width: 85px;
+  height: 85px;
+  top: 4vh;
+  left: 67vw;
+  -webkit-animation-delay: 2.96s;
+  animation-delay: 2.96s;
+  -webkit-animation-duration: 14s;
+  animation-duration: 14s;
+}
+
+.bubble:nth-of-type(223) {
+  width: 99px;
+  height: 99px;
+  top: 66vh;
+  left: 29vw;
+  -webkit-animation-delay: 2.97333s;
+  animation-delay: 2.97333s;
+  -webkit-animation-duration: 28s;
+  animation-duration: 28s;
+}
+
+.bubble:nth-of-type(224) {
+  width: 12px;
+  height: 12px;
+  top: 45vh;
+  left: 55vw;
+  -webkit-animation-delay: 2.98667s;
+  animation-delay: 2.98667s;
+  -webkit-animation-duration: 27s;
+  animation-duration: 27s;
+}
+
+.bubble:nth-of-type(225) {
+  width: 9px;
+  height: 9px;
+  top: 31vh;
+  left: 95vw;
+  -webkit-animation-delay: 3s;
+  animation-delay: 3s;
+  -webkit-animation-duration: 8s;
+  animation-duration: 8s;
+}
+
+.bubble:nth-of-type(226) {
+  width: 126px;
+  height: 126px;
+  top: 94vh;
+  left: 82vw;
+  -webkit-animation-delay: 3.01333s;
+  animation-delay: 3.01333s;
+  -webkit-animation-duration: 38s;
+  animation-duration: 38s;
+}
+
+.bubble:nth-of-type(227) {
+  width: 16px;
+  height: 16px;
+  top: 78vh;
+  left: 31vw;
+  -webkit-animation-delay: 3.02667s;
+  animation-delay: 3.02667s;
+  -webkit-animation-duration: 30s;
+  animation-duration: 30s;
+}
+
+.bubble:nth-of-type(228) {
+  width: 66px;
+  height: 66px;
+  top: 73vh;
+  left: 61vw;
+  -webkit-animation-delay: 3.04s;
+  animation-delay: 3.04s;
+  -webkit-animation-duration: 24s;
+  animation-duration: 24s;
+}
+
+.bubble:nth-of-type(229) {
+  width: 23px;
+  height: 23px;
+  top: 61vh;
+  left: 29vw;
+  -webkit-animation-delay: 3.05333s;
+  animation-delay: 3.05333s;
+  -webkit-animation-duration: 13s;
+  animation-duration: 13s;
+}
+
+.bubble:nth-of-type(230) {
+  width: 110px;
+  height: 110px;
+  top: 32vh;
+  left: 18vw;
+  -webkit-animation-delay: 3.06667s;
+  animation-delay: 3.06667s;
+  -webkit-animation-duration: 38s;
+  animation-duration: 38s;
+}
+
+.bubble:nth-of-type(231) {
+  width: 92px;
+  height: 92px;
+  top: 57vh;
+  left: 74vw;
+  -webkit-animation-delay: 3.08s;
+  animation-delay: 3.08s;
+  -webkit-animation-duration: 19s;
+  animation-duration: 19s;
+}
+
+.bubble:nth-of-type(232) {
+  width: 109px;
+  height: 109px;
+  top: 3vh;
+  left: 38vw;
+  -webkit-animation-delay: 3.09333s;
+  animation-delay: 3.09333s;
+  -webkit-animation-duration: 8s;
+  animation-duration: 8s;
+}
+
+.bubble:nth-of-type(233) {
+  width: 16px;
+  height: 16px;
+  top: 56vh;
+  left: 10vw;
+  -webkit-animation-delay: 3.10667s;
+  animation-delay: 3.10667s;
+  -webkit-animation-duration: 23s;
+  animation-duration: 23s;
+}
+
+.bubble:nth-of-type(234) {
+  width: 126px;
+  height: 126px;
+  top: 26vh;
+  left: 86vw;
+  -webkit-animation-delay: 3.12s;
+  animation-delay: 3.12s;
+  -webkit-animation-duration: 32s;
+  animation-duration: 32s;
+}
+
+.bubble:nth-of-type(235) {
+  width: 24px;
+  height: 24px;
+  top: 68vh;
+  left: 27vw;
+  -webkit-animation-delay: 3.13333s;
+  animation-delay: 3.13333s;
+  -webkit-animation-duration: 12s;
+  animation-duration: 12s;
+}
+
+.bubble:nth-of-type(236) {
+  width: 2px;
+  height: 2px;
+  top: 74vh;
+  left: 81vw;
+  -webkit-animation-delay: 3.14667s;
+  animation-delay: 3.14667s;
+  -webkit-animation-duration: 39s;
+  animation-duration: 39s;
+}
+
+.bubble:nth-of-type(237) {
+  width: 102px;
+  height: 102px;
+  top: 18vh;
+  left: 92vw;
+  -webkit-animation-delay: 3.16s;
+  animation-delay: 3.16s;
+  -webkit-animation-duration: 16s;
+  animation-duration: 16s;
+}
+
+.bubble:nth-of-type(238) {
+  width: 99px;
+  height: 99px;
+  top: 16vh;
+  left: 40vw;
+  -webkit-animation-delay: 3.17333s;
+  animation-delay: 3.17333s;
+  -webkit-animation-duration: 23s;
+  animation-duration: 23s;
+}
+
+.bubble:nth-of-type(239) {
+  width: 25px;
+  height: 25px;
+  top: 18vh;
+  left: 87vw;
+  -webkit-animation-delay: 3.18667s;
+  animation-delay: 3.18667s;
+  -webkit-animation-duration: 19s;
+  animation-duration: 19s;
+}
+
+.bubble:nth-of-type(240) {
+  width: 104px;
+  height: 104px;
+  top: 94vh;
+  left: 1vw;
+  -webkit-animation-delay: 3.2s;
+  animation-delay: 3.2s;
+  -webkit-animation-duration: 34s;
+  animation-duration: 34s;
+}
+
+.bubble:nth-of-type(241) {
+  width: 122px;
+  height: 122px;
+  top: 38vh;
+  left: 100vw;
+  -webkit-animation-delay: 3.21333s;
+  animation-delay: 3.21333s;
+  -webkit-animation-duration: 29s;
+  animation-duration: 29s;
+}
+
+.bubble:nth-of-type(242) {
+  width: 26px;
+  height: 26px;
+  top: 72vh;
+  left: 38vw;
+  -webkit-animation-delay: 3.22667s;
+  animation-delay: 3.22667s;
+  -webkit-animation-duration: 35s;
+  animation-duration: 35s;
+}
+
+.bubble:nth-of-type(243) {
+  width: 48px;
+  height: 48px;
+  top: 31vh;
+  left: 70vw;
+  -webkit-animation-delay: 3.24s;
+  animation-delay: 3.24s;
+  -webkit-animation-duration: 17s;
+  animation-duration: 17s;
+}
+
+.bubble:nth-of-type(244) {
+  width: 34px;
+  height: 34px;
+  top: 68vh;
+  left: 1vw;
+  -webkit-animation-delay: 3.25333s;
+  animation-delay: 3.25333s;
+  -webkit-animation-duration: 14s;
+  animation-duration: 14s;
+}
+
+.bubble:nth-of-type(245) {
+  width: 51px;
+  height: 51px;
+  top: 9vh;
+  left: 4vw;
+  -webkit-animation-delay: 3.26667s;
+  animation-delay: 3.26667s;
+  -webkit-animation-duration: 33s;
+  animation-duration: 33s;
+}
+
+.bubble:nth-of-type(246) {
+  width: 96px;
+  height: 96px;
+  top: 76vh;
+  left: 92vw;
+  -webkit-animation-delay: 3.28s;
+  animation-delay: 3.28s;
+  -webkit-animation-duration: 34s;
+  animation-duration: 34s;
+}
+
+.bubble:nth-of-type(247) {
+  width: 19px;
+  height: 19px;
+  top: 74vh;
+  left: 46vw;
+  -webkit-animation-delay: 3.29333s;
+  animation-delay: 3.29333s;
+  -webkit-animation-duration: 27s;
+  animation-duration: 27s;
+}
+
+.bubble:nth-of-type(248) {
+  width: 109px;
+  height: 109px;
+  top: 94vh;
+  left: 31vw;
+  -webkit-animation-delay: 3.30667s;
+  animation-delay: 3.30667s;
+  -webkit-animation-duration: 38s;
+  animation-duration: 38s;
+}
+
+.bubble:nth-of-type(249) {
+  width: 26px;
+  height: 26px;
+  top: 66vh;
+  left: 80vw;
+  -webkit-animation-delay: 3.32s;
+  animation-delay: 3.32s;
+  -webkit-animation-duration: 32s;
+  animation-duration: 32s;
+}
+
+.bubble:nth-of-type(250) {
+  width: 16px;
+  height: 16px;
+  top: 82vh;
+  left: 85vw;
+  -webkit-animation-delay: 3.33333s;
+  animation-delay: 3.33333s;
+  -webkit-animation-duration: 9s;
+  animation-duration: 9s;
+}
+
+.bubble:nth-of-type(251) {
+  width: 20px;
+  height: 20px;
+  top: 26vh;
+  left: 53vw;
+  -webkit-animation-delay: 3.34667s;
+  animation-delay: 3.34667s;
+  -webkit-animation-duration: 17s;
+  animation-duration: 17s;
+}
+
+.bubble:nth-of-type(252) {
+  width: 32px;
+  height: 32px;
+  top: 11vh;
+  left: 32vw;
+  -webkit-animation-delay: 3.36s;
+  animation-delay: 3.36s;
+  -webkit-animation-duration: 34s;
+  animation-duration: 34s;
+}
+
+.bubble:nth-of-type(253) {
+  width: 58px;
+  height: 58px;
+  top: 61vh;
+  left: 91vw;
+  -webkit-animation-delay: 3.37333s;
+  animation-delay: 3.37333s;
+  -webkit-animation-duration: 6s;
+  animation-duration: 6s;
+}
+
+.bubble:nth-of-type(254) {
+  width: 99px;
+  height: 99px;
+  top: 70vh;
+  left: 27vw;
+  -webkit-animation-delay: 3.38667s;
+  animation-delay: 3.38667s;
+  -webkit-animation-duration: 8s;
+  animation-duration: 8s;
+}
+
+.bubble:nth-of-type(255) {
+  width: 129px;
+  height: 129px;
+  top: 83vh;
+  left: 33vw;
+  -webkit-animation-delay: 3.4s;
+  animation-delay: 3.4s;
+  -webkit-animation-duration: 38s;
+  animation-duration: 38s;
+}
+
+.bubble:nth-of-type(256) {
+  width: 67px;
+  height: 67px;
+  top: 68vh;
+  left: 27vw;
+  -webkit-animation-delay: 3.41333s;
+  animation-delay: 3.41333s;
+  -webkit-animation-duration: 6s;
+  animation-duration: 6s;
+}
+
+.bubble:nth-of-type(257) {
+  width: 31px;
+  height: 31px;
+  top: 7vh;
+  left: 87vw;
+  -webkit-animation-delay: 3.42667s;
+  animation-delay: 3.42667s;
+  -webkit-animation-duration: 15s;
+  animation-duration: 15s;
+}
+
+.bubble:nth-of-type(258) {
+  width: 59px;
+  height: 59px;
+  top: 97vh;
+  left: 62vw;
+  -webkit-animation-delay: 3.44s;
+  animation-delay: 3.44s;
+  -webkit-animation-duration: 30s;
+  animation-duration: 30s;
+}
+
+.bubble:nth-of-type(259) {
+  width: 95px;
+  height: 95px;
+  top: 44vh;
+  left: 95vw;
+  -webkit-animation-delay: 3.45333s;
+  animation-delay: 3.45333s;
+  -webkit-animation-duration: 13s;
+  animation-duration: 13s;
+}
+
+.bubble:nth-of-type(260) {
+  width: 64px;
+  height: 64px;
+  top: 53vh;
+  left: 63vw;
+  -webkit-animation-delay: 3.46667s;
+  animation-delay: 3.46667s;
+  -webkit-animation-duration: 18s;
+  animation-duration: 18s;
+}
+
+.bubble:nth-of-type(261) {
+  width: 80px;
+  height: 80px;
+  top: 33vh;
+  left: 68vw;
+  -webkit-animation-delay: 3.48s;
+  animation-delay: 3.48s;
+  -webkit-animation-duration: 7s;
+  animation-duration: 7s;
+}
+
+.bubble:nth-of-type(262) {
+  width: 25px;
+  height: 25px;
+  top: 9vh;
+  left: 64vw;
+  -webkit-animation-delay: 3.49333s;
+  animation-delay: 3.49333s;
+  -webkit-animation-duration: 8s;
+  animation-duration: 8s;
+}
+
+.bubble:nth-of-type(263) {
+  width: 74px;
+  height: 74px;
+  top: 44vh;
+  left: 1vw;
+  -webkit-animation-delay: 3.50667s;
+  animation-delay: 3.50667s;
+  -webkit-animation-duration: 10s;
+  animation-duration: 10s;
+}
+
+.bubble:nth-of-type(264) {
+  width: 115px;
+  height: 115px;
+  top: 12vh;
+  left: 66vw;
+  -webkit-animation-delay: 3.52s;
+  animation-delay: 3.52s;
+  -webkit-animation-duration: 29s;
+  animation-duration: 29s;
+}
+
+.bubble:nth-of-type(265) {
+  width: 113px;
+  height: 113px;
+  top: 33vh;
+  left: 40vw;
+  -webkit-animation-delay: 3.53333s;
+  animation-delay: 3.53333s;
+  -webkit-animation-duration: 23s;
+  animation-duration: 23s;
+}
+
+.bubble:nth-of-type(266) {
+  width: 4px;
+  height: 4px;
+  top: 100vh;
+  left: 67vw;
+  -webkit-animation-delay: 3.54667s;
+  animation-delay: 3.54667s;
+  -webkit-animation-duration: 31s;
+  animation-duration: 31s;
+}
+
+.bubble:nth-of-type(267) {
+  width: 13px;
+  height: 13px;
+  top: 81vh;
+  left: 53vw;
+  -webkit-animation-delay: 3.56s;
+  animation-delay: 3.56s;
+  -webkit-animation-duration: 10s;
+  animation-duration: 10s;
+}
+
+.bubble:nth-of-type(268) {
+  width: 33px;
+  height: 33px;
+  top: 29vh;
+  left: 14vw;
+  -webkit-animation-delay: 3.57333s;
+  animation-delay: 3.57333s;
+  -webkit-animation-duration: 22s;
+  animation-duration: 22s;
+}
+
+.bubble:nth-of-type(269) {
+  width: 87px;
+  height: 87px;
+  top: 90vh;
+  left: 85vw;
+  -webkit-animation-delay: 3.58667s;
+  animation-delay: 3.58667s;
+  -webkit-animation-duration: 12s;
+  animation-duration: 12s;
+}
+
+.bubble:nth-of-type(270) {
+  width: 119px;
+  height: 119px;
+  top: 88vh;
+  left: 62vw;
+  -webkit-animation-delay: 3.6s;
+  animation-delay: 3.6s;
+  -webkit-animation-duration: 14s;
+  animation-duration: 14s;
+}
+
+.bubble:nth-of-type(271) {
+  width: 115px;
+  height: 115px;
+  top: 40vh;
+  left: 97vw;
+  -webkit-animation-delay: 3.61333s;
+  animation-delay: 3.61333s;
+  -webkit-animation-duration: 13s;
+  animation-duration: 13s;
+}
+
+.bubble:nth-of-type(272) {
+  width: 38px;
+  height: 38px;
+  top: 38vh;
+  left: 11vw;
+  -webkit-animation-delay: 3.62667s;
+  animation-delay: 3.62667s;
+  -webkit-animation-duration: 29s;
+  animation-duration: 29s;
+}
+
+.bubble:nth-of-type(273) {
+  width: 52px;
+  height: 52px;
+  top: 14vh;
+  left: 7vw;
+  -webkit-animation-delay: 3.64s;
+  animation-delay: 3.64s;
+  -webkit-animation-duration: 30s;
+  animation-duration: 30s;
+}
+
+.bubble:nth-of-type(274) {
+  width: 107px;
+  height: 107px;
+  top: 31vh;
+  left: 48vw;
+  -webkit-animation-delay: 3.65333s;
+  animation-delay: 3.65333s;
+  -webkit-animation-duration: 20s;
+  animation-duration: 20s;
+}
+
+.bubble:nth-of-type(275) {
+  width: 105px;
+  height: 105px;
+  top: 34vh;
+  left: 75vw;
+  -webkit-animation-delay: 3.66667s;
+  animation-delay: 3.66667s;
+  -webkit-animation-duration: 12s;
+  animation-duration: 12s;
+}
+
+.bubble:nth-of-type(276) {
+  width: 1px;
+  height: 1px;
+  top: 34vh;
+  left: 73vw;
+  -webkit-animation-delay: 3.68s;
+  animation-delay: 3.68s;
+  -webkit-animation-duration: 7s;
+  animation-duration: 7s;
+}
+
+.bubble:nth-of-type(277) {
+  width: 16px;
+  height: 16px;
+  top: 63vh;
+  left: 79vw;
+  -webkit-animation-delay: 3.69333s;
+  animation-delay: 3.69333s;
+  -webkit-animation-duration: 27s;
+  animation-duration: 27s;
+}
+
+.bubble:nth-of-type(278) {
+  width: 119px;
+  height: 119px;
+  top: 62vh;
+  left: 46vw;
+  -webkit-animation-delay: 3.70667s;
+  animation-delay: 3.70667s;
+  -webkit-animation-duration: 31s;
+  animation-duration: 31s;
+}
+
+.bubble:nth-of-type(279) {
+  width: 119px;
+  height: 119px;
+  top: 18vh;
+  left: 16vw;
+  -webkit-animation-delay: 3.72s;
+  animation-delay: 3.72s;
+  -webkit-animation-duration: 27s;
+  animation-duration: 27s;
+}
+
+.bubble:nth-of-type(280) {
+  width: 2px;
+  height: 2px;
+  top: 67vh;
+  left: 11vw;
+  -webkit-animation-delay: 3.73333s;
+  animation-delay: 3.73333s;
+  -webkit-animation-duration: 14s;
+  animation-duration: 14s;
+}
+
+.bubble:nth-of-type(281) {
+  width: 86px;
+  height: 86px;
+  top: 46vh;
+  left: 43vw;
+  -webkit-animation-delay: 3.74667s;
+  animation-delay: 3.74667s;
+  -webkit-animation-duration: 9s;
+  animation-duration: 9s;
+}
+
+.bubble:nth-of-type(282) {
+  width: 52px;
+  height: 52px;
+  top: 45vh;
+  left: 19vw;
+  -webkit-animation-delay: 3.76s;
+  animation-delay: 3.76s;
+  -webkit-animation-duration: 12s;
+  animation-duration: 12s;
+}
+
+.bubble:nth-of-type(283) {
+  width: 14px;
+  height: 14px;
+  top: 34vh;
+  left: 65vw;
+  -webkit-animation-delay: 3.77333s;
+  animation-delay: 3.77333s;
+  -webkit-animation-duration: 25s;
+  animation-duration: 25s;
+}
+
+.bubble:nth-of-type(284) {
+  width: 78px;
+  height: 78px;
+  top: 67vh;
+  left: 23vw;
+  -webkit-animation-delay: 3.78667s;
+  animation-delay: 3.78667s;
+  -webkit-animation-duration: 23s;
+  animation-duration: 23s;
+}
+
+.bubble:nth-of-type(285) {
+  width: 41px;
+  height: 41px;
+  top: 90vh;
+  left: 49vw;
+  -webkit-animation-delay: 3.8s;
+  animation-delay: 3.8s;
+  -webkit-animation-duration: 27s;
+  animation-duration: 27s;
+}
+
+.bubble:nth-of-type(286) {
+  width: 90px;
+  height: 90px;
+  top: 66vh;
+  left: 93vw;
+  -webkit-animation-delay: 3.81333s;
+  animation-delay: 3.81333s;
+  -webkit-animation-duration: 5s;
+  animation-duration: 5s;
+}
+
+.bubble:nth-of-type(287) {
+  width: 46px;
+  height: 46px;
+  top: 23vh;
+  left: 37vw;
+  -webkit-animation-delay: 3.82667s;
+  animation-delay: 3.82667s;
+  -webkit-animation-duration: 36s;
+  animation-duration: 36s;
+}
+
+.bubble:nth-of-type(288) {
+  width: 73px;
+  height: 73px;
+  top: 74vh;
+  left: 16vw;
+  -webkit-animation-delay: 3.84s;
+  animation-delay: 3.84s;
+  -webkit-animation-duration: 38s;
+  animation-duration: 38s;
+}
+
+.bubble:nth-of-type(289) {
+  width: 109px;
+  height: 109px;
+  top: 73vh;
+  left: 3vw;
+  -webkit-animation-delay: 3.85333s;
+  animation-delay: 3.85333s;
+  -webkit-animation-duration: 28s;
+  animation-duration: 28s;
+}
+
+.bubble:nth-of-type(290) {
+  width: 100px;
+  height: 100px;
+  top: 18vh;
+  left: 50vw;
+  -webkit-animation-delay: 3.86667s;
+  animation-delay: 3.86667s;
+  -webkit-animation-duration: 28s;
+  animation-duration: 28s;
+}
+
+.bubble:nth-of-type(291) {
+  width: 89px;
+  height: 89px;
+  top: 61vh;
+  left: 44vw;
+  -webkit-animation-delay: 3.88s;
+  animation-delay: 3.88s;
+  -webkit-animation-duration: 35s;
+  animation-duration: 35s;
+}
+
+.bubble:nth-of-type(292) {
+  width: 117px;
+  height: 117px;
+  top: 79vh;
+  left: 11vw;
+  -webkit-animation-delay: 3.89333s;
+  animation-delay: 3.89333s;
+  -webkit-animation-duration: 33s;
+  animation-duration: 33s;
+}
+
+.bubble:nth-of-type(293) {
+  width: 92px;
+  height: 92px;
+  top: 35vh;
+  left: 2vw;
+  -webkit-animation-delay: 3.90667s;
+  animation-delay: 3.90667s;
+  -webkit-animation-duration: 8s;
+  animation-duration: 8s;
+}
+
+.bubble:nth-of-type(294) {
+  width: 39px;
+  height: 39px;
+  top: 30vh;
+  left: 83vw;
+  -webkit-animation-delay: 3.92s;
+  animation-delay: 3.92s;
+  -webkit-animation-duration: 19s;
+  animation-duration: 19s;
+}
+
+.bubble:nth-of-type(295) {
+  width: 120px;
+  height: 120px;
+  top: 79vh;
+  left: 54vw;
+  -webkit-animation-delay: 3.93333s;
+  animation-delay: 3.93333s;
+  -webkit-animation-duration: 19s;
+  animation-duration: 19s;
+}
+
+.bubble:nth-of-type(296) {
+  width: 23px;
+  height: 23px;
+  top: 69vh;
+  left: 5vw;
+  -webkit-animation-delay: 3.94667s;
+  animation-delay: 3.94667s;
+  -webkit-animation-duration: 5s;
+  animation-duration: 5s;
+}
+
+.bubble:nth-of-type(297) {
+  width: 62px;
+  height: 62px;
+  top: 45vh;
+  left: 28vw;
+  -webkit-animation-delay: 3.96s;
+  animation-delay: 3.96s;
+  -webkit-animation-duration: 17s;
+  animation-duration: 17s;
+}
+
+.bubble:nth-of-type(298) {
+  width: 8px;
+  height: 8px;
+  top: 86vh;
+  left: 66vw;
+  -webkit-animation-delay: 3.97333s;
+  animation-delay: 3.97333s;
+  -webkit-animation-duration: 24s;
+  animation-duration: 24s;
+}
+
+.bubble:nth-of-type(299) {
+  width: 122px;
+  height: 122px;
+  top: 16vh;
+  left: 7vw;
+  -webkit-animation-delay: 3.98667s;
+  animation-delay: 3.98667s;
+  -webkit-animation-duration: 19s;
+  animation-duration: 19s;
+}
+
+.bubble:nth-of-type(300) {
+  width: 71px;
+  height: 71px;
+  top: 37vh;
+  left: 43vw;
+  -webkit-animation-delay: 4s;
+  animation-delay: 4s;
+  -webkit-animation-duration: 11s;
+  animation-duration: 11s;
+}
+
+.bubble:nth-of-type(301) {
+  width: 41px;
+  height: 41px;
+  top: 87vh;
+  left: 65vw;
+  -webkit-animation-delay: 4.01333s;
+  animation-delay: 4.01333s;
+  -webkit-animation-duration: 19s;
+  animation-duration: 19s;
+}
+
+.bubble:nth-of-type(302) {
+  width: 76px;
+  height: 76px;
+  top: 29vh;
+  left: 55vw;
+  -webkit-animation-delay: 4.02667s;
+  animation-delay: 4.02667s;
+  -webkit-animation-duration: 15s;
+  animation-duration: 15s;
+}
+
+.bubble:nth-of-type(303) {
+  width: 72px;
+  height: 72px;
+  top: 84vh;
+  left: 49vw;
+  -webkit-animation-delay: 4.04s;
+  animation-delay: 4.04s;
+  -webkit-animation-duration: 23s;
+  animation-duration: 23s;
+}
+
+.bubble:nth-of-type(304) {
+  width: 64px;
+  height: 64px;
+  top: 36vh;
+  left: 5vw;
+  -webkit-animation-delay: 4.05333s;
+  animation-delay: 4.05333s;
+  -webkit-animation-duration: 38s;
+  animation-duration: 38s;
+}
+
+.bubble:nth-of-type(305) {
+  width: 5px;
+  height: 5px;
+  top: 89vh;
+  left: 87vw;
+  -webkit-animation-delay: 4.06667s;
+  animation-delay: 4.06667s;
+  -webkit-animation-duration: 39s;
+  animation-duration: 39s;
+}
+
+.bubble:nth-of-type(306) {
+  width: 66px;
+  height: 66px;
+  top: 61vh;
+  left: 71vw;
+  -webkit-animation-delay: 4.08s;
+  animation-delay: 4.08s;
+  -webkit-animation-duration: 35s;
+  animation-duration: 35s;
+}
+
+.bubble:nth-of-type(307) {
+  width: 119px;
+  height: 119px;
+  top: 86vh;
+  left: 46vw;
+  -webkit-animation-delay: 4.09333s;
+  animation-delay: 4.09333s;
+  -webkit-animation-duration: 9s;
+  animation-duration: 9s;
+}
+
+.bubble:nth-of-type(308) {
+  width: 71px;
+  height: 71px;
+  top: 98vh;
+  left: 25vw;
+  -webkit-animation-delay: 4.10667s;
+  animation-delay: 4.10667s;
+  -webkit-animation-duration: 10s;
+  animation-duration: 10s;
+}
+
+.bubble:nth-of-type(309) {
+  width: 97px;
+  height: 97px;
+  top: 67vh;
+  left: 36vw;
+  -webkit-animation-delay: 4.12s;
+  animation-delay: 4.12s;
+  -webkit-animation-duration: 38s;
+  animation-duration: 38s;
+}
+
+.bubble:nth-of-type(310) {
+  width: 130px;
+  height: 130px;
+  top: 59vh;
+  left: 74vw;
+  -webkit-animation-delay: 4.13333s;
+  animation-delay: 4.13333s;
+  -webkit-animation-duration: 5s;
+  animation-duration: 5s;
+}
+
+.bubble:nth-of-type(311) {
+  width: 42px;
+  height: 42px;
+  top: 67vh;
+  left: 71vw;
+  -webkit-animation-delay: 4.14667s;
+  animation-delay: 4.14667s;
+  -webkit-animation-duration: 11s;
+  animation-duration: 11s;
+}
+
+.bubble:nth-of-type(312) {
+  width: 98px;
+  height: 98px;
+  top: 16vh;
+  left: 55vw;
+  -webkit-animation-delay: 4.16s;
+  animation-delay: 4.16s;
+  -webkit-animation-duration: 20s;
+  animation-duration: 20s;
+}
+
+.bubble:nth-of-type(313) {
+  width: 49px;
+  height: 49px;
+  top: 97vh;
+  left: 15vw;
+  -webkit-animation-delay: 4.17333s;
+  animation-delay: 4.17333s;
+  -webkit-animation-duration: 38s;
+  animation-duration: 38s;
+}
+
+.bubble:nth-of-type(314) {
+  width: 89px;
+  height: 89px;
+  top: 67vh;
+  left: 76vw;
+  -webkit-animation-delay: 4.18667s;
+  animation-delay: 4.18667s;
+  -webkit-animation-duration: 15s;
+  animation-duration: 15s;
+}
+
+.bubble:nth-of-type(315) {
+  width: 103px;
+  height: 103px;
+  top: 85vh;
+  left: 3vw;
+  -webkit-animation-delay: 4.2s;
+  animation-delay: 4.2s;
+  -webkit-animation-duration: 6s;
+  animation-duration: 6s;
+}
+
+.bubble:nth-of-type(316) {
+  width: 17px;
+  height: 17px;
+  top: 5vh;
+  left: 30vw;
+  -webkit-animation-delay: 4.21333s;
+  animation-delay: 4.21333s;
+  -webkit-animation-duration: 11s;
+  animation-duration: 11s;
+}
+
+.bubble:nth-of-type(317) {
+  width: 92px;
+  height: 92px;
+  top: 71vh;
+  left: 56vw;
+  -webkit-animation-delay: 4.22667s;
+  animation-delay: 4.22667s;
+  -webkit-animation-duration: 39s;
+  animation-duration: 39s;
+}
+
+.bubble:nth-of-type(318) {
+  width: 35px;
+  height: 35px;
+  top: 71vh;
+  left: 18vw;
+  -webkit-animation-delay: 4.24s;
+  animation-delay: 4.24s;
+  -webkit-animation-duration: 6s;
+  animation-duration: 6s;
+}
+
+.bubble:nth-of-type(319) {
+  width: 58px;
+  height: 58px;
+  top: 26vh;
+  left: 75vw;
+  -webkit-animation-delay: 4.25333s;
+  animation-delay: 4.25333s;
+  -webkit-animation-duration: 8s;
+  animation-duration: 8s;
+}
+
+.bubble:nth-of-type(320) {
+  width: 100px;
+  height: 100px;
+  top: 10vh;
+  left: 47vw;
+  -webkit-animation-delay: 4.26667s;
+  animation-delay: 4.26667s;
+  -webkit-animation-duration: 21s;
+  animation-duration: 21s;
+}
+
+.bubble:nth-of-type(321) {
+  width: 50px;
+  height: 50px;
+  top: 2vh;
+  left: 67vw;
+  -webkit-animation-delay: 4.28s;
+  animation-delay: 4.28s;
+  -webkit-animation-duration: 23s;
+  animation-duration: 23s;
+}
+
+.bubble:nth-of-type(322) {
+  width: 24px;
+  height: 24px;
+  top: 63vh;
+  left: 92vw;
+  -webkit-animation-delay: 4.29333s;
+  animation-delay: 4.29333s;
+  -webkit-animation-duration: 34s;
+  animation-duration: 34s;
+}
+
+.bubble:nth-of-type(323) {
+  width: 84px;
+  height: 84px;
+  top: 89vh;
+  left: 32vw;
+  -webkit-animation-delay: 4.30667s;
+  animation-delay: 4.30667s;
+  -webkit-animation-duration: 7s;
+  animation-duration: 7s;
+}
+
+.bubble:nth-of-type(324) {
+  width: 106px;
+  height: 106px;
+  top: 29vh;
+  left: 23vw;
+  -webkit-animation-delay: 4.32s;
+  animation-delay: 4.32s;
+  -webkit-animation-duration: 25s;
+  animation-duration: 25s;
+}
+
+.bubble:nth-of-type(325) {
+  width: 103px;
+  height: 103px;
+  top: 1vh;
+  left: 96vw;
+  -webkit-animation-delay: 4.33333s;
+  animation-delay: 4.33333s;
+  -webkit-animation-duration: 14s;
+  animation-duration: 14s;
+}
+
+.bubble:nth-of-type(326) {
+  width: 73px;
+  height: 73px;
+  top: 72vh;
+  left: 38vw;
+  -webkit-animation-delay: 4.34667s;
+  animation-delay: 4.34667s;
+  -webkit-animation-duration: 38s;
+  animation-duration: 38s;
+}
+
+.bubble:nth-of-type(327) {
+  width: 2px;
+  height: 2px;
+  top: 10vh;
+  left: 18vw;
+  -webkit-animation-delay: 4.36s;
+  animation-delay: 4.36s;
+  -webkit-animation-duration: 13s;
+  animation-duration: 13s;
+}
+
+.bubble:nth-of-type(328) {
+  width: 97px;
+  height: 97px;
+  top: 57vh;
+  left: 39vw;
+  -webkit-animation-delay: 4.37333s;
+  animation-delay: 4.37333s;
+  -webkit-animation-duration: 16s;
+  animation-duration: 16s;
+}
+
+.bubble:nth-of-type(329) {
+  width: 113px;
+  height: 113px;
+  top: 62vh;
+  left: 21vw;
+  -webkit-animation-delay: 4.38667s;
+  animation-delay: 4.38667s;
+  -webkit-animation-duration: 14s;
+  animation-duration: 14s;
+}
+
+.bubble:nth-of-type(330) {
+  width: 37px;
+  height: 37px;
+  top: 81vh;
+  left: 88vw;
+  -webkit-animation-delay: 4.4s;
+  animation-delay: 4.4s;
+  -webkit-animation-duration: 34s;
+  animation-duration: 34s;
+}
+
+.bubble:nth-of-type(331) {
+  width: 127px;
+  height: 127px;
+  top: 32vh;
+  left: 34vw;
+  -webkit-animation-delay: 4.41333s;
+  animation-delay: 4.41333s;
+  -webkit-animation-duration: 8s;
+  animation-duration: 8s;
+}
+
+.bubble:nth-of-type(332) {
+  width: 74px;
+  height: 74px;
+  top: 50vh;
+  left: 19vw;
+  -webkit-animation-delay: 4.42667s;
+  animation-delay: 4.42667s;
+  -webkit-animation-duration: 6s;
+  animation-duration: 6s;
+}
+
+.bubble:nth-of-type(333) {
+  width: 65px;
+  height: 65px;
+  top: 99vh;
+  left: 86vw;
+  -webkit-animation-delay: 4.44s;
+  animation-delay: 4.44s;
+  -webkit-animation-duration: 33s;
+  animation-duration: 33s;
+}
+
+.bubble:nth-of-type(334) {
+  width: 59px;
+  height: 59px;
+  top: 42vh;
+  left: 61vw;
+  -webkit-animation-delay: 4.45333s;
+  animation-delay: 4.45333s;
+  -webkit-animation-duration: 15s;
+  animation-duration: 15s;
+}
+
+.bubble:nth-of-type(335) {
+  width: 119px;
+  height: 119px;
+  top: 16vh;
+  left: 54vw;
+  -webkit-animation-delay: 4.46667s;
+  animation-delay: 4.46667s;
+  -webkit-animation-duration: 34s;
+  animation-duration: 34s;
+}
+
+.bubble:nth-of-type(336) {
+  width: 128px;
+  height: 128px;
+  top: 36vh;
+  left: 34vw;
+  -webkit-animation-delay: 4.48s;
+  animation-delay: 4.48s;
+  -webkit-animation-duration: 35s;
+  animation-duration: 35s;
+}
+
+.bubble:nth-of-type(337) {
+  width: 6px;
+  height: 6px;
+  top: 60vh;
+  left: 29vw;
+  -webkit-animation-delay: 4.49333s;
+  animation-delay: 4.49333s;
+  -webkit-animation-duration: 24s;
+  animation-duration: 24s;
+}
+
+.bubble:nth-of-type(338) {
+  width: 115px;
+  height: 115px;
+  top: 58vh;
+  left: 68vw;
+  -webkit-animation-delay: 4.50667s;
+  animation-delay: 4.50667s;
+  -webkit-animation-duration: 15s;
+  animation-duration: 15s;
+}
+
+.bubble:nth-of-type(339) {
+  width: 120px;
+  height: 120px;
+  top: 67vh;
+  left: 9vw;
+  -webkit-animation-delay: 4.52s;
+  animation-delay: 4.52s;
+  -webkit-animation-duration: 8s;
+  animation-duration: 8s;
+}
+
+.bubble:nth-of-type(340) {
+  width: 71px;
+  height: 71px;
+  top: 51vh;
+  left: 16vw;
+  -webkit-animation-delay: 4.53333s;
+  animation-delay: 4.53333s;
+  -webkit-animation-duration: 5s;
+  animation-duration: 5s;
+}
+
+.bubble:nth-of-type(341) {
+  width: 102px;
+  height: 102px;
+  top: 36vh;
+  left: 9vw;
+  -webkit-animation-delay: 4.54667s;
+  animation-delay: 4.54667s;
+  -webkit-animation-duration: 30s;
+  animation-duration: 30s;
+}
+
+.bubble:nth-of-type(342) {
+  width: 11px;
+  height: 11px;
+  top: 68vh;
+  left: 85vw;
+  -webkit-animation-delay: 4.56s;
+  animation-delay: 4.56s;
+  -webkit-animation-duration: 23s;
+  animation-duration: 23s;
+}
+
+.bubble:nth-of-type(343) {
+  width: 82px;
+  height: 82px;
+  top: 62vh;
+  left: 5vw;
+  -webkit-animation-delay: 4.57333s;
+  animation-delay: 4.57333s;
+  -webkit-animation-duration: 11s;
+  animation-duration: 11s;
+}
+
+.bubble:nth-of-type(344) {
+  width: 78px;
+  height: 78px;
+  top: 48vh;
+  left: 67vw;
+  -webkit-animation-delay: 4.58667s;
+  animation-delay: 4.58667s;
+  -webkit-animation-duration: 8s;
+  animation-duration: 8s;
+}
+
+.bubble:nth-of-type(345) {
+  width: 86px;
+  height: 86px;
+  top: 75vh;
+  left: 36vw;
+  -webkit-animation-delay: 4.6s;
+  animation-delay: 4.6s;
+  -webkit-animation-duration: 24s;
+  animation-duration: 24s;
+}
+
+.bubble:nth-of-type(346) {
+  width: 99px;
+  height: 99px;
+  top: 15vh;
+  left: 85vw;
+  -webkit-animation-delay: 4.61333s;
+  animation-delay: 4.61333s;
+  -webkit-animation-duration: 17s;
+  animation-duration: 17s;
+}
+
+.bubble:nth-of-type(347) {
+  width: 40px;
+  height: 40px;
+  top: 31vh;
+  left: 50vw;
+  -webkit-animation-delay: 4.62667s;
+  animation-delay: 4.62667s;
+  -webkit-animation-duration: 31s;
+  animation-duration: 31s;
+}
+
+.bubble:nth-of-type(348) {
+  width: 6px;
+  height: 6px;
+  top: 65vh;
+  left: 23vw;
+  -webkit-animation-delay: 4.64s;
+  animation-delay: 4.64s;
+  -webkit-animation-duration: 30s;
+  animation-duration: 30s;
+}
+
+.bubble:nth-of-type(349) {
+  width: 17px;
+  height: 17px;
+  top: 82vh;
+  left: 25vw;
+  -webkit-animation-delay: 4.65333s;
+  animation-delay: 4.65333s;
+  -webkit-animation-duration: 26s;
+  animation-duration: 26s;
+}
+
+.bubble:nth-of-type(350) {
+  width: 105px;
+  height: 105px;
+  top: 16vh;
+  left: 6vw;
+  -webkit-animation-delay: 4.66667s;
+  animation-delay: 4.66667s;
+  -webkit-animation-duration: 16s;
+  animation-duration: 16s;
+}
+
+.bubble:nth-of-type(351) {
+  width: 39px;
+  height: 39px;
+  top: 23vh;
+  left: 1vw;
+  -webkit-animation-delay: 4.68s;
+  animation-delay: 4.68s;
+  -webkit-animation-duration: 9s;
+  animation-duration: 9s;
+}
+
+.bubble:nth-of-type(352) {
+  width: 128px;
+  height: 128px;
+  top: 68vh;
+  left: 2vw;
+  -webkit-animation-delay: 4.69333s;
+  animation-delay: 4.69333s;
+  -webkit-animation-duration: 14s;
+  animation-duration: 14s;
+}
+
+.bubble:nth-of-type(353) {
+  width: 55px;
+  height: 55px;
+  top: 16vh;
+  left: 3vw;
+  -webkit-animation-delay: 4.70667s;
+  animation-delay: 4.70667s;
+  -webkit-animation-duration: 22s;
+  animation-duration: 22s;
+}
+
+.bubble:nth-of-type(354) {
+  width: 46px;
+  height: 46px;
+  top: 20vh;
+  left: 49vw;
+  -webkit-animation-delay: 4.72s;
+  animation-delay: 4.72s;
+  -webkit-animation-duration: 39s;
+  animation-duration: 39s;
+}
+
+.bubble:nth-of-type(355) {
+  width: 38px;
+  height: 38px;
+  top: 80vh;
+  left: 12vw;
+  -webkit-animation-delay: 4.73333s;
+  animation-delay: 4.73333s;
+  -webkit-animation-duration: 19s;
+  animation-duration: 19s;
+}
+
+.bubble:nth-of-type(356) {
+  width: 47px;
+  height: 47px;
+  top: 34vh;
+  left: 85vw;
+  -webkit-animation-delay: 4.74667s;
+  animation-delay: 4.74667s;
+  -webkit-animation-duration: 28s;
+  animation-duration: 28s;
+}
+
+.bubble:nth-of-type(357) {
+  width: 107px;
+  height: 107px;
+  top: 87vh;
+  left: 66vw;
+  -webkit-animation-delay: 4.76s;
+  animation-delay: 4.76s;
+  -webkit-animation-duration: 21s;
+  animation-duration: 21s;
+}
+
+.bubble:nth-of-type(358) {
+  width: 46px;
+  height: 46px;
+  top: 73vh;
+  left: 93vw;
+  -webkit-animation-delay: 4.77333s;
+  animation-delay: 4.77333s;
+  -webkit-animation-duration: 8s;
+  animation-duration: 8s;
+}
+
+.bubble:nth-of-type(359) {
+  width: 49px;
+  height: 49px;
+  top: 16vh;
+  left: 46vw;
+  -webkit-animation-delay: 4.78667s;
+  animation-delay: 4.78667s;
+  -webkit-animation-duration: 33s;
+  animation-duration: 33s;
+}
+
+.bubble:nth-of-type(360) {
+  width: 108px;
+  height: 108px;
+  top: 3vh;
+  left: 32vw;
+  -webkit-animation-delay: 4.8s;
+  animation-delay: 4.8s;
+  -webkit-animation-duration: 36s;
+  animation-duration: 36s;
+}
+
+.bubble:nth-of-type(361) {
+  width: 25px;
+  height: 25px;
+  top: 82vh;
+  left: 38vw;
+  -webkit-animation-delay: 4.81333s;
+  animation-delay: 4.81333s;
+  -webkit-animation-duration: 32s;
+  animation-duration: 32s;
+}
+
+.bubble:nth-of-type(362) {
+  width: 34px;
+  height: 34px;
+  top: 93vh;
+  left: 18vw;
+  -webkit-animation-delay: 4.82667s;
+  animation-delay: 4.82667s;
+  -webkit-animation-duration: 32s;
+  animation-duration: 32s;
+}
+
+.bubble:nth-of-type(363) {
+  width: 33px;
+  height: 33px;
+  top: 86vh;
+  left: 87vw;
+  -webkit-animation-delay: 4.84s;
+  animation-delay: 4.84s;
+  -webkit-animation-duration: 39s;
+  animation-duration: 39s;
+}
+
+.bubble:nth-of-type(364) {
+  width: 25px;
+  height: 25px;
+  top: 81vh;
+  left: 64vw;
+  -webkit-animation-delay: 4.85333s;
+  animation-delay: 4.85333s;
+  -webkit-animation-duration: 21s;
+  animation-duration: 21s;
+}
+
+.bubble:nth-of-type(365) {
+  width: 9px;
+  height: 9px;
+  top: 25vh;
+  left: 88vw;
+  -webkit-animation-delay: 4.86667s;
+  animation-delay: 4.86667s;
+  -webkit-animation-duration: 36s;
+  animation-duration: 36s;
+}
+
+.bubble:nth-of-type(366) {
+  width: 52px;
+  height: 52px;
+  top: 7vh;
+  left: 59vw;
+  -webkit-animation-delay: 4.88s;
+  animation-delay: 4.88s;
+  -webkit-animation-duration: 22s;
+  animation-duration: 22s;
+}
+
+.bubble:nth-of-type(367) {
+  width: 26px;
+  height: 26px;
+  top: 2vh;
+  left: 100vw;
+  -webkit-animation-delay: 4.89333s;
+  animation-delay: 4.89333s;
+  -webkit-animation-duration: 13s;
+  animation-duration: 13s;
+}
+
+.bubble:nth-of-type(368) {
+  width: 106px;
+  height: 106px;
+  top: 99vh;
+  left: 55vw;
+  -webkit-animation-delay: 4.90667s;
+  animation-delay: 4.90667s;
+  -webkit-animation-duration: 24s;
+  animation-duration: 24s;
+}
+
+.bubble:nth-of-type(369) {
+  width: 88px;
+  height: 88px;
+  top: 85vh;
+  left: 15vw;
+  -webkit-animation-delay: 4.92s;
+  animation-delay: 4.92s;
+  -webkit-animation-duration: 12s;
+  animation-duration: 12s;
+}
+
+.bubble:nth-of-type(370) {
+  width: 103px;
+  height: 103px;
+  top: 80vh;
+  left: 67vw;
+  -webkit-animation-delay: 4.93333s;
+  animation-delay: 4.93333s;
+  -webkit-animation-duration: 31s;
+  animation-duration: 31s;
+}
+
+.bubble:nth-of-type(371) {
+  width: 87px;
+  height: 87px;
+  top: 75vh;
+  left: 39vw;
+  -webkit-animation-delay: 4.94667s;
+  animation-delay: 4.94667s;
+  -webkit-animation-duration: 13s;
+  animation-duration: 13s;
+}
+
+.bubble:nth-of-type(372) {
+  width: 57px;
+  height: 57px;
+  top: 70vh;
+  left: 99vw;
+  -webkit-animation-delay: 4.96s;
+  animation-delay: 4.96s;
+  -webkit-animation-duration: 17s;
+  animation-duration: 17s;
+}
+
+.bubble:nth-of-type(373) {
+  width: 30px;
+  height: 30px;
+  top: 14vh;
+  left: 40vw;
+  -webkit-animation-delay: 4.97333s;
+  animation-delay: 4.97333s;
+  -webkit-animation-duration: 19s;
+  animation-duration: 19s;
+}
+
+.bubble:nth-of-type(374) {
+  width: 62px;
+  height: 62px;
+  top: 13vh;
+  left: 16vw;
+  -webkit-animation-delay: 4.98667s;
+  animation-delay: 4.98667s;
+  -webkit-animation-duration: 20s;
+  animation-duration: 20s;
+}
+
+.bubble:nth-of-type(375) {
+  width: 70px;
+  height: 70px;
+  top: 69vh;
+  left: 31vw;
+  -webkit-animation-delay: 5s;
+  animation-delay: 5s;
+  -webkit-animation-duration: 20s;
+  animation-duration: 20s;
+}
+
+.bubble:nth-of-type(376) {
+  width: 70px;
+  height: 70px;
+  top: 65vh;
+  left: 29vw;
+  -webkit-animation-delay: 5.01333s;
+  animation-delay: 5.01333s;
+  -webkit-animation-duration: 32s;
+  animation-duration: 32s;
+}
+
+.bubble:nth-of-type(377) {
+  width: 11px;
+  height: 11px;
+  top: 33vh;
+  left: 7vw;
+  -webkit-animation-delay: 5.02667s;
+  animation-delay: 5.02667s;
+  -webkit-animation-duration: 14s;
+  animation-duration: 14s;
+}
+
+.bubble:nth-of-type(378) {
+  width: 15px;
+  height: 15px;
+  top: 75vh;
+  left: 16vw;
+  -webkit-animation-delay: 5.04s;
+  animation-delay: 5.04s;
+  -webkit-animation-duration: 13s;
+  animation-duration: 13s;
+}
+
+.bubble:nth-of-type(379) {
+  width: 2px;
+  height: 2px;
+  top: 82vh;
+  left: 37vw;
+  -webkit-animation-delay: 5.05333s;
+  animation-delay: 5.05333s;
+  -webkit-animation-duration: 21s;
+  animation-duration: 21s;
+}
+
+.bubble:nth-of-type(380) {
+  width: 17px;
+  height: 17px;
+  top: 92vh;
+  left: 90vw;
+  -webkit-animation-delay: 5.06667s;
+  animation-delay: 5.06667s;
+  -webkit-animation-duration: 17s;
+  animation-duration: 17s;
+}
+
+.bubble:nth-of-type(381) {
+  width: 83px;
+  height: 83px;
+  top: 72vh;
+  left: 37vw;
+  -webkit-animation-delay: 5.08s;
+  animation-delay: 5.08s;
+  -webkit-animation-duration: 10s;
+  animation-duration: 10s;
+}
+
+.bubble:nth-of-type(382) {
+  width: 125px;
+  height: 125px;
+  top: 55vh;
+  left: 74vw;
+  -webkit-animation-delay: 5.09333s;
+  animation-delay: 5.09333s;
+  -webkit-animation-duration: 24s;
+  animation-duration: 24s;
+}
+
+.bubble:nth-of-type(383) {
+  width: 11px;
+  height: 11px;
+  top: 58vh;
+  left: 75vw;
+  -webkit-animation-delay: 5.10667s;
+  animation-delay: 5.10667s;
+  -webkit-animation-duration: 10s;
+  animation-duration: 10s;
+}
+
+.bubble:nth-of-type(384) {
+  width: 126px;
+  height: 126px;
+  top: 22vh;
+  left: 86vw;
+  -webkit-animation-delay: 5.12s;
+  animation-delay: 5.12s;
+  -webkit-animation-duration: 12s;
+  animation-duration: 12s;
+}
+
+.bubble:nth-of-type(385) {
+  width: 128px;
+  height: 128px;
+  top: 24vh;
+  left: 90vw;
+  -webkit-animation-delay: 5.13333s;
+  animation-delay: 5.13333s;
+  -webkit-animation-duration: 13s;
+  animation-duration: 13s;
+}
+
+.bubble:nth-of-type(386) {
+  width: 116px;
+  height: 116px;
+  top: 52vh;
+  left: 29vw;
+  -webkit-animation-delay: 5.14667s;
+  animation-delay: 5.14667s;
+  -webkit-animation-duration: 6s;
+  animation-duration: 6s;
+}
+
+.bubble:nth-of-type(387) {
+  width: 40px;
+  height: 40px;
+  top: 97vh;
+  left: 41vw;
+  -webkit-animation-delay: 5.16s;
+  animation-delay: 5.16s;
+  -webkit-animation-duration: 39s;
+  animation-duration: 39s;
+}
+
+.bubble:nth-of-type(388) {
+  width: 65px;
+  height: 65px;
+  top: 56vh;
+  left: 77vw;
+  -webkit-animation-delay: 5.17333s;
+  animation-delay: 5.17333s;
+  -webkit-animation-duration: 11s;
+  animation-duration: 11s;
+}
+
+.bubble:nth-of-type(389) {
+  width: 57px;
+  height: 57px;
+  top: 78vh;
+  left: 8vw;
+  -webkit-animation-delay: 5.18667s;
+  animation-delay: 5.18667s;
+  -webkit-animation-duration: 6s;
+  animation-duration: 6s;
+}
+
+.bubble:nth-of-type(390) {
+  width: 124px;
+  height: 124px;
+  top: 35vh;
+  left: 32vw;
+  -webkit-animation-delay: 5.2s;
+  animation-delay: 5.2s;
+  -webkit-animation-duration: 26s;
+  animation-duration: 26s;
+}
+
+.bubble:nth-of-type(391) {
+  width: 29px;
+  height: 29px;
+  top: 7vh;
+  left: 91vw;
+  -webkit-animation-delay: 5.21333s;
+  animation-delay: 5.21333s;
+  -webkit-animation-duration: 26s;
+  animation-duration: 26s;
+}
+
+.bubble:nth-of-type(392) {
+  width: 108px;
+  height: 108px;
+  top: 56vh;
+  left: 54vw;
+  -webkit-animation-delay: 5.22667s;
+  animation-delay: 5.22667s;
+  -webkit-animation-duration: 23s;
+  animation-duration: 23s;
+}
+
+.bubble:nth-of-type(393) {
+  width: 57px;
+  height: 57px;
+  top: 71vh;
+  left: 33vw;
+  -webkit-animation-delay: 5.24s;
+  animation-delay: 5.24s;
+  -webkit-animation-duration: 12s;
+  animation-duration: 12s;
+}
+
+.bubble:nth-of-type(394) {
+  width: 58px;
+  height: 58px;
+  top: 28vh;
+  left: 56vw;
+  -webkit-animation-delay: 5.25333s;
+  animation-delay: 5.25333s;
+  -webkit-animation-duration: 35s;
+  animation-duration: 35s;
+}
+
+.bubble:nth-of-type(395) {
+  width: 106px;
+  height: 106px;
+  top: 65vh;
+  left: 25vw;
+  -webkit-animation-delay: 5.26667s;
+  animation-delay: 5.26667s;
+  -webkit-animation-duration: 8s;
+  animation-duration: 8s;
+}
+
+.bubble:nth-of-type(396) {
+  width: 58px;
+  height: 58px;
+  top: 38vh;
+  left: 82vw;
+  -webkit-animation-delay: 5.28s;
+  animation-delay: 5.28s;
+  -webkit-animation-duration: 11s;
+  animation-duration: 11s;
+}
+
+.bubble:nth-of-type(397) {
+  width: 69px;
+  height: 69px;
+  top: 25vh;
+  left: 60vw;
+  -webkit-animation-delay: 5.29333s;
+  animation-delay: 5.29333s;
+  -webkit-animation-duration: 27s;
+  animation-duration: 27s;
+}
+
+.bubble:nth-of-type(398) {
+  width: 42px;
+  height: 42px;
+  top: 73vh;
+  left: 71vw;
+  -webkit-animation-delay: 5.30667s;
+  animation-delay: 5.30667s;
+  -webkit-animation-duration: 6s;
+  animation-duration: 6s;
+}
+
+.bubble:nth-of-type(399) {
+  width: 39px;
+  height: 39px;
+  top: 22vh;
+  left: 63vw;
+  -webkit-animation-delay: 5.32s;
+  animation-delay: 5.32s;
+  -webkit-animation-duration: 35s;
+  animation-duration: 35s;
+}
+
+.bubble:nth-of-type(400) {
+  width: 72px;
+  height: 72px;
+  top: 89vh;
+  left: 1vw;
+  -webkit-animation-delay: 5.33333s;
+  animation-delay: 5.33333s;
+  -webkit-animation-duration: 35s;
+  animation-duration: 35s;
+}
+
+@-webkit-keyframes bubbles {
+  100% {
+    -webkit-transform: translateY(-900px) scale(1) rotate(360deg);
+    transform: translateY(-900px) scale(1) rotate(360deg);
+  }
+}
+
+@keyframes bubbles {
+  100% {
+    -webkit-transform: translateY(-900px) scale(1) rotate(360deg);
+    transform: translateY(-900px) scale(1) rotate(360deg);
+  }
+}
+
+/*# sourceMappingURL=style-staytuned.css.map */

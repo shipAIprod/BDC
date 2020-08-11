@@ -3,7 +3,7 @@ import model from '../model/template';
 import customTemplates from '../../config/templates/custom';
 import User from '../../models/user';
 import getKeywordsInfo from '../poll/DDB/getKeywordsInfo';
-import * as UserController from '../../api/users/users.controller';
+import * as userLib from '../../lib/users';
 import FeaturesController from '../user/feature';
 
 /**
@@ -262,10 +262,13 @@ const loadAudienceTemplate = (req, res) => {
     templateName,
     accountName: req.accountName,
     basePath: process.env.API_ROOT,
-    activePollURL: ''
+    activePollURL: '',
+    qaApi: `${process.env.AWS_API_GW_CTRL_API_URL}/api/public/qa/`,
+    userFeatureApi: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/features/`,
+    qaCountApi: `${process.env.AWS_API_GW_CTRL_API_URL}/api/users/${req.accountName}/qa/count`,
   });
 
-  UserController.getUserByAccountName(req.accountName, async (error, user) => {
+  userLib.getUserByAccountName(req.accountName, async (error, user) => {
     if (error || !user) {
       return res.status(404).end();
     }
@@ -381,3 +384,19 @@ function getTemplatePreviewView(req, res) {
 
   res.render(req.viewModel.templateName, req.viewModel);
 }
+
+export const renderStayTunedTemplate = (req, res) => {
+  const validStayTunedValues = ['plain', 'yellow', 'rainbow', 'custom'];
+
+  const { stayTunedTemplate } = req.params;
+  const { background } = req.query;
+
+  if (!validStayTunedValues.includes(stayTunedTemplate)) {
+    return res.sendStatus(400);
+  }
+
+  res.render(`stay-tuned/${stayTunedTemplate}`, {
+    basePath: process.env.API_ROOT,
+    backgroundUrl: background || null
+  });
+};

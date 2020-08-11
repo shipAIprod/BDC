@@ -10,16 +10,29 @@ import database from './lib/database';
 const app = express();
 const server = http.createServer(app);
 
-process.env.NODE_ENV !== 'local' && Sentry.init({
-  dsn: 'https://850e9d0d7469411e9a1360958711fbba@sentry.io/1788533',
-  environment: process.env.NODE_ENV
-});
-process.env.NODE_ENV !== 'local' && app.use(Sentry.Handlers.requestHandler()) && app.use(Sentry.Handlers.errorHandler());
+if (process.env.NODE_ENV !== 'local') {
+  Sentry.init({
+    dsn: 'https://850e9d0d7469411e9a1360958711fbba@sentry.io/1788533',
+    environment: process.env.NODE_ENV
+  });
+  app.use(Sentry.Handlers.requestHandler());
+  app.use(Sentry.Handlers.errorHandler());
+}
 
 require('./config/express').default(app);
 require('./config/routes').default(app);
 require('./config/auth').default(app);
 require('./api/event').default(server);
+
+app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
+  if (err.name === 'UnauthorizedError') {
+    res.status(401).end();
+  } else {
+    // eslint-disable-next-line no-console
+    process.env.NODE_ENV === 'local' ? console.error(err) : Sentry.captureException(err);
+    !res.headersSent && res.status(err.statusCode || 500).send({ id: err.id || 'error' });
+  }
+});
 
 // Start server
 database.sync().then(() => {

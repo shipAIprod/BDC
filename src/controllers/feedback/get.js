@@ -96,17 +96,21 @@ const getFeedbackQueryParams = ({
     };
     params.ExpressionAttributeValues[":st"] = properties.selected;
   } else {
-    properties.excluded = 'profane';
+    properties.excludedStates = ['profane'];
+    !(properties.includedStates || []).includes('archived') && properties.excludedStates.push('archived');
   }
 
-  if (properties.excluded) {
-    params.FilterExpression = "#state <> :st";
+  if (properties.excludedStates) {
+    const filterExpressionArray = [];
+    properties.excludedStates.map((x, y) => {
+      filterExpressionArray.push(`#state <> :st${y+1}`);
+      params.ExpressionAttributeValues[`:st${y+1}`] = x;
+    });
+    params.FilterExpression = filterExpressionArray.join(' AND ');
     params.ExpressionAttributeNames = {
       "#state": "state"
     };
-    params.ExpressionAttributeValues[":st"] = properties.excluded;
   }
-
   if (properties.type) {
     if (params.FilterExpression) {
       params.FilterExpression += " AND #type = :type";

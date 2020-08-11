@@ -4,7 +4,7 @@ import Customer from './customer';
 import Plan from './plan';
 import Registration from '../registration/controller';
 import PlanController from '../../controllers/plan';
-import * as UserController from '../../api/users/users.controller';
+import * as userLib from '../../lib/users';
 
 const stripe = Stripe(process.env.stripeSecretKey);
 const stripeWebhookSecret = process.env.stripeWebhookSecret;
@@ -56,7 +56,7 @@ const injest = async (req, res) => {
       case 'payment_intent.succeeded':
         try {
           if (!event.data.object.metadata.planId) return;
-          const user = await UserController.getUserByCustomerId(event.data.object.customer);
+          const user = await userLib.getByCustomerId(event.data.object.customer);
           const plan = await PlanController.getPlanByIdAsync(event.data.object.metadata.planId);
           plan.previousPlan = await PlanController.getPlanByIdAsync(user.planId);
           Registration.onPlanUpgrade(user, plan, () => {});

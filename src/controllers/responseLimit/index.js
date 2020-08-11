@@ -2,45 +2,41 @@ import PlanLimits from '../../models/plan_limit';
 import connection from '../../modules/DDBConnection';
 import Sequelize from 'sequelize';
 import database from '../../lib/database.js';
-const AWS = require('aws-sdk');
-import config from '../../config/environment';
 import { getCountryCallingCode } from 'libphonenumber-js';
+import * as userInfoDDBLib from '../../lib/userInfo';
+import BallotError from '../../lib/errors/BallotError';
 
-let getPlanLimit = (planId, clb) => {
-  PlanLimits.findOne({ where: { planId } }).then(planLimit => {
-    typeof planLimit.dataValues === 'object' && clb(planLimit.dataValues);
-  });
+
+let getPlanLimit = async (planId) => {
+  try {
+    const planLimit = await PlanLimits.findOne({
+      where: {
+        planId
+      },
+      attributes: ['value'],
+      raw: true
+    });
+    return (planLimit || {}).value || 0;
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'GET_PLAN_LIMIT', status: 500 });
+  }
 };
 
-let insertInitialPlanResponseLimit = (req, res, next) => {
-  let planId = req.planId;
-  getPlanLimit(planId, (planLimit) => {
-    if (planLimit) {
-      let params = {
-        TableName: 'user-info',
-        Item: {
-          "userId": req.body.userId,
-          "responseCount": 0,
-          "planLimit": planLimit.value,
-          "phoneNumber": 0,
-          "email": req.body.email,
-          "notification": {},
-          "timeZone": 'UTC',
-        }
-      };
-
-      connection.put(params, (err, data) => {
-        if (err || !data) {
-          console.log('err', err);
-          res.status(400).json({ error: 'error in putting data into user-info table' });
-        } else {
-          next();
-        }
-      });
-    } else {
-      res.status(400).json({ error: 'error getting planLimit' });
+let setPlanResponseLimit = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        planId
+      }
+    } = req;
+    req.data.planLimit =  await getPlanLimit(planId);
+    if (!req.data.planLimit) {
+      throw new BallotError({ message: 'No plan limit found', id: 'GET_PLAN_LIMIT', status: 404 });
     }
-  });
+    next();
+  } catch (e) {
+    next(e);
+  }
 };
 
 const updateLimit = (plan, userId) => {
@@ -56,7 +52,6 @@ const updateLimit = (plan, userId) => {
     },
     ReturnValues: 'ALL_NEW'
   };
-
 
   if (plan.clearUsedResponses) {
     params.UpdateExpression += ', responseCount = :rC';
@@ -190,7 +185,7 @@ let updatePhoneNumber = (userId, phoneNumber, countryCode) => {
 };
 
 export default {
-  insertInitialPlanResponseLimit,
+  setPlanResponseLimit,
   updateLimit,
   getPlanInfo,
   insertResponseLimitsForExistingUsers,

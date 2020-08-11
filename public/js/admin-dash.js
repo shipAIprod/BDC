@@ -72,7 +72,6 @@ $(".update").on('click', function(ev) {
     });
     return;
   }
-  collectedNewData = $.param(collectedNewData, true);
   updateUserData(collectedNewData, email);
 });
 
@@ -138,7 +137,7 @@ const tokenCheck = function() {
 
 const collectNewData = function() {
   var newTemplates = $('.checkbox input:checked').map(function() {
-    return this.value;
+    return +this.value;
   }).get();
   var newActivateDate = false;
   var newExpiryDate = $('#change-date').val() || false;
@@ -219,7 +218,8 @@ const updateUserData = function(newData, email) {
   $.ajax({
     url: basePath + 'admin/controls',
     type: 'POST',
-    data: newData,
+    data: JSON.stringify(newData),
+    contentType: 'application/json',
     headers: {
       'Authorization': 'Bearer ' + token
     },
@@ -246,7 +246,7 @@ const updateUserData = function(newData, email) {
 
 const deleteUser = function(userId) {
   $.ajax({
-    url: basePath + 'admin/user/' + userId,
+    url: basePath + 'api/v1/user/' + userId,
     type: 'DELETE',
     headers: {
       'Authorization': 'Bearer ' + token

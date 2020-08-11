@@ -4,7 +4,7 @@ import expressJwt from 'express-jwt';
 import config from '../../config/environment';
 import tokenStore from './tokenStore';
 import * as controller from './auth.controller';
-import * as userController from '../users/users.controller';
+import * as userApi from '../users';
 import registrationController from '../registration/controller';
 import resourceLimitController from '../../controllers/responseLimit';
 import model from '../../controllers/model/template';
@@ -30,13 +30,14 @@ router.get('/google', passport.authenticate('google', {
 }));
 
 router.get('/social',
-  controller.addSocialProfileToBody,
-  userController.create,
+  controller.attachSocialProfile,
+  userApi.create,
   registrationController.giveInitialAccountName,
-  userController.setEventCode,
+  userApi.setEventCode,
   registrationController.setDefaultTemplates,
   registrationController.giveInitialPlan,
-  resourceLimitController.insertInitialPlanResponseLimit,
+  resourceLimitController.setPlanResponseLimit,
+  userApi.saveUserInfo,
   registrationController.insertUserSettings,
   registrationController.insertEndpointSettings,
   registrationController.insertDefaultFeatures,

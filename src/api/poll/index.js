@@ -20,6 +20,7 @@ import pollReport from './report';
 import { getQRCode } from './qr-code';
 import { getCountries, requestPhoneNumber } from './phone';
 import getVoters from './voters';
+import * as userApi from '../users';
 
 const router = express.Router();
 
@@ -54,8 +55,18 @@ router.get('/:pollId', active.getWebPollByPollId); // TODO: That needs to be tok
 router.delete('/', update.remove);
 router.put('/reset', update.reset);
 router.put('/reset/all', update.resetAll);
-router.post('/scheduled/start', update.isScheduledPollAuthTokenValid, update.activate(), twitterController.prepareData, twitterController.tweet());
-router.post('/scheduled/stop', update.isScheduledPollAuthTokenValid, update.stop);
+router.post('/scheduled/start',
+  update.isScheduledPollAuthTokenValid,
+  userApi.attachToObject,
+  update.activate(),
+  twitterController.prepareData,
+  twitterController.tweet()
+);
+router.post('/scheduled/stop',
+  update.isScheduledPollAuthTokenValid,
+  userApi.attachToObject,
+  update.stop
+);
 router.get('/scheduled/report/:period', pollReport.isAuthTokenValid, pollReport.getReport);
 router.get('/qr-code/:eventCode', getQRCode);
 router.get('/:pollId/voters', getVoters);
