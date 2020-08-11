@@ -75,6 +75,20 @@ export function login(req, res, next) {
   })(req, res, next);
 }
 
+export function checkEmail(req, res, next) {
+  try {
+    const user = User.findOne({
+      where: {
+        email: req.body.email
+      }
+    });
+    
+    res.json();
+  } catch (e) {
+    next(e);
+  }
+}
+
 export function logout(req, res) {
   req.logout();
   res.json({ status: 'success' });

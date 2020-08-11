@@ -14,6 +14,7 @@ const basePath = process.env.API_ROOT;
 const router = express.Router();
 const supportedProviders = ['google', 'facebook'];
 
+router.post('/checkEmail', controller.checkEmail);
 router.post('/', controller.login);
 router.delete('/', controller.logout);
 router.get('/facebook', passport.authenticate('facebook', {
