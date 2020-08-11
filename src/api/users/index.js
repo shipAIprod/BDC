@@ -423,7 +423,7 @@ export const getUserTransactions = async (req, res, next) => {
       });
     }
 
-    const charges = await stripePaymentProviderLib.getChargesList({ customerId });
+    const charges = await stripePaymentProviderLib.getChargesList(customerId);
     charges.data.forEach((charge) => {
       charge.card = (charge.payment_method_details || {}).card;
     });

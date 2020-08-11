@@ -286,15 +286,13 @@ $(document).ready(function(e) {
   }
 
   function getFeatures() {
-    oldFeatures = Object.assign({}, features);
+    oldFeatures = JSON.parse(JSON.stringify(features));
     $.ajax({
-      url: apiPath + 'api/v1/open/user/' + userId + '/features',
+      url: userFeatureApi,
       type: 'GET',
       contentType: 'application/json',
       success: function(data) {
-        data.forEach(function(item) {
-          features[item.name] = item.enabled === 'true';
-        });
+        features = data;
         refreshLayout();
       },
       complete: function() {
@@ -375,6 +373,7 @@ $(document).ready(function(e) {
       var userName = $nameInput.val();
       if (userName !== '') {
         $('.dropdown-user-name, .dropdown-user-name-input').text(userName);
+        $('.logged-user .avatar').text(userName[0]);
         $questionForm.addClass('form-ask-withname');
       }
       $questionInput.val('');
@@ -413,6 +412,7 @@ $(document).ready(function(e) {
 
     if (userName.length > 0) {
       $('.dropdown-user-name, .dropdown-user-name-input').text(userName);
+      $('.logged-user .avatar').text(userName[0]);
       $questionForm.addClass('form-ask-withname');
       closeQuestionInput();
     }

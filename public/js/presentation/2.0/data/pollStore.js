@@ -52,7 +52,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
         diff: {},
         raw: {},
         messageCache: {},
-      },
+      }
     },
   };
 
@@ -597,11 +597,14 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     var filter;
 
     for (var i = 0; i < feedback.length; ++i) {
-      if (['unread', 'archived'].indexOf(feedback[i].oldState) !== -1) {
+      if (['unread'].indexOf(feedback[i].oldState) !== -1) {
         feedback[i].oldState = 'all';
       }
-      if (['unread', 'archived'].indexOf(feedback[i].newState) !== -1) {
+      if (['unread'].indexOf(feedback[i].newState) !== -1) {
         feedback[i].newState = 'all';
+      }
+      if (['archived'].indexOf(feedback[i].newState) !== -1) {
+        feedback[i].newState = 'removed';
       }
 
       oldModel = model.feedback[feedback[i].oldState];

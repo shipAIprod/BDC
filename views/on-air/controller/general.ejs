@@ -97,6 +97,7 @@ function putPollContent() {
     }
   }
   !hasImages && $('main').addClass('swcontent-noimages');
+  $('body').attr('option-count', numOptions);
 
   if (Poll.getSMSNumber()) {
     $('.instructions-phone .content-cta-phone').text(Poll.getSMSNumber());

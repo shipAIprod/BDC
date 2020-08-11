@@ -1,7 +1,7 @@
 import request from 'request-promise-native';
 import * as Sentry from '@sentry/node';
 import { parseNumber, getCountryCallingCode } from 'libphonenumber-js';
-import { body as checkBody } from 'express-validator';
+import { body as checkBody, validationResult } from 'express-validator';
 
 import User from '../../models/user';
 import UserSettings from '../../models/user_settings';
