@@ -283,7 +283,7 @@ const loadAudienceTemplate = (req, res) => {
   });
 };
 
-async function loadPlayTemplate(req, res) {
+function loadPlayTemplate(req, res) {
   const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/`;
 
   Object.assign(req.viewModel, {
