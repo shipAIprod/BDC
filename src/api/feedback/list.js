@@ -179,12 +179,20 @@ export function getLastReceived(req, res, next) {
   }
 }
 
+const setAuthor = (data) =>
+  data.map((item) => ({
+    ...item,
+    authorName: item.isAnonymous ? 'Anonymous' : item.authorName,
+    author: item.isAnonymous && item.accountIdType === 'phoneNumber' ? 'Anonymous' : item.author
+  }));
+
 export function getList(req, res) {
   let state = req.path.substring(req.path.lastIndexOf('/') + 1);
   if (['unread', 'archived', 'starred', 'profane'].indexOf(state) === -1) {
     state = false;
   }
 
+  // @todo: Migrate to SLS
   getFeedback.list({
     userId: req.user.id,
     properties: {
@@ -199,7 +207,7 @@ export function getList(req, res) {
       console.error('error when getting list of feedback', err);
       return res.status(500).json('error when getting list of feedback');
     }
-    res.json(data);
+    res.json(setAuthor(data));
   });
 }
 
@@ -225,6 +233,7 @@ export const getListByPollId = (req, res) => {
     selector.selected = req.query.state;
   }
 
+  // @todo: Migrate to SLS
   getFeedback.list({
     pollId: req.pollId,
     properties: selector,
@@ -256,6 +265,7 @@ export const getCSV = (req, res) => {
         question: 'Question'
       }];
     }
+    // @todo: Migrate to SLS
     getFeedback.list({
       pollId: +pollId,
       limit: -1,

@@ -123,7 +123,6 @@ var Authentication = function($, storage, urlParam) {
       data: JSON.stringify({
         email: email,
       }),
-      dataType: 'json',
       contentType: 'application/json; charset=utf-8',
       success: function(response) {
         cb(null, response);

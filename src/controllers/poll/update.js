@@ -5,6 +5,7 @@ import PollSetting from '../../models/poll_settings';
 import PollOption from '../../models/poll_option';
 import createPoll from '../../controllers/poll/create';
 import updatePoll from '../../controllers/poll/DDB/updatePoll';
+import BallotError from '../../lib/errors/BallotError';
 import connection from '../../modules/DDBConnection';
 const { Op } = sequelize;
 
@@ -71,6 +72,8 @@ const updatePollSettings = (data, clb) => {
     WEBCorrectOptionPoints: WEB.correctOptionPoints,
     WEBResultPageText: WEB.resultPageText,
     WEBOnPollClosing: WEB.onPollClosing,
+    stayTunedTemplate: WEB.stayTunedTemplate,
+    stayTunedBackground: WEB.stayTunedBackground,
     WEBCallToActionText: WEB.callToActionText,
     WEBCallToActionSelectedBackground: WEB.callToActionSelectedBackground,
     scheduled: data.scheduled,
@@ -118,9 +121,9 @@ const updateOptions = (data, clb) => {
           return;
         }
         const newOptionText = data.options[key].text;
-        const newOptionImage = data.options[key].optionImage;
+        const newOptionImage = data.options[key].optionImage || null;
         const hashtag = data.options[key].TWHashtag;
-        newOptionText && PollOption.update({
+        PollOption.update({
           optionText: newOptionText,
           optionImage: newOptionImage,
           TWHashtag: hashtag,
@@ -314,30 +317,40 @@ const updateTextReplyRDS = async ({pollId, textReply}) => {
   });
 };
 
-const setProfanityProperty = (pollId, enabled) =>
-  connection.update({
-    TableName: 'poll',
-    Key: {
-      pollId: +pollId,
-    },
-    UpdateExpression: 'set profanityFilterEnabled = :enabled',
-    ExpressionAttributeValues: {
-      ':enabled': enabled,
-    },
-    ReturnValues: 'ALL_NEW',
-  }).promise();
+const setPollDDBProperty = async (pollId, property, enabled) => {
+  try {
+    const propertyName = property === 'anonymousVoting' ? 'anonymityEnabled' : property;
+    await connection.update({
+      TableName: 'poll',
+      Key: {
+        pollId: +pollId,
+      },
+      UpdateExpression: `SET ${propertyName} = :enabled`,
+      ExpressionAttributeValues: {
+        ':enabled': enabled,
+      },
+      ReturnValues: 'ALL_NEW',
+    }).promise();
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'SET_POLL_DDB_PROPERTY', statusCode: 500 });
+  }
+};
 
 const setProperty = async ({ propertyName, value, pollId }) => {
-  const params = {};
-  params[propertyName] = value;
-  if (propertyName === 'profanityFilterEnabled') {
-    await setProfanityProperty(pollId, value);
-  }
-  return PollSetting.update(params, {
-    where: {
-      pollId
+  try {
+    const params = {};
+    params[propertyName] = value;
+    if (['profanityFilterEnabled', 'anonymousVoting'].indexOf(propertyName) !== -1) {
+      await setPollDDBProperty(pollId, propertyName, value);
     }
-  });
+    await PollSetting.update(params, {
+      where: {
+        pollId
+      }
+    });
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'SET_POLL_PROPERTY', statusCode: 500 });
+  }
 };
 
 export default {

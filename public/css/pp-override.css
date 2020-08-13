@@ -57,3 +57,14 @@ body {
 .poll__link h2 {
   white-space: normal;
 }
+
+@media only screen and (max-width: 750px) {
+  .pluginui__promo .video-promo {
+    width: 100%;
+  }
+
+  .pluginui_login .login {
+    width: 245px;
+    padding: 0 0 0 20px;
+  }
+}

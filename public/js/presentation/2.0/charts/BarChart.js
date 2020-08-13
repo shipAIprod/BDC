@@ -173,6 +173,7 @@ var BarChart = (function(hCharts) {
       },
       yAxis: {
         min: 0,
+        max: 100,
         gridLineWidth: 1,
         gridLineColor: 'rgba(0,0,0,.3)',
         gridLineDashStyle: 'Dot',

@@ -1,4 +1,5 @@
-import * as userController from '../../api/users/users.controller';
+import * as userController from '../../api/users';
+import * as userLib from '../../lib/users';
 import getPoll from '../poll/getPoll';
 import OnAirSchedule from '../../models/on_air_schedule';
 import Template from '../../models/template';
@@ -8,6 +9,7 @@ import UserTemplateProperties from '../../models/user_template_properties';
 import moment from 'moment';
 import sequelize from 'sequelize';
 import database from '../../lib/database';
+import * as userTemplateLib from '../../lib/userTemplates';
 import BallotError from '../../lib/errors/BallotError';
 const { Op } = sequelize;
 const possibleUserTemplatePropertyKeys = [
@@ -18,7 +20,7 @@ const possibleUserTemplatePropertyKeys = [
 ];
 
 export function checkTemplateOwnership({userId, templateId}, cb) {
-  userController.isUserTemplate(userId, templateId, (err, title) => {
+  userTemplateLib.isUserTemplate(userId, templateId, (err, title) => {
     if (err) {
       return cb(true);
     }
@@ -55,7 +57,7 @@ export function getActiveOATemplate(userId, cb) {
 }
 
 export function setPollData(req, cb) {
-  userController.userInfoDeprecated(req.user.id, (err, {accountName}) => {
+  userLib.userInfoDeprecated(req.user.id, (err, {accountName}) => {
     if (err || !accountName) {
       return cb(true);
     }
@@ -199,7 +201,7 @@ export const updateUserTemplateProperty = async ({ userTemplateId, key, value })
   } catch(e) {
     throw new BallotError({ message: e, id: 'UPDATE_USER_TEMPLATE_PROPERTY', statusCode: 500 });
   }
-}
+};
 
 export function getTemplates(userId, cb) {
   UserTemplate.findAll({

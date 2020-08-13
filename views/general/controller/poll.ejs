@@ -269,10 +269,9 @@ var Poll = (function() {
     });
   }
 
-  // @todo change to getActivePollByAccountName
-  function getActivePollByUserId(userId, cb) {
+  function getActivePollByAccountName(accountName, cb) {
     $.ajax({
-      url: getActivePoll + userId,
+      url: getActivePoll + accountName,
       type: 'GET',
       success: function(response) {
         cb(null, response);
@@ -605,6 +604,13 @@ var Poll = (function() {
     return hasSettings() && pollInfo.poll_setting.WEBResultsEnabled;
   }
 
+  function getStayTunedTemplate() {
+    if (((pollInfo || {}).poll_setting || {}).stayTunedTemplate === 'custom') {
+      return pollInfo.poll_setting.stayTunedTemplate + '?background=' + pollInfo.poll_setting.stayTunedBackground;
+    }
+    return ((pollInfo || {}).poll_setting || {}).stayTunedTemplate || 'rainbow';
+  }
+
   function getTotalVotes() {
     return totalVotes;
   }
@@ -643,9 +649,11 @@ var Poll = (function() {
     getNextLinkButtonText: getNextLinkButtonText,
     getAccountLogo: getAccountLogoURI,
     registerForUpdates: registerForEvents,
+    getStayTunedTemplate: getStayTunedTemplate,
     getTotalVotes: getTotalVotes,
     getPollInfo: getPollInfo,
     getActivePollByUserId: getActivePollByUserId,
-    getPollSettings: getPollSettings
+    getPollSettings: getPollSettings,
+    getActivePollByAccountName: getActivePollByAccountName
   };
 })();

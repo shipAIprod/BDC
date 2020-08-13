@@ -2,7 +2,7 @@ import moment from 'moment';
 import { Op } from 'sequelize';
 import randomString from 'crypto-random-string';
 
-import * as User from '../users/users.controller';
+import * as User from '../users';
 import ForgotPasswordModel from '../../models/password_reset';
 import { forgotPassword as sendEmail } from '../email/email.controller';
 
