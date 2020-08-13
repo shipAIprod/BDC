@@ -173,6 +173,35 @@ var BrowserStorage = (function() {
     instanceMode = newMode;
   }
 
+  const listeners = {
+    pollSettings: []
+  };
+  const listenerData = {};
+
+  function publish(event, data) {
+    if (!listeners[event]) return;
+    data = data || '';
+    for (var i = 0; i < listeners[event].length; ++i) {
+      listeners[event][i](data);
+      listenerData[event] = data;
+    }
+  }
+
+  function subscribe(event, cb) {
+    var eventNameFound = false;
+    for (var eventName in listeners) {
+      if (event === eventName) {
+        eventNameFound = true;
+        break;
+      }
+    }
+    if (!eventNameFound || typeof cb !== 'function') return;
+    listeners[event].push(cb);
+    if (listenerData[event]) {
+      cb(listenerData[event]);
+    }
+  }
+
   init();
 
   return {
@@ -183,6 +212,8 @@ var BrowserStorage = (function() {
     clear: clear,
     setInstanceMode: setInstanceMode,
     newInstanceStore: setInstanceStore,
+    publish: publish,
+    subscribe: subscribe
   };
 
 })();

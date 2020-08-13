@@ -45,6 +45,10 @@ var Poll = (function() {
 
   // Init
   getPollSettings(function(err, data) {
+    BrowserStorage.publish('pollSettings', data);
+  });
+
+  BrowserStorage.subscribe('pollSettings', function(data) {
     if(data) {
       initPollId = data.initPollId;
       pollInfo = data.pollInfo;
@@ -641,6 +645,7 @@ var Poll = (function() {
     registerForUpdates: registerForEvents,
     getTotalVotes: getTotalVotes,
     getPollInfo: getPollInfo,
-    getActivePollByUserId: getActivePollByUserId
+    getActivePollByUserId: getActivePollByUserId,
+    getPollSettings: getPollSettings
   };
 })();

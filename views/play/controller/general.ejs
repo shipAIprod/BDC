@@ -19,6 +19,8 @@ var initAnim = false,
     totalVotes = 0,
     currentVotes = {},
     activePollRequestCount = 0,
+    pollInfo,
+    initPollId,
     submitVotes = debounce(function(votes, cb) {
       var numVotes = votes.length;
       var cb = cb || function() {};
@@ -35,16 +37,22 @@ var initAnim = false,
     }, 500, true);
 
 $(document).ready(function() {
-  View.init();
-  hasAuthStep && awaitAuth();
-  gamification && gamification.init(hasAuthStep);
-  View.checkStoryLinkSupport($('.templates .story-link').length);
-  preloader();
+  BrowserStorage.subscribe('pollSettings', function(data) {
+    if(data) {
+      initPollId = data.initPollId;
+      pollInfo = data.pollInfo;
+    }
+    View.init();
+    hasAuthStep && awaitAuth();
+    gamification && gamification.init(hasAuthStep);
+    View.checkStoryLinkSupport($('.templates .story-link').length);
+    preloader();
 
-  if (!Poll.hasActiveLink()) return;
-  refreshView();
-  setupReactivity();
-  Poll.isDynamicLink() && detectMissedActivePollEvent();
+    if (!Poll.hasActiveLink()) return;
+    refreshView();
+    setupReactivity();
+    Poll.isDynamicLink() && detectMissedActivePollEvent();
+  });
 });
 
 //-- Show Form and Results --//
@@ -737,7 +745,7 @@ function showHideCaptcha() {
 
 
 function refreshView(results) {
-  console.log('refreshView');
+  console.log('refreshView', Poll.isActive(), Poll.onClosing());
   if (!Poll.isActive()) {
     if (Poll.onClosing() !== 'results') {
       View.setInactive();
