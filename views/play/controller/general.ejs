@@ -745,7 +745,7 @@ function showHideCaptcha() {
 
 
 function refreshView(results) {
-  console.log('refreshView', Poll.isActive(), Poll.onClosing());
+  console.log('refreshView');
   if (!Poll.isActive()) {
     if (Poll.onClosing() !== 'results') {
       View.setInactive();

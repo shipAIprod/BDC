@@ -283,46 +283,6 @@ const loadAudienceTemplate = (req, res) => {
   });
 };
 
-// const addKeywordsToOptions = async (poll) => {
-//   const keywordsInfo = await getKeywordsInfo(poll.id);
-//   keywordsInfo.length && poll.poll_questions[0].poll_options.map(option => {
-//     keywordsInfo.map(item => {
-//       if (option.optionText === item.optionText) {
-//         option.dataValues.keyword = item.keyword;
-//       }
-//     });
-//   });
-// };
-
-// async function getPollViewModel(poll, templateDescriptor) {
-//   if (!poll.poll_setting) {
-//     return;
-//   }
-//   if(poll.poll_setting.WEBVotingEnabled &&
-//     ['nextPoll', 'static'].indexOf(templateDescriptor.viewType) !== -1) {
-//     // Hack
-//     poll.isActive = true;
-//   }
-//   if (!poll.poll_setting.WEBShowCorrectOption) {
-//     poll.poll_setting.WEBCorrectOptionId = null;
-//     poll.poll_setting.WEBCorrectAnswerText = null;
-//   }
-
-//   if (poll.poll_setting.keywordsEnabled) {
-//     await addKeywordsToOptions(poll);
-//   }
-//   if (templateDescriptor.viewType === 'dynamic' &&
-//     poll.poll_setting.WEBOnPollClosing === 'hide' &&
-//     !poll.isActive) {
-//     templateDescriptor.templateName = 'awaitNewActivePoll';
-//   } else {
-//     templateDescriptor.templateName = poll.poll_setting.WEBTemplateName || 'general';
-//   }
-//   templateDescriptor.initPollId = poll && poll.id;
-//   templateDescriptor.pollLink = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${poll.id}`;
-//   templateDescriptor.pollInfo = JSON.stringify(poll);
-// }
-
 async function loadPlayTemplate(req, res) {
   const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/`;
 
@@ -343,24 +303,11 @@ async function loadPlayTemplate(req, res) {
       if (req.playState !== 'static') {
         req.viewModel.activePollCheckLink = `${pollLinkBase}${req.accountName}/activePollId`;
       }
-      // getPoll.getPollByPollId(req.pollId, async (err, poll) => {
-      //   !err && poll && await getPollViewModel(poll, req.viewModel);
       res.render(req.viewModel.templateName, req.viewModel);
-      // });
       break;
     case 'dynamic':
       req.viewModel.activePollLink += `${req.accountName}/active`;
-      // getPoll.getActivePollByAccount(req.accountName, async (err, poll) => {
-      //   !err && poll && await getPollViewModel(poll, req.viewModel);
-        // if (poll && poll.userId) {
-          // const audienceQaEnabled = await isAudienceQaEnabled(poll.userId);
-          // Object.assign(req.viewModel, {
-          //   audienceQaEnabled,
-          //   audienceQaLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}/audienceQA`,
-          // });
-        // }
       res.render(req.viewModel.templateName, req.viewModel);
-      // });
       break;
     default:
   }

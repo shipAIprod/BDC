@@ -18,7 +18,7 @@ var Poll = (function() {
       isNewPoll = false,
       lastTemplateName = 'general',
       lastActivePollId = null,
-      dynamicLink = 'cdynamicLink %>',
+      dynamicLink = '<%- dynamicLink %>',
       activeLinkParams = '<%- activeLinkParams %>',
       pollEventsManager = typeof EventManager === 'undefined' ? null : new EventManager('poll'),
       totalVotes = 0,
