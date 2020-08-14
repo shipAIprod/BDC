@@ -1,8 +1,10 @@
 $(document).ready(function(e) {
   var lastReceived = 0;
+  var myLastReceivedTimeStamp = 0;
   var maxCharacterCount = 350;
   var $recentAnswers = $('.recent-answers');
   var $popularAnswers = $('.popular-answers');
+  var $myAnswers = $('.answers-my');
   var $questionForm = $('.form-ask');
   var $questionInput = $('.form-question');
   var $nameInput = $('.form-name');
@@ -17,15 +19,34 @@ $(document).ready(function(e) {
   var scrollableContainer;
   var authorEmail = '';
   var stopPolling = false;
+  var expandedReplies = {
+    my: [],
+    recent: [],
+    popular: []
+  };
+  var loadedReplies = {};
 
-  function addItem(data, tab, append) {
+  function addReply(data, isExpanded) {
+    if (!data.hasReply) return '';
+    var replies = data.children;
+    var message = ((replies || [])[0] || {}).message || loadedReplies[data.feedbackId] || '';
+    var $item = $('.templates .reply').clone();
+    $item.find('.admin-answer-body p').text(message);
+    if (isExpanded) {
+      $item.find('.admin-answer-head').addClass('active');
+      $item.find('.admin-answer-body').show();
+    }
+    return $item.html();
+  }
+
+  function addItem(data, tab, append, isExpanded) {
     append = append || false;
     var authorName = data.authorName;
     var letter = authorName ? authorName[0] : '';
     var $item = $('.templates .answer').clone();
     $item.find('.avatar').text(letter);
     $item.find('.user-name').text(authorName);
-    $item.find('.answer-copy').text(data.message);
+    $item.find('.answer-copy').html(data.message + addReply(data, isExpanded));
     $item.find('.answer-actions .btn-upvote .mb-0').text(data.voteCount);
     $item.addClass('author' +data.author);
     $item.data('author', data.author);
@@ -43,11 +64,11 @@ $(document).ready(function(e) {
     }
   }
 
-  function initializeList(data, $tab) {
+  function initializeList(data, $tab, tabName) {
     if (!data.length) return;
     $tab = $tab || $recentAnswers;
     data.forEach(function(item) {
-      addItem(item, $tab, true);
+      addItem(item, $tab, true, expandedReplies[tabName].indexOf(item.feedbackId) !== -1);
     });
   }
 
@@ -99,6 +120,24 @@ $(document).ready(function(e) {
     });
   }
 
+  function getMyQuestions(cb) {
+    $.ajax({
+      type: 'GET',
+      url: links.voterFeedbackList + UserToken.getTokenByAccountName(accountName),
+      data: {
+        receivedTimeStamp: myLastReceivedTimeStamp,
+        limit: limit
+      },
+      success: function(data) {
+        cb(data);
+      },
+      error: function(err) {
+        cb();
+      }
+    });
+
+  }
+
   function getVotedFeedbackList() {
     $.ajax({
       type: 'GET',
@@ -147,6 +186,35 @@ $(document).ready(function(e) {
     });
   }
 
+  function myQuestionCount(cb) {
+    $.ajax({
+      url: voterQaCountApi + UserToken.getTokenByAccountName(accountName) + '/qa/count',
+      type: 'GET',
+      contentType: 'application/json',
+      success: function(data) {
+        console.log('data', data.Count)
+        cb((data || {}).Count || 0);
+      },
+      error: function(data) {
+        cb(0)
+      }
+    });
+  }
+
+  function loadReply(feedbackId, cb) {
+    $.ajax({
+      url: links.voterFeedbackURL + feedbackId + '/reply',
+      type: 'GET',
+      contentType: 'application/json',
+      success: function(data) {
+        if (!((data || [])[0] || {}).message) return;
+        loadedReplies[feedbackId] = data[0].message;
+        cb(data[0].message);
+      }
+    });
+
+  }
+
   function setQuestionCount($rootElement, type) {
     var hasVote = type !== 'all';
     getCount(hasVote, function(count) {
@@ -190,7 +258,7 @@ $(document).ready(function(e) {
         getVotedFeedbackList();
         $recentAnswers.removeClass('answers-blank');
         $recentAnswers.find('.answer').remove();
-        initializeList(data, $recentAnswers);
+        initializeList(data, $recentAnswers, 'recent');
         scrollY && scrollableContainer && scrollableContainer.scrollTop(scrollY);
       } else {
         $recentAnswers.find('.answer').remove();
@@ -214,13 +282,45 @@ $(document).ready(function(e) {
       if (data.length) {
         $popularAnswers.removeClass('answers-blank');
         $popularAnswers.find('.answer').remove();
-        initializeList(data, $popularAnswers);
+        initializeList(data, $popularAnswers, 'popular');
         scrollY && scrollableContainer && scrollableContainer.scrollTop(scrollY);
       } else {
         $popularAnswers.find('.answer').remove();
         !$('#pop .answer').length && $popularAnswers.addClass('answers-blank');
       }
       setQuestionCount($('#pop'), 'popularity');
+    });
+  }
+
+  function getMyFeedbackList(recursive) {
+    if (stopPolling) return;
+    getMyQuestions(function(data) {
+      if (recursive) {
+        setTimeout(function() {
+          getMyFeedbackList(recursive);
+        }, 5000);
+      }
+      if (!data) return;
+      loadedCount.myTab = data.length;
+      loading = false;
+      if (data.length) {
+        $myAnswers.removeClass('answers-blank');
+        $myAnswers.find('.answer').remove();
+        if (!expandedReplies.my.length) {
+          data.forEach((d) => {
+            expandedReplies.my.push(d.feedbackId);
+          });
+        }
+        initializeList(data, $myAnswers, 'my');
+        scrollY && scrollableContainer && scrollableContainer.scrollTop(scrollY);
+      } else {
+        $myAnswers.find('.answer').remove();
+        !$('#myq .answer').length && $myAnswers.addClass('answers-blank');
+      }
+
+      myQuestionCount(function(count) {
+        $('#myq').find('.answers-no').text(count + ' questions');
+      });
     });
   }
 
@@ -269,6 +369,7 @@ $(document).ready(function(e) {
     stopPolling = false;
     getPopularFeedbackList(true);
     getLatestFeedbackList(true);
+    getMyFeedbackList(true);
   }
 
   function refreshLayout() {
@@ -323,7 +424,16 @@ $(document).ready(function(e) {
   
   function getActiveTab() {
     const $activeTab = $('#answerTab a.active');
-    return $activeTab.attr('id') === 'pop-tab' ? 'popular' : 'all';
+    let activeTab = 'all';
+    switch ($activeTab.attr('id')) {
+      case 'pop-tab':
+        activeTab = 'popular';
+        break;
+      case 'myq-tab':
+        activeTab = 'myTab';
+        break;
+    }
+    return activeTab;
   }
 
   function setupInfiniteScroll() {
@@ -338,6 +448,17 @@ $(document).ready(function(e) {
         loading = true;
         limit += pageLimit;
         activeTab === 'all' ? getLatestFeedbackList(false) : getPopularFeedbackList(false);
+
+        switch(activeTab) {
+          case 'all':
+            getLatestFeedbackList(false);
+            break;
+          case 'myTab':
+            getMyFeedbackList(false);
+            break;
+          default:
+            getLatestFeedbackList(false);
+        }
       }
     };
     $(window).scroll(scrollHandler);
@@ -432,6 +553,35 @@ $(document).ready(function(e) {
     var userName = $('.dropdown-user-name').text();
     $questionForm.removeClass('form-ask-withname');
     $nameInput.val(userName).focus();
+  });
+
+  function addToExpanded(tab, feedbackId, reply) {
+    expandedReplies[tab.data('tabName')].push(feedbackId);
+  }
+
+  function removeFromExpanded(tab, feedbackId) {
+    var index = expandedReplies[tab.data('tabName')].indexOf(feedbackId);
+    index !== -1 && expandedReplies[tab.data('tabName')].splice(index, 1);
+  }
+
+  $('.answers').on('click', '.admin-answer-head', function(e) {
+    e.preventDefault();
+    var parent = $(this).parents('.answer');
+    var tab =  $(this).parents('.answers');
+    if ($(this).hasClass('active')) {
+      removeFromExpanded(tab, parent.data('feedbackId'));
+    } else {
+      if (loadedReplies[parent.data('feedbackId')]) {
+        addToExpanded(tab, parent.data('feedbackId'), parent.find('.admin-answer-body').text());
+      } else {
+        loadReply(parent.data('feedbackId'), function(message) {
+          parent.find('.admin-answer-body').text(message);
+          addToExpanded(tab, parent.data('feedbackId'));
+        });
+      }
+    }
+    parent.find('.admin-answer-body').slideToggle(250);
+    $(this).toggleClass('active');
   });
 
   $('.answers').on('click', '.answer-actions .btn-upvote', function (e) {
