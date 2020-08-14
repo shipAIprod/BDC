@@ -2,19 +2,16 @@ import passport from 'passport';
 import {Strategy} from 'passport-local';
 import { Strategy as FacebookStrategy } from 'passport-facebook';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
+
 import Group from '../models/group';
 import EndpointSetting from '../models/endpoint_setting';
 import Plan from '../models/plan';
 import PlanTier from '../models/plan_tier';
 import UserSettings from '../models/user_settings';
 import FeaturesController from '../controllers/user/feature';
-
 import User from '../api/users/user.model';
-import {
-  AuthenticationError,
-  IncorrectUsernameError,
-  IncorrectPasswordError,
-} from '../lib/errors/auth';
+import { AuthenticationError, IncorrectUsernameError, IncorrectPasswordError } from '../lib/errors/auth';
+import * as userLib from '../lib/users';
 
 /**
  * Define authentication strategy
@@ -35,8 +32,11 @@ function authenticate(email, password) {
     return user.verifyPassword(password)
     .then(async (valid) => {
       if (!valid) throw new IncorrectPasswordError();
-      const features = await FeaturesController.getUserFeatures(user.id);
-      user.dataValues.features = features;
+      user.dataValues.features = await FeaturesController.getUserFeatures(user.id);
+      user.dataValues = {
+        ...user.dataValues,
+        ...userLib.toJSON(user.dataValues)
+      };
       return user;
     });
   });
@@ -47,7 +47,7 @@ passport.use(new Strategy({
   passwordField: 'password',
 }, (email, password, done) => {
   authenticate(email, password)
-    .then(user => done(null, user))
+    .then((user) => done(null, user))
     .catch((err) => {
       if (err instanceof AuthenticationError) {
         done(null, false, err);

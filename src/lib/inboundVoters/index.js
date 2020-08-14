@@ -1,5 +1,5 @@
 import connection from '../../modules/DDBConnection';
-import BallotError from '../errors/BallotError';
+import BallotError from '../../lib/errors/BallotError';
 
 const batchWriteLimit = 25;
 

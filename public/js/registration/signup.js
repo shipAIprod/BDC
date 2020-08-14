@@ -106,15 +106,11 @@ function initSignUpPage(officeReady) {
 
   $('#Akqtp').on('keyup', function(e) {
     var target = e.target;
-    validatePasswordField(target);
-  });
-
-  $('.form-password')
-  .on('focus', function() {
-    $('.password-guide').addClass('visible');
-  })
-  .on('blur', function() {
-    $('.password-guide').removeClass('visible');
+    if(validatePasswordField(target)) {
+      $('.password-guide').removeClass('visible');
+    } else {
+      $('.password-guide').addClass('visible');
+    }
   });
 }
 

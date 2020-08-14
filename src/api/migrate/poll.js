@@ -11,7 +11,7 @@ const addUserId = (req, res, next) => {
   }
 };
 
-const outputSuccess = (req, res) => res.json({ name: req.body.name });
+const outputSuccess = (req, res) => res.json({ name: req.data.name });
 
 const getPollsByQuestion = async (req, res) => {
   try {

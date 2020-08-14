@@ -7,6 +7,7 @@ import Subscription from '../../controllers/payment/subscription';
 import { getCountryCallingCode } from 'libphonenumber-js';
 import userSettings from '../../controllers/user/settings';
 import registrationController from '../registration/controller';
+import * as userTemplateLib from '../../lib/userTemplates';
 
 export const errorResponse = (res, {status, text}) => {
   status = status || 400;
@@ -28,14 +29,6 @@ export const getMigrationPage = (req, res) =>
     basePath: process.env.API_ROOT,
     redirectPath: process.env.SERVER_ORIGIN
   });
-
-export const isAdmin = (req, res, next) => {
-  const isAdmin = controller.checkGroupsForAdmin(req.user.groups);
-  if (!isAdmin) {
-    return res.status(404).end();
-  }
-  next();
-};
 
 export const getUserByEmail = (req, res) => {
   if (!req.query.email) {
@@ -86,35 +79,27 @@ const updateUserLogo = (req, res, next) => {
   });
 };
 
-const removeTemplates = (req, res, next) => {
-  const { userId, newTemplates } = req.body;
-  if(!(newTemplates instanceof Array)) {
-    console.log("Skipping deleting templates");
-    return next();
-  }
-  controller.removeTemplates(userId, (error) => {
-    if (error) {
-      return errorResponse(res, error);
+const updateTemplates = async (req, res, next) => {
+  try {
+    const { userId, newTemplates } = req.body;
+    if (!(newTemplates instanceof Array)) {
+      return next();
     }
+    const userTemplateIds = await userTemplateLib.getUserTemplateIds(userId);
+    const removedTemplateIds = userTemplateIds.filter((id) => {
+      const index = newTemplates.indexOf(id);
+      if (index !== -1) {
+        newTemplates.splice(index, 1);
+        return false;
+      }
+      return true;
+    });
+    await controller.removeTemplates(userId, removedTemplateIds);
+    await controller.addTemplates(newTemplates, userId);
     next();
-  });
-};
-
-const addTemplates = (req, res, next) => {
-  const { userId, newTemplates } = req.body;
-  if(!(newTemplates instanceof Array)) {
-    console.log("Skipping new templates");
-    return next();
+  } catch (e) {
+    next(e);
   }
-  if (newTemplates.length === 0) {
-    return errorResponse(res, { status: 400, text: "No templates were selected" });
-  }
-  controller.addTemplates(newTemplates, userId, (error) => {
-    if (error) {
-      return errorResponse(res, error);
-    }
-    next();
-  });
 };
 
 const deleteStripeCustId = (req, res, next) => {
@@ -399,5 +384,5 @@ export const singleOperation = (req, res) => {
 };
 
 export const updateUserData = () => {
-  return [updateEventCode, updateUserLogo, removeTemplates, addTemplates, deleteStripeCustId, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updateTimeZone, updatePlan, updateCTAString, enableGamification, removeUserCardInfo, enableTextReply];
+  return [updateEventCode, updateUserLogo, updateTemplates, deleteStripeCustId, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updateTimeZone, updatePlan, updateCTAString, enableGamification, removeUserCardInfo, enableTextReply];
 };
