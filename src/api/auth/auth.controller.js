@@ -185,8 +185,7 @@ export const addSocialProfileToBody = async (req, res, next) => {
         provider,
         name,
         socialId: id,
-        email: email || `${(new Date()).getTime()}_blank@swift.com`,
-        password: generateRandomPassword()
+        email: email || `${(new Date()).getTime()}_blank@swift.com`
       };
     }
   }
