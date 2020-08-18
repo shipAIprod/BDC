@@ -26,6 +26,18 @@ export const getOne = async (userId) => {
   }
 };
 
+export const getByEmail = async (email) => {
+  try {
+    return await User.findOne({
+      where: {
+        email
+      }
+    });
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'USER_GET_ONE_BY_EMAIL', status: 500 });
+  }
+};
+
 export const setUserLogo = async (logo, userId) => {
   try {
     return await User.update({
@@ -154,11 +166,14 @@ export const isFreeAccount = (user) => user.plan && planLib.isFree(user.plan.pri
 
 export const isAdmin = (user) => user.groups && user.groups.some(({ name }) => groupLib.isAdmin(name));
 
+export const isPasswordRequired = (user) => (!user.password || user.password.length === 0);
+
 export const toJSON = (user) => {
   const copy = {
     ...user,
     isFreeAccount: isFreeAccount(user),
-    isAdmin: isAdmin(user)
+    isAdmin: isAdmin(user),
+    isPasswordRequired: isPasswordRequired(user)
   };
   delete copy.password;
   delete copy.salt;

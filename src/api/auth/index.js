@@ -8,13 +8,17 @@ import * as userApi from '../users';
 import registrationController from '../registration/controller';
 import resourceLimitController from '../../controllers/responseLimit';
 import model from '../../controllers/model/template';
+import forgotPassword from '../password/forgot';
 
 const basePath = process.env.API_ROOT;
 
 const router = express.Router();
 const supportedProviders = ['google', 'facebook'];
 
-router.post('/checkEmail', controller.checkEmail);
+router.post('/checkEmail',
+  controller.checkEmail,
+  forgotPassword()
+);
 router.post('/', controller.login);
 router.delete('/', controller.logout);
 router.get('/facebook', passport.authenticate('facebook', {
