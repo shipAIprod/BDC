@@ -37,18 +37,20 @@ export const addAccountNames = async () => {
     processerHandle = setInterval(processUpdates, 250);
     users.forEach((user) => {
       const accountName = user.accountName;
-      const params = {
-        TableName: 'user-info',
-        Key: {
-          userId: +user.id
-        },
-        UpdateExpression: "set accountName = :accountName",
-        ExpressionAttributeValues: {
-          ":accountName": accountName
-        },
-        ReturnValues: "ALL_NEW"
-      };
-      userUpdates.push(params);
+      if (accountName) {
+        const params = {
+          TableName: 'user-info',
+          Key: {
+            userId: +user.id
+          },
+          UpdateExpression: "set accountName = :accountName",
+          ExpressionAttributeValues: {
+            ":accountName": accountName
+          },
+          ReturnValues: "ALL_NEW"
+        };
+        userUpdates.push(params);
+      }
     });
     submittedJobs = true;
   } catch (e) {
