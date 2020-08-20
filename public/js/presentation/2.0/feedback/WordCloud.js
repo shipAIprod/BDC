@@ -19,11 +19,11 @@ WordCloudView = (function($, d3, WordCloud, SettingsS) {
     7: 'rgb(8, 141, 165)',
     8: 'rgb(0, 0, 128)'
   };
-  var themeColorMap = {
-    greentheme: 1,
-    goldtheme: 1,
-    bluetheme: 1,
-    bwtheme: 1
+  var themeColors = {
+    greentheme: 'rgb(0,217,163)',
+    goldtheme: 'rgb(205,142,36)',
+    bluetheme: 'rgb(75,139,238)',
+    bwtheme: 'rgb(0,0,0)'
   };
   var layout = {};
   var feedbackList = {};
@@ -36,7 +36,7 @@ WordCloudView = (function($, d3, WordCloud, SettingsS) {
       if (!theme) {
         return fontSizeColors[Math.ceil(d.size / fontSizeGroup - minFontSize / fontSizeGroup)];
       } else {
-        return fontSizeColors[themeColorMap[theme]];
+        return themeColors[theme];
       }
     },
     minSize: minFontSize,
