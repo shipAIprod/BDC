@@ -35,16 +35,18 @@ var initAnim = false,
     }, 500, true);
 
 $(document).ready(function() {
-  View.init();
-  hasAuthStep && awaitAuth();
-  gamification && gamification.init(hasAuthStep);
-  View.checkStoryLinkSupport($('.templates .story-link').length);
-  preloader();
+  BrowserStorage.subscribe('pollSettings', function(data) {
+    View.init();
+    hasAuthStep && awaitAuth();
+    gamification && gamification.init(hasAuthStep);
+    View.checkStoryLinkSupport($('.templates .story-link').length);
+    preloader();
 
-  if (!Poll.hasActiveLink()) return;
-  refreshView();
-  setupReactivity();
-  Poll.isDynamicLink() && detectMissedActivePollEvent();
+    if (!Poll.hasActiveLink()) return;
+    refreshView();
+    setupReactivity();
+    Poll.isDynamicLink() && detectMissedActivePollEvent();
+  });
 });
 
 //-- Show Form and Results --//
