@@ -314,7 +314,6 @@ function loadPlayTemplate(req, res) {
       req.viewModel.activePollLink += `${req.accountName}/active`;
       res.render(req.viewModel.templateName, req.viewModel);
       break;
-    default:
   }
 }
 
