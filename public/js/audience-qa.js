@@ -27,7 +27,6 @@ $(document).ready(function(e) {
   var loadedReplies = {};
 
   function addReply(data, isExpanded) {
-    if (!data.hasReply) return '';
     var replies = data.children;
     var message = ((replies || [])[0] || {}).message || loadedReplies[data.feedbackId] || '';
     var $item = $('.templates .reply').clone();
@@ -46,7 +45,11 @@ $(document).ready(function(e) {
     var $item = $('.templates .answer').clone();
     $item.find('.avatar').text(letter);
     $item.find('.user-name').text(authorName);
-    $item.find('.answer-copy').html(data.message + addReply(data, isExpanded));
+    if (data.hasReply) {
+      $item.find('.answer-copy').html(data.message + addReply(data, isExpanded));
+    } else {
+      $item.find('.answer-copy').text(data.message);
+    }
     $item.find('.answer-actions .btn-upvote .mb-0').text(data.voteCount);
     $item.addClass('author' +data.author);
     $item.data('author', data.author);
@@ -192,7 +195,6 @@ $(document).ready(function(e) {
       type: 'GET',
       contentType: 'application/json',
       success: function(data) {
-        console.log('data', data.Count)
         cb((data || {}).Count || 0);
       },
       error: function(data) {
@@ -301,13 +303,13 @@ $(document).ready(function(e) {
         }, 5000);
       }
       if (!data) return;
-      loadedCount.myTab = data.length;
+      loadedCount.my = data.length;
       loading = false;
       if (data.length) {
         $myAnswers.removeClass('answers-blank');
         $myAnswers.find('.answer').remove();
         if (!expandedReplies.my.length) {
-          data.forEach((d) => {
+          data.forEach(function(d) {
             expandedReplies.my.push(d.feedbackId);
           });
         }
@@ -428,16 +430,7 @@ $(document).ready(function(e) {
   
   function getActiveTab() {
     const $activeTab = $('#answerTab a.active');
-    let activeTab = 'all';
-    switch ($activeTab.attr('id')) {
-      case 'pop-tab':
-        activeTab = 'popular';
-        break;
-      case 'myq-tab':
-        activeTab = 'myTab';
-        break;
-    }
-    return activeTab;
+    return $activeTab.data('tabName');
   }
 
   function setupInfiniteScroll() {
@@ -457,7 +450,7 @@ $(document).ready(function(e) {
           case 'all':
             getLatestFeedbackList(false);
             break;
-          case 'myTab':
+          case 'my':
             getMyFeedbackList(false);
             break;
           default:
@@ -559,7 +552,7 @@ $(document).ready(function(e) {
     $nameInput.val(userName).focus();
   });
 
-  function addToExpanded(tab, feedbackId, reply) {
+  function addToExpanded(tab, feedbackId) {
     expandedReplies[tab.data('tabName')].push(feedbackId);
   }
 
