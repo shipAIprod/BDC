@@ -13,3 +13,4 @@ dev.db
 .vscode
 .elasticbeanstalk
 dump.rdb
+/public/nextgen
