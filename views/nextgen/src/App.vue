@@ -1,22 +1,34 @@
 <template>
   <div id="app">
-    <img alt="Vue logo" src="./assets/logo.png">
-    <HelloWorld msg="Welcome to Your Vue.js App"/>
+    <Timer />
+    <HeaderImage />
+    <Question />
+    <PoweredBy />
   </div>
 </template>
 
 <script>
-import HelloWorld from './components/HelloWorld.vue'
+import Timer from './components/Timer'
+import HeaderImage from './components/HeaderImage'
+import Question from './components/Question'
+import PoweredBy from './components/PoweredBy'
 
 export default {
   name: 'App',
   components: {
-    HelloWorld
+    Timer,
+    HeaderImage,
+    Question,
+    PoweredBy
   }
 }
 </script>
 
 <style>
+body {
+  background: #3A7FCF;
+}
+
 #app {
   font-family: Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
