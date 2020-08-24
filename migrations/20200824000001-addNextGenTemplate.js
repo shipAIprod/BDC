@@ -5,10 +5,10 @@ module.exports = {
     return Promise.all([
       queryInterface.bulkInsert('templates', [
         {
-          templateId: 81,
+          templateId: 82,
           title: 'nextGen',
           name: 'Next Gen',
-          assetId: 105,
+          assetId: 106,
           hidden: true,
           type: 'play',
         }
@@ -21,10 +21,10 @@ module.exports = {
         }
       ]),
       queryInterface.sequelize.query(`
-        UPDATE templates AS A JOIN assets as B ON A.name = B.label SET assetId = B.id WHERE A.templateId > 80
+        UPDATE templates AS A JOIN assets as B ON A.name = B.label SET assetId = B.id WHERE A.templateId > 81
       `),
       queryInterface.sequelize.query(`
-        INSERT INTO user_templates (userId, templateId) Select 1, templateId from templates where templateId > 80
+        INSERT INTO user_templates (userId, templateId) Select 1, templateId from templates where templateId > 81
       `)
     ]);
   },
