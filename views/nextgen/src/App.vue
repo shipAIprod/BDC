@@ -8,10 +8,10 @@
 </template>
 
 <script>
-import Timer from './components/Timer'
-import HeaderImage from './components/HeaderImage'
-import Question from './components/Question'
-import PoweredBy from './components/PoweredBy'
+import Timer from './components/Timer';
+import HeaderImage from './components/HeaderImage';
+import Question from './components/Question';
+import PoweredBy from './components/PoweredBy';
 
 export default {
   name: 'App',
@@ -146,39 +146,6 @@ h1, h2, h3, h4, h5, h6 {
   @media only screen and (min-width: 650px) { 
     max-width: var(--content-block-width);
     margin: 0 auto;
-  }
-}
-
-// Starting element animations
-.start {
-  .swcounter {
-    transform: translateY(0) scale(1);
-    transition-delay: 1s;
-    opacity: 1;
-  }
-  .swpoll-question {
-    h2 {
-      transform: translateY(0) scale(1);
-      transition-delay: .4s;
-      opacity: 1;
-    }
-  }
-  .swpoll-qimage {
-    transform: scale(1);
-    transition-delay: .2s;
-    opacity: 1;
-  }
-  .swpoll-footer {
-    opacity: 1;
-    transition-delay: 1.4s;
-  }
-
-  &.ismultiselect {
-    .swpoll-multivote {
-      opacity: 1;
-      transform: translateY(0);
-      transition-delay: 1.3s;
-    }
   }
 }
 </style>

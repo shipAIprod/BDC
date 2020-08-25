@@ -30,12 +30,6 @@ h2 {
   transition: all 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   opacity: 0;
   transform: scale(.8);
-  // span {
-  //     display: inline;
-  //     position: relative;
-  //     top: -4px;
-  //     transition: .25s ease-out;
-  // }
 }
 
 .start {
