@@ -126,7 +126,7 @@ $(document).ready(function(e) {
   function getMyQuestions(cb) {
     $.ajax({
       type: 'GET',
-      url: links.voterFeedbackList + UserToken.getTokenByAccountName(accountName),
+      url: links.voterFeedbackList + UserToken.getTokenByAccountName(accountName) + '/qa',
       data: {
         receivedTimeStamp: myLastReceivedTimeStamp,
         limit: limit
