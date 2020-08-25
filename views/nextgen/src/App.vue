@@ -114,12 +114,17 @@ export default {
   }
 }
 
+html {
+  height: 100%;
+}
+
 body {
     font-family: var(--font-body);
     background-color: var(--background-color);
     color: var(--text-color);
     overflow: hidden;
     margin: 0;
+    height: 100%; 
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -135,23 +140,44 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   flex-direction: column;
   height: 100%;
-  
-  @media only screen and (max-width: 650px) { 
+  align-items: center;
+  justify-content: center;
+
+  @media only screen and (min-width: 650px) { 
     max-width: var(--content-block-width);
     margin: 0 auto;
   }
+}
 
-  @media only screen and (max-width: 768px) {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    max-height: 100vh;
+// Starting element animations
+.start {
+  .swcounter {
+    transform: translateY(0) scale(1);
+    transition-delay: 1s;
+    opacity: 1;
+  }
+  .swpoll-question {
+    h2 {
+      transform: translateY(0) scale(1);
+      transition-delay: .4s;
+      opacity: 1;
+    }
+  }
+  .swpoll-qimage {
+    transform: scale(1);
+    transition-delay: .2s;
+    opacity: 1;
+  }
+  .swpoll-footer {
+    opacity: 1;
+    transition-delay: 1.4s;
+  }
 
-    .swpoll-body {
-      width: 100%;
-      flex: 0 1 auto;
-      overflow-y: auto;
+  &.ismultiselect {
+    .swpoll-multivote {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 1.3s;
     }
   }
 }

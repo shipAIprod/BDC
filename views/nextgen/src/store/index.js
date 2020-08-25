@@ -5,7 +5,7 @@ Vue.use(Vuex)
 
 export default new Vuex.Store({
   state: {
-    headerImage: 'https://placehold.it/320x180/ ',
+    headerImage: 'https://placehold.it/320x90/ ',
     question: 'Aliquam maximus, purus vel scelerisque hendrerit, turpis lacus bibendum lorem, non elementum lacus risus eget ligula?'
   },
   mutations: {
