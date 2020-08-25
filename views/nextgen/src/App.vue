@@ -1,25 +1,36 @@
 <template>
   <section class="swpoll-content start">
-    <Timer />
+    <Background />
+    <Timer v-if="showTimer" />
     <HeaderImage />
     <Question />
+    <Options />
     <PoweredBy />
   </section>
 </template>
 
 <script>
+import Background from './components/Background';
 import Timer from './components/Timer';
 import HeaderImage from './components/HeaderImage';
 import Question from './components/Question';
+import Options from './components/Options';
 import PoweredBy from './components/PoweredBy';
 
 export default {
   name: 'App',
   components: {
+    Background,
     Timer,
     HeaderImage,
     Question,
+    Options,
     PoweredBy
+  },
+  computed: {
+    showTimer () {
+      return this.$store.state.showTimer
+    }
   }
 }
 </script>

@@ -1,6 +1,6 @@
 <template>
   <section class="base-timer">
-    <svg v-if="!showTimesUp" class="base-timer__svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <svg v-if="!showTimesUp && !votingComplete" class="base-timer__svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
       <g class="base-timer__circle">
         <circle class="base-timer__path-elapsed" cx="50" cy="50" r="45"></circle>
         <path
@@ -16,8 +16,23 @@
         ></path>
       </g>
     </svg>
-    <span v-if="!showTimesUp" class="base-timer__label">{{ formattedTimeLeft }}</span>
-    <span v-if="showTimesUp" class="base-timer__times-up">Time's up!</span>
+    <span v-if="!showTimesUp && !votingComplete" class="base-timer__label">{{ formattedTimeLeft }}</span>
+    <span v-if="showTimesUp && !votingComplete" class="base-timer__times-up">Time's up!</span>
+    <div v-if="showThankYou && votingComplete" class="swpoll-thankyou">
+      <div class="swpoll-thankyou-msg">
+        <svg width="22px" height="22px" viewBox="0 0 22 22" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+            <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                <g transform="translate(-257.000000, -284.000000)" stroke="#AEC14D" stroke-width="1.8">
+                    <g id="Group" transform="translate(258.000000, 285.000000)">
+                        <circle id="Oval" cx="10" cy="10" r="10"></circle>
+                        <polyline id="Path" stroke-linecap="round" stroke-linejoin="round" points="6.42521741 9.48717949 9.23076923 12.2927313 13.4292733 8.09422721"></polyline>
+                    </g>
+                </g>
+            </g>
+        </svg>
+        <p>Thank you for your vote</p>
+      </div>
+    </div>
   </section>
 </template>
 
@@ -48,15 +63,14 @@ export default {
     return {
       showTimesUp: false,
       timePassed: 0,
-      timerInterval: null
+      timerInterval: null,
+      animateThankYou: false
     };
   },
-
   computed: {
     circleDasharray() {
       return `${(this.timeFraction * FULL_DASH_ARRAY).toFixed(0)} 283`;
     },
-
     formattedTimeLeft() {
       const timeLeft = this.timeLeft;
       const minutes = Math.floor(timeLeft / 60);
@@ -68,16 +82,13 @@ export default {
 
       return `${minutes}:${seconds}`;
     },
-
     timeLeft() {
       return TIME_LIMIT - this.timePassed;
     },
-
     timeFraction() {
       const rawTimeFraction = this.timeLeft / TIME_LIMIT;
       return rawTimeFraction - (1 / TIME_LIMIT) * (1 - rawTimeFraction);
     },
-
     remainingPathColor() {
       const { alert, warning, info } = COLOR_CODES;
 
@@ -88,27 +99,39 @@ export default {
       } else {
         return info.color;
       }
+    },
+    showThankYou() {
+      return this.$store.state.showThankYou
+    },
+    votingComplete() {
+      return this.$store.state.votingComplete
     }
   },
-
   watch: {
+    showThankYou(newValue) {
+      if(newValue) {
+        setTimeout(() => {
+          this.animateThankYou = true;
+        }, 500);
+      } else {
+        this.animateThankYou = false;
+      }
+    },
     timeLeft(newValue) {
       if (newValue === 0) {
         this.onTimesUp();
       }
     }
   },
-
   mounted() {
     this.startTimer();
   },
-
   methods: {
     onTimesUp() {
       clearInterval(this.timerInterval);
       this.showTimesUp = true;
+      this.$store.dispatch('timeExpired');
     },
-
     startTimer() {
       this.timerInterval = setInterval(() => (this.timePassed += 1), 1000);
     }
@@ -187,6 +210,44 @@ export default {
     transform-origin: 50% 50%;
     animation-fill-mode: forwards;
     white-space: nowrap;
+  }
+}
+
+.swpoll-thankyou-msg {
+  display: flex;
+  align-items: center;
+  transition: .5s ease-out;
+  animation: fadepop cubic-bezier(0.175, 0.885, 0.320, 1.275) .5s;
+  animation-iteration-count: 1;
+  animation-fill-mode: forwards;
+
+  p {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+
+  svg {
+    margin: 0 auto;
+    display: block;
+    transition: all 700ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+    width: 20px;
+    height: auto;
+    margin-right: 10px;
+    transform: scale(.4);
+    opacity: 0;
+
+    circle,
+    polyline {
+      stroke: var(--white);
+    }
+  }
+
+  &.animateThankYou {
+
+    svg {
+      opacity: 1;
+      transform: scale(1);
+    }
   }
 }
 </style>
