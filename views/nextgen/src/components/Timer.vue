@@ -118,11 +118,11 @@ export default {
 
 <style scoped lang="scss">
 .base-timer {
-  display: flex;
+  flex: 0 0 auto;
   position: relative;
   width: 54px;
   height: 54px;
-  margin: 20px auto;
+  margin: 16px auto 0;
 
   &__svg {
     transform: scaleX(-1);

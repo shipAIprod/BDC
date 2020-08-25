@@ -24,7 +24,7 @@ export default {
 }
 </script>
 
-<style>
+<style lang="scss">
 :root {
   --font-body: Circular, Helvetica Neue, Helvetica, Arial, sans-serif;
   --font-head: Circular, Helvetica Neue, Helvetica, Arial, sans-serif;

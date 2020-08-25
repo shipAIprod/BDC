@@ -17,6 +17,9 @@ export default {
 }
 </script>
 
-<style scoped>
-
+<style scoped lang="scss">
+section {
+  flex: 0 0 auto;
+  margin: 16px auto 0;
+}
 </style>
