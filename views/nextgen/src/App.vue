@@ -97,10 +97,10 @@ export default {
 }  
 
 @font-face {
-    font-family: 'Circular';
-    src: url('./assets/fonts/CircularStd-Bold.woff2') format('woff2');
-    font-weight: 700;
-    font-style: normal;
+  font-family: 'Circular';
+  src: url('./assets/fonts/CircularStd-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
 }
 
 @keyframes pop {
@@ -119,20 +119,20 @@ html {
 }
 
 body {
-    font-family: var(--font-body);
-    background-color: var(--background-color);
-    color: var(--text-color);
-    overflow: hidden;
-    margin: 0;
-    height: 100%; 
+  font-family: var(--font-body);
+  background-color: var(--background-color);
+  color: var(--text-color);
+  overflow: hidden;
+  margin: 0;
+  height: 100%; 
 }
 
 h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-head);
+  font-family: var(--font-head);
 }
 
 * {
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
 
 .swpoll-content {
