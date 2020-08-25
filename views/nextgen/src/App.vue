@@ -1,5 +1,5 @@
 <template>
-  <section class="swpoll-content">
+  <section class="swpoll-content start">
     <Timer />
     <HeaderImage />
     <Question />
