@@ -49,6 +49,7 @@ section {
   left: 0;
   width: 200px;
   padding: 16px;
+  border-radius: 0 0 12px 0;
   background: rgba(0,0,0,0.5);
 }
 

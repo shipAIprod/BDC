@@ -112,6 +112,9 @@ export default {
       this.startTimer();
     }
   },
+  beforeDestroy() {
+    this.abortTimer()
+  },
   methods: {
     abortTimer() {
       clearInterval(this.timerInterval);

@@ -3,7 +3,7 @@
     <Admin v-if="showAdmin" />
     <Background />
     <Timer v-if="showTimer" />
-    <HeaderImage />
+    <HeaderImage v-if="headerImage" />
     <Question />
     <Options />
     <PoweredBy />
@@ -33,7 +33,7 @@ export default {
     PoweredBy
   },
   computed: {
-    ...mapState(['showAdmin', 'showTimer'])
+    ...mapState(['showAdmin', 'showTimer', 'headerImage'])
   }
 }
 </script>
@@ -128,6 +128,17 @@ export default {
   }
 }
 
+@keyframes fadepop {
+  0% {
+    opacity:0;
+    transform: scale(.2);
+  }
+  100% {
+    opacity:1.00;
+    transform: scale(1);
+  }
+}
+
 html {
   height: 100%;
 }
@@ -136,7 +147,6 @@ body {
   font-family: var(--font-body);
   background-color: var(--background-color);
   color: var(--text-color);
-  overflow: hidden;
   margin: 0;
   height: 100%; 
 }
@@ -153,7 +163,6 @@ h1, h2, h3, h4, h5, h6 {
   padding: 0 var(--padding-hor);
   display: flex;
   flex-direction: column;
-  height: 100%;
   align-items: center;
   justify-content: center;
 
