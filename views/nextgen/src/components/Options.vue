@@ -1,14 +1,23 @@
 <template>
-  <section v-bind:class="{ 'votingDisabled': !votingEnabled }">
-    <a v-for="option in options" :key="option.id" v-on:click="vote(option, $event)" href="#" class="swpoll-vote item1 showanswer" id="button" :data-id="option.id" :data-perc="option.percent" >
+  <section v-bind:class="{ 'voting-disabled': !votingEnabled }">
+    <a v-for="option in options" 
+      :key="option.id" 
+      v-on:click="vote(option, $event)" 
+      href="#" 
+      class="swpoll-vote item1 showanswer" 
+      id="button" 
+      v-bind:class="{ 'selected': option.selected }"
+      :data-id="option.id" 
+      :data-perc="option.percent"
+    >
       <div class="swbar">
         <div class="swbar-bar"></div>
       </div>
       <p class="swperc"><span class="swvalue">{{option.percent}}</span>%</p>
-      <div class="swimg">
+      <div v-if="hasImages" class="swimg">
         <img :src="option.image" :alt="option.text">
       </div>
-      <div class="swoption">
+      <div class="text">
         <p>{{option.text}}</p>
       </div>
     </a>   
@@ -16,26 +25,21 @@
 </template>
 
 <script>
+import { mapState, mapGetters } from 'vuex';
+
 export default {
   name: 'Options',
   props: {
   },
   computed: {
-    votingEnabled() {
-      return this.$store.state.votingEnabled
-    },
-    votingComplete() {
-      return this.$store.state.votingComplete
-    },
-    options() {
-      return this.$store.state.options
-    }
+    ...mapState(['votingEnabled', 'votingComplete', 'options']),
+    ...mapGetters(['hasImages'])
   },
   methods: {
     vote(option, event) {
       event.preventDefault();
 
-      this.$store.dispatch('vote', option);
+      this.$store.dispatch('vote', option.id);
 
       // const pollItem = $(this);
 
@@ -132,15 +136,68 @@ section {
   p {
     margin: 0;
   }
+
+  .text {
+    padding-right: 50px;
+    flex: 1 1 auto;
+    position: relative;
+    z-index: 1;
+
+    p {
+      font-size: var(--answer-fontsize);
+
+      span {
+        display: inline;
+
+        &.animateLetter {
+          animation: letterPop ease-in-out .35s;
+          animation-iteration-count: 1;
+          animation-fill-mode: forwards;
+          position: relative;
+        }
+      }
+    }
+  }
+
+  .swperc {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0;
+    visibility: hidden;
+    z-index: 1;
+  }
+
+  .swimg {
+    width: var(--answer-img-width);
+    height: var(--answer-img-height);
+    border-radius: var(--answer-img-radius);
+    overflow: hidden;
+    margin: -2px;
+    margin-left: -10px;
+    margin-right: 14px;
+    flex: 0 0 auto;
+    transition: all 650ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+    transform: scale(.6);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
   &:hover,
   &:active {
     color: var(--answer-color);
     box-shadow: inset 0 0 0 var(--answer-borderwidth) transparent, 0 0 0 3px var(--answer-bordercolor);
   }
-  &.active {
+  &.selected {
     transform: scale(1.03);
     background-color: var(--answer-bg-active);
     color: var(--answer-active);
+    box-shadow: none;
     &:focus {
       color: var(--answer-active);
     }
@@ -155,17 +212,9 @@ section {
   &:focus {
     color: var(--answer-color);
   }
-  &.selected {
-    // box-shadow: 0 0 0 var(--answer-borderactivewidth) var(--answer-borderactivecolor);
-    box-shadow: none;
-    .swimg {
-      box-shadow: 0 0 0 2px var(--answer-borderactivecolor);
-    }
-  }
 }
 
-//state: time expired
-.votingDisabled {
+.voting-disabled {
   .swpoll-vote {
     pointer-events: none;
   }

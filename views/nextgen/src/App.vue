@@ -1,5 +1,6 @@
 <template>
   <section class="swpoll-content start">
+    <Admin v-if="showAdmin" />
     <Background />
     <Timer v-if="showTimer" />
     <HeaderImage />
@@ -10,6 +11,9 @@
 </template>
 
 <script>
+import { mapState } from 'vuex';
+
+import Admin from './components/Admin';
 import Background from './components/Background';
 import Timer from './components/Timer';
 import HeaderImage from './components/HeaderImage';
@@ -20,6 +24,7 @@ import PoweredBy from './components/PoweredBy';
 export default {
   name: 'App',
   components: {
+    Admin,
     Background,
     Timer,
     HeaderImage,
@@ -28,9 +33,7 @@ export default {
     PoweredBy
   },
   computed: {
-    showTimer () {
-      return this.$store.state.showTimer
-    }
+    ...mapState(['showAdmin', 'showTimer'])
   }
 }
 </script>

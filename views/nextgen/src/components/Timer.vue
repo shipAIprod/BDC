@@ -18,26 +18,14 @@
     </svg>
     <span v-if="!showTimesUp && !votingComplete" class="base-timer__label">{{ formattedTimeLeft }}</span>
     <span v-if="showTimesUp && !votingComplete" class="base-timer__times-up">Time's up!</span>
-    <div v-if="showThankYou && votingComplete" class="base-timer__thank-you" v-bind:class="{ 'animate-thank-you': animateThankYou }">
-      <div class="swpoll-thankyou-msg">
-        <svg width="22px" height="22px" viewBox="0 0 22 22" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-            <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-                <g transform="translate(-257.000000, -284.000000)" stroke="#AEC14D" stroke-width="1.8">
-                    <g id="Group" transform="translate(258.000000, 285.000000)">
-                        <circle id="Oval" cx="10" cy="10" r="10"></circle>
-                        <polyline id="Path" stroke-linecap="round" stroke-linejoin="round" points="6.42521741 9.48717949 9.23076923 12.2927313 13.4292733 8.09422721"></polyline>
-                    </g>
-                </g>
-            </g>
-        </svg>
-        <p>Thank you for your vote</p>
-      </div>
-    </div>
+    <ThankYou v-if="showThankYou && votingComplete" />
   </section>
 </template>
 
 <script>
 import { mapState } from 'vuex';
+
+import ThankYou from './ThankYou';
 
 const FULL_DASH_ARRAY = 283;
 const WARNING_THRESHOLD = 10;
@@ -61,12 +49,14 @@ const TIME_LIMIT = 20;
 
 export default {
   name: 'Timer',
+  components: {
+    ThankYou
+  },
   data() {
     return {
       showTimesUp: false,
       timePassed: 0,
-      timerInterval: null,
-      animateThankYou: false
+      timerInterval: null
     };
   },
   computed: {
@@ -106,13 +96,8 @@ export default {
   },
   watch: {
     votingComplete(newValue) {
-      if(this.showThankYou && newValue) {
+      if(newValue) {
         this.abortTimer();
-        setTimeout(() => {
-          this.animateThankYou = true;
-        }, 300);
-      } else {
-        this.animateThankYou = false;
       }
     },
     timeLeft(newValue) {
@@ -122,7 +107,10 @@ export default {
     }
   },
   mounted() {
-    this.startTimer();
+    console.log(this.timePassed, this.showTimesUp);
+    if(this.timePassed === 0) {
+      this.startTimer();
+    }
   },
   methods: {
     abortTimer() {

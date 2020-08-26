@@ -1,0 +1,60 @@
+<template>
+  <section>
+    <div>
+      <input type="checkbox" id="showTimer" v-model="showTimer">
+      <label for="showTimer">Timer</label>
+    </div>
+    <div>
+      <input type="checkbox" id="showThankYou" v-model="showThankYou">
+      <label for="showThankYou">Thank You</label>
+    </div>
+  </section>
+</template>
+
+<script>
+import { mapActions } from 'vuex';
+
+export default {
+  name: 'Admin',
+  props: {
+  },
+  computed: {
+    showTimer: {
+      get() {
+        return this.$store.state.showTimer;
+      },
+      set() {
+        this.toggleSetting('showTimer');
+      }
+    },
+    showThankYou: {
+      get() {
+        return this.$store.state.showThankYou;
+      },
+      set() {
+        this.toggleSetting('showThankYou');
+      }
+    }
+  },
+  methods: {
+    ...mapActions(['enableVoting', 'resetVotes', 'toggleSetting'])
+  }
+}
+</script>
+
+<style scoped lang="scss">
+section {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 200px;
+  padding: 16px;
+  background: rgba(0,0,0,0.5);
+}
+
+label {
+  display: inline-block;
+  font-size: 12px;
+  margin: 0 0 0 5px;
+}
+</style>

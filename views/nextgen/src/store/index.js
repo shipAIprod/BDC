@@ -10,54 +10,73 @@ export default new Vuex.Store({
     options: [{
       id: 0,
       percent: 5,
-      image: 'https://placehold.it/40x40/333333',
+      // image: 'https://placehold.it/40x40/333333',
+      image: null,
       text: 'Non autem hoc',
       selected: false,
       correct: false
     }, {
       id: 1,
       percent: 45,
-      image: 'https://placehold.it/40x40/dddddd',
+      // image: 'https://placehold.it/40x40/dddddd',
+      image: '',
       text: 'Quid ergo attinet',
       selected: false,
       correct: true
     }, {
       id: 2,
       percent: 20,
-      image: 'https://placehold.it/40x40/999999',
+      // image: 'https://placehold.it/40x40/999999',
       text: 'Semper enim ex eo',
       selected: false,
       correct: false
     }, {
       id: 3,
       percent: 30,
-      image: 'https://placehold.it/40x40/aaaaaa',
+      // image: 'https://placehold.it/40x40/aaaaaa',
       text: 'Qui illud non dubitant',
       selected: false,
       correct: false
     }],
     showTimer: true,
-    showAnimatedBackground: false,
     showThankYou: true,
+    showAnimatedBackground: false,
     showMultiVote: false,
+    showAdmin: true,
 
     start: false,
     votingEnabled: true,
     votingComplete: false,
   },
+  getters: {
+    hasImages(state) {
+      return state.options.some(({ image }) => image && image.length > 0);
+    }
+  },
   mutations: {
+    toggleSetting(state, key) {
+      state[key] = !state[key];
+    },
     disableVoting(state) {
       state.votingEnabled = false;
     },
     completeVoting(state) {
       state.votingComplete = true;
+    },
+    toggleVote(state, optionId) {
+      const selectedOption = state.options.find(({ id }) => id === optionId);
+      selectedOption.selected = !selectedOption.selected;
     }
   },
   actions: {
+    toggleSetting(context, key) {
+      context.commit('toggleSetting', key);
+    },
     timeExpired(context) {
       context.commit('disableVoting');
     },
-    vote(context) {
+    vote(context, optionId) {
+      context.commit('toggleVote', optionId);
       if(!context.state.showMultiVote) {
         context.commit('disableVoting');
         context.commit('completeVoting');
