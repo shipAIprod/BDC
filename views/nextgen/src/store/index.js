@@ -40,7 +40,7 @@ export default new Vuex.Store({
     }],
     showTimer: true,
     showThankYou: true,
-    showAnimatedBackground: false,
+    showAnimatedBackground: true,
     showMultiVote: false,
     showAdmin: true,
 
