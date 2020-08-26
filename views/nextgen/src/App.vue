@@ -2,7 +2,7 @@
   <section class="swpoll-content start">
     <Admin v-if="showAdmin" />
     <Background />
-    <Timer v-if="showTimer" />
+    <Timer v-if="showTimer || showThankYou" />
     <HeaderImage v-if="headerImage" />
     <Question />
     <Options />
@@ -33,7 +33,7 @@ export default {
     PoweredBy
   },
   computed: {
-    ...mapState(['showAdmin', 'showTimer', 'headerImage'])
+    ...mapState(['showAdmin', 'showTimer', 'headerImage', 'showThankYou'])
   }
 }
 </script>

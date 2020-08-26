@@ -1,6 +1,6 @@
 <template>
   <section class="base-timer">
-    <svg v-if="!showTimesUp && !votingComplete" class="base-timer__svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <svg v-if="showTimer && !showTimesUp && !votingComplete" class="base-timer__svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
       <g class="base-timer__circle">
         <circle class="base-timer__path-elapsed" cx="50" cy="50" r="45"></circle>
         <path
@@ -16,8 +16,8 @@
         ></path>
       </g>
     </svg>
-    <span v-if="!showTimesUp && !votingComplete" class="base-timer__label">{{ formattedTimeLeft }}</span>
-    <span v-if="showTimesUp && !votingComplete" class="base-timer__times-up">Time's up!</span>
+    <span v-if="showTimer && !showTimesUp && !votingComplete" class="base-timer__label">{{ formattedTimeLeft }}</span>
+    <span v-if="showTimer && showTimesUp && !votingComplete" class="base-timer__times-up">Time's up!</span>
     <ThankYou v-if="showThankYou && votingComplete" />
   </section>
 </template>
@@ -60,7 +60,7 @@ export default {
     };
   },
   computed: {
-    ...mapState(['showThankYou', 'votingComplete']),
+    ...mapState(['showThankYou', 'votingComplete', 'showTimer']),
     circleDasharray() {
       return `${(this.timeFraction * FULL_DASH_ARRAY).toFixed(0)} 283`;
     },
@@ -95,6 +95,13 @@ export default {
     }
   },
   watch: {
+    showTimer(newValue) {
+      if(newValue && !this.votingComplete) {
+        this.startTimer();
+      } else {
+        this.abortTimer();
+      }
+    },
     votingComplete(newValue) {
       if(newValue) {
         this.abortTimer();
@@ -106,11 +113,8 @@ export default {
       }
     }
   },
-  mounted() {
-    console.log(this.timePassed, this.showTimesUp);
-    if(this.timePassed === 0) {
-      this.startTimer();
-    }
+  mounted() { 
+    this.startTimer();
   },
   beforeDestroy() {
     this.abortTimer()
