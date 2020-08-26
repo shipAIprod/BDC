@@ -18,7 +18,7 @@
     </svg>
     <span v-if="!showTimesUp && !votingComplete" class="base-timer__label">{{ formattedTimeLeft }}</span>
     <span v-if="showTimesUp && !votingComplete" class="base-timer__times-up">Time's up!</span>
-    <div v-if="showThankYou && votingComplete" class="swpoll-thankyou">
+    <div v-if="showThankYou && votingComplete" class="base-timer__thank-you" v-bind:class="{ 'animate-thank-you': animateThankYou }">
       <div class="swpoll-thankyou-msg">
         <svg width="22px" height="22px" viewBox="0 0 22 22" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
             <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
@@ -37,6 +37,8 @@
 </template>
 
 <script>
+import { mapState } from 'vuex';
+
 const FULL_DASH_ARRAY = 283;
 const WARNING_THRESHOLD = 10;
 const ALERT_THRESHOLD = 5;
@@ -68,6 +70,7 @@ export default {
     };
   },
   computed: {
+    ...mapState(['showThankYou', 'votingComplete']),
     circleDasharray() {
       return `${(this.timeFraction * FULL_DASH_ARRAY).toFixed(0)} 283`;
     },
@@ -99,20 +102,15 @@ export default {
       } else {
         return info.color;
       }
-    },
-    showThankYou() {
-      return this.$store.state.showThankYou
-    },
-    votingComplete() {
-      return this.$store.state.votingComplete
     }
   },
   watch: {
-    showThankYou(newValue) {
-      if(newValue) {
+    votingComplete(newValue) {
+      if(this.showThankYou && newValue) {
+        this.abortTimer();
         setTimeout(() => {
           this.animateThankYou = true;
-        }, 500);
+        }, 300);
       } else {
         this.animateThankYou = false;
       }
@@ -127,8 +125,11 @@ export default {
     this.startTimer();
   },
   methods: {
-    onTimesUp() {
+    abortTimer() {
       clearInterval(this.timerInterval);
+    },
+    onTimesUp() {
+      this.abortTimer();
       this.showTimesUp = true;
       this.$store.dispatch('timeExpired');
     },
@@ -211,6 +212,24 @@ export default {
     animation-fill-mode: forwards;
     white-space: nowrap;
   }
+
+  &__thank-you {
+    display: inline-block;
+    padding: 4px 16px;
+    border-radius: 25px;
+    background-color: var(--success-color);
+    color: var(--white);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(.2);
+    opacity: 0;
+    animation: pop cubic-bezier(0.175, 0.885, 0.320, 1.275) .5s;
+    animation-iteration-count: 1;
+    transform-origin: 50% 50%;
+    animation-fill-mode: forwards;
+    white-space: nowrap;
+  }
 }
 
 .swpoll-thankyou-msg {
@@ -241,8 +260,11 @@ export default {
       stroke: var(--white);
     }
   }
+}
 
-  &.animateThankYou {
+.animate-thank-you {
+
+  .swpoll-thankyou-msg {
 
     svg {
       opacity: 1;
