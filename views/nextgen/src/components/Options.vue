@@ -1,19 +1,19 @@
 <template>
-  <section v-bind:class="{ 'voting-disabled': !votingEnabled }">
+  <section v-bind:class="{ 'voting-disabled': !votingEnabled, 'show-results': votingComplete && showResults }">
     <a v-for="option in options" 
-      :key="option.id" 
+      :key="option" 
       v-on:click="vote(option, $event)" 
       href="#" 
       class="swpoll-vote item1 showanswer" 
       id="button" 
-      v-bind:class="{ 'selected': option.selected }"
-      :data-id="option.id" 
-      :data-perc="option.percent"
+      v-bind:class="{ 'selected': option.selected, 'correct': option.correct }"
     >
       <div class="swbar">
-        <div class="swbar-bar"></div>
+        <div class="swbar-bar" :style="{ width: option.displayPercent + '%' }"></div>
       </div>
-      <p class="swperc"><span class="swvalue">{{option.percent}}</span>%</p>
+      <p class="swperc">
+        <span class="swvalue">{{option.percent}}</span>%
+      </p>
       <div v-if="hasImages" class="swimg">
         <img :src="option.image" :alt="option.text">
       </div>
@@ -32,8 +32,17 @@ export default {
   props: {
   },
   computed: {
-    ...mapState(['votingEnabled', 'votingComplete', 'options']),
+    ...mapState(['votingEnabled', 'votingComplete', 'options', 'showResults']),
     ...mapGetters(['hasImages'])
+  },
+  watch: {
+    votingComplete(newValue) {
+      if(this.showResults && newValue) {
+        for(let i = 0; i < this.options.length; i++) {
+          this.options[i].displayPercent = this.options[i].percent;
+        }
+      }
+    }
   },
   methods: {
     vote(option, event) {
@@ -159,12 +168,35 @@ section {
     }
   }
 
+  .swbar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--answer-radius);
+    overflow: hidden;
+    transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    .swbar-bar {
+      background: var(--result-bar-bg);
+      border-radius: 3px;
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+      height: 100%;
+    }
+  }
+
   .swperc {
     position: absolute;
     right: 20px;
     top: 50%;
     transform: translateY(-50%);
     opacity: 0;
+    transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
     visibility: hidden;
     z-index: 1;
   }
@@ -178,7 +210,7 @@ section {
     margin-left: -10px;
     margin-right: 14px;
     flex: 0 0 auto;
-    transition: all 650ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+    transition: all 2500ms cubic-bezier(0.22, 1, 0.36, 1);
     transform: scale(.6);
 
     img {
@@ -194,7 +226,7 @@ section {
     box-shadow: inset 0 0 0 var(--answer-borderwidth) transparent, 0 0 0 3px var(--answer-bordercolor);
   }
   &.selected {
-    transform: scale(1.03);
+    // transform: scale(1.03);s
     background-color: var(--answer-bg-active);
     color: var(--answer-active);
     box-shadow: none;
@@ -212,11 +244,73 @@ section {
   &:focus {
     color: var(--answer-color);
   }
+
+  &:nth-child(1) {
+
+    .swperc,
+    .swbar,
+    .swbar-bar {
+      transition-delay: 300ms;
+    }
+  }
+
+  &:nth-child(2) {
+
+    .swperc,
+    .swbar,
+    .swbar-bar {
+      transition-delay: 600ms;
+    }
+  }
+
+  &:nth-child(3) {
+
+    .swperc,
+    .swbar,
+    .swbar-bar {
+      transition-delay: 900ms;
+    }
+  }
+
+  &:nth-child(4) {
+
+    .swperc,
+    .swbar,
+    .swbar-bar {
+      transition-delay: 1200ms;
+    }
+  }
 }
 
 .voting-disabled {
   .swpoll-vote {
     pointer-events: none;
+  }
+}
+
+.show-results {
+
+  .swperc {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .swbar {
+    .swbar-bar {}
+  }
+
+  .correct {
+
+    .swbar-bar {
+      background-color: var(--result-bar-correct-bg);
+    }
+
+    &.selected {
+      
+      .swbar {
+        background-color: var(--result-bar-correct-bg);
+      }
+    }
   }
 }
 </style>

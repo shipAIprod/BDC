@@ -9,6 +9,10 @@
       <label for="showThankYou">Thank You</label>
     </div>
     <div>
+      <input type="checkbox" id="showResults" v-model="showResults">
+      <label for="showResults">Results</label>
+    </div>
+    <div>
       <input type="checkbox" id="showAnimatedBackground" v-model="showAnimatedBackground">
       <label for="showAnimatedBackground">Animated Background</label>
     </div>
@@ -37,6 +41,14 @@ export default {
       },
       set() {
         this.toggleSetting('showThankYou');
+      }
+    },
+    showResults: {
+      get() {
+        return this.$store.state.showResults;
+      },
+      set() {
+        this.toggleSetting('showResults');
       }
     },
     showAnimatedBackground: {

@@ -22,7 +22,7 @@ export default new Vuex.Store({
       image: '',
       text: 'Quid ergo attinet',
       selected: false,
-      correct: true
+      correct: false
     }, {
       id: 2,
       percent: 20,
@@ -41,6 +41,7 @@ export default new Vuex.Store({
     showTimer: true,
     showThankYou: true,
     showAnimatedBackground: true,
+    showResults: true,
     showMultiVote: false,
     showAdmin: true,
 
