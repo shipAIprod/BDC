@@ -1,7 +1,12 @@
 <template>
-  <section v-bind:class="{ 'voting-disabled': !votingEnabled, 'show-results': votingComplete && showResults }">
+  <section v-bind:class="{ 
+    'voting-disabled': !votingEnabled, 
+    'show-results': votingComplete && showResults,
+    'style-round': cornerStyle === 'round',
+    'style-square': cornerStyle === 'square'
+  }">
     <a v-for="option in options" 
-      :key="option" 
+      :key="option.id" 
       v-on:click="vote(option, $event)" 
       href="#" 
       class="swpoll-vote item1 showanswer" 
@@ -14,7 +19,7 @@
       <p class="swperc">
         <span class="swvalue">{{option.percent}}</span>%
       </p>
-      <div class="swpoll-check">
+      <div v-if="showMultiVote" class="swpoll-check">
         <input type="checkbox">
         <svg viewBox="0 0 17 13" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
           <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round">
@@ -30,19 +35,25 @@
       <div class="text">
         <p>{{option.text}}</p>
       </div>
-    </a>   
+    </a>
+    <VoteButton v-if="showMultiVote" />
   </section>
 </template>
 
 <script>
 import { mapState, mapGetters } from 'vuex';
 
+import VoteButton from './VoteButton';
+
 export default {
   name: 'Options',
+  components: {
+    VoteButton
+  },
   props: {
   },
   computed: {
-    ...mapState(['votingEnabled', 'votingComplete', 'options', 'showResults']),
+    ...mapState(['votingEnabled', 'votingComplete', 'options', 'showResults', 'showMultiVote', 'cornerStyle']),
     ...mapGetters(['hasImages'])
   },
   watch: {
@@ -57,56 +68,7 @@ export default {
   methods: {
     vote(option, event) {
       event.preventDefault();
-
       this.$store.dispatch('vote', option.id);
-
-      // const pollItem = $(this);
-
-      //-- If timer is active, stop and remove it
-      // if (options.showTimer) {
-      //   stopTimer();
-      // }
-
-      //-- If Thankyou msg is enabled
-      // if (options.showThankyou) {
-      //   disableVoting();
-      // }
-
-      //-- If multivote enable selecting multiple items
-      // if (options.isMultiselect) {
-      //   let pollCheck = pollItem.find('input[type="checkbox"]');
-      //   pollItem.toggleClass('active');
-      //   pollCheck.prop('checked', !pollCheck.prop('checked'));
-
-      //   $('.btn-multivote').on('click', function(){
-
-      //     //-- If Captcha is enabled, show captcha first
-      //     if (options.showCaptcha) {
-      //       showCaptcha();
-      //       disableVoting();
-      //     }
-      //     else {
-      //       disableVoting();
-      //       handleVote(pollItem);
-      //     }
-          
-      //   });
-      // }
-      // else
-      // {
-      //   //-- Apply temporary active class
-      //   pollItem.addClass('active');
-
-      //   //-- If Captcha is enabled, show captcha first
-      //   if (options.showCaptcha) {
-      //     showCaptcha();
-      //     disableVoting();
-      //   }
-      //   else {
-      //     handleVote(pollItem);
-      //   }
-
-      // }
     }
   }
 }
@@ -244,6 +206,7 @@ section {
     transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
     visibility: hidden;
     z-index: 1;
+    margin: 2px 0 0 0;
   }
 
   .swimg {
@@ -271,13 +234,17 @@ section {
     box-shadow: inset 0 0 0 var(--answer-borderwidth) transparent, 0 0 0 3px var(--answer-bordercolor);
   }
   &.selected {
-    // transform: scale(1.03);s
-    background-color: var(--answer-bg-active);
+    // transform: scale(1.03);
     color: var(--answer-active);
     box-shadow: none;
     &:focus {
       color: var(--answer-active);
     }
+
+    .swbar {
+      background-color: var(--answer-bg-active);
+    }
+
     .swpoll-check {
       background-color: rgba(255,255,255,.95);
       svg {
@@ -289,47 +256,22 @@ section {
   &:focus {
     color: var(--answer-color);
   }
-
-  &:nth-child(1) {
-
-    .swperc,
-    .swbar,
-    .swbar-bar {
-      transition-delay: 300ms;
-    }
-  }
-
-  &:nth-child(2) {
-
-    .swperc,
-    .swbar,
-    .swbar-bar {
-      transition-delay: 600ms;
-    }
-  }
-
-  &:nth-child(3) {
-
-    .swperc,
-    .swbar,
-    .swbar-bar {
-      transition-delay: 900ms;
-    }
-  }
-
-  &:nth-child(4) {
-
-    .swperc,
-    .swbar,
-    .swbar-bar {
-      transition-delay: 1200ms;
-    }
-  }
 }
 
 .voting-disabled {
   .swpoll-vote {
     pointer-events: none;
+  }
+}
+
+.style-square {
+
+  .swpoll-vote {
+    border-radius: 4px;
+
+    .swbar {
+      border-radius: 4px;
+    }
   }
 }
 
@@ -340,8 +282,15 @@ section {
     visibility: visible;
   }
 
-  .swbar {
-    .swbar-bar {}
+  .selected {
+
+    .swbar {
+      background-color: rgba(var(--answer-bg-activeRGB), 0.7);
+
+      .swbar-bar {
+        background-color: var(--answer-bg-active);
+      }
+    }
   }
 
   .correct {
@@ -353,7 +302,50 @@ section {
     &.selected {
       
       .swbar {
-        background-color: var(--result-bar-correct-bg);
+        background-color: rgba(var(--result-bar-correct-bgRGB), 0.7);
+
+        .swbar-bar {
+          background-color: var(--result-bar-correct-bg);
+        }
+      }
+    }
+  }
+
+  .swpoll-vote {
+      
+    &:nth-child(1) {
+
+      .swperc,
+      .swbar,
+      .swbar-bar {
+        transition-delay: 300ms;
+      }
+    }
+
+    &:nth-child(2) {
+
+      .swperc,
+      .swbar,
+      .swbar-bar {
+        transition-delay: 600ms;
+      }
+    }
+
+    &:nth-child(3) {
+
+      .swperc,
+      .swbar,
+      .swbar-bar {
+        transition-delay: 900ms;
+      }
+    }
+
+    &:nth-child(4) {
+
+      .swperc,
+      .swbar,
+      .swbar-bar {
+        transition-delay: 1200ms;
       }
     }
   }

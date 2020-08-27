@@ -18,9 +18,7 @@ export default {
 <style scoped lang="scss">
 .swpoll-footer {
   flex: 0 0 auto;
-  /* opacity: 0; */
-  transition: .7s ease-out;
-  margin: 16px auto 0;
+  margin: 16px auto;
 }
 .swpoll-powered {
   padding: 8px 0;

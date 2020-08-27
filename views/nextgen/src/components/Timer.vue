@@ -114,7 +114,9 @@ export default {
     }
   },
   mounted() { 
-    this.startTimer();
+    if(this.showTimer) {
+      this.startTimer();
+    }
   },
   beforeDestroy() {
     this.abortTimer()

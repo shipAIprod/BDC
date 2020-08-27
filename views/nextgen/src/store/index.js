@@ -22,7 +22,7 @@ export default new Vuex.Store({
       image: '',
       text: 'Quid ergo attinet',
       selected: false,
-      correct: false
+      correct: true
     }, {
       id: 2,
       percent: 20,
@@ -44,12 +44,16 @@ export default new Vuex.Store({
     showResults: true,
     showMultiVote: true,
     showAdmin: true,
+    cornerStyle: 'round',
 
-    start: false,
+    loaded: false,
     votingEnabled: true,
     votingComplete: false,
   },
   getters: {
+    someSelected(state) {
+      return state.options.some(({ selected }) => selected);
+    },
     hasImages(state) {
       return state.options.some(({ image }) => image && image.length > 0);
     }
@@ -67,6 +71,16 @@ export default new Vuex.Store({
     toggleVote(state, optionId) {
       const selectedOption = state.options.find(({ id }) => id === optionId);
       selectedOption.selected = !selectedOption.selected;
+    },
+    setCornerStyle(state, cornerStyle) {
+      if(['round', 'square'].includes(cornerStyle)) {
+        state.cornerStyle = cornerStyle;
+      } else {
+        state.cornerStyle = 'round';
+      }
+    },
+    setLoaded(state) {
+      state.loaded = true;
     }
   },
   actions: {
@@ -82,6 +96,16 @@ export default new Vuex.Store({
         context.commit('disableVoting');
         context.commit('completeVoting');
       }
+    },
+    completeVoting(context) {
+      context.commit('disableVoting');
+      context.commit('completeVoting');
+    },
+    setCornerStyle(context, cornerStyle) {
+      context.commit('setCornerStyle', cornerStyle);
+    },
+    setLoaded(context) {
+      context.commit('setLoaded');
     }
   },
   modules: {

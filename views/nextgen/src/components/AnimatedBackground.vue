@@ -14,7 +14,7 @@ export default {
     const canvas = document.querySelector('#swbganim');
     const context = canvas.getContext('2d');
 
-    context.canvas.width = window.innerWidth;
+    context.canvas.width = window.innerWidth - 20;
     context.canvas.height = window.innerHeight;
 
     let particleArray;
@@ -82,7 +82,7 @@ export default {
     animate();
 
     window.addEventListener('resize', () => {
-      canvas.width = window.innerWidth;
+      canvas.width = window.innerWidth - 20;
       canvas.height = window.innerHeight;
       init();
     })

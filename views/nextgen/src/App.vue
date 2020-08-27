@@ -1,13 +1,25 @@
 <template>
-  <section class="swpoll-content start">
+  <section class="swpoll-content" :class="{ loaded }">
     <Admin v-if="showAdmin" />
+    <transition name="preloader">
+      <Preloader v-if="!loaded" />
+    </transition>
     <Background />
-    <Timer v-if="showTimer || showThankYou" />
-    <HeaderImage v-if="headerImage" />
-    <Question />
-    <Options />
-    <VoteButton />
-    <PoweredBy />
+    <transition name="block-1">
+      <Timer v-if="loaded && showTimer || showThankYou" />
+    </transition>
+    <transition name="block-2">
+      <HeaderImage v-if="loaded && headerImage" />
+    </transition>
+    <transition name="block-3">
+      <Question v-if="loaded" />
+    </transition>
+    <transition name="block-4">
+      <Options v-if="loaded" />
+    </transition>
+    <transition name="block-5">
+      <PoweredBy v-if="loaded" />
+    </transition>
   </section>
 </template>
 
@@ -15,28 +27,28 @@
 import { mapState } from 'vuex';
 
 import Admin from './components/Admin';
+import Preloader from './components/Preloader';
 import Background from './components/Background';
 import Timer from './components/Timer';
 import HeaderImage from './components/HeaderImage';
 import Question from './components/Question';
 import Options from './components/Options';
-import VoteButton from './components/VoteButton';
 import PoweredBy from './components/PoweredBy';
 
 export default {
   name: 'App',
   components: {
     Admin,
+    Preloader,
     Background,
     Timer,
     HeaderImage,
     Question,
     Options,
-    VoteButton,
     PoweredBy
   },
   computed: {
-    ...mapState(['showAdmin', 'showTimer', 'headerImage', 'showThankYou'])
+    ...mapState(['showAdmin', 'showTimer', 'headerImage', 'showThankYou', 'loaded'])
   }
 }
 </script>
@@ -173,5 +185,56 @@ h1, h2, h3, h4, h5, h6 {
     max-width: var(--content-block-width);
     margin: 0 auto;
   }
+}
+
+.preloader-enter-active, .preloader-leave-active {
+  transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: 250ms;
+}
+.preloader-enter, .preloader-leave-to {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.block-1-enter-active, .block-1-leave-active,
+.block-2-enter-active, .block-2-leave-active,
+.block-3-enter-active, .block-3-leave-active,
+.block-4-enter-active, .block-4-leave-active,
+.block-5-enter-active, .block-5-leave-active {
+  transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.block-1-enter-active, .block-1-leave-active {
+  transition-delay: 500ms;
+}
+
+.block-2-enter-active, .block-2-leave-active {
+  transition-delay: 650ms;
+}
+.block-3-enter-active, .block-3-leave-active {
+  transition-delay: 800ms;
+}
+.block-4-enter-active, .block-4-leave-active {
+  transition-delay: 950ms;
+}
+.block-5-enter-active, .block-5-leave-active {
+  transition-delay: 1100ms;
+}
+
+.block-1-enter,
+.block-2-enter,
+.block-3-enter,
+.block-4-enter,
+.block-5-enter {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.block-1-enter-to,
+.block-2-enter-to,
+.block-3-enter-to,
+.block-4-enter-to,
+.block-5-enter-to {
+  opacity: 1;
+  transform: scale(1);
 }
 </style>

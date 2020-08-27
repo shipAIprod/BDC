@@ -28,15 +28,5 @@ h2 {
   font-size: var(--question-fontsize);
   color: var(--question-color);
   transition: all 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
-  opacity: 0;
-  transform: scale(.8);
-}
-
-.start {
-  h2 {
-    transform: translateY(0) scale(1);
-    transition-delay: .4s;
-    opacity: 1;
-  }
 }
 </style>
