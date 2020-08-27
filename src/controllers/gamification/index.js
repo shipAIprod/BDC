@@ -2,6 +2,7 @@ import connection from '../../modules/DDBConnection';
 import endpointSetting from '../../models/endpoint_setting';
 import * as EmailController from '../../api/email/email.controller';
 import * as userLib from '../../lib/users';
+import BallotError from '../../lib/errors/BallotError';
 import json2csv from 'json2csv';
 const json2csvParser = json2csv.Parser;
 
@@ -54,11 +55,19 @@ const leaderboardEnable = (leaderboardEnabled, userId, cb) => {
 };
 
 const getSettings = (userId) =>
-  endpointSetting.findOne({
-    where: {
-      userId
-    }
-  });
+  endpointSetting
+    .findOne({
+      where: {
+        userId
+      }
+    })
+    .catch((err) => {
+      throw new BallotError({
+        message: err.message,
+        id: 'GET_SETTINGS',
+        statusCode: 500
+      });
+    });
 
 const gatherVoterData = (accountName, cb) => {
   const voters = [];
