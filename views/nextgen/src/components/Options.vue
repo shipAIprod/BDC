@@ -14,6 +14,16 @@
       <p class="swperc">
         <span class="swvalue">{{option.percent}}</span>%
       </p>
+      <div class="swpoll-check">
+        <input type="checkbox">
+        <svg viewBox="0 0 17 13" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+          <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round">
+            <g id="Artboard" transform="translate(-118.000000, -138.000000)" stroke="#08E22C" stroke-width="2">
+              <polyline id="Path" points="119.424798 143.943473 125.336893 149.804049 133.424798 139.804049"></polyline>
+            </g>
+          </g>
+        </svg>
+      </div>
       <div v-if="hasImages" class="swimg">
         <img :src="option.image" :alt="option.text">
       </div>
@@ -164,6 +174,41 @@ section {
           animation-fill-mode: forwards;
           position: relative;
         }
+      }
+    }
+  }
+
+  .swpoll-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    width: 24px;
+    height: 24px;
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 4px;
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+
+    input {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+    }
+
+    svg {
+      width: 65%;
+      height: auto;
+      transition: all 500ms cubic-bezier(0.175, 0.885, 0.320, 1.275);
+      opacity: 0;
+      transform: scale(.2);
+
+      g {
+        stroke: var(--button-bg);
       }
     }
   }

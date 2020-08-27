@@ -6,6 +6,7 @@
     <HeaderImage v-if="headerImage" />
     <Question />
     <Options />
+    <VoteButton />
     <PoweredBy />
   </section>
 </template>
@@ -19,6 +20,7 @@ import Timer from './components/Timer';
 import HeaderImage from './components/HeaderImage';
 import Question from './components/Question';
 import Options from './components/Options';
+import VoteButton from './components/VoteButton';
 import PoweredBy from './components/PoweredBy';
 
 export default {
@@ -30,6 +32,7 @@ export default {
     HeaderImage,
     Question,
     Options,
+    VoteButton,
     PoweredBy
   },
   computed: {

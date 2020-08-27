@@ -38,11 +38,11 @@ export default new Vuex.Store({
       selected: false,
       correct: false
     }],
-    showTimer: true,
+    showTimer: false,
     showThankYou: true,
     showAnimatedBackground: true,
     showResults: true,
-    showMultiVote: false,
+    showMultiVote: true,
     showAdmin: true,
 
     start: false,

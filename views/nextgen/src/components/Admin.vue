@@ -16,12 +16,14 @@
       <input type="checkbox" id="showAnimatedBackground" v-model="showAnimatedBackground">
       <label for="showAnimatedBackground">Animated Background</label>
     </div>
+    <div>
+      <input type="checkbox" id="showMultiVote" v-model="showMultiVote">
+      <label for="showMultiVote">Multi-vote</label>
+    </div>
   </section>
 </template>
 
 <script>
-import { mapActions } from 'vuex';
-
 export default {
   name: 'Admin',
   props: {
@@ -58,10 +60,17 @@ export default {
       set() {
         this.toggleSetting('showAnimatedBackground');
       }
+    },
+    showMultiVote: {
+      get() {
+        return this.$store.state.showMultiVote;
+      },
+      set() {
+        this.toggleSetting('showMultiVote');
+      }
     }
   },
   methods: {
-    ...mapActions(['enableVoting', 'resetVotes', 'toggleSetting'])
   }
 }
 </script>
