@@ -53,19 +53,12 @@ const leaderboardEnable = (leaderboardEnabled, userId, cb) => {
   });
 };
 
-const getSettings = (userId, cb) => {
+const getSettings = (userId) =>
   endpointSetting.findOne({
     where: {
       userId
     }
-  })
-  .then((data) => {
-    cb(null, data);
-  })
-  .catch((err) => {
-    cb(err);
   });
-};
 
 const gatherVoterData = (accountName, cb) => {
   const voters = [];
@@ -196,4 +189,5 @@ export default {
   enable,
   leaderboardEnable,
   getVotersInfo,
+  getSettings
 };
