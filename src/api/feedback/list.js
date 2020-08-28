@@ -315,8 +315,18 @@ export const getCSV = (req, res) => {
 export function insertUserIds(req, res) {
   User.findAll({
     attributes: ['userId', 'phoneNumber']
+  }).then((users) => {
+    let phoneNumberUserIdMap = {};
+    users.forEach((user) => {
+      if (user.phoneNumber) {
+        phoneNumberUserIdMap[user.phoneNumber] = user.dataValues.userId;
+      }
+    });
+    const getParams = {
+      TableName: 'feedback',
       ProjectionExpression: 'feedbackId, accountId, userId',
     };
+    let updateParams = {
       TableName: 'feedback',
       Key: {
         feedbackId: 0
