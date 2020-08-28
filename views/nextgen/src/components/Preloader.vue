@@ -77,6 +77,6 @@ section {
   height: 100%;
   background-color: rgba(255,255,255,.85);
   clip-path: url(#svgPath);
-  transition: .3s linear;
+  transition: 300ms linear;
 }
 </style>

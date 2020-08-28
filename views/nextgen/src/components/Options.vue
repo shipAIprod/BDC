@@ -1,42 +1,45 @@
 <template>
-  <section v-bind:class="{ 
-    'voting-disabled': !votingEnabled, 
+  <section v-bind:class="{
+    'voting-disabled': !votingEnabled,
     'show-results': votingComplete && showResults,
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square'
   }">
-    <a v-for="option in options" 
-      :key="option.id" 
-      v-on:click="vote(option, $event)" 
-      href="#" 
-      class="swpoll-vote item1 showanswer" 
-      id="button" 
-      v-bind:class="{ 'selected': option.selected, 'correct': option.correct }"
-    >
-      <div class="swbar">
-        <div class="swbar-bar" :style="{ width: option.displayPercent + '%' }"></div>
-      </div>
-      <p class="swperc">
-        <span class="swvalue">{{option.percent}}</span>%
-      </p>
-      <div v-if="showMultiVote" class="swpoll-check">
-        <input type="checkbox">
-        <svg viewBox="0 0 17 13" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-          <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round">
-            <g id="Artboard" transform="translate(-118.000000, -138.000000)" stroke="#08E22C" stroke-width="2">
-              <polyline id="Path" points="119.424798 143.943473 125.336893 149.804049 133.424798 139.804049"></polyline>
+    <transition-group appear name="option-list" tag="ul">
+      <li
+        v-on:click="vote(option, $event)" 
+        class="option-list swpoll-vote item1 showanswer" 
+        id="button"
+        v-for="(option) in options" :key="option.id"
+        v-bind:class="{ 'selected': option.selected, 'correct': option.correct }"
+      >
+        <div class="swbar">
+          <div class="swbar-bar" :style="{ width: option.displayPercent + '%' }"></div>
+        </div>
+        <p class="swperc">
+          <span class="swvalue">{{option.percent}}</span>%
+        </p>
+        <div v-if="showMultiVote" class="swpoll-check">
+          <input type="checkbox">
+          <svg viewBox="0 0 17 13" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+            <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round">
+              <g id="Artboard" transform="translate(-118.000000, -138.000000)" stroke="#08E22C" stroke-width="2">
+                <polyline id="Path" points="119.424798 143.943473 125.336893 149.804049 133.424798 139.804049"></polyline>
+              </g>
             </g>
-          </g>
-        </svg>
-      </div>
-      <div v-if="hasImages" class="swimg">
-        <img :src="option.image" :alt="option.text">
-      </div>
-      <div class="text">
-        <p>{{option.text}}</p>
-      </div>
-    </a>
-    <VoteButton v-if="showMultiVote" />
+          </svg>
+        </div>
+        <div v-if="hasImages" class="swimg">
+          <img :src="option.image" :alt="option.text">
+        </div>
+        <div class="text">
+          <p>{{option.text}}</p>
+        </div>
+      </li>
+    </transition-group>
+    <transition :name="'option-'+options.length">
+      <VoteButton v-if="showMultiVote" />
+    </transition>
   </section>
 </template>
 
@@ -80,6 +83,12 @@ section {
   margin: 16px auto 0;
 }
 
+ul {
+  padding: 0;
+  list-style: none;
+  margin: 0;
+}
+
 .swpoll-vote {
   display: flex;
   align-items: center;
@@ -93,27 +102,21 @@ section {
   text-decoration: none !important;
   margin-bottom: var(--answer-bottommargin);
   transition: .3s ease-out;
-  transform-origin: center;
-  transform: scale(.8);
-  transform-style: preserve-3d;
-  opacity: 0;
+  // transform-origin: center;
+  transform: scale(1);
+  // transform-style: preserve-3d;
+  opacity: 1;
   backdrop-filter: blur(4px);
   min-height: var(--answer-min-height);
-  &.showanswer {
-    transform: scale(1);
-    opacity: 1;
+  cursor: pointer;
+  
+  &:hover {
     .swimg {
-      opacity: 1;
-      transform: scale(1);
-      transition-delay: .4s;
-    }
-    &:hover {
-      .swimg {
-        transform: scale(1.1);
-        transition-delay: 0s;
-      }
+      transform: scale(1.1);
+      transition-delay: 0s;
     }
   }
+
   p {
     margin: 0;
   }
@@ -187,7 +190,6 @@ section {
 
     .swbar-bar {
       background: var(--result-bar-bg);
-      border-radius: 3px;
       position: absolute;
       left: 0;
       top: 0;
@@ -219,7 +221,7 @@ section {
     margin-right: 14px;
     flex: 0 0 auto;
     transition: all 2500ms cubic-bezier(0.22, 1, 0.36, 1);
-    transform: scale(.6);
+    transform: scale(1);
 
     img {
       width: 100%;
@@ -348,6 +350,45 @@ section {
         transition-delay: 1200ms;
       }
     }
+  }
+}
+
+.option-list-enter-active {
+  transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.option-list-enter {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.option-list-enter-to {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@for $i from 0 through 4 {
+  .option-list-enter-active:nth-child(#{$i}) {
+    transition-delay: $i * 100ms + 600ms;
+  }
+
+  .option-#{$i}-enter-active,
+  .option-#{$i}-leave-active {
+    transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .option-#{$i} {
+    transition-delay: 10s;
+  }
+
+  .option-#{$i}-enter {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  .option-#{$i}-enter-to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 </style>

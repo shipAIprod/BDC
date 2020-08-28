@@ -38,7 +38,7 @@ export default new Vuex.Store({
       selected: false,
       correct: false
     }],
-    showTimer: false,
+    showTimer: true,
     showThankYou: true,
     showAnimatedBackground: true,
     showResults: true,

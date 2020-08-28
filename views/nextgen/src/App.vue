@@ -14,9 +14,7 @@
     <transition name="block-3">
       <Question v-if="loaded" />
     </transition>
-    <transition name="block-4">
-      <Options v-if="loaded" />
-    </transition>
+    <Options v-if="loaded" />
     <transition name="block-5">
       <PoweredBy v-if="loaded" />
     </transition>
@@ -207,18 +205,17 @@ h1, h2, h3, h4, h5, h6 {
 .block-1-enter-active, .block-1-leave-active {
   transition-delay: 500ms;
 }
-
 .block-2-enter-active, .block-2-leave-active {
-  transition-delay: 650ms;
+  transition-delay: 600ms;
 }
 .block-3-enter-active, .block-3-leave-active {
-  transition-delay: 800ms;
+  transition-delay: 700ms;
 }
 .block-4-enter-active, .block-4-leave-active {
-  transition-delay: 950ms;
+  transition-delay: 800ms;
 }
 .block-5-enter-active, .block-5-leave-active {
-  transition-delay: 1100ms;
+  transition-delay: 1200ms;
 }
 
 .block-1-enter,
