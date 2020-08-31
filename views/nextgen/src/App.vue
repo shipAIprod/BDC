@@ -1,5 +1,5 @@
 <template>
-  <section class="swpoll-content" :class="{ loaded }">
+  <section class="swpoll-content" :class="{ loaded }" :style="{ fontFamily: fontFamilyCSS }">
     <Admin v-if="showAdmin" />
     <transition name="preloader">
       <Preloader v-if="!loaded" />
@@ -22,7 +22,7 @@
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import { mapState, mapGetters, mapActions } from 'vuex';
 
 import Admin from './components/Admin';
 import Preloader from './components/Preloader';
@@ -46,7 +46,17 @@ export default {
     PoweredBy
   },
   computed: {
-    ...mapState(['showAdmin', 'showTimer', 'headerImage', 'showThankYou', 'loaded'])
+    ...mapState(['showAdmin', 'showTimer', 'headerImage', 'showThankYou', 'loaded', 'fontId', 'fontProvider']),
+    ...mapGetters(['fontFamilyCSS'])
+  },
+  mounted() {
+    this.loadFont({
+      id: this.fontId,
+      provider: this.fontProvider
+    });
+  },
+  methods: {
+    ...mapActions(['loadFont'])
   }
 }
 </script>
@@ -157,15 +167,10 @@ html {
 }
 
 body {
-  font-family: var(--font-body);
   background-color: var(--background-color);
   color: var(--text-color);
   margin: 0;
   height: 100%; 
-}
-
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-head);
 }
 
 * {

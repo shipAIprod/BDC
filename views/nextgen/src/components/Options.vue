@@ -1,5 +1,6 @@
 <template>
   <section v-bind:class="{
+    fontLoaded,
     'voting-disabled': !votingEnabled,
     'show-results': votingComplete && showResults,
     'style-round': cornerStyle === 'round',
@@ -56,7 +57,7 @@ export default {
   props: {
   },
   computed: {
-    ...mapState(['votingEnabled', 'votingComplete', 'options', 'showResults', 'showMultiVote', 'cornerStyle']),
+    ...mapState(['votingEnabled', 'votingComplete', 'options', 'showResults', 'showMultiVote', 'cornerStyle', 'fontLoaded']),
     ...mapGetters(['hasImages'])
   },
   watch: {
@@ -80,7 +81,7 @@ export default {
 <style scoped lang="scss">
 section {
   flex: 0 0 auto;
-  margin: 16px auto 0;
+  margin: 24px auto 0;
 }
 
 ul {
@@ -126,6 +127,7 @@ ul {
     flex: 1 1 auto;
     position: relative;
     z-index: 1;
+    opacity: 0;
 
     p {
       font-size: var(--answer-fontsize);
@@ -389,6 +391,13 @@ ul {
   .option-#{$i}-enter-to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+.fontLoaded {
+
+  .text {
+    opacity: 1;
   }
 }
 </style>

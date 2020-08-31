@@ -1,11 +1,12 @@
-import Vue from 'vue'
-import Vuex from 'vuex'
+import Vue from 'vue';
+import Vuex from 'vuex';
+import WebFont from 'webfontloader';
 
 Vue.use(Vuex)
 
 export default new Vuex.Store({
   state: {
-    headerImage: 'https://placehold.it/320x90/',
+    // headerImage: 'https://placehold.it/320x90/',
     question: 'Aliquam maximus, purus vel scelerisque hendrerit, turpis lacus bibendum lorem, non elementum lacus risus eget ligula?',
     options: [{
       id: 0,
@@ -38,19 +39,25 @@ export default new Vuex.Store({
       selected: false,
       correct: false
     }],
-    showTimer: true,
+    showTimer: false,
     showThankYou: true,
-    showAnimatedBackground: true,
+    showAnimatedBackground: false,
     showResults: true,
-    showMultiVote: true,
+    showMultiVote: false,
     showAdmin: true,
     cornerStyle: 'round',
+    fontProvider: 'google',
+    fontId: 'Roboto',
+    fontLoaded: false,
 
     loaded: false,
     votingEnabled: true,
     votingComplete: false,
   },
   getters: {
+    fontFamilyCSS(state) {
+      return `${state.fontId}`;
+    },
     someSelected(state) {
       return state.options.some(({ selected }) => selected);
     },
@@ -73,11 +80,29 @@ export default new Vuex.Store({
       selectedOption.selected = !selectedOption.selected;
     },
     setCornerStyle(state, cornerStyle) {
-      if(['round', 'square'].includes(cornerStyle)) {
-        state.cornerStyle = cornerStyle;
-      } else {
-        state.cornerStyle = 'round';
+      ['round', 'square'].includes(cornerStyle)
+        ? state.cornerStyle = cornerStyle
+        : state.cornerStyle = 'round';
+    },
+    loadFont(state, font) {
+      const data = {
+        fontloading() {
+          state.fontLoaded = false;
+        },
+        fontactive() {
+          state.fontId = font.id;
+          state.fontProvider = font.provider;
+          state.fontLoaded = true;
+        }
+      };
+      switch(font.provider) {
+        case 'google':
+          data[font.provider] = {
+            families: [font.id]
+          };
       }
+
+      WebFont.load(data);
     },
     setLoaded(state) {
       state.loaded = true;
@@ -103,6 +128,9 @@ export default new Vuex.Store({
     },
     setCornerStyle(context, cornerStyle) {
       context.commit('setCornerStyle', cornerStyle);
+    },
+    loadFont(context, font) {
+      context.commit('loadFont', font);
     },
     setLoaded(context) {
       context.commit('setLoaded');
