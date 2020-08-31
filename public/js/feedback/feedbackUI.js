@@ -77,6 +77,12 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
       $(this).toggleClass('active');
       feedbackList.like();
     });
+
+    $('#feedback-text').keypress(function (event) {
+      if (event.keyCode === 13) {
+        submitFeedback();
+      }
+    });
   }
 
   function submitFeedback() {
