@@ -1,5 +1,5 @@
 <template>
-  <section class="base-timer">
+  <section class="base-timer" :class="{ fontLoaded }">
     <svg v-if="showTimer && !showTimesUp && !votingComplete" class="base-timer__svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
       <g class="base-timer__circle">
         <circle class="base-timer__path-elapsed" cx="50" cy="50" r="45"></circle>
@@ -60,7 +60,7 @@ export default {
     };
   },
   computed: {
-    ...mapState(['showThankYou', 'votingComplete', 'showTimer']),
+    ...mapState(['showThankYou', 'votingComplete', 'showTimer', 'fontLoaded']),
     circleDasharray() {
       return `${(this.timeFraction * FULL_DASH_ARRAY).toFixed(0)} 283`;
     },
@@ -190,6 +190,7 @@ export default {
     align-items: center;
     justify-content: center;
     font-size: 14px;
+    opacity: 0;
   }
 
   &__times-up {
@@ -208,6 +209,7 @@ export default {
     transform-origin: 50% 50%;
     animation-fill-mode: forwards;
     white-space: nowrap;
+    opacity: 0;
   }
 
   &__thank-you {
@@ -267,6 +269,14 @@ export default {
       opacity: 1;
       transform: scale(1);
     }
+  }
+}
+
+.fontLoaded {
+  
+  .base-timer__label,
+  .base-timer__times-up {
+    opacity: 1;
   }
 }
 </style>

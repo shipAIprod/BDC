@@ -19,6 +19,7 @@ export default {
 .swpoll-footer {
   flex: 0 0 auto;
   margin: 16px auto;
+  font-family: Arial, Helvetica, sans-serif;
 }
 .swpoll-powered {
   padding: 8px 0;

@@ -1,9 +1,10 @@
 <template>
   <section :class="{ 
     'style-round': cornerStyle === 'round',
-    'style-square': cornerStyle === 'square'
+    'style-square': cornerStyle === 'square',
+    fontLoaded
   }">
-    <button id="btn-multivote" v-on:click="submit($event)" :disabled="votingComplete || !votingEnabled || !someSelected">Vote</button>
+    <button :style="{ fontFamily: fontFamilyCSS }" id="btn-multivote" v-on:click="submit($event)" :disabled="votingComplete || !votingEnabled || !someSelected">Vote</button>
   </section>
 </template>
 
@@ -15,8 +16,8 @@ export default {
   props: {
   },
   computed: {
-    ...mapState(['votingEnabled', 'votingComplete', 'cornerStyle']),
-    ...mapGetters(['someSelected'])
+    ...mapState(['votingEnabled', 'votingComplete', 'cornerStyle', 'fontLoaded']),
+    ...mapGetters(['someSelected', 'fontFamilyCSS'])
   },
   methods: {
     ...mapActions(['completeVoting']),
@@ -43,18 +44,15 @@ button {
   text-align: center;
   border: none;
   border-radius: var(--button-radius);
-  font-family: var(--font-body);
   display: block;
   width: 100%;
   background-color: var(--button-bg);
   color: var(--button-color);
-  -webkit-transition: .25s ease-out;
-  transition: .25s ease-out;
   cursor: pointer;
+  opacity: 0;
 
   &:disabled {
     cursor: not-allowed;
-    opacity: 0.5;
   }
 }
 
@@ -62,6 +60,17 @@ button {
 
   button {
     border-radius: 4px;
+  }
+}
+
+.fontLoaded {
+
+  button {
+    opacity: 1;
+
+    &:disabled {
+      opacity: 0.5;
+    }
   }
 }
 </style>

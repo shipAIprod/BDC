@@ -47,7 +47,7 @@ export default new Vuex.Store({
     showAdmin: true,
     cornerStyle: 'round',
     fontProvider: 'google',
-    fontId: 'Roboto',
+    fontId: 'Noto Sans JP',
     fontLoaded: false,
 
     loaded: false,

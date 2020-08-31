@@ -38,8 +38,8 @@
         </div>
       </li>
     </transition-group>
-    <transition :name="'option-'+options.length">
-      <VoteButton v-if="showMultiVote" />
+    <transition appear :name="'button-' + options.length">
+      <VoteButton v-if="loaded && showMultiVote" />
     </transition>
   </section>
 </template>
@@ -57,7 +57,7 @@ export default {
   props: {
   },
   computed: {
-    ...mapState(['votingEnabled', 'votingComplete', 'options', 'showResults', 'showMultiVote', 'cornerStyle', 'fontLoaded']),
+    ...mapState(['votingEnabled', 'votingComplete', 'options', 'showResults', 'showMultiVote', 'cornerStyle', 'loaded', 'fontLoaded', 'showTimer']),
     ...mapGetters(['hasImages'])
   },
   watch: {
@@ -210,7 +210,6 @@ ul {
     transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
     visibility: hidden;
     z-index: 1;
-    margin: 2px 0 0 0;
   }
 
   .swimg {
@@ -369,28 +368,27 @@ ul {
   transform: scale(1);
 }
 
-@for $i from 0 through 4 {
+@for $i from 0 through 10 {
   .option-list-enter-active:nth-child(#{$i}) {
     transition-delay: $i * 100ms + 600ms;
   }
 
-  .option-#{$i}-enter-active,
-  .option-#{$i}-leave-active {
+  .button-#{$i}-enter-active {
     transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .option-#{$i} {
-    transition-delay: 10s;
-  }
-
-  .option-#{$i}-enter {
+  .button-#{$i}-enter {
     opacity: 0;
     transform: scale(0.8);
   }
 
-  .option-#{$i}-enter-to {
+  .button-#{$i}-enter-to {
     opacity: 1;
     transform: scale(1);
+  }
+
+  .button-#{$i}-enter-active {
+    transition-delay: ($i+1) * 100ms + 600ms;
   }
 }
 

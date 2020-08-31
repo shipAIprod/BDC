@@ -63,7 +63,28 @@ export default {
         id: 'Open Sans'
       }, {
         provider: 'google',
+        id: 'Alata',
+      }, {
+        provider: 'google',
         id: 'Noto Sans JP'
+      }, {
+        provider: 'google',
+        id: 'Montserrat'
+      }, {
+        provider: 'google',
+        id: 'Gayathri'
+      }, {
+        provider: 'google',
+        id: 'Roboto Condensed'
+      }, {
+        provider: 'google',
+        id: 'Lato'
+      }, {
+        provider: 'google',
+        id: 'Oswald'
+      }, {
+        provider: 'google',
+        id: 'Krona One'
       }]
     }
   },
