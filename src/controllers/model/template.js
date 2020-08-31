@@ -33,7 +33,6 @@ const getGeneralTemplateModel = function() {
       submitFeedback: `${process.env.AWS_API_GW_CTRL_API_URL}/api/logWebFeedback`,
       submitAudienceQuestion: `${process.env.AWS_API_GW_CTRL_API_URL}/api/logAudienceQuestion`,
       votedFeedbackList: `${process.env.AWS_API_GW_CTRL_API_URL}/api/feedbacks/voted/`,
-      voterFeedbackList: `${process.env.AWS_API_GW_CTRL_API_URL}/api/feedback/voter/`,
       voterFeedbackURL: `${process.env.AWS_API_GW_CTRL_API_URL}/api/feedback/`,
       voteForFeedback: `${process.env.AWS_API_GW_CTRL_API_URL}/api/feedback/vote`,
       submitVote: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
