@@ -21,7 +21,7 @@ export default {
   mounted() {
     this.canvas = document.querySelector('#swbganim');
     this.context = this.canvas.getContext('2d');
-    
+
     this.context.canvas.width = window.innerWidth - 20;
     this.context.canvas.height = window.innerHeight;
 
@@ -32,7 +32,7 @@ export default {
       this.canvas.width = window.innerWidth - 20;
       this.canvas.height = window.innerHeight;
       this.init();
-    })
+    });
   },
   methods: {
     init() {

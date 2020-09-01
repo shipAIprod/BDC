@@ -18,10 +18,6 @@ export default class Particle {
     this.context.stroke();
   }
 
-  // const particle1 = new Particle(10, 10, 1, 1, 20, 'white')
-
-  // particle1.draw();
-
   update() {
     if(this.x + this.size > this.canvas.width || this.x - this.size < 0) {
       this.directionX = -this.directionX;

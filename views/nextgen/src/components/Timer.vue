@@ -67,11 +67,7 @@ export default {
     formattedTimeLeft() {
       const timeLeft = this.timeLeft;
       const minutes = Math.floor(timeLeft / 60);
-      let seconds = timeLeft % 60;
-
-      if (seconds < 10) {
-        seconds = `0${seconds}`;
-      }
+      const seconds = timeLeft % 60 < 10 ? `0${seconds}` : timeLeft % 60;
 
       return `${minutes}:${seconds}`;
     },
@@ -103,20 +99,14 @@ export default {
       }
     },
     votingComplete(newValue) {
-      if(newValue) {
-        this.abortTimer();
-      }
+      newValue && this.abortTimer();
     },
     timeLeft(newValue) {
-      if (newValue === 0) {
-        this.onTimesUp();
-      }
+      (newValue === 0) && this.onTimesUp();
     }
   },
   mounted() { 
-    if(this.showTimer) {
-      this.startTimer();
-    }
+    this.showTimer && this.startTimer();
   },
   beforeDestroy() {
     this.abortTimer()

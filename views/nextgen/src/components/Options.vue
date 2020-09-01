@@ -103,9 +103,7 @@ ul {
   text-decoration: none !important;
   margin-bottom: var(--answer-bottommargin);
   transition: .3s ease-out;
-  // transform-origin: center;
   transform: scale(1);
-  // transform-style: preserve-3d;
   opacity: 1;
   backdrop-filter: blur(4px);
   min-height: var(--answer-min-height);
@@ -237,7 +235,6 @@ ul {
     box-shadow: inset 0 0 0 var(--answer-borderwidth) transparent, 0 0 0 3px var(--answer-bordercolor);
   }
   &.selected {
-    // transform: scale(1.03);
     color: var(--answer-active);
     box-shadow: none;
     &:focus {
