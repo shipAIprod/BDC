@@ -67,6 +67,9 @@ export default new Vuex.Store({
     templateLinks: window.templateLinks
   },
   getters: {
+    getSelectedOptions(state) {
+      return state.options.find(({ selected }) => selected);
+    },
     fontFamilyCSS(state) {
       return `${state.fontId}`;
     },
@@ -140,7 +143,6 @@ export default new Vuex.Store({
       context.commit('toggleVote', optionId);
       if(!context.state.showMultiVote) {
         context.commit('disableVoting');
-        context.commit('completeVoting');
 
         axios
           .post(context.state.templateLinks.submitVote, {
@@ -152,6 +154,7 @@ export default new Vuex.Store({
           })
           .then(({ data }) => {
             console.log(data);
+            context.commit('completeVoting');
           })
           .catch((e) => {
             console.log(e);
