@@ -4,14 +4,23 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
-    <link rel="icon" href="<%= BASE_URL %>favicon.ico">
-    <title><%= htmlWebpackPlugin.options.title %></title>
+    <title>Swift</title>
   </head>
   <body>
-    <noscript>
-      <strong>We're sorry but <%= htmlWebpackPlugin.options.title %> doesn't work properly without JavaScript enabled. Please enable it to continue.</strong>
-    </noscript>
-    <div id="app"></div><%= NODE_ENV %>
+    <div id="app"></div>
+    <script type="text/javascript">
+      window.staticContentLink = '<%- staticContentLink %>';
+      window.assetsLink = '<%- assetsLink %>';
+      window.accountName = '<%- accountName %>';
+      window.wsOrigin = '<%- wsOrigin %>';
+      window.wsPath = '<%- wsPath %>';
+      window.environment = '<%- environment %>';
+      window.getPollSettingsByIdLink = '<%- getPollSettingsByIdLink %>';
+      window.basePath = '<%- basePath %>';
+      window.captchaEnabled = '<%- captchaEnabled %>';
+      window.audienceQaEnabled = '<%- audienceQaEnabled %>';
+      window.audienceQaLink = '<%- audienceQaLink %>'
+    </script>
     <!-- built files will be auto injected -->
   </body>
 </html>

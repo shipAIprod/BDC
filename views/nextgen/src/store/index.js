@@ -35,9 +35,9 @@ export default new Vuex.Store({
       correct: false
     }],
     showTimer: false,
-    showThankYou: true,
+    showThankYou: false,
     showAnimatedBackground: false,
-    showResults: true,
+    showResults: false,
     showMultiVote: false,
     showAdmin: true,
     cornerStyle: 'round',
@@ -49,17 +49,18 @@ export default new Vuex.Store({
     votingEnabled: true,
     votingComplete: false,
 
-    staticContentLink: '<%- staticContentLink %>',
-    assetsLink: '<%- assetsLink %>',
-    accountName: '<%- accountName %>',
-    wsOrigin: '<%- wsOrigin %>',
-    wsPath: '<%- wsPath %>',
-    environment: '<%- environment %>',
-    getPollSettingsByIdLink: '<%- getPollSettingsByIdLink %>',
-    basePath: '<%- basePath %>',
-    captchaEnabled: '<%- captchaEnabled %>',
-    audienceQaEnabled: '<%- audienceQaEnabled %>',
-    audienceQaLink: '<%- audienceQaLink %>'
+    // FROM EJS
+    staticContentLink: window.staticContentLink,
+    assetsLink: window.assetsLink,
+    accountName: window.accountName,
+    wsOrigin: window.wsOrigin,
+    wsPath: window.wsPath,
+    environment: window.environment,
+    getPollSettingsByIdLink: window.getPollSettingsByIdLink || 'https://votel.excitem.com/api/user/excitem/poll/active/settings?viewType=dynamic',
+    basePath: window.basePath,
+    captchaEnabled: window.captchaEnabled,
+    audienceQaEnabled: window.audienceQaEnabled,
+    audienceQaLink: window.audienceQaLink
   },
   getters: {
     fontFamilyCSS(state) {
@@ -70,11 +71,11 @@ export default new Vuex.Store({
     },
     hasImages(state) {
       return state.options.some(({ image }) => image && image.length > 0);
-    }
+    },
   },
   mutations: {
-    toggleSetting(state, key) {
-      state[key] = !state[key];
+    toggleSetting(state, key, override) {
+      state[key] = typeof override === 'boolean' ? override : !state[key];
     },
     disableVoting(state) {
       state.votingEnabled = false;
@@ -90,6 +91,12 @@ export default new Vuex.Store({
       ['round', 'square'].includes(cornerStyle)
         ? state.cornerStyle = cornerStyle
         : state.cornerStyle = 'round';
+    },
+    setQuestion(state, question) {
+      state.question = question;
+    },
+    setOptions(state, options) {
+      state.options = options;
     },
     loadFont(state, font) {
       const data = {
@@ -116,8 +123,8 @@ export default new Vuex.Store({
     }
   },
   actions: {
-    toggleSetting(context, key) {
-      context.commit('toggleSetting', key);
+    toggleSetting(context, key, override = null) {
+      context.commit('toggleSetting', key, override);
     },
     timeExpired(context) {
       context.commit('disableVoting');
@@ -138,6 +145,12 @@ export default new Vuex.Store({
     },
     loadFont(context, font) {
       context.commit('loadFont', font);
+    },
+    setQuestion(context, question) {
+      context.commit('setQuestion', question);
+    },
+    setOptions(context, options) {
+      context.commit('setOptions', options);
     },
     setLoaded(context) {
       context.commit('setLoaded');

@@ -17,13 +17,13 @@
     <Options v-if="loaded" />
     <transition name="block-5">
       <PoweredBy v-if="loaded" />
-    </transition>{{getPollSettingsByIdLink}}
+    </transition>
   </section>
 </template>
 
 <script>
 import { mapState, mapGetters, mapActions } from 'vuex';
-// import axios from 'axios';
+import axios from 'axios';
 
 import Admin from './components/Admin';
 import Preloader from './components/Preloader';
@@ -55,10 +55,29 @@ export default {
       id: this.fontId,
       provider: this.fontProvider
     });
-    // axios.get('');
+    axios
+      .get(this.getPollSettingsByIdLink)
+      .then(({ data }) => {
+        const { pollInfo } = data;
+        this.setQuestion(pollInfo.poll_questions[0].question);
+        this.setOptions(pollInfo.poll_questions[0].poll_options.map((option) => {
+          return {
+            id: option.id,
+            text: option.optionText,
+            percent: option.percentage,
+            correct: pollInfo.poll_setting.WEBCorrectOptionId === option.id
+          }
+        }));
+        this.toggleSetting('showResults', pollInfo.poll_setting.WEBResultsEnabled);
+        console.log(pollInfo);
+        this.setLoaded();
+      })
+      .catch((e) => {
+        console.log(e);
+      });
   },
   methods: {
-    ...mapActions(['loadFont'])
+    ...mapActions(['loadFont', 'setLoaded', 'setQuestion', 'setOptions', 'toggleSetting'])
   }
 }
 </script>
