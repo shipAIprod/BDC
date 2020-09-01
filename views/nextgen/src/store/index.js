@@ -48,6 +48,18 @@ export default new Vuex.Store({
     loaded: false,
     votingEnabled: true,
     votingComplete: false,
+
+    staticContentLink: '<%- staticContentLink %>',
+    assetsLink: '<%- assetsLink %>',
+    accountName: '<%- accountName %>',
+    wsOrigin: '<%- wsOrigin %>',
+    wsPath: '<%- wsPath %>',
+    environment: '<%- environment %>',
+    getPollSettingsByIdLink: '<%- getPollSettingsByIdLink %>',
+    basePath: '<%- basePath %>',
+    captchaEnabled: '<%- captchaEnabled %>',
+    audienceQaEnabled: '<%- audienceQaEnabled %>',
+    audienceQaLink: '<%- audienceQaLink %>'
   },
   getters: {
     fontFamilyCSS(state) {

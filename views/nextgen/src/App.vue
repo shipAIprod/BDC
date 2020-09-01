@@ -17,12 +17,13 @@
     <Options v-if="loaded" />
     <transition name="block-5">
       <PoweredBy v-if="loaded" />
-    </transition>
+    </transition>{{getPollSettingsByIdLink}}
   </section>
 </template>
 
 <script>
 import { mapState, mapGetters, mapActions } from 'vuex';
+// import axios from 'axios';
 
 import Admin from './components/Admin';
 import Preloader from './components/Preloader';
@@ -46,7 +47,7 @@ export default {
     PoweredBy
   },
   computed: {
-    ...mapState(['showAdmin', 'showTimer', 'headerImage', 'showThankYou', 'loaded', 'fontId', 'fontProvider']),
+    ...mapState(['showAdmin', 'showTimer', 'headerImage', 'showThankYou', 'loaded', 'fontId', 'fontProvider', 'getPollSettingsByIdLink']),
     ...mapGetters(['fontFamilyCSS'])
   },
   mounted() {
@@ -54,6 +55,7 @@ export default {
       id: this.fontId,
       provider: this.fontProvider
     });
+    // axios.get('');
   },
   methods: {
     ...mapActions(['loadFont'])
