@@ -47,7 +47,7 @@ export default {
     PoweredBy
   },
   computed: {
-    ...mapState(['showAdmin', 'showTimer', 'headerImage', 'showThankYou', 'loaded', 'fontId', 'fontProvider', 'getPollSettingsByIdLink']),
+    ...mapState(['showAdmin', 'showTimer', 'headerImage', 'showThankYou', 'loaded', 'fontId', 'fontProvider', 'getPollSettingsByIdLink', 'templateLinks']),
     ...mapGetters(['fontFamilyCSS'])
   },
   mounted() {
@@ -59,6 +59,7 @@ export default {
       .get(this.getPollSettingsByIdLink)
       .then(({ data }) => {
         const { pollInfo } = data;
+        this.setPollId(pollInfo.id);
         this.setQuestion(pollInfo.poll_questions[0].question);
         this.setOptions(pollInfo.poll_questions[0].poll_options.map((option) => {
           return {
@@ -69,7 +70,6 @@ export default {
           }
         }));
         this.toggleSetting('showResults', pollInfo.poll_setting.WEBResultsEnabled);
-        console.log(pollInfo);
         this.setLoaded();
       })
       .catch((e) => {
@@ -77,7 +77,7 @@ export default {
       });
   },
   methods: {
-    ...mapActions(['loadFont', 'setLoaded', 'setQuestion', 'setOptions', 'toggleSetting'])
+    ...mapActions(['loadFont', 'setLoaded', 'setPollId', 'setQuestion', 'setOptions', 'toggleSetting'])
   }
 }
 </script>

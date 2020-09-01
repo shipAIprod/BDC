@@ -1,11 +1,14 @@
 import Vue from 'vue';
 import Vuex from 'vuex';
 import WebFont from 'webfontloader';
+import axios from 'axios';
+import UserToken from '../classes/UserToken';
 
-Vue.use(Vuex)
+Vue.use(Vuex);
 
 export default new Vuex.Store({
   state: {
+    pollId: 1,
     question: 'Aliquam maximus, purus vel scelerisque hendrerit, turpis lacus bibendum lorem, non elementum lacus risus eget ligula?',
     options: [{
       id: 0,
@@ -60,7 +63,8 @@ export default new Vuex.Store({
     basePath: window.basePath,
     captchaEnabled: window.captchaEnabled,
     audienceQaEnabled: window.audienceQaEnabled,
-    audienceQaLink: window.audienceQaLink
+    audienceQaLink: window.audienceQaLink,
+    templateLinks: window.templateLinks
   },
   getters: {
     fontFamilyCSS(state) {
@@ -91,6 +95,9 @@ export default new Vuex.Store({
       ['round', 'square'].includes(cornerStyle)
         ? state.cornerStyle = cornerStyle
         : state.cornerStyle = 'round';
+    },
+    setPollId(state, pollId) {
+      state.pollId = pollId;
     },
     setQuestion(state, question) {
       state.question = question;
@@ -134,6 +141,21 @@ export default new Vuex.Store({
       if(!context.state.showMultiVote) {
         context.commit('disableVoting');
         context.commit('completeVoting');
+
+        axios
+          .post(context.state.templateLinks.submitVote, {
+            id: optionId,
+            pollId: context.state.pollId,
+            accountName: context.state.accountName,
+            count: 1,
+            userCookie: UserToken.getByPollId(context.state.pollId)
+          })
+          .then(({ data }) => {
+            console.log(data);
+          })
+          .catch((e) => {
+            console.log(e);
+          });
       }
     },
     completeVoting(context) {
@@ -145,6 +167,9 @@ export default new Vuex.Store({
     },
     loadFont(context, font) {
       context.commit('loadFont', font);
+    },
+    setPollId(context, pollId) {
+      context.commit('setPollId', pollId);
     },
     setQuestion(context, question) {
       context.commit('setQuestion', question);
