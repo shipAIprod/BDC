@@ -3,6 +3,7 @@ import model from '../model/template';
 import customTemplates from '../../config/templates/custom';
 import User from '../../models/user';
 import * as userLib from '../../lib/users';
+import { getRequest } from '../../lib/utils';
 
 import FeaturesController from '../user/feature';
 
@@ -286,7 +287,16 @@ const loadAudienceTemplate = (req, res) => {
   });
 };
 
-function loadPlayTemplate(req, res) {
+const getTemplateName = async (model) => {
+  try {
+    const { templateName } = await getRequest(model.getTemplateNameLink);
+    return templateName;
+  } catch (e) {
+    return model.templateName;
+  }
+}
+
+async function loadPlayTemplate(req, res) {
   const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/`;
 
   Object.assign(req.viewModel, {
@@ -297,6 +307,9 @@ function loadPlayTemplate(req, res) {
     getPollSettingsByIdLink: (req.playState === 'dynamic')
       ? `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/poll/active/settings?viewType=${req.playState}`
       : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/settings?viewType=${req.playState}`,
+    getTemplateNameLink: (req.playState === 'dynamic')
+      ? `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/poll/templateName`
+      : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/templateName`,
     audienceQaEnabled: false,
     audienceQaLink: false
   });
@@ -308,10 +321,12 @@ function loadPlayTemplate(req, res) {
       if (req.playState !== 'static') {
         req.viewModel.activePollCheckLink = `${pollLinkBase}${req.accountName}/activePollId`;
       }
+      req.viewModel.templateName = await getTemplateName(req.viewModel);
       res.render(req.viewModel.templateName, req.viewModel);
       break;
     case 'dynamic':
       req.viewModel.activePollLink += `${req.accountName}/active`;
+      req.viewModel.templateName = await getTemplateName(req.viewModel);
       res.render(req.viewModel.templateName, req.viewModel);
       break;
   }

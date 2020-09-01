@@ -333,7 +333,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     active = pollInfo.isActive || false;
     pollType = pollInfo.type || 'poll';
   }
-
+//@todo review this / move to SLS
   // This is called when the user clicks the next/prev links
   function setPollInfo(cb) {
     if (!pollId) return cb(true);
