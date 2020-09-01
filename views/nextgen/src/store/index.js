@@ -148,7 +148,7 @@ export default new Vuex.Store({
             pollId: context.state.pollId,
             accountName: context.state.accountName,
             count: 1,
-            userCookie: UserToken.getByPollId(context.state.pollId)
+            userCookie: new UserToken().getByPollId(context.state.pollId)
           })
           .then(({ data }) => {
             console.log(data);
