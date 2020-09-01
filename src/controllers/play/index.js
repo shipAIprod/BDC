@@ -300,7 +300,7 @@ async function loadPlayTemplate(req, res) {
   const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/`;
 
   Object.assign(req.viewModel, {
-    templateName: 'nextgen',
+    templateName: 'general',
     activePollLink: pollLinkBase,
     voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
     feedbackLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/logWebFeedback`,
