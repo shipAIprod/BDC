@@ -23,7 +23,6 @@ export default {
     ...mapActions(['completeVoting']),
     submit(event) {
       event.preventDefault();
-
       this.completeVoting();
     }
   }
