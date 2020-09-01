@@ -3,89 +3,59 @@
 </template>
 
 <script>
+import Particle from '../classes/Particle';
+
 export default {
   name: 'AnimatedBackground',
+  data() {
+    return {
+      particleNum: 20,
+      canvas: null,
+      context: null,
+      particleArray: []
+    }
+  },
   props: {
   },
   computed: {},
   mounted() {
-    const particleNum = 20;
-
-    const canvas = document.querySelector('#swbganim');
-    const context = canvas.getContext('2d');
-
-    context.canvas.width = window.innerWidth - 20;
-    context.canvas.height = window.innerHeight;
-
-    let particleArray;
-
-    function Particle(x, y, directionX, directionY, size, color){
-      this.x = x;
-      this.y = y;
-      this.directionX = directionX;
-      this.directionY = directionY;
-      this.size = size;
-      this.color = color;
-    }
-
-    Particle.prototype.draw = function(){
-      context.beginPath();
-      context.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
-      context.lineWidth = 4;
-      context.strokeStyle = 'white';
-      context.stroke();
-    }
+    this.canvas = document.querySelector('#swbganim');
+    this.context = this.canvas.getContext('2d');
     
-    const particle1 = new Particle(10, 10, 1, 1, 20, 'white')
+    this.context.canvas.width = window.innerWidth - 20;
+    this.context.canvas.height = window.innerHeight;
 
-    particle1.draw();
+    this.init();
+    this.animate();
 
-    Particle.prototype.update = function(){
-      if(this.x + this.size > canvas.width || this.x - this.size < 0){
-        this.directionX = -this.directionX;
-      }
-      if(this.y + this.size > canvas.height ||this.y - this.size < 0){
-        this.directionY = -this.directionY;
-      }
-      this.x += this.directionX;
-      this.y += this.directionY;
-      
-      this.draw();
-    }
-
-    function init(){
-      particleArray = [];
-      for(let i=0; i < particleNum; i++){
+    window.addEventListener('resize', () => {
+      this.canvas.width = window.innerWidth - 20;
+      this.canvas.height = window.innerHeight;
+      this.init();
+    })
+  },
+  methods: {
+    init() {
+      this.particleArray = [];
+      for(let i=0; i < this.particleNum; i++) {
         let size = Math.random() * 20;
-        let x = Math.random() * (innerWidth - size * 2);
-        let y = Math.random() * (innerHeight - size * 2);
+        let x = Math.random() * (window.innerWidth - size * 2);
+        let y = Math.random() * (window.innerHeight - size * 2);
         let directionX = (Math.random() * .4) - .2;
         let directionY = (Math.random() * .4) - .2;
         let color = 'white';
         
-        particleArray.push(new Particle(x, y, directionX, directionY, size, color));
-        
+        this.particleArray.push(new Particle(x, y, directionX, directionY, size, color, this.canvas, this.context));
       } 
-    }
-
-    // animation loop 
-    function animate(){
-      requestAnimationFrame(animate);
-      context.clearRect(0, 0, innerWidth, innerHeight);
+    },
+    animate() {
+      requestAnimationFrame(this.animate);
+      this.context.clearRect(0, 0, window.innerWidth, window.innerHeight);
       
-      for(let i=0; i < particleArray.length; i++){
-        particleArray[i].update();
+      for(let i=0; i < this.particleArray.length; i++) {
+        this.particleArray[i].update();
       }
     }
-
-    init();
-    animate();
-
-    window.addEventListener('resize', () => {
-      canvas.width = window.innerWidth - 20;
-      canvas.height = window.innerHeight;
-      init();
-    })
   }
 }
 </script>
