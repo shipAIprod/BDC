@@ -126,20 +126,6 @@ export default {
   --white: #fff;
 }
 
-@font-face {
-  font-family: 'Circular';
-  src: url('./assets/fonts/CircularStd-Book.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-}  
-
-@font-face {
-  font-family: 'Circular';
-  src: url('./assets/fonts/CircularStd-Bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-}
-
 @keyframes pop {
   0% {
     opacity:0;
