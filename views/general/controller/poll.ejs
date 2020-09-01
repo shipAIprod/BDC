@@ -44,14 +44,15 @@ var Poll = (function() {
   const manuallyUpdateState = throttle(_manuallyUpdateState, 5000);
 
   // Init
-  getPollSettings(function(err, data) {
+  PollSettings.get(function(err, data) {
     BrowserStorage.publish('pollSettings', data);
   });
 
   BrowserStorage.subscribe('pollSettings', function(data) {
-    if(data) {
+    if (data) {
       initPollId = data.initPollId;
       pollInfo = data.pollInfo;
+      requestId = (pollInfo && pollInfo.id) || 0;
     }
 
     if(pollEventsManager) {

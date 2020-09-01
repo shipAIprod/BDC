@@ -158,7 +158,8 @@ export const toJSON = (user) => {
   const copy = {
     ...user,
     isFreeAccount: isFreeAccount(user),
-    isAdmin: isAdmin(user)
+    isAdmin: isAdmin(user),
+    canGamify: (+(user.endpoint_settings || [{ canGamify: false }])[0].canGamify) === 1
   };
   delete copy.password;
   delete copy.salt;
