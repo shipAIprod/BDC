@@ -78,8 +78,10 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
       feedbackList.like();
     });
 
-    $('#feedback-text').keypress(function (event) {
-      if (event.keyCode === 13) {
+    $('#feedback-text').keydown(function (event) {
+      if ((event.metaKey || event.ctrlKey) &&  event.keyCode == 13) {
+        $(uiSelectors.feedbackInput).val($(uiSelectors.feedbackInput).val() + '\n');
+      } else if (event.keyCode === 13) {
         submitFeedback();
       }
     });
