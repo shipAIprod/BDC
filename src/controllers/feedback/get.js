@@ -169,39 +169,42 @@ const DDBQuery = (params, cb) => {
 };
 
 export function list({ pollId, userId, properties, refDateTime, order, limit }, callback) {
-  if(!pollId && !userId) {
-    return callback(true);
-  }
-
-  refDateTime = isNaN(+refDateTime) ? 0 : +refDateTime;
-  properties = properties || {};
-  limit = limit || 100;
-  order = order || false;
-
-  const params = getFeedbackQueryParams({
-    pollId,
-    userId,
-    properties,
-    refDateTime,
-    order
+  return new Promise((resolve) => {
+    if (!pollId && !userId) {
+      return callback ? callback(true) : resolve(true);
+    }
+  
+    refDateTime = isNaN(+refDateTime) ? 0 : +refDateTime;
+    properties = properties || {};
+    limit = limit || 100;
+    order = order || false;
+  
+    const params = getFeedbackQueryParams({
+      pollId,
+      userId,
+      properties,
+      refDateTime,
+      order
+    });
+    
+    let feedbackPool = [];
+  
+    const aggregator = (err, data) => {
+      if (err) {
+        console.log('Failed to get feedback:', err);
+        return callback ? callback(null, feedbackPool) : resolve(feedbackPool);
+      }
+      feedbackPool = feedbackPool.concat(data);
+      if (limit !== -1 && feedbackPool.length > limit) {
+        feedbackPool = feedbackPool.slice(0, limit);
+      }
+      if (feedbackPool.length !== limit && params.ExclusiveStartKey) {
+        DDBQuery(params, aggregator);
+      } else {
+        return callback ? callback(null, feedbackPool) : resolve(feedbackPool);
+      }
+    };
+  
+    DDBQuery(params, aggregator);
   });
-  let feedbackPool = [];
-
-  const aggregator = (err, data) => {
-    if(err) {
-      console.log('Failed to get feedback:', err);
-      callback(null, feedbackPool);
-    }
-    feedbackPool = feedbackPool.concat(data);
-    if(limit !== -1 && feedbackPool.length > limit) {
-      feedbackPool = feedbackPool.slice(0, limit);
-    }
-    if(feedbackPool.length !== limit && params.ExclusiveStartKey) {
-      DDBQuery(params, aggregator);
-    } else {
-      callback(null, feedbackPool);
-    }
-  };
-
-  DDBQuery(params, aggregator);
 }

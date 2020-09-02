@@ -1,9 +1,17 @@
+import { Parser as json2csvParser } from 'json2csv';
 import connection from '../../modules/DDBConnection';
 import User from '../../models/user';
 import * as getFeedback from '../../controllers/feedback/get';
 import pollInfo from '../../controllers/poll/getPoll';
 import { isModerationEnabled } from '../../controllers/qa';
-import { Parser as json2csvParser } from 'json2csv';
+import * as featureLib from '../../lib/features';
+
+const STATES = {
+  UNREAD: 'unread',
+  ARCHIVED: 'archived',
+  STARRED: 'starred',
+  PROFANE: 'profane'
+};
 
 const getCountQueryParams = ({ userId, pollId, type, checkProfanity, hasVote, moderationEnabled, LastEvaluatedKey }) => {
   const params = {
@@ -354,3 +362,77 @@ export function insertUserIds(req, res) {
 
 }
 
+const getCSVBuilder = (headers = [], splitter = ',') => {
+  let csv = headers.join(splitter);
+
+  return {
+    addLineData(values = []) {
+      const textLine = values.join(splitter);
+      csv += `\n${textLine}`;
+      return this;
+    },
+    getCSV() {
+      return csv;
+    }
+  };
+};
+
+export const getAudienceQACSV = async (req, res, next) => {
+  try {
+    const { state, from, to } = req.query;
+
+    const selected = Object.values(STATES).includes(state)
+      ? state
+      : null;
+
+    const features = await featureLib.getFeaturesByUserId(req.user.id);
+
+    const feedbacks = await getFeedback.list({
+      userId: req.user.id,
+      properties: {
+        selected,
+        type: 'audienceQa'
+      }
+    });
+
+    const profanityFeature = features.find((feature) => feature.name === 'profanityFilterEnabled');
+
+    if (profanityFeature && featureLib.toJSON(profanityFeature.get()).enabled === 'true') {
+      const profaneFeedbacks = await getFeedback.listPromise({
+        userId: req.user.id,
+        properties: {
+          selected: 'profane',
+          type: 'audienceQa'
+        }
+      });
+
+      feedbacks.push(...profaneFeedbacks.map((feedback) => ({
+        ...feedback,
+        message: `${feedback.message} (Filtered)`,
+      })));
+    }
+
+    const headers = ['Ask question', 'Respondent’s name', 'Delivery Time', 'Social upvotes (number of upvotes)', 'State'];
+    const builder = getCSVBuilder(headers);
+
+    feedbacks
+      .filter(({receivedTimeStamp}) => {
+        return (from ? receivedTimeStamp >= new Date(from).getTime() : true)
+          && (to ? receivedTimeStamp <= new Date(to).getTime() : true);
+      })
+      .forEach((feedback) => {
+        const { message, authorName, receivedTimeStamp, voteCount, state } = feedback;
+        const votingDate = new Date(receivedTimeStamp).toUTCString();
+        const dataRow = [message, authorName, votingDate, voteCount, state];
+
+        builder.addLineData(dataRow);
+      });
+
+    const generatedCSV = builder.getCSV();
+
+    res.attachment(`Audience-Q&A-${new Date().toLocaleString()}.csv`);
+    res.send(generatedCSV);
+  } catch (err) {
+    next(err);
+  }
+};
