@@ -42,7 +42,7 @@ export default new Vuex.Store({
     showAnimatedBackground: false,
     showResults: false,
     showMultiVote: false,
-    showAdmin: true,
+    showAdmin: false,
     cornerStyle: 'round',
     fontProvider: 'google',
     fontId: 'Noto Sans JP',
