@@ -15,3 +15,4 @@ dev.db
 dump.rdb
 /public/nextgen
 /views/nextgen.ejs
+/views/nextGen.ejs

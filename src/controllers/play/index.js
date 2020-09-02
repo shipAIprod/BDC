@@ -343,6 +343,7 @@ function getTemplatePreviewView(req, res) {
     initPollId: req.templateInfo.pollInfo.id,
     demoMode: true,
     templateName: req.templateInfo.pollInfo.WEB.selectedTemplate,
+    getPollSettingsByIdLink: null,
     audienceQaEnabled: false,
     audienceQaLink: false
   });
