@@ -70,10 +70,10 @@ export default {
           }
         }));
         this.toggleSetting('showResults', pollInfo.poll_setting.WEBResultsEnabled);
-        if(pollInfo.poll_setting.WEBFontId && pollInfo.poll_setting.WEBFontProvider) {
+        if(pollInfo.poll_setting.fontId && pollInfo.poll_setting.fontProvider) {
           this.loadFont({
-            id: pollInfo.poll_setting.WEBFontId,
-            provider: pollInfo.poll_setting.WEBFontProvider
+            id: pollInfo.poll_setting.fontId,
+            provider: pollInfo.poll_setting.fontProvider
           });
         }
         this.setLoaded();

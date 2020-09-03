@@ -95,7 +95,6 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
   //let err = clearPriorWebPollEndpointSettings(playEndpoint)
   //if (err) return err;
   //"playEndpoint": playEndpoint,
-  console.log(poll);
   const params = {
     Item: {
       "pollId": +poll.id,
@@ -105,8 +104,8 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
       "templateName": poll.poll_setting.WEBTemplateName || 'general',
       "templateType": poll.poll_setting.WEBTemplateType || 'list',
       "backgroundName": poll.poll_setting.WEBBackgroundURI || '/8bcf9a0ef6dfe79c43e8ea8347d4a5b357d87433503cf9.90515299.jpg',
-      "fontId": poll.poll_setting.WEBFontId || 'Open Sans',
-      "fontProvider": poll.poll_setting.WEBFontProvider || 'google',
+      "fontId": poll.poll_setting.fontId || 'Open Sans',
+      "fontProvider": poll.poll_setting.fontProvider || 'google',
       "onPollClosing": poll.poll_setting.WEBOnPollClosing || 'tuned',
       "stayTunedTemplate": poll.poll_setting.stayTunedTemplate || 'rainbow',
       stayTunedBackground: poll.poll_setting.stayTunedBackground || null,
