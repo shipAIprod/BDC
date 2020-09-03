@@ -45,8 +45,9 @@ export default new Vuex.Store({
     showAdmin: false,
     cornerStyle: 'round',
     fontProvider: 'google',
-    fontId: 'Noto Sans JP',
+    fontId: 'Open Sans',
     fontLoaded: false,
+    background: null,
 
     loaded: false,
     votingEnabled: true,
@@ -107,6 +108,9 @@ export default new Vuex.Store({
     },
     setOptions(state, options) {
       state.options = options;
+    },
+    setBackground(state, background) {
+      state.background = background;
     },
     loadFont(state, font) {
       const data = {
@@ -179,6 +183,9 @@ export default new Vuex.Store({
     },
     setOptions(context, options) {
       context.commit('setOptions', options);
+    },
+    setBackground(context, background) {
+      context.commit('setBackground', background);
     },
     setLoaded(context) {
       context.commit('setLoaded');

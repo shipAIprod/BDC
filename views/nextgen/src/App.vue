@@ -70,6 +70,12 @@ export default {
           }
         }));
         this.toggleSetting('showResults', pollInfo.poll_setting.WEBResultsEnabled);
+        if(pollInfo.poll_setting.WEBFontId && pollInfo.poll_setting.WEBFontProvider) {
+          this.loadFont({
+            id: pollInfo.poll_setting.WEBFontId,
+            provider: pollInfo.poll_setting.WEBFontProvider
+          });
+        }
         this.setLoaded();
       })
       .catch((e) => {

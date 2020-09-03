@@ -1,6 +1,6 @@
 <template>
   <section>
-    <div class="swbg"></div>
+    <div class="swbg" :style="{ backgroundImage: `url(${background})` }"></div>
     <AnimatedBackground v-if="showAnimatedBackground" />
   </section>
 </template>
