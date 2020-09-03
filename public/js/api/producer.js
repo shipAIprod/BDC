@@ -8,30 +8,39 @@ const producerApi = (function ($, req) {
     '' : '/s';
   };
 
-  const getOnAirTemplates = function() {
+  const getOnAirTemplates = function(token) {
+    var url = token ?
+      apiPrefix() + '/on-air/t/' + token + '/templates' :
+      apiPrefix() + '/on-air/templates';
     return new Promise(function(y, n) {
       req.get({
-        url: apiPrefix() + '/on-air/templates'
+        url: url
       }, function(err, data) {
         err ? n(err) : y(data);
       });
     });
   };
 
-  const getSettings = function(templateId) {
+  const getSettings = function(templateId, token) {
+    var url = token ?
+      apiPrefix() + '/on-air/t/' + token + '/template/' + templateId + '/settings' :
+      apiPrefix() + '/on-air/template/' + templateId + '/settings';
     return new Promise(function(y, n) {
       req.get({
-        url: apiPrefix() + '/on-air/template/' + templateId + '/settings'
+        url: url
       }, function(err, data) {
         err ? n(err) : y(data);
       });
     });
   };
 
-  const setSetting = function(templateId, setting) {
+  const setSetting = function(templateId, setting, token) {
+    var url = token ?
+      apiPrefix() + '/on-air/t/' + token + '/template/' + templateId + '/setting/' + setting.key :
+      apiPrefix() + '/on-air/template/' + templateId + '/setting/' + setting.key;
     return new Promise(function(y, n) {
       req.patch({
-        url: apiPrefix() + '/on-air/template/' + templateId + '/setting/' + setting.key,
+        url: url,
         data: {
           settingValue: setting.value
         }

@@ -21,6 +21,7 @@ import { getQRCode } from './qr-code';
 import { getCountries, requestPhoneNumber } from './phone';
 import getVoters from './voters';
 import * as userApi from '../users';
+import userToken from '../userToken';
 
 const router = express.Router();
 
@@ -75,5 +76,8 @@ router.put('/activateS', update.checkSocketRoom, update.start());
 router.put('/stopS', update.checkSocketRoom, update.stop);
 router.put('/resetS', update.checkSocketRoom, update.resetAll);
 router.put('/property', update.allowedToUpdate, update.setProperty);
+
+router.param('token', userToken.attachToRequest);
+router.get('/t/:token/activePoll', active.getActivePollByUserId);
 
 module.exports = router;

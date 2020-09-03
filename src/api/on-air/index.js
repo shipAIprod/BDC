@@ -3,6 +3,8 @@ import * as template from './template';
 import * as active from './activeTemplate';
 import landingPage from './landingPage';
 import settings from './settings';
+import userToken from '../userToken';
+import * as permissionApi from '../permissions';
 
 const router = express.Router();
 
@@ -19,5 +21,34 @@ router.get('/producer', landingPage.producer);
 router.param('userTemplateId', settings.attachToRequestByUserTemplateId);
 router.get('/template/:userTemplateId/settings', settings.get);
 router.patch('/template/:userTemplateId/setting/:settingKey', settings.update);
+
+router.param('token', userToken.attachToRequest);
+router.get('/t/:token/d/:accountName',
+  permissionApi.producerModeEnabled,
+  template.validateDynamicOAInputs,
+  template.loadOnAirTemplate
+);
+router.get('/t/:token/templates',
+  permissionApi.producerModeEnabled,
+  template.getTemplates
+);
+router.get('/t/:token/template/:id',
+  permissionApi.producerModeEnabled,
+  template.validateStaticOAInputs,
+  template.loadOnAirTemplate
+);
+router.get('/t/:token/d/:accountName',
+  permissionApi.producerModeEnabled,
+  template.validateDynamicOAInputs,
+  template.loadOnAirTemplate
+);
+router.get('/t/:token/template/:userTemplateId/settings',
+  permissionApi.producerModeEnabled,
+  settings.get
+);
+router.patch('/t/:token/template/:userTemplateId/setting/:settingKey',
+  permissionApi.producerModeEnabled,
+  settings.update
+);
 
 module.exports = router;

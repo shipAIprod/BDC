@@ -34,3 +34,20 @@ export const checkAccess = ({ resource, groups }) => (req, res, next) => {
     next(new BallotError({ message: e, id: 'ACCESS_DENIED', statusCode: 401 }));
   }
 };
+
+export const producerModeEnabled = (req, res, next) => {
+  try {
+    const {
+      permissions: {
+        producerMode
+      }
+    } = req.data;
+
+    if (!producerMode) {
+      throw Error('access denied');
+    }
+    next();
+  } catch (e) {
+    next(new BallotError({ message: 'producer access denied', id: 'PRODUCER_ACCESS_DENIED', statusCode: 401 }));
+  }
+};
