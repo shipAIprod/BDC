@@ -342,6 +342,7 @@ function getTemplatePreviewView(req, res) {
     pollInfo: JSON.stringify(req.templateInfo.pollInfo),
     initPollId: req.templateInfo.pollInfo.id,
     demoMode: true,
+    getPollSettingsByIdLink: null,
     templateName: req.templateInfo.pollInfo.WEB.selectedTemplate,
     getPollSettingsByIdLink: null,
     audienceQaEnabled: false,
