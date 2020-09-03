@@ -95,6 +95,7 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
   //let err = clearPriorWebPollEndpointSettings(playEndpoint)
   //if (err) return err;
   //"playEndpoint": playEndpoint,
+  console.log(poll);
   const params = {
     Item: {
       "pollId": +poll.id,
