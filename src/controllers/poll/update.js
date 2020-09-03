@@ -58,6 +58,8 @@ const updatePollSettings = (data, clb) => {
     WEBVotingEnabled: !!data.WEB,
     WEBTemplateName: WEB.selectedTemplate,
     WEBBackgroundURI: WEB.selectedBackground,
+    WEBFontId: WEB.fontId,
+    WEBFontProvider: WEB.fontProvider,
     WEBWidgetVoting: WEB.widgetVoting,
     WEBStoryLinkURL: WEB.storyLinkURL,
     WEBStoryLinkText: WEB.storyLinkText,
