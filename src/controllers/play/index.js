@@ -322,6 +322,7 @@ async function loadPlayTemplate(req, res) {
         req.viewModel.activePollCheckLink = `${pollLinkBase}${req.accountName}/activePollId`;
       }
       req.viewModel.templateName = await getTemplateName(req.viewModel);
+      console.log(req.viewModel.templateName);
       res.render(req.viewModel.templateName, req.viewModel);
       break;
     case 'dynamic':
