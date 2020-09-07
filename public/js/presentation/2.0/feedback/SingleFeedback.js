@@ -63,7 +63,6 @@ var SingleFeedbackView = (function () {
   function clear() {
     updateFeedbackTimeT && clearInterval(updateFeedbackTimeT);
     $(containerClass).trigger('destroy.owl.carousel');
-    $(containerClass).empty();
     $(containerClass).remove();
     $(qaSingleContainer).append('<div class="list-questions-single"></div>');
   }
