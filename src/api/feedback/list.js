@@ -1,4 +1,6 @@
 import { Parser as json2csvParser } from 'json2csv';
+import moment from 'moment-timezone';
+
 import connection from '../../modules/DDBConnection';
 import User from '../../models/user';
 import * as getFeedback from '../../controllers/feedback/get';
@@ -380,7 +382,7 @@ const getCSVBuilder = (headers = [], splitter = ',') => {
 
 export const getAudienceQACSV = async (req, res, next) => {
   try {
-    const { state, from, to } = req.query;
+    const { state, from, to, timezone } = req.query;
 
     const selected = Object.values(STATES).includes(state)
       ? state
@@ -423,7 +425,9 @@ export const getAudienceQACSV = async (req, res, next) => {
       })
       .forEach((feedback) => {
         const { message, authorName, receivedTimeStamp, voteCount, state } = feedback;
-        const votingDate = new Date(receivedTimeStamp).toUTCString();
+        const votingDate = timezone
+          ? moment.tz(receivedTimeStamp, timezone).toLocaleString()
+          : moment(receivedTimeStamp).toLocaleString();
         const dataRow = [message, authorName, votingDate, voteCount, state];
 
         builder.addLineData(dataRow);
