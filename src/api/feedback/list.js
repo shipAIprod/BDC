@@ -401,7 +401,7 @@ export const getAudienceQACSV = async (req, res, next) => {
     const profanityFeature = features.find((feature) => feature.name === 'profanityFilterEnabled');
 
     if (profanityFeature && featureLib.toJSON(profanityFeature.get()).enabled === 'true') {
-      const profaneFeedbacks = await getFeedback.listPromise({
+      const profaneFeedbacks = await getFeedback.list({
         userId: req.user.id,
         properties: {
           selected: 'profane',
