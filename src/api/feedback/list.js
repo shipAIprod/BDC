@@ -363,11 +363,12 @@ export function insertUserIds(req, res) {
 }
 
 const getCSVBuilder = (headers = [], splitter = ',') => {
+  const wrapString = (str = '') => `"${str}"`;
   let csv = headers.join(splitter);
 
   return {
     addLineData(values = []) {
-      const textLine = values.join(splitter);
+      const textLine = values.map(wrapString).join(splitter);
       csv += `\n${textLine}`;
       return this;
     },
