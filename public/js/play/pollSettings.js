@@ -1,4 +1,4 @@
-var PollSettings = (function(settingsURL, storage, req) {
+var PollSettings = (function(settingsURL, previewData, storage, req) {
   'use strict';
 
   function get() {
@@ -13,15 +13,19 @@ var PollSettings = (function(settingsURL, storage, req) {
   }
 
   function init() {
-    get().then(function(data) {
-      storage.publish('pollSettings', data);
-    }).catch(function(err) {
-      // TODO: Noty?
-    });
+    if (!settingsURL && previewData) {
+      storage.publish('pollSettings', { pollInfo: JSON.parse(previewData) } );
+    } else {
+      get().then(function(data) {
+        storage.publish('pollSettings', data);
+      }).catch(function(err) {
+        // TODO: Noty?
+      });
+    }
   }
 
   return {
     get: get,
     init: init
   }
-})(pollSettingsLink, BrowserStorage, SecureRequest);
+})(pollSettingsLink, previewData, BrowserStorage, SecureRequest);

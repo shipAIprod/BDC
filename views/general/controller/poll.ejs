@@ -9,6 +9,7 @@ var Poll = (function() {
       voteLink = '<%- voteLink %>',
       feedbackLink = '<%- feedbackLink %>',
       pollSettingsLink = '<%- pollSettingsLink %>',
+      previewData = '<%- previewData %>',
       templateLinks = <%- templateLinks %>,
       getActivePoll = templateLinks.getActivePoll,
       viewType = '<%- viewType %>',
@@ -43,9 +44,6 @@ var Poll = (function() {
       };
   const manuallyUpdateState = throttle(_manuallyUpdateState, 5000);
 
-  // Init
-  PollSettings.init();
-
   BrowserStorage.subscribe('pollSettings', function(data) {
     if (data) {
       initPollId = data.initPollId;
@@ -67,6 +65,8 @@ var Poll = (function() {
       lastTemplateName = pollInfo.poll_setting.WEBTemplateName;
     }
   });
+  // Init
+  PollSettings.init();
 
   function registerForEvents(listeners) {
     if(!pollEventsManager) return;

@@ -18,7 +18,6 @@
   }
 
   function initialize() {
-    PollSettings.init();
     BrowserStorage.subscribe('pollSettings', function(data) {
       if (data) {
         initPollId = data.pollInfo.id;
@@ -47,6 +46,7 @@
       FeedbackUI.init();
       detectMissedEvents();
     });
+    PollSettings.init();
   }
 
   function initAnimation() {
