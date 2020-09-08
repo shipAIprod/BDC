@@ -318,15 +318,13 @@
 
     function getOnAirTemplate(cb) {
       var token = localStorage.getItem('token');
-      if((!token && !userToken) || !accountName) return cb(true);
-      var url = userToken ?
-        'on-air/t/' + userToken + '/d/' + accountName + (templateId ? ('?id=' + templateId) : '') :
-        'on-air/d/' + accountName + (templateId ? ('?id=' + templateId) : '');
+      var userToken = localStorage.getItem('userToken');
+      if ((!token && !userToken) || !accountName) return cb(true);
       $.ajax({
-        url: url,
+        url: 'on-air/t/d/' + accountName + (templateId ? ('?id=' + templateId) : ''),
         type: 'GET',
         headers: {
-          'Authorization': 'Bearer ' + token
+          'Authorization': token ? 'Bearer ' + token : 'apiKey ' + userToken
         }
       })
       .done(function(data) {

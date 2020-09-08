@@ -153,7 +153,7 @@ export const getUserByPollId = (pollId, cb) =>
 
 export const getUserToken = async (token) => {
   try {
-    const url = `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/token/${token}`;
+    const url = `${process.env.AWS_API_GW_CTRL_API_URL}/api/token/${token}`;
     return await getRequest(url);
   } catch (e) {
     throw new BallotError({ message: e, id: 'GET_USER_TOKEN', statusCode: e.statusCode });

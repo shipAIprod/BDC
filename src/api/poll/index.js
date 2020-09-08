@@ -1,4 +1,6 @@
 import express from 'express';
+import expressJwt from 'express-jwt';
+import config from '../../config/environment';
 
 import create from './create';
 import editPoll from './edit';
@@ -77,7 +79,14 @@ router.put('/stopS', update.checkSocketRoom, update.stop);
 router.put('/resetS', update.checkSocketRoom, update.resetAll);
 router.put('/property', update.allowedToUpdate, update.setProperty);
 
-router.param('token', userToken.attachToRequest);
-router.get('/t/:token/activePoll', active.getActivePollByUserId);
+router.use(expressJwt({
+  secret: config.jwt.secret,
+  requestProperty: 'token',
+  credentialsRequired: false,
+  getToken: userToken.get
+}));
+
+router.use(userToken.attachToRequest);
+router.get('/t/activePoll', active.getActivePollByUserId);
 
 module.exports = router;
