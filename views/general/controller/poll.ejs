@@ -8,7 +8,7 @@ var Poll = (function() {
       apiPath = '<%- basePath %>',
       voteLink = '<%- voteLink %>',
       feedbackLink = '<%- feedbackLink %>',
-      getPollSettingsByIdLink = '<%- getPollSettingsByIdLink %>',
+      pollSettingsLink = '<%- pollSettingsLink %>',
       templateLinks = <%- templateLinks %>,
       getActivePoll = templateLinks.getActivePoll,
       viewType = '<%- viewType %>',
@@ -44,9 +44,7 @@ var Poll = (function() {
   const manuallyUpdateState = throttle(_manuallyUpdateState, 5000);
 
   // Init
-  PollSettings.get(function(err, data) {
-    BrowserStorage.publish('pollSettings', data);
-  });
+  PollSettings.init();
 
   BrowserStorage.subscribe('pollSettings', function(data) {
     if (data) {
@@ -312,7 +310,7 @@ var Poll = (function() {
 
   function getPollSettings(cb) {
     cb = cb || function() {};
-    if(!getPollSettingsByIdLink) return cb(true);
+    if (!pollSettingsLink) return cb(true);
     var token = SessionToken.get();
     var headers = {};
     if (token) {
@@ -321,7 +319,7 @@ var Poll = (function() {
       };
     }
     $.ajax({
-      url: getPollSettingsByIdLink,
+      url: pollSettingsLink,
       type: 'GET',
       headers: headers
     })

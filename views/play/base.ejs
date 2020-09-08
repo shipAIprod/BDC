@@ -32,7 +32,7 @@
         wsOrigin = '<%- wsOrigin %>',
         wsPath = '<%- wsPath %>',
         environment = '<%- environment %>',
-        getPollSettingsByIdLink = '<%- getPollSettingsByIdLink %>',
+        pollSettingsLink = '<%- pollSettingsLink %>',
         basePath = '<%- basePath %>',
         captchaEnabled  = '<%- captchaEnabled %>',
         audienceQaEnabled = '<%- audienceQaEnabled %>',
@@ -52,11 +52,13 @@
 <script src="static/js/lib/prefixfree.min.js"></script>
 <script src="static/js/lib/jquery.animateNumber.min.js"></script>
 <script src="static/js/utils.js<%- versionSuffix %>"></script>
+<script src="static/js/TokenManager.js"></script>
+<script src="static/js/SecureRequest.js"></script>
 <script src="static/js/EventManager.js<%- versionSuffix %>"></script>
 <script src="static/js/play/gameToken.js<%- versionSuffix %>"></script>
 <script src="static/js/play/sessionToken.js<%- versionSuffix %>"></script>
 <script src="static/js/UserToken.js<%- versionSuffix %>"></script>
-<script src="static/js/play/poll.js<%- versionSuffix %>"></script>
+<script src="static/js/play/pollSettings.js<%- versionSuffix %>"></script>
 <script type="text/javascript">
   <%- include('controller/view'); %>
   <%- include('../general/controller/poll'); %>

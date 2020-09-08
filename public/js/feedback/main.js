@@ -18,10 +18,7 @@
   }
 
   function initialize() {
-    PollSettings.get(function(err, data) {
-      BrowserStorage.publish('pollSettings', data);
-    });
-
+    PollSettings.init();
     BrowserStorage.subscribe('pollSettings', function(data) {
       if (data) {
         initPollId = data.pollInfo.id;

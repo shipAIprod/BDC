@@ -304,7 +304,7 @@ async function loadPlayTemplate(req, res) {
     activePollLink: pollLinkBase,
     voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
     feedbackLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/logWebFeedback`,
-    getPollSettingsByIdLink: (req.playState === 'dynamic')
+    pollSettingsLink: (req.playState === 'dynamic')
       ? `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/poll/active/settings?viewType=${req.playState}`
       : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/settings?viewType=${req.playState}`,
     getTemplateNameLink: (req.playState === 'dynamic')
