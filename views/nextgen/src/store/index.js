@@ -143,25 +143,22 @@ export default new Vuex.Store({
     timeExpired(context) {
       context.commit('disableVoting');
     },
-    vote(context, optionId) {
+    async vote(context, optionId) {
       context.commit('toggleVote', optionId);
       if(!context.state.showMultiVote) {
         context.commit('disableVoting');
 
-        axios
+        await this.$recaptchaLoaded();
+        const recaptchaToken = await this.$recaptcha('vote');
+
+        await axios
           .post(context.state.templateLinks.submitVote, {
             id: optionId,
             pollId: context.state.pollId,
             accountName: context.state.accountName,
             count: 1,
-            userCookie: new UserToken().getByPollId(context.state.pollId)
-          })
-          .then(({ data }) => {
-            console.log(data);
-            context.commit('completeVoting');
-          })
-          .catch((e) => {
-            console.log(e);
+            userCookie: new UserToken().getByPollId(context.state.pollId),
+            recaptchaToken
           });
       }
     },
