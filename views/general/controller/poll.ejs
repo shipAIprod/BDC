@@ -272,10 +272,15 @@ var Poll = (function() {
     cb = cb || function() {};
     if(!activePollLink) return cb(true);
     var token = SessionToken.get();
+    var userToken = SessionToken.getUserToken();
     var headers = {};
     if (token) {
       headers = {
         'Authorization': 'Bearer ' + token
+      };
+    } else if (userToken) {
+      headers = {
+        'Authorization': 'apiKey ' + userToken
       };
     }
     $.ajax({

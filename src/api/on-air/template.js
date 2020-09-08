@@ -62,11 +62,8 @@ export function loadOnAirTemplate(req, res, next) {
     gamify: {}
   });
 
-  const {
-    token
-  } = req.params;
   if (req.reload) {
-    req.viewModel.activePollLink = token ? `${pollLinkBase}t/${token}/activePoll` : `${pollLinkBase}activePoll`;
+    req.viewModel.activePollLink = `${pollLinkBase}t/activePoll`;
     req.viewModel.OATemplatePage = `${OALinkBase}/d/${req.accountName}`;
     req.viewModel.templateCheckLink = req.query.id ? '' : `${OALinkBase}/activeTemplateTitle`;
   } else {

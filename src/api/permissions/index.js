@@ -44,10 +44,14 @@ export const producerModeEnabled = (req, res, next) => {
     } = req.data;
 
     if (!producerMode) {
-      throw Error('access denied');
+      new BallotError({
+        message: 'producer access denied',
+        id: 'PRODUCER_ACCESS_DENIED',
+        statusCode: 401
+      });
     }
     next();
   } catch (e) {
-    next(new BallotError({ message: 'producer access denied', id: 'PRODUCER_ACCESS_DENIED', statusCode: 401 }));
+    next(e);
   }
 };
