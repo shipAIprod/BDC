@@ -25,11 +25,13 @@ const attachToRequest = async (req, res, next) => {
 
 const get = (req) => {
   if (req.headers.authorization) {
-    if (req.headers.authorization.split(' ')[0] === 'Bearer') {
-      return req.headers.authorization.split(' ')[1];
-    } else if (req.headers.authorization.split(' ')[0] === 'apiKey') {
-      req.data = req.data || {};
-      req.data.token = req.headers.authorization.split(' ')[1];
+    const [tokenType, token] = req.headers.authorization.split(' ');
+    if (tokenType === 'Bearer') return token;
+    if (tokenType === 'apiKey') {
+      req.data = {
+        ...req.data,
+        token
+      }
     }
   }
   return null;
