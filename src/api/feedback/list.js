@@ -8,13 +8,6 @@ import pollInfo from '../../controllers/poll/getPoll';
 import { isModerationEnabled } from '../../controllers/qa';
 import * as featureLib from '../../lib/features';
 
-const STATES = {
-  UNREAD: 'unread',
-  ARCHIVED: 'archived',
-  STARRED: 'starred',
-  PROFANE: 'profane'
-};
-
 const getCountQueryParams = ({ userId, pollId, type, checkProfanity, hasVote, moderationEnabled, LastEvaluatedKey }) => {
   const params = {
     TableName: 'feedback',
@@ -382,18 +375,13 @@ const getCSVBuilder = (headers = [], splitter = ',') => {
 
 export const getAudienceQACSV = async (req, res, next) => {
   try {
-    const { state, from, to, timezone } = req.query;
-
-    const selected = Object.values(STATES).includes(state)
-      ? state
-      : null;
+    const { from, to, timezone } = req.query;
 
     const features = await featureLib.getFeaturesByUserId(req.user.id);
 
     const feedbacks = await getFeedback.list({
       userId: req.user.id,
       properties: {
-        selected,
         type: 'audienceQa'
       }
     });
