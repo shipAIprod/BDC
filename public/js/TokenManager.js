@@ -5,7 +5,7 @@ var TokenManager = (function(embedId, storage) {
     return {
       session: storage.get('token') || '',
       link: embedId || '',
-      authToken: storage.get('userToken') || ''
+      authToken: storage.get('apiToken') || ''
     };
   };
 

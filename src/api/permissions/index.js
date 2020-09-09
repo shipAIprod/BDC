@@ -44,7 +44,7 @@ export const producerModeEnabled = (req, res, next) => {
     } = req.data;
 
     if (!producerMode) {
-      new BallotError({
+      throw new BallotError({
         message: 'producer access denied',
         id: 'PRODUCER_ACCESS_DENIED',
         statusCode: 401

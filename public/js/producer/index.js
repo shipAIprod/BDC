@@ -3,13 +3,13 @@
 const main = (function($, noty, storage) {
   const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
 
-  const setUserToken = function () {
-    token && storage.set('userToken', token);
+  const setApiToken = function () {
+    token && storage.set('apiToken', token);
     window.history.replaceState(null, null, window.location.pathname);
   }
 
   const init = function() {
-    setUserToken();
+    setApiToken();
     templateSelector.init();
     templateControls.init();
     isIE11 && noty.new('Producer Mode is not supported in IE11. Please use Chrome or Firefox');

@@ -285,7 +285,6 @@
   <script>
     var accountName = getParameterByName('aN');
     var templateId = getParameterByName('id');
-    var userToken = getParameterByName('token');
     var processed = false;
     const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
 
@@ -318,13 +317,13 @@
 
     function getOnAirTemplate(cb) {
       var token = localStorage.getItem('token');
-      var userToken = localStorage.getItem('userToken');
-      if ((!token && !userToken) || !accountName) return cb(true);
+      var apiToken = localStorage.getItem('apiToken');
+      if ((!token && !apiToken) || !accountName) return cb(true);
       $.ajax({
         url: 'on-air/t/d/' + accountName + (templateId ? ('?id=' + templateId) : ''),
         type: 'GET',
         headers: {
-          'Authorization': token ? 'Bearer ' + token : 'apiKey ' + userToken
+          'Authorization': token ? 'Bearer ' + token : 'apiKey ' + apiToken
         }
       })
       .done(function(data) {

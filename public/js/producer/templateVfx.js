@@ -42,8 +42,7 @@ var templateVfx = (function($) {
 
   const init = function(data) {
     $parent.addClass('loading');
-    var url = apiPrefix() + '/on-air/dynamic' + '?aN=' + data.accountName + '&id=' + data.id;
-    $iframe.attr('src', url + (data.token ? '&token=' + data.token : ''));
+    $iframe.attr('src', apiPrefix() + '/on-air/dynamic' + '?aN=' + data.accountName + '&id=' + data.id);
     isIE11 && setTimeout(iframeReady, 5000);
   };
 
