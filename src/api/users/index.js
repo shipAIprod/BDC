@@ -41,7 +41,8 @@ const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'chat'
 ]);
 
-const hasSpecialCharacter = (str) => /[~`!#@$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/g.test(str);
+const HAS_SPECIAL_CHARACTER_PATTERN = /[~`!#@$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/;
+const hasSpecialCharacter = (str) => HAS_SPECIAL_CHARACTER_PATTERN.test(str, 'g');
 
 export const index = async (req, res, next) => {
   try {
@@ -59,82 +60,69 @@ export const index = async (req, res, next) => {
  * @param  {Object} res Result
  * @return {User}   User model
  */
-//TODO: ADD EXPRESS-VALIDATOR PATTERN
-export const create = async (req, res, next) => {
-  try {
-    const {
-      password,
-      email,
-      name,
-      socialId,
-      provider
-    } = req.data || req.body;
+export const create = [
+  checkBody('password').isLength({ min: 8 }).matches(HAS_SPECIAL_CHARACTER_PATTERN, 'g'),
+  checkBody('email').isEmail(),
+  checkBody('name').isString().not().isEmpty(),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        password,
+        email,
+        name,
+        socialId,
+        provider
+      } = req.data || req.body;
 
-    const registrationData = {};
-    /* Check password */
-    if (typeof password !== 'string' || password.length < 8 || !hasSpecialCharacter(password)) {
-      return next(new BadRequestError(INVALID_PASSWORD_ERROR_MESSAGE));
-    }
-    registrationData.password = password;
+      const user = await User.create({
+        password,
+        email,
+        name,
+        socialId: (socialId && provider) ? socialId : undefined,
+        provider: (socialId && provider) ? provider : undefined,
+      });
 
-    /* Check email */
-    if (!email || typeof email !== 'string') {
-      return next(new BadRequestError('Email is not provided'));
-    }
+      req.data.accountName = null;
+      req.data.userId = user.id;
+      req.data.email = user.email;
+      req.user = user;
 
-    const emailValidity = email.match(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
-    if (!emailValidity || !emailValidity.length) {
-      return next(new BadRequestError('Invalid email'));
-    }
-    registrationData.email = email;
-
-    /* Check name */
-    if (!name || typeof name !== 'string') {
-      return next(new BadRequestError('Invalid name'));
-    }
-    registrationData.name = name;
-
-    /* Check social credentials */
-    if (socialId && provider) {
-      registrationData.socialId = socialId;
-      registrationData.provider = provider;
-    }
-    const user = await User.create(registrationData);
-    req.data = {
-      ...req.data,
-      ...{
-        accountName: null,
-        userId: user.id,
-        email: user.email
+      await track({
+        event_type: 'signup',
+        user_id: email,
+        event_properties: {
+          userId: user.id,
+          name
+        }
+      });
+      next();
+    } catch (err) {
+      if (err instanceof UniqueConstraintError) {
+        let message = '';
+        const fieldName = err.errors[0] && err.errors[0].path;
+        if (fieldName === 'email') {
+          message = 'User with the specified email already exists';
+        } else if (fieldName === 'accountName') {
+          message = 'User with the specified account name exists';
+        } else if (fieldName === 'phoneNumber') {
+          message = 'User with the specified phone number exists';
+        }
+        next(new BallotError({
+          id: 'CREATE_USER_EXISTS',
+          message,
+          statusCode: 409
+        }));
+      } else {
+        next(new BallotError({
+          id: 'CREATE_USER',
+          message: err,
+          statusCode: 500
+        }));
       }
-    };
-    await track({
-      event_type: 'signup',
-      user_id: email,
-      event_properties: {
-        userId: user.id,
-        name
-      }
-    });
-    req.user = user;
-    next();
-  } catch (err) {
-    if (err instanceof UniqueConstraintError) {
-      let message = '';
-      const fieldName = err.errors[0] && err.errors[0].path;
-      if (fieldName === 'email') {
-        message = 'User with the specified email already exists';
-      } else if (fieldName === 'accountName') {
-        message = 'User with the specified account name exists';
-      } else if (fieldName === 'phoneNumber') {
-        message = 'User with the specified phone number exists';
-      }
-      next(new HttpError(message, 409));
-    } else {
-      next(err);
     }
   }
-};
+];
 
 export const setEventCode = async (req, res, next) => {
   try {
