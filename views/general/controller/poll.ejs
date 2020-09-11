@@ -274,13 +274,13 @@ var Poll = (function() {
     var token = SessionToken.get();
     var apiToken = SessionToken.getApiToken();
     var headers = {};
-    if (token) {
-      headers = {
-        'Authorization': 'Bearer ' + token
-      };
-    } else if (apiToken) {
+    if (apiToken) {
       headers = {
         'Authorization': 'apiKey ' + apiToken
+      };
+    } else if (token) {
+      headers = {
+        'Authorization': 'Bearer ' + token
       };
     }
     $.ajax({

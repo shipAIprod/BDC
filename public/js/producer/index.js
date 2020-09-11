@@ -4,7 +4,7 @@ const main = (function($, noty, storage) {
   const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
 
   const setApiToken = function () {
-    token && storage.set('apiToken', token);
+    storage.set('apiToken', token || null);
     window.history.replaceState(null, null, window.location.pathname);
   }
 

@@ -323,7 +323,7 @@
         url: 'on-air/t/d/' + accountName + (templateId ? ('?id=' + templateId) : ''),
         type: 'GET',
         headers: {
-          'Authorization': token ? 'Bearer ' + token : 'apiKey ' + apiToken
+          'Authorization': apiToken ? 'apiKey ' + apiToken : 'Bearer ' + token
         }
       })
       .done(function(data) {
