@@ -202,6 +202,7 @@ function detectMissedActivePollEvent() {
   accountName && Poll.getActivePollByAccountName(accountName, function(err, activePoll) {
     ++activePollRequestCount;
     if (!err && ((activePoll && !Poll.isActive() && activePoll.WEB) || (!activePoll && Poll.isActive()))) {
+      console.log('detectMissedActivePollEvent', accountName, err, Poll.isActive(), activePoll);
       routeToActivePoll();
     } else {
       if (activePollRequestCount >= 10) return;

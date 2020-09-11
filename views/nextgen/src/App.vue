@@ -23,7 +23,6 @@
 
 <script>
 import { mapState, mapGetters, mapActions } from 'vuex';
-import axios from 'axios';
 
 import Admin from './components/Admin';
 import Preloader from './components/Preloader';
@@ -47,43 +46,32 @@ export default {
     PoweredBy
   },
   computed: {
-    ...mapState(['showAdmin', 'showTimer', 'headerImage', 'showThankYou', 'loaded', 'fontId', 'fontProvider', 'getPollSettingsByIdLink', 'templateLinks']),
-    ...mapGetters(['fontFamilyCSS'])
+    ...mapState(['showAdmin', 'showTimer', 'headerImage', 'showThankYou', 'loaded', 'fontId', 'fontProvider', 'templateLinks']),
+    ...mapGetters(['fontFamilyCSS', 'accountName', 'pollId', 'websocketConnected'])
   },
-  mounted() {
+  watch: {
+    websocketConnected(connected) {
+      if(connected) {
+        this.accountName && this.$socket.sendObj({
+          action: 'join',
+          groupName: `/poll:${this.accountName}`
+        });
+        this.$socket.sendObj({
+          action: 'join',
+          groupName: `/poll:${this.pollId}`
+        });
+      }
+    }
+  },
+  methods: {
+    ...mapActions(['loadFont', 'loadPollSettings'])
+  },
+  async mounted() {
     this.loadFont({
       id: this.fontId,
       provider: this.fontProvider
     });
-    axios
-      .get(this.getPollSettingsByIdLink)
-      .then(({ data }) => {
-        const { pollInfo } = data;
-        this.setPollId(pollInfo.id);
-        this.setQuestion(pollInfo.poll_questions[0].question);
-        this.setOptions(pollInfo.poll_questions[0].poll_options.map((option) => {
-          return {
-            id: option.id,
-            text: option.optionText,
-            percent: option.percentage,
-            correct: pollInfo.poll_setting.WEBCorrectOptionId === option.id
-          }
-        }));
-        this.toggleSetting('showResults', pollInfo.poll_setting.WEBResultsEnabled);
-        if(pollInfo.poll_setting.fontId && pollInfo.poll_setting.fontProvider) {
-          this.loadFont({
-            id: pollInfo.poll_setting.fontId,
-            provider: pollInfo.poll_setting.fontProvider
-          });
-        }
-        this.setLoaded();
-      })
-      .catch((e) => {
-        console.log(e);
-      });
-  },
-  methods: {
-    ...mapActions(['loadFont', 'setLoaded', 'setPollId', 'setQuestion', 'setOptions', 'toggleSetting'])
+    await this.loadPollSettings();
   }
 }
 </script>

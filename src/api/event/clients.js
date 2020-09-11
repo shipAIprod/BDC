@@ -1,4 +1,6 @@
 import AceController from '../../controllers/ace/event';
+import websocketController from '../../controllers/websocket';
+import * as Sentry from '@sentry/node';
 
 let server = null;
 let rooms = {};
@@ -72,23 +74,41 @@ function subscriptionSetup(socket) {
   });
 }
 
-function broadcast(resourceType, resourceId, event, message) {
-  if(!server) {
-    throw new Error('Server is not ready');
-  } else if (typeof resourceType !== 'string' ||
-    ['string', 'number'].indexOf(typeof resourceId) === -1 ||
-    typeof event !== 'string' ||
-    typeof message === 'undefined') {
-    console.log('broadcast', resourceType, resourceId, event, message);
-    throw new Error('Missing parameters');
-  } else if (!supportedResourceTypes[resourceType] ||
-    supportedResourceTypes[resourceType].indexOf(event) === -1) {
-    throw new Error('Unsupported resourceType / event');
+const broadcast = async (resourceType, resourceId, event, message) => {
+  try {
+    if (!server) {
+      throw new Error('Server is not ready');
+    } else if (typeof resourceType !== 'string' ||
+      ['string', 'number'].indexOf(typeof resourceId) === -1 ||
+      typeof event !== 'string' ||
+      typeof message === 'undefined') {
+      throw new Error('Missing parameters');
+    } else if (!supportedResourceTypes[resourceType] ||
+      supportedResourceTypes[resourceType].indexOf(event) === -1) {
+      throw new Error('Unsupported resourceType / event');
+    }
+  
+    server.of(resourceType).in(resourceId).emit(event, message);
+    await websocketController.broadcast({
+      resourceType,
+      resourceId,
+      eventName: event,
+      payload: message
+    });
+  } catch (e) {
+    if (process.env.NODE_ENV !== 'local') {
+      Sentry.configureScope((scope) => {
+        scope.setTag('resourceType', resourceType);
+        scope.setTag('resourceId', resourceId);
+        scope.setTag('event', event);
+        scope.setTag('message', message);
+      });
+      Sentry.captureException(e);
+    } else {
+      console.log('broadcast error', e);
+    }
   }
-
-  console.log('Broadcast to clients:', resourceType, resourceId, event);
-  server.of(resourceType).in(resourceId).emit(event, message);
-}
+};
 
 const getRooms = async (resourceType, roomList) => {
   try {
@@ -101,7 +121,7 @@ const getRooms = async (resourceType, roomList) => {
         resolve(rooms);
       });
     });
-  } catch(error) {
+  } catch (error) {
     return [];
   }
 };

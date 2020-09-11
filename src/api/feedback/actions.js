@@ -11,9 +11,9 @@ function updateUsers({pollId, feedbackId, oldState, newState}) {
         action: 'move',
         feedbackId,
         oldState,
-        newState,
+        newState
       },
-    ],
+    ]
   });
 }
 
