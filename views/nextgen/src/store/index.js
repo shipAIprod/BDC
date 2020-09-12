@@ -8,7 +8,8 @@ Vue.use(Vuex);
 
 export default new Vuex.Store({
   state: {
-    pollId: 1,
+    pollId: null,
+    oldPollId: null,
     isActive: true,
     question: '',
     options: [],
@@ -70,6 +71,15 @@ export default new Vuex.Store({
     pollId(state) {
       return state.pollId;
     },
+    oldPollId(state) {
+      return state.oldPollId;
+    },
+    templateName(state) {
+      return state.WEBTemplateName;
+    },
+    viewType(state) {
+      return state.viewType;
+    },
     getPollSettingsByIdLink(state) {
       const domainNameSuffix = {
         production: '',
@@ -122,6 +132,8 @@ export default new Vuex.Store({
         : state.cornerStyle = 'round';
     },
     setPollId(state, pollId) {
+      console.log('setPollId', pollId, state.pollId);
+      state.oldPollId = state.pollId;
       state.pollId = pollId;
     },
     setQuestion(state, question) {
@@ -259,6 +271,8 @@ export default new Vuex.Store({
             stayTunedTemplate
           }
         } = data;
+        console.log('updatePollSettingsOnEvent', pollId, state.pollId);
+        state.oldPollId = state.pollId;
         state.pollId = pollId;
         state.isActive = isActive;
         state.question = question;

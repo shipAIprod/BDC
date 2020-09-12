@@ -36,6 +36,7 @@ var initAnim = false,
 
 $(document).ready(function() {
   BrowserStorage.subscribe('pollSettings', function(data) {
+    console.log('pollSettings', data);
     View.init();
     hasAuthStep && awaitAuth();
     gamification && gamification.init(hasAuthStep);

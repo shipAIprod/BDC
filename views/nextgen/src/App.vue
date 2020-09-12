@@ -47,19 +47,36 @@ export default {
   },
   computed: {
     ...mapState(['showAdmin', 'showTimer', 'headerImage', 'showThankYou', 'loaded', 'fontId', 'fontProvider', 'templateLinks']),
-    ...mapGetters(['fontFamilyCSS', 'accountName', 'pollId', 'websocketConnected'])
+    ...mapGetters(['fontFamilyCSS', 'accountName', 'pollId', 'oldPollId', 'templateName', 'viewType', 'websocketConnected'])
   },
   watch: {
     websocketConnected(connected) {
       if(connected) {
-        this.accountName && this.$socket.sendObj({
+        ['dynamic', 'nextLink'].indexOf(this.viewType) !== -1 && this.accountName &&
+        this.$socket.sendObj({
           action: 'join',
           groupName: `/poll:${this.accountName}`
         });
-        this.$socket.sendObj({
+        this.pollId && this.$socket.sendObj({
           action: 'join',
           groupName: `/poll:${this.pollId}`
         });
+      }
+    },
+    pollId(newPollId) {
+      if(!this.websocketConnected || this.oldPollId === newPollId) return;
+      this.oldPollId && this.$socket.sendObj({
+        action: 'leave',
+        groupName: `/poll:${this.oldPollId}`
+      });
+      this.$socket.sendObj({
+        action: 'join',
+        groupName: `/poll:${newPollId}`
+      });
+    },
+    templateName(name) {
+      if(name !== 'nextGen') {
+        window.location.reload();
       }
     }
   },
