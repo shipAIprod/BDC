@@ -139,8 +139,24 @@ export default new Vuex.Store({
     setQuestion(state, question) {
       state.question = question;
     },
-    setOptions(state, options) {
-      state.options = options;
+    setOptions(state, { options, WEBCorrectOptionId }) {
+      state.options = options.map(({
+        id,
+        optionText: text,
+        percentage: percent,
+        image,
+        nextLink,
+        nextLinkType
+      }) => ({
+        id,
+        text,
+        percent,
+        image,
+        nextLink,
+        nextLinkType,
+        selected: false,
+        correct: WEBCorrectOptionId === id
+      }));
     },
     setActive(state, active) {
       state.isActive = active;
@@ -148,10 +164,8 @@ export default new Vuex.Store({
     setWebVotingEnabled(state, settings) {
       try {
         const {
-          set: {
-            poll_setting: {
-              WEBVotingEnabled
-            }
+          poll_setting: {
+            WEBVotingEnabled
           }
         } = settings;
         state.WEBVotingEnabled = WEBVotingEnabled;
@@ -189,7 +203,7 @@ export default new Vuex.Store({
     setResults(state, data) {
       console.log('setResults', data);
     },
-    updatePollSettingsOnLoad(state, data) {
+    updatePollSettings(state, data) {
       try {
         const {
           WEBVotingEnabled,
@@ -208,10 +222,10 @@ export default new Vuex.Store({
           WEBOnPollClosing,
           WEBResultPageText,
           WEBResultsEnabled: showResults,
-          WEBFontId: fontId,
-          WEBFontProvider: fontProvider,
-          WEBStayTunedBackground: stayTunedBackground,
-          WEBStayTunedTemplate: stayTunedTemplate
+          fontId,
+          fontProvider,
+          stayTunedBackground,
+          stayTunedTemplate
         } = data;
         state.WEBVotingEnabled = WEBVotingEnabled;
         state.WEBBackgroundURI = WEBBackgroundURI;
@@ -235,189 +249,119 @@ export default new Vuex.Store({
         state.stayTunedTemplate = stayTunedTemplate;
       } catch (e) {
         // @todo: Sentry
-        console.log('updatePollSettingsOnLoad err', e);
-      }
-    },
-    updatePollSettingsOnEvent(state, data) {
-      try {
-        const {
-          id: pollId,
-          isActive: isActive,
-          poll_questions: [{
-            poll_options: options,
-            question,
-          }],
-          poll_setting: {
-            WEBBackgroundURI,
-            WEBCallToActionSelectedBackground,
-            WEBCallToActionText,
-            WEBCorrectAnswerText,
-            WEBCorrectOptionId,
-            WEBNextLinkButtonTitle,
-            WEBNextPollId,
-            WEBNextType,
-            WEBOnPollClosing,
-            WEBResultPageText,
-            WEBResultsEnabled: showResults,
-            WEBShowCorrectOption,
-            WEBStoryLinkImage,
-            WEBStoryLinkText,
-            WEBStoryLinkURL,
-            WEBTemplateName,
-            WEBVotingEnabled,
-            fontId,
-            fontProvider,
-            stayTunedBackground,
-            stayTunedTemplate
-          }
-        } = data;
-        console.log('updatePollSettingsOnEvent', pollId, state.pollId);
-        state.oldPollId = state.pollId;
-        state.pollId = pollId;
-        state.isActive = isActive;
-        state.question = question;
-        state.options = options.map(({
-          id,
-          nextLink,
-          nextLinkType,
-          optionImage: image,
-          optionText: text
-        }) => ({
-          id,
-          nextLink,
-          nextLinkType,
-          image,
-          text,
-          percent: 0,
-          selected: false,
-          correct: id === WEBCorrectOptionId
-        }));
-        state.WEBBackgroundURI = WEBBackgroundURI;
-        state.WEBCallToActionSelectedBackground = WEBCallToActionSelectedBackground;
-        state.WEBCallToActionText = WEBCallToActionText;
-        state.WEBCorrectAnswerText = WEBCorrectAnswerText;
-        state.WEBNextLinkButtonTitle = WEBNextLinkButtonTitle;
-        state.WEBNextPollId = WEBNextPollId;
-        state.WEBNextType = WEBNextType;
-        state.WEBOnPollClosing = WEBOnPollClosing;
-        state.WEBResultPageText = WEBResultPageText;
-        state.showResults = showResults;
-        state.WEBShowCorrectOption = WEBShowCorrectOption;
-        state.WEBStoryLinkImage = WEBStoryLinkImage;
-        state.WEBStoryLinkText = WEBStoryLinkText;
-        state.WEBStoryLinkURL = WEBStoryLinkURL;
-        state.WEBTemplateName = WEBTemplateName;
-        state.WEBVotingEnabled = WEBVotingEnabled;
-        state.fontId = fontId;
-        state.fontProvider = fontProvider;
-        state.stayTunedBackground = stayTunedBackground;
-        state.stayTunedTemplate = stayTunedTemplate;
-      } catch (e) {
-        // @todo: Sentry
-        console.log('setNewActivePoll err', e);
+        console.log('updatePollSettings err', e);
       }
     }
   },
   actions: {
-    async loadPollSettings(context) {
+    savePollSettings({ commit }, data) {
+      try {
+        const {
+          id: pollId,
+          isActive,
+          poll_questions: [{
+            question,
+            poll_options: options
+          }],
+          poll_setting: settings
+        } = data;
+        commit('setPollId', pollId);
+        commit('setActive', isActive);
+        commit('setQuestion', question);
+        commit('setOptions', {
+          options,
+          WEBCorrectOptionId: settings.WEBCorrectOptionId
+        });
+        commit('updatePollSettings', settings);
+        commit('setLoaded');
+      } catch (e) {
+        // @todo: Sentry
+        console.log('savePollSettings err', e);
+      }
+    },
+    async loadPollSettings({ dispatch, getters }) {
       try {
         const {
           data: {
-            pollInfo: {
-              id: pollId,
-              poll_questions: [{
-                  question,
-                  poll_options: options
-              }],
-              poll_setting: settings
-            }
+            pollInfo
           }
-        } = await axios.get(context.getters.getPollSettingsByIdLink);
-        context.commit('setPollId', pollId);
-        context.commit('setQuestion', question);
-        context.commit('setOptions', options.map(({
-          id,
-          optionText: text,
-          percentage: percent,
-          image,
-          nextLink,
-          nextLinkType
-        }) => ({
-          id,
-          text,
-          percent,
-          image,
-          nextLink,
-          nextLinkType,
-          selected: false,
-          correct: settings.WEBCorrectOptionId === id
-        })));
-        context.commit('updatePollSettingsOnLoad', settings);
-        context.commit('setLoaded');
+        } = await axios.get(getters.getPollSettingsByIdLink);
+        dispatch('savePollSettings', pollInfo);
       } catch (e) {
         // @todo: Sentry
         console.log('loadPollSettings err', e);
       }
     },
-    toggleSetting(context, key, override = null) {
-      context.commit('toggleSetting', key, override);
+    toggleSetting({ commit }, key, override = null) {
+      commit('toggleSetting', key, override);
     },
-    timeExpired(context) {
-      context.commit('disableVoting');
+    timeExpired({ commit }) {
+      commit('disableVoting');
     },
-    async vote(context, optionId) {
-      context.commit('toggleVote', optionId);
-      if(!context.state.showMultiVote) {
-        context.commit('disableVoting');
+    async vote({ commit, state }, optionId) {
+      commit('toggleVote', optionId);
+      if(!state.showMultiVote) {
+        commit('disableVoting');
 
         await this.$recaptchaLoaded();
         const recaptchaToken = await this.$recaptcha('vote');
 
-        await axios
-          .post(context.state.templateLinks.submitVote, {
-            id: optionId,
-            pollId: context.state.pollId,
-            accountName: context.state.accountName,
-            count: 1,
-            userCookie: new UserToken().getByPollId(context.state.pollId),
-            recaptchaToken
-          });
+        await axios.post(state.templateLinks.submitVote, {
+          id: optionId,
+          pollId: state.pollId,
+          accountName: state.accountName,
+          count: 1,
+          userCookie: new UserToken().getByPollId(state.pollId),
+          recaptchaToken
+        });
       }
     },
-    completeVoting(context) {
-      context.commit('disableVoting');
-      context.commit('completeVoting');
+    completeVoting({ commit }) {
+      commit('disableVoting');
+      commit('completeVoting');
     },
-    setCornerStyle(context, cornerStyle) {
-      context.commit('setCornerStyle', cornerStyle);
+    setCornerStyle({ commit }, cornerStyle) {
+      commit('setCornerStyle', cornerStyle);
     },
-    loadFont(context, font) {
-      context.commit('loadFont', font);
+    loadFont({ commit }, font) {
+      commit('loadFont', font);
     },
-    setBackground(context, background) {
-      context.commit('setBackground', background);
+    setBackground({ commit }, background) {
+      commit('setBackground', background);
     },
     setFeedback(context, data) {
       console.log('setFeedback', data);
       // @todo: Future support
     },
-    setResults(context, data) {
-      context.commit('setResults', data.payload);
+    setResults({ commit }, data) {
+      commit('setResults', data.payload);
     },
-    updatePollSettings(context, data) {
-      console.log('updatePollSettingsOnEvent', data);
-      if(!data.payload.delta) {
-        context.commit('updatePollSettingsOnEvent', data.payload);
-      } else {
-        context.commit('setWebVotingEnabled', data.payload);
+    updatePollSettings({ dispatch, commit }, data) {
+      console.log('updatePollSettings', data);
+      try {
+        const {
+          payload: {
+            delta,
+            set
+          }
+        } = data;
+
+        if(delta) {
+          commit('setWebVotingEnabled', set);
+        } else {
+          dispatch('savePollSettings', set);
+        }
+      } catch (e) {
+        // @todo: Sentry
+        console.log('loadPollSettings err', e);
       }
     },
-    setNewActivePoll(context, data) {
+    setNewActivePoll({ dispatch, commit }, data) {
       console.log('setNewActivePoll', data);
       if(!data.payload) {
-        context.commit('setActive', false);
+        commit('setActive', false);
       } else {
-        context.commit('updatePollSettingsOnEvent', data.payload);
+        dispatch('savePollSettings', data.payload);
       }
     }
   },
