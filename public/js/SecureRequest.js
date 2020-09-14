@@ -26,6 +26,10 @@ var SecureRequest = (function ($, TokenM) {
         connector = '&';
       }
       params.url += connector + 'eId=' + tokens.link;
+    } else if (tokens.authToken) {
+      params.headers = {
+        'Authorization': 'apiKey ' + tokens.authToken
+      };
     } else if (tokens.session) {
       params.headers = {
         'Authorization': 'Bearer ' + tokens.session

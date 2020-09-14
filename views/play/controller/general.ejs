@@ -543,9 +543,6 @@ function putPollContent() {
   } else {
     $('.btn-nextpoll').hide();
   }
-  if(Poll.getAccountLogo().length > 0) {
-    $('.thankyou-end .picto').attr('src', Poll.getAccountLogo());
-  }
 
   var pollOptions = Poll.getOptions(),
       $row = null,
