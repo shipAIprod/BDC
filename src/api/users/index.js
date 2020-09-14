@@ -100,7 +100,7 @@ export const create = [
     } catch (err) {
       if (err instanceof UniqueConstraintError) {
         let message = '';
-        const fieldName = err.errors[0] && err.errors[0].path;
+        const fieldName = (err.errors[0] || { path: '' }).path;
         if (fieldName === 'email') {
           message = 'User with the specified email already exists';
         } else if (fieldName === 'accountName') {
