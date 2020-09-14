@@ -15,7 +15,7 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
 
   const populateTemplates = function() {
     return producerApi
-    .getOnAirTemplates()
+    .getOnAirTemplates(token)
     .then(function(data) {
       $container.find('.prod-asset').remove();
       templates = [];
@@ -50,7 +50,8 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
       .then(function() {
         return templateVfx.init({
           accountName: accountName,
-          id: template.templateId
+          id: template.templateId,
+          token: token
         });
       })
       .catch(function() {

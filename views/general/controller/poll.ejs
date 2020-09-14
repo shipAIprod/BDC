@@ -287,8 +287,13 @@ var Poll = (function() {
     cb = cb || function() {};
     if(!activePollLink) return cb(true);
     var token = SessionToken.get();
+    var apiToken = SessionToken.getApiToken();
     var headers = {};
-    if (token) {
+    if (apiToken) {
+      headers = {
+        'Authorization': 'apiKey ' + apiToken
+      };
+    } else if (token) {
       headers = {
         'Authorization': 'Bearer ' + token
       };

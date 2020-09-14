@@ -3,8 +3,9 @@ var TokenManager = (function(embedId, storage) {
 
   var get = function() {
     return {
-      session: storage.get('token') || "",
-      link: embedId || ""
+      session: storage.get('token') || '',
+      link: embedId || '',
+      authToken: storage.get('apiToken') || ''
     };
   };
 
