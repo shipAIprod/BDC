@@ -289,7 +289,7 @@ const loadAudienceTemplate = (req, res) => {
 
 const getTemplateName = async (model) => {
   try {
-    const { templateName } = await getRequest(model.getTemplateNameLink);
+    const { templateName } = await getRequest(model.getPollSettingsByIdLink);
     return templateName;
   } catch (e) {
     return model.templateName;

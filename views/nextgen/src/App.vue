@@ -23,7 +23,6 @@
 
 <script>
 import { mapState, mapGetters, mapActions } from 'vuex';
-import axios from 'axios';
 
 import Admin from './components/Admin';
 import Preloader from './components/Preloader';
@@ -47,40 +46,50 @@ export default {
     PoweredBy
   },
   computed: {
-    ...mapState(['showAdmin', 'showTimer', 'headerImage', 'showThankYou', 'loaded', 'fontId', 'fontProvider', 'getPollSettingsByIdLink', 'templateLinks']),
-    ...mapGetters(['fontFamilyCSS'])
+    ...mapState(['showAdmin', 'showTimer', 'headerImage', 'showThankYou', 'loaded', 'fontId', 'fontProvider', 'templateLinks']),
+    ...mapGetters(['fontFamilyCSS', 'accountName', 'pollId', 'oldPollId', 'templateName', 'viewType', 'websocketConnected'])
   },
-  mounted() {
+  watch: {
+    websocketConnected(connected) {
+      if(connected) {
+        ['dynamic', 'nextLink'].indexOf(this.viewType) !== -1 && this.accountName &&
+        this.$socket.sendObj({
+          action: 'join',
+          groupName: `/poll:${this.accountName}`
+        });
+        this.pollId && this.$socket.sendObj({
+          action: 'join',
+          groupName: `/poll:${this.pollId}`
+        });
+      }
+    },
+    pollId(newPollId) {
+      if(!this.websocketConnected || this.oldPollId === newPollId) return;
+      this.oldPollId && this.$socket.sendObj({
+        action: 'leave',
+        groupName: `/poll:${this.oldPollId}`
+      });
+      this.$socket.sendObj({
+        action: 'join',
+        groupName: `/poll:${newPollId}`
+      });
+    },
+    templateName(name) {
+      if(name !== 'nextGen') {
+        window.location.reload();
+      }
+    }
+  },
+  methods: {
+    ...mapActions(['loadFont', 'loadPollSettings', 'loadPollResults'])
+  },
+  async mounted() {
     this.loadFont({
       id: this.fontId,
       provider: this.fontProvider
     });
-    axios
-      .get(this.getPollSettingsByIdLink)
-      .then(({ data }) => {
-        const { pollInfo } = data;
-        this.setPollId(pollInfo.id);
-        this.setQuestion(pollInfo.poll_questions[0].question);
-        this.setOptions(pollInfo.poll_questions[0].poll_options.map((option) => {
-          return {
-            id: option.id,
-            text: option.optionText,
-            percent: option.percentage,
-            correct: pollInfo.poll_setting.WEBCorrectOptionId === option.id
-          }
-        }));
-        this.toggleSetting('showResults', pollInfo.poll_setting.WEBResultsEnabled);
-        if(pollInfo.poll_setting.fontId && pollInfo.poll_setting.fontProvider) {
-          this.loadFont({
-            id: pollInfo.poll_setting.fontId,
-            provider: pollInfo.poll_setting.fontProvider
-          });
-        }
-        this.setLoaded();
-      });
-  },
-  methods: {
-    ...mapActions(['loadFont', 'setLoaded', 'setPollId', 'setQuestion', 'setOptions', 'toggleSetting'])
+    await this.loadPollSettings();
+    await this.loadPollResults();
   }
 }
 </script>
