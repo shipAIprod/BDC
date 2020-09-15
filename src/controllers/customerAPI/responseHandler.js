@@ -108,6 +108,7 @@ export function forPollList(req, res) {
     if (poll.poll_questions && poll.poll_questions[0]) {
       returnValue.poll.push({
         pollID: poll.id,
+        isActive: !!poll.isActive,
         creationDate: poll.createdAt,
         question: poll.poll_questions[0].question,
       });
