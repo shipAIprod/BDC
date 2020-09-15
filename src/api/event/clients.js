@@ -11,7 +11,7 @@ const supportedResourceTypes = {
 };
 
 function logger(message) {
-  if(process.env.NODE_ENV !== 'prod') {
+  if (process.env.NODE_ENV !== 'prod') {
     return console.log(message);
   }
 }
@@ -23,7 +23,7 @@ function setup(sServer = null) {
   server = sServer;
 
   // Setup namespaces for supportedResourceTypes
-  for(const resourceType in supportedResourceTypes) {
+  for (const resourceType in supportedResourceTypes) {
     server.of(resourceType).on('connect', subscriptionSetup);
   }
 }
@@ -34,16 +34,16 @@ function subscriptionSetup(socket) {
     return AceController.subscriptionSetup(socket);
   }
   socket.on('register', (resourceIds) => {
-    if(!resourceIds ||
+    if (!resourceIds ||
        !Array.isArray(resourceIds)) {
       logger('Missing resourceIds');
       return;
     }
     let resourceId = null;
-    for(const index in resourceIds) {
+    for (const index in resourceIds) {
       resourceId = resourceIds[index];
-      if(!resourceId ||
-         ['string', 'number'].indexOf(typeof resourceId) === -1) {
+      if (!resourceId ||
+         ['string', 'number'].includes(typeof resourceId)) {
         logger('Invalid resourceId');
         continue;
       }
@@ -52,16 +52,16 @@ function subscriptionSetup(socket) {
     }
   });
   socket.on('deregister', (resourceIds) => {
-    if(!resourceIds ||
+    if (!resourceIds ||
        !Array.isArray(resourceIds)) {
       logger('Missing resourceIds');
       return;
     }
     let resourceId = null;
-    for(const index in resourceIds) {
+    for (const index in resourceIds) {
       resourceId = resourceIds[index];
-      if(!resourceId ||
-         ['string', 'number'].indexOf(typeof resourceId) === -1) {
+      if (!resourceId ||
+         ['string', 'number'].includes(typeof resourceId)) {
         logger('Invalid resourceId');
         continue;
       }
@@ -78,13 +78,15 @@ const broadcast = async (resourceType, resourceId, event, message) => {
   try {
     if (!server) {
       throw new Error('Server is not ready');
-    } else if (typeof resourceType !== 'string' ||
-      ['string', 'number'].indexOf(typeof resourceId) === -1 ||
+    }
+    if (typeof resourceType !== 'string' ||
+      ['string', 'number'].includes(typeof resourceId) ||
       typeof event !== 'string' ||
       typeof message === 'undefined') {
       throw new Error('Missing parameters');
-    } else if (!supportedResourceTypes[resourceType] ||
-      supportedResourceTypes[resourceType].indexOf(event) === -1) {
+    }
+    if (!supportedResourceTypes[resourceType] ||
+      supportedResourceTypes[resourceType].includes(event)) {
       throw new Error('Unsupported resourceType / event');
     }
   

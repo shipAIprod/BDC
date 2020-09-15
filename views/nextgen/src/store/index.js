@@ -28,16 +28,16 @@ export default new Vuex.Store({
     stayTunedTemplate: 'rainbow',
     fontLoaded: false,
     background: null,
-    WEBBackgroundURI: "none",
-    WEBCallToActionSelectedBackground: "none",
-    WEBCallToActionText: "",
+    WEBBackgroundURI: 'none',
+    WEBCallToActionSelectedBackground: 'none',
+    WEBCallToActionText: '',
     WEBCorrectAnswerText: null,
     WEBNextLinkButtonTitle: null,
     WEBNextPollId: null,
-    WEBNextType: "none",
-    WEBTemplateName: "nextGen",
-    WEBOnPollClosing: "results",
-    WEBResultPageText: "Results",
+    WEBNextType: 'none',
+    WEBTemplateName: 'nextGen',
+    WEBOnPollClosing: 'results',
+    WEBResultPageText: 'Results',
     WEBShowCorrectOption: false,
     WEBStoryLinkImage: null,
     WEBStoryLinkText: null,
@@ -236,55 +236,7 @@ export default new Vuex.Store({
       console.log('updateTotalVotes', state.options, state.totalVotes);
     },
     updatePollSettings(state, data) {
-      try {
-        const {
-          WEBVotingEnabled,
-          WEBBackgroundURI,
-          WEBShowCorrectOption,
-          WEBCorrectOptionId,
-          WEBCorrectAnswerText,
-          WEBNextType,
-          WEBNextPollId,
-          WEBTemplateName,
-          WEBStoryLinkURL,
-          WEBStoryLinkImage,
-          WEBStoryLinkText,
-          WEBCallToActionText,
-          WEBNextLinkButtonTitle,
-          WEBOnPollClosing,
-          WEBResultPageText,
-          WEBResultsEnabled: showResults,
-          fontId,
-          fontProvider,
-          generalLimit,
-          stayTunedBackground,
-          stayTunedTemplate
-        } = data;
-        state.WEBVotingEnabled = WEBVotingEnabled;
-        state.WEBBackgroundURI = WEBBackgroundURI;
-        state.WEBShowCorrectOption = WEBShowCorrectOption;
-        state.WEBCorrectOptionId = WEBCorrectOptionId;
-        state.WEBCorrectAnswerText = WEBCorrectAnswerText;
-        state.WEBNextType = WEBNextType;
-        state.WEBNextPollId = WEBNextPollId;
-        state.WEBTemplateName = WEBTemplateName;
-        state.WEBStoryLinkURL = WEBStoryLinkURL;
-        state.WEBStoryLinkImage = WEBStoryLinkImage;
-        state.WEBStoryLinkText = WEBStoryLinkText;
-        state.WEBCallToActionText = WEBCallToActionText;
-        state.WEBNextLinkButtonTitle = WEBNextLinkButtonTitle;
-        state.WEBOnPollClosing = WEBOnPollClosing;
-        state.WEBResultPageText = WEBResultPageText;
-        state.showResults = showResults;
-        state.fontId = fontId;
-        state.fontProvider = fontProvider;
-        state.generalLimit = generalLimit;
-        state.stayTunedBackground = stayTunedBackground;
-        state.stayTunedTemplate = stayTunedTemplate;
-      } catch (e) {
-        // @todo: Sentry
-        console.log('updatePollSettings err', e);
-      }
+      Object.assign(state, data);
     }
   },
   actions: {
@@ -421,11 +373,9 @@ export default new Vuex.Store({
           }
         } = data;
 
-        if(delta) {
-          commit('setWebVotingEnabled', set);
-        } else {
+        delta ?
+          commit('setWebVotingEnabled', set) :
           dispatch('savePollSettings', set);
-        }
       } catch (e) {
         // @todo: Sentry
         console.log('updatePollSettings err', e);
@@ -433,11 +383,9 @@ export default new Vuex.Store({
     },
     setNewActivePoll({ dispatch, commit }, data) {
       console.log('setNewActivePoll', data);
-      if(!data.payload) {
-        commit('setActive', false);
-      } else {
+      !data.payload ?
+        commit('setActive', false) :
         dispatch('savePollSettings', data.payload);
-      }
     }
   },
   modules: {
