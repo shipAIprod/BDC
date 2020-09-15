@@ -97,14 +97,10 @@ export function forFeedback(req, res) {
 
 
 export function forPollList(req, res) {
-  if (!req.polls || !req.polls.length) {
-    return res.send(noActivePoll(req.query.output));
-  }
   let poll;
-  const returnValue = { count: req.polls.length, poll: [] };
+  const returnValue = { count: ((req || {}).polls || {}).length || 0, poll: [] };
   for (let i = 0; i < req.polls.length; ++i) {
     poll = req.polls[i];
-
     if (poll.poll_questions && poll.poll_questions[0]) {
       returnValue.poll.push({
         pollID: poll.id,
@@ -114,11 +110,10 @@ export function forPollList(req, res) {
       });
     }
   }
-
   if (req.query.output === 'xml') {
     res.send(js2xmlparser.parse('polls', returnValue));
   } else {
-    res.send({ poll: returnValue });
+    res.send(returnValue);
   }
 }
 
