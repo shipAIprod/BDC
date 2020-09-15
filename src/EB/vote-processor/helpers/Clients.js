@@ -16,7 +16,7 @@ const broadcast = async (resource, instance, event, data) => {
     console.log('broadcast', resource, instance, event);
     clients.of('/' + resource).in(instance).emit(event, data);
     await websocketLib.broadcast({
-      resourceType: resource,
+      resourceType: `/${resource}`,
       resourceId: instance,
       eventName: event,
       payload: data

@@ -81,7 +81,7 @@ export default {
     }
   },
   methods: {
-    ...mapActions(['loadFont', 'loadPollSettings'])
+    ...mapActions(['loadFont', 'loadPollSettings', 'loadPollResults'])
   },
   async mounted() {
     this.loadFont({
@@ -89,6 +89,7 @@ export default {
       provider: this.fontProvider
     });
     await this.loadPollSettings();
+    await this.loadPollResults();
   }
 }
 </script>

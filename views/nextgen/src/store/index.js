@@ -13,6 +13,7 @@ export default new Vuex.Store({
     isActive: true,
     question: '',
     options: [],
+    totalVotes: 0,
     showTimer: false,
     showThankYou: false,
     showAnimatedBackground: false,
@@ -21,6 +22,7 @@ export default new Vuex.Store({
     showAdmin: false,
     cornerStyle: 'round',
     fontProvider: 'google',
+    generalLimit: 1,
     fontId: 'Open Sans',
     stayTunedBackground: null,
     stayTunedTemplate: 'rainbow',
@@ -88,6 +90,14 @@ export default new Vuex.Store({
       };
       return `https://vote${ domainNameSuffix[state.environment] }.excitem.com/api/user/${state.accountName}/poll/active/settings?viewType=${state.viewType}`;
     },
+    getPollResultsByIdLink(state) {
+      const domainNameSuffix = {
+        production: '',
+        staging: 'qa',
+        local: 'l'
+      };
+      return `https://vote${ domainNameSuffix[state.environment] }.excitem.com/api/poll/${state.pollId}/results`;
+    },
     accountName(state) {
       return state.accountName;
     },
@@ -139,7 +149,7 @@ export default new Vuex.Store({
     setQuestion(state, question) {
       state.question = question;
     },
-    setOptions(state, { options, WEBCorrectOptionId }) {
+    setOptions(state, { options, WEBCorrectOptionId, WEBShowCorrectOption }) {
       state.options = options.map(({
         id,
         optionText: text,
@@ -155,7 +165,7 @@ export default new Vuex.Store({
         nextLink,
         nextLinkType,
         selected: false,
-        correct: WEBCorrectOptionId === id
+        correct: WEBCorrectOptionId === id && WEBShowCorrectOption
       }));
     },
     setActive(state, active) {
@@ -200,8 +210,30 @@ export default new Vuex.Store({
     setLoaded(state) {
       state.loaded = true;
     },
-    setResults(state, data) {
-      console.log('setResults', data);
+    updateOptionsResult(state, data) {
+      for(let optionId in data) {
+        const index = state.options.findIndex(({ id }) =>
+          id === +optionId
+        );
+        if(index === -1) continue;
+        state.options[index].percent = data[state.options[index].id];
+      }
+      console.log('updateOptionsResult', state.options, state.totalVotes);
+    },
+    updateOptionsResultFromVotes(state, votes) {
+      for(let optionId in votes) {
+        const index = state.options.findIndex(({ id }) =>
+          id === +optionId
+        );
+        if(index === -1) continue;
+        state.options[index].percent = Math.round((((state.options[index].percent * state.totalVotes / 100) + votes[state.options[index].id]) / (state.totalVotes + votes[state.options[index].id])) * 10000) / 100;
+        state.totalVotes += votes[state.options[index].id];
+      }
+      console.log('updateOptionsResultFromVotes', state.options, state.totalVotes);
+    },
+    updateTotalVotes(state, total) {
+      state.totalVotes = total;
+      console.log('updateTotalVotes', state.options, state.totalVotes);
     },
     updatePollSettings(state, data) {
       try {
@@ -224,6 +256,7 @@ export default new Vuex.Store({
           WEBResultsEnabled: showResults,
           fontId,
           fontProvider,
+          generalLimit,
           stayTunedBackground,
           stayTunedTemplate
         } = data;
@@ -245,6 +278,7 @@ export default new Vuex.Store({
         state.showResults = showResults;
         state.fontId = fontId;
         state.fontProvider = fontProvider;
+        state.generalLimit = generalLimit;
         state.stayTunedBackground = stayTunedBackground;
         state.stayTunedTemplate = stayTunedTemplate;
       } catch (e) {
@@ -270,7 +304,8 @@ export default new Vuex.Store({
         commit('setQuestion', question);
         commit('setOptions', {
           options,
-          WEBCorrectOptionId: settings.WEBCorrectOptionId
+          WEBCorrectOptionId: settings.WEBCorrectOptionId,
+          WEBShowCorrectOption: settings.WEBShowCorrectOption
         });
         commit('updatePollSettings', settings);
         commit('setLoaded');
@@ -290,6 +325,21 @@ export default new Vuex.Store({
       } catch (e) {
         // @todo: Sentry
         console.log('loadPollSettings err', e);
+      }
+    },
+    async loadPollResults({ commit, getters }) {
+      try {
+        const {
+          data: {
+            percentages,
+            total
+          }
+        } = await axios.get(getters.getPollResultsByIdLink);
+        commit('updateOptionsResult', percentages);
+        commit('updateTotalVotes', total);
+      } catch (e) {
+        // @todo: Sentry
+        console.log('loadPollResults err', e);
       }
     },
     toggleSetting({ commit }, key, override = null) {
@@ -334,7 +384,32 @@ export default new Vuex.Store({
       // @todo: Future support
     },
     setResults({ commit }, data) {
-      commit('setResults', data.payload);
+      try {
+        console.log('setResults', data);
+        const {
+          payload: {
+            delta,
+            set
+          }
+        } = data;
+        if(delta) {
+          commit('updateOptionsResultFromVotes', set);
+        } else {
+          const results = {};
+          const {
+            percentages,
+            total
+          } = set;
+          for(let optionId in percentages) {
+            results[+optionId.replace('id', '')] = percentages[optionId];
+          }
+          commit('updateOptionsResult', results);
+          commit('updateTotalVotes', total);
+        }
+      } catch (e) {
+        // @todo: Sentry
+        console.log('setResults err', e);
+      }
     },
     updatePollSettings({ dispatch, commit }, data) {
       console.log('updatePollSettings', data);
@@ -353,7 +428,7 @@ export default new Vuex.Store({
         }
       } catch (e) {
         // @todo: Sentry
-        console.log('loadPollSettings err', e);
+        console.log('updatePollSettings err', e);
       }
     },
     setNewActivePoll({ dispatch, commit }, data) {
