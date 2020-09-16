@@ -7,7 +7,7 @@ import getPoll from '../../controllers/poll/getPoll';
 import update from '../../controllers/poll/update';
 import removePollDDB from '../../controllers/poll/DDB/removePoll';
 import errorCodes from '../../errorHandlers/createPoll';
-import PollQuestion from "../../models/poll_question";
+import * as webPollLib from '../../lib/webPoll';
 
 function prepareData (req, res, next) {
   req.userId = req.user.id;
@@ -32,10 +32,11 @@ let checkIfActivePollExist = (req, res, next) => {
             pollId: poll.id,
             isDeletion: false,
             userId: req.userId
-          }, (err) => {
+          }, async (err) => {
             if(err) {
               return res.errorHandler('ddb_poll_not_removed');
             }
+            await webPollLib.stopPoll(poll.id);
             next();
           });
         })

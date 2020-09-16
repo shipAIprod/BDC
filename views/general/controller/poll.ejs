@@ -47,8 +47,10 @@ var Poll = (function() {
   BrowserStorage.subscribe('pollSettings', function(data) {
     if (data) {
       initPollId = data.initPollId;
+      audienceQaLink = data.audienceQaLink;
+      audienceQaEnabled = data.audienceQaEnabled;
       pollInfo = data.pollInfo;
-      requestId = (pollInfo && pollInfo.id) || 0;
+      requestId = (pollInfo || {}).id || 0
     }
 
     if(pollEventsManager) {

@@ -10,12 +10,12 @@ import logger from '../../controllers/aws/logging';
 import {UnauthorizedError} from '../../lib/errors/http';
 import PollSettings from '../../models/poll_settings';
 import stopPoll from '../../controllers/poll/stop';
-import getUser from '../../controllers/user/get';
 import VotePercentages from '../../api/poll/votePercentages';
 import clients from '../event/clients';
 import hash from 'hash.js';
 import * as userLib from '../../lib/users';
 import ActivationLock from '../../controllers/poll/activationLock';
+import * as webPollLib from '../../lib/webPoll';
 const { Op } = require('sequelize');
 
 /**
@@ -90,10 +90,11 @@ const remove = (req, res) => {
         pollId,
         isDeletion: true,
         userId
-      }, (err) => {
+      }, async (err) => {
         if(err) {
           return res.status(400).json({ error: 'Failed to remove'});
         }
+        await webPollLib.stopPoll(pollId);
         update.pollPositionsOnPollDeletion(pollId, req.user.id, (err) => {
           if(err) {
             return res.status(400).end({ error: 'Failed to re-order polls'});
@@ -172,11 +173,12 @@ const activate = async (req, res, next) => {
                   pollId: poll.id,
                   isDeletion: false,
                   userId
-                }, (err) => {
+                }, async (err) => {
                   if (err) {
                     lock.unlock();
                     return res.status(400).json({ error: 'Failed to activate' });
                   }
+                  await webPollLib.stopPoll(poll.id);
                   doActivate(poll.id);
                 });
                 console.log('Poll settings updated for poll ', pollId);

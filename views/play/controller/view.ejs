@@ -23,6 +23,7 @@ var View = (function() {
         var header = $('.header-template .grid-head').clone();
         $('body').append(header);
         $('body').addClass('has-header');
+        $('.go-to-audienceQa').attr('href', audienceQaLink + '?' + Poll.getActiveLinkParams());
       }
     }
   }

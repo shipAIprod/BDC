@@ -30,9 +30,7 @@
 
       initAnimation();
       setupListeners();
-      if (accountName) {
-        filters.push(accountName);
-      }
+      accountName && filters.push(accountName);
 
       PollS.init(filters);
       PollS.register([
