@@ -100,6 +100,12 @@ export default new Vuex.Store({
       };
       return `https://vote${ domainNameSuffix[state.environment] }.excitem.com/api/poll/${state.pollId}/results`;
     },
+    getStayTunedLink(state) {
+      const template = (state.stayTunedTemplate === 'custom')
+        ? state.stayTunedTemplate + '?background=' + state.stayTunedBackground
+        : state.stayTunedTemplate || 'rainbow';
+      return `${state.basePath}play/stay-tuned-template/${template}`;
+    },
     accountName(state) {
       return state.accountName;
     },

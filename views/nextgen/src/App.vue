@@ -18,6 +18,7 @@
     <transition name="block-5">
       <PoweredBy v-if="loaded" />
     </transition>
+    <StayTuned v-if="!loaded" />
   </section>
 </template>
 
@@ -32,6 +33,7 @@ import HeaderImage from './components/HeaderImage';
 import Question from './components/Question';
 import Options from './components/Options';
 import PoweredBy from './components/PoweredBy';
+import StayTuned from './components/StayTuned';
 
 export default {
   name: 'App',
@@ -43,7 +45,8 @@ export default {
     HeaderImage,
     Question,
     Options,
-    PoweredBy
+    PoweredBy,
+    StayTuned
   },
   computed: {
     ...mapState(['showAdmin', 'showTimer', 'headerImage', 'showThankYou', 'loaded', 'fontId', 'fontProvider', 'templateLinks']),
