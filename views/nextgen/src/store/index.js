@@ -218,7 +218,7 @@ export default new Vuex.Store({
           id === +optionId
         );
         if(index === -1) continue;
-        state.options[index].percent = data[state.options[index].id];
+        state.options[index].percent = data[state.options[index].id] || 0;
       }
       console.log('updateOptionsResult', state.options, state.totalVotes);
     },
