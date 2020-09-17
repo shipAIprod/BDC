@@ -39,19 +39,11 @@ const updateByKeyValuesAsync = async (pollId, userId, keys, values) => {
   try {
     if (!pollId || !userId || !(keys || []).length ||
       !(values || []).length || keys.length !== values.length) {
-      throw new BallotError({
-        message: 'Missing parameter',
-        id: 'UPDATE_BY_KEY_VALUES',
-        statusCode: 400
-      });
+      throw new Error('Missing parameter');
     }
     const poll = await Poll.findOne({ where: { id: pollId, userId } });
     if (!poll) {
-      throw new BallotError({
-        message: 'Poll is not found',
-        id: 'UPDATE_BY_KEY_VALUES',
-        statusCode: 400
-      });
+      throw new Error('Poll is not found');
     }
     const data = {};
     for (let i = 0; i < keys.length; i++) {
@@ -59,7 +51,11 @@ const updateByKeyValuesAsync = async (pollId, userId, keys, values) => {
     }
     await poll.update(data);
   } catch (e) {
-    next(e);
+    throw new BallotError({
+      message: e,
+      id: 'UPDATE_BY_KEY_VALUES',
+      statusCode: 400
+    });
   }
 };
 
