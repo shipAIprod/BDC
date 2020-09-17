@@ -109,6 +109,34 @@ export default new Vuex.Store({
     isDynamicLink(state) {
       return ['dynamic', 'nextPoll', 'CTA', 'leaderboard'].includes(state.viewType);
     },
+    getPlayLink() {
+      const append = this.accountName ? this.accountName + '/' : '';
+      return this.templateLinks.playBase + append;
+    },
+    getNextLink(state) {
+      var nextLink = '';
+      var targetPollId = 0;
+      const playLink = this.getPlayLink();
+      if (state.selectedOption.nextLink && state.selectedOption.nextLinkType) {
+        if (state.selectedOption.nextLinkType === 'poll') {
+          nextLink = playLink + state.selectedOption.nextLink;
+        } else {
+          nextLink = state.selectedOption.nextLink;
+        }
+      } else {
+        var nextType = this.WEBNextType || '';
+        if (nextType === 'poll') {
+          targetPollId = this.WEBNextPollId;
+          nextLink = (targetPollId) ? playLink + '/' + targetPollId : '';
+        } else if (nextType === 'leaderboard') {
+          nextLink = playLink + '/leaderboard';
+        } else if (nextType === 'callToAction') {
+          targetPollId = this.pollId;
+          nextLink = (targetPollId) ? playLink + '/' + targetPollId + '/message' : '';
+        }
+      }
+      return nextLink;
+    },
     accountName(state) {
       return state.accountName;
     },
