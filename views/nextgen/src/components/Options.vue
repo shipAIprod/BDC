@@ -45,7 +45,7 @@
       <NextButton v-if="votingComplete && getNextLink" />
     </transition>
     <transition appear name="story-button">
-      <StoryButton v-if="votingComplete && WEBStoryLinkURL" />
+      <StoryButton v-if="votingComplete" />
     </transition>
   </section>
 </template>

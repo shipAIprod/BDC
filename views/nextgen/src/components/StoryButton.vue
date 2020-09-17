@@ -2,9 +2,16 @@
   <section :class="{ 
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square',
+    'align-left': formattedWEBStoryLinkImage || true,
     fontLoaded
   }">
-    
+    <button :style="{ fontFamily: fontFamilyCSS }" v-on:click="submit($event)">
+      <div class="swimg">
+        <!-- <img :src="formattedWEBStoryLinkImage" :alt="WEBStoryLinkText"> -->
+        <img src="https://placehold.it/200x200" :alt="WEBStoryLinkText">
+      </div>
+      <span>{{WEBStoryLinkText}}</span>
+    </button>
   </section>
 </template>
 
@@ -18,19 +25,15 @@ export default {
   computed: {
     ...mapState([
       'cornerStyle',
-      'fontLoaded'
+      'fontLoaded',
+      'WEBStoryLinkText'
     ]),
     ...mapGetters([
       'fontFamilyCSS',
+      'formattedWEBStoryLinkImage',
       'formattedWEBStoryLinkURL'
     ])
   },
-  // WEBStoryLinkURL(state) {
-  //   if (pollInfo.poll_setting.WEBStoryLinkURL && !pollInfo.poll_setting.WEBStoryLinkURL.lastIndexOf('http', 0) === 0) {
-  //     pollInfo.poll_setting.WEBStoryLinkURL = 'http://' + pollInfo.poll_setting.WEBStoryLinkURL;
-  //   }
-  //   return 
-  // },
   methods: {
     submit(event) {
       event.preventDefault();
@@ -48,7 +51,7 @@ section {
 }
 
 button {
-  font-size: var(--answer-fontsize);
+  font-size: 0;
   line-height: 1em;
   padding: 16px 20px 14px;
   text-align: center;
@@ -64,12 +67,52 @@ button {
   &:disabled {
     cursor: not-allowed;
   }
+
+  &:hover {
+    .swimg {
+      transform: scale(1.1);
+      transition-delay: 0s;
+    }
+  }
+
+  span {
+    font-size: var(--answer-fontsize);
+    vertical-align: middle;
+  }
+
+  .swimg {
+    width: var(--answer-img-width);
+    height: var(--answer-img-height);
+    border-radius: var(--answer-img-radius);
+    overflow: hidden;
+    margin: -9px;
+    margin-left: -10px;
+    margin-right: 14px;
+    display: inline-block;
+    vertical-align: middle;
+    flex: 0 0 auto;
+    transition: all 2500ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform: scale(1);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
 }
 
 .style-square {
 
   button {
     border-radius: 4px;
+  }
+}
+
+.align-left {
+  
+  button {
+    text-align: left;
   }
 }
 
