@@ -24,11 +24,16 @@ export default {
       'cornerStyle',
       'fontLoaded'
     ]),
-    ...mapGetters(['fontFamilyCSS'])
+    ...mapGetters([
+      'fontFamilyCSS',
+      'getNextLink'
+    ])
   },
   methods: {
     submit(event) {
       event.preventDefault();
+      console.log(this.getNextLink);
+      window.location.href = this.getNextLink;
     }
   }
 }
