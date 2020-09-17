@@ -172,18 +172,17 @@ function formReqForPollCreation(req, res, next) {
   next();
 }
 
-function stopPoll(req, res, next) {
+async function stopPoll(req, res, next) {
   const pollId = req.query.pollId;
   if (!pollId) {
     return res.send(responseHandler.errorHandler(328, 'Poll ID is missing', req.query.output));
   }
-
-  stopPollController(pollId, req.userFromCustomerAPI.id, (error) => {
-    if (error) {
-      return res.send(responseHandler.errorHandler(325, 'No user matched. Wrong token and/or email.', req.query.output));
-    }
+  try {
+    await stopPollController(pollId, req.userFromCustomerAPI.id);
     next();
-  });
+  } catch (e) {
+    return res.send(responseHandler.errorHandler(325, 'No user matched. Wrong token and/or email.', req.query.output));
+  }
 }
 
 const starFeedback = async (req, res, next) => {

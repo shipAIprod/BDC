@@ -16,6 +16,8 @@ import hash from 'hash.js';
 import * as userLib from '../../lib/users';
 import ActivationLock from '../../controllers/poll/activationLock';
 import * as webPollLib from '../../lib/webPoll';
+import * as pollSettingsLib from '../../lib/pollSettings';
+import BallotError from '../../lib/errors/BallotError';
 const { Op } = require('sequelize');
 
 /**
@@ -24,17 +26,20 @@ const { Op } = require('sequelize');
  * @param req
  * @param res
  */
-const stop = (req, res) => {
-  if (!req.body.pollId) {
-    return res.status(400).json({ error: "Missing parameter: poll Id is required"});
-  }
-  stopPoll(req.body.pollId, req.user.id, (error) => {
-    if (error) {
-      console.log('error when stopping poll', error);
-      return res.status(400).json({ error: "Poll wasn't stopped"});
+const stop = async (req, res, next) => {
+  try {
+    if (!req.body.pollId) {
+      throw new BallotError({
+        message: 'Missing parameter: poll Id is required',
+        id: 'POLL_STOP',
+        statusCode: 400
+      });
     }
+    await stopPoll(req.body.pollId, req.user.id);
     res.send({});
-  });
+  } catch (e) {
+    next(e);
+  }
 };
 
 const updatePollPosition = (req, res) => {
@@ -80,30 +85,41 @@ const stopUsingLink = (req, res) => {
  * @param req
  * @param res
  */
-const remove = (req, res) => {
-  const pollId = +req.query.pollId;
-  const userId = req.user.id;
 
-  update.updateByKeyValues(pollId, userId, ['isDeleted', 'isActive'], [true, false],
-    () => {
-      removePollDDB({
-        pollId,
-        isDeletion: true,
-        userId
-      }, async (err) => {
-        if(err) {
-          return res.status(400).json({ error: 'Failed to remove'});
-        }
-        await webPollLib.stopPoll(pollId);
-        update.pollPositionsOnPollDeletion(pollId, req.user.id, (err) => {
-          if(err) {
-            return res.status(400).end({ error: 'Failed to re-order polls'});
-          }
-          res.send();
+const remove = async (req, res, next) => {
+  try {
+    const pollId = +req.query.pollId;
+    const userId = req.user.id;
+    await update.updateByKeyValuesAsync(pollId, userId, ['isDeleted', 'isActive'], [true, false]);
+    // @todo replace this function with async one
+    removePollDDB({
+      pollId,
+      isDeletion: true,
+      userId
+    }, async (e) => {
+      if (e) {
+        throw new BallotError({
+          message: e,
+          id: 'REMOVE_POLL',
+          statusCode: 400
         });
-
+      }
+      await webPollLib.stopPoll(pollId);
+      // @todo replace this function with async one
+      update.pollPositionsOnPollDeletion(pollId, req.user.id, (e) => {
+        if (e) {
+          throw new BallotError({
+            message: e,
+            id: 'POLL_POSITION_ON_POLL_DELETION',
+            statusCode: 400
+          });
+        }
+        res.send();
       });
-    }, error => res.status(400).json({ error}));
+    });
+  } catch (e) {
+    next(e);
+  }
 };
 
 /**
@@ -136,74 +152,68 @@ const activate = async (req, res, next) => {
         callback(true);
       }, () => callback(false, 'Failed to activate'));
     };
-    const doActivate = (stoppedPollId) => {
-      update.updateByKeyValues(pollId, userId, ['isActive'], [true],
-        () => {
-          insertDataIntoDDB({
-            poll: currentPoll,
-            userData: req.user,
-            makePollActive: true,
-            isNew: false
-          }, (err) => {
-            lock.unlock();
-            if (err) {
-              return res.status(400);
-            }
-            req.returnData = {
-              stoppedPollId
-            };
-            next();
+    const doActivate = async (stoppedPollId) => {
+      await update.updateByKeyValuesAsync(pollId, userId, ['isActive'], [true]);
+      await insertDataIntoDDB({
+        poll: currentPoll,
+        userData: req.user,
+        makePollActive: true,
+        isNew: false
+      }, (e) => {
+        lock.unlock();
+        if (e) {
+          throw new BallotError({
+            message: e,
+            id: 'POLL_ACTIVATION',
+            statusCode: 400
           });
-        }, (error) => {
-          lock.unlock();
-          res.status(400).json({ error })
-        });
+        }
+        req.returnData = {
+          stoppedPollId
+        };
+        next();
+      });
     };
     canBeActivated(async (activationAllowed, errorMessage) => {
       if (!activationAllowed) {
-        lock.unlock();
-        return res.status(400).json({ error: errorMessage });
+        throw new BallotError({
+          message: errorMessage,
+          id: 'POLL_ACTIVATION',
+          statusCode: 400
+        });
       }
-      getPoll.getActive(userId, (poll) => {
-        if (poll) {
-          update.updateByKeyValues(poll.id, userId, ['isActive'], [false], () => {
-            PollSettings.update({ scheduled: false }, { where: { pollId: poll.id } })
-              .then(data => {
-                removePollDDB({
-                  pollId: poll.id,
-                  isDeletion: false,
-                  userId
-                }, async (err) => {
-                  if (err) {
-                    lock.unlock();
-                    return res.status(400).json({ error: 'Failed to activate' });
-                  }
-                  await webPollLib.stopPoll(poll.id);
-                  doActivate(poll.id);
-                });
-                console.log('Poll settings updated for poll ', pollId);
-                console.log('returned data  ', data);
-              }).catch(err => {
-              lock.unlock();
-              console.log('error when updating poll settings scheduled', err);
-              return res.status(400);
+      const poll = await getPoll.getActiveAsync(userId);
+      if (poll) {
+        await update.updateByKeyValuesAsync(poll.id, userId, ['isActive'], [false]);
+        await pollSettingsLib.updateByPollId({
+          pollId: poll.id,
+          data: { scheduled: false }
+        });
+        removePollDDB({
+          pollId: poll.id,
+          isDeletion: false,
+          userId
+        }, async (err) => {
+          if (err) {
+            throw new BallotError({
+              message: 'Failed to activate',
+              id: 'POLL_ACTIVATION',
+              statusCode: 400
             });
-          }, (error) => {
-            lock.unlock();
-            res.status(400).json({ error });
-          });
-        } else {
-          doActivate();
-        }
-      });
+          }
+          await webPollLib.stopPoll(poll.id);
+          await doActivate(poll.id);
+        });
+      } else {
+        await doActivate();
+      }
     });
-  } catch (error) {
+  } catch (e) {
     lock && lock.unlock();
-    if (error.message === 'Activation is in progress') {
-      res.status(400).json({ error: error.message });
+    if (e.message === 'Activation is in progress') {
+      res.status(400).json({ error: e.message });
     } else {
-      error.status = 400;
-      next(error);
+      next(e);
     }
   }
 };

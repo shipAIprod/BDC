@@ -1,5 +1,4 @@
 import createPoll from '../../controllers/poll/create';
-import PollSettings from '../../models/poll_settings';
 import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
 import insertAnalytics from '../../controllers/poll/DDB/editAnalytics';
 import createFBPoll from '../../controllers/facebook/createPoll';
@@ -8,6 +7,8 @@ import update from '../../controllers/poll/update';
 import removePollDDB from '../../controllers/poll/DDB/removePoll';
 import errorCodes from '../../errorHandlers/createPoll';
 import * as webPollLib from '../../lib/webPoll';
+import * as pollSettingsLib from '../../lib/pollSettings';
+import BallotError from '../../lib/errors/BallotError';
 
 function prepareData (req, res, next) {
   req.userId = req.user.id;
@@ -18,40 +19,35 @@ function prepareData (req, res, next) {
   next();
 }
 
-let checkIfActivePollExist = (req, res, next) => {
-  if (!req.body.isActive) {
-    next();
-    return;
-  }
-  getPoll.getActive(req.userId, poll => {
-    if (poll) {
-      update.updateByKeyValues(poll.id, req.userId, ['isActive'], [false], () => {
-        PollSettings.update({scheduled: false}, {where: {pollId: poll.id}})
-        .then(data => {
-          removePollDDB({
-            pollId: poll.id,
-            isDeletion: false,
-            userId: req.userId
-          }, async (err) => {
-            if(err) {
-              return res.errorHandler('ddb_poll_not_removed');
-            }
-            await webPollLib.stopPoll(poll.id);
-            next();
-          });
-        })
-        .catch(err => {
-          console.log('error when updating poll settings', err);
-          res.errorHandler('poll_settings_not_updated');
+let checkIfActivePollExist = async (req, res, next) => {
+  if (!req.body.isActive) return next();
+  try {
+    const poll = await getPoll.getActiveAsync(req.userId);
+    if (!poll) return next();
+    await update.updateByKeyValuesAsync(poll.id, req.userId, ['isActive'], [false]);
+    await pollSettingsLib.updateByPollId({
+      pollId: poll.id,
+      data: { scheduled: false }
+    });
+    // @todo replace this function with async one
+    removePollDDB({
+      pollId: poll.id,
+      isDeletion: false,
+      userId: req.userId
+    }, async (e) => {
+      if (e) {
+        throw new BallotError({
+          message: e,
+          id: 'CHECK_ACTIVE_POLL_EXISTS',
+          statusCode: 500
         });
-      }, (error) => {
-        console.log('error when deactivating previous poll', error);
-        res.errorHandler('prev_poll_not_deactivated');
-      });
-    } else {
+      }
+      await webPollLib.stopPoll(poll.id);
       next();
-    }
-  });
+    });
+  } catch (e) {
+    next(e);
+  }
 };
 
 function createPollInMedias (req, res, next) {

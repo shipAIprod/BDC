@@ -1,36 +1,44 @@
 import update from './update';
 import getPoll from './getPoll';
-import PollSettings from '../../models/poll_settings';
 import removePollDDB from './DDB/removePoll';
 import Sequelize from 'sequelize';
 import * as webPollLib from '../../lib/webPoll';
+import * as pollSettingsLib from '../../lib/pollSettings';
+import BallotError from '../../lib/errors/BallotError';
 
-export default function (pollId, userId, callback) {
-  update.updateByKeyValues(pollId, userId, ['isActive', 'stopDate'], [false, Sequelize.fn('NOW')],
-    () => {
-      getPoll.getPollByPollIdAndUserId(pollId, userId, (poll) => {
-        if(poll.poll_setting.scheduled) {
-          PollSettings.update({scheduled: false},{where: {pollId}})
-            .then(data => {
-              console.log('Poll settings updated for poll ', pollId);
-              console.log('returned data  ', data);
-            }).catch(err => {
-            console.log('error when updating poll settings scheduled', err);
-          });
-        }
-      }, () => {
-        console.log('error when getting poll in stop poll functionality');
-      });
-      removePollDDB({
+export default async function (pollId, userId) {
+  try {
+    await update.updateByKeyValuesAsync(pollId, userId, ['isActive', 'stopDate'], [false, Sequelize.fn('NOW')]);
+    // @todo replace this function with async one
+    getPoll.getPollByPollIdAndUserId(pollId, userId, async (poll) => {
+      poll.poll_setting.scheduled &&
+      await pollSettingsLib.updateByPollId({
         pollId,
-        isDeletion: false,
-        userId
-      }, async (err) => {
-        if(err) {
-          callback(err);
-        }
-        await webPollLib.stopPoll(pollId);
-        callback(null, true);
+        data: { scheduled: false }
       });
-    }, error => callback(error));
+    }, () => {
+      console.log('error when getting poll in stop poll functionality');
+    });
+    // @todo replace this function with async one
+    removePollDDB({
+      pollId,
+      isDeletion: false,
+      userId
+    }, async (e) => {
+      if (e) {
+        throw new BallotError({
+          message: e,
+          id: 'STOP_POLL',
+          statusCode: 400
+        });
+      }
+      await webPollLib.stopPoll(pollId);
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'STOP_POLL',
+      statusCode: 400
+    });
+  }
 }

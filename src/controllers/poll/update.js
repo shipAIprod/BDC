@@ -34,6 +34,35 @@ const updateByKeyValues = (pollId, userId, keys, values, successClb, errorClb) =
     });
 };
 
+//@todo replace updateByKeyValues with updateByKeyValuesAsync and rename this one
+const updateByKeyValuesAsync = async (pollId, userId, keys, values) => {
+  try {
+    if (!pollId || !userId || !(keys || []).length ||
+      !(values || []).length || keys.length !== values.length) {
+      throw new BallotError({
+        message: 'Missing parameter',
+        id: 'UPDATE_BY_KEY_VALUES',
+        statusCode: 400
+      });
+    }
+    const poll = await Poll.findOne({ where: { id: pollId, userId } });
+    if (!poll) {
+      throw new BallotError({
+        message: 'Poll is not found',
+        id: 'UPDATE_BY_KEY_VALUES',
+        statusCode: 400
+      });
+    }
+    const data = {};
+    for (let i = 0; i < keys.length; i++) {
+      data[keys[i]] = values[i];
+    }
+    await poll.update(data);
+  } catch (e) {
+    next(e);
+  }
+};
+
 const updatePollQuestion = (data, clb) => {
   const questionId = data.questionId;
   const question = data.question;
@@ -355,6 +384,7 @@ const setProperty = async ({ propertyName, value, pollId }) => {
 
 export default {
   updateByKeyValues,
+  updateByKeyValuesAsync,
   updatePollQuestion,
   updatePollSettings,
   updateOptions,

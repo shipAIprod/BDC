@@ -290,7 +290,7 @@ const loadAudienceTemplate = (req, res) => {
 
 const getTemplateName = async ({ accountName, playState, viewModel: model, pollId }) => {
   try {
-    if (playState === 'dynamic') {
+    if (['dynamic', 'nextPoll'].indexOf(playState) !== -1) {
       const user = await userLib.getUserByAccountNameAsync(accountName);
       if (!user) {
         return model.templateName;
