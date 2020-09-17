@@ -41,6 +41,9 @@
     <transition appear :name="'button-' + options.length">
       <VoteButton v-if="loaded && showMultiVote" />
     </transition>
+    <transition appear name="next-button">
+      <NextButton v-if="false" />
+    </transition>
   </section>
 </template>
 
@@ -48,21 +51,34 @@
 import { mapState, mapGetters } from 'vuex';
 
 import VoteButton from './VoteButton';
+import NextButton from './NextButton';
 
 export default {
   name: 'Options',
   components: {
-    VoteButton
+    VoteButton,
+    NextButton
   },
   props: {
   },
   computed: {
-    ...mapState(['votingEnabled', 'votingComplete', 'options', 'showResults', 'showMultiVote', 'cornerStyle', 'loaded', 'fontLoaded', 'showTimer']),
+    ...mapState([
+      'votingEnabled',
+      'votingComplete',
+      'options',
+      'showResults',
+      'showMultiVote',
+      'cornerStyle',
+      'loaded',
+      'fontLoaded',
+      'showTimer',
+      'WEBNextPollId'
+    ]),
     ...mapGetters(['hasImages'])
   },
   watch: {
     votingComplete(newValue) {
-      if(this.showResults && newValue) {
+      if(newValue) {
         for(let i = 0; i < this.options.length; i++) {
           this.options[i].displayPercent = this.options[i].percent;
         }
@@ -70,9 +86,11 @@ export default {
     }
   },
   methods: {
-    vote(option, event) {
+    async vote(option, event) {
       event.preventDefault();
-      this.$store.dispatch('vote', option.id);
+      const recaptchaToken = await this.$recaptcha('vote');
+      console.log(recaptchaToken);
+      this.$store.dispatch('vote', { optionId: option.id, recaptchaToken });
     }
   }
 }

@@ -13,13 +13,14 @@ export default new Vuex.Store({
     isActive: true,
     question: '',
     options: [],
+    selectedOption: null,
     totalVotes: 0,
     showTimer: false,
-    showThankYou: false,
+    showThankYou: true,
     showAnimatedBackground: false,
-    showResults: false,
+    showResults: true,
     showMultiVote: false,
-    showAdmin: true,
+    showAdmin: false,
     cornerStyle: 'round',
     fontProvider: 'google',
     generalLimit: 1,
@@ -61,7 +62,8 @@ export default new Vuex.Store({
     captchaEnabled: window.captchaEnabled,
     audienceQaEnabled: window.audienceQaEnabled,
     audienceQaLink: window.audienceQaLink,
-    templateLinks: window.templateLinks
+    templateLinks: window.templateLinks,
+    dynamicLink: window.dynamicLink
   },
   getters: {
     getSelectedOptions(state) {
@@ -133,8 +135,8 @@ export default new Vuex.Store({
       state.votingComplete = true;
     },
     toggleVote(state, optionId) {
-      const selectedOption = state.options.find(({ id }) => id === optionId);
-      selectedOption.selected = !selectedOption.selected;
+      state.selectedOption = state.options.find(({ id }) => id === optionId);
+      state.selectedOption.selected = !state.selectedOption.selected;
     },
     setCornerStyle(state, cornerStyle) {
       ['round', 'square'].includes(cornerStyle)
@@ -300,13 +302,12 @@ export default new Vuex.Store({
     timeExpired({ commit }) {
       commit('disableVoting');
     },
-    async vote({ commit, state }, optionId) {
+    async vote({ commit, state }, { optionId, recaptchaToken }) {
+      console.log(optionId, recaptchaToken);
       commit('toggleVote', optionId);
       if(!state.showMultiVote) {
         commit('disableVoting');
-
-        await this.$recaptchaLoaded();
-        const recaptchaToken = await this.$recaptcha('vote');
+        commit('completeVoting');
 
         await axios.post(state.templateLinks.submitVote, {
           id: optionId,
@@ -316,6 +317,7 @@ export default new Vuex.Store({
           userCookie: new UserToken().getByPollId(state.pollId),
           recaptchaToken
         });
+
       }
     },
     completeVoting({ commit }) {
