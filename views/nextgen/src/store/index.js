@@ -303,7 +303,6 @@ export default new Vuex.Store({
       commit('disableVoting');
     },
     async vote({ commit, state }, { optionId, recaptchaToken }) {
-      console.log(optionId, recaptchaToken);
       commit('toggleVote', optionId);
       if(!state.showMultiVote) {
         commit('disableVoting');
