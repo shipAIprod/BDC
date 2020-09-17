@@ -2,13 +2,12 @@
   <section :class="{ 
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square',
-    'align-left': formattedWEBStoryLinkImage || true,
+    'align-left': formattedWEBStoryLinkImage,
     fontLoaded
   }">
     <button :style="{ fontFamily: fontFamilyCSS }" v-on:click="submit($event)">
-      <div class="swimg">
-        <!-- <img :src="formattedWEBStoryLinkImage" :alt="WEBStoryLinkText"> -->
-        <img src="https://placehold.it/200x200" :alt="WEBStoryLinkText">
+      <div v-if="formattedWEBStoryLinkImage" class="swimg">
+        <img :src="formattedWEBStoryLinkImage" :alt="WEBStoryLinkText">
       </div>
       <span>{{WEBStoryLinkText}}</span>
     </button>
