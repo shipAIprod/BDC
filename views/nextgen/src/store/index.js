@@ -109,14 +109,15 @@ export default new Vuex.Store({
     isDynamicLink(state) {
       return ['dynamic', 'nextPoll', 'CTA', 'leaderboard'].includes(state.viewType);
     },
-    getPlayLink() {
-      const append = this.accountName ? this.accountName + '/' : '';
-      return this.templateLinks.playBase + append;
-    },
     getNextLink(state) {
+      const getPlayLink = () => {
+        const append = state.accountName ? state.accountName + '/' : '';
+        return state.templateLinks.playBase + append;
+      }
+
       var nextLink = '';
       var targetPollId = 0;
-      const playLink = this.getPlayLink();
+      const playLink = getPlayLink();
       if (state.selectedOption.nextLink && state.selectedOption.nextLinkType) {
         if (state.selectedOption.nextLinkType === 'poll') {
           nextLink = playLink + state.selectedOption.nextLink;
@@ -124,14 +125,14 @@ export default new Vuex.Store({
           nextLink = state.selectedOption.nextLink;
         }
       } else {
-        var nextType = this.WEBNextType || '';
+        var nextType = state.WEBNextType || '';
         if (nextType === 'poll') {
-          targetPollId = this.WEBNextPollId;
+          targetPollId = state.WEBNextPollId;
           nextLink = (targetPollId) ? playLink + '/' + targetPollId : '';
         } else if (nextType === 'leaderboard') {
           nextLink = playLink + '/leaderboard';
         } else if (nextType === 'callToAction') {
-          targetPollId = this.pollId;
+          targetPollId = state.pollId;
           nextLink = (targetPollId) ? playLink + '/' + targetPollId + '/message' : '';
         }
       }
