@@ -17,10 +17,7 @@ export default {
   },
   computed: {
     ...mapState([
-      'WEBNextPollId',
       'WEBNextLinkButtonTitle',
-      'votingEnabled',
-      'votingComplete',
       'cornerStyle',
       'fontLoaded'
     ]),
@@ -32,7 +29,6 @@ export default {
   methods: {
     submit(event) {
       event.preventDefault();
-      console.log(this.getNextLink);
       window.location.href = this.getNextLink;
     }
   }

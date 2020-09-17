@@ -44,6 +44,9 @@
     <transition appear name="next-button">
       <NextButton v-if="votingComplete && getNextLink" />
     </transition>
+    <transition appear name="story-button">
+      <StoryButton v-if="votingComplete && WEBStoryLinkURL" />
+    </transition>
   </section>
 </template>
 
@@ -52,12 +55,14 @@ import { mapState, mapGetters } from 'vuex';
 
 import VoteButton from './VoteButton';
 import NextButton from './NextButton';
+import StoryButton from './StoryButton';
 
 export default {
   name: 'Options',
   components: {
     VoteButton,
-    NextButton
+    NextButton,
+    StoryButton
   },
   props: {
   },
@@ -72,7 +77,7 @@ export default {
       'loaded',
       'fontLoaded',
       'showTimer',
-      'WEBNextPollId'
+      'WEBStoryLinkURL'
     ]),
     ...mapGetters([
       'hasImages',

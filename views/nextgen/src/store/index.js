@@ -147,6 +147,25 @@ export default new Vuex.Store({
     hasImages(state) {
       return state.options.some(({ image }) => image && image.length > 0);
     },
+    // if (pollInfo.poll_setting.WEBStoryLinkURL && !pollInfo.poll_setting.WEBStoryLinkURL.lastIndexOf('http', 0) === 0) {
+    //   pollInfo.poll_setting.WEBStoryLinkURL = 'http://' + pollInfo.poll_setting.WEBStoryLinkURL;
+    // }
+    // if (typeof pollInfo.poll_setting.WEBStoryLinkImage !== 'string') {
+    //   pollInfo.poll_setting.WEBStoryLinkImage = '';
+    // } else if (pollInfo.poll_setting.WEBStoryLinkImage.length > 0 &&
+    //            !pollInfo.poll_setting.WEBStoryLinkImage.lastIndexOf('http', 0) === 0) {
+    //   pollInfo.poll_setting.WEBStoryLinkImage = 'http://' + pollInfo.poll_setting.WEBStoryLinkImage;
+    // }
+    // return {
+    //   url: pollInfo.poll_setting.WEBStoryLinkURL,
+    //   image: pollInfo.poll_setting.WEBStoryLinkImage,
+    //   text: pollInfo.poll_setting.WEBStoryLinkText,
+    // };
+    formattedWEBStoryLinkURL(state) {
+      return (state.WEBStoryLinkURL && !state.WEBStoryLinkURL.lastIndexOf('http', 0) === 0)
+        ? 'http://' + state.WEBStoryLinkURL
+        : state.WEBStoryLinkURL;
+    },
     websocketConnected(state) {
       return state.websocketConnected;
     }
