@@ -18,11 +18,11 @@
     <transition name="block-5">
       <PoweredBy v-if="loaded" />
     </transition>
-    <StayTuned v-if="!loaded" />
+    <StayTuned v-if="!(loaded && WEBVotingEnabled && (isDynamicLink ? isActive : true))" />
   </section>
 </template>
 
-<script>
+<script>  
 import { mapState, mapGetters, mapActions } from 'vuex';
 
 import Admin from './components/Admin';
@@ -49,8 +49,28 @@ export default {
     StayTuned
   },
   computed: {
-    ...mapState(['showAdmin', 'showTimer', 'headerImage', 'showThankYou', 'loaded', 'fontId', 'fontProvider', 'templateLinks']),
-    ...mapGetters(['fontFamilyCSS', 'accountName', 'pollId', 'oldPollId', 'templateName', 'viewType', 'websocketConnected'])
+    ...mapState([
+      'showAdmin',
+      'showTimer',
+      'headerImage',
+      'showThankYou',
+      'loaded',
+      'fontId',
+      'fontProvider',
+      'templateLinks',
+      'WEBVotingEnabled',
+      'isActive'
+    ]),
+    ...mapGetters([
+      'fontFamilyCSS',
+      'accountName',
+      'pollId',
+      'oldPollId',
+      'templateName',
+      'viewType',
+      'websocketConnected',
+      'isDynamicLink'
+    ])
   },
   watch: {
     websocketConnected(connected) {

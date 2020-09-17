@@ -106,6 +106,9 @@ export default new Vuex.Store({
         : state.stayTunedTemplate || 'rainbow';
       return `${state.basePath}play/stay-tuned-template/${template}`;
     },
+    isDynamicLink(state) {
+      return ['dynamic', 'nextPoll', 'CTA', 'leaderboard'].includes(state.viewType);
+    },
     accountName(state) {
       return state.accountName;
     },
