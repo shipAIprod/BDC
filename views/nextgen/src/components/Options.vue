@@ -42,7 +42,7 @@
       <VoteButton v-if="loaded && showMultiVote" />
     </transition>
     <transition appear name="next-button">
-      <NextButton v-if="false" />
+      <NextButton v-if="votingComplete && getNextLink" />
     </transition>
   </section>
 </template>
@@ -74,7 +74,10 @@ export default {
       'showTimer',
       'WEBNextPollId'
     ]),
-    ...mapGetters(['hasImages'])
+    ...mapGetters([
+      'hasImages',
+      'getNextLink'
+    ])
   },
   watch: {
     votingComplete(newValue) {

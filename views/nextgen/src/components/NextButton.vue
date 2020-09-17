@@ -27,24 +27,8 @@ export default {
     ...mapGetters(['fontFamilyCSS'])
   },
   methods: {
-    // getOptionProps(optionId) {
-    //   const props = {};
-    //   if(optionId && pollInfo && pollInfo.poll_questions &&
-    //     pollInfo.poll_questions[0] &&
-    //     pollInfo.poll_questions[0].poll_options) {
-    //     var options = pollInfo.poll_questions[0].poll_options;
-    //     for(var i = 0; i < options.length; ++i) {
-    //       if(optionId === options[i].id) {
-    //         props = options[i];
-    //         break;
-    //       }
-    //     }
-    //   }
-    //   return props;
-    // },
     submit(event) {
       event.preventDefault();
-      
     }
   }
 }
