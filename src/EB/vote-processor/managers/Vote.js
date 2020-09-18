@@ -55,7 +55,6 @@ function updateAnalyticsByPollId(pollId, analytics, count) {
 }
 
 function broadcast(pollId) {
-  // Notify clients
   Clients.broadcast('poll', pollId, 'results', {
     delta: true,
     set: votes[pollId]
