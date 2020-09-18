@@ -49,6 +49,7 @@ var Poll = (function() {
   });
 
   BrowserStorage.subscribe('pollSettings', function(data) {
+    console.log('pollSettings', data);
     if (data) {
       initPollId = data.initPollId;
       pollInfo = data.pollInfo;
@@ -446,6 +447,7 @@ var Poll = (function() {
 
   // For static links, poll is always voteable, for dynamic, depends on active state
   function isVoteable() {
+    console.log('isVoteable', isDynamicLink(), pollInfo);
     return hasSettings() && pollInfo.poll_setting.WEBVotingEnabled && pollInfo.poll_questions.length > 0 && ( isDynamicLink() ? pollInfo.isActive : true);
   }
 
