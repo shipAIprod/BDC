@@ -1,3 +1,6 @@
+var initPollId;
+var pollInfo;
+
 var Poll = (function() {
   var requestId = <%- pollInfo === 'null' ? false : JSON.parse(pollInfo).id %>,
       pollInfo = <%- pollInfo %>,
@@ -5,6 +8,7 @@ var Poll = (function() {
       apiPath = '<%- basePath %>',
       voteLink = '<%- voteLink %>',
       feedbackLink = '<%- feedbackLink %>',
+      getPollSettingsByIdLink = '<%- getPollSettingsByIdLink %>',
       templateLinks = <%- templateLinks %>,
       getActivePoll = templateLinks.getActivePoll,
       viewType = '<%- viewType %>',
@@ -40,19 +44,31 @@ var Poll = (function() {
   const manuallyUpdateState = throttle(_manuallyUpdateState, 5000);
 
   // Init
-  if(pollEventsManager) {
-    var filters = [accountName];
-    if(pollInfo && pollInfo.id) {
-      filters.push(pollInfo.id);
+  PollSettings.get(function(err, data) {
+    BrowserStorage.publish('pollSettings', data);
+  });
+
+  BrowserStorage.subscribe('pollSettings', function(data) {
+    if (data) {
+      initPollId = data.initPollId;
+      pollInfo = data.pollInfo;
+      requestId = (pollInfo && pollInfo.id) || 0;
     }
-    pollEventsManager.addFilters(filters);
-    pollEventsManager.listen(supportedEvents);
-    pollEventsManager.on('reconnect', manuallyUpdateState);
-    pollEventsManager.on('error', manuallyUpdateState);
-  }
-  if(hasSettings()) {
-    lastTemplateName = pollInfo.poll_setting.WEBTemplateName;
-  }
+
+    if(pollEventsManager) {
+      var filters = [accountName];
+      if(pollInfo && pollInfo.id) {
+        filters.push(pollInfo.id);
+      }
+      pollEventsManager.addFilters(filters);
+      pollEventsManager.listen(supportedEvents);
+      pollEventsManager.on('reconnect', manuallyUpdateState);
+      pollEventsManager.on('error', manuallyUpdateState);
+    }
+    if(hasSettings()) {
+      lastTemplateName = pollInfo.poll_setting.WEBTemplateName;
+    }
+  });
 
   function registerForEvents(listeners) {
     if(!pollEventsManager) return;
@@ -272,8 +288,13 @@ var Poll = (function() {
     cb = cb || function() {};
     if(!activePollLink) return cb(true);
     var token = SessionToken.get();
+    var apiToken = SessionToken.getApiToken();
     var headers = {};
-    if (token) {
+    if (apiToken) {
+      headers = {
+        'Authorization': 'apiKey ' + apiToken
+      };
+    } else if (token) {
       headers = {
         'Authorization': 'Bearer ' + token
       };
@@ -288,6 +309,29 @@ var Poll = (function() {
       pollInfo = data;
       requestId = (data && data.id) || 0;
       cb(null);
+    })
+    .fail(function(err) {
+      cb(err);
+    });
+  }
+
+  function getPollSettings(cb) {
+    cb = cb || function() {};
+    if(!getPollSettingsByIdLink) return cb(true);
+    var token = SessionToken.get();
+    var headers = {};
+    if (token) {
+      headers = {
+        'Authorization': 'Bearer ' + token
+      };
+    }
+    $.ajax({
+      url: getPollSettingsByIdLink,
+      type: 'GET',
+      headers: headers
+    })
+    .done(function(data) {
+      cb(null, data);
     })
     .fail(function(err) {
       cb(err);
@@ -614,6 +658,7 @@ var Poll = (function() {
     getStayTunedTemplate: getStayTunedTemplate,
     getTotalVotes: getTotalVotes,
     getPollInfo: getPollInfo,
+    getPollSettings: getPollSettings,
     getActivePollByAccountName: getActivePollByAccountName
   };
 })();

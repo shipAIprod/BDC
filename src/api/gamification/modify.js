@@ -20,7 +20,17 @@ const leaderboardEnable = (req, res) => {
   });
 };
 
+const getSettings = async (req, res, next) => {
+  try {
+    const gameSettings = await controls.getSettings(req.user.id);
+    res.send(gameSettings);
+  } catch (err) {
+    next(err);
+  }
+};
+
 export default {
   enable,
   leaderboardEnable,
+  getSettings
 };

@@ -35,16 +35,18 @@ var initAnim = false,
     }, 500, true);
 
 $(document).ready(function() {
-  View.init();
-  hasAuthStep && awaitAuth();
-  gamification && gamification.init(hasAuthStep);
-  View.checkStoryLinkSupport($('.templates .story-link').length);
-  preloader();
+  BrowserStorage.subscribe('pollSettings', function(data) {
+    View.init();
+    hasAuthStep && awaitAuth();
+    gamification && gamification.init(hasAuthStep);
+    View.checkStoryLinkSupport($('.templates .story-link').length);
+    preloader();
 
-  if (!Poll.hasActiveLink()) return;
-  refreshView();
-  setupReactivity();
-  Poll.isDynamicLink() && detectMissedActivePollEvent();
+    if (!Poll.hasActiveLink()) return;
+    refreshView();
+    setupReactivity();
+    Poll.isDynamicLink() && detectMissedActivePollEvent();
+  });
 });
 
 //-- Show Form and Results --//
@@ -542,9 +544,6 @@ function putPollContent() {
     $('.btn-nextpoll').attr('href', Poll.getNextLink()).html(Poll.getNextLinkButtonText() + '<i class="icon-arrow"></i>').show();
   } else {
     $('.btn-nextpoll').hide();
-  }
-  if(Poll.getAccountLogo().length > 0) {
-    $('.thankyou-end .picto').attr('src', Poll.getAccountLogo());
   }
 
   var pollOptions = Poll.getOptions(),

@@ -1,6 +1,7 @@
 var SingleFeedbackView = (function () {
   'use strict';
 
+  var qaSingleContainer = '.presentation__qasingle';
   var containerClass = '.list-questions-single';
   var childClass = '.question.common';
   var timeStampAttr = 'data-timestamp';
@@ -62,7 +63,8 @@ var SingleFeedbackView = (function () {
   function clear() {
     updateFeedbackTimeT && clearInterval(updateFeedbackTimeT);
     $(containerClass).trigger('destroy.owl.carousel');
-    $(containerClass).empty();
+    $(containerClass).remove();
+    $(qaSingleContainer).append('<div class="list-questions-single"></div>');
   }
 
   function refresh() {

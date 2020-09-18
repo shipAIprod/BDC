@@ -9,6 +9,7 @@ import EndpointSetting from '../../models/endpoint_setting';
 import * as UserHelper from '../../helpers/user';
 import * as groupLib from '../../lib/groups';
 import * as planLib from '../../lib/plans';
+import { getRequest } from '../../lib/utils';
 
 export const getOne = async (userId) => {
   try {
@@ -23,6 +24,18 @@ export const getOne = async (userId) => {
     });
   } catch (e) {
     throw new BallotError({ message: e, id: 'USER_GET_ONE', status: 500 });
+  }
+};
+
+export const getByEmail = async (email) => {
+  try {
+    return await User.findOne({
+      where: {
+        email
+      }
+    });
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'USER_GET_ONE_BY_EMAIL', status: 500 });
   }
 };
 
@@ -150,16 +163,28 @@ export const getUserByPollId = (pollId, cb) =>
     cb(err);
   });
 
+export const getUserToken = async (token) => {
+  try {
+    const url = `${process.env.AWS_API_GW_CTRL_API_URL}/api/token/${token}`;
+    return await getRequest(url);
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'GET_USER_TOKEN', statusCode: e.statusCode });
+  }
+};
+
 export const isFreeAccount = (user) => user.plan && planLib.isFree(user.plan.price);
 
 export const isAdmin = (user) => user.groups && user.groups.some(({ name }) => groupLib.isAdmin(name));
+
+export const isPasswordRequired = (user) => (!user.password || user.password.length === 0);
 
 export const toJSON = (user) => {
   const copy = {
     ...user,
     isFreeAccount: isFreeAccount(user),
     isAdmin: isAdmin(user),
-    canGamify: (user.endpoint_settings || [{ canGamify: false }])[0].canGamify
+    isPasswordRequired: isPasswordRequired(user),
+    canGamify: (+(user.endpoint_settings || [{ canGamify: false }])[0].canGamify) === 1
   };
   delete copy.password;
   delete copy.salt;

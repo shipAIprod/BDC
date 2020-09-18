@@ -2,8 +2,9 @@ import getPoll from '../poll/getPoll';
 import model from '../model/template';
 import customTemplates from '../../config/templates/custom';
 import User from '../../models/user';
-import getKeywordsInfo from '../poll/DDB/getKeywordsInfo';
 import * as userLib from '../../lib/users';
+import { getRequest } from '../../lib/utils';
+
 import FeaturesController from '../user/feature';
 
 /**
@@ -287,47 +288,16 @@ const loadAudienceTemplate = (req, res) => {
   });
 };
 
-const addKeywordsToOptions = async (poll) => {
-  const keywordsInfo = await getKeywordsInfo(poll.id);
-  keywordsInfo.length && poll.poll_questions[0].poll_options.map(option => {
-    keywordsInfo.map(item => {
-      if (option.optionText === item.optionText) {
-        option.dataValues.keyword = item.keyword;
-      }
-    });
-  });
-};
-
-async function getPollViewModel(poll, templateDescriptor) {
-  if (!poll.poll_setting) {
-    return;
+const getTemplateName = async (model) => {
+  try {
+    const { templateName } = await getRequest(model.getTemplateNameLink);
+    return templateName;
+  } catch (e) {
+    return model.templateName;
   }
-  if(poll.poll_setting.WEBVotingEnabled &&
-    ['nextPoll', 'static'].indexOf(templateDescriptor.viewType) !== -1) {
-    // Hack
-    poll.isActive = true;
-  }
-  if (!poll.poll_setting.WEBShowCorrectOption) {
-    poll.poll_setting.WEBCorrectOptionId = null;
-    poll.poll_setting.WEBCorrectAnswerText = null;
-  }
-
-  if (poll.poll_setting.keywordsEnabled) {
-    await addKeywordsToOptions(poll);
-  }
-  if (templateDescriptor.viewType === 'dynamic' &&
-    poll.poll_setting.WEBOnPollClosing === 'hide' &&
-    !poll.isActive) {
-    templateDescriptor.templateName = 'awaitNewActivePoll';
-  } else {
-    templateDescriptor.templateName = poll.poll_setting.WEBTemplateName || 'general';
-  }
-  templateDescriptor.initPollId = poll && poll.id;
-  templateDescriptor.pollLink = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${poll.id}`;
-  templateDescriptor.pollInfo = JSON.stringify(poll);
 }
 
-function loadPlayTemplate(req, res) {
+async function loadPlayTemplate(req, res) {
   const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/`;
 
   Object.assign(req.viewModel, {
@@ -335,36 +305,32 @@ function loadPlayTemplate(req, res) {
     activePollLink: pollLinkBase,
     voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
     feedbackLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/logWebFeedback`,
+    getPollSettingsByIdLink: (req.playState === 'dynamic')
+      ? `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/poll/active/settings?viewType=${req.playState}`
+      : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/settings?viewType=${req.playState}`,
+    getTemplateNameLink: (req.playState === 'dynamic')
+      ? `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/poll/templateName`
+      : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/templateName`,
     audienceQaEnabled: false,
     audienceQaLink: false
   });
 
-  switch(req.playState) {
+  switch (req.playState) {
     case 'static':
     case 'nextPoll':
       req.viewModel.activePollLink += req.pollId;
-      if(req.playState !== 'static') {
+      if (req.playState !== 'static') {
         req.viewModel.activePollCheckLink = `${pollLinkBase}${req.accountName}/activePollId`;
       }
-      getPoll.getPollByPollId(req.pollId, async (err, poll) => {
-        !err && poll && await getPollViewModel(poll, req.viewModel);
-        res.render(req.viewModel.templateName, req.viewModel);
-      });
-    break;
+      req.viewModel.templateName = await getTemplateName(req.viewModel);
+      console.log(req.viewModel.templateName);
+      res.render(req.viewModel.templateName, req.viewModel);
+      break;
     case 'dynamic':
       req.viewModel.activePollLink += `${req.accountName}/active`;
-      getPoll.getActivePollByAccount(req.accountName, async (err, poll) => {
-        !err && poll && await getPollViewModel(poll, req.viewModel);
-        if (poll && poll.userId) {
-          const audienceQaEnabled = await isAudienceQaEnabled(poll.userId);
-          Object.assign(req.viewModel, {
-            audienceQaEnabled,
-            audienceQaLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}/audienceQA`,
-          });
-        }
-        res.render(req.viewModel.templateName, req.viewModel);
-      });
-    break;
+      req.viewModel.templateName = await getTemplateName(req.viewModel);
+      res.render(req.viewModel.templateName, req.viewModel);
+      break;
   }
 }
 
@@ -378,7 +344,9 @@ function getTemplatePreviewView(req, res) {
     pollInfo: JSON.stringify(req.templateInfo.pollInfo),
     initPollId: req.templateInfo.pollInfo.id,
     demoMode: true,
+    getPollSettingsByIdLink: null,
     templateName: req.templateInfo.pollInfo.WEB.selectedTemplate,
+    getPollSettingsByIdLink: null,
     audienceQaEnabled: false,
     audienceQaLink: false
   });
