@@ -1,8 +1,11 @@
 <template>
-  <section class="swpoll-content" :class="{ loaded }" :style="{ fontFamily: fontFamilyCSS }">
+  <section class="swpoll-content" :class="{ loaded }" :style="{ 
+    fontFamily: fontFamilyCSS,
+    hide: (votingComplete && WEBOnPollClosing === 'hide')
+  }">
     <Admin v-if="showAdmin" />
     <transition name="preloader">
-      <Preloader v-if="!loaded" />
+      <Preloader v-if="!loaded || (votingComplete && WEBOnPollClosing === 'tuned')" />
     </transition>
     <Background />
     <transition name="block-1">
@@ -281,5 +284,9 @@ body {
 .block-5-enter-to {
   opacity: 1;
   transform: scale(1);
+}
+
+.hide {
+  display: none;
 }
 </style>

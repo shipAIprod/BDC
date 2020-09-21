@@ -2,7 +2,7 @@
   <section v-bind:class="{
     fontLoaded,
     'voting-disabled': !votingEnabled,
-    'show-results': votingComplete && showResults,
+    'show-results': votingComplete && WEBOnPollClosing === 'results',
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square'
   }">
@@ -77,7 +77,8 @@ export default {
       'loaded',
       'fontLoaded',
       'showTimer',
-      'WEBStoryLinkURL'
+      'WEBStoryLinkURL',
+      'WEBOnPollClosing'
     ]),
     ...mapGetters([
       'hasImages',
