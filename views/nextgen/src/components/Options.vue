@@ -98,7 +98,7 @@ export default {
     async vote(option, event) {
       event.preventDefault();
       const recaptchaToken = await this.$recaptcha('vote');
-      this.$store.dispatch('vote', { optionId: option.id, recaptchaToken });
+      await this.$store.dispatch('vote', { optionId: option.id, recaptchaToken });
     }
   }
 }
