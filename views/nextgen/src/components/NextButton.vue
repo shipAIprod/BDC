@@ -23,13 +23,13 @@ export default {
     ]),
     ...mapGetters([
       'fontFamilyCSS',
-      'getNextLink'
+      'nextLink'
     ])
   },
   methods: {
     submit(event) {
       event.preventDefault();
-      window.location.href = this.getNextLink;
+      window.location.href = this.nextLink;
     }
   }
 }

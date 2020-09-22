@@ -100,7 +100,7 @@ export default new Vuex.Store({
       };
       return `https://vote${ domainNameSuffix[state.environment] }.excitem.com/api/poll/${state.pollId}/results`;
     },
-    getStayTunedLink(state) {
+    stayTunedLink(state) {
       const template = (state.stayTunedTemplate === 'custom')
         ? state.stayTunedTemplate + '?background=' + state.stayTunedBackground
         : state.stayTunedTemplate || 'rainbow';
@@ -109,7 +109,7 @@ export default new Vuex.Store({
     isDynamicLink(state) {
       return ['dynamic', 'nextPoll', 'CTA', 'leaderboard'].includes(state.viewType);
     },
-    getNextLink(state) {
+    nextLink(state) {
       const getPlayLink = () => {
         const append = state.accountName ? state.accountName + '/' : '';
         return state.templateLinks.playBase + append;
