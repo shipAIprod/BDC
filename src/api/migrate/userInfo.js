@@ -8,3 +8,12 @@ export const addAccountNames = async (req, res, next) => {
     next(e);
   }
 };
+
+export const addLastActiveTemplate = async (req, res, next) => {
+  try {
+    res.status(200).end();
+    await userInfoLib.setLastActiveTemplate();
+  } catch (e) {
+    next(e);
+  }
+};

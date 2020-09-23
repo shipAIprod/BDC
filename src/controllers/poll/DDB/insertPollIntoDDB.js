@@ -5,6 +5,7 @@ import getAccessToken from '../../user/getAccessToken';
 import TwitterHashtags from './twitterHashtags';
 import clients from '../../../api/event/clients';
 import { getCountryCallingCode } from 'libphonenumber-js';
+import * as userInfoDDBLib from '../../../lib/userInfo';
 
 /**
  * Insert data into DynamoDB
@@ -229,12 +230,13 @@ const putPollDataIntoDDBForActivePoll = async ({ poll, userData }) =>
     user: userData
   })
   //.then(async () => insertPollIdsIntoDDB(poll))
-  .then(async () =>
+  .then(async () => {
     await insertPollIdsIntoDDB({
       poll,
       user: userData
-    })
-  )
+    });
+    await userInfoDDBLib.setLastActiveTemplate(userData.id, (poll.poll_setting || {}).WEBTemplateName || 'general');
+  })
   .then(async () =>
     (!!poll.poll_setting.WEBVotingEnabled &&
      poll.poll_setting.WEBCorrectOptionId &&
@@ -285,6 +287,8 @@ const insertData = async ({ poll, userData, makePollActive, isNew }, callback) =
     }
     if (!!poll.poll_setting.WEBVotingEnabled) {
       await insertWebPollIntoDDB({ poll, userData, makePollActive });
+      !!makePollActive &&
+      await userInfoDDBLib.setLastActiveTemplate(userData.id, (poll.poll_setting || {}).WEBTemplateName || 'general');
     } else {
       await removeWebPollFromDDB(poll);
     }

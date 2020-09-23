@@ -5,6 +5,7 @@ import User from '../../models/user';
 import * as userLib from '../../lib/users';
 import * as pollLib from '../../lib/poll';
 import * as webPollLib from '../../lib/webPoll';
+import * as userInfoDDBLib from '../../lib/userInfo';
 
 import FeaturesController from '../user/feature';
 
@@ -291,13 +292,8 @@ const loadAudienceTemplate = (req, res) => {
 const getTemplateName = async ({ accountName, playState, viewModel: model, pollId }) => {
   try {
     if (['dynamic', 'nextPoll'].indexOf(playState) !== -1) {
-      const user = await userLib.getUserByAccountNameAsync(accountName);
-      if (!user) {
-        return model.templateName;
-      }
-      const { pollId } = await pollLib.getActivePollIdByUserId(+user.id);
-      const { templateName } = await webPollLib.getByPollId(+pollId);
-      return templateName;
+      const { lastActiveTemplate } = await userInfoDDBLib.getByAccountName(accountName);
+      return lastActiveTemplate;
     } else {
       const { templateName } = await webPollLib.getByPollId(+pollId);
       return templateName;
