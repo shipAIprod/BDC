@@ -2,7 +2,9 @@
   <section class="swpoll-footer">
     <div class="swpoll-powered">
       <p>Powered by</p>
-      <img alt="Swift" src="./../assets/swift-wh.svg">
+      <a href="https://swift.excitem.com" target="_blank">
+        <img alt="Swift" src="./../assets/swift-wh.svg" />
+      </a>
     </div>
   </section>
 </template>
