@@ -296,7 +296,7 @@ const getTemplateName = async ({ accountName, playState, viewModel: model, pollI
       return lastActiveTemplate;
     } else {
       const { templateName } = await webPollLib.getByPollId(+pollId);
-      return templateName;
+      return templateName || model.templateName;
     }
   } catch (e) {
     return model.templateName;
