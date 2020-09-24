@@ -23,7 +23,7 @@ const main = (function($, noty, storage) {
     urlSettings.nav && $('body').addClass('hide-nav');
 
     storage.set('apiToken', token || '');
-    window.history.replaceState(null, null, window.location.pathname);
+    // window.history.replaceState(null, null, window.location.pathname);
   }
 
   const init = function() {
