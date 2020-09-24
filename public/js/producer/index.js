@@ -16,8 +16,8 @@ const main = (function($, noty, storage) {
 
   const getUrlParams = function(url) {
     const urlSettings = parseQuery(url);
-    urlSettings.questionSize && templateVfx.questionFontSize(+urlSettings.questionSize);
-    urlSettings.optionSize && templateVfx.optionFontSize(+urlSettings.optionSize);
+    urlSettings.questionFontSize && templateVfx.questionFontSize(+urlSettings.questionFontSize);
+    urlSettings.optionFontSize && templateVfx.optionFontSize(+urlSettings.optionFontSize);
     urlSettings.chroma === 'true' && templateVfx.chroma(urlSettings.chroma === 'true');
     urlSettings.templateSize && templateVfx.templateSize(+urlSettings.templateSize / 100);
     urlSettings.nav === 'false' && $('body').addClass('hide-nav');
@@ -28,8 +28,7 @@ const main = (function($, noty, storage) {
   };
 
   const init = function() {
-    const urlSettings = getUrlParams(window.location.href);
-    templateSelector.init(+urlSettings.templateId);
+    templateSelector.init(getUrlParams(window.location.href));
     templateControls.init();
     isIE11 && noty.new('Producer Mode is not supported in IE11. Please use Chrome or Firefox');
   };

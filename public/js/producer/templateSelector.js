@@ -13,7 +13,7 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
     return $template;
   };
 
-  const populateTemplates = function(templateId) {
+  const populateTemplates = function(templateSettings) {
     return producerApi
     .getOnAirTemplates(token)
     .then(function(data) {
@@ -24,7 +24,13 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
         templates.push(template);
         $container.append(getTemplateUi(template));
       });
-      templateId && selectTemplate(templateId);
+      templateSettings.templateId && selectTemplate(+templateSettings.templateId);
+      setTimeout(function() {
+        templateSettings.questionFontSize && templateVfx.questionFontSize(+templateSettings.questionFontSize);
+        templateSettings.optionFontSize && templateVfx.optionFontSize(+templateSettings.optionFontSize);
+        templateSettings.chroma === 'true' && templateVfx.chroma(templateSettings.chroma === 'true');
+        templateSettings.templateSize && templateVfx.templateSize(+templateSettings.templateSize / 100);
+      }, 5000);
     })
     .catch(function(err) {
       //
@@ -64,13 +70,12 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
     });
   };
 
-  const init = function(templateId) {
-    populateTemplates(templateId);
+  const init = function(templateSettings) {
+    populateTemplates(templateSettings);
     setupListeners();
   };
 
   return {
-    init: init,
-    selectTemplate: selectTemplate
+    init: init
   };
 })(jQuery, producerApi, settingsStore, templateVfx);
