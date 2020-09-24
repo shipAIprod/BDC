@@ -16,11 +16,11 @@ const main = (function($, noty, storage) {
 
   const processUrlParams = function() {
     const urlSettings = parseQuery(window.location.href);
-    urlSettings.questionSize && templateVfx.questionFontSize(urlSettings.questionSize);
-    urlSettings.optionSize && templateVfx.optionFontSize(urlSettings.optionSize);
-    urlSettings.chroma && templateVfx.chroma(urlSettings.chroma);
-    urlSettings.templateSize && templateVfx.templateSize(urlSettings.templateSize / 100);
-    urlSettings.nav && $('body').addClass('hide-nav');
+    urlSettings.questionSize && templateVfx.questionFontSize(+urlSettings.questionSize);
+    urlSettings.optionSize && templateVfx.optionFontSize(+urlSettings.optionSize);
+    urlSettings.chroma === 'true' && templateVfx.chroma(urlSettings.chroma === 'true');
+    urlSettings.templateSize && templateVfx.templateSize(+urlSettings.templateSize / 100);
+    urlSettings.nav === 'false' && $('body').addClass('hide-nav');
 
     storage.set('apiToken', token || '');
     // window.history.replaceState(null, null, window.location.pathname);
