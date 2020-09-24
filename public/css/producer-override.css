@@ -26,3 +26,7 @@
 .hide-nav .prod-content {
   left: 0;
 }
+
+.show-chroma {
+  background: rgba(0,0,0,0);
+}
