@@ -3,6 +3,17 @@
 const main = (function($, noty, storage) {
   const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
 
+  const parseQuery = function (url) {
+    var queryString = url.split('?')[1] || '';
+    var query = {};
+    var pairs = (queryString[0] === '?' ? queryString.substr(1) : queryString).split('&');
+    for (var i = 0; i < pairs.length; i++) {
+        var pair = pairs[i].split('=');
+        query[decodeURIComponent(pair[0])] = decodeURIComponent(pair[1] || '');
+    }
+    return query;
+  }
+
   const setApiToken = function () {
     storage.set('apiToken', token || '');
     window.history.replaceState(null, null, window.location.pathname);
@@ -13,6 +24,13 @@ const main = (function($, noty, storage) {
     templateSelector.init();
     templateControls.init();
     isIE11 && noty.new('Producer Mode is not supported in IE11. Please use Chrome or Firefox');
+
+    const urlSettings = parseQuery(window.location.href);
+    urlSettings.questionSize && templateVfx.questionFontSize(urlSettings.questionSize);
+    urlSettings.optionSize && templateVfx.optionFontSize(urlSettings.optionSize);
+    urlSettings.chroma && templateVfx.chroma(urlSettings.chroma);
+    urlSettings.templateSize && templateVfx.templateSize(urlSettings.templateSize / 100);
+    urlSettings.nav && $('body').addClass('hide-nav');
   };
 
   init();
