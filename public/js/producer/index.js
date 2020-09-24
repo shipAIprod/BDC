@@ -21,6 +21,7 @@ const main = (function($, noty, storage) {
     urlSettings.chroma === 'true' && templateVfx.chroma(urlSettings.chroma === 'true');
     urlSettings.templateSize && templateVfx.templateSize(+urlSettings.templateSize / 100);
     urlSettings.nav === 'false' && $('body').addClass('hide-nav');
+    urlSettings.templateId && templateControls.selectTemplate(+urlSettings.templateId);
 
     storage.set('apiToken', token || '');
     // window.history.replaceState(null, null, window.location.pathname);

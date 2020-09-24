@@ -38,25 +38,28 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
     return result;
   };
 
+  const selectTemplate = function(id) {
+    const template = getTemplateById(id);
+    $('.prod-asset').removeClass('active');
+    $(this).addClass('active');
+    settingsStore
+    .init(id)
+    .then(function() {
+      return templateVfx.init({
+        accountName: accountName,
+        id: template.templateId,
+        token: token
+      });
+    })
+    .catch(function() {
+      // TODO: Noty?
+    });
+  };
+
   const setupListeners = function() {
     $container.on('click', '.prod-asset', function(e) {
       e.preventDefault();
-      const id = +$(this).attr('data-id');
-      const template = getTemplateById(id);
-      $('.prod-asset').removeClass('active');
-      $(this).addClass('active');
-      settingsStore
-      .init(id)
-      .then(function() {
-        return templateVfx.init({
-          accountName: accountName,
-          id: template.templateId,
-          token: token
-        });
-      })
-      .catch(function() {
-        // TODO: Noty?
-      });
+      selectTemplate(+$(this).attr('data-id'));
     });
   };
 
@@ -66,6 +69,7 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
   };
 
   return {
-    init: init
+    init: init,
+    selectTemplate: selectTemplate
   };
 })(jQuery, producerApi, settingsStore, templateVfx);
