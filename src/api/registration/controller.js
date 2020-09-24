@@ -27,6 +27,8 @@ import getPoll from '../../controllers/poll/getPoll';
 import updatePoll from '../../controllers/poll/update';
 import insertNotification from '../../controllers/notification/insert';
 import paymentIntent from '../../controllers/payment/intent';
+import inviteLib from '../../lib/invite';
+import appsumoLib from '../../lib/appsumo';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import BallotError from '../../lib/errors/BallotError';
 import * as userSettingLib from '../../lib/userSettings';
@@ -434,6 +436,50 @@ const addDefaultView = (req, res, next) => {
   });
 };
 
+const checkForSpecialCodes = async (req, res, next) => {
+  try {
+    const {
+      body: {
+        appsumoCode,
+        inviteCode
+      },
+      user: {
+        id: userId
+      }
+    } = req;
+    if (!appsumoCode && !inviteCode) {
+      return next();
+    }
+    if (appsumoCode) {
+      let redeemedCount = 0;
+      await appsumoLib.redeemCode({
+        userId,
+        code: appsumoCode
+      });
+      redeemedCount++;
+      req.data.adminId = userId;
+      req.data.plan = await appsumoLib.getPlanInfo(redeemedCount);
+    } else {
+      await inviteLib.accept({
+        token: inviteCode,
+        userId
+      });
+      const {
+        userId: adminId
+      } = await inviteLib.getInvite({
+        invitedUserId: userId,
+        token: inviteCode
+      });
+      req.data.adminId = adminId;
+      const redeemedCount = await appsumoLib.getRedeemedCodesCount(adminId);
+      req.data.plan = await appsumoLib.getPlanInfo(redeemedCount);
+    }
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
 const checkAccountName = (req, res) => {
   const accountName = req.query.accountName;
   if (!accountName) return res.status(400).json({ error: 'account name is not provided' });
@@ -607,7 +653,7 @@ let sendPlanChangeEmail = (subject, user, plan) => {
     subject,
     body,
     email: process.env.supportMail
-  }, (response) => {
+  }, (err, response) => {
     // res.status(response.statusCode).json(response.body);
   });
 };
@@ -620,6 +666,7 @@ export default {
   getPhoneNumbers,
   checkCoupon,
   reCaptchaVerify,
+  checkForSpecialCodes,
   changePhoneNumber,
   insertUserSettings,
   insertEndpointSettings,

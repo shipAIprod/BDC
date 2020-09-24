@@ -276,7 +276,7 @@ const notifyTeam = (user) => {
     subject: `User Deleted ${user.email}`,
     body: `All data for this user has been removed.`,
     email: process.env.supportMail
-  }, (response) => {
+  }, (err, response) => {
     //
   });
 };

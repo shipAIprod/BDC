@@ -1,4 +1,6 @@
 var selectedPlanId;
+var inviteCode;
+var appsumoCode;
 
 var $emailInput = $('input[name="email"]');
 var $formGroup = $emailInput.closest('.form-group');
@@ -13,6 +15,12 @@ function addErrorMessage($formGroup, message) {
 
 function deleteErrorMessage($formGroup) {
   $formGroup.removeClass('has-error');
+}
+
+function getAppsumoCode() {
+  const pathParam = '/appsumo/';
+  return window.location.href.indexOf(pathParam) === -1 ? null :
+  window.location.href.substring(window.location.href.indexOf(pathParam) + pathParam.length);
 }
 
 function validatePasswordField(target) {
@@ -43,6 +51,8 @@ function validatePasswordField(target) {
 
 function initSignUpPage(officeReady) {
   selectedPlanId = getQueryParam('planId');
+  inviteCode = getQueryParam('code');
+  appsumoCode = getAppsumoCode();
   if(officeReady) {
     env = 'ppt';
   } else {
@@ -131,7 +141,9 @@ function requestCreateUser($form, recaptchaToken) {
       password: $form.find('[name=password]').val(),
       extra: {
         recaptchaToken: recaptchaToken
-      }
+      },
+      inviteCode: inviteCode,
+      appsumoCode: appsumoCode
     }),
     dataType: "json",
     contentType: "application/json; charset=utf-8",

@@ -4,6 +4,7 @@ class BallotError extends Error {
     this.name = 'BallotError';
     this.id = id;
     this.status = statusCode;
+    Object.setPrototypeOf(this, BallotError.prototype);
     Error.captureStackTrace(this, BallotError);
   }
 }

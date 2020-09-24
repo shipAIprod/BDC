@@ -14,5 +14,6 @@ module.exports = {
     secret: 'secret',
     expires: '1y',
   },
+  registrationLink: 'http://localhost:9000/api/v1/registration/signup',
   passwordResetLink: 'http://localhost:8080/password/reset/',
 };

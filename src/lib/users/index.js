@@ -7,7 +7,7 @@ import User from '../../api/users/user.model';
 import BallotError from '../../lib/errors/BallotError';
 import EndpointSetting from '../../models/endpoint_setting';
 import * as UserHelper from '../../helpers/user';
-import * as groupLib from '../../lib/groups';
+import * as groupLib from '../../lib/group';
 import * as planLib from '../../lib/plans';
 import { getRequest } from '../../lib/utils';
 
