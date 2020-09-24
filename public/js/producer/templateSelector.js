@@ -42,7 +42,7 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
   const selectTemplate = function(id) {
     const template = getTemplateById(id);
     $('.prod-asset').removeClass('active');
-    $(this).addClass('active');
+    $('.prod-asset[data-id=' + id + ']').addClass('active');
     settingsStore
     .init(id)
     .then(function() {
