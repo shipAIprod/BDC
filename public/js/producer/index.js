@@ -12,10 +12,10 @@ const main = (function($, noty, storage) {
         query[decodeURIComponent(pair[0])] = decodeURIComponent(pair[1] || '');
     }
     return query;
-  }
+  };
 
-  const processUrlParams = function() {
-    const urlSettings = parseQuery(window.location.href);
+  const getUrlParams = function(url) {
+    const urlSettings = parseQuery(url);
     urlSettings.questionSize && templateVfx.questionFontSize(+urlSettings.questionSize);
     urlSettings.optionSize && templateVfx.optionFontSize(+urlSettings.optionSize);
     urlSettings.chroma === 'true' && templateVfx.chroma(urlSettings.chroma === 'true');
@@ -25,11 +25,12 @@ const main = (function($, noty, storage) {
 
     storage.set('apiToken', token || '');
     // window.history.replaceState(null, null, window.location.pathname);
-  }
+    return urlSettings;
+  };
 
   const init = function() {
-    processUrlParams();
-    templateSelector.init();
+    const urlSettings = getUrlParams(window.location.href);
+    templateSelector.init(+urlSettings.templateId);
     templateControls.init();
     isIE11 && noty.new('Producer Mode is not supported in IE11. Please use Chrome or Firefox');
   };

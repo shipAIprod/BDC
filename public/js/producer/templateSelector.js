@@ -13,7 +13,7 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
     return $template;
   };
 
-  const populateTemplates = function() {
+  const populateTemplates = function(templateId) {
     return producerApi
     .getOnAirTemplates(token)
     .then(function(data) {
@@ -24,7 +24,7 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
         templates.push(template);
         $container.append(getTemplateUi(template));
       });
-      setupListeners();
+      selectTemplate(templateId);
     })
     .catch(function(err) {
       //
@@ -64,8 +64,9 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
     });
   };
 
-  const init = function() {
-    populateTemplates();
+  const init = function(templateId) {
+    populateTemplates(templateId);
+    setupListeners();
   };
 
   return {
