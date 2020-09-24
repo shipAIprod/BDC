@@ -24,6 +24,7 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
         templates.push(template);
         $container.append(getTemplateUi(template));
       });
+      setupListeners();
     })
     .catch(function(err) {
       //
@@ -65,7 +66,6 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
 
   const init = function() {
     populateTemplates();
-    setupListeners();
   };
 
   return {
