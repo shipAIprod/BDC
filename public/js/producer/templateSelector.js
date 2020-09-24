@@ -24,7 +24,7 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
         templates.push(template);
         $container.append(getTemplateUi(template));
       });
-      selectTemplate(templateId);
+      templateId && selectTemplate(templateId);
     })
     .catch(function(err) {
       //
