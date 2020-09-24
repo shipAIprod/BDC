@@ -13,7 +13,7 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
     return $template;
   };
 
-  const populateTemplates = function() {
+  const populateTemplates = function(templateSettings) {
     return producerApi
     .getOnAirTemplates(token)
     .then(function(data) {
@@ -24,6 +24,14 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
         templates.push(template);
         $container.append(getTemplateUi(template));
       });
+
+      templateSettings.templateId && selectTemplate(+templateSettings.templateId);
+      setTimeout(function() {
+        templateSettings.questionFontSize && templateVfx.questionFontSize(+templateSettings.questionFontSize);
+        templateSettings.optionFontSize && templateVfx.optionFontSize(+templateSettings.optionFontSize);
+        templateSettings.chroma === 'true' && templateVfx.chroma(templateSettings.chroma === 'true');
+        templateSettings.zoom && templateVfx.templateSize(+templateSettings.zoom / 100);
+      }, 5000);
     })
     .catch(function(err) {
       //
@@ -64,16 +72,8 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
   };
 
   const init = function(templateSettings) {
-    populateTemplates();
+    populateTemplates(templateSettings);
     setupListeners();
-
-    templateSettings.templateId && selectTemplate(+templateSettings.templateId);
-    setTimeout(function() {
-      templateSettings.questionFontSize && templateVfx.questionFontSize(+templateSettings.questionFontSize);
-      templateSettings.optionFontSize && templateVfx.optionFontSize(+templateSettings.optionFontSize);
-      templateSettings.chroma === 'true' && templateVfx.chroma(templateSettings.chroma === 'true');
-      templateSettings.zoom && templateVfx.templateSize(+templateSettings.zoom / 100);
-    }, 5000);
   };
 
   return {
