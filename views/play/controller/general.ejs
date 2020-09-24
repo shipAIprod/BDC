@@ -740,7 +740,7 @@ function refreshView(results) {
   console.log('refreshView');
   if (!Poll.isActive()) {
     if (Poll.onClosing() !== 'results') {
-      View.setInactive();
+      View.setInactive(Poll.onClosing());
     } else {
       refreshPoll();
       showResults();

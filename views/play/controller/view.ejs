@@ -50,8 +50,11 @@ var View = (function() {
     $('body').append(stayTunedFrame);
   }
 
-  function showNoActivePoll() {
+  function showNoActivePoll(onClosing) {
     if (noActivePoll) return;
+    if (onClosing === 'hide') {
+      $('body').hide();
+    }
     noActivePoll = true;
     showNoActiveScreen();
     $('body').addClass('noActive');

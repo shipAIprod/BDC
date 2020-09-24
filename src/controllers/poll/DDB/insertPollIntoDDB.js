@@ -102,6 +102,7 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
       "userId": +userData.id,
       "questions": [],
       "isActive": !!makePollActive,
+      "stopTimeStamp": poll.stopDate ? (new Date(poll.stopDate)).getTime() : '',
       "templateName": poll.poll_setting.WEBTemplateName || 'general',
       "templateType": poll.poll_setting.WEBTemplateType || 'list',
       "backgroundName": poll.poll_setting.WEBBackgroundURI || '/8bcf9a0ef6dfe79c43e8ea8347d4a5b357d87433503cf9.90515299.jpg',
