@@ -14,21 +14,19 @@ const main = (function($, noty, storage) {
     return query;
   };
 
-  const getUrlParams = function(url) {
-    const urlSettings = parseQuery(url);
-    urlSettings.questionFontSize && templateVfx.questionFontSize(+urlSettings.questionFontSize);
-    urlSettings.optionFontSize && templateVfx.optionFontSize(+urlSettings.optionFontSize);
-    urlSettings.chroma === 'true' && templateVfx.chroma(urlSettings.chroma === 'true');
-    urlSettings.templateSize && templateVfx.templateSize(+urlSettings.templateSize / 100);
-    urlSettings.nav === 'false' && $('body').addClass('hide-nav');
-
+  const setApiToken = function() {
     storage.set('apiToken', token || '');
-    // window.history.replaceState(null, null, window.location.pathname);
-    return urlSettings;
+  };
+
+  const getUrlParams = function(url) {
+    return parseQuery(url);
   };
 
   const init = function() {
-    templateSelector.init(getUrlParams(window.location.href));
+    setApiToken();
+    const urlSettings = getUrlParams(window.location.href);
+    urlSettings.nav === 'false' && $('body').addClass('hide-nav');
+    templateSelector.init(urlSettings);
     templateControls.init();
     isIE11 && noty.new('Producer Mode is not supported in IE11. Please use Chrome or Firefox');
   };
