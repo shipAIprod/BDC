@@ -131,7 +131,7 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
     }
 
     $('.pagination .previous-page')[(currentPage === 1) ? 'addClass' : 'removeClass']('disabled');
-    $('.pagination .next-page')[(currentPage + 1 < Math.ceil(numPolls/pollsPerPage)) ? 'removeClass' : 'addClass']('disabled');
+    $('.pagination .next-page')[(currentPage < Math.ceil(numPolls/pollsPerPage)) ? 'removeClass' : 'addClass']('disabled');
     $('.polls__pagination').show();
   }
 
