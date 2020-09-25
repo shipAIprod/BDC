@@ -57,7 +57,7 @@ const updateLimit = async ({ plan, userId }) => {
       params.ExpressionAttributeValues[':rC'] = 0;
     }
   
-    await connection.update(params).promise();
+    return await connection.update(params).promise();
   } catch (e) {
     throw new BallotError({
       message: e,
