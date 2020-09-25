@@ -85,6 +85,6 @@ export function forgotPassword(req, res) {
               Swift Support`;
 
   sendEmail({subject, body, email: req.user.email}, (response) => {
-    res.status(response.statusCode).json(response.body);
+    !res.headersSent && res.status(response.statusCode).json(response.body);
   });
 }

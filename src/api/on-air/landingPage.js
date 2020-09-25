@@ -13,9 +13,11 @@ function getDynamicPage(req, res) {
 }
 
 function getProducerPage(req, res) {
+  const { token } =  req.query;
   res.render('on-air/producer', {
     basePath: process.env.API_ROOT,
-    accountName: req.user.accountName
+    accountName: req.user.accountName,
+    token: token || null
   });
 }
 

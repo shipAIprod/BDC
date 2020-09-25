@@ -76,6 +76,16 @@ let PollSetting = database.define('poll_setting', {
   profanityFilterEnabled: {
     type: Sequelize.BOOLEAN,
     defaultValue: false
+  },
+  fontId: {
+    type: Sequelize.STRING,
+    allowNull: false,
+    defaultValue: 'Open Sans'
+  },
+  fontProvider: {
+    type: Sequelize.STRING,
+    allowNull: false,
+    defaultValue: 'google'
   }
 }, {
   timestamps: false

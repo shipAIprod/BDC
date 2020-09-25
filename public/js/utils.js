@@ -150,19 +150,19 @@ var BrowserStorage = (function() {
   }
 
   function setForInstance(key, value) {
-    instanceMode === 'edit' && instanceStore.set(key, value);
+    instanceStore.set(key, value);
   }
 
   function removeForInstance(key) {
-    instanceMode === 'edit' && instanceStore.remove(key);
+    instanceStore.remove(key);
   }
 
   function clearFromInstance() {
-    instanceMode === 'edit' && instanceStore.clear && instanceStore.clear();
+    instanceStore.clear && instanceStore.clear();
   }
 
   function save(cb) {
-    (instanceMode === 'edit' && instanceStore.saveAsync) ? instanceStore.saveAsync(cb) : cb();
+    instanceStore.saveAsync ? instanceStore.saveAsync(cb) : cb();
   }
 
   function setInstanceStore(newInstanceStore) {

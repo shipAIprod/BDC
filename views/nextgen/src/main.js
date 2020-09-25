@@ -1,0 +1,23 @@
+import Vue from 'vue';
+import App from './App.vue';
+import store from './store';
+import Storage from 'vue-web-storage';
+import VueNativeSock from 'vue-native-websocket';
+import { VueReCaptcha } from 'vue-recaptcha-v3';
+
+Vue.config.productionTip = false;
+Vue.use(Storage);
+Vue.use(VueNativeSock, process.env.VUE_APP_AWS_WEBSOCKET_URL, {
+  store,
+  format: 'json',
+  reconnection: true,
+  reconnectionDelay: 2000
+});
+Vue.use(VueReCaptcha, {
+  siteKey: process.env.VUE_APP_GRECAPTCHA_CLIENT_KEY
+});
+
+new Vue({
+  store,
+  render: h => h(App)
+}).$mount('#app');

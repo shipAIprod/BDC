@@ -45,6 +45,7 @@ var Poll = (function() {
   const manuallyUpdateState = throttle(_manuallyUpdateState, 5000);
 
   BrowserStorage.subscribe('pollSettings', function(data) {
+    console.log('pollSettings', data);
     if (data) {
       initPollId = data.initPollId;
       audienceQaLink = data.audienceQaLink;
@@ -288,8 +289,13 @@ var Poll = (function() {
     cb = cb || function() {};
     if(!activePollLink) return cb(true);
     var token = SessionToken.get();
+    var apiToken = SessionToken.getApiToken();
     var headers = {};
-    if (token) {
+    if (apiToken) {
+      headers = {
+        'Authorization': 'apiKey ' + apiToken
+      };
+    } else if (token) {
       headers = {
         'Authorization': 'Bearer ' + token
       };
@@ -441,6 +447,7 @@ var Poll = (function() {
 
   // For static links, poll is always voteable, for dynamic, depends on active state
   function isVoteable() {
+    console.log('isVoteable', isDynamicLink(), pollInfo);
     return hasSettings() && pollInfo.poll_setting.WEBVotingEnabled && pollInfo.poll_questions.length > 0 && ( isDynamicLink() ? pollInfo.isActive : true);
   }
 

@@ -31,7 +31,7 @@ let setPlanResponseLimit = async (req, res, next) => {
     } = req;
     req.data.planLimit =  await getPlanLimit(planId);
     if (!req.data.planLimit) {
-      throw new BallotError({ message: 'No plan limit found', id: 'GET_PLAN_LIMIT', status: 404 });
+      throw new BallotError({ message: 'No plan limit found', id: 'GET_PLAN_LIMIT', statusCode: 404 });
     }
     next();
   } catch (e) {

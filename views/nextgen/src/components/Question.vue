@@ -1,0 +1,40 @@
+<template>
+  <section :class="{ fontLoaded }">
+    <h2>{{ question }}</h2>
+  </section>
+</template>
+
+<script>
+import { mapState } from 'vuex'
+export default {
+  name: 'Question',
+  props: {
+  },
+  computed: {
+    ...mapState(['question', 'fontLoaded'])
+  }
+}
+</script>
+
+<style scoped lang="scss">
+section {
+  flex: 0 0 auto;
+  margin: 16px auto 0;
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--question-fontsize);
+  color: var(--question-color);
+  transition: all 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+  text-align: center;
+  opacity: 0;
+}
+
+.fontLoaded {
+
+  h2 {
+    opacity: 1;
+  }
+}
+</style>
