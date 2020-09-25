@@ -83,6 +83,21 @@ export const applyAppSumoPlan = async (req, res, next) => {
   }
 };
 
+export const getPlan = async (req, res, next) => {
+  try {
+    const {
+      user: {
+        id: userId
+      }
+    } = req;
+    const numCodes = await appsumoLib.getRedeemedCodesCount(userId);
+    res.json(await appsumoLib.getPlanInfo(numCodes));
+    
+  } catch (e) {
+    next(e);
+  }
+};
+
 export const getRedeemedCodes = async (req, res, next) => {
   try {
     const {

@@ -4,6 +4,7 @@ import * as appsumo from '../../controllers/appsumo';
 const router = express.Router();
 
 router.get('/all', appsumo.getRedeemedCodes);
+router.get('/plan', appsumo.getPlan);
 router.post('/', [
   appsumo.redeemCode,
   appsumo.applyAppSumoPlan,
