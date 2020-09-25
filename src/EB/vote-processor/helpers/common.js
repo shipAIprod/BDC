@@ -1,5 +1,6 @@
 const ddb = require('../helpers/DDBConnection');
 const Filter = require('bad-words');
+const BallotError = require('../lib/BallotError');
 
 const filter = new Filter();
 
@@ -14,32 +15,40 @@ const isUserLevelFeatureEnabled = async (userId, featureName) => {
 };
 
 const isPollLevelFeatureEnabled = async (pollId, featureName) => {
-  const pollInfo = await ddb.get({
-    TableName: 'poll',
-    Key: {
-      'pollId': +pollId
-    }
-  }).promise();
-  return (pollInfo.Item || {})[featureName];
+  try {
+    const pollInfo = await ddb.get({
+      TableName: 'poll',
+      Key: {
+        'pollId': +pollId
+      }
+    }).promise();
+    return (pollInfo.Item || {})[featureName];
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'IS_POLL_LEVEL_FEATURE_ENABLED',
+      statusCode: 500
+    });
+  }
 };
 
-const isProfane = async (data) => {
+const isProfane = async ({ pollId = -1, userId, feedback }) => {
   try {
-    const profanityEnabled = (data || {}).pollId !== -1 ?
-      await isPollLevelFeatureEnabled(data.pollId, 'profanityFilterEnabled') :
-      await isUserLevelFeatureEnabled(data.userId, 'profanityFilterEnabled');
-    return profanityEnabled && filter.isProfane(data.feedback);
+    const profanityEnabled = pollId !== -1 ?
+      await isPollLevelFeatureEnabled(pollId, 'profanityFilterEnabled') :
+      await isUserLevelFeatureEnabled(userId, 'profanityFilterEnabled');
+    return profanityEnabled && filter.isProfane(feedback);
   } catch (e) {
     console.log('isProfane function failed. Error:', e);
     return false;
   }
 };
 
-const isAnonymous = async (data) => {
+const isAnonymous = async ({ pollId = -1, userId }) => {
   try {
-    return ((data || {}).pollId !== -1 ?
-      await isPollLevelFeatureEnabled(data.pollId, 'anonymityEnabled') :
-      await isUserLevelFeatureEnabled(data.userId, 'anonymityEnabled'));
+    return (pollId !== -1 ?
+      await isPollLevelFeatureEnabled(pollId, 'anonymityEnabled') :
+      await isUserLevelFeatureEnabled(userId, 'anonymityEnabled'));
   } catch (e) {
     console.log('isAnonymous function failed. Error:', e);
     return false;
@@ -47,8 +56,6 @@ const isAnonymous = async (data) => {
 };
 
 module.exports = {
-  isUserLevelFeatureEnabled,
-  isPollLevelFeatureEnabled,
   isProfane,
   isAnonymous
 };
