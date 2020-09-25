@@ -471,6 +471,10 @@ const checkForSpecialCodes = async (req, res, next) => {
       });
       req.data.adminId = userId;
       req.data.plan = await appsumoLib.getPlanInfo(redeemedCount);
+      await inviteLib.setLimit({
+        userId,
+        limit: req.data.plan.numUsers - 1
+      });
     } else {
       await inviteLib.accept({
         token: inviteCode,

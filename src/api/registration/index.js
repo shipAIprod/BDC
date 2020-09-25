@@ -27,7 +27,7 @@ router.post('/createUser', [
   login
 ]);
 router.get('/signup', templateRenderer.renderSignUpTemplate);
-router.get('/appsumo/:code', templateRenderer.renderSignUpTemplate);
+router.get('/appsumo/:code', templateRenderer.renderAppSumoSignUpTemplate);
 router.get('/signup-plans', templateRenderer.renderPlansPage);
 router.get('/signup-payment', templateRenderer.renderPaymentPage);
 router.get('/signup-success', templateRenderer.renderSuccessPage);

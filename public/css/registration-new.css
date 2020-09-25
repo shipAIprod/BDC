@@ -1,7 +1,7 @@
 @charset "UTF-8";
 @font-face {
   font-family: 'excitemuicon';
-  src: url("../fonts/excitemuicon.woff?hq5") format("truetype"), url("../fonts/excitemuicon.woff?hq5") format("woff"), url("../fonts/excitemuicon.svg?hq5#excitemuicon") format("svg");
+  src: url("../fonts/excitemuicon.woff?hq7") format("truetype"), url("../fonts/excitemuicon.woff?hq7") format("woff"), url("../fonts/excitemuicon.svg?hq7#excitemuicon") format("svg");
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -19,6 +19,14 @@
   /* Better Font Rendering =========== */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.exicon-reply:before {
+  content: "\e93d";
+}
+
+.exicon-speech-bubble:before {
+  content: "\e93c";
 }
 
 .exicon-qa-alt:before {
@@ -246,6 +254,31 @@
 .login-signup-logo a,
 .header .login-signup-logo a {
   color: #000;
+}
+
+.login-signup-logo {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-pack: center;
+      -ms-flex-pack: center;
+          justify-content: center;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+}
+
+.login-signup-logo .plus {
+  font-size: 1.5em;
+  line-height: 1em;
+  margin: 0 20px;
+}
+
+.login-signup-logo img.appsumo-logo {
+  width: 120px;
+  height: auto;
+  position: relative;
+  top: 2px;
 }
 
 .loginboxo {

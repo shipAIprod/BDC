@@ -52,7 +52,7 @@ module.exports = {
       UPLOADS_BASE_PATH: 'https://s3.amazonaws.com/ballot-upload/',
       FACEBOOK_CLIENT_ID: '773563192653801',
       FACEBOOK_CLIENT_SECRET: '48fc5825ae71d8c7ec765bd36071b46c',
-      FACEBOOK_CALLBACK_URL: 'https://unlucky-fly-55.localtunnel.me/api/v1/auth/facebook/callback',
+      FACEBOOK_CALLBACK_URL: 'https://warm-dog-98.loca.lt/api/v1/auth/facebook/callback',
       GOOGLE_CLIENT_ID: '136130520317-e1ikbnbntf0crn6qfv0knivlfj9u34c6.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'ohZp49V7oJW3W3mCJh8ivOTA',
       GOOGLE_CALLBACK_URL: 'https://lovely-chicken-10.localtunnel.me/api/v1/auth/google/callback',
