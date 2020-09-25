@@ -5,13 +5,21 @@ const BallotError = require('../lib/BallotError');
 const filter = new Filter();
 
 const isUserLevelFeatureEnabled = async (userId, featureName) => {
-  const userInfo = await ddb.get({
-    TableName: 'user-info',
-    Key: {
-      'userId': +userId
-    }
-  }).promise();
-  return (userInfo.Item || {})[featureName];
+  try {
+    const userInfo = await ddb.get({
+      TableName: 'user-info',
+      Key: {
+        'userId': +userId
+      }
+    }).promise();
+    return (userInfo.Item || {})[featureName];
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'IS_USER_LEVEL_FEATURE_ENABLED',
+      statusCode: 500
+    });
+  }
 };
 
 const isPollLevelFeatureEnabled = async (pollId, featureName) => {
