@@ -168,15 +168,3 @@ export const getInvite = async ({ invitedUserId, token }) => {
     throw new BallotError({ message: e, id: 'INVITE_IS_VALID', statusCode: 400 });
   }
 };
-
-export const removeAll = async (userId) => {
-  try {
-    return await Invite.destroy({
-      where: {
-        userId
-      }
-    });
-  } catch (e) {
-    throw new BallotError({ message: e, id: 'INVITE_DELETE_ALL', statusCode: 400 });
-  }
-};
