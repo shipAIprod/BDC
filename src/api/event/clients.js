@@ -43,7 +43,7 @@ function subscriptionSetup(socket) {
     for (const index in resourceIds) {
       resourceId = resourceIds[index];
       if (!resourceId ||
-         ['string', 'number'].includes(typeof resourceId)) {
+         !['string', 'number'].includes(typeof resourceId)) {
         logger('Invalid resourceId');
         continue;
       }
@@ -61,7 +61,7 @@ function subscriptionSetup(socket) {
     for (const index in resourceIds) {
       resourceId = resourceIds[index];
       if (!resourceId ||
-         ['string', 'number'].includes(typeof resourceId)) {
+         !['string', 'number'].includes(typeof resourceId)) {
         logger('Invalid resourceId');
         continue;
       }
@@ -80,13 +80,13 @@ const broadcast = async (resourceType, resourceId, event, message) => {
       throw new Error('Server is not ready');
     }
     if (typeof resourceType !== 'string' ||
-      ['string', 'number'].includes(typeof resourceId) ||
+      !['string', 'number'].includes(typeof resourceId) ||
       typeof event !== 'string' ||
       typeof message === 'undefined') {
       throw new Error('Missing parameters');
     }
     if (!supportedResourceTypes[resourceType] ||
-      supportedResourceTypes[resourceType].includes(event)) {
+      !supportedResourceTypes[resourceType].includes(event)) {
       throw new Error('Unsupported resourceType / event');
     }
   
