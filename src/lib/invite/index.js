@@ -1,6 +1,6 @@
 import Invite from '../../models/invite';
 import BallotError from '../errors/BallotError';
-import * as userInfoLib from '../userinfo';
+import * as userInfoLib from '../userInfo';
 import * as usersLib from '../users';
 import hashGen from 'hash.js';
 import moment from 'moment';
