@@ -141,8 +141,10 @@ export const getUserByAccountName = (accountName, cb) => {
 // #todo replace all getUserByAccountName with getUserByAccountNameAsync and rename this one
 export const getUserByAccountNameAsync = async (accountName, cb) => {
   try {
-    const { dataValues: user } = await User.findOne({ where: { accountName } });
-    return user;
+    return await User.findOne({
+      where: { accountName },
+      raw: true
+    });
   } catch (e) {
     throw new BallotError({
       message: e,

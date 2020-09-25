@@ -25,7 +25,7 @@ export default function (pollId, userId, callback) {
         pollId,
         isDeletion: false,
         userId
-      }, async (err) => {
+      }, (err) => {
         if (err) {
           callback(err);
         }

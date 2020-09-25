@@ -175,7 +175,7 @@ const activate = async (req, res, next) => {
                   pollId: poll.id,
                   isDeletion: false,
                   userId
-                }, async (err) => {
+                }, (err) => {
                   if (err) {
                     lock.unlock();
                     return res.status(400).json({ error: 'Failed to activate' });

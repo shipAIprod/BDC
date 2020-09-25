@@ -236,7 +236,10 @@ const putPollDataIntoDDBForActivePoll = async ({ poll, userData }) =>
       poll,
       user: userData
     });
-    await userInfoDDBLib.setLastActiveTemplate(userData.id, (poll.poll_setting || {}).WEBTemplateName || 'general');
+    await userInfoDDBLib.setLastActiveTemplate({
+      userId: userData.id,
+      templateName: (poll.poll_setting || {}).WEBTemplateName || 'general'
+    });
   })
   .then(async () =>
     (!!poll.poll_setting.WEBVotingEnabled &&
@@ -289,7 +292,10 @@ const insertData = async ({ poll, userData, makePollActive, isNew }, callback) =
     if (!!poll.poll_setting.WEBVotingEnabled) {
       await insertWebPollIntoDDB({ poll, userData, makePollActive });
       !!makePollActive &&
-      await userInfoDDBLib.setLastActiveTemplate(userData.id, (poll.poll_setting || {}).WEBTemplateName || 'general');
+      await userInfoDDBLib.setLastActiveTemplate({
+        userId: userData.id,
+        templateName: (poll.poll_setting || {}).WEBTemplateName || 'general'
+      });
     } else {
       await removeWebPollFromDDB(poll);
     }

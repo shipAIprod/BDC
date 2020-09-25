@@ -96,7 +96,7 @@ const updateLastActiveTemplate = (activePollIds) => {
 export const setLastActiveTemplate = async (ExclusiveStartKey) => {
   try {
     const activePollIds = await getActivePollIds(ExclusiveStartKey);
-    activePollIds.Items.length && await updateLastActiveTemplate(activePollIds.Items);
+    activePollIds.Items.length && updateLastActiveTemplate(activePollIds.Items);
     activePollIds.LastEvaluatedKey && (await setLastActiveTemplate(activePollIds.LastEvaluatedKey));
     if (!ExclusiveStartKey) {
       processerHandle = setInterval(processUpdates, 250);

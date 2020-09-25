@@ -3,7 +3,7 @@ import BallotError from '../../lib/errors/BallotError';
 
 export const getActivePollIdByUserId = async (userId) => {
   try {
-    const { Items: [activePollIds] }  = await ddb.query({
+    const { Items: [ activePollIds ] }  = await ddb.query({
       TableName: 'active-poll-ids',
       KeyConditionExpression: 'userId = :userId',
       IndexName: 'user-id',

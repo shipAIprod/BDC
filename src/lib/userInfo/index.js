@@ -21,9 +21,9 @@ export const add = ({ planLimit, userId, accountName, email }) => {
   }
 };
 
-export const setLastActiveTemplate = async (userId, templateName) => {
+export const setLastActiveTemplate = async ({ userId, templateName }) => {
   try {
-    return ddb.update({
+    await ddb.update({
       TableName: 'user-info',
       Key: {
         userId: +userId,

@@ -48,7 +48,7 @@ const checkIfActivePollExist = (req, res, next) => {
             pollId: poll.id,
             isDeletion: false,
             userId: req.userId
-          }, async (err) => {
+          }, (err) => {
             if (err) {
               return next(new BallotError({
                 message: 'ddb_poll_not_removed',
