@@ -75,7 +75,7 @@ export const applyAppSumoPlan = async (req, res, next) => {
       await responseLimit.updateLimit({
         plan,
         userId
-      });
+      }, true);
     }
     next();
   } catch (e) {

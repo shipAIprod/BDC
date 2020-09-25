@@ -37,14 +37,14 @@ let setPlanResponseLimit = async (req, res, next) => {
   }
 };
 
-const updateLimit = async ({ plan, userId }) => {
+const updateLimit = async ({ plan, userId }, replace = false) => {
   try {
     const params = {
       TableName: 'user-info',
       Key: {
         userId
       },
-      UpdateExpression: 'set notification = :notificationObj, planLimit = planLimit + :pL',
+      UpdateExpression: `set notification = :notificationObj, planLimit = ${ !replace ? 'planLimit + ' : '' }:pL`,
       ExpressionAttributeValues: {
         ':pL': plan.responses,
         ':notificationObj': {}
