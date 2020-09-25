@@ -379,12 +379,23 @@ export const getAudienceQACSV = async (req, res, next) => {
 
     const features = await featureLib.getFeaturesByUserId(req.user.id);
 
-    const feedbacks = await getFeedback.list({
-      userId: req.user.id,
-      properties: {
-        type: 'audienceQa'
-      }
-    });
+    const [feedbacks, archivedFeedbacks] = await Promise.all([
+      getFeedback.list({
+        userId: req.user.id,
+        properties: {
+          type: 'audienceQa'
+        }
+      }),
+      getFeedback.list({
+        userId: req.user.id,
+        properties: {
+          selected: 'archived',
+          type: 'audienceQa'
+        }
+      })
+    ]);
+
+    feedbacks.push(...archivedFeedbacks);
 
     const profanityFeature = features.find((feature) => feature.name === 'profanityFilterEnabled');
 
