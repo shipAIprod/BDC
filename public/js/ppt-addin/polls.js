@@ -130,7 +130,7 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
       }
     }
 
-    $('.pagination .prev-page')[(currentPage === 0) ? 'addClass' : 'removeClass']('disabled');
+    $('.pagination .prev-page')[(currentPage === 1) ? 'addClass' : 'removeClass']('disabled');
     $('.pagination .next-page')[(currentPage + 1 < Math.ceil(numPolls/pollsPerPage)) ? 'removeClass' : 'addClass']('disabled');
     $('.polls__pagination').show();
   }
