@@ -186,7 +186,7 @@ const getVotersInfo = (userId) => {
           data: csv,
           type: 'text/csv',
         }
-      }, (response) => {
+      }, (err, response) => {
         console.log('Voter data email:', response);
       });
     });

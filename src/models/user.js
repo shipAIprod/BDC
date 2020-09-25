@@ -82,6 +82,10 @@ const User = database.define('auth_user', {
     get() {
       return phoneNumber.format(this.phoneNumber, this.countryCode);
     }
+  },
+  source: {
+    type: Sequelize.STRING,
+    allowNull: true
   }
 }, {
   freezeTableName: true,

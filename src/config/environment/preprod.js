@@ -14,6 +14,7 @@ module.exports = {
       secret: process.env.JWT_SECRET,
       expires: '1d',
     },
+    registrationLink: 'https://pollpre.excitem.com/s/api/v1/registration/signup',
     passwordResetLink: 'http://pollpre.excitem.com/password/reset/',
   };
   

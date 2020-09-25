@@ -15,6 +15,7 @@ import UserTemplate from '../../models/user_template';
 import UserAsset from '../../models/user_asset';
 import User from '../../models/user';
 import EndpointSetting from '../../models/endpoint_setting';
+import Invite from '../../models/invite';
 import TwilioController from '../../controllers/twilio/controller';
 import * as EmailController from '../../api/email/email.controller';
 import * as MessagingService from "../../controllers/twilio/messagingService";
@@ -67,6 +68,8 @@ const deleteFromUserAssets = userId => UserAsset.destroy({ where: { userId } }).
 const deleteFromAuthUser = userId => User.destroy({ where: { userId } }).catch();
 
 const deleteFromPolls = userId => Poll.destroy({ where: { userId } }).catch();
+
+const deleteFromInvites = userId => Invite.destroy({ where: { userId } }).catch();
 
 const deleteFromPresentationPageLink = pollIds => PresentationPageLink.destroy({ where: { pollId: pollIds } }).catch();
 
@@ -263,6 +266,7 @@ const deleteFromIndependentTables = (userId, pollIds) =>
     deletePollQuestionsOptions(pollIds),
     deleteFromPresentationPageLink(pollIds),
     deleteFromPollSettings(pollIds),
+    deleteFromInvites(userId)
   ]);
 
 const deleteFromCoreTables = (userId) =>
@@ -276,7 +280,7 @@ const notifyTeam = (user) => {
     subject: `User Deleted ${user.email}`,
     body: `All data for this user has been removed.`,
     email: process.env.supportMail
-  }, (response) => {
+  }, (err, response) => {
     //
   });
 };
