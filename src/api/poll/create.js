@@ -1,4 +1,5 @@
 import createPoll from '../../controllers/poll/create';
+import PollSettings from '../../models/poll_settings';
 import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
 import insertAnalytics from '../../controllers/poll/DDB/editAnalytics';
 import createFBPoll from '../../controllers/facebook/createPoll';
@@ -7,7 +8,6 @@ import update from '../../controllers/poll/update';
 import removePollDDB from '../../controllers/poll/DDB/removePoll';
 import errorCodes from '../../errorHandlers/createPoll';
 import * as webPollLib from '../../lib/webPoll';
-import * as pollSettingsLib from '../../lib/pollSettings';
 import BallotError from '../../lib/errors/BallotError';
 
 function prepareData (req, res, next) {
@@ -19,35 +19,68 @@ function prepareData (req, res, next) {
   next();
 }
 
-let checkIfActivePollExist = async (req, res, next) => {
-  if (!req.body.isActive) return next();
+const stopWebPoll = async (req, res, next) => {
   try {
-    const poll = await getPoll.getActiveAsync(req.userId);
-    if (!poll) return next();
-    await update.updateByKeyValuesAsync(poll.id, req.userId, ['isActive'], [false]);
-    await pollSettingsLib.updateByPollId({
-      pollId: poll.id,
-      data: { scheduled: false }
-    });
-    // @todo replace this function with async one
-    removePollDDB({
-      pollId: poll.id,
-      isDeletion: false,
-      userId: req.userId
-    }, async (e) => {
-      if (e) {
-        throw new BallotError({
-          message: e,
-          id: 'CHECK_ACTIVE_POLL_EXISTS',
-          statusCode: 500
-        });
-      }
-      await webPollLib.stopPoll(poll.id);
-      next();
-    });
+    const {
+      pollIdToStop: pollId
+    } = req.data || {};
+    if (!pollId) {
+      return next();
+    }
+    await webPollLib.stopPoll(pollId);
+    next();
   } catch (e) {
     next(e);
   }
+};
+
+const checkIfActivePollExist = (req, res, next) => {
+  if (!req.body.isActive) {
+    next();
+    return;
+  }
+  getPoll.getActive(req.userId, poll => {
+    if (poll) {
+      update.updateByKeyValues(poll.id, req.userId, ['isActive'], [false], () => {
+        PollSettings.update({scheduled: false}, {where: {pollId: poll.id}})
+        .then(data => {
+          removePollDDB({
+            pollId: poll.id,
+            isDeletion: false,
+            userId: req.userId
+          }, async (err) => {
+            if (err) {
+              return next(new BallotError({
+                message: 'ddb_poll_not_removed',
+                id: 'CHECK_IF_ACTIVE_POLL_EXIST',
+                statusCode: 400
+              }));
+            }
+            req.data = req.data || {};
+            req.data.pollIdToStop = +poll.id;
+            next();
+          });
+        })
+        .catch(err => {
+          console.log('error when updating poll settings', err);
+          return next(new BallotError({
+            message: 'poll_settings_not_updated',
+            id: 'CHECK_IF_ACTIVE_POLL_EXIST',
+            statusCode: 400
+          }));
+        });
+      }, (error) => {
+        console.log('error when deactivating previous poll', error);
+        return next(new BallotError({
+          message: 'prev_poll_not_deactivated',
+          id: 'CHECK_IF_ACTIVE_POLL_EXIST',
+          statusCode: 400
+        }));
+      });
+    } else {
+      next();
+    }
+  });
 };
 
 function createPollInMedias (req, res, next) {
@@ -179,7 +212,7 @@ export default {
   prepareData,
   successHandler,
   createPoll: function() {
-    return [checkIfActivePollExist, createPollInMedias, insertIntoRDS, insertIntoDDB];
+    return [checkIfActivePollExist, stopWebPoll, createPollInMedias, insertIntoRDS, insertIntoDDB];
   },
   isQuestionMissing
 };

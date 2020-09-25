@@ -4,7 +4,6 @@ import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import PollSettings from '../../models/poll_settings';
 import Template from '../../models/template';
-import BallotError from '../../lib/errors/BallotError';
 const { Op } = require('sequelize');
 
 const getActive = (userId, clb) => {
@@ -24,31 +23,6 @@ const getActive = (userId, clb) => {
     console.log('error while getting active poll by user id', err);
     clb(false);
   });
-};
-
-// @todo replace getActive with getActiveAsync and rename this one
-const getActiveAsync = async (userId) => {
-  try {
-    return await Poll.findOne({
-      where: {
-        isActive: true,
-        userId
-      },
-      include: [
-        {
-          model: PollQuestion,
-          include: PollOption
-        },
-        PollSettings
-      ],
-    })
-  } catch (e) {
-    throw new BallotError({
-      message: e,
-      id: 'GET_ACTIVE',
-      statusCode: 500
-    });
-  }
 };
 
 const getActivePollIdByAccount = (accountName, clb) => {
@@ -509,7 +483,6 @@ const getPollByPollIdAndUserIdAsync = (userId, pollId) =>
 
 export default {
   getActive,
-  getActiveAsync,
   getPollByPollIdAndUserId,
   getPollByPollQuestionAndUserId,
   getPollQuestionByPollId,
