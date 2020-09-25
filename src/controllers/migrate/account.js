@@ -5,10 +5,12 @@ import * as groupLib from '../../lib/group';
 const addUserToGroup = async (body) => {
   const { groupName } = body;
   if (!groupName) return;
-  const group = await GroupController.getGroupByName(groupName);
+  const {
+    groupId
+  } = await GroupController.getGroupByName(groupName);
   const { userId } = body;
   await groupLib.addUserToGroup({
-    groupId: group.groupId,
+    groupId,
     userId
   });
 };

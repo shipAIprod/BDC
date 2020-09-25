@@ -8,6 +8,7 @@ import * as userApi from '../users';
 import registrationController from '../registration/controller';
 import resourceLimitController from '../../controllers/responseLimit';
 import model from '../../controllers/model/template';
+import * as appsumoController from '../../controllers/appsumo';
 
 const basePath = process.env.API_ROOT;
 
@@ -42,6 +43,8 @@ router.get('/social',
   registrationController.insertEndpointSettings,
   registrationController.insertDefaultFeatures,
   registrationController.addDefaultView,
+  registrationController.checkForSpecialCodes,
+  appsumoController.applyAppSumoPlan,
   controller.socialCallback
 );
 

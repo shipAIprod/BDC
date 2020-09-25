@@ -1,10 +1,10 @@
 import Invite from '../../models/invite';
 import BallotError from '../errors/BallotError';
 import * as userInfoLib from '../userinfo';
+import * as usersLib from '../users';
 import hashGen from 'hash.js';
 import moment from 'moment';
 import { Op } from 'sequelize';
-import { UniqueConstraintError } from 'sequelize/lib/errors';
 const expiryPeriodInDays = 7;
 
 export const getCount = async (userId) => {
@@ -96,6 +96,10 @@ export const haveInvite = async ({ userId, externalEmail }) => {
 
 export const create = async ({ userId, externalEmail }) => {
   try {
+    const haveUser = await usersLib.haveUserByEmail(externalEmail);
+    if (haveUser) {
+      throw new BallotError({ message: 'User exists', id: 'USER_EXISTS', statusCode: 400 });
+    }
     return await Invite.create({
       userId,
       externalEmail,
@@ -108,7 +112,7 @@ export const create = async ({ userId, externalEmail }) => {
       }
     });
   } catch (e) {
-    throw new BallotError({ message: e, id: 'INVITE_CREATE', statusCode: 500 });
+    throw e instanceof BallotError ? e : new BallotError({ message: e, id: 'INVITE_CREATE', statusCode: 500 });
   }
 };
 

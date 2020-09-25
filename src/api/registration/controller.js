@@ -27,11 +27,12 @@ import getPoll from '../../controllers/poll/getPoll';
 import updatePoll from '../../controllers/poll/update';
 import insertNotification from '../../controllers/notification/insert';
 import paymentIntent from '../../controllers/payment/intent';
-import inviteLib from '../../lib/invite';
-import appsumoLib from '../../lib/appsumo';
+import * as inviteLib from '../../lib/invite';
+import * as appsumoLib from '../../lib/appsumo';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import BallotError from '../../lib/errors/BallotError';
 import * as userSettingLib from '../../lib/userSettings';
+import * as usersLib from '../../lib/users';
 
 const DDBThroughput = {
   local: 1,
@@ -440,23 +441,34 @@ const checkForSpecialCodes = async (req, res, next) => {
   try {
     const {
       body: {
-        appsumoCode,
-        inviteCode
+        appsumoCode: appsumoCodeInBody,
+        inviteCode: inviteCodeInBody
+      },
+      query: {
+        appsumoCode: appsumoCodeInQuery,
+        inviteCode: inviteCodeInQuery
       },
       user: {
         id: userId
       }
     } = req;
+    console.log('checkForSpecialCodes1', inviteCodeInBody, inviteCodeInQuery, appsumoCodeInBody, appsumoCodeInQuery);
+    const appsumoCode = appsumoCodeInBody || appsumoCodeInQuery;
+    const inviteCode = inviteCodeInBody || inviteCodeInQuery;
     if (!appsumoCode && !inviteCode) {
       return next();
     }
     if (appsumoCode) {
-      let redeemedCount = 0;
+      let redeemedCount = 1;
       await appsumoLib.redeemCode({
         userId,
         code: appsumoCode
       });
-      redeemedCount++;
+      await usersLib.assignSource({
+        userId,
+        campaign: 'appsumo',
+        role: 'admin'
+      });
       req.data.adminId = userId;
       req.data.plan = await appsumoLib.getPlanInfo(redeemedCount);
     } else {
@@ -470,9 +482,18 @@ const checkForSpecialCodes = async (req, res, next) => {
         invitedUserId: userId,
         token: inviteCode
       });
+      const adminSource = await usersLib.getSource(adminId);
+      await usersLib.assignSource({
+        userId,
+        campaign: adminSource && adminSource.substring(0, adminSource.indexOf('.')),
+        role: 'invitee'
+      });
       req.data.adminId = adminId;
-      const redeemedCount = await appsumoLib.getRedeemedCodesCount(adminId);
-      req.data.plan = await appsumoLib.getPlanInfo(redeemedCount);
+      req.data.plan = null;
+      if (adminSource.includes('appsumo')) {
+        const redeemedCount = await appsumoLib.getRedeemedCodesCount(adminId);
+        req.data.plan = await appsumoLib.getPlanInfo(redeemedCount);
+      }
     }
     next();
   } catch (e) {

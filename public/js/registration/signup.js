@@ -53,6 +53,12 @@ function initSignUpPage(officeReady) {
   selectedPlanId = getQueryParam('planId');
   inviteCode = getQueryParam('code');
   appsumoCode = getAppsumoCode();
+  const email = getQueryParam('email');
+  if(email) {
+    $emailInput
+    .val(email)
+    .attr('disabled', true);
+  }
   if(officeReady) {
     env = 'ppt';
   } else {
@@ -83,6 +89,8 @@ function initSignUpPage(officeReady) {
     if(selectedPlanId) {
       BrowserStorage.set('planId', selectedPlanId);
     }
+    BrowserStorage.set('inviteCode', inviteCode);
+    BrowserStorage.set('appsumoCode', appsumoCode);
     if(env === 'ppt') {
       Authentication.facebookAuth(true);
     } else {
@@ -97,6 +105,8 @@ function initSignUpPage(officeReady) {
     if(selectedPlanId) {
       BrowserStorage.set('planId', selectedPlanId);
     }
+    BrowserStorage.set('inviteCode', inviteCode);
+    BrowserStorage.set('appsumoCode', appsumoCode);
     if(env === 'ppt') {
       Authentication.googleAuth(true);
     } else {

@@ -3,6 +3,7 @@ import * as inviteLib from '../../lib/invite';
 import userSettings from '../user/settings';
 import responseLimit from '../responseLimit';
 import BallotError from '../../lib/errors/BallotError';
+import * as plansLib from '../../lib/plans';
 const maxCodesPerUser = 5;
 const oneHundredYearsInMonths = 1200;
 
@@ -37,7 +38,7 @@ export const redeemCode = async (req, res, next) => {
 
     await appsumoLib.redeemCode({
       userId,
-      code: code
+      code
     });
     redeemedCount++;
     req.data.plan = await appsumoLib.getPlanInfo(redeemedCount);
@@ -64,17 +65,13 @@ export const applyAppSumoPlan = async (req, res, next) => {
     if (!plan || !adminId) {
       return next();
     }
-    
+
     const users = await inviteLib.getInvitedUsers(adminId);
     users.push(adminId);
 
     plan.responses = Math.round(plan.responses / users.length);
     for (const userId of users) {
-      await userSettings.extendActivatingDate({
-        userId,
-        lengthInMonths: oneHundredYearsInMonths - 1
-      });
-      await userSettings.resetDeactivatingDate(userId);
+      await plansLib.assignWebOnlyPlan(userId);
       await responseLimit.updateLimit({
         plan,
         userId

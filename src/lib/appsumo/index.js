@@ -1,7 +1,6 @@
 import AppSumoCode from '../../models/appsumo_code';
 import AppSumoPlan from '../../models/appsumo_plan';
 import BallotError from '../../lib/errors/BallotError';
-import { Op } from 'sequelize';
 
 export const getRedeemedCodesCount = async (redeemingUserId) => {
   try {
