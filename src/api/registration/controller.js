@@ -91,7 +91,7 @@ const updateLimitAndSendPlanChangedEmail = (user, plan, isRecurring = true) => {
         plan.responses -= plan.previousPlan.responses;
         plan.clearUsedResponses = true;
       }
-      resourceLimitController.updateLimit(plan, user.id);
+      await resourceLimitController.updateLimit({ plan, userId: user.id });
     }
     if (plan.previousPlan.name === 'Web Only') {
       try {
@@ -452,7 +452,6 @@ const checkForSpecialCodes = async (req, res, next) => {
         id: userId
       }
     } = req;
-    console.log('checkForSpecialCodes1', inviteCodeInBody, inviteCodeInQuery, appsumoCodeInBody, appsumoCodeInQuery);
     const appsumoCode = appsumoCodeInBody || appsumoCodeInQuery;
     const inviteCode = inviteCodeInBody || inviteCodeInQuery;
     if (!appsumoCode && !inviteCode) {
