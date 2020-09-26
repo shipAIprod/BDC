@@ -57,12 +57,16 @@ export const findUserByEmail = (email, callback) => {
           userData.plans = plans;
           PlanController.getPlanById(userData.user.planId, (plan) => {
             userData.user.plan = plan;
-            controller.getPlanInfo(userId, (data) => {
+            controller.getPlanInfo(userId)
+            .then((data) => {
               userData.user.plan.latest = data;
               callback(null, userData);
+            })
+            .catch((err) => {
+              callback({ status: 500, text: 'Error while getting user plan info' });
             });
           }, (err) => {
-            callback({ status: 500, text: 'Error while getting user plan info' });
+            callback({ status: 500, text: 'Error while getting user plan' });
           });
         }, (err) => {
           callback({ status: 500, text: 'Error while getting plans info' });
