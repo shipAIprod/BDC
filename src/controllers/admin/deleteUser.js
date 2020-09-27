@@ -13,6 +13,7 @@ import UserNotification from '../../models/user_notifications';
 import UserSettings from '../../models/user_settings';
 import UserTemplate from '../../models/user_template';
 import UserAsset from '../../models/user_asset';
+import AppsumoCode from '../../models/appsumo_code';
 import User from '../../models/user';
 import EndpointSetting from '../../models/endpoint_setting';
 import Invite from '../../models/invite';
@@ -70,6 +71,8 @@ const deleteFromAuthUser = userId => User.destroy({ where: { userId } }).catch()
 const deleteFromPolls = userId => Poll.destroy({ where: { userId } }).catch();
 
 const deleteFromInvites = userId => Invite.destroy({ where: { userId } }).catch();
+
+const clearFromAppSumoCodes = userId => AppsumoCode.update({ redeemingUserId: null }, { where: { redeemingUserId: userId } }).catch();
 
 const deleteFromPresentationPageLink = pollIds => PresentationPageLink.destroy({ where: { pollId: pollIds } }).catch();
 
@@ -266,7 +269,8 @@ const deleteFromIndependentTables = (userId, pollIds) =>
     deletePollQuestionsOptions(pollIds),
     deleteFromPresentationPageLink(pollIds),
     deleteFromPollSettings(pollIds),
-    deleteFromInvites(userId)
+    deleteFromInvites(userId),
+    clearFromAppSumoCodes(userId)
   ]);
 
 const deleteFromCoreTables = (userId) =>
