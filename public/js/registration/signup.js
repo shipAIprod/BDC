@@ -105,8 +105,8 @@ function initSignUpPage(officeReady) {
     if(selectedPlanId) {
       BrowserStorage.set('planId', selectedPlanId);
     }
-    BrowserStorage.set('inviteCode', inviteCode);
-    BrowserStorage.set('appsumoCode', appsumoCode);
+    inviteCode && BrowserStorage.set('inviteCode', inviteCode);
+    appsumoCode && BrowserStorage.set('appsumoCode', appsumoCode);
     if(env === 'ppt') {
       Authentication.googleAuth(true);
     } else {
