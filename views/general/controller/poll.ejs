@@ -8,7 +8,8 @@ var Poll = (function() {
       apiPath = '<%- basePath %>',
       voteLink = '<%- voteLink %>',
       feedbackLink = '<%- feedbackLink %>',
-      getPollSettingsByIdLink = '<%- getPollSettingsByIdLink %>',
+      pollSettingsLink = '<%- pollSettingsLink %>',
+      previewData = '<%- previewData %>',
       templateLinks = <%- templateLinks %>,
       getActivePoll = templateLinks.getActivePoll,
       viewType = '<%- viewType %>',
@@ -43,17 +44,14 @@ var Poll = (function() {
       };
   const manuallyUpdateState = throttle(_manuallyUpdateState, 5000);
 
-  // Init
-  PollSettings.get(function(err, data) {
-    BrowserStorage.publish('pollSettings', data);
-  });
-
   BrowserStorage.subscribe('pollSettings', function(data) {
     console.log('pollSettings', data);
     if (data) {
       initPollId = data.initPollId;
+      audienceQaLink = data.audienceQaLink;
+      audienceQaEnabled = data.audienceQaEnabled;
       pollInfo = data.pollInfo;
-      requestId = (pollInfo && pollInfo.id) || 0;
+      requestId = (pollInfo || {}).id || 0
     }
 
     if(pollEventsManager) {
@@ -70,6 +68,8 @@ var Poll = (function() {
       lastTemplateName = pollInfo.poll_setting.WEBTemplateName;
     }
   });
+  // Init
+  PollSettings.init();
 
   function registerForEvents(listeners) {
     if(!pollEventsManager) return;
@@ -318,7 +318,7 @@ var Poll = (function() {
 
   function getPollSettings(cb) {
     cb = cb || function() {};
-    if(!getPollSettingsByIdLink) return cb(true);
+    if (!pollSettingsLink) return cb(true);
     var token = SessionToken.get();
     var headers = {};
     if (token) {
@@ -327,7 +327,7 @@ var Poll = (function() {
       };
     }
     $.ajax({
-      url: getPollSettingsByIdLink,
+      url: pollSettingsLink,
       type: 'GET',
       headers: headers
     })

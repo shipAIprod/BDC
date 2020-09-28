@@ -151,6 +151,22 @@ export const getUserByAccountName = (accountName, cb) => {
     .catch((error) => cb(error));
 };
 
+// #todo replace all getUserByAccountName with getUserByAccountNameAsync and rename this one
+export const getUserByAccountNameAsync = async (accountName, cb) => {
+  try {
+    return await User.findOne({
+      where: { accountName },
+      raw: true
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'GET_USER_BY_ACCOUNT_NAME',
+      statusCode: 404
+    });
+  }
+};
+
 //TODO: CONSOLIDATE WITH getBasicInfoByPollId
 export const getUserByPollId = (pollId, cb) =>
   Poll.findOne({
