@@ -37,9 +37,9 @@ export const setLastActiveTemplate = async ({ userId, templateName }) => {
   } catch (e) {
     throw new BallotError({ message: e, id: 'SET_LAST_ACTIVE_TEMPLATE', status: 500 });
   }
-}
+};
 
-exports.getByAccountName = async (accountName) => {
+export const getByAccountName = async (accountName) => {
   try {
     const { Items: [user] } = await ddb.query({
       TableName: 'user-info',
@@ -55,6 +55,48 @@ exports.getByAccountName = async (accountName) => {
       message: e,
       id: 'GET_USER_BY_ACCOUNT_NAME',
       statusCode: 400
+    });
+  }
+};
+
+export const get = async (userId) => {
+  try {
+    const {
+      Item: userInfo
+    } = await connection.get({
+      TableName: 'user-info',
+      Key: {
+        'userId': +userId
+      }
+    }).promise();
+    return userInfo || {};
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'ADD_USER_INFO', status: 500 });
+  }
+};
+
+export const update = async ({ userId, ...props }) => {
+  try {
+    const params = {
+      TableName: 'user-info',
+      Key: {
+        userId: +userId,
+      },
+      UpdateExpression: 'set ',
+      ExpressionAttributeValues: {},
+      ReturnValues: 'ALL_NEW',
+    };
+    for (const key in props) {
+      params.UpdateExpression += `${key} = :${key},`;
+      params.ExpressionAttributeValues[`:${key}`] = props[key];
+    }
+    params.UpdateExpression = params.UpdateExpression.slice(0, -1);
+    return await connection.update(params).promise();
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'UPDATE_USER_INFO',
+      statusCode: 500
     });
   }
 };
