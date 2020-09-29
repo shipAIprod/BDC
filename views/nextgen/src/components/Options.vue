@@ -2,7 +2,7 @@
   <section v-bind:class="{
     fontLoaded,
     'voting-disabled': !votingEnabled,
-    'show-results': votingComplete && showResults,
+    'show-results': votingComplete && WEBOnPollClosing === 'results',
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square'
   }">
@@ -41,6 +41,12 @@
     <transition appear :name="'button-' + options.length">
       <VoteButton v-if="loaded && showMultiVote" />
     </transition>
+    <transition appear name="next-button">
+      <NextButton v-if="votingComplete && nextLink" />
+    </transition>
+    <transition appear name="story-button">
+      <StoryButton v-if="votingComplete" />
+    </transition>
   </section>
 </template>
 
@@ -48,21 +54,40 @@
 import { mapState, mapGetters } from 'vuex';
 
 import VoteButton from './VoteButton';
+import NextButton from './NextButton';
+import StoryButton from './StoryButton';
 
 export default {
   name: 'Options',
   components: {
-    VoteButton
+    VoteButton,
+    NextButton,
+    StoryButton
   },
   props: {
   },
   computed: {
-    ...mapState(['votingEnabled', 'votingComplete', 'options', 'showResults', 'showMultiVote', 'cornerStyle', 'loaded', 'fontLoaded', 'showTimer']),
-    ...mapGetters(['hasImages'])
+    ...mapState([
+      'votingEnabled',
+      'votingComplete',
+      'options',
+      'showResults',
+      'showMultiVote',
+      'cornerStyle',
+      'loaded',
+      'fontLoaded',
+      'showTimer',
+      'WEBStoryLinkURL',
+      'WEBOnPollClosing'
+    ]),
+    ...mapGetters([
+      'hasImages',
+      'nextLink'
+    ])
   },
   watch: {
     votingComplete(newValue) {
-      if(this.showResults && newValue) {
+      if(newValue) {
         for(let i = 0; i < this.options.length; i++) {
           this.options[i].displayPercent = this.options[i].percent;
         }
@@ -70,9 +95,10 @@ export default {
     }
   },
   methods: {
-    vote(option, event) {
+    async vote(option, event) {
       event.preventDefault();
-      this.$store.dispatch('vote', option.id);
+      const recaptchaToken = await this.$recaptcha('vote');
+      await this.$store.dispatch('vote', { optionId: option.id, recaptchaToken });
     }
   }
 }

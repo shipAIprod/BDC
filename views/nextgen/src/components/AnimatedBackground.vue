@@ -38,12 +38,12 @@ export default {
     init() {
       this.particleArray = [];
       for(let i=0; i < this.particleNum; i++) {
-        let size = Math.random() * 20;
-        let x = Math.random() * (window.innerWidth - size * 2);
-        let y = Math.random() * (window.innerHeight - size * 2);
-        let directionX = (Math.random() * .4) - .2;
-        let directionY = (Math.random() * .4) - .2;
-        let color = 'white';
+        const size = Math.random() * 20;
+        const x = Math.random() * (window.innerWidth - size * 2);
+        const y = Math.random() * (window.innerHeight - size * 2);
+        const directionX = (Math.random() * .4) - .2;
+        const directionY = (Math.random() * .4) - .2;
+        const color = 'white';
         
         this.particleArray.push(new Particle(x, y, directionX, directionY, size, color, this.canvas, this.context));
       } 
