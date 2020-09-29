@@ -22,10 +22,6 @@ function saveResponses() {
     updateResponseCount(userId, responses[userId]);
     delete responses[userId];
   }
-  /*ddbMetric.put({
-    tableName: 'user-info',
-    GSINames: ['user-phone-number', 'email']
-  }, users);*/
 }
 
 function updateResponseCount(userId, count) {

@@ -1,6 +1,7 @@
 import Sequelize from 'sequelize';
 import UserSettings from '../../models/user_settings';
 import UserPlan from '../../controllers/user/plan';
+import BallotError from '../../lib/errors/BallotError';
 
 const updateActivatingDate = async (userId, planLength, strict = false) => {
   const daysToExpiry = (await UserPlan.getTimeToExpiry(userId)) / 60 / 60 / 24;
@@ -12,6 +13,24 @@ const updateActivatingDate = async (userId, planLength, strict = false) => {
       userId
     }
   });
+};
+
+const extendActivatingDate = async ({ userId, lengthInMonths }) => {
+  try {
+    return await UserSettings.update({
+      activatingDate: Sequelize.fn('DATE_ADD', (new Date()).toISOString().slice(0, 19).replace('T', ' '), Sequelize.literal(`INTERVAL ${lengthInMonths} MONTH`))
+    }, {
+      where: {
+        userId
+      }
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'EXTEND_ACTIVATING_DATE',
+      statusCode: 500
+    });
+  }
 };
 
 const resetDeactivatingDate = (userId) =>
@@ -62,6 +81,7 @@ const getUserSettingByServiceSid = (serviceSid) => UserSettings.findOne({ where:
 
 export default {
   updateActivatingDate: updateActivatingDate,
+  extendActivatingDate,
   resetDeactivatingDate,
   pollsPerPage: {
     get: getPollsPageLength,
