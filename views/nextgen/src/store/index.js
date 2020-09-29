@@ -308,6 +308,10 @@ export default new Vuex.Store({
           WEBShowCorrectOption: settings.WEBShowCorrectOption
         });
         commit('updatePollSettings', settings);
+        commit('loadFont', {
+          id: settings.fontId,
+          provider: 'google'
+        })
         commit('setLoaded');
       } catch (e) {
         // @todo: Sentry
