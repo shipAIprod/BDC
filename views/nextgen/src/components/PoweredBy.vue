@@ -36,9 +36,13 @@ export default {
     line-height: 1.1em;
     font-size: 10px;
 
-    & + img {
+    & + a img {
       margin-left: 6px;
     }
+  }
+
+  a {
+    display: inline-block;
   }
 
   img {
