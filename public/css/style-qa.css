@@ -427,7 +427,6 @@ a {
 }
 
 body {
-    padding-top: 60px;
     position: relative;
     background-color: #F4F5F7;
     color: #24262D;
@@ -1345,7 +1344,11 @@ body {
     word-break: break-word;
 }
 
-body.no-header {
+.grid {
+    padding-top: 60px;
+}
+
+body.no-header .grid {
     padding-top: 0;
 }
 
