@@ -24,14 +24,6 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
         templates.push(template);
         $container.append(getTemplateUi(template));
       });
-
-      templateSettings.templateId && selectTemplate(+templateSettings.templateId);
-      setTimeout(function() {
-        templateSettings.questionFontSize && templateVfx.questionFontSize(+templateSettings.questionFontSize);
-        templateSettings.optionFontSize && templateVfx.optionFontSize(+templateSettings.optionFontSize);
-        templateSettings.chroma === 'true' && templateVfx.chroma(templateSettings.chroma === 'true');
-        templateSettings.zoom && templateVfx.templateSize(+templateSettings.zoom / 100);
-      }, 5000);
     })
     .catch(function(err) {
       //
@@ -72,7 +64,15 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
   };
 
   const init = function(templateSettings) {
-    populateTemplates(templateSettings);
+    populateTemplates(templateSettings).then(function() {
+      templateSettings.templateId && selectTemplate(+templateSettings.templateId);
+      $('body').on('iframeReady', function() {
+        templateSettings.questionFontSize && templateVfx.questionFontSize(+templateSettings.questionFontSize);
+        templateSettings.optionFontSize && templateVfx.optionFontSize(+templateSettings.optionFontSize);
+        templateSettings.chroma === 'true' && templateVfx.chroma(templateSettings.chroma === 'true');
+        templateSettings.zoom && templateVfx.templateSize(+templateSettings.zoom / 100);
+      });
+    });
     setupListeners();
   };
 
