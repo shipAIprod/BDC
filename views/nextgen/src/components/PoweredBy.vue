@@ -43,7 +43,7 @@ export default {
 
   a {
     display: inline-block;
-    line-height: 0.9;
+    line-height: 0.9em;
   }
 
   img {
