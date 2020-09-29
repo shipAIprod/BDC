@@ -1,17 +1,12 @@
 import { Parser as json2csvParser } from 'json2csv';
+import moment from 'moment-timezone';
+
 import connection from '../../modules/DDBConnection';
 import User from '../../models/user';
 import * as getFeedback from '../../controllers/feedback/get';
 import pollInfo from '../../controllers/poll/getPoll';
 import { isModerationEnabled } from '../../controllers/qa';
 import * as featureLib from '../../lib/features';
-
-const STATES = {
-  UNREAD: 'unread',
-  ARCHIVED: 'archived',
-  STARRED: 'starred',
-  PROFANE: 'profane'
-};
 
 const getCountQueryParams = ({ userId, pollId, type, checkProfanity, hasVote, moderationEnabled, LastEvaluatedKey }) => {
   const params = {
@@ -363,11 +358,12 @@ export function insertUserIds(req, res) {
 }
 
 const getCSVBuilder = (headers = [], splitter = ',') => {
+  const wrapString = (str = '') => `"${str}"`;
   let csv = headers.join(splitter);
 
   return {
     addLineData(values = []) {
-      const textLine = values.join(splitter);
+      const textLine = values.map(wrapString).join(splitter);
       csv += `\n${textLine}`;
       return this;
     },
@@ -379,26 +375,32 @@ const getCSVBuilder = (headers = [], splitter = ',') => {
 
 export const getAudienceQACSV = async (req, res, next) => {
   try {
-    const { state, from, to } = req.query;
-
-    const selected = Object.values(STATES).includes(state)
-      ? state
-      : null;
+    const { from, to, timezone } = req.query;
 
     const features = await featureLib.getFeaturesByUserId(req.user.id);
 
-    const feedbacks = await getFeedback.list({
-      userId: req.user.id,
-      properties: {
-        selected,
-        type: 'audienceQa'
-      }
-    });
+    const [feedbacks, archivedFeedbacks] = await Promise.all([
+      getFeedback.list({
+        userId: req.user.id,
+        properties: {
+          type: 'audienceQa'
+        }
+      }),
+      getFeedback.list({
+        userId: req.user.id,
+        properties: {
+          selected: 'archived',
+          type: 'audienceQa'
+        }
+      })
+    ]);
+
+    feedbacks.push(...archivedFeedbacks);
 
     const profanityFeature = features.find((feature) => feature.name === 'profanityFilterEnabled');
 
     if (profanityFeature && featureLib.toJSON(profanityFeature.get()).enabled === 'true') {
-      const profaneFeedbacks = await getFeedback.listPromise({
+      const profaneFeedbacks = await getFeedback.list({
         userId: req.user.id,
         properties: {
           selected: 'profane',
@@ -422,7 +424,9 @@ export const getAudienceQACSV = async (req, res, next) => {
       })
       .forEach((feedback) => {
         const { message, authorName, receivedTimeStamp, voteCount, state } = feedback;
-        const votingDate = new Date(receivedTimeStamp).toUTCString();
+        const votingDate = timezone
+          ? moment.tz(receivedTimeStamp, timezone).toLocaleString()
+          : moment(receivedTimeStamp).toLocaleString();
         const dataRow = [message, authorName, votingDate, voteCount, state];
 
         builder.addLineData(dataRow);

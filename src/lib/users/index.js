@@ -9,6 +9,7 @@ import EndpointSetting from '../../models/endpoint_setting';
 import * as UserHelper from '../../helpers/user';
 import * as groupLib from '../../lib/groups';
 import * as planLib from '../../lib/plans';
+import { getRequest } from '../../lib/utils';
 
 export const getOne = async (userId) => {
   try {
@@ -150,6 +151,22 @@ export const getUserByAccountName = (accountName, cb) => {
     .catch((error) => cb(error));
 };
 
+// #todo replace all getUserByAccountName with getUserByAccountNameAsync and rename this one
+export const getUserByAccountNameAsync = async (accountName, cb) => {
+  try {
+    return await User.findOne({
+      where: { accountName },
+      raw: true
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'GET_USER_BY_ACCOUNT_NAME',
+      statusCode: 404
+    });
+  }
+};
+
 //TODO: CONSOLIDATE WITH getBasicInfoByPollId
 export const getUserByPollId = (pollId, cb) =>
   Poll.findOne({
@@ -161,6 +178,15 @@ export const getUserByPollId = (pollId, cb) =>
   .catch((err) => {
     cb(err);
   });
+
+export const getUserToken = async (token) => {
+  try {
+    const url = `${process.env.AWS_API_GW_CTRL_API_URL}/api/token/${token}`;
+    return await getRequest(url);
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'GET_USER_TOKEN', statusCode: e.statusCode });
+  }
+};
 
 export const isFreeAccount = (user) => user.plan && planLib.isFree(user.plan.price);
 

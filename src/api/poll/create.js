@@ -7,7 +7,8 @@ import getPoll from '../../controllers/poll/getPoll';
 import update from '../../controllers/poll/update';
 import removePollDDB from '../../controllers/poll/DDB/removePoll';
 import errorCodes from '../../errorHandlers/createPoll';
-import PollQuestion from "../../models/poll_question";
+import * as webPollLib from '../../lib/webPoll';
+import BallotError from '../../lib/errors/BallotError';
 
 function prepareData (req, res, next) {
   req.userId = req.user.id;
@@ -18,7 +19,22 @@ function prepareData (req, res, next) {
   next();
 }
 
-let checkIfActivePollExist = (req, res, next) => {
+const stopWebPoll = async (req, res, next) => {
+  try {
+    const {
+      pollIdToStop: pollId
+    } = req.data || {};
+    if (!pollId) {
+      return next();
+    }
+    await webPollLib.stopPoll(pollId);
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+const checkIfActivePollExist = (req, res, next) => {
   if (!req.body.isActive) {
     next();
     return;
@@ -33,19 +49,33 @@ let checkIfActivePollExist = (req, res, next) => {
             isDeletion: false,
             userId: req.userId
           }, (err) => {
-            if(err) {
-              return res.errorHandler('ddb_poll_not_removed');
+            if (err) {
+              return next(new BallotError({
+                message: 'ddb_poll_not_removed',
+                id: 'CHECK_IF_ACTIVE_POLL_EXIST',
+                statusCode: 400
+              }));
             }
+            req.data = req.data || {};
+            req.data.pollIdToStop = +poll.id;
             next();
           });
         })
         .catch(err => {
           console.log('error when updating poll settings', err);
-          res.errorHandler('poll_settings_not_updated');
+          return next(new BallotError({
+            message: 'poll_settings_not_updated',
+            id: 'CHECK_IF_ACTIVE_POLL_EXIST',
+            statusCode: 400
+          }));
         });
       }, (error) => {
         console.log('error when deactivating previous poll', error);
-        res.errorHandler('prev_poll_not_deactivated');
+        return next(new BallotError({
+          message: 'prev_poll_not_deactivated',
+          id: 'CHECK_IF_ACTIVE_POLL_EXIST',
+          statusCode: 400
+        }));
       });
     } else {
       next();
@@ -182,7 +212,7 @@ export default {
   prepareData,
   successHandler,
   createPoll: function() {
-    return [checkIfActivePollExist, createPollInMedias, insertIntoRDS, insertIntoDDB];
+    return [checkIfActivePollExist, stopWebPoll, createPollInMedias, insertIntoRDS, insertIntoDDB];
   },
   isQuestionMissing
 };

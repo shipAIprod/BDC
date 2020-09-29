@@ -119,16 +119,19 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
 
     var pageButton;
     $('.pagination .page-button').remove();
-    if(numPolls >= pollsPerPage) {
-      for(var i = Math.max(0, currentPage - 3); i < Math.min(currentPage + 2, Math.ceil(numPolls/pollsPerPage)); ++i) {
+    if (numPolls >= pollsPerPage) {
+      for (var i = Math.max(0, currentPage - 3); i < Math.min(currentPage + 2, Math.ceil(numPolls/pollsPerPage)); ++i) {
         pageButton = $('.template .page-button').clone();
         pageButton.find('a').text(i + 1);
-        if((i + 1) === currentPage) {
+        if ((i + 1) === currentPage) {
           pageButton.addClass('active');
         }
         $('.pagination .next-page').before(pageButton);
       }
     }
+
+    $('.pagination .previous-page')[(currentPage === 1) ? 'addClass' : 'removeClass']('disabled');
+    $('.pagination .next-page')[(currentPage < Math.ceil(numPolls/pollsPerPage)) ? 'removeClass' : 'addClass']('disabled');
     $('.polls__pagination').show();
   }
 
@@ -176,6 +179,9 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
 
     $('.previous-page').on('click', function(e) {
       e.preventDefault();
+      if ($(this).hasClass('disabled')) {
+        return;
+      }
       currentPage = currentPage - 1 > 0 ? currentPage - 1 : 1;
       getPolls(renderPolls);
       getNumPolls(renderPagination);
@@ -183,7 +189,12 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
 
     $('.next-page').on('click', function(e) {
       e.preventDefault();
-      currentPage = currentPage + 1 < Math.ceil(numPolls/pollsPerPage) ? currentPage + 1 : Math.ceil(numPolls/pollsPerPage);
+      if ($(this).hasClass('disabled')) {
+        return;
+      }
+      currentPage = currentPage + 1 < Math.ceil(numPolls/pollsPerPage) 
+        ? currentPage + 1 
+        : Math.ceil(numPolls/pollsPerPage);
       getPolls(renderPolls);
       getNumPolls(renderPagination);
     });

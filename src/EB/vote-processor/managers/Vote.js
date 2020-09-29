@@ -2,6 +2,7 @@ const docClient = require('../helpers/DDBConnection');
 const Clients = require('../helpers/Clients');
 const Cache = require('../helpers/Cache');
 const utils = require('../helpers/utils');
+const common = require('../helpers/common');
 
 const votes = {};
 const analytics = {};
@@ -127,7 +128,7 @@ function processVotes() {
   //ddbMetric.put({tableName: 'analytics-option-source'}, polls);
 }
 
-const insertToPollVoters = ({ voterId, source, pollId, optionId, feedback: optionText, dateTime }) =>
+const insertToPollVoters = async ({ voterId, source, pollId, optionId, feedback: optionText, dateTime }) =>
   docClient.put({
     TableName: 'poll-voters',
     Item: {
@@ -137,7 +138,8 @@ const insertToPollVoters = ({ voterId, source, pollId, optionId, feedback: optio
       voterId,
       dateTime,
       source,
-      optionText
+      optionText,
+      isAnonymous: await common.isAnonymous({ pollId }) ? 1 : 0,
     }
   }).promise();
 

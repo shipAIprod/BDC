@@ -18,10 +18,6 @@
   }
 
   function initialize() {
-    PollSettings.get(function(err, data) {
-      BrowserStorage.publish('pollSettings', data);
-    });
-
     BrowserStorage.subscribe('pollSettings', function(data) {
       if (data) {
         initPollId = data.pollInfo.id;
@@ -34,9 +30,7 @@
 
       initAnimation();
       setupListeners();
-      if (accountName) {
-        filters.push(accountName);
-      }
+      accountName && filters.push(accountName);
 
       PollS.init(filters);
       PollS.register([
@@ -50,6 +44,7 @@
       FeedbackUI.init();
       detectMissedEvents();
     });
+    PollSettings.init();
   }
 
   function initAnimation() {
