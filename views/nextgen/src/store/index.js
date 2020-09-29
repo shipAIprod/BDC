@@ -358,15 +358,18 @@ export default new Vuex.Store({
         commit('disableVoting');
         commit('completeVoting');
 
-        await axios.post(state.templateLinks.submitVote, {
-          id: optionId,
-          pollId: state.pollId,
-          accountName: state.accountName,
-          count: 1,
-          userCookie: new UserToken().getByPollId(state.pollId),
-          recaptchaToken
-        });
-
+        try {
+          await axios.post(state.templateLinks.submitVote, {
+            id: optionId,
+            pollId: state.pollId,
+            accountName: state.accountName,
+            count: 1,
+            userCookie: new UserToken().getByPollId(state.pollId),
+            recaptchaToken
+          });
+        } catch(e) {
+          console.log(state.templateLinks.submitVote, e);
+        }
       }
     },
     completeVoting({ commit }) {
