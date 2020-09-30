@@ -64,9 +64,16 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
   };
 
   const init = function(templateSettings) {
-    settingsStore.updateDefaults(templateSettings);
     populateTemplates(templateSettings).then(function() {
       templateSettings.templateId && selectTemplate(+templateSettings.templateId);
+      $('body').on('iframeReady', function() {
+        setTimeout(function() {
+          templateSettings.questionFontSize && templateVfx.questionFontSize(+templateSettings.questionFontSize);
+          templateSettings.optionFontSize && templateVfx.optionFontSize(+templateSettings.optionFontSize);
+          templateSettings.chroma === 'true' && templateVfx.chroma(templateSettings.chroma === 'true');
+          templateSettings.zoom && templateVfx.templateSize(+templateSettings.zoom / 100);
+        }, 2000);
+      });
     });
     setupListeners();
   };
