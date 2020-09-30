@@ -330,7 +330,10 @@ export default new Vuex.Store({
             pollInfo
           }
         } = await axios.get(getters.getPollSettingsByIdLink);
-        console.log(state.previewData);
+        if(state.previewData && state.previewData.poll_setting) {
+          pollInfo.poll_setting.WEBBackgroundURI = state.previewData.poll_setting.WEBBackgroundURI;
+          pollInfo.poll_setting.fontId = state.previewData.poll_setting.fontId;
+        }
         dispatch('savePollSettings', pollInfo);
       } catch (e) {
         // @todo: Sentry
