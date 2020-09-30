@@ -53,5 +53,5 @@ export const getUserStayTunedBackgrounds = (userId) =>
   })
     .then((list) => list.map((bg) => {
       const { hidden, id, label, type, uri } = bg;
-      return { hidden, id, label, type, uri, owner: 'user' };
+      return { hidden, id, label, type, uri, owner: 'user', value: label };
     }));

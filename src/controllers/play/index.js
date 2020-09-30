@@ -359,7 +359,7 @@ function getTemplatePreviewView(req, res) {
 }
 
 export const renderStayTunedTemplate = (req, res) => {
-  const validStayTunedValues = ['plain', 'yellow', 'rainbow', 'custom'];
+  const validStayTunedValues = ['orange', 'party', 'spectrum', 'custom'];
 
   const { stayTunedTemplate } = req.params;
   const { background } = req.query;

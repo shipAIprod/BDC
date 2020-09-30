@@ -616,7 +616,7 @@ var Poll = (function() {
     if (((pollInfo || {}).poll_setting || {}).stayTunedTemplate === 'custom') {
       return pollInfo.poll_setting.stayTunedTemplate + '?background=' + pollInfo.poll_setting.stayTunedBackground;
     }
-    return ((pollInfo || {}).poll_setting || {}).stayTunedTemplate || 'rainbow';
+    return ((pollInfo || {}).poll_setting || {}).stayTunedTemplate || 'spectrum';
   }
 
   function getTotalVotes() {
