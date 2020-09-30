@@ -345,6 +345,7 @@ function getTemplatePreviewView(req, res) {
   }
 
   req.templateInfo = JSON.parse(req.query.templateInfo);
+  console.log(req.templateInfo);
   Object.assign(req.viewModel, {
     previewData: JSON.stringify(req.templateInfo.pollInfo),
     demoMode: true,
