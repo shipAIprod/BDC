@@ -1075,7 +1075,7 @@ a:focus, button:focus {
 .bar .perc {
   color: var(--results-perc-color);
   position: relative;
-  top: -36px;
+  top: -5px;
   text-align: center;
 }
 .bar.highvalue .perc {
@@ -1083,7 +1083,7 @@ a:focus, button:focus {
   top: 0;
 }
 .list-resultbars-noimg .result-item .perc {
-  font-size: 1.5em;
+  font-size: 1em;
 }
 
 
@@ -1362,10 +1362,10 @@ a:focus, button:focus {
   .bar .perc,
   .list-resultbars-noimg .result-item .bar p {
     line-height: 1em;
-    font-size: 1.5em;
+    font-size: 1em;
   }
   .list-resultbars-noimg .result-item .perc {
-    font-size: 1.8em;
+    font-size: 1em;
   }
   .list-resultbars .circle {
     width: 60px;
