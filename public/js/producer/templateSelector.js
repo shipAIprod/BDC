@@ -64,12 +64,12 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
   };
 
   const init = function(templateSettings) {
-    for (var key in templateSettings) {
-      settingsStore.set({
-        key: key,
-        value: templateSettings[key]
-      });
-    }
+    // for (var key in templateSettings) {
+    //   settingsStore.set({
+    //     key: key,
+    //     value: templateSettings[key]
+    //   });
+    // }
     populateTemplates(templateSettings).then(function() {
       templateSettings.templateId && selectTemplate(+templateSettings.templateId);
     });
