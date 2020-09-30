@@ -44,6 +44,7 @@ export default new Vuex.Store({
     WEBStoryLinkText: null,
     WEBStoryLinkURL: null,
     WEBVotingEnabled: true,
+    WEBResultsEnabled: true,
     websocketConnected: false,
 
     loaded: false,

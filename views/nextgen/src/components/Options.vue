@@ -2,7 +2,7 @@
   <section v-bind:class="{
     fontLoaded,
     'voting-disabled': !votingEnabled,
-    'show-results': votingComplete && WEBOnPollClosing === 'results',
+    'show-results': !isActive && (WEBOnPollClosing === 'results' || WEBResultsEnabled === true),
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square'
   }">
@@ -78,7 +78,9 @@ export default {
       'fontLoaded',
       'showTimer',
       'WEBStoryLinkURL',
-      'WEBOnPollClosing'
+      'WEBOnPollClosing',
+      'WEBResultsEnabled',
+      'isActive'
     ]),
     ...mapGetters([
       'hasImages',
@@ -86,8 +88,8 @@ export default {
     ])
   },
   watch: {
-    votingComplete(newValue) {
-      if(newValue) {
+    isActive(newValue) {
+      if(!newValue) {
         for(let i = 0; i < this.options.length; i++) {
           this.options[i].displayPercent = this.options[i].percent;
         }
