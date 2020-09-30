@@ -966,7 +966,7 @@ a:focus, button:focus {
   line-height: 1.1em;
 }
 .result-item p {
-  margin: 5px 0;
+  margin: 5px auto;
   line-height: 1.2em;
   color: var(--results-color);
 }
@@ -1374,7 +1374,7 @@ a:focus, button:focus {
   .result-item p,
   .list-resultbars-noimg .result-item p {
     font-size: 1.1em;
-    margin-top: 5px;
+    margin: 5px auto 0 auto;
   }
 
   .result-item .name {

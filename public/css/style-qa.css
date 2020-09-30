@@ -1102,6 +1102,9 @@ body {
         padding-left: 15px;
         padding-bottom: 16px;
     }
+    .embed .answer {
+        padding: 15px 25px 16px 15px;
+    }
 }
 
 .answer-content {
