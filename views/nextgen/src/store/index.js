@@ -64,7 +64,8 @@ export default new Vuex.Store({
     audienceQaEnabled: window.audienceQaEnabled,
     audienceQaLink: window.audienceQaLink,
     templateLinks: window.templateLinks,
-    dynamicLink: window.dynamicLink
+    dynamicLink: window.dynamicLink,
+    previewData: window.previewData
   },
   getters: {
     backgroundURL(state) {
@@ -322,14 +323,17 @@ export default new Vuex.Store({
         console.log('savePollSettings err', e);
       }
     },
-    async loadPollSettings({ dispatch, getters }) {
+    async loadPollSettings({ state, dispatch, getters }) {
       try {
         const {
           data: {
             pollInfo
           }
         } = await axios.get(getters.getPollSettingsByIdLink);
-        dispatch('savePollSettings', pollInfo);
+        dispatch('savePollSettings', {
+          ...pollInfo,
+          ...(state.previewData || {})
+        });
       } catch (e) {
         // @todo: Sentry
         console.log('loadPollSettings err', e);

@@ -62,7 +62,8 @@ export default {
       'fontProvider',
       'templateLinks',
       'WEBVotingEnabled',
-      'isActive'
+      'isActive',
+      'previewData'
     ]),
     ...mapGetters([
       'fontFamilyCSS',
@@ -90,7 +91,7 @@ export default {
       }
     },
     pollId(newPollId) {
-      if(!this.websocketConnected || this.oldPollId === newPollId) return;
+      if(this.previewData || !this.websocketConnected || this.oldPollId === newPollId) return;
       this.oldPollId && this.$socket.sendObj({
         action: 'leave',
         groupName: `/poll:${this.oldPollId}`
