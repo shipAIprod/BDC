@@ -32,12 +32,6 @@ const settingsStore = (function($, producerApi, debounce) {
     };
   };
 
-  const updateDefaults = function(defaults) {
-    for (const key in settings) {
-      settings[key].defaultValue = defaults[key];
-    }
-  };
-
   const set = function(setting) {
     if(typeof setting.value === 'undefined') return;
     settings[setting.key].oldValue = settings[setting.key].value;
@@ -91,7 +85,6 @@ const settingsStore = (function($, producerApi, debounce) {
     init: init,
     get: get,
     getAll: getAll,
-    set: set,
-    updateDefaults: updateDefaults
+    set: set
   };
 })(jQuery, producerApi, debounce);
