@@ -363,8 +363,6 @@ export default new Vuex.Store({
         commit('disableVoting');
         commit('completeVoting');
 
-        console.log(state.templateLinks.submitVote);
-
         await axios.post(state.templateLinks.submitVote, {
           id: optionId,
           pollId: state.pollId,
