@@ -323,7 +323,7 @@ export default new Vuex.Store({
         console.log('savePollSettings err', e);
       }
     },
-    async loadPollSettings({ state, dispatch, getters }) {
+    async loadPollSettings({ dispatch, getters }) {
       try {
         const {
           data: {
