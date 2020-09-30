@@ -1077,7 +1077,6 @@ a:focus, button:focus {
   position: relative;
   top: -36px;
   text-align: center;
-  display: none;
 }
 .bar.highvalue .perc {
   color: #fff;
