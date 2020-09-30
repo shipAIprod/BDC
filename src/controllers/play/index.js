@@ -319,7 +319,7 @@ async function loadPlayTemplate(req, res) {
     : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/templateName`,
     audienceQaEnabled: false,
     audienceQaLink: false,
-    previewData: {}
+    previewData: JSON.stringify({})
   });
 
   switch (req.playState) {
