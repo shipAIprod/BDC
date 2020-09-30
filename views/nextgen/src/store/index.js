@@ -66,6 +66,9 @@ export default new Vuex.Store({
     dynamicLink: window.dynamicLink
   },
   getters: {
+    backgroundURL(state) {
+      return `${state.templateLinks.staticContent}${WEBBackgroundURI}`;
+    },
     getSelectedOptions(state) {
       return state.options.find(({ selected }) => selected);
     },

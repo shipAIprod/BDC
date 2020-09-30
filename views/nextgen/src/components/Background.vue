@@ -1,13 +1,13 @@
 <template>
   <section>
-    <div class="swbg" :style="{ backgroundImage: WEBBackgroundURI }"></div>
+    <div class="swbg" :style="{ backgroundImage: backgroundURL }"></div>
     <AnimatedBackground v-if="showAnimatedBackground" />
   </section>
 </template>
 
 <script>
 import AnimatedBackground from './AnimatedBackground';
-import { mapState } from 'vuex';
+import { mapGetters } from 'vuex';
 
 export default {
   name: 'Background',
@@ -17,7 +17,7 @@ export default {
   props: {
   },
   computed: {
-    ...mapState(['WEBBackgroundURI']),
+    ...mapGetters(['backgroundURL']),
     showAnimatedBackground () {
       return this.$store.state.showAnimatedBackground
     }
