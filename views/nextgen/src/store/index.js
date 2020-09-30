@@ -330,10 +330,6 @@ export default new Vuex.Store({
             pollInfo
           }
         } = await axios.get(getters.getPollSettingsByIdLink);
-        pollInfo.poll_setting = {
-          ...pollInfo.poll_setting,
-          ...state.previewData.poll_setting
-        };
         dispatch('savePollSettings', pollInfo);
       } catch (e) {
         // @todo: Sentry
