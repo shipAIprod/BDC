@@ -1,11 +1,11 @@
 <template>
   <section class="swpoll-content" :class="{ loaded }" :style="{ 
     fontFamily: fontFamilyCSS,
-    hide: (votingComplete && WEBOnPollClosing === 'hide')
+    hide: (!isActive && WEBOnPollClosing === 'hide')
   }">
     <Admin v-if="showAdmin" />
     <transition name="preloader">
-      <Preloader v-if="!loaded || (votingComplete && WEBOnPollClosing === 'tuned')" />
+      <Preloader v-if="!loaded || (!isActive && WEBOnPollClosing === 'tuned')" />
     </transition>
     <Background />
     <transition name="block-1">

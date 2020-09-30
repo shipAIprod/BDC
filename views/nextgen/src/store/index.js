@@ -124,9 +124,7 @@ export default new Vuex.Store({
       var targetPollId = 0;
       const playLink = getPlayLink();
       if (state.selectedOption && state.selectedOption.nextLink && state.selectedOption.nextLinkType) {
-        nextLink = (state.selectedOption.nextLinkType === 'poll') 
-          ? `${playLink}${state.selectedOption.nextLink}`
-          : state.selectedOption.nextLink;
+        nextLink = `${`${playLink}${state.selectedOption.nextLink}` ? playLink : ''}${state.selectedOption.nextLink}`;
       } else {
         var nextType = state.WEBNextType || '';
         if (nextType === 'poll') {
