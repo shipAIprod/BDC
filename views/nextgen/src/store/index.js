@@ -68,8 +68,8 @@ export default new Vuex.Store({
   getters: {
     backgroundURL(state) {
       return state.WEBBackgroundURI.includes('http')
-        ? `${state.templateLinks.staticContent}${state.WEBBackgroundURI}`
-        : `${state.WEBBackgroundURI}`
+        ? `${state.WEBBackgroundURI}`
+        : `${state.templateLinks.staticContent}${state.WEBBackgroundURI}`
     },
     getSelectedOptions(state) {
       return state.options.find(({ selected }) => selected);
