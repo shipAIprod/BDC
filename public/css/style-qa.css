@@ -1427,5 +1427,31 @@ body.no-header .grid {
     }
 }
 
+.obexp .nav-tabs-simple {
+    background-color: #007E59;
+}
+
+@media only screen and (max-width: 767px) {
+    .obexp .nav-tabs-simple {
+        margin: 0px -15px;
+    }
+}
+
+.obexp .nav-tabs-simple > li > .nav-link {
+    color: #EBF2E6;
+}
+
+.obexp .nav-tabs-simple > li > .nav-link::before {
+    background-color: #EBF2E6;
+}
+
+.obexp .nav-tabs-simple > li > .nav-link.active::before {
+    background-color: #F06919;
+}
+
+.obexp .nav-tabs-simple > li > .nav-link.active {
+    color: #F06919;
+}
+
 /*# sourceMappingURL=style-qa.css.map */
 
