@@ -9,12 +9,10 @@ const main = (function($, noty, storage) {
   }
 
   const init = function() {
-    uiActions.showHideHeader();
-    uiActions.setLinkColors();
-    getFeatures();
-    audienceQaEnabled ? getLists() : uiActions.showStayTuned();
-    setupInfiniteScroll();
-    setUnread();
+    setApiToken();
+    templateSelector.init();
+    templateControls.init();
+    isIE11 && noty.new('Producer Mode is not supported in IE11. Please use Chrome or Firefox');
   };
 
   init();
