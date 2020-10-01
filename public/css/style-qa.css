@@ -427,9 +427,10 @@ a {
 }
 
 body {
-    position: relative;
-    background-color: #F4F5F7;
-    color: #24262D;
+  padding-top: 60px;
+  position: relative;
+  background-color: #F4F5F7;
+  color: #24262D;
 }
 
 @media only screen and (max-width: 767px) {
@@ -1498,6 +1499,10 @@ body.no-header .grid {
         background-color: #fff;
         transition: .35s ease-out;
     }
+}
+
+#myq-tab .badge {
+  display: none;
 }
 
 /*# sourceMappingURL=style-qa.css.map */
