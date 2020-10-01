@@ -61,10 +61,11 @@ export function checkInputParams(req, res, next) {
   next();
 }
 
-const getSearchString = ({ e, intro, h }) => {
+const getSearchString = ({ e, intro, h, group }) => {
   const queryParameters = {};
   typeof intro !== 'undefined' && (queryParameters.intro = 1);
   typeof e !== 'undefined' && (queryParameters.e = e);
+  typeof group !== 'undefined' && (queryParameters.group = group);
   h === '1' && (queryParameters.h = h);
   return new URLSearchParams(queryParameters);
 };
