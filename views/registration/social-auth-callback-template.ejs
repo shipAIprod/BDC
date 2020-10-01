@@ -17,11 +17,15 @@
       var planId = BrowserStorage.get('planId');
       var windowId = BrowserStorage.get('windowId', true);
       var origin = BrowserStorage.get('origin') || 'web';
+      var inviteCode = BrowserStorage.get('inviteCode');
+      var appsumoCode = BrowserStorage.get('appsumoCode');
       var url = '<%- socialAuthLink %>?type=';
 
       url += type ? type : 'signin';
       url += planId ? '&planId=' + planId : '';
       url += windowId ? '&windowId=' + windowId : '';
+      url += inviteCode ? '&inviteCode=' + inviteCode : '';
+      url += appsumoCode ? '&appsumoCode=' + appsumoCode : '';
       url += '&origin=' + origin;
 
       $.ajax({
@@ -43,6 +47,8 @@
           $('body').append('<p>' + errorMessage + '</p>');
         },
       });
+      BrowserStorage.remove('inviteCode');
+      BrowserStorage.remove('appsumoCode');
     });
   </script>
 </body>

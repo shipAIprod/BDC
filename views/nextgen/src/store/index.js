@@ -26,7 +26,7 @@ export default new Vuex.Store({
     generalLimit: 1,
     fontId: 'Open Sans',
     stayTunedBackground: null,
-    stayTunedTemplate: 'rainbow',
+    stayTunedTemplate: 'spectrum',
     fontLoaded: false,
     background: null,
     WEBBackgroundURI: 'none',
@@ -103,7 +103,7 @@ export default new Vuex.Store({
     getStayTunedLink(state) {
       const template = (state.stayTunedTemplate === 'custom')
         ? state.stayTunedTemplate + '?background=' + state.stayTunedBackground
-        : state.stayTunedTemplate || 'rainbow';
+        : state.stayTunedTemplate || 'spectrum';
       return `${state.basePath}play/stay-tuned-template/${template}`;
     },
     isDynamicLink(state) {

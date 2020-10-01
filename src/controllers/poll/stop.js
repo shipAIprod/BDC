@@ -3,6 +3,7 @@ import getPoll from './getPoll';
 import PollSettings from '../../models/poll_settings';
 import removePollDDB from './DDB/removePoll';
 import Sequelize from 'sequelize';
+import * as webPollLib from '../../lib/webPoll';
 
 export default function (pollId, userId, callback) {
   update.updateByKeyValues(pollId, userId, ['isActive', 'stopDate'], [false, Sequelize.fn('NOW')],
@@ -25,10 +26,14 @@ export default function (pollId, userId, callback) {
         isDeletion: false,
         userId
       }, (err) => {
-        if(err) {
+        if (err) {
           callback(err);
         }
-        callback(null, true);
+        webPollLib.stopPoll(pollId).then(() => {
+          callback(null, true);
+        }).catch((err) => {
+          callback(err);
+        });
       });
     }, error => callback(error));
 }

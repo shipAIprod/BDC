@@ -26,9 +26,12 @@ import getPoll from '../../controllers/poll/getPoll';
 import updatePoll from '../../controllers/poll/update';
 import insertNotification from '../../controllers/notification/insert';
 import paymentIntent from '../../controllers/payment/intent';
+import * as inviteLib from '../../lib/invite';
+import * as appsumoLib from '../../lib/appsumo';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import BallotError from '../../lib/errors/BallotError';
 import * as userSettingLib from '../../lib/userSettings';
+import * as usersLib from '../../lib/users';
 
 const DDBThroughput = {
   local: 1,
@@ -87,7 +90,7 @@ const updateLimitAndSendPlanChangedEmail = (user, plan, isRecurring = true) => {
         plan.responses -= plan.previousPlan.responses;
         plan.clearUsedResponses = true;
       }
-      resourceLimitController.updateLimit(plan, user.id);
+      await resourceLimitController.updateLimit({ plan, userId: user.id });
     }
     if (plan.previousPlan.name === 'Web Only') {
       try {
@@ -433,6 +436,73 @@ const addDefaultView = (req, res, next) => {
   });
 };
 
+const checkForSpecialCodes = async (req, res, next) => {
+  try {
+    const {
+      body: {
+        appsumoCode: appsumoCodeInBody,
+        inviteCode: inviteCodeInBody
+      },
+      query: {
+        appsumoCode: appsumoCodeInQuery,
+        inviteCode: inviteCodeInQuery
+      },
+      user: {
+        id: userId
+      }
+    } = req;
+    const appsumoCode = appsumoCodeInBody || appsumoCodeInQuery;
+    const inviteCode = inviteCodeInBody || inviteCodeInQuery;
+    if (!appsumoCode && !inviteCode) {
+      return next();
+    }
+    if (appsumoCode) {
+      let redeemedCount = 1;
+      await appsumoLib.redeemCode({
+        userId,
+        code: appsumoCode
+      });
+      await usersLib.assignSource({
+        userId,
+        campaign: 'appsumo',
+        role: 'admin'
+      });
+      req.data.adminId = userId;
+      req.data.plan = await appsumoLib.getPlanInfo(redeemedCount);
+      await inviteLib.setLimit({
+        userId,
+        limit: req.data.plan.numUsers - 1
+      });
+    } else {
+      await inviteLib.accept({
+        token: inviteCode,
+        userId
+      });
+      const {
+        userId: adminId
+      } = await inviteLib.getInvite({
+        invitedUserId: userId,
+        token: inviteCode
+      });
+      const adminSource = await usersLib.getSource(adminId);
+      await usersLib.assignSource({
+        userId,
+        campaign: adminSource && adminSource.substring(0, adminSource.indexOf('.')),
+        role: 'invitee'
+      });
+      req.data.adminId = adminId;
+      req.data.plan = null;
+      if (adminSource.includes('appsumo')) {
+        const redeemedCount = await appsumoLib.getRedeemedCodesCount(adminId);
+        req.data.plan = await appsumoLib.getPlanInfo(redeemedCount);
+      }
+    }
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
 const checkAccountName = (req, res) => {
   const accountName = req.query.accountName;
   if (!accountName) return res.status(400).json({ error: 'account name is not provided' });
@@ -608,7 +678,7 @@ let sendPlanChangeEmail = (subject, user, plan) => {
     subject,
     body,
     email: process.env.supportMail
-  }, (response) => {
+  }, (err, response) => {
     // res.status(response.statusCode).json(response.body);
   });
 };
@@ -621,6 +691,7 @@ export default {
   getPhoneNumbers,
   checkCoupon,
   reCaptchaVerify,
+  checkForSpecialCodes,
   changePhoneNumber,
   insertUserSettings,
   insertEndpointSettings,

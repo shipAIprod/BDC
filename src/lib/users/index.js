@@ -7,9 +7,10 @@ import User from '../../api/users/user.model';
 import BallotError from '../../lib/errors/BallotError';
 import EndpointSetting from '../../models/endpoint_setting';
 import * as UserHelper from '../../helpers/user';
-import * as groupLib from '../../lib/groups';
+import * as groupLib from '../../lib/group';
 import * as planLib from '../../lib/plans';
 import { getRequest } from '../../lib/utils';
+import { Op } from 'sequelize';
 
 export const getOne = async (userId) => {
   try {
@@ -39,17 +40,61 @@ export const getByEmail = async (email) => {
   }
 };
 
+export const haveUserByEmail = async (email) => {
+  try {
+    return await User.count({
+      where: {
+        email: {
+          [Op.like]: email
+        }
+      }
+    });
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'HAVE_USER_BY_EMAIL', status: 500 });
+  }
+};
+
 export const setUserLogo = async (logo, userId) => {
   try {
     return await User.update({
       logo,
     }, {
       where: {
-        userId,
+        userId
       },
     });
   } catch (e) {
     throw new BallotError({ message: e, id: 'USER_SET_LOGO', status: 500 });
+  }
+};
+
+export const getSource = async (userId) => {
+  try {
+    const {
+      source
+    } = await User.findOne({
+      where: {
+        userId
+      },
+      raw: true
+    });
+    return source;
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'USER_ASSIGN_SOURCE', statusCode: 500 });
+  }
+};
+
+export const assignSource = async ({ userId, campaign, role }) => {
+  try {
+    return await User.update({
+      source: `${campaign ? `${campaign}.` : ''}${role}`
+    }, {
+      where: {
+        userId
+      }
+    });
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'USER_ASSIGN_SOURCE', statusCode: 500 });
   }
 };
 
@@ -149,6 +194,22 @@ export const getUserByAccountName = (accountName, cb) => {
       cb(null, user);
     })
     .catch((error) => cb(error));
+};
+
+// #todo replace all getUserByAccountName with getUserByAccountNameAsync and rename this one
+export const getUserByAccountNameAsync = async (accountName, cb) => {
+  try {
+    return await User.findOne({
+      where: { accountName },
+      raw: true
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'GET_USER_BY_ACCOUNT_NAME',
+      statusCode: 404
+    });
+  }
 };
 
 //TODO: CONSOLIDATE WITH getBasicInfoByPollId

@@ -59,7 +59,9 @@ const getGeneralTemplateModel = function() {
     versionSuffix: "?v=" + hashCode(process.env.RELEASE_DATE),
     audienceQaEnabled: false,
     audienceQaLink: false,
-    activeLinkParams: ''
+    activeLinkParams: '',
+    pollSettingsLink: '',
+    previewData: null
   };
 };
 

@@ -13,7 +13,7 @@ import { getTheFirstAccount, sendReply } from '../../controllers/migrate/recover
 import * as userApi from '../users';
 import controller from '../registration/controller';
 import resourceLimitController from '../../controllers/responseLimit';
-import { addAccountNames } from '../../api/migrate/userInfo';
+import { addAccountNames, addLastActiveTemplate } from '../../api/migrate/userInfo';
 
 const router = express.Router();
 
@@ -40,5 +40,6 @@ router.get('/fillMissingDataForOneAccount',
   sendReply
 );
 router.get('/addAccountNamesToUserInfo', addAccountNames);
+router.get('/addLastActiveTemplate', addLastActiveTemplate);
 
 module.exports = router;

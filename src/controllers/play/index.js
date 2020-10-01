@@ -3,7 +3,9 @@ import model from '../model/template';
 import customTemplates from '../../config/templates/custom';
 import User from '../../models/user';
 import * as userLib from '../../lib/users';
-import { getRequest } from '../../lib/utils';
+import * as pollLib from '../../lib/poll';
+import * as webPollLib from '../../lib/webPoll';
+import * as userInfoDDBLib from '../../lib/userInfo';
 
 import FeaturesController from '../user/feature';
 
@@ -288,10 +290,15 @@ const loadAudienceTemplate = (req, res) => {
   });
 };
 
-const getTemplateName = async (model) => {
+const getTemplateName = async ({ accountName, playState, viewModel: model, pollId }) => {
   try {
-    const { templateName } = await getRequest(model.getPollSettingsByIdLink);
-    return templateName;
+    if (['dynamic', 'nextPoll'].indexOf(playState) !== -1) {
+      const { lastActiveTemplate } = await userInfoDDBLib.getByAccountName(accountName);
+      return lastActiveTemplate;
+    } else {
+      const { templateName } = await webPollLib.getByPollId(+pollId);
+      return templateName || model.templateName;
+    }
   } catch (e) {
     return model.templateName;
   }
@@ -305,10 +312,10 @@ async function loadPlayTemplate(req, res) {
     activePollLink: pollLinkBase,
     voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
     feedbackLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/logWebFeedback`,
-    getPollSettingsByIdLink: (req.playState === 'dynamic')
+    pollSettingsLink: (req.playState === 'dynamic')
       ? `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/poll/active/settings?viewType=${req.playState}`
       : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/settings?viewType=${req.playState}`,
-    getTemplateNameLink: (req.playState === 'dynamic')
+    templateNameLink: (req.playState === 'dynamic')
       ? `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/poll/templateName`
       : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/templateName`,
     audienceQaEnabled: false,
@@ -322,13 +329,12 @@ async function loadPlayTemplate(req, res) {
       if (req.playState !== 'static') {
         req.viewModel.activePollCheckLink = `${pollLinkBase}${req.accountName}/activePollId`;
       }
-      req.viewModel.templateName = await getTemplateName(req.viewModel);
-      console.log(req.viewModel.templateName);
+      req.viewModel.templateName = await getTemplateName(req);
       res.render(req.viewModel.templateName, req.viewModel);
       break;
     case 'dynamic':
       req.viewModel.activePollLink += `${req.accountName}/active`;
-      req.viewModel.templateName = await getTemplateName(req.viewModel);
+      req.viewModel.templateName = await getTemplateName(req);
       res.render(req.viewModel.templateName, req.viewModel);
       break;
   }
@@ -341,8 +347,7 @@ function getTemplatePreviewView(req, res) {
 
   req.templateInfo = JSON.parse(req.query.templateInfo);
   Object.assign(req.viewModel, {
-    pollInfo: JSON.stringify(req.templateInfo.pollInfo),
-    initPollId: req.templateInfo.pollInfo.id,
+    previewData: JSON.stringify(req.templateInfo.pollInfo),
     demoMode: true,
     getPollSettingsByIdLink: null,
     templateName: req.templateInfo.pollInfo.WEB.selectedTemplate,
@@ -355,7 +360,7 @@ function getTemplatePreviewView(req, res) {
 }
 
 export const renderStayTunedTemplate = (req, res) => {
-  const validStayTunedValues = ['plain', 'yellow', 'rainbow', 'custom'];
+  const validStayTunedValues = ['orange', 'party', 'spectrum', 'custom'];
 
   const { stayTunedTemplate } = req.params;
   const { background } = req.query;

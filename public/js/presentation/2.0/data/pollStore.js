@@ -760,7 +760,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       return pollInfo.poll_setting.stayTunedTemplate + '?background=' + pollInfo.poll_setting.stayTunedBackground;
     }
 
-    return ((pollInfo || {}).poll_setting || {}).stayTunedTemplate || 'rainbow';
+    return ((pollInfo || {}).poll_setting || {}).stayTunedTemplate || 'spectrum';
   }
 
   return {
