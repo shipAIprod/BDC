@@ -8,7 +8,8 @@ const Filter = require('bad-words');
 const DDBBatchLimit = 25;
 const tableName = 'feedback';
 let feedback = [];
-let pollFeedback = {};
+const pollFeedback = {};
+const userFeedback = {};
 const filter = new Filter();
 
 function batchPut() {
@@ -53,17 +54,28 @@ function onTick() {
 }
 
 function notifyClients() {
-  for(var pollId in pollFeedback) {
-    if(!pollFeedback.hasOwnProperty(pollId)) continue;
-    broadcast(pollId);
+  for (const pollId of Object.keys(pollFeedback)) {
+    broadcastPoll(pollId);
     delete pollFeedback[pollId];
+  }
+  console.log('notifyClients userFeedback', userFeedback);
+  for (const accountName of Object.keys(userFeedback)) {
+    broadcastUser(accountName);
+    delete userFeedback[accountName];
   }
 }
 
-function broadcast(pollId) {
+function broadcastPoll(pollId) {
   pollId !== -1 && Clients.broadcast('poll', pollId, 'feedback', {
     delta: true,
     set: pollFeedback[pollId]
+  });
+}
+
+function broadcastUser(accountName) {
+  Clients.broadcast('user', accountName, 'feedback', {
+    delta: true,
+    set: userFeedback[accountName]
   });
 }
 
@@ -122,33 +134,44 @@ async function processFeedback(feedbackInfo, callback) {
 
   const feedbackId = utils.uuidv4();
   const timeReceived = new Date().getTime();
+  const { accountName } = feedbackInfo;
 
+  const item = feedbackInfo.parentFeedbackId ?
+    {
+      feedbackId: feedbackId,
+      parentFeedbackId: feedbackInfo.parentFeedbackId,
+      accountId: +feedbackInfo.accountId,
+      message: feedbackInfo.feedback,
+      receivedTimeStamp: timeReceived
+    } :
+    {
+      feedbackId: feedbackId,
+      userId: +feedbackInfo.userId,
+      accountId: +feedbackInfo.accountId,
+      accountIdType: feedbackInfo.accountIdType,
+      pollId: +feedbackInfo.pollId,
+      author: feedbackInfo.voterId,
+      receivedTimeStamp: timeReceived,
+      state: await isProfane(feedbackInfo) ? 'profane' : 'unread',
+      isAnonymous: await isAnonymous(feedbackInfo) ? 1 : 0,
+      source: feedbackInfo.source,
+      message: feedbackInfo.feedback,
+      authorName: feedbackInfo.authorName || '',
+      authorEmail: feedbackInfo.authorEmail || '',
+      type: feedbackInfo.feedbackType || '',
+      voteCount: feedbackInfo.voteCount || 0
+    };
+  console.log('item', item);
   feedback.push({
     PutRequest: {
-      Item: {
-        feedbackId: feedbackId,
-        userId: +feedbackInfo.userId,
-        accountId: +feedbackInfo.accountId,
-        accountIdType: feedbackInfo.accountIdType,
-        pollId: +feedbackInfo.pollId,
-        author: feedbackInfo.voterId,
-        receivedTimeStamp: timeReceived,
-        state: await isProfane(feedbackInfo) ? 'profane' : 'unread',
-        isAnonymous: await isAnonymous(feedbackInfo) ? 1 : 0,
-        source: feedbackInfo.source,
-        message: feedbackInfo.feedback,
-        authorName: feedbackInfo.authorName || '',
-        authorEmail: feedbackInfo.authorEmail || '',
-        type: feedbackInfo.feedbackType || '',
-        voteCount: feedbackInfo.voteCount || 0
-      }
+      Item: item
     }
   });
 
-  if(!pollFeedback[+feedbackInfo.pollId]) {
-    pollFeedback[+feedbackInfo.pollId] = [];
-  }
-  pollFeedback[+feedbackInfo.pollId].push({
+  !pollFeedback[+feedbackInfo.pollId] && (pollFeedback[+feedbackInfo.pollId] = []);
+  accountName && !userFeedback[accountName] && (userFeedback[accountName] = []);
+
+  feedbackInfo.pollId !== -1 && pollFeedback[+feedbackInfo.pollId].push({
     feedbackId: feedbackId,
     pollId: +feedbackInfo.pollId,
     receivedTimeStamp: timeReceived,
@@ -157,6 +180,19 @@ async function processFeedback(feedbackInfo, callback) {
     source: feedbackInfo.source,
     message: feedbackInfo.feedback
   });
+
+  accountName && userFeedback[accountName].push({
+    action: feedbackInfo.parentFeedbackId ? 'reply' : 'submit',
+    feedbackId: feedbackId,
+    receivedTimeStamp: timeReceived,
+    author: feedbackInfo.voterId,
+    authorName: feedbackInfo.authorName || '',
+    parentFeedbackId: feedbackInfo.parentFeedbackId,
+    state: await isProfane(feedbackInfo) ? 'profane' : 'unread',
+    isAnonymous: await isAnonymous(feedbackInfo) ? 1 : 0,
+    message: feedbackInfo.feedback
+  });
+  console.log('did you push? userFeedback', userFeedback);
   callback(false);
 }
 
