@@ -109,7 +109,7 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
       "fontId": poll.poll_setting.fontId || 'Open Sans',
       "fontProvider": poll.poll_setting.fontProvider || 'google',
       "onPollClosing": poll.poll_setting.WEBOnPollClosing || 'tuned',
-      "stayTunedTemplate": poll.poll_setting.stayTunedTemplate || 'rainbow',
+      "stayTunedTemplate": poll.poll_setting.stayTunedTemplate || 'spectrum',
       stayTunedBackground: poll.poll_setting.stayTunedBackground || null,
       "preloaderEnabled": true,
       "votingEnabled": poll.poll_setting.WEBVotingWidget || true,

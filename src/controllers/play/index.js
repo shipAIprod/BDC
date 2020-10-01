@@ -293,7 +293,7 @@ const getTemplateName = async ({ accountName, playState, viewModel: model, pollI
   try {
     if (['dynamic', 'nextPoll'].indexOf(playState) !== -1) {
       const { lastActiveTemplate } = await userInfoDDBLib.getByAccountName(accountName);
-      return lastActiveTemplate;
+      return lastActiveTemplate || model.templateName;
     } else {
       const { templateName } = await webPollLib.getByPollId(+pollId);
       return templateName || model.templateName;
@@ -350,7 +350,6 @@ function getTemplatePreviewView(req, res) {
   Object.assign(req.viewModel, {
     previewData: JSON.stringify(req.templateInfo.pollInfo),
     demoMode: true,
-    getPollSettingsByIdLink: null,
     accountName: req.templateInfo.pollInfo.poll_setting.accountName,
     templateName: req.templateInfo.pollInfo.WEB.selectedTemplate,
     audienceQaEnabled: false,
@@ -361,7 +360,7 @@ function getTemplatePreviewView(req, res) {
 }
 
 export const renderStayTunedTemplate = (req, res) => {
-  const validStayTunedValues = ['plain', 'yellow', 'rainbow', 'custom'];
+  const validStayTunedValues = ['orange', 'party', 'spectrum', 'custom'];
 
   const { stayTunedTemplate } = req.params;
   const { background } = req.query;

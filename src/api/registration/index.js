@@ -3,7 +3,8 @@ import templateRenderer from './templateRenderer';
 import controller from './controller';
 import {login} from '../auth/auth.controller';
 import * as userApi from '../users';
-import resourceLimitController from '../../controllers/responseLimit/index';
+import resourceLimitController from '../../controllers/responseLimit';
+import * as appsumoController from '../../controllers/appsumo';
 
 const router = express.Router();
 
@@ -21,9 +22,12 @@ router.post('/createUser', [
   controller.insertEndpointSettings,
   controller.insertDefaultFeatures,
   controller.addDefaultView,
+  controller.checkForSpecialCodes,
+  appsumoController.applyAppSumoPlan,
   login
 ]);
 router.get('/signup', templateRenderer.renderSignUpTemplate);
+router.get('/appsumo/:code', templateRenderer.renderAppSumoSignUpTemplate);
 router.get('/signup-plans', templateRenderer.renderPlansPage);
 router.get('/signup-payment', templateRenderer.renderPaymentPage);
 router.get('/signup-success', templateRenderer.renderSuccessPage);
