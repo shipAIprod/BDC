@@ -2,7 +2,7 @@
 
 module.exports = {
   up: function (queryInterface, Sequelize) {
-    queryInterface.bulkInsert('assets', [
+    return queryInterface.bulkInsert('assets', [
       {uri : '/c702ec88-3091-4f3e-a181-d399fbb48818.jpg', type: 'background', label: 'Stellarium', hidden: false },
       {uri : '/b487b7a1-454c-4e88-9c44-913c62a639f6.jpg', type: 'background', label: 'Tranquility', hidden: false },
       {uri : '/b775f707-a486-4642-abb0-626b74cc5d5c.jpg', type: 'background', label: 'Horizon', hidden: false },
