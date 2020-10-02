@@ -42,10 +42,10 @@
       <VoteButton v-if="loaded && showMultiVote" />
     </transition>
     <transition appear name="next-button">
-      <NextButton v-if="votingComplete && nextLink" />
+      <NextButton v-if="!isActive && nextLink" />
     </transition>
     <transition appear name="story-button">
-      <StoryButton v-if="votingComplete" />
+      <StoryButton v-if="!isActive && formattedWEBStoryLinkURL" />
     </transition>
   </section>
 </template>
@@ -84,7 +84,8 @@ export default {
     ]),
     ...mapGetters([
       'hasImages',
-      'nextLink'
+      'nextLink',
+      'formattedWEBStoryLinkURL'
     ])
   },
   watch: {
