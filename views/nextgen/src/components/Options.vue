@@ -31,7 +31,7 @@
           </svg>
         </div>
         <div v-if="hasImages" class="swimg">
-          <img :src="option.image" :alt="option.text">
+          <img :src="option.formattedImage" :alt="option.text">
         </div>
         <div class="text">
           <p>{{option.text}}</p>
