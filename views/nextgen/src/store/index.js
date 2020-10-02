@@ -207,7 +207,7 @@ export default new Vuex.Store({
         text,
         percent,
         image,
-        formattedImage: `${state.templateLinks.staticContent}/${image}`,
+        formattedImage: `${state.assetsLink}${image}`,
         nextLink,
         nextLinkType,
         selected: false,
