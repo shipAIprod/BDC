@@ -1,6 +1,6 @@
 <template>
   <section>
-    <iframe :src="getStayTunedLink" width="100%" height="100%" frameborder="0"></iframe>
+    <iframe :src="stayTunedLink" width="100%" height="100%" frameborder="0"></iframe>
   </section>
 </template>
 
@@ -12,7 +12,7 @@ export default {
   props: {
   },
   computed: {
-    ...mapGetters(['getStayTunedLink'])
+    ...mapGetters(['stayTunedLink'])
   }
 }
 </script>

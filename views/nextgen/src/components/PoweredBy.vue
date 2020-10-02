@@ -2,7 +2,9 @@
   <section class="swpoll-footer">
     <div class="swpoll-powered">
       <p>Powered by</p>
-      <img alt="Swift" src="./../assets/swift-wh.svg">
+      <a href="https://swift.excitem.com" target="_blank">
+        <img alt="Swift" src="./../assets/swift-wh.svg" />
+      </a>
     </div>
   </section>
 </template>
@@ -34,9 +36,14 @@ export default {
     line-height: 1.1em;
     font-size: 10px;
 
-    & + img {
+    & + a img {
       margin-left: 6px;
     }
+  }
+
+  a {
+    display: inline-block;
+    line-height: 0.9em;
   }
 
   img {

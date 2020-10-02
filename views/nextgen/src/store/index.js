@@ -44,6 +44,7 @@ export default new Vuex.Store({
     WEBStoryLinkText: null,
     WEBStoryLinkURL: null,
     WEBVotingEnabled: true,
+    WEBResultsEnabled: true,
     websocketConnected: false,
 
     loaded: false,
@@ -63,9 +64,13 @@ export default new Vuex.Store({
     audienceQaEnabled: window.audienceQaEnabled,
     audienceQaLink: window.audienceQaLink,
     templateLinks: window.templateLinks,
-    dynamicLink: window.dynamicLink
+    dynamicLink: window.dynamicLink,
+    previewData: window.previewData
   },
   getters: {
+    backgroundURL(state) {
+      return `${state.WEBBackgroundURI.includes('http') ? '' : state.templateLinks.staticContent}${state.WEBBackgroundURI}`;
+    },
     getSelectedOptions(state) {
       return state.options.find(({ selected }) => selected);
     },
@@ -100,7 +105,7 @@ export default new Vuex.Store({
       };
       return `https://vote${ domainNameSuffix[state.environment] }.excitem.com/api/poll/${state.pollId}/results`;
     },
-    getStayTunedLink(state) {
+    stayTunedLink(state) {
       const template = (state.stayTunedTemplate === 'custom')
         ? state.stayTunedTemplate + '?background=' + state.stayTunedBackground
         : state.stayTunedTemplate || 'spectrum';
@@ -109,7 +114,7 @@ export default new Vuex.Store({
     isDynamicLink(state) {
       return ['dynamic', 'nextPoll', 'CTA', 'leaderboard'].includes(state.viewType);
     },
-    getNextLink(state) {
+    nextLink(state) {
       const getPlayLink = () => {
         const append = state.accountName ? state.accountName + '/' : '';
         return state.templateLinks.playBase + append;
@@ -119,21 +124,17 @@ export default new Vuex.Store({
       var targetPollId = 0;
       const playLink = getPlayLink();
       if (state.selectedOption && state.selectedOption.nextLink && state.selectedOption.nextLinkType) {
-        if (state.selectedOption.nextLinkType === 'poll') {
-          nextLink = playLink + state.selectedOption.nextLink;
-        } else {
-          nextLink = state.selectedOption.nextLink;
-        }
+        nextLink = `${`${playLink}${state.selectedOption.nextLink}` ? playLink : ''}${state.selectedOption.nextLink}`;
       } else {
         var nextType = state.WEBNextType || '';
         if (nextType === 'poll') {
           targetPollId = state.WEBNextPollId;
-          nextLink = (targetPollId) ? playLink + '/' + targetPollId : '';
+          nextLink = (targetPollId) ? `${playLink}/${targetPollId}` : '';
         } else if (nextType === 'leaderboard') {
-          nextLink = playLink + '/leaderboard';
+          nextLink = `${playLink}/leaderboard`;
         } else if (nextType === 'callToAction') {
           targetPollId = state.pollId;
-          nextLink = (targetPollId) ? playLink + '/' + targetPollId + '/message' : '';
+          nextLink = (targetPollId) ? `${playLink}/${targetPollId}/message` : '';
         }
       }
       return nextLink;
@@ -310,19 +311,27 @@ export default new Vuex.Store({
           WEBShowCorrectOption: settings.WEBShowCorrectOption
         });
         commit('updatePollSettings', settings);
+        commit('loadFont', {
+          id: settings.fontId,
+          provider: 'google'
+        })
         commit('setLoaded');
       } catch (e) {
         // @todo: Sentry
         console.log('savePollSettings err', e);
       }
     },
-    async loadPollSettings({ dispatch, getters }) {
+    async loadPollSettings({ state, dispatch, getters }) {
       try {
         const {
           data: {
             pollInfo
           }
         } = await axios.get(getters.getPollSettingsByIdLink);
+        if ((state.previewData || {}).poll_setting) {
+          pollInfo.poll_setting.WEBBackgroundURI = state.previewData.poll_setting.WEBBackgroundURI;
+          pollInfo.poll_setting.fontId = state.previewData.poll_setting.fontId;
+        }
         dispatch('savePollSettings', pollInfo);
       } catch (e) {
         // @todo: Sentry
@@ -364,7 +373,6 @@ export default new Vuex.Store({
           userCookie: new UserToken().getByPollId(state.pollId),
           recaptchaToken
         });
-
       }
     },
     completeVoting({ commit }) {

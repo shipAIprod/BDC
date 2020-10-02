@@ -2,7 +2,7 @@
   <section v-bind:class="{
     fontLoaded,
     'voting-disabled': !votingEnabled,
-    'show-results': votingComplete && showResults,
+    'show-results': !isActive && (WEBOnPollClosing === 'results' || WEBResultsEnabled === true),
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square'
   }">
@@ -42,7 +42,7 @@
       <VoteButton v-if="loaded && showMultiVote" />
     </transition>
     <transition appear name="next-button">
-      <NextButton v-if="votingComplete && getNextLink" />
+      <NextButton v-if="votingComplete && nextLink" />
     </transition>
     <transition appear name="story-button">
       <StoryButton v-if="votingComplete" />
@@ -77,16 +77,19 @@ export default {
       'loaded',
       'fontLoaded',
       'showTimer',
-      'WEBStoryLinkURL'
+      'WEBStoryLinkURL',
+      'WEBOnPollClosing',
+      'WEBResultsEnabled',
+      'isActive'
     ]),
     ...mapGetters([
       'hasImages',
-      'getNextLink'
+      'nextLink'
     ])
   },
   watch: {
-    votingComplete(newValue) {
-      if(newValue) {
+    isActive(newValue) {
+      if(!newValue) {
         for(let i = 0; i < this.options.length; i++) {
           this.options[i].displayPercent = this.options[i].percent;
         }
@@ -97,7 +100,7 @@ export default {
     async vote(option, event) {
       event.preventDefault();
       const recaptchaToken = await this.$recaptcha('vote');
-      this.$store.dispatch('vote', { optionId: option.id, recaptchaToken });
+      await this.$store.dispatch('vote', { optionId: option.id, recaptchaToken });
     }
   }
 }

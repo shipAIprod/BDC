@@ -312,13 +312,14 @@ async function loadPlayTemplate(req, res) {
     voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
     feedbackLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/logWebFeedback`,
     pollSettingsLink: (req.playState === 'dynamic')
-      ? `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/poll/active/settings?viewType=${req.playState}`
-      : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/settings?viewType=${req.playState}`,
+    ? `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/poll/active/settings?viewType=${req.playState}`
+    : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/settings?viewType=${req.playState}`,
     templateNameLink: (req.playState === 'dynamic')
-      ? `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/poll/templateName`
-      : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/templateName`,
+    ? `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/poll/templateName`
+    : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/templateName`,
     audienceQaEnabled: false,
-    audienceQaLink: false
+    audienceQaLink: false,
+    previewData: JSON.stringify({})
   });
 
   switch (req.playState) {
@@ -345,11 +346,12 @@ function getTemplatePreviewView(req, res) {
   }
 
   req.templateInfo = JSON.parse(req.query.templateInfo);
+
   Object.assign(req.viewModel, {
     previewData: JSON.stringify(req.templateInfo.pollInfo),
     demoMode: true,
+    accountName: req.templateInfo.pollInfo.poll_setting.accountName,
     templateName: req.templateInfo.pollInfo.WEB.selectedTemplate,
-    getPollSettingsByIdLink: null,
     audienceQaEnabled: false,
     audienceQaLink: false
   });
