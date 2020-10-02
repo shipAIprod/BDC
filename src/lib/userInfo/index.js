@@ -1,9 +1,9 @@
-import connection from '../../modules/DDBConnection';
+import ddb from '../../modules/DDBConnection';
 import BallotError from '../../lib/errors/BallotError';
 
 export const add = ({ planLimit, userId, accountName, email }) => {
   try {
-    return connection.put({
+    return ddb.put({
       TableName: 'user-info',
       Item: {
         userId,
@@ -63,7 +63,7 @@ export const get = async (userId) => {
   try {
     const {
       Item: userInfo
-    } = await connection.get({
+    } = await ddb.get({
       TableName: 'user-info',
       Key: {
         'userId': +userId
@@ -91,7 +91,7 @@ export const update = async ({ userId, ...props }) => {
       params.ExpressionAttributeValues[`:${key}`] = props[key];
     }
     params.UpdateExpression = params.UpdateExpression.slice(0, -1);
-    return await connection.update(params).promise();
+    return await ddb.update(params).promise();
   } catch (e) {
     throw new BallotError({
       message: e,
