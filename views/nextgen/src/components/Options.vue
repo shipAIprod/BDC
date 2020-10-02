@@ -324,14 +324,18 @@ ul {
 
   .correct {
 
-    .swbar-bar {
-      background-color: var(--result-bar-correct-bg);
+    .swbar {
+      background-color: rgba(var(--result-bar-correct-bgRGB), 0.7);
+
+      .swbar-bar {
+        background-color: var(--result-bar-correct-bg);
+      }
     }
 
     &.selected {
       
       .swbar {
-        background-color: rgba(var(--result-bar-correct-bgRGB), 0.7);
+        // background-color: rgba(var(--result-bar-correct-bgRGB), 0.7);
 
         .swbar-bar {
           background-color: var(--result-bar-correct-bg);
