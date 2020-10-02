@@ -42,7 +42,7 @@ const User = database.define('auth_user', {
   },
   password: {
     type: Sequelize.CHAR(255),
-    allowNull: true
+    allowNull: false
   },
   salt: {
     type: Sequelize.CHAR(64),
