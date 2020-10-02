@@ -312,8 +312,12 @@ $(document).ready(function(e) {
 
   function setLinkColors() {
     var group = getParameterByName('group');
-    if (group === 'rave') {
-      $('.nav-tabs').addClass('rave-tabs');
+    if (group) {
+      if (group === 'rave') {
+        $('.nav-tabs').addClass('rave-tabs');
+      } else {
+        $('body').addClass('style-' + group);
+      }
     }
   }
 

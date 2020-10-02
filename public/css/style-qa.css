@@ -427,7 +427,6 @@ a {
 }
 
 body {
-    padding-top: 60px;
     position: relative;
     background-color: #F4F5F7;
     color: #24262D;
@@ -1103,6 +1102,9 @@ body {
         padding-left: 15px;
         padding-bottom: 16px;
     }
+    .embed .answer {
+        padding: 15px 25px 16px 15px;
+    }
 }
 
 .answer-content {
@@ -1345,7 +1347,11 @@ body {
     word-break: break-word;
 }
 
-body.no-header {
+.grid {
+    padding-top: 60px;
+}
+
+body.no-header .grid {
     padding-top: 0;
 }
 

@@ -966,7 +966,7 @@ a:focus, button:focus {
   line-height: 1.1em;
 }
 .result-item p {
-  margin: 5px 0;
+  margin: 5px auto;
   line-height: 1.2em;
   color: var(--results-color);
 }
@@ -1075,16 +1075,15 @@ a:focus, button:focus {
 .bar .perc {
   color: var(--results-perc-color);
   position: relative;
-  top: -36px;
+  top: -5px;
   text-align: center;
-  display: none;
 }
 .bar.highvalue .perc {
   color: #fff;
   top: 0;
 }
 .list-resultbars-noimg .result-item .perc {
-  font-size: 1.5em;
+  font-size: 1em;
 }
 
 
@@ -1363,10 +1362,10 @@ a:focus, button:focus {
   .bar .perc,
   .list-resultbars-noimg .result-item .bar p {
     line-height: 1em;
-    font-size: 1.5em;
+    font-size: 1em;
   }
   .list-resultbars-noimg .result-item .perc {
-    font-size: 1.8em;
+    font-size: 1em;
   }
   .list-resultbars .circle {
     width: 60px;
@@ -1375,7 +1374,7 @@ a:focus, button:focus {
   .result-item p,
   .list-resultbars-noimg .result-item p {
     font-size: 1.1em;
-    margin-top: 5px;
+    margin: 5px auto 0 auto;
   }
 
   .result-item .name {
@@ -1383,7 +1382,7 @@ a:focus, button:focus {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 100%;
+    max-width: 130px;
     position: relative;
   }
   

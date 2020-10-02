@@ -28,6 +28,13 @@ var View = (function() {
     }
   }
 
+  function addCustomerGroup() {
+    var group = getParameterByName('group');
+    if (group) {
+      $('body').addClass('style-' + group);
+    }
+  }
+
   function init() {
     if (!captchaEnabled) {
       $('#captcha').remove();
@@ -36,6 +43,7 @@ var View = (function() {
     FastClick.attach(document.body);
     if(!Poll.hasActiveLink()) return;
     addHeader();
+    addCustomerGroup();
   }
 
   function initNoActivePoll() {
