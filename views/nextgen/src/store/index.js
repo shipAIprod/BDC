@@ -69,9 +69,7 @@ export default new Vuex.Store({
   },
   getters: {
     backgroundURL(state) {
-      return state.WEBBackgroundURI.includes('http')
-        ? `${state.WEBBackgroundURI}`
-        : `${state.templateLinks.staticContent}${state.WEBBackgroundURI}`
+      return `${state.WEBBackgroundURI.includes('http') ? '' : state.templateLinks.staticContent}${state.WEBBackgroundURI}`;
     },
     getSelectedOptions(state) {
       return state.options.find(({ selected }) => selected);
@@ -330,7 +328,7 @@ export default new Vuex.Store({
             pollInfo
           }
         } = await axios.get(getters.getPollSettingsByIdLink);
-        if(state.previewData && state.previewData.poll_setting) {
+        if ((state.previewData || {}).poll_setting) {
           pollInfo.poll_setting.WEBBackgroundURI = state.previewData.poll_setting.WEBBackgroundURI;
           pollInfo.poll_setting.fontId = state.previewData.poll_setting.fontId;
         }
