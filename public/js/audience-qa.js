@@ -316,7 +316,7 @@ $(document).ready(function(e) {
       if (group === 'rave') {
         $('.nav-tabs').addClass('rave-tabs');
       } else {
-        $('body').addClass(group);
+        $('body').addClass('style-' + group);
       }
     }
   }
