@@ -10,7 +10,6 @@ const tableName = 'feedback';
 let feedback = [];
 const pollFeedback = {};
 const userFeedback = {};
-const filter = new Filter();
 
 function batchPut() {
   if(!feedback.length) return;
