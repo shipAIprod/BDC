@@ -37,28 +37,32 @@ const AudienceController = (function($, noty, storage) {
   }
 
   function markAsRead() {
-    unreadReplies = 0;
-    $('#myq-tab .badge').text('').hide();
-    const replies = JSON.parse(storage.get('replies'));
-    if (!replies) return;
-    for (let reply in replies) {
-      replies[reply] = 1;
-    }
-    storage.set('replies', JSON.stringify(replies));
+    try {
+      unreadReplies = 0;
+      $('#myq-tab .badge').text('').hide();
+      const replies = JSON.parse(storage.get('replies'));
+      if (!replies) return;
+      for (let reply in replies) {
+        replies[reply] = 1;
+      }
+      storage.set('replies', JSON.stringify(replies));
+    } catch (e) {}
   }
 
   function setUnread(count) {
-    if (!count) {
-      const replies = JSON.parse(storage.get('replies')) || {};
-      for (const reply in replies) {
-        !replies[reply] && ++unreadReplies;
+    try {
+      if (!count) {
+        const replies = JSON.parse(storage.get('replies')) || {};
+        for (const reply in replies) {
+          !replies[reply] && ++unreadReplies;
+        }
       }
-    }
-    count = count || unreadReplies;
-    count && $('#myq-tab .badge').text(count).show();
+      count = count || unreadReplies;
+      count && $('#myq-tab .badge').text(count).show();
+    } catch (e) {}
   }
 
-  function addItem(data, tab, action, isExpanded) {
+  function addFeedbackRow(data, tab, action, isExpanded) {
     const authorName = data.authorName;
     const letter = authorName ? authorName[0] : '';
     const $item = $('.templates .answer').clone();
@@ -86,24 +90,24 @@ const AudienceController = (function($, noty, storage) {
     }
   }
 
-  function addSortedItem(tabName, item) {
+  function addPopularFeedbackRow(tabName, item) {
     const $tab = tabName === 'popular' ?  $popularAnswers : $recentAnswers;
     const property = tabName === 'popular' ? 'voteCount' : 'starredTimeStamp';
     let inserted = false;
     $tab.find('.answer').each(function (i, el) {
       if ((item.feedback || {})[property] >= $(el).data(property)) {
-        addItem(item.feedback, $(el), 'before', false);
+        addFeedbackRow(item.feedback, $(el), 'before', false);
         inserted = true;
         return false;
       }
     });
     if (!inserted) {
       !$tab.find('.answer').length && uiActions.removeAnswerBlank($tab.parent('.tab-pane'));
-      addItem(item.feedback, $tab, 'append', false);
+      addFeedbackRow(item.feedback, $tab, 'append', false);
     }
   }
 
-  function removeItem(feedbackId, $parent) {
+  function removeFeedback(feedbackId, $parent) {
     $parent ?
     $parent.find('.feedback-' + feedbackId).remove() :
     $('.feedback-' + feedbackId).remove();
@@ -115,7 +119,7 @@ const AudienceController = (function($, noty, storage) {
     if (!data.length) return;
     $tab = $tab || $recentAnswers;
     data.forEach(function(item) {
-      addItem(item, $tab, 'append', expandedReplies[tabName].indexOf(item.feedbackId) !== -1);
+      addFeedbackRow(item, $tab, 'append', expandedReplies[tabName].indexOf(item.feedbackId) !== -1);
     });
   }
 
@@ -123,7 +127,7 @@ const AudienceController = (function($, noty, storage) {
     if (!data.length) return;
     $tab = $tab || $recentAnswers;
     data.reverse().forEach(function(item) {
-      addItem(item, $tab, 'prepend', expandedReplies[tabName].indexOf(item.feedbackId) !== -1);
+      addFeedbackRow(item, $tab, 'prepend', expandedReplies[tabName].indexOf(item.feedbackId) !== -1);
     });
   }
 
@@ -285,14 +289,12 @@ const AudienceController = (function($, noty, storage) {
   }
 
   function getLists() {
-    console.log('helo')
     getPopularFeedbackList();
     getLatestFeedbackList();
     getMyFeedbackList();
   }
 
   function refreshLayout() {
-    console.log('oldFeatures', oldFeatures, features)
     if (oldFeatures.audienceQa !== features.audienceQa ||
       oldFeatures.feedbackUpvotingEnabled !== features.feedbackUpvotingEnabled ||
       oldFeatures.feedbackModerationEnabled !== features.feedbackModerationEnabled) {
@@ -307,21 +309,25 @@ const AudienceController = (function($, noty, storage) {
   }
 
   function getFeatures() {
-    oldFeatures = JSON.parse(JSON.stringify(features));
-    AudienceQaApi.getFeatures()
-    .then(function(data) {
-      features = data;
+    try {
+      oldFeatures = JSON.parse(JSON.stringify(features));
+      AudienceQaApi.getFeatures()
+        .then(function(data) {
+          features = data;
+          refreshLayout();
+        });
+    } catch (e) {}
+  }
+
+  function onFeedbackFeatureChange(item) {
+    try {
+      oldFeatures = JSON.parse(JSON.stringify(features));
+      item.propertyName && (features[item.propertyName] = item.value);
       refreshLayout();
-    });
+    } catch(e) {}
   }
 
-  function featureChangeEventReceived(item) {
-    oldFeatures = JSON.parse(JSON.stringify(features));
-    item.propertyName && (features[item.propertyName] = item.value);
-    refreshLayout();
-  }
-
-  function submitEventReceived(item) {
+  function onFeedbackSubmit(item) {
     !$recentAnswers.find('.answer').length && uiActions.removeAnswerBlank($recentAnswers);
     prependToList([item], $recentAnswers, 'recent');
     setQuestionCount($('#rec'), 'all', true);
@@ -332,41 +338,43 @@ const AudienceController = (function($, noty, storage) {
     }
   }
 
-  function replyEventReceived(item) {
-    $('.answer').each(function (i) {
-      if ($(this).data('feedbackId') !== item.parentFeedbackId) return;
-      const message = $(this).find('.answer-copy').html();
-      $(this).find('.answer-copy').html(message + addReply({ children: [item] }, false));
-      if ($(this).parent('.answers').attr('data-tab-name') !== 'my') return;
-      ++unreadReplies;
-      setUnread(unreadReplies);
-      const replies = JSON.parse(storage.get('replies')) || {};
-      replies[item.feedbackId] = 0;
-      storage.set('replies', JSON.stringify(replies));
-    });
+  function onFeedbackReply(item) {
+    try {
+      console.log("$('.feedback-' + item.parentFeedbackId)", $('.feedback-' + item.parentFeedbackId));
+      $('.feedback-' + item.parentFeedbackId).each(function (i) {
+        const message = $(this).find('.answer-copy').html();
+        $(this).find('.answer-copy').html(message + addReply({ children: [item] }, false));
+        if ($(this).parent('.answers').attr('data-tab-name') !== 'my') return;
+        ++unreadReplies;
+        setUnread(unreadReplies);
+        const replies = JSON.parse(storage.get('replies')) || {};
+        replies[item.feedbackId] = 0;
+        storage.set('replies', JSON.stringify(replies));
+      });
+    } catch (e) {}
   }
 
-  function moveEventReceived(item) {
+  function onFeedbackMove(item) {
     if (item.newState === 'removed' || item.newState === 'archived') {
       $('.feedback-' + item.feedbackId).parents('.tab-pane').each(function() {
         setQuestionCount($(this), null, -1);
       });
-      removeItem(item.feedbackId);
+      removeFeedback(item.feedbackId);
     } else if (item.newState === 'starred' && item.oldState  === 'archived') {
-      addSortedItem('recent', item);
+      addPopularFeedbackRow('recent', item);
       setQuestionCount($('#rec'), null, 1);
       if ((item.feedback || {}).voteCount) {
-        addSortedItem('popular', item);
+        addPopularFeedbackRow('popular', item);
         setQuestionCount($('#pop'), null, 1);
       }
     }
   }
 
-  function voteEventReceived(item) {
-    removeItem(item.feedbackId, $popularAnswers);
+  function onFeedbackVote(item) {
+    removeFeedback(item.feedbackId, $popularAnswers);
     if ((item.feedback || {}).voteCount > 0) {
       !$popularAnswers.find('.answer').length && uiActions.removeAnswerBlank($popularAnswers);
-      addSortedItem('popular', item);
+      addPopularFeedbackRow('popular', item);
     }
     const $button = $('.feedback-' + item.feedbackId).find('.btn-upvote');
     item.voteRemoved ?
@@ -482,10 +490,10 @@ const AudienceController = (function($, noty, storage) {
 
   return {
     init: init,
-    featureChangeEventReceived: featureChangeEventReceived,
-    submitEventReceived: submitEventReceived,
-    replyEventReceived: replyEventReceived,
-    moveEventReceived: moveEventReceived,
-    voteEventReceived: voteEventReceived
+    onFeedbackFeatureChange: onFeedbackFeatureChange,
+    onFeedbackSubmit: onFeedbackSubmit,
+    onFeedbackReply: onFeedbackReply,
+    onFeedbackMove: onFeedbackMove,
+    onFeedbackVote: onFeedbackVote
   }
 })(jQuery, UiNotification, BrowserStorage);

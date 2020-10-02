@@ -10,7 +10,6 @@ const tableName = 'feedback';
 let feedback = [];
 const pollFeedback = {};
 const userFeedback = {};
-const filter = new Filter();
 
 function batchPut() {
   if(!feedback.length) return;
@@ -58,7 +57,6 @@ function notifyClients() {
     broadcastPoll(pollId);
     delete pollFeedback[pollId];
   }
-  console.log('notifyClients userFeedback', userFeedback);
   for (const accountName of Object.keys(userFeedback)) {
     broadcastUser(accountName);
     delete userFeedback[accountName];
@@ -109,8 +107,8 @@ async function processFeedback(feedbackInfo, callback) {
       pollId: +feedbackInfo.pollId,
       author: feedbackInfo.voterId,
       receivedTimeStamp: timeReceived,
-      state: await isProfane(feedbackInfo) ? 'profane' : 'unread',
-      isAnonymous: await isAnonymous(feedbackInfo) ? 1 : 0,
+      state: await common.isProfane(feedbackInfo) ? 'profane' : 'unread',
+      isAnonymous: await common.isAnonymous(feedbackInfo) ? 1 : 0,
       source: feedbackInfo.source,
       message: feedbackInfo.feedback,
       authorName: feedbackInfo.authorName || '',
@@ -118,7 +116,6 @@ async function processFeedback(feedbackInfo, callback) {
       type: feedbackInfo.feedbackType || '',
       voteCount: feedbackInfo.voteCount || 0
     };
-  console.log('item', item);
   feedback.push({
     PutRequest: {
       Item: item
@@ -145,11 +142,10 @@ async function processFeedback(feedbackInfo, callback) {
     author: feedbackInfo.voterId,
     authorName: feedbackInfo.authorName || '',
     parentFeedbackId: feedbackInfo.parentFeedbackId,
-    state: await isProfane(feedbackInfo) ? 'profane' : 'unread',
-    isAnonymous: await isAnonymous(feedbackInfo) ? 1 : 0,
+    state: await common.isProfane(feedbackInfo) ? 'profane' : 'unread',
+    isAnonymous: await common.isAnonymous(feedbackInfo) ? 1 : 0,
     message: feedbackInfo.feedback
   });
-  console.log('did you push? userFeedback', userFeedback);
   callback(false);
 }
 
