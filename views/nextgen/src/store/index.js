@@ -173,6 +173,7 @@ export default new Vuex.Store({
     },
     disableVoting(state) {
       state.votingEnabled = false;
+      state.isActive = false;
     },
     completeVoting(state) {
       state.votingComplete = true;
