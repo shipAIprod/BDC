@@ -65,6 +65,7 @@ export default new Vuex.Store({
     audienceQaLink: window.audienceQaLink,
     templateLinks: window.templateLinks,
     dynamicLink: window.dynamicLink,
+    pollSettingsLink: window.pollSettingsLink,
     previewData: window.previewData
   },
   getters: {
@@ -88,15 +89,6 @@ export default new Vuex.Store({
     },
     viewType(state) {
       return state.viewType;
-    },
-    getPollSettingsByIdLink(state) {
-      const domainNameSuffix = {
-        production: '',
-        staging: 'qa',
-        preprod: 'pre',
-        local: 'l'
-      };
-      return `https://vote${ domainNameSuffix[state.environment] }.excitem.com/api/user/${state.accountName}/poll/active/settings?viewType=${state.viewType}`;
     },
     getPollResultsByIdLink(state) {
       const domainNameSuffix = {
@@ -329,7 +321,7 @@ export default new Vuex.Store({
           data: {
             pollInfo
           }
-        } = await axios.get(getters.getPollSettingsByIdLink);
+        } = await axios.get(state.pollSettingsLink);
         if ((state.previewData || {}).poll_setting) {
           pollInfo.poll_setting.WEBBackgroundURI = state.previewData.poll_setting.WEBBackgroundURI;
           pollInfo.poll_setting.fontId = state.previewData.poll_setting.fontId;
