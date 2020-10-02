@@ -285,14 +285,12 @@ const AudienceController = (function($, noty, storage) {
   }
 
   function getLists() {
-    console.log('helo')
     getPopularFeedbackList();
     getLatestFeedbackList();
     getMyFeedbackList();
   }
 
   function refreshLayout() {
-    console.log('oldFeatures', oldFeatures, features)
     if (oldFeatures.audienceQa !== features.audienceQa ||
       oldFeatures.feedbackUpvotingEnabled !== features.feedbackUpvotingEnabled ||
       oldFeatures.feedbackModerationEnabled !== features.feedbackModerationEnabled) {
