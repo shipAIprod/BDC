@@ -93,6 +93,7 @@ export default new Vuex.Store({
       const domainNameSuffix = {
         production: '',
         staging: 'qa',
+        preprod: 'pre',
         local: 'l'
       };
       return `https://vote${ domainNameSuffix[state.environment] }.excitem.com/api/user/${state.accountName}/poll/active/settings?viewType=${state.viewType}`;
@@ -101,6 +102,7 @@ export default new Vuex.Store({
       const domainNameSuffix = {
         production: '',
         staging: 'qa',
+        preprod: 'pre',
         local: 'l'
       };
       return `https://vote${ domainNameSuffix[state.environment] }.excitem.com/api/poll/${state.pollId}/results`;
