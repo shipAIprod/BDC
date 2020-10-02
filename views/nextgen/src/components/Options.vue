@@ -47,7 +47,6 @@
     <transition appear name="story-button">
       <StoryButton v-if="!isActive && formattedWEBStoryLinkURL" />
     </transition>
-    {{isActive}} {{WEBOnPollClosing}} {{WEBResultsEnabled}} {{(!isActive && (WEBOnPollClosing === 'results' || WEBResultsEnabled === true))}}
   </section>
 </template>
 
