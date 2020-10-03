@@ -353,6 +353,7 @@ function getTemplatePreviewView(req, res) {
   Object.assign(req.viewModel, {
     previewData: JSON.stringify(req.templateInfo.pollInfo),
     demoMode: true,
+    pollSettingsLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.templateInfo.pollInfo.poll_setting.accountName}/poll/active/settings?viewType=${req.playState}`,
     accountName: req.templateInfo.pollInfo.poll_setting.accountName,
     templateName: req.templateInfo.pollInfo.WEB.selectedTemplate,
     audienceQaEnabled: false,

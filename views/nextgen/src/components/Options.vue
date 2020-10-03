@@ -31,7 +31,7 @@
           </svg>
         </div>
         <div v-if="hasImages" class="swimg">
-          <img :src="option.image" :alt="option.text">
+          <img :src="option.formattedImage" :alt="option.text">
         </div>
         <div class="text">
           <p>{{option.text}}</p>
@@ -42,10 +42,10 @@
       <VoteButton v-if="loaded && showMultiVote" />
     </transition>
     <transition appear name="next-button">
-      <NextButton v-if="votingComplete && nextLink" />
+      <NextButton v-if="!isActive && nextLink" />
     </transition>
     <transition appear name="story-button">
-      <StoryButton v-if="votingComplete" />
+      <StoryButton v-if="!isActive && formattedWEBStoryLinkURL" />
     </transition>
   </section>
 </template>
@@ -84,7 +84,8 @@ export default {
     ]),
     ...mapGetters([
       'hasImages',
-      'nextLink'
+      'nextLink',
+      'formattedWEBStoryLinkURL'
     ])
   },
   watch: {
@@ -323,14 +324,18 @@ ul {
 
   .correct {
 
-    .swbar-bar {
-      background-color: var(--result-bar-correct-bg);
+    .swbar {
+      background-color: rgba(var(--result-bar-correct-bgRGB), 0.7);
+
+      .swbar-bar {
+        background-color: var(--result-bar-correct-bg);
+      }
     }
 
     &.selected {
       
       .swbar {
-        background-color: rgba(var(--result-bar-correct-bgRGB), 0.7);
+        // background-color: rgba(var(--result-bar-correct-bgRGB), 0.7);
 
         .swbar-bar {
           background-color: var(--result-bar-correct-bg);
