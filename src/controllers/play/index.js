@@ -270,6 +270,7 @@ const loadAudienceTemplate = (req, res) => {
     qaApi: `${process.env.AWS_API_GW_CTRL_API_URL}/api/public/qa/`,
     userFeatureApi: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/features/`,
     qaCountApi: `${process.env.AWS_API_GW_CTRL_API_URL}/api/users/${req.accountName}/qa/count`,
+    webSocketURL: `${process.env.WSS_URL}`,
     voterQaCountApi: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/voter/`,
   });
 

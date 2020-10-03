@@ -57,7 +57,6 @@ function notifyClients() {
     broadcastPoll(pollId);
     delete pollFeedback[pollId];
   }
-  console.log('notifyClients userFeedback', userFeedback);
   for (const accountName of Object.keys(userFeedback)) {
     broadcastUser(accountName);
     delete userFeedback[accountName];
