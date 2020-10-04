@@ -52,7 +52,7 @@ var View = (function() {
       id: 'stay-tuned-iframe',
       frameborder: 0,
       scrolling: 'no',
-      class: 'stay-tuned__iframe'
+      class: 'stay-tuned__iframe noActivePoll'
     });
 
     $('body').append(stayTunedFrame);
@@ -80,11 +80,11 @@ var View = (function() {
       initNoActivePoll();
     }
 
-    $('.noActivePoll').animate({ 'bottom': '0%' }, 500, 'easeOutBounce');
+    $('.noActivePoll').show();
   }
 
   function hideNoActiveScreen() {
-    $('.noActivePoll').animate({ 'bottom': '120%' }, 500, 'easeInBack');
+    $('.noActivePoll').hide();
   }
 
   function showResults() {
