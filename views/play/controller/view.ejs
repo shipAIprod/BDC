@@ -80,11 +80,11 @@ var View = (function() {
       initNoActivePoll();
     }
 
-    $('.noActivePoll').animate({ 'bottom': '0%' }, 500, 'easeOutBounce');
+    $('.noActivePoll').show();
   }
 
   function hideNoActiveScreen() {
-    $('.noActivePoll').animate({ 'bottom': '120%' }, 500, 'easeInBack');
+    $('.noActivePoll').hide();
   }
 
   function showResults() {
