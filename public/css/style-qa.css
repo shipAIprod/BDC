@@ -1280,6 +1280,7 @@ body {
     padding: 6px 10px;
     font-size: 13px;
     min-width: 50px;
+    maring-right: 10px;
   }
 }
 
@@ -1393,6 +1394,10 @@ body {
 }
 
 body.no-header {
+  padding-top: 0;
+}
+
+body.no-header .grid {
   padding-top: 0;
 }
 

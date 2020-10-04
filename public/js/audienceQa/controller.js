@@ -276,12 +276,12 @@ const AudienceController = (function($, noty, storage) {
       authorName: authorName,
       authorEmail: uiActions.getAuthorEmail() || ''
     }).then(function() {
-      UiNotification.new('Thank you! Your question is submitted successfully', {
+      noty.new('Thank you! Your question is submitted successfully', {
         type: 'success',
         timeout: true
       });
     }).catch(function() {
-      UiNotification.new('Failed to submit question:', {
+      noty.new('Failed to submit question:', {
         type: 'warning',
         timeout: true
       });
