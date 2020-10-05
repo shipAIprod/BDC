@@ -53,7 +53,7 @@ const AudienceController = (function($, noty, storage) {
     try {
       if (!count) {
         const replies = JSON.parse(storage.get('replies')) || {};
-        for (const reply in replies) {
+        for (let reply in replies) {
           !replies[reply] && ++unreadReplies;
         }
       }
