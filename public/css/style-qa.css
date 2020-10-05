@@ -1529,6 +1529,36 @@ body.no-header .grid {
     position: relative;
     padding-bottom: 60px;
   }
+    .nav-tabs {
+        flex: 0 0 auto;
+    }
+    .tab-content {
+        flex: 1 1 auto;
+        overflow: hidden;
+        margin: 0 -15px;
+    }
+    .tab-content.safari-scroll {
+        overflow-y: scroll;
+    }
+    .tab-pane {
+        height: 100%;
+        overflow-y: auto;
+        padding-bottom: 50px;
+    }
+    .answers {
+        margin: 0;
+        padding-bottom: 15px;
+    }
+    .form-ask {
+        background-color: #F4F5F7;
+        position: absolute;
+        top: auto;
+        bottom: 0;
+        left: -15px;
+        right: -15px;
+        margin: 0;
+        box-shadow: 0 -2px 16px rgba(50,50,50,.15);
+    }
 
   .no-header .grid-inner {
     padding-bottom: 50px;
