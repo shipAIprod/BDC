@@ -563,7 +563,7 @@ body {
     color: #fff;
     text-align: center;
     height: 60px;
-    z-index: 5;
+    z-index: 1000;
 }
 
 .grid-head .topnav {
@@ -1337,6 +1337,9 @@ body {
 
 .audience-qa-disabled {
     position: static;
+}
+.audience-qa-disabled .grid-body {
+    display: none;
 }
 .stayTuned {
     color: #fff;

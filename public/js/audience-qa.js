@@ -254,13 +254,11 @@ $(document).ready(function(e) {
   }
 
   function showStayTuned() {
-    $('section').hide();
     $('body').addClass('audience-qa-disabled');
     $('.no-active-audience-qa').animate({ 'bottom': '0%' }, 500, 'easeOutBounce');
   }
 
   function hideStayTuned() {
-    $('section').show();
     $('body').removeClass('audience-qa-disabled');
     $('.no-active-audience-qa').animate({ 'bottom': '120%' }, 500, 'easeInBack');
   }
