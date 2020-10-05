@@ -1390,6 +1390,9 @@ body.no-header .grid {
         overflow: hidden;
         margin: 0 -15px;
     }
+    .tab-content.safari-scroll {
+        overflow-y: scroll;
+    }
     .tab-pane {
         height: 100%;
         overflow-y: auto;
