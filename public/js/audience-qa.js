@@ -350,7 +350,7 @@ $(document).ready(function(e) {
   }
 
   function initUI() {
-    const isSafari = ((typeof bowser !== 'undefined' && bowser.parse(window.navigator.userAgent)) || { browser: { name: '' } }).browser.name === 'Safari';
+    const isSafari = ((typeof bowser !== 'undefined' && bowser.parse(window.navigator.userAgent)) || { platform: { vendor: '' } }).platform.vendor === 'Apple';
     isSafari && $('.tab-content').addClass('safari-scroll');
 
     showHideHeader();
