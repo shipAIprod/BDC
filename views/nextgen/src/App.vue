@@ -101,6 +101,7 @@ export default {
       });
     },
     templateName(name) {
+      console.log(name);
       if(name !== 'nextGen') {
         window.location.reload();
       }
