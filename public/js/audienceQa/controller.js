@@ -328,9 +328,11 @@ const AudienceController = (function($, noty, storage) {
   }
 
   function onFeedbackSubmit(item) {
-    !$recentAnswers.find('.answer').length && uiActions.removeAnswerBlank($recentAnswers);
-    prependToList([item], $recentAnswers, 'recent');
-    setQuestionCount($('#rec'), 'all', true);
+    if (!features.feedbackModerationEnabled)  {
+      !$recentAnswers.find('.answer').length && uiActions.removeAnswerBlank($recentAnswers);
+      prependToList([item], $recentAnswers, 'recent');
+      setQuestionCount($('#rec'), 'all', true);
+    }
     if (item.author === UserToken.getTokenByAccountName(accountName)) {
       !$myAnswers.find('.answer').length && uiActions.removeAnswerBlank($myAnswers);
       prependToList([item], $myAnswers, 'my');
