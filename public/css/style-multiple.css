@@ -2932,3 +2932,6 @@ img.logo[src*=http] {
 body.style-obexp {
   background-color: #005A42;
 }
+.style-obexp .preloader {
+  background-color: #005A42;
+}
