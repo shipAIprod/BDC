@@ -363,9 +363,11 @@ const AudienceController = (function($, noty, storage) {
       removeFeedback(item.feedbackId);
     } else if (item.newState === 'starred' &&
       (item.oldState  === 'archived' || (item.oldState  === 'unread' && features.feedbackModerationEnabled))) {
+      !$recentAnswers.find('.answer').length && uiActions.removeAnswerBlank($recentAnswers);
       addPopularFeedbackRow('recent', item);
       setQuestionCount($('#rec'), null, 1);
       if ((item.feedback || {}).voteCount) {
+        !$popularAnswers.find('.answer').length && uiActions.removeAnswerBlank($popularAnswers);
         addPopularFeedbackRow('popular', item);
         setQuestionCount($('#pop'), null, 1);
       }
