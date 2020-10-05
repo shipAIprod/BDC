@@ -22,5 +22,5 @@ export const sendRequestMessage = (userEmail, country) => new Promise((resolve) 
     subject: 'SMS Country Support',
     body: `${userEmail} requested SMS support for ${country}.`,
     email: process.env.marketingMail
-  }, resolve);
+  }, (err, response) => resolve(response));
 });
