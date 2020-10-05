@@ -1589,4 +1589,9 @@ body.no-header {
 }
 
 /*# sourceMappingURL=style-qa.css.map */
-
+@media only screen and (max-width: 767px) {
+  #noty_layout__topRight {
+    top: auto;
+    bottom: 80px;
+  }
+}
