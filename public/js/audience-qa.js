@@ -350,7 +350,7 @@ $(document).ready(function(e) {
   }
 
   function initUI() {
-    const isSafari = ((typeof Bowser !== 'undefined' && Bowser.getParser(window.navigator.userAgent)) || {}).name === 'Safari';
+    const isSafari = ((typeof bowser !== 'undefined' && bowser.parse(window.navigator.userAgent)) || { browser: { name: '' } }).browser.name === 'Safari';
     isSafari && $('.tab-content').addClass('safari-scroll');
 
     showHideHeader();
