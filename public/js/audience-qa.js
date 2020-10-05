@@ -307,6 +307,7 @@ $(document).ready(function(e) {
     var header = getParameterByName('h');
     if (isNaN(Number(header)) || Number(header) === 0) {
       $('.grid-head').hide();
+      $('body').addClass('no-header');
     }
   }
 

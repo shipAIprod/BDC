@@ -73,6 +73,6 @@ body.style-obexp .form-group-submit-inner {
     color: #F06919;
 }
 
-.style-obexp .multiple.embed .main-content {
-    min-height: 0;
+.no-header .grid {
+    padding-top: 0;
 }
