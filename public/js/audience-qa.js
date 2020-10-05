@@ -350,9 +350,9 @@ $(document).ready(function(e) {
   }
 
   function initUI() {
-    const isSafari = /constructor/i.test(window.HTMLElement) || (function (p) { return p.toString() === "[object SafariRemoteNotification]"; })(!window['safari'] || (typeof safari !== 'undefined' && safari.pushNotification));
+    const isSafari = ((typeof Bowser !== 'undefined' && Bowser.getParser(window.navigator.userAgent)) || {}).name === 'Safari';
     isSafari && $('.tab-content').addClass('safari-scroll');
-    
+
     showHideHeader();
     setLinkColors();
     getAuthorEmail();
