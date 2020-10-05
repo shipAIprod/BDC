@@ -87,3 +87,7 @@ body.style-obexp .form-group-submit-inner {
 .style-obexp .stayTuned {
     text-shadow: none;
 }
+
+.style-obexp.body {
+    background-color: #005A42;
+}
