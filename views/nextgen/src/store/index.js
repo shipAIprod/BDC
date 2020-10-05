@@ -325,6 +325,7 @@ export default new Vuex.Store({
           }
         } = await axios.get(state.pollSettingsLink);
         if ((state.previewData || {}).poll_setting) {
+          pollInfo.poll_setting.WEBTemplateName = state.previewData.poll_setting.WEBTemplateName;
           pollInfo.poll_setting.WEBBackgroundURI = state.previewData.poll_setting.WEBBackgroundURI;
           pollInfo.poll_setting.fontId = state.previewData.poll_setting.fontId;
         }
