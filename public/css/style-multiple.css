@@ -2929,3 +2929,6 @@ img.logo[src*=http] {
 .style-obexp.has-header .poll .main-content {
   padding-top: 60px;
 }
+body.style-obexp {
+  background-color: #005A42;
+}
