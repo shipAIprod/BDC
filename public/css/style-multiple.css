@@ -2918,3 +2918,6 @@ img.logo[src*=http] {
 .multiple.embed.show-results .main-content {
   transform: translateX(-100%);
 }
+.style-obexp.multiple.embed .main-content {
+  min-height: 0;
+}
