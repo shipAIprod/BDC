@@ -76,3 +76,14 @@ body.style-obexp .form-group-submit-inner {
 .style-obexp.no-header .grid {
     padding-top: 0;
 }
+
+.style-obexp .noActivePoll.default,
+.style-obexp .no-active-audience-qa.default {
+  background-image: none;
+  background-color: #007E59;
+  box-shadow: 0px 68px 15px -15px inset #000;
+}
+
+.style-obexp .stayTuned {
+    text-shadow: none;
+}
