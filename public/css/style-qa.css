@@ -1351,11 +1351,11 @@ body {
 }
 
 .grid {
-    padding-top: 0;
+    padding-top: 60px;
 }
 
-.has-header .grid {
-    padding-top: 60px;
+body.no-header .grid {
+    padding-top: 0;
 }
 
 @media only screen and (max-width: 567px) {
