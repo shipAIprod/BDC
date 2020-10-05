@@ -2918,6 +2918,6 @@ img.logo[src*=http] {
 .multiple.embed.show-results .main-content {
   transform: translateX(-100%);
 }
-.style-obexp .main-content {
-  min-height: 0;
+.style-obexp.has-header section.poll {
+  padding-bottom: 60px;
 }
