@@ -27,7 +27,10 @@ var SingleFeedbackView = (function () {
           $(containerClass).trigger('add.owl.carousel', [$question, 0]);
         }
       } else if(question.action === 'remove') {
-        $(containerClass).trigger('remove.owl.carousel', $('[data-id="' + id + '"]').closest('.owl-item').index());
+        var indexToRemove = $('[data-id="' + id + '"]').closest('.owl-item').index();
+        $(containerClass)
+          .data('owlCarousel')
+          .removeItem(indexToRemove);
       }
     }
     init && initialize();
