@@ -359,7 +359,8 @@ const AudienceController = (function($, noty, storage) {
         setQuestionCount($(this), null, -1);
       });
       removeFeedback(item.feedbackId);
-    } else if (item.newState === 'starred' && item.oldState  === 'archived') {
+    } else if (item.newState === 'starred' &&
+      (item.oldState  === 'archived' || (item.oldState  === 'unread' && features.feedbackModerationEnabled))) {
       addPopularFeedbackRow('recent', item);
       setQuestionCount($('#rec'), null, 1);
       if ((item.feedback || {}).voteCount) {
