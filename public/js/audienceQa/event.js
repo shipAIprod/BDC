@@ -41,8 +41,8 @@ const AudienceEvents = (function(controller, url) {
             case 'vote':
               controller.onFeedbackVote(item);
               break;
-            case 'archiveAll':
-              controller.onFeedbackArchiveAll(item);
+            case 'reset':
+              controller.onFeedbackReset(item);
               break;
           }
         });

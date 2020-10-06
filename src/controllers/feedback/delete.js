@@ -24,17 +24,17 @@ const formBatches = (data) => {
 
 const batchWrite = async (req) => await connection.batchWrite(req).promise().catch();
 
-const batchProcess = async (batches, accountName) => {
+const batchProcess = async (batches, state, accountName) => {
   const batch = batches.pop();
   if(!batch) {
-    accountName && clients.broadcast('/user', accountName, 'feedback', {
+    state === 'all' && accountName && clients.broadcast('/user', accountName, 'feedback', {
       delta: true,
-      set: [{ action: 'archiveAll' }]
+      set: [{ action: 'reset' }]
     });
     return;
   }
   await batchWrite(batch);
-  setTimeout(() => batchProcess(batches, accountName), 100);
+  setTimeout(() => batchProcess(batches, state, accountName), 100);
 };
 
 const deleteFeedback = ({ pollId, userId, state, accountName = null }, cb) => {
@@ -59,7 +59,7 @@ const deleteFeedback = ({ pollId, userId, state, accountName = null }, cb) => {
         state: 'noFeedback'
       });
     }
-    batchProcess(formBatches(data), accountName);
+    batchProcess(formBatches(data), state, accountName);
     cb(null, {
       state: 'processing'
     });
@@ -70,9 +70,8 @@ const forPoll = ({ pollId, state }, cb) => {
   deleteFeedback({ pollId, state }, cb);
 };
 
-const forUser = ({ userId, state, accountName }, cb) => {
+const forUser = ({ userId, state, accountName }, cb) =>
   userId && deleteFeedback({ pollId: -1, state, userId, accountName }, cb);
-};
 
 export default {
   forPoll,

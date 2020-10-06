@@ -390,7 +390,7 @@ const AudienceController = (function($, noty, storage) {
     $button.find('.mb-0').text((item.feedback || {}).voteCount || 0);
   }
 
-  function onFeedbackArchiveAll(item) {
+  function onFeedbackReset(item) {
     getLists();
   }
 
@@ -505,6 +505,6 @@ const AudienceController = (function($, noty, storage) {
     onFeedbackReply: onFeedbackReply,
     onFeedbackMove: onFeedbackMove,
     onFeedbackVote: onFeedbackVote,
-    onFeedbackArchiveAll: onFeedbackArchiveAll
+    onFeedbackReset: onFeedbackReset
   }
 })(jQuery, UiNotification, BrowserStorage);
