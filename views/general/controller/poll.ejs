@@ -447,11 +447,11 @@ var Poll = (function() {
 
   // For viewType 'dynamic', we check active state, otherwise, assume active is true
   function isVoteable() {
-    return hasSettings() && pollInfo.poll_setting.WEBVotingEnabled && pollInfo.poll_questions.length > 0 && ( viewType === 'dynamic' ? pollInfo.isActive : true);
+    return hasSettings() && pollInfo.poll_setting.WEBVotingEnabled && pollInfo.poll_questions.length > 0 && ( isDynamicLink() ? pollInfo.isActive : true);
   }
 
   function isDynamicLink() {
-    return ['dynamic', 'nextPoll', 'CTA', 'leaderboard'].indexOf(viewType) !== -1;
+    return viewType === 'dynamic';
   }
 
   function removedStoryLink() {
