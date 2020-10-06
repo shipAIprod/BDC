@@ -55,6 +55,7 @@ export default new Vuex.Store({
     staticContentLink: window.staticContentLink,
     assetsLink: window.assetsLink,
     accountName: window.accountName,
+    activeLinkParams: window.activeLinkParams,
     wsOrigin: window.wsOrigin,
     wsPath: window.wsPath,
     environment: window.environment,
@@ -90,6 +91,9 @@ export default new Vuex.Store({
     viewType(state) {
       return state.viewType;
     },
+    headerEnabled(state) {
+      return state.activeLinkParams.includes('h=1');
+    },
     getPollResultsByIdLink(state) {
       const domainNameSuffix = {
         production: '',
@@ -109,26 +113,24 @@ export default new Vuex.Store({
       return state.viewType === 'dynamic';
     },
     nextLink(state) {
-      const getPlayLink = () => {
-        const append = state.accountName ? state.accountName + '/' : '';
-        return state.templateLinks.playBase + append;
-      }
+      const getPlayLink = () =>
+        `${state.templateLinks.playBase}${state.accountName ? state.accountName + '/' : ''}`;
 
       var nextLink = '';
       var targetPollId = 0;
       const playLink = getPlayLink();
       if (state.selectedOption && state.selectedOption.nextLink && state.selectedOption.nextLinkType) {
-        nextLink = `${`${playLink}${state.selectedOption.nextLink}` ? playLink : ''}${state.selectedOption.nextLink}`;
+        nextLink = `${state.selectedOption.nextLinkType === 'poll' ? playLink : ''}${state.selectedOption.nextLink}${state.selectedOption.nextLinkType === 'poll' ? `?${state.activeLinkParams}` : ''}`;
       } else {
         var nextType = state.WEBNextType || '';
         if (nextType === 'poll') {
           targetPollId = state.WEBNextPollId;
-          nextLink = (targetPollId) ? `${playLink}/${targetPollId}` : '';
+          nextLink = (targetPollId) ? `${playLink}/${targetPollId}?${state.activeLinkParams}` : '';
         } else if (nextType === 'leaderboard') {
-          nextLink = `${playLink}/leaderboard`;
+          nextLink = `${playLink}/leaderboard?${state.activeLinkParams}`;
         } else if (nextType === 'callToAction') {
           targetPollId = state.pollId;
-          nextLink = (targetPollId) ? `${playLink}/${targetPollId}/message` : '';
+          nextLink = (targetPollId) ? `${playLink}/${targetPollId}/message?${state.activeLinkParams}` : '';
         }
       }
       return nextLink;
