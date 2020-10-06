@@ -381,9 +381,11 @@ const AudienceController = (function($, noty, storage) {
       addPopularFeedbackRow('popular', item);
     }
     const $button = $('.feedback-' + item.feedbackId).find('.btn-upvote');
-    item.voteRemoved ?
-      $button.removeClass('active').data('voted', 0) :
-      $button.addClass('active').data('voted', 1);
+    if (item.voterId === UserToken.getTokenByAccountName(accountName)) {
+      item.voteRemoved ?
+        $button.removeClass('active').data('voted', 0) :
+        $button.addClass('active').data('voted', 1);
+    }
     setQuestionCount($('#pop'), null, item.voteRemoved ? -1 : 1);
     $button.find('.mb-0').text((item.feedback || {}).voteCount || 0);
   }
