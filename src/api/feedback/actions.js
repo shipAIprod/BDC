@@ -65,7 +65,8 @@ export const deleteForPoll = (req, res) => {
 export const deleteForUser = (req, res) => {
   const {
     user: {
-      id: userId
+      id: userId,
+      accountName
     },
     params: {
       state
@@ -73,7 +74,8 @@ export const deleteForUser = (req, res) => {
   } = req;
   deleteFeedback.forUser({
     state,
-    userId
+    userId,
+    accountName
   }, (err, info) => err ? res.status(500).end() : res.json(info).end());
 };
 

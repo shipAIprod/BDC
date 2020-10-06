@@ -390,6 +390,10 @@ const AudienceController = (function($, noty, storage) {
     $button.find('.mb-0').text((item.feedback || {}).voteCount || 0);
   }
 
+  function onFeedbackArchiveAll(item) {
+    getLists();
+  }
+
   function setupInfiniteScroll() {
     const scrollHandler = function() {
       const element = this;
@@ -500,6 +504,7 @@ const AudienceController = (function($, noty, storage) {
     onFeedbackSubmit: onFeedbackSubmit,
     onFeedbackReply: onFeedbackReply,
     onFeedbackMove: onFeedbackMove,
-    onFeedbackVote: onFeedbackVote
+    onFeedbackVote: onFeedbackVote,
+    onFeedbackArchiveAll: onFeedbackArchiveAll
   }
 })(jQuery, UiNotification, BrowserStorage);
