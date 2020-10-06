@@ -40,10 +40,14 @@ var View = (function() {
     }
     //-- Fast click for mobile devices
     FastClick.attach(document.body);
-    $('body').addClass('loaded');
-    if(!Poll.hasActiveLink()) return;
+    if(!Poll.hasActiveLink()) {
+      $('body').addClass('loaded');
+      return;
+    }
+
     addHeader();
     addCustomerGroup();
+    $('body').addClass('loaded');
   }
 
   function initNoActivePoll() {
