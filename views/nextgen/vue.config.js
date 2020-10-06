@@ -1,6 +1,6 @@
 module.exports = {
   outputDir: '../../public/nextgen', 
-  publicPath: '/s/static/nextgen',
+  publicPath: '/static/nextgen',
   indexPath: '../../views/nextGen.ejs',
   configureWebpack: {
     module: {

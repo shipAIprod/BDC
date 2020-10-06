@@ -4,6 +4,9 @@
     hide: (votingComplete && WEBOnPollClosing === 'hide')
   }">
     <Admin v-if="showAdmin" />
+    <transition name="navheader">
+      <NavHeader v-if="headerEnabled" />
+    </transition>
     <transition name="preloader">
       <Preloader v-if="!loaded || (votingComplete && WEBOnPollClosing === 'tuned')" />
     </transition>
@@ -29,6 +32,7 @@
 import { mapState, mapGetters, mapActions } from 'vuex';
 
 import Admin from './components/Admin';
+import NavHeader from './components/NavHeader';
 import Preloader from './components/Preloader';
 import Background from './components/Background';
 import Timer from './components/Timer';
@@ -42,6 +46,7 @@ export default {
   name: 'App',
   components: {
     Admin,
+    NavHeader,
     Preloader,
     Background,
     Timer,
@@ -53,6 +58,7 @@ export default {
   },
   computed: {
     ...mapState([
+      'activeLinkParams',
       'showAdmin',
       'showTimer',
       'headerImage',
@@ -74,7 +80,10 @@ export default {
       'viewType',
       'websocketConnected',
       'isDynamicLink'
-    ])
+    ]),
+    headerEnabled() {
+      return this.activeLinkParams.includes('h=1');
+    }
   },
   watch: {
     websocketConnected(connected) {
@@ -243,6 +252,15 @@ body {
   transition-delay: 250ms;
 }
 .preloader-enter, .preloader-leave-to {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.navheader-enter-active, .navheader-leave-active {
+  transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: 250ms;
+}
+.navheader-enter, .navheader-leave-to {
   opacity: 0;
   transform: scale(0.8);
 }
