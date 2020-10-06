@@ -8,6 +8,10 @@ body {
   background-color: #002C62;
 }
 
+body.loaded {
+  background-color: #002C62;
+}
+
 html,
 body {
   height: 100%;
@@ -2930,7 +2934,7 @@ img.logo[src*=http] {
   padding-top: 60px;
 }
 body.style-obexp {
-  background-color: #005A42;
+  background-color: #005A42 !important;
 }
 .style-obexp .preloader {
   background-color: #005A42;
