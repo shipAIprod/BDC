@@ -79,11 +79,9 @@ export default {
       'templateName',
       'viewType',
       'websocketConnected',
-      'isDynamicLink'
-    ]),
-    headerEnabled() {
-      return this.activeLinkParams.includes('h=1');
-    }
+      'isDynamicLink',
+      'headerEnabled'
+    ])
   },
   watch: {
     websocketConnected(connected) {

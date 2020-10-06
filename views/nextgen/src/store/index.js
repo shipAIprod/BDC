@@ -91,6 +91,9 @@ export default new Vuex.Store({
     viewType(state) {
       return state.viewType;
     },
+    headerEnabled(state) {
+      return state.activeLinkParams.includes('h=1');
+    },
     getPollResultsByIdLink(state) {
       const domainNameSuffix = {
         production: '',
