@@ -1,4 +1,4 @@
-var PollSettings = (function(settingsURL, previewData, storage, req) {
+var PollSettings = (function(settingsURL, previewData, demoMode, storage, req) {
   'use strict';
 
   function get() {
@@ -13,7 +13,7 @@ var PollSettings = (function(settingsURL, previewData, storage, req) {
   }
 
   function init() {
-    if (!settingsURL && previewData) {
+    if ((demoMode || !settingsURL) && previewData) {
       storage.publish('pollSettings', { pollInfo: JSON.parse(previewData) } );
     } else {
       get().then(function(data) {
@@ -28,4 +28,4 @@ var PollSettings = (function(settingsURL, previewData, storage, req) {
     get: get,
     init: init
   }
-})(pollSettingsLink, previewData, BrowserStorage, SecureRequest);
+})(pollSettingsLink, previewData, demoMode, BrowserStorage, SecureRequest);
