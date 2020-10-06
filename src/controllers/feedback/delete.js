@@ -26,7 +26,7 @@ const batchWrite = async (req) => await connection.batchWrite(req).promise().cat
 
 const batchProcess = async (batches, state, accountName) => {
   const batch = batches.pop();
-  if(!batch) {
+  if (!batch) {
     state === 'all' && accountName && clients.broadcast('/user', accountName, 'feedback', {
       delta: true,
       set: [{ action: 'reset' }]

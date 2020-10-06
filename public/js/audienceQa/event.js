@@ -22,7 +22,6 @@ const AudienceEvents = (function(controller, url) {
     socket.addEventListener('message', function (event) {
       const data = JSON.parse(event.data);
       if ((data || {}).action === 'setFeedback') {
-
         const feedback = ((data || {}).payload || {}).set || [];
         feedback.forEach(function(item) {
           switch(item.action) {

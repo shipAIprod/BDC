@@ -83,10 +83,11 @@ export const archiveForUser = async (req, res, next) => {
   try {
     const {
       user: {
-        id: userId
+        id: userId,
+        accountName
       }
     } = req;
-    res.json(await updateFeedback.archiveAll({ userId, pollId: -1 }));
+    res.json(await updateFeedback.archiveAll({ userId, pollId: -1, accountName }));
   } catch (e) {
     next(e);
   }
