@@ -457,7 +457,7 @@ const AudienceController = (function($, noty, storage) {
         addToExpanded(tab, parent.data('feedbackId'), parent.find('.admin-answer-body').text());
       } else {
         loadReply(parent.data('feedbackId'), function(message) {
-          parent.find('.admin-answer-body').text(message);
+          $('.feedback-' + parent.data('feedbackId')).find('.admin-answer-body').text(message);
           addToExpanded(tab, parent.data('feedbackId'));
         });
       }
