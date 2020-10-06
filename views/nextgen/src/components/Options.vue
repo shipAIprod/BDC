@@ -2,7 +2,7 @@
   <section v-bind:class="{
     fontLoaded,
     'voting-disabled': !votingEnabled,
-    'show-results': !isActive && (WEBOnPollClosing === 'results' || WEBResultsEnabled === true),
+    'show-results': votingComplete && (WEBOnPollClosing === 'results' || WEBResultsEnabled === true),
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square'
   }">
@@ -42,10 +42,10 @@
       <VoteButton v-if="loaded && showMultiVote" />
     </transition>
     <transition appear name="next-button">
-      <NextButton v-if="!isActive && nextLink" />
+      <NextButton v-if="votingComplete && nextLink" />
     </transition>
     <transition appear name="story-button">
-      <StoryButton v-if="!isActive && formattedWEBStoryLinkURL" />
+      <StoryButton v-if="votingComplete && formattedWEBStoryLinkURL" />
     </transition>
   </section>
 </template>
@@ -80,7 +80,8 @@ export default {
       'WEBStoryLinkURL',
       'WEBOnPollClosing',
       'WEBResultsEnabled',
-      'isActive'
+      'isActive',
+      'votingComplete'
     ]),
     ...mapGetters([
       'hasImages',

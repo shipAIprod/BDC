@@ -1,11 +1,11 @@
 <template>
   <section class="swpoll-content" :class="{ loaded }" :style="{ 
     fontFamily: fontFamilyCSS,
-    hide: (!isActive && WEBOnPollClosing === 'hide')
+    hide: (votingComplete && WEBOnPollClosing === 'hide')
   }">
     <Admin v-if="showAdmin" />
     <transition name="preloader">
-      <Preloader v-if="!loaded || (!isActive && WEBOnPollClosing === 'tuned')" />
+      <Preloader v-if="!loaded || (votingComplete && WEBOnPollClosing === 'tuned')" />
     </transition>
     <Background />
     <transition name="block-1">
@@ -62,7 +62,8 @@ export default {
       'fontProvider',
       'templateLinks',
       'WEBVotingEnabled',
-      'isActive'
+      'isActive',
+      'votingComplete'
     ]),
     ...mapGetters([
       'fontFamilyCSS',
