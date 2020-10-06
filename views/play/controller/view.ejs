@@ -47,7 +47,9 @@ var View = (function() {
 
     addHeader();
     addCustomerGroup();
-    $('body').addClass('loaded');
+    setTimeout(function() {
+      $('body').addClass('loaded');
+    }, 500);
   }
 
   function initNoActivePoll() {
