@@ -27,7 +27,6 @@ const getPollsByQuestion = async (req, res) => {
 
 const setKeywordEnabled = async (req, res, next) => {
   try {
-    console.log('hello');
     res.status(200).end();
     await webPollLib.setKeywordEnabled();
   } catch (e) {
