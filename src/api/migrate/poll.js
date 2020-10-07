@@ -1,4 +1,5 @@
 import getPoll from '../../controllers/poll/getPoll';
+import * as webPollLib from '../../lib/migrate/webPoll';
 
 const addUserId = (req, res, next) => {
   try {
@@ -24,8 +25,18 @@ const getPollsByQuestion = async (req, res) => {
   }
 };
 
+const setKeywordEnabled = async (req, res, next) => {
+  try {
+    res.status(200).end();
+    await webPollLib.setKeywordEnabled();
+  } catch (e) {
+    next(e);
+  }
+}
+
 export default {
   addUserId,
   outputSuccess,
-  getPollsByQuestion
+  getPollsByQuestion,
+  setKeywordEnabled
 }
