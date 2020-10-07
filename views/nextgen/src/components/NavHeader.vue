@@ -66,7 +66,7 @@ export default {
     color: #fff;
     text-align: center;
     height: 60px;
-    z-index: 5;
+    z-index: 1000;
   }
 
   .grid-head .topnav {

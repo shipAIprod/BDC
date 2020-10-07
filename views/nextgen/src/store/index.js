@@ -70,6 +70,9 @@ export default new Vuex.Store({
     previewData: window.previewData
   },
   getters: {
+    getOptionById: (state) => (id) => {
+      return state.options.find((option) => option.id === id);
+    },
     backgroundURL(state) {
       return `${state.WEBBackgroundURI.includes('http') ? '' : state.templateLinks.staticContent}${state.WEBBackgroundURI}`;
     },
@@ -109,9 +112,12 @@ export default new Vuex.Store({
     isDynamicLink(state) {
       return state.viewType === 'dynamic';
     },
+    isVoteable(state) {
+      return state.WEBVotingEnabled && (state.viewType === 'dynamic' ? state.isActive : true);
+    },
     nextLink(state) {
       const getPlayLink = () =>
-        `${state.templateLinks.playBase}${state.accountName ? state.accountName + '/' : ''}`;
+        `${state.templateLinks.playBase}${state.accountName ? `${state.accountName}/` : ''}`;
 
       var nextLink = '';
       var targetPollId = 0;
@@ -122,12 +128,12 @@ export default new Vuex.Store({
         var nextType = state.WEBNextType || '';
         if (nextType === 'poll') {
           targetPollId = state.WEBNextPollId;
-          nextLink = (targetPollId) ? `${playLink}/${targetPollId}?${state.activeLinkParams}` : '';
+          nextLink = (targetPollId) ? `${playLink}${targetPollId}?${state.activeLinkParams}` : '';
         } else if (nextType === 'leaderboard') {
-          nextLink = `${playLink}/leaderboard?${state.activeLinkParams}`;
+          nextLink = `${playLink}leaderboard?${state.activeLinkParams}`;
         } else if (nextType === 'callToAction') {
           targetPollId = state.pollId;
-          nextLink = (targetPollId) ? `${playLink}/${targetPollId}/message?${state.activeLinkParams}` : '';
+          nextLink = (targetPollId) ? `${playLink}${targetPollId}/message?${state.activeLinkParams}` : '';
         }
       }
       return nextLink;
@@ -137,9 +143,6 @@ export default new Vuex.Store({
     },
     someSelected(state) {
       return state.options.some(({ selected }) => selected);
-    },
-    hasImages(state) {
-      return state.options.some(({ image }) => image && image.length > 0);
     },
     formattedWEBStoryLinkImage(state) {
       return (state.WEBStoryLinkImage && !state.WEBStoryLinkImage.lastIndexOf('http', 0) === 0)
@@ -178,7 +181,9 @@ export default new Vuex.Store({
     },
     toggleVote(state, optionId) {
       state.selectedOption = state.options.find(({ id }) => id === optionId);
-      state.selectedOption.selected = !state.selectedOption.selected;
+      if (state.generalLimit === 1) {
+        state.selectedOption.selected = !state.selectedOption.selected;
+      }
     },
     setCornerStyle(state, cornerStyle) {
       ['round', 'square'].includes(cornerStyle)
@@ -199,14 +204,15 @@ export default new Vuex.Store({
         optionText: text,
         percentage: percent,
         image,
+        optionImage,
         nextLink,
         nextLinkType
       }) => ({
         id,
         text,
         percent,
-        image,
-        formattedImage: `${state.assetsLink}${image}`,
+        image: image || optionImage,
+        formattedImage: (image || optionImage) ? `${state.assetsLink}${image || optionImage}` : null,
         nextLink,
         nextLinkType,
         selected: false,
@@ -256,24 +262,49 @@ export default new Vuex.Store({
       state.loaded = true;
     },
     updateOptionsResult(state, data) {
-      for(let optionId in data) {
-        const index = state.options.findIndex(({ id }) =>
-          id === +optionId
-        );
-        if(index === -1) continue;
-        state.options[index].percent = data[state.options[index].id] || 0;
-      }
+      state.options = state.options.map((option) => {
+        if (typeof data[option.id] === 'number') {
+          option.percent = data[option.id] || 0;
+        }
+        return option;
+      });
       console.log('updateOptionsResult', state.options, state.totalVotes);
     },
     updateOptionsResultFromVotes(state, votes) {
-      for(let optionId in votes) {
-        const index = state.options.findIndex(({ id }) =>
-          id === +optionId
-        );
-        if(index === -1) continue;
-        state.options[index].percent = Math.round((((state.options[index].percent * state.totalVotes / 100) + votes[state.options[index].id]) / (state.totalVotes + votes[state.options[index].id])) * 10000) / 100;
-        state.totalVotes += votes[state.options[index].id];
-      }
+      const votedOptionIds = [];
+      let numVotes = 0;
+      state.options = state.options.map((option) => {
+        if (typeof votes[option.id] === 'number') {
+          votedOptionIds.push(option.id);
+          option.percent = Math.round((((option.percent * state.totalVotes / 100) + votes[option.id]) / (state.totalVotes + votes[option.id])) * 10000) / 100;
+          state.totalVotes += votes[option.id];
+          ++numVotes;
+        }
+        return option;
+      });
+      state.options = state.options.map((option) => {
+        if (!votedOptionIds.includes(option.id)) {
+          option.percent = Math.round((option.percent * (state.totalVotes - numVotes) / 100) / (state.totalVotes) * 10000) / 100;
+        }
+        return option;
+      });
+
+      let runningTotal = 0;
+      let previousValue = 0;
+
+      state.options = state.options.map((option) => {
+        runningTotal += option.percent;
+        option.percent = Math.round(runningTotal);
+        return option;
+      });
+
+      state.options = state.options.map((option) => {
+        runningTotal = option.percent;
+        option.percent -= previousValue;
+        previousValue = runningTotal;
+        return option;
+      });
+
       console.log('updateOptionsResultFromVotes', state.options, state.totalVotes);
     },
     updateTotalVotes(state, total) {
@@ -285,7 +316,7 @@ export default new Vuex.Store({
     }
   },
   actions: {
-    savePollSettings({ commit }, data) {
+    savePollSettings({ getters, commit }, data) {
       try {
         const {
           id: pollId,
@@ -299,6 +330,11 @@ export default new Vuex.Store({
         commit('setPollId', pollId);
         commit('setActive', isActive);
         commit('setQuestion', question);
+        options.map((option) => {
+          const original = getters.getOptionById(option.id);
+          if (!original) return;
+          option.percentage = option.percentage || original.percent;
+        });
         commit('setOptions', {
           options,
           WEBCorrectOptionId: settings.WEBCorrectOptionId,
@@ -356,8 +392,8 @@ export default new Vuex.Store({
     },
     async vote({ commit, state }, { optionId, recaptchaToken }) {
       commit('toggleVote', optionId);
-      if(!state.showMultiVote) {
-        commit('disableVoting');
+      if (!state.showMultiVote) {
+        state.generalLimit === 1 && commit('disableVoting');
         commit('completeVoting');
 
         await axios.post(state.templateLinks.submitVote, {
@@ -370,8 +406,8 @@ export default new Vuex.Store({
         });
       }
     },
-    completeVoting({ commit }) {
-      commit('disableVoting');
+    completeVoting({ commit, state }) {
+      state.generalLimit === 1 && commit('disableVoting');
       commit('completeVoting');
     },
     setCornerStyle({ commit }, cornerStyle) {
@@ -396,7 +432,7 @@ export default new Vuex.Store({
             set
           }
         } = data;
-        if(delta) {
+        if (delta) {
           commit('updateOptionsResultFromVotes', set);
         } else {
           const results = {};

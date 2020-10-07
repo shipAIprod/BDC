@@ -294,7 +294,7 @@ const loadAudienceTemplate = (req, res) => {
 
 const getTemplateName = async ({ accountName, playState, viewModel: model, pollId }) => {
   try {
-    if (['dynamic', 'nextPoll'].indexOf(playState) !== -1) {
+    if (playState === 'dynamic') {
       const { lastActiveTemplate } = await userInfoDDBLib.getByAccountName(accountName);
       return lastActiveTemplate || model.templateName;
     } else {

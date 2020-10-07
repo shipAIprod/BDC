@@ -1,8 +1,8 @@
 <template>
   <section v-bind:class="{
     fontLoaded,
-    'voting-disabled': !votingEnabled,
-    'show-results': votingComplete && (WEBOnPollClosing === 'results' || WEBResultsEnabled === true),
+    'voting-disabled': !votingEnabled || !isVoteable,
+    'show-results': (isVoteable && votingComplete && WEBResultsEnabled === true) || (!isVoteable && WEBOnPollClosing === 'results'),
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square'
   }">
@@ -15,7 +15,7 @@
         v-bind:class="{ 'selected': option.selected, 'correct': option.correct }"
       >
         <div class="swbar">
-          <div class="swbar-bar" :style="{ width: option.displayPercent + '%' }"></div>
+          <div class="swbar-bar" :style="{ width: option.percent + '%' }"></div>
         </div>
         <p class="swperc">
           <span class="swvalue">{{option.percent}}</span>%
@@ -30,7 +30,7 @@
             </g>
           </svg>
         </div>
-        <div v-if="hasImages" class="swimg">
+        <div v-if="option.formattedImage" class="swimg">
           <img :src="option.formattedImage" :alt="option.text">
         </div>
         <div class="text">
@@ -42,10 +42,10 @@
       <VoteButton v-if="loaded && showMultiVote" />
     </transition>
     <transition appear name="next-button">
-      <NextButton v-if="votingComplete && nextLink" />
+      <NextButton v-if="votingComplete && WEBNextType === 'poll'" />
     </transition>
     <transition appear name="story-button">
-      <StoryButton v-if="votingComplete && formattedWEBStoryLinkURL" />
+      <StoryButton v-if="votingComplete && WEBNextType === 'storyLink'" />
     </transition>
   </section>
 </template>
@@ -64,7 +64,10 @@ export default {
     NextButton,
     StoryButton
   },
-  props: {
+  data() {
+    return {
+      vote: () => {}
+    };
   },
   computed: {
     ...mapState([
@@ -77,33 +80,46 @@ export default {
       'loaded',
       'fontLoaded',
       'showTimer',
-      'WEBStoryLinkURL',
+      'WEBNextType',
       'WEBOnPollClosing',
       'WEBResultsEnabled',
-      'isActive',
-      'votingComplete'
+      'isActive'
     ]),
     ...mapGetters([
-      'hasImages',
-      'nextLink',
-      'formattedWEBStoryLinkURL'
+      'isVoteable',
     ])
   },
-  watch: {
-    isActive(newValue) {
-      if(!newValue) {
-        for(let i = 0; i < this.options.length; i++) {
-          this.options[i].displayPercent = this.options[i].percent;
-        }
-      }
-    }
-  },
   methods: {
-    async vote(option, event) {
+    throttle(func, limit) {
+      var inThrottle;
+      var lastFunc;
+      var lastRan;
+      return function() {
+        const context = this;
+        const args = arguments;
+        if (!inThrottle) {
+          func.apply(context, args);
+          lastRan = Date.now();
+          inThrottle = true;
+        } else {
+          clearTimeout(lastFunc);
+          lastFunc = setTimeout(function() {
+            if ((Date.now() - lastRan) >= limit) {
+              func.apply(context, args);
+              lastRan = Date.now();
+            }
+          }, limit - (Date.now() - lastRan));
+        }
+      };
+    },
+    async _vote(option, event) {
       event.preventDefault();
       const recaptchaToken = await this.$recaptcha('vote');
       await this.$store.dispatch('vote', { optionId: option.id, recaptchaToken });
     }
+  },
+  created() {
+    this.vote = this.throttle(this._vote, 1000);
   }
 }
 </script>
@@ -226,6 +242,8 @@ ul {
       width: 0;
       transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
       height: 100%;
+      opacity: 0;
+      visibility: hidden;
     }
   }
 
@@ -312,6 +330,13 @@ ul {
     visibility: visible;
   }
 
+  .swbar {
+    .swbar-bar {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+
   .selected {
 
     .swbar {
@@ -319,6 +344,8 @@ ul {
 
       .swbar-bar {
         background-color: var(--answer-bg-active);
+        opacity: 1;
+        visibility: visible;
       }
     }
   }
