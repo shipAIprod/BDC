@@ -23,6 +23,8 @@ var StayTunedView = (function($, viewType, PollS) {
       } else {
         showStayTunedScreen();
       }
+    } else {
+      showBody();
     }
   }
 
