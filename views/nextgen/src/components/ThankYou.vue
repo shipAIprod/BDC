@@ -17,6 +17,7 @@
 </template>
 
 <script>
+import { mapState } from 'vuex';
 export default {
   name: 'ThankYou',
   data() {
@@ -25,6 +26,7 @@ export default {
     };
   },
   computed: {
+    ...mapState(['fontLoaded'])
   },
   mounted() {
     setTimeout(() => {
