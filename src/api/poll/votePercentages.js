@@ -48,8 +48,6 @@ const collectAnswers = function(data) {
 
 const getPercentList = function(answers) {
   let actualPercentages = {},
-    runningTotals = {},
-    roundedPercentages = {},
     runningTotal = 0,
     previousValue = 0,
     sum = sumVoteCount(answers);

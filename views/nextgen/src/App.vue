@@ -1,14 +1,13 @@
 <template>
-  <section class="swpoll-content" :class="{ loaded }" :style="{ 
-    fontFamily: fontFamilyCSS,
-    hide: (votingComplete && WEBOnPollClosing === 'hide')
+  <section :class="['swpoll-content', { loaded, hide: !isVoteable && WEBOnPollClosing === 'hide' }]" :style="{ 
+    fontFamily: fontFamilyCSS
   }">
     <Admin v-if="showAdmin" />
     <transition name="navheader">
       <NavHeader v-if="headerEnabled" />
     </transition>
     <transition name="preloader">
-      <Preloader v-if="!loaded || (votingComplete && WEBOnPollClosing === 'tuned')" />
+      <Preloader v-if="!loaded" />
     </transition>
     <Background />
     <transition name="block-1">
@@ -24,7 +23,7 @@
     <transition name="block-5">
       <PoweredBy v-if="loaded" />
     </transition>
-    <StayTuned v-if="!(loaded && WEBVotingEnabled && (isDynamicLink ? isActive : true))" />
+    <StayTuned v-if="(isVoteable && !loaded) || (!isVoteable && WEBOnPollClosing === 'tuned')" />
   </section>
 </template>
 
@@ -68,6 +67,7 @@ export default {
       'fontProvider',
       'templateLinks',
       'WEBVotingEnabled',
+      'WEBOnPollClosing',
       'isActive',
       'votingComplete'
     ]),
@@ -78,6 +78,7 @@ export default {
       'oldPollId',
       'templateName',
       'viewType',
+      'isVoteable',
       'websocketConnected',
       'isDynamicLink',
       'headerEnabled'
