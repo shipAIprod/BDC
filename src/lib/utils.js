@@ -9,3 +9,10 @@ export function ExtendableBuiltin(cls) {
 }
 
 export function noop() {}
+
+export const getRequest = (URL) =>
+  request({
+    method: 'GET',
+    uri: URL,
+    json: true
+  });
