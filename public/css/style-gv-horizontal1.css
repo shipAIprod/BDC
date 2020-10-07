@@ -962,8 +962,8 @@ a:focus, button:focus {
   padding-left: 0;
 }
 .list-resultbars-noimg .result-item p {
-  font-size: 1em;
-  line-height: 1.1em;
+  font-size: 1.1rem;
+  line-height: 1em;
 }
 .result-item p {
   margin: 5px auto;
@@ -1333,6 +1333,14 @@ a:focus, button:focus {
   
 }
 
+.result-item .name {
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 105px;
+  position: relative;
+}
 
 @media screen and (min-width: 700px) {
   
@@ -1378,12 +1386,7 @@ a:focus, button:focus {
   }
 
   .result-item .name {
-    display: inline-block;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
     max-width: 130px;
-    position: relative;
   }
   
   .question-head {
