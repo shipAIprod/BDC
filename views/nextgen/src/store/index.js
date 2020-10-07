@@ -365,6 +365,8 @@ export default new Vuex.Store({
           pollInfo.poll_setting.WEBTemplateName = 'nextGen';
           pollInfo.poll_setting.WEBBackgroundURI = state.previewData.poll_setting.WEBBackgroundURI;
           pollInfo.poll_setting.fontId = state.previewData.poll_setting.fontId;
+          pollInfo.poll_setting.poll_questions[0].question = state.previewData.poll_questions[0].question;
+          pollInfo.poll_setting.poll_questions[0].poll_options = state.previewData.poll_questions[0].poll_options;
         }
         dispatch('savePollSettings', pollInfo);
       } catch (e) {
