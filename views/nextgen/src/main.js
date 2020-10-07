@@ -6,6 +6,8 @@ import VueNativeSock from 'vue-native-websocket';
 import { VueReCaptcha } from 'vue-recaptcha-v3';
 import 'core-js/stable';
 import 'regenerator-runtime/runtime';
+import cssVars from 'css-vars-ponyfill';
+cssVars();
 
 Vue.config.productionTip = false;
 Vue.use(Storage);
