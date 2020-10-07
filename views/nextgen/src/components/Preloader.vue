@@ -15,7 +15,7 @@
 </template>
 
 <script>
-import { mapActions } from 'vuex';
+import { mapMutations } from 'vuex';
 
 export default {
   name: 'Preloader',
@@ -30,7 +30,7 @@ export default {
   computed: {
   },
   methods: {
-    ...mapActions(['setLoaded'])
+    ...mapMutations(['setLoaded'])
   },
   mounted() {
     this.timer = setInterval(() => {
