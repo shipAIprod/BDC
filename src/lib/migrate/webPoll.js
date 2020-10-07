@@ -7,6 +7,7 @@ const webPollUpdates = [];
 const processLimit = {
   local: 10,
   staging: 40,
+  preprod: 40,
   prod: 100
 };
 let processerHandle;
