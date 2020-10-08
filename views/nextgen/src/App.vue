@@ -2,6 +2,7 @@
   <section :class="['swpoll-content', { loaded, hide: !isVoteable && WEBOnPollClosing === 'hide' }]" :style="{ 
     fontFamily: fontFamilyCSS
   }">
+    {{isVoteable}} {{WEBOnPollClosing}}
     <Admin v-if="showAdmin" />
     <transition name="navheader">
       <NavHeader v-if="headerEnabled" />
