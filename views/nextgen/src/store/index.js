@@ -74,7 +74,7 @@ export default new Vuex.Store({
       return state.options.find((option) => option.id === id);
     },
     backgroundURL(state) {
-      return `${state.WEBBackgroundURI.includes('http') ? '' : state.templateLinks.staticContent}${state.WEBBackgroundURI}`;
+      return `${(state.WEBBackgroundURI || '').includes('http') ? '' : state.templateLinks.staticContent}${state.WEBBackgroundURI}`;
     },
     getSelectedOptions(state) {
       return state.options.find(({ selected }) => selected);
