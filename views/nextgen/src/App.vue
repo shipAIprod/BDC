@@ -1,9 +1,7 @@
 <template>
-  <section :class="['swpoll-content', { loaded, hide: !isVoteable && WEBOnPollClosing === 'hide' }]" :style="{ 
+  <section :class="['swpoll-content', { loaded, hide: hideContent }]" :style="{ 
     fontFamily: fontFamilyCSS
   }">
-    {{isVoteable}} {{WEBOnPollClosing}} {{WEBVotingEnabled}} {{viewType}} {{isActive}}<br />
-    {{WEBVotingEnabled && (viewType === 'dynamic' ? isActive : true)}}
     <Admin v-if="showAdmin" />
     <transition name="navheader">
       <NavHeader v-if="headerEnabled" />
@@ -58,12 +56,12 @@ export default {
     StayTuned
   },
   computed: {
-    // hideContent() {
-    //   const hide = !this.isVoteable && this.WEBOnPollClosing === 'hide';
-    //   hide && document.body.classList.add('hideContent');
-    //   !hide && document.body.classList.remove('hideContent');
-    //   return hide;
-    // },
+    hideContent() {
+      const hide = !this.isVoteable && this.WEBOnPollClosing === 'hide';
+      hide && document.body.classList.add('hideContent');
+      !hide && document.body.classList.remove('hideContent');
+      return hide;
+    },
     ...mapState([
       'activeLinkParams',
       'showAdmin',
