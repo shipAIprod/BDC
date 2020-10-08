@@ -355,7 +355,7 @@ function getTemplatePreviewView(req, res) {
     demoMode: true,
     pollSettingsLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.templateInfo.pollInfo.poll_setting.accountName}/poll/active/settings?viewType=${req.playState}`,
     accountName: req.templateInfo.pollInfo.poll_setting.accountName,
-    templateName: req.templateInfo.pollInfo.WEB.selectedTemplate,
+    templateName: req.templateInfo.pollInfo.poll_setting.selectedTemplate,
     audienceQaEnabled: false,
     audienceQaLink: false
   });
