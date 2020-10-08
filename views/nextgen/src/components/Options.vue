@@ -353,7 +353,7 @@ ul {
   .correct {
 
     .swbar {
-      background-color: rgba(var(--result-bar-correct-bgRGB), 0.7);
+      background-color: rgba(var(--result-bar-correct-bg), 0.7);
 
       .swbar-bar {
         background-color: var(--result-bar-correct-bg);
@@ -363,7 +363,7 @@ ul {
     &.selected {
       
       .swbar {
-        // background-color: rgba(var(--result-bar-correct-bgRGB), 0.7);
+        // background-color: rgba(var(--result-bar-correct-bg), 0.7);
 
         .swbar-bar {
           background-color: var(--result-bar-correct-bg);

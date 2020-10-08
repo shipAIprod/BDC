@@ -5,6 +5,8 @@
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
+    "local": "vue-cli-service build --mode local",
+    "staging": "vue-cli-service build --mode staging",
     "preprod": "vue-cli-service build --mode preprod",
     "lint": "vue-cli-service lint"
   },
