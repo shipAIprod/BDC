@@ -74,7 +74,7 @@ section {
     display: block;
     transition: all 700ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
     width: 20px;
-    height: auto;
+    height: 20px;
     margin-right: 10px;
     transform: scale(.4);
     opacity: 0;
