@@ -1551,7 +1551,7 @@ body.no-header .grid {
     }
     .form-ask {
         background-color: #F4F5F7;
-        position: absolute;
+        position: fixed;
         top: auto;
         bottom: 0;
         left: -15px;
@@ -1623,10 +1623,16 @@ body.no-header .grid {
   display: none;
 }
 
-/*# sourceMappingURL=style-qa.css.map */
-@media only screen and (max-width: 767px) {
-  #noty_layout__topRight {
-    top: auto;
-    bottom: 80px;
-  }
+#noty_layout__topRight {
+  width: auto;
+  top: 0;
+}
+.noty_theme__relax.noty_type__success svg {
+ color: #12c76c;
+  font-size: 28px;
+}
+
+.noty_theme__relax.noty_type__success {
+  background: none;
+  border: none;
 }

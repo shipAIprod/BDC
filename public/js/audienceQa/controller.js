@@ -276,14 +276,16 @@ const AudienceController = (function($, noty, storage) {
       authorName: authorName,
       authorEmail: uiActions.getAuthorEmail() || ''
     }).then(function() {
-      noty.new('Thank you! Your question is submitted successfully', {
+      noty.new('<svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-check-circle-fill" fill="currentColor" xmlns="http://www.w3.org/2000/svg">\n' +
+        '  <path fill-rule="evenodd" d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>\n' +
+        '</svg>', {
         type: 'success',
-        timeout: true
+        timeout: 'short'
       });
     }).catch(function() {
       noty.new('Failed to submit question:', {
         type: 'warning',
-        timeout: true
+        timeout: 'short'
       });
     });
   }
@@ -328,6 +330,7 @@ const AudienceController = (function($, noty, storage) {
   }
 
   function onFeedbackSubmit(item) {
+    if (item.state === 'profane') return;
     if (!features.feedbackModerationEnabled)  {
       !$recentAnswers.find('.answer').length && uiActions.removeAnswerBlank($recentAnswers);
       prependToList([item], $recentAnswers, 'recent');
@@ -428,7 +431,7 @@ const AudienceController = (function($, noty, storage) {
     submitQuestion(content, userId, authorName);
   }
 
-  $questionForm.on('submit', function(e) {
+  function submitFeedback(e) {
     e.preventDefault();
     const answer = $questionInput.val();
     const userName = $nameInput.val();
@@ -439,6 +442,16 @@ const AudienceController = (function($, noty, storage) {
     if (answer.length > 0) {
       insertQuestion(answer, userName);
       uiActions.closeQuestionInput();
+    }
+  }
+
+  $questionForm.on('submit', submitFeedback);
+
+  $questionInput.keydown(function (e) {
+    if ((e.metaKey || e.ctrlKey) &&  e.keyCode == 13) {
+      $questionInput.val($questionInput.val() + '\n');
+    } else if (e.keyCode === 13) {
+      submitFeedback(e);
     }
   });
 
