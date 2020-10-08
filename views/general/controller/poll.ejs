@@ -69,7 +69,7 @@ var Poll = (function() {
     }
   });
   // Init
-  PollSettings.init();
+  pollSettingsLink && PollSettings.init();
 
   function registerForEvents(listeners) {
     if(!pollEventsManager) return;
