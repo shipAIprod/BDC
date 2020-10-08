@@ -327,7 +327,7 @@ ul {
 .has-voted {
   .correct {
     .swbar {
-      background-color: rgba(var(--result-bar-correct-bg), 0.7);
+      background-color: var(--result-bar-correct-bgRGB);
       .swbar-bar {
         background-color: var(--result-bar-correct-bg);
       }
