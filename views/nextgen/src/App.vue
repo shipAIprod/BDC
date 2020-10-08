@@ -235,7 +235,7 @@ body {
 }
 
 body.hideContent {
-  background-color: none;
+  background-color: initial;
 }
 
 * {
