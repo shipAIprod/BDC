@@ -24,7 +24,7 @@ var StayTunedView = (function($, viewType, PollS) {
         showStayTunedScreen();
       }
     } else {
-      showBody();
+      hideStayTunedScreen();
     }
   }
 
