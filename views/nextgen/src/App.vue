@@ -1,5 +1,5 @@
 <template>
-  <section :class="['swpoll-content', { loaded, hide: hideContent }]" :style="{ 
+  <section :class="['swpoll-content', { loaded, hide: !isVoteable && WEBOnPollClosing === 'hide' }]" :style="{ 
     fontFamily: fontFamilyCSS
   }">
     <Admin v-if="showAdmin" />
@@ -56,12 +56,12 @@ export default {
     StayTuned
   },
   computed: {
-    hideContent() {
-      const hide = !this.isVoteable && this.WEBOnPollClosing === 'hide';
-      hide && document.body.classList.add('hideContent');
-      !hide && document.body.classList.remove('hideContent');
-      return hide;
-    },
+    // hideContent() {
+    //   const hide = !this.isVoteable && this.WEBOnPollClosing === 'hide';
+    //   hide && document.body.classList.add('hideContent');
+    //   !hide && document.body.classList.remove('hideContent');
+    //   return hide;
+    // },
     ...mapState([
       'activeLinkParams',
       'showAdmin',
