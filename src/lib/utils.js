@@ -1,3 +1,5 @@
+const request = require('request-promise-native');
+
 export function ExtendableBuiltin(cls) {
   function ExtendableBuiltin(...args) { // eslint-disable-line no-shadow
     Reflect.apply(cls, this, args);
