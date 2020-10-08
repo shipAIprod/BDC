@@ -178,6 +178,7 @@ export default {
   --result-bar-color: #fff;
   --result-bar-fontsize: 80px;
   --result-bar-correct-bg: #3ad67f;
+  --result-bar-correct-bgRGB: rgba(58, 214, 127, 0.7);
   --result-bar-correct-color: #fff;
 
   --form-bg: transparent;
