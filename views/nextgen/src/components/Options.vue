@@ -2,6 +2,7 @@
   <section v-bind:class="{
     fontLoaded,
     'voting-disabled': !votingEnabled || !isVoteable,
+    'has-voted': votingComplete,
     'show-results': (isVoteable && votingComplete && WEBResultsEnabled === true) || (!isVoteable && WEBOnPollClosing === 'results'),
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square'
@@ -323,6 +324,25 @@ ul {
   }
 }
 
+.has-voted {
+  .correct {
+    .swbar {
+      background-color: rgba(var(--result-bar-correct-bg), 0.7);
+      .swbar-bar {
+        background-color: var(--result-bar-correct-bg);
+      }
+    }
+
+    &.selected {
+      .swbar {
+        .swbar-bar {
+          background-color: var(--result-bar-correct-bg);
+        }
+      }
+    }
+  }
+}
+
 .show-results {
 
   .swperc {
@@ -346,28 +366,6 @@ ul {
         background-color: var(--answer-bg-active);
         opacity: 1;
         visibility: visible;
-      }
-    }
-  }
-
-  .correct {
-
-    .swbar {
-      background-color: rgba(var(--result-bar-correct-bg), 0.7);
-
-      .swbar-bar {
-        background-color: var(--result-bar-correct-bg);
-      }
-    }
-
-    &.selected {
-      
-      .swbar {
-        // background-color: rgba(var(--result-bar-correct-bg), 0.7);
-
-        .swbar-bar {
-          background-color: var(--result-bar-correct-bg);
-        }
       }
     }
   }
