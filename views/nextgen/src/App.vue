@@ -57,6 +57,7 @@ export default {
   },
   computed: {
     hideContent() {
+      console.log(this.WEBVotingEnabled, this.viewType, this.isActive);
       const hide = !this.isVoteable && this.WEBOnPollClosing === 'hide';
       hide && document.body.classList.add('hideContent');
       !hide && document.body.classList.remove('hideContent');
