@@ -20,6 +20,7 @@ export default {
 section {
   flex: 0 0 auto;
   margin: 16px auto 0;
+  z-index: 1;
 }
 
 h2 {
