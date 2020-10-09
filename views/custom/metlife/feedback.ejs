@@ -125,8 +125,10 @@
     initPollId = '<%- initPollId %>',
     accountName = '<%- accountName %>',
     viewType = '<%- viewType %>',
+    previewData = '<%- previewData %>'
     demoMode = <%- demoMode %>,
     demoData = <%- pollInfo %>,
+    pollSettingsLink = '<%- pollSettingsLink %>',
     options = {},
     UIElements = {
       onAnimation: '.animatedin',
@@ -154,6 +156,7 @@
     templateLinks = <%- templateLinks %>;
 
   </script>
+  <script src="static/js/presentation/2.0/data/userStore.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/qr-code.js<%- versionSuffix %>"></script>
   <script src="static/js/play/pollSettings.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/data/pollStore.js<%- versionSuffix %>"></script>
