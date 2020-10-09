@@ -16,10 +16,10 @@
         v-bind:class="{ 'selected': option.selected, 'correct': option.correct }"
       >
         <div class="swbar">
-          <div class="swbar-bar" :style="{ width: option.percent + '%' }"></div>
+          <div class="swbar-bar" :style="{ width: option.displayPercent || 0 + '%' }"></div>
         </div>
         <p class="swperc">
-          <span class="swvalue">{{option.percent}}</span>%
+          <span class="swvalue">{{option.displayPercent || 0}}</span>%
         </p>
         <div v-if="showMultiVote" class="swpoll-check">
           <input type="checkbox">
@@ -75,7 +75,6 @@ export default {
       'votingEnabled',
       'votingComplete',
       'options',
-      'showResults',
       'showMultiVote',
       'cornerStyle',
       'loaded',
@@ -386,7 +385,7 @@ ul {
       .swperc,
       .swbar,
       .swbar-bar {
-        transition-delay: 600ms;
+        transition-delay: 450ms;
       }
     }
 
@@ -395,7 +394,7 @@ ul {
       .swperc,
       .swbar,
       .swbar-bar {
-        transition-delay: 900ms;
+        transition-delay: 600ms;
       }
     }
 
@@ -404,7 +403,16 @@ ul {
       .swperc,
       .swbar,
       .swbar-bar {
-        transition-delay: 1200ms;
+        transition-delay: 750ms;
+      }
+    }
+
+    &:nth-child(5) {
+
+      .swperc,
+      .swbar,
+      .swbar-bar {
+        transition-delay: 900ms;
       }
     }
   }
