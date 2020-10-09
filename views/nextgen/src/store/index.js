@@ -18,7 +18,6 @@ export default new Vuex.Store({
     showTimer: false,
     showThankYou: true,
     showAnimatedBackground: false,
-    showResults: true,
     showMultiVote: false,
     showAdmin: false,
     cornerStyle: 'round',
@@ -279,7 +278,7 @@ export default new Vuex.Store({
       state.options = state.options.map((option) => {
         if (typeof votes[option.id] === 'number') {
           votedOptionIds.push(option.id);
-          option.percent = Math.round((((option.percent * state.totalVotes / 100) + votes[option.id]) / (state.totalVotes + votes[option.id])) * 10000) / 100;
+          option.percent = ((option.percent * state.totalVotes / 100) + votes[option.id]) / (state.totalVotes + votes[option.id]) * 100;
           state.totalVotes += votes[option.id];
           ++numVotes;
         }
@@ -287,7 +286,7 @@ export default new Vuex.Store({
       });
       state.options = state.options.map((option) => {
         if (!votedOptionIds.includes(option.id)) {
-          option.percent = Math.round((option.percent * (state.totalVotes - numVotes) / 100) / (state.totalVotes) * 10000) / 100;
+          option.percent = (option.percent * (state.totalVotes - numVotes) / 100) / (state.totalVotes) * 100;
         }
         return option;
       });
@@ -297,13 +296,13 @@ export default new Vuex.Store({
 
       state.options = state.options.map((option) => {
         runningTotal += option.percent;
-        option.percent = Math.round(runningTotal);
+        option.displayPercent = Math.round(runningTotal);
         return option;
       });
 
       state.options = state.options.map((option) => {
-        runningTotal = option.percent;
-        option.percent -= previousValue;
+        runningTotal = option.displayPercent;
+        option.displayPercent -= previousValue;
         previousValue = runningTotal;
         return option;
       });
@@ -333,7 +332,7 @@ export default new Vuex.Store({
         commit('setPollId', pollId);
         commit('setActive', isActive);
         commit('setQuestion', question);
-        options.map((option) => {
+        options.forEach((option) => {
           const original = getters.getOptionById(option.id);
           if (!original) return;
           option.percentage = option.percentage || original.percent;
