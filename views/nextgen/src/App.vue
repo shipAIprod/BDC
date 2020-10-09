@@ -253,6 +253,7 @@ body {
   justify-content: center;
   min-height: 100%;
   flex: 1 1 auto;
+  width: 100%;
 
   @media only screen and (min-width: 650px) { 
     max-width: var(--content-block-width);
