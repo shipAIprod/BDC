@@ -257,6 +257,10 @@ body {
   }
 }
 
+* + .swpoll-content {
+  padding: 60px 0 0 0;
+}
+
 .preloader-enter-active, .preloader-leave-active {
   transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: 250ms;
