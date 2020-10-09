@@ -113,6 +113,7 @@ const AudienceController = (function($, noty, storage) {
     $('.feedback-' + feedbackId).remove();
     !$recentAnswers.find('.answer').length && uiActions.addAnswerBlank($recentAnswers);
     !$popularAnswers.find('.answer').length && uiActions.addAnswerBlank($popularAnswers);
+    !$myAnswers.find('.answer').length && hideMyQuestions();
   }
 
   function initializeList(data, $tab, tabName) {
@@ -121,6 +122,17 @@ const AudienceController = (function($, noty, storage) {
     data.forEach(function(item) {
       addFeedbackRow(item, $tab, 'append', expandedReplies[tabName].indexOf(item.feedbackId) !== -1);
     });
+  }
+
+  function showMyQuestions() {
+    uiActions.removeAnswerBlank($myAnswers);
+    $('#myq-tab').parent('.nav-item').show();
+  }
+
+  function  hideMyQuestions() {
+    uiActions.addAnswerBlank($myAnswers);
+    $('#myq-tab').parent('.nav-item').hide();
+    uiActions.getActiveTab() === 'my' && uiActions.showFirstTab();
   }
 
   function prependToList(data, $tab, tabName) {
@@ -252,7 +264,7 @@ const AudienceController = (function($, noty, storage) {
       loadedCount.my = data.length;
       loading = false;
       if (data.length) {
-        uiActions.removeAnswerBlank($myAnswers);
+        showMyQuestions();
         if (!expandedReplies.my.length) {
           data.forEach(function(d) {
             expandedReplies.my.push(d.feedbackId);
@@ -261,7 +273,7 @@ const AudienceController = (function($, noty, storage) {
         initializeList(data, $myAnswers, 'my');
         scrollY && scrollableContainer && scrollableContainer.scrollTop(scrollY);
       } else {
-        uiActions.addAnswerBlank($myAnswers);
+        hideMyQuestions();
       }
       setQuestionCount($('#myq'), 'my');
     });
@@ -297,9 +309,9 @@ const AudienceController = (function($, noty, storage) {
   }
 
   function refreshLayout() {
-    if (oldFeatures.audienceQa !== features.audienceQa ||
+    if (oldFeatures.hasOwnProperty('audienceQa') && (oldFeatures.audienceQa !== features.audienceQa ||
       oldFeatures.feedbackUpvotingEnabled !== features.feedbackUpvotingEnabled ||
-      oldFeatures.feedbackModerationEnabled !== features.feedbackModerationEnabled) {
+      oldFeatures.feedbackModerationEnabled !== features.feedbackModerationEnabled)) {
       if (features.audienceQa) {
         uiActions.hideStayTuned();
         getLists();
@@ -337,7 +349,7 @@ const AudienceController = (function($, noty, storage) {
       setQuestionCount($('#rec'), 'all', true);
     }
     if (item.author === UserToken.getTokenByAccountName(accountName)) {
-      !$myAnswers.find('.answer').length && uiActions.removeAnswerBlank($myAnswers);
+      !$myAnswers.find('.answer').length && showMyQuestions();
       prependToList([item], $myAnswers, 'my');
       setQuestionCount($('#myq'), 'my', true);
     }
@@ -359,11 +371,12 @@ const AudienceController = (function($, noty, storage) {
   }
 
   function onFeedbackMove(item) {
+    const $container = item.newState === 'archived' ? $('.recent-answers, .popular-answers') : $('body');
     if (item.newState === 'removed' || item.newState === 'archived') {
-      $('.feedback-' + item.feedbackId).parents('.tab-pane').each(function() {
+      $container.find('.feedback-' + item.feedbackId).parents('.tab-pane').each(function() {
         setQuestionCount($(this), null, -1);
       });
-      removeFeedback(item.feedbackId);
+      removeFeedback(item.feedbackId, $container);
     } else if (item.newState === 'starred' &&
       (item.oldState  === 'archived' || (item.oldState  === 'unread' && features.feedbackModerationEnabled))) {
       !$recentAnswers.find('.answer').length && uiActions.removeAnswerBlank($recentAnswers);
@@ -393,7 +406,7 @@ const AudienceController = (function($, noty, storage) {
     $button.find('.mb-0').text((item.feedback || {}).voteCount || 0);
   }
 
-  function onFeedbackReset(item) {
+  function onFeedbackReset() {
     getLists();
   }
 
@@ -447,14 +460,6 @@ const AudienceController = (function($, noty, storage) {
 
   $questionForm.on('submit', submitFeedback);
 
-  $questionInput.keydown(function (e) {
-    if ((e.metaKey || e.ctrlKey) &&  e.keyCode == 13) {
-      $questionInput.val($questionInput.val() + '\n');
-    } else if (e.keyCode === 13) {
-      submitFeedback(e);
-    }
-  });
-
   function addToExpanded(tab, feedbackId) {
     tab.data('tabName') === 'my' && markAsRead();
     expandedReplies[tab.data('tabName')].push(feedbackId);
@@ -475,6 +480,8 @@ const AudienceController = (function($, noty, storage) {
       if (loadedReplies[parent.data('feedbackId')]) {
         addToExpanded(tab, parent.data('feedbackId'), parent.find('.admin-answer-body').text());
       } else {
+        const $preloader = $('.templates .preloader-logo').clone();
+        $(this).siblings('.admin-answer-body').prepend($preloader);
         loadReply(parent.data('feedbackId'), function(message) {
           $('.feedback-' + parent.data('feedbackId')).find('.admin-answer-body').text(message);
           addToExpanded(tab, parent.data('feedbackId'));
@@ -489,9 +496,12 @@ const AudienceController = (function($, noty, storage) {
     e.preventDefault();
     if (voteUpdateInProgress) return;
     voteUpdateInProgress = true;
+    const $preloader = $('.templates .preloader-logo').clone();
+    $(this).prepend($preloader);
     const feedbackId = $(this).closest('.answer').data('feedbackId');
     feedbackId && voteForQuestion(feedbackId, $(this).data('voted') ? -1 : 1, function(data) {
       voteUpdateInProgress = false;
+      $preloader.remove();
     });
   });
 

@@ -2,8 +2,7 @@
 
 const AudienceEvents = (function(controller, url) {
   const init = function() {
-    const socket = new ReconnectingWebSocket(url);
-    socket.maxReconnectInterval = 5000;
+    const socket = new ReconnectingWebSocket(url, null, { maxReconnectInterval: 5000 });
 
     socket.addEventListener('open', function (event) {
       socket.send(JSON.stringify({
