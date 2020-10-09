@@ -71,9 +71,6 @@ export default {
     };
   },
   computed: {
-    width() {
-      
-    },
     ...mapState([
       'votingEnabled',
       'votingComplete',
