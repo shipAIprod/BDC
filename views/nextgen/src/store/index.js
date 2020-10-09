@@ -115,7 +115,7 @@ export default new Vuex.Store({
       return state.viewType === 'dynamic';
     },
     isVoteable(state) {
-      return state.WEBVotingEnabled && (state.viewType === 'dynamic' ? true : state.isActive);
+      return state.WEBVotingEnabled && (state.viewType === 'dynamic' ? state.isActive : true);
     },
     nextLink(state) {
       const getPlayLink = () =>
