@@ -262,6 +262,8 @@ export default new Vuex.Store({
     },
     setLoaded(state) {
       state.loaded = true;
+      state.votingEnabled = true;
+      state.votingComplete = false;
     },
     updateOptionsResult(state, data) {
       state.options = state.options.map((option) => {
@@ -291,6 +293,9 @@ export default new Vuex.Store({
         return option;
       });
 
+      console.log('updateOptionsResultFromVotes', state.options, state.totalVotes);
+    },
+    computeDisplayPercentages(state) {
       let runningTotal = 0;
       let previousValue = 0;
 
@@ -306,8 +311,6 @@ export default new Vuex.Store({
         previousValue = runningTotal;
         return option;
       });
-
-      console.log('updateOptionsResultFromVotes', state.options, state.totalVotes);
     },
     updateTotalVotes(state, total) {
       state.totalVotes = total;
@@ -383,6 +386,7 @@ export default new Vuex.Store({
         } = await axios.get(getters.getPollResultsByIdLink);
         commit('updateOptionsResult', percentages);
         commit('updateTotalVotes', total);
+        commit('computeDisplayPercentages');
       } catch (e) {
         // @todo: Sentry
         console.log('loadPollResults err', e);
@@ -438,6 +442,7 @@ export default new Vuex.Store({
         } = data;
         if (delta) {
           commit('updateOptionsResultFromVotes', set);
+          commit('computeDisplayPercentages');
         } else {
           const results = {};
           const {
