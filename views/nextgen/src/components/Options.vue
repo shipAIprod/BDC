@@ -3,7 +3,7 @@
     fontLoaded,
     'voting-disabled': !votingEnabled || !isVoteable,
     'has-voted': votingComplete,
-    'show-results': (isVoteable && votingComplete && WEBResultsEnabled === true) || (!isVoteable && WEBOnPollClosing === 'results'),
+    'show-results': ((isVoteable || votingComplete) && WEBResultsEnabled === true) || (!isVoteable && WEBOnPollClosing === 'results'),
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square'
   }">
