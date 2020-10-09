@@ -58,7 +58,7 @@ export default {
   }
 
   .grid-head {
-    position: fixed;
+    position: relative;
     top: 0;
     left: 0;
     width: 100%;

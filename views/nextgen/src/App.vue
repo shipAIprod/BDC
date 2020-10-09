@@ -2,11 +2,11 @@
   <section :class="['poll-wrap', { loaded, hide: shouldHide }]" :style="{ 
     fontFamily: fontFamilyCSS
   }">
+    <transition name="navheader">
+      <NavHeader v-if="headerEnabled" />
+    </transition>
     <div class="swpoll-content">
       <Admin v-if="showAdmin" />
-      <transition name="navheader">
-        <NavHeader v-if="headerEnabled" />
-      </transition>
       <transition name="preloader">
         <Preloader v-if="!loaded" />
       </transition>
