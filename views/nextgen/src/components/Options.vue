@@ -16,7 +16,7 @@
         v-bind:class="{ 'selected': option.selected, 'correct': option.correct }"
       >
         <div class="swbar">
-          <div class="swbar-bar" :style="{ width: option.displayPercent || 0 + '%' }"></div>
+          <div class="swbar-bar" :style="{ width: `${option.displayPercent || 0}%` }"></div>
         </div>
         <p class="swperc">
           <span class="swvalue">{{option.displayPercent || 0}}</span>%
