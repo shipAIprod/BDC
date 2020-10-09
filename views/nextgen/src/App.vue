@@ -1,29 +1,31 @@
 <template>
-  <section :class="['swpoll-content', { loaded, hide: shouldHide, hideContent: shouldHide }]" :style="{ 
+  <section :class="['poll-wrap', { loaded, hide: shouldHide }]" :style="{ 
     fontFamily: fontFamilyCSS
   }">
-    <Admin v-if="showAdmin" />
-    <transition name="navheader">
-      <NavHeader v-if="headerEnabled" />
-    </transition>
-    <transition name="preloader">
-      <Preloader v-if="!loaded" />
-    </transition>
-    <Background />
-    <transition name="block-1">
-      <Timer v-if="loaded && showTimer || showThankYou" />
-    </transition>
-    <transition name="block-2">
-      <HeaderImage v-if="loaded && headerImage" />
-    </transition>
-    <transition name="block-3">
-      <Question v-if="loaded" />
-    </transition>
-    <Options v-if="loaded" />
-    <transition name="block-5">
-      <PoweredBy v-if="loaded" />
-    </transition>
-    <StayTuned v-if="(isVoteable && !loaded) || (!isVoteable && WEBOnPollClosing === 'tuned')" />
+    <div class="swpoll-content">
+      <Admin v-if="showAdmin" />
+      <transition name="navheader">
+        <NavHeader v-if="headerEnabled" />
+      </transition>
+      <transition name="preloader">
+        <Preloader v-if="!loaded" />
+      </transition>
+      <Background />
+      <transition name="block-1">
+        <Timer v-if="loaded && showTimer || showThankYou" />
+      </transition>
+      <transition name="block-2">
+        <HeaderImage v-if="loaded && headerImage" />
+      </transition>
+      <transition name="block-3">
+        <Question v-if="loaded" />
+      </transition>
+      <Options v-if="loaded" />
+      <transition name="block-5">
+        <PoweredBy v-if="loaded" />
+      </transition>
+      <StayTuned v-if="(isVoteable && !loaded) || (!isVoteable && WEBOnPollClosing === 'tuned')" />
+    </div>
   </section>
 </template>
 
@@ -225,18 +227,20 @@ html {
 }
 
 body {
-  background-color: var(--background-color);
   color: var(--text-color);
   margin: 0;
   height: 100%; 
 }
 
-body.hideContent {
-  background-color: initial;
-}
-
 * {
   box-sizing: border-box;
+}
+
+.poll-wrap {  
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-color: var(--background-color);
 }
 
 .swpoll-content {
@@ -245,7 +249,7 @@ body.hideContent {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 90%;
+  min-height: 100%;
 
   @media only screen and (min-width: 650px) { 
     max-width: var(--content-block-width);
