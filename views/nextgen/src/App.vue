@@ -237,6 +237,8 @@ body {
 }
 
 .poll-wrap {  
+  display: flex;
+  flex-direction: column;
   position: relative;
   width: 100%;
   min-height: 100%;
@@ -249,7 +251,8 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: calc(100% - 60px);
+  min-height: 100%;
+  flex: 1 1 auto;
 
   @media only screen and (min-width: 650px) { 
     max-width: var(--content-block-width);
