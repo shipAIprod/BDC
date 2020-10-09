@@ -55,7 +55,9 @@ const uiActions = (function($) {
 
   function showHideHeader() {
     var header = getParameterByName('h');
-    if (isNaN(Number(header)) || Number(header) === 0) {
+    if (Number(header) === 1) {
+      $('.grid-head').show();
+    } else {
       $('.grid-head').hide();
     }
   }
