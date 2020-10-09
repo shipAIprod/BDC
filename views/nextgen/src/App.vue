@@ -249,7 +249,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 100%;
+  min-height: calc(100% - 60px);
 
   @media only screen and (min-width: 650px) { 
     max-width: var(--content-block-width);
