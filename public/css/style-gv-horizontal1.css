@@ -844,7 +844,7 @@ a:focus, button:focus {
   opacity: 0;
   visibility: hidden;
 }
-.show-results .question {
+.show-results .main-content .question {
   transform: translateY(-5vw) scale(.8);
   transition-delay: 500ms;
   opacity: 0;
@@ -966,7 +966,7 @@ a:focus, button:focus {
   line-height: 1em;
 }
 .result-item p {
-  margin: 5px auto;
+  margin: 8px auto;
   line-height: 1.2em;
   color: var(--results-color);
 }
@@ -1382,7 +1382,7 @@ a:focus, button:focus {
   .result-item p,
   .list-resultbars-noimg .result-item p {
     font-size: 1.1em;
-    margin: 5px auto 0 auto;
+    margin: 5px auto;
   }
 
   .result-item .name {
@@ -1393,7 +1393,7 @@ a:focus, button:focus {
     font-size: 1.6em;
   }
   .results {
-    max-width: 720px;
+    max-width: 1000px;
     padding: 15px 35px;
   }
   
