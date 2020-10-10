@@ -18,9 +18,12 @@ var StayTunedView = (function($, viewType, PollS) {
 
   function onPollNew() {
     if (['nextPoll', 'leaderboard', 'CTA', 'dynamic'].indexOf(viewType) !== -1) {
-      if(PollS.active()) {
+      if (PollS.active()) {
         hideStayTunedScreen();
       } else {
+        if (PollS.getOnPollClosing() === 'hide') {
+          $('body').hide();
+        }
         showStayTunedScreen();
       }
     } else {
