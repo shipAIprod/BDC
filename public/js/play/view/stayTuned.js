@@ -21,9 +21,6 @@ var StayTunedView = (function($, viewType, PollS) {
       if (PollS.active()) {
         hideStayTunedScreen();
       } else {
-        if (PollS.getOnPollClosing() === 'hide') {
-          $('body').hide();
-        }
         showStayTunedScreen();
       }
     } else {
@@ -33,9 +30,13 @@ var StayTunedView = (function($, viewType, PollS) {
 
   function showBody() {
     $('body').removeClass('hidden');
+    $('body').show();
   }
 
   function showStayTunedScreen() {
+    if (PollS.getOnPollClosing() === 'hide') {
+      return $('body').hide();
+    }
     var stayTunedFrame = $('<iframe>', {
       id: 'stay-tuned-iframe',
       frameborder: 0,
