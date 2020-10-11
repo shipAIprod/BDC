@@ -36,7 +36,7 @@ export default new Vuex.Store({
     WEBNextPollId: null,
     WEBNextType: 'none',
     WEBTemplateName: 'nextGen',
-    WEBOnPollClosing: 'results',
+    WEBOnPollClosing: 'tuned',
     WEBResultPageText: 'Results',
     WEBShowCorrectOption: false,
     WEBStoryLinkImage: null,
@@ -356,13 +356,16 @@ export default new Vuex.Store({
         console.log('savePollSettings err', e);
       }
     },
-    async loadPollSettings({ state, dispatch }) {
+    async loadPollSettings({ state, commit, dispatch }) {
       try {
         const {
           data: {
             pollInfo
           }
         } = await axios.get(state.pollSettingsLink);
+        if (!pollInfo) {
+          return commit('setActive', false);
+        }
         if ((state.previewData || {}).poll_setting) {
           pollInfo.poll_setting.WEBTemplateName = 'nextGen';
           pollInfo.poll_setting.WEBBackgroundURI = state.previewData.poll_setting.WEBBackgroundURI;
@@ -379,11 +382,13 @@ export default new Vuex.Store({
     async loadPollResults({ commit, getters }) {
       try {
         const {
-          data: {
-            percentages,
-            total
-          }
+          data
         } = await axios.get(getters.getPollResultsByIdLink);
+        if (!data) return;
+        const {
+          percentages,
+          total
+        } = data;
         commit('updateOptionsResult', percentages);
         commit('updateTotalVotes', total);
         commit('computeDisplayPercentages');
