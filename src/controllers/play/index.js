@@ -3,7 +3,6 @@ import model from '../model/template';
 import customTemplates from '../../config/templates/custom';
 import User from '../../models/user';
 import * as userLib from '../../lib/users';
-import * as pollLib from '../../lib/poll';
 import * as webPollLib from '../../lib/webPoll';
 import * as userInfoDDBLib from '../../lib/userInfo';
 
