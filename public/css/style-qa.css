@@ -1425,6 +1425,18 @@ body.no-header .grid {
 .admin-answer-body {
   font-weight: 400;
   display: none;
+  position: relative;
+}
+
+.preloader-logo {
+  width: 30px;
+  z-index: 1000;
+  position: absolute;
+  background: white;
+}
+
+.admin-answer-body .preloader-logo {
+  top: -10px;
 }
 
 .admin-answer-body p {
@@ -1623,10 +1635,20 @@ body.no-header .grid {
   display: none;
 }
 
-/*# sourceMappingURL=style-qa.css.map */
-@media only screen and (max-width: 767px) {
-  #noty_layout__topRight {
-    top: auto;
-    bottom: 80px;
-  }
+#noty_layout__topRight {
+  width: auto;
+  top: 0;
+}
+.noty_theme__relax.noty_type__success svg {
+ color: #12c76c;
+  font-size: 28px;
+}
+
+.noty_theme__relax.noty_type__success {
+  background: none;
+  border: none;
+}
+
+.nav-item.my-questions {
+  display: none;
 }
