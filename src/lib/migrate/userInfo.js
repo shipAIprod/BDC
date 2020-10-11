@@ -83,9 +83,10 @@ const updateLastActiveTemplate = (activePollIds) => {
         Key: {
           userId: +activePoll.userId
         },
-        UpdateExpression: 'SET lastActiveTemplate = :lastActiveTemplate',
+        UpdateExpression: 'SET lastActiveTemplate = :lastActiveTemplate, lastWebPollId = :lastWebPollId',
         ExpressionAttributeValues: {
-          ":lastActiveTemplate": templateName
+          ":lastActiveTemplate": templateName,
+          ":lastWebPollId": activePoll.pollId
         },
         ReturnValues: 'ALL_NEW'
       };

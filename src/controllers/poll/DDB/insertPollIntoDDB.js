@@ -243,6 +243,7 @@ const putPollDataIntoDDBForActivePoll = async ({ poll, userData }) =>
     });
     await userInfoDDBLib.setLastActiveTemplate({
       userId: userData.id,
+      pollId: poll.id,
       templateName: (poll.poll_setting || {}).WEBTemplateName || 'general'
     });
   })
@@ -299,6 +300,7 @@ const insertData = async ({ poll, userData, makePollActive, isNew }, callback) =
       !!makePollActive &&
       await userInfoDDBLib.setLastActiveTemplate({
         userId: userData.id,
+        pollId: poll.id,
         templateName: (poll.poll_setting || {}).WEBTemplateName || 'general'
       });
     } else {

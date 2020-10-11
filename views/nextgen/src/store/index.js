@@ -60,6 +60,7 @@ export default new Vuex.Store({
     environment: window.environment,
     basePath: window.basePath,
     viewType: window.viewType,
+    lastWebPollId: window.lastWebPollId,
     captchaEnabled: window.captchaEnabled,
     audienceQaEnabled: window.audienceQaEnabled,
     audienceQaLink: window.audienceQaLink,
@@ -171,6 +172,9 @@ export default new Vuex.Store({
     },
     SOCKET_ONERROR (state, event)  {
       console.error('WSS error', event);
+    },
+    SOCKET_RECONNECT(state, event) {
+      console.error('WSS reconnect', event);
     },
     toggleSetting(state, key, override) {
       state[key] = typeof override === 'boolean' ? override : !state[key];
@@ -363,7 +367,7 @@ export default new Vuex.Store({
             pollInfo
           }
         } = await axios.get(state.pollSettingsLink);
-        if (!pollInfo) {
+        if (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId)) {
           return commit('setActive', false);
         }
         if ((state.previewData || {}).poll_setting) {
