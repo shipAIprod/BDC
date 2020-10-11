@@ -61,7 +61,8 @@ const getGeneralTemplateModel = function() {
     audienceQaLink: false,
     activeLinkParams: '',
     pollSettingsLink: '',
-    previewData: null
+    previewData: null,
+    lastWebPollId: null
   };
 };
 
