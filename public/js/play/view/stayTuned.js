@@ -18,7 +18,7 @@ var StayTunedView = (function($, viewType, PollS) {
 
   function onPollNew() {
     if (['nextPoll', 'leaderboard', 'CTA', 'dynamic'].indexOf(viewType) !== -1) {
-      if(PollS.active()) {
+      if (PollS.active()) {
         hideStayTunedScreen();
       } else {
         showStayTunedScreen();
@@ -30,9 +30,13 @@ var StayTunedView = (function($, viewType, PollS) {
 
   function showBody() {
     $('body').removeClass('hidden');
+    $('body').show();
   }
 
   function showStayTunedScreen() {
+    if (PollS.getOnPollClosing() === 'hide') {
+      return $('body').hide();
+    }
     var stayTunedFrame = $('<iframe>', {
       id: 'stay-tuned-iframe',
       frameborder: 0,
