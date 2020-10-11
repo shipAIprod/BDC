@@ -21,16 +21,17 @@ export const add = ({ planLimit, userId, accountName, email }) => {
   }
 };
 
-export const setLastActiveTemplate = async ({ userId, templateName }) => {
+export const setLastActiveTemplate = async ({ userId, pollId, templateName }) => {
   try {
     await ddb.update({
       TableName: 'user-info',
       Key: {
         userId: +userId,
       },
-      UpdateExpression: 'SET lastActiveTemplate = :templateName',
+      UpdateExpression: 'SET lastActiveTemplate = :templateName, lastWebPollId = :pollId',
       ExpressionAttributeValues: {
         ':templateName': templateName,
+        ':pollId': pollId
       },
       ReturnValues: 'ALL_NEW'
     }).promise();
