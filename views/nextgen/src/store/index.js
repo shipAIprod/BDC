@@ -362,22 +362,29 @@ export default new Vuex.Store({
     },
     async loadPollSettings({ state, commit, dispatch }) {
       try {
-        const {
-          data: {
-            pollInfo
-          }
-        } = await axios.get(state.pollSettingsLink);
-        if (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId)) {
-          return commit('setActive', false);
-        }
         if ((state.previewData || {}).poll_setting) {
-          pollInfo.poll_setting.WEBTemplateName = 'nextGen';
-          pollInfo.poll_setting.WEBBackgroundURI = state.previewData.poll_setting.WEBBackgroundURI;
-          pollInfo.poll_setting.fontId = state.previewData.poll_setting.fontId;
-          pollInfo.poll_questions[0].question = state.previewData.poll_questions[0].question;
-          pollInfo.poll_questions[0].poll_options = state.previewData.poll_questions[0].poll_options;
+          dispatch('savePollSettings', {
+            poll_setting: {
+              WEBTemplateName: 'nextGen',
+              WEBBackgroundURI: state.previewData.poll_setting.WEBBackgroundURI,
+              fontId: state.previewData.poll_setting.fontId
+            },
+            poll_questions  : [{
+              question: state.previewData.poll_questions[0].question,
+              poll_options: state.previewData.poll_questions[0].poll_options
+            }]
+          });
+        } else {
+          const {
+            data: {
+              pollInfo
+            }
+          } = await axios.get(state.pollSettingsLink);
+          if (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId)) {
+            return commit('setActive', false);
+          }
+          dispatch('savePollSettings', pollInfo);
         }
-        dispatch('savePollSettings', pollInfo);
       } catch (e) {
         // @todo: Sentry
         console.log('loadPollSettings err', e);
