@@ -72,6 +72,10 @@ const uiActions = (function($) {
     return $activeTab.data('tabName');
   }
 
+  function showFirstTab() {
+    $('.nav-tabs a:first').tab('show');
+  }
+
   function getAuthorEmail() {
     return getParameterByName('email');
   }
@@ -133,6 +137,7 @@ const uiActions = (function($) {
     getActiveTab: getActiveTab,
     getAuthorEmail: getAuthorEmail,
     removeAnswerBlank: removeAnswerBlank,
-    addAnswerBlank: addAnswerBlank
+    addAnswerBlank: addAnswerBlank,
+    showFirstTab: showFirstTab
   }
 })(jQuery);

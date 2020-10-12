@@ -1,4 +1,4 @@
-var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, EventM, UserT, request, QRCode) {
+var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, UserT, request, QRCode) {
   'use strict';
   var pollEventsManager = new EventM('poll');
   var supportedEvents = [{
@@ -763,6 +763,10 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     return ((pollInfo || {}).poll_setting || {}).stayTunedTemplate || 'spectrum';
   }
 
+  function getOnPollClosing() {
+    return ((pollInfo || {}).poll_setting || {}).WEBOnPollClosing;
+  }
+
   return {
     init: initialize,
     register: register,
@@ -788,6 +792,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     mode: getMode,
     getStayTunedTemplate: getStayTunedTemplate,
     getPollInfo: getPollInfo,
-    getActivePollByAccountName: getActivePollByAccountName
+    getActivePollByAccountName: getActivePollByAccountName,
+    getOnPollClosing: getOnPollClosing
   };
-})(jQuery, options, viewType, demoMode, demoData, templateLinks, EventManager, UserToken, SecureRequest, QRCode);
+})(jQuery, options, viewType, demoMode, templateLinks, EventManager, UserToken, SecureRequest, QRCode);

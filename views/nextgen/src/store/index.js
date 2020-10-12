@@ -36,7 +36,7 @@ export default new Vuex.Store({
     WEBNextPollId: null,
     WEBNextType: 'none',
     WEBTemplateName: 'nextGen',
-    WEBOnPollClosing: 'results',
+    WEBOnPollClosing: 'tuned',
     WEBResultPageText: 'Results',
     WEBShowCorrectOption: false,
     WEBStoryLinkImage: null,
@@ -60,6 +60,7 @@ export default new Vuex.Store({
     environment: window.environment,
     basePath: window.basePath,
     viewType: window.viewType,
+    lastWebPollId: window.lastWebPollId,
     captchaEnabled: window.captchaEnabled,
     audienceQaEnabled: window.audienceQaEnabled,
     audienceQaLink: window.audienceQaLink,
@@ -171,6 +172,9 @@ export default new Vuex.Store({
     },
     SOCKET_ONERROR (state, event)  {
       console.error('WSS error', event);
+    },
+    SOCKET_RECONNECT(state, event) {
+      console.error('WSS reconnect', event);
     },
     toggleSetting(state, key, override) {
       state[key] = typeof override === 'boolean' ? override : !state[key];
@@ -356,13 +360,16 @@ export default new Vuex.Store({
         console.log('savePollSettings err', e);
       }
     },
-    async loadPollSettings({ state, dispatch }) {
+    async loadPollSettings({ state, commit, dispatch }) {
       try {
         const {
           data: {
             pollInfo
           }
         } = await axios.get(state.pollSettingsLink);
+        if (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId)) {
+          return commit('setActive', false);
+        }
         if ((state.previewData || {}).poll_setting) {
           pollInfo.poll_setting.WEBTemplateName = 'nextGen';
           pollInfo.poll_setting.WEBBackgroundURI = state.previewData.poll_setting.WEBBackgroundURI;
@@ -379,11 +386,13 @@ export default new Vuex.Store({
     async loadPollResults({ commit, getters }) {
       try {
         const {
-          data: {
-            percentages,
-            total
-          }
+          data
         } = await axios.get(getters.getPollResultsByIdLink);
+        if (!data) return;
+        const {
+          percentages,
+          total
+        } = data;
         commit('updateOptionsResult', percentages);
         commit('updateTotalVotes', total);
         commit('computeDisplayPercentages');

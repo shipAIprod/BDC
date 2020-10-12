@@ -44,7 +44,7 @@
       FeedbackUI.init();
       detectMissedEvents();
     });
-    PollSettings.init();
+    pollSettingsLink && PollSettings.init();
   }
 
   function initAnimation() {
