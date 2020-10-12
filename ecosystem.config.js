@@ -7,12 +7,12 @@ module.exports = {
     name: 'ballot-app',
     script: 'src/index.js',
     watch: true,
-    ignore_watch: ["node_modules", ".git", "spec", "EB", "public", "migrations"],
+    ignore_watch: ['node_modules', '.git', 'spec', 'EB', 'public', 'migrations', 'views/nextgen/node_modules'],
     watch_options: {
       followSymLinks: true
     },
     env: {
-      NODE_ENV: "local",
+      NODE_ENV: 'local',
       PORT: 9000,
       FRONTEND_PORT: 8080,
       CDN_ORIGIN: '',
@@ -34,6 +34,9 @@ module.exports = {
       AUTH_API_URL: 'https://authl.excitem.com',
       SERVERLESS_REGION: 'us-west-1',
       AWS_SERVERLESS_STAGE: 'local',
+      AWS_ACCOUNT_ID: '882163635758',
+      WSS_BROADCAST_SNS_TOPIC: 'ballotWebsocketEvent',
+      WSS_URL: 'wss://ha1bxt8783.execute-api.us-west-1.amazonaws.com/local/',
       API_ROOT: 'http://localhost:9000/',
       stripePublishableKey: 'pk_test_x92KXQbyZ2QdschTVW8h3NAo',
       stripeSecretKey: 'sk_test_GbCK3jYIUQe5uAXZBhdeOarW',
@@ -61,7 +64,7 @@ module.exports = {
       RELEASE_DATE: now,
     },
     env_staging: {
-      NODE_ENV: "staging",
+      NODE_ENV: 'staging',
       CDN_ORIGIN: 'https://pq.excitem.com',
       SERVER_ORIGIN: 'https://pollqa.excitem.com',
       CACHE_URL: 'ballot-staging.vfn5vb.0001.use2.cache.amazonaws.com',
@@ -70,6 +73,7 @@ module.exports = {
       AUTH_API_URL: 'https://authqa.excitem.com',
       SERVERLESS_REGION: 'us-east-2',
       AWS_SERVERLESS_STAGE: 'staging',
+      WSS_URL: 'wss://ct0yduyp6e.execute-api.us-east-2.amazonaws.com/staging/',
       DATABASE_URL: 'ballot-staging-2.cluster-chpy1foll7ej.us-east-2.rds.amazonaws.com',
       DATABASE_NAME: 'ballot_staging',
       DATABASE_USER: 'excitem',
@@ -87,7 +91,7 @@ module.exports = {
       RELEASE_DATE: now,
     },
     env_preprod: {
-      NODE_ENV: "preprod",
+      NODE_ENV: 'preprod',
       CDN_ORIGIN: 'https://pp.excitem.com',
       SERVER_ORIGIN: 'https://pollpre.excitem.com',
       CACHE_URL: 'ballot-preproduction.sryihh.0001.usw2.cache.amazonaws.com',
@@ -96,6 +100,7 @@ module.exports = {
       AUTH_API_URL: 'https://authpre.excitem.com',
       SERVERLESS_REGION: 'us-west-2',
       AWS_SERVERLESS_STAGE: 'preprod',
+      WSS_URL: 'wss://f57ac4czga.execute-api.us-west-2.amazonaws.com/preprod/',
       DATABASE_URL: 'ballot-preprod.cluster-clv6vjoixxgq.us-west-2.rds.amazonaws.com',
       DATABASE_NAME: 'ballot_preprod',
       DATABASE_USER: 'admin',
@@ -113,7 +118,7 @@ module.exports = {
       RELEASE_DATE: now,
     },
     env_prod: {
-      NODE_ENV: "prod",
+      NODE_ENV: 'prod',
       CDN_ORIGIN: 'https://p.excitem.com',
       SERVER_ORIGIN: 'https://poll.excitem.com',
       CACHE_URL: 'ballot-prod.argbxu.0001.use1.cache.amazonaws.com',
@@ -147,6 +152,6 @@ module.exports = {
       RELEASE_DATE: now,
     },
     instances: 1,
-    exec_mode: "cluster"
+    exec_mode: 'cluster'
   }]
 };

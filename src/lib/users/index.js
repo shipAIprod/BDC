@@ -28,6 +28,18 @@ export const getOne = async (userId) => {
   }
 };
 
+export const getByEmail = async (email) => {
+  try {
+    return await User.findOne({
+      where: {
+        email
+      }
+    });
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'USER_GET_ONE_BY_EMAIL', status: 500 });
+  }
+};
+
 export const haveUserByEmail = async (email) => {
   try {
     return await User.count({
@@ -184,6 +196,22 @@ export const getUserByAccountName = (accountName, cb) => {
     .catch((error) => cb(error));
 };
 
+// #todo replace all getUserByAccountName with getUserByAccountNameAsync and rename this one
+export const getUserByAccountNameAsync = async (accountName, cb) => {
+  try {
+    return await User.findOne({
+      where: { accountName },
+      raw: true
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'GET_USER_BY_ACCOUNT_NAME',
+      statusCode: 404
+    });
+  }
+};
+
 //TODO: CONSOLIDATE WITH getBasicInfoByPollId
 export const getUserByPollId = (pollId, cb) =>
   Poll.findOne({
@@ -208,6 +236,8 @@ export const getUserToken = async (token) => {
 export const isFreeAccount = (user) => user.plan && planLib.isFree(user.plan.price);
 
 export const isAdmin = (user) => user.groups && user.groups.some(({ name }) => groupLib.isAdmin(name));
+
+export const isPasswordRequired = (user) => (!user.password || user.password.length === 0);
 
 export const toJSON = (user) => {
   const copy = {

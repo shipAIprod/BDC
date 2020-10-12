@@ -96,6 +96,7 @@
   </div>
   <footer class="footer" data-iframe-height="1"></footer>
   <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/es6-promise@4/dist/es6-promise.auto.min.js"></script>
   <script src="socket.io/socket.io.js"></script>
   <script src="static/js/lib/bootstrap.min.js"></script>
   <script src="static/js/lib/prefixfree.min.js"></script>
@@ -124,8 +125,10 @@
     initPollId = '<%- initPollId %>',
     accountName = '<%- accountName %>',
     viewType = '<%- viewType %>',
+    previewData = '<%- previewData %>'
     demoMode = <%- demoMode %>,
     demoData = <%- pollInfo %>,
+    pollSettingsLink = '<%- pollSettingsLink %>',
     options = {},
     UIElements = {
       onAnimation: '.animatedin',
@@ -153,7 +156,9 @@
     templateLinks = <%- templateLinks %>;
 
   </script>
+  <script src="static/js/presentation/2.0/data/userStore.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/qr-code.js<%- versionSuffix %>"></script>
+  <script src="static/js/play/pollSettings.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/data/pollStore.js<%- versionSuffix %>"></script>
   <script src="static/js/feedback/feedbackList.js"></script>
   <script src="static/js/play/view/stayTuned.js"></script>

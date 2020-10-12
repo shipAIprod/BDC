@@ -1,0 +1,35 @@
+const SNS = require('../aws/sns');
+const BallotError = require('../BallotError');
+
+const actions = {
+  newActive: 'setNewActivePoll',
+  change: 'updatePollSettings',
+  results: 'setResults',
+  feedback: 'setFeedback'
+};
+
+const broadcast = async ({ resourceType, resourceId, eventName, payload }) => {
+  try {
+    console.log('broadcast', resourceType, resourceId, eventName);
+    await SNS.publish({
+      topic: process.env.WSS_BROADCAST_SNS_TOPIC,
+      message: {
+        groupName: `${resourceType}:${resourceId}`,
+        data: {
+          action: actions[eventName] || eventName,
+          payload
+        }
+      }
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'WEBSOCKET_BROADCAST',
+      statusCode: 500
+    });
+  }
+};
+
+module.exports = {
+  broadcast
+};

@@ -1,64 +1,54 @@
-import connection from '../../modules/DDBConnection';
 import * as updateFeedback from '../../controllers/feedback/update';
 import deleteFeedback from '../../controllers/feedback/delete';
+import * as feedbackLib from '../../lib/feedback';
 import clients from '../event/clients';
+import BallotError from '../../lib/errors/BallotError';
 
-function updateUsers({pollId, feedbackId, oldState, newState}) {
-  clients.broadcast('/poll', pollId, 'feedback', {
+function updateUsers({ pollId, accountName, feedbackId, oldState, newState, feedback }) {
+  const data = {
     delta: true,
-    set: [
-      {
-        action: 'move',
-        feedbackId,
-        oldState,
-        newState,
-      },
-    ],
-  });
-}
-
-export const stateChange = async (req, res) => {
-  const { id: feedbackId, oldState, newState, pollId } = req.body;
-  if (!feedbackId || !oldState || !newState || !pollId ||
-    ['archived', 'unread', 'starred', 'profane'].indexOf(oldState) === -1 ||
-    ['archived', 'unread', 'starred', 'profane', 'removed'].indexOf(newState) === -1) {
-    return res.status(400).json('Invalid data');
-  }
-  const onFeedbackUpdated = (err) => {
-    if (err) {
-      console.log('Feedback stateChange failed:', err);
-      return res.status(400).json('Failed to update feedback');
-    }
-    updateUsers({
-      pollId,
+    set: [{
+      action: 'move',
       feedbackId,
       oldState,
       newState,
-    });
-    res.json(true);
+      feedback
+    }]
   };
-
-  if (newState === 'removed') {
-    remove(feedbackId, onFeedbackUpdated);
+  if (pollId === -1) {
+    clients.broadcast('/user', accountName, 'feedback', data);
   } else {
-    try {
-      await updateFeedback.state(req.user.id, feedbackId, newState);
-      onFeedbackUpdated(null, true);
-    } catch (err) {
-      onFeedbackUpdated(err);
-    }
+    clients.broadcast('/poll', pollId, 'feedback', data);
   }
 }
 
-function remove(feedbackId, cb) {
-  const params = {
-    TableName: 'feedback',
-    Key: {
+export const stateChange = async (req, res, next) => {
+  try {
+    const { id: feedbackId, oldState, newState, pollId } = req.body;
+    const { accountName } = req.user;
+    if (!feedbackId || !oldState || !newState || !pollId ||
+      ['archived', 'unread', 'starred', 'profane'].indexOf(oldState) === -1 ||
+      ['archived', 'unread', 'starred', 'profane', 'removed'].indexOf(newState) === -1) {
+      throw new BallotError({ message: 'Invalid data', id: 'STATE_CHANGE', statusCode: 400 });
+    }
+    if (pollId === -1 && !accountName) {
+      throw new BallotError({ message: 'AccountName is missing', id: 'STATE_CHANGE', statusCode: 400 });
+    }
+    const feedback = newState === 'removed' ?
+      await feedbackLib.remove(feedbackId) :
+      await updateFeedback.state(req.user.id, feedbackId, newState);
+    updateUsers({
+      pollId,
+      accountName,
       feedbackId,
-    },
-  };
-
-  connection.delete(params, cb);
+      oldState,
+      newState,
+      feedback
+    });
+    res.json(true);
+  } catch (e) {
+    next(e);
+  }
 }
 
 export const deleteForPoll = (req, res) => {
@@ -75,7 +65,8 @@ export const deleteForPoll = (req, res) => {
 export const deleteForUser = (req, res) => {
   const {
     user: {
-      id: userId
+      id: userId,
+      accountName
     },
     params: {
       state
@@ -83,7 +74,8 @@ export const deleteForUser = (req, res) => {
   } = req;
   deleteFeedback.forUser({
     state,
-    userId
+    userId,
+    accountName
   }, (err, info) => err ? res.status(500).end() : res.json(info).end());
 };
 
@@ -91,10 +83,11 @@ export const archiveForUser = async (req, res, next) => {
   try {
     const {
       user: {
-        id: userId
+        id: userId,
+        accountName
       }
     } = req;
-    res.json(await updateFeedback.archiveAll({ userId, pollId: -1 }));
+    res.json(await updateFeedback.archiveAll({ userId, pollId: -1, accountName }));
   } catch (e) {
     next(e);
   }

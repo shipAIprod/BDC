@@ -1,0 +1,330 @@
+<template>
+  <section :class="['poll-wrap', { loaded, hide: shouldHide }]" :style="{ 
+    fontFamily: fontFamilyCSS
+  }">
+    <transition name="navheader">
+      <NavHeader v-if="headerEnabled" />
+    </transition>
+    <div class="swpoll-content">
+      <Admin v-if="showAdmin" />
+      <transition name="preloader">
+        <Preloader v-if="!loaded" />
+      </transition>
+      <Background />
+      <transition name="block-1">
+        <Timer v-if="loaded && showTimer || showThankYou" />
+      </transition>
+      <transition name="block-2">
+        <HeaderImage v-if="loaded && headerImage" />
+      </transition>
+      <transition name="block-3">
+        <Question v-if="loaded" />
+      </transition>
+      <Options v-if="loaded" />
+      <transition name="block-5">
+        <PoweredBy v-if="loaded" />
+      </transition>
+      <StayTuned v-if="(isVoteable && !loaded) || (!isVoteable && WEBOnPollClosing === 'tuned')" />
+    </div>
+  </section>
+</template>
+
+<script>  
+import { mapState, mapGetters, mapActions } from 'vuex';
+
+import Admin from './components/Admin';
+import NavHeader from './components/NavHeader';
+import Preloader from './components/Preloader';
+import Background from './components/Background';
+import Timer from './components/Timer';
+import HeaderImage from './components/HeaderImage';
+import Question from './components/Question';
+import Options from './components/Options';
+import PoweredBy from './components/PoweredBy';
+import StayTuned from './components/StayTuned';
+
+export default {
+  name: 'App',
+  components: {
+    Admin,
+    NavHeader,
+    Preloader,
+    Background,
+    Timer,
+    HeaderImage,
+    Question,
+    Options,
+    PoweredBy,
+    StayTuned
+  },
+  computed: {
+    shouldHide() {
+      return !this.isVoteable && this.WEBOnPollClosing === 'hide';
+    },
+    ...mapState([
+      'activeLinkParams',
+      'showAdmin',
+      'showTimer',
+      'headerImage',
+      'showThankYou',
+      'loaded',
+      'fontId',
+      'fontProvider',
+      'templateLinks',
+      'WEBVotingEnabled',
+      'WEBOnPollClosing',
+      'isActive',
+      'votingComplete'
+    ]),
+    ...mapGetters([
+      'fontFamilyCSS',
+      'accountName',
+      'pollId',
+      'oldPollId',
+      'templateName',
+      'viewType',
+      'isVoteable',
+      'websocketConnected',
+      'isDynamicLink',
+      'headerEnabled'
+    ])
+  },
+  watch: {
+    websocketConnected(connected) {
+      if(connected) {
+        ['dynamic', 'nextLink'].indexOf(this.viewType) !== -1 && this.accountName &&
+        this.$socket.sendObj({
+          action: 'join',
+          groupName: `/poll:${this.accountName}`
+        });
+        this.pollId && this.$socket.sendObj({
+          action: 'join',
+          groupName: `/poll:${this.pollId}`
+        });
+      }
+    },
+    pollId(newPollId) {
+      if(!this.websocketConnected || this.oldPollId === newPollId) return;
+      this.oldPollId && this.$socket.sendObj({
+        action: 'leave',
+        groupName: `/poll:${this.oldPollId}`
+      });
+      this.$socket.sendObj({
+        action: 'join',
+        groupName: `/poll:${newPollId}`
+      });
+    },
+    templateName(name) {
+      console.log(name);
+      if(name !== 'nextGen') {
+        window.location.reload();
+      }
+    }
+  },
+  methods: {
+    ...mapActions(['loadFont', 'loadPollSettings', 'loadPollResults'])
+  },
+  async mounted() {
+    this.loadFont({
+      id: this.fontId,
+      provider: this.fontProvider
+    });
+    await this.loadPollSettings();
+    await this.loadPollResults();
+  }
+}
+</script>
+
+<style lang="scss">
+:root {
+  --font-body: Circular, Helvetica Neue, Helvetica, Arial, sans-serif;
+  --font-head: Circular, Helvetica Neue, Helvetica, Arial, sans-serif;
+  --background-img: none;
+  --background-color: #3A7FCF;
+  --text-color: #fff;
+  --content-block-width: 460px;
+
+  --preloader-bg: #3A7FCF;
+
+  --padding-hor: 40px;
+  --padding-vert: 20px;
+
+  --secondary-color: #6E5ABF;
+  
+  --question-color: #fff;
+  --question-fontsize: 20px;
+  --question-topmmargin: 30px;
+  --question-bottommargin: 30px;
+
+  --question-image-max-height: 140px;
+  
+  --answer-color: #fff;
+  --answer-gradient: linear-gradient(180deg, #2D5F9B 0%, #143162 100%);
+  --answer-bg: #2D5F9B;
+  --answer-fontsize: 18px;
+  --answer-bottommargin: 10px;
+  --answer-bordercolor: #fff;
+  --answer-borderactivecolor: #aee5f3;
+  --answer-bg-active: #fff;
+  --answer-bg-activeRGB: 255,255,255;
+  --answer-active: #222;
+  --answer-borderwidth: 1px;
+  --answer-borderactivewidth: 3px;
+  --answer-radius: 30px;
+  --answer-padding-ver: 8px;
+  --answer-padding-hor: 20px;
+  --answer-min-height: 50px;
+
+  --answer-img-width: 40px;
+  --answer-img-height: 40px;
+  --answer-img-radius: 50%;
+
+  --result-bar-bg: rgba(255,255,255,.3);
+  --result-bar-color: #fff;
+  --result-bar-fontsize: 80px;
+  --result-bar-correct-bg: #3ad67f;
+  --result-bar-correct-bgRGB: rgba(58, 214, 127, 0.7);
+  --result-bar-correct-color: #fff;
+
+  --form-bg: transparent;
+  --form-color: rgba(0,0,0,.8);
+  --form-placeholder-color: rgba(255,255,255,.5);
+  --form-height: 50px;
+
+  --button-radius: 30px;
+  --button-bg: #3ad67f;
+  --button-color: #fff;
+
+  --success-color: #3ad67f;
+  --danger-color: #ff7676;
+  --white: #fff;
+}
+
+@keyframes pop {
+  0% {
+    opacity:0;
+    transform: translate(-50%, -50%) scale(.2);
+  }
+  100% {
+    opacity:1.00;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes fadepop {
+  0% {
+    opacity:0;
+    transform: scale(.2);
+  }
+  100% {
+    opacity:1.00;
+    transform: scale(1);
+  }
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  color: var(--text-color);
+  margin: 0;
+  height: 100%; 
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.poll-wrap {  
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  background-color: var(--background-color);
+}
+
+.swpoll-content {
+  padding: 0 var(--padding-hor);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  flex: 1 1 auto;
+  width: 100%;
+
+  @media only screen and (min-width: 650px) { 
+    max-width: var(--content-block-width);
+    margin: 0 auto;
+  }
+}
+
+* + .swpoll-content {
+  padding: 60px 0 0 0;
+}
+
+.preloader-enter-active, .preloader-leave-active {
+  transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: 250ms;
+}
+.preloader-enter, .preloader-leave-to {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.navheader-enter-active, .navheader-leave-active {
+  transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: 250ms;
+}
+.navheader-enter, .navheader-leave-to {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.block-1-enter-active, .block-1-leave-active,
+.block-2-enter-active, .block-2-leave-active,
+.block-3-enter-active, .block-3-leave-active,
+.block-4-enter-active, .block-4-leave-active,
+.block-5-enter-active, .block-5-leave-active {
+  transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.block-1-enter-active, .block-1-leave-active {
+  transition-delay: 500ms;
+}
+.block-2-enter-active, .block-2-leave-active {
+  transition-delay: 600ms;
+}
+.block-3-enter-active, .block-3-leave-active {
+  transition-delay: 700ms;
+}
+.block-4-enter-active, .block-4-leave-active {
+  transition-delay: 800ms;
+}
+.block-5-enter-active, .block-5-leave-active {
+  transition-delay: 1200ms;
+}
+
+.block-1-enter,
+.block-2-enter,
+.block-3-enter,
+.block-4-enter,
+.block-5-enter {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.block-1-enter-to,
+.block-2-enter-to,
+.block-3-enter-to,
+.block-4-enter-to,
+.block-5-enter-to {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hide {
+  display: none;
+}
+</style>

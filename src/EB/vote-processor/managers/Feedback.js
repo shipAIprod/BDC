@@ -3,13 +3,13 @@ const Clients = require('../helpers/Clients');
 const Cache = require('../helpers/Cache');
 const utils = require('../helpers/utils');
 const async = require('async');
-const Filter = require('bad-words');
+const common = require('../helpers/common');
 
 const DDBBatchLimit = 25;
 const tableName = 'feedback';
 let feedback = [];
-let pollFeedback = {};
-const filter = new Filter();
+const pollFeedback = {};
+const userFeedback = {};
 
 function batchPut() {
   if(!feedback.length) return;
@@ -53,62 +53,29 @@ function onTick() {
 }
 
 function notifyClients() {
-  for(var pollId in pollFeedback) {
-    if(!pollFeedback.hasOwnProperty(pollId)) continue;
-    broadcast(pollId);
+  for (const pollId of Object.keys(pollFeedback)) {
+    broadcastPoll(pollId);
     delete pollFeedback[pollId];
+  }
+  for (const accountName of Object.keys(userFeedback)) {
+    broadcastUser(accountName);
+    delete userFeedback[accountName];
   }
 }
 
-function broadcast(pollId) {
+function broadcastPoll(pollId) {
   pollId !== -1 && Clients.broadcast('poll', pollId, 'feedback', {
     delta: true,
     set: pollFeedback[pollId]
   });
 }
 
-const isUserLevelFeatureEnabled = async (userId, featureName) => {
-  const userInfo = await docClient.get({
-    TableName: 'user-info',
-    Key: {
-      'userId': +userId
-    }
-  }).promise();
-  return (userInfo.Item || {})[featureName];
-};
-
-const isPollLevelFeatureEnabled = async (pollId, featureName) => {
-  const pollInfo = await docClient.get({
-    TableName: 'poll',
-    Key: {
-      'pollId': +pollId
-    }
-  }).promise();
-  return (pollInfo.Item || {})[featureName];
-};
-
-const isProfane = async (feedbackInfo) => {
-  try {
-    const profanityEnabled = (feedbackInfo || {}).pollId !== -1 ?
-      await isPollLevelFeatureEnabled(feedbackInfo.pollId, 'profanityFilterEnabled') :
-      await isUserLevelFeatureEnabled(feedbackInfo.userId, 'profanityFilterEnabled');
-    return profanityEnabled && filter.isProfane(feedbackInfo.feedback);
-  } catch (e) {
-    console.log('isProfane function failed. Error:', e);
-    return false;
-  }
-};
-
-const isAnonymous = async (feedbackInfo) => {
-  try {
-    return ((feedbackInfo || {}).pollId !== -1 ?
-      await isPollLevelFeatureEnabled(feedbackInfo.pollId, 'anonymityEnabled') :
-      await isUserLevelFeatureEnabled(feedbackInfo.userId, 'anonymityEnabled'));
-  } catch (e) {
-    console.log('isAnonymous function failed. Error:', e);
-    return false;
-  }
-};
+function broadcastUser(accountName) {
+  Clients.broadcast('user', accountName, 'feedback', {
+    delta: true,
+    set: userFeedback[accountName]
+  });
+}
 
 async function processFeedback(feedbackInfo, callback) {
   if (!feedbackInfo.accountId || isNaN(+feedbackInfo.accountId) ||
@@ -122,39 +89,61 @@ async function processFeedback(feedbackInfo, callback) {
 
   const feedbackId = utils.uuidv4();
   const timeReceived = new Date().getTime();
+  const { accountName } = feedbackInfo;
 
+  const item = feedbackInfo.parentFeedbackId ?
+    {
+      feedbackId: feedbackId,
+      parentFeedbackId: feedbackInfo.parentFeedbackId,
+      accountId: +feedbackInfo.accountId,
+      message: feedbackInfo.feedback,
+      receivedTimeStamp: timeReceived
+    } :
+    {
+      feedbackId: feedbackId,
+      userId: +feedbackInfo.userId,
+      accountId: +feedbackInfo.accountId,
+      accountIdType: feedbackInfo.accountIdType,
+      pollId: +feedbackInfo.pollId,
+      author: feedbackInfo.voterId,
+      receivedTimeStamp: timeReceived,
+      state: await common.isProfane(feedbackInfo) ? 'profane' : 'unread',
+      isAnonymous: await common.isAnonymous(feedbackInfo) ? 1 : 0,
+      source: feedbackInfo.source,
+      message: feedbackInfo.feedback,
+      authorName: feedbackInfo.authorName || '',
+      authorEmail: feedbackInfo.authorEmail || '',
+      type: feedbackInfo.feedbackType || '',
+      voteCount: feedbackInfo.voteCount || 0
+    };
   feedback.push({
     PutRequest: {
-      Item: {
-        feedbackId: feedbackId,
-        userId: +feedbackInfo.userId,
-        accountId: +feedbackInfo.accountId,
-        accountIdType: feedbackInfo.accountIdType,
-        pollId: +feedbackInfo.pollId,
-        author: feedbackInfo.voterId,
-        receivedTimeStamp: timeReceived,
-        state: await isProfane(feedbackInfo) ? 'profane' : 'unread',
-        isAnonymous: await isAnonymous(feedbackInfo) ? 1 : 0,
-        source: feedbackInfo.source,
-        message: feedbackInfo.feedback,
-        authorName: feedbackInfo.authorName || '',
-        authorEmail: feedbackInfo.authorEmail || '',
-        type: feedbackInfo.feedbackType || '',
-        voteCount: feedbackInfo.voteCount || 0
-      }
+      Item: item
     }
   });
 
-  if(!pollFeedback[+feedbackInfo.pollId]) {
-    pollFeedback[+feedbackInfo.pollId] = [];
-  }
-  pollFeedback[+feedbackInfo.pollId].push({
+  !pollFeedback[+feedbackInfo.pollId] && (pollFeedback[+feedbackInfo.pollId] = []);
+  accountName && !userFeedback[accountName] && (userFeedback[accountName] = []);
+
+  feedbackInfo.pollId !== -1 && pollFeedback[+feedbackInfo.pollId].push({
     feedbackId: feedbackId,
     pollId: +feedbackInfo.pollId,
     receivedTimeStamp: timeReceived,
-    state: await isProfane(feedbackInfo) ? 'profane' : 'unread',
-    isAnonymous: await isAnonymous(feedbackInfo) ? 1 : 0,
+    state: await common.isProfane(feedbackInfo) ? 'profane' : 'unread',
+    isAnonymous: await common.isAnonymous(feedbackInfo) ? 1 : 0,
     source: feedbackInfo.source,
+    message: feedbackInfo.feedback
+  });
+
+  accountName && userFeedback[accountName].push({
+    action: feedbackInfo.parentFeedbackId ? 'reply' : 'submit',
+    feedbackId: feedbackId,
+    receivedTimeStamp: timeReceived,
+    author: feedbackInfo.voterId,
+    authorName: feedbackInfo.authorName || '',
+    parentFeedbackId: feedbackInfo.parentFeedbackId,
+    state: await common.isProfane(feedbackInfo) ? 'profane' : 'unread',
+    isAnonymous: await common.isAnonymous(feedbackInfo) ? 1 : 0,
     message: feedbackInfo.feedback
   });
   callback(false);

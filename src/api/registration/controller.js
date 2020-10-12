@@ -1,6 +1,6 @@
 import request from 'request-promise-native';
 import * as Sentry from '@sentry/node';
-import { getCountryCallingCode } from 'libphonenumber-js';
+import { parseNumber, getCountryCallingCode } from 'libphonenumber-js';
 import { body as checkBody, validationResult } from 'express-validator';
 
 import User from '../../models/user';
@@ -610,34 +610,36 @@ const updatePollTextReplies = async (userId) => {
   await processTextReplyUpdates(polls);
 };
 
+const googleRecaptcha = (token) =>
+  request({
+    method: 'POST',
+    uri: 'https://www.google.com/recaptcha/api/siteverify',
+    form: {
+      secret: process.env.GRECAPTCHA_SECRET_KEY,
+      response: token
+    },
+    json: true
+  });
+
 const reCaptchaVerify = async (req, res, next) => {
   const {
     extra
   } = req.body;
   try {
-    if(!extra || !extra.recaptchaToken) {
+    if (!extra || !extra.recaptchaToken) {
       throw new Error('Missing recaptchaToken');
     }
-    const reCaptchaRes = await request({
-      method: 'POST',
-      uri: 'https://www.google.com/recaptcha/api/siteverify',
-      form: {
-        secret: process.env.GRECAPTCHA_SECRET_KEY,
-        response: extra.recaptchaToken
-      },
-      json: true
-    });
-    if(!reCaptchaRes.success ||
-       reCaptchaRes.action !== 'signup' ||
-       reCaptchaRes.score < 0.5) {
-      // @todo: Temporarily removing this, as it's eating away half our traffic
-      // throw new Error('Possible BOT/FAKE request');
-      Sentry.captureMessage(reCaptchaRes);
+    const {
+      success,
+      action,
+      score
+    } = await googleRecaptcha(extra.recaptchaToken);
+    if (!success || action !== 'signup' || score < 0.5) {
+      throw new Error('Possible BOT/FAKE request');
     }
     next();
-  } catch(e) {
-    console.log('Failed reCaptchaVerify', e);
-    res.status(400).end();
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'RECAPTCHA_VERIFY', statusCode: 400 });
   }
 };
 

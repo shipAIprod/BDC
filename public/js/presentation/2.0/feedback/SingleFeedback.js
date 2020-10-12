@@ -1,6 +1,7 @@
 var SingleFeedbackView = (function () {
   'use strict';
 
+  var qaSingleContainer = '.presentation__qasingle';
   var containerClass = '.list-questions-single';
   var childClass = '.question.common';
   var timeStampAttr = 'data-timestamp';
@@ -26,7 +27,10 @@ var SingleFeedbackView = (function () {
           $(containerClass).trigger('add.owl.carousel', [$question, 0]);
         }
       } else if(question.action === 'remove') {
-        $(containerClass).trigger('remove.owl.carousel', $('[data-id="' + id + '"]').closest('.owl-item').index());
+        var indexToRemove = $('[data-id="' + id + '"]').closest('.owl-item').index();
+        $(containerClass)
+          .data('owlCarousel')
+          .removeItem(indexToRemove);
       }
     }
     init && initialize();
@@ -62,7 +66,8 @@ var SingleFeedbackView = (function () {
   function clear() {
     updateFeedbackTimeT && clearInterval(updateFeedbackTimeT);
     $(containerClass).trigger('destroy.owl.carousel');
-    $(containerClass).empty();
+    $(containerClass).remove();
+    $(qaSingleContainer).append('<div class="list-questions-single"></div>');
   }
 
   function refresh() {

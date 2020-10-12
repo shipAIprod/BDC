@@ -23,6 +23,7 @@ var View = (function() {
         var header = $('.header-template .grid-head').clone();
         $('body').append(header);
         $('body').addClass('has-header');
+        $('.go-to-audienceQa').attr('href', audienceQaLink + '?' + Poll.getActiveLinkParams());
       }
     }
   }
@@ -58,14 +59,17 @@ var View = (function() {
       id: 'stay-tuned-iframe',
       frameborder: 0,
       scrolling: 'no',
-      class: 'stay-tuned__iframe'
+      class: 'stay-tuned__iframe noActivePoll'
     });
 
     $('body').append(stayTunedFrame);
   }
 
-  function showNoActivePoll() {
+  function showNoActivePoll(onClosing) {
     if (noActivePoll) return;
+    if (onClosing === 'hide') {
+      $('body').hide();
+    }
     noActivePoll = true;
     showNoActiveScreen();
     $('body').addClass('noActive');
@@ -83,11 +87,11 @@ var View = (function() {
       initNoActivePoll();
     }
 
-    $('.noActivePoll').animate({ 'bottom': '0%' }, 500, 'easeOutBounce');
+    $('.noActivePoll').show();
   }
 
   function hideNoActiveScreen() {
-    $('.noActivePoll').animate({ 'bottom': '120%' }, 500, 'easeInBack');
+    $('.noActivePoll').hide();
   }
 
   function showResults() {

@@ -10,12 +10,12 @@ import logger from '../../controllers/aws/logging';
 import {UnauthorizedError} from '../../lib/errors/http';
 import PollSettings from '../../models/poll_settings';
 import stopPoll from '../../controllers/poll/stop';
-import getUser from '../../controllers/user/get';
 import VotePercentages from '../../api/poll/votePercentages';
 import clients from '../event/clients';
 import hash from 'hash.js';
 import * as userLib from '../../lib/users';
 import ActivationLock from '../../controllers/poll/activationLock';
+import * as webPollLib from '../../lib/webPoll';
 const { Op } = require('sequelize');
 
 /**
@@ -80,7 +80,7 @@ const stopUsingLink = (req, res) => {
  * @param req
  * @param res
  */
-const remove = (req, res) => {
+const remove = (req, res, next) => {
   const pollId = +req.query.pollId;
   const userId = req.user.id;
 
@@ -90,17 +90,20 @@ const remove = (req, res) => {
         pollId,
         isDeletion: true,
         userId
-      }, (err) => {
-        if(err) {
+      }, async (err) => {
+        if (err) {
           return res.status(400).json({ error: 'Failed to remove'});
         }
-        update.pollPositionsOnPollDeletion(pollId, req.user.id, (err) => {
-          if(err) {
-            return res.status(400).end({ error: 'Failed to re-order polls'});
-          }
-          res.send();
+        webPollLib.stopPoll(pollId).then(() => {
+          update.pollPositionsOnPollDeletion(pollId, req.user.id, (err) => {
+            if (err) {
+              return res.status(400).end({ error: 'Failed to re-order polls'});
+            }
+            res.send();
+          });
+        }).catch((err) => {
+          next(err);
         });
-
       });
     }, error => res.status(400).json({ error}));
 };
@@ -177,7 +180,13 @@ const activate = async (req, res, next) => {
                     lock.unlock();
                     return res.status(400).json({ error: 'Failed to activate' });
                   }
-                  doActivate(poll.id);
+                  webPollLib.stopPoll(poll.id)
+                    .then(() => {
+                      doActivate(poll.id);
+                    }).catch((err) => {
+                      lock.unlock();
+                      next(err);
+                    });
                 });
                 console.log('Poll settings updated for poll ', pollId);
                 console.log('returned data  ', data);

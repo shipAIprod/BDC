@@ -150,19 +150,19 @@ var BrowserStorage = (function() {
   }
 
   function setForInstance(key, value) {
-    instanceMode === 'edit' && instanceStore.set(key, value);
+    instanceStore.set(key, value);
   }
 
   function removeForInstance(key) {
-    instanceMode === 'edit' && instanceStore.remove(key);
+    instanceStore.remove(key);
   }
 
   function clearFromInstance() {
-    instanceMode === 'edit' && instanceStore.clear && instanceStore.clear();
+    instanceStore.clear && instanceStore.clear();
   }
 
   function save(cb) {
-    (instanceMode === 'edit' && instanceStore.saveAsync) ? instanceStore.saveAsync(cb) : cb();
+    instanceStore.saveAsync ? instanceStore.saveAsync(cb) : cb();
   }
 
   function setInstanceStore(newInstanceStore) {
@@ -171,6 +171,35 @@ var BrowserStorage = (function() {
 
   function setInstanceMode(newMode) {
     instanceMode = newMode;
+  }
+
+  const listeners = {
+    pollSettings: []
+  };
+  const listenerData = {};
+
+  function publish(event, data) {
+    if (!listeners[event]) return;
+    data = data || '';
+    for (var i = 0; i < listeners[event].length; ++i) {
+      listeners[event][i](data);
+      listenerData[event] = data;
+    }
+  }
+
+  function subscribe(event, cb) {
+    var eventNameFound = false;
+    for (var eventName in listeners) {
+      if (event === eventName) {
+        eventNameFound = true;
+        break;
+      }
+    }
+    if (!eventNameFound || typeof cb !== 'function') return;
+    listeners[event].push(cb);
+    if (listenerData[event]) {
+      cb(listenerData[event]);
+    }
   }
 
   init();
@@ -183,6 +212,8 @@ var BrowserStorage = (function() {
     clear: clear,
     setInstanceMode: setInstanceMode,
     newInstanceStore: setInstanceStore,
+    publish: publish,
+    subscribe: subscribe
   };
 
 })();

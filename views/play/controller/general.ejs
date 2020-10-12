@@ -35,16 +35,19 @@ var initAnim = false,
     }, 500, true);
 
 $(document).ready(function() {
-  View.init();
-  hasAuthStep && awaitAuth();
-  gamification && gamification.init(hasAuthStep);
-  View.checkStoryLinkSupport($('.templates .story-link').length);
-  preloader();
+  BrowserStorage.subscribe('pollSettings', function(data) {
+    console.log('pollSettings', data);
+    View.init();
+    hasAuthStep && awaitAuth();
+    gamification && gamification.init(hasAuthStep);
+    View.checkStoryLinkSupport($('.templates .story-link').length);
+    preloader();
 
-  if (!Poll.hasActiveLink()) return;
-  refreshView();
-  setupReactivity();
-  Poll.isDynamicLink() && detectMissedActivePollEvent();
+    if (!Poll.hasActiveLink()) return;
+    refreshView();
+    setupReactivity();
+    Poll.isDynamicLink() && detectMissedActivePollEvent();
+  });
 });
 
 //-- Show Form and Results --//
@@ -200,6 +203,7 @@ function detectMissedActivePollEvent() {
   accountName && Poll.getActivePollByAccountName(accountName, function(err, activePoll) {
     ++activePollRequestCount;
     if (!err && ((activePoll && !Poll.isActive() && activePoll.WEB) || (!activePoll && Poll.isActive()))) {
+      console.log('detectMissedActivePollEvent', accountName, err, Poll.isActive(), activePoll);
       routeToActivePoll();
     } else {
       if (activePollRequestCount >= 10) return;
@@ -577,8 +581,8 @@ function putVoteOption(optionData, index, isLastOption) {
   $row.hasClass('vote') && openingAnim && $row.addClass('active');
 
   // Option Image
-  if (typeof optionData.optionImage === 'string') {
-    $row.find('.poll-item-img img:not(.circle-reflection)').attr('src', assetsLink + optionData.optionImage);
+  if (typeof optionData.image === 'string') {
+    $row.find('.poll-item-img img:not(.circle-reflection)').attr('src', assetsLink + optionData.image);
   } else {
     $row.find('.poll-item-img').addClass('no-image');
   }
@@ -663,8 +667,8 @@ function putResultOption(optionData, index) {
   $row.find('.option-index').text(index);
 
   // Option Image
-  if (typeof optionData.optionImage === 'string') {
-    $row.find('.result-item-img img').attr('src', assetsLink + optionData.optionImage);
+  if (typeof optionData.image === 'string') {
+    $row.find('.result-item-img img').attr('src', assetsLink + optionData.image);
   } else {
     $row.find('.result-item-img').addClass('no-image');
   }
@@ -735,7 +739,7 @@ function refreshView(results) {
   console.log('refreshView');
   if (!Poll.isActive()) {
     if (Poll.onClosing() !== 'results') {
-      View.setInactive();
+      View.setInactive(Poll.onClosing());
     } else {
       refreshPoll();
       showResults();

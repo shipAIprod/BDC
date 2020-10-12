@@ -1,4 +1,4 @@
-var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, EventM, UserT, request, QRCode) {
+var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, UserT, request, QRCode) {
   'use strict';
   var pollEventsManager = new EventM('poll');
   var supportedEvents = [{
@@ -333,7 +333,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     active = pollInfo.isActive || false;
     pollType = pollInfo.type || 'poll';
   }
-
+//@todo review this / move to SLS
   // This is called when the user clicks the next/prev links
   function setPollInfo(cb) {
     if (!pollId) return cb(true);
@@ -760,7 +760,11 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       return pollInfo.poll_setting.stayTunedTemplate + '?background=' + pollInfo.poll_setting.stayTunedBackground;
     }
 
-    return ((pollInfo || {}).poll_setting || {}).stayTunedTemplate || 'rainbow';
+    return ((pollInfo || {}).poll_setting || {}).stayTunedTemplate || 'spectrum';
+  }
+
+  function getOnPollClosing() {
+    return ((pollInfo || {}).poll_setting || {}).WEBOnPollClosing;
   }
 
   return {
@@ -788,6 +792,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     mode: getMode,
     getStayTunedTemplate: getStayTunedTemplate,
     getPollInfo: getPollInfo,
-    getActivePollByAccountName: getActivePollByAccountName
+    getActivePollByAccountName: getActivePollByAccountName,
+    getOnPollClosing: getOnPollClosing
   };
-})(jQuery, options, viewType, demoMode, demoData, templateLinks, EventManager, UserToken, SecureRequest, QRCode);
+})(jQuery, options, viewType, demoMode, templateLinks, EventManager, UserToken, SecureRequest, QRCode);
