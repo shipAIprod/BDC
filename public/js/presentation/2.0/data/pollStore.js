@@ -1,4 +1,4 @@
-var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, EventM, UserT, request, QRCode) {
+var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, UserT, request, QRCode) {
   'use strict';
   var pollEventsManager = new EventM('poll');
   var supportedEvents = [{
@@ -795,4 +795,4 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     getActivePollByAccountName: getActivePollByAccountName,
     getOnPollClosing: getOnPollClosing
   };
-})(jQuery, options, viewType, demoMode, demoData, templateLinks, EventManager, UserToken, SecureRequest, QRCode);
+})(jQuery, options, viewType, demoMode, templateLinks, EventManager, UserToken, SecureRequest, QRCode);
