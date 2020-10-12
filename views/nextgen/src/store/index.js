@@ -99,7 +99,7 @@ export default new Vuex.Store({
     },
     getPollResultsByIdLink(state) {
       const domainNameSuffix = {
-        production: '',
+        prod: '',
         staging: 'qa',
         preprod: 'pre',
         local: 'l'
