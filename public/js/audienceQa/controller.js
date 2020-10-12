@@ -309,9 +309,9 @@ const AudienceController = (function($, noty, storage) {
   }
 
   function refreshLayout() {
-    if (oldFeatures.hasOwnProperty('audienceQa') && (oldFeatures.audienceQa !== features.audienceQa ||
+    if (oldFeatures.audienceQa !== features.audienceQa ||
       oldFeatures.feedbackUpvotingEnabled !== features.feedbackUpvotingEnabled ||
-      oldFeatures.feedbackModerationEnabled !== features.feedbackModerationEnabled)) {
+      oldFeatures.feedbackModerationEnabled !== features.feedbackModerationEnabled) {
       if (features.audienceQa) {
         uiActions.hideStayTuned();
         getLists();
@@ -516,7 +516,6 @@ const AudienceController = (function($, noty, storage) {
     uiActions.showHideHeader();
     uiActions.setLinkColors();
     getFeatures();
-    audienceQaEnabled ? getLists() : uiActions.showStayTuned();
     setupInfiniteScroll();
     setUnread();
   }
