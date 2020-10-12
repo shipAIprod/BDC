@@ -127,6 +127,7 @@ module.exports = {
       AUTH_API_URL: 'https://auth.excitem.com',
       SERVERLESS_REGION: 'us-east-1',
       AWS_SERVERLESS_STAGE: 'dev',
+      WSS_URL: 'wss://0polfvt8sf.execute-api.us-east-1.amazonaws.com/dev/',
       twitterAppKey: '5idwQfaT2ySxOCQOFwXlqNCc9',
       twitterAppSecret: 'F91SJWyBpu2WyvKDDouHjXB1YwUbiQX0zy4nRWdhpRbKYkGRQp',
       twitterAuthCallback: 'https://poll.excitem.com/confirm/twitter',
