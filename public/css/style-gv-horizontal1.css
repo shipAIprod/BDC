@@ -1080,7 +1080,6 @@ a:focus, button:focus {
 }
 .bar.highvalue .perc {
   color: #fff;
-  top: 0;
 }
 .list-resultbars-noimg .result-item .perc {
   font-size: 1em;
