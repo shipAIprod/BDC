@@ -417,6 +417,8 @@ export const getAudienceQACSV = async (req, res, next) => {
     const headers = ['Ask question', 'Respondent’s name', 'Delivery Time', 'Social upvotes (number of upvotes)', 'State'];
     const builder = getCSVBuilder(headers);
 
+    const getState = (state) => state === 'starred' ? 'approved' : state;
+
     feedbacks
       .filter(({receivedTimeStamp}) => {
         return (from ? receivedTimeStamp >= new Date(from).getTime() : true)
@@ -427,7 +429,7 @@ export const getAudienceQACSV = async (req, res, next) => {
         const votingDate = timezone
           ? moment.tz(receivedTimeStamp, timezone).toLocaleString()
           : moment(receivedTimeStamp).toLocaleString();
-        const dataRow = [message, authorName, votingDate, voteCount, state];
+        const dataRow = [message, authorName, votingDate, voteCount, getState(state)];
 
         builder.addLineData(dataRow);
       });
