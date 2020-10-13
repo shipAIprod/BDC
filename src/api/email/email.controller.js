@@ -50,7 +50,7 @@ export function listRequest(req, res) {
       subject,
       body: message,
       email
-    }, (response) =>
+    }, (err, response) =>
       res.status(response.statusCode).end()
     );
   } catch (error) {
@@ -84,7 +84,7 @@ export function forgotPassword(req, res) {
               Thanks, <br>
               Swift Support`;
 
-  sendEmail({subject, body, email: req.user.email}, (response) => {
+  sendEmail({subject, body, email: req.user.email}, (err, response) => {
     !res.headersSent && res.status(response.statusCode).json(response.body);
   });
 }

@@ -18,7 +18,6 @@ export default new Vuex.Store({
     showTimer: false,
     showThankYou: true,
     showAnimatedBackground: false,
-    showResults: true,
     showMultiVote: false,
     showAdmin: false,
     cornerStyle: 'round',
@@ -37,7 +36,7 @@ export default new Vuex.Store({
     WEBNextPollId: null,
     WEBNextType: 'none',
     WEBTemplateName: 'nextGen',
-    WEBOnPollClosing: 'results',
+    WEBOnPollClosing: 'tuned',
     WEBResultPageText: 'Results',
     WEBShowCorrectOption: false,
     WEBStoryLinkImage: null,
@@ -55,21 +54,27 @@ export default new Vuex.Store({
     staticContentLink: window.staticContentLink,
     assetsLink: window.assetsLink,
     accountName: window.accountName,
+    activeLinkParams: window.activeLinkParams,
     wsOrigin: window.wsOrigin,
     wsPath: window.wsPath,
     environment: window.environment,
     basePath: window.basePath,
     viewType: window.viewType,
+    lastWebPollId: window.lastWebPollId,
     captchaEnabled: window.captchaEnabled,
     audienceQaEnabled: window.audienceQaEnabled,
     audienceQaLink: window.audienceQaLink,
     templateLinks: window.templateLinks,
     dynamicLink: window.dynamicLink,
+    pollSettingsLink: window.pollSettingsLink,
     previewData: window.previewData
   },
   getters: {
+    getOptionById: (state) => (id) => {
+      return state.options.find((option) => option.id === id);
+    },
     backgroundURL(state) {
-      return `${state.WEBBackgroundURI.includes('http') ? '' : state.templateLinks.staticContent}${state.WEBBackgroundURI}`;
+      return `${(state.WEBBackgroundURI || '').includes('http') ? '' : state.templateLinks.staticContent}${state.WEBBackgroundURI}`;
     },
     getSelectedOptions(state) {
       return state.options.find(({ selected }) => selected);
@@ -89,18 +94,14 @@ export default new Vuex.Store({
     viewType(state) {
       return state.viewType;
     },
-    getPollSettingsByIdLink(state) {
-      const domainNameSuffix = {
-        production: '',
-        staging: 'qa',
-        local: 'l'
-      };
-      return `https://vote${ domainNameSuffix[state.environment] }.excitem.com/api/user/${state.accountName}/poll/active/settings?viewType=${state.viewType}`;
+    headerEnabled(state) {
+      return state.activeLinkParams.includes('h=1');
     },
     getPollResultsByIdLink(state) {
       const domainNameSuffix = {
-        production: '',
+        prod: '',
         staging: 'qa',
+        preprod: 'pre',
         local: 'l'
       };
       return `https://vote${ domainNameSuffix[state.environment] }.excitem.com/api/poll/${state.pollId}/results`;
@@ -112,29 +113,30 @@ export default new Vuex.Store({
       return `${state.basePath}play/stay-tuned-template/${template}`;
     },
     isDynamicLink(state) {
-      return ['dynamic', 'nextPoll', 'CTA', 'leaderboard'].includes(state.viewType);
+      return state.viewType === 'dynamic';
+    },
+    isVoteable(state) {
+      return state.WEBVotingEnabled && (state.viewType === 'dynamic' ? state.isActive : true);
     },
     nextLink(state) {
-      const getPlayLink = () => {
-        const append = state.accountName ? state.accountName + '/' : '';
-        return state.templateLinks.playBase + append;
-      }
+      const getPlayLink = () =>
+        `${state.templateLinks.playBase}${state.accountName ? `${state.accountName}/` : ''}`;
 
       var nextLink = '';
       var targetPollId = 0;
       const playLink = getPlayLink();
       if (state.selectedOption && state.selectedOption.nextLink && state.selectedOption.nextLinkType) {
-        nextLink = `${`${playLink}${state.selectedOption.nextLink}` ? playLink : ''}${state.selectedOption.nextLink}`;
+        nextLink = `${state.selectedOption.nextLinkType === 'poll' ? playLink : ''}${state.selectedOption.nextLink}${state.selectedOption.nextLinkType === 'poll' ? `?${state.activeLinkParams}` : ''}`;
       } else {
         var nextType = state.WEBNextType || '';
         if (nextType === 'poll') {
           targetPollId = state.WEBNextPollId;
-          nextLink = (targetPollId) ? `${playLink}/${targetPollId}` : '';
+          nextLink = (targetPollId) ? `${playLink}${targetPollId}?${state.activeLinkParams}` : '';
         } else if (nextType === 'leaderboard') {
-          nextLink = `${playLink}/leaderboard`;
+          nextLink = `${playLink}leaderboard?${state.activeLinkParams}`;
         } else if (nextType === 'callToAction') {
           targetPollId = state.pollId;
-          nextLink = (targetPollId) ? `${playLink}/${targetPollId}/message` : '';
+          nextLink = (targetPollId) ? `${playLink}${targetPollId}/message?${state.activeLinkParams}` : '';
         }
       }
       return nextLink;
@@ -144,9 +146,6 @@ export default new Vuex.Store({
     },
     someSelected(state) {
       return state.options.some(({ selected }) => selected);
-    },
-    hasImages(state) {
-      return state.options.some(({ image }) => image && image.length > 0);
     },
     formattedWEBStoryLinkImage(state) {
       return (state.WEBStoryLinkImage && !state.WEBStoryLinkImage.lastIndexOf('http', 0) === 0)
@@ -174,6 +173,9 @@ export default new Vuex.Store({
     SOCKET_ONERROR (state, event)  {
       console.error('WSS error', event);
     },
+    SOCKET_RECONNECT(state, event) {
+      console.error('WSS reconnect', event);
+    },
     toggleSetting(state, key, override) {
       state[key] = typeof override === 'boolean' ? override : !state[key];
     },
@@ -185,7 +187,9 @@ export default new Vuex.Store({
     },
     toggleVote(state, optionId) {
       state.selectedOption = state.options.find(({ id }) => id === optionId);
-      state.selectedOption.selected = !state.selectedOption.selected;
+      if (state.generalLimit === 1) {
+        state.selectedOption.selected = !state.selectedOption.selected;
+      }
     },
     setCornerStyle(state, cornerStyle) {
       ['round', 'square'].includes(cornerStyle)
@@ -206,13 +210,15 @@ export default new Vuex.Store({
         optionText: text,
         percentage: percent,
         image,
+        optionImage,
         nextLink,
         nextLinkType
       }) => ({
         id,
         text,
         percent,
-        image,
+        image: image || optionImage,
+        formattedImage: (image || optionImage) ? `${state.assetsLink}${image || optionImage}` : null,
         nextLink,
         nextLinkType,
         selected: false,
@@ -260,27 +266,55 @@ export default new Vuex.Store({
     },
     setLoaded(state) {
       state.loaded = true;
+      state.votingEnabled = true;
+      state.votingComplete = false;
     },
     updateOptionsResult(state, data) {
-      for(let optionId in data) {
-        const index = state.options.findIndex(({ id }) =>
-          id === +optionId
-        );
-        if(index === -1) continue;
-        state.options[index].percent = data[state.options[index].id] || 0;
-      }
+      state.options = state.options.map((option) => {
+        if (typeof data[option.id] === 'number') {
+          option.percent = data[option.id] || 0;
+        }
+        return option;
+      });
       console.log('updateOptionsResult', state.options, state.totalVotes);
     },
     updateOptionsResultFromVotes(state, votes) {
-      for(let optionId in votes) {
-        const index = state.options.findIndex(({ id }) =>
-          id === +optionId
-        );
-        if(index === -1) continue;
-        state.options[index].percent = Math.round((((state.options[index].percent * state.totalVotes / 100) + votes[state.options[index].id]) / (state.totalVotes + votes[state.options[index].id])) * 10000) / 100;
-        state.totalVotes += votes[state.options[index].id];
-      }
+      const votedOptionIds = [];
+      let numVotes = 0;
+      state.options = state.options.map((option) => {
+        if (typeof votes[option.id] === 'number') {
+          votedOptionIds.push(option.id);
+          option.percent = ((option.percent * state.totalVotes / 100) + votes[option.id]) / (state.totalVotes + votes[option.id]) * 100;
+          state.totalVotes += votes[option.id];
+          ++numVotes;
+        }
+        return option;
+      });
+      state.options = state.options.map((option) => {
+        if (!votedOptionIds.includes(option.id)) {
+          option.percent = (option.percent * (state.totalVotes - numVotes) / 100) / (state.totalVotes) * 100;
+        }
+        return option;
+      });
+
       console.log('updateOptionsResultFromVotes', state.options, state.totalVotes);
+    },
+    computeDisplayPercentages(state) {
+      let runningTotal = 0;
+      let previousValue = 0;
+
+      state.options = state.options.map((option) => {
+        runningTotal += option.percent;
+        option.displayPercent = Math.round(runningTotal);
+        return option;
+      });
+
+      state.options = state.options.map((option) => {
+        runningTotal = option.displayPercent;
+        option.displayPercent -= previousValue;
+        previousValue = runningTotal;
+        return option;
+      });
     },
     updateTotalVotes(state, total) {
       state.totalVotes = total;
@@ -291,7 +325,7 @@ export default new Vuex.Store({
     }
   },
   actions: {
-    savePollSettings({ commit }, data) {
+    savePollSettings({ getters, commit }, data) {
       try {
         const {
           id: pollId,
@@ -305,6 +339,11 @@ export default new Vuex.Store({
         commit('setPollId', pollId);
         commit('setActive', isActive);
         commit('setQuestion', question);
+        options.forEach((option) => {
+          const original = getters.getOptionById(option.id);
+          if (!original) return;
+          option.percentage = option.percentage || original.percent;
+        });
         commit('setOptions', {
           options,
           WEBCorrectOptionId: settings.WEBCorrectOptionId,
@@ -321,18 +360,31 @@ export default new Vuex.Store({
         console.log('savePollSettings err', e);
       }
     },
-    async loadPollSettings({ state, dispatch, getters }) {
+    async loadPollSettings({ state, commit, dispatch }) {
       try {
-        const {
-          data: {
-            pollInfo
-          }
-        } = await axios.get(getters.getPollSettingsByIdLink);
         if ((state.previewData || {}).poll_setting) {
-          pollInfo.poll_setting.WEBBackgroundURI = state.previewData.poll_setting.WEBBackgroundURI;
-          pollInfo.poll_setting.fontId = state.previewData.poll_setting.fontId;
+          dispatch('savePollSettings', {
+            poll_setting: {
+              WEBTemplateName: 'nextGen',
+              WEBBackgroundURI: state.previewData.poll_setting.WEBBackgroundURI,
+              fontId: state.previewData.poll_setting.fontId
+            },
+            poll_questions  : [{
+              question: state.previewData.poll_questions[0].question,
+              poll_options: state.previewData.poll_questions[0].poll_options
+            }]
+          });
+        } else {
+          const {
+            data: {
+              pollInfo
+            }
+          } = await axios.get(state.pollSettingsLink);
+          if (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId)) {
+            return commit('setActive', false);
+          }
+          dispatch('savePollSettings', pollInfo);
         }
-        dispatch('savePollSettings', pollInfo);
       } catch (e) {
         // @todo: Sentry
         console.log('loadPollSettings err', e);
@@ -341,13 +393,16 @@ export default new Vuex.Store({
     async loadPollResults({ commit, getters }) {
       try {
         const {
-          data: {
-            percentages,
-            total
-          }
+          data
         } = await axios.get(getters.getPollResultsByIdLink);
+        if (!data) return;
+        const {
+          percentages,
+          total
+        } = data;
         commit('updateOptionsResult', percentages);
         commit('updateTotalVotes', total);
+        commit('computeDisplayPercentages');
       } catch (e) {
         // @todo: Sentry
         console.log('loadPollResults err', e);
@@ -361,8 +416,8 @@ export default new Vuex.Store({
     },
     async vote({ commit, state }, { optionId, recaptchaToken }) {
       commit('toggleVote', optionId);
-      if(!state.showMultiVote) {
-        commit('disableVoting');
+      if (!state.showMultiVote) {
+        state.generalLimit === 1 && commit('disableVoting');
         commit('completeVoting');
 
         await axios.post(state.templateLinks.submitVote, {
@@ -375,8 +430,8 @@ export default new Vuex.Store({
         });
       }
     },
-    completeVoting({ commit }) {
-      commit('disableVoting');
+    completeVoting({ commit, state }) {
+      state.generalLimit === 1 && commit('disableVoting');
       commit('completeVoting');
     },
     setCornerStyle({ commit }, cornerStyle) {
@@ -401,8 +456,9 @@ export default new Vuex.Store({
             set
           }
         } = data;
-        if(delta) {
+        if (delta) {
           commit('updateOptionsResultFromVotes', set);
+          commit('computeDisplayPercentages');
         } else {
           const results = {};
           const {

@@ -10,7 +10,7 @@ const actions = {
 
 const broadcast = async ({ resourceType, resourceId, eventName, payload }) => {
   try {
-    console.log('broadcast', process.env.WSS_BROADCAST_SNS_TOPIC, resourceType, resourceId, eventName, payload);
+    console.log('broadcast', resourceType, resourceId, eventName);
     await SNS.publish({
       topic: process.env.WSS_BROADCAST_SNS_TOPIC,
       message: {

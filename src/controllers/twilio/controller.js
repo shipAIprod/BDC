@@ -52,9 +52,9 @@ const getPhoneNumbersByAreaCode = (areaCode, countryCode, limit, clb) => {
 };
 
 const buyPhoneNumber = async ({ phoneNumber, email, isTest }) => 
-  new Promise((resolve, reject) => {
+  new Promise((y, n) => {
     if (isTest) {
-      return resolve(null);
+      return y(null);
     }
     
     client.incomingPhoneNumbers.create({
@@ -65,20 +65,21 @@ const buyPhoneNumber = async ({ phoneNumber, email, isTest }) =>
       addressSid
     }, (e, number) => {
       if (e) {
-        return reject(new BallotError({
+        return n(new BallotError({
           message: e,
           id: 'TWILIO BUY PHONE NUMBER',
-          statusCode: 500
+          statusCode: 410
         }));
       }
 
       Sentry.configureScope((scope) => {
         scope.setTag('sid', number.sid);
         scope.setTag('phoneNumber', number.phoneNumber);
+        scope.setTag('email', email);
       });
       Sentry.captureMessage('Twilio phone number purchased');
 
-      resolve(number.sid);
+      y(number.sid);
     });
   });
 

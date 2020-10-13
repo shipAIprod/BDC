@@ -2,10 +2,8 @@ import passport from 'passport';
 import randomString from 'crypto-random-string';
 import hashGen from 'hash.js';
 
-import * as EmailController from '../email/email.controller';
 import {ForbiddenError} from '../../lib/errors/http';
 import {createJwtToken} from '../../lib/security';
-import * as userLib from '../../lib/users';
 import User from '../../models/user';
 import Group from '../../models/group';
 import EndpointSetting from '../../models/endpoint_setting';
@@ -80,19 +78,6 @@ export function login(req, res, next) {
       returnResponse(err, user);
     }
   })(req, res, next);
-}
-
-export async function checkEmail(req, res, next) {
-  try {
-    const user = await userLib.getByEmail(req.body.email);
-    const isPasswordRequired = user && userLib.isPasswordRequired(user) || false;
-    res.json({
-      isPasswordRequired
-    });
-    isPasswordRequired && next();
-  } catch (e) {
-    next(e);
-  }
 }
 
 export function logout(req, res) {
@@ -194,7 +179,8 @@ export const attachSocialProfile = async (req, res, next) => {
           provider,
           name,
           socialId: id,
-          email: email || `${(new Date()).getTime()}_blank@swift.com`
+          email: email || `${(new Date()).getTime()}_blank@swift.com`,
+          password: generateRandomPassword()
         }
       };
     }

@@ -21,16 +21,17 @@ export const add = ({ planLimit, userId, accountName, email }) => {
   }
 };
 
-export const setLastActiveTemplate = async ({ userId, templateName }) => {
+export const setLastActiveTemplate = async ({ userId, pollId, templateName }) => {
   try {
     await ddb.update({
       TableName: 'user-info',
       Key: {
         userId: +userId,
       },
-      UpdateExpression: 'SET lastActiveTemplate = :templateName',
+      UpdateExpression: 'SET lastActiveTemplate = :templateName, lastWebPollId = :pollId',
       ExpressionAttributeValues: {
         ':templateName': templateName,
+        ':pollId': pollId
       },
       ReturnValues: 'ALL_NEW'
     }).promise();
@@ -63,7 +64,7 @@ export const get = async (userId) => {
   try {
     const {
       Item: userInfo
-    } = await connection.get({
+    } = await ddb.get({
       TableName: 'user-info',
       Key: {
         'userId': +userId
@@ -91,7 +92,7 @@ export const update = async ({ userId, ...props }) => {
       params.ExpressionAttributeValues[`:${key}`] = props[key];
     }
     params.UpdateExpression = params.UpdateExpression.slice(0, -1);
-    return await connection.update(params).promise();
+    return await ddb.update(params).promise();
   } catch (e) {
     throw new BallotError({
       message: e,

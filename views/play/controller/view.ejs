@@ -41,9 +41,16 @@ var View = (function() {
     }
     //-- Fast click for mobile devices
     FastClick.attach(document.body);
-    if(!Poll.hasActiveLink()) return;
+    if(!Poll.hasActiveLink()) {
+      $('body').addClass('loaded');
+      return;
+    }
+
     addHeader();
     addCustomerGroup();
+    setTimeout(function() {
+      $('body').addClass('loaded');
+    }, 500);
   }
 
   function initNoActivePoll() {
@@ -52,7 +59,7 @@ var View = (function() {
       id: 'stay-tuned-iframe',
       frameborder: 0,
       scrolling: 'no',
-      class: 'stay-tuned__iframe'
+      class: 'stay-tuned__iframe noActivePoll'
     });
 
     $('body').append(stayTunedFrame);
@@ -80,11 +87,11 @@ var View = (function() {
       initNoActivePoll();
     }
 
-    $('.noActivePoll').animate({ 'bottom': '0%' }, 500, 'easeOutBounce');
+    $('.noActivePoll').show();
   }
 
   function hideNoActiveScreen() {
-    $('.noActivePoll').animate({ 'bottom': '120%' }, 500, 'easeInBack');
+    $('.noActivePoll').hide();
   }
 
   function showResults() {

@@ -3,7 +3,6 @@ import model from '../model/template';
 import customTemplates from '../../config/templates/custom';
 import User from '../../models/user';
 import * as userLib from '../../lib/users';
-import * as pollLib from '../../lib/poll';
 import * as webPollLib from '../../lib/webPoll';
 import * as userInfoDDBLib from '../../lib/userInfo';
 
@@ -270,6 +269,7 @@ const loadAudienceTemplate = (req, res) => {
     qaApi: `${process.env.AWS_API_GW_CTRL_API_URL}/api/public/qa/`,
     userFeatureApi: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/features/`,
     qaCountApi: `${process.env.AWS_API_GW_CTRL_API_URL}/api/users/${req.accountName}/qa/count`,
+    webSocketURL: `${process.env.WSS_URL}`,
     voterQaCountApi: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/voter/`,
   });
 
@@ -291,19 +291,28 @@ const loadAudienceTemplate = (req, res) => {
   });
 };
 
-const getTemplateName = async ({ accountName, playState, viewModel: model, pollId }) => {
+const getTemplateInfo = async ({ accountName, playState, viewModel: model, pollId }) => {
   try {
-    if (['dynamic', 'nextPoll'].indexOf(playState) !== -1) {
-      const { lastActiveTemplate } = await userInfoDDBLib.getByAccountName(accountName);
-      return lastActiveTemplate || model.templateName;
+    if (playState === 'dynamic') {
+      const {
+        lastActiveTemplate,
+        lastWebPollId
+      } = await userInfoDDBLib.getByAccountName(accountName);
+      return {
+        templateName: lastActiveTemplate || model.templateName,
+        pollId: lastWebPollId
+      };
     } else {
       const { templateName } = await webPollLib.getByPollId(+pollId);
-      return templateName || model.templateName;
+      return {
+        templateName: templateName || model.templateName,
+        pollId: +pollId
+      };
     }
   } catch (e) {
     return model.templateName;
   }
-}
+};
 
 async function loadPlayTemplate(req, res) {
   const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/`;
@@ -324,6 +333,13 @@ async function loadPlayTemplate(req, res) {
     previewData: JSON.stringify({})
   });
 
+  const {
+    templateName,
+    pollId: lastWebPollId
+  } = await getTemplateInfo(req);
+  req.viewModel.templateName = templateName;
+  req.viewModel.lastWebPollId = lastWebPollId;
+
   switch (req.playState) {
     case 'static':
     case 'nextPoll':
@@ -331,13 +347,14 @@ async function loadPlayTemplate(req, res) {
       if (req.playState !== 'static') {
         req.viewModel.activePollCheckLink = `${pollLinkBase}${req.accountName}/activePollId`;
       }
-      req.viewModel.templateName = await getTemplateName(req);
       res.render(req.viewModel.templateName, req.viewModel);
       break;
     case 'dynamic':
       req.viewModel.activePollLink += `${req.accountName}/active`;
-      req.viewModel.templateName = await getTemplateName(req);
       res.render(req.viewModel.templateName, req.viewModel);
+      break;
+    default:
+      res.sendStatus(404);
       break;
   }
 }
@@ -352,8 +369,9 @@ function getTemplatePreviewView(req, res) {
   Object.assign(req.viewModel, {
     previewData: JSON.stringify(req.templateInfo.pollInfo),
     demoMode: true,
+    pollSettingsLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.templateInfo.pollInfo.poll_setting.accountName}/poll/active/settings?viewType=${req.playState}`,
     accountName: req.templateInfo.pollInfo.poll_setting.accountName,
-    templateName: req.templateInfo.pollInfo.WEB.selectedTemplate,
+    templateName: req.templateInfo.pollInfo.poll_setting.selectedTemplate,
     audienceQaEnabled: false,
     audienceQaLink: false
   });

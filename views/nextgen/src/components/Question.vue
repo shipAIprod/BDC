@@ -5,7 +5,7 @@
 </template>
 
 <script>
-import { mapState } from 'vuex'
+import { mapState } from 'vuex';
 export default {
   name: 'Question',
   props: {
@@ -13,13 +13,14 @@ export default {
   computed: {
     ...mapState(['question', 'fontLoaded'])
   }
-}
+};
 </script>
 
 <style scoped lang="scss">
 section {
   flex: 0 0 auto;
   margin: 16px auto 0;
+  z-index: 1;
 }
 
 h2 {

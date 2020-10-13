@@ -132,6 +132,7 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
       "scheduledStop": poll.poll_setting.scheduledStop && poll.poll_setting.scheduledStop.toGMTString() || false,
       "generalLimit": poll.poll_setting.generalLimit || -1,
       "generalLimitPeriod": poll.poll_setting.generalLimitPeriod || 'year',
+      "keywordsEnabled": poll.poll_setting.keywordsEnabled
     },
     "TableName": 'web-poll'
   };
@@ -242,6 +243,7 @@ const putPollDataIntoDDBForActivePoll = async ({ poll, userData }) =>
     });
     await userInfoDDBLib.setLastActiveTemplate({
       userId: userData.id,
+      pollId: poll.id,
       templateName: (poll.poll_setting || {}).WEBTemplateName || 'general'
     });
   })
@@ -298,6 +300,7 @@ const insertData = async ({ poll, userData, makePollActive, isNew }, callback) =
       !!makePollActive &&
       await userInfoDDBLib.setLastActiveTemplate({
         userId: userData.id,
+        pollId: poll.id,
         templateName: (poll.poll_setting || {}).WEBTemplateName || 'general'
       });
     } else {

@@ -72,3 +72,13 @@ body.style-obexp .form-group-submit-inner {
 .style-obexp .nav-tabs-simple > li > .nav-link.active {
     color: #F06919;
 }
+
+.style-obexp.no-header .grid {
+    padding-top: 0;
+}
+
+.style-obexp .noActivePoll.default,
+.style-obexp .no-active-audience-qa.default {
+  background-image: none;
+  background-color: #005A42;
+}

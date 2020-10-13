@@ -1,5 +1,6 @@
 import connection from '../../modules/DDBConnection';
 import * as getFeedback from '../../controllers/feedback/get';
+import clients from "../../api/event/clients";
 
 export const state = (userId, feedbackId, newState) => new Promise((resolve, reject) => {
   const additionalUpdateExpression = newState === 'starred' ? ', #starredTimeStamp = :starredTimeStamp' : '';
@@ -34,7 +35,7 @@ export const state = (userId, feedbackId, newState) => new Promise((resolve, rej
   });
 });
 
-export const archiveAll = ({ userId, pollId }) => new Promise((resolve, reject) => {
+export const archiveAll = ({ userId, pollId, accountName = null }) => new Promise((resolve, reject) => {
   getFeedback.list({
     pollId,
     order: 'latest',
@@ -61,6 +62,10 @@ export const archiveAll = ({ userId, pollId }) => new Promise((resolve, reject) 
     } catch (e) {
       reject(e);
     }
+    accountName && clients.broadcast('/user', accountName, 'feedback', {
+      delta: true,
+      set: [{ action: 'reset' }]
+    });
     resolve({
       state: 'processing'
     });

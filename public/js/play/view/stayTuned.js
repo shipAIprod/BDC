@@ -1,6 +1,8 @@
 var StayTunedView = (function($, viewType, PollS) {
   'use strict';
 
+  var stayTunedIframeId = '#stay-tuned-iframe';
+
   function initialize() {
     PollS.register([
       {
@@ -16,15 +18,25 @@ var StayTunedView = (function($, viewType, PollS) {
 
   function onPollNew() {
     if (['nextPoll', 'leaderboard', 'CTA', 'dynamic'].indexOf(viewType) !== -1) {
-      if(PollS.active()) {
+      if (PollS.active()) {
         hideStayTunedScreen();
       } else {
         showStayTunedScreen();
       }
+    } else {
+      hideStayTunedScreen();
     }
   }
 
+  function showBody() {
+    $('body').removeClass('hidden');
+    $('body').show();
+  }
+
   function showStayTunedScreen() {
+    if (PollS.getOnPollClosing() === 'hide') {
+      return $('body').hide();
+    }
     var stayTunedFrame = $('<iframe>', {
       id: 'stay-tuned-iframe',
       frameborder: 0,
@@ -35,11 +47,16 @@ var StayTunedView = (function($, viewType, PollS) {
     $('body').append(stayTunedFrame);
 
     var stayTunedTemplateUrl = apiPath + 'play/stay-tuned-template/' + PollS.getStayTunedTemplate();
-    $('#stay-tuned-iframe').attr('src', stayTunedTemplateUrl);
+    $(stayTunedIframeId).attr('src', stayTunedTemplateUrl);
+
+    $(stayTunedIframeId).on('load', function() {
+      showBody();
+    });
   }
 
   function hideStayTunedScreen() {
-    $('#stay-tuned-iframe').remove();
+    $(stayTunedIframeId).remove();
+    showBody();
   }
 
   return {
