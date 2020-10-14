@@ -239,7 +239,7 @@ const AudienceController = (function($, noty, storage) {
         uiActions.addAnswerBlank($recentAnswers);
       }
     });
-    setQuestionCount($('#rec'), 'all');
+    // setQuestionCount($('#rec'), 'all');
   }
 
   function getPopularFeedbackList() {
@@ -254,7 +254,7 @@ const AudienceController = (function($, noty, storage) {
       } else {
         uiActions.addAnswerBlank($popularAnswers);
       }
-      setQuestionCount($('#pop'), 'popularity');
+      // setQuestionCount($('#pop'), 'popularity');
     });
   }
 
@@ -275,7 +275,7 @@ const AudienceController = (function($, noty, storage) {
       } else {
         hideMyQuestions();
       }
-      setQuestionCount($('#myq'), 'my');
+      // setQuestionCount($('#myq'), 'my');
     });
   }
 
