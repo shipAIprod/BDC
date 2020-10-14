@@ -447,7 +447,7 @@ const AudienceController = (function($, noty, storage) {
   function submitFeedback(e) {
     e.preventDefault();
     const answer = $questionInput.val();
-    const userName = $nameInput.val();
+    const userName = features.anonymityEnabled ? '' : $nameInput.val();
     if (userName.length > 0) {
       uiActions.setUserName(userName);
       uiActions.closeQuestionInput();
