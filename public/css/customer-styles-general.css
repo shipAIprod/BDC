@@ -46,10 +46,6 @@
     background-color: rgba(0,0,0,0.2) !important;
 }
 
-.style-detune-mcd .has-voted li.option-list.selected .swbar .swbar-bar {
-    opacity: 0.4;
-}
-
 .style-detune-mcd .has-voted li.option-list .swbar .swbar-bar {
     background: rgba(0,0,0,0.2);
 }
