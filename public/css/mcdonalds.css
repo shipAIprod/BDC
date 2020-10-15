@@ -24,9 +24,9 @@ li.option-list:hover {
 }
 
 .has-voted li.option-list.selected {
-  box-shadow: inset 0 0 0 1px #FFC72C !important;
+  /* box-shadow: inset 0 0 0 1px #FFC72C !important; */
 }
 
 .has-voted li.option-list.selected .swbar {
-  background-color: rgba(0,0,0,0.1) !important;
+  background-color: rgba(0,0,0,0.2) !important;
 }
