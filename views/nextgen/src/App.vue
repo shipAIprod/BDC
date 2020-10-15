@@ -1,5 +1,5 @@
 <template>
-  <section :class="['poll-wrap', { loaded, hide: shouldHide }]" :style="{ 
+  <section :class="['poll-wrap', $route.query.group || '', { loaded, hide: shouldHide }]" :style="{ 
     fontFamily: fontFamilyCSS
   }">
     <transition name="navheader">
