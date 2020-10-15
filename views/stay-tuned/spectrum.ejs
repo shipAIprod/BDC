@@ -78,7 +78,7 @@
 
       if(urlSettings.background && urlSettings.background !== 'none') {
         const element = document.getElementById('stayTunedBackground');
-        element.style['background-image'] = 'url(' + backgroundUrl + ')';
+        element.style['background-image'] = 'url(' + urlSettings.background + ')';
         element.classList.add("custom-background");
       }
     }
