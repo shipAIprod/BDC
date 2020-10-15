@@ -1,5 +1,5 @@
 <template>
-  <section :class="['poll-wrap', { loaded, hide: shouldHide }]" :style="{ 
+  <section :class="['poll-wrap', getBrandClassName, { loaded, hide: shouldHide }]" :style="{ 
     fontFamily: fontFamilyCSS
   }">
     <transition name="navheader">
@@ -77,6 +77,7 @@ export default {
       'votingComplete'
     ]),
     ...mapGetters([
+      'getBrandClassName',
       'fontFamilyCSS',
       'accountName',
       'pollId',
