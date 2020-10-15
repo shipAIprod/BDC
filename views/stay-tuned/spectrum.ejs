@@ -74,7 +74,7 @@
     };
 
     const init = function() {
-      const urlSettings = getUrlParams(window.location.href);
+      const urlSettings = parseQuery(window.location.href);
 
       if(urlSettings.background && urlSettings.background !== 'none') {
         const element = document.getElementById('stayTunedBackground');
