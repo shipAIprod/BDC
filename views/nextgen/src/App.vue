@@ -45,11 +45,6 @@ import StayTuned from './components/StayTuned';
 
 export default {
   name: 'App',
-  data() {
-    return {
-      brandClass: ''
-    };
-  },
   components: {
     Admin,
     NavHeader,
@@ -65,6 +60,10 @@ export default {
   computed: {
     shouldHide() {
       return !this.isVoteable && this.WEBOnPollClosing === 'hide';
+    },
+    brandClass() {
+      const queryParams = this.parseQueryParams();
+      return queryParams.group ? `style-${queryParams.group}` : '';
     },
     ...mapState([
       'activeLinkParams',
@@ -120,7 +119,6 @@ export default {
       });
     },
     templateName(name) {
-      console.log(name);
       if(name !== 'nextGen') {
         window.location.reload();
       }
@@ -146,8 +144,6 @@ export default {
     });
     await this.loadPollSettings();
     await this.loadPollResults();
-
-    this.brandClass = this.parseQueryParams().group ? `style-${this.parseQueryParams().group}` : '';
   }
 }
 </script>
