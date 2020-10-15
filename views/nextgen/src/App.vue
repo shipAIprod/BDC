@@ -148,7 +148,7 @@ export default {
     await this.loadPollResults();
 
     const urlSettings = this.parseQueryParams();
-    this.brandClass = urlSettings.group;
+    this.brandClass = `style-${urlSettings.group}`;
   }
 }
 </script>
