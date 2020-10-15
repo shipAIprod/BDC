@@ -14,3 +14,7 @@ li.option-list {
 #thankYou {
   background: #FFC72C;
 }
+
+.has-voted li.option-list.correct .swbar {
+  background: #FFC72C;
+}
