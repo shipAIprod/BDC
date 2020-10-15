@@ -147,7 +147,7 @@ export default {
     await this.loadPollSettings();
     await this.loadPollResults();
 
-    this.brandClass = `style-${this.parseQueryParams().group}`;
+    this.brandClass = this.parseQueryParams().group ? `style-${this.parseQueryParams().group}` : '';
   }
 }
 </script>
