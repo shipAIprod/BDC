@@ -64,7 +64,13 @@ const uiActions = (function($) {
 
   function setLinkColors() {
     var group = getParameterByName('group');
-    group === 'rave' && $('.nav-tabs').addClass('rave-tabs');
+    if (group) {
+      if (group === 'rave') {
+        $('.nav-tabs').addClass('rave-tabs');
+      } else {
+        $('body').addClass('style-' + group);
+      }
+    }
   }
 
   function getActiveTab() {
