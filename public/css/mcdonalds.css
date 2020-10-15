@@ -15,6 +15,6 @@ li.option-list {
   background: #FFC72C;
 }
 
-.has-voted li.option-list.correct .swbar {
+.has-voted li.option-list.correct .swbar .swbar-bar {
   background: #FFC72C;
 }
