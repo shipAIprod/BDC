@@ -42,7 +42,7 @@
   <div class="containing-table">
     <div class="centre-align">
       <div class="content">
-        <section class="staytuned">
+        <section class="staytuned" id="stayTunedBackground">
           <div class="staytuned-msg">
             <h2>Stay Tuned</h2>
             <p>There is currently no active poll</p>
@@ -60,5 +60,28 @@
   <div class="brand">
     <img src="static/img/swift.svg" alt="Swift Logo">
   </div>
+
+  <script type="text/javascript">
+    const parseQuery = function (url) {
+      var queryString = url.split('?')[1] || '';
+      var query = {};
+      var pairs = (queryString[0] === '?' ? queryString.substr(1) : queryString).split('&');
+      for (var i = 0; i < pairs.length; i++) {
+          var pair = pairs[i].split('=');
+          query[decodeURIComponent(pair[0])] = decodeURIComponent(pair[1] || '');
+      }
+      return query;
+    };
+
+    const init = function() {
+      const urlSettings = getUrlParams(window.location.href);
+
+      if(urlSettings.background && urlSettings.background !== 'none') {
+        $('#stayTunedBackground').css({
+          'backgroundImage': 'url(\'urlSettings.background\')'
+        }).addClass('custom-background')
+      }
+    }
+  </script>
 </body>
 </html>
