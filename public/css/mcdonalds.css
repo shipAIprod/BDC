@@ -20,7 +20,7 @@ li.option-list:hover {
 }
 
 .has-voted li.option-list.correct .swbar .swbar-bar {
-  background: #FFC72C !important;
+  background-color: #FFC72C !important;
 }
 
 .has-voted li.option-list.selected {
@@ -28,5 +28,5 @@ li.option-list:hover {
 }
 
 .has-voted li.option-list.selected .swbar {
-  background: rgba(0,0,0,0.1) !important;
+  background-color: rgba(0,0,0,0.1) !important;
 }
