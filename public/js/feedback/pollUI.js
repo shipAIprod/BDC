@@ -21,6 +21,7 @@ var PollUI = (function($, PollS, uiSelectors) {
     } else {
       $('body').removeClass('event-response-withimage');
     }
+    $('body').removeClass('hidden');
   }
 
   return {
