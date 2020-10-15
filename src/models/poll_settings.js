@@ -23,6 +23,7 @@ let PollSetting = database.define('poll_setting', {
   numFBReposts: Sequelize.INTEGER,
   WEBTemplateName: Sequelize.STRING,
   WEBBackgroundURI: Sequelize.STRING,
+  WEBStayTunedBackgroundURI: Sequelize.STRING,
   WEBOnPollClosing: Sequelize.STRING,
   stayTunedTemplate: Sequelize.STRING,
   stayTunedBackground: Sequelize.STRING,
