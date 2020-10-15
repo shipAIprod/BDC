@@ -45,3 +45,7 @@
 .style-detune-mcd .has-voted li.option-list.selected .swbar {
     background-color: rgba(0,0,0,0.2) !important;
 }
+
+.style-detune-mcd .has-voted li.option-list.selected .swbar .swbar-bar {
+    opacity: 0.4;
+}
