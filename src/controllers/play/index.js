@@ -330,7 +330,8 @@ async function loadPlayTemplate(req, res) {
     : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/templateName`,
     audienceQaEnabled: false,
     audienceQaLink: false,
-    previewData: JSON.stringify({})
+    previewData: JSON.stringify({}),
+    brandName: getBrandName(req.accountName),
   });
 
   const {
@@ -359,6 +360,22 @@ async function loadPlayTemplate(req, res) {
   }
 }
 
+function getBrandName(accountName) {
+  const BRAND_MAP = {
+    mcdonalds: [
+      'a02f3821-8013-4519-93d5-c50ba5014a6f', // marc preprod
+      'cc639326-805c-4c99-a5aa-e9ab088457e4', // mcd prod
+      'd4ef8047-544b-4a86-9240-ed701310364f', // mcd prod
+    ]
+  };
+
+  for (const key in BRAND_MAP) {
+    if (BRAND_MAP[key].includes(accountName)) {
+      return key;
+    }
+  }
+}
+
 function getTemplatePreviewView(req, res) {
   if (!req.query.templateInfo) {
     return res.status(400).json({error: 'Poll info is missing'});
@@ -373,7 +390,8 @@ function getTemplatePreviewView(req, res) {
     accountName: req.templateInfo.pollInfo.poll_setting.accountName,
     templateName: req.templateInfo.pollInfo.poll_setting.selectedTemplate,
     audienceQaEnabled: false,
-    audienceQaLink: false
+    audienceQaLink: false,
+    brandName: getBrandName(req.templateInfo.pollInfo.poll_setting.accountName),
   });
 
   res.render(req.viewModel.templateName, req.viewModel);

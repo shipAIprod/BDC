@@ -5,6 +5,9 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
     <link rel="icon" href="../static/img/favicon.ico" type="image/x-icon" />
+    <%if (brandName) { %>
+      <link rel="stylesheet" href="../static/css/<%- brandName %>.css">
+    <% } %>
     <title>Swift</title>
   </head>
   <body>
@@ -26,6 +29,7 @@
       window.templateLinks = JSON.parse('<%- templateLinks %>');
       window.lastWebPollId = '<%- lastWebPollId %>';
       window.viewType = '<%- viewType %>';
+      window.brandName = '<%- brandName %>';
     </script>
     <!-- built files will be auto injected -->
   </body>

@@ -70,21 +70,6 @@ export default new Vuex.Store({
     previewData: window.previewData
   },
   getters: {
-    getBrandClassName: (state) => {
-      const BRAND_MAP = {
-        mcdonalds: [
-          'a02f3821-8013-4519-93d5-c50ba5014a6f', // marc preprod
-          'cc639326-805c-4c99-a5aa-e9ab088457e4', // mcd prod
-          'd4ef8047-544b-4a86-9240-ed701310364f', // mcd prod
-        ]
-      }
-
-      for (const key in BRAND_MAP) {
-        if (BRAND_MAP[key].includes(state.accountName)) {
-          return key;
-        }
-      }
-    },
     getOptionById: (state) => (id) => {
       return state.options.find((option) => option.id === id);
     },
