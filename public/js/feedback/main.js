@@ -19,7 +19,7 @@
 
   function initialize() {
     BrowserStorage.subscribe('pollSettings', function(data) {
-      if (data) {
+      if ((data || {}).pollInfo) {
         initPollId = data.pollInfo.id;
         demoData = data.pollInfo;
       }
@@ -27,7 +27,6 @@
       $('input[type="checkbox"].switch').checkbox({
         toggle: true
       });
-
       initAnimation();
       setupListeners();
       accountName && filters.push(accountName);

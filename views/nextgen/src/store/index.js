@@ -174,7 +174,7 @@ export default new Vuex.Store({
       console.error('WSS error', event);
     },
     SOCKET_RECONNECT(state, event) {
-      console.error('WSS reconnect', event);
+      console.log('WSS reconnect', event);
     },
     toggleSetting(state, key, override) {
       state[key] = typeof override === 'boolean' ? override : !state[key];
