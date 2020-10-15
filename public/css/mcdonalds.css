@@ -5,3 +5,12 @@ body {
 .swbg {
   background: #fff !important;
 }
+
+h2 {
+  color: #000 !important;
+}
+
+li.option-list {
+  color: #000 !important;
+  box-shadow: inset 0 0 0 #000 #000 !important;
+}
