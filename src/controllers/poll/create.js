@@ -65,6 +65,7 @@ const insertPollSettings = (data, callback) => {
     textReply,
     WEBTemplateName: WEB.selectedTemplate,
     WEBBackgroundURI: WEB.selectedBackground,
+    WEBStayTunedBackgroundURI: WEB.selectedStayTunedBackground,
     WEBWidgetVoting: WEB.widgetVoting,
     WEBStoryLinkURL: WEB.storyLinkURL,
     WEBStoryLinkText: WEB.storyLinkText,
