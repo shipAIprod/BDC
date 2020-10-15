@@ -76,12 +76,6 @@ body {
   color: #fff;
 }
 
-.staytuned.custom-background {
-  animation: none;
-  background-position: center;
-  background-size: cover;
-}
-
 .staytuned-2 {
   overflow: hidden;
   background: #FFC072;

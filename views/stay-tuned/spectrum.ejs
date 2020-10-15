@@ -60,30 +60,5 @@
   <div class="brand">
     <img src="static/img/swift.svg" alt="Swift Logo">
   </div>
-
-  <script type="text/javascript">
-    const parseQuery = function (url) {
-      var queryString = url.split('?')[1] || '';
-      var query = {};
-      var pairs = (queryString[0] === '?' ? queryString.substr(1) : queryString).split('&');
-      for (var i = 0; i < pairs.length; i++) {
-          var pair = pairs[i].split('=');
-          query[decodeURIComponent(pair[0])] = decodeURIComponent(pair[1] || '');
-      }
-      return query;
-    };
-
-    const init = function() {
-      const urlSettings = parseQuery(window.location.href);
-
-      if(urlSettings.background && urlSettings.background !== 'none') {
-        const element = document.getElementById('stayTunedBackground');
-        element.style['background-image'] = 'url(' + urlSettings.background + ')';
-        element.classList.add("custom-background");
-      }
-    }
-
-    init();
-  </script>
 </body>
 </html>
