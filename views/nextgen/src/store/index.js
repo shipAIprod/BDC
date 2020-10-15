@@ -110,6 +110,7 @@ export default new Vuex.Store({
       const template = (state.stayTunedTemplate === 'custom')
         ? state.stayTunedTemplate + '?background=' + state.stayTunedBackground
         : state.stayTunedTemplate || 'spectrum';
+      return `${state.basePath}play/stay-tuned-template/${template}`;
     },
     isDynamicLink(state) {
       return state.viewType === 'dynamic';
