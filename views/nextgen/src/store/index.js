@@ -29,7 +29,6 @@ export default new Vuex.Store({
     fontLoaded: false,
     background: null,
     WEBBackgroundURI: 'none',
-    WEBStayTunedBackgroundURI: 'none',
     WEBCallToActionSelectedBackground: 'none',
     WEBCallToActionText: '',
     WEBCorrectAnswerText: null,
@@ -108,8 +107,8 @@ export default new Vuex.Store({
       return `https://vote${ domainNameSuffix[state.environment] }.excitem.com/api/poll/${state.pollId}/results`;
     },
     stayTunedLink(state) {
-      const background = (state.WEBStayTunedBackgroundURI)
-        ? '?background=' + state.WEBStayTunedBackgroundURI
+      const background = (state.stayTunedBackground)
+        ? '?background=' + state.stayTunedBackground
         : '';
       return `${state.basePath}play/stay-tuned-template/${state.stayTunedTemplate || 'spectrum'}${background}`;
     },
