@@ -66,6 +66,9 @@ export default {
     shouldHide() {
       return !this.isVoteable && this.WEBOnPollClosing === 'hide';
     },
+    brandClass() {
+      return this.parseQueryParams().group ? `style-${this.parseQueryParams().group}` : '';
+    },
     ...mapState([
       'activeLinkParams',
       'showAdmin',
@@ -146,8 +149,6 @@ export default {
     });
     await this.loadPollSettings();
     await this.loadPollResults();
-
-    this.brandClass = this.parseQueryParams().group ? `style-${this.parseQueryParams().group}` : '';
   }
 }
 </script>
