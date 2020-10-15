@@ -107,10 +107,9 @@ export default new Vuex.Store({
       return `https://vote${ domainNameSuffix[state.environment] }.excitem.com/api/poll/${state.pollId}/results`;
     },
     stayTunedLink(state) {
-      const background = (state.stayTunedBackground)
-        ? '?background=' + state.stayTunedBackground
-        : '';
-      return `${state.basePath}play/stay-tuned-template/${state.stayTunedTemplate || 'spectrum'}${background}`;
+      const template = (state.stayTunedTemplate === 'custom')
+        ? state.stayTunedTemplate + '?background=' + state.stayTunedBackground
+        : state.stayTunedTemplate || 'spectrum';
     },
     isDynamicLink(state) {
       return state.viewType === 'dynamic';
