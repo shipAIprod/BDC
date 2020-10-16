@@ -6,12 +6,12 @@ export default function(app) {
   const router = express.Router();
 
   router.use(['/user', '/users'], require('../routes/users'));
+  router.use('/asset', require('../routes/assets'));
   router.use('/auth', require('../api/auth'));
   router.use('/email', require('../api/email'));
   router.use('/password', require('../api/password'));
   router.use('/poll', require('../api/poll'));
   router.use(['/plan', '/plans'], require('../routes/plans'));
-  router.use('/asset', require('../api/asset'));
   router.use('/feedback', require('../api/feedback'));
   router.use('/facebook', require('../api/facebook'));
   router.use('/twitter', require('../api/twitter'));
