@@ -1,0 +1,56 @@
+<html>
+  <head>
+    <%- include('static/head'); %>
+    <link href='//fonts.googleapis.com/css?family=Lato:400,900' rel='stylesheet'>
+    <link rel="stylesheet" href="static/css/style-detune-mcd.css">
+  </head>
+  
+  <body class="update-results vertical-bars no-percentage-sign lower-third" option-count="">
+    <main class="swcontent swcontent-lthird swcontent-noimages">
+      <div class="swbg"></div>
+      <div class="safezone">
+        <!-- Question -->
+        <div class="swquest">
+          <div class="swquestion">
+            <h1 class="question-text text-uppercase"></h1>
+          </div>
+        </div>
+        <!-- Results -->
+        <div class="swresults">
+          <div class="swresultblocks poll-options">
+          </div>
+        </div>
+      </div>
+      <!-- Vote link -->
+      <div class="swvotelink" id="cta-string">
+        <p>VOTE AT SWIFTPOLLING.COM</p>
+      </div>
+
+      <!-- Branding -->
+      <div class="branding">
+        <p>Powered by ExciteM - Real-time results</p>
+      </div>
+    </main>
+    <div class="templates">
+      <div class="rblock poll-item show" data-perc="">
+        <img class="rblock-boxborder" src="static/img/outline-square.svg" alt="Outline">
+        <h2 class="option-text text-uppercase"></h2>
+        <div class="rblock-img">
+          <img class="rblock-border" src="static/img/outline-portrait.svg" alt="Outline">
+          <img class="img option-image" src="" alt="">
+        </div>
+        <div class="rblock-perc">
+          <p><span class="rblock-val option-percentage">0</span>%</p>
+        </div>
+        <div class="rblock-progress">
+          <div class="rblock-bar option-result-bar"></div>
+        </div>
+      </div>
+    </div>
+    <%- include('on-air/common'); %>
+    <script src="static/js/lib/countUp.min.js"></script>
+    <script type="text/javascript">
+      <%- include('on-air/controller/general'); %>
+    </script>
+  </body>  
+</html>
