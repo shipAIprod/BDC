@@ -7,7 +7,7 @@ module.exports = {
         {
           templateId: 84,
           title: 'detuneMcdLTOA',
-          name: 'Detune - Macdonalds LT',
+          name: 'Detune - Mcdonalds LT',
           assetId: 104,
           hidden: true,
           type: 'on-air',
@@ -18,7 +18,7 @@ module.exports = {
         {
           uri: '/static/img/detuneMcdLTOA.png',
           type: 'template',
-          label: 'Detune - Macdonalds LT',
+          label: 'Detune - Mcdonalds LT',
           hidden: 1,
         }
       ]),
