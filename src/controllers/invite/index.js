@@ -72,7 +72,7 @@ export const create = [
         body: `Hi <br><br>
         ${name} invited you to join Swift Polling!
         Click the button below to Sign Up. <br><br>
-        <a href="${`${config.registrationLink}?code=${token}&email=${email}`}" style="display: inline-block;
+        <a href="${`${config.registrationLink}?code=${token}&email=${encodeURIComponent(email)}`}" style="display: inline-block;
           padding: 6px 12px;
           margin-bottom: 0;
           font-size: 14px;
