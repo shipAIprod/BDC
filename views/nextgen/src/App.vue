@@ -1,5 +1,5 @@
 <template>
-  <section :class="['poll-wrap', { loaded, hide: shouldHide }]" :style="{ 
+  <section :class="['poll-wrap', brandClass, { loaded, hide: shouldHide }]" :style="{ 
     fontFamily: fontFamilyCSS
   }">
     <transition name="navheader">
@@ -61,6 +61,10 @@ export default {
     shouldHide() {
       return !this.isVoteable && this.WEBOnPollClosing === 'hide';
     },
+    brandClass() {
+      const queryParams = this.parseQueryParams();
+      return queryParams.group ? `style-${queryParams.group}` : '';
+    },
     ...mapState([
       'activeLinkParams',
       'showAdmin',
@@ -115,14 +119,23 @@ export default {
       });
     },
     templateName(name) {
-      console.log(name);
       if(name !== 'nextGen') {
         window.location.reload();
       }
     }
   },
   methods: {
-    ...mapActions(['loadFont', 'loadPollSettings', 'loadPollResults'])
+    ...mapActions(['loadFont', 'loadPollSettings', 'loadPollResults']),
+    parseQueryParams() {
+      var queryString = window.location.href.split('?')[1] || '';
+      var query = {};
+      var pairs = (queryString[0] === '?' ? queryString.substr(1) : queryString).split('&');
+      for (var i = 0; i < pairs.length; i++) {
+        var pair = pairs[i].split('=');
+        query[decodeURIComponent(pair[0])] = decodeURIComponent(pair[1] || '');
+      }
+      return query;
+    },
   },
   async mounted() {
     this.loadFont({

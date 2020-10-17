@@ -330,7 +330,7 @@ async function loadPlayTemplate(req, res) {
     : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/templateName`,
     audienceQaEnabled: false,
     audienceQaLink: false,
-    previewData: JSON.stringify({})
+    previewData: JSON.stringify({}),
   });
 
   const {
@@ -373,7 +373,7 @@ function getTemplatePreviewView(req, res) {
     accountName: req.templateInfo.pollInfo.poll_setting.accountName,
     templateName: req.templateInfo.pollInfo.poll_setting.selectedTemplate,
     audienceQaEnabled: false,
-    audienceQaLink: false
+    audienceQaLink: false,
   });
 
   res.render(req.viewModel.templateName, req.viewModel);
