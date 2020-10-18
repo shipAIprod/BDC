@@ -2,7 +2,7 @@
   --font-body: Brutal Type, Helvetica Neue, Helvetica, Arial, sans-serif;
   --font-head: Brutal Type, Helvetica Neue, Helvetica, Arial, sans-serif;
   --background-img: url(../img/mcdonalds-bg.jpg);
-  --background-color: #000;
+  --background-color: rgba(0,0,0,0);
   --safezone-hor: 100px;
   --safezone-vert: 60px;
   --secondary-color: #ffc72c;
