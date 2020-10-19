@@ -208,3 +208,17 @@ export function list({ pollId, userId, properties, refDateTime, order, limit }, 
     DDBQuery(params, aggregator);
   });
 }
+
+export const getFeedbackReply = (feedbackId) =>
+  connection
+    .query({
+      TableName: 'feedback',
+      IndexName: 'parentFeedbackId-receivedTimeStamp-index',
+      KeyConditionExpression: 'parentFeedbackId = :feedbackId',
+      ExpressionAttributeValues: {
+        ':feedbackId': feedbackId
+      }
+    })
+    .promise()
+    .then(({ Items: [reply] }) => reply)
+    .catch (() => null);
