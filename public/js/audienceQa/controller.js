@@ -24,11 +24,18 @@ const AudienceController = (function($, noty, storage) {
   let scrollableContainer;
   let unreadReplies = 0;
 
+  function convertUrls(text) {
+    const urlExpression = /https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)/gi;
+    return text.replace(urlExpression, function(match) {
+      return '<a target="_blank" href="' + match + '">' + match + '</a>';
+    });
+  }
+
   function addReply(data, isExpanded) {
     const replies = data.children;
     const message = ((replies || [])[0] || {}).message || loadedReplies[data.feedbackId] || '';
     const $item = $('.templates .reply').clone();
-    $item.find('.admin-answer-body p').text(message);
+    $item.find('.admin-answer-body p').html(convertUrls(message));
     if (isExpanded) {
       $item.find('.admin-answer-head').addClass('active');
       $item.find('.admin-answer-body').show();
@@ -68,7 +75,7 @@ const AudienceController = (function($, noty, storage) {
     const $item = $('.templates .answer').clone();
     $item.find('.avatar').text(letter);
     $item.find('.user-name').text(authorName);
-    $item.find('.answer-copy').html(data.message + (data.hasReply ? addReply(data, isExpanded) : ''));
+    $item.find('.answer-copy').html(convertUrls(data.message) + (data.hasReply ? addReply(data, isExpanded) : ''));
     $item.find('.answer-actions .btn-upvote .mb-0').text(data.voteCount);
     $item.addClass('feedback-' + data.feedbackId);
     $item.data('voteCount', data.voteCount);
@@ -483,7 +490,7 @@ const AudienceController = (function($, noty, storage) {
         const $preloader = $('.templates .preloader-logo').clone();
         $(this).siblings('.admin-answer-body').prepend($preloader);
         loadReply(parent.data('feedbackId'), function(message) {
-          $('.feedback-' + parent.data('feedbackId')).find('.admin-answer-body').text(message);
+          $('.feedback-' + parent.data('feedbackId')).find('.admin-answer-body').html(convertUrls(message));
           addToExpanded(tab, parent.data('feedbackId'));
         });
       }
