@@ -513,8 +513,9 @@ const AudienceController = (function($, noty, storage) {
   });
 
   const init = function() {
-    uiActions.showHideHeader();
-    uiActions.setLinkColors();
+    uiActions.initHeader();
+    uiActions.initTheme();
+    uiActions.initName();
     getFeatures();
     setupInfiniteScroll();
     setUnread();
