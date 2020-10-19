@@ -114,8 +114,8 @@ export default {
     },
     async _vote(option, event) {
       event.preventDefault();
-      const recaptchaToken = await this.$recaptcha('vote');
-      await this.$store.dispatch('vote', { optionId: option.id, recaptchaToken });
+      // const recaptchaToken = await this.$recaptcha('vote');
+      await this.$store.dispatch('vote', { optionId: option.id });
     }
   },
   created() {
@@ -128,6 +128,7 @@ export default {
 section {
   flex: 0 0 auto;
   margin: 24px auto 0;
+  min-width: 250px;
 }
 
 ul {

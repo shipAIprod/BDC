@@ -47,13 +47,15 @@ const uiActions = (function($) {
     }
   }
 
-  function setUserName(userName) {
+  function setUserName(userName, disable) {
     $('.dropdown-user-name, .dropdown-user-name-input').text(userName);
     $('.logged-user .avatar').text(userName[0]);
     $questionForm.addClass('form-ask-withname');
+    disable && $('.dropdown-name .dropdown-toggle').prop('disabled', true);
+    disable && $('.dropdown-name .dropdown-menu').removeClass('show');
   }
 
-  function showHideHeader() {
+  function initHeader() {
     var header = getParameterByName('h');
     if (Number(header) === 1) {
       $('.grid-head').show();
@@ -62,9 +64,22 @@ const uiActions = (function($) {
     }
   }
 
-  function setLinkColors() {
+  function initTheme() {
     var group = getParameterByName('group');
-    group === 'rave' && $('.nav-tabs').addClass('rave-tabs');
+    if (group) {
+      if (group === 'rave') {
+        $('.nav-tabs').addClass('rave-tabs');
+      } else {
+        $('body').addClass('style-' + group);
+      }
+    }
+  }
+
+  function initName() {
+    var name = getParameterByName('name');
+    if (name) {
+      setUserName(name, true);
+    }
   }
 
   function getActiveTab() {
@@ -132,8 +147,9 @@ const uiActions = (function($) {
     hideStayTuned: hideStayTuned,
     closeQuestionInput: closeQuestionInput,
     setUserName: setUserName,
-    showHideHeader: showHideHeader,
-    setLinkColors: setLinkColors,
+    initHeader: initHeader,
+    initTheme: initTheme,
+    initName: initName,
     getActiveTab: getActiveTab,
     getAuthorEmail: getAuthorEmail,
     removeAnswerBlank: removeAnswerBlank,
