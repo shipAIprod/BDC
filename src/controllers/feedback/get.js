@@ -225,6 +225,6 @@ export const getFeedbackReply = async (feedbackId) => {
 
     return reply;
   } catch (err) {
-    throw new BallotError({ message: err, statusCode: 500 });
+    throw new BallotError({ message: err, statusCode: 500, id: 'GET_FEEDBACK_REPLY' });
   }
 };
