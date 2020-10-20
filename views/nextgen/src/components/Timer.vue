@@ -138,6 +138,11 @@ export default {
   height: 54px;
   margin: 16px auto 0;
 
+  transition:
+    margin 750ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 750ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 750ms cubic-bezier(0.22, 1, 0.36, 1);
+
   &__svg {
     transform: scaleX(-1);
   }
