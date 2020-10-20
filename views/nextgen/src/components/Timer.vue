@@ -228,7 +228,6 @@ export default {
   }
 
   &.hide {
-    width: 0;
     height: 0;
     margin-top: 0;
   }
