@@ -351,6 +351,7 @@ async function loadPlayTemplate(req, res) {
       break;
     case 'dynamic':
       req.viewModel.activePollLink += `${req.accountName}/active`;
+      console.log('test', req.originalUrl, req.viewModel.templateName);
       res.render(req.viewModel.templateName, req.viewModel);
       break;
     default:
