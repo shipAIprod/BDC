@@ -259,7 +259,7 @@ body {
 }
 
 .swpoll-content {
-  padding: 0 var(--padding-hor);
+  padding: 0 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
