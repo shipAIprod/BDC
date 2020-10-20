@@ -146,7 +146,7 @@ ul {
   transition: transform 900ms cubic-bezier(0.230, 1.000, 0.320, 1.000), 
               box-shadow 350ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   border-radius: var(--answer-radius);
-  padding: var(--answer-padding-ver) var(--answer-padding-hor);
+  padding: var(--answer-padding-ver) 20px;
   text-decoration: none !important;
   margin-bottom: var(--answer-bottommargin);
   transition: .3s ease-out;
