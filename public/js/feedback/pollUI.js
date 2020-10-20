@@ -24,8 +24,19 @@ var PollUI = (function($, PollS, uiSelectors) {
     $('body').removeClass('hidden');
   }
 
+  function initHeader() {
+    var header = getParameterByName('h');
+    $('.go-to-audienceQa').attr('href', window.location.href.replace('?h=1', '') + '/audienceQA?h=1');
+    if (Number(header) === 1) {
+      $('.header-template').show();
+    } else {
+      $('.header-template').hide();
+    }
+  }
+
   return {
-    init: initialize
+    init: initialize,
+    initHeader: initHeader
   };
 
 })(jQuery, PollStore, UIElements);
