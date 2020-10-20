@@ -1650,3 +1650,7 @@ body.no-header .grid {
 .nav-item.my-questions {
   display: none;
 }
+
+.dropdown-toggle:disabled::after {
+  display: none;
+}

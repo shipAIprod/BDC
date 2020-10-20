@@ -1,4 +1,5 @@
 import connection from '../../modules/DDBConnection';
+import BallotError from '../../lib/errors/BallotError';
 
 export async function lastReceivedByPollId(pollId, callback) {
   const params = {
@@ -208,3 +209,22 @@ export function list({ pollId, userId, properties, refDateTime, order, limit }, 
     DDBQuery(params, aggregator);
   });
 }
+
+export const getFeedbackReply = async (feedbackId) => {
+  try {
+    const { Items: [reply] } = await connection
+    .query({
+      TableName: 'feedback',
+      IndexName: 'parentFeedbackId-receivedTimeStamp-index',
+      KeyConditionExpression: 'parentFeedbackId = :feedbackId',
+      ExpressionAttributeValues: {
+        ':feedbackId': feedbackId
+      }
+    })
+    .promise();
+
+    return reply;
+  } catch (err) {
+    throw new BallotError({ message: err, statusCode: 500, id: 'GET_FEEDBACK_REPLY' });
+  }
+};
