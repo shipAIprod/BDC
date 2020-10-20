@@ -69,8 +69,12 @@
 
   function setupListeners() {
     var isEmbed = getParameterByName('e');
-    if(isEmbed) {
+    var layout = getParameterByName('l') || 'v';
+    if (isEmbed) {
       $('body').addClass('embed-version');
+      if (layout === 'h') {
+        $('body').addClass('embed-horizontal');
+      }
     }
     $('form').on('submit', function(e) {
       e.preventDefault();
