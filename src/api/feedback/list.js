@@ -440,7 +440,7 @@ export const getAudienceQACSV = async (req, res, next) => {
         const votingDate = timezone
           ? moment.tz(receivedTimeStamp, timezone).toLocaleString()
           : moment(receivedTimeStamp).toLocaleString();
-        const dataRow = [message, authorName, votingDate, voteCount, state];
+        const dataRow = [message, authorName, votingDate, voteCount, getState(state)];
 
         if (hasReply) {
           const reply = await getFeedback.getFeedbackReply(feedbackId);
