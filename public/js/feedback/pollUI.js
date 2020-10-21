@@ -25,12 +25,10 @@ var PollUI = (function($, PollS, uiSelectors) {
 
   function initHeader() {
     var header = getParameterByName('h');
-    $('.go-to-audienceQa').attr('href', window.location.href.replace('?h=1', '') + '/audienceQA?h=1');
-    if (Number(header) === 1) {
-      $('.header-template').show();
-    } else {
-      $('.header-template').hide();
-    }
+    $('.go-to-audienceQa').attr('href', window.location.href.replace('?' + activeLinkParams, '') + '/audienceQA?h=1');
+    Number(header) === 1
+      ? $('.header-template').show()
+      : $('.header-template').hide();
   }
 
   return {
