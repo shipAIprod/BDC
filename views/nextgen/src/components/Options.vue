@@ -128,7 +128,7 @@ export default {
 section {
   flex: 0 0 auto;
   margin: 24px auto 0;
-  min-width: 250px;
+  min-width: 100px;
 }
 
 ul {

@@ -49,6 +49,7 @@ const uiActions = (function($) {
 
   function setUserName(userName, disable) {
     $('.dropdown-user-name, .dropdown-user-name-input').text(userName);
+    $nameInput.val(userName);
     $('.logged-user .avatar').text(userName[0]);
     $questionForm.addClass('form-ask-withname');
     disable && $('.dropdown-name .dropdown-toggle').prop('disabled', true);
