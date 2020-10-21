@@ -741,6 +741,8 @@ i {
   display: table;
   width: 100%;
   height: 100%;
+  max-width: 900px;
+  margin: 0 auto;
 }
 
 .join-event .content .cblock--center {
@@ -1274,7 +1276,7 @@ i {
 }
 
 .event-response {
-  min-height: 420px;
+  min-height: 220px;
   position: relative;
   overflow: hidden;
 }

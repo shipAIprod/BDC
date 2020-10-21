@@ -30,4 +30,6 @@
 
 .join-event.event-response.embed-version .cblock {
   overflow: visible;
+  display: table-cell;
+  vertical-align: middle;
 }
