@@ -174,7 +174,7 @@ export default new Vuex.Store({
       console.error('WSS error', event);
     },
     SOCKET_RECONNECT(state, event) {
-      console.error('WSS reconnect', event);
+      console.log('WSS reconnect', event);
     },
     toggleSetting(state, key, override) {
       state[key] = typeof override === 'boolean' ? override : !state[key];
@@ -318,7 +318,6 @@ export default new Vuex.Store({
     },
     updateTotalVotes(state, total) {
       state.totalVotes = total;
-      console.log('updateTotalVotes', state.options, state.totalVotes);
     },
     updatePollSettings(state, data) {
       Object.assign(state, data);
@@ -340,9 +339,8 @@ export default new Vuex.Store({
         commit('setActive', isActive);
         commit('setQuestion', question);
         options.forEach((option) => {
-          const original = getters.getOptionById(option.id);
-          if (!original) return;
-          option.percentage = option.percentage || original.percent;
+          const original = getters.getOptionById(option.id) || {};
+          option.percentage = option.percentage || original.percent || 0;
         });
         commit('setOptions', {
           options,
@@ -496,9 +494,12 @@ export default new Vuex.Store({
     },
     setNewActivePoll({ dispatch, commit }, data) {
       console.log('setNewActivePoll', data);
-      !data.payload ?
-        commit('setActive', false) :
+      if (!data.payload) {
+        commit('setActive', false);
+      } else {
         dispatch('savePollSettings', data.payload);
+        dispatch('loadPollResults');
+      }
     }
   },
   modules: {
