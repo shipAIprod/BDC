@@ -3,6 +3,9 @@ module.exports = {
   publicPath: process.env.VUE_APP_PUBLIC_PATH,
   indexPath: '../../views/nextGen.ejs',
   configureWebpack: {
+    plugins: [
+
+    ],
     module: {
       rules: [
         {
@@ -10,6 +13,10 @@ module.exports = {
           use: 'raw-loader',
         },
       ],
+    },
+    output: {
+      filename: 'js/[name].[contenthash].js',
+      chunkFilename: 'js/[name].[contenthash].js'
     }
   }
 }
