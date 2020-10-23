@@ -856,10 +856,6 @@ button:focus {
   visibility: visible;
 }
 
-.show-results .bg {
-  left: -20%;
-}
-
 .btn-backtostart {
   font-size: 13px;
   font-weight: 400;
