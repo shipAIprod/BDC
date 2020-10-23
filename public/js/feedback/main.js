@@ -1,18 +1,11 @@
 (function($, getParameterByName, initPollId, accountName, viewType, uiSelectors, PollS, stayTunedV, PollUI, FeedbackUI) {
   'use strict';
   var initPollSetup = false;
-  var activePollRequestCount = 0;
 
   function detectMissedEvents() {
     accountName && PollS.getActivePollByAccountName(accountName, function(err, activePoll) {
-      ++activePollRequestCount;
       if (!err && ((activePoll && !PollS.active() && activePoll.WEB) || (!activePoll && PollS.active()))) {
         onPollNew();
-      } else {
-        if (activePollRequestCount >= 10) return;
-        return setTimeout(function() {
-          detectMissedEvents();
-        }, 500);
       }
     });
   }
@@ -42,7 +35,9 @@
       stayTunedV.init();
       PollUI.init();
       FeedbackUI.init();
-      detectMissedEvents();
+      setTimeout(function() {
+        detectMissedEvents();
+      }, 2500);
     });
     pollSettingsLink && PollSettings.init();
   }

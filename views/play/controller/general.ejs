@@ -18,7 +18,6 @@ var initAnim = false,
     templateReady = false,
     totalVotes = 0,
     currentVotes = {},
-    activePollRequestCount = 0,
     submitVotes = debounce(function(votes, cb) {
       var numVotes = votes.length;
       var cb = cb || function() {};
@@ -46,7 +45,9 @@ $(document).ready(function() {
     if (!Poll.hasActiveLink()) return;
     refreshView();
     setupReactivity();
-    Poll.isDynamicLink() && detectMissedActivePollEvent();
+    Poll.isDynamicLink() && setTimeout(function() {
+      detectMissedActivePollEvent();
+    }, 2500);
   });
 });
 
@@ -201,15 +202,9 @@ function setupReactivity() {
 
 function detectMissedActivePollEvent() {
   accountName && Poll.getActivePollByAccountName(accountName, function(err, activePoll) {
-    ++activePollRequestCount;
     if (!err && ((activePoll && !Poll.isActive() && activePoll.WEB) || (!activePoll && Poll.isActive()))) {
       console.log('detectMissedActivePollEvent', accountName, err, Poll.isActive(), activePoll);
       routeToActivePoll();
-    } else {
-      if (activePollRequestCount >= 10) return;
-      return setTimeout(function() {
-        detectMissedActivePollEvent();
-      }, 500);
     }
   });
 }
