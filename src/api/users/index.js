@@ -56,7 +56,7 @@ export const index = async (req, res, next) => {
  * @return {User}   User model
  */
 export const create = [
-  checkBody('password').isLength({ min: 8 }).matches(HAS_SPECIAL_CHARACTER_PATTERN, 'g'),
+  checkBody('password').isLength({ min: 8, max: 72 }).matches(HAS_SPECIAL_CHARACTER_PATTERN, 'g'),
   checkBody('email').isEmail(),
   checkBody('name').isString().not().isEmpty(),
   handleValidationErrors,
