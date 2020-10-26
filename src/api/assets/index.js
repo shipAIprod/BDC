@@ -178,7 +178,6 @@ const readCSVContent = (req, res, next) => {
       })
       .fromString(req.file.buffer.toString())
       .then((csvRow) => {
-        req.body = req.body || {};
         req.body.phoneNumbers = assetLib.getInboundPhoneNumbers(csvRow);
         next();
       });
