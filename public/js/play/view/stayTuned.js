@@ -17,14 +17,10 @@ var StayTunedView = (function($, viewType, PollS) {
   }
 
   function onPollNew() {
-    if (['nextPoll', 'leaderboard', 'CTA', 'dynamic'].indexOf(viewType) !== -1) {
-      if (PollS.active()) {
-        hideStayTunedScreen();
-      } else {
-        showStayTunedScreen();
-      }
-    } else {
+    if (PollS.isVoteable()) {
       hideStayTunedScreen();
+    } else {
+      showStayTunedScreen();
     }
   }
 
