@@ -642,7 +642,6 @@ export const attachVoter = async (req, res, next) => {
       }
     } = req;
     req.user = { id: +userId };
-    req.params = req.params || {};
     req.params.voterId = `${userId}-${phoneNumber}`;
     next();
   } catch (e) {
