@@ -14,6 +14,7 @@ import * as userApi from '../users';
 import controller from '../registration/controller';
 import resourceLimitController from '../../controllers/responseLimit';
 import { addAccountNames, addLastActiveTemplate } from '../../api/migrate/userInfo';
+import pollService from '../../api/migrate/poll';
 
 const router = express.Router();
 
@@ -41,5 +42,6 @@ router.get('/fillMissingDataForOneAccount',
 );
 router.get('/addAccountNamesToUserInfo', addAccountNames);
 router.get('/addLastActiveTemplate', addLastActiveTemplate);
+router.get('/addKeywordsEnabled', pollService.setKeywordEnabled);
 
 module.exports = router;

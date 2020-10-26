@@ -1,27 +1,31 @@
 <template>
-  <section class="swpoll-content" :class="{ loaded }" :style="{ 
-    fontFamily: fontFamilyCSS,
-    hide: (!isActive && WEBOnPollClosing === 'hide')
+  <section :class="['poll-wrap', brandClass, { loaded, hide: shouldHide }]" :style="{ 
+    fontFamily: fontFamilyCSS
   }">
-    <Admin v-if="showAdmin" />
-    <transition name="preloader">
-      <Preloader v-if="!loaded || (!isActive && WEBOnPollClosing === 'tuned')" />
+    <transition name="navheader">
+      <NavHeader v-if="headerEnabled" />
     </transition>
-    <Background />
-    <transition name="block-1">
-      <Timer v-if="loaded && showTimer || showThankYou" />
-    </transition>
-    <transition name="block-2">
-      <HeaderImage v-if="loaded && headerImage" />
-    </transition>
-    <transition name="block-3">
-      <Question v-if="loaded" />
-    </transition>
-    <Options v-if="loaded" />
-    <transition name="block-5">
-      <PoweredBy v-if="loaded" />
-    </transition>
-    <StayTuned v-if="!(loaded && WEBVotingEnabled && (isDynamicLink ? isActive : true))" />
+    <div class="swpoll-content">
+      <Admin v-if="showAdmin" />
+      <transition name="preloader">
+        <Preloader v-if="!loaded" />
+      </transition>
+      <Background />
+      <transition name="block-1">
+        <Timer v-if="loaded && showTimer || showThankYou" />
+      </transition>
+      <transition name="block-2">
+        <HeaderImage v-if="loaded && headerImage" />
+      </transition>
+      <transition name="block-3">
+        <Question v-if="loaded" />
+      </transition>
+      <Options v-if="loaded" />
+      <transition name="block-5">
+        <PoweredBy v-if="loaded" />
+      </transition>
+      <StayTuned v-if="(isVoteable && !loaded) || (!isVoteable && WEBOnPollClosing === 'tuned')" />
+    </div>
   </section>
 </template>
 
@@ -29,6 +33,7 @@
 import { mapState, mapGetters, mapActions } from 'vuex';
 
 import Admin from './components/Admin';
+import NavHeader from './components/NavHeader';
 import Preloader from './components/Preloader';
 import Background from './components/Background';
 import Timer from './components/Timer';
@@ -42,6 +47,7 @@ export default {
   name: 'App',
   components: {
     Admin,
+    NavHeader,
     Preloader,
     Background,
     Timer,
@@ -52,7 +58,15 @@ export default {
     StayTuned
   },
   computed: {
+    shouldHide() {
+      return !this.isVoteable && this.WEBOnPollClosing === 'hide';
+    },
+    brandClass() {
+      const queryParams = this.parseQueryParams();
+      return queryParams.group ? `style-${queryParams.group}` : '';
+    },
     ...mapState([
+      'activeLinkParams',
       'showAdmin',
       'showTimer',
       'headerImage',
@@ -62,7 +76,9 @@ export default {
       'fontProvider',
       'templateLinks',
       'WEBVotingEnabled',
-      'isActive'
+      'WEBOnPollClosing',
+      'isActive',
+      'votingComplete'
     ]),
     ...mapGetters([
       'fontFamilyCSS',
@@ -71,8 +87,10 @@ export default {
       'oldPollId',
       'templateName',
       'viewType',
+      'isVoteable',
       'websocketConnected',
-      'isDynamicLink'
+      'isDynamicLink',
+      'headerEnabled'
     ])
   },
   watch: {
@@ -107,7 +125,17 @@ export default {
     }
   },
   methods: {
-    ...mapActions(['loadFont', 'loadPollSettings', 'loadPollResults'])
+    ...mapActions(['loadFont', 'loadPollSettings', 'loadPollResults']),
+    parseQueryParams() {
+      var queryString = window.location.href.split('?')[1] || '';
+      var query = {};
+      var pairs = (queryString[0] === '?' ? queryString.substr(1) : queryString).split('&');
+      for (var i = 0; i < pairs.length; i++) {
+        var pair = pairs[i].split('=');
+        query[decodeURIComponent(pair[0])] = decodeURIComponent(pair[1] || '');
+      }
+      return query;
+    },
   },
   async mounted() {
     this.loadFont({
@@ -168,7 +196,7 @@ export default {
   --result-bar-color: #fff;
   --result-bar-fontsize: 80px;
   --result-bar-correct-bg: #3ad67f;
-  --result-bar-correct-bgRGB: 58, 214, 127;
+  --result-bar-correct-bgRGB: rgba(58, 214, 127, 0.7);
   --result-bar-correct-color: #fff;
 
   --form-bg: transparent;
@@ -212,7 +240,6 @@ html {
 }
 
 body {
-  background-color: var(--background-color);
   color: var(--text-color);
   margin: 0;
   height: 100%; 
@@ -222,13 +249,24 @@ body {
   box-sizing: border-box;
 }
 
+.poll-wrap {  
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  background-color: var(--background-color);
+}
+
 .swpoll-content {
-  padding: 0 var(--padding-hor);
+  padding: 0 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 90%;
+  min-height: 100%;
+  flex: 1 1 auto;
+  width: 100%;
 
   @media only screen and (min-width: 650px) { 
     max-width: var(--content-block-width);
@@ -236,11 +274,24 @@ body {
   }
 }
 
+* + .swpoll-content {
+  padding: 60px 0 0 0;
+}
+
 .preloader-enter-active, .preloader-leave-active {
   transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: 250ms;
 }
 .preloader-enter, .preloader-leave-to {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.navheader-enter-active, .navheader-leave-active {
+  transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: 250ms;
+}
+.navheader-enter, .navheader-leave-to {
   opacity: 0;
   transform: scale(0.8);
 }

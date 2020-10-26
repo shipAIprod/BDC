@@ -1,5 +1,8 @@
 <template>
-  <section class="base-timer" :class="{ fontLoaded }">
+  <section class="base-timer" :class="{ 
+    fontLoaded,
+    hidden: !(showTimer || (showThankYou && votingComplete))
+  }">
     <svg v-if="showTimer && !showTimesUp && !votingComplete" class="base-timer__svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
       <g class="base-timer__circle">
         <circle class="base-timer__path-elapsed" cx="50" cy="50" r="45"></circle>
@@ -135,6 +138,10 @@ export default {
   height: 54px;
   margin: 16px auto 0;
 
+  transition:
+    margin 750ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 750ms cubic-bezier(0.22, 1, 0.36, 1);
+
   &__svg {
     transform: scaleX(-1);
   }
@@ -218,6 +225,11 @@ export default {
     transform-origin: 50% 50%;
     animation-fill-mode: forwards;
     white-space: nowrap;
+  }
+
+  &.hidden {
+    height: 0;
+    margin-top: 0;
   }
 }
 

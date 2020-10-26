@@ -8,6 +8,7 @@ const userUpdates = [];
 const processLimit = {
   local: 10,
   staging: 40,
+  preprod: 40,
   prod: 100
 };
 let processerHandle;
@@ -82,9 +83,10 @@ const updateLastActiveTemplate = (activePollIds) => {
         Key: {
           userId: +activePoll.userId
         },
-        UpdateExpression: 'SET lastActiveTemplate = :lastActiveTemplate',
+        UpdateExpression: 'SET lastActiveTemplate = :lastActiveTemplate, lastWebPollId = :lastWebPollId',
         ExpressionAttributeValues: {
-          ":lastActiveTemplate": templateName
+          ":lastActiveTemplate": templateName,
+          ":lastWebPollId": activePoll.pollId
         },
         ReturnValues: 'ALL_NEW'
       };

@@ -71,7 +71,7 @@ const getImageName = (req, file, cb) => {
 };
 
 const uploadFromFormData = (req, res, next) => {
-  if(!bucketAssoc[req.params.type]) {
+  if (!bucketAssoc[req.params.type]) {
     return res.status(400).json({error: 'Unknown file purpose'});
   }
   req.uploadType = bucketAssoc[req.params.type];
@@ -97,14 +97,14 @@ const uploadFromFormData = (req, res, next) => {
     getThumbnail({
       path: req.file.location,
     }, (err, imageData) => {
-      if(err) {
+      if (err) {
         return res.status(400).json({error: 'Invalid image data'});
       }
       uploadFromBuffer({
         imageData,
         fileName: req.file.key,
       }, (err) => {
-        if(err) {
+        if (err) {
           return res.status(400).json({error: 'Failed to upload thumbnail'});
         }
         next();
@@ -114,7 +114,7 @@ const uploadFromFormData = (req, res, next) => {
 };
 
 const associate = (req, res, next) => {
-  if(req.uploadType !== 'template' || !req.body.label) {
+  if (req.uploadType !== 'template' || !req.body.label) {
     return next();
   }
   controller.newAsset({
@@ -122,14 +122,14 @@ const associate = (req, res, next) => {
     type: req.params.type,
     label: req.body.label,
   }, (err, assetId) => {
-    if(err) {
+    if (err) {
       return res.status(400).json({error: 'Failed to save image'});
     }
     controller.addToMyAssets({
       assetId,
       userId: req.user.id
     }, (err) => {
-      if(err) {
+      if (err) {
         return res.status(400).json({error: 'Failed to save image'});
       }
       next();
@@ -148,14 +148,14 @@ const getMetaData = (req, res, next) => {
 };
 
 const remove = (req, res) => {
-  if(isNaN(+req.query.assetId)) {
-    return res.status(400).end();
+  if (isNaN(+req.query.assetId)) {
+    return res.sendStatus(400);
   }
   controller.remove({
     assetId: req.query.assetId,
     userId: req.user.id,
   }, (err) => {
-    res.status(err ? 400: 200).end();
+    res.sendStatus(err ? 400: 200);
   });
 };
 

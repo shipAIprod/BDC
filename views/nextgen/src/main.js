@@ -3,7 +3,11 @@ import App from './App.vue';
 import store from './store';
 import Storage from 'vue-web-storage';
 import VueNativeSock from 'vue-native-websocket';
-import { VueReCaptcha } from 'vue-recaptcha-v3';
+// import { VueReCaptcha } from 'vue-recaptcha-v3';
+import 'core-js/stable';
+import 'regenerator-runtime/runtime';
+import cssVars from 'css-vars-ponyfill';
+cssVars();
 
 Vue.config.productionTip = false;
 Vue.use(Storage);
@@ -13,9 +17,9 @@ Vue.use(VueNativeSock, process.env.VUE_APP_AWS_WEBSOCKET_URL, {
   reconnection: true,
   reconnectionDelay: 2000
 });
-Vue.use(VueReCaptcha, {
-  siteKey: process.env.VUE_APP_GRECAPTCHA_CLIENT_KEY
-});
+// Vue.use(VueReCaptcha, {
+//   siteKey: process.env.VUE_APP_GRECAPTCHA_CLIENT_KEY
+// });
 
 new Vue({
   store,

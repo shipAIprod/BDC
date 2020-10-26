@@ -31,7 +31,7 @@
 <!-- End Google Tag Manager (noscript) -->
 <section class="grid">
   <% if (activePollURL) { %>
-    <div class="grid-head">
+    <div class="grid-head" style="display: none;">
       <div class="topnav">
         <a href="<%= activePollURL %>?<%= activeLinkParams %>" class="nav-link">
           <i class="exicon-bar-chart"></i>
@@ -49,7 +49,7 @@
 
       <form class="form form-ask">
         <div class="form-ask-head">
-          <p>Ask the presenter</p>
+          <p>Post Comment/Question</p>
           <p class="form-ask-count text-muted">350</p>
         </div>
         <div class="form-ask-inner">
@@ -101,9 +101,9 @@
           <a class="nav-link" id="pop-tab" data-toggle="tab" data-tab-name="popular" href="#pop" role="tab" aria-controls="pop"
              aria-selected="true">Popular</a>
         </li>
-        <li class="nav-item">
+        <li class="nav-item my-questions">
           <a class="nav-link" id="myq-tab" data-toggle="tab" data-tab-name="my" href="#myq" role="tab" aria-controls="myq">
-            My Questions
+            My Threads
             <span class="badge"></span>
           </a>
         </li>
@@ -112,7 +112,7 @@
       <div class="tab-content" id="answerTabContent">
         <!-- Recent -->
         <div class="tab-pane fade show active" id="rec" role="tabpanel" aria-labelledby="rec-tab">
-          <p class="float-right answers-no text-muted">0 questions</p>
+<!--          <p class="float-right answers-no text-muted">0 questions</p>-->
           <div class="empty">
             <img src="static/img/empty-no-answers.svg" alt="Observatory listening to signals from space illustration">
             <p>No questions yet</p>
@@ -123,7 +123,7 @@
 
         <!-- Popular -->
         <div class="tab-pane fade" id="pop" role="tabpanel" aria-labelledby="pop-tab">
-          <p class="float-right answers-no text-muted">0 questions</p>
+<!--          <p class="float-right answers-no text-muted">0 questions</p>-->
           <div class="empty">
             <img src="static/img/empty-no-answers.svg" alt="Observatory listening to signals from space illustration">
             <p>No questions yet</p>
@@ -133,7 +133,7 @@
         </div>
 
         <div class="tab-pane fade" id="myq" role="tabpanel" aria-labelledby="myq-tab">
-          <p class="float-right answers-no text-muted">0 questions</p>
+<!--          <p class="float-right answers-no text-muted">0 questions</p>-->
           <div class="empty">
             <img src="static/img/empty-no-answers.svg" alt="Observatory listening to signals from space illustration">
             <p>No questions yet</p>
@@ -193,12 +193,13 @@
     </div>
   </div>
 
+  <img src="static/img/spinner.gif" class="preloader-logo">
 
   <div class="reply">
     <div class="mt-3 admin-answer">
       <a href="#" class="admin-answer-head">
         <i class="admin-answer-icon exicon-speech-bubble"></i>
-        This question has an answer
+        View reply
         <i class="admin-answer-caret exicon-caret-b"></i>
       </a>
       <div class="admin-answer-body mt-2">
@@ -221,6 +222,7 @@
     const userFeatureApi = '<%- userFeatureApi %>';
     const qaCountApi = '<%- qaCountApi %>';
     const voterQaCountApi = '<%- voterQaCountApi %>';
+    const webSocketURL = '<%- webSocketURL %>';
 </script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.0/jquery.min.js" type="text/javascript"></script>
@@ -228,6 +230,7 @@
         type="text/javascript"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/reconnecting-websocket/1.0.0/reconnecting-websocket.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/es6-promise@4/dist/es6-promise.auto.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bowser@2.11.0/es5.min.js"></script>
 <script src="static/js/utils.js<%- versionSuffix %>"></script>
 <script src="static/js/UserToken.js<%- versionSuffix %>"></script>
 <script src="static/js/TokenManager.js"></script>

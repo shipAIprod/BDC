@@ -72,3 +72,37 @@ body.style-obexp .form-group-submit-inner {
 .style-obexp .nav-tabs-simple > li > .nav-link.active {
     color: #F06919;
 }
+
+.style-obexp.no-header .grid {
+    padding-top: 0;
+}
+
+.style-obexp .noActivePoll.default,
+.style-obexp .no-active-audience-qa.default {
+  background-image: none;
+  background-color: #005A42;
+}
+
+.style-detune-mcd .nav-tabs-simple > li > .nav-link.active {
+    color: #DA291C;
+}
+
+.style-detune-mcd .nav-tabs-simple > li > .nav-link.active::before {
+    background-color: #DA291C;
+}
+
+.style-rave-orange .nav-tabs-simple > li > .nav-link.active {
+    color: #F98E2B;
+}
+
+.style-rave-purple .nav-tabs-simple > li > .nav-link.active {
+    color: #753bbd;
+}
+
+.style-rave-orange .nav-tabs-simple > li > .nav-link::before {
+    background-color: #F98E2B;
+}
+
+.style-rave-purple .nav-tabs-simple > li > .nav-link::before {
+    background-color: #753bbd;
+}

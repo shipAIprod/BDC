@@ -1,6 +1,6 @@
-import connection from '../../modules/DDBConnection';
 import * as updateFeedback from '../../controllers/feedback/update';
 import deleteFeedback from '../../controllers/feedback/delete';
+import * as feedbackLib from '../../lib/feedback';
 import clients from '../event/clients';
 import BallotError from '../../lib/errors/BallotError';
 
@@ -25,7 +25,6 @@ function updateUsers({ pollId, accountName, feedbackId, oldState, newState, feed
 export const stateChange = async (req, res, next) => {
   try {
     const { id: feedbackId, oldState, newState, pollId } = req.body;
-    console.log('req.body', req.body);
     const { accountName } = req.user;
     if (!feedbackId || !oldState || !newState || !pollId ||
       ['archived', 'unread', 'starred', 'profane'].indexOf(oldState) === -1 ||
@@ -36,7 +35,7 @@ export const stateChange = async (req, res, next) => {
       throw new BallotError({ message: 'AccountName is missing', id: 'STATE_CHANGE', statusCode: 400 });
     }
     const feedback = newState === 'removed' ?
-      await remove(feedbackId) :
+      await feedbackLib.remove(feedbackId) :
       await updateFeedback.state(req.user.id, feedbackId, newState);
     updateUsers({
       pollId,
@@ -49,19 +48,6 @@ export const stateChange = async (req, res, next) => {
     res.json(true);
   } catch (e) {
     next(e);
-  }
-}
-
-async function remove(feedbackId) {
-  try {
-    return await connection.delete({
-      TableName: 'feedback',
-      Key: {
-        feedbackId,
-      },
-    }).promise();
-  } catch (e) {
-    throw new BallotError({ message: e, id: 'REMOVE_FEEDBACK', statusCode: 500 });
   }
 }
 
@@ -79,7 +65,8 @@ export const deleteForPoll = (req, res) => {
 export const deleteForUser = (req, res) => {
   const {
     user: {
-      id: userId
+      id: userId,
+      accountName
     },
     params: {
       state
@@ -87,7 +74,8 @@ export const deleteForUser = (req, res) => {
   } = req;
   deleteFeedback.forUser({
     state,
-    userId
+    userId,
+    accountName
   }, (err, info) => err ? res.status(500).end() : res.json(info).end());
 };
 
@@ -95,10 +83,11 @@ export const archiveForUser = async (req, res, next) => {
   try {
     const {
       user: {
-        id: userId
+        id: userId,
+        accountName
       }
     } = req;
-    res.json(await updateFeedback.archiveAll({ userId, pollId: -1 }));
+    res.json(await updateFeedback.archiveAll({ userId, pollId: -1, accountName }));
   } catch (e) {
     next(e);
   }

@@ -28,7 +28,7 @@ export default {
 <style scoped lang="scss">
 .swbg {
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   background-image: var(--background-img);
   background-repeat: no-repeat;
   background-position: center;

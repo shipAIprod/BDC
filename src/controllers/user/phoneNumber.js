@@ -1,14 +1,11 @@
-import { formatNumber } from 'libphonenumber-js';
+import parsePhoneNumber from 'libphonenumber-js';
 
 const format = (phoneNumber, countryCode) => {
-  const options = {
-    phone: phoneNumber + '',
-    country: 'US'
-  };
-  if(countryCode) {
-    options.country = countryCode + '';
-  }
-  return formatNumber(options, 'National');
+  countryCode = countryCode ? `${countryCode}` : 'US';
+  phoneNumber = phoneNumber ? `${phoneNumber}` : '';
+  return phoneNumber.length ?
+  parsePhoneNumber(phoneNumber, countryCode).formatNational() :
+  '';
 };
 
 export default {

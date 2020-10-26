@@ -1,4 +1,5 @@
 import request from 'request-promise-native';
+import * as Sentry from '@sentry/node';
 import { parseNumber, getCountryCallingCode } from 'libphonenumber-js';
 import { body as checkBody, validationResult } from 'express-validator';
 
@@ -264,9 +265,7 @@ const getGenericCallingCode = ({ countryCode }) => {
 
 const changePhoneNumber = [
   checkBody('phoneNumber').isString().not().isEmpty(),
-  checkBody('countryCode').isString().not().isEmpty().custom((countryCode, { req }) =>
-    !!parseNumber(req.body.phoneNumber, countryCode).country
-  ),
+  checkBody('countryCode').isString().not().isEmpty(),
   checkBody('test').optional().isBoolean().toBoolean(),
   handleValidationErrors,
   async (req, res, next) => {

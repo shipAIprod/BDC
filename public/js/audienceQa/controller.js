@@ -24,11 +24,18 @@ const AudienceController = (function($, noty, storage) {
   let scrollableContainer;
   let unreadReplies = 0;
 
+  function convertUrls(text) {
+    const urlExpression = /https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)/gi;
+    return text.replace(urlExpression, function(match) {
+      return '<a target="_blank" href="' + match + '">' + match + '</a>';
+    });
+  }
+
   function addReply(data, isExpanded) {
     const replies = data.children;
     const message = ((replies || [])[0] || {}).message || loadedReplies[data.feedbackId] || '';
     const $item = $('.templates .reply').clone();
-    $item.find('.admin-answer-body p').text(message);
+    $item.find('.admin-answer-body p').html(convertUrls(message));
     if (isExpanded) {
       $item.find('.admin-answer-head').addClass('active');
       $item.find('.admin-answer-body').show();
@@ -37,34 +44,38 @@ const AudienceController = (function($, noty, storage) {
   }
 
   function markAsRead() {
-    unreadReplies = 0;
-    $('#myq-tab .badge').text('').hide();
-    const replies = JSON.parse(storage.get('replies'));
-    if (!replies) return;
-    for (let reply in replies) {
-      replies[reply] = 1;
-    }
-    storage.set('replies', JSON.stringify(replies));
+    try {
+      unreadReplies = 0;
+      $('#myq-tab .badge').text('').hide();
+      const replies = JSON.parse(storage.get('replies'));
+      if (!replies) return;
+      for (let reply in replies) {
+        replies[reply] = 1;
+      }
+      storage.set('replies', JSON.stringify(replies));
+    } catch (e) {}
   }
 
   function setUnread(count) {
-    if (!count) {
-      const replies = JSON.parse(storage.get('replies')) || {};
-      for (const reply in replies) {
-        !replies[reply] && ++unreadReplies;
+    try {
+      if (!count) {
+        const replies = JSON.parse(storage.get('replies')) || {};
+        for (let reply in replies) {
+          !replies[reply] && ++unreadReplies;
+        }
       }
-    }
-    count = count || unreadReplies;
-    count && $('#myq-tab .badge').text(count).show();
+      count = count || unreadReplies;
+      count && $('#myq-tab .badge').text(count).show();
+    } catch (e) {}
   }
 
-  function addItem(data, tab, action, isExpanded) {
+  function addFeedbackRow(data, tab, action, isExpanded) {
     const authorName = data.authorName;
     const letter = authorName ? authorName[0] : '';
     const $item = $('.templates .answer').clone();
     $item.find('.avatar').text(letter);
     $item.find('.user-name').text(authorName);
-    $item.find('.answer-copy').html(data.message + (data.hasReply ? addReply(data, isExpanded) : ''));
+    $item.find('.answer-copy').html(convertUrls(data.message) + (data.hasReply ? addReply(data, isExpanded) : ''));
     $item.find('.answer-actions .btn-upvote .mb-0').text(data.voteCount);
     $item.addClass('feedback-' + data.feedbackId);
     $item.data('voteCount', data.voteCount);
@@ -86,44 +97,56 @@ const AudienceController = (function($, noty, storage) {
     }
   }
 
-  function addSortedItem(tabName, item) {
+  function addPopularFeedbackRow(tabName, item) {
     const $tab = tabName === 'popular' ?  $popularAnswers : $recentAnswers;
     const property = tabName === 'popular' ? 'voteCount' : 'starredTimeStamp';
     let inserted = false;
     $tab.find('.answer').each(function (i, el) {
       if ((item.feedback || {})[property] >= $(el).data(property)) {
-        addItem(item.feedback, $(el), 'before', false);
+        addFeedbackRow(item.feedback, $(el), 'before', false);
         inserted = true;
         return false;
       }
     });
     if (!inserted) {
       !$tab.find('.answer').length && uiActions.removeAnswerBlank($tab.parent('.tab-pane'));
-      addItem(item.feedback, $tab, 'append', false);
+      addFeedbackRow(item.feedback, $tab, 'append', false);
     }
   }
 
-  function removeItem(feedbackId, $parent) {
+  function removeFeedback(feedbackId, $parent) {
     $parent ?
     $parent.find('.feedback-' + feedbackId).remove() :
     $('.feedback-' + feedbackId).remove();
     !$recentAnswers.find('.answer').length && uiActions.addAnswerBlank($recentAnswers);
     !$popularAnswers.find('.answer').length && uiActions.addAnswerBlank($popularAnswers);
+    !$myAnswers.find('.answer').length && hideMyQuestions();
   }
 
   function initializeList(data, $tab, tabName) {
     if (!data.length) return;
     $tab = $tab || $recentAnswers;
     data.forEach(function(item) {
-      addItem(item, $tab, 'append', expandedReplies[tabName].indexOf(item.feedbackId) !== -1);
+      addFeedbackRow(item, $tab, 'append', expandedReplies[tabName].indexOf(item.feedbackId) !== -1);
     });
+  }
+
+  function showMyQuestions() {
+    uiActions.removeAnswerBlank($myAnswers);
+    $('#myq-tab').parent('.nav-item').show();
+  }
+
+  function  hideMyQuestions() {
+    uiActions.addAnswerBlank($myAnswers);
+    $('#myq-tab').parent('.nav-item').hide();
+    uiActions.getActiveTab() === 'my' && uiActions.showFirstTab();
   }
 
   function prependToList(data, $tab, tabName) {
     if (!data.length) return;
     $tab = $tab || $recentAnswers;
     data.reverse().forEach(function(item) {
-      addItem(item, $tab, 'prepend', expandedReplies[tabName].indexOf(item.feedbackId) !== -1);
+      addFeedbackRow(item, $tab, 'prepend', expandedReplies[tabName].indexOf(item.feedbackId) !== -1);
     });
   }
 
@@ -223,7 +246,7 @@ const AudienceController = (function($, noty, storage) {
         uiActions.addAnswerBlank($recentAnswers);
       }
     });
-    setQuestionCount($('#rec'), 'all');
+    // setQuestionCount($('#rec'), 'all');
   }
 
   function getPopularFeedbackList() {
@@ -238,7 +261,7 @@ const AudienceController = (function($, noty, storage) {
       } else {
         uiActions.addAnswerBlank($popularAnswers);
       }
-      setQuestionCount($('#pop'), 'popularity');
+      // setQuestionCount($('#pop'), 'popularity');
     });
   }
 
@@ -248,7 +271,7 @@ const AudienceController = (function($, noty, storage) {
       loadedCount.my = data.length;
       loading = false;
       if (data.length) {
-        uiActions.removeAnswerBlank($myAnswers);
+        showMyQuestions();
         if (!expandedReplies.my.length) {
           data.forEach(function(d) {
             expandedReplies.my.push(d.feedbackId);
@@ -257,9 +280,9 @@ const AudienceController = (function($, noty, storage) {
         initializeList(data, $myAnswers, 'my');
         scrollY && scrollableContainer && scrollableContainer.scrollTop(scrollY);
       } else {
-        uiActions.addAnswerBlank($myAnswers);
+        hideMyQuestions();
       }
-      setQuestionCount($('#myq'), 'my');
+      // setQuestionCount($('#myq'), 'my');
     });
   }
 
@@ -272,27 +295,27 @@ const AudienceController = (function($, noty, storage) {
       authorName: authorName,
       authorEmail: uiActions.getAuthorEmail() || ''
     }).then(function() {
-      UiNotification.new('Thank you! Your question is submitted successfully', {
+      noty.new('<svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-check-circle-fill" fill="currentColor" xmlns="http://www.w3.org/2000/svg">\n' +
+        '  <path fill-rule="evenodd" d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>\n' +
+        '</svg>', {
         type: 'success',
-        timeout: true
+        timeout: 'short'
       });
     }).catch(function() {
-      UiNotification.new('Failed to submit question:', {
+      noty.new('Failed to submit question:', {
         type: 'warning',
-        timeout: true
+        timeout: 'short'
       });
     });
   }
 
   function getLists() {
-    console.log('helo')
     getPopularFeedbackList();
     getLatestFeedbackList();
     getMyFeedbackList();
   }
 
   function refreshLayout() {
-    console.log('oldFeatures', oldFeatures, features)
     if (oldFeatures.audienceQa !== features.audienceQa ||
       oldFeatures.feedbackUpvotingEnabled !== features.feedbackUpvotingEnabled ||
       oldFeatures.feedbackModerationEnabled !== features.feedbackModerationEnabled) {
@@ -307,73 +330,91 @@ const AudienceController = (function($, noty, storage) {
   }
 
   function getFeatures() {
-    oldFeatures = JSON.parse(JSON.stringify(features));
-    AudienceQaApi.getFeatures()
-    .then(function(data) {
-      features = data;
+    try {
+      oldFeatures = JSON.parse(JSON.stringify(features));
+      AudienceQaApi.getFeatures()
+        .then(function(data) {
+          features = data;
+          refreshLayout();
+        });
+    } catch (e) {}
+  }
+
+  function onFeedbackFeatureChange(item) {
+    try {
+      oldFeatures = JSON.parse(JSON.stringify(features));
+      item.propertyName && (features[item.propertyName] = item.value);
       refreshLayout();
-    });
+    } catch(e) {}
   }
 
-  function featureChangeEventReceived(item) {
-    oldFeatures = JSON.parse(JSON.stringify(features));
-    item.propertyName && (features[item.propertyName] = item.value);
-    refreshLayout();
-  }
-
-  function submitEventReceived(item) {
-    !$recentAnswers.find('.answer').length && uiActions.removeAnswerBlank($recentAnswers);
-    prependToList([item], $recentAnswers, 'recent');
-    setQuestionCount($('#rec'), 'all', true);
+  function onFeedbackSubmit(item) {
+    if (item.state === 'profane') return;
+    if (!features.feedbackModerationEnabled)  {
+      !$recentAnswers.find('.answer').length && uiActions.removeAnswerBlank($recentAnswers);
+      prependToList([item], $recentAnswers, 'recent');
+      setQuestionCount($('#rec'), 'all', true);
+    }
     if (item.author === UserToken.getTokenByAccountName(accountName)) {
-      !$myAnswers.find('.answer').length && uiActions.removeAnswerBlank($myAnswers);
+      !$myAnswers.find('.answer').length && showMyQuestions();
       prependToList([item], $myAnswers, 'my');
       setQuestionCount($('#myq'), 'my', true);
     }
   }
 
-  function replyEventReceived(item) {
-    $('.answer').each(function (i) {
-      if ($(this).data('feedbackId') !== item.parentFeedbackId) return;
-      const message = $(this).find('.answer-copy').html();
-      $(this).find('.answer-copy').html(message + addReply({ children: [item] }, false));
-      if ($(this).parent('.answers').attr('data-tab-name') !== 'my') return;
-      ++unreadReplies;
-      setUnread(unreadReplies);
-      const replies = JSON.parse(storage.get('replies')) || {};
-      replies[item.feedbackId] = 0;
-      storage.set('replies', JSON.stringify(replies));
-    });
+  function onFeedbackReply(item) {
+    try {
+      $('.feedback-' + item.parentFeedbackId).each(function (i) {
+        const message = $(this).find('.answer-copy').html();
+        $(this).find('.answer-copy').html(message + addReply({ children: [item] }, false));
+        if ($(this).parent('.answers').attr('data-tab-name') !== 'my') return;
+        ++unreadReplies;
+        setUnread(unreadReplies);
+        const replies = JSON.parse(storage.get('replies')) || {};
+        replies[item.feedbackId] = 0;
+        storage.set('replies', JSON.stringify(replies));
+      });
+    } catch (e) {}
   }
 
-  function moveEventReceived(item) {
+  function onFeedbackMove(item) {
+    const $container = item.newState === 'archived' ? $('.recent-answers, .popular-answers') : $('body');
     if (item.newState === 'removed' || item.newState === 'archived') {
-      $('.feedback-' + item.feedbackId).parents('.tab-pane').each(function() {
+      $container.find('.feedback-' + item.feedbackId).parents('.tab-pane').each(function() {
         setQuestionCount($(this), null, -1);
       });
-      removeItem(item.feedbackId);
-    } else if (item.newState === 'starred' && item.oldState  === 'archived') {
-      addSortedItem('recent', item);
+      removeFeedback(item.feedbackId, $container);
+    } else if (item.newState === 'starred' &&
+      (item.oldState  === 'archived' || (item.oldState  === 'unread' && features.feedbackModerationEnabled))) {
+      !$recentAnswers.find('.answer').length && uiActions.removeAnswerBlank($recentAnswers);
+      addPopularFeedbackRow('recent', item);
       setQuestionCount($('#rec'), null, 1);
       if ((item.feedback || {}).voteCount) {
-        addSortedItem('popular', item);
+        !$popularAnswers.find('.answer').length && uiActions.removeAnswerBlank($popularAnswers);
+        addPopularFeedbackRow('popular', item);
         setQuestionCount($('#pop'), null, 1);
       }
     }
   }
 
-  function voteEventReceived(item) {
-    removeItem(item.feedbackId, $popularAnswers);
+  function onFeedbackVote(item) {
+    removeFeedback(item.feedbackId, $popularAnswers);
     if ((item.feedback || {}).voteCount > 0) {
       !$popularAnswers.find('.answer').length && uiActions.removeAnswerBlank($popularAnswers);
-      addSortedItem('popular', item);
+      addPopularFeedbackRow('popular', item);
     }
     const $button = $('.feedback-' + item.feedbackId).find('.btn-upvote');
-    item.voteRemoved ?
-      $button.removeClass('active').data('voted', 0) :
-      $button.addClass('active').data('voted', 1);
+    if (item.voterId === UserToken.getTokenByAccountName(accountName)) {
+      item.voteRemoved ?
+        $button.removeClass('active').data('voted', 0) :
+        $button.addClass('active').data('voted', 1);
+    }
     setQuestionCount($('#pop'), null, item.voteRemoved ? -1 : 1);
     $button.find('.mb-0').text((item.feedback || {}).voteCount || 0);
+  }
+
+  function onFeedbackReset() {
+    getLists();
   }
 
   function setupInfiniteScroll() {
@@ -410,10 +451,10 @@ const AudienceController = (function($, noty, storage) {
     submitQuestion(content, userId, authorName);
   }
 
-  $questionForm.on('submit', function(e) {
+  function submitFeedback(e) {
     e.preventDefault();
     const answer = $questionInput.val();
-    const userName = $nameInput.val();
+    const userName = features.anonymityEnabled ? '' : $nameInput.val();
     if (userName.length > 0) {
       uiActions.setUserName(userName);
       uiActions.closeQuestionInput();
@@ -422,7 +463,9 @@ const AudienceController = (function($, noty, storage) {
       insertQuestion(answer, userName);
       uiActions.closeQuestionInput();
     }
-  });
+  }
+
+  $questionForm.on('submit', submitFeedback);
 
   function addToExpanded(tab, feedbackId) {
     tab.data('tabName') === 'my' && markAsRead();
@@ -444,8 +487,10 @@ const AudienceController = (function($, noty, storage) {
       if (loadedReplies[parent.data('feedbackId')]) {
         addToExpanded(tab, parent.data('feedbackId'), parent.find('.admin-answer-body').text());
       } else {
+        const $preloader = $('.templates .preloader-logo').clone();
+        $(this).siblings('.admin-answer-body').prepend($preloader);
         loadReply(parent.data('feedbackId'), function(message) {
-          parent.find('.admin-answer-body').text(message);
+          $('.feedback-' + parent.data('feedbackId')).find('.admin-answer-body').html(convertUrls(message));
           addToExpanded(tab, parent.data('feedbackId'));
         });
       }
@@ -458,9 +503,12 @@ const AudienceController = (function($, noty, storage) {
     e.preventDefault();
     if (voteUpdateInProgress) return;
     voteUpdateInProgress = true;
+    const $preloader = $('.templates .preloader-logo').clone();
+    $(this).prepend($preloader);
     const feedbackId = $(this).closest('.answer').data('feedbackId');
     feedbackId && voteForQuestion(feedbackId, $(this).data('voted') ? -1 : 1, function(data) {
       voteUpdateInProgress = false;
+      $preloader.remove();
     });
   });
 
@@ -472,20 +520,21 @@ const AudienceController = (function($, noty, storage) {
   });
 
   const init = function() {
-    uiActions.showHideHeader();
-    uiActions.setLinkColors();
+    uiActions.initHeader();
+    uiActions.initTheme();
+    uiActions.initName();
     getFeatures();
-    audienceQaEnabled ? getLists() : uiActions.showStayTuned();
     setupInfiniteScroll();
     setUnread();
   }
 
   return {
     init: init,
-    featureChangeEventReceived: featureChangeEventReceived,
-    submitEventReceived: submitEventReceived,
-    replyEventReceived: replyEventReceived,
-    moveEventReceived: moveEventReceived,
-    voteEventReceived: voteEventReceived
+    onFeedbackFeatureChange: onFeedbackFeatureChange,
+    onFeedbackSubmit: onFeedbackSubmit,
+    onFeedbackReply: onFeedbackReply,
+    onFeedbackMove: onFeedbackMove,
+    onFeedbackVote: onFeedbackVote,
+    onFeedbackReset: onFeedbackReset
   }
 })(jQuery, UiNotification, BrowserStorage);

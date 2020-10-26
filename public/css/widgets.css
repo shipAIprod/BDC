@@ -1,3 +1,32 @@
+@font-face {
+  font-family: 'excitemuicon';
+  src: url("../webfonts/excitemuicon.woff?hq5") format("truetype"), url("../webfonts/excitemuicon.woff?hq5") format("woff"), url("../webfonts/excitemuicon.svg?hq5#excitemuicon") format("svg");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+[class^="exicon-"], [class*=" exicon-"] {
+  /* use !important to prevent issues with browser extensions that change fonts */
+  font-family: 'excitemuicon' !important;
+  speak: none;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  /* Better Font Rendering =========== */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.exicon-bar-chart:before {
+  content: "\e932";
+}
+.exicon-qa-alt:before {
+  content: "\e93b";
+}
+
 body.noActive {
   overflow: hidden;
 }
@@ -261,7 +290,7 @@ body.noActive {
   color: #fff;
   text-align: center;
   height: 60px;
-  z-index: 5;
+  z-index: 25;
 }
 
 .grid-head .topnav {

@@ -1,3 +1,5 @@
+const request = require('request-promise-native');
+
 export function ExtendableBuiltin(cls) {
   function ExtendableBuiltin(...args) { // eslint-disable-line no-shadow
     Reflect.apply(cls, this, args);
@@ -9,3 +11,10 @@ export function ExtendableBuiltin(cls) {
 }
 
 export function noop() {}
+
+export const getRequest = (URL) =>
+  request({
+    method: 'GET',
+    uri: URL,
+    json: true
+  });

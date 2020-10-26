@@ -5,11 +5,15 @@
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
+    "local": "vue-cli-service build --mode local",
+    "staging": "vue-cli-service build --mode staging",
+    "preprod": "vue-cli-service build --mode preprod",
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
     "axios": "^0.20.0",
     "core-js": "^3.6.5",
+    "css-vars-ponyfill": "^2.3.2",
     "vue": "^2.6.11",
     "vue-native-websocket": "^2.0.14",
     "vue-recaptcha-v3": "^1.9.0",

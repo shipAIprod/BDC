@@ -69,7 +69,7 @@ var Poll = (function() {
     }
   });
   // Init
-  PollSettings.init();
+  pollSettingsLink && PollSettings.init();
 
   function registerForEvents(listeners) {
     if(!pollEventsManager) return;
@@ -445,14 +445,13 @@ var Poll = (function() {
     return '';
   }
 
-  // For static links, poll is always voteable, for dynamic, depends on active state
+  // For viewType 'dynamic', we check active state, otherwise, assume active is true
   function isVoteable() {
-    console.log('isVoteable', isDynamicLink(), pollInfo);
     return hasSettings() && pollInfo.poll_setting.WEBVotingEnabled && pollInfo.poll_questions.length > 0 && ( isDynamicLink() ? pollInfo.isActive : true);
   }
 
   function isDynamicLink() {
-    return ['dynamic', 'nextPoll', 'CTA', 'leaderboard'].indexOf(viewType) !== -1;
+    return viewType === 'dynamic';
   }
 
   function removedStoryLink() {
@@ -554,7 +553,7 @@ var Poll = (function() {
     var optionProps = getOptionProps(+selectedOptionId);
     if(optionProps.nextLink && optionProps.nextLinkType) {
       if(optionProps.nextLinkType === 'poll') { // callToAction, leaderboard, storyLink
-        nextLink = getDynamicLink() + '/' + optionProps.nextLink;
+        nextLink = getDynamicLink() + '/' + optionProps.nextLink + '?' + getActiveLinkParams();
       } else {
         nextLink = optionProps.nextLink;
       }
@@ -562,12 +561,12 @@ var Poll = (function() {
       var nextType = pollInfo.poll_setting.WEBNextType || '';
       if (nextType === 'poll') {
         pollId = pollInfo.poll_setting.WEBNextPollId;
-        nextLink = (pollId) ? getDynamicLink() + '/' + pollId : '';
+        nextLink = ((pollId) ? getDynamicLink() + '/' + pollId : '') + '?' + getActiveLinkParams();
       } else if (nextType === 'leaderboard') {
-        nextLink = getDynamicLink() + '/leaderboard';
+        nextLink = getDynamicLink() + '/leaderboard' + '?' + getActiveLinkParams();
       } else if (nextType === 'callToAction') {
         pollId = pollInfo.id;
-        nextLink = (pollId) ? getDynamicLink() + '/' + pollId + '/message': '';
+        nextLink = ((pollId) ? getDynamicLink() + '/' + pollId + '/message': '') + '?' + getActiveLinkParams();
       } else if (nextType === 'storyLink') {
         nextLink = pollInfo.poll_setting.WEBStoryLinkURL;
       }

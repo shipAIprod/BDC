@@ -363,6 +363,9 @@ const getCSVBuilder = (headers = [], splitter = ',') => {
 
   return {
     addLineData(values = []) {
+      if (headers.length > values.length) {
+        values.push(...new Array(headers.length - values.length).fill(''));
+      }
       const textLine = values.map(wrapString).join(splitter);
       csv += `\n${textLine}`;
       return this;
@@ -414,23 +417,42 @@ export const getAudienceQACSV = async (req, res, next) => {
       })));
     }
 
-    const headers = ['Ask question', 'Respondent’s name', 'Delivery Time', 'Social upvotes (number of upvotes)', 'State'];
+    const headers = [
+      'Ask question',
+      'Respondent’s name',
+      'Delivery Time',
+      'Social upvotes (number of upvotes)',
+      'State',
+      'Reply',
+      'Reply Time'
+    ];
     const builder = getCSVBuilder(headers);
 
-    feedbacks
-      .filter(({receivedTimeStamp}) => {
-        return (from ? receivedTimeStamp >= new Date(from).getTime() : true)
-          && (to ? receivedTimeStamp <= new Date(to).getTime() : true);
-      })
-      .forEach((feedback) => {
-        const { message, authorName, receivedTimeStamp, voteCount, state } = feedback;
+    const getState = (state) => state === 'starred' ? 'approved' : state;
+
+    for (const feedback of feedbacks) {
+      const { feedbackId, message, authorName, receivedTimeStamp, voteCount, state, hasReply } = feedback;
+
+      if (
+        (from ? receivedTimeStamp >= new Date(from).getTime() : true)
+        && (to ? receivedTimeStamp <= new Date(to).getTime() : true)
+      ) {
         const votingDate = timezone
           ? moment.tz(receivedTimeStamp, timezone).toLocaleString()
           : moment(receivedTimeStamp).toLocaleString();
-        const dataRow = [message, authorName, votingDate, voteCount, state];
-
+        const dataRow = [message, authorName, votingDate, voteCount, getState(state)];
+        if (hasReply) {
+          const reply = await getFeedback.getFeedbackReply(feedbackId);
+          if (reply) {
+            const replyTime = timezone
+              ? moment.tz(reply.receivedTimeStamp, timezone).toLocaleString()
+              : moment(reply.receivedTimeStamp).toLocaleString();
+            dataRow.push(reply.message, replyTime);
+          }
+        }
         builder.addLineData(dataRow);
-      });
+      }
+    }
 
     const generatedCSV = builder.getCSV();
 
