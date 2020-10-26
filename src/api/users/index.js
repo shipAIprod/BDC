@@ -625,13 +625,30 @@ export const addInboundVoters = [
           phoneNumbers
         }
       } = req;
-      res.sendStatus(200);
       await inboundVotersLib.batchAdd(userId, phoneNumbers);
+      res.sendStatus(200);
     } catch (e) {
       next(e);
     }
   }
 ];
+
+export const attachVoter = async (req, res, next) => {
+  try {
+    const {
+      params: {
+        phoneNumber,
+        userId
+      }
+    } = req;
+    req.user = { id: +userId };
+    req.params = req.params || {};
+    req.params.voterId = `${userId}-${phoneNumber}`;
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
 
 export const allowedToRemoveVoter = async (req, res, next) => {
   try {

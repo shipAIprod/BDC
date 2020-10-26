@@ -10,6 +10,8 @@ import addKeyword from '../../controllers/poll/DDB/addPollKeyword';
 import removeKeyword from '../../controllers/poll/DDB/removePollKeyword';
 import getKeyLetter from '../../controllers/poll/DDB/getKeyLetter';
 import * as permissionApi from '../permissions';
+import assetApi from '../assets';
+import * as userApi from '../users';
 
 const router = express.Router();
 
@@ -41,5 +43,15 @@ router.get('/poll/list/:userId', pollService.addUserId, pollList, pollListServic
 router.post('/keyword', addKeyword);
 router.delete('/keyword', removeKeyword);
 router.get('/keyword/:userId', getKeyLetter);
+
+router.post('/inboundPhoneNumbers/:userId',
+  assetApi.readCSVContent,
+  userApi.addInboundVoters
+);
+router.param(':phoneNumber', userApi.attachVoter);
+router.delete('/:userId/inboundPhoneNumber/:phoneNumber',
+  userApi.allowedToRemoveVoter,
+  userApi.removeInboundVoter
+)
 
 module.exports = router;

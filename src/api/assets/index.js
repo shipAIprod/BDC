@@ -4,7 +4,9 @@ import multerS3 from 'multer-s3';
 import md5 from 'md5';
 import Request from 'request';
 import sharp from 'sharp';
+const csv = require('csvtojson');
 import * as controller from '../../controllers/asset';
+import * as assetLib from '../../lib/assets';
 import BallotError from '../../lib/errors/BallotError';
 
 AWS.config.update({
@@ -74,7 +76,7 @@ const getImageName = (req, file, cb) => {
 const checkType = (req, res, next) => {
   try {
     if (!bucketAssoc[req.params.type]) {
-      throw new BallotError({ 
+      throw new BallotError({
         id: 'ASSET_CHECK_TYPE',
         message: 'Unknown file purpose',
         statusCode: 400
@@ -183,6 +185,32 @@ const remove = (req, res) => {
   });
 };
 
+const readCSVContent = (req, res, next) => {
+  try {
+    const upload = multer({}).single('filename');
+    upload(req, res, (err) => {
+      if (err || !(req.file || {}).buffer) {
+        return next(new BallotError({
+          message: 'Failed to upload file',
+          id: 'READ_CSV_CONTENT',
+          statusCode: 400
+        }));
+      }
+      csv({
+        noheader: true
+      })
+      .fromString(req.file.buffer.toString())
+      .then((csvRow) => {
+        req.body = req.body || {};
+        req.body.phoneNumbers = assetLib.getInboundPhoneNumbers(csvRow);
+        next();
+      });
+    });
+  } catch (e) {
+    next(e);
+  }
+}
+
 export default {
   checkType,
   uploadImageToBucket,
@@ -190,4 +218,5 @@ export default {
   associate,
   getMetaData,
   remove,
+  readCSVContent
 };
