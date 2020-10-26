@@ -55,3 +55,11 @@ export const getUserStayTunedBackgrounds = (userId) =>
       const { hidden, id, label, type, uri } = bg;
       return { hidden, id, label, type, uri, owner: 'user', value: label };
     }));
+
+export const getInboundPhoneNumbers = (data) => {
+  const phoneNumbers = [];
+  for (const row of data) {
+    row.field1 && !isNaN(Number(row.field1)) && phoneNumbers.push(row.field1);
+  }
+  return phoneNumbers;
+}
