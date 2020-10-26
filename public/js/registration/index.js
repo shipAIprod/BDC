@@ -17,15 +17,13 @@ function getUserByToken (token, callback){
   });
 }
 
-/*
-/This will work only when there is only one parameter in the query string
- */
-function getQueryParam (param) {
-  if (location.search && location.search.indexOf(param !== -1 )) {
-    var searchArr = location.search.split(param + '=');
-    if (searchArr && searchArr.length && searchArr[1]) {
-      return searchArr[1];
-    }
-  }
+function getQueryParam(name, url) {
+  if (!url) url = window.location.href;
+  name = name.replace(/[\[\]]/g, "\\$&");
+  var regex = new RegExp("[?&#]" + name + "(=([^&#]*)|&|#|$)"),
+      results = regex.exec(url);
+  if (!results) return null;
+  if (!results[2]) return '';
+  return decodeURIComponent(results[2].replace(/\+/g, " "));
 }
 

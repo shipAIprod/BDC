@@ -1,8 +1,13 @@
 var SessionToken = (function(storage) {
-  var token = storage.get('token') || "";
+  var token = storage.get('token') || '';
+  var apiToken = storage.get('apiToken') || '';
 
   function getToken() {
     return token;
+  }
+
+  function getApiToken() {
+    return apiToken;
   }
 
   function setToken() {
@@ -15,6 +20,7 @@ var SessionToken = (function(storage) {
 
   return {
     get: getToken,
+    getApiToken: getApiToken,
     refresh: refreshToken
   };
 })(BrowserStorage);

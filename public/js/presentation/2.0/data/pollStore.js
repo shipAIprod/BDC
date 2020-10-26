@@ -333,7 +333,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
     active = pollInfo.isActive || false;
     pollType = pollInfo.type || 'poll';
   }
-
+//@todo review this / move to SLS
   // This is called when the user clicks the next/prev links
   function setPollInfo(cb) {
     if (!pollId) return cb(true);
@@ -760,7 +760,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, demoData, links, E
       return pollInfo.poll_setting.stayTunedTemplate + '?background=' + pollInfo.poll_setting.stayTunedBackground;
     }
 
-    return ((pollInfo || {}).poll_setting || {}).stayTunedTemplate || 'rainbow';
+    return ((pollInfo || {}).poll_setting || {}).stayTunedTemplate || 'spectrum';
   }
 
   return {

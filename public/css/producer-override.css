@@ -17,3 +17,16 @@
 @keyframes spinner {
   to {transform: rotate(360deg);}
 }
+
+.hide-nav .prod-quickmenu,
+.hide-nav .prod-sidemenu {
+  display: none;
+}
+
+.hide-nav .prod-content {
+  left: 0;
+}
+
+.show-chroma {
+  background: rgba(0,0,0,0);
+}

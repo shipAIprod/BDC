@@ -18,28 +18,33 @@
   }
 
   function initialize() {
-    var filters = [initPollId];
-    $('input[type="checkbox"].switch').checkbox({
-      toggle: true
-    });
-
-    initAnimation();
-    setupListeners();
-    if(accountName) {
-      filters.push(accountName);
-    }
-
-    PollS.init(filters);
-    PollS.register([
-      {
-        name: 'newActive',
-        callback: onPollNew
+    BrowserStorage.subscribe('pollSettings', function(data) {
+      if (data) {
+        initPollId = data.pollInfo.id;
+        demoData = data.pollInfo;
       }
-    ]);
-    stayTunedV.init();
-    PollUI.init();
-    FeedbackUI.init();
-    detectMissedEvents();
+      var filters = [initPollId];
+      $('input[type="checkbox"].switch').checkbox({
+        toggle: true
+      });
+
+      initAnimation();
+      setupListeners();
+      accountName && filters.push(accountName);
+
+      PollS.init(filters);
+      PollS.register([
+        {
+          name: 'newActive',
+          callback: onPollNew
+        }
+      ]);
+      stayTunedV.init();
+      PollUI.init();
+      FeedbackUI.init();
+      detectMissedEvents();
+    });
+    PollSettings.init();
   }
 
   function initAnimation() {

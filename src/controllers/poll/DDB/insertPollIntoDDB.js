@@ -5,6 +5,7 @@ import getAccessToken from '../../user/getAccessToken';
 import TwitterHashtags from './twitterHashtags';
 import clients from '../../../api/event/clients';
 import { getCountryCallingCode } from 'libphonenumber-js';
+import * as userInfoDDBLib from '../../../lib/userInfo';
 
 /**
  * Insert data into DynamoDB
@@ -101,11 +102,14 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
       "userId": +userData.id,
       "questions": [],
       "isActive": !!makePollActive,
+      "stopTimeStamp": poll.stopDate ? (new Date(poll.stopDate)).getTime() : 0,
       "templateName": poll.poll_setting.WEBTemplateName || 'general',
       "templateType": poll.poll_setting.WEBTemplateType || 'list',
       "backgroundName": poll.poll_setting.WEBBackgroundURI || '/8bcf9a0ef6dfe79c43e8ea8347d4a5b357d87433503cf9.90515299.jpg',
+      "fontId": poll.poll_setting.fontId || 'Open Sans',
+      "fontProvider": poll.poll_setting.fontProvider || 'google',
       "onPollClosing": poll.poll_setting.WEBOnPollClosing || 'tuned',
-      "stayTunedTemplate": poll.poll_setting.stayTunedTemplate || 'rainbow',
+      "stayTunedTemplate": poll.poll_setting.stayTunedTemplate || 'spectrum',
       stayTunedBackground: poll.poll_setting.stayTunedBackground || null,
       "preloaderEnabled": true,
       "votingEnabled": poll.poll_setting.WEBVotingWidget || true,
@@ -120,6 +124,8 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
       "correctOptionId": poll.poll_setting.WEBCorrectOptionId || null,
       "correctAnswerText": poll.poll_setting.WEBCorrectAnswerText || null,
       "correctOptionPoints": poll.poll_setting.WEBCorrectOptionPoints || false,
+      "callToActionText": poll.poll_setting.WEBCallToActionText || '',
+      "callToActionSelectedBackground": poll.poll_setting.WEBCallToActionSelectedBackground || '',
       "resultsPageText": poll.poll_setting.WEBResultPageText || false,
       "scheduled": !!poll.poll_setting.scheduled,
       "scheduledStart": poll.poll_setting.scheduledStart && poll.poll_setting.scheduledStart.toGMTString() || false,
@@ -229,12 +235,16 @@ const putPollDataIntoDDBForActivePoll = async ({ poll, userData }) =>
     user: userData
   })
   //.then(async () => insertPollIdsIntoDDB(poll))
-  .then(async () =>
+  .then(async () => {
     await insertPollIdsIntoDDB({
       poll,
       user: userData
-    })
-  )
+    });
+    await userInfoDDBLib.setLastActiveTemplate({
+      userId: userData.id,
+      templateName: (poll.poll_setting || {}).WEBTemplateName || 'general'
+    });
+  })
   .then(async () =>
     (!!poll.poll_setting.WEBVotingEnabled &&
      poll.poll_setting.WEBCorrectOptionId &&
@@ -285,6 +295,11 @@ const insertData = async ({ poll, userData, makePollActive, isNew }, callback) =
     }
     if (!!poll.poll_setting.WEBVotingEnabled) {
       await insertWebPollIntoDDB({ poll, userData, makePollActive });
+      !!makePollActive &&
+      await userInfoDDBLib.setLastActiveTemplate({
+        userId: userData.id,
+        templateName: (poll.poll_setting || {}).WEBTemplateName || 'general'
+      });
     } else {
       await removeWebPollFromDDB(poll);
     }

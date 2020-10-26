@@ -28,7 +28,7 @@ const settingsStore = (function($, producerApi, debounce) {
       .setSetting(userTemplateId, {
         key: key,
         value: value
-      });
+      }, token);
     };
   };
 
@@ -64,7 +64,7 @@ const settingsStore = (function($, producerApi, debounce) {
     }
     firstInit = false;
     return producerApi
-    .getSettings(id)
+    .getSettings(id, token)
     .then(function(data) {
       data.properties.forEach(function(property) {
         try {

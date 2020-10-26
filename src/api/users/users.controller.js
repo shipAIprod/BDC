@@ -647,12 +647,6 @@ export const getUserTwilioData = async (userId) => {
   }
 };
 
-export const addUserToGroup = (groupId, userId) =>
-  UserGroup.create({
-    groupId,
-    userId
-  });
-
 export const getUserByCustomerId = (stripeCustomerId) =>
   User.findOne({
     include: [{

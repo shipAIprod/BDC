@@ -23,7 +23,15 @@ var View = (function() {
         var header = $('.header-template .grid-head').clone();
         $('body').append(header);
         $('body').addClass('has-header');
+        $('.go-to-audienceQa').attr('href', audienceQaLink + '?' + Poll.getActiveLinkParams());
       }
+    }
+  }
+
+  function addCustomerGroup() {
+    var group = getParameterByName('group');
+    if (group) {
+      $('body').addClass('style-' + group);
     }
   }
 
@@ -35,6 +43,7 @@ var View = (function() {
     FastClick.attach(document.body);
     if(!Poll.hasActiveLink()) return;
     addHeader();
+    addCustomerGroup();
   }
 
   function initNoActivePoll() {
@@ -49,8 +58,11 @@ var View = (function() {
     $('body').append(stayTunedFrame);
   }
 
-  function showNoActivePoll() {
+  function showNoActivePoll(onClosing) {
     if (noActivePoll) return;
+    if (onClosing === 'hide') {
+      $('body').hide();
+    }
     noActivePoll = true;
     showNoActiveScreen();
     $('body').addClass('noActive');

@@ -1,0 +1,74 @@
+.style-obexp .nav-tabs-simple {
+    background-color: #EBF2E6;
+}
+
+body.style-obexp {
+    background-color: #EBF2E6;
+}
+
+body.style-obexp .form-group-submit-inner {
+    background-color: #EBF2E6;
+}
+
+.style-obexp .input-name .exicon-user {
+    background-color: #005A42;
+}
+
+.style-obexp .form-ask {
+    background-color: #EBF2E6;
+}
+
+.style-obexp .answer-author .avatar {
+    background-color: #005A42;
+}
+
+.style-obexp .answer-author .user-name {
+    color: #005A42;
+}
+
+.style-obexp .btn-upvote {
+    border: 1px solid #005A42;
+    color: #005A42;
+}
+
+.style-obexp .text-muted {
+    color: #005A42 !important;
+}
+
+.style-obexp .form-group-q .form-control::placeholder {
+    color: #005A42;
+}
+
+.style-obexp .form-group-q .form-control:-ms-input-placeholder {
+    color: #005A42;
+}
+
+.style-obexp .form-group-q .form-control::-webkit-input-placeholder {
+    color: #005A42;
+}
+
+.style-obexp .form-ask-fake {
+    color: #005A42;
+}
+
+@media only screen and (max-width: 767px) {
+    .style-obexp .nav-tabs-simple {
+        margin: 0px -15px;
+    }
+}
+
+.style-obexp .nav-tabs-simple > li > .nav-link {
+    color: #005A42;
+}
+
+.style-obexp .nav-tabs-simple > li > .nav-link::before {
+    background-color: #EBF2E6;
+}
+
+.style-obexp .nav-tabs-simple > li > .nav-link.active::before {
+    background-color: #F06919;
+}
+
+.style-obexp .nav-tabs-simple > li > .nav-link.active {
+    color: #F06919;
+}

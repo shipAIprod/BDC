@@ -5,19 +5,22 @@ import model from '../../controllers/model/template';
 const modelCurry = base => (options = {}) => Object.assign(base, options);
 const getTemplateModel = modelCurry(model.get());
 
-const getSignUpTemplate = viewPath => (req, res) => {
+const getSignUpTemplate = (viewPath, custom = false) => (req, res) => {
   const basePath = process.env.API_ROOT;
   res.render(viewPath, getTemplateModel({
     socialAuthLinks: JSON.stringify({
       google: `${basePath}api/v1/auth/google`,
       facebook: `${basePath}api/v1/auth/facebook`,
     }),
+    custom,
     PPTLinks: JSON.stringify(model.getPPT()),
     recaptchaClientKey: process.env.GRECAPTCHA_CLIENT_KEY,
   }));
 };
 
 const renderSignUpTemplate = getSignUpTemplate('registration/signup');
+
+const renderAppSumoSignUpTemplate = getSignUpTemplate('registration/signup', true);
 
 const renderSignUpTemplateV2 = getSignUpTemplate('registration/signup-v2');
 
@@ -67,6 +70,7 @@ const renderEmailForm = (req, res) => {
 
 export default {
   renderSignUpTemplate,
+  renderAppSumoSignUpTemplate,
   renderPlansPage,
   renderPaymentPage,
   renderSuccessPage,

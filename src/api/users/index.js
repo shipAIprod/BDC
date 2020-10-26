@@ -26,6 +26,7 @@ import FeaturesController from '../../controllers/user/feature';
 import inboundVotersLib from '../../lib/inboundVoters';
 import * as userInfoDDBLib from '../../lib/userInfo';
 import adminDeleteUserController from '../../controllers/admin/deleteUser';
+import clients from '../event/clients';
 
 const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'audienceQa',
@@ -525,6 +526,15 @@ export const setProperty = [
         value,
         userId,
         allowedProperties: SET_PROPERTY_ALLOWED_KEYS
+      });
+      clients.broadcast('/user', req.user.accountName, 'feedback', {
+        delta: true,
+        set: [{
+          action: 'featureChange',
+          propertyName,
+          key,
+          value
+        }]
       });
       res.sendStatus(200);
     } catch (e) {

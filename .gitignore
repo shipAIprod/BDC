@@ -13,3 +13,6 @@ dev.db
 .vscode
 .elasticbeanstalk
 dump.rdb
+/public/nextgen
+/views/nextgen.ejs
+/views/nextGen.ejs

@@ -33,6 +33,7 @@ const getGeneralTemplateModel = function() {
       submitFeedback: `${process.env.AWS_API_GW_CTRL_API_URL}/api/logWebFeedback`,
       submitAudienceQuestion: `${process.env.AWS_API_GW_CTRL_API_URL}/api/logAudienceQuestion`,
       votedFeedbackList: `${process.env.AWS_API_GW_CTRL_API_URL}/api/feedbacks/voted/`,
+      voterFeedbackURL: `${process.env.AWS_API_GW_CTRL_API_URL}/api/feedback/`,
       voteForFeedback: `${process.env.AWS_API_GW_CTRL_API_URL}/api/feedback/vote`,
       submitVote: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
       pollResults: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/vote/percentages`,
@@ -58,7 +59,9 @@ const getGeneralTemplateModel = function() {
     versionSuffix: "?v=" + hashCode(process.env.RELEASE_DATE),
     audienceQaEnabled: false,
     audienceQaLink: false,
-    activeLinkParams: ''
+    activeLinkParams: '',
+    pollSettingsLink: '',
+    previewData: null
   };
 };
 

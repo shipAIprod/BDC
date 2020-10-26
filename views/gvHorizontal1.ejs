@@ -1,0 +1,103 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+  <%- include('static/head'); %>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style-gv-horizontal1.css<%- versionSuffix %>">
+</head>
+
+<body class="user-vote <%- embedClass %>">
+  <% var containerIds = ['GTM-PW4D72M'];
+  for (var i in containerIds) { %>
+  <noscript>
+    <iframe src="https://www.googletagmanager.com/ns.html?id=<%= containerIds[i] %>" height="0" width="0" style="display:none;visibility:hidden">
+    </iframe>
+  </noscript>
+  <% } %>
+  <!-- Preloader -->
+  <div class="preloader">
+    <div class="circle">
+      <canvas class="line" width="560" height="560"></canvas>
+      <div class="head">
+        <img class="loadlogo" src="static/img/swift-wh.svg" alt="Swift">
+        <div class="loadmsg">
+          <p class="percent"><span>0</span>%</p>
+          <p class="loading">LOADING</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- End Preloader -->
+  <!-- Poll -->
+  <section class="poll">
+    <!-- Bg image -->
+    <div class="bg"></div>
+    <!-- Main Content -->
+    <section class="main-content">
+      <!-- Content -->
+      <div class="content">
+        <div class="vote-box">
+          <!-- Question -->
+          <div class="question">
+            <p class="question-head"></p>
+          </div>
+          <div class="votes votes-noimg voting-options">
+          </div>
+          <div id="captcha">
+            <div class="g-recaptcha" data-sitekey="6LeufvoSAAAAABheTXwluH_54kHRsitYj1CJpH_h" data-theme="dark"></div>
+          </div>
+        </div>
+      </div>
+      <!-- End Content -->
+      <!-- Footer -->
+      <div class="footer" data-iframe-height="1">
+        <div class="footer-logo">
+        </div>
+        <div class="footer-logo-corner">
+        </div>
+        <div class="footer-powered">
+        </div>
+      </div>
+      <!-- End Footer -->
+    </section>
+    <!-- End Main Content -->
+    <!-- Chart Overlay -->
+    <div class="overlay results-section">
+      <div class="body">
+        <div class="results">
+          <ul class="list-unstyled list-resultbars list-resultbars-noimg result-options">
+          </ul>
+        </div>
+      </div>
+    </div>
+    <!-- End Chart Overlay -->
+  </section>
+  <!-- End Poll -->
+  <div class="templates">
+    <ul>
+      <li class="">
+        <a href="#"></a>
+        <input type="hidden" class="label">
+      </li>
+      <div class="vote poll-item custom-fuse">
+        <a href="#" class="">
+          <div class="vote-name">
+            <p></p>
+          </div>
+        </a>
+      </div>
+      <li class="result-item">
+        <p class="name"></p>
+        <div class="barbg">
+          <div class="bar" data-perc="0">
+            <p class="perc">0%</p>
+          </div>
+        </div>
+      </li>
+    </ul>
+  <%- include('play/static/storyLink'); %>
+  </div>
+  <%- include('play/common'); %>
+</body>
+</html>

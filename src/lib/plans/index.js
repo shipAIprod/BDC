@@ -6,6 +6,7 @@ import PlanTier from '../../models/plan_tier';
 const DEFAULT_SCOPE = Object.freeze([PlanTier]);
 
 export const ENTERPRISE_PLAN_ID = 12;
+export const WEB_ONLY_PLAN_ID = 8;
 
 export const isFree = (price) => price === 0;
 
@@ -23,6 +24,20 @@ export const getByUserId = async (userId) => {
     });
   } catch (e) {
     throw new BallotError({ message: e, id: 'PLANS_GET_BY_USER_ID', statusCode: 500 });
+  }
+};
+
+export const assignWebOnlyPlan = async (userId) => {
+  try {
+    return await User.update({
+      planId: WEB_ONLY_PLAN_ID
+    }, {
+      where: {
+        userId
+      }
+    });
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'ASSIGN_WEB_ONLY_PLAN', statusCode: 500 });
   }
 };
 

@@ -1,3 +1,6 @@
+var initPollId;
+var pollInfo;
+
 var Poll = (function() {
   var requestId = <%- pollInfo === 'null' ? false : JSON.parse(pollInfo).id %>,
       pollInfo = <%- pollInfo %>,
@@ -5,6 +8,8 @@ var Poll = (function() {
       apiPath = '<%- basePath %>',
       voteLink = '<%- voteLink %>',
       feedbackLink = '<%- feedbackLink %>',
+      pollSettingsLink = '<%- pollSettingsLink %>',
+      previewData = '<%- previewData %>',
       templateLinks = <%- templateLinks %>,
       getActivePoll = templateLinks.getActivePoll,
       viewType = '<%- viewType %>',
@@ -39,20 +44,32 @@ var Poll = (function() {
       };
   const manuallyUpdateState = throttle(_manuallyUpdateState, 5000);
 
-  // Init
-  if(pollEventsManager) {
-    var filters = [accountName];
-    if(pollInfo && pollInfo.id) {
-      filters.push(pollInfo.id);
+  BrowserStorage.subscribe('pollSettings', function(data) {
+    console.log('pollSettings', data);
+    if (data) {
+      initPollId = data.initPollId;
+      audienceQaLink = data.audienceQaLink;
+      audienceQaEnabled = data.audienceQaEnabled;
+      pollInfo = data.pollInfo;
+      requestId = (pollInfo || {}).id || 0
     }
-    pollEventsManager.addFilters(filters);
-    pollEventsManager.listen(supportedEvents);
-    pollEventsManager.on('reconnect', manuallyUpdateState);
-    pollEventsManager.on('error', manuallyUpdateState);
-  }
-  if(hasSettings()) {
-    lastTemplateName = pollInfo.poll_setting.WEBTemplateName;
-  }
+
+    if(pollEventsManager) {
+      var filters = [accountName];
+      if(pollInfo && pollInfo.id) {
+        filters.push(pollInfo.id);
+      }
+      pollEventsManager.addFilters(filters);
+      pollEventsManager.listen(supportedEvents);
+      pollEventsManager.on('reconnect', manuallyUpdateState);
+      pollEventsManager.on('error', manuallyUpdateState);
+    }
+    if(hasSettings()) {
+      lastTemplateName = pollInfo.poll_setting.WEBTemplateName;
+    }
+  });
+  // Init
+  PollSettings.init();
 
   function registerForEvents(listeners) {
     if(!pollEventsManager) return;
@@ -272,8 +289,13 @@ var Poll = (function() {
     cb = cb || function() {};
     if(!activePollLink) return cb(true);
     var token = SessionToken.get();
+    var apiToken = SessionToken.getApiToken();
     var headers = {};
-    if (token) {
+    if (apiToken) {
+      headers = {
+        'Authorization': 'apiKey ' + apiToken
+      };
+    } else if (token) {
       headers = {
         'Authorization': 'Bearer ' + token
       };
@@ -288,6 +310,29 @@ var Poll = (function() {
       pollInfo = data;
       requestId = (data && data.id) || 0;
       cb(null);
+    })
+    .fail(function(err) {
+      cb(err);
+    });
+  }
+
+  function getPollSettings(cb) {
+    cb = cb || function() {};
+    if (!pollSettingsLink) return cb(true);
+    var token = SessionToken.get();
+    var headers = {};
+    if (token) {
+      headers = {
+        'Authorization': 'Bearer ' + token
+      };
+    }
+    $.ajax({
+      url: pollSettingsLink,
+      type: 'GET',
+      headers: headers
+    })
+    .done(function(data) {
+      cb(null, data);
     })
     .fail(function(err) {
       cb(err);
@@ -402,6 +447,7 @@ var Poll = (function() {
 
   // For static links, poll is always voteable, for dynamic, depends on active state
   function isVoteable() {
+    console.log('isVoteable', isDynamicLink(), pollInfo);
     return hasSettings() && pollInfo.poll_setting.WEBVotingEnabled && pollInfo.poll_questions.length > 0 && ( isDynamicLink() ? pollInfo.isActive : true);
   }
 
@@ -570,7 +616,7 @@ var Poll = (function() {
     if (((pollInfo || {}).poll_setting || {}).stayTunedTemplate === 'custom') {
       return pollInfo.poll_setting.stayTunedTemplate + '?background=' + pollInfo.poll_setting.stayTunedBackground;
     }
-    return ((pollInfo || {}).poll_setting || {}).stayTunedTemplate || 'rainbow';
+    return ((pollInfo || {}).poll_setting || {}).stayTunedTemplate || 'spectrum';
   }
 
   function getTotalVotes() {
@@ -614,6 +660,7 @@ var Poll = (function() {
     getStayTunedTemplate: getStayTunedTemplate,
     getTotalVotes: getTotalVotes,
     getPollInfo: getPollInfo,
+    getPollSettings: getPollSettings,
     getActivePollByAccountName: getActivePollByAccountName
   };
 })();

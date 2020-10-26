@@ -5,7 +5,7 @@ sgMail.setApiKey(config.SENDGRID_API_KEY);
 
 const RECIPIENT_EMAILS = { 'leads': process.env.leadsMail, 'sales': process.env.salesMail, };
 
-export function sendEmail({ subject, body, email, attachment }, cb) {
+export const sendEmail = ({ subject, body, email, attachment }, cb) => {
   const message = {
     to: email,
     from: {
@@ -33,9 +33,9 @@ export function sendEmail({ subject, body, email, attachment }, cb) {
     if (error) {
       console.log('sendEmail failed:', error.message);
     }
-    cb(result ? result[0] : {});
+    cb(error, result ? result[0] : {});
   });
-}
+};
 
 export function listRequest(req, res) {
   try {
@@ -85,6 +85,6 @@ export function forgotPassword(req, res) {
               Swift Support`;
 
   sendEmail({subject, body, email: req.user.email}, (response) => {
-    res.status(response.statusCode).json(response.body);
+    !res.headersSent && res.status(response.statusCode).json(response.body);
   });
 }

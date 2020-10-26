@@ -29,7 +29,8 @@ export const state = (userId, feedbackId, newState) => new Promise((resolve, rej
     if (err) {
       return reject(err);
     }
-    resolve();
+    const { Attributes: feedback } = data;
+    resolve(feedback);
   });
 });
 

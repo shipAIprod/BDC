@@ -1,4 +1,4 @@
-WordCloudView = (function($, d3, WordCloud) {
+WordCloudView = (function($, d3, WordCloud, SettingsS) {
   'use strict';
 
   var bestBrowserWidth = 1680;
@@ -19,6 +19,12 @@ WordCloudView = (function($, d3, WordCloud) {
     7: 'rgb(8, 141, 165)',
     8: 'rgb(0, 0, 128)'
   };
+  var themeColors = {
+    greentheme: 'rgb(0,217,163)',
+    goldtheme: 'rgb(205,142,36)',
+    bluetheme: 'rgb(75,139,238)',
+    bwtheme: 'rgb(0,0,0)'
+  };
   var layout = {};
   var feedbackList = {};
   var numFeedback = 0;
@@ -26,7 +32,12 @@ WordCloudView = (function($, d3, WordCloud) {
     list: [],
     fontFamily: 'Rubik, "Helvetica Neue Light", "Helvetica Neue", Helvetica, Arial, "Lucida Grande", sans-serif',
     color: function(d) {
-      return fontSizeColors[Math.ceil(d.size / fontSizeGroup - minFontSize / fontSizeGroup)];
+      const theme = SettingsS.get('wordCloudTheme');
+      if (!theme) {
+        return fontSizeColors[Math.ceil(d.size / fontSizeGroup - minFontSize / fontSizeGroup)];
+      } else {
+        return themeColors[theme];
+      }
     },
     minSize: minFontSize,
     padding: 7,
@@ -159,4 +170,4 @@ WordCloudView = (function($, d3, WordCloud) {
     init: initialize,
     clear: tearDown,
   };
-})(jQuery, d3, d3.layout.cloud);
+})(jQuery, d3, d3.layout.cloud, PageSettingsStore);

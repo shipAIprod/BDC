@@ -13,9 +13,9 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
     return $template;
   };
 
-  const populateTemplates = function() {
+  const populateTemplates = function(templateSettings) {
     return producerApi
-    .getOnAirTemplates()
+    .getOnAirTemplates(token)
     .then(function(data) {
       $container.find('.prod-asset').remove();
       templates = [];
@@ -38,29 +38,43 @@ const templateSelector = (function($, producerApi, settingsStore, templateVfx) {
     return result;
   };
 
-  const setupListeners = function() {
-    $container.on('click', '.prod-asset', function(e) {
-      e.preventDefault();
-      const id = +$(this).attr('data-id');
-      const template = getTemplateById(id);
-      $('.prod-asset').removeClass('active');
-      $(this).addClass('active');
-      settingsStore
-      .init(id)
-      .then(function() {
-        return templateVfx.init({
-          accountName: accountName,
-          id: template.templateId
-        });
-      })
-      .catch(function() {
-        // TODO: Noty?
+  const selectTemplate = function(id) {
+    const template = getTemplateById(id);
+    $('.prod-asset').removeClass('active');
+    $('.prod-asset[data-id=' + id + ']').addClass('active');
+    settingsStore
+    .init(id)
+    .then(function() {
+      return templateVfx.init({
+        accountName: accountName,
+        id: template.templateId,
+        token: token
       });
+    })
+    .catch(function() {
+      // TODO: Noty?
     });
   };
 
-  const init = function() {
-    populateTemplates();
+  const setupListeners = function() {
+    $container.on('click', '.prod-asset', function(e) {
+      e.preventDefault();
+      selectTemplate(+$(this).attr('data-id'));
+    });
+  };
+
+  const init = function(templateSettings) {
+    populateTemplates(templateSettings).then(function() {
+      templateSettings.templateId && selectTemplate(+templateSettings.templateId);
+      $('body').on('iframeReady', function() {
+        setTimeout(function() {
+          templateSettings.questionFontSize && templateVfx.questionFontSize(+templateSettings.questionFontSize);
+          templateSettings.optionFontSize && templateVfx.optionFontSize(+templateSettings.optionFontSize);
+          templateSettings.chroma === 'true' && templateVfx.chroma(templateSettings.chroma === 'true');
+          templateSettings.zoom && templateVfx.templateSize(+templateSettings.zoom / 100);
+        }, 2000);
+      });
+    });
     setupListeners();
   };
 

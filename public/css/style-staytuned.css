@@ -210,16 +210,6 @@ body {
   width: 40em;
   height: 40em;
   font-size: 10px;
-  position: relative;
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
   position: absolute;
   left: 50%;
   top: 50%;
@@ -241,7 +231,6 @@ body {
   color: white;
   border-color: currentColor transparent transparent currentColor;
   border-width: 0.2em 0.2em 0em 0em;
-  --deg: -45deg;
   -webkit-animation-direction: normal;
   animation-direction: normal;
 }
@@ -253,8 +242,8 @@ body {
   top: 50%;
   left: 50%;
   background-color: transparent;
-  -webkit-transform: rotate(var(--deg));
-  transform: rotate(var(--deg));
+  -webkit-transform: rotate(-45deg);
+  transform: rotate(-45deg);
   -webkit-transform-origin: left;
   transform-origin: left;
 }

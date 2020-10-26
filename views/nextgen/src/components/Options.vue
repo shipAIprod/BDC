@@ -1,0 +1,426 @@
+<template>
+  <section v-bind:class="{
+    fontLoaded,
+    'voting-disabled': !votingEnabled,
+    'show-results': !isActive && (WEBOnPollClosing === 'results' || WEBResultsEnabled === true),
+    'style-round': cornerStyle === 'round',
+    'style-square': cornerStyle === 'square'
+  }">
+    <transition-group appear name="option-list" tag="ul">
+      <li
+        v-on:click="vote(option, $event)" 
+        class="option-list swpoll-vote item1 showanswer" 
+        id="button"
+        v-for="(option) in options" :key="option.id"
+        v-bind:class="{ 'selected': option.selected, 'correct': option.correct }"
+      >
+        <div class="swbar">
+          <div class="swbar-bar" :style="{ width: option.displayPercent + '%' }"></div>
+        </div>
+        <p class="swperc">
+          <span class="swvalue">{{option.percent}}</span>%
+        </p>
+        <div v-if="showMultiVote" class="swpoll-check">
+          <input type="checkbox">
+          <svg viewBox="0 0 17 13" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+            <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round">
+              <g id="Artboard" transform="translate(-118.000000, -138.000000)" stroke="#08E22C" stroke-width="2">
+                <polyline id="Path" points="119.424798 143.943473 125.336893 149.804049 133.424798 139.804049"></polyline>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div v-if="hasImages" class="swimg">
+          <img :src="option.image" :alt="option.text">
+        </div>
+        <div class="text">
+          <p>{{option.text}}</p>
+        </div>
+      </li>
+    </transition-group>
+    <transition appear :name="'button-' + options.length">
+      <VoteButton v-if="loaded && showMultiVote" />
+    </transition>
+    <transition appear name="next-button">
+      <NextButton v-if="votingComplete && nextLink" />
+    </transition>
+    <transition appear name="story-button">
+      <StoryButton v-if="votingComplete" />
+    </transition>
+  </section>
+</template>
+
+<script>
+import { mapState, mapGetters } from 'vuex';
+
+import VoteButton from './VoteButton';
+import NextButton from './NextButton';
+import StoryButton from './StoryButton';
+
+export default {
+  name: 'Options',
+  components: {
+    VoteButton,
+    NextButton,
+    StoryButton
+  },
+  props: {
+  },
+  computed: {
+    ...mapState([
+      'votingEnabled',
+      'votingComplete',
+      'options',
+      'showResults',
+      'showMultiVote',
+      'cornerStyle',
+      'loaded',
+      'fontLoaded',
+      'showTimer',
+      'WEBStoryLinkURL',
+      'WEBOnPollClosing',
+      'WEBResultsEnabled',
+      'isActive'
+    ]),
+    ...mapGetters([
+      'hasImages',
+      'nextLink'
+    ])
+  },
+  watch: {
+    isActive(newValue) {
+      if(!newValue) {
+        for(let i = 0; i < this.options.length; i++) {
+          this.options[i].displayPercent = this.options[i].percent;
+        }
+      }
+    }
+  },
+  methods: {
+    async vote(option, event) {
+      event.preventDefault();
+      const recaptchaToken = await this.$recaptcha('vote');
+      await this.$store.dispatch('vote', { optionId: option.id, recaptchaToken });
+    }
+  }
+}
+</script>
+
+<style scoped lang="scss">
+section {
+  flex: 0 0 auto;
+  margin: 24px auto 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+  margin: 0;
+}
+
+.swpoll-vote {
+  display: flex;
+  align-items: center;
+  position: relative;
+  color: var(--answer-color);
+  box-shadow: inset 0 0 0 var(--answer-borderwidth) var(--answer-bordercolor);
+  transition: transform 900ms cubic-bezier(0.230, 1.000, 0.320, 1.000), 
+              box-shadow 350ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+  border-radius: var(--answer-radius);
+  padding: var(--answer-padding-ver) var(--answer-padding-hor);
+  text-decoration: none !important;
+  margin-bottom: var(--answer-bottommargin);
+  transition: .3s ease-out;
+  transform: scale(1);
+  opacity: 1;
+  backdrop-filter: blur(4px);
+  min-height: var(--answer-min-height);
+  cursor: pointer;
+  
+  &:hover {
+    .swimg {
+      transform: scale(1.1);
+      transition-delay: 0s;
+    }
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .text {
+    padding-right: 50px;
+    flex: 1 1 auto;
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+
+    p {
+      font-size: var(--answer-fontsize);
+
+      span {
+        display: inline;
+
+        &.animateLetter {
+          animation: letterPop ease-in-out .35s;
+          animation-iteration-count: 1;
+          animation-fill-mode: forwards;
+          position: relative;
+        }
+      }
+    }
+  }
+
+  .swpoll-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    width: 24px;
+    height: 24px;
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 4px;
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+
+    input {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+    }
+
+    svg {
+      width: 65%;
+      height: auto;
+      transition: all 500ms cubic-bezier(0.175, 0.885, 0.320, 1.275);
+      opacity: 0;
+      transform: scale(.2);
+
+      g {
+        stroke: var(--button-bg);
+      }
+    }
+  }
+
+  .swbar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--answer-radius);
+    overflow: hidden;
+    transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    .swbar-bar {
+      background: var(--result-bar-bg);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+      height: 100%;
+    }
+  }
+
+  .swperc {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0;
+    transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+    visibility: hidden;
+    z-index: 1;
+  }
+
+  .swimg {
+    width: var(--answer-img-width);
+    height: var(--answer-img-height);
+    border-radius: var(--answer-img-radius);
+    overflow: hidden;
+    margin: -2px;
+    margin-left: -10px;
+    margin-right: 14px;
+    flex: 0 0 auto;
+    transition: all 2500ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform: scale(1);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &:hover,
+  &:active {
+    color: var(--answer-color);
+    box-shadow: inset 0 0 0 var(--answer-borderwidth) transparent, 0 0 0 3px var(--answer-bordercolor);
+  }
+  &.selected {
+    color: var(--answer-active);
+    box-shadow: none;
+    &:focus {
+      color: var(--answer-active);
+    }
+
+    .swbar {
+      background-color: var(--answer-bg-active);
+    }
+
+    .swpoll-check {
+      background-color: rgba(255,255,255,.95);
+      svg {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+  }
+  &:focus {
+    color: var(--answer-color);
+  }
+}
+
+.voting-disabled {
+  .swpoll-vote {
+    pointer-events: none;
+  }
+}
+
+.style-square {
+
+  .swpoll-vote {
+    border-radius: 4px;
+
+    .swbar {
+      border-radius: 4px;
+    }
+  }
+}
+
+.show-results {
+
+  .swperc {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .selected {
+
+    .swbar {
+      background-color: rgba(var(--answer-bg-activeRGB), 0.7);
+
+      .swbar-bar {
+        background-color: var(--answer-bg-active);
+      }
+    }
+  }
+
+  .correct {
+
+    .swbar-bar {
+      background-color: var(--result-bar-correct-bg);
+    }
+
+    &.selected {
+      
+      .swbar {
+        background-color: rgba(var(--result-bar-correct-bgRGB), 0.7);
+
+        .swbar-bar {
+          background-color: var(--result-bar-correct-bg);
+        }
+      }
+    }
+  }
+
+  .swpoll-vote {
+      
+    &:nth-child(1) {
+
+      .swperc,
+      .swbar,
+      .swbar-bar {
+        transition-delay: 300ms;
+      }
+    }
+
+    &:nth-child(2) {
+
+      .swperc,
+      .swbar,
+      .swbar-bar {
+        transition-delay: 600ms;
+      }
+    }
+
+    &:nth-child(3) {
+
+      .swperc,
+      .swbar,
+      .swbar-bar {
+        transition-delay: 900ms;
+      }
+    }
+
+    &:nth-child(4) {
+
+      .swperc,
+      .swbar,
+      .swbar-bar {
+        transition-delay: 1200ms;
+      }
+    }
+  }
+}
+
+.option-list-enter-active {
+  transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.option-list-enter {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.option-list-enter-to {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@for $i from 0 through 10 {
+  .option-list-enter-active:nth-child(#{$i}) {
+    transition-delay: $i * 100ms + 600ms;
+  }
+
+  .button-#{$i}-enter-active {
+    transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .button-#{$i}-enter {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  .button-#{$i}-enter-to {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .button-#{$i}-enter-active {
+    transition-delay: ($i+1) * 100ms + 600ms;
+  }
+}
+
+.fontLoaded {
+
+  .text {
+    opacity: 1;
+  }
+}
+</style>

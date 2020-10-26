@@ -4,7 +4,7 @@ import get from './get';
 
 const router = express.Router();
 
-router.get('/settings', modify.enable);
+router.get('/settings', modify.getSettings);
 router.put('/enable', modify.enable);
 router.put('/leaderboard/enable', modify.leaderboardEnable);
 

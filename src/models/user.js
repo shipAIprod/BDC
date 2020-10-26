@@ -42,7 +42,7 @@ const User = database.define('auth_user', {
   },
   password: {
     type: Sequelize.CHAR(255),
-    allowNull: false
+    allowNull: true
   },
   salt: {
     type: Sequelize.CHAR(64),
@@ -82,6 +82,10 @@ const User = database.define('auth_user', {
     get() {
       return phoneNumber.format(this.phoneNumber, this.countryCode);
     }
+  },
+  source: {
+    type: Sequelize.STRING,
+    allowNull: true
   }
 }, {
   freezeTableName: true,

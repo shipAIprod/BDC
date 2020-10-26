@@ -95,6 +95,19 @@
     <!-- End Google Tag Manager (noscript) -->
     <div class="overlay"></div>
     <!-- Header -->
+    <% if (custom) { %>
+    <header class="header">
+      <!-- Logo -->
+      <div class="site-logo login-signup-logo login-signup-logo-appsumo animatedin in stop">
+          <a>
+              <img src="static/img/swift.svg" alt="Swift by Excitem">
+          </a>
+          <p class="plus">+</p>
+          <img class="appsumo-logo" src="static/img/appsumo-logo.svg" alt="AppSumo logo">
+      </div>
+      <!-- End logo -->
+    </header>
+    <% } else { %>
     <header class="header">
       <!-- Logo -->
       <div class="site-logo login-signup-logo animatedin">
@@ -105,6 +118,7 @@
       </div>
       <!-- End logo -->
     </header>
+    <% } %>
     <!-- End Header -->
     <!-- Content -->
     <main class="content">

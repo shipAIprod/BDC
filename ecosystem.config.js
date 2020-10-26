@@ -7,12 +7,12 @@ module.exports = {
     name: 'ballot-app',
     script: 'src/index.js',
     watch: true,
-    ignore_watch: ["node_modules", ".git", "spec", "EB", "public", "migrations"],
+    ignore_watch: ['node_modules', '.git', 'spec', 'EB', 'public', 'migrations', 'views/nextgen/node_modules'],
     watch_options: {
       followSymLinks: true
     },
     env: {
-      NODE_ENV: "local",
+      NODE_ENV: 'local',
       PORT: 9000,
       FRONTEND_PORT: 8080,
       CDN_ORIGIN: '',
@@ -34,6 +34,8 @@ module.exports = {
       AUTH_API_URL: 'https://authl.excitem.com',
       SERVERLESS_REGION: 'us-west-1',
       AWS_SERVERLESS_STAGE: 'local',
+      AWS_ACCOUNT_ID: '882163635758',
+      WSS_BROADCAST_SNS_TOPIC: 'ballotWebsocketEvent',
       API_ROOT: 'http://localhost:9000/',
       stripePublishableKey: 'pk_test_x92KXQbyZ2QdschTVW8h3NAo',
       stripeSecretKey: 'sk_test_GbCK3jYIUQe5uAXZBhdeOarW',
@@ -61,7 +63,7 @@ module.exports = {
       RELEASE_DATE: now,
     },
     env_staging: {
-      NODE_ENV: "staging",
+      NODE_ENV: 'staging',
       CDN_ORIGIN: 'https://pq.excitem.com',
       SERVER_ORIGIN: 'https://pollqa.excitem.com',
       CACHE_URL: 'ballot-staging.vfn5vb.0001.use2.cache.amazonaws.com',
@@ -86,8 +88,34 @@ module.exports = {
       GOOGLE_CALLBACK_URL: 'https://pollqa.excitem.com/s/api/v1/auth/google/callback',
       RELEASE_DATE: now,
     },
+    env_preprod: {
+      NODE_ENV: 'preprod',
+      CDN_ORIGIN: 'https://pp.excitem.com',
+      SERVER_ORIGIN: 'https://pollpre.excitem.com',
+      CACHE_URL: 'ballot-preproduction.sryihh.0001.usw2.cache.amazonaws.com',
+      CACHE_PORT: 6379,
+      AWS_API_GW_CTRL_API_URL: 'https://votepre.excitem.com',
+      AUTH_API_URL: 'https://authpre.excitem.com',
+      SERVERLESS_REGION: 'us-west-2',
+      AWS_SERVERLESS_STAGE: 'preprod',
+      DATABASE_URL: 'ballot-preprod.cluster-clv6vjoixxgq.us-west-2.rds.amazonaws.com',
+      DATABASE_NAME: 'ballot_preprod',
+      DATABASE_USER: 'admin',
+      DATABASE_PASSWORD: '5I2HR7flTc9OrZz45SUo',
+      API_ROOT: '/s/',
+      supportMail: 'eng@excitem.tv',
+      DDB_THROUGHPUT: 7,
+      MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
+      CRON_AUTH_TOKEN_HASH: 'e38d33d06aff204676538e197f6ca12fc633f125531b4334e888d2b460241e89',
+      twitterAuthCallback: 'https://pollpre.excitem.com/confirm/twitter',
+      FACEBOOK_CALLBACK_URL: 'https://pollpre.excitem.com/s/api/v1/auth/facebook/callback',
+      GOOGLE_CLIENT_ID: '12551995897-768ljraj97pt5hcfa239p6ighkk92a4r.apps.googleusercontent.com',
+      GOOGLE_CLIENT_SECRET: 'LC2w7E3BEJfpFlwtTJ019QfY',
+      GOOGLE_CALLBACK_URL: 'https://pollpre.excitem.com/s/api/v1/auth/google/callback',
+      RELEASE_DATE: now,
+    },
     env_prod: {
-      NODE_ENV: "prod",
+      NODE_ENV: 'prod',
       CDN_ORIGIN: 'https://p.excitem.com',
       SERVER_ORIGIN: 'https://poll.excitem.com',
       CACHE_URL: 'ballot-prod.argbxu.0001.use1.cache.amazonaws.com',
@@ -121,6 +149,6 @@ module.exports = {
       RELEASE_DATE: now,
     },
     instances: 1,
-    exec_mode: "cluster"
+    exec_mode: 'cluster'
   }]
 };

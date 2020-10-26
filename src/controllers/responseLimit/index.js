@@ -3,9 +3,7 @@ import connection from '../../modules/DDBConnection';
 import Sequelize from 'sequelize';
 import database from '../../lib/database.js';
 import { getCountryCallingCode } from 'libphonenumber-js';
-import * as userInfoDDBLib from '../../lib/userInfo';
 import BallotError from '../../lib/errors/BallotError';
-
 
 let getPlanLimit = async (planId) => {
   try {
@@ -31,7 +29,7 @@ let setPlanResponseLimit = async (req, res, next) => {
     } = req;
     req.data.planLimit =  await getPlanLimit(planId);
     if (!req.data.planLimit) {
-      throw new BallotError({ message: 'No plan limit found', id: 'GET_PLAN_LIMIT', status: 404 });
+      throw new BallotError({ message: 'No plan limit found', id: 'GET_PLAN_LIMIT', statusCode: 404 });
     }
     next();
   } catch (e) {
@@ -39,32 +37,34 @@ let setPlanResponseLimit = async (req, res, next) => {
   }
 };
 
-const updateLimit = (plan, userId) => {
-  const params = {
-    TableName: 'user-info',
-    Key: {
-      userId
-    },
-    UpdateExpression: 'set notification = :notificationObj, planLimit = planLimit + :pL',
-    ExpressionAttributeValues: {
-      ':pL': plan.responses,
-      ':notificationObj': {}
-    },
-    ReturnValues: 'ALL_NEW'
-  };
-
-  if (plan.clearUsedResponses) {
-    params.UpdateExpression += ', responseCount = :rC';
-    params.ExpressionAttributeValues[':rC'] = 0;
-  }
-
-  connection.update(params, (err, data) => {
-    if (err) {
-      console.error('Unable to update item. Error JSON:', JSON.stringify(err, null, 2));
-    } else {
-      console.log('UpdateItem succeeded:', JSON.stringify(data, null, 2));
+const updateLimit = async ({ plan, userId }, replace = false) => {
+  try {
+    const params = {
+      TableName: 'user-info',
+      Key: {
+        userId
+      },
+      UpdateExpression: `set notification = :notificationObj, planLimit = ${ !replace ? 'planLimit + ' : '' }:pL`,
+      ExpressionAttributeValues: {
+        ':pL': plan.responses,
+        ':notificationObj': {}
+      },
+      ReturnValues: 'ALL_NEW'
+    };
+  
+    if (plan.clearUsedResponses) {
+      params.UpdateExpression += ', responseCount = :rC';
+      params.ExpressionAttributeValues[':rC'] = 0;
     }
-  });
+  
+    return await connection.update(params).promise();
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'UPDATE_LIMIT',
+      statusCode: 500
+    });
+  }
 };
 
 let insertResponseLimitsForExistingUsers = (req, res) => {
@@ -106,37 +106,49 @@ let insertResponseLimitsForExistingUsers = (req, res) => {
   });
 };
 
-
-let getPlanInfo = (userId, clb) => {
-  if (userId) {
-    let params = {
+const getPlanInfo = async (userId) => {
+  try {
+    const {
+      Item: {
+        responseCount,
+        planLimit
+      }
+    } = await connection.get({
       TableName: 'user-info',
       Key: {
-        "userId": userId
+        userId: +userId
       }
+    }).promise();
+    return {
+      responseCount,
+      planLimit
     };
-    connection.get(params, (err, data) => {
-      if (err || !data || !data.Item) {
-        clb(true);
-      } else {
-        const responseCount = data.Item.responseCount;
-        const planLimit = data.Item.planLimit;
-        clb({ responseCount, planLimit });
-      }
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'GET_PLAN_INFO',
+      statusCode: 500
     });
   }
 };
 
-const getUserInfo = (req, res, next) => {
-  getPlanInfo(req.user.id, (plan) => {
-    if (plan) {
-      req.planLimit = plan.planLimit;
-      req.responseCount = plan.responseCount;
-      next();
-    } else {
-      res.status(400).json({ error: 'error when getting user responses' });
-    }
-  });
+const getUserInfo = async (req, res, next) => {
+  try {
+    const {
+      user: {
+        id: userId
+      }
+    } = req;
+    const {
+      planLimit,
+      responseCount
+    } = await getPlanInfo(userId);
+    req.planLimit = planLimit;
+    req.responseCount = responseCount;
+    next();
+  } catch (e) {
+    next(e);
+  }
 };
 
 let getResponseCount = (req, res) => {

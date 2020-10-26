@@ -23,7 +23,7 @@ const handle = async (event) => {
       if(plan.length === 'year') {
         plan.responses *= 12;
       }
-      resourceLimitController.updateLimit(plan, userInfo.userId);
+      await resourceLimitController.updateLimit({ plan, userId: userInfo.userId });
       await userSettings.updateActivatingDate(userInfo.userId, plan.length);
       await userSettings.resetDeactivatingDate(userInfo.userId);
     },

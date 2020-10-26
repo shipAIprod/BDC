@@ -1566,7 +1566,6 @@ i {
 }
 
 .btn-forgotpass {
-  font-size: .8em;
   color: rgba(38, 38, 51, 0.8);
 }
 
@@ -1599,7 +1598,7 @@ i {
 }
 
 .account-info p {
-  margin: 0;
+  margin: 0 0 5px 0;
   color: rgba(38, 38, 51, 0.5);
   font-size: .8em;
 }

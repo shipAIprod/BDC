@@ -7,8 +7,10 @@ import User from '../../api/users/user.model';
 import BallotError from '../../lib/errors/BallotError';
 import EndpointSetting from '../../models/endpoint_setting';
 import * as UserHelper from '../../helpers/user';
-import * as groupLib from '../../lib/groups';
+import * as groupLib from '../../lib/group';
 import * as planLib from '../../lib/plans';
+import { getRequest } from '../../lib/utils';
+import { Op } from 'sequelize';
 
 export const getOne = async (userId) => {
   try {
@@ -26,17 +28,73 @@ export const getOne = async (userId) => {
   }
 };
 
+export const getByEmail = async (email) => {
+  try {
+    return await User.findOne({
+      where: {
+        email
+      }
+    });
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'USER_GET_ONE_BY_EMAIL', status: 500 });
+  }
+};
+
+export const haveUserByEmail = async (email) => {
+  try {
+    return await User.count({
+      where: {
+        email: {
+          [Op.like]: email
+        }
+      }
+    });
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'HAVE_USER_BY_EMAIL', status: 500 });
+  }
+};
+
 export const setUserLogo = async (logo, userId) => {
   try {
     return await User.update({
       logo,
     }, {
       where: {
-        userId,
+        userId
       },
     });
   } catch (e) {
     throw new BallotError({ message: e, id: 'USER_SET_LOGO', status: 500 });
+  }
+};
+
+export const getSource = async (userId) => {
+  try {
+    const {
+      source
+    } = await User.findOne({
+      where: {
+        userId
+      },
+      raw: true
+    });
+    return source;
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'USER_ASSIGN_SOURCE', statusCode: 500 });
+  }
+};
+
+export const assignSource = async ({ userId, campaign, role }) => {
+  try {
+    return await User.update({
+      source: `${campaign ? `${campaign}.` : ''}${role}`
+    }, {
+      where: {
+        userId
+      }
+    });
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'USER_ASSIGN_SOURCE', statusCode: 500 });
   }
 };
 
@@ -138,6 +196,22 @@ export const getUserByAccountName = (accountName, cb) => {
     .catch((error) => cb(error));
 };
 
+// #todo replace all getUserByAccountName with getUserByAccountNameAsync and rename this one
+export const getUserByAccountNameAsync = async (accountName, cb) => {
+  try {
+    return await User.findOne({
+      where: { accountName },
+      raw: true
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'GET_USER_BY_ACCOUNT_NAME',
+      statusCode: 404
+    });
+  }
+};
+
 //TODO: CONSOLIDATE WITH getBasicInfoByPollId
 export const getUserByPollId = (pollId, cb) =>
   Poll.findOne({
@@ -150,15 +224,28 @@ export const getUserByPollId = (pollId, cb) =>
     cb(err);
   });
 
+export const getUserToken = async (token) => {
+  try {
+    const url = `${process.env.AWS_API_GW_CTRL_API_URL}/api/token/${token}`;
+    return await getRequest(url);
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'GET_USER_TOKEN', statusCode: e.statusCode });
+  }
+};
+
 export const isFreeAccount = (user) => user.plan && planLib.isFree(user.plan.price);
 
 export const isAdmin = (user) => user.groups && user.groups.some(({ name }) => groupLib.isAdmin(name));
+
+export const isPasswordRequired = (user) => (!user.password || user.password.length === 0);
 
 export const toJSON = (user) => {
   const copy = {
     ...user,
     isFreeAccount: isFreeAccount(user),
-    isAdmin: isAdmin(user)
+    isAdmin: isAdmin(user),
+    isPasswordRequired: isPasswordRequired(user),
+    canGamify: (+(user.endpoint_settings || [{ canGamify: false }])[0].canGamify) === 1
   };
   delete copy.password;
   delete copy.salt;
