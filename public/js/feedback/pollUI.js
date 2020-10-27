@@ -23,12 +23,22 @@ var PollUI = (function($, PollS, uiSelectors) {
     }
   }
 
+  function showHeader() {
+    $('.header-template').show();
+    $('body').addClass('has-header');
+  }
+
+  function hideHeader() {
+    $('.header-template').hide();
+    $('body').removeClass('has-header');
+  }
+
   function initHeader() {
     var header = getParameterByName('h');
     $('.go-to-audienceQa').attr('href', audienceQaLink + '?h=1');
     Number(header) === 1 && audienceQaEnabled
-      ? $('.header-template').show()
-      : $('.header-template').hide();
+      ? showHeader()
+      : hideHeader();
   }
 
   return {
