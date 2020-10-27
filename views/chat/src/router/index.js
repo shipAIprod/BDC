@@ -8,7 +8,11 @@ const routes = [
   {
     path: '/',
     name: 'Chat',
-    component: Chat
+    component: Chat,
+    props: route => ({ 
+      uuid: route.query.uuid,
+      group: route.query.group
+    })
   },
   // {
   //   path: '/about',

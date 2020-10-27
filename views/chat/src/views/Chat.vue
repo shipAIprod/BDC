@@ -10,14 +10,30 @@
 </template>
 
 <script>
+import { mapActions } from 'vuex';
+
 import Channels from '@/components/Channels.vue';
 import Messenger from '@/components/Messenger.vue';
 
 export default {
   name: 'Chat',
+  props: [
+    'uuid',
+    'group'
+  ],
   components: {
     Channels,
     Messenger
+  },
+  methods: {
+    ...mapActions([
+      'initChat',
+      'setChannelGroup'
+    ])
+  },
+  mounted() {
+    this.uuid && this.initChat(this.uuid);
+    this.group && this.setChannelGroup(this.group);
   }
 }
 </script>
