@@ -183,6 +183,14 @@ const attachToRequest = async (req, res, next) => {
 
     const asset = await assetLib.getById(assetId);
 
+    if (!asset) {
+      throw new BallotError({
+        message: 'Asset not found',
+        id: 'ASSET_NOT_FOUND',
+        statusCode: 404
+      });
+    }
+
     req.data = {
       ...req.data,
       asset,
