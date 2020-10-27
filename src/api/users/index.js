@@ -88,12 +88,12 @@ export const create = [
       if (err instanceof UniqueConstraintError) {
         let message = '';
         const fieldName = (err.errors[0] || { path: '' }).path;
-        if (fieldName === 'email') {
-          message = 'User with the specified email already exists';
-        } else if (fieldName === 'accountName') {
-          message = 'User with the specified account name exists';
-        } else if (fieldName === 'phoneNumber') {
-          message = 'User with the specified phone number exists';
+        if (['email', 'accountName', 'phoneNumber'].includes(fieldName)) {
+          const processFieldName = (str = '') => str
+            .replace(/([a-z0-9])([A-Z])/g, '$1 $2') // this regex split camel case text: phoneNumber -> phone Number
+            .toLowerCase();
+        
+          message = `User with the specified ${processFieldName(fieldName)} exists`;
         }
         next(new BallotError({
           id: 'CREATE_USER_EXISTS',
