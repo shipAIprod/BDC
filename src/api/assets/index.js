@@ -152,24 +152,26 @@ const getMetaData = (req, res, next) => {
   }
 };
 
-const remove = (req, res) => {
-  if (isNaN(+req.query.assetId)) {
-    return res.sendStatus(400);
-  }
-  controller.remove({
-    assetId: req.query.assetId,
-    userId: req.user.id,
-  }, (err) => {
-    res.sendStatus(err ? 400: 200);
-  });
-};
-
-const removeStayTunedBackgroundFromPolls = async (req, res, next) => {
+const remove = async (req, res, next) => {
   try {
     const {
-      query: { assetId },
-      user: { id: userId }
+      data: { asset },
+      user
     } = req;
+
+    await assetLib.remove(asset.id, user.id);
+
+    if (asset.type !== 'stay-tuned') return res.sendStatus(204);
+    
+    next();
+  } catch (err) {
+    next(err);
+  }
+};
+
+const attachToRequest = async (req, res, next) => {
+  try {
+    const { params: { assetId } } = req;
 
     if (!assetId) {
       throw new BallotError({
@@ -180,11 +182,30 @@ const removeStayTunedBackgroundFromPolls = async (req, res, next) => {
     }
 
     const asset = await assetLib.getById(assetId);
+
+    req.data = {
+      ...req.data,
+      asset,
+    };
+
+    next();
+  } catch (err) {
+    next(err);
+  }
+};
+
+const removeFromPolls = async (req, res, next) => {
+  try {
+    const {
+      data: { asset },
+      user: { id: userId }
+    } = req;
+
     const userPolls = await pollLib.getUserPolls(userId);
 
     const filteredPolls = userPolls.filter((poll) => poll.poll_setting.stayTunedBackground === asset.uri);
 
-    await pollLib.updateStayTunedTemplates(filteredPolls, 'spectrum');
+    await pollLib.updateStayTunedTemplates(filteredPolls, pollLib.DEFAULT_STAY_TUNED_TEMPLATE_NAME);
 
     for (const { id } of filteredPolls) {
       const poll = await pollLib.getUserPollById(userId, id);
@@ -202,5 +223,6 @@ export default {
   associate,
   getMetaData,
   remove,
-  removeStayTunedBackgroundFromPolls
+  removeFromPolls,
+  attachToRequest,
 };

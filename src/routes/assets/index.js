@@ -3,17 +3,17 @@ import assetApi from '../../api/assets';
 
 const router = express.Router();
 
+router.param('assetId', assetApi.attachToRequest);
+
 router.post('/image/:type',
   assetApi.uploadFromFormData,
   assetApi.associate,
   assetApi.getMetaData
 );
-router.delete('/image',
-  assetApi.remove
-);
-router.delete(
-  '/stay-tuned-template',
-  assetApi.removeStayTunedBackgroundFromPolls
+
+router.delete('/:assetId',
+  assetApi.remove,
+  assetApi.removeFromPolls,
 );
 
 module.exports = router;

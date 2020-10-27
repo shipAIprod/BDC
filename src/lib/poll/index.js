@@ -75,6 +75,8 @@ import BallotError from '../../lib/errors/BallotError';
   * @property {string} fontProvider
   */
 
+ export const DEFAULT_STAY_TUNED_TEMPLATE_NAME = 'spectrum';
+
 export const getActivePollIdByUserId = async (userId) => {
   try {
     const { Items: [ activePollIds ] }  = await ddb.query({
@@ -116,7 +118,11 @@ export const getUserPolls = async (userId) => {
  * @param {string} stayTunedBackground
  * @returns {Promise}
  */
-const updateStayTunedTemplatesSQL = async (ids, stayTunedTemplate = 'party', stayTunedBackground = 'none') => {
+const updateStayTunedTemplatesSQL = async (
+  ids,
+  stayTunedTemplate = DEFAULT_STAY_TUNED_TEMPLATE_NAME,
+  stayTunedBackground = 'none'
+) => {
   try {
     if (!ids || !ids.length) return Promise.resolve([]);
 
@@ -138,7 +144,11 @@ const updateStayTunedTemplatesSQL = async (ids, stayTunedTemplate = 'party', sta
  * @param {string} stayTunedBackground
  * @returns {Promise}
  */
-const updateStayTunedTemplatesByIdInDDB = async (id, stayTunedTemplate = 'party', stayTunedBackground = 'none') => {
+const updateStayTunedTemplatesByIdInDDB = async (
+  id,
+  stayTunedTemplate = DEFAULT_STAY_TUNED_TEMPLATE_NAME,
+  stayTunedBackground = 'none'
+) => {
   try {
     return await ddb.update({
       TableName: 'web-poll',
@@ -164,8 +174,11 @@ const updateStayTunedTemplatesByIdInDDB = async (id, stayTunedTemplate = 'party'
  * @param {string} stayTunedBackground
  * @returns {Promise}
  */
-const updateStayTunedTemplatesDynamoDB = async (ids, stayTunedTemplate = 'party', stayTunedBackground = 'none') =>
-  Promise.all(ids.map((id) => updateStayTunedTemplatesByIdInDDB(id, stayTunedTemplate, stayTunedBackground)));
+const updateStayTunedTemplatesDynamoDB = async (
+  ids,
+  stayTunedTemplate = DEFAULT_STAY_TUNED_TEMPLATE_NAME,
+  stayTunedBackground = 'none'
+) => Promise.all(ids.map((id) => updateStayTunedTemplatesByIdInDDB(id, stayTunedTemplate, stayTunedBackground)));
 
 /**
  * 
@@ -174,7 +187,11 @@ const updateStayTunedTemplatesDynamoDB = async (ids, stayTunedTemplate = 'party'
  * @param {string} stayTunedBackground
  * @returns {Promise}
  */
-export const updateStayTunedTemplates = (polls, stayTunedTemplate = 'party', stayTunedBackground = 'none') => {
+export const updateStayTunedTemplates = (
+  polls,
+  stayTunedTemplate = DEFAULT_STAY_TUNED_TEMPLATE_NAME,
+  stayTunedBackground = 'none'
+) => {
   const pollIds = polls.map(({ id }) => id);
   const pollSettingIds = polls.map((poll) => poll.poll_setting.id);
 

@@ -1,5 +1,6 @@
 import { Op } from 'sequelize';
 import Asset from '../../models/asset';
+import UserAsset from '../../models/user_asset';
 import User from '../../models/user';
 import Group from '../../models/group';
 import BallotError from '../errors/BallotError';
@@ -70,5 +71,24 @@ export const getById = async (assetId) => {
     });
   } catch (err) {
     throw new BallotError({ message: err, id: 'GET_ASSET_BY_ID', statusCode: 500 });
+  }
+};
+
+/**
+ * Remove asset by id and user id
+ * @param {Number} assetId
+ * @param {Number} userId
+ * @returns {Promise}
+ */
+export const remove = async (assetId, userId) => {
+  try {
+    return await UserAsset.destroy({
+      where: {
+        assetId: +assetId,
+        userId: +userId,
+      }
+    });
+  } catch (err) {
+    throw new BallotError({ message: err, id: 'REMOVE_ASSET', statusCode: 500 });
   }
 };
