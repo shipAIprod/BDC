@@ -11,5 +11,9 @@ router.post('/image/:type',
 router.delete('/image',
   assetApi.remove
 );
+router.delete(
+  '/stay-tuned-template',
+  assetApi.removeStayTunedBackgroundFromPolls
+);
 
 module.exports = router;

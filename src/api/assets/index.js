@@ -4,7 +4,12 @@ import multerS3 from 'multer-s3';
 import md5 from 'md5';
 import Request from 'request';
 import sharp from 'sharp';
+
 import * as controller from '../../controllers/asset';
+import clients from '../event/clients';
+import * as assetLib from '../../lib/assets';
+import * as pollLib from '../../lib/poll';
+import BallotError from '../../lib/errors/BallotError';
 
 AWS.config.update({
   accessKeyId: process.env.AWS_API_GW_ACCESS_KEY,
@@ -159,9 +164,43 @@ const remove = (req, res) => {
   });
 };
 
+const removeStayTunedBackgroundFromPolls = async (req, res, next) => {
+  try {
+    const {
+      query: { assetId },
+      user: { id: userId }
+    } = req;
+
+    if (!assetId) {
+      throw new BallotError({
+        message: 'Asset ID not provided',
+        id: 'ASSET_ID_NOT_PROVIDED',
+        statusCode: 400
+      });
+    }
+
+    const asset = await assetLib.getById(assetId);
+    const userPolls = await pollLib.getUserPolls(userId);
+
+    const filteredPolls = userPolls.filter((poll) => poll.poll_setting.stayTunedBackground === asset.uri);
+
+    await pollLib.updateStayTunedTemplates(filteredPolls, 'spectrum');
+
+    for (const { id } of filteredPolls) {
+      const poll = await pollLib.getUserPollById(userId, id);
+      clients.broadcast('/poll', id, 'newActive', poll);
+    }
+
+    res.sendStatus(204);
+  } catch (err) {
+    next(err);
+  }
+};
+
 export default {
   uploadFromFormData,
   associate,
   getMetaData,
   remove,
+  removeStayTunedBackgroundFromPolls
 };

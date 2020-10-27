@@ -1,5 +1,79 @@
+import Poll from '../../models/poll';
+import PollSetting from '../../models/poll_settings';
 import ddb from '../../modules/DDBConnection';
 import BallotError from '../../lib/errors/BallotError';
+
+/**
+ * @typedef Poll
+ * @property {number} id
+ * @property {number} userId
+ * @property {bool} isActive
+ * @property {Date} stopDate
+ * @property {bool} isDeleted
+ * @property {'poll'|'qa'|'wordCloud'} type
+ * @property {number} position
+ * @property {PollSetting} poll_setting
+ */
+
+ /**
+  * @typedef {'orange'|'party'|'spectrum'|'custom'} StayTunedTemplate
+  */
+
+ /**
+  * @typedef PollSetting
+  * @property {number} id
+  * @property {number} pollId
+  * @property {bool} cmsEnabled
+  * @property {bool} scheduled
+  * @property {Date} scheduledStart
+  * @property {Date} scheduledStop
+  * @property {bool} twitterEnabled
+  * @property {bool} facebookEnabled
+  * @property {bool} anonymousVoting
+  * @property {number} generalLimit
+  * @property {string} generalLimitPeriod
+  * @property {string} fbPollingType
+  * @property {string} fbPage
+  * @property {string} fbPostId
+  * @property {bool} WEBVotingEnabled
+  * @property {bool} smsEnabled
+  * @property {number} cmsVotingLimit
+  * @property {number} numTweetReposts
+  * @property {number} numFBReposts
+  * @property {string} WEBTemplateName
+  * @property {string} WEBBackgroundURI
+  * @property {string} WEBOnPollClosing
+  * @property {StayTunedTemplate} stayTunedTemplate
+  * @property {string} stayTunedBackground
+  * @property {bool} WEBWidgetVoting
+  * @property {string} WEBStoryLinkURL
+  * @property {string} WEBStoryLinkText
+  * @property {string} WEBStoryLinkImage
+  * @property {string} WEBNextLinkButtonTitle
+  * @property {number} WEBNextPollId
+  * @property {string} WEBNextType
+  * @property {bool} WEBResultsEnabled
+  * @property {bool} WEBShowCorrectOption
+  * @property {number} WEBCorrectOptionId
+  * @property {string} WEBCorrectAnswerText
+  * @property {number} WEBCorrectOptionPoints
+  * @property {string} WEBResultPageText
+  * @property {string} WEBCallToActionText
+  * @property {string} WEBCallToActionSelectedBackground
+  * @property {bool} twitterRepost
+  * @property {string} textReply
+  * @property {string} TWText
+  * @property {Date} TWLastPostDateTime
+  * @property {string} TWImage
+  * @property {string} TWPollType
+  * @property {string} TWPostId
+  * @property {bool} keywordsEnabled
+  * @property {bool} feedbackUpvotingEnabled
+  * @property {bool} feedbackModerationEnabled
+  * @property {bool} profanityFilterEnabled
+  * @property {string} fontId
+  * @property {string} fontProvider
+  */
 
 export const getActivePollIdByUserId = async (userId) => {
   try {
@@ -14,5 +88,120 @@ export const getActivePollIdByUserId = async (userId) => {
     return activePollIds;
   } catch (e) {
     throw new BallotError({ message: e, id: 'GET_ACTIVE_POLL_ID_BY_USER_ID', statusCode: 400 });
+  }
+};
+
+/**
+ * Get user polls with poll settings by userId
+ * @param {Number} userId
+ * @returns {Promise<Poll[]>}
+ */
+export const getUserPolls = async (userId) => {
+  try {
+    return await Poll.findAll({
+      where: { userId: +userId },
+      include: [PollSetting],
+      raw: true,
+      nest: true,
+    });
+  } catch (err) {
+    throw new BallotError({ message: err, id: 'GET_USER_POLLS', statusCode: 500 });
+  }
+};
+
+/**
+ * Update stay tuned templates for list of poll_settings ids in mysql
+ * @param {number[]} ids poll_settings ids
+ * @param {StayTunedTemplate} stayTunedTemplate 
+ * @param {string} stayTunedBackground
+ * @returns {Promise}
+ */
+const updateStayTunedTemplatesSQL = async (ids, stayTunedTemplate = 'party', stayTunedBackground = 'none') => {
+  try {
+    if (!ids || !ids.length) return Promise.resolve([]);
+
+    return await PollSetting.update({
+      stayTunedTemplate,
+      stayTunedBackground,
+    }, {
+      where: { id: ids }
+    });
+  } catch (err) {
+    throw new BallotError({ message: err, id: 'UPDATE_STAY_TEMPLATES_SQL', statusCode: 500 });
+  }
+};
+
+/**
+ * Update stay tuned templates for list of poll_settings ids in dynamodb
+ * @param {number} id poll id
+ * @param {StayTunedTemplate} stayTunedTemplate 
+ * @param {string} stayTunedBackground
+ * @returns {Promise}
+ */
+const updateStayTunedTemplatesByIdInDDB = async (id, stayTunedTemplate = 'party', stayTunedBackground = 'none') => {
+  try {
+    return await ddb.update({
+      TableName: 'web-poll',
+      Key: {
+        pollId: +id,
+      },
+      UpdateExpression: 'set stayTunedTemplate = :stayTunedTemplate, stayTunedBackground = :stayTunedBackground',
+      ExpressionAttributeValues: {
+        ':stayTunedTemplate': stayTunedTemplate,
+        ':stayTunedBackground': stayTunedBackground,
+      },
+      ReturnValues: 'ALL_NEW',
+    }).promise();
+  } catch (err) {
+    throw new BallotError({ message: err, id: 'UPDATE_STAY_TEMPLATES_BY_ID_DYNAMODB', statusCode: 500 });
+  }
+};
+
+/**
+ * Update stay tuned templates for list of poll_settings ids in mysql
+ * @param {number[]} ids list of poll ids
+ * @param {StayTunedTemplate} stayTunedTemplate 
+ * @param {string} stayTunedBackground
+ * @returns {Promise}
+ */
+const updateStayTunedTemplatesDynamoDB = async (ids, stayTunedTemplate = 'party', stayTunedBackground = 'none') =>
+  Promise.all(ids.map((id) => updateStayTunedTemplatesByIdInDDB(id, stayTunedTemplate, stayTunedBackground)));
+
+/**
+ * 
+ * @param {Poll[]} polls 
+ * @param {StayTunedTemplate} stayTunedTemplate 
+ * @param {string} stayTunedBackground
+ * @returns {Promise}
+ */
+export const updateStayTunedTemplates = (polls, stayTunedTemplate = 'party', stayTunedBackground = 'none') => {
+  const pollIds = polls.map(({ id }) => id);
+  const pollSettingIds = polls.map((poll) => poll.poll_setting.id);
+
+  return Promise.all([
+    updateStayTunedTemplatesSQL(pollSettingIds, stayTunedTemplate, stayTunedBackground),
+    updateStayTunedTemplatesDynamoDB(pollIds, stayTunedTemplate, stayTunedBackground),
+  ]);
+};
+
+/**
+ * Get poll by userId and pollId
+ * @param {number} userId 
+ * @param {number} pollId
+ * @returns {Promise<Poll>}
+ */
+export const getUserPollById = async (userId, pollId) => {
+  try {
+    return await Poll.findOne({
+      where: {
+        id: +pollId,
+        userId: +userId,
+      },
+      include: [PollSetting],
+      raw: true,
+      nest: true,
+    });
+  } catch (err) {
+    throw new BallotError({ message: err, id: 'GET_USER_POLL_BY_ID', statusCode: 500 });
   }
 };
