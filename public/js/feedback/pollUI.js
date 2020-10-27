@@ -25,8 +25,8 @@ var PollUI = (function($, PollS, uiSelectors) {
 
   function initHeader() {
     var header = getParameterByName('h');
-    $('.go-to-audienceQa').attr('href', window.location.href.replace('?' + activeLinkParams, '') + '/audienceQA?h=1');
-    Number(header) === 1
+    $('.go-to-audienceQa').attr('href', audienceQaLink + '?h=1');
+    Number(header) === 1 && audienceQaEnabled
       ? $('.header-template').show()
       : $('.header-template').hide();
   }
