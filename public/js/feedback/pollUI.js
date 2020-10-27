@@ -10,6 +10,8 @@ var PollUI = (function($, PollS, uiSelectors) {
       name: 'newActive',
       callback: onPollUpdate
     }]);
+
+    initHeader();
   }
 
   function onPollUpdate() {
@@ -43,8 +45,7 @@ var PollUI = (function($, PollS, uiSelectors) {
   }
 
   return {
-    init: initialize,
-    initHeader: initHeader
+    init: initialize
   };
 
 })(jQuery, PollStore, UIElements);

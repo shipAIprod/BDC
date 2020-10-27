@@ -44,7 +44,6 @@
       ]);
       stayTunedV.init();
       PollUI.init();
-      PollUI.initHeader();
       FeedbackUI.init();
       detectMissedEvents();
     });
