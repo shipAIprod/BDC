@@ -2,7 +2,7 @@ import Vue from 'vue';
 import Vuex from 'vuex';
 import PubNub from 'pubnub';
 
-Vue.use(Vuex)
+Vue.use(Vuex);
 
 export default new Vuex.Store({
   state: {
@@ -10,7 +10,9 @@ export default new Vuex.Store({
     userName: null,
     userUuid: null,
     channelGroup: null,
-    communicationApi: null,
+    channelGroupConnected: false,
+    channelGroupLoaded: false,
+    chatApi: null,
     activeChannel: null,
     channels: []
   },
@@ -26,8 +28,14 @@ export default new Vuex.Store({
     setChannelGroup(state, channelGroup) {
       state.channelGroup = channelGroup;
     },
-    setCommunicationApi(state, communicationApi) {
-      state.communicationApi = communicationApi;
+    setChannelGroupConnected(state, isConnected) {
+      state.channelGroupConnected = isConnected;
+    },
+    setChannelGroupLoaded(state, isLoaded) {
+      state.channelGroupLoaded = isLoaded
+    },
+    setChatApi(state, chatApi) {
+      state.chatApi = chatApi;
     },
     setChannels(state, channels) {
       state.channels = channels;
@@ -41,7 +49,7 @@ export default new Vuex.Store({
       commit('setActiveChannel', channel);
     },
     sendMessage({ state, getters }, message) {
-      state.communicationApi.publish(
+      state.chatApi.publish(
         {
           channel: getters.channelKey(state.activeChannel.id),
           message: {
@@ -50,7 +58,7 @@ export default new Vuex.Store({
         }
       );
     },
-    async loadChannels({ state, commit }) {
+    loadChannels({ state, commit }) {
       // TODO: this channel list will come from our api
       const channels = [
         {
@@ -62,13 +70,13 @@ export default new Vuex.Store({
         }
       ];
 
-      state.communicationApi.channelGroups.listChannels(
+      state.chatApi.channelGroups.listChannels(
         {
           channelGroup: state.channelGroup
         },
         (status, response) => {
           if (status.error) {
-            console.log("operation failed w/ error:", status);
+            console.log(status);
             return;
           }
 
@@ -93,40 +101,60 @@ export default new Vuex.Store({
       );
     },
     addChannel({ state }, channelId) {
-      state.communicationApi.channelGroups.addChannels({
+      state.chatApi.channelGroups.addChannels({
         channels: [channelId],
         channelGroup: state.channelGroup
       });
     },
     removeChannel({ state }, channelId) {
-      state.communicationApi.channelGroups.removeChannels({
+      state.chatApi.channelGroups.removeChannels({
         channels: [channelId],
         channelGroup: state.channelGroup
       });
     },
-    async initChannels({ commit, state, dispatch }, channelGroup) {
-      state.communicationApi.subscribe({
+    initChannelGroups({ state, commit }, channelGroup) {
+      state.chatApi.subscribe({
         channelGroups: [channelGroup],
         withPresence: true
       });
       commit('setChannelGroup', channelGroup);
-      await dispatch('loadChannels');
     },
-    initCommunicationListeners({ state }) {
-      state.communicationApi.addListener({
+    initChatListeners({ commit, dispatch, state }) {
+      state.chatApi.addListener({
+        message: function(m) {
+          console.log('message', m);
+        },
+        presence: function(p) {
+          console.log('presence', p);
+        },
         signal: function (s) {
           console.log('signal', s);
         },
         objects: (o) => {
           console.log('objects', o);
         },
-        status: (s) => {
-          console.log('status', s);
+        status: (status) => {
+          console.log('status', status);
+
+          switch(status.category) {
+            case 'PNNetworkIssuesCategory':
+              console.error('network problem');
+              break;
+            default:
+              switch(status.operation) {
+                case 'PNSubscribeOperation':
+                  commit('setChannelGroupConnected', !status.error);
+                  commit('setChannelGroupLoaded', true);
+                  if(!status.error) {
+                    dispatch('loadChannels');
+                  }
+              }
+          }
         }
       });
     },
-    initCommunicationApi({ commit }, userUuid) {
-      commit('setCommunicationApi', new PubNub({
+    initChatApi({ commit }, userUuid) {
+      commit('setChatApi', new PubNub({
         publishKey: process.env.VUE_APP_PUBNUB_PUBLISH_KEY,
         subscribeKey: process.env.VUE_APP_PUBNUB_SUBSCRIBE_KEY,
         uuid: userUuid

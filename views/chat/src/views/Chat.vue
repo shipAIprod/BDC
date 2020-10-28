@@ -27,21 +27,22 @@ export default {
   },
   computed: {
     ...mapState([
+      'channelGroup',
       'activeChannel'
     ])
   },
   methods: {
     ...mapActions([
-      'initCommunicationApi',
-      'initCommunicationListeners',
-      'initChannels'
+      'initChatApi',
+      'initChatListeners',
+      'initChannelGroups'
     ])
   },
   mounted() {
     if(this.uuid && this.group) {
-      this.initCommunicationApi(this.uuid);
-      this.initCommunicationListeners();
-      this.initChannels(this.group);
+      this.initChatApi(this.uuid);
+      this.initChatListeners();
+      this.initChannelGroups(this.group);
     }
   }
 }

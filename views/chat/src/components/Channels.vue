@@ -1,6 +1,10 @@
 <template>
   <section>
-    CHANNELS
+    <Notification 
+      v-if="channelGroup && channelGroupLoaded && !channelGroupConnected"
+      message="Unable to connect to channel group"
+      type="error"
+    />
 
     <ul>
       <li
@@ -17,10 +21,18 @@
 <script>
 import { mapActions, mapState } from 'vuex';
 
+import Notification from '@/components/Notification.vue';
+
 export default {
   name: 'Channels',
+  components: {
+    Notification
+  },
   computed: {
     ...mapState([
+      'channelGroup',
+      'channelGroupConnected',
+      'channelGroupLoaded',
       'activeChannel',
       'channels'
     ])
@@ -35,7 +47,7 @@ export default {
 
 <style scoped lang="scss">
 ul {
-  margin: 20px 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
