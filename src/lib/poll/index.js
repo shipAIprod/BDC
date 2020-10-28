@@ -113,16 +113,17 @@ export const getUserPolls = async (userId) => {
 
 /**
  * Update stay tuned templates for list of poll_settings ids in mysql
- * @param {number[]} ids poll_settings ids
- * @param {StayTunedTemplate} stayTunedTemplate 
- * @param {string} stayTunedBackground
+ * @param params
+ * @param {number[]} params.ids poll_settings ids
+ * @param {StayTunedTemplate} params.stayTunedTemplate 
+ * @param {string} params.stayTunedBackground
  * @returns {Promise}
  */
-const updateStayTunedTemplatesSQL = async (
+const updateStayTunedTemplatesSQL = async ({
   ids,
   stayTunedTemplate = DEFAULT_STAY_TUNED_TEMPLATE_NAME,
   stayTunedBackground = 'none'
-) => {
+}) => {
   try {
     if (!ids || !ids.length) return Promise.resolve([]);
 
@@ -139,16 +140,17 @@ const updateStayTunedTemplatesSQL = async (
 
 /**
  * Update stay tuned templates for list of poll_settings ids in dynamodb
- * @param {number} id poll id
- * @param {StayTunedTemplate} stayTunedTemplate 
- * @param {string} stayTunedBackground
+ * @param params
+ * @param {number} params.id poll id
+ * @param {StayTunedTemplate} params.stayTunedTemplate 
+ * @param {string} params.stayTunedBackground
  * @returns {Promise}
  */
-const updateStayTunedTemplatesByIdInDDB = async (
+const updateStayTunedTemplatesByIdInDDB = async ({
   id,
   stayTunedTemplate = DEFAULT_STAY_TUNED_TEMPLATE_NAME,
   stayTunedBackground = 'none'
-) => {
+}) => {
   try {
     return await ddb.update({
       TableName: 'web-poll',
@@ -169,35 +171,36 @@ const updateStayTunedTemplatesByIdInDDB = async (
 
 /**
  * Update stay tuned templates for list of poll_settings ids in mysql
- * @param {number[]} ids list of poll ids
- * @param {StayTunedTemplate} stayTunedTemplate 
- * @param {string} stayTunedBackground
+ * @param params
+ * @param {number[]} params.ids list of poll ids
+ * @param {StayTunedTemplate} params.stayTunedTemplate 
+ * @param {string} params.stayTunedBackground
  * @returns {Promise}
  */
-const updateStayTunedTemplatesDynamoDB = async (
+const updateStayTunedTemplatesDynamoDB = ({
   ids,
   stayTunedTemplate = DEFAULT_STAY_TUNED_TEMPLATE_NAME,
   stayTunedBackground = 'none'
-) => Promise.all(ids.map((id) => updateStayTunedTemplatesByIdInDDB(id, stayTunedTemplate, stayTunedBackground)));
+}) => Promise.all(ids.map((id) => updateStayTunedTemplatesByIdInDDB({ id, stayTunedTemplate, stayTunedBackground })));
 
 /**
- * 
- * @param {Poll[]} polls 
- * @param {StayTunedTemplate} stayTunedTemplate 
- * @param {string} stayTunedBackground
+ * @param params
+ * @param {Poll[]} params.polls 
+ * @param {StayTunedTemplate} params.stayTunedTemplate 
+ * @param {string} params.stayTunedBackground
  * @returns {Promise}
  */
-export const updateStayTunedTemplates = (
+export const updateStayTunedTemplates = ({
   polls,
   stayTunedTemplate = DEFAULT_STAY_TUNED_TEMPLATE_NAME,
   stayTunedBackground = 'none'
-) => {
+}) => {
   const pollIds = polls.map(({ id }) => id);
   const pollSettingIds = polls.map((poll) => poll.poll_setting.id);
 
   return Promise.all([
-    updateStayTunedTemplatesSQL(pollSettingIds, stayTunedTemplate, stayTunedBackground),
-    updateStayTunedTemplatesDynamoDB(pollIds, stayTunedTemplate, stayTunedBackground),
+    updateStayTunedTemplatesSQL({ ids: pollSettingIds, stayTunedTemplate, stayTunedBackground }),
+    updateStayTunedTemplatesDynamoDB({ ids: pollIds, stayTunedTemplate, stayTunedBackground }),
   ]);
 };
 

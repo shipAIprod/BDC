@@ -169,18 +169,8 @@ const remove = async (req, res, next) => {
   }
 };
 
-const attachToRequest = async (req, res, next) => {
+const attachToRequest = async (req, res, next, assetId) => {
   try {
-    const { params: { assetId } } = req;
-
-    if (!assetId) {
-      throw new BallotError({
-        message: 'Asset ID not provided',
-        id: 'ASSET_ID_NOT_PROVIDED',
-        statusCode: 400
-      });
-    }
-
     const asset = await assetLib.getById(assetId);
 
     if (!asset) {
@@ -213,11 +203,17 @@ const removeFromPolls = async (req, res, next) => {
 
     const filteredPolls = userPolls.filter((poll) => poll.poll_setting.stayTunedBackground === asset.uri);
 
-    await pollLib.updateStayTunedTemplates(filteredPolls, pollLib.DEFAULT_STAY_TUNED_TEMPLATE_NAME);
+    await pollLib.updateStayTunedTemplates({
+      polls: filteredPolls,
+      stayTunedTemplate: pollLib.DEFAULT_STAY_TUNED_TEMPLATE_NAME,
+    });
 
     for (const { id } of filteredPolls) {
       const poll = await pollLib.getUserPollById(userId, id);
-      clients.broadcast('/poll', id, 'newActive', poll);
+      clients.broadcast('/poll', id, 'change', {
+        delta: false,
+        set: poll
+      });
     }
 
     res.sendStatus(204);
