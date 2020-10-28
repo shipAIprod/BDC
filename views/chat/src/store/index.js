@@ -6,13 +6,14 @@ Vue.use(Vuex);
 
 export default new Vuex.Store({
   state: {
-    adminTools: true,
-    userName: null,
-    userUuid: null,
+    loginRequired: false,
+    adminTools: false,
+    uuid: null,
     channelGroup: null,
     channelGroupConnected: false,
     channelGroupLoaded: false,
     chatApi: null,
+    activeUser: null,
     activeChannel: null,
     channels: []
   },
@@ -22,8 +23,14 @@ export default new Vuex.Store({
     }
   },
   mutations: {
-    setUserUuid(state, userUuid) {
+    setLoginRequired(state, isRequired) {
+      state.loginRequired = isRequired;
+    },
+    setUuid(state, userUuid) {
       state.userUuid = userUuid;
+    },
+    setActiveUser(state, user) {
+      state.activeUser = user;
     },
     setChannelGroup(state, channelGroup) {
       state.channelGroup = channelGroup;
@@ -120,6 +127,30 @@ export default new Vuex.Store({
       });
       commit('setChannelGroup', channelGroup);
     },
+    async loginActiveUser({ state, dispatch }, { name, email }) {
+      await state.chatApi.objects.setUUIDMetadata({
+        data: {
+          name,
+          email
+        }
+      });
+      dispatch('initActiveUser');
+    },
+    async initActiveUser({ state, commit }) {
+      try {
+        const { data } = await state.chatApi.objects.getUUIDMetadata();
+        commit('setLoginRequired', false);
+        commit('setActiveUser', {
+          uuid: data.id,
+          name: data.name,
+          email: data.email
+        })
+      } catch({ status }) {
+        if(status.statusCode === 404) {
+          commit('setLoginRequired', true);
+        }
+      }
+    },
     initChatListeners({ commit, dispatch, getters, state }) {
       state.chatApi.addListener({
         message: function(message) {
@@ -160,13 +191,13 @@ export default new Vuex.Store({
         }
       });
     },
-    initChatApi({ commit }, userUuid) {
+    initChatApi({ commit }, uuid) {
       commit('setChatApi', new PubNub({
         publishKey: process.env.VUE_APP_PUBNUB_PUBLISH_KEY,
         subscribeKey: process.env.VUE_APP_PUBNUB_SUBSCRIBE_KEY,
-        uuid: userUuid
+        uuid
       }));
-      commit('setUserUuid', userUuid);
+      commit('setUuid', uuid);
     }
   },
   modules: {
