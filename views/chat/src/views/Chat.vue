@@ -4,13 +4,13 @@
       <Channels />
     </section>
     <section class="messenger">
-      <Messenger />
+      <Messenger v-if="activeChannel" />
     </section>
   </section>
 </template>
 
 <script>
-import { mapActions } from 'vuex';
+import { mapActions, mapState } from 'vuex';
 
 import Channels from '@/components/Channels.vue';
 import Messenger from '@/components/Messenger.vue';
@@ -25,15 +25,24 @@ export default {
     Channels,
     Messenger
   },
+  computed: {
+    ...mapState([
+      'activeChannel'
+    ])
+  },
   methods: {
     ...mapActions([
-      'initChat',
-      'setChannelGroup'
+      'initCommunicationApi',
+      'initCommunicationListeners',
+      'initChannels'
     ])
   },
   mounted() {
-    this.uuid && this.initChat(this.uuid);
-    this.group && this.setChannelGroup(this.group);
+    if(this.uuid && this.group) {
+      this.initCommunicationApi(this.uuid);
+      this.initCommunicationListeners();
+      this.initChannels(this.group);
+    }
   }
 }
 </script>

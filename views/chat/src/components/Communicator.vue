@@ -4,7 +4,7 @@
       id="communicatorForm"
       @submit="submit"
     >
-      <input v-model="message" />
+      <input v-model="message" :placeholder="`Message ${activeChannel.name.toLowerCase()}...`" />
       <button type="submit">Submit</button>
     </form>
   </section>
@@ -23,6 +23,7 @@ export default {
   computed: {
     ...mapState([
       'channels',
+      'activeChannel',
       'channelGroup'
     ])
   },
@@ -35,6 +36,7 @@ export default {
       e.preventDefault();
 
       this.sendMessage(this.message);
+      this.message = '';
     }
   }
 }
