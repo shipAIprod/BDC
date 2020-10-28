@@ -468,6 +468,7 @@ export default new Vuex.Store({
           }
           commit('updateOptionsResult', results);
           commit('updateTotalVotes', total);
+          commit('computeDisplayPercentages');
         }
       } catch (e) {
         // @todo: Sentry
