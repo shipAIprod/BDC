@@ -41,6 +41,9 @@ export default function(app) {
   app.use('/presentation', require('../api/presentation'));
   app.use('/questionAnswer', require('../api/qa/page')); // TODO: Remove, deprecated
   app.use('/admin', require('../api/admin'));
+  app.use('/chat', (req, res, next) => {
+    res.render('chat');
+  });
 
   app.route('/*').get((req, res) => {
     res.status(404).end();

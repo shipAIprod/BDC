@@ -1,6 +1,6 @@
 <template>
   <section>
-    ADMIN
+    <h5>ADMIN</h5>
 
     <ul>
       <li>uuid: {{userUuid}}</li>
@@ -64,7 +64,7 @@ section {
   top: 0;
   right: 0;
   width: 200px;
-  padding: 12px;
+  padding: 0 12px 12px;
   background: rgba(0,0,0,0.2);
   border-radius: 0 0 0 8px;
   z-index: 100;

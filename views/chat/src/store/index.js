@@ -17,8 +17,8 @@ export default new Vuex.Store({
     channels: []
   },
   getters: {
-    channelKey: (state) => (channelId) => {
-      return `${state.channelGroup}.${channelId}`;
+    channelById: (state) => (channelId) => {
+      return state.channels.find(({ id }) => id === channelId);
     }
   },
   mutations: {
@@ -48,10 +48,10 @@ export default new Vuex.Store({
     setActiveChannel({ commit }, channel) {
       commit('setActiveChannel', channel);
     },
-    sendMessage({ state, getters }, message) {
+    sendMessage({ state }, message) {
       state.chatApi.publish(
         {
-          channel: getters.channelKey(state.activeChannel.id),
+          channel: state.activeChannel.id,
           message: {
             text: message 
           }
@@ -90,7 +90,8 @@ export default new Vuex.Store({
               (channel) => {
                 return {
                   id: channel,
-                  name: channels.find((c) => c.externalId === channel).name
+                  name: channels.find((c) => c.externalId === channel).name,
+                  messages: []
                 }
               }
             );
@@ -119,10 +120,16 @@ export default new Vuex.Store({
       });
       commit('setChannelGroup', channelGroup);
     },
-    initChatListeners({ commit, dispatch, state }) {
+    initChatListeners({ commit, dispatch, getters, state }) {
       state.chatApi.addListener({
-        message: function(m) {
-          console.log('message', m);
+        message: function(message) {
+          console.log('message', message);
+          const channel = getters.channelById(message.channel);
+          channel.messages = [...channel.messages, {
+            text: message.message.text,
+            from: message.publisher,
+            time: message.timetoken
+          }]
         },
         presence: function(p) {
           console.log('presence', p);

@@ -1,5 +1,7 @@
 <template>
   <section>
+    <h5>CHANNELS</h5>
+
     <Notification 
       v-if="channelGroup && channelGroupLoaded && !channelGroupConnected"
       message="Unable to connect to channel group"
