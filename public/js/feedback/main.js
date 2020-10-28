@@ -19,6 +19,10 @@
 
   function initialize() {
     BrowserStorage.subscribe('pollSettings', function(data) {
+      if (data) {
+        audienceQaLink = data.audienceQaLink;
+        audienceQaEnabled = data.audienceQaEnabled;
+      }
       if ((data || {}).pollInfo) {
         initPollId = data.pollInfo.id;
         demoData = data.pollInfo;
