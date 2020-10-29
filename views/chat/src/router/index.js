@@ -11,6 +11,7 @@ const routes = [
     component: Chat,
     props: route => ({ 
       uuid: route.query.uuid,
+      name: route.query.name,
       group: route.query.group
     })
   },

@@ -16,19 +16,26 @@ export default new Vuex.Store({
     activeUser: null,
     activeChannel: null,
     channels: [],
-    users: []
+    users: {},
   },
   getters: {
-    orderedUsers(state) {
-      return state.users.sort((a, b) => {
-        if(a.active > b.active) {
-          return -1;
+    activeUsers(state) {
+      const activeUsers = {};
+      for(let key in state.users) {
+        if(state.users[key].active) {
+          activeUsers[key] = state.users[key];
         }
-        if(a.active < b.active) {
-          return 1;
+      }
+      return activeUsers;
+    },
+    inactiveUsers(state) {
+      const activeUsers = {};
+      for(let key in state.users) {
+        if(!state.users[key].active) {
+          activeUsers[key] = state.users[key];
         }
-        return 0;
-      });
+      }
+      return activeUsers;
     },
     channelById: (state) => (channelId) => {
       return state.channels.find(({ id }) => id === channelId);
@@ -46,6 +53,26 @@ export default new Vuex.Store({
     },
     setUsers(state, users) {
       state.users = users;
+    },
+    addUser(state, { uuid }) {
+      console.log('add user', uuid);
+      state.users[uuid] = {
+        ...state.users[uuid],
+        uuid
+      }
+      state.users = {
+        ...state.users,
+      }
+    },
+    setUserActive(state, uuid) {
+      if(state.users[uuid]) {
+        state.users[uuid].active = true;
+      }
+    },
+    setUserInactive(state, uuid) {
+      if(state.users[uuid]) {
+        state.users[uuid].active = false;
+      }
     },
     setChannelGroup(state, channelGroup) {
       state.channelGroup = channelGroup;
@@ -142,48 +169,49 @@ export default new Vuex.Store({
       });
       commit('setChannelGroup', channelGroup);
     },
-    async loginActiveUser({ state, dispatch }, { name, email }) {
+    async loginActiveUser({ state, dispatch }, { name }) {
       await state.chatApi.objects.setUUIDMetadata({
         data: {
-          name,
-          email
+          name
         }
       });
       dispatch('initActiveUser');
     },
-    async initActiveUser({ state, commit }) {
+    async initActiveUser({ state, commit, dispatch }, name) {
       try {
         const { data } = await state.chatApi.objects.getUUIDMetadata();
-        commit('setLoginRequired', false);
+        // commit('setLoginRequired', false);
         commit('setActiveUser', {
           uuid: data.id,
           name: data.name,
-          email: data.email
+          active: false
         })
       } catch({ status }) {
         if(status.statusCode === 404) {
-          commit('setLoginRequired', true);
+          // commit('setLoginRequired', true);
+          dispatch('loginActiveUser', { name });
         }
       }
     },
     async initUsers({ state, commit }) {
       const { data } = await state.chatApi.objects.getAllUUIDMetadata();
       console.log('users', data);
-      commit('setUsers', data.map(({ id: uuid, name, email }) => {
-        return {
+      const users = {};
+      data.forEach(({ id: uuid, name }) => {
+        users[uuid] = {
           uuid,
           name,
-          email
+          active: false
         }
-      }));
-      // const { channels } = await state.chatApi.hereNow({
-      //   channelGroups: [state.channelGroup],
-      //   includeUUIDs: true,
-      //   includeState: true
-      // });
-      // channels[Object.keys(channels)[0]].occupants.forEach(({ uuid }) => {
-      //   commit('setUserActive', uuid);
-      // })
+      });
+      commit('setUsers', users);
+      const { channels } = await state.chatApi.hereNow({
+        channelGroups: [state.channelGroup],
+        includeUUIDs: true
+      });
+      channels[Object.keys(channels)[0]].occupants.forEach(({ uuid }) => {
+        commit('setUserActive', uuid);
+      })
     },
     initChatListeners({ commit, dispatch, getters, state }) {
       state.chatApi.addListener({
@@ -199,11 +227,14 @@ export default new Vuex.Store({
         presence: function(presence) {
           console.log('presence', presence);
 
-          // switch(presence.action) {
-          //   case 'join':
-          //     commit('', presence.uuid);
-          //     break;
-          // }
+          switch(presence.action) {
+            case 'join':
+              commit('addUser', { uuid: presence.uuid });
+              commit('setUserActive', presence.uuid);
+              break;
+            case 'timeout':
+              commit('setUserInactive', presence.uuid);
+          }
         },
         signal: function (s) {
           console.log('signal', s);
