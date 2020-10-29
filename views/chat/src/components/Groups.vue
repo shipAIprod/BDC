@@ -1,6 +1,6 @@
 <template>
   <section>
-    <h5>GROUPS</h5>
+    <h5>Groups</h5>
 
     <Notification 
       v-if="channelGroup && channelGroupLoaded && !channelGroupConnected"
@@ -8,15 +8,11 @@
       type="error"
     />
 
-    <ul>
-      <li
-        v-for="(channel) in channels" :key="channel.id"
-        v-on:click="setActiveChannel(channel)" 
-        v-bind:class="{ 'selected': channel.id === activeChannel.id }"
-      >
-        {{channel.name}}
-      </li>
-    </ul>
+    <ChannelRow
+      v-for="channel in channels" :key="channel.id"
+      :channel-id="channel.id"
+      :name="channel.name"
+    />
   </section>
 </template>
 
@@ -24,11 +20,13 @@
 import { mapActions, mapState } from 'vuex';
 
 import Notification from '@/components/Notification.vue';
+import ChannelRow from '@/components/ChannelRow.vue';
 
 export default {
   name: 'Channels',
   components: {
-    Notification
+    Notification,
+    ChannelRow
   },
   computed: {
     ...mapState([
@@ -48,6 +46,10 @@ export default {
 </script>
 
 <style scoped lang="scss">
+h5 {
+  margin: 0 0 10px;
+}
+
 ul {
   margin: 0;
   padding: 0;

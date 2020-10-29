@@ -1,26 +1,38 @@
 <template>
   <section>
-    <h5>USERS</h5>
+    <h5>Users</h5>
 
-    <ul>
+    <ChannelRow
+      v-for="user in activeUsers" :key="user.uuid"
+      :channel-id="user.uuid"
+      :name="user.uuid"
+    />
+
+    <!-- <ul>
       <li
         v-for="user in activeUsers" :key="user.uuid"
         v-bind:class="{ 'inactive': !user.active }"
       >
         {{user.uuid}}<span class="you" v-if="activeUser.uuid === user.uuid">you</span>
       </li>
-    </ul>
+    </ul> -->
   </section>
 </template>
 
 <script>
 import { mapActions, mapGetters, mapState } from 'vuex';
 
+import ChannelRow from '@/components/ChannelRow.vue';
+
 export default {
   name: 'Channels',
+  components: {
+    ChannelRow
+  },
   computed: {
     ...mapGetters([
-      'activeUsers'
+      'activeUsers',
+      'userChannelId'
     ]),
     ...mapState([
       'activeUser'
@@ -35,6 +47,10 @@ export default {
 </script>
 
 <style scoped lang="scss">
+h5 {
+  margin: 20px 0 10px 0;
+}
+
 ul {
   margin: 0;
   padding: 0;

@@ -46,7 +46,6 @@ export default new Vuex.Store({
       state.users = users;
     },
     addUser(state, { uuid }) {
-      console.log('add user', uuid);
       state.users[uuid] = {
         ...state.users[uuid],
         uuid
@@ -86,12 +85,16 @@ export default new Vuex.Store({
     setChannelMessages(state, { channelId, messages }) {
       const channel = state.channels.find(({ id }) => id === channelId);
       channel.messages = messages;
+      channel.init = true;
     }
   },
   actions: {
+    setActiveChannelById({ dispatch, getters }, channelId) {
+      dispatch('setActiveChannel', getters.channelById(channelId));
+    },
     setActiveChannel({ commit, dispatch }, channel) {
       commit('setActiveChannel', channel);
-      dispatch('initChannel', channel.id);
+      !channel.init && dispatch('initChannel', channel.id);
     },
     sendMessage({ state }, message) {
       state.chatApi.publish(
@@ -125,17 +128,6 @@ export default new Vuex.Store({
       console.log(messages);
     },
     loadChannels({ state, dispatch, commit }) {
-      // TODO: this channel list will come from our api
-      const channels = [
-        {
-          externalId: 'all',
-          name: 'Company wide'
-        }, {
-          externalId: 'engineering',
-          name: 'Engineering'
-        }
-      ];
-
       state.chatApi.channelGroups.listChannels(
         {
           channelGroup: state.channelGroup
@@ -146,18 +138,14 @@ export default new Vuex.Store({
             return;
           }
 
-          const newChannels = response.channels
-            .filter(
-              (channel) => {
-                return channels.find((c) => c.externalId === channel)
-              }
-            )
+          const newChannels = response.channels            
             .map(
               (channel) => {
                 return {
                   id: channel,
-                  name: channels.find((c) => c.externalId === channel).name,
-                  messages: []
+                  name: channel, // TODO replace with channel meta 'name'
+                  messages: [],
+                  init: false
                 }
               }
             );

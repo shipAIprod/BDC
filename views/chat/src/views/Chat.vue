@@ -68,6 +68,8 @@ export default {
   top: 0;
   bottom: 0;
   width: 250px;
+  padding: 20px 15px;
+  box-sizing: border-box;
   background: #ddd;
 }
 
