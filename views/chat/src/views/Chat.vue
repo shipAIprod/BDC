@@ -1,9 +1,8 @@
 <template>
   <section id="chat">
-    <Login v-if="loginRequired" />
     <section class="sidebar">
       <Groups />
-      <Users />
+      <Users v-if="activeUser" />
     </section>
     <section class="messenger">
       <Messenger v-if="activeChannel" />
@@ -14,7 +13,6 @@
 <script>
 import { mapActions, mapState } from 'vuex';
 
-import Login from '@/components/Login.vue';
 import Users from '@/components/Users.vue';
 import Groups from '@/components/Groups.vue';
 import Messenger from '@/components/Messenger.vue';
@@ -26,15 +24,14 @@ export default {
     'group'
   ],
   components: {
-    Login,
     Groups,
     Users,
     Messenger
   },
   computed: {
     ...mapState([
-      'loginRequired',
-      'activeChannel'
+      'activeChannel',
+      'activeUser'
     ])
   },
   methods: {

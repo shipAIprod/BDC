@@ -90,7 +90,6 @@ export default new Vuex.Store({
   },
   actions: {
     setActiveChannel({ commit, dispatch }, channel) {
-      console.log('boom');
       commit('setActiveChannel', channel);
       dispatch('initChannel', channel.id);
     },
@@ -187,10 +186,10 @@ export default new Vuex.Store({
       });
       commit('setChannelGroup', channelGroup);
     },
-    async loginActiveUser({ state, dispatch }, { name }) {
+    async loginActiveUser({ state, dispatch }) {
       await state.chatApi.objects.setUUIDMetadata({
         data: {
-          name
+          name: state.uuid
         }
       });
       dispatch('initActiveUser');
@@ -199,11 +198,11 @@ export default new Vuex.Store({
       try {
         const { data } = await state.chatApi.objects.getUUIDMetadata();
         // commit('setLoginRequired', false);
+        commit('addUser', { uuid: data.id });
         commit('setActiveUser', {
           uuid: data.id,
-          name: data.name,
           active: false
-        })
+        });
       } catch({ status }) {
         if(status.statusCode === 404) {
           // commit('setLoginRequired', true);
