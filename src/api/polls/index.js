@@ -20,12 +20,10 @@ export const allPollsGamificationResultsCSV = async (req, res, next) => {
         options
       };
     });
-    console.log('polls', polls);
     for (const id in polls) {
       const rows = await gamifiedPollsLib.getVoteLogs(id);
       logs = [...logs, ...rows];
     }
-    console.log('logs', logs);
     for (const row of logs) {
       if (voterInfo[row.voterId]) continue;
       const {
@@ -33,7 +31,6 @@ export const allPollsGamificationResultsCSV = async (req, res, next) => {
       } = await gamifiedPollsLib.getVoterInfo(row.voterId);
       voterInfo[row.voterId] = voter;
     }
-    console.log('voterInfo', voterInfo);
     let csvRows = [];
     for (const voterId in voterInfo) {
       if(!voterInfo[voterId]) continue;
@@ -51,7 +48,6 @@ export const allPollsGamificationResultsCSV = async (req, res, next) => {
       });
       csvRows = [...csvRows, ...voterResponses];
     }
-    console.log('csvRows', csvRows);
     const csv = await parseAsync(csvRows, {
       fields: headers
     });
