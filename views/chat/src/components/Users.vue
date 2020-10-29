@@ -6,6 +6,7 @@
       v-for="user in activeUsers" :key="user.uuid"
       :channel-id="user.uuid"
       :name="user.uuid"
+      :you="activeUser.uuid === user.uuid"
     />
 
     <!-- <ul>

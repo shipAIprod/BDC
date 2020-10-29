@@ -8,7 +8,7 @@
       <span>{{altName}}</span>
     </div>
     <div class="label">
-      {{name}}
+      {{name}}<span class="you" v-if="you">you</span>
     </div>
   </div>
 </template>
@@ -20,7 +20,8 @@ export default {
   name: 'ChannelRow',
   props: [
     'name',
-    'channelId'
+    'channelId',
+    'you'
   ],
   computed: {
     ...mapState([
@@ -47,6 +48,7 @@ export default {
   border-radius: 6px;
   font-size: 0;
   cursor: pointer;
+  margin: 2px 0;
 
   &:hover {
     background: rgba(255,255,255,0.5);
@@ -59,15 +61,15 @@ export default {
 
 .img {
   display: table-cell;
-  width: 32px;
-  height: 32px;
+  width: 33px;
+  height: 33px;
   border-radius: 50%;
   background: rgba(0,0,0,0.2);
   text-align: center;
 
   span {
     font-size: 16px;
-    line-height: 32px;
+    line-height: 33px;
     text-transform: capitalize;
   }
 }
@@ -79,5 +81,10 @@ export default {
   letter-spacing: 0.08px;
   font-weight: 400;
   vertical-align: middle;
+
+  .you {
+    opacity: 0.6;
+    padding: 0 0 0 10px;
+  }
 }
 </style>
