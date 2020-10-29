@@ -2,7 +2,8 @@
   <section id="chat">
     <Login v-if="loginRequired" />
     <section class="sidebar">
-      <Channels />
+      <Groups />
+      <Users />
     </section>
     <section class="messenger">
       <Messenger v-if="activeChannel" />
@@ -14,7 +15,8 @@
 import { mapActions, mapState } from 'vuex';
 
 import Login from '@/components/Login.vue';
-import Channels from '@/components/Channels.vue';
+import Users from '@/components/Users.vue';
+import Groups from '@/components/Groups.vue';
 import Messenger from '@/components/Messenger.vue';
 
 export default {
@@ -25,7 +27,8 @@ export default {
   ],
   components: {
     Login,
-    Channels,
+    Groups,
+    Users,
     Messenger
   },
   computed: {
@@ -39,7 +42,8 @@ export default {
       'initChatApi',
       'initActiveUser',
       'initChatListeners',
-      'initChannelGroups'
+      'initChannelGroups',
+      'initUsers'
     ])
   },
   mounted() {
@@ -48,6 +52,7 @@ export default {
       this.initActiveUser();
       this.initChatListeners();
       this.initChannelGroups(this.group);
+      this.initUsers();
     }
   }
 }

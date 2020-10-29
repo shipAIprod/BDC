@@ -15,9 +15,21 @@ export default new Vuex.Store({
     chatApi: null,
     activeUser: null,
     activeChannel: null,
-    channels: []
+    channels: [],
+    users: []
   },
   getters: {
+    orderedUsers(state) {
+      return state.users.sort((a, b) => {
+        if(a.active > b.active) {
+          return -1;
+        }
+        if(a.active < b.active) {
+          return 1;
+        }
+        return 0;
+      });
+    },
     channelById: (state) => (channelId) => {
       return state.channels.find(({ id }) => id === channelId);
     }
@@ -31,6 +43,9 @@ export default new Vuex.Store({
     },
     setActiveUser(state, user) {
       state.activeUser = user;
+    },
+    setUsers(state, users) {
+      state.users = users;
     },
     setChannelGroup(state, channelGroup) {
       state.channelGroup = channelGroup;
@@ -83,7 +98,7 @@ export default new Vuex.Store({
         },
         (status, response) => {
           if (status.error) {
-            console.log(status);
+            console.log('x', status);
             return;
           }
 
@@ -120,7 +135,7 @@ export default new Vuex.Store({
         channelGroup: state.channelGroup
       });
     },
-    initChannelGroups({ state, commit }, channelGroup) {
+    async initChannelGroups({ state, commit }, channelGroup) {
       state.chatApi.subscribe({
         channelGroups: [channelGroup],
         withPresence: true
@@ -151,6 +166,25 @@ export default new Vuex.Store({
         }
       }
     },
+    async initUsers({ state, commit }) {
+      const { data } = await state.chatApi.objects.getAllUUIDMetadata();
+      console.log('users', data);
+      commit('setUsers', data.map(({ id: uuid, name, email }) => {
+        return {
+          uuid,
+          name,
+          email
+        }
+      }));
+      // const { channels } = await state.chatApi.hereNow({
+      //   channelGroups: [state.channelGroup],
+      //   includeUUIDs: true,
+      //   includeState: true
+      // });
+      // channels[Object.keys(channels)[0]].occupants.forEach(({ uuid }) => {
+      //   commit('setUserActive', uuid);
+      // })
+    },
     initChatListeners({ commit, dispatch, getters, state }) {
       state.chatApi.addListener({
         message: function(message) {
@@ -162,8 +196,14 @@ export default new Vuex.Store({
             time: message.timetoken
           }]
         },
-        presence: function(p) {
-          console.log('presence', p);
+        presence: function(presence) {
+          console.log('presence', presence);
+
+          // switch(presence.action) {
+          //   case 'join':
+          //     commit('', presence.uuid);
+          //     break;
+          // }
         },
         signal: function (s) {
           console.log('signal', s);
