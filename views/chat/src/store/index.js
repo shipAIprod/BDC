@@ -82,11 +82,17 @@ export default new Vuex.Store({
     },
     setActiveChannel(state, channel) {
       state.activeChannel = channel;
+    },
+    setChannelMessages(state, { channelId, messages }) {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      channel.messages = messages;
     }
   },
   actions: {
-    setActiveChannel({ commit }, channel) {
+    setActiveChannel({ commit, dispatch }, channel) {
+      console.log('boom');
       commit('setActiveChannel', channel);
+      dispatch('initChannel', channel.id);
     },
     sendMessage({ state }, message) {
       state.chatApi.publish(
@@ -94,11 +100,32 @@ export default new Vuex.Store({
           channel: state.activeChannel.id,
           message: {
             text: message 
+          },
+          meta: {
+            senderUuid: state.activeUser.uuid
           }
         }
       );
     },
-    loadChannels({ state, commit }) {
+    async initChannel({ state, commit }, channelId) {
+      const { messages } = await state.chatApi.history({
+        channel: channelId,
+        includeMeta: true,
+        count: 100
+      });
+      commit('setChannelMessages', {
+        channelId,
+        messages: messages.filter(({ meta }) => meta).map(({ timetoken, entry, meta }) => {
+          return {
+            id: timetoken,
+            text: entry.text,
+            from: meta.senderUuid
+          }
+        }) 
+      });
+      console.log(messages);
+    },
+    loadChannels({ state, dispatch, commit }) {
       // TODO: this channel list will come from our api
       const channels = [
         {
@@ -137,7 +164,7 @@ export default new Vuex.Store({
             );
 
           commit('setChannels', newChannels);
-          commit('setActiveChannel', newChannels[0]);
+          dispatch('setActiveChannel', newChannels[0]);
         }
       );
     },
@@ -208,9 +235,9 @@ export default new Vuex.Store({
           console.log('message', message);
           const channel = getters.channelById(message.channel);
           channel.messages = [...channel.messages, {
+            id: message.timetoken,
             text: message.message.text,
-            from: message.publisher,
-            time: message.timetoken
+            from: message.publisher
           }]
         },
         presence: function(presence) {
