@@ -7,7 +7,7 @@
         v-for="user in activeUsers" :key="user.uuid"
         v-bind:class="{ 'inactive': !user.active }"
       >
-        {{user.name || user.uuid}}<span class="you" v-if="activeUser.uuid === user.uuid">you</span>
+        {{user.uuid}}<span class="you" v-if="activeUser.uuid === user.uuid">you</span>
       </li>
     </ul>
   </section>
@@ -19,25 +19,10 @@ import { mapActions, mapGetters, mapState } from 'vuex';
 export default {
   name: 'Channels',
   computed: {
-    sortUsers() {
-      const ordered = {};
-      return Object.keys(this.activeUsers).sort((a, b) => {
-        if(a.name > b.name) {
-          return -1;
-        }
-        if(a.name < b.name) {
-          return 1;
-        }
-        return 0;
-      }).forEach((key) => {
-        ordered[key] = this.activeUsers[key];
-      });
-    },
     ...mapGetters([
       'activeUsers'
     ]),
     ...mapState([
-      'users',
       'activeUser'
     ])
   },

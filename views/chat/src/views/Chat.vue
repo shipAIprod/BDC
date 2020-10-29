@@ -23,7 +23,6 @@ export default {
   name: 'Chat',
   props: [
     'uuid',
-    'name',
     'group'
   ],
   components: {
@@ -50,7 +49,7 @@ export default {
   mounted() {
     if(this.uuid && this.group) {
       this.initChatApi(this.uuid);
-      this.initActiveUser(this.name);
+      this.initActiveUser();
       this.initChatListeners();
       this.initChannelGroups(this.group);
       this.initUsers();

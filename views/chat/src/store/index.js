@@ -28,15 +28,6 @@ export default new Vuex.Store({
       }
       return activeUsers;
     },
-    inactiveUsers(state) {
-      const activeUsers = {};
-      for(let key in state.users) {
-        if(!state.users[key].active) {
-          activeUsers[key] = state.users[key];
-        }
-      }
-      return activeUsers;
-    },
     channelById: (state) => (channelId) => {
       return state.channels.find(({ id }) => id === channelId);
     }
@@ -177,7 +168,7 @@ export default new Vuex.Store({
       });
       dispatch('initActiveUser');
     },
-    async initActiveUser({ state, commit, dispatch }, name) {
+    async initActiveUser({ state, commit, dispatch }) {
       try {
         const { data } = await state.chatApi.objects.getUUIDMetadata();
         // commit('setLoginRequired', false);
@@ -189,18 +180,16 @@ export default new Vuex.Store({
       } catch({ status }) {
         if(status.statusCode === 404) {
           // commit('setLoginRequired', true);
-          dispatch('loginActiveUser', { name });
+          dispatch('loginActiveUser');
         }
       }
     },
     async initUsers({ state, commit }) {
       const { data } = await state.chatApi.objects.getAllUUIDMetadata();
-      console.log('users', data);
       const users = {};
-      data.forEach(({ id: uuid, name }) => {
+      data.forEach(({ id: uuid }) => {
         users[uuid] = {
           uuid,
-          name,
           active: false
         }
       });
