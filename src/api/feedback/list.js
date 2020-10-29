@@ -431,7 +431,7 @@ export const getAudienceQACSV = async (req, res, next) => {
     const getState = (state) => state === 'starred' ? 'approved' : state;
 
     for (const feedback of feedbacks) {
-      const { feedbackId, message, authorName, receivedTimeStamp, voteCount, state, hasReply } = feedback;
+      const { feedbackId, message, authorName, authorEmail, receivedTimeStamp, voteCount, state, hasReply } = feedback;
 
       if (
         (from ? receivedTimeStamp >= new Date(from).getTime() : true)
@@ -440,7 +440,7 @@ export const getAudienceQACSV = async (req, res, next) => {
         const votingDate = timezone
           ? moment.tz(receivedTimeStamp, timezone).toLocaleString()
           : moment(receivedTimeStamp).toLocaleString();
-        const dataRow = [message, authorName, votingDate, voteCount, getState(state)];
+        const dataRow = [message, `${authorName}${ authorEmail ? ` (${authorEmail})`: '' }`, votingDate, voteCount, getState(state)];
 
         if (hasReply) {
           const reply = await getFeedback.getFeedbackReply(feedbackId);
