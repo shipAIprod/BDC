@@ -49,12 +49,14 @@ export default {
   font-size: 0;
   cursor: pointer;
   margin: 2px 0;
+  transition: background 250ms ease-out;
 
   &:hover {
     background: rgba(255,255,255,0.5);
   }
 
   &.selected {
+    cursor: default;
     background: #fff;
   }
 }
