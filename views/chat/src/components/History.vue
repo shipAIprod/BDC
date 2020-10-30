@@ -13,7 +13,7 @@
       >
         <div class="divider">
           <div class="wrap">
-            <span>{{key | moment('dddd, MMMM Do')}}</span>
+            <span>{{formattedDate(key)}}</span>
           </div>
           <div class="line"></div>
         </div>
@@ -61,6 +61,20 @@ export default {
     ])
   },
   methods: {
+    formattedDate(key) {
+      const date = this.$moment(key);
+      switch(this.diffDays(date)) {
+        case 0:
+          return 'Today';
+        case 1:
+          return 'Yesterday';
+        default:
+          return date.format('dddd, MMMM Do');
+      }
+    },
+    diffDays(date) {
+      return this.$moment(new Date(),'HH').diff(date, 'days');
+    }
   }
 }
 </script>
