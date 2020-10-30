@@ -4,19 +4,10 @@
 
     <ChannelRow
       v-for="user in activeUsers" :key="user.uuid"
-      :channel-id="user.uuid"
-      :name="user.uuid"
+      :channel-id="user.channel.id"
+      :name="user.channel.name"
       :you="activeUser.uuid === user.uuid"
     />
-
-    <!-- <ul>
-      <li
-        v-for="user in activeUsers" :key="user.uuid"
-        v-bind:class="{ 'inactive': !user.active }"
-      >
-        {{user.uuid}}<span class="you" v-if="activeUser.uuid === user.uuid">you</span>
-      </li>
-    </ul> -->
   </section>
 </template>
 
@@ -32,8 +23,7 @@ export default {
   },
   computed: {
     ...mapGetters([
-      'activeUsers',
-      'userChannelId'
+      'activeUsers'
     ]),
     ...mapState([
       'activeUser'

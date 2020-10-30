@@ -39,7 +39,7 @@ export default {
       'initChatApi',
       'initActiveUser',
       'initChatListeners',
-      'initChannelGroups',
+      'initChannels',
       'initUsers'
     ])
   },
@@ -48,7 +48,7 @@ export default {
       this.initChatApi(this.uuid);
       this.initActiveUser();
       this.initChatListeners();
-      this.initChannelGroups(this.group);
+      this.initChannels(this.group);
       this.initUsers();
     }
   }
@@ -70,7 +70,7 @@ export default {
   width: 250px;
   padding: 20px 15px;
   box-sizing: border-box;
-  background: #ddd;
+  background: #eaebef;
 }
 
 .messenger {

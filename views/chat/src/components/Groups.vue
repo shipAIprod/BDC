@@ -9,7 +9,7 @@
     />
 
     <ChannelRow
-      v-for="channel in channels" :key="channel.id"
+      v-for="channel in groupChannels" :key="channel.id"
       :channel-id="channel.id"
       :name="channel.name"
     />
@@ -17,7 +17,7 @@
 </template>
 
 <script>
-import { mapActions, mapState } from 'vuex';
+import { mapActions, mapGetters, mapState } from 'vuex';
 
 import Notification from '@/components/Notification.vue';
 import ChannelRow from '@/components/ChannelRow.vue';
@@ -29,12 +29,14 @@ export default {
     ChannelRow
   },
   computed: {
+    ...mapGetters([
+      'groupChannels'
+    ]),
     ...mapState([
       'channelGroup',
       'channelGroupConnected',
       'channelGroupLoaded',
       'activeChannel',
-      'channels'
     ])
   },
   methods: {

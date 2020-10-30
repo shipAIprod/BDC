@@ -6,7 +6,6 @@ Vue.use(Vuex);
 
 export default new Vuex.Store({
   state: {
-    loginRequired: false,
     adminTools: false,
     uuid: null,
     channelGroup: null,
@@ -19,6 +18,9 @@ export default new Vuex.Store({
     users: {},
   },
   getters: {
+    groupChannels(state) {
+      return state.channels.filter((channel) => channel.type === 'group');
+    },
     activeUsers(state) {
       const activeUsers = {};
       for(let key in state.users) {
@@ -28,14 +30,14 @@ export default new Vuex.Store({
       }
       return activeUsers;
     },
+    directChannelId: (state) => (channelId) => {
+      return [state.activeUser.uuid, channelId].sort().join('_');
+    },
     channelById: (state) => (channelId) => {
       return state.channels.find(({ id }) => id === channelId);
     }
   },
   mutations: {
-    setLoginRequired(state, isRequired) {
-      state.loginRequired = isRequired;
-    },
     setUuid(state, userUuid) {
       state.userUuid = userUuid;
     },
@@ -78,6 +80,12 @@ export default new Vuex.Store({
     },
     setChannels(state, channels) {
       state.channels = channels;
+    },
+    addChannel(state, channel) {
+      state.channels.push(channel);
+    },
+    setUserChannelById(state, { uuid, channel} ) {
+      state.users[uuid].channel = channel;
     },
     setActiveChannel(state, channel) {
       state.activeChannel = channel;
@@ -127,10 +135,16 @@ export default new Vuex.Store({
       });
       console.log(messages);
     },
-    loadChannels({ state, dispatch, commit }) {
+    addChannel({ state, commit }, channel) {
+      state.chatApi.subscribe({
+        channels: [channel.id]
+      });
+      commit('addChannel', channel);
+    },
+    async initChannels({ state, commit, dispatch }, channelGroup) {
       state.chatApi.channelGroups.listChannels(
         {
-          channelGroup: state.channelGroup
+          channelGroup
         },
         (status, response) => {
           if (status.error) {
@@ -138,40 +152,25 @@ export default new Vuex.Store({
             return;
           }
 
-          const newChannels = response.channels            
+          const channels = response.channels            
             .map(
               (channel) => {
                 return {
                   id: channel,
                   name: channel, // TODO replace with channel meta 'name'
                   messages: [],
-                  init: false
+                  init: false,
+                  type: 'group'
                 }
               }
             );
-
-          commit('setChannels', newChannels);
-          dispatch('setActiveChannel', newChannels[0]);
+          
+          channels.forEach((channel) => {
+            dispatch('addChannel', channel)
+          });
+          dispatch('setActiveChannel', channels[0]);
         }
       );
-    },
-    addChannel({ state }, channelId) {
-      state.chatApi.channelGroups.addChannels({
-        channels: [channelId],
-        channelGroup: state.channelGroup
-      });
-    },
-    removeChannel({ state }, channelId) {
-      state.chatApi.channelGroups.removeChannels({
-        channels: [channelId],
-        channelGroup: state.channelGroup
-      });
-    },
-    async initChannelGroups({ state, commit }, channelGroup) {
-      state.chatApi.subscribe({
-        channelGroups: [channelGroup],
-        withPresence: true
-      });
       commit('setChannelGroup', channelGroup);
     },
     async loginActiveUser({ state, dispatch }) {
@@ -185,7 +184,6 @@ export default new Vuex.Store({
     async initActiveUser({ state, commit, dispatch }) {
       try {
         const { data } = await state.chatApi.objects.getUUIDMetadata();
-        // commit('setLoginRequired', false);
         commit('addUser', { uuid: data.id });
         commit('setActiveUser', {
           uuid: data.id,
@@ -193,17 +191,27 @@ export default new Vuex.Store({
         });
       } catch({ status }) {
         if(status.statusCode === 404) {
-          // commit('setLoginRequired', true);
           dispatch('loginActiveUser');
         }
       }
     },
-    async initUsers({ state, commit }) {
+    initUserChannel({ commit, getters, dispatch }, user) {
+      commit('setUserActive', user.uuid);
+      const channel = {
+        type: 'direct',
+        id: getters.directChannelId(user.uuid),
+        name: user.name
+      }
+      dispatch('addChannel', channel);
+      commit('setUserChannelById', { uuid: user.uuid, channel });
+    },
+    async initUsers({ state, commit, dispatch }) {
       const { data } = await state.chatApi.objects.getAllUUIDMetadata();
       const users = {};
       data.forEach(({ id: uuid }) => {
         users[uuid] = {
           uuid,
+          name: uuid,
           active: false
         }
       });
@@ -213,10 +221,18 @@ export default new Vuex.Store({
         includeUUIDs: true
       });
       channels[Object.keys(channels)[0]].occupants.forEach(({ uuid }) => {
-        commit('setUserActive', uuid);
+        dispatch('initUserChannel', state.users[uuid]);
+
+        // commit('setUserActive', uuid);
+        // const channel = {
+        //   type: 'direct',
+        //   id: getters.directChannelId(uuid),
+        //   name: uuid // TODO replace with user meta 'name'
+        // }
+        // dispatch('addChannel', channel);
       })
     },
-    initChatListeners({ commit, dispatch, getters, state }) {
+    initChatListeners({ commit, getters, state }) {
       state.chatApi.addListener({
         message: function(message) {
           console.log('message', message);
@@ -248,20 +264,20 @@ export default new Vuex.Store({
         status: (status) => {
           console.log('status', status);
 
-          switch(status.category) {
-            case 'PNNetworkIssuesCategory':
-              console.error('network problem');
-              break;
-            default:
-              switch(status.operation) {
-                case 'PNSubscribeOperation':
-                  commit('setChannelGroupConnected', !status.error);
-                  commit('setChannelGroupLoaded', true);
-                  if(!status.error) {
-                    dispatch('loadChannels');
-                  }
-              }
-          }
+          // switch(status.category) {
+          //   case 'PNNetworkIssuesCategory':
+          //     console.error('network problem');
+          //     break;
+          //   default:
+          //     switch(status.operation) {
+          //       case 'PNSubscribeOperation':
+          //         commit('setChannelGroupConnected', !status.error);
+          //         commit('setChannelGroupLoaded', true);
+          //         if(!status.error) {
+          //           dispatch('loadChannels');
+          //         }
+          //     }
+          // }
         }
       });
     },
