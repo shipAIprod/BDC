@@ -5,7 +5,7 @@
     :class="{ 'selected': channelId === activeChannel.id }"
   >
     <div class="img">
-      <span>{{altName}}</span>
+      <Avatar :name="name" />
     </div>
     <div class="label">
       {{name}}<span class="you" v-if="you">you</span>
@@ -16,8 +16,13 @@
 <script>
 import { mapActions, mapState } from 'vuex';
 
+import Avatar from '@/components/Avatar.vue';
+
 export default {
   name: 'ChannelRow',
+  components: {
+    Avatar
+  },
   props: [
     'name',
     'channelId',
@@ -26,10 +31,7 @@ export default {
   computed: {
     ...mapState([
       'activeChannel'
-    ]),
-    altName() {
-      return (this.name || '').substring(0,1);
-    }
+    ])
   },
   methods: {
     ...mapActions([
@@ -63,17 +65,9 @@ export default {
 
 .img {
   display: table-cell;
-  width: 33px;
-  height: 33px;
+  width: 1px;
   border-radius: 50%;
-  background: rgba(0,0,0,0.2);
   text-align: center;
-
-  span {
-    font-size: 16px;
-    line-height: 33px;
-    text-transform: capitalize;
-  }
 }
 
 .label {

@@ -1,22 +1,26 @@
 <template>
   <section>
     <h5>HISTORY</h5>
-
-    <ul>
-    <li 
+    
+    <Message 
       v-for="(message) in activeChannel.messages" :key="message.id"
-    >
-      {{message.text}} - {{message.from}}
-    </li>
-  </ul>
+      :text="message.text"
+      :time="message.id"
+      :sender="message.sender"
+    />
   </section>
 </template>
 
 <script>
-import { mapState } from 'vuex'
+import { mapState } from 'vuex';
+
+import Message from '@/components/Message.vue';
+
 export default {
   name: 'History',
-  components: {},
+  components: {
+    Message
+  },
   computed: {
     ...mapState([
       'activeChannel'
@@ -26,4 +30,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
+section {
+  overflow: auto;
+}
 </style>

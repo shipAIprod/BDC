@@ -130,7 +130,10 @@ export default new Vuex.Store({
           return {
             id: timetoken,
             text: entry.text,
-            from: meta.senderUuid
+            sender: state.users[meta.senderUuid] || { 
+              uuid: meta.senderUuid,
+              name: '?'
+            }
           }
         }) 
       });
@@ -231,7 +234,10 @@ export default new Vuex.Store({
           channel.messages = [...channel.messages, {
             id: message.timetoken,
             text: message.message.text,
-            from: message.publisher
+            sender: state.users[message.publisher] || { 
+              uuid: message.publisher,
+              name: '?'
+            }
           }]
         },
         presence: function(e) {
