@@ -50,5 +50,6 @@ export default {
 <style scoped lang="scss">
 h5 {
   margin: 0 0 10px;
+  font-size: 13.6px;
 }
 </style>

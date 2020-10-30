@@ -122,8 +122,10 @@ export default new Vuex.Store({
       const { messages } = await state.chatApi.history({
         channel: channelId,
         includeMeta: true,
+        stringifiedTimeToken: true,
         count: 100
       });
+      console.log(messages);
       commit('setChannelMessages', {
         channelId,
         messages: messages.filter(({ meta }) => meta).map(({ timetoken, entry, meta }) => {
@@ -156,7 +158,7 @@ export default new Vuex.Store({
             return;
           }
 
-          const channels = response.channels            
+          const channels = response.channels         
             .map(
               (channel) => {
                 return new Channel({

@@ -10,6 +10,8 @@ import store from './store';
 cssVars();
 Vue.config.productionTip = false;
 
+Vue.use(require('vue-moment'));
+
 new Vue({
   router,
   store,

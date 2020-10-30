@@ -1,13 +1,35 @@
 <template>
   <section>
-    <h5>HISTORY</h5>
+    <div class="header">
+      <div class="v-align">
+        <h5>{{activeChannel.name}}</h5>
+      </div>
+    </div>
     
-    <Message 
-      v-for="(message) in activeChannel.messages" :key="message.id"
-      :text="message.text"
-      :time="message.id"
-      :sender="message.sender"
-    />
+    <div class="messages">
+      <div 
+        class="day"
+        v-for="(day, key) in groupDays" :key="key"
+      >
+        <div class="divider">
+          <div class="wrap">
+            <span>{{key | moment('dddd, MMMM Do')}}</span>
+          </div>
+          <div class="line"></div>
+        </div>
+
+        <Message
+          v-for="message in day" :key="message.id"
+          :text="message.text"
+          :time="message.id"  
+          :sender="message.sender"
+        />
+
+        <div class="gap"></div>
+      </div>
+
+      
+    </div>
   </section>
 </template>
 
@@ -22,15 +44,105 @@ export default {
     Message
   },
   computed: {
+    groupDays() {
+      const days = {};
+      this.activeChannel.messages.forEach((message) => {
+        const key = this.$moment(message.id/10000).format('YYYY-MM-DD');
+        console.log(key);
+        if(!days[key]) {
+          days[key] = [];
+        }
+
+        days[key].push(message);
+      });
+
+      return days;
+    },
     ...mapState([
       'activeChannel'
     ])
+  },
+  methods: {
   }
 }
 </script>
 
 <style scoped lang="scss">
 section {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.header {
+  display: table;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 32px;
+  border-bottom: 1px solid #eaebef;
+
+  .v-align {
+    display: table-cell;
+    vertical-align: middle;
+  }
+
+  h5 {
+    font-size: 13.6px;
+    margin: 0;
+  }
+}
+
+.messages {
+  position: absolute;
+  top: 60px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20px;
   overflow: auto;
+}
+
+.divider {
+  position: relative;
+  text-align: center;
+  margin: -20px 0;
+
+  .wrap {
+    position: relative;
+    display: inline-block;
+    border-radius: 26.5px;
+    background: #fff;
+    padding: 10px;
+    z-index: 1;
+  }
+
+  span {
+    font-size: 13.6px;
+    display: inline-block;
+    height: 33px;
+    box-sizing: border-box;
+    color: rgba(49,47,56,0.4);
+    background: #fff;
+    border: 1px solid #eaebef;
+    padding: 6px 14px;
+    border-radius: 16.5px;
+  }
+
+  .line {
+    position: absolute; 
+    width: 100%;
+    top: 50%;
+    height: 1px;
+    background: #eaebef;
+  }
+}
+
+.gap {
+  height: 20px;
 }
 </style>
