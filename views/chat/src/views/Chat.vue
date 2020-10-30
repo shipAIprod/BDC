@@ -71,6 +71,7 @@ export default {
   padding: 20px 15px;
   box-sizing: border-box;
   background: #eaebef;
+  overflow: auto;
 }
 
 .messenger {

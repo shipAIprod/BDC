@@ -39,30 +39,12 @@ export default {
 </script>
 
 <style scoped lang="scss">
+section {
+  margin: 0 0 20px;
+}
+
 h5 {
   margin: 20px 0 10px 0;
-}
-
-ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-li {
-  padding: 10px;
-  cursor: pointer;
-
-  &.selected {
-    background: #fff;
-    cursor: default;
-  }
-
-  &.inactive {
-    cursor: default;
-    opacity: 0.5;
-    // display: none;
-  }
 }
 
 .you {

@@ -51,20 +51,4 @@ export default {
 h5 {
   margin: 0 0 10px;
 }
-
-ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-li {
-  padding: 10px;
-  cursor: pointer;
-
-  &.selected {
-    background: #fff;
-    cursor: default;
-  }
-}
 </style>
