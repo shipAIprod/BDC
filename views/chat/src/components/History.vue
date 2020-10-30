@@ -74,7 +74,14 @@ export default {
     },
     diffDays(date) {
       return this.$moment(new Date(),'HH').diff(date, 'days');
+    },
+    scroll() {
+      const el = document.getElementById('messages');
+      el.scrollTop = el.scrollHeight;
     }
+  },
+  updated() {
+    this.scroll();
   }
 }
 </script>
