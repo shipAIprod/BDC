@@ -26,6 +26,7 @@ export default {
       'activeUsers'
     ]),
     ...mapState([
+      'channels',
       'activeUser'
     ])
   },

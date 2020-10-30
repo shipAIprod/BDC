@@ -1,6 +1,7 @@
 import Vue from 'vue';
 import Vuex from 'vuex';
 import PubNub from 'pubnub';
+import Channel from '@/classes/Channel';
 
 Vue.use(Vuex);
 
@@ -102,7 +103,7 @@ export default new Vuex.Store({
     },
     setActiveChannel({ commit, dispatch }, channel) {
       commit('setActiveChannel', channel);
-      !channel.init && dispatch('initChannel', channel.id);
+      !channel.init && dispatch('initChannelMessages', channel.id);
     },
     sendMessage({ state }, message) {
       state.chatApi.publish(
@@ -117,7 +118,7 @@ export default new Vuex.Store({
         }
       );
     },
-    async initChannel({ state, commit }, channelId) {
+    async initChannelMessages({ state, commit }, channelId) {
       const { messages } = await state.chatApi.history({
         channel: channelId,
         includeMeta: true,
@@ -133,11 +134,11 @@ export default new Vuex.Store({
           }
         }) 
       });
-      console.log(messages);
     },
     addChannel({ state, commit }, channel) {
       state.chatApi.subscribe({
-        channels: [channel.id]
+        channels: [channel.id],
+        withPresence: true
       });
       commit('addChannel', channel);
     },
@@ -155,13 +156,11 @@ export default new Vuex.Store({
           const channels = response.channels            
             .map(
               (channel) => {
-                return {
+                return new Channel({
                   id: channel,
                   name: channel, // TODO replace with channel meta 'name'
-                  messages: [],
-                  init: false,
                   type: 'group'
-                }
+                });
               }
             );
           
@@ -197,11 +196,11 @@ export default new Vuex.Store({
     },
     initUserChannel({ commit, getters, dispatch }, user) {
       commit('setUserActive', user.uuid);
-      const channel = {
-        type: 'direct',
+      const channel = new Channel({
         id: getters.directChannelId(user.uuid),
-        name: user.name
-      }
+        name: user.name,
+        type: 'direct',
+      });
       dispatch('addChannel', channel);
       commit('setUserChannelById', { uuid: user.uuid, channel });
     },
@@ -222,17 +221,9 @@ export default new Vuex.Store({
       });
       channels[Object.keys(channels)[0]].occupants.forEach(({ uuid }) => {
         dispatch('initUserChannel', state.users[uuid]);
-
-        // commit('setUserActive', uuid);
-        // const channel = {
-        //   type: 'direct',
-        //   id: getters.directChannelId(uuid),
-        //   name: uuid // TODO replace with user meta 'name'
-        // }
-        // dispatch('addChannel', channel);
       })
     },
-    initChatListeners({ commit, getters, state }) {
+    initChatListeners({ commit, dispatch, getters, state }) {
       state.chatApi.addListener({
         message: function(message) {
           console.log('message', message);
@@ -243,16 +234,18 @@ export default new Vuex.Store({
             from: message.publisher
           }]
         },
-        presence: function(presence) {
-          console.log('presence', presence);
-
-          switch(presence.action) {
+        presence: function(e) {
+          console.log('presence', e);
+          switch(e.action) {
             case 'join':
-              commit('addUser', { uuid: presence.uuid });
-              commit('setUserActive', presence.uuid);
+              commit('addUser', { 
+                uuid: e.uuid
+              });
+              dispatch('initUserChannel', state.users[e.uuid]);
               break;
+            case 'leave':
             case 'timeout':
-              commit('setUserInactive', presence.uuid);
+              commit('setUserInactive', e.uuid);
           }
         },
         signal: function (s) {
@@ -263,21 +256,6 @@ export default new Vuex.Store({
         },
         status: (status) => {
           console.log('status', status);
-
-          // switch(status.category) {
-          //   case 'PNNetworkIssuesCategory':
-          //     console.error('network problem');
-          //     break;
-          //   default:
-          //     switch(status.operation) {
-          //       case 'PNSubscribeOperation':
-          //         commit('setChannelGroupConnected', !status.error);
-          //         commit('setChannelGroupLoaded', true);
-          //         if(!status.error) {
-          //           dispatch('loadChannels');
-          //         }
-          //     }
-          // }
         }
       });
     },
