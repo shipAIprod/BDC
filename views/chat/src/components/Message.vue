@@ -7,7 +7,7 @@
     </div>
     <div class="main">
       <div class="name">
-        X{{sender.name}}<span class="time">{{formattedTime}}</span>
+        {{sender.name}}<span class="time">{{time/10000 | moment('h:mma')}}</span>
       </div>
       <p>{{text}}</p>
     </div>
@@ -21,14 +21,6 @@ export default {
   name: 'Message',
   components: {
     Avatar
-  },
-  computed: {
-    formattedTime() {
-      const date = new Date(this.time/10000);
-      const displayHours = date.getHours();
-      const amPm = (displayHours/12 > 1) ? 'pm' : 'am';
-      return `${displayHours%12}:${date.getMinutes()}${amPm}`;
-    }
   },
   props: [
     'sender',
