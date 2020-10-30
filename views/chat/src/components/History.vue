@@ -24,11 +24,9 @@
           :time="message.id"  
           :sender="message.sender"
         />
-
-        <div class="gap"></div>
       </div>
 
-      
+      <div class="gap"></div>
     </div>
   </section>
 </template>
