@@ -32,10 +32,7 @@ export const getAllPolls = async ({ userId, limit = maxPolls}) => {
         question,
         poll_options: options
       }] = poll_questions;
-      if (!(question || '').length || !(options || []).length) {
-        return false;
-      }
-      return true;
+      return (question || '').length && (options || []).length;
     })
     .map(({ id, poll_questions }) => {
       const [{

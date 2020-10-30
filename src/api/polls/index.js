@@ -10,7 +10,7 @@ export const allPollsGamificationResultsCSV = async (req, res, next) => {
       }
     } = req;
     const voterInfo = {};
-    let logs = [];
+    const logs = [];
     const polls = {};
     const headers = ['email', 'question', 'optionText', 'dateTime'];
     (await pollsLib.getAllPolls({ userId }))
@@ -22,19 +22,16 @@ export const allPollsGamificationResultsCSV = async (req, res, next) => {
     });
     for (const id in polls) {
       const rows = await gamifiedPollsLib.getVoteLogs(id);
-      logs = [...logs, ...rows];
+      logs.push(...rows);
     }
     for (const row of logs) {
       if (voterInfo[row.voterId]) continue;
-      const {
-        Item: voter
-      } = await gamifiedPollsLib.getVoterInfo(row.voterId);
-      voterInfo[row.voterId] = voter;
+      voterInfo[row.voterId] = await gamifiedPollsLib.getVoterInfo(row.voterId);
     }
-    let csvRows = [];
+    const csvRows = [];
     for (const voterId in voterInfo) {
       if(!voterInfo[voterId]) continue;
-      let voterResponses = logs.filter((log) =>
+      const voterResponses = logs.filter((log) =>
         log.voterId === voterId
       );
       voterResponses.forEach((log) => {
@@ -46,7 +43,7 @@ export const allPollsGamificationResultsCSV = async (req, res, next) => {
         log.userId = voterId;
         log.email = voterInfo[voterId].email;
       });
-      csvRows = [...csvRows, ...voterResponses];
+      csvRows.push(voterResponses);
     }
     const csv = await parseAsync(csvRows, {
       fields: headers

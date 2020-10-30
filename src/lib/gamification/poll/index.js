@@ -35,7 +35,11 @@ export const getVoterInfo = async (voterId) => {
         userId: voterId,
       },
       TableName: `serverless-authentication-users-${process.env.SLS_ENV}`
-    }).promise();
+    })
+    .promise()
+    .then(({ Item }) =>
+      Item
+    );
   } catch (e) {
     throw new BallotError({
       message: e,
@@ -48,7 +52,7 @@ export const getVoterInfo = async (voterId) => {
 export const getVoteLogs = async (pollId) => {
   try {
     let exclusiveStartKey = null;
-    let logs = [];
+    const logs = [];
     do {
       const {
         Items: rows,
@@ -57,7 +61,7 @@ export const getVoteLogs = async (pollId) => {
         pollId,
         exclusiveStartKey
       });
-      logs = [...logs, ...rows];
+      logs.push(rows);
       exclusiveStartKey = LastEvaluatedKey;
     } while (exclusiveStartKey);
     return logs;
