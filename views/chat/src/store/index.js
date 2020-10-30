@@ -183,7 +183,7 @@ export default new Vuex.Store({
           name: state.uuid
         }
       });
-      dispatch('initActiveUser');
+      await dispatch('initActiveUser');
     },
     async initActiveUser({ state, commit, dispatch }) {
       try {
@@ -195,7 +195,7 @@ export default new Vuex.Store({
         });
       } catch({ status }) {
         if(status.statusCode === 404) {
-          dispatch('loginActiveUser');
+          await dispatch('loginActiveUser');
         }
       }
     },

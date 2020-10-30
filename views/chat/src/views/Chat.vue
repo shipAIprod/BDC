@@ -43,10 +43,10 @@ export default {
       'initUsers'
     ])
   },
-  mounted() {
+  async mounted() {
     if(this.uuid && this.group) {
       this.initChatApi(this.uuid);
-      this.initActiveUser();
+      await this.initActiveUser();
       this.initChatListeners();
       this.initChannels(this.group);
       this.initUsers();
