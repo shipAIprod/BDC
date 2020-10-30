@@ -6,7 +6,7 @@
       </div>
     </div>
     
-    <div class="messages">
+    <div class="messages" id="messages" v-chat-scroll>
       <div 
         class="day"
         v-for="(day, key) in groupDays" :key="key"
