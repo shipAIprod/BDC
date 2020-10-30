@@ -5,22 +5,7 @@
     <ul>
       <li>uuid: {{userUuid}}</li>
       <li>group: {{channelGroup}}</li>
-      <li>channels:<br /><code>{{channels}}</code></li>
     </ul>
-
-    Add Channel
-    <form
-      @submit="updateChannel"
-    >
-      <input v-model="channelId" />
-      <br />
-      <input type="radio" id="adminChannelAdd" :value="true" v-model="add">
-      <label for="adminChannelAdd">Add</label>
-      <input type="radio" id="adminChannelRemove" :value="false" v-model="add">
-      <label for="adminChannelRemove">Remove</label>
-      <br />
-      <button type="submit">Submit</button>
-    </form>
   </section>
 </template>
 
@@ -29,31 +14,11 @@ import { mapActions, mapState } from 'vuex';
 
 export default {
   name: 'Admin',
-  data() {
-    return {
-      channelId: '',
-      add: true
-    }
-  },
   computed: {
     ...mapState([
       'userUuid',
-      'channelGroup',
-      'channels'
+      'channelGroup'
     ])
-  },
-  methods: {
-    ...mapActions([
-      'addChannel',
-      'removeChannel'
-    ]),
-    updateChannel(e) {
-      e.stopPropagation();
-      e.preventDefault();
-
-      this.add && this.addChannel(this.channelId);
-      !this.add && this.removeChannel(this.channelId);
-    }
   }
 }
 </script>
