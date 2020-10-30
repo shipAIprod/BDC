@@ -4,6 +4,7 @@ export default class Channel {
     this.name = name;
     this.type = type;
     this.init = false;
+    this.notificationCount = 0;
     this.messages = [];
   }
 }

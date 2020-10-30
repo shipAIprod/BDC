@@ -90,6 +90,7 @@ export default new Vuex.Store({
     },
     setActiveChannel(state, channel) {
       state.activeChannel = channel;
+      state.activeChannel.notificationCount = 0;
     },
     setChannelMessages(state, { channelId, messages }) {
       const channel = state.channels.find(({ id }) => id === channelId);
@@ -241,6 +242,9 @@ export default new Vuex.Store({
               name: '?'
             }
           }]
+          if(channel.id !== state.activeChannel.id) {
+            channel.notificationCount++;
+          }
         },
         presence: function(e) {
           console.log('presence', e);

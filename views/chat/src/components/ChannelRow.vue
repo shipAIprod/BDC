@@ -10,6 +10,11 @@
     <div class="label">
       {{name}}<span class="you" v-if="you">you</span>
     </div>
+    <div v-if="notificationCount" class="notification">
+      <div class="bulb">
+        {{notificationCount}}
+      </div>
+    </div>
   </div>
 </template>
 
@@ -26,6 +31,7 @@ export default {
   props: [
     'name',
     'channelId',
+    'notificationCount',
     'you'
   ],
   computed: {
@@ -81,6 +87,25 @@ export default {
   .you {
     opacity: 0.6;
     padding: 0 0 0 10px;
+  }
+}
+
+.notification {
+  display: table-cell;
+  vertical-align: middle;
+  width: 1px;
+
+  .bulb {
+    min-width: 20px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    color: #fff;
+    background: #ff7676;
+    font-size: 11.2px;
+    text-align: center;
+    line-height: 21px;
+    font-weight: bold;
   }
 }
 </style>
