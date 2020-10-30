@@ -25,7 +25,7 @@ export const allPollsGamificationResultsCSV = async (req, res, next) => {
       logs.push(...rows);
     }
     for (const row of logs) {
-      if (voterInfo[row.voterId]) continue;
+      if (!row.voterId || voterInfo[row.voterId]) continue;
       voterInfo[row.voterId] = await gamifiedPollsLib.getVoterInfo(row.voterId);
     }
     const csvRows = [];

@@ -32,7 +32,7 @@ export const getVoterInfo = async (voterId) => {
   try {
     return await ddb.get({
       Key: {
-        userId: voterId,
+        userId: voterId
       },
       TableName: `serverless-authentication-users-${process.env.SLS_ENV}`
     })
