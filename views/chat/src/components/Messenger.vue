@@ -34,14 +34,15 @@ section {
   top: 0;
   left: 0;
   right: 0;
-  bottom: 55px;
+  bottom: 0;
 }
 
 .communicator {
   position: absolute;
   bottom: 0;
   left: 0;
-  right: 0;
+  right: 16px;
   height: 55px;
+  z-index: 1;
 }
 </style>

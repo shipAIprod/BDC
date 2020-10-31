@@ -122,8 +122,8 @@ section {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 20px;
-  overflow: auto;
+  padding: 20px 20px 0;
+  overflow-y: scroll;
 }
 
 .divider {
@@ -163,6 +163,6 @@ section {
 }
 
 .gap {
-  height: 20px;
+  height: 60px;
 }
 </style>

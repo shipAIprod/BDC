@@ -44,8 +44,9 @@ export default {
 
 <style scoped lang="scss">
 section {
-  padding: 0 30px;
+  padding: 0 20px 0 20px;
   box-sizing: border-box;
+  background: #fff;
 }
 
 input {
@@ -66,6 +67,12 @@ input {
   box-sizing: border-box;
   transition: box-shadow .25s ease-out, 
     border-color .2s;
+
+  &::placeholder,
+  &::-webkit-input-placeholder, 
+  :-ms-input-placeholder {
+    color: rgb(47,49,56);
+  }
 
   &:focus {
     outline: none;
