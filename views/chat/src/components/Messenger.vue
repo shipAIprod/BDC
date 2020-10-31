@@ -34,7 +34,7 @@ section {
   top: 0;
   left: 0;
   right: 0;
-  bottom: 100px;
+  bottom: 55px;
 }
 
 .communicator {
@@ -42,7 +42,6 @@ section {
   bottom: 0;
   left: 0;
   right: 0;
-  height: 100px;
-  background: #ccc;
+  height: 55px;
 }
 </style>

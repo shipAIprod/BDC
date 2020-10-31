@@ -1,6 +1,6 @@
 <template>
   <section>
-    <h5>Groups</h5>
+    <h5>Channels</h5>
 
     <Notification 
       v-if="channelGroup && channelGroupLoaded && !channelGroupConnected"

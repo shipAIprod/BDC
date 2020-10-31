@@ -43,5 +43,37 @@ export default {
 </script>
 
 <style scoped lang="scss">
+section {
+  padding: 0 30px;
+  box-sizing: border-box;
+}
 
+input {
+  display: block;
+  background: #fff;
+  border: 1px solid #c8cbd2;
+  font-size: 16px;
+  font-family: "Poppins";
+  -webkit-box-shadow: 0px 6px 12px 0px rgba(95, 103, 109, 0.09);
+  box-shadow: var(--input-box-shadow);
+  border-radius: 4px;
+  display: block;
+  width: 100%;
+  padding: 12px 15px;
+  font-size: 16px;
+  height: 40px;
+  line-height: 1;
+  box-sizing: border-box;
+  transition: box-shadow .25s ease-out, 
+    border-color .2s;
+
+  &:focus {
+    outline: none;
+    border: 1px solid #929aad;
+  }
+}
+
+button {
+  display: none;
+}
 </style>
