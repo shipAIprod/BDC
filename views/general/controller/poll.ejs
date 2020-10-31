@@ -186,11 +186,20 @@ var Poll = (function() {
     }
   }
 
+  function normalizeData() {
+    const options = ((pollInfo || {}).poll_questions || [{}])[0].poll_options || [];
+    if (!options.length) return;
+    options.forEach(function(option) {
+      option.image = option.image || option.optionImage;
+    });
+  }
+
   function parseFullPollInfo(data) {
     if(isNewTemplate(data)) {
       return window.location.reload(true);
     }
     pollInfo = data;
+    normalizeData();
     requestId = (data && data.id) || 0;
   }
 
