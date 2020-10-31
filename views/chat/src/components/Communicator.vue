@@ -34,7 +34,12 @@ export default {
       if(users.length === 0) {
         return '';
       }
-      return `${users.map(({ name }) => name).slice(0,2).join(', ')}${users.length > 2 ? ` and ${users.length-2} others` : '' } ${users.length > 1 ? 'are' : 'is'} typing...`;
+
+      let text = users.map(({ name }) => name).slice(0,2).join(users.length > 2 ? ', ' : ' and ');
+      text += users.length > 2 ? ` and ${users.length-2} other${users.length-2 > 1 ? 's' : ''}` : '';
+      text += ` ${users.length > 1 ? 'are' : 'is'}`;
+      text += ' typing...';
+      return text;
     },
     ...mapState([
       'channels',
