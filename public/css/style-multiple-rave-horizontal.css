@@ -2319,6 +2319,25 @@ button:focus {
     
 }
 
+.start .question {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.show-results .main-content .question {
+    transform: translateY(-5vw) scale(.8);
+    transition-delay: 500ms;
+    opacity: 0;
+    visibility: hidden;
+}
+
+.chart-results .question p {
+    font-size: 2rem;
+    text-align: center;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
 .templates {
     display: none;
 }
