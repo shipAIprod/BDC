@@ -7,10 +7,17 @@
     </div>
     
     <div class="messages" id="messages" v-chat-scroll>
+      <p class="empty" v-if="!groupDays && activeChannel.type === 'direct'">
+        This is the very beginning of your direct message history...
+      </p>
+      <p class="empty" v-if="!groupDays && activeChannel.type === 'group'">
+        Be the first to send a message to the group...
+      </p>
+
       <div 
         class="day"
         v-for="(day, key) in groupDays" :key="key"
-      >
+      > 
         <div class="divider">
           <div class="wrap">
             <span>{{formattedDate(key)}}</span>
@@ -102,7 +109,7 @@ section {
   height: 60px;
   width: 100%;
   box-sizing: border-box;
-  padding: 0 32px;
+  padding: 0 36px;
   border-bottom: 1px solid #eaebef;
 
   .v-align {
@@ -118,11 +125,12 @@ section {
 
 .messages {
   position: absolute;
-  top: 60px;
   left: 0;
   right: 0;
   bottom: 0;
   padding: 20px 20px 0;
+  max-height: calc(100% - 60px);
+  box-sizing: border-box;
   overflow-y: scroll;
 }
 
@@ -164,5 +172,10 @@ section {
 
 .gap {
   height: 60px;
+}
+
+p.empty {
+  font-size: 16px;
+  padding: 0 16px;
 }
 </style>

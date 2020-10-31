@@ -7,7 +7,7 @@
     </div>
     <div class="main">
       <div class="name">
-        {{sender.name}}<span class="time">{{time/10000 | moment('h:mma')}}</span>
+        {{sender.name}}<span class="time">{{time/10000 | moment('h:mm A')}}</span>
       </div>
       <p>{{text}}</p>
     </div>
@@ -50,13 +50,14 @@ export default {
 }
 
 .main {
-  padding: 8px 0 0 12px;
+  padding: 10px 0 0 12px;
   display: table-cell;
   vertical-align: top;
 }
 
 .name {
   font-size: 12.8px;
+  line-height: 1;
   color: rgba(47, 49, 56, 1);
   margin: 0;
   font-weight: bold;
@@ -70,5 +71,6 @@ export default {
 
 p {
   margin: 8px 0 0 0;
+  font-size: 16px;
 }
 </style>
