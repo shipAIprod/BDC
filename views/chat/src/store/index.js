@@ -17,6 +17,8 @@ export default new Vuex.Store({
     activeChannel: null,
     channels: [],
     users: {},
+    typingInterval: undefined,
+    typingAfkIntervals: {}
   },
   getters: {
     groupChannels(state) {
@@ -96,9 +98,43 @@ export default new Vuex.Store({
       const channel = state.channels.find(({ id }) => id === channelId);
       channel.messages = messages;
       channel.init = true;
+    },
+    startTyping(state, func) {
+      func();
+      state.typingInterval = setInterval(func, 5000);
+    },
+    stopTyping(state) {
+      clearInterval(state.typingInterval);
+      state.typingInterval = undefined;
+    },
+    addTypingUserToChannel(state, { channelId, user }) {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      !channel.typingUsers.some(({ uuid }) => uuid === user.uuid) && channel.typingUsers.push(user);
+    },
+    removeTypingUserFromChannel(state, { channelId, user }) {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      const userIndex = channel.typingUsers.findIndex(({ uuid }) => uuid === user.uuid);
+      userIndex !== -1 && channel.typingUsers.splice(userIndex, 1);
     }
   },
   actions: {
+    startTyping({ state, commit }) {
+      !state.typingInterval && commit('startTyping', () => {
+        state.chatApi.signal({
+          message: 'typing_on',
+          channel: state.activeChannel.id
+        });
+      });
+    },
+    stopTyping({ state, commit }) {
+      if(state.typingInterval) {
+        state.chatApi.signal({
+          message: 'typing_off',
+          channel: state.activeChannel.id
+        });
+        commit('stopTyping');
+      }
+    },
     setActiveChannelById({ dispatch, getters }, channelId) {
       dispatch('setActiveChannel', getters.channelById(channelId));
     },
@@ -126,7 +162,6 @@ export default new Vuex.Store({
         stringifiedTimeToken: true,
         count: 100
       });
-      console.log(messages);
       commit('setChannelMessages', {
         channelId,
         messages: messages.filter(({ meta }) => meta).map(({ timetoken, entry, meta }) => {
@@ -260,8 +295,31 @@ export default new Vuex.Store({
               commit('setUserInactive', e.uuid);
           }
         },
-        signal: function (s) {
-          console.log('signal', s);
+        signal: function (e) {
+          console.log('signal', e);
+          const afkId = `${e.channel}_${e.publisher}`;
+          
+          switch(e.message) {
+            case 'typing_on':
+              commit('addTypingUserToChannel', { 
+                channelId: e.channel,
+                user: state.users[e.publisher]
+              })
+              clearTimeout(state.typingAfkIntervals[afkId]);
+              state.typingAfkIntervals[afkId] = setTimeout(() => {
+                commit('removeTypingUserFromChannel', {
+                  channelId: e.channel,
+                  user: state.users[e.publisher]
+                })
+              }, 10000);
+              break;
+            case 'typing_off':
+              commit('removeTypingUserFromChannel', {
+                channelId: e.channel,
+                user: state.users[e.publisher]
+              })
+              break;
+          }
         },
         objects: (o) => {
           console.log('objects', o);

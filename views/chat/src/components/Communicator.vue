@@ -4,9 +4,14 @@
       id="communicatorForm"
       @submit="submit"
     >
-      <input v-model="message" :placeholder="`Message ${activeChannel.name.toLowerCase()}...`" />
+      <input 
+        v-model="message"
+        :placeholder="`Message ${activeChannel.name.toLowerCase()}...`"
+        @keyup="keyUp"
+      />
       <button type="submit">Submit</button>
     </form>
+    <div class="typing">{{whoIsTyping}}</div>
   </section>
 </template>
 
@@ -21,16 +26,36 @@ export default {
     }
   },
   computed: {
+    whoIsTyping() {
+      const users = this.activeChannel.typingUsers.filter((user) => {
+        console.log(user.uuid, this.activeUser.uuid, user.uuid !== this.activeUser.uuid);
+        return user.uuid !== this.activeUser.uuid;
+      }); 
+      if(users.length === 0) {
+        return '';
+      }
+      return `${users.map(({ name }) => name).slice(0,2).join(', ')}${users.length > 2 ? ` and ${users.length-2} others` : '' } ${users.length > 1 ? 'are' : 'is'} typing...`;
+    },
     ...mapState([
       'channels',
+      'activeUser',
       'activeChannel',
       'channelGroup'
     ])
   },
   methods: {
     ...mapActions([
-      'sendMessage'
+      'sendMessage',
+      'stopTyping',
+      'startTyping'
     ]),
+    keyUp() {
+      if(this.message.length === 0) {
+        return this.stopTyping();
+      }
+
+      this.startTyping();
+    },
     submit(e) {
       e.stopPropagation();
       e.preventDefault();
@@ -82,5 +107,12 @@ input {
 
 button {
   display: none;
+}
+
+.typing {
+  font-size: 9px;
+  font-style: italic;
+  line-height: 1;
+  margin: 5px 16px;
 }
 </style>

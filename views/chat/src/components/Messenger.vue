@@ -42,7 +42,7 @@ section {
   bottom: 0;
   left: 0;
   right: 16px;
-  height: 55px;
+  height: 60px;
   z-index: 1;
 }
 </style>
