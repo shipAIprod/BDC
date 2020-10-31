@@ -45,8 +45,9 @@ section {
 }
 
 h5 {
-  margin: 20px 0 10px 0;
+  margin: 20px 0 6px 0;
   font-size: 13.6px;
+  color: rgba(47,49,56,0.6);
 }
 
 .you {

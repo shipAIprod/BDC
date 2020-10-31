@@ -142,6 +142,7 @@ section {
 
   span {
     font-size: 13.6px;
+    line-height: 1.3;
     display: inline-block;
     height: 33px;
     box-sizing: border-box;
