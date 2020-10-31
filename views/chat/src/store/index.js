@@ -1,6 +1,8 @@
 import Vue from 'vue';
 import Vuex from 'vuex';
 import PubNub from 'pubnub';
+
+import User from '@/classes/User';
 import Channel from '@/classes/Channel';
 
 Vue.use(Vuex);
@@ -16,7 +18,7 @@ export default new Vuex.Store({
     activeUser: null,
     activeChannel: null,
     channels: [],
-    users: {},
+    users: [],
     typingInterval: undefined,
     typingAfkIntervals: {}
   },
@@ -25,16 +27,13 @@ export default new Vuex.Store({
       return state.channels.filter((channel) => channel.type === 'group');
     },
     activeUsers(state) {
-      const activeUsers = {};
-      for(let key in state.users) {
-        if(state.users[key].active) {
-          activeUsers[key] = state.users[key];
-        }
-      }
-      return activeUsers;
+      return state.users.filter(({ active }) => active);
     },
     directChannelId: (state) => (channelId) => {
       return [state.activeUser.uuid, channelId].sort().join('_');
+    },
+    userById: (state) => (userUuid) => {
+      return state.users.find(({ uuid }) => uuid === userUuid);
     },
     channelById: (state) => (channelId) => {
       return state.channels.find(({ id }) => id === channelId);
@@ -51,22 +50,22 @@ export default new Vuex.Store({
       state.users = users;
     },
     addUser(state, { uuid }) {
-      state.users[uuid] = {
-        ...state.users[uuid],
-        uuid
-      }
-      state.users = {
-        ...state.users,
-      }
+      const user = state.users.find((user) => user.uuid === uuid);
+      !user && state.users.push(new User({
+        uuid,
+        name: uuid,
+      }));
     },
     setUserActive(state, uuid) {
-      if(state.users[uuid]) {
-        state.users[uuid].active = true;
+      const user = state.users.find((user) => user.uuid === uuid);
+      if(user) {
+        user.active = true;
       }
     },
     setUserInactive(state, uuid) {
-      if(state.users[uuid]) {
-        state.users[uuid].active = false;
+      const user = state.users.find((user) => user.uuid === uuid);
+      if(user) {
+        user.active = false;
       }
     },
     setChannelGroup(state, channelGroup) {
@@ -88,7 +87,8 @@ export default new Vuex.Store({
       state.channels.push(channel);
     },
     setUserChannelById(state, { uuid, channel} ) {
-      state.users[uuid].channel = channel;
+      const user = state.users.find((user) => user.uuid === uuid);
+      user.channel = channel;
     },
     setActiveChannel(state, channel) {
       state.activeChannel = channel;
@@ -155,7 +155,7 @@ export default new Vuex.Store({
         }
       );
     },
-    async initChannelMessages({ state, commit }, channelId) {
+    async initChannelMessages({ state, commit, getters }, channelId) {
       const { messages } = await state.chatApi.history({
         channel: channelId,
         includeMeta: true,
@@ -168,7 +168,7 @@ export default new Vuex.Store({
           return {
             id: timetoken,
             text: entry.text,
-            sender: state.users[meta.senderUuid] || { 
+            sender: getters.userById(meta.senderUuid) || { 
               uuid: meta.senderUuid,
               name: '?'
             }
@@ -245,23 +245,20 @@ export default new Vuex.Store({
       dispatch('addChannel', channel);
       commit('setUserChannelById', { uuid: user.uuid, channel });
     },
-    async initUsers({ state, commit, dispatch }) {
+    async initUsers({ state, commit, getters, dispatch }) {
       const { data } = await state.chatApi.objects.getAllUUIDMetadata();
-      const users = {};
-      data.forEach(({ id: uuid }) => {
-        users[uuid] = {
+      commit('setUsers', data.map(({ id: uuid }) => {
+        return new User({
           uuid,
           name: uuid,
-          active: false
-        }
-      });
-      commit('setUsers', users);
+        });
+      }));
       const { channels } = await state.chatApi.hereNow({
         channelGroups: [state.channelGroup],
         includeUUIDs: true
       });
       channels[Object.keys(channels)[0]].occupants.forEach(({ uuid }) => {
-        dispatch('initUserChannel', state.users[uuid]);
+        dispatch('initUserChannel', getters.userById(uuid));
       })
     },
     initChatListeners({ commit, dispatch, getters, state }) {
@@ -272,7 +269,7 @@ export default new Vuex.Store({
           channel.messages = [...channel.messages, {
             id: message.timetoken,
             text: message.message.text,
-            sender: state.users[message.publisher] || { 
+            sender: getters.userById(message.publisher) || { 
               uuid: message.publisher,
               name: '?'
             }
@@ -288,7 +285,7 @@ export default new Vuex.Store({
               commit('addUser', { 
                 uuid: e.uuid
               });
-              dispatch('initUserChannel', state.users[e.uuid]);
+              dispatch('initUserChannel', getters.userById(e.uuid));
               break;
             case 'leave':
             case 'timeout':
@@ -303,20 +300,20 @@ export default new Vuex.Store({
             case 'typing_on':
               commit('addTypingUserToChannel', { 
                 channelId: e.channel,
-                user: state.users[e.publisher]
+                user: getters.userById(e.publisher)
               })
               clearTimeout(state.typingAfkIntervals[afkId]);
               state.typingAfkIntervals[afkId] = setTimeout(() => {
                 commit('removeTypingUserFromChannel', {
                   channelId: e.channel,
-                  user: state.users[e.publisher]
+                  user: getters.userById(e.publisher)
                 })
               }, 10000);
               break;
             case 'typing_off':
               commit('removeTypingUserFromChannel', {
                 channelId: e.channel,
-                user: state.users[e.publisher]
+                user: getters.userById(e.publisher)
               })
               break;
           }

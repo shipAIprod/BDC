@@ -7,13 +7,6 @@
     </div>
     
     <div class="messages" id="messages" v-chat-scroll>
-      <p class="empty" v-if="!groupDays && activeChannel.type === 'direct'">
-        This is the very beginning of your direct message history...
-      </p>
-      <p class="empty" v-if="!groupDays && activeChannel.type === 'group'">
-        Be the first to send a message to the group...
-      </p>
-
       <div 
         class="day"
         v-for="(day, key) in groupDays" :key="key"
@@ -32,7 +25,12 @@
           :sender="message.sender"
         />
       </div>
-
+      <p class="empty" v-if="activeChannel.type === 'direct'">
+        This is the very beginning of your direct message history with {{activeChannel.name}}...
+      </p>
+      <p class="empty" v-if="activeChannel.type === 'group'">
+        Be the first to send a message to the group...
+      </p>
       <div class="gap"></div>
     </div>
   </section>
@@ -175,5 +173,10 @@ section {
 p.empty {
   font-size: 16px;
   padding: 0 16px;
+  display: none;
+
+  &:first-child {
+    display: block;
+  }
 }
 </style>
