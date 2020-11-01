@@ -31,8 +31,25 @@ export default {
   computed: {
     ...mapState([
       'activeChannel',
-      'activeUser'
+      'activeUser',
+      'channelGroup',
+      'ballotWSConnected'
     ])
+  },
+  watch: {
+    ballotWSConnected(isConnected) {
+      if(isConnected) {
+        this.$socket.sendObj({
+          action: 'join',
+          groupName: `/user:${this.group}`
+        });
+      } else {
+        this.$socket.sendObj({
+          action: 'leave',
+          groupName: `/user:${this.group}`
+        });
+      }
+    }
   },
   methods: {
     ...mapActions([

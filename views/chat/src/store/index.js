@@ -21,7 +21,8 @@ export default new Vuex.Store({
     channels: [],
     users: [],
     typingInterval: undefined,
-    typingAfkIntervals: {}
+    typingAfkIntervals: {},
+    ballotWSConnected: false
   },
   getters: {
     groupChannels(state) {
@@ -57,6 +58,24 @@ export default new Vuex.Store({
     }
   },
   mutations: {
+    SOCKET_ONOPEN (state) {
+      console.log('wss open');
+      state.ballotWSConnected = true;
+    },
+    SOCKET_ONCLOSE (state)  {
+      console.log('wss close');
+      state.ballotWSConnected = false;
+    },
+    SOCKET_ONERROR (state, event)  {
+      console.error('WSS error', event);
+    },
+    SOCKET_RECONNECT(state, event) {
+      console.log('WSS reconnect', event);
+    },
+    SOCKET_ONMESSAGE(state, message) {
+      console.log('message', message);
+      // state.socket.message = message;
+    },
     setUuid(state, userUuid) {
       state.userUuid = userUuid;
     },

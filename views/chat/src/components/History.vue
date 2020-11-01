@@ -49,7 +49,7 @@ export default {
             ? 'This is your private channel. Only you can see these notes.'
             : `This is the very beginning of your direct message history with ${this.activeChannel.name}...`;
         case 'group':
-          return 'Be the first to send a message to the group...';
+          return `Be the first to send a message to the ${this.activeChannel.name} group...`;
       }
       return '';
     },
