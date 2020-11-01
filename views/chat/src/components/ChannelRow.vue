@@ -2,7 +2,7 @@
   <div 
     class="channel-row"
     @click="setActiveChannelById(channelId)"
-    :class="{ 'selected': channelId === activeChannel.id }"
+    :class="{ 'selected': channelId === (activeChannel || {}).id }"
   >
     <div class="img">
       <Avatar :name="name" />
