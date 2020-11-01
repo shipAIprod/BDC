@@ -118,8 +118,8 @@ export default new Vuex.Store({
     addChannel(state, channel) {
       state.channels.push(channel);
     },
-    removeChannel(state, channel) {
-      const index = state.channels.findIndex(({ id }) => id === channel.id);
+    removeChannel(state, channelId) {
+      const index = state.channels.findIndex(({ id }) => id === channelId);
       index !== -1 && state.channels.splice(index, 1);
     },
     setUserChannelById(state, { uuid, channel} ) {
@@ -240,12 +240,12 @@ export default new Vuex.Store({
       });
       commit('addChannel', channel);
     },
-    removeChannel({ state, commit }, channel) {
+    removeChannel({ state, commit }, channelId) {
       state.chatApi.unsubscribe({ 
-        channels: [channel.id],
+        channels: [channelId],
         withPresence: true
       });
-      commit('removeChannel', channel);
+      commit('removeChannel', channelId);
     },
     async initChannels({ commit, dispatch }, channelGroup) {
       try {
