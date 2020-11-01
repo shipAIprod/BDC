@@ -240,13 +240,13 @@ export default new Vuex.Store({
       });
       commit('addChannel', channel);
     },
-    removeChannel({ state, commit, dispatch }, channelId) {
+    removeChannel({ state, commit, dispatch, getters }, channelId) {
       state.chatApi.unsubscribe({ 
         channels: [channelId],
         withPresence: true
       });
       commit('removeChannel', channelId);
-      channelId === state.activeChannel.id && dispatch('setActiveChannel', state.channels[0]);
+      channelId === state.activeChannel.id && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async initChannels({ commit, dispatch }, channelGroup) {
       try {
