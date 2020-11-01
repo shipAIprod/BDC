@@ -128,6 +128,34 @@ $('.service-name button').on('click', function(e) {
   removeMessagingService(serviceSid, phoneSid, userId);
 });
 
+$('#add-channel-button').on('click', function(e) {
+  e.preventDefault();
+  const id = $('#channel-id').val();
+  const name = $('#channel-name').val();
+  const description = $('#channel-description').val();
+  if (!id) {
+    return showErrorMessage('Channel Id is required field');
+  }
+  const data = {
+    userId: userId,
+    channelId: id,
+    name: name,
+    description: description
+  };
+  addChannel(data, function() {
+    data.id = id;
+    addChannelRow(data);
+  });
+});
+
+$('.channel-list').on('click', '.delete-channel', function (e) {
+  const channelId = $(this).data('channelId');
+  const $row = $(this).closest('tr');
+  removeChannel({ userId: userId, channelId: channelId }, function () {
+    $row.remove();
+  });
+});
+
 const tokenCheck = function() {
   if (!token) {
     window.location.href = redirectPath;
@@ -499,6 +527,7 @@ const fillUserData = function(userData) {
   }
   $('#change-plan').val(userData.user.plan.id);
   showMessagingService(userId);
+  fillChannelList(userData.user.accountName || null);
 };
 
 const getVotersData = function() {
@@ -522,3 +551,84 @@ const getVotersData = function() {
     }
   });
 };
+
+const addChannelRow = function ({ id, name, description }) {
+  const row = $('.template .channel-item').clone();
+  row.find('.channel-id').text(id);
+  row.find('.channel-name').text(name);
+  row.find('.channel-description').text(description);
+  row.find('button').data('channelId', id);
+  $('.channel-list table').append(row);
+}
+
+const fillChannelList = function(accountName) {
+  if (!accountName) return;
+  getChannelList(accountName, function(data) {
+    $('.channel-list table').html('');
+    for (var i = 0; i < data.length; i++) {
+      addChannelRow(data[i]);
+    }
+  });
+}
+
+const getChannelList = function(accountName, cb) {
+  $.ajax({
+    url: baseGWPath + '/api/user/' + accountName +  '/chat/channels',
+    type: 'GET',
+    success: function(data) {
+      cb(data);
+      UiNotification.new('Successfully loaded channel list', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+};
+
+const removeChannel = function({ userId, channelId }, cb) {
+  $.ajax({
+    url: basePath + 'api/v1/user/' + userId +  '/chat/channel/' + channelId,
+    type: 'DELETE',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      cb();
+      UiNotification.new('Successfully remove the channel', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+}
+
+const addChannel = function({ userId, channelId, name, description }, cb) {
+  $.ajax({
+    url: basePath + 'api/v1/user/' + userId +  '/chat/channel',
+    type: 'POST',
+    data: {
+      channelId: channelId,
+      name: name,
+      description: description
+    },
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      cb();
+      UiNotification.new('Successfully added a channel to channel group', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+}
