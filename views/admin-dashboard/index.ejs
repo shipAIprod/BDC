@@ -195,6 +195,36 @@
         <button type="submit" class="submit btn btn-success update">Update User Data</button>
       </div>
       <hr>
+
+      <div class="container user-info">
+        <br>
+        <div class="channel-list">
+          <table class="table table-striped table-bordered">
+          </table>
+        </div>
+        <div>
+          <h5>Add new channel</h5>
+          <div class="form-group">
+            <label for="channel-id">Channel Id</label>
+            <input class="form-control" name="" id="channel-id" typeof="text" />
+          </div>
+          <div class="form-group">
+            <label for="channel-name">Channel Name</label>
+            <input class="form-control" name="" id="channel-name" typeof="text" />
+          </div>
+          <div class="form-group">
+            <label for="channel-description">Channel Description</label>
+            <textarea class="form-control" id="channel-description"></textarea>
+          </div>
+          <div class="form-group">
+            <button class="btn btn-cm btn-success" id="add-channel-button">Add Channel</button>
+          </div>
+        </div>
+      </div>
+
+
+      <hr>
+
       <div class="container send-notifications">
         <h2>Notify Users</h2>
         <div class="form-group">
@@ -227,6 +257,17 @@
             </td>
           </tr>
         </table>
+
+        <table>
+          <tr class="channel-item">
+            <td class="col-md-3 channel-id"></td>
+            <td class="col-md-3 channel-name"></td>
+            <td class="col-md-3 channel-description"></td>
+            <td class="col-md-3">
+              <button class="btn btn-danger btn-sm delete-channel">Delete</button>
+            </td>
+          </tr>
+        </table>
       </div>
 
       <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.4/jquery.min.js"></script>
@@ -237,6 +278,7 @@
       <script src="static/js/admin-dash.js"></script>
       <script>
         const basePath = '<%- basePath %>';
+        const baseGWPath = '<%- baseGWPath %>';
         const redirectPath = '<% redirectPath %>';
       </script>
     </body>
