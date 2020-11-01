@@ -162,9 +162,13 @@ export default new Vuex.Store({
         case 'chatChannel':
           switch(data.payload.action) {
             case 'removed':
-              dispatch('removeChannel', { id: data.payload.channelId });
-            // case 'added':
-            //   dispatch('addChannel', { id: data.payload.channelId });
+              dispatch('removeChannel', data.payload.channelId);
+            case 'added':
+              dispatch('addChannel', new Channel({ 
+                id: data.payload.channelId,
+                name: data.payload.name,
+                description: data.payload.description
+              }));
           }
           break;
       }
