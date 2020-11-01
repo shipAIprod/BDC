@@ -205,22 +205,19 @@ export default new Vuex.Store({
         commit('setChannelGroup', channelGroup);
         const { data: channels } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${channelGroup}/chat/channels`);
         console.log('channels', channels);
-        channels.forEach(
-          ({ id, name, description }, i) => {
-            const channel = new Channel({
-              id,
-              name,
-              description,
-              type: 'group'
-            });
-            dispatch('addChannel', channel);
-            i === 0 && dispatch('setActiveChannel', channel);
-          }
-        );
+        channels.forEach(({ id, name, description }, i) => {
+          const channel = new Channel({
+            id,
+            name,
+            description,
+            type: 'group'
+          });
+          dispatch('addChannel', channel);
+          i === 0 && dispatch('setActiveChannel', channel);
+        });
         channels.forEach((channel) => {
           dispatch('addChannel', channel)
         });
-        dispatch('setActiveChannel', channels[0]);
       } catch(e) {
         console.error(e);
       }
