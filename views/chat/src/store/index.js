@@ -1,6 +1,7 @@
 import Vue from 'vue';
 import Vuex from 'vuex';
 import PubNub from 'pubnub';
+import axios from 'axios';
 
 import User from '@/classes/User';
 import Channel from '@/classes/Channel';
@@ -200,6 +201,9 @@ export default new Vuex.Store({
       commit('addChannel', channel);
     },
     async initChannels({ state, commit, dispatch }, channelGroup) {
+      const xChannels = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/user/${channelGroup}/chat/channels`);
+      console.log(xChannels);
+
       state.chatApi.channelGroups.listChannels(
         {
           channelGroup
