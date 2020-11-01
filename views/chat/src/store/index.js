@@ -163,6 +163,7 @@ export default new Vuex.Store({
           switch(data.payload.action) {
             case 'removed':
               dispatch('removeChannel', data.payload.channelId);
+              break;
             case 'added':
               dispatch('addChannel', new Channel({ 
                 id: data.payload.channelId,
