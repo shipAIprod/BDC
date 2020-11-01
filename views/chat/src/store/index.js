@@ -200,39 +200,59 @@ export default new Vuex.Store({
       });
       commit('addChannel', channel);
     },
-    async initChannels({ state, commit, dispatch }, channelGroup) {
-      const xChannels = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${channelGroup}/chat/channels`);
-      console.log(xChannels);
-
-      state.chatApi.channelGroups.listChannels(
-        {
-          channelGroup
-        },
-        (status, response) => {
-          if (status.error) {
-            console.log('x', status);
-            return;
+    async initChannels({ commit, dispatch }, channelGroup) {
+      try {
+        commit('setChannelGroup', channelGroup);
+        const channels = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${channelGroup}/chat/channels`);
+        channels.forEach(
+          ({ id, name, description }, i) => {
+            const channel = new Channel({
+              id,
+              name,
+              description,
+              type: 'group'
+            });
+            dispatch('addChannel', channel);
+            i === 0 && dispatch('setActiveChannel', channel);
           }
+        );
+        channels.forEach((channel) => {
+          dispatch('addChannel', channel)
+        });
+        dispatch('setActiveChannel', channels[0]);
+      } catch(e) {
+        console.error(e);
+      }
+      // console.log(xChannels);
+      // state.chatApi.channelGroups.listChannels(
+      //   {
+      //     channelGroup
+      //   },
+      //   (status, response) => {
+      //     if (status.error) {
+      //       console.log('x', status);
+      //       return;
+      //     }
 
-          const channels = response.channels         
-            .map(
-              (channel) => {
-                return new Channel({
-                  id: channel,
-                  name: channel, // TODO replace with channel meta 'name'
-                  type: 'group'
-                });
-              }
-            );
+      //     const channels = response.channels         
+      //       .map(
+      //         (channel) => {
+      //           return new Channel({
+      //             id: channel,
+      //             name: channel, // TODO replace with channel meta 'name'
+      //             type: 'group'
+      //           });
+      //         }
+      //       );
           
-          console.log('x', response.channels);
-          channels.forEach((channel) => {
-            dispatch('addChannel', channel)
-          });
-          dispatch('setActiveChannel', channels[0]);
-        }
-      );
-      commit('setChannelGroup', channelGroup);
+      //     console.log('x', response.channels);
+      //     channels.forEach((channel) => {
+      //       dispatch('addChannel', channel)
+      //     });
+      //     dispatch('setActiveChannel', channels[0]);
+      //   }
+      // );
+      
     },
     async loginActiveUser({ state, dispatch }) {
       await state.chatApi.objects.setUUIDMetadata({
