@@ -72,10 +72,6 @@ export default new Vuex.Store({
     SOCKET_RECONNECT(state, event) {
       console.log('WSS reconnect', event);
     },
-    SOCKET_ONMESSAGE(state, message) {
-      console.log('message', message);
-      // state.socket.message = message;
-    },
     setUuid(state, userUuid) {
       state.userUuid = userUuid;
     },
@@ -154,6 +150,9 @@ export default new Vuex.Store({
     }
   },
   actions: {
+    chatChannel({ state, commit }) {
+
+    },
     startTyping({ state, commit }) {
       !state.typingInterval && commit('startTyping', () => {
         state.chatApi.signal({
@@ -223,7 +222,6 @@ export default new Vuex.Store({
       try {
         commit('setChannelGroup', channelGroup);
         const { data: channels } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${channelGroup}/chat/channels`);
-        console.log('channels', channels);
         channels.forEach(({ id, name, description }, i) => {
           const channel = new Channel({
             id,
@@ -240,36 +238,6 @@ export default new Vuex.Store({
       } catch(e) {
         console.error(e);
       }
-      // console.log(xChannels);
-      // state.chatApi.channelGroups.listChannels(
-      //   {
-      //     channelGroup
-      //   },
-      //   (status, response) => {
-      //     if (status.error) {
-      //       console.log('x', status);
-      //       return;
-      //     }
-
-      //     const channels = response.channels         
-      //       .map(
-      //         (channel) => {
-      //           return new Channel({
-      //             id: channel,
-      //             name: channel, // TODO replace with channel meta 'name'
-      //             type: 'group'
-      //           });
-      //         }
-      //       );
-          
-      //     console.log('x', response.channels);
-      //     channels.forEach((channel) => {
-      //       dispatch('addChannel', channel)
-      //     });
-      //     dispatch('setActiveChannel', channels[0]);
-      //   }
-      // );
-      
     },
     async loginActiveUser({ state, dispatch }) {
       await state.chatApi.objects.setUUIDMetadata({
