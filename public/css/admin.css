@@ -40,9 +40,3 @@ h2 {
   display: inline-block;
   width: 70px;
 }
-.channel-list .empty {
-  display: none;
-}
-.channel-list .empty:last-child {
-  display: table-row;
-}
