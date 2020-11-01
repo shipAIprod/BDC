@@ -6,7 +6,7 @@
     >
       <input 
         v-model="message"
-        :placeholder="`Message ${activeChannel.name.toLowerCase()}...`"
+        :placeholder="placeholder"
         @keyup="keyUp"
       />
       <button type="submit">Submit</button>
@@ -26,17 +26,21 @@ export default {
     }
   },
   computed: {
+    placeholder() {
+      if(this.activeUser.channel.id === this.activeChannel.id) {
+        return 'Take a note...';
+      }
+      return `Message ${this.activeChannel.name.toLowerCase()}...`;
+    },
     whoIsTyping() {
       const users = this.activeChannel.typingUsers.filter((user) => {
-        console.log(user.uuid, this.activeUser.uuid, user.uuid !== this.activeUser.uuid);
         return user.uuid !== this.activeUser.uuid;
       }); 
       if(users.length === 0) {
         return '';
       }
-
       let text = users.map(({ name }) => name).slice(0,2).join(users.length > 2 ? ', ' : ' and ');
-      text += users.length > 2 ? ` and ${users.length-2} other${users.length-2 > 1 ? 's' : ''}` : '';
+      text += users.length > 2 ? ` and ${users.length - 2} other${users.length - 2 > 1 ? 's' : ''}` : '';
       text += ` ${users.length > 1 ? 'are' : 'is'}`;
       text += ' typing...';
       return text;

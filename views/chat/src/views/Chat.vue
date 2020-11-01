@@ -48,8 +48,8 @@ export default {
       this.initChatApi(this.uuid);
       await this.initActiveUser();
       this.initChatListeners();
-      this.initChannels(this.group);
       this.initUsers();
+      this.initChannels(this.group);
     }
   }
 }

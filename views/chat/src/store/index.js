@@ -24,10 +24,26 @@ export default new Vuex.Store({
   },
   getters: {
     groupChannels(state) {
-      return state.channels.filter((channel) => channel.type === 'group');
+      return state.channels.filter((channel) => channel.type === 'group').sort((a, b) => {
+        if(a.name > b.name) {
+          return 1;
+        }
+        if(a.name < b.name) {
+          return -1;  
+        }
+        return 0;
+      });
     },
     activeUsers(state) {
-      return state.users.filter(({ active }) => active);
+      return state.users.filter(({ active }) => active).sort((a, b) => {
+        if(a.name > b.name) {
+          return 1;
+        }
+        if(a.name < b.name) {
+          return -1;  
+        }
+        return 0;
+      });
     },
     directChannelId: (state) => (channelId) => {
       return [state.activeUser.uuid, channelId].sort().join('_');
@@ -221,14 +237,16 @@ export default new Vuex.Store({
       });
       await dispatch('initActiveUser');
     },
-    async initActiveUser({ state, commit, dispatch }) {
+    async initActiveUser({ state, getters, commit, dispatch }) {
       try {
         const { data } = await state.chatApi.objects.getUUIDMetadata();
-        commit('addUser', { uuid: data.id });
-        commit('setActiveUser', {
-          uuid: data.id,
-          active: false
-        });
+        commit('addUser', new User({ uuid: data.id }));
+        commit('setActiveUser', getters.userById(data.id));
+        commit('setUserChannelById', { uuid: data.id, channel: new Channel({
+          id: getters.directChannelId(data.id),
+          name: data.id,
+          type: 'direct',
+        }) });
       } catch({ status }) {
         if(status.statusCode === 404) {
           await dispatch('loginActiveUser');

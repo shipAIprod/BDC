@@ -25,12 +25,7 @@
           :sender="message.sender"
         />
       </div>
-      <p class="empty" v-if="activeChannel.type === 'direct'">
-        This is the very beginning of your direct message history with {{activeChannel.name}}...
-      </p>
-      <p class="empty" v-if="activeChannel.type === 'group'">
-        Be the first to send a message to the group...
-      </p>
+      <p v-if="activeChannel.init" class="empty">{{emptyText}}</p>
       <div class="gap"></div>
     </div>
   </section>
@@ -47,6 +42,17 @@ export default {
     Message
   },
   computed: {
+    emptyText() {
+      switch(this.activeChannel.type) {
+        case 'direct':
+          return (this.activeChannel.id === this.activeUser.channel.id)
+            ? 'This is your private channel. Only you can see these notes.'
+            : `This is the very beginning of your direct message history with ${this.activeChannel.name}...`;
+        case 'group':
+          return 'Be the first to send a message to the group...';
+      }
+      return '';
+    },
     groupDays() {
       const days = {};
       this.activeChannel.messages.forEach((message) => {
@@ -60,7 +66,8 @@ export default {
       return days;
     },
     ...mapState([
-      'activeChannel'
+      'activeChannel',
+      'activeUser'
     ])
   },
   methods: {
