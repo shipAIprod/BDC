@@ -157,7 +157,7 @@ export default new Vuex.Store({
     chatChannel({ state, commit, dispatch }, data) {
       console.log(state, commit);
       console.log(data);
-      
+
       switch(data.action) {
         case 'chatChannel':
           switch(data.payload.action) {
@@ -167,6 +167,7 @@ export default new Vuex.Store({
             //   dispatch('addChannel', { id: data.payload.channelId });
           }
           break;
+      }
     },
     startTyping({ state, commit }) {
       !state.typingInterval && commit('startTyping', () => {
