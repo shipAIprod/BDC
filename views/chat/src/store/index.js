@@ -166,10 +166,11 @@ export default new Vuex.Store({
               break;
             case 'added':
               console.log(3);
-              dispatch('addChannel', new Channel({ 
+              dispatch('addChannel', new Channel({
                 id: data.payload.channelId,
                 name: data.payload.name,
-                description: data.payload.description
+                description: data.payload.description,
+                type: 'group'
               }));
           }
           break;
