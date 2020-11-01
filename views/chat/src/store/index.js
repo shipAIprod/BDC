@@ -161,7 +161,6 @@ export default new Vuex.Store({
           console.log(1);
           switch(data.payload.action) {
             case 'removed':
-              console.log(2);
               dispatch('removeChannel', data.payload.channelId);
               break;
             case 'added':
@@ -247,6 +246,7 @@ export default new Vuex.Store({
         withPresence: true
       });
       commit('removeChannel', channelId);
+      data.payload.channelId === state.activeChannel.id && dispatch('setActiveChannel', state.channels[0]);
     },
     async initChannels({ commit, dispatch }, channelGroup) {
       try {
