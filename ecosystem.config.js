@@ -61,6 +61,8 @@ module.exports = {
       GOOGLE_CALLBACK_URL: 'https://lovely-chicken-10.localtunnel.me/api/v1/auth/google/callback',
       GRECAPTCHA_CLIENT_KEY: '6LdGZKUUAAAAAHugZNmUmkjMh5HXtqVq0kfehkTs',
       GRECAPTCHA_SECRET_KEY: '6LdGZKUUAAAAAMxMAi42I4X7HIMPHV3udTZWxFQs',
+      PUBNUB_PUBLISH_KEY: 'pub-c-d0ea4ce7-0f34-4a9e-b0e0-d4c1db041909',
+      PUBNUB_SUBSCRIBE_KEY: 'sub-c-3e2a4c48-1885-11eb-bc34-ce6fd967af95',
       RELEASE_DATE: now,
     },
     env_staging: {
