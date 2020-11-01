@@ -150,8 +150,8 @@ export default new Vuex.Store({
     }
   },
   actions: {
-    chatChannel({ state, commit }) {
-
+    chatChannel({}, data) {
+      console.log(data);
     },
     startTyping({ state, commit }) {
       !state.typingInterval && commit('startTyping', () => {
