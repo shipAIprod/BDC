@@ -221,6 +221,7 @@ export default new Vuex.Store({
               }
             );
           
+          console.log('x', response.channels);
           channels.forEach((channel) => {
             dispatch('addChannel', channel)
           });
