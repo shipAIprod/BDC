@@ -201,7 +201,7 @@ export default new Vuex.Store({
       commit('addChannel', channel);
     },
     async initChannels({ state, commit, dispatch }, channelGroup) {
-      const xChannels = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/user/${channelGroup}/chat/channels`);
+      const xChannels = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${channelGroup}/chat/channels`);
       console.log(xChannels);
 
       state.chatApi.channelGroups.listChannels(
