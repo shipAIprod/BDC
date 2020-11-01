@@ -118,6 +118,10 @@ export default new Vuex.Store({
     addChannel(state, channel) {
       state.channels.push(channel);
     },
+    removeChannel(state, channel) {
+      const index = state.channels.findIndex(({ id }) => id === channel.id);
+      index !== -1 && state.channels.splice(index, 1);
+    },
     setUserChannelById(state, { uuid, channel} ) {
       const user = state.users.find((user) => user.uuid === uuid);
       user.channel = channel;
@@ -150,9 +154,19 @@ export default new Vuex.Store({
     }
   },
   actions: {
-    chatChannel({ state, commit }, data) {
+    chatChannel({ state, commit, dispatch }, data) {
       console.log(state, commit);
       console.log(data);
+      
+      switch(data.action) {
+        case 'chatChannel':
+          switch(data.payload.action) {
+            case 'removed':
+              dispatch('removeChannel', { id: data.payload.channelId });
+            // case 'added':
+            //   dispatch('addChannel', { id: data.payload.channelId });
+          }
+          break;
     },
     startTyping({ state, commit }) {
       !state.typingInterval && commit('startTyping', () => {
@@ -218,6 +232,13 @@ export default new Vuex.Store({
         withPresence: true
       });
       commit('addChannel', channel);
+    },
+    removeChannel({ state, commit }, channel) {
+      state.chatApi.unsubscribe({ 
+        channels: [channel.id],
+        withPresence: true
+      });
+      commit('removeChannel', channel);
     },
     async initChannels({ commit, dispatch }, channelGroup) {
       try {
