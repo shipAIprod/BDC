@@ -150,7 +150,8 @@ export default new Vuex.Store({
     }
   },
   actions: {
-    chatChannel({}, data) {
+    chatChannel({ state, commit }, data) {
+      console.log(state, commit);
       console.log(data);
     },
     startTyping({ state, commit }) {
