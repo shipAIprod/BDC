@@ -173,8 +173,8 @@ export default new Vuex.Store({
           break;
       }
     },
-    chatChannelUser(obj, data) {
-      console.log('chatChannelUser', data);
+    chatUserUpdate(obj, data) {
+      console.log('chatUserUpdate', data);
     },
     startTyping({ state, commit }) {
       !state.typingInterval && commit('startTyping', () => {
