@@ -74,6 +74,7 @@ export default new Vuex.Store({
     },
     setUuid(state, userUuid) {
       state.userUuid = userUuid;
+      localStorage.userUuid = userUuid;
     },
     setActiveUser(state, user) {
       state.activeUser = user;
@@ -266,10 +267,11 @@ export default new Vuex.Store({
         console.error(e);
       }
     },
-    async loginUser(obj, { name, group }) {
+    async loginUser({ commit }, { name, group }) {
       const { data: uuid } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${group}/chat/guest`, {
         name
       });
+      commit('setUuid', uuid);
       console.log('uuid', uuid);
     },
     async loginActiveUser({ state, dispatch }) {
@@ -389,13 +391,12 @@ export default new Vuex.Store({
         }
       });
     },
-    initChatApi({ commit }, uuid) {
+    initChatApi({ state, commit }) {
       commit('setChatApi', new PubNub({
         publishKey: process.env.VUE_APP_PUBNUB_PUBLISH_KEY,
         subscribeKey: process.env.VUE_APP_PUBNUB_SUBSCRIBE_KEY,
-        uuid
+        uuid: state.uuid
       }));
-      commit('setUuid', uuid);
     }
   },
   modules: {
