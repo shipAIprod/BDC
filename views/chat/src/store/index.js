@@ -399,12 +399,12 @@ export default new Vuex.Store({
         uuid: state.uuid
       }));
     },
-    async initChat() {
-      this.initChatApi();
-      await this.initActiveUser();
-      this.initChatListeners();
-      this.initUsers();
-      this.initChannels();
+    async initChat({ dispatch }) {
+      dispatch('initChatApi');
+      await dispatch('initActiveUser');
+      dispatch('initChatListeners');
+      dispatch('initUsers');
+      dispatch('initChannels');
     },
   },
   modules: {
