@@ -41,8 +41,11 @@ section {
   position: absolute;
   bottom: 0;
   left: 0;
-  right: 16px;
+  right: 0;
+  overflow-y: scroll;
+  padding: 0 20px 0 0;
   height: 60px;
   z-index: 1;
+  scrollbar-color: rgba(0,0,0,0) rgba(0,0,0,0);
 }
 </style>

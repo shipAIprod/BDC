@@ -78,7 +78,7 @@ export default {
 
 <style scoped lang="scss">
 section {
-  padding: 0 20px 0 20px;
+  padding: 0 0 0 20px;
   box-sizing: border-box;
   background: #fff;
 }

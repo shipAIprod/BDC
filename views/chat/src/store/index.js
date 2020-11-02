@@ -155,16 +155,13 @@ export default new Vuex.Store({
   },
   actions: {
     chatChannel({ dispatch }, data) {
-      console.log(data);
       switch(data.action) {
         case 'chatChannel':
-          console.log(1);
           switch(data.payload.action) {
             case 'removed':
               dispatch('removeChannel', data.payload.channelId);
               break;
             case 'added':
-              console.log(3);
               dispatch('addChannel', new Channel({
                 id: data.payload.channelId,
                 name: data.payload.name,
