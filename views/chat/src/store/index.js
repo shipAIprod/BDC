@@ -310,7 +310,7 @@ export default new Vuex.Store({
       dispatch('addChannel', channel);
       commit('setUserChannelById', { uuid: user.uuid, channel });
     },
-    async initUsers({ state, commit, getters, dispatch }) {
+    async loadUsers({ commit, state }) {
       const { data: users } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guests`);
       commit('setUsers', users.map(({ id: uuid, name }) => {
         return new User({
@@ -318,6 +318,8 @@ export default new Vuex.Store({
           name
         });
       }));
+    },
+    async initUsers({ state, getters, dispatch }) {
       const { channels } = await state.chatApi.hereNow({
         channelGroups: [state.channelGroup],
         includeUUIDs: true
@@ -350,7 +352,7 @@ export default new Vuex.Store({
               commit('addUser', { 
                 uuid: e.uuid
               });
-              dispatch('initUserChannel', getters.userById(e.uuid));
+              dispatch('initUserChannel', getters.userById(e.uuid));  
               break;
             case 'leave':
             case 'timeout':
@@ -399,6 +401,7 @@ export default new Vuex.Store({
       }));
     },
     async initChat({ dispatch }) {
+      await dispatch('loadUsers');
       dispatch('initChatApi');
       await dispatch('initActiveUser');
       dispatch('initChatListeners');
