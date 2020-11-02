@@ -89,6 +89,12 @@ export default new Vuex.Store({
         name
       }));
     },
+    updateUser(state, { uuid, name }) {
+      const user = state.users.find((user) => user.uuid === uuid);
+      if(user) {
+        user.name = name;
+      }
+    },
     setUserActive(state, uuid) {
       const user = state.users.find((user) => user.uuid === uuid);
       if(user) {
@@ -175,6 +181,14 @@ export default new Vuex.Store({
     },
     chatUserUpdate(obj, data) {
       console.log('chatUserUpdate', data);
+      switch(data.action) {
+        case 'chatUserUpdate':
+          dispatch('updateUser', {
+            uuid: data.payload.uuid,
+            name: data.payload.name,
+          })
+          break;
+      }
     },
     startTyping({ state, commit }) {
       !state.typingInterval && commit('startTyping', () => {
