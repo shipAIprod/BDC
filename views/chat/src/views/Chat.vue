@@ -68,13 +68,6 @@ export default {
         group: this.group
       });
     }
-    // if(this.uuid && this.group) {
-    //   this.initChatApi(this.uuid);
-    //   await this.initActiveUser();
-    //   this.initChatListeners();
-    //   this.initUsers();
-    //   this.initChannels(this.group);
-    // }
   }
 }
 </script>

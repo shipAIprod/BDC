@@ -246,10 +246,9 @@ export default new Vuex.Store({
       commit('removeChannel', channelId);
       channelId === state.activeChannel.id && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
-    async initChannels({ commit, dispatch }, channelGroup) {
+    async initChannels({ state, dispatch }) {
       try {
-        commit('setChannelGroup', channelGroup);
-        const { data: channels } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${channelGroup}/chat/channels`);
+        const { data: channels } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channels`);
         channels.forEach(({ id, name, description }, i) => {
           const channel = new Channel({
             id,
@@ -267,12 +266,14 @@ export default new Vuex.Store({
         console.error(e);
       }
     },
-    async loginUser({ commit }, { name, group }) {
-      const { data: uuid } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${group}/chat/guest`, {
+    async loginUser({ commit, dispatch }, { name, group }) {
+      const { data } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${group}/chat/guest`, {
         name
       });
-      commit('setUuid', uuid);
-      console.log('uuid', uuid);
+      commit('setUuid', data.uuid);
+      commit('setChannelGroup', group);
+
+      dispatch('initChat');
     },
     async loginActiveUser({ state, dispatch }) {
       await state.chatApi.objects.setUUIDMetadata({
@@ -397,7 +398,14 @@ export default new Vuex.Store({
         subscribeKey: process.env.VUE_APP_PUBNUB_SUBSCRIBE_KEY,
         uuid: state.uuid
       }));
-    }
+    },
+    async initChat() {
+      this.initChatApi();
+      await this.initActiveUser();
+      this.initChatListeners();
+      this.initUsers();
+      this.initChannels();
+    },
   },
   modules: {
   }
