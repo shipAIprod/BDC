@@ -63,7 +63,10 @@ export default {
   },
   async mounted() {
     if(this.name) {
-      await this.loginUser({ name: this.name });
+      await this.loginUser({ 
+        name: this.name,
+        group: this.group
+      });
     }
     // if(this.uuid && this.group) {
     //   this.initChatApi(this.uuid);
