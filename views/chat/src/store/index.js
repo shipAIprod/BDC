@@ -179,7 +179,7 @@ export default new Vuex.Store({
           break;
       }
     },
-    chatUserUpdate(obj, data) {
+    chatUserUpdate({ dispatch }, data) {
       console.log('chatUserUpdate', data);
       switch(data.action) {
         case 'chatUserUpdate':
