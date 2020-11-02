@@ -9,8 +9,7 @@ const routes = [
     path: '/',
     name: 'Chat',
     component: Chat,
-    props: route => ({ 
-      uuid: route.query.uuid,
+    props: route => ({
       name: route.query.name,
       group: route.query.group
     })

@@ -266,6 +266,12 @@ export default new Vuex.Store({
         console.error(e);
       }
     },
+    async loginUser({ state, }, { name }) {
+      const { data: uuid } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest`, {
+        name
+      });
+      console.log('uuid', uuid);
+    },
     async loginActiveUser({ state, dispatch }) {
       await state.chatApi.objects.setUUIDMetadata({
         data: {
@@ -302,7 +308,7 @@ export default new Vuex.Store({
     },
     async initUsers({ state, commit, getters, dispatch }) {
       const { data: users } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guests`);
-      console.log(users);
+      console.log('users', users);
       const { data } = await state.chatApi.objects.getAllUUIDMetadata();
       commit('setUsers', data.map(({ id: uuid }) => {
         return new User({

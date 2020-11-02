@@ -20,7 +20,7 @@ import Messenger from '@/components/Messenger.vue';
 export default {
   name: 'Chat',
   props: [
-    'uuid',
+    'name',
     'group'
   ],
   components: {
@@ -53,6 +53,7 @@ export default {
   },
   methods: {
     ...mapActions([
+      'loginUser',
       'initChatApi',
       'initActiveUser',
       'initChatListeners',
@@ -61,13 +62,16 @@ export default {
     ])
   },
   async mounted() {
-    if(this.uuid && this.group) {
-      this.initChatApi(this.uuid);
-      await this.initActiveUser();
-      this.initChatListeners();
-      this.initUsers();
-      this.initChannels(this.group);
+    if(this.name) {
+      await this.loginUser({ name: this.name });
     }
+    // if(this.uuid && this.group) {
+    //   this.initChatApi(this.uuid);
+    //   await this.initActiveUser();
+    //   this.initChatListeners();
+    //   this.initUsers();
+    //   this.initChannels(this.group);
+    // }
   }
 }
 </script>
