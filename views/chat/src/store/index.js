@@ -173,6 +173,9 @@ export default new Vuex.Store({
           break;
       }
     },
+    chatChannelUser(obj, data) {
+      console.log('chatChannelUser', data);
+    },
     startTyping({ state, commit }) {
       !state.typingInterval && commit('startTyping', () => {
         state.chatApi.signal({
@@ -196,6 +199,9 @@ export default new Vuex.Store({
     setActiveChannel({ commit, dispatch }, channel) {
       commit('setActiveChannel', channel);
       !channel.init && dispatch('initChannelMessages', channel.id);
+    },
+    setChannelGroup({ commit }, channelGroup) {
+      commit('setChannelGroup', channelGroup);
     },
     sendMessage({ state }, message) {
       state.chatApi.publish(
@@ -259,9 +265,6 @@ export default new Vuex.Store({
           dispatch('addChannel', channel);
           i === 0 && dispatch('setActiveChannel', channel);
         });
-        channels.forEach((channel) => {
-          dispatch('addChannel', channel)
-        });
       } catch(e) {
         console.error(e);
       }
@@ -271,8 +274,6 @@ export default new Vuex.Store({
         name
       });
       commit('setUuid', data.uuid);
-      commit('setChannelGroup', group);
-
       dispatch('initChat');
     },
     async loginActiveUser({ state, dispatch }) {
@@ -311,12 +312,10 @@ export default new Vuex.Store({
     },
     async initUsers({ state, commit, getters, dispatch }) {
       const { data: users } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guests`);
-      console.log('users', users);
-      const { data } = await state.chatApi.objects.getAllUUIDMetadata();
-      commit('setUsers', data.map(({ id: uuid }) => {
+      commit('setUsers', users.map(({ id: uuid, name }) => {
         return new User({
           uuid,
-          name: uuid,
+          name
         });
       }));
       const { channels } = await state.chatApi.hereNow({

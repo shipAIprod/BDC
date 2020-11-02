@@ -54,18 +54,19 @@ export default {
   methods: {
     ...mapActions([
       'loginUser',
-      'initChatApi',
-      'initActiveUser',
-      'initChatListeners',
-      'initChannels',
-      'initUsers'
+      'setChannelGroup',
+      'initUsers',
+      'initChannels'
     ])
   },
   async mounted() {
+    if(this.group) {
+      this.setChannelGroup(this.group);
+    }
+
     if(this.name) {
       await this.loginUser({ 
-        name: this.name,
-        group: this.group
+        name: this.name
       });
     }
   }
