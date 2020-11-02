@@ -179,14 +179,22 @@ export default new Vuex.Store({
           break;
       }
     },
-    chatUserUpdate({ dispatch }, data) {
+    chatUserUpdate({ dispatch, getters }, data) {
       console.log('chatUserUpdate', data);
       switch(data.action) {
         case 'chatUserUpdate':
-          dispatch('updateUser', {
-            uuid: data.payload.uuid,
-            name: data.payload.name,
-          })
+          if(getters.userById(data.payload.uuid)) {
+            dispatch('updateUser', {
+              uuid: data.payload.uuid,
+              name: data.payload.name,
+            })
+          } else {
+            dispatch('addUser', new User({
+              uuid: data.payload.uuid,
+              name: data.payload.name,
+            }));
+            dispatch('initUser', getters.userById(data.payload.uuid));  
+          }
           break;
       }
     },
@@ -294,12 +302,10 @@ export default new Vuex.Store({
       }
       dispatch('initChat');
     },
-    async initActiveUser({ getters, state, dispatch, commit }) {
+    async initActiveUser({ getters, state, commit }) {
       commit('setActiveUser', getters.userById(state.uuid));
-      dispatch('initUserChannel', getters.userById(state.uuid));
     },
     initUserChannel({ commit, getters, dispatch }, user) {
-      commit('setUserActive', user.uuid);
       const channel = new Channel({
         id: getters.directChannelId(user.uuid),
         name: user.name,
@@ -317,17 +323,20 @@ export default new Vuex.Store({
         });
       }));
     },
-    async initUsers({ state, getters, dispatch }) {
+    initUser({ dispatch }, user) {
+      dispatch('initUserChannel', user);
+    },
+    async initUsers({ state, commit, dispatch }) {
       const { channels } = await state.chatApi.hereNow({
         channelGroups: [state.channelGroup],
         includeUUIDs: true
       });
-      console.log('channels', channels);
       channels[Object.keys(channels)[0]].occupants.forEach(({ uuid }) => {
-        dispatch('initUserChannel', getters.userById(uuid));
+        commit('setUserActive', uuid);
       })
+      state.users.forEach((user) => dispatch('initUser', user));
     },
-    initChatListeners({ commit, dispatch, getters, state }) {
+    initChatListeners({ commit, getters, state }) {
       state.chatApi.addListener({
         message: function(message) {
           console.log('message', message);
@@ -348,10 +357,7 @@ export default new Vuex.Store({
           console.log('presence', e);
           switch(e.action) {
             case 'join':
-              commit('addUser', { 
-                uuid: e.uuid
-              });
-              dispatch('initUserChannel', getters.userById(e.uuid));  
+              commit('setUserActive', e.uuid);
               break;
             case 'leave':
             case 'timeout':
