@@ -273,39 +273,13 @@ export default new Vuex.Store({
       const { data } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest`, {
         name
       });
-      console.log('uuid', data.uuid);
       commit('setUuid', data.uuid);
       dispatch('initChat');
     },
     async initActiveUser({ getters, state, dispatch, commit }) {
-      console.log('initActiveUser', state.uuid, getters.userById(state.uuid));
       commit('setActiveUser', getters.userById(state.uuid));
       dispatch('initUserChannel', getters.userById(state.uuid));
     },
-    // async loginActiveUser({ state, dispatch }) {
-    //   await state.chatApi.objects.setUUIDMetadata({
-    //     data: {
-    //       name: state.uuid
-    //     }
-    //   });
-    //   await dispatch('initActiveUser');
-    // },
-    // async initActiveUser({ state, getters, commit, dispatch }) {
-    //   try {
-    //     const { data } = await state.chatApi.objects.getUUIDMetadata();
-    //     commit('addUser', new User({ uuid: data.id }));
-    //     commit('setActiveUser', getters.userById(data.id));
-    //     commit('setUserChannelById', { uuid: data.id, channel: new Channel({
-    //       id: getters.directChannelId(data.id),
-    //       name: data.id,
-    //       type: 'direct',
-    //     }) });
-    //   } catch({ status }) {
-    //     if(status.statusCode === 404) {
-    //       await dispatch('loginActiveUser');
-    //     }
-    //   }
-    // },
     initUserChannel({ commit, getters, dispatch }, user) {
       commit('setUserActive', user.uuid);
       const channel = new Channel({
@@ -318,7 +292,6 @@ export default new Vuex.Store({
     },
     async loadUsers({ commit, state }) {
       const { data: users } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guests`);
-      console.log('users', users);
       commit('setUsers', users.map(({ id: uuid, name }) => {
         return new User({
           uuid,
@@ -331,6 +304,7 @@ export default new Vuex.Store({
         channelGroups: [state.channelGroup],
         includeUUIDs: true
       });
+      console.log('channels', channels);
       channels[Object.keys(channels)[0]].occupants.forEach(({ uuid }) => {
         dispatch('initUserChannel', getters.userById(uuid));
       })
