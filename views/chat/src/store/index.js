@@ -301,6 +301,8 @@ export default new Vuex.Store({
       commit('setUserChannelById', { uuid: user.uuid, channel });
     },
     async initUsers({ state, commit, getters, dispatch }) {
+      const { data: users } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guests`);
+      console.log(users);
       const { data } = await state.chatApi.objects.getAllUUIDMetadata();
       commit('setUsers', data.map(({ id: uuid }) => {
         return new User({
