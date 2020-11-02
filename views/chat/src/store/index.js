@@ -276,7 +276,7 @@ export default new Vuex.Store({
       commit('setUuid', data.uuid);
       dispatch('initChat');
     },
-    async initActiveUser() {
+    async initActiveUser({ getters, state, dispatch, commit }) {
       commit('setActiveUser', getters.userById(state.uuid));
       dispatch('initUserChannel', getters.userById(state.uuid));
     },
