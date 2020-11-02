@@ -273,6 +273,7 @@ export default new Vuex.Store({
       const { data } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest`, {
         name
       });
+      console.log('uuid', data.uuid);
       commit('setUuid', data.uuid);
       dispatch('initChat');
     },
@@ -316,6 +317,7 @@ export default new Vuex.Store({
     },
     async loadUsers({ commit, state }) {
       const { data: users } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guests`);
+      console.log('users', users);
       commit('setUsers', users.map(({ id: uuid, name }) => {
         return new User({
           uuid,
