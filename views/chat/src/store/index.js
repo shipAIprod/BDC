@@ -269,8 +269,8 @@ export default new Vuex.Store({
         console.error(e);
       }
     },
-    async loginUser({ commit, dispatch }, { name, group }) {
-      const { data } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${group}/chat/guest`, {
+    async loginUser({ state, commit, dispatch }, { name }) {
+      const { data } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest`, {
         name
       });
       commit('setUuid', data.uuid);
