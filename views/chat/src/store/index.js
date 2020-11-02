@@ -269,11 +269,15 @@ export default new Vuex.Store({
         console.error(e);
       }
     },
-    async loginUser({ state, commit, dispatch }, { name }) {
-      const { data } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest`, {
-        name
-      });
-      commit('setUuid', data.uuid);
+    async loginUser({ state, commit, dispatch, getters }, { name }) {
+      if(localStorage.uuid && getters.userById(localStorage.uuid)) {
+        commit('setUuid', localStorage.uuid);
+      } else {
+        const { data } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest`, {
+          name
+        });
+        commit('setUuid', data.uuid);
+      }
       dispatch('initChat');
     },
     async initActiveUser({ getters, state, dispatch, commit }) {
@@ -382,7 +386,6 @@ export default new Vuex.Store({
       }));
     },
     async initChat({ dispatch }) {
-      await dispatch('loadUsers');
       dispatch('initChatApi');
       await dispatch('initActiveUser');
       dispatch('initChatListeners');
