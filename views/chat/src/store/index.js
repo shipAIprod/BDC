@@ -72,9 +72,9 @@ export default new Vuex.Store({
     SOCKET_RECONNECT(state, event) {
       console.log('WSS reconnect', event);
     },
-    setUuid(state, userUuid) {
-      state.userUuid = userUuid;
-      localStorage.userUuid = userUuid;
+    setUuid(state, uuid) {
+      state.uuid = uuid;
+      localStorage.uuid = uuid;
     },
     setActiveUser(state, user) {
       state.activeUser = user;

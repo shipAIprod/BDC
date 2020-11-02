@@ -3,7 +3,7 @@
     <h5>ADMIN</h5>
 
     <ul>
-      <li>uuid: {{userUuid}}</li>
+      <li>uuid: {{uuid}}</li>
       <li>group: {{channelGroup}}</li>
     </ul>
   </section>
@@ -16,7 +16,7 @@ export default {
   name: 'Admin',
   computed: {
     ...mapState([
-      'userUuid',
+      'uuid',
       'channelGroup'
     ])
   }
