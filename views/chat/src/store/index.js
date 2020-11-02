@@ -82,11 +82,11 @@ export default new Vuex.Store({
     setUsers(state, users) {
       state.users = users;
     },
-    addUser(state, { uuid }) {
+    addUser(state, { uuid, name }) {
       const user = state.users.find((user) => user.uuid === uuid);
       !user && state.users.push(new User({
         uuid,
-        name: uuid,
+        name
       }));
     },
     setUserActive(state, uuid) {
@@ -276,30 +276,34 @@ export default new Vuex.Store({
       commit('setUuid', data.uuid);
       dispatch('initChat');
     },
-    async loginActiveUser({ state, dispatch }) {
-      await state.chatApi.objects.setUUIDMetadata({
-        data: {
-          name: state.uuid
-        }
-      });
-      await dispatch('initActiveUser');
+    async initActiveUser() {
+      commit('setActiveUser', getters.userById(state.uuid));
+      dispatch('initUserChannel', getters.userById(state.uuid));
     },
-    async initActiveUser({ state, getters, commit, dispatch }) {
-      try {
-        const { data } = await state.chatApi.objects.getUUIDMetadata();
-        commit('addUser', new User({ uuid: data.id }));
-        commit('setActiveUser', getters.userById(data.id));
-        commit('setUserChannelById', { uuid: data.id, channel: new Channel({
-          id: getters.directChannelId(data.id),
-          name: data.id,
-          type: 'direct',
-        }) });
-      } catch({ status }) {
-        if(status.statusCode === 404) {
-          await dispatch('loginActiveUser');
-        }
-      }
-    },
+    // async loginActiveUser({ state, dispatch }) {
+    //   await state.chatApi.objects.setUUIDMetadata({
+    //     data: {
+    //       name: state.uuid
+    //     }
+    //   });
+    //   await dispatch('initActiveUser');
+    // },
+    // async initActiveUser({ state, getters, commit, dispatch }) {
+    //   try {
+    //     const { data } = await state.chatApi.objects.getUUIDMetadata();
+    //     commit('addUser', new User({ uuid: data.id }));
+    //     commit('setActiveUser', getters.userById(data.id));
+    //     commit('setUserChannelById', { uuid: data.id, channel: new Channel({
+    //       id: getters.directChannelId(data.id),
+    //       name: data.id,
+    //       type: 'direct',
+    //     }) });
+    //   } catch({ status }) {
+    //     if(status.statusCode === 404) {
+    //       await dispatch('loginActiveUser');
+    //     }
+    //   }
+    // },
     initUserChannel({ commit, getters, dispatch }, user) {
       commit('setUserActive', user.uuid);
       const channel = new Channel({
