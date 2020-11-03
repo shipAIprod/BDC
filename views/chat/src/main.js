@@ -1,0 +1,28 @@
+import 'core-js/stable';
+import 'regenerator-runtime/runtime';
+import cssVars from 'css-vars-ponyfill';
+import Vue from 'vue';
+import VueChatScroll from 'vue-chat-scroll';
+import VueNativeSock from 'vue-native-websocket';
+
+import App from './App.vue';
+import router from './router';
+import store from './store';
+
+cssVars();
+Vue.config.productionTip = false;
+
+Vue.use(VueChatScroll);
+Vue.use(require('vue-moment'));
+Vue.use(VueNativeSock, process.env.VUE_APP_AWS_WEBSOCKET_URL, {
+  store,
+  format: 'json',
+  reconnection: true,
+  reconnectionDelay: 2000
+});
+
+new Vue({
+  router,
+  store,
+  render: h => h(App)
+}).$mount('#app')

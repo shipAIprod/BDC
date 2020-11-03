@@ -5,6 +5,9 @@ import model from '../../controllers/model/template';
 
 const router = express.Router();
 
+router.get('/chat', (req, res, next) => {
+  res.render('chat');
+});
 router.get('/stay-tuned-template/:stayTunedTemplate', controller.renderStayTunedTemplate);
 router.get('/event/:eventCode', controller.routeByEventCode);
 router.get('/:firstParam/:secondParam?/:thirdParam?', controller.checkInputParams, endpointSettings.getByAccountName, controller.loadPlayView);

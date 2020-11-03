@@ -81,5 +81,8 @@ router.get('/:userId/features',
 router.put('/:userId/feature/property',
   userApi.setProperty
 );
+router.use(['/:userId/chat'],
+  require('../chat')
+);
 
 module.exports = router;

@@ -20,6 +20,7 @@ export const errorResponse = (res, {status, text}) => {
 export const getSearchPage = (req, res) => {
   res.render('admin-dashboard/index', {
     basePath: process.env.API_ROOT,
+    baseGWPath: process.env.AWS_API_GW_CTRL_API_URL,
     redirectPath: process.env.SERVER_ORIGIN
   });
 };
