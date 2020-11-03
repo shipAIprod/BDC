@@ -366,7 +366,7 @@ export default new Vuex.Store({
             case 'join':
               commit('addUser', new User({
                 uuid: e.uuid,
-                name: '...'
+                name: '?'
               }));
               dispatch('initUser', getters.userById(e.uuid));
               commit('setUserActive', e.uuid);
