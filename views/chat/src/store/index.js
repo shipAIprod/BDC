@@ -62,19 +62,15 @@ export default new Vuex.Store({
   },
   mutations: {
     SOCKET_ONOPEN (state) {
-      console.log('wss open');
       state.ballotWSConnected = true;
     },
     SOCKET_ONCLOSE (state)  {
-      console.log('wss close');
       state.ballotWSConnected = false;
     },
     SOCKET_ONERROR (state, event)  {
       console.error('WSS error', event);
     },
-    SOCKET_RECONNECT(state, event) {
-      console.log('WSS reconnect', event);
-    },
+    SOCKET_RECONNECT() {},
     setUuid(state, uuid) {
       state.uuid = uuid;
       localStorage.uuid = uuid;
@@ -190,18 +186,14 @@ export default new Vuex.Store({
       }
     },
     chatUserUpdate({ dispatch, commit, getters }, data) {
-      console.log('chatUserUpdate', data);
       switch(data.action) {
         case 'chatUserUpdate':
-          console.log(data.payload.uuid, getters.userById(data.payload.uuid));
           if(getters.userById(data.payload.uuid)) {
-            console.log('update', data.payload);
             commit('updateUser', {
               uuid: data.payload.uuid,
               name: data.payload.name,  
             })
           } else {
-            console.log(2);
             commit('addUser', new User({
               uuid: data.payload.uuid,
               name: data.payload.name,
@@ -329,7 +321,6 @@ export default new Vuex.Store({
       dispatch('initChat');
     },
     initActiveUser({ getters, state, commit }) {
-      console.log('init active', state.uuid, getters.userById(state.uuid));
       commit('setActiveUser', getters.userById(state.uuid));
     },
     initUserChannel({ commit, getters, dispatch }, user) {
