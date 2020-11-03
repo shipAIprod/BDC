@@ -156,7 +156,7 @@ export default new Vuex.Store({
     addMessageToChannel(state, { channelId, message }) {
       const channel = state.channels.find(({ id }) => id === channelId);
       channel.messages.push(message);
-      if(channel.id !== state.activeChannel.id) {
+      if(channel.id !== state.activeChannel.id && message.sender.uuid !== state.activeUser.uuid) {
         channel.notificationCount++;
       }
     },
