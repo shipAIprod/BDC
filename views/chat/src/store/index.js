@@ -244,13 +244,27 @@ export default new Vuex.Store({
       );
       dispatch('stopTyping');
     },
-    async initChannelMessages({ state, commit, getters }, channelId) {
-      const { messages } = await state.chatApi.history({
-        channel: channelId,
-        includeMeta: true,
-        stringifiedTimeToken: true,
-        count: 100
+    async loadAllMessages({ state }, { channelId, startTimeToken = 0 }) {
+      return new Promise((y) => {
+        state.chatApi.history({
+          channel: channelId,
+          includeMeta: true,
+          stringifiedTimeToken: true,
+          start: startTimeToken
+        }, async (status, data) => {
+          y(data);
+        });
       });
+    },
+    async initChannelMessages({ commit, getters, dispatch }, channelId) {
+      let messages = [];
+      let startTimeToken = 0;
+      do {
+        const { messages: newMessages, startTimeToken: newStartTimeToken } = await dispatch('loadAllMessages', { channelId, startTimeToken });
+        startTimeToken = newStartTimeToken;
+        messages = messages.concat(newMessages);
+      } while(messages.length > 0 && messages%100 === 0);
+      console.log('all messages', messages.length);
       commit('setChannelMessages', {
         channelId,
         messages: messages.filter(({ meta }) => meta).map(({ timetoken, entry, meta }) => {
