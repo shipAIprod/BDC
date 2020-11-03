@@ -22,7 +22,9 @@ export default new Vuex.Store({
     users: [],
     typingInterval: undefined,
     typingAfkIntervals: {},
-    ballotWSConnected: false
+    ballotWSConnected: false,
+    subscribeTimeout: undefined,
+    subscribeQueue: []
   },
   getters: {
     groupChannels(state) {
@@ -260,10 +262,15 @@ export default new Vuex.Store({
       });
     },
     addChannel({ state, commit }, channel) {
-      state.chatApi.subscribe({
-        channels: [channel.id],
-        withPresence: true
-      });
+      state.subscribeQueue.push(channel.id);
+      state.subscribeTimeout && clearTimeout(state.subscribeTimeout);
+      state.subscribeTimeout = setTimeout(() => {
+        state.chatApi.subscribe({
+          channels: state.subscribeQueue,
+          withPresence: true
+        });
+        state.subscribeQueue = [];
+      }, 250);
       commit('addChannel', channel);
     },
     removeChannel({ state, commit, dispatch, getters }, channelId) {
