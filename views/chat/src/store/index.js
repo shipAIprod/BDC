@@ -267,16 +267,18 @@ export default new Vuex.Store({
 
       commit('setChannelMessages', {
         channelId,
-        messages: messages.filter(({ meta }) => meta).map(({ timetoken, entry, meta }) => {
+        messages: messages.filter(({ meta }) => {
+          return meta
+        }).map(({ timetoken, entry, meta }) => {
           return {
             id: timetoken,
             text: entry.text,
             sender: getters.userById(meta.senderUuid) || { 
               uuid: meta.senderUuid,
-              name: '?'
+              name: 'Unknown'
             }
           }
-        }) 
+        })
       });
     },
     addChannel({ state, commit }, channel) {
@@ -329,7 +331,6 @@ export default new Vuex.Store({
         commit('setUuid', data.uuid);
         commit('addUser', new User({
           uuid: data.uuid,
-          name: '?',
         }));
       }
       dispatch('initChat');
@@ -378,7 +379,6 @@ export default new Vuex.Store({
               text: e.message.text,
               sender: getters.userById(e.publisher) || { 
                 uuid: e.publisher,
-                name: '?'
               }
             })
           });
@@ -388,7 +388,6 @@ export default new Vuex.Store({
             case 'join':
               commit('addUser', new User({
                 uuid: e.uuid,
-                name: '?'
               }));
               dispatch('initUser', getters.userById(e.uuid));
               commit('setUserActive', e.uuid);
