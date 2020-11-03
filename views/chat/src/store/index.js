@@ -191,7 +191,7 @@ export default new Vuex.Store({
               name: data.payload.name,
             })
           } else {
-            dispatch('addUser', new User({
+            commit('addUser', new User({
               uuid: data.payload.uuid,
               name: data.payload.name,
             }));
