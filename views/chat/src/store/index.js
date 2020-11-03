@@ -238,7 +238,7 @@ export default new Vuex.Store({
     setChannelGroup({ commit }, channelGroup) {
       commit('setChannelGroup', channelGroup);
     },
-    sendMessage({ state }, message) {
+    sendMessage({ state, dispatch }, message) {
       state.chatApi.publish(
         {
           channel: state.activeChannel.id,
@@ -250,6 +250,7 @@ export default new Vuex.Store({
           }
         }
       );
+      dispatch('stopTyping');
     },
     async initChannelMessages({ state, commit, getters }, channelId) {
       const { messages } = await state.chatApi.history({
