@@ -57,9 +57,7 @@ export default {
       const days = {};
       this.activeChannel.messages.forEach((message) => {
         const key = this.$moment(message.id/10000).format('YYYY-MM-DD');
-        if(!days[key]) {
-          days[key] = [];
-        }
+        days[key] = days[key] || [];
         days[key].push(message);
       });
 
