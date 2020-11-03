@@ -343,7 +343,7 @@ export default new Vuex.Store({
       })
       state.users.forEach((user) => dispatch('initUser', user));
     },
-    initChatListeners({ commit, getters, state }) {
+    initChatListeners({ commit, getters, dispatch, state }) {
       state.chatApi.addListener({
         message: function(message) {
           console.log('message', message);
@@ -364,6 +364,10 @@ export default new Vuex.Store({
           console.log('presence', e);
           switch(e.action) {
             case 'join':
+              dispatch('addUser', new User({
+                uuid: e.uuid,
+                name: '...'
+              }));
               commit('setUserActive', e.uuid);
               break;
             case 'leave':
