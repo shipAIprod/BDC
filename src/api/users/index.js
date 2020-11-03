@@ -83,6 +83,7 @@ export const create = [
         provider: (socialId && provider) ? provider : undefined,
       });
 
+      req.data = req.data || {};
       req.data.accountName = null;
       req.data.userId = user.id;
       req.data.email = user.email;
