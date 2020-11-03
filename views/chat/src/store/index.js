@@ -420,7 +420,7 @@ export default new Vuex.Store({
     async initChat({ dispatch }) {
       dispatch('initChatApi');
       dispatch('initChatListeners');
-      dispatch('loadUsers');
+      await dispatch('loadUsers');
       dispatch('initUsers');
       dispatch('initChannels');
       dispatch('initActiveUser');
