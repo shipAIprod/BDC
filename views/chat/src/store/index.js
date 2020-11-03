@@ -316,7 +316,6 @@ export default new Vuex.Store({
         const { data } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest`, {
           name
         });
-        console.log('logged in with', data);
         commit('setUuid', data.uuid);
         commit('addUser', new User({
           uuid: data.uuid,
@@ -362,14 +361,14 @@ export default new Vuex.Store({
     },
     initChatListeners({ commit, getters, dispatch, state }) {
       state.chatApi.addListener({
-        message: function(message) {
+        message: function(e) {
           commit('addMessageToChannel', {
-            channelId: message.channel,
+            channelId: e.channel,
             message: new Message({
-              id: message.timetoken,
-              text: message.message.text,
-              sender: getters.userById(message.publisher) || { 
-                uuid: message.publisher,
+              id: e.timetoken,
+              text: e.message.text,
+              sender: getters.userById(e.publisher) || { 
+                uuid: e.publisher,
                 name: '?'
               }
             })
