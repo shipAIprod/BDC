@@ -5,6 +5,7 @@ import axios from 'axios';
 
 import User from '@/classes/User';
 import Channel from '@/classes/Channel';
+import Message from '@/classes/Message';
 
 Vue.use(Vuex);
 
@@ -151,6 +152,13 @@ export default new Vuex.Store({
     stopTyping(state) {
       clearInterval(state.typingInterval);
       state.typingInterval = undefined;
+    },
+    addMessageToChannel(state, { channelId, message }) {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      channel.messages.push(message);
+      if(channel.id !== state.activeChannel.id) {
+        channel.notificationCount++;
+      }
     },
     addTypingUserToChannel(state, { channelId, user }) {
       const channel = state.channels.find(({ id }) => id === channelId);
@@ -347,7 +355,7 @@ export default new Vuex.Store({
         channelGroups: [state.channelGroup],
         includeUUIDs: true
       });
-      channels[Object.keys(channels)[0]].occupants.forEach(({ uuid }) => {
+      channels && Object.keys(channels).length && channels[Object.keys(channels)[0]].occupants.forEach(({ uuid }) => {
         commit('setUserActive', uuid);
       })
       state.users.forEach((user) => dispatch('initUser', user));
@@ -355,18 +363,17 @@ export default new Vuex.Store({
     initChatListeners({ commit, getters, dispatch, state }) {
       state.chatApi.addListener({
         message: function(message) {
-          const channel = getters.channelById(message.channel);
-          channel.messages = [...channel.messages, {
-            id: message.timetoken,
-            text: message.message.text,
-            sender: getters.userById(message.publisher) || { 
-              uuid: message.publisher,
-              name: '?'
-            }
-          }]
-          if(channel.id !== state.activeChannel.id) {
-            channel.notificationCount++;
-          }
+          commit('addMessageToChannel', {
+            channelId: message.channel,
+            message: new Message({
+              id: message.timetoken,
+              text: message.message.text,
+              sender: getters.userById(message.publisher) || { 
+                uuid: message.publisher,
+                name: '?'
+              }
+            })
+          });
         },
         presence: function(e) {
           switch(e.action) {
