@@ -195,7 +195,7 @@ export default new Vuex.Store({
               uuid: data.payload.uuid,
               name: data.payload.name,
             }));
-            dispatch('initUser', getters.userById(data.payload.uuid));  
+            dispatch('initUser', getters.userById(data.payload.uuid));
           }
           break;
       }
@@ -306,6 +306,11 @@ export default new Vuex.Store({
           name
         });
         commit('setUuid', data.uuid);
+        commit('addUser', new User({
+          uuid: data.uuid,
+          name: '?',
+        }));
+        dispatch('initUser', getters.userById(data.payload.uuid));
       }
       dispatch('initChat');
     },
