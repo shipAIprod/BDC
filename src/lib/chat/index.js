@@ -86,3 +86,27 @@ export const removeChannel = async ({ channelId, channelGroup }) => {
   await removeChannelMetadata(channelId);
   await removeChannelFromGroup({ channelId, channelGroup });
 };
+
+const resetChannelMessages = (channel) =>
+  new Promise((y, n) => {
+    pubnub.deleteMessages({
+      channel
+    }, (status) => {
+      if (status.error) {
+        return n(new BallotError({
+          message: 'Failed to reset messages',
+          id: 'REMOVE_CHANNEL',
+          statusCode: 500
+        }));
+      }
+      y();
+    });
+  })
+
+export const resetMessages = async(channels) => {
+  const promises = [];
+  channels.forEach((channel) => {
+    promises.push(resetChannelMessages(channel));
+  });
+  return Promise.all(promises);
+}

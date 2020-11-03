@@ -215,9 +215,6 @@
               <th>Description</th>
               <th width="1%"></th>
             </tr>
-            <tr class="empty">
-              <td colspan="4">no channels found</td>
-            </tr>
           </table>
         </div>
         <hr />
@@ -239,8 +236,11 @@
             <button class="btn btn-cm btn-success" id="add-channel-button">Add Channel</button>
           </div>
         </div>
+        <div class="message-reset-block">
+          <h4 style="text-align: center;">Reset channel group messages</h4>
+          <button class="btn btn-cm btn-danger" id="reset-messages">Reset</button>
+        </div>
       </div>
-
 
       <hr>
 
@@ -285,6 +285,12 @@
             <td class="col-md-3">
               <button class="btn btn-danger btn-sm delete-channel">Delete</button>
             </td>
+          </tr>
+        </table>
+
+        <table>
+          <tr class="empty">
+            <td colspan="4">no channels found</td>
           </tr>
         </table>
       </div>

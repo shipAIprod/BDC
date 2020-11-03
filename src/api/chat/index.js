@@ -70,3 +70,24 @@ export const removeChannel = async (req, res, next) => {
     next(e);
   }
 };
+
+export const resetMessages = async (req, res, next) => {
+  try {
+    const {
+      user: {
+        accountName
+      },
+      body: {
+        channels
+      }
+    } = req;
+    await chatLib.resetMessages(JSON.parse(channels));
+    clients.broadcast('/user', accountName, 'resetChatMessages', {
+      action: 'resetMessages',
+      channelGroup: accountName
+    });
+    res.sendStatus(204);
+  } catch (e) {
+    next(e);
+  }
+};

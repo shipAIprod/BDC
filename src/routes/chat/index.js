@@ -9,5 +9,8 @@ router.post(['/channel', '/channels'],
 router.delete('/channel/:channelId',
   chatApi.removeChannel
 );
+router.delete('/messages',
+  chatApi.resetMessages
+);
 
 module.exports = router;
