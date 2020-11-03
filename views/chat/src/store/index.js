@@ -190,7 +190,7 @@ export default new Vuex.Store({
             console.log(1);
             commit('updateUser', {
               uuid: data.payload.uuid,
-              name: data.payload.name,
+              name: data.payload.name,  
             })
           } else {
             console.log(2);
@@ -318,6 +318,7 @@ export default new Vuex.Store({
       dispatch('initChat');
     },
     initActiveUser({ getters, state, commit }) {
+      console.log(state.uuid, getters.userById(state.uuid));
       commit('setActiveUser', getters.userById(state.uuid));
     },
     initUserChannel({ commit, getters, dispatch }, user) {
