@@ -181,12 +181,12 @@ export default new Vuex.Store({
           break;
       }
     },
-    chatUserUpdate({ dispatch, getters }, data) {
+    chatUserUpdate({ dispatch, commit, getters }, data) {
       console.log('chatUserUpdate', data);
       switch(data.action) {
         case 'chatUserUpdate':
           if(getters.userById(data.payload.uuid)) {
-            dispatch('updateUser', {
+            commit('updateUser', {
               uuid: data.payload.uuid,
               name: data.payload.name,
             })
