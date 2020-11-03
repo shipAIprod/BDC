@@ -185,12 +185,15 @@ export default new Vuex.Store({
       console.log('chatUserUpdate', data);
       switch(data.action) {
         case 'chatUserUpdate':
+          console.log(data.payload.uuid, getters.userById(data.payload.uuid));
           if(getters.userById(data.payload.uuid)) {
+            console.log(1);
             commit('updateUser', {
               uuid: data.payload.uuid,
               name: data.payload.name,
             })
           } else {
+            console.log(2);
             commit('addUser', new User({
               uuid: data.payload.uuid,
               name: data.payload.name,
