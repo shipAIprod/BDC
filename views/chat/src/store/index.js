@@ -418,12 +418,11 @@ export default new Vuex.Store({
       }));
     },
     async initChat({ dispatch }) {
+      dispatch('initActiveUser');
       dispatch('initChatApi');
       dispatch('initChatListeners');
-      await dispatch('loadUsers');
       dispatch('initUsers');
       dispatch('initChannels');
-      dispatch('initActiveUser');
     },
   },
   modules: {

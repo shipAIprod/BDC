@@ -55,11 +55,13 @@ export default {
     ...mapActions([
       'loginUser',
       'setChannelGroup',
+      'loadUsers',
     ])
   },
   async mounted() {
     if(this.group) {
       this.setChannelGroup(this.group);
+      await this.loadUsers();
     }
 
     if(this.name) {
