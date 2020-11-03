@@ -244,7 +244,7 @@ export default new Vuex.Store({
       );
       dispatch('stopTyping');
     },
-    async loadAllMessages({ state }, { channelId, startTimeToken = 0 }) {
+    loadAllMessages({ state }, { channelId, startTimeToken = 0 }) {
       return new Promise((y) => {
         state.chatApi.history({
           channel: channelId,
@@ -263,6 +263,7 @@ export default new Vuex.Store({
         const { messages: newMessages, startTimeToken: newStartTimeToken } = await dispatch('loadAllMessages', { channelId, startTimeToken });
         startTimeToken = newStartTimeToken;
         messages = messages.concat(newMessages);
+        console.log('all messages', newMessages.length, messages.length, messages%100 === 0);
       } while(messages.length > 0 && messages%100 === 0);
       console.log('all messages', messages.length);
       commit('setChannelMessages', {
