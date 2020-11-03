@@ -275,8 +275,13 @@ export default new Vuex.Store({
     },
     addChannel({ state, commit }, channel) {
       state.subscribeQueue.push(channel.id);
-      state.subscribeTimeout && clearTimeout(state.subscribeTimeout);
+      if(state.subscribeTimeout) {
+        console.log('sub debounce', state.subscribeQueue);
+        clearTimeout(state.subscribeTimeout);
+        state.subscribeTimeout = undefined;
+      }
       state.subscribeTimeout = setTimeout(() => {
+        console.log('sub', state.subscribeQueue);
         state.chatApi.subscribe({
           channels: state.subscribeQueue,
           withPresence: true
