@@ -313,7 +313,7 @@ export default new Vuex.Store({
           uuid: data.uuid,
           name: '?',
         }));
-        dispatch('initUser', getters.userById(data.payload.uuid));
+        dispatch('initUser', getters.userById(data.uuid));
       }
       dispatch('initChat');
     },
