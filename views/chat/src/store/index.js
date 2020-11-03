@@ -263,9 +263,8 @@ export default new Vuex.Store({
         const { messages: newMessages, startTimeToken: newStartTimeToken } = await dispatch('loadAllMessages', { channelId, startTimeToken });
         startTimeToken = newStartTimeToken;
         messages = messages.concat(newMessages);
-        console.log('loop', newMessages.length, messages.length, messages.length%100 === 0);
       } while(messages.length > 0 && messages.length%100 === 0);
-      console.log('all messages', messages.length);
+      console.log('all messages', messages[0]);
       commit('setChannelMessages', {
         channelId,
         messages: messages.filter(({ meta }) => meta).map(({ timetoken, entry, meta }) => {
