@@ -364,10 +364,11 @@ export default new Vuex.Store({
           console.log('presence', e);
           switch(e.action) {
             case 'join':
-              dispatch('addUser', new User({
+              commit('addUser', new User({
                 uuid: e.uuid,
                 name: '...'
               }));
+              dispatch('initUser', getters.userById(e.uuid));
               commit('setUserActive', e.uuid);
               break;
             case 'leave':
