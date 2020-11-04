@@ -54,6 +54,7 @@ section {
     flex: 1;
     padding: 0 20px 0 0;
     width: 100%;
+    background: #fff;
   }
 
   .spacer {
