@@ -145,6 +145,9 @@ $('#add-channel-button').on('click', function(e) {
   addChannel(data, function() {
     data.id = id;
     addChannelRow(data);
+    $('#channel-id').val('');
+    $('#channel-name').val('');
+    $('#channel-description').val('');
   });
 });
 
@@ -208,7 +211,8 @@ const requestErrorHandler = function(error, message) {
   if (error.status === 401) {
     window.location.href = redirectPath;
   }
-  message = message || error.responseJSON.error + ' <br> ' + error.responseJSON.message;
+  const errorHeader = message || (error.responseJSON || {}).error || '';
+  message = (errorHeader ? ' <br> ' : '') + error.responseJSON.message
   showErrorMessage(message);
   console.log(message, error);
 };

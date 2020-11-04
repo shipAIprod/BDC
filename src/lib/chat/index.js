@@ -9,12 +9,11 @@ export const createChannel = async ({ channelId, channelGroup }) => {
         channelGroup
       },
       (status) => {
-
         if (status.error) {
           return n(new BallotError({
             message: 'Failed to create a channel',
             id: 'CREATE_CHANNEL',
-            statusCode: 500
+            statusCode: 400
           }));
         }
         y();
