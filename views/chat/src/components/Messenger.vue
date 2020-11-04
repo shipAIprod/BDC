@@ -42,7 +42,7 @@ section {
 
 .communicator {
   position: absolute;
-  display: table;
+  // display: table;
   bottom: 0;
   left: 0;
   right: 0;
@@ -51,13 +51,13 @@ section {
   z-index: 1;
 
   > .inner {
-    display: table-cell;
+    // display: table-cell;
     padding: 0 20px 0 0;
     width: 100%;
   }
 
   .spacer {
-    display: table-cell;
+    // display: table-cell;
     font-size: 0;
     height: 30px;
     scrollbar-color: rgba(0,0,0,0) rgba(0,0,0,1);
