@@ -8,9 +8,8 @@
       <Avatar :name="name" />
     </div>
     <div class="label">
-      <span>{{name}}
-        <span class="you" v-if="you">you</span>
-      </span>
+      {{name}}
+      <span class="you" v-if="you">you</span>
     </div>
     <div v-if="notificationCount" class="notification">
       <div class="bulb">
@@ -83,12 +82,13 @@ export default {
   letter-spacing: 0.08px;
   font-weight: 400;
   vertical-align: middle;
- 
- > span {
-   white-space: nowrap;
-   text-overflow: ellipsis;
-   overflow: hidden;
- }
+  max-width: 0;
+
+  > span {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
 
   .you {
     opacity: 0.6;
