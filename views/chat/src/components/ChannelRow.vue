@@ -9,7 +9,9 @@
     </div>
     <div class="label">
       {{name}}
-      <span class="you" v-if="you">you</span>
+    </div>
+    <div class="you">
+      you
     </div>
     <div v-if="notificationCount" class="notification">
       <div class="bulb">
@@ -83,17 +85,21 @@ export default {
   font-weight: 400;
   vertical-align: middle;
   max-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
 
-  > span {
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    overflow: hidden;
-  }
-
-  .you {
-    opacity: 0.6;
-    padding: 0 0 0 10px;
-  }
+.you {
+  display: table-cell;
+  font-size: 14.4px;
+  padding: 0 10px 0;
+  width: 1px;
+  letter-spacing: 0.08px;
+  font-weight: 400;
+  vertical-align: middle;
+  opacity: 0.6;
+  padding: 0 0 0 10px;
 }
 
 .notification {
