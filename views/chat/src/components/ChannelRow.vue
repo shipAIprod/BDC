@@ -10,7 +10,7 @@
     <div class="label">
       {{name}}
     </div>
-    <div class="you">
+    <div v-if="you" class="you">
       you
     </div>
     <div v-if="notificationCount" class="notification">
