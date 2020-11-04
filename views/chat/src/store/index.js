@@ -168,6 +168,7 @@ export default new Vuex.Store({
   },
   actions: {
     chatChannel({ dispatch }, data) {
+      console.log('chat channel ws', data);
       switch(data.action) {
         case 'chatChannel':
           switch(data.payload.action) {
@@ -398,7 +399,7 @@ export default new Vuex.Store({
           }
         },
         signal: function (e) {
-          const afkId = `${e.channel}_${e.publisher}`;
+          const typingId = `${e.channel}_${e.publisher}`;
           
           switch(e.message) {
             case 'typing_on':
@@ -406,8 +407,8 @@ export default new Vuex.Store({
                 channelId: e.channel,
                 user: getters.userById(e.publisher)
               })
-              clearTimeout(state.typingAfkIntervals[afkId]);
-              state.typingAfkIntervals[afkId] = setTimeout(() => {
+              clearTimeout(state.typingAfkIntervals[typingId]);
+              state.typingAfkIntervals[typingId] = setTimeout(() => {
                 commit('removeTypingUserFromChannel', {
                   channelId: e.channel,
                   user: getters.userById(e.publisher)
