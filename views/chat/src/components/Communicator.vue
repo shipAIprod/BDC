@@ -97,7 +97,6 @@ input {
   padding: 12px 15px;
   font-size: 16px;
   height: 40px;
-  line-height: 1;
   box-sizing: border-box;
   transition: box-shadow .25s ease-out, 
     border-color .2s;
