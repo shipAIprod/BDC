@@ -13,12 +13,12 @@
 </template>
 
 <script>
-import { mapActions, mapGetters, mapState } from 'vuex';
+import { mapGetters, mapState } from 'vuex';
 
-import ChannelRow from '@/components/ChannelRow.vue';
+import ChannelRow from '@/components/ChannelRow';
 
 export default {
-  name: 'Channels',
+  name: 'Users',
   components: {
     ChannelRow
   },
@@ -29,11 +29,6 @@ export default {
     ...mapState([
       'channels',
       'activeUser'
-    ])
-  },
-  methods: {
-    ...mapActions([
-      'setActiveChannel'
     ])
   }
 }

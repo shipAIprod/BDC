@@ -62,9 +62,11 @@ export default new Vuex.Store({
   },
   mutations: {
     SOCKET_ONOPEN (state) {
+      console.log('ws open');
       state.ballotWSConnected = true;
     },
-    SOCKET_ONCLOSE (state)  {
+    SOCKET_ONCLOSE (state) {
+      console.log('ws closed');
       state.ballotWSConnected = false;
     },
     SOCKET_ONERROR (state, event)  {
@@ -168,6 +170,7 @@ export default new Vuex.Store({
   },
   actions: {
     chatChannel({ dispatch }, data) {
+      console.log('chat channel ws', data);
       switch(data.action) {
         case 'chatChannel':
           switch(data.payload.action) {
@@ -186,6 +189,7 @@ export default new Vuex.Store({
       }
     },
     chatUserUpdate({ dispatch, commit, getters }, data) {
+      console.log('chat user ws', data);
       switch(data.action) {
         case 'chatUserUpdate':
           if(getters.userById(data.payload.uuid)) {
@@ -398,7 +402,7 @@ export default new Vuex.Store({
           }
         },
         signal: function (e) {
-          const afkId = `${e.channel}_${e.publisher}`;
+          const typingId = `${e.channel}_${e.publisher}`;
           
           switch(e.message) {
             case 'typing_on':
@@ -406,8 +410,8 @@ export default new Vuex.Store({
                 channelId: e.channel,
                 user: getters.userById(e.publisher)
               })
-              clearTimeout(state.typingAfkIntervals[afkId]);
-              state.typingAfkIntervals[afkId] = setTimeout(() => {
+              clearTimeout(state.typingAfkIntervals[typingId]);
+              state.typingAfkIntervals[typingId] = setTimeout(() => {
                 commit('removeTypingUserFromChannel', {
                   channelId: e.channel,
                   user: getters.userById(e.publisher)

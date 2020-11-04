@@ -13,16 +13,18 @@
 <script>
 import { mapActions, mapState } from 'vuex';
 
-import Users from '@/components/Users.vue';
-import Groups from '@/components/Groups.vue';
-import Messenger from '@/components/Messenger.vue';
+import Users from '@/components/Users';
+import Groups from '@/components/Groups';
+import Messenger from '@/components/Messenger';
 
 export default {
   name: 'Chat',
-  props: [
-    'name',
-    'group'
-  ],
+  data() {
+    return {
+      name: undefined,
+      group: undefined
+    }
+  },
   components: {
     Groups,
     Users,
@@ -59,6 +61,10 @@ export default {
     ])
   },
   async mounted() {
+    const urlParams = new URLSearchParams(window.location.search);
+    this.group = urlParams.get('group');
+    this.name = urlParams.get('name');
+
     if(this.group) {
       this.setChannelGroup(this.group);
       await this.loadUsers();
