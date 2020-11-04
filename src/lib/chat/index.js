@@ -12,7 +12,7 @@ export const createChannel = async ({ channelId, channelGroup }) => {
       message: (e.status.errorData || {}).message || 'Failed to create a channel',
       id: 'CREATE_CHANNEL',
       statusCode: 400
-    })
+    });
   }
 };
 
@@ -33,7 +33,7 @@ export const setChannelMeta = async ({ name, channelId, description, channelGrou
       message: (e.status.errorData || {}).message || 'Failed to set Metadata for the channel',
       id: 'SET_CHANNEL_META',
       statusCode: 400
-    })
+    });
   }
 };
 
@@ -47,7 +47,7 @@ const removeChannelMetadata = async (channel) => {
       message: (e.status.errorData || {}).message || 'Failed to remove channel metadata',
       id: 'REMOVE_CHANNEL_METADATA',
       statusCode: 500
-    })
+    });
   }
 }
 
@@ -62,7 +62,7 @@ const removeChannelFromGroup = async ({ channelId, channelGroup }) => {
       message: (e.status.errorData || {}).message || 'Failed to remove channel from channel group',
       id: 'REMOVE_CHANNEL',
       statusCode: 500
-    })
+    });
   }
 }
 
