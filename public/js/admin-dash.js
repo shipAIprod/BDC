@@ -565,9 +565,7 @@ const fillChannelList = function(accountName) {
   if (!accountName) return;
   getChannelList(accountName, function(data) {
     $('.channel-list table tr:gt(2)').remove();
-    for (var i = 0; i < data.length; i++) {
-      addChannelRow(data[i]);
-    }
+    data.forEach((row) => addChannelRow(row));
   });
 }
 

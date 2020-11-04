@@ -13,9 +13,9 @@
 <script>
 import { mapActions, mapState } from 'vuex';
 
-import Users from '@/components/Users.vue';
-import Groups from '@/components/Groups.vue';
-import Messenger from '@/components/Messenger.vue';
+import Users from '@/components/Users';
+import Groups from '@/components/Groups';
+import Messenger from '@/components/Messenger';
 
 export default {
   name: 'Chat',

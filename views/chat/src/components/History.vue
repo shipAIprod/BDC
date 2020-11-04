@@ -34,7 +34,7 @@
 <script>
 import { mapState } from 'vuex';
 
-import Message from '@/components/Message.vue';
+import Message from '@/components/Message';
 
 export default {
   name: 'History',

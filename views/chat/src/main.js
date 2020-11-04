@@ -5,7 +5,7 @@ import Vue from 'vue';
 import VueChatScroll from 'vue-chat-scroll';
 import VueNativeSock from 'vue-native-websocket';
 
-import App from './App.vue';
+import App from './App';
 import router from './router';
 import store from './store';
 

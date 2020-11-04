@@ -8,7 +8,7 @@
 <script>
 import { mapState } from 'vuex';
 
-import Admin from '@/components/Admin.vue';
+import Admin from '@/components/Admin';
 
 export default {
   name: 'App',
