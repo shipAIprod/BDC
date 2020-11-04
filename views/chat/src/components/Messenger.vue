@@ -4,7 +4,10 @@
       <History />
     </div>
     <div class="communicator">
-      <Communicator />
+      <div class="inner">
+        <Communicator />
+      </div>
+      <div class="spacer"></div>
     </div>
   </section>
 </template>
@@ -42,10 +45,19 @@ section {
   bottom: 0;
   left: 0;
   right: 0;
-  overflow-y: scroll;
   padding: 0 20px 0 0;
   height: 60px;
   z-index: 1;
-  scrollbar-color: rgba(0,0,0,0) rgba(0,0,0,0);
+
+  > .inner {
+
+  }
+
+  .spacer {
+    font-size: 0;
+    scrollbar-color: rgba(0,0,0,0) rgba(0,0,0,1);
+    position: relative;
+    overflow-y: scroll;
+  }
 }
 </style>
