@@ -68,6 +68,9 @@ export default {
     submit(e) {
       e.stopPropagation();
       e.preventDefault();
+      if(this.message.length === 0) {
+        return;
+      }
 
       this.sendMessage(this.message);
       this.message = '';
