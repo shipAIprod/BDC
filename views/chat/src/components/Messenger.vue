@@ -58,9 +58,10 @@ section {
 
   .spacer {
     flex: 0 0 auto;
+    opacity: 0;
     font-size: 0;
     height: 30px;
-    scrollbar-color: rgba(0,0,0,0) rgba(0,0,0,1);
+    scrollbar-color: rgba(0,0,0,0) rgba(0,0,0,0);
     position: relative;
     overflow-y: scroll;
   }
