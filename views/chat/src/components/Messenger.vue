@@ -45,15 +45,18 @@ section {
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 0 20px 0 0;
+  padding: 0 0 0 0;
   height: 60px;
   z-index: 1;
 
   > .inner {
-
+    display: table-cell;
+    padding: 0 20px 0 0;
+    width: 100%;
   }
 
   .spacer {
+    display: table-cell;
     font-size: 0;
     scrollbar-color: rgba(0,0,0,0) rgba(0,0,0,1);
     position: relative;
