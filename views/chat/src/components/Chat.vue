@@ -55,7 +55,9 @@ export default {
     ])
   },
   async mounted() {
-    const { group, name } = new URLSearchParams(window.location.search);
+    const urlParams = new URLSearchParams(window.location.search);
+    const group = urlParams.get('group');
+    const name = urlParams.get('name');
 
     if(group) {
       this.setChannelGroup(group);
