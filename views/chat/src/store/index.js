@@ -62,9 +62,11 @@ export default new Vuex.Store({
   },
   mutations: {
     SOCKET_ONOPEN (state) {
+      console.log('ws open');
       state.ballotWSConnected = true;
     },
-    SOCKET_ONCLOSE (state)  {
+    SOCKET_ONCLOSE (state) {
+      console.log('ws closed');
       state.ballotWSConnected = false;
     },
     SOCKET_ONERROR (state, event)  {
