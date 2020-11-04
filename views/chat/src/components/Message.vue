@@ -1,9 +1,7 @@
 <template>
   <div class="message">
     <div class="sidebar">
-      <div class="img">
-        <Avatar :name="sender.name" />
-      </div>
+      <Avatar :name="sender.name" />
     </div>
     <div class="main">
       <div class="name">
@@ -15,7 +13,7 @@
 </template>
 
 <script>
-import Avatar from '@/components/Avatar.vue';
+import Avatar from '@/components/Avatar';
 
 export default {
   name: 'Message',

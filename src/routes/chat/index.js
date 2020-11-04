@@ -3,7 +3,7 @@ import * as chatApi from '../../api/chat';
 
 const router = express.Router();
 
-router.post(['/channel', '/channels'],
+router.post('/channel',
   chatApi.createChannel
 );
 router.delete('/channel/:channelId',

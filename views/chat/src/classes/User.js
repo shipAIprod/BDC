@@ -1,8 +1,8 @@
 export default class User {
-  constructor({ uuid, name }) {
+  constructor({ uuid, name = '', active = false }) {
     this.uuid = uuid;
     this.name = name;
-    this.active = false;
+    this.active = active;
     this.channel = [];
   }
 }

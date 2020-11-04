@@ -18,13 +18,13 @@
 </template>
 
 <script>
-import { mapActions, mapGetters, mapState } from 'vuex';
+import { mapGetters, mapState } from 'vuex';
 
-import Notification from '@/components/Notification.vue';
-import ChannelRow from '@/components/ChannelRow.vue';
+import Notification from '@/components/Notification';
+import ChannelRow from '@/components/ChannelRow';
 
 export default {
-  name: 'Channels',
+  name: 'Groups',
   components: {
     Notification,
     ChannelRow
@@ -36,13 +36,7 @@ export default {
     ...mapState([
       'channelGroup',
       'channelGroupConnected',
-      'channelGroupLoaded',
-      'activeChannel',
-    ])
-  },
-  methods: {
-    ...mapActions([
-      'setActiveChannel'
+      'channelGroupLoaded'
     ])
   }
 }

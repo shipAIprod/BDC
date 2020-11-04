@@ -5,8 +5,7 @@ import Vue from 'vue';
 import VueChatScroll from 'vue-chat-scroll';
 import VueNativeSock from 'vue-native-websocket';
 
-import App from './App.vue';
-import router from './router';
+import App from './App';
 import store from './store';
 
 cssVars();
@@ -22,7 +21,6 @@ Vue.use(VueNativeSock, process.env.VUE_APP_AWS_WEBSOCKET_URL, {
 });
 
 new Vue({
-  router,
   store,
   render: h => h(App)
 }).$mount('#app')

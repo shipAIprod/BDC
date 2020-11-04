@@ -49,7 +49,7 @@ const removeChannelMetadata = async (channel) => {
       statusCode: 500
     });
   }
-}
+};
 
 const removeChannelFromGroup = async ({ channelId, channelGroup }) => {
   try {
@@ -64,7 +64,7 @@ const removeChannelFromGroup = async ({ channelId, channelGroup }) => {
       statusCode: 500
     });
   }
-}
+};
 
 export const removeChannel = async ({ channelId, channelGroup }) => {
   await removeChannelMetadata(channelId);

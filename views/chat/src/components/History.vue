@@ -19,7 +19,7 @@
         </div>
 
         <Message
-          v-for="message in day" :key="message.id"
+          v-for="(message, index) in day" :key="index"
           :text="message.text"
           :time="message.id"  
           :sender="message.sender"
@@ -34,7 +34,7 @@
 <script>
 import { mapState } from 'vuex';
 
-import Message from '@/components/Message.vue';
+import Message from '@/components/Message';
 
 export default {
   name: 'History',

@@ -4,7 +4,7 @@
     @click="setActiveChannelById(channelId)"
     :class="{ 'selected': channelId === (activeChannel || {}).id }"
   >
-    <div class="img">
+    <div class="img-col">
       <Avatar :name="name" />
     </div>
     <div class="label">
@@ -21,7 +21,7 @@
 <script>
 import { mapActions, mapState } from 'vuex';
 
-import Avatar from '@/components/Avatar.vue';
+import Avatar from '@/components/Avatar';
 
 export default {
   name: 'ChannelRow',
@@ -69,11 +69,9 @@ export default {
   }
 }
 
-.img {
+.img-col {
   display: table-cell;
   width: 1px;
-  border-radius: 50%;
-  text-align: center;
 }
 
 .label {
