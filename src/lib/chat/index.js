@@ -11,7 +11,7 @@ export const createChannel = async ({ channelId, channelGroup }) => {
       (status) => {
         if (status.error) {
           return n(new BallotError({
-            message: 'Failed to create a channel',
+            message: (status.errorData || {}).message || 'Failed to create a channel',
             id: 'CREATE_CHANNEL',
             statusCode: 400
           }));
@@ -36,7 +36,7 @@ export const setChannelMeta = async ({ name, channelId, description, channelGrou
     }, (status) => {
       if (status.error) {
         return n(new BallotError({
-          message: 'Failed to set Metadata for the channel',
+          message: (status.errorData || {}).message || 'Failed to set Metadata for the channel',
           id: 'CREATE_CHANNEL',
           statusCode: 500
         }));
@@ -53,7 +53,7 @@ const removeChannelMetadata = (channel) => {
     }, (status) => {
       if (status.error) {
         return n(new BallotError({
-          message: 'Failed to remove channel metadata',
+          message: (status.errorData || {}).message || 'Failed to remove channel metadata',
           id: 'REMOVE_CHANNEL_METADATA',
           statusCode: 500
         }));
@@ -71,7 +71,7 @@ const removeChannelFromGroup = ({ channelId, channelGroup }) => {
     }, (status) => {
       if (status.error) {
         return n(new BallotError({
-          message: 'Failed to remove channel from channel group',
+          message: (status.errorData || {}).message || 'Failed to remove channel from channel group',
           id: 'REMOVE_CHANNEL',
           statusCode: 500
         }));
