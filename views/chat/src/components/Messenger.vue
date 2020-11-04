@@ -59,6 +59,7 @@ section {
   .spacer {
     display: table-cell;
     font-size: 0;
+    height: 30px;
     scrollbar-color: rgba(0,0,0,0) rgba(0,0,0,1);
     position: relative;
     overflow-y: scroll;
