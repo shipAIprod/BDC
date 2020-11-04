@@ -42,6 +42,7 @@ section {
 
 .communicator {
   position: absolute;
+  display: table;
   bottom: 0;
   left: 0;
   right: 0;
