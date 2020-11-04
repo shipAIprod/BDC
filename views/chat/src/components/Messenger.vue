@@ -57,7 +57,7 @@ section {
   }
 
   .spacer {
-    flex: 1;
+    flex: 0;
     font-size: 0;
     height: 30px;
     scrollbar-color: rgba(0,0,0,0) rgba(0,0,0,1);
