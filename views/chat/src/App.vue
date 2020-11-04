@@ -1,24 +1,16 @@
 <template>
   <div id="app">
-    <Admin v-if="adminTools" />
-    <router-view />
+    <Chat />
   </div>
 </template>
 
 <script>
-import { mapState } from 'vuex';
-
-import Admin from '@/components/Admin';
+import Chat from '@/components/Chat';
 
 export default {
   name: 'App',
   components: {
-    Admin
-  },
-  computed: {
-    ...mapState([
-      'adminTools'
-    ])
+    Chat
   }
 }
 </script>

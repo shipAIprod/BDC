@@ -19,10 +19,6 @@ import Messenger from '@/components/Messenger';
 
 export default {
   name: 'Chat',
-  props: [
-    'name',
-    'group'
-  ],
   components: {
     Groups,
     Users,
@@ -59,14 +55,16 @@ export default {
     ])
   },
   async mounted() {
-    if(this.group) {
-      this.setChannelGroup(this.group);
+    const { group, name } = new URLSearchParams(window.location.search);
+
+    if(group) {
+      this.setChannelGroup(group);
       await this.loadUsers();
     }
 
-    if(this.name) {
+    if(name) {
       await this.loginUser({ 
-        name: this.name
+        name: name
       });
     }
   }
