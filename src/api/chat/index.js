@@ -1,50 +1,50 @@
-import BallotError from '../../lib/errors/BallotError';
+import { body as checkBody } from 'express-validator';
+
 import * as chatLib from '../../lib/chat';
 import clients from '../event/clients';
+import handleValidationErrors from '../../lib/handleValidationErrors';
 
-export const createChannel = async (req, res, next) => {
-  try {
-    const {
-      data: {
-        user: {
-          accountName
+export const createChannel = [
+  checkBody('name').isString().not().isEmpty(),
+  checkBody('channelId').isString().not().isEmpty(),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        data: {
+          user: {
+            accountName
+          }
+        },
+        body: {
+          channelId,
+          name,
+          description
         }
-      },
-      body: {
+      } = req;
+      await chatLib.createChannel({
+        channelId,
+        channelGroup: accountName
+      });
+      await chatLib.setChannelMeta({
+        name,
+        channelId,
+        description,
+        channelGroup: accountName
+      });
+      clients.broadcast('/user', accountName, 'chatChannel', {
+        action: 'added',
+        channelGroup: accountName,
         channelId,
         name,
         description
-      }
-    } = req;
-    if (!channelId || !name) {
-      throw new BallotError({
-        message: 'missing parameters',
-        id: 'CREATE_CHANNEL',
-        statusCode: 400
       });
+      res.sendStatus(204);
+    } catch (e) {
+      next(e);
     }
-    await chatLib.createChannel({
-      channelId,
-      channelGroup: accountName
-    });
-    await chatLib.setChannelMeta({
-      name,
-      channelId,
-      description,
-      channelGroup: accountName
-    });
-    clients.broadcast('/user', accountName, 'chatChannel', {
-      action: 'added',
-      channelGroup: accountName,
-      channelId,
-      name,
-      description
-    });
-    res.sendStatus(204);
-  } catch (e) {
-    next(e);
   }
-};
+];
 
 export const removeChannel = async (req, res, next) => {
   try {

@@ -10,8 +10,8 @@
 </template>
 
 <script>
-import History from '@/components/History.vue';
-import Communicator from '@/components/Communicator.vue';
+import History from '@/components/History';
+import Communicator from '@/components/Communicator';
 
 export default {
   name: 'Messenger',

@@ -586,10 +586,8 @@ const fillChannelList = function(accountName) {
       return;
     }
     $('.message-reset-block').show();
+    data.forEach((row) => addChannelRow(row));
     channels = data;
-    for (var i = 0; i < data.length; i++) {
-      addChannelRow(data[i]);
-    }
   });
 }
 

@@ -62,9 +62,11 @@ export default new Vuex.Store({
   },
   mutations: {
     SOCKET_ONOPEN (state) {
+      console.log('ws open');
       state.ballotWSConnected = true;
     },
-    SOCKET_ONCLOSE (state)  {
+    SOCKET_ONCLOSE (state) {
+      console.log('ws closed');
       state.ballotWSConnected = false;
     },
     SOCKET_ONERROR (state, event)  {
@@ -168,6 +170,7 @@ export default new Vuex.Store({
   },
   actions: {
     chatChannel({ dispatch }, data) {
+      console.log('chat channel ws', data);
       switch(data.action) {
         case 'chatChannel':
           switch(data.payload.action) {
@@ -186,6 +189,7 @@ export default new Vuex.Store({
       }
     },
     chatUserUpdate({ dispatch, commit, getters }, data) {
+      console.log('chat user ws', data);
       switch(data.action) {
         case 'chatUserUpdate':
           if(getters.userById(data.payload.uuid)) {
@@ -244,25 +248,41 @@ export default new Vuex.Store({
       );
       dispatch('stopTyping');
     },
-    async initChannelMessages({ state, commit, getters }, channelId) {
-      const { messages } = await state.chatApi.history({
-        channel: channelId,
-        includeMeta: true,
-        stringifiedTimeToken: true,
-        count: 100
+    loadAllMessages({ state }, { channelId, startTimeToken = 0 }) {
+      return new Promise((y) => {
+        state.chatApi.history({
+          channel: channelId,
+          includeMeta: true,
+          stringifiedTimeToken: true,
+          start: startTimeToken
+        }, async (status, data) => {
+          y(data);
+        });
       });
+    },
+    async initChannelMessages({ commit, getters, dispatch }, channelId) {
+      let messages = [];
+      let startTimeToken = 0;
+      do {
+        const { messages: newMessages, startTimeToken: newStartTimeToken } = await dispatch('loadAllMessages', { channelId, startTimeToken });
+        startTimeToken = newStartTimeToken;
+        messages = messages.concat(newMessages);
+      } while(messages.length > 0 && messages.length%100 === 0);
+
       commit('setChannelMessages', {
         channelId,
-        messages: messages.filter(({ meta }) => meta).map(({ timetoken, entry, meta }) => {
+        messages: messages.filter(({ meta }) => {
+          return meta
+        }).map(({ timetoken, entry, meta }) => {
           return {
             id: timetoken,
             text: entry.text,
             sender: getters.userById(meta.senderUuid) || { 
               uuid: meta.senderUuid,
-              name: '?'
+              name: 'Unknown'
             }
           }
-        }) 
+        })
       });
     },
     addChannel({ state, commit }, channel) {
@@ -315,7 +335,6 @@ export default new Vuex.Store({
         commit('setUuid', data.uuid);
         commit('addUser', new User({
           uuid: data.uuid,
-          name: '?',
         }));
       }
       dispatch('initChat');
@@ -364,7 +383,6 @@ export default new Vuex.Store({
               text: e.message.text,
               sender: getters.userById(e.publisher) || { 
                 uuid: e.publisher,
-                name: '?'
               }
             })
           });
@@ -374,7 +392,6 @@ export default new Vuex.Store({
             case 'join':
               commit('addUser', new User({
                 uuid: e.uuid,
-                name: '?'
               }));
               dispatch('initUser', getters.userById(e.uuid));
               commit('setUserActive', e.uuid);
@@ -385,7 +402,7 @@ export default new Vuex.Store({
           }
         },
         signal: function (e) {
-          const afkId = `${e.channel}_${e.publisher}`;
+          const typingId = `${e.channel}_${e.publisher}`;
           
           switch(e.message) {
             case 'typing_on':
@@ -393,8 +410,8 @@ export default new Vuex.Store({
                 channelId: e.channel,
                 user: getters.userById(e.publisher)
               })
-              clearTimeout(state.typingAfkIntervals[afkId]);
-              state.typingAfkIntervals[afkId] = setTimeout(() => {
+              clearTimeout(state.typingAfkIntervals[typingId]);
+              state.typingAfkIntervals[typingId] = setTimeout(() => {
                 commit('removeTypingUserFromChannel', {
                   channelId: e.channel,
                   user: getters.userById(e.publisher)
