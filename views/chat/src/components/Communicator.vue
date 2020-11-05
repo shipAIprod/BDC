@@ -86,7 +86,7 @@ section {
   background: #fff;
 
   @media only screen and (max-width: 768px) {
-    padding-left: 10px;
+    padding-left: 16px;
   }
 }
 
@@ -129,5 +129,10 @@ button {
   font-style: italic;
   line-height: 1;
   margin: 5px 16px;
+
+  @media only screen and (max-width: 768px) {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
 }
 </style>

@@ -57,7 +57,7 @@ section {
     background: #fff;
 
     @media only screen and (max-width: 768px) {
-      padding-right: 10px;
+      padding-right: 16px;
     }
   }
 
