@@ -13,7 +13,8 @@ export default {
   ],
   computed: {
     backgroundImage()  {
-      return `url('${this.image}');`;
+      console.log(this.image);
+      return this.image && `url('${this.image}')`;
     },
     backgroundColor() {
       return this.name && `#${this.intToRGB(this.hashCode(this.name))}` || '';
