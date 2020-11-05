@@ -4,7 +4,7 @@
       <Groups />
       <Users v-if="activeUser" />
     </section>
-    <section class="messenger">
+    <section class="messenger" @click="closeSidebar()">
       <Messenger v-if="activeChannel" />
     </section>
   </section>
@@ -55,10 +55,14 @@ export default {
     }
   },
   methods: {
+    closeSidebar() {
+      this.isSidebarOpen && this.setIsSidebarOpen(false);
+    },
     ...mapActions([
       'loginUser',
       'setChannelGroup',
       'loadUsers',
+      'setIsSidebarOpen'
     ])
   },
   async mounted() {
