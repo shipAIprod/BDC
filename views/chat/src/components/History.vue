@@ -2,7 +2,7 @@
   <section>
     <div class="header">
       <div class="close">
-        <fa-icon :icon="['far', 'angle-left']" />
+        <fa-icon :icon="['fas', 'angle-left']" />
       </div>
       <div class="label">
         <h5>{{activeChannel.name}}</h5>
