@@ -84,6 +84,10 @@ section {
   padding: 0 0 0 20px;
   box-sizing: border-box;
   background: #fff;
+
+  @media only screen and (max-width: 768px) {
+    padding-left: 10px;
+  }
 }
 
 input {
