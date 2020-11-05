@@ -19,7 +19,11 @@ export default {
       return this.name && `#${this.intToRGB(this.hashCode(this.name))}` || '';
     },
     altName() {
-      return (this.name || '').split(' ').map((part) => part.substring(0,1)).join('');
+      return (this.name || '')
+        .split(' ')
+        .slice(0, 2)
+        .map((part) => part.substring(0,1))
+        .join('');
     }
   },
   methods: {
