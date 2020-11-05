@@ -85,6 +85,7 @@ export default {
   position: relative;
   width: 100%;
   height: 100%;
+  left: 0;
   transition: left 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 }
 
