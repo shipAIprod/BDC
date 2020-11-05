@@ -5,7 +5,7 @@
         <button @click="back()">
           <fa-icon 
             :icon="['fas', 'angle-left']" 
-            size="lg" 
+            size="4x" 
           />
         </button>
       </div>
@@ -146,7 +146,7 @@ section {
       border: 0;
       width: 35px;
       height: 35px;
-      background: #fff;
+      background: #eaebef;
       border-radius: 8px;
       cursor: pointer;
 
