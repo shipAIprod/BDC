@@ -1,7 +1,7 @@
 <template>
   <section>
     <h5>Direct Messages</h5>
-
+    {{activeUsers}}
     <ChannelRow
       v-for="user in activeUsers" :key="user.uuid"
       :channel-id="user.channel.id"
