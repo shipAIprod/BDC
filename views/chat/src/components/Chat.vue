@@ -1,6 +1,9 @@
 <template>
   <section id="chat">
-    <section class="sidebar">
+    <section
+      class="sidebar" 
+      :class="{ open: sidebarOpen }"
+    >
       <Groups />
       <Users v-if="activeUser" />
     </section>
@@ -35,7 +38,8 @@ export default {
       'activeChannel',
       'activeUser',
       'channelGroup',
-      'ballotWSConnected'
+      'ballotWSConnected',
+      'sidebarOpen'
     ])
   },
   watch: {

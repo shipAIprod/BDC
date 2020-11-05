@@ -2,10 +2,12 @@
   <section>
     <div class="header">
       <div class="close">
-        <fa-icon 
-          :icon="['fas', 'angle-left']" 
-          size="lg" 
-        />
+        <button @click="back()">
+          <fa-icon 
+            :icon="['fas', 'angle-left']" 
+            size="lg" 
+          />
+        </button>
       </div>
       <div class="label">
         <h5>{{activeChannel.name}}</h5>
@@ -37,7 +39,7 @@
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import { mapActions, mapState } from 'vuex';
 
 import Message from '@/components/Message';
 
@@ -74,6 +76,9 @@ export default {
     ])
   },
   methods: {
+    back() {
+      this.setSidebarOpen(true);
+    },
     formattedDate(key) {
       const date = this.$moment(key);
       switch(this.diffDays(date)) {
@@ -95,7 +100,10 @@ export default {
   },
   updated() {
     this.scroll();
-  }
+  },
+  ...mapActions([
+    'setSidebarOpen'
+  ])
 }
 </script>
 

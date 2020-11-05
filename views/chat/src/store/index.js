@@ -12,6 +12,7 @@ Vue.use(Vuex);
 export default new Vuex.Store({
   state: {
     adminTools: false,
+    sidebarOpen: false,
     uuid: null,
     channelGroup: null,
     channelGroupConnected: false,
@@ -166,9 +167,15 @@ export default new Vuex.Store({
       const channel = state.channels.find(({ id }) => id === channelId);
       const userIndex = channel.typingUsers.findIndex(({ uuid }) => uuid === user.uuid);
       userIndex !== -1 && channel.typingUsers.splice(userIndex, 1);
+    },
+    setSidebarOpen(state, isOpen) {
+      state.sidebarOpen = isOpen;
     }
   },
   actions: {
+    setSidebarOpen({ commit }, isOpen) {
+      commit('setSidebarOpen', isOpen);
+    },
     chatChannel({ dispatch }, data) {
       console.log('chat channel ws', data);
       switch(data.action) {
