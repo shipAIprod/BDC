@@ -8,6 +8,7 @@ import { getCountryCallingCode } from 'libphonenumber-js';
 import userSettings from '../../controllers/user/settings';
 import registrationController from '../registration/controller';
 import * as userTemplateLib from '../../lib/userTemplates';
+import FeaturesController from '../../controllers/user/feature';
 
 export const errorResponse = (res, {status, text}) => {
   status = status || 400;
@@ -275,6 +276,33 @@ const enableTextReply = async (req, res) => {
   }
 };
 
+const setUserProperty = async (req, res, next) => {
+  try {
+    // for now only chatEnabled is supported
+    const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
+      'chatEnabled'
+    ]);
+    const {
+      userFeatures,
+      userId
+    } = req.body;
+    const promises = [];
+    Object.keys(userFeatures).forEach((propertyName) =>
+      promises.push(FeaturesController.setProperty({
+        propertyName,
+        key: 'enabled',
+        value: !!(+userFeatures[propertyName]),
+        userId,
+        allowedProperties: SET_PROPERTY_ALLOWED_KEYS
+      }))
+    );
+    await Promise.all(promises);
+    next();
+  } catch (e) {
+    next(e);
+  }
+}
+
 export const getVotersInfo = (req, res) => {
   const userId = req.query.userId;
   if(!userId) {
@@ -385,5 +413,21 @@ export const singleOperation = (req, res) => {
 };
 
 export const updateUserData = () => {
-  return [updateEventCode, updateUserLogo, updateTemplates, deleteStripeCustId, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updateTimeZone, updatePlan, updateCTAString, enableGamification, removeUserCardInfo, enableTextReply];
+  return [
+    updateEventCode,
+    updateUserLogo,
+    updateTemplates,
+    deleteStripeCustId,
+    updateExpiryDate,
+    updateResponses,
+    updatePhoneNumber,
+    updateEmail,
+    updateTimeZone,
+    updatePlan,
+    updateCTAString,
+    enableGamification,
+    removeUserCardInfo,
+    setUserProperty,
+    enableTextReply
+  ];
 };

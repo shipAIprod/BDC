@@ -193,6 +193,9 @@ const collectNewData = function() {
     newTemplates: ($('#change-templates').val() === '1') ? newTemplates : null,
     gamification: $('#gamification').val(),
     textReplyEnabled: $('#text-reply').val(),
+    userFeatures: {
+      chatEnabled: $('#enable-chat').val()
+    },
     ctaString: $('#update-cta-string').val()
   };
 };
@@ -494,6 +497,13 @@ const getUserByEmail = function(email) {
   });
 };
 
+const chatEnabled = function(features) {
+  const data = features.find(function(feature) {
+    return feature.name === 'chatEnabled'
+  });
+  return data && data.enabled === 'true';
+};
+
 const fillUserData = function(userData) {
   $(".update-user input").val('');
   $('#payment-reset').val(0);
@@ -520,6 +530,7 @@ const fillUserData = function(userData) {
   $('#change-templates').val('0').change();
   $('#gamification').val(+(userData.user.endpoint_settings && userData.user.endpoint_settings[0].canGamify));
   $('#text-reply').val(userData.user.user_setting.textReplyEnabled);
+  $('#enable-chat').val(chatEnabled(userData.user.features) ? 1 : 0);
   $('.update-user').show();
   $('#change-plan').empty();
   for(var i = 0; i < userData.plans.length; ++i) {

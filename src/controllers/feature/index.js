@@ -16,7 +16,8 @@ const featureEnabledSetting = {
   feedbackUpvotingEnabled: true,
   feedbackModerationEnabled: false,
   anonymityEnabled: false,
-  profanityFilterEnabled: false
+  profanityFilterEnabled: false,
+  chatEnabled: false
 };
 
 const addFeaturesForUser = async (userId) => {
