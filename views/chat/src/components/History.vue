@@ -123,7 +123,7 @@ section {
   height: 60px;
   width: 100%;
   box-sizing: border-box;
-  padding: 0 36px;
+  padding: 0 32px;
   border-bottom: 1px solid #eaebef;
 
   h5 {
@@ -136,6 +136,18 @@ section {
     vertical-align: middle;
     padding: 0 10px 0 0;
     width: 1px;
+
+    button {
+      border: 0;
+      padding: 10px;
+      background: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+
+      &:hover {
+        background: rgba(234, 235, 239, 0.5);   
+      }
+    }
 
     @media only screen and (max-width: 1024px) {
       display: table-cell;
