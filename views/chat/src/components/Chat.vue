@@ -87,6 +87,10 @@ export default {
   height: 100%;
   left: 0;
   transition: left 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+
+  &.sidebarOpen {
+    left: 250px;
+  }
 }
 
 .sidebar {
@@ -117,9 +121,5 @@ export default {
   @media only screen and (max-width: 1024px) {
     left: 0;
   }
-}
-
-.sidebarOpen {
-  left: 250px;
 }
 </style>
