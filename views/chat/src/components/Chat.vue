@@ -64,6 +64,8 @@ export default {
     const urlParams = new URLSearchParams(window.location.search);
     this.group = urlParams.get('group');
     this.name = urlParams.get('name');
+    this.avatar = urlParams.get('avatar');
+    this.email = urlParams.get('email');
 
     if(this.group) {
       this.setChannelGroup(this.group);
@@ -72,7 +74,9 @@ export default {
 
     if(this.name) {
       await this.loginUser({ 
-        name: this.name
+        name: this.name,
+        avatar: this.avatar,
+        email: this.email
       });
     }
   }
