@@ -136,8 +136,8 @@ button {
   margin: 5px 16px;
 
   @media only screen and (max-width: 768px) {
-    padding-left: 12px;
-    padding-right: 12px;
+    margin-left: 12px;
+    margin-right: 12px;
   }
 }
 </style>
