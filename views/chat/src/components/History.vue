@@ -144,8 +144,8 @@ section {
 
     button {
       border: 0;
-      width: 35px;
-      height: 35px;
+      width: 33px;
+      height: 33px;
       background: #eaebef;
       border-radius: 8px;
       cursor: pointer;
