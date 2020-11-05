@@ -99,6 +99,7 @@ export default {
   box-sizing: border-box;
   background: #eaebef;
   overflow: auto;
+  z-index: 1;
 
   @media only screen and (max-width: 1024px) {
     left: -250px;
