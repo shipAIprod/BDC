@@ -26,7 +26,6 @@
         />
       </div>
       <p v-if="activeChannel.init" class="empty">{{emptyText}}</p>
-      <div class="gap"></div>
     </div>
   </section>
 </template>
@@ -133,6 +132,7 @@ section {
   max-height: calc(100% - 60px);
   box-sizing: border-box;
   overflow-y: scroll;
+  scrollbar-color:rgba(47, 49, 56, 0.6) rgba(0,0,0,0);
 }
 
 .divider {
