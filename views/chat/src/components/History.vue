@@ -102,7 +102,7 @@ export default {
     this.scroll();
   },
   ...mapActions([
-    'setSidebarOpen'
+    'setIsSidebarOpen'
   ])
 }
 </script>
