@@ -2,7 +2,7 @@
   <section>
     <div class="header">
       <div class="close">
-        <font-awesome-icon icon="user-secret" />
+        <fa-icon icon="user-secret" />
       </div>
       <div class="label">
         <h5>{{activeChannel.name}}</h5>
@@ -133,6 +133,7 @@ section {
 
   .label {
     display: table-cell;
+    vertical-align: middle;
   }
 }
 
