@@ -1,5 +1,5 @@
 <template>
-  <div class="img" :style="{ backgroundImage, backgroundColor, fontColor }">
+  <div class="img" :style="{ backgroundImage, backgroundColor }">
     <span v-if="!url">{{altName}}</span>
   </div>
 </template>
@@ -12,9 +12,6 @@ export default {
     'name',
   ],
   computed: {
-    fontColor() {
-      return '';
-    },
     backgroundImage()  {
       return `url(${this.url});`;
     },
@@ -57,6 +54,7 @@ export default {
   text-align: center;
 
   span {
+    color: #fff;
     font-size: 16px;
     line-height: 33px;
     text-transform: capitalize;
