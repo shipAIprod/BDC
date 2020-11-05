@@ -26,6 +26,7 @@
       </transition>
       <StayTuned v-if="(isVoteable && !loaded) || (!isVoteable && WEBOnPollClosing === 'tuned')" />
     </div>
+    <notifications group="general" position="top right" />
   </section>
 </template>
 
@@ -138,6 +139,14 @@ export default {
     },
   },
   async mounted() {
+    const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
+    isIE11 && this.$notify({
+      group: 'general',
+      title: 'Unsupported Browser',
+      type: 'error',
+      text: 'For the best experience, use Chrome or Firefox',
+      duration: -1
+    });
     this.loadFont({
       id: this.fontId,
       provider: this.fontProvider

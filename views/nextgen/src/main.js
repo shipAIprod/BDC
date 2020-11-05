@@ -1,6 +1,7 @@
 import Vue from 'vue';
 import App from './App.vue';
 import store from './store';
+import Notifications from 'vue-notification';
 import Storage from 'vue-web-storage';
 import VueNativeSock from 'vue-native-websocket';
 // import { VueReCaptcha } from 'vue-recaptcha-v3';
@@ -17,6 +18,7 @@ Vue.use(VueNativeSock, process.env.VUE_APP_AWS_WEBSOCKET_URL, {
   reconnection: true,
   reconnectionDelay: 2000
 });
+Vue.use(Notifications);
 // Vue.use(VueReCaptcha, {
 //   siteKey: process.env.VUE_APP_GRECAPTCHA_CLIENT_KEY
 // });
