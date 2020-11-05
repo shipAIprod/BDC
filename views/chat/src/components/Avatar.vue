@@ -16,6 +16,7 @@ export default {
       return `url(${this.url});`;
     },
     backgroundColor() {
+      console.log(this.name && this.intToRGB(this.hashCode(this.name)) || '');
       return this.name && this.intToRGB(this.hashCode(this.name)) || '';
     },
     altName() {
