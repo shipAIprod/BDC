@@ -174,9 +174,6 @@ export default new Vuex.Store({
     }
   },
   actions: {
-    setIsSidebarOpen({ commit }, isOpen) {
-      commit('setIsSidebarOpen', isOpen);
-    },
     chatChannel({ dispatch }, data) {
       console.log('chat channel ws', data);
       switch(data.action) {
@@ -214,6 +211,9 @@ export default new Vuex.Store({
           }
           break;
       }
+    },
+    setIsSidebarOpen({ commit }, isOpen) {
+      commit('setIsSidebarOpen', isOpen);
     },
     startTyping({ state, commit }) {
       !state.typingInterval && commit('startTyping', () => {

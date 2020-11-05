@@ -96,14 +96,14 @@ export default {
     scroll() {
       const el = document.getElementById('messages');
       el.scrollTop = el.scrollHeight;
-    }
+    },
+    ...mapActions([
+      'setIsSidebarOpen'
+    ])
   },
   updated() {
     this.scroll();
   },
-  ...mapActions([
-    'setIsSidebarOpen'
-  ])
 }
 </script>
 
