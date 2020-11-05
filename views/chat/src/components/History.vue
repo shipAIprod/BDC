@@ -5,7 +5,7 @@
         <button @click="back()">
           <fa-icon 
             :icon="['fas', 'angle-left']" 
-            size="4x" 
+            size="2x" 
           />
         </button>
       </div>
