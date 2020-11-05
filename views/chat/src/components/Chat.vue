@@ -83,7 +83,6 @@ export default {
 #chat {
   width: 100%;
   height: 100%;
-  min-width: 768px;
 }
 
 .sidebar {
@@ -96,6 +95,14 @@ export default {
   box-sizing: border-box;
   background: #eaebef;
   overflow: auto;
+
+  @media only screen and (max-width: 1024px) {
+    left: -250px;
+
+    &.open {
+      left: 0;
+    }
+  }
 }
 
 .messenger {
@@ -104,5 +111,9 @@ export default {
   top: 0;
   bottom: 0;
   right: 0;
+
+  @media only screen and (max-width: 1024px) {
+    left: 0;
+  }
 }
 </style>

@@ -2,6 +2,7 @@
   <section>
     <div class="header">
       <div class="v-align">
+        <span class="close">X</span>
         <h5>{{activeChannel.name}}</h5>
       </div>
     </div>
@@ -120,6 +121,15 @@ section {
   h5 {
     font-size: 13.6px;
     margin: 0;
+  }
+
+  .close {
+    display: none;
+
+    @media only screen and (max-width: 1024px) {
+      display: inline-block;
+      margin: 0 10px 0 0;
+    }
   }
 }
 
