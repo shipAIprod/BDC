@@ -110,7 +110,9 @@ export default {
   top: 0;
   bottom: 0;
   right: 0;
-  transition: filter 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+  background: #fff;
+  transition: filter 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000),
+    background 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 
   @media only screen and (max-width: 1024px) {
     left: 0;
@@ -124,7 +126,8 @@ export default {
   }
 
   .messenger {
-    filter: blur(4px);
+    filter: blur(2px);
+    background-color: rgba(0,0,0, 0.2);
   }
 }
 </style>
