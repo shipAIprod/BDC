@@ -1,9 +1,6 @@
 <template>
-  <section id="chat">
-    <section
-      class="sidebar" 
-      :class="{ open: isSidebarOpen }"
-    >
+  <section id="chat" :class="{ sidebarOpen: isSidebarOpen }">
+    <section class="sidebar">
       <Groups />
       <Users v-if="activeUser" />
     </section>
@@ -100,14 +97,10 @@ export default {
   background: #eaebef;
   overflow: auto;
   z-index: 2;
-  transition: left 250ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+  transition: left 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 
   @media only screen and (max-width: 1024px) {
     left: -250px;
-
-    &.open {
-      left: 0;
-    }
   }
 }
 
@@ -117,9 +110,21 @@ export default {
   top: 0;
   bottom: 0;
   right: 0;
+  transition: filter 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 
   @media only screen and (max-width: 1024px) {
     left: 0;
+  }
+}
+
+.sidebarOpen {
+
+  .sidebar {
+    left: 0;
+  }
+
+  .messenger {
+    filter: blur(4px);
   }
 }
 </style>
