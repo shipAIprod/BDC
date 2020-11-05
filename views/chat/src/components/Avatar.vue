@@ -1,5 +1,5 @@
 <template>
-  <div class="img" :style="{ backgroundImage, backgroundColor }">
+  <div class="img" :style="{ backgroundImage, backgroundColor, fontColor }">
     <span v-if="!url">{{altName}}</span>
   </div>
 </template>
@@ -12,15 +12,17 @@ export default {
     'name',
   ],
   computed: {
+    fontColor() {
+      return '';
+    },
     backgroundImage()  {
       return `url(${this.url});`;
     },
     backgroundColor() {
-      console.log(this.name && this.intToRGB(this.hashCode(this.name)) || '');
       return this.name && `#${this.intToRGB(this.hashCode(this.name))}` || '';
     },
     altName() {
-      return (this.name || '').substring(0,1);
+      return (this.name || '').split(' ').map((part) => part.substring(0,1)).join('');
     }
   },
   methods: {
