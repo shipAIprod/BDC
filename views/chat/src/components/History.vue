@@ -132,6 +132,7 @@ section {
   max-height: calc(100% - 60px);
   box-sizing: border-box;
   overflow-y: scroll;
+  scrollbar-color: #eaebef rgba(0,0,0,0);
 }
 
 .divider {
