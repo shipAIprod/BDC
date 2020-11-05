@@ -1,6 +1,6 @@
 <template>
   <div class="img" :style="{ backgroundImage, backgroundColor }">
-    <span v-if="!url">{{altName}}</span>
+    <span v-if="!image">{{altName}}</span>
   </div>
 </template>
 
@@ -8,12 +8,12 @@
 export default {
   name: 'Avatar',
   props: [
-    'url',
+    'image',
     'name',
   ],
   computed: {
     backgroundImage()  {
-      return `url(${this.url});`;
+      return `url(${this.image});`;
     },
     backgroundColor() {
       return this.name && `#${this.intToRGB(this.hashCode(this.name))}` || '';

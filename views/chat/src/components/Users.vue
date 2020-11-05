@@ -6,6 +6,7 @@
       v-for="user in activeUsers" :key="user.uuid"
       :channel-id="user.channel.id"
       :name="user.channel.name"
+      :image="user.image"
       :notification-count="user.channel.notificationCount"
       :you="activeUser.uuid === user.uuid"
     />
