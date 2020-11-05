@@ -100,7 +100,7 @@ export default {
   background: #eaebef;
   overflow: auto;
   z-index: 2;
-  transition: left 250ms ease-out;
+  transition: left 250ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 
   @media only screen and (max-width: 1024px) {
     left: -250px;

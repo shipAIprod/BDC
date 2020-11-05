@@ -176,6 +176,11 @@ section {
   box-sizing: border-box;
   overflow-y: scroll;
   scrollbar-color:rgba(47, 49, 56, 0.6) rgba(0,0,0,0);
+
+  @media only screen and (max-width: 1024px) {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
 }
 
 .divider {
