@@ -4,6 +4,8 @@ import cssVars from 'css-vars-ponyfill';
 import Vue from 'vue';
 import VueChatScroll from 'vue-chat-scroll';
 import VueNativeSock from 'vue-native-websocket';
+import { library } from '@fortawesome/fontawesome-svg-core';
+import { faUserSecret } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 
 import App from './App';

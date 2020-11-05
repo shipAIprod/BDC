@@ -1,10 +1,10 @@
 <template>
   <section>
     <div class="header">
-      <div class="v-align">
-        <span class="close">
-          <font-awesome-icon icon="user-secret" />
-        </span>
+      <div class="close">
+        <font-awesome-icon icon="user-secret" />
+      </div>
+      <div class="label">
         <h5>{{activeChannel.name}}</h5>
       </div>
     </div>
@@ -115,11 +115,6 @@ section {
   padding: 0 36px;
   border-bottom: 1px solid #eaebef;
 
-  .v-align {
-    display: table-cell;
-    vertical-align: middle;
-  }
-
   h5 {
     font-size: 13.6px;
     margin: 0;
@@ -127,11 +122,17 @@ section {
 
   .close {
     display: none;
+    vertical-align: middle;
+    padding: 0 10px 0 0;
+    width: 1px;
 
     @media only screen and (max-width: 1024px) {
-      display: inline-block;
-      margin: 0 10px 0 0;
+      display: table-cell;
     }
+  }
+
+  .label {
+    display: table-cell;
   }
 }
 
