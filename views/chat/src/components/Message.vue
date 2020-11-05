@@ -38,8 +38,8 @@ export default {
   margin: 2px 0;
 
   @media only screen and (max-width: 768px) {
-    padding-left: 6px;
-    padding-right: 6px;
+    padding-left: 10px;
+    padding-right: 10px;
   }
 
   &:hover {

@@ -108,6 +108,11 @@ input {
   transition: box-shadow .25s ease-out, 
     border-color .2s;
 
+  @media only screen and (max-width: 768px) {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
   &::placeholder,
   &::-webkit-input-placeholder, 
   :-ms-input-placeholder {
@@ -131,8 +136,8 @@ button {
   margin: 5px 16px;
 
   @media only screen and (max-width: 768px) {
-    padding-left: 6px;
-    padding-right: 6px;
+    padding-left: 12px;
+    padding-right: 12px;
   }
 }
 </style>

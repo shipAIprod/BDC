@@ -146,7 +146,7 @@ section {
       border: 0;
       width: 33px;
       height: 33px;
-      background: #eaebef;
+      background: #fff;
       border-radius: 8px;
       cursor: pointer;
 
@@ -178,8 +178,8 @@ section {
   scrollbar-color:rgba(47, 49, 56, 0.6) rgba(0,0,0,0);
 
   @media only screen and (max-width: 768px) {
-    padding-left: 10px;
-    padding-right: 10px;
+    padding-left: 16px;
+    padding-right: 16px;
   }
 }
 
