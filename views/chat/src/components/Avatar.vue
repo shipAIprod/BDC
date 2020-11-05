@@ -17,7 +17,7 @@ export default {
     },
     backgroundColor() {
       console.log(this.name && this.intToRGB(this.hashCode(this.name)) || '');
-      return this.name && this.intToRGB(this.hashCode(this.name)) || '';
+      return this.name && `#${this.intToRGB(this.hashCode(this.name))}` || '';
     },
     altName() {
       return (this.name || '').substring(0,1);
