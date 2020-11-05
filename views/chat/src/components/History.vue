@@ -2,7 +2,9 @@
   <section>
     <div class="header">
       <div class="v-align">
-        <span class="close">X</span>
+        <span class="close">
+          <font-awesome-icon icon="user-secret" />
+        </span>
         <h5>{{activeChannel.name}}</h5>
       </div>
     </div>

@@ -4,12 +4,16 @@ import cssVars from 'css-vars-ponyfill';
 import Vue from 'vue';
 import VueChatScroll from 'vue-chat-scroll';
 import VueNativeSock from 'vue-native-websocket';
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 
 import App from './App';
 import store from './store';
 
 cssVars();
 Vue.config.productionTip = false;
+
+library.add(faUserSecret);
+Vue.component('fa-icon', FontAwesomeIcon);
 
 Vue.use(VueChatScroll);
 Vue.use(require('vue-moment'));
