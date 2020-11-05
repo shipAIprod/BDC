@@ -127,8 +127,8 @@ section {
   border-bottom: 1px solid #eaebef;
 
   @media only screen and (max-width: 768px) {
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-left: 12px;
+    padding-right: 12px;
   }
 
   h5 {
@@ -149,9 +149,10 @@ section {
       background: #fff;
       border-radius: 8px;
       cursor: pointer;
+      background: rgba(234, 235, 239, 0.5);   
 
       &:hover {
-        background: rgba(234, 235, 239, 0.5);   
+        background: #eaebef;
       }
     }
 
