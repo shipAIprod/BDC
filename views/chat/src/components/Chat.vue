@@ -82,8 +82,10 @@ export default {
 
 <style scoped lang="scss">
 #chat {
+  position: relative;
   width: 100%;
   height: 100%;
+  transition: left 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 }
 
 .sidebar {
@@ -97,7 +99,6 @@ export default {
   background: #eaebef;
   overflow: auto;
   z-index: 2;
-  transition: left 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 
   @media only screen and (max-width: 1024px) {
     left: -250px;
@@ -111,8 +112,6 @@ export default {
   bottom: 0;
   right: 0;
   background: #fff;
-  transition: filter 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000),
-    background 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 
   @media only screen and (max-width: 1024px) {
     left: 0;
@@ -120,14 +119,6 @@ export default {
 }
 
 .sidebarOpen {
-
-  .sidebar {
-    left: 0;
-  }
-
-  .messenger {
-    filter: blur(2px);
-    background-color: rgba(0,0,0, 0.2);
-  }
+  left: 250px;
 }
 </style>
