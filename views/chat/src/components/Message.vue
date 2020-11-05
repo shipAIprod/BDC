@@ -37,7 +37,7 @@ export default {
   box-sizing: border-box;
   margin: 2px 0;
 
-  @media only screen and (max-width: 1024px) {
+  @media only screen and (max-width: 768px) {
     padding-left: 6px;
     padding-right: 6px;
   }

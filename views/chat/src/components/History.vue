@@ -126,7 +126,7 @@ section {
   padding: 0 32px;
   border-bottom: 1px solid #eaebef;
 
-  @media only screen and (max-width: 1024px) {
+  @media only screen and (max-width: 768px) {
     padding-left: 16px;
     padding-right: 16px;
   }
@@ -155,7 +155,7 @@ section {
       }
     }
 
-    @media only screen and (max-width: 1024px) {
+    @media only screen and (max-width: 768px) {
       display: table-cell;
     }
   }
@@ -177,7 +177,7 @@ section {
   overflow-y: scroll;
   scrollbar-color:rgba(47, 49, 56, 0.6) rgba(0,0,0,0);
 
-  @media only screen and (max-width: 1024px) {
+  @media only screen and (max-width: 768px) {
     padding-left: 10px;
     padding-right: 10px;
   }
