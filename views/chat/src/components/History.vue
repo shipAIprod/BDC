@@ -126,6 +126,11 @@ section {
   padding: 0 32px;
   border-bottom: 1px solid #eaebef;
 
+  @media only screen and (max-width: 1024px) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
   h5 {
     font-size: 13.6px;
     margin: 0;
@@ -139,7 +144,8 @@ section {
 
     button {
       border: 0;
-      padding: 10px;
+      width: 35px;
+      height: 35px;
       background: #fff;
       border-radius: 8px;
       cursor: pointer;
