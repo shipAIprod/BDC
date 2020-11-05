@@ -6,6 +6,7 @@
     </section>
     <section class="messenger">
       <Messenger v-if="activeChannel" />
+      <div class="overlay" @click="closeSidebar()"></div>
     </section>
   </section>
 </template>
@@ -55,6 +56,9 @@ export default {
     }
   },
   methods: {
+    closeSidebar() {
+      this.isSidebarOpen && this.setIsSidebarOpen(false);
+    },
     ...mapActions([
       'loginUser',
       'setChannelGroup',
@@ -89,38 +93,61 @@ export default {
   left: 0;
   transition: left 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 
-  &.sidebarOpen {
-    left: 250px;
-  }
-}
-
-.sidebar {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 250px;
-  padding: 20px 15px;
-  box-sizing: border-box;
-  background: #eaebef;
-  overflow: auto;
-  z-index: 2;
-
-  @media only screen and (max-width: 1024px) {
-    left: -250px;
-  }
-}
-
-.messenger {
-  position: absolute;
-  left: 250px;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  background: #fff;
-
-  @media only screen and (max-width: 1024px) {
+  .sidebar {
+    position: absolute;
     left: 0;
+    top: 0;
+    bottom: 0;
+    width: 250px;
+    padding: 20px 15px;
+    box-sizing: border-box;
+    background: #eaebef;
+    overflow: auto;
+    z-index: 2;
+
+    @media only screen and (max-width: 1024px) {
+      left: -250px;
+    }
+  }
+
+  .messenger {
+    position: absolute;
+    left: 250px;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    background: #fff;
+
+    @media only screen and (max-width: 1024px) {
+      left: 0;
+    }
+  }
+
+  .overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    cursor: pointer;
+    z-index: 2;
+    display: none;
+  }
+
+  &.sidebarOpen {
+
+    @media only screen and (max-width: 1024px) {
+      left: 250px;
+    }
+
+    .overlay {
+      
+      @media only screen and (max-width: 1024px) {
+        display: block;
+      }
+    }
   }
 }
+
+
 </style>
