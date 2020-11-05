@@ -77,7 +77,7 @@ export default {
   },
   methods: {
     back() {
-      this.setSidebarOpen(true);
+      this.setIsSidebarOpen(true);
     },
     formattedDate(key) {
       const date = this.$moment(key);

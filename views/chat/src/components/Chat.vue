@@ -2,7 +2,7 @@
   <section id="chat">
     <section
       class="sidebar" 
-      :class="{ open: sidebarOpen }"
+      :class="{ open: isSidebarOpen }"
     >
       <Groups />
       <Users v-if="activeUser" />
@@ -39,7 +39,7 @@ export default {
       'activeUser',
       'channelGroup',
       'ballotWSConnected',
-      'sidebarOpen'
+      'isSidebarOpen'
     ])
   },
   watch: {
