@@ -4,6 +4,5 @@ export default class User {
     this.name = name;
     this.active = active;
     this.channelId = null;
-    this.channel = {};
   }
 }

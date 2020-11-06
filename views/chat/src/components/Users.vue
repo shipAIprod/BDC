@@ -61,10 +61,10 @@ h5 {
 }
 
 hr {
-  margin: 10px;
+  margin: 10px 0;
   border: 0;
   height: 1px;
-  background: rgba(47,49,56,0.6);
+  background: rgba(47,49,56,0.1);
 }
 
 .you {
