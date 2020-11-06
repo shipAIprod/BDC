@@ -169,8 +169,19 @@ export default new Vuex.Store({
     }
   },
   actions: {
-    resetChatMessages(obj, data) {
+    resetChatMessages({ getters, commit }, data) {
       console.log('chat messages ws', data);
+      switch(data.action) {
+        case 'resetChatMessages':
+          switch(data.payload.action) {
+            case 'resetMessages':
+              getters.groupChannels.forEach(({ id: channelId }) => {
+                commit('setChannelMessages', { channelId, messages: [] });
+              });
+              break;
+          }
+          break;
+      }
     },
     chatChannel({ dispatch }, data) {
       console.log('chat channel ws', data);
