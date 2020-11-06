@@ -54,10 +54,10 @@ export default new Vuex.Store({
           return 0;
         })
         .sort((a, b) => {
-          if(a.active > !b.active) {
+          if(a.active && !b.active) {
             return 1;
           }
-          if(!a.active < b.active) {
+          if(!a.active && b.active) {
             return -1;  
           }
           return 0;
@@ -67,7 +67,6 @@ export default new Vuex.Store({
       return state.users
         .filter(({ uuid, active, channel }) => 
           active &&
-          state.activeUser.uuid !== uuid &&
           channel &&
           channel.messages.length
         )
