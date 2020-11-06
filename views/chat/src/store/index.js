@@ -176,6 +176,7 @@ export default new Vuex.Store({
           switch(data.payload.action) {
             case 'resetMessages':
               getters.groupChannels.forEach(({ id: channelId }) => {
+                console.log(channelId);
                 commit('setChannelMessages', { channelId, messages: [] });
               });
               break;
