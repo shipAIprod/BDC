@@ -7,7 +7,9 @@
     <div class="img-col">
       <div class="inner">
         <Avatar :name="name" />
-        <div v-if="showStatus" class="status"></div>
+        <div v-if="showStatus" class="status">
+          <div class="bulb"></div>
+        </div>
       </div>
     </div>
     <div class="label">
@@ -83,12 +85,18 @@ export default {
       position: absolute;
       right: 0;
       bottom: 0;
-      padding: 4px;
       border-radius: 50%;
-      width: 16px;
-      height: 16px;
       box-sizing: border-box;
       background: #eaebef;
+
+      .bulb {
+        border-radius: 50%;
+        margin: 2px;
+        width: 8px;
+        height: 8px;
+        box-sizing: border-box;
+        border: 1px solid rgba(47, 49, 56, 0.6);
+      }
     }
   }
 
