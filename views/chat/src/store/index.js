@@ -411,6 +411,7 @@ export default new Vuex.Store({
         type: 'direct',
       });
       dispatch('addChannel', channel);
+      user.channel = channel;
       commit('setUserChannelById', { uuid: user.uuid, channel });
     },
     async loadUsers({ commit, state }) {
