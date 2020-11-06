@@ -27,7 +27,7 @@
 </template>
 
 <script>
-import { mapActions, mapGetters, mapState } from 'vuex';
+import { mapActions, mapState } from 'vuex';
 
 import Avatar from '@/components/Avatar';
 
@@ -45,9 +45,6 @@ export default {
     'you'
   ],
   computed: {
-    ...mapGetters([
-      'channelById'
-    ]),
     ...mapState([
       'activeChannel'
     ])
