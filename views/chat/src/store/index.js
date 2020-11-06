@@ -65,7 +65,7 @@ export default new Vuex.Store({
     },
     recentUsers(state) {
       return state.users
-        .filter(({ uuid, active, channel }) => 
+        .filter(({ active, channel }) => 
           active &&
           channel &&
           channel.messages.length
