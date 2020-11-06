@@ -60,6 +60,13 @@ h5 {
   color: rgba(47,49,56,0.6);
 }
 
+hr {
+  margin: 10px;
+  border: 0;
+  height: 1px;
+  background: #eaebef;
+}
+
 .you {
   opacity: 0.6;
   padding: 0 0 0 8px;
