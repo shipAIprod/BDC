@@ -67,11 +67,6 @@ export default {
     background: rgba(255,255,255,0.5);
   }
 
-  &.selected {
-    cursor: default;
-    background: #fff;
-  }
-
   .img-col {
     display: table-cell;
     width: 1px;
@@ -123,6 +118,12 @@ export default {
     }
   }
 
+  &.selected {
+    cursor: default;
+    background: #fff;
+  }
+
+  &.selected,
   &.active {
 
     .img-col {
