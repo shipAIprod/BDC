@@ -52,7 +52,7 @@ export default {
     emptyText() {
       switch(this.activeChannel.type) {
         case 'direct':
-          return (this.activeChannel.id === this.activeUser.channel.id)
+          return (this.activeChannel.id === this.activeUser.channelId)
             ? 'This is your private channel. Only you can see these notes.'
             : `This is the very beginning of your direct message history with ${this.activeChannel.name}...`;
         case 'group':
