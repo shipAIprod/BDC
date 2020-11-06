@@ -98,7 +98,7 @@ export default {
     left: 0;
     top: 0;
     bottom: 0;
-    width: 250px;
+    width: 100%;
     padding: 20px 15px;
     box-sizing: border-box;
     background: #eaebef;
@@ -106,7 +106,7 @@ export default {
     z-index: 2;
 
     @media only screen and (max-width: 768px) {
-      left: -250px;
+      left: -100%;
     }
   }
 
@@ -137,7 +137,7 @@ export default {
   &.sidebarOpen {
 
     @media only screen and (max-width: 768px) {
-      left: 250px;
+      left: 100%;
     }
 
     .overlay {
