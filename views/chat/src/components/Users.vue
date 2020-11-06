@@ -3,7 +3,7 @@
     <h5 v-if="recentUsers">Direct Messages</h5>
 
     <ChannelRow
-      v-for="user in recentUsers" :key="user.uuid"
+      v-for="user in recentUsers" :key="`r${user.uuid}`"
       :channel-id="user.channel.id"
       :name="user.channel.name"
       :notification-count="user.channel.notificationCount"
