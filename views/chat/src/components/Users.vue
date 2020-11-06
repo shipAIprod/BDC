@@ -3,9 +3,9 @@
     <h5>All Users</h5>
 
     <div v-for="user in activeUsers" :key="user.uuid">
-      {{user.channel}}
+      {{user.channelId}} {{user.channel}}
       <ChannelRow
-        :channel-id="user.channel.id"
+        :channel-id="user.channelId"
         :name="user.name"
         :notification-count="user.channel.notificationCount"
         :active="user.active"

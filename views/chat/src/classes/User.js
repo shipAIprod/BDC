@@ -3,6 +3,7 @@ export default class User {
     this.uuid = uuid;
     this.name = name;
     this.active = active;
+    this.channelId = null;
     this.channel = {};
   }
 }
