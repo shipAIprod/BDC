@@ -88,6 +88,7 @@ export default {
       border-radius: 50%;
       box-sizing: border-box;
       background: #eaebef;
+      transition: background 250ms ease-out;
 
       .bulb {
         border-radius: 50%;
@@ -96,6 +97,8 @@ export default {
         height: 8px;
         box-sizing: border-box;
         border: 1px solid rgba(47, 49, 56, 0.6);
+        transition: border 250ms ease-out, 
+          background 250ms ease-out;
       }
     }
   }
@@ -148,13 +151,30 @@ export default {
   &.selected {
     cursor: default;
     background: #fff;
+
+    .ing-col {
+
+      .status {
+        background: #fff;
+      }
+    }
   }
 
-  &.selected,
   &.active {
 
     .label {
       opacity: 1;
+    }
+
+    .ing-col {
+
+      .status {
+
+        .bulb {
+          border: 1px solid green;
+          background: green;
+        }
+      }
     }
   }
 }
