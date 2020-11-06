@@ -3,11 +3,11 @@
     <h5>All Users</h5>
 
     <div v-for="user in activeUsers" :key="user.uuid">
-      {{user.channelId}} {{user.channel}}
+      {{user.channelId}}
       <ChannelRow
         :channel-id="user.channelId"
         :name="user.name"
-        :notification-count="user.channel.notificationCount"
+        :notification-count="(channelById(user.channelId) || {}).notificationCount"
         :active="user.active"
         :show-status="true"
         :you="activeUser.uuid === user.uuid"
