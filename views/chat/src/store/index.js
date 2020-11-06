@@ -65,11 +65,7 @@ export default new Vuex.Store({
     },
     recentUsers(state) {
       return state.users
-        .filter(({ active, channel }) => 
-          active &&
-          channel &&
-          channel.messages.length
-        )
+        .filter(({ channel }) => channel && channel.messages.length)
         .sort((a, b) => {
           if(a.name > b.name) {
             return 1;
