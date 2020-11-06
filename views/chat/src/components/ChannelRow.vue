@@ -18,7 +18,7 @@
     <div v-if="you" class="you">
       you
     </div>
-    <div class="notification">
+    <div v-if="notificationCount" class="notification">
       <div class="bulb">
         {{notificationCount}}
       </div>
