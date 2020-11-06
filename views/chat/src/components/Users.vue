@@ -2,17 +2,14 @@
   <section>
     <h5>All Users</h5>
 
-    <div v-for="user in activeUsers" :key="user.uuid">
-      {{user.channelId}}
-      <ChannelRow
-        :channel-id="user.channelId"
-        :name="user.name"
-        :notification-count="(channelById(user.channelId) || {}).notificationCount"
-        :active="user.active"
-        :show-status="true"
-        :you="activeUser.uuid === user.uuid"
-      />
-    </div>
+    <ChannelRow v-for="user in activeUsers" :key="user.uuid"
+      :channel-id="user.channelId"
+      :name="user.name"
+      :notification-count="(channelById(user.channelId) || {}).notificationCount"
+      :active="user.active"
+      :show-status="true"
+      :you="activeUser.uuid === user.uuid"
+    />
   </section>
 </template>
 
