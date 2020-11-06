@@ -178,8 +178,8 @@ export default {
       .status {
 
         .bulb {
-          border: 1px solid green;
-          background: green;
+          border: 1px solid #69f0ae;
+          background: #69f0ae;
         }
       }
     }
