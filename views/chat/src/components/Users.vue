@@ -64,7 +64,7 @@ hr {
   margin: 10px;
   border: 0;
   height: 1px;
-  background: #eaebef;
+  background: rgba(47,49,56,0.6);
 }
 
 .you {
