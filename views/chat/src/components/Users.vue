@@ -7,6 +7,7 @@
       :channel-id="user.channel.id"
       :name="user.channel.name"
       :notification-count="user.channel.notificationCount"
+      :active="user.active"
       :you="activeUser.uuid === user.uuid"
     />
 
@@ -17,6 +18,7 @@
       :channel-id="user.channel.id"
       :name="user.channel.name"
       :notification-count="user.channel.notificationCount"
+      :active="user.active"
       :you="activeUser.uuid === user.uuid"
     />
   </section>

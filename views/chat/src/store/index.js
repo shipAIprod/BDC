@@ -43,7 +43,7 @@ export default new Vuex.Store({
     },
     activeUsers(state) {
       return state.users
-        .filter(({ active }) => active)
+        // .filter(({ active }) => active)
         .sort((a, b) => {
           if(a.name > b.name) {
             return 1;
@@ -82,7 +82,8 @@ export default new Vuex.Store({
             return -1;  
           }
           return 0;
-        });
+        })
+        .slice(0, 10);
     },
     directChannelId: (state) => (channelId) => {
       return [state.activeUser.uuid, channelId].sort().join('_');

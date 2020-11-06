@@ -2,7 +2,7 @@
   <div 
     class="channel-row"
     @click="setActiveChannelById(channelId)"
-    :class="{ 'selected': channelId === (activeChannel || {}).id }"
+    :class="{ 'selected': channelId === (activeChannel || {}).id, 'active': active }"
   >
     <div class="img-col">
       <Avatar :name="name" />
@@ -33,6 +33,7 @@ export default {
   },
   props: [
     'name',
+    'active',
     'channelId',
     'notificationCount',
     'you'
