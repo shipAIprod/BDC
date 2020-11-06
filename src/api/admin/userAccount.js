@@ -286,17 +286,17 @@ const setUserProperty = async (req, res, next) => {
       userFeatures,
       userId
     } = req.body;
-    const promises = [];
-    Object.keys(userFeatures).forEach((propertyName) =>
-      promises.push(FeaturesController.setProperty({
-        propertyName,
-        key: 'enabled',
-        value: !!(+userFeatures[propertyName]),
-        userId,
-        allowedProperties: SET_PROPERTY_ALLOWED_KEYS
-      }))
+    await Promise.all(
+      Object.keys(userFeatures).map((propertyName) =>
+        FeaturesController.setProperty({
+          propertyName,
+          key: 'enabled',
+          value: !!(+userFeatures[propertyName]),
+          userId,
+          allowedProperties: SET_PROPERTY_ALLOWED_KEYS
+        })
+      )
     );
-    await Promise.all(promises);
     next();
   } catch (e) {
     next(e);
