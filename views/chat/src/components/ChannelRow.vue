@@ -89,6 +89,7 @@ export default {
     white-space: nowrap;
     text-overflow: ellipsis;
     overflow: hidden;
+    opacity: 0.5;
   }
 
   .you {
@@ -125,6 +126,10 @@ export default {
   &.active {
 
     .img-col {
+      opacity: 1;
+    }
+
+    .label {
       opacity: 1;
     }
   }
