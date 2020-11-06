@@ -139,7 +139,7 @@ export default {
       background: #ff7676;
       font-size: 11.2px;
       text-align: center;
-      line-height: 21px;
+      line-height: 20px;
       font-weight: bold;
       box-sizing: border-box;
     }
