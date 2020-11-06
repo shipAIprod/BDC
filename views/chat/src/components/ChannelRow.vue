@@ -69,10 +69,6 @@ export default {
   margin: 2px 0;
   transition: background 250ms ease-out;
 
-  &:hover {
-    background: rgba(255,255,255,0.5);
-  }
-
   .img-col {
     display: table-cell;
     width: 1px;
@@ -148,11 +144,22 @@ export default {
     }
   }
 
+  &:hover {
+    background: rgba(255,255,255,0.5);
+
+    .img-col {
+
+      .status {
+        background: rgba(255,255,255,0.5);
+      }
+    }
+  }
+
   &.selected {
     cursor: default;
     background: #fff;
 
-    .ing-col {
+    .img-col {
 
       .status {
         background: #fff;
