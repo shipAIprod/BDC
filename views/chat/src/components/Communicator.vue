@@ -84,6 +84,10 @@ section {
   padding: 0 0 0 20px;
   box-sizing: border-box;
   background: #fff;
+
+  @media only screen and (max-width: 768px) {
+    padding-left: 16px;
+  }
 }
 
 input {
@@ -103,6 +107,11 @@ input {
   box-sizing: border-box;
   transition: box-shadow .25s ease-out, 
     border-color .2s;
+
+  @media only screen and (max-width: 768px) {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
 
   &::placeholder,
   &::-webkit-input-placeholder, 
@@ -125,5 +134,10 @@ button {
   font-style: italic;
   line-height: 1;
   margin: 5px 16px;
+
+  @media only screen and (max-width: 768px) {
+    margin-left: 12px;
+    margin-right: 12px;
+  }
 }
 </style>

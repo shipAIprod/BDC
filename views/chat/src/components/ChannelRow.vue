@@ -69,6 +69,10 @@ export default {
   &.selected {
     cursor: default;
     background: #fff;
+
+    @media only screen and (max-width: 768px) {
+      cursor: pointer;
+    }
   }
 }
 
@@ -109,15 +113,16 @@ export default {
 
   .bulb {
     min-width: 20px;
-    width: 20px;
+    padding: 0 4px;
     height: 20px;
-    border-radius: 50%;
+    border-radius: 10px;
     color: #fff;
     background: #ff7676;
     font-size: 11.2px;
     text-align: center;
     line-height: 21px;
     font-weight: bold;
+    box-sizing: border-box;
   }
 }
 </style>
