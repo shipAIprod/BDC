@@ -98,7 +98,7 @@ export default {
     left: 0;
     top: 0;
     bottom: 0;
-    width: 100%;
+    width: 250px;
     padding: 20px 15px;
     box-sizing: border-box;
     background: #eaebef;
@@ -107,6 +107,7 @@ export default {
 
     @media only screen and (max-width: 768px) {
       left: -100%;
+      width: 100%;
     }
   }
 
