@@ -52,14 +52,6 @@ export default new Vuex.Store({
             return -1;  
           }
           return 0;
-        }).sort((a, b) => {
-          if(a.notificationCount > 0 && b.notificationCount === 0) {
-            return 1;
-          }
-          if(a.notificationCount === 0 && b.notificationCount > 0) {
-            return -1;  
-          }
-          return 0;
         });
     },
     directChannelId: (state) => (channelId) => {

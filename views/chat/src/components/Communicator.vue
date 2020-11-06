@@ -5,6 +5,7 @@
       @submit="submit"
     >
       <input 
+        ref="input"
         v-model="message"
         :placeholder="placeholder"
         @keyup="keyUp"
@@ -51,6 +52,13 @@ export default {
       'activeChannel',
       'channelGroup'
     ])
+  },
+  watch: {
+    activeChannel(activeChannel) {
+      if(activeChannel) {
+        this.$refs.input.$el.focus();
+      }
+    }
   },
   methods: {
     ...mapActions([
