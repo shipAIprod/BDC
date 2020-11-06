@@ -178,6 +178,14 @@ section {
   overflow-y: scroll;
   scrollbar-color:rgba(47, 49, 56, 0.6) rgba(0,0,0,0);
 
+  &::-webkit-scrollbar {
+    background: rgba(0,0,0,0);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(47, 49, 56, 0.6);
+  }
+
   @media only screen and (max-width: 768px) {
     padding-left: 16px;
     padding-right: 16px;
