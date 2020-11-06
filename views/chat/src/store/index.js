@@ -66,7 +66,10 @@ export default new Vuex.Store({
     },
     recentUsers(state) {
       return state.users
-        .filter(({ channel }) => channel && channel.messages && channel.messages.length)
+        .filter(({ channelId }) => {
+          const channel = state.channels.find(({ id }) => id === channelId);
+          return channel && channel.messages && channel.messages.length;
+        })
         .sort((a, b) => {
           const channelA = state.channels.find(({ id }) => id === a.channelId);
           const channelB = state.channels.find(({ id }) => id === b.channelId);
