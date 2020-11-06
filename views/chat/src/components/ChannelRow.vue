@@ -5,7 +5,10 @@
     :class="{ 'selected': channelId === (activeChannel || {}).id, 'active': active }"
   >
     <div class="img-col">
-      <Avatar :name="name" />
+      <div class="inner">
+        <Avatar :name="name" />
+        <div v-if="showStatus" class="status"></div>
+      </div>
     </div>
     <div class="label">
       {{name}}
@@ -34,6 +37,7 @@ export default {
   props: [
     'name',
     'active',
+    'showStatus',
     'channelId',
     'notificationCount',
     'you'
@@ -70,6 +74,22 @@ export default {
   .img-col {
     display: table-cell;
     width: 1px;
+
+    > .inner {
+      position: relative;
+    }
+
+    .status {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      padding: 4px;
+      border-radius: 50%;
+      width: 16px;
+      height: 16px;
+      box-sizing: border-box;
+      background: #eaebef;
+    }
   }
 
   .label {
