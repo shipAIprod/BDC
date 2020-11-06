@@ -56,7 +56,7 @@ export default {
   watch: {
     activeChannel(activeChannel) {
       if(activeChannel) {
-        this.$refs.input.$el.focus();
+        this.$refs.input.focus();
       }
     }
   },
