@@ -1,6 +1,6 @@
 <template>
   <section>
-    <h5 v-if="recentUsers">Direct Messages</h5>
+    <h5>Direct Messages</h5>
 
     <ChannelRow
       v-for="user in recentUsers" :key="`r${user.uuid}`"
@@ -10,7 +10,7 @@
       :you="activeUser.uuid === user.uuid"
     />
 
-    <h5>Online Users</h5>
+    <br />
 
     <ChannelRow
       v-for="user in activeUsers" :key="user.uuid"
