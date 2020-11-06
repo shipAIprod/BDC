@@ -171,9 +171,9 @@ export default new Vuex.Store({
       index !== -1 && state.channels.splice(index, 1);
     },
     setUserChannelById(state, { uuid, channel }) {
-      let user = state.users.find((user) => user.uuid === uuid);
+      const user = state.users.find((user) => user.uuid === uuid);
       console.log('set user channel', uuid, user.channel);
-      user = {...user, channel}
+      Vue.set(user, 'channel', channel);
     },
     setActiveChannel(state, channel) {
       state.activeChannel = channel;
