@@ -70,7 +70,6 @@ export default {
   .img-col {
     display: table-cell;
     width: 1px;
-    opacity: 0.5;
   }
 
   .label {
@@ -125,10 +124,6 @@ export default {
 
   &.selected,
   &.active {
-
-    .img-col {
-      opacity: 1;
-    }
 
     .label {
       opacity: 1;
