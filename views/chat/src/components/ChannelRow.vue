@@ -7,7 +7,7 @@
     <div class="img-col">
       <div class="inner">
         <Avatar :name="name" />
-        <div v-if="showStatus" class="status">
+        <div v-if="showStatus && active" class="status">
           <div class="bulb"></div>
         </div>
       </div>
