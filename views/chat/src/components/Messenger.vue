@@ -37,7 +37,8 @@ section {
   top: 0;
   left: 0;
   right: 0;
-  bottom: 65px;
+  bottom: 60px;
+  padding: 0 0 4px 0;
 }
 
 .communicator {
