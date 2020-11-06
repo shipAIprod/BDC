@@ -28,7 +28,7 @@ export default {
   },
   computed: {
     placeholder() {
-      if(this.activeUser.channel.id === this.activeChannel.id) {
+      if(this.activeUser.channelId === this.activeChannel.id) {
         return 'Take a note...';
       }
       return `Message ${this.activeChannel.name.toLowerCase()}...`;
