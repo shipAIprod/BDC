@@ -1,6 +1,6 @@
 <template>
   <section>
-    <h5>Users</h5>
+    <h5>All Users</h5>
 
     <ChannelRow
       v-for="user in activeUsers" :key="user.uuid"

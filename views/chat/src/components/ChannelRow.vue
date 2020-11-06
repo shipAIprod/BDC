@@ -18,7 +18,7 @@
     <div v-if="you" class="you">
       you
     </div>
-    <div v-if="notificationCount" class="notification">
+    <div class="notification">
       <div class="bulb">
         {{notificationCount}}
       </div>
@@ -166,7 +166,7 @@ export default {
         background: #fff;
       }
     }
-    
+
     @media only screen and (max-width: 768px) {
       cursor: pointer;
     }
