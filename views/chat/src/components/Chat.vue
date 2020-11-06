@@ -108,6 +108,7 @@ export default {
     @media only screen and (max-width: 768px) {
       left: -100%;
       width: 100%;
+      // left: -250px;
     }
   }
 
@@ -139,6 +140,7 @@ export default {
 
     @media only screen and (max-width: 768px) {
       left: 100%;
+      // left: 250px;
     }
 
     .overlay {
