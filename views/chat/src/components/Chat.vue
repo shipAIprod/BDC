@@ -97,6 +97,10 @@ export default {
   background: #eaebef;
   overflow: auto;
   scrollbar-color:rgba(47, 49, 56, 0.6) rgba(0,0,0,0);
+
+  &::-webkit-scrollbar {
+    background: rgba(0,0,0,0);
+  }
 }
 
 .messenger {
