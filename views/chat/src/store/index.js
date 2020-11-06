@@ -29,26 +29,38 @@ export default new Vuex.Store({
   },
   getters: {
     groupChannels(state) {
-      return state.channels.filter((channel) => channel.type === 'group').sort((a, b) => {
-        if(a.name > b.name) {
-          return 1;
-        }
-        if(a.name < b.name) {
-          return -1;  
-        }
-        return 0;
-      });
+      return state.channels
+        .filter((channel) => channel.type === 'group')
+        .sort((a, b) => {
+          if(a.name > b.name) {
+            return 1;
+          }
+          if(a.name < b.name) {
+            return -1;  
+          }
+          return 0;
+        });
     },
     activeUsers(state) {
-      return state.users.filter(({ active }) => active).sort((a, b) => {
-        if(a.name > b.name) {
-          return 1;
-        }
-        if(a.name < b.name) {
-          return -1;  
-        }
-        return 0;
-      });
+      return state.users
+        .filter(({ active }) => active)
+        .sort((a, b) => {
+          if(a.name > b.name) {
+            return 1;
+          }
+          if(a.name < b.name) {
+            return -1;  
+          }
+          return 0;
+        }).sort((a, b) => {
+          if(a.notificationCount > 0 && b.notificationCount === 0) {
+            return 1;
+          }
+          if(a.notificationCount === 0 && b.notificationCount > 0) {
+            return -1;  
+          }
+          return 0;
+        });
     },
     directChannelId: (state) => (channelId) => {
       return [state.activeUser.uuid, channelId].sort().join('_');
