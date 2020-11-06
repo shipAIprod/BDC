@@ -5,14 +5,12 @@
     <ChannelRow
       v-for="user in activeUsers" :key="user.uuid"
       :channel-id="user.channel.id"
-      :name="user.channel.name"
+      :name="user.name"
       :notification-count="user.channel.notificationCount"
       :active="user.active"
       :show-status="true"
       :you="activeUser.uuid === user.uuid"
     />
-
-    {{channels}}
   </section>
 </template>
 
