@@ -121,6 +121,8 @@ export default {
 
     &::-webkit-scrollbar-thumb {
       background: rgba(47, 49, 56, 0.6);
+      width: 16px;
+      border-radius: 8px;
     }
 
     @media only screen and (max-width: 768px) {
