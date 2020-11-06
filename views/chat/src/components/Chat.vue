@@ -2,6 +2,7 @@
   <section id="chat">
     <section class="sidebar">
       <Groups />
+      <RecentMessages v-if="activeUser" />
       <Users v-if="activeUser" />
     </section>
     <section class="messenger">
@@ -15,6 +16,7 @@ import { mapActions, mapState } from 'vuex';
 
 import Users from '@/components/Users';
 import Groups from '@/components/Groups';
+import RecentMessages from '@/components/RecentMessages';
 import Messenger from '@/components/Messenger';
 
 export default {
@@ -28,6 +30,7 @@ export default {
   components: {
     Groups,
     Users,
+    RecentMessages,
     Messenger
   },
   computed: {
