@@ -71,26 +71,40 @@ export const removeChannel = async ({ channelId, channelGroup }) => {
   await removeChannelFromGroup({ channelId, channelGroup });
 };
 
-const resetChannelMessages = (channel) =>
-  new Promise((y, n) => {
-    pubnub.deleteMessages({
-      channel
-    }, (status) => {
-      if (status.error) {
-        return n(new BallotError({
-          message: 'Failed to reset messages',
-          id: 'REMOVE_CHANNEL',
-          statusCode: 500
-        }));
-      }
-      y();
+export const listChannels = async (channelGroup) => {
+  try {
+    const response = await pubnub.objects.getAllChannelMetadata({
+      include: {
+        totalCount: true,
+        customFields: true
+      },
+      filter: `custom.channelGroup == '${channelGroup}'`
     });
-  })
+    return response.data;
+  } catch (e) {
+    throw new BallotError({
+      message: (e.status.errorData || {}).message || 'Failed to get channel list',
+      id: 'LIST_CHANNELS',
+      statusCode: 400
+    });
+  }
+};
 
-export const resetMessages = async(channels) => {
-  const promises = [];
-  channels.forEach((channel) => {
-    promises.push(resetChannelMessages(channel));
-  });
-  return Promise.all(promises);
+const resetChannelMessages = async (channel) => {
+  try {
+    return await pubnub.deleteMessages({
+      channel
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'RESET_CHANNEL_MESSAGES',
+      statusCode: 500
+    });
+  }
 }
+
+export const resetMessages = async(channels) =>
+  Promise.all(
+    channels.map((channel) => resetChannelMessages(channel))
+  );

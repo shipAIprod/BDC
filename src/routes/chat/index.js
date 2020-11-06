@@ -10,6 +10,7 @@ router.delete('/channel/:channelId',
   chatApi.removeChannel
 );
 router.delete('/messages',
+  chatApi.checkOwner,
   chatApi.resetMessages
 );
 

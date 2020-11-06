@@ -3,6 +3,7 @@ import { body as checkBody } from 'express-validator';
 import * as chatLib from '../../lib/chat';
 import clients from '../event/clients';
 import handleValidationErrors from '../../lib/handleValidationErrors';
+import BallotError from '../../lib/errors/BallotError';
 
 export const createChannel = [
   checkBody('name').isString().not().isEmpty(),
@@ -49,8 +50,10 @@ export const createChannel = [
 export const removeChannel = async (req, res, next) => {
   try {
     const {
-      user: {
-        accountName
+      data: {
+        user: {
+          accountName
+        }
       },
       params: {
         channelId
@@ -71,17 +74,55 @@ export const removeChannel = async (req, res, next) => {
   }
 };
 
-export const resetMessages = async (req, res, next) => {
+export const checkOwner = async (req, res, next) => {
   try {
     const {
-      user: {
-        accountName
+      data: {
+        user: {
+          accountName
+        },
       },
       body: {
         channels
       }
     } = req;
-    await chatLib.resetMessages(JSON.parse(channels));
+
+    const userChannels = await chatLib.listChannels(accountName);
+    if (!userChannels.length) {
+      throw new BallotError({
+        message: 'Not allowed to reset',
+        id: 'CHECK_OWNER',
+        statusCode: 401
+      });
+    }
+    const channelList = userChannels.map(({ id }) => id);
+    req.data.channels = JSON.parse(channels);
+    req.data.channels.map((channelId) => {
+      if (channelList.indexOf(channelId) === -1) {
+        throw new BallotError({
+          message: 'Not allowed to reset',
+          id: 'CHECK_OWNER',
+          statusCode: 401
+        });
+      }
+    });
+    next();
+  } catch (e) {
+    next(e);
+  }
+}
+
+export const resetMessages = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        channels,
+        user: {
+          accountName
+        }
+      }
+    } = req;
+    await chatLib.resetMessages(channels);
     clients.broadcast('/user', accountName, 'resetChatMessages', {
       action: 'resetMessages',
       channelGroup: accountName
