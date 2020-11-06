@@ -67,15 +67,6 @@ export default new Vuex.Store({
       return state.users
         .filter(({ channel }) => channel && channel.messages.length)
         .sort((a, b) => {
-          if(a.name > b.name) {
-            return 1;
-          }
-          if(a.name < b.name) {
-            return -1;  
-          }
-          return 0;
-        })
-        .sort((a, b) => {
           const messageA = a.channel.messages[a.channel.messages.length-1];
           const messageB = b.channel.messages[b.channel.messages.length-1];
 
@@ -87,7 +78,16 @@ export default new Vuex.Store({
           }
           return 0;
         })
-        .slice(0, 10);
+        .slice(0, 10)
+        .sort((a, b) => {
+          if(a.name > b.name) {
+            return 1;
+          }
+          if(a.name < b.name) {
+            return -1;  
+          }
+          return 0;
+        });
     },
     directChannelId: (state) => (channelId) => {
       return [state.activeUser.uuid, channelId].sort().join('_');
