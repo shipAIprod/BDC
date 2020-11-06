@@ -143,9 +143,9 @@ section {
   .wrap {
     position: relative;
     display: inline-block;
-    border-radius: 24.5px;
+    border-radius: 25.5px;
     background: #fff;
-    padding: 8px;
+    padding: 9px 10px;
     z-index: 1;
   }
 
