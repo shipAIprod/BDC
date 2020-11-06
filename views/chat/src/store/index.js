@@ -54,6 +54,31 @@ export default new Vuex.Store({
           return 0;
         });
     },
+    recentUsers(state) {
+      return state.users
+        .filter(({ active }) => active)
+        .sort((a, b) => {
+          if(a.name > b.name) {
+            return 1;
+          }
+          if(a.name < b.name) {
+            return -1;  
+          }
+          return 0;
+        })
+        .sort((a, b) => {
+          const messageA = a.channel.messages.length && a.channel.messages[a.channel.messages.length-1];
+          const messageB = b.channel.messages.length && b.channel.messages[b.channel.messages.length-1];
+
+          if(messageA.id > messageB.id) {
+            return 1;
+          }
+          if(messageA.id < messageB.id) {
+            return -1;  
+          }
+          return 0;
+        });
+    },
     directChannelId: (state) => (channelId) => {
       return [state.activeUser.uuid, channelId].sort().join('_');
     },
