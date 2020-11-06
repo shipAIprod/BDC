@@ -124,7 +124,7 @@ export default {
 
   &.active {
 
-    &.img-col {
+    .img-col {
       opacity: 1;
     }
   }
