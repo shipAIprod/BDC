@@ -200,6 +200,7 @@ export default new Vuex.Store({
       if(channel.id !== state.activeChannel.id && message.sender.uuid !== state.activeUser.uuid) {
         channel.notificationCount++;
         console.log(channel.notificationCount);
+        channel = {...channel}
       }
     },
     addTypingUserToChannel(state, { channelId, user }) {
