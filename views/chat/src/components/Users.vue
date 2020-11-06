@@ -2,7 +2,8 @@
   <section>
     <h5>All Users</h5>
 
-    <ChannelRow v-for="user in activeUsers" :key="user.uuid"
+    <ChannelRow 
+      v-for="user in activeUsers" :key="user.uuid"
       :channel-id="user.channelId"
       :name="user.name"
       :notification-count="(channelById(user.channelId) || {}).notificationCount"
@@ -29,8 +30,7 @@ export default {
       'channelById'
     ]),
     ...mapState([
-      'activeUser',
-      'channels'
+      'activeUser'
     ])
   }
 }

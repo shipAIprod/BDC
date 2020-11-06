@@ -3,10 +3,10 @@
     <h5>Direct Messages</h5>
 
     <ChannelRow
-      v-for="user in recentUsers" :key="`r${user.uuid}`"
-      :channel-id="user.channel.id"
+      v-for="user in recentUsers" :key="user.uuid"
+      :channel-id="user.channelId"
       :name="user.name"
-      :notification-count="user.channel.notificationCount"
+      :notification-count="(channelById(user.channelId) || {}).notificationCount"
       :active="user.active"
       :show-status="true"
       :you="activeUser.uuid === user.uuid"
@@ -26,7 +26,8 @@ export default {
   },
   computed: {
     ...mapGetters([
-      'recentUsers'
+      'recentUsers',
+      'channelById'
     ]),
     ...mapState([
       'activeUser'
