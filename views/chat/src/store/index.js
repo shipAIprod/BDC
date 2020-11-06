@@ -171,8 +171,8 @@ export default new Vuex.Store({
       index !== -1 && state.channels.splice(index, 1);
     },
     setUserChannelById(state, { uuid, channel }) {
-      console.log('set user channel', uuid, channel);
       const user = state.users.find((user) => user.uuid === uuid);
+      console.log('set user channel', uuid, user.channel);
       user.channel = channel;
     },
     setActiveChannel(state, channel) {
@@ -194,7 +194,7 @@ export default new Vuex.Store({
       state.typingInterval = undefined;
     },
     addMessageToChannel(state, { channelId, message }) {
-      const channel = state.channels.find(({ id }) => id === channelId);
+      let channel = state.channels.find(({ id }) => id === channelId);
       channel.messages.push(message);
       console.log('new message', channel.id, state.activeChannel.id, channel.notificationCount, message.sender.uuid, state.activeUser.uuid);
       if(channel.id !== state.activeChannel.id && message.sender.uuid !== state.activeUser.uuid) {
