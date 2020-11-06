@@ -5,7 +5,7 @@
     <ChannelRow
       v-for="user in recentUsers" :key="`r${user.uuid}`"
       :channel-id="user.channel.id"
-      :name="user.channel.name"
+      :name="user.name"
       :notification-count="user.channel.notificationCount"
       :active="user.active"
       :show-status="true"

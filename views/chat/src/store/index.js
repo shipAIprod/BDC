@@ -66,7 +66,7 @@ export default new Vuex.Store({
     },
     recentUsers(state) {
       return state.users
-        .filter(({ channel }) => channel && channel.messages.length)
+        .filter(({ channel }) => channel && channel.messages && channel.messages.length)
         .sort((a, b) => {
           const messageA = a.channel.messages[a.channel.messages.length-1];
           const messageB = b.channel.messages[b.channel.messages.length-1];
