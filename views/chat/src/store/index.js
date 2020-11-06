@@ -174,7 +174,7 @@ export default new Vuex.Store({
       for(let i = 0; i < state.users.length; i++) {
         if(state.users[i].uuid === uuid) {
           console.log('x');
-          state.users[i].channel = channel;
+          Vue.set(state.users[i], 'channel', channel);
           break;
         }
       }
