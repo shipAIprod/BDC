@@ -169,6 +169,9 @@ export default new Vuex.Store({
     }
   },
   actions: {
+    resetChatMessages() {
+      console.log('chat messages ws', data);
+    },
     chatChannel({ dispatch }, data) {
       console.log('chat channel ws', data);
       switch(data.action) {
