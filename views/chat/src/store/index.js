@@ -173,6 +173,7 @@ export default new Vuex.Store({
     setUserChannelById(state, { uuid, channel }) {
       for(let i = 0; i < state.users; i++) {
         if(state.users[i].uuid === uuid) {
+          console.log('x');
           state.users[i].channel = channel;
           break;
         }
