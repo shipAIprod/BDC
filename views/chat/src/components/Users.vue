@@ -32,6 +32,8 @@ export default {
       'activeUser',
       'channels'
     ])
+  },
+  methods: {
   }
 }
 </script>
