@@ -1,6 +1,7 @@
 const token = localStorage.getItem('token');
 var userInfo;
 var userId;
+let channels = [];
 
 $(".find-user .submit").on('click', function(ev) {
   ev.preventDefault();
@@ -157,6 +158,20 @@ $('.channel-list').on('click', '.delete-channel', function (e) {
   removeChannel({ userId: userId, channelId: channelId }, function () {
     $row.remove();
   });
+});
+
+$('#reset-messages').on('click', function(e) {
+  if (!channels.length) {
+    UiNotification.new('There is no message to remove', {
+      type: 'success',
+      timeout: true
+    });
+    return;
+  }
+  const channelIds = channels.map(function(channel) {
+    return channel.id;
+  });
+  resetMessages(channelIds);
 });
 
 const tokenCheck = function() {
@@ -568,8 +583,15 @@ const addChannelRow = function ({ id, name, description }) {
 const fillChannelList = function(accountName) {
   if (!accountName) return;
   getChannelList(accountName, function(data) {
-    $('.channel-list table tr:gt(2)').remove();
+    $('.channel-list table tr:gt(0)').remove();
+    if (!data.length) {
+      $('.channel-list table').append($('.template .empty').clone());
+      $('.message-reset-block').hide();
+      return;
+    }
+    $('.message-reset-block').show();
     data.forEach((row) => addChannelRow(row));
+    channels = data;
   });
 }
 
@@ -625,6 +647,28 @@ const addChannel = function({ userId, channelId, name, description }, cb) {
     success: function() {
       cb();
       UiNotification.new('Successfully added a channel to channel group', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+}
+
+const resetMessages = function(channelIds) {
+  $.ajax({
+    url: basePath + 'api/v1/user/' + userId +  '/chat/messages',
+    type: 'DELETE',
+    data: {
+      channels: JSON.stringify(channelIds)
+    },
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      UiNotification.new('Successfully reset all the messages for the channel group', {
         type: 'success',
         timeout: true
       });

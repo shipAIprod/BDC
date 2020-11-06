@@ -70,3 +70,41 @@ export const removeChannel = async ({ channelId, channelGroup }) => {
   await removeChannelMetadata(channelId);
   await removeChannelFromGroup({ channelId, channelGroup });
 };
+
+export const listChannels = async (channelGroup) => {
+  try {
+    const response = await pubnub.objects.getAllChannelMetadata({
+      include: {
+        totalCount: true,
+        customFields: true
+      },
+      filter: `custom.channelGroup == '${channelGroup}'`
+    });
+    return response.data;
+  } catch (e) {
+    throw new BallotError({
+      message: (e.status.errorData || {}).message || 'Failed to get channel list',
+      id: 'LIST_CHANNELS',
+      statusCode: 400
+    });
+  }
+};
+
+const resetChannelMessages = async (channel) => {
+  try {
+    return await pubnub.deleteMessages({
+      channel
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'RESET_CHANNEL_MESSAGES',
+      statusCode: 500
+    });
+  }
+}
+
+export const resetMessages = async(channels) =>
+  Promise.all(
+    channels.map((channel) => resetChannelMessages(channel))
+  );
