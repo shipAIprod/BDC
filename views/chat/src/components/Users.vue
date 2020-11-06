@@ -11,6 +11,8 @@
       :show-status="true"
       :you="activeUser.uuid === user.uuid"
     />
+
+    {{activeUsers}}
   </section>
 </template>
 
