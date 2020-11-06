@@ -12,7 +12,7 @@
       :you="activeUser.uuid === user.uuid"
     />
 
-    {{activeUsers}}
+    {{channels}}
   </section>
 </template>
 
@@ -31,7 +31,8 @@ export default {
       'activeUsers'
     ]),
     ...mapState([
-      'activeUser'
+      'activeUser',
+      'channels'
     ])
   }
 }
