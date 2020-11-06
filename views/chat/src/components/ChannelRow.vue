@@ -71,54 +71,62 @@ export default {
     cursor: default;
     background: #fff;
   }
-}
 
-.img-col {
-  display: table-cell;
-  width: 1px;
-}
+  .img-col {
+    display: table-cell;
+    width: 1px;
+    opacity: 0.5;
+  }
 
-.label {
-  display: table-cell;
-  font-size: 14.4px;
-  padding: 0 10px 0;
-  letter-spacing: 0.08px;
-  font-weight: 400;
-  vertical-align: middle;
-  max-width: 0;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  overflow: hidden;
-}
+  .label {
+    display: table-cell;
+    font-size: 14.4px;
+    padding: 0 10px 0;
+    letter-spacing: 0.08px;
+    font-weight: 400;
+    vertical-align: middle;
+    max-width: 0;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
 
-.you {
-  display: table-cell;
-  font-size: 14.4px;
-  padding: 0 10px 0;
-  width: 1px;
-  letter-spacing: 0.08px;
-  font-weight: 400;
-  vertical-align: middle;
-  opacity: 0.6;
-  padding: 0 0 0 10px;
-}
+  .you {
+    display: table-cell;
+    font-size: 14.4px;
+    padding: 0 10px 0;
+    width: 1px;
+    letter-spacing: 0.08px;
+    font-weight: 400;
+    vertical-align: middle;
+    opacity: 0.6;
+    padding: 0 0 0 10px;
+  }
 
-.notification {
-  display: table-cell;
-  vertical-align: middle;
-  width: 1px;
+  .notification {
+    display: table-cell;
+    vertical-align: middle;
+    width: 1px;
 
-  .bulb {
-    min-width: 20px;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    color: #fff;
-    background: #ff7676;
-    font-size: 11.2px;
-    text-align: center;
-    line-height: 21px;
-    font-weight: bold;
+    .bulb {
+      min-width: 20px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      color: #fff;
+      background: #ff7676;
+      font-size: 11.2px;
+      text-align: center;
+      line-height: 21px;
+      font-weight: bold;
+    }
+  }
+
+  &.active {
+
+    &.img-col {
+      opacity: 1;
+    }
   }
 }
 </style>

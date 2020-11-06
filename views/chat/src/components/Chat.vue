@@ -96,6 +96,7 @@ export default {
   box-sizing: border-box;
   background: #eaebef;
   overflow: auto;
+  scrollbar-color:rgba(47, 49, 56, 0.6) rgba(0,0,0,0);
 }
 
 .messenger {
