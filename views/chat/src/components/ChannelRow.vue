@@ -83,8 +83,8 @@ export default {
 
     .status {
       position: absolute;
-      right: 0;
-      bottom: 0;
+      right: -2px;
+      bottom: -2px;
       border-radius: 50%;
       box-sizing: border-box;
       background: #eaebef;
@@ -166,7 +166,7 @@ export default {
       opacity: 1;
     }
 
-    .ing-col {
+    .img-col {
 
       .status {
 
