@@ -1,7 +1,15 @@
 <template>
   <section>
     <div class="header">
-      <div class="v-align">
+      <div class="close">
+        <button @click="back()">
+          <fa-icon 
+            :icon="['fas', 'angle-left']" 
+            size="2x" 
+          />
+        </button>
+      </div>
+      <div class="label">
         <h5>{{activeChannel.name}}</h5>
       </div>
     </div>
@@ -31,7 +39,7 @@
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import { mapActions, mapState } from 'vuex';
 
 import Message from '@/components/Message';
 
@@ -68,6 +76,9 @@ export default {
     ])
   },
   methods: {
+    back() {
+      this.setIsSidebarOpen(true);
+    },
     formattedDate(key) {
       const date = this.$moment(key);
       switch(this.diffDays(date)) {
@@ -85,11 +96,14 @@ export default {
     scroll() {
       const el = document.getElementById('messages');
       el.scrollTop = el.scrollHeight;
-    }
+    },
+    ...mapActions([
+      'setIsSidebarOpen'
+    ])
   },
   updated() {
     this.scroll();
-  }
+  },
 }
 </script>
 
@@ -109,17 +123,47 @@ section {
   height: 60px;
   width: 100%;
   box-sizing: border-box;
-  padding: 0 36px;
+  padding: 0 32px;
   border-bottom: 1px solid #eaebef;
 
-  .v-align {
-    display: table-cell;
-    vertical-align: middle;
+  @media only screen and (max-width: 768px) {
+    padding-left: 12px;
+    padding-right: 12px;
   }
 
   h5 {
     font-size: 13.6px;
     margin: 0;
+  }
+
+  .close {
+    display: none;
+    vertical-align: middle;
+    padding: 0 10px 0 0;
+    width: 1px;
+
+    button {
+      border: 0;
+      width: 33px;
+      height: 33px;
+      background: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      background: rgba(234, 235, 239, 0.5);   
+
+      &:hover {
+        background: #eaebef;
+      }
+    }
+
+    @media only screen and (max-width: 768px) {
+      display: table-cell;
+    }
+  }
+
+  .label {
+    display: table-cell;
+    vertical-align: middle;
   }
 }
 
@@ -133,6 +177,11 @@ section {
   box-sizing: border-box;
   overflow-y: scroll;
   scrollbar-color:rgba(47, 49, 56, 0.6) rgba(0,0,0,0);
+
+  @media only screen and (max-width: 768px) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }
 
 .divider {

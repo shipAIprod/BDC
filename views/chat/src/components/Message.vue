@@ -37,6 +37,11 @@ export default {
   box-sizing: border-box;
   margin: 2px 0;
 
+  @media only screen and (max-width: 768px) {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
   &:hover {
     background: rgba(234, 235, 239, 0.5);   
   }

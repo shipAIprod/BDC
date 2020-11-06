@@ -32,5 +32,6 @@ body {
   color: rgb(47, 49, 56);
   height: 100%;
   width: 100%;
+  overflow: hidden;
 }
 </style>
