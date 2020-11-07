@@ -1,6 +1,6 @@
 import express from 'express';
 import * as chatApi from '../../api/chat';
-import * as assetApi from '../../api/assets';
+import assetApi from '../../api/assets';
 
 const router = express.Router();
 
