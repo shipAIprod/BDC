@@ -353,21 +353,30 @@ export default new Vuex.Store({
         console.error(e);
       }
     },
-    async loginUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
-      if(localStorage.uuid && getters.userById(localStorage.uuid)) {
+    async loginUser({ state, commit, dispatch }, { name, email, avatar }) {
+      if(localStorage.uuid) {
         commit('setUuid', localStorage.uuid);
-      } else {
-        const { data } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest`, {
-          name,
-          email,
-          avatar
-        });
-        commit('setUuid', data.uuid);
-        commit('addUser', new User({
-          uuid: data.uuid,
-        }));
+        if(name || email || avatar) {
+          await axios.put(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest/${localStorage.uuid}`, {
+            name,
+            email,
+            avatar
+          });
+        }
+        dispatch('initChat');
       }
-      dispatch('initChat');
+    },
+    async signUpUser({ state, commit, dispatch }, { name, email, avatar }) {
+      const { data } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest`, {
+        name,
+        email,
+        avatar
+      });
+      commit('setUuid', data.uuid);
+      commit('addUser', new User({
+        uuid: data.uuid,
+      }));
+      dispatch('loginUser');
     },
     initActiveUser({ getters, state, commit }) {
       commit('setActiveUser', getters.userById(state.uuid));
