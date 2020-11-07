@@ -205,6 +205,7 @@ export default new Vuex.Store({
               dispatch('addChannel', new Channel({
                 id: data.payload.channelId,
                 name: data.payload.name,
+                avatar: data.payload.avatar,
                 description: data.payload.description,
                 type: 'group'
               }));
