@@ -74,7 +74,7 @@ section {
 
 form {
   background: #fff;
-  padding: 12px 16px;
+  padding: 20px 16px;
   border-radius: 5px;
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
 }
