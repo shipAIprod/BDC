@@ -161,7 +161,7 @@ function readURL(input) {
     var reader = new FileReader();
     
     reader.onload = function(e) {
-      $('#sampleChannelAvatar').attr('src', e.target.result);
+      $('#sampleChannelAvatar').attr('src', e.target.result).show();
     };
     
     reader.readAsDataURL(input.files[0]);
