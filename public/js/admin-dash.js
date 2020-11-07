@@ -133,6 +133,7 @@ $('#add-channel-button').on('click', function(e) {
   e.preventDefault();
   const id = $('#channel-id').val();
   const name = $('#channel-name').val();
+  const avatar = $('#channel-avatar').files[0];
   const description = $('#channel-description').val();
   if (!id) {
     return showErrorMessage('Channel Id is required field');
@@ -141,6 +142,7 @@ $('#add-channel-button').on('click', function(e) {
     userId: userId,
     channelId: id,
     name: name,
+    avatar: avatar,
     description: description
   };
   addChannel(data, function() {
@@ -632,15 +634,17 @@ const removeChannel = function({ userId, channelId }, cb) {
   });
 }
 
-const addChannel = function({ userId, channelId, name, description }, cb) {
+const addChannel = function({ userId, channelId, name, avatar, description }, cb) {
+  const formData = new FormData();
+  formData.append('channelId', channelId);
+  formData.append('name', name);
+  formData.append('avatar', avatar);
+  formData.append('description', description);
+
   $.ajax({
     url: basePath + 'api/v1/user/' + userId +  '/chat/channel',
     type: 'POST',
-    data: {
-      channelId: channelId,
-      name: name,
-      description: description
-    },
+    data: formData,
     headers: {
       'Authorization': 'Bearer ' + token
     },
