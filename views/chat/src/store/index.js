@@ -422,7 +422,7 @@ export default new Vuex.Store({
       commit('addUser', new User({
         uuid: data.uuid,
       }));
-      dispatch('loginUser');
+      dispatch('loginUser', {});
     },
     initActiveUser({ getters, state, commit }) {
       commit('setActiveUser', getters.userById(state.uuid));
