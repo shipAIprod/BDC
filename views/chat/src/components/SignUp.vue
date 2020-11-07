@@ -40,9 +40,8 @@ export default {
 
       this.showSignUp(false);
       await this.signUpUser({ 
-        name: this.name,
-        avatar: this.avatar,
-        email: this.email
+        name: this.signUpName,
+        email: this.signUpEmail
       });
     }
   }
@@ -74,18 +73,19 @@ section {
 
 form {
   background: #fff;
-  padding: 20px 16px;
+  padding: 16px;
   border-radius: 5px;
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
 }
 
 h4 {
   margin: 0;
+  font-size: 20px;
 }
 
 label {
   display: block;
-  font-size: 14px;
+  font-size: 12px;
   margin: 12px 0 2px;
 }
 
