@@ -1,7 +1,7 @@
 <template>
   <div class="message">
     <div class="sidebar">
-      <Avatar :name="sender.name" />
+      <Avatar :name="sender.name" :image="sender.avatar" />
     </div>
     <div class="main">
       <div class="name">

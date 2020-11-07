@@ -5,7 +5,7 @@
     :class="{ 'selected': channelId === (activeChannel || {}).id }"
   >
     <div class="img-col">
-      <Avatar :name="name" />
+      <Avatar :name="name" :image="image" />
     </div>
     <div class="label">
       {{name}}
@@ -33,6 +33,7 @@ export default {
   },
   props: [
     'name',
+    'image',
     'channelId',
     'notificationCount',
     'you'
