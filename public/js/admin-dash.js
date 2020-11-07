@@ -578,6 +578,9 @@ const addChannelRow = function ({ id, name, avatar, description }) {
   const row = $('.template .channel-item').clone();
   row.find('.channel-id').text(id);
   row.find('.channel-name').text(name);
+  if (avatar) {
+    row.find('.channel-avatar').find('img').attr('src', avatar);
+  }
   row.find('.channel-description').text(description);
   row.find('button').data('channelId', id);
   $('.channel-list table').append(row);
