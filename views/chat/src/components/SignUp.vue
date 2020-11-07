@@ -133,6 +133,7 @@ button {
   color: #fff;
   box-sizing: border-box;
   border-radius: 4px;
+  border: 0;
   background: #2bbd7e;
 }
 </style>
