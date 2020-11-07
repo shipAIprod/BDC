@@ -6,7 +6,7 @@
           <fa-icon 
             :icon="['fas', 'angle-left']" 
             size="2x"
-            spin
+            spin="spin"
           />
         </button>
       </div>
