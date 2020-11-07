@@ -141,4 +141,18 @@ button {
   border: 0;
   background: #2bbd7e;
 }
+
+.sign-up-enter-active, .sign-up-leave-active {
+  
+  form {
+    transition: all 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+  }
+}
+.sign-up-enter, .sign-up-leave-to {
+
+  form {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
 </style>
