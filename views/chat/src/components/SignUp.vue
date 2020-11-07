@@ -81,10 +81,12 @@ form {
 h4 {
   margin: 0;
   font-size: 20px;
+  line-height: 1;
 }
 
 label {
   display: block;
+  color: rgba(47, 49, 56, 0.35);
   font-size: 12px;
   margin: 12px 0 2px;
 }
