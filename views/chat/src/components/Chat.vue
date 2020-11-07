@@ -1,5 +1,5 @@
 <template>
-  <section id="chat" :class="{ sidebarOpen: isSidebarOpen }">
+  <section id="chat" :class="{ sidebarOpen: sidebarOpen }">
     <section class="sidebar">
       <Groups />
       <Users v-if="activeUser" />
@@ -12,7 +12,7 @@
 </template>
 
 <script>
-import { mapActions, mapState } from 'vuex';
+import { mapActions, mapMutations, mapState } from 'vuex';
 
 import Users from '@/components/Users';
 import Groups from '@/components/Groups';
@@ -37,7 +37,7 @@ export default {
       'activeUser',
       'channelGroup',
       'ballotWSConnected',
-      'isSidebarOpen'
+      'sidebarOpen'
     ])
   },
   watch: {
@@ -57,13 +57,15 @@ export default {
   },
   methods: {
     closeSidebar() {
-      this.isSidebarOpen && this.setIsSidebarOpen(false);
+      this.sidebarOpen && this.setSidebarOpen(false);
     },
+    ...mapMutations([
+      'setSidebarOpen'
+    ]),
     ...mapActions([
       'loginUser',
       'setChannelGroup',
-      'loadUsers',
-      'setIsSidebarOpen'
+      'loadUsers'
     ])
   },
   async mounted() {
@@ -108,7 +110,6 @@ export default {
     @media only screen and (max-width: 768px) {
       left: -100%;
       width: 100%;
-      // left: -250px;
     }
   }
 
@@ -140,7 +141,6 @@ export default {
 
     @media only screen and (max-width: 768px) {
       left: 100%;
-      // left: 250px;
     }
 
     .overlay {

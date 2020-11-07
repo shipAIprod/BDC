@@ -39,7 +39,7 @@
 </template>
 
 <script>
-import { mapActions, mapState } from 'vuex';
+import { mapMutations, mapState } from 'vuex';
 
 import Message from '@/components/Message';
 
@@ -77,7 +77,7 @@ export default {
   },
   methods: {
     back() {
-      this.setIsSidebarOpen(true);
+      this.setSidebarOpen(true);
     },
     formattedDate(key) {
       const date = this.$moment(key);
@@ -97,8 +97,8 @@ export default {
       const el = document.getElementById('messages');
       el.scrollTop = el.scrollHeight;
     },
-    ...mapActions([
-      'setIsSidebarOpen'
+    ...mapMutations([
+      'setSidebarOpen'
     ])
   },
   updated() {
@@ -228,6 +228,11 @@ p.empty {
   font-size: 16px;
   padding: 0 16px;
   display: none;
+
+  @media only screen and (max-width: 768px) {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
 
   &:first-child {
     display: block;
