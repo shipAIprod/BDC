@@ -45,7 +45,7 @@ export default {
   }
 
   .label {
-
+    font-size: 14.4;
   }
 
   &.error {
