@@ -64,6 +64,7 @@ module.exports = {
       PUBNUB_PUBLISH_KEY: 'pub-c-d0ea4ce7-0f34-4a9e-b0e0-d4c1db041909',
       PUBNUB_SUBSCRIBE_KEY: 'sub-c-3e2a4c48-1885-11eb-bc34-ce6fd967af95',
       CHAT_S3_BUCKET: 'ballot-chat',
+      CHAT_S3_URL: 'https://ballot-chat.s3.amazonaws.com/',
       RELEASE_DATE: now,
     },
     env_staging: {

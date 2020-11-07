@@ -24,7 +24,10 @@ export const createChannel = [
         },
         file
       } = req;
-      const avatar = (req.file || {}).key;
+      let avatar = (req.file || {}).key;
+      if (avatar) {
+        avatar = `${process.env.CHAT_S3_URL}${avatar}`;
+      }
       await chatLib.createChannel({
         channelId,
         channelGroup: accountName
