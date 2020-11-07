@@ -8,7 +8,7 @@
     <div v-if="icon" class="icon">
       <fa-icon 
         :icon="icon" 
-        size="2x" 
+        size="1x" 
       />
     </div>
     <div class="label">{{message}}</div>
