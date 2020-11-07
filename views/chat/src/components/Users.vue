@@ -3,7 +3,6 @@
     <h5>Direct Messages</h5>
 
     <Notification 
-      v-if="activeUsers && activeUsers.length === 0"
       message="Loading Users..."
       :icon="['fas', 'spinner']" 
       type="info"
@@ -38,11 +37,13 @@
 <script>
 import { mapGetters, mapState } from 'vuex';
 
+import Notification from '@/components/Notification';
 import ChannelRow from '@/components/ChannelRow';
 
 export default {
   name: 'Users',
   components: {
+    Notification,
     ChannelRow
   },
   computed: {
