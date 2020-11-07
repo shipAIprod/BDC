@@ -8,7 +8,7 @@
       <Messenger v-if="activeChannel" />
       <div class="overlay" @click="closeSidebar()"></div>
     </section>
-    <SignUp v-if="showSignUp" />
+    <SignUp v-if="showingSignUp" />
   </section>
 </template>
 
@@ -39,7 +39,7 @@ export default {
       'recentUsers'
     ]),
     ...mapState([
-      'showSignUp',
+      'showingSignUp',
       'activeChannel',
       'activeUser',
       'channelGroup',
