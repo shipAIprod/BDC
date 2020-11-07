@@ -38,6 +38,15 @@ export default {
     vertical-align: middle;
   }
 
+  .icon {
+    opacity: 0.5;
+    padding: 0 10px 0 0;
+  }
+
+  .label {
+
+  }
+
   &.error {
     background: red;
     color: #fff;

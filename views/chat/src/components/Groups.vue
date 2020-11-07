@@ -22,7 +22,7 @@
 <script>
 import { mapGetters, mapState } from 'vuex';
 
-import Notification from '@/components/Notification';
+  import Notification from '@/components/Notification';
 import ChannelRow from '@/components/ChannelRow';
 
 export default {
