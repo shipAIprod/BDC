@@ -45,7 +45,7 @@ export default {
       });
     }
   },
-  created() {
+  mounted() {
     this.$refs.signUpFullName.focus();
   }
 }
