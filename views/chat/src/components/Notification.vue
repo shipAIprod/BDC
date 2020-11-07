@@ -32,6 +32,7 @@ export default {
   padding: 3px 10px;
   display: table;
   width: 100%;
+  border-radius: 4px;
 
   > * {
     display: table-cell;
@@ -45,7 +46,11 @@ export default {
   }
 
   .label {
-    font-size: 14.4;
+    font-size: 14.4px;
+  }
+
+  &.info {
+    background: grey;
   }
 
   &.error {
