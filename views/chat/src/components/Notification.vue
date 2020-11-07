@@ -1,11 +1,17 @@
 <template>
-  <div v-bind:class="{
+  <div class="notification" v-bind:class="{
     'success': type === 'success',
     'warning': type === 'warning',
     'error': type === 'error',
     'info': type === 'info',
   }">
-    {{message}}
+    <div v-if="icon">
+      <fa-icon 
+        :icon="icon" 
+        size="2x" 
+      />
+    </div>
+    <div class="label">{{message}}</div>
   </div>
 </template>
 
@@ -14,15 +20,23 @@ export default {
   name: 'Notification',
   props: [
     'type',
-    'message'
+    'message',
+    'icon'
   ]
 }
 </script>
 
 <style scoped lang="scss">
-div {
+.notification {
   position: relative;
   padding: 12px;
+  display: table;
+  width: 100%;
+
+  > * {
+    display: table-cell;
+    vertical-align: middle;
+  }
 
   &.error {
     background: red;
