@@ -29,7 +29,7 @@ export default {
 <style scoped lang="scss">
 .notification {
   position: relative;
-  padding: 3px 10px;
+  padding: 10px;
   display: table;
   width: 100%;
   border-radius: 4px;
@@ -48,10 +48,6 @@ export default {
 
   .label {
     font-size: 14.4px;
-  }
-
-  &.info {
-    background: #fff;
   }
 
   &.error {
