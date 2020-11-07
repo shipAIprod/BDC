@@ -142,19 +142,34 @@ $('#add-channel-button').on('click', function(e) {
     userId: userId,
     channelId: id,
     name: name,
-    avatar: avatar,
+    avatar: avatar,   
     description: description
   };
   addChannel(data, function() {
     data.id = id;
-    const reader = new FileReader();
-    data.avatar = reader.readAsDataURL(avatar);
+    data.avatar = $('#sampleChannelAvatar').attr('src');
     addChannelRow(data);
     $('#channel-id').val('');
     $('#channel-name').val('');
     $('#channel-file').val('');
     $('#channel-description').val('');
   });
+});
+
+function readURL(input) {
+  if (input.files && input.files[0]) {
+    var reader = new FileReader();
+    
+    reader.onload = function(e) {
+      $('#sampleChannelAvatar').attr('src', e.target.result);
+    };
+    
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+$('#channel-file').change(function() {
+  readURL(this);
 });
 
 $('.channel-list').on('click', '.delete-channel', function (e) {
