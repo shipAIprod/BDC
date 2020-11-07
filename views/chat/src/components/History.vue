@@ -52,7 +52,7 @@ export default {
     emptyText() {
       switch(this.activeChannel.type) {
         case 'direct':
-          return (this.activeChannel.id === this.activeUser.channel.id)
+          return (this.activeChannel.id === this.activeUser.channelId)
             ? 'This is your private channel. Only you can see these notes.'
             : `This is the very beginning of your direct message history with ${this.activeChannel.name}...`;
         case 'group':
@@ -176,7 +176,6 @@ section {
   max-height: calc(100% - 60px);
   box-sizing: border-box;
   overflow-y: scroll;
-  scrollbar-color:rgba(47, 49, 56, 0.6) rgba(0,0,0,0);
 
   @media only screen and (max-width: 768px) {
     padding-left: 16px;
@@ -192,9 +191,9 @@ section {
   .wrap {
     position: relative;
     display: inline-block;
-    border-radius: 26.5px;
+    border-radius: 25.5px;
     background: #fff;
-    padding: 10px;
+    padding: 9px 10px;
     z-index: 1;
   }
 

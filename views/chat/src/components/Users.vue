@@ -3,11 +3,26 @@
     <h5>Direct Messages</h5>
 
     <ChannelRow
-      v-for="user in activeUsers" :key="user.uuid"
-      :channel-id="user.channel.id"
-      :name="user.channel.name"
+      v-for="user in recentUsers" :key="user.uuid"
+      :channel-id="user.channelId"
+      :name="user.name"
       :image="user.avatar"
-      :notification-count="user.channel.notificationCount"
+      :notification-count="(channelById(user.channelId) || {}).notificationCount"
+      :active="user.active"
+      :show-status="true"
+      :you="activeUser.uuid === user.uuid"
+    />
+    
+    <hr v-if="recentUsers.length" />
+
+    <ChannelRow 
+      v-for="user in activeUsers" :key="user.uuid"
+      :channel-id="user.channelId"
+      :name="user.name"
+      :image="user.avatar"
+      :notification-count="(channelById(user.channelId) || {}).notificationCount"
+      :active="user.active"
+      :show-status="true"
       :you="activeUser.uuid === user.uuid"
     />
   </section>
@@ -25,10 +40,11 @@ export default {
   },
   computed: {
     ...mapGetters([
-      'activeUsers'
+      'activeUsers',
+      'recentUsers',
+      'channelById'
     ]),
     ...mapState([
-      'channels',
       'activeUser'
     ])
   }
@@ -44,6 +60,13 @@ h5 {
   margin: 20px 0 6px 0;
   font-size: 13.6px;
   color: rgba(47,49,56,0.6);
+}
+
+hr {
+  margin: 10px 0;
+  border: 0;
+  height: 1px;
+  background: rgba(47,49,56,0.1);
 }
 
 .you {

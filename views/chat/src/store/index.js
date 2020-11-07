@@ -30,26 +30,72 @@ export default new Vuex.Store({
   },
   getters: {
     groupChannels(state) {
-      return state.channels.filter((channel) => channel.type === 'group').sort((a, b) => {
-        if(a.name > b.name) {
-          return 1;
-        }
-        if(a.name < b.name) {
-          return -1;  
-        }
-        return 0;
-      });
+      return state.channels
+        .filter((channel) => channel.type === 'group')
+        .sort((a, b) => {
+          if(a.name > b.name) {
+            return 1;
+          }
+          if(a.name < b.name) {
+            return -1;  
+          }
+          return 0;
+        });
     },
     activeUsers(state) {
-      return state.users.filter(({ active }) => active).sort((a, b) => {
-        if(a.name > b.name) {
-          return 1;
-        }
-        if(a.name < b.name) {
-          return -1;  
-        }
-        return 0;
-      });
+      return state.users
+        .filter(({ channelId }) => {
+          const channel = state.channels.find(({ id }) => id === channelId);
+          return channel && channel.messages && channel.messages.length === 0;
+        })
+        .sort((a, b) => {
+          if(a.name > b.name) {
+            return 1;
+          }
+          if(a.name < b.name) {
+            return -1;  
+          }
+          return 0;
+        })
+        .sort((a, b) => {
+          if(a.active && !b.active) {
+            return -1;
+          }
+          if(!a.active && b.active) {
+            return 1;  
+          }
+          return 0;
+        });
+    },
+    recentUsers(state) {
+      return state.users
+        .filter(({ channelId }) => {
+          const channel = state.channels.find(({ id }) => id === channelId);
+          return channel && channel.messages && channel.messages.length;
+        })
+        .sort((a, b) => {
+          const channelA = state.channels.find(({ id }) => id === a.channelId);
+          const channelB = state.channels.find(({ id }) => id === b.channelId);
+          const messageA = channelA.messages[channelA.messages.length-1];
+          const messageB = channelB.messages[channelB.messages.length-1];
+
+          if(messageA.id > messageB.id) {
+            return 1;
+          }
+          if(messageA.id < messageB.id) {
+            return -1;  
+          }
+          return 0;
+        })
+        .sort((a, b) => {
+          if(a.name > b.name) {
+            return 1;
+          }
+          if(a.name < b.name) {
+            return -1;  
+          }
+          return 0;
+        })
     },
     directChannelId: (state) => (channelId) => {
       return [state.activeUser.uuid, channelId].sort().join('_');
@@ -135,9 +181,9 @@ export default new Vuex.Store({
       const index = state.channels.findIndex(({ id }) => id === channelId);
       index !== -1 && state.channels.splice(index, 1);
     },
-    setUserChannelById(state, { uuid, channel} ) {
+    setUserChannelById(state, { uuid, channel }) {
       const user = state.users.find((user) => user.uuid === uuid);
-      user.channel = channel;
+      user.channelId = channel.id;
     },
     setActiveChannel(state, channel) {
       state.activeChannel = channel;

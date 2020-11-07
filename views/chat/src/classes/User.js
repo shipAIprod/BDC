@@ -5,6 +5,6 @@ export default class User {
     this.email = email;
     this.avatar = avatar;
     this.active = active;
-    this.channel = [];
+    this.channelId = null;
   }
 }
