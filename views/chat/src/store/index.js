@@ -12,7 +12,7 @@ Vue.use(Vuex);
 export default new Vuex.Store({
   state: {
     adminTools: false,
-    isSidebarOpen: false,
+    sidebarOpen: false,
     uuid: null,
     channelGroup: null,
     channelGroupConnected: false,
@@ -138,7 +138,7 @@ export default new Vuex.Store({
     setActiveChannel(state, channel) {
       state.activeChannel = channel;
       state.activeChannel.notificationCount = 0;
-      state.isSidebarOpen = false;
+      state.sidebarOpen = false;
     },
     setChannelMessages(state, { channelId, messages }) {
       const channel = state.channels.find(({ id }) => id === channelId);
@@ -169,8 +169,8 @@ export default new Vuex.Store({
       const userIndex = channel.typingUsers.findIndex(({ uuid }) => uuid === user.uuid);
       userIndex !== -1 && channel.typingUsers.splice(userIndex, 1);
     },
-    setIsSidebarOpen(state, isOpen) {
-      state.isSidebarOpen = isOpen;
+    setSidebarOpen(state, isOpen) {
+      state.sidebarOpen = isOpen;
     }
   },
   actions: {
@@ -212,8 +212,8 @@ export default new Vuex.Store({
           break;
       }
     },
-    setIsSidebarOpen({ commit }, isOpen) {
-      commit('setIsSidebarOpen', isOpen);
+    setSidebarOpen({ commit }, isOpen) {
+      commit('setSidebarOpen', isOpen);
     },
     startTyping({ state, commit }) {
       !state.typingInterval && commit('startTyping', () => {

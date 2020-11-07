@@ -77,7 +77,7 @@ export default {
   },
   methods: {
     back() {
-      this.setIsSidebarOpen(true);
+      this.setSidebarOpen(true);
     },
     formattedDate(key) {
       const date = this.$moment(key);
@@ -98,7 +98,7 @@ export default {
       el.scrollTop = el.scrollHeight;
     },
     ...mapActions([
-      'setIsSidebarOpen'
+      'setSidebarOpen'
     ])
   },
   updated() {

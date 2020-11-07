@@ -1,5 +1,5 @@
 <template>
-  <section id="chat" :class="{ sidebarOpen: isSidebarOpen }">
+  <section id="chat" :class="{ sidebarOpen: sidebarOpen }">
     <section class="sidebar">
       <Groups />
       <Users v-if="activeUser" />
@@ -37,7 +37,7 @@ export default {
       'activeUser',
       'channelGroup',
       'ballotWSConnected',
-      'isSidebarOpen'
+      'sidebarOpen'
     ])
   },
   watch: {
@@ -57,13 +57,13 @@ export default {
   },
   methods: {
     closeSidebar() {
-      this.isSidebarOpen && this.setIsSidebarOpen(false);
+      this.sidebarOpen = false;
     },
     ...mapActions([
       'loginUser',
       'setChannelGroup',
       'loadUsers',
-      'setIsSidebarOpen'
+      'setSidebarOpen'
     ])
   },
   async mounted() {
@@ -108,7 +108,6 @@ export default {
     @media only screen and (max-width: 768px) {
       left: -100%;
       width: 100%;
-      // left: -250px;
     }
   }
 
@@ -140,7 +139,6 @@ export default {
 
     @media only screen and (max-width: 768px) {
       left: 100%;
-      // left: 250px;
     }
 
     .overlay {
