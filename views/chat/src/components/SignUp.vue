@@ -5,7 +5,7 @@
         <form @submit="submit">
           <h4>Enter Chat</h4>
           <label for="signUpFullName">Full Name</label>
-          <input type="text" autocomplete="name" id="signUpFullName" name="name" placeholder="Full Name" v-model="signUpName" required />
+          <input ref="signUpFullName" type="text" autocomplete="name" id="signUpFullName" name="name" placeholder="Full Name" v-model="signUpName" required />
           <label for="signUpEmail">Email Address</label>
           <input type="text" autocomplete="email" id="signUpEmail" name="email" placeholder="Email Address" v-model="signUpEmail" />
           <button type="submit">Sign up</button>
@@ -44,6 +44,9 @@ export default {
         email: this.signUpEmail.length ? this.signUpEmail : undefined
       });
     }
+  },
+  created() {
+    this.$refs.signUpFullName.focus();
   }
 }
 </script>
