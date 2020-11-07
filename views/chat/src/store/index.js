@@ -12,6 +12,7 @@ Vue.use(Vuex);
 export default new Vuex.Store({
   state: {
     adminTools: false,
+    loggedIn: false,
     showingSignUp: false,
     sidebarOpen: false,
     uuid: null,
@@ -225,6 +226,9 @@ export default new Vuex.Store({
     },
     showSignUp(state, isShowing) {
       state.showingSignUp = isShowing;
+    },
+    isLoggedIn(state, isLoggedIn) {
+      state.loggedIn = isLoggedIn;
     }
   },
   actions: {
@@ -413,6 +417,7 @@ export default new Vuex.Store({
             avatar
           });
         }
+        commit('isLoggedIn', true);
         dispatch('initChat');
       }
     },

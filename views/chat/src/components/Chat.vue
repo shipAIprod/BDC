@@ -1,6 +1,6 @@
 <template>
   <section id="chat" :class="{ sidebarOpen: sidebarOpen }">
-    <section class="sidebar">
+    <section v-if="loggedIn" class="sidebar">
       <Groups />
       <Users />
     </section>
@@ -39,6 +39,7 @@ export default {
       'recentUsers'
     ]),
     ...mapState([
+      'loggedIn',
       'showingSignUp',
       'activeChannel',
       'activeUser',
