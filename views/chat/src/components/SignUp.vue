@@ -62,7 +62,7 @@ h4 {
 label {
   display: block;
   font-size: 14px;
-  margin: 12px 0 6px;
+  margin: 12px 0 2px;
 }
 
 input {
@@ -71,13 +71,11 @@ input {
   border: 1px solid #c8cbd2;
   font-size: 16px;
   font-family: "Poppins";
-  -webkit-box-shadow: 0px 6px 12px 0px rgba(95, 103, 109, 0.09);
-  box-shadow: var(--input-box-shadow);
+  box-shadow: 0px 6px 12px 0px rgba(95, 103, 109, 0.09);
   border-radius: 4px;
   display: block;
   width: 100%;
   padding: 12px 15px;
-  font-size: 16px;
   height: 40px;
   box-sizing: border-box;
   transition: box-shadow .25s ease-out, 
@@ -98,5 +96,18 @@ input {
     outline: none;
     border: 1px solid #929aad;
   }
+}
+
+button {
+  margin: 10px 0 0 0;
+  width: 100%;
+  font-size: 16px;
+  font-family: "Poppins";
+  text-align: center;
+  height: 40px;
+  padding: 12px 15px;
+  box-sizing: border-box;
+  border-radius: 4px;
+  background: #2bbd7e;
 }
 </style>
