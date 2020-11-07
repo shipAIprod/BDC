@@ -29,7 +29,7 @@ export default {
 <style scoped lang="scss">
 .notification {
   position: relative;
-  padding: 12px;
+  padding: 3px 10px;
   display: table;
   width: 100%;
 
