@@ -189,10 +189,10 @@ export default {
 }
 .sidebar-enter, .sidebar-leave-to {
   opacity: 0;
-  left: -250px;
+  transform: translateX(-250px);
 
   @media only screen and (max-width: 768px) {
-    left: -100%;
+    transform: translateX(-100%);
   }
 }
 
