@@ -12,6 +12,7 @@ Vue.use(Vuex);
 export default new Vuex.Store({
   state: {
     adminTools: false,
+    showSignUp: false,
     sidebarOpen: false,
     uuid: null,
     channelGroup: null,
@@ -221,6 +222,9 @@ export default new Vuex.Store({
     },
     setSidebarOpen(state, isOpen) {
       state.sidebarOpen = isOpen;
+    },
+    showSignUp(state, isShowing) {
+      state.showSignUp = isShowing;
     }
   },
   actions: {

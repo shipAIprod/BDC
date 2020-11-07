@@ -8,6 +8,7 @@
       <Messenger v-if="activeChannel" />
       <div class="overlay" @click="closeSidebar()"></div>
     </section>
+    <SignUp v-if="showSignUp" />
   </section>
 </template>
 
@@ -17,6 +18,7 @@ import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
 import Users from '@/components/Users';
 import Groups from '@/components/Groups';
 import Messenger from '@/components/Messenger';
+import SignUp from '@/components/SignUp';
 
 export default {
   name: 'Chat',
@@ -29,13 +31,15 @@ export default {
   components: {
     Groups,
     Users,
-    Messenger
+    Messenger,
+    SignUp
   },
   computed: {
     ...mapGetters([
       'recentUsers'
     ]),
     ...mapState([
+      'showSignUp',
       'activeChannel',
       'activeUser',
       'channelGroup',
