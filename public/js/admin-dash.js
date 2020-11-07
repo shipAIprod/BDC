@@ -134,6 +134,7 @@ $('#add-channel-button').on('click', function(e) {
   const id = $('#channel-id').val();
   const name = $('#channel-name').val();
   const avatar = $('#channel-avatar').files[0];
+  console.log(avatar);
   const description = $('#channel-description').val();
   if (!id) {
     return showErrorMessage('Channel Id is required field');
@@ -646,7 +647,7 @@ const addChannel = function({ userId, channelId, name, avatar, description }, cb
     type: 'POST',
     data: formData,
     headers: {
-      'Authorization': 'Bearer ' + token
+      'Authorization': 'Bearer ' + token,
     },
     success: function() {
       cb();
