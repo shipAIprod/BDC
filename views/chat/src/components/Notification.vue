@@ -33,6 +33,7 @@ export default {
   display: table;
   width: 100%;
   border-radius: 4px;
+  box-sizing: border-box;
 
   > * {
     display: table-cell;
@@ -50,7 +51,7 @@ export default {
   }
 
   &.info {
-    background: grey;
+    background: #fff;
   }
 
   &.error {
