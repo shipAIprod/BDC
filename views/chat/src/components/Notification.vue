@@ -5,7 +5,7 @@
     'error': type === 'error',
     'info': type === 'info',
   }">
-    <div v-if="icon">
+    <div v-if="icon" class="icon">
       <fa-icon 
         :icon="icon" 
         size="2x" 
