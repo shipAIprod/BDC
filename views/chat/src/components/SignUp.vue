@@ -55,6 +55,10 @@ form {
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
 }
 
+h4 {
+  margin: 0;
+}
+
 label {
   display: block;
   font-size: 14px;
