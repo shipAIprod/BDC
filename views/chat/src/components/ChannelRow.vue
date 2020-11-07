@@ -6,7 +6,7 @@
   >
     <div class="img-col">
       <div class="inner">
-        <Avatar :name="name" />
+        <Avatar :name="name" :image="image" />
         <div v-if="showStatus && active" class="status">
           <div class="bulb"></div>
         </div>
@@ -40,6 +40,7 @@ export default {
     'name',
     'active',
     'showStatus',
+    'image',
     'channelId',
     'notificationCount',
     'you'

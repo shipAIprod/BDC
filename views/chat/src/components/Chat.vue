@@ -1,5 +1,5 @@
 <template>
-  <section id="chat" :class="{ sidebarOpen: isSidebarOpen }">
+  <section id="chat" :class="{ sidebarOpen: sidebarOpen }">
     <section class="sidebar">
       <Groups />
       <Users v-if="activeUser" />
@@ -12,7 +12,7 @@
 </template>
 
 <script>
-import { mapActions, mapGetters, mapState } from 'vuex';
+import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
 
 import Users from '@/components/Users';
 import Groups from '@/components/Groups';
@@ -40,7 +40,7 @@ export default {
       'activeUser',
       'channelGroup',
       'ballotWSConnected',
-      'isSidebarOpen'
+      'sidebarOpen'
     ])
   },
   watch: {
@@ -60,19 +60,23 @@ export default {
   },
   methods: {
     closeSidebar() {
-      this.isSidebarOpen && this.setIsSidebarOpen(false);
+      this.sidebarOpen && this.setSidebarOpen(false);
     },
+    ...mapMutations([
+      'setSidebarOpen'
+    ]),
     ...mapActions([
       'loginUser',
       'setChannelGroup',
-      'loadUsers',
-      'setIsSidebarOpen'
+      'loadUsers'
     ])
   },
   async mounted() {
     const urlParams = new URLSearchParams(window.location.search);
     this.group = urlParams.get('group');
     this.name = urlParams.get('name');
+    this.avatar = urlParams.get('avatar');
+    this.email = urlParams.get('email');
 
     if(this.group) {
       this.setChannelGroup(this.group);
@@ -81,7 +85,9 @@ export default {
 
     if(this.name) {
       await this.loginUser({ 
-        name: this.name
+        name: this.name,
+        avatar: this.avatar,
+        email: this.email
       });
     }
   }
@@ -114,7 +120,6 @@ export default {
     @media only screen and (max-width: 768px) {
       left: -100%;
       width: 100%;
-      // left: -250px;
     }
   }
 
@@ -146,7 +151,6 @@ export default {
 
     @media only screen and (max-width: 768px) {
       left: 100%;
-      // left: 250px;
     }
 
     .overlay {

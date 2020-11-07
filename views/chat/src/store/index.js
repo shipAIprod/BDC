@@ -12,7 +12,7 @@ Vue.use(Vuex);
 export default new Vuex.Store({
   state: {
     adminTools: false,
-    isSidebarOpen: false,
+    sidebarOpen: false,
     uuid: null,
     channelGroup: null,
     channelGroupConnected: false,
@@ -130,17 +130,21 @@ export default new Vuex.Store({
     setUsers(state, users) {
       state.users = users;
     },
-    addUser(state, { uuid, name }) {
+    addUser(state, { uuid, name, email, avatar }) {
       const user = state.users.find((user) => user.uuid === uuid);
       !user && state.users.push(new User({
         uuid,
-        name
+        name,
+        email,
+        avatar
       }));
     },
-    updateUser(state, { uuid, name }) {
+    updateUser(state, { uuid, name, email, avatar }) {
       const user = state.users.find((user) => user.uuid === uuid);
       if(user) {
         user.name = name;
+        user.email = email;
+        user.avatar = avatar;
       }
     },
     setUserActive(state, uuid) {
@@ -184,7 +188,7 @@ export default new Vuex.Store({
     setActiveChannel(state, channel) {
       state.activeChannel = channel;
       state.activeChannel.notificationCount = 0;
-      state.isSidebarOpen = false;
+      state.sidebarOpen = false;
     },
     setChannelMessages(state, { channelId, messages }) {
       const channel = state.channels.find(({ id }) => id === channelId);
@@ -215,8 +219,8 @@ export default new Vuex.Store({
       const userIndex = channel.typingUsers.findIndex(({ uuid }) => uuid === user.uuid);
       userIndex !== -1 && channel.typingUsers.splice(userIndex, 1);
     },
-    setIsSidebarOpen(state, isOpen) {
-      state.isSidebarOpen = isOpen;
+    setSidebarOpen(state, isOpen) {
+      state.sidebarOpen = isOpen;
     }
   },
   actions: {
@@ -262,19 +266,20 @@ export default new Vuex.Store({
             commit('updateUser', {
               uuid: data.payload.uuid,
               name: data.payload.name,  
+              email: data.payload.email,
+              avatar: data.payload.avatar,
             })
           } else {
             commit('addUser', new User({
               uuid: data.payload.uuid,
               name: data.payload.name,
+              email: data.payload.email,
+              avatar: data.payload.avatar,
             }));
             dispatch('initUser', getters.userById(data.payload.uuid));
           }
           break;
       }
-    },
-    setIsSidebarOpen({ commit }, isOpen) {
-      commit('setIsSidebarOpen', isOpen);
     },
     startTyping({ state, commit }) {
       !state.typingInterval && commit('startTyping', () => {
@@ -394,12 +399,14 @@ export default new Vuex.Store({
         console.error(e);
       }
     },
-    async loginUser({ state, commit, dispatch, getters }, { name }) {
+    async loginUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
       if(localStorage.uuid && getters.userById(localStorage.uuid)) {
         commit('setUuid', localStorage.uuid);
       } else {
         const { data } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest`, {
-          name
+          name,
+          email,
+          avatar
         });
         commit('setUuid', data.uuid);
         commit('addUser', new User({
@@ -422,10 +429,12 @@ export default new Vuex.Store({
     },
     async loadUsers({ commit, state }) {
       const { data: users } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guests`);
-      commit('setUsers', users.map(({ id: uuid, name }) => {
+      commit('setUsers', users.map(({ id: uuid, name, email, custom: { avatar } }) => {
         return new User({
           uuid,
-          name
+          name,
+          email,
+          avatar
         });
       }));
     },
