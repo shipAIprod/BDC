@@ -147,6 +147,8 @@ $('#add-channel-button').on('click', function(e) {
   };
   addChannel(data, function() {
     data.id = id;
+    const reader = new FileReader();
+    data.avatar = reader.readAsDataURL(avatar);
     addChannelRow(data);
     $('#channel-id').val('');
     $('#channel-name').val('');
