@@ -40,6 +40,7 @@ export default {
 
   .icon {
     opacity: 0.5;
+    width: 1px;
     padding: 0 10px 0 0;
   }
 
