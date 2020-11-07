@@ -97,6 +97,8 @@ export default {
           avatar: this.avatar,
           email: this.email
         });
+      } else {
+        console.log('should probably show a sign up modal at this point :/');
       }
     }
   }
