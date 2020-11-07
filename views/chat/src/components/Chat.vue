@@ -67,7 +67,8 @@ export default {
       this.sidebarOpen && this.setSidebarOpen(false);
     },
     ...mapMutations([
-      'setSidebarOpen'
+      'setSidebarOpen',
+      'showSignUp'
     ]),
     ...mapActions([
       'loginUser',
@@ -102,7 +103,7 @@ export default {
           email: this.email
         });
       } else {
-        console.log('should probably show a sign up modal at this point :/');
+        this.showSignUp(true);
       }
     }
   }
