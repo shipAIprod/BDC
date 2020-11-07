@@ -3,9 +3,9 @@
     <div class="form">
       <div class="inner">
         <form>
+          <h4>Enter Chat</h4>
           <label for="signUpFullName">Full Name</label>
           <input type="text" autocomplete="name" id="signUpFullName" name="name" placeholder="Full Name" required />
-          <br />
           <label for="signUpEmail">Email Address</label>
           <input type="text" autocomplete="email" id="signUpEmail" name="email" placeholder="Email Address" />
           <button type="submit">Sign up</button>
@@ -38,7 +38,7 @@ section {
 
 .form {
   display: table;
-  width: 400px;
+  width: 300px;
   height: 100%;
   margin: 0 auto;
 
@@ -58,7 +58,7 @@ form {
 label {
   display: block;
   font-size: 14px;
-  margin-bottom: 6px;
+  margin: 12px 0 6px;
 }
 
 input {
