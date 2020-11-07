@@ -2,7 +2,7 @@
   <section id="chat" :class="{ sidebarOpen: sidebarOpen }">
     <section class="sidebar">
       <Groups />
-      <Users v-if="activeUser" />
+      <Users />
     </section>
     <section class="messenger">
       <Messenger v-if="activeChannel" />
