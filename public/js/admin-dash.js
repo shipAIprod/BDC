@@ -646,6 +646,7 @@ const addChannel = function({ userId, channelId, name, avatar, description }, cb
     type: 'POST',
     data: formData,
     processData: false,
+    contentType: false,
     cache: false,
     headers: {
       'Authorization': 'Bearer ' + token,
