@@ -150,6 +150,7 @@ $('#add-channel-button').on('click', function(e) {
     addChannelRow(data);
     $('#channel-id').val('');
     $('#channel-name').val('');
+    $('#channel-file').val('');
     $('#channel-description').val('');
   });
 });
@@ -573,7 +574,7 @@ const getVotersData = function() {
   });
 };
 
-const addChannelRow = function ({ id, name, description }) {
+const addChannelRow = function ({ id, name, avatar, description }) {
   const row = $('.template .channel-item').clone();
   row.find('.channel-id').text(id);
   row.find('.channel-name').text(name);

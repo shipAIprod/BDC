@@ -5,7 +5,6 @@ import md5 from 'md5';
 import Request from 'request';
 import sharp from 'sharp';
 import * as controller from '../../controllers/asset';
-import storageLib from '../../lib/storage';
 import BallotError from '../../lib/errors/BallotError';
 
 AWS.config.update({
@@ -18,8 +17,7 @@ const rawReq = Request.defaults({ encoding: null });
 const s3 = new AWS.S3();
 const buckets = {
   poll: 'ballot-upload',
-  template: 'static.excitem.com',
-  chat: 'ballot-chat'
+  template: 'static.excitem.com'
 };
 
 const bucketAssoc = {
