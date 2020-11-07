@@ -68,7 +68,8 @@ export default {
     ...mapActions([
       'loginUser',
       'setChannelGroup',
-      'loadUsers'
+      'loadUsers',
+      'signUpUser'
     ])
   },
   async mounted() {
@@ -83,12 +84,20 @@ export default {
       await this.loadUsers();
     }
 
-    if(this.name) {
+    if(localStorage.uuid) {
       await this.loginUser({ 
         name: this.name,
         avatar: this.avatar,
         email: this.email
       });
+    } else {
+      if(this.name) {
+        await this.signUpUser({ 
+          name: this.name,
+          avatar: this.avatar,
+          email: this.email
+        });
+      }
     }
   }
 }
