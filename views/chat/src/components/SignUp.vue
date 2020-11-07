@@ -2,12 +2,12 @@
   <section>
     <div class="form">
       <div class="inner">
-        <form>
+        <form @submit="submit">
           <h4>Enter Chat</h4>
           <label for="signUpFullName">Full Name</label>
-          <input type="text" autocomplete="name" id="signUpFullName" name="name" placeholder="Full Name" required />
+          <input type="text" autocomplete="name" id="signUpFullName" name="name" placeholder="Full Name" v-model="signUpName" required />
           <label for="signUpEmail">Email Address</label>
-          <input type="text" autocomplete="email" id="signUpEmail" name="email" placeholder="Email Address" />
+          <input type="text" autocomplete="email" id="signUpEmail" name="email" placeholder="Email Address" v-model="signUpEmail" />
           <button type="submit">Sign up</button>
         </form>
       </div>
@@ -16,11 +16,35 @@
 </template>
 
 <script>
+import { mapActions, mapMutations } from 'vuex';
 export default {
   name: 'SignUp',
   components: {
   },
-  computed: {
+  data() {
+    return {
+      signUpName: '',
+      signUpEmail: ''
+    }
+  },
+  methods: {
+    ...mapMutations([
+      'showSignUp'
+    ]),
+    ...mapActions([
+      'signUpUser'
+    ]),
+    async submit(e) {
+      e.stopPropagation();
+      e.preventDefault();
+
+      this.showSignUp(false);
+      await this.signUpUser({ 
+        name: this.name,
+        avatar: this.avatar,
+        email: this.email
+      });
+    }
   }
 }
 </script>
@@ -105,7 +129,8 @@ button {
   font-family: "Poppins";
   text-align: center;
   height: 40px;
-  padding: 12px 15px;
+  padding: 0 15px;
+  color: #fff;
   box-sizing: border-box;
   border-radius: 4px;
   background: #2bbd7e;
