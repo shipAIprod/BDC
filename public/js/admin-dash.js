@@ -151,7 +151,7 @@ $('#add-channel-button').on('click', function(e) {
     addChannelRow(data);
     $('#channel-id').val('');
     $('#channel-name').val('');
-    $('#channel-file').val('');
+    $('#channel-avatar').val('');
     $('#channel-description').val('');
   });
 });
@@ -168,7 +168,7 @@ function readURL(input) {
   }
 }
 
-$('#channel-file').change(function() {
+$('#channel-avatar').change(function() {
   readURL(this);
 });
 
