@@ -2,6 +2,13 @@
   <section>
     <h5>Direct Messages</h5>
 
+    <Notification 
+      v-if="activeUsers && activeUsers.length === 0"
+      message="Loading Users..."
+      :icon="['fas', 'spinner']" 
+      type="info"
+    />
+
     <ChannelRow
       v-for="user in recentUsers" :key="user.uuid"
       :channel-id="user.channelId"

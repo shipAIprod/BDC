@@ -1,11 +1,12 @@
 <template>
   <section>
     <h5>Channels</h5>
-
+  
     <Notification 
-      v-if="channelGroup && channelGroupLoaded && !channelGroupConnected"
-      message="Unable to connect to channel group"
-      type="error"
+      v-if="groupChannels && groupChannels.length === 0"
+      message="Loading Channels..."
+      :icon="['fas', 'spinner']" 
+      type="info"
     />
 
     <ChannelRow
