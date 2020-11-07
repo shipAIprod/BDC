@@ -41,7 +41,7 @@ export default {
       this.showSignUp(false);
       await this.signUpUser({ 
         name: this.signUpName,
-        email: this.signUpEmail
+        email: this.signUpEmail.length ? this.signUpEmail : undefined
       });
     }
   }
