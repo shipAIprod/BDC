@@ -1,7 +1,7 @@
 <template>
   <section id="chat" :class="{ sidebarOpen: sidebarOpen }">
     <transition appear name="sidebar">
-      <section v-if="loggedIn" class="sidebar">
+      <section v-if="!showingSignUp" class="sidebar">
         <Groups />
         <Users />
       </section>
@@ -43,7 +43,6 @@ export default {
       'recentUsers'
     ]),
     ...mapState([
-      'loggedIn',
       'showingSignUp',
       'activeChannel',
       'activeUser',
@@ -198,7 +197,6 @@ export default {
 
 .sign-up-enter-active, .sign-up-leave-active {
   transition: all 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
-  transition-delay: 250ms;
 }
 .sign-up-enter, .sign-up-leave-to {
   opacity: 0;
