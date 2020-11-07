@@ -10,7 +10,7 @@
       :notification-count="(channelById(user.channelId) || {}).notificationCount"
       :active="user.active"
       :show-status="true"
-      :you="activeUser.uuid === user.uuid"
+      :you="activeUser && activeUser.uuid === user.uuid"
     />
     
     <hr v-if="recentUsers.length" />
@@ -23,7 +23,7 @@
       :notification-count="(channelById(user.channelId) || {}).notificationCount"
       :active="user.active"
       :show-status="true"
-      :you="activeUser.uuid === user.uuid"
+      :you="activeUser && activeUser.uuid === user.uuid"
     />
   </section>
 </template>
