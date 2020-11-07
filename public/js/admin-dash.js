@@ -133,8 +133,7 @@ $('#add-channel-button').on('click', function(e) {
   e.preventDefault();
   const id = $('#channel-id').val();
   const name = $('#channel-name').val();
-  const avatar = $('#channel-avatar').files[0];
-  console.log('x', avatar);
+  const avatar = $('#channel-avatar')[0].files[0];
   const description = $('#channel-description').val();
   if (!id) {
     return showErrorMessage('Channel Id is required field');

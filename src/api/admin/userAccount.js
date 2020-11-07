@@ -9,6 +9,17 @@ import userSettings from '../../controllers/user/settings';
 import registrationController from '../registration/controller';
 import * as userTemplateLib from '../../lib/userTemplates';
 
+const hashCode = function(text = '') {
+  var hash = 0, i, chr;
+  if (text.length === 0) return hash;
+  for (i = 0; i < text.length; i++) {
+    chr   = text.charCodeAt(i);
+    hash  = ((hash << 5) - hash) + chr;
+    hash |= 0;
+  }
+  return hash;
+};
+
 export const errorResponse = (res, {status, text}) => {
   status = status || 400;
   text = text || 'error';
@@ -21,7 +32,8 @@ export const getSearchPage = (req, res) => {
   res.render('admin-dashboard/index', {
     basePath: process.env.API_ROOT,
     baseGWPath: process.env.AWS_API_GW_CTRL_API_URL,
-    redirectPath: process.env.SERVER_ORIGIN
+    redirectPath: process.env.SERVER_ORIGIN,
+    versionSuffix: `?v=${hashCode(process.env.RELEASE_DATE)}`,
   });
 };
 
