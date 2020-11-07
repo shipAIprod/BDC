@@ -5,7 +5,7 @@ import assetApi from '../../api/assets';
 const router = express.Router();
 
 router.post('/channel',
-  assetApi.uploadFromFormData,
+  assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET),
   chatApi.createChannel
 );
 router.delete('/channel/:channelId',

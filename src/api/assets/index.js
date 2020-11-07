@@ -5,6 +5,8 @@ import md5 from 'md5';
 import Request from 'request';
 import sharp from 'sharp';
 import * as controller from '../../controllers/asset';
+import storageLib from '../../lib/storage';
+import BallotError from '../../lib/errors/BallotError';
 
 AWS.config.update({
   accessKeyId: process.env.AWS_API_GW_ACCESS_KEY,
@@ -16,7 +18,8 @@ const rawReq = Request.defaults({ encoding: null });
 const s3 = new AWS.S3();
 const buckets = {
   poll: 'ballot-upload',
-  template: 'static.excitem.com'
+  template: 'static.excitem.com',
+  chat: 'ballot-chat'
 };
 
 const bucketAssoc = {
@@ -24,7 +27,7 @@ const bucketAssoc = {
   tweetImage: 'poll',
   logo: 'poll',
   'stay-tuned': 'template',
-  background: 'template'
+  background: 'template',
 };
 
 const uploadFromBuffer = ({imageData, fileName}, cb) => {
@@ -70,10 +73,32 @@ const getImageName = (req, file, cb) => {
   cb(null, req.body.generatedName);
 };
 
-const uploadFromFormData = (req, res, next) => {
-  if (!bucketAssoc[req.params.type]) {
-    return res.status(400).json({error: 'Unknown file purpose'});
+const checkType = (req, res, next) => {
+  try {
+    if (!bucketAssoc[req.params.type]) {
+      throw new BallotError({ 
+        id: 'ASSET_CHECK_TYPE',
+        message: 'Unknown file purpose' 
+      });
+    }
+    next();
+  } catch (e) {
+    next(e);
   }
+};
+
+const uploadImageToBucket = (bucketName) => multer({
+  storage: multerS3({
+    fileFilter: imageFileFilter,
+    s3: s3,
+    bucket: bucketName,
+    acl: 'public-read',
+    contentType: multerS3.AUTO_CONTENT_TYPE,
+    key: getImageName,
+  })
+});
+
+const uploadFromFormData = (req, res, next) => {
   req.uploadType = bucketAssoc[req.params.type];
 
   const uploadImage = multer({
@@ -160,6 +185,8 @@ const remove = (req, res) => {
 };
 
 export default {
+  checkType,
+  uploadImageToBucket,
   uploadFromFormData,
   associate,
   getMetaData,

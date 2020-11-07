@@ -24,7 +24,8 @@ export const createChannel = [
         },
         file
       } = req;
-      const avatar = (req.file || {}).location;
+      const avatar = (req.file || {}).key;
+      console.log('avatar');
       await chatLib.createChannel({
         channelId,
         channelGroup: accountName
@@ -33,7 +34,7 @@ export const createChannel = [
         name,
         channelId,
         description,
-        avatar,
+        avatar:
         channelGroup: accountName
       });
       clients.broadcast('/user', accountName, 'chatChannel', {
