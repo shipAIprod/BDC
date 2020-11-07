@@ -151,7 +151,6 @@ button {
 .sign-up-enter, .sign-up-leave-to {
 
   form {
-    opacity: 0;
     transform: scale(0.8);
   }
 }

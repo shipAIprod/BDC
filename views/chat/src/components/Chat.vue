@@ -200,6 +200,5 @@ export default {
 }
 .sign-up-enter, .sign-up-leave-to {
   opacity: 0;
-  transform: scale(0.8);
 }
 </style>
