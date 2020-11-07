@@ -580,6 +580,8 @@ const addChannelRow = function ({ id, name, avatar, description }) {
   row.find('.channel-name').text(name);
   if (avatar) {
     row.find('.channel-avatar').find('img').attr('src', avatar);
+  } else {
+    row.find('.channel-avatar').find('img').remove();
   }
   row.find('.channel-description').text(description);
   row.find('button').data('channelId', id);
