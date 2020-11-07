@@ -645,6 +645,8 @@ const addChannel = function({ userId, channelId, name, avatar, description }, cb
     url: basePath + 'api/v1/user/' + userId +  '/chat/channel',
     type: 'POST',
     data: formData,
+    processData: false,
+    cache: false,
     headers: {
       'Authorization': 'Bearer ' + token,
     },
