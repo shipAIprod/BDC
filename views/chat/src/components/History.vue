@@ -229,6 +229,11 @@ p.empty {
   padding: 0 16px;
   display: none;
 
+  @media only screen and (max-width: 768px) {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
   &:first-child {
     display: block;
   }
