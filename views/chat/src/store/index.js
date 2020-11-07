@@ -339,10 +339,11 @@ export default new Vuex.Store({
     async initChannels({ state, dispatch }) {
       try {
         const { data: channels } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channels`);
-        channels.forEach(({ id, name, description }, i) => {
+        channels.forEach(({ id, name, avatar, description }, i) => {
           const channel = new Channel({
             id,
             name,
+            avatar,
             description,
             type: 'group'
           });

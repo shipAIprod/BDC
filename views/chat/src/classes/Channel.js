@@ -1,7 +1,8 @@
 export default class Channel {
-  constructor({ id, name, description, type }) {
+  constructor({ id, name, avatar, description, type }) {
     this.id = id;
     this.name = name;
+    this.avatar = avatar;
     this.description = description;
     this.type = type;
     this.init = false;
