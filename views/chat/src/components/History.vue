@@ -39,7 +39,7 @@
 </template>
 
 <script>
-import { mapActions, mapState } from 'vuex';
+import { mapMutations, mapState } from 'vuex';
 
 import Message from '@/components/Message';
 
@@ -97,7 +97,7 @@ export default {
       const el = document.getElementById('messages');
       el.scrollTop = el.scrollHeight;
     },
-    ...mapActions([
+    ...mapMutations([
       'setSidebarOpen'
     ])
   },

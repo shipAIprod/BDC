@@ -212,9 +212,6 @@ export default new Vuex.Store({
           break;
       }
     },
-    setSidebarOpen({ commit }, isOpen) {
-      commit('setSidebarOpen', isOpen);
-    },
     startTyping({ state, commit }) {
       !state.typingInterval && commit('startTyping', () => {
         state.chatApi.signal({

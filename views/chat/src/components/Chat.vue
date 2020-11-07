@@ -12,7 +12,7 @@
 </template>
 
 <script>
-import { mapActions, mapState } from 'vuex';
+import { mapActions, mapMutations, mapState } from 'vuex';
 
 import Users from '@/components/Users';
 import Groups from '@/components/Groups';
@@ -57,13 +57,15 @@ export default {
   },
   methods: {
     closeSidebar() {
-      this.sidebarOpen = false;
+      this.sidebarOpen && this.setSidebarOpen(false);
     },
+    ...mapMutations([
+      'setSidebarOpen'
+    ]),
     ...mapActions([
       'loginUser',
       'setChannelGroup',
-      'loadUsers',
-      'setSidebarOpen'
+      'loadUsers'
     ])
   },
   async mounted() {
