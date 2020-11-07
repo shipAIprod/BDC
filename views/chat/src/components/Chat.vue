@@ -1,9 +1,11 @@
 <template>
   <section id="chat" :class="{ sidebarOpen: sidebarOpen }">
-    <section v-if="loggedIn" class="sidebar">
-      <Groups />
-      <Users />
-    </section>
+    <transition appear name="sidebar">
+      <section v-if="loggedIn" class="sidebar">
+        <Groups />
+        <Users />
+      </section>
+    </transition>
     <section class="messenger">
       <Messenger v-if="activeChannel" />
       <div class="overlay" @click="closeSidebar()"></div>
@@ -178,6 +180,19 @@ export default {
         display: block;
       }
     }
+  }
+}
+
+.sidebar-enter-active, .sidebar-leave-active {
+  transition: all 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+  transition-delay: 250ms;
+}
+.sidebar-enter, .sidebar-leave-to {
+  opacity: 0;
+  left: -250px;
+
+  @media only screen and (max-width: 768px) {
+    left: -100%;
   }
 }
 
