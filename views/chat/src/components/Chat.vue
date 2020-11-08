@@ -1,7 +1,7 @@
 <template>
   <section id="chat" :class="{ sidebarOpen: sidebarOpen }">
     <transition appear name="sidebar">
-      <section v-if="!showingSignUp && uuid" class="sidebar">
+      <section v-if="!showingSignUp" class="sidebar">
         <Groups />
         <Users />
       </section>
@@ -43,7 +43,6 @@ export default {
       'recentUsers'
     ]),
     ...mapState([
-      'uuid',
       'showingSignUp',
       'activeChannel',
       'activeUser',
