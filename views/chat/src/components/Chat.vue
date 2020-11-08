@@ -7,21 +7,7 @@
       </section>
     </transition>
     <section class="messenger">
-      <transition appear name="messenger">
-        <Messenger v-if="activeChannel" />
-      </transition>
-      <transition appear name="messenger-loading">
-        <div class="v-align" v-if="!activeChannel">
-          <div class="inner">
-            <Notification 
-              v-if="groupChannels && groupChannels.length === 0"
-              message="Loading Channel..."
-              :icon="['fas', 'spinner']" 
-              type="info"
-            />
-          </div>
-        </div>
-      </transition>
+      <Messenger v-if="activeChannel" />
       <div class="overlay" @click="closeSidebar()"></div>
     </section>
     <transition appear name="sign-up">
@@ -33,7 +19,6 @@
 <script>
 import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
 
-import Notification from '@/components/Notification';
 import Users from '@/components/Users';
 import Groups from '@/components/Groups';
 import Messenger from '@/components/Messenger';
@@ -49,7 +34,6 @@ export default {
     }
   },
   components: {
-    Notification,
     Groups,
     Users,
     Messenger,
