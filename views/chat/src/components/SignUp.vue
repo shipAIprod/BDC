@@ -59,6 +59,7 @@ section {
   right: 0;
   bottom: 0;
   z-index: 10;
+  background: rgba(255,255,255,1);
 }
 
 .bg {
