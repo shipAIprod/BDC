@@ -1,15 +1,17 @@
 <template>
   <section>
-    <div class="form">
-      <div class="inner">
-        <form @submit="submit">
-          <h4>Enter Chat</h4>
-          <label for="signUpFullName">Full Name</label>
-          <input ref="signUpFullName" type="text" autocomplete="name" id="signUpFullName" name="name" placeholder="Full Name" v-model="signUpName" required />
-          <label for="signUpEmail">Email Address</label>
-          <input type="text" autocomplete="email" id="signUpEmail" name="email" placeholder="Email Address" v-model="signUpEmail" />
-          <button type="submit">Sign up</button>
-        </form>
+    <div class="bg">
+      <div class="form">
+        <div class="inner">
+          <form @submit="submit">
+            <h4>Enter Chat</h4>
+            <label for="signUpFullName">Full Name</label>
+            <input ref="signUpFullName" type="text" autocomplete="name" id="signUpFullName" name="name" placeholder="Full Name" v-model="signUpName" required />
+            <label for="signUpEmail">Email Address</label>
+            <input type="text" autocomplete="email" id="signUpEmail" name="email" placeholder="Email Address" v-model="signUpEmail" />
+            <button type="submit">Sign up</button>
+          </form>
+        </div>
       </div>
     </div>
   </section>
@@ -55,10 +57,18 @@ export default {
 section {
   position: absolute;
   top: 0;
-  left: 250px;
+  left: 0;
   right: 0;
   bottom: 0;
   z-index: 10;
+}
+
+.bg {
+  position: absolute;
+  top: 0;
+  left: 250px;
+  right: 0;
+  bottom: 0;
   background: rgba(255,255,255,1);
 
   @media only screen and (max-width: 768px) {
