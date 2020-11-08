@@ -3,7 +3,7 @@
     <transition appear name="sidebar">
       <section class="sidebar">
         <Groups />
-        <Users />
+        <Users v-if="!showingSignUp" />
       </section>
     </transition>
     <section class="messenger">
@@ -188,14 +188,8 @@ export default {
 
 .sidebar-enter-active, .sidebar-leave-active {
   transition: all 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
-  transition-delay: 250ms;
 }
 .sidebar-enter, .sidebar-leave-to {
   opacity: 0;
-  transform: translateX(-250px);
-
-  @media only screen and (max-width: 768px) {
-    transform: translateX(-100%);
-  }
 }
 </style>

@@ -394,16 +394,6 @@ export default new Vuex.Store({
         dispatch('initChannel', channel);
         i === 0 && dispatch('setActiveChannel', channel);
       });
-      // channels.forEach(({ id, name, description }, i) => {
-      //   const channel = new Channel({
-      //     id,
-      //     name,
-      //     description,
-      //     type: 'group'
-      //   });
-      //   dispatch('addChannel', channel);
-      //   i === 0 && dispatch('setActiveChannel', channel);
-      // });
     },
     async loginUser({ state, commit, dispatch }, { name, email, avatar }) {
       if(localStorage.uuid) {
@@ -428,7 +418,7 @@ export default new Vuex.Store({
       commit('addUser', new User({
         uuid: data.uuid,
       }));
-      dispatch('loginUser', {});
+      await dispatch('loginUser', {});
     },
     initActiveUser({ getters, state, commit }) {
       commit('setActiveUser', getters.userById(state.uuid));
