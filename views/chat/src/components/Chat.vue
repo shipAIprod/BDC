@@ -11,7 +11,7 @@
         <Messenger v-if="activeChannel" />
       </transition>
       <transition appear name="fade">
-        <div class="v-align">
+        <div v-if="!activeChannel" class="v-align">
           <div class="inner">
             <Notification 
               message="Loading Channel..."
@@ -172,6 +172,18 @@ export default {
 
     @media only screen and (max-width: 768px) {
       left: 0;
+    }
+
+    .v-align {
+      display: table;
+      width: 300px;
+      margin: 0 auto;
+      height: 100%;
+      
+      > .inner {
+        display: table-cell;
+        vertical-align: middle;
+      }
     }
   }
 
