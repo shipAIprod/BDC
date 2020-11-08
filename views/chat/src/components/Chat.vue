@@ -36,6 +36,7 @@ import Users from '@/components/Users';
 import Groups from '@/components/Groups';
 import Messenger from '@/components/Messenger';
 import SignUp from '@/components/SignUp';
+import Notification from '@/components/Notification';
 
 export default {
   name: 'Chat',
@@ -50,6 +51,7 @@ export default {
     Groups,
     Users,
     Messenger,
+    Notification,
     SignUp
   },
   computed: {
