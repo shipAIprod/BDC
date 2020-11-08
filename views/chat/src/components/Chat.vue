@@ -33,6 +33,7 @@
 <script>
 import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
 
+import Notification from '@/components/Notification';
 import Users from '@/components/Users';
 import Groups from '@/components/Groups';
 import Messenger from '@/components/Messenger';
@@ -48,6 +49,7 @@ export default {
     }
   },
   components: {
+    Notification,
     Groups,
     Users,
     Messenger,
