@@ -10,6 +10,17 @@
       <transition appear name="fade">
         <Messenger v-if="activeChannel" />
       </transition>
+      <transition appear name="fade">
+        <div class="v-align">
+          <div class="inner">
+            <Notification 
+              message="Loading Channel..."
+              :icon="['fas', 'spinner']" 
+              type="info"
+            />
+          </div>
+        </div>
+      </transition>
       <div class="overlay" @click="closeSidebar()"></div>
     </section>
     <transition appear name="sign-up">
