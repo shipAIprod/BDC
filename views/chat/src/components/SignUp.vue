@@ -140,6 +140,7 @@ button {
   border-radius: 4px;
   border: 0;
   background: #2bbd7e;
+  cursor: pointer;
 }
 
 .sign-up-enter-active, .sign-up-leave-active {
@@ -151,7 +152,7 @@ button {
 }
 .sign-up-enter, .sign-up-leave-to {
   opacity: 0;
-  
+
   form {
     transform: scale(0.8);
   }

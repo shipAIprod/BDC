@@ -79,6 +79,7 @@ export default {
       'loginUser',
       'setChannelGroup',
       'loadUsers',
+      'loadChannels',
       'signUpUser'
     ])
   },
@@ -91,7 +92,10 @@ export default {
 
     if(this.group) {
       this.setChannelGroup(this.group);
-      await this.loadUsers();
+      await Promise.all([
+        this.loadUsers,
+        this.loadChannels
+      ])
     }
 
     if(localStorage.uuid) {
