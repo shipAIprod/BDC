@@ -1,9 +1,9 @@
 <template>
   <section id="chat" :class="{ sidebarOpen: sidebarOpen }">
     <transition appear name="sidebar">
-      <section class="sidebar">
+      <section v-if="init" class="sidebar">
         <Groups />
-        <Users v-if="!showingSignUp" />
+        <Users />
       </section>
     </transition>
     <section class="messenger">
@@ -28,6 +28,7 @@ export default {
   name: 'Chat',
   data() {
     return {
+      init: false,
       name: undefined,
       group: undefined
     }
@@ -114,6 +115,8 @@ export default {
         this.showSignUp(true);
       }
     }
+
+    this.init = true;
   }
 }
 </script>
