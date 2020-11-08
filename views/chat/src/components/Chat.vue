@@ -7,7 +7,21 @@
       </section>
     </transition>
     <section class="messenger">
-      <Messenger v-if="activeChannel" />
+      <transition appear name="messenger">
+        <Messenger v-if="activeChannel" />
+      </transition>
+      <transition appear name="messenger-loading">
+        <div class="v-align" v-if="!activeChannel">
+          <div class="inner">
+            <Notification 
+              v-if="groupChannels && groupChannels.length === 0"
+              message="Loading Channel..."
+              :icon="['fas', 'spinner']" 
+              type="info"
+            />
+          </div>
+        </div>
+      </transition>
       <div class="overlay" @click="closeSidebar()"></div>
     </section>
     <transition appear name="sign-up">
