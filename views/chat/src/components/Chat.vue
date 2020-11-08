@@ -46,7 +46,6 @@ export default {
     ...mapState([
       'showingSignUp',
       'activeChannel',
-      'activeUser',
       'channelGroup',
       'ballotWSConnected',
       'sidebarOpen'

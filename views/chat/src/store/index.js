@@ -395,8 +395,10 @@ export default new Vuex.Store({
         i === 0 && dispatch('setActiveChannel', channel);
       });
     },
-    async loginUser({ state, commit, dispatch }, { name, email, avatar }) {
+    async loginUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
       if(localStorage.uuid) {
+        const user = getters.userById(localStorage.uuid);
+        console.log(user);
         commit('setUuid', localStorage.uuid);
         if(name || email || avatar) {
           await axios.put(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest/${localStorage.uuid}`, {
@@ -421,6 +423,7 @@ export default new Vuex.Store({
       await dispatch('loginUser', {});
     },
     initActiveUser({ getters, state, commit }) {
+
       commit('setActiveUser', getters.userById(state.uuid));
     },
     initUserChannel({ commit, getters, dispatch }, user) {
