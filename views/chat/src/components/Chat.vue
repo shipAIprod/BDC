@@ -1,13 +1,15 @@
 <template>
   <section id="chat" :class="{ sidebarOpen: sidebarOpen }">
-    <transition appear name="sidebar">
+    <transition appear name="fade">
       <section v-if="init" class="sidebar">
         <Groups />
         <Users />
       </section>
     </transition>
     <section class="messenger">
-      <Messenger v-if="activeChannel" />
+      <transition appear name="fade">
+        <Messenger v-if="activeChannel" />
+      </transition>
       <div class="overlay" @click="closeSidebar()"></div>
     </section>
     <transition appear name="sign-up">
@@ -188,10 +190,10 @@ export default {
   }
 }
 
-.sidebar-enter-active, .sidebar-leave-active {
+.fade-enter-active, .fade-leave-active {
   transition: all 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 }
-.sidebar-enter, .sidebar-leave-to {
+.fade-enter, .fade-leave-to {
   opacity: 0;
 }
 </style>
