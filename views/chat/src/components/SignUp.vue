@@ -150,9 +150,15 @@ button {
     transition: all 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   }
 }
-.sign-up-enter, .sign-up-leave-to {
-  // opacity: 0;
+.sign-up-leave-to {
+  opacity: 0;
 
+  form {
+    transform: scale(0.8);
+  }
+}
+
+.sign-up-enter {
   form {
     transform: scale(0.8);
   }
