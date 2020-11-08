@@ -59,7 +59,7 @@ export default {
 
   span {
     color: #fff;
-    font-size: 16px;
+    font-size: 13px;
     line-height: 33px;
     text-transform: capitalize;
   }

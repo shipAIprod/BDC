@@ -143,13 +143,15 @@ button {
 }
 
 .sign-up-enter-active, .sign-up-leave-active {
-  
+  transition: all 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+
   form {
     transition: all 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   }
 }
 .sign-up-enter, .sign-up-leave-to {
-
+  opacity: 0;
+  
   form {
     transform: scale(0.8);
   }
