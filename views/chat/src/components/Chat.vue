@@ -93,8 +93,8 @@ export default {
     if(this.group) {
       this.setChannelGroup(this.group);
       await Promise.all([
-        this.loadUsers,
-        this.loadChannels
+        this.loadUsers(),
+        this.loadChannels()
       ])
     }
 
