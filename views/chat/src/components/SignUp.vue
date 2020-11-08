@@ -62,19 +62,6 @@ section {
   background: rgba(255,255,255,1);
 }
 
-.bg {
-  position: absolute;
-  top: 0;
-  left: 250px;
-  right: 0;
-  bottom: 0;
-  background: rgba(255,255,255,1);
-
-  @media only screen and (max-width: 768px) {
-    left: 0;
-  }
-}
-
 .form {
   display: table;
   width: 300px;
@@ -164,7 +151,7 @@ button {
   }
 }
 .sign-up-enter, .sign-up-leave-to {
-  opacity: 0;
+  // opacity: 0;
 
   form {
     transform: scale(0.8);
