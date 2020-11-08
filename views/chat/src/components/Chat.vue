@@ -114,6 +114,8 @@ export default {
         this.showSignUp(true);
       }
     }
+
+    this.init = true;
   }
 }
 </script>
