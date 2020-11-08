@@ -154,13 +154,12 @@ button {
   opacity: 0;
 
   form {
-    transform: scale(0.8);
+    transform: scale(0.9);
   }
 }
-
 .sign-up-enter {
   form {
-    transform: scale(0.8);
+    transform: scale(0.9);
   }
 }
 </style>
