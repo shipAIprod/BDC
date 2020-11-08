@@ -55,11 +55,15 @@ export default {
 section {
   position: absolute;
   top: 0;
-  left: 0;
+  left: 250px;
   right: 0;
   bottom: 0;
   z-index: 10;
   background: rgba(255,255,255,1);
+
+  @media only screen and (max-width: 768px) {
+    left: 0;
+  }
 }
 
 .form {
