@@ -13,7 +13,7 @@
       <div class="bar">
         <div class="v-align">
           <div class="item">
-            <button @click="toggleEmojiPicker()">
+            <button @click="toggleEmojiPicker">
               <fa-icon 
                 :icon="['fas', 'smile']" 
                 size="lg"
