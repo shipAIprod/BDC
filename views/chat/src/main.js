@@ -7,6 +7,7 @@ import VueNativeSock from 'vue-native-websocket';
 import { library } from '@fortawesome/fontawesome-svg-core';
 import { faAngleLeft } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
+import linkify from 'vue-linkify';
 
 import App from './App';
 import store from './store';
@@ -16,6 +17,8 @@ Vue.config.productionTip = false;
 
 library.add(faAngleLeft);
 Vue.component('fa-icon', FontAwesomeIcon);
+
+Vue.directive('linkified', linkify);
 
 Vue.use(VueChatScroll);
 Vue.use(require('vue-moment'));

@@ -7,7 +7,7 @@
       <div class="name">
         {{sender.name}}<span class="time">{{time/10000 | moment('h:mm A')}}</span>
       </div>
-      <p>{{text}}</p>
+      <p v-html="text" v-linkified></p>
     </div>
   </div>
 </template>
