@@ -606,7 +606,7 @@ const addChannelRow = function ({ id, name, avatar, description }) {
   $('.channel-list table').append(row);
 };
 
-const addUserRow = function ({ uuid, name, avatar, email }) {
+const addUserRow = function ({ id: uuid, name, avatar, email }) {
   const row = $('.template .user-item').clone();
   row.find('.user-id').text(uuid);
   row.find('.user-name').text(name);
