@@ -220,7 +220,6 @@ input {
     &:focus {
       height: auto;
       opacity: 1;
-      padding: 16px 0;
       outline: none;
     }
   }
