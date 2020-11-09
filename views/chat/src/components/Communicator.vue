@@ -34,8 +34,6 @@
           ref="picker"
           class="picker"
           tabindex="0"
-          @focus="focusEmojiPicker"
-          @focusout="unfocusEmojiPicker"
         >
           <picker
             set="emojione"
