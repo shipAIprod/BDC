@@ -34,7 +34,7 @@
             set="emojione"
             :show-preview="false"
             :show-search="false"
-            :show-tabs="false"
+            :show-categories="false"
             @select="addEmoji"
             :style="{ height: '200px' }"
           />
