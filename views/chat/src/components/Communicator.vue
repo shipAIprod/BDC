@@ -4,7 +4,8 @@
       id="communicatorForm"
       @submit="submit"
     >
-      <input 
+      <input
+        ref="input"
         v-model="message"
         :placeholder="placeholder"
         @keyup="keyUp"
@@ -97,8 +98,8 @@ export default {
       this.showEmojiPicker = !this.showEmojiPicker;
     },
     addEmoji(emoji) {
-      console.log(emoji);
       this.message += emoji.native;
+      this.$refs.input.focus();
     },
     keyUp() {
       if(this.message.length === 0) {
@@ -106,6 +107,7 @@ export default {
       }
 
       this.startTyping();
+      this.showEmojiPicker = false;
     },
     submit(e) {
       e.stopPropagation();
@@ -115,6 +117,7 @@ export default {
       }
 
       this.sendMessage(this.message);
+      this.showEmojiPicker = false;
       this.message = '';
     }
   }
