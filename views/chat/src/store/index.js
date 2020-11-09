@@ -217,23 +217,44 @@ export default new Vuex.Store({
       console.log('chat user ws', data);
       switch(data.action) {
         case 'chatUserUpdate':
-          if(getters.userById(data.payload.uuid)) {
-            commit('updateUser', {
-              uuid: data.payload.uuid,
-              name: data.payload.name,  
-              email: data.payload.email,
-              avatar: data.payload.avatar,
-            })
-          } else {
-            commit('addUser', new User({
-              uuid: data.payload.uuid,
-              name: data.payload.name,
-              email: data.payload.email,
-              avatar: data.payload.avatar,
-            }));
-            dispatch('initUser', getters.userById(data.payload.uuid));
+          switch(data.payload.action) {
+            case 'removed':
+              break;
+            case 'added':
+              commit('addUser', new User({
+                uuid: data.payload.uuid,
+                name: data.payload.name,
+                email: data.payload.email,
+                avatar: data.payload.avatar,
+              }));
+              dispatch('initUser', getters.userById(data.payload.uuid));
+              break;
+            case 'updated':
+              commit('updateUser', {
+                uuid: data.payload.uuid,
+                name: data.payload.name,  
+                email: data.payload.email,
+                avatar: data.payload.avatar,
+              })
+              break;
           }
-          break;
+          // if(getters.userById(data.payload.uuid)) {
+          //   commit('updateUser', {
+          //     uuid: data.payload.uuid,
+          //     name: data.payload.name,  
+          //     email: data.payload.email,
+          //     avatar: data.payload.avatar,
+          //   })
+          // } else {
+          //   commit('addUser', new User({
+          //     uuid: data.payload.uuid,
+          //     name: data.payload.name,
+          //     email: data.payload.email,
+          //     avatar: data.payload.avatar,
+          //   }));
+          //   dispatch('initUser', getters.userById(data.payload.uuid));
+          // }
+          // break;
       }
     },
     startTyping({ state, commit }) {
