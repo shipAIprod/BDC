@@ -29,9 +29,8 @@
           </div>
         </div>
 
-        <div class="picker">
+        <div class="picker" :class="{ hide: !showEmojiPicker }">
           <picker
-            v-if="showEmojiPicker"
             set="emojione"
             select="addEmoji"
           />
@@ -186,6 +185,10 @@ input {
     position: absolute;
     bottom: 50px;
     right: -5px;
+
+    &.hide {
+      display: none;
+    }
   }
 
   .v-align {
