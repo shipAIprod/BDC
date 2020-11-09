@@ -52,8 +52,10 @@
 
 <script>
 import { Picker } from 'emoji-mart-vue';
-import { emojis } from 'vue-chat-emoji';
+import EmojiNameMap from 'emoji-name-map';
 import { mapActions, mapState } from 'vuex';
+
+const COLONS_REGEX = new RegExp('([^:]+)?(:[a-zA-Z0-9-_+]+:(:skin-tone-[2-6]:)?)', 'g');
 
 export default {
   name: 'Communicator',
@@ -114,7 +116,7 @@ export default {
       this.startTyping();
     },
     processEmojis(text) {
-      return emojis.encodeEmoji(text);
+      return text.replace(COLONS_REGEX, (match) => EmojiNameMap.get(match));
     },
     submit(e) {
       e.stopPropagation();
