@@ -17,6 +17,7 @@
     "axios": "^0.21.0",
     "core-js": "^3.6.5",
     "css-vars-ponyfill": "^2.3.2",
+    "emoji-mart-vue": "^2.6.6",
     "pubnub": "^4.29.9",
     "regenerator-runtime": "^0.13.7",
     "vue": "^2.6.11",

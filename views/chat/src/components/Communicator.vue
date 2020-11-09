@@ -31,14 +31,19 @@
       </div>
     </form>
     <div class="typing">{{whoIsTyping}}</div>
+    <picker set="emojione" />
   </section>
 </template>
 
 <script>
+import { Picker } from 'emoji-mart-vue';
 import { mapActions, mapState } from 'vuex';
 
 export default {
   name: 'Communicator',
+  components: {
+    Picker
+  },
   data() {
     return {
       message: ''
