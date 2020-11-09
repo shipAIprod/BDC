@@ -41,7 +41,7 @@
             :show-search="false"
             :show-categories="false"
             @select="addEmoji"
-            :style="{ height: '200px', border: 0, borderRadius: 0 }"
+            :style="{ height: '210px', border: 0, borderRadius: 0 }"
           />
         </div>
       </div>
