@@ -52,6 +52,7 @@
 
 <script>
 import { Picker } from 'emoji-mart-vue';
+import { emojis } from 'vue-chat-emoji';
 import { mapActions, mapState } from 'vuex';
 
 export default {
@@ -108,8 +109,12 @@ export default {
       if(this.message.length === 0) {
         return this.stopTyping();
       }
-
+      
+      this.message = this.processEmojis(this.message);
       this.startTyping();
+    },
+    processEmojis(text) {
+      return emojis.encodeEmoji(text);
     },
     submit(e) {
       e.stopPropagation();
