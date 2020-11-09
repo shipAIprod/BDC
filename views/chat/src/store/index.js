@@ -213,26 +213,26 @@ export default new Vuex.Store({
           break;
       }
     },
-    chatUserUpdate({ dispatch, commit, getters }, data) {
-      console.log('chat user ws', data);
-      switch(data.action) {
+    chatUserUpdate({ dispatch, commit, getters }, { action, payload }) {
+      console.log('chat user ws', action, payload);
+      switch(action) {
         case 'chatUserUpdate':
-          switch(data.payload.action) {
+          switch(payload.action) {
             case 'added':
               commit('addUser', new User({
-                uuid: data.payload.uuid,
-                name: data.payload.name,
-                email: data.payload.email,
-                avatar: data.payload.avatar,
+                uuid: payload.uuid,
+                name: payload.name,
+                email: payload.email,
+                avatar: payload.avatar,
               }));
-              dispatch('initUser', getters.userById(data.payload.uuid));
+              dispatch('initUser', getters.userById(payload.uuid));
               break;
             case 'updated':
               commit('updateUser', {
-                uuid: data.payload.uuid,
-                name: data.payload.name,  
-                email: data.payload.email,
-                avatar: data.payload.avatar,
+                uuid: payload.uuid,
+                name: payload.name,  
+                email: payload.email,
+                avatar: payload.avatar,
               })
               break;
           }
