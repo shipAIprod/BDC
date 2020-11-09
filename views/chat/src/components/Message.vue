@@ -36,6 +36,7 @@ export default {
   border-radius: 8px;
   box-sizing: border-box;
   margin: 2px 0;
+  transition: background 250ms ease-out;
 
   @media only screen and (max-width: 768px) {
     padding-left: 10px;
@@ -75,5 +76,14 @@ export default {
 p {
   margin: 8px 0 0 0;
   font-size: 16px;
+
+  a {
+    color: #31a0e8;
+    transition: opacity 250ms ease-out;
+
+    &:hover {
+      opacity: 0.7;
+    } 
+  }
 }
 </style>
