@@ -712,7 +712,7 @@ const removeChannel = function({ userId, channelId }, cb) {
 
 const removeUser = function({ guestId }, cb) {
   $.ajax({
-    url: baseGWPath + 'api/user/' + userInfo.user.accountName +  '/chat/guest/' + guestId,
+    url: baseGWPath + '/api/user/' + userInfo.user.accountName +  '/chat/guest/' + guestId,
     type: 'DELETE',
     headers: {
       'Authorization': 'Bearer ' + token
