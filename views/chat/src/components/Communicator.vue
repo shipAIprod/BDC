@@ -191,7 +191,7 @@ input {
     bottom: 50px;
     right: -5px;
     border-radius: 5px;
-    padding: 16px;
+    padding: 16px 0;
     background: #fff;
     box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
 
