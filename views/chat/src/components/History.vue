@@ -240,16 +240,16 @@ p.empty {
 }
 
 ::-webkit-scrollbar {
-  width: 16px;
+  width: 12px;
 }
 
 ::-webkit-scrollbar-track {
-  border-radius: 8px;
+  border-radius: 6px;
   background: rgba(255,255,255,0);
 }
 
 ::-webkit-scrollbar-thumb {
-  border-radius: 8px;
+  border-radius: 6px;
   background: rgba(47, 49, 56, 0.6);
 }
 
