@@ -13,7 +13,7 @@
       <div class="bar">
         <div class="v-align">
           <div class="item">
-            <button @click="toggleEmojiPicker">
+            <button type="button" @click="toggleEmojiPicker">
               <fa-icon 
                 :icon="['fas', 'smile']" 
                 size="lg"
@@ -94,9 +94,7 @@ export default {
       'stopTyping',
       'startTyping'
     ]),
-    toggleEmojiPicker(e) {
-      e.stopPropagation();
-      e.preventDefault();
+    toggleEmojiPicker() {
       this.showEmojiPicker = !this.showEmojiPicker;
     },
     addEmoji(emoji) {
