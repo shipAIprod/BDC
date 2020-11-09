@@ -13,7 +13,7 @@
       <div class="bar">
         <div class="v-align">
           <div class="item">
-            <button type="button" @click="toggleEmojiPicker">
+            <button type="button" @click="openEmojiPicker">
               <fa-icon 
                 :icon="['fas', 'smile']" 
                 size="lg"
@@ -30,7 +30,13 @@
           </div>
         </div>
 
-        <div class="picker" :class="{ hide: !showEmojiPicker }">
+        <div
+          ref="picker"
+          class="picker"
+          tabindex="0"
+          @focus="focusEmojiPicker"
+          @focusout="unfocusEmojiPicker"
+        >
           <picker
             set="emojione"
             :show-preview="false"
@@ -94,8 +100,8 @@ export default {
       'stopTyping',
       'startTyping'
     ]),
-    toggleEmojiPicker() {
-      this.showEmojiPicker = !this.showEmojiPicker;
+    openEmojiPicker() {
+      this.$refs.picker.focus();
     },
     addEmoji(emoji) {
       this.message += emoji.native;
@@ -197,9 +203,10 @@ input {
     padding: 16px 0;
     background: #fff;
     box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
-
-    &.hide {
-      display: none;
+    display: none;
+    
+    &:focus {
+      display: block;
     }
   }
 
