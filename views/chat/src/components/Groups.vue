@@ -3,7 +3,7 @@
     <h5>Channels</h5>
   
     <Notification 
-      v-if="groupChannels && groupChannels.length === 0"
+      v-if="!(groupChannels || []).length"
       message="Loading Channels..."
       :icon="['fas', 'spinner']" 
       type="info"
