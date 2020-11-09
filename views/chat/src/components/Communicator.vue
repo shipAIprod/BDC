@@ -15,7 +15,7 @@
             <button>
               <fa-icon 
                 :icon="['fas', 'smile']" 
-                size="2x" 
+                size="1x" 
               />
             </button>
           </div>
@@ -23,7 +23,7 @@
             <button type="submit">
               <fa-icon 
                 :icon="['fas', 'paper-plane']" 
-                size="2x" 
+                size="1x" 
               />
             </button>
           </div>
@@ -170,17 +170,23 @@ input {
     .item {
       display: table-cell;
       vertical-align: middle;
+      padding: 5px;
     }
 
     button {
-      width: 41px;
-      height: 41px;
+      width: 30px;
+      height: 30px;
       border-radius: 4px;
       border: 0;
-      transition: background 250ms ease-out;
+      padding: 0;
+      background: none;
+      color: rgb(47,49,56);
+      transition: background 250ms ease-out,
+        color 250ms ease-out;
 
       &:hover {
         background: rgba(234, 235, 239, 0.5);
+        color: rgb(47, 49, 56);
       }
     }
   }
