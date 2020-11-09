@@ -180,14 +180,6 @@ $('.channel-list').on('click', '.delete-channel', function (e) {
   });
 });
 
-$('.user-list').on('click', '.delete-chat-user', function (e) {
-  const guestId = $(this).data('userUuid');
-  const $row = $(this).closest('tr');
-  removeUser({ userId: userId, guestId: guestId }, function () {
-    $row.remove();
-  });
-});
-
 $('#reset-messages').on('click', function(e) {
   if (!channels.length) {
     UiNotification.new('There is no message to remove', {
