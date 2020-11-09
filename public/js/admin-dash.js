@@ -667,7 +667,7 @@ const getChannelList = function(accountName, cb) {
 
 const getUserList = function(accountName, cb) {
   $.ajax({
-    url: baseGWPath + '/api/user/' + accountName +  '/chat/users',
+    url: baseGWPath + '/api/user/' + accountName +  '/chat/guests',
     type: 'GET',
     success: function(data) {
       cb(data);
