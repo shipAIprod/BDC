@@ -213,7 +213,7 @@ input {
     overflow: hidden;
     transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
     
-    >>> .emoji-mart-scroll {
+    ::v-deep .emoji-mart-scroll {
       scrollbar-color: rgba(47, 49, 56, 0.6) rgba(0,0,0,0);
       padding-top: 6px;
     }
