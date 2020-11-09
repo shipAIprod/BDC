@@ -199,6 +199,7 @@ input {
     background: #fff;
     box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
     height: 0;
+    box-sizing: border-box;
     overflow: hidden;
     
     &:focus {
