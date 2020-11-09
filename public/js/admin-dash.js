@@ -180,6 +180,14 @@ $('.channel-list').on('click', '.delete-channel', function (e) {
   });
 });
 
+$('.user-list').on('click', '.delete-chat-user', function (e) {
+  const guestId = $(this).data('userUuid');
+  const $row = $(this).closest('tr');
+  removeUser({ userId: userId, guestId: guestId }, function () {
+    $row.remove();
+  });
+});
+
 $('#reset-messages').on('click', function(e) {
   if (!channels.length) {
     UiNotification.new('There is no message to remove', {
@@ -692,6 +700,26 @@ const removeChannel = function({ userId, channelId }, cb) {
     success: function() {
       cb();
       UiNotification.new('Successfully removed the channel', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+}
+
+const removeUser = function({ guestId }, cb) {
+  $.ajax({
+    url: baseGWPath + 'api/user/' + userInfo.user.accountName +  '/chat/guest/' + guestId,
+    type: 'DELETE',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      cb();
+      UiNotification.new('Successfully removed the user', {
         type: 'success',
         timeout: true
       });
