@@ -180,7 +180,7 @@ input {
       border: 0;
       padding: 0;
       background: none;
-      color: rgb(47,49,56);
+      color: rgba(47, 49, 56, 0.6);
       cursor: pointer;
       transition: background 250ms ease-out,
         color 250ms ease-out;
