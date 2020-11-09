@@ -218,8 +218,6 @@ export default new Vuex.Store({
       switch(data.action) {
         case 'chatUserUpdate':
           switch(data.payload.action) {
-            case 'removed':
-              break;
             case 'added':
               commit('addUser', new User({
                 uuid: data.payload.uuid,
@@ -238,23 +236,6 @@ export default new Vuex.Store({
               })
               break;
           }
-          // if(getters.userById(data.payload.uuid)) {
-          //   commit('updateUser', {
-          //     uuid: data.payload.uuid,
-          //     name: data.payload.name,  
-          //     email: data.payload.email,
-          //     avatar: data.payload.avatar,
-          //   })
-          // } else {
-          //   commit('addUser', new User({
-          //     uuid: data.payload.uuid,
-          //     name: data.payload.name,
-          //     email: data.payload.email,
-          //     avatar: data.payload.avatar,
-          //   }));
-          //   dispatch('initUser', getters.userById(data.payload.uuid));
-          // }
-          // break;
       }
     },
     startTyping({ state, commit }) {
