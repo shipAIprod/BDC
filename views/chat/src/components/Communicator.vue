@@ -93,6 +93,7 @@ export default {
       this.showEmojiPicker = !this.showEmojiPicker;
     },
     addEmoji(emoji) {
+      console.log(emoji);
       this.message += emoji;
     },
     keyUp() {
