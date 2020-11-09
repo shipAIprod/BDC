@@ -179,19 +179,16 @@ section {
   scrollbar-color:rgba(47, 49, 56, 0.6) rgba(0,0,0,0);
 
   &::-webkit-scrollbar {
-    width: 16x;
+    width: 16px;
   }
 
-  /* Track */
   &::-webkit-scrollbar-track {
     // box-shadow: inset 0 0 6px rgba(0,0,0,0.3); 
     border-radius: 8px;
     background: rgba(255,255,255,0);
   }
 
-  /* Handle */
   &::-webkit-scrollbar-thumb {
-    -webkit-border-radius: 10px;
     border-radius: 8px;
     background: rgba(47, 49, 56, 0.6);
     // background: rgba(255,0,0,0.8); 
