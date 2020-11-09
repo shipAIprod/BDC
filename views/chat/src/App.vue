@@ -53,4 +53,13 @@ body {
 ::-webkit-scrollbar-button {
   display: none;
 }
+
+a {
+  color: #31a0e8;
+  transition: opacity 250ms ease-out;
+
+  &:hover {
+    opacity: 0.7;
+  } 
+}
 </style>

@@ -76,14 +76,5 @@ export default {
 p {
   margin: 8px 0 0 0;
   font-size: 16px;
-
-  >>> a {
-    color: #31a0e8;
-    transition: opacity 250ms ease-out;
-
-    &:hover {
-      opacity: 0.7;
-    } 
-  }
 }
 </style>
