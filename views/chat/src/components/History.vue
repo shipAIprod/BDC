@@ -178,27 +178,6 @@ section {
   overflow-y: scroll;
   scrollbar-color:rgba(47, 49, 56, 0.6) rgba(0,0,0,0);
 
-  ::-webkit-scrollbar {
-    width: 16px;
-  }
-
-  ::-webkit-scrollbar-track {
-    // box-shadow: inset 0 0 6px rgba(0,0,0,0.3); 
-    border-radius: 8px;
-    background: rgba(255,255,255,0);
-  }
-
-  ::-webkit-scrollbar-thumb {
-    border-radius: 8px;
-    background: rgba(47, 49, 56, 0.6);
-    // background: rgba(255,0,0,0.8); 
-    // box-shadow: inset 0 0 6px rgba(0,0,0,0.5); 
-  }
-
-  ::-webkit-scrollbar-button {
-    display: none;
-  }
-
   @media only screen and (max-width: 768px) {
     padding-left: 16px;
     padding-right: 16px;
@@ -258,5 +237,23 @@ p.empty {
   &:first-child {
     display: block;
   }
+}
+
+::-webkit-scrollbar {
+  width: 16px;
+}
+
+::-webkit-scrollbar-track {
+  border-radius: 8px;
+  background: rgba(255,255,255,0);
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: rgba(47, 49, 56, 0.6);
+}
+
+::-webkit-scrollbar-button {
+  display: none;
 }
 </style>
