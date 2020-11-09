@@ -8,17 +8,7 @@ import { getCountryCallingCode } from 'libphonenumber-js';
 import userSettings from '../../controllers/user/settings';
 import registrationController from '../registration/controller';
 import * as userTemplateLib from '../../lib/userTemplates';
-
-const hashCode = function(text = '') {
-  var hash = 0, i, chr;
-  if (text.length === 0) return hash;
-  for (i = 0; i < text.length; i++) {
-    chr   = text.charCodeAt(i);
-    hash  = ((hash << 5) - hash) + chr;
-    hash |= 0;
-  }
-  return hash;
-};
+import { hashCode } from '../../lib/utils';
 
 export const errorResponse = (res, {status, text}) => {
   status = status || 400;
