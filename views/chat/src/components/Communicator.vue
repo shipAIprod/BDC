@@ -32,7 +32,7 @@
         <div class="picker" :class="{ hide: !showEmojiPicker }">
           <picker
             set="emojione"
-            select="addEmoji()"
+            @select="addEmoji"
           />
         </div>
       </div>
@@ -94,7 +94,7 @@ export default {
     },
     addEmoji(emoji) {
       console.log(emoji);
-      this.message += emoji;
+      this.message += emoji.native;
     },
     keyUp() {
       if(this.message.length === 0) {
