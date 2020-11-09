@@ -205,47 +205,66 @@
       <hr>
 
       <div class="container user-info">
-        <h2>Chat Channels</h2>
-        <br>
-        <div class="channel-list">
-          <table class="table table-striped table-bordered">
-            <tr>
-              <th width="1%">ID</th>
-              <th width="1%">Avatar</th>
-              <th>Name</th>
-              <th>Description</th>
-              <th width="1%"></th>
-            </tr>
-          </table>
+        <h2>Chat</h2>
+        <ul class="nav nav-tabs">
+          <li class="active">
+            <a  href="#chatChannelListTab" data-toggle="tab">Channels</a>
+          </li>
+          <li>
+            <a  href="#chatUserListTab" data-toggle="tab">Users</a>
+          </li>
+        </ul>
+
+        <div class="tab-content clearfix">
+          <div class="tab-pane active" id="chatChannelListTab">
+            <div class="channel-list">
+              <table class="table table-striped table-bordered">
+                <tr>
+                  <th width="1%">ID</th>
+                  <th width="1%">Avatar</th>
+                  <th>Name</th>
+                  <th>Description</th>
+                  <th width="1%"></th>
+                </tr>
+              </table>
+            </div>
+
+            <hr />
+
+            <h4 style="text-align: center;">Add new channel</h4>
+            <div>
+              <div class="form-group">
+                <label for="channel-id">Channel Id</label>
+                <input class="form-control" name="" id="channel-id" typeof="text" />
+              </div>
+              <div class="form-group">
+                <label for="channel-name">Channel Name</label>
+                <input class="form-control" name="" id="channel-name" typeof="text" />
+              </div>
+              <div class="form-group">
+                <label for="channel-avatar">Channel Avatar</label>
+                <img id="sampleChannelAvatar" class="hide" src ="" width="33" height="33" />
+                <input type="file" id="channel-avatar" name="filename">
+              </div>
+              <div class="form-group">
+                <label for="channel-description">Channel Description</label>
+                <textarea class="form-control" id="channel-description"></textarea>
+              </div>
+              <div class="form-group">
+                <button class="btn btn-cm btn-success" id="add-channel-button">Add Channel</button>
+              </div>
+            </div>
+            <div class="message-reset-block">
+              <h4 style="text-align: center;">Reset channel group messages</h4>
+              <button class="btn btn-cm btn-danger" id="reset-messages">Reset</button>
+            </div>
+          </div>
+
+          <div class="tab-pane" id="chatUserListTab">
+            chat users
+          </div>
         </div>
-        <hr />
-        <div>
-          <h4 style="text-align: center;">Add new channel</h4>
-          <div class="form-group">
-            <label for="channel-id">Channel Id</label>
-            <input class="form-control" name="" id="channel-id" typeof="text" />
-          </div>
-          <div class="form-group">
-            <label for="channel-name">Channel Name</label>
-            <input class="form-control" name="" id="channel-name" typeof="text" />
-          </div>
-          <div class="form-group">
-            <label for="channel-avatar">Channel Avatar</label>
-            <img id="sampleChannelAvatar" class="hide" src ="" width="33" height="33" />
-            <input type="file" id="channel-avatar" name="filename">
-          </div>
-          <div class="form-group">
-            <label for="channel-description">Channel Description</label>
-            <textarea class="form-control" id="channel-description"></textarea>
-          </div>
-          <div class="form-group">
-            <button class="btn btn-cm btn-success" id="add-channel-button">Add Channel</button>
-          </div>
-        </div>
-        <div class="message-reset-block">
-          <h4 style="text-align: center;">Reset channel group messages</h4>
-          <button class="btn btn-cm btn-danger" id="reset-messages">Reset</button>
-        </div>
+
       </div>
 
       <hr>
