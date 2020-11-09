@@ -12,7 +12,7 @@
       <div class="bar">
         <div class="v-align">
           <div class="item">
-            <button>
+            <button @click="toggleEmojiPicker()">
               <fa-icon 
                 :icon="['fas', 'smile']" 
                 size="lg"
@@ -28,10 +28,17 @@
             </button>
           </div>
         </div>
+
+        <div class="">
+          <picker
+            v-if="showEmojiPicker"
+            set="emojione"
+            select="addEmoji"
+          />
+        </div>
       </div>
     </form>
     <div class="typing">{{whoIsTyping}}</div>
-    <picker set="emojione" />
   </section>
 </template>
 
@@ -46,6 +53,7 @@ export default {
   },
   data() {
     return {
+      showEmojiPicker: false,
       message: ''
     }
   },
@@ -82,6 +90,12 @@ export default {
       'stopTyping',
       'startTyping'
     ]),
+    toggleEmojiPicker() {
+      this.showEmojiPicker = !this.showEmojiPicker;
+    },
+    addEmoji(emoji) {
+      this.message += emoji;
+    },
     keyUp() {
       if(this.message.length === 0) {
         return this.stopTyping();
