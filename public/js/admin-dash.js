@@ -2,6 +2,7 @@ const token = localStorage.getItem('token');
 var userInfo;
 var userId;
 let channels = [];
+let users = [];
 
 $(".find-user .submit").on('click', function(ev) {
   ev.preventDefault();
@@ -644,7 +645,7 @@ const fillUserList = function(accountName) {
       return;
     }
     data.forEach((row) => addUserRow(row));
-    channels = data;
+    users = data;
   });
 };
 
