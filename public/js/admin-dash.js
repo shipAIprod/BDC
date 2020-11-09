@@ -180,7 +180,7 @@ $('.channel-list').on('click', '.delete-channel', function (e) {
   });
 });
 
-$('.user-list').on('click', '.delete-user', function (e) {
+$('.user-list').on('click', '.delete-chat-user', function (e) {
   const guestId = $(this).data('userUuid');
   const $row = $(this).closest('tr');
   removeUser({ userId: userId, guestId: guestId }, function () {
@@ -614,9 +614,9 @@ const addChannelRow = function ({ id, name, avatar, description }) {
   $('.channel-list table').append(row);
 };
 
-const addUserRow = function ({ id: uuid, name, avatar, email }) {
+const addUserRow = function ({ id, name, avatar, email }) {
   const row = $('.template .user-item').clone();
-  row.find('.user-uuid').text(uuid);
+  row.find('.user-uuid').text(id);
   row.find('.user-name').text(name);
   if (avatar) {
     row.find('.user-avatar').find('img').attr('src', avatar);
@@ -624,7 +624,7 @@ const addUserRow = function ({ id: uuid, name, avatar, email }) {
     row.find('.user-avatar').find('img').remove();
   }
   row.find('.user-email').text(email);
-  row.find('button').data('userUuid', uuid);
+  row.find('button').data('userUuid', id);
   $('.user-list table').append(row);
 };
 
