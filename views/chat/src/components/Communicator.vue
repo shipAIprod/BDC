@@ -213,9 +213,27 @@ input {
     overflow: hidden;
     transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
     
-    ::v-deep .emoji-mart-scroll {
-      scrollbar-color: rgba(47, 49, 56, 0.6) rgba(0,0,0,0);
-      padding-top: 6px;
+    ::v-deep {
+      .emoji-mart {
+        font-family: Poppins, Avenir, Helvetica, Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        color: rgb(47, 49, 56);
+      }
+
+      .emoji-mart-scroll {
+        scrollbar-color: rgba(47, 49, 56, 0.6) rgba(0,0,0,0);
+        padding-top: 6px;
+      }
+
+      .emoji-mart-category-label {
+
+        span {
+          font-size: 12.8px;
+          color: #2f3138;
+          font-weight: bold;
+        }
+      }
     }
 
     &:focus {
