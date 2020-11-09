@@ -208,10 +208,6 @@ input {
       opacity: 1;
       padding: 16px 0;
       outline: none;
-
-      transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000),
-        height 1ms linear 750ms,
-        padding 1ms linear 750ms;
     }
   }
 
