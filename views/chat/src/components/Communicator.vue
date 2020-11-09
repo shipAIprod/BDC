@@ -36,7 +36,7 @@
             :show-search="false"
             :show-categories="false"
             @select="addEmoji"
-            :style="{ height: '200px' }"
+            :style="{ height: '200px', border: 0, borderRadius: 0, padding: 0 }"
           />
         </div>
       </div>
@@ -190,6 +190,10 @@ input {
     position: absolute;
     bottom: 50px;
     right: -5px;
+    border-radius: 5px;
+    padding: 16px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
 
     &.hide {
       display: none;
