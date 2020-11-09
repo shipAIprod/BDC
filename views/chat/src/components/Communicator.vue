@@ -61,7 +61,6 @@ export default {
   },
   data() {
     return {
-      showEmojiPicker: false,
       message: ''
     }
   },
@@ -111,7 +110,6 @@ export default {
       }
 
       this.startTyping();
-      this.showEmojiPicker = false;
     },
     submit(e) {
       e.stopPropagation();
@@ -121,7 +119,6 @@ export default {
       }
 
       this.sendMessage(this.message);
-      this.showEmojiPicker = false;
       this.message = '';
     }
   }
@@ -201,10 +198,12 @@ input {
     padding: 16px 0;
     background: #fff;
     box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
-    display: none;
+    height: 0;
+    overflow: hidden;
     
     &:focus {
-      display: block;
+      height: 232px;
+      outline: none;
     }
   }
 
