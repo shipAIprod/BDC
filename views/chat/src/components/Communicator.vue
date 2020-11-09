@@ -29,7 +29,7 @@
           </div>
         </div>
 
-        <div class="">
+        <div class="picker">
           <picker
             v-if="showEmojiPicker"
             set="emojione"
@@ -181,6 +181,12 @@ input {
   top: 0;
   right: 5px;
   height: 40px;
+
+  .picker {
+    position: absolute;
+    bottom: 50px;
+    right: -5px;
+  }
 
   .v-align {
     display: table;
