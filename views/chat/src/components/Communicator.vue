@@ -223,11 +223,11 @@ input {
 
       .emoji-mart-scroll {
         scrollbar-color: rgba(47, 49, 56, 0.6) rgba(0,0,0,0);
-        padding-top: 6px;
       }
 
       .emoji-mart-category-label {
-
+        margin-top: 6px;
+        
         span {
           font-size: 12.8px;
           color: #2f3138;
