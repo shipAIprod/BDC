@@ -218,7 +218,7 @@
         <div class="tab-content clearfix" style="padding: 20px; border: 1px solid #ddd; border-top: 0;">
           <div class="tab-pane active" id="chatChannelListTab">
 
-            <p>
+            <p style="text-align: right;">
               <button class="btn btn-cm btn-danger" id="reset-messages">Reset Channel Group Messages</button>
             </p>
 
@@ -326,11 +326,23 @@
               <button class="btn btn-danger btn-sm delete-channel">Delete</button>
             </td>
           </tr>
+          <tr class="user-item">
+            <td class="col-md-3 user-uuid"></td>
+            <td class="col-md-3 user-avatar"><img src="" width="33" height="33" /></td>
+            <td class="col-md-3 user-name"></td>
+            <td class="col-md-3 user-email"></td>
+            <td class="col-md-3">
+              <button class="btn btn-danger btn-sm delete-user">Delete</button>
+            </td>
+          </tr>
         </table>
 
         <table>
-          <tr class="empty">
-            <td colspan="4">no channels found</td>
+          <tr class="empty empty-channel-list">
+            <td colspan="5">no channels found</td>
+          </tr>
+          <tr class="empty empty-user-list">
+            <td colspan="5">no users found</td>
           </tr>
         </table>
       </div>

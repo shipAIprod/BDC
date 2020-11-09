@@ -567,6 +567,7 @@ const fillUserData = function(userData) {
   $('#change-plan').val(userData.user.plan.id);
   showMessagingService(userId);
   fillChannelList(userData.user.accountName || null);
+  fillUserList(userData.user.accountName || null);
 };
 
 const getVotersData = function() {
@@ -603,14 +604,28 @@ const addChannelRow = function ({ id, name, avatar, description }) {
   row.find('.channel-description').text(description);
   row.find('button').data('channelId', id);
   $('.channel-list table').append(row);
-}
+};
+
+const addUserRow = function ({ uuid, name, avatar, email }) {
+  const row = $('.template .user-item').clone();
+  row.find('.user-id').text(uuid);
+  row.find('.user-name').text(name);
+  if (avatar) {
+    row.find('.user-avatar').find('img').attr('src', avatar);
+  } else {
+    row.find('.user-avatar').find('img').remove();
+  }
+  row.find('.user-email').text(email);
+  row.find('button').data('userUuid', uuid);
+  $('.user-list table').append(row);
+};
 
 const fillChannelList = function(accountName) {
   if (!accountName) return;
   getChannelList(accountName, function(data) {
     $('.channel-list table tr:gt(0)').remove();
     if (!data.length) {
-      $('.channel-list table').append($('.template .empty').clone());
+      $('.channel-list table').append($('.template .empty-channel-list').clone());
       $('.message-reset-block').hide();
       return;
     }
@@ -618,7 +633,20 @@ const fillChannelList = function(accountName) {
     data.forEach((row) => addChannelRow(row));
     channels = data;
   });
-}
+};
+
+const fillUserList = function(accountName) {
+  if (!accountName) return;
+  getUserList(accountName, function(data) {
+    $('.user-list table tr:gt(0)').remove();
+    if (!data.length) {
+      $('.user-list table').append($('.template .empty-user-list').clone());
+      return;
+    }
+    data.forEach((row) => addUserRow(row));
+    channels = data;
+  });
+};
 
 const getChannelList = function(accountName, cb) {
   $.ajax({
@@ -627,6 +655,23 @@ const getChannelList = function(accountName, cb) {
     success: function(data) {
       cb(data);
       UiNotification.new('Successfully loaded channel list', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+};
+
+const getUserList = function(accountName, cb) {
+  $.ajax({
+    url: baseGWPath + '/api/user/' + accountName +  '/chat/users',
+    type: 'GET',
+    success: function(data) {
+      cb(data);
+      UiNotification.new('Successfully loaded user list', {
         type: 'success',
         timeout: true
       });
