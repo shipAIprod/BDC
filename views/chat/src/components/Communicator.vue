@@ -160,7 +160,7 @@ input {
 .bar {
   position: absolute;
   top: 0;
-  right: 0;
+  right: 5px;
   height: 40px;
 
   .v-align {
@@ -170,7 +170,7 @@ input {
     .item {
       display: table-cell;
       vertical-align: middle;
-      padding: 5px 5px 0 0;
+      padding: 5px 0;
     }
 
     button {
@@ -181,6 +181,7 @@ input {
       padding: 0;
       background: none;
       color: rgb(47,49,56);
+      cursor: pointer;
       transition: background 250ms ease-out,
         color 250ms ease-out;
 
