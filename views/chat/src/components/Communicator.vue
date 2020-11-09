@@ -9,7 +9,26 @@
         :placeholder="placeholder"
         @keyup="keyUp"
       />
-      <button type="submit">Submit</button>
+      <div class="bar">
+        <div class="v-align">
+          <div class="item">
+            <button>
+              <fa-icon 
+                :icon="['fas', 'smile']" 
+                size="2x" 
+              />
+            </button>
+          </div>
+          <div class="item">
+            <button type="submit">
+              <fa-icon 
+                :icon="['fas', 'paper-plane']" 
+                size="2x" 
+              />
+            </button>
+          </div>
+        </div>
+      </div>
     </form>
     <div class="typing">{{whoIsTyping}}</div>
   </section>
@@ -81,6 +100,7 @@ export default {
 
 <style scoped lang="scss">
 section {
+  position: relative;
   padding: 0 0 0 20px;
   box-sizing: border-box;
   background: #fff;
@@ -125,10 +145,6 @@ input {
   }
 }
 
-button {
-  display: none;
-}
-
 .typing {
   font-size: 9px;
   font-style: italic;
@@ -138,6 +154,35 @@ button {
   @media only screen and (max-width: 768px) {
     margin-left: 12px;
     margin-right: 12px;
+  }
+}
+
+.bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 40px;
+
+  .v-align {
+    display: table;
+    height: 100%;
+
+    .item {
+      display: table-cell;
+      vertical-align: middle;
+    }
+
+    button {
+      width: 41px;
+      height: 41px;
+      border-radius: 4px;
+      border: 0;
+      transition: background 250ms ease-out;
+
+      &:hover {
+        background: rgba(234, 235, 239, 0.5);
+      }
+    }
   }
 }
 </style>
