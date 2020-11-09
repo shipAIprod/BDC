@@ -218,7 +218,12 @@ export default {
 .fade-enter-active, .fade-leave-active {
   transition: all 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 }
+
 .fade-enter, .fade-leave-to {
   opacity: 0;
+}
+
+::-webkit-scrollbar-thumb {
+  border-color: #eaebef;
 }
 </style>
