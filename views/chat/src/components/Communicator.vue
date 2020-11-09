@@ -32,9 +32,9 @@
         <div class="picker" :class="{ hide: !showEmojiPicker }">
           <picker
             set="emojione"
-            showPreview="false"
-            showSearch="false"
-            showTabs="false"
+            :show-preview="false"
+            :show-search="false"
+            :show-tabs="false"
             @select="addEmoji"
             :style="{ height: '200px' }"
           />
