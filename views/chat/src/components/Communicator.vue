@@ -116,7 +116,10 @@ export default {
       this.startTyping();
     },
     processEmojis(text) {
-      return text.replace(COLONS_REGEX, (match) => EmojiNameMap.get(match));
+      return text.replace(COLONS_REGEX, (match) => {
+        const conversion = EmojiNameMap.get(match);
+        return (conversion) ? conversion : match;
+      });
     },
     submit(e) {
       e.stopPropagation();
