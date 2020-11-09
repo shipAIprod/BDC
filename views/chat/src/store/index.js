@@ -46,7 +46,7 @@ export default new Vuex.Store({
       return state.users
         .filter(({ channelId }) => {
           const channel = state.channels.find(({ id }) => id === channelId);
-          return channel && channel.messages && channel.messages.length === 0;
+          return !((channel || {}).messages || []).length;
         })
         .sort((a, b) => {
           if(a.name > b.name) {
@@ -71,21 +71,7 @@ export default new Vuex.Store({
       return state.users
         .filter(({ channelId }) => {
           const channel = state.channels.find(({ id }) => id === channelId);
-          return channel && channel.messages && channel.messages.length;
-        })
-        .sort((a, b) => {
-          const channelA = state.channels.find(({ id }) => id === a.channelId);
-          const channelB = state.channels.find(({ id }) => id === b.channelId);
-          const messageA = channelA.messages[channelA.messages.length-1];
-          const messageB = channelB.messages[channelB.messages.length-1];
-
-          if(messageA.id > messageB.id) {
-            return 1;
-          }
-          if(messageA.id < messageB.id) {
-            return -1;  
-          }
-          return 0;
+          return ((channel || {}).messages || []).length;
         })
         .sort((a, b) => {
           if(a.name > b.name) {
