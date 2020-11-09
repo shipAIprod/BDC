@@ -94,7 +94,9 @@ export default {
       'stopTyping',
       'startTyping'
     ]),
-    toggleEmojiPicker() {
+    toggleEmojiPicker(e) {
+      e.stopPropagation();
+      e.preventDefault();
       this.showEmojiPicker = !this.showEmojiPicker;
     },
     addEmoji(emoji) {
