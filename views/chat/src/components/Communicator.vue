@@ -32,7 +32,7 @@
         <div class="picker" :class="{ hide: !showEmojiPicker }">
           <picker
             set="emojione"
-            select="addEmoji"
+            select="addEmoji()"
           />
         </div>
       </div>
