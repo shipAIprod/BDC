@@ -12,7 +12,7 @@
 </template>
 
 <script>
-import { mapActions, mapMutations, mapState } from 'vuex';
+import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
 
 import Users from '@/components/Users';
 import Groups from '@/components/Groups';
@@ -32,6 +32,9 @@ export default {
     Messenger
   },
   computed: {
+    ...mapGetters([
+      'recentUsers'
+    ]),
     ...mapState([
       'activeChannel',
       'activeUser',
@@ -97,7 +100,10 @@ export default {
   width: 100%;
   height: 100%;
   left: 0;
-  transition: left 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+
+  @media only screen and (max-width: 768px) {
+    transition: left 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+  }
 
   .sidebar {
     position: absolute;

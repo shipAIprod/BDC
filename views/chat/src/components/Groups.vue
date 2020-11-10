@@ -12,6 +12,7 @@
       v-for="channel in groupChannels" :key="channel.id"
       :channel-id="channel.id"
       :name="channel.name"
+      :active="true"
       :notification-count="channel.notificationCount"
     />
   </section>
