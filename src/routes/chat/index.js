@@ -1,9 +1,11 @@
 import express from 'express';
 import * as chatApi from '../../api/chat';
+import assetApi from '../../api/assets';
 
 const router = express.Router();
 
 router.post('/channel',
+  assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
   chatApi.createChannel
 );
 router.delete('/channel/:channelId',

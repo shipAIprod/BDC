@@ -12,6 +12,7 @@
       v-for="channel in groupChannels" :key="channel.id"
       :channel-id="channel.id"
       :name="channel.name"
+      :image="channel.avatar"
       :active="true"
       :notification-count="channel.notificationCount"
     />

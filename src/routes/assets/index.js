@@ -4,6 +4,7 @@ import assetApi from '../../api/assets';
 const router = express.Router();
 
 router.post('/image/:type',
+  assetApi.checkType,
   assetApi.uploadFromFormData,
   assetApi.associate,
   assetApi.getMetaData

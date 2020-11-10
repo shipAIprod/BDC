@@ -5,6 +5,8 @@ import clients from '../event/clients';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import BallotError from '../../lib/errors/BallotError';
 
+const getAvatarURL = (avatar) => `${process.env.CHAT_S3_URL}${avatar}`;
+
 export const createChannel = [
   checkBody('name').isString().not().isEmpty(),
   checkBody('channelId').isString().not().isEmpty(),
@@ -21,8 +23,10 @@ export const createChannel = [
           channelId,
           name,
           description
-        }
+        },
+        file
       } = req;
+      let avatar = (req.file || {}).key;
       await chatLib.createChannel({
         channelId,
         channelGroup: accountName
@@ -31,6 +35,7 @@ export const createChannel = [
         name,
         channelId,
         description,
+        avatar,
         channelGroup: accountName
       });
       clients.broadcast('/user', accountName, 'chatChannel', {
@@ -38,7 +43,8 @@ export const createChannel = [
         channelGroup: accountName,
         channelId,
         name,
-        description
+        avatar: (avatar) ? getAvatarURL(avatar) : undefined,
+        description,
       });
       res.sendStatus(204);
     } catch (e) {

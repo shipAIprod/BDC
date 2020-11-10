@@ -8,6 +8,7 @@ import { getCountryCallingCode } from 'libphonenumber-js';
 import userSettings from '../../controllers/user/settings';
 import registrationController from '../registration/controller';
 import * as userTemplateLib from '../../lib/userTemplates';
+import { hashCode } from '../../lib/utils';
 
 export const errorResponse = (res, {status, text}) => {
   status = status || 400;
@@ -21,7 +22,8 @@ export const getSearchPage = (req, res) => {
   res.render('admin-dashboard/index', {
     basePath: process.env.API_ROOT,
     baseGWPath: process.env.AWS_API_GW_CTRL_API_URL,
-    redirectPath: process.env.SERVER_ORIGIN
+    redirectPath: process.env.SERVER_ORIGIN,
+    versionSuffix: `?v=${hashCode(process.env.RELEASE_DATE)}`,
   });
 };
 

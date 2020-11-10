@@ -16,7 +16,7 @@ export const createChannel = async ({ channelId, channelGroup }) => {
   }
 };
 
-export const setChannelMeta = async ({ name, channelId, description, channelGroup }) => {
+export const setChannelMeta = async ({ name, avatar, channelId, description, channelGroup }) => {
   try {
     await pubnub.objects.setChannelMetadata({
       channel: channelId,
@@ -24,6 +24,7 @@ export const setChannelMeta = async ({ name, channelId, description, channelGrou
         name,
         description,
         custom: {
+          avatar,
           channelGroup
         }
       }
@@ -102,7 +103,7 @@ const resetChannelMessages = async (channel) => {
       statusCode: 500
     });
   }
-}
+};
 
 export const resetMessages = async(channels) =>
   Promise.all(

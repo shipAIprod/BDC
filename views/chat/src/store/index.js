@@ -237,6 +237,7 @@ export default new Vuex.Store({
               dispatch('addChannel', new Channel({
                 id: data.payload.channelId,
                 name: data.payload.name,
+                avatar: data.payload.avatar,
                 description: data.payload.description,
                 type: 'group'
               }));
@@ -244,27 +245,29 @@ export default new Vuex.Store({
           break;
       }
     },
-    chatUserUpdate({ dispatch, commit, getters }, data) {
-      console.log('chat user ws', data);
-      switch(data.action) {
+    chatUserUpdate({ dispatch, commit, getters }, { action, payload }) {
+      console.log('chat user ws', action, payload);
+      switch(action) {
         case 'chatUserUpdate':
-          if(getters.userById(data.payload.uuid)) {
-            commit('updateUser', {
-              uuid: data.payload.uuid,
-              name: data.payload.name,  
-              email: data.payload.email,
-              avatar: data.payload.avatar,
-            })
-          } else {
-            commit('addUser', new User({
-              uuid: data.payload.uuid,
-              name: data.payload.name,
-              email: data.payload.email,
-              avatar: data.payload.avatar,
-            }));
-            dispatch('initUser', getters.userById(data.payload.uuid));
+          switch(payload.action) {
+            case 'added':
+              commit('addUser', new User({
+                uuid: payload.uuid,
+                name: payload.name,
+                email: payload.email,
+                avatar: payload.avatar
+              }));
+              dispatch('initUser', getters.userById(payload.uuid));
+              break;
+            case 'updated':
+              commit('updateUser', {
+                uuid: payload.uuid,
+                name: payload.name,  
+                email: payload.email,
+                
+              })
+              break;
           }
-          break;
       }
     },
     startTyping({ state, commit }) {
@@ -371,10 +374,11 @@ export default new Vuex.Store({
     async initChannels({ state, dispatch }) {
       try {
         const { data: channels } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channels`);
-        channels.forEach(({ id, name, description }, i) => {
+        channels.forEach(({ id, name, avatar, description }, i) => {
           const channel = new Channel({
             id,
             name,
+            avatar,
             description,
             type: 'group'
           });

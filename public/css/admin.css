@@ -40,3 +40,13 @@ h2 {
   display: inline-block;
   width: 70px;
 }
+.tab-content {
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-top: 0;
+}
+.user-list {
+  position: relative;
+  max-height: 300px;
+  overflow-y: auto;
+}
