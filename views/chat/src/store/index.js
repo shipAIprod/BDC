@@ -515,7 +515,9 @@ export default new Vuex.Store({
               break;
           }
         },
-        objects: () => {},
+        objects: (e) => {
+          console.log('objects', e);
+        },
         status: () => {}
       });
     },
