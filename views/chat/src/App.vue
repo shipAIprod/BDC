@@ -33,6 +33,7 @@ body {
   height: 100%;
   width: 100%;
   overflow: hidden;
+  scrollbar-color: rgba(47, 49, 56, 0.6) rgba(0,0,0,0);
 }
 
 ::-webkit-scrollbar {
