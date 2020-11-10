@@ -5,7 +5,7 @@ import Vue from 'vue';
 import VueChatScroll from 'vue-chat-scroll';
 import VueNativeSock from 'vue-native-websocket';
 import { library } from '@fortawesome/fontawesome-svg-core';
-import { faAngleLeft } from '@fortawesome/free-solid-svg-icons';
+import { faAngleLeft, faPaperPlane, faSmile } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 
 import App from './App';
@@ -15,6 +15,8 @@ cssVars();
 Vue.config.productionTip = false;
 
 library.add(faAngleLeft);
+library.add(faPaperPlane);
+library.add(faSmile);
 Vue.component('fa-icon', FontAwesomeIcon);
 
 Vue.use(VueChatScroll);
