@@ -2,6 +2,7 @@ const token = localStorage.getItem('token');
 var userInfo;
 var userId;
 let channels = [];
+let users = [];
 
 $(".find-user .submit").on('click', function(ev) {
   ev.preventDefault();
@@ -133,6 +134,7 @@ $('#add-channel-button').on('click', function(e) {
   e.preventDefault();
   const id = $('#channel-id').val();
   const name = $('#channel-name').val();
+  const avatar = $('#channel-avatar')[0].files[0];
   const description = $('#channel-description').val();
   if (!id) {
     return showErrorMessage('Channel Id is required field');
@@ -141,15 +143,34 @@ $('#add-channel-button').on('click', function(e) {
     userId: userId,
     channelId: id,
     name: name,
+    avatar: avatar,   
     description: description
   };
   addChannel(data, function() {
     data.id = id;
+    data.avatar = $('#sampleChannelAvatar').attr('src');
     addChannelRow(data);
     $('#channel-id').val('');
     $('#channel-name').val('');
+    $('#channel-avatar').val('');
     $('#channel-description').val('');
   });
+});
+
+function readURL(input) {
+  if (input.files && input.files[0]) {
+    var reader = new FileReader();
+    
+    reader.onload = function(e) {
+      $('#sampleChannelAvatar').attr('src', e.target.result).removeClass('hide');
+    };
+    
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+$('#channel-avatar').change(function() {
+  readURL(this);
 });
 
 $('.channel-list').on('click', '.delete-channel', function (e) {
@@ -547,6 +568,7 @@ const fillUserData = function(userData) {
   $('#change-plan').val(userData.user.plan.id);
   showMessagingService(userId);
   fillChannelList(userData.user.accountName || null);
+  fillUserList(userData.user.accountName || null);
 };
 
 const getVotersData = function() {
@@ -571,21 +593,40 @@ const getVotersData = function() {
   });
 };
 
-const addChannelRow = function ({ id, name, description }) {
+const addChannelRow = function ({ id, name, avatar, description }) {
   const row = $('.template .channel-item').clone();
   row.find('.channel-id').text(id);
   row.find('.channel-name').text(name);
+  if (avatar) {
+    row.find('.channel-avatar').find('img').attr('src', avatar);
+  } else {
+    row.find('.channel-avatar').find('img').remove();
+  }
   row.find('.channel-description').text(description);
   row.find('button').data('channelId', id);
   $('.channel-list table').append(row);
-}
+};
+
+const addUserRow = function ({ id, name, avatar, email }) {
+  const row = $('.template .user-item').clone();
+  row.find('.user-uuid').text(id);
+  row.find('.user-name').text(name);
+  if (avatar) {
+    row.find('.user-avatar').find('img').attr('src', avatar);
+  } else {
+    row.find('.user-avatar').find('img').remove();
+  }
+  row.find('.user-email').text(email);
+  row.find('button').data('userUuid', id);
+  $('.user-list table').append(row);
+};
 
 const fillChannelList = function(accountName) {
   if (!accountName) return;
   getChannelList(accountName, function(data) {
     $('.channel-list table tr:gt(0)').remove();
     if (!data.length) {
-      $('.channel-list table').append($('.template .empty').clone());
+      $('.channel-list table').append($('.template .empty-channel-list').clone());
       $('.message-reset-block').hide();
       return;
     }
@@ -593,7 +634,20 @@ const fillChannelList = function(accountName) {
     data.forEach((row) => addChannelRow(row));
     channels = data;
   });
-}
+};
+
+const fillUserList = function(accountName) {
+  if (!accountName) return;
+  getUserList(accountName, function(data) {
+    $('.user-list table tr:gt(0)').remove();
+    if (!data.length) {
+      $('.user-list table').append($('.template .empty-user-list').clone());
+      return;
+    }
+    data.forEach((row) => addUserRow(row));
+    users = data;
+  });
+};
 
 const getChannelList = function(accountName, cb) {
   $.ajax({
@@ -602,6 +656,23 @@ const getChannelList = function(accountName, cb) {
     success: function(data) {
       cb(data);
       UiNotification.new('Successfully loaded channel list', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+};
+
+const getUserList = function(accountName, cb) {
+  $.ajax({
+    url: baseGWPath + '/api/user/' + accountName +  '/chat/guests',
+    type: 'GET',
+    success: function(data) {
+      cb(data);
+      UiNotification.new('Successfully loaded user list', {
         type: 'success',
         timeout: true
       });
@@ -621,7 +692,7 @@ const removeChannel = function({ userId, channelId }, cb) {
     },
     success: function() {
       cb();
-      UiNotification.new('Successfully remove the channel', {
+      UiNotification.new('Successfully removed the channel', {
         type: 'success',
         timeout: true
       });
@@ -632,17 +703,42 @@ const removeChannel = function({ userId, channelId }, cb) {
   });
 }
 
-const addChannel = function({ userId, channelId, name, description }, cb) {
+const removeUser = function({ guestId }, cb) {
+  $.ajax({
+    url: baseGWPath + '/api/user/' + userInfo.user.accountName +  '/chat/guest/' + guestId,
+    type: 'DELETE',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      cb();
+      UiNotification.new('Successfully removed the user', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+}
+
+const addChannel = function({ userId, channelId, name, avatar, description }, cb) {
+  const formData = new FormData();
+  formData.append('channelId', channelId);
+  formData.append('name', name);
+  formData.append('avatar', avatar);
+  formData.append('description', description);
+
   $.ajax({
     url: basePath + 'api/v1/user/' + userId +  '/chat/channel',
     type: 'POST',
-    data: {
-      channelId: channelId,
-      name: name,
-      description: description
-    },
+    data: formData,
+    processData: false,
+    contentType: false,
+    cache: false,
     headers: {
-      'Authorization': 'Bearer ' + token
+      'Authorization': 'Bearer ' + token,
     },
     success: function() {
       cb();

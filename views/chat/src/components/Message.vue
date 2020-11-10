@@ -7,7 +7,7 @@
       <div class="name">
         {{sender.name}}<span class="time">{{time/10000 | moment('h:mm A')}}</span>
       </div>
-      <p>{{text}}</p>
+      <p v-html="text" v-linkified></p>
     </div>
   </div>
 </template>
@@ -36,6 +36,7 @@ export default {
   border-radius: 8px;
   box-sizing: border-box;
   margin: 2px 0;
+  transition: background 250ms ease-out;
 
   @media only screen and (max-width: 768px) {
     padding-left: 10px;
