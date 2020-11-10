@@ -76,7 +76,8 @@ const checkType = (req, res, next) => {
     if (!bucketAssoc[req.params.type]) {
       throw new BallotError({ 
         id: 'ASSET_CHECK_TYPE',
-        message: 'Unknown file purpose' 
+        message: 'Unknown file purpose',
+        statusCode: 400
       });
     }
     next();
@@ -88,7 +89,7 @@ const checkType = (req, res, next) => {
 const uploadImageToBucket = (bucketName) => multer({
   storage: multerS3({
     fileFilter: imageFileFilter,
-    s3: s3,
+    s3,
     bucket: bucketName,
     acl: 'public-read',
     contentType: multerS3.AUTO_CONTENT_TYPE,

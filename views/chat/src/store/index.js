@@ -223,7 +223,7 @@ export default new Vuex.Store({
                 uuid: payload.uuid,
                 name: payload.name,
                 email: payload.email,
-                avatar: payload.avatar,
+                avatar: payload.avatar
               }));
               dispatch('initUser', getters.userById(payload.uuid));
               break;
@@ -232,7 +232,7 @@ export default new Vuex.Store({
                 uuid: payload.uuid,
                 name: payload.name,  
                 email: payload.email,
-                avatar: payload.avatar,
+                
               })
               break;
           }
