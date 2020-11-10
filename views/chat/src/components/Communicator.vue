@@ -4,22 +4,64 @@
       id="communicatorForm"
       @submit="submit"
     >
-      <input 
+      <input
+        ref="input"
         v-model="message"
         :placeholder="placeholder"
         @keyup="keyUp"
       />
-      <button type="submit">Submit</button>
+      <div class="bar">
+        <div class="v-align">
+          <div class="item">
+            <button type="button" @click="openEmojiPicker">
+              <fa-icon 
+                :icon="['fas', 'smile']" 
+                size="lg"
+              />
+            </button>
+          </div>
+          <div class="item">
+            <button type="submit">
+              <fa-icon 
+                :icon="['fas', 'paper-plane']" 
+                size="lg"
+              />
+            </button>
+          </div>
+        </div>
+
+        <div
+          ref="picker"
+          class="picker"
+          tabindex="0"
+        >
+          <picker
+            set="emojione"
+            :show-preview="false"
+            :show-search="false"
+            :show-categories="false"
+            @select="addEmoji"
+            :style="{ height: '210px', border: 0, borderRadius: 0 }"
+          />
+        </div>
+      </div>
     </form>
     <div class="typing">{{whoIsTyping}}</div>
   </section>
 </template>
 
 <script>
+import { Picker } from 'emoji-mart-vue';
+import EmojiNameMap from 'emoji-name-map';
 import { mapActions, mapState } from 'vuex';
+
+const COLONS_REGEX = new RegExp('([^:]+)?(:[a-zA-Z0-9-_+]+:(:skin-tone-[2-6]:)?)', 'g');
 
 export default {
   name: 'Communicator',
+  components: {
+    Picker
+  },
   data() {
     return {
       message: ''
@@ -58,12 +100,26 @@ export default {
       'stopTyping',
       'startTyping'
     ]),
+    openEmojiPicker() {
+      this.$refs.picker.focus();
+    },
+    addEmoji(emoji) {
+      this.message += emoji.native;
+      this.$refs.input.focus();
+    },
     keyUp() {
       if(this.message.length === 0) {
         return this.stopTyping();
       }
-
+      
+      this.message = this.processEmojis(this.message);
       this.startTyping();
+    },
+    processEmojis(text) {
+      return text.replace(COLONS_REGEX, (match) => {
+        const conversion = EmojiNameMap.get(match);
+        return (conversion) ? conversion : match;
+      });
     },
     submit(e) {
       e.stopPropagation();
@@ -81,6 +137,7 @@ export default {
 
 <style scoped lang="scss">
 section {
+  position: relative;
   padding: 0 0 0 20px;
   box-sizing: border-box;
   background: #fff;
@@ -125,10 +182,6 @@ input {
   }
 }
 
-button {
-  display: none;
-}
-
 .typing {
   font-size: 9px;
   font-style: italic;
@@ -138,6 +191,85 @@ button {
   @media only screen and (max-width: 768px) {
     margin-left: 12px;
     margin-right: 12px;
+  }
+}
+
+.bar {
+  position: absolute;
+  top: 0;
+  right: 5px;
+  height: 40px;
+
+  .picker {
+    position: absolute;
+    bottom: 46px;
+    right: -5px;
+    border-radius: 5px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
+    height: 0;
+    opacity: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+    
+    ::v-deep {
+      .emoji-mart {
+        font-family: Poppins, Avenir, Helvetica, Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        color: rgb(47, 49, 56);
+      }
+
+      .emoji-mart-scroll {
+        scrollbar-color: rgba(47, 49, 56, 0.6) rgba(0,0,0,0);
+      }
+
+      .emoji-mart-category-label {
+        margin-top: 6px;
+        
+        span {
+          font-size: 12.8px;
+          color: #2f3138;
+          font-weight: bold;
+        }
+      }
+    }
+
+    &:focus {
+      height: auto;
+      opacity: 1;
+      outline: none;
+    }
+  }
+
+  .v-align {
+    display: table;
+    height: 100%;
+
+    .item {
+      display: table-cell;
+      vertical-align: middle;
+      padding: 5px 0;
+    }
+
+    button {
+      width: 30px;
+      height: 30px;
+      border-radius: 4px;
+      border: 0;
+      padding: 0;
+      background: none;
+      color: rgba(47, 49, 56, 0.6);
+      cursor: pointer;
+      transition: background 250ms ease-out,
+        color 250ms ease-out;
+
+      &:hover {
+        background: rgba(234, 235, 239, 0.5);
+        color: rgb(47, 49, 56);
+      }
+    }
   }
 }
 </style>
