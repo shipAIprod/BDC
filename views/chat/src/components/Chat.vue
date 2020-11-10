@@ -161,4 +161,8 @@ export default {
     }
   }
 }
+
+::-webkit-scrollbar-thumb {
+  border-color: #eaebef;
+}
 </style>
