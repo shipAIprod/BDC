@@ -2,6 +2,13 @@
   <section>
     <h5>Direct Messages</h5>
 
+    <Notification 
+      v-if="!(activeUsers || []).length"
+      message="Loading Users..."
+      :icon="['fas', 'spinner']" 
+      type="info"
+    />
+
     <ChannelRow
       v-for="user in recentUsers" :key="user.uuid"
       :channel-id="user.channelId"
@@ -10,7 +17,7 @@
       :notification-count="(channelById(user.channelId) || {}).notificationCount"
       :active="user.active"
       :show-status="true"
-      :you="activeUser.uuid === user.uuid"
+      :you="activeUser && activeUser.uuid === user.uuid"
     />
     
     <hr v-if="recentUsers.length" />
@@ -23,7 +30,7 @@
       :notification-count="(channelById(user.channelId) || {}).notificationCount"
       :active="user.active"
       :show-status="true"
-      :you="activeUser.uuid === user.uuid"
+      :you="activeUser && activeUser.uuid === user.uuid"
     />
   </section>
 </template>
@@ -31,11 +38,13 @@
 <script>
 import { mapGetters, mapState } from 'vuex';
 
+import Notification from '@/components/Notification';
 import ChannelRow from '@/components/ChannelRow';
 
 export default {
   name: 'Users',
   components: {
+    Notification,
     ChannelRow
   },
   computed: {

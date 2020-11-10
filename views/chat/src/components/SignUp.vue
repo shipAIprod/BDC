@@ -1,0 +1,165 @@
+<template>
+  <section>
+    <div class="form">
+      <div class="inner">
+        <form @submit="submit">
+          <h4>Enter Chat</h4>
+          <label for="signUpFullName">Full Name</label>
+          <input ref="signUpFullName" type="text" autocomplete="name" id="signUpFullName" name="name" placeholder="Full Name" v-model="signUpName" required />
+          <label for="signUpEmail">Email Address (optional)</label>
+          <input type="text" autocomplete="email" id="signUpEmail" name="email" placeholder="Email Address" v-model="signUpEmail" />
+          <button type="submit">Sign up</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+import { mapActions, mapMutations } from 'vuex';
+export default {
+  name: 'SignUp',
+  components: {
+  },
+  data() {
+    return {
+      signUpName: '',
+      signUpEmail: ''
+    }
+  },
+  methods: {
+    ...mapMutations([
+      'showSignUp'
+    ]),
+    ...mapActions([
+      'signUpUser'
+    ]),
+    async submit(e) {
+      e.stopPropagation();
+      e.preventDefault();
+
+      this.showSignUp(false);
+      await this.signUpUser({ 
+        name: this.signUpName,
+        email: this.signUpEmail.length ? this.signUpEmail : undefined
+      });
+    }
+  },
+  mounted() {
+    this.$refs.signUpFullName.focus();
+  }
+}
+</script>
+
+<style scoped lang="scss">
+section {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  background: rgba(255,255,255,1);
+}
+
+.form {
+  display: table;
+  width: 300px;
+  height: 90%;
+  margin: 0 auto;
+
+  > .inner {
+    display: table-cell;
+    vertical-align: middle;
+  }
+}
+
+form {
+  background: #fff;
+  padding: 16px;
+  border-radius: 5px;
+  box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
+}
+
+h4 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1;
+}
+
+label {
+  display: block;
+  color: rgba(47, 49, 56, 0.35);
+  font-size: 12px;
+  margin: 12px 0 2px;
+}
+
+input {
+  display: block;
+  background: #fff;
+  border: 1px solid #c8cbd2;
+  font-size: 16px;
+  font-family: "Poppins";
+  box-shadow: 0px 6px 12px 0px rgba(95, 103, 109, 0.09);
+  border-radius: 4px;
+  display: block;
+  width: 100%;
+  padding: 12px 15px;
+  height: 40px;
+  box-sizing: border-box;
+  transition: box-shadow .25s ease-out, 
+    border-color .2s;
+
+  @media only screen and (max-width: 768px) {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  &::placeholder,
+  &::-webkit-input-placeholder, 
+  :-ms-input-placeholder {
+    color: rgb(47,49,56);
+  }
+
+  &:focus {
+    outline: none;
+    border: 1px solid #929aad;
+  }
+}
+
+button {
+  margin: 14px 0 0 0;
+  width: 100%;
+  font-size: 16px;
+  font-family: "Poppins";
+  text-align: center;
+  height: 40px;
+  padding: 0 15px;
+  color: #fff;
+  box-sizing: border-box;
+  border-radius: 4px;
+  border: 0;
+  background: #2bbd7e;
+  cursor: pointer;
+}
+
+.sign-up-enter-active, .sign-up-leave-active {
+  transition: all 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+
+  form {
+    transition: all 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+  }
+}
+.sign-up-leave-to {
+  opacity: 0;
+
+  form {
+    transform: scale(0.9);
+  }
+}
+.sign-up-enter {
+  form {
+    transform: scale(0.9);
+  }
+}
+</style>

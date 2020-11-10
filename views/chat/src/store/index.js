@@ -12,6 +12,7 @@ Vue.use(Vuex);
 export default new Vuex.Store({
   state: {
     adminTools: false,
+    showingSignUp: false,
     sidebarOpen: false,
     uuid: null,
     channelGroup: null,
@@ -207,6 +208,9 @@ export default new Vuex.Store({
     },
     setSidebarOpen(state, isOpen) {
       state.sidebarOpen = isOpen;
+    },
+    showSignUp(state, isShowing) {
+      state.showingSignUp = isShowing;
     }
   },
   actions: {
@@ -348,7 +352,7 @@ export default new Vuex.Store({
         })
       });
     },
-    addChannel({ state, commit }, channel) {
+    initChannel({ state }, channel) {
       state.subscribeQueue.push(channel.id);
       if(state.subscribeTimeout) {
         clearTimeout(state.subscribeTimeout);
@@ -361,6 +365,9 @@ export default new Vuex.Store({
         });
         state.subscribeQueue = [];
       }, 250);
+    },
+    addChannel({ dispatch, commit }, channel) {
+      dispatch('initChannel', channel);
       commit('addChannel', channel);
     },
     removeChannel({ state, commit, dispatch, getters }, channelId) {
@@ -372,40 +379,42 @@ export default new Vuex.Store({
       channelId === state.activeChannel.id && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async initChannels({ state, dispatch }) {
-      try {
-        const { data: channels } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channels`);
-        channels.forEach(({ id, name, avatar, description }, i) => {
-          const channel = new Channel({
-            id,
-            name,
-            avatar,
-            description,
-            type: 'group'
-          });
-          dispatch('addChannel', channel);
-          i === 0 && dispatch('setActiveChannel', channel);
-        });
-      } catch(e) {
-        console.error(e);
-      }
+      state.channels.forEach((channel, i) => {
+        dispatch('initChannel', channel);
+        i === 0 && dispatch('setActiveChannel', channel);
+      });
     },
     async loginUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
-      if(localStorage.uuid && getters.userById(localStorage.uuid)) {
+      if(localStorage.uuid) {
+        const user = getters.userById(localStorage.uuid);
+        if(!user) {
+          return commit('showSignUp', true);
+        }
         commit('setUuid', localStorage.uuid);
-      } else {
-        const { data } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest`, {
-          name,
-          email,
-          avatar
-        });
-        commit('setUuid', data.uuid);
-        commit('addUser', new User({
-          uuid: data.uuid,
-        }));
+        if(name || email || avatar) {
+          await axios.put(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest/${localStorage.uuid}`, {
+            name,
+            email,
+            avatar
+          });
+        }
+        dispatch('initChat');
       }
-      dispatch('initChat');
+    },
+    async signUpUser({ state, commit, dispatch }, { name, email, avatar }) {
+      const { data } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest`, {
+        name,
+        email,
+        avatar
+      });
+      commit('setUuid', data.uuid);
+      commit('addUser', new User({
+        uuid: data.uuid,
+      }));
+      await dispatch('loginUser', {});
     },
     initActiveUser({ getters, state, commit }) {
+
       commit('setActiveUser', getters.userById(state.uuid));
     },
     initUserChannel({ commit, getters, dispatch }, user) {
@@ -416,6 +425,18 @@ export default new Vuex.Store({
       });
       dispatch('addChannel', channel);
       commit('setUserChannelById', { uuid: user.uuid, channel });
+    },
+    async loadChannels({ commit, state }) {
+      const { data: channels } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channels`);
+      commit('setChannels', channels.map(({ id, name, avatar, description }) => {
+        return new Channel({
+          id,
+          name,
+          avatar,
+          description,
+          type: 'group'
+        });
+      }));
     },
     async loadUsers({ commit, state }) {
       const { data: users } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guests`);

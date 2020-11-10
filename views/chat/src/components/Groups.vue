@@ -1,11 +1,12 @@
 <template>
   <section>
     <h5>Channels</h5>
-
+  
     <Notification 
-      v-if="channelGroup && channelGroupLoaded && !channelGroupConnected"
-      message="Unable to connect to channel group"
-      type="error"
+      v-if="!(groupChannels || []).length"
+      message="Loading Channels..."
+      :icon="['fas', 'spinner']" 
+      type="info"
     />
 
     <ChannelRow
@@ -22,7 +23,7 @@
 <script>
 import { mapGetters, mapState } from 'vuex';
 
-import Notification from '@/components/Notification';
+  import Notification from '@/components/Notification';
 import ChannelRow from '@/components/ChannelRow';
 
 export default {

@@ -1,13 +1,31 @@
 <template>
   <section id="chat" :class="{ sidebarOpen: sidebarOpen }">
-    <section class="sidebar">
-      <Groups />
-      <Users v-if="activeUser" />
-    </section>
+    <transition appear name="fade">
+      <section v-if="init" class="sidebar">
+        <Groups />
+        <Users />
+      </section>
+    </transition>
     <section class="messenger">
-      <Messenger v-if="activeChannel" />
+      <transition appear name="fade">
+        <Messenger v-if="activeChannel" />
+      </transition>
+      <transition appear name="fade">
+        <div v-if="!activeChannel && init" class="v-align">
+          <div class="inner">
+            <Notification 
+              message="Loading Channel..."
+              :icon="['fas', 'spinner']" 
+              type="info"
+            />
+          </div>
+        </div>
+      </transition>
       <div class="overlay" @click="closeSidebar()"></div>
     </section>
+    <transition appear name="sign-up">
+      <SignUp v-if="showingSignUp" />
+    </transition>
   </section>
 </template>
 
@@ -17,11 +35,14 @@ import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
 import Users from '@/components/Users';
 import Groups from '@/components/Groups';
 import Messenger from '@/components/Messenger';
+import SignUp from '@/components/SignUp';
+import Notification from '@/components/Notification';
 
 export default {
   name: 'Chat',
   data() {
     return {
+      init: false,
       name: undefined,
       group: undefined
     }
@@ -29,15 +50,17 @@ export default {
   components: {
     Groups,
     Users,
-    Messenger
+    Messenger,
+    Notification,
+    SignUp
   },
   computed: {
     ...mapGetters([
       'recentUsers'
     ]),
     ...mapState([
+      'showingSignUp',
       'activeChannel',
-      'activeUser',
       'channelGroup',
       'ballotWSConnected',
       'sidebarOpen'
@@ -63,12 +86,15 @@ export default {
       this.sidebarOpen && this.setSidebarOpen(false);
     },
     ...mapMutations([
-      'setSidebarOpen'
+      'setSidebarOpen',
+      'showSignUp'
     ]),
     ...mapActions([
       'loginUser',
       'setChannelGroup',
-      'loadUsers'
+      'loadUsers',
+      'loadChannels',
+      'signUpUser'
     ])
   },
   async mounted() {
@@ -80,16 +106,31 @@ export default {
 
     if(this.group) {
       this.setChannelGroup(this.group);
-      await this.loadUsers();
+      await Promise.all([
+        this.loadUsers(),
+        this.loadChannels()
+      ])
     }
 
-    if(this.name) {
+    if(localStorage.uuid) {
       await this.loginUser({ 
         name: this.name,
         avatar: this.avatar,
         email: this.email
       });
+    } else {
+      if(this.name) {
+        await this.signUpUser({ 
+          name: this.name,
+          avatar: this.avatar,
+          email: this.email
+        });
+      } else {
+        this.showSignUp(true);
+      }
     }
+
+    this.init = true;
   }
 }
 </script>
@@ -134,6 +175,18 @@ export default {
     @media only screen and (max-width: 768px) {
       left: 0;
     }
+
+    .v-align {
+      display: table;
+      width: 300px;
+      margin: 0 auto;
+      height: 100%;
+      
+      > .inner {
+        display: table-cell;
+        vertical-align: middle;
+      }
+    }
   }
 
   .overlay {
@@ -160,6 +213,14 @@ export default {
       }
     }
   }
+}
+
+.fade-enter-active, .fade-leave-active {
+  transition: all 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+}
+
+.fade-enter, .fade-leave-to {
+  opacity: 0;
 }
 
 ::-webkit-scrollbar-thumb {
