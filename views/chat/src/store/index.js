@@ -266,6 +266,7 @@ export default new Vuex.Store({
                 avatar: payload.avatar
               })
             } else {
+              console.log('added')
               commit('addUser', new User({
                 uuid: payload.uuid,
                 name: payload.name,
