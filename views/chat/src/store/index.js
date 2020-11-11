@@ -167,7 +167,6 @@ export default new Vuex.Store({
     },
     updateChannel(state, { id: channelId, name, avatar }) {
       const channel = state.channels.find((channel) => channel.id === channelId);
-      console.log(channel, channelId, name);
       if(channel) {
         channel.name = name;
         channel.avatar = avatar;
@@ -233,7 +232,6 @@ export default new Vuex.Store({
           switch(data.payload.action) {
             case 'resetMessages':
               getters.groupChannels.forEach(({ id: channelId }) => {
-                console.log(channelId);
                 commit('setChannelMessages', { channelId, messages: [] });
               });
               break;
