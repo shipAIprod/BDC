@@ -61,7 +61,7 @@ export const getVoteLogs = async (pollId) => {
         pollId,
         exclusiveStartKey
       });
-      logs.push(rows);
+      logs.push(...rows);
       exclusiveStartKey = LastEvaluatedKey;
     } while (exclusiveStartKey);
     return logs;
