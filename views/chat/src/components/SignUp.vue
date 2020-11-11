@@ -5,9 +5,9 @@
         <form ref="signUpForm" @submit="submit">
           <h4>Enter Chat</h4>
           <label for="signUpFullName">Full Name</label>
-          <input ref="signUpFullName" type="text" autocomplete="name" id="signUpFullName" min="2" max="50" name="name" placeholder="Full Name" v-model="signUpName" required />
+          <input ref="signUpFullName" type="text" pattern=".{2,}" autocomplete="name" id="signUpFullName" name="name" placeholder="Full Name" v-model="signUpName" required />
           <label for="signUpEmail">Email Address (optional)</label>
-          <input type="text" autocomplete="email" id="signUpEmail" name="email" min="5" placeholder="Email Address" v-model="signUpEmail" />
+          <input type="text" autocomplete="email" id="signUpEmail" name="email" placeholder="Email Address" v-model="signUpEmail" />
           <button type="submit">Sign up</button>
         </form>
       </div>
@@ -38,6 +38,10 @@ export default {
       this.signUpName = this.signUpName.trim();
       this.signUpEmail = this.signUpEmail.trim();
       if(!this.$refs.signUpForm.checkValidity()) {
+        return;
+      }
+
+      if(this.signUpName.trim().length < 2) {
         return;
       }
 
