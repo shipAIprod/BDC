@@ -95,7 +95,6 @@ export default {
       'loadUsers',
       'loadChannels',
       'signUpUser',
-      'verifyAdmin',
     ])
   },
   async mounted() {
@@ -132,7 +131,6 @@ export default {
     }
 
     this.init = true;
-    await this.verifyAdmin();
   }
 }
 </script>

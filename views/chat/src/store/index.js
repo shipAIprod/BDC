@@ -569,6 +569,7 @@ export default new Vuex.Store({
       dispatch('initChatListeners');
       dispatch('initUsers');
       dispatch('initChannels');
+      dispatch('verifyAdmin');
     },
   },
   modules: {
