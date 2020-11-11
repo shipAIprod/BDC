@@ -37,7 +37,7 @@ export const allPollsGamificationResultsCSV = async (req, res, next) => {
       voterResponses.forEach((log) => {
         log.optionText = (polls[log.pollId].options.find(({ id }) =>
           id === log.optionId
-        ) || {}).optionText;
+        ) || {}).text;
         if (!log.optionText) return;
         log.question = polls[log.pollId].question;
         log.userId = voterId;
