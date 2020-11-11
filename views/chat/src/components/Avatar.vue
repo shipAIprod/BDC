@@ -23,7 +23,8 @@ export default {
         .split(' ')
         .slice(0, 2)
         .map((part) => part.substring(0,1))
-        .join('');
+        .join('')
+        .toUpperCase();
     }
   },
   methods: {
