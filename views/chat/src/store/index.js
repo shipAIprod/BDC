@@ -165,10 +165,12 @@ export default new Vuex.Store({
     addChannel(state, channel) {
       state.channels.push(channel);
     },
-    updateChannel(state, { id: channelId, name }) {
+    updateChannel(state, { id: channelId, name, avatar }) {
       const channel = state.channels.find((channel) => channel.id === channelId);
+      console.log(channel, channelId, name);
       if(channel) {
         channel.name = name;
+        channel.avatar = avatar;
       }
     },
     removeChannel(state, channelId) {
