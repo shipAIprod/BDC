@@ -5,7 +5,7 @@
         <form ref="signUpForm" @submit="submit">
           <h4>Enter Chat</h4>
           <label for="signUpFullName">Full Name</label>
-          <input ref="signUpFullName" type="text" pattern="\S(?:\s*\S){2}.*\S" title="Name must be at least 2 characters" autocomplete="name" id="signUpFullName" name="name" placeholder="Full Name" v-model="signUpName" required />
+          <input ref="signUpFullName" type="text" pattern="^[^\s].{2,}[^\s]$" title="Name must be at least 2 characters" autocomplete="name" id="signUpFullName" name="name" placeholder="Full Name" v-model="signUpName" required />
           <label for="signUpEmail">Email Address (optional)</label>
           <input type="text" autocomplete="email" id="signUpEmail" name="email" placeholder="Email Address" v-model="signUpEmail" />
           <button type="submit">Sign up</button>
