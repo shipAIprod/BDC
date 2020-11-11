@@ -499,7 +499,7 @@ const getUserByEmail = function(email) {
 
 const chatEnabled = function(features) {
   const data = features.find(function(feature) {
-    return feature.name === 'chatEnabled'
+    return feature.name === 'chat'
   });
   return data && data.enabled === 'true';
 };

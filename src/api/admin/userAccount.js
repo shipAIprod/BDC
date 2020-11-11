@@ -280,7 +280,7 @@ const setUserProperty = async (req, res, next) => {
   try {
     // for now only chatEnabled is supported
     const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
-      'chatEnabled'
+      'chat'
     ]);
     const {
       userFeatures,

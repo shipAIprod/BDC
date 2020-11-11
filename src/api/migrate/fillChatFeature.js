@@ -41,7 +41,7 @@ export default async (req, res) => {
       res.status(404).end();
     }
     const features = await database.query(`
-      SELECT id, name FROM features WHERE name IN ('chatEnabled')
+      SELECT id, name FROM features WHERE name IN ('chat')
     `, { type: Sequelize.QueryTypes.SELECT });
 
     if (!features) {

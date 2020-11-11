@@ -7,7 +7,7 @@ module.exports = {
       INSERT INTO features
         (name, displayName, extra, description, hidden, ${defaultField}) 
       VALUES 
-        ('chatEnabled', 'Chat', 0, '', 1, 1);
+        ('chat', 'Chat', 0, '', 1, 1);
     `)
   },
   down: (queryInterface, Sequelize) => {}

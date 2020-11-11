@@ -688,7 +688,7 @@ export const setProperty = async (req, res, next) => {
       'feedbackModerationEnabled',
       'profanityFilterEnabled',
       'anonymityEnabled',
-      'chatEnabled'
+      'chat'
     ];
     const {
       body: {

@@ -15,14 +15,14 @@ function processUpdates() {
   while (userUpdates.length && i++ < processLimit[process.env.NODE_ENV]) {
     connection.update(userUpdates.pop(), (err, data) => {
       if (err) {
-        console.error("Unable to add chatEnabled feature", err);
+        console.error("Unable to add chat feature", err);
       }
     });
   }
-  console.log('Adding chatEnabled feature: Remaining', userUpdates.length);
+  console.log('Adding chat feature: Remaining', userUpdates.length);
   if (submittedJobs && !userUpdates.length) {
     clearInterval(processerHandle);
-    console.log('Add all chatEnabled feature for all users');
+    console.log('Add all chat feature for all users');
   }
 }
 
@@ -40,7 +40,7 @@ export default async (req, res) => {
         Key: {
           userId: +user.id
         },
-        UpdateExpression: `SET chatEnabled = :chatEnabled`,
+        UpdateExpression: `SET chat = :chatEnabled`,
         ExpressionAttributeValues: {
           ':chatEnabled': false
         },
@@ -50,7 +50,7 @@ export default async (req, res) => {
     }
     submittedJobs = true;
   } catch (e) {
-    console.log('Add chatEnabled to user-info table', e);
+    console.log('Add chat to user-info table', e);
     next(e);
   }
 };
