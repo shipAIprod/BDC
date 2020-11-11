@@ -34,10 +34,10 @@ export default new Vuex.Store({
       return state.channels
         .filter((channel) => channel.type === 'group')
         .sort((a, b) => {
-          if(a.name.toLowerCase() > b.name.toLowerCase()) {
+          if((a.name || '').toLowerCase() > (b.name || '').toLowerCase()) {
             return 1;
           }
-          if(a.name.toLowerCase() < b.name.toLowerCase()) {
+          if((a.name || '').toLowerCase() < (b.name || '').toLowerCase()) {
             return -1;  
           }
           return 0;
@@ -50,10 +50,10 @@ export default new Vuex.Store({
           return !((channel || {}).messages || []).length;
         })
         .sort((a, b) => {
-          if(a.name.toLowerCase() > b.name.toLowerCase()) {
+          if((a.name || '').toLowerCase() > (b.name || '').toLowerCase()) {
             return 1;
           }
-          if(a.name.toLowerCase() < b.name.toLowerCase()) {
+          if((a.name || '').toLowerCase() < (b.name || '').toLowerCase()) {
             return -1;  
           }
           return 0;
