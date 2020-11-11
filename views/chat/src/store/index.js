@@ -229,25 +229,25 @@ export default new Vuex.Store({
           break;
       }
     },
-    chatChannel(obj, data) {
-      console.log('chat channel ws', data);
-    //   switch(data.action) {
-    //     case 'chatChannel':
-    //       switch(data.payload.action) {
-    //         case 'removed':
-    //           dispatch('removeChannel', data.payload.channelId);
-    //           break;
-    //         case 'added':
-    //           dispatch('addChannel', new Channel({
-    //             id: data.payload.channelId,
-    //             name: data.payload.name,
-    //             avatar: data.payload.avatar,
-    //             description: data.payload.description,
-    //             type: 'group'
-    //           }));
-    //       }
-    //       break;
-    //   }
+    chatChannel({ state, dispatch }, { action, payload }) {
+      console.log('chat channel ws', action, payload);
+      switch(action) {
+        case 'chatChannel':
+          switch(payload.action) {
+            case 'removed':
+              payload.channelGroup === state.channelGroup && dispatch('removeChannel', payload.channelId);
+              break;
+            case 'added':
+              payload.channelGroup === state.channelGroup && dispatch('addChannel', new Channel({
+                id: payload.channelId,
+                name: payload.name,
+                avatar: payload.avatar,
+                description: payload.description,
+                type: 'group'
+              }));
+          }
+          break;
+      }
     },
     chatUserUpdate({ dispatch, commit, getters }, { action, payload }) {
       console.log('chat user ws', action, payload);
@@ -515,27 +515,7 @@ export default new Vuex.Store({
               break;
           }
         },
-        objects: ({ message: { data, event, type } }) => {
-          console.log('objects', data, event, type);
-          switch(type) {
-            case 'channel':
-              switch(event) {
-                case 'delete':
-                  data.custom.channelGroup === state.channelGroup && dispatch('removeChannel', data.id);
-                  break;
-                case 'set':
-                  data.custom.channelGroup === state.channelGroup && dispatch('addChannel', new Channel({
-                    id: data.id,
-                    name: data.name,
-                    avatar: data.custom.avatar,
-                    description: data.description,
-                    type: 'group'
-                  }));
-                  break;
-              }
-              break;
-          }
-        },
+        objects: () => {},
         status: () => {}
       });
     },
