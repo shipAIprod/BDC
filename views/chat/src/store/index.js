@@ -86,7 +86,7 @@ export default new Vuex.Store({
         })
     },
     directChannelId: (state) => (channelId) => {
-      return [state.activeUser.uuid, channelId].sort().join('_');
+      return [state.uuid, channelId].sort().join('_');
     },
     userById: (state) => (userUuid) => {
       return state.users.find(({ uuid }) => uuid === userUuid);
