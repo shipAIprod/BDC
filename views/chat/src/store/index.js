@@ -257,7 +257,7 @@ export default new Vuex.Store({
       console.log('chat user ws', action, payload);
       switch(action) {
         case 'chatUserUpdate':
-          if(payload.accountName === state. channelGroup) {
+          if(payload.accountName === state.channelGroup) {
             if(getters.userById(payload.uuid)) {
               commit('updateUser', {
                 uuid: payload.uuid,
@@ -439,7 +439,6 @@ export default new Vuex.Store({
       }
     },
     initActiveUser({ getters, state, commit }) {
-
       commit('setActiveUser', getters.userById(state.uuid));
     },
     initUserChannel({ commit, getters, dispatch }, user) {
