@@ -34,10 +34,10 @@ export default new Vuex.Store({
       return state.channels
         .filter((channel) => channel.type === 'group')
         .sort((a, b) => {
-          if(a.name > b.name) {
+          if(a.name.toLowerCase() > b.name.toLowerCase()) {
             return 1;
           }
-          if(a.name < b.name) {
+          if(a.name.toLowerCase() < b.name.toLowerCase()) {
             return -1;  
           }
           return 0;
@@ -50,10 +50,10 @@ export default new Vuex.Store({
           return !((channel || {}).messages || []).length;
         })
         .sort((a, b) => {
-          if(a.name > b.name) {
+          if(a.name.toLowerCase() > b.name.toLowerCase()) {
             return 1;
           }
-          if(a.name < b.name) {
+          if(a.name.toLowerCase() < b.name.toLowerCase()) {
             return -1;  
           }
           return 0;
@@ -253,7 +253,7 @@ export default new Vuex.Store({
       console.log('chat user ws', action, payload);
       switch(action) {
         case 'chatUserUpdate':
-          if(payload.accountName === state.channelGroup) {
+          if(payload.accountName === state. channelGroup) {
             if(getters.userById(payload.uuid)) {
               commit('updateUser', {
                 uuid: payload.uuid,
