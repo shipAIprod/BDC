@@ -35,13 +35,8 @@ export default {
       'signUpUser'
     ]),
     async submit(e) {
-      this.signUpName = this.signUpName.trim();
-      this.signUpEmail = this.signUpEmail.trim();
+      e.preventDefault();
       if(!this.$refs.signUpForm.checkValidity()) {
-        return;
-      }
-
-      if(this.signUpName.trim().length < 2) {
         return;
       }
 
@@ -49,9 +44,7 @@ export default {
       await this.signUpUser({ 
         name: this.signUpName,
         email: this.signUpEmail.length ? this.signUpEmail : undefined
-      });
-
-      e.preventDefault();
+      });      
     }
   },
   mounted() {
