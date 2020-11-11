@@ -165,6 +165,12 @@ export default new Vuex.Store({
     addChannel(state, channel) {
       state.channels.push(channel);
     },
+    updateChannel(state, { id: channelId, name }) {
+      const channel = state.channels.find((channel) => channel.id === channelId);
+      if(channel) {
+        channel.name = name;
+      }
+    },
     removeChannel(state, channelId) {
       const index = state.channels.findIndex(({ id }) => id === channelId);
       index !== -1 && state.channels.splice(index, 1);
@@ -265,8 +271,11 @@ export default new Vuex.Store({
                 email: payload.email,
                 avatar: payload.avatar
               });
+              commit('updateChannel', {
+                uuid: getters.directChannelId(payload.uuid),
+                name: payload.name,
+              });
             } else {
-              console.log('added');
               commit('addUser', new User({
                 uuid: payload.uuid,
                 name: payload.name,
