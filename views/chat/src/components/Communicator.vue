@@ -37,6 +37,7 @@
         >
           <picker
             set="emojione"
+            :data="emojiData"
             :show-preview="false"
             :show-search="false"
             :show-categories="false"
@@ -51,7 +52,8 @@
 </template>
 
 <script>
-import { Picker } from 'emoji-mart-vue';
+import data from 'emoji-mart-vue-fast/data/facebook.json';
+import { Picker, EmojiIndex } from 'emoji-mart-vue-fast';
 import EmojiNameMap from 'emoji-name-map';
 import { mapActions, mapState } from 'vuex';
 
@@ -64,7 +66,8 @@ export default {
   },
   data() {
     return {
-      message: ''
+      message: '',
+      emojiData: new EmojiIndex(data, { exclude: ['flags'] })
     }
   },
   computed: {
@@ -152,10 +155,6 @@ section {
   }
 }
 
-form {
-  position: relative;
-}
-
 input {
   display: block;
   background: #fff;
@@ -206,15 +205,13 @@ input {
 .bar {
   position: absolute;
   top: 0;
-  right: 0;
-  height: 0;
-  width: 100%;
+  right: 5px;
+  height: 40px;
 
   .picker {
-    max-width: 100%;
     position: absolute;
-    bottom: 6px;
-    right: 0;
+    bottom: 46px;
+    right: -5px;
     border-radius: 5px;
     background: #fff;
     box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
@@ -230,7 +227,6 @@ input {
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
         color: rgb(47, 49, 56);
-        max-width: 100%;
       }
 
       .emoji-mart-scroll {
@@ -258,8 +254,6 @@ input {
   .v-align {
     display: table;
     height: 100%;
-    float: right;
-    margin: 0 5px 0 0;
 
     .item {
       display: table-cell;
