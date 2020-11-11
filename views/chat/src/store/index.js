@@ -421,17 +421,21 @@ export default new Vuex.Store({
       if (!token) {
         commit('setAdmin', false);
       }
-      const {
-        data: {
-          accountName
+      try {
+        const {
+          data: {
+            accountName
+          }
+        } = await axios.get(`${process.env.VUE_APP_API_ROOT}api/v1/user/me`, {
+          headers: {
+            Authorization: 'Bearer ' + token
+          }
+        });
+        if (state.channelGroup === accountName) {
+          commit('setAdmin', true);
         }
-      } = await axios.get(`${process.env.VUE_APP_API_ROOT}api/v1/user/me`, {
-        headers: {
-          Authorization: 'Bearer ' + token
-        }
-      });
-      if (state.channelGroup === accountName) {
-        commit('setAdmin', true);
+      } catch(e) {
+        console.log('not an admin');
       }
     },
     initActiveUser({ getters, state, commit }) {
