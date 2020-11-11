@@ -35,6 +35,8 @@ export default {
       'signUpUser'
     ]),
     async submit(e) {
+      this.signUpName = this.signUpName.trim();
+      this.signUpEmail = this.signUpEmail.trim();
       if(!this.$refs.signUpForm.checkValidity()) {
         return;
       }
