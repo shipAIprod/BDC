@@ -274,7 +274,7 @@ export default new Vuex.Store({
                 avatar: payload.avatar
               });
               commit('updateChannel', {
-                uuid: getters.directChannelId(payload.uuid),
+                id: getters.directChannelId(payload.uuid),
                 name: payload.name,
               });
             } else {
