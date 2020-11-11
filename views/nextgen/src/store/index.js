@@ -332,10 +332,6 @@ export default new Vuex.Store({
         commit('setPollId', pollId);
         commit('setActive', isActive);
         commit('setQuestion', question);
-        options.forEach((option) => {
-          const original = getters.getOptionById(option.id) || {};
-          option.percentage = option.percentage || original.percent || 0;
-        });
         commit('setOptions', {
           options,
           WEBCorrectOptionId: settings.WEBCorrectOptionId,
@@ -480,9 +476,12 @@ export default new Vuex.Store({
           }
         } = data;
 
-        delta ?
-          commit('setWebVotingEnabled', set) :
+        if (delta) {
+          commit('setWebVotingEnabled', set);
+        } else {
           dispatch('savePollSettings', set);
+          dispatch('loadPollResults');
+        }
       } catch (e) {
         // @todo: Sentry
         console.log('updatePollSettings err', e);
