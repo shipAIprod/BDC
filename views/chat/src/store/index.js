@@ -229,8 +229,8 @@ export default new Vuex.Store({
           break;
       }
     },
-    // chatChannel({ dispatch }, data) {
-    //   console.log('chat channel ws', data);
+    chatChannel(obj, data) {
+      console.log('chat channel ws', data);
     //   switch(data.action) {
     //     case 'chatChannel':
     //       switch(data.payload.action) {
@@ -248,7 +248,7 @@ export default new Vuex.Store({
     //       }
     //       break;
     //   }
-    // },
+    },
     chatUserUpdate({ dispatch, commit, getters }, { action, payload }) {
       console.log('chat user ws', action, payload);
       switch(action) {
@@ -516,6 +516,7 @@ export default new Vuex.Store({
           }
         },
         objects: ({ message: { data, event, type } }) => {
+          console.log('objects', data, event, type);
           switch(type) {
             case 'channel':
               switch(event) {
