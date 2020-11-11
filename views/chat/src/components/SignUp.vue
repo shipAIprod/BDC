@@ -23,7 +23,6 @@ export default {
   },
   data() {
     return {
-      avatar: '',
       name: '',
       email: ''
     }
@@ -44,18 +43,11 @@ export default {
       this.showSignUp(false);
       await this.signUpUser({ 
         name: this.name,
-        email: this.email.length ? this.email : undefined,
-        avatar: this.avatar
+        email: this.email.length ? this.email : undefined
       });      
     }
   },
   mounted() {
-    const urlParams = new URLSearchParams(window.location.search);
-    this.name = urlParams.get('name');
-    this.avatar = urlParams.get('avatar');
-    this.email = urlParams.get('email');
-
-    this.$refs.signUpFullName.focus();
   }
 }
 </script>
