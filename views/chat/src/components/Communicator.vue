@@ -152,6 +152,10 @@ section {
   }
 }
 
+form {
+  position: relative;
+}
+
 input {
   display: block;
   background: #fff;
