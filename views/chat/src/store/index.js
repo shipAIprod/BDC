@@ -264,9 +264,9 @@ export default new Vuex.Store({
                 name: payload.name,  
                 email: payload.email,
                 avatar: payload.avatar
-              })
+              });
             } else {
-              console.log('added')
+              console.log('added');
               commit('addUser', new User({
                 uuid: payload.uuid,
                 name: payload.name,
@@ -405,7 +405,7 @@ export default new Vuex.Store({
         dispatch('initChat');
       }
     },
-    async signUpUser({ state, commit, dispatch }, { name, email, avatar }) {
+    async signUpUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
       const { data } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest`, {
         name,
         email,
@@ -415,6 +415,7 @@ export default new Vuex.Store({
       commit('addUser', new User({
         uuid: data.uuid,
       }));
+      dispatch('initUser', getters.userById(data.uuid));
       await dispatch('loginUser', {});
     },
     async verifyAdmin({ state, commit }) {
