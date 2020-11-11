@@ -94,7 +94,8 @@ export default {
       'setChannelGroup',
       'loadUsers',
       'loadChannels',
-      'signUpUser'
+      'signUpUser',
+      'verifyAdmin',
     ])
   },
   async mounted() {
@@ -104,7 +105,7 @@ export default {
     this.avatar = urlParams.get('avatar');
     this.email = urlParams.get('email');
 
-    if(this.group) {
+    if (this.group) {
       this.setChannelGroup(this.group);
       await Promise.all([
         this.loadUsers(),
@@ -112,7 +113,7 @@ export default {
       ])
     }
 
-    if(localStorage.uuid) {
+    if (localStorage.uuid) {
       await this.loginUser({ 
         name: this.name,
         avatar: this.avatar,
@@ -131,6 +132,7 @@ export default {
     }
 
     this.init = true;
+    await this.verifyAdmin();
   }
 }
 </script>
