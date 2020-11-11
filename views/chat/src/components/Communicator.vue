@@ -36,9 +36,8 @@
           tabindex="0"
         >
           <picker
-            set="emojione"
+            set="google"
             :data="emojiData"
-            :exclude="['flags']"
             :show-preview="false"
             :show-search="false"
             :show-categories="false"
@@ -69,7 +68,9 @@ export default {
   data() {
     return {
       message: '',
-      emojiData: new EmojiIndex(emojiData)
+      emojiData: new EmojiIndex(emojiData, {
+        exclude: ['flags']
+      })
     }
   },
   computed: {
