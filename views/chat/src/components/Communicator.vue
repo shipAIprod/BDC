@@ -62,7 +62,8 @@ const COLONS_REGEX = /:[^:\s]*(?:::[^:\s]*)*:/g;
 const CUSTOM_EMOJIS = {
   ':)': ':smile:',
   ':D': ':laughing:',
-  ':(': ':disappointed:'
+  ':(': ':disappointed:',
+  ';)': ':wink:'
 }
 
 export default {
