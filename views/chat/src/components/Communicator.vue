@@ -36,7 +36,7 @@
           tabindex="0"
         >
           <picker
-            set="google"
+            set="apple"
             :data="emojiData"
             :show-preview="false"
             :show-search="false"
@@ -52,13 +52,13 @@
 </template>
 
 <script>
-import emojiData from 'emoji-mart-vue-fast/data/facebook.json'
+import emojiData from 'emoji-mart-vue-fast/data/facebook.json';
 import { Picker, EmojiIndex } from 'emoji-mart-vue-fast';
 import EmojiNameMap from 'emoji-name-map';
 import { mapActions, mapState } from 'vuex';
 import 'emoji-mart-vue-fast/css/emoji-mart.css';
 
-const COLONS_REGEX = new RegExp('([^:]+)?(:[a-zA-Z0-9-_+]+:(:skin-tone-[2-6]:)?)', 'g');
+const COLONS_REGEX = /:[^:\s]*(?:::[^:\s]*)*:/g;
 
 export default {
   name: 'Communicator',
@@ -116,7 +116,6 @@ export default {
     },
     addEmoji(emoji) {
       this.message += emoji.native;
-      // this.$refs.input.focus();
     },
     keyUp() {
       if(this.message.length === 0) {
