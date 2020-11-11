@@ -152,6 +152,10 @@ section {
   }
 }
 
+form {
+  position: relative;
+}
+
 input {
   display: block;
   background: #fff;
@@ -202,13 +206,15 @@ input {
 .bar {
   position: absolute;
   top: 0;
-  right: 5px;
-  height: 40px;
+  right: 0;
+  height: 0;
+  width: 100%;
 
   .picker {
+    max-width: 100%;
     position: absolute;
-    bottom: 46px;
-    right: -5px;
+    bottom: 6px;
+    right: 0;
     border-radius: 5px;
     background: #fff;
     box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
@@ -224,6 +230,7 @@ input {
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
         color: rgb(47, 49, 56);
+        max-width: 100%;
       }
 
       .emoji-mart-scroll {
@@ -251,6 +258,8 @@ input {
   .v-align {
     display: table;
     height: 100%;
+    float: right;
+    margin: 0 5px 0 0;
 
     .item {
       display: table-cell;

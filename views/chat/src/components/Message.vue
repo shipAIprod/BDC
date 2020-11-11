@@ -76,5 +76,9 @@ export default {
 p {
   margin: 8px 0 0 0;
   font-size: 16px;
+
+  ::v-deep a {
+    word-break: break-all;
+  }
 }
 </style>

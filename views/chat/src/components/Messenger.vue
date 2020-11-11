@@ -70,6 +70,10 @@ section {
     scrollbar-color: rgba(0,0,0,0) rgba(0,0,0,0);
     position: relative;
     overflow-y: scroll;
+
+    @media only screen and (max-width: 768px) {
+      display: none;
+    }
   }
 }
 </style>
