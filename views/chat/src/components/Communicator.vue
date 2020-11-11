@@ -59,6 +59,11 @@ import { mapActions, mapState } from 'vuex';
 import 'emoji-mart-vue-fast/css/emoji-mart.css';
 
 const COLONS_REGEX = /:[^:\s]*(?:::[^:\s]*)*:/g;
+const CUSTOM_EMOJIS = {
+  ':)': ':smile:',
+  ':D': ':laughing:',
+  ':(': ':disappointed:'
+}
 
 export default {
   name: 'Communicator',
@@ -126,10 +131,14 @@ export default {
       this.startTyping();
     },
     processEmojis(text) {
-      return text.replace(COLONS_REGEX, (match) => {
-        const conversion = EmojiNameMap.get(match);
-        return (conversion) ? conversion : match;
-      });
+      for(let key in CUSTOM_EMOJIS) {
+        text = text.replace(key, CUSTOM_EMOJIS[key]);
+      }
+      return text
+        .replace(COLONS_REGEX, (match) => {
+          const conversion = EmojiNameMap.get(match);
+          return (conversion) ? conversion : match;
+        });
     },
     submit(e) {
       e.stopPropagation();
