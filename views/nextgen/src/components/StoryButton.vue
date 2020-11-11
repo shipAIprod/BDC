@@ -47,6 +47,8 @@ section {
   flex: 0 0 auto;
   width: 100%;
   margin: 0 !important;
+  position: relative;
+  z-index: 1;
 }
 
 button {
