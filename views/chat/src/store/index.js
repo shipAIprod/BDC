@@ -255,7 +255,7 @@ export default new Vuex.Store({
         case 'chatUserUpdate':
           switch(payload.action) {
             case 'added':
-              payload.channelGroup === state.channelGroup && commit('addUser', new User({
+              payload.accountName === state.channelGroup && commit('addUser', new User({
                 uuid: payload.uuid,
                 name: payload.name,
                 email: payload.email,
@@ -264,7 +264,7 @@ export default new Vuex.Store({
               dispatch('initUser', getters.userById(payload.uuid));
               break;
             case 'updated':
-              payload.channelGroup === state.channelGroup && commit('updateUser', {
+              payload.accountName === state.channelGroup && commit('updateUser', {
                 uuid: payload.uuid,
                 name: payload.name,  
                 email: payload.email
