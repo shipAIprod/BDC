@@ -37,6 +37,7 @@
         >
           <picker
             set="emojione"
+            :data="data"
             :exclude="['flags']"
             :show-preview="false"
             :show-search="false"
@@ -52,6 +53,7 @@
 </template>
 
 <script>
+import data from 'emoji-mart-vue-fast/data/facebook.json'
 import { Picker } from 'emoji-mart-vue-fast';
 import EmojiNameMap from 'emoji-name-map';
 import { mapActions, mapState } from 'vuex';
@@ -65,7 +67,8 @@ export default {
   },
   data() {
     return {
-      message: ''
+      message: '',
+      data: data
     }
   },
   computed: {
