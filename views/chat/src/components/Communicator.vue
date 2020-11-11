@@ -116,7 +116,7 @@ export default {
     },
     addEmoji(emoji) {
       this.message += emoji.native;
-      this.$refs.input.focus();
+      // this.$refs.input.focus();
     },
     keyUp() {
       if(this.message.length === 0) {
