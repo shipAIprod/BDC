@@ -11,6 +11,7 @@ Vue.use(Vuex);
 
 export default new Vuex.Store({
   state: {
+    isAdmin: false,
     adminTools: false,
     showingSignUp: false,
     sidebarOpen: false,
@@ -211,6 +212,9 @@ export default new Vuex.Store({
     },
     showSignUp(state, isShowing) {
       state.showingSignUp = isShowing;
+    },
+    setAdmin(state, value) {
+      state.isAdmin = value;
     }
   },
   actions: {
@@ -411,6 +415,24 @@ export default new Vuex.Store({
         uuid: data.uuid,
       }));
       await dispatch('loginUser', {});
+    },
+    async verifyAdmin({ state, commit }) {
+      const token = (localStorage || {}).token || (sessionStorage || {}).token;
+      if (!token) {
+        commit('setAdmin', false);
+      }
+      const {
+        data: {
+          accountName
+        }
+      } = await axios.get(`${process.env.VUE_APP_API_ROOT}api/v1/user/me`, {
+        headers: {
+          Authorization: 'Bearer ' + token
+        }
+      });
+      if (state.channelGroup === accountName) {
+        commit('setAdmin', true);
+      }
     },
     initActiveUser({ getters, state, commit }) {
 
