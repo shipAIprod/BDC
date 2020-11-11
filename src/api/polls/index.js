@@ -43,7 +43,7 @@ export const allPollsGamificationResultsCSV = async (req, res, next) => {
         log.userId = voterId;
         log.email = voterInfo[voterId].email;
       });
-      csvRows.push(voterResponses);
+      csvRows.push(...voterResponses);
     }
     const csv = await parseAsync(csvRows, {
       fields: headers
