@@ -30,16 +30,16 @@ export const allPollsGamificationResultsCSV = async (req, res, next) => {
     }
     const csvRows = [];
     for (const voterId in voterInfo) {
-      if(!voterInfo[voterId]) continue;
+      if (!voterInfo[voterId]) continue;
       const voterResponses = logs.filter((log) =>
         log.voterId === voterId
       );
       voterResponses.forEach((log) => {
-        log.optionText = (pollData[log.pollId].options.find(({ id }) =>
+        log.optionText = (polls[log.pollId].options.find(({ id }) =>
           id === log.optionId
         ) || {}).optionText;
-        if(!log.optionText) return;
-        log.question = pollData[log.pollId].question;
+        if (!log.optionText) return;
+        log.question = polls[log.pollId].question;
         log.userId = voterId;
         log.email = voterInfo[voterId].email;
       });
