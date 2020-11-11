@@ -13,6 +13,7 @@ module.exports = {
     },
     env: {
       NODE_ENV: 'local',
+      SLS_ENV: 'local',
       PORT: 9000,
       FRONTEND_PORT: 8080,
       CDN_ORIGIN: '',
@@ -65,6 +66,7 @@ module.exports = {
     },
     env_staging: {
       NODE_ENV: 'staging',
+      SLS_ENV: 'staging',
       CDN_ORIGIN: 'https://pq.excitem.com',
       SERVER_ORIGIN: 'https://pollqa.excitem.com',
       CACHE_URL: 'ballot-staging.vfn5vb.0001.use2.cache.amazonaws.com',
@@ -92,6 +94,7 @@ module.exports = {
     },
     env_preprod: {
       NODE_ENV: 'preprod',
+      SLS_ENV: 'preprod',
       CDN_ORIGIN: 'https://pp.excitem.com',
       SERVER_ORIGIN: 'https://pollpre.excitem.com',
       CACHE_URL: 'ballot-preproduction.sryihh.0001.usw2.cache.amazonaws.com',
@@ -119,6 +122,7 @@ module.exports = {
     },
     env_prod: {
       NODE_ENV: 'prod',
+      SLS_ENV: 'dev',
       CDN_ORIGIN: 'https://p.excitem.com',
       SERVER_ORIGIN: 'https://poll.excitem.com',
       CACHE_URL: 'ballot-prod.argbxu.0001.use1.cache.amazonaws.com',
