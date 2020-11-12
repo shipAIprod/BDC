@@ -14,7 +14,7 @@
           />
         </div>
         <div class="button">
-          <button type="button" @click="openEmojiPicker">
+          <button type="button" @keyup="openEmojiPicker">
             <fa-icon 
               :icon="['fas', 'smile']" 
               size="lg"
@@ -127,10 +127,8 @@ export default {
       }
     },
     onPickerBlur() {
-      this.$nextTick(() => {
-        console.log('close');
-        this.isPickerOpen = false;
-      });
+      console.log('close');
+      this.isPickerOpen = false;
     },
     addEmoji(emoji) {
       this.message += emoji.native;
