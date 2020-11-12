@@ -254,11 +254,14 @@ form {
 
     button {
       position: absolute;
-      top: -5px;
-      right: -5px;
-      width: 11px;
-      height: 11px;
+      top: -7px;
+      right: -7px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
+      border: 0;
+      padding: 2px;
+      box-sizing: border-box;
     }
   }
 }
