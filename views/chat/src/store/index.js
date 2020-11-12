@@ -318,6 +318,7 @@ export default new Vuex.Store({
       if(attachment) {
         state.chatApi.sendFile({
           channel: state.activeChannel.id,
+          file: attachment,
           message: {
             text: message 
           },
