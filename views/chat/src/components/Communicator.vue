@@ -14,7 +14,7 @@
           />
         </div>
         <div class="button">
-          <button type="button" @keyup="openEmojiPicker">
+          <button type="button" @click="openEmojiPicker">
             <fa-icon 
               :icon="['fas', 'smile']" 
               size="lg"
