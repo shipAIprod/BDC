@@ -7,7 +7,7 @@
       <div class="v-align">
         <div v-if="attachmentThumb" class="attachment">
           <div class="img" :style="{ backgroundImage }">
-            <button type="button" @click="openEmojiPicker">
+            <button type="button" @click="removeAttachment">
               <fa-icon 
                 :icon="['fas', 'times-circle']" 
                 size="md" 
@@ -150,6 +150,10 @@ export default {
     attachFile() {
       this.$refs.communicatorFileUpload.click();
     },
+    removeAttachment() {
+      this.attachment = undefined;
+      this.attachmentThumb = undefined;
+    },
     fileSelected() {
       this.attachment = this.$refs.communicatorFileUpload.files[0];
       const reader = new FileReader();
@@ -263,6 +267,7 @@ form {
       padding: 2px;
       box-sizing: border-box;
       line-height: 1;
+      cursor: pointer;
     }
   }
 }
