@@ -368,7 +368,7 @@ export default new Vuex.Store({
           return {
             id: timetoken,
             text: entry.text,
-            attachment: state.chatApi.getFileUrl({ 
+            attachment: entry.file && state.chatApi.getFileUrl({ 
               channel: channelId,
               id: entry.file.id,
               name: entry.file.name
