@@ -219,7 +219,7 @@ form {
 
   .v-align {
     display: table;
-    padding: 0 5px 0 15px;
+    padding: 0 5px 0 12px;
     width: 100%;
     height: 38px;
     box-sizing: border-box;
