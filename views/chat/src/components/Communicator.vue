@@ -35,7 +35,6 @@
           </div>
         </div>
         <div class="button">
-          <input ref="communicatorFileUpload" type="file" @change="fileSelected" hidden>
           <button @click="attachFile">
             <fa-icon 
               :icon="['fas', 'paperclip']" 
@@ -72,6 +71,7 @@
       </div>
     </form>
     <div class="typing">{{whoIsTyping}}</div>
+    <input ref="communicatorFileUpload" type="file" @change="fileSelected" hidden>
   </section>
 </template>
 
