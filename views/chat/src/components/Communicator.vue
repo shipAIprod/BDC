@@ -243,6 +243,7 @@ form {
   width: 1px;
 
   .img {
+    position: relative;
     width: 33px;
     height: 28px;
     border-radius: 4px;
@@ -250,6 +251,15 @@ form {
     border: 1px solid rgba(0,0,0,0.5);
     background-size: auto 100%;
     background-position: center;
+
+    button {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
   }
 }
 
