@@ -140,14 +140,14 @@ export default {
     attachFile() {
       this.$refs.communicatorFileUpload.click();
     },
-    fileSelected(e) {
-      console.log(e);
+    fileSelected() {
       this.attachment = this.$refs.communicatorFileUpload.files[0];
 
       (function readURL(attachment) {
         var reader = new FileReader();
           
         reader.onload = function(e) {
+          console.log(e.target.result);
           this.attachmentThumb = e.target.result;
         };
           
