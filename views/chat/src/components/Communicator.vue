@@ -123,14 +123,12 @@ export default {
       'startTyping'
     ]),
     openEmojiPicker() {
-      console.log('open', this.isPickerOpen);
       if(!this.isPickerOpen) {
         this.$refs.picker.focus();
         this.isPickerOpen = true;
       }
     },
     onPickerBlur() {
-      console.log('close');
       this.isPickerOpen = false;
     },
     addEmoji(emoji) {
