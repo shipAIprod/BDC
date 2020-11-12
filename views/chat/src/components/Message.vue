@@ -7,7 +7,7 @@
       <div class="name">
         {{sender.name}}<span class="time">{{time/10000 | moment('h:mm A')}}</span>
       </div>
-      <p v-html="text" v-linkified></p>
+      <p v-if="text" v-html="text" v-linkified></p>
       <img v-if="attachment" :src="attachment" />
     </div>
   </div>
@@ -59,6 +59,7 @@ export default {
   padding: 10px 0 0 12px;
   display: table-cell;
   vertical-align: top;
+  font-size: 0;
 }
 
 .name {
