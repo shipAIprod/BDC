@@ -262,6 +262,7 @@ form {
       border: 0;
       padding: 2px;
       box-sizing: border-box;
+      line-height: 1;
     }
   }
 }
