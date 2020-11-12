@@ -21,7 +21,7 @@
             />
           </button>
         </div>
-        <div class="item">
+        <div class="button">
           <button type="submit">
             <fa-icon 
               :icon="['fas', 'paper-plane']" 
@@ -227,6 +227,7 @@ form {
   display: table-cell;
   vertical-align: middle;
   padding: 5px 0;
+  width: 1px;
 
   button {
     width: 30px;
