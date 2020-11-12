@@ -252,14 +252,13 @@ form {
     height: 28px;
     border-radius: 4px;
     box-sizing: border-box;
-    border: 1px solid rgba(0,0,0,0.5);
     background-size: auto 100%;
     background-position: center;
 
     button {
       position: absolute;
-      top: -3px;
-      right: -3px;
+      top: -6px;
+      right: -6px;
       width: 15px;
       height: 15px;
       border-radius: 50%;
