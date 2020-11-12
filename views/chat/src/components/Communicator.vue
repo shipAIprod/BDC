@@ -32,6 +32,15 @@
             />
           </button>
         </div>
+        <div class="button">
+          <input rel="communicatorFileUpload" id="fileUpload" type="file" hidden>
+          <button @click="attachFile">
+            <fa-icon 
+              :icon="['fas', 'paperclip']" 
+              size="lg"
+            />
+          </button>
+        </div>
       </div>
 
       <div
@@ -123,6 +132,9 @@ export default {
       'stopTyping',
       'startTyping'
     ]),
+    attachFile() {
+      this.$refs.communicatorFileUpload.click();
+    },
     openEmojiPicker() {
       if(!this.isPickerOpen) {
         this.$refs.picker.focus();

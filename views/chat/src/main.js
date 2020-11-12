@@ -5,7 +5,7 @@ import Vue from 'vue';
 import VueChatScroll from 'vue-chat-scroll';
 import VueNativeSock from 'vue-native-websocket';
 import { library } from '@fortawesome/fontawesome-svg-core';
-import { faAngleLeft, faPaperPlane, faSmile, faSpinner } from '@fortawesome/free-solid-svg-icons';
+import { faAngleLeft, faPaperPlane, faSmile, faSpinner, faPaperclip } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import linkify from 'vue-linkify';
 
@@ -19,6 +19,7 @@ library.add(faAngleLeft);
 library.add(faSpinner);
 library.add(faPaperPlane);
 library.add(faSmile);
+library.add(faPaperclip);
 Vue.component('fa-icon', FontAwesomeIcon);
 
 Vue.directive('linkified', linkify);
