@@ -89,5 +89,6 @@ img {
   margin: 8px 0 0 0;
   max-width: 300px;
   max-height: 300px;
+  border-radius: 4px;
 }
 </style>
