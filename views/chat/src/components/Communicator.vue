@@ -147,7 +147,8 @@ export default {
       'stopTyping',
       'startTyping'
     ]),
-    attachFile() {
+    attachFile(e) {
+      e.preventDefault();
       this.$refs.communicatorFileUpload.click();
     },
     removeAttachment() {
