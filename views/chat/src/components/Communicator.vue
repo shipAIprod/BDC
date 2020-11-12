@@ -10,7 +10,7 @@
             <button type="button" @click="removeAttachment">
               <fa-icon 
                 :icon="['fas', 'times-circle']" 
-                size="md" 
+                size="m" 
               />
             </button>
           </div>
