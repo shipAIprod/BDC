@@ -75,7 +75,7 @@ export default {
     return {
       message: '',
       emojiData: new EmojiIndex(emojiData, {
-        include: ['people', 'nature']
+        exclude: ['flags', 'nature']
       })
     }
   },
