@@ -237,7 +237,7 @@ form {
 
   .img {
     width: 28px;
-    height: 28px;
+    height: 33px;
     border-radius: 4px;
     box-sizing: border-box;
     border: 1px solid rgba(0,0,0,0.5);
