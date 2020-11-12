@@ -5,6 +5,9 @@
       @submit="submit"
     >
       <div class="v-align">
+        <div v-if="attachmentThumb" class="attachment">
+          <div class="img" :style="{ backgroundImage: `url('${attachmentThumb}')` }" />
+        </div>
         <div class="input">
           <input
             ref="input"
@@ -88,6 +91,8 @@ export default {
   data() {
     return {
       message: '',
+      attachment: '',
+      attachmentThumb: '',
       isPickerOpen: false,
       emojiData: new EmojiIndex(emojiData, {
         exclude: ['flags', 'nature', 'foods', 'activity', 'places', 'objects', 'symbols']
@@ -137,11 +142,17 @@ export default {
     },
     fileSelected(e) {
       console.log(e);
-      // const file = this.$refs.communicatorFileUpload.files[0];
-      // const result = await pubnub.sendFile({
-      //   channel: this.activeChannel.id,
-      //   file: file,
-      // });
+      this.attachment = this.$refs.communicatorFileUpload.files[0];
+
+      (function readURL(attachment) {
+        var reader = new FileReader();
+          
+        reader.onload = function(e) {
+          this.attachmentThumb = e.target.result;
+        };
+          
+        reader.readAsDataURL(attachment);
+      })(this.attachment);
     },
     openEmojiPicker() {
       if(!this.isPickerOpen) {
@@ -180,7 +191,9 @@ export default {
         return;
       }
 
-      this.sendMessage(this.message);
+      this.sendMessage({ 
+        message: this.message
+      });
       this.message = '';
     }
   }
@@ -213,6 +226,22 @@ form {
     width: 100%;
     height: 38px;
     box-sizing: border-box;
+  }
+}
+
+.attachment {
+  display: table-cell;
+  vertical-align: top;
+  padding: 0 5px 0 0;
+
+  .img {
+    width: 38px;
+    height: 38px;
+    border-radius: 4px;
+    box-sizing: border-box;
+    border: 1px solid rgba(0,0,0,0.5);
+    background-size: auto 100%;
+    background-position: center;
   }
 }
 

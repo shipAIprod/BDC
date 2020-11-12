@@ -314,7 +314,7 @@ export default new Vuex.Store({
     setChannelGroup({ commit }, channelGroup) {
       commit('setChannelGroup', channelGroup);
     },
-    sendMessage({ state, dispatch }, message) {
+    sendMessage({ state, dispatch }, { message }) {
       state.chatApi.publish(
         {
           channel: state.activeChannel.id,
