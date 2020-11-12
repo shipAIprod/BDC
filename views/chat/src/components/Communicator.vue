@@ -35,6 +35,7 @@
         ref="picker"
         class="picker"
         tabindex="0"
+        @blur="onPickerBlur"
       >
         <picker
           set="apple"
@@ -74,6 +75,7 @@ export default {
   data() {
     return {
       message: '',
+      isPickerOpen: false,
       emojiData: new EmojiIndex(emojiData, {
         exclude: ['flags']
       })
@@ -118,7 +120,14 @@ export default {
       'startTyping'
     ]),
     openEmojiPicker() {
-      this.$refs.picker.focus();
+      if(!this.isPickerOpen) {
+        this.$refs.picker.focus();
+        this.isPickerOpen = true;
+      }
+    },
+    onPickerBlur() {
+      console.log('x');
+      this.isPickerOpen = false;
     },
     addEmoji(emoji) {
       this.message += emoji.native;
