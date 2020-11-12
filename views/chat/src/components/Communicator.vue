@@ -6,7 +6,7 @@
     >
       <div class="v-align">
         <div v-if="attachmentThumb" class="attachment">
-          <div class="img" :style="{ backgroundImage: `url('${attachmentThumb}')` }" />
+          <div class="img" :style="{ backgroundImage }" />
         </div>
         <div class="input">
           <input
@@ -100,6 +100,10 @@ export default {
     }
   },
   computed: {
+    backgroundImage()  {
+      console.log(this.attachmentThumb);
+      return this.attachmentThumb && `url('${this.attachmentThumb}')`;
+    },
     placeholder() {
       if(this.activeUser.channelId === this.activeChannel.id) {
         return 'Take a note...';
