@@ -6,7 +6,14 @@
     >
       <div class="v-align">
         <div v-if="attachmentThumb" class="attachment">
-          <div class="img" :style="{ backgroundImage }" />
+          <div class="img" :style="{ backgroundImage }">
+            <button type="button" @click="openEmojiPicker">
+              <fa-icon 
+                :icon="['fas', 'times-circle']" 
+                size="md" 
+              />
+            </button>
+          </div>
         </div>
         <div class="input">
           <input
