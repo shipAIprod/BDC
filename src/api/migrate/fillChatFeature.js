@@ -38,14 +38,14 @@ export default async (req, res) => {
   try {
     const users = await User.findAll();
     if (!users) {
-      res.status(404).end();
+      res.sendStatus(404);
     }
     const features = await database.query(`
       SELECT id, name FROM features WHERE name IN ('chat')
     `, { type: Sequelize.QueryTypes.SELECT });
 
     if (!features) {
-      res.status(404).end();
+      res.sendStatus(404);
     }
     processerHandle = setInterval(processUpdates, 1000);
     users.forEach((user) => {
@@ -56,10 +56,10 @@ export default async (req, res) => {
       });
     });
     submittedJobs = true;
-    res.status(200).end();
+    res.sendStatus(200);
 
   } catch (error) {
     console.log('FillChatFeature Failed', error);
-    res.status(400).end();
+    res.sendStatus(400);
   }
 };

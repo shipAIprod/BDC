@@ -30,7 +30,7 @@ export default async (req, res) => {
   try {
     const users = await User.findAll();
     if (!users) {
-      res.status(404).end();
+      res.sendStatus(404);
     }
     processerHandle = setInterval(processUpdates, 200);
     res.status(200).end();
