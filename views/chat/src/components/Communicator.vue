@@ -24,7 +24,7 @@
           />
         </div>
         <div class="button">
-          <div class="wrap">
+          <div class="wrap">  
             <button type="button" @click="openEmojiPicker">
               <fa-icon 
                 :icon="['fas', 'smile']" 
@@ -261,8 +261,6 @@ form {
       position: absolute;
       top: -5px;
       right: -5px;
-      width: 15px;
-      height: 15px;
       border-radius: 50%;
       border: 0;
       padding: 2px;
