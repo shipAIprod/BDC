@@ -227,7 +227,7 @@ input {
 
   .picker {
     position: absolute;
-    bottom: 46px;
+    bottom: 6px;
     right: 0;
     max-width: 100%;
     border-radius: 5px;
