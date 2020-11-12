@@ -14,7 +14,7 @@
           />
         </div>
         <div class="button">
-          <button type="button" @click="openEmojiPicker">
+          <button type="button" @click="openEmojiPicker" :disabled="isPickerOpen">
             <fa-icon 
               :icon="['fas', 'smile']" 
               size="lg"
