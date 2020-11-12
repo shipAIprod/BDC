@@ -146,17 +146,11 @@ export default {
     },
     fileSelected() {
       this.attachment = this.$refs.communicatorFileUpload.files[0];
-
-      (function readURL(attachment) {
-        var reader = new FileReader();
-          
-        reader.onload = function(e) {
-          console.log(e.target.result);
-          this.attachmentThumb = e.target.result;
-        };
-          
-        reader.readAsDataURL(attachment);
-      })(this.attachment);
+      const reader = new FileReader();
+      reader.addEventListener("load", () => {
+        this.attachmentThumb = reader.result;
+      }, false);
+      reader.readAsDataURL(this.attachment);
     },
     openEmojiPicker() {
       if(!this.isPickerOpen) {
