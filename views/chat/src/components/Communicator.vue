@@ -14,12 +14,15 @@
           />
         </div>
         <div class="button">
-          <button type="button" @click="openEmojiPicker" :disabled="isPickerOpen">
-            <fa-icon 
-              :icon="['fas', 'smile']" 
-              size="lg"
-            />
-          </button>
+          <div class="wrap">
+            <button type="button" @click="openEmojiPicker">
+              <fa-icon 
+                :icon="['fas', 'smile']" 
+                size="lg" 
+              />
+            </button>
+            <div v-if="isPickerOpen" class="overlay"></div>
+          </div>
         </div>
         <div class="button">
           <button type="submit">
@@ -238,6 +241,19 @@ form {
   vertical-align: middle;
   padding: 4px 0;
   width: 1px;
+
+  .wrap {
+    position: relative;
+
+    .overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1;
+    }
+  }
 
   button {
     width: 30px;
