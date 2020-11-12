@@ -101,7 +101,6 @@ export default {
   },
   computed: {
     backgroundImage()  {
-      console.log(this.attachmentThumb);
       return this.attachmentThumb && `url('${this.attachmentThumb}')`;
     },
     placeholder() {
@@ -220,21 +219,25 @@ form {
 
   .v-align {
     display: table;
-    padding: 0 5px 0 0;
+    padding: 0 5px 0 15px;
     width: 100%;
     height: 38px;
     box-sizing: border-box;
+
+    @media only screen and (max-width: 768px) {
+      padding-left: 10px;
+    }
   }
 }
 
 .attachment {
   display: table-cell;
   vertical-align: top;
-  padding: 0 5px 0 0;
+  padding: 5px 12px 0 5px;
 
   .img {
-    width: 38px;
-    height: 38px;
+    width: 28px;
+    height: 28px;
     border-radius: 4px;
     box-sizing: border-box;
     border: 1px solid rgba(0,0,0,0.5);
@@ -258,7 +261,7 @@ form {
     display: block;
     width: 100%;
     border-radius: 4px;
-    padding: 12px 15px;
+    padding: 12px 12px 0 0;
     font-size: 16px;
     height: 38px;
     box-sizing: border-box;
@@ -266,7 +269,6 @@ form {
       border-color .2s;
 
     @media only screen and (max-width: 768px) {
-      padding-left: 10px;
       padding-right: 10px;
     }
 
