@@ -4,48 +4,52 @@
       id="communicatorForm"
       @submit="submit"
     >
-      <input
-        ref="input"
-        v-model="message"
-        :placeholder="placeholder"
-        @keyup="keyUp"
-      />
-      <div class="bar">
-        <div class="v-align">
-          <div class="item">
+      <div class="v-align">
+        <div class="input">
+          <input
+            ref="input"
+            v-model="message"
+            :placeholder="placeholder"
+            @keyup="keyUp"
+          />
+        </div>
+        <div class="button">
+          <div class="wrap">
             <button type="button" @click="openEmojiPicker">
               <fa-icon 
                 :icon="['fas', 'smile']" 
-                size="lg"
+                size="lg" 
               />
             </button>
-          </div>
-          <div class="item">
-            <button type="submit">
-              <fa-icon 
-                :icon="['fas', 'paper-plane']" 
-                size="lg"
-              />
-            </button>
+            <div v-if="isPickerOpen" class="overlay"></div>
           </div>
         </div>
+        <div class="button">
+          <button type="submit">
+            <fa-icon 
+              :icon="['fas', 'paper-plane']" 
+              size="lg"
+            />
+          </button>
+        </div>
+      </div>
 
-        <div
-          ref="picker"
-          class="picker"
-          tabindex="0"
-        >
-          <picker
-            set="apple"
-            :data="emojiData"
-            :show-preview="false"
-            :show-search="false"
-            :show-categories="false"
-            :emoji="'smile'"
-            @select="addEmoji"
-            :style="{ height: '210px', border: 0, borderRadius: 0 }"
-          />
-        </div>
+      <div
+        ref="picker"
+        class="picker"
+        tabindex="0"
+        @blur="onPickerBlur"
+      >
+        <picker
+          set="apple"
+          :data="emojiData"
+          :show-preview="false"
+          :show-search="false"
+          :show-categories="false"
+          :emoji="'smile'"
+          @select="addEmoji"
+          :style="{ height: '210px', border: 0, borderRadius: 0 }"
+        />
       </div>
     </form>
     <div class="typing">{{whoIsTyping}}</div>
@@ -75,6 +79,7 @@ export default {
   data() {
     return {
       message: '',
+      isPickerOpen: false,
       emojiData: new EmojiIndex(emojiData, {
         exclude: ['flags', 'nature', 'foods', 'activity', 'places', 'objects', 'symbols']
       })
@@ -119,7 +124,13 @@ export default {
       'startTyping'
     ]),
     openEmojiPicker() {
-      this.$refs.picker.focus();
+      if(!this.isPickerOpen) {
+        this.$refs.picker.focus();
+        this.isPickerOpen = true;
+      }
+    },
+    onPickerBlur() {
+      this.isPickerOpen = false;
     },
     addEmoji(emoji) {
       this.message += emoji.native;
@@ -170,40 +181,95 @@ section {
 
 form {
   position: relative;
-}
-
-input {
-  display: block;
   background: #fff;
   border: 1px solid #c8cbd2;
-  font-size: 16px;
-  font-family: "Poppins";
-  -webkit-box-shadow: 0px 6px 12px 0px rgba(95, 103, 109, 0.09);
-  box-shadow: var(--input-box-shadow);
-  border-radius: 4px;
-  display: block;
-  width: 100%;
-  padding: 12px 15px;
-  font-size: 16px;
   height: 40px;
   box-sizing: border-box;
-  transition: box-shadow .25s ease-out, 
-    border-color .2s;
+  border-radius: 4px;
 
-  @media only screen and (max-width: 768px) {
-    padding-left: 10px;
-    padding-right: 10px;
+  .v-align {
+    display: table;
+    padding: 0 5px 0 0;
+    width: 100%;
+    height: 38px;
+    box-sizing: border-box;
+  }
+}
+
+.input {
+  display: table-cell;
+  vertical-align: top;
+
+  input {
+    display: block;
+    background: #fff;
+    border: 0;
+    font-size: 16px;
+    font-family: "Poppins";
+    -webkit-box-shadow: 0px 6px 12px 0px rgba(95, 103, 109, 0.09);
+    box-shadow: var(--input-box-shadow);
+    display: block;
+    width: 100%;
+    border-radius: 4px;
+    padding: 12px 15px;
+    font-size: 16px;
+    height: 38px;
+    box-sizing: border-box;
+    transition: box-shadow .25s ease-out, 
+      border-color .2s;
+
+    @media only screen and (max-width: 768px) {
+      padding-left: 10px;
+      padding-right: 10px;
+    }
+
+    &::placeholder,
+    &::-webkit-input-placeholder, 
+    :-ms-input-placeholder {
+      color: rgb(47,49,56);
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+}
+
+.button {
+  display: table-cell;
+  vertical-align: middle;
+  padding: 4px 0;
+  width: 1px;
+
+  .wrap {
+    position: relative;
+
+    .overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1;
+    }
   }
 
-  &::placeholder,
-  &::-webkit-input-placeholder, 
-  :-ms-input-placeholder {
-    color: rgb(47,49,56);
-  }
+  button {
+    width: 30px;
+    height: 30px;
+    border-radius: 4px;
+    border: 0;
+    padding: 0;
+    background: none;
+    color: rgba(47, 49, 56, 0.6);
+    cursor: pointer;
+    transition: background 250ms ease-out,
+      color 250ms ease-out;
 
-  &:focus {
-    outline: none;
-    border: 1px solid #929aad;
+    &:hover {
+      background: rgba(234, 235, 239, 0.5);
+      color: rgb(47, 49, 56);
+    }
   }
 }
 
@@ -219,87 +285,48 @@ input {
   }
 }
 
-.bar {
+.picker {
   position: absolute;
-  top: 0;
+  bottom: 46px;
   right: 0;
+  max-width: 100%;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
   height: 0;
-  width: 100%;
-
-  .picker {
-    position: absolute;
-    bottom: 6px;
-    right: 0;
-    max-width: 100%;
-    border-radius: 5px;
-    background: #fff;
-    box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
-    height: 0;
-    opacity: 0;
-    box-sizing: border-box;
-    overflow: hidden;
-    transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
-    
-    ::v-deep {
-      .emoji-mart {
-        font-family: Poppins, Avenir, Helvetica, Arial, sans-serif;
-        -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
-        color: rgb(47, 49, 56);
-        max-width: 100%;
-      }
-
-      .emoji-mart-scroll {
-        scrollbar-color: rgba(47, 49, 56, 0.6) rgba(0,0,0,0);
-      }
-
-      .emoji-mart-category-label {
-        margin-top: 6px;
-        
-        span {
-          font-size: 12.8px;
-          color: #2f3138;
-          font-weight: bold;
-        }
-      }
+  opacity: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+  
+  ::v-deep {
+    .emoji-mart {
+      font-family: Poppins, Avenir, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      color: rgb(47, 49, 56);
+      max-width: 100%;
     }
 
-    &:focus {
-      height: auto;
-      opacity: 1;
-      outline: none;
+    .emoji-mart-scroll {
+      scrollbar-color: rgba(47, 49, 56, 0.6) rgba(0,0,0,0);
+    }
+
+    .emoji-mart-category-label {
+      margin-top: 6px;
+      
+      span {
+        font-size: 12.8px;
+        color: #2f3138;
+        font-weight: bold;
+      }
     }
   }
 
-  .v-align {
-    display: table;
-    height: 100%;
-    float: right;
-    margin: 0 5px 0 0;
-
-    .item {
-      display: table-cell;
-      vertical-align: middle;
-      padding: 5px 0;
-    }
-
-    button {
-      width: 30px;
-      height: 30px;
-      border-radius: 4px;
-      border: 0;
-      padding: 0;
-      background: none;
-      color: rgba(47, 49, 56, 0.6);
-      cursor: pointer;
-      transition: background 250ms ease-out,
-        color 250ms ease-out;
-
-      &:hover {
-        background: rgba(234, 235, 239, 0.5);
-        color: rgb(47, 49, 56);
-      }
-    }
+  &:focus {
+    height: auto;
+    opacity: 1;
+    outline: none;
   }
 }
 </style>
