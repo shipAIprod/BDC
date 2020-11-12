@@ -36,7 +36,8 @@
           tabindex="0"
         >
           <picker
-            set="emojione"
+            set="apple"
+            :data="emojiData"
             :show-preview="false"
             :show-search="false"
             :show-categories="false"
@@ -51,11 +52,19 @@
 </template>
 
 <script>
-import { Picker } from 'emoji-mart-vue';
+import emojiData from 'emoji-mart-vue-fast/data/facebook.json';
+import { Picker, EmojiIndex } from 'emoji-mart-vue-fast';
 import EmojiNameMap from 'emoji-name-map';
 import { mapActions, mapState } from 'vuex';
+import 'emoji-mart-vue-fast/css/emoji-mart.css';
 
-const COLONS_REGEX = new RegExp('([^:]+)?(:[a-zA-Z0-9-_+]+:(:skin-tone-[2-6]:)?)', 'g');
+const COLONS_REGEX = /:[^:\s]*(?:::[^:\s]*)*:/g;
+const CUSTOM_EMOJIS = {
+  ':)': ':smile:',
+  ':D': ':laughing:',
+  ':(': ':disappointed:',
+  ';)': ':wink:'
+}
 
 export default {
   name: 'Communicator',
@@ -64,7 +73,10 @@ export default {
   },
   data() {
     return {
-      message: ''
+      message: '',
+      emojiData: new EmojiIndex(emojiData, {
+        exclude: ['flags']
+      })
     }
   },
   computed: {
@@ -110,7 +122,6 @@ export default {
     },
     addEmoji(emoji) {
       this.message += emoji.native;
-      this.$refs.input.focus();
     },
     keyUp() {
       if(this.message.length === 0) {
@@ -121,10 +132,14 @@ export default {
       this.startTyping();
     },
     processEmojis(text) {
-      return text.replace(COLONS_REGEX, (match) => {
-        const conversion = EmojiNameMap.get(match);
-        return (conversion) ? conversion : match;
-      });
+      for(let key in CUSTOM_EMOJIS) {
+        text = text.replace(key, CUSTOM_EMOJIS[key]);
+      }
+      return text
+        .replace(COLONS_REGEX, (match) => {
+          const conversion = EmojiNameMap.get(match);
+          return (conversion) ? conversion : match;
+        });
     },
     submit(e) {
       e.stopPropagation();

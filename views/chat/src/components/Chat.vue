@@ -120,7 +120,7 @@ export default {
         email: this.email
       });
     } else {
-      if(this.name) {
+      if((this.name || '').trim().length >= 2) {
         await this.signUpUser({ 
           name: this.name,
           avatar: this.avatar,

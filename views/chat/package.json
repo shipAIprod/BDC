@@ -18,6 +18,7 @@
     "core-js": "^3.6.5",
     "css-vars-ponyfill": "^2.3.2",
     "emoji-mart-vue": "^2.6.6",
+    "emoji-mart-vue-fast": "^7.0.7",
     "emoji-name-map": "^1.2.9",
     "pubnub": "^4.29.9",
     "regenerator-runtime": "^0.13.7",

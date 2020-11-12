@@ -2,10 +2,10 @@
   <section>
     <div class="form">
       <div class="inner">
-        <form @submit="submit">
+        <form ref="signUpForm" @submit="submit">
           <h4>Enter Chat</h4>
           <label for="signUpFullName">Full Name</label>
-          <input ref="signUpFullName" type="text" autocomplete="name" id="signUpFullName" name="name" placeholder="Full Name" v-model="signUpName" required />
+          <input ref="signUpFullName" type="text" pattern="\S(?:\s*\S){0}.*\S" title="Name must be at least 2 characters" autocomplete="name" id="signUpFullName" name="name" placeholder="Full Name" v-model="signUpName" required />
           <label for="signUpEmail">Email Address (optional)</label>
           <input type="text" autocomplete="email" id="signUpEmail" name="email" placeholder="Email Address" v-model="signUpEmail" />
           <button type="submit">Sign up</button>
@@ -35,14 +35,16 @@ export default {
       'signUpUser'
     ]),
     async submit(e) {
-      e.stopPropagation();
       e.preventDefault();
+      if(!this.$refs.signUpForm.checkValidity()) {
+        return;
+      }
 
       this.showSignUp(false);
       await this.signUpUser({ 
         name: this.signUpName,
         email: this.signUpEmail.length ? this.signUpEmail : undefined
-      });
+      });      
     }
   },
   mounted() {
