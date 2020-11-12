@@ -15,5 +15,9 @@ router.delete('/messages',
   chatApi.checkOwner,
   chatApi.resetMessages
 );
+router.delete('/channel/:channelId/message/:id',
+  chatApi.checkOwner,
+  chatApi.removeMessage
+);
 
 module.exports = router;

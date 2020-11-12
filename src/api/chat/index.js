@@ -87,30 +87,26 @@ export const checkOwner = async (req, res, next) => {
         user: {
           accountName
         },
-      },
-      body: {
-        channels
       }
     } = req;
 
-    const userChannels = await chatLib.listChannels(accountName);
-    if (!userChannels.length) {
+    const throwNotAllowed = () => {
       throw new BallotError({
         message: 'Not allowed to reset',
         id: 'CHECK_OWNER',
         statusCode: 401
       });
     }
+    const channels = req.body.channels ? JSON.parse(req.body.channels) : (req.params.channelId ? [ req.params.channelId ] : []);
+    if (!channels.length) throwNotAllowed();
+
+    const userChannels = await chatLib.listChannels(accountName);
+    if (!userChannels.length) throwNotAllowed();
+
     const channelList = userChannels.map(({ id }) => id);
-    req.data.channels = JSON.parse(channels);
+    req.data.channels = channels;
     req.data.channels.map((channelId) => {
-      if (channelList.indexOf(channelId) === -1) {
-        throw new BallotError({
-          message: 'Not allowed to reset',
-          id: 'CHECK_OWNER',
-          statusCode: 401
-        });
-      }
+      if (channelList.indexOf(channelId) === -1) throwNotAllowed();
     });
     next();
   } catch (e) {
@@ -138,3 +134,30 @@ export const resetMessages = async (req, res, next) => {
     next(e);
   }
 };
+
+export const removeMessage = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          accountName
+        }
+      },
+      params: {
+        channelId,
+        id: timeToken
+      }
+    } = req;
+
+    await chatLib.removeMessage({ channelId, timeToken });
+    clients.broadcast('/user', accountName, 'resetChatMessages', {
+      action: 'removeMessage',
+      channelGroup: accountName,
+      channelId,
+      timeToken
+    });
+    res.sendStatus(200);
+  } catch (e) {
+    next(e);
+  }
+}

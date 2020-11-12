@@ -15,6 +15,7 @@ export default new Vuex.Store({
     adminTools: false,
     showingSignUp: false,
     sidebarOpen: false,
+    showDeleteModal: false,
     uuid: null,
     channelGroup: null,
     channelGroupConnected: false,
@@ -201,9 +202,13 @@ export default new Vuex.Store({
     addMessageToChannel(state, { channelId, message }) {
       const channel = state.channels.find(({ id }) => id === channelId);
       channel.messages.push(message);
-      if(channel.id !== state.activeChannel.id && message.sender.uuid !== state.activeUser.uuid) {
+      if (channel.id !== state.activeChannel.id && message.sender.uuid !== state.activeUser.uuid) {
         channel.notificationCount++;
       }
+    },
+    removeMessageFromChannel(state, { channelId, timeToken }) {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      channel.messages.filter((message) => message.time !== timeToken);
     },
     addTypingUserToChannel(state, { channelId, user }) {
       const channel = state.channels.find(({ id }) => id === channelId);
@@ -220,6 +225,9 @@ export default new Vuex.Store({
     showSignUp(state, isShowing) {
       state.showingSignUp = isShowing;
     },
+    showDeleteModal(state, isShowing) {
+      state.showDeleteModal = isShowing;
+    },
     setAdmin(state, value) {
       state.isAdmin = value;
     }
@@ -235,6 +243,14 @@ export default new Vuex.Store({
                 commit('setChannelMessages', { channelId, messages: [] });
               });
               break;
+            case 'removeMessage': {
+              const {
+                channelId,
+                timeToken
+              } = data.payload;
+              commit('removeMessageFromChannel', { channelId, timeToken });
+              break;
+            }
           }
           break;
       }
@@ -328,23 +344,22 @@ export default new Vuex.Store({
       );
       dispatch('stopTyping');
     },
-    loadAllMessages({ state }, { channelId, startTimeToken = 0 }) {
-      return new Promise((y) => {
-        state.chatApi.history({
-          channel: channelId,
-          includeMeta: true,
-          stringifiedTimeToken: true,
-          start: startTimeToken
-        }, async (status, data) => {
-          y(data);
-        });
+    async loadAllMessages({ state }, { channelId, startTimeToken = 0 }) {
+      return await state.chatApi.history({
+        channel: channelId,
+        includeMeta: true,
+        stringifiedTimeToken: true,
+        start: startTimeToken
       });
     },
     async initChannelMessages({ commit, getters, dispatch }, channelId) {
       let messages = [];
       let startTimeToken = 0;
       do {
-        const { messages: newMessages, startTimeToken: newStartTimeToken } = await dispatch('loadAllMessages', { channelId, startTimeToken });
+        const {
+          messages: newMessages,
+          startTimeToken: newStartTimeToken
+        } = await dispatch('loadAllMessages', { channelId, startTimeToken });
         startTimeToken = newStartTimeToken;
         messages = newMessages.concat(messages);
       } while(messages.length > 0 && messages.length % 100 === 0);
@@ -357,6 +372,7 @@ export default new Vuex.Store({
           return {
             id: timetoken,
             text: entry.text,
+            channelId: channelId,
             sender: getters.userById(meta.senderUuid) || { 
               uuid: meta.senderUuid,
               name: 'Unknown'
@@ -505,6 +521,7 @@ export default new Vuex.Store({
             message: new Message({
               id: e.timetoken,
               text: e.message.text,
+              channelId: e.channel,
               sender: getters.userById(e.publisher) || { 
                 uuid: e.publisher,
               }
@@ -569,6 +586,23 @@ export default new Vuex.Store({
       dispatch('initChannels');
       dispatch('verifyAdmin');
     },
+    async removeMessage({ state, commit }, { messageId, channelId }) {
+      try {
+        if (!state.isAdmin) {
+          console.log('not allowed to remove');
+        }
+        const token = (localStorage || {}).token || (sessionStorage || {}).token;
+        await axios.delete(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me/chat/channel/${channelId}/message/${messageId}`, {
+          headers: {
+            Authorization: 'Bearer ' + token
+          }
+        });
+        commit('showDeleteModal', false);
+      } catch(e) {
+        commit('showDeleteModal', false);
+        console.log('failed to remove message');
+      }
+    }
   },
   modules: {
   }

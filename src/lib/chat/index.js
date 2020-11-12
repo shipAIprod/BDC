@@ -109,3 +109,19 @@ export const resetMessages = async(channels) =>
   Promise.all(
     channels.map((channel) => resetChannelMessages(channel))
   );
+
+export const removeMessage = async ({ channelId, timeToken }) => {
+  try {
+    await pubnub.deleteMessages({
+      channel: channelId,
+      start: timeToken.substring(0, timeToken.length - 5) + (+timeToken.substr(timeToken.length - 5) - 1 + ''),
+      end: timeToken
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: (e.status.errorData || {}).message || 'Failed to remove message',
+      id: 'REMOVE_MESSAGE',
+      statusCode: 400
+    });
+  }
+};
