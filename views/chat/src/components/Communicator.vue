@@ -33,7 +33,7 @@
           </button>
         </div>
         <div class="button">
-          <input rel="communicatorFileUpload" id="communicatorFileUpload" type="file" hidden>
+          <input ref="communicatorFileUpload" type="file" @change="fileSelected" hidden>
           <button @click="attachFile">
             <fa-icon 
               :icon="['fas', 'paperclip']" 
@@ -133,7 +133,15 @@ export default {
       'startTyping'
     ]),
     attachFile() {
-      document.getElementById("communicatorFileUpload").click();
+      this.$refs.communicatorFileUpload.click();
+    },
+    fileSelected(e) {
+      console.log(e);
+      // const file = this.$refs.communicatorFileUpload.files[0];
+      // const result = await pubnub.sendFile({
+      //   channel: this.activeChannel.id,
+      //   file: file,
+      // });
     },
     openEmojiPicker() {
       if(!this.isPickerOpen) {
