@@ -257,8 +257,8 @@ form {
 
     button {
       position: absolute;
-      top: -6px;
-      right: -6px;
+      top: -5px;
+      right: -5px;
       width: 15px;
       height: 15px;
       border-radius: 50%;
