@@ -195,14 +195,16 @@ export default {
     submit(e) {
       e.stopPropagation();
       e.preventDefault();
-      if(this.message.length === 0) {
+      if(this.message.length === 0 && !this.attachment) {
         return;
       }
 
       this.sendMessage({ 
-        message: this.message
+        message: this.message,
+        attachment: this.attachment
       });
       this.message = '';
+      this.removeAttachment();
     }
   }
 }

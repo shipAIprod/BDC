@@ -314,9 +314,9 @@ export default new Vuex.Store({
     setChannelGroup({ commit }, channelGroup) {
       commit('setChannelGroup', channelGroup);
     },
-    sendMessage({ state, dispatch }, { message }) {
-      state.chatApi.publish(
-        {
+    sendMessage({ state, dispatch }, { message, attachment }) {
+      if(attachment) {
+        state.chatApi.sendFile({
           channel: state.activeChannel.id,
           message: {
             text: message 
@@ -324,8 +324,18 @@ export default new Vuex.Store({
           meta: {
             senderUuid: state.activeUser.uuid
           }
-        }
-      );
+        });
+      } else {
+        state.chatApi.publish({
+          channel: state.activeChannel.id,
+          message: {
+            text: message 
+          },
+          meta: {
+            senderUuid: state.activeUser.uuid
+          }
+        });
+      }
       dispatch('stopTyping');
     },
     loadAllMessages({ state }, { channelId, startTimeToken = 0 }) {
@@ -550,6 +560,9 @@ export default new Vuex.Store({
               })
               break;
           }
+        },
+        file: (e) => {
+          console.log('file', e);
         },
         objects: () => {},
         status: () => {}
