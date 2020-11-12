@@ -234,6 +234,7 @@ form {
   display: table-cell;
   vertical-align: top;
   padding: 5px 12px 0 5px;
+  width: 1px;
 
   .img {
     width: 28px;
