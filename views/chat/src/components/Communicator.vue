@@ -46,6 +46,7 @@
           :show-preview="false"
           :show-search="false"
           :show-categories="false"
+          :emoji="'smile'"
           @select="addEmoji"
           :style="{ height: '210px', border: 0, borderRadius: 0 }"
         />
@@ -80,7 +81,7 @@ export default {
       message: '',
       isPickerOpen: false,
       emojiData: new EmojiIndex(emojiData, {
-        exclude: ['flags']
+        exclude: ['flags', 'nature', 'foods', 'activity', 'places', 'objects', 'symbols']
       })
     }
   },
