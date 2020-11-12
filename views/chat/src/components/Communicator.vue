@@ -35,18 +35,18 @@
           </div>
         </div>
         <div class="button">
-          <button type="submit">
+          <input ref="communicatorFileUpload" type="file" @change="fileSelected" hidden>
+          <button @click="attachFile">
             <fa-icon 
-              :icon="['fas', 'paper-plane']" 
+              :icon="['fas', 'paperclip']" 
               size="lg"
             />
           </button>
         </div>
         <div class="button">
-          <input ref="communicatorFileUpload" type="file" @change="fileSelected" hidden>
-          <button @click="attachFile">
+          <button type="submit">
             <fa-icon 
-              :icon="['fas', 'paperclip']" 
+              :icon="['fas', 'paper-plane']" 
               size="lg"
             />
           </button>
