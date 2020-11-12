@@ -198,6 +198,7 @@ form {
     box-shadow: var(--input-box-shadow);
     display: block;
     width: 100%;
+    border-radius: 4px;
     padding: 12px 15px;
     font-size: 16px;
     height: 38px;
@@ -218,7 +219,6 @@ form {
 
     &:focus {
       outline: none;
-      border: 1px solid #929aad;
     }
   }
 }
@@ -226,7 +226,7 @@ form {
 .button {
   display: table-cell;
   vertical-align: middle;
-  padding: 5px 0;
+  padding: 4px 0;
   width: 1px;
 
   button {
