@@ -127,8 +127,10 @@ export default {
       }
     },
     onPickerBlur() {
-      console.log('close');
-      this.isPickerOpen = false;
+      this.$nextTick(() => {
+        console.log('close');
+        this.isPickerOpen = false;
+      });
     },
     addEmoji(emoji) {
       this.message += emoji.native;
