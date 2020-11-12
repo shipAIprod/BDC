@@ -63,6 +63,7 @@ export default {
     groupDays() {
       const days = {};
       this.activeChannel.messages.forEach((message) => {
+        console.log(message);
         const key = this.$moment(message.id/10000).format('YYYY-MM-DD');
         days[key] = days[key] || [];
         days[key].push(message);
