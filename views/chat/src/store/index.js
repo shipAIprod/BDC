@@ -573,7 +573,6 @@ export default new Vuex.Store({
           }
         },
         file: (e) => {
-          console.log('file', e);
           commit('addMessageToChannel', {
             channelId: e.channel,
             message: new Message({
