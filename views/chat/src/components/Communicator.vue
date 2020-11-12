@@ -261,7 +261,7 @@ form {
     display: block;
     width: 100%;
     border-radius: 4px;
-    padding: 12px 12px 0 0;
+    padding: 12px 12px 12px 0;
     font-size: 16px;
     height: 38px;
     box-sizing: border-box;
