@@ -89,7 +89,11 @@ export const getActivePollIdByUserId = async (userId) => {
     }).promise();
     return activePollIds;
   } catch (e) {
-    throw new BallotError({ message: e, id: 'GET_ACTIVE_POLL_ID_BY_USER_ID', statusCode: 400 });
+    throw new BallotError({
+      message: e,
+      id: 'GET_ACTIVE_POLL_ID_BY_USER_ID',
+      statusCode: 400
+    });
   }
 };
 
@@ -104,10 +108,14 @@ export const getUserPolls = async (userId) => {
       where: { userId: +userId },
       include: [PollSetting],
       raw: true,
-      nest: true,
+      nest: true
     });
   } catch (err) {
-    throw new BallotError({ message: err, id: 'GET_USER_POLLS', statusCode: 500 });
+    throw new BallotError({
+      message: err,
+      id: 'GET_USER_POLLS',
+      statusCode: 500
+    });
   }
 };
 
@@ -129,12 +137,18 @@ const updateStayTunedTemplatesInRDS = async ({
 
     return await PollSetting.update({
       stayTunedTemplate,
-      stayTunedBackground,
+      stayTunedBackground
     }, {
-      where: { id: ids }
+      where: {
+        id: ids
+      }
     });
   } catch (err) {
-    throw new BallotError({ message: err, id: 'UPDATE_STAY_TEMPLATES_SQL', statusCode: 500 });
+    throw new BallotError({
+      message: err,
+      id: 'UPDATE_STAY_TEMPLATES_SQL',
+      statusCode: 500
+    });
   }
 };
 
@@ -155,17 +169,21 @@ const updateStayTunedTemplateByIdInDDB = async ({
     return await ddb.update({
       TableName: 'web-poll',
       Key: {
-        pollId: +id,
+        pollId: +id
       },
       UpdateExpression: 'set stayTunedTemplate = :stayTunedTemplate, stayTunedBackground = :stayTunedBackground',
       ExpressionAttributeValues: {
         ':stayTunedTemplate': stayTunedTemplate,
-        ':stayTunedBackground': stayTunedBackground,
+        ':stayTunedBackground': stayTunedBackground
       },
-      ReturnValues: 'ALL_NEW',
+      ReturnValues: 'ALL_NEW'
     }).promise();
   } catch (err) {
-    throw new BallotError({ message: err, id: 'UPDATE_STAY_TEMPLATES_BY_ID_DYNAMODB', statusCode: 500 });
+    throw new BallotError({
+      message: err,
+      id: 'UPDATE_STAY_TEMPLATES_BY_ID_DYNAMODB',
+      statusCode: 500
+    });
   }
 };
 
@@ -200,7 +218,7 @@ export const updateStayTunedTemplates = ({
 
   return Promise.all([
     updateStayTunedTemplatesInRDS({ ids: pollSettingIds, stayTunedTemplate, stayTunedBackground }),
-    updateStayTunedTemplatesInDDB({ ids: pollIds, stayTunedTemplate, stayTunedBackground }),
+    updateStayTunedTemplatesInDDB({ ids: pollIds, stayTunedTemplate, stayTunedBackground })
   ]);
 };
 
@@ -215,13 +233,17 @@ export const getUserPollById = async (userId, pollId) => {
     return await Poll.findOne({
       where: {
         id: +pollId,
-        userId: +userId,
+        userId: +userId
       },
       include: [PollSetting],
       raw: true,
-      nest: true,
+      nest: true
     });
   } catch (err) {
-    throw new BallotError({ message: err, id: 'GET_USER_POLL_BY_ID', statusCode: 500 });
+    throw new BallotError({
+      message: err,
+      id: 'GET_USER_POLL_BY_ID',
+      statusCode: 500
+    });
   }
 };

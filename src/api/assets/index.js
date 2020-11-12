@@ -228,5 +228,5 @@ export default {
   getMetaData,
   remove,
   removeFromPolls,
-  attachToRequest,
+  attachToRequest
 };
