@@ -233,7 +233,7 @@ form {
 .attachment {
   display: table-cell;
   vertical-align: top;
-  padding: 5px 12px 0 5px;
+  padding: 5px 12px 0 0;
   width: 1px;
 
   .img {
