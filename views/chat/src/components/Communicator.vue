@@ -162,6 +162,7 @@ export default {
         this.attachmentThumb = reader.result;
       }, false);
       reader.readAsDataURL(this.attachment);
+      this.$refs.input.focus();
     },
     openEmojiPicker() {
       if(!this.isPickerOpen) {

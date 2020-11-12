@@ -574,6 +574,17 @@ export default new Vuex.Store({
         },
         file: (e) => {
           console.log('file', e);
+          commit('addMessageToChannel', {
+            channelId: e.channel,
+            message: new Message({
+              id: e.timetoken,
+              text: e.message.text,
+              attachment: e.file.url,
+              sender: getters.userById(e.publisher) || { 
+                uuid: e.publisher,
+              }
+            })
+          });
         },
         objects: () => {},
         status: () => {}
