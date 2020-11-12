@@ -29,7 +29,8 @@
         <Message
           v-for="(message, index) in day" :key="index"
           :text="message.text"
-          :time="message.id"  
+          :attachment="message.attachment"
+          :time="message.id"
           :sender="message.sender"
         />
       </div>

@@ -8,6 +8,7 @@
         {{sender.name}}<span class="time">{{time/10000 | moment('h:mm A')}}</span>
       </div>
       <p v-html="text" v-linkified></p>
+      <img v-if="attachment" :src="attachment" />
     </div>
   </div>
 </template>
@@ -23,6 +24,7 @@ export default {
   props: [
     'sender',
     'text',
+    'attachment',
     'time'
   ]
 }

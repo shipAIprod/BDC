@@ -351,7 +351,7 @@ export default new Vuex.Store({
         });
       });
     },
-    async initChannelMessages({ commit, getters, dispatch }, channelId) {
+    async initChannelMessages({ state, commit, getters, dispatch }, channelId) {
       let messages = [];
       let startTimeToken = 0;
       do {
@@ -364,13 +364,15 @@ export default new Vuex.Store({
         channelId,
         messages: messages.filter(({ meta }) => {
           return meta
-        }).map((c) => {
-          console.log(c);
-          return c;
         }).map(({ timetoken, entry, meta }) => {
           return {
             id: timetoken,
             text: entry.text,
+            attachment: state.chatApi.getFileUrl({ 
+              channel: channelId,
+              id: entry.file.id,
+              name: entry.file.name
+            }),
             sender: getters.userById(meta.senderUuid) || { 
               uuid: meta.senderUuid,
               name: 'Unknown'
