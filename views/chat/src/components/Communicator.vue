@@ -173,12 +173,13 @@ form {
   border: 1px solid #c8cbd2;
   height: 40px;
   box-sizing: border-box;
+  border-radius: 4px;
 
   .v-align {
     display: table;
     padding: 0 5px 0 0;
     width: 100%;
-    height: 40px;
+    height: 38px;
     box-sizing: border-box;
   }
 }
@@ -190,12 +191,11 @@ form {
   input {
     display: block;
     background: #fff;
-    // border: 1px solid #c8cbd2;
+    border: 0;
     font-size: 16px;
     font-family: "Poppins";
     -webkit-box-shadow: 0px 6px 12px 0px rgba(95, 103, 109, 0.09);
     box-shadow: var(--input-box-shadow);
-    border-radius: 4px;
     display: block;
     width: 100%;
     padding: 12px 15px;
@@ -261,7 +261,7 @@ form {
 
 .picker {
   position: absolute;
-  bottom: 6px;
+  bottom: 46px;
   right: 0;
   max-width: 100%;
   border-radius: 5px;
