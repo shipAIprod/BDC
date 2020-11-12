@@ -213,7 +213,6 @@ form {
   position: relative;
   background: #fff;
   border: 1px solid #c8cbd2;
-  height: 40px;
   box-sizing: border-box;
   border-radius: 4px;
 
