@@ -364,6 +364,9 @@ export default new Vuex.Store({
         channelId,
         messages: messages.filter(({ meta }) => {
           return meta
+        }).map((c) => {
+          console.log(c);
+          return c;
         }).map(({ timetoken, entry, meta }) => {
           return {
             id: timetoken,
