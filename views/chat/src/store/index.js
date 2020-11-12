@@ -364,23 +364,25 @@ export default new Vuex.Store({
         channelId,
         messages: messages.filter(({ meta }) => {
           return meta
-        }).map((o) => {
-          console.log(o);
-          return o;
         }).map(({ timetoken, entry, meta }) => {
-          return {
+          const message = new Message({
             id: timetoken,
-            text: entry.text,
-            attachment: entry.file && state.chatApi.getFileUrl({ 
-              channel: channelId,
-              id: entry.file.id,
-              name: entry.file.name
-            }),
             sender: getters.userById(meta.senderUuid) || { 
               uuid: meta.senderUuid,
               name: 'Unknown'
             }
+          });
+          if(entry.file) {
+            message.text = entry.message.text;
+            message.attachment = state.chatApi.getFileUrl({ 
+              channel: channelId,
+              id: entry.file.id,
+              name: entry.file.name
+            });
+          } else {
+            message.text = entry.text;
           }
+          return message;
         })
       });
     },
