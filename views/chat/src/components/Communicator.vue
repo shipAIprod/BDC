@@ -41,7 +41,7 @@
             :show-preview="false"
             :show-search="false"
             :show-categories="false"
-            :emoji="smile"
+            :emoji="'smile'"
             @select="addEmoji"
             :style="{ height: '210px', border: 0, borderRadius: 0 }"
           />
