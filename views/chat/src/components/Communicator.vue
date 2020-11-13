@@ -156,7 +156,6 @@ export default {
     submit(e) {
       e.stopPropagation();
       e.preventDefault();
-      this.$refs.input.focus();
       if(this.message.length === 0) {
         return;
       }
