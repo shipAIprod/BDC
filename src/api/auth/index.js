@@ -28,6 +28,7 @@ router.get('/google', passport.authenticate('google', {
     'https://www.googleapis.com/auth/userinfo.profile',
   ],
   session: false,
+  prompt: 'select_account'
 }));
 
 router.get('/social',
