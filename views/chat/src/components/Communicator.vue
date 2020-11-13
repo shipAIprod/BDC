@@ -313,7 +313,8 @@ form {
       max-width: 100%;
     }
 
-    .emoji-mart-emoji {
+    .emoji-mart-emoji,
+    .emoji-type-image {
       cursor: pointer;
     }
 
