@@ -128,8 +128,11 @@ var Authentication = function($, storage, urlParam) {
         cb(null, response);
       },
       error: function(err, message) {
-        cb(err, null);
+        cb(err);
       },
+      dataFilter: function(data, type) {
+        return data || "{}";
+      }
     });
   }
 
@@ -142,7 +145,7 @@ var Authentication = function($, storage, urlParam) {
         secret: PPTSecret
       },
       success: function(data) {
-        if(data.token || data.error) {
+        if (data.token || data.error) {
           authWindow && authWindow.close();
         }
         if (data.token) {
@@ -154,7 +157,7 @@ var Authentication = function($, storage, urlParam) {
         }
       },
       error: function(err, message) {
-        if(err.status === 401) {
+        if (err.status === 401) {
           createAuthId();
         }
         setTimeout(awaitSocialAuth, 2500);

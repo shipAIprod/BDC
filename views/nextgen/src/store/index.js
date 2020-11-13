@@ -74,7 +74,7 @@ export default new Vuex.Store({
       return state.options.find((option) => option.id === id);
     },
     backgroundURL(state) {
-      return `${(state.WEBBackgroundURI || '').includes('http') ? '' : state.templateLinks.staticContent}${state.WEBBackgroundURI}`;
+      return (state.WEBBackgroundURI || '') === 'none' ? '' : `${(state.WEBBackgroundURI || '').includes('http') ? '' : state.templateLinks.staticContent}${state.WEBBackgroundURI}`;
     },
     getSelectedOptions(state) {
       return state.options.find(({ selected }) => selected);
@@ -84,6 +84,9 @@ export default new Vuex.Store({
     },
     pollId(state) {
       return state.pollId;
+    },
+    playLink(state) {
+      return `${state.templateLinks.playBase}${state.accountName ? `${state.accountName}/` : ''}`;
     },
     oldPollId(state) {
       return state.oldPollId;
@@ -118,26 +121,18 @@ export default new Vuex.Store({
     isVoteable(state) {
       return state.WEBVotingEnabled && (state.viewType === 'dynamic' ? state.isActive : true);
     },
-    nextLink(state) {
-      const getPlayLink = () =>
-        `${state.templateLinks.playBase}${state.accountName ? `${state.accountName}/` : ''}`;
-
-      var nextLink = '';
-      var targetPollId = 0;
-      const playLink = getPlayLink();
-      if (state.selectedOption && state.selectedOption.nextLink && state.selectedOption.nextLinkType) {
-        nextLink = `${state.selectedOption.nextLinkType === 'poll' ? playLink : ''}${state.selectedOption.nextLink}${state.selectedOption.nextLinkType === 'poll' ? `?${state.activeLinkParams}` : ''}`;
-      } else {
-        var nextType = state.WEBNextType || '';
-        if (nextType === 'poll') {
-          targetPollId = state.WEBNextPollId;
-          nextLink = (targetPollId) ? `${playLink}${targetPollId}?${state.activeLinkParams}` : '';
-        } else if (nextType === 'leaderboard') {
-          nextLink = `${playLink}leaderboard?${state.activeLinkParams}`;
-        } else if (nextType === 'callToAction') {
-          targetPollId = state.pollId;
-          nextLink = (targetPollId) ? `${playLink}${targetPollId}/message?${state.activeLinkParams}` : '';
-        }
+    nextLink(state, { playLink }) {
+      let nextLink = '';
+      let targetPollId = 0;
+      const nextType = state.WEBNextType || '';
+      if (nextType === 'poll') {
+        targetPollId = state.WEBNextPollId;
+        nextLink = (targetPollId) ? `${playLink}${targetPollId}?${state.activeLinkParams}` : '';
+      } else if (nextType === 'leaderboard') {
+        nextLink = `${playLink}leaderboard?${state.activeLinkParams}`;
+      } else if (nextType === 'callToAction') {
+        targetPollId = state.pollId;
+        nextLink = (targetPollId) ? `${playLink}${targetPollId}/message?${state.activeLinkParams}` : '';
       }
       return nextLink;
     },
@@ -204,7 +199,7 @@ export default new Vuex.Store({
     setQuestion(state, question) {
       state.question = question;
     },
-    setOptions(state, { options, WEBCorrectOptionId, WEBShowCorrectOption }) {
+    setOptions(state, { options, WEBCorrectOptionId, WEBShowCorrectOption, playLink }) {
       state.options = options.map(({
         id,
         optionText: text,
@@ -219,8 +214,7 @@ export default new Vuex.Store({
         percent,
         image: image || optionImage,
         formattedImage: (image || optionImage) ? `${state.assetsLink}${image || optionImage}` : null,
-        nextLink,
-        nextLinkType,
+        nextLink: nextLink && nextLinkType ? `${nextLinkType === 'poll' ? playLink : ''}${nextLink}${nextLinkType === 'poll' ? `?${state.activeLinkParams}` : ''}` : '',
         selected: false,
         correct: WEBCorrectOptionId === id && WEBShowCorrectOption
       }));
@@ -338,14 +332,11 @@ export default new Vuex.Store({
         commit('setPollId', pollId);
         commit('setActive', isActive);
         commit('setQuestion', question);
-        options.forEach((option) => {
-          const original = getters.getOptionById(option.id) || {};
-          option.percentage = option.percentage || original.percent || 0;
-        });
         commit('setOptions', {
           options,
           WEBCorrectOptionId: settings.WEBCorrectOptionId,
-          WEBShowCorrectOption: settings.WEBShowCorrectOption
+          WEBShowCorrectOption: settings.WEBShowCorrectOption,
+          playLink: getters.playLink
         });
         commit('updatePollSettings', settings);
         commit('loadFont', {
@@ -485,9 +476,12 @@ export default new Vuex.Store({
           }
         } = data;
 
-        delta ?
-          commit('setWebVotingEnabled', set) :
+        if (delta) {
+          commit('setWebVotingEnabled', set);
+        } else {
           dispatch('savePollSettings', set);
+          dispatch('loadPollResults');
+        }
       } catch (e) {
         // @todo: Sentry
         console.log('updatePollSettings err', e);

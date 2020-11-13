@@ -116,6 +116,9 @@ export default {
       event.preventDefault();
       // const recaptchaToken = await this.$recaptcha('vote');
       await this.$store.dispatch('vote', { optionId: option.id });
+      if (option.nextLink) {
+        window.location.href = option.nextLink;
+      }
     }
   },
   created() {
