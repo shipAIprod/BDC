@@ -28,7 +28,6 @@
 import Avatar from '@/components/Avatar';
 import {
   mapActions,
-  mapMutations,
   mapState
 } from 'vuex';
 
@@ -44,9 +43,6 @@ export default {
     'time'
   ],
   computed: {
-    ...mapMutations([
-      'showDeleteModal'
-    ]),
     ...mapState([
       'isAdmin'
     ])
@@ -55,9 +51,6 @@ export default {
     ...mapActions([
       'removeMessage'
     ]),
-    openDeleteModal() {
-      this.showDeleteModal(true);
-    },
     deleteMessage() {
       this.removeMessage({ messageId: this.time, channelId: this.channelId });
     }

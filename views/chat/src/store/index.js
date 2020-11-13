@@ -15,7 +15,6 @@ export default new Vuex.Store({
     adminTools: false,
     showingSignUp: false,
     sidebarOpen: false,
-    showDeleteModal: false,
     uuid: null,
     channelGroup: null,
     channelGroupConnected: false,
@@ -208,7 +207,7 @@ export default new Vuex.Store({
     },
     removeMessageFromChannel(state, { channelId, timeToken }) {
       const channel = state.channels.find(({ id }) => id === channelId);
-      channel.messages.filter((message) => message.time !== timeToken);
+      channel.messages = channel.messages.filter((message) => message.id !== timeToken);
     },
     addTypingUserToChannel(state, { channelId, user }) {
       const channel = state.channels.find(({ id }) => id === channelId);
@@ -224,9 +223,6 @@ export default new Vuex.Store({
     },
     showSignUp(state, isShowing) {
       state.showingSignUp = isShowing;
-    },
-    showDeleteModal(state, isShowing) {
-      state.showDeleteModal = isShowing;
     },
     setAdmin(state, value) {
       state.isAdmin = value;
@@ -586,20 +582,33 @@ export default new Vuex.Store({
       dispatch('initChannels');
       dispatch('verifyAdmin');
     },
-    async removeMessage({ state, commit }, { messageId, channelId }) {
+    confirmMessageRemoval() {
+      return new Promise((y) => {
+        Vue.$confirm({
+          title: 'Delete message',
+          message: 'Are you sure you want to delete this message? This cannot be undone.',
+          button: {
+            yes: 'Delete',
+            no: 'Cancel'
+          },
+          callback: (confirm) => confirm && y()
+        });
+      });
+    },
+    async removeMessage({ state, dispatch }, { messageId, channelId }) {
+      if (!state.isAdmin) {
+        console.log('not allowed to remove');
+      }
       try {
-        if (!state.isAdmin) {
-          console.log('not allowed to remove');
-        }
+        await dispatch('confirmMessageRemoval');
         const token = (localStorage || {}).token || (sessionStorage || {}).token;
+        if (!token) return;
         await axios.delete(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me/chat/channel/${channelId}/message/${messageId}`, {
           headers: {
             Authorization: 'Bearer ' + token
           }
         });
-        commit('showDeleteModal', false);
       } catch(e) {
-        commit('showDeleteModal', false);
         console.log('failed to remove message');
       }
     }

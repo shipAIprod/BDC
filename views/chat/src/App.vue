@@ -1,6 +1,7 @@
 <template>
   <div id="app">
     <Chat />
+    <vue-confirm-dialog></vue-confirm-dialog>
   </div>
 </template>
 
