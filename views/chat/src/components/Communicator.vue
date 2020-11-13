@@ -15,13 +15,18 @@
         </div>
         <div class="button">
           <div class="wrap">
-            <button type="button" @click="openEmojiPicker">
+            <button v-if="!isPickerOpen" type="button" @click="openEmojiPicker">
               <fa-icon 
                 :icon="['fas', 'smile']" 
                 size="lg" 
               />
             </button>
-            <div v-if="isPickerOpen" class="overlay"></div>
+            <button v-if="isPickerOpen" type="button">
+              <fa-icon 
+                :icon="['fas', 'smile']" 
+                size="lg" 
+              />
+            </button>
           </div>
         </div>
         <div class="button">
@@ -306,6 +311,10 @@ form {
       -moz-osx-font-smoothing: grayscale;
       color: rgb(47, 49, 56);
       max-width: 100%;
+    }
+
+    .emoji-mart-emoji {
+      cursor: pointer;
     }
 
     .emoji-mart-scroll {
