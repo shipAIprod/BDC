@@ -15,7 +15,7 @@
         </div>
         <div class="button">
           <div class="wrap">
-            <button type="button" @click="openEmojiPicker">
+            <button :class="{ selected: isPickerOpen }" type="button" @click="openEmojiPicker">
               <fa-icon 
                 :icon="['fas', 'smile']" 
                 size="lg" 
@@ -251,6 +251,7 @@ form {
       right: 0;
       bottom: 0;
       z-index: 1;
+      cursor: pointer;
     }
   }
 
@@ -269,8 +270,11 @@ form {
     &:focus {
       outline: none;
       box-shadow: none;
+      background: none;
+      color: rgba(47, 49, 56, 0.6);
     }
 
+    &.selected,
     &:hover {
       background: rgba(234, 235, 239, 0.5);
       color: rgb(47, 49, 56);
