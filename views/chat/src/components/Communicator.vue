@@ -158,7 +158,7 @@ export default {
     fileSelected() {
       this.attachment = this.$refs.communicatorFileUpload.files[0];
       const reader = new FileReader();
-      reader.addEventListener("load", () => {
+      reader.addEventListener('load', () => {
         this.attachmentThumb = reader.result;
       }, false);
       reader.readAsDataURL(this.attachment);
