@@ -41,6 +41,7 @@
         @blur="onPickerBlur"
       >
         <picker
+          class="pickerElement"
           set="apple"
           :data="emojiData"
           :show-preview="false"
@@ -48,7 +49,6 @@
           :show-categories="false"
           :emoji="'smile'"
           @select="addEmoji"
-          :style="{ height: '210px', border: 0, borderRadius: 0 }"
         />
       </div>
     </form>
@@ -124,7 +124,7 @@ export default {
       'startTyping'
     ]),
     openEmojiPicker() {
-      if(!this.isPickerOpen) {
+      if (!this.isPickerOpen) {
         this.$refs.picker.focus();
         this.isPickerOpen = true;
       }
@@ -299,6 +299,12 @@ form {
   overflow: hidden;
   transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   
+  > * {
+    height: 210px;
+    border: 0;
+    border-radius: 0;
+  }
+
   ::v-deep {
     .emoji-mart {
       font-family: Poppins, Avenir, Helvetica, Arial, sans-serif;
