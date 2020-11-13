@@ -25,7 +25,7 @@
           </div>
         </div>
         <div class="button">
-          <button ref="sendMessage" type="submit">
+          <button type="submit">
             <fa-icon 
               :icon="['fas', 'paper-plane']" 
               size="lg"
@@ -80,7 +80,6 @@ export default {
     return {
       message: '',
       isPickerOpen: false,
-      inputInFocus: false,
       emojiData: new EmojiIndex(emojiData, {
         exclude: ['flags', 'nature', 'foods', 'activity', 'places', 'objects', 'symbols']
       })
