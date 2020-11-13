@@ -172,7 +172,7 @@ section {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 20px 20px 0;
+  padding: 20px 20px 4px;
   max-height: calc(100% - 60px);
   box-sizing: border-box;
   overflow-y: scroll;
@@ -186,7 +186,7 @@ section {
 .divider {
   position: relative;
   text-align: center;
-  margin: -20px 0;
+  margin: -15px 0;
 
   .wrap {
     position: relative;
