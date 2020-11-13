@@ -33,6 +33,7 @@
           :sender="message.sender"
         />
       </div>
+      <div class="gap"></div>
       <p v-if="activeChannel.init" class="empty">{{emptyText}}</p>
     </div>
   </section>
@@ -172,7 +173,7 @@ section {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 20px 20px 4px;
+  padding: 20px 20px 0;
   max-height: calc(100% - 60px);
   box-sizing: border-box;
   overflow-y: scroll;
@@ -220,7 +221,7 @@ section {
 }
 
 .gap {
-  height: 65px;
+  height: 10px;
 }
 
 p.empty {
