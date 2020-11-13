@@ -271,6 +271,10 @@ form {
     transition: background 250ms ease-out,
       color 250ms ease-out;
 
+    &:focus {
+      outline: none;
+    }
+    
     &:hover {
       background: rgba(234, 235, 239, 0.5);
       color: rgb(47, 49, 56);
