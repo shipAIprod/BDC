@@ -11,6 +11,7 @@
             v-model="message"
             :placeholder="placeholder"
             @keyup="keyUp"
+            @focus="inputFocus"
           />
         </div>
         <div class="button">
@@ -123,6 +124,13 @@ export default {
       'stopTyping',
       'startTyping'
     ]),
+    scroll() {
+      const el = document.getElementById('messages');
+      el.scrollTop = el.scrollHeight;
+    },
+    inputFocus() {
+      this.scroll();
+    },
     openEmojiPicker() {
       if(!this.isPickerOpen) {
         this.$refs.picker.focus();
