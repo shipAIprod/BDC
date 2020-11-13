@@ -15,18 +15,13 @@
         </div>
         <div class="button">
           <div class="wrap">
-            <button v-if="!isPickerOpen" type="button" @click="openEmojiPicker">
+            <button type="button" @click="openEmojiPicker">
               <fa-icon 
                 :icon="['fas', 'smile']" 
                 size="lg" 
               />
             </button>
-            <button v-if="isPickerOpen" type="button">
-              <fa-icon 
-                :icon="['fas', 'smile']" 
-                size="lg" 
-              />
-            </button>
+            <div v-if="isPickerOpen" class="overlay"></div>
           </div>
         </div>
         <div class="button">
@@ -273,8 +268,9 @@ form {
 
     &:focus {
       outline: none;
+      box-shadow: none;
     }
-    
+
     &:hover {
       background: rgba(234, 235, 239, 0.5);
       color: rgb(47, 49, 56);
