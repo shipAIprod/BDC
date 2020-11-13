@@ -11,8 +11,6 @@
             v-model="message"
             :placeholder="placeholder"
             @keyup="keyUp"
-            @focus="inputFocus"
-            @blur="inputBlur"
           />
         </div>
         <div class="button">
@@ -126,12 +124,6 @@ export default {
       'stopTyping',
       'startTyping'
     ]),
-    inputFocus() {
-      this.inputInFocus = true;
-    },
-    inputBlur() {
-      this.inputInFocus = false;
-    },
     openEmojiPicker() {
       if(!this.isPickerOpen) {
         this.$refs.picker.focus();
@@ -165,9 +157,6 @@ export default {
     submit(e) {
       e.stopPropagation();
       e.preventDefault();
-      if(this.inputInFocus) {
-        this.$refs.input.focus();
-      }
       if(this.message.length === 0) {
         return;
       }
