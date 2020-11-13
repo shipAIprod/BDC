@@ -77,6 +77,6 @@ var SingleFeedbackView = (function () {
   return {
     add: appendFeedback,
     clear: clear,
-    refresh: refresh,
+    refresh: refresh
   };
 })();
