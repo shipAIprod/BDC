@@ -25,7 +25,7 @@
           </div>
         </div>
         <div class="button">
-          <button type="submit">
+          <button ref="sendMessage" type="submit">
             <fa-icon 
               :icon="['fas', 'paper-plane']" 
               size="lg"
@@ -156,6 +156,7 @@ export default {
     submit(e) {
       e.stopPropagation();
       e.preventDefault();
+      this.$refs.input.focus();
       if(this.message.length === 0) {
         return;
       }
