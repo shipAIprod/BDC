@@ -33,8 +33,8 @@
           :sender="message.sender"
         />
       </div>
-      <div class="gap"></div>
       <p v-if="activeChannel.init" class="empty">{{emptyText}}</p>
+      <div class="gap"></div>
     </div>
   </section>
 </template>
