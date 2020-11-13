@@ -221,7 +221,7 @@ section {
 }
 
 .gap {
-  height: 10px;
+  height: 5px;
 }
 
 p.empty {
