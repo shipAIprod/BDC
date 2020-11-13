@@ -33,6 +33,7 @@
           :sender="message.sender"
         />
       </div>
+      <div class="gap"></div>
       <p v-if="activeChannel.init" class="empty">{{emptyText}}</p>
     </div>
   </section>
@@ -186,7 +187,7 @@ section {
 .divider {
   position: relative;
   text-align: center;
-  margin: -20px 0;
+  margin: -15px 0;
 
   .wrap {
     position: relative;
@@ -220,7 +221,7 @@ section {
 }
 
 .gap {
-  height: 65px;
+  height: 5px;
 }
 
 p.empty {
