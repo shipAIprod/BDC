@@ -20,6 +20,7 @@ router.delete('/', controller.logout);
 router.get('/facebook', passport.authenticate('facebook', {
   scope: 'email',
   session: false,
+  authType: 'reauthenticate'
 }));
 
 router.get('/google', passport.authenticate('google', {
@@ -28,6 +29,7 @@ router.get('/google', passport.authenticate('google', {
     'https://www.googleapis.com/auth/userinfo.profile',
   ],
   session: false,
+  prompt: 'select_account'
 }));
 
 router.get('/social',
