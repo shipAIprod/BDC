@@ -1,6 +1,6 @@
 <template>
   <section 
-    rel="userCard"
+    ref="userCard"
     tabindex="0"
     :style="userCardPosition"
     @blur="blur"
