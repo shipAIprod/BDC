@@ -41,6 +41,7 @@ export default {
   methods: {
     openContactCard(e) {
       e.preventDefault();
+      e.stopPropagation();
       this.positionCard();
       this.$refs.tooltip.focus();
     },
