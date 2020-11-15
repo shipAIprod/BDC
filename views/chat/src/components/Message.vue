@@ -47,7 +47,7 @@ export default {
     positionCard() {
       const buffer = 68;
       const browserHeight = window.innerHeight;
-      const textTop = this.$refs.text.getBoundingClientRect().top - 12;
+      const textTop = this.$refs.text.getBoundingClientRect().top - 20;
       const tooltipHeight = this.$refs.tooltip.clientHeight;
 
       console.log(browserHeight, textTop, tooltipHeight);
