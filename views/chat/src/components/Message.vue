@@ -41,8 +41,8 @@ export default {
   methods: {
     openContactCard(e) {
       e.preventDefault();
+      this.positionCard();
       this.$refs.tooltip.focus(); 
-      // this.positionCard();
     },
     positionCard() {
       const buffer = 67;
