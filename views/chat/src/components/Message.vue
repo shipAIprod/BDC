@@ -73,7 +73,7 @@ export default {
   }
 
   &:hover {
-    background: rgba(234, 235, 239, 0.5);   
+    background: rgba(234, 235, 239, 0.5);
   }
 }
 
@@ -142,6 +142,10 @@ export default {
   right: 0;
   bottom: 60px;
   display: none;
+
+  @media only screen and (max-width: 768px) {
+    left: 0;
+  }
 }
 
 .time {
