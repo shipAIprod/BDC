@@ -124,6 +124,7 @@ export default {
     opacity: 1;
     left: auto;
     display: inline-block;
+    outline: none;
   }
 }
 
