@@ -5,7 +5,7 @@
     </div>
     <div class="main">
       <div class="name">
-        <span ref="text" @click="openContactCard">{{sender.name}}</span>
+        <a ref="text" @click="openContactCard">{{sender.name}}</a>
         <div ref="tooltip" tabindex="0" class="tooltip" :style="tooltipStyle">
           <UserCard :user="sender" />
         </div>
@@ -43,7 +43,7 @@ export default {
       e.preventDefault();
       e.stopPropagation();
       this.positionCard();
-      this.$refs.tooltip.focus();
+      // this.$refs.tooltip.focus();
       return false;
     },
     positionCard() {
