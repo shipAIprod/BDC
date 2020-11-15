@@ -44,6 +44,7 @@ export default {
       e.stopPropagation();
       this.positionCard();
       this.$refs.tooltip.focus();
+      return false;
     },
     positionCard() {
       const buffer = 66;
