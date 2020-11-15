@@ -1,6 +1,11 @@
 <template>
-  <section rel="usercard" tabindex="0" :style="userCardPosition">
-    <div class="align">
+  <section 
+    rel="userCard"
+    tabindex="0"
+    :style="userCardPosition"
+    @blur="blur"
+  >
+    <div v-if="contextUser" class="align">
       <div class="sidebar">
         <Avatar 
           size="large"
@@ -43,13 +48,25 @@ export default {
   computed: {
     ...mapState([
       'contextUser',
+      'showUserCard',
       'userCardPosition'
     ])
   },
   methods: {
     ...mapActions([
+      'setContextUser',
       'setActiveChannelById'
-    ])
+    ]),
+    blur() {
+      this.setContextUser(null);
+    }
+  },
+  watch: {
+    contextUser(user) {
+      if(user) {
+        this.$refs.userCard.focus();
+      }
+    }
   }
 }
 </script>
@@ -69,12 +86,11 @@ section {
   overflow: hidden;
   box-sizing: border-box;
   width: 300px;
-  z-index: 3;
+  z-index: 100;
   transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 
   &:focus {
     opacity: 1;
-    left: auto;
     display: inline-block;
     outline: none;
   }
