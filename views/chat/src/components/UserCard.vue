@@ -55,16 +55,16 @@ section {
 }
 
 .main {
-  padding: 10px 0 0 12px;
+  padding: 0 0 0 12px;
   display: table-cell;
   vertical-align: top;
 }
 
 label {
   display: block;
-  font-size: 12.8px;
+  font-size: 11.2px;
   color: rgba(47, 49, 56, 0.35);
-  margin: 8px 0 0 0;
+  margin: 12px 0 0 0;
 }
 
 span {
