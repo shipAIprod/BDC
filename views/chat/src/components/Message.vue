@@ -5,8 +5,8 @@
     </div>
     <div class="main">
       <div class="name">
-        <a @click="openContactCard">{{sender.name}}</a>
-        <div ref="tooltip" tabindex="0" class="tooltip">
+        <a ref="text" @click="openContactCard">{{sender.name}}</a>
+        <div ref="tooltip" tabindex="0" class="tooltip" :style="tooltipStyle">
           <UserCard :user="sender" />
         </div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
@@ -26,6 +26,13 @@ export default {
     Avatar,
     UserCard
   },
+  data() {
+    return {
+      tooltipStyle: {
+        top: 0
+      }
+    }
+  },  
   props: [
     'sender',
     'text',
@@ -34,7 +41,23 @@ export default {
   methods: {
     openContactCard(e) {
       e.preventDefault();
+      this.positionCard();
       this.$refs.tooltip.focus();
+    },
+    positionCard() {
+      const buffer = 64;
+      const browserHeight = window.innerHeight;
+      const textTop = this.$refs.text.getBoundingClientRect().top;
+      const tooltipHeight = this.$refs.tooltip.clientHeight;
+
+      console.log(browserHeight, textTop, tooltipHeight);
+      if(textTop + tooltipHeight > browserHeight) {
+        this.tooltipStyle.top = `${browserHeight - tooltipHeight - buffer}px`;
+      } else if(textTop < buffer) {
+        this.tooltipStyle.top = `${buffer}px`;
+      } else {
+        this.tooltipStyle.top = 0;
+      }
     }
   }
 }

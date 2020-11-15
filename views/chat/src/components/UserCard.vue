@@ -1,12 +1,16 @@
 <template>
   <section>
-    <Avatar 
-      size="large"
-      :name="user.name"
-      :image="user.avatar"
-    />
-    {{user}}
-    <button>Message</button>
+    <div class="sidebar">
+      <Avatar 
+        size="large"
+        :name="user.name"
+        :image="user.avatar"
+      />
+      <div class="main">
+        {{user}}
+        <button>Message</button>
+      </div>
+    </div>
   </section>
 </template>
 
