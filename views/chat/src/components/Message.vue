@@ -104,6 +104,7 @@ export default {
 
   a {
     color: rgba(47, 49, 56, 1);
+    cursor: pointer;
 
     &:hover {
       text-decoration: underline;

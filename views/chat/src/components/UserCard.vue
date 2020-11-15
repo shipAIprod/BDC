@@ -8,12 +8,12 @@
       />
     </div>
     <div class="main">
-      <div>
+      <div class="row">
         <label>Name</label>
         <span>{{user.name}}</span>
       </div>
       
-      <div v-if="user.email">
+      <div v-if="user.email" class="row">
         <label>Email Address</label>
         <span>{{user.email}}</span>
       </div>
@@ -72,9 +72,15 @@ label {
   font-size: 11.2px;
   color: rgba(47, 49, 56, 0.35);
   margin: 12px 0 0 0;
+}
+
+.row {
 
   &:first-child {
-    margin-top: 0;
+
+    label {
+      margin-top: 0;
+    }
   }
 }
 
