@@ -5,7 +5,17 @@
     </div>
     <div class="main">
       <div class="name">
-        {{sender.name}}<span class="time">{{time/10000 | moment('h:mm A')}}</span>
+        <a @click="openContactCard">{{sender.name}}</a>
+        <div class="tooltip">
+          <UserCard
+            ref="tooltip"
+            :uuid="sender.uuid"
+            :name="sender.name"
+            :avatar="sender.avatar"
+            :email="sender.email"
+          />
+        </div>
+        <span class="time">{{time/10000 | moment('h:mm A')}}</span>
       </div>
       <p v-html="text" v-linkified></p>
     </div>
@@ -14,17 +24,25 @@
 
 <script>
 import Avatar from '@/components/Avatar';
+import UserCard from '@/components/UserCard';
 
 export default {
   name: 'Message',
   components: {
-    Avatar
+    Avatar,
+    UserCard
   },
   props: [
     'sender',
     'text',
     'time'
-  ]
+  ],
+  methods: {
+    openContactCard(e) {
+      e.preventDefault();
+      this.$refs.tooltip.focus();
+    }
+  }
 }
 </script>
 
@@ -60,11 +78,26 @@ export default {
 }
 
 .name {
+  position: relative;
   font-size: 12.8px;
   line-height: 1;
   color: rgba(47, 49, 56, 1);
   margin: 0;
   font-weight: bold;
+}
+
+.tooltip {
+  display: none;
+  position: absolute;
+  top: 0;
+  background: #fff;
+  padding: 16px;
+  border-radius: 5px;
+  box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
+
+  &:focus {
+    display: inline-block;
+  }
 }
 
 .time {
