@@ -8,10 +8,15 @@
       />
     </div>
     <div class="main">
-      <label>Name</label>
-      <span>{{user.name}}</span>
-      <label>Email Address</label>
-      <span>{{user.email}}</span>
+      <div>
+        <label>Name</label>
+        <span>{{user.name}}</span>
+      </div>
+      
+      <div v-if="user.email">
+        <label>Email Address</label>
+        <span>{{user.email}}</span>
+      </div>
 
       <hr />
       <!-- {{user.active}} -->

@@ -107,6 +107,7 @@ export default {
 
     &:hover {
       text-decoration: underline;
+      opacity: 1;
     }
   }
 }
