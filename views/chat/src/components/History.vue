@@ -36,6 +36,7 @@
       <p v-if="activeChannel.init" class="empty">{{emptyText}}</p>
       <div class="gap"></div>
     </div>
+    <UserCard />
   </section>
 </template>
 
@@ -43,11 +44,13 @@
 import { mapMutations, mapState } from 'vuex';
 
 import Message from '@/components/Message';
+import UserCard from '@/components/UserCard';
 
 export default {
   name: 'History',
   components: {
-    Message
+    Message,
+    UserCard
   },
   computed: {
     emptyText() {

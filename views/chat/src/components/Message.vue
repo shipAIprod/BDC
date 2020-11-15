@@ -6,9 +6,7 @@
     <div class="main">
       <div class="name">
         <a ref="text" @click="openContactCard">{{sender.name}}</a>
-        <div ref="tooltip" tabindex="-1" class="tooltip">
-          <UserCard :user="sender" />
-        </div>
+        <div ref="tooltip"></div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
       </div>
       <p v-html="text" v-linkified></p>
@@ -17,14 +15,14 @@
 </template>
 
 <script>
+import { mapActions } from 'vuex';
+
 import Avatar from '@/components/Avatar';
-import UserCard from '@/components/UserCard';
 
 export default {
   name: 'Message',
   components: {
-    Avatar,
-    UserCard
+    Avatar
   }, 
   props: [
     'sender',
@@ -32,10 +30,15 @@ export default {
     'time'
   ],
   methods: {
+    ...mapActions([
+      'showContactCard'
+    ]),
     openContactCard(e) {
       e.preventDefault();
-      this.positionCard();
-      this.$refs.tooltip.focus(); 
+      this.showContactCard({
+        user: this.sender,
+        el: this.$refs.tooltip
+      });
     },
     positionCard() {
       const tooltipEl = this.$refs.tooltip;
@@ -88,7 +91,6 @@ export default {
 }
 
 .name {
-  position: relative;
   font-size: 12.8px;
   line-height: 1;
   color: rgba(47, 49, 56, 1);
@@ -103,31 +105,6 @@ export default {
       text-decoration: underline;
       opacity: 1;
     }
-  }
-}
-
-.tooltip {
-  position: fixed;
-  display: inline-block;
-  top: 0;
-  left: -10000px;
-  background: #fff;
-  padding: 16px;
-  border-radius: 5px;
-  box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
-  margin: 0 0 0 10px;
-  opacity: 0;
-  overflow: hidden;
-  box-sizing: border-box;
-  width: 300px;
-  z-index: 3;
-  transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
-
-  &:focus {
-    opacity: 1;
-    left: auto;
-    display: inline-block;
-    outline: none;
   }
 }
 

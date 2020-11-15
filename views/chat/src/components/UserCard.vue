@@ -1,32 +1,34 @@
 <template>
-  <section>
-    <div class="sidebar">
-      <Avatar 
-        size="large"
-        :name="user.name"
-        :image="user.avatar"
-      />
-    </div>
-    <div class="main">
-      <div class="row">
-        <label>Name</label>
-        <span>{{user.name}}</span>
+  <section rel="usercard" tabindex="0" :style="userCardPosition">
+    <div class="align">
+      <div class="sidebar">
+        <Avatar 
+          size="large"
+          :name="contextUser.name"
+          :image="contextUser.avatar"
+        />
       </div>
-      
-      <div v-if="user.email" class="row">
-        <label>Email Address</label>
-        <span>{{user.email}}</span>
-      </div>
+      <div class="main">
+        <div class="row">
+          <label>Name</label>
+          <span>{{contextUser.name}}</span>
+        </div>
+        
+        <div v-if="contextUser.email" class="row">
+          <label>Email Address</label>
+          <span>{{contextUser.email}}</span>
+        </div>
 
-      <hr />
-      <!-- {{user.active}} -->
-      <button @click="setActiveChannelById(user.channelId)">Message</button>
+        <hr />
+        <!-- {{contextUser.active}} -->
+        <button @click="setActiveChannelById(contextUser.channelId)">Message</button>
+      </div>
     </div>
   </section>
 </template>
 
 <script>
-import { mapActions } from 'vuex';
+import { mapActions, mapState } from 'vuex';
 
 import Avatar from '@/components/Avatar';
 
@@ -38,6 +40,12 @@ export default {
   components: {
     Avatar
   },
+  computed: {
+    ...mapState([
+      'contextUser',
+      'userCardPosition'
+    ])
+  },
   methods: {
     ...mapActions([
       'setActiveChannelById'
@@ -48,6 +56,31 @@ export default {
 
 <style scoped lang="scss">
 section {
+  position: fixed;
+  display: inline-block;
+  top: 0;
+  // left: -10000px;
+  background: #fff;
+  padding: 16px;
+  border-radius: 5px;
+  box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
+  margin: 0 0 0 10px;
+  // opacity: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 300px;
+  z-index: 3;
+  transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+
+  &:focus {
+    opacity: 1;
+    left: auto;
+    display: inline-block;
+    outline: none;
+  }
+}
+
+.align {
   display: table;
   width: 100%;
   font-weight: normal;
