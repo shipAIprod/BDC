@@ -104,7 +104,7 @@ export default {
 }
 
 .tooltip {
-  position: absolute;
+  position: fixed;
   display: inline-block;
   top: 0;
   left: -10000px;
