@@ -1,13 +1,11 @@
 import BallotError from '../errors/BallotError';
 import PubNub from 'pubnub';
 
-const init = (uuid) => {
-  return new PubNub({
+const init = (uuid) => new PubNub({
     publishKey: process.env.PUBNUB_PUBLISH_KEY,
     subscribeKey: process.env.PUBNUB_SUBSCRIBE_KEY,
     uuid
   });
-};
 
 export const createChannel = async ({ channelId, channelGroup }) => {
   try {
