@@ -6,10 +6,12 @@
         :name="user.name"
         :image="user.avatar"
       />
-      <div class="main">
-        {{user}}
-        <button>Message</button>
-      </div>
+    </div>
+    <div class="main">
+      {{user.name}}
+      {{user.email}}
+      {{user.active}}
+      <button @click="setActiveChannelById(user.channelId)">Message</button>
     </div>
   </section>
 </template>
@@ -36,4 +38,19 @@ export default {
 </script>
 
 <style scoped lang="scss">
+button {
+  margin: 14px 0 0 0;
+  width: 100%;
+  font-size: 16px;
+  font-family: "Poppins";
+  text-align: center;
+  height: 40px;
+  padding: 0 15px;
+  color: #fff;
+  box-sizing: border-box;
+  border-radius: 4px;
+  border: 0;
+  background: #2bbd7e;
+  cursor: pointer;
+}
 </style>
