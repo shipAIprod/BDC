@@ -6,9 +6,8 @@
     <div class="main">
       <div class="name">
         <a @click="openContactCard">{{sender.name}}</a>
-        <div class="tooltip">
+        <div ref="tooltip" class="tooltip">
           <UserCard
-            ref="tooltip"
             :uuid="sender.uuid"
             :name="sender.name"
             :avatar="sender.avatar"
