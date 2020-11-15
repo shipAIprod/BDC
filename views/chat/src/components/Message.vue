@@ -8,6 +8,7 @@
         <a ref="text" @click="openContactCard">{{sender.name}}</a>
         <div ref="tooltip" tabindex="-1" class="tooltip">
           <UserCard :user="sender" />
+          <div class="overlay"></div>
         </div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
       </div>
@@ -115,13 +116,22 @@ export default {
   padding: 16px;
   border-radius: 5px;
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
-  margin: 0 0 0 12px;
+  margin: 0 0 0 10px;
   opacity: 0;
   overflow: hidden;
   box-sizing: border-box;
   width: 300px;
-  z-index: 2;
+  z-index: 3;
   transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+
+  .overlay {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 2;
+  }
 
   &:focus {
     opacity: 1;
