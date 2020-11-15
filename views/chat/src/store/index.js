@@ -259,11 +259,21 @@ export default new Vuex.Store({
           break;
       }
     },
-    chatUser() {
-
+    chatUser({ state, getters }, { action, payload }) {
+      console.log('chat user ws', action, payload);
+      if(payload.accountName !== state.channelGroup) {
+        return;
+      }
+      switch(action) {
+        case 'remove':
+          if(getters.userById(payload.uuid)) {
+            // dispatch('removeUser', getters.userById(payload.uuid));
+          }
+          break;
+      }
     },
     chatUserUpdate({ dispatch, commit, getters, state }, { action, payload }) {
-      console.log('chat user ws', action, payload);
+      console.log('chat user update ws', action, payload);
       switch(action) {
         case 'chatUserUpdate':
           if(payload.accountName === state.channelGroup) {
