@@ -33,7 +33,7 @@
 </template>
 
 <script>
-import { mapActions, mapState } from 'vuex';
+import { mapActions, mapMutations, mapState } from 'vuex';
 
 import Avatar from '@/components/Avatar';
 
@@ -53,8 +53,10 @@ export default {
     ])
   },
   methods: {
+    ...mapMutations([
+      'setContextUser'
+    ]),
     ...mapActions([
-      'setContextUser',
       'setActiveChannelById'
     ]),
     blur() {
