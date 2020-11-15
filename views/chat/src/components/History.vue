@@ -103,7 +103,7 @@ export default {
     ])
   },
   updated() {
-    this.scroll();
+    // this.scroll();
   },
 }
 </script>
