@@ -5,13 +5,14 @@
       :name="user.name"
       :image="user.avatar"
     />
-    {{user.name}}
-    {{user.email}}
+    {{user}}
     <button>Message</button>
   </section>
 </template>
 
 <script>
+import { mapActions } from 'vuex';
+
 import Avatar from '@/components/Avatar';
 
 export default {
@@ -21,6 +22,11 @@ export default {
   ],
   components: {
     Avatar
+  },
+  methods: {
+    ...mapActions([
+      'setActiveChannelById'
+    ])
   }
 }
 </script>
