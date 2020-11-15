@@ -125,7 +125,7 @@ export default {
 
   &:focus {
     opacity: 1;
-    left: 0;
+    left: auto;
     display: inline-block;
     outline: none;
   }
