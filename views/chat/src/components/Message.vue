@@ -43,7 +43,7 @@ export default {
       e.preventDefault();
       e.stopPropagation();
       // this.positionCard();
-      // this.$refs.tooltip.focus();
+      this.$refs.tooltip.focus();
       return false;
     },
     positionCard() {
