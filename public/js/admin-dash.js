@@ -184,7 +184,7 @@ $('.channel-list').on('click', '.delete-channel', function (e) {
 $('.user-list').on('click', '.delete-chat-user', function (e) {
   const guestId = $(this).data('guestId');
   const $row = $(this).closest('tr');
-  removeChatGuest({ guestId: guestId }, function () {
+  removeChatGuest({ userId: userId, guestId: guestId }, function () {
     $row.remove();
   });
 });
@@ -711,9 +711,9 @@ const removeChannel = function({ userId, channelId }, cb) {
   });
 }
 
-const removeChatGuest = function({ guestId }, cb) {
+const removeChatGuest = function({ userId, guestId }, cb) {
   $.ajax({
-    url: basePath + 'api/v1/user/' + userInfo.user.accountName +  '/chat/guest/' + guestId,
+    url: basePath + 'api/v1/user/' + userId +  '/chat/guest/' + guestId,
     type: 'DELETE',
     headers: {
       'Authorization': 'Bearer ' + token
