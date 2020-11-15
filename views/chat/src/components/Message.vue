@@ -101,6 +101,14 @@ export default {
   color: rgba(47, 49, 56, 1);
   margin: 0;
   font-weight: bold;
+
+  a {
+    color: rgba(47, 49, 56, 1);
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
 }
 
 .tooltip {
