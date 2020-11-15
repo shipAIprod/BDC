@@ -6,7 +6,7 @@
     <div class="main">
       <div class="name">
         <a @click="openContactCard">{{sender.name}}</a>
-        <div ref="tooltip" class="tooltip">
+        <div ref="tooltip" tabindex="0" class="tooltip">
           <UserCard
             :uuid="sender.uuid"
             :name="sender.name"
@@ -39,7 +39,6 @@ export default {
   methods: {
     openContactCard(e) {
       e.preventDefault();
-      console.log('x');
       this.$refs.tooltip.focus();
     }
   }
