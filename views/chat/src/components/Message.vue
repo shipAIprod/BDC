@@ -31,29 +31,14 @@ export default {
   ],
   methods: {
     ...mapActions([
-      'showContactCard'
+      'showUserCard'
     ]),
     openContactCard(e) {
       e.preventDefault();
-      this.showContactCard({
+      this.showUserCard({
         user: this.sender,
         el: this.$refs.tooltip
       });
-    },
-    positionCard() {
-      const tooltipEl = this.$refs.tooltip;
-      const buffer = 67;
-      const browserHeight = window.innerHeight;
-      const textTop = this.$refs.text.getBoundingClientRect().top - 22;
-      const tooltipHeight = this.$refs.tooltip.clientHeight;
-
-      if(textTop + tooltipHeight > browserHeight - buffer) {
-        tooltipEl.style.top = `${browserHeight - tooltipHeight - buffer}px`;
-      } else if(textTop < buffer) {
-        tooltipEl.style.top = `${buffer}px`;
-      } else {
-        tooltipEl.style.top = `${textTop}px`;
-      }
     }
   }
 }
