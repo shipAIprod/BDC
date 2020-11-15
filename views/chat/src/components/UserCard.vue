@@ -43,6 +43,10 @@ export default {
 section {
   display: table;
   width: 100%;
+  font-weight: normal;
+  font-size: 14.4px;
+  color: rgba(47, 49, 56, 1);
+  line-height: 1.2;
 }
 
 .sidebar {
@@ -54,6 +58,18 @@ section {
   padding: 10px 0 0 12px;
   display: table-cell;
   vertical-align: top;
+}
+
+label {
+  display: block;
+  font-size: 12.8px;
+  color: rgba(47, 49, 56, 0.35);
+  margin: 8px 0 0 0;
+}
+
+span {
+  display: block;
+  margin: 2px 0 0 0;
 }
 
 button {
