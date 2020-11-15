@@ -56,6 +56,7 @@ export default {
       const textTop = this.$refs.text.getBoundingClientRect().top - 25;
       const tooltipHeight = this.$refs.tooltip.clientHeight;
 
+      //intentionally not using template bindings to avoid a scroll bug
       if(textTop + tooltipHeight > browserHeight - buffer) {
         tooltipEl.style.top = `${browserHeight - tooltipHeight - buffer}px`;
       } else if(textTop < buffer) {
