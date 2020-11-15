@@ -39,6 +39,7 @@ export default {
   methods: {
     openContactCard(e) {
       e.preventDefault();
+      console.log('x');
       this.$refs.tooltip.focus();
     }
   }
@@ -93,6 +94,7 @@ export default {
   padding: 16px;
   border-radius: 5px;
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
+  margin: 0 0 0 6px;
 
   &:focus {
     display: inline-block;
