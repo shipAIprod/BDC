@@ -45,7 +45,7 @@ export default {
       this.$refs.tooltip.focus();
     },
     positionCard() {
-      const buffer = 66;
+      const buffer = 68;
       const browserHeight = window.innerHeight;
       const textTop = this.$refs.text.getBoundingClientRect().top - 12;
       const tooltipHeight = this.$refs.tooltip.clientHeight;

@@ -79,14 +79,14 @@ span {
 }
 
 hr {
-  margin: 10px 0;
+  margin: 12px 0;
   border: 0;
   height: 1px;
   background: rgba(47,49,56,0.1);
 }
 
 button {
-  margin: 14px 0 0 0;
+  margin: 0 0 0 0;
   width: 100%;
   font-size: 16px;
   font-family: "Poppins";
