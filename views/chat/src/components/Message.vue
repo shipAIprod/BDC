@@ -105,8 +105,9 @@ export default {
 
 .tooltip {
   position: absolute;
-  display: none;
+  display: inline-block;
   top: 0;
+  left: -10000px;
   background: #fff;
   padding: 16px;
   border-radius: 5px;
@@ -115,10 +116,12 @@ export default {
   opacity: 0;
   overflow: hidden;
   box-sizing: border-box;
+  width: 300px;
   transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 
   &:focus {
     opacity: 1;
+    left: auto;
     display: inline-block;
   }
 }
