@@ -21,7 +21,6 @@ export default new Vuex.Store({
     channelGroupLoaded: false,
     chatApi: null,
     activeUser: null,
-    contextUser: null,
     activeChannel: null,
     channels: [],
     users: [],
@@ -29,8 +28,7 @@ export default new Vuex.Store({
     typingAfkIntervals: {},
     ballotWSConnected: false,
     subscribeTimeout: undefined,
-    subscribeQueue: [],
-    userCardPosition: {}
+    subscribeQueue: []
   },
   getters: {
     groupChannels(state) {
@@ -116,12 +114,6 @@ export default new Vuex.Store({
     },
     setActiveUser(state, user) {
       state.activeUser = user;
-    },
-    setContextUser(state, user) {
-      state.contextUser = user;
-    },
-    setUserCardPosition(state, { top, left }) {
-      state.userCardPosition = { top, left }
     },
     setUsers(state, users) {
       state.users = users;
@@ -294,25 +286,6 @@ export default new Vuex.Store({
             }
           }
       }
-    },
-    showUserCard({ commit }, { user, el, buffer }) {
-      const browserHeight = window.innerHeight;
-      const offsetTop = el.getBoundingClientRect().top;
-      const offsetLeft = el.getBoundingClientRect().left;
-      const tooltipHeight = el.clientHeight;
-
-      let top = `${offsetTop}px`;
-      if(offsetTop + tooltipHeight > browserHeight - buffer) {
-        top = `${browserHeight - tooltipHeight - buffer}px`;
-      } else if(offsetTop < buffer) {
-        top = `${buffer}px`;
-      }
-
-      commit('setContextUser', user);
-      commit('setUserCardPosition', {
-        top,
-        left: offsetLeft
-      });
     },
     startTyping({ state, commit }) {
       !state.typingInterval && commit('startTyping', () => {

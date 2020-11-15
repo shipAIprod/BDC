@@ -6,7 +6,10 @@
     <div class="main">
       <div class="name">
         <a ref="text" @click="openContactCard">{{sender.name}}</a>
-        <div ref="tooltip"></div>
+        <div ref="tooltip" tabindex="-1" class="tooltip">
+          <UserCard :user="sender" />
+        </div>
+        <div clas="overlay"></div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
       </div>
       <p v-html="text" v-linkified></p>
@@ -15,14 +18,14 @@
 </template>
 
 <script>
-import { mapActions } from 'vuex';
-
 import Avatar from '@/components/Avatar';
+import UserCard from '@/components/UserCard';
 
 export default {
   name: 'Message',
   components: {
-    Avatar
+    Avatar,
+    UserCard
   }, 
   props: [
     'sender',
@@ -30,15 +33,25 @@ export default {
     'time'
   ],
   methods: {
-    ...mapActions([
-      'showUserCard'
-    ]),
     openContactCard(e) {
       e.preventDefault();
-      this.showUserCard({
-        user: this.sender,
-        el: this.$refs.tooltip
-      });
+      this.positionCard();
+      this.$refs.tooltip.focus(); 
+    },
+    positionCard() {
+      const tooltipEl = this.$refs.tooltip;
+      const buffer = 67;
+      const browserHeight = window.innerHeight;
+      const textTop = this.$refs.text.getBoundingClientRect().top - 22;
+      const tooltipHeight = this.$refs.tooltip.clientHeight;
+
+      if(textTop + tooltipHeight > browserHeight - buffer) {
+        tooltipEl.style.top = `${browserHeight - tooltipHeight - buffer}px`;
+      } else if(textTop < buffer) {
+        tooltipEl.style.top = `${buffer}px`;
+      } else {
+        tooltipEl.style.top = `${textTop}px`;
+      }
     }
   }
 }
@@ -90,6 +103,31 @@ export default {
       text-decoration: underline;
       opacity: 1;
     }
+  }
+}
+
+.tooltip {
+  position: fixed;
+  display: inline-block;
+  top: 0;
+  left: -10000px;
+  background: #fff;
+  padding: 16px;
+  border-radius: 5px;
+  box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
+  margin: 0 0 0 10px;
+  opacity: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 300px;
+  z-index: 3;
+  transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+
+  &:focus {
+    opacity: 1;
+    left: auto;
+    display: inline-block;
+    outline: none;
   }
 }
 
