@@ -42,7 +42,7 @@ export default {
     openContactCard(e) {
       e.preventDefault();
       e.stopPropagation();
-      this.positionCard();
+      // this.positionCard();
       // this.$refs.tooltip.focus();
       return false;
     },
