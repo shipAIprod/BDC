@@ -263,7 +263,7 @@ export default new Vuex.Store({
           break;
       }
     },
-    chatUser({ state, getters }, { action, payload }) {
+    chatUser({ state, dispatch, getters }, { action, payload }) {
       console.log('chat user ws', action, payload);
       if(payload.channelGroup !== state.channelGroup) {
         return;
