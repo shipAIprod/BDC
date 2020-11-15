@@ -87,17 +87,22 @@ export default {
 }
 
 .tooltip {
-  display: none;
   position: absolute;
+  display: inline-block;
   top: 0;
   background: #fff;
   padding: 16px;
   border-radius: 5px;
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
   margin: 0 0 0 6px;
+  height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 
   &:focus {
-    display: inline-block;
+    height: auto;
+    opacity: 1;
   }
 }
 
