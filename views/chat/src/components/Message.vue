@@ -117,7 +117,7 @@ export default {
   overflow: hidden;
   box-sizing: border-box;
   width: 300px;
-  z-index: 1;
+  z-index: 2;
   transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 
   &:focus {
