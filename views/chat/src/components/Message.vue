@@ -47,11 +47,11 @@ export default {
     positionCard() {
       const buffer = 66;
       const browserHeight = window.innerHeight;
-      const textTop = this.$refs.text.getBoundingClientRect().top;
+      const textTop = this.$refs.text.getBoundingClientRect().top - 10;
       const tooltipHeight = this.$refs.tooltip.clientHeight;
 
       console.log(browserHeight, textTop, tooltipHeight);
-      if(textTop + tooltipHeight > browserHeight) {
+      if(textTop + tooltipHeight > browserHeight - buffer) {
         this.tooltipStyle.top = `${browserHeight - tooltipHeight - buffer}px`;
       } else if(textTop < buffer) {
         this.tooltipStyle.top = `${buffer}px`;
