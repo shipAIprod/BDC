@@ -1,12 +1,12 @@
 <template>
-  <div class="message">
+  <div class="message" :class="{ tooltipActive }">
     <div class="sidebar">
       <Avatar :name="sender.name" :image="sender.avatar" />
     </div>
     <div class="main">
       <div class="name">
         <a ref="text" @click="openContactCard">{{sender.name}}</a>
-        <div ref="tooltip" tabindex="-1" class="tooltip">
+        <div ref="tooltip" tabindex="-1" class="tooltip" @blur="tooltipBlur">
           <UserCard :user="sender" />
         </div>
         <div class="overlay"></div>
@@ -32,11 +32,20 @@ export default {
     'text',
     'time'
   ],
+  data() {
+    return {
+      tooltipActive: false
+    }
+  },
   methods: {
+    tooltipBlur() {
+      this.tooltipActive = false;
+    },
     openContactCard(e) {
       e.preventDefault();
       this.positionCard();
-      this.$refs.tooltip.focus(); 
+      this.$refs.tooltip.focus();
+      this.tooltipActive = true; 
     },
     positionCard() {
       const tooltipEl = this.$refs.tooltip;
@@ -74,6 +83,13 @@ export default {
 
   &:hover {
     background: rgba(234, 235, 239, 0.5);
+  }
+
+  &.tooltipActive {
+
+    &:hover {
+      background: none;
+    }
   }
 }
 
