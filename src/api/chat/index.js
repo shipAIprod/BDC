@@ -7,6 +7,22 @@ import BallotError from '../../lib/errors/BallotError';
 
 const getAvatarURL = (avatar) => `${process.env.CHAT_S3_URL}${avatar}`;
 
+export const attachGuest = async (req, res, next, guestId) => {
+  try {
+    const guest = await chatLib.getUser(guestId);
+    if (!guest) {
+      throw new BallotError({ message: 'guest not found', id: 'GUEST_NOT_FOUND', statusCode: 404 });
+    }
+    req.data = {
+      ...req.data,
+      guest
+    };
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
 export const createChannel = [
   checkBody('name').isString().not().isEmpty(),
   checkBody('channelId').isString().not().isEmpty(),
@@ -116,7 +132,7 @@ export const checkOwner = async (req, res, next) => {
   } catch (e) {
     next(e);
   }
-}
+};
 
 export const resetMessages = async (req, res, next) => {
   try {
@@ -132,6 +148,30 @@ export const resetMessages = async (req, res, next) => {
     clients.broadcast('/user', accountName, 'resetChatMessages', {
       action: 'resetMessages',
       channelGroup: accountName
+    });
+    res.sendStatus(204);
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const removeGuest = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          accountName
+        },
+        guest: {
+          id: guestId
+        }
+      }
+    } = req;
+    await chatLib.setUserMeta({ uuid: guestId });
+    clients.broadcast('/user', accountName, 'chatGuest', {
+      action: 'remove',
+      channelGroup: accountName,
+      guestId
     });
     res.sendStatus(204);
   } catch (e) {

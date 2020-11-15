@@ -181,6 +181,14 @@ $('.channel-list').on('click', '.delete-channel', function (e) {
   });
 });
 
+$('.user-list').on('click', '.delete-chat-user', function (e) {
+  const guestId = $(this).data('guestId');
+  const $row = $(this).closest('tr');
+  removeChatGuest({ guestId: guestId }, function () {
+    $row.remove();
+  });
+});
+
 $('#reset-messages').on('click', function(e) {
   if (!channels.length) {
     UiNotification.new('There is no message to remove', {
@@ -703,7 +711,7 @@ const removeChannel = function({ userId, channelId }, cb) {
   });
 }
 
-const removeUser = function({ guestId }, cb) {
+const removeChatGuest = function({ guestId }, cb) {
   $.ajax({
     url: baseGWPath + '/api/user/' + userInfo.user.accountName +  '/chat/guest/' + guestId,
     type: 'DELETE',

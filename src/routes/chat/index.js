@@ -4,6 +4,8 @@ import assetApi from '../../api/assets';
 
 const router = express.Router();
 
+router.param('guestId', chatApi.attachGuest);
+
 router.post('/channel',
   assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
   chatApi.createChannel
@@ -14,6 +16,10 @@ router.delete('/channel/:channelId',
 router.delete('/messages',
   chatApi.checkOwner,
   chatApi.resetMessages
+);
+router.delete('/guest/:guestId',
+  chatApi.checkOwner,
+  chatApi.removeGuest
 );
 
 module.exports = router;
