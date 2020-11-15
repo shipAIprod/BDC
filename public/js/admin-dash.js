@@ -615,12 +615,12 @@ const addChannelRow = function ({ id, name, avatar, description }) {
   $('.channel-list table').append(row);
 };
 
-const addUserRow = function ({ id, name, avatar, email }) {
+const addUserRow = function ({ id, name, custom, email }) {
   const row = $('.template .user-item').clone();
   row.find('.user-uuid').text(id);
   row.find('.user-name').text(name);
-  if (avatar) {
-    row.find('.user-avatar').find('img').attr('src', avatar);
+  if ((custom || {}).avatar) {
+    row.find('.user-avatar').find('img').attr('src', custom.avatar);
   } else {
     row.find('.user-avatar').find('img').remove();
   }

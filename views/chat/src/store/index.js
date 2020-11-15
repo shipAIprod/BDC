@@ -259,6 +259,9 @@ export default new Vuex.Store({
           break;
       }
     },
+    chatUser() {
+
+    },
     chatUserUpdate({ dispatch, commit, getters, state }, { action, payload }) {
       console.log('chat user ws', action, payload);
       switch(action) {

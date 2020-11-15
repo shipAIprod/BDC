@@ -186,15 +186,15 @@ export const removeGuest = async (req, res, next) => {
           accountName
         },
         guest: {
-          id: guestId
+          id: uuid
         }
       }
     } = req;
-    await chatLib.setUserMeta({ uuid: guestId });
-    clients.broadcast('/user', accountName, 'chatGuest', {
+    await chatLib.setUserMeta({ uuid });
+    clients.broadcast('/user', accountName, 'chatUser', {
       action: 'remove',
       channelGroup: accountName,
-      guestId
+      uuid
     });
     res.sendStatus(204);
   } catch (e) {
