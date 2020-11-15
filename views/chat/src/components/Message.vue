@@ -5,7 +5,7 @@
     </div>
     <div class="main">
       <div class="name">
-        <a ref="text" @click="openContactCard">{{sender.name}}</a>
+        <span ref="text" @click="openContactCard">{{sender.name}}</span>
         <div ref="tooltip" tabindex="0" class="tooltip" :style="tooltipStyle">
           <UserCard :user="sender" />
         </div>
