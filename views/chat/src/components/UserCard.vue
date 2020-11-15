@@ -12,6 +12,8 @@
       <span>{{user.name}}</span>
       <label>Email Address</label>
       <span>{{user.email}}</span>
+
+      <hr />
       <!-- {{user.active}} -->
       <button @click="setActiveChannelById(user.channelId)">Message</button>
     </div>
@@ -74,6 +76,13 @@ label {
 span {
   display: block;
   margin: 2px 0 0 0;
+}
+
+hr {
+  margin: 10px 0;
+  border: 0;
+  height: 1px;
+  background: rgba(47,49,56,0.1);
 }
 
 button {
