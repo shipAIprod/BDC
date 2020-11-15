@@ -9,7 +9,6 @@
         <div ref="tooltip" tabindex="-1" class="tooltip">
           <UserCard :user="sender" />
         </div>
-        <div clas="overlay"></div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
       </div>
       <p v-html="text" v-linkified></p>
