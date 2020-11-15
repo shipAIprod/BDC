@@ -274,34 +274,29 @@ export default new Vuex.Store({
             dispatch('removeUser', getters.userById(payload.uuid));
           }
           break;
-      }
-    },
-    chatUserUpdate({ dispatch, commit, getters, state }, { action, payload }) {
-      console.log('chat user update ws', action, payload);
-      switch(action) {
-        case 'chatUserUpdate':
-          if(payload.accountName === state.channelGroup) {
-            if(getters.userById(payload.uuid)) {
-              commit('updateUser', {
-                uuid: payload.uuid,
-                name: payload.name,  
-                email: payload.email,
-                avatar: payload.avatar
-              });
-              commit('updateChannel', {
-                id: getters.directChannelId(payload.uuid),
-                name: payload.name,
-              });
-            } else {
-              commit('addUser', new User({
-                uuid: payload.uuid,
-                name: payload.name,
-                email: payload.email,
-                avatar: payload.avatar
-              }));
-              dispatch('initUser', getters.userById(payload.uuid));
-            }
+        case 'create':
+        case 'update':
+          if(getters.userById(payload.uuid)) {
+            commit('updateUser', {
+              uuid: payload.uuid,
+              name: payload.name,  
+              email: payload.email,
+              avatar: payload.avatar
+            });
+            commit('updateChannel', {
+              id: getters.directChannelId(payload.uuid),
+              name: payload.name,
+            });
+          } else {
+            commit('addUser', new User({
+              uuid: payload.uuid,
+              name: payload.name,
+              email: payload.email,
+              avatar: payload.avatar
+            }));
+            dispatch('initUser', getters.userById(payload.uuid));
           }
+          break;
       }
     },
     startTyping({ state, commit }) {
