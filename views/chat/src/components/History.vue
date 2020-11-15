@@ -14,7 +14,7 @@
       </div>
     </div>
     
-    <div class="messages" id="messages" v-chat-scroll>
+    <div class="messages" id="messages">
       <div 
         class="day"
         v-for="(day, key) in groupDays" :key="key"
@@ -103,7 +103,7 @@ export default {
     ])
   },
   updated() {
-    // this.scroll();
+    this.scroll();
   },
 }
 </script>
