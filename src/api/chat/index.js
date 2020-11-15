@@ -155,6 +155,29 @@ export const resetMessages = async (req, res, next) => {
   }
 };
 
+export const checkGuestOwner = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          accountName
+        },
+        guest
+      }
+    } = req;
+    if (accountName !== (guest.custom || {}).channelGroup) {
+      throw new BallotError({
+        message: 'You cannot modify this guest',
+        id: 'CHAT_IS_GUEST_OWNER',
+        statusCode: 401
+      });
+    }
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
 export const removeGuest = async (req, res, next) => {
   try {
     const {

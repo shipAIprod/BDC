@@ -18,7 +18,7 @@ router.delete('/messages',
   chatApi.resetMessages
 );
 router.delete('/guest/:guestId',
-  chatApi.checkOwner,
+  chatApi.checkGuestOwner,
   chatApi.removeGuest
 );
 
