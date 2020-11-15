@@ -625,7 +625,7 @@ const addUserRow = function ({ id, name, avatar, email }) {
     row.find('.user-avatar').find('img').remove();
   }
   row.find('.user-email').text(email);
-  row.find('button').data('userUuid', id);
+  row.find('button').data('guestId', id);
   $('.user-list table').append(row);
 };
 
