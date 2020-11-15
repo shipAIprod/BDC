@@ -41,7 +41,7 @@ export default {
       const tooltipEl = this.$refs.tooltip;
       const buffer = 67;
       const browserHeight = window.innerHeight;
-      const textTop = this.$refs.text.getBoundingClientRect().top - 22;
+      const textTop = this.$refs.text.getBoundingClientRect().top - 25;
       const tooltipHeight = this.$refs.tooltip.clientHeight;
 
       if(textTop + tooltipHeight > browserHeight - buffer) {
@@ -114,7 +114,7 @@ export default {
   padding: 16px;
   border-radius: 5px;
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
-  margin: 0 0 0 10px;
+  margin: 0 0 0 9px;
   opacity: 0;
   overflow: hidden;
   box-sizing: border-box;
