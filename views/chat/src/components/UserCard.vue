@@ -8,9 +8,11 @@
       />
     </div>
     <div class="main">
-      {{user.name}}
-      {{user.email}}
-      {{user.active}}
+      <label>Name</label>
+      <span>{{user.name}}</span>
+      <label>Email Address</label>
+      <span>{{user.email}}</span>
+      <!-- {{user.active}} -->
       <button @click="setActiveChannelById(user.channelId)">Message</button>
     </div>
   </section>
@@ -38,6 +40,22 @@ export default {
 </script>
 
 <style scoped lang="scss">
+section {
+  display: table;
+  width: 100%;
+}
+
+.sidebar {
+  width: 1px;
+  display: table-cell;
+}
+
+.main {
+  padding: 10px 0 0 12px;
+  display: table-cell;
+  vertical-align: top;
+}
+
 button {
   margin: 14px 0 0 0;
   width: 100%;
