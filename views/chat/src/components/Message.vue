@@ -9,6 +9,7 @@
         <div ref="tooltip" tabindex="-1" class="tooltip">
           <UserCard :user="sender" />
         </div>
+        <div class="overlay"></div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
       </div>
       <p v-html="text" v-linkified></p>
@@ -114,7 +115,7 @@ export default {
   padding: 16px;
   border-radius: 5px;
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
-  margin: 0 0 0 9px;
+  margin: 0 0 0 8px;
   opacity: 0;
   overflow: hidden;
   box-sizing: border-box;
@@ -127,7 +128,20 @@ export default {
     left: auto;
     display: inline-block;
     outline: none;
+
+    &+ .overlay {
+      display: block;
+    }
   }
+}
+
+.overlay {
+  position: fixed;
+  top: 60px;
+  left: 250px;
+  right: 0;
+  bottom: 60px;
+  display: none;
 }
 
 .time {
