@@ -45,6 +45,7 @@ export default {
       this.$refs.tooltip.focus(); 
     },
     positionCard() {
+      const tooltipEl = this.$refs.tooltip;
       const buffer = 67;
       const browserHeight = window.innerHeight;
       const textTop = this.$refs.text.getBoundingClientRect().top - 22;
@@ -52,11 +53,11 @@ export default {
 
       console.log(this.$refs.tooltip, browserHeight, textTop, tooltipHeight);
       if(textTop + tooltipHeight > browserHeight - buffer) {
-        this.tooltipStyle.top = `${browserHeight - tooltipHeight - buffer}px`;
+        tooltipEl.style.top = `${browserHeight - tooltipHeight - buffer}px`;
       } else if(textTop < buffer) {
-        this.tooltipStyle.top = `${buffer}px`;
+        tooltipEl.style.top = `${buffer}px`;
       } else {
-        this.tooltipStyle.top = `${textTop}px`;
+        tooltipEl.style.top = `${textTop}px`;
       }
     }
   }
