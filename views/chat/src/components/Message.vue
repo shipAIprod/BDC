@@ -42,7 +42,7 @@ export default {
     openContactCard(e) {
       e.preventDefault();
       this.$refs.tooltip.focus(); 
-      this.positionCard();
+      // this.positionCard();
     },
     positionCard() {
       const buffer = 67;
@@ -50,7 +50,7 @@ export default {
       const textTop = this.$refs.text.getBoundingClientRect().top - 22;
       const tooltipHeight = this.$refs.tooltip.clientHeight;
 
-      console.log(browserHeight, textTop, tooltipHeight);
+      console.log(this.$refs.tooltip, browserHeight, textTop, tooltipHeight);
       if(textTop + tooltipHeight > browserHeight - buffer) {
         this.tooltipStyle.top = `${browserHeight - tooltipHeight - buffer}px`;
       } else if(textTop < buffer) {
