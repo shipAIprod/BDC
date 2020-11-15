@@ -78,13 +78,13 @@ section {
   position: fixed;
   display: inline-block;
   top: 0;
-  // left: -10000px;
+  left: -10000px;
   background: #fff;
   padding: 16px;
   border-radius: 5px;
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
   margin: 0 0 0 10px;
-  // opacity: 0;
+  opacity: 0;
   overflow: hidden;
   box-sizing: border-box;
   width: 300px;
