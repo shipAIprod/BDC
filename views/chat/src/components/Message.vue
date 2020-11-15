@@ -7,12 +7,7 @@
       <div class="name">
         <a @click="openContactCard">{{sender.name}}</a>
         <div ref="tooltip" tabindex="0" class="tooltip">
-          <UserCard
-            :uuid="sender.uuid"
-            :name="sender.name"
-            :avatar="sender.avatar"
-            :email="sender.email"
-          />
+          <UserCard :user="sender" />
         </div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
       </div>
@@ -97,6 +92,7 @@ export default {
   height: 0;
   opacity: 0;
   overflow: hidden;
+  box-sizing: border-box;
   transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 
   &:focus {
