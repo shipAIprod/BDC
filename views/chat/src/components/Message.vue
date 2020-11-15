@@ -45,7 +45,7 @@ export default {
       this.$refs.tooltip.focus();
     },
     positionCard() {
-      const buffer = 64;
+      const buffer = 66;
       const browserHeight = window.innerHeight;
       const textTop = this.$refs.text.getBoundingClientRect().top;
       const tooltipHeight = this.$refs.tooltip.clientHeight;
@@ -56,7 +56,7 @@ export default {
       } else if(textTop < buffer) {
         this.tooltipStyle.top = `${buffer}px`;
       } else {
-        this.tooltipStyle.top = 0;
+        this.tooltipStyle.top = `${textTop}px`;
       }
     }
   }
@@ -117,6 +117,7 @@ export default {
   overflow: hidden;
   box-sizing: border-box;
   width: 300px;
+  z-index: 1;
   transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 
   &:focus {
