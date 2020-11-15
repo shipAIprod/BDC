@@ -1,7 +1,7 @@
 <template>
   <div class="message" :class="{ tooltipActive }">
     <div class="sidebar">
-      <Avatar :name="sender.name" :image="sender.avatar" />
+      <Avatar :name="sender.name" :image="sender.avatar" @click="openContactCard" />
     </div>
     <div class="main">
       <div class="name">
@@ -96,6 +96,10 @@ export default {
 .sidebar {
   width: 1px;
   display: table-cell;
+
+  > * {
+    cursor: pointer;
+  }
 }
 
 .main {
