@@ -141,12 +141,9 @@ export default {
   box-sizing: border-box;
   width: 300px;
   z-index: 3;
-  transform: scale(0.9);
-  transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000),
-    transform 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+  transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 
   &:focus {
-    transform: scale(1);
     opacity: 1;
     left: auto;
     display: inline-block;
