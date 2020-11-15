@@ -65,6 +65,10 @@ label {
   font-size: 11.2px;
   color: rgba(47, 49, 56, 0.35);
   margin: 12px 0 0 0;
+
+  &:first-child {
+    margin-top: 0;
+  }
 }
 
 span {
