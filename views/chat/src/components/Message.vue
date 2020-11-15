@@ -112,15 +112,15 @@ export default {
   border-radius: 5px;
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
   margin: 0 0 0 6px;
-  height: 0;
   opacity: 0;
   overflow: hidden;
   box-sizing: border-box;
+  z-index: -1;
   transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 
   &:focus {
-    height: auto;
     opacity: 1;
+    z-index: 1;
   }
 }
 
