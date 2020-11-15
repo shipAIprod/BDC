@@ -6,7 +6,7 @@
     <div class="main">
       <div class="name">
         <a ref="text" @click="openContactCard">{{sender.name}}</a>
-        <div ref="tooltip" tabindex="-1" class="tooltip" :style="tooltipStyle">
+        <div ref="tooltip" tabindex="-1" class="tooltip">
           <UserCard :user="sender" />
         </div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
@@ -25,14 +25,7 @@ export default {
   components: {
     Avatar,
     UserCard
-  },
-  data() {
-    return {
-      tooltipStyle: {
-        top: 0
-      }
-    }
-  },  
+  }, 
   props: [
     'sender',
     'text',
@@ -51,7 +44,6 @@ export default {
       const textTop = this.$refs.text.getBoundingClientRect().top - 22;
       const tooltipHeight = this.$refs.tooltip.clientHeight;
 
-      console.log(this.$refs.tooltip, browserHeight, textTop, tooltipHeight);
       if(textTop + tooltipHeight > browserHeight - buffer) {
         tooltipEl.style.top = `${browserHeight - tooltipHeight - buffer}px`;
       } else if(textTop < buffer) {
@@ -133,7 +125,7 @@ export default {
 
   &:focus {
     opacity: 1;
-    left: auto;
+    left: 0;
     display: inline-block;
     outline: none;
   }
