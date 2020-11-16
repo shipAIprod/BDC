@@ -20,7 +20,7 @@
 
       <hr />
       <!-- {{user.active}} -->
-      <a @click="setActiveChannelById(user.channelId); return false;">Message</a>
+      <a class="button" @click="setActiveChannelById(user.channelId); return false;">Message</a>
     </div>
   </section>
 </template>
@@ -96,7 +96,7 @@ hr {
   background: rgba(47,49,56,0.1);
 }
 
-button {
+a.button {
   margin: 0 0 0 0;
   width: 100%;
   font-size: 16px;
