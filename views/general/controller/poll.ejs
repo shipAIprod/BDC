@@ -389,6 +389,12 @@ var Poll = (function() {
   }
 
   function isNewTemplate(newPollInfo) {
+    if (pollInfo.poll_setting.stayTunedBackground !== newPollInfo.poll_setting.stayTunedBackground
+      || pollInfo.poll_setting.stayTunedTemplate !== newPollInfo.poll_setting.stayTunedTemplate
+    ) {
+      return true;
+    }
+
     if(!newPollInfo || !newPollInfo.poll_questions ||
        !newPollInfo.poll_setting ||
        !newPollInfo.poll_questions.length) {
