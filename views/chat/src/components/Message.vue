@@ -51,7 +51,6 @@ export default {
       this.tooltipActive = true; 
     },
     positionCard() {
-      // const tooltipEl = this.$refs.tooltip;
       const buffer = 67;
       const browserHeight = window.innerHeight;
       const textTop = this.$refs.text.getBoundingClientRect().top - 25;
