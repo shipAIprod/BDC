@@ -94,7 +94,7 @@ export default {
       'setChannelGroup',
       'loadUsers',
       'loadChannels',
-      'signUpUser',
+      'signUpUser'
     ])
   },
   async mounted() {
