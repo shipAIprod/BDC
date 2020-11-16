@@ -20,7 +20,7 @@
 
       <hr />
       <!-- {{user.active}} -->
-      <button @click="setActiveChannelById(user.channelId)">Message</button>
+      <a @click="setActiveChannelById(user.channelId); return false;">Message</a>
     </div>
   </section>
 </template>

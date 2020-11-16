@@ -59,13 +59,10 @@ export default {
 
       //intentionally not using template bindings to avoid a scroll bug
       if(textTop + tooltipHeight > browserHeight - buffer) {
-        // tooltipEl.style.top = `${browserHeight - tooltipHeight - buffer}px`;
         this.tooltipStyle.top = `${browserHeight - tooltipHeight - buffer}px`;
       } else if(textTop < buffer) {
-        // tooltipEl.style.top = `${buffer}px`;
         this.tooltipStyle.top = `${buffer}px`;
       } else {
-        // tooltipEl.style.top = `${textTop}px`;
         this.tooltipStyle.top = `${textTop}px`;
       }
     }
