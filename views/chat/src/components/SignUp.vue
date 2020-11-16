@@ -5,7 +5,7 @@
         <form ref="signUpForm" @submit="submit">
           <h4>Enter Chat</h4>
           <label for="signUpFullName">Full Name</label>
-          <input 
+          <input
             ref="signUpFullName"
             type="text"
             pattern="\S(?:\s*\S){0}.*\S"
@@ -18,7 +18,7 @@
             required
           />
           <label for="signUpEmail">Email Address (optional)</label>
-          <input 
+          <input
             type="text"
             autocomplete="email"
             pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
