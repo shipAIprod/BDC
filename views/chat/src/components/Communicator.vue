@@ -201,12 +201,16 @@ export default {
         return;
       }
 
-      this.sendMessage({ 
-        message: this.message,
-        attachment: this.attachment
-      });
-      this.message = '';
-      this.removeAttachment();
+      try {
+        this.sendMessage({ 
+          message: this.message,
+          attachment: this.attachment
+        });
+        this.message = '';
+        this.removeAttachment();
+      } catch (e) {
+        this.$noty.error('Unable to send message. Please try again.');
+      }
     }
   }
 }
