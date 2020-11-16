@@ -279,7 +279,7 @@ export default new Vuex.Store({
           if(getters.userById(payload.uuid)) {
             commit('updateUser', {
               uuid: payload.uuid,
-              name: payload.name,  
+              name: payload.name,
               email: payload.email,
               avatar: payload.avatar
             });
