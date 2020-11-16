@@ -36,6 +36,7 @@ const insertPollDataIntoDDB = async ({ poll, user }) => {
       textReply: poll.poll_setting.textReply || 'Thank you for voting. Powered by swiftpolling.com',
       question: poll.poll_questions[0].question,
       anonymityEnabled: !!poll.poll_setting.anonymousVoting,
+      profanityFilterEnabled: !!poll.poll_setting.profanityFilterEnabled,
       options: [],
       schedule: {}
     },

@@ -52,6 +52,7 @@ const updatePollSettings = (data, clb) => {
   PollSetting.update({
     pollId,
     anonymousVoting: data.anonymousVoting,
+    profanityFilterEnabled: data.profanityFilterEnabled,
     generalLimit: data.voteLimit,
     generalLimitPeriod: data.voteLimitPeriod,
     textReply,
