@@ -1,5 +1,5 @@
 <template>
-  <div class="message">
+  <div class="message" :class="{ tooltipActive }">
     <div class="sidebar">
       <div @click="openContactCard">
         <Avatar :name="sender.name" :image="sender.avatar" />
