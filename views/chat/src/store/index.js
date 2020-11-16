@@ -261,7 +261,7 @@ export default new Vuex.Store({
     },
     chatUser({ state, dispatch, getters, commit }, { action, payload }) {
       console.log('chat user ws', action, payload);
-      if(payload.channelGroup !== state.channelGroup) {
+      if(payload.channelGroup !== state.accountName) {
         return;
       }
       switch(payload.action) {
@@ -276,7 +276,7 @@ export default new Vuex.Store({
             });
             commit('updateChannel', {
               id: getters.directChannelId(payload.uuid),
-              name: payload.name,
+              name: payload.name
             });
           } else {
             commit('addUser', new User({
@@ -425,7 +425,7 @@ export default new Vuex.Store({
       });
       commit('setUuid', data.uuid);
       commit('addUser', new User({
-        uuid: data.uuid,
+        uuid: data.uuid
       }));
       dispatch('initUser', getters.userById(data.uuid));
       await dispatch('loginUser', {});
@@ -460,7 +460,7 @@ export default new Vuex.Store({
       const channel = new Channel({
         id: getters.directChannelId(user.uuid),
         name: user.name,
-        type: 'direct',
+        type: 'direct'
       });
       dispatch('addChannel', channel);
       commit('setUserChannelById', { uuid: user.uuid, channel });
@@ -510,7 +510,7 @@ export default new Vuex.Store({
               id: e.timetoken,
               text: e.message.text,
               sender: getters.userById(e.publisher) || { 
-                uuid: e.publisher,
+                uuid: e.publisher
               }
             })
           });
@@ -519,7 +519,7 @@ export default new Vuex.Store({
           switch(e.action) {
             case 'join':
               commit('addUser', new User({
-                uuid: e.uuid,
+                uuid: e.uuid
               }));
               dispatch('initUser', getters.userById(e.uuid));
               commit('setUserActive', e.uuid);
@@ -572,7 +572,7 @@ export default new Vuex.Store({
       dispatch('initUsers');
       dispatch('initChannels');
       dispatch('verifyAdmin');
-    },
+    }
   },
   modules: {
   }
