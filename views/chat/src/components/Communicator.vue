@@ -24,8 +24,8 @@
           />
         </div>
         <div class="button">
-          <div class="wrap">  
-            <button type="button" @click="openEmojiPicker">
+          <div class="wrap">
+            <button :class="{ selected: isPickerOpen }" type="button" @click="openEmojiPicker">
               <fa-icon 
                 :icon="['fas', 'smile']" 
                 size="lg" 
@@ -60,6 +60,7 @@
         @blur="onPickerBlur"
       >
         <picker
+          class="pickerElement"
           set="apple"
           :data="emojiData"
           :show-preview="false"
@@ -67,7 +68,6 @@
           :show-categories="false"
           :emoji="'smile'"
           @select="addEmoji"
-          :style="{ height: '210px', border: 0, borderRadius: 0 }"
         />
       </div>
     </form>
@@ -165,7 +165,7 @@ export default {
       this.$refs.input.focus();
     },
     openEmojiPicker() {
-      if(!this.isPickerOpen) {
+      if (!this.isPickerOpen) {
         this.$refs.picker.focus();
         this.isPickerOpen = true;
       }
@@ -197,7 +197,7 @@ export default {
     submit(e) {
       e.stopPropagation();
       e.preventDefault();
-      if(this.message.length === 0 && !this.attachment) {
+      if(!this.message.length && !this.attachment) {
         return;
       }
 
@@ -327,6 +327,7 @@ form {
       right: 0;
       bottom: 0;
       z-index: 1;
+      cursor: pointer;
     }
   }
 
@@ -342,6 +343,14 @@ form {
     transition: background 250ms ease-out,
       color 250ms ease-out;
 
+    &:focus {
+      outline: none;
+      box-shadow: none;
+      background: none;
+      color: rgba(47, 49, 56, 0.6);
+    }
+
+    &.selected,
     &:hover {
       background: rgba(234, 235, 239, 0.5);
       color: rgb(47, 49, 56);
@@ -375,6 +384,12 @@ form {
   overflow: hidden;
   transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   
+  > * {
+    height: 210px;
+    border: 0;
+    border-radius: 0;
+  }
+
   ::v-deep {
     .emoji-mart {
       font-family: Poppins, Avenir, Helvetica, Arial, sans-serif;
@@ -382,6 +397,11 @@ form {
       -moz-osx-font-smoothing: grayscale;
       color: rgb(47, 49, 56);
       max-width: 100%;
+    }
+
+    .emoji-mart-emoji,
+    .emoji-type-image {
+      cursor: pointer;
     }
 
     .emoji-mart-scroll {
