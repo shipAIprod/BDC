@@ -15,7 +15,7 @@
             name="name"
             placeholder="Full Name"
             v-model="name"
-            required 
+            required
           />
           <label for="signUpEmail">Email Address (optional)</label>
           <input 
