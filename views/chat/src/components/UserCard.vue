@@ -104,6 +104,7 @@ a.button {
   font-family: "Poppins";
   text-align: center;
   height: 40px;
+  line-height: 40px;
   padding: 0 15px;
   color: #fff;
   box-sizing: border-box;
