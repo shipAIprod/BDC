@@ -1,5 +1,5 @@
 <template>
-  <div class="img" :style="{ backgroundImage, backgroundColor }">
+  <div class="img" :class="size" :style="{ backgroundImage, backgroundColor }">
     <span v-if="!image">{{altName}}</span>
   </div>
 </template>
@@ -10,6 +10,7 @@ export default {
   props: [
     'image',
     'name',
+    'size'
   ],
   computed: {
     backgroundImage()  {
@@ -63,6 +64,17 @@ export default {
     font-size: 13px;
     line-height: 33px;
     text-transform: capitalize;
+  }
+
+  &.large {
+    min-width: 66px;
+    width: 66px;
+    height: 66px;
+
+    span {
+      font-size: 26px;
+      line-height: 66px;
+    }
   }
 }
 </style>
