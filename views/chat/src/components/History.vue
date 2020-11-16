@@ -107,7 +107,7 @@ export default {
     setTimeout(() => {
       this.scroll();
     }, 500);
-  },
+  }
 }
 </script>
 
