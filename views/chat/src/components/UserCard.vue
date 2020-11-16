@@ -1,0 +1,114 @@
+<template>
+  <section>
+    <div class="sidebar">
+      <Avatar 
+        size="large"
+        :name="user.name"
+        :image="user.avatar"
+      />
+    </div>
+    <div class="main">
+      <div class="row">
+        <label>Name</label>
+        <span>{{user.name}}</span>
+      </div>
+      
+      <div v-if="user.email" class="row">
+        <label>Email Address</label>
+        <span>{{user.email}}</span>
+      </div>
+
+      <hr />
+      <!-- {{user.active}} -->
+      <button @click="setActiveChannelById(user.channelId)">Message</button>
+    </div>
+  </section>
+</template>
+
+<script>
+import { mapActions } from 'vuex';
+
+import Avatar from '@/components/Avatar';
+
+export default {
+  name: 'UserCard',
+  props: [
+    'user'
+  ],
+  components: {
+    Avatar
+  },
+  methods: {
+    ...mapActions([
+      'setActiveChannelById'
+    ])
+  }
+}
+</script>
+
+<style scoped lang="scss">
+section {
+  display: table;
+  width: 100%;
+  font-weight: normal;
+  font-size: 14.4px;
+  color: rgba(47, 49, 56, 1);
+  line-height: 1.2;
+}
+
+.sidebar {
+  width: 1px;
+  display: table-cell;
+}
+
+.main {
+  padding: 0 0 0 12px;
+  display: table-cell;
+  vertical-align: top;
+}
+
+label {
+  display: block;
+  font-size: 11.2px;
+  color: rgba(47, 49, 56, 0.35);
+  margin: 12px 0 0 0;
+}
+
+.row {
+
+  &:first-child {
+
+    label {
+      margin-top: 0;
+    }
+  }
+}
+
+span {
+  display: block;
+  margin: 2px 0 0 0;
+}
+
+hr {
+  margin: 12px 0;
+  border: 0;
+  height: 1px;
+  background: rgba(47,49,56,0.1);
+}
+
+button {
+  margin: 0 0 0 0;
+  width: 100%;
+  font-size: 16px;
+  font-family: "Poppins";
+  text-align: center;
+  height: 40px;
+  padding: 0 15px;
+  color: #fff;
+  box-sizing: border-box;
+  border-radius: 4px;
+  border: 0;
+  background: #2bbd7e;
+  cursor: pointer;
+}
+</style>
