@@ -90,23 +90,26 @@ export const checkOwner = async (req, res, next) => {
       }
     } = req;
 
-    const throwNotAllowed = () => {
-      throw new BallotError({
-        message: 'Not allowed to reset',
-        id: 'CHECK_OWNER',
-        statusCode: 401
-      });
-    }
+    const errorResponse = {
+      notAllowed: () => {
+        throw new BallotError({
+          message: 'Not allowed to reset',
+          id: 'CHECK_OWNER',
+          statusCode: 401
+        });
+      }
+    };
+
     const channels = req.body.channels ? JSON.parse(req.body.channels) : (req.params.channelId ? [ req.params.channelId ] : []);
-    if (!channels.length) throwNotAllowed();
+    if (!channels.length) errorResponse.notAllowed();
 
     const userChannels = await chatLib.listChannels(accountName);
-    if (!userChannels.length) throwNotAllowed();
+    if (!userChannels.length) errorResponse.notAllowed();
 
     const channelList = userChannels.map(({ id }) => id);
     req.data.channels = channels;
     req.data.channels.map((channelId) => {
-      if (channelList.indexOf(channelId) === -1) throwNotAllowed();
+      if (channelList.indexOf(channelId) === -1) errorResponse.notAllowed();
     });
     next();
   } catch (e) {
