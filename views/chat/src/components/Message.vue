@@ -8,7 +8,7 @@
     <div class="main">
       <div class="name">
         <a ref="text" @click="openContactCard">{{sender.name}}</a>
-        <div ref="tooltip" tabindex="-1" class="tooltip" @blur="tooltipBlur">
+        <div ref="tooltip" tabindex="-1" class="tooltip" @blur="tooltipBlur" :style="tooltipStyle">
           <UserCard :user="sender" />
         </div>
         <div class="overlay"></div>
@@ -36,7 +36,8 @@ export default {
   ],
   data() {
     return {
-      tooltipActive: false
+      tooltipActive: false,
+      tooltipStyle: {}
     }
   },
   methods: {
@@ -50,7 +51,7 @@ export default {
       this.tooltipActive = true; 
     },
     positionCard() {
-      const tooltipEl = this.$refs.tooltip;
+      // const tooltipEl = this.$refs.tooltip;
       const buffer = 67;
       const browserHeight = window.innerHeight;
       const textTop = this.$refs.text.getBoundingClientRect().top - 25;
@@ -58,11 +59,14 @@ export default {
 
       //intentionally not using template bindings to avoid a scroll bug
       if(textTop + tooltipHeight > browserHeight - buffer) {
-        tooltipEl.style.top = `${browserHeight - tooltipHeight - buffer}px`;
+        // tooltipEl.style.top = `${browserHeight - tooltipHeight - buffer}px`;
+        this.tooltipStyle.top = `${browserHeight - tooltipHeight - buffer}px`;
       } else if(textTop < buffer) {
-        tooltipEl.style.top = `${buffer}px`;
+        // tooltipEl.style.top = `${buffer}px`;
+        this.tooltipStyle.top = `${buffer}px`;
       } else {
-        tooltipEl.style.top = `${textTop}px`;
+        // tooltipEl.style.top = `${textTop}px`;
+        this.tooltipStyle.top = `${textTop}px`;
       }
     }
   }
