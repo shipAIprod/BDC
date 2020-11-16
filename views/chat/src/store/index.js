@@ -583,7 +583,7 @@ export default new Vuex.Store({
               text: e.message.text,
               attachment: e.file.url,
               sender: getters.userById(e.publisher) || { 
-                uuid: e.publisher,
+                uuid: e.publisher
               }
             })
           });
