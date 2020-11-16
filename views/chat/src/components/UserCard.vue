@@ -98,6 +98,7 @@ hr {
 
 a.button {
   margin: 0 0 0 0;
+  display: inline-block;
   width: 100%;
   font-size: 16px;
   font-family: "Poppins";
