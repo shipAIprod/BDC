@@ -16,6 +16,7 @@ export default {
 </script>
 
 <style lang="scss">
+@import '~vuejs-noty/dist/vuejs-noty.css';
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap');
 
 html,

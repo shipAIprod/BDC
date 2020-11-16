@@ -318,29 +318,33 @@ export default new Vuex.Store({
       commit('setChannelGroup', channelGroup);
     },
     sendMessage({ state, dispatch }, { message, attachment }) {
-      if(attachment) {
-        state.chatApi.sendFile({
-          channel: state.activeChannel.id,
-          file: attachment,
-          message: {
-            text: message 
-          },
-          meta: {
-            senderUuid: state.activeUser.uuid
-          }
-        });
-      } else {
-        state.chatApi.publish({
-          channel: state.activeChannel.id,
-          message: {
-            text: message 
-          },
-          meta: {
-            senderUuid: state.activeUser.uuid
-          }
-        });
+      try {
+        if(attachment) {
+          state.chatApi.sendFile({
+            channel: state.activeChannel.id,
+            file: attachment,
+            message: {
+              text: message 
+            },
+            meta: {
+              senderUuid: state.activeUser.uuid
+            }
+          });
+        } else {
+          state.chatApi.publish({
+            channel: state.activeChannel.id,
+            message: {
+              text: message 
+            },
+            meta: {
+              senderUuid: state.activeUser.uuid
+            }
+          });
+        }
+        dispatch('stopTyping');
+      } catch (e) {
+        this.$noty.error('Unable to send message. Please try again.');
       }
-      dispatch('stopTyping');
     },
     loadAllMessages({ state }, { channelId, startTimeToken = 0 }) {
       return new Promise((y) => {
