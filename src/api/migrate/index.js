@@ -46,7 +46,6 @@ router.get('/addAccountNamesToUserInfo', addAccountNames);
 router.get('/addLastActiveTemplate', addLastActiveTemplate);
 router.get('/addKeywordsEnabled', pollService.setKeywordEnabled);
 
-router.get('/fillChatFeature', fillChatFeature);
-router.get('/fillChatFeatureDDB', fillChatFeatureDDB);
+router.get('/fillChatFeature', fillChatFeature, fillChatFeatureDDB);
 
 module.exports = router;

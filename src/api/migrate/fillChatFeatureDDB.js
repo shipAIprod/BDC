@@ -15,7 +15,7 @@ function processUpdates() {
   while (userUpdates.length && i++ < processLimit[process.env.NODE_ENV]) {
     connection.update(userUpdates.pop(), (err, data) => {
       if (err) {
-        console.error("Unable to add chat feature", err);
+        console.error('Unable to add chat feature', err);
       }
     });
   }
@@ -44,7 +44,7 @@ export default async (req, res) => {
         ExpressionAttributeValues: {
           ':chatEnabled': false
         },
-        ReturnValues: "ALL_NEW"
+        ReturnValues: 'ALL_NEW'
       };
       userUpdates.push(params);
     }

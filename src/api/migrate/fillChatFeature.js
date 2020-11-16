@@ -34,7 +34,7 @@ async function processUpdates() {
   }
 }
 
-export default async (req, res) => {
+export default async (req, res, next) => {
   try {
     const users = await User.findAll();
     if (!users) {
@@ -56,8 +56,7 @@ export default async (req, res) => {
       });
     });
     submittedJobs = true;
-    res.sendStatus(200);
-
+    next();
   } catch (error) {
     console.log('FillChatFeature Failed', error);
     res.sendStatus(400);
