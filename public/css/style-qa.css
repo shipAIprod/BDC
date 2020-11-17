@@ -1116,8 +1116,7 @@ body {
 
 .answer {
   position: relative;
-  transform: translate3d(0, 0, 0);
-  -webkit-transform: translate3d(0, 0, 0);
+  z-index: 1;
   display: -webkit-box;
   display: -ms-flexbox;
   display: flex;
