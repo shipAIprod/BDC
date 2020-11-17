@@ -1218,8 +1218,6 @@ body {
 }
 
 .answer-actions {
-  position: relative;
-  top: 0;
   -webkit-box-flex: 0;
   -ms-flex: 0 0 auto;
   flex: 0 0 auto;
@@ -1233,7 +1231,6 @@ body {
 }
 
 .btn-upvote {
-  position: relative;
   border: 1px solid #dbdee9;
   font-size: .9em;
   display: -webkit-inline-box;
