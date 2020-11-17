@@ -93,7 +93,10 @@ export default new Vuex.Store({
     },
     channelById: (state) => (channelId) => {
       return state.channels.find(({ id }) => id === channelId);
-    }
+    },
+    token: () => {
+      return (localStorage || {}).token || (sessionStorage || {}).token;
+    },
   },
   mutations: {
     SOCKET_ONOPEN (state) {
@@ -439,8 +442,8 @@ export default new Vuex.Store({
       dispatch('initUser', getters.userById(data.uuid));
       await dispatch('loginUser', {});
     },
-    async verifyAdmin({ state, commit }) {
-      const token = (localStorage || {}).token || (sessionStorage || {}).token;
+    async verifyAdmin({ state, commit, getters }) {
+      const token = getters.token;
       if (!token) {
         commit('setAdmin', false);
       }
@@ -591,18 +594,15 @@ export default new Vuex.Store({
             yes: 'Delete',
             no: 'Cancel'
           },
-          callback: (confirm) => confirm && y()
+          callback: (confirm) => y(confirm)
         });
       });
     },
-    async removeMessage({ state, dispatch }, { messageId, channelId }) {
-      if (!state.isAdmin) {
-        console.log('not allowed to remove');
-      }
+    async removeMessage({ state, dispatch, getters }, { messageId, channelId }) {
       try {
-        await dispatch('confirmMessageRemoval');
-        const token = (localStorage || {}).token || (sessionStorage || {}).token;
-        if (!token) return;
+        const confirmed = await dispatch('confirmMessageRemoval');
+        const token = getters.token;
+        if (!token || !confirmed) return;
         await axios.delete(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me/chat/channel/${channelId}/message/${messageId}`, {
           headers: {
             Authorization: 'Bearer ' + token

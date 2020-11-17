@@ -114,7 +114,7 @@ export const removeMessage = async ({ channelId, timeToken }) => {
   try {
     await pubnub.deleteMessages({
       channel: channelId,
-      start: timeToken.substring(0, timeToken.length - 5) + (+timeToken.substr(timeToken.length - 5) - 1 + ''),
+      start: `${timeToken.substring(0, timeToken.length - 5)}${+timeToken.substr(timeToken.length - 5) - 1}`,
       end: timeToken
     });
   } catch (e) {
