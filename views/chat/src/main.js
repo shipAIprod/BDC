@@ -26,7 +26,7 @@ Vue.component('fa-icon', FontAwesomeIcon);
 Vue.directive('linkified', linkify);
 
 Vue.use(VueNoty, {
-  timeout: 500000,
+  timeout: 5000,
   layout: 'topRight'
 });
 Vue.use(require('vue-moment'));

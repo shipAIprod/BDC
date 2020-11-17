@@ -319,9 +319,6 @@ export default new Vuex.Store({
     },
     sendMessage({ state, dispatch }, { message, attachment }) {
       if(attachment) {
-        throw new Error();
-      }
-      if(attachment) {
         state.chatApi.sendFile({
           channel: state.activeChannel.id,
           file: attachment,
