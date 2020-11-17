@@ -5,6 +5,16 @@
       @submit="submit"
     >
       <div class="v-align">
+        <div v-if="attachmentThumb" class="attachment">
+          <div class="img" :style="{ backgroundImage }">
+            <button type="button" @click="removeAttachment">
+              <fa-icon 
+                :icon="['fas', 'times-circle']" 
+                size="sm" 
+              />
+            </button>
+          </div>
+        </div>
         <div class="input">
           <input
             ref="input"
@@ -23,6 +33,15 @@
             </button>
             <div v-if="isPickerOpen" class="overlay"></div>
           </div>
+        </div>
+        <div class="button">
+          <input ref="communicatorFileUpload" type="file" @change="fileSelected" hidden>
+          <button type="button" @click="attachFile">
+            <fa-icon 
+              :icon="['fas', 'paperclip']" 
+              size="lg"
+            />
+          </button>
         </div>
         <div class="button">
           <button type="submit">
@@ -79,6 +98,8 @@ export default {
   data() {
     return {
       message: '',
+      attachment: '',
+      attachmentThumb: '',
       isPickerOpen: false,
       emojiData: new EmojiIndex(emojiData, {
         exclude: ['flags', 'nature', 'foods', 'activity', 'places', 'objects', 'symbols']
@@ -86,6 +107,9 @@ export default {
     }
   },
   computed: {
+    backgroundImage()  {
+      return this.attachmentThumb && `url('${this.attachmentThumb}')`;
+    },
     placeholder() {
       if(this.activeUser.channelId === this.activeChannel.id) {
         return 'Take a note...';
@@ -123,6 +147,23 @@ export default {
       'stopTyping',
       'startTyping'
     ]),
+    attachFile(e) {
+      e.preventDefault();
+      this.$refs.communicatorFileUpload.click();
+    },
+    removeAttachment() {
+      this.attachment = undefined;
+      this.attachmentThumb = undefined;
+    },
+    fileSelected() {
+      this.attachment = this.$refs.communicatorFileUpload.files[0];
+      const reader = new FileReader();
+      reader.addEventListener('load', () => {
+        this.attachmentThumb = reader.result;
+      }, false);
+      reader.readAsDataURL(this.attachment);
+      this.$refs.input.focus();
+    },
     openEmojiPicker() {
       if (!this.isPickerOpen) {
         this.$refs.picker.focus();
@@ -156,12 +197,25 @@ export default {
     submit(e) {
       e.stopPropagation();
       e.preventDefault();
-      if(this.message.length === 0) {
+      if(!this.message.length && !this.attachment) {
         return;
       }
 
-      this.sendMessage(this.message);
-      this.message = '';
+      try {
+        this.sendMessage({ 
+          message: this.message,
+          attachment: this.attachment
+        });
+        this.message = '';
+        this.removeAttachment();
+      } catch (e) {
+        this.$notify({
+          group: 'app',
+          type: 'error',
+          title: 'Unable to send message',
+          text: 'Please try again'
+        });
+      }
     }
   }
 }
@@ -183,16 +237,48 @@ form {
   position: relative;
   background: #fff;
   border: 1px solid #c8cbd2;
-  height: 40px;
   box-sizing: border-box;
   border-radius: 4px;
 
   .v-align {
     display: table;
-    padding: 0 5px 0 0;
+    padding: 0 5px 0 12px;
     width: 100%;
     height: 38px;
     box-sizing: border-box;
+
+    @media only screen and (max-width: 768px) {
+      padding-left: 10px;
+    }
+  }
+}
+
+.attachment {
+  display: table-cell;
+  vertical-align: top;
+  padding: 5px 12px 0 0;
+  width: 1px;
+
+  .img {
+    position: relative;
+    width: 33px;
+    height: 28px;
+    border-radius: 4px;
+    box-sizing: border-box;
+    background-size: auto 100%;
+    background-position: center;
+
+    button {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      border-radius: 50%;
+      border: 0;
+      padding: 2px;
+      box-sizing: border-box;
+      line-height: 1;
+      cursor: pointer;
+    }
   }
 }
 
@@ -211,7 +297,7 @@ form {
     display: block;
     width: 100%;
     border-radius: 4px;
-    padding: 12px 15px;
+    padding: 12px 12px 12px 0;
     font-size: 16px;
     height: 38px;
     box-sizing: border-box;
@@ -219,7 +305,6 @@ form {
       border-color .2s;
 
     @media only screen and (max-width: 768px) {
-      padding-left: 10px;
       padding-right: 10px;
     }
 

@@ -1,6 +1,7 @@
 <template>
   <div id="app">
     <Chat />
+    <notifications class="app-notifications" group="app" classes="notification-style"  />
   </div>
 </template>
 
@@ -62,5 +63,24 @@ a {
   &:hover {
     opacity: 0.7;
   } 
+}
+
+.app-notifications {
+  top: 16px;
+  right: 16px;
+}
+
+.notification-style {
+  padding: 16px;
+  font-size: 13.6px;
+  border-radius: 5px;
+  box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
+  border-left: 0;
+  margin: 16px 16px 0 0;
+
+  &.error {
+    color: #fff;
+    background: #E54D42;
+  }
 }
 </style>

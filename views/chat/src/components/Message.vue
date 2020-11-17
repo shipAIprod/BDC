@@ -14,7 +14,8 @@
         <div class="overlay"></div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
       </div>
-      <p v-html="text" v-linkified></p>
+      <p v-if="text" v-html="text" v-linkified></p>
+      <img v-if="attachment" :src="attachment" />
     </div>
   </div>
 </template>
@@ -32,6 +33,7 @@ export default {
   props: [
     'sender',
     'text',
+    'attachment',
     'time'
   ],
   data() {
@@ -108,6 +110,7 @@ export default {
   padding: 10px 0 0 12px;
   display: table-cell;
   vertical-align: top;
+  font-size: 0;
 }
 
 .name {
@@ -188,5 +191,12 @@ p {
   ::v-deep a {
     word-break: break-all;
   }
+}
+
+img {
+  margin: 8px 0 0 0;
+  max-width: 300px;
+  max-height: 300px;
+  border-radius: 4px;
 }
 </style>

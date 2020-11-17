@@ -317,9 +317,20 @@ export default new Vuex.Store({
     setChannelGroup({ commit }, channelGroup) {
       commit('setChannelGroup', channelGroup);
     },
-    sendMessage({ state, dispatch }, message) {
-      state.chatApi.publish(
-        {
+    sendMessage({ state, dispatch }, { message, attachment }) {
+      if(attachment) {
+        state.chatApi.sendFile({
+          channel: state.activeChannel.id,
+          file: attachment,
+          message: {
+            text: message 
+          },
+          meta: {
+            senderUuid: state.activeUser.uuid
+          }
+        });
+      } else {
+        state.chatApi.publish({
           channel: state.activeChannel.id,
           message: {
             text: message 
@@ -327,8 +338,8 @@ export default new Vuex.Store({
           meta: {
             senderUuid: state.activeUser.uuid
           }
-        }
-      );
+        });
+      }
       dispatch('stopTyping');
     },
     loadAllMessages({ state }, { channelId, startTimeToken = 0 }) {
@@ -343,7 +354,7 @@ export default new Vuex.Store({
         });
       });
     },
-    async initChannelMessages({ commit, getters, dispatch }, channelId) {
+    async initChannelMessages({ state, commit, getters, dispatch }, channelId) {
       let messages = [];
       let startTimeToken = 0;
       do {
@@ -357,14 +368,24 @@ export default new Vuex.Store({
         messages: messages.filter(({ meta }) => {
           return meta
         }).map(({ timetoken, entry, meta }) => {
-          return {
+          const message = new Message({
             id: timetoken,
-            text: entry.text,
             sender: getters.userById(meta.senderUuid) || { 
               uuid: meta.senderUuid,
               name: 'Unknown'
             }
+          });
+          if(entry.file) {
+            message.text = entry.message.text;
+            message.attachment = state.chatApi.getFileUrl({ 
+              channel: channelId,
+              id: entry.file.id,
+              name: entry.file.name
+            });
+          } else {
+            message.text = entry.text;
           }
+          return message;
         })
       });
     },
@@ -553,6 +574,19 @@ export default new Vuex.Store({
               })
               break;
           }
+        },
+        file: (e) => {
+          commit('addMessageToChannel', {
+            channelId: e.channel,
+            message: new Message({
+              id: e.timetoken,
+              text: e.message.text,
+              attachment: e.file.url,
+              sender: getters.userById(e.publisher) || { 
+                uuid: e.publisher
+              }
+            })
+          });
         },
         objects: () => {},
         status: () => {}

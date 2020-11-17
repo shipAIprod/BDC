@@ -2,10 +2,10 @@ import 'core-js/stable';
 import 'regenerator-runtime/runtime';
 import cssVars from 'css-vars-ponyfill';
 import Vue from 'vue';
-import VueChatScroll from 'vue-chat-scroll';
+import Notifications from 'vue-notification';
 import VueNativeSock from 'vue-native-websocket';
 import { library } from '@fortawesome/fontawesome-svg-core';
-import { faAngleLeft, faPaperPlane, faSmile, faSpinner } from '@fortawesome/free-solid-svg-icons';
+import { faAngleLeft, faPaperPlane, faSmile, faSpinner, faPaperclip, faTimesCircle } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import linkify from 'vue-linkify';
 
@@ -19,11 +19,13 @@ library.add(faAngleLeft);
 library.add(faSpinner);
 library.add(faPaperPlane);
 library.add(faSmile);
+library.add(faPaperclip);
+library.add(faTimesCircle);
 Vue.component('fa-icon', FontAwesomeIcon);
 
 Vue.directive('linkified', linkify);
 
-Vue.use(VueChatScroll);
+Vue.use(Notifications)
 Vue.use(require('vue-moment'));
 Vue.use(VueNativeSock, process.env.VUE_APP_AWS_WEBSOCKET_URL, {
   store,

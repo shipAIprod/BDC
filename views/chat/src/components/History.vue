@@ -29,7 +29,8 @@
         <Message
           v-for="(message, index) in day" :key="index"
           :text="message.text"
-          :time="message.id"  
+          :attachment="message.attachment"
+          :time="message.id"
           :sender="message.sender"
         />
       </div>
@@ -103,7 +104,9 @@ export default {
     ])
   },
   updated() {
-    this.scroll();
+    setTimeout(() => {
+      this.scroll();
+    }, 500);
   }
 }
 </script>
