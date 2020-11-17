@@ -11,7 +11,7 @@ const processLimit = {
   prod: 30
 };
 
-async function processUpdates() {
+const processUpdates = async () => {
   let i = 0;
   while (dataToInsert.length && i++ < processLimit[process.env.NODE_ENV]) {
     const { userId, featureId, enabled } = dataToInsert.pop();
@@ -32,7 +32,7 @@ async function processUpdates() {
     clearInterval(processerHandle);
     console.log('FillChatFeatures: Processed user updates');
   }
-}
+};
 
 export default async (req, res, next) => {
   try {

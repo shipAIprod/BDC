@@ -10,7 +10,7 @@ const processLimit = {
 };
 let processerHandle;
 
-function processUpdates() {
+const processUpdates = () => {
   let i = 0;
   while (userUpdates.length && i++ < processLimit[process.env.NODE_ENV]) {
     connection.update(userUpdates.pop(), (err, data) => {
@@ -24,7 +24,7 @@ function processUpdates() {
     clearInterval(processerHandle);
     console.log('Add all chat feature for all users');
   }
-}
+};
 
 export default async (req, res) => {
   try {
@@ -33,7 +33,7 @@ export default async (req, res) => {
       res.sendStatus(404);
     }
     processerHandle = setInterval(processUpdates, 200);
-    res.status(200).end();
+    res.sendStatus(200);
     for (const user of users) {
       const params = {
         TableName: 'user-info',
