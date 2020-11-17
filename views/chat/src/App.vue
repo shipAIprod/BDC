@@ -73,6 +73,7 @@ a {
   border-left: 0;
 
   &.error {
+    color: #fff;
     background: #E54D42;
   }
 }

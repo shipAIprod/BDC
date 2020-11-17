@@ -212,8 +212,7 @@ export default {
         this.$notify({
           group: 'app',
           type: 'error',
-          title: 'Unable to send message',
-          text: 'Please try again'
+          text: 'Unable to send message. Please try again!'
         });
       }
     }
