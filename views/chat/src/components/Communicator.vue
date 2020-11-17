@@ -35,7 +35,9 @@
           </div>
         </div>
         <div class="button">
-          <input ref="communicatorFileUpload" type="file" @change="fileSelected" hidden>
+          <form class="form" ref="communicatorFileUploadForm">
+            <input ref="communicatorFileUpload" type="file" @change="fileSelected" hidden>
+          </form>
           <button type="button" @click="attachFile">
             <fa-icon 
               :icon="['fas', 'paperclip']" 
@@ -154,6 +156,7 @@ export default {
     removeAttachment() {
       this.attachment = undefined;
       this.attachmentThumb = undefined;
+      this.$refs.communicatorFileUploadForm.reset();
     },
     fileSelected() {
       this.attachment = this.$refs.communicatorFileUpload.files[0];
@@ -377,6 +380,10 @@ form {
     margin-left: 12px;
     margin-right: 12px;
   }
+}
+
+.form {
+  display: none;
 }
 
 .picker {
