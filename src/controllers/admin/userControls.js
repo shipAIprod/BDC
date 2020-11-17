@@ -1,3 +1,4 @@
+const { Op } = require('sequelize');
 import connection from '../../modules/DDBConnection';
 import controller from '../../controllers/responseLimit';
 import UserSettingsController from '../../controllers/user/settings';
@@ -10,7 +11,7 @@ import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
 import UserEventCode from '../../controllers/user/eventCode';
 import BallotError from '../../lib/errors/BallotError';
-const { Op } = require('sequelize');
+import FeaturesController from '../user/feature';
 
 export const findUserByEmail = (email, callback) => {
   const userData = {
@@ -60,7 +61,12 @@ export const findUserByEmail = (email, callback) => {
             controller.getPlanInfo(userId)
             .then((data) => {
               userData.user.plan.latest = data;
-              callback(null, userData);
+              FeaturesController.getUserFeatures(+userId).then((data) => {
+                userData.user.features = data;
+                callback(null, userData);
+              }).catch((err) => {
+                callback({ status: 500, text: 'Error while getting user features' });
+              });
             })
             .catch((err) => {
               callback({ status: 500, text: 'Error while getting user plan info' });

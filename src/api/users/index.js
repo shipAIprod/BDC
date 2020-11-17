@@ -33,7 +33,8 @@ const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'feedbackUpvotingEnabled',
   'feedbackModerationEnabled',
   'profanityFilterEnabled',
-  'anonymityEnabled'
+  'anonymityEnabled',
+  'chat'
 ]);
 
 const hasSpecialCharacter = (str) => /[~`!#@$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/g.test(str);
