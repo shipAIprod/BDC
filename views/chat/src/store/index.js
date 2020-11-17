@@ -35,10 +35,10 @@ export default new Vuex.Store({
       return state.channels
         .filter((channel) => channel.type === 'group')
         .sort((a, b) => {
-          if((a.name || '').toLowerCase() > (b.name || '').toLowerCase()) {
+          if ((a.name || '').toLowerCase() > (b.name || '').toLowerCase()) {
             return 1;
           }
-          if((a.name || '').toLowerCase() < (b.name || '').toLowerCase()) {
+          if ((a.name || '').toLowerCase() < (b.name || '').toLowerCase()) {
             return -1;  
           }
           return 0;
@@ -51,19 +51,19 @@ export default new Vuex.Store({
           return !((channel || {}).messages || []).length && (channel || {}).name;
         })
         .sort((a, b) => {
-          if((a.name || '').toLowerCase() > (b.name || '').toLowerCase()) {
+          if ((a.name || '').toLowerCase() > (b.name || '').toLowerCase()) {
             return 1;
           }
-          if((a.name || '').toLowerCase() < (b.name || '').toLowerCase()) {
+          if ((a.name || '').toLowerCase() < (b.name || '').toLowerCase()) {
             return -1;  
           }
           return 0;
         })
         .sort((a, b) => {
-          if(a.active && !b.active) {
+          if (a.active && !b.active) {
             return -1;
           }
-          if(!a.active && b.active) {
+          if (!a.active && b.active) {
             return 1;  
           }
           return 0;
@@ -76,10 +76,10 @@ export default new Vuex.Store({
           return ((channel || {}).messages || []).length;
         })
         .sort((a, b) => {
-          if(a.name > b.name) {
+          if (a.name > b.name) {
             return 1;
           }
-          if(a.name < b.name) {
+          if (a.name < b.name) {
             return -1;  
           }
           return 0;
@@ -129,7 +129,7 @@ export default new Vuex.Store({
     },
     updateUser(state, { uuid, name, email, avatar }) {
       const user = state.users.find((user) => user.uuid === uuid);
-      if(user) {
+      if (user) {
         user.name = name;
         user.email = email;
         user.avatar = avatar;
@@ -137,13 +137,13 @@ export default new Vuex.Store({
     },
     setUserActive(state, uuid) {
       const user = state.users.find((user) => user.uuid === uuid);
-      if(user) {
+      if (user) {
         user.active = true;
       }
     },
     setUserInactive(state, uuid) {
       const user = state.users.find((user) => user.uuid === uuid);
-      if(user) {
+      if (user) {
         user.active = false;
       }
     },
@@ -167,7 +167,7 @@ export default new Vuex.Store({
     },
     updateChannel(state, { id: channelId, name, avatar }) {
       const channel = state.channels.find((channel) => channel.id === channelId);
-      if(channel) {
+      if (channel) {
         channel.name = name;
         channel.avatar = avatar;
       }
@@ -201,7 +201,7 @@ export default new Vuex.Store({
     addMessageToChannel(state, { channelId, message }) {
       const channel = state.channels.find(({ id }) => id === channelId);
       channel.messages.push(message);
-      if(channel.id !== state.activeChannel.id && message.sender.uuid !== state.activeUser.uuid) {
+      if (channel.id !== state.activeChannel.id && message.sender.uuid !== state.activeUser.uuid) {
         channel.notificationCount++;
       }
     },
@@ -261,13 +261,13 @@ export default new Vuex.Store({
     },
     chatUser({ state, dispatch, getters, commit }, { action, payload }) {
       console.log('chat user ws', action, payload);
-      if(payload.channelGroup !== state.accountName) {
+      if (payload.channelGroup !== state.accountName) {
         return;
       }
       switch(payload.action) {
         case 'create':
         case 'update':
-          if(getters.userById(payload.uuid)) {
+          if (getters.userById(payload.uuid)) {
             commit('updateUser', {
               uuid: payload.uuid,
               name: payload.name,
@@ -299,7 +299,7 @@ export default new Vuex.Store({
       });
     },
     stopTyping({ state, commit }) {
-      if(state.typingInterval) {
+      if (state.typingInterval) {
         state.chatApi.signal({
           message: 'typing_off',
           channel: state.activeChannel.id
@@ -318,7 +318,7 @@ export default new Vuex.Store({
       commit('setChannelGroup', channelGroup);
     },
     sendMessage({ state, dispatch }, { message, attachment }) {
-      if(attachment) {
+      if (attachment) {
         state.chatApi.sendFile({
           channel: state.activeChannel.id,
           file: attachment,
@@ -375,7 +375,7 @@ export default new Vuex.Store({
               name: 'Unknown'
             }
           });
-          if(entry.file) {
+          if (entry.file) {
             message.text = entry.message.text;
             message.attachment = state.chatApi.getFileUrl({ 
               channel: channelId,
@@ -391,7 +391,7 @@ export default new Vuex.Store({
     },
     initChannel({ state }, channel) {
       state.subscribeQueue.push(channel.id);
-      if(state.subscribeTimeout) {
+      if (state.subscribeTimeout) {
         clearTimeout(state.subscribeTimeout);
         state.subscribeTimeout = undefined;
       }
@@ -422,13 +422,13 @@ export default new Vuex.Store({
       });
     },
     async loginUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
-      if(localStorage.uuid) {
+      if (localStorage.uuid) {
         const user = getters.userById(localStorage.uuid);
-        if(!user) {
+        if (!user) {
           return commit('showSignUp', true);
         }
         commit('setUuid', localStorage.uuid);
-        if(name || email || avatar) {
+        if (name || email || avatar) {
           await axios.put(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest/${localStorage.uuid}`, {
             name,
             email,
