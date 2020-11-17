@@ -1220,9 +1220,15 @@ body {
 .answer-actions {
   position: relative;
   top: 0;
-  -webkit-box-flex: 0 0 auto;
+  -webkit-box-flex: 0;
   -ms-flex: 0 0 auto;
   flex: 0 0 auto;
+  display: -webkit-inline-box;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
   margin-top: 24px;
 }
 
@@ -1230,7 +1236,15 @@ body {
   position: relative;
   border: 1px solid #dbdee9;
   font-size: .9em;
-  display: inline-block;
+  display: -webkit-inline-box;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
   color: #acb2c9;
   min-width: 70px;
 }
