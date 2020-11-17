@@ -1,8 +1,17 @@
 import BallotError from '../errors/BallotError';
-import pubnub from './pubnub';
+import PubNub from 'pubnub';
+
+const ADMIN_UUID = 'excitem';
+
+const init = (uuid) => new PubNub({
+    publishKey: process.env.PUBNUB_PUBLISH_KEY,
+    subscribeKey: process.env.PUBNUB_SUBSCRIBE_KEY,
+    uuid
+  });
 
 export const createChannel = async ({ channelId, channelGroup }) => {
   try {
+    const pubnub = init(ADMIN_UUID);
     await pubnub.channelGroups.addChannels({
       channels: [ channelId ],
       channelGroup
@@ -18,6 +27,7 @@ export const createChannel = async ({ channelId, channelGroup }) => {
 
 export const setChannelMeta = async ({ name, avatar, channelId, description, channelGroup }) => {
   try {
+    const pubnub = init(ADMIN_UUID);
     await pubnub.objects.setChannelMetadata({
       channel: channelId,
       data: {
@@ -40,6 +50,7 @@ export const setChannelMeta = async ({ name, avatar, channelId, description, cha
 
 const removeChannelMetadata = async (channel) => {
   try {
+    const pubnub = init(ADMIN_UUID);
     await pubnub.objects.removeChannelMetadata({
       channel
     });
@@ -54,6 +65,7 @@ const removeChannelMetadata = async (channel) => {
 
 const removeChannelFromGroup = async ({ channelId, channelGroup }) => {
   try {
+    const pubnub = init(ADMIN_UUID);
     await pubnub.channelGroups.removeChannels({
       channels: [channelId],
       channelGroup
@@ -74,6 +86,7 @@ export const removeChannel = async ({ channelId, channelGroup }) => {
 
 export const listChannels = async (channelGroup) => {
   try {
+    const pubnub = init(ADMIN_UUID);
     const response = await pubnub.objects.getAllChannelMetadata({
       include: {
         totalCount: true,
@@ -93,6 +106,7 @@ export const listChannels = async (channelGroup) => {
 
 const resetChannelMessages = async (channel) => {
   try {
+    const pubnub = init(ADMIN_UUID);
     return await pubnub.deleteMessages({
       channel
     });
@@ -109,3 +123,39 @@ export const resetMessages = async(channels) =>
   Promise.all(
     channels.map((channel) => resetChannelMessages(channel))
   );
+
+export const getUser = async (uuid) => {
+  try {
+    const pubnub = init(uuid);
+    const { data } = await pubnub.objects.getUUIDMetadata();
+    return data;
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'CHAT_GET_USER',
+      statusCode: 400
+    });
+  }
+};
+
+export const setUserMeta = async ({ uuid, name, email, avatar, accountName }) => {
+  try {
+    const pubnub = init(uuid);
+    await pubnub.objects.setUUIDMetadata({
+      data: {
+        name,
+        email,
+        custom: {
+          avatar,
+          channelGroup: accountName
+        }
+      }
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'CHAT_SET_USER_META',
+      statusCode: 500
+    });
+  }
+};
