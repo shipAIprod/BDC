@@ -1250,8 +1250,7 @@ body {
 }
 
 .answer-actions .btn-upvote img {
-  position: absolute;
-  top: 0;
+  top: 1px;
 }
 
 .btn-upvote i {
