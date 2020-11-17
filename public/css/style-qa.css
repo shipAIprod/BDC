@@ -1249,9 +1249,9 @@ body {
   min-height: 30px;
 }
 
-.answer-actions .btn-upvote img {
+/* .answer-actions .btn-upvote img {
   top: 1px;
-}
+} */
 
 .btn-upvote i {
   margin-left: 8px;
