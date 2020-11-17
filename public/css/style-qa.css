@@ -1233,6 +1233,7 @@ body {
 }
 
 .btn-upvote {
+  position: relative;
   border: 1px solid #dbdee9;
   font-size: .9em;
   display: -webkit-inline-box;
@@ -1249,7 +1250,7 @@ body {
 }
 
 .answer-actions .btn-upvote img {
-  top: 0;
+  top: 1px;
 }
 
 .btn-upvote i {
