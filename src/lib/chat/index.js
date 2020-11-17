@@ -1,6 +1,8 @@
 import BallotError from '../errors/BallotError';
 import PubNub from 'pubnub';
 
+const ADMIN_UUID = 'excitem';
+
 const init = (uuid) => new PubNub({
     publishKey: process.env.PUBNUB_PUBLISH_KEY,
     subscribeKey: process.env.PUBNUB_SUBSCRIBE_KEY,
@@ -9,7 +11,7 @@ const init = (uuid) => new PubNub({
 
 export const createChannel = async ({ channelId, channelGroup }) => {
   try {
-    const pubnub = init('excitem');
+    const pubnub = init(ADMIN_UUID);
     await pubnub.channelGroups.addChannels({
       channels: [ channelId ],
       channelGroup
@@ -25,7 +27,7 @@ export const createChannel = async ({ channelId, channelGroup }) => {
 
 export const setChannelMeta = async ({ name, avatar, channelId, description, channelGroup }) => {
   try {
-    const pubnub = init('excitem');
+    const pubnub = init(ADMIN_UUID);
     await pubnub.objects.setChannelMetadata({
       channel: channelId,
       data: {
@@ -48,7 +50,7 @@ export const setChannelMeta = async ({ name, avatar, channelId, description, cha
 
 const removeChannelMetadata = async (channel) => {
   try {
-    const pubnub = init('excitem');
+    const pubnub = init(ADMIN_UUID);
     await pubnub.objects.removeChannelMetadata({
       channel
     });
@@ -63,7 +65,7 @@ const removeChannelMetadata = async (channel) => {
 
 const removeChannelFromGroup = async ({ channelId, channelGroup }) => {
   try {
-    const pubnub = init('excitem');
+    const pubnub = init(ADMIN_UUID);
     await pubnub.channelGroups.removeChannels({
       channels: [channelId],
       channelGroup
@@ -84,7 +86,7 @@ export const removeChannel = async ({ channelId, channelGroup }) => {
 
 export const listChannels = async (channelGroup) => {
   try {
-    const pubnub = init('excitem');
+    const pubnub = init(ADMIN_UUID);
     const response = await pubnub.objects.getAllChannelMetadata({
       include: {
         totalCount: true,
@@ -104,7 +106,7 @@ export const listChannels = async (channelGroup) => {
 
 const resetChannelMessages = async (channel) => {
   try {
-    const pubnub = init('excitem');
+    const pubnub = init(ADMIN_UUID);
     return await pubnub.deleteMessages({
       channel
     });
