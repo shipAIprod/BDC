@@ -1230,6 +1230,7 @@ body {
   position: relative;
   border: 1px solid #dbdee9;
   font-size: .9em;
+  display: inline-block;
   color: #acb2c9;
   min-width: 70px;
 }
