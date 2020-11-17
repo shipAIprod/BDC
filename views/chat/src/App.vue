@@ -74,7 +74,8 @@ a {
 .noty_body {
   font-family: Poppins, Avenir, Helvetica, Arial, sans-serif !important;
   font-weight: 400 !important;
-  font-size: 14.4px !important;
+  font-size: 13.6px !important;
+  line-height: 1.1 !important;
   padding: 16px !important;
 }
 </style>
