@@ -209,7 +209,7 @@ export default {
         this.message = '';
         this.removeAttachment();
       } catch (e) {
-        this.$noty.error('Unable to send message. Please try again.');
+        this.$noty.error('Unable to send message. Please try&nbsp;again.');
       }
     }
   }
