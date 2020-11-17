@@ -66,16 +66,15 @@ a {
 }
 
 .noty_bar {
-  border: 0;
-  padding: 0;
-  border-radius: 5px;
-  box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
+  border: 0 !important;
+  border-radius: 5px !important;
+  box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12) !important;
 }
 
 .noty_body {
-  font-family: Poppins, Avenir, Helvetica, Arial, sans-serif;
-  font-weight: 400;
-  font-size: 14.4px;
-  padding: 16px;
+  font-family: Poppins, Avenir, Helvetica, Arial, sans-serif !important;
+  font-weight: 400 !important;
+  font-size: 14.4px !important;
+  padding: 16px !important;
 }
 </style>
