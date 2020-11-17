@@ -181,6 +181,14 @@ $('.channel-list').on('click', '.delete-channel', function (e) {
   });
 });
 
+$('.user-list').on('click', '.delete-chat-user', function (e) {
+  const guestId = $(this).data('guestId');
+  const $row = $(this).closest('tr');
+  removeChatGuest({ userId: userId, guestId: guestId }, function () {
+    $row.remove();
+  });
+});
+
 $('#reset-messages').on('click', function(e) {
   if (!channels.length) {
     UiNotification.new('There is no message to remove', {
@@ -618,17 +626,17 @@ const addChannelRow = function ({ id, name, avatar, description }) {
   $('.channel-list table').append(row);
 };
 
-const addUserRow = function ({ id, name, avatar, email }) {
+const addUserRow = function ({ id, name, custom, email }) {
   const row = $('.template .user-item').clone();
   row.find('.user-uuid').text(id);
   row.find('.user-name').text(name);
-  if (avatar) {
-    row.find('.user-avatar').find('img').attr('src', avatar);
+  if ((custom || {}).avatar) {
+    row.find('.user-avatar').find('img').attr('src', custom.avatar);
   } else {
     row.find('.user-avatar').find('img').remove();
   }
   row.find('.user-email').text(email);
-  row.find('button').data('userUuid', id);
+  row.find('button').data('guestId', id);
   $('.user-list table').append(row);
 };
 
@@ -714,9 +722,9 @@ const removeChannel = function({ userId, channelId }, cb) {
   });
 }
 
-const removeUser = function({ guestId }, cb) {
+const removeChatGuest = function({ userId, guestId }, cb) {
   $.ajax({
-    url: baseGWPath + '/api/user/' + userInfo.user.accountName +  '/chat/guest/' + guestId,
+    url: basePath + 'api/v1/user/' + userId +  '/chat/guest/' + guestId,
     type: 'DELETE',
     headers: {
       'Authorization': 'Bearer ' + token

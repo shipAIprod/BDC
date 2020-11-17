@@ -176,6 +176,10 @@ export default new Vuex.Store({
       const index = state.channels.findIndex(({ id }) => id === channelId);
       index !== -1 && state.channels.splice(index, 1);
     },
+    removeUser(state, uuid) {
+      const index = state.users.findIndex((user) => user.uuid === uuid);
+      index !== -1 && state.users.splice(index, 1);
+    },
     setUserChannelById(state, { uuid, channel }) {
       const user = state.users.find((user) => user.uuid === uuid);
       user.channelId = channel.id;
@@ -265,6 +269,11 @@ export default new Vuex.Store({
         return;
       }
       switch(payload.action) {
+        case 'remove':
+          if(getters.userById(payload.uuid)) {
+            dispatch('removeUser', getters.userById(payload.uuid));
+          }
+          break;
         case 'create':
         case 'update':
           if (getters.userById(payload.uuid)) {
@@ -508,6 +517,10 @@ export default new Vuex.Store({
           avatar
         });
       }));
+    },
+    removeUser({ commit, dispatch }, { channelId, uuid }) {
+      dispatch('removeChannel', channelId);
+      commit('removeUser', uuid);
     },
     initUser({ dispatch }, user) {
       dispatch('initUserChannel', user);
