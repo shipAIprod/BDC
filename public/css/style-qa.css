@@ -1246,9 +1246,9 @@ body {
   min-width: 70px;
 }
 
-/* .answer-actions .btn-upvote img {
-  top: 1px;
-} */
+.answer-actions .btn-upvote img {
+  top: 0;
+}
 
 .btn-upvote i {
   margin-left: 8px;
