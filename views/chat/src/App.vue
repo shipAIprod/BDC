@@ -1,6 +1,7 @@
 <template>
   <div id="app">
     <Chat />
+    <notifications class="app-notifications" group="app" classes="notification-style"  />
   </div>
 </template>
 
@@ -16,7 +17,6 @@ export default {
 </script>
 
 <style lang="scss">
-@import '~vuejs-noty/dist/vuejs-noty.css';
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap');
 
 html,
@@ -65,17 +65,22 @@ a {
   } 
 }
 
-.noty_bar {
-  border: 0 !important;
-  border-radius: 5px !important;
-  box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12) !important;
+.app-notifications {
+  top: 16px;
+  right: 16px;
 }
 
-.noty_body {
-  font-family: Poppins, Avenir, Helvetica, Arial, sans-serif !important;
-  font-weight: 400 !important;
-  font-size: 13.6px !important;
-  line-height: 1.1 !important;
-  padding: 16px !important;
+.notification-style {
+  padding: 16px;
+  font-size: 13.6px;
+  border-radius: 5px;
+  box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
+  border-left: 0;
+  margin: 16px 16px 0 0;
+
+  &.error {
+    color: #fff;
+    background: #E54D42;
+  }
 }
 </style>
