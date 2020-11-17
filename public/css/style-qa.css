@@ -1247,6 +1247,7 @@ body {
   justify-content: center;
   color: #acb2c9;
   min-width: 70px;
+  min-height: 30px;
 }
 
 .btn-upvote i {
