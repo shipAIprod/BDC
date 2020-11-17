@@ -71,5 +71,9 @@ a {
   border-radius: 5px;
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
   border-left: 0;
+
+  &.error {
+    background: #E54D42;
+  }
 }
 </style>
