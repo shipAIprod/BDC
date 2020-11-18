@@ -25,7 +25,8 @@
       <p v-if="text" v-html="text" v-linkified></p>
       <img v-if="attachment" :src="attachment" />
     </div>
-    <modal name="deleteMessage" :width="300">
+
+    <modal name="deleteModal" :width="300">
       <div class="head">
         <div class="title">
           <h6>Delete Message</h6>
@@ -87,6 +88,7 @@ export default {
       'removeMessage'
     ]),
     showDeleteModal() {
+      console.log('x');
       this.$modal.show('deleteModal');
     },
     deleteMessage() {
