@@ -3,6 +3,7 @@ export default class Message {
     this.id = id;
     this.text = text;
     this.attachment = attachment;
+    this.channelId = channelId;
     this.sender = sender;
   }
 }

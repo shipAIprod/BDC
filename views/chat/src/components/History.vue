@@ -32,6 +32,7 @@
           :attachment="message.attachment"
           :time="message.id"
           :sender="message.sender"
+          :channelId="message.channelId"
         />
       </div>
       <p v-if="activeChannel.init" class="empty">{{emptyText}}</p>
