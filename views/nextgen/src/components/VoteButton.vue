@@ -4,27 +4,45 @@
     'style-square': cornerStyle === 'square',
     fontLoaded
   }">
-    <button :style="{ fontFamily: fontFamilyCSS }" id="btn-multivote" v-on:click="submit($event)" :disabled="!isVoteable || votingComplete || !votingEnabled || !someSelected">Vote</button>
+    <button :style="{ fontFamily: fontFamilyCSS }"
+      id="btn-multivote"
+      v-on:click="submit($event)"
+      :disabled="!isVoteable || votingComplete || !votingEnabled || !selectedOptions.length"
+    >Vote</button>
   </section>
 </template>
 
 <script>
 import { mapState, mapActions, mapGetters } from 'vuex';
+import debounce from 'lodash/debounce';
 
 export default {
   name: 'VoteButton',
+  data() {
+    return {
+      submit: () => {}
+    };
+  },
   props: {
   },
   computed: {
     ...mapState(['votingEnabled', 'votingComplete', 'cornerStyle', 'fontLoaded']),
-    ...mapGetters(['someSelected', 'fontFamilyCSS', 'isVoteable'])
+    ...mapGetters(['selectedOptions', 'fontFamilyCSS', 'isVoteable'])
   },
   methods: {
-    ...mapActions(['completeVoting']),
-    submit(event) {
+    ...mapActions([
+      'vote'
+    ]),
+    async _submit(event) {
       event.preventDefault();
-      this.completeVoting();
+      // const recaptchaToken = await this.$recaptcha('vote');
+      await this.vote({
+        recaptchaToken: null
+      });
     }
+  },
+  created() {
+    this.submit = debounce(this._submit, 1000);
   }
 }
 </script>
@@ -34,6 +52,8 @@ section {
   flex: 0 0 auto;
   width: 100%;
   margin: 0 !important;
+  position: relative;
+  z-index: 1;
 }
 
 button {
