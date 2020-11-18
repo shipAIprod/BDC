@@ -80,6 +80,10 @@ export default new Vuex.Store({
     selectedOptions(state) {
       return state.options.filter(({ selected }) => selected);
     },
+    selectedMaxOptions(state) {
+      const selectedOptions = state.options.filter(({ selected }) => selected);
+      return state.generalLimit === selectedOptions.length;
+    },
     fontFamilyCSS(state) {
       return `${state.fontId}`;
     },
