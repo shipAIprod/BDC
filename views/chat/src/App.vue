@@ -78,6 +78,10 @@ a {
   border-left: 0;
   margin: 16px 16px 0 0;
 
+  .notification-content {
+    margin-top: 10px;
+  }
+
   &.error {
     color: #fff;
     background: #E54D42;
