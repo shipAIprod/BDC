@@ -5,10 +5,10 @@
         <h6>Delete Message</h6>
       </div>
       <div class="actions">
-        <button @click="$emit('close')">
+        <button class="icon" @click="$emit('close')">
           <fa-icon
             :icon="['fas', 'trash']"
-            size="sm"
+            size="lg"
           />
         </button>
       </div>
@@ -17,7 +17,7 @@
       <p>Are you sure you want to delete this message? This cannot be undone.</p>
     </div>
     <div class="foot">
-      <button @click="$emit('close')">Cancel</button>
+      <button class="close" @click="$emit('close')">Cancel</button>
       <button class="error" @click="deleteMessage">Delete</button>
     </div>
   </section>
@@ -58,12 +58,13 @@ section {
   font-family: Poppins, Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  color: rgb(47, 49, 56);
 }
 
 .head {
   display: table;
   width: 100%;
-  padding: 0 0 20px 0;
+  padding: 0 0 10px 0;
 
   .title {
     display: table-cell;
@@ -86,5 +87,58 @@ h6 {
 
 p {
   font-size: 16px;
+  margin: 0;
+}
+
+button.icon {
+  width: 30px;
+  height: 30px;
+  font-size: 14.7px;
+  border-radius: 4px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: rgba(47, 49, 56, 0.6);
+  cursor: pointer;
+  transition: background 250ms ease-out,
+    color 250ms ease-out;
+
+  &:focus {
+    outline: none;
+    box-shadow: none;
+    background: none;
+    color: rgba(47, 49, 56, 0.6);
+  }
+
+  &.selected,
+  &:hover {
+    background: rgba(234, 235, 239, 0.5);
+    color: rgb(47, 49, 56);
+  }
+}
+
+button.close,
+button.error {
+  margin: 14px 0 0 0;
+  font-size: 16px;
+  font-family: "Poppins";
+  text-align: center;
+  height: 40px;
+  padding: 0 15px;
+  color: #fff;
+  box-sizing: border-box;
+  border-radius: 4px;
+  border: 0;
+  background: #E54D42;
+  cursor: pointer;
+}
+
+button.close {
+  background: none;
+  color: rgb(47, 49, 56);
+
+  &:hover {
+    background: rgba(234, 235, 239, 0.5);
+  }
 }
 </style>
