@@ -241,7 +241,7 @@ const collectNewData = function() {
     gamification: $('#gamification').val(),
     textReplyEnabled: $('#text-reply').val(),
     userFeatures: {
-      chatEnabled: $('#enable-chat').val()
+      chat: $('#enable-chat').val()
     },
     ctaString: $('#update-cta-string').val()
   };
