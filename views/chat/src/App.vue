@@ -82,6 +82,11 @@ a {
     color: #fff;
     background: #E54D42;
   }
+
+  &.success {
+    color: #fff;
+    background: #2bbd7e;
+  }
 }
 
 .vm--modal {

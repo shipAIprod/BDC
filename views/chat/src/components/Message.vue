@@ -69,7 +69,8 @@ export default {
           channelId: this.channelId 
         },
         {
-          width: '400px'
+          width: '400px',
+          height: 'auto'
         }
       );
     },

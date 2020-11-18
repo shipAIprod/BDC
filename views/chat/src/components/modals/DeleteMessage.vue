@@ -41,6 +41,12 @@ export default {
         messageId: this.messageId,
         channelId: this.channelId
       });
+      this.$notify({
+        group: 'app',
+        type: 'success',
+        title: 'Message Deletion',
+        text: 'The message has been successfully deleted.'
+      });
       this.$emit.close();
     }
   }
