@@ -135,9 +135,10 @@ button.error {
   border: 0;
   background: #E54D42;
   cursor: pointer;
+  transition: background 250ms ease-out;
 
   &:hover {
-    background-color: rgba(229,77,66,0.5);
+    background-color: rgba(229,77,66,0.8);
   }
 }
 
