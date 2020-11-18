@@ -81,6 +81,10 @@ section {
   }
 }
 
+.foot {
+  text-align: right;
+}
+
 h6 {
   font-size: 13.6px;
 }
@@ -93,7 +97,7 @@ p {
 button.icon {
   width: 30px;
   height: 30px;
-  font-size: 14.7px;
+  font-size: 11px;
   border-radius: 4px;
   border: 0;
   padding: 0;
@@ -136,6 +140,7 @@ button.error {
 button.close {
   background: none;
   color: rgb(47, 49, 56);
+  margin-right: 10px;
 
   &:hover {
     background: rgba(234, 235, 239, 0.5);
