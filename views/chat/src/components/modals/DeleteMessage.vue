@@ -7,7 +7,7 @@
       <div class="actions">
         <button class="icon" @click="$emit('close')">
           <fa-icon
-            :icon="['fas', 'trash']"
+            :icon="['fas', 'times']"
             size="lg"
           />
         </button>
