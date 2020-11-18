@@ -111,6 +111,10 @@ export default {
 
   &:hover {
     background: rgba(234, 235, 239, 0.5);
+
+    .actions {
+      opacity: 1;
+    }
   }
 
   &.tooltipActive {
@@ -158,13 +162,16 @@ export default {
 
 .actions {
   position: absolute;
-  top: 0;
+  top: -11px;
   right: 0;
+  opacity: 0;
+  transition: opacity 250ms ease-out;
 
   button {
     width: 30px;
     height: 30px;
     border-radius: 4px;
+    font-size: 14.7px;
     border: 0;
     padding: 0;
     background: none;
