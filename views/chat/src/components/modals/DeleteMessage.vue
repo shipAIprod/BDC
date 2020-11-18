@@ -60,6 +60,26 @@ section {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.head {
+  display: table;
+  width: 100%;
+  padding: 0 0 20px 0;
+
+  .title {
+    display: table-cell;
+    vertical-align: middle;
+
+    > * {
+      margin: 0;
+    }
+  }
+
+  .actions {
+    width: 1px;
+    display: table-cell;
+  }
+}
+
 h6 {
   font-size: 13.6px;
 }
