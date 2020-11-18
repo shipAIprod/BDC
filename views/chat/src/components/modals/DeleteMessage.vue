@@ -52,3 +52,19 @@ export default {
   }
 }
 </script>
+
+<style scoped lang="scss">
+section {
+  font-family: Poppins, Avenir, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h6 {
+  font-size: 13.6px;
+}
+
+p {
+  font-size: 16px;
+}
+</style>
