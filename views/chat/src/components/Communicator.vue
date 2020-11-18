@@ -211,6 +211,7 @@ export default {
         });
         this.message = '';
         this.removeAttachment();
+        this.$refs.picker.blur();
       } catch (e) {
         this.$notify({
           group: 'app',
