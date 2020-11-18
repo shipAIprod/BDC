@@ -98,6 +98,7 @@
     "stripe": "^8.29.0",
     "twilio": "^3.28.1",
     "vue": "^2.6.12",
+    "vue-confirm-dialog": "^1.0.2",
     "webpack": "^3.3.0",
     "winston": "^2.3.1"
   },

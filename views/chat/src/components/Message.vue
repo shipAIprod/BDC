@@ -13,21 +13,17 @@
         </div>
         <div class="overlay"></div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
-      </div>
-      <p v-if="text" v-html="text" v-linkified></p>
-      <img v-if="attachment" :src="attachment" />
-    </div>
-    <div class="bar">
-      <div class="v-align" :class="{ 'admin-controls': isAdmin}">
-        <div class="item">
-          <button type="button" @click="deleteMessage">
+        <div class="actions">
+          <button v-if="isAdmin" type="button" @click="deleteMessage">
             <fa-icon
-                :icon="['fas', 'trash']"
-                size="lg"
+              :icon="['fas', 'trash']"
+              size="sm"
             />
           </button>
         </div>
       </div>
+      <p v-if="text" v-html="text" v-linkified></p>
+      <img v-if="attachment" :src="attachment" />
     </div>
   </div>
 </template>
@@ -113,50 +109,12 @@ export default {
     padding-right: 10px;
   }
 
-  .bar {
-    position: absolute;
-    right: 30px;
-  }
-  .v-align {
-    display: none;
-    height: 100%;
-    .item {
-      display: table-cell;
-      vertical-align: middle;
-    }
-    button {
-      width: 30px;
-      height: 30px;
-      border-radius: 4px;
-      border: 0;
-      padding: 0;
-      background: none;
-      color: rgba(47, 49, 56, 0.6);
-      cursor: pointer;
-      transition: background 250ms ease-out,
-      color 250ms ease-out;
-      font-size: 1rem;
-
-      &:focus {
-        outline: none;
-        border: 1px solid #929aad;
-      }
-
-      &:hover {
-        background: rgba(234, 235, 239, 0.5);
-        color: rgb(47, 49, 56);
-      }
-    }
-  }
-
   &:hover {
     background: rgba(234, 235, 239, 0.5);
-    .v-align.admin-controls {
-      display: table;
-    }
   }
 
   &.tooltipActive {
+
     &:hover {
       background: none;
     }
@@ -180,6 +138,7 @@ export default {
 }
 
 .name {
+  position: relative;
   font-size: 12.8px;
   line-height: 1;
   color: rgba(47, 49, 56, 1);
@@ -193,6 +152,38 @@ export default {
     &:hover {
       text-decoration: underline;
       opacity: 1;
+    }
+  }
+}
+
+.actions {
+  position: absolute;
+  top: 0;
+  right: 0;
+
+  button {
+    width: 30px;
+    height: 30px;
+    border-radius: 4px;
+    border: 0;
+    padding: 0;
+    background: none;
+    color: rgba(47, 49, 56, 0.6);
+    cursor: pointer;
+    transition: background 250ms ease-out,
+      color 250ms ease-out;
+
+    &:focus {
+      outline: none;
+      box-shadow: none;
+      background: none;
+      color: rgba(47, 49, 56, 0.6);
+    }
+
+    &.selected,
+    &:hover {
+      background: rgba(234, 235, 239, 0.5);
+      color: rgb(47, 49, 56);
     }
   }
 }
