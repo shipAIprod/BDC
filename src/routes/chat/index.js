@@ -21,5 +21,9 @@ router.delete('/guest/:guestId',
   chatApi.checkGuestOwner,
   chatApi.removeGuest
 );
+router.delete('/channel/:channelId/message/:id',
+  chatApi.checkOwner,
+  chatApi.removeMessage
+);
 
 module.exports = router;

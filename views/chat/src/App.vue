@@ -2,6 +2,7 @@
   <div id="app">
     <Chat />
     <notifications class="app-notifications" group="app" classes="notification-style"  />
+    <vue-confirm-dialog></vue-confirm-dialog>
   </div>
 </template>
 
