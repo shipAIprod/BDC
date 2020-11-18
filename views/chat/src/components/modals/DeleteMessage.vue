@@ -15,7 +15,6 @@
     </div>
     <div class="body">
       <p>Are you sure you want to delete this message? This cannot be undone.</p>
-      <p>{{messageId}} {{channelId}}</p>
     </div>
     <div class="foot">
       <button @click="$emit('close')">Cancel</button>
@@ -25,6 +24,8 @@
 </template>
 
 <script>
+import { mapActions } from 'vuex';
+
 export default {
   name: 'DeleteMessageModal',
   props: [
@@ -32,8 +33,15 @@ export default {
     'channelId'
   ],
   methods: {
-    deleteMessage() {
-      console.log(this.messageId, this.channelId);
+    ...mapActions([
+      'removeMessage'
+    ]),
+    async deleteMessage() {
+      await this.removeMessage({ 
+        messageId: this.messageId,
+        channelId: this.channelId
+      });
+      this.$emit.close();
     }
   }
 }

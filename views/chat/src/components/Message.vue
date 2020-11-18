@@ -33,7 +33,6 @@ import Avatar from '@/components/Avatar';
 import UserCard from '@/components/UserCard';
 import DeleteMessage from '@/components/modals/DeleteMessage';
 import {
-  mapActions,
   mapState
 } from 'vuex';
 
@@ -62,9 +61,6 @@ export default {
     }
   },
   methods: {
-    ...mapActions([
-      'removeMessage'
-    ]),
     showDeleteModal() {
       this.$modal.show(
         DeleteMessage,
@@ -73,9 +69,6 @@ export default {
           channelId: this.channelId 
         }
       );
-    },
-    deleteMessage() {
-      this.removeMessage({ messageId: this.time, channelId: this.channelId });
     },
     tooltipBlur() {
       this.tooltipActive = false;
