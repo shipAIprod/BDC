@@ -85,6 +85,7 @@ a {
 }
 
 .vm--modal  {
+  width: 400px;
   padding: 16px;
   font-size: 13.6px;
   border-radius: 5px;
