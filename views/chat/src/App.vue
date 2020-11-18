@@ -73,19 +73,14 @@ a {
 .notification-style {
   padding: 16px;
   font-size: 13.6px;
-  line-height: 1;
+  line-height: 1.1;
   border-radius: 5px;
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
   border-left: 0;
   margin: 16px 16px 0 0;
 
-  .notification-title {
-    font-size: 13.6px;
-  }
-
   .notification-content {
-    font-size: 13.6px;
-    margin-top: 2px;
+    margin-top: 4px;
   }
 
   &.error {
