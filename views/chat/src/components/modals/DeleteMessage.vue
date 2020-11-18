@@ -47,7 +47,7 @@ export default {
         title: 'Message Deletion',
         text: 'The message has been successfully deleted.'
       });
-      this.$emit.close();
+      this.$emit('close');
     }
   }
 }
