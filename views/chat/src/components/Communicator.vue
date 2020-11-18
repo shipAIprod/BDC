@@ -59,6 +59,7 @@
         class="picker"
         tabindex="0"
         @blur="onPickerBlur"
+        @keyup.enter="submit"
       >
         <picker
           class="pickerElement"
@@ -210,6 +211,7 @@ export default {
         });
         this.message = '';
         this.removeAttachment();
+        this.$refs.picker.blur();
       } catch (e) {
         this.$notify({
           group: 'app',
