@@ -23,7 +23,7 @@
           <button type="button" @click="deleteMessage">
             <fa-icon
                 :icon="['fas', 'trash']"
-                size="md"
+                size="lg"
             />
           </button>
         </div>
