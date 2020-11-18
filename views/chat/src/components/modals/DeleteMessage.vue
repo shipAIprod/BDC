@@ -1,11 +1,11 @@
 <template>
-  <modal name="deleteMessage">
+  <section>
     <div class="head">
       <div class="title">
         <h6>Delete Message</h6>
       </div>
       <div class="actions">
-        <button @click="hide">
+        <button @click="$emit('close')">
           <fa-icon
             :icon="['fas', 'trash']"
             size="sm"
@@ -18,10 +18,10 @@
       <p>{{messageId}} {{channelId}}</p>
     </div>
     <div class="foot">
-      <button @click="hide">Cancel</button>
+      <button @click="$emit('close')">Cancel</button>
       <button class="error" @click="deleteMessage">Delete</button>
     </div>
-  </modal>
+  </section>
 </template>
 
 <script>
@@ -32,18 +32,9 @@ export default {
     'channelId'
   ],
   methods: {
-    show() {
-      this.$modal.show('deleteMessage');
-    },
-    hide() {
-      this.$modal.hide('deleteMessage');
-    },
     deleteMessage() {
       console.log(this.messageId, this.channelId);
     }
-  },
-  mount() {
-    this.show()
   }
 }
 </script>
