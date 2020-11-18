@@ -69,6 +69,7 @@ button {
   color: var(--button-color);
   cursor: pointer;
   opacity: 0;
+  margin-bottom: var(--answer-bottommargin);
 
   &:disabled {
     cursor: not-allowed;

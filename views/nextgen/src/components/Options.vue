@@ -10,8 +10,8 @@
     <transition-group appear name="option-list" tag="ul">
       <li
         v-on:click="submitVote(option, $event)"
-        :class="[`option-list swpoll-vote item${index + 1} showanswer`, { active: option.selected, selected: option.selected, correct: option.correct}]" 
-        id="button"
+        :class="[`option-list swpoll-vote item${index + 1} showanswer`, { active: option.selected, selected: option.selected, correct: option.correct, disabled: !option.selected && selectedMaxOptions}]"
+        :disabled="!option.selected && selectedMaxOptions"
         v-for="(option, index) in options" :key="option.id"
       >
         <div class="swbar">
@@ -85,7 +85,8 @@ export default {
     ]),
     ...mapGetters([
       'isVoteable',
-      'showMultiVote'
+      'showMultiVote',
+      'selectedMaxOptions'
     ])
   },
   methods: {
@@ -120,7 +121,7 @@ export default {
     async _submitVote(option, event) {
       event.preventDefault();
       // const recaptchaToken = await this.$recaptcha('vote');
-      this.toggleSelection(option.id);
+      !this.votingComplete && this.toggleSelection(option.id);
       !this.showMultiVote && await this.vote({
         recaptchaToken: null
       });
@@ -172,6 +173,10 @@ ul {
       transform: scale(1.1);
       transition-delay: 0s;
     }
+  }
+
+  &.disabled {
+    pointer-events: none;
   }
 
   p {
@@ -492,6 +497,11 @@ ul {
 .fontLoaded {
   .text {
     opacity: 1;
+  }
+  .swpoll-vote {
+    &.disabled {
+      opacity: 0.5;
+    }
   }
 }
 
