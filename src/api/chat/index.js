@@ -62,7 +62,7 @@ export const createChannel = [
         avatar: (avatar) ? getAvatarURL(avatar) : undefined,
         description,
       });
-      res.sendStatus(204);
+      res.json({ channelId });
     } catch (e) {
       next(e);
     }
