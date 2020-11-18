@@ -67,6 +67,9 @@ export default {
         { 
           messageId: this.time,
           channelId: this.channelId 
+        },
+        {
+          width: '400px'
         }
       );
     },
