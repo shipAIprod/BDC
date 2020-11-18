@@ -59,6 +59,7 @@
         class="picker"
         tabindex="0"
         @blur="onPickerBlur"
+        @keyup.enter="submit"
       >
         <picker
           class="pickerElement"
