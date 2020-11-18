@@ -9,7 +9,7 @@ import { library } from '@fortawesome/fontawesome-svg-core';
 import { faAngleLeft, faPaperPlane, faSmile, faSpinner, faPaperclip, faTimesCircle, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import linkify from 'vue-linkify';
-import VueConfirmDialog from 'vue-confirm-dialog'
+import VModal from 'vue-js-modal';
 
 import App from './App';
 import store from './store';
@@ -26,8 +26,7 @@ library.add(faTimesCircle);
 library.add(faTrash);
 Vue.component('fa-icon', FontAwesomeIcon);
 
-Vue.use(VueConfirmDialog)
-Vue.component('vue-confirm-dialog', VueConfirmDialog.default)
+Vue.use(VModal);
 
 Vue.directive('linkified', linkify);
 

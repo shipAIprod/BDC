@@ -14,7 +14,7 @@
         <div class="overlay"></div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
         <div class="actions">
-          <button v-if="isAdmin" type="button" @click="deleteMessage">
+          <button v-if="isAdmin" type="button" @click="showDeleteModal">
             <fa-icon
               :icon="['fas', 'trash']"
               size="sm"
@@ -25,6 +25,28 @@
       <p v-if="text" v-html="text" v-linkified></p>
       <img v-if="attachment" :src="attachment" />
     </div>
+    <modal name="deleteMessage" :width="300">
+      <div class="head">
+        <div class="title">
+          <h6>Delete Message</h6>
+        </div>
+        <div class="actions">
+          <button @click="$emit('close')">
+            <fa-icon
+              :icon="['fas', 'trash']"
+              size="sm"
+            />
+          </button>
+        </div>
+      </div>
+      <div class="body">
+        <p>Are you sure you want to delete this message? This cannot be undone.</p>
+      </div>
+      <div class="foot">
+        <button @click="$emit('close')">Cancel</button>
+        <button class="error" @click="deleteMessage">Delete</button>
+      </div>
+    </modal>
   </div>
 </template>
 
@@ -64,8 +86,11 @@ export default {
     ...mapActions([
       'removeMessage'
     ]),
+    showDeleteModal() {
+      this.$modal.show('deleteModal');
+    },
     deleteMessage() {
-      this.removeMessage({messageId: this.time, channelId: this.channelId});
+      this.removeMessage({ messageId: this.time, channelId: this.channelId });
     },
     tooltipBlur() {
       this.tooltipActive = false;
