@@ -25,35 +25,13 @@
       <p v-if="text" v-html="text" v-linkified></p>
       <img v-if="attachment" :src="attachment" />
     </div>
-
-    <modal name="deleteModal" :width="300">
-      <div class="head">
-        <div class="title">
-          <h6>Delete Message</h6>
-        </div>
-        <div class="actions">
-          <button @click="$emit('close')">
-            <fa-icon
-              :icon="['fas', 'trash']"
-              size="sm"
-            />
-          </button>
-        </div>
-      </div>
-      <div class="body">
-        <p>Are you sure you want to delete this message? This cannot be undone.</p>
-      </div>
-      <div class="foot">
-        <button @click="$emit('close')">Cancel</button>
-        <button class="error" @click="deleteMessage">Delete</button>
-      </div>
-    </modal>
   </div>
 </template>
 
 <script>
 import Avatar from '@/components/Avatar';
 import UserCard from '@/components/UserCard';
+import DeleteMessage from '@/components/modals/DeleteMessage';
 import {
   mapActions,
   mapState
@@ -88,8 +66,13 @@ export default {
       'removeMessage'
     ]),
     showDeleteModal() {
-      console.log('x');
-      this.$modal.show('deleteModal');
+      this.$modal.show(
+        DeleteMessage,
+        { 
+          messageId: this.time,
+          channelId: this.channelId 
+        }
+      );
     },
     deleteMessage() {
       this.removeMessage({ messageId: this.time, channelId: this.channelId });
