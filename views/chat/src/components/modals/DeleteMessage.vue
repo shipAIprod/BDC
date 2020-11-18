@@ -135,6 +135,10 @@ button.error {
   border: 0;
   background: #E54D42;
   cursor: pointer;
+
+  &:hover {
+    background-color: rgba(229,77,66,0.5);
+  }
 }
 
 button.close {
