@@ -96,7 +96,7 @@ export default new Vuex.Store({
     },
     token: () => {
       return (localStorage || {}).token || (sessionStorage || {}).token;
-    },
+    }
   },
   mutations: {
     SOCKET_ONOPEN (state) {
