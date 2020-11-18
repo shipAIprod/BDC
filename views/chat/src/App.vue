@@ -78,7 +78,12 @@ a {
   border-left: 0;
   margin: 16px 16px 0 0;
 
+  .notification-title {
+    font-size: 13.6px;
+  }
+
   .notification-content {
+    font-size: 13.6px;
     margin-top: 2px;
   }
 
