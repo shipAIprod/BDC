@@ -83,4 +83,11 @@ a {
     background: #E54D42;
   }
 }
+
+.vm--modal  {
+  padding: 16px;
+  font-size: 13.6px;
+  border-radius: 5px;
+  box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
+}
 </style>
