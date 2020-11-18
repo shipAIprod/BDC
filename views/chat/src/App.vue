@@ -79,7 +79,7 @@ a {
   margin: 16px 16px 0 0;
 
   .notification-content {
-    margin-top: 10px;
+    margin-top: 2px;
   }
 
   &.error {
