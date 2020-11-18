@@ -598,7 +598,7 @@ export default new Vuex.Store({
         });
       });
     },
-    async removeMessage({ state, dispatch, getters }, { messageId, channelId }) {
+    async removeMessage({ dispatch, getters }, { messageId, channelId }) {
       try {
         const confirmed = await dispatch('confirmMessageRemoval');
         const token = getters.token;

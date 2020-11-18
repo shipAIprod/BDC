@@ -108,9 +108,10 @@ export const checkOwner = async (req, res, next) => {
 
     const channelList = userChannels.map(({ id }) => id);
     req.data.channels = channels;
-    req.data.channels.map((channelId) => {
+    for (const channelId of channels) {
       if (channelList.indexOf(channelId) === -1) errorResponse.notAllowed();
-    });
+      break;
+    }
     next();
   } catch (e) {
     next(e);
