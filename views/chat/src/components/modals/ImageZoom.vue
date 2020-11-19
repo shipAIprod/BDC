@@ -32,8 +32,8 @@ section {
 
 .actions {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 0;
+  right: -36px;
 }
 
 img {
