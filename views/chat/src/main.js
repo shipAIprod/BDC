@@ -6,7 +6,17 @@ import Notifications from 'vue-notification';
 import VueNativeSock from 'vue-native-websocket';
 import { library } from '@fortawesome/fontawesome-svg-core';
 
-import { faAngleLeft, faPaperPlane, faSmile, faSpinner, faPaperclip, faTimes, faTimesCircle, faTrash } from '@fortawesome/free-solid-svg-icons';
+import {
+  faAngleLeft,
+  faPaperPlane,
+  faSmile, 
+  faSpinner,
+  faPaperclip,
+  faTimes,
+  faTimesCircle,
+  faTrash,
+  faSearchPlus
+} from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import linkify from 'vue-linkify';
 import VModal from 'vue-js-modal';
@@ -25,6 +35,7 @@ library.add(faPaperclip);
 library.add(faTimes);
 library.add(faTimesCircle);
 library.add(faTrash);
+library.add(faSearchPlus);
 Vue.component('fa-icon', FontAwesomeIcon);
 
 Vue.use(VModal);
