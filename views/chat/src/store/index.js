@@ -14,7 +14,9 @@ export default new Vuex.Store({
     isAdmin: false,
     adminTools: false,
     showingSignUp: false,
+    showingCode: false,
     sidebarOpen: false,
+    showingIncorrectCode: false,
     uuid: null,
     channelGroup: null,
     channelGroupConnected: false,
@@ -96,7 +98,7 @@ export default new Vuex.Store({
     },
     token: () => {
       return (localStorage || {}).token || (sessionStorage || {}).token;
-    },
+    }
   },
   mutations: {
     SOCKET_ONOPEN (state) {
@@ -230,6 +232,12 @@ export default new Vuex.Store({
     },
     showSignUp(state, isShowing) {
       state.showingSignUp = isShowing;
+    },
+    showCode(state, isShowing) {
+      state.showingCode = isShowing;
+    },
+    showIncorrectCode(state, isShowing) {
+      state.showingIncorrectCode = isShowing;
     },
     setAdmin(state, value) {
       state.isAdmin = value;
@@ -463,18 +471,34 @@ export default new Vuex.Store({
         dispatch('initChat');
       }
     },
-    async signUpUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
-      const { data } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest`, {
-        name,
-        email,
-        avatar
-      });
-      commit('setUuid', data.uuid);
-      commit('addUser', new User({
-        uuid: data.uuid
-      }));
-      dispatch('initUser', getters.userById(data.uuid));
-      await dispatch('loginUser', {});
+    async signUpUser({ state, commit, dispatch, getters }, { name, email, avatar, code }) {
+      try {
+        const { data } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest`, {
+          name,
+          email,
+          avatar,
+          code
+        });
+        commit('showSignUp', false);
+        commit('setUuid', data.uuid);
+        commit('addUser', new User({
+          uuid: data.uuid
+        }));
+        dispatch('initUser', getters.userById(data.uuid));
+        await dispatch('loginUser', {});
+      } catch (e) {
+        const {
+          data: {
+            id
+          }
+        } = e.response;
+        if (id === 'SPONSOR_CODE_REQUIRED') {
+          commit('showCode', true);
+        }
+        if (id === 'SPONSOR_CODE_INCORRECT') {
+          commit('showIncorrectCode', true);
+        }
+      }
     },
     async verifyAdmin({ state, commit, getters }) {
       const token = getters.token;

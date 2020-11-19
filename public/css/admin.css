@@ -50,3 +50,16 @@ h2 {
   max-height: 300px;
   overflow-y: auto;
 }
+.input-group {
+  display: flex;
+}
+.input-group-append {
+  margin-left: -1px;
+}
+.btn-outline-secondary {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+#chatUserListTab label {
+  min-width: 90px;
+}

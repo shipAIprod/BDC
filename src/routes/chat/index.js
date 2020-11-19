@@ -21,9 +21,17 @@ router.delete('/guest/:guestId',
   chatApi.checkGuestOwner,
   chatApi.removeGuest
 );
+router.get('/guest/:guestId/code',
+  chatApi.checkGuestOwner,
+  chatApi.getCode
+);
 router.delete('/channel/:channelId/message/:id',
   chatApi.checkOwner,
   chatApi.removeMessage
+);
+router.post('/sponsor',
+  assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
+  chatApi.createSponsor
 );
 
 module.exports = router;

@@ -4,6 +4,7 @@ import * as chatLib from '../../lib/chat';
 import clients from '../event/clients';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import BallotError from '../../lib/errors/BallotError';
+import utils from '../../helpers/utils';
 
 const getAvatarURL = (avatar) => `${process.env.CHAT_S3_URL}${avatar}`;
 
@@ -42,7 +43,7 @@ export const createChannel = [
         },
         file
       } = req;
-      let avatar = (req.file || {}).key;
+      let avatar = (file || {}).key;
       await chatLib.createChannel({
         channelId,
         channelGroup: accountName
@@ -224,6 +225,56 @@ export const removeMessage = async (req, res, next) => {
       timeToken
     });
     res.sendStatus(200);
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const createSponsor = [
+  checkBody('email').isEmail().normalizeEmail(),
+  checkBody('code').isString().not().isEmpty(),
+  handleValidationErrors,
+  async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          accountName
+        }
+      },
+      body: {
+        email,
+        code,
+        name
+      },
+      file
+    } = req;
+    let avatar = (file || {}).key;
+    const uuid = utils.uuidv4();
+    await chatLib.setUserMeta({
+      uuid,
+      name,
+      email,
+      avatar,
+      accountName,
+      code,
+      sponsor: true
+    });
+    res.json({ uuid });
+  } catch (e) {
+    next(e);
+  }
+}];
+
+export const getCode = (req, res, next) => {
+  try {
+    const {
+      data: {
+        guest
+      }
+    } = req;
+    const code = chatLib.getCode(guest.custom || {});
+    res.json({ code });
   } catch (e) {
     next(e);
   }
