@@ -293,5 +293,10 @@ img {
   max-height: 300px;
   border-radius: 4px;
   cursor: zoom-in;
+  transition: box-shadow 250ms ease-out;
+
+  &:hover {
+    box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12)s;
+  }
 }
 </style>
