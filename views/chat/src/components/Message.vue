@@ -86,6 +86,7 @@ export default {
       this.enableResizeListener();
     },
     handleResize() {
+      console.log(window.innerHeight);
       this.positionCard();
     },
     enableResizeListener() {
