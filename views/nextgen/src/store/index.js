@@ -13,12 +13,10 @@ export default new Vuex.Store({
     isActive: true,
     question: '',
     options: [],
-    selectedOption: null,
     totalVotes: 0,
     showTimer: false,
     showThankYou: true,
     showAnimatedBackground: false,
-    showMultiVote: false,
     showAdmin: false,
     cornerStyle: 'round',
     fontProvider: 'google',
@@ -70,14 +68,21 @@ export default new Vuex.Store({
     previewData: window.previewData
   },
   getters: {
+    showMultiVote(state) {
+      return state.generalLimit !== 1;
+    },
     getOptionById: (state) => (id) => {
       return state.options.find((option) => option.id === id);
     },
     backgroundURL(state) {
       return (state.WEBBackgroundURI || '') === 'none' ? '' : `${(state.WEBBackgroundURI || '').includes('http') ? '' : state.templateLinks.staticContent}${state.WEBBackgroundURI}`;
     },
-    getSelectedOptions(state) {
-      return state.options.find(({ selected }) => selected);
+    selectedOptions(state) {
+      return state.options.filter(({ selected }) => selected);
+    },
+    selectedMaxOptions(state) {
+      const selectedOptions = state.options.filter(({ selected }) => selected);
+      return state.generalLimit === selectedOptions.length;
     },
     fontFamilyCSS(state) {
       return `${state.fontId}`;
@@ -139,9 +144,6 @@ export default new Vuex.Store({
     accountName(state) {
       return state.accountName;
     },
-    someSelected(state) {
-      return state.options.some(({ selected }) => selected);
-    },
     formattedWEBStoryLinkImage(state) {
       return (state.WEBStoryLinkImage && !state.WEBStoryLinkImage.lastIndexOf('http', 0) === 0)
         ? 'http://' + state.WEBStoryLinkImage
@@ -180,11 +182,9 @@ export default new Vuex.Store({
     completeVoting(state) {
       state.votingComplete = true;
     },
-    toggleVote(state, optionId) {
-      state.selectedOption = state.options.find(({ id }) => id === optionId);
-      if (state.generalLimit === 1) {
-        state.selectedOption.selected = !state.selectedOption.selected;
-      }
+    toggleSelection(state, optionId) {
+      const selectedOption = state.options.find(({ id }) => id === optionId);
+      selectedOption.selected = !selectedOption.selected;
     },
     setCornerStyle(state, cornerStyle) {
       ['round', 'square'].includes(cornerStyle)
@@ -403,12 +403,11 @@ export default new Vuex.Store({
     timeExpired({ commit }) {
       commit('disableVoting');
     },
-    async vote({ commit, state }, { optionId, recaptchaToken }) {
-      commit('toggleVote', optionId);
-      if (!state.showMultiVote) {
-        state.generalLimit === 1 && commit('disableVoting');
-        commit('completeVoting');
+    async vote({ dispatch, getters, state }, { recaptchaToken }) {
+      dispatch('completeVoting');
+      const options = getters.selectedOptions;
 
+      for (const { id: optionId } of options) {
         await axios.post(state.templateLinks.submitVote, {
           id: optionId,
           pollId: state.pollId,
