@@ -76,19 +76,30 @@ export default {
     },
     tooltipBlur() {
       this.tooltipActive = false;
+      this.disableResizeListener();
     },
     openContactCard(e) {
       e.preventDefault();
       this.positionCard();
       this.$refs.tooltip.focus();
       this.tooltipActive = true; 
+      this.enableResizeListener();
+    },
+    handleResize() {
+      this.positionCard();
+    },
+    enableResizeListener() {
+      window.addEventListener('resize', this.handleResize);
+    },
+    disableResizeListener() {
+      window.removeEventListener('resize', this.handleResize);
     },
     positionCard() {
       const buffer = 67;
       const browserHeight = window.innerHeight;
       const textTop = this.$refs.text.getBoundingClientRect().top - 25;
       const tooltipHeight = this.$refs.tooltip.clientHeight;
-
+    
       if(textTop + tooltipHeight > browserHeight - buffer) {
         this.tooltipStyle.top = `${browserHeight - tooltipHeight - buffer}px`;
       } else if(textTop < buffer) {
