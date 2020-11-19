@@ -102,11 +102,17 @@ export default {
       console.log(textTop + tooltipHeight > browserHeight - buffer);
 
       if(textTop + tooltipHeight > browserHeight - buffer) {
-        this.tooltipStyle.top = `${browserHeight - tooltipHeight - buffer}px`;
+        this.tooltipStyle = {
+          top: `${browserHeight - tooltipHeight - buffer}px`
+        }
       } else if(textTop < buffer) {
-        this.tooltipStyle.top = `${buffer}px`;
+        this.tooltipStyle = {
+          top: `${buffer}px`
+        }
       } else {
-        this.tooltipStyle.top = `${textTop}px`;
+        this.tooltipStyle = {
+          top: `${textTop}px`
+        }
       }
     }
   }
