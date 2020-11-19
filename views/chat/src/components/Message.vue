@@ -287,6 +287,7 @@ p {
 }
 
 .img {
+  display: inline-block;
   position: relative;
   margin: 8px 0 0 0;
 
