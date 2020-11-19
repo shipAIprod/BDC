@@ -99,5 +99,7 @@ a {
   border-radius: 5px;
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
   max-height: calc(100% - 40px);
+  overflow-y: auto;
+  scrollbar-color: rgba(47, 49, 56, 0.6) rgba(0,0,0,0);
 }
 </style>
