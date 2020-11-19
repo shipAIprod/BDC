@@ -79,17 +79,7 @@ export default {
       );
     },
     showImageZoomModal() {
-      const buffer = 40;
-      const browserHeight = window.innerHeight;
       const width = this.$refs.attachment.naturalWidth;
-      const height = this.$refs.attachment.naturalHeight;
-
-      let calcWidth = 0;
-      if (height > browserHeight - buffer) {
-        calcWidth = (browserHeight - buffer) / height * width;
-      } else {
-        calcWidth = width < 800 ? width : 800;
-      }
 
       this.$modal.show(
         ImageZoom,
@@ -99,7 +89,7 @@ export default {
         {
           width: '80%',
           minWidth: 100,
-          maxWidth: calcWidth,
+          maxWidth: width < 800 ? width : 800,
           height: 'auto',
           adaptive: true,
           scrollable: true
