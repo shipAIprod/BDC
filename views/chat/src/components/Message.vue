@@ -296,7 +296,7 @@ img {
   transition: box-shadow 250ms ease-out;
 
   &:hover {
-    box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12)s;
+    box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
   }
 }
 </style>
