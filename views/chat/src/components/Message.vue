@@ -86,7 +86,6 @@ export default {
       this.enableResizeListener();
     },
     handleResize() {
-      console.log(window.innerHeight);
       this.positionCard();
     },
     enableResizeListener() {
@@ -100,7 +99,8 @@ export default {
       const browserHeight = window.innerHeight;
       const textTop = this.$refs.text.getBoundingClientRect().top - 25;
       const tooltipHeight = this.$refs.tooltip.clientHeight;
-    
+      console.log(browserHeight, textTop, tooltipHeight);
+
       if(textTop + tooltipHeight > browserHeight - buffer) {
         this.tooltipStyle.top = `${browserHeight - tooltipHeight - buffer}px`;
       } else if(textTop < buffer) {
@@ -140,6 +140,10 @@ export default {
 
     &:hover {
       background: none;
+
+      .actions {
+        opacity: 0;
+      }
     }
   }
 }
