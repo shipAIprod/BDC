@@ -38,7 +38,7 @@ section {
 
 img {
   display: block;
-  min-width: 200px;
+  min-width: 100px;
   max-width: 100%;
   max-height: 100%;
   margin: 0 auto;
