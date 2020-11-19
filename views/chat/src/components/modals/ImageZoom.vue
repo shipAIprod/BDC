@@ -37,7 +37,8 @@ section {
 }
 
 img {
-  max-width: 100%;
+  display: block;
+  width: 100%;
   max-height: 100%;
 }
 
