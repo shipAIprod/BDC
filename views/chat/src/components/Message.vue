@@ -97,7 +97,6 @@ export default {
           image: this.attachment
         },
         {
-          width: '80%',
           maxWidth: calcWidth,
           height: 'auto',
           maxHeight: '100%',
