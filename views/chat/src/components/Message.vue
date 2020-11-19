@@ -79,7 +79,8 @@ export default {
           channelId: this.channelId 
         },
         {
-          width: '400px',
+          width: '80%',
+          maxWidth: '400px',
           height: 'auto'
         }
       );
@@ -91,8 +92,11 @@ export default {
           image: this.attachment
         },
         {
-          width: '600px',
-          height: 'auto'
+          width: '80%',
+          maxWidth: '600px',
+          height: 'auto',
+          maxHeight: '100%',
+          adaptive: true
         }
       );
     },
