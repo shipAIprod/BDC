@@ -24,6 +24,8 @@ export default {
 <style scoped lang="scss">
 section {
   position: relative;
+  width: 100%;
+  height: 100%;
   font-family: Poppins, Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
