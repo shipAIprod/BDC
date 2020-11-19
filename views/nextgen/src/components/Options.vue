@@ -323,8 +323,7 @@ ul {
   }
 
   .active {
-    -webkit-transform: scale(1.03);
-            transform: scale(1.03);
+    transform: scale(1.03);
     background-color: var(--answer-bg-active);
     color: var(--answer-active);
 
