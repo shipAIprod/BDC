@@ -23,15 +23,7 @@
         </div>
       </div>
       <p v-if="text" v-html="text" v-linkified></p>
-      <div class="img" v-if="attachment">
-        <img :src="attachment" />
-        <button class="icon" type="button" @click="showImageZoomModal">
-          <fa-icon
-            :icon="['fas', 'search-plus']"
-            size="sm"
-          />
-        </button>
-      </div>
+      <img :src="attachment" v-if="attachment" @click="showImageZoomModal" />
     </div>
   </div>
 </template>
@@ -291,21 +283,12 @@ p {
   }
 }
 
-.img {
-  display: inline-block;
+img {
   position: relative;
   margin: 8px 0 0 0;
-
-  img {
-    max-width: 300px;
-    max-height: 300px;
-    border-radius: 4px;
-  }
-
-  button {
-    position: absolute;
-    top: 4px;
-    right: 4px;
-  }
+  max-width: 300px;
+  max-height: 300px;
+  border-radius: 4px;
+  cursor: zoom-in;
 }
 </style>
