@@ -23,7 +23,7 @@
         </div>
       </div>
       <p v-if="text" v-html="text" v-linkified></p>
-      <img :src="attachment" v-if="attachment" @click="showImageZoomModal" />
+      <img ref="attachment" :src="attachment" v-if="attachment" @click="showImageZoomModal" />
     </div>
   </div>
 </template>
@@ -79,6 +79,7 @@ export default {
       );
     },
     showImageZoomModal() {
+      const width = this.$refs.attachment.naturalWidth;
       this.$modal.show(
         ImageZoom,
         { 
@@ -86,7 +87,7 @@ export default {
         },
         {
           width: '80%',
-          maxWidth: 600,
+          maxWidth: width < 800 ? width : 800,
           height: 'auto',
           maxHeight: '100%',
           adaptive: true
