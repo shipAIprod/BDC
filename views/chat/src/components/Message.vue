@@ -23,8 +23,8 @@
         </div>
       </div>
       <p v-if="text" v-html="text" v-linkified></p>
-      <div class="img">
-        <img v-if="attachment" :src="attachment" />
+      <div class="img" v-if="attachment">
+        <img :src="attachment" />
         <button class="icon" type="button" @click="showImageZoomModal">
           <fa-icon
             :icon="['fas', 'search-plus']"
@@ -298,6 +298,8 @@ p {
 
   button {
     position: absolute;
+    top: 4px;
+    right: 4px;
   }
 }
 </style>
