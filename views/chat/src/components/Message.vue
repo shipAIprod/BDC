@@ -88,7 +88,7 @@ export default {
       if (height > browserHeight - buffer) {
         calcWidth = (browserHeight - buffer) / height * width;
       } else {
-        calcWidth = width < 800 ? width > 100 ? width : 100 : 800;
+        calcWidth = width < 800 ? width : 800;
       }
 
       this.$modal.show(
@@ -98,9 +98,11 @@ export default {
         },
         {
           width: '80%',
+          minWidth: 100,
           maxWidth: calcWidth,
           height: 'auto',
-          adaptive: true
+          adaptive: true,
+          scrollable: true
         }
       );
     },
