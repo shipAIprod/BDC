@@ -59,6 +59,7 @@ section {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: rgb(47, 49, 56);
+  padding: 16px;
 }
 
 .head {

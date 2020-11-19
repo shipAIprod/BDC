@@ -14,7 +14,7 @@
         <div class="overlay"></div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
         <div class="actions">
-          <button v-if="isAdmin" type="button" @click="showDeleteModal">
+          <button class="icon" v-if="isAdmin" type="button" @click="showDeleteModal">
             <fa-icon
               :icon="['fas', 'trash']"
               size="sm"
@@ -23,7 +23,7 @@
         </div>
       </div>
       <p v-if="text" v-html="text" v-linkified></p>
-      <img v-if="attachment" :src="attachment" />
+      <img ref="attachment" :src="attachment" v-if="attachment" @click="showImageZoomModal" />
     </div>
   </div>
 </template>
@@ -32,6 +32,8 @@
 import Avatar from '@/components/Avatar';
 import UserCard from '@/components/UserCard';
 import DeleteMessage from '@/components/modals/DeleteMessage';
+import ImageZoom from '@/components/modals/ImageZoom';
+
 import {
   mapState
 } from 'vuex';
@@ -69,8 +71,28 @@ export default {
           channelId: this.channelId 
         },
         {
-          width: '400px',
-          height: 'auto'
+          width: '80%',
+          maxWidth: 400,
+          height: 'auto',
+          adaptive: true
+        }
+      );
+    },
+    showImageZoomModal() {
+      const width = this.$refs.attachment.naturalWidth;
+
+      this.$modal.show(
+        ImageZoom,
+        { 
+          image: this.attachment
+        },
+        {
+          width: '80%',
+          minWidth: 100,
+          maxWidth: width < 800 ? width : 800,
+          height: 'auto',
+          adaptive: true,
+          scrollable: true
         }
       );
     },
@@ -173,32 +195,32 @@ export default {
   right: 0;
   opacity: 0;
   transition: opacity 250ms ease-out;
+}
 
-  button {
-    width: 30px;
-    height: 30px;
-    border-radius: 4px;
-    font-size: 14.7px;
-    border: 0;
-    padding: 0;
+button.icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  font-size: 14.7px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: rgba(47, 49, 56, 0.6);
+  cursor: pointer;
+  transition: background 250ms ease-out,
+    color 250ms ease-out;
+
+  &:focus {
+    outline: none;
+    box-shadow: none;
     background: none;
     color: rgba(47, 49, 56, 0.6);
-    cursor: pointer;
-    transition: background 250ms ease-out,
-      color 250ms ease-out;
+  }
 
-    &:focus {
-      outline: none;
-      box-shadow: none;
-      background: none;
-      color: rgba(47, 49, 56, 0.6);
-    }
-
-    &.selected,
-    &:hover {
-      background: rgba(234, 235, 239, 0.5);
-      color: rgb(47, 49, 56);
-    }
+  &.selected,
+  &:hover {
+    background: rgba(234, 235, 239, 0.5);
+    color: rgb(47, 49, 56);
   }
 }
 
@@ -265,9 +287,16 @@ p {
 }
 
 img {
+  position: relative;
   margin: 8px 0 0 0;
   max-width: 300px;
   max-height: 300px;
   border-radius: 4px;
+  cursor: zoom-in;
+  transition: box-shadow 250ms ease-out;
+
+  &:hover {
+    box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
+  }
 }
 </style>
