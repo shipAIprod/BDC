@@ -36,6 +36,11 @@ section {
   right: 6px;
 }
 
+img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
 button.icon {
   width: 30px;
   height: 30px;
