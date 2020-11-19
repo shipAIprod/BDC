@@ -100,7 +100,6 @@ export default {
           width: '80%',
           maxWidth: calcWidth,
           height: 'auto',
-          maxHeight: '90%',
           adaptive: true
         }
       );
