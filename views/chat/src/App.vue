@@ -98,5 +98,6 @@ a {
   font-size: 13.6px;
   border-radius: 5px;
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
+  max-height: calc(100% - 40px);
 }
 </style>
