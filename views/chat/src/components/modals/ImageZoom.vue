@@ -23,9 +23,12 @@ export default {
 
 <style scoped lang="scss">
 section {
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
+  overflow-y: auto;
   font-family: Poppins, Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -42,7 +45,6 @@ img {
   display: block;
   min-width: 100px;
   max-width: 100%;
-  max-height: 100%;
   margin: 0 auto;
 }
 
