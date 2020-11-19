@@ -87,7 +87,7 @@ export default {
         },
         {
           width: '80%',
-          maxWidth: width < 800 ? width : 800,
+          maxWidth: width < 800 ? width > 200 ? width : 200 : 800,
           height: 'auto',
           maxHeight: '100%',
           adaptive: true
