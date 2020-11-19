@@ -99,7 +99,7 @@ export default {
       const browserHeight = window.innerHeight;
       const textTop = this.$refs.text.getBoundingClientRect().top - 25;
       const tooltipHeight = this.$refs.tooltip.clientHeight;
-      console.log(browserHeight, textTop, tooltipHeight);
+      console.log(textTop + tooltipHeight > browserHeight - buffer);
 
       if(textTop + tooltipHeight > browserHeight - buffer) {
         this.tooltipStyle.top = `${browserHeight - tooltipHeight - buffer}px`;
