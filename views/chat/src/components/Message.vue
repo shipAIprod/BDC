@@ -80,7 +80,7 @@ export default {
         },
         {
           width: '80%',
-          maxWidth: '400px',
+          maxWidth: 400,
           height: 'auto',
           adaptive: true
         }
@@ -94,7 +94,7 @@ export default {
         },
         {
           width: '80%',
-          maxWidth: '600px',
+          maxWidth: 600,
           height: 'auto',
           maxHeight: '100%',
           adaptive: true
