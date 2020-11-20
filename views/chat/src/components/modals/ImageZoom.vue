@@ -123,8 +123,11 @@ button.icon {
 }
 
 .isScrollable {
-  margin-right: -15px;
-  
+
+  .img {
+    margin-right: -15px;
+  }
+
   .actions {
     right: 16px;
   }
