@@ -21,7 +21,7 @@
             />
             <Notification 
               v-if="channelsInit"
-              message="Please select a channel to start chatting"
+              message="Please select a channel to start&nbsp;chatting"
               type="info"
             />
           </div>
