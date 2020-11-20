@@ -1,5 +1,5 @@
 <template>
-  <section>
+  <section v-if="channelsInit && !groupChannels.length">
     <h5>Channels</h5>
   
     <Notification 
