@@ -1,5 +1,5 @@
 <template>
-  <section>
+  <section :class="{ isScrollable }">
     <div class="actions">
       <button class="icon" @click="$emit('close')">
         <fa-icon
@@ -9,7 +9,7 @@
       </button>
     </div>
     <div :style="{ maxHeight }" class="img">
-      <img :src="image" />
+      <img ref="image" :src="image" />
     </div>
   </section>
 </template>
@@ -35,7 +35,10 @@ export default {
   methods: {
     onResize() {
       const buffer = 40;
-      this.maxHeight = `${window.innerHeight - buffer}px`;
+      const imageHeight = this.$refs.image.clientHeight;
+      const maxHeight = window.innerHeight - buffer;
+      this.isScrollable = (imageHeight > maxHeight);
+      this.maxHeight = `${maxHeight}px`;
     }
   }
 }
@@ -55,7 +58,7 @@ section {
 .actions {
   position: absolute;
   top: 4px;
-  right: 20px;
+  right: 4px;
   z-index: 1;
 }
 
@@ -95,6 +98,13 @@ button.icon {
   &:hover {
     background: rgba(234, 235, 239, 0.5);
     color: rgb(47, 49, 56);
+  }
+}
+
+.isScrollable {
+  
+  .actions {
+    right: 20px;
   }
 }
 </style>
