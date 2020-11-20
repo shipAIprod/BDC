@@ -1,13 +1,5 @@
 <template>
   <section>
-    <div slot="top-right">
-      <button class="icon" @click="$emit('close')">
-        <fa-icon
-          :icon="['fas', 'times']"
-          size="lg"
-        />
-      </button>
-    </div>
     <div class="actions">
       <button class="icon" @click="$emit('close')">
         <fa-icon
