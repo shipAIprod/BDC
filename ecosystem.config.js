@@ -65,8 +65,7 @@ module.exports = {
       PUBNUB_SUBSCRIBE_KEY: 'sub-c-3e2a4c48-1885-11eb-bc34-ce6fd967af95',
       CHAT_S3_BUCKET: 'ballot-chat',
       CHAT_S3_URL: 'https://ballot-chat.s3.amazonaws.com/',
-      RELEASE_DATE: now,
-      ENCRYPTION_SECRET_KEY: 'v2zvE1PekYZAWP36Yi1QvWowQSwMLHpF'
+      RELEASE_DATE: now
     },
     env_staging: {
       NODE_ENV: 'staging',
@@ -93,8 +92,7 @@ module.exports = {
       GOOGLE_CLIENT_ID: '136130520317-e1ikbnbntf0crn6qfv0knivlfj9u34c6.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'ohZp49V7oJW3W3mCJh8ivOTA',
       GOOGLE_CALLBACK_URL: 'https://pollqa.excitem.com/s/api/v1/auth/google/callback',
-      RELEASE_DATE: now,
-      ENCRYPTION_SECRET_KEY: 'HGrSvtVsqLu2pLqb2tFA0ksWHZitNAsr'
+      RELEASE_DATE: now
     },
     env_preprod: {
       NODE_ENV: 'preprod',
@@ -121,8 +119,7 @@ module.exports = {
       GOOGLE_CLIENT_ID: '12551995897-768ljraj97pt5hcfa239p6ighkk92a4r.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'LC2w7E3BEJfpFlwtTJ019QfY',
       GOOGLE_CALLBACK_URL: 'https://pollpre.excitem.com/s/api/v1/auth/google/callback',
-      RELEASE_DATE: now,
-      ENCRYPTION_SECRET_KEY: 'bzZvztlyj4LEtB2DSe5iQWwAulTNxcCO'
+      RELEASE_DATE: now
     },
     env_prod: {
       NODE_ENV: 'prod',
@@ -157,8 +154,7 @@ module.exports = {
       GOOGLE_CLIENT_ID: '156211527401-fv05qccg8dm74b5c7n8eudol633ft4a9.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'cJtzXfrwbCoKxW7YXaii2PCR',
       GOOGLE_CALLBACK_URL: 'https://poll.excitem.com/s/api/v1/auth/google/callback',
-      RELEASE_DATE: now,
-      ENCRYPTION_SECRET_KEY: 'd1MewqU6K5cIoYerVGvoKQTPITZWuYVG'
+      RELEASE_DATE: now
     },
     instances: 1,
     exec_mode: 'cluster'

@@ -5,6 +5,7 @@
         <form ref="signUpForm" @submit="submit">
           <h4>Enter Chat</h4>
           <div v-if="showingIncorrectCode" class="error-message">Incorrect Code</div>
+          <div v-if="showingCode" class="error-message">Please check your email for the code</div>
           <label for="signUpFullName">Full Name</label>
           <input
             ref="signUpFullName"

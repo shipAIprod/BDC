@@ -1,6 +1,5 @@
 import PubNub from 'pubnub';
 import BallotError from '../errors/BallotError';
-import { encrypt, decrypt } from '../crypto';
 
 const ADMIN_UUID = 'excitem';
 
@@ -139,10 +138,9 @@ export const getUser = async (uuid) => {
   }
 };
 
-export const setUserMeta = async ({ uuid, name, email, avatar, accountName, sponsor, code }) => {
+export const setUserMeta = async ({ uuid, name, email, avatar, accountName, sponsor }) => {
   try {
     const pubnub = init(uuid);
-    const { iv, content } = code ? encrypt(code) : {};
     await pubnub.objects.setUUIDMetadata({
       data: {
         name,
@@ -150,9 +148,7 @@ export const setUserMeta = async ({ uuid, name, email, avatar, accountName, spon
         custom: {
           avatar,
           channelGroup: accountName,
-          sponsor,
-          hashIv: iv,
-          hashContent: content
+          sponsor
         }
       }
     });
@@ -177,21 +173,6 @@ export const removeMessage = async ({ channelId, timeToken }) => {
       message: JSON.stringify((e.status.errorData || {}).error) || 'Failed to remove message',
       id: 'REMOVE_MESSAGE',
       statusCode: 400
-    });
-  }
-};
-
-export const getCode = ({ hashIv: iv, hashContent: content }) => {
-  try {
-    if (!iv || !content) {
-      throw new Error('missing code');
-    }
-    return decrypt({ iv, content }) || '';
-  } catch (e) {
-    throw new BallotError({
-      message: e,
-      id: 'GET_SPONSOR_CODE',
-      statusCode: 500
     });
   }
 };

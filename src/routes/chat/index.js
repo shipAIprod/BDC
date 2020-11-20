@@ -21,10 +21,6 @@ router.delete('/guest/:guestId',
   chatApi.checkGuestOwner,
   chatApi.removeGuest
 );
-router.get('/guest/:guestId/code',
-  chatApi.checkGuestOwner,
-  chatApi.getCode
-);
 router.delete('/channel/:channelId/message/:id',
   chatApi.checkOwner,
   chatApi.removeMessage

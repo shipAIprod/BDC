@@ -232,7 +232,7 @@ export const removeMessage = async (req, res, next) => {
 
 export const createSponsor = [
   checkBody('email').isEmail().normalizeEmail(),
-  checkBody('code').isString().not().isEmpty(),
+  checkBody('name').isString().not().isEmpty().isLength({ min: 2 }),
   handleValidationErrors,
   async (req, res, next) => {
   try {
@@ -244,7 +244,6 @@ export const createSponsor = [
       },
       body: {
         email,
-        code,
         name
       },
       file
@@ -257,7 +256,6 @@ export const createSponsor = [
       email,
       avatar,
       accountName,
-      code,
       sponsor: true
     });
     res.json({ uuid });
@@ -265,17 +263,3 @@ export const createSponsor = [
     next(e);
   }
 }];
-
-export const getCode = (req, res, next) => {
-  try {
-    const {
-      data: {
-        guest
-      }
-    } = req;
-    const code = chatLib.getCode(guest.custom || {});
-    res.json({ code });
-  } catch (e) {
-    next(e);
-  }
-};
