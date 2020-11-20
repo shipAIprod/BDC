@@ -37,6 +37,7 @@ export default {
       'groupChannels'
     ]),
     ...mapState([
+      'channelsInit',
       'channelGroup',
       'channelGroupConnected',
       'channelGroupLoaded'
