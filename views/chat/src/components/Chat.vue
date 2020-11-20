@@ -11,11 +11,17 @@
         <Messenger v-if="activeChannel" />
       </transition>
       <transition appear name="fade">
-        <div v-if="!activeChannel && init" class="v-align">
+        <div v-if="!activeChannel" class="v-align">
           <div class="inner">
             <Notification 
+              v-if="!channelsInit"
               message="Loading Channel..."
               :icon="['fas', 'spinner']" 
+              type="info"
+            />
+            <Notification 
+              v-if="channelsInit"
+              message="Select a channel"
               type="info"
             />
           </div>
@@ -59,6 +65,7 @@ export default {
       'recentUsers'
     ]),
     ...mapState([
+      'channelsInit',
       'showingSignUp',
       'activeChannel',
       'channelGroup',
