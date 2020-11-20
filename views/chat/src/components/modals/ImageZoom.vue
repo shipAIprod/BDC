@@ -22,6 +22,7 @@ export default {
   ],
   data() {
     return {
+      isScrollable: false,
       maxHeight: 'none'
     }
   },
