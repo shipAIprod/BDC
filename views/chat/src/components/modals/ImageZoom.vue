@@ -1,5 +1,5 @@
 <template>
-  <section>
+  <section :style="{ maxHeight }">
     <div class="actions">
       <button class="icon" @click="$emit('close')">
         <fa-icon
@@ -17,7 +17,24 @@ export default {
   name: 'ImageZoomModal',
   props: [
     'image'
-  ]
+  ],
+  data() {
+    return {
+      maxHeight: 'none'
+    }
+  },
+  created() {
+    window.addEventListener("resize", this.onResize);
+  },
+  destroyed() {
+    window.removeEventListener("resize", this.onResize);
+  },
+  methods: {
+    onResize() {
+      const buffer = 40;
+      this.maxHeight = `${window.innerHeight - buffer}px`;
+    }
+  }
 }
 </script>
 
