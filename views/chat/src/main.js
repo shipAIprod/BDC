@@ -14,7 +14,8 @@ import {
   faPaperclip,
   faTimes,
   faTimesCircle,
-  faTrash
+  faTrash,
+  faComments
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import linkify from 'vue-linkify';
@@ -34,6 +35,7 @@ library.add(faPaperclip);
 library.add(faTimes);
 library.add(faTimesCircle);
 library.add(faTrash);
+library.add(faComments);
 Vue.component('fa-icon', FontAwesomeIcon);
 
 Vue.use(VModal);
