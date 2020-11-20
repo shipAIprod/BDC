@@ -27,7 +27,9 @@ export default {
     }
   },
   created() {
-    this.onResize();
+    setTimeout(() => {
+      this.onResize();
+    }, 250);
     window.addEventListener("resize", this.onResize);
   },
   destroyed() {
@@ -126,10 +128,6 @@ button.icon {
 
   .img {
     margin-right: -15px;
-  }
-
-  .actions {
-    right: 16px;
   }
 }
 </style>
