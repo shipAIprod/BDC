@@ -1,5 +1,5 @@
 <template>
-  <section :style="{ maxHeight }">
+  <section>
     <div class="actions">
       <button class="icon" @click="$emit('close')">
         <fa-icon
@@ -8,7 +8,9 @@
         />
       </button>
     </div>
-    <img :src="image" />
+    <div :style="{ maxHeight }" class="img">
+      <img :src="image" />
+    </div>
   </section>
 </template>
 
@@ -24,6 +26,7 @@ export default {
     }
   },
   created() {
+    this.onResize();
     window.addEventListener("resize", this.onResize);
   },
   destroyed() {
@@ -43,7 +46,6 @@ section {
   position: relative;
   width: 100%;
   height: 100%;
-  overflow-y: auto;
   font-family: Poppins, Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -56,11 +58,16 @@ section {
   right: 4px;
 }
 
-img {
-  display: block;
-  min-width: 100px;
-  max-width: 100%;
-  margin: 0 auto;
+.img {
+  position: relative;
+  overflow-y: auto;
+  
+  img {
+    display: block;
+    min-width: 100px;
+    max-width: 100%;
+    margin: 0 auto;
+  }
 }
 
 button.icon {
