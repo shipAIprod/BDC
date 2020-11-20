@@ -47,6 +47,10 @@ export default {
 </script>
 
 <style scoped lang="scss">
+section {
+  margin: 0 0 20px;
+}
+
 h5 {
   margin: 0 0 6px;
   font-size: 13.6px;
