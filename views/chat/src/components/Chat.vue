@@ -186,7 +186,6 @@ export default {
 
     .v-align {
       display: table;
-      width: 300px;
       margin: 0 auto;
       height: 100%;
       

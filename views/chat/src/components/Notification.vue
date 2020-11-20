@@ -50,6 +50,10 @@ export default {
     font-size: 14.4px;
   }
 
+  &.info {
+    background: rgba(0,0,0,0.1);
+  }
+
   &.error {
     background: red;
     color: #fff;
