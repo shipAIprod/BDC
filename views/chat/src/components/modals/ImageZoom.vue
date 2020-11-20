@@ -35,9 +35,9 @@ export default {
   methods: {
     onResize() {
       const buffer = 40;
-      const imageHeight = this.$refs.image.clientHeight;
+      // const imageHeight = this.$refs.image.clientHeight;
       const maxHeight = window.innerHeight - buffer;
-      this.isScrollable = (imageHeight > maxHeight);
+      // this.isScrollable = (imageHeight > maxHeight);
       this.maxHeight = `${maxHeight}px`;
     }
   }
