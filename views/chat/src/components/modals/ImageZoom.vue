@@ -55,13 +55,14 @@ section {
 .actions {
   position: absolute;
   top: 4px;
-  right: 4px;
+  right: 20px;
+  z-index: 1;
 }
 
 .img {
   position: relative;
   overflow-y: auto;
-  
+
   img {
     display: block;
     min-width: 100px;
