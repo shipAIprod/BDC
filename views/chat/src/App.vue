@@ -94,52 +94,10 @@ a {
   }
 }
 
-.vm--container {
-
-  ::-webkit-scrollbar {
-    width: 14px;
-  }
-
-  ::-webkit-scrollbar-track {
-    border-radius: 7px;
-    background: rgba(255,255,255,0);
-  }
-
-  ::-webkit-scrollbar-thumb {
-    border-radius: 7px;
-    background: rgba(47, 49, 56, 0.6);
-    border: 3px solid #fff;
-  }
-
-  ::-webkit-scrollbar-button {
-    display: none;
-  }
-}
-
 .vm--modal {
   font-size: 13.6px;
   border-radius: 5px;
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
   max-height: calc(100% - 40px);
-  scrollbar-color: rgba(47, 49, 56, 0.6) rgba(0,0,0,0);
-
-  ::-webkit-scrollbar {
-    width: 14px;
-  }
-
-  ::-webkit-scrollbar-track {
-    border-radius: 7px;
-    background: rgba(255,255,255,0);
-  }
-
-  ::-webkit-scrollbar-thumb {
-    border-radius: 7px;
-    background: rgba(47, 49, 56, 0.6);
-    border: 3px solid #fff;
-  }
-
-  ::-webkit-scrollbar-button {
-    display: none;
-  }
 }
 </style>
