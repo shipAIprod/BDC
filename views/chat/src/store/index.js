@@ -451,7 +451,7 @@ export default new Vuex.Store({
     },
     async initChannels({ state, dispatch, getters }) {
       state.channels.forEach((channel) => dispatch('initChannel', channel));
-      dispatch('setActiveChannel', getters.groupChannels[0] || getters.byChannelId(activeUser.channelId));
+      dispatch('setActiveChannel', getters.groupChannels[0] || getters.byChannelId(state.activeUser.channelId));
     },
     async loginUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
       if (localStorage.uuid) {
