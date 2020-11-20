@@ -11,7 +11,7 @@
         size="1x" 
       />
     </div>
-    <div class="label">{{message}}</div>
+    <div class="label" v-html="message"></div>
   </div>
 </template>
 
