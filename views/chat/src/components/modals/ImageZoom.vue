@@ -34,7 +34,7 @@ section {
 }
 
 .actions {
-  position: fixed;
+  position: absolute;
   top: 4px;
   right: 4px;
 }
