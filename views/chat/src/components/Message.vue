@@ -8,7 +8,7 @@
     <div class="main">
       <div class="name">
         <a ref="text" @click="openContactCard">{{sender.name}}</a>
-        <div ref="tooltip" tabindex="-1" class="tooltip" @blur="tooltipBlur" :style="tooltipStyle">
+        <div ref="tooltip" tabindex="-1" class="tooltip" @blur="tooltipBlur" :style="{ top: tooltipStyleTop }">
           <UserCard :user="sender" />
         </div>
         <div class="overlay"></div>
@@ -59,7 +59,7 @@ export default {
   data() {
     return {
       tooltipActive: false,
-      tooltipStyle: {}
+      tooltipStyleTop: 0
     }
   },
   methods: {
@@ -98,12 +98,23 @@ export default {
     },
     tooltipBlur() {
       this.tooltipActive = false;
+      this.disableResizeListener();
     },
     openContactCard(e) {
       e.preventDefault();
       this.positionCard();
       this.$refs.tooltip.focus();
       this.tooltipActive = true; 
+      this.enableResizeListener();
+    },
+    handleResize() {
+      this.positionCard();
+    },
+    enableResizeListener() {
+      window.addEventListener('resize', this.handleResize);
+    },
+    disableResizeListener() {
+      window.removeEventListener('resize', this.handleResize);
     },
     positionCard() {
       const buffer = 67;
@@ -112,11 +123,11 @@ export default {
       const tooltipHeight = this.$refs.tooltip.clientHeight;
 
       if(textTop + tooltipHeight > browserHeight - buffer) {
-        this.tooltipStyle.top = `${browserHeight - tooltipHeight - buffer}px`;
+        this.tooltipStyleTop = `${browserHeight - tooltipHeight - buffer}px`;
       } else if(textTop < buffer) {
-        this.tooltipStyle.top = `${buffer}px`;
+        this.tooltipStyleTop = `${buffer}px`;
       } else {
-        this.tooltipStyle.top = `${textTop}px`;
+        this.tooltipStyleTop = `${textTop}px`;
       }
     }
   }
@@ -150,6 +161,10 @@ export default {
 
     &:hover {
       background: none;
+
+      .actions {
+        opacity: 0;
+      }
     }
   }
 }
