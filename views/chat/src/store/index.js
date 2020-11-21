@@ -16,6 +16,7 @@ export default new Vuex.Store({
     showingSignUp: false,
     sidebarOpen: false,
     uuid: null,
+    channelsInit: false,
     channelGroup: null,
     channelGroupConnected: false,
     channelGroupLoaded: false,
@@ -164,6 +165,7 @@ export default new Vuex.Store({
     },
     setChannels(state, channels) {
       state.channels = channels;
+      state.channelsInit = true;
     },
     addChannel(state, channel) {
       state.channels.push(channel);
@@ -449,7 +451,7 @@ export default new Vuex.Store({
     },
     async initChannels({ state, dispatch, getters }) {
       state.channels.forEach((channel) => dispatch('initChannel', channel));
-      dispatch('setActiveChannel', getters.groupChannels[0]);
+      getters.groupChannels.length && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async loginUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
       if (localStorage.uuid) {

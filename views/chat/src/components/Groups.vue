@@ -1,5 +1,5 @@
 <template>
-  <section>
+  <section v-if="!channelsInit || (channelsInit && groupChannels.length)">
     <h5>Channels</h5>
   
     <Notification 
@@ -37,6 +37,7 @@ export default {
       'groupChannels'
     ]),
     ...mapState([
+      'channelsInit',
       'channelGroup',
       'channelGroupConnected',
       'channelGroupLoaded'
@@ -46,6 +47,10 @@ export default {
 </script>
 
 <style scoped lang="scss">
+section {
+  margin: 0 0 20px;
+}
+
 h5 {
   margin: 0 0 6px;
   font-size: 13.6px;

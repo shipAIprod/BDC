@@ -14,8 +14,15 @@
         <div v-if="!activeChannel && init" class="v-align">
           <div class="inner">
             <Notification 
+              v-if="!channelsInit"
               message="Loading Channel..."
               :icon="['fas', 'spinner']" 
+              type="info"
+            />
+            <Notification 
+              v-if="channelsInit"
+              message="Please select a channel to start&nbsp;chatting"
+              :icon="['fas', 'comments']" 
               type="info"
             />
           </div>
@@ -59,6 +66,7 @@ export default {
       'recentUsers'
     ]),
     ...mapState([
+      'channelsInit',
       'showingSignUp',
       'activeChannel',
       'channelGroup',
@@ -178,7 +186,6 @@ export default {
 
     .v-align {
       display: table;
-      width: 300px;
       margin: 0 auto;
       height: 100%;
       

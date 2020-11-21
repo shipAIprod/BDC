@@ -11,7 +11,7 @@
         size="1x" 
       />
     </div>
-    <div class="label">{{message}}</div>
+    <div class="label" v-html="message"></div>
   </div>
 </template>
 
@@ -48,6 +48,10 @@ export default {
 
   .label {
     font-size: 14.4px;
+  }
+
+  &.info {
+    background: rgba(0,0,0,0.05);
   }
 
   &.error {
