@@ -20,7 +20,7 @@
               type="info"
             />
             <Notification 
-              v-if="channelsInit && !groupChannels.length"
+              v-if="channelsInit"
               message="Please select a channel to start&nbsp;chatting"
               :icon="['fas', 'comments']" 
               type="info"
