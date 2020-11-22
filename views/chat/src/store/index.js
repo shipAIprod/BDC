@@ -191,7 +191,7 @@ export default new Vuex.Store({
     },
     setActiveChannel(state, channel) {
       state.activeChannel = channel;
-      state.activeChannel.notificationCount = 0;
+      (state.activeChannel || {}).notificationCount = 0;
       state.sidebarOpen = false;
     },
     setChannelMessages(state, { channelId, messages }) {
