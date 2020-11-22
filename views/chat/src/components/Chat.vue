@@ -1,7 +1,7 @@
 <template>
   <section id="chat" :class="{ sidebarOpen: sidebarOpen }">
     <transition appear name="fade">
-      <section v-if="init" class="sidebar">
+      <section class="sidebar">
         <Groups />
         <Users />
       </section>
