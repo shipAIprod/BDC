@@ -8,7 +8,8 @@
     <div v-if="icon" class="icon">
       <fa-icon 
         :icon="icon" 
-        size="1x" 
+        size="1x"
+        :spin="icon[1] === 'spinner'"
       />
     </div>
     <div class="label" v-html="message"></div>
@@ -51,7 +52,7 @@ export default {
   }
 
   &.info {
-    background: rgba(0,0,0,0.05);
+    background: rgba(0,0,0,0.03);
   }
 
   &.error {
