@@ -1,11 +1,11 @@
 <template>
   <section id="chat" :class="{ sidebarOpen: sidebarOpen }">
-    <section class="sidebar">
-      <div v-if="init">
+    <transition appear name="fade">
+      <section v-if="init" class="sidebar">
         <Groups />
         <Users />
-      </div>
-    </section>
+      </section>
+    </transition>
     <section class="messenger">
       <transition appear name="fade">
         <Messenger v-if="activeChannel" />
@@ -20,7 +20,7 @@
               type="info"
             />
             <Notification 
-              v-if="channelsInit"
+              v-if="channelsInit && !groupChannels.length"
               message="Please select a channel to start&nbsp;chatting"
               :icon="['fas', 'comments']" 
               type="info"
@@ -63,7 +63,8 @@ export default {
   },
   computed: {
     ...mapGetters([
-      'recentUsers'
+      'recentUsers',
+      'groupChannels'
     ]),
     ...mapState([
       'channelsInit',
