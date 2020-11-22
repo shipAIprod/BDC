@@ -27,7 +27,7 @@
         <div v-if="!activeChannel && init" class="v-align">
           <div class="inner">
             <Notification 
-              v-if="!channelsInit"
+              v-if="!channelsInit || groupChannels.length"
               message="Loading Channel..."
               :icon="['fas', 'spinner']" 
               type="info"
