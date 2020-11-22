@@ -1,11 +1,11 @@
 <template>
   <section id="chat" :class="{ sidebarOpen: sidebarOpen }">
-    <transition appear name="fade">
-      <section class="sidebar">
+    <section class="sidebar">
+      <div v-if="init">
         <Groups />
         <Users />
-      </section>
-    </transition>
+      </div>
+    </section>
     <section class="messenger">
       <transition appear name="fade">
         <Messenger v-if="activeChannel" />
