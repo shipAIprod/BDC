@@ -20,7 +20,7 @@
     </div>
     <div v-if="sponsor" class="sponsor">
       <fa-icon 
-        :icon="['fas', 'times-circle']" 
+        :icon="['fas', 'cirtificate']" 
         size="lg"
       />
     </div>
@@ -134,7 +134,7 @@ export default {
   }
 
   .sponsor {
-    font-size: 14.4px;
+    font-size: 11px;
     padding: 0 0 0 10px;
   }
 
