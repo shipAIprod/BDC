@@ -18,7 +18,7 @@ export const createChannel = async ({ channelId, channelGroup }) => {
     });
   } catch (e) {
     throw new BallotError({
-      message: JSON.stringify((e.status.errorData || {}).error) || 'Failed to create a channel',
+      message: e,
       id: 'CREATE_CHANNEL',
       statusCode: 400
     });
@@ -41,7 +41,7 @@ export const setChannelMeta = async ({ name, avatar, channelId, description, cha
     });
   } catch (e) {
     throw new BallotError({
-      message: JSON.stringify((e.status.errorData || {}).error) || 'Failed to set Metadata for the channel',
+      message: e,
       id: 'SET_CHANNEL_META',
       statusCode: 400
     });
@@ -56,7 +56,7 @@ const removeChannelMetadata = async (channel) => {
     });
   } catch (e) {
     throw new BallotError({
-      message: JSON.stringify((e.status.errorData || {}).error) || 'Failed to remove channel metadata',
+      message: e,
       id: 'REMOVE_CHANNEL_METADATA',
       statusCode: 500
     });
@@ -72,7 +72,7 @@ const removeChannelFromGroup = async ({ channelId, channelGroup }) => {
     });
   } catch (e) {
     throw new BallotError({
-      message: JSON.stringify((e.status.errorData || {}).error) || 'Failed to remove channel from channel group',
+      message: e,
       id: 'REMOVE_CHANNEL',
       statusCode: 500
     });
@@ -97,7 +97,7 @@ export const listChannels = async (channelGroup) => {
     return response.data;
   } catch (e) {
     throw new BallotError({
-      message: JSON.stringify((e.status.errorData || {}).error) || 'Failed to get channel list',
+      message: e,
       id: 'LIST_CHANNELS',
       statusCode: 400
     });
@@ -154,7 +154,7 @@ export const setUserMeta = async ({ uuid, name, email, avatar, accountName, spon
     });
   } catch (e) {
     throw new BallotError({
-      message: JSON.stringify((e.status.errorData || {}).error) || 'Failed to set user meta',
+      message: e,
       id: 'CHAT_SET_USER_META',
       statusCode: 500
     });
@@ -170,7 +170,7 @@ export const removeMessage = async ({ channelId, timeToken }) => {
     });
   } catch (e) {
     throw new BallotError({
-      message: JSON.stringify((e.status.errorData || {}).error) || 'Failed to remove message',
+      message: e,
       id: 'REMOVE_MESSAGE',
       statusCode: 400
     });
