@@ -18,6 +18,12 @@
     <div v-if="you" class="you">
       you
     </div>
+    <div v-if="sponsor" class="sponsor">
+      <fa-icon 
+        :icon="['fas', 'times-circle']" 
+        size="sm" 
+      />
+    </div>
     <div v-if="notificationCount" class="notification">
       <div class="bulb">
         {{notificationCount}}
@@ -39,6 +45,7 @@ export default {
   props: [
     'name',
     'active',
+    'sponsor',
     'showStatus',
     'image',
     'channelId',

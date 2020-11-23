@@ -16,6 +16,7 @@
       :image="user.avatar"
       :notification-count="(channelById(user.channelId) || {}).notificationCount"
       :active="user.active"
+      :sponsor="user.sponsor"
       :show-status="true"
       :you="activeUser && activeUser.uuid === user.uuid"
     />
@@ -29,6 +30,7 @@
       :image="user.avatar"
       :notification-count="(channelById(user.channelId) || {}).notificationCount"
       :active="user.active"
+      :sponsor="user.sponsor"
       :show-status="true"
       :you="activeUser && activeUser.uuid === user.uuid"
     />
