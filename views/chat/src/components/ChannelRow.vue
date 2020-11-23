@@ -2,7 +2,7 @@
   <div 
     class="channel-row"
     @click="setActiveChannelById(channelId)"
-    :class="{ 'selected': channelId === (activeChannel || {}).id, 'active': active }"
+    :class="{ 'selected': channelId === (activeChannel || {}).id, 'active': active, 'sponsor': sponsor }"
   >
     <div class="img-col">
       <div class="inner">
@@ -203,6 +203,13 @@ export default {
 
     @media only screen and (max-width: 768px) {
       cursor: pointer;
+    }
+  }
+
+  &.sponsor {
+    
+    .label {
+      color: royalblue;
     }
   }
 
