@@ -11,12 +11,7 @@
           <div class="bulb"></div>
         </div>
         <div v-if="sponsor" class="sponsor">
-          <div class="bulb">
-            <fa-icon 
-              :icon="['fas', 'check-circle']" 
-              size="lg"
-            />
-          </div>
+          <div class="bulb"></div>
         </div>
       </div>
     </div>
