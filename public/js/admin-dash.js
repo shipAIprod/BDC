@@ -157,12 +157,37 @@ $('#add-channel-button').on('click', function(e) {
   });
 });
 
-function readURL(input) {
+$('#add-user-button').on('click', function(e) {
+  e.preventDefault();
+  const name = $('#user-name').val();
+  const email = $('#user-email').val();
+  const avatar = $('#user-avatar')[0].files[0];
+  if (!email || !name) {
+    return showErrorMessage('name and email are required fields');
+  }
+  const data = {
+    userId: userId,
+    name: name,
+    email: email,
+    avatar: avatar
+  };
+  addSponsor(data, function(sponsor) {
+    data.id = sponsor.uuid;
+    data.avatar = $('#sampleUserAvatar').attr('src');
+    data.custom = { sponsor: true };
+    addUserRow(data);
+    $('#user-name').val('');
+    $('#user-email').val('');
+    $('#user-avatar').val('');
+  });
+});
+
+function readURL(input, $target) {
   if (input.files && input.files[0]) {
     var reader = new FileReader();
     
     reader.onload = function(e) {
-      $('#sampleChannelAvatar').attr('src', e.target.result).removeClass('hide');
+      $target.attr('src', e.target.result).removeClass('hide');
     };
     
     reader.readAsDataURL(input.files[0]);
@@ -170,7 +195,11 @@ function readURL(input) {
 }
 
 $('#channel-avatar').change(function() {
-  readURL(this);
+  readURL(this, $('#sampleChannelAvatar'));
+});
+
+$('#user-avatar').change(function() {
+  readURL(this, $('#sampleUserAvatar'));
 });
 
 $('.channel-list').on('click', '.delete-channel', function (e) {
@@ -612,31 +641,33 @@ const getVotersData = function() {
   });
 };
 
-const addChannelRow = function ({ id, name, avatar, description }) {
+const addChannelRow = function (data) {
   const row = $('.template .channel-item').clone();
-  row.find('.channel-id').text(id);
-  row.find('.channel-name').text(name);
-  if (avatar) {
-    row.find('.channel-avatar').find('img').attr('src', avatar);
+  row.find('.channel-id').text(data.id);
+  row.find('.channel-name').text(data.name);
+  if (data.avatar) {
+    row.find('.channel-avatar').find('img').attr('src', data.avatar);
   } else {
     row.find('.channel-avatar').find('img').remove();
   }
-  row.find('.channel-description').text(description);
-  row.find('button').data('channelId', id);
+  row.find('.channel-description').text(data.description);
+  row.find('button').data('channelId', data.id);
   $('.channel-list table').append(row);
 };
 
-const addUserRow = function ({ id, name, custom, email }) {
+const addUserRow = function (data) {
   const row = $('.template .user-item').clone();
-  row.find('.user-uuid').text(id);
-  row.find('.user-name').text(name);
-  if ((custom || {}).avatar) {
-    row.find('.user-avatar').find('img').attr('src', custom.avatar);
+  row.find('.user-uuid').text(data.id);
+  row.find('.user-name').text(data.name);
+  if (data.avatar) {
+    row.find('.user-avatar').find('img').attr('src', data.avatar);
   } else {
     row.find('.user-avatar').find('img').remove();
   }
-  row.find('.user-email').text(email);
-  row.find('button').data('guestId', id);
+  row.find('.user-role').text((data.custom || {}).sponsor ? 'Sponsor' : 'Guest');
+  !(data.custom || {}).sponsor && row.find('.sponsor-action button').hide();
+  row.find('.user-email').text(data.email);
+  row.find('button').data('guestId', data.id);
   $('.user-list table').append(row);
 };
 
@@ -702,9 +733,9 @@ const getUserList = function(accountName, cb) {
   });
 };
 
-const removeChannel = function({ userId, channelId }, cb) {
+const removeChannel = function(data, cb) {
   $.ajax({
-    url: basePath + 'api/v1/user/' + userId +  '/chat/channel/' + channelId,
+    url: basePath + 'api/v1/user/' + data.userId +  '/chat/channel/' + data.channelId,
     type: 'DELETE',
     headers: {
       'Authorization': 'Bearer ' + token
@@ -722,9 +753,9 @@ const removeChannel = function({ userId, channelId }, cb) {
   });
 }
 
-const removeChatGuest = function({ userId, guestId }, cb) {
+const removeChatGuest = function(data, cb) {
   $.ajax({
-    url: basePath + 'api/v1/user/' + userId +  '/chat/guest/' + guestId,
+    url: basePath + 'api/v1/user/' + data.userId +  '/chat/guest/' + data.guestId,
     type: 'DELETE',
     headers: {
       'Authorization': 'Bearer ' + token
@@ -742,15 +773,15 @@ const removeChatGuest = function({ userId, guestId }, cb) {
   });
 }
 
-const addChannel = function({ userId, channelId, name, avatar, description }, cb) {
+const addChannel = function(data, cb) {
   const formData = new FormData();
-  formData.append('channelId', channelId);
-  formData.append('name', name);
-  formData.append('avatar', avatar);
-  formData.append('description', description);
+  formData.append('channelId', data.channelId);
+  formData.append('name', data.name);
+  formData.append('avatar', data.avatar);
+  formData.append('description', data.description);
 
   $.ajax({
-    url: basePath + 'api/v1/user/' + userId +  '/chat/channel',
+    url: basePath + 'api/v1/user/' + data.userId +  '/chat/channel',
     type: 'POST',
     data: formData,
     processData: false,
@@ -790,6 +821,35 @@ const resetMessages = function(channelIds) {
     },
     error: function(err) {
       requestErrorHandler(err);
+    }
+  });
+}
+
+const addSponsor = function(data, cb) {
+  const formData = new FormData();
+  formData.append('email', data.email);
+  formData.append('name', data.name);
+  formData.append('avatar', data.avatar);
+
+  $.ajax({
+    url: basePath + 'api/v1/user/' + data.userId +  '/chat/sponsor',
+    type: 'POST',
+    data: formData,
+    processData: false,
+    contentType: false,
+    cache: false,
+    headers: {
+      'Authorization': 'Bearer ' + token,
+    },
+    success: function(data) {
+      cb(data);
+      UiNotification.new('Successfully added a sponsor', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      showErrorMessage('Failed to create a sponsor');
     }
   });
 }

@@ -6,7 +6,8 @@ const userUpdates = [];
 const processLimit = {
   local: 10,
   staging: 30,
-  prod: 100
+  prod: 100,
+  preprod: 100
 };
 let processerHandle;
 

@@ -8,7 +8,8 @@ let processerHandle;
 const processLimit = {
   local: 30,
   staging: 10,
-  prod: 30
+  prod: 30,
+  preprod: 30
 };
 
 const processUpdates = async () => {

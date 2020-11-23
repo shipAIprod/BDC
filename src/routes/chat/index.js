@@ -25,5 +25,9 @@ router.delete('/channel/:channelId/message/:id',
   chatApi.checkOwner,
   chatApi.removeMessage
 );
+router.post('/sponsor',
+  assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
+  chatApi.createSponsor
+);
 
 module.exports = router;

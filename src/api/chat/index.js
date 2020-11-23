@@ -4,6 +4,7 @@ import * as chatLib from '../../lib/chat';
 import clients from '../event/clients';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import BallotError from '../../lib/errors/BallotError';
+import utils from '../../helpers/utils';
 
 const uuidv4 = require('uuid/v4');
 const getAvatarURL = (avatar) => `${process.env.CHAT_S3_URL}${avatar}`;
@@ -228,3 +229,37 @@ export const removeMessage = async (req, res, next) => {
     next(e);
   }
 };
+
+export const createSponsor = [
+  checkBody('email').isEmail().normalizeEmail(),
+  checkBody('name').isString().not().isEmpty().isLength({ min: 2 }),
+  handleValidationErrors,
+  async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          accountName
+        }
+      },
+      body: {
+        email,
+        name
+      },
+      file
+    } = req;
+    let avatar = (file || {}).key;
+    const uuid = utils.uuidv4();
+    await chatLib.setUserMeta({
+      uuid,
+      name,
+      email,
+      avatar,
+      accountName,
+      sponsor: true
+    });
+    res.json({ uuid });
+  } catch (e) {
+    next(e);
+  }
+}];

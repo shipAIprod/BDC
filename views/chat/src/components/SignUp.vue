@@ -4,6 +4,8 @@
       <div class="inner">
         <form ref="signUpForm" @submit="submit">
           <h4>Enter Chat</h4>
+          <div v-if="showingIncorrectCode" class="error-message">Incorrect Code</div>
+          <div v-if="showingCode" class="error-message">Please check your email for the code</div>
           <label for="signUpFullName">Full Name</label>
           <input
             ref="signUpFullName"
@@ -28,6 +30,17 @@
             placeholder="Email Address"
             v-model="email"
           />
+          <label for="signUpCode" v-if="showingCode">Sponsor Code</label>
+          <input
+              v-if="showingCode"
+              type="text"
+              autocomplete="code"
+              title="Use provided code"
+              id="signUpCode"
+              name="code"
+              placeholder="Sponsor Code"
+              v-model="code"
+          />
           <button type="submit">Sign up</button>
         </form>
       </div>
@@ -36,7 +49,7 @@
 </template>
 
 <script>
-import { mapActions, mapMutations } from 'vuex';
+import {mapActions, mapMutations, mapState} from 'vuex';
 export default {
   name: 'SignUp',
   components: {
@@ -44,8 +57,15 @@ export default {
   data() {
     return {
       name: '',
-      email: ''
+      email: '',
+      code: ''
     }
+  },
+  computed: {
+    ...mapState([
+      'showingCode',
+      'showingIncorrectCode'
+    ])
   },
   methods: {
     ...mapMutations([
@@ -60,10 +80,10 @@ export default {
         return;
       }
 
-      this.showSignUp(false);
       await this.signUpUser({ 
         name: this.name,
-        email: this.email.length ? this.email : undefined
+        email: this.email.length ? this.email : undefined,
+        code: this.code.length ? this.code : undefined
       });      
     }
   },
@@ -100,6 +120,11 @@ form {
   padding: 16px;
   border-radius: 5px;
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
+}
+
+.error-message {
+  color: #f38e98;
+  margin: 15px 0 -10px;
 }
 
 h4 {
