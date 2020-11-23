@@ -230,9 +230,10 @@ export const removeMessage = async (req, res, next) => {
   }
 };
 
-export const createSponsor = [
+export const createUser = [
   checkBody('email').isEmail().normalizeEmail(),
   checkBody('name').isString().not().isEmpty().isLength({ min: 2 }),
+  checkBody('sponsor').optional().isBoolean().toBoolean(),
   handleValidationErrors,
   async (req, res, next) => {
   try {
@@ -244,7 +245,8 @@ export const createSponsor = [
       },
       body: {
         email,
-        name
+        name,
+        sponsor
       },
       file
     } = req;
@@ -256,9 +258,18 @@ export const createSponsor = [
       email,
       avatar,
       accountName,
-      sponsor: true
+      sponsor
     });
     res.json({ uuid });
+    clients.broadcast('/user', accountName, 'chatUser', {
+      action: 'create',
+      accountName,
+      uuid,
+      name,
+      email,
+      avatar,
+      sponsor
+    });
   } catch (e) {
     next(e);
   }

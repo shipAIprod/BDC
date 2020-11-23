@@ -830,9 +830,10 @@ const addSponsor = function(data, cb) {
   formData.append('email', data.email);
   formData.append('name', data.name);
   formData.append('avatar', data.avatar);
+  formData.append('sponsor', true);
 
   $.ajax({
-    url: basePath + 'api/v1/user/' + data.userId +  '/chat/sponsor',
+    url: basePath + 'api/v1/user/' + data.userId +  '/chat/guest',
     type: 'POST',
     data: formData,
     processData: false,
