@@ -10,14 +10,6 @@
         <div v-if="showStatus && active" class="status">
           <div class="bulb"></div>
         </div>
-        <div v-if="sponsor" class="sponsor">
-          <div class="bulb">
-            <fa-icon 
-              :icon="['fas', 'check-circle']" 
-              size="lg"
-            />
-          </div>
-        </div>
       </div>
     </div>
     <div class="label">
@@ -25,6 +17,12 @@
     </div>
     <div v-if="you" class="you">
       you
+    </div>
+    <div v-if="sponsor" class="sponsor">
+      <fa-icon 
+        :icon="['fas', 'check-circle']" 
+        size="lg"
+      />
     </div>
     <div v-if="notificationCount" class="notification">
       <div class="bulb">
@@ -108,28 +106,6 @@ export default {
       }
     }
 
-    .sponsor {
-      position: absolute;
-      right: -2px;
-      top: -2px;
-      font-size: 9px;
-      color: royalblue;
-      border-radius: 50%;
-      box-sizing: border-box;
-      background: #eaebef;
-      transition: background 250ms ease-out;
-
-      .bulb {
-        border-radius: 50%;
-        margin: 2px;
-        width: 8px;
-        height: 8px;
-        box-sizing: border-box;
-        border: 1px solid rgba(47, 49, 56, 0.6);
-        transition: border 250ms ease-out, 
-          background 250ms ease-out;
-      }
-    }
   }
 
   .label {
@@ -156,6 +132,11 @@ export default {
     vertical-align: middle;
     opacity: 0.6;
     padding: 0 0 0 10px;
+  }
+
+  .sponsor {
+    font-size: 10px;
+    color: royalblue;
   }
 
   .notification {
@@ -203,13 +184,6 @@ export default {
 
     @media only screen and (max-width: 768px) {
       cursor: pointer;
-    }
-  }
-
-  &.sponsor {
-    
-    .label {
-      color: royalblue;
     }
   }
 
