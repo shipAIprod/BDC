@@ -1,5 +1,18 @@
 <template>
   <section id="chat" :class="{ sidebarOpen: sidebarOpen }">
+    <transition name="fade">
+      <div v-if="!init" class="loading">
+        <div class="v-align">
+          <div class="inner">
+            <Notification
+              message="Initializing Chat..."
+              :icon="['fas', 'spinner']" 
+              type="info"
+            />
+          </div>
+        </div>
+      </div>
+    </transition>
     <transition appear name="fade">
       <section v-if="init" class="sidebar">
         <Groups />
@@ -14,8 +27,15 @@
         <div v-if="!activeChannel && init" class="v-align">
           <div class="inner">
             <Notification 
+              v-if="!channelsInit || groupChannels.length"
               message="Loading Channel..."
               :icon="['fas', 'spinner']" 
+              type="info"
+            />
+            <Notification 
+              v-if="channelsInit && !groupChannels.length"
+              message="Please select a channel to start&nbsp;chatting"
+              :icon="['fas', 'comments']" 
               type="info"
             />
           </div>
@@ -56,9 +76,11 @@ export default {
   },
   computed: {
     ...mapGetters([
-      'recentUsers'
+      'recentUsers',
+      'groupChannels'
     ]),
     ...mapState([
+      'channelsInit',
       'showingSignUp',
       'activeChannel',
       'channelGroup',
@@ -146,6 +168,15 @@ export default {
     transition: left 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   }
 
+  .loading {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    z-index: 2;
+  }
+
   .sidebar {
     position: absolute;
     left: 0;
@@ -175,17 +206,16 @@ export default {
     @media only screen and (max-width: 768px) {
       left: 0;
     }
+  }
 
-    .v-align {
-      display: table;
-      width: 300px;
-      margin: 0 auto;
-      height: 100%;
-      
-      > .inner {
-        display: table-cell;
-        vertical-align: middle;
-      }
+  .v-align {
+    display: table;
+    margin: 0 auto;
+    height: 100%;
+    
+    > .inner {
+      display: table-cell;
+      vertical-align: middle;
     }
   }
 

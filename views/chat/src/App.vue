@@ -2,7 +2,6 @@
   <div id="app">
     <Chat />
     <notifications class="app-notifications" group="app" classes="notification-style"  />
-    <vue-confirm-dialog></vue-confirm-dialog>
   </div>
 </template>
 
@@ -74,14 +73,32 @@ a {
 .notification-style {
   padding: 16px;
   font-size: 13.6px;
+  line-height: 1.35;
   border-radius: 5px;
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
   border-left: 0;
   margin: 16px 16px 0 0;
 
+  .notification-content {
+    margin-top: 4px;
+  }
+
   &.error {
     color: #fff;
     background: #E54D42;
   }
+
+  &.success {
+    color: #fff;
+    background: #2bbd7e;
+  }
+}
+
+.vm--modal {
+  font-size: 13.6px;
+  border-radius: 5px;
+  box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
+  max-height: calc(100% - 40px);
+  overflow: visible;
 }
 </style>

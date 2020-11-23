@@ -6,10 +6,20 @@ import Notifications from 'vue-notification';
 import VueNativeSock from 'vue-native-websocket';
 import { library } from '@fortawesome/fontawesome-svg-core';
 
-import { faAngleLeft, faPaperPlane, faSmile, faSpinner, faPaperclip, faTimesCircle, faTrash } from '@fortawesome/free-solid-svg-icons';
+import {
+  faAngleLeft,
+  faPaperPlane,
+  faSmile, 
+  faSpinner,
+  faPaperclip,
+  faTimes,
+  faTimesCircle,
+  faTrash,
+  faComments
+} from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import linkify from 'vue-linkify';
-import VueConfirmDialog from 'vue-confirm-dialog'
+import VModal from 'vue-js-modal';
 
 import App from './App';
 import store from './store';
@@ -22,12 +32,13 @@ library.add(faSpinner);
 library.add(faPaperPlane);
 library.add(faSmile);
 library.add(faPaperclip);
+library.add(faTimes);
 library.add(faTimesCircle);
 library.add(faTrash);
+library.add(faComments);
 Vue.component('fa-icon', FontAwesomeIcon);
 
-Vue.use(VueConfirmDialog)
-Vue.component('vue-confirm-dialog', VueConfirmDialog.default)
+Vue.use(VModal);
 
 Vue.directive('linkified', linkify);
 

@@ -8,26 +8,22 @@
     <div class="main">
       <div class="name">
         <a ref="text" @click="openContactCard">{{sender.name}}</a>
-        <div ref="tooltip" tabindex="-1" class="tooltip" @blur="tooltipBlur" :style="tooltipStyle">
+        <div ref="tooltip" tabindex="-1" class="tooltip" @blur="tooltipBlur" :style="{ top: tooltipStyleTop }">
           <UserCard :user="sender" />
         </div>
         <div class="overlay"></div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
-      </div>
-      <p v-if="text" v-html="text" v-linkified></p>
-      <img v-if="attachment" :src="attachment" />
-    </div>
-    <div class="bar">
-      <div class="v-align" :class="{ 'admin-controls': isAdmin}">
-        <div class="item">
-          <button type="button" @click="deleteMessage">
+        <div class="actions">
+          <button class="icon" v-if="isAdmin" type="button" @click="showDeleteModal">
             <fa-icon
-                :icon="['fas', 'trash']"
-                size="md"
+              :icon="['fas', 'trash']"
+              size="sm"
             />
           </button>
         </div>
       </div>
+      <p v-if="text" v-html="text" v-linkified></p>
+      <img ref="attachment" :src="attachment" v-if="attachment" @click="showImageZoomModal" />
     </div>
   </div>
 </template>
@@ -35,8 +31,10 @@
 <script>
 import Avatar from '@/components/Avatar';
 import UserCard from '@/components/UserCard';
+import DeleteMessage from '@/components/modals/DeleteMessage';
+import ImageZoom from '@/components/modals/ImageZoom';
+
 import {
-  mapActions,
   mapState
 } from 'vuex';
 
@@ -61,24 +59,62 @@ export default {
   data() {
     return {
       tooltipActive: false,
-      tooltipStyle: {}
+      tooltipStyleTop: 0
     }
   },
   methods: {
-    ...mapActions([
-      'removeMessage'
-    ]),
-    deleteMessage() {
-      this.removeMessage({messageId: this.time, channelId: this.channelId});
+    showDeleteModal() {
+      this.$modal.show(
+        DeleteMessage,
+        { 
+          messageId: this.time,
+          channelId: this.channelId 
+        },
+        {
+          width: '80%',
+          maxWidth: 400,
+          height: 'auto',
+          adaptive: true
+        }
+      );
+    },
+    showImageZoomModal() {
+      const width = this.$refs.attachment.naturalWidth;
+
+      this.$modal.show(
+        ImageZoom,
+        { 
+          image: this.attachment
+        },
+        {
+          width: '80%',
+          minWidth: 100,
+          maxWidth: width < 800 ? width : 800,
+          height: 'auto',
+          adaptive: true,
+          scrollable: true
+        }
+      );
     },
     tooltipBlur() {
       this.tooltipActive = false;
+      this.disableResizeListener();
     },
     openContactCard(e) {
       e.preventDefault();
       this.positionCard();
       this.$refs.tooltip.focus();
       this.tooltipActive = true; 
+      this.enableResizeListener();
+    },
+    handleResize() {
+      this.positionCard();
+    },
+    enableResizeListener() {
+      window.addEventListener('resize', this.handleResize);
+    },
+    disableResizeListener() {
+      window.removeEventListener('resize', this.handleResize);
     },
     positionCard() {
       const buffer = 67;
@@ -87,11 +123,11 @@ export default {
       const tooltipHeight = this.$refs.tooltip.clientHeight;
 
       if(textTop + tooltipHeight > browserHeight - buffer) {
-        this.tooltipStyle.top = `${browserHeight - tooltipHeight - buffer}px`;
+        this.tooltipStyleTop = `${browserHeight - tooltipHeight - buffer}px`;
       } else if(textTop < buffer) {
-        this.tooltipStyle.top = `${buffer}px`;
+        this.tooltipStyleTop = `${buffer}px`;
       } else {
-        this.tooltipStyle.top = `${textTop}px`;
+        this.tooltipStyleTop = `${textTop}px`;
       }
     }
   }
@@ -113,52 +149,22 @@ export default {
     padding-right: 10px;
   }
 
-  .bar {
-    position: absolute;
-    right: 30px;
-  }
-  .v-align {
-    display: none;
-    height: 100%;
-    .item {
-      display: table-cell;
-      vertical-align: middle;
-    }
-    button {
-      width: 30px;
-      height: 30px;
-      border-radius: 4px;
-      border: 0;
-      padding: 0;
-      background: none;
-      color: rgba(47, 49, 56, 0.6);
-      cursor: pointer;
-      transition: background 250ms ease-out,
-      color 250ms ease-out;
-      font-size: 1rem;
-
-      &:focus {
-        outline: none;
-        border: 1px solid #929aad;
-      }
-
-      &:hover {
-        background: rgba(234, 235, 239, 0.5);
-        color: rgb(47, 49, 56);
-      }
-    }
-  }
-
   &:hover {
     background: rgba(234, 235, 239, 0.5);
-    .v-align.admin-controls {
-      display: table;
+
+    .actions {
+      opacity: 1;
     }
   }
 
   &.tooltipActive {
+
     &:hover {
       background: none;
+
+      .actions {
+        opacity: 0;
+      }
     }
   }
 }
@@ -180,6 +186,7 @@ export default {
 }
 
 .name {
+  position: relative;
   font-size: 12.8px;
   line-height: 1;
   color: rgba(47, 49, 56, 1);
@@ -194,6 +201,41 @@ export default {
       text-decoration: underline;
       opacity: 1;
     }
+  }
+}
+
+.actions {
+  position: absolute;
+  top: -11px;
+  right: 0;
+  opacity: 0;
+  transition: opacity 250ms ease-out;
+}
+
+button.icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  font-size: 14.7px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: rgba(47, 49, 56, 0.6);
+  cursor: pointer;
+  transition: background 250ms ease-out,
+    color 250ms ease-out;
+
+  &:focus {
+    outline: none;
+    box-shadow: none;
+    background: none;
+    color: rgba(47, 49, 56, 0.6);
+  }
+
+  &.selected,
+  &:hover {
+    background: rgba(234, 235, 239, 0.5);
+    color: rgb(47, 49, 56);
   }
 }
 
@@ -260,9 +302,16 @@ p {
 }
 
 img {
+  position: relative;
   margin: 8px 0 0 0;
   max-width: 300px;
   max-height: 300px;
   border-radius: 4px;
+  cursor: zoom-in;
+  transition: box-shadow 250ms ease-out;
+
+  &:hover {
+    box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
+  }
 }
 </style>

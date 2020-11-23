@@ -24,7 +24,7 @@
     "regenerator-runtime": "^0.13.7",
     "vue": "^2.6.11",
     "vue-chat-scroll": "^1.4.0",
-    "vue-confirm-dialog": "^1.0.2",
+    "vue-js-modal": "^2.0.0-rc.6",
     "vue-linkify": "^1.0.1",
     "vue-moment": "^4.1.0",
     "vue-native-websocket": "^2.0.14",

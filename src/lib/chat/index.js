@@ -163,6 +163,7 @@ export const setUserMeta = async ({ uuid, name, email, avatar, accountName, spon
 
 export const removeMessage = async ({ channelId, timeToken }) => {
   try {
+    const pubnub = init(ADMIN_UUID);
     await pubnub.deleteMessages({
       channel: channelId,
       start: `${timeToken.substring(0, timeToken.length - 5)}${+timeToken.substr(timeToken.length - 5) - 1}`,

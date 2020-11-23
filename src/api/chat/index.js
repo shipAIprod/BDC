@@ -6,6 +6,7 @@ import handleValidationErrors from '../../lib/handleValidationErrors';
 import BallotError from '../../lib/errors/BallotError';
 import utils from '../../helpers/utils';
 
+const uuidv4 = require('uuid/v4');
 const getAvatarURL = (avatar) => `${process.env.CHAT_S3_URL}${avatar}`;
 
 export const attachGuest = async (req, res, next, guestId) => {
@@ -26,7 +27,6 @@ export const attachGuest = async (req, res, next, guestId) => {
 
 export const createChannel = [
   checkBody('name').isString().not().isEmpty(),
-  checkBody('channelId').isString().not().isEmpty(),
   handleValidationErrors,
   async (req, res, next) => {
     try {
@@ -37,13 +37,13 @@ export const createChannel = [
           }
         },
         body: {
-          channelId,
           name,
           description
         },
         file
       } = req;
-      let avatar = (file || {}).key;
+      const channelId = uuidv4();
+      const avatar = (file || {}).key;
       await chatLib.createChannel({
         channelId,
         channelGroup: accountName
@@ -63,7 +63,7 @@ export const createChannel = [
         avatar: (avatar) ? getAvatarURL(avatar) : undefined,
         description,
       });
-      res.sendStatus(204);
+      res.json({ channelId });
     } catch (e) {
       next(e);
     }
