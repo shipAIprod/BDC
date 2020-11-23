@@ -19,10 +19,18 @@
       you
     </div>
     <div v-if="sponsor" class="sponsor">
-      <fa-icon 
-        :icon="['fas', 'check-circle']" 
-        size="lg"
-      />
+      <div class="inner">
+        <fa-icon 
+          :icon="['fas', 'certificate']" 
+          size="lg"
+        />
+        <div class="check">
+          <fa-icon 
+            :icon="['fas', 'check-circle']" 
+            size="lg"
+          />
+        </div>
+      </div>
     </div>
     <div v-if="notificationCount" class="notification">
       <div class="bulb">
@@ -135,8 +143,22 @@ export default {
   }
 
   .sponsor {
-    font-size: 10px;
+    font-size: 12px;
     color: royalblue;
+
+    > .inner {
+      position: relative;
+    }
+
+    .check {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      color: #fff;
+      font-size: 9px;
+    }
   }
 
   .notification {
