@@ -10,6 +10,12 @@
         <div v-if="showStatus && active" class="status">
           <div class="bulb"></div>
         </div>
+        <div v-if="sponsor" class="sponsor">
+          <fa-icon 
+            :icon="['fas', 'circle-check']" 
+            size="lg"
+          />
+        </div>
       </div>
     </div>
     <div class="label">
@@ -17,12 +23,6 @@
     </div>
     <div v-if="you" class="you">
       you
-    </div>
-    <div v-if="sponsor" class="sponsor">
-      <fa-icon 
-        :icon="['fas', 'certificate']" 
-        size="lg"
-      />
     </div>
     <div v-if="notificationCount" class="notification">
       <div class="bulb">
@@ -105,6 +105,14 @@ export default {
           background 250ms ease-out;
       }
     }
+
+    .sponsor {
+      position: absolute;
+      right: -2px;
+      top: -2px;
+      font-size: 11px;
+      color: royalblue;
+    }
   }
 
   .label {
@@ -130,11 +138,6 @@ export default {
     font-weight: 400;
     vertical-align: middle;
     opacity: 0.6;
-    padding: 0 0 0 10px;
-  }
-
-  .sponsor {
-    font-size: 11px;
     padding: 0 0 0 10px;
   }
 
