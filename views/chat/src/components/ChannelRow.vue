@@ -21,7 +21,7 @@
     <div v-if="sponsor" class="sponsor">
       <fa-icon 
         :icon="['fas', 'times-circle']" 
-        size="sm" 
+        size="lg"
       />
     </div>
     <div v-if="notificationCount" class="notification">
@@ -110,7 +110,7 @@ export default {
   .label {
     display: table-cell;
     font-size: 14.4px;
-    padding: 0 10px 0;
+    padding: 0 10px 0 0;
     letter-spacing: 0.08px;
     font-weight: 400;
     vertical-align: middle;
@@ -124,12 +124,17 @@ export default {
   .you {
     display: table-cell;
     font-size: 14.4px;
-    padding: 0 10px 0;
     width: 1px;
     letter-spacing: 0.08px;
     font-weight: 400;
     vertical-align: middle;
     opacity: 0.6;
+    padding: 0 0 0 10px;
+  }
+
+  .sponsor {
+    width: 1px;
+    font-size: 14.4px;
     padding: 0 0 0 10px;
   }
 
