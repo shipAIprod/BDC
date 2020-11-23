@@ -111,6 +111,7 @@ export default {
     display: table-cell;
     font-size: 14.4px;
     padding: 0 0 0 10px;
+    width: 99%;
     letter-spacing: 0.08px;
     font-weight: 400;
     vertical-align: middle;
@@ -133,7 +134,6 @@ export default {
   }
 
   .sponsor {
-    width: 1px;
     font-size: 14.4px;
     padding: 0 0 0 10px;
   }
@@ -141,7 +141,6 @@ export default {
   .notification {
     display: table-cell;
     vertical-align: middle;
-    width: 1px;
     padding: 0 0 0 10px;
 
     .bulb {
