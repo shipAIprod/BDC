@@ -110,7 +110,7 @@ export default {
   .label {
     display: table-cell;
     font-size: 14.4px;
-    padding: 0 10px 0 0;
+    padding: 0 0 0 10px;
     letter-spacing: 0.08px;
     font-weight: 400;
     vertical-align: middle;
@@ -142,6 +142,7 @@ export default {
     display: table-cell;
     vertical-align: middle;
     width: 1px;
+    padding: 0 0 0 10px;
 
     .bulb {
       min-width: 20px;
