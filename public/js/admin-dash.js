@@ -145,6 +145,7 @@ $('#upload-phone-numbers').on('click', function (e) {
 });
 
 $('#remove-inbound-phone').on('click', function(e) {
+  e.preventDefault();
   const inboundPhoneNumber = $('#inbound-phone').val();
   Number(inboundPhoneNumber) && removeInboundPhoneNumber(inboundPhoneNumber);
 });

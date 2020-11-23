@@ -44,11 +44,14 @@ router.post('/keyword', addKeyword);
 router.delete('/keyword', removeKeyword);
 router.get('/keyword/:userId', getKeyLetter);
 
+router.param('userId',
+  userApi.attachToRequest
+);
 router.post('/inboundPhoneNumbers/:userId',
   assetApi.readCSVContent,
   userApi.addInboundVoters
 );
-router.param(':phoneNumber', userApi.attachVoter);
+router.param('phoneNumber', userApi.attachVoter);
 router.delete('/:userId/inboundPhoneNumber/:phoneNumber',
   userApi.allowedToRemoveVoter,
   userApi.removeInboundVoter

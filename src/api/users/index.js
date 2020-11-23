@@ -618,8 +618,10 @@ export const addInboundVoters = [
   async (req, res, next) => {
     try {
       const {
-        user: {
-          id: userId
+        data: {
+          user: {
+            id: userId
+          }
         },
         body: {
           phoneNumbers
@@ -642,7 +644,7 @@ export const attachVoter = async (req, res, next) => {
       }
     } = req;
     req.user = { id: +userId };
-    req.params.voterId = `${userId}-${phoneNumber}`;
+    req.params.voterId = inboundVotersLib.getVoterId({ userId, phoneNumber });
     next();
   } catch (e) {
     next(e);
@@ -655,14 +657,20 @@ export const allowedToRemoveVoter = async (req, res, next) => {
       params: {
         voterId
       },
-      user: {
-        id: userId
+      data: {
+        user: {
+          id: userId
+        }
       }
     } = req;
     await inboundVotersLib.checkOwner(userId, voterId);
     next();
   } catch (e) {
-    next(e);
+    return next(new BallotError({
+      message: e,
+      id: 'ALLOWED_TO_REMOVE_VOTER',
+      statusCode: 400
+    }));
   }
 };
 
