@@ -124,21 +124,23 @@ export default new Vuex.Store({
     setUsers(state, users) {
       state.users = users;
     },
-    addUser(state, { uuid, name, email, avatar }) {
+    addUser(state, { uuid, name, email, avatar, sponsor }) {
       const user = state.users.find((user) => user.uuid === uuid);
       !user && state.users.push(new User({
         uuid,
         name,
         email,
-        avatar
+        avatar,
+        sponsor
       }));
     },
-    updateUser(state, { uuid, name, email, avatar }) {
+    updateUser(state, { uuid, name, email, avatar, sponsor }) {
       const user = state.users.find((user) => user.uuid === uuid);
       if (user) {
         user.name = name;
         user.email = email;
         user.avatar = avatar;
+        user.sponsor = sponsor;
       }
     },
     setUserActive(state, uuid) {
@@ -306,7 +308,8 @@ export default new Vuex.Store({
               uuid: payload.uuid,
               name: payload.name,
               email: payload.email,
-              avatar: payload.avatar
+              avatar: payload.avatar,
+              sponsor: payload.sponsor
             });
             commit('updateChannel', {
               id: getters.directChannelId(payload.uuid),
@@ -317,7 +320,8 @@ export default new Vuex.Store({
               uuid: payload.uuid,
               name: payload.name,
               email: payload.email,
-              avatar: payload.avatar
+              avatar: payload.avatar,
+              sponsor: payload.sponsor
             }));
             dispatch('initUser', getters.userById(payload.uuid));
           }
@@ -556,12 +560,13 @@ export default new Vuex.Store({
     },
     async loadUsers({ commit, state }) {
       const { data: users } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guests`);
-      commit('setUsers', users.map(({ id: uuid, name, email, custom: { avatar } }) => {
+      commit('setUsers', users.map(({ id: uuid, name, email, custom: { avatar, sponsor } }) => {
         return new User({
           uuid,
           name,
           email,
-          avatar
+          avatar,
+          sponsor
         });
       }));
     },
