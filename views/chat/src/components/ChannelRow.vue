@@ -26,7 +26,7 @@
         />
         <div class="check">
           <fa-icon 
-            :icon="['fas', 'check-circle']" 
+            :icon="['fas', 'check']" 
             size="lg"
           />
         </div>
@@ -156,8 +156,10 @@ export default {
       left: 0;
       right: 0;
       bottom: 0;
+      text-align: center;
       color: #fff;
       font-size: 9px;
+      line-height: 12px;
     }
   }
 

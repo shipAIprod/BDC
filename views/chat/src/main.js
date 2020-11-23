@@ -16,7 +16,7 @@ import {
   faTimesCircle,
   faTrash,
   faComments,
-  faCheckCircle,
+  faCheck,
   faCertificate
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
@@ -38,7 +38,7 @@ library.add(faTimes);
 library.add(faTimesCircle);
 library.add(faTrash);
 library.add(faComments);
-library.add(faCheckCircle);
+library.add(faCheck);
 library.add(faCertificate);
 Vue.component('fa-icon', FontAwesomeIcon);
 
