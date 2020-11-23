@@ -158,8 +158,8 @@ export default {
       bottom: 0;
       text-align: center;
       color: #fff;
-      font-size: 9px;
-      line-height: 12px;
+      font-size: 6px;
+      line-height: 19px;
     }
   }
 
