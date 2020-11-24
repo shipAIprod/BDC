@@ -10,7 +10,7 @@
     <div class="main">
       <div class="row">
         <label>Name</label>
-        <span>{{user.name}}</span>
+        <span>{{user.name}} <VerifiedIcon v-if="user.sponsor" /></span>
       </div>
       
       <div v-if="user.email" class="row">

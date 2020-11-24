@@ -25,7 +25,7 @@ export default {
 section {
   position: relative;
   display: inline-block;
-  font-size: 12px;
+  font-size: 13px;
   color: royalblue;
   margin: -2px 0;
 
@@ -40,8 +40,8 @@ section {
     height: 100%;
     text-align: center;
     color: #fff;
-    font-size: 5px;
-    line-height: 5px;
+    font-size: 7px;
+    line-height: 7px;
 
     > .v-align {
       display: table-cell;

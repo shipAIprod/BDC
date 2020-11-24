@@ -13,13 +13,10 @@
       </div>
     </div>
     <div class="label">
-      {{name}}
+      {{name}} <VerifiedIcon v-if="sponsor" />
     </div>
     <div v-if="you" class="you">
       you
-    </div>
-    <div v-if="sponsor" class="sponsor">
-      <VerifiedIcon />
     </div>
     <div v-if="notificationCount" class="notification">
       <div class="bulb">
@@ -130,10 +127,6 @@ export default {
     font-weight: 400;
     vertical-align: middle;
     opacity: 0.6;
-    padding: 0 0 0 10px;
-  }
-
-  .sponsor {
     padding: 0 0 0 10px;
   }
 
