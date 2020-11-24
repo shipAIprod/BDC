@@ -31,9 +31,9 @@
 <script>
 import Avatar from '@/components/Avatar';
 import UserCard from '@/components/UserCard';
+import VerifiedIcon from '@/components/VerifiedIcon';
 import DeleteMessage from '@/components/modals/DeleteMessage';
 import ImageZoom from '@/components/modals/ImageZoom';
-import VerifiedIcon from '@/components/modals/VerifiedIcon';
 
 import {
   mapState
