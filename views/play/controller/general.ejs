@@ -581,7 +581,7 @@ function putVoteOption(optionData, index, isLastOption) {
   $row.hasClass('vote') && openingAnim && $row.addClass('active');
 
   // Option Image
-  if (typeof optionData.optionImage === 'string') {
+  if (typeof optionData.image === 'string') {
     $row.find('.poll-item-img img:not(.circle-reflection)').attr('src', assetsLink + optionData.optionImage);
   } else {
     $row.find('.poll-item-img').addClass('no-image');
