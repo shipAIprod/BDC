@@ -659,8 +659,8 @@ const addUserRow = function (data) {
   const row = $('.template .user-item').clone();
   row.find('.user-uuid').text(data.id);
   row.find('.user-name').text(data.name);
-  if (data.avatar) {
-    row.find('.user-avatar').find('img').attr('src', data.avatar);
+  if ((data.custom || {}).avatar) {
+    row.find('.user-avatar').find('img').attr('src', (data.custom || {}).avatar);
   } else {
     row.find('.user-avatar').find('img').remove();
   }
