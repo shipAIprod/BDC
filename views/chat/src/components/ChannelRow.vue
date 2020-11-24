@@ -19,18 +19,7 @@
       you
     </div>
     <div v-if="sponsor" class="sponsor">
-      <div class="inner">
-        <fa-icon 
-          :icon="['fas', 'certificate']" 
-          size="lg"
-        />
-        <div class="check">
-          <fa-icon 
-            :icon="['fas', 'check']" 
-            size="lg"
-          />
-        </div>
-      </div>
+      <VerifiedIcon />
     </div>
     <div v-if="notificationCount" class="notification">
       <div class="bulb">
@@ -44,11 +33,13 @@
 import { mapActions, mapState } from 'vuex';
 
 import Avatar from '@/components/Avatar';
+import VerifiedIcon from '@/components/VerifiedIcon';
 
 export default {
   name: 'ChannelRow',
   components: {
-    Avatar
+    Avatar,
+    VerifiedIcon
   },
   props: [
     'name',
@@ -145,6 +136,7 @@ export default {
   .sponsor {
     font-size: 12px;
     color: royalblue;
+    padding: 0 0 0 10px;
 
     > .inner {
       position: relative;
