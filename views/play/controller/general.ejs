@@ -579,7 +579,7 @@ function putVoteOption(optionData, index, isLastOption) {
 
   // Option Image
   if (typeof optionData.image === 'string') {
-    $row.find('.poll-item-img img:not(.circle-reflection)').attr('src', assetsLink + optionData.optionImage);
+    $row.find('.poll-item-img img:not(.circle-reflection)').attr('src', assetsLink + optionData.image);
   } else {
     $row.find('.poll-item-img').addClass('no-image');
   }
