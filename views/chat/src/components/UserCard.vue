@@ -29,6 +29,7 @@
 import { mapActions } from 'vuex';
 
 import Avatar from '@/components/Avatar';
+import VerifiedIcon from '@/components/VerifiedIcon';
 
 export default {
   name: 'UserCard',
@@ -36,7 +37,8 @@ export default {
     'user'
   ],
   components: {
-    Avatar
+    Avatar,
+    VerifiedIcon
   },
   methods: {
     ...mapActions([
