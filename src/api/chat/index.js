@@ -251,6 +251,7 @@ export const createUser = [
       file
     } = req;
     let avatar = (file || {}).key;
+    avatar = (avatar) ? getAvatarURL(avatar) : undefined;
     const uuid = utils.uuidv4();
     await chatLib.setUserMeta({
       uuid,
