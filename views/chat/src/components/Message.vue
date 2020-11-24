@@ -7,7 +7,7 @@
     </div>
     <div class="main">
       <div class="name">
-        <a ref="text" @click="openContactCard">{{sender.name}}<VerifiedIcon v-if="sender.sponsor" /></a>
+        <a ref="text" @click="openContactCard">{{sender.name}} <VerifiedIcon v-if="sender.sponsor" /></a>
         <div ref="tooltip" tabindex="-1" class="tooltip" @blur="tooltipBlur" :style="{ top: tooltipStyleTop }">
           <UserCard :user="sender" />
         </div>

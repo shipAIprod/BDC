@@ -5,10 +5,12 @@
       size="lg"
     />
     <div class="check">
-      <fa-icon 
-        :icon="['fas', 'check']" 
-        size="lg"
-      />
+      <div class="v-align">
+        <fa-icon 
+          :icon="['fas', 'check']" 
+          size="lg"
+        />
+      </div>
     </div>
   </section>
 </template>
@@ -27,15 +29,22 @@ section {
   color: royalblue;
 
   .check {
+    display: table;
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
     bottom: 0;
+    width: 100%;
     text-align: center;
     color: #fff;
     font-size: 6px;
-    line-height: 19px;
+    line-height: 1;
+
+    > .v-align {
+      display: table-cell;
+      vertical-align: middle;
+    }
   }
 }
 </style>
