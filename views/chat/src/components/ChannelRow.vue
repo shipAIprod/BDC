@@ -2,7 +2,7 @@
   <div 
     class="channel-row"
     @click="setActiveChannelById(channelId)"
-    :class="{ 'selected': channelId === (activeChannel || {}).id, 'active': active, 'sponsor': sponsor }"
+    :class="{ 'selected': channelId === (activeChannel || {}).id, 'active': active }"
   >
     <div class="img-col">
       <div class="inner">
@@ -134,25 +134,7 @@ export default {
   }
 
   .sponsor {
-    font-size: 12px;
-    color: royalblue;
     padding: 0 0 0 10px;
-
-    > .inner {
-      position: relative;
-    }
-
-    .check {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      text-align: center;
-      color: #fff;
-      font-size: 6px;
-      line-height: 19px;
-    }
   }
 
   .notification {
@@ -180,7 +162,6 @@ export default {
 
     .img-col {
 
-      .sponsor,
       .status {
         background: rgba(255,255,255,0.5);
       }
