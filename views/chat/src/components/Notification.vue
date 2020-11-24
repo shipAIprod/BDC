@@ -55,8 +55,13 @@ export default {
     background: rgba(0,0,0,0.03);
   }
 
+  &.success {
+    background: #2bbd7e;
+    color: #fff;
+  }
+
   &.error {
-    background: red;
+    background: #ee424d;
     color: #fff;
   }
 }
