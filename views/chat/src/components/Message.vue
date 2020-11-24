@@ -7,7 +7,7 @@
     </div>
     <div class="main">
       <div class="name">
-        <a ref="text" @click="openContactCard">{{sender.name}}</a>
+        <a ref="text" @click="openContactCard">{{sender.name}}<VerifiedIcon v-if="sender.sponsor" /></a>
         <div ref="tooltip" tabindex="-1" class="tooltip" @blur="tooltipBlur" :style="{ top: tooltipStyleTop }">
           <UserCard :user="sender" />
         </div>
@@ -33,6 +33,7 @@ import Avatar from '@/components/Avatar';
 import UserCard from '@/components/UserCard';
 import DeleteMessage from '@/components/modals/DeleteMessage';
 import ImageZoom from '@/components/modals/ImageZoom';
+import VerifiedIcon from '@/components/modals/VerifiedIcon';
 
 import {
   mapState
@@ -42,7 +43,8 @@ export default {
   name: 'Message',
   components: {
     Avatar,
-    UserCard
+    UserCard,
+    VerifiedIcon
   }, 
   props: [
     'sender',
