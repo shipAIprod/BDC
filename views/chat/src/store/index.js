@@ -63,6 +63,15 @@ export default new Vuex.Store({
           return 0;
         })
         .sort((a, b) => {
+          if (a.sponsor && !b.sponsor) {
+            return -1;
+          }
+          if (!a.sponsor && b.sponsor) {
+            return 1;  
+          }
+          return 0;
+        })
+        .sort((a, b) => {
           if (a.active && !b.active) {
             return -1;
           }
