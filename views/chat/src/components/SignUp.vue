@@ -4,43 +4,66 @@
       <div class="inner">
         <form ref="signUpForm" @submit="submit">
           <h4>Enter Chat</h4>
-          <div v-if="showingIncorrectCode" class="error-message">Incorrect Code</div>
-          <div v-if="showingCode" class="error-message">Please check your email for the code</div>
-          <label for="signUpFullName">Full Name</label>
-          <input
-            ref="signUpFullName"
-            type="text"
-            pattern="\S(?:\s*\S){0}.*\S"
-            title="Name must be at least 2 characters"
-            autocomplete="name"
-            id="signUpFullName"
-            name="name"
-            placeholder="Full Name"
-            v-model="name"
-            required
-          />
-          <label for="signUpEmail">Email Address (optional)</label>
-          <input
-            type="text"
-            autocomplete="email"
-            pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
-            title="Email address must be valid"
-            id="signUpEmail"
-            name="email"
-            placeholder="Email Address"
-            v-model="email"
-          />
-          <label for="signUpCode" v-if="showingCode">Sponsor Code</label>
-          <input
-              v-if="showingCode"
+
+          <div v-if="!showingCode">
+            <label for="signUpFullName">Full Name</label>
+            <input
+              ref="signUpFullName"
               type="text"
-              autocomplete="code"
-              title="Use provided code"
+              pattern="\S(?:\s*\S){0}.*\S"
+              title="Name must be at least 2 characters"
+              autocomplete="name"
+              id="signUpFullName"
+              name="name"
+              placeholder="Full Name"
+              v-model="name"
+              :disabled="showingCode"
+              required
+            />
+          </div>
+
+          <div v-if="!showingCode">
+            <label for="signUpEmail">Email Address (optional)</label>
+            <input
+              type="text"
+              autocomplete="email"
+              pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+              title="Email address must be valid"
+              id="signUpEmail"
+              name="email"
+              placeholder="Email Address"
+              v-model="email"
+              :disabled="showingCode"
+            />
+          </div>
+
+          <div v-if="showingIncorrectCode" class="error-message">Incorrect Code</div>
+          <!-- <div v-if="showingCode" class="error-message">Please check your email for the code</div> -->
+
+          <Notification
+            message="A verification code has been sent to your email. Please enter it below."
+            :icon="['fas', 'check-circle']"
+            type="success"
+          />
+
+          <Notification
+            message="Incorrect verification code. Please try again."
+            :icon="['fas', 'exclamation-circle']"
+            type="error"
+          />
+
+          <div v-if="showingCode">
+            <label for="signUpCode">Verification Code</label>
+            <input
+              type="text"
               id="signUpCode"
               name="code"
-              placeholder="Sponsor Code"
               v-model="code"
-          />
+              :disabled="!showingCode"
+              required
+            />
+          </div>
+
           <button type="submit">Sign up</button>
         </form>
       </div>
@@ -49,10 +72,14 @@
 </template>
 
 <script>
-import {mapActions, mapMutations, mapState} from 'vuex';
+import { mapActions, mapMutations, mapState } from 'vuex';
+
+import Notification from '@/components/Notification';
+
 export default {
   name: 'SignUp',
   components: {
+    Notification
   },
   data() {
     return {
