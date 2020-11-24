@@ -1,5 +1,5 @@
 <template>
-  <section>
+  <div class="icon">
     <div class="sidebar">
       <Avatar 
         size="large"
@@ -22,7 +22,7 @@
       <!-- {{user.active}} -->
       <a class="button" @click="setActiveChannelById(user.channelId); return false;">Message</a>
     </div>
-  </section>
+  </div>
 </template>
 
 <script>
@@ -49,7 +49,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-section {
+.icon {
   display: table;
   width: 100%;
   font-weight: normal;
