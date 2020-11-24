@@ -173,8 +173,10 @@ $('#add-user-button').on('click', function(e) {
   };
   addSponsor(data, function(sponsor) {
     data.id = sponsor.uuid;
-    data.avatar = $('#sampleUserAvatar').attr('src');
-    data.custom = { sponsor: true };
+    data.custom = { 
+      avatar: $('#sampleUserAvatar').attr('src'),
+      sponsor: true
+    };
     addUserRow(data);
     $('#user-name').val('');
     $('#user-email').val('');
