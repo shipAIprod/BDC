@@ -23,6 +23,17 @@ section {
   z-index: 1;
 }
 
+.isHorizontal {
+  section {
+    padding-top: 15px;
+    margin: 0 auto 10px auto;
+  }
+
+  h2 {
+    font-size: var(--question-hor-fontsize);
+  }
+}
+
 h2 {
   margin: 0;
   font-size: var(--question-fontsize);
