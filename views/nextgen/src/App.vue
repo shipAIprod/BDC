@@ -20,7 +20,8 @@
       <transition name="block-3">
         <Question v-if="loaded" />
       </transition>
-      <Options v-if="loaded" />
+      <Options v-if="loaded && pollType ==='poll'" />
+      <Feedback v-if="loaded && isFeedbackType" />
       <transition name="block-5">
         <PoweredBy v-if="loaded" />
       </transition>
@@ -42,6 +43,7 @@ import Question from './components/Question';
 import Options from './components/Options';
 import PoweredBy from './components/PoweredBy';
 import StayTuned from './components/StayTuned';
+import Feedback from './components/Feedback';
 
 export default {
   name: 'App',
@@ -55,7 +57,8 @@ export default {
     Question,
     Options,
     PoweredBy,
-    StayTuned
+    StayTuned,
+    Feedback
   },
   computed: {
     shouldHide() {
@@ -90,7 +93,9 @@ export default {
       'isVoteable',
       'websocketConnected',
       'isDynamicLink',
-      'headerEnabled'
+      'headerEnabled',
+      'pollType',
+      'isFeedbackType'
     ])
   },
   watch: {
@@ -201,7 +206,7 @@ export default {
 
   --form-bg: transparent;
   --form-color: rgba(0,0,0,.8);
-  --form-placeholder-color: rgba(255,255,255,.5);
+  --form-placeholder-color: rgba(0, 0, 0, 0.25);
   --form-height: 50px;
 
   --button-radius: 30px;
@@ -211,6 +216,8 @@ export default {
   --success-color: #3ad67f;
   --danger-color: #ff7676;
   --white: #fff;
+
+  --padding-hor-mob: 15px;
 }
 
 @keyframes pop {

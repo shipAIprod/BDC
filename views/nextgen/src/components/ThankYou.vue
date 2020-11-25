@@ -11,13 +11,13 @@
               </g>
           </g>
       </svg>
-      <p>Thank you for your vote</p>
+      <p>{{thankYouMessage}}</p>
     </div>
   </section>
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import {mapGetters, mapState} from 'vuex';
 export default {
   name: 'ThankYou',
   data() {
@@ -26,7 +26,8 @@ export default {
     };
   },
   computed: {
-    ...mapState(['fontLoaded'])
+    ...mapState(['fontLoaded']),
+    ...mapGetters(['thankYouMessage'])
   },
   mounted() {
     setTimeout(() => {
