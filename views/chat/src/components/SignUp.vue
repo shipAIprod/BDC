@@ -6,7 +6,7 @@
           <h4>Enter Chat</h4>
           
           <transition name="fade" mode="out-in">
-            <div v-if="!showingCode">
+            <div v-if="!showingCode" key="1">
               <label for="signUpFullName">Full Name</label>
               <input
                 ref="signUpFullName"
@@ -35,7 +35,7 @@
                 :disabled="showingCode"
               />
             </div>
-            <div v-if="showingCode">
+            <div v-if="showingCode" key="2">
               <div class="notification" v-if="showingCode && !showingIncorrectCode">
                 <Notification
                   message="A verification code has been sent to your email. Please enter it below."
