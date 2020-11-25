@@ -67,12 +67,14 @@
           </transition>
 
           <button type="submit">
-            <fa-icon
-              v-if="processing"
-              icon="spinner" 
-              size="1x"
-              :spin="true"
-            />
+            <span class="spinner">
+              <fa-icon
+                v-if="processing"
+                icon="spinner" 
+                size="1x"
+                :spin="true"
+              />
+            </span>
             Sign In
           </button>
         </form>
@@ -237,6 +239,12 @@ button {
   border: 0;
   background: #2bbd7e;
   cursor: pointer;
+
+  .spinner {
+    position: relative;
+    left: -20px;
+    margin: 0 -20px 0 0;
+  }
 }
 
 .sign-up-enter-active, .sign-up-leave-active {
