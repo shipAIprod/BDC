@@ -68,7 +68,14 @@
             />
           </div>
 
-          <button type="submit">Sign In</button>
+          <button type="submit">
+            <fa-icon
+              v-if="processing"
+              icon="spinner" 
+              size="1x"
+              :spin="true"
+            />Sign In
+          </button>
         </form>
       </div>
     </div>
