@@ -37,19 +37,23 @@
             />
           </div>
 
-          <Notification
-            v-if="showingIncorrectCode"
-            message="A verification code has been sent to your email. Please enter it below."
-            :icon="['fas', 'check-circle']"
-            type="success"
-          />
+          <div class="notification">
+            <Notification
+              v-if="showingCode"
+              message="A verification code has been sent to your email. Please enter it below."
+              :icon="['fas', 'check-circle']"
+              type="success"
+            />
+          </div>
 
-          <Notification
-            v-if="showingCode"
-            message="Incorrect verification code. Please try again."
-            :icon="['fas', 'exclamation-circle']"
-            type="error"
-          />
+          <div class="notification">
+            <Notification
+              v-if="showingIncorrectCode"
+              message="Incorrect verification code. Please try again."
+              :icon="['fas', 'exclamation-circle']"
+              type="error"
+            />
+          </div>
 
           <div v-if="showingCode">
             <label for="signUpCode">Verification Code</label>
@@ -57,6 +61,7 @@
               type="text"
               id="signUpCode"
               name="code"
+              placeholder="********"
               v-model="code"
               :disabled="!showingCode"
               required
@@ -71,7 +76,7 @@
 </template>
 
 <script>
-import { mapActions, mapMutations, mapState } from 'vuex';
+import { mapActions, mapMutations } from 'vuex';
 
 import Notification from '@/components/Notification';
 
@@ -84,14 +89,11 @@ export default {
     return {
       name: '',
       email: '',
-      code: ''
+      code: '',
+      processing: false,
+      showingCode: false,
+      showingIncorrectCode: false
     }
-  },
-  computed: {
-    ...mapState([
-      'showingCode',
-      'showingIncorrectCode'
-    ])
   },
   methods: {
     ...mapMutations([
@@ -106,11 +108,27 @@ export default {
         return;
       }
 
-      await this.signUpUser({ 
-        name: this.name,
-        email: this.email.length ? this.email : undefined,
-        code: this.code.length ? this.code : undefined
-      });      
+      this.processing = true;
+      try {
+        await this.signUpUser({ 
+          name: this.name,
+          email: this.email.length ? this.email : undefined,
+          code: this.code.length ? this.code : undefined
+        });
+      } catch (e) {
+        const {
+          data: {
+            id
+          }
+        } = e.response;
+        if (id === 'SPONSOR_CODE_REQUIRED') {
+          this.showingCode = true;
+        }
+        if (id === 'SPONSOR_CODE_INCORRECT') {
+          this.showingIncorrectCode = true;
+        }
+      }
+      this.processing = false;
     }
   },
   mounted() {
@@ -148,9 +166,8 @@ form {
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
 }
 
-.error-message {
-  color: #f38e98;
-  margin: 15px 0 -10px;
+.notification {
+  margin: 12px 0 0 0;
 }
 
 h4 {
