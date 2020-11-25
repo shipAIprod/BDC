@@ -56,7 +56,7 @@ export default {
   }
 
   &.success {
-    background: #2bbd7e;
+    background: rgba(43, 189, 126, 0.7);
     color: #fff;
   }
 
