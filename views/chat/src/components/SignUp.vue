@@ -37,18 +37,16 @@
             />
           </div>
 
-          <div class="notification">
+          <div class="notification" v-if="showingCode">
             <Notification
-              v-if="showingCode"
               message="A verification code has been sent to your email. Please enter it below."
               :icon="['fas', 'check-circle']"
               type="success"
             />
           </div>
 
-          <div class="notification">
+          <div class="notification" v-if="showingIncorrectCode">
             <Notification
-              v-if="showingIncorrectCode"
               message="Incorrect verification code. Please try again."
               :icon="['fas', 'exclamation-circle']"
               type="error"
