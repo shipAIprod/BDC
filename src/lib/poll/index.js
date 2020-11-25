@@ -1,5 +1,5 @@
 import ddb from '../../modules/DDBConnection';
-import BallotError from '../../lib/errors/BallotError';
+import BallotError from '../errors/BallotError';
 
 export const getActivePollIdByUserId = async (userId) => {
   try {
