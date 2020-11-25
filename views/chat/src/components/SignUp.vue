@@ -72,7 +72,8 @@
               icon="spinner" 
               size="1x"
               :spin="true"
-            />Sign In
+            />
+            Sign In
           </button>
         </form>
       </div>
