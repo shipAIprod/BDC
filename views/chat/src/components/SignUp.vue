@@ -128,10 +128,10 @@ export default {
             id
           }
         } = e.response;
-        if (id === 'SPONSOR_CODE_REQUIRED') {
+        if (id === 'CODE_REQUIRED') {
           this.showingCode = true;
         }
-        if (id === 'SPONSOR_CODE_INCORRECT') {
+        if (id === 'CODE_INCORRECT') {
           this.showingIncorrectCode = true;
         }
       }
