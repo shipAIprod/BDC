@@ -57,6 +57,7 @@
             <label for="signUpCode">Verification Code</label>
             <input
               type="text"
+              ref="signUpCode"
               id="signUpCode"
               name="code"
               placeholder="********"
@@ -129,6 +130,7 @@ export default {
         } = e.response;
         if (id === 'SPONSOR_CODE_REQUIRED') {
           this.showingCode = true;
+          this.$refs.signUpCode.focus();
         }
         if (id === 'SPONSOR_CODE_INCORRECT') {
           this.showingIncorrectCode = true;
@@ -138,6 +140,7 @@ export default {
     }
   },
   mounted() {
+    this.$refs.signUpFullName.focus();
   }
 }
 </script>
