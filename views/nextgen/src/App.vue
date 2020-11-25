@@ -1,5 +1,5 @@
 <template>
-  <section :class="['poll-wrap', brandClass, { loaded, hide: shouldHide }]" :style="{ 
+  <section :class="['poll-wrap', brandClass, { loaded, hide: shouldHide, isHorizontal: WEBIsHorizontal }]" :style="{ 
     fontFamily: fontFamilyCSS
   }">
     <transition name="navheader">
@@ -75,6 +75,7 @@ export default {
       'loaded',
       'fontId',
       'fontProvider',
+      'WEBIsHorizontal',
       'templateLinks',
       'WEBVotingEnabled',
       'WEBOnPollClosing',
@@ -195,6 +196,12 @@ export default {
   --answer-padding-ver: 8px;
   --answer-padding-hor: 20px;
   --answer-min-height: 50px;
+
+  --answer-hor-padding-ver: 9px;
+  --answer-hor-padding-hor: 18px;
+  --answer-hor-fontsize: 15px;
+  --answer-hor-min-height: inherit;
+  --question-hor-fontsize: 18px;
 
   --answer-img-width: 40px;
   --answer-img-height: 40px;
@@ -347,5 +354,15 @@ body {
 
 .hide {
   display: none;
+}
+
+.isHorizontal {
+  .swpoll-content {
+    -webkit-box-pack: start;
+        -ms-flex-pack: start;
+    justify-content: flex-start;
+    max-width: inherit;
+    padding: 0 5px;
+  }
 }
 </style>
