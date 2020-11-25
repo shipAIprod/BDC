@@ -38,7 +38,7 @@
             <div v-if="showingSignUpCode" key="2">
               <div class="notification" v-if="showingSignUpCode && !showingSignUpIncorrectCode">
                 <Notification
-                  message="A verification code has been sent to your email. Please enter it below."
+                  :message="`A verification code has been sent to <strong>${signUpEmail}</strong>. Please enter it below.`"
                   :icon="['fas', 'check-circle']"
                   type="success"
                 />
