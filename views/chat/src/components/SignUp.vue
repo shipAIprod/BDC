@@ -17,7 +17,7 @@
                 id="signUpFullName"
                 name="name"
                 placeholder="Full Name"
-                v-model="name"
+                v-model="signUpName"
                 :disabled="showingSignUpCode"
                 required
               />
@@ -31,7 +31,7 @@
                 id="signUpEmail"
                 name="email"
                 placeholder="Email Address"
-                v-model="email"
+                v-model="signUpEmail"
                 :disabled="showingSignUpCode"
               />
             </div>
@@ -103,7 +103,9 @@ export default {
   computed: {
     ...mapState([
       'showingSignUpCode',
-      'showingSignUpIncorrectCode'
+      'showingSignUpIncorrectCode',
+      'signUpName',
+      'signUpEmail'
     ])
   },
   methods: {
@@ -121,8 +123,8 @@ export default {
 
       this.processing = true;
       await this.signUpUser({
-        name: this.name,
-        email: this.email.length ? this.email : undefined,
+        name: this.signUpName,
+        email: this.signUpEmail.length ? this.signUpEmail : undefined,
         code: this.code.length ? this.code : undefined
       });
       this.processing = false;

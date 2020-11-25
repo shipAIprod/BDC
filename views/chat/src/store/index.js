@@ -16,6 +16,8 @@ export default new Vuex.Store({
     showingSignUp: false,
     showingSignUpCode: false,
     showingSignUpIncorrectCode: false,
+    signUpName: '',
+    signUpEmail: '',
     sidebarOpen: false,
     uuid: null,
     channelsInit: false,
@@ -254,6 +256,12 @@ export default new Vuex.Store({
     },
     showSignUpIncorrectCode(state, showing) {
       state.showingSignUpIncorrectCode = showing;
+    },
+    setSignUpName(state, name) {
+      state.signUpName = email;
+    },
+    setSignUpEmail(state, name) {
+      state.signUpEmail = email;
     }
   },
   actions: {
@@ -512,6 +520,8 @@ export default new Vuex.Store({
             id
           }
         } = e.response;
+        commit('setSignUpName', name);
+        commit('setSignUpEmail', email);
         switch(id) {
           case 'CODE_REQUIRED':
             commit('showSignUp', true);
