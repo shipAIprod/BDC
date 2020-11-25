@@ -24,6 +24,7 @@ export default new Vuex.Store({
     fontProvider: 'google',
     generalLimit: 1,
     fontId: 'Open Sans',
+    WEBIsHorizontal: false,
     stayTunedBackground: null,
     stayTunedTemplate: 'spectrum',
     fontLoaded: false,

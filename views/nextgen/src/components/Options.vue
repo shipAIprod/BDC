@@ -1,12 +1,12 @@
 <template>
-  <section v-bind:class="{
+  <section v-bind:class="[{
     fontLoaded,
     'voting-disabled': !votingEnabled || !isVoteable,
     'has-voted': votingComplete,
     'show-results': (isVoteable && votingComplete && WEBResultsEnabled === true) || (!isVoteable && WEBOnPollClosing === 'results'),
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square'
-  }">
+  }]">
     <transition-group appear name="option-list" tag="ul">
       <li
         v-on:click="vote(option, $event)" 
@@ -464,6 +464,34 @@ ul {
 
   .text {
     opacity: 1;
+  }
+}
+
+.isHorizontal {
+  section {
+    margin: 12px auto 0;
+  }
+
+  ul {
+    display: flex;
+        flex-wrap: wrap;
+    -webkit-box-pack: center;
+        -ms-flex-pack: center;
+    justify-content: center;
+  }
+
+  .swpoll-vote {
+    margin-right: 8px;
+    margin-bottom: 8px;
+    padding: var(--answer-hor-padding-ver) var(--answer-hor-padding-hor);
+    min-height: var(--answer-hor-min-height);
+    font-size: var(--answer-hor-fontsize);
+
+    .text {
+      p {
+        font-size: var(--answer-hor-fontsize);
+      }
+    }
   }
 }
 </style>
