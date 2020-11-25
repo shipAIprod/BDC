@@ -4,68 +4,67 @@
       <div class="inner">
         <form ref="signUpForm" @submit="submit">
           <h4>Enter Chat</h4>
+          
+          <transition name="fade" mode="out-in">
+            <div v-if="!showingCode">
+              <label for="signUpFullName">Full Name</label>
+              <input
+                ref="signUpFullName"
+                type="text"
+                pattern="\S(?:\s*\S){0}.*\S"
+                title="Name must be at least 2 characters"
+                autocomplete="name"
+                id="signUpFullName"
+                name="name"
+                placeholder="Full Name"
+                v-model="name"
+                :disabled="showingCode"
+                required
+              />
 
-          <div v-if="!showingCode">
-            <label for="signUpFullName">Full Name</label>
-            <input
-              ref="signUpFullName"
-              type="text"
-              pattern="\S(?:\s*\S){0}.*\S"
-              title="Name must be at least 2 characters"
-              autocomplete="name"
-              id="signUpFullName"
-              name="name"
-              placeholder="Full Name"
-              v-model="name"
-              :disabled="showingCode"
-              required
-            />
-          </div>
+              <label for="signUpEmail">Email Address (optional)</label>
+              <input
+                type="text"
+                autocomplete="email"
+                pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+                title="Email address must be valid"
+                id="signUpEmail"
+                name="email"
+                placeholder="Email Address"
+                v-model="email"
+                :disabled="showingCode"
+              />
+            </div>
+            <div v-if="showingCode">
+              <div class="notification" v-if="showingCode && !showingIncorrectCode">
+                <Notification
+                  message="A verification code has been sent to your email. Please enter it below."
+                  :icon="['fas', 'check-circle']"
+                  type="success"
+                />
+              </div>
 
-          <div v-if="!showingCode">
-            <label for="signUpEmail">Email Address (optional)</label>
-            <input
-              type="text"
-              autocomplete="email"
-              pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
-              title="Email address must be valid"
-              id="signUpEmail"
-              name="email"
-              placeholder="Email Address"
-              v-model="email"
-              :disabled="showingCode"
-            />
-          </div>
+              <div class="notification" v-if="showingIncorrectCode">
+                <Notification
+                  message="Incorrect verification code. Please try again."
+                  :icon="['fas', 'exclamation-circle']"
+                  type="error"
+                />
+              </div>
 
-          <div class="notification" v-if="showingCode">
-            <Notification
-              message="A verification code has been sent to your email. Please enter it below."
-              :icon="['fas', 'check-circle']"
-              type="success"
-            />
-          </div>
-
-          <div class="notification" v-if="showingIncorrectCode">
-            <Notification
-              message="Incorrect verification code. Please try again."
-              :icon="['fas', 'exclamation-circle']"
-              type="error"
-            />
-          </div>
-
-          <div v-if="showingCode">
-            <label for="signUpCode">Verification Code</label>
-            <input
-              type="text"
-              ref="signUpCode"
-              id="signUpCode"
-              name="code"
-              placeholder="********"
-              v-model="code"
-              :disabled="!showingCode"
-              required
-            />
-          </div>
+              <label for="signUpCode">Verification Code</label>
+              <input
+                type="text"
+                ref="signUpCode"
+                id="signUpCode"
+                name="code"
+                placeholder="********"
+                v-model="code"
+                :disabled="!showingCode"
+                required
+              />
+            </div>
+          </transition>
 
           <button type="submit">
             <fa-icon
@@ -130,7 +129,6 @@ export default {
         } = e.response;
         if (id === 'SPONSOR_CODE_REQUIRED') {
           this.showingCode = true;
-          this.$refs.signUpCode.focus();
         }
         if (id === 'SPONSOR_CODE_INCORRECT') {
           this.showingIncorrectCode = true;
@@ -248,6 +246,7 @@ button {
     transition: all 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   }
 }
+
 .sign-up-leave-to {
   opacity: 0;
 
@@ -255,9 +254,18 @@ button {
     transform: scale(0.9);
   }
 }
+
 .sign-up-enter {
   form {
     transform: scale(0.9);
   }
+}
+
+.fade-enter-active, .fade-leave-active {
+  transition: all 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+}
+
+.fade-enter, .fade-leave-to {
+  opacity: 0;
 }
 </style>
