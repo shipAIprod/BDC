@@ -68,7 +68,7 @@
             />
           </div>
 
-          <button type="submit">Sign up</button>
+          <button type="submit">Sign In</button>
         </form>
       </div>
     </div>
