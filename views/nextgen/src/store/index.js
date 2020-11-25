@@ -13,6 +13,7 @@ export default new Vuex.Store({
     isActive: true,
     question: '',
     options: [],
+    feedback: '',
     totalVotes: 0,
     showTimer: false,
     showThankYou: true,
@@ -35,6 +36,7 @@ export default new Vuex.Store({
     WEBNextPollId: null,
     WEBNextType: 'none',
     WEBTemplateName: 'nextGen',
+    pollType: null,
     WEBOnPollClosing: 'tuned',
     WEBResultPageText: 'Results',
     WEBShowCorrectOption: false,
@@ -44,6 +46,8 @@ export default new Vuex.Store({
     WEBVotingEnabled: true,
     WEBResultsEnabled: true,
     websocketConnected: false,
+    buttonText: 'Vote',
+    thankYouMessage: 'Thank you for your vote',
 
     loaded: false,
     votingEnabled: true,
@@ -103,6 +107,9 @@ export default new Vuex.Store({
     templateName(state) {
       return state.WEBTemplateName;
     },
+    pollType(state) {
+      return state.pollType;
+    },
     viewType(state) {
       return state.viewType;
     },
@@ -160,6 +167,15 @@ export default new Vuex.Store({
     },
     websocketConnected(state) {
       return state.websocketConnected;
+    },
+    buttonText(state) {
+      return state.buttonText;
+    },
+    thankYouMessage(state) {
+      return state.thankYouMessage;
+    },
+    isFeedbackType(state) {
+      return ['wordCloud', 'qa'].includes(state.pollType);
     }
   },
   mutations: {
@@ -225,6 +241,12 @@ export default new Vuex.Store({
     },
     setActive(state, active) {
       state.isActive = active;
+    },
+    setPollType(state, type) {
+      state.pollType = type;
+    },
+    setButtonText(state, value) {
+      state.buttonText = value;
     },
     setWebVotingEnabled(state, settings) {
       try {
@@ -315,6 +337,12 @@ export default new Vuex.Store({
     },
     updatePollSettings(state, data) {
       Object.assign(state, data);
+    },
+    setFeedback(state, value) {
+      state.feedback = value;
+    },
+    setThankYouMessage(state, value) {
+      state.thankYouMessage = value;
     }
   },
   actions: {
@@ -322,6 +350,7 @@ export default new Vuex.Store({
       try {
         const {
           id: pollId,
+          pollType,
           isActive,
           poll_questions: [{
             question,
@@ -332,6 +361,11 @@ export default new Vuex.Store({
         commit('setPollId', pollId);
         commit('setActive', isActive);
         commit('setQuestion', question);
+        commit('setPollType', pollType);
+        if (getters.isFeedbackType) {
+          commit('setThankYouMessage', 'Thank you for your feedback');
+          commit('setButtonText', 'Submit');
+        }
         commit('setOptions', {
           options,
           WEBCorrectOptionId: settings.WEBCorrectOptionId,
@@ -419,8 +453,17 @@ export default new Vuex.Store({
         });
       }
     },
-    completeVoting({ commit }) {
-      commit('disableVoting');
+    async submitFeedback({ commit, state }) {
+      commit('completeVoting');
+
+      await axios.post(state.templateLinks.submitFeedback, {
+        pollId: state.pollId,
+        message: state.feedback,
+        voterId: new UserToken().getByPollId(state.pollId)
+      });
+    },
+    completeVoting({ commit, state }) {
+      state.generalLimit === 1 && commit('disableVoting');
       commit('completeVoting');
     },
     setCornerStyle({ commit }, cornerStyle) {

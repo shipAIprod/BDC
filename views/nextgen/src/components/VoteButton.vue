@@ -4,11 +4,13 @@
     'style-square': cornerStyle === 'square',
     fontLoaded
   }">
-    <button :style="{ fontFamily: fontFamilyCSS }"
-      id="btn-multivote"
-      v-on:click="submit($event)"
-      :disabled="!isVoteable || votingComplete || !votingEnabled || !selectedOptions.length"
-    >Vote</button>
+    <button type="button"
+            :style="{ fontFamily: fontFamilyCSS }"
+            id="btn-multivote"
+            @click="submit($event)"
+            :disabled="!isVoteable || votingComplete || !votingEnabled || !selectedOptions.length">
+      {{buttonText}}
+    </button>
   </section>
 </template>
 
@@ -27,14 +29,16 @@ export default {
   },
   computed: {
     ...mapState(['votingEnabled', 'votingComplete', 'cornerStyle', 'fontLoaded']),
-    ...mapGetters(['selectedOptions', 'fontFamilyCSS', 'isVoteable'])
+    ...mapGetters(['selectedOptions', 'fontFamilyCSS', 'isVoteable', 'buttonText'])
   },
   methods: {
     ...mapActions([
-      'vote'
+        'vote',
+        'submitFeedback'
     ]),
     async _submit(event) {
       event.preventDefault();
+      this.submitFeedback()
       // const recaptchaToken = await this.$recaptcha('vote');
       await this.vote({
         recaptchaToken: null
