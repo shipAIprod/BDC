@@ -258,9 +258,9 @@ export default new Vuex.Store({
       state.showingSignUpIncorrectCode = showing;
     },
     setSignUpName(state, name) {
-      state.signUpName = email;
+      state.signUpName = name;
     },
-    setSignUpEmail(state, name) {
+    setSignUpEmail(state, email) {
       state.signUpEmail = email;
     }
   },
