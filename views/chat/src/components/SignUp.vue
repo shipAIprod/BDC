@@ -103,14 +103,30 @@ export default {
   computed: {
     ...mapState([
       'showingSignUpCode',
-      'showingSignUpIncorrectCode',
-      'signUpName',
-      'signUpEmail'
-    ])
+      'showingSignUpIncorrectCode'
+    ]),
+    signUpName: {
+      get() {
+        return this.$store.state.signUpName;
+      },
+      set() {
+        this.setSignUpName(this.signUpName);
+      }
+    },
+    signUpEmail: {
+      get() {
+        return this.$store.state.signUpEmail;
+      },
+      set() {
+        this.setSignUpEmail(this.signUpEmail);
+      }
+    }
   },
   methods: {
     ...mapMutations([
-      'showSignUp'
+      'showSignUp',
+      'setSignUpName',
+      'setSignUpEmail'
     ]),
     ...mapActions([
       'signUpUser'
