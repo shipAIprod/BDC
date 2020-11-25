@@ -1101,6 +1101,8 @@ body {
 }
 
 .answer {
+  position: relative;
+  z-index: 1;
   display: -webkit-box;
   display: -ms-flexbox;
   display: flex;
@@ -1217,6 +1219,7 @@ body {
 }
 
 .btn-upvote {
+  position: relative;
   border: 1px solid #dbdee9;
   font-size: .9em;
   display: -webkit-inline-box;
@@ -1230,6 +1233,10 @@ body {
   justify-content: center;
   color: #acb2c9;
   min-width: 70px;
+}
+
+.answer-actions .btn-upvote img {
+  top: 1px;
 }
 
 .btn-upvote i {
@@ -1517,6 +1524,8 @@ body.no-header .grid {
     overflow: hidden;
     margin: 0 -15px;
     overflow-y: scroll;
+    transform: translate3d(0, 0, 0);
+    -webkit-transform: translate3d(0, 0, 0);
   }
 
   .tab-pane {
