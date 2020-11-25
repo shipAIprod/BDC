@@ -109,16 +109,16 @@ export default {
       get() {
         return this.$store.state.signUpName;
       },
-      set() {
-        this.setSignUpName(this.signUpName);
+      set(value) {
+        this.setSignUpName(value);
       }
     },
     signUpEmail: {
       get() {
         return this.$store.state.signUpEmail;
       },
-      set() {
-        this.setSignUpEmail(this.signUpEmail);
+      set(value) {
+        this.setSignUpEmail(value);
       }
     }
   },
