@@ -40,7 +40,7 @@
                 <Notification
                   :message="`A verification code has been sent to <strong>${signUpEmail}</strong>. Please enter it below.`"
                   :icon="['fas', 'check-circle']"
-                  type="success"
+                  type="info"
                 />
               </div>
 
