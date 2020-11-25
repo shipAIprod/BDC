@@ -128,11 +128,13 @@ export default {
             id
           }
         } = e.response;
-        if (id === 'CODE_REQUIRED') {
-          this.showingCode = true;
-        }
-        if (id === 'CODE_INCORRECT') {
-          this.showingIncorrectCode = true;
+        switch(id) {
+          case 'CODE_REQUIRED':
+            this.showingCode = true;
+            break;
+          case 'CODE_INCORRECT':
+            this.showingIncorrectCode = true;  
+            break;
         }
       }
       this.processing = false;
