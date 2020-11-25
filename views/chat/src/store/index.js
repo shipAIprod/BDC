@@ -14,6 +14,8 @@ export default new Vuex.Store({
     isAdmin: false,
     adminTools: false,
     showingSignUp: false,
+    showingSignUpCode: false,
+    showingSignUpIncorrectCode: false,
     sidebarOpen: false,
     uuid: null,
     channelsInit: false,
@@ -246,6 +248,12 @@ export default new Vuex.Store({
     },
     setAdmin(state, value) {
       state.isAdmin = value;
+    },
+    setShowingSignUpCode(state, showing) {
+      state.showingSignUpCode = showing;
+    },
+    setShowingSignUpIncorrectCode(state, showing) {
+      state.showingSignUpIncorrectCode = showing;
     }
   },
   actions: {
@@ -484,19 +492,35 @@ export default new Vuex.Store({
       }
     },
     async signUpUser({ state, commit, dispatch, getters }, { name, email, avatar, code }) {
-      const { data } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest`, {
-        name,
-        email,
-        avatar,
-        code
-      });
-      commit('showSignUp', false);
-      commit('setUuid', data.uuid);
-      commit('addUser', new User({
-        uuid: data.uuid
-      }));
-      dispatch('initUser', getters.userById(data.uuid));
-      await dispatch('loginUser', {});
+      try {
+        const { data } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest`, {
+          name,
+          email,
+          avatar,
+          code
+        });
+        commit('showSignUp', false);
+        commit('setUuid', data.uuid);
+        commit('addUser', new User({
+          uuid: data.uuid
+        }));
+        dispatch('initUser', getters.userById(data.uuid));
+        await dispatch('loginUser', {});
+      } catch (e) {
+        const {
+          data: {
+            id
+          }
+        } = e.response;
+        switch(id) {
+          case 'CODE_REQUIRED':
+            commit('setShowingSignUpCode', true);
+            break;
+          case 'CODE_INCORRECT':
+            commit('setShowingSignUpIncorrectCode', true);
+            break;
+        }
+      }
     },
     async verifyAdmin({ state, commit, getters }) {
       const token = getters.token;

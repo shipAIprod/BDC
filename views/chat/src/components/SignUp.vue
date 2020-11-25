@@ -6,7 +6,7 @@
           <h4>Enter Chat</h4>
           
           <transition name="fade" mode="out-in">
-            <div v-if="!showingCode" key="1">
+            <div v-if="!showingSignUpCode" key="1">
               <label for="signUpFullName">Full Name</label>
               <input
                 ref="signUpFullName"
@@ -18,7 +18,7 @@
                 name="name"
                 placeholder="Full Name"
                 v-model="name"
-                :disabled="showingCode"
+                :disabled="showingSignUpCode"
                 required
               />
 
@@ -32,11 +32,11 @@
                 name="email"
                 placeholder="Email Address"
                 v-model="email"
-                :disabled="showingCode"
+                :disabled="showingSignUpCode"
               />
             </div>
-            <div v-if="showingCode" key="2">
-              <div class="notification" v-if="showingCode && !showingIncorrectCode">
+            <div v-if="showingSignUpCode" key="2">
+              <div class="notification" v-if="showingSignUpCode && !showingSignUpIncorrectCode">
                 <Notification
                   message="A verification code has been sent to your email. Please enter it below."
                   :icon="['fas', 'check-circle']"
@@ -44,7 +44,7 @@
                 />
               </div>
 
-              <div class="notification" v-if="showingIncorrectCode">
+              <div class="notification" v-if="showingSignUpIncorrectCode">
                 <Notification
                   message="Incorrect verification code. Please try again."
                   :icon="['fas', 'exclamation-circle']"
@@ -60,7 +60,7 @@
                 name="code"
                 placeholder="********"
                 v-model="code"
-                :disabled="!showingCode"
+                :disabled="!showingSignUpCode"
                 required
               />
             </div>
@@ -83,7 +83,7 @@
 </template>
 
 <script>
-import { mapActions, mapMutations } from 'vuex';
+import { mapActions, mapMutations, mapState } from 'vuex';
 
 import Notification from '@/components/Notification';
 
@@ -97,10 +97,14 @@ export default {
       name: '',
       email: '',
       code: '',
-      processing: false,
-      showingCode: false,
-      showingIncorrectCode: false
+      processing: false
     }
+  },
+  computed: {
+    ...mapState([
+      'showingSignUpCode',
+      'showingSignUpIncorrectCode'
+    ])
   },
   methods: {
     ...mapMutations([
@@ -116,27 +120,11 @@ export default {
       }
 
       this.processing = true;
-      try {
-        await this.signUpUser({ 
-          name: this.name,
-          email: this.email.length ? this.email : undefined,
-          code: this.code.length ? this.code : undefined
-        });
-      } catch (e) {
-        const {
-          data: {
-            id
-          }
-        } = e.response;
-        switch(id) {
-          case 'CODE_REQUIRED':
-            this.showingCode = true;
-            break;
-          case 'CODE_INCORRECT':
-            this.showingIncorrectCode = true;  
-            break;
-        }
-      }
+      await this.signUpUser({
+        name: this.name,
+        email: this.email.length ? this.email : undefined,
+        code: this.code.length ? this.code : undefined
+      });
       this.processing = false;
     }
   },
