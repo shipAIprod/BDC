@@ -90,3 +90,19 @@ body.style-obexp .form-group-submit-inner {
 .style-detune-mcd .nav-tabs-simple > li > .nav-link.active::before {
     background-color: #DA291C;
 }
+
+.style-rave-orange .nav-tabs-simple > li > .nav-link.active {
+    color: #F98E2B;
+}
+
+.style-rave-purple .nav-tabs-simple > li > .nav-link.active {
+    color: #753bbd;
+}
+
+.style-rave-orange .nav-tabs-simple > li > .nav-link::before {
+    background-color: #F98E2B;
+}
+
+.style-rave-purple .nav-tabs-simple > li > .nav-link::before {
+    background-color: #753bbd;
+}

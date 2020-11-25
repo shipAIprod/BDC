@@ -116,6 +116,9 @@ export default {
       event.preventDefault();
       // const recaptchaToken = await this.$recaptcha('vote');
       await this.$store.dispatch('vote', { optionId: option.id });
+      if (option.nextLink) {
+        window.location.href = option.nextLink;
+      }
     }
   },
   created() {
@@ -128,7 +131,7 @@ export default {
 section {
   flex: 0 0 auto;
   margin: 24px auto 0;
-  min-width: 250px;
+  min-width: 100px;
 }
 
 ul {

@@ -1,3 +1,12 @@
+.style-rave-orange {
+  --bg-color: #F98E2B;
+  --brand-color: #F98E2B;
+}
+
+.style-rave-purple {
+  --bg-color: #753bbd;
+  --brand-color: #753bbd;
+}
 
 .style-obexp .grid-head {
   background-color: #007E59;

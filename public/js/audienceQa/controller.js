@@ -12,17 +12,18 @@ const AudienceController = (function($, noty, storage) {
     recent: [],
     popular: []
   };
-  let lastReceived = 0;
-  let myLastReceivedTimeStamp = 0;
-  let features = {};
-  let oldFeatures = {};
-  let voteUpdateInProgress = false;
-  let loading = false;
-  let limit = 20;
-  let pageLimit = 20;
-  let scrollY = 0;
-  let scrollableContainer;
-  let unreadReplies = 0;
+  var lastReceived = 0;
+  var myLastReceivedTimeStamp = 0;
+  var features = {};
+  var oldFeatures = {};
+  var voteUpdateInProgress = false;
+  var loading = false;
+  var limit = 20;
+  var pageLimit = 20;
+  var scrollY = 0;
+  var scrollableContainer;
+  var unreadReplies = 0;
+  var feedbackSubmissionInProgress = false;
 
   function convertUrls(text) {
     const urlExpression = /https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)/gi;
@@ -49,7 +50,7 @@ const AudienceController = (function($, noty, storage) {
       $('#myq-tab .badge').text('').hide();
       const replies = JSON.parse(storage.get('replies'));
       if (!replies) return;
-      for (let reply in replies) {
+      for (var reply in replies) {
         replies[reply] = 1;
       }
       storage.set('replies', JSON.stringify(replies));
@@ -60,7 +61,7 @@ const AudienceController = (function($, noty, storage) {
     try {
       if (!count) {
         const replies = JSON.parse(storage.get('replies')) || {};
-        for (let reply in replies) {
+        for (var reply in replies) {
           !replies[reply] && ++unreadReplies;
         }
       }
@@ -100,7 +101,7 @@ const AudienceController = (function($, noty, storage) {
   function addPopularFeedbackRow(tabName, item) {
     const $tab = tabName === 'popular' ?  $popularAnswers : $recentAnswers;
     const property = tabName === 'popular' ? 'voteCount' : 'starredTimeStamp';
-    let inserted = false;
+    var inserted = false;
     $tab.find('.answer').each(function (i, el) {
       if ((item.feedback || {})[property] >= $(el).data(property)) {
         addFeedbackRow(item.feedback, $(el), 'before', false);
@@ -287,6 +288,8 @@ const AudienceController = (function($, noty, storage) {
   }
 
   function submitQuestion(text, userId, authorName) {
+    if (feedbackSubmissionInProgress) return;
+    feedbackSubmissionInProgress = true;
     AudienceQaApi.submitQuestion({
       pollId: -1,
       feedback: text,
@@ -294,18 +297,23 @@ const AudienceController = (function($, noty, storage) {
       accountName: accountName,
       authorName: authorName,
       authorEmail: uiActions.getAuthorEmail() || ''
-    }).then(function() {
+    })
+    .then(function() {
       noty.new('<svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-check-circle-fill" fill="currentColor" xmlns="http://www.w3.org/2000/svg">\n' +
         '  <path fill-rule="evenodd" d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>\n' +
         '</svg>', {
         type: 'success',
         timeout: 'short'
       });
-    }).catch(function() {
+    })
+    .catch(function() {
       noty.new('Failed to submit question:', {
         type: 'warning',
         timeout: 'short'
       });
+    })
+    .finally(function() {
+      feedbackSubmissionInProgress = false;
     });
   }
 
@@ -454,7 +462,7 @@ const AudienceController = (function($, noty, storage) {
   function submitFeedback(e) {
     e.preventDefault();
     const answer = $questionInput.val();
-    const userName = $nameInput.val();
+    const userName = features.anonymityEnabled ? '' : $nameInput.val();
     if (userName.length > 0) {
       uiActions.setUserName(userName);
       uiActions.closeQuestionInput();
@@ -520,8 +528,9 @@ const AudienceController = (function($, noty, storage) {
   });
 
   const init = function() {
-    uiActions.showHideHeader();
-    uiActions.setLinkColors();
+    uiActions.initHeader();
+    uiActions.initTheme();
+    uiActions.initName();
     getFeatures();
     setupInfiniteScroll();
     setUnread();
