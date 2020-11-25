@@ -67,9 +67,8 @@
           </transition>
 
           <button type="submit">
-            <span class="spinner">
+            <span class="spinner" v-if="processing">
               <fa-icon
-                v-if="processing"
                 icon="spinner" 
                 size="1x"
                 :spin="true"
@@ -243,6 +242,7 @@ button {
   .spinner {
     position: relative;
     left: -20px;
+    width: 20px;
     margin: 0 -20px 0 0;
   }
 }
