@@ -131,7 +131,9 @@ export default {
     }
   },
   mounted() {
-    this.$refs.signUpFullName.focus();
+    setTimeout(() => {
+      this.$refs.signUpFullName.focus();
+    }, 250);
   }
 }
 </script>
