@@ -249,10 +249,10 @@ export default new Vuex.Store({
     setAdmin(state, value) {
       state.isAdmin = value;
     },
-    setShowingSignUpCode(state, showing) {
+    showSignUpCode(state, showing) {
       state.showingSignUpCode = showing;
     },
-    setShowingSignUpIncorrectCode(state, showing) {
+    showSignUpIncorrectCode(state, showing) {
       state.showingSignUpIncorrectCode = showing;
     }
   },
@@ -514,10 +514,12 @@ export default new Vuex.Store({
         } = e.response;
         switch(id) {
           case 'CODE_REQUIRED':
-            commit('setShowingSignUpCode', true);
+            commit('showSignUp', true);
+            commit('showSignUpCode', true);
             break;
           case 'CODE_INCORRECT':
-            commit('setShowingSignUpIncorrectCode', true);
+            commit('showSignUp', true);
+            commit('showSignUpIncorrectCode', true);
             break;
         }
       }
