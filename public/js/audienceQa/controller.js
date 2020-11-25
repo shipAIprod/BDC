@@ -12,6 +12,7 @@ const AudienceController = (function($, noty, storage) {
     recent: [],
     popular: []
   };
+  const userNameProperties = {};
   let lastReceived = 0;
   let myLastReceivedTimeStamp = 0;
   let features = {};
@@ -62,12 +63,34 @@ const AudienceController = (function($, noty, storage) {
     } catch (e) {}
   }
 
+  function randomDistinctColorHex() {
+    var hue = Math.floor(Math.random() * 100) * 6;
+  
+    return $.Color({
+      hue: hue,
+      saturation: 0.9,
+      lightness: 0.6,
+      alpha: 1
+    }).toHexString();
+  };
+
   function addFeedbackRow(data, tab, action, isExpanded) {
-    const authorName = data.authorName;
+    const authorName = data.authorName; // @todo
     const letter = authorName ? authorName[0] : '';
     const $item = $('.templates .answer').clone();
     $item.find('.avatar').text(letter);
     $item.find('.user-name').text(authorName);
+    if (!userNameProperties[authorName]) {
+      userNameProperties[authorName] = {
+        colour: randomDistinctColorHex()
+      };
+    }
+    $item.find('.avatar').css({
+      'background-color': userNameProperties[authorName].colour
+    });
+    $item.find('.user-name').css({
+      'color': userNameProperties[authorName].colour
+    });
     $item.find('.answer-copy').html(data.message + (data.hasReply ? addReply(data, isExpanded) : ''));
     $item.find('.answer-actions .btn-upvote .mb-0').text(data.voteCount);
     $item.addClass('feedback-' + data.feedbackId);
