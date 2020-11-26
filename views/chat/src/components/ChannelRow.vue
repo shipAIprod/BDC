@@ -126,6 +126,7 @@ export default {
     display: table-cell;
     font-size: 14.4px;
     padding: 0 0 0 5px;
+    vertical-align: middle;
   }
 
   .you {
