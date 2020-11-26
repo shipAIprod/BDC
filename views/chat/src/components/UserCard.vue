@@ -18,8 +18,8 @@
         <span>{{user.email}}</span>
       </div>
 
-      <hr />
-      
+      <hr v-if="activeChannel.id !== user.channelId" />
+
       <a v-if="activeChannel.id !== user.channelId" class="button" @click="setActiveChannelById(user.channelId); return false;">Message</a>
     </div>
   </div>
