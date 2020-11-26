@@ -316,6 +316,7 @@ export default new Vuex.Store({
         case 'remove':
           if(getters.userById(payload.uuid)) {
             dispatch('removeUser', getters.userById(payload.uuid));
+            (state.uuid === payload.uuid) && commit('showSignUp', true);
           }
           break;
         case 'create':
