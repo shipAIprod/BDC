@@ -637,19 +637,6 @@ body {
   margin-bottom: 2rem;
 }
 
-@media only screen and (max-width: 767px) {
-  .form-ask {
-    margin-left: -15px;
-    margin-right: -15px;
-    background-color: #F4F5F7;
-    position: -webkit-sticky;
-    position: sticky;
-    top: 60px;
-    z-index: 3;
-    margin-bottom: 1rem;
-  }
-}
-
 @media only screen and (max-width: 567px) {
   .form-ask {
     top: 0;
@@ -662,7 +649,6 @@ body {
   box-shadow: 0 6px 18px rgba(172, 178, 201, 0.2);
   background-color: #fff;
   border-radius: 3px;
-  position: relative;
   position: relative;
   min-height: 48px;
 }
@@ -1514,14 +1500,15 @@ body.no-header .grid {
         padding-bottom: 15px;
     }
     .form-ask {
-        background-color: #F4F5F7;
-        position: absolute;
-        top: auto;
-        bottom: 0;
-        left: -15px;
-        right: -15px;
-        margin: 0;
-        box-shadow: 0 -2px 16px rgba(50,50,50,.15);
+      background-color: #F4F5F7;
+      position: fixed;
+      top: auto;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      margin: 0;
+      box-shadow: 0 -2px 16px rgba(50, 50, 50, .15);
+      z-index: 100;
     }
 
   .no-header .grid-inner {
@@ -1550,17 +1537,6 @@ body.no-header .grid {
   .answers {
     margin: 0;
     padding-bottom: 15px;
-  }
-
-  .form-ask {
-    background-color: #F4F5F7;
-    position: absolute;
-    top: auto;
-    bottom: 0;
-    left: -15px;
-    right: -15px;
-    margin: 0;
-    box-shadow: 0 -2px 16px rgba(50, 50, 50, .15);
   }
 
   .no-header .form-ask {

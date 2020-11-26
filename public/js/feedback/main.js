@@ -20,6 +20,10 @@
   function initialize() {
     BrowserStorage.subscribe('pollSettings', function(data) {
       if (data) {
+        audienceQaLink = data.audienceQaLink;
+        audienceQaEnabled = data.audienceQaEnabled;
+      }
+      if ((data || {}).pollInfo) {
         initPollId = data.pollInfo.id;
         demoData = data.pollInfo;
       }
@@ -27,7 +31,6 @@
       $('input[type="checkbox"].switch').checkbox({
         toggle: true
       });
-
       initAnimation();
       setupListeners();
       accountName && filters.push(accountName);
@@ -69,8 +72,12 @@
 
   function setupListeners() {
     var isEmbed = getParameterByName('e');
-    if(isEmbed) {
+    var layout = getParameterByName('l') || 'v';
+    if (isEmbed) {
       $('body').addClass('embed-version');
+      if (layout === 'h') {
+        $('body').addClass('embed-horizontal');
+      }
     }
     $('form').on('submit', function(e) {
       e.preventDefault();

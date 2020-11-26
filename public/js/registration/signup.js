@@ -6,7 +6,7 @@ var $emailInput = $('input[name="email"]');
 var $formGroup = $emailInput.closest('.form-group');
 var env = 'web';
 var reRouting = false;
-
+const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
 
 function addErrorMessage($formGroup, message) {
   $formGroup.addClass('has-error');
@@ -49,6 +49,13 @@ function validatePasswordField(target) {
   return isValid;
 }
 
+function browserCheck() {
+  if (!isIE11) return;
+  UiNotification.new('This browser is not supported. For the best experience, use Chrome or Firefox', {
+    timeout: -1
+  });
+}
+
 function initSignUpPage(officeReady) {
   selectedPlanId = getQueryParam('planId');
   inviteCode = getQueryParam('code');
@@ -66,6 +73,7 @@ function initSignUpPage(officeReady) {
   }
   setAuthorizationParameters('self', 'signup', env);
   $('input[name="accountName"]').focus();
+  browserCheck();
   $('#create-user-form').submit(function(event) {
     event.preventDefault();
     if (!checkValidity()) {
@@ -139,7 +147,7 @@ function hasSpecialCharacter(password) {
 }
 
 function isCorrectLength(password) {
-  return password.length >= 8;
+  return password.length >= 8 && password.length <= 72;
 }
 
 function requestCreateUser($form, recaptchaToken) {

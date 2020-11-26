@@ -12,23 +12,33 @@ const AudienceController = (function($, noty, storage) {
     recent: [],
     popular: []
   };
-  let lastReceived = 0;
-  let myLastReceivedTimeStamp = 0;
-  let features = {};
-  let oldFeatures = {};
-  let voteUpdateInProgress = false;
-  let loading = false;
-  let limit = 20;
-  let pageLimit = 20;
-  let scrollY = 0;
-  let scrollableContainer;
-  let unreadReplies = 0;
+
+  const userNameProperties = {};
+  var lastReceived = 0;
+  var myLastReceivedTimeStamp = 0;
+  var features = {};
+  var oldFeatures = {};
+  var voteUpdateInProgress = false;
+  var loading = false;
+  var limit = 20;
+  var pageLimit = 20;
+  var scrollY = 0;
+  var scrollableContainer;
+  var unreadReplies = 0;
+  var feedbackSubmissionInProgress = false;
+
+  function convertUrls(text) {
+    const urlExpression = /https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)/gi;
+    return text.replace(urlExpression, function(match) {
+      return '<a target="_blank" href="' + match + '">' + match + '</a>';
+    });
+  }
 
   function addReply(data, isExpanded) {
     const replies = data.children;
     const message = ((replies || [])[0] || {}).message || loadedReplies[data.feedbackId] || '';
     const $item = $('.templates .reply').clone();
-    $item.find('.admin-answer-body p').text(message);
+    $item.find('.admin-answer-body p').html(convertUrls(message));
     if (isExpanded) {
       $item.find('.admin-answer-head').addClass('active');
       $item.find('.admin-answer-body').show();
@@ -42,7 +52,7 @@ const AudienceController = (function($, noty, storage) {
       $('#myq-tab .badge').text('').hide();
       const replies = JSON.parse(storage.get('replies'));
       if (!replies) return;
-      for (let reply in replies) {
+      for (var reply in replies) {
         replies[reply] = 1;
       }
       storage.set('replies', JSON.stringify(replies));
@@ -53,7 +63,7 @@ const AudienceController = (function($, noty, storage) {
     try {
       if (!count) {
         const replies = JSON.parse(storage.get('replies')) || {};
-        for (let reply in replies) {
+        for (var reply in replies) {
           !replies[reply] && ++unreadReplies;
         }
       }
@@ -62,13 +72,35 @@ const AudienceController = (function($, noty, storage) {
     } catch (e) {}
   }
 
+  function randomDistinctColorHex() {
+    var hue = Math.floor(Math.random() * 100) * 6;
+  
+    return $.Color({
+      hue: hue,
+      saturation: 0.9,
+      lightness: 0.6,
+      alpha: 1
+    }).toHexString();
+  };
+
   function addFeedbackRow(data, tab, action, isExpanded) {
     const authorName = data.authorName;
     const letter = authorName ? authorName[0] : '';
     const $item = $('.templates .answer').clone();
     $item.find('.avatar').text(letter);
     $item.find('.user-name').text(authorName);
-    $item.find('.answer-copy').html(data.message + (data.hasReply ? addReply(data, isExpanded) : ''));
+    if (!userNameProperties[authorName]) {
+      userNameProperties[authorName] = {
+        colour: randomDistinctColorHex()
+      };
+    }
+    $item.find('.avatar').css({
+      'background-color': userNameProperties[authorName].colour
+    });
+    $item.find('.user-name').css({
+      'color': userNameProperties[authorName].colour
+    });
+    $item.find('.answer-copy').html(convertUrls(data.message) + (data.hasReply ? addReply(data, isExpanded) : ''));
     $item.find('.answer-actions .btn-upvote .mb-0').text(data.voteCount);
     $item.addClass('feedback-' + data.feedbackId);
     $item.data('voteCount', data.voteCount);
@@ -93,7 +125,7 @@ const AudienceController = (function($, noty, storage) {
   function addPopularFeedbackRow(tabName, item) {
     const $tab = tabName === 'popular' ?  $popularAnswers : $recentAnswers;
     const property = tabName === 'popular' ? 'voteCount' : 'starredTimeStamp';
-    let inserted = false;
+    var inserted = false;
     $tab.find('.answer').each(function (i, el) {
       if ((item.feedback || {})[property] >= $(el).data(property)) {
         addFeedbackRow(item.feedback, $(el), 'before', false);
@@ -280,6 +312,8 @@ const AudienceController = (function($, noty, storage) {
   }
 
   function submitQuestion(text, userId, authorName) {
+    if (feedbackSubmissionInProgress) return;
+    feedbackSubmissionInProgress = true;
     AudienceQaApi.submitQuestion({
       pollId: -1,
       feedback: text,
@@ -287,18 +321,23 @@ const AudienceController = (function($, noty, storage) {
       accountName: accountName,
       authorName: authorName,
       authorEmail: uiActions.getAuthorEmail() || ''
-    }).then(function() {
+    })
+    .then(function() {
       noty.new('<svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-check-circle-fill" fill="currentColor" xmlns="http://www.w3.org/2000/svg">\n' +
         '  <path fill-rule="evenodd" d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>\n' +
         '</svg>', {
         type: 'success',
         timeout: 'short'
       });
-    }).catch(function() {
+    })
+    .catch(function() {
       noty.new('Failed to submit question:', {
         type: 'warning',
         timeout: 'short'
       });
+    })
+    .finally(function() {
+      feedbackSubmissionInProgress = false;
     });
   }
 
@@ -483,7 +522,7 @@ const AudienceController = (function($, noty, storage) {
         const $preloader = $('.templates .preloader-logo').clone();
         $(this).siblings('.admin-answer-body').prepend($preloader);
         loadReply(parent.data('feedbackId'), function(message) {
-          $('.feedback-' + parent.data('feedbackId')).find('.admin-answer-body').text(message);
+          $('.feedback-' + parent.data('feedbackId')).find('.admin-answer-body').html(convertUrls(message));
           addToExpanded(tab, parent.data('feedbackId'));
         });
       }

@@ -12,11 +12,11 @@
   <link rel="icon" href="static/img/favicon.ico" type="image/x-icon" />
   <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
   <link rel="stylesheet" href="static/css/widgets.css<%- versionSuffix %>">
-  <link rel="stylesheet" href="static/css/style-landing-new.css">
-  <link rel="stylesheet" href="static/css/feedback-override.css">
+  <link rel="stylesheet" href="static/css/style-landing-new.css<%- versionSuffix %>">
+  <link rel="stylesheet" href="static/css/feedback-override.css<%- versionSuffix %>">
 </head>
 
-<body class="join-event event-response">
+<body class="join-event event-response hidden">
   <div class="overlay"></div>
   <div class="bgimg"></div>
   <!-- Header -->
@@ -144,6 +144,7 @@
       </li>
     </ul>
   </div>
+  <%- include('components/navigation-header'); %>
   <footer class="footer" data-iframe-height="1"></footer>
   <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/es6-promise@4/dist/es6-promise.auto.min.js"></script>
@@ -174,9 +175,13 @@
           previewData = '<%- previewData %>',
           accountName = '<%- accountName %>',
           viewType = '<%- viewType %>',
+          lastWebPollId = '<%- lastWebPollId %>',
           demoMode = <%- demoMode %>,
           demoData = <%- pollInfo %>,
+          activeLinkParams = '<%- activeLinkParams %>',
           options = {},
+          audienceQaLink = '<%- audienceQaLink %>',
+          audienceQaEnabled = '<%- audienceQaEnabled %>',
           UIElements = {
             onAnimation: '.animatedin',
             question: '.poll-question',
@@ -205,12 +210,12 @@
   <script src="static/js/presentation/2.0/data/userStore.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/qr-code.js<%- versionSuffix %>"></script>
   <script src="static/js/play/pollSettings.js<%- versionSuffix %>"></script>
-  <script src="static/js/presentation/2.0/data/pollStore.js?v=3"></script>
-  <script src="static/js/feedback/feedbackList.js"></script>
-  <script src="static/js/play/view/stayTuned.js"></script>
-  <script src="static/js/feedback/pollUI.js"></script>
-  <script src="static/js/feedback/feedbackUI.js"></script>
-  <script src="static/js/feedback/main.js"></script>
+  <script src="static/js/presentation/2.0/data/pollStore.js<%- versionSuffix %>"></script>
+  <script src="static/js/feedback/feedbackList.js<%- versionSuffix %>"></script>
+  <script src="static/js/play/view/stayTuned.js<%- versionSuffix %>"></script>
+  <script src="static/js/feedback/pollUI.js<%- versionSuffix %>"></script>
+  <script src="static/js/feedback/feedbackUI.js<%- versionSuffix %>"></script>
+  <script src="static/js/feedback/main.js<%- versionSuffix %>"></script>
 </body>
 
 </html>

@@ -1,5 +1,5 @@
 <template>
-  <section :class="['poll-wrap', brandClass, { loaded, hide: shouldHide }]" :style="{ 
+  <section :class="['poll-wrap', brandClass, { loaded, hide: shouldHide, isHorizontal: WEBIsHorizontal }]" :style="{ 
     fontFamily: fontFamilyCSS
   }">
     <transition name="navheader">
@@ -27,6 +27,7 @@
       </transition>
       <StayTuned v-if="(isVoteable && !loaded) || (!isVoteable && WEBOnPollClosing === 'tuned')" />
     </div>
+    <notifications group="general" position="top right" />
   </section>
 </template>
 
@@ -77,11 +78,11 @@ export default {
       'loaded',
       'fontId',
       'fontProvider',
+      'WEBIsHorizontal',
       'templateLinks',
       'WEBVotingEnabled',
       'WEBOnPollClosing',
-      'isActive',
-      'votingComplete'
+      'isActive'
     ]),
     ...mapGetters([
       'fontFamilyCSS',
@@ -143,6 +144,14 @@ export default {
     },
   },
   async mounted() {
+    const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
+    isIE11 && this.$notify({
+      group: 'general',
+      title: 'Unsupported Browser',
+      type: 'error',
+      text: 'For the best experience, use Chrome or Firefox',
+      duration: -1
+    });
     this.loadFont({
       id: this.fontId,
       provider: this.fontProvider
@@ -192,6 +201,12 @@ export default {
   --answer-padding-ver: 8px;
   --answer-padding-hor: 20px;
   --answer-min-height: 50px;
+
+  --answer-hor-padding-ver: 9px;
+  --answer-hor-padding-hor: 18px;
+  --answer-hor-fontsize: 15px;
+  --answer-hor-min-height: inherit;
+  --question-hor-fontsize: 18px;
 
   --answer-img-width: 40px;
   --answer-img-height: 40px;
@@ -346,5 +361,15 @@ body {
 
 .hide {
   display: none;
+}
+
+.isHorizontal {
+  .swpoll-content {
+    -webkit-box-pack: start;
+        -ms-flex-pack: start;
+    justify-content: flex-start;
+    max-width: inherit;
+    padding: 0 5px;
+  }
 }
 </style>

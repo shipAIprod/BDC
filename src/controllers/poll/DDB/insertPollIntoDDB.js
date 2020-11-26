@@ -110,6 +110,7 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
       "templateType": poll.poll_setting.WEBTemplateType || 'list',
       "backgroundName": poll.poll_setting.WEBBackgroundURI || '/8bcf9a0ef6dfe79c43e8ea8347d4a5b357d87433503cf9.90515299.jpg',
       "fontId": poll.poll_setting.fontId || 'Open Sans',
+      "isHorizontal": poll.poll_setting.WEBIsHorizontal || false,
       "fontProvider": poll.poll_setting.fontProvider || 'google',
       "onPollClosing": poll.poll_setting.WEBOnPollClosing || 'tuned',
       "stayTunedTemplate": poll.poll_setting.stayTunedTemplate || 'spectrum',
