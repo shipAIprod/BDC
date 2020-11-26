@@ -19,8 +19,8 @@
       </div>
 
       <hr />
-      <!-- {{user.active}} -->
-      <a v-if="activeUser.uuid === user.uuid" class="button" @click="setActiveChannelById(user.channelId); return false;">Message</a>
+      
+      <a v-if="activeChannel.id !== user.channelId" class="button" @click="setActiveChannelById(user.channelId); return false;">Message</a>
     </div>
   </div>
 </template>
@@ -42,7 +42,7 @@ export default {
   },
   computed: {
     ...mapState([
-      'activeUser'
+      'activeChannel'
     ])
   },
   methods: {
