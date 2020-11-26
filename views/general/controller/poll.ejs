@@ -438,7 +438,7 @@ var Poll = (function() {
 
   function getOptions() {
     return (((pollInfo || {}).poll_questions || [{}])[0].poll_options || [])
-      .map(function (option) => {
+      .map(function (option) {
         return Object.assign({}, option, {
           image: option.image || option.optionImage
         });
