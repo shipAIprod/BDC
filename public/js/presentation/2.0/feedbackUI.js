@@ -22,7 +22,7 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
   }
 
   function switchQAView(view, init) {
-    if(!view && init) {
+    if (!view && init) {
       view = 'wall';
     }
     $('.presentation__qa .qa-view').addClass('hide');
@@ -30,16 +30,16 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
     $('.' + activeView + '-control .btn-group:not(.feedback-type) .btn').removeClass('active');
     $('.' + activeView + '-control .btn-group:not(.feedback-type) .btn-' + view).addClass('active');
     !init && SettingsS.set(activeView + 'Type', view);
-    if(view === 'wall') {
+    if (view === 'wall') {
       MultiFeedbackView.refresh();
-    } else if(view === 'single') {
+    } else if (view === 'single') {
       SingleFeedbackView.refresh();
-    } else if(view === 'list') {
+    } else if (view === 'list') {
     }
   }
 
   function switchQAFeedbackType(feedbackType, init) {
-    if(!feedbackType && init) {
+    if (!feedbackType && init) {
       feedbackType = 'all';
     }
     $('.' + activeView + '-control .feedback-type .btn').removeClass('active');
@@ -48,10 +48,10 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
   }
 
   function tearDown() {
-    if(['poll', 'qa'].indexOf(PollS.type()) !== -1) {
+    if (['poll', 'qa'].indexOf(PollS.type()) !== -1) {
       WordCloudV.clear();
     }
-    if(['poll', 'wordCloud'].indexOf(PollS.type()) !== -1) {
+    if (['poll', 'wordCloud'].indexOf(PollS.type()) !== -1) {
       SingleFeedbackView.clear();
       MultiFeedbackView.clear();
       ListFeedbackView.clear();
@@ -59,7 +59,7 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
   }
 
   function initUI() {
-    if(activeView === 'qa') {
+    if (activeView === 'qa') {
       switchQAView(SettingsS.get(activeView + 'Type'), true);
       switchQAFeedbackType(SettingsS.get(activeView + 'FeedbackType'), true);
     }
@@ -71,13 +71,13 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
     $('body').removeClass('greentheme bwtheme goldtheme bluetheme');
     $('.' + activeView + '-control .list-colordots a').removeClass('active');
     !init && SettingsS.set(activeView + 'Theme', newColorTheme);
-    if(newColorTheme) {
+    if (newColorTheme) {
       $('body').addClass(newColorTheme);
       $('.' + activeView + '-control .list-colordots .btn-' + newColorTheme).addClass('active');
     } else {
-      if(activeView === 'wordCloud') {
+      if (activeView === 'wordCloud') {
         $('.' + activeView + '-control .list-colordots .btn-mcolortheme').addClass('active');
-      } else if(activeView === 'qa') {
+      } else if (activeView === 'qa') {
         $('.' + activeView + '-control .list-colordots .btn-bluetheme').addClass('active');
       }
     }
@@ -94,14 +94,14 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
     var qaView = SettingsS.get(activeView + 'Type') || 'wall';
     console.log('initQAView', feedbackType, qaView, initView);
 
-    if(qaView === 'wall') {
+    if (qaView === 'wall') {
       MultiFeedbackView.add(feedback, initView);
-    } else if(qaView === 'single') {
+    } else if (qaView === 'single') {
       SingleFeedbackView.add(feedback, initView);
-      if(!newPoll && !init) {
+      if (!newPoll && !init) {
         singleFeedbackViewNotify();
       }
-    } else if(qaView === 'list') {
+    } else if (qaView === 'list') {
       ListFeedbackView.init(feedback, initView);
     }
   }
@@ -129,9 +129,9 @@ var FeedbackUI = (function($, debounce, uiNotification, PollS, SettingsS, WordCl
   function onPollFeedback(event, init) {
     activeView = PollS.type();
     initUI();
-    if(activeView === 'qa') {
+    if (activeView === 'qa') {
       initQAView(init);
-    } else if(activeView === 'wordCloud') {
+    } else if (activeView === 'wordCloud') {
       initWordCloudView();
     }
     newPoll = false;

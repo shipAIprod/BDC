@@ -4,7 +4,7 @@
     'style-square': cornerStyle === 'square',
     fontLoaded
   }">
-    <button :style="{ fontFamily: fontFamilyCSS }" v-on:click="submit($event)">{{WEBNextLinkButtonTitle}}</button>
+    <button :style="{ fontFamily: fontFamilyCSS }" @click="followNextLink">{{WEBNextLinkButtonTitle}}</button>
   </section>
 </template>
 
@@ -27,8 +27,8 @@ export default {
     ])
   },
   methods: {
-    submit(event) {
-      event.preventDefault();
+    followNextLink(e) {
+      e.preventDefault();
       window.location.href = this.nextLink;
     }
   }
@@ -40,6 +40,8 @@ section {
   flex: 0 0 auto;
   width: 100%;
   margin: 0 !important;
+  position: relative;
+  z-index: 1;
 }
 
 button {

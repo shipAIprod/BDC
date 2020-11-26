@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="static/css/style-multiple-rave-custom.css<%- versionSuffix %>">
 </head>
 
-<body class="multiple horizontal auth-step <%- embedClass %>">
+<body class="multiple horizontal auth-step embed embedmode <%- embedClass %>">
   <% var containerIds = ['GTM-PW4D72M'];
   for (var i in containerIds) { %>
   <noscript>
@@ -93,6 +93,9 @@
     <div class="overlay overlay-chart results-section">
       <div class="body">
         <div class="chart-results">
+          <div class="question">
+            <p></p>
+          </div>
           <ul class="list-unstyled list-resultbars result-options">
           </ul>
         </div>
