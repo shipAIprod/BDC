@@ -509,10 +509,9 @@ export default new Vuex.Store({
         });
         commit('showSignUp', false);
         commit('setUuid', data.uuid);
-        commit('addUser', new User({
+        !getters.userById(data.uuid) && commit('addUser', new User({
           uuid: data.uuid
         }));
-        dispatch('initUser', getters.userById(data.uuid));
         await dispatch('loginUser', {});
       } catch (e) {
         console.log(e);
