@@ -23,7 +23,13 @@
         </div>
       </div>
       <p v-if="text" v-html="text" v-linkified></p>
-      <img ref="attachment" :src="attachment" v-if="attachment" @click="showImageZoomModal" />
+      <div
+        v-if="attachment"
+        class="img" :style="{ backgroundImage: `url('${attachment}')` }"
+        @click="showImageZoomModal"
+      >
+        <img ref="attachment" :src="attachment" />
+      </div>
     </div>
   </div>
 </template>
@@ -304,14 +310,20 @@ p {
   }
 }
 
-img {
+.img {
   position: relative;
   margin: 8px 0 0 0;
-  max-width: 300px;
-  max-height: 300px;
+  width: 200px;
+  height: 200px;
+  max-width: 100%;
   border-radius: 4px;
   cursor: zoom-in;
   transition: box-shadow 250ms ease-out;
+
+  img {
+    width: 0;
+    height: 0;
+  }
 
   &:hover {
     box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
