@@ -639,15 +639,22 @@ export const attachVoter = async (req, res, next) => {
   try {
     const {
       params: {
-        phoneNumber,
-        userId
+        phoneNumber
+      },
+      data: {
+        user: {
+          id: userId
+        }
       }
     } = req;
-    req.user = { id: +userId };
     req.params.voterId = inboundVotersLib.getVoterId({ userId, phoneNumber });
     next();
   } catch (e) {
-    next(e);
+    return next(new BallotError({
+      message: e,
+      id: 'ATTACH_VOTER',
+      statusCode: 400
+    }));
   }
 };
 
