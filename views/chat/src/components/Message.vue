@@ -317,6 +317,9 @@ p {
   height: 200px;
   max-width: 100%;
   border-radius: 4px;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: top;
   cursor: zoom-in;
   transition: box-shadow 250ms ease-out;
 
