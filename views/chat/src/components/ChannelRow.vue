@@ -13,7 +13,10 @@
       </div>
     </div>
     <div class="label">
-      {{name}} <VerifiedIcon v-if="sponsor" />
+      {{name}}
+    </div>
+    <div v-if="sponsor" class="sponsor">
+      <VerifiedIcon />
     </div>
     <div v-if="you" class="you">
       you
@@ -117,6 +120,12 @@ export default {
     text-overflow: ellipsis;
     overflow: hidden;
     opacity: 0.5;
+  }
+
+  .sponsor {
+    display: table-cell;
+    font-size: 14.4px;
+    padding: 0 0 0 5px;
   }
 
   .you {
