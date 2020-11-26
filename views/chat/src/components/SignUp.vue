@@ -4,44 +4,78 @@
       <div class="inner">
         <form ref="signUpForm" @submit="submit">
           <h4>Enter Chat</h4>
-          <div v-if="showingIncorrectCode" class="error-message">Incorrect Code</div>
-          <div v-if="showingCode" class="error-message">Please check your email for the code</div>
-          <label for="signUpFullName">Full Name</label>
-          <input
-            ref="signUpFullName"
-            type="text"
-            pattern="\S(?:\s*\S){0}.*\S"
-            title="Name must be at least 2 characters"
-            autocomplete="name"
-            id="signUpFullName"
-            name="name"
-            placeholder="Full Name"
-            v-model="name"
-            required
-          />
-          <label for="signUpEmail">Email Address (optional)</label>
-          <input
-            type="text"
-            autocomplete="email"
-            pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
-            title="Email address must be valid"
-            id="signUpEmail"
-            name="email"
-            placeholder="Email Address"
-            v-model="email"
-          />
-          <label for="signUpCode" v-if="showingCode">Sponsor Code</label>
-          <input
-              v-if="showingCode"
-              type="text"
-              autocomplete="code"
-              title="Use provided code"
-              id="signUpCode"
-              name="code"
-              placeholder="Sponsor Code"
-              v-model="code"
-          />
-          <button type="submit">Sign up</button>
+          
+          <transition name="fade" mode="out-in">
+            <div v-if="!showingSignUpCode" key="1">
+              <label for="signUpFullName">Full Name</label>
+              <input
+                ref="signUpFullName"
+                type="text"
+                pattern="\S(?:\s*\S){0}.*\S"
+                title="Name must be at least 2 characters"
+                autocomplete="name"
+                id="signUpFullName"
+                name="name"
+                placeholder="Full Name"
+                v-model="signUpName"
+                :disabled="showingSignUpCode"
+                required
+              />
+
+              <label for="signUpEmail">Email Address (optional)</label>
+              <input
+                type="text"
+                autocomplete="email"
+                pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+                title="Email address must be valid"
+                id="signUpEmail"
+                name="email"
+                placeholder="Email Address"
+                v-model="signUpEmail"
+                :disabled="showingSignUpCode"
+              />
+            </div>
+            <div v-if="showingSignUpCode" key="2">
+              <div class="notification" v-if="showingSignUpCode && !showingSignUpIncorrectCode">
+                <Notification
+                  :message="`A verification code has been sent to <strong>${signUpEmail}</strong>. Please enter it below.`"
+                  :icon="['fas', 'paper-plane']"
+                  type="info"
+                />
+              </div>
+
+              <div class="notification" v-if="showingSignUpIncorrectCode">
+                <Notification
+                  message="Incorrect verification code. Please try again."
+                  :icon="['fas', 'exclamation-circle']"
+                  type="error"
+                />
+              </div>
+
+              <label for="signUpCode">Verification Code</label>
+              <input
+                type="text"
+                ref="signUpCode"
+                id="signUpCode"
+                name="code"
+                placeholder="********"
+                v-model="code"
+                :disabled="!showingSignUpCode"
+                required
+              />
+            </div>
+          </transition>
+
+          <button type="submit">
+            <span class="spinner" v-if="processing">
+              <fa-icon
+                icon="spinner" 
+                size="1x"
+                :spin="true"
+              />
+            </span>
+            Sign In
+          </button>
         </form>
       </div>
     </div>
@@ -49,27 +83,50 @@
 </template>
 
 <script>
-import {mapActions, mapMutations, mapState} from 'vuex';
+import { mapActions, mapMutations, mapState } from 'vuex';
+
+import Notification from '@/components/Notification';
+
 export default {
   name: 'SignUp',
   components: {
+    Notification
   },
   data() {
     return {
       name: '',
       email: '',
-      code: ''
+      code: '',
+      processing: false
     }
   },
   computed: {
     ...mapState([
-      'showingCode',
-      'showingIncorrectCode'
-    ])
+      'showingSignUpCode',
+      'showingSignUpIncorrectCode'
+    ]),
+    signUpName: {
+      get() {
+        return this.$store.state.signUpName;
+      },
+      set(value) {
+        this.setSignUpName(value);
+      }
+    },
+    signUpEmail: {
+      get() {
+        return this.$store.state.signUpEmail;
+      },
+      set(value) {
+        this.setSignUpEmail(value);
+      }
+    }
   },
   methods: {
     ...mapMutations([
-      'showSignUp'
+      'showSignUp',
+      'setSignUpName',
+      'setSignUpEmail'
     ]),
     ...mapActions([
       'signUpUser'
@@ -80,14 +137,18 @@ export default {
         return;
       }
 
-      await this.signUpUser({ 
-        name: this.name,
-        email: this.email.length ? this.email : undefined,
+      this.processing = true;
+      await this.signUpUser({
+        name: this.signUpName,
+        email: this.signUpEmail.length ? this.signUpEmail : undefined,
         code: this.code.length ? this.code : undefined
-      });      
+      });
+      this.processing = false;
     }
   },
   mounted() {
+    this.$refs.signUpFullName && this.$refs.signUpFullName.focus();
+    this.$refs.signUpCode && this.$refs.signUpCode.focus();
   }
 }
 </script>
@@ -122,9 +183,8 @@ form {
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
 }
 
-.error-message {
-  color: #f38e98;
-  margin: 15px 0 -10px;
+.notification {
+  margin: 12px 0 0 0;
 }
 
 h4 {
@@ -187,6 +247,13 @@ button {
   border: 0;
   background: #2bbd7e;
   cursor: pointer;
+
+  .spinner {
+    position: relative;
+    left: -20px;
+    width: 20px;
+    margin: 0 -20px 0 0;
+  }
 }
 
 .sign-up-enter-active, .sign-up-leave-active {
@@ -196,6 +263,7 @@ button {
     transition: all 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   }
 }
+
 .sign-up-leave-to {
   opacity: 0;
 
@@ -203,9 +271,18 @@ button {
     transform: scale(0.9);
   }
 }
+
 .sign-up-enter {
   form {
     transform: scale(0.9);
   }
+}
+
+.fade-enter-active, .fade-leave-active {
+  transition: all 250ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+}
+
+.fade-enter, .fade-leave-to {
+  opacity: 0;
 }
 </style>

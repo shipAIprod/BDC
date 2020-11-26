@@ -17,6 +17,10 @@ router.delete('/messages',
   chatApi.checkOwner,
   chatApi.resetMessages
 );
+router.post('/guest',
+  assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
+  chatApi.createUser
+);
 router.delete('/guest/:guestId',
   chatApi.checkGuestOwner,
   chatApi.removeGuest
@@ -24,10 +28,6 @@ router.delete('/guest/:guestId',
 router.delete('/channel/:channelId/message/:id',
   chatApi.checkOwner,
   chatApi.removeMessage
-);
-router.post('/sponsor',
-  assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
-  chatApi.createSponsor
 );
 
 module.exports = router;

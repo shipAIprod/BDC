@@ -14,9 +14,11 @@ export default new Vuex.Store({
     isAdmin: false,
     adminTools: false,
     showingSignUp: false,
-    showingCode: false,
+    showingSignUpCode: false,
+    showingSignUpIncorrectCode: false,
+    signUpName: '',
+    signUpEmail: '',
     sidebarOpen: false,
-    showingIncorrectCode: false,
     uuid: null,
     channelsInit: false,
     channelGroup: null,
@@ -59,6 +61,15 @@ export default new Vuex.Store({
           }
           if ((a.name || '').toLowerCase() < (b.name || '').toLowerCase()) {
             return -1;  
+          }
+          return 0;
+        })
+        .sort((a, b) => {
+          if (a.sponsor && !b.sponsor) {
+            return -1;
+          }
+          if (!a.sponsor && b.sponsor) {
+            return 1;  
           }
           return 0;
         })
@@ -124,21 +135,23 @@ export default new Vuex.Store({
     setUsers(state, users) {
       state.users = users;
     },
-    addUser(state, { uuid, name, email, avatar }) {
+    addUser(state, { uuid, name, email, avatar, sponsor }) {
       const user = state.users.find((user) => user.uuid === uuid);
       !user && state.users.push(new User({
         uuid,
         name,
         email,
-        avatar
+        avatar,
+        sponsor
       }));
     },
-    updateUser(state, { uuid, name, email, avatar }) {
+    updateUser(state, { uuid, name, email, avatar, sponsor }) {
       const user = state.users.find((user) => user.uuid === uuid);
       if (user) {
         user.name = name;
         user.email = email;
         user.avatar = avatar;
+        user.sponsor = sponsor;
       }
     },
     setUserActive(state, uuid) {
@@ -235,14 +248,20 @@ export default new Vuex.Store({
     showSignUp(state, isShowing) {
       state.showingSignUp = isShowing;
     },
-    showCode(state, isShowing) {
-      state.showingCode = isShowing;
-    },
-    showIncorrectCode(state, isShowing) {
-      state.showingIncorrectCode = isShowing;
-    },
     setAdmin(state, value) {
       state.isAdmin = value;
+    },
+    showSignUpCode(state, showing) {
+      state.showingSignUpCode = showing;
+    },
+    showSignUpIncorrectCode(state, showing) {
+      state.showingSignUpIncorrectCode = showing;
+    },
+    setSignUpName(state, name) {
+      state.signUpName = name;
+    },
+    setSignUpEmail(state, email) {
+      state.signUpEmail = email;
     }
   },
   actions: {
@@ -306,7 +325,8 @@ export default new Vuex.Store({
               uuid: payload.uuid,
               name: payload.name,
               email: payload.email,
-              avatar: payload.avatar
+              avatar: payload.avatar,
+              sponsor: payload.sponsor
             });
             commit('updateChannel', {
               id: getters.directChannelId(payload.uuid),
@@ -317,7 +337,8 @@ export default new Vuex.Store({
               uuid: payload.uuid,
               name: payload.name,
               email: payload.email,
-              avatar: payload.avatar
+              avatar: payload.avatar,
+              sponsor: payload.sponsor
             }));
             dispatch('initUser', getters.userById(payload.uuid));
           }
@@ -499,11 +520,17 @@ export default new Vuex.Store({
             id
           }
         } = e.response;
-        if (id === 'SPONSOR_CODE_REQUIRED') {
-          commit('showCode', true);
-        }
-        if (id === 'SPONSOR_CODE_INCORRECT') {
-          commit('showIncorrectCode', true);
+        commit('setSignUpName', name);
+        commit('setSignUpEmail', email);
+        switch(id) {
+          case 'CODE_REQUIRED':
+            commit('showSignUp', true);
+            commit('showSignUpCode', true);
+            break;
+          case 'CODE_INCORRECT':
+            commit('showSignUp', true);
+            commit('showSignUpIncorrectCode', true);
+            break;
         }
       }
     },
@@ -556,12 +583,13 @@ export default new Vuex.Store({
     },
     async loadUsers({ commit, state }) {
       const { data: users } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guests`);
-      commit('setUsers', users.map(({ id: uuid, name, email, custom: { avatar } }) => {
+      commit('setUsers', users.map(({ id: uuid, name, email, custom: { avatar, sponsor } }) => {
         return new User({
           uuid,
           name,
           email,
-          avatar
+          avatar,
+          sponsor
         });
       }));
     },

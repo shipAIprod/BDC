@@ -173,8 +173,10 @@ $('#add-user-button').on('click', function(e) {
   };
   addSponsor(data, function(sponsor) {
     data.id = sponsor.uuid;
-    data.avatar = $('#sampleUserAvatar').attr('src');
-    data.custom = { sponsor: true };
+    data.custom = { 
+      avatar: $('#sampleUserAvatar').attr('src'),
+      sponsor: true
+    };
     addUserRow(data);
     $('#user-name').val('');
     $('#user-email').val('');
@@ -659,8 +661,8 @@ const addUserRow = function (data) {
   const row = $('.template .user-item').clone();
   row.find('.user-uuid').text(data.id);
   row.find('.user-name').text(data.name);
-  if (data.avatar) {
-    row.find('.user-avatar').find('img').attr('src', data.avatar);
+  if ((data.custom || {}).avatar) {
+    row.find('.user-avatar').find('img').attr('src', (data.custom || {}).avatar);
   } else {
     row.find('.user-avatar').find('img').remove();
   }
@@ -830,9 +832,10 @@ const addSponsor = function(data, cb) {
   formData.append('email', data.email);
   formData.append('name', data.name);
   formData.append('avatar', data.avatar);
+  formData.append('sponsor', true);
 
   $.ajax({
-    url: basePath + 'api/v1/user/' + data.userId +  '/chat/sponsor',
+    url: basePath + 'api/v1/user/' + data.userId +  '/chat/guest',
     type: 'POST',
     data: formData,
     processData: false,

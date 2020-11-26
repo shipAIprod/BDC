@@ -13,7 +13,7 @@
       </div>
     </div>
     <div class="label">
-      {{name}}
+      {{name}} <VerifiedIcon v-if="sponsor" />
     </div>
     <div v-if="you" class="you">
       you
@@ -30,15 +30,18 @@
 import { mapActions, mapState } from 'vuex';
 
 import Avatar from '@/components/Avatar';
+import VerifiedIcon from '@/components/VerifiedIcon';
 
 export default {
   name: 'ChannelRow',
   components: {
-    Avatar
+    Avatar,
+    VerifiedIcon
   },
   props: [
     'name',
     'active',
+    'sponsor',
     'showStatus',
     'image',
     'channelId',
@@ -98,12 +101,14 @@ export default {
           background 250ms ease-out;
       }
     }
+
   }
 
   .label {
     display: table-cell;
     font-size: 14.4px;
-    padding: 0 10px 0;
+    padding: 0 0 0 10px;
+    width: 99%;
     letter-spacing: 0.08px;
     font-weight: 400;
     vertical-align: middle;
@@ -117,7 +122,6 @@ export default {
   .you {
     display: table-cell;
     font-size: 14.4px;
-    padding: 0 10px 0;
     width: 1px;
     letter-spacing: 0.08px;
     font-weight: 400;
@@ -129,7 +133,7 @@ export default {
   .notification {
     display: table-cell;
     vertical-align: middle;
-    width: 1px;
+    padding: 0 0 0 10px;
 
     .bulb {
       min-width: 20px;

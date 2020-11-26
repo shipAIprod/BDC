@@ -7,7 +7,7 @@
     </div>
     <div class="main">
       <div class="name">
-        <a ref="text" @click="openContactCard">{{sender.name}}</a>
+        <a ref="text" @click="openContactCard">{{sender.name}} <VerifiedIcon v-if="sender.sponsor" /></a>
         <div ref="tooltip" tabindex="-1" class="tooltip" @blur="tooltipBlur" :style="{ top: tooltipStyleTop }">
           <UserCard :user="sender" />
         </div>
@@ -31,6 +31,7 @@
 <script>
 import Avatar from '@/components/Avatar';
 import UserCard from '@/components/UserCard';
+import VerifiedIcon from '@/components/VerifiedIcon';
 import DeleteMessage from '@/components/modals/DeleteMessage';
 import ImageZoom from '@/components/modals/ImageZoom';
 
@@ -42,7 +43,8 @@ export default {
   name: 'Message',
   components: {
     Avatar,
-    UserCard
+    UserCard,
+    VerifiedIcon
   }, 
   props: [
     'sender',
@@ -253,6 +255,7 @@ button.icon {
   overflow: hidden;
   box-sizing: border-box;
   width: 300px;
+  max-width: calc(100% - 32px);
   z-index: 3;
   transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   

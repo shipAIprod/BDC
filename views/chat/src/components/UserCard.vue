@@ -1,5 +1,5 @@
 <template>
-  <section>
+  <div class="icon">
     <div class="sidebar">
       <Avatar 
         size="large"
@@ -10,7 +10,7 @@
     <div class="main">
       <div class="row">
         <label>Name</label>
-        <span>{{user.name}}</span>
+        <span>{{user.name}} <VerifiedIcon v-if="user.sponsor" /></span>
       </div>
       
       <div v-if="user.email" class="row">
@@ -22,13 +22,14 @@
       <!-- {{user.active}} -->
       <a class="button" @click="setActiveChannelById(user.channelId); return false;">Message</a>
     </div>
-  </section>
+  </div>
 </template>
 
 <script>
 import { mapActions } from 'vuex';
 
 import Avatar from '@/components/Avatar';
+import VerifiedIcon from '@/components/VerifiedIcon';
 
 export default {
   name: 'UserCard',
@@ -36,7 +37,8 @@ export default {
     'user'
   ],
   components: {
-    Avatar
+    Avatar,
+    VerifiedIcon
   },
   methods: {
     ...mapActions([
@@ -47,7 +49,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-section {
+.icon {
   display: table;
   width: 100%;
   font-weight: normal;

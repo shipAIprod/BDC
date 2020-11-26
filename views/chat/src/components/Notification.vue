@@ -30,7 +30,7 @@ export default {
 <style scoped lang="scss">
 .notification {
   position: relative;
-  padding: 3px 10px;
+  padding: 8px 10px;
   display: table;
   width: 100%;
   border-radius: 4px;
@@ -55,8 +55,13 @@ export default {
     background: rgba(0,0,0,0.03);
   }
 
+  &.success {
+    background: rgba(43, 189, 126, 0.7);
+    color: #fff;
+  }
+
   &.error {
-    background: red;
+    background: #ee424d;
     color: #fff;
   }
 }
