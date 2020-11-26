@@ -545,7 +545,7 @@ const getVotersData = function() {
 
 const uploadInboundPhoneNumbers = function(data) {
   $.ajax({
-    url: basePath + 'admin/inboundPhoneNumbers/' + userId,
+    url: basePath + 'admin/' + userId + '/inboundPhoneNumbers',
     type: 'POST',
     data: data,
     processData: false,
