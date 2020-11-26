@@ -515,6 +515,7 @@ export default new Vuex.Store({
         dispatch('initUser', getters.userById(data.uuid));
         await dispatch('loginUser', {});
       } catch (e) {
+        console.log(e);
         const {
           data: {
             id

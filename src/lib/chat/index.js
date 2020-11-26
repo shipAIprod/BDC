@@ -151,7 +151,7 @@ export const getUserByEmail = async ({ accountName, email }) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'CHAT_GET_USER',
+      id: 'CHAT_GET_USER_BY_EMAIL',
       statusCode: 400
     });
   }
