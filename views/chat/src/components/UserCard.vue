@@ -20,13 +20,13 @@
 
       <hr />
       <!-- {{user.active}} -->
-      <a class="button" @click="setActiveChannelById(user.channelId); return false;">Message</a>
+      <a v-if="activeUser.uuid === user.uuid" class="button" @click="setActiveChannelById(user.channelId); return false;">Message</a>
     </div>
   </div>
 </template>
 
 <script>
-import { mapActions } from 'vuex';
+import { mapActions, mapState } from 'vuex';
 
 import Avatar from '@/components/Avatar';
 import VerifiedIcon from '@/components/VerifiedIcon';
@@ -39,6 +39,11 @@ export default {
   components: {
     Avatar,
     VerifiedIcon
+  },
+  computed: {
+    ...mapState([
+      'activeUser'
+    ])
   },
   methods: {
     ...mapActions([
