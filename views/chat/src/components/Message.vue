@@ -25,7 +25,7 @@
       <p v-if="text" v-html="text" v-linkified></p>
       <div
         v-if="attachment"
-        class="img" :style="{ backgroundImage: `url('${attachment}')` }"
+        class="attachment" :style="{ backgroundImage: `url('${attachment}')` }"
         @click="showImageZoomModal"
       >
         <img ref="attachment" :src="attachment" />
@@ -310,7 +310,7 @@ p {
   }
 }
 
-.img {
+.attachment {
   position: relative;
   margin: 8px 0 0 0;
   width: 200px;
