@@ -312,7 +312,7 @@ p {
 
 .attachment {
   position: relative;
-  margin: 8px 0 0 0;
+  margin: 8px 0 1px 0;
   width: 200px;
   height: 200px;
   max-width: 100%;
