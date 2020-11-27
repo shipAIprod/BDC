@@ -27,6 +27,7 @@ export default new Vuex.Store({
     chatApi: null,
     activeUser: null,
     activeChannel: null,
+    settings: {},
     channels: [],
     users: [],
     typingInterval: undefined,
@@ -128,6 +129,9 @@ export default new Vuex.Store({
     setUuid(state, uuid) {
       state.uuid = uuid;
       localStorage.uuid = uuid;
+    },
+    setSettings(state, settings) {
+      state.settings = settings;
     },
     setActiveUser(state, user) {
       state.activeUser = user;
@@ -572,6 +576,10 @@ export default new Vuex.Store({
       });
       dispatch('addChannel', channel);
       commit('setUserChannelById', { uuid: user.uuid, channel });
+    },
+    async loadSettings({ commit, state }) {
+      const { data: settings } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/settings`);
+      commit('setSettings', settings);
     },
     async loadChannels({ commit, state }) {
       const { data: channels } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channels`);
