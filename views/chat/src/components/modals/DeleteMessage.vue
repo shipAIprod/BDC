@@ -37,16 +37,25 @@ export default {
       'removeMessage'
     ]),
     async deleteMessage() {
-      await this.removeMessage({ 
-        messageId: this.messageId,
-        channelId: this.channelId
-      });
-      this.$notify({
-        group: 'app',
-        type: 'success',
-        title: 'Message Deletion',
-        text: 'The message has been successfully deleted.'
-      });
+      try {
+        await this.removeMessage({ 
+          messageId: this.messageId,
+          channelId: this.channelId
+        });
+        this.$notify({
+          group: 'app',
+          type: 'success',
+          title: 'Message Deletion',
+          text: 'The message has been successfully deleted.'
+        });
+      } catch (e) {
+        this.$notify({
+          group: 'app',
+          type: 'error',
+          title: 'Message Deletion',
+          text: 'Unable to delete message.'
+        });
+      }
       this.$emit('close');
     }
   }
