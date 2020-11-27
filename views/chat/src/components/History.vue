@@ -1,16 +1,16 @@
 <template>
   <section>
     <div class="header">
-      <div class="close">
-        <button @click="back()">
-          <fa-icon 
-            :icon="['fas', 'angle-left']" 
-            size="2x"
-          />
-        </button>
-      </div>
-      <div class="label">
-        <h5>{{activeChannel.name}}</h5>
+      <div class="v-align">
+        <div class="close">
+          <button @click="back()">
+            <fa-icon 
+              :icon="['fas', 'angle-left']" 
+              size="2x"
+            />
+          </button>
+        </div>
+        <div class="label">{{activeChannel.name}}</div>
       </div>
     </div>
     
@@ -118,7 +118,6 @@ section {
 }
 
 .header {
-  display: table;
   position: absolute;
   top: 0;
   left: 0;
@@ -132,6 +131,12 @@ section {
   @media only screen and (max-width: 768px) {
     padding-left: 12px;
     padding-right: 12px;
+  }
+
+  > .v-align {
+    display: table;
+    width: 100%;
+    height: 100%;
   }
 
   h5 {
@@ -167,6 +172,14 @@ section {
   .label {
     display: table-cell;
     vertical-align: middle;
+    max-width: 0;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+
+    font-size: 13.6px;
+    font-weight: bold;
+    margin: 0;
   }
 }
 

@@ -514,6 +514,9 @@ export default new Vuex.Store({
           uuid: data.uuid
         }));
         await dispatch('loginUser', {});
+        commit('setSignUpName', '');
+        commit('setSignUpEmail', '');
+        commit('showSignUpCode', false);
       } catch (e) {
         console.log(e);
         const {

@@ -3,7 +3,7 @@
     <h5>Direct Messages</h5>
 
     <Notification 
-      v-if="!(activeUsers || []).length"
+      v-if="!activeUsers.length && !recentUsers.length"
       message="Loading Users..."
       :icon="['fas', 'spinner']" 
       type="info"
