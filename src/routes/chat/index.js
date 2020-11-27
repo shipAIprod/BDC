@@ -19,7 +19,7 @@ router.delete('/messages',
 );
 router.post('/guest',
   assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
-  chatApi.checkEmailUnique,
+  chatApi.isEmailUnique,
   chatApi.createUser
 );
 router.delete('/guest/:guestId',

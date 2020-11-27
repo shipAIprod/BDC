@@ -230,7 +230,7 @@ export const removeMessage = async (req, res, next) => {
   }
 };
 
-export const checkEmailUnique = async (req, res, next) => {
+export const isEmailUnique = async (req, res, next) => {
   try {
     const {
       data: {
@@ -248,7 +248,7 @@ export const checkEmailUnique = async (req, res, next) => {
       throw new BallotError({
         message: 'Email already in use',
         id: 'CHAT_EMAIL_UNIQUE',
-        statusCode: 400
+        statusCode: 409
       });
     }
     next();

@@ -172,7 +172,7 @@ export default {
           group: 'app',
           type: 'error',
           title: 'Attachment Failed',
-          text: 'Attachments cannot be larger than 5MB'
+          text: 'Maximum attachment file size of 5MB exceeded.'
         });
         this.removeAttachment();
       }
