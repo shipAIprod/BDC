@@ -1,0 +1,336 @@
+<template>
+  <div class="message" :class="{ tooltipActive }">
+    <div class="sidebar">
+      <div @click="openContactCard">
+        <Avatar :name="sender.name" :image="sender.avatar" />
+      </div>
+    </div>
+    <div class="main">
+      <div class="name">
+        <a ref="text" @click="openContactCard">{{sender.name}} <VerifiedIcon v-if="sender.sponsor" /></a>
+        <div ref="tooltip" tabindex="-1" class="tooltip" @blur="tooltipBlur" :style="{ top: tooltipStyleTop }">
+          <UserCard :user="sender" />
+        </div>
+        <div class="overlay"></div>
+        <span class="time">{{time/10000 | moment('h:mm A')}}</span>
+        <div class="actions">
+          <button class="icon" v-if="isAdmin && showDeleteButton" type="button" @click="showDeleteModal">
+            <fa-icon
+              :icon="['fas', 'trash']"
+              size="sm"
+            />
+          </button>
+        </div>
+      </div>
+      <p v-if="text" v-html="text" v-linkified></p>
+      <div
+        v-if="attachment"
+        class="attachment" :style="{ backgroundImage: `url('${attachment}')` }"
+        @click="showImageZoomModal"
+      >
+        <img ref="attachment" :src="attachment" />
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import Avatar from '@/components/Avatar';
+import UserCard from '@/components/UserCard';
+import VerifiedIcon from '@/components/VerifiedIcon';
+import DeleteMessage from '@/components/modals/DeleteMessage';
+import ImageZoom from '@/components/modals/ImageZoom';
+
+import {
+  mapState
+} from 'vuex';
+
+export default {
+  name: 'Message',
+  components: {
+    Avatar,
+    UserCard,
+    VerifiedIcon
+  }, 
+  props: [
+    'sender',
+    'text',
+    'attachment',
+    'time',
+    'channelId'
+  ],
+  computed: {
+    ...mapState([
+      'isAdmin'
+    ])
+  },
+  data() {
+    return {
+      tooltipActive: false,
+      tooltipStyleTop: 0,
+      showDeleteButton: false
+    }
+  },
+  methods: {
+    showDeleteModal() {
+      this.$modal.show(
+        DeleteMessage,
+        { 
+          messageId: this.time,
+          channelId: this.channelId 
+        },
+        {
+          width: '80%',
+          maxWidth: 400,
+          height: 'auto',
+          adaptive: true
+        }
+      );
+    },
+    showImageZoomModal() {
+      const width = this.$refs.attachment.naturalWidth;
+
+      this.$modal.show(
+        ImageZoom,
+        { 
+          image: this.attachment
+        },
+        {
+          width: '80%',
+          minWidth: 100,
+          maxWidth: width < 800 ? width : 800,
+          height: 'auto',
+          adaptive: true,
+          scrollable: true
+        }
+      );
+    },
+    tooltipBlur() {
+      this.tooltipActive = false;
+      this.disableResizeListener();
+    },
+    openContactCard(e) {
+      e.preventDefault();
+      this.positionCard();
+      this.$refs.tooltip.focus();
+      this.tooltipActive = true; 
+      this.enableResizeListener();
+    },
+    handleResize() {
+      this.positionCard();
+    },
+    enableResizeListener() {
+      window.addEventListener('resize', this.handleResize);
+    },
+    disableResizeListener() {
+      window.removeEventListener('resize', this.handleResize);
+    },
+    positionCard() {
+      const buffer = 67;
+      const browserHeight = window.innerHeight;
+      const textTop = this.$refs.text.getBoundingClientRect().top - 25;
+      const tooltipHeight = this.$refs.tooltip.clientHeight;
+
+      if(textTop + tooltipHeight > browserHeight - buffer) {
+        this.tooltipStyleTop = `${browserHeight - tooltipHeight - buffer}px`;
+      } else if(textTop < buffer) {
+        this.tooltipStyleTop = `${buffer}px`;
+      } else {
+        this.tooltipStyleTop = `${textTop}px`;
+      }
+    }
+  }
+}
+</script>
+
+<style scoped lang="scss">
+.message {
+  display: table;
+  width: 100%;
+  padding: 10px 12px 12px;
+  border-radius: 8px;
+  box-sizing: border-box;
+  margin: 2px 0;
+  transition: background 250ms ease-out;
+
+  @media only screen and (max-width: 768px) {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  &:hover {
+    background: rgba(234, 235, 239, 0.5);
+
+    .actions {
+      opacity: 1;
+    }
+  }
+
+  &.tooltipActive {
+
+    &:hover {
+      background: none;
+
+      .actions {
+        opacity: 0;
+      }
+    }
+  }
+}
+
+.sidebar {
+  width: 1px;
+  display: table-cell;
+
+  > * {
+    cursor: pointer;
+  }
+}
+
+.main {
+  padding: 10px 0 0 12px;
+  display: table-cell;
+  vertical-align: top;
+  font-size: 0;
+}
+
+.name {
+  position: relative;
+  font-size: 12.8px;
+  line-height: 1;
+  color: rgba(47, 49, 56, 1);
+  margin: 0;
+  font-weight: bold;
+
+  a {
+    color: rgba(47, 49, 56, 1);
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+      opacity: 1;
+    }
+  }
+}
+
+.actions {
+  position: absolute;
+  top: -11px;
+  right: 0;
+  opacity: 0;
+  transition: opacity 250ms ease-out;
+}
+
+button.icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  font-size: 14.7px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: rgba(47, 49, 56, 0.6);
+  cursor: pointer;
+  transition: background 250ms ease-out,
+    color 250ms ease-out;
+
+  &:focus {
+    outline: none;
+    box-shadow: none;
+    background: none;
+    color: rgba(47, 49, 56, 0.6);
+  }
+
+  &.selected,
+  &:hover {
+    background: rgba(234, 235, 239, 0.5);
+    color: rgb(47, 49, 56);
+  }
+}
+
+.tooltip {
+  position: fixed;
+  display: inline-block;
+  top: 0;
+  left: -10000px;
+  background: #fff;
+  padding: 16px;
+  border-radius: 5px;
+  box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
+  margin: 0 0 0 8px;
+  opacity: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 300px;
+  max-width: calc(100% - 32px);
+  z-index: 3;
+  transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+  
+  &:focus {
+    opacity: 1;
+    left: auto;
+    display: inline-block;
+    outline: none;
+
+    @media only screen and (max-width: 768px) {
+      right: 16px;
+    }
+
+    &+ .overlay {
+      display: block;
+    }
+  }
+}
+
+.overlay {
+  position: fixed;
+  top: 60px;
+  left: 250px;
+  right: 0;
+  bottom: 60px;
+  display: none;
+
+  @media only screen and (max-width: 768px) {
+    left: 0;
+  }
+}
+
+.time {
+  color: rgba(47, 49, 56, 0.35);
+  padding: 0 0 0 8px;
+  font-weight: normal;
+}
+
+p {
+  margin: 8px 0 0 0;
+  font-size: 16px;
+  word-break: break-word;
+
+  ::v-deep a {
+    word-break: break-all;
+  }
+}
+
+.attachment {
+  position: relative;
+  margin: 8px 0 1px 0;
+  width: 100px;
+  height: 100px;
+  max-width: 100%;
+  border-radius: 4px;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: top;
+  cursor: zoom-in;
+  transition: box-shadow 250ms ease-out;
+
+  img {
+    width: 0;
+    height: 0;
+  }
+
+  &:hover {
+    box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
+  }
+}
+</style>

@@ -1,0 +1,701 @@
+import Vue from 'vue';
+import Vuex from 'vuex';
+import PubNub from 'pubnub';
+import axios from 'axios';
+
+import User from '@/classes/User';
+import Channel from '@/classes/Channel';
+import Message from '@/classes/Message';
+
+Vue.use(Vuex);
+
+export default new Vuex.Store({
+  state: {
+    isAdmin: false,
+    adminTools: false,
+    showingSignUp: false,
+    showingSignUpCode: false,
+    showingSignUpIncorrectCode: false,
+    signUpName: '',
+    signUpEmail: '',
+    sidebarOpen: false,
+    uuid: null,
+    channelsInit: false,
+    channelGroup: null,
+    channelGroupConnected: false,
+    channelGroupLoaded: false,
+    chatApi: null,
+    activeUser: null,
+    activeChannel: null,
+    channels: [],
+    users: [],
+    typingInterval: undefined,
+    typingAfkIntervals: {},
+    ballotWSConnected: false,
+    subscribeTimeout: undefined,
+    subscribeQueue: []
+  },
+  getters: {
+    groupChannels(state) {
+      return state.channels
+        .filter((channel) => channel.type === 'group')
+        .sort((a, b) => {
+          if ((a.name || '').toLowerCase() > (b.name || '').toLowerCase()) {
+            return 1;
+          }
+          if ((a.name || '').toLowerCase() < (b.name || '').toLowerCase()) {
+            return -1;  
+          }
+          return 0;
+        });
+    },
+    activeUsers(state) {
+      return state.users
+        .filter(({ channelId }) => {
+          const channel = state.channels.find(({ id }) => id === channelId);
+          return !((channel || {}).messages || []).length && (channel || {}).name;
+        })
+        .sort((a, b) => {
+          if ((a.name || '').toLowerCase() > (b.name || '').toLowerCase()) {
+            return 1;
+          }
+          if ((a.name || '').toLowerCase() < (b.name || '').toLowerCase()) {
+            return -1;  
+          }
+          return 0;
+        })
+        .sort((a, b) => {
+          if (a.sponsor && !b.sponsor) {
+            return -1;
+          }
+          if (!a.sponsor && b.sponsor) {
+            return 1;  
+          }
+          return 0;
+        })
+        .sort((a, b) => {
+          if (a.active && !b.active) {
+            return -1;
+          }
+          if (!a.active && b.active) {
+            return 1;  
+          }
+          return 0;
+        });
+    },
+    recentUsers(state) {
+      return state.users
+        .filter(({ channelId }) => {
+          const channel = state.channels.find(({ id }) => id === channelId);
+          return ((channel || {}).messages || []).length;
+        })
+        .sort((a, b) => {
+          if (a.name > b.name) {
+            return 1;
+          }
+          if (a.name < b.name) {
+            return -1;  
+          }
+          return 0;
+        })
+    },
+    directChannelId: (state) => (channelId) => {
+      return [state.uuid, channelId].sort().join('_');
+    },
+    userById: (state) => (userUuid) => {
+      return state.users.find(({ uuid }) => uuid === userUuid);
+    },
+    channelById: (state) => (channelId) => {
+      return state.channels.find(({ id }) => id === channelId);
+    },
+    token: () => {
+      return (localStorage || {}).token || (sessionStorage || {}).token;
+    }
+  },
+  mutations: {
+    SOCKET_ONOPEN (state) {
+      console.log('ws open');
+      state.ballotWSConnected = true;
+    },
+    SOCKET_ONCLOSE (state) {
+      console.log('ws closed');
+      state.ballotWSConnected = false;
+    },
+    SOCKET_ONERROR (state, event)  {
+      console.error('WSS error', event);
+    },
+    SOCKET_RECONNECT() {},
+    setUuid(state, uuid) {
+      state.uuid = uuid;
+      localStorage.uuid = uuid;
+    },
+    setActiveUser(state, user) {
+      state.activeUser = user;
+    },
+    setUsers(state, users) {
+      state.users = users;
+    },
+    addUser(state, { uuid, name, email, avatar, sponsor }) {
+      const user = state.users.find((user) => user.uuid === uuid);
+      !user && state.users.push(new User({
+        uuid,
+        name,
+        email,
+        avatar,
+        sponsor
+      }));
+    },
+    updateUser(state, { uuid, name, email, avatar, sponsor }) {
+      const user = state.users.find((user) => user.uuid === uuid);
+      if (user) {
+        user.name = name;
+        user.email = email;
+        user.avatar = avatar;
+        user.sponsor = sponsor;
+      }
+    },
+    setUserActive(state, uuid) {
+      const user = state.users.find((user) => user.uuid === uuid);
+      if (user) {
+        user.active = true;
+      }
+    },
+    setUserInactive(state, uuid) {
+      const user = state.users.find((user) => user.uuid === uuid);
+      if (user) {
+        user.active = false;
+      }
+    },
+    setChannelGroup(state, channelGroup) {
+      state.channelGroup = channelGroup;
+    },
+    setChannelGroupConnected(state, isConnected) {
+      state.channelGroupConnected = isConnected;
+    },
+    setChannelGroupLoaded(state, isLoaded) {
+      state.channelGroupLoaded = isLoaded
+    },
+    setChatApi(state, chatApi) {
+      state.chatApi = chatApi;
+    },
+    setChannels(state, channels) {
+      state.channels = channels;
+      state.channelsInit = true;
+    },
+    addChannel(state, channel) {
+      state.channels.push(channel);
+    },
+    updateChannel(state, { id: channelId, name, avatar }) {
+      const channel = state.channels.find((channel) => channel.id === channelId);
+      if (channel) {
+        channel.name = name;
+        channel.avatar = avatar;
+      }
+    },
+    removeChannel(state, channelId) {
+      const index = state.channels.findIndex(({ id }) => id === channelId);
+      index !== -1 && state.channels.splice(index, 1);
+    },
+    removeUser(state, uuid) {
+      const index = state.users.findIndex((user) => user.uuid === uuid);
+      index !== -1 && state.users.splice(index, 1);
+    },
+    setUserChannelById(state, { uuid, channel }) {
+      const user = state.users.find((user) => user.uuid === uuid);
+      user.channelId = channel.id;
+    },
+    setActiveChannel(state, channel) {
+      state.activeChannel = channel;
+      (state.activeChannel || {}).notificationCount = 0;
+      state.sidebarOpen = false;
+    },
+    setChannelMessages(state, { channelId, messages }) {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      channel.messages = messages;
+      channel.init = true;
+    },
+    startTyping(state, func) {
+      func();
+      state.typingInterval = setInterval(func, 5000);
+    },
+    stopTyping(state) {
+      clearInterval(state.typingInterval);
+      state.typingInterval = undefined;
+    },
+    addMessageToChannel(state, { channelId, message }) {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      channel.messages.push(message);
+      if (channel.id !== state.activeChannel.id && message.sender.uuid !== state.activeUser.uuid) {
+        channel.notificationCount++;
+      }
+    },
+    removeMessageFromChannel(state, { channelId, timeToken }) {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      channel.messages = channel.messages.filter((message) => message.id !== timeToken);
+    },
+    addTypingUserToChannel(state, { channelId, user }) {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      !channel.typingUsers.some(({ uuid }) => uuid === user.uuid) && channel.typingUsers.push(user);
+    },
+    removeTypingUserFromChannel(state, { channelId, user }) {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      const userIndex = channel.typingUsers.findIndex(({ uuid }) => uuid === user.uuid);
+      userIndex !== -1 && channel.typingUsers.splice(userIndex, 1);
+    },
+    setSidebarOpen(state, isOpen) {
+      state.sidebarOpen = isOpen;
+    },
+    showSignUp(state, isShowing) {
+      state.showingSignUp = isShowing;
+    },
+    setAdmin(state, value) {
+      state.isAdmin = value;
+    },
+    showSignUpCode(state, showing) {
+      state.showingSignUpCode = showing;
+    },
+    showSignUpIncorrectCode(state, showing) {
+      state.showingSignUpIncorrectCode = showing;
+    },
+    setSignUpName(state, name) {
+      state.signUpName = name;
+    },
+    setSignUpEmail(state, email) {
+      state.signUpEmail = email;
+    }
+  },
+  actions: {
+    resetChatMessages({ getters, commit }, data) {
+      console.log('chat messages ws', data);
+      switch(data.action) {
+        case 'resetChatMessages':
+          switch(data.payload.action) {
+            case 'resetMessages':
+              getters.groupChannels.forEach(({ id: channelId }) => {
+                commit('setChannelMessages', { channelId, messages: [] });
+              });
+              break;
+            case 'removeMessage': {
+              const {
+                channelId,
+                timeToken
+              } = data.payload;
+              commit('removeMessageFromChannel', { channelId, timeToken });
+              break;
+            }
+          }
+          break;
+      }
+    },
+    chatChannel({ state, dispatch }, { action, payload }) {
+      console.log('chat channel ws', action, payload);
+      switch(action) {
+        case 'chatChannel':
+          switch(payload.action) {
+            case 'removed':
+              payload.channelGroup === state.channelGroup && dispatch('removeChannel', payload.channelId);
+              break;
+            case 'added':
+              payload.channelGroup === state.channelGroup && dispatch('addChannel', new Channel({
+                id: payload.channelId,
+                name: payload.name,
+                avatar: payload.avatar,
+                description: payload.description,
+                type: 'group'
+              }));
+          }
+          break;
+      }
+    },
+    chatUser({ state, dispatch, getters, commit }, { action, payload }) {
+      console.log('chat user ws', action, payload);
+      if (payload.channelGroup !== state.accountName) {
+        return;
+      }
+      switch(payload.action) {
+        case 'remove':
+          if(getters.userById(payload.uuid)) {
+            dispatch('removeUser', getters.userById(payload.uuid));
+            (state.uuid === payload.uuid) && commit('showSignUp', true);
+          }
+          break;
+        case 'create':
+        case 'update':
+          if (getters.userById(payload.uuid)) {
+            commit('updateUser', {
+              uuid: payload.uuid,
+              name: payload.name,
+              email: payload.email,
+              avatar: payload.avatar,
+              sponsor: payload.sponsor
+            });
+            commit('updateChannel', {
+              id: getters.directChannelId(payload.uuid),
+              name: payload.name
+            });
+          } else {
+            commit('addUser', new User({
+              uuid: payload.uuid,
+              name: payload.name,
+              email: payload.email,
+              avatar: payload.avatar,
+              sponsor: payload.sponsor
+            }));
+            dispatch('initUser', getters.userById(payload.uuid));
+          }
+          break;
+      }
+    },
+    startTyping({ state, commit }) {
+      !state.typingInterval && commit('startTyping', () => {
+        state.chatApi.signal({
+          message: 'typing_on',
+          channel: state.activeChannel.id
+        });
+      });
+    },
+    stopTyping({ state, commit }) {
+      if (state.typingInterval) {
+        state.chatApi.signal({
+          message: 'typing_off',
+          channel: state.activeChannel.id
+        });
+        commit('stopTyping');
+      }
+    },
+    setActiveChannelById({ dispatch, getters }, channelId) {
+      dispatch('setActiveChannel', getters.channelById(channelId));
+    },
+    setActiveChannel({ commit, dispatch }, channel) {
+      commit('setActiveChannel', channel);
+      !channel.init && dispatch('initChannelMessages', channel.id);
+    },
+    setChannelGroup({ commit }, channelGroup) {
+      commit('setChannelGroup', channelGroup);
+    },
+    sendMessage({ state, dispatch }, { message, attachment }) {
+      if (attachment) {
+        state.chatApi.sendFile({
+          channel: state.activeChannel.id,
+          file: attachment,
+          message: {
+            text: message 
+          },
+          meta: {
+            senderUuid: state.activeUser.uuid
+          }
+        });
+      } else {
+        state.chatApi.publish({
+          channel: state.activeChannel.id,
+          message: {
+            text: message 
+          },
+          meta: {
+            senderUuid: state.activeUser.uuid
+          }
+        });
+      }
+      dispatch('stopTyping');
+    },
+    async removeMessage({ getters }, { messageId, channelId }) {
+      await axios.delete(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me/chat/channel/${channelId}/message/${messageId}`, {
+        headers: {
+          Authorization: `Bearer ${getters.token}`
+        }
+      });
+    },
+    async loadAllMessages({ state }, { channelId, startTimeToken = 0 }) {
+      return await state.chatApi.history({
+        channel: channelId,
+        includeMeta: true,
+        stringifiedTimeToken: true,
+        start: startTimeToken
+      });
+    },
+    async initChannelMessages({ state, commit, getters, dispatch }, channelId) {
+      let messages = [];
+      let startTimeToken = 0;
+      do {
+        const {
+          messages: newMessages,
+          startTimeToken: newStartTimeToken
+        } = await dispatch('loadAllMessages', { channelId, startTimeToken });
+        startTimeToken = newStartTimeToken;
+        messages = newMessages.concat(messages);
+      } while(messages.length > 0 && messages.length % 100 === 0);
+
+      commit('setChannelMessages', {
+        channelId,
+        messages: messages.filter(({ meta }) => {
+          return meta
+        }).map(({ timetoken, entry, meta }) => {
+          const message = new Message({
+            id: timetoken,
+            text: entry.text,
+            channelId: channelId,
+            sender: getters.userById(meta.senderUuid) || { 
+              uuid: meta.senderUuid,
+              name: 'Unknown'
+            }
+          });
+          if (entry.file) {
+            message.text = entry.message.text;
+            message.attachment = state.chatApi.getFileUrl({ 
+              channel: channelId,
+              id: entry.file.id,
+              name: entry.file.name
+            });
+          } else {
+            message.text = entry.text;
+          }
+          return message;
+        })
+      });
+    },
+    initChannel({ state }, channel) {
+      state.subscribeQueue.push(channel.id);
+      if (state.subscribeTimeout) {
+        clearTimeout(state.subscribeTimeout);
+        state.subscribeTimeout = undefined;
+      }
+      state.subscribeTimeout = setTimeout(() => {
+        state.chatApi.subscribe({
+          channels: state.subscribeQueue,
+          withPresence: true
+        });
+        state.subscribeQueue = [];
+      }, 250);
+    },
+    addChannel({ dispatch, commit }, channel) {
+      dispatch('initChannel', channel);
+      commit('addChannel', channel);
+    },
+    removeChannel({ state, commit, dispatch, getters }, channelId) {
+      state.chatApi.unsubscribe({ 
+        channels: [channelId],
+        withPresence: true
+      });
+      commit('removeChannel', channelId);
+      channelId === state.activeChannel.id && dispatch('setActiveChannel', getters.groupChannels[0]);
+    },
+    async initChannels({ state, dispatch, getters }) {
+      state.channels.forEach((channel) => dispatch('initChannel', channel));
+      getters.groupChannels.length && dispatch('setActiveChannel', getters.groupChannels[0]);
+    },
+    async loginUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
+      if (localStorage.uuid) {
+        const user = getters.userById(localStorage.uuid);
+        if (!user) {
+          return commit('showSignUp', true);
+        }
+        commit('setUuid', localStorage.uuid);
+        if (name || email || avatar) {
+          await axios.put(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest/${localStorage.uuid}`, {
+            name,
+            email,
+            avatar
+          });
+        }
+        dispatch('initChat');
+      }
+    },
+    async signUpUser({ state, commit, dispatch, getters }, { name, email, avatar, code }) {
+      try {
+        const { data } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest`, {
+          name,
+          email,
+          avatar,
+          code
+        });
+        commit('showSignUp', false);
+        commit('setUuid', data.uuid);
+        !getters.userById(data.uuid) && commit('addUser', new User({
+          uuid: data.uuid
+        }));
+        await dispatch('loginUser', {});
+      } catch (e) {
+        console.log(e);
+        const {
+          data: {
+            id
+          }
+        } = e.response;
+        commit('setSignUpName', name);
+        commit('setSignUpEmail', email);
+        switch(id) {
+          case 'CODE_REQUIRED':
+            commit('showSignUp', true);
+            commit('showSignUpCode', true);
+            break;
+          case 'CODE_INCORRECT':
+            commit('showSignUp', true);
+            commit('showSignUpIncorrectCode', true);
+            break;
+        }
+      }
+    },
+    async verifyAdmin({ state, commit, getters }) {
+      const token = getters.token;
+      if (!token) {
+        commit('setAdmin', false);
+        return;
+      }
+      try {
+        const {
+          data: {
+            accountName
+          }
+        } = await axios.get(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me`, {
+          headers: {
+            Authorization: 'Bearer ' + token
+          }
+        });
+        if (state.channelGroup === accountName) {
+          commit('setAdmin', true);
+        }
+      } catch(e) {
+        console.log('not an admin');
+      }
+    },
+    initActiveUser({ getters, state, commit }) {
+      commit('setActiveUser', getters.userById(state.uuid));
+    },
+    initUserChannel({ commit, getters, dispatch }, user) {
+      const channel = new Channel({
+        id: getters.directChannelId(user.uuid),
+        name: user.name,
+        type: 'direct'
+      });
+      dispatch('addChannel', channel);
+      commit('setUserChannelById', { uuid: user.uuid, channel });
+    },
+    async loadChannels({ commit, state }) {
+      const { data: channels } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channels`);
+      commit('setChannels', channels.map(({ id, name, avatar, description }) => {
+        return new Channel({
+          id,
+          name,
+          avatar,
+          description,
+          type: 'group'
+        });
+      }));
+    },
+    async loadUsers({ commit, state }) {
+      const { data: users } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guests`);
+      commit('setUsers', users.map(({ id: uuid, name, email, custom: { avatar, sponsor } }) => {
+        return new User({
+          uuid,
+          name,
+          email,
+          avatar,
+          sponsor
+        });
+      }));
+    },
+    removeUser({ commit, dispatch }, { channelId, uuid }) {
+      dispatch('removeChannel', channelId);
+      commit('removeUser', uuid);
+    },
+    initUser({ dispatch }, user) {
+      dispatch('initUserChannel', user);
+    },
+    async initUsers({ state, commit, dispatch }) {
+      const { channels } = await state.chatApi.hereNow({
+        channelGroups: [state.channelGroup],
+        includeUUIDs: true
+      });
+      channels && Object.keys(channels).length && channels[Object.keys(channels)[0]].occupants.forEach(({ uuid }) => {
+        commit('setUserActive', uuid);
+      })
+      state.users.forEach((user) => dispatch('initUser', user));
+    },
+    initChatListeners({ commit, getters, dispatch, state }) {
+      state.chatApi.addListener({
+        message: function(e) {
+          commit('addMessageToChannel', {
+            channelId: e.channel,
+            message: new Message({
+              id: e.timetoken,
+              text: e.message.text,
+              channelId: e.channel,
+              sender: getters.userById(e.publisher) || { 
+                uuid: e.publisher
+              }
+            })
+          });
+        },
+        presence: function(e) {
+          switch(e.action) {
+            case 'join':
+              commit('addUser', new User({
+                uuid: e.uuid
+              }));
+              dispatch('initUser', getters.userById(e.uuid));
+              commit('setUserActive', e.uuid);
+              break;
+            case 'leave':
+            case 'timeout':
+              commit('setUserInactive', e.uuid);
+          }
+        },
+        signal: function (e) {
+          const typingId = `${e.channel}_${e.publisher}`;
+          
+          switch(e.message) {
+            case 'typing_on':
+              commit('addTypingUserToChannel', { 
+                channelId: e.channel,
+                user: getters.userById(e.publisher)
+              })
+              clearTimeout(state.typingAfkIntervals[typingId]);
+              state.typingAfkIntervals[typingId] = setTimeout(() => {
+                commit('removeTypingUserFromChannel', {
+                  channelId: e.channel,
+                  user: getters.userById(e.publisher)
+                })
+              }, 10000);
+              break;
+            case 'typing_off':
+              commit('removeTypingUserFromChannel', {
+                channelId: e.channel,
+                user: getters.userById(e.publisher)
+              })
+              break;
+          }
+        },
+        file: (e) => {
+          commit('addMessageToChannel', {
+            channelId: e.channel,
+            message: new Message({
+              id: e.timetoken,
+              text: e.message.text,
+              attachment: e.file.url,
+              sender: getters.userById(e.publisher) || { 
+                uuid: e.publisher
+              }
+            })
+          });
+        },
+        objects: () => {},
+        status: () => {}
+      });
+    },
+    initChatApi({ state, commit }) {
+      commit('setChatApi', new PubNub({
+        publishKey: process.env.VUE_APP_PUBNUB_PUBLISH_KEY,
+        subscribeKey: process.env.VUE_APP_PUBNUB_SUBSCRIBE_KEY,
+        uuid: state.uuid
+      }));
+    },
+    initChat({ dispatch }) {
+      dispatch('initActiveUser');
+      dispatch('initChatApi');
+      dispatch('initChatListeners');
+      dispatch('initUsers');
+      dispatch('initChannels');
+      dispatch('verifyAdmin');
+    } 
+  }
+})

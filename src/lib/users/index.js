@@ -1,16 +1,17 @@
+import { Op } from 'sequelize';
+
 import Group from '../../models/group';
 import Plan from '../../models/plan';
 import Poll from '../../models/poll';
 import PlanTier from '../../models/plan_tier';
+import EndpointSetting from '../../models/endpoint_setting';
 import UserSettings from '../../models/user_settings';
 import User from '../../api/users/user.model';
-import BallotError from '../../lib/errors/BallotError';
-import EndpointSetting from '../../models/endpoint_setting';
+import BallotError from '../errors/BallotError';
 import * as UserHelper from '../../helpers/user';
-import * as groupLib from '../../lib/group';
-import * as planLib from '../../lib/plans';
-import { getRequest } from '../../lib/utils';
-import { Op } from 'sequelize';
+import * as groupLib from '../group';
+import * as planLib from '../plans';
+import { getRequest } from '../utils';
 
 export const getOne = async (userId) => {
   try {
