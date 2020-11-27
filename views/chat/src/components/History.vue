@@ -10,9 +10,7 @@
             />
           </button>
         </div>
-        <div class="label">
-          <h5>{{activeChannel.name}}</h5>
-        </div>
+        <div class="label">{{activeChannel.name}}</div>
       </div>
     </div>
     
@@ -174,6 +172,14 @@ section {
   .label {
     display: table-cell;
     vertical-align: middle;
+    max-width: 0;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+
+    font-size: 13.6px;
+    font-weight: bold;
+    margin: 0;
   }
 }
 
