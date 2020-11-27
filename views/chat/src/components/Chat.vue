@@ -114,6 +114,7 @@ export default {
     ...mapActions([
       'loginUser',
       'setChannelGroup',
+      'loadSettings',
       'loadUsers',
       'loadChannels',
       'signUpUser'
