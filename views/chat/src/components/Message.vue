@@ -14,7 +14,7 @@
         <div class="overlay"></div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
         <div class="actions">
-          <button class="icon" v-if="isAdmin && activeChannel.type !== 'group'" type="button" @click="showDeleteModal">
+          <button class="icon" v-if="isAdmin && activeChannel.type === 'group'" type="button" @click="showDeleteModal">
             <fa-icon
               :icon="['fas', 'trash']"
               size="sm"
