@@ -316,6 +316,7 @@ export default new Vuex.Store({
         case 'remove':
           if(getters.userById(payload.uuid)) {
             dispatch('removeUser', getters.userById(payload.uuid));
+            (state.uuid === payload.uuid) && commit('showSignUp', true);
           }
           break;
         case 'create':
@@ -509,12 +510,12 @@ export default new Vuex.Store({
         });
         commit('showSignUp', false);
         commit('setUuid', data.uuid);
-        commit('addUser', new User({
+        !getters.userById(data.uuid) && commit('addUser', new User({
           uuid: data.uuid
         }));
-        dispatch('initUser', getters.userById(data.uuid));
         await dispatch('loginUser', {});
       } catch (e) {
+        console.log(e);
         const {
           data: {
             id

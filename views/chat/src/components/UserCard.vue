@@ -18,15 +18,15 @@
         <span>{{user.email}}</span>
       </div>
 
-      <hr />
-      <!-- {{user.active}} -->
-      <a class="button" @click="setActiveChannelById(user.channelId); return false;">Message</a>
+      <hr v-if="activeChannel.id !== user.channelId" />
+
+      <a v-if="activeChannel.id !== user.channelId" class="button" @click="setActiveChannelById(user.channelId); return false;">Message</a>
     </div>
   </div>
 </template>
 
 <script>
-import { mapActions } from 'vuex';
+import { mapActions, mapState } from 'vuex';
 
 import Avatar from '@/components/Avatar';
 import VerifiedIcon from '@/components/VerifiedIcon';
@@ -39,6 +39,11 @@ export default {
   components: {
     Avatar,
     VerifiedIcon
+  },
+  computed: {
+    ...mapState([
+      'activeChannel'
+    ])
   },
   methods: {
     ...mapActions([

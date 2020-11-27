@@ -230,6 +230,33 @@ export const removeMessage = async (req, res, next) => {
   }
 };
 
+export const checkEmailUnique = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          accountName
+        }
+      },
+      body: {
+        email
+      },
+      file
+    } = req;
+    const guest = await chatLib.getUserByEmail({ accountName, email });
+    if (guest) {
+      throw new BallotError({
+        message: 'Email already in use',
+        id: 'CHAT_EMAIL_UNIQUE',
+        statusCode: 400
+      });
+    }
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
 export const createUser = [
   checkBody('email').isEmail().normalizeEmail(),
   checkBody('name').isString().not().isEmpty().isLength({ min: 2 }),

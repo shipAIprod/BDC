@@ -5,9 +5,9 @@
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
-    "prod": "vue-cli-service build",
+    "prod": "cross-env NODE_ENV=production vue-cli-service build",
     "staging": "vue-cli-service build --mode staging",
-    "preprod": "vue-cli-service build --mode preprod",
+    "preprod": "cross-env NODE_ENV=production vue-cli-service build --mode preprod",
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
@@ -39,6 +39,7 @@
     "@vue/cli-plugin-vuex": "~4.5.0",
     "@vue/cli-service": "~4.5.0",
     "babel-eslint": "^10.1.0",
+    "cross-env": "^7.0.2",
     "eslint": "^6.7.2",
     "eslint-plugin-vue": "^6.2.2",
     "sass": "^1.26.5",

@@ -138,6 +138,25 @@ export const getUser = async (uuid) => {
   }
 };
 
+export const getUserByEmail = async ({ accountName, email }) => {
+  try {
+    const pubnub = init(ADMIN_UUID);
+    const { data } = await pubnub.objects.getAllUUIDMetadata({
+      include: {
+        customFields: true
+      },
+      filter: `custom.channelGroup == '${accountName}' && email == '${email}'`
+    });
+    return (data || [])[0];
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'CHAT_GET_USER_BY_EMAIL',
+      statusCode: 400
+    });
+  }
+}
+
 export const setUserMeta = async ({ uuid, name, email, avatar, accountName, sponsor }) => {
   try {
     const pubnub = init(uuid);

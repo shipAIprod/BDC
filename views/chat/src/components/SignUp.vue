@@ -60,6 +60,7 @@
                 name="code"
                 placeholder="********"
                 v-model="code"
+                maxlength="20"
                 :disabled="!showingSignUpCode"
                 required
               />

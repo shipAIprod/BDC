@@ -36,7 +36,13 @@
           </div>
         </div>
         <div class="button">
-          <input ref="communicatorFileUpload" type="file" @change="fileSelected" hidden>
+          <input 
+            ref="communicatorFileUpload"
+            type="file"
+            @change="fileSelected"
+            accept="image/*"
+            hidden
+          >
           <button type="button" @click="attachFile">
             <fa-icon 
               :icon="['fas', 'paperclip']" 
@@ -160,6 +166,17 @@ export default {
     },
     fileSelected() {
       this.attachment = this.$refs.communicatorFileUpload.files[0];
+      
+      if(this.attachment.size > 5000000) {
+        this.$notify({
+          group: 'app',
+          type: 'error',
+          title: 'Attachment Failed',
+          text: 'Attachments cannot be larger than 5MB'
+        });
+        this.removeAttachment();
+      }
+
       const reader = new FileReader();
       reader.addEventListener('load', () => {
         this.attachmentThumb = reader.result;
