@@ -1,8 +1,9 @@
+/* eslint-disable */
 import Vue from 'vue';
 import Vuex from 'vuex';
 import WebFont from 'webfontloader';
 import axios from 'axios';
-import UserToken from '../classes/UserToken';
+import UserToken from '../../classes/UserToken';
 
 Vue.use(Vuex);
 

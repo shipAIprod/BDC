@@ -14,5 +14,6 @@ dev.db
 .elasticbeanstalk
 dump.rdb
 /public/nextgen
+/public/presentation
 /views/nextgen.ejs
-/views/nextGen.ejs
+/views/presentation.ejs

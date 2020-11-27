@@ -123,7 +123,7 @@ const getPresentationPageModel = (initPollId, options = {}) => {
       createPoll: `${process.env.SERVER_ORIGIN}/poll/create`,
       serverOrigin: process.env.SERVER_ORIGIN,
     }),
-    template: 'presentation/2.0/index',
+    template: 'presentation',
     login: 'presentation/2.0/login',
   });
   return viewModel;

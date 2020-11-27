@@ -1,0 +1,51 @@
+$breakpoint-xl: 1200px;
+$breakpoint-lg: 992px;
+$breakpoint-md: 768px;
+$breakpoint-sm: 767px;
+$breakpoint-xs: 600px;
+
+@import 'variables';
+
+//-- Responsive Utils
+@mixin mediaMax($media) {
+    @media only screen and (max-width: $media) { @content }
+}
+@mixin mediaMin($media) {
+    @media only screen and (min-width: $media) { @content }
+}
+
+//-- Helpers
+
+//-- Custom scrollbars
+@mixin scrollers() {
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+        background-color: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+        background-color: $color-g2;
+        border-radius: 8px;
+        &:hover {
+            background-color: $color-g3;
+        }
+    }
+}
+
+//-- Margins
+@for $i from 1 through 8 {
+    .mt-#{$i} {
+        margin-top: $i * 4px;
+    }
+    .mb-#{$i} {
+        margin-bottom: $i * 4px;
+    }
+    .mr-#{$i} {
+        margin-right: $i * 4px;
+    }
+    .ml-#{$i} {
+        margin-left: $i * 4px;
+    }
+}

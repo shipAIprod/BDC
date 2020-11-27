@@ -1,7 +1,6 @@
 {
-  "name": "nextgen",
-  "version": "0.1.0",
-  "private": true,
+  "name": "play",
+  "version": "1.0.0",
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
@@ -13,6 +12,7 @@
   "dependencies": {
     "axios": "^0.20.0",
     "core-js": "^3.6.5",
+    "cross-env": "^7.0.2",
     "css-vars-ponyfill": "^2.3.2",
     "vue": "^2.6.11",
     "vue-native-websocket": "^2.0.14",

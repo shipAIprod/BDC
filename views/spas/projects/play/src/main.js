@@ -1,6 +1,6 @@
 import Vue from 'vue';
 import App from './App.vue';
-import store from './store';
+import store from '../../common/store/poll';
 import Storage from 'vue-web-storage';
 import VueNativeSock from 'vue-native-websocket';
 // import { VueReCaptcha } from 'vue-recaptcha-v3';
