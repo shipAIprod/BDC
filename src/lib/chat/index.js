@@ -211,18 +211,21 @@ const uploadCsv = ({ key, csv }) => new Promise((y, n) => {
       n(err);
     }
 
-    s3.getSignedUrl('getObject', {
-      Bucket: process.env.CHAT_S3_BUCKET,
-      Key: key,
-      Expires: 60
-    }, (err, url) => {
-      if (err) {
-        n(err);
-      }
-  
-      y(url);
-    });
-    // y(data.Location);
+    y(data);
+  })
+});
+
+const getSignedUrl = (key) => new Promise((y, n) => {
+  s3.getSignedUrl('getObject', {
+    Bucket: process.env.CHAT_S3_BUCKET,
+    Key: key,
+    Expires: 60
+  }, (err, url) => {
+    if (err) {
+      n(err);
+    }
+
+    y(url);
   });
 });
 
@@ -233,7 +236,7 @@ export const createChannelMessagesCsv = async ({ channelId, messages }) => {
     const csv = json2csv.parse(
       messages.map(({ timetoken, entry, meta }) => {
         const message = {
-          date: moment(timetoken / 10000).format('YYYY-MM-DD HH:mm:ss'),
+          date: moment(timetoken / 10000).format('MM/DD/YYYY h:mm:ss a'),
           senderUuid: meta.senderUuid,
           // sender: getters.userById(meta.senderUuid) || { 
           //   uuid: meta.senderUuid,
@@ -255,7 +258,9 @@ export const createChannelMessagesCsv = async ({ channelId, messages }) => {
         return message;
       })
     );
-    return await uploadCsv( { key: `${channelId}-${moment().format('YYYY-MM-DD-HH-mm-ss')}.csv`, csv });
+    const key = `${channelId}-${moment().format('YYYY-MM-DD-HH-mm-ss')}.csv`;
+    await uploadCsv( { key, csv });
+    return await getSignedUrl(key);
   } catch (e) {
     throw new BallotError({
       message: e,
