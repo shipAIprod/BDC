@@ -324,7 +324,6 @@ export const updateSettings = [
       }
 
       const newSettings = await chatSettingsLib.updateSettings({ accountName, settings });
-      console.log(newSettings.toJSON());
       res.sendStatus(200);
       clients.broadcast('/user', accountName, 'chatSettings', {
         action: 'update',
