@@ -78,7 +78,9 @@ export const downloadChannelMessagesCsv = (req, res, next) => {
       }
     } = req;
     const csv = chatLib.createChannelMessagesCsv({ channelId, messages });
-    res.header('Content-Type', 'text/csv');
+    // res.header('Content-Type', 'text/csv');
+    res.header('Access-Control-Expose-Headers', 'Content-Disposition');
+    res.header('Content-Disposition', 'attachment; filename="messages.csv"');
     res.attachment('messages.csv');
     return res.send(csv);
   } catch (e) {
