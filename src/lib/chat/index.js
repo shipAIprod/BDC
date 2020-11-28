@@ -205,7 +205,7 @@ const uploadCsv = ({ key, csv }) => new Promise((y, n) => {
     Bucket: process.env.CHAT_S3_BUCKET,
     Body: csv,
     Key: key,
-    Expires: 160
+    Expires: 3600
   }, (err, url) => {
     if (err) {
       n(err);
