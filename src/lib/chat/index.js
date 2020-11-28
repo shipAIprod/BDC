@@ -199,6 +199,22 @@ export const getChannelMessages = async (channelId) => {
   }
 };
 
+const uploadCsv = ({ key, csv }) => new Promise((y, n) => {
+  s3.upload({
+    Bucket: process.env.CHAT_S3_BUCKET,
+    ACL: 'public-read',
+    Body: csv,
+    ContentType: 'content/csv',
+    Key: key
+  }, (err, data) => {
+    if (err) {
+      n(err);
+    }
+
+    y(data);
+  });
+});
+
 export const createChannelMessagesCsv = async ({ channelId, messages }) => {
   try {
     const pubnub = init(ADMIN_UUID);
@@ -228,21 +244,7 @@ export const createChannelMessagesCsv = async ({ channelId, messages }) => {
         return message;
       })
     );
-    const data = await (new Promise((y, n) => {
-      s3.upload({
-        Bucket: process.env.CHAT_S3_BUCKET,
-        ACL: 'public-read',
-        Body: csv,
-        ContentType: 'content/csv',
-        Key: `${channelId + moment().format('YYYY-MM-DD')}.thumbnail.png`
-      }, (err, data) => {
-        if (err) {
-          n(err);
-        }
-
-        y(data);
-      });
-    }))();
+    const data = await uploadCsv( { key: `${channelId + moment().format('YYYY-MM-DD')}.thumbnail.png`, csv });
     console.log(data);
     return data;
   } catch (e) {
