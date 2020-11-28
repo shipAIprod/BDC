@@ -1,5 +1,4 @@
 import { body as checkBody } from 'express-validator';
-
 import * as chatLib from '../../lib/chat';
 import clients from '../event/clients';
 import handleValidationErrors from '../../lib/handleValidationErrors';
@@ -20,6 +19,61 @@ export const attachGuest = async (req, res, next, guestId) => {
       guest
     };
     next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const attachChannel = async (req, res, next, channelId) => {
+  try {
+    const channel = await chatLib.getChannel(channelId);
+    if (!channel) {
+      throw new BallotError({ message: 'channel not found', id: 'CHANNEL_NOT_FOUND', statusCode: 404 });
+    }
+    req.data = {
+      ...req.data,
+      channel
+    };
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const attachChannelMessages = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        channel: {
+          id: channelId
+        }
+      }
+    } = req;
+    const messages = await chatLib.getChannelMessages(channelId);
+    req.data = {
+      ...req.data,
+      messages
+    };
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const downloadChannelMessagesCsv = (req, res, next) => {
+  try {
+    const {
+      data: {
+        channel: {
+          id: channelId
+        },
+        messages
+      }
+    } = req;
+    const csv = chatLib.createChannelMessagesCsv({ channelId, messages });
+    res.header('Content-Type', 'text/csv');
+    res.attachment('messages.csv');
+    return res.send(csv);
   } catch (e) {
     next(e);
   }

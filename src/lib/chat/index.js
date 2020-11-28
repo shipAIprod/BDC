@@ -1,5 +1,6 @@
 import PubNub from 'pubnub';
 import BallotError from '../errors/BallotError';
+import { Parser } from 'json2csv';
 
 const ADMIN_UUID = 'excitem';
 
@@ -134,6 +135,96 @@ export const getUser = async (uuid) => {
       message: e,
       id: 'CHAT_GET_USER',
       statusCode: 400
+    });
+  }
+};
+
+export const getChannel = async ({ accountName, channelId }) => {
+  try {
+    const pubnub = init(ADMIN_UUID);
+    const { data } = await pubnub.objects.getChannelMetadata({
+      channel: channelId,
+      include: {
+        customFields: true
+      },
+      filter: `custom.channelGroup == '${accountName}'`
+    });
+    return data;
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'CHAT_GET_CHANNEL',
+      statusCode: 400
+    });
+  }
+};
+
+const getMessages = async ({ channelId, startTimeToken }) => {
+  const pubnub = init(ADMIN_UUID);
+  return await pubnub.history({
+    channel: channelId,
+    includeMeta: true,
+    stringifiedTimeToken: true,
+    start: startTimeToken
+  });
+};
+
+export const getChannelMessages = async (channelId) => {
+  try {
+    let messages = [];
+    let startTimeToken = 0;
+    do {
+      const {
+        messages: newMessages,
+        startTimeToken: newStartTimeToken
+      } = await getMessages({ channelId, startTimeToken });
+      startTimeToken = newStartTimeToken;
+      messages = newMessages.concat(messages);
+      return messages;
+    } while (messages.length > 0 && messages.length % 100 === 0);
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'CHAT_GET_CHANNEL_MESSAGES',
+      statusCode: 400
+    });
+  }
+};
+
+export const createChannelMessagesCsv = async ({ channelId, messages }) => {
+  try {
+    const pubnub = init(ADMIN_UUID);
+    const json2csv = new Parser({ fields: ['date', 'type', 'text', 'attachment', 'senderUuid'] });
+    return json2csv.parse(
+      messages.map(({ timetoken, entry, meta }) => {
+        const message = {
+          date: timetoken / 10000,
+          senderUuid: meta.senderUuid,
+          // sender: getters.userById(meta.senderUuid) || { 
+          //   uuid: meta.senderUuid,
+          //   name: 'Unknown'
+          // }
+        };
+        if (entry.file) {
+          message.type = 'attachment';
+          message.text = entry.message.text;
+          message.attachment = pubnub.getFileUrl({ 
+            channel: channelId,
+            id: entry.file.id,
+            name: entry.file.name
+          });
+        } else {
+          message.type = 'message';
+          message.text = entry.text;
+        }
+        return message;
+      })
+    );
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'CHAT_CREATE_CHANNEL_MESSAGES_CSV',
+      statusCode: 500
     });
   }
 };
