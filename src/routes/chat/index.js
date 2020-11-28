@@ -5,7 +5,9 @@ import assetApi from '../../api/assets';
 const router = express.Router();
 
 router.param('guestId', chatApi.attachGuest);
-
+router.post('/settings',
+  chatApi.updateSettings
+);
 router.post('/channel',
   assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
   chatApi.createChannel

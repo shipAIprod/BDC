@@ -130,6 +130,11 @@ $('.service-name button').on('click', function(e) {
   removeMessagingService(serviceSid, phoneSid, userId);
 });
 
+$('#update-chat-settings-button').on('click', function(e) {
+  e.preventDefault();
+  updateSettings(userId, JSON.parse($('#chatSettings').val()));
+});
+
 $('#add-channel-button').on('click', function(e) {
   e.preventDefault();
   const id = $('#channel-id').val();
@@ -619,6 +624,7 @@ const fillUserData = function(userData) {
   showMessagingService(userId);
   fillChannelList(userData.user.accountName || null);
   fillUserList(userData.user.accountName || null);
+  initSettings(userData.user.accountName || null);
 };
 
 const getVotersData = function() {
@@ -673,6 +679,13 @@ const addUserRow = function (data) {
   $('.user-list table').append(row);
 };
 
+const initSettings = function(accountName) {
+  if (!accountName) return;
+  getSettings(accountName, function(data) {
+    $('#chatSettings').val(JSON.stringify(data));
+  });
+};
+
 const fillChannelList = function(accountName) {
   if (!accountName) return;
   getChannelList(accountName, function(data) {
@@ -701,16 +714,25 @@ const fillUserList = function(accountName) {
   });
 };
 
+const getSettings = function(accountName, cb) {
+  $.ajax({
+    url: baseGWPath + '/api/user/' + accountName +  '/chat/settings',
+    type: 'GET',
+    success: function(data) {
+      cb(data);
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+};
+
 const getChannelList = function(accountName, cb) {
   $.ajax({
     url: baseGWPath + '/api/user/' + accountName +  '/chat/channels',
     type: 'GET',
     success: function(data) {
       cb(data);
-      UiNotification.new('Successfully loaded channel list', {
-        type: 'success',
-        timeout: true
-      });
     },
     error: function(err) {
       requestErrorHandler(err);
@@ -724,10 +746,6 @@ const getUserList = function(accountName, cb) {
     type: 'GET',
     success: function(data) {
       cb(data);
-      UiNotification.new('Successfully loaded user list', {
-        type: 'success',
-        timeout: true
-      });
     },
     error: function(err) {
       requestErrorHandler(err);
@@ -745,6 +763,27 @@ const removeChannel = function(data, cb) {
     success: function() {
       cb();
       UiNotification.new('Successfully removed the channel', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+}
+
+const updateSettings = function(userId, data, cb) {
+  $.ajax({
+    url: basePath + 'api/v1/user/' + userId +  '/chat/settings',
+    type: 'POST',
+    data: data,
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      cb();
+      UiNotification.new('Settings updated successfully', {
         type: 'success',
         timeout: true
       });
