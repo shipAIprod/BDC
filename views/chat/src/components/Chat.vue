@@ -155,7 +155,9 @@ export default {
       }
     }
 
-    this.init = true;
+    setTimeout(() => {
+      this.init = true;
+    }, 250);
   }
 }
 </script>
