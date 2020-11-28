@@ -204,9 +204,8 @@ const uploadCsv = ({ key, csv }) => new Promise((y, n) => {
   s3.getSignedUrl('putObject', {
     Bucket: process.env.CHAT_S3_BUCKET,
     Body: csv,
-    ContentType: 'text/csv',
     Key: key,
-    Expires: 60
+    Expires: 160
   }, (err, url) => {
     if (err) {
       n(err);
@@ -245,7 +244,7 @@ export const createChannelMessagesCsv = async ({ channelId, messages }) => {
         return message;
       })
     );
-    return await uploadCsv( { key: `${channelId}-${moment().format('YYYY-MM-DD')}.csv`, csv });
+    return await uploadCsv( { key: `${channelId}-${moment().format('YYYY-MM-DD-HH-mm-ss')}.csv`, csv });
   } catch (e) {
     throw new BallotError({
       message: e,
