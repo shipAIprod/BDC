@@ -180,8 +180,8 @@ export const getChannelMessages = async (channelId) => {
       } = await getMessages({ channelId, startTimeToken });
       startTimeToken = newStartTimeToken;
       messages = newMessages.concat(messages);
-      return messages;
     } while (messages.length > 0 && messages.length % 100 === 0);
+    return messages;
   } catch (e) {
     throw new BallotError({
       message: e,
