@@ -677,7 +677,7 @@ const addUserRow = function (data) {
 const initSettings = function(accountName) {
   if (!accountName) return;
   getSettings(accountName, function(data) {
-    $('#chatSettings').value(data);
+    $('#chatSettings').val(data);
   });
 };
 
