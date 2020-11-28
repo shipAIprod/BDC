@@ -261,7 +261,7 @@ export const createChannelMessagesCsv = async ({ channelId, messages, users }) =
         'senderName',
         'senderEmail',
         'senderRole',
-        'senderAvater'
+        'senderAvatar'
       ]
     });
     const csv = json2csv.parse(
@@ -275,7 +275,7 @@ export const createChannelMessagesCsv = async ({ channelId, messages, users }) =
           message.senderName = sender.name;
           message.senderEmail = sender.email || '';
           message.senderRole = (sender.custom || {}).sponsor ? 'Sponsor' : 'Guest';
-          message.senderAvater = (sender.custom || {}).avater || '';
+          message.senderAvatar = (sender.custom || {}).avatar || '';
         }
         if (entry.file) {
           message.type = 'attachment';
