@@ -203,6 +203,7 @@ const uploadCsv = ({ key, csv }) => new Promise((y, n) => {
   console.log(key, csv);
   s3.upload({
     Bucket: process.env.CHAT_S3_BUCKET,
+    ACL: 'public-read',
     Body: csv,
     ContentType: 'text/csv',
     Key: key
