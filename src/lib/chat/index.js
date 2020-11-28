@@ -200,7 +200,6 @@ export const getChannelMessages = async (channelId) => {
 };
 
 const uploadCsv = ({ key, csv }) => new Promise((y, n) => {
-  console.log(key, csv);
   s3.upload({
     Bucket: process.env.CHAT_S3_BUCKET,
     Body: csv,
@@ -212,7 +211,7 @@ const uploadCsv = ({ key, csv }) => new Promise((y, n) => {
     }
 
     y(data);
-  })
+  });
 });
 
 const getSignedUrl = (key) => new Promise((y, n) => {
@@ -287,7 +286,7 @@ export const getUserByEmail = async ({ accountName, email }) => {
       statusCode: 400
     });
   }
-}
+};
 
 export const setUserMeta = async ({ uuid, name, email, avatar, accountName, sponsor }) => {
   try {
