@@ -244,9 +244,7 @@ export const createChannelMessagesCsv = async ({ channelId, messages }) => {
         return message;
       })
     );
-    const data = await uploadCsv( { key: `${channelId}-${moment().format('YYYY-MM-DD')}.csv`, csv });
-    console.log(data);
-    return data;
+    return await uploadCsv( { key: `${channelId}-${moment().format('YYYY-MM-DD')}.csv`, csv });
   } catch (e) {
     throw new BallotError({
       message: e,

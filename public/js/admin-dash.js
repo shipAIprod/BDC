@@ -767,8 +767,8 @@ const downloadChannelMessages = function(data, cb) {
     headers: {
       'Authorization': 'Bearer ' + token
     },
-    success: function(blob) {
-      saveAs(blob);
+    success: function(url) {
+      window.open(url);
     },
     error: function(err) {
       requestErrorHandler(err);
