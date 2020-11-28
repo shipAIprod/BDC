@@ -205,7 +205,7 @@ const uploadCsv = ({ key, csv }) => new Promise((y, n) => {
     Body: csv,
     ContentType: 'content/csv',
     Key: key,
-    Expires: 60
+    Expires: 300
   }, (err, url) => {
     if (err) {
       n(err);
@@ -222,7 +222,7 @@ export const createChannelMessagesCsv = async ({ channelId, messages }) => {
     const csv = json2csv.parse(
       messages.map(({ timetoken, entry, meta }) => {
         const message = {
-          date: timetoken / 10000,
+          date: moment(timetoken / 10000).format('YYYY-MM-DD HH:mm:ss'),
           senderUuid: meta.senderUuid,
           // sender: getters.userById(meta.senderUuid) || { 
           //   uuid: meta.senderUuid,
