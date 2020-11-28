@@ -589,7 +589,7 @@ export default new Vuex.Store({
     },
     async loadSettings({ commit, state }) {
       const { data: settings } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/settings`);
-      commit('setSettings', settings);
+      commit('setVisualSettings', settings);
     },
     async loadChannels({ commit, state }) {
       const { data: channels } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channels`);
