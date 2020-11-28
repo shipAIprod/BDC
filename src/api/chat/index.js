@@ -1,6 +1,7 @@
 import { body as checkBody } from 'express-validator';
 
 import * as chatLib from '../../lib/chat';
+import * as chatSettingsLib from '../../lib/chatSettings';
 import clients from '../event/clients';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import BallotError from '../../lib/errors/BallotError';
@@ -263,42 +264,68 @@ export const createUser = [
   checkBody('sponsor').optional().isBoolean().toBoolean(),
   handleValidationErrors,
   async (req, res, next) => {
-  try {
-    const {
-      data: {
-        user: {
-          accountName
-        }
-      },
-      body: {
-        email,
+    try {
+      const {
+        data: {
+          user: {
+            accountName
+          }
+        },
+        body: {
+          email,
+          name,
+          sponsor
+        },
+        file
+      } = req;
+      let avatar = (file || {}).key;
+      avatar = (avatar) ? getAvatarURL(avatar) : undefined;
+      const uuid = utils.uuidv4();
+      await chatLib.setUserMeta({
+        uuid,
         name,
+        email,
+        avatar,
+        accountName,
         sponsor
-      },
-      file
-    } = req;
-    let avatar = (file || {}).key;
-    avatar = (avatar) ? getAvatarURL(avatar) : undefined;
-    const uuid = utils.uuidv4();
-    await chatLib.setUserMeta({
-      uuid,
-      name,
-      email,
-      avatar,
-      accountName,
-      sponsor
-    });
-    res.json({ uuid });
-    clients.broadcast('/user', accountName, 'chatUser', {
-      action: 'create',
-      accountName,
-      uuid,
-      name,
-      email,
-      avatar,
-      sponsor
-    });
-  } catch (e) {
-    next(e);
+      });
+      res.json({ uuid });
+      clients.broadcast('/user', accountName, 'chatUser', {
+        action: 'create',
+        accountName,
+        uuid,
+        name,
+        email,
+        avatar,
+        sponsor
+      });
+    } catch (e) {
+      next(e);
+    }
   }
-}];
+];
+
+export const updateSettings = [
+  async (req, res, next) => {
+    try {
+      const {
+        data: {
+          user: {
+            accountName
+          }
+        },
+        body: {
+          settings
+        }
+      } = req;
+      const newSettings = await chatSettingsLib.updateSettings({ accountName, settings });
+      res.sendStatus(200);
+      clients.broadcast('/user', accountName, 'chatSettings', {
+        action: 'update',
+        settings: newSettings
+      });
+    } catch (e) {
+      next(e);
+    }
+  }
+];

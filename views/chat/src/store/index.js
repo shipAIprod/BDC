@@ -269,6 +269,16 @@ export default new Vuex.Store({
     }
   },
   actions: {
+    chatSettings({ commit }, { action, payload }) {
+      console.log('chat user ws', action, payload);
+      switch(action) {
+        case 'chatSettings':
+          switch(payload.action) {
+            case 'update':
+              commit('setSettings', payload.settings)
+          }
+      }
+    },
     resetChatMessages({ getters, commit }, data) {
       console.log('chat messages ws', data);
       switch(data.action) {

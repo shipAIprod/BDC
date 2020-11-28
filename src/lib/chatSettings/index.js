@@ -1,0 +1,33 @@
+import ddb from '../../modules/DDBConnection';
+import BallotError from '../errors/BallotError';
+
+export const DEFAULT_CHAT_SETTINGS = {
+  groupChannelLabel: 'Channels',
+  directChannelLabel: 'Direct Messages',
+  sidebarBackgroundColor: '#EAEBEF',
+  bodyBackgroundColor: '#FFFFFF'
+};
+
+export const updateSettings = async ({ accountName, settings }) => {
+  try {
+    const ExpressionAttributeValues = {};
+    for (const key in settings) {
+      ExpressionAttributeValues[`:${key}`] = settings[key];
+    }
+    return await ddb.update({
+      TableName: 'chat-settings',
+      Key: {
+        chatId: accountName
+      },
+      UpdateExpression: `SET ${Object.keys(DEFAULT_CHAT_SETTINGS).map((setting) => `${setting} = :${setting}`)}`,
+      ExpressionAttributeValues,
+      ReturnValues: 'ALL_NEW'
+    }).promise();
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'UPDATE_CHAT_SETTINGS',
+      statusCode: 500
+    });
+  }
+};
