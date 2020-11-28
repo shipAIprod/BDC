@@ -167,6 +167,26 @@ export const getChannel = async ({ channelGroup, channelId }) => {
   }
 };
 
+export const getUsers = async (channelGroup) => {
+  try {
+    const pubnub = init(ADMIN_UUID);
+    const { data } = await pubnub.objects.getAllUUIDMetadata({
+      include: {
+        totalCount: true,
+        customFields: true
+      },
+      filter: `custom.channelGroup == '${channelGroup}'`
+    });
+    return data;
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'CHAT_GET_USERS',
+      statusCode: 500
+    });
+  }
+};
+
 const getMessages = async ({ channelId, startTimeToken }) => {
   const pubnub = init(ADMIN_UUID);
   return await pubnub.history({
@@ -228,20 +248,35 @@ const getSignedUrl = (key) => new Promise((y, n) => {
   });
 });
 
-export const createChannelMessagesCsv = async ({ channelId, messages }) => {
+export const createChannelMessagesCsv = async ({ channelId, messages, users }) => {
   try {
     const pubnub = init(ADMIN_UUID);
-    const json2csv = new Parser({ fields: ['date', 'type', 'text', 'attachment', 'senderUuid'] });
+    const json2csv = new Parser({ 
+      fields: [
+        'date',
+        'type',
+        'text',
+        'attachment',
+        'senderId',
+        'senderName',
+        'senderEmail',
+        'senderRole',
+        'senderAvater'
+      ]
+    });
     const csv = json2csv.parse(
       messages.map(({ timetoken, entry, meta }) => {
+        const sender = users.find((user) => user.id === meta.senderUuid);
         const message = {
           date: moment(timetoken / 10000).format('MM/DD/YYYY h:mm:ss a'),
-          senderUuid: meta.senderUuid,
-          // sender: getters.userById(meta.senderUuid) || { 
-          //   uuid: meta.senderUuid,
-          //   name: 'Unknown'
-          // }
+          senderId: meta.senderUuid,
         };
+        if (sender) {
+          message.senderName = sender.name;
+          message.senderEmail = sender.email || '';
+          message.senderRole = (sender.custom || {}).sponsor ? 'Sponsor' : 'Guest';
+          message.senderAvater = (sender.custom || {}).avater || '';
+        }
         if (entry.file) {
           message.type = 'attachment';
           message.text = entry.message.text;

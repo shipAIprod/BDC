@@ -67,6 +67,26 @@ export const attachChannelMessages = async (req, res, next) => {
   }
 };
 
+export const attachUsers = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          accountName
+        }
+      }
+    } = req;
+    const users = await chatLib.getUsers(accountName);
+    req.data = {
+      ...req.data,
+      users
+    };
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
 export const getChannelMessagesDownload = async (req, res, next) => {
   try {
     const {
@@ -74,10 +94,11 @@ export const getChannelMessagesDownload = async (req, res, next) => {
         channel: {
           id: channelId
         },
+        users,
         messages
       }
     } = req;
-    const url = await chatLib.createChannelMessagesCsv({ channelId, messages });
+    const url = await chatLib.createChannelMessagesCsv({ channelId, messages, users });
     return res.json({ url });
   } catch (e) {
     next(e);
