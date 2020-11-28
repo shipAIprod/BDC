@@ -13,10 +13,10 @@ const s3 = new AWS.S3();
 const ADMIN_UUID = 'excitem';
 
 const init = (uuid) => new PubNub({
-    publishKey: process.env.PUBNUB_PUBLISH_KEY,
-    subscribeKey: process.env.PUBNUB_SUBSCRIBE_KEY,
-    uuid
-  });
+  publishKey: process.env.PUBNUB_PUBLISH_KEY,
+  subscribeKey: process.env.PUBNUB_SUBSCRIBE_KEY,
+  uuid
+});
 
 export const createChannel = async ({ channelId, channelGroup }) => {
   try {
@@ -201,19 +201,31 @@ export const getChannelMessages = async (channelId) => {
 
 const uploadCsv = ({ key, csv }) => new Promise((y, n) => {
   console.log(key, csv);
-  s3.getSignedUrl('putObject', {
+  s3.upload({
     Bucket: process.env.CHAT_S3_BUCKET,
-    ACL: 'public-read',
-    ContentType: 'text/csv',
     Body: csv,
+    ContentType: 'text/csv',
     Key: key
-  }, (err, url) => {
+  }, (err, data) => {
     if (err) {
       n(err);
     }
 
-    y(url);
+    y(data.Location);
   });
+  // s3.getSignedUrl('putObject', {
+  //   Bucket: process.env.CHAT_S3_BUCKET,
+  //   ACL: 'public-read',
+  //   ContentType: 'text/csv',
+  //   Body: csv,
+  //   Key: key
+  // }, (err, url) => {
+  //   if (err) {
+  //     n(err);
+  //   }
+
+  //   y(url);
+  // });
 });
 
 export const createChannelMessagesCsv = async ({ channelId, messages }) => {
