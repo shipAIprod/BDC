@@ -200,12 +200,13 @@ export const getChannelMessages = async (channelId) => {
 };
 
 const uploadCsv = ({ key, csv }) => new Promise((y, n) => {
+  console.log(key, csv);
   s3.getSignedUrl('putObject', {
     Bucket: process.env.CHAT_S3_BUCKET,
     Body: csv,
-    ContentType: 'content/csv',
+    ContentType: 'text/csv',
     Key: key,
-    Expires: 300
+    Expires: 60
   }, (err, url) => {
     if (err) {
       n(err);
