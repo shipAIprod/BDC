@@ -314,10 +314,15 @@ export const updateSettings = [
             accountName
           }
         },
-        body: {
-          settings
-        }
+        body: settings
       } = req;
+      
+      for (const key in settings) {
+        if (!chatSettingsLib.DEFAULT_CHAT_SETTINGS[key]) {
+          delete settings[key];
+        }
+      }
+
       const newSettings = await chatSettingsLib.updateSettings({ accountName, settings });
       res.sendStatus(200);
       clients.broadcast('/user', accountName, 'chatSettings', {

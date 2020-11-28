@@ -132,10 +132,7 @@ $('.service-name button').on('click', function(e) {
 
 $('#update-chat-settings-button').on('click', function(e) {
   e.preventDefault();
-  updateSettings({
-    userId: userId,
-    settings: JSON.parse($('#chatSettings').val())
-  });
+  updateSettings(userId, JSON.parse($('#chatSettings').val()));
 });
 
 $('#add-channel-button').on('click', function(e) {
@@ -776,14 +773,11 @@ const removeChannel = function(data, cb) {
   });
 }
 
-const updateSettings = function(data, cb) {
-  const formData = new FormData();
-  formData.append('settings', data.settings);
-
+const updateSettings = function(userId, data, cb) {
   $.ajax({
-    url: basePath + 'api/v1/user/' + data.userId +  '/chat/settings',
+    url: basePath + 'api/v1/user/' + userId +  '/chat/settings',
     type: 'POST',
-    data: formData,
+    data: data,
     headers: {
       'Authorization': 'Bearer ' + token
     },
