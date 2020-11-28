@@ -14,12 +14,12 @@
       </div>
     </transition>
     <transition appear name="fade">
-      <section v-if="init" class="sidebar" :style="{ backgroundColor: settings.sidebarBackgroundColor }">
+      <section v-if="init" class="sidebar" :style="{ backgroundColor: visualSettings.sidebarBackgroundColor }">
         <Groups />
         <Users />
       </section>
     </transition>
-    <section class="messenger" :style="{ backgroundColor: settings.bodyBackgroundColor }">
+    <section class="messenger" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
       <transition appear name="fade">
         <Messenger v-if="activeChannel" />
       </transition>
@@ -86,7 +86,7 @@ export default {
       'channelGroup',
       'ballotWSConnected',
       'sidebarOpen',
-      'settings'
+      'visualSettings'
     ])
   },
   watch: {

@@ -1,6 +1,6 @@
 <template>
   <section v-if="!channelsInit || (channelsInit && groupChannels.length)">
-    <h5>{{settings.groupChannelLabel}}</h5>
+    <h5>{{visualSettings.groupChannelLabel}}</h5>
   
     <Notification 
       v-if="!(groupChannels || []).length"
@@ -41,7 +41,7 @@ export default {
       'channelGroup',
       'channelGroupConnected',
       'channelGroupLoaded',
-      'settings'
+      'visualSettings'
     ])
   }
 }

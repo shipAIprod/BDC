@@ -1,6 +1,6 @@
 <template>
   <section>
-    <h5>{{settings.directChannelLabel}}</h5>
+    <h5>{{visualSettings.directChannelLabel}}</h5>
 
     <Notification 
       v-if="!activeUsers.length && !recentUsers.length"
@@ -57,7 +57,7 @@ export default {
     ]),
     ...mapState([
       'activeUser',
-      'settings'
+      'visualSettings'
     ])
   }
 }

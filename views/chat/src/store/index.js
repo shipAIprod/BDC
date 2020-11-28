@@ -27,7 +27,7 @@ export default new Vuex.Store({
     chatApi: null,
     activeUser: null,
     activeChannel: null,
-    settings: {},
+    visualSettings: {},
     channels: [],
     users: [],
     typingInterval: undefined,
@@ -130,8 +130,8 @@ export default new Vuex.Store({
       state.uuid = uuid;
       localStorage.uuid = uuid;
     },
-    setSettings(state, settings) {
-      state.settings = settings;
+    setVisualSettings(state, settings) {
+      state.visualSettings = settings;
     },
     setActiveUser(state, user) {
       state.activeUser = user;
@@ -275,7 +275,7 @@ export default new Vuex.Store({
         case 'chatSettings':
           switch(payload.action) {
             case 'update':
-              commit('setSettings', payload.settings)
+              commit('setVisualSettings', payload.settings)
           }
       }
     },

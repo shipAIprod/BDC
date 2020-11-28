@@ -4,7 +4,7 @@
       <History />
     </div>
     <div class="communicator">
-      <div class="inner" :style="{ backgroundColor: settings.bodyBackgroundColor }">
+      <div class="inner" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
         <Communicator />
       </div>
       <div class="spacer"></div>
@@ -25,7 +25,7 @@ export default {
   },
   computed: {
     ...mapState([
-      'settings'
+      'visualSettings'
     ])
   }
 }
