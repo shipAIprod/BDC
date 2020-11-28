@@ -204,8 +204,7 @@ const uploadCsv = ({ key, csv }) => new Promise((y, n) => {
   s3.getSignedUrl('putObject', {
     Bucket: process.env.CHAT_S3_BUCKET,
     Body: csv,
-    Key: key,
-    Expires: 3600
+    Key: key
   }, (err, url) => {
     if (err) {
       n(err);
