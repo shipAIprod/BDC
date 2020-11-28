@@ -82,9 +82,9 @@ export const downloadChannelMessagesCsv = (req, res, next) => {
     // res.header('Content-Type', 'application/octet-stream');
     res.header('Access-Control-Expose-Headers', 'Content-Disposition');
     res.header('Content-Disposition', 'attachment; filename="messages.csv"');
-    console.log(csv);
+    // console.log(csv);
     // res.attachment('messages.csv');
-    return res.send(csv);
+    return res.sendFile(csv);
   } catch (e) {
     next(e);
   }
