@@ -139,7 +139,7 @@ export const getUser = async (uuid) => {
   }
 };
 
-export const getChannel = async ({ accountName, channelId }) => {
+export const getChannel = async ({ channelGroup, channelId }) => {
   try {
     const pubnub = init(ADMIN_UUID);
     const { data } = await pubnub.objects.getChannelMetadata({
@@ -147,7 +147,7 @@ export const getChannel = async ({ accountName, channelId }) => {
       include: {
         customFields: true
       },
-      filter: `custom.channelGroup == '${accountName}'`
+      filter: `custom.channelGroup == '${channelGroup}'`
     });
     return data;
   } catch (e) {

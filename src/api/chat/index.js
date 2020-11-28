@@ -26,7 +26,14 @@ export const attachGuest = async (req, res, next, guestId) => {
 
 export const attachChannel = async (req, res, next, channelId) => {
   try {
-    const channel = await chatLib.getChannel(channelId);
+    const {
+      data: {
+        user: {
+          accountName: channelGroup
+        }
+      }
+    } = req;
+    const channel = await chatLib.getChannel({ channelGroup, channelId });
     if (!channel) {
       throw new BallotError({ message: 'channel not found', id: 'CHANNEL_NOT_FOUND', statusCode: 404 });
     }
