@@ -67,7 +67,7 @@ export const attachChannelMessages = async (req, res, next) => {
   }
 };
 
-export const downloadChannelMessagesCsv = (req, res, next) => {
+export const getChannelMessagesDownload = async (req, res, next) => {
   try {
     const {
       data: {
@@ -77,14 +77,8 @@ export const downloadChannelMessagesCsv = (req, res, next) => {
         messages
       }
     } = req;
-    const csv = chatLib.createChannelMessagesCsv({ channelId, messages });
-    res.header('Content-Type', 'text/csv');
-    // res.header('Content-Type', 'application/octet-stream');
-    res.header('Access-Control-Expose-Headers', 'Content-Disposition');
-    res.header('Content-Disposition', 'attachment; filename="messages.csv"');
-    // console.log(csv);
-    // res.attachment('messages.csv');
-    return res.send(csv);
+    const url = await chatLib.createChannelMessagesCsv({ channelId, messages });
+    return res.json({ url });
   } catch (e) {
     next(e);
   }

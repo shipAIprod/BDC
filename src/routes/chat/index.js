@@ -16,7 +16,7 @@ router.delete('/channel/:channelId',
 );
 router.get('/channel/:channelId/messages/download',
   chatApi.attachChannelMessages,
-  chatApi.downloadChannelMessagesCsv
+  chatApi.getChannelMessagesDownload
 );
 router.delete('/messages',
   chatApi.checkOwner,

@@ -1,7 +1,15 @@
+import AWS from 'aws-sdk';
 import PubNub from 'pubnub';
 import BallotError from '../errors/BallotError';
 import { Parser } from 'json2csv';
+import moment from 'moment';
 
+AWS.config.update({
+  accessKeyId: process.env.AWS_API_GW_ACCESS_KEY,
+  secretAccessKey: process.env.AWS_API_GW_ACCESS_SECRET,
+  region: 'us-east-1'
+});
+const s3 = new AWS.S3();
 const ADMIN_UUID = 'excitem';
 
 const init = (uuid) => new PubNub({
@@ -195,7 +203,7 @@ export const createChannelMessagesCsv = async ({ channelId, messages }) => {
   try {
     const pubnub = init(ADMIN_UUID);
     const json2csv = new Parser({ fields: ['date', 'type', 'text', 'attachment', 'senderUuid'] });
-    return json2csv.parse(
+    const csv = json2csv.parse(
       messages.map(({ timetoken, entry, meta }) => {
         const message = {
           date: timetoken / 10000,
@@ -220,6 +228,23 @@ export const createChannelMessagesCsv = async ({ channelId, messages }) => {
         return message;
       })
     );
+    const data = await (new Promise((y, n) => {
+      s3.upload({
+        Bucket: process.env.CHAT_S3_BUCKET,
+        ACL: 'public-read',
+        Body: csv,
+        ContentType: 'content/csv',
+        Key: `${channelId + moment().format('YYYY-MM-DD')}.thumbnail.png`
+      }, (err, data) => {
+        if (err) {
+          n(err);
+        }
+
+        y(data);
+      });
+    }))();
+    console.log(data);
+    return data;
   } catch (e) {
     throw new BallotError({
       message: e,
