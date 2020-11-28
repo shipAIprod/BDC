@@ -203,6 +203,7 @@ const uploadCsv = ({ key, csv }) => new Promise((y, n) => {
   console.log(key, csv);
   s3.getSignedUrl('putObject', {
     Bucket: process.env.CHAT_S3_BUCKET,
+    ACL: 'public-read',
     Body: csv,
     Key: key
   }, (err, url) => {
