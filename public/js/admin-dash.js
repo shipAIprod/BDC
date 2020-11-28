@@ -760,20 +760,8 @@ const removeChannel = function(data, cb) {
   });
 }
 
-const downloadChannelMessages = function(data, cb) {
-  $.ajax({
-    url: basePath + 'api/v1/user/' + data.userId +  '/chat/channel/' + data.channelId  + '/messages/download',
-    type: 'GET',
-    headers: {
-      'Authorization': 'Bearer ' + token
-    },
-    success: function() {
-      cb();
-    },
-    error: function(err) {
-      requestErrorHandler(err);
-    }
-  });
+const downloadChannelMessages = function(data) {
+  window.open(basePath + 'api/v1/user/' + data.userId +  '/chat/channel/' + data.channelId  + '/messages/download');
 }
 
 const removeChatGuest = function(data, cb) {
