@@ -10,7 +10,7 @@
         Click to start typing your answer…
       </a>
       <transition appear name="feedback">
-        <div class="form-group form-group-q mb-0" v-if="isShow">
+        <div class="form-group form-group-q mb-0" v-show="isShow">
           <textarea class="form-control form-area form-question form-counted"
                     placeholder="Click to start typing..."
                     data-inputlength="100" spellcheck="false"
@@ -18,7 +18,7 @@
                     v-model="feedback"
           >
           </textarea>
-          <span class="counter">100</span>
+          <span class="counter" v-bind:class="{'invalid-counter': charactersLeft < 0}">{{charactersLeft}}</span>
         </div>
       </transition>
     </div>
@@ -44,7 +44,7 @@ import NextButton from './NextButton';
 import StoryButton from './StoryButton';
 
 export default {
-  name: 'Options',
+  name: 'Feedback',
   components: {
     VoteButton,
     NextButton,
@@ -54,6 +54,7 @@ export default {
     return {
       vote: () => {},
       isShow: false,
+      MAX_CHARACTERS: 300
     };
   },
   computed: {
@@ -82,6 +83,11 @@ export default {
       set(value) {
         this.$store.commit('setFeedback', value)
       }
+    },
+    charactersLeft() {
+      const count = this.MAX_CHARACTERS - this.feedback.length;
+      this.$store.commit(count < 0 || count === this.MAX_CHARACTERS ? 'disableVoting' : 'enableVoting');
+      return count;
     }
   },
   methods: {
@@ -350,6 +356,9 @@ section {
     font-size: 11px;
     min-width: 24px;
     text-align: center;
+  }
+  .invalid-counter {
+    background-color: #ff0000de;
   }
   .form-question {
     height: 120px;

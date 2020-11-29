@@ -21,7 +21,7 @@
         <Question v-if="loaded" />
       </transition>
       <Options v-if="loaded && pollType ==='poll'" />
-      <Feedback v-if="loaded && isFeedbackType" />
+      <Feedback v-if="loaded && isFeedbackPoll" />
       <transition name="block-5">
         <PoweredBy v-if="loaded" />
       </transition>
@@ -96,7 +96,7 @@ export default {
       'isDynamicLink',
       'headerEnabled',
       'pollType',
-      'isFeedbackType'
+      'isFeedbackPoll'
     ])
   },
   watch: {
@@ -114,7 +114,7 @@ export default {
       }
     },
     pollId(newPollId) {
-      if(!this.websocketConnected || this.oldPollId === newPollId) return;
+      if (!this.websocketConnected || this.oldPollId === newPollId) return;
       this.oldPollId && this.$socket.sendObj({
         action: 'leave',
         groupName: `/poll:${this.oldPollId}`
@@ -125,7 +125,7 @@ export default {
       });
     },
     templateName(name) {
-      if(name !== 'nextGen') {
+      if (name !== 'nextGen') {
         window.location.reload();
       }
     }

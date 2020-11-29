@@ -7,7 +7,7 @@
     <button :style="{ fontFamily: fontFamilyCSS }"
       id="btn-multivote"
       v-on:click="submit($event)"
-      :disabled="!isVoteable || votingComplete || !votingEnabled || !selectedOptions.length"
+      :disabled="!isVoteable || votingComplete || !votingEnabled || (pollType === 'poll' && !selectedOptions.length)"
     >
       {{buttonText}}
     </button>
@@ -29,7 +29,7 @@ export default {
   },
   computed: {
     ...mapState(['votingEnabled', 'votingComplete', 'cornerStyle', 'fontLoaded']),
-    ...mapGetters(['selectedOptions', 'fontFamilyCSS', 'isVoteable', 'buttonText'])
+    ...mapGetters(['selectedOptions', 'fontFamilyCSS', 'isVoteable', 'buttonText', 'pollType'])
   },
   methods: {
     ...mapActions([
@@ -39,10 +39,13 @@ export default {
     async _submit(event) {
       event.preventDefault();
       // const recaptchaToken = await this.$recaptcha('vote');
-      this.submitFeedback()
-      await this.vote({
-        recaptchaToken: null
-      });
+      if (this.pollType === 'poll') {
+        await this.vote({
+          recaptchaToken: null
+        });
+      } else {
+        await this.submitFeedback();
+      }
     }
   },
   created() {
