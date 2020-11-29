@@ -174,7 +174,7 @@ export default new Vuex.Store({
     thankYouMessage(state) {
       return state.thankYouMessage;
     },
-    isFeedbackType(state) {
+    isFeedbackPoll(state) {
       return ['wordCloud', 'qa'].includes(state.pollType);
     }
   },
@@ -198,6 +198,9 @@ export default new Vuex.Store({
     },
     disableVoting(state) {
       state.votingEnabled = false;
+    },
+    enableVoting(state) {
+      state.votingEnabled = true;
     },
     completeVoting(state) {
       state.votingComplete = true;
@@ -362,7 +365,7 @@ export default new Vuex.Store({
         commit('setActive', isActive);
         commit('setQuestion', question);
         commit('setPollType', pollType);
-        if (getters.isFeedbackType) {
+        if (getters.isFeedbackPoll) {
           commit('setThankYouMessage', 'Thank you for your feedback');
           commit('setButtonText', 'Submit');
         }
