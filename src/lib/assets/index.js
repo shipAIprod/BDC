@@ -92,3 +92,9 @@ export const remove = async (assetId, userId) => {
     throw new BallotError({ message: err, id: 'REMOVE_ASSET', statusCode: 500 });
   }
 };
+
+export const getInboundPhoneNumbers = (data) => {
+  return data
+    .filter(({ field1 }) => field1 && !isNaN(Number(field1)))
+    .map(({ field1 }) => field1);
+}

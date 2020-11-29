@@ -5,6 +5,7 @@ import md5 from 'md5';
 import Request from 'request';
 import sharp from 'sharp';
 
+const csv = require('csvtojson');
 import * as controller from '../../controllers/asset';
 import clients from '../event/clients';
 import * as assetLib from '../../lib/assets';
@@ -222,11 +223,37 @@ const removeFromPolls = async (req, res, next) => {
   }
 };
 
+const readCSVContent = (req, res, next) => {
+  try {
+    const upload = multer({}).single('filename');
+    upload(req, res, (err) => {
+      if (err || !(req.file || {}).buffer) {
+        return next(new BallotError({
+          message: 'Failed to upload file',
+          id: 'READ_CSV_CONTENT',
+          statusCode: 400
+        }));
+      }
+      csv({
+        noheader: true
+      })
+      .fromString(req.file.buffer.toString())
+      .then((csvRow) => {
+        req.body.phoneNumbers = assetLib.getInboundPhoneNumbers(csvRow);
+        next();
+      });
+    });
+  } catch (e) {
+    next(e);
+  }
+}
+
 export default {
   uploadFromFormData,
   associate,
   getMetaData,
   remove,
   removeFromPolls,
-  attachToRequest
+  attachToRequest,
+  readCSVContent
 };
