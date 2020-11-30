@@ -1,5 +1,10 @@
 /* General */
+html {
+  height: 100%;
+}
+
 body {
+  height: 100%;
   color: #9AA1BA;
   background: #2F323B;
 }
@@ -1464,7 +1469,7 @@ body.no-header .grid {
 
 @media only screen and (max-width: 767px) {
   .grid {
-    height: 100vh;
+    height: 100%;
   }
 
   .grid-body {
