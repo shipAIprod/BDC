@@ -16,7 +16,8 @@ var PollSettings = (function(settingsURL, previewData, demoMode, storage, req) {
     if ((demoMode || !settingsURL) && previewData) {
       storage.publish('pollSettings', { pollInfo: JSON.parse(previewData) } );
     } else {
-      get().then(function(data) {
+      get()
+      .then(function(data) {
         storage.publish('pollSettings', data);
       }).catch(function(err) {
         // TODO: Noty?

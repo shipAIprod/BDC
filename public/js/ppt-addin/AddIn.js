@@ -7,7 +7,7 @@ var AddIn = (function($, Office, storage, UiNotification, urls, request) {
       if (result && result.status === Office.AsyncResultStatus.Failed) {
         return UiNotification.new('Failed to save settings', {
           type: 'error',
-          timeout: true,
+          timeout: true
         });
       }
       location.href = url;
@@ -129,6 +129,7 @@ var AddIn = (function($, Office, storage, UiNotification, urls, request) {
       store && storage.newInstanceStore(store);
       getActiveFileView(function(mode) {
         storage.setInstanceMode(mode);
+        storage.setPlatform(info.platform);
         cb(typeof store === 'object');
       });
     });

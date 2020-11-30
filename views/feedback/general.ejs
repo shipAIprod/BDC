@@ -144,6 +144,7 @@
       </li>
     </ul>
   </div>
+  <%- include('components/navigation-header'); %>
   <footer class="footer" data-iframe-height="1"></footer>
   <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/es6-promise@4/dist/es6-promise.auto.min.js"></script>
@@ -172,10 +173,14 @@
           initPollId = '<%- initPollId %>',
           accountName = '<%- accountName %>',
           viewType = '<%- viewType %>',
+          lastWebPollId = '<%- lastWebPollId %>',
           demoMode = <%- demoMode %>,
           demoData = <%- pollInfo %>,
           pollSettingsLink = '<%- pollSettingsLink %>',
           previewData = '<%- previewData %>',
+          activeLinkParams = '<%- activeLinkParams %>',
+          audienceQaLink = '<%- audienceQaLink %>',
+          audienceQaEnabled = '<%- audienceQaEnabled %>',
           options = {},
           UIElements = {
             onAnimation: '.animatedin',
@@ -206,11 +211,11 @@
   <script src="static/js/presentation/2.0/qr-code.js<%- versionSuffix %>"></script>
   <script src="static/js/play/pollSettings.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/data/pollStore.js<%- versionSuffix %>"></script>
-  <script src="static/js/feedback/feedbackList.js"></script>
-  <script src="static/js/play/view/stayTuned.js"></script>
-  <script src="static/js/feedback/pollUI.js"></script>
-  <script src="static/js/feedback/feedbackUI.js"></script>
-  <script src="static/js/feedback/main.js"></script>
+  <script src="static/js/feedback/feedbackList.js<%- versionSuffix %>"></script>
+  <script src="static/js/play/view/stayTuned.js<%- versionSuffix %>"></script>
+  <script src="static/js/feedback/pollUI.js<%- versionSuffix %>"></script>
+  <script src="static/js/feedback/feedbackUI.js<%- versionSuffix %>"></script>
+  <script src="static/js/feedback/main.js<%- versionSuffix %>"></script>
 </body>
 
 </html>

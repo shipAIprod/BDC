@@ -126,10 +126,9 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
   function populateStore(havePollInfo) {
     if (demoMode && demoData) {
       loadDemoData(demoData);
-      setTimeout(function() {
+      return setTimeout(function() {
         notifyListeners('newActive');
       }, 0);
-      return;
     }
     var getPollSupplementaryInfo = function() {
       loadPollSettings(function() {
@@ -143,7 +142,11 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
 
     if (!havePollInfo) {
       setPollInfo(function(err) {
-        if (err) return;
+        if (err) {
+          return setTimeout(function() {
+            notifyListeners('newActive');
+          }, 0);
+        };
         getPollSupplementaryInfo();
       });
     } else {
@@ -168,7 +171,6 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
 
   // Need to re-initialize store
   function onPollNew(data) {
-    console.log('onPollNew', data);
     if (data.response && switchOnNewPoll) {
       pollInfo = data.response;
       listenForNewPollId(+data.response.id, true);
@@ -302,6 +304,10 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
     };
   }
 
+  function isVoteable() {
+    return isWebEnabled() && (viewType === 'dynamic' ? (pollInfo || {}).isActive : true);
+  }
+
   function loadNext(cb) {
     if (!links.nextPoll) return false;
     request.get({
@@ -333,7 +339,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
     active = pollInfo.isActive || false;
     pollType = pollInfo.type || 'poll';
   }
-//@todo review this / move to SLS
+
+  //@todo review this / move to SLS
   // This is called when the user clicks the next/prev links
   function setPollInfo(cb) {
     if (!pollId) return cb(true);
@@ -785,6 +792,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
     feedback: getFeedbackForView,
     feedbackDiff: feedbackDelta,
     mediumState: isVotingEnabled,
+    isVoteable: isVoteable,
     toggleActive: toggleActive,
     active: isActive,
     type: getType,

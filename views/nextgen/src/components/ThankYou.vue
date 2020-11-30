@@ -103,4 +103,11 @@ section {
     opacity: 1;
   }
 }
+
+.isHorizontal {
+  section {
+    display: inline-flex;
+    margin-bottom: 12px;
+  }
+}
 </style>

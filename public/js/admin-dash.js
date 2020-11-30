@@ -7,14 +7,14 @@ let users = [];
 $(".find-user .submit").on('click', function(ev) {
   ev.preventDefault();
   tokenCheck();
-  UiNotification.new("Waiting for Data...", {
-    type: "warning",
+  UiNotification.new('Waiting for Data...', {
+    type: 'warning',
     timeout: true
   });
   const email = $(".find-user .email").val().trim().toLowerCase();
   if (!email) {
-    UiNotification.new("Please enter an email to search", {
-      type: "error",
+    UiNotification.new('Please enter an email to search', {
+      type: 'error',
       timeout: true
     });
     return;
@@ -25,13 +25,13 @@ $(".find-user .submit").on('click', function(ev) {
 $('.send-notification').on('click', function(ev) {
   ev.preventDefault();
   if(!$('#notification-message').val().length) {
-    return UiNotification.new("Message required to send notification", {
-      type: "error",
+    return UiNotification.new('Message required to send notification', {
+      type: 'error',
       timeout: true
     });
   } else if(!$('#notification-recipients').val().length) {
-    return UiNotification.new("Recipients required to send notification", {
-      type: "error",
+    return UiNotification.new('Recipients required to send notification', {
+      type: 'error',
       timeout: true
     });
   }
@@ -54,22 +54,22 @@ $('.send-notification').on('click', function(ev) {
 $(".update").on('click', function(ev) {
   ev.preventDefault();
   tokenCheck();
-  UiNotification.new("Updating user data", {
-    type: "warning",
+  UiNotification.new('Updating user data', {
+    type: 'warning',
     timeout: true
   });
   var collectedNewData = collectNewData();
   var email = getLatestEmail();
   if (collectedNewData.newEmail && !isEmailValid(collectedNewData.newEmail)) {
-    UiNotification.new("Email address is not valid", {
-      type: "error",
+    UiNotification.new('Email address is not valid', {
+      type: 'error',
       timeout: true
     });
     return;
   }
   if (collectedNewData.newNumber && !isPhoneValid(collectedNewData.newNumber)) {
-    UiNotification.new("Phone number is not valid", {
-      type: "error",
+    UiNotification.new('Phone number is not valid', {
+      type: 'error',
       timeout: true
     });
     return;
@@ -80,7 +80,7 @@ $(".update").on('click', function(ev) {
 $(".delete-user").on('click', function(ev) {
   ev.preventDefault();
   tokenCheck();
-  if (confirm("Are you sure you would like to remove this user's data?")) {
+  if (confirm('Are you sure you would like to remove this user\'s data?')) {
     deleteUser(userId);
   }
 });
@@ -239,6 +239,26 @@ $('#reset-messages').on('click', function(e) {
   resetMessages(channelIds);
 });
 
+$('#upload-phone-numbers').on('click', function (e) {
+  const fileInput = $('#file-phone-numbers')[0];
+  if (!((fileInput || {}).files || []).length) {
+    UiNotification.new('please upload CSV file', {
+      type: 'error',
+      timeout: true
+    });
+    return;
+  }
+  const data = new FormData();
+  data.append('filename', fileInput.files[0]);
+  uploadInboundPhoneNumbers(data);
+});
+
+$('#remove-inbound-phone').on('click', function(e) {
+  e.preventDefault();
+  const inboundPhoneNumber = $('#inbound-phone').val();
+  Number(inboundPhoneNumber) && removeInboundPhoneNumber(inboundPhoneNumber);
+});
+
 const tokenCheck = function() {
   if (!token) {
     window.location.href = redirectPath;
@@ -285,7 +305,7 @@ const collectNewData = function() {
 
 const showErrorMessage = function(message) {
   UiNotification.new(message, {
-    type: "error",
+    type: 'error',
     timeout: true
   });
 };
@@ -309,8 +329,8 @@ const notifyUsers = function(data) {
       'Authorization': 'Bearer ' + token
     },
     success: function() {
-      UiNotification.new("Notifying users...", {
-        type: "success",
+      UiNotification.new('Notifying users...', {
+        type: 'success',
         timeout: true
       });
     },
@@ -339,8 +359,8 @@ const updateUserData = function(newData, email) {
       'Authorization': 'Bearer ' + token
     },
     success: function() {
-      UiNotification.new("Successfully updated user data", {
-        type: "success",
+      UiNotification.new('Successfully updated user data', {
+        type: 'success',
         timeout: true
       });
       $('.user-info').hide();
@@ -348,11 +368,11 @@ const updateUserData = function(newData, email) {
       getUserByEmail(email);
     },
     error: function(err) {
-      var message = "";
+      var message = '';
       if (err.status === 409) {
-        message = "Account name or email already taken";
+        message = 'Account name or email already taken';
       } else {
-        message = "Something went wrong when updating user information. Please check your input fields and try again";
+        message = 'Something went wrong when updating user information. Please check your input fields and try again';
       }
       requestErrorHandler(err, message);
     }
@@ -367,8 +387,8 @@ const deleteUser = function(userId) {
       'Authorization': 'Bearer ' + token
     },
     success: function() {
-      UiNotification.new("Deleting user account, isupport will be emailed when it's done", {
-        type: "warning",
+      UiNotification.new('Deleting user account, isupport will be emailed when it\'s done', {
+        type: 'warning',
         timeout: true
       });
       $('.update-user').hide();
@@ -456,7 +476,7 @@ const addPhoneNumbers = function(userId, phoneNumberCount) {
 };
 
 const removePhoneNumber = function(serviceSid, phoneSid, cb) {
-  if (!confirm("Are you sure you want to remove phone number from messaging service")) return;
+  if (!confirm('Are you sure you want to remove phone number from messaging service')) return;
   $.ajax({
     url: basePath + 'admin/messagingService/' + serviceSid + '/phoneNumber/' + phoneSid,
     type: 'DELETE',
@@ -464,8 +484,8 @@ const removePhoneNumber = function(serviceSid, phoneSid, cb) {
       'Authorization': 'Bearer ' + token
     },
     success: function() {
-      UiNotification.new("Successfully removed phone number from messaging service", {
-        type: "success",
+      UiNotification.new('Successfully removed phone number from messaging service', {
+        type: 'success',
         timeout: true
       });
       cb(true);
@@ -522,7 +542,7 @@ const getMessagingService = function(userId, cb) {
 };
 
 const removeMessagingService = function(serviceSid, phoneSID, userId) {
-  if (!confirm("Are you sure you want to remove the messaging service")) return;
+  if (!confirm('Are you sure you want to remove the messaging service')) return;
   $.ajax({
     url: basePath + 'admin/messagingService/' + serviceSid,
     type: 'DELETE',
@@ -530,8 +550,8 @@ const removeMessagingService = function(serviceSid, phoneSID, userId) {
       'Authorization': 'Bearer ' + token
     },
     success: function() {
-      UiNotification.new("Successfully removed messaging service", {
-        type: "success",
+      UiNotification.new('Successfully removed messaging service', {
+        type: 'success',
         timeout: true
       });
       showMessagingService(userId);
@@ -568,8 +588,8 @@ const getUserByEmail = function(email) {
     },
     success: function(data) {
       console.log(data);
-      UiNotification.new("Loading user data...", {
-        type: "success",
+      UiNotification.new('Loading user data...', {
+        type: 'success',
         timeout: true
       });
       fillUserData(data.userData);
@@ -601,8 +621,8 @@ const fillUserData = function(userData) {
   $('.event-code').text(userData.user.eventCode);
   $('.current-country-code').text(userData.user.countryCode);
   $('.current-phone-number').text(userData.user.phoneNumber);
-  $('.current-plan').text("ID: " + userData.user.plan.id + ", Price: $" + userData.user.plan.price + " (recurring: $" + userData.user.plan.recurringPrice + "), Name: [" + userData.user.plan.name + "][" + userData.user.plan.location + "][" + userData.user.plan.userStatus + "][" + userData.user.plan.length + "]");
-  $('.current-responses').text("Plan Limit: " + userData.user.plan.responses + ", Available: " + (Number(userData.user.plan.latest.planLimit) - Number(userData.user.plan.latest.responseCount)) + ", Spent: " + userData.user.plan.latest.responseCount);
+  $('.current-plan').text('ID: ' + userData.user.plan.id + ', Price: $' + userData.user.plan.price + ' (recurring: $' + userData.user.plan.recurringPrice + '), Name: [' + userData.user.plan.name + '][' + userData.user.plan.location + '][' + userData.user.plan.userStatus + '][' + userData.user.plan.length + ']');
+  $('.current-responses').text('Plan Limit: ' + userData.user.plan.responses + ', Available: ' + (Number(userData.user.plan.latest.planLimit) - Number(userData.user.plan.latest.responseCount)) + ', Spent: ' + userData.user.plan.latest.responseCount);
   $('.current-logo').text(userData.user.logo);
   $('.creation-date').text(createdDate);
   $('.expiry-date').text(expireDate);
@@ -638,8 +658,8 @@ const getVotersData = function() {
       'Authorization': 'Bearer ' + token
     },
     success: function(data) {
-      UiNotification.new("Voters data will be emailed to support[at]excitem[dot]tv", {
-        type: "success",
+      UiNotification.new('Voters data will be emailed to support[at]excitem[dot]tv', {
+        type: 'success',
         timeout: true
       });
     },
@@ -842,6 +862,28 @@ const addChannel = function(data, cb) {
       requestErrorHandler(err);
     }
   });
+};
+
+const uploadInboundPhoneNumbers = function(data) {
+  $.ajax({
+    url: basePath + 'admin/' + userId + '/inboundPhoneNumbers',
+    type: 'POST',
+    data: data,
+    processData: false,
+    contentType: false,
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      UiNotification.new('Successfully imported phoneNumbers', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      requestErrorHandler(err, 'Failed to upload the file');
+    }
+  });
 }
 
 const resetMessages = function(channelIds) {
@@ -864,7 +906,27 @@ const resetMessages = function(channelIds) {
       requestErrorHandler(err);
     }
   });
-}
+};
+
+
+const removeInboundPhoneNumber = function(phoneNumber) {
+  $.ajax({
+    url: basePath + 'admin/'+ userId +'/inboundPhoneNumber/' + phoneNumber,
+    type: 'DELETE',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      UiNotification.new('Successfully reset all the messages for the channel group', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      showErrorMessage('Failed to remove phone number');
+    }
+  });
+};
 
 const addSponsor = function(data, cb) {
   const formData = new FormData();
@@ -894,4 +956,4 @@ const addSponsor = function(data, cb) {
       showErrorMessage('Failed to create a sponsor');
     }
   });
-}
+};

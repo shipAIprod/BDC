@@ -4,7 +4,12 @@ import multerS3 from 'multer-s3';
 import md5 from 'md5';
 import Request from 'request';
 import sharp from 'sharp';
+
+const csv = require('csvtojson');
 import * as controller from '../../controllers/asset';
+import clients from '../event/clients';
+import * as assetLib from '../../lib/assets';
+import * as pollLib from '../../lib/poll';
 import BallotError from '../../lib/errors/BallotError';
 
 AWS.config.update({
@@ -171,16 +176,99 @@ const getMetaData = (req, res, next) => {
   }
 };
 
-const remove = (req, res) => {
-  if (isNaN(+req.query.assetId)) {
-    return res.sendStatus(400);
+const remove = async (req, res, next) => {
+  try {
+    const {
+      data: { asset },
+      user
+    } = req;
+
+    await assetLib.remove(asset.id, user.id);
+
+    if (asset.type !== 'stay-tuned') return res.sendStatus(204);
+    
+    next();
+  } catch (err) {
+    next(err);
   }
-  controller.remove({
-    assetId: req.query.assetId,
-    userId: req.user.id,
-  }, (err) => {
-    res.sendStatus(err ? 400: 200);
-  });
+};
+
+const attachToRequest = async (req, res, next, assetId) => {
+  try {
+    const asset = await assetLib.getById(assetId);
+
+    if (!asset) {
+      throw new BallotError({
+        message: 'Asset not found',
+        id: 'ASSET_NOT_FOUND',
+        statusCode: 404
+      });
+    }
+
+    req.data = {
+      ...req.data,
+      asset,
+    };
+
+    next();
+  } catch (err) {
+    next(err);
+  }
+};
+
+const removeFromPolls = async (req, res, next) => {
+  try {
+    const {
+      data: { asset },
+      user: { id: userId }
+    } = req;
+
+    const userPolls = await pollLib.getUserPolls(userId);
+
+    const filteredPolls = userPolls.filter((poll) => poll.poll_setting.stayTunedBackground === asset.uri);
+
+    await pollLib.updateStayTunedTemplates({
+      polls: filteredPolls,
+      stayTunedTemplate: pollLib.DEFAULT_STAY_TUNED_TEMPLATE_NAME,
+    });
+
+    for (const { id } of filteredPolls) {
+      const poll = await pollLib.getUserPollById(userId, id);
+      clients.broadcast('/poll', id, 'change', {
+        delta: false,
+        set: poll
+      });
+    }
+
+    res.sendStatus(204);
+  } catch (err) {
+    next(err);
+  }
+};
+
+const readCSVContent = (req, res, next) => {
+  try {
+    const upload = multer({}).single('filename');
+    upload(req, res, (err) => {
+      if (err || !(req.file || {}).buffer) {
+        return next(new BallotError({
+          message: 'Failed to upload file',
+          id: 'READ_CSV_CONTENT',
+          statusCode: 400
+        }));
+      }
+      csv({
+        noheader: true
+      })
+      .fromString(req.file.buffer.toString())
+      .then((csvRow) => {
+        req.body.phoneNumbers = assetLib.getInboundPhoneNumbers(csvRow);
+        next();
+      });
+    });
+  } catch (e) {
+    next(e);
+  }
 };
 
 export default {
@@ -190,4 +278,7 @@ export default {
   associate,
   getMetaData,
   remove,
+  removeFromPolls,
+  attachToRequest,
+  readCSVContent
 };
