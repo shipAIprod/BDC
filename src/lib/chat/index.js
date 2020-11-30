@@ -11,6 +11,7 @@ AWS.config.update({
 });
 const s3 = new AWS.S3();
 const ADMIN_UUID = 'excitem';
+const GET_MESSAGE_COUNT = 100;
 
 const init = (uuid) => new PubNub({
   publishKey: process.env.PUBNUB_PUBLISH_KEY,
@@ -193,7 +194,8 @@ const getMessages = async ({ channelId, startTimeToken }) => {
     channel: channelId,
     includeMeta: true,
     stringifiedTimeToken: true,
-    start: startTimeToken
+    start: startTimeToken,
+    count: GET_MESSAGE_COUNT
   });
 };
 
@@ -208,7 +210,7 @@ export const getChannelMessages = async (channelId) => {
       } = await getMessages({ channelId, startTimeToken });
       startTimeToken = newStartTimeToken;
       messages = newMessages.concat(messages);
-    } while (messages.length > 0 && messages.length % 100 === 0);
+    } while (messages.length > 0 && messages.length % GET_MESSAGE_COUNT === 0);
     return messages;
   } catch (e) {
     throw new BallotError({
@@ -219,34 +221,26 @@ export const getChannelMessages = async (channelId) => {
   }
 };
 
-const uploadCsv = ({ key, csv }) => new Promise((y, n) => {
+const uploadCsv = ({ key, csv }) => new Promise((y, n) =>
   s3.upload({
     Bucket: process.env.CHAT_S3_BUCKET,
     Body: csv,
     ContentType: 'text/csv',
     Key: key
-  }, (err, data) => {
-    if (err) {
-      n(err);
-    }
+  }, (err, data) =>
+    (err) ? n(err) : y(data)
+  )
+);
 
-    y(data);
-  });
-});
-
-const getSignedUrl = (key) => new Promise((y, n) => {
+const getSignedUrl = (key) => new Promise((y, n) =>
   s3.getSignedUrl('getObject', {
     Bucket: process.env.CHAT_S3_BUCKET,
     Key: key,
     Expires: 60
-  }, (err, url) => {
-    if (err) {
-      n(err);
-    }
-
-    y(url);
-  });
-});
+  }, (err, url) =>
+    (err) ? n(err) : y(url)
+  )
+);
 
 export const createChannelMessagesCsv = async ({ channelId, messages, users }) => {
   try {
