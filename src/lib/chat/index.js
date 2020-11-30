@@ -281,7 +281,7 @@ export const createChannelMessagesCsv = async ({ channel, messages, users }) => 
         return message;
       })
     );
-    const key = `${channel.name.split(' ').join('-')}-${moment().format('YYYY-MM-DD')}.csv`;
+    const key = `${channel.name.toLowerCase().split(' ').join('-')}-${moment().format('YYYY-MM-DD')}.csv`;
     await uploadCsv( { key, csv });
     return await getSignedUrl(key);
   } catch (e) {
