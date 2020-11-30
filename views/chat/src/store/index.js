@@ -270,7 +270,6 @@ export default new Vuex.Store({
   },
   actions: {
     chatSettings({ commit }, { action, payload }) {
-      console.log('chat user ws', action, payload);
       switch(action) {
         case 'chatSettings':
           switch(payload.action) {
@@ -280,7 +279,6 @@ export default new Vuex.Store({
       }
     },
     resetChatMessages({ getters, commit }, { action, payload }) {
-      console.log('chat messages ws', action, payload);
       switch(action) {
         case 'resetChatMessages':
           switch(payload.action) {
@@ -302,7 +300,6 @@ export default new Vuex.Store({
       }
     },
     chatChannel({ state, dispatch }, { action, payload }) {
-      console.log('chat channel ws', action, payload);
       switch(action) {
         case 'chatChannel':
           switch(payload.action) {
@@ -322,7 +319,6 @@ export default new Vuex.Store({
       }
     },
     chatUser({ state, dispatch, getters, commit }, { action, payload }) {
-      console.log('chat user ws', action, payload);
       if (payload.channelGroup !== state.accountName) {
         return;
       }
