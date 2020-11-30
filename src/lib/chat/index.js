@@ -6,7 +6,7 @@ import moment from 'moment';
 
 const s3 = new AWS.S3();
 const ADMIN_UUID = 'excitem';
-const GET_MESSAGE_COUNT = 100;
+const MESSAGE_HISTORY_COUNT = 100;
 
 const init = (uuid) => new PubNub({
   publishKey: process.env.PUBNUB_PUBLISH_KEY,
@@ -190,7 +190,7 @@ const getMessages = async ({ channelId, startTimeToken }) => {
     includeMeta: true,
     stringifiedTimeToken: true,
     start: startTimeToken,
-    count: GET_MESSAGE_COUNT
+    count: MESSAGE_HISTORY_COUNT
   });
 };
 
@@ -205,7 +205,7 @@ export const getChannelMessages = async (channelId) => {
       } = await getMessages({ channelId, startTimeToken });
       startTimeToken = newStartTimeToken;
       messages = newMessages.concat(messages);
-    } while (messages.length > 0 && messages.length % GET_MESSAGE_COUNT === 0);
+    } while (messages.length > 0 && messages.length % MESSAGE_HISTORY_COUNT === 0);
     return messages;
   } catch (e) {
     throw new BallotError({
