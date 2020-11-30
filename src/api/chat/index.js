@@ -229,9 +229,10 @@ export const resetMessages = async (req, res, next) => {
     await chatLib.resetMessages(channels);
     clients.broadcast('/user', accountName, 'resetChatMessages', {
       action: 'resetMessages',
-      channelGroup: accountName
+      channelGroup: accountName,
+      channels
     });
-    res.sendStatus(204);
+    res.sendStatus(200);
   } catch (e) {
     next(e);
   }

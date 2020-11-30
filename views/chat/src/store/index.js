@@ -279,21 +279,24 @@ export default new Vuex.Store({
           }
       }
     },
-    resetChatMessages({ getters, commit }, data) {
-      console.log('chat messages ws', data);
-      switch(data.action) {
+    resetChatMessages({ getters, commit }, { action, payload }) {
+      console.log('chat messages ws', action, payload);
+      switch(action) {
         case 'resetChatMessages':
-          switch(data.payload.action) {
+          switch(payload.action) {
             case 'resetMessages':
-              getters.groupChannels.forEach(({ id: channelId }) => {
-                commit('setChannelMessages', { channelId, messages: [] });
-              });
+              payload.channels.forEach((channel) => {
+                getters.channelById(channel) && commit('setChannelMessages', { channelId: channel, messages: [] });
+              })
+              // getters.groupChannels.forEach(({ id: channelId }) => {
+              //   commit('setChannelMessages', { channelId, messages: [] });
+              // });
               break;
             case 'removeMessage': {
               const {
                 channelId,
                 timeToken
-              } = data.payload;
+              } = payload;
               commit('removeMessageFromChannel', { channelId, timeToken });
               break;
             }
@@ -692,6 +695,7 @@ export default new Vuex.Store({
             message: new Message({
               id: e.timetoken,
               text: e.message.text,
+              channelId: e.channel,
               attachment: e.file.url,
               sender: getters.userById(e.publisher) || { 
                 uuid: e.publisher
