@@ -102,12 +102,19 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
       }, 700);
       if (!err) {
         showFeedbackList(true);
+        if (PollS.nextLinkButtonText() && PollS.nextLink()) {
+          $('.btn-nextpoll').attr('href', PollS.nextLink()).html(PollS.nextLinkButtonText() + '<i class="icon-arrow"></i>').show();
+        } else {
+          $('.btn-nextpoll').hide();
+        }
+        PollS.putStoryLink();
       }
     });
   }
 
   function showFeedbackList(submittedFeedback) {
     $(uiSelectors.feedbackInput).blur();
+    $('body').addClass('show-results');
     $(uiSelectors.allResponsesSlide).addClass('response-allvotes--visible');
     $('.content--responseinit').addClass('content--altstate');
   }
