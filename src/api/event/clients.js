@@ -8,7 +8,7 @@ const supportedResourceTypes = {
   '/poll': ['newActive', 'change', 'results', 'feedback'],
   '/OATemplate': ['newActive'],
   '/ACEPoll': ['roomName', 'noAccount', 'newActive', 'stopped', 'activate', 'results'],
-  '/user': ['feedback', 'chatChannel', 'resetChatMessages', 'chatUser']
+  '/user': ['feedback', 'chatChannel', 'resetChatMessages', 'chatUser', 'chatSettings']
 };
 
 function logger(message) {

@@ -247,7 +247,7 @@ section {
   position: relative;
   padding: 0 0 0 20px;
   box-sizing: border-box;
-  background: #fff;
+  background: inherit;
 
   @media only screen and (max-width: 768px) {
     padding-left: 16px;

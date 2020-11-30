@@ -4,7 +4,7 @@
       <History />
     </div>
     <div class="communicator">
-      <div class="inner">
+      <div class="inner" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
         <Communicator />
       </div>
       <div class="spacer"></div>
@@ -15,12 +15,18 @@
 <script>
 import History from '@/components/History';
 import Communicator from '@/components/Communicator';
+import { mapState } from 'vuex';
 
 export default {
   name: 'Messenger',
   components: {
     History,
     Communicator
+  },
+  computed: {
+    ...mapState([
+      'visualSettings'
+    ])
   }
 }
 </script>
