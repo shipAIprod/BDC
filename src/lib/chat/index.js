@@ -237,7 +237,7 @@ const getSignedUrl = (key) => new Promise((y, n) =>
   )
 );
 
-export const createChannelMessagesCsv = async ({ channelId, messages, users }) => {
+export const createChannelMessagesCsv = async ({ channel, messages, users }) => {
   try {
     const pubnub = init(ADMIN_UUID);
     const json2csv = new Parser({ 
@@ -270,7 +270,7 @@ export const createChannelMessagesCsv = async ({ channelId, messages, users }) =
           message.type = 'attachment';
           message.text = entry.message.text;
           message.attachment = pubnub.getFileUrl({ 
-            channel: channelId,
+            channel: channel.id,
             id: entry.file.id,
             name: entry.file.name
           });
@@ -281,7 +281,7 @@ export const createChannelMessagesCsv = async ({ channelId, messages, users }) =
         return message;
       })
     );
-    const key = `${channelId}-${moment().format('YYYY-MM-DD-HH-mm-ss')}.csv`;
+    const key = `${channel.name.split(' ').join('-')}-${moment().format('YYYY-MM-DD')}.csv`;
     await uploadCsv( { key, csv });
     return await getSignedUrl(key);
   } catch (e) {

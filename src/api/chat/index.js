@@ -92,14 +92,12 @@ export const getChannelMessagesDownload = async (req, res, next) => {
   try {
     const {
       data: {
-        channel: {
-          id: channelId
-        },
+        channel,
         users,
         messages
       }
     } = req;
-    const url = await chatLib.createChannelMessagesCsv({ channelId, messages, users });
+    const url = await chatLib.createChannelMessagesCsv({ channel, messages, users });
     return res.json({ url });
   } catch (e) {
     next(e);
