@@ -2,7 +2,7 @@ import ddb from '../../modules/DDBConnection';
 import BallotError from '../errors/BallotError';
 
 export const DEFAULT_CHAT_SETTINGS = {
-  initializingChatLabel: 'Initializing Chat...',
+  initializingChatLabel: 'Loading Chat...',
   groupChannelLabel: 'Channels',
   directChannelLabel: 'Direct Messages',
   sidebarHeadingLabelColor: '#707177',
