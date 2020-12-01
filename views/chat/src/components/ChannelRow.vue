@@ -12,7 +12,7 @@
         </div>
       </div>
     </div>
-    <div class="label">
+    <div class="label" :style="{ color: visualSettings.sidebarItemLabelColor }">
       {{name}}
     </div>
     <div v-if="sponsor" class="sponsor">
@@ -53,7 +53,8 @@ export default {
   ],
   computed: {
     ...mapState([
-      'activeChannel'
+      'activeChannel',
+      'visualSettings'
     ])
   },
   methods: {

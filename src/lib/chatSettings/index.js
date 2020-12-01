@@ -2,10 +2,14 @@ import ddb from '../../modules/DDBConnection';
 import BallotError from '../errors/BallotError';
 
 export const DEFAULT_CHAT_SETTINGS = {
+  initializingChatLabel: 'Initializing Chat...',
   groupChannelLabel: 'Channels',
   directChannelLabel: 'Direct Messages',
+  sidebarHeadingLabelColor: '#707177',
+  sidebarItemLabelColor: '#2F3138',
   sidebarBackgroundColor: '#EAEBEF',
-  bodyBackgroundColor: '#FFFFFF'
+  bodyBackgroundColor: '#FFFFFF',
+  verifiedIconColor: '#4169E1'
 };
 
 export const updateSettings = async ({ accountName, settings }) => {
