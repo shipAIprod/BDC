@@ -12,13 +12,13 @@
         </div>
       </div>
     </div>
-    <div class="label">
+    <div class="label" :style="{ color: visualSettings.sidebarItemLabelColor }">
       {{name}}
     </div>
     <div v-if="sponsor" class="sponsor">
       <VerifiedIcon />
     </div>
-    <div v-if="you" class="you">
+    <div v-if="you" class="you" :style="{ color: visualSettings.sidebarItemLabelColor }">
       you
     </div>
     <div v-if="notificationCount" class="notification">
@@ -53,7 +53,8 @@ export default {
   ],
   computed: {
     ...mapState([
-      'activeChannel'
+      'activeChannel',
+      'visualSettings'
     ])
   },
   methods: {

@@ -1,6 +1,6 @@
 <template>
   <section>
-    <h5>{{visualSettings.directChannelLabel}}</h5>
+    <h5 :style="{ color: visualSettings.sidebarHeadingLabelColor }">{{visualSettings.directChannelLabel}}</h5>
 
     <Notification 
       v-if="!activeUsers.length && !recentUsers.length"
@@ -71,6 +71,7 @@ section {
 h5 {
   margin: 0 0 6px 0;
   font-size: 13.6px;
+  line-height: 1.1;
   color: rgba(47,49,56,0.6);
 }
 

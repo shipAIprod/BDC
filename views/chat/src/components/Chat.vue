@@ -5,7 +5,7 @@
         <div class="v-align">
           <div class="inner">
             <Notification
-              message="Initializing Chat..."
+              :message="visualSettings.initializingChatLabel || 'Initializing...'"
               :icon="['fas', 'spinner']" 
               type="info"
             />

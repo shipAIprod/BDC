@@ -1,5 +1,5 @@
 <template>
-  <section>
+  <section :style="{ color: visualSettings.verifiedIconColor }">
     <fa-icon 
       :icon="['fas', 'certificate']" 
       size="lg"
@@ -18,8 +18,15 @@
 </template>
 
 <script>
+import { mapState } from 'vuex';
+
 export default {
-  name: 'VerifiedIcon'
+  name: 'VerifiedIcon',
+  computed: {
+    ...mapState([
+      'visualSettings'
+    ])
+  }
 }
 </script>
 
