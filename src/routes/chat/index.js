@@ -5,6 +5,8 @@ import assetApi from '../../api/assets';
 const router = express.Router();
 
 router.param('guestId', chatApi.attachGuest);
+router.param('channelId', chatApi.attachChannel);
+
 router.post('/settings',
   chatApi.updateSettings
 );
@@ -14,6 +16,11 @@ router.post('/channel',
 );
 router.delete('/channel/:channelId',
   chatApi.removeChannel
+);
+router.get('/channel/:channelId/messages/download',
+  chatApi.attachChannelMessages,
+  chatApi.attachUsers,
+  chatApi.getChannelMessagesDownload
 );
 router.delete('/messages',
   chatApi.checkOwner,

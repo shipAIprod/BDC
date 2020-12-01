@@ -217,6 +217,11 @@ $('.channel-list').on('click', '.delete-channel', function (e) {
   });
 });
 
+$('.channel-list').on('click', '.download-channel', function (e) {
+  const channelId = $(this).data('channelId');
+  downloadChannelMessages({ userId: userId, channelId: channelId });
+});
+
 $('.user-list').on('click', '.delete-chat-user', function (e) {
   const guestId = $(this).data('guestId');
   const $row = $(this).closest('tr');
@@ -786,6 +791,23 @@ const removeChannel = function(data, cb) {
         type: 'success',
         timeout: true
       });
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+}
+
+const downloadChannelMessages = function(data) {
+  $.ajax({
+    url: basePath + 'api/v1/user/' + data.userId +  '/chat/channel/' + data.channelId  + '/messages/download',
+    type: 'GET',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function(data) {
+      console.log(data);
+      window.open(data.url);
     },
     error: function(err) {
       requestErrorHandler(err);
