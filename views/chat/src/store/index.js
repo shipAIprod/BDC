@@ -318,7 +318,7 @@ export default new Vuex.Store({
           break;
       }
     },
-    chatUser({ state, dispatch, getters, commit }, { action, payload }) {
+    chatUser({ state, dispatch, getters, commit }, { payload }) {
       if (payload.channelGroup !== state.accountName) {
         return;
       }
