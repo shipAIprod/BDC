@@ -1,6 +1,11 @@
 <template>
   <section>
-    <div class="header">
+    <div class="header" :style="{
+      borderTopColor: visualSettings.bodyBackgroundColor,
+      borderTopWidth: visualSettings.channelHeaderBorderWidth,
+      borderBottomColor: visualSettings.channelHeaderBorderColor, 
+      borderBottomWidth: visualSettings.channelHeaderBorderWidth 
+    }">
       <div class="v-align">
         <div class="close">
           <button @click="back()">
@@ -20,7 +25,7 @@
         v-for="(day, key) in groupDays" :key="key"
       > 
         <div class="divider">
-          <div class="wrap">
+          <div class="wrap" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
             <span>{{formattedDate(key)}}</span>
           </div>
           <div class="line"></div>
@@ -75,7 +80,8 @@ export default {
     },
     ...mapState([
       'activeChannel',
-      'activeUser'
+      'activeUser',
+      'visualSettings'
     ])
   },
   methods: {
@@ -122,10 +128,11 @@ section {
   top: 0;
   left: 0;
   right: 0;
-  height: 60px;
+  height: 54px;
   width: 100%;
   box-sizing: border-box;
   padding: 0 32px;
+  border-top: 1px solid #fff;
   border-bottom: 1px solid #eaebef;
 
   @media only screen and (max-width: 768px) {
@@ -189,7 +196,7 @@ section {
   right: 0;
   bottom: 0;
   padding: 20px 20px 0;
-  max-height: calc(100% - 60px);
+  max-height: calc(100% - 54px);
   box-sizing: border-box;
   overflow-y: scroll;
 
