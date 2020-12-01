@@ -23,7 +23,7 @@
         v-for="(day, key) in groupDays" :key="key"
       > 
         <div class="divider">
-          <div class="wrap">
+          <div class="wrap" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
             <span>{{formattedDate(key)}}</span>
           </div>
           <div class="line"></div>
