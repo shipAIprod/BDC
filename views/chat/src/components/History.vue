@@ -1,6 +1,8 @@
 <template>
   <section>
-    <div class="header" :style="{ 
+    <div class="header" :style="{
+      borderTopColor: visualSettings.bodyBackgroundColor,
+      borderTopWidth: visualSettings.channelHeaderBorderWidth,
       borderBottomColor: visualSettings.channelHeaderBorderColor, 
       borderBottomWidth: visualSettings.channelHeaderBorderWidth 
     }">
@@ -130,6 +132,7 @@ section {
   width: 100%;
   box-sizing: border-box;
   padding: 0 32px;
+  border-top: 1px solid #fff;
   border-bottom: 1px solid #eaebef;
 
   @media only screen and (max-width: 768px) {
