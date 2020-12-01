@@ -49,7 +49,7 @@ export default {
 
 <style scoped lang="scss">
 section {
-  margin: 4px 0 20px;
+  margin: 0 0 20px;
 }
 
 h5 {
