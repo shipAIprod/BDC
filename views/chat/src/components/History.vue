@@ -126,7 +126,7 @@ section {
   top: 0;
   left: 0;
   right: 0;
-  height: 60px;
+  height: 54px;
   width: 100%;
   box-sizing: border-box;
   padding: 0 32px;
@@ -193,7 +193,7 @@ section {
   right: 0;
   bottom: 0;
   padding: 20px 20px 0;
-  max-height: calc(100% - 60px);
+  max-height: calc(100% - 54px);
   box-sizing: border-box;
   overflow-y: scroll;
 
