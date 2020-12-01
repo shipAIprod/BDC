@@ -7,7 +7,7 @@ module.exports = {
         {
           templateId: 86,
           title: 'nextGen',
-          name: 'Next Gen',
+          name: 'Next Gen Open Ended',
           assetId: 108,
           hidden: true,
           type: 'feedback',
@@ -18,14 +18,14 @@ module.exports = {
         {
           uri: '/static/img/nextGenOEBg.png',
           type: 'template',
-          label: 'Next Gen Background',
+          label: 'Next Gen Open Ended',
         }
       ]),
       queryInterface.sequelize.query(`
-        UPDATE templates AS A JOIN assets as B ON A.name = B.label SET assetId = B.id WHERE A.templateId > 86
+        UPDATE templates AS A JOIN assets as B ON A.name = B.label SET assetId = B.id WHERE A.templateId > 85
       `),
       queryInterface.sequelize.query(`
-        INSERT INTO user_templates (userId, templateId) Select 1, templateId from templates where templateId > 86
+        INSERT INTO user_templates (userId, templateId) Select 1, templateId from templates where templateId > 85
       `)
     ]);
   },
