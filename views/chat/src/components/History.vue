@@ -1,6 +1,9 @@
 <template>
   <section>
-    <div class="header">
+    <div class="header" :style="{ 
+      borderBottomColor: visualSettings.channelHeaderBorderColor, 
+      borderBottomWidth: visualSettings.channelHeaderBorderWidth 
+    }">
       <div class="v-align">
         <div class="close">
           <button @click="back()">
@@ -75,7 +78,8 @@ export default {
     },
     ...mapState([
       'activeChannel',
-      'activeUser'
+      'activeUser',
+      'visualSettings'
     ])
   },
   methods: {
