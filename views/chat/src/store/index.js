@@ -27,6 +27,7 @@ export default new Vuex.Store({
     chatApi: null,
     activeUser: null,
     activeChannel: null,
+    visualSettings: {},
     channels: [],
     users: [],
     typingInterval: undefined,
@@ -128,6 +129,9 @@ export default new Vuex.Store({
     setUuid(state, uuid) {
       state.uuid = uuid;
       localStorage.uuid = uuid;
+    },
+    setVisualSettings(state, settings) {
+      state.visualSettings = settings;
     },
     setActiveUser(state, user) {
       state.activeUser = user;
@@ -265,21 +269,34 @@ export default new Vuex.Store({
     }
   },
   actions: {
-    resetChatMessages({ getters, commit }, data) {
-      console.log('chat messages ws', data);
-      switch(data.action) {
+    chatSettings({ commit }, { action, payload }) {
+      console.log('chat user ws', action, payload);
+      switch(action) {
+        case 'chatSettings':
+          switch(payload.action) {
+            case 'update':
+              commit('setVisualSettings', payload.settings)
+          }
+      }
+    },
+    resetChatMessages({ getters, commit }, { action, payload }) {
+      console.log('chat messages ws', action, payload);
+      switch(action) {
         case 'resetChatMessages':
-          switch(data.payload.action) {
+          switch(payload.action) {
             case 'resetMessages':
-              getters.groupChannels.forEach(({ id: channelId }) => {
-                commit('setChannelMessages', { channelId, messages: [] });
-              });
+              payload.channels.forEach((channel) => {
+                getters.channelById(channel) && commit('setChannelMessages', { channelId: channel, messages: [] });
+              })
+              // getters.groupChannels.forEach(({ id: channelId }) => {
+              //   commit('setChannelMessages', { channelId, messages: [] });
+              // });
               break;
             case 'removeMessage': {
               const {
                 channelId,
                 timeToken
-              } = data.payload;
+              } = payload;
               commit('removeMessageFromChannel', { channelId, timeToken });
               break;
             }
@@ -573,6 +590,10 @@ export default new Vuex.Store({
       dispatch('addChannel', channel);
       commit('setUserChannelById', { uuid: user.uuid, channel });
     },
+    async loadSettings({ commit, state }) {
+      const { data: settings } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/settings`);
+      commit('setVisualSettings', settings);
+    },
     async loadChannels({ commit, state }) {
       const { data: channels } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channels`);
       commit('setChannels', channels.map(({ id, name, avatar, description }) => {
@@ -674,6 +695,7 @@ export default new Vuex.Store({
             message: new Message({
               id: e.timetoken,
               text: e.message.text,
+              channelId: e.channel,
               attachment: e.file.url,
               sender: getters.userById(e.publisher) || { 
                 uuid: e.publisher

@@ -14,12 +14,12 @@
       </div>
     </transition>
     <transition appear name="fade">
-      <section v-if="init" class="sidebar">
+      <section v-if="init" class="sidebar" :style="{ backgroundColor: visualSettings.sidebarBackgroundColor }">
         <Groups />
         <Users />
       </section>
     </transition>
-    <section class="messenger">
+    <section class="messenger" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
       <transition appear name="fade">
         <Messenger v-if="activeChannel" />
       </transition>
@@ -85,7 +85,8 @@ export default {
       'activeChannel',
       'channelGroup',
       'ballotWSConnected',
-      'sidebarOpen'
+      'sidebarOpen',
+      'visualSettings'
     ])
   },
   watch: {
@@ -114,6 +115,7 @@ export default {
     ...mapActions([
       'loginUser',
       'setChannelGroup',
+      'loadSettings',
       'loadUsers',
       'loadChannels',
       'signUpUser'
@@ -129,6 +131,7 @@ export default {
     if (this.group) {
       this.setChannelGroup(this.group);
       await Promise.all([
+        this.loadSettings(),
         this.loadUsers(),
         this.loadChannels()
       ])
@@ -152,7 +155,9 @@ export default {
       }
     }
 
-    this.init = true;
+    setTimeout(() => {
+      this.init = true;
+    }, 250);
   }
 }
 </script>

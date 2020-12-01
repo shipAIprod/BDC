@@ -5,13 +5,22 @@ import assetApi from '../../api/assets';
 const router = express.Router();
 
 router.param('guestId', chatApi.attachGuest);
+router.param('channelId', chatApi.attachChannel);
 
+router.post('/settings',
+  chatApi.updateSettings
+);
 router.post('/channel',
   assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
   chatApi.createChannel
 );
 router.delete('/channel/:channelId',
   chatApi.removeChannel
+);
+router.get('/channel/:channelId/messages/download',
+  chatApi.attachChannelMessages,
+  chatApi.attachUsers,
+  chatApi.getChannelMessagesDownload
 );
 router.delete('/messages',
   chatApi.checkOwner,

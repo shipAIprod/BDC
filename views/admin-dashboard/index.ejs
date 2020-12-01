@@ -220,6 +220,9 @@
           <li>
             <a  href="#chatUserListTab" data-toggle="tab">Users</a>
           </li>
+          <li>
+            <a  href="#chatSettingsTab" data-toggle="tab">Settings</a>
+          </li>
         </ul>
 
         <div class="tab-content clearfix">
@@ -306,6 +309,11 @@
               </div>
             </div>
           </div>
+
+          <div class="tab-pane" id="chatSettingsTab">
+            <textarea id="chatSettings"></textarea>
+            <button class="btn btn-cm btn-success" id="update-chat-settings-button">Update</button>
+          </div>
         </div>
 
       </div>
@@ -352,6 +360,7 @@
             <td class="col-md-3 channel-name"></td>
             <td class="col-md-3 channel-description"></td>
             <td class="col-md-3">
+              <button class="btn btn-warning btn-sm download-channel">Download</button>
               <button class="btn btn-danger btn-sm delete-channel">Delete</button>
             </td>
           </tr>
