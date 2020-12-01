@@ -219,7 +219,7 @@ $('.channel-list').on('click', '.delete-channel', function (e) {
 
 $('.channel-list').on('click', '.download-channel', function (e) {
   const channelId = $(this).data('channelId');
-  downloadChannelMessages({ userId: userId, channelId: channelId }, function() {});
+  downloadChannelMessages({ userId: userId, channelId: channelId });
 });
 
 $('.user-list').on('click', '.delete-chat-user', function (e) {
@@ -778,7 +778,7 @@ const removeChannel = function(data, cb) {
   });
 }
 
-const downloadChannelMessages = function(data, cb) {
+const downloadChannelMessages = function(data) {
   $.ajax({
     url: basePath + 'api/v1/user/' + data.userId +  '/chat/channel/' + data.channelId  + '/messages/download',
     type: 'GET',
