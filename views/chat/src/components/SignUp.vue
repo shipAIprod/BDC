@@ -3,7 +3,7 @@
     <div class="form">
       <div class="inner">
         <form ref="signUpForm" @submit="submit">
-          <h4>Enter Chat</h4>
+          <h4>{{visualSettings.signUpHeaderLabel}}</h4>
           
           <transition name="fade" mode="out-in">
             <div v-if="!showingSignUpCode" key="1">
@@ -104,7 +104,8 @@ export default {
   computed: {
     ...mapState([
       'showingSignUpCode',
-      'showingSignUpIncorrectCode'
+      'showingSignUpIncorrectCode',
+      'visualSettings'
     ]),
     signUpName: {
       get() {
