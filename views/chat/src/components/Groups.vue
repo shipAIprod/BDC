@@ -1,6 +1,6 @@
 <template>
   <section v-if="!channelsInit || (channelsInit && groupChannels.length)">
-    <h5>{{visualSettings.groupChannelLabel}}</h5>
+    <h5 :style="{ color: visualSettings.sidebarHeadingLabelColor }">{{visualSettings.groupChannelLabel}}</h5>
   
     <Notification 
       v-if="!(groupChannels || []).length"
