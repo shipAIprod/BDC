@@ -55,6 +55,7 @@ section {
 h5 {
   margin: 0 0 6px;
   font-size: 13.6px;
+  line-height: 1.1;
   color: rgba(47,49,56,0.6);
 }
 </style>

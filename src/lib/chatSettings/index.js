@@ -9,7 +9,9 @@ export const DEFAULT_CHAT_SETTINGS = {
   sidebarItemLabelColor: '#2F3138',
   sidebarBackgroundColor: '#EAEBEF',
   bodyBackgroundColor: '#FFFFFF',
-  verifiedIconColor: '#4169E1'
+  verifiedIconColor: '#4169E1',
+  channelHeaderBorderColor: '#EAEBEF',
+  channelHeaderBorderWidth: '1px'
 };
 
 export const updateSettings = async ({ accountName, settings }) => {
