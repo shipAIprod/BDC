@@ -52,6 +52,7 @@ export default new Vuex.Store({
     loaded: false,
     votingEnabled: true,
     votingComplete: false,
+    refreshEnabled: false,
 
     // FROM EJS
     staticContentLink: window.staticContentLink,
@@ -199,6 +200,9 @@ export default new Vuex.Store({
     enableVoting(state) {
       state.votingEnabled = true;
     },
+    setRefreshEnabled(state, value) {
+      state.refreshEnabled = value;
+    },
     completeVoting(state) {
       state.votingComplete = true;
     },
@@ -288,6 +292,8 @@ export default new Vuex.Store({
       state.loaded = true;
       state.votingEnabled = true;
       state.votingComplete = false;
+      state.refreshEnabled = false;
+      state.feedback = '';
     },
     updateOptionsResult(state, data) {
       state.options = state.options.map((option) => {
@@ -354,7 +360,7 @@ export default new Vuex.Store({
       try {
         const {
           id: pollId,
-          pollType,
+          type,
           isActive,
           poll_questions: [{
             question,
@@ -365,7 +371,7 @@ export default new Vuex.Store({
         commit('setPollId', pollId);
         commit('setActive', isActive);
         commit('setQuestion', question);
-        commit('setPollType', pollType);
+        commit('setPollType', type);
         if (getters.isFeedbackPoll) {
           commit('setThankYouMessage', 'Thank you for your feedback');
           commit('setButtonText', 'Submit');
@@ -458,8 +464,8 @@ export default new Vuex.Store({
         });
       }
     },
-    async submitFeedback({ commit, state }) {
-      commit('completeVoting');
+    async submitFeedback({ dispatch, state }) {
+      dispatch('completeVoting');
 
       await axios.post(state.templateLinks.submitFeedback, {
         pollId: state.pollId,
@@ -468,7 +474,9 @@ export default new Vuex.Store({
       });
     },
     completeVoting({ commit, state }) {
-      state.generalLimit === 1 && commit('disableVoting');
+      state.generalLimit === 1
+        ? commit('disableVoting')
+        : commit('setRefreshEnabled', true);
       commit('completeVoting');
     },
     setCornerStyle({ commit }, cornerStyle) {
@@ -543,6 +551,9 @@ export default new Vuex.Store({
         dispatch('savePollSettings', data.payload);
         dispatch('loadPollResults');
       }
+    },
+    resetVoting({ commit }) {
+      commit('setLoaded');
     }
   },
   modules: {
