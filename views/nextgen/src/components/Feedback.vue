@@ -4,28 +4,31 @@
     'voting-disabled': !votingEnabled || !isVoteable,
     'has-voted': votingComplete
   }">
-  <transition appear name="feedback-block">
-    <div class="form-ask-inner">
-      <a href="#" class="form-ask-fake" @click="expandTextarea()">
-        Click to start typing your answer…
-      </a>
-      <transition appear name="feedback">
-        <div class="form-group form-group-q mb-0" v-show="isShow">
-          <textarea class="form-control form-area form-question form-counted"
-                    placeholder="Click to start typing..."
-                    data-inputlength="100" spellcheck="false"
-                    ref="feedback"
-                    v-model="feedback"
-          >
-          </textarea>
-          <span class="counter" v-bind:class="{'invalid-counter': charactersLeft < 0}">{{charactersLeft}}</span>
-        </div>
-      </transition>
-    </div>
-  </transition>
-
+    <transition appear name="feedback-block">
+      <div class="form-ask-inner">
+        <a href="#" class="form-ask-fake" @click="expandTextarea()">
+          Click to start typing your answer…
+        </a>
+        <transition appear name="feedback">
+          <div class="form-group form-group-q mb-0" v-show="isShow">
+            <textarea class="form-control form-area form-question form-counted"
+                      placeholder="Click to start typing..."
+                      data-inputlength="100" spellcheck="false"
+                      ref="feedback"
+                      v-model="feedback"
+                      :disabled="votingComplete"
+            >
+            </textarea>
+            <span class="counter" v-bind:class="{'invalid-counter': charactersLeft < 0}">{{charactersLeft}}</span>
+          </div>
+        </transition>
+      </div>
+    </transition>
     <transition appear :name="'button'">
-      <VoteButton v-if="loaded" />
+      <VoteButton v-if="loaded && !refreshEnabled" />
+    </transition>
+    <transition appear name="refresh-button">
+      <RefreshButton v-if="votingComplete && refreshEnabled" />
     </transition>
     <transition appear name="next-button">
       <NextButton v-if="votingComplete && WEBNextType === 'poll'" />
@@ -42,10 +45,12 @@ import { mapState, mapGetters } from 'vuex';
 import VoteButton from './VoteButton';
 import NextButton from './NextButton';
 import StoryButton from './StoryButton';
+import RefreshButton from "./RefreshButton";
 
 export default {
   name: 'Feedback',
   components: {
+    RefreshButton,
     VoteButton,
     NextButton,
     StoryButton
@@ -53,25 +58,19 @@ export default {
   data() {
     return {
       vote: () => {},
-      isShow: false,
-      MAX_CHARACTERS: 300
+      isShow: false
     };
   },
   computed: {
     ...mapState([
       'votingEnabled',
       'votingComplete',
-      'options',
       'showMultiVote',
-      'cornerStyle',
       'loaded',
       'fontLoaded',
-      'showTimer',
       'WEBNextType',
-      'WEBOnPollClosing',
-      'WEBResultsEnabled',
-      'isActive',
-      'feedback'
+      'feedback',
+      'refreshEnabled'
     ]),
     ...mapGetters([
       'isVoteable',
@@ -85,8 +84,8 @@ export default {
       }
     },
     charactersLeft() {
-      const count = this.MAX_CHARACTERS - this.feedback.length;
-      this.$store.commit(count < 0 || count === this.MAX_CHARACTERS ? 'disableVoting' : 'enableVoting');
+      const count = +process.env.VUE_APP_MAX_FEEDBACK_CHARACTERS - this.feedback.length;
+      this.$store.commit(count < 0 || count === +process.env.VUE_APP_MAX_FEEDBACK_CHARACTERS ? 'disableVoting' : 'enableVoting');
       return count;
     }
   },
@@ -360,8 +359,9 @@ section {
   .form-question {
     height: 120px;
   }
-  .form-question:focus {
-
+  .form-question:disabled {
+    background-color: white;
+    color: var(--form-placeholder-color);
   }
   .form-area {
     border-bottom-right-radius: 0;

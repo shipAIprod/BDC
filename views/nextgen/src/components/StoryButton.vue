@@ -56,14 +56,14 @@ button {
   line-height: 1em;
   padding: 16px 20px 14px;
   text-align: center;
-  border: none;
   border-radius: var(--button-radius);
   display: block;
   width: 100%;
-  background-color: var(--button-bg);
+  background-color: transparent;
   color: var(--button-color);
   cursor: pointer;
   opacity: 0;
+  border: 1px solid var(--answer-color);
   outline: none;
 
   &:disabled {

@@ -194,7 +194,7 @@ export default {
   --answer-borderactivecolor: #aee5f3;
   --answer-bg-active: #fff;
   --answer-bg-activeRGB: 255,255,255;
-  --answer-active: #222;
+  --answer-active: #222222;
   --answer-borderwidth: 1px;
   --answer-borderactivewidth: 3px;
   --answer-radius: 30px;
