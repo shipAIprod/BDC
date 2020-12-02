@@ -5,16 +5,16 @@
       <svg-icon icon="drag"></svg-icon>
     </div>
     <div class="ex-ctrl-main">
-      <a href="#" class="btn btn-outline">
-        <svg-icon icon="play"></svg-icon>
+      <a href="#" class="btn btn-outline" v-on:click="toggleActive">
+        <svg-icon :icon="isActive ? 'close' : 'play'"></svg-icon>
       </a>
       <a href="#" class="btn btn-outline btn-small">
         <svg-icon icon="percent"></svg-icon>
       </a>
-      <a href="#" class="btn btn-outline">
+      <a href="#" class="btn btn-outline" v-on:click="loadPreviousPoll">
         <svg-icon icon="angle-left"></svg-icon>
       </a>
-      <a href="#" class="btn btn-outline">
+      <a href="#" class="btn btn-outline" v-on:click="loadNextPoll">
         <svg-icon icon="angle-right"></svg-icon>
       </a>
     </div>
@@ -25,7 +25,7 @@
       <a href="#" class="btn btn-simple">
         Hide <br/>instructions
       </a>
-      <a href="#" class="btn btn-simple">
+      <a href="#" class="btn btn-simple" v-if="false">
         Remote <br/>control
       </a>
     </div>
@@ -41,13 +41,69 @@
 </template>
 
 <script>
-import SvgIcon from './../svg-icon/'
+import { mapActions, mapMutations, mapState } from 'vuex';
+import utils from '../../../../common/utils';
+import SvgIcon from './../svg-icon';
 
 export default {
   name: 'control',
   components: {
-    'svg-icon': SvgIcon,
+    'svg-icon': SvgIcon
   },
+  computed: {
+    ...mapState({
+      isActive: state => state.poll.isActive
+    })
+  },
+  methods: {
+    ...mapMutations({
+      setPollId: mutations => mutations.poll.setPollId
+    }),
+    ...mapActions([
+      'getNextPollId',
+      'getPreviousPollId',
+      'loadPollSettings',
+      'loadPollResults',
+      'getPageSettings',
+      'toggleActive'
+    ]),
+    async loadNextPoll() {
+      try {
+        const pollId = await this.getNextPollId();
+        this.setPollId(pollId);
+        await utils.wait();
+        await this.loadPollSettings();
+        await this.loadPollResults();
+        await this.getPageSettings();
+      } catch (e) {
+        this.$notify({
+          group: 'general',
+          title: 'Not found',
+          text: 'No later poll found',
+          type: 'warning',
+          duration: 5000
+        });
+      }
+    },
+    async loadPreviousPoll() {
+      try {
+        const pollId = await this.getPreviousPollId();
+        this.setPollId(pollId);
+        await utils.wait();
+        await this.loadPollSettings();
+        await this.loadPollResults();
+        await this.getPageSettings();
+      } catch (e) {
+        this.$notify({
+          group: 'general',
+          title: 'Not found',
+          text: 'No prior poll found',
+          type: 'warning',
+          duration: 5000
+        });
+      }
+    }
+  }
 }
 </script>
 

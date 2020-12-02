@@ -25,7 +25,7 @@ export const getPresentationPage = (req, res) => {
       link: req.query.eId
     }, (err, data) => {
       req.model = getPresentationPageModel(data && data.selectedPollId, data);
-      if(err) {
+      if (err) {
         req.model.template = 'presentation/2.0/expired';
       }
       res.render(req.model.template, req.model);
@@ -36,7 +36,7 @@ export const getPresentationPage = (req, res) => {
 };
 
 export const getPresentationPageSettings = (req, res) => {
-  if(!req.pollId && !req.userId) {
+  if (!req.pollId && !req.userId) {
     return res.status(400).end();
   }
   const idType = typeof req.pollId === 'number' ? 'poll' : 'user';
@@ -45,15 +45,15 @@ export const getPresentationPageSettings = (req, res) => {
     id: req.pollId || req.userId,
     idType,
   }, (err, data) => {
-    if(err) {
+    if (err) {
       return res.status(400).end();
     }
-    if(!data && idType === 'poll' && req.userId) {
+    if (!data && idType === 'poll' && req.userId) {
       settings.get({
         id: req.userId,
         idType: 'user'
       }, (err, data) => {
-        if(err) {
+        if (err) {
           return res.status(400).end();
         }
         res.json(data);
@@ -65,7 +65,7 @@ export const getPresentationPageSettings = (req, res) => {
 };
 
 export const updatePresentationPageSettings = (req, res) => {
-  if(!req.body.settings || (!req.pollId && !req.userId)) {
+  if (!req.body.settings || (!req.pollId && !req.userId)) {
     return res.status(400).end();
   }
   const idType = typeof req.pollId === 'number' ? 'poll' : 'user';
@@ -80,12 +80,12 @@ export const updatePresentationPageSettings = (req, res) => {
 
 export const presentationPageOldRoute = (req, res) => {
   let url = '../poll?';
-  if(!req.params.id) {
+  if (!req.params.id) {
     return res.status(404).end();
   }
-  if(!isNaN(Number(req.params.id))) {
+  if (!isNaN(Number(req.params.id))) {
     url += `id=${req.params.id}`;
-  } else if(req.params.id.length === 64) {
+  } else if (req.params.id.length === 64) {
     url += `eId=${req.params.id}`;
   } else {
     return res.status(404).end();
@@ -99,6 +99,8 @@ const getPresentationPageModel = (initPollId, options = {}) => {
     options: JSON.stringify(options),
     initPollId,
     origin: '',
+    pollSettingsLink: `${viewModel.basePath}presentation/poll/data`,
+    environment: process.env.NODE_ENV,
     templateLinks: JSON.stringify({
       pollResults: `${viewModel.basePath}api/v1/poll/vote/percentages`,
       nextPoll: `${viewModel.basePath}presentation/poll/next`,
@@ -137,13 +139,13 @@ export const authenticate = (req, res, next) => {
     return res.status(401).end();
   }
 
-  if(req.query.eId) {
+  if (req.query.eId) {
     // Auth by hash
     getLinkInfo({
       link: req.query.eId
     }, (err, data) => {
-      if(err) {
-        if(req.route.path.indexOf('custom') !== -1) {
+      if (err) {
+        if (req.route.path.indexOf('custom') !== -1) {
           return res.redirect('login');
         } else {
           return res.status(401).end();
@@ -152,7 +154,7 @@ export const authenticate = (req, res, next) => {
       req.pollId = (!isNaN(Number(req.query.id)) && +req.query.id) || +data.selectedPollId;
       next();
     });
-  } else if(req.token.id) {
+  } else if (req.token.id) {
     // Auth by userId
     req.userId = req.token.id;
     req.pollId = (!isNaN(Number(req.query.id)) && +req.query.id) || null;
@@ -163,35 +165,39 @@ export const authenticate = (req, res, next) => {
 };
 
 export const getPollData = (req, res) => {
-  if(!req.pollId) {
+  if (!req.pollId) {
     return res.status(404).end();
   }
 
-  if(req.userId) {
+  if (req.userId) {
     getPollDataByUserId(req.userId, req.pollId, (err, data) => {
-      if(err) {
+      if (err) {
         return res.status(404).end();
       }
-      res.json(data);
+      res.json({
+        pollInfo: data
+      });
     });
   } else {
     getPollDataByPollId(req.pollId, (err, data) => {
-      if(err) {
+      if (err) {
         return res.status(404).end();
       }
-      res.json(data);
+      res.json({
+        pollInfo: data
+      });
     });
   }
 };
 
 const getPollDataByUserId = (userId, pollId, cb) => {
-  if(!pollId) {
+  if (!pollId) {
     getPoll.getActiveInfoByUserId(userId, (err, data) => {
-      if(err || !data.polls.length || !data.polls[0].id) {
+      if (err || !data.polls.length || !data.polls[0].id) {
         return cb(true);
       }
       getPollDataByPollId(data.polls[0].id, (err, data) => {
-        if(err || !data) {
+        if (err || !data) {
           return cb(true);
         }
         cb(null, data);
@@ -199,11 +205,11 @@ const getPollDataByUserId = (userId, pollId, cb) => {
     });
   } else {
     getPoll.havePollAccess(pollId, userId, (err, data) => {
-      if(err || !data) {
+      if (err || !data) {
         return cb(true);
       }
       getPollDataByPollId(pollId, (err, data) => {
-        if(err || !data) {
+        if (err || !data) {
           return cb(true);
         }
         cb(null, data);

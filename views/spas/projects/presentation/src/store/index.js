@@ -1,15 +1,17 @@
-import Vue from 'vue'
-import Vuex from 'vuex'
+import Vue from 'vue';
+import Vuex from 'vuex';
 
-Vue.use(Vuex)
+import user from '../../../common/store/user';
+import poll from '../../../common/store/poll';
+import pageSettings from '../../../common/store/pageSettings';
+
+Vue.use(Vuex);
 
 export default new Vuex.Store({
-  state: {
-  },
-  mutations: {
-  },
-  actions: {
-  },
+  state: {},
   modules: {
+    user,
+    poll,
+    pageSettings
   }
-})
+});

@@ -1,39 +1,25 @@
 <template>
     <!-- Side info -->
     <div class="ex-info">
-        <h3 v-if="hasPhone">Text your <br/>vote to <br/><strong>{{phone}}</strong></h3>
-        <div class="ex-code">
+        <h3 v-if="true">Text your <br/>vote to <br/><strong>{{formattedPhoneNumber}}</strong></h3>
+        <div class="ex-code" v-if="false">
             <img src="@/assets/img/qr.jpg" alt="QR">
         </div>
-        <h3 v-if="hasWeb">or join at<br/><strong>swiftpolling.com</strong><span class="badge">#{{webCode}}</span></h3>
+        <h3 v-if="true">or join at<br/><strong>swiftpolling.com</strong><span class="badge">#{{eventCode}}</span></h3>
     </div>
 </template>
 
 <script>
+import { mapState } from 'vuex';
 
 export default {
   name: 'control',
-  props: {
-        hasPhone: {
-            type: Boolean,
-            default: true
-        },
-        phone: {
-            type: String,
-            default: '(702)930-890'
-        },
-        hasWeb: {
-            type: Boolean,
-            default: true
-        },
-        webCode: {
-            type: String,
-            default: '00000'
-        },
-        qrCode: {
-            type: String,
-            default: 'qr.jpg'
-        }
+  computed: {
+    ...mapState({
+      logo: state => state.user.logo,
+      formattedPhoneNumber: state => state.user.formattedPhoneNumber,
+      eventCode: state => state.user.eventCode
+    })
   }
 }
 </script>

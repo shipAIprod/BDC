@@ -9,15 +9,15 @@
             </span>
         </div>
         <div
-          v-if="this.answerImg"
+          v-if="data.image"
           class="ex-answer-img">
-          <img :src="require(`@/assets/img/${this.answerImg}`)">
+          <img :src="require(`@/assets/img/${data.image}`)">
         </div>
         <div class="ex-answer-result">
-          <h3>{{ title }}</h3>
+          <h3>{{ data.text }}</h3>
           <div class="ex-barbg">
-            <div class="ex-bar" :style="{width: `${this.votes / this.totalVotes * 100}%`}">
-                <p class="ex-val">{{ votes }}</p>
+            <div class="ex-bar" :style="{width: `${data.percent}%`}">
+                <p class="ex-val">{{ Math.round(data.percent / 100 * totalVotes) }}</p>
             </div>
           </div>
         </div>
@@ -25,7 +25,7 @@
 </template>
 
 <script>
-
+import { mapState } from 'vuex';
 
 export default {
   name: 'poll-answer',
@@ -33,25 +33,19 @@ export default {
     index: {
       type: Number
     },
-    title: {
-      type: String,
-      default: 'This is a poll answer'
-    },
-    votes: {
-      type: Number,
-      default: 0
-    },
-    totalVotes: {
-      type: Number,
-      default: 0
-    },
-    answerImg: {
-      type: String,
+    data: {
+      required: true,
+      type: Object
     },
     overlayMode: {
       type: Boolean
     }
   },
+  computed: {
+    ...mapState({
+      totalVotes: state => state.poll.totalVotes
+    })
+  }
 }
 </script>
 

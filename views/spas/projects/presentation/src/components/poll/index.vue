@@ -2,39 +2,37 @@
     <div 
       class="ex-poll"
       :class="{
-        'ex-poll-overlay': pollOptions.backgroundImage
+        'ex-poll-overlay': true
       }"
       :style="{
-        color: pollOptions.textColor,
-        backgroundColor: pollOptions.backgroundColor,
-        backgroundImage: 'url(' + require(`@/assets/img/${pollOptions.bgImage}`) + ')'
+        color: '#102037',
+        backgroundColor: '#FDC734',
+        backgroundImage: `url(${require(`@/assets/img/fjord.jpg`)})`
       }">
         <div class="ex-poll-head">
-          <h2>{{ pollOptions.title }}</h2>
+          <h2>{{ question }}</h2>
         </div>
         <div class="ex-poll-answers">
-          <template v-for="(poll, index) in pollData">
-            <poll-answer :key="index" :index="index + 1" :title="poll.title" :votes="poll.votes" :totalVotes="poll.totalVotes" :answerImg="poll.answerImg" :overlayMode="pollOptions.backgroundImage" />
+          <template v-for="(option, index) in options">
+            <poll-answer :key="option.id" :index="index + 1" :data="option" />
           </template>
         </div>
     </div>
 </template>
 
 <script>
-
-import PollAnswer from "../poll-answer/"
+import { mapState } from 'vuex';
+import PollAnswer from '../poll-answer';
 
 export default {
   name: 'poll',
-  props: {
-        pollOptions: {
-          type: Object
-        },
-        pollData: {
-            type: Array
-        },
-  },
   components: { PollAnswer },
+  computed: {
+    ...mapState({
+      options: state => state.poll.options,
+      question: state => state.poll.question
+    })
+  }
 }
 </script>
 

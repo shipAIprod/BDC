@@ -1,13 +1,10 @@
 /* eslint-disable */
-import Vue from 'vue';
-import Vuex from 'vuex';
 import WebFont from 'webfontloader';
 import axios from 'axios';
 import UserToken from '../../classes/UserToken';
+import utils from '../../utils';
 
-Vue.use(Vuex);
-
-export default new Vuex.Store({
+export default {
   state: {
     pollId: null,
     oldPollId: null,
@@ -101,7 +98,7 @@ export default new Vuex.Store({
     headerEnabled(state) {
       return state.activeLinkParams.includes('h=1');
     },
-    getPollResultsByIdLink(state) {
+    pollResultsByIdLink(state) {
       const domainNameSuffix = {
         prod: '',
         staging: 'qa',
@@ -354,10 +351,51 @@ export default new Vuex.Store({
         console.log('savePollSettings err', e);
       }
     },
+    async toggleActive({ state }) {
+      if (!state.options.canStartStopPolls) return;
+      await axios.post(
+        `${state.isActive ? state.urls.startPoll : state.urls.stopPoll}?id=${state.pollId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${utils.token()}`
+          }
+        }
+      );
+    },
+    async getNextPollId() {
+      const {
+        data: {
+          nextPollId
+        }
+      } = await axios.get(
+        `${state.nextPoll}?id=${state.pollId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${utils.token()}`
+          }
+        }
+      );
+      return nextPollId;
+    },
+    async getPreviousPollId() {
+      const {
+        data: {
+          prevPollId
+        }
+      } = await axios.get(
+        `${state.previousPoll}?id=${state.pollId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${utils.token()}`
+          }
+        }
+      );
+      return prevPollId;
+    },
     async loadPollSettings({ state, commit, dispatch }) {
       try {
         if ((state.previewData || {}).poll_setting) {
-          dispatch('savePollSettings', {
+          return dispatch('savePollSettings', {
             poll_setting: {
               WEBTemplateName: 'nextGen',
               WEBBackgroundURI: state.previewData.poll_setting.WEBBackgroundURI,
@@ -368,17 +406,23 @@ export default new Vuex.Store({
               poll_options: state.previewData.poll_questions[0].poll_options
             }]
           });
-        } else {
-          const {
-            data: {
-              pollInfo
-            }
-          } = await axios.get(state.pollSettingsLink);
-          if (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId)) {
-            return commit('setActive', false);
-          }
-          dispatch('savePollSettings', pollInfo);
         }
+        const {
+          data: {
+            pollInfo
+          }
+        } = await axios.get(
+          `${state.pollSettingsLink}?id=${state.pollId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${utils.token()}`
+            }
+          }
+        );
+        if (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId)) {
+          return commit('setActive', false);
+        }
+        dispatch('savePollSettings', pollInfo);
       } catch (e) {
         // @todo: Sentry
         console.log('loadPollSettings err', e);
@@ -388,7 +432,7 @@ export default new Vuex.Store({
       try {
         const {
           data
-        } = await axios.get(getters.getPollResultsByIdLink);
+        } = await axios.get(getters.pollResultsByIdLink);
         if (!data) return;
         const {
           percentages,
@@ -501,4 +545,4 @@ export default new Vuex.Store({
   },
   modules: {
   }
-})
+};
