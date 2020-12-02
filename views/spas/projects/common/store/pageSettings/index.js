@@ -16,12 +16,12 @@ export default {
     }
   },
   actions: {
-    async getPageSettings({ state, commit, rootGetters }) {
+    async getPageSettings({ state, commit, getters }) {
       try {
         const {
           data: propertiesString
         } = await axios.get(
-          `${state.urls.pageSettings}?id=${rootGetters.poll.pollId}`,
+          `${state.urls.pageSettings}?id=${getters.pollId}`,
           {
             headers: {
               Authorization: `Bearer ${utils.token()}`

@@ -50,7 +50,7 @@ export default {
     ...mapState({
       websocketConnected: state => state.poll.websocketConnected
     }),
-    ...mapGetters('poll', [ // @todo: debug
+    ...mapGetters([
       'pollId',
       'oldPollId'
     ])
