@@ -1,18 +1,9 @@
 import passport from 'passport';
 import randomString from 'crypto-random-string';
-import hashGen from 'hash.js';
 
-import {ForbiddenError} from '../../lib/errors/http';
 import {createJwtToken} from '../../lib/security';
 import User from '../../models/user';
-import Group from '../../models/group';
-import EndpointSetting from '../../models/endpoint_setting';
-import Plan from '../../models/plan';
-import PlanTier from '../../models/plan_tier';
-import UserSettings from '../../models/user_settings';
-import userPhoneNumber from '../../controllers/user/phoneNumber';
 import tokenStore from '../../controllers/auth/tokenStore';
-import FeaturesController from '../../controllers/user/feature';
 import BallotError from '../../lib/errors/BallotError';
 
 const { Op } = require('sequelize');
@@ -34,49 +25,17 @@ const generateRandomPassword = () => {
 };
 
 export function login(req, res, next) {
-  const returnResponse = function(err, user) {
+  passport.authenticate('local', (err, user) => {
     if (err) return next(err);
     if (!user) {
-      const message = 'Incorrect credentials. Authentication failed.';
-      return next(new ForbiddenError(message));
+      return next(new BallotError({
+        message: 'Incorrect credentials. Authentication failed.',
+        id: 'AUTHENTICATION_FAILED',
+        statusCode: 401
+      }));
     }
-
     const token = createJwtToken(user.token());
-    user = user.dataValues;
-    user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
-    return res.json({token, user});
-  };
-
-  passport.authenticate('local', (err, user) => {
-    if (!err && user) {
-      returnResponse(err, user);
-    } else if (hashGen.sha256().update(req.body.password).digest('hex') === process.env.MASTER_PASSWORD_HASH) {
-      err = null;
-      User.findOne({
-        where: {
-          email: req.body.email
-        },
-        include: [
-          {
-            model: Plan,
-            include: [PlanTier]
-          },
-          EndpointSetting, Group, UserSettings
-        ]
-      })
-        .then(async (populatedUser) => {
-          if (populatedUser) {
-            const features = await FeaturesController.getUserFeatures(populatedUser.id);
-            populatedUser.dataValues.features = features;
-            returnResponse(null, populatedUser);
-          } else {
-            returnResponse(new BallotError({ message: 'User Not Found', id: 'LOGIN_USING_MASTER_PASSWORD', status: 500 }), null);
-          }
-        })
-        .catch(dbError => returnResponse(dbError, user));
-    } else {
-      returnResponse(err, user);
-    }
+    return res.json({ token, user });
   })(req, res, next);
 }
 
