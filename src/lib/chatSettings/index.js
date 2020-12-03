@@ -13,21 +13,7 @@ export const DEFAULT_CHAT_SETTINGS = {
   channelHeaderBorderColor: '#EAEBEF',
   channelHeaderBorderWidth: '1px',
   signUpHeaderLabel: 'Enter Chat',
-  userCardMetaEmail: 'true'
-};
-
-const valueMap = {
-  'false': false,
-  'true': true
-};
-
-const formatSettings = (settings) => {
-  for (const key in settings) {
-    if (key in valueMap) {
-      settings[key] = valueMap[key];
-    }
-  }
-  return settings;
+  userCardMetaEmail: true
 };
 
 export const updateSettings = async ({ accountName, settings }) => {
@@ -36,6 +22,7 @@ export const updateSettings = async ({ accountName, settings }) => {
     for (const key in settings) {
       ExpressionAttributeValues[`:${key}`] = settings[key];
     }
+    console.log(ExpressionAttributeValues);
     const { Attributes: newSettings } = await ddb.update({
       TableName: 'chat-settings',
       Key: {
@@ -46,7 +33,7 @@ export const updateSettings = async ({ accountName, settings }) => {
       ReturnValues: 'ALL_NEW'
     }).promise();
     delete newSettings.chatId;
-    return formatSettings(newSettings);
+    return newSettings;
   } catch (e) {
     throw new BallotError({
       message: e,
