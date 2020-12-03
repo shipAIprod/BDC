@@ -22,7 +22,6 @@ export const updateSettings = async ({ accountName, settings }) => {
     for (const key in settings) {
       ExpressionAttributeValues[`:${key}`] = settings[key];
     }
-    console.log(ExpressionAttributeValues);
     const { Attributes: newSettings } = await ddb.update({
       TableName: 'chat-settings',
       Key: {
