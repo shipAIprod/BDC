@@ -27,6 +27,7 @@ const formatSettings = (settings) => {
       settings[key] = valueMap[key];
     }
   }
+  return settings;
 };
 
 export const updateSettings = async ({ accountName, settings }) => {
