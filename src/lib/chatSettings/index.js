@@ -12,7 +12,8 @@ export const DEFAULT_CHAT_SETTINGS = {
   verifiedIconColor: '#4169E1',
   channelHeaderBorderColor: '#EAEBEF',
   channelHeaderBorderWidth: '1px',
-  signUpHeaderLabel: 'Enter Chat'
+  signUpHeaderLabel: 'Enter Chat',
+  userCardMetaEmail: true
 };
 
 export const updateSettings = async ({ accountName, settings }) => {
