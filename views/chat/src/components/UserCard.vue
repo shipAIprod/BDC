@@ -13,7 +13,7 @@
         <span>{{user.name}} <VerifiedIcon v-if="user.sponsor" /></span>
       </div>
       
-      <div v-if="user.email" class="row">
+      <div v-if="user.email && visualSettings.userCardMetaEmail" class="row">
         <label>Email Address</label>
         <span>{{user.email}}</span>
       </div>
@@ -42,7 +42,8 @@ export default {
   },
   computed: {
     ...mapState([
-      'activeChannel'
+      'activeChannel',
+      'visualSettings'
     ])
   },
   methods: {
