@@ -13,7 +13,20 @@ export const DEFAULT_CHAT_SETTINGS = {
   channelHeaderBorderColor: '#EAEBEF',
   channelHeaderBorderWidth: '1px',
   signUpHeaderLabel: 'Enter Chat',
-  userCardMetaEmail: 1
+  userCardMetaEmail: 'true'
+};
+
+const valueMap = {
+  'false': false,
+  'true': true
+};
+
+const formatSettings = (settings) => {
+  for (const key in settings) {
+    if (key in valueMap) {
+      settings[key] = valueMap[key];
+    }
+  }
 };
 
 export const updateSettings = async ({ accountName, settings }) => {
@@ -32,7 +45,7 @@ export const updateSettings = async ({ accountName, settings }) => {
       ReturnValues: 'ALL_NEW'
     }).promise();
     delete newSettings.chatId;
-    return newSettings;
+    return formatSettings(newSettings);
   } catch (e) {
     throw new BallotError({
       message: e,
