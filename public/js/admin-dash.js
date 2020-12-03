@@ -132,7 +132,6 @@ $('.service-name button').on('click', function(e) {
 
 $('#update-chat-settings-button').on('click', function(e) {
   e.preventDefault();
-  console.log('click', $('#chatSettings').val());
   updateSettings(userId, JSON.parse($('#chatSettings').val()));
 });
 
@@ -775,11 +774,10 @@ const removeChannel = function(data, cb) {
 }
 
 const updateSettings = function(userId, data, cb) {
-  console.log('updateSettings', data);
   $.ajax({
     url: basePath + 'api/v1/user/' + userId +  '/chat/settings',
     type: 'POST',
-    data: data,
+    data: JSON.stringify(data),
     headers: {
       'Authorization': 'Bearer ' + token
     },
