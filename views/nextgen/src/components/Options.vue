@@ -153,14 +153,15 @@ ul {
   text-decoration: none !important;
   margin-bottom: var(--answer-bottommargin);
   transition: .3s ease-out;
+  transform: scale(1);
   opacity: 1;
   backdrop-filter: blur(4px);
   min-height: var(--answer-min-height);
   cursor: pointer;
   
   &:hover {
-    
     .swimg {
+      transform: scale(1.1);
       transition-delay: 0s;
     }
   }
@@ -235,6 +236,7 @@ ul {
     height: 100%;
     border-radius: var(--answer-radius);
     overflow: hidden;
+    transform: translate3d(0, 0, 0);
     transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
 
     .swbar-bar {
@@ -271,6 +273,7 @@ ul {
     margin-right: 14px;
     flex: 0 0 auto;
     transition: all 2500ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform: scale(1);
 
     img {
       width: 100%;
