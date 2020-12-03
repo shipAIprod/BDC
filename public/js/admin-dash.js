@@ -778,6 +778,7 @@ const updateSettings = function(userId, data, cb) {
     url: basePath + 'api/v1/user/' + userId +  '/chat/settings',
     type: 'POST',
     data: JSON.stringify(data),
+    contentType: 'application/json',
     headers: {
       'Authorization': 'Bearer ' + token
     },
