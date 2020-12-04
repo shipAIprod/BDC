@@ -22,7 +22,7 @@
       </transition>
       <Options v-if="loaded" />
       <transition name="block-5">
-        <PoweredBy v-if="loaded" />
+        <PoweredBy v-if="loaded && isFreeAccount" />
       </transition>
       <StayTuned v-if="(isVoteable && !loaded) || (!isVoteable && WEBOnPollClosing === 'tuned')" />
     </div>
@@ -78,7 +78,8 @@ export default {
       'WEBVotingEnabled',
       'WEBOnPollClosing',
       'isActive',
-      'votingComplete'
+      'votingComplete',
+      'isFreeAccount'
     ]),
     ...mapGetters([
       'fontFamilyCSS',

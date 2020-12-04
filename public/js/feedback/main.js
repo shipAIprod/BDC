@@ -22,6 +22,7 @@
       if (data) {
         initPollId = data.pollInfo.id;
         demoData = data.pollInfo;
+        isFreeAccount = data.isFreeAccount;
       }
       var filters = [initPollId];
       $('input[type="checkbox"].switch').checkbox({
