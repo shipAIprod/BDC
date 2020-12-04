@@ -7,7 +7,7 @@
     <transition appear name="feedback-block">
       <div class="form-ask-inner">
         <a href="#" class="form-ask-fake" @click="expandTextarea()">
-          Click to start typing your answer…
+          Click to start typing your answer...
         </a>
         <transition appear name="feedback">
           <div class="form-group form-group-q mb-0" v-show="isShow">
@@ -25,10 +25,10 @@
       </div>
     </transition>
     <transition appear :name="'button'">
-      <VoteButton v-if="loaded && !refreshEnabled" />
+      <VoteButton v-if="loaded && !resetEnabled" />
     </transition>
-    <transition appear name="refresh-button">
-      <RefreshButton v-if="votingComplete && refreshEnabled" />
+    <transition appear name="reset-button">
+      <ResetButton v-if="votingComplete && resetEnabled" />
     </transition>
     <transition appear name="next-button">
       <NextButton v-if="votingComplete && WEBNextType === 'poll'" />
@@ -40,17 +40,21 @@
 </template>
 
 <script>
-import { mapState, mapGetters } from 'vuex';
+import {
+  mapState,
+  mapGetters,
+  mapMutations
+} from 'vuex';
 
 import VoteButton from './VoteButton';
 import NextButton from './NextButton';
 import StoryButton from './StoryButton';
-import RefreshButton from "./RefreshButton";
+import ResetButton from './ResetButton';
 
 export default {
   name: 'Feedback',
   components: {
-    RefreshButton,
+    ResetButton,
     VoteButton,
     NextButton,
     StoryButton
@@ -69,30 +73,34 @@ export default {
       'loaded',
       'fontLoaded',
       'WEBNextType',
-      'feedback',
-      'refreshEnabled'
+      'resetEnabled'
     ]),
     ...mapGetters([
       'isVoteable',
+      'getFeedback'
     ]),
     feedback: {
       get() {
-        return this.$store.state.feedback;
+        return this.getFeedback;
       },
       set(value) {
-        this.$store.commit('setFeedback', value)
+        this.setFeedback(value);
       }
     },
     charactersLeft() {
       const count = +process.env.VUE_APP_MAX_FEEDBACK_CHARACTERS - this.feedback.length;
-      this.$store.commit(count < 0 || count === +process.env.VUE_APP_MAX_FEEDBACK_CHARACTERS ? 'disableVoting' : 'enableVoting');
+      count < 0 || count === +process.env.VUE_APP_MAX_FEEDBACK_CHARACTERS ? this.disableVoting() : this.enableVoting();
       return count;
     }
   },
   methods: {
+    ...mapMutations([
+      'setFeedback',
+      'disableVoting',
+      'enableVoting'
+    ]),
     expandTextarea() {
       this.isShow = !this.isShow;
-      // @todo remove timeout after fixing the css style
       setTimeout(() => {
         this.$refs.feedback.focus();
       }, 200);

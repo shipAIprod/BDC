@@ -9,7 +9,7 @@
       v-on:click="submit($event)"
       :disabled="!isVoteable || votingComplete || !votingEnabled || (pollType === 'poll' && !selectedOptions.length)"
     >
-      {{buttonText}}
+      {{submitButtonText}}
     </button>
   </section>
 </template>
@@ -29,7 +29,7 @@ export default {
   },
   computed: {
     ...mapState(['votingEnabled', 'votingComplete', 'cornerStyle', 'fontLoaded']),
-    ...mapGetters(['selectedOptions', 'fontFamilyCSS', 'isVoteable', 'buttonText', 'pollType'])
+    ...mapGetters(['selectedOptions', 'fontFamilyCSS', 'isVoteable', 'submitButtonText', 'pollType'])
   },
   methods: {
     ...mapActions([
