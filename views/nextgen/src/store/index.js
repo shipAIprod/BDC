@@ -46,13 +46,13 @@ export default new Vuex.Store({
     WEBVotingEnabled: true,
     WEBResultsEnabled: true,
     websocketConnected: false,
-    buttonText: 'Vote',
+    submitButtonText: 'Vote',
     thankYouMessage: 'Thank you for your vote',
 
     loaded: false,
     votingEnabled: true,
     votingComplete: false,
-    refreshEnabled: false,
+    resetEnabled: false,
 
     // FROM EJS
     staticContentLink: window.staticContentLink,
@@ -135,6 +135,9 @@ export default new Vuex.Store({
     isVoteable(state) {
       return state.WEBVotingEnabled && (state.viewType === 'dynamic' ? state.isActive : true);
     },
+    getFeedback(state) {
+      return state.feedback;
+    },
     nextLink(state, { playLink }) {
       let nextLink = '';
       let targetPollId = 0;
@@ -166,8 +169,8 @@ export default new Vuex.Store({
     websocketConnected(state) {
       return state.websocketConnected;
     },
-    buttonText(state) {
-      return state.buttonText;
+    submitButtonText(state) {
+      return state.submitButtonText;
     },
     thankYouMessage(state) {
       return state.thankYouMessage;
@@ -200,8 +203,8 @@ export default new Vuex.Store({
     enableVoting(state) {
       state.votingEnabled = true;
     },
-    setRefreshEnabled(state, value) {
-      state.refreshEnabled = value;
+    setResetEnabled(state, value) {
+      state.resetEnabled = value;
     },
     completeVoting(state) {
       state.votingComplete = true;
@@ -249,8 +252,8 @@ export default new Vuex.Store({
     setPollType(state, type) {
       state.pollType = type;
     },
-    setButtonText(state, value) {
-      state.buttonText = value;
+    setSubmitButtonText(state, value) {
+      state.submitButtonText = value;
     },
     setWebVotingEnabled(state, settings) {
       try {
@@ -292,7 +295,7 @@ export default new Vuex.Store({
       state.loaded = true;
       state.votingEnabled = true;
       state.votingComplete = false;
-      state.refreshEnabled = false;
+      state.resetEnabled = false;
       state.feedback = '';
     },
     updateOptionsResult(state, data) {
@@ -374,7 +377,7 @@ export default new Vuex.Store({
         commit('setPollType', type);
         if (getters.isFeedbackPoll) {
           commit('setThankYouMessage', 'Thank you for your feedback');
-          commit('setButtonText', 'Submit');
+          commit('setSubmitButtonText', 'Submit');
         }
         commit('setOptions', {
           options,
@@ -476,7 +479,7 @@ export default new Vuex.Store({
     completeVoting({ commit, state }) {
       state.generalLimit === 1
         ? commit('disableVoting')
-        : commit('setRefreshEnabled', true);
+        : commit('setResetEnabled', true);
       commit('completeVoting');
     },
     setCornerStyle({ commit }, cornerStyle) {

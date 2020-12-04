@@ -20,7 +20,7 @@
       <transition name="block-3">
         <Question v-if="loaded" />
       </transition>
-      <Options v-if="loaded && pollType ==='poll'" />
+      <Options v-if="loaded && pollType === 'poll'" />
       <Feedback v-if="loaded && isFeedbackPoll" />
       <transition name="block-5">
         <PoweredBy v-if="loaded" />

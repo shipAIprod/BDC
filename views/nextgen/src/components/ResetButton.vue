@@ -5,10 +5,10 @@
     fontLoaded
   }">
     <button :style="{ fontFamily: fontFamilyCSS }"
-            id="btn-refresh"
+            id="btn-reset"
             v-on:click="submit($event)"
     >
-      Submit Again
+      Submit Another
     </button>
   </section>
 </template>
@@ -17,7 +17,7 @@
 import { mapState, mapActions, mapGetters } from 'vuex';
 
 export default {
-  name: 'RefreshButton',
+  name: 'ResetButton',
   computed: {
     ...mapState(['cornerStyle', 'fontLoaded']),
     ...mapGetters(['fontFamilyCSS'])
