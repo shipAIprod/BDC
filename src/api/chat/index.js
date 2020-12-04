@@ -301,16 +301,18 @@ export const removeAllUsers = async (req, res, next) => {
         users
       }
     } = req;
-    userQueue.addAll(
-      users.map(async ({ id: uuid }) => {
-        await chatLib.setUserMeta({ uuid });
-        clients.broadcast('/user', accountName, 'chatUser', {
-          action: 'remove',
-          accountName,
-          uuid
-        });
-      })
-    );
+    users.forEach(({ id }) => {
+      (async (uuid) => {
+        userQueue.add(async () => {
+          await chatLib.setUserMeta({ uuid });
+          clients.broadcast('/user', accountName, 'chatUser', {
+            action: 'remove',
+            accountName,
+            uuid
+          });
+        });    
+      })(id);
+    });
     res.sendStatus(200);
   } catch (e) {
     next(e);
