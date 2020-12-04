@@ -1,5 +1,4 @@
 import { body as checkBody } from 'express-validator';
-
 import * as chatLib from '../../lib/chat';
 import * as chatSettingsLib from '../../lib/chatSettings';
 import clients from '../event/clients';
@@ -21,6 +20,85 @@ export const attachGuest = async (req, res, next, guestId) => {
       guest
     };
     next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const attachChannel = async (req, res, next, channelId) => {
+  try {
+    const {
+      data: {
+        user: {
+          accountName: channelGroup
+        }
+      }
+    } = req;
+    const channel = await chatLib.getChannel({ channelGroup, channelId });
+    if (!channel) {
+      throw new BallotError({ message: 'channel not found', id: 'CHANNEL_NOT_FOUND', statusCode: 404 });
+    }
+    req.data = {
+      ...req.data,
+      channel
+    };
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const attachChannelMessages = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        channel: {
+          id: channelId
+        }
+      }
+    } = req;
+    const messages = await chatLib.getChannelMessages(channelId);
+    req.data = {
+      ...req.data,
+      messages
+    };
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const attachUsers = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          accountName
+        }
+      }
+    } = req;
+    const users = await chatLib.getUsers(accountName);
+    req.data = {
+      ...req.data,
+      users
+    };
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const getChannelMessagesDownload = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        channel,
+        users,
+        messages
+      }
+    } = req;
+    const url = await chatLib.createChannelMessagesCsv({ channel, messages, users });
+    return res.json({ url });
   } catch (e) {
     next(e);
   }
@@ -118,7 +196,9 @@ export const checkOwner = async (req, res, next) => {
       }
     };
 
-    const channels = req.body.channels ? JSON.parse(req.body.channels) : (req.params.channelId ? [ req.params.channelId ] : []);
+    const channels = req.body.channels
+      ? JSON.parse(req.body.channels)
+      : (req.params.channelId ? [ req.params.channelId ] : []);
     if (!channels.length) errorResponse.notAllowed();
 
     const userChannels = await chatLib.listChannels(accountName);
@@ -181,7 +261,7 @@ export const checkGuestOwner = async (req, res, next) => {
   }
 };
 
-export const removeGuest = async (req, res, next) => {
+export const removeUser = async (req, res, next) => {
   try {
     const {
       data: {
@@ -191,6 +271,28 @@ export const removeGuest = async (req, res, next) => {
         guest: {
           id: uuid
         }
+      }
+    } = req;
+    await chatLib.setUserMeta({ uuid });
+    clients.broadcast('/user', accountName, 'chatUser', {
+      action: 'remove',
+      accountName,
+      uuid
+    });
+    res.sendStatus(204);
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const removeAllUsers = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          accountName
+        },
+        users
       }
     } = req;
     await chatLib.setUserMeta({ uuid });
