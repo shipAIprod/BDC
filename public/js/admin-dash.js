@@ -248,6 +248,10 @@ $('#remove-all-users').on('click', function(e) {
   deleteAllChatUsers(userId);
 });
 
+$('#chat-open').on('click', function(e) {
+  window.open(window.location.protocol + '//' + window.location.hostname + '/s/play/chat?group=' + userData.user.accountName);
+});
+
 const tokenCheck = function() {
   if (!token) {
     window.location.href = redirectPath;
