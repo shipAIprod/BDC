@@ -20,7 +20,6 @@
     "emoji-mart-vue": "^2.6.6",
     "emoji-mart-vue-fast": "^7.0.7",
     "emoji-name-map": "^1.2.9",
-    "p-queue": "^6.6.2",
     "pubnub": "^4.29.9",
     "regenerator-runtime": "^0.13.7",
     "vue": "^2.6.11",

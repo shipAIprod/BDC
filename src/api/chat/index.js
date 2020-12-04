@@ -302,7 +302,7 @@ export const removeAllUsers = async (req, res, next) => {
       }
     } = req;
     userQueue.addAll(
-      users.forEach(async ({ id: uuid }) => {
+      users.map(async ({ id: uuid }) => {
         await chatLib.setUserMeta({ uuid });
         clients.broadcast('/user', accountName, 'chatUser', {
           action: 'remove',
