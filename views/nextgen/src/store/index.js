@@ -274,25 +274,21 @@ export default new Vuex.Store({
       console.log('updateOptionsResult', state.options, state.totalVotes);
     },
     updateOptionsResultFromVotes(state, votes) {
-      const votedOptionIds = [];
-      let numVotes = 0;
-      state.options = state.options.map((option) => {
-        if (typeof votes[option.id] === 'number') {
-          votedOptionIds.push(option.id);
-          option.percent = ((option.percent * state.totalVotes / 100) + votes[option.id]) / (state.totalVotes + votes[option.id]) * 100;
-          state.totalVotes += votes[option.id];
-          ++numVotes;
-        }
-        return option;
-      });
-      state.options = state.options.map((option) => {
-        if (!votedOptionIds.includes(option.id)) {
-          option.percent = (option.percent * (state.totalVotes - numVotes) / 100) / (state.totalVotes) * 100;
-        }
-        return option;
-      });
-
-      console.log('updateOptionsResultFromVotes', state.options, state.totalVotes);
+      for (const optionId in votes) {
+        state.options = state.options.map((option) => {
+          if (option.id === +optionId) {
+            option.percent = ((option.percent * state.totalVotes / 100) + votes[optionId]) / (state.totalVotes + votes[optionId]) * 100;
+            state.totalVotes += votes[optionId];
+          }
+          return option;
+        });
+        state.options = state.options.map((option) => {
+          if (option.id !== +optionId) {
+            option.percent = (option.percent * (state.totalVotes - votes[optionId]) / 100) / (state.totalVotes) * 100;
+          }
+          return option;
+        });
+      }
     },
     computeDisplayPercentages(state) {
       let runningTotal = 0;
