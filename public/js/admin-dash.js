@@ -819,7 +819,8 @@ const updateSettings = function(userId, data, cb) {
   $.ajax({
     url: basePath + 'api/v1/user/' + userId +  '/chat/settings',
     type: 'POST',
-    data: data,
+    data: JSON.stringify(data),
+    contentType: 'application/json',
     headers: {
       'Authorization': 'Bearer ' + token
     },
