@@ -82,7 +82,9 @@ export default {
       'templateLinks',
       'WEBVotingEnabled',
       'WEBOnPollClosing',
-      'isActive'
+      'isActive',
+      'votingComplete',
+      'isFreeAccount'
     ]),
     ...mapGetters([
       'fontFamilyCSS',
