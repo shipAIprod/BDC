@@ -5,7 +5,13 @@ import clients from '../event/clients';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import BallotError from '../../lib/errors/BallotError';
 import utils from '../../helpers/utils';
+const {default: PQueue} = require('p-queue');
 
+const userQueue = new PQueue({ 
+  concurrency: 5,
+  intervalCap: 5,
+  interval: 1000
+ });
 const uuidv4 = require('uuid/v4');
 const getAvatarURL = (avatar) => `${process.env.CHAT_S3_URL}${avatar}`;
 
@@ -295,13 +301,17 @@ export const removeAllUsers = async (req, res, next) => {
         users
       }
     } = req;
-    await chatLib.setUserMeta({ uuid });
-    clients.broadcast('/user', accountName, 'chatUser', {
-      action: 'remove',
-      accountName,
-      uuid
-    });
-    res.sendStatus(204);
+    userQueue.addAll(
+      users.forEach(async ({ id: uuid }) => {
+        await chatLib.setUserMeta({ uuid });
+        clients.broadcast('/user', accountName, 'chatUser', {
+          action: 'remove',
+          accountName,
+          uuid
+        });
+      })
+    );
+    res.sendStatus(200);
   } catch (e) {
     next(e);
   }
