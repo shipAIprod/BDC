@@ -249,7 +249,7 @@ $('#remove-all-users').on('click', function(e) {
 });
 
 $('#chat-open').on('click', function(e) {
-  window.open(window.location.protocol + '//' + window.location.hostname + '/s/play/chat?group=' + userData.user.accountName);
+  window.open(window.location.protocol + '//' + window.location.hostname + '/s/play/chat?group=' + userInfo.user.accountName);
 });
 
 const tokenCheck = function() {
