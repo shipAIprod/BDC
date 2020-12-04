@@ -34,7 +34,6 @@ router.delete('/messages',
 );
 
 router.delete('/guests',
-  chatApi.checkOwner,
   chatApi.attachUsers,
   chatApi.removeAllUsers
 );
