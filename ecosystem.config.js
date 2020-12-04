@@ -13,6 +13,7 @@ module.exports = {
     },
     env: {
       NODE_ENV: 'local',
+      SLS_ENV: 'local',
       PORT: 9000,
       FRONTEND_PORT: 8080,
       CDN_ORIGIN: '',
@@ -61,10 +62,15 @@ module.exports = {
       GOOGLE_CALLBACK_URL: 'https://lovely-chicken-10.localtunnel.me/api/v1/auth/google/callback',
       GRECAPTCHA_CLIENT_KEY: '6LdGZKUUAAAAAHugZNmUmkjMh5HXtqVq0kfehkTs',
       GRECAPTCHA_SECRET_KEY: '6LdGZKUUAAAAAMxMAi42I4X7HIMPHV3udTZWxFQs',
-      RELEASE_DATE: now,
+      PUBNUB_PUBLISH_KEY: 'pub-c-d0ea4ce7-0f34-4a9e-b0e0-d4c1db041909',
+      PUBNUB_SUBSCRIBE_KEY: 'sub-c-3e2a4c48-1885-11eb-bc34-ce6fd967af95',
+      CHAT_S3_BUCKET: 'ballot-chat',
+      CHAT_S3_URL: 'https://ballot-chat.s3.amazonaws.com/',
+      RELEASE_DATE: now
     },
     env_staging: {
       NODE_ENV: 'staging',
+      SLS_ENV: 'staging',
       CDN_ORIGIN: 'https://pq.excitem.com',
       SERVER_ORIGIN: 'https://pollqa.excitem.com',
       CACHE_URL: 'ballot-staging.vfn5vb.0001.use2.cache.amazonaws.com',
@@ -88,10 +94,11 @@ module.exports = {
       GOOGLE_CLIENT_ID: '136130520317-e1ikbnbntf0crn6qfv0knivlfj9u34c6.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'ohZp49V7oJW3W3mCJh8ivOTA',
       GOOGLE_CALLBACK_URL: 'https://pollqa.excitem.com/s/api/v1/auth/google/callback',
-      RELEASE_DATE: now,
+      RELEASE_DATE: now
     },
     env_preprod: {
       NODE_ENV: 'preprod',
+      SLS_ENV: 'preprod',
       CDN_ORIGIN: 'https://pp.excitem.com',
       SERVER_ORIGIN: 'https://pollpre.excitem.com',
       CACHE_URL: 'ballot-preproduction.sryihh.0001.usw2.cache.amazonaws.com',
@@ -115,10 +122,11 @@ module.exports = {
       GOOGLE_CLIENT_ID: '12551995897-768ljraj97pt5hcfa239p6ighkk92a4r.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'LC2w7E3BEJfpFlwtTJ019QfY',
       GOOGLE_CALLBACK_URL: 'https://pollpre.excitem.com/s/api/v1/auth/google/callback',
-      RELEASE_DATE: now,
+      RELEASE_DATE: now
     },
     env_prod: {
       NODE_ENV: 'prod',
+      SLS_ENV: 'dev',
       CDN_ORIGIN: 'https://p.excitem.com',
       SERVER_ORIGIN: 'https://poll.excitem.com',
       CACHE_URL: 'ballot-prod.argbxu.0001.use1.cache.amazonaws.com',
@@ -150,7 +158,7 @@ module.exports = {
       GOOGLE_CLIENT_ID: '156211527401-fv05qccg8dm74b5c7n8eudol633ft4a9.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'cJtzXfrwbCoKxW7YXaii2PCR',
       GOOGLE_CALLBACK_URL: 'https://poll.excitem.com/s/api/v1/auth/google/callback',
-      RELEASE_DATE: now,
+      RELEASE_DATE: now
     },
     instances: 1,
     exec_mode: 'cluster'

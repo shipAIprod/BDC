@@ -134,7 +134,7 @@ const uiActions = (function($) {
     const answer = $(this).parents('.answer');
     answer.slideUp(200, function() {
       answer.remove();
-    })
+    });
   });
 
   $('.btn-editanswer').on('click', function(e) {

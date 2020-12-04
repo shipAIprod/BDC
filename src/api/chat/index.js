@@ -1,0 +1,337 @@
+import { body as checkBody } from 'express-validator';
+
+import * as chatLib from '../../lib/chat';
+import * as chatSettingsLib from '../../lib/chatSettings';
+import clients from '../event/clients';
+import handleValidationErrors from '../../lib/handleValidationErrors';
+import BallotError from '../../lib/errors/BallotError';
+import utils from '../../helpers/utils';
+
+const uuidv4 = require('uuid/v4');
+const getAvatarURL = (avatar) => `${process.env.CHAT_S3_URL}${avatar}`;
+
+export const attachGuest = async (req, res, next, guestId) => {
+  try {
+    const guest = await chatLib.getUser(guestId);
+    if (!guest) {
+      throw new BallotError({ message: 'guest not found', id: 'GUEST_NOT_FOUND', statusCode: 404 });
+    }
+    req.data = {
+      ...req.data,
+      guest
+    };
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const createChannel = [
+  checkBody('name').isString().not().isEmpty(),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        data: {
+          user: {
+            accountName
+          }
+        },
+        body: {
+          name,
+          description
+        },
+        file
+      } = req;
+      const channelId = uuidv4();
+      const avatar = (file || {}).key;
+      await chatLib.createChannel({
+        channelId,
+        channelGroup: accountName
+      });
+      await chatLib.setChannelMeta({
+        name,
+        channelId,
+        description,
+        avatar,
+        channelGroup: accountName
+      });
+      clients.broadcast('/user', accountName, 'chatChannel', {
+        action: 'added',
+        channelGroup: accountName,
+        channelId,
+        name,
+        avatar: (avatar) ? getAvatarURL(avatar) : undefined,
+        description,
+      });
+      res.json({ channelId });
+    } catch (e) {
+      next(e);
+    }
+  }
+];
+
+export const removeChannel = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          accountName
+        }
+      },
+      params: {
+        channelId
+      }
+    } = req;
+    await chatLib.removeChannel({
+      channelId,
+      channelGroup: accountName
+    });
+    clients.broadcast('/user', accountName, 'chatChannel', {
+      action: 'removed',
+      channelGroup: accountName,
+      channelId
+    });
+    res.sendStatus(204);
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const checkOwner = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          accountName
+        },
+      }
+    } = req;
+
+    const errorResponse = {
+      notAllowed: () => {
+        throw new BallotError({
+          message: 'Not allowed to reset',
+          id: 'CHECK_OWNER',
+          statusCode: 401
+        });
+      }
+    };
+
+    const channels = req.body.channels ? JSON.parse(req.body.channels) : (req.params.channelId ? [ req.params.channelId ] : []);
+    if (!channels.length) errorResponse.notAllowed();
+
+    const userChannels = await chatLib.listChannels(accountName);
+    if (!userChannels.length) errorResponse.notAllowed();
+
+    const channelList = userChannels.map(({ id }) => id);
+    req.data.channels = channels;
+    for (const channelId of channels) {
+      if (channelList.indexOf(channelId) === -1) errorResponse.notAllowed();
+      break;
+    }
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const resetMessages = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        channels,
+        user: {
+          accountName
+        }
+      }
+    } = req;
+    await chatLib.resetMessages(channels);
+    clients.broadcast('/user', accountName, 'resetChatMessages', {
+      action: 'resetMessages',
+      channelGroup: accountName,
+      channels
+    });
+    res.sendStatus(200);
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const checkGuestOwner = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          accountName
+        },
+        guest
+      }
+    } = req;
+    if (accountName !== (guest.custom || {}).channelGroup) {
+      throw new BallotError({
+        message: 'You cannot modify this guest',
+        id: 'CHAT_IS_GUEST_OWNER',
+        statusCode: 401
+      });
+    }
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const removeGuest = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          accountName
+        },
+        guest: {
+          id: uuid
+        }
+      }
+    } = req;
+    await chatLib.setUserMeta({ uuid });
+    clients.broadcast('/user', accountName, 'chatUser', {
+      action: 'remove',
+      accountName,
+      uuid
+    });
+    res.sendStatus(204);
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const removeMessage = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          accountName
+        }
+      },
+      params: {
+        channelId,
+        id: timeToken
+      }
+    } = req;
+
+    await chatLib.removeMessage({ channelId, timeToken });
+    clients.broadcast('/user', accountName, 'resetChatMessages', {
+      action: 'removeMessage',
+      channelGroup: accountName,
+      channelId,
+      timeToken
+    });
+    res.sendStatus(200);
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const isEmailUnique = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          accountName
+        }
+      },
+      body: {
+        email
+      },
+      file
+    } = req;
+    const guest = await chatLib.getUserByEmail({ accountName, email });
+    if (guest) {
+      throw new BallotError({
+        message: 'Email already in use',
+        id: 'CHAT_EMAIL_UNIQUE',
+        statusCode: 409
+      });
+    }
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const createUser = [
+  checkBody('email').isEmail().normalizeEmail(),
+  checkBody('name').isString().not().isEmpty().isLength({ min: 2 }),
+  checkBody('sponsor').optional().isBoolean().toBoolean(),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        data: {
+          user: {
+            accountName
+          }
+        },
+        body: {
+          email,
+          name,
+          sponsor
+        },
+        file
+      } = req;
+      let avatar = (file || {}).key;
+      avatar = (avatar) ? getAvatarURL(avatar) : undefined;
+      const uuid = utils.uuidv4();
+      await chatLib.setUserMeta({
+        uuid,
+        name,
+        email,
+        avatar,
+        accountName,
+        sponsor
+      });
+      res.json({ uuid });
+      clients.broadcast('/user', accountName, 'chatUser', {
+        action: 'create',
+        accountName,
+        uuid,
+        name,
+        email,
+        avatar,
+        sponsor
+      });
+    } catch (e) {
+      next(e);
+    }
+  }
+];
+
+export const updateSettings = [
+  async (req, res, next) => {
+    try {
+      const {
+        data: {
+          user: {
+            accountName
+          }
+        },
+        body: settings
+      } = req;
+
+      for (const key in settings) {
+        if (!chatSettingsLib.DEFAULT_CHAT_SETTINGS[key]) {
+          delete settings[key];
+        }
+      }
+
+      const newSettings = await chatSettingsLib.updateSettings({ accountName, settings });
+      res.sendStatus(200);
+      clients.broadcast('/user', accountName, 'chatSettings', {
+        action: 'update',
+        settings: newSettings
+      });
+    } catch (e) {
+      next(e);
+    }
+  }
+];

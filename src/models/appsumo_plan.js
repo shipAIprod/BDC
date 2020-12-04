@@ -9,8 +9,7 @@ const AppSumoPlan = database.define('appsumo_plan', {
   },
   name: {
     type: Sequelize.STRING,
-    allowNull: false,
-    unique: true
+    allowNull: false
   },
   numCodes: {
     type: Sequelize.INTEGER,

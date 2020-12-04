@@ -8,6 +8,8 @@ import { getCountryCallingCode } from 'libphonenumber-js';
 import userSettings from '../../controllers/user/settings';
 import registrationController from '../registration/controller';
 import * as userTemplateLib from '../../lib/userTemplates';
+import { hashCode } from '../../lib/utils';
+import FeaturesController from '../../controllers/user/feature';
 
 export const errorResponse = (res, {status, text}) => {
   status = status || 400;
@@ -20,7 +22,9 @@ export const errorResponse = (res, {status, text}) => {
 export const getSearchPage = (req, res) => {
   res.render('admin-dashboard/index', {
     basePath: process.env.API_ROOT,
-    redirectPath: process.env.SERVER_ORIGIN
+    baseGWPath: process.env.AWS_API_GW_CTRL_API_URL,
+    redirectPath: process.env.SERVER_ORIGIN,
+    versionSuffix: `?v=${hashCode(process.env.RELEASE_DATE)}`,
   });
 };
 
@@ -274,6 +278,33 @@ const enableTextReply = async (req, res) => {
   }
 };
 
+const setUserProperty = async (req, res, next) => {
+  try {
+    // for now only chatEnabled is supported
+    const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
+      'chat'
+    ]);
+    const {
+      userFeatures,
+      userId
+    } = req.body;
+    await Promise.all(
+      Object.keys(userFeatures).map((propertyName) =>
+        FeaturesController.setProperty({
+          propertyName,
+          key: 'enabled',
+          value: !!(+userFeatures[propertyName]),
+          userId,
+          allowedProperties: SET_PROPERTY_ALLOWED_KEYS
+        })
+      )
+    );
+    next();
+  } catch (e) {
+    next(e);
+  }
+}
+
 export const getVotersInfo = (req, res) => {
   const userId = req.query.userId;
   if(!userId) {
@@ -384,5 +415,21 @@ export const singleOperation = (req, res) => {
 };
 
 export const updateUserData = () => {
-  return [updateEventCode, updateUserLogo, updateTemplates, deleteStripeCustId, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updateTimeZone, updatePlan, updateCTAString, enableGamification, removeUserCardInfo, enableTextReply];
+  return [
+    updateEventCode,
+    updateUserLogo,
+    updateTemplates,
+    deleteStripeCustId,
+    updateExpiryDate,
+    updateResponses,
+    updatePhoneNumber,
+    updateEmail,
+    updateTimeZone,
+    updatePlan,
+    updateCTAString,
+    enableGamification,
+    removeUserCardInfo,
+    setUserProperty,
+    enableTextReply
+  ];
 };

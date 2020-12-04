@@ -1,0 +1,13 @@
+export default class Channel {
+  constructor({ id, name, avatar, description, type }) {
+    this.id = id;
+    this.name = name;
+    this.avatar = avatar;
+    this.description = description;
+    this.type = type;
+    this.init = false;
+    this.notificationCount = 0;
+    this.messages = [];
+    this.typingUsers = [];
+  }
+}

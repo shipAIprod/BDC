@@ -14,5 +14,7 @@ dev.db
 .elasticbeanstalk
 dump.rdb
 /public/nextgen
+/public/chat
 /views/nextgen.ejs
 /views/nextGen.ejs
+/views/chat.ejs
