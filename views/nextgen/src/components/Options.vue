@@ -125,13 +125,13 @@ export default {
       !this.showMultiVote && await this.vote({
         recaptchaToken: null
       });
-      if (option.nextLink) {
+      if (!this.showMultiVote && option.nextLink) {
         window.location.href = option.nextLink;
       }
     }
   },
   created() {
-    this.submitVote = this.throttle(this._submitVote, 1000);
+    this.submitVote = this.throttle(this._submitVote, 750);
   }
 }
 </script>
