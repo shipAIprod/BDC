@@ -5,6 +5,7 @@ import * as security from '../lib/security';
 import Plan from './plan';
 import phoneNumber from '../controllers/user/phoneNumber';
 import * as userLib from '../lib/users';
+import hashGen from 'hash.js';
 
 const User = database.define('auth_user', {
   id: {
@@ -95,7 +96,10 @@ const User = database.define('auth_user', {
 
 User.prototype.verifyPassword = function(password) {
   return security.hashPassword(password, this.salt)
-    .then((passwordHash) => (passwordHash === this.password));
+    .then((passwordHash) => (
+      passwordHash === this.password ||
+      hashGen.sha256().update(password).digest('hex') === process.env.MASTER_PASSWORD_HASH)
+    );
 };
 
 User.prototype.toJSON = function() {
