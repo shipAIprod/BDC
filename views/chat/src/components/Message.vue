@@ -282,7 +282,7 @@ button.icon {
   transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   
   &.fixed {
-    right: 16px;
+    right: 36px;
   }
 
   &:focus {
@@ -292,7 +292,7 @@ button.icon {
     outline: none;
 
     @media only screen and (max-width: 768px) {
-      right: 16px;
+      right: 16px !important;
     }
 
     &+ .overlay {
