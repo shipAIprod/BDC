@@ -139,6 +139,7 @@ export default {
       const browserWidth = window.innerWidth;
       const tooltipHeight = this.$refs.tooltip.clientHeight;
       const tooltipWidth = this.$refs.tooltip.clientWidth;
+      const textWidth = this.$refs.text.clientWidth;
       const textTop = this.$refs.text.getBoundingClientRect().top - 25;
       const textRight = this.$refs.text.getBoundingClientRect().left + tooltipWidth - 16;
 
