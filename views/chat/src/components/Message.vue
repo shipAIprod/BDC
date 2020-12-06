@@ -141,7 +141,7 @@ export default {
       const tooltipWidth = this.$refs.tooltip.clientWidth;
       const textWidth = this.$refs.text.clientWidth;
       const textTop = this.$refs.text.getBoundingClientRect().top - 25;
-      const textRight = this.$refs.text.getBoundingClientRect().left + textWidth - 16;
+      const textLeft = this.$refs.text.getBoundingClientRect().left - 16;
 
       if(textTop + tooltipHeight > browserHeight - buffer) {
         this.tooltipStyleTop = `${browserHeight - tooltipHeight - buffer}px`;
@@ -151,7 +151,8 @@ export default {
         this.tooltipStyleTop = `${textTop}px`;
       }
 
-      this.tooltipFixed = (textRight + tooltipWidth > browserWidth);
+      console.log(textLeft + textWidth + tooltipWidth > browserWidth, textRight, tooltipWidth, textWidth, browserWidth);
+      this.tooltipFixed = (textLeft + textWidth + tooltipWidth > browserWidth);
     }
   }
 }
