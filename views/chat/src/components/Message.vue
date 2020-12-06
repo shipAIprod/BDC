@@ -151,7 +151,7 @@ export default {
       }
 
       console.log(textRight + tooltipWidth > browserWidth, textLeft, tooltipWidth, browserWidth);
-      this.tooltipFixed = (textLeft + tooltipWidth > browserWidth);
+      this.tooltipFixed = (textRight + tooltipWidth > browserWidth);
     }
   }
 }
