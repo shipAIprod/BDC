@@ -33,7 +33,7 @@ router.delete('/messages',
   chatApi.resetMessages
 );
 
-router.delete('/guests',
+router.delete('/guest',
   chatApi.attachUsers,
   chatApi.removeAllUsers
 );
