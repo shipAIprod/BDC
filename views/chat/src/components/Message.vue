@@ -141,7 +141,7 @@ export default {
       const tooltipWidth = this.$refs.tooltip.clientWidth;
       const textWidth = this.$refs.text.getBoundingClientRect().width;
       const textTop = this.$refs.text.getBoundingClientRect().top - 25;
-      const textLeft = this.$refs.text.getBoundingClientRect().left - 40;
+      const textLeft = this.$refs.text.getBoundingClientRect().left + 16;
 
       if(textTop + tooltipHeight > browserHeight - buffer) {
         this.tooltipStyleTop = `${browserHeight - tooltipHeight - buffer}px`;
