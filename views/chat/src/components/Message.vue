@@ -8,7 +8,14 @@
     <div class="main">
       <div class="name">
         <a ref="text" @click="openContactCard">{{sender.name}} <VerifiedIcon v-if="sender.sponsor" /></a>
-        <div ref="tooltip" tabindex="-1" class="tooltip" @blur="tooltipBlur" :style="{ top: tooltipStyleTop }">
+        <div 
+          :class="{ 'fixed': tooltipFixed }"
+          ref="tooltip"
+          tabindex="-1"
+          class="tooltip"
+          @blur="tooltipBlur"
+          :style="{ top: tooltipStyleTop }"
+        >
           <UserCard :user="sender" />
         </div>
         <div class="overlay"></div>
@@ -68,6 +75,7 @@ export default {
   data() {
     return {
       tooltipActive: false,
+      tooltipFixed: false,
       tooltipStyleTop: 0
     }
   },
@@ -129,7 +137,9 @@ export default {
       const buffer = 67;
       const browserHeight = window.innerHeight;
       const textTop = this.$refs.text.getBoundingClientRect().top - 25;
+      const textLeft = this.$refs.text.getBoundingClientRect().left - 16;
       const tooltipHeight = this.$refs.tooltip.clientHeight;
+      const tooltipWidth = this.$refs.tooltip.clientWidth;
 
       if(textTop + tooltipHeight > browserHeight - buffer) {
         this.tooltipStyleTop = `${browserHeight - tooltipHeight - buffer}px`;
@@ -138,6 +148,8 @@ export default {
       } else {
         this.tooltipStyleTop = `${textTop}px`;
       }
+
+      this.tooltipFixed = (textLeft - tooltipWidth < 0);
     }
   }
 }
@@ -266,6 +278,10 @@ button.icon {
   z-index: 3;
   transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   
+  &.fixed {
+    right: 16px;
+  }
+
   &:focus {
     opacity: 1;
     left: auto;
