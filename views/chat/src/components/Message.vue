@@ -151,7 +151,6 @@ export default {
         this.tooltipStyleTop = `${textTop}px`;
       }
 
-      console.log(textLeft + textWidth + tooltipWidth > browserWidth, textLeft, tooltipWidth, textWidth, browserWidth);
       this.tooltipFixed = (textLeft + textWidth + tooltipWidth > browserWidth);
     }
   }
