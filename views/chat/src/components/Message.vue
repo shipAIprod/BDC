@@ -136,6 +136,7 @@ export default {
     positionCard() {
       const buffer = 67;
       const browserHeight = window.innerHeight;
+      const browserWidth = window.innerWidth;
       const textTop = this.$refs.text.getBoundingClientRect().top - 25;
       const textLeft = this.$refs.text.getBoundingClientRect().left - 16;
       const tooltipHeight = this.$refs.tooltip.clientHeight;
@@ -149,8 +150,8 @@ export default {
         this.tooltipStyleTop = `${textTop}px`;
       }
 
-      console.log(textLeft - tooltipWidth, textLeft, tooltipWidth);
-      this.tooltipFixed = (textLeft - tooltipWidth < 0);
+      console.log(textLeft + tooltipWidth > browserWidth, textLeft, tooltipWidth, browserWidth);
+      this.tooltipFixed = (textLeft + tooltipWidth > browserWidth);
     }
   }
 }
