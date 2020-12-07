@@ -1,5 +1,5 @@
 <template>
-  <section :class="['poll-wrap', brandClass, { loaded, hide: shouldHide, isHorizontal: WEBIsHorizontal }]" :style="{ 
+  <section :class="['poll-wrap', brandClass, { loaded, hide: shouldHide, isHorizontal: WEBIsHorizontal, headerEnabled }]" :style="{
     fontFamily: fontFamilyCSS
   }">
     <transition name="navheader">
@@ -355,5 +355,9 @@ body {
     max-width: inherit;
     padding: 0 5px;
   }
+  &.headerEnabled {
+    margin-top: 60px;
+  }
 }
+
 </style>
