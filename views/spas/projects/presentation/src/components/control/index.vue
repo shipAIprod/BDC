@@ -8,7 +8,7 @@
       <a href="#" class="btn btn-outline" v-on:click="changeActiveState">
         <svg-icon :icon="isActive ? 'close' : 'play'"></svg-icon>
       </a>
-      <a href="#" class="btn btn-outline btn-small">
+      <a href="#" class="btn btn-outline btn-small" v-on:click="toggleShowPercentages">
         <svg-icon icon="percent"></svg-icon>
       </a>
       <a href="#" class="btn btn-outline" v-on:click="loadPreviousPoll">
@@ -58,7 +58,8 @@ export default {
   methods: {
     ...mapMutations([
       'setPollId',
-      'toggleShowSettings'
+      'toggleShowSettings',
+      'toggleShowPercentages'
     ]),
     ...mapActions([
       'getNextPollId',

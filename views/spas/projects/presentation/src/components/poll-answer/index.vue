@@ -17,7 +17,7 @@
           <h3>{{ data.text }}</h3>
           <div class="ex-barbg">
             <div class="ex-bar" :style="{width: `${data.percent}%`}">
-                <p class="ex-val">{{ Math.round(data.percent / 100 * totalVotes) }}</p>
+                <p class="ex-val">{{ showPercentages ? `${data.percent}%` : Math.round(data.percent / 100 * totalVotes) }}</p>
             </div>
           </div>
         </div>
@@ -43,7 +43,8 @@ export default {
   },
   computed: {
     ...mapState({
-      totalVotes: state => state.poll.totalVotes
+      totalVotes: (state) => state.poll.totalVotes,
+      showPercentages: (state) => state.pageSettings.showPercentages
     })
   }
 }
