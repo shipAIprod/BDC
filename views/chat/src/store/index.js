@@ -474,7 +474,7 @@ export default new Vuex.Store({
         clearTimeout(state.subscribeTimeout);
         state.subscribeTimeout = undefined;
       }
-      state.subscribeTimeout = setTimeout(() => {
+      state.subscribeTimeout = setTimeout(async () => {
         const batchLength = 50;
         // const connections = await websocket.getConnections(groupName);
         const batches = [];
