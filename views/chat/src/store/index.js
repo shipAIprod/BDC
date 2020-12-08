@@ -488,7 +488,7 @@ export default new Vuex.Store({
     },
     async wait() {
       return new Promise((y) => {
-        setTimeout(() => y(), 500);
+        setTimeout(() => y(), 1000);
       });
     },
     initChannel({ state }, channels) {
