@@ -7,6 +7,7 @@ import User from '@/classes/User';
 import Channel from '@/classes/Channel';
 import Message from '@/classes/Message';
 
+const RATE_MAX = 40;
 Vue.use(Vuex);
 
 export default new Vuex.Store({
@@ -487,17 +488,19 @@ export default new Vuex.Store({
     },
     async wait() {
       return new Promise((y) => {
-        setTimeout(() => y(), 50);
+        setTimeout(() => y(), 1000);
       });
     },
     initChannel({ state }, channels) {
+      console.log('sub', channels);
       state.chatApi.subscribe({
         channels: channels,
         withPresence: true
       });
     },
     addChannel({ dispatch, commit }, channel) {
-      dispatch('initChannel', [channel]);
+      console.log('addChannel');
+      dispatch('initChannel', [channel.id]);
       commit('addChannel', channel);
     },
     removeChannel({ state, commit, dispatch, getters }, channelId) {
@@ -509,9 +512,9 @@ export default new Vuex.Store({
       channelId === state.activeChannel.id && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async initChannels({ state, dispatch, getters }) {
-      for(let i = 0; i < state.channels.length; i = i + 50) {
-        console.log(state.channels.slice(i, i + 50));
-        dispatch('initChannel', state.channels.slice(i, i + 50));
+      console.log('initChannels');
+      for(let i = 0; i < state.channels.length; i = i + RATE_MAX) {
+        dispatch('initChannel', state.channels.slice(i, i + RATE_MAX).map((channel) => channel.id));
         await dispatch('wait');
       }
       getters.groupChannels.length && dispatch('setActiveChannel', getters.groupChannels[0]);
@@ -641,15 +644,31 @@ export default new Vuex.Store({
     initUser({ dispatch }, user) {
       dispatch('initUserChannel', user);
     },
-    async initUsers({ state, commit, dispatch }) {
+    async initUsers({ state, commit, getters, dispatch }) {
       const { channels } = await state.chatApi.hereNow({
         channelGroups: [state.channelGroup],
         includeUUIDs: true
       });
+      console.log('channels', channels);
       channels && Object.keys(channels).length && channels[Object.keys(channels)[0]].occupants.forEach(({ uuid }) => {
         commit('setUserActive', uuid);
-      })
-      state.users.forEach((user) => dispatch('initUser', user));
+      });
+      const userChannels = state.users.map(({ uuid, name }) => {
+        console.log('userChannels');
+        const channel = new Channel({
+          id: getters.directChannelId(uuid),
+          name,
+          type: 'direct'
+        });
+        commit('addChannel', channel);
+        commit('setUserChannelById', { uuid, channel });
+        return channel.id;
+      });
+
+      for(let i = 0; i < userChannels.length; i = i + RATE_MAX) {
+        dispatch('initChannel', userChannels.slice(i, i + RATE_MAX));
+        await dispatch('wait');
+      }
     },
     initChatListeners({ commit, getters, dispatch, state }) {
       state.chatApi.addListener({
