@@ -663,7 +663,7 @@ export default new Vuex.Store({
         commit('addChannel', channel);
         commit('setUserChannelById', { uuid, channel });
         return channel.id;
-      }).filter((channelId) => channelId > state.uuid);
+      });
 
       // console.log(state.uuid);
       state.chatApi.subscribe({
@@ -671,10 +671,10 @@ export default new Vuex.Store({
         withPresence: true
       });
 
-      for(let i = 0; i < userChannels.length; i++) {
-        dispatch('initChannel', userChannels[i]);
-        await dispatch('wait');
-      }
+      // for(let i = 0; i < userChannels.length; i++) {
+      //   dispatch('initChannel', userChannels[i]);
+      //   await dispatch('wait');
+      // }
     },
     initChatListeners({ commit, getters, dispatch, state }) {
       state.chatApi.addListener({
