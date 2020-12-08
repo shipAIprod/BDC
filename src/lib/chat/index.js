@@ -163,17 +163,23 @@ export const getChannel = async ({ channelGroup, channelId }) => {
   }
 };
 
+const getUserPage = async ({ channelGroup, page }) => {
+  const pubnub = init(ADMIN_UUID);
+  return await pubnub.objects.getAllUUIDMetadata({
+    include: {
+      totalCount: true,
+      customFields: true
+    },
+    page,
+    filter: `custom.channelGroup == '${channelGroup}'`
+  });
+};
+
 export const getUsers = async (channelGroup) => {
   try {
-    const pubnub = init(ADMIN_UUID);
-    const { data } = await pubnub.objects.getAllUUIDMetadata({
-      include: {
-        totalCount: true,
-        customFields: true
-      },
-      filter: `custom.channelGroup == '${channelGroup}'`
-    });
-    return data;
+    const page = await getUserPage({ channelGroup });
+    console.log(page);
+    return page.data;
   } catch (e) {
     throw new BallotError({
       message: e,
