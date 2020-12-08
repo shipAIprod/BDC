@@ -189,7 +189,6 @@ export const getUsers = async (channelGroup) => {
         next
       } = await getUserPage({ channelGroup, nextPage });
       nextPage = next;
-      console.log(nextPage, newUsers);
       users = newUsers.concat(users);
     } while (nextPage && users.length % USER_COUNT === 0);
     return users;
