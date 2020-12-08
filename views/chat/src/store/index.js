@@ -478,8 +478,8 @@ export default new Vuex.Store({
         const batchLength = 50;
         // const connections = await websocket.getConnections(groupName);
         const batches = [];
-        while(subscribeQueue.length) {
-          batches.push(subscribeQueue.splice(0, batchLength));
+        while(state.subscribeQueue.length) {
+          batches.push(state.subscribeQueue.splice(0, batchLength));
         }
         while(batches.length > 0) {
           state.chatApi.subscribe({
