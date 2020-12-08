@@ -164,7 +164,7 @@ export const getChannel = async ({ channelGroup, channelId }) => {
   }
 };
 
-const getUserPage = async ({ channelGroup, page }) => {
+const getUserPage = async ({ channelGroup, nextPage }) => {
   const pubnub = init(ADMIN_UUID);
   return await pubnub.objects.getAllUUIDMetadata({
     include: {
@@ -172,7 +172,9 @@ const getUserPage = async ({ channelGroup, page }) => {
       customFields: true
     },
     limit: USER_COUNT,
-    page,
+    page: nextPage ? {
+      next: nextPage
+    } : undefined,
     filter: `custom.channelGroup == '${channelGroup}'`
   });
 };
@@ -180,16 +182,15 @@ const getUserPage = async ({ channelGroup, page }) => {
 export const getUsers = async (channelGroup) => {
   try {
     let users = [];
-    let page = undefined;
+    let nextPage = undefined;
     do {
       const {
         data: newUsers,
         next
-      } = await getUserPage({ channelGroup, page });
-      page = next;
-      console.log(newUsers, next);
+      } = await getUserPage({ channelGroup, nextPage });
+      nextPage = next;
       users = newUsers.concat(users);
-    } while (page && users.length % USER_COUNT === 0);
+    } while (nextPage && users.length % USER_COUNT === 0);
     return users;
   } catch (e) {
     throw new BallotError({
