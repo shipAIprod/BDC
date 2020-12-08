@@ -7,6 +7,7 @@ import User from '@/classes/User';
 import Channel from '@/classes/Channel';
 import Message from '@/classes/Message';
 
+const RATE_MAX = 50;
 Vue.use(Vuex);
 
 export default new Vuex.Store({
@@ -509,9 +510,9 @@ export default new Vuex.Store({
       channelId === state.activeChannel.id && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async initChannels({ state, dispatch, getters }) {
-      for(let i = 0; i < state.channels.length; i = i + 50) {
-        console.log(state.channels.slice(i, i + 50));
-        dispatch('initChannel', state.channels.slice(i, i + 50));
+      for(let i = 0; i < state.channels.length; i = i + RATE_MAX) {
+        console.log(state.channels.slice(i, i + RATE_MAX));
+        dispatch('initChannel', state.channels.slice(i, i + RATE_MAX).map((channel) => channel.id));
         await dispatch('wait');
       }
       getters.groupChannels.length && dispatch('setActiveChannel', getters.groupChannels[0]);
@@ -659,9 +660,9 @@ export default new Vuex.Store({
         return channel.id;
       });
 
-      for(let i = 0; i < userChannels.length; i = i + 50) {
-        console.log(userChannels.slice(i, i + 50));
-        dispatch('initChannel', userChannels.slice(i, i + 50));
+      for(let i = 0; i < userChannels.length; i = i + RATE_MAX) {
+        console.log(userChannels.slice(i, i + RATE_MAX));
+        dispatch('initChannel', userChannels.slice(i, i + RATE_MAX));
         await dispatch('wait');
       }
     },
