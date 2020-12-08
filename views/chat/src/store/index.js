@@ -624,7 +624,7 @@ export default new Vuex.Store({
     initUser({ dispatch }, user) {
       dispatch('initUserChannel', user);
     },
-    async initTrafficChannel({ state, dispatch, getters }) {
+    async initTrafficChannel({ dispatch, getters }) {
       dispatch('initChannel', getters.trafficChannelId);
     },
     async initUsers({ state, commit, getters }) {
