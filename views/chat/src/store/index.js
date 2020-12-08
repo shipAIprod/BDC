@@ -469,7 +469,7 @@ export default new Vuex.Store({
     },
     async wait() {
       return new Promise((y) => {
-        setTimeout(() => y(), 1000);
+        setTimeout(() => y(), 1500);
       });
     },
     initChannel({ state }, channels) {
@@ -496,6 +496,7 @@ export default new Vuex.Store({
       console.log('initChannels');
       for(let i = 0; i < state.channels.length; i = i + RATE_MAX) {
         dispatch('initChannel', state.channels.map((channel) => channel.id));
+        await dispatch('wait');
       }
       getters.groupChannels.length && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
