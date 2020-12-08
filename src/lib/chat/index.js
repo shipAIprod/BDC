@@ -177,9 +177,17 @@ const getUserPage = async ({ channelGroup, page }) => {
 
 export const getUsers = async (channelGroup) => {
   try {
-    const page = await getUserPage({ channelGroup });
-    console.log(page);
-    return page.data;
+    let users = [];
+    let page = undefined;
+    do {
+      const {
+        data: newUsers,
+        next
+      } = await getUserPage({ channelGroup, page });
+      page = next;
+      users = newUsers.concat(users);
+    } while (page);
+    return users;
   } catch (e) {
     throw new BallotError({
       message: e,
