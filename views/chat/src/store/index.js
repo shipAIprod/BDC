@@ -512,7 +512,6 @@ export default new Vuex.Store({
     },
     async initChannels({ state, dispatch, getters }) {
       for(let i = 0; i < state.channels.length; i = i + RATE_MAX) {
-        console.log(state.channels.slice(i, i + RATE_MAX));
         dispatch('initChannel', state.channels.slice(i, i + RATE_MAX).map((channel) => channel.id));
         await dispatch('wait');
       }
@@ -648,6 +647,7 @@ export default new Vuex.Store({
         channelGroups: [state.channelGroup],
         includeUUIDs: true
       });
+      console.log('channels', channels);
       channels && Object.keys(channels).length && channels[Object.keys(channels)[0]].occupants.forEach(({ uuid }) => {
         commit('setUserActive', uuid);
       });
@@ -662,7 +662,6 @@ export default new Vuex.Store({
       });
 
       for(let i = 0; i < userChannels.length; i = i + RATE_MAX) {
-        console.log(userChannels.slice(i, i + RATE_MAX));
         dispatch('initChannel', userChannels.slice(i, i + RATE_MAX));
         await dispatch('wait');
       }
