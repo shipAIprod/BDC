@@ -667,7 +667,7 @@ export default new Vuex.Store({
       console.log(state.uuid);
 
       state.chatApi.subscribe({
-        channels: [`${state.uuid}.*`, `*.${state.uuid}`],
+        channels: [`${state.uuid}.*`],
         withPresence: true
       });
 
