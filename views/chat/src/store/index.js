@@ -496,9 +496,9 @@ export default new Vuex.Store({
         withPresence: true
       });
     },
-    addChannel({ dispatch, commit }, channels) {
-      dispatch('initChannel', channels);
-      channels.map((channel) => commit('addChannel', channel));
+    addChannel({ dispatch, commit }, channel) {
+      dispatch('initChannel', [channel]);
+      commit('addChannel', channel);
     },
     removeChannel({ state, commit, dispatch, getters }, channelId) {
       state.chatApi.unsubscribe({ 
