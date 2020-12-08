@@ -657,6 +657,7 @@ export default new Vuex.Store({
           name,
           type: 'direct'
         })
+        commit('addChannel', channel);
         commit('setUserChannelById', { uuid, channel });
         return channel.id;
       });
