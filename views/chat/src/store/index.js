@@ -101,8 +101,11 @@ export default new Vuex.Store({
           return 0;
         })
     },
+    trafficChannelId(state) {
+      return `${state.channelGroup}.traffic`;
+    },
     directChannelId: (state) => (channelId) => {
-      return [state.uuid, channelId].sort().join('.');
+      return [state.uuid, channelId].sort().join('_');
     },
     userById: (state) => (userUuid) => {
       return state.users.find(({ uuid }) => uuid === userUuid);
@@ -464,28 +467,6 @@ export default new Vuex.Store({
         })
       });
     },
-    throttle(func, limit) {
-      var inThrottle;
-      var lastFunc;
-      var lastRan;
-      return function() {
-        const context = this;
-        const args = arguments;
-        if (!inThrottle) {
-          func.apply(context, args);
-          lastRan = Date.now();
-          inThrottle = true;
-        } else {
-          clearTimeout(lastFunc);
-          lastFunc = setTimeout(function() {
-            if ((Date.now() - lastRan) >= limit) {
-              func.apply(context, args);
-              lastRan = Date.now();
-            }
-          }, limit - (Date.now() - lastRan));
-        }
-      };
-    },
     async wait() {
       return new Promise((y) => {
         setTimeout(() => y(), 1000);
@@ -514,8 +495,7 @@ export default new Vuex.Store({
     async initChannels({ state, dispatch, getters }) {
       console.log('initChannels');
       for(let i = 0; i < state.channels.length; i = i + RATE_MAX) {
-        dispatch('initChannel', state.channels.slice(i, i + RATE_MAX).map((channel) => channel.id));
-        await dispatch('wait');
+        dispatch('initChannel', state.channels.map((channel) => channel.id));
       }
       getters.groupChannels.length && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
@@ -644,7 +624,10 @@ export default new Vuex.Store({
     initUser({ dispatch }, user) {
       dispatch('initUserChannel', user);
     },
-    async initUsers({ state, commit, getters, dispatch }) {
+    async initTrafficChannel({ state, dispatch, getters }) {
+      dispatch('initChannel', getters.trafficChannelId);
+    },
+    async initUsers({ state, commit, getters }) {
       const { channels } = await state.chatApi.hereNow({
         channelGroups: [state.channelGroup],
         includeUUIDs: true
@@ -653,7 +636,7 @@ export default new Vuex.Store({
       channels && Object.keys(channels).length && channels[Object.keys(channels)[0]].occupants.forEach(({ uuid }) => {
         commit('setUserActive', uuid);
       });
-      const userChannels = state.users.map(({ uuid, name }) => {
+      state.users.map(({ uuid, name }) => {
         console.log('userChannels');
         const channel = new Channel({
           id: getters.directChannelId(uuid),
@@ -663,12 +646,6 @@ export default new Vuex.Store({
         commit('addChannel', channel);
         commit('setUserChannelById', { uuid, channel });
         return channel.id;
-      });
-
-      // console.log(state.uuid);
-      state.chatApi.subscribe({
-        channels: [`${state.uuid}.*`],
-        withPresence: true
       });
 
       // for(let i = 0; i < userChannels.length; i++) {
@@ -755,11 +732,12 @@ export default new Vuex.Store({
         uuid: state.uuid
       }));
     },
-    initChat({ dispatch }) {
+    async initChat({ dispatch }) {
       dispatch('initActiveUser');
       dispatch('initChatApi');
       dispatch('initChatListeners');
-      dispatch('initUsers');
+      dispatch('initTrafficChannel');
+      await dispatch('initUsers');
       dispatch('initChannels');
       dispatch('verifyAdmin');
     } 
