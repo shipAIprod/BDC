@@ -469,19 +469,22 @@ export default new Vuex.Store({
       });
     },
     initChannel({ dispatch, state }, channel) {
+      console.log('initChannel', channel);
       state.subscribeQueue.push(channel.id);
       if (state.subscribeTimeout) {
+        console.log('clearTimeout');
         clearTimeout(state.subscribeTimeout);
         state.subscribeTimeout = undefined;
       }
+      console.log('setTimeout');
       state.subscribeTimeout = setTimeout(async () => {
         const batchLength = 50;
-        // const connections = await websocket.getConnections(groupName);
         const batches = [];
         while(state.subscribeQueue.length) {
           batches.push(state.subscribeQueue.splice(0, batchLength));
         }
         while(batches.length > 0) {
+          console.log('sub');
           state.chatApi.subscribe({
             channels: batches.pop(),
             withPresence: true
