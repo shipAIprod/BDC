@@ -52,7 +52,7 @@ const AudienceController = (function($, noty, storage) {
       $('#myq-tab .badge').text('').hide();
       const replies = JSON.parse(storage.get('replies'));
       if (!replies) return;
-      for (let reply in replies) {
+      for (var reply in replies) {
         replies[reply] = 1;
       }
       storage.set('replies', JSON.stringify(replies));
@@ -63,7 +63,7 @@ const AudienceController = (function($, noty, storage) {
     try {
       if (!count) {
         const replies = JSON.parse(storage.get('replies')) || {};
-        for (let reply in replies) {
+        for (var reply in replies) {
           !replies[reply] && ++unreadReplies;
         }
       }
@@ -133,7 +133,7 @@ const AudienceController = (function($, noty, storage) {
   function addPopularFeedbackRow(tabName, item) {
     const $tab = tabName === 'popular' ?  $popularAnswers : $recentAnswers;
     const property = tabName === 'popular' ? 'voteCount' : 'starredTimeStamp';
-    let inserted = false;
+    var inserted = false;
     $tab.find('.answer').each(function (i, el) {
       if ((item.feedback || {})[property] >= $(el).data(property)) {
         addFeedbackRow(item.feedback, $(el), 'before', false);
