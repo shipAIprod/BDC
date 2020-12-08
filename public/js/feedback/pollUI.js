@@ -44,6 +44,24 @@ var PollUI = (function($, PollS, uiSelectors) {
       : hideHeader();
   }
 
+  function showHeader() {
+    $('.header-template').show();
+    $('body').addClass('has-header');
+  }
+
+  function hideHeader() {
+    $('.header-template').hide();
+    $('body').removeClass('has-header');
+  }
+
+  function initHeader() {
+    var header = getParameterByName('h');
+    $('.go-to-audienceQa').attr('href', audienceQaLink + '?' + activeLinkParams);
+    Number(header) === 1 && audienceQaEnabled
+      ? showHeader()
+      : hideHeader();
+  }
+
   return {
     init: initialize
   };

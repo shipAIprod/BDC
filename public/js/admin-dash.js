@@ -130,6 +130,26 @@ $('.service-name button').on('click', function(e) {
   removeMessagingService(serviceSid, phoneSid, userId);
 });
 
+$('#upload-phone-numbers').on('click', function (e) {
+  const fileInput = $('#file-phone-numbers')[0];
+  if (!((fileInput || {}).files || []).length) {
+    UiNotification.new('please upload CSV file', {
+      type: 'error',
+      timeout: true
+    });
+    return;
+  }
+  const data = new FormData();
+  data.append('filename', fileInput.files[0]);
+  uploadInboundPhoneNumbers(data);
+});
+
+$('#remove-inbound-phone').on('click', function(e) {
+  e.preventDefault();
+  const inboundPhoneNumber = $('#inbound-phone').val();
+  Number(inboundPhoneNumber) && removeInboundPhoneNumber(inboundPhoneNumber);
+});
+
 $('#update-chat-settings-button').on('click', function(e) {
   e.preventDefault();
   updateSettings(userId, JSON.parse($('#chatSettings').val()));
@@ -148,7 +168,7 @@ $('#add-channel-button').on('click', function(e) {
     userId: userId,
     channelId: id,
     name: name,
-    avatar: avatar,   
+    avatar: avatar,
     description: description
   };
   addChannel(data, function() {
@@ -178,7 +198,7 @@ $('#add-user-button').on('click', function(e) {
   };
   addSponsor(data, function(sponsor) {
     data.id = sponsor.uuid;
-    data.custom = { 
+    data.custom = {
       avatar: $('#sampleUserAvatar').attr('src'),
       sponsor: true
     };
@@ -192,11 +212,11 @@ $('#add-user-button').on('click', function(e) {
 function readURL(input, $target) {
   if (input.files && input.files[0]) {
     var reader = new FileReader();
-    
+
     reader.onload = function(e) {
       $target.attr('src', e.target.result).removeClass('hide');
     };
-    
+
     reader.readAsDataURL(input.files[0]);
   }
 }
@@ -262,6 +282,14 @@ $('#remove-inbound-phone').on('click', function(e) {
   e.preventDefault();
   const inboundPhoneNumber = $('#inbound-phone').val();
   Number(inboundPhoneNumber) && removeInboundPhoneNumber(inboundPhoneNumber);
+});
+
+$('#remove-all-users').on('click', function(e) {
+  deleteAllChatUsers(userId);
+});
+
+$('#chat-open').on('click', function(e) {
+  window.open(window.location.protocol + '//' + window.location.hostname + '/s/play/chat?group=' + userInfo.user.accountName);
 });
 
 const tokenCheck = function() {
@@ -798,6 +826,25 @@ const removeChannel = function(data, cb) {
   });
 }
 
+const deleteAllChatUsers = function(userId) {
+  $.ajax({
+    url: basePath + 'api/v1/user/' + userId + '/chat/guests',
+    type: 'DELETE',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      UiNotification.new('Removing all users. Refresh in a bit', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      requestErrorHandler(err, 'Unable to delete users, contact eng');
+    }
+  });
+};
+
 const downloadChannelMessages = function(data) {
   $.ajax({
     url: basePath + 'api/v1/user/' + data.userId +  '/chat/channel/' + data.channelId  + '/messages/download',
@@ -887,28 +934,6 @@ const addChannel = function(data, cb) {
   });
 };
 
-const uploadInboundPhoneNumbers = function(data) {
-  $.ajax({
-    url: basePath + 'admin/' + userId + '/inboundPhoneNumbers',
-    type: 'POST',
-    data: data,
-    processData: false,
-    contentType: false,
-    headers: {
-      'Authorization': 'Bearer ' + token
-    },
-    success: function() {
-      UiNotification.new('Successfully imported phoneNumbers', {
-        type: 'success',
-        timeout: true
-      });
-    },
-    error: function(err) {
-      requestErrorHandler(err, 'Failed to upload the file');
-    }
-  });
-}
-
 const resetMessages = function(channelIds) {
   $.ajax({
     url: basePath + 'api/v1/user/' + userId +  '/chat/messages',
@@ -927,26 +952,6 @@ const resetMessages = function(channelIds) {
     },
     error: function(err) {
       requestErrorHandler(err);
-    }
-  });
-};
-
-
-const removeInboundPhoneNumber = function(phoneNumber) {
-  $.ajax({
-    url: basePath + 'admin/'+ userId +'/inboundPhoneNumber/' + phoneNumber,
-    type: 'DELETE',
-    headers: {
-      'Authorization': 'Bearer ' + token
-    },
-    success: function() {
-      UiNotification.new('Successfully reset all the messages for the channel group', {
-        type: 'success',
-        timeout: true
-      });
-    },
-    error: function(err) {
-      showErrorMessage('Failed to remove phone number');
     }
   });
 };
@@ -980,3 +985,44 @@ const addSponsor = function(data, cb) {
     }
   });
 };
+
+const uploadInboundPhoneNumbers = function(data) {
+  $.ajax({
+    url: basePath + 'admin/' + userId + '/inboundPhoneNumbers',
+    type: 'POST',
+    data: data,
+    processData: false,
+    contentType: false,
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      UiNotification.new('Successfully imported phoneNumbers', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      requestErrorHandler(err, 'Failed to upload the file');
+    }
+  });
+}
+
+const removeInboundPhoneNumber = function(phoneNumber) {
+  $.ajax({
+    url: basePath + 'admin/'+ userId +'/inboundPhoneNumber/' + phoneNumber,
+    type: 'DELETE',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      UiNotification.new('Failed to remove phone number', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      showErrorMessage('Failed to remove phone number');
+    }
+  });
+}

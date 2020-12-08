@@ -79,7 +79,7 @@ const getImageName = (req, file, cb) => {
 const checkType = (req, res, next) => {
   try {
     if (!bucketAssoc[req.params.type]) {
-      throw new BallotError({ 
+      throw new BallotError({
         id: 'ASSET_CHECK_TYPE',
         message: 'Unknown file purpose',
         statusCode: 400
