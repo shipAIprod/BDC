@@ -664,7 +664,7 @@ export default new Vuex.Store({
         commit('setUserChannelById', { uuid, channel });
         return channel.id;
       });
-
+      console.log(state.uuid);
       state.chatApi.subscribe({
         channelGroup: state.channelGroup,
         channels: [`${state.uuid}.*`, `*.${state.uuid}`],
