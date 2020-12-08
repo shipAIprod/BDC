@@ -102,7 +102,7 @@ export default new Vuex.Store({
         })
     },
     directChannelId: (state) => (channelId) => {
-      return [state.uuid, channelId].sort().join('_');
+      return [state.uuid, channelId].sort().join('.');
     },
     userById: (state) => (userUuid) => {
       return state.users.find(({ uuid }) => uuid === userUuid);
@@ -665,10 +665,16 @@ export default new Vuex.Store({
         return channel.id;
       });
 
-      for(let i = 0; i < userChannels.length; i = i + RATE_MAX) {
-        dispatch('initChannel', userChannels.slice(i, i + RATE_MAX));
-        await dispatch('wait');
-      }
+      state.chatApi.subscribe({
+        channelGroup: state.channelGroup,
+        channels: [`${uuid}.*`, `*.${uuid}`],
+        withPresence: true
+      });
+
+      // for(let i = 0; i < userChannels.length; i = i + RATE_MAX) {
+      //   dispatch('initChannel', userChannels.slice(i, i + RATE_MAX));
+      //   await dispatch('wait');
+      // }
     },
     initChatListeners({ commit, getters, dispatch, state }) {
       state.chatApi.addListener({
