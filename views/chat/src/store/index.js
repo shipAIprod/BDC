@@ -644,7 +644,7 @@ export default new Vuex.Store({
     initUser({ dispatch }, user) {
       dispatch('initUserChannel', user);
     },
-    async initUsers({ state, commit, getters, dispatch }) {
+    async initUsers({ state, commit, getters }) {
       const { channels } = await state.chatApi.hereNow({
         channelGroups: [state.channelGroup],
         includeUUIDs: true
@@ -667,7 +667,7 @@ export default new Vuex.Store({
 
       state.chatApi.subscribe({
         channelGroup: state.channelGroup,
-        channels: [`${uuid}.*`, `*.${uuid}`],
+        channels: [`${state.uuid}.*`, `*.${state.uuid}`],
         withPresence: true
       });
 
