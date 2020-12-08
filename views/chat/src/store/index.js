@@ -496,7 +496,7 @@ export default new Vuex.Store({
       console.log('initChannels');
       for(let i = 0; i < state.channels.length; i = i + RATE_MAX) {
         dispatch('initChannel', state.channels.slice(i, i + RATE_MAX).map((channel) => channel.id));
-        await dispatch('wait');
+        // await dispatch('wait');
       }
       getters.groupChannels.length && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
