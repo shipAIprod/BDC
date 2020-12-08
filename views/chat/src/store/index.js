@@ -661,6 +661,7 @@ export default new Vuex.Store({
     initChatListeners({ commit, getters, dispatch, state }) {
       state.chatApi.addListener({
         message: function(e) {
+          console.log('listener', e);
           if (e.channel === getters.chatterId && e.message.text === state.uuid) {
             dispatch('initChannel', [getters.directChannelId(e.publisher)]);
             commit('incrementChannelNotification', {
