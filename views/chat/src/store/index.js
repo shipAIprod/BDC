@@ -649,7 +649,21 @@ export default new Vuex.Store({
       channels && Object.keys(channels).length && channels[Object.keys(channels)[0]].occupants.forEach(({ uuid }) => {
         commit('setUserActive', uuid);
       })
-      state.users.forEach((user) => dispatch('initUser', user));
+      const userChannels = state.users.map(({ uuid, name }) => {
+        const channel = new Channel({
+          id: getters.directChannelId(uuid),
+          name,
+          type: 'direct'
+        })
+        commit('setUserChannelById', { uuid, channel });
+        return channel;
+      });
+
+      for(let i = 0; i < userChannels.length; i = i + 50) {
+        console.log(userChannels.slice(i, i + 50));
+        dispatch('initChannel', userChannels.slice(i, i + 50));
+        await dispatch('wait');
+      }
     },
     initChatListeners({ commit, getters, dispatch, state }) {
       state.chatApi.addListener({
