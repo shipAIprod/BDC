@@ -264,6 +264,14 @@ $('#reset-messages').on('click', function(e) {
   resetMessages(channelIds);
 });
 
+$('#remove-all-users').on('click', function(e) {
+  deleteAllChatUsers(userId);
+});
+
+$('#chat-open').on('click', function(e) {
+  window.open(window.location.protocol + '//' + window.location.hostname + '/s/play/chat?group=' + userInfo.user.accountName);
+});
+
 const tokenCheck = function() {
   if (!token) {
     window.location.href = redirectPath;
@@ -797,6 +805,25 @@ const removeChannel = function(data, cb) {
     }
   });
 }
+
+const deleteAllChatUsers = function(userId) {
+  $.ajax({
+    url: basePath + 'api/v1/user/' + userId + '/chat/guests',
+    type: 'DELETE',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      UiNotification.new('Removing all users. Refresh in a bit', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      requestErrorHandler(err, 'Unable to delete users, contact eng');
+    }
+  });
+};
 
 const downloadChannelMessages = function(data) {
   $.ajax({

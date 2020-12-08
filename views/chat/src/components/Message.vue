@@ -8,7 +8,14 @@
     <div class="main">
       <div class="name">
         <a ref="text" @click="openContactCard">{{sender.name}} <VerifiedIcon v-if="sender.sponsor" /></a>
-        <div ref="tooltip" tabindex="-1" class="tooltip" @blur="tooltipBlur" :style="{ top: tooltipStyleTop }">
+        <div 
+          :class="{ 'fixed': tooltipFixed }"
+          ref="tooltip"
+          tabindex="-1"
+          class="tooltip"
+          @blur="tooltipBlur"
+          :style="{ top: tooltipStyleTop }"
+        >
           <UserCard :user="sender" />
         </div>
         <div class="overlay"></div>
@@ -68,6 +75,7 @@ export default {
   data() {
     return {
       tooltipActive: false,
+      tooltipFixed: false,
       tooltipStyleTop: 0
     }
   },
@@ -128,8 +136,12 @@ export default {
     positionCard() {
       const buffer = 67;
       const browserHeight = window.innerHeight;
-      const textTop = this.$refs.text.getBoundingClientRect().top - 25;
+      const browserWidth = window.innerWidth;
       const tooltipHeight = this.$refs.tooltip.clientHeight;
+      const tooltipWidth = this.$refs.tooltip.clientWidth;
+      const textWidth = this.$refs.text.getBoundingClientRect().width;
+      const textTop = this.$refs.text.getBoundingClientRect().top - 25;
+      const textLeft = this.$refs.text.getBoundingClientRect().left + 36;
 
       if(textTop + tooltipHeight > browserHeight - buffer) {
         this.tooltipStyleTop = `${browserHeight - tooltipHeight - buffer}px`;
@@ -138,6 +150,8 @@ export default {
       } else {
         this.tooltipStyleTop = `${textTop}px`;
       }
+
+      this.tooltipFixed = (textLeft + textWidth + tooltipWidth > browserWidth);
     }
   }
 }
@@ -266,6 +280,10 @@ button.icon {
   z-index: 3;
   transition: opacity 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   
+  &.fixed {
+    right: 36px;
+  }
+
   &:focus {
     opacity: 1;
     left: auto;
@@ -273,7 +291,7 @@ button.icon {
     outline: none;
 
     @media only screen and (max-width: 768px) {
-      right: 16px;
+      right: 16px !important;
     }
 
     &+ .overlay {

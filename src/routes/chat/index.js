@@ -10,6 +10,7 @@ router.param('channelId', chatApi.attachChannel);
 router.post('/settings',
   chatApi.updateSettings
 );
+
 router.post('/channel',
   assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
   chatApi.createChannel
@@ -17,14 +18,24 @@ router.post('/channel',
 router.delete('/channel/:channelId',
   chatApi.removeChannel
 );
+router.delete('/channel/:channelId/message/:id',
+  chatApi.checkOwner,
+  chatApi.removeMessage
+);
 router.get('/channel/:channelId/messages/download',
   chatApi.attachChannelMessages,
   chatApi.attachUsers,
   chatApi.getChannelMessagesDownload
 );
+
 router.delete('/messages',
   chatApi.checkOwner,
   chatApi.resetMessages
+);
+
+router.delete('/guest',
+  chatApi.attachUsers,
+  chatApi.removeAllUsers
 );
 router.post('/guest',
   assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
@@ -33,11 +44,7 @@ router.post('/guest',
 );
 router.delete('/guest/:guestId',
   chatApi.checkGuestOwner,
-  chatApi.removeGuest
-);
-router.delete('/channel/:channelId/message/:id',
-  chatApi.checkOwner,
-  chatApi.removeMessage
+  chatApi.removeUser
 );
 
 module.exports = router;
