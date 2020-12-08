@@ -470,11 +470,20 @@ export default new Vuex.Store({
         state.subscribeTimeout = undefined;
       }
       state.subscribeTimeout = setTimeout(() => {
-        state.chatApi.subscribe({
-          channels: state.subscribeQueue,
-          withPresence: true
+        const batchLength = 50;
+        // const connections = await websocket.getConnections(groupName);
+        const batches = [];
+        while(subscribeQueue.length) {
+          batches.push(subscribeQueue.splice(0, batchLength));
+        }
+        batches.map((batch) => {
+          setTimeout(() => {
+            state.chatApi.subscribe({
+              channels: batch,
+              withPresence: true
+            });
+          }, 50);
         });
-        state.subscribeQueue = [];
       }, 250);
     },
     addChannel({ dispatch, commit }, channel) {
