@@ -653,7 +653,7 @@ export default new Vuex.Store({
       channels && Object.keys(channels).length && channels[Object.keys(channels)[0]].occupants.forEach(({ uuid }) => {
         commit('setUserActive', uuid);
       });
-      const userChannels = state.users.map(({ uuid, name }) => {
+      state.users.map(({ uuid, name }) => {
         console.log('userChannels');
         const channel = new Channel({
           id: getters.directChannelId(uuid),
