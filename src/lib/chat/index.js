@@ -7,6 +7,7 @@ import moment from 'moment';
 const s3 = new AWS.S3();
 const ADMIN_UUID = 'excitem';
 const MESSAGE_HISTORY_COUNT = 100;
+const USER_COUNT = 100;
 
 const init = (uuid) => new PubNub({
   publishKey: process.env.PUBNUB_PUBLISH_KEY,
@@ -170,6 +171,7 @@ const getUserPage = async ({ channelGroup, page }) => {
       totalCount: true,
       customFields: true
     },
+    limit: USER_COUNT,
     page,
     filter: `custom.channelGroup == '${channelGroup}'`
   });
@@ -185,8 +187,9 @@ export const getUsers = async (channelGroup) => {
         next
       } = await getUserPage({ channelGroup, page });
       page = next;
+      console.log(newUsers, next);
       users = newUsers.concat(users);
-    } while (page || newUsers.length === 0);
+    } while (page && users.length % USER_COUNT === 0);
     return users;
   } catch (e) {
     throw new BallotError({
