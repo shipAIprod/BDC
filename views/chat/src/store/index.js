@@ -463,35 +463,38 @@ export default new Vuex.Store({
         })
       });
     },
+    throttle(func, limit) {
+      var inThrottle;
+      var lastFunc;
+      var lastRan;
+      return function() {
+        const context = this;
+        const args = arguments;
+        if (!inThrottle) {
+          func.apply(context, args);
+          lastRan = Date.now();
+          inThrottle = true;
+        } else {
+          clearTimeout(lastFunc);
+          lastFunc = setTimeout(function() {
+            if ((Date.now() - lastRan) >= limit) {
+              func.apply(context, args);
+              lastRan = Date.now();
+            }
+          }, limit - (Date.now() - lastRan));
+        }
+      };
+    },
     async wait() {
       return new Promise((y) => {
         setTimeout(() => y(), 50);
       });
     },
-    initChannel({ dispatch, state }, channel) {
-      console.log('initChannel', channel);
-      state.subscribeQueue.push(channel.id);
-      if (state.subscribeTimeout) {
-        console.log('clearTimeout');
-        clearTimeout(state.subscribeTimeout);
-        state.subscribeTimeout = undefined;
-      }
-      console.log('setTimeout');
-      state.subscribeTimeout = setTimeout(async () => {
-        const batchLength = 50;
-        const batches = [];
-        while(state.subscribeQueue.length) {
-          batches.push(state.subscribeQueue.splice(0, batchLength));
-        }
-        while(batches.length > 0) {
-          console.log('sub');
-          state.chatApi.subscribe({
-            channels: batches.pop(),
-            withPresence: true
-          });
-          await dispatch('wait');
-        }
-      }, 250);
+    initChannel({ state }, channels) {
+      state.chatApi.subscribe({
+        channels: channels,
+        withPresence: true
+      });
     },
     addChannel({ dispatch, commit }, channel) {
       dispatch('initChannel', channel);
@@ -506,7 +509,10 @@ export default new Vuex.Store({
       channelId === state.activeChannel.id && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async initChannels({ state, dispatch, getters }) {
-      state.channels.forEach((channel) => dispatch('initChannel', channel));
+      for(let i = 0; i < state.channels.length; i = i + 50) {
+        dispatch('initChannel', state.channels.slice(i, i + 50));
+        await dispatch('wait');
+      }
       getters.groupChannels.length && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async loginUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
