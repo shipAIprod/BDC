@@ -463,7 +463,12 @@ export default new Vuex.Store({
         })
       });
     },
-    initChannel({ state }, channel) {
+    async wait() {
+      return new Promise((y) => {
+        setTimeout(() => y(), 50);
+      });
+    },
+    initChannel({ dispatch, state }, channel) {
       state.subscribeQueue.push(channel.id);
       if (state.subscribeTimeout) {
         clearTimeout(state.subscribeTimeout);
@@ -476,14 +481,13 @@ export default new Vuex.Store({
         while(subscribeQueue.length) {
           batches.push(subscribeQueue.splice(0, batchLength));
         }
-        batches.map((batch) => {
-          setTimeout(() => {
-            state.chatApi.subscribe({
-              channels: batch,
-              withPresence: true
-            });
-          }, 50);
-        });
+        while(batches.length > 0) {
+          state.chatApi.subscribe({
+            channels: batches.pop(),
+            withPresence: true
+          });
+          await dispatch('wait');
+        }
       }, 250);
     },
     addChannel({ dispatch, commit }, channel) {
