@@ -641,7 +641,7 @@ export default new Vuex.Store({
     initUser({ dispatch }, user) {
       dispatch('initUserChannel', user);
     },
-    async initUsers({ state, commit, getters, dispatch }) {
+    async initUsers({ state, getters, commit, dispatch }) {
       const { channels } = await state.chatApi.hereNow({
         channelGroups: [state.channelGroup],
         includeUUIDs: true
@@ -651,7 +651,8 @@ export default new Vuex.Store({
           id: getters.directChannelId(uuid),
           name,
           type: 'direct'
-        })
+        });
+        commit('addChannel', channel);
         commit('setUserChannelById', { uuid, channel });
         return channel;
       });
