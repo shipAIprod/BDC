@@ -17,6 +17,7 @@ export default new Vuex.Store({
     showTimer: false,
     showThankYou: true,
     showAnimatedBackground: false,
+    showMultiVote: false,
     showAdmin: false,
     cornerStyle: 'round',
     fontProvider: 'google',
@@ -69,9 +70,6 @@ export default new Vuex.Store({
     previewData: window.previewData
   },
   getters: {
-    showMultiVote(state) {
-      return state.generalLimit !== 1;
-    },
     getOptionById: (state) => (id) => {
       return state.options.find((option) => option.id === id);
     },
