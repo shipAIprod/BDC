@@ -7,7 +7,7 @@ import User from '@/classes/User';
 import Channel from '@/classes/Channel';
 import Message from '@/classes/Message';
 
-const RATE_MAX = 15;
+const RATE_MAX = 10;
 Vue.use(Vuex);
 
 export default new Vuex.Store({
