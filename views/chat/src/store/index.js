@@ -750,8 +750,8 @@ export default new Vuex.Store({
       dispatch('initActiveUser');
       dispatch('initChatApi');
       dispatch('initChatListeners');
-      await dispatch('initUsers');
-      await dispatch('initChannels');
+      dispatch('initUsers');
+      dispatch('initChannels');
       dispatch('verifyAdmin');
     } 
   }
