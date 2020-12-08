@@ -492,6 +492,7 @@ export default new Vuex.Store({
       });
     },
     initChannel({ state }, channels) {
+      console.log('sub', channels);
       state.chatApi.subscribe({
         channels: channels,
         withPresence: true
