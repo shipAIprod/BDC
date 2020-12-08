@@ -19,7 +19,7 @@
 import SvgIcon from '../svg-icon/';
 
 export default {
-  name: "file-upload",
+  name: 'file-upload',
   components: {
       SvgIcon
   },

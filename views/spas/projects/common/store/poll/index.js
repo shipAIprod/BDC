@@ -65,7 +65,8 @@ export default {
     templateLinks: window.templateLinks,
     dynamicLink: window.dynamicLink,
     pollSettingsLink: window.pollSettingsLink,
-    previewData: window.previewData
+    previewData: window.previewData,
+    permissions: window.permissions
   },
   getters: {
     getOptionById: (state) => (id) => {
@@ -352,9 +353,10 @@ export default {
       }
     },
     async toggleActive({ state }) {
-      if (!state.options.canStartStopPolls) return;
+      if (!state.permissions.canStartStopPolls) return;
       await axios.post(
-        `${state.isActive ? state.urls.startPoll : state.urls.stopPoll}?id=${state.pollId}`,
+        `${state.isActive ? state.templateLinks.stopPoll : state.templateLinks.startPoll}?id=${state.pollId}`,
+        {},
         {
           headers: {
             Authorization: `Bearer ${utils.token()}`
@@ -362,13 +364,13 @@ export default {
         }
       );
     },
-    async getNextPollId() {
+    async getNextPollId({ state }) {
       const {
         data: {
           nextPollId
         }
       } = await axios.get(
-        `${state.nextPoll}?id=${state.pollId}`,
+        `${state.templateLinks.nextPoll}?id=${state.pollId}`,
         {
           headers: {
             Authorization: `Bearer ${utils.token()}`
@@ -377,13 +379,13 @@ export default {
       );
       return nextPollId;
     },
-    async getPreviousPollId() {
+    async getPreviousPollId({ state }) {
       const {
         data: {
           prevPollId
         }
       } = await axios.get(
-        `${state.previousPoll}?id=${state.pollId}`,
+        `${state.templateLinks.previousPoll}?id=${state.pollId}`,
         {
           headers: {
             Authorization: `Bearer ${utils.token()}`
@@ -533,13 +535,17 @@ export default {
         console.log('updatePollSettings err', e);
       }
     },
-    setNewActivePoll({ dispatch, commit }, data) {
+    setNewActivePoll({ state, dispatch, commit }, data) {
       console.log('setNewActivePoll', data);
       if (!data.payload) {
         commit('setActive', false);
       } else {
-        dispatch('savePollSettings', data.payload);
-        dispatch('loadPollResults');
+        if (state.viewType === 'presentation' && data.payload.id === state.pollId) {
+          commit('setActive', true);
+        } else {
+          dispatch('savePollSettings', data.payload);
+          dispatch('loadPollResults');
+        }
       }
     }
   },

@@ -76,12 +76,12 @@
 
 <script>
 
-import ExButton from '../ex-button/';
-import ExCheckbox from '../ex-checkbox/';
-import SelectButtons from '../select-buttons/';
-import ColorPicker from '../color-picker/';
-import FileUpload from '../file-upload/';
-import SvgIcon from '../svg-icon/';
+import ExButton from '../ex-button';
+import ExCheckbox from '../ex-checkbox';
+import SelectButtons from '../select-buttons';
+import ColorPicker from '../color-picker';
+import FileUpload from '../file-upload';
+import SvgIcon from '../svg-icon';
 
 export default {
   name: 'settings',

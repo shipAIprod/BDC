@@ -13,7 +13,7 @@
 import { mapState } from 'vuex';
 
 export default {
-  name: 'control',
+  name: 'info-slide',
   computed: {
     ...mapState({
       logo: state => state.user.logo,

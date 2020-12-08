@@ -6,13 +6,17 @@ import utils from '../../utils';
 export default {
   state: {
     properties: {},
-    urls: JSON.parse(window.urls)
+    urls: JSON.parse(window.urls),
+    showSettings: false
   },
   getters: {
   },
   mutations: {
     setProperties(state, properties) {
       state.properties = properties;
+    },
+    toggleShowSettings(state) {
+      state.showSettings = !state.showSettings;
     }
   },
   actions: {

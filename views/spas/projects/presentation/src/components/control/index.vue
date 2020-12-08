@@ -5,7 +5,7 @@
       <svg-icon icon="drag"></svg-icon>
     </div>
     <div class="ex-ctrl-main">
-      <a href="#" class="btn btn-outline" v-on:click="toggleActive">
+      <a href="#" class="btn btn-outline" v-on:click="changeActiveState">
         <svg-icon :icon="isActive ? 'close' : 'play'"></svg-icon>
       </a>
       <a href="#" class="btn btn-outline btn-small">
@@ -30,10 +30,10 @@
       </a>
     </div>
     <div class="ex-ctrl-third">
-      <a href="#" class="btn btn-simple">
+      <a href="#" class="btn btn-simple" v-on:click="toggleFullScreen">
         <svg-icon icon="fullscreen"></svg-icon>
       </a>
-      <a href="#" class="btn btn-simple">
+      <a href="#" class="btn btn-simple" v-on:click="toggleShowSettings">
         <svg-icon icon="settings"></svg-icon>
       </a>
     </div>
@@ -52,13 +52,14 @@ export default {
   },
   computed: {
     ...mapState({
-      isActive: state => state.poll.isActive
+      isActive: (state) => state.poll.isActive
     })
   },
   methods: {
-    ...mapMutations({
-      setPollId: mutations => mutations.poll.setPollId
-    }),
+    ...mapMutations([
+      'setPollId',
+      'toggleShowSettings'
+    ]),
     ...mapActions([
       'getNextPollId',
       'getPreviousPollId',
@@ -85,6 +86,30 @@ export default {
         });
       }
     },
+    toggleFullScreen() {
+      if (!document.fullscreenElement &&
+        !document.mozFullScreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen();
+        } else if (document.documentElement.msRequestFullscreen) {
+          document.documentElement.msRequestFullscreen();
+        } else if (document.documentElement.mozRequestFullScreen) {
+          document.documentElement.mozRequestFullScreen();
+        } else if (document.documentElement.webkitRequestFullscreen) {
+          document.documentElement.webkitRequestFullscreen(Element.ALLOW_KEYBOARD_INPUT);
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        } else if (document.msExitFullscreen) {
+          document.msExitFullscreen();
+        } else if (document.mozCancelFullScreen) {
+          document.mozCancelFullScreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
+    },
     async loadPreviousPoll() {
       try {
         const pollId = await this.getPreviousPollId();
@@ -97,8 +122,22 @@ export default {
         this.$notify({
           group: 'general',
           title: 'Not found',
-          text: 'No prior poll found',
+          text: 'No earlier poll found',
           type: 'warning',
+          duration: 5000
+        });
+      }
+    },
+    async changeActiveState() {
+      try {
+        await this.toggleActive();
+      } catch (e) {
+        console.log('test', e);
+        this.$notify({
+          group: 'general',
+          title: `Unable to ${this.isActive ? 'stop' : 'start'} poll`,
+          text: `Please ensure you're logged in`,
+          type: 'error',
           duration: 5000
         });
       }

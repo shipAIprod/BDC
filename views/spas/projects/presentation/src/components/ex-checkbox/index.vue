@@ -8,7 +8,7 @@
 
 <script>
 export default {
-  name: "ex-checkbox",
+  name: 'ex-checkbox',
   props: {
       id: {
           type: String,

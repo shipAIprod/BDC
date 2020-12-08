@@ -35,7 +35,7 @@ var colors = {
 }
 
 export default {
-  name: "color-picker",
+  name: 'color-picker',
   components: {
       ColorPicker
   },

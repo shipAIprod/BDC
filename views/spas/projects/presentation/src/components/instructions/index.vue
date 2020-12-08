@@ -56,7 +56,7 @@
 import SvgIcon from '../svg-icon/';
 
 export default {
-  name: "instructions",
+  name: 'instructions',
   components: {
       SvgIcon
   },

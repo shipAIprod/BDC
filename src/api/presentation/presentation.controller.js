@@ -16,15 +16,21 @@ export const getPresentationPage = (req, res) => {
     return res.status(404).end();
   }
   if (!isNaN(Number(req.query.id))) {
-    req.model = getPresentationPageModel(req.query.id, {
-      canStartStopPolls: true,
+    req.model = getPresentationPageModel({
+      initPollId: req.query.id,
+      options: {
+        canStartStopPolls: true
+      }
     });
     res.render(req.model.template, req.model);
   } else if (req.query.eId && req.query.eId.length === 64) {
     getLinkInfo({
       link: req.query.eId
     }, (err, data) => {
-      req.model = getPresentationPageModel(data && data.selectedPollId, data);
+      req.model = getPresentationPageModel({
+        initPollId: (data || {}).selectedPollId,
+        options: data
+      });
       if (err) {
         req.model.template = 'presentation/2.0/expired';
       }
@@ -93,9 +99,10 @@ export const presentationPageOldRoute = (req, res) => {
   return res.redirect(301, url);
 };
 
-const getPresentationPageModel = (initPollId, options = {}) => {
+const getPresentationPageModel = ({ initPollId, options = {}, mergeProps = {} }) => {
   const viewModel = model.get();
   Object.assign(viewModel, {
+    ...mergeProps,
     options: JSON.stringify(options),
     initPollId,
     origin: '',
@@ -347,8 +354,11 @@ export const getPresentationPageLink = (req, res) => {
 };
 
 export const getPresentationLoginPage = (req, res) => {
-  req.model = getPresentationPageModel(-1, {
-    canStartStopPolls: true
+  req.model = getPresentationPageModel({
+    initPollId: -1,
+    options: {
+      canStartStopPolls: true
+    }
   });
   res.render(req.model.login, req.model);
 };
@@ -359,8 +369,11 @@ export const getCustomPresentationPage = (req, res) => {
       return res.status(400).end();
     }
 
-    req.model = getPresentationPageModel(req.pollId, {
-      canStartStopPolls: true
+    req.model = getPresentationPageModel({
+      initPollId: req.pollId,
+      options: {
+        canStartStopPolls: true
+      }
     });
     res.render(templateName, req.model);
   });

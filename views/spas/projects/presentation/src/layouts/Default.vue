@@ -7,7 +7,7 @@
       <poll />
     </div>
     <Control />
-    <Settings :isVisible="false" />
+    <Settings :isVisible="showSettings" />
     <Instructions :isVisible="false" />
     <notifications group="general" position="top right" />
   </main>
@@ -48,7 +48,9 @@ export default {
   },
   computed: {
     ...mapState({
-      websocketConnected: state => state.poll.websocketConnected
+      websocketConnected: (state) => state.poll.websocketConnected,
+      accountName: (state) => state.user.accountName,
+      showSettings: (state) => state.pageSettings.showSettings
     }),
     ...mapGetters([
       'pollId',
@@ -61,6 +63,19 @@ export default {
       if (!connected || !this.connectionQueue.length) return;
       while (this.connectionQueue.length) {
         this.$socket.sendObj(this.connectionQueue.pop());
+      }
+    },
+    accountName() {
+      const connectionRequests = [{
+        action: 'join',
+        groupName: `/poll:${this.accountName}`
+      }];
+      if (!this.websocketConnected) {
+        this.connectionQueue = [...this.connectionQueue, ...connectionRequests];
+      } else {
+        while (connectionRequests.length) {
+          this.$socket.sendObj(connectionRequests.pop());
+        }
       }
     },
     pollId(newPollId) {
