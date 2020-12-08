@@ -666,12 +666,10 @@ export default new Vuex.Store({
       });
       console.log(state.uuid);
 
-      setInterval(() => {
-        state.chatApi.subscribe({
-          channels: [`${state.uuid}.*`, `*.${state.uuid}`],
-          withPresence: true
-        });
-      }, 100);
+      state.chatApi.subscribe({
+        channels: [`${state.uuid}.*`, `*.${state.uuid}`],
+        withPresence: true
+      });
 
       // for(let i = 0; i < userChannels.length; i = i + RATE_MAX) {
       //   dispatch('initChannel', userChannels.slice(i, i + RATE_MAX));
