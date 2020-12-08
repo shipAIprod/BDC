@@ -510,6 +510,7 @@ export default new Vuex.Store({
     },
     async initChannels({ state, dispatch, getters }) {
       for(let i = 0; i < state.channels.length; i = i + 50) {
+        console.log(state.channels.slice(i, i + 50));
         dispatch('initChannel', state.channels.slice(i, i + 50));
         await dispatch('wait');
       }
