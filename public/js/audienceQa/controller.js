@@ -97,18 +97,6 @@ const AudienceController = (function($, noty, storage) {
       'background-color': userNameProperties[authorName].colour
     });
     $item.find('.answer-copy').html(convertUrls(data.message) + (data.hasReply ? addReply(data, isExpanded) : ''));
-    if (!userNameProperties[authorName]) {
-      userNameProperties[authorName] = {
-        colour: randomDistinctColorHex()
-      };
-    }
-    $item.find('.avatar').css({
-      'background-color': userNameProperties[authorName].colour
-    });
-    $item.find('.user-name').css({
-      'color': userNameProperties[authorName].colour
-    });
-    $item.find('.answer-copy').html(data.message + (data.hasReply ? addReply(data, isExpanded) : ''));
     $item.find('.answer-actions .btn-upvote .mb-0').text(data.voteCount);
     $item.addClass('feedback-' + data.feedbackId);
     $item.data('voteCount', data.voteCount);

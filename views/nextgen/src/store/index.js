@@ -69,8 +69,9 @@ export default new Vuex.Store({
     previewData: window.previewData
   },
   getters: {
-    showMultiVote(state) {
-      return state.generalLimit !== 1;
+    showMultiVote() {
+      // @todo should be changed when there is a new property for multi-voting
+      return false;
     },
     getOptionById: (state) => (id) => {
       return state.options.find((option) => option.id === id);
@@ -83,7 +84,9 @@ export default new Vuex.Store({
     },
     selectedMaxOptions(state) {
       const selectedOptions = state.options.filter(({ selected }) => selected);
-      return state.generalLimit === selectedOptions.length;
+      return 1 === selectedOptions.length;
+      // @todo will need this when when adding new property for multi-voting
+      // return state.generalLimit === selectedOptions.length;
     },
     fontFamilyCSS(state) {
       return `${state.fontId}`;
@@ -416,8 +419,8 @@ export default new Vuex.Store({
         });
       }
     },
-    completeVoting({ commit, state }) {
-      state.generalLimit === 1 && commit('disableVoting');
+    completeVoting({ commit }) {
+      commit('disableVoting');
       commit('completeVoting');
     },
     setCornerStyle({ commit }, cornerStyle) {
