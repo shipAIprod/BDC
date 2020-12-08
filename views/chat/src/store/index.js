@@ -499,6 +499,7 @@ export default new Vuex.Store({
       });
     },
     addChannel({ dispatch, commit }, channel) {
+      console.log('addChannel');
       dispatch('initChannel', [channel.id]);
       commit('addChannel', channel);
     },
@@ -511,6 +512,7 @@ export default new Vuex.Store({
       channelId === state.activeChannel.id && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async initChannels({ state, dispatch, getters }) {
+      console.log('initChannels');
       for(let i = 0; i < state.channels.length; i = i + RATE_MAX) {
         dispatch('initChannel', state.channels.slice(i, i + RATE_MAX).map((channel) => channel.id));
         await dispatch('wait');
@@ -652,11 +654,12 @@ export default new Vuex.Store({
         commit('setUserActive', uuid);
       });
       const userChannels = state.users.map(({ uuid, name }) => {
+        console.log('userChannels');
         const channel = new Channel({
           id: getters.directChannelId(uuid),
           name,
           type: 'direct'
-        })
+        });
         commit('addChannel', channel);
         commit('setUserChannelById', { uuid, channel });
         return channel.id;
