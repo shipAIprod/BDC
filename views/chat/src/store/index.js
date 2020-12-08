@@ -7,7 +7,7 @@ import User from '@/classes/User';
 import Channel from '@/classes/Channel';
 import Message from '@/classes/Message';
 
-const RATE_MAX = 10;
+const RATE_MAX = 20;
 Vue.use(Vuex);
 
 export default new Vuex.Store({
@@ -488,7 +488,7 @@ export default new Vuex.Store({
     },
     async wait() {
       return new Promise((y) => {
-        setTimeout(() => y(), 50);
+        setTimeout(() => y(), 150);
       });
     },
     initChannel({ state }, channels) {
