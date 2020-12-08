@@ -12,19 +12,20 @@ const AudienceController = (function($, noty, storage) {
     recent: [],
     popular: []
   };
+
   const userNameProperties = {};
-  let lastReceived = 0;
-  let myLastReceivedTimeStamp = 0;
-  let features = {};
-  let oldFeatures = {};
-  let voteUpdateInProgress = false;
-  let loading = false;
-  let limit = 20;
-  let pageLimit = 20;
-  let scrollY = 0;
-  let scrollableContainer;
-  let unreadReplies = 0;
-  let feedbackSubmissionInProgress = false;
+  var lastReceived = 0;
+  var myLastReceivedTimeStamp = 0;
+  var features = {};
+  var oldFeatures = {};
+  var voteUpdateInProgress = false;
+  var loading = false;
+  var limit = 20;
+  var pageLimit = 20;
+  var scrollY = 0;
+  var scrollableContainer;
+  var unreadReplies = 0;
+  var feedbackSubmissionInProgress = false;
 
   function convertUrls(text) {
     const urlExpression = /https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)/gi;
@@ -73,14 +74,13 @@ const AudienceController = (function($, noty, storage) {
 
   function randomDistinctColorHex() {
     var hue = Math.floor(Math.random() * 100) * 6;
-
     return $.Color({
       hue: hue,
       saturation: 0.9,
       lightness: 0.6,
       alpha: 1
     }).toHexString();
-  }
+  };
 
   function addFeedbackRow(data, tab, action, isExpanded) {
     const authorName = data.authorName;
@@ -88,6 +88,14 @@ const AudienceController = (function($, noty, storage) {
     const $item = $('.templates .answer').clone();
     $item.find('.avatar').text(letter);
     $item.find('.user-name').text(authorName);
+    if (!userNameProperties[authorName]) {
+      userNameProperties[authorName] = {
+        colour: randomDistinctColorHex()
+      };
+    }
+    $item.find('.avatar').css({
+      'background-color': userNameProperties[authorName].colour
+    });
     $item.find('.answer-copy').html(convertUrls(data.message) + (data.hasReply ? addReply(data, isExpanded) : ''));
     if (!userNameProperties[authorName]) {
       userNameProperties[authorName] = {
