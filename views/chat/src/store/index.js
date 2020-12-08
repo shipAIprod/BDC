@@ -499,7 +499,7 @@ export default new Vuex.Store({
       });
     },
     addChannel({ dispatch, commit }, channel) {
-      dispatch('initChannel', [channel]);
+      dispatch('initChannel', [channel.id]);
       commit('addChannel', channel);
     },
     removeChannel({ state, commit, dispatch, getters }, channelId) {
