@@ -272,6 +272,7 @@ export default new Vuex.Store({
   },
   actions: {
     addMessageToChannel({ state, commit }, { channelId, message }) {
+      console.log('addMessageToChannel', channelId, state.channels);
       const channel = state.channels.find(({ id }) => id === channelId);
       channel.messages.push(message);
       commit('incrementChannelNotification', {
@@ -486,12 +487,14 @@ export default new Vuex.Store({
       });
     },
     initChannel({ state }, channels) {
+      console.log('sub', channels);
       state.chatApi.subscribe({
         channels: channels,
         withPresence: true
       });
     },
     addChannel({ dispatch, commit }, channel) {
+      console.log('addChannel');
       dispatch('initChannel', [channel.id]);
       commit('addChannel', channel);
     },
@@ -504,6 +507,7 @@ export default new Vuex.Store({
       channelId === state.activeChannel.id && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async initGroupChannels({ state, dispatch, getters }) {
+      console.log('initGroupChannels');
       const channels = state.channels
       .filter((channel) =>
         channel.type === 'group'
@@ -511,6 +515,7 @@ export default new Vuex.Store({
       .map((channel) =>
         channel.id
       );
+      console.log('group channels', channels);
       dispatch('initChannel', channels);
       getters.groupChannels.length && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
@@ -662,8 +667,10 @@ export default new Vuex.Store({
       state.chatApi.addListener({
         message: function(e) {
           try {
+            console.log('listener', e, getters.chatterId, e.message.text, state.uuid);
             if (e.channel === getters.chatterId) {
               if (e.message.text === state.uuid) {
+                console.log('Message for me', getters.chatterId, state.uuid, e.publisher);
                 dispatch('initChannel', [getters.directChannelId(e.publisher)]);
                 commit('incrementChannelNotification', {
                   channelId: getters.directChannelId(e.publisher),
@@ -688,6 +695,7 @@ export default new Vuex.Store({
           }
         },
         presence: function(e) {
+          console.log('presence', e);
           switch(e.action) {
             case 'join':
               commit('addUser', new User({
@@ -702,6 +710,7 @@ export default new Vuex.Store({
           }
         },
         signal: function (e) {
+          //console.log('signal', e);
           const typingId = `${e.channel}_${e.publisher}`;
           
           switch(e.message) {
