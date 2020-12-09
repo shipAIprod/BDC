@@ -692,6 +692,7 @@ export default new Vuex.Store({
           }
         },
         presence: function(e) {
+          console.log('presence', e);
           switch(e.action) {
             case 'join':
               commit('addUser', new User({
@@ -706,6 +707,7 @@ export default new Vuex.Store({
           }
         },
         signal: function (e) {
+          //console.log('signal', e);
           const typingId = `${e.channel}_${e.publisher}`;
           
           switch(e.message) {
