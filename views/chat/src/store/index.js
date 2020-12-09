@@ -668,13 +668,15 @@ export default new Vuex.Store({
         message: function(e) {
           try {
             console.log('listener', e, getters.chatterId, e.message.text, state.uuid);
-            if (e.channel === getters.chatterId && e.message.text === state.uuid) {
-              console.log('Message for me', getters.chatterId, state.uuid, e.publisher);
-              dispatch('initChannel', [getters.directChannelId(e.publisher)]);
-              commit('incrementChannelNotification', {
-                channelId: getters.directChannelId(e.publisher),
-                senderUuid: e.publisher
-              });
+            if (e.channel === getters.chatterId) {
+              if (e.message.text === state.uuid) {
+                console.log('Message for me', getters.chatterId, state.uuid, e.publisher);
+                dispatch('initChannel', [getters.directChannelId(e.publisher)]);
+                commit('incrementChannelNotification', {
+                  channelId: getters.directChannelId(e.publisher),
+                  senderUuid: e.publisher
+                });
+              }
             } else {
               dispatch('addMessageToChannel', {
                 channelId: e.channel,
