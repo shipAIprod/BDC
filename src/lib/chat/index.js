@@ -187,10 +187,13 @@ export const getUsers = async (channelGroup) => {
       const {
         data: newUsers,
         next
-      } = await getUserPage({ channelGroup, nextPage });
+      } = await getUsers({ channelGroup, nextPage });
+      if (!newUsers || !newUsers.length) {
+        break;
+      }
       nextPage = next;
       users = newUsers.concat(users);
-    } while (nextPage && users.length % USER_COUNT === 0);
+    } while (nextPage);
     return users;
   } catch (e) {
     throw new BallotError({
