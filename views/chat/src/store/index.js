@@ -667,7 +667,7 @@ export default new Vuex.Store({
       state.chatApi.addListener({
         message: function(e) {
           try {
-            console.log('listener', e);
+            console.log('listener', e, getters.chatterId, e.message.text, state.uuid);
             if (e.channel === getters.chatterId && e.message.text === state.uuid) {
               console.log('Message for me', getters.chatterId, state.uuid, e.publisher);
               dispatch('initChannel', [getters.directChannelId(e.publisher)]);
