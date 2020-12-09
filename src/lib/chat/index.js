@@ -147,6 +147,7 @@ export const getUser = async (uuid) => {
 export const getChannel = async ({ channelGroup, channelId }) => {
   try {
     const pubnub = init(ADMIN_UUID);
+    console.log(channelGroup, channelId);
     const { data } = await pubnub.objects.getChannelMetadata({
       channel: channelId,
       include: {
