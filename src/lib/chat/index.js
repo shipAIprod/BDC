@@ -192,7 +192,7 @@ export const getUsers = async (channelGroup) => {
         break;
       }
       nextPage = next;
-      users = newUsers.concat(users);
+      users = [...newUsers, ...users];
     } while (nextPage);
     return users;
   } catch (e) {
