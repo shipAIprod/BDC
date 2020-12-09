@@ -7,6 +7,7 @@ import moment from 'moment';
 const s3 = new AWS.S3();
 const ADMIN_UUID = 'excitem';
 const MESSAGE_HISTORY_COUNT = 100;
+const USER_COUNT = 100;
 
 const init = (uuid) => new PubNub({
   publishKey: process.env.PUBNUB_PUBLISH_KEY,
@@ -146,15 +147,16 @@ export const getUser = async (uuid) => {
 export const getChannel = async ({ channelGroup, channelId }) => {
   try {
     const pubnub = init(ADMIN_UUID);
+    console.log(channelGroup, channelId);
     const { data } = await pubnub.objects.getChannelMetadata({
       channel: channelId,
       include: {
         customFields: true
-      },
-      filter: `custom.channelGroup == '${channelGroup}'`
+      }
     });
     return data;
   } catch (e) {
+    console.log(e);
     throw new BallotError({
       message: e,
       id: 'CHAT_GET_CHANNEL',
@@ -163,17 +165,37 @@ export const getChannel = async ({ channelGroup, channelId }) => {
   }
 };
 
+const getUserPage = async ({ channelGroup, nextPage }) => {
+  const pubnub = init(ADMIN_UUID);
+  return await pubnub.objects.getAllUUIDMetadata({
+    include: {
+      totalCount: true,
+      customFields: true
+    },
+    limit: USER_COUNT,
+    page: nextPage ? {
+      next: nextPage
+    } : undefined,
+    filter: `custom.channelGroup == '${channelGroup}'`
+  });
+};
+
 export const getUsers = async (channelGroup) => {
   try {
-    const pubnub = init(ADMIN_UUID);
-    const { data } = await pubnub.objects.getAllUUIDMetadata({
-      include: {
-        totalCount: true,
-        customFields: true
-      },
-      filter: `custom.channelGroup == '${channelGroup}'`
-    });
-    return data;
+    let users = [];
+    let nextPage = undefined;
+    do {
+      const {
+        data: newUsers,
+        next
+      } = await getUserPage({ channelGroup, nextPage });
+      if (!newUsers || !newUsers.length) {
+        break;
+      }
+      nextPage = next;
+      users = [...newUsers, ...users];
+    } while (nextPage);
+    return users;
   } catch (e) {
     throw new BallotError({
       message: e,
