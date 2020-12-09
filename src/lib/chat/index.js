@@ -156,6 +156,7 @@ export const getChannel = async ({ channelGroup, channelId }) => {
     });
     return data;
   } catch (e) {
+    console.log(e);
     throw new BallotError({
       message: e,
       id: 'CHAT_GET_CHANNEL',
