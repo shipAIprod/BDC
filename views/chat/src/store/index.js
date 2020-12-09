@@ -416,7 +416,7 @@ export default new Vuex.Store({
           }
         });
       }
-      state.chatApi.publish({
+      state.activeChannel.type !== 'group' && state.chatApi.publish({
         channel: getters.chatterId,
         message: {
           text: (state.users.find((user) => user.channelId === state.activeChannel.id) || {}).uuid
@@ -502,11 +502,17 @@ export default new Vuex.Store({
       commit('removeChannel', channelId);
       channelId === state.activeChannel.id && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
-    async initChannels({ state, dispatch, getters }) {
-      console.log('initChannels');
-      dispatch('initChannel', state.channels.filter((channel) =>
+    async initGroupChannels({ state, dispatch, getters }) {
+      console.log('initGroupChannels');
+      const channels = state.channels
+      .filter((channel) =>
         channel.type === 'group'
-      ));
+      )
+      .map((channel) =>
+        channel.id
+      );
+      console.log('group channels', channels);
+      dispatch('initChannel', channels);
       getters.groupChannels.length && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async loginUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
@@ -751,7 +757,7 @@ export default new Vuex.Store({
       dispatch('initChatListeners');
       dispatch('initChannel', [getters.chatterId]);
       await dispatch('initUsers');
-      dispatch('initChannels');
+      dispatch('initGroupChannels');
       dispatch('verifyAdmin');
     } 
   }
