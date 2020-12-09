@@ -152,8 +152,7 @@ export const getChannel = async ({ channelGroup, channelId }) => {
       channel: channelId,
       include: {
         customFields: true
-      },
-      filter: `custom.channelGroup == '${channelGroup}'`
+      }
     });
     return data;
   } catch (e) {
