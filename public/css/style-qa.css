@@ -899,6 +899,7 @@ body {
   -webkit-box-align: center;
   -ms-flex-align: center;
   align-items: center;
+  white-space: break-spaces;
 }
 
 .logged-user p {
@@ -1590,4 +1591,8 @@ body.no-header .grid {
 
 .dropdown-toggle:disabled::after {
   display: none;
+}
+
+.dropdown-user-name-input {
+  white-space: break-spaces;
 }
