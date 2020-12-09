@@ -498,7 +498,6 @@ export default new Vuex.Store({
       commit('addChannel', channel);
     },
     removeChannel({ state, commit, dispatch, getters }, channelId) {
-      console.log('removeChannel', console.trace);
       state.chatApi.unsubscribe({ 
         channels: [channelId],
         withPresence: true
@@ -666,26 +665,30 @@ export default new Vuex.Store({
     initChatListeners({ commit, getters, dispatch, state }) {
       state.chatApi.addListener({
         message: function(e) {
-          console.log('listener', e);
-          if (e.channel === getters.chatterId && e.message.text === state.uuid) {
-            console.log('Message for me', getters.chatterId, state.uuid, e.publisher);
-            dispatch('initChannel', [getters.directChannelId(e.publisher)]);
-            commit('incrementChannelNotification', {
-              channelId: getters.directChannelId(e.publisher),
-              senderUuid: e.publisher
-            });
-          } else {
-            dispatch('addMessageToChannel', {
-              channelId: e.channel,
-              message: new Message({
-                id: e.timetoken,
-                text: e.message.text,
+          try {
+            console.log('listener', e);
+            if (e.channel === getters.chatterId && e.message.text === state.uuid) {
+              console.log('Message for me', getters.chatterId, state.uuid, e.publisher);
+              dispatch('initChannel', [getters.directChannelId(e.publisher)]);
+              commit('incrementChannelNotification', {
+                channelId: getters.directChannelId(e.publisher),
+                senderUuid: e.publisher
+              });
+            } else {
+              dispatch('addMessageToChannel', {
                 channelId: e.channel,
-                sender: getters.userById(e.publisher) || { 
-                  uuid: e.publisher
-                }
-              })
-            });
+                message: new Message({
+                  id: e.timetoken,
+                  text: e.message.text,
+                  channelId: e.channel,
+                  sender: getters.userById(e.publisher) || { 
+                    uuid: e.publisher
+                  }
+                })
+              });
+            }
+          } catch (e) {
+            console.log('message err', e);
           }
         },
         presence: function(e) {
