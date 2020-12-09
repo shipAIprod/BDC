@@ -419,7 +419,7 @@ export default new Vuex.Store({
       state.chatApi.publish({
         channel: getters.chatterId,
         message: {
-          text: state.activeUser.uuid
+          text: (state.users.find((user) => user.channelId === state.activeChannel.id) || {}).uuid
         },
         meta: {
           senderUuid: state.activeUser.uuid
@@ -642,12 +642,10 @@ export default new Vuex.Store({
         channelGroups: [state.channelGroup],
         includeUUIDs: true
       });
-      console.log('channels', channels);
       channels && Object.keys(channels).length && channels[Object.keys(channels)[0]].occupants.forEach(({ uuid }) => {
         commit('setUserActive', uuid);
       });
       state.users.map(({ uuid, name }) => {
-        console.log('userChannels');
         const channel = new Channel({
           id: getters.directChannelId(uuid),
           name,
