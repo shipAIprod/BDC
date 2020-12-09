@@ -24,7 +24,7 @@ router.delete('/channel/:channelId/message/:id',
 );
 router.get('/channel/:channelId/messages/download',
   chatApi.attachChannelMessages,
-  chatApi.attachUsers,
+  // chatApi.attachUsers,
   chatApi.getChannelMessagesDownload
 );
 
