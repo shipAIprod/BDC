@@ -272,6 +272,7 @@ export default new Vuex.Store({
   },
   actions: {
     addMessageToChannel({ state, commit }, { channelId, message }) {
+      console.log('addMessageToChannel', channelId, state.channels);
       const channel = state.channels.find(({ id }) => id === channelId);
       channel.messages.push(message);
       commit('incrementChannelNotification', {
