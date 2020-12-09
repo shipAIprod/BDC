@@ -388,7 +388,10 @@ export default new Vuex.Store({
     },
     setActiveChannel({ commit, dispatch }, channel) {
       commit('setActiveChannel', channel);
-      !channel.init && dispatch('initChannelMessages', channel.id);
+      if(!channel.init) {
+        dispatch('initChannelMessages', channel.id);
+        dispatch('initChannel', [channel.id]);
+      }
     },
     setChannelGroup({ commit }, channelGroup) {
       commit('setChannelGroup', channelGroup);
@@ -639,9 +642,6 @@ export default new Vuex.Store({
     },
     initUser({ dispatch }, user) {
       dispatch('initUserChannel', user);
-    },
-    async initTrafficChannel({ dispatch, getters }) {
-      dispatch('initChannel', getters.trafficChannelId);
     },
     async initUsers({ state, commit, getters }) {
       const { channels } = await state.chatApi.hereNow({
