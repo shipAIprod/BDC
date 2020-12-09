@@ -188,7 +188,7 @@ export const getUsers = async (channelGroup) => {
         data: newUsers,
         next
       } = await getUsers({ channelGroup, nextPage });
-      if (!newUsers) {
+      if (!newUsers || !newUsers.length) {
         break;
       }
       nextPage = next;
