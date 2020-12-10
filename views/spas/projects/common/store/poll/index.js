@@ -40,10 +40,13 @@ export default {
     WEBStoryLinkImage: null,
     WEBStoryLinkText: null,
     WEBStoryLinkURL: null,
+    twitterEnabled: false,
+    facebookEnabled: false,
+    smsEnabled: false,
     WEBVotingEnabled: true,
     WEBResultsEnabled: true,
     websocketConnected: false,
-
+    websocketSetup: false,
     loaded: false,
     votingEnabled: true,
     votingComplete: false,
@@ -69,6 +72,17 @@ export default {
     permissions: window.permissions
   },
   getters: {
+    pollWebsocketRequests(state) {
+      const connectionRequests = [{
+        action: 'join',
+        groupName: `/poll:${state.pollId}`
+      }];
+      state.oldPollId && connectionRequests.push({
+        action: 'leave',
+        groupName: `/poll:${state.oldPollId}`
+      });
+      return connectionRequests;
+    },
     getOptionById: (state) => (id) => {
       return state.options.find((option) => option.id === id);
     },
@@ -175,6 +189,9 @@ export default {
     },
     disableVoting(state) {
       state.votingEnabled = false;
+    },
+    setWebsocketSetup(state) {
+      state.websocketSetup = true;
     },
     completeVoting(state) {
       state.votingComplete = true;

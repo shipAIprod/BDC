@@ -39,7 +39,7 @@ const stop = (req, res) => {
 
 const updatePollPosition = (req, res) => {
   const { pollId, oldPosition, newPosition } = req.body;
-  if(typeof pollId !== 'number' ||
+  if (typeof pollId !== 'number' ||
      typeof oldPosition !== 'number' ||
      typeof newPosition !== 'number') {
     return res.status(400).end();
@@ -57,14 +57,14 @@ const updatePollPosition = (req, res) => {
 };
 
 const stopUsingLink = (req, res) => {
-  if(!req.body.pollId || !req.body.hash) {
+  if (!req.body.pollId || !req.body.hash) {
     return res.status(400).end();
   }
   const pollId = req.body.pollId;
   const link = req.body.hash;
 
   getUserIdByLink(link, (err, userId) => {
-    if(err) {
+    if (err) {
       return res.status(400).end();
     }
     req.user = {
@@ -216,7 +216,7 @@ const activate = async (req, res, next) => {
 };
 
 const activateWeb = (req, res) => {
-  if(!req.body.pollId || typeof req.body.enable === 'undefined') {
+  if (!req.body.pollId || typeof req.body.enable === 'undefined') {
     return res.status(400).end();
   }
   PollSettings.update({
@@ -226,7 +226,7 @@ const activateWeb = (req, res) => {
       pollId: req.body.pollId,
       WEBTemplateName: {[Op.ne]: null}
     }
-  }).then(data => {
+  }).then((data) => {
     clients.broadcast('/poll', req.body.pollId, 'change', {
       delta: true,
       set: {
@@ -236,7 +236,7 @@ const activateWeb = (req, res) => {
       }
     });
     res.send();
-  }).catch(err => {
+  }).catch((err) => {
     return res.status(400).json({error: 'Failed to activate web voting'});
   });
 };
@@ -248,7 +248,7 @@ const getActivationLink = (req, res, next) => {
   const link = req.body.hash;
 
   getUserIdByLink(link, (err, userId) => {
-    if(err) {
+    if (err) {
       return res.status(400).end();
     }
     req.user = {

@@ -1,11 +1,11 @@
 <template>
     <!-- Side info -->
     <div class="ex-info">
-        <h3 v-if="true">Text your <br/>vote to <br/><strong>{{formattedPhoneNumber}}</strong></h3>
-        <div class="ex-code" v-if="false">
+        <h3 v-if="smsEnabled">Text your <br/>vote to <br/><strong>{{formattedPhoneNumber}}</strong></h3>
+        <div class="ex-code" v-if="smsEnabled && WEBVotingEnabled">
             <img src="@/assets/img/qr.jpg" alt="QR">
         </div>
-        <h3 v-if="true">or join at<br/><strong>swiftpolling.com</strong><span class="badge">#{{eventCode}}</span></h3>
+        <h3 v-if="WEBVotingEnabled">or join at<br/><strong>swiftpolling.com</strong><span class="badge">#{{eventCode}}</span></h3>
     </div>
 </template>
 
@@ -18,7 +18,9 @@ export default {
     ...mapState({
       logo: state => state.user.logo,
       formattedPhoneNumber: state => state.user.formattedPhoneNumber,
-      eventCode: state => state.user.eventCode
+      eventCode: state => state.user.eventCode,
+      smsEnabled: state => state.poll.smsEnabled,
+      WEBVotingEnabled: state => state.poll.WEBVotingEnabled
     })
   }
 }

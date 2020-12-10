@@ -1,6 +1,6 @@
 import Sequelize from 'sequelize';
 import Poll from './poll';
-import database from '../lib/database.js'
+import database from '../lib/database.js';
 
 let PollSetting = database.define('poll_setting', {
   pollId: Sequelize.INTEGER,

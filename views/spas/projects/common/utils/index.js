@@ -10,11 +10,6 @@ const getQueryParam = (name, url) => {
   return decodeURIComponent(results[2].replace(/\+/g, " "));
 };
 
-const pollIdQueryString = () => {
-  const pollId = getQueryParam('id');
-  return pollId ? `?id=${pollId}` : '';
-};
-
 const wait = (t = 0) =>
   new Promise((y) =>
     setTimeout(() =>
@@ -28,7 +23,6 @@ const token = () => {
 
 export default {
   getQueryParam,
-  pollIdQueryString,
   token,
   wait
 };

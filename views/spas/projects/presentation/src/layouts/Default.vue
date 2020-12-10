@@ -43,63 +43,64 @@ export default {
       'getPageSettings'
     ]),
     ...mapMutations([
-      'setPollId'
+      'setPollId',
+      'setWebsocketSetup'
     ])
   },
   computed: {
     ...mapState({
       websocketConnected: (state) => state.poll.websocketConnected,
+      websocketSetup: (state) => state.poll.websocketSetup,
       accountName: (state) => state.user.accountName,
       showSettings: (state) => state.pageSettings.showSettings
     }),
     ...mapGetters([
       'pollId',
-      'oldPollId'
+      'oldPollId',
+      'pollWebsocketRequests',
+      'accountNameWebsocketRequests'
     ])
   },
   watch: {
     // @todo: Port these changes to the play template as well, if all is good
     websocketConnected(connected) {
-      if (!connected || !this.connectionQueue.length) return;
+      console.log('websocketConnected', connected, this.pollId, this.accountName);
+      if (!connected) return;
       while (this.connectionQueue.length) {
         this.$socket.sendObj(this.connectionQueue.pop());
       }
+      if (!this.websocketSetup) {
+        return this.setWebsocketSetup();
+      }
+      for (const request of [...this.accountNameWebsocketRequests, ...this.pollWebsocketRequests]) {
+        this.$socket.sendObj(request);
+      }
     },
-    accountName() {
-      const connectionRequests = [{
-        action: 'join',
-        groupName: `/poll:${this.accountName}`
-      }];
+    accountName(test) {
+      console.log('accountName', test, this.websocketConnected);
       if (!this.websocketConnected) {
-        this.connectionQueue = [...this.connectionQueue, ...connectionRequests];
+        this.connectionQueue = [...this.connectionQueue, ...this.accountNameWebsocketRequests];
       } else {
-        while (connectionRequests.length) {
-          this.$socket.sendObj(connectionRequests.pop());
+        for (const request of this.accountNameWebsocketRequests) {
+          this.$socket.sendObj(request);
         }
       }
     },
     pollId(newPollId) {
+      console.log('pollId', newPollId, this.oldPollId, this.websocketConnected);
       if (this.oldPollId === newPollId) return;
-      const connectionRequests = [{
-        action: 'join',
-        groupName: `/poll:${newPollId}`
-      }];
-      this.oldPollId && connectionRequests.push({
-        action: 'leave',
-        groupName: `/poll:${this.oldPollId}`
-      });
       if (!this.websocketConnected) {
-        this.connectionQueue = [...this.connectionQueue, ...connectionRequests];
+        this.connectionQueue = [...this.connectionQueue, ...this.pollWebsocketRequests];
       } else {
-        while (connectionRequests.length) {
-          this.$socket.sendObj(connectionRequests.pop());
+        for (const request of this.pollWebsocketRequests) {
+          this.$socket.sendObj(request);
         }
       }
     }
   },
   async mounted() {
     try {
-      const queryPollId = utils.getQueryParam('id');
+      const queryPollId = +utils.getQueryParam('id');
       queryPollId && this.setPollId(queryPollId);
       await utils.wait();
       await this.loadPollSettings();

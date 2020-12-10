@@ -15,6 +15,12 @@ export default {
     urls: JSON.parse(window.urls)
   },
   getters: {
+    accountNameWebsocketRequests(state) {
+      return [{
+        action: 'join',
+        groupName: `/poll:${state.accountName}`
+      }];
+    }
   },
   mutations: {
     setPhoneNumber(state, { phoneNumber, formattedPhoneNumber }) {
