@@ -141,6 +141,7 @@ section {
   flex: 0 0 auto;
   margin: 24px auto 0;
   min-width: 100px;
+  z-index: 100;
 }
 
 ul {

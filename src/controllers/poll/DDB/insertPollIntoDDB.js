@@ -100,6 +100,7 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
   const params = {
     Item: {
       "pollId": +poll.id,
+      "type": poll.type,
       "userId": +userData.id,
       "questions": [],
       "isActive": !!makePollActive,
