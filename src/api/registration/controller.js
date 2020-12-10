@@ -31,6 +31,7 @@ import handleValidationErrors from '../../lib/handleValidationErrors';
 import BallotError from '../../lib/errors/BallotError';
 import * as userSettingLib from '../../lib/userSettings';
 import * as usersLib from '../../lib/users';
+import * as userInfoLib from '../../lib/userInfo';
 
 const DDBThroughput = {
   local: 1,
@@ -89,6 +90,7 @@ const updateLimitAndSendPlanChangedEmail = (user, plan, isRecurring = true) => {
         plan.responses -= plan.previousPlan.responses;
         plan.clearUsedResponses = true;
       }
+      await userInfoLib.update({ userId: user.id, planId: plan.id });
       await resourceLimitController.updateLimit({ plan, userId: user.id });
     }
     if (plan.previousPlan.name === 'Web Only') {
