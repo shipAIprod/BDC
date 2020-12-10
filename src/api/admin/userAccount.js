@@ -10,6 +10,7 @@ import registrationController from '../registration/controller';
 import * as userTemplateLib from '../../lib/userTemplates';
 import { hashCode } from '../../lib/utils';
 import FeaturesController from '../../controllers/user/feature';
+import * as userInfoLib from '../../lib/userInfo';
 
 export const errorResponse = (res, {status, text}) => {
   status = status || 400;
@@ -227,6 +228,7 @@ const updatePlan = (req, res, next) => {
     if (planId > 2 && planId !== 8) {
       await registrationController.updatePollTextReplies(userId);
     }
+    await userInfoLib.update({ userId, planId });
     next();
   });
 };
