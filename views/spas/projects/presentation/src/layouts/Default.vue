@@ -7,8 +7,8 @@
       <poll />
     </div>
     <Control />
-    <Settings :isVisible="showSettings" />
-    <Instructions :isVisible="false" />
+    <Settings v-if="showSettings" />
+    <Instructions v-if="showInstructions" />
     <notifications group="general" position="top right" />
   </main>
 </template>
@@ -52,7 +52,8 @@ export default {
       websocketConnected: (state) => state.poll.websocketConnected,
       websocketSetup: (state) => state.poll.websocketSetup,
       accountName: (state) => state.user.accountName,
-      showSettings: (state) => state.pageSettings.showSettings
+      showSettings: (state) => state.pageSettings.showSettings,
+      showInstructions: (state) => state.pageSettings.showInstructions
     }),
     ...mapGetters([
       'pollId',

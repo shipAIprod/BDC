@@ -7,8 +7,9 @@ export default {
   state: {
     properties: {},
     urls: JSON.parse(window.urls),
-    showSettings: false, // @todo: merge these 2 with the properties obj
-    showPercentages: false
+    showSettings: false, // @todo: merge these with the properties obj
+    showPercentages: false,
+    showInstructions: false
   },
   getters: {
   },
@@ -21,6 +22,9 @@ export default {
     },
     toggleShowPercentages(state) {
       state.showPercentages = !state.showPercentages;
+    },
+    toggleShowInstructions(state) {
+      state.showInstructions = !state.showInstructions;
     }
   },
   actions: {

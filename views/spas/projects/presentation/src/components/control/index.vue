@@ -22,8 +22,8 @@
       <a href="#" class="btn btn-simple">
         Hide <br/>results
       </a>
-      <a href="#" class="btn btn-simple">
-        Hide <br/>instructions
+      <a href="#" class="btn btn-simple" v-on:click="toggleShowInstructions">
+        {{ showInstructions ? 'Hide' : 'Show' }} <br/>instructions
       </a>
       <a href="#" class="btn btn-simple" v-if="false">
         Remote <br/>control
@@ -52,14 +52,16 @@ export default {
   },
   computed: {
     ...mapState({
-      isActive: (state) => state.poll.isActive
+      isActive: (state) => state.poll.isActive,
+      showInstructions: (state) => state.pageSettings.showInstructions
     })
   },
   methods: {
     ...mapMutations([
       'setPollId',
       'toggleShowSettings',
-      'toggleShowPercentages'
+      'toggleShowPercentages',
+      'toggleShowInstructions'
     ]),
     ...mapActions([
       'getNextPollId',
