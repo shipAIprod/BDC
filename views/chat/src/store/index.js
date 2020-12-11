@@ -533,8 +533,8 @@ export default new Vuex.Store({
             Vue.notify({
               group: 'app',
               type: 'error',
-              title: 'Unable to update user',
-              text: 'Please try again'
+              title: 'Unable to Update User',
+              text: 'Please try again later'
             });
           }
         }
