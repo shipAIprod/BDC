@@ -339,7 +339,9 @@ async function loadPlayTemplate(req, res) {
     templateName,
     pollId: lastWebPollId
   } = await getTemplateInfo(req);
-  req.viewModel.templateName = templateName;
+  if (templateName) {
+    req.viewModel.templateName = templateName;
+  }
   req.viewModel.lastWebPollId = lastWebPollId;
 
   switch (req.playState) {
