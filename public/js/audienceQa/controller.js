@@ -352,7 +352,6 @@ const AudienceController = (function($, noty, storage) {
         getLists();
       } else {
         uiActions.showStayTuned();
-        uiActions.initHeader();
       }
     }
     $questionForm[ features.anonymityEnabled ? 'addClass' : 'removeClass' ]('anonymous-question');
