@@ -344,7 +344,6 @@ const AudienceController = (function($, noty, storage) {
   }
 
   function refreshLayout() {
-    console.log('features', features);
     if (oldFeatures.audienceQa !== features.audienceQa ||
       oldFeatures.feedbackUpvotingEnabled !== features.feedbackUpvotingEnabled ||
       oldFeatures.feedbackModerationEnabled !== features.feedbackModerationEnabled) {
