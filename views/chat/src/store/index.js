@@ -742,7 +742,9 @@ export default new Vuex.Store({
           });
         },
         objects: () => {},
-        status: () => {}
+        status: (e) => {
+          console.log('status', e);
+        }
       });
     },
     initChatApi({ state, commit }) {
