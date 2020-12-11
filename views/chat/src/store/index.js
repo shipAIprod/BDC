@@ -523,20 +523,11 @@ export default new Vuex.Store({
         }
         commit('setUuid', localStorage.uuid);
         if (name || email || avatar) {
-          try {
-            await axios.put(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest/${localStorage.uuid}`, {
-              name,
-              email,
-              avatar
-            });
-          } catch (e) {
-            Vue.notify({
-              group: 'app',
-              type: 'error',
-              title: 'Unable to Update User',
-              text: 'Please try again later'
-            });
-          }
+          await axios.put(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest/${localStorage.uuid}`, {
+            name,
+            email,
+            avatar
+          });
         }
         dispatch('initChat');
       }
@@ -559,7 +550,6 @@ export default new Vuex.Store({
         commit('setSignUpEmail', '');
         commit('showSignUpCode', false);
       } catch (e) {
-        console.log(e);
         const {
           data: {
             id
