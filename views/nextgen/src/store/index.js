@@ -400,7 +400,7 @@ export default new Vuex.Store({
       try {
         if ((state.previewData || {}).poll_setting) {
           dispatch('savePollSettings', {
-            pollType: state.previewData.type,
+            type: state.previewData.type,
             poll_setting: {
               WEBTemplateName: 'nextGen',
               WEBBackgroundURI: state.previewData.poll_setting.WEBBackgroundURI,
