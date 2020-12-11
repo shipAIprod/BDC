@@ -260,15 +260,13 @@ function preloader() {
 function showQuestions() {
   templateReady = true;
 
-  setTimeout(function() {
-    $('body').addClass('delayedstart');
-    if (!Poll.hasActiveLink()) {
-      preview();
-    }
-    if ($('.vote').length) {
-      animateQuestions();
-    }
-  }, 500);
+  $('body').addClass('delayedstart');
+  if (!Poll.hasActiveLink()) {
+    preview();
+  }
+  if ($('.vote').length) {
+    animateQuestions();
+  }
 }
 
 function awaitAuth() {
