@@ -7,13 +7,13 @@ const uiActions = (function($) {
   const maxCharacterCount = 350;
 
   function showStayTuned() {
-    $('section').hide();
+    $('section .grid-body, section footer').hide();
     $('body').addClass('audience-qa-disabled');
     $('.no-active-audience-qa').animate({ 'bottom': '0%' }, 500, 'easeOutBounce');
   }
 
   function hideStayTuned() {
-    $('section').show();
+    $('section .grid-body, section footer').show();
     $('body').removeClass('audience-qa-disabled');
     $('.no-active-audience-qa').animate({ 'bottom': '120%' }, 500, 'easeInBack');
   }
