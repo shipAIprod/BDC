@@ -126,10 +126,12 @@ const updateOptions = (data, clb) => {
         }
         const newOptionText = data.options[key].text;
         const newOptionImage = data.options[key].optionImage || null;
+        const newOptionImageId = data.options[key].optionImageId || null;
         const hashtag = data.options[key].TWHashtag;
         PollOption.update({
           optionText: newOptionText,
           optionImage: newOptionImage,
+          optionImageId: newOptionImageId,
           TWHashtag: hashtag,
           nextLink: data.options[key].nextLink,
           nextLinkType: data.options[key].nextLinkType,

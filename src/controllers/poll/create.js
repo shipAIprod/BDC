@@ -112,6 +112,7 @@ const collectOptionsDataToInsert = (data) => {
       questionId,
       optionText: option.text,
       optionImage: option.optionImage || null,
+      optionImageId: option.optionImageId || null,
       TWHashtag: option.TWHashtag || null,
       isDeleted: false,
       order: 2,
