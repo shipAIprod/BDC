@@ -146,7 +146,7 @@ export default {
         });
       } catch (e) {
         this.showSignUp(true);
-        Vue.notify({
+        this.$notify({
           group: 'app',
           type: 'error',
           title: 'Login Failed',
