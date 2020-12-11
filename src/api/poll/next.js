@@ -2,7 +2,7 @@ import PollQuestion from '../../models/poll_question';
 import Poll from '../../models/poll';
 import PollSettings from '../../models/poll_settings';
 
-const getLatestPollQuestions= function(req, res) {
+const getLatestPollQuestions = function(req, res) {
   const userId = req.user.id;
 
   PollQuestion.findAll({
@@ -16,7 +16,7 @@ const getLatestPollQuestions= function(req, res) {
         attributes: [ 'WEBVotingEnabled' ],
         model: PollSettings,
         where: {
-          WEBVotingEnabled: true,
+          WEBVotingEnabled: true
         }
       }]
     }]
