@@ -31,12 +31,13 @@ export const remove = ({assetId, userId}, cb) => {
   });
 };
 
-export const newAsset = ({uri, type, label}, cb) => {
+export const newAsset = ({uri, type, label, bucketKey}, cb) => {
   uri = uri.replace(s3Path, '');
   Asset.create({
     uri,
     type,
     label,
+    bucketKey,
     hidden: true,
   })
   .then((asset) => {
