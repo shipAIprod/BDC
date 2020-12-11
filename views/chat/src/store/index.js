@@ -567,17 +567,14 @@ export default new Vuex.Store({
         } = e.response;
         commit('setSignUpName', name);
         commit('setSignUpEmail', email);
+        commit('showSignUp', true);
         switch(id) {
           case 'CODE_REQUIRED':
-            commit('showSignUp', true);
             commit('showSignUpCode', true);
             break;
           case 'CODE_INCORRECT':
-            commit('showSignUp', true);
             commit('showSignUpIncorrectCode', true);
             break;
-          default:
-            commit('showSignUp', true);
         }
       }
     },
