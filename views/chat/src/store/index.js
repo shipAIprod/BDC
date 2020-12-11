@@ -576,6 +576,8 @@ export default new Vuex.Store({
             commit('showSignUp', true);
             commit('showSignUpIncorrectCode', true);
             break;
+          default:
+            commit('showSignUp', true);
         }
       }
     },
