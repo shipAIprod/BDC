@@ -73,7 +73,8 @@ export default {
       'loaded',
       'fontLoaded',
       'WEBNextType',
-      'resetEnabled'
+      'resetEnabled',
+      'pollType'
     ]),
     ...mapGetters([
       'isVoteable',
@@ -88,8 +89,9 @@ export default {
       }
     },
     charactersLeft() {
-      const count = +process.env.VUE_APP_MAX_FEEDBACK_CHARACTERS - this.feedback.length;
-      count < 0 || count === +process.env.VUE_APP_MAX_FEEDBACK_CHARACTERS ? this.disableVoting() : this.enableVoting();
+      const characterCount = this.pollType === 'qa' ? +process.env.VUE_APP_MAX_OE_CHARACTERS : +process.env.VUE_APP_MAX_WC_CHARACTERS;
+      const count = characterCount - this.feedback.length;
+      count < 0 || count === characterCount ? this.disableVoting() : this.enableVoting();
       return count;
     }
   },
