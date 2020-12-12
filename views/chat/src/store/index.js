@@ -660,11 +660,12 @@ export default new Vuex.Store({
         message: function(e) {
           try {
             if (e.channel === getters.chatterId) {
-              const senderChannel = getters.channelById(e.publisher);
+              const senderDirectChannelId = getters.directChannelId(e.publisher);
+              const senderChannel = getters.channelById(senderDirectChannelId);
               if (e.message.text === state.uuid && senderChannel && !senderChannel.init) {
-                dispatch('initChannel', [getters.directChannelId(e.publisher)]);
+                dispatch('initChannel', [senderDirectChannelId]);
                 commit('incrementChannelNotification', {
-                  channelId: getters.directChannelId(e.publisher),
+                  channelId: senderDirectChannelId,
                   senderUuid: e.publisher
                 });
               }
