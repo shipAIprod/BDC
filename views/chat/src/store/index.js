@@ -221,6 +221,12 @@ export default new Vuex.Store({
       channel.messages = messages;
       channel.init = true;
     },
+    setChannelSubscribed(state, channelId) {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      if (channel) {
+        channel.subscribed = true;
+      }
+    },
     startTyping(state, func) {
       func();
       state.typingInterval = setInterval(func, 5000);
@@ -729,6 +735,19 @@ export default new Vuex.Store({
         objects: () => {},
         status: (e) => {
           console.log('status', e);
+          switch(e.category) {
+            case 'PNConnectedCategory':
+              switch(e.operation) {
+                case 'PNSubscribeOperation':
+                  e.affectedChannels.forEach((channelId) => {
+                    commit('setChannelSubscribed', channelId);
+                  });
+                  break;
+              }
+              break;
+          }
+          (e.affectedChannels || []).forEach((channelId) => {
+          });
         }
       });
     },
