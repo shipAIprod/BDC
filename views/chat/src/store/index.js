@@ -766,7 +766,7 @@ export default new Vuex.Store({
       dispatch('initGroupChannels');
       dispatch('verifyAdmin');
 
-      throw new Error('test error!');
+      throw new Error('specifically a preprod error!');
     } 
   }
 })
