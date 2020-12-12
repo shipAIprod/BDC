@@ -52,7 +52,6 @@ export default new Vuex.Store({
     },
     activeUsers(state) {
       return state.users
-        .filter(({ active, sponsor }) => active || sponsor)
         .filter(({ channelId }) => {
           const channel = state.channels.find(({ id }) => id === channelId);
           return !((channel || {}).messages || []).length && (channel || {}).name;
