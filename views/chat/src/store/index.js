@@ -45,7 +45,7 @@ export default new Vuex.Store({
             return 1;
           }
           if ((a.name || '').toLowerCase() < (b.name || '').toLowerCase()) {
-            return -1;  
+            return -1;
           }
           return 0;
         });
@@ -61,7 +61,7 @@ export default new Vuex.Store({
             return 1;
           }
           if ((a.name || '').toLowerCase() < (b.name || '').toLowerCase()) {
-            return -1;  
+            return -1;
           }
           return 0;
         })
@@ -88,7 +88,7 @@ export default new Vuex.Store({
       return state.users
         .filter(({ channelId }) => {
           const channel = state.channels.find(({ id }) => id === channelId);
-          return ((channel || {}).messages || []).length;
+          return channel && (channel.messages || []).length || channel.notificationCount;
         })
         .sort((a, b) => {
           if (a.name > b.name) {
