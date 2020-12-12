@@ -14,7 +14,7 @@ Sentry.init({
   autoSessionTracking: true,
   tracesSampleRate: 1.0,
   integrations: [
-    new Integrations.BrowserTracing(),
+    new Integrations.BrowserTracing()
   ]
 });
 
