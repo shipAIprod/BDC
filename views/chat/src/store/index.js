@@ -362,7 +362,6 @@ export default new Vuex.Store({
               avatar: payload.avatar,
               sponsor: payload.sponsor
             }));
-            // dispatch('initUser', getters.userById(payload.uuid));
           }
           break;
       }
@@ -692,7 +691,6 @@ export default new Vuex.Store({
               commit('addUser', new User({
                 uuid: e.uuid
               }));
-              // dispatch('initUser', getters.userById(e.uuid));
               commit('setUserActive', e.uuid);
               break;
             case 'leave':
