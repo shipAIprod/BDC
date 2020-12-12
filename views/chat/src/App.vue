@@ -26,7 +26,6 @@ export default {
   },
   mounted() {
     window.addEventListener('hashchange', () => {
-      const hashSettings = JSON.parse(decodeURIComponent(window.location.hash.substring(1)));
       this.setVisualSettings(this.visualSettings);
     });
   }
