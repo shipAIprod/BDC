@@ -5,6 +5,18 @@ import Vue from 'vue';
 import Notifications from 'vue-notification';
 import VueNativeSock from 'vue-native-websocket';
 import { library } from '@fortawesome/fontawesome-svg-core';
+import * as Sentry from '@sentry/vue';
+import { Integrations } from "@sentry/tracing";
+
+Sentry.init({
+  Vue,
+  dsn: "https://529891733acc4f3994caa513bfdf481e@o109565.ingest.sentry.io/5554712",
+  autoSessionTracking: true,
+  tracesSampleRate: 1.0,
+  integrations: [
+    new Integrations.BrowserTracing(),
+  ]
+});
 
 import {
   faAngleLeft,
