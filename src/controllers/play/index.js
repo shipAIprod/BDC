@@ -368,8 +368,15 @@ function getTemplatePreviewView(req, res) {
 
   req.templateInfo = JSON.parse(req.query.templateInfo);
 
+  const previewData = req.templateInfo.pollInfo;
+  previewData.question = previewData.question.replace('\'', '\\\'');
+  previewData.poll_questions[0].question = previewData.poll_questions[0].question.replace('\'', '\\\'');
+  previewData.poll_questions[0].poll_options.map((option) => {
+    option.optionText = option.optionText.replace('\'', '\\\'');
+  });
+
   Object.assign(req.viewModel, {
-    previewData: JSON.stringify(req.templateInfo.pollInfo),
+    previewData: JSON.stringify(previewData),
     demoMode: true,
     pollSettingsLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.templateInfo.pollInfo.poll_setting.accountName}/poll/active/settings?viewType=${req.playState}`,
     accountName: req.templateInfo.pollInfo.poll_setting.accountName,
