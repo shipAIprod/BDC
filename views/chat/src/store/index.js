@@ -765,6 +765,8 @@ export default new Vuex.Store({
       await dispatch('initUsers');
       dispatch('initGroupChannels');
       dispatch('verifyAdmin');
+
+      throw new Error('test error!');
     } 
   }
 })
