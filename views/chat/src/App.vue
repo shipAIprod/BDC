@@ -26,10 +26,7 @@ export default {
   },
   mounted() {
     window.addEventListener('hashchange', () => {
-      console.log(window.location.hash);
-      const settings = JSON.parse(decodeURIComponent(window.location.hash.substring(1)));
-      console.log(this.visualSettings, settings);
-      // this.setVisualSettings();
+      this.setVisualSettings(this.visualSettings);
     });
   }
 }

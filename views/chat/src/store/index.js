@@ -134,7 +134,11 @@ export default new Vuex.Store({
       localStorage.uuid = uuid;
     },
     setVisualSettings(state, settings) {
-      state.visualSettings = settings;
+      let hashSettings = {};
+      try {
+        hashSettings = JSON.parse(decodeURIComponent(window.location.hash.substring(1)));
+      } catch(e) {}
+      state.visualSettings = { ...settings, ...hashSettings };
     },
     setActiveUser(state, user) {
       state.activeUser = user;
