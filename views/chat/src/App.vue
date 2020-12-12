@@ -7,16 +7,29 @@
 
 <script>
 import Chat from '@/components/Chat';
+import { mapMutations, mapState } from 'vuex';
 
 export default {
   name: 'App',
   components: {
     Chat
   },
+  computed: {
+    ...mapState([
+      'visualSettings'
+    ])
+  },
+  methods: {
+    ...mapMutations([
+      'setVisualSettings'
+    ])
+  },
   mounted() {
-    window.addEventListener('hashchange', function() {
+    window.addEventListener('hashchange', () => {
       console.log(window.location.hash);
       const settings = JSON.parse(decodeURIComponent(window.location.hash.substring(1)));
+      console.log(this.visualSettings, settings);
+      // this.setVisualSettings();
     });
   }
 }
