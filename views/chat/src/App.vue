@@ -17,7 +17,8 @@ export default {
   mounted() {
     window.addEventListener('hashchange', function() {
       console.log(window.location.hash);
-      encodeURIComponent(JSON.stringify({ sidebarBackgroundColor: 'red' }));
+      const settings = decodeURIComponent(window.location.hash.substring(1));
+      console.log(settings);
     });
   }
 }
