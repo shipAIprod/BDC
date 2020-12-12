@@ -16,8 +16,7 @@ export default {
   mounted() {
     window.addEventListener('hashchange', function() {
       console.log(window.location.hash);
-      const settings = decodeURIComponent(window.location.hash.substring(1));
-      console.log(settings);
+      const settings = JSON.parse(decodeURIComponent(window.location.hash.substring(1)));
     });
   }
 }
