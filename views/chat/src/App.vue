@@ -11,8 +11,7 @@ import Chat from '@/components/Chat';
 export default {
   name: 'App',
   components: {
-    Chat,
-
+    Chat
   },
   mounted() {
     window.addEventListener('hashchange', function() {
