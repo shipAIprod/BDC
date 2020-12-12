@@ -735,7 +735,6 @@ export default new Vuex.Store({
         },
         objects: () => {},
         status: (e) => {
-          console.log('status', e);
           switch(e.category) {
             case 'PNConnectedCategory':
               switch(e.operation) {
