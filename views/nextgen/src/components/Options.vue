@@ -250,6 +250,7 @@ ul {
     height: 100%;
     border-radius: var(--answer-radius);
     overflow: hidden;
+    transform: translate3d(0, 0, 0);
     transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
 
     .swbar-bar {
