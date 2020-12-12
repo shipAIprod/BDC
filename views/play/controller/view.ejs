@@ -1,8 +1,9 @@
 var View = (function() {
-  var noActivePoll = false,
-      showingResults = false,
-      storyLinkSupport = true,
-      onReadyListeners = [];
+  var noActivePoll = false;
+  var showingResults = false;
+  var storyLinkSupport = true;
+  var onReadyListeners = [];
+  const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
 
   function backgroundUpdate() {
     var dontUpdateBackground = $('body.no-background-update').length;
@@ -35,7 +36,17 @@ var View = (function() {
     }
   }
 
+  function browserCheck() {
+    if (!isIE11) return;
+    new Noty({
+      type: 'error',
+      theme: 'metroui',
+      text: 'This browser is not supported. For the best experience, use Chrome or Firefox'
+    }).show();
+  }
+
   function init() {
+    browserCheck();
     if (!captchaEnabled) {
       $('#captcha').remove();
     }
@@ -151,7 +162,7 @@ var View = (function() {
   }
 
   return {
-    isIE11: !!window.MSInputMethodContext && !!document.documentMode,
+    isIE11: isIE11,
     setBackground: backgroundUpdate,
     setActive: hideNoActivePoll,
     setInactive: showNoActivePoll,

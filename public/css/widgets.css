@@ -178,6 +178,10 @@ body.noActive {
   top: 60px;
 }
 
+body.has-header {
+  top: 60px;
+}
+
 .thankyou-inner {
   background-color: #fff;
   padding: 45px 25px;

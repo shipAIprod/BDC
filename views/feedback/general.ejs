@@ -144,6 +144,7 @@
       </li>
     </ul>
   </div>
+  <%- include('components/navigation-header'); %>
   <footer class="footer" data-iframe-height="1"></footer>
   <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/es6-promise@4/dist/es6-promise.auto.min.js"></script>
@@ -176,6 +177,9 @@
           demoData = <%- pollInfo %>,
           pollSettingsLink = '<%- pollSettingsLink %>',
           previewData = '<%- previewData %>',
+          activeLinkParams = '<%- activeLinkParams %>',
+          audienceQaLink = '<%- audienceQaLink %>',
+          audienceQaEnabled = '<%- audienceQaEnabled %>',
           options = {},
           UIElements = {
             onAnimation: '.animatedin',

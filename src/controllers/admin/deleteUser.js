@@ -70,7 +70,19 @@ const deleteFromAuthUser = userId => User.destroy({ where: { userId } }).catch()
 
 const deleteFromPolls = userId => Poll.destroy({ where: { userId } }).catch();
 
-const deleteFromInvites = userId => Invite.destroy({ where: { userId } }).catch();
+const deleteFromInvites = userId => Invite.destroy({
+  where: {
+    [Op.or]: [
+      {
+        invitedUserId: userId
+      },
+      {
+        userId
+      }
+    ]
+  }
+})
+.catch();
 
 const clearFromAppSumoCodes = userId => AppsumoCode.update({ redeemingUserId: null }, { where: { redeemingUserId: userId } }).catch();
 

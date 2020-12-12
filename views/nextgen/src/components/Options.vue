@@ -1,19 +1,18 @@
 <template>
-  <section v-bind:class="{
+  <section v-bind:class="[{
     fontLoaded,
     'voting-disabled': !votingEnabled || !isVoteable,
     'has-voted': votingComplete,
     'show-results': (isVoteable && votingComplete && WEBResultsEnabled === true) || (!isVoteable && WEBOnPollClosing === 'results'),
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square'
-  }">
+  }]">
     <transition-group appear name="option-list" tag="ul">
       <li
-        v-on:click="vote(option, $event)" 
-        class="option-list swpoll-vote item1 showanswer" 
-        id="button"
-        v-for="(option) in options" :key="option.id"
-        v-bind:class="{ 'selected': option.selected, 'correct': option.correct }"
+        v-on:click="submitVote(option, $event)"
+        :class="[`option-list swpoll-vote item${index + 1} showanswer`, { active: option.selected, selected: option.selected, correct: option.correct, disabled: !option.selected && selectedMaxOptions}]"
+        :disabled="!option.selected && selectedMaxOptions"
+        v-for="(option, index) in options" :key="option.id"
       >
         <div class="swbar">
           <div class="swbar-bar" :style="{ width: `${option.displayPercent || 0}%` }"></div>
@@ -52,7 +51,7 @@
 </template>
 
 <script>
-import { mapState, mapGetters } from 'vuex';
+import { mapState, mapGetters, mapMutations, mapActions } from 'vuex';
 
 import VoteButton from './VoteButton';
 import NextButton from './NextButton';
@@ -67,7 +66,7 @@ export default {
   },
   data() {
     return {
-      vote: () => {}
+      submitVote: () => {}
     };
   },
   computed: {
@@ -75,7 +74,6 @@ export default {
       'votingEnabled',
       'votingComplete',
       'options',
-      'showMultiVote',
       'cornerStyle',
       'loaded',
       'fontLoaded',
@@ -87,9 +85,17 @@ export default {
     ]),
     ...mapGetters([
       'isVoteable',
+      'showMultiVote',
+      'selectedMaxOptions'
     ])
   },
   methods: {
+    ...mapMutations([
+      'toggleSelection'
+    ]),
+    ...mapActions([
+      'vote'
+    ]),
     throttle(func, limit) {
       var inThrottle;
       var lastFunc;
@@ -112,17 +118,20 @@ export default {
         }
       };
     },
-    async _vote(option, event) {
+    async _submitVote(option, event) {
       event.preventDefault();
       // const recaptchaToken = await this.$recaptcha('vote');
-      await this.$store.dispatch('vote', { optionId: option.id });
-      if (option.nextLink) {
+      !this.votingComplete && this.toggleSelection(option.id);
+      !this.showMultiVote && await this.vote({
+        recaptchaToken: null
+      });
+      if (!this.showMultiVote && option.nextLink) {
         window.location.href = option.nextLink;
       }
     }
   },
   created() {
-    this.vote = this.throttle(this._vote, 1000);
+    this.submitVote = this.throttle(this._submitVote, 750);
   }
 }
 </script>
@@ -165,6 +174,10 @@ ul {
       transform: scale(1.1);
       transition-delay: 0s;
     }
+  }
+
+  &.disabled {
+    pointer-events: none;
   }
 
   p {
@@ -308,6 +321,26 @@ ul {
   }
   &:focus {
     color: var(--answer-color);
+  }
+
+  .active {
+    transform: scale(1.03);
+    background-color: var(--answer-bg-active);
+    color: var(--answer-active);
+
+    &:focus {
+      color: var(--answer-active);
+    }
+
+    .swpoll-check {
+      background-color: rgba(255, 255, 255, 0.95);
+    }
+
+    .swpoll-check svg {
+      opacity: 1;
+      -webkit-transform: scale(1);
+              transform: scale(1);
+    }
   }
 }
 
@@ -462,9 +495,99 @@ ul {
 }
 
 .fontLoaded {
-
   .text {
     opacity: 1;
+  }
+  .swpoll-vote {
+    &.disabled {
+      opacity: 0.5;
+    }
+  }
+}
+
+.ismultiselect .swpoll-vote.active {
+  -webkit-box-shadow: none;
+          box-shadow: none;
+  background-color: #fff;
+  color: #222;
+}
+
+.ismultiselect.showresults .swpoll-vote.active {
+  -webkit-box-shadow: none;
+          box-shadow: none;
+  background-color: rgba(var(--answer-bg-activeRGB), 0.7);
+  color: var(--answer-active);
+}
+
+.hidepercentage .swpoll-votes.swpoll-votes-colorresults .active {
+  background-color: var(--danger-color);
+  color: var(--white);
+  -webkit-animation: shake-horizontal 0.8s cubic-bezier(0.455, 0.03, 0.515, 0.955) both;
+          animation: shake-horizontal 0.8s cubic-bezier(0.455, 0.03, 0.515, 0.955) both;
+}
+
+.hidepercentage .swpoll-votes.swpoll-votes-colorresults .swpoll-correct.active {
+  -webkit-animation: none;
+          animation: none;
+}
+
+.hidepercentage .swpoll-vote.active {
+  -webkit-box-shadow: none;
+          box-shadow: none;
+  background-color: #fff;
+  color: #222;
+}
+
+.showresults .swpoll-vote.active {
+  color: var(--answer-active);
+  background-color: rgba(var(--answer-bg-activeRGB), 0.7);
+  color: var(--answer-active);
+}
+
+.showresults .swpoll-vote.active .swbar-bar {
+  background-color: var(--answer-bg-active);
+}
+
+.showresults .swpoll-vote.active .swpoll-check {
+  opacity: 1;
+  -webkit-box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+
+.showresults .swpoll-vote.active.swpoll-correct {
+  background-color: rgba(var(--result-bar-correct-bgRGB), 0.7);
+  color: var(--white);
+}
+
+.showresults .swpoll-vote.active.swpoll-correct .swbar-bar {
+  background-color: var(--result-bar-correct-bg);
+}
+
+.isHorizontal {
+  section {
+    margin: 12px auto 0;
+  }
+
+  ul {
+    display: flex;
+        flex-wrap: wrap;
+    -webkit-box-pack: center;
+        -ms-flex-pack: center;
+    justify-content: center;
+  }
+
+  .swpoll-vote {
+    margin-right: 8px;
+    margin-bottom: 8px;
+    padding: var(--answer-hor-padding-ver) var(--answer-hor-padding-hor);
+    min-height: var(--answer-hor-min-height);
+    font-size: var(--answer-hor-fontsize);
+
+    .text {
+      p {
+        font-size: var(--answer-hor-fontsize);
+      }
+    }
   }
 }
 </style>

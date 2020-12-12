@@ -80,6 +80,7 @@ var BrowserStorage = (function() {
     clear: function() {}
   };
   var instanceMode = 'edit';
+  var platform = '';
 
   function init() {
     if(typeof localStorage === 'undefined') {
@@ -149,20 +150,24 @@ var BrowserStorage = (function() {
     return instanceStore.get(key);
   }
 
+  function blockInstanceEdit() {
+    return instanceMode === 'edit' && platform === 'OfficeOnline';
+  }
+
   function setForInstance(key, value) {
-    instanceStore.set(key, value);
+    !blockInstanceEdit() && instanceStore.set(key, value);
   }
 
   function removeForInstance(key) {
-    instanceStore.remove(key);
+    !blockInstanceEdit() && instanceStore.remove(key);
   }
 
   function clearFromInstance() {
-    instanceStore.clear && instanceStore.clear();
+    !blockInstanceEdit() && instanceStore.clear && instanceStore.clear();
   }
 
   function save(cb) {
-    instanceStore.saveAsync ? instanceStore.saveAsync(cb) : cb();
+    !blockInstanceEdit() && instanceStore.saveAsync ? instanceStore.saveAsync(cb) : cb();
   }
 
   function setInstanceStore(newInstanceStore) {
@@ -171,6 +176,10 @@ var BrowserStorage = (function() {
 
   function setInstanceMode(newMode) {
     instanceMode = newMode;
+  }
+
+  function setPlatform(newPlatform) {
+    platform = newPlatform;
   }
 
   const listeners = {
@@ -211,6 +220,7 @@ var BrowserStorage = (function() {
     save: save,
     clear: clear,
     setInstanceMode: setInstanceMode,
+    setPlatform: setPlatform,
     newInstanceStore: setInstanceStore,
     publish: publish,
     subscribe: subscribe

@@ -52,4 +52,11 @@ export default {
     display: inline-block;
   }
 }
+
+.isHorizontal {
+  .swpoll-footer {
+    padding-top: 0;
+    margin: 0 auto;
+  }
+}
 </style>

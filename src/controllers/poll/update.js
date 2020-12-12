@@ -60,6 +60,7 @@ const updatePollSettings = (data, clb) => {
     WEBTemplateName: WEB.selectedTemplate,
     WEBBackgroundURI: WEB.selectedBackground,
     fontId: WEB.fontId,
+    WEBIsHorizontal: WEB.isHorizontal,
     fontProvider: WEB.fontProvider,
     WEBWidgetVoting: WEB.widgetVoting,
     WEBStoryLinkURL: WEB.storyLinkURL,
