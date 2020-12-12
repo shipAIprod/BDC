@@ -11,12 +11,13 @@ import Chat from '@/components/Chat';
 export default {
   name: 'App',
   components: {
-    Chat
+    Chat,
+
   },
   mounted() {
-    console.log('mounted');
     window.addEventListener('hashchange', function() {
-      console.log('hi');
+      console.log(window.location.hash);
+      encodeURIComponent(JSON.stringify({ sidebarBackgroundColor: 'red' }));
     });
   }
 }
