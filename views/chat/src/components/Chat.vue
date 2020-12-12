@@ -77,7 +77,8 @@ export default {
   computed: {
     ...mapGetters([
       'recentUsers',
-      'groupChannels'
+      'groupChannels',
+      'visualSettings'
     ]),
     ...mapState([
       'channelsInit',
@@ -85,8 +86,7 @@ export default {
       'activeChannel',
       'channelGroup',
       'ballotWSConnected',
-      'sidebarOpen',
-      'visualSettings'
+      'sidebarOpen'
     ])
   },
   watch: {

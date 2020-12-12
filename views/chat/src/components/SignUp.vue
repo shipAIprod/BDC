@@ -84,7 +84,7 @@
 </template>
 
 <script>
-import { mapActions, mapMutations, mapState } from 'vuex';
+import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
 
 import Notification from '@/components/Notification';
 
@@ -102,10 +102,12 @@ export default {
     }
   },
   computed: {
+    ...mapGetters([
+      'visualSettings'
+    ]),
     ...mapState([
       'showingSignUpCode',
-      'showingSignUpIncorrectCode',
-      'visualSettings'
+      'showingSignUpIncorrectCode'
     ]),
     signUpName: {
       get() {

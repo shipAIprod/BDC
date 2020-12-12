@@ -27,6 +27,7 @@ export default new Vuex.Store({
     chatApi: null,
     activeUser: null,
     activeChannel: null,
+    hashVisualSettings: {},
     visualSettings: {},
     channels: [],
     users: [],
@@ -37,6 +38,9 @@ export default new Vuex.Store({
     subscribeQueue: []
   },
   getters: {
+    visualSettings(state) {
+      return { ...state.visualSettings, ...state.hashVisualSettings };
+    },
     groupChannels(state) {
       return state.channels
         .filter((channel) => channel.type === 'group')
@@ -133,12 +137,15 @@ export default new Vuex.Store({
       state.uuid = uuid;
       localStorage.uuid = uuid;
     },
-    setVisualSettings(state, settings) {
-      let hashSettings = {};
+    setHashVisualSettings(state) {
       try {
-        hashSettings = JSON.parse(decodeURIComponent(window.location.hash.substring(1)));
-      } catch(e) {} // eslint-disable-line
-      state.visualSettings = { ...settings, ...hashSettings };
+        state.hashVisualSettings = JSON.parse(decodeURIComponent(window.location.hash.substring(1)));
+      } catch(e) {
+        state.hashVisualSettings = {};  
+      }
+    },
+    setVisualSettings(state, settings) {
+      state.visualSettings = settings;
     },
     setActiveUser(state, user) {
       state.activeUser = user;

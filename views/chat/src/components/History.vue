@@ -47,7 +47,7 @@
 </template>
 
 <script>
-import { mapMutations, mapState } from 'vuex';
+import { mapGetters, mapMutations, mapState } from 'vuex';
 
 import Message from '@/components/Message';
 
@@ -78,10 +78,12 @@ export default {
 
       return days;
     },
+    ...mapGetters([
+      'visualSettings'
+    ]),
     ...mapState([
       'activeChannel',
-      'activeUser',
-      'visualSettings'
+      'activeUser'
     ])
   },
   methods: {

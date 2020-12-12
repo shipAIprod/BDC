@@ -26,7 +26,7 @@
 </template>
 
 <script>
-import { mapActions, mapState } from 'vuex';
+import { mapActions, mapGetters, mapState } from 'vuex';
 
 import Avatar from '@/components/Avatar';
 import VerifiedIcon from '@/components/VerifiedIcon';
@@ -41,9 +41,11 @@ export default {
     VerifiedIcon
   },
   computed: {
-    ...mapState([
-      'activeChannel',
+    ...mapGetters([
       'visualSettings'
+    ]),
+    ...mapState([
+      'activeChannel'
     ])
   },
   methods: {

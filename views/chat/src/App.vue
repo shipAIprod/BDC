@@ -14,20 +14,16 @@ export default {
   components: {
     Chat
   },
-  computed: {
-    ...mapState([
-      'visualSettings'
-    ])
-  },
   methods: {
     ...mapMutations([
-      'setVisualSettings'
+      'setHashVisualSettings'
     ])
   },
   mounted() {
     window.addEventListener('hashchange', () => {
-      this.setVisualSettings(this.visualSettings);
+      this.setHashVisualSettings();
     });
+    this.setHashVisualSettings();
   }
 }
 </script>
