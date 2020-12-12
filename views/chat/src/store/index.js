@@ -658,6 +658,7 @@ export default new Vuex.Store({
               const senderChannel = getters.channelById(senderDirectChannelId);
               if (e.message.text === state.uuid && senderChannel && !senderChannel.subscribed) {
                 dispatch('initChannel', [senderDirectChannelId]);
+                dispatch('initChannelMessages', senderDirectChannelId);
                 commit('incrementChannelNotification', {
                   channelId: senderDirectChannelId,
                   senderUuid: e.publisher
