@@ -12,6 +12,11 @@ export default {
   name: 'App',
   components: {
     Chat
+  },
+  mounted() {
+    window.addEventListener('hashchange', () => {
+      console.log(window.location.href);
+    });
   }
 }
 </script>
