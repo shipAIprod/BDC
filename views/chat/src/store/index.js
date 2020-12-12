@@ -137,7 +137,7 @@ export default new Vuex.Store({
       let hashSettings = {};
       try {
         hashSettings = JSON.parse(decodeURIComponent(window.location.hash.substring(1)));
-      } catch(e) {}
+      } catch(e) {} // eslint-disable-line
       state.visualSettings = { ...settings, ...hashSettings };
     },
     setActiveUser(state, user) {
