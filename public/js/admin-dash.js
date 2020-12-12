@@ -808,7 +808,7 @@ const removeChannel = function(data, cb) {
 
 const deleteAllChatUsers = function(userId) {
   $.ajax({
-    url: basePath + 'api/v1/user/' + userId + '/chat/guests',
+    url: basePath + 'api/v1/user/' + userId + '/chat/guest',
     type: 'DELETE',
     headers: {
       'Authorization': 'Bearer ' + token
