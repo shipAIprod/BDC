@@ -57,6 +57,7 @@ button {
   color: var(--button-color);
   cursor: pointer;
   opacity: 0;
+  outline: none;
 
   &:disabled {
     cursor: not-allowed;
