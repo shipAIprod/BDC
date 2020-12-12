@@ -14,8 +14,9 @@ export default {
     Chat
   },
   mounted() {
-    window.addEventListener('hashchange', () => {
-      console.log(window.location.href);
+    console.log('mounted');
+    window.addEventListener('hashchange', function() {
+      console.log('hi');
     });
   }
 }
