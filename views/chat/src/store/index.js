@@ -746,8 +746,6 @@ export default new Vuex.Store({
               }
               break;
           }
-          (e.affectedChannels || []).forEach((channelId) => {
-          });
         }
       });
     },
