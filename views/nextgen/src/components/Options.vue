@@ -146,7 +146,7 @@ section {
 ul {
   padding: 0;
   list-style: none;
-  margin: 0;
+  margin: 0 -1px 0 0;
 }
 
 .swpoll-vote {
@@ -161,8 +161,9 @@ ul {
   padding: var(--answer-padding-ver) var(--answer-padding-hor);
   text-decoration: none !important;
   margin-bottom: var(--answer-bottommargin);
+  margin-right: 1px;
   transition: .3s ease-out;
-  transform: scale(1);
+  transform: scale(1) translate3d(0,0,0);
   opacity: 1;
   backdrop-filter: blur(4px);
   min-height: var(--answer-min-height);
