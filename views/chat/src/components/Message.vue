@@ -1,41 +1,44 @@
 <template>
   <div class="message" :class="{ tooltipActive }">
-    <div class="sidebar">
-      <div @click="openContactCard">
-        <Avatar :name="sender.name" :image="sender.avatar" />
+    <div class="table">
+      <div class="bg"></div>
+      <div class="sidebar">
+        <div @click="openContactCard">
+          <Avatar :name="sender.name" :image="sender.avatar" />
+        </div>
       </div>
-    </div>
-    <div class="main">
-      <div class="name">
-        <a ref="text" @click="openContactCard">{{sender.name}} <VerifiedIcon v-if="sender.sponsor" /></a>
-        <div 
-          :class="{ 'fixed': tooltipFixed }"
-          ref="tooltip"
-          tabindex="-1"
-          class="tooltip"
-          @blur="tooltipBlur"
-          :style="{ top: tooltipStyleTop }"
+      <div class="main">
+        <div class="name">
+          <a ref="text" @click="openContactCard">{{sender.name}} <VerifiedIcon v-if="sender.sponsor" /></a>
+          <div 
+            :class="{ 'fixed': tooltipFixed }"
+            ref="tooltip"
+            tabindex="-1"
+            class="tooltip"
+            @blur="tooltipBlur"
+            :style="{ top: tooltipStyleTop }"
+          >
+            <UserCard :user="sender" />
+          </div>
+          <div class="overlay"></div>
+          <span class="time">{{time/10000 | moment('h:mm A')}}</span>
+          <div class="actions">
+            <button class="icon" v-if="isAdmin && activeChannel.type === 'group'" type="button" @click="showDeleteModal">
+              <fa-icon
+                :icon="['fas', 'trash']"
+                size="sm"
+              />
+            </button>
+          </div>
+        </div>
+        <p v-if="text" v-html="text" v-linkified></p>
+        <div
+          v-if="attachment"
+          class="attachment" :style="{ backgroundImage: `url('${attachment}')` }"
+          @click="showImageZoomModal"
         >
-          <UserCard :user="sender" />
+          <img ref="attachment" :src="attachment" />
         </div>
-        <div class="overlay"></div>
-        <span class="time">{{time/10000 | moment('h:mm A')}}</span>
-        <div class="actions">
-          <button class="icon" v-if="isAdmin && activeChannel.type === 'group'" type="button" @click="showDeleteModal">
-            <fa-icon
-              :icon="['fas', 'trash']"
-              size="sm"
-            />
-          </button>
-        </div>
-      </div>
-      <p v-if="text" v-html="text" v-linkified></p>
-      <div
-        v-if="attachment"
-        class="attachment" :style="{ backgroundImage: `url('${attachment}')` }"
-        @click="showImageZoomModal"
-      >
-        <img ref="attachment" :src="attachment" />
       </div>
     </div>
   </div>
@@ -173,7 +176,7 @@ export default {
   }
 
   &:hover {
-    background: rgba(234, 235, 239, 0.5);
+    background: rgba(0,0,0,0.02);
 
     .actions {
       opacity: 1;
