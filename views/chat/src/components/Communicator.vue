@@ -449,6 +449,7 @@ form {
         font-size: 12.8px;
         color: #2f3138;
         font-weight: bold;
+        background-color: inherit;
       }
     }
   }
