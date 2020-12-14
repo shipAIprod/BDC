@@ -64,6 +64,7 @@
         ref="picker"
         class="picker"
         tabindex="0"
+        :style="{ backgroundColor: visualSettings.bodyBackgroundColor }"
         @blur="onPickerBlur"
         @keyup.enter="submit"
       >
