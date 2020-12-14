@@ -229,8 +229,7 @@ section {
     display: inline-block;
     height: 33px;
     box-sizing: border-box;
-    color: rgba(49,47,56,0.4);
-    background: #fff;
+    color: rgba(0,0,0,0.4);
     border: 1px solid #eaebef;
     padding: 6px 14px;
     border-radius: 16.5px;
@@ -241,7 +240,7 @@ section {
     width: 100%;
     top: 50%;
     height: 1px;
-    background: #eaebef;
+    background: rgba(0,0,0,0.4);
   }
 }
 

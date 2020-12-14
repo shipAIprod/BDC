@@ -173,7 +173,7 @@ export default {
   }
 
   &:hover {
-    background: rgba(0,0,0,0.02);
+    background: rgba(0,0,0,0.05);
 
     .actions {
       opacity: 1;
