@@ -64,13 +64,13 @@
         ref="picker"
         class="picker"
         tabindex="0"
-        :style="{ backgroundColor: visualSettings.bodyBackgroundColor }"
         @blur="onPickerBlur"
         @keyup.enter="submit"
       >
         <picker
           class="pickerElement"
           set="apple"
+          :style="{ backgroundColor: visualSettings.bodyBackgroundColor }"
           :data="emojiData"
           :show-preview="false"
           :show-search="false"
