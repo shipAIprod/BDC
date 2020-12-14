@@ -9,7 +9,10 @@
       <div class="img-col">
         <div class="inner">
           <Avatar :name="name" :image="image" />
-          <div v-if="showStatus && active" class="status">
+          <div v-if="showStatus && active && selected" class="status" :style="{ backgroundColor: visualSettings.sidebarItemActiveBackgroundColor }">
+            <div class="bulb"></div>
+          </div>
+          <div v-if="showStatus && active && !selected" class="status" :style="{ backgroundColor: visualSettings.sidebarBackgroundColor }">
             <div class="bulb"></div>
           </div>
         </div>
@@ -115,7 +118,7 @@ export default {
       bottom: -2px;
       border-radius: 50%;
       box-sizing: border-box;
-      background: #eaebef;
+      background: #fff;
       transition: background 250ms ease-out;
 
       .bulb {
