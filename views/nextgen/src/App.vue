@@ -22,7 +22,7 @@
       </transition>
       <Options v-if="loaded" />
       <transition name="block-5">
-        <PoweredBy v-if="loaded" />
+        <PoweredBy v-if="loaded" data-iframe-height="1" />
       </transition>
       <StayTuned v-if="(isVoteable && !loaded) || (!isVoteable && WEBOnPollClosing === 'tuned')" />
     </div>
