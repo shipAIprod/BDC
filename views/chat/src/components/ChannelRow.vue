@@ -81,10 +81,12 @@ export default {
   margin: 2px 0;
 
   .table {
+    position: relative;
     display: table;
     width: 100%;
     padding: 3px 10px;
     box-sizing: border-box;
+    z-index: 1;
   }
 
   .bg {
