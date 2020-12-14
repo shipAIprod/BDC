@@ -190,7 +190,7 @@ const changePlan = (req, res, next) => {
       return next(new BallotError({
         message: 'Selected plan doesn\'t exist',
         id: 'GET_PLAN_BY_ID',
-        statusCode: 400
+        statusCode: 404
       }));
     });
   } catch (error) {
