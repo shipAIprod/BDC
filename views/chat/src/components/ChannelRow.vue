@@ -199,7 +199,10 @@ export default {
 
   &.selected {
     cursor: default;
-    background: #fff;
+
+    .bg {
+      background: #fff;
+    }
 
     .img-col {
 
