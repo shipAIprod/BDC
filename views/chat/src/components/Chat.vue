@@ -138,11 +138,21 @@ export default {
     }
 
     if (localStorage.uuid) {
-      await this.loginUser({ 
-        name: this.name,
-        avatar: this.avatar,
-        email: this.email
-      });
+      try {
+        await this.loginUser({ 
+          name: this.name,
+          avatar: this.avatar,
+          email: this.email
+        });
+      } catch (e) {
+        this.showSignUp(true);
+        this.$notify({
+          group: 'app',
+          type: 'error',
+          title: 'Login Failed',
+          text: 'Please try again'
+        });
+      }
     } else {
       if((this.name || '').trim().length >= 2) {
         await this.signUpUser({ 
