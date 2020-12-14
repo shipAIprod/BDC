@@ -68,6 +68,7 @@ button {
   background-color: var(--button-bg);
   color: var(--button-color);
   cursor: pointer;
+  outline: none;
   opacity: 0;
   margin-bottom: var(--answer-bottommargin);
 
