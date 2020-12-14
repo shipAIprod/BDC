@@ -202,6 +202,7 @@ export default {
 
     .bg {
       background: #fff;
+      opacity: 1;
     }
 
     .img-col {
