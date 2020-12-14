@@ -88,7 +88,7 @@
 import emojiData from 'emoji-mart-vue-fast/data/facebook.json';
 import { Picker, EmojiIndex } from 'emoji-mart-vue-fast';
 import EmojiNameMap from 'emoji-name-map';
-import { mapActions, mapState } from 'vuex';
+import { mapActions, mapGetters, mapState } from 'vuex';
 import 'emoji-mart-vue-fast/css/emoji-mart.css';
 
 const COLONS_REGEX = /:[^:\s]*(?:::[^:\s]*)*:/g;
@@ -138,6 +138,9 @@ export default {
       text += ' typing...';
       return text;
     },
+    ...mapGetters([
+      'visualSettings'
+    ]),
     ...mapState([
       'channels',
       'activeUser',
