@@ -7,12 +7,6 @@ import User from '../../models/user';
 import Group from '../../models/group';
 import BallotError from '../errors/BallotError';
 
-AWS.config.update({
-  accessKeyId: process.env.AWS_API_GW_ACCESS_KEY,
-  secretAccessKey: process.env.AWS_API_GW_ACCESS_SECRET,
-  region: 'us-east-1'
-});
-
 const bucketsByType = {
   optionImage: 'ballot-upload',
   tweetImage: 'ballot-upload',
