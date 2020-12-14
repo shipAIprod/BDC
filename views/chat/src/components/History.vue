@@ -1,7 +1,7 @@
 <template>
   <section>
     <div class="header" :style="{
-      borderTopColor: visualSettings.bodyBackgroundColor,
+      borderTopColor: visualSettings.channelHeaderBackgroundColor,
       borderTopWidth: visualSettings.channelHeaderBorderWidth,
       borderBottomColor: visualSettings.channelHeaderBorderColor, 
       borderBottomWidth: visualSettings.channelHeaderBorderWidth 
@@ -15,7 +15,7 @@
             />
           </button>
         </div>
-        <div class="label">{{activeChannel.name}}</div>
+        <div class="label" :style="{ color: visualSettings.channelHeaderLabelColor }">{{activeChannel.name}}</div>
       </div>
     </div>
     
