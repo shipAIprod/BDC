@@ -746,16 +746,12 @@ export default new Vuex.Store({
         },
         objects: () => {},
         status: (e) => {
-          switch(e.category) {
-            case 'PNConnectedCategory':
-              switch(e.operation) {
-                case 'PNSubscribeOperation':
-                  e.affectedChannels.forEach((channelId) => {
-                    commit('setChannelSubscribed', channelId);
-                  });
-                  break;
-              }
-              break;
+          if (e.category === 'PNConnectedCategory') {
+            if (e.operation === 'PNSubscribeOperation') {
+              e.affectedChannels.forEach((channelId) => {
+                commit('setChannelSubscribed', channelId);
+              });
+            }
           }
         }
       });
