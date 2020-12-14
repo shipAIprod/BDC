@@ -229,7 +229,7 @@ section {
     display: inline-block;
     height: 33px;
     box-sizing: border-box;
-    color: rgba(0,0,0,0.1);
+    color: rgba(0,0,0,0.3);
     border: 1px solid rgba(0,0,0,0.1);
     padding: 6px 14px;
     border-radius: 16.5px;
