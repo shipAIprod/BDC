@@ -4,7 +4,8 @@
       borderTopColor: visualSettings.channelHeaderBackgroundColor,
       borderTopWidth: visualSettings.channelHeaderBorderWidth,
       borderBottomColor: visualSettings.channelHeaderBorderColor, 
-      borderBottomWidth: visualSettings.channelHeaderBorderWidth 
+      borderBottomWidth: visualSettings.channelHeaderBorderWidth,
+      backgroundColor: visualSettings.channelHeaderBackgroundColor
     }">
       <div class="v-align">
         <div class="close">
