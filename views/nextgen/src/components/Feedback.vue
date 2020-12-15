@@ -371,6 +371,7 @@ section {
   }
   .form-question {
     height: 120px;
+    min-height: var(--form-height);
   }
   .form-question:disabled {
     background-color: white;
