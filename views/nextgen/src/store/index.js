@@ -294,9 +294,9 @@ export default new Vuex.Store({
 
       WebFont.load(data);
     },
-    setLoaded(state) {
+    setLoaded(state, { isFeedbackType }) {
       state.loaded = true;
-      state.votingEnabled = true;
+      state.votingEnabled = !isFeedbackType;
       state.votingComplete = false;
       state.resetEnabled = false;
       state.feedback = '';
@@ -389,7 +389,7 @@ export default new Vuex.Store({
           id: settings.fontId,
           provider: 'google'
         })
-        commit('setLoaded');
+        commit('setLoaded', { isFeedbackType: getters.isFeedbackPoll });
       } catch (e) {
         // @todo: Sentry
         console.log('savePollSettings err', e);
@@ -554,8 +554,8 @@ export default new Vuex.Store({
         dispatch('loadPollResults');
       }
     },
-    resetVoting({ commit }) {
-      commit('setLoaded');
+    resetVoting({ commit, getters }) {
+      commit('setLoaded', { isFeedbackType: getters.isFeedbackPoll });
     }
   },
   modules: {
