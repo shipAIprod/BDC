@@ -42,7 +42,7 @@ const create = async ({ customer, user, plan, coupon }, cb) => {
       throw new BallotError({
         message: 'No External Id',
         id: 'CREATE_SUBSCRIPTION',
-        statusCode: 404
+        statusCode: 500
       });
     }
     const couponData = await Coupon.get(coupon);
