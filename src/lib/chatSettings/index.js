@@ -16,6 +16,7 @@ export const DEFAULT_CHAT_SETTINGS = {
   channelHeaderBorderWidth: '1px',
   channelHeaderBackgroundColor: '#FFFFFF',
   channelHeaderLabelColor: '#2F3138',
+  inputBackgroundColor: '#FFFFFF',
   signUpHeaderLabel: 'Enter Chat',
   userCardMetaEmail: true
 };

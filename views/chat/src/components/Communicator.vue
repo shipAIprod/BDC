@@ -3,7 +3,7 @@
     <form
       id="communicatorForm"
       ref="communicatorForm"
-      :style="{ backgroundColor: visualSettings.bodyBackgroundColor }"
+      :style="{ backgroundColor: visualSettings.inputBackgroundColor }"
       @submit="submit"
     >
       <div class="v-align">
@@ -22,7 +22,7 @@
             ref="input"
             v-model="message"
             :placeholder="placeholder"
-            :style="{ backgroundColor: visualSettings.bodyBackgroundColor }"
+            :style="{ backgroundColor: visualSettings.inputBackgroundColor }"
             @keyup="keyUp"
           />
         </div>
