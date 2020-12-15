@@ -150,7 +150,7 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
       questionData.options.push({
         text: rawOptionData.optionText,
         image: rawOptionData.optionImage || false,
-        optionImageId: rawOptionData.optionImageId || false,
+        optionImageId: rawOptionData.optionImageId || null,
         nextLink: rawOptionData.nextLink || false,
         nextLinkType: rawOptionData.nextLinkType || false,
         id: +rawOptionData.id,
