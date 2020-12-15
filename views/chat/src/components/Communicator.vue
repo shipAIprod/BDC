@@ -21,6 +21,7 @@
             ref="input"
             v-model="message"
             :placeholder="placeholder"
+            :style="{ backgroundColor: visualSettings.bodyBackgroundColor }"
             @keyup="keyUp"
           />
         </div>
@@ -317,7 +318,7 @@ form {
     border: 0;
     font-size: 16px;
     font-family: "Poppins";
-    -webkit-box-shadow: 0px 6px 12px 0px rgba(95, 103, 109, 0.09);
+    -webkit-box-shadow: 0px 6px 12px 0px rgba(0,0,0,0.1);
     box-shadow: var(--input-box-shadow);
     display: block;
     width: 100%;
