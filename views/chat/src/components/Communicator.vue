@@ -3,6 +3,7 @@
     <form
       id="communicatorForm"
       ref="communicatorForm"
+      :style="{ backgroundColor: visualSettings.bodyBackgroundColor }"
       @submit="submit"
     >
       <div class="v-align">
@@ -262,7 +263,7 @@ section {
 form {
   position: relative;
   background: #fff;
-  border: 1px solid #c8cbd2;
+  border: 1px solid rgba(0,0,0,0.1);
   box-sizing: border-box;
   border-radius: 4px;
 
