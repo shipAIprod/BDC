@@ -157,7 +157,6 @@ ul {
   align-items: center;
   position: relative;
   color: var(--answer-color);
-  // box-shadow: inset 0 0 0 var(--answer-borderwidth) var(--answer-bordercolor);
   border: 1px solid #fff;
   transition: transform 900ms cubic-bezier(0.230, 1.000, 0.320, 1.000), 
               box-shadow 350ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
@@ -303,12 +302,10 @@ ul {
   &:hover,
   &:active {
     color: var(--answer-color);
-    // box-shadow: inset 0 0 0 var(--answer-borderwidth) transparent, 0 0 0 3px var(--answer-bordercolor);
     border: 1px solid #fff;
   }
   &.selected {
     color: var(--answer-active);
-    // box-shadow: none;
     border: 1px solid #fff;
 
     &:focus {
