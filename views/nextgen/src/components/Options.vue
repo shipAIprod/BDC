@@ -19,7 +19,7 @@
           <div class="swbar-bar" :style="{ width: `${option.displayPercent || 0}%` }"></div>
         </div>
         <p class="swperc">
-          <span class="swvalue">{{option.displayPercent || 0}}</span>%
+          <span class="swvalue" :style="{ color: answerTextColor }">{{option.displayPercent || 0}}</span>%
         </p>
         <div v-if="showMultiVote" class="swpoll-check">
           <input type="checkbox">
