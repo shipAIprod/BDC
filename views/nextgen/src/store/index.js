@@ -363,7 +363,7 @@ export default new Vuex.Store({
               WEBIsHorizontal: state.previewData.poll_setting.WEBIsHorizontal,
               questionTextColor: state.previewData.poll_setting.questionTextColor,
               answerBackgroundColor: state.previewData.poll_setting.answerBackgroundColor,
-              answerTextColor: state.previewData.poll_setting.answerTextColor
+              answerTextColor: state.previewData.poll_setting.answerTextColor,
               cornerStyle: state.previewData.poll_setting.cornerStyle
             },
             poll_questions  : [{
