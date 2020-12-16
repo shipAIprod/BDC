@@ -364,6 +364,7 @@ export default new Vuex.Store({
               questionTextColor: state.previewData.poll_setting.questionTextColor,
               answerBackgroundColor: state.previewData.poll_setting.answerBackgroundColor,
               answerTextColor: state.previewData.poll_setting.answerTextColor
+              cornerStyle: state.previewData.poll_setting.cornerStyle
             },
             poll_questions  : [{
               question: state.previewData.poll_questions[0].question,

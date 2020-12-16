@@ -97,6 +97,11 @@ let PollSetting = database.define('poll_setting', {
     allowNull: false,
     defaultValue: '#FFFFFF'
   },
+  cornerStyle: {
+    type: Sequelize.STRING,
+    allowNull: false,
+    defaultValue: 'round'
+  },
   WEBIsHorizontal: {
     type: Sequelize.BOOLEAN,
     defaultValue: false

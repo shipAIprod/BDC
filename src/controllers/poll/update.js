@@ -63,6 +63,7 @@ const updatePollSettings = (data, clb) => {
     questionTextColor: WEB.questionTextColor,
     answerBackgroundColor: WEB.answerBackgroundColor,
     answerTextColor: WEB.answerTextColor,
+    cornerStyle: WEB.cornerStyle,
     WEBIsHorizontal: WEB.isHorizontal,
     fontProvider: WEB.fontProvider,
     WEBWidgetVoting: WEB.widgetVoting,
