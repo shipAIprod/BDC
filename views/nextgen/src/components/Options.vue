@@ -12,6 +12,7 @@
         v-on:click="submitVote(option, $event)"
         :class="[`option-list swpoll-vote item${index + 1} showanswer`, { active: option.selected, selected: option.selected, correct: option.correct, disabled: !option.selected && selectedMaxOptions}]"
         :disabled="!option.selected && selectedMaxOptions"
+        :style="{ borderColor: answerBackgroundColor }"
         v-for="(option, index) in options" :key="option.id"
       >
         <div class="swbar">
@@ -34,7 +35,7 @@
           <img :src="option.formattedImage" :alt="option.text">
         </div>
         <div class="text">
-          <p>{{option.text}}</p>
+          <p :style="{ color: answerTextColor }">{{option.text}}</p>
         </div>
       </li>
     </transition-group>
