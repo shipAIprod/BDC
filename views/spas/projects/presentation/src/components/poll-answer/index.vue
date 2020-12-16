@@ -2,7 +2,7 @@
     <div 
       class="ex-answer"
       :class="{'ex-answer-overlay' : this.overlayMode }">
-        <div class="ex-answer-no">
+        <div v-if="true" class="ex-answer-no"> <!-- @todo -->
             Text 
             <span class="ex-no">
               <span>{{ this.index }}</span>

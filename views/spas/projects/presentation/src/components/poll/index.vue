@@ -8,29 +8,42 @@
         color: '#102037',
         backgroundColor: '#FDC734',
         backgroundImage: `url(${require(`@/assets/img/fjord.jpg`)})`
-      }">
+      }">  <!-- @todo: Replace all constants with vars in page settings store, poll store, etc -->
         <div class="ex-poll-head">
-          <h2>{{ question }}</h2>
+          <div v-if="true" class="ex-poll-headimg">
+            <img :src="require(`@/assets/img/answerimg2.jpg`)" alt="Poll title image">
+          </div>
+          <div class="ex-poll-headcopy">
+            <h2>{{ question }}</h2>
+          </div>
         </div>
-        <div class="ex-poll-answers">
+        <div v-if="pollType === 'poll'" class="ex-poll-answers">
           <template v-for="(option, index) in options">
             <poll-answer :key="option.id" :index="index + 1" :data="option" />
           </template>
         </div>
+        <word-cloud 
+          v-if="pollType === 'wc'"
+          :overlayMode="pollOptions.withBgImage"
+          :textColor="wordCloudData.textColor"
+          >
+        </word-cloud>
     </div>
 </template>
 
 <script>
 import { mapState } from 'vuex';
 import PollAnswer from '../poll-answer';
+import WordCloud from '../word-cloud';
 
 export default {
   name: 'poll',
-  components: { PollAnswer },
+  components: { PollAnswer, WordCloud },
   computed: {
     ...mapState({
-      options: state => state.poll.options,
-      question: state => state.poll.question
+      options: (state) => state.poll.options,
+      question: (state) => state.poll.question,
+      pollType: (state) => state.poll.pollType
     })
   }
 }
@@ -44,6 +57,8 @@ export default {
   background-repeat: no-repeat;
   background-position: center;
   background-size: cover;
+  display: flex;
+  flex-direction: column;
 }
 .ex-poll-overlay {
   position: relative;
@@ -64,12 +79,32 @@ export default {
     position: relative;
     z-index: 2;
   }
+  .ex-no {
+    color: $main;
+  }
 }
 .ex-poll-head {
   padding-bottom: 40px;
+  display: flex;
+  flex: 0 0 auto;
   h2 {
     font-weight: 600;
     font-size: 1.8rem;
   }
+}
+.ex-poll-headimg {
+  width: 200px;
+  margin-right: 20px;
+  flex: 0 0 auto;
+  img {
+    width: 100%;
+    height: auto;
+    max-height: 160px;
+    object-fit: cover;
+    border-radius: $element-roundness;
+  }
+}
+.ex-poll-headcopy {
+  flex: 1 1 auto;
 }
 </style>
