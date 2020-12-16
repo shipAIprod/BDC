@@ -16,10 +16,10 @@
         v-for="(option, index) in options" :key="option.id"
       >
         <div class="swbar">
-          <div class="swbar-bar" :style="{ width: `${option.displayPercent || 0}%` }"></div>
+          <div class="swbar-bar" :style="{ backgroundColor: answerBackgroundColor, width: `${option.displayPercent || 0}%` }"></div>
         </div>
-        <p class="swperc">
-          <span class="swvalue" :style="{ color: answerTextColor }">{{option.displayPercent || 0}}</span>%
+        <p class="swperc" :style="{ color: answerTextColor }">
+          <span class="swvalue">{{option.displayPercent || 0}}</span>%
         </p>
         <div v-if="showMultiVote" class="swpoll-check">
           <input type="checkbox">
