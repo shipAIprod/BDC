@@ -25,7 +25,7 @@
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import { mapState, mapGetters } from 'vuex';
 
 export default {
   name: 'poll-answer',
@@ -42,9 +42,11 @@ export default {
     }
   },
   computed: {
+    ...mapGetters([
+      'showPercentages'
+    ]),
     ...mapState({
-      totalVotes: (state) => state.poll.totalVotes,
-      showPercentages: (state) => state.pageSettings.showPercentages
+      totalVotes: (state) => state.poll.totalVotes
     })
   }
 }

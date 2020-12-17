@@ -1,6 +1,6 @@
 <template>
   <div class="instr" :class="{ show: showInstructions }">
-    <button class="btn-close" @click="toggleShowInstructions">
+    <button class="btn-close" @click="togglePageSetting('showInstructions');">
       <svg-icon icon="close"></svg-icon>
     </button>
     <div class="instr-content">
@@ -51,7 +51,7 @@
 </template>
 
 <script>
-import { mapMutations, mapState } from "vuex";
+import { mapActions, mapState, mapGetters } from "vuex";
 
 import SvgIcon from "../svg-icon/";
 
@@ -66,8 +66,10 @@ export default {
     SvgIcon
   },
   computed: {
+    ...mapGetters([
+      'showInstructions'
+    ]),
     ...mapState({
-      showInstructions: (state) => state.pageSettings.showInstructions,
       logo: (state) => state.user.logo,
       formattedPhoneNumber: (state) => state.user.formattedPhoneNumber,
       eventCode: (state) => state.user.eventCode,
@@ -76,8 +78,8 @@ export default {
     })
   },
   methods: {
-    ...mapMutations([
-      'toggleShowInstructions'
+    ...mapActions([
+      'togglePageSetting'
     ])
   }
 };

@@ -29,7 +29,7 @@
         </ul>
       </div>
       <div class="ex-settings-close">
-        <a href="#" class="btn-close" @click="toggleShowSettings">
+        <a href="#" class="btn-close" @click="togglePageSetting('showSettings');">
           <svg-icon icon="close"></svg-icon>
         </a>
       </div>
@@ -100,7 +100,7 @@ import SelectButtons from "../select-buttons";
 import ColorPicker from "../color-picker";
 import FileUpload from "../file-upload";
 import SvgIcon from "../svg-icon";
-import { mapMutations, mapState } from 'vuex';
+import { mapActions, mapGetters } from 'vuex';
 
 export default {
   name: 'settings',
@@ -113,13 +113,13 @@ export default {
     ColorPicker
   },
   computed: {
-    ...mapState({
-      showSettings: (state) => state.pageSettings.showSettings
-    })
+    ...mapGetters([
+      'showSettings'
+    ])
   },
   methods: {
-    ...mapMutations([
-      'toggleShowSettings'
+    ...mapActions([
+      'togglePageSetting'
     ]),
     closeSettings() {
       this.isVisible = false;

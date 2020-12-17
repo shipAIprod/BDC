@@ -8,7 +8,7 @@
       <a href="#" class="btn btn-outline" v-on:click="changeActiveState">
         <svg-icon :icon="isActive ? 'close' : 'play'"></svg-icon>
       </a>
-      <a href="#" class="btn btn-outline btn-small" v-on:click="toggleShowPercentages">
+      <a href="#" class="btn btn-outline btn-small" v-on:click="togglePageSetting('showPercentages');">
         <svg-icon icon="percent"></svg-icon>
       </a>
       <a href="#" class="btn btn-outline" v-on:click="loadPreviousPoll">
@@ -22,7 +22,7 @@
       <a href="#" class="btn btn-simple">
         Hide <br/>results
       </a>
-      <a href="#" class="btn btn-simple" v-on:click="toggleShowInstructions">
+      <a href="#" class="btn btn-simple" v-on:click="togglePageSetting('showInstructions');">
         {{ showInstructions ? 'Hide' : 'Show' }} <br/>instructions
       </a>
       <a href="#" class="btn btn-simple" v-if="false">
@@ -33,7 +33,7 @@
       <a href="#" class="btn btn-simple" v-on:click="toggleFullScreen">
         <svg-icon icon="fullscreen"></svg-icon>
       </a>
-      <a href="#" class="btn btn-simple" v-on:click="toggleShowSettings">
+      <a href="#" class="btn btn-simple" v-on:click="togglePageSetting('showSettings');">
         <svg-icon icon="settings"></svg-icon>
       </a>
     </div>
@@ -41,7 +41,7 @@
 </template>
 
 <script>
-import { mapActions, mapMutations, mapState } from 'vuex';
+import { mapActions, mapMutations, mapState, mapGetters } from 'vuex';
 import utils from '../../../../common/utils';
 import SvgIcon from './../svg-icon';
 
@@ -51,24 +51,24 @@ export default {
     'svg-icon': SvgIcon
   },
   computed: {
+    ...mapGetters([
+      'showInstructions'
+    ]),
     ...mapState({
-      isActive: (state) => state.poll.isActive,
-      showInstructions: (state) => state.pageSettings.showInstructions
+      isActive: (state) => state.poll.isActive
     })
   },
   methods: {
     ...mapMutations([
-      'setPollId',
-      'toggleShowSettings',
-      'toggleShowPercentages',
-      'toggleShowInstructions'
+      'setPollId'
     ]),
     ...mapActions([
+      'togglePageSetting',
       'getNextPollId',
       'getPreviousPollId',
       'loadPollSettings',
       'loadPollResults',
-      'getPageSettings',
+      'loadPageSettings',
       'toggleActive'
     ]),
     async loadNextPoll() {
@@ -78,7 +78,7 @@ export default {
         await utils.wait();
         await this.loadPollSettings();
         await this.loadPollResults();
-        await this.getPageSettings();
+        await this.loadPageSettings();
       } catch (e) {
         this.$notify({
           group: 'general',
@@ -120,7 +120,7 @@ export default {
         await utils.wait();
         await this.loadPollSettings();
         await this.loadPollResults();
-        await this.getPageSettings();
+        await this.loadPageSettings();
       } catch (e) {
         this.$notify({
           group: 'general',

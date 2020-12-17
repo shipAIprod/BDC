@@ -5,58 +5,66 @@ const cache = Redis.createClient({
 });
 
 const supportedSettings = {
-  'darkMode': {
+  darkMode: {
     type: 'boolean',
     support: null
   },
-  'chartColor': {
+  chartColor: {
     type: 'string',
     support: ['default', 'blue', 'gold', 'bw']
   },
-  'chartType': {
+  chartType: {
     type: 'string',
     support: ['bar', 'column', 'pie']
   },
-  'showInstructions': {
+  showSettings: {
     type: 'boolean',
     support: null
   },
-  'wordCloudTheme': {
+  showPercentages: {
+    type: 'boolean',
+    support: null
+  },
+  showInstructions: {
+    type: 'boolean',
+    support: null
+  },
+  wordCloudTheme: {
     type: 'string',
     support: ['bluetheme', 'goldtheme', 'greentheme', 'bwtheme']
   },
-  'qaTheme': {
+  qaTheme: {
     type: 'string',
     support: ['default', 'bluetheme', 'goldtheme', 'greentheme', 'bwtheme']
   },
-  'qaType': {
+  qaType: {
     type: 'string',
     support: ['wall', 'single', 'list']
   },
-  'qaFeedbackType': {
+  qaFeedbackType: {
     type: 'string',
     support: ['all', 'starred']
-  },
+  }
 };
 
 const supportedIdTypes = ['poll', 'user'];
 const fifteenDaysInSeconds = 60*60*24*15;
 
 export const get = ({id, idType}, cb) => {
-  if(supportedIdTypes.indexOf(idType) === -1) {
+  if (supportedIdTypes.indexOf(idType) === -1) {
     return cb(true);
   }
   cache.get(`presentationPageSettings_${idType}_${id}`, cb);
 };
 
 export const save = ({id, idType, settings: rawInput}) => {
-  if(supportedIdTypes.indexOf(idType) === -1) {
+  if (supportedIdTypes.indexOf(idType) === -1) {
     return;
   }
   const settings = {};
   for(let setting in rawInput) {
-    if(!rawInput.hasOwnProperty(setting)) continue;
-    if(!supportedSettings[setting] ||
+    if (!rawInput.hasOwnProperty(setting)) continue;
+    if (!supportedSettings[setting] ||
        typeof rawInput[setting] !== supportedSettings[setting].type ||
        (supportedSettings[setting].support &&
         supportedSettings[setting].support.indexOf(rawInput[setting]) === -1)) {

@@ -50,6 +50,7 @@ export default {
     loaded: false,
     votingEnabled: true,
     votingComplete: false,
+    type: 'poll',
 
     // FROM EJS
     staticContentLink: window.staticContentLink,
@@ -215,6 +216,9 @@ export default {
     setQuestion(state, question) {
       state.question = question;
     },
+    setType(state, type) {
+      state.type = type;
+    },
     setOptions(state, { options, WEBCorrectOptionId, WEBShowCorrectOption, playLink }) {
       state.options = options.map(({
         id,
@@ -339,6 +343,7 @@ export default {
         const {
           id: pollId,
           isActive,
+          type,
           poll_questions: [{
             question,
             poll_options: options
@@ -348,6 +353,7 @@ export default {
         commit('setPollId', pollId);
         commit('setActive', isActive);
         commit('setQuestion', question);
+        commit('setType', type);
         options.forEach((option) => {
           const original = getters.getOptionById(option.id) || {};
           option.percentage = option.percentage || original.percent || 0;

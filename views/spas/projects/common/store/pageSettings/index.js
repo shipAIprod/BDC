@@ -2,33 +2,50 @@
 import axios from 'axios';
 import BallotError from '../../classes/BallotError';
 import utils from '../../utils';
+const DEBOUNCE_PERIOD = 400;
 
 export default {
   state: {
     properties: {},
-    urls: JSON.parse(window.urls),
-    showSettings: false, // @todo: merge these with the properties obj
-    showPercentages: false,
-    showInstructions: false
+    urls: JSON.parse(window.urls)
   },
   getters: {
+    showInstructions(state) {
+      return state.properties.showInstructions;
+    },
+    showSettings(state) {
+      return state.properties.showSettings;
+    },
+    showPercentages(state) {
+      return state.properties.showPercentages;
+    }
   },
   mutations: {
     setProperties(state, properties) {
-      state.properties = properties;
+      state.properties = properties || {};
     },
-    toggleShowSettings(state) {
-      state.showSettings = !state.showSettings;
+    toggleProperty(state, key) {
+      state.properties[key] = !state.properties[key];
     },
-    toggleShowPercentages(state) {
-      state.showPercentages = !state.showPercentages;
-    },
-    toggleShowInstructions(state) {
-      state.showInstructions = !state.showInstructions;
+    setProperty(state, { key, value }) {
+      state.properties[key] = value;
     }
   },
   actions: {
-    async getPageSettings({ state, commit, getters }) {
+    togglePageSetting({ commit, dispatch }, key) {
+      commit('toggleProperty', key);
+      dispatch('save');
+    },
+    setPageSettings({ commit, dispatch }, props) {
+      for(const key in props) {
+        commit('setProperty', {
+          key,
+          value: props[key]
+        });
+      }
+      dispatch('save');
+    },
+    async loadPageSettings({ state, commit, getters }) {
       try {
         const {
           data: propertiesString
@@ -48,6 +65,21 @@ export default {
           statusCode: 401
         });
       }
+    },
+    async save({ state, getters }) {
+      /*return utils.debounce(async () => {
+      }, DEBOUNCE_PERIOD)();*/
+      await axios.post(
+        `${state.urls.pageSettings}?id=${getters.pollId}`,
+        {
+          settings: state.properties
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${utils.token()}`
+          }
+        }
+      );
     }
   },
   modules: {

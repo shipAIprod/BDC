@@ -40,7 +40,7 @@ export default {
       'getUserInfo',
       'loadPollSettings',
       'loadPollResults',
-      'getPageSettings'
+      'loadPageSettings'
     ]),
     ...mapMutations([
       'setPollId',
@@ -51,11 +51,11 @@ export default {
     ...mapState({
       websocketConnected: (state) => state.poll.websocketConnected,
       websocketSetup: (state) => state.poll.websocketSetup,
-      accountName: (state) => state.user.accountName,
-      showSettings: (state) => state.pageSettings.showSettings,
-      showInstructions: (state) => state.pageSettings.showInstructions
+      accountName: (state) => state.user.accountName
     }),
     ...mapGetters([
+      'showSettings',
+      'showInstructions',
       'pollId',
       'oldPollId',
       'pollWebsocketRequests',
@@ -107,7 +107,7 @@ export default {
       await this.loadPollSettings();
       await this.getUserInfo();
       await this.loadPollResults();
-      await this.getPageSettings();
+      await this.loadPageSettings();
     } catch (e) {
       console.log('test', e);
       this.$notify({
