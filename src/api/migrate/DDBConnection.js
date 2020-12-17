@@ -9,7 +9,6 @@ const {
   SERVERLESS_REGION
 } = config[environment];
 
-console.log('AWS_ACCESS_KEY', AWS_ACCESS_KEY);
 AWS.config.update({
   accessKeyId: AWS_ACCESS_KEY,
   secretAccessKey: AWS_SECRET,
