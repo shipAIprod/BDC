@@ -69,11 +69,7 @@ export const getAllAppSumoUsers = async (req, res, next) => {
     );
     res.send(Buffer.from(csv));
   } catch(e) {
-    throw new BallotError({
-      id: 'GET_ALL_APPSUMO_USERS',
-      message: e,
-      statusCode: 500
-    });
+    throw e instanceof BallotError ? e : new BallotError({ message: e, id: 'GET_ALL_APPSUMO_USERS', statusCode: 500 });
   }
 };
 
