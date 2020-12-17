@@ -22,6 +22,37 @@ $(".find-user .submit").on('click', function(ev) {
   getUserByEmail(email);
 });
 
+const invokeFileDownload = function(data, name) {
+  const blob = new Blob([data], { type: 'text/csv' });
+  if(window.navigator.msSaveOrOpenBlob) {
+    window.navigator.msSaveOrOpenBlob(blob, name);
+  } else {
+    const a = document.createElement('a');
+    const e = document.createEvent('MouseEvents');
+    a.download = name;
+    a.href = URL.createObjectURL(blob);
+    e.initEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+    a.dispatchEvent(e);
+  }
+};
+
+$('.appsumo-users').on('click', function(ev) {
+  ev.preventDefault();
+  $.ajax({
+    url: basePath + 'admin/appsumo/users',
+    type: 'GET',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function(data) {
+      invokeFileDownload(data, 'appsumo-users.csv');
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+});
+
 $('.send-notification').on('click', function(ev) {
   ev.preventDefault();
   if(!$('#notification-message').val().length) {
