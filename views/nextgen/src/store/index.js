@@ -23,6 +23,9 @@ export default new Vuex.Store({
     fontProvider: 'google',
     generalLimit: 1,
     fontId: 'Open Sans',
+    questionTextColor: '#FFFFFF',
+    answerBackgroundColor: '#FFFFFF',
+    answerTextColor: '#FFFFFF',
     WEBIsHorizontal: false,
     stayTunedBackground: null,
     stayTunedTemplate: 'spectrum',
@@ -404,7 +407,11 @@ export default new Vuex.Store({
               WEBTemplateName: 'nextGen',
               WEBBackgroundURI: state.previewData.poll_setting.WEBBackgroundURI,
               fontId: state.previewData.poll_setting.fontId,
-              WEBIsHorizontal: state.previewData.poll_setting.WEBIsHorizontal
+              WEBIsHorizontal: state.previewData.poll_setting.WEBIsHorizontal,
+              questionTextColor: state.previewData.poll_setting.questionTextColor,
+              answerBackgroundColor: state.previewData.poll_setting.answerBackgroundColor,
+              answerTextColor: state.previewData.poll_setting.answerTextColor,
+              cornerStyle: state.previewData.poll_setting.cornerStyle
             },
             poll_questions  : [{
               question: state.previewData.poll_questions[0].question,

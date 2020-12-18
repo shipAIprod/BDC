@@ -12,12 +12,13 @@
         v-on:click="submitVote(option, $event)"
         :class="[`option-list swpoll-vote item${index + 1} showanswer`, { active: option.selected, selected: option.selected, correct: option.correct, disabled: !option.selected && selectedMaxOptions}]"
         :disabled="!option.selected && selectedMaxOptions"
+        :style="{ borderColor: answerBackgroundColor }"
         v-for="(option, index) in options" :key="option.id"
       >
         <div class="swbar">
-          <div class="swbar-bar" :style="{ width: `${option.displayPercent || 0}%` }"></div>
+          <div class="swbar-bar" :style="{ backgroundColor: answerBackgroundColor, width: `${option.displayPercent || 0}%` }"></div>
         </div>
-        <p class="swperc">
+        <p class="swperc" :style="{ color: answerTextColor }">
           <span class="swvalue">{{option.displayPercent || 0}}</span>%
         </p>
         <div v-if="showMultiVote" class="swpoll-check">
@@ -34,7 +35,7 @@
           <img :src="option.formattedImage" :alt="option.text">
         </div>
         <div class="text">
-          <p>{{option.text}}</p>
+          <p :style="{ color: answerTextColor }">{{option.text}}</p>
         </div>
       </li>
     </transition-group>
@@ -81,7 +82,9 @@ export default {
       'WEBNextType',
       'WEBOnPollClosing',
       'WEBResultsEnabled',
-      'isActive'
+      'isActive',
+      'answerTextColor',
+      'answerBackgroundColor'
     ]),
     ...mapGetters([
       'isVoteable',
@@ -155,7 +158,7 @@ ul {
   align-items: center;
   position: relative;
   color: var(--answer-color);
-  box-shadow: inset 0 0 0 var(--answer-borderwidth) var(--answer-bordercolor);
+  border: 1px solid #fff;
   transition: transform 900ms cubic-bezier(0.230, 1.000, 0.320, 1.000), 
               box-shadow 350ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   border-radius: var(--answer-radius);
@@ -300,11 +303,12 @@ ul {
   &:hover,
   &:active {
     color: var(--answer-color);
-    box-shadow: inset 0 0 0 var(--answer-borderwidth) transparent, 0 0 0 3px var(--answer-bordercolor);
+    border: 1px solid #fff;
   }
   &.selected {
     color: var(--answer-active);
-    box-shadow: none;
+    border: 1px solid #fff;
+
     &:focus {
       color: var(--answer-active);
     }
