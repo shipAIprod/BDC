@@ -23,6 +23,21 @@ export default {
     },
     hideResults(state) {
       return state.properties.hideResults;
+    },
+    barColor(state) {
+      return state.properties.barColor;
+    },
+    backgroundColor(state) {
+      return state.properties.backgroundColor;
+    },
+    backgroundImage(state) {
+      return state.properties.backgroundImage;
+    },
+    fontFamily(state) {
+      return state.properties.fontFamily;
+    },
+    fontColor(state) {
+      return state.properties.fontColor;
     }
   },
   mutations: {
@@ -41,13 +56,11 @@ export default {
       commit('toggleProperty', key);
       dispatch('save');
     },
-    setPageSettings({ commit, dispatch }, props) {
-      for(const key in props) {
-        commit('setProperty', {
-          key,
-          value: props[key]
-        });
-      }
+    setPageSetting({ commit, dispatch }, { key, value }) {
+      commit('setProperty', {
+        key,
+        value
+      });
       dispatch('save');
     },
     async loadPageSettings({ state, commit, getters }) {
@@ -71,7 +84,7 @@ export default {
         });
       }
     },
-    async save({ state, getters }) {
+    save({ state, getters }) {
       if (this.saveRequest) {
         clearTimeout(this.saveRequest);
       }

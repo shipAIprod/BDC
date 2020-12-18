@@ -1,11 +1,12 @@
 <template>
     <div 
       class="ex-answer"
-      :class="{'ex-answer-overlay' : this.overlayMode }">
+      :class="{'ex-answer-overlay' : overlayMode }"
+      :style="{color: fontColor, 'font-family': fontFamily}">
         <div v-if="true" class="ex-answer-no"> <!-- @todo -->
             Text 
             <span class="ex-no">
-              <span>{{ this.index }}</span>
+              <span>{{ index }}</span>
             </span>
         </div>
         <div
@@ -16,8 +17,8 @@
         <div class="ex-answer-result">
           <h3>{{ data.text }}</h3>
           <div v-if="!hideResults" class="ex-barbg">
-            <div class="ex-bar" :style="{width: `${data.percent}%`}">
-                <p class="ex-val">{{ showPercentages ? `${data.percent}%` : Math.round(data.percent / 100 * totalVotes) }}</p>
+            <div class="ex-bar" :style="{width: `${data.percent}%`, backgroundColor: barColor}">
+                <p :style="{color: fontColor, 'font-family': fontFamily}" class="ex-val">{{ showPercentages ? `${data.percent}%` : Math.round(data.percent / 100 * totalVotes) }}</p>
             </div>
           </div>
         </div>
@@ -44,7 +45,10 @@ export default {
   computed: {
     ...mapGetters([
       'showPercentages',
-      'hideResults'
+      'hideResults',
+      'barColor',
+      'fontColor',
+      'fontFamily'
     ]),
     ...mapState({
       totalVotes: (state) => state.poll.totalVotes

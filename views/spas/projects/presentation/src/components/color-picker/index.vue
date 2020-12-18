@@ -2,161 +2,177 @@
 <template>
   <div class="colors">
     <div class="colors-all">
-        <template v-for="(colorItem, index) in colorsData">
-          <button 
-            :key="index"
-            v-bind:style="{ backgroundColor: colorItem.color }"
-            v-bind:class="{ active : colorItem.isActive, outlined : colorItem.color === '#FFFFFF' }"
-            class="colors-btn">
-          </button>
-        </template>
+      <template v-for="(colorItem, index) in colorsData">
+        <button 
+          :key="index"
+          :style="{ backgroundColor: colorItem.color }"
+          :class="{ active: colorItem.color === savedColor, outlined: colorItem.color === '#FFFFFF' }"
+          class="colors-btn"
+          @click="updateColor({ cssColor: colorItem.color })">
+        </button>
+      </template>
     </div>
     <div class="colors-custom">
-        <button class="colors-btn-custom" @click="showPicker">
-            <span :style="{backgroundColor: this.selectedColor}"></span>
-            <p>Custom</p>
-        </button>
-        <ColorPicker 
-            v-if="this.isColorPickerVisible"
-            color="#9B5AE5" 
-            :visible-formats="['hex', 'rgb']"
-            @color-change="updateColor">
-        </ColorPicker>
+      <button class="colors-btn-custom" @click="showPicker">
+        <span :style="{backgroundColor: customSelectorColor}"></span>
+        <p>Custom</p>
+      </button>
+      <ColorPicker 
+        v-if="isColorPickerVisible"
+        :color="customSelectorColor" 
+        :visible-formats="['hex', 'rgb']"
+        @color-change="updateColor">
+      </ColorPicker>
     </div>
   </div>
 </template>
 
 <script>
-
+import { mapActions, mapGetters } from 'vuex';
 import { ColorPicker } from 'vue-accessible-color-picker';
-
-var colors = {
-  hex: '#9B5AE5'
-}
 
 export default {
   name: 'color-picker',
   components: {
-      ColorPicker
-  },
-  props: {
-      colorsData: {
-          type: Array
-      },
-      isColorPickerVisible: {
-          type: Boolean,
-          default: false
-      },
-      selectedColor: {
-          type: String,
-          default: '#9B5AE5'
-      }
-  },
-  methods: {
-      showPicker() {
-          this.isColorPickerVisible = !this.isColorPickerVisible;
-      },
-      updateColor(eventData) {
-          this.selectedColor = eventData.cssColor
-      }
+    ColorPicker
   },
   data() {
-      return {
-          colors
-      }
+    return {
+      isColorPickerVisible: false,
+      defaultCustomSelectorColor: '#9B5AE5',
+      customSelectorColor: '#000'
+    }
+  },
+  computed: {
+    ...mapGetters([
+      'barColor',
+      'backgroundColor',
+      'fontColor'
+    ]),
+    savedColor() {
+      return this[this.colorId];
+    }
+  },
+  props: {
+    colorId: {
+      type: String,
+      required: true
+    },
+    colorsData: {
+      type: Array,
+      required: true
+    }
+  },
+  methods: {
+    ...mapActions([
+      'setPageSetting'
+    ]),
+    showPicker() {
+      this.isColorPickerVisible = !this.isColorPickerVisible;
+    },
+    updateColor(ev) {
+      this.customSelectorColor = ev.cssColor;
+      this.setPageSetting({
+        key: this.colorId,
+        value: ev.cssColor
+      });
+    }
+  },
+  mounted() {
+    this.customSelectorColor = this.savedColor || this.defaultCustomSelectorColor;
   }
 };
 </script>
 
 <style scoped lang="scss">
 .colors {
-    display: flex;
+  display: flex;
 }
 .colors-all {
-    flex: 1 1 auto;
-    padding-right: 20px;
+  flex: 1 1 auto;
+  padding-right: 20px;
 }
 .colors-custom {
-    position: relative;
-    .vacp-color-picker {
-        position: absolute;
-        min-width: 240px;
-        right: 0;
-        z-index: 5;
-        box-shadow: 0 5px 30px 0 rgba(71, 71, 71, 0.25);
-        border-radius: $element-roundness;
-    }
+  position: relative;
+  .vacp-color-picker {
+    position: absolute;
+    min-width: 240px;
+    right: 0;
+    z-index: 5;
+    box-shadow: 0 5px 30px 0 rgba(71, 71, 71, 0.25);
+    border-radius: $element-roundness;
+  }
 }
 .colors-btn {
-    width: 26px;
-    height: 26px;
-    border: none;
-    border-radius: 50%;
-    background-color: $color-g2;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 50%;
+  background-color: $color-g2;
+  display: inline-block;
+  transition: box-shadow .25s ease-out;
+  border: 3px solid $color-white;
+  position: relative;
+  &::before {
+    content: "";
     display: inline-block;
-    transition: box-shadow .25s ease-out;
-    border: 3px solid $color-white;
-    position: relative;
+    width: 100%;
+    height: 100%;
+    border: 1px solid transparent;
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 50%;
+    transform: scale(1.1);
+  }
+  &+.colors-btn {
+    margin-left: 4px;
+  }
+  &:hover {
+    box-shadow: 0 3px 8px rgba(55,55,55,.2);
+  }
+  &:focus {
+    outline: none;
+  }
+  &.active {
+    box-shadow: 0 0 0 1px $color-white, 0 0 0 2px $color-g2, 0 3px 8px rgba(55,55,55,.2);
+  }
+  &.outlined {
     &::before {
-        content: "";
-        display: inline-block;
-        width: 100%;
-        height: 100%;
-        border: 1px solid transparent;
-        position: absolute;
-        left: 0;
-        top: 0;
-        border-radius: 50%;
-        transform: scale(1.1);
+      border-color: $color-g2;
     }
-    &+.colors-btn {
-        margin-left: 4px;
-    }
-    &:hover {
-        box-shadow: 0 3px 8px rgba(55,55,55,.2);
-    }
-    &:focus {
-        outline: none;
-    }
-    &.active {
-        box-shadow: 0 0 0 1px $color-white, 0 0 0 2px $color-g2, 0 3px 8px rgba(55,55,55,.2);
-    }
-    &.outlined {
-        &::before {
-            border-color: $color-g2;
-        }
-    }
+  }
 }
 .colors-btn-custom {
-    display: inline-flex;
-    align-content: center;
-    font-size: .8rem;
-    color: $color-g3;
-    background-color: $color-white;
+  display: inline-flex;
+  align-content: center;
+  font-size: .8rem;
+  color: $color-g3;
+  background-color: $color-white;
+  border: 1px solid $color-g2;
+  border-radius: $element-roundness;
+  padding: 5px;
+  padding-right: 8px;
+  margin-top: -4px;
+  line-height: 1em;
+  transition: .2s color, .25s ease-out border-color;
+  span {
+    width: 22px;
+    height: 22px;
+    display: inline-block;
+    border-radius: 50%;
+    margin-right: 8px;
     border: 1px solid $color-g2;
-    border-radius: $element-roundness;
-    padding: 5px;
-    padding-right: 8px;
-    margin-top: -4px;
-    line-height: 1em;
-    transition: .2s color, .25s ease-out border-color;
-    span {
-        width: 22px;
-        height: 22px;
-        display: inline-block;
-        border-radius: 50%;
-        margin-right: 8px;
-        border: 1px solid $color-g2;
-    }
-    p {
-        margin: 0;
-        position: relative;
-        top: 1px;
-    }
-    &:hover {
-        border-color: $color-g4;
-        color: $color-g5;
-    }
+  }
+  p {
+    margin: 0;
+    position: relative;
+    top: 1px;
+  }
+  &:hover {
+    border-color: $color-g4;
+    color: $color-g5;
+  }
 }
 </style>
 

@@ -33,6 +33,26 @@ const supportedSettings = {
     type: 'boolean',
     support: null
   },
+  barColor: {
+    type: 'string',
+    support: null
+  },
+  backgroundColor: {
+    type: 'string',
+    support: null
+  },
+  backgroundImage: {
+    type: 'string',
+    support: null
+  },
+  fontFamily: {
+    type: 'string',
+    support: null
+  },
+  fontColor: {
+    type: 'string',
+    support: null
+  },
   wordCloudTheme: {
     type: 'string',
     support: ['bluetheme', 'goldtheme', 'greentheme', 'bwtheme']

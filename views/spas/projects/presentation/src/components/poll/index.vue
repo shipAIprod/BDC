@@ -2,19 +2,19 @@
     <div 
       class="ex-poll"
       :class="{
-        'ex-poll-overlay': true
+        'ex-poll-overlay': false
       }"
       :style="{
         color: '#102037',
-        backgroundColor: '#FDC734',
-        backgroundImage: `url(${require(`@/assets/img/fjord.jpg`)})`
+        backgroundColor,
+        backgroundImage
       }">  <!-- @todo: Replace all constants with vars in page settings store, poll store, etc -->
         <div class="ex-poll-head">
           <div v-if="false" class="ex-poll-headimg">
             <img :src="require(`@/assets/img/answerimg2.jpg`)" alt="Poll title image">
           </div>
           <div class="ex-poll-headcopy">
-            <h2>{{ question }}</h2>
+            <h2 :style="{color: fontColor, 'font-family': fontFamily}">{{ question }}</h2>
           </div>
         </div>
         <div v-if="type === 'poll'" class="ex-poll-answers">
@@ -32,7 +32,7 @@
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import { mapState, mapGetters } from 'vuex';
 import PollAnswer from '../poll-answer';
 import WordCloud from '../word-cloud';
 
@@ -40,6 +40,12 @@ export default {
   name: 'poll',
   components: { PollAnswer, WordCloud },
   computed: {
+    ...mapGetters([
+      'backgroundColor',
+      'backgroundImage',
+      'fontColor',
+      'fontFamily'
+    ]),
     ...mapState({
       options: (state) => state.poll.options,
       question: (state) => state.poll.question,

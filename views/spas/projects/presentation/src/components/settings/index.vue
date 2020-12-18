@@ -15,7 +15,7 @@
               aria-selected="true"
               >Settings</a>
           </li>
-          <li class="nav-item" role="presentation">
+          <li v-if="false" class="nav-item" role="presentation">
             <a
               class="nav-link"
               id="profile-tab"
@@ -44,21 +44,21 @@
           aria-labelledby="home-tab">
           <h5>Visualization type</h5>
 
-          <select-buttons
+          <!--<select-buttons
             :buttonsData="buttonsData"
             class="mb-3"
           ></select-buttons>
 
-          <ex-checkbox :id="'check-sort-votes'" :isChecked="true"></ex-checkbox>
+          <ex-checkbox :id="'check-sort-votes'" :isChecked="true"></ex-checkbox>-->
 
           <h5>Bar color</h5>
 
-          <color-picker :colorsData="colorsData"></color-picker>
+          <color-picker :colorsData="colorsData" :colorId="'barColor'"></color-picker>
 
           <h5>Background</h5>
 
           <p class="form-label">Color:</p>
-          <color-picker :colorsData="colorsData"></color-picker>
+          <color-picker :colorsData="colorsData" :colorId="'backgroundColor'"></color-picker>
 
           <p class="form-label">Image</p>
           <file-upload :imgSize="'300x140px JPG or PNG'"></file-upload>
@@ -66,19 +66,20 @@
           <h5>Text</h5>
 
           <p class="form-label">Font Family</p>
-          <select class="form-control">
-            <option>Poppins</option>
-            <option>Open Sans</option>
-            <option>Helvetica</option>
-            <option>Muli</option>
+          <select class="form-control" v-model="fontFamilySelection">
+            <option disabled value="">Default</option>
+            <option value="Poppins">Poppins</option>
+            <option value="Open Sans">Open Sans</option>
+            <option value="Helvetica">Helvetica</option>
+            <option value="Muli">Muli</option>
           </select>
 
           <p class="form-label">Color</p>
-          <color-picker :colorsData="colorsData"></color-picker>
+          <color-picker :colorsData="colorsData" :colorId="'fontColor'"></color-picker>
         </div>
 
         <!-- Tab: Remote Control -->
-        <div
+        <div v-if="false"
           class="tab-pane fade"
           id="profile"
           role="tabpanel"
@@ -87,39 +88,43 @@
         </div>
       </div>
     </div>
-    <div class="ex-settings-foot">
-      <ex-button :btntype="'primary'">Save settings</ex-button>
-    </div>
   </div>
 </template>
 
 <script>
-import ExButton from "../ex-button";
-import ExCheckbox from "../ex-checkbox";
-import SelectButtons from "../select-buttons";
-import ColorPicker from "../color-picker";
-import FileUpload from "../file-upload";
-import SvgIcon from "../svg-icon";
+import ColorPicker from '../color-picker';
+import FileUpload from '../file-upload';
+import SvgIcon from '../svg-icon';
 import { mapActions, mapGetters } from 'vuex';
 
 export default {
   name: 'settings',
   components: {
-    ExButton,
     SvgIcon,
-    SelectButtons,
-    ExCheckbox,
     FileUpload,
     ColorPicker
   },
   computed: {
     ...mapGetters([
-      'showSettings'
-    ])
+      'showSettings',
+      'fontFamily'
+    ]),
+    fontFamilySelection: {
+      get() {
+        return this.fontFamily;
+      },
+      set(newValue) {
+        this.setPageSetting({
+          key: 'fontFamily',
+          value: newValue
+        });
+      }
+    },
   },
   methods: {
     ...mapActions([
-      'togglePageSetting'
+      'togglePageSetting',
+      'setPageSetting'
     ]),
     closeSettings() {
       this.isVisible = false;
@@ -129,40 +134,34 @@ export default {
     return {
       buttonsData: [
         {
-          label: "Bar",
-          icon: "chart-bar",
+          label: 'Bar',
+          icon: 'chart-bar',
           isActive: true
-        },
-        {
+        }
+        /*{
           label: "Pie chart",
           icon: "chart-pie",
           isActive: false
-        }
+        }*/
       ],
       colorsData: [
         {
-          color: "#FDC734",
-          isActive: false
+          color: "#FDC734"
         },
         {
-          color: "#F6BBD4",
-          isActive: false
+          color: "#F6BBD4"
         },
         {
-          color: "#F28C93",
-          isActive: false
+          color: "#F28C93"
         },
         {
-          color: "#50C895",
-          isActive: true
+          color: "#50C895"
         },
         {
-          color: "#9B5AE5",
-          isActive: false
+          color: "#9B5AE5"
         },
         {
-          color: "#FFFFFF",
-          isActive: false
+          color: "#FFFFFF"
         }
       ]
     };
