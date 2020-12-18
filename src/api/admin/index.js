@@ -24,6 +24,7 @@ router.post('/controls/:operation', controller.singleOperation);
 router.post('/controls', controller.updateUserData());
 router.get('/user/endpoint/voters', controller.getVotersInfo);
 router.post('/notifyUsers', controller.notifyUsers);
+router.get('/appsumo/users', controller.getAllAppSumoUsers);
 
 router.use('/messagingService', require('../messagingService'));
 
