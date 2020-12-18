@@ -1,4 +1,5 @@
 /* eslint-disable */
+import Vue from 'vue';
 import axios from 'axios';
 import BallotError from '../../classes/BallotError';
 import utils from '../../utils';
@@ -7,7 +8,8 @@ const DEBOUNCE_PERIOD = 400;
 export default {
   state: {
     properties: {},
-    urls: JSON.parse(window.urls)
+    urls: JSON.parse(window.urls),
+    saveRequest: undefined
   },
   getters: {
     showInstructions(state) {
@@ -18,6 +20,9 @@ export default {
     },
     showPercentages(state) {
       return state.properties.showPercentages;
+    },
+    hideResults(state) {
+      return state.properties.hideResults;
     }
   },
   mutations: {
@@ -25,10 +30,10 @@ export default {
       state.properties = properties || {};
     },
     toggleProperty(state, key) {
-      state.properties[key] = !state.properties[key];
+      Vue.set(state.properties, key, !state.properties[key]);
     },
     setProperty(state, { key, value }) {
-      state.properties[key] = value;
+      Vue.set(state.properties, key, value);
     }
   },
   actions: {
@@ -67,18 +72,21 @@ export default {
       }
     },
     async save({ state, getters }) {
-      /*return utils.debounce(async () => {
-      }, DEBOUNCE_PERIOD)();*/
-      await axios.post(
-        `${state.urls.pageSettings}?id=${getters.pollId}`,
-        {
-          settings: state.properties
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${utils.token()}`
+      if (this.saveRequest) {
+        clearTimeout(this.saveRequest);
+      }
+      this.saveRequest = setTimeout(async () =>
+        await axios.post(
+          `${state.urls.pageSettings}?id=${getters.pollId}`,
+          {
+            settings: state.properties
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${utils.token()}`
+            }
           }
-        }
+        ), DEBOUNCE_PERIOD
       );
     }
   },

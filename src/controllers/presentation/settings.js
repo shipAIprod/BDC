@@ -29,6 +29,10 @@ const supportedSettings = {
     type: 'boolean',
     support: null
   },
+  hideResults: {
+    type: 'boolean',
+    support: null
+  },
   wordCloudTheme: {
     type: 'string',
     support: ['bluetheme', 'goldtheme', 'greentheme', 'bwtheme']

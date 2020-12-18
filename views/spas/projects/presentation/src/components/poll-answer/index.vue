@@ -15,7 +15,7 @@
         </div>
         <div class="ex-answer-result">
           <h3>{{ data.text }}</h3>
-          <div class="ex-barbg">
+          <div v-if="!hideResults" class="ex-barbg">
             <div class="ex-bar" :style="{width: `${data.percent}%`}">
                 <p class="ex-val">{{ showPercentages ? `${data.percent}%` : Math.round(data.percent / 100 * totalVotes) }}</p>
             </div>
@@ -43,7 +43,8 @@ export default {
   },
   computed: {
     ...mapGetters([
-      'showPercentages'
+      'showPercentages',
+      'hideResults'
     ]),
     ...mapState({
       totalVotes: (state) => state.poll.totalVotes

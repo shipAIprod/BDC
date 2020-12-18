@@ -19,8 +19,8 @@
       </a>
     </div>
     <div class="ex-ctrl-sec">
-      <a href="#" class="btn btn-simple">
-        Hide <br/>results
+      <a href="#" class="btn btn-simple" v-on:click="togglePageSetting('hideResults');">
+        {{ hideResults ? 'Show' : 'Hide' }} <br/>results
       </a>
       <a href="#" class="btn btn-simple" v-on:click="togglePageSetting('showInstructions');">
         {{ showInstructions ? 'Hide' : 'Show' }} <br/>instructions
@@ -52,7 +52,8 @@ export default {
   },
   computed: {
     ...mapGetters([
-      'showInstructions'
+      'showInstructions',
+      'hideResults'
     ]),
     ...mapState({
       isActive: (state) => state.poll.isActive

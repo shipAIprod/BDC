@@ -10,20 +10,20 @@
         backgroundImage: `url(${require(`@/assets/img/fjord.jpg`)})`
       }">  <!-- @todo: Replace all constants with vars in page settings store, poll store, etc -->
         <div class="ex-poll-head">
-          <div v-if="true" class="ex-poll-headimg">
+          <div v-if="false" class="ex-poll-headimg">
             <img :src="require(`@/assets/img/answerimg2.jpg`)" alt="Poll title image">
           </div>
           <div class="ex-poll-headcopy">
             <h2>{{ question }}</h2>
           </div>
         </div>
-        <div v-if="pollType === 'poll'" class="ex-poll-answers">
+        <div v-if="type === 'poll'" class="ex-poll-answers">
           <template v-for="(option, index) in options">
             <poll-answer :key="option.id" :index="index + 1" :data="option" />
           </template>
         </div>
         <word-cloud 
-          v-if="pollType === 'wc'"
+          v-if="type === 'wc'"
           :overlayMode="pollOptions.withBgImage"
           :textColor="wordCloudData.textColor"
           >
@@ -43,7 +43,7 @@ export default {
     ...mapState({
       options: (state) => state.poll.options,
       question: (state) => state.poll.question,
-      pollType: (state) => state.poll.pollType
+      type: (state) => state.poll.type
     })
   }
 }
