@@ -272,12 +272,14 @@ const setupNewPlan = async ({
   locationId,
   userStatusId,
   lengthId,
-  responses
+  responses,
+  participants
 }) => {
   price = price || null;
   const plan = await createPlan({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId });
   if (plan) {
     await createPlanLimit({ planId: plan.id, value: responses });
+    participants && await createPlanLimit({ planId: plan.id, value: participants });
   }
 };
 
