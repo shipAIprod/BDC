@@ -5,24 +5,27 @@
       <svg-icon icon="drag"></svg-icon>
     </div>
     <div class="ex-ctrl-main">
-      <a href="#" class="btn btn-outline" v-on:click="changeActiveState">
+      <a href="#" class="btn btn-outline" @click="goToPPTAddinPollsPage">
+        <fa-icon icon="list-ul" />
+      </a>
+      <a href="#" class="btn btn-outline" @click="changeActiveState">
         <svg-icon :icon="isActive ? 'close' : 'play'"></svg-icon>
       </a>
-      <a href="#" class="btn btn-outline btn-small" v-on:click="togglePageSetting('showPercentages');">
+      <a href="#" class="btn btn-outline btn-small" @click="togglePageSetting('showPercentages');">
         <svg-icon icon="percent"></svg-icon>
       </a>
-      <a href="#" class="btn btn-outline" v-on:click="loadPreviousPoll">
+      <a href="#" class="btn btn-outline" @click="loadPreviousPoll">
         <svg-icon icon="angle-left"></svg-icon>
       </a>
-      <a href="#" class="btn btn-outline" v-on:click="loadNextPoll">
+      <a href="#" class="btn btn-outline" @click="loadNextPoll">
         <svg-icon icon="angle-right"></svg-icon>
       </a>
     </div>
     <div class="ex-ctrl-sec">
-      <a href="#" class="btn btn-simple" v-on:click="togglePageSetting('hideResults');">
+      <a href="#" class="btn btn-simple" @click="togglePageSetting('hideResults');">
         {{ hideResults ? 'Show' : 'Hide' }} <br/>results
       </a>
-      <a href="#" class="btn btn-simple" v-on:click="togglePageSetting('showInstructions');">
+      <a href="#" class="btn btn-simple" @click="togglePageSetting('showInstructions');">
         {{ showInstructions ? 'Hide' : 'Show' }} <br/>instructions
       </a>
       <a href="#" class="btn btn-simple" v-if="false">
@@ -30,10 +33,10 @@
       </a>
     </div>
     <div class="ex-ctrl-third">
-      <a href="#" class="btn btn-simple" v-on:click="toggleFullScreen">
+      <a href="#" class="btn btn-simple" @click="toggleFullScreen">
         <svg-icon icon="fullscreen"></svg-icon>
       </a>
-      <a href="#" class="btn btn-simple" v-on:click="togglePageSetting('showSettings');">
+      <a href="#" class="btn btn-simple" @click="togglePageSetting('showSettings');">
         <svg-icon icon="settings"></svg-icon>
       </a>
     </div>
@@ -72,6 +75,10 @@ export default {
       'loadPageSettings',
       'toggleActive'
     ]),
+    goToPPTAddinPollsPage() {
+      window.location.href = urls.PPTAddinMainPage;
+      // @todo: Google slides integration
+    },
     async loadNextPoll() {
       try {
         const pollId = await this.getNextPollId();

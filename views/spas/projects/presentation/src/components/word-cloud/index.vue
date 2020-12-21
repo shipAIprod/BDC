@@ -13,11 +13,6 @@ am4core.useTheme(am4themes_animated);
 
 export default {
     name: 'word-cloud',
-    props: {
-      textColor: {
-        type: String
-      }
-    },
     data() {
       return {
         textColor: '#102037' // @todo

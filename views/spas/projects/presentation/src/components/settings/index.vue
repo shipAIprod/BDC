@@ -42,9 +42,9 @@
           id="home"
           role="tabpanel"
           aria-labelledby="home-tab">
-          <h5>Visualization type</h5>
+          <!--<h5>Visualization type</h5>
 
-          <!--<select-buttons
+          <select-buttons
             :buttonsData="buttonsData"
             class="mb-3"
           ></select-buttons>
