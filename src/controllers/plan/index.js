@@ -10,6 +10,7 @@ import PlanFeature from '../../models/plan_feature';
 const { Op } = require('sequelize');
 
 const planResponseLimitId = 1;
+const planParticipantLimitId = 2;
 
 const normalizePlanInfo = (plansInfo) =>
   plansInfo.map((plan) => {
@@ -246,10 +247,10 @@ const getPlansByCharacteristics = async ({ location, userStatus, length, isRecur
     ]
   })));
 
-const createPlanLimit = async ({ planId, value }) =>
+const createPlanLimit = async ({ planId, value, limitId = 1 }) =>
   await PlanLimit.build({
     planId,
-    limitId: planResponseLimitId,
+    limitId,
     value
   }).save();
 
@@ -278,8 +279,16 @@ const setupNewPlan = async ({
   price = price || null;
   const plan = await createPlan({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId });
   if (plan) {
-    await createPlanLimit({ planId: plan.id, value: responses });
-    participants && await createPlanLimit({ planId: plan.id, value: participants });
+    await createPlanLimit({
+      planId: plan.id,
+      limitId: planResponseLimitId,
+      value: responses
+    });
+    participants && await createPlanLimit({
+      planId: plan.id,
+      limitId: planParticipantLimitId,
+      value: participants
+    });
   }
 };
 
@@ -301,7 +310,11 @@ const updatePlanResponses = async ({ planId, responses }) =>
       limitId: planResponseLimitId
     }
   })
-  .then(async (status) => !status[0] && await createPlanLimit({ planId, value: responses }));
+  .then(async (status) => !status[0] && await createPlanLimit({
+    planId,
+    limitId: planResponseLimitId,
+    value: responses
+  }));
 
 const updatePlanParticipants = async ({ planId, participants }) =>
   await PlanLimit.update({
@@ -309,10 +322,14 @@ const updatePlanParticipants = async ({ planId, participants }) =>
   }, {
     where: {
       planId,
-      limitId: planResponseLimitId
+      limitId: planParticipantLimitId
     }
   })
-  .then(async (status) => !status[0] && await createPlanLimit({ planId, value: participants }));
+  .then(async (status) => !status[0] && await createPlanLimit({ 
+    planId,
+    limitId: planParticipantLimitId,
+    value: participants
+  }));
 
 const updatePlan = ({ planId, externalId, price, recurringPrice, responses, participants }) => {
   const params = {
