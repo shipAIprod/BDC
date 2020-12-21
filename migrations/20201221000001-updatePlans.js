@@ -21,6 +21,7 @@ const records = [{
 module.exports = {
   up: async (queryInterface, Sequelize) => {
     for (const record in records) {
+      console.log(record);
       const [{ id: planId, tierId }] = await queryInterface.select('', 'plans', { where: { name: record.name } });
       await queryInterface.sequelize.query(`
         UPDATE
