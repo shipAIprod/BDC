@@ -3,7 +3,6 @@ node_modules
 .tmp
 .idea
 .publish
-/config
 /models
 npm-debug.log
 coverage
