@@ -3,6 +3,7 @@ import userSettings from '../../controllers/user/settings';
 import resourceLimitController from '../../controllers/responseLimit/index';
 import planController from '../../controllers/plan/index';
 import userPlan from '../../controllers/user/plan';
+import * as userInfoLib from '../../lib/userInfo';
 
 const getUserFromSubscriptionId = (subscriptionId) =>
   UserSettings.findOne({
@@ -23,6 +24,7 @@ const handle = async (event) => {
       if(plan.length === 'year') {
         plan.responses *= 12;
       }
+      await userInfoLib.update({ userId: userInfo.userId, planId: plan.id });
       await resourceLimitController.updateLimit({ plan, userId: userInfo.userId });
       await userSettings.updateActivatingDate(userInfo.userId, plan.length);
       await userSettings.resetDeactivatingDate(userInfo.userId);

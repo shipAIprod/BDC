@@ -23,7 +23,11 @@
       <Options v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll'" />
       <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll" />
       <transition name="block-5">
+<<<<<<< HEAD
         <PoweredBy v-if="loaded" data-iframe-height="1" />
+=======
+        <PoweredBy v-if="loaded && isFreeAccount" />
+>>>>>>> BAL-3240
       </transition>
       <StayTuned v-if="(isVoteable && !loaded) || (!isVoteable && WEBOnPollClosing === 'tuned')" />
     </div>
@@ -82,7 +86,9 @@ export default {
       'templateLinks',
       'WEBVotingEnabled',
       'WEBOnPollClosing',
-      'isActive'
+      'isActive',
+      'votingComplete',
+      'isFreeAccount'
     ]),
     ...mapGetters([
       'fontFamilyCSS',

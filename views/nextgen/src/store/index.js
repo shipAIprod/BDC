@@ -74,7 +74,8 @@ export default new Vuex.Store({
     templateLinks: window.templateLinks,
     dynamicLink: window.dynamicLink,
     pollSettingsLink: window.pollSettingsLink,
-    previewData: window.previewData
+    previewData: window.previewData,
+    isFreeAccount: false
   },
   getters: {
     showMultiVote() {
@@ -231,6 +232,9 @@ export default new Vuex.Store({
     },
     setQuestion(state, question) {
       state.question = question;
+    },
+    setIsFreeAccount(state, value) {
+      state.isFreeAccount = value;
     },
     setOptions(state, { options, WEBCorrectOptionId, WEBShowCorrectOption, playLink }) {
       state.options = options.map(({
@@ -418,16 +422,19 @@ export default new Vuex.Store({
               poll_options: state.previewData.poll_questions[0].poll_options
             }]
           });
+          commit('setIsFreeAccount', true);
         } else {
           const {
             data: {
-              pollInfo
+              pollInfo,
+              isFreeAccount
             }
           } = await axios.get(state.pollSettingsLink);
           if (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId)) {
             return commit('setActive', false);
           }
           dispatch('savePollSettings', pollInfo);
+          commit('setIsFreeAccount', isFreeAccount);
         }
       } catch (e) {
         // @todo: Sentry
