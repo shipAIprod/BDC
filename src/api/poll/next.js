@@ -1,8 +1,8 @@
-import sequelize from 'sequelize';
 import PollQuestion from '../../models/poll_question';
 import Poll from '../../models/poll';
+import PollSettings from '../../models/poll_settings';
 
-const getLatestPollQuestions= function(req, res) {
+const getLatestPollQuestions = function(req, res) {
   const userId = req.user.id;
 
   PollQuestion.findAll({
@@ -11,8 +11,15 @@ const getLatestPollQuestions= function(req, res) {
       where: {
         userId,
         isDeleted: false
-      }
-    }],
+      },
+      include: [{
+        attributes: [ 'WEBVotingEnabled' ],
+        model: PollSettings,
+        where: {
+          WEBVotingEnabled: true
+        }
+      }]
+    }]
   })
   .then((pollQuestions) => {
     res.send(pollQuestions);

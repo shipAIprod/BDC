@@ -82,6 +82,10 @@ let PollSetting = database.define('poll_setting', {
     allowNull: false,
     defaultValue: 'Open Sans'
   },
+  WEBIsHorizontal: {
+    type: Sequelize.BOOLEAN,
+    defaultValue: false
+  },
   fontProvider: {
     type: Sequelize.STRING,
     allowNull: false,

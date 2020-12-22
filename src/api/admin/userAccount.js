@@ -8,6 +8,12 @@ import { getCountryCallingCode } from 'libphonenumber-js';
 import userSettings from '../../controllers/user/settings';
 import registrationController from '../registration/controller';
 import * as userTemplateLib from '../../lib/userTemplates';
+import * as appsumoLib from '../../lib/appsumo';
+import { hashCode } from '../../lib/utils';
+import FeaturesController from '../../controllers/user/feature';
+import BallotError from '../../lib/errors/BallotError';
+import json2csv from 'json2csv';
+const json2csvParser = json2csv.Parser;
 
 export const errorResponse = (res, {status, text}) => {
   status = status || 400;
@@ -20,7 +26,9 @@ export const errorResponse = (res, {status, text}) => {
 export const getSearchPage = (req, res) => {
   res.render('admin-dashboard/index', {
     basePath: process.env.API_ROOT,
-    redirectPath: process.env.SERVER_ORIGIN
+    baseGWPath: process.env.AWS_API_GW_CTRL_API_URL,
+    redirectPath: process.env.SERVER_ORIGIN,
+    versionSuffix: `?v=${hashCode(process.env.RELEASE_DATE)}`,
   });
 };
 
@@ -43,6 +51,26 @@ export const getUserByEmail = (req, res) => {
       userData
     });
   });
+};
+
+export const getAllAppSumoUsers = async (req, res, next) => {
+  try {
+    const users = await appsumoLib.getAll();
+    const fields = ['name', 'email', 'date_created'];
+    const parser = new json2csvParser({ fields });
+    const csv = parser.parse(
+      users.map(({ dataValues: { name, email, date_created } }) =>
+        ({
+          name,
+          email,
+          date_created
+        })
+      )
+    );
+    res.send(Buffer.from(csv));
+  } catch(e) {
+    throw e instanceof BallotError ? e : new BallotError({ message: e, id: 'GET_ALL_APPSUMO_USERS', statusCode: 500 });
+  }
 };
 
 const updateEventCode = (req, res, next) => {
@@ -274,6 +302,33 @@ const enableTextReply = async (req, res) => {
   }
 };
 
+const setUserProperty = async (req, res, next) => {
+  try {
+    // for now only chatEnabled is supported
+    const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
+      'chat'
+    ]);
+    const {
+      userFeatures,
+      userId
+    } = req.body;
+    await Promise.all(
+      Object.keys(userFeatures).map((propertyName) =>
+        FeaturesController.setProperty({
+          propertyName,
+          key: 'enabled',
+          value: !!(+userFeatures[propertyName]),
+          userId,
+          allowedProperties: SET_PROPERTY_ALLOWED_KEYS
+        })
+      )
+    );
+    next();
+  } catch (e) {
+    next(e);
+  }
+}
+
 export const getVotersInfo = (req, res) => {
   const userId = req.query.userId;
   if(!userId) {
@@ -384,5 +439,21 @@ export const singleOperation = (req, res) => {
 };
 
 export const updateUserData = () => {
-  return [updateEventCode, updateUserLogo, updateTemplates, deleteStripeCustId, updateExpiryDate, updateResponses, updatePhoneNumber, updateEmail, updateTimeZone, updatePlan, updateCTAString, enableGamification, removeUserCardInfo, enableTextReply];
+  return [
+    updateEventCode,
+    updateUserLogo,
+    updateTemplates,
+    deleteStripeCustId,
+    updateExpiryDate,
+    updateResponses,
+    updatePhoneNumber,
+    updateEmail,
+    updateTimeZone,
+    updatePlan,
+    updateCTAString,
+    enableGamification,
+    removeUserCardInfo,
+    setUserProperty,
+    enableTextReply
+  ];
 };

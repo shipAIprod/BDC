@@ -1,18 +1,20 @@
 const token = localStorage.getItem('token');
 var userInfo;
 var userId;
+let channels = [];
+let users = [];
 
 $(".find-user .submit").on('click', function(ev) {
   ev.preventDefault();
   tokenCheck();
-  UiNotification.new("Waiting for Data...", {
-    type: "warning",
+  UiNotification.new('Waiting for Data...', {
+    type: 'warning',
     timeout: true
   });
   const email = $(".find-user .email").val().trim().toLowerCase();
   if (!email) {
-    UiNotification.new("Please enter an email to search", {
-      type: "error",
+    UiNotification.new('Please enter an email to search', {
+      type: 'error',
       timeout: true
     });
     return;
@@ -20,16 +22,47 @@ $(".find-user .submit").on('click', function(ev) {
   getUserByEmail(email);
 });
 
+const invokeFileDownload = function(data, name) {
+  const blob = new Blob([data], { type: 'text/csv' });
+  if(window.navigator.msSaveOrOpenBlob) {
+    window.navigator.msSaveOrOpenBlob(blob, name);
+  } else {
+    const a = document.createElement('a');
+    const e = document.createEvent('MouseEvents');
+    a.download = name;
+    a.href = URL.createObjectURL(blob);
+    e.initEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+    a.dispatchEvent(e);
+  }
+};
+
+$('.appsumo-users').on('click', function(ev) {
+  ev.preventDefault();
+  $.ajax({
+    url: basePath + 'admin/appsumo/users',
+    type: 'GET',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function(data) {
+      invokeFileDownload(data, 'appsumo-users.csv');
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+});
+
 $('.send-notification').on('click', function(ev) {
   ev.preventDefault();
   if(!$('#notification-message').val().length) {
-    return UiNotification.new("Message required to send notification", {
-      type: "error",
+    return UiNotification.new('Message required to send notification', {
+      type: 'error',
       timeout: true
     });
   } else if(!$('#notification-recipients').val().length) {
-    return UiNotification.new("Recipients required to send notification", {
-      type: "error",
+    return UiNotification.new('Recipients required to send notification', {
+      type: 'error',
       timeout: true
     });
   }
@@ -52,22 +85,22 @@ $('.send-notification').on('click', function(ev) {
 $(".update").on('click', function(ev) {
   ev.preventDefault();
   tokenCheck();
-  UiNotification.new("Updating user data", {
-    type: "warning",
+  UiNotification.new('Updating user data', {
+    type: 'warning',
     timeout: true
   });
   var collectedNewData = collectNewData();
   var email = getLatestEmail();
   if (collectedNewData.newEmail && !isEmailValid(collectedNewData.newEmail)) {
-    UiNotification.new("Email address is not valid", {
-      type: "error",
+    UiNotification.new('Email address is not valid', {
+      type: 'error',
       timeout: true
     });
     return;
   }
   if (collectedNewData.newNumber && !isPhoneValid(collectedNewData.newNumber)) {
-    UiNotification.new("Phone number is not valid", {
-      type: "error",
+    UiNotification.new('Phone number is not valid', {
+      type: 'error',
       timeout: true
     });
     return;
@@ -78,7 +111,7 @@ $(".update").on('click', function(ev) {
 $(".delete-user").on('click', function(ev) {
   ev.preventDefault();
   tokenCheck();
-  if (confirm("Are you sure you would like to remove this user's data?")) {
+  if (confirm('Are you sure you would like to remove this user\'s data?')) {
     deleteUser(userId);
   }
 });
@@ -128,6 +161,148 @@ $('.service-name button').on('click', function(e) {
   removeMessagingService(serviceSid, phoneSid, userId);
 });
 
+$('#upload-phone-numbers').on('click', function (e) {
+  const fileInput = $('#file-phone-numbers')[0];
+  if (!((fileInput || {}).files || []).length) {
+    UiNotification.new('please upload CSV file', {
+      type: 'error',
+      timeout: true
+    });
+    return;
+  }
+  const data = new FormData();
+  data.append('filename', fileInput.files[0]);
+  uploadInboundPhoneNumbers(data);
+});
+
+$('#remove-inbound-phone').on('click', function(e) {
+  e.preventDefault();
+  const inboundPhoneNumber = $('#inbound-phone').val();
+  Number(inboundPhoneNumber) && removeInboundPhoneNumber(inboundPhoneNumber);
+});
+
+$('#update-chat-settings-button').on('click', function(e) {
+  e.preventDefault();
+  updateSettings(userId, JSON.parse($('#chatSettings').val()));
+});
+
+$('#add-channel-button').on('click', function(e) {
+  e.preventDefault();
+  const id = $('#channel-id').val();
+  const name = $('#channel-name').val();
+  const avatar = $('#channel-avatar')[0].files[0];
+  const description = $('#channel-description').val();
+  if (!id) {
+    return showErrorMessage('Channel Id is required field');
+  }
+  const data = {
+    userId: userId,
+    channelId: id,
+    name: name,
+    avatar: avatar,
+    description: description
+  };
+  addChannel(data, function() {
+    data.id = id;
+    data.avatar = $('#sampleChannelAvatar').attr('src');
+    addChannelRow(data);
+    $('#channel-id').val('');
+    $('#channel-name').val('');
+    $('#channel-avatar').val('');
+    $('#channel-description').val('');
+  });
+});
+
+$('#add-user-button').on('click', function(e) {
+  e.preventDefault();
+  const name = $('#user-name').val();
+  const email = $('#user-email').val();
+  const avatar = $('#user-avatar')[0].files[0];
+  if (!email || !name) {
+    return showErrorMessage('name and email are required fields');
+  }
+  const data = {
+    userId: userId,
+    name: name,
+    email: email,
+    avatar: avatar
+  };
+  addSponsor(data, function(sponsor) {
+    data.id = sponsor.uuid;
+    data.custom = {
+      avatar: $('#sampleUserAvatar').attr('src'),
+      sponsor: true
+    };
+    addUserRow(data);
+    $('#user-name').val('');
+    $('#user-email').val('');
+    $('#user-avatar').val('');
+  });
+});
+
+function readURL(input, $target) {
+  if (input.files && input.files[0]) {
+    var reader = new FileReader();
+
+    reader.onload = function(e) {
+      $target.attr('src', e.target.result).removeClass('hide');
+    };
+
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+$('#channel-avatar').change(function() {
+  readURL(this, $('#sampleChannelAvatar'));
+});
+
+$('#user-avatar').change(function() {
+  readURL(this, $('#sampleUserAvatar'));
+});
+
+$('.channel-list').on('click', '.delete-channel', function (e) {
+  const channelId = $(this).data('channelId');
+  const $row = $(this).closest('tr');
+  removeChannel({ userId: userId, channelId: channelId }, function () {
+    $row.remove();
+  });
+});
+
+$('.channel-list').on('click', '.download-channel', function (e) {
+  const channelId = $(this).data('channelId');
+  downloadChannelMessages({ userId: userId, channelId: channelId });
+});
+
+$('.user-list').on('click', '.delete-chat-user', function (e) {
+  const guestId = $(this).data('guestId');
+  const $row = $(this).closest('tr');
+  removeChatGuest({ userId: userId, guestId: guestId }, function () {
+    $row.remove();
+  });
+});
+
+$('#reset-messages').on('click', function(e) {
+  if (!channels.length) {
+    UiNotification.new('There is no message to remove', {
+      type: 'success',
+      timeout: true
+    });
+    return;
+  }
+  const channelIds = channels.map(function(channel) {
+    return channel.id;
+  });
+  resetMessages(channelIds);
+});
+
+$('#remove-all-users').on('click', function(e) {
+  deleteAllChatUsers(userId);
+});
+
+$('#chat-open').on('click', function(e) {
+  window.open(window.location.protocol + '//' + window.location.hostname + '/s/play/chat?group=' + userInfo.user.accountName);
+});
+
 const tokenCheck = function() {
   if (!token) {
     window.location.href = redirectPath;
@@ -165,13 +340,16 @@ const collectNewData = function() {
     newTemplates: ($('#change-templates').val() === '1') ? newTemplates : null,
     gamification: $('#gamification').val(),
     textReplyEnabled: $('#text-reply').val(),
+    userFeatures: {
+      chat: $('#enable-chat').val()
+    },
     ctaString: $('#update-cta-string').val()
   };
 };
 
 const showErrorMessage = function(message) {
   UiNotification.new(message, {
-    type: "error",
+    type: 'error',
     timeout: true
   });
 };
@@ -180,7 +358,8 @@ const requestErrorHandler = function(error, message) {
   if (error.status === 401) {
     window.location.href = redirectPath;
   }
-  message = message || error.responseJSON.error + ' <br> ' + error.responseJSON.message;
+  const errorHeader = message || (error.responseJSON || {}).error || '';
+  message = (errorHeader ? ' <br> ' : '') + error.responseJSON.message
   showErrorMessage(message);
   console.log(message, error);
 };
@@ -194,8 +373,8 @@ const notifyUsers = function(data) {
       'Authorization': 'Bearer ' + token
     },
     success: function() {
-      UiNotification.new("Notifying users...", {
-        type: "success",
+      UiNotification.new('Notifying users...', {
+        type: 'success',
         timeout: true
       });
     },
@@ -224,8 +403,8 @@ const updateUserData = function(newData, email) {
       'Authorization': 'Bearer ' + token
     },
     success: function() {
-      UiNotification.new("Successfully updated user data", {
-        type: "success",
+      UiNotification.new('Successfully updated user data', {
+        type: 'success',
         timeout: true
       });
       $('.user-info').hide();
@@ -233,11 +412,11 @@ const updateUserData = function(newData, email) {
       getUserByEmail(email);
     },
     error: function(err) {
-      var message = "";
+      var message = '';
       if (err.status === 409) {
-        message = "Account name or email already taken";
+        message = 'Account name or email already taken';
       } else {
-        message = "Something went wrong when updating user information. Please check your input fields and try again";
+        message = 'Something went wrong when updating user information. Please check your input fields and try again';
       }
       requestErrorHandler(err, message);
     }
@@ -252,8 +431,8 @@ const deleteUser = function(userId) {
       'Authorization': 'Bearer ' + token
     },
     success: function() {
-      UiNotification.new("Deleting user account, isupport will be emailed when it's done", {
-        type: "warning",
+      UiNotification.new('Deleting user account, isupport will be emailed when it\'s done', {
+        type: 'warning',
         timeout: true
       });
       $('.update-user').hide();
@@ -341,7 +520,7 @@ const addPhoneNumbers = function(userId, phoneNumberCount) {
 };
 
 const removePhoneNumber = function(serviceSid, phoneSid, cb) {
-  if (!confirm("Are you sure you want to remove phone number from messaging service")) return;
+  if (!confirm('Are you sure you want to remove phone number from messaging service')) return;
   $.ajax({
     url: basePath + 'admin/messagingService/' + serviceSid + '/phoneNumber/' + phoneSid,
     type: 'DELETE',
@@ -349,8 +528,8 @@ const removePhoneNumber = function(serviceSid, phoneSid, cb) {
       'Authorization': 'Bearer ' + token
     },
     success: function() {
-      UiNotification.new("Successfully removed phone number from messaging service", {
-        type: "success",
+      UiNotification.new('Successfully removed phone number from messaging service', {
+        type: 'success',
         timeout: true
       });
       cb(true);
@@ -407,7 +586,7 @@ const getMessagingService = function(userId, cb) {
 };
 
 const removeMessagingService = function(serviceSid, phoneSID, userId) {
-  if (!confirm("Are you sure you want to remove the messaging service")) return;
+  if (!confirm('Are you sure you want to remove the messaging service')) return;
   $.ajax({
     url: basePath + 'admin/messagingService/' + serviceSid,
     type: 'DELETE',
@@ -415,8 +594,8 @@ const removeMessagingService = function(serviceSid, phoneSID, userId) {
       'Authorization': 'Bearer ' + token
     },
     success: function() {
-      UiNotification.new("Successfully removed messaging service", {
-        type: "success",
+      UiNotification.new('Successfully removed messaging service', {
+        type: 'success',
         timeout: true
       });
       showMessagingService(userId);
@@ -453,8 +632,8 @@ const getUserByEmail = function(email) {
     },
     success: function(data) {
       console.log(data);
-      UiNotification.new("Loading user data...", {
-        type: "success",
+      UiNotification.new('Loading user data...', {
+        type: 'success',
         timeout: true
       });
       fillUserData(data.userData);
@@ -464,6 +643,13 @@ const getUserByEmail = function(email) {
       $('.user-info').hide();
     }
   });
+};
+
+const chatEnabled = function(features) {
+  const data = features.find(function(feature) {
+    return feature.name === 'chat'
+  });
+  return data && data.enabled === 'true';
 };
 
 const fillUserData = function(userData) {
@@ -479,8 +665,8 @@ const fillUserData = function(userData) {
   $('.event-code').text(userData.user.eventCode);
   $('.current-country-code').text(userData.user.countryCode);
   $('.current-phone-number').text(userData.user.phoneNumber);
-  $('.current-plan').text("ID: " + userData.user.plan.id + ", Price: $" + userData.user.plan.price + " (recurring: $" + userData.user.plan.recurringPrice + "), Name: [" + userData.user.plan.name + "][" + userData.user.plan.location + "][" + userData.user.plan.userStatus + "][" + userData.user.plan.length + "]");
-  $('.current-responses').text("Plan Limit: " + userData.user.plan.responses + ", Available: " + (Number(userData.user.plan.latest.planLimit) - Number(userData.user.plan.latest.responseCount)) + ", Spent: " + userData.user.plan.latest.responseCount);
+  $('.current-plan').text('ID: ' + userData.user.plan.id + ', Price: $' + userData.user.plan.price + ' (recurring: $' + userData.user.plan.recurringPrice + '), Name: [' + userData.user.plan.name + '][' + userData.user.plan.location + '][' + userData.user.plan.userStatus + '][' + userData.user.plan.length + ']');
+  $('.current-responses').text('Plan Limit: ' + userData.user.plan.responses + ', Available: ' + (Number(userData.user.plan.latest.planLimit) - Number(userData.user.plan.latest.responseCount)) + ', Spent: ' + userData.user.plan.latest.responseCount);
   $('.current-logo').text(userData.user.logo);
   $('.creation-date').text(createdDate);
   $('.expiry-date').text(expireDate);
@@ -492,6 +678,7 @@ const fillUserData = function(userData) {
   $('#change-templates').val('0').change();
   $('#gamification').val(+(userData.user.endpoint_settings && userData.user.endpoint_settings[0].canGamify));
   $('#text-reply').val(userData.user.user_setting.textReplyEnabled);
+  $('#enable-chat').val(chatEnabled(userData.user.features) ? 1 : 0);
   $('.update-user').show();
   $('#change-plan').empty();
   for(var i = 0; i < userData.plans.length; ++i) {
@@ -499,6 +686,9 @@ const fillUserData = function(userData) {
   }
   $('#change-plan').val(userData.user.plan.id);
   showMessagingService(userId);
+  fillChannelList(userData.user.accountName || null);
+  fillUserList(userData.user.accountName || null);
+  initSettings(userData.user.accountName || null);
 };
 
 const getVotersData = function() {
@@ -512,8 +702,8 @@ const getVotersData = function() {
       'Authorization': 'Bearer ' + token
     },
     success: function(data) {
-      UiNotification.new("Voters data will be emailed to support[at]excitem[dot]tv", {
-        type: "success",
+      UiNotification.new('Voters data will be emailed to support[at]excitem[dot]tv', {
+        type: 'success',
         timeout: true
       });
     },
@@ -522,3 +712,328 @@ const getVotersData = function() {
     }
   });
 };
+
+const addChannelRow = function (data) {
+  const row = $('.template .channel-item').clone();
+  row.find('.channel-id').text(data.id);
+  row.find('.channel-name').text(data.name);
+  if (data.avatar) {
+    row.find('.channel-avatar').find('img').attr('src', data.avatar);
+  } else {
+    row.find('.channel-avatar').find('img').remove();
+  }
+  row.find('.channel-description').text(data.description);
+  row.find('button').data('channelId', data.id);
+  $('.channel-list table').append(row);
+};
+
+const addUserRow = function (data) {
+  const row = $('.template .user-item').clone();
+  row.find('.user-uuid').text(data.id);
+  row.find('.user-name').text(data.name);
+  if ((data.custom || {}).avatar) {
+    row.find('.user-avatar').find('img').attr('src', (data.custom || {}).avatar);
+  } else {
+    row.find('.user-avatar').find('img').remove();
+  }
+  row.find('.user-role').text((data.custom || {}).sponsor ? 'Sponsor' : 'Guest');
+  !(data.custom || {}).sponsor && row.find('.sponsor-action button').hide();
+  row.find('.user-email').text(data.email);
+  row.find('button').data('guestId', data.id);
+  $('.user-list table').append(row);
+};
+
+const initSettings = function(accountName) {
+  if (!accountName) return;
+  getSettings(accountName, function(data) {
+    $('#chatSettings').val(JSON.stringify(data));
+  });
+};
+
+const fillChannelList = function(accountName) {
+  if (!accountName) return;
+  getChannelList(accountName, function(data) {
+    $('.channel-list table tr:gt(0)').remove();
+    if (!data.length) {
+      $('.channel-list table').append($('.template .empty-channel-list').clone());
+      $('.message-reset-block').hide();
+      return;
+    }
+    $('.message-reset-block').show();
+    data.forEach((row) => addChannelRow(row));
+    channels = data;
+  });
+};
+
+const fillUserList = function(accountName) {
+  if (!accountName) return;
+  getUserList(accountName, function(data) {
+    $('.user-list table tr:gt(0)').remove();
+    if (!data.length) {
+      $('.user-list table').append($('.template .empty-user-list').clone());
+      return;
+    }
+    data.forEach((row) => addUserRow(row));
+    users = data;
+  });
+};
+
+const getSettings = function(accountName, cb) {
+  $.ajax({
+    url: baseGWPath + '/api/user/' + accountName +  '/chat/settings',
+    type: 'GET',
+    success: function(data) {
+      cb(data);
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+};
+
+const getChannelList = function(accountName, cb) {
+  $.ajax({
+    url: baseGWPath + '/api/user/' + accountName +  '/chat/channels',
+    type: 'GET',
+    success: function(data) {
+      cb(data);
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+};
+
+const getUserList = function(accountName, cb) {
+  $.ajax({
+    url: baseGWPath + '/api/user/' + accountName +  '/chat/guests',
+    type: 'GET',
+    success: function(data) {
+      cb(data);
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+};
+
+const removeChannel = function(data, cb) {
+  $.ajax({
+    url: basePath + 'api/v1/user/' + data.userId +  '/chat/channel/' + data.channelId,
+    type: 'DELETE',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      cb();
+      UiNotification.new('Successfully removed the channel', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+}
+
+const deleteAllChatUsers = function(userId) {
+  $.ajax({
+    url: basePath + 'api/v1/user/' + userId + '/chat/guest',
+    type: 'DELETE',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      UiNotification.new('Removing all users. Refresh in a bit', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      requestErrorHandler(err, 'Unable to delete users, contact eng');
+    }
+  });
+};
+
+const downloadChannelMessages = function(data) {
+  $.ajax({
+    url: basePath + 'api/v1/user/' + data.userId +  '/chat/channel/' + data.channelId  + '/messages/download',
+    type: 'GET',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function(data) {
+      console.log(data);
+      window.open(data.url);
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+}
+
+const updateSettings = function(userId, data, cb) {
+  $.ajax({
+    url: basePath + 'api/v1/user/' + userId +  '/chat/settings',
+    type: 'POST',
+    data: JSON.stringify(data),
+    contentType: 'application/json',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      cb();
+      UiNotification.new('Settings updated successfully', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+}
+
+const removeChatGuest = function(data, cb) {
+  $.ajax({
+    url: basePath + 'api/v1/user/' + data.userId +  '/chat/guest/' + data.guestId,
+    type: 'DELETE',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      cb();
+      UiNotification.new('Successfully removed the user', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+}
+
+const addChannel = function(data, cb) {
+  const formData = new FormData();
+  formData.append('channelId', data.channelId);
+  formData.append('name', data.name);
+  formData.append('avatar', data.avatar);
+  formData.append('description', data.description);
+
+  $.ajax({
+    url: basePath + 'api/v1/user/' + data.userId +  '/chat/channel',
+    type: 'POST',
+    data: formData,
+    processData: false,
+    contentType: false,
+    cache: false,
+    headers: {
+      'Authorization': 'Bearer ' + token,
+    },
+    success: function() {
+      cb();
+      UiNotification.new('Successfully added a channel to channel group', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+}
+
+const resetMessages = function(channelIds) {
+  $.ajax({
+    url: basePath + 'api/v1/user/' + userId +  '/chat/messages',
+    type: 'DELETE',
+    data: {
+      channels: JSON.stringify(channelIds)
+    },
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      UiNotification.new('Successfully reset all the messages for the channel group', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+}
+
+const addSponsor = function(data, cb) {
+  const formData = new FormData();
+  formData.append('email', data.email);
+  formData.append('name', data.name);
+  formData.append('avatar', data.avatar);
+  formData.append('sponsor', true);
+
+  $.ajax({
+    url: basePath + 'api/v1/user/' + data.userId +  '/chat/guest',
+    type: 'POST',
+    data: formData,
+    processData: false,
+    contentType: false,
+    cache: false,
+    headers: {
+      'Authorization': 'Bearer ' + token,
+    },
+    success: function(data) {
+      cb(data);
+      UiNotification.new('Successfully added a sponsor', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      showErrorMessage('Failed to create a sponsor');
+    }
+  });
+}
+
+const uploadInboundPhoneNumbers = function(data) {
+  $.ajax({
+    url: basePath + 'admin/' + userId + '/inboundPhoneNumbers',
+    type: 'POST',
+    data: data,
+    processData: false,
+    contentType: false,
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      UiNotification.new('Successfully imported phoneNumbers', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      requestErrorHandler(err, 'Failed to upload the file');
+    }
+  });
+}
+
+const removeInboundPhoneNumber = function(phoneNumber) {
+  $.ajax({
+    url: basePath + 'admin/'+ userId +'/inboundPhoneNumber/' + phoneNumber,
+    type: 'DELETE',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function() {
+      UiNotification.new('Failed to remove phone number', {
+        type: 'success',
+        timeout: true
+      });
+    },
+    error: function(err) {
+      showErrorMessage('Failed to remove phone number');
+    }
+  });
+}

@@ -152,6 +152,8 @@ export const routeByEventCode = async (req, res) => {
       const activePoll = await getPoll.hasActivePollAsync(userId);
       if (!activePoll && audienceQaEnabled) {
         res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/audienceQa${eId ? `?eId=${eId}` : '' }`);
+      } else if (activePoll && audienceQaEnabled) {
+        res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/audienceQa?h=1${eId ? `&eId=${eId}` : '' }`);
       } else {
         res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}?h=1${eId ? `&eId=${eId}` : '' }`);
       }
@@ -337,7 +339,9 @@ async function loadPlayTemplate(req, res) {
     templateName,
     pollId: lastWebPollId
   } = await getTemplateInfo(req);
-  req.viewModel.templateName = templateName;
+  if (templateName) {
+    req.viewModel.templateName = templateName;
+  }
   req.viewModel.lastWebPollId = lastWebPollId;
 
   switch (req.playState) {
@@ -366,8 +370,15 @@ function getTemplatePreviewView(req, res) {
 
   req.templateInfo = JSON.parse(req.query.templateInfo);
 
+  const previewData = req.templateInfo.pollInfo;
+  previewData.question = previewData.question.replace(/\'/g, '’');
+  previewData.poll_questions[0].question = previewData.poll_questions[0].question.replace(/\'/g, '’');
+  previewData.poll_questions[0].poll_options.map((option) => {
+    option.optionText = option.optionText.replace(/\'/g, '’');
+  });
+
   Object.assign(req.viewModel, {
-    previewData: JSON.stringify(req.templateInfo.pollInfo),
+    previewData: JSON.stringify(previewData),
     demoMode: true,
     pollSettingsLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.templateInfo.pollInfo.poll_setting.accountName}/poll/active/settings?viewType=${req.playState}`,
     accountName: req.templateInfo.pollInfo.poll_setting.accountName,

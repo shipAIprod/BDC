@@ -9,8 +9,7 @@ const AppSumoPlan = database.define('appsumo_plan', {
   },
   name: {
     type: Sequelize.STRING,
-    allowNull: false,
-    unique: true
+    allowNull: false
   },
   numCodes: {
     type: Sequelize.INTEGER,
@@ -21,6 +20,10 @@ const AppSumoPlan = database.define('appsumo_plan', {
     allowNull: false
   },
   responses: {
+    type: Sequelize.INTEGER,
+    allowNull: false
+  },
+  participants: {
     type: Sequelize.INTEGER,
     allowNull: false
   },

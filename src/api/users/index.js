@@ -33,7 +33,8 @@ const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'feedbackUpvotingEnabled',
   'feedbackModerationEnabled',
   'profanityFilterEnabled',
-  'anonymityEnabled'
+  'anonymityEnabled',
+  'chat'
 ]);
 
 const hasSpecialCharacter = (str) => /[~`!#@$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/g.test(str);
@@ -617,20 +618,45 @@ export const addInboundVoters = [
   async (req, res, next) => {
     try {
       const {
-        user: {
-          id: userId
+        data: {
+          user: {
+            id: userId
+          }
         },
         body: {
           phoneNumbers
         }
       } = req;
-      res.sendStatus(200);
       await inboundVotersLib.batchAdd(userId, phoneNumbers);
+      res.sendStatus(200);
     } catch (e) {
       next(e);
     }
   }
 ];
+
+export const attachVoter = async (req, res, next) => {
+  try {
+    const {
+      params: {
+        phoneNumber
+      },
+      data: {
+        user: {
+          id: userId
+        }
+      }
+    } = req;
+    req.params.voterId = inboundVotersLib.getVoterId({ userId, phoneNumber });
+    next();
+  } catch (e) {
+    return next(new BallotError({
+      message: e,
+      id: 'ATTACH_VOTER',
+      statusCode: 400
+    }));
+  }
+};
 
 export const allowedToRemoveVoter = async (req, res, next) => {
   try {
@@ -638,14 +664,20 @@ export const allowedToRemoveVoter = async (req, res, next) => {
       params: {
         voterId
       },
-      user: {
-        id: userId
+      data: {
+        user: {
+          id: userId
+        }
       }
     } = req;
     await inboundVotersLib.checkOwner(userId, voterId);
     next();
   } catch (e) {
-    next(e);
+    return next(new BallotError({
+      message: e,
+      id: 'ALLOWED_TO_REMOVE_VOTER',
+      statusCode: 400
+    }));
   }
 };
 

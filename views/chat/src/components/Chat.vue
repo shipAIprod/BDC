@@ -1,0 +1,274 @@
+<template>
+  <section id="chat" :class="{ sidebarOpen: sidebarOpen }">
+    <transition name="fade">
+      <div v-if="!init" class="loading">
+        <div class="v-align">
+          <div class="inner">
+            <Notification
+              :message="visualSettings.initializingChatLabel || 'Initializing...'"
+              :icon="['fas', 'spinner']" 
+              type="info"
+            />
+          </div>
+        </div>
+      </div>
+    </transition>
+    <transition appear name="fade">
+      <section v-if="init" class="sidebar" :style="{ backgroundColor: visualSettings.sidebarBackgroundColor }">
+        <Groups />
+        <Users />
+      </section>
+    </transition>
+    <section class="messenger" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
+      <transition appear name="fade">
+        <Messenger v-if="activeChannel" />
+      </transition>
+      <transition appear name="fade">
+        <div v-if="!activeChannel && init" class="v-align">
+          <div class="inner">
+            <Notification 
+              v-if="!channelsInit || groupChannels.length"
+              message="Loading Channel..."
+              :icon="['fas', 'spinner']" 
+              type="info"
+            />
+            <Notification 
+              v-if="channelsInit && !groupChannels.length"
+              message="Please select a channel to start&nbsp;chatting"
+              :icon="['fas', 'comments']" 
+              type="info"
+            />
+          </div>
+        </div>
+      </transition>
+      <div class="overlay" @click="closeSidebar()"></div>
+    </section>
+    <transition appear name="sign-up">
+      <SignUp v-if="showingSignUp" />
+    </transition>
+  </section>
+</template>
+
+<script>
+import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
+
+import Users from '@/components/Users';
+import Groups from '@/components/Groups';
+import Messenger from '@/components/Messenger';
+import SignUp from '@/components/SignUp';
+import Notification from '@/components/Notification';
+
+export default {
+  name: 'Chat',
+  data() {
+    return {
+      init: false,
+      name: undefined,
+      group: undefined
+    }
+  },
+  components: {
+    Groups,
+    Users,
+    Messenger,
+    Notification,
+    SignUp
+  },
+  computed: {
+    ...mapGetters([
+      'recentUsers',
+      'groupChannels'
+    ]),
+    ...mapState([
+      'channelsInit',
+      'showingSignUp',
+      'activeChannel',
+      'channelGroup',
+      'ballotWSConnected',
+      'sidebarOpen',
+      'visualSettings'
+    ])
+  },
+  watch: {
+    ballotWSConnected(isConnected) {
+      if(isConnected) {
+        this.$socket.sendObj({
+          action: 'join',
+          groupName: `/user:${this.group}`
+        });
+      } else {
+        this.$socket.sendObj({
+          action: 'leave',
+          groupName: `/user:${this.group}`
+        });
+      }
+    }
+  },
+  methods: {
+    closeSidebar() {
+      this.sidebarOpen && this.setSidebarOpen(false);
+    },
+    ...mapMutations([
+      'setSidebarOpen',
+      'showSignUp'
+    ]),
+    ...mapActions([
+      'loginUser',
+      'setChannelGroup',
+      'loadSettings',
+      'loadUsers',
+      'loadChannels',
+      'signUpUser'
+    ])
+  },
+  async mounted() {
+    const urlParams = new URLSearchParams(window.location.search);
+    this.group = urlParams.get('group');
+    this.name = urlParams.get('name');
+    this.avatar = urlParams.get('avatar');
+    this.email = urlParams.get('email');
+
+    if (this.group) {
+      this.setChannelGroup(this.group);
+      await Promise.all([
+        this.loadSettings(),
+        this.loadUsers(),
+        this.loadChannels()
+      ])
+    }
+
+    if (localStorage.uuid) {
+      try {
+        await this.loginUser({ 
+          name: this.name,
+          avatar: this.avatar,
+          email: this.email
+        });
+      } catch (e) {
+        this.showSignUp(true);
+        this.$notify({
+          group: 'app',
+          type: 'error',
+          title: 'Login Failed',
+          text: 'Please try again'
+        });
+      }
+    } else {
+      if((this.name || '').trim().length >= 2) {
+        await this.signUpUser({ 
+          name: this.name,
+          avatar: this.avatar,
+          email: this.email
+        });
+      } else {
+        this.showSignUp(true);
+      }
+    }
+
+    setTimeout(() => {
+      this.init = true;
+    }, 250);
+  }
+}
+</script>
+
+<style scoped lang="scss">
+#chat {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  left: 0;
+
+  @media only screen and (max-width: 768px) {
+    transition: left 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+  }
+
+  .loading {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    z-index: 2;
+  }
+
+  .sidebar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 250px;
+    padding: 20px 15px;
+    box-sizing: border-box;
+    background: #eaebef;
+    overflow: auto;
+    z-index: 2;
+
+    @media only screen and (max-width: 768px) {
+      left: -100%;
+      width: 100%;
+    }
+  }
+
+  .messenger {
+    position: absolute;
+    left: 250px;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    background: #fff;
+
+    @media only screen and (max-width: 768px) {
+      left: 0;
+    }
+  }
+
+  .v-align {
+    display: table;
+    margin: 0 auto;
+    height: 100%;
+    
+    > .inner {
+      display: table-cell;
+      vertical-align: middle;
+    }
+  }
+
+  .overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    cursor: pointer;
+    z-index: 2;
+    display: none;
+  }
+
+  &.sidebarOpen {
+
+    @media only screen and (max-width: 768px) {
+      left: 100%;
+    }
+
+    .overlay {
+
+      @media only screen and (max-width: 768px) {
+        display: block;
+      }
+    }
+  }
+}
+
+.fade-enter-active, .fade-leave-active {
+  transition: all 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+}
+
+.fade-enter, .fade-leave-to {
+  opacity: 0;
+}
+
+::-webkit-scrollbar-thumb {
+  border-color: #eaebef;
+}
+</style>

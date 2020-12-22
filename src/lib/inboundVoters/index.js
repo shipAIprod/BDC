@@ -122,10 +122,13 @@ const removeVoter = async (voterId) => {
   }
 };
 
+const getVoterId = ({ userId, phoneNumber }) =>  `${userId}-${phoneNumber}`;
+
 export default {
   batchAdd,
   removeBulk,
   removeAll,
   checkOwner,
-  removeVoter
+  removeVoter,
+  getVoterId
 };

@@ -3,7 +3,6 @@ node_modules
 .tmp
 .idea
 .publish
-/config
 /models
 npm-debug.log
 coverage
@@ -14,6 +13,7 @@ dev.db
 .elasticbeanstalk
 dump.rdb
 /public/nextgen
-/public/presentation
+/public/chat
+/views/nextgen.ejs
 /views/nextGen.ejs
-/views/presentation.ejs
+/views/chat.ejs

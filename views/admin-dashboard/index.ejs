@@ -7,7 +7,15 @@
       <link rel="icon" href="static/img/favicon.ico" type="image/x-icon" />
       <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
       <link rel="stylesheet" href="static/css/noty.css">
-      <link rel="stylesheet" href="static/css/admin.css">
+      <link rel="stylesheet" href="static/css/admin.css<%- versionSuffix %>">
+      <style>
+        .channel-list .empty {
+          display: none;
+        }
+        .channel-list .empty:last-child {
+          display: table-row;
+        }
+      </style>
     </head>
     <body>
 
@@ -191,10 +199,167 @@
               <option value="0">NO</option>
             </select>
           </div>
+          <div class="form-group">
+            <label for="enable-chat">Chat Enabled</label>
+            <select class="form-control" id="enable-chat">
+              <option selected="selected" value="1">YES</option>
+              <option value="0">NO</option>
+            </select>
+          </div>
         </div>
         <button type="submit" class="submit btn btn-success update">Update User Data</button>
       </div>
       <hr>
+      <div class="container user-info">
+        <div class="form-group">
+          <div class="row">
+            <div class="col-md-5 col-sm-5 col-lg-5">
+              <label for="file-phone-numbers">Upload CSV with phone numbers</label>
+              <input id="file-phone-numbers" type="file" name="filename" />
+            </div>
+          </div>
+          <div class="note-text">
+            Note: Phone numbers will be read from the first column only.
+            Shouldn't contain special characters and should already have 1 (US code) prefix added
+          </div>
+          <div>
+            <button id="upload-phone-numbers" class="btn btn-success">Save</button>
+          </div>
+        </div>
+        <br>
+        <div class="form-group">
+          <label for="remove-phone-numbers">Remove phone number</label>
+          <div class="row">
+            <div class="col-md-4 col-sm-4 col-lg-4">
+              <input id="inbound-phone" type="text" name="remove-phone" class="form-control " />
+            </div>
+            <div class="col-md-2 col-sm-2 col-lg-2 offset-md-2 offset-sm-2 offset-lg-2">
+              <button class="btn btn-danger" id="remove-inbound-phone">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <hr>
+
+      <div class="container user-info">
+        <h2>Chat</h2>
+        <ul class="nav nav-tabs">
+          <li class="active">
+            <a  href="#chatChannelListTab" data-toggle="tab">Channels</a>
+          </li>
+          <li>
+            <a  href="#chatUserListTab" data-toggle="tab">Users</a>
+          </li>
+          <li>
+            <a  href="#chatSettingsTab" data-toggle="tab">Settings</a>
+          </li>
+          <li>
+            <a id="chat-open">Open Chat</a>
+          </li>
+        </ul>
+
+        <div class="tab-content clearfix">
+          <div class="tab-pane active" id="chatChannelListTab">
+
+            <p style="text-align: right;">
+              <button class="btn btn-cm btn-danger" id="reset-messages">Reset Channel Group Messages</button>
+            </p>
+
+            <div class="channel-list">
+              <table class="table table-striped table-bordered">
+                <tr>
+                  <th width="1%">ID</th>
+                  <th width="33px">Avatar</th>
+                  <th>Name</th>
+                  <th>Description</th>
+                  <th width="1%"></th>
+                </tr>
+              </table>
+            </div>
+
+            <hr />
+
+            <h4 style="text-align: center;">Add new channel</h4>
+            <div>
+              <div class="form-group">
+                <label for="channel-id">Channel Id</label>
+                <input class="form-control" name="" id="channel-id" type="text" />
+              </div>
+              <div class="form-group">
+                <label for="channel-name">Channel Name</label>
+                <input class="form-control" name="" id="channel-name" type="text" />
+              </div>
+              <div class="form-group">
+                <label for="channel-avatar">Channel Avatar</label>
+                <img id="sampleChannelAvatar" class="hide" src ="" width="33" height="33" />
+                <input type="file" id="channel-avatar" name="filename">
+              </div>
+              <div class="form-group">
+                <label for="channel-description">Channel Description</label>
+                <textarea class="form-control" id="channel-description"></textarea>
+              </div>
+              <div class="form-group">
+                <button class="btn btn-cm btn-success" id="add-channel-button">Add Channel</button>
+              </div>
+            </div>
+            <div class="message-reset-block">
+
+            </div>
+          </div>
+
+          <div class="tab-pane" id="chatUserListTab">
+
+            <p style="text-align: right;">
+              <button class="btn btn-cm btn-danger" id="remove-all-users">Remove All Users</button>
+            </p>
+
+            <div class="user-list">
+              <table class="table table-striped table-bordered">
+                <tr>
+                  <th width="1%">UUID</th>
+                  <th width="33px">Avatar</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th width="1%"></th>
+                </tr>
+              </table>
+            </div>
+
+            <hr />
+            <h4 style="text-align: center;">Add new sponsor</h4>
+            <div>
+              <div class="form-group">
+                <label for="user-name">Name</label>
+                <input class="form-control" name="" id="user-name" type="text" required />
+              </div>
+              <div class="form-group">
+                <label for="user-email">Email</label>
+                <input class="form-control" name="" id="user-email" type="email" required />
+              </div>
+              <div class="form-group">
+                <label for="user-avatar">User Avatar</label>
+                <img id="sampleUserAvatar" class="hide" src ="" width="33" height="33" />
+                <input type="file" id="user-avatar" name="filename">
+              </div>
+              <div class="form-group">
+                <button type="submit" class="btn btn-cm btn-success" id="add-user-button">Add Sponsor</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane" id="chatSettingsTab">
+            <textarea id="chatSettings"></textarea>
+            <button class="btn btn-cm btn-success" id="update-chat-settings-button">Update</button>
+          </div>
+        </div>
+
+      </div>
+
+      <hr>
+
       <div class="container send-notifications">
         <h2>Notify Users</h2>
         <div class="form-group">
@@ -212,6 +377,9 @@
         <button class="send-notification btn btn-success">Send</button>
       </div>
       <hr>
+      <div class="container appsumo-admin">
+        <button class="appsumo-users btn btn-success">Get Appsumo users CSV</button>
+      </div>
 
       <div class='template'>
         <div class='checkbox'>
@@ -227,6 +395,38 @@
             </td>
           </tr>
         </table>
+
+        <table>
+          <tr class="channel-item">
+            <td class="col-md-3 channel-id"></td>
+            <td class="col-md-3 channel-avatar"><img src="" width="33" height="33" /></td>
+            <td class="col-md-3 channel-name"></td>
+            <td class="col-md-3 channel-description"></td>
+            <td class="col-md-3">
+              <button class="btn btn-warning btn-sm download-channel">Download</button>
+              <button class="btn btn-danger btn-sm delete-channel">Delete</button>
+            </td>
+          </tr>
+          <tr class="user-item">
+            <td class="col-md-3 user-uuid"></td>
+            <td class="col-md-3 user-avatar"><img src="" width="33" height="33" /></td>
+            <td class="col-md-3 user-name"></td>
+            <td class="col-md-3 user-email"></td>
+            <td class="col-md-3 user-role"></td>
+            <td class="col-md-3">
+              <button class="btn btn-danger btn-sm delete-chat-user">Delete</button>
+            </td>
+          </tr>
+        </table>
+
+        <table>
+          <tr class="empty empty-channel-list">
+            <td colspan="5">no channels found</td>
+          </tr>
+          <tr class="empty empty-user-list">
+            <td colspan="5">no users found</td>
+          </tr>
+        </table>
       </div>
 
       <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.4/jquery.min.js"></script>
@@ -234,9 +434,10 @@
       <script src="static/js/lib/noty.min.js"></script>
       <script src="static/js/utils.js"></script>
       <script src="static/js/utils/uiNotification.js"></script>
-      <script src="static/js/admin-dash.js"></script>
+      <script src="static/js/admin-dash.js<%- versionSuffix %>"></script>
       <script>
         const basePath = '<%- basePath %>';
+        const baseGWPath = '<%- baseGWPath %>';
         const redirectPath = '<% redirectPath %>';
       </script>
     </body>

@@ -10,6 +10,7 @@ import addKeyword from '../../controllers/poll/DDB/addPollKeyword';
 import removeKeyword from '../../controllers/poll/DDB/removePollKeyword';
 import getKeyLetter from '../../controllers/poll/DDB/getKeyLetter';
 import * as permissionApi from '../permissions';
+import * as userApi from '../users';
 
 const router = express.Router();
 
@@ -23,6 +24,7 @@ router.post('/controls/:operation', controller.singleOperation);
 router.post('/controls', controller.updateUserData());
 router.get('/user/endpoint/voters', controller.getVotersInfo);
 router.post('/notifyUsers', controller.notifyUsers);
+router.get('/appsumo/users', controller.getAllAppSumoUsers);
 
 router.use('/messagingService', require('../messagingService'));
 
@@ -41,5 +43,12 @@ router.get('/poll/list/:userId', pollService.addUserId, pollList, pollListServic
 router.post('/keyword', addKeyword);
 router.delete('/keyword', removeKeyword);
 router.get('/keyword/:userId', getKeyLetter);
+
+router.param('userId',
+  userApi.attachToRequest
+);
+router.use(['/:userId/inboundPhoneNumber', '/:userId/inboundPhoneNumbers'],
+  require('./inboundPhoneNumbers')
+);
 
 module.exports = router;

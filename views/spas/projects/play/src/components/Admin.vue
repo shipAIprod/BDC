@@ -13,6 +13,10 @@
       <input type="checkbox" id="showResults" v-model="showResults">
     </div>
     <div class="row">
+      <label for="makeHorizontal">Horizontal</label>
+      <input type="checkbox" id="makeHorizontal" v-model="makeHorizontal">
+    </div>
+    <div class="row">
       <label for="showAnimatedBackground">Animated Background</label>
       <input type="checkbox" id="showAnimatedBackground" v-model="showAnimatedBackground">
     </div>
@@ -111,6 +115,14 @@ export default {
       },
       set() {
         this.toggleSetting('showResults');
+      }
+    },
+    makeHorizontal: {
+      get() {
+        return this.$store.state.isHorizontal;
+      },
+      set() {
+        this.toggleSetting('isHorizontal');
       }
     },
     showAnimatedBackground: {

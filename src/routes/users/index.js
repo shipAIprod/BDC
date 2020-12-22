@@ -26,13 +26,13 @@ router.get('/features',
 router.put('/feature/property',
   userApi.setProperty
 );
-router.post('/inboundVoters',
+router.post('/:userId/inboundVoters',
   userApi.addInboundVoters
 );
-router.delete('/inboundVoters/all',
+router.delete('/:userId/inboundVoters/all',
   userApi.removeAllInboundVoters
 );
-router.delete('/inboundVoter/:voterId',
+router.delete('/:userId/inboundVoter/:voterId',
   userApi.allowedToRemoveVoter,
   userApi.removeInboundVoter
 );
@@ -80,6 +80,9 @@ router.get('/:userId/features',
 );
 router.put('/:userId/feature/property',
   userApi.setProperty
+);
+router.use(['/:userId/chat'],
+  require('../chat')
 );
 
 module.exports = router;

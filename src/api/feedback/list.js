@@ -127,11 +127,12 @@ export async function getCount(req, res, next) {
         pollId,
         type,
         checkProfanity,
+        checkModeration,
         hasVote
       }
     } = req;
 
-    const moderationEnabled = await isModerationEnabled(userId);
+    const moderationEnabled = checkModeration ? await isModerationEnabled(userId) : false;
     feedbackCountAggregator({
       userId,
       pollId,

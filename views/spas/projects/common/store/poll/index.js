@@ -11,17 +11,16 @@ export default {
     isActive: true,
     question: '',
     options: [],
-    selectedOption: null,
     totalVotes: 0,
     showTimer: false,
     showThankYou: true,
     showAnimatedBackground: false,
-    showMultiVote: false,
     showAdmin: false,
     cornerStyle: 'round',
     fontProvider: 'google',
     generalLimit: 1,
     fontId: 'Open Sans',
+    WEBIsHorizontal: false,
     stayTunedBackground: null,
     stayTunedTemplate: 'spectrum',
     fontLoaded: false,
@@ -74,6 +73,7 @@ export default {
     permissions: window.permissions
   },
   getters: {
+<<<<<<< HEAD:views/spas/projects/common/store/poll/index.js
     pollWebsocketRequests(state) {
       const connectionRequests = [{
         action: 'join',
@@ -84,6 +84,11 @@ export default {
         groupName: `/poll:${state.oldPollId}`
       });
       return connectionRequests;
+=======
+    showMultiVote() {
+      // @todo should be changed when there is a new property for multi-voting
+      return false;
+>>>>>>> production:views/nextgen/src/store/index.js
     },
     getOptionById: (state) => (id) => {
       return state.options.find((option) => option.id === id);
@@ -91,8 +96,14 @@ export default {
     backgroundURL(state) {
       return (state.WEBBackgroundURI || '') === 'none' ? '' : `${(state.WEBBackgroundURI || '').includes('http') ? '' : state.templateLinks.staticContent}${state.WEBBackgroundURI}`;
     },
-    getSelectedOptions(state) {
-      return state.options.find(({ selected }) => selected);
+    selectedOptions(state) {
+      return state.options.filter(({ selected }) => selected);
+    },
+    selectedMaxOptions(state) {
+      const selectedOptions = state.options.filter(({ selected }) => selected);
+      return 1 === selectedOptions.length;
+      // @todo will need this when when adding new property for multi-voting
+      // return state.generalLimit === selectedOptions.length;
     },
     fontFamilyCSS(state) {
       return `${state.fontId}`;
@@ -154,9 +165,6 @@ export default {
     accountName(state) {
       return state.accountName;
     },
-    someSelected(state) {
-      return state.options.some(({ selected }) => selected);
-    },
     formattedWEBStoryLinkImage(state) {
       return (state.WEBStoryLinkImage && !state.WEBStoryLinkImage.lastIndexOf('http', 0) === 0)
         ? 'http://' + state.WEBStoryLinkImage
@@ -198,11 +206,9 @@ export default {
     completeVoting(state) {
       state.votingComplete = true;
     },
-    toggleVote(state, optionId) {
-      state.selectedOption = state.options.find(({ id }) => id === optionId);
-      if (state.generalLimit === 1) {
-        state.selectedOption.selected = !state.selectedOption.selected;
-      }
+    toggleSelection(state, optionId) {
+      const selectedOption = state.options.find(({ id }) => id === optionId);
+      selectedOption.selected = !selectedOption.selected;
     },
     setCornerStyle(state, cornerStyle) {
       ['round', 'square'].includes(cornerStyle)
@@ -297,25 +303,21 @@ export default {
       console.log('updateOptionsResult', state.options, state.totalVotes);
     },
     updateOptionsResultFromVotes(state, votes) {
-      const votedOptionIds = [];
-      let numVotes = 0;
-      state.options = state.options.map((option) => {
-        if (typeof votes[option.id] === 'number') {
-          votedOptionIds.push(option.id);
-          option.percent = ((option.percent * state.totalVotes / 100) + votes[option.id]) / (state.totalVotes + votes[option.id]) * 100;
-          state.totalVotes += votes[option.id];
-          ++numVotes;
-        }
-        return option;
-      });
-      state.options = state.options.map((option) => {
-        if (!votedOptionIds.includes(option.id)) {
-          option.percent = (option.percent * (state.totalVotes - numVotes) / 100) / (state.totalVotes) * 100;
-        }
-        return option;
-      });
-
-      console.log('updateOptionsResultFromVotes', state.options, state.totalVotes);
+      for (const optionId in votes) {
+        state.options = state.options.map((option) => {
+          if (option.id === +optionId) {
+            option.percent = ((option.percent * state.totalVotes / 100) + votes[optionId]) / (state.totalVotes + votes[optionId]) * 100;
+            state.totalVotes += votes[optionId];
+          }
+          return option;
+        });
+        state.options = state.options.map((option) => {
+          if (option.id !== +optionId) {
+            option.percent = (option.percent * (state.totalVotes - votes[optionId]) / 100) / (state.totalVotes) * 100;
+          }
+          return option;
+        });
+      }
     },
     computeDisplayPercentages(state) {
       let runningTotal = 0;
@@ -358,10 +360,6 @@ export default {
         commit('setActive', isActive);
         commit('setQuestion', question);
         commit('setType', type);
-        options.forEach((option) => {
-          const original = getters.getOptionById(option.id) || {};
-          option.percentage = option.percentage || original.percent || 0;
-        });
         commit('setOptions', {
           options,
           WEBCorrectOptionId: settings.WEBCorrectOptionId,
@@ -428,7 +426,8 @@ export default {
             poll_setting: {
               WEBTemplateName: 'nextGen',
               WEBBackgroundURI: state.previewData.poll_setting.WEBBackgroundURI,
-              fontId: state.previewData.poll_setting.fontId
+              fontId: state.previewData.poll_setting.fontId,
+              WEBIsHorizontal: state.previewData.poll_setting.WEBIsHorizontal
             },
             poll_questions  : [{
               question: state.previewData.poll_questions[0].question,
@@ -481,12 +480,11 @@ export default {
     timeExpired({ commit }) {
       commit('disableVoting');
     },
-    async vote({ commit, state }, { optionId, recaptchaToken }) {
-      commit('toggleVote', optionId);
-      if (!state.showMultiVote) {
-        state.generalLimit === 1 && commit('disableVoting');
-        commit('completeVoting');
+    async vote({ dispatch, getters, state }, { recaptchaToken }) {
+      dispatch('completeVoting');
+      const options = getters.selectedOptions;
 
+      for (const { id: optionId } of options) {
         await axios.post(state.templateLinks.submitVote, {
           id: optionId,
           pollId: state.pollId,
@@ -497,8 +495,8 @@ export default {
         });
       }
     },
-    completeVoting({ commit, state }) {
-      state.generalLimit === 1 && commit('disableVoting');
+    completeVoting({ commit }) {
+      commit('disableVoting');
       commit('completeVoting');
     },
     setCornerStyle({ commit }, cornerStyle) {
@@ -554,9 +552,12 @@ export default {
           }
         } = data;
 
-        delta ?
-          commit('setWebVotingEnabled', set) :
+        if (delta) {
+          commit('setWebVotingEnabled', set);
+        } else {
           dispatch('savePollSettings', set);
+          dispatch('loadPollResults');
+        }
       } catch (e) {
         // @todo: Sentry
         console.log('updatePollSettings err', e);
