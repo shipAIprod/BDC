@@ -1,5 +1,6 @@
 'use strict';
 
+const { Op } = require('sequelize');
 const ddb = require('../src/api/migrate/DDBConnection');
 
 const processLimit = 100;
@@ -53,7 +54,10 @@ module.exports = {
         const users = (await queryInterface.select('', 'invites', {
           where: {
             isDeleted: false,
-            userId: admin.userId
+            userId: admin.userId,
+            invitedUserId: {
+              [Op.ne]: null
+            }
           }
         })).map(({ invitedUserId: userId }) => userId);
         users.push(admin.userId);
