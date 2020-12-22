@@ -12,6 +12,7 @@ export default {
     accountName: '',
     eventCode: '',
     logo: '',
+    sizeLimit: 5,
     uploadInProgress: false,
     urls: JSON.parse(window.urls),
     assetsBase: window.assetsLink
@@ -73,11 +74,11 @@ export default {
         });
       }
     },
-    async uploadLogo({ state, commit, dispatch }, { file, onUploadProgress }) {
+    async uploadAsset({ state }, { file, type, onUploadProgress }) {
       try {
         if (this.uploadInProgress) return;
         const formData = new FormData();
-        if (file.size / Math.pow(1024, 2) >= sizeLimit) {
+        if (file.size / Math.pow(1024, 2) >= this.sizeLimit) {
           throw new Error('SIZE_LIMIT');
         }
         formData.append('filename', file);
@@ -88,7 +89,7 @@ export default {
             uploadedFile
           }
         } = await axios.post(
-          state.urls.uploadImageLink + 'logo', // presentationBackground // @todo: more to the page settings store, or maybe generalize the upload method to utils first, and then both stores can use it
+          `${state.urls.uploadImageLink}${type}`,
           formData,
           {
             onUploadProgress,
@@ -97,24 +98,23 @@ export default {
             }
           }
         );
-        commit('setLogo', `${this.assetsBase}${uploadedFile}`);
-        await utils.wait();
-        await dispatch('assignUserLogo');
         this.uploadInProgress = false;
+        return `${this.assetsBase}${uploadedFile}`;
       } catch (e) {
         throw new BallotError({
           message: e,
-          id: 'UPLOAD_LOGO',
+          id: 'UPLOAD_ASSET',
           statusCode: 400
         });
       }
     },
-    async assignUserLogo({ state }) {
+    async assignAsset({ state }, { assetPath, type, pollId }) {
       try {
         await axios.put(
-          state.urls.userLogo,
+          `${state.urls.assignAsset}/${type}`,
           {
-            logo: state.logo
+            assetPath,
+            pollId
           },
           {
             headers: {

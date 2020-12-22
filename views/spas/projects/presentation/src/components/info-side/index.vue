@@ -6,6 +6,7 @@
             <img src="@/assets/img/qr.jpg" alt="QR">
         </div>
         <h3 v-if="WEBVotingEnabled">or join at<br/><strong>swiftpolling.com</strong><span class="badge">#{{eventCode}}</span></h3>
+        <!-- @todo: Add here user logo -->
     </div>
 </template>
 

@@ -86,6 +86,10 @@ let PollSetting = database.define('poll_setting', {
     type: Sequelize.STRING,
     allowNull: false,
     defaultValue: 'google'
+  },
+  presentationBackground: {
+    type: Sequelize.STRING,
+    allowNull: true
   }
 }, {
   timestamps: false

@@ -51,6 +51,7 @@ export default {
     votingEnabled: true,
     votingComplete: false,
     type: 'poll',
+    presentationBackground: '',
 
     // FROM EJS
     staticContentLink: window.staticContentLink,
@@ -218,6 +219,9 @@ export default {
     },
     setType(state, type) {
       state.type = type;
+    },
+    setPresentationBackground(state, background) {
+      state.presentationBackground = background;
     },
     setOptions(state, { options, WEBCorrectOptionId, WEBShowCorrectOption, playLink }) {
       state.options = options.map(({

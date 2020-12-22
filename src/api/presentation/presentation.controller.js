@@ -10,6 +10,7 @@ import model from '../../controllers/model/template';
 import BallotError from '../../lib/errors/BallotError';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as userLib from '../../lib/users';
+import * as pollLib from '../../lib/poll';
 
 export const getPresentationPage = (req, res) => {
   if (!req.query.id && !req.query.eId) {
@@ -118,6 +119,7 @@ const getPresentationPageModel = ({ initPollId, options = {}, mergeProps = {} })
       feedback: `${viewModel.basePath}presentation/poll/feedback`,
       userData: `${viewModel.basePath}presentation/user/data`,
       userLogo: `${viewModel.basePath}presentation/user/logo`,
+      assignAsset: `${viewModel.basePath}presentation/asset/`,
       login: `${viewModel.basePath}presentation/login`,
       log: `${viewModel.basePath}api/v1/open/log`,
       customTemplate: `${viewModel.basePath}presentation/custom`,
@@ -279,16 +281,46 @@ export const getUserData = async (req, res, next) => {
   }
 };
 
-export const assignUserLogo = [
-  checkBody('logo').isString().not().isEmpty(),
+const supportedAssetTypes = ['logo', 'presentationBackground'];
+export const assignAsset = [
+  checkBody('assetPath').isString().not().isEmpty(),
+  checkBody('pollId').optional().isNumeric(),
   handleValidationErrors,
-  async (req, res) => {
+  async (req, res, next) => {
     try {
-      await userLib.setUserLogo(req.body.logo, req.user.id);
+      const {
+        params: {
+          assetType: type
+        },
+        body: {
+          assetPath,
+          pollId
+        },
+        user: {
+          id: userId
+        }
+      } = req;
+      if (!supportedAssetTypes.includes(type)) {
+        throw new BallotError({
+          message: 'Unknown asset type',
+          id: 'ASSIGN_ASSET',
+          statusCode: 400
+        });
+      }
+      switch (type) {
+        case 'logo':
+          await userLib.setUserLogo(assetPath, userId);
+          break;
+        case 'presentationBackground':
+          await pollLib.assignPresentationBackground({
+            assetPath,
+            pollId
+          });
+          break;
+      }
       res.sendStatus(200);
     } catch (e) {
-      // TODO: replace with next(e) pattern
-      res.sendStatus(400);
+      next(e);
     }
   }
 ];
