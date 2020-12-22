@@ -247,7 +247,7 @@ const getPlansByCharacteristics = async ({ location, userStatus, length, isRecur
     ]
   })));
 
-const createPlanLimit = async ({ planId, value, limitId = 1 }) =>
+const createPlanLimit = async ({ planId, value, limitId }) =>
   await PlanLimit.build({
     planId,
     limitId,
