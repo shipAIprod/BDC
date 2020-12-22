@@ -7,23 +7,25 @@ import PlanLocation from '../../models/plan_location';
 import Limit from '../../models/limit';
 import Feature from '../../models/feature';
 import PlanFeature from '../../models/plan_feature';
-const { Op } = require("sequelize");
+const { Op } = require('sequelize');
 
 const planResponseLimitId = 1;
+const planParticipantLimitId = 2;
 
 const normalizePlanInfo = (plansInfo) =>
   plansInfo.map((plan) => {
-    if(plan) {
+    if (plan) {
       plan = plan.dataValues;
       Object.assign(plan, {
         name: plan.plan_tier.name,
         location: plan.plan_location.name,
         userStatus: plan.plan_user_status.name,
         length: plan.plan_length.name,
-        responses: plan.plan_limits.length > 0 ? plan.plan_limits[0].value : 0
+        responses: ((plan.plan_limits || []).find(({ limitId }) => limitId === planResponseLimitId) || {}).value,
+        participants: ((plan.plan_limits || []).find(({ limitId }) => limitId === planParticipantLimitId) || {}).value
       });
       plan.features = [];
-      for(const i in plan.plan_tier.plan_features) {
+      for (const i in plan.plan_tier.plan_features) {
         const featureInfo = plan.plan_tier.plan_features[i];
         plan.features.push({
           name: featureInfo.feature.name,
@@ -69,7 +71,7 @@ const getPlanByExternalId = async (externalId) =>
   })])[0];
 
 const getPlanById = (planId, successClb, errorClb) => {
-  if(!planId) {
+  if (!planId) {
     return errorClb(true);
   }
   Plan.findOne({
@@ -92,15 +94,14 @@ const getPlanById = (planId, successClb, errorClb) => {
       PlanLength
     ]
   })
-  .then(plan => {
+  .then((plan) => {
     if (plan) {
       successClb(normalizePlanInfo([plan])[0]);
     } else {
       errorClb(true);
     }
   })
-  .catch(err => {
-    console.log('error when getting plan by id', planId, err);
+  .catch((err) => {
     errorClb(err);
   });
 };
@@ -146,14 +147,13 @@ const getPlans = (successClb, errorClb, keepEnterprise = false) => {
       ['price', 'ASC'],
     ]
   })
-  .then(planList => {
+  .then((planList) => {
     if (planList) {
       successClb(filterOutSpecialPlans(normalizePlanInfo(planList), keepEnterprise));
     } else {
       errorClb(true);
     }
-  }).catch(err => {
-    console.log(err);
+  }).catch((err) => {
     errorClb(err);
   });
 };
@@ -248,11 +248,11 @@ const getPlansByCharacteristics = async ({ location, userStatus, length, isRecur
     ]
   })));
 
-const createPlanLimit = async ({ planId, responses }) =>
+const createPlanLimit = async ({ planId, value, limitId }) =>
   await PlanLimit.build({
     planId,
-    limitId: planResponseLimitId,
-    value: responses
+    limitId,
+    value
   }).save();
 
 const createPlan = async ({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId }) =>
@@ -266,13 +266,32 @@ const createPlan = async ({ externalId, price, recurringPrice, tierId, locationI
     lengthId
   }).save();
 
-const setupNewPlan = async ({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId, responses }) => {
+const setupNewPlan = async ({
+  externalId,
+  price,
+  recurringPrice,
+  tierId,
+  locationId,
+  userStatusId,
+  lengthId,
+  responses,
+  participants
+}) => {
   price = price || null;
   const plan = await createPlan({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId });
-  if(plan) {
-    await createPlanLimit({ planId: plan.id, responses });
+  if (plan) {
+    await createPlanLimit({
+      planId: plan.id,
+      limitId: planResponseLimitId,
+      value: responses
+    });
+    participants && await createPlanLimit({
+      planId: plan.id,
+      limitId: planParticipantLimitId,
+      value: participants
+    });
   }
-}
+};
 
 const unlinkPlan = async (externalId) =>
   await Plan.update({
@@ -292,15 +311,34 @@ const updatePlanResponses = async ({ planId, responses }) =>
       limitId: planResponseLimitId
     }
   })
-  .then(async (status) => !status[0] && await createPlanLimit({ planId, responses }));
+  .then(async (status) => !status[0] && await createPlanLimit({
+    planId,
+    limitId: planResponseLimitId,
+    value: responses
+  }));
 
-const updatePlan = ({ planId, externalId, price, recurringPrice, responses }) => {
+const updatePlanParticipants = async ({ planId, participants }) =>
+  await PlanLimit.update({
+    value: participants
+  }, {
+    where: {
+      planId,
+      limitId: planParticipantLimitId
+    }
+  })
+  .then(async (status) => !status[0] && await createPlanLimit({ 
+    planId,
+    limitId: planParticipantLimitId,
+    value: participants
+  }));
+
+const updatePlan = ({ planId, externalId, price, recurringPrice, responses, participants }) => {
   const params = {
     externalId
   };
   const updates = [];
   params.price = price || null;
-  if(recurringPrice) {
+  if (recurringPrice) {
     params.recurringPrice = recurringPrice;
   }
   updates.push(Plan.update(params, {
@@ -309,6 +347,7 @@ const updatePlan = ({ planId, externalId, price, recurringPrice, responses }) =>
     }
   }));
   responses && updates.push(updatePlanResponses({ planId, responses }));
+  participants && updates.push(updatePlanParticipants({ planId, participants }));
   return Promise.all(updates);
 };
 
@@ -323,4 +362,3 @@ export default {
   unlinkPlan,
   updatePlan
 };
-
