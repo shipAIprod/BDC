@@ -56,7 +56,8 @@ export default {
   computed: {
     ...mapGetters([
       'showInstructions',
-      'hideResults'
+      'hideResults',
+      'pptAddinMainPage'
     ]),
     ...mapState({
       isActive: (state) => state.poll.isActive
@@ -76,7 +77,7 @@ export default {
       'toggleActive'
     ]),
     goToPPTAddinPollsPage() {
-      window.location.href = urls.PPTAddinMainPage;
+      window.location.href = this.pptAddinMainPage;
       // @todo: Google slides integration
     },
     async loadNextPoll() {

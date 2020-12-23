@@ -284,7 +284,6 @@ export const getUserData = async (req, res, next) => {
 const supportedAssetTypes = ['logo', 'presentationBackground'];
 export const assignAsset = [
   checkBody('assetPath').isString().not().isEmpty(),
-  checkBody('pollId').optional().isNumeric(),
   handleValidationErrors,
   async (req, res, next) => {
     try {
@@ -293,12 +292,12 @@ export const assignAsset = [
           assetType: type
         },
         body: {
-          assetPath,
-          pollId
+          assetPath
         },
         user: {
           id: userId
-        }
+        },
+        pollId
       } = req;
       if (!supportedAssetTypes.includes(type)) {
         throw new BallotError({

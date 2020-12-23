@@ -30,9 +30,6 @@ export default {
     backgroundColor(state) {
       return state.properties.backgroundColor;
     },
-    backgroundImage(state) {
-      return state.properties.backgroundImage;
-    },
     fontFamily(state) {
       return state.properties.fontFamily;
     },

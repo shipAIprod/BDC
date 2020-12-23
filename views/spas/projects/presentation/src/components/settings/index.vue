@@ -61,7 +61,10 @@
           <color-picker :colorsData="colorsData" :colorId="'backgroundColor'"></color-picker>
 
           <p class="form-label">Background Image</p>
-          <file-upload :type="'presentationBackground'" :imgSize="'300x140px JPG or PNG'"></file-upload>
+          <file-upload :type="'presentationBackground'" :imgSize="'1280x720px JPG or PNG'"></file-upload>
+
+          <p class="form-label">Logo Image</p>
+          <file-upload :type="'logo'" :imgSize="'300x140px JPG or PNG'"></file-upload>
 
           <h5>Text</h5>
 

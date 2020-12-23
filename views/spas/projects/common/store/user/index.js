@@ -23,6 +23,9 @@ export default {
         action: 'join',
         groupName: `/poll:${state.accountName}`
       }];
+    },
+    pptAddinMainPage(state) {
+      return state.urls.PPTAddinMainPage;
     }
   },
   mutations: {
@@ -99,7 +102,7 @@ export default {
           }
         );
         this.uploadInProgress = false;
-        return `${this.assetsBase}${uploadedFile}`;
+        return `${state.assetsBase}${uploadedFile}`;
       } catch (e) {
         throw new BallotError({
           message: e,
@@ -108,13 +111,12 @@ export default {
         });
       }
     },
-    async assignAsset({ state }, { assetPath, type, pollId }) {
+    async assignAsset({ state }, { assetPath, type, pollId = 0 }) {
       try {
         await axios.put(
-          `${state.urls.assignAsset}/${type}`,
+          `${state.urls.assignAsset}${type}?id=${pollId}`,
           {
-            assetPath,
-            pollId
+            assetPath
           },
           {
             headers: {

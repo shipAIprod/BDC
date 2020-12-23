@@ -6,8 +6,8 @@
       }"
       :style="{
         color: '#102037',
-        backgroundColor,
-        backgroundImage
+        backgroundColor: presentationBackground ? '' : backgroundColor,
+        backgroundImage: `url(${presentationBackground})`
       }">  <!-- @todo: Replace all constants with vars in page settings store, poll store, etc -->
         <div class="ex-poll-head">
           <div v-if="false" class="ex-poll-headimg">
@@ -42,14 +42,14 @@ export default {
   computed: {
     ...mapGetters([
       'backgroundColor',
-      'backgroundImage',
       'fontColor',
       'fontFamily'
     ]),
     ...mapState({
       options: (state) => state.poll.options,
       question: (state) => state.poll.question,
-      type: (state) => state.poll.type
+      type: (state) => state.poll.type,
+      presentationBackground: (state) => state.poll.presentationBackground
     })
   }
 }

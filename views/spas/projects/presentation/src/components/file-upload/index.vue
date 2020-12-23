@@ -14,7 +14,7 @@
 </template>
 
 <script>
-import { mapMutations, mapActions, mapState } from 'vuex';
+import { mapMutations, mapActions, mapState, mapGetters } from 'vuex';
 
 import SvgIcon from '../svg-icon/';
 
@@ -39,7 +39,10 @@ export default {
     ...mapState({
       uploadInProgress: (state) => state.user.uploadInProgress,
       sizeLimit: (state) => state.user.sizeLimit
-    })
+    }),
+    ...mapGetters([
+      'pollId'
+    ])
   },
   methods: {
     ...mapActions([
@@ -48,7 +51,7 @@ export default {
     ]),
     ...mapMutations([
       'setLogo',
-      'setPresenationBackground'
+      'setPresentationBackground'
     ]),
     async onFileChange(e) {
       if(!e.target.files.length) return;
@@ -69,9 +72,15 @@ export default {
             // @todo progress bar logic, or maybe update a noty
           }
         });
-        commit(this.type === 'logo' ? 'setLogo' : 'setPresenationBackground', assetPath);
-        await utils.wait();
+        console.log('test1', assetPath);
+        this[this.type === 'logo' ? 'setLogo' : 'setPresentationBackground'](assetPath);
+        await this.assignAsset({
+          assetPath,
+          type: this.type,
+          pollId: this.pollId
+        });
       } catch(e) {
+        console.log('test2', e);
         this.$notify({
           group: 'general',
           title: 'Failed to upload',

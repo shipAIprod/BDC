@@ -73,7 +73,6 @@ export default {
     permissions: window.permissions
   },
   getters: {
-<<<<<<< HEAD:views/spas/projects/common/store/poll/index.js
     pollWebsocketRequests(state) {
       const connectionRequests = [{
         action: 'join',
@@ -84,11 +83,10 @@ export default {
         groupName: `/poll:${state.oldPollId}`
       });
       return connectionRequests;
-=======
+    },
     showMultiVote() {
       // @todo should be changed when there is a new property for multi-voting
       return false;
->>>>>>> production:views/nextgen/src/store/index.js
     },
     getOptionById: (state) => (id) => {
       return state.options.find((option) => option.id === id);
