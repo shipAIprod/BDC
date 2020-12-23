@@ -11,7 +11,7 @@ const processInActiveStripePlan = async (externalId) => {
 };
 
 // We either link to this Stripe plan, or create it
-const processActiveStripePlan = async ({ planName, planLength, externalId, price, recurringPrice, responses }) => {
+const processActiveStripePlan = async ({ planName, planLength, externalId, price, recurringPrice, responses, participants }) => {
   const [tier, location, userStatus] = planName.split('.');
   const Tier = await PlanCharacteristics.tier(tier);
   const Location = await PlanCharacteristics.location(location);
@@ -38,6 +38,7 @@ const processActiveStripePlan = async ({ planName, planLength, externalId, price
       price,
       recurringPrice: recurringPrice / (Length.name === 'year' ? 12 : 1),
       responses: responses / (Length.name === 'year' ? 12 : 1),
+      participants
     });
   } else {
     console.log('Creating new plan');
@@ -47,6 +48,7 @@ const processActiveStripePlan = async ({ planName, planLength, externalId, price
       price,
       recurringPrice: recurringPrice / (Length.name === 'year' ? 12 : 1),
       responses: responses / (Length.name === 'year' ? 12 : 1),
+      participants
     }));
   }
 };
@@ -72,7 +74,8 @@ const handle = async (event) => {
         metadata: {
           show: showPlan,
           oneTime: price,
-          responses
+          responses,
+          participants
         },
         nickname: planName,
         interval: planLength
@@ -85,7 +88,8 @@ const handle = async (event) => {
         externalId,
         recurringPrice: Math.round(amount / 100),
         price,
-        responses
+        responses,
+        participants
       });
     break;
   }
