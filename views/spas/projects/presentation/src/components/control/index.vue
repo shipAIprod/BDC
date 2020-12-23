@@ -5,7 +5,7 @@
       <svg-icon icon="drag"></svg-icon>
     </div>
     <div class="ex-ctrl-main">
-      <a href="#" class="btn btn-outline" @click="goToPPTAddinPollsPage">
+      <a href="#" class="btn btn-outline" @click="goToPPTAddinPollsPage" v-if="showPollPageButton">
         <fa-icon icon="list-ul" />
       </a>
       <a href="#" class="btn btn-outline" @click="changeActiveState">
@@ -53,6 +53,11 @@ export default {
   components: {
     'svg-icon': SvgIcon
   },
+  data() {
+    return {
+      showPollPageButton: false
+    };
+  },
   computed: {
     ...mapGetters([
       'showInstructions',
@@ -80,10 +85,19 @@ export default {
       window.location.href = this.pptAddinMainPage;
       // @todo: Google slides integration
     },
+    isPptAddIn() {
+      return new Promise((y) => {
+        Office.initialize = function () {};
+        Office.onReady((info) => 
+          y(info && info.host && info.platform)
+        );
+      });
+    },
     async loadNextPoll() {
       try {
         const pollId = await this.getNextPollId();
         this.setPollId(pollId);
+        this.showPollPageButton = await this.isPptAddIn();
         await utils.wait();
         await this.loadPollSettings();
         await this.loadPollResults();
