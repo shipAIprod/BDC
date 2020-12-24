@@ -240,11 +240,14 @@ export const isAdmin = (user) => user.groups && user.groups.some(({ name }) => g
 
 export const isPasswordRequired = (user) => (!user.password || user.password.length === 0);
 
+export const isWebOnly = (user) => user.plan && planLib.isWebOnly(user.plan);
+
 export const toJSON = (user) => {
   const copy = {
     ...user,
     isFreeAccount: isFreeAccount(user),
     isAdmin: isAdmin(user),
+    isWebOnly: isWebOnly(user),
     canGamify: (+(user.endpoint_settings || [{ canGamify: false }])[0].canGamify) === 1
   };
   delete copy.password;
