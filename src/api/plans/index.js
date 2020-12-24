@@ -12,7 +12,8 @@ export const getAll = async (req, res) => {
     location,
     userStatus,
     isRecurring,
-    responses
+    responses,
+    webOnly
   } = req.query;
   if (!location || !userStatus) {
     return res.json([]);
@@ -22,7 +23,8 @@ export const getAll = async (req, res) => {
     location,
     userStatus,
     isRecurring: +isRecurring || null,
-    responses: responses || null
+    responses: responses || null,
+    webOnly: webOnly || null
   }));
 };
 

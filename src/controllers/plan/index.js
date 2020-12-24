@@ -199,12 +199,15 @@ const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, leng
     }
   })])[0];
 
-const getPlansByCharacteristics = async ({ location, userStatus, length, isRecurring, responses }) =>
+const getPlansByCharacteristics = async ({ location, userStatus, length, isRecurring, responses, webOnly }) =>
   filterOutSpecialPlans(normalizePlanInfo(await Plan.findAll({
     where: {
       externalId: {
         [Op.ne]: null
-      }
+      },
+      webOnly: +webOnly !== 1 ? {
+        [Op.or]: [0, null]
+      } : 1
     },
     include: [
       {
