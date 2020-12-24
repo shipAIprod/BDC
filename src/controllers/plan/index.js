@@ -255,7 +255,7 @@ const createPlanLimit = async ({ planId, value, limitId }) =>
     value
   }).save();
 
-const createPlan = async ({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId }) =>
+const createPlan = async ({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId, webOnly }) =>
   await Plan.build({
     externalId,
     price,
@@ -263,7 +263,8 @@ const createPlan = async ({ externalId, price, recurringPrice, tierId, locationI
     tierId,
     locationId,
     userStatusId,
-    lengthId
+    lengthId,
+    webOnly
   }).save();
 
 const setupNewPlan = async ({
@@ -275,10 +276,11 @@ const setupNewPlan = async ({
   userStatusId,
   lengthId,
   responses,
-  participants
+  participants,
+  webOnly
 }) => {
   price = price || null;
-  const plan = await createPlan({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId });
+  const plan = await createPlan({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId, webOnly });
   if (plan) {
     await createPlanLimit({
       planId: plan.id,
@@ -332,7 +334,7 @@ const updatePlanParticipants = async ({ planId, participants }) =>
     value: participants
   }));
 
-const updatePlan = ({ planId, externalId, price, recurringPrice, responses, participants }) => {
+const updatePlan = ({ planId, externalId, price, recurringPrice, responses, participants, webOnly }) => {
   const params = {
     externalId
   };
@@ -340,6 +342,9 @@ const updatePlan = ({ planId, externalId, price, recurringPrice, responses, part
   params.price = price || null;
   if (recurringPrice) {
     params.recurringPrice = recurringPrice;
+  }
+  if (webOnly) {
+    params.webOnly = webOnly;
   }
   updates.push(Plan.update(params, {
     where: {
