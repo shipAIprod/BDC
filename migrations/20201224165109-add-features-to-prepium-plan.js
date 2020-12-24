@@ -7,7 +7,11 @@ module.exports = {
         name: 'Premium'
       }
     });
-    const features = await queryInterface.select('', 'features');
+    const features = await queryInterface.select('', 'features', {
+      where: {
+        hidden: 0
+      }
+    });
     for (let i = 0; i < features.length; i++) {
       let feature = features[i];
       queryInterface.bulkInsert('plan_features', [{
