@@ -4,31 +4,35 @@ import database from '../lib/database';
 const Plan = database.define('plan', {
   externalId: {
     type: Sequelize.STRING,
-    allowNull: true,
+    allowNull: true
   },
   price: {
     type: Sequelize.INTEGER,
-    allowNull: true,
+    allowNull: true
   },
   featureList: {
     type: Sequelize.TEXT,
-    allowNull: true,
+    allowNull: true
   },
   recurringPrice: {
     type: Sequelize.INTEGER,
-    allowNull: true,
+    allowNull: true
   },
   extraInfo: {
     type: Sequelize.STRING,
-    allowNull: true,
+    allowNull: true
   },
   phoneNumberCount: {
     type: Sequelize.INTEGER,
-    allowNull: true,
+    allowNull: true
   },
   tierId: {
-    type: Sequelize.INTEGER,
+    type: Sequelize.INTEGER
   },
+  webOnly: {
+    type: Sequelize.INTEGER,
+    allowNull: true
+  }
 });
 
 export default Plan;
