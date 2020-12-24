@@ -158,7 +158,7 @@ const getPlans = (successClb, errorClb, keepEnterprise = false) => {
   });
 };
 
-const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, lengthId }) =>
+const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, lengthId, webOnly }) =>
   normalizePlanInfo([await Plan.findOne({
     include: [
       {
@@ -193,7 +193,10 @@ const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, leng
           id: lengthId
         }
       },
-    ]
+    ],
+    where: {
+      webOnly
+    }
   })])[0];
 
 const getPlansByCharacteristics = async ({ location, userStatus, length, isRecurring, responses }) =>
