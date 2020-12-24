@@ -31,7 +31,7 @@ const processActiveStripePlan = async ({ planName, planLength, externalId, price
   const [tier, location, userStatus] = planName.split('.');
   const tierName = getTierName(tier);
   if (!tierName) return;
-  const Tier = await PlanCharacteristics.tier(tier);
+  const Tier = await PlanCharacteristics.tier(tierName);
   const Location = await PlanCharacteristics.location(location);
   const UserStatus = await PlanCharacteristics.userStatus(userStatus);
   const Length = await PlanCharacteristics.length(planLength);
