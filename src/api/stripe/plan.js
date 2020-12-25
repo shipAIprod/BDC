@@ -10,7 +10,7 @@ const processInActiveStripePlan = async (externalId) => {
   }
 };
 
-const getTierName = async (tier) => {
+const getTierName = (tier) => {
   const planTiers = {
     Free: 'Free',
     Basic: 'Basic',
