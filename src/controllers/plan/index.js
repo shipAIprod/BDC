@@ -274,7 +274,7 @@ const createPlanLimit = async ({ planId, value, limitId }) =>
     value
   }).save();
 
-const createPlan = async ({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId }) =>
+const createPlan = async ({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId, mediumId }) =>
   await Plan.build({
     externalId,
     price,
@@ -282,7 +282,8 @@ const createPlan = async ({ externalId, price, recurringPrice, tierId, locationI
     tierId,
     locationId,
     userStatusId,
-    lengthId
+    lengthId,
+    mediumId
   }).save();
 
 const setupNewPlan = async ({
@@ -298,7 +299,7 @@ const setupNewPlan = async ({
   mediumId
 }) => {
   price = price || null;
-  const plan = await createPlan({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId });
+  const plan = await createPlan({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId, setupNewPlan, mediumId });
   if (plan) {
     await createPlanLimit({
       planId: plan.id,
