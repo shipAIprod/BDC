@@ -4,6 +4,7 @@ import PlanTier from '../../models/plan_tier';
 import PlanLength from '../../models/plan_length';
 import PlanUserStatus from '../../models/plan_user_status';
 import PlanLocation from '../../models/plan_location';
+import PlanMedium from '../../models/plan_medium';
 import Limit from '../../models/limit';
 import Feature from '../../models/feature';
 import PlanFeature from '../../models/plan_feature';
@@ -66,7 +67,8 @@ const getPlanByExternalId = async (externalId) =>
       },
       PlanLocation,
       PlanUserStatus,
-      PlanLength
+      PlanLength,
+      PlanMedium
     ]
   })])[0];
 
@@ -91,7 +93,8 @@ const getPlanById = (planId, successClb, errorClb) => {
       },
       PlanLocation,
       PlanUserStatus,
-      PlanLength
+      PlanLength,
+      PlanMedium
     ]
   })
   .then((plan) => {
@@ -124,7 +127,8 @@ const getPlanByIdAsync = async (planId) =>
       },
       PlanLocation,
       PlanUserStatus,
-      PlanLength
+      PlanLength,
+      PlanMedium
     ]
   })])[0];
 
@@ -141,7 +145,8 @@ const getPlans = (successClb, errorClb, keepEnterprise = false) => {
       },
       PlanLocation,
       PlanUserStatus,
-      PlanLength
+      PlanLength,
+      PlanMedium
     ],
     order: [
       ['price', 'ASC'],
@@ -158,7 +163,7 @@ const getPlans = (successClb, errorClb, keepEnterprise = false) => {
   });
 };
 
-const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, lengthId, webOnly }) =>
+const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, lengthId, mediumId }) =>
   normalizePlanInfo([await Plan.findOne({
     include: [
       {
@@ -193,21 +198,21 @@ const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, leng
           id: lengthId
         }
       },
-    ],
-    where: {
-      webOnly
-    }
+      {
+        model: PlanMedium,
+        where: {
+          id: mediumId
+        }
+      }
+    ]
   })])[0];
 
-const getPlansByCharacteristics = async ({ location, userStatus, length, isRecurring, responses, webOnly }) =>
+const getPlansByCharacteristics = async ({ location, userStatus, length, responses, mediums }) =>
   filterOutSpecialPlans(normalizePlanInfo(await Plan.findAll({
     where: {
       externalId: {
         [Op.ne]: null
-      },
-      webOnly: +webOnly !== 1 ? {
-        [Op.or]: [0, null]
-      } : 1
+      }
     },
     include: [
       {
@@ -250,6 +255,14 @@ const getPlansByCharacteristics = async ({ location, userStatus, length, isRecur
             [Op.ne]: null
           } : length
         }
+      },
+      {
+        model: PlanMedium,
+        where: {
+          web: mediums.includes('w'),
+          sms: mediums.includes('s'),
+          twitter: mediums.includes('t')
+        }
       }
     ]
   })));
@@ -261,7 +274,7 @@ const createPlanLimit = async ({ planId, value, limitId }) =>
     value
   }).save();
 
-const createPlan = async ({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId, webOnly }) =>
+const createPlan = async ({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId }) =>
   await Plan.build({
     externalId,
     price,
@@ -269,8 +282,7 @@ const createPlan = async ({ externalId, price, recurringPrice, tierId, locationI
     tierId,
     locationId,
     userStatusId,
-    lengthId,
-    webOnly
+    lengthId
   }).save();
 
 const setupNewPlan = async ({
@@ -283,10 +295,10 @@ const setupNewPlan = async ({
   lengthId,
   responses,
   participants,
-  webOnly
+  mediumId
 }) => {
   price = price || null;
-  const plan = await createPlan({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId, webOnly });
+  const plan = await createPlan({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId });
   if (plan) {
     await createPlanLimit({
       planId: plan.id,
@@ -340,7 +352,7 @@ const updatePlanParticipants = async ({ planId, participants }) =>
     value: participants
   }));
 
-const updatePlan = ({ planId, externalId, price, recurringPrice, responses, participants, webOnly }) => {
+const updatePlan = ({ planId, externalId, price, recurringPrice, responses, participants }) => {
   const params = {
     externalId
   };
@@ -348,9 +360,6 @@ const updatePlan = ({ planId, externalId, price, recurringPrice, responses, part
   params.price = price || null;
   if (recurringPrice) {
     params.recurringPrice = recurringPrice;
-  }
-  if (+webOnly === 1) {
-    params.webOnly = webOnly;
   }
   updates.push(Plan.update(params, {
     where: {

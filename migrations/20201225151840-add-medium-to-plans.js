@@ -4,8 +4,12 @@ module.exports = {
   up: (queryInterface, Sequelize) =>
     queryInterface.addColumn(
       'plans',
-      'webOnly',
-      Sequelize.INTEGER
+      'mediumId',
+      {
+        type: Sequelize.INTEGER,
+        allowNull: false,
+        defaultValue: 2
+      }
     ),
   down: (queryInterface, Sequelize) => {
   }

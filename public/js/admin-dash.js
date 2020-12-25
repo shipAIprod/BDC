@@ -682,7 +682,7 @@ const fillUserData = function(userData) {
   $('.update-user').show();
   $('#change-plan').empty();
   for(var i = 0; i < userData.plans.length; ++i) {
-    var webOnly = userData.plans[i].webOnly ? '[web]' : ''
+    var webOnly = userData.plans[i].mediumId === 1 ? '[web]' : ''
     $('#change-plan').append($("<option value='" + userData.plans[i].id + "'>[" + userData.plans[i].name + "][" + userData.plans[i].location + "][" + userData.plans[i].userStatus + "][" + userData.plans[i].length + "]" + webOnly + "</option>"));
   }
   $('#change-plan').val(userData.user.plan.id);

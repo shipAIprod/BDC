@@ -29,9 +29,8 @@ const Plan = database.define('plan', {
   tierId: {
     type: Sequelize.INTEGER
   },
-  webOnly: {
-    type: Sequelize.INTEGER,
-    allowNull: true
+  mediumId: {
+    type: Sequelize.INTEGER
   }
 });
 
