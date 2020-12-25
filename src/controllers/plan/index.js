@@ -349,7 +349,7 @@ const updatePlan = ({ planId, externalId, price, recurringPrice, responses, part
   if (recurringPrice) {
     params.recurringPrice = recurringPrice;
   }
-  if (webOnly) {
+  if (+webOnly === 1) {
     params.webOnly = webOnly;
   }
   updates.push(Plan.update(params, {

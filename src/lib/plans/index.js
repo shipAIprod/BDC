@@ -12,7 +12,7 @@ export const isFree = (price) => price === 0;
 
 export const isEnterprise = (id) => id === ENTERPRISE_PLAN_ID;
 
-export const isWebOnly = (plan) => plan.webOnly === 1
+export const isWebOnly = (plan) => +plan.webOnly === 1
 
 export const getByUserId = async (userId) => {
   try {
