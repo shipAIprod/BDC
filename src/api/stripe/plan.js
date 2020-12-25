@@ -27,7 +27,7 @@ const getTierName = (tier) => {
 };
 
 // We either link to this Stripe plan, or create it
-const processActiveStripePlan = async ({ planName, planLength, externalId, price, recurringPrice, responses, participants, webOnly }) => {
+const processActiveStripePlan = async ({ planName, planLength, externalId, price, recurringPrice, responses, participants, webOnly=0 }) => {
   const [tier, location, userStatus] = planName.split('.');
   const tierName = getTierName(tier);
   if (!tierName) return;
