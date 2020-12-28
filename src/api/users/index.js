@@ -26,6 +26,8 @@ import FeaturesController from '../../controllers/user/feature';
 import inboundVotersLib from '../../lib/inboundVoters';
 import * as userInfoDDBLib from '../../lib/userInfo';
 import adminDeleteUserController from '../../controllers/admin/deleteUser';
+import twilioController from '../../controllers/twilio/messagingService';
+import * as userController from '../../controllers/admin/userControls';
 import clients from '../event/clients';
 
 const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
@@ -585,6 +587,63 @@ export const getPlan = async (req, res, next) => {
     next(e);
   }
 };
+
+export const deleteUserPhoneNumbers = (req, res, next) => {
+  const {
+    data: {
+      user: {
+        id: userId,
+        user_setting: {
+          phoneSID,
+          messagingSid
+        }
+      }
+    }
+  } = req;
+  if (!phoneSID) {
+    return next();
+  }
+  userController.updatePhoneNumber({
+    newPhoneNumber: null,
+    newFullPhoneNumber: null,
+    newCountryCode: null,
+    newPhoneSID: null,
+    userId
+  }, (error) => {
+    if (error) {
+      return next(new BallotError({
+        message: error,
+        id: 'DELETE_USER_PHONE_NUMBERS',
+        statusCode: 500
+      }));
+    }
+    try {
+      twilioController.deleteUserPhoneNumbers({ messagingSid, phoneSID });
+      next();
+    } catch (e) {
+      return next(e);
+    }
+  });
+}
+
+export const checkPlanMedium = (req, res, next) => {
+  try {
+    const {
+      data: {
+        plan: {
+          plan_medium: planMedium
+        }
+      }
+    } = req;
+    if (!planMedium.sms) { // @todo check whether this is the new plan
+      res.sendStatus(200);
+    }
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
 export const saveUserInfo = async (req, res, next) => {
   try {
     await userInfoDDBLib.add(req.data);

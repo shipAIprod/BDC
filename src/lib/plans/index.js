@@ -2,8 +2,9 @@ import BallotError from '../errors/BallotError';
 import User from '../../models/user';
 import Plan from '../../models/plan';
 import PlanTier from '../../models/plan_tier';
+import PlanMedium from '../../models/plan_medium';
 
-const DEFAULT_SCOPE = Object.freeze([PlanTier]);
+const DEFAULT_SCOPE = Object.freeze([PlanTier, PlanMedium]);
 
 export const ENTERPRISE_PLAN_ID = 12;
 export const WEB_ONLY_PLAN_ID = 8;
