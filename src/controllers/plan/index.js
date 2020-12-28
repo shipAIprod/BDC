@@ -259,9 +259,9 @@ const getPlansByCharacteristics = async ({ location, userStatus, length, respons
       {
         model: PlanMedium,
         where: {
-          web: mediums.includes('w'),
-          sms: mediums.includes('s'),
-          twitter: mediums.includes('t')
+          web: mediums.includes('web'),
+          sms: mediums.includes('sms'),
+          twitter: mediums.includes('twitter')
         }
       }
     ]

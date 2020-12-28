@@ -529,8 +529,7 @@ const giveInitialPlan = async (req, res, next) => {
       location: 'us',
       userStatus: 's',
       length: 'month',
-      isRecurring: 0,
-      mediums: ['w']
+      isRecurring: 0
     });
     if (!plans || !plans.length) {
       throw new Error('Failed to get initial plans');

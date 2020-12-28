@@ -12,8 +12,7 @@ export const isFree = (price) => price === 0;
 
 export const isEnterprise = (id) => id === ENTERPRISE_PLAN_ID;
 
-export const isWebOnly = (medium) =>
-  medium.web && !medium.sms && !medium.twitter
+export const isWebOnly = ({ web, sms, twitter }) => web && !sms && !twitter;
 
 export const getByUserId = async (userId) => {
   try {

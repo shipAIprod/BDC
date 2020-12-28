@@ -32,8 +32,8 @@ const getLengthByName = async (name) =>
     }
   }));
 
-const getMedium = async ({ sms, web, twitter }) =>
-  await PlanMedium.findOne({
+const getMedium = ({ sms, web, twitter }) =>
+  PlanMedium.findOne({
     where: {
       sms,
       web,

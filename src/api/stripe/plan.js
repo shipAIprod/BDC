@@ -29,9 +29,9 @@ const getTierName = (tier) => {
 const getMediums = (mediums) => {
   const mediumList = mediums.split(',');
   return mediumList.length ? {
-    sms: mediumList.includes('s'),
-    web: mediumList.includes('w'),
-    twitter: mediumList.includes('t')
+    sms: mediumList.includes('sms'),
+    web: mediumList.includes('web'),
+    twitter: mediumList.includes('twitter')
   } : {
     sms: true,
     web: true,
