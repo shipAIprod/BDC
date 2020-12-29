@@ -2,7 +2,7 @@ import BallotError from '../errors/BallotError';
 import User from '../../models/user';
 import Plan from '../../models/plan';
 import PlanTier from '../../models/plan_tier';
-import PlanMedium from '../../models/plan_medium';
+import PlanMedium from '../../models/plan_medium_config';
 
 const DEFAULT_SCOPE = Object.freeze([PlanTier, PlanMedium]);
 

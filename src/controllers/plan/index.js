@@ -4,7 +4,7 @@ import PlanTier from '../../models/plan_tier';
 import PlanLength from '../../models/plan_length';
 import PlanUserStatus from '../../models/plan_user_status';
 import PlanLocation from '../../models/plan_location';
-import PlanMedium from '../../models/plan_medium';
+import PlanMedium from '../../models/plan_medium_config';
 import Limit from '../../models/limit';
 import Feature from '../../models/feature';
 import PlanFeature from '../../models/plan_feature';

@@ -2,7 +2,7 @@ import Sequelize from 'sequelize';
 import database from '../lib/database.js';
 import Plan from './plan';
 
-let PlanMedium = database.define('plan_medium', {
+let PlanMediumConfig = database.define('plan_medium_config', {
   web: {
     type: Sequelize.BOOLEAN,
     allowNull: false
@@ -16,10 +16,9 @@ let PlanMedium = database.define('plan_medium', {
     allowNull: false
   }
 }, {
-  freezeTableName: true,
   timestamps: false
 });
 
-Plan.belongsTo(PlanMedium, { foreignKey: 'mediumId' });
+Plan.belongsTo(PlanMediumConfig, { foreignKey: 'mediumId' });
 
-export default PlanMedium;
+export default PlanMediumConfig;

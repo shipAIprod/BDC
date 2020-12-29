@@ -8,10 +8,11 @@ module.exports = {
     ];
 
     return Promise.all(
-      records.map(replacements => queryInterface.sequelize.query(`
-        INSERT INTO plan_medium
-        (web, sms, twitter) VALUES (:web, :sms, :twitter)
-      `, { replacements }))
+      records.map(async (replacements) =>
+        await queryInterface.sequelize.query(`
+          INSERT INTO plan_medium_configs
+          (web, sms, twitter) VALUES (:web, :sms, :twitter)
+        `, { replacements }))
     );
   },
 

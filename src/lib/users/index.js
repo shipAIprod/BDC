@@ -12,7 +12,7 @@ import * as UserHelper from '../../helpers/user';
 import * as groupLib from '../group';
 import * as planLib from '../plans';
 import { getRequest } from '../utils';
-import PlanMedium from '../../models/plan_medium';
+import PlanMedium from '../../models/plan_medium_config';
 
 export const getOne = async (userId) => {
   try {
@@ -241,7 +241,7 @@ export const isAdmin = (user) => user.groups && user.groups.some(({ name }) => g
 
 export const isPasswordRequired = (user) => (!user.password || user.password.length === 0);
 
-export const isWebOnly = (user) => user.plan && user.plan.plan_medium && planLib.isWebOnly(user.plan.plan_medium);
+export const isWebOnly = (user) => (user.plan || {}).plan_medium_config && planLib.isWebOnly(user.plan.plan_medium_config);
 
 export const toJSON = (user) => {
   const copy = {

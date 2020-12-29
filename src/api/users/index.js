@@ -621,7 +621,7 @@ export const deleteUserPhoneNumbers = (req, res, next) => {
       twilioController.deleteUserPhoneNumbers({ messagingSid, phoneSID });
       next();
     } catch (e) {
-      return next(e);
+      next(e);
     }
   });
 }
@@ -631,7 +631,7 @@ export const checkPlanMedium = (req, res, next) => {
     const {
       data: {
         plan: {
-          plan_medium: planMedium
+          plan_medium_config: planMedium
         }
       }
     } = req;

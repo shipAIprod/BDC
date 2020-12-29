@@ -2,7 +2,7 @@
 
 module.exports = {
   up: (queryInterface, Sequelize) =>
-    queryInterface.createTable('plan_medium', {
+    queryInterface.createTable('plan_medium_configs', {
       id: {
         type: Sequelize.INTEGER,
         primaryKey: true,

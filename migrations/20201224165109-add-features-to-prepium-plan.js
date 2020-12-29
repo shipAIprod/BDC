@@ -12,16 +12,18 @@ module.exports = {
         hidden: 0
       }
     });
-    for (let i = 0; i < features.length; i++) {
-      let feature = features[i];
-      queryInterface.bulkInsert('plan_features', [{
-        tierId: tier[0].id,
-        featureId: feature.id,
-        isEnabled: 1,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      }]);
-    }
+
+    return Promise.all(
+      features.map(feature =>
+        queryInterface.bulkInsert('plan_features', [{
+          tierId: tier[0].id,
+          featureId: feature.id,
+          isEnabled: 1,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }])
+      )
+    );
   },
 
   down: (queryInterface, Sequelize) => {
