@@ -4,6 +4,7 @@ import PlanTier from '../../models/plan_tier';
 import PlanLength from '../../models/plan_length';
 import PlanUserStatus from '../../models/plan_user_status';
 import PlanLocation from '../../models/plan_location';
+import PlanMedium from '../../models/plan_medium_config';
 import Limit from '../../models/limit';
 import Feature from '../../models/feature';
 import PlanFeature from '../../models/plan_feature';
@@ -66,7 +67,8 @@ const getPlanByExternalId = async (externalId) =>
       },
       PlanLocation,
       PlanUserStatus,
-      PlanLength
+      PlanLength,
+      PlanMedium
     ]
   })])[0];
 
@@ -91,7 +93,8 @@ const getPlanById = (planId, successClb, errorClb) => {
       },
       PlanLocation,
       PlanUserStatus,
-      PlanLength
+      PlanLength,
+      PlanMedium
     ]
   })
   .then((plan) => {
@@ -124,7 +127,8 @@ const getPlanByIdAsync = async (planId) =>
       },
       PlanLocation,
       PlanUserStatus,
-      PlanLength
+      PlanLength,
+      PlanMedium
     ]
   })])[0];
 
@@ -141,7 +145,8 @@ const getPlans = (successClb, errorClb, keepEnterprise = false) => {
       },
       PlanLocation,
       PlanUserStatus,
-      PlanLength
+      PlanLength,
+      PlanMedium
     ],
     order: [
       ['price', 'ASC'],
@@ -158,7 +163,7 @@ const getPlans = (successClb, errorClb, keepEnterprise = false) => {
   });
 };
 
-const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, lengthId }) =>
+const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, lengthId, mediumId }) =>
   normalizePlanInfo([await Plan.findOne({
     include: [
       {
@@ -193,10 +198,16 @@ const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, leng
           id: lengthId
         }
       },
+      {
+        model: PlanMedium,
+        where: {
+          id: mediumId
+        }
+      }
     ]
   })])[0];
 
-const getPlansByCharacteristics = async ({ location, userStatus, length, isRecurring, responses }) =>
+const getPlansByCharacteristics = async ({ location, userStatus, length, responses, mediums }) =>
   filterOutSpecialPlans(normalizePlanInfo(await Plan.findAll({
     where: {
       externalId: {
@@ -244,6 +255,14 @@ const getPlansByCharacteristics = async ({ location, userStatus, length, isRecur
             [Op.ne]: null
           } : length
         }
+      },
+      {
+        model: PlanMedium,
+        where: {
+          web: mediums.includes('web'),
+          sms: mediums.includes('sms'),
+          twitter: mediums.includes('twitter')
+        }
       }
     ]
   })));
@@ -255,7 +274,7 @@ const createPlanLimit = async ({ planId, value, limitId }) =>
     value
   }).save();
 
-const createPlan = async ({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId }) =>
+const createPlan = async ({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId, mediumId }) =>
   await Plan.build({
     externalId,
     price,
@@ -263,7 +282,8 @@ const createPlan = async ({ externalId, price, recurringPrice, tierId, locationI
     tierId,
     locationId,
     userStatusId,
-    lengthId
+    lengthId,
+    mediumId
   }).save();
 
 const setupNewPlan = async ({
@@ -275,10 +295,11 @@ const setupNewPlan = async ({
   userStatusId,
   lengthId,
   responses,
-  participants
+  participants,
+  mediumId
 }) => {
   price = price || null;
-  const plan = await createPlan({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId });
+  const plan = await createPlan({ externalId, price, recurringPrice, tierId, locationId, userStatusId, lengthId, setupNewPlan, mediumId });
   if (plan) {
     await createPlanLimit({
       planId: plan.id,

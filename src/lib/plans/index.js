@@ -2,8 +2,9 @@ import BallotError from '../errors/BallotError';
 import User from '../../models/user';
 import Plan from '../../models/plan';
 import PlanTier from '../../models/plan_tier';
+import PlanMedium from '../../models/plan_medium_config';
 
-const DEFAULT_SCOPE = Object.freeze([PlanTier]);
+const DEFAULT_SCOPE = Object.freeze([PlanTier, PlanMedium]);
 
 export const ENTERPRISE_PLAN_ID = 12;
 export const WEB_ONLY_PLAN_ID = 8;
@@ -11,6 +12,8 @@ export const WEB_ONLY_PLAN_ID = 8;
 export const isFree = (price) => price === 0;
 
 export const isEnterprise = (id) => id === ENTERPRISE_PLAN_ID;
+
+export const isWebOnly = ({ web, sms, twitter }) => web && !sms && !twitter;
 
 export const getByUserId = async (userId) => {
   try {

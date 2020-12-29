@@ -16,6 +16,7 @@ import hash from 'hash.js';
 import * as userLib from '../../lib/users';
 import ActivationLock from '../../controllers/poll/activationLock';
 import * as webPollLib from '../../lib/webPoll';
+import BallotError from '../../lib/errors/BallotError';
 const { Op } = require('sequelize');
 
 /**
@@ -24,11 +25,17 @@ const { Op } = require('sequelize');
  * @param req
  * @param res
  */
-const stop = (req, res) => {
-  if (!req.body.pollId) {
-    return res.status(400).json({ error: "Missing parameter: poll Id is required"});
+const stop = (req, res, next) => {
+  const pollId = req.body.pollId || (req.data || {}).pollIdToStop;
+  const userId = ((req.data || req).user || {}).id;
+  if (!pollId) {
+    return next(new BallotError({
+      message: 'Missing parameter: poll Id is required.',
+      id: 'FAILED_TO_STOP_POLL',
+      statusCode: 400
+    }));
   }
-  stopPoll(req.body.pollId, req.user.id, (error) => {
+  stopPoll(pollId, userId, (error) => {
     if (error) {
       console.log('error when stopping poll', error);
       return res.status(400).json({ error: "Poll wasn't stopped"});

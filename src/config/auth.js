@@ -12,6 +12,7 @@ import FeaturesController from '../controllers/user/feature';
 import User from '../api/users/user.model';
 import { AuthenticationError, IncorrectUsernameError, IncorrectPasswordError } from '../lib/errors/auth';
 import * as userLib from '../lib/users';
+import PlanMedium from '../models/plan_medium_config';
 
 /**
  * Define authentication strategy
@@ -24,7 +25,7 @@ function authenticate(email, password) {
     include: [
       {
         model: Plan,
-        include: [PlanTier]
+        include: [PlanTier, PlanMedium]
       }, EndpointSetting, Group, UserSettings
     ]
   }).then((user) => {

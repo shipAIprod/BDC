@@ -16,6 +16,7 @@ import UserGroup from '../../models/user_group';
 import Group from '../../models/group';
 import Plan from '../../models/plan';
 import PlanTier from '../../models/plan_tier';
+import PlanMedium from '../../models/plan_medium_config';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as UserHelper from '../../helpers/user';
 import Customer from '../../controllers/payment/customer';
@@ -79,7 +80,7 @@ export const userInfo = async (userId, slim = true) => {
     include: [
       {
         model: Plan,
-        include: [PlanTier]
+        include: [PlanTier, PlanMedium]
       },
       Group,
       EndpointSetting,
