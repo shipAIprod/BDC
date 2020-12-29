@@ -134,7 +134,7 @@ const changePlan = (req, res, next) => {
       plan.previousPlan = await PlanController.getPlanByIdAsync(currentPlanId);
       if (plan.price === 0) {
         return switchToFreePlan(user, plan, (err) => {
-          if(err) {
+          if (err) {
             res.status(400).json({ error: 'User plan was not changed' });
           } else {
             res.send({});
@@ -142,30 +142,40 @@ const changePlan = (req, res, next) => {
         });
       }
 
-      const { customerId, created } = await Customer.getOrCreateCustomerId(userId, planId, plan.price || plan.recurringPrice, user.email, paymentData);
+      const {
+        customerId
+      } = await Customer.getOrCreateCustomerId(userId, planId, plan.price || plan.recurringPrice, user.email, paymentData);
       if (!customerId) {
-        return res.status(400).json({ error: 'User plan was not changed' });
+        return next(new BallotError({
+          message: 'User plan was not changed',
+          id: 'CUSTOMER_ID',
+          statusCode: 400
+        }));
       }
 
-      const onStripeOpComplete = async (error, response = {}) => {
+      const onStripeOpComplete = async (error, subscription = {}) => {
         if (error) {
-          return res.status(400).json({ error });
+          return next(new BallotError({
+            message: error,
+            id: 'CREATE_SUBSCRIPTION',
+            statusCode: 400
+          }));
         }
-        if (response.trial && response.trial.active) {
-          await insertNotification.new({
-            text: `Your new plan (${plan.name}), will kick in ${Math.round(response.trial.time/60/60/24)} days, when your current plan expires`,
-            url: null,
-            userIds: [userId]
+        if ((subscription || {}).status === 'active') {
+          onPlanUpgrade(user, plan, (error) => {
+            if (error) {
+              return next(new BallotError({
+                message: error,
+                id: 'PLAN_UPGRADE',
+                statusCode: 400
+              }));
+            }
+            res.send(subscription);
           });
+        } else {
+          res.send(subscription);
         }
-        onPlanUpgrade(user, plan, (error) => {
-          if (error) {
-            return res.status(400).json({ error });
-          }
-          res.send({});
-        });
       };
-
       if (recurring) {
         Subscription.create({
           customer: customerId,
@@ -177,7 +187,11 @@ const changePlan = (req, res, next) => {
         res.send(await oneTimeCharge(user, plan, customerId, coupon));
       }
     }, () => {
-      res.status(400).json({ error: "Selected plan doesn't exist" });
+      return next(new BallotError({
+        message: 'Selected plan doesn\'t exist',
+        id: 'GET_PLAN_BY_ID',
+        statusCode: 404
+      }));
     });
   } catch (error) {
     next(error);
