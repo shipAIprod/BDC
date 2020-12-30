@@ -66,6 +66,8 @@ module.exports = {
       PUBNUB_SUBSCRIBE_KEY: 'sub-c-dff5215e-33fd-11eb-9930-aefdff59d667',
       CHAT_S3_BUCKET: 'ballot-chat',
       CHAT_S3_URL: 'https://ballot-chat.s3.amazonaws.com/',
+      AMPLITUDE_API_KEY: '272690c38cbc496696edf53199a6d1cd',
+      AMPLITUDE_SECRET_KEY: '8e1de9e6f338bed93970363cce5d930d',
       RELEASE_DATE: now
     },
     env_staging: {

@@ -9,6 +9,7 @@ import removePollDDB from '../../controllers/poll/DDB/removePoll';
 import errorCodes from '../../errorHandlers/createPoll';
 import * as webPollLib from '../../lib/webPoll';
 import BallotError from '../../lib/errors/BallotError';
+import track from '../../lib/providers/tracking';
 
 function prepareData (req, res, next) {
   req.userId = req.user.id;
@@ -191,9 +192,42 @@ function insertIntoDDB (req, res, next) {
   });
 }
 
-function successHandler (req, res) {
-  return res.send({pollId: req.body.pollId});
-}
+const successHandler =  async (req, res, next) => {
+  try {
+    const {
+      user: {
+        email
+      },
+      body: {
+        pollId,
+        question,
+        options,
+        type,
+        sources
+      }
+    } = req;
+    const mediums = [];
+    for (const name in sources) {
+      mediums.push(name);
+    }
+    await track({
+      event_type: 'pollCreate',
+      user_id: email,
+      event_properties: {
+        pollId,
+        question,
+        numOptions: options.length,
+        type,
+        mediums
+      }
+    });
+    return res.send({
+      pollId
+    });
+  } catch (e) {
+    next(e);
+  }
+};
 
 const isQuestionMissing = async (req, res, next) => {
   try {
