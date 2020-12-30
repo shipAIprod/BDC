@@ -4,7 +4,7 @@ import PlanTier from '../../models/plan_tier';
 import PlanLength from '../../models/plan_length';
 import PlanUserStatus from '../../models/plan_user_status';
 import PlanLocation from '../../models/plan_location';
-import PlanMedium from '../../models/plan_medium_config';
+import PlanMediumConfig from '../../models/plan_medium_config';
 import Limit from '../../models/limit';
 import Feature from '../../models/feature';
 import PlanFeature from '../../models/plan_feature';
@@ -68,7 +68,7 @@ const getPlanByExternalId = async (externalId) =>
       PlanLocation,
       PlanUserStatus,
       PlanLength,
-      PlanMedium
+      PlanMediumConfig
     ]
   })])[0];
 
@@ -94,7 +94,7 @@ const getPlanById = (planId, successClb, errorClb) => {
       PlanLocation,
       PlanUserStatus,
       PlanLength,
-      PlanMedium
+      PlanMediumConfig
     ]
   })
   .then((plan) => {
@@ -128,7 +128,7 @@ const getPlanByIdAsync = async (planId) =>
       PlanLocation,
       PlanUserStatus,
       PlanLength,
-      PlanMedium
+      PlanMediumConfig
     ]
   })])[0];
 
@@ -146,7 +146,7 @@ const getPlans = (successClb, errorClb, keepEnterprise = false) => {
       PlanLocation,
       PlanUserStatus,
       PlanLength,
-      PlanMedium
+      PlanMediumConfig
     ],
     order: [
       ['price', 'ASC'],
@@ -199,7 +199,7 @@ const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, leng
         }
       },
       {
-        model: PlanMedium,
+        model: PlanMediumConfig,
         where: {
           id: mediumId
         }
@@ -257,7 +257,7 @@ const getPlansByCharacteristics = async ({ location, userStatus, length, respons
         }
       },
       {
-        model: PlanMedium,
+        model: PlanMediumConfig,
         where: {
           web: mediums.includes('web'),
           sms: mediums.includes('sms'),

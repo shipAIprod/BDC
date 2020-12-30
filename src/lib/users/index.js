@@ -12,7 +12,7 @@ import * as UserHelper from '../../helpers/user';
 import * as groupLib from '../group';
 import * as planLib from '../plans';
 import { getRequest } from '../utils';
-import PlanMedium from '../../models/plan_medium_config';
+import PlanMediumConfig from '../../models/plan_medium_config';
 
 export const getOne = async (userId) => {
   try {
@@ -22,7 +22,7 @@ export const getOne = async (userId) => {
       },
       include: [{
         model: Plan,
-        include: [PlanTier, PlanMedium]
+        include: [PlanTier, PlanMediumConfig]
       }, Group, EndpointSetting, UserSettings]
     });
   } catch (e) {
