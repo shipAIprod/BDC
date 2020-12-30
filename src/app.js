@@ -2,6 +2,7 @@ import http from 'http';
 import express from 'express';
 import winston from 'winston';
 import * as Sentry from '@sentry/node';
+import * as Tracing from '@sentry/tracing';
 
 import config from './config/environment';
 import database from './lib/database';
@@ -13,9 +14,17 @@ const server = http.createServer(app);
 if (process.env.NODE_ENV !== 'local') {
   Sentry.init({
     dsn: 'https://850e9d0d7469411e9a1360958711fbba@sentry.io/1788533',
-    environment: process.env.NODE_ENV
+    environment: process.env.NODE_ENV,
+    integrations: [
+      new Sentry.Integrations.Http({ tracing: true }),
+      new Tracing.Integrations.Express({ 
+        app
+      })
+    ],
+    tracesSampleRate: 1.0
   });
   app.use(Sentry.Handlers.requestHandler());
+  app.use(Sentry.Handlers.tracingHandler());
   app.use(Sentry.Handlers.errorHandler());
 }
 
