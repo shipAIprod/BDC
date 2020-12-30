@@ -27,12 +27,12 @@ export default function (pollId, userId, callback) {
         userId
       }, (err) => {
         if (err) {
-          callback(err);
+          return callback(err);
         }
         webPollLib.stopPoll(pollId).then(() => {
-          callback(null, true);
+          return callback(null, true);
         }).catch((err) => {
-          callback(err);
+          return callback(err);
         });
       });
     }, error => callback(error));
