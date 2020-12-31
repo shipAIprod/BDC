@@ -148,19 +148,6 @@ export async function getCount(req, res, next) {
         err.status = 500;
         return next(err);
       }
-      // @todo: How to reduce the frequency of sending this?
-      await track({
-        event_type: 'numFeedback',
-        user_id: email,
-        event_properties: {
-          pollId,
-          count,
-          moderationEnabled,
-          checkProfanity,
-          type,
-          hasVote: hasVote === 'true' || false
-        }
-      });
       res.json(count);
     });
   } catch (error) {
