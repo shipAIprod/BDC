@@ -114,6 +114,7 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
       "answerTextColor": poll.poll_setting.answerTextColor || '#FFFFFF',
       "cornerStyle": poll.poll_setting.cornerStyle || 'round',
       "isHorizontal": poll.poll_setting.WEBIsHorizontal || false,
+      "multiSelect": poll.poll_setting.WEBMultiSelect || false,
       "fontProvider": poll.poll_setting.fontProvider || 'google',
       "onPollClosing": poll.poll_setting.WEBOnPollClosing || 'tuned',
       "stayTunedTemplate": poll.poll_setting.stayTunedTemplate || 'spectrum',
