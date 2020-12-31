@@ -140,7 +140,7 @@ const changePlan = (req, res, next) => {
             res.status(400).json({ error: 'User plan was not changed' });
           } else {
             await track({
-              event_type: 'billing',
+              event_type: 'billing - Free',
               user_id: email,
               event_properties: {
                 plan,
@@ -180,7 +180,7 @@ const changePlan = (req, res, next) => {
             return res.status(400).json({ error });
           }
           await track({
-            event_type: 'billing',
+            event_type: 'billing - Recurring',
             user_id: email,
             event_properties: {
               plan,
@@ -206,8 +206,9 @@ const changePlan = (req, res, next) => {
           coupon,
         }, onStripeOpComplete);
       } else {
+        res.send(await oneTimeCharge(user, plan, customerId, coupon));
         await track({
-          event_type: 'billing',
+          event_type: 'billing - one-time',
           user_id: email,
           event_properties: {
             plan,
@@ -221,7 +222,6 @@ const changePlan = (req, res, next) => {
           revenue: plan.price,
           productId: planId
         });
-        res.send(await oneTimeCharge(user, plan, customerId, coupon));
       }
     }, () => {
       res.status(400).json({ error: 'Selected plan doesn\'t exist' });

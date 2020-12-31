@@ -7,6 +7,7 @@ import * as getFeedback from '../../controllers/feedback/get';
 import pollInfo from '../../controllers/poll/getPoll';
 import { isModerationEnabled } from '../../controllers/qa';
 import * as featureLib from '../../lib/features';
+import track from '../../lib/providers/tracking';
 
 const getCountQueryParams = ({ userId, pollId, type, checkProfanity, hasVote, moderationEnabled, LastEvaluatedKey }) => {
   const params = {
@@ -121,7 +122,8 @@ export async function getCount(req, res, next) {
   try {
     const {
       user: {
-        id: userId
+        id: userId,
+        email
       },
       query: {
         pollId,
@@ -140,12 +142,25 @@ export async function getCount(req, res, next) {
       checkProfanity: checkProfanity || true,
       moderationEnabled,
       hasVote: hasVote === 'true' || false
-    }, (err, count) => {
+    }, async (err, count) => {
       if (err) {
         console.log('Feedback getCount failed', err);
         err.status = 500;
         return next(err);
       }
+      // @todo: How to reduce the frequency of sending this?
+      await track({
+        event_type: 'numFeedback',
+        user_id: email,
+        event_properties: {
+          pollId,
+          count,
+          moderationEnabled,
+          checkProfanity,
+          type,
+          hasVote: hasVote === 'true' || false
+        }
+      });
       res.json(count);
     });
   } catch (error) {
