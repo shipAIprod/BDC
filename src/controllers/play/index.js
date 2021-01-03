@@ -152,8 +152,6 @@ export const routeByEventCode = async (req, res) => {
       const activePoll = await getPoll.hasActivePollAsync(userId);
       if (!activePoll && audienceQaEnabled) {
         res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/audienceQa${eId ? `?eId=${eId}` : '' }`);
-      } else if (activePoll && audienceQaEnabled) {
-        res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/audienceQa?h=1${eId ? `&eId=${eId}` : '' }`);
       } else {
         res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}?h=1${eId ? `&eId=${eId}` : '' }`);
       }
