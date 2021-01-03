@@ -672,6 +672,10 @@ const chatEnabled = function(features) {
   return data && data.enabled === 'true';
 };
 
+const isWebOnly = function(mediums) {
+  return mediums.web && !mediums.sms && !mediums.twitter;
+};
+
 const fillUserData = function(userData) {
   $(".update-user input").val('');
   $('#payment-reset').val(0);
@@ -702,7 +706,8 @@ const fillUserData = function(userData) {
   $('.update-user').show();
   $('#change-plan').empty();
   for(var i = 0; i < userData.plans.length; ++i) {
-    $('#change-plan').append($("<option value='" + userData.plans[i].id + "'>[" + userData.plans[i].name + "][" + userData.plans[i].location + "][" + userData.plans[i].userStatus + "][" + userData.plans[i].length + "]</option>"));
+    var webOnly = isWebOnly(userData.plans[i].plan_medium_config) ? '[web]' : ''
+    $('#change-plan').append($("<option value='" + userData.plans[i].id + "'>[" + userData.plans[i].name + "][" + userData.plans[i].location + "][" + userData.plans[i].userStatus + "][" + userData.plans[i].length + "]" + webOnly + "</option>"));
   }
   $('#change-plan').val(userData.user.plan.id);
   showMessagingService(userId);

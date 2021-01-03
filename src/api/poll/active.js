@@ -1,4 +1,5 @@
 import getPoll from '../../controllers/poll/getPoll';
+import * as pollLib from '../../lib/poll';
 
 const getActivePollByAccountName = function(req, res) {
   if (typeof req.params.accountName !== 'string' || !req.params.accountName.trim().length) {
@@ -70,12 +71,31 @@ const getActivePollByUserId = function(req, res) {
 const getLatestPoll = async (req, res, next) => {
   try {
     const poll = await getPoll.getLatestPollWithSettingsByUserId(req.user.id);
-
     res.send(poll);
   } catch (err) {
     console.error('Get last poll:', err.message);
     console.error(err.stack);
     next(err);
+  }
+};
+
+const findSMSPollToStop = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          id: userId
+        }
+      }
+    } = req;
+    const activePoll = await pollLib.getActivePollIdByUserId(userId);
+    if ((activePoll || {}).SMS) {
+      req.data.pollIdToStop = activePoll.pollId;
+      return next();
+    }
+    return res.json({});
+  } catch (e) {
+    next(e);
   }
 };
 
@@ -85,5 +105,6 @@ export default {
   hasActivePoll,
   getWebPollByPollId,
   getActivePollIdByAccountName,
-  getLatestPoll
+  getLatestPoll,
+  findSMSPollToStop
 };
