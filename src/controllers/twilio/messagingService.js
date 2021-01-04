@@ -93,6 +93,14 @@ const removeServicePhoneNumbers = async (serviceSid, mainPhoneSid) => {
   ));
 };
 
+const deleteUserPhoneNumbers = ({ messagingSid, phoneSID }) => {
+  if (messagingSid) {
+    return removeServicePhoneNumbers(messagingSid, null);
+  } else if (phoneSID) {
+    return twilioController.removePhoneNumber(phoneSID);
+  }
+};
+
 export default {
   addPhoneNumbersToService,
   createMessagingService,
@@ -101,5 +109,6 @@ export default {
   fetchMessagingService,
   removePhoneNumber,
   removeServicePhoneNumbers,
-  removeService
+  removeService,
+  deleteUserPhoneNumbers
 }

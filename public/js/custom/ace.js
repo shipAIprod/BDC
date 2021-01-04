@@ -118,7 +118,11 @@ $(document).ready(function($) {
   function init() {
     listenForPostMessages();
     attachEvents();
-    putStoryLink();
+    BrowserStorage.subscribe('pollSettings', function(data) {
+      setTimeout(function() {
+        putStoryLink();
+      }, 0);
+    });
   }
   init();
 });

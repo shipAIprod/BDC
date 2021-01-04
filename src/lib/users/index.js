@@ -12,6 +12,7 @@ import * as UserHelper from '../../helpers/user';
 import * as groupLib from '../group';
 import * as planLib from '../plans';
 import { getRequest } from '../utils';
+import PlanMediumConfig from '../../models/plan_medium_config';
 
 export const getOne = async (userId) => {
   try {
@@ -21,7 +22,7 @@ export const getOne = async (userId) => {
       },
       include: [{
         model: Plan,
-        include: [PlanTier]
+        include: [PlanTier, PlanMediumConfig]
       }, Group, EndpointSetting, UserSettings]
     });
   } catch (e) {
@@ -240,11 +241,14 @@ export const isAdmin = (user) => user.groups && user.groups.some(({ name }) => g
 
 export const isPasswordRequired = (user) => (!user.password || user.password.length === 0);
 
+export const isWebOnly = (user) => (user.plan || {}).plan_medium_config && planLib.isWebOnly(user.plan.plan_medium_config);
+
 export const toJSON = (user) => {
   const copy = {
     ...user,
     isFreeAccount: isFreeAccount(user),
     isAdmin: isAdmin(user),
+    isWebOnly: isWebOnly(user),
     canGamify: (+(user.endpoint_settings || [{ canGamify: false }])[0].canGamify) === 1
   };
   delete copy.password;
