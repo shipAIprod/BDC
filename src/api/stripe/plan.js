@@ -10,27 +10,62 @@ const processInActiveStripePlan = async (externalId) => {
   }
 };
 
+const getTierName = (tier) => {
+  const planTiers = {
+    Free: 'Free',
+    Basic: 'Basic',
+    Premium: 'Premium',
+    Pro: 'Pro',
+    Conference: 'Conference',
+    Presentation: 'Presentation',
+    ConferencePlus: 'Conference Plus',
+    Web: 'Web Only',
+    noPlan: 'noPlan',
+    enterprise: 'enterprise'
+  }
+  return planTiers[tier] || null;
+};
+
+const getMediums = (mediums) => {
+  const mediumList = (mediums || 'web,sms,twitter').split(',');
+  return mediumList.length ? {
+    sms: mediumList.includes('sms'),
+    web: mediumList.includes('web'),
+    twitter: mediumList.includes('twitter')
+  } : {
+    sms: true,
+    web: true,
+    twitter: true
+  }
+};
+
 // We either link to this Stripe plan, or create it
-const processActiveStripePlan = async ({ planName, planLength, externalId, price, recurringPrice, responses }) => {
+const processActiveStripePlan = async ({ planName, planLength, externalId, price, recurringPrice, responses, participants, mediums }) => {
   const [tier, location, userStatus] = planName.split('.');
-  const Tier = await PlanCharacteristics.tier(tier);
+  const mediumObj = getMediums(mediums);
+  const tierName = getTierName(tier);
+  if (!tierName) return;
+  const Tier = await PlanCharacteristics.tier(tierName);
   const Location = await PlanCharacteristics.location(location);
   const UserStatus = await PlanCharacteristics.userStatus(userStatus);
   const Length = await PlanCharacteristics.length(planLength);
-  if(!Tier ||
+  const Medium = await PlanCharacteristics.medium(mediumObj);
+  if (!Tier ||
      !Location ||
      !UserStatus ||
-     !Length) {
+     !Length ||
+     !Medium) {
     return;
   }
   const characteristics = {
     tierId: Tier.id,
     locationId: Location.id,
     userStatusId: UserStatus.id,
-    lengthId: Length.id
+    lengthId: Length.id,
+    mediumId: Medium.id
   };
   const plan = await PlanController.getPlanByCharacteristics(characteristics);
-  if(plan) {
+  if (plan) {
     console.log('Updating plan');
     await PlanController.updatePlan({
       planId: plan.id,
@@ -38,6 +73,7 @@ const processActiveStripePlan = async ({ planName, planLength, externalId, price
       price,
       recurringPrice: recurringPrice / (Length.name === 'year' ? 12 : 1),
       responses: responses / (Length.name === 'year' ? 12 : 1),
+      participants
     });
   } else {
     console.log('Creating new plan');
@@ -47,6 +83,7 @@ const processActiveStripePlan = async ({ planName, planLength, externalId, price
       price,
       recurringPrice: recurringPrice / (Length.name === 'year' ? 12 : 1),
       responses: responses / (Length.name === 'year' ? 12 : 1),
+      participants
     }));
   }
 };
@@ -72,7 +109,9 @@ const handle = async (event) => {
         metadata: {
           show: showPlan,
           oneTime: price,
-          responses
+          responses,
+          participants,
+          mediums
         },
         nickname: planName,
         interval: planLength
@@ -85,7 +124,9 @@ const handle = async (event) => {
         externalId,
         recurringPrice: Math.round(amount / 100),
         price,
-        responses
+        responses,
+        participants,
+        mediums
       });
     break;
   }

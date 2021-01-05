@@ -28,7 +28,7 @@ const createPaymentIntent = async ({ customerId, amount, plan, user }) => {
     return { intent: paymentIntent };
   } catch (error) {
     console.log('error', error);
-    const paymentIntentRetrieved = await stripe.paymentIntents.retrieve(error.raw.payment_intent.id);
+    const paymentIntentRetrieved = await stripe.paymentIntents.retrieve((error.raw.payment_intent || {}).id);
     return { intent: paymentIntentRetrieved };
   }
 };
