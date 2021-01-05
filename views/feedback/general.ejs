@@ -134,6 +134,12 @@
     </section>
     <!-- End Content Block -->
   </section>
+
+  <a href="#" class="btn btn-primary btn-nextpoll withlasticon">NEXT POLL
+    <i class="icon-arrow"></i>
+  </a>
+
+  <div class="story-link-section results-section"></div>
   <!-- EndAll Votes list -->
   <div class="templates">
     <ul>
@@ -143,6 +149,7 @@
         <span class="list-reponse-your hidden">Your response</span>
       </li>
     </ul>
+    <%- include('../play/static/storyLink'); %>
   </div>
   <%- include('components/navigation-header'); %>
   <footer class="footer" data-iframe-height="1"></footer>
@@ -173,6 +180,7 @@
           initPollId = '<%- initPollId %>',
           accountName = '<%- accountName %>',
           viewType = '<%- viewType %>',
+          lastWebPollId = '<%- lastWebPollId %>',
           demoMode = <%- demoMode %>,
           demoData = <%- pollInfo %>,
           pollSettingsLink = '<%- pollSettingsLink %>',
@@ -210,11 +218,11 @@
   <script src="static/js/presentation/2.0/qr-code.js<%- versionSuffix %>"></script>
   <script src="static/js/play/pollSettings.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/data/pollStore.js<%- versionSuffix %>"></script>
-  <script src="static/js/feedback/feedbackList.js"></script>
-  <script src="static/js/play/view/stayTuned.js"></script>
-  <script src="static/js/feedback/pollUI.js"></script>
-  <script src="static/js/feedback/feedbackUI.js"></script>
-  <script src="static/js/feedback/main.js"></script>
+  <script src="static/js/feedback/feedbackList.js<%- versionSuffix %>"></script>
+  <script src="static/js/play/view/stayTuned.js<%- versionSuffix %>"></script>
+  <script src="static/js/feedback/pollUI.js<%- versionSuffix %>"></script>
+  <script src="static/js/feedback/feedbackUI.js<%- versionSuffix %>"></script>
+  <script src="static/js/feedback/main.js<%- versionSuffix %>"></script>
 </body>
 
 </html>

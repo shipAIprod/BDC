@@ -142,6 +142,7 @@ export const attachSocialProfile = async (req, res, next) => {
           password: generateRandomPassword()
         }
       };
+      req.body = req.data;
     }
   }
   next();

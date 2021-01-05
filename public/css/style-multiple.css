@@ -886,7 +886,6 @@ img.logo[src*=http] {
 .overlay--stacked {
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
 }
 
 .overlay.overlay--stacked .head {
@@ -2940,3 +2939,4 @@ body.style-obexp {
 .style-obexp .preloader {
   background-color: #005A42;
 }
+

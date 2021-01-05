@@ -117,7 +117,7 @@ export const create = async (req, res, next) => {
 
     const registrationData = {};
     /* Check password */
-    if (typeof password !== 'string' || password.length < 8 || !hasSpecialCharacter(password)) {
+    if (typeof password !== 'string' || password.length < 8 || password.length > 72 || !hasSpecialCharacter(password)) {
       return next(new BadRequestError(INVALID_PASSWORD_ERROR_MESSAGE));
     }
     registrationData.password = password;
@@ -426,7 +426,7 @@ export const updateUserPasswordById = async (req, res, next) => {
       return next(new BadRequestError({ error: 'missing data' }));
     }
 
-    if (typeof password !== 'string' || password.length < 8 || !hasSpecialCharacter(password)) {
+    if (typeof password !== 'string' || password.length < 8 || password.length > 72 || !hasSpecialCharacter(password)) {
       return res.status(400).json({
         error: INVALID_PASSWORD_ERROR_MESSAGE,
         code: 'INVALID_PASSWORD'

@@ -15,7 +15,10 @@
 </template>
 
 <script>
-import { mapMutations } from 'vuex';
+import {
+  mapGetters,
+  mapMutations
+} from 'vuex';
 
 export default {
   name: 'Preloader',
@@ -28,6 +31,9 @@ export default {
   props: {
   },
   computed: {
+    ...mapGetters([
+      'isFeedbackPoll'
+    ])
   },
   methods: {
     ...mapMutations(['setLoaded'])
@@ -35,10 +41,10 @@ export default {
   mounted() {
     this.timer = setInterval(() => {
       this.progress = this.progress + 25;
-      if(this.progress >= 100) {
+      if (this.progress >= 100) {
         clearInterval(this.timer);
         setTimeout(() => {
-          this.setLoaded();
+          this.setLoaded({ isFeedbackType: this.isFeedbackPoll });
         }, 300);
       }
     }, 250);

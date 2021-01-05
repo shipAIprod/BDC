@@ -1,7 +1,7 @@
 import request from 'request-promise-native';
-import * as Sentry from '@sentry/node';
-import { parseNumber, getCountryCallingCode } from 'libphonenumber-js';
+import { getCountryCallingCode } from 'libphonenumber-js';
 import { body as checkBody, validationResult } from 'express-validator';
+import track from '../../lib/providers/tracking';
 
 import User from '../../models/user';
 import UserSettings from '../../models/user_settings';
@@ -33,6 +33,7 @@ import handleValidationErrors from '../../lib/handleValidationErrors';
 import BallotError from '../../lib/errors/BallotError';
 import * as userSettingLib from '../../lib/userSettings';
 import * as usersLib from '../../lib/users';
+import * as userInfoLib from '../../lib/userInfo';
 
 const DDBThroughput = {
   local: 1,
@@ -91,6 +92,7 @@ const updateLimitAndSendPlanChangedEmail = (user, plan, isRecurring = true) => {
         plan.responses -= plan.previousPlan.responses;
         plan.clearUsedResponses = true;
       }
+      await userInfoLib.update({ userId: user.id, planId: plan.id });
       await resourceLimitController.updateLimit({ plan, userId: user.id });
     }
     if (plan.previousPlan.name === 'Web Only') {
@@ -126,17 +128,34 @@ const changePlan = (req, res, next) => {
       planId: currentPlanId,
       plan: {
         tierId: currentPlanTier
-      }
+      },
+      email,
+      accountName
     } = user;
 
     PlanController.getPlanById(planId, async (plan) => {
       plan.recurring = recurring;
       plan.previousPlan = await PlanController.getPlanByIdAsync(currentPlanId);
       if (plan.price === 0) {
-        return switchToFreePlan(user, plan, (err) => {
+        return switchToFreePlan(user, plan, async (err) => {
           if (err) {
             res.status(400).json({ error: 'User plan was not changed' });
           } else {
+            await track({
+              event_type: 'billing - Free',
+              user_id: email,
+              event_properties: {
+                plan,
+                recurring
+              },
+              user_properties: {
+                userId,
+                accountName
+              },
+              price: plan.price,
+              revenue: plan.price,
+              productId: planId
+            });
             res.send({});
           }
         });
@@ -175,6 +194,27 @@ const changePlan = (req, res, next) => {
         } else {
           res.send(subscription);
         }
+        onPlanUpgrade(user, plan, async (error) => {
+          if (error) {
+            return res.status(400).json({ error });
+          }
+          await track({
+            event_type: 'billing - Recurring',
+            user_id: email,
+            event_properties: {
+              plan,
+              recurring
+            },
+            user_properties: {
+              userId,
+              accountName
+            },
+            price: plan.recurringPrice,
+            revenue: plan.recurringPrice,
+            productId: planId
+          });
+          res.send({});
+        });
       };
       if (recurring) {
         Subscription.create({
@@ -185,6 +225,21 @@ const changePlan = (req, res, next) => {
         }, onStripeOpComplete);
       } else {
         res.send(await oneTimeCharge(user, plan, customerId, coupon));
+        await track({
+          event_type: 'billing - one-time',
+          user_id: email,
+          event_properties: {
+            plan,
+            recurring
+          },
+          user_properties: {
+            userId,
+            accountName
+          },
+          price: plan.price,
+          revenue: plan.price,
+          productId: planId
+        });
       }
     }, () => {
       return next(new BallotError({

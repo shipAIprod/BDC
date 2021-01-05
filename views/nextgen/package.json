@@ -33,7 +33,6 @@
     "raw-loader": "^4.0.1",
     "sass": "^1.26.10",
     "sass-loader": "^10.0.0",
-    "vue-template-compiler": "^2.6.11",
-    "webpack-md5-hash": "0.0.6"
+    "vue-template-compiler": "^2.6.11"
   }
 }

@@ -38,7 +38,7 @@ const batchProcess = async (batches, state, accountName) => {
 };
 
 const deleteFeedback = ({ pollId, userId, state, accountName = null }, cb) => {
-  const properties = { includedStates: ['archived'] };
+  const properties = { includedStates: ['archived', 'profane'] };
   if (state !== 'all') {
     properties.selected = state;
   }

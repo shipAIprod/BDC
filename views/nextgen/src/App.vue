@@ -20,9 +20,10 @@
       <transition name="block-3">
         <Question v-if="loaded" />
       </transition>
-      <Options v-if="loaded" />
+      <Options v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll'" />
+      <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll" />
       <transition name="block-5">
-        <PoweredBy v-if="loaded" data-iframe-height="1" />
+        <PoweredBy v-if="loaded && isFreeAccount" data-iframe-height="1" />
       </transition>
       <StayTuned v-if="(isVoteable && !loaded) || (!isVoteable && WEBOnPollClosing === 'tuned')" />
     </div>
@@ -43,6 +44,7 @@ import Question from './components/Question';
 import Options from './components/Options';
 import PoweredBy from './components/PoweredBy';
 import StayTuned from './components/StayTuned';
+import Feedback from './components/Feedback';
 
 export default {
   name: 'App',
@@ -56,7 +58,8 @@ export default {
     Question,
     Options,
     PoweredBy,
-    StayTuned
+    StayTuned,
+    Feedback
   },
   computed: {
     shouldHide() {
@@ -79,7 +82,9 @@ export default {
       'templateLinks',
       'WEBVotingEnabled',
       'WEBOnPollClosing',
-      'isActive'
+      'isActive',
+      'votingComplete',
+      'isFreeAccount'
     ]),
     ...mapGetters([
       'fontFamilyCSS',
@@ -91,7 +96,9 @@ export default {
       'isVoteable',
       'websocketConnected',
       'isDynamicLink',
-      'headerEnabled'
+      'headerEnabled',
+      'pollType',
+      'isFeedbackPoll'
     ])
   },
   watch: {
@@ -109,7 +116,7 @@ export default {
       }
     },
     pollId(newPollId) {
-      if(!this.websocketConnected || this.oldPollId === newPollId) return;
+      if (!this.websocketConnected || this.oldPollId === newPollId) return;
       this.oldPollId && this.$socket.sendObj({
         action: 'leave',
         groupName: `/poll:${this.oldPollId}`
@@ -120,7 +127,7 @@ export default {
       });
     },
     templateName(name) {
-      if(name !== 'nextGen') {
+      if (name !== 'nextGen') {
         window.location.reload();
       }
     }
@@ -189,7 +196,7 @@ export default {
   --answer-borderactivecolor: #aee5f3;
   --answer-bg-active: #fff;
   --answer-bg-activeRGB: 255,255,255;
-  --answer-active: #222;
+  --answer-active: #222222;
   --answer-borderwidth: 1px;
   --answer-borderactivewidth: 3px;
   --answer-radius: 30px;
@@ -216,7 +223,7 @@ export default {
 
   --form-bg: transparent;
   --form-color: rgba(0,0,0,.8);
-  --form-placeholder-color: rgba(255,255,255,.5);
+  --form-placeholder-color: rgba(0, 0, 0, 0.25);
   --form-height: 50px;
 
   --button-radius: 30px;
@@ -226,6 +233,8 @@ export default {
   --success-color: #3ad67f;
   --danger-color: #ff7676;
   --white: #fff;
+
+  --padding-hor-mob: 15px;
 }
 
 @keyframes pop {

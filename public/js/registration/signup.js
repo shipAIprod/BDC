@@ -80,7 +80,6 @@ function initSignUpPage(officeReady) {
       return;
     }
     // Set identity early
-    heap.identify($(event.target).find('[name=email]').val());
     grecaptcha.ready(function() {
       grecaptcha.execute(grecaptchaClientId, {
         action: 'signup'
@@ -147,7 +146,7 @@ function hasSpecialCharacter(password) {
 }
 
 function isCorrectLength(password) {
-  return password.length >= 8;
+  return password.length >= 8 && password.length <= 72;
 }
 
 function requestCreateUser($form, recaptchaToken) {

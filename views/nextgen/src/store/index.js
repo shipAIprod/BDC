@@ -13,6 +13,7 @@ export default new Vuex.Store({
     isActive: true,
     question: '',
     options: [],
+    feedback: '',
     totalVotes: 0,
     showTimer: false,
     showThankYou: true,
@@ -22,7 +23,11 @@ export default new Vuex.Store({
     fontProvider: 'google',
     generalLimit: 1,
     fontId: 'Open Sans',
+    questionTextColor: '#FFFFFF',
+    answerBackgroundColor: '#FFFFFF',
+    answerTextColor: '#FFFFFF',
     WEBIsHorizontal: false,
+    WEBMultiSelect: false,
     stayTunedBackground: null,
     stayTunedTemplate: 'spectrum',
     fontLoaded: false,
@@ -35,6 +40,7 @@ export default new Vuex.Store({
     WEBNextPollId: null,
     WEBNextType: 'none',
     WEBTemplateName: 'nextGen',
+    pollType: null,
     WEBOnPollClosing: 'tuned',
     WEBResultPageText: 'Results',
     WEBShowCorrectOption: false,
@@ -44,10 +50,13 @@ export default new Vuex.Store({
     WEBVotingEnabled: true,
     WEBResultsEnabled: true,
     websocketConnected: false,
+    submitButtonText: 'Vote',
+    thankYouMessage: 'Thank you for your vote',
 
     loaded: false,
     votingEnabled: true,
     votingComplete: false,
+    resetEnabled: false,
 
     // FROM EJS
     staticContentLink: window.staticContentLink,
@@ -66,12 +75,12 @@ export default new Vuex.Store({
     templateLinks: window.templateLinks,
     dynamicLink: window.dynamicLink,
     pollSettingsLink: window.pollSettingsLink,
-    previewData: window.previewData
+    previewData: window.previewData,
+    isFreeAccount: false
   },
   getters: {
-    showMultiVote() {
-      // @todo should be changed when there is a new property for multi-voting
-      return false;
+    showMultiVote(state) {
+      return state.WEBMultiSelect;
     },
     getOptionById: (state) => (id) => {
       return state.options.find((option) => option.id === id);
@@ -84,9 +93,7 @@ export default new Vuex.Store({
     },
     selectedMaxOptions(state) {
       const selectedOptions = state.options.filter(({ selected }) => selected);
-      return 1 === selectedOptions.length;
-      // @todo will need this when when adding new property for multi-voting
-      // return state.generalLimit === selectedOptions.length;
+      return state.generalLimit === selectedOptions.length;
     },
     fontFamilyCSS(state) {
       return `${state.fontId}`;
@@ -102,6 +109,9 @@ export default new Vuex.Store({
     },
     templateName(state) {
       return state.WEBTemplateName;
+    },
+    pollType(state) {
+      return state.pollType;
     },
     viewType(state) {
       return state.viewType;
@@ -130,6 +140,9 @@ export default new Vuex.Store({
     isVoteable(state) {
       return state.WEBVotingEnabled && (state.viewType === 'dynamic' ? state.isActive : true);
     },
+    getFeedback(state) {
+      return state.feedback;
+    },
     nextLink(state, { playLink }) {
       let nextLink = '';
       let targetPollId = 0;
@@ -149,17 +162,26 @@ export default new Vuex.Store({
       return state.accountName;
     },
     formattedWEBStoryLinkImage(state) {
-      return (state.WEBStoryLinkImage && !state.WEBStoryLinkImage.lastIndexOf('http', 0) === 0)
+      return (state.WEBStoryLinkImage && state.WEBStoryLinkImage.lastIndexOf('http', 0) === -1)
         ? 'http://' + state.WEBStoryLinkImage
         : state.WEBStoryLinkImage;
     },
     formattedWEBStoryLinkURL(state) {
-      return (state.WEBStoryLinkURL && !state.WEBStoryLinkURL.lastIndexOf('http', 0) === 0)
+      return (state.WEBStoryLinkURL && state.WEBStoryLinkURL.lastIndexOf('http', 0) === -1)
         ? 'http://' + state.WEBStoryLinkURL
         : state.WEBStoryLinkURL;
     },
     websocketConnected(state) {
       return state.websocketConnected;
+    },
+    submitButtonText(state) {
+      return state.submitButtonText;
+    },
+    thankYouMessage(state) {
+      return state.thankYouMessage;
+    },
+    isFeedbackPoll(state) {
+      return ['wordCloud', 'qa'].includes(state.pollType);
     }
   },
   mutations: {
@@ -183,6 +205,12 @@ export default new Vuex.Store({
     disableVoting(state) {
       state.votingEnabled = false;
     },
+    enableVoting(state) {
+      state.votingEnabled = true;
+    },
+    setResetEnabled(state, value) {
+      state.resetEnabled = value;
+    },
     completeVoting(state) {
       state.votingComplete = true;
     },
@@ -202,6 +230,9 @@ export default new Vuex.Store({
     },
     setQuestion(state, question) {
       state.question = question;
+    },
+    setIsFreeAccount(state, value) {
+      state.isFreeAccount = value;
     },
     setOptions(state, { options, WEBCorrectOptionId, WEBShowCorrectOption, playLink }) {
       state.options = options.map(({
@@ -225,6 +256,12 @@ export default new Vuex.Store({
     },
     setActive(state, active) {
       state.isActive = active;
+    },
+    setPollType(state, type) {
+      state.pollType = type;
+    },
+    setSubmitButtonText(state, value) {
+      state.submitButtonText = value;
     },
     setWebVotingEnabled(state, settings) {
       try {
@@ -262,10 +299,12 @@ export default new Vuex.Store({
 
       WebFont.load(data);
     },
-    setLoaded(state) {
+    setLoaded(state, { isFeedbackType }) {
       state.loaded = true;
-      state.votingEnabled = true;
+      state.votingEnabled = !isFeedbackType;
       state.votingComplete = false;
+      state.resetEnabled = false;
+      state.feedback = '';
     },
     updateOptionsResult(state, data) {
       state.options = state.options.map((option) => {
@@ -315,6 +354,12 @@ export default new Vuex.Store({
     },
     updatePollSettings(state, data) {
       Object.assign(state, data);
+    },
+    setFeedback(state, value) {
+      state.feedback = value;
+    },
+    setThankYouMessage(state, value) {
+      state.thankYouMessage = value;
     }
   },
   actions: {
@@ -322,6 +367,7 @@ export default new Vuex.Store({
       try {
         const {
           id: pollId,
+          type,
           isActive,
           poll_questions: [{
             question,
@@ -332,6 +378,11 @@ export default new Vuex.Store({
         commit('setPollId', pollId);
         commit('setActive', isActive);
         commit('setQuestion', question);
+        commit('setPollType', type);
+        if (getters.isFeedbackPoll) {
+          commit('setThankYouMessage', 'Thank you for your feedback');
+          commit('setSubmitButtonText', 'Submit');
+        }
         commit('setOptions', {
           options,
           WEBCorrectOptionId: settings.WEBCorrectOptionId,
@@ -343,7 +394,7 @@ export default new Vuex.Store({
           id: settings.fontId,
           provider: 'google'
         })
-        commit('setLoaded');
+        commit('setLoaded', { isFeedbackType: getters.isFeedbackPoll });
       } catch (e) {
         // @todo: Sentry
         console.log('savePollSettings err', e);
@@ -353,27 +404,36 @@ export default new Vuex.Store({
       try {
         if ((state.previewData || {}).poll_setting) {
           dispatch('savePollSettings', {
+            type: state.previewData.type,
             poll_setting: {
               WEBTemplateName: 'nextGen',
               WEBBackgroundURI: state.previewData.poll_setting.WEBBackgroundURI,
               fontId: state.previewData.poll_setting.fontId,
-              WEBIsHorizontal: state.previewData.poll_setting.WEBIsHorizontal
+              WEBIsHorizontal: state.previewData.poll_setting.WEBIsHorizontal,
+              questionTextColor: state.previewData.poll_setting.questionTextColor,
+              answerBackgroundColor: state.previewData.poll_setting.answerBackgroundColor,
+              answerTextColor: state.previewData.poll_setting.answerTextColor,
+              cornerStyle: state.previewData.poll_setting.cornerStyle,
+              WEBMultiSelect: state.previewData.poll_setting.WEBMultiSelect
             },
             poll_questions  : [{
               question: state.previewData.poll_questions[0].question,
               poll_options: state.previewData.poll_questions[0].poll_options
             }]
           });
+          commit('setIsFreeAccount', true);
         } else {
           const {
             data: {
-              pollInfo
+              pollInfo,
+              isFreeAccount
             }
           } = await axios.get(state.pollSettingsLink);
           if (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId)) {
             return commit('setActive', false);
           }
           dispatch('savePollSettings', pollInfo);
+          commit('setIsFreeAccount', isFreeAccount);
         }
       } catch (e) {
         // @todo: Sentry
@@ -419,8 +479,18 @@ export default new Vuex.Store({
         });
       }
     },
-    completeVoting({ commit }) {
+    async submitFeedback({ dispatch, state }) {
+      dispatch('completeVoting');
+
+      await axios.post(state.templateLinks.submitFeedback, {
+        pollId: state.pollId,
+        message: state.feedback,
+        voterId: new UserToken().getByPollId(state.pollId)
+      });
+    },
+    completeVoting({ commit, state }) {
       commit('disableVoting');
+      state.generalLimit !== 1 && commit('setResetEnabled', true);
       commit('completeVoting');
     },
     setCornerStyle({ commit }, cornerStyle) {
@@ -495,6 +565,9 @@ export default new Vuex.Store({
         dispatch('savePollSettings', data.payload);
         dispatch('loadPollResults');
       }
+    },
+    resetVoting({ commit, getters }) {
+      commit('setLoaded', { isFeedbackType: getters.isFeedbackPoll });
     }
   },
   modules: {
