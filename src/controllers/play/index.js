@@ -5,6 +5,7 @@ import User from '../../models/user';
 import * as userLib from '../../lib/users';
 import * as webPollLib from '../../lib/webPoll';
 import * as userInfoDDBLib from '../../lib/userInfo';
+import track from '../../lib/providers/tracking';
 
 import FeaturesController from '../user/feature';
 
@@ -279,15 +280,11 @@ const loadAudienceTemplate = (req, res) => {
     }
     const audienceQaEnabled = await isAudienceQaEnabled(user.id);
     Object.assign(req.viewModel, { user, audienceQaEnabled });
-
-    getPoll.getActivePollByAccount(req.accountName, async (err, poll) => {
-      if (!err && poll && poll.isActive) {
-        Object.assign(req.viewModel, {
-          activePollURL: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}`
-        });
-      }
-      res.render(req.viewModel.templateName, req.viewModel);
+    await track({
+      event_type: 'audience Q&A Page Load',
+      user_id: user.email
     });
+    res.render(req.viewModel.templateName, req.viewModel);
   });
 };
 
@@ -349,10 +346,23 @@ async function loadPlayTemplate(req, res) {
       if (req.playState !== 'static') {
         req.viewModel.activePollCheckLink = `${pollLinkBase}${req.accountName}/activePollId`;
       }
+      await track({
+        event_type: 'Static/NextPoll play template Load',
+        event_properties: {
+          accountName: req.accountName,
+          pollId: req.pollId
+        }
+      });
       res.render(req.viewModel.templateName, req.viewModel);
       break;
     case 'dynamic':
       req.viewModel.activePollLink += `${req.accountName}/active`;
+      await track({
+        event_type: 'Dynamic play template Load',
+        event_properties: {
+          accountName: req.accountName
+        }
+      });
       res.render(req.viewModel.templateName, req.viewModel);
       break;
     default:

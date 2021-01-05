@@ -106,6 +106,10 @@ let PollSetting = database.define('poll_setting', {
     type: Sequelize.BOOLEAN,
     defaultValue: false
   },
+  WEBMultiSelect: {
+    type: Sequelize.BOOLEAN,
+    defaultValue: false
+  },
   fontProvider: {
     type: Sequelize.STRING,
     allowNull: false,

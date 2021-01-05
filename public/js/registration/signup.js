@@ -80,7 +80,6 @@ function initSignUpPage(officeReady) {
       return;
     }
     // Set identity early
-    heap.identify($(event.target).find('[name=email]').val());
     grecaptcha.ready(function() {
       grecaptcha.execute(grecaptchaClientId, {
         action: 'signup'
