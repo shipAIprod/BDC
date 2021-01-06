@@ -53,6 +53,15 @@
       }
   </script>
   <script type="text/javascript">
+    const deviceId = (function(name, url) {
+      url = url || window.location.href;
+      name = name.replace(/[\[\]]/g, '\\$&');
+      var regex = new RegExp('[?&]' + name + '(=([^&#]*)|&|#|$)'),
+          results = regex.exec(url);
+      if (!results) return null;
+      if (!results[2]) return '';
+      return decodeURIComponent(results[2].replace(/\+/g, ' '));
+    })('dId');
     (function(e,t){var n=e.amplitude||{_q:[],_iq:{}};var r=t.createElement("script")
     ;r.type="text/javascript"
     ;r.integrity="sha384-girahbTbYZ9tT03PWWj0mEVgyxtZoyDF9KVZdL+R53PP5wCY0PiVUKq0jeRlMx9M"
@@ -77,7 +86,9 @@
     ;if(!n._iq.hasOwnProperty(e)){n._iq[e]={_q:[]};v(n._iq[e])}return n._iq[e]}
     ;e.amplitude=n})(window,document);
   
-    amplitude.getInstance().init("4e53dda41835343e966a197ddaf31ebb");
+    amplitude.getInstance().init("4e53dda41835343e966a197ddaf31ebb", null, deviceId ? {
+      deviceId: deviceId
+    } : null);
   </script>
   <script>
     window.intercomSettings = {
