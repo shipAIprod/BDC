@@ -5,7 +5,8 @@
     'has-voted': votingComplete,
     'show-results': (isVoteable && votingComplete && WEBResultsEnabled === true) || (!isVoteable && WEBOnPollClosing === 'results'),
     'style-round': cornerStyle === 'round',
-    'style-square': cornerStyle === 'square'
+    'style-square': cornerStyle === 'square',
+    'has-multi-select': showMultiVote
   }]">
     <transition-group appear name="option-list" tag="ul">
       <li
@@ -151,6 +152,12 @@ ul {
   padding: 0;
   list-style: none;
   margin: 0 -1px 0 0;
+}
+
+.has-multi-select {
+  .swimg {
+    margin-left: -2px !important;
+  }
 }
 
 .swpoll-vote {
