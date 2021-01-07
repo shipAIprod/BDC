@@ -282,7 +282,9 @@ const loadAudienceTemplate = (req, res) => {
     Object.assign(req.viewModel, { user, audienceQaEnabled });
     await track({
       event_type: 'audience Q&A Page Load',
-      user_id: user.email
+      event_properties: {
+        accountName: req.accountName
+      }
     });
     res.render(req.viewModel.templateName, req.viewModel);
   });
