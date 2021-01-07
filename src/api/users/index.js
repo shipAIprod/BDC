@@ -27,6 +27,7 @@ import inboundVotersLib from '../../lib/inboundVoters';
 import * as userInfoDDBLib from '../../lib/userInfo';
 import adminDeleteUserController from '../../controllers/admin/deleteUser';
 import clients from '../event/clients';
+import track from '../../lib/providers/tracking';
 
 const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'audienceQa',
@@ -104,6 +105,14 @@ export const create = async (req, res, next) => {
         email: user.email
       }
     };
+    await track({
+      event_type: 'signup',
+      user_id: email,
+      event_properties: {
+        userId: user.id,
+        name
+      }
+    });
     req.user = user;
     next();
   } catch (err) {
