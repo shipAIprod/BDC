@@ -152,8 +152,6 @@ export const routeByEventCode = async (req, res) => {
       const activePoll = await getPoll.hasActivePollAsync(userId);
       if (!activePoll && audienceQaEnabled) {
         res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/audienceQa${eId ? `?eId=${eId}` : '' }`);
-      } else if (activePoll && audienceQaEnabled) {
-        res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/audienceQa?h=1${eId ? `&eId=${eId}` : '' }`);
       } else {
         res.redirect(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}?h=1${eId ? `&eId=${eId}` : '' }`);
       }
@@ -371,10 +369,10 @@ function getTemplatePreviewView(req, res) {
   req.templateInfo = JSON.parse(req.query.templateInfo);
 
   const previewData = req.templateInfo.pollInfo;
-  previewData.question = previewData.question.replace('\'', '’');
-  previewData.poll_questions[0].question = previewData.poll_questions[0].question.replace('\'', '’');
+  previewData.question = previewData.question.replace(/\'/g, '’');
+  previewData.poll_questions[0].question = previewData.poll_questions[0].question.replace(/\'/g, '’');
   previewData.poll_questions[0].poll_options.map((option) => {
-    option.optionText = option.optionText.replace('\'', '’');
+    option.optionText = option.optionText.replace(/\'/g, '’');
   });
 
   Object.assign(req.viewModel, {
