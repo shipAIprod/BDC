@@ -6,7 +6,6 @@ const track = ({ provider = 'amplitude', ...props }) => {
     switch (provider) {
       case 'amplitude':
         return amplitude.logEvent(props);
-      break;
       default:
         throw new Error('Unknown tracking provider');
     }
