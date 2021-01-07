@@ -140,11 +140,12 @@ const changePlan = (req, res, next) => {
             res.status(400).json({ error: 'User plan was not changed' });
           } else {
             await track({
-              event_type: 'billing - Free',
+              event_type: 'billing',
               user_id: email,
               event_properties: {
                 plan,
-                recurring
+                recurring,
+                type: 'Free'
               },
               user_properties: {
                 userId,
@@ -180,11 +181,12 @@ const changePlan = (req, res, next) => {
             return res.status(400).json({ error });
           }
           await track({
-            event_type: 'billing - Recurring',
+            event_type: 'billing',
             user_id: email,
             event_properties: {
               plan,
-              recurring
+              recurring,
+              type: 'recurring'
             },
             user_properties: {
               userId,
@@ -208,11 +210,12 @@ const changePlan = (req, res, next) => {
       } else {
         res.send(await oneTimeCharge(user, plan, customerId, coupon));
         await track({
-          event_type: 'billing - one-time',
+          event_type: 'billing',
           user_id: email,
           event_properties: {
             plan,
-            recurring
+            recurring,
+            type: 'one-time'
           },
           user_properties: {
             userId,
