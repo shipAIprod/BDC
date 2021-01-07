@@ -29,6 +29,7 @@ import adminDeleteUserController from '../../controllers/admin/deleteUser';
 import twilioController from '../../controllers/twilio/messagingService';
 import * as userController from '../../controllers/admin/userControls';
 import clients from '../event/clients';
+import track from '../../lib/providers/tracking';
 
 const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'audienceQa',
@@ -86,6 +87,15 @@ export const create = [
       req.data.userId = user.id;
       req.data.email = user.email;
       req.user = user;
+
+      await track({
+        event_type: 'signup',
+        user_id: email,
+        event_properties: {
+          userId: user.id,
+          name
+        }
+      });
 
       next();
     } catch (err) {

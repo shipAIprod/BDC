@@ -5,6 +5,7 @@ import {createJwtToken} from '../../lib/security';
 import User from '../../models/user';
 import tokenStore from '../../controllers/auth/tokenStore';
 import BallotError from '../../lib/errors/BallotError';
+import track from '../../lib/providers/tracking';
 
 const { Op } = require('sequelize');
 
@@ -25,7 +26,7 @@ const generateRandomPassword = () => {
 };
 
 export function login(req, res, next) {
-  passport.authenticate('local', (err, user) => {
+  passport.authenticate('local', async (err, user) => {
     if (err) return next(err);
     if (!user) {
       return next(new BallotError({
@@ -35,6 +36,13 @@ export function login(req, res, next) {
       }));
     }
     const token = createJwtToken(user.token());
+    await track({
+      event_type: 'login',
+      user_id: user.email,
+      event_properties: {
+        type: 'email'
+      }
+    });
     return res.json({ token, user });
   })(req, res, next);
 }
@@ -165,6 +173,13 @@ export const socialCallback = async (req, res) => {
     response.url += `${process.env.API_ROOT}api/v1/ppt/main?error=0`;
   }
 
+  await track({
+    event_type: 'login',
+    user_id: req.data.email,
+    event_properties: {
+      type: 'social'
+    }
+  });
   socialAuthResponse(
     { id: windowId, token: response.token },
     (err, sendResponse) => res.json(sendResponse ? response : {})
