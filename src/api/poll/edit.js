@@ -35,7 +35,10 @@ let editPollInDDB = (req, res) => {
         }
       });
     }
-    editAnalytics(poll, optionsToResetVotes, (err) => {
+    editAnalytics({
+      poll,
+      optionsToResetVotes
+    }, (err) => {
       if (err) {
         return res.status(400);
       }

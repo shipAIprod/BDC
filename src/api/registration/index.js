@@ -1,7 +1,8 @@
 import express from 'express';
 import templateRenderer from './templateRenderer';
 import controller from './controller';
-import { login } from '../auth/auth.controller';
+import create from '../poll/create';
+import {login} from '../auth/auth.controller';
 import * as userApi from '../users';
 import resourceLimitController from '../../controllers/responseLimit';
 import * as appsumoController from '../../controllers/appsumo';
@@ -24,6 +25,9 @@ router.post('/createUser', [
   controller.addDefaultView,
   controller.checkForSpecialCodes,
   appsumoController.applyAppSumoPlan,
+  create.gatherDemoWebPollData,
+  create.prepareData,
+  create.createPoll(),
   login
 ]);
 router.get('/signup', templateRenderer.renderSignUpTemplate);
