@@ -3,6 +3,7 @@ var inviteCode;
 var appsumoCode;
 
 var $emailInput = $('input[name="email"]');
+var $signUpSubmitBtn = $('#create-user-form').find('input[type=submit]');
 var $formGroup = $emailInput.closest('.form-group');
 var env = 'web';
 var reRouting = false;
@@ -75,11 +76,10 @@ function initSignUpPage(officeReady) {
   $('input[name="accountName"]').focus();
   browserCheck();
   $('#create-user-form').submit(function(event) {
-    var $btn = $('#create-user-form').find('input[type=submit]');
-    $btn.prop('disabled', true);
-    $btn.button('loading');
+    $signUpSubmitBtn.button('loading');
     event.preventDefault();
     if (!checkValidity()) {
+      $signUpSubmitBtn.button('reset');
       return;
     }
     // Set identity early
@@ -176,6 +176,7 @@ function requestCreateUser($form, recaptchaToken) {
     },
     error: function(err) {
       console.log('some error here', err);
+      $signUpSubmitBtn.button('reset');
       if (err.status === 409) {
         addErrorMessage($formGroup, 'This email is taken');
       }
