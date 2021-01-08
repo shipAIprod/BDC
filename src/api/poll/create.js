@@ -154,12 +154,12 @@ const checkIfActivePollExist = (req, res, next) => {
 };
 
 function createPollInMedias (req, res, next) {
-  if(!req.body.sources || !Object.keys(req.body.sources).length) {
+  if (!req.body.sources || !Object.keys(req.body.sources).length) {
     return res.errorHandler('no_source_selected');
   }
-  if(req.body.sources.FB && req.body.FB.type === 'hashtag') {
+  if (req.body.sources.FB && req.body.FB.type === 'hashtag') {
     createFBPoll(req.userId, req.body, err => {
-      if(err) {
+      if (err) {
         console.log('error in create fb poll', err);
         return res.errorHandler('fb_poll_not_created');
       }
@@ -172,16 +172,16 @@ function createPollInMedias (req, res, next) {
 
 function insertIntoRDS (req, res, next) {
   update.pollPositionsOnPollCreation(req.userId, (err) => {
-    if(err) {
+    if (err) {
       return res.errorHandler('RDS_poll_not_inserted');
     }
     createPoll.insertPoll(req.userId, req.body, (err, pollId) => {
-      if(err) {
+      if (err) {
         return res.errorHandler('RDS_poll_not_inserted');
       }
       req.body.pollId = pollId;
       createPoll.insertPollQuestion(req.body, (err, questionId) => {
-        if(err) {
+        if (err) {
           return res.errorHandler('RDS_question_not_inserted');
         }
         req.body.questionId = questionId;
@@ -189,11 +189,11 @@ function insertIntoRDS (req, res, next) {
           if (err) {
             return res.errorHandler('RDS_options_not_inserted');
           }
-          if(typeof req.body.WEB !== 'undefined' &&
+          if (typeof req.body.WEB !== 'undefined' &&
              typeof req.body.WEB.correctOptionId !== 'undefined' &&
              req.body.WEB.correctOptionId) {
             updateCorrectOptionId(req.body, (err) => {
-              if(err) {
+              if (err) {
                 return res.errorHandler('RDS_correct_option_update');
               }
               insertPollSettings(req, res, next);
@@ -209,7 +209,7 @@ function insertIntoRDS (req, res, next) {
 
 function insertPollSettings (req, res, next) {
   createPoll.insertPollSettings(req.body, (err) => {
-    if(err) {
+    if (err) {
       console.log('Failed insertPollSettings', err);
     }
     next();
@@ -224,7 +224,7 @@ function updateCorrectOptionId (data, clb) {
     let setOptionId = false;
     data.WEB.correctOptionId = data.WEB.correctOptionId.trim();
     options.forEach(option => {
-      if(!setOptionId && option.optionText === data.WEB.correctOptionId) {
+      if (!setOptionId && option.optionText === data.WEB.correctOptionId) {
         data.WEB.correctOptionId = option.id;
         setOptionId = true;
       }
@@ -234,9 +234,15 @@ function updateCorrectOptionId (data, clb) {
 }
 
 function insertIntoDDB (req, res, next) {
-  getPoll.getPollByPollIdAndUserId(req.body.pollId, req.userId, poll => {
-    insertAnalytics(poll, 'all', (err) => {
-      if(err) {
+  getPoll.getPollByPollIdAndUserId(req.body.pollId, req.userId, (poll) => {
+    insertAnalytics({
+      poll,
+      optionsToResetVotes: 'all',
+      seedVotes: {
+        WEB: () => Math.round(Math.random() * 99) + 1
+      }
+    }, (err) => {
+      if (err) {
         return res.errorHandler('DDB_error');
       }
 
@@ -246,7 +252,7 @@ function insertIntoDDB (req, res, next) {
         makePollActive: !!req.body.isActive,
         isNew: true
       }, (err) => {
-        if(err) {
+        if (err) {
           console.log('insertDataIntoDDB', err);
           return res.errorHandler('DDB_error');
         }
