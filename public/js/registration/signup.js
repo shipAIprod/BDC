@@ -75,6 +75,9 @@ function initSignUpPage(officeReady) {
   $('input[name="accountName"]').focus();
   browserCheck();
   $('#create-user-form').submit(function(event) {
+    var $btn = $('#create-user-form').find('input[type=submit]');
+    $btn.prop('disabled', true);
+    $btn.button('loading');
     event.preventDefault();
     if (!checkValidity()) {
       return;
