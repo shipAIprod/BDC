@@ -37,6 +37,7 @@ const stopWebPoll = async (req, res, next) => {
 const gatherDemoWebPollData = (req, res, next) => {
   req.body = {
     ...req.body,
+    demoPoll: true,
     WEB: {
       callToActionSelectedBackground: 'none',
       callToActionText: '',
@@ -234,14 +235,22 @@ function updateCorrectOptionId (data, clb) {
 }
 
 function insertIntoDDB (req, res, next) {
+  const {
+    body: {
+      demoPoll
+    }
+  } = req;
   getPoll.getPollByPollIdAndUserId(req.body.pollId, req.userId, (poll) => {
-    insertAnalytics({
+    const options = {
       poll,
-      optionsToResetVotes: 'all',
-      seedVotes: {
+      optionsToResetVotes: 'all'
+    };
+    if (demoPoll) {
+      options.seedVotes = {
         WEB: () => Math.round(Math.random() * 99) + 1
-      }
-    }, (err) => {
+      };
+    }
+    insertAnalytics(options, (err) => {
       if (err) {
         return res.errorHandler('DDB_error');
       }
