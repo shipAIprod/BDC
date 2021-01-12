@@ -34,14 +34,14 @@ export default {
   },
   computed: {
     ...mapGetters([
-      'groupChannels'
+      'groupChannels',
+      'visualSettings'
     ]),
     ...mapState([
       'channelsInit',
       'channelGroup',
       'channelGroupConnected',
-      'channelGroupLoaded',
-      'visualSettings'
+      'channelGroupLoaded'
     ])
   }
 }

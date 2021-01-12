@@ -3,6 +3,7 @@
     <form
       id="communicatorForm"
       ref="communicatorForm"
+      :style="{ backgroundColor: visualSettings.inputBackgroundColor }"
       @submit="submit"
     >
       <div class="v-align">
@@ -21,6 +22,7 @@
             ref="input"
             v-model="message"
             :placeholder="placeholder"
+            :style="{ backgroundColor: visualSettings.inputBackgroundColor }"
             @keyup="keyUp"
           />
         </div>
@@ -70,6 +72,7 @@
         <picker
           class="pickerElement"
           set="apple"
+          :style="{ backgroundColor: visualSettings.bodyBackgroundColor }"
           :data="emojiData"
           :show-preview="false"
           :show-search="false"
@@ -87,7 +90,7 @@
 import emojiData from 'emoji-mart-vue-fast/data/facebook.json';
 import { Picker, EmojiIndex } from 'emoji-mart-vue-fast';
 import EmojiNameMap from 'emoji-name-map';
-import { mapActions, mapState } from 'vuex';
+import { mapActions, mapGetters, mapState } from 'vuex';
 import 'emoji-mart-vue-fast/css/emoji-mart.css';
 
 const COLONS_REGEX = /:[^:\s]*(?:::[^:\s]*)*:/g;
@@ -137,6 +140,9 @@ export default {
       text += ' typing...';
       return text;
     },
+    ...mapGetters([
+      'visualSettings'
+    ]),
     ...mapState([
       'channels',
       'activeUser',
@@ -257,7 +263,7 @@ section {
 form {
   position: relative;
   background: #fff;
-  border: 1px solid #c8cbd2;
+  border: 1px solid rgba(0,0,0,0.1);
   box-sizing: border-box;
   border-radius: 4px;
 
@@ -313,7 +319,7 @@ form {
     border: 0;
     font-size: 16px;
     font-family: "Poppins";
-    -webkit-box-shadow: 0px 6px 12px 0px rgba(95, 103, 109, 0.09);
+    -webkit-box-shadow: 0px 6px 12px 0px rgba(0,0,0,0.1);
     box-shadow: var(--input-box-shadow);
     display: block;
     width: 100%;
@@ -445,6 +451,7 @@ form {
         font-size: 12.8px;
         color: #2f3138;
         font-weight: bold;
+        background-color: inherit;
       }
     }
   }

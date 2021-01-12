@@ -53,11 +53,11 @@ export default {
     ...mapGetters([
       'activeUsers',
       'recentUsers',
-      'channelById'
+      'channelById',
+      'visualSettings'
     ]),
     ...mapState([
-      'activeUser',
-      'visualSettings'
+      'activeUser'
     ])
   }
 }
