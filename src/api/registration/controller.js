@@ -25,7 +25,6 @@ import * as EmailController from '../email/email.controller';
 import resourceLimitController from '../../controllers/responseLimit/index';
 import getPoll from '../../controllers/poll/getPoll';
 import updatePoll from '../../controllers/poll/update';
-import insertNotification from '../../controllers/notification/insert';
 import paymentIntent from '../../controllers/payment/intent';
 import * as inviteLib from '../../lib/invite';
 import * as appsumoLib from '../../lib/appsumo';
@@ -119,8 +118,7 @@ const changePlan = (req, res, next) => {
     const {
       paymentData,
       coupon,
-      planId,
-      recurring
+      planId
     } = req.body;
     const user = req.user;
     const {
@@ -134,7 +132,7 @@ const changePlan = (req, res, next) => {
     } = user;
 
     PlanController.getPlanById(planId, async (plan) => {
-      plan.recurring = recurring;
+      plan.recurring = +(plan.length === 'year');
       plan.previousPlan = await PlanController.getPlanByIdAsync(currentPlanId);
       if (plan.price === 0) {
         return switchToFreePlan(user, plan, async (err) => {
@@ -218,7 +216,7 @@ const changePlan = (req, res, next) => {
           res.send({});
         });
       };
-      if (recurring) {
+      if (plan.recurring) {
         Subscription.create({
           customer: customerId,
           user,
