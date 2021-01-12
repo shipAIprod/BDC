@@ -1,6 +1,5 @@
 import request from 'request-promise-native';
-import * as Sentry from '@sentry/node';
-import { parseNumber, getCountryCallingCode } from 'libphonenumber-js';
+import { getCountryCallingCode } from 'libphonenumber-js';
 import { body as checkBody, validationResult } from 'express-validator';
 
 import User from '../../models/user';
@@ -25,7 +24,6 @@ import * as EmailController from '../email/email.controller';
 import resourceLimitController from '../../controllers/responseLimit/index';
 import getPoll from '../../controllers/poll/getPoll';
 import updatePoll from '../../controllers/poll/update';
-import insertNotification from '../../controllers/notification/insert';
 import paymentIntent from '../../controllers/payment/intent';
 import * as inviteLib from '../../lib/invite';
 import * as appsumoLib from '../../lib/appsumo';
@@ -117,8 +115,7 @@ const changePlan = (req, res, next) => {
     const {
       paymentData,
       coupon,
-      planId,
-      recurring
+      planId
     } = req.body;
     const user = req.user;
     const {
@@ -130,7 +127,7 @@ const changePlan = (req, res, next) => {
     } = user;
 
     PlanController.getPlanById(planId, async (plan) => {
-      plan.recurring = recurring;
+      plan.recurring = +(plan.length === 'year');
       plan.previousPlan = await PlanController.getPlanByIdAsync(currentPlanId);
       if (plan.price === 0) {
         return switchToFreePlan(user, plan, (err) => {
@@ -176,7 +173,7 @@ const changePlan = (req, res, next) => {
           res.send(subscription);
         }
       };
-      if (recurring) {
+      if (plan.recurring) {
         Subscription.create({
           customer: customerId,
           user,
