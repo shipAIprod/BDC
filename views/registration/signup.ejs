@@ -166,49 +166,13 @@
                       class="form-control form-password form-lined"
                       type="password"
                       name="password"
+                      pattern="(?=.*[!@#$%^&*=])[A-Za-z0-9!@#$%^&*=]{8,}$"
                       value=""
                       placeholder="Password"
                       id="Akqtp"
                       tabindex="3"
+                      title="Must contain at least one symbol (!@#$%^&*=) and at least 8 characters"
                     />
-                    <a class="btn-showhidepassword pointer">Show</a>
-                      <div class="password-guide visible">
-                          <ul class="list-unstyled list-checks list-passchecks">
-                              <li class="not length-check">
-                                  Use a minimum of 8 characters
-                              </li>
-                              <li class="not symbol-check">
-                                  Besides letters include at least a symbol (!@#$%^&*=)
-                              </li>
-                          </ul>
-                      </div>
-                      <span id="valid-strong-password" class="form__success password-strength hidden">Strong password</span>
-                      <span id="valid-ok-password" class="form-ok-password password-strength hidden">Good password</span>
-                      <span id="valid-weak-password" class="form-weak-password password-strength hidden">Minimum requirements met</span>
-                    <p class="form-input-error"></p>
-                    <!-- Future password validation -->
-                    <!-- <div class="password-guide">
-                      <h3>
-                        Make sure your password is strong and it contains:
-                      </h3>
-                      <ul class="list-unstyled list-checks list-passchecks">
-                        <li class="not">
-                          At least one capital letter
-                        </li>
-                        <li class="not">
-                          At least one small letter
-                        </li>
-                        <li>
-                          At least one number
-                        </li>
-                        <li>
-                          At least one special symbol (!@#$%^&*)
-                        </li>
-                        <li>
-                          Should be at least 8 characters long
-                        </li>
-                      </ul>
-                    </div> -->
                   </div>
                   <div class="form-group form-group--tight">
                     <input
