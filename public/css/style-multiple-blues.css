@@ -1558,3 +1558,31 @@ button:focus {
     height: 100%;
   }
 }
+
+.embed .btn-back {
+  margin-bottom: 0;
+}
+.embed .preloader {
+  position: static;
+  height: 450px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.embed .preloader .circle {
+  top: auto;
+  margin-top: 0;
+}
+.embed .poll {
+  position: static;
+  min-height: 450px;
+  height: auto;
+  overflow: hidden;
+}
+.embed .main-content {
+  position: static;
+  min-height: 450px;
+}
+.embed.show-results .main-content {
+  transform: translateX(-100%);
+}
