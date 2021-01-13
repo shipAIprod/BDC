@@ -1586,3 +1586,7 @@ button:focus {
 .embed.show-results .main-content {
   transform: translateX(-100%);
 }
+.embed .overlay {
+  position: fixed;
+  overflow-y: auto;
+}
