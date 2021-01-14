@@ -142,7 +142,8 @@ function initSignUpPage(officeReady) {
 
   $('#Akqtp').on('keyup', function(e) {
     var target = e.target;
-    if(validatePasswordField(target)) {
+    $passwordInput[0].setCustomValidity('');
+    if (validatePasswordField(target)) {
       $('.password-guide').removeClass('visible');
     } else {
       $('.password-guide').addClass('visible');
