@@ -27,6 +27,7 @@ export default new Vuex.Store({
     chatApi: null,
     activeUser: null,
     activeChannel: null,
+    hashVisualSettings: {},
     visualSettings: {},
     channels: [],
     users: [],
@@ -37,6 +38,9 @@ export default new Vuex.Store({
     subscribeQueue: []
   },
   getters: {
+    visualSettings(state) {
+      return { ...state.visualSettings, ...state.hashVisualSettings };
+    },
     groupChannels(state) {
       return state.channels
         .filter((channel) => channel.type === 'group')
@@ -45,24 +49,23 @@ export default new Vuex.Store({
             return 1;
           }
           if ((a.name || '').toLowerCase() < (b.name || '').toLowerCase()) {
-            return -1;  
+            return -1;
           }
           return 0;
         });
     },
     activeUsers(state) {
       return state.users
-        .filter(({ active, sponsor }) => active || sponsor)
         .filter(({ channelId }) => {
           const channel = state.channels.find(({ id }) => id === channelId);
-          return !((channel || {}).messages || []).length && (channel || {}).name;
+          return !(channel && ((channel.messages || []).length || channel.notificationCount));
         })
         .sort((a, b) => {
           if ((a.name || '').toLowerCase() > (b.name || '').toLowerCase()) {
             return 1;
           }
           if ((a.name || '').toLowerCase() < (b.name || '').toLowerCase()) {
-            return -1;  
+            return -1;
           }
           return 0;
         })
@@ -89,7 +92,7 @@ export default new Vuex.Store({
       return state.users
         .filter(({ channelId }) => {
           const channel = state.channels.find(({ id }) => id === channelId);
-          return ((channel || {}).messages || []).length;
+          return channel && ((channel.messages || []).length || channel.notificationCount);
         })
         .sort((a, b) => {
           if (a.name > b.name) {
@@ -133,6 +136,13 @@ export default new Vuex.Store({
     setUuid(state, uuid) {
       state.uuid = uuid;
       localStorage.uuid = uuid;
+    },
+    setHashVisualSettings(state) {
+      try {
+        state.hashVisualSettings = JSON.parse(decodeURIComponent(window.location.hash.substring(1)));
+      } catch(e) {
+        state.hashVisualSettings = {};  
+      }
     },
     setVisualSettings(state, settings) {
       state.visualSettings = settings;
@@ -221,6 +231,12 @@ export default new Vuex.Store({
       const channel = state.channels.find(({ id }) => id === channelId);
       channel.messages = messages;
       channel.init = true;
+    },
+    setChannelSubscribed(state, channelId) {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      if (channel) {
+        channel.subscribed = true;
+      }
     },
     startTyping(state, func) {
       func();
@@ -362,7 +378,6 @@ export default new Vuex.Store({
               avatar: payload.avatar,
               sponsor: payload.sponsor
             }));
-            dispatch('initUser', getters.userById(payload.uuid));
           }
           break;
       }
@@ -594,15 +609,6 @@ export default new Vuex.Store({
     initActiveUser({ getters, state, commit }) {
       commit('setActiveUser', getters.userById(state.uuid));
     },
-    initUserChannel({ commit, getters, dispatch }, user) {
-      const channel = new Channel({
-        id: getters.directChannelId(user.uuid),
-        name: user.name,
-        type: 'direct'
-      });
-      dispatch('addChannel', channel);
-      commit('setUserChannelById', { uuid: user.uuid, channel });
-    },
     async loadSettings({ commit, state }) {
       const { data: settings } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/settings`);
       commit('setVisualSettings', settings);
@@ -635,9 +641,6 @@ export default new Vuex.Store({
       dispatch('removeChannel', channelId);
       commit('removeUser', uuid);
     },
-    initUser({ dispatch }, user) {
-      dispatch('initUserChannel', user);
-    },
     async initUsers({ state, commit, getters }) {
       const { channels } = await state.chatApi.hereNow({
         channelGroups: [state.channelGroup],
@@ -662,10 +665,13 @@ export default new Vuex.Store({
         message: function(e) {
           try {
             if (e.channel === getters.chatterId) {
-              if (e.message.text === state.uuid) {
-                dispatch('initChannel', [getters.directChannelId(e.publisher)]);
+              const senderDirectChannelId = getters.directChannelId(e.publisher);
+              const senderChannel = getters.channelById(senderDirectChannelId);
+              if (e.message.text === state.uuid && senderChannel && !senderChannel.subscribed) {
+                dispatch('initChannel', [senderDirectChannelId]);
+                dispatch('initChannelMessages', senderDirectChannelId);
                 commit('incrementChannelNotification', {
-                  channelId: getters.directChannelId(e.publisher),
+                  channelId: senderDirectChannelId,
                   senderUuid: e.publisher
                 });
               }
@@ -692,7 +698,6 @@ export default new Vuex.Store({
               commit('addUser', new User({
                 uuid: e.uuid
               }));
-              dispatch('initUser', getters.userById(e.uuid));
               commit('setUserActive', e.uuid);
               break;
             case 'leave':
@@ -740,7 +745,15 @@ export default new Vuex.Store({
           });
         },
         objects: () => {},
-        status: () => {}
+        status: (e) => {
+          if (e.category === 'PNConnectedCategory') {
+            if (e.operation === 'PNSubscribeOperation') {
+              e.affectedChannels.forEach((channelId) => {
+                commit('setChannelSubscribed', channelId);
+              });
+            }
+          }
+        }
       });
     },
     initChatApi({ state, commit }) {
