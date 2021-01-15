@@ -129,7 +129,7 @@ export default {
     this.email = urlParams.get('email');
 
     if (!this.group) {
-      this.$notify({
+      return this.$notify({
         group: 'app',
         type: 'error',
         title: 'No Group Code',
