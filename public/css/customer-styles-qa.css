@@ -107,7 +107,7 @@ body.style-obexp .form-group-submit-inner {
     background-color: #753bbd;
 }
 
-.style-demo1.body {
+body.style-demo1 {
   background-color: rgba(0, 24, 71, 0.8);
   backdrop-filter: blur(10px);
   color: #fff;
