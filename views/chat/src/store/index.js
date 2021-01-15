@@ -12,6 +12,7 @@ Vue.use(Vuex);
 export default new Vuex.Store({
   state: {
     isAdmin: false,
+    chatEnabled: true,
     adminTools: false,
     showingSignUp: false,
     showingSignUpCode: false,
@@ -133,6 +134,9 @@ export default new Vuex.Store({
       console.error('WSS error', event);
     },
     SOCKET_RECONNECT() {},
+    setChatEnabled(state, enabled) {
+      state.chatEnabled = enabled;
+    },
     setUuid(state, uuid) {
       state.uuid = uuid;
       localStorage.uuid = uuid;
@@ -609,9 +613,13 @@ export default new Vuex.Store({
     initActiveUser({ getters, state, commit }) {
       commit('setActiveUser', getters.userById(state.uuid));
     },
-    async loadAccount(obj, channelGroup) {
-      const { data: settings } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${channelGroup}/features`);
-      console.log(settings);
+    async loadAccountFeatures({ commit, state }) {
+      try {
+        const { data: features } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/features`);
+        commit('setChatEnabled', features.chat);
+      } catch (e) {
+        commit('setChatEnabled', false);
+      }
     },
     async loadSettings({ commit, state }) {
       const { data: settings } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/settings`);

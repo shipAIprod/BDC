@@ -81,6 +81,7 @@ export default {
       'visualSettings'
     ]),
     ...mapState([
+      'chatEnabled',
       'channelsInit',
       'showingSignUp',
       'activeChannel',
@@ -110,12 +111,13 @@ export default {
     },
     ...mapMutations([
       'setSidebarOpen',
-      'showSignUp'
+      'showSignUp',
+      'setChatEnabled'
     ]),
     ...mapActions([
       'loginUser',
       'setChannelGroup',
-      'loadAccount',
+      'loadAccountFeatures',
       'loadSettings',
       'loadUsers',
       'loadChannels',
@@ -129,10 +131,18 @@ export default {
     this.avatar = urlParams.get('avatar');
     this.email = urlParams.get('email');
 
-    await this.loadAccount(this.group);
 
     if (this.group) {
       this.setChannelGroup(this.group);
+      await this.loadAccountFeatures();
+      if (!this.chatEnabled) {
+        return this.$notify({
+          group: 'app',
+          type: 'error',
+          title: 'Chat Disabled',
+          text: 'Chat has not been enabled on this account.'
+        }); 
+      }
       await Promise.all([
         this.loadSettings(),
         this.loadUsers(),
