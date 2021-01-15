@@ -5,10 +5,10 @@ import BallotError from '../../../errors/BallotError';
 const stripe = Stripe(process.env.stripeSecretKey);
 
 export const getChargesList = (customerId) => new Promise((y, n) => {
-  stripe.charges.list({
+  stripe.paymentIntents.list({
     limit: 50,
-    customer: customerId,
-  }, (err, charges) => {
-    (err) ? n(new BallotError({ message: err, id: 'GET_CHARGES_LIST', status: 500 })) : y(charges);
+    customer: customerId
+  }, (err, payments) => {
+    (err) ? n(new BallotError({ message: err, id: 'GET_PAYMENTS_LIST', status: 500 })) : y(payments);
   });
 });
