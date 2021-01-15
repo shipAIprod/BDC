@@ -128,7 +128,14 @@ export default {
     this.avatar = urlParams.get('avatar');
     this.email = urlParams.get('email');
 
-    if (this.group) {
+    if (!this.group) {
+      this.$notify({
+        group: 'app',
+        type: 'error',
+        title: 'No Group Code',
+        duration: -1
+      });
+    } else {
       this.setChannelGroup(this.group);
       await Promise.all([
         this.loadSettings(),
