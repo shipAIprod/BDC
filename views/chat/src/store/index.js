@@ -517,7 +517,7 @@ export default new Vuex.Store({
         withPresence: true
       });
       commit('removeChannel', channelId);
-      channelId === state.activeChannel.id && dispatch('setActiveChannel', getters.groupChannels[0]);
+      channelId === (state.activeChannel || {}).id && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async initGroupChannels({ state, dispatch, getters }) {
       const channels = state.channels
