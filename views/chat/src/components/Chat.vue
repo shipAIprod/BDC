@@ -138,7 +138,7 @@ export default {
         group: 'app',
         type: 'error',
         title: 'Chat Disabled',
-        text: 'Chat has not been enabled on this account.',
+        text: 'Chat has not been enabled for this account. Please contact support.',
         duration: -1
       }); 
     }
