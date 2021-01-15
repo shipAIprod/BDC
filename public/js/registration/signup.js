@@ -4,6 +4,7 @@ var appsumoCode;
 
 var $emailInput = $('input[name="email"]');
 var $signUpSubmitBtn = $('#create-user-form').find('input[type=submit]');
+var $passwordInput = $('input[name="password"]');
 var $formGroup = $emailInput.closest('.form-group');
 var env = 'web';
 var reRouting = false;
@@ -65,7 +66,11 @@ function initSignUpPage(officeReady) {
   inviteCode = getQueryParam('code');
   appsumoCode = getAppsumoCode();
   const email = getQueryParam('email');
-  if (email) {
+
+  $passwordInput[0].oninvalid = function(event) {
+    event.target.setCustomValidity('Must contain at least one symbol (!@#$%^&*=) and at least 8 characters');
+  };
+  if(email) {
     $emailInput
     .val(email)
     .attr('disabled', true);
@@ -131,6 +136,7 @@ function initSignUpPage(officeReady) {
 
   $('#Akqtp').on('keyup', function(e) {
     var target = e.target;
+    $passwordInput[0].setCustomValidity('');
     if (validatePasswordField(target)) {
       $('.password-guide').removeClass('visible');
     } else {
