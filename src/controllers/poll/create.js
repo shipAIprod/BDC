@@ -76,6 +76,7 @@ const insertPollSettings = (data, callback) => {
     fontId: WEB.fontId,
     fontProvider: WEB.fontProvider,
     WEBIsHorizontal: WEB.isHorizontal,
+    WEBMultiSelect: WEB.multiSelect,
     WEBResultsEnabled: WEB.resultsEnabled,
     WEBShowCorrectOption: WEB.showCorrectOption,
     WEBCorrectOptionId: WEB.correctOptionId,
