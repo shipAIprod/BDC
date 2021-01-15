@@ -127,7 +127,7 @@ export default {
     this.name = urlParams.get('name');
     this.avatar = urlParams.get('avatar');
     this.email = urlParams.get('email');
-
+    console.log(this.group);
     if (!this.group) {
       return this.$notify({
         group: 'app',
