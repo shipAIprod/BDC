@@ -115,6 +115,7 @@ export default {
     ...mapActions([
       'loginUser',
       'setChannelGroup',
+      'loadAccount',
       'loadSettings',
       'loadUsers',
       'loadChannels',
@@ -127,15 +128,10 @@ export default {
     this.name = urlParams.get('name');
     this.avatar = urlParams.get('avatar');
     this.email = urlParams.get('email');
-    console.log(this.group, this.group === undefined, this.group === 'undefined');
-    if (!this.group) {
-      return this.$notify({
-        group: 'app',
-        type: 'error',
-        title: 'No Group Code',
-        duration: -1
-      });
-    } else {
+
+    await this.loadAccount(this.group);
+
+    if (this.group) {
       this.setChannelGroup(this.group);
       await Promise.all([
         this.loadSettings(),
