@@ -609,7 +609,7 @@ export default new Vuex.Store({
     initActiveUser({ getters, state, commit }) {
       commit('setActiveUser', getters.userById(state.uuid));
     },
-    async loadAccount({ }, channelGroup) {
+    async loadAccount(obj, channelGroup) {
       const { data: settings } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${channelGroup}/features`);
       console.log(settings);
     },
