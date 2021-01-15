@@ -1,7 +1,7 @@
 <template>
   <section id="chat" :class="{ sidebarOpen: sidebarOpen }">
     <transition name="fade">
-      <div v-if="!init" class="loading">
+      <div v-if="!init && chatEnabled" class="loading">
         <div class="v-align">
           <div class="inner">
             <Notification
@@ -131,24 +131,22 @@ export default {
     this.avatar = urlParams.get('avatar');
     this.email = urlParams.get('email');
 
-
-    if (this.group) {
-      this.setChannelGroup(this.group);
-      await this.loadAccountFeatures();
-      if (!this.chatEnabled) {
-        return this.$notify({
-          group: 'app',
-          type: 'error',
-          title: 'Chat Disabled',
-          text: 'Chat has not been enabled on this account.'
-        }); 
-      }
-      await Promise.all([
-        this.loadSettings(),
-        this.loadUsers(),
-        this.loadChannels()
-      ])
+    this.setChannelGroup(this.group);
+    await this.loadAccountFeatures();
+    if (!this.chatEnabled) {
+      return this.$notify({
+        group: 'app',
+        type: 'error',
+        title: 'Chat Disabled',
+        text: 'Chat has not been enabled on this account.',
+        duration: -1
+      }); 
     }
+    await Promise.all([
+      this.loadSettings(),
+      this.loadUsers(),
+      this.loadChannels()
+    ]);
 
     if (localStorage.uuid) {
       try {
