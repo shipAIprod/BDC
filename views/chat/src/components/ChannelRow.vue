@@ -142,9 +142,7 @@ export default {
         width: 8px;
         height: 8px;
         box-sizing: border-box;
-        border: 1px solid rgba(47, 49, 56, 0.6);
-        transition: border 250ms ease-out, 
-          background 250ms ease-out;
+        transition: background 250ms ease-out;
       }
     }
 
@@ -252,7 +250,6 @@ export default {
       .status {
 
         .bulb {
-          border: 1px solid #2bbd7e;
           background: #2bbd7e;
         }
       }
