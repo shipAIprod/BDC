@@ -206,7 +206,7 @@ export default {
   &:hover {
     
     .bg {
-      opacity: 0.5;
+      opacity: 0.25;
     }
 
     .img-col {
@@ -215,7 +215,7 @@ export default {
         background: #FFFFFF;
 
         .hover {
-          opacity: 0.5;
+          opacity: 0.25;
         }
       }
     }
