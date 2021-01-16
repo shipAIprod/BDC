@@ -155,6 +155,7 @@ export default {
           avatar: this.avatar,
           email: this.email
         });
+        console.log('x');
       } catch (e) {
         if((this.name || '').trim().length >= 2) {
           await this.signUpUser({ 

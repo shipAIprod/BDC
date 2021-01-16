@@ -538,7 +538,11 @@ export default new Vuex.Store({
       if (localStorage.uuid) {
         const user = getters.userById(localStorage.uuid);
         if (!user) {
-          return commit('showSignUp', true);
+          if (name) {
+            return dispatch('signUpUser', { name, email, avatar });
+          } else {
+            return commit('showSignUp', true);
+          } 
         }
         commit('setUuid', localStorage.uuid);
         if (name || email || avatar) {
