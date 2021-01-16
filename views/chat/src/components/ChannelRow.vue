@@ -13,7 +13,7 @@
             <div class="bulb"></div>
           </div>
           <div v-if="showStatus && active && !selected" class="status" :style="{ backgroundColor: visualSettings.sidebarBackgroundColor }">
-            <div class="hover" :style="{ backgroundColor: visualSettings.sidebarBackgroundColor }"></div>
+            <div class="hover" :style="{ backgroundColor: visualSettings.sidebarItemActiveBackgroundColor }"></div>
             <div class="bulb"></div>
           </div>
         </div>
@@ -123,6 +123,12 @@ export default {
       transition: background 250ms ease-out;
 
       .hover {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: 50%;
         background: #fff;
         opacity: 0;
         transition: opacity 250ms ease-out;
