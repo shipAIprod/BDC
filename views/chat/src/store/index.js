@@ -294,13 +294,14 @@ export default new Vuex.Store({
   },
   actions: {
     addMessageToChannel({ state, commit }, { channelId, message }) {
-      console.log('added', message);
       const channel = state.channels.find(({ id }) => id === channelId);
-      channel.messages.push(message);
-      commit('incrementChannelNotification', {
-        channelId,
-        senderUuid: message.sender.uuid
-      });
+      if (!channel.messages.find(({ id }) === message.id)) {
+        channel.messages.push(message);
+        commit('incrementChannelNotification', {
+          channelId,
+          senderUuid: message.sender.uuid
+        });
+      }
     },
     chatSettings({ commit }, { action, payload }) {
       switch(action) {
@@ -699,7 +700,6 @@ export default new Vuex.Store({
                 });
               }
             } else {
-              console.log('added via listener');
               dispatch('addMessageToChannel', {
                 channelId: e.channel,
                 message: new Message({
