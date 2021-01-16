@@ -149,30 +149,11 @@ export default {
     ]);
 
     if (localStorage.uuid) {
-      try {
-        await this.loginUser({ 
-          name: this.name,
-          avatar: this.avatar,
-          email: this.email
-        });
-        console.log('x');
-      } catch (e) {
-        if((this.name || '').trim().length >= 2) {
-          await this.signUpUser({ 
-            name: this.name,
-            avatar: this.avatar,
-            email: this.email
-          });
-        } else {
-          this.showSignUp(true);
-          this.$notify({
-            group: 'app',
-            type: 'error',
-            title: 'Login Failed',
-            text: 'Please try again'
-          });
-        }
-      }
+      await this.loginUser({ 
+        name: this.name,
+        avatar: this.avatar,
+        email: this.email
+      });
     } else {
       if((this.name || '').trim().length >= 2) {
         await this.signUpUser({ 

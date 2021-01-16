@@ -537,22 +537,26 @@ export default new Vuex.Store({
     async loginUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
       if (localStorage.uuid) {
         const user = getters.userById(localStorage.uuid);
-        if (!user) {
-          if (name) {
-            return dispatch('signUpUser', { name, email, avatar });
-          } else {
-            return commit('showSignUp', true);
-          } 
+        if (user) {
+          commit('setUuid', localStorage.uuid);
+          if (name || email || avatar) {
+            try {
+              await axios.put(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest/${localStorage.uuid}`, {
+                name,
+                email,
+                avatar
+              });
+              dispatch('initChat');
+              return;
+            } catch (e) { }
+          }
         }
-        commit('setUuid', localStorage.uuid);
-        if (name || email || avatar) {
-          await axios.put(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest/${localStorage.uuid}`, {
-            name,
-            email,
-            avatar
-          });
-        }
-        dispatch('initChat');
+      }
+
+      if (name) {
+        return dispatch('signUpUser', { name, email, avatar });
+      } else {
+        return commit('showSignUp', true);
       }
     },
     async signUpUser({ state, commit, dispatch, getters }, { name, email, avatar, code }) {
