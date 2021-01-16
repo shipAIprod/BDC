@@ -156,13 +156,21 @@ export default {
           email: this.email
         });
       } catch (e) {
-        this.showSignUp(true);
-        this.$notify({
-          group: 'app',
-          type: 'error',
-          title: 'Login Failed',
-          text: 'Please try again'
-        });
+        if((this.name || '').trim().length >= 2) {
+          await this.signUpUser({ 
+            name: this.name,
+            avatar: this.avatar,
+            email: this.email
+          });
+        } else {
+          this.showSignUp(true);
+          this.$notify({
+            group: 'app',
+            type: 'error',
+            title: 'Login Failed',
+            text: 'Please try again'
+          });
+        }
       }
     } else {
       if((this.name || '').trim().length >= 2) {
