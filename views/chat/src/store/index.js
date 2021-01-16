@@ -537,6 +537,7 @@ export default new Vuex.Store({
     async loginUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
       if (localStorage.uuid) {
         const user = getters.userById(localStorage.uuid);
+        console.log(user);
         if (user) {
           commit('setUuid', localStorage.uuid);
           if (name || email || avatar) {

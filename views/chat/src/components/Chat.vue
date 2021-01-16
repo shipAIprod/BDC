@@ -148,23 +148,11 @@ export default {
       this.loadChannels()
     ]);
 
-    if (localStorage.uuid) {
-      await this.loginUser({ 
-        name: this.name,
-        avatar: this.avatar,
-        email: this.email
-      });
-    } else {
-      if((this.name || '').trim().length >= 2) {
-        await this.signUpUser({ 
-          name: this.name,
-          avatar: this.avatar,
-          email: this.email
-        });
-      } else {
-        this.showSignUp(true);
-      }
-    }
+    await this.loginUser({
+      name: this.name,
+      avatar: this.avatar,
+      email: this.email
+    });
 
     setTimeout(() => {
       this.init = true;
