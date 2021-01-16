@@ -478,33 +478,33 @@ export default new Vuex.Store({
       } while(messages.length > 0 && messages.length % 100 === 0);
       console.log(messages);
 
-      commit('setChannelMessages', {
-        channelId,
-        messages: messages.filter(({ meta }) => {
-          return meta
-        }).map(({ timetoken, entry, meta }) => {
-          const message = new Message({
-            id: timetoken,
-            text: entry.text,
-            channelId: channelId,
-            sender: getters.userById(meta.senderUuid) || { 
-              uuid: meta.senderUuid,
-              name: 'Unknown'
-            }
-          });
-          if (entry.file) {
-            message.text = entry.message.text;
-            message.attachment = state.chatApi.getFileUrl({ 
-              channel: channelId,
-              id: entry.file.id,
-              name: entry.file.name
-            });
-          } else {
-            message.text = entry.text;
-          }
-          return message;
-        })
-      });
+      // commit('setChannelMessages', {
+      //   channelId,
+      //   messages: messages.filter(({ meta }) => {
+      //     return meta
+      //   }).map(({ timetoken, entry, meta }) => {
+      //     const message = new Message({
+      //       id: timetoken,
+      //       text: entry.text,
+      //       channelId: channelId,
+      //       sender: getters.userById(meta.senderUuid) || { 
+      //         uuid: meta.senderUuid,
+      //         name: 'Unknown'
+      //       }
+      //     });
+      //     if (entry.file) {
+      //       message.text = entry.message.text;
+      //       message.attachment = state.chatApi.getFileUrl({ 
+      //         channel: channelId,
+      //         id: entry.file.id,
+      //         name: entry.file.name
+      //       });
+      //     } else {
+      //       message.text = entry.text;
+      //     }
+      //     return message;
+      //   })
+      // });
     },
     initChannel({ state }, channels) {
       state.chatApi.subscribe({
