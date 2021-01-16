@@ -688,7 +688,6 @@ export default new Vuex.Store({
         message: function(e) {
           try {
             if (e.channel === getters.chatterId) {
-              console.log('x');
               const senderDirectChannelId = getters.directChannelId(e.publisher);
               const senderChannel = getters.channelById(senderDirectChannelId);
               if (e.message.text === state.uuid && senderChannel && !senderChannel.subscribed) {
@@ -700,6 +699,7 @@ export default new Vuex.Store({
                 });
               }
             } else {
+              console.log('added via listener');
               dispatch('addMessageToChannel', {
                 channelId: e.channel,
                 message: new Message({
