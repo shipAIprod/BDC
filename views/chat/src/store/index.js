@@ -295,7 +295,7 @@ export default new Vuex.Store({
   actions: {
     addMessageToChannel({ state, commit }, { channelId, message }) {
       const channel = state.channels.find(({ id }) => id === channelId);
-      if (!channel.messages.find(({ id }) === message.id)) {
+      if (!channel.messages.find(({ id }) => id === message.id)) {
         channel.messages.push(message);
         commit('incrementChannelNotification', {
           channelId,
