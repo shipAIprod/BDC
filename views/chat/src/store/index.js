@@ -547,12 +547,11 @@ export default new Vuex.Store({
                 email,
                 avatar
               });
-              dispatch('initChat');
-              return;
             } catch (e) {
               console.log('unable to update user');
             }
           }
+          return dispatch('initChat');
         }
       }
 
