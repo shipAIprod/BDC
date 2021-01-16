@@ -232,7 +232,6 @@ export default new Vuex.Store({
       state.sidebarOpen = false;
     },
     setChannelMessages(state, { channelId, messages }) {
-      console.log('set messages', messages)
       const channel = state.channels.find(({ id }) => id === channelId);
       channel.messages = messages;
       channel.init = true;
