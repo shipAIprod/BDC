@@ -465,7 +465,7 @@ export default new Vuex.Store({
         start: startTimeToken
       });
     },
-    async initChannelMessages({ state, commit, getters, dispatch }, channelId) {
+    async initChannelMessages({ dispatch }, channelId) {
       let messages = [];
       let startTimeToken = 0;
       do {
