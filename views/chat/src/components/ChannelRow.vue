@@ -135,6 +135,8 @@ export default {
       }
 
       .bulb {
+        position: relative;
+        z-index: 1;
         border-radius: 50%;
         margin: 2px;
         width: 8px;
