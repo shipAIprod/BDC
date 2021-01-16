@@ -548,7 +548,9 @@ export default new Vuex.Store({
               });
               dispatch('initChat');
               return;
-            } catch (e) { }
+            } catch (e) {
+              console.log('unable to update user');
+            }
           }
         }
       }
