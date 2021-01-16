@@ -476,6 +476,7 @@ export default new Vuex.Store({
         startTimeToken = newStartTimeToken;
         messages = newMessages.concat(messages);
       } while(messages.length > 0 && messages.length % 100 === 0);
+      console.log(messages);
 
       commit('setChannelMessages', {
         channelId,
