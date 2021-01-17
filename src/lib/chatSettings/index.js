@@ -19,6 +19,7 @@ export const DEFAULT_CHAT_SETTINGS = {
   inputBackgroundColor: '#FFFFFF',
   signUpHeaderLabel: 'Enter Chat',
   userCardMetaEmail: true,
+  userDirectMessage: true,
   messageAttachments: true,
   messageEmojis: true
 };

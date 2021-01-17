@@ -18,9 +18,9 @@
         <span>{{user.email}}</span>
       </div>
 
-      <hr v-if="activeChannel.id !== user.channelId" />
+      <hr v-if="showDirectMessageButton" />
 
-      <a v-if="activeChannel.id !== user.channelId" class="button" @click="setActiveChannelById(user.channelId); return false;">Message</a>
+      <a v-if="showDirectMessageButton" class="button" @click="setActiveChannelById(user.channelId); return false;">Message</a>
     </div>
   </div>
 </template>
@@ -46,7 +46,10 @@ export default {
     ]),
     ...mapState([
       'activeChannel'
-    ])
+    ]),
+    showDirectMessageButton() {
+      return this.activeChannel.id !== this.user.channelId && this.visualSettings.userDirectMessage;
+    }
   },
   methods: {
     ...mapActions([
