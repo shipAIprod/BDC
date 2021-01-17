@@ -208,7 +208,7 @@ export default {
         return this.stopTyping();
       }
       
-      if (visualSettings.messageEmojis) {
+      if (this.visualSettings.messageEmojis) {
         this.message = this.processEmojis(this.message);
       }
       this.startTyping();
