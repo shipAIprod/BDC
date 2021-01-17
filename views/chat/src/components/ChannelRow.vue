@@ -77,7 +77,7 @@ export default {
       'setActiveChannelById'
     ]),
     setActive(channelId) {
-      this.userDirectMessagingEnabled() && this.setActiveChannelById(channelId);
+      this.userDirectMessagingEnabled && this.setActiveChannelById(channelId);
     }
   }
 }
