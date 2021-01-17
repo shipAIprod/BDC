@@ -14,7 +14,7 @@
       :channel-id="channel.id"
       :name="channel.name"
       :image="channel.avatar"
-      :type="channel.type"
+      :enabled="true"
       :active="true"
       :notification-count="channel.notificationCount"
     />

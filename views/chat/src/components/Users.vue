@@ -14,10 +14,10 @@
       :channel-id="user.channelId"
       :name="user.name"
       :image="user.avatar"
-      :type="user.type"
       :notification-count="(channelById(user.channelId) || {}).notificationCount"
       :active="user.active"
       :sponsor="user.sponsor"
+      :enabled="visualSettings.userDirectMessaging"
       :show-status="true"
       :you="activeUser && activeUser.uuid === user.uuid"
     />
@@ -29,10 +29,10 @@
       :channel-id="user.channelId"
       :name="user.name"
       :image="user.avatar"
-      :type="user.type"
       :notification-count="(channelById(user.channelId) || {}).notificationCount"
       :active="user.active"
       :sponsor="user.sponsor"
+      :enabled="visualSettings.userDirectMessaging"
       :show-status="true"
       :you="activeUser && activeUser.uuid === user.uuid"
     />
