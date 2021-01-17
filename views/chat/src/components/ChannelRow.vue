@@ -2,7 +2,7 @@
   <div 
     class="channel-row"
     @click="setActive(channelId)"
-    :class="{ 'selected': selected, 'active': active, 'disabled': !visualSettings.userDirectMessaging }"
+    :class="{ 'selected': selected, 'active': active, 'disabled': !userDirectMessagingEnabled }"
   >
     <div class="bg" :style="{ backgroundColor: visualSettings.sidebarItemActiveBackgroundColor }"></div>
     <div class="table">
@@ -53,6 +53,7 @@ export default {
     'sponsor',
     'showStatus',
     'image',
+    'type',
     'channelId',
     'notificationCount',
     'you'
@@ -66,14 +67,17 @@ export default {
     ]),
     ...mapState([
       'activeChannel'
-    ])
+    ]),
+    userDirectMessagingEnabled() {
+      return this.visualSettings.userDirectMessaging && this.type === 'direct';
+    }
   },
   methods: {
     ...mapActions([
       'setActiveChannelById'
     ]),
     setActive(channelId) {
-      this.visualSettings.userDirectMessaging && this.setActiveChannelById(channelId);
+      this.userDirectMessagingEnabled() && this.setActiveChannelById(channelId);
     }
   }
 }
