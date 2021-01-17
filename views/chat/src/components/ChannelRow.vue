@@ -2,7 +2,7 @@
   <div 
     class="channel-row"
     @click="setActiveChannelById(channelId)"
-    :class="{ 'selected': selected, 'active': active }"
+    :class="{ 'selected': selected, 'active': active, 'disabled': !visualSettings.userDirectMessaging }"
   >
     <div class="bg" :style="{ backgroundColor: visualSettings.sidebarItemActiveBackgroundColor }"></div>
     <div class="table">
@@ -71,7 +71,10 @@ export default {
   methods: {
     ...mapActions([
       'setActiveChannelById'
-    ])
+    ]),
+    setActive(channelId) {
+      this.visualSettings.userDirectMessaging && this.setActiveChannelById(channelId);
+    }
   }
 }
 </script>
@@ -214,6 +217,26 @@ export default {
 
         .hover {
           opacity: 0.25;
+        }
+      }
+    }
+  }
+
+  &.disabled {
+
+    &:hover {
+      
+      .bg {
+        opacity: 0;
+      }
+
+      .img-col {
+
+        .status {
+
+          .hover {
+            opacity: 0;
+          }
         }
       }
     }
