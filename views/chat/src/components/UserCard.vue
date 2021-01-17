@@ -48,7 +48,7 @@ export default {
       'activeChannel'
     ]),
     showDirectMessageButton() {
-      return this.activeChannel.id !== this.user.channelId && this.visualSettings.userDirectMessage;
+      return this.activeChannel.id !== this.user.channelId && this.visualSettings.userDirectMessaging;
     }
   },
   methods: {
