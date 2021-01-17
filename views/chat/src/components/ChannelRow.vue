@@ -1,7 +1,7 @@
 <template>
   <div 
     class="channel-row"
-    @click="setActiveChannelById(channelId)"
+    @click="setActive(channelId)"
     :class="{ 'selected': selected, 'active': active, 'disabled': !visualSettings.userDirectMessaging }"
   >
     <div class="bg" :style="{ backgroundColor: visualSettings.sidebarItemActiveBackgroundColor }"></div>
@@ -223,6 +223,7 @@ export default {
   }
 
   &.disabled {
+    cursor: default;
 
     &:hover {
       
