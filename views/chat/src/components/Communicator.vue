@@ -26,7 +26,7 @@
             @keyup="keyUp"
           />
         </div>
-        <div class="button">
+        <div class="button" v-if="visualSettings.messageEmojis">
           <div class="wrap">
             <button :class="{ selected: isPickerOpen }" type="button" @click="openEmojiPicker">
               <fa-icon 
@@ -37,7 +37,7 @@
             <div v-if="isPickerOpen" class="overlay"></div>
           </div>
         </div>
-        <div class="button">
+        <div v-if="visualSettings.messageAttachments" class="button">
           <input 
             ref="communicatorFileUpload"
             type="file"
@@ -63,6 +63,7 @@
       </div>
 
       <div
+        v-if="visualSettings.messageEmojis"
         ref="picker"
         class="picker"
         tabindex="0"
@@ -203,11 +204,13 @@ export default {
       this.message += emoji.native;
     },
     keyUp() {
-      if(this.message.length === 0) {
+      if (this.message.length === 0) {
         return this.stopTyping();
       }
       
-      this.message = this.processEmojis(this.message);
+      if (visualSettings.messageEmojis) {
+        this.message = this.processEmojis(this.message);
+      }
       this.startTyping();
     },
     processEmojis(text) {
