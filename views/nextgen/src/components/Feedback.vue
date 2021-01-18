@@ -369,6 +369,7 @@ section {
   .form-question {
     height: 120px;
     font-size: 12px;
+    border: none;
   }
   .form-question:disabled {
     background-color: white;
