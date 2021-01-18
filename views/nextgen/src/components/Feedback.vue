@@ -6,10 +6,10 @@
   }">
     <transition appear name="feedback-block">
       <div class="form-ask-inner">
-        <a href="#" class="form-ask-fake" @click="expandTextarea()">
+        <a href="#" class="form-ask-fake" @click="isShow = !isShow">
           Click to start typing your answer...
         </a>
-        <transition appear name="feedback">
+        <transition appear name="feedback" v-on:after-enter="expandTextarea">
           <div class="form-group form-group-q mb-0" v-show="isShow">
             <textarea class="form-control form-area form-question form-counted"
                       placeholder="Click to start typing..."
@@ -102,10 +102,7 @@ export default {
       'enableVoting'
     ]),
     expandTextarea() {
-      this.isShow = !this.isShow;
-      setTimeout(() => {
-        this.$refs.feedback.focus();
-      }, 200);
+      this.$refs.feedback.focus();
     }
   }
 }
