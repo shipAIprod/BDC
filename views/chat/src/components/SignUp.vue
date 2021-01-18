@@ -258,6 +258,10 @@ button {
     width: 20px;
     margin: 0 -20px 0 0;
   }
+
+  &:disabled {
+    cursor: default;
+  }
 }
 
 .sign-up-enter-active, .sign-up-leave-active {
