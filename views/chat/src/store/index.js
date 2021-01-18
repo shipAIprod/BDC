@@ -469,12 +469,14 @@ export default new Vuex.Store({
     },
     async loadAllMessages({ state }, { channelId, startTimeToken = 0 }) {
       try {
-        return await state.chatApi.history({
+        const res = await state.chatApi.history({
           // channel: channelId,
           includeMeta: true,
           stringifiedTimeToken: true,
           start: startTimeToken
         });
+        console.log(res);
+        return res;
       } catch (e) {
         console.log(e, channelId);
         // await dispatch('sleep', 5000);
