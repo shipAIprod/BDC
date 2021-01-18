@@ -508,6 +508,7 @@ export default new Vuex.Store({
       });
     },
     initChannel({ state }, channels) {
+      console.log(channels);
       state.chatApi.subscribe({
         channels: channels,
         withPresence: true
