@@ -6,12 +6,15 @@
   }">
     <transition appear name="feedback-block">
       <div class="form-ask-inner">
-        <a href="#" class="form-ask-fake" @click="isShow = !isShow">
+        <a href="#" class="form-ask-fake" @click="expandTextarea" v-show="!isShow">
           Click to start typing your answer...
         </a>
-        <transition appear name="feedback" v-on:after-enter="expandTextarea">
-          <div class="form-group form-group-q mb-0" v-show="isShow">
+        <transition appear name="feedback">
+          <div class="form-group form-group-q mb-0">
             <textarea class="form-control form-area form-question form-counted"
+                      v-bind:class="{
+                        'bigger-textarea': isShow
+                      }"
                       placeholder="Click to start typing..."
                       data-inputlength="100" spellcheck="false"
                       ref="feedback"
@@ -102,6 +105,7 @@ export default {
       'enableVoting'
     ]),
     expandTextarea() {
+      this.isShow = !this.isShow;
       this.$refs.feedback.focus();
     }
   }
@@ -364,8 +368,10 @@ section {
     text-align: center;
   }
   .form-question {
-    height: 120px;
-    font-size: 12px;
+    height: 20px;
+    font-size: 16px !important;
+    border: none;
+    transition: height 0.3s ease-in;
   }
   .form-question:disabled {
     background-color: white;
@@ -452,6 +458,8 @@ section {
   line-height: 1.1em;
   text-decoration: none;
   text-align: left;
+  z-index: 100;
+  background: white;
 }
 .form-ask-fake:hover {
   text-decoration: none;
@@ -482,35 +490,10 @@ section {
   }
 }
 
-.feedback-enter-active {
-  transition: max-height 0.3s ease-in;
-}
-
-.feedback-leave-active {
-  -moz-transition-duration: 0.3s;
-  -webkit-transition-duration: 0.3s;
-  -o-transition-duration: 0.3s;
-  transition-duration: 0.3s;
-  -moz-transition-timing-function: cubic-bezier(0, 1, 0.5, 1);
-  -webkit-transition-timing-function: cubic-bezier(0, 1, 0.5, 1);
-  -o-transition-timing-function: cubic-bezier(0, 1, 0.5, 1);
-  transition-timing-function: cubic-bezier(0, 1, 0.5, 1);
-}
-
-.feedback-enter-to, .feedback-leave {
-  max-height: 100px;
+.form-question.bigger-textarea {
+  height: 120px;
   overflow: hidden;
 }
-
-.feedback-enter, .feedback-leave-to {
-  overflow: hidden;
-  max-height: 0;
-}
-
-.feedback-enter-active {
-  transition-delay: 100ms + 600ms;
-}
-
 .button-enter-active {
   transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
 }
