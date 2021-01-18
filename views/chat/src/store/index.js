@@ -541,7 +541,7 @@ export default new Vuex.Store({
       .map((channel) =>
         channel.id
       );
-      dispatch('s', channels);
+      dispatch('initChannels', channels);
       getters.groupChannels.length && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async loginUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
@@ -699,7 +699,7 @@ export default new Vuex.Store({
               const senderDirectChannelId = getters.directChannelId(e.publisher);
               const senderChannel = getters.channelById(senderDirectChannelId);
               if (e.message.text === state.uuid && senderChannel && !senderChannel.subscribed) {
-                dispatch('initChannels', [senderDirectChannelId]);
+                dispatch('initChannel', [senderDirectChannelId]);
                 dispatch('initChannelMessages', senderDirectChannelId);
                 commit('incrementChannelNotification', {
                   channelId: senderDirectChannelId,
@@ -798,7 +798,7 @@ export default new Vuex.Store({
       dispatch('initActiveUser');
       dispatch('initChatApi');
       dispatch('initChatListeners');
-      dispatch('initChannels', [getters.chatterId]);
+      dispatch('initChannel', [getters.chatterId]);
       await dispatch('initUsers');
       dispatch('initGroupChannels');
       dispatch('verifyAdmin');
