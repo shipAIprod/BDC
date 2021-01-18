@@ -67,7 +67,7 @@
             </div>
           </transition>
 
-          <button type="submit">
+          <button type="submit" :disabled="processing">
             <span class="spinner" v-if="processing">
               <fa-icon
                 icon="spinner" 
@@ -137,7 +137,7 @@ export default {
     ]),
     async submit(e) {
       e.preventDefault();
-      if(!this.$refs.signUpForm.checkValidity()) {
+      if(!this.$refs.signUpForm.checkValidity() || this.processing) {
         return;
       }
 
