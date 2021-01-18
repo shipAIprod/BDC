@@ -542,7 +542,7 @@ export default new Vuex.Store({
       .map((channel) =>
         channel.id
       );
-      dispatch('initChannel', channels);
+      // dispatch('initChannel', channels);
       getters.groupChannels.length && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async loginUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
