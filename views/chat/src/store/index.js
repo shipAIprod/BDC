@@ -515,11 +515,11 @@ export default new Vuex.Store({
     initChannel({ state, commit }, channels) {
       channels = channels.filter((channel) => !state.subscribers.includes(channel));
       console.log(channels);
-      state.chatApi.subscribe({
+      channels.length && commit('addSubscribers', channels);
+      channels.length && state.chatApi.subscribe({
         channels: channels,
         withPresence: true
       });
-      commit('addSubscribers', channels);
     },
     addChannel({ dispatch, commit }, channel) {
       dispatch('initChannel', [channel.id]);
