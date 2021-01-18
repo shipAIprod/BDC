@@ -385,7 +385,8 @@ section {
     color: var(--form-color);
     border-radius: var(--form-radius);
     border-color: transparent;
-    padding: 12px;
+    padding: 0 12px 12px;
+    margin-top: 12px;
     width: 100%;
   }
   .form-control:focus {
