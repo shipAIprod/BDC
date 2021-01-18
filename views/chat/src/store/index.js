@@ -297,6 +297,9 @@ export default new Vuex.Store({
     }
   },
   actions: {
+    sleep(obj, ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    },
     addMessageToChannel({ state, commit }, { channelId, message }) {
       const channel = state.channels.find(({ id }) => id === channelId);
       if (!channel.messages.find(({ id }) => id === message.id)) {
