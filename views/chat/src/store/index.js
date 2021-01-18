@@ -534,14 +534,14 @@ export default new Vuex.Store({
       commit('removeSubscriber', channelId);
       channelId === (state.activeChannel || {}).id && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
-    async initGroupChannels({ state, dispatch, getters }) {
-      const channels = state.channels
-      .filter((channel) =>
-        channel.type === 'group'
-      )
-      .map((channel) =>
-        channel.id
-      );
+    async initGroupChannels({ dispatch, getters }) {
+      // const channels = state.channels
+      // .filter((channel) =>
+      //   channel.type === 'group'
+      // )
+      // .map((channel) =>
+      //   channel.id
+      // );
       // dispatch('initChannel', channels);
       getters.groupChannels.length && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
