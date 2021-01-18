@@ -159,8 +159,8 @@ export default new Vuex.Store({
     addSubscribers(state, subscribers) {
       state.subscribers = [...state.subscribers, ...subscribers];
     },
-    removeSubscribers(state, subscribers) {
-
+    removeSubscriber(state, subscriber) {
+      state.subscribers = state.subscribers.filter((channel) => channel !== subscriber);
     },
     addUser(state, { uuid, name, email, avatar, sponsor }) {
       const user = state.users.find((user) => user.uuid === uuid);
@@ -531,6 +531,7 @@ export default new Vuex.Store({
         withPresence: true
       });
       commit('removeChannel', channelId);
+      commit('removeSubscriber', channelId);
       channelId === (state.activeChannel || {}).id && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async initGroupChannels({ state, dispatch, getters }) {
