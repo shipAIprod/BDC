@@ -35,8 +35,7 @@ export default new Vuex.Store({
     typingInterval: undefined,
     typingAfkIntervals: {},
     ballotWSConnected: false,
-    subscribeTimeout: undefined,
-    subscribeQueue: []
+    subscribers: []
   },
   getters: {
     visualSettings(state) {
@@ -156,6 +155,12 @@ export default new Vuex.Store({
     },
     setUsers(state, users) {
       state.users = users;
+    },
+    addSubscribers(state, subscribers) {
+      state.subscribers = [...state.subscribers, ...subscribers];
+    },
+    removeSubscribers(state, subscribers) {
+
     },
     addUser(state, { uuid, name, email, avatar, sponsor }) {
       const user = state.users.find((user) => user.uuid === uuid);
@@ -507,12 +512,14 @@ export default new Vuex.Store({
         })
       });
     },
-    initChannel({ state }, channels) {
+    initChannel({ state, commit }, channels) {
+      channels = channels.filter((channel) => !state.subscribers.includes(channel));
       console.log(channels);
       state.chatApi.subscribe({
         channels: channels,
         withPresence: true
       });
+      commit('addSubscribers', channels);
     },
     addChannel({ dispatch, commit }, channel) {
       dispatch('initChannel', [channel.id]);
