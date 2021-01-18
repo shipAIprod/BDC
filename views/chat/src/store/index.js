@@ -470,7 +470,7 @@ export default new Vuex.Store({
     async loadAllMessages({ state }, { channelId, startTimeToken = 0 }) {
       try {
         return await state.chatApi.history({
-          // channel: channelId,
+          channel: channelId,
           includeMeta: true,
           stringifiedTimeToken: true,
           start: startTimeToken
