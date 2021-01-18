@@ -478,6 +478,7 @@ export default new Vuex.Store({
       } catch (e) {
         console.log('x', e.statusCode, e.status, e);
         console.log(channelId);
+        return [];
         // await dispatch('sleep', 5000);
         // return await dispatch('loadAllMessages', { channelId, startTimeToken });
       }
