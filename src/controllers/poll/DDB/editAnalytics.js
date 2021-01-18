@@ -7,8 +7,8 @@ import votePercentages from '../../../api/poll/votePercentages';
  * @param poll
  * @param callback
  */
-export default (poll, optionsToResetVotes, callback) => {
-  if(!poll || !poll.poll_questions || !poll.poll_questions[0]) {
+export default ({ poll, optionsToResetVotes, seedVotes }, callback) => {
+  if (!poll || !poll.poll_questions || !poll.poll_questions[0]) {
     return callback(false);
   }
   let options = poll.poll_questions[0].poll_options;
@@ -74,13 +74,14 @@ export default (poll, optionsToResetVotes, callback) => {
   };
 
   let addNewAnalytics = () => {
-    for (let i in options) {
-      paramsSources.Item.Overall['id' + options[i].id] = 0;
-      paramsSources.Item.FB['id' + options[i].id] = 0;
-      paramsSources.Item.TW['id' + options[i].id] = 0;
-      paramsSources.Item.SMS['id' + options[i].id] = 0;
-      paramsSources.Item.CMS['id' + options[i].id] = 0;
-      paramsSources.Item.WEB['id' + options[i].id] = 0;
+    for (const option of options) {
+      const votes = seedVotes ? seedVotes.WEB() : 0;
+      paramsSources.Item.Overall['id' + option.id] = votes;
+      paramsSources.Item.FB['id' + option.id] = 0;
+      paramsSources.Item.TW['id' + option.id] = 0;
+      paramsSources.Item.SMS['id' + option.id] = 0;
+      paramsSources.Item.CMS['id' + option.id] = 0;
+      paramsSources.Item.WEB['id' + option.id] = votes;
     }
     insertIntoAnalytics(paramsSources);
   };

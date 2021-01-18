@@ -275,7 +275,10 @@ const resetPoll = async (poll, sequenceHolder) => {
   });
   sequenceHolder.sequenceToken = log.nextSequenceToken;
   return new Promise((resolve, reject) => {
-    insertAnalytics(poll, 'all', (err) => {
+    insertAnalytics({
+      poll,
+      optionsToResetVotes: 'all'
+    }, (err) => {
       if (err) return reject(err);
       resetPollVoters(poll.id, (err) => err);
       resolve(null);
