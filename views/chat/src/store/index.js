@@ -297,9 +297,6 @@ export default new Vuex.Store({
     }
   },
   actions: {
-    sleep(obj, ms) {
-      return new Promise((resolve) => setTimeout(resolve, ms));
-    },
     addMessageToChannel({ state, commit }, { channelId, message }) {
       const channel = state.channels.find(({ id }) => id === channelId);
       if (!channel.messages.find(({ id }) => id === message.id)) {
@@ -468,20 +465,12 @@ export default new Vuex.Store({
       });
     },
     async loadAllMessages({ state }, { channelId, startTimeToken = 0 }) {
-      try {
-        return await state.chatApi.history({
-          channel: channelId,
-          includeMeta: true,
-          stringifiedTimeToken: true,
-          start: startTimeToken
-        });
-      } catch (e) {
-        console.log('x', e.statusCode, e.status, e);
-        console.log(channelId);
-        return [];
-        // await dispatch('sleep', 5000);
-        // return await dispatch('loadAllMessages', { channelId, startTimeToken });
-      }
+      return await state.chatApi.history({
+        channel: channelId,
+        includeMeta: true,
+        stringifiedTimeToken: true,
+        start: startTimeToken
+      });
     },
     async initChannelMessages({ state, commit, getters, dispatch }, channelId) {
       let messages = [];
@@ -492,7 +481,7 @@ export default new Vuex.Store({
           startTimeToken: newStartTimeToken
         } = await dispatch('loadAllMessages', { channelId, startTimeToken });
         startTimeToken = newStartTimeToken;
-        messages = (newMessages || []).concat(messages);
+        messages = newMessages.concat(messages);
       } while(messages.length > 0 && messages.length % 100 === 0);
 
       commit('setChannelMessages', {
