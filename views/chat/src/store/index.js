@@ -297,7 +297,7 @@ export default new Vuex.Store({
     }
   },
   actions: {
-    sleep(ms) {
+    sleep(obj, ms) {
       return new Promise((resolve) => setTimeout(resolve, ms));
     },
     addMessageToChannel({ state, commit }, { channelId, message }) {
