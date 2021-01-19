@@ -492,7 +492,6 @@ section {
 
 .form-question.bigger-textarea {
   height: 120px;
-  overflow: hidden;
 }
 .button-enter-active {
   transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
