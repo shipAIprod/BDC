@@ -80,6 +80,7 @@ button {
   span {
     font-size: var(--answer-fontsize);
     vertical-align: middle;
+    line-height: var(--answer-fontsize);
   }
 
   .swimg {
