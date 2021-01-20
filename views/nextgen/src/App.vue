@@ -358,9 +358,6 @@ body {
 
 .isHorizontal {
   .swpoll-content {
-    -webkit-box-pack: start;
-        -ms-flex-pack: start;
-    justify-content: flex-start;
     max-width: inherit;
     padding: 0 5px;
   }
