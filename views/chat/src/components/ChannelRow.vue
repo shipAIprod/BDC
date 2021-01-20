@@ -1,8 +1,8 @@
 <template>
   <div 
     class="channel-row"
-    @click="setActiveChannelById(channelId)"
-    :class="{ 'selected': selected, 'active': active }"
+    @click="setActive(channelId)"
+    :class="{ 'selected': selected, 'active': active, 'disabled': !enabled }"
   >
     <div class="bg" :style="{ backgroundColor: visualSettings.sidebarItemActiveBackgroundColor }"></div>
     <div class="table">
@@ -13,6 +13,7 @@
             <div class="bulb"></div>
           </div>
           <div v-if="showStatus && active && !selected" class="status" :style="{ backgroundColor: visualSettings.sidebarBackgroundColor }">
+            <div class="hover" :style="{ backgroundColor: visualSettings.sidebarItemActiveBackgroundColor }"></div>
             <div class="bulb"></div>
           </div>
         </div>
@@ -52,6 +53,7 @@ export default {
     'sponsor',
     'showStatus',
     'image',
+    'enabled',
     'channelId',
     'notificationCount',
     'you'
@@ -70,7 +72,10 @@ export default {
   methods: {
     ...mapActions([
       'setActiveChannelById'
-    ])
+    ]),
+    setActive(channelId) {
+      this.enabled && this.setActiveChannelById(channelId);
+    }
   }
 }
 </script>
@@ -121,15 +126,27 @@ export default {
       background: #fff;
       transition: background 250ms ease-out;
 
+      .hover {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: 50%;
+        background: #fff;
+        opacity: 0;
+        transition: opacity 250ms ease-out;
+      }
+
       .bulb {
+        position: relative;
+        z-index: 1;
         border-radius: 50%;
         margin: 2px;
         width: 8px;
         height: 8px;
         box-sizing: border-box;
-        border: 1px solid rgba(47, 49, 56, 0.6);
-        transition: border 250ms ease-out, 
-          background 250ms ease-out;
+        transition: background 250ms ease-out;
       }
     }
 
@@ -191,13 +208,38 @@ export default {
   &:hover {
     
     .bg {
-      opacity: 0.5;
+      opacity: 0.25;
     }
 
     .img-col {
 
       .status {
         background: #FFFFFF;
+
+        .hover {
+          opacity: 0.25;
+        }
+      }
+    }
+  }
+
+  &.disabled {
+    cursor: default;
+
+    &:hover {
+      
+      .bg {
+        opacity: 0;
+      }
+
+      .img-col {
+
+        .status {
+
+          .hover {
+            opacity: 0;
+          }
+        }
       }
     }
   }
@@ -233,7 +275,6 @@ export default {
       .status {
 
         .bulb {
-          border: 1px solid #2bbd7e;
           background: #2bbd7e;
         }
       }

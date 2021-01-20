@@ -24,6 +24,7 @@ export default new Vuex.Store({
     generalLimit: 1,
     fontId: 'Open Sans',
     WEBIsHorizontal: false,
+    WEBMultiSelect: false,
     stayTunedBackground: null,
     stayTunedTemplate: 'spectrum',
     fontLoaded: false,
@@ -75,9 +76,8 @@ export default new Vuex.Store({
     isFreeAccount: false
   },
   getters: {
-    showMultiVote() {
-      // @todo should be changed when there is a new property for multi-voting
-      return false;
+    showMultiVote(state) {
+      return state.WEBMultiSelect;
     },
     getOptionById: (state) => (id) => {
       return state.options.find((option) => option.id === id);
@@ -90,9 +90,7 @@ export default new Vuex.Store({
     },
     selectedMaxOptions(state) {
       const selectedOptions = state.options.filter(({ selected }) => selected);
-      return 1 === selectedOptions.length;
-      // @todo will need this when when adding new property for multi-voting
-      // return state.generalLimit === selectedOptions.length;
+      return state.generalLimit === selectedOptions.length;
     },
     fontFamilyCSS(state) {
       return `${state.fontId}`;
@@ -408,7 +406,8 @@ export default new Vuex.Store({
               WEBTemplateName: 'nextGen',
               WEBBackgroundURI: state.previewData.poll_setting.WEBBackgroundURI,
               fontId: state.previewData.poll_setting.fontId,
-              WEBIsHorizontal: state.previewData.poll_setting.WEBIsHorizontal
+              WEBIsHorizontal: state.previewData.poll_setting.WEBIsHorizontal,
+              WEBMultiSelect: state.previewData.poll_setting.WEBMultiSelect
             },
             poll_questions  : [{
               question: state.previewData.poll_questions[0].question,

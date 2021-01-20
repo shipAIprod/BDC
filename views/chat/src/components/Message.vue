@@ -29,7 +29,7 @@
           </button>
         </div>
       </div>
-      <p v-if="text" v-html="text" v-linkified></p>
+      <p v-if="text" v-html="text" v-linkified:options="linkOptions"></p>
       <div
         v-if="attachment"
         class="attachment" :style="{ backgroundImage: `url('${attachment}')` }"
@@ -76,7 +76,14 @@ export default {
     return {
       tooltipActive: false,
       tooltipFixed: false,
-      tooltipStyleTop: 0
+      tooltipStyleTop: 0,
+      linkOptions: {
+        format: {
+          url: function (value) {
+            return value.length > 50 ? value.slice(0, 50) + '…' : value
+          }
+        }
+      }
     }
   },
   methods: {

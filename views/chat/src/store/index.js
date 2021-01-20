@@ -12,6 +12,7 @@ Vue.use(Vuex);
 export default new Vuex.Store({
   state: {
     isAdmin: false,
+    chatEnabled: true,
     adminTools: false,
     showingSignUp: false,
     showingSignUpCode: false,
@@ -34,8 +35,7 @@ export default new Vuex.Store({
     typingInterval: undefined,
     typingAfkIntervals: {},
     ballotWSConnected: false,
-    subscribeTimeout: undefined,
-    subscribeQueue: []
+    subscribers: []
   },
   getters: {
     visualSettings(state) {
@@ -133,6 +133,9 @@ export default new Vuex.Store({
       console.error('WSS error', event);
     },
     SOCKET_RECONNECT() {},
+    setChatEnabled(state, enabled) {
+      state.chatEnabled = enabled;
+    },
     setUuid(state, uuid) {
       state.uuid = uuid;
       localStorage.uuid = uuid;
@@ -152,6 +155,12 @@ export default new Vuex.Store({
     },
     setUsers(state, users) {
       state.users = users;
+    },
+    addSubscribers(state, subscribers) {
+      state.subscribers = [...state.subscribers, ...subscribers];
+    },
+    removeSubscriber(state, subscriber) {
+      state.subscribers = state.subscribers.filter((channel) => channel !== subscriber);
     },
     addUser(state, { uuid, name, email, avatar, sponsor }) {
       const user = state.users.find((user) => user.uuid === uuid);
@@ -288,13 +297,18 @@ export default new Vuex.Store({
     }
   },
   actions: {
+    sleep(obj, ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    },
     addMessageToChannel({ state, commit }, { channelId, message }) {
       const channel = state.channels.find(({ id }) => id === channelId);
-      channel.messages.push(message);
-      commit('incrementChannelNotification', {
-        channelId,
-        senderUuid: message.sender.uuid
-      });
+      if (!channel.messages.find(({ id }) => id === message.id)) {
+        channel.messages.push(message);
+        commit('incrementChannelNotification', {
+          channelId,
+          senderUuid: message.sender.uuid
+        });
+      }
     },
     chatSettings({ commit }, { action, payload }) {
       switch(action) {
@@ -406,7 +420,7 @@ export default new Vuex.Store({
       commit('setActiveChannel', channel);
       if(!channel.init) {
         dispatch('initChannelMessages', channel.id);
-        dispatch('initChannel', [channel.id]);
+        dispatch('initChannels', [channel.id]);
       }
     },
     setChannelGroup({ commit }, channelGroup) {
@@ -501,14 +515,16 @@ export default new Vuex.Store({
         })
       });
     },
-    initChannel({ state }, channels) {
-      state.chatApi.subscribe({
+    initChannels({ state, commit }, channels) {
+      channels = channels.filter((channel) => !state.subscribers.includes(channel));
+      channels.length && commit('addSubscribers', channels);
+      channels.length && state.chatApi.subscribe({
         channels: channels,
         withPresence: true
       });
     },
     addChannel({ dispatch, commit }, channel) {
-      dispatch('initChannel', [channel.id]);
+      dispatch('initChannels', [channel.id]);
       commit('addChannel', channel);
     },
     removeChannel({ state, commit, dispatch, getters }, channelId) {
@@ -517,7 +533,8 @@ export default new Vuex.Store({
         withPresence: true
       });
       commit('removeChannel', channelId);
-      channelId === state.activeChannel.id && dispatch('setActiveChannel', getters.groupChannels[0]);
+      commit('removeSubscriber', channelId);
+      channelId === (state.activeChannel || {}).id && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async initGroupChannels({ state, dispatch, getters }) {
       const channels = state.channels
@@ -527,24 +544,33 @@ export default new Vuex.Store({
       .map((channel) =>
         channel.id
       );
-      dispatch('initChannel', channels);
+      dispatch('initChannels', channels);
       getters.groupChannels.length && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async loginUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
       if (localStorage.uuid) {
         const user = getters.userById(localStorage.uuid);
-        if (!user) {
-          return commit('showSignUp', true);
+        if (user) {
+          commit('setUuid', localStorage.uuid);
+          if (name || email || avatar) {
+            try {
+              await axios.put(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest/${localStorage.uuid}`, {
+                name,
+                email,
+                avatar
+              });
+            } catch (e) {
+              console.log('unable to update user');
+            }
+          }
+          return dispatch('initChat');
         }
-        commit('setUuid', localStorage.uuid);
-        if (name || email || avatar) {
-          await axios.put(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest/${localStorage.uuid}`, {
-            name,
-            email,
-            avatar
-          });
-        }
-        dispatch('initChat');
+      }
+
+      if (name) {
+        return dispatch('signUpUser', { name, email, avatar });
+      } else {
+        return commit('showSignUp', true);
       }
     },
     async signUpUser({ state, commit, dispatch, getters }, { name, email, avatar, code }) {
@@ -609,6 +635,14 @@ export default new Vuex.Store({
     initActiveUser({ getters, state, commit }) {
       commit('setActiveUser', getters.userById(state.uuid));
     },
+    async loadAccountFeatures({ commit, state }) {
+      try {
+        const { data: features } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/features`);
+        commit('setChatEnabled', features.chat);
+      } catch (e) {
+        commit('setChatEnabled', false);
+      }
+    },
     async loadSettings({ commit, state }) {
       const { data: settings } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/settings`);
       commit('setVisualSettings', settings);
@@ -668,7 +702,7 @@ export default new Vuex.Store({
               const senderDirectChannelId = getters.directChannelId(e.publisher);
               const senderChannel = getters.channelById(senderDirectChannelId);
               if (e.message.text === state.uuid && senderChannel && !senderChannel.subscribed) {
-                dispatch('initChannel', [senderDirectChannelId]);
+                dispatch('initChannels', [senderDirectChannelId]);
                 dispatch('initChannelMessages', senderDirectChannelId);
                 commit('incrementChannelNotification', {
                   channelId: senderDirectChannelId,
@@ -767,7 +801,7 @@ export default new Vuex.Store({
       dispatch('initActiveUser');
       dispatch('initChatApi');
       dispatch('initChatListeners');
-      dispatch('initChannel', [getters.chatterId]);
+      dispatch('initChannels', [getters.chatterId]);
       await dispatch('initUsers');
       dispatch('initGroupChannels');
       dispatch('verifyAdmin');

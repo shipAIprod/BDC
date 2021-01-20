@@ -17,6 +17,7 @@
       :notification-count="(channelById(user.channelId) || {}).notificationCount"
       :active="user.active"
       :sponsor="user.sponsor"
+      :enabled="visualSettings.userDirectMessaging"
       :show-status="true"
       :you="activeUser && activeUser.uuid === user.uuid"
     />
@@ -31,6 +32,7 @@
       :notification-count="(channelById(user.channelId) || {}).notificationCount"
       :active="user.active"
       :sponsor="user.sponsor"
+      :enabled="visualSettings.userDirectMessaging"
       :show-status="true"
       :you="activeUser && activeUser.uuid === user.uuid"
     />

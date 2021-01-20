@@ -61,6 +61,7 @@ const updatePollSettings = (data, clb) => {
     WEBBackgroundURI: WEB.selectedBackground,
     fontId: WEB.fontId,
     WEBIsHorizontal: WEB.isHorizontal,
+    WEBMultiSelect: WEB.multiSelect,
     fontProvider: WEB.fontProvider,
     WEBWidgetVoting: WEB.widgetVoting,
     WEBStoryLinkURL: WEB.storyLinkURL,
