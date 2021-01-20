@@ -501,6 +501,8 @@ button:focus {
 }
 .embed.show-results .main-content {
     margin-left: -100%;
+
+    opacity: 0;
 }
 
 .list-votesx a {
