@@ -159,12 +159,12 @@ export default new Vuex.Store({
       return state.accountName;
     },
     formattedWEBStoryLinkImage(state) {
-      return (state.WEBStoryLinkImage && !state.WEBStoryLinkImage.lastIndexOf('http', 0) === 0)
+      return (state.WEBStoryLinkImage && state.WEBStoryLinkImage.lastIndexOf('http', 0) === -1)
         ? 'http://' + state.WEBStoryLinkImage
         : state.WEBStoryLinkImage;
     },
     formattedWEBStoryLinkURL(state) {
-      return (state.WEBStoryLinkURL && !state.WEBStoryLinkURL.lastIndexOf('http', 0) === 0)
+      return (state.WEBStoryLinkURL && state.WEBStoryLinkURL.lastIndexOf('http', 0) === -1)
         ? 'http://' + state.WEBStoryLinkURL
         : state.WEBStoryLinkURL;
     },
@@ -401,7 +401,7 @@ export default new Vuex.Store({
       try {
         if ((state.previewData || {}).poll_setting) {
           dispatch('savePollSettings', {
-            pollType: state.previewData.type,
+            type: state.previewData.type,
             poll_setting: {
               WEBTemplateName: 'nextGen',
               WEBBackgroundURI: state.previewData.poll_setting.WEBBackgroundURI,
