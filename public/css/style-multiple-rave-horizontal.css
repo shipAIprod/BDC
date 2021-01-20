@@ -472,6 +472,9 @@ button:focus {
     left: auto;
     right: auto;
     height: auto;
+
+    display: table;
+    height: 100%;
 }
 .embed .poll .bg {
     position: fixed;
@@ -479,6 +482,9 @@ button:focus {
 .embed .main-content {
     position: static;
     min-height: inherit;
+
+    display: table-cell;
+    vertical-align: middle;
 }
 .embed .content {
     position: static;
