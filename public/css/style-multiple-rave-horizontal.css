@@ -1465,6 +1465,9 @@ button:focus {
 
 .show-results .overlay-chart {
     left: 0;
+
+    display: table;
+    height: 100%;
 }
 
 .show-results .bg {
@@ -1502,12 +1505,15 @@ button:focus {
 }
 
 .overlay .body {
-    position: absolute;
+    /* position: absolute;
     left: 0;
     top: 60%;
     width: 100%;
     -webkit-transform: translateY(-50%);
-    transform: translateY(-50%);
+    transform: translateY(-50%); */
+
+    display: table-cell;
+    vertical-align: middle;
 }
 
 .overlay .foot {
