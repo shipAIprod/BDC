@@ -27,18 +27,20 @@
         </transition>
       </div>
     </transition>
-    <transition appear :name="'button'">
-      <VoteButton v-if="loaded && !resetEnabled" />
-    </transition>
-    <transition appear name="reset-button">
-      <ResetButton v-if="votingComplete && resetEnabled" />
-    </transition>
-    <transition appear name="next-button">
-      <NextButton v-if="votingComplete && WEBNextType === 'poll'" />
-    </transition>
-    <transition appear name="story-button">
-      <StoryButton v-if="votingComplete && WEBNextType === 'storyLink'" />
-    </transition>
+    <div class="button-wrap">
+      <transition appear :name="'button'">
+        <VoteButton v-if="loaded && !resetEnabled" />
+      </transition>
+      <transition appear name="reset-button">
+        <ResetButton v-if="votingComplete && resetEnabled" />
+      </transition>
+      <transition appear name="next-button">
+        <NextButton v-if="votingComplete && WEBNextType === 'poll'" />
+      </transition>
+      <transition appear name="story-button">
+        <StoryButton v-if="votingComplete && WEBNextType === 'storyLink'" />
+      </transition>
+    </div>
   </section>
 </template>
 
@@ -527,5 +529,10 @@ section {
 
 .button-enter-active {
   transition-delay: 200ms + 600ms;
+}
+
+.button-wrap {
+  position: relative;
+  max-height: 48px;
 }
 </style>
