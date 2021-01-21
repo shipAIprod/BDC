@@ -31,15 +31,9 @@
       <transition appear :name="'button'">
         <VoteButton v-if="loaded && !resetEnabled" />
       </transition>
-      <transition appear name="reset-button">
-        <ResetButton v-if="votingComplete && resetEnabled" />
-      </transition>
-      <transition appear name="next-button">
-        <NextButton v-if="votingComplete && WEBNextType === 'poll'" />
-      </transition>
-      <transition appear name="story-button">
-        <StoryButton v-if="votingComplete && WEBNextType === 'storyLink'" />
-      </transition>
+      <ResetButton v-if="votingComplete && resetEnabled" />
+      <NextButton v-if="votingComplete && WEBNextType === 'poll'" />
+      <StoryButton v-if="votingComplete && WEBNextType === 'storyLink'" />
     </div>
   </section>
 </template>
