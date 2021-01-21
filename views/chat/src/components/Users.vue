@@ -2,10 +2,10 @@
   <section>
     <h5 :style="{ color: visualSettings.sidebarHeadingLabelColor }">{{visualSettings.directChannelLabel}}</h5>
 
-    <Notification 
+    <Notification
       v-if="!activeUsers.length && !recentUsers.length"
       message="Loading Users..."
-      :icon="['fas', 'spinner']" 
+      :icon="['fas', 'spinner']"
       type="info"
     />
 
