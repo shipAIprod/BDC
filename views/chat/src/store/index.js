@@ -392,7 +392,13 @@ export default new Vuex.Store({
               avatar: payload.avatar,
               sponsor: payload.sponsor
             }));
-            this.addUserChannel(commit, getters, { uuid: payload.uuid, name: payload.name });
+            const channel = new Channel({
+              id: getters.directChannelId(payload.uuid),
+              name: payload.name,
+              type: 'direct'
+            });
+            commit('addChannel', channel);
+            commit('setUserChannelById', { uuid: payload.uuid, channel });
           }
           break;
       }
@@ -676,16 +682,6 @@ export default new Vuex.Store({
       dispatch('removeChannel', channelId);
       commit('removeUser', uuid);
     },
-    addUserChannel(commit, getters, { uuid, name }) {
-      const channel = new Channel({
-        id: getters.directChannelId(uuid),
-        name,
-        type: 'direct'
-      });
-      commit('addChannel', channel);
-      commit('setUserChannelById', { uuid, channel });
-      return channel.id;
-    },
     async initUsers({ state, commit, getters }) {
       const { channels } = await state.chatApi.hereNow({
         channelGroups: [state.channelGroup],
@@ -694,9 +690,16 @@ export default new Vuex.Store({
       channels && Object.keys(channels).length && channels[Object.keys(channels)[0]].occupants.forEach(({ uuid }) => {
         commit('setUserActive', uuid);
       });
-      state.users.map(({ uuid, name }) =>
-        this.addUserChannel(commit, getters, { uuid, name })
-      );
+      state.users.map(({ uuid, name }) => {
+        const channel = new Channel({
+          id: getters.directChannelId(uuid),
+          name,
+          type: 'direct'
+        });
+        commit('addChannel', channel);
+        commit('setUserChannelById', { uuid, channel });
+        return channel.id;
+      });
     },
     initChatListeners({ commit, getters, dispatch, state }) {
       state.chatApi.addListener({

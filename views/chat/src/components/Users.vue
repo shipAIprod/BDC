@@ -21,10 +21,10 @@
       :show-status="true"
       :you="activeUser && activeUser.uuid === user.uuid"
     />
-    
+
     <hr v-if="recentUsers.length" />
 
-    <ChannelRow 
+    <ChannelRow
       v-for="user in activeUsers" :key="user.uuid"
       :channel-id="user.channelId"
       :name="user.name"
