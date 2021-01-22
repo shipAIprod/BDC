@@ -1,5 +1,5 @@
 <template>
-    <div 
+    <div
       class="ex-poll"
       :class="{
         'ex-poll-overlay': false
@@ -22,7 +22,7 @@
             <poll-answer :key="option.id" :index="index + 1" :data="option" />
           </template>
         </div>
-        <word-cloud 
+        <word-cloud
           v-if="type === 'wc'"
           :overlayMode="pollOptions.withBgImage"
           :textColor="wordCloudData.textColor"
@@ -59,7 +59,6 @@ export default {
 .ex-poll {
   padding: $poll-padding;
   border-radius: $element-roundness;
-  height: 100%;
   background-repeat: no-repeat;
   background-position: center;
   background-size: cover;

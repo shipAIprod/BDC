@@ -88,7 +88,7 @@ export default {
     isPptAddIn() {
       return new Promise((y) => {
         Office.initialize = function () {};
-        Office.onReady((info) => 
+        Office.onReady((info) =>
           y(info && info.host && info.platform)
         );
       });
@@ -181,6 +181,7 @@ export default {
   border-radius: $wrapper-padding;
   display: flex;
   padding: 6px 12px;
+  z-index: 1000;
   .btn {
     display: inline-flex;
     align-items: center;

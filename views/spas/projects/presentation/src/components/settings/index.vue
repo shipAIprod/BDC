@@ -53,12 +53,12 @@
 
           <h5>Bar color</h5>
 
-          <color-picker :colorsData="colorsData" :colorId="'barColor'"></color-picker>
+          <color-picker :colorsData="colorsData" :colorId="'barColor'" :position="'bottom'"></color-picker>
 
           <h5>Background</h5>
 
           <p class="form-label">Color:</p>
-          <color-picker :colorsData="colorsData" :colorId="'backgroundColor'"></color-picker>
+          <color-picker :colorsData="colorsData" :colorId="'backgroundColor'" :position="'bottom'"></color-picker>
 
           <p class="form-label">Background Image</p>
           <file-upload :type="'presentationBackground'" :imgSize="'1280x720px JPG or PNG'"></file-upload>
@@ -78,7 +78,7 @@
           </select>
 
           <p class="form-label">Color</p>
-          <color-picker :colorsData="colorsData" :colorId="'fontColor'"></color-picker>
+          <color-picker :colorsData="colorsData" :colorId="'fontColor'" :position="'top'"></color-picker>
         </div>
 
         <!-- Tab: Remote Control -->

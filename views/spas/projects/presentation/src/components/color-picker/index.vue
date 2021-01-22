@@ -12,14 +12,15 @@
         </button>
       </template>
     </div>
-    <div class="colors-custom">
+    <div class="colors-custom"
+         :class="position === 'top' ? 'placement-top' : 'placement-bottom'">
       <button class="colors-btn-custom" @click="showPicker">
         <span :style="{backgroundColor: customSelectorColor}"></span>
         <p>Custom</p>
       </button>
-      <ColorPicker 
+      <ColorPicker
         v-if="isColorPickerVisible"
-        :color="customSelectorColor" 
+        :color="customSelectorColor"
         :visible-formats="['hex', 'rgb']"
         @color-change="updateColor">
       </ColorPicker>
@@ -61,6 +62,10 @@ export default {
     colorsData: {
       type: Array,
       required: true
+    },
+    position: {
+      type: String,
+      required: false
     }
   },
   methods: {
@@ -101,6 +106,14 @@ export default {
     z-index: 5;
     box-shadow: 0 5px 30px 0 rgba(71, 71, 71, 0.25);
     border-radius: $element-roundness;
+  }
+}
+.placement-top {
+  .vacp-color-picker {
+    bottom: 40px;
+  }
+  .vacp-color-picker {
+    bottom: 40px;
   }
 }
 .colors-btn {

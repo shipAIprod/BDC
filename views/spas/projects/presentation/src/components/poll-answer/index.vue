@@ -1,10 +1,10 @@
 <template>
-    <div 
+    <div
       class="ex-answer"
       :class="{'ex-answer-overlay' : overlayMode }"
       :style="{color: fontColor, 'font-family': fontFamily}">
         <div v-if="true" class="ex-answer-no"> <!-- @todo -->
-            Text 
+            Text
             <span class="ex-no">
               <span>{{ index }}</span>
             </span>
@@ -12,13 +12,15 @@
         <div
           v-if="data.image"
           class="ex-answer-img">
-          <img :src="require(`@/assets/img/${data.image}`)">
+          <img :src="data.formattedImage">
         </div>
         <div class="ex-answer-result">
           <h3>{{ data.text }}</h3>
-          <div v-if="!hideResults" class="ex-barbg">
+          <div v-if="!hideResults " class="ex-barbg">
             <div class="ex-bar" :style="{width: `${data.percent}%`, backgroundColor: barColor}">
-                <p :style="{color: fontColor, 'font-family': fontFamily}" class="ex-val">{{ showPercentages ? `${data.percent}%` : Math.round(data.percent / 100 * totalVotes) }}</p>
+                <p :style="{color: fontColor, 'font-family': fontFamily}"
+                   v-if="totalVotes"
+                   class="ex-val">{{ showPercentages ? `${data.percent}%` : Math.round(data.percent / 100 * totalVotes) }}</p>
             </div>
           </div>
         </div>
