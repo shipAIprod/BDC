@@ -13,6 +13,7 @@ export default new Vuex.Store({
   state: {
     isAdmin: false,
     chatEnabled: true,
+    demoMode: false,
     adminTools: false,
     showingSignUp: false,
     showingSignUpCode: false,
@@ -135,6 +136,9 @@ export default new Vuex.Store({
     SOCKET_RECONNECT() {},
     setChatEnabled(state, enabled) {
       state.chatEnabled = enabled;
+    },
+    setDemoMode(state, enabled) {
+      state.demoMode = enabled;
     },
     setUuid(state, uuid) {
       state.uuid = uuid;
