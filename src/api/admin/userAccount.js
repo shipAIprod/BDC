@@ -11,7 +11,6 @@ import * as userTemplateLib from '../../lib/userTemplates';
 import * as appsumoLib from '../../lib/appsumo';
 import { hashCode } from '../../lib/utils';
 import FeaturesController from '../../controllers/user/feature';
-import * as userInfoLib from '../../lib/userInfo';
 import BallotError from '../../lib/errors/BallotError';
 import json2csv from 'json2csv';
 const json2csvParser = json2csv.Parser;
