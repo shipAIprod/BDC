@@ -489,8 +489,9 @@ export default new Vuex.Store({
       });
     },
     completeVoting({ commit, state }) {
-      commit('disableVoting');
-      state.generalLimit !== 1 && commit('setResetEnabled', true);
+      state.generalLimit === 1
+        ? commit('disableVoting')
+        : commit('setResetEnabled', true);
       commit('completeVoting');
     },
     setCornerStyle({ commit }, cornerStyle) {

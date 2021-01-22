@@ -1,36 +1,42 @@
 <template>
   <div 
     class="channel-row"
-    @click="setActiveChannelById(channelId)"
-    :class="{ 'selected': channelId === (activeChannel || {}).id, 'active': active }"
+    @click="setActive(channelId)"
+    :class="{ 'selected': selected, 'active': active, 'disabled': !enabled }"
   >
-    <div class="img-col">
-      <div class="inner">
-        <Avatar :name="name" :image="image" />
-        <div v-if="showStatus && active" class="status">
-          <div class="bulb"></div>
+    <div class="bg" :style="{ backgroundColor: visualSettings.sidebarItemActiveBackgroundColor }"></div>
+    <div class="table">
+      <div class="img-col">
+        <div class="inner">
+          <Avatar :name="name" :image="image" />
+          <div v-if="showStatus && active && selected" class="status" :style="{ backgroundColor: visualSettings.sidebarItemActiveBackgroundColor }">
+            <div class="bulb"></div>
+          </div>
+          <div v-if="showStatus && active && !selected" class="status" :style="{ backgroundColor: visualSettings.sidebarBackgroundColor }">
+            <div class="hover" :style="{ backgroundColor: visualSettings.sidebarItemActiveBackgroundColor }"></div>
+            <div class="bulb"></div>
+          </div>
         </div>
       </div>
-    </div>
-    <div class="label" :style="{ color: visualSettings.sidebarItemLabelColor }">
-      {{name}}
-    </div>
-    <div v-if="sponsor" class="sponsor">
-      <VerifiedIcon />
-    </div>
-    <div v-if="you" class="you" :style="{ color: visualSettings.sidebarItemLabelColor }">
-      you
-    </div>
-    <div v-if="notificationCount" class="notification">
-      <div class="bulb">
-        {{notificationCount}}
+      <div class="label" v-if="!selected" :style="{ color: visualSettings.sidebarItemLabelColor }">{{name}}</div>
+      <div class="label" v-if="selected" :style="{ color: visualSettings.sidebarItemActiveLabelColor }">{{name}}</div>
+      <div v-if="sponsor" class="sponsor">
+        <VerifiedIcon />
+      </div>
+      <div v-if="you" class="you" :style="{ color: visualSettings.sidebarItemLabelColor }">
+        you
+      </div>
+      <div v-if="notificationCount" class="notification">
+        <div class="bulb">
+          {{notificationCount}}
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script>
-import { mapActions, mapState } from 'vuex';
+import { mapActions, mapGetters, mapState } from 'vuex';
 
 import Avatar from '@/components/Avatar';
 import VerifiedIcon from '@/components/VerifiedIcon';
@@ -47,35 +53,61 @@ export default {
     'sponsor',
     'showStatus',
     'image',
+    'enabled',
     'channelId',
     'notificationCount',
     'you'
   ],
   computed: {
-    ...mapState([
-      'activeChannel',
+    selected() {
+      return this.channelId === (this.activeChannel || {}).id
+    },
+    ...mapGetters([
       'visualSettings'
+    ]),
+    ...mapState([
+      'activeChannel'
     ])
   },
   methods: {
     ...mapActions([
       'setActiveChannelById'
-    ])
+    ]),
+    setActive(channelId) {
+      this.enabled && this.setActiveChannelById(channelId);
+    }
   }
 }
 </script>
 
 <style scoped lang="scss">
 .channel-row {
-  display: table;
-  width: 100%;
-  padding: 3px 10px;
-  box-sizing: border-box;
-  border-radius: 6px;
+  position: relative;
+  // border-radius: 6px;
   font-size: 0;
   cursor: pointer;
   margin: 2px 0;
-  transition: background 250ms ease-out;
+
+  .table {
+    position: relative;
+    display: table;
+    width: 100%;
+    padding: 3px 10px;
+    box-sizing: border-box;
+    z-index: 1;
+  }
+
+  .bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 6px;
+    opacity: 0;
+    transition: opacity 250ms ease-out;
+    background: #FFFFFF;
+  }
 
   .img-col {
     display: table-cell;
@@ -91,18 +123,30 @@ export default {
       bottom: -2px;
       border-radius: 50%;
       box-sizing: border-box;
-      background: #eaebef;
+      background: #fff;
       transition: background 250ms ease-out;
 
+      .hover {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: 50%;
+        background: #fff;
+        opacity: 0;
+        transition: opacity 250ms ease-out;
+      }
+
       .bulb {
+        position: relative;
+        z-index: 1;
         border-radius: 50%;
         margin: 2px;
         width: 8px;
         height: 8px;
         box-sizing: border-box;
-        border: 1px solid rgba(47, 49, 56, 0.6);
-        transition: border 250ms ease-out, 
-          background 250ms ease-out;
+        transition: background 250ms ease-out;
       }
     }
 
@@ -162,19 +206,51 @@ export default {
   }
 
   &:hover {
-    background: rgba(255,255,255,0.5);
+    
+    .bg {
+      opacity: 0.25;
+    }
 
     .img-col {
 
       .status {
-        background: rgba(255,255,255,0.5);
+        background: #FFFFFF;
+
+        .hover {
+          opacity: 0.25;
+        }
+      }
+    }
+  }
+
+  &.disabled {
+    cursor: default;
+
+    &:hover {
+      
+      .bg {
+        opacity: 0;
+      }
+
+      .img-col {
+
+        .status {
+
+          .hover {
+            opacity: 0;
+          }
+        }
       }
     }
   }
 
   &.selected {
     cursor: default;
-    background: #fff;
+
+    .bg {
+      background: #fff;
+      opacity: 1;
+    }
 
     .img-col {
 
@@ -199,7 +275,6 @@ export default {
       .status {
 
         .bulb {
-          border: 1px solid #2bbd7e;
           background: #2bbd7e;
         }
       }

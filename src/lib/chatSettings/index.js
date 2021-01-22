@@ -4,16 +4,24 @@ import BallotError from '../errors/BallotError';
 export const DEFAULT_CHAT_SETTINGS = {
   initializingChatLabel: 'Loading Chat...',
   groupChannelLabel: 'Channels',
-  directChannelLabel: 'Direct Messages',
+  directChannelLabel: 'Users',
   sidebarHeadingLabelColor: '#707177',
   sidebarItemLabelColor: '#2F3138',
+  sidebarItemActiveBackgroundColor: '#FFFFFF',
+  sidebarItemActiveLabelColor: '#2F3138',
   sidebarBackgroundColor: '#EAEBEF',
   bodyBackgroundColor: '#FFFFFF',
   verifiedIconColor: '#4169E1',
   channelHeaderBorderColor: '#EAEBEF',
   channelHeaderBorderWidth: '1px',
+  channelHeaderBackgroundColor: '#FFFFFF',
+  channelHeaderLabelColor: '#2F3138',
+  inputBackgroundColor: '#FFFFFF',
   signUpHeaderLabel: 'Enter Chat',
-  userCardMetaEmail: true
+  userCardMetaEmail: true,
+  userDirectMessaging: true,
+  messageAttachments: true,
+  messageEmojis: true
 };
 
 export const updateSettings = async ({ accountName, settings }) => {

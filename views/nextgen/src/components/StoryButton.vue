@@ -63,6 +63,7 @@ button {
   color: var(--button-color);
   cursor: pointer;
   opacity: 0;
+  border: 1px solid var(--answer-color);
   outline: none;
   border: 1px solid var(--answer-color);
 
@@ -80,6 +81,7 @@ button {
   span {
     font-size: var(--answer-fontsize);
     vertical-align: middle;
+    line-height: var(--answer-fontsize);
   }
 
   .swimg {

@@ -83,7 +83,6 @@ export default {
       'WEBVotingEnabled',
       'WEBOnPollClosing',
       'isActive',
-      'votingComplete',
       'isFreeAccount'
     ]),
     ...mapGetters([

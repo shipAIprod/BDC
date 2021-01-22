@@ -14,6 +14,7 @@
       :channel-id="channel.id"
       :name="channel.name"
       :image="channel.avatar"
+      :enabled="true"
       :active="true"
       :notification-count="channel.notificationCount"
     />
@@ -34,14 +35,14 @@ export default {
   },
   computed: {
     ...mapGetters([
-      'groupChannels'
+      'groupChannels',
+      'visualSettings'
     ]),
     ...mapState([
       'channelsInit',
       'channelGroup',
       'channelGroupConnected',
-      'channelGroupLoaded',
-      'visualSettings'
+      'channelGroupLoaded'
     ])
   }
 }

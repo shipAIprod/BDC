@@ -1,10 +1,11 @@
 <template>
   <section>
     <div class="header" :style="{
-      borderTopColor: visualSettings.bodyBackgroundColor,
+      borderTopColor: visualSettings.channelHeaderBackgroundColor,
       borderTopWidth: visualSettings.channelHeaderBorderWidth,
       borderBottomColor: visualSettings.channelHeaderBorderColor, 
-      borderBottomWidth: visualSettings.channelHeaderBorderWidth 
+      borderBottomWidth: visualSettings.channelHeaderBorderWidth,
+      backgroundColor: visualSettings.channelHeaderBackgroundColor
     }">
       <div class="v-align">
         <div class="close">
@@ -15,7 +16,7 @@
             />
           </button>
         </div>
-        <div class="label">{{activeChannel.name}}</div>
+        <div class="label" :style="{ color: visualSettings.channelHeaderLabelColor }">{{activeChannel.name}}</div>
       </div>
     </div>
     
@@ -47,7 +48,7 @@
 </template>
 
 <script>
-import { mapMutations, mapState } from 'vuex';
+import { mapGetters, mapMutations, mapState } from 'vuex';
 
 import Message from '@/components/Message';
 
@@ -78,10 +79,12 @@ export default {
 
       return days;
     },
+    ...mapGetters([
+      'visualSettings'
+    ]),
     ...mapState([
       'activeChannel',
-      'activeUser',
-      'visualSettings'
+      'activeUser'
     ])
   },
   methods: {
@@ -226,9 +229,8 @@ section {
     display: inline-block;
     height: 33px;
     box-sizing: border-box;
-    color: rgba(49,47,56,0.4);
-    background: #fff;
-    border: 1px solid #eaebef;
+    color: rgba(0,0,0,0.3);
+    border: 1px solid rgba(0,0,0,0.1);
     padding: 6px 14px;
     border-radius: 16.5px;
   }
@@ -238,7 +240,7 @@ section {
     width: 100%;
     top: 50%;
     height: 1px;
-    background: #eaebef;
+    background: rgba(0,0,0,0.1);
   }
 }
 
