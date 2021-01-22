@@ -36,18 +36,14 @@
         </transition>
       </div>
     </transition>
-    <transition appear :name="'button'">
-      <VoteButton v-if="loaded && !resetEnabled" />
-    </transition>
-    <transition appear name="reset-button">
+    <div class="button-wrap">
+      <transition appear :name="'button'">
+        <VoteButton v-if="loaded && !resetEnabled" />
+      </transition>
       <ResetButton v-if="votingComplete && resetEnabled" />
-    </transition>
-    <transition appear name="next-button">
       <NextButton v-if="votingComplete && WEBNextType === 'poll'" />
-    </transition>
-    <transition appear name="story-button">
       <StoryButton v-if="votingComplete && WEBNextType === 'storyLink'" />
-    </transition>
+    </div>
   </section>
 </template>
 
@@ -408,12 +404,8 @@ section {
     color: var(--form-color);
     border-radius: var(--form-radius);
     border-color: transparent;
-<<<<<<< HEAD
-    padding: 12px;
-=======
     padding: 0 12px 12px;
     margin-top: 15px;
->>>>>>> origin/production
     width: 100%;
   }
   .form-control:focus {
@@ -554,4 +546,9 @@ section {
   transition-delay: 200ms + 600ms;
 }
 
+.button-wrap {
+  position: relative;
+  max-height: 48px;
+  overflow: hidden;
+}
 </style>
