@@ -418,7 +418,7 @@ export default new Vuex.Store({
       }
     },
     startTyping({ state, commit }) {
-      !state.typingInterval && commit('startTyping', () => {
+      !state.typingInterval && !state.demoMode && commit('startTyping', () => {
         state.chatApi.signal({
           message: 'typing_on',
           channel: state.activeChannel.id
@@ -448,6 +448,17 @@ export default new Vuex.Store({
       commit('setChannelGroup', channelGroup);
     },
     sendMessage({ state, getters, dispatch }, { message, attachment }) {
+      if (state.demoMode) {
+        return dispatch('addMessageToChannel', {
+          channelId: state.activeChannel.id,
+          message: new Message({
+            id: '',
+            text: message,
+            channelId: state.activeChannel.id,
+            sender: getters.userById(state.demoUser.uuid)
+          })
+        });
+      }
       if (attachment) {
         state.chatApi.sendFile({
           channel: state.activeChannel.id,
