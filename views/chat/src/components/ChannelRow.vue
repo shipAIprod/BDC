@@ -20,11 +20,11 @@
       </div>
       <div class="label" v-if="!selected" :style="{ color: visualSettings.sidebarItemLabelColor }">{{name}}</div>
       <div class="label" v-if="selected" :style="{ color: visualSettings.sidebarItemActiveLabelColor }">{{name}}</div>
-      <div v-if="sponsor" class="sponsor">
-        <VerifiedIcon />
-      </div>
       <div v-if="you" class="you" :style="{ color: visualSettings.sidebarItemLabelColor }">
         you
+      </div>
+      <div v-if="sponsor" class="sponsor">
+        <VerifiedIcon />
       </div>
       <div v-if="notificationCount" class="notification">
         <div class="bulb">
