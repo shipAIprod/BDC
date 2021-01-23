@@ -170,7 +170,9 @@ export default {
     removeAttachment() {
       this.attachment = undefined;
       this.attachmentThumb = undefined;
-      this.$refs.communicatorFileUpload.value = null;
+      if (this.$refs.communicatorFileUpload) {
+        this.$refs.communicatorFileUpload.value = null;
+      }
     },
     fileSelected() {
       this.attachment = this.$refs.communicatorFileUpload.files[0];
