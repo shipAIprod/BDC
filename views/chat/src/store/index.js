@@ -452,7 +452,7 @@ export default new Vuex.Store({
         return dispatch('addMessageToChannel', {
           channelId: state.activeChannel.id,
           message: new Message({
-            id: (new Date.getTime()) * 1000,
+            id: Date.now() * 1000,
             text: message,
             channelId: state.activeChannel.id,
             sender: getters.userById(state.demoUser.uuid)
