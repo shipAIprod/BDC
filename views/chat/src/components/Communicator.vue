@@ -145,6 +145,7 @@ export default {
       'visualSettings'
     ]),
     ...mapState([
+      'demoMode',
       'channels',
       'activeUser',
       'activeChannel',
@@ -153,7 +154,7 @@ export default {
   },
   watch: {
     activeChannel(activeChannel) {
-      activeChannel && this.$refs.input.focus();
+      !this.demoMode && activeChannel && this.$refs.input.focus();
     }
   },
   methods: {
