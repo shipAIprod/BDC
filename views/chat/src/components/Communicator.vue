@@ -232,7 +232,7 @@ export default {
       }
 
       try {
-        this.sendMessage({ 
+        this.sendMessage({
           message: this.message,
           attachment: this.attachment
         });
@@ -240,6 +240,7 @@ export default {
         this.removeAttachment();
         this.$refs.picker.blur();
       } catch (e) {
+        console.log(e);
         this.$notify({
           group: 'app',
           type: 'error',
