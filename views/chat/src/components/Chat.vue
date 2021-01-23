@@ -152,11 +152,10 @@ export default {
       this.loadChannels()
     ]);
 
-    !this.demoMode && await this.loginUser({
+    await this.loginUser({
       name: this.name,
       avatar: this.avatar,
-      email: this.email,
-      test: this.test
+      email: this.email
     });
 
     setTimeout(() => {
