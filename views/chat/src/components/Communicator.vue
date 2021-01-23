@@ -37,7 +37,7 @@
             <div v-if="isPickerOpen" class="overlay"></div>
           </div>
         </div>
-        <div v-if="visualSettings.messageAttachments" class="button">
+        <div v-if="visualSettings.messageAttachments && !demoMode" class="button">
           <input 
             ref="communicatorFileUpload"
             type="file"
