@@ -6,14 +6,6 @@
   }">
     <transition appear name="feedback-block">
       <div class="form-ask-inner">
-<<<<<<< HEAD
-        <a href="#" class="form-ask-fake" @click="expandTextarea()">
-          Click to start typing your answer...
-        </a>
-        <transition appear name="feedback">
-          <div class="form-group form-group-q mb-0" v-show="isShow">
-            <textarea class="form-control form-area form-question form-counted"
-=======
         <a href="#" class="form-ask-fake" @click="expandTextarea" v-show="!isShow">
           Click to start typing your answer...
         </a>
@@ -23,7 +15,6 @@
                       v-bind:class="{
                         'bigger-textarea': isShow
                       }"
->>>>>>> origin/production
                       placeholder="Click to start typing..."
                       data-inputlength="100" spellcheck="false"
                       ref="feedback"
@@ -111,13 +102,7 @@ export default {
     ]),
     expandTextarea() {
       this.isShow = !this.isShow;
-<<<<<<< HEAD
-      setTimeout(() => {
-        this.$refs.feedback.focus();
-      }, 200);
-=======
       this.$refs.feedback.focus();
->>>>>>> origin/production
     }
   }
 }
