@@ -13,6 +13,7 @@ export default new Vuex.Store({
   state: {
     isAdmin: false,
     chatEnabled: true,
+    demoMode: false,
     adminTools: false,
     showingSignUp: false,
     showingSignUpCode: false,
@@ -35,7 +36,15 @@ export default new Vuex.Store({
     typingInterval: undefined,
     typingAfkIntervals: {},
     ballotWSConnected: false,
-    subscribers: []
+    subscribers: [],
+    demoUser: new User({
+      uuid: 'demo',
+      name: 'Sample User',
+      email: 'sample@email.com',
+      avatar: 'https://avatars.dicebear.com/api/male/sampleuser.svg?mood[]=happy',
+      sponsor: true,
+      active: true
+    })
   },
   getters: {
     visualSettings(state) {
@@ -136,9 +145,14 @@ export default new Vuex.Store({
     setChatEnabled(state, enabled) {
       state.chatEnabled = enabled;
     },
+    setDemoMode(state, enabled) {
+      state.demoMode = enabled;
+    },
     setUuid(state, uuid) {
       state.uuid = uuid;
-      localStorage.uuid = uuid;
+      if (!state.demoMode) {
+        localStorage.uuid = uuid;
+      }
     },
     setHashVisualSettings(state) {
       try {
@@ -404,7 +418,7 @@ export default new Vuex.Store({
       }
     },
     startTyping({ state, commit }) {
-      !state.typingInterval && commit('startTyping', () => {
+      !state.typingInterval && !state.demoMode && commit('startTyping', () => {
         state.chatApi.signal({
           message: 'typing_on',
           channel: state.activeChannel.id
@@ -434,6 +448,17 @@ export default new Vuex.Store({
       commit('setChannelGroup', channelGroup);
     },
     sendMessage({ state, getters, dispatch }, { message, attachment }) {
+      if (state.demoMode) {
+        return dispatch('addMessageToChannel', {
+          channelId: state.activeChannel.id,
+          message: new Message({
+            id: Date.now() * 1000,
+            text: message,
+            channelId: state.activeChannel.id,
+            sender: getters.userById(state.demoUser.uuid)
+          })
+        });
+      }
       if (attachment) {
         state.chatApi.sendFile({
           channel: state.activeChannel.id,
@@ -555,13 +580,13 @@ export default new Vuex.Store({
       getters.groupChannels.length && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async loginUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
-      if (localStorage.uuid) {
-        const user = getters.userById(localStorage.uuid);
+      if (localStorage.uuid || state.demoMode) {
+        const user = getters.userById(state.demoMode ? state.demoUser.uuid : localStorage.uuid);
         if (user) {
-          commit('setUuid', localStorage.uuid);
-          if (name || email || avatar) {
+          commit('setUuid', user.uuid);
+          if ((name || email || avatar) && !state.demoMode) {
             try {
-              await axios.put(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest/${localStorage.uuid}`, {
+              await axios.put(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest/${user.uuid}`, {
                 name,
                 email,
                 avatar
@@ -573,7 +598,7 @@ export default new Vuex.Store({
           return dispatch('initChat');
         }
       }
-
+      
       if (name) {
         return dispatch('signUpUser', { name, email, avatar });
       } else {
@@ -677,6 +702,7 @@ export default new Vuex.Store({
           sponsor
         });
       }));
+      state.demoMode && commit('addUser', state.demoUser);
     },
     removeUser({ commit, dispatch }, { channelId, uuid }) {
       dispatch('removeChannel', channelId);

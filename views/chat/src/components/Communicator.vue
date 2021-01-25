@@ -37,7 +37,7 @@
             <div v-if="isPickerOpen" class="overlay"></div>
           </div>
         </div>
-        <div v-if="visualSettings.messageAttachments" class="button">
+        <div v-if="supportsMessageAttachments" class="button">
           <input 
             ref="communicatorFileUpload"
             type="file"
@@ -128,6 +128,9 @@ export default {
       }
       return `Message ${this.activeChannel.name.toLowerCase()}...`;
     },
+    supportsMessageAttachments() {
+      return this.visualSettings.messageAttachments && !this.demoMode;
+    },
     whoIsTyping() {
       const users = this.activeChannel.typingUsers.filter((user) => {
         return user.uuid !== this.activeUser.uuid;
@@ -145,6 +148,7 @@ export default {
       'visualSettings'
     ]),
     ...mapState([
+      'demoMode',
       'channels',
       'activeUser',
       'activeChannel',
@@ -153,7 +157,7 @@ export default {
   },
   watch: {
     activeChannel(activeChannel) {
-      activeChannel && this.$refs.input.focus();
+      !this.demoMode && activeChannel && this.$refs.input.focus();
     }
   },
   methods: {
@@ -164,12 +168,14 @@ export default {
     ]),
     attachFile(e) {
       e.preventDefault();
-      this.$refs.communicatorFileUpload.click();
+      this.supportsMessageAttachments && this.$refs.communicatorFileUpload.click();
     },
     removeAttachment() {
       this.attachment = undefined;
       this.attachmentThumb = undefined;
-      this.$refs.communicatorFileUpload.value = null;
+      if (this.supportsMessageAttachments) {
+        this.$refs.communicatorFileUpload.value = null;
+      }
     },
     fileSelected() {
       this.attachment = this.$refs.communicatorFileUpload.files[0];
@@ -231,7 +237,7 @@ export default {
       }
 
       try {
-        this.sendMessage({ 
+        this.sendMessage({
           message: this.message,
           attachment: this.attachment
         });
@@ -239,6 +245,7 @@ export default {
         this.removeAttachment();
         this.$refs.picker.blur();
       } catch (e) {
+        console.log(e);
         this.$notify({
           group: 'app',
           type: 'error',

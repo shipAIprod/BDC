@@ -82,6 +82,7 @@ export default {
     ]),
     ...mapState([
       'chatEnabled',
+      'demoMode',
       'channelsInit',
       'showingSignUp',
       'activeChannel',
@@ -112,7 +113,8 @@ export default {
     ...mapMutations([
       'setSidebarOpen',
       'showSignUp',
-      'setChatEnabled'
+      'setChatEnabled',
+      'setDemoMode'
     ]),
     ...mapActions([
       'loginUser',
@@ -130,8 +132,10 @@ export default {
     this.name = urlParams.get('name');
     this.avatar = urlParams.get('avatar');
     this.email = urlParams.get('email');
+    this.demo = urlParams.get('demo');
 
     this.setChannelGroup(this.group);
+    this.setDemoMode(this.demo);
     await this.loadAccountFeatures();
     if (!this.chatEnabled) {
       return this.$notify({
