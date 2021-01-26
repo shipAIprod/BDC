@@ -6,6 +6,7 @@ export default class Channel {
     this.description = description;
     this.type = type;
     this.init = false;
+    this.subscribed = false;
     this.notificationCount = 0;
     this.messages = [];
     this.typingUsers = [];

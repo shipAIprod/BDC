@@ -2,10 +2,10 @@
   <section>
     <h5 :style="{ color: visualSettings.sidebarHeadingLabelColor }">{{visualSettings.directChannelLabel}}</h5>
 
-    <Notification 
+    <Notification
       v-if="!activeUsers.length && !recentUsers.length"
       message="Loading Users..."
-      :icon="['fas', 'spinner']" 
+      :icon="['fas', 'spinner']"
       type="info"
     />
 
@@ -17,13 +17,14 @@
       :notification-count="(channelById(user.channelId) || {}).notificationCount"
       :active="user.active"
       :sponsor="user.sponsor"
+      :enabled="visualSettings.userDirectMessaging"
       :show-status="true"
       :you="activeUser && activeUser.uuid === user.uuid"
     />
-    
+
     <hr v-if="recentUsers.length" />
 
-    <ChannelRow 
+    <ChannelRow
       v-for="user in activeUsers" :key="user.uuid"
       :channel-id="user.channelId"
       :name="user.name"
@@ -31,6 +32,7 @@
       :notification-count="(channelById(user.channelId) || {}).notificationCount"
       :active="user.active"
       :sponsor="user.sponsor"
+      :enabled="visualSettings.userDirectMessaging"
       :show-status="true"
       :you="activeUser && activeUser.uuid === user.uuid"
     />
@@ -53,11 +55,11 @@ export default {
     ...mapGetters([
       'activeUsers',
       'recentUsers',
-      'channelById'
+      'channelById',
+      'visualSettings'
     ]),
     ...mapState([
-      'activeUser',
-      'visualSettings'
+      'activeUser'
     ])
   }
 }

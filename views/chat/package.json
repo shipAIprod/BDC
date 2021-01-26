@@ -8,12 +8,15 @@
     "prod": "cross-env NODE_ENV=production vue-cli-service build",
     "staging": "vue-cli-service build --mode staging",
     "preprod": "cross-env NODE_ENV=production vue-cli-service build --mode preprod",
+    "preprodnomin": "vue-cli-service build --mode preprod",
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^1.2.32",
     "@fortawesome/free-solid-svg-icons": "^5.15.1",
     "@fortawesome/vue-fontawesome": "^2.0.0",
+    "@sentry/tracing": "^5.29.0",
+    "@sentry/vue": "^5.29.0",
     "axios": "^0.21.0",
     "core-js": "^3.6.5",
     "css-vars-ponyfill": "^2.3.2",

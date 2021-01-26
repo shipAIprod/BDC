@@ -1,7 +1,7 @@
 import ddb from '../../modules/DDBConnection';
 import BallotError from '../../lib/errors/BallotError';
 
-export const add = ({ planLimit, userId, accountName, email }) => {
+export const add = ({ planLimit, planId, userId, accountName, email }) => {
   try {
     return ddb.put({
       TableName: 'user-info',
@@ -9,6 +9,7 @@ export const add = ({ planLimit, userId, accountName, email }) => {
         userId,
         accountName,
         planLimit,
+        planId,
         email,
         responseCount: 0,
         phoneNumber: 0,

@@ -20,12 +20,10 @@ var View = (function() {
   function addHeader() {
     var header = getParameterByName('h');
     if (+header === 1) {
-      if (audienceQaEnabled) {
-        var header = $('.header-template .grid-head').clone();
-        $('body').append(header);
-        $('body').addClass('has-header');
-        $('.go-to-audienceQa').attr('href', audienceQaLink + '?' + Poll.getActiveLinkParams());
-      }
+      var header = $('.header-template .grid-head').clone();
+      $('body').append(header);
+      $('body').addClass('has-header');
+      $('.go-to-audienceQa').attr('href', audienceQaLink + '?' + Poll.getActiveLinkParams());
     }
   }
 

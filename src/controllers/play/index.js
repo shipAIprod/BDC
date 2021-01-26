@@ -280,21 +280,13 @@ const loadAudienceTemplate = (req, res) => {
     }
     const audienceQaEnabled = await isAudienceQaEnabled(user.id);
     Object.assign(req.viewModel, { user, audienceQaEnabled });
-
-    getPoll.getActivePollByAccount(req.accountName, async (err, poll) => {
-      if (!err && poll && poll.isActive) {
-        Object.assign(req.viewModel, {
-          activePollURL: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}`
-        });
+    await track({
+      event_type: 'audience Q&A Page Load',
+      event_properties: {
+        accountName: req.accountName
       }
-      await track({
-        event_type: 'audience Q&A Page Load',
-        event_properties: {
-          accountName: req.accountName
-        }
-      });
-      res.render(req.viewModel.templateName, req.viewModel);
     });
+    res.render(req.viewModel.templateName, req.viewModel);
   });
 };
 

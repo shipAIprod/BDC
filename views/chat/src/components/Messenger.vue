@@ -13,9 +13,10 @@
 </template>
 
 <script>
+import { mapGetters } from 'vuex';
+
 import History from '@/components/History';
 import Communicator from '@/components/Communicator';
-import { mapState } from 'vuex';
 
 export default {
   name: 'Messenger',
@@ -24,7 +25,7 @@ export default {
     Communicator
   },
   computed: {
-    ...mapState([
+    ...mapGetters([
       'visualSettings'
     ])
   }

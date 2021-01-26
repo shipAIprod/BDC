@@ -12,6 +12,8 @@ Vue.use(Vuex);
 export default new Vuex.Store({
   state: {
     isAdmin: false,
+    chatEnabled: true,
+    demoMode: false,
     adminTools: false,
     showingSignUp: false,
     showingSignUpCode: false,
@@ -27,16 +29,27 @@ export default new Vuex.Store({
     chatApi: null,
     activeUser: null,
     activeChannel: null,
+    hashVisualSettings: {},
     visualSettings: {},
     channels: [],
     users: [],
     typingInterval: undefined,
     typingAfkIntervals: {},
     ballotWSConnected: false,
-    subscribeTimeout: undefined,
-    subscribeQueue: []
+    subscribers: [],
+    demoUser: new User({
+      uuid: 'demo',
+      name: 'Sample User',
+      email: 'sample@email.com',
+      avatar: 'https://avatars.dicebear.com/api/male/sampleuser.svg?mood[]=happy',
+      sponsor: true,
+      active: true
+    })
   },
   getters: {
+    visualSettings(state) {
+      return { ...state.visualSettings, ...state.hashVisualSettings };
+    },
     groupChannels(state) {
       return state.channels
         .filter((channel) => channel.type === 'group')
@@ -45,24 +58,23 @@ export default new Vuex.Store({
             return 1;
           }
           if ((a.name || '').toLowerCase() < (b.name || '').toLowerCase()) {
-            return -1;  
+            return -1;
           }
           return 0;
         });
     },
     activeUsers(state) {
       return state.users
-        .filter(({ active, sponsor }) => active || sponsor)
         .filter(({ channelId }) => {
           const channel = state.channels.find(({ id }) => id === channelId);
-          return !((channel || {}).messages || []).length && (channel || {}).name;
+          return !(channel && ((channel.messages || []).length || channel.notificationCount));
         })
         .sort((a, b) => {
           if ((a.name || '').toLowerCase() > (b.name || '').toLowerCase()) {
             return 1;
           }
           if ((a.name || '').toLowerCase() < (b.name || '').toLowerCase()) {
-            return -1;  
+            return -1;
           }
           return 0;
         })
@@ -71,7 +83,7 @@ export default new Vuex.Store({
             return -1;
           }
           if (!a.sponsor && b.sponsor) {
-            return 1;  
+            return 1;
           }
           return 0;
         })
@@ -80,7 +92,7 @@ export default new Vuex.Store({
             return -1;
           }
           if (!a.active && b.active) {
-            return 1;  
+            return 1;
           }
           return 0;
         });
@@ -89,17 +101,17 @@ export default new Vuex.Store({
       return state.users
         .filter(({ channelId }) => {
           const channel = state.channels.find(({ id }) => id === channelId);
-          return ((channel || {}).messages || []).length;
+          return channel && ((channel.messages || []).length || channel.notificationCount);
         })
         .sort((a, b) => {
           if (a.name > b.name) {
             return 1;
           }
           if (a.name < b.name) {
-            return -1;  
+            return -1;
           }
           return 0;
-        })
+        });
     },
     chatterId(state) {
       return `${state.channelGroup}_traffic`;
@@ -130,9 +142,24 @@ export default new Vuex.Store({
       console.error('WSS error', event);
     },
     SOCKET_RECONNECT() {},
+    setChatEnabled(state, enabled) {
+      state.chatEnabled = enabled;
+    },
+    setDemoMode(state, enabled) {
+      state.demoMode = enabled;
+    },
     setUuid(state, uuid) {
       state.uuid = uuid;
-      localStorage.uuid = uuid;
+      if (!state.demoMode) {
+        localStorage.uuid = uuid;
+      }
+    },
+    setHashVisualSettings(state) {
+      try {
+        state.hashVisualSettings = JSON.parse(decodeURIComponent(window.location.hash.substring(1)));
+      } catch(e) {
+        state.hashVisualSettings = {};
+      }
     },
     setVisualSettings(state, settings) {
       state.visualSettings = settings;
@@ -142,6 +169,12 @@ export default new Vuex.Store({
     },
     setUsers(state, users) {
       state.users = users;
+    },
+    addSubscribers(state, subscribers) {
+      state.subscribers = [...state.subscribers, ...subscribers];
+    },
+    removeSubscriber(state, subscriber) {
+      state.subscribers = state.subscribers.filter((channel) => channel !== subscriber);
     },
     addUser(state, { uuid, name, email, avatar, sponsor }) {
       const user = state.users.find((user) => user.uuid === uuid);
@@ -222,6 +255,12 @@ export default new Vuex.Store({
       channel.messages = messages;
       channel.init = true;
     },
+    setChannelSubscribed(state, channelId) {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      if (channel) {
+        channel.subscribed = true;
+      }
+    },
     startTyping(state, func) {
       func();
       state.typingInterval = setInterval(func, 5000);
@@ -272,13 +311,18 @@ export default new Vuex.Store({
     }
   },
   actions: {
+    sleep(obj, ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    },
     addMessageToChannel({ state, commit }, { channelId, message }) {
       const channel = state.channels.find(({ id }) => id === channelId);
-      channel.messages.push(message);
-      commit('incrementChannelNotification', {
-        channelId,
-        senderUuid: message.sender.uuid
-      });
+      if (!channel.messages.find(({ id }) => id === message.id)) {
+        channel.messages.push(message);
+        commit('incrementChannelNotification', {
+          channelId,
+          senderUuid: message.sender.uuid
+        });
+      }
     },
     chatSettings({ commit }, { action, payload }) {
       switch(action) {
@@ -362,13 +406,19 @@ export default new Vuex.Store({
               avatar: payload.avatar,
               sponsor: payload.sponsor
             }));
-            dispatch('initUser', getters.userById(payload.uuid));
+            const channel = new Channel({
+              id: getters.directChannelId(payload.uuid),
+              name: payload.name,
+              type: 'direct'
+            });
+            commit('addChannel', channel);
+            commit('setUserChannelById', { uuid: payload.uuid, channel });
           }
           break;
       }
     },
     startTyping({ state, commit }) {
-      !state.typingInterval && commit('startTyping', () => {
+      !state.typingInterval && !state.demoMode && commit('startTyping', () => {
         state.chatApi.signal({
           message: 'typing_on',
           channel: state.activeChannel.id
@@ -391,19 +441,30 @@ export default new Vuex.Store({
       commit('setActiveChannel', channel);
       if(!channel.init) {
         dispatch('initChannelMessages', channel.id);
-        dispatch('initChannel', [channel.id]);
+        dispatch('initChannels', [channel.id]);
       }
     },
     setChannelGroup({ commit }, channelGroup) {
       commit('setChannelGroup', channelGroup);
     },
     sendMessage({ state, getters, dispatch }, { message, attachment }) {
+      if (state.demoMode) {
+        return dispatch('addMessageToChannel', {
+          channelId: state.activeChannel.id,
+          message: new Message({
+            id: Date.now() * 1000,
+            text: message,
+            channelId: state.activeChannel.id,
+            sender: getters.userById(state.demoUser.uuid)
+          })
+        });
+      }
       if (attachment) {
         state.chatApi.sendFile({
           channel: state.activeChannel.id,
           file: attachment,
           message: {
-            text: message 
+            text: message
           },
           meta: {
             senderUuid: state.activeUser.uuid
@@ -413,7 +474,7 @@ export default new Vuex.Store({
         state.chatApi.publish({
           channel: state.activeChannel.id,
           message: {
-            text: message 
+            text: message
           },
           meta: {
             senderUuid: state.activeUser.uuid
@@ -467,14 +528,14 @@ export default new Vuex.Store({
             id: timetoken,
             text: entry.text,
             channelId: channelId,
-            sender: getters.userById(meta.senderUuid) || { 
+            sender: getters.userById(meta.senderUuid) || {
               uuid: meta.senderUuid,
               name: 'Unknown'
             }
           });
           if (entry.file) {
             message.text = entry.message.text;
-            message.attachment = state.chatApi.getFileUrl({ 
+            message.attachment = state.chatApi.getFileUrl({
               channel: channelId,
               id: entry.file.id,
               name: entry.file.name
@@ -486,23 +547,26 @@ export default new Vuex.Store({
         })
       });
     },
-    initChannel({ state }, channels) {
-      state.chatApi.subscribe({
+    initChannels({ state, commit }, channels) {
+      channels = channels.filter((channel) => !state.subscribers.includes(channel));
+      channels.length && commit('addSubscribers', channels);
+      channels.length && state.chatApi.subscribe({
         channels: channels,
         withPresence: true
       });
     },
     addChannel({ dispatch, commit }, channel) {
-      dispatch('initChannel', [channel.id]);
+      dispatch('initChannels', [channel.id]);
       commit('addChannel', channel);
     },
     removeChannel({ state, commit, dispatch, getters }, channelId) {
-      state.chatApi.unsubscribe({ 
+      state.chatApi.unsubscribe({
         channels: [channelId],
         withPresence: true
       });
       commit('removeChannel', channelId);
-      channelId === state.activeChannel.id && dispatch('setActiveChannel', getters.groupChannels[0]);
+      commit('removeSubscriber', channelId);
+      channelId === (state.activeChannel || {}).id && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async initGroupChannels({ state, dispatch, getters }) {
       const channels = state.channels
@@ -512,24 +576,33 @@ export default new Vuex.Store({
       .map((channel) =>
         channel.id
       );
-      dispatch('initChannel', channels);
+      dispatch('initChannels', channels);
       getters.groupChannels.length && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async loginUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
-      if (localStorage.uuid) {
-        const user = getters.userById(localStorage.uuid);
-        if (!user) {
-          return commit('showSignUp', true);
+      if (localStorage.uuid || state.demoMode) {
+        const user = getters.userById(state.demoMode ? state.demoUser.uuid : localStorage.uuid);
+        if (user) {
+          commit('setUuid', user.uuid);
+          if ((name || email || avatar) && !state.demoMode) {
+            try {
+              await axios.put(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest/${user.uuid}`, {
+                name,
+                email,
+                avatar
+              });
+            } catch (e) {
+              console.log('unable to update user');
+            }
+          }
+          return dispatch('initChat');
         }
-        commit('setUuid', localStorage.uuid);
-        if (name || email || avatar) {
-          await axios.put(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest/${localStorage.uuid}`, {
-            name,
-            email,
-            avatar
-          });
-        }
-        dispatch('initChat');
+      }
+      
+      if (name) {
+        return dispatch('signUpUser', { name, email, avatar });
+      } else {
+        return commit('showSignUp', true);
       }
     },
     async signUpUser({ state, commit, dispatch, getters }, { name, email, avatar, code }) {
@@ -594,14 +667,13 @@ export default new Vuex.Store({
     initActiveUser({ getters, state, commit }) {
       commit('setActiveUser', getters.userById(state.uuid));
     },
-    initUserChannel({ commit, getters, dispatch }, user) {
-      const channel = new Channel({
-        id: getters.directChannelId(user.uuid),
-        name: user.name,
-        type: 'direct'
-      });
-      dispatch('addChannel', channel);
-      commit('setUserChannelById', { uuid: user.uuid, channel });
+    async loadAccountFeatures({ commit, state }) {
+      try {
+        const { data: features } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/features`);
+        commit('setChatEnabled', features.chat);
+      } catch (e) {
+        commit('setChatEnabled', false);
+      }
     },
     async loadSettings({ commit, state }) {
       const { data: settings } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/settings`);
@@ -630,13 +702,11 @@ export default new Vuex.Store({
           sponsor
         });
       }));
+      state.demoMode && commit('addUser', state.demoUser);
     },
     removeUser({ commit, dispatch }, { channelId, uuid }) {
       dispatch('removeChannel', channelId);
       commit('removeUser', uuid);
-    },
-    initUser({ dispatch }, user) {
-      dispatch('initUserChannel', user);
     },
     async initUsers({ state, commit, getters }) {
       const { channels } = await state.chatApi.hereNow({
@@ -662,10 +732,13 @@ export default new Vuex.Store({
         message: function(e) {
           try {
             if (e.channel === getters.chatterId) {
-              if (e.message.text === state.uuid) {
-                dispatch('initChannel', [getters.directChannelId(e.publisher)]);
+              const senderDirectChannelId = getters.directChannelId(e.publisher);
+              const senderChannel = getters.channelById(senderDirectChannelId);
+              if (e.message.text === state.uuid && senderChannel && !senderChannel.subscribed) {
+                dispatch('initChannels', [senderDirectChannelId]);
+                dispatch('initChannelMessages', senderDirectChannelId);
                 commit('incrementChannelNotification', {
-                  channelId: getters.directChannelId(e.publisher),
+                  channelId: senderDirectChannelId,
                   senderUuid: e.publisher
                 });
               }
@@ -676,7 +749,7 @@ export default new Vuex.Store({
                   id: e.timetoken,
                   text: e.message.text,
                   channelId: e.channel,
-                  sender: getters.userById(e.publisher) || { 
+                  sender: getters.userById(e.publisher) || {
                     uuid: e.publisher
                   }
                 })
@@ -692,7 +765,6 @@ export default new Vuex.Store({
               commit('addUser', new User({
                 uuid: e.uuid
               }));
-              dispatch('initUser', getters.userById(e.uuid));
               commit('setUserActive', e.uuid);
               break;
             case 'leave':
@@ -702,26 +774,25 @@ export default new Vuex.Store({
         },
         signal: function (e) {
           const typingId = `${e.channel}_${e.publisher}`;
-          
           switch(e.message) {
             case 'typing_on':
-              commit('addTypingUserToChannel', { 
+              commit('addTypingUserToChannel', {
                 channelId: e.channel,
                 user: getters.userById(e.publisher)
-              })
+              });
               clearTimeout(state.typingAfkIntervals[typingId]);
               state.typingAfkIntervals[typingId] = setTimeout(() => {
                 commit('removeTypingUserFromChannel', {
                   channelId: e.channel,
                   user: getters.userById(e.publisher)
-                })
+                });
               }, 10000);
               break;
             case 'typing_off':
               commit('removeTypingUserFromChannel', {
                 channelId: e.channel,
                 user: getters.userById(e.publisher)
-              })
+              });
               break;
           }
         },
@@ -733,14 +804,22 @@ export default new Vuex.Store({
               text: e.message.text,
               channelId: e.channel,
               attachment: e.file.url,
-              sender: getters.userById(e.publisher) || { 
+              sender: getters.userById(e.publisher) || {
                 uuid: e.publisher
               }
             })
           });
         },
         objects: () => {},
-        status: () => {}
+        status: (e) => {
+          if (e.category === 'PNConnectedCategory') {
+            if (e.operation === 'PNSubscribeOperation') {
+              e.affectedChannels.forEach((channelId) => {
+                commit('setChannelSubscribed', channelId);
+              });
+            }
+          }
+        }
       });
     },
     initChatApi({ state, commit }) {
@@ -754,10 +833,10 @@ export default new Vuex.Store({
       dispatch('initActiveUser');
       dispatch('initChatApi');
       dispatch('initChatListeners');
-      dispatch('initChannel', [getters.chatterId]);
+      dispatch('initChannels', [getters.chatterId]);
       await dispatch('initUsers');
       dispatch('initGroupChannels');
       dispatch('verifyAdmin');
-    } 
+    }
   }
-})
+});
