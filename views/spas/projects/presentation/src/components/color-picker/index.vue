@@ -3,7 +3,7 @@
   <div class="colors">
     <div class="colors-all">
       <template v-for="(colorItem, index) in colorsData">
-        <button 
+        <button
           :key="index"
           :style="{ backgroundColor: colorItem.color }"
           :class="{ active: colorItem.color === savedColor, outlined: colorItem.color === '#FFFFFF' }"

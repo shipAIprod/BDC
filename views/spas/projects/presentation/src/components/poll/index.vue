@@ -8,26 +8,37 @@
         color: '#102037',
         backgroundColor: presentationBackground ? '' : backgroundColor,
         backgroundImage: `url(${presentationBackground})`
-      }">  <!-- @todo: Replace all constants with vars in page settings store, poll store, etc -->
-        <div class="ex-poll-head">
-          <div v-if="false" class="ex-poll-headimg">
-            <img :src="require(`@/assets/img/answerimg2.jpg`)" alt="Poll title image">
-          </div>
-          <div class="ex-poll-headcopy">
-            <h2 :style="{color: fontColor, 'font-family': fontFamily}">{{ question }}</h2>
-          </div>
+      }"
+    >  <!-- @todo: Replace all constants with vars in page settings store, poll store, etc -->
+      <div
+        class="ex-poll-head"
+        :class="{
+        // 'ex-poll-head-withsponsor': pollOptions.sponsorLogoImage
+      }">
+        <div v-if="false" class="ex-poll-headimg">
+          <img :src="require(`@/assets/img/answerimg2.jpg`)" alt="Poll title image">
         </div>
-        <div v-if="type === 'poll'" class="ex-poll-answers">
-          <template v-for="(option, index) in options">
-            <poll-answer :key="option.id" :index="index + 1" :data="option" />
-          </template>
+        <div class="ex-poll-headcopy">
+          <h2 :style="{color: fontColor, 'font-family': fontFamily}">{{ question }}</h2>
         </div>
-        <word-cloud
-          v-if="type === 'wc'"
-          :overlayMode="pollOptions.withBgImage"
-          :textColor="wordCloudData.textColor"
-          >
-        </word-cloud>
+      </div>
+      <div v-if="type === 'poll'" class="ex-poll-answers">
+        <template v-for="(option, index) in options">
+          <poll-answer :key="option.id" :index="index + 1" :data="option" />
+        </template>
+      </div>
+      <word-cloud
+        v-if="type === 'wordCloud'"
+        :overlayMode="options.withBgImage"
+        :textColor="wordCloudData.textColor"
+        >
+      </word-cloud>
+<!--      <questions-answer-->
+<!--        v-if="type === 'qa'"-->
+<!--        :qaData="qaData"-->
+<!--        :textColor="qaData.textColor"-->
+<!--        :overlayMode="pollOptions.withBgImage">-->
+<!--      </questions-answer>-->
     </div>
 </template>
 
@@ -35,10 +46,15 @@
 import { mapState, mapGetters } from 'vuex';
 import PollAnswer from '../poll-answer';
 import WordCloud from '../word-cloud';
+// import QuestionsAnswer from '../qa';
 
 export default {
   name: 'poll',
-  components: { PollAnswer, WordCloud },
+  components: {
+    PollAnswer,
+    WordCloud,
+    // QuestionsAnswer
+  },
   computed: {
     ...mapGetters([
       'backgroundColor',
@@ -48,8 +64,9 @@ export default {
     ...mapState({
       options: (state) => state.poll.options,
       question: (state) => state.poll.question,
-      type: (state) => state.poll.type,
-      presentationBackground: (state) => state.poll.presentationBackground
+      type: (state) => state.poll.pollType,
+      presentationBackground: (state) => state.poll.presentationBackground,
+      wordCloudData: (state) => state.poll.wordCloudData
     })
   }
 }
@@ -59,6 +76,7 @@ export default {
 .ex-poll {
   padding: $poll-padding;
   border-radius: $element-roundness;
+  height: 100%;
   background-repeat: no-repeat;
   background-position: center;
   background-size: cover;
