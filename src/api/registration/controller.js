@@ -180,7 +180,7 @@ const changePlan = (req, res, next) => {
           }));
         }
         if ((subscription || {}).status === 'active') {
-          onPlanUpgrade(user, plan, (error) => {
+          onPlanUpgrade(user, plan, async (error) => {
             if (error) {
               return next(new BallotError({
                 message: error,
@@ -188,33 +188,27 @@ const changePlan = (req, res, next) => {
                 statusCode: 400
               }));
             }
+            await track({
+              event_type: 'billing',
+              user_id: email,
+              event_properties: {
+                plan,
+                recurring,
+                type: 'recurring'
+              },
+              user_properties: {
+                userId,
+                accountName
+              },
+              price: plan.recurringPrice,
+              revenue: plan.recurringPrice,
+              productId: planId
+            });
             res.send(subscription);
           });
         } else {
           res.send(subscription);
         }
-        onPlanUpgrade(user, plan, async (error) => {
-          if (error) {
-            return res.status(400).json({ error });
-          }
-          await track({
-            event_type: 'billing',
-            user_id: email,
-            event_properties: {
-              plan,
-              recurring,
-              type: 'recurring'
-            },
-            user_properties: {
-              userId,
-              accountName
-            },
-            price: plan.recurringPrice,
-            revenue: plan.recurringPrice,
-            productId: planId
-          });
-          res.send({});
-        });
       };
       if (plan.recurring) {
         Subscription.create({

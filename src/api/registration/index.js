@@ -2,7 +2,7 @@ import express from 'express';
 import templateRenderer from './templateRenderer';
 import controller from './controller';
 import create from '../poll/create';
-import {login} from '../auth/auth.controller';
+import { login } from '../auth/auth.controller';
 import * as userApi from '../users';
 import resourceLimitController from '../../controllers/responseLimit';
 import * as appsumoController from '../../controllers/appsumo';
