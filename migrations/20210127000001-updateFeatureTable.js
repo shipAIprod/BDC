@@ -6,7 +6,7 @@ module.exports = {
       UPDATE
         features
       SET
-        features.displayName = 'Text to vote (SMS) (USA / Canada)'
+        features.displayName = 'Text to vote (SMS) in USA & Canada'
       WHERE
         features.displayName = 'Text to vote (SMS)';
     `);
