@@ -3,6 +3,7 @@ import Vuex from 'vuex';
 import WebFont from 'webfontloader';
 import axios from 'axios';
 import UserToken from '../classes/UserToken';
+import voter from './voter';
 
 Vue.use(Vuex);
 
@@ -70,6 +71,8 @@ export default new Vuex.Store({
     audienceQaEnabled: window.audienceQaEnabled,
     audienceQaLink: window.audienceQaLink,
     templateLinks: window.templateLinks,
+    gamify: window.gamify,
+    gamificationLinks: window.gamificationLinks,
     dynamicLink: window.dynamicLink,
     pollSettingsLink: window.pollSettingsLink,
     previewData: window.previewData,
@@ -179,6 +182,9 @@ export default new Vuex.Store({
     },
     isFeedbackPoll(state) {
       return ['wordCloud', 'qa'].includes(state.pollType);
+    },
+    isGamificationEnabled: (state) => {
+      return state.gamify.enabled;
     }
   },
   mutations: {
@@ -397,7 +403,7 @@ export default new Vuex.Store({
         console.log('savePollSettings err', e);
       }
     },
-    async loadPollSettings({ state, commit, dispatch }) {
+    async loadPollSettings({ state, commit, dispatch}) {
       try {
         if ((state.previewData || {}).poll_setting) {
           dispatch('savePollSettings', {
@@ -565,5 +571,6 @@ export default new Vuex.Store({
     }
   },
   modules: {
+    voter
   }
-})
+});

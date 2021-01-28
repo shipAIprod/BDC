@@ -2,10 +2,13 @@
   <section :class="['poll-wrap', brandClass, { loaded, hide: shouldHide, isHorizontal: WEBIsHorizontal, headerEnabled }]" :style="{
     fontFamily: fontFamilyCSS
   }">
+    <AuthHeader v-if="voter.isAuthenticated"/>
     <transition name="navheader">
       <NavHeader v-if="headerEnabled" />
     </transition>
-    <div class="swpoll-content">
+    <SignUp v-if="voter.view === 'signup'" />
+    <Leaderboard v-if="voter.view === 'leaderboard'" />
+    <div class="swpoll-content" v-if="voter.view === 'poll'">
       <Admin v-if="showAdmin" />
       <transition name="preloader">
         <Preloader v-if="!loaded" />
@@ -31,7 +34,7 @@
   </section>
 </template>
 
-<script>  
+<script>
 import { mapState, mapGetters, mapActions } from 'vuex';
 
 import Admin from './components/Admin';
@@ -45,6 +48,9 @@ import Options from './components/Options';
 import PoweredBy from './components/PoweredBy';
 import StayTuned from './components/StayTuned';
 import Feedback from './components/Feedback';
+import AuthHeader from './components/AuthHeader';
+import Leaderboard from './components/LeaderBoard';
+import SignUp from './components/SignUp';
 
 export default {
   name: 'App',
@@ -59,7 +65,10 @@ export default {
     Options,
     PoweredBy,
     StayTuned,
-    Feedback
+    Feedback,
+    AuthHeader,
+    Leaderboard,
+    SignUp
   },
   computed: {
     shouldHide() {
@@ -83,7 +92,12 @@ export default {
       'WEBVotingEnabled',
       'WEBOnPollClosing',
       'isActive',
-      'isFreeAccount'
+      'isFreeAccount',
+      'voter',
+      'gamify'
+    ]),
+    ...mapState('voter', [
+      'skipAuthentication'
     ]),
     ...mapGetters([
       'fontFamilyCSS',
@@ -133,6 +147,7 @@ export default {
   },
   methods: {
     ...mapActions(['loadFont', 'loadPollSettings', 'loadPollResults']),
+    ...mapActions('voter', ['switchView', 'checkForValidSession']),
     parseQueryParams() {
       var queryString = window.location.href.split('?')[1] || '';
       var query = {};
@@ -157,6 +172,9 @@ export default {
       id: this.fontId,
       provider: this.fontProvider
     });
+    if ((this.gamify || {}).enabled  && !this.skipAuthentication && !(await this.checkForValidSession())) {
+      this.switchView('signup');
+    }
     await this.loadPollSettings();
     await this.loadPollResults();
   }
@@ -178,14 +196,14 @@ export default {
   --padding-vert: 20px;
 
   --secondary-color: #6E5ABF;
-  
+
   --question-color: #fff;
   --question-fontsize: 20px;
   --question-topmmargin: 30px;
   --question-bottommargin: 30px;
 
   --question-image-max-height: 140px;
-  
+
   --answer-color: #fff;
   --answer-gradient: linear-gradient(180deg, #2D5F9B 0%, #143162 100%);
   --answer-bg: #2D5F9B;
@@ -265,14 +283,14 @@ html {
 body {
   color: var(--text-color);
   margin: 0;
-  height: 100%; 
+  height: 100%;
 }
 
 * {
   box-sizing: border-box;
 }
 
-.poll-wrap {  
+.poll-wrap {
   display: flex;
   flex-direction: column;
   position: relative;
@@ -291,7 +309,7 @@ body {
   flex: 1 1 auto;
   width: 100%;
 
-  @media only screen and (min-width: 650px) { 
+  @media only screen and (min-width: 650px) {
     max-width: var(--content-block-width);
     margin: 0 auto;
   }
