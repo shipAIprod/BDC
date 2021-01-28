@@ -66,6 +66,7 @@ module.exports = {
       PUBNUB_SUBSCRIBE_KEY: 'sub-c-dff5215e-33fd-11eb-9930-aefdff59d667',
       CHAT_S3_BUCKET: 'ballot-chat',
       CHAT_S3_URL: 'https://ballot-chat.s3.amazonaws.com/',
+      AMPLITUDE_API_KEY: '4e53dda41835343e966a197ddaf31ebb',
       RELEASE_DATE: now
     },
     env_staging: {
@@ -164,6 +165,7 @@ module.exports = {
       GOOGLE_CALLBACK_URL: 'https://poll.excitem.com/s/api/v1/auth/google/callback',
       PUBNUB_PUBLISH_KEY: 'pub-c-d0ea4ce7-0f34-4a9e-b0e0-d4c1db041909',
       PUBNUB_SUBSCRIBE_KEY: 'sub-c-3e2a4c48-1885-11eb-bc34-ce6fd967af95',
+      AMPLITUDE_API_KEY: '2aeab0cda59159192ad5ee119f8e2a25',
       RELEASE_DATE: now
     },
     instances: 1,

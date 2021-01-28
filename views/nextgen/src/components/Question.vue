@@ -1,6 +1,6 @@
 <template>
   <section :class="{ fontLoaded }">
-    <h2>{{ question }}</h2>
+    <h2 :style="{ color: questionTextColor }">{{ question }}</h2>
   </section>
 </template>
 
@@ -11,7 +11,11 @@ export default {
   props: {
   },
   computed: {
-    ...mapState(['question', 'fontLoaded'])
+    ...mapState([
+      'question',
+      'fontLoaded',
+      'questionTextColor'
+    ])
   }
 };
 </script>

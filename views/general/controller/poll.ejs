@@ -50,6 +50,7 @@ var Poll = (function() {
       initPollId = data.initPollId;
       audienceQaLink = data.audienceQaLink;
       audienceQaEnabled = data.audienceQaEnabled;
+      isFreeAccount = data.isFreeAccount;
       pollInfo = data.pollInfo;
       requestId = (pollInfo || {}).id || 0
     }
@@ -490,13 +491,13 @@ var Poll = (function() {
   }
 
   function storyLinkProps() {
-    if (pollInfo.poll_setting.WEBStoryLinkURL && !pollInfo.poll_setting.WEBStoryLinkURL.lastIndexOf('http', 0) === 0) {
+    if (pollInfo.poll_setting.WEBStoryLinkURL && pollInfo.poll_setting.WEBStoryLinkURL.lastIndexOf('http', 0) === -1) {
       pollInfo.poll_setting.WEBStoryLinkURL = 'http://' + pollInfo.poll_setting.WEBStoryLinkURL;
     }
     if (typeof pollInfo.poll_setting.WEBStoryLinkImage !== 'string') {
       pollInfo.poll_setting.WEBStoryLinkImage = '';
     } else if (pollInfo.poll_setting.WEBStoryLinkImage.length > 0 &&
-               !pollInfo.poll_setting.WEBStoryLinkImage.lastIndexOf('http', 0) === 0) {
+               pollInfo.poll_setting.WEBStoryLinkImage.lastIndexOf('http', 0) === -1) {
       pollInfo.poll_setting.WEBStoryLinkImage = 'http://' + pollInfo.poll_setting.WEBStoryLinkImage;
     }
     return {

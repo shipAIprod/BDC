@@ -5,6 +5,7 @@ import config from '../../config/environment';
 import tokenStore from './tokenStore';
 import * as controller from './auth.controller';
 import * as userApi from '../users';
+import create from '../poll/create';
 import registrationController from '../registration/controller';
 import resourceLimitController from '../../controllers/responseLimit';
 import model from '../../controllers/model/template';
@@ -38,6 +39,7 @@ router.get('/social',
   registrationController.giveInitialAccountName,
   userApi.setEventCode,
   registrationController.setDefaultTemplates,
+  registrationController.setInitialTours,
   registrationController.giveInitialPlan,
   resourceLimitController.setPlanResponseLimit,
   userApi.saveUserInfo,
@@ -47,6 +49,9 @@ router.get('/social',
   registrationController.addDefaultView,
   registrationController.checkForSpecialCodes,
   appsumoController.applyAppSumoPlan,
+  create.gatherDemoWebPollData,
+  create.prepareData,
+  create.createPoll(),
   controller.socialCallback
 );
 

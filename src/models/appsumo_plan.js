@@ -23,6 +23,10 @@ const AppSumoPlan = database.define('appsumo_plan', {
     type: Sequelize.INTEGER,
     allowNull: false
   },
+  participants: {
+    type: Sequelize.INTEGER,
+    allowNull: false
+  },
   price: {
     type: Sequelize.INTEGER,
     allowNull: false

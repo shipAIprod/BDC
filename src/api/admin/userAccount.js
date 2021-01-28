@@ -8,8 +8,13 @@ import { getCountryCallingCode } from 'libphonenumber-js';
 import userSettings from '../../controllers/user/settings';
 import registrationController from '../registration/controller';
 import * as userTemplateLib from '../../lib/userTemplates';
+import * as appsumoLib from '../../lib/appsumo';
 import { hashCode } from '../../lib/utils';
 import FeaturesController from '../../controllers/user/feature';
+import BallotError from '../../lib/errors/BallotError';
+import json2csv from 'json2csv';
+const json2csvParser = json2csv.Parser;
+import * as userInfoLib from '../../lib/userInfo';
 
 export const errorResponse = (res, {status, text}) => {
   status = status || 400;
@@ -47,6 +52,26 @@ export const getUserByEmail = (req, res) => {
       userData
     });
   });
+};
+
+export const getAllAppSumoUsers = async (req, res, next) => {
+  try {
+    const users = await appsumoLib.getAll();
+    const fields = ['name', 'email', 'date_created'];
+    const parser = new json2csvParser({ fields });
+    const csv = parser.parse(
+      users.map(({ dataValues: { name, email, date_created } }) =>
+        ({
+          name,
+          email,
+          date_created
+        })
+      )
+    );
+    res.send(Buffer.from(csv));
+  } catch(e) {
+    throw e instanceof BallotError ? e : new BallotError({ message: e, id: 'GET_ALL_APPSUMO_USERS', statusCode: 500 });
+  }
 };
 
 const updateEventCode = (req, res, next) => {
@@ -227,6 +252,7 @@ const updatePlan = (req, res, next) => {
     if (planId > 2 && planId !== 8) {
       await registrationController.updatePollTextReplies(userId);
     }
+    await userInfoLib.update({ userId, planId });
     next();
   });
 };

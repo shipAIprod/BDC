@@ -82,7 +82,31 @@ let PollSetting = database.define('poll_setting', {
     allowNull: false,
     defaultValue: 'Open Sans'
   },
+  questionTextColor: {
+    type: Sequelize.STRING,
+    allowNull: false,
+    defaultValue: '#FFFFFF'
+  },
+  answerBackgroundColor: {
+    type: Sequelize.STRING,
+    allowNull: false,
+    defaultValue: '#FFFFFF'
+  },
+  answerTextColor: {
+    type: Sequelize.STRING,
+    allowNull: false,
+    defaultValue: '#FFFFFF'
+  },
+  cornerStyle: {
+    type: Sequelize.STRING,
+    allowNull: false,
+    defaultValue: 'round'
+  },
   WEBIsHorizontal: {
+    type: Sequelize.BOOLEAN,
+    defaultValue: false
+  },
+  WEBMultiSelect: {
     type: Sequelize.BOOLEAN,
     defaultValue: false
   },

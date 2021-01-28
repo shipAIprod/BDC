@@ -1,7 +1,7 @@
 <template>
   <section id="chat" :class="{ sidebarOpen: sidebarOpen }">
     <transition name="fade">
-      <div v-if="!init" class="loading">
+      <div v-if="!init && chatEnabled" class="loading">
         <div class="v-align">
           <div class="inner">
             <Notification
@@ -77,16 +77,18 @@ export default {
   computed: {
     ...mapGetters([
       'recentUsers',
-      'groupChannels'
+      'groupChannels',
+      'visualSettings'
     ]),
     ...mapState([
+      'chatEnabled',
+      'demoMode',
       'channelsInit',
       'showingSignUp',
       'activeChannel',
       'channelGroup',
       'ballotWSConnected',
-      'sidebarOpen',
-      'visualSettings'
+      'sidebarOpen'
     ])
   },
   watch: {
@@ -110,11 +112,14 @@ export default {
     },
     ...mapMutations([
       'setSidebarOpen',
-      'showSignUp'
+      'showSignUp',
+      'setChatEnabled',
+      'setDemoMode'
     ]),
     ...mapActions([
       'loginUser',
       'setChannelGroup',
+      'loadAccountFeatures',
       'loadSettings',
       'loadUsers',
       'loadChannels',
@@ -127,33 +132,31 @@ export default {
     this.name = urlParams.get('name');
     this.avatar = urlParams.get('avatar');
     this.email = urlParams.get('email');
+    this.demo = urlParams.get('demo');
 
-    if (this.group) {
-      this.setChannelGroup(this.group);
-      await Promise.all([
-        this.loadSettings(),
-        this.loadUsers(),
-        this.loadChannels()
-      ])
+    this.setChannelGroup(this.group);
+    this.setDemoMode(this.demo);
+    await this.loadAccountFeatures();
+    if (!this.chatEnabled) {
+      return this.$notify({
+        group: 'app',
+        type: 'error',
+        title: 'Chat Disabled',
+        text: 'Chat has not been enabled for this account. Please contact support.',
+        duration: -1
+      }); 
     }
+    await Promise.all([
+      this.loadSettings(),
+      this.loadUsers(),
+      this.loadChannels()
+    ]);
 
-    if (localStorage.uuid) {
-      await this.loginUser({ 
-        name: this.name,
-        avatar: this.avatar,
-        email: this.email
-      });
-    } else {
-      if((this.name || '').trim().length >= 2) {
-        await this.signUpUser({ 
-          name: this.name,
-          avatar: this.avatar,
-          email: this.email
-        });
-      } else {
-        this.showSignUp(true);
-      }
-    }
+    await this.loginUser({
+      name: this.name,
+      avatar: this.avatar,
+      email: this.email
+    });
 
     setTimeout(() => {
       this.init = true;

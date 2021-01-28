@@ -52,26 +52,43 @@
         window.gtag = function() {};
       }
   </script>
-  <script>
-    if (window.location.host === 'pollqa.excitem.com') {
-    window.heap = window.heap || [], heap.load = function(e, t) { window.heap.appid = e, window.heap.config = t = t || {}; var r = t.forceSSL || "https:" === document.location.protocol,
-        a = document.createElement("script");
-      a.type = "text/javascript", a.async = !0, a.src = (r ? "https:" : "http:") + "//cdn.heapanalytics.com/js/heap-" + e + ".js"; var n = document.getElementsByTagName("script")[0];
-      n.parentNode.insertBefore(a, n); for (var o = function(e) { return function() { heap.push([e].concat(Array.prototype.slice.call(arguments, 0))) } }, p = ["addEventProperties", "addUserProperties", "clearEventProperties", "identify", "removeEventProperty", "setEventProperties", "track", "unsetEventProperty"], c = 0; c < p.length; c++) heap[p[c]] = o(p[c]) };
-    heap.load("2929374007");
-  } else if (window.location.host === 'poll.excitem.com') {
-    window.heap = window.heap || [], heap.load = function(e, t) { window.heap.appid = e, window.heap.config = t = t || {}; var r = t.forceSSL || "https:" === document.location.protocol,
-        a = document.createElement("script");
-      a.type = "text/javascript", a.async = !0, a.src = (r ? "https:" : "http:") + "//cdn.heapanalytics.com/js/heap-" + e + ".js"; var n = document.getElementsByTagName("script")[0];
-      n.parentNode.insertBefore(a, n); for (var o = function(e) { return function() { heap.push([e].concat(Array.prototype.slice.call(arguments, 0))) } }, p = ["addEventProperties", "addUserProperties", "clearEventProperties", "identify", "removeEventProperty", "setEventProperties", "track", "unsetEventProperty"], c = 0; c < p.length; c++) heap[p[c]] = o(p[c]) };
-    heap.load("216671855");
-  } else {
-    window.heap = {
-      track: function() {},
-      identify: function() {},
-      addUserProperties: function() {}
-    };
-  }
+  <script type="text/javascript">
+    const deviceId = (function(name, url) {
+      url = url || window.location.href;
+      name = name.replace(/[\[\]]/g, '\\$&');
+      var regex = new RegExp('[?&]' + name + '(=([^&#]*)|&|#|$)'),
+          results = regex.exec(url);
+      if (!results) return null;
+      if (!results[2]) return '';
+      return decodeURIComponent(results[2].replace(/\+/g, ' '));
+    })('dId');
+    (function(e,t){var n=e.amplitude||{_q:[],_iq:{}};var r=t.createElement("script")
+    ;r.type="text/javascript"
+    ;r.integrity="sha384-girahbTbYZ9tT03PWWj0mEVgyxtZoyDF9KVZdL+R53PP5wCY0PiVUKq0jeRlMx9M"
+    ;r.crossOrigin="anonymous";r.async=true
+    ;r.src="https://cdn.amplitude.com/libs/amplitude-7.2.1-min.gz.js"
+    ;r.onload=function(){if(!e.amplitude.runQueuedFunctions){
+    console.log("[Amplitude] Error: could not load SDK")}}
+    ;var i=t.getElementsByTagName("script")[0];i.parentNode.insertBefore(r,i)
+    ;function s(e,t){e.prototype[t]=function(){
+    this._q.push([t].concat(Array.prototype.slice.call(arguments,0)));return this}}
+    var o=function(){this._q=[];return this}
+    ;var a=["add","append","clearAll","prepend","set","setOnce","unset"]
+    ;for(var u=0;u<a.length;u++){s(o,a[u])}n.Identify=o;var c=function(){this._q=[]
+    ;return this}
+    ;var l=["setProductId","setQuantity","setPrice","setRevenueType","setEventProperties"]
+    ;for(var p=0;p<l.length;p++){s(c,l[p])}n.Revenue=c
+    ;var d=["init","logEvent","logRevenue","setUserId","setUserProperties","setOptOut","setVersionName","setDomain","setDeviceId", "enableTracking", "setGlobalUserProperties","identify","clearUserProperties","setGroup","logRevenueV2","regenerateDeviceId","groupIdentify","onInit","logEventWithTimestamp","logEventWithGroups","setSessionId","resetSessionId"]
+    ;function v(e){function t(t){e[t]=function(){
+    e._q.push([t].concat(Array.prototype.slice.call(arguments,0)))}}
+    for(var n=0;n<d.length;n++){t(d[n])}}v(n);n.getInstance=function(e){
+    e=(!e||e.length===0?"$default_instance":e).toLowerCase()
+    ;if(!n._iq.hasOwnProperty(e)){n._iq[e]={_q:[]};v(n._iq[e])}return n._iq[e]}
+    ;e.amplitude=n})(window,document);
+  
+    amplitude.getInstance().init("4e53dda41835343e966a197ddaf31ebb", null, deviceId ? {
+      deviceId: deviceId
+    } : null);
   </script>
   <script>
     window.intercomSettings = {
@@ -166,53 +183,18 @@
                       class="form-control form-password form-lined"
                       type="password"
                       name="password"
+                      pattern="(?=.*[!@#$%^&*=]).{8,}$"
                       value=""
                       placeholder="Password"
                       id="Akqtp"
                       tabindex="3"
+                      title="Must contain at least one symbol (!@#$%^&*=) and at least 8 characters"
                     />
-                    <a class="btn-showhidepassword pointer">Show</a>
-                      <div class="password-guide visible">
-                          <ul class="list-unstyled list-checks list-passchecks">
-                              <li class="not length-check">
-                                  8-72 characters
-                              </li>
-                              <li class="not symbol-check">
-                                  Besides letters include at least a symbol (!@#$%^&*=)
-                              </li>
-                          </ul>
-                      </div>
-                      <span id="valid-strong-password" class="form__success password-strength hidden">Strong password</span>
-                      <span id="valid-ok-password" class="form-ok-password password-strength hidden">Good password</span>
-                      <span id="valid-weak-password" class="form-weak-password password-strength hidden">Minimum requirements met</span>
-                    <p class="form-input-error"></p>
-                    <!-- Future password validation -->
-                    <!-- <div class="password-guide">
-                      <h3>
-                        Make sure your password is strong and it contains:
-                      </h3>
-                      <ul class="list-unstyled list-checks list-passchecks">
-                        <li class="not">
-                          At least one capital letter
-                        </li>
-                        <li class="not">
-                          At least one small letter
-                        </li>
-                        <li>
-                          At least one number
-                        </li>
-                        <li>
-                          At least one special symbol (!@#$%^&*)
-                        </li>
-                        <li>
-                          Should be at least 8 characters long
-                        </li>
-                      </ul>
-                    </div> -->
                   </div>
                   <div class="form-group form-group--tight">
                     <input
                       type="submit"
+                      data-loading-text="Loading..."
                       value="Create account"
                       class="btn btn-green btn-block btn-loginnext"
                       tabindex="4"

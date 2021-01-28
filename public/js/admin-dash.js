@@ -22,6 +22,37 @@ $(".find-user .submit").on('click', function(ev) {
   getUserByEmail(email);
 });
 
+const invokeFileDownload = function(data, name) {
+  const blob = new Blob([data], { type: 'text/csv' });
+  if(window.navigator.msSaveOrOpenBlob) {
+    window.navigator.msSaveOrOpenBlob(blob, name);
+  } else {
+    const a = document.createElement('a');
+    const e = document.createEvent('MouseEvents');
+    a.download = name;
+    a.href = URL.createObjectURL(blob);
+    e.initEvent('click', true, false, window, 0, 0, 0, 0, 0, false, false, false, false, 0, null);
+    a.dispatchEvent(e);
+  }
+};
+
+$('.appsumo-users').on('click', function(ev) {
+  ev.preventDefault();
+  $.ajax({
+    url: basePath + 'admin/appsumo/users',
+    type: 'GET',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function(data) {
+      invokeFileDownload(data, 'appsumo-users.csv');
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+});
+
 $('.send-notification').on('click', function(ev) {
   ev.preventDefault();
   if(!$('#notification-message').val().length) {
@@ -641,6 +672,10 @@ const chatEnabled = function(features) {
   return data && data.enabled === 'true';
 };
 
+const isWebOnly = function(mediums) {
+  return mediums.web && !mediums.sms && !mediums.twitter;
+};
+
 const fillUserData = function(userData) {
   $(".update-user input").val('');
   $('#payment-reset').val(0);
@@ -671,7 +706,8 @@ const fillUserData = function(userData) {
   $('.update-user').show();
   $('#change-plan').empty();
   for(var i = 0; i < userData.plans.length; ++i) {
-    $('#change-plan').append($("<option value='" + userData.plans[i].id + "'>[" + userData.plans[i].name + "][" + userData.plans[i].location + "][" + userData.plans[i].userStatus + "][" + userData.plans[i].length + "]</option>"));
+    var webOnly = isWebOnly(userData.plans[i].plan_medium_config) ? '[web]' : ''
+    $('#change-plan').append($("<option value='" + userData.plans[i].id + "'>[" + userData.plans[i].name + "][" + userData.plans[i].location + "][" + userData.plans[i].userStatus + "][" + userData.plans[i].length + "]" + webOnly + "</option>"));
   }
   $('#change-plan').val(userData.user.plan.id);
   showMessagingService(userId);
@@ -828,7 +864,7 @@ const removeChannel = function(data, cb) {
 
 const deleteAllChatUsers = function(userId) {
   $.ajax({
-    url: basePath + 'api/v1/user/' + userId + '/chat/guests',
+    url: basePath + 'api/v1/user/' + userId + '/chat/guest',
     type: 'DELETE',
     headers: {
       'Authorization': 'Bearer ' + token

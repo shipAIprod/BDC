@@ -3,6 +3,7 @@
     <form
       id="communicatorForm"
       ref="communicatorForm"
+      :style="{ backgroundColor: visualSettings.inputBackgroundColor }"
       @submit="submit"
     >
       <div class="v-align">
@@ -21,10 +22,11 @@
             ref="input"
             v-model="message"
             :placeholder="placeholder"
+            :style="{ backgroundColor: visualSettings.inputBackgroundColor }"
             @keyup="keyUp"
           />
         </div>
-        <div class="button">
+        <div class="button" v-if="visualSettings.messageEmojis">
           <div class="wrap">
             <button :class="{ selected: isPickerOpen }" type="button" @click="openEmojiPicker">
               <fa-icon 
@@ -35,7 +37,7 @@
             <div v-if="isPickerOpen" class="overlay"></div>
           </div>
         </div>
-        <div class="button">
+        <div v-if="supportsMessageAttachments" class="button">
           <input 
             ref="communicatorFileUpload"
             type="file"
@@ -61,6 +63,7 @@
       </div>
 
       <div
+        v-if="visualSettings.messageEmojis"
         ref="picker"
         class="picker"
         tabindex="0"
@@ -70,6 +73,7 @@
         <picker
           class="pickerElement"
           set="apple"
+          :style="{ backgroundColor: visualSettings.bodyBackgroundColor }"
           :data="emojiData"
           :show-preview="false"
           :show-search="false"
@@ -87,7 +91,7 @@
 import emojiData from 'emoji-mart-vue-fast/data/facebook.json';
 import { Picker, EmojiIndex } from 'emoji-mart-vue-fast';
 import EmojiNameMap from 'emoji-name-map';
-import { mapActions, mapState } from 'vuex';
+import { mapActions, mapGetters, mapState } from 'vuex';
 import 'emoji-mart-vue-fast/css/emoji-mart.css';
 
 const COLONS_REGEX = /:[^:\s]*(?:::[^:\s]*)*:/g;
@@ -124,6 +128,9 @@ export default {
       }
       return `Message ${this.activeChannel.name.toLowerCase()}...`;
     },
+    supportsMessageAttachments() {
+      return this.visualSettings.messageAttachments && !this.demoMode;
+    },
     whoIsTyping() {
       const users = this.activeChannel.typingUsers.filter((user) => {
         return user.uuid !== this.activeUser.uuid;
@@ -137,7 +144,11 @@ export default {
       text += ' typing...';
       return text;
     },
+    ...mapGetters([
+      'visualSettings'
+    ]),
     ...mapState([
+      'demoMode',
       'channels',
       'activeUser',
       'activeChannel',
@@ -146,7 +157,7 @@ export default {
   },
   watch: {
     activeChannel(activeChannel) {
-      activeChannel && this.$refs.input.focus();
+      !this.demoMode && activeChannel && this.$refs.input.focus();
     }
   },
   methods: {
@@ -157,12 +168,14 @@ export default {
     ]),
     attachFile(e) {
       e.preventDefault();
-      this.$refs.communicatorFileUpload.click();
+      this.supportsMessageAttachments && this.$refs.communicatorFileUpload.click();
     },
     removeAttachment() {
       this.attachment = undefined;
       this.attachmentThumb = undefined;
-      this.$refs.communicatorFileUpload.value = null;
+      if (this.supportsMessageAttachments) {
+        this.$refs.communicatorFileUpload.value = null;
+      }
     },
     fileSelected() {
       this.attachment = this.$refs.communicatorFileUpload.files[0];
@@ -197,11 +210,13 @@ export default {
       this.message += emoji.native;
     },
     keyUp() {
-      if(this.message.length === 0) {
+      if (this.message.length === 0) {
         return this.stopTyping();
       }
       
-      this.message = this.processEmojis(this.message);
+      if (this.visualSettings.messageEmojis) {
+        this.message = this.processEmojis(this.message);
+      }
       this.startTyping();
     },
     processEmojis(text) {
@@ -222,7 +237,7 @@ export default {
       }
 
       try {
-        this.sendMessage({ 
+        this.sendMessage({
           message: this.message,
           attachment: this.attachment
         });
@@ -230,6 +245,7 @@ export default {
         this.removeAttachment();
         this.$refs.picker.blur();
       } catch (e) {
+        console.log(e);
         this.$notify({
           group: 'app',
           type: 'error',
@@ -257,7 +273,7 @@ section {
 form {
   position: relative;
   background: #fff;
-  border: 1px solid #c8cbd2;
+  border: 1px solid rgba(0,0,0,0.1);
   box-sizing: border-box;
   border-radius: 4px;
 
@@ -313,7 +329,7 @@ form {
     border: 0;
     font-size: 16px;
     font-family: "Poppins";
-    -webkit-box-shadow: 0px 6px 12px 0px rgba(95, 103, 109, 0.09);
+    -webkit-box-shadow: 0px 6px 12px 0px rgba(0,0,0,0.1);
     box-shadow: var(--input-box-shadow);
     display: block;
     width: 100%;
@@ -445,6 +461,7 @@ form {
         font-size: 12.8px;
         color: #2f3138;
         font-weight: bold;
+        background-color: inherit;
       }
     }
   }

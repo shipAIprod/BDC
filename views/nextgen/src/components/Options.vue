@@ -5,19 +5,21 @@
     'has-voted': votingComplete,
     'show-results': (isVoteable && votingComplete && WEBResultsEnabled === true) || (!isVoteable && WEBOnPollClosing === 'results'),
     'style-round': cornerStyle === 'round',
-    'style-square': cornerStyle === 'square'
+    'style-square': cornerStyle === 'square',
+    'has-multi-select': showMultiVote
   }]">
     <transition-group appear name="option-list" tag="ul">
       <li
         v-on:click="submitVote(option, $event)"
         :class="[`option-list swpoll-vote item${index + 1} showanswer`, { active: option.selected, selected: option.selected, correct: option.correct, disabled: !option.selected && selectedMaxOptions}]"
         :disabled="!option.selected && selectedMaxOptions"
+        :style="{ borderColor: answerBackgroundColor }"
         v-for="(option, index) in options" :key="option.id"
       >
         <div class="swbar">
-          <div class="swbar-bar" :style="{ width: `${option.displayPercent || 0}%` }"></div>
+          <div class="swbar-bar" :style="{ backgroundColor: answerBackgroundColor, width: `${option.displayPercent || 0}%` }"></div>
         </div>
-        <p class="swperc">
+        <p class="swperc" :style="{ color: answerTextColor }">
           <span class="swvalue">{{option.displayPercent || 0}}</span>%
         </p>
         <div v-if="showMultiVote" class="swpoll-check">
@@ -34,7 +36,7 @@
           <img :src="option.formattedImage" :alt="option.text">
         </div>
         <div class="text">
-          <p>{{option.text}}</p>
+          <p :style="{ color: answerTextColor }">{{option.text}}</p>
         </div>
       </li>
     </transition-group>
@@ -81,7 +83,9 @@ export default {
       'WEBNextType',
       'WEBOnPollClosing',
       'WEBResultsEnabled',
-      'isActive'
+      'isActive',
+      'answerTextColor',
+      'answerBackgroundColor'
     ]),
     ...mapGetters([
       'isVoteable',
@@ -141,6 +145,7 @@ section {
   flex: 0 0 auto;
   margin: 24px auto 0;
   min-width: 100px;
+  z-index: 100;
 }
 
 ul {
@@ -149,12 +154,18 @@ ul {
   margin: 0 -1px 0 0;
 }
 
+.has-multi-select {
+  .swimg {
+    margin-left: -2px !important;
+  }
+}
+
 .swpoll-vote {
   display: flex;
   align-items: center;
   position: relative;
   color: var(--answer-color);
-  box-shadow: inset 0 0 0 var(--answer-borderwidth) var(--answer-bordercolor);
+  border: 1px solid #fff;
   transition: transform 900ms cubic-bezier(0.230, 1.000, 0.320, 1.000), 
               box-shadow 350ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   border-radius: var(--answer-radius);
@@ -163,7 +174,7 @@ ul {
   margin-bottom: var(--answer-bottommargin);
   margin-right: 1px;
   transition: .3s ease-out;
-  transform: scale(1);
+  transform: scale(1) translate3d(0,0,0);
   opacity: 1;
   backdrop-filter: blur(4px);
   min-height: var(--answer-min-height);
@@ -299,11 +310,12 @@ ul {
   &:hover,
   &:active {
     color: var(--answer-color);
-    box-shadow: inset 0 0 0 var(--answer-borderwidth) transparent, 0 0 0 3px var(--answer-bordercolor);
+    border: 1px solid #fff;
   }
   &.selected {
     color: var(--answer-active);
-    box-shadow: none;
+    border: 1px solid #fff;
+
     &:focus {
       color: var(--answer-active);
     }
