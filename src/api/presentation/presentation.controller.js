@@ -11,8 +11,9 @@ import BallotError from '../../lib/errors/BallotError';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as userLib from '../../lib/users';
 import * as pollLib from '../../lib/poll';
+import track from '../../lib/providers/tracking';
 
-export const getPresentationPage = (req, res) => {
+export const getPresentationPage = async (req, res) => {
   if (!req.query.id && !req.query.eId) {
     return res.status(404).end();
   }
@@ -21,6 +22,12 @@ export const getPresentationPage = (req, res) => {
       initPollId: req.query.id,
       options: {
         canStartStopPolls: true
+      }
+    });
+    await track({
+      event_type: 'Presentation Page Load',
+      event_properties: {
+        pollId: req.query.id
       }
     });
     res.render(req.model.template, req.model);

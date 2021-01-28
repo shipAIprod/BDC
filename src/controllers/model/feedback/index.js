@@ -29,7 +29,8 @@ function getGeneralFeedbackTemplateModel() {
     dynamicLink: '',
     embedClass: '',
     headerClass: '',
-    userVoteLinkGenerator: ''
+    userVoteLinkGenerator: '',
+    isFreeAccount: false
   };
 }
 

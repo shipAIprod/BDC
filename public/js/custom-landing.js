@@ -1,5 +1,5 @@
 $(document).ready(function(e) {
-
+  amplitude.getInstance().logEvent('Swift signup page view');
   //-- Add Pageloaded class
   setTimeout(function() {
     $('body').addClass('pageloaded');

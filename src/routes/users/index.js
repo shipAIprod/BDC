@@ -3,6 +3,8 @@ import * as userApi from '../../api/users';
 import * as permissionApi from '../../api/permissions';
 import * as planApi from '../../api/plans';
 import * as featureApi from '../../api/features';
+import activePollApi from '../../api/poll/active';
+import updatePollApi from '../../api/poll/update';
 
 const router = express.Router();
 
@@ -73,6 +75,13 @@ router.get('/:userId/tuned-backgrounds',
 router.get('/:userId/plan',
   userApi.getPlan,
   planApi.toJSON
+);
+router.delete('/:userId/medium/sms',
+  userApi.getPlan,
+  userApi.checkPlanMedium,
+  userApi.deleteUserPhoneNumbers,
+  activePollApi.findSMSPollToStop,
+  updatePollApi.stop
 );
 router.get('/:userId/features',
   userApi.getFeatures,

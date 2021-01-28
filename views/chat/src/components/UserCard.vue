@@ -18,15 +18,15 @@
         <span>{{user.email}}</span>
       </div>
 
-      <hr v-if="activeChannel.id !== user.channelId" />
+      <hr v-if="showDirectMessageButton" />
 
-      <a v-if="activeChannel.id !== user.channelId" class="button" @click="setActiveChannelById(user.channelId); return false;">Message</a>
+      <a v-if="showDirectMessageButton" class="button" @click="setActiveChannelById(user.channelId); return false;">Message</a>
     </div>
   </div>
 </template>
 
 <script>
-import { mapActions, mapState } from 'vuex';
+import { mapActions, mapGetters, mapState } from 'vuex';
 
 import Avatar from '@/components/Avatar';
 import VerifiedIcon from '@/components/VerifiedIcon';
@@ -41,10 +41,15 @@ export default {
     VerifiedIcon
   },
   computed: {
-    ...mapState([
-      'activeChannel',
+    ...mapGetters([
       'visualSettings'
-    ])
+    ]),
+    ...mapState([
+      'activeChannel'
+    ]),
+    showDirectMessageButton() {
+      return this.activeChannel.id !== this.user.channelId && this.visualSettings.userDirectMessaging;
+    }
   },
   methods: {
     ...mapActions([

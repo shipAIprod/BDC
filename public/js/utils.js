@@ -83,7 +83,7 @@ var BrowserStorage = (function() {
   var platform = '';
 
   function init() {
-    if(typeof localStorage === 'undefined') {
+    if (typeof localStorage === 'undefined') {
       return;
     }
 
@@ -91,7 +91,7 @@ var BrowserStorage = (function() {
     store.set = localStorage.setItem.bind(localStorage);
     store.remove = localStorage.removeItem.bind(localStorage);
     store.clear = localStorage.clear.bind(localStorage);
-    if(typeof sessionStorage !== 'undefined') {
+    if (typeof sessionStorage !== 'undefined') {
       instanceStore.get = sessionStorage.getItem.bind(sessionStorage);
       instanceStore.set = sessionStorage.setItem.bind(sessionStorage);
       instanceStore.remove = sessionStorage.removeItem.bind(sessionStorage);
@@ -135,11 +135,11 @@ var BrowserStorage = (function() {
   function get(key, instanceOnly) {
     instanceOnly = instanceOnly || false;
 
-    if(instanceOnly) {
+    if (instanceOnly) {
       return getFromInstanceStore(key);
     }
     var data = store.get(key);
-    if(data === null) {
+    if (data === null) {
       data = getFromInstanceStore(key);
     }
     data && set(key, data);
@@ -151,7 +151,7 @@ var BrowserStorage = (function() {
   }
 
   function blockInstanceEdit() {
-    return instanceMode === 'edit' && platform === 'OfficeOnline';
+    return instanceMode === 'read' && platform === 'OfficeOnline';
   }
 
   function setForInstance(key, value) {
