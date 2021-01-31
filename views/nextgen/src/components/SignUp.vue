@@ -80,6 +80,7 @@
 <script>
 
 import { mapActions, mapMutations, mapState } from 'vuex';
+import Vue from 'vue';
 
 export default {
   name: 'SignUp',
@@ -148,17 +149,28 @@ export default {
         return;
       }
       this.processing = true;
-      await this.signup({
-        name: this.signUpName,
-        email: this.signUpEmail.length ? this.signUpEmail : undefined,
-        password: this.signUpPassword.length ? this.signUpPassword : undefined,
-        birthday: this.signUpBirthday.length ? this.signUpBirthday : undefined
-      });
-      this.processing = false;
+      try {
+        await this.signup({
+          name: this.signUpName,
+          email: this.signUpEmail.length ? this.signUpEmail : undefined,
+          password: this.signUpPassword.length ? this.signUpPassword : undefined,
+          birthday: this.signUpBirthday.length ? this.signUpBirthday : undefined
+        });
+        this.processing = false;
+      } catch (e) {
+        this.processing = false;
+        Vue.notify({
+          group: 'general',
+          title: 'Signup failed',
+          type: 'error',
+          text: e.message.replace(`${e.name}:`, ''),
+          duration: 5000
+        });
+      }
     }
   },
   mounted() {
-    this.setRegistrationType('nameOnly');
+    this.setRegistrationType('minimal');
     this.$refs.signUpName && this.$refs.signUpName.focus();
   }
 }

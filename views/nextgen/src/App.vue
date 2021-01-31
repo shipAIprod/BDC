@@ -2,13 +2,13 @@
   <section :class="['poll-wrap', brandClass, { loaded, hide: shouldHide, isHorizontal: WEBIsHorizontal, headerEnabled }]" :style="{
     fontFamily: fontFamilyCSS
   }">
-    <AuthHeader v-if="voter.isAuthenticated"/>
+    <AuthHeader v-if="showAuthHeader && isAuthenticated"/>
     <transition name="navheader">
       <NavHeader v-if="headerEnabled" />
     </transition>
-    <SignUp v-if="voter.view === 'signup'" />
-    <Leaderboard v-if="voter.view === 'leaderboard'" />
-    <div class="swpoll-content" v-if="voter.view === 'poll'">
+    <SignUp v-if="view === 'signup'" />
+    <Leaderboard v-if="view === 'leaderboard'" />
+    <div class="swpoll-content" v-if="view === 'poll'">
       <Admin v-if="showAdmin" />
       <transition name="preloader">
         <Preloader v-if="!loaded" />
@@ -92,12 +92,14 @@ export default {
       'WEBVotingEnabled',
       'WEBOnPollClosing',
       'isActive',
-      'isFreeAccount',
-      'voter',
-      'gamify'
+      'isFreeAccount'
     ]),
     ...mapState('voter', [
-      'skipAuthentication'
+      'skipAuthentication',
+      'authType',
+      'isAuthenticated',
+      'showAuthHeader',
+      'view'
     ]),
     ...mapGetters([
       'fontFamilyCSS',
@@ -112,6 +114,9 @@ export default {
       'headerEnabled',
       'pollType',
       'isFeedbackPoll'
+    ]),
+    ...mapGetters('voter', [
+      'isGamificationEnabled'
     ])
   },
   watch: {
@@ -146,8 +151,15 @@ export default {
     }
   },
   methods: {
-    ...mapActions(['loadFont', 'loadPollSettings', 'loadPollResults']),
-    ...mapActions('voter', ['switchView', 'checkForValidSession']),
+    ...mapActions([
+      'loadFont',
+      'loadPollSettings',
+      'loadPollResults'
+    ]),
+    ...mapActions('voter', [
+      'switchView',
+      'checkForValidSession'
+    ]),
     parseQueryParams() {
       var queryString = window.location.href.split('?')[1] || '';
       var query = {};
@@ -168,15 +180,25 @@ export default {
       text: 'For the best experience, use Chrome or Firefox',
       duration: -1
     });
-    this.loadFont({
-      id: this.fontId,
-      provider: this.fontProvider
-    });
-    if ((this.gamify || {}).enabled  && !this.skipAuthentication && !(await this.checkForValidSession())) {
-      this.switchView('signup');
+    try {
+      this.loadFont({
+        id: this.fontId,
+        provider: this.fontProvider
+      });
+      if (this.isGamificationEnabled  && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName))) {
+        this.switchView('signup');
+      }
+      await this.loadPollSettings();
+      await this.loadPollResults();
+    } catch (e) {
+      Vue.notify({
+        group: 'general',
+        title: 'Setup failed',
+        type: 'error',
+        text: e.message.replace(`${e.name}:`, ''),
+        duration: 5000
+      });
     }
-    await this.loadPollSettings();
-    await this.loadPollResults();
   }
 }
 </script>

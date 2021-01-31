@@ -84,6 +84,9 @@ export default {
       'WEBResultsEnabled',
       'isActive'
     ]),
+    ...mapState('voter', [
+      'authType'
+    ]),
     ...mapGetters([
       'isVoteable',
       'showMultiVote',
@@ -96,6 +99,9 @@ export default {
     ]),
     ...mapActions([
       'vote'
+    ]),
+    ...mapActions('voter', [
+      'registerVote'
     ]),
     throttle(func, limit) {
       var inThrottle;
@@ -124,7 +130,8 @@ export default {
       // const recaptchaToken = await this.$recaptcha('vote');
       !this.votingComplete && this.toggleSelection(option.id);
       !this.showMultiVote && await this.vote({
-        recaptchaToken: null
+        recaptchaToken: null,
+        registerVote: this.registerVote
       });
       if (!this.showMultiVote && option.nextLink) {
         window.location.href = option.nextLink;
@@ -163,7 +170,7 @@ ul {
   position: relative;
   color: var(--answer-color);
   box-shadow: inset 0 0 0 var(--answer-borderwidth) var(--answer-bordercolor);
-  transition: transform 900ms cubic-bezier(0.230, 1.000, 0.320, 1.000), 
+  transition: transform 900ms cubic-bezier(0.230, 1.000, 0.320, 1.000),
               box-shadow 350ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   border-radius: var(--answer-radius);
   padding: var(--answer-padding-ver) var(--answer-padding-hor);
@@ -176,7 +183,7 @@ ul {
   backdrop-filter: blur(4px);
   min-height: var(--answer-min-height);
   cursor: pointer;
-  
+
   &:hover {
     .swimg {
       transform: scale(1.1);
@@ -417,7 +424,7 @@ ul {
   }
 
   .swpoll-vote {
-      
+
     &:nth-child(1) {
 
       .swperc,

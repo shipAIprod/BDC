@@ -1,6 +1,5 @@
 /* eslint-disable */
 import axios from 'axios';
-import Vue from 'vue';
 import UserToken from '../../classes/UserToken';
 
 export default {
@@ -11,18 +10,23 @@ export default {
     password: '',
     birthday: '',
     avatar: '',
-    authType: '',
+    authType: 'email',
     points: 0,
     rank: '',
     voterId: null,
     authorizationToken: null,
-    isAuthenticated: true,
+    isAuthenticated: false,
+    showAuthHeader: true, // @todo make this configurable - will be false for BBL
     view: 'poll',
     formFields: [],
-    skipAuthentication: false
+    skipAuthentication: false,
+    errorMessage: '',
+
+    gamify: window.gamify,
+    gamificationLinks: window.gamificationLinks,
   },
   getters: {
-    token: () => {
+    getToken: () => {
       return (localStorage || {}).authorization_token;
     },
     userId: () => {
@@ -30,6 +34,9 @@ export default {
     },
     authType: () => {
       return (localStorage || {}).authType;
+    },
+    isGamificationEnabled: (state) => {
+      return state.gamify.enabled;
     }
   },
   mutations: {
@@ -82,11 +89,13 @@ export default {
           state.email = `${uuId}@excitem.tv`;
           state.password = `pass-${uuId}`;
           state.birthday = '1970-01-01';
-          console.log('state.email', state.email);
           break;
         }
         // @todo add more options
       }
+    },
+    setError(state, message) {
+      state.errorMessage = message;
     }
   },
   actions: {
@@ -110,7 +119,7 @@ export default {
             id: voterId,
             errorMessage
           }
-        } = await axios.post(rootState.gamificationLinks.voterSignUp, {
+        } = await axios.post(state.gamificationLinks.voterSignUp, {
           email,
           name,
           password,
@@ -121,14 +130,8 @@ export default {
           optIns
         });
         if (errorMessage) {
-          Vue.notify({
-            group: 'general',
-            title: 'Signup failed',
-            type: 'error',
-            text: errorMessage,
-            duration: -1
-          });
-          return;
+          commit('setError', errorMessage);
+          throw new Error(state.errorMessage);
         }
         console.log('authorizationToken', authorizationToken, voterId);
         commit('setView', 'poll');
@@ -137,14 +140,17 @@ export default {
         commit('setAuthType', 'email'); //@todo add support for social networks
         commit('setName', name);
       } catch (e) {
-        console.log('e', e);
-        // @todo set error message
+        throw new Error(e);
       }
     },
-    checkGamification({ commit, rootGetters }) {
-      return rootGetters.isGamificationEnabled;
+    logout({ commit }) {
+      commit('setAuthorizationToken', null);
+      commit('setAuthType', 'email');
+      commit('setVoterId', null);
+      commit('setName', '');
+      commit('setView', 'signup');
     },
-    async getVoterData({ commit, getters, rootState }) {
+    async getVoterData({ commit, getters, state, dispatch }, accountName) {
       try {
         const path = getters.authType === 'email' ? 'e/' : 's/';
         const { data: {
@@ -152,13 +158,13 @@ export default {
          rank,
          name,
          voterId
-        }} = await axios.get(`${rootState.gamificationLinks.voterInfo}${path}${getters.userId}`,
+        }} = await axios.get(`${state.gamificationLinks.voterInfo}${path}${getters.userId}`,
           {
             params: {
-              accountName: rootState.accountName
+              accountName: accountName
             },
             headers: {
-              Authorization: getters.token
+              Authorization: getters.getToken
             }
           });
         commit('setPoints', points);
@@ -167,22 +173,42 @@ export default {
         commit('setVoterId', voterId);
         commit('setAuthState', !!voterId);
       } catch (e) {
-        console.log('e', e); // @todo
+        if ((e.response || {}).status === 401) {
+          return dispatch('logout');
+        }
+        throw new Error(e);
       }
     },
-    async checkForValidSession({ state, dispatch, getters, rootState }) {
+    async checkForValidSession({ state, getters, dispatch }, accountName) {
       try {
         if (!getters.userId ||
           !getters.authType ||
           ['email', 'facebook'].indexOf(getters.authType) === -1 ||
-          !getters.token ||
-          !rootState.gamificationLinks.voterInfo ||
-          !rootState.accountName) return false;
-        await dispatch('getVoterData');
+          !getters.getToken ||
+          !state.gamificationLinks.voterInfo ||
+          !accountName) return false;
+        await dispatch('getVoterData', accountName);
         return state.isAuthenticated;
       } catch (e) {
-        console.log('e', e); // @todo
+        throw new Error(e);
       }
+    },
+    async getLeaderboard({ state }) {
+      const { data } = await axios.get(state.gamificationLinks.rankings);
+      return data;
+    },
+    async registerVote({ state, getters }, data) {
+      if (!getters.isGamificationEnabled) return;
+      const {
+        data: {
+          userVoteLink
+        }
+      } = await axios.get(`${state.gamificationLinks.userVoteLinkGenerator}${state.authType}`);
+      await axios.post(userVoteLink, data, {
+        headers: {
+          Authorization: getters.getToken
+        }
+      });
     }
   }
 };

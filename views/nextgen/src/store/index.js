@@ -71,8 +71,6 @@ export default new Vuex.Store({
     audienceQaEnabled: window.audienceQaEnabled,
     audienceQaLink: window.audienceQaLink,
     templateLinks: window.templateLinks,
-    gamify: window.gamify,
-    gamificationLinks: window.gamificationLinks,
     dynamicLink: window.dynamicLink,
     pollSettingsLink: window.pollSettingsLink,
     previewData: window.previewData,
@@ -182,9 +180,6 @@ export default new Vuex.Store({
     },
     isFeedbackPoll(state) {
       return ['wordCloud', 'qa'].includes(state.pollType);
-    },
-    isGamificationEnabled: (state) => {
-      return state.gamify.enabled;
     }
   },
   mutations: {
@@ -463,19 +458,24 @@ export default new Vuex.Store({
     timeExpired({ commit }) {
       commit('disableVoting');
     },
-    async vote({ dispatch, getters, state }, { recaptchaToken }) {
+    async vote({ dispatch, getters, state }, { recaptchaToken, registerVote }) {
       dispatch('completeVoting');
       const options = getters.selectedOptions;
-
-      for (const { id: optionId } of options) {
-        await axios.post(state.templateLinks.submitVote, {
-          id: optionId,
-          pollId: state.pollId,
-          accountName: state.accountName,
-          count: 1,
-          userCookie: new UserToken().getByPollId(state.pollId),
-          recaptchaToken
-        });
+      try {
+        for (const { id: optionId } of options) {
+          const data = {
+            id: optionId,
+            pollId: state.pollId,
+            accountName: state.accountName,
+            count: 1,
+            userCookie: new UserToken().getByPollId(state.pollId),
+            recaptchaToken
+          };
+          await axios.post(state.templateLinks.submitVote, data);
+          await registerVote(data);
+        }
+      } catch (e) {
+        console.log('e', e); // @todo
       }
     },
     async submitFeedback({ dispatch, state }) {

@@ -1,5 +1,5 @@
 <template>
-  <section :class="{ 
+  <section :class="{
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square',
     fontLoaded
@@ -36,12 +36,16 @@ export default {
       'vote',
       'submitFeedback'
     ]),
+    ...mapActions('voter', [
+      'registerVote'
+    ]),
     async _submit(event) {
       event.preventDefault();
       // const recaptchaToken = await this.$recaptcha('vote');
       if (this.pollType === 'poll') {
         await this.vote({
-          recaptchaToken: null
+          recaptchaToken: null,
+          registerVote: this.registerVote
         });
       } else {
         await this.submitFeedback();

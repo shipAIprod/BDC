@@ -13,8 +13,7 @@
         </a>
       </span>
       <span class="header-logout">
-        <a href="#">
-<!--          <img src="static/img/icon-logout.png" alt="Logout Icon"/>-->
+        <a href="#" @click="logout()">
           <span>Logout</span>
         </a>
       </span>
@@ -41,7 +40,8 @@ export default {
   },
   methods: {
     ...mapActions('voter', [
-      'switchView'
+      'switchView',
+      'logout'
     ])
   }
 }
@@ -54,7 +54,7 @@ export default {
    right: 0;
    .header-inner {
      float: right;
-     padding: 20px;
+     padding: 15px;
      .header-score,
      .header-logout,
      .header-name {
