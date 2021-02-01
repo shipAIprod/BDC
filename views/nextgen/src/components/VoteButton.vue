@@ -28,11 +28,22 @@ export default {
   props: {
   },
   computed: {
-    ...mapState(['votingEnabled', 'votingComplete', 'cornerStyle', 'fontLoaded']),
-    ...mapGetters(['selectedOptions', 'fontFamilyCSS', 'isVoteable', 'submitButtonText', 'pollType'])
+    ...mapState('poll', [
+      'votingEnabled',
+      'votingComplete',
+      'cornerStyle',
+      'fontLoaded'
+    ]),
+    ...mapGetters('poll', [
+      'selectedOptions',
+      'fontFamilyCSS',
+      'isVoteable',
+      'submitButtonText',
+      'pollType'
+    ])
   },
   methods: {
-    ...mapActions([
+    ...mapActions('poll', [
       'vote',
       'submitFeedback'
     ]),

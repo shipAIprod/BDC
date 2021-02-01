@@ -71,7 +71,7 @@ export default {
     };
   },
   computed: {
-    ...mapState([
+    ...mapState('poll', [
       'votingEnabled',
       'votingComplete',
       'options',
@@ -87,17 +87,17 @@ export default {
     ...mapState('voter', [
       'authType'
     ]),
-    ...mapGetters([
+    ...mapGetters('poll', [
       'isVoteable',
       'showMultiVote',
       'selectedMaxOptions'
     ])
   },
   methods: {
-    ...mapMutations([
+    ...mapMutations('poll', [
       'toggleSelection'
     ]),
-    ...mapActions([
+    ...mapActions('poll', [
       'vote'
     ]),
     ...mapActions('voter', [

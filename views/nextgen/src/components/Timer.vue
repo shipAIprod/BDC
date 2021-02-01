@@ -1,5 +1,5 @@
 <template>
-  <section class="base-timer" :class="{ 
+  <section class="base-timer" :class="{
     fontLoaded,
     hidden: !(showTimer || (showThankYou && votingComplete))
   }">
@@ -63,7 +63,12 @@ export default {
     };
   },
   computed: {
-    ...mapState(['showThankYou', 'votingComplete', 'showTimer', 'fontLoaded']),
+    ...mapState('poll', [
+      'showThankYou',
+      'votingComplete',
+      'showTimer',
+      'fontLoaded'
+    ]),
     circleDasharray() {
       return `${(this.timeFraction * FULL_DASH_ARRAY).toFixed(0)} 283`;
     },
@@ -108,7 +113,7 @@ export default {
       (newValue === 0) && this.onTimesUp();
     }
   },
-  mounted() { 
+  mounted() {
     this.showTimer && this.startTimer();
   },
   beforeDestroy() {
@@ -275,7 +280,7 @@ export default {
 }
 
 .fontLoaded {
-  
+
   .base-timer__label,
   .base-timer__times-up {
     opacity: 1;

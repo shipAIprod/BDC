@@ -31,12 +31,12 @@ export default {
   props: {
   },
   computed: {
-    ...mapGetters([
+    ...mapGetters('poll', [
       'isFeedbackPoll'
     ])
   },
   methods: {
-    ...mapMutations(['setLoaded'])
+    ...mapMutations('poll', ['setLoaded'])
   },
   mounted() {
     this.timer = setInterval(() => {
@@ -70,7 +70,7 @@ section {
   position: relative;
 }
 .preloader-light {
-  width: 85px; 
+  width: 85px;
   height: 33px;
   background-color: rgba(255,255,255,.1);
   clip-path: url(#svgPath);

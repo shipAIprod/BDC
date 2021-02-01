@@ -79,7 +79,7 @@ export default {
       const queryParams = this.parseQueryParams();
       return queryParams.group ? `style-${queryParams.group}` : '';
     },
-    ...mapState([
+    ...mapState('poll', [
       'activeLinkParams',
       'showAdmin',
       'showTimer',
@@ -102,7 +102,7 @@ export default {
       'showAuthHeader',
       'view'
     ]),
-    ...mapGetters([
+    ...mapGetters('poll', [
       'fontFamilyCSS',
       'accountName',
       'pollId',
@@ -110,12 +110,13 @@ export default {
       'templateName',
       'viewType',
       'isVoteable',
-      'websocketConnected',
+      // 'websocketConnected',
       'isDynamicLink',
       'headerEnabled',
       'pollType',
       'isFeedbackPoll'
     ]),
+    ...mapGetters(['websocketConnected']),
     ...mapGetters('voter', [
       'isGamificationEnabled'
     ])
@@ -152,7 +153,7 @@ export default {
     }
   },
   methods: {
-    ...mapActions([
+    ...mapActions('poll', [
       'loadFont',
       'loadPollSettings',
       'loadPollResults'

@@ -26,8 +26,8 @@ export default {
     };
   },
   computed: {
-    ...mapState(['fontLoaded']),
-    ...mapGetters(['thankYouMessage'])
+    ...mapState('poll', ['fontLoaded']),
+    ...mapGetters('poll', ['thankYouMessage'])
   },
   mounted() {
     setTimeout(() => {
