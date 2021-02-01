@@ -5,8 +5,8 @@
     "database": "ballot_local",
     "host": "127.0.0.1",
     "dialect": "mysql",
-    "AWS_ACCESS_KEY": "AKIA42ZIM2YXK443JXLF",
-    "AWS_SECRET": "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",
+    "AWS_ACCESS_KEY": "AKIA42ZIM2YXATBU6DG7",
+    "AWS_SECRET": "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",
     "SERVERLESS_REGION": "us-west-1"
   },
   "staging": {
@@ -15,8 +15,8 @@
     "database": "ballot_staging",
     "host": "ballot-staging-2.cluster-chpy1foll7ej.us-east-2.rds.amazonaws.com",
     "dialect": "mysql",
-    "AWS_ACCESS_KEY": "AKIA42ZIM2YXK443JXLF",
-    "AWS_SECRET": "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",
+    "AWS_ACCESS_KEY": "AKIA42ZIM2YXATBU6DG7",
+    "AWS_SECRET": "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",
     "SERVERLESS_REGION": "us-east-2"
   },
   "prod": {
@@ -25,8 +25,8 @@
     "database": "ballot_staging",
     "host": "ballot-prod.cluster-chzlhqromgxp.us-east-1.rds.amazonaws.com",
     "dialect": "mysql",
-    "AWS_ACCESS_KEY": "AKIA42ZIM2YXK443JXLF",
-    "AWS_SECRET": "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",
+    "AWS_ACCESS_KEY": "AKIA42ZIM2YXATBU6DG7",
+    "AWS_SECRET": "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",
     "SERVERLESS_REGION": "us-east-1"
   },
   "preprod": {
@@ -35,8 +35,8 @@
     "database": "ballot_preprod",
     "host": "ballot-preprod.cluster-clv6vjoixxgq.us-west-2.rds.amazonaws.com",
     "dialect": "mysql",
-    "AWS_ACCESS_KEY": "AKIA42ZIM2YXK443JXLF",
-    "AWS_SECRET": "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",
+    "AWS_ACCESS_KEY": "AKIA42ZIM2YXATBU6DG7",
+    "AWS_SECRET": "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",
     "SERVERLESS_REGION": "us-west-2"
   }
 }
