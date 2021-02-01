@@ -51,6 +51,7 @@ import Feedback from './components/Feedback';
 import AuthHeader from './components/AuthHeader';
 import Leaderboard from './components/LeaderBoard';
 import SignUp from './components/SignUp';
+import Vue from 'vue';
 
 export default {
   name: 'App',
