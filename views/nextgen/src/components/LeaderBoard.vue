@@ -1,23 +1,24 @@
 <template>
   <section>
-    <div class="swpoll-content">
-      Leaderboard
-      <ul>
-        <transition-group appear name="option-list" tag="ul">
-          <li v-for="(ranking, index) in rankings" :key="ranking.voterId" :class="[`rank item${index + 1}`]">
-            <div class="order-number">
-              <p>{{ index + 1 }}</p>
-            </div>
-            <div class="text">
-              <p>{{ ranking.name }}</p>
-            </div>
-            <p class="points">
-              <span class="swvalue">{{ ranking.points || 0 }}</span>
-            </p>
-          </li>
-        </transition-group>
-      </ul>
-    </div>
+    <transition-group appear name="option-list" tag="ul">
+      <li
+        :class="[`option-list swpoll-vote item${index + 1} showanswer`]"
+        v-for="(ranking, index) in rankings" :key="ranking.voterId"
+      >
+        <div class="swbar">
+          <div class="swbar-bar" :style="{ width: `${option.displayPercent || 0}%` }"></div>
+        </div>
+        <p class="swperc">
+          <span class="swvalue">{{ranking.points || 0}}</span>
+        </p>
+        <div v-if="option.formattedImage" class="swimg">
+          {{index + 1}}
+        </div>
+        <div class="text">
+          <p>{{ranking.name}}</p>
+        </div>
+      </li>
+    </transition-group>
   </section>
 </template>
 
@@ -47,24 +48,49 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.rank {
+section {
+  flex: 0 0 auto;
+  margin: 24px auto 0;
+  min-width: 100px;
+  z-index: 100;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+  margin: 0 -1px 0 0;
+}
+
+.swpoll-vote {
   display: flex;
   align-items: center;
   position: relative;
   color: var(--answer-color);
   box-shadow: inset 0 0 0 var(--answer-borderwidth) var(--answer-bordercolor);
   transition: transform 900ms cubic-bezier(0.230, 1.000, 0.320, 1.000),
-  box-shadow 350ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+              box-shadow 350ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   border-radius: var(--answer-radius);
   padding: var(--answer-padding-ver) var(--answer-padding-hor);
   text-decoration: none !important;
   margin-bottom: var(--answer-bottommargin);
   margin-right: 1px;
   transition: .3s ease-out;
-  transform: scale(1) translate3d(0, 0, 0);
+  transform: scale(1) translate3d(0,0,0);
   opacity: 1;
   backdrop-filter: blur(4px);
   min-height: var(--answer-min-height);
+  cursor: pointer;
+
+  &:hover {
+    .swimg {
+      transform: scale(1.1);
+      transition-delay: 0s;
+    }
+  }
+
+  &.disabled {
+    pointer-events: none;
+  }
 
   p {
     margin: 0;
@@ -75,17 +101,134 @@ export default {
     flex: 1 1 auto;
     position: relative;
     z-index: 1;
+    opacity: 0;
+
+    p {
+      font-size: var(--answer-fontsize);
+
+      span {
+        display: inline;
+
+        &.animateLetter {
+          animation: letterPop ease-in-out .35s;
+          animation-iteration-count: 1;
+          animation-fill-mode: forwards;
+          position: relative;
+        }
+      }
+    }
   }
 
-  .order-number {
+  .swbar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--answer-radius);
+    overflow: hidden;
+    transform: translate3d(0, 0, 0);
     transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    .swbar-bar {
+      background: var(--result-bar-bg);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+      height: 100%;
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  .swperc {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0;
+    transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+    visibility: hidden;
     z-index: 1;
+  }
+
+  .swimg {
+    width: var(--answer-img-width);
+    height: var(--answer-img-height);
+    border-radius: var(--answer-img-radius);
+    overflow: hidden;
     margin: -2px;
     margin-left: -10px;
     margin-right: 14px;
+    flex: 0 0 auto;
+    transition: all 2500ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform: scale(1);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
   }
 
+  &:hover,
+  &:active {
+    color: var(--answer-color);
+    box-shadow: inset 0 0 0 var(--answer-borderwidth) transparent, 0 0 0 3px var(--answer-bordercolor);
+  }
+
+  &.selected {
+    color: var(--answer-active);
+    box-shadow: none;
+
+    &:focus {
+      color: var(--answer-active);
+    }
+
+    .swbar {
+      background-color: var(--answer-bg-active);
+    }
+  }
 }
 
+.style-square {
 
+  .swpoll-vote {
+    border-radius: 4px;
+
+    .swbar {
+      border-radius: 4px;
+    }
+  }
+}
+
+.option-list-enter-active {
+  transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.option-list-enter {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.option-list-enter-to {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.fontLoaded {
+
+  .text {
+    opacity: 1;
+  }
+
+  .swpoll-vote {
+    
+    &.disabled {
+      opacity: 0.5;
+    }
+  }
+}
 </style>
