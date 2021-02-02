@@ -72,6 +72,9 @@ router.get('/:userId/backgrounds',
 router.get('/:userId/tuned-backgrounds',
   userApi.getStayTunedBackgrounds
 );
+router.get('/:userId/header-images',
+  userApi.getUserHeaderImages
+);
 router.get('/:userId/plan',
   userApi.getPlan,
   planApi.toJSON

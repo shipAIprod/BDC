@@ -5,7 +5,7 @@ import { UniqueConstraintError } from 'sequelize/lib/errors';
 
 import connection from '../../modules/DDBConnection';
 import User from './user.model';
-import UserTemplate from '../../models/user_template';  
+import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
 import UserSettings from '../../models/user_settings';
 import Asset from '../../models/asset';
@@ -20,7 +20,7 @@ import * as userTourLib from '../../lib/userTours';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as stripePaymentProviderLib from '../../lib/providers/payment/stripe';
 import * as assetLib from '../../lib/assets';
-import * as planLib from '../../lib/plans';   
+import * as planLib from '../../lib/plans';
 import * as featureLib from '../../lib/features';
 import FeaturesController from '../../controllers/user/feature';
 import inboundVotersLib from '../../lib/inboundVoters';
@@ -224,7 +224,7 @@ export const getUserTemplates = async (req, res, next) => {
         }
       }
     } = req;
-    
+
     const templates = await UserTemplate.findAll({
       where: {
         userId,
@@ -263,12 +263,12 @@ export const getUserTemplates = async (req, res, next) => {
     const templatesData = await Template.findAll({
       where: templateCriteria,
     });
-    
+
     if (!templatesData || !templatesData.length) {
-      throw new BallotError({ 
+      throw new BallotError({
         message: 'template data not found',
-        id: 'USERS_GET_TEMPLATES_NOT_FOUND', 
-        statusCode: 404 
+        id: 'USERS_GET_TEMPLATES_NOT_FOUND',
+        statusCode: 404
       });
     }
 
@@ -317,7 +317,7 @@ export const getUserWidgetBackgrounds = async (req, res, next) => {
 
     const appendBackgrounds = (newbackgrounds = [], owner) =>
       newbackgrounds.filter((background) =>
-        !excludedBackgroundLabels.some((label) => 
+        !excludedBackgroundLabels.some((label) =>
           label.includes(background.label)
         )
       ).forEach((background) => {
@@ -429,10 +429,10 @@ export const getUserTransactions = async (req, res, next) => {
     const customerId = await Customer.getExistingCustomerId(userId);
 
     if (!customerId) {
-      throw new BallotError({ 
-        message: 'customer id not found', 
-        id: 'USER_GET_TRANSACTIONS_CUSTOMER_ID', 
-        statusCode: 400 
+      throw new BallotError({
+        message: 'customer id not found',
+        id: 'USER_GET_TRANSACTIONS_CUSTOMER_ID',
+        statusCode: 400
       });
     }
 
@@ -577,6 +577,19 @@ export const getStayTunedBackgrounds = async (req, res, next) => {
     res.json(await assetLib.getUserStayTunedBackgrounds(userId));
   } catch (err) {
     err.status = 500;
+    next(err);
+  }
+};
+
+export const getUserHeaderImages = async (req, res, next) => {
+  try {
+    const {
+      user: {
+        id: userId
+      }
+    } = req;
+    res.json(await assetLib.getUserHeaderImages(userId));
+  } catch (err) {
     next(err);
   }
 };

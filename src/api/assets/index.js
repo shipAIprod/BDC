@@ -27,7 +27,8 @@ const bucketAssoc = {
   tweetImage: 'poll',
   logo: 'poll',
   'stay-tuned': 'template',
-  background: 'template'
+  background: 'template',
+  headerImage: 'template'
 };
 
 const uploadFromBuffer = ({imageData, fileName}, cb) => {

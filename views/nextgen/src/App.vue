@@ -15,7 +15,7 @@
         <Timer v-if="loaded && showTimer || showThankYou" />
       </transition>
       <transition name="block-2">
-        <HeaderImage v-if="loaded && headerImage" />
+        <HeaderImage v-if="loaded && WEBHeaderImageURI" />
       </transition>
       <transition name="block-3">
         <Question v-if="loaded" />
@@ -31,7 +31,7 @@
   </section>
 </template>
 
-<script>  
+<script>
 import { mapState, mapGetters, mapActions } from 'vuex';
 
 import Admin from './components/Admin';
@@ -73,7 +73,7 @@ export default {
       'activeLinkParams',
       'showAdmin',
       'showTimer',
-      'headerImage',
+      'WEBHeaderImageURI',
       'showThankYou',
       'loaded',
       'fontId',
@@ -178,14 +178,14 @@ export default {
   --padding-vert: 20px;
 
   --secondary-color: #6E5ABF;
-  
+
   --question-color: #fff;
   --question-fontsize: 20px;
   --question-topmmargin: 30px;
   --question-bottommargin: 30px;
 
   --question-image-max-height: 140px;
-  
+
   --answer-color: #fff;
   --answer-gradient: linear-gradient(180deg, #2D5F9B 0%, #143162 100%);
   --answer-bg: #2D5F9B;
@@ -265,14 +265,14 @@ html {
 body {
   color: var(--text-color);
   margin: 0;
-  height: 100%; 
+  height: 100%;
 }
 
 * {
   box-sizing: border-box;
 }
 
-.poll-wrap {  
+.poll-wrap {
   display: flex;
   flex-direction: column;
   position: relative;
@@ -291,7 +291,7 @@ body {
   flex: 1 1 auto;
   width: 100%;
 
-  @media only screen and (min-width: 650px) { 
+  @media only screen and (min-width: 650px) {
     max-width: var(--content-block-width);
     margin: 0 auto;
   }
