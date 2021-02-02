@@ -433,7 +433,11 @@ export default {
               pollInfo,
               isFreeAccount
             }
-          } = await axios.get(state.pollSettingsLink);
+          } = await axios.get(state.pollSettingsLink, {
+            params: {
+              timestamp: new Date().getTime() // this is important to avoid browser caching
+            }
+          });
           if (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId)) {
             return commit('setActive', false);
           }
