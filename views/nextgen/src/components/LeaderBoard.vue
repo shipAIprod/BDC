@@ -108,11 +108,11 @@ ul {
   backdrop-filter: blur(4px);
   min-height: var(--answer-min-height);
 
-  @media screen and (min-aspect-ratio: "3/1") {
+  @media screen and (min-aspect-ratio: "2.5/1") {
     float: left;
-    width: calc(50% - 20px);
-    margin-left: 10px;
-    margin-right: 10px;
+    width: calc(50% - 10px);
+    margin-left: 5px;
+    margin-right: 5px;
   }
 
   p {
