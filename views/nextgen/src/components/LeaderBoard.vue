@@ -82,18 +82,7 @@ ul {
   backdrop-filter: blur(4px);
   min-height: var(--answer-min-height);
   cursor: pointer;
-
-  &:hover {
-    .swimg {
-      transform: scale(1.1);
-      transition-delay: 0s;
-    }
-  }
-
-  &.disabled {
-    pointer-events: none;
-  }
-
+  
   p {
     margin: 0;
   }
@@ -179,25 +168,6 @@ ul {
         display: table-cell;
         vertical-align: middle;
       }
-    }
-  }
-
-  &:hover,
-  &:active {
-    color: var(--answer-color);
-    box-shadow: inset 0 0 0 var(--answer-borderwidth) transparent, 0 0 0 3px var(--answer-bordercolor);
-  }
-
-  &.selected {
-    color: var(--answer-active);
-    box-shadow: none;
-
-    &:focus {
-      color: var(--answer-active);
-    }
-
-    .swbar {
-      background-color: var(--answer-bg-active);
     }
   }
 }
