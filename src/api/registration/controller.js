@@ -144,7 +144,6 @@ const changePlan = (req, res, next) => {
               user_id: email,
               event_properties: {
                 plan,
-                recurring,
                 type: 'Free'
               },
               user_properties: {
@@ -193,7 +192,6 @@ const changePlan = (req, res, next) => {
               user_id: email,
               event_properties: {
                 plan,
-                recurring,
                 type: 'recurring'
               },
               user_properties: {
@@ -224,7 +222,6 @@ const changePlan = (req, res, next) => {
           user_id: email,
           event_properties: {
             plan,
-            recurring,
             type: 'one-time'
           },
           user_properties: {
