@@ -50,9 +50,9 @@ export default {
 <style scoped lang="scss">
 section {
   display: table;
-  height: 100%;
-  margin: 0 auto;
-  min-width: 140px;
+  flex: 1 1 auto;
+  margin: 24px auto 0;
+  min-width: 100px;
   z-index: 100;
 }
 
