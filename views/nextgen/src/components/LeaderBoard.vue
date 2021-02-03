@@ -86,7 +86,6 @@ ul {
   display: inline-block;
 
   @media screen and (min-aspect-ratio: "3/1") {
-    margin: 0 -20px;
   }
 }
 
@@ -111,7 +110,7 @@ ul {
 
   @media screen and (min-aspect-ratio: "3/1") {
     float: left;
-    width: 50%;
+    width: calc(50% - 20px);
     margin-left: 10px;
     margin-right: 10px;
   }
