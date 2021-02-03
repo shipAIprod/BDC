@@ -84,7 +84,7 @@ module.exports = {
       DATABASE_URL: 'ballot-staging-2.cluster-chpy1foll7ej.us-east-2.rds.amazonaws.com',
       DATABASE_NAME: 'ballot_staging',
       DATABASE_USER: 'excitem',
-      DATABASE_PASSWORD: 'mIRKXwmw?4PUA#&c',
+      DATABASE_PASSWORD: '',
       API_ROOT: '/s/',
       supportMail: 'eng@excitem.tv',
       DDB_THROUGHPUT: 7,
