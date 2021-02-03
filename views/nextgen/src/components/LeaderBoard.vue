@@ -64,6 +64,21 @@ section {
   min-width: 140px;
   z-index: 100;
   text-align: center;
+
+  > .v-align {
+    display: table;
+    margin: 0 auto;
+    height: 100%;
+
+    @media (max-aspect-ratio: 1/1) {
+      width: 100%;
+    }
+
+    > .inner {
+      display: table-cell;
+      vertical-align: middle;
+    }
+  }
 }
 
 ul {
@@ -90,7 +105,7 @@ ul {
   opacity: 1;
   backdrop-filter: blur(4px);
   min-height: var(--answer-min-height);
-  
+
   p {
     margin: 0;
   }
@@ -164,17 +179,17 @@ ul {
     transform: scale(1);
     text-align: center;
     background: rgba(255,255,255,0.1);
-  }
-}
 
-.v-align {
-  display: table;
-  margin: 0 auto;
-  height: 100%;
+    > .v-align {
+      display: table;
+      margin: 0 auto;
+      height: 100%;
 
-  > .inner {
-    display: table-cell;
-    vertical-align: middle;
+      > .inner {
+        display: table-cell;
+        vertical-align: middle;
+      }
+    }
   }
 }
 
