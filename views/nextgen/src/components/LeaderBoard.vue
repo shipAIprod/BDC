@@ -6,12 +6,12 @@
         v-for="(ranking, index) in rankings" :key="ranking.voterId"
       >
         <div class="swbar">
-          <div class="swbar-bar" :style="{ width: `${option.displayPercent || 0}%` }"></div>
+          <div class="swbar-bar" :style="{ width: `${ranking.points || 0}%` }"></div>
         </div>
         <p class="swperc">
           <span class="swvalue">{{ranking.points || 0}}</span>
         </p>
-        <div v-if="option.formattedImage" class="swimg">
+        <div class="swimg">
           {{index + 1}}
         </div>
         <div class="text">
