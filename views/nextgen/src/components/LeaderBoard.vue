@@ -63,12 +63,13 @@ section {
   margin: 0 auto;
   min-width: 140px;
   z-index: 100;
+  text-align: center;
 }
 
 ul {
   padding: 0;
   list-style: none;
-  margin: 0 -1px 0 0;
+  display: inline-block;
 }
 
 .swpoll-vote {
