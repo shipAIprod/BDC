@@ -12,7 +12,9 @@
           <span class="swvalue">{{ranking.points || 0}}</span>
         </p>
         <div class="swimg">
-          {{index + 1}}
+          <div class="v-align">
+            <div class="inner">{{index + 1}}</div>
+          </div>
         </div>
         <div class="text">
           <p>{{ranking.name}}</p>
@@ -49,7 +51,6 @@ export default {
 
 <style scoped lang="scss">
 section {
-  display: table;
   flex: 1 1 auto;
   margin: 24px auto 0;
   min-width: 100px;
@@ -57,8 +58,6 @@ section {
 }
 
 ul {
-  display: table-cell;
-  vertical-align: middle;
   padding: 0;
   list-style: none;
   margin: 0 -1px 0 0;
@@ -168,11 +167,18 @@ ul {
     flex: 0 0 auto;
     transition: all 2500ms cubic-bezier(0.22, 1, 0.36, 1);
     transform: scale(1);
+    text-align: center;
+    background: rgba(255,255,255,0.1);
 
-    img {
+    > .v-align {
+      display: table;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+
+      > .inner {
+        display: table-cell;
+        vertical-align: middle;
+      }
     }
   }
 
