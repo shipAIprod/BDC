@@ -70,7 +70,7 @@ section {
     margin: 0 auto;
     height: 100%;
 
-    @media (max-aspect-ratio: 1/1) {
+    @media screen and (min-device-aspect-ratio: 1/1) {
       width: 100%;
     }
 
