@@ -81,7 +81,6 @@ ul {
   opacity: 1;
   backdrop-filter: blur(4px);
   min-height: var(--answer-min-height);
-  cursor: pointer;
   
   p {
     margin: 0;
