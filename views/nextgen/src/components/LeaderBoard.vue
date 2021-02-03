@@ -70,9 +70,7 @@ section {
     margin: 0 auto;
     height: 100%;
 
-    @media screen and (max-aspect-ratio: "2/1") {
-      width: 100%;
-      background: #aaa;
+    @media screen and (min-aspect-ratio: "4/1") {
     }
 
     > .inner {
@@ -82,7 +80,7 @@ section {
   }
 }
 
-ul {
+.option-list {
   padding: 0;
   list-style: none;
   display: inline-block;
