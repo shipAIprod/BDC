@@ -70,9 +70,8 @@ section {
     margin: 0 auto;
     height: 100%;
 
-    @media screen and (min-device-aspect-ratio: 1/1) {
+    @media screen and (orientation: landscape) {
       width: 100%;
-      background: #aaa;
     }
 
     > .inner {
