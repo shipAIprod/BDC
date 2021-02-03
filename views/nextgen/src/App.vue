@@ -342,7 +342,7 @@ body {
 }
 
 * + .swpoll-content {
-  padding: 60px 0 0 0;
+  padding: 60px 0;
 }
 
 .preloader-enter-active, .preloader-leave-active {
