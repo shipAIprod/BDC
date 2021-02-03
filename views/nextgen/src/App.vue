@@ -363,26 +363,26 @@ body {
   transform: scale(0.8);
 }
 
-.block-1-enter-active, .block-1-leave-active,
-.block-2-enter-active, .block-2-leave-active,
-.block-3-enter-active, .block-3-leave-active,
-.block-4-enter-active, .block-4-leave-active,
-.block-5-enter-active, .block-5-leave-active {
+.block-1-enter-active,
+.block-2-enter-active,
+.block-3-enter-active,
+.block-4-enter-active,
+.block-5-enter-active {
   transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.block-1-enter-active, .block-1-leave-active {
+.block-1-enter-active {
   transition-delay: 500ms;
 }
-.block-2-enter-active, .block-2-leave-active {
+.block-2-enter-active {
   transition-delay: 600ms;
 }
-.block-3-enter-active, .block-3-leave-active {
+.block-3-enter-active {
   transition-delay: 700ms;
 }
-.block-4-enter-active, .block-4-leave-active {
+.block-4-enter-active {
   transition-delay: 800ms;
 }
-.block-5-enter-active, .block-5-leave-active {
+.block-5-enter-active {
   transition-delay: 1200ms;
 }
 
