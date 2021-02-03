@@ -105,6 +105,11 @@ section {
   backdrop-filter: blur(4px);
   min-height: var(--answer-min-height);
 
+  @media screen and (min-aspect-ratio: "4/1") {
+    float: left;
+    width: 50%;
+  }
+
   p {
     margin: 0;
   }
