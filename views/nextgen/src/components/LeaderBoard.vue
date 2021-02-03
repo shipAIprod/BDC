@@ -110,7 +110,7 @@ ul {
 
   @media screen and (min-aspect-ratio: "2.5/1") {
     float: left;
-    width: calc(50% - 10px);
+    width: calc(33.333% - 10px);
     margin-left: 5px;
     margin-right: 5px;
   }
