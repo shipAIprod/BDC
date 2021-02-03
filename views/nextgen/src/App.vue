@@ -7,28 +7,26 @@
       <NavHeader v-if="headerEnabled" />
     </transition>
     <SignUp v-if="view === 'signup'" />
-    <div class="swpoll-content" >
+    <div class="swpoll-content" v-if="view === 'leaderboard'">
+      <Leaderboard />
+    </div>
+    <div class="swpoll-content" v-if="view === 'poll'">
       <Admin v-if="showAdmin" />
       <transition name="preloader">
         <Preloader v-if="!loaded" />
       </transition>
       <Background />
-      <div v-if="view === 'leaderboard'">
-        <Leaderboard />
-      </div>
-      <div v-if="view === 'poll'">
-        <transition name="block-1">
-          <Timer v-if="loaded && showTimer || showThankYou" />
-        </transition>
-        <transition name="block-2">
-          <HeaderImage v-if="loaded && headerImage" />
-        </transition>
-        <transition name="block-3">
-          <Question v-if="loaded" />
-        </transition>
-        <Options v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll'" />
-        <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll" />
-      </div>
+      <transition name="block-1">
+        <Timer v-if="loaded && showTimer || showThankYou" />
+      </transition>
+      <transition name="block-2">
+        <HeaderImage v-if="loaded && headerImage" />
+      </transition>
+      <transition name="block-3">
+        <Question v-if="loaded" />
+      </transition>
+      <Options v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll'" />
+      <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll" />
       <transition name="block-5">
         <PoweredBy v-if="loaded" data-iframe-height="1" />
       </transition>
