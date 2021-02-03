@@ -52,11 +52,13 @@ section {
   display: table;
   height: 100%;
   margin: 0 auto;
-  min-width: 100px;
+  min-width: 140px;
   z-index: 100;
 }
 
 ul {
+  display: table-cell;
+  vertical-align: middle;
   padding: 0;
   list-style: none;
   margin: 0 -1px 0 0;
