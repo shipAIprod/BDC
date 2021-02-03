@@ -112,7 +112,8 @@ ul {
   @media screen and (min-aspect-ratio: "3/1") {
     float: left;
     width: 50%;
-    margin: 0 10px;
+    margin-left: 10px;
+    margin-right: 10px;
   }
 
   p {
