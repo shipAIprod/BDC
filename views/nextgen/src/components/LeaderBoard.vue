@@ -139,9 +139,8 @@ ul {
     right: 20px;
     top: 50%;
     transform: translateY(-50%);
-    opacity: 0;
+    opacity: 1;
     transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
-    visibility: hidden;
     z-index: 1;
   }
 
