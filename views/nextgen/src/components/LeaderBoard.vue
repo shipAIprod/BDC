@@ -169,7 +169,7 @@ ul {
 
 .v-align {
   display: table;
-  width: 100%;
+  margin: 0 auto;
   height: 100%;
 
   > .inner {
