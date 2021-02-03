@@ -17,7 +17,7 @@
           </div>
         </div>
         <div class="text">
-          <p>{{ranking.name}}</p>
+          <p>Sample Text</p>
         </div>
       </li>
     </transition-group>
