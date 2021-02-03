@@ -1,26 +1,30 @@
 <template>
   <section>
-    <transition-group appear name="option-list" tag="ul">
-      <li
-        :class="[`option-list swpoll-vote item${index + 1} showanswer`]"
-        v-for="(ranking, index) in rankings" :key="ranking.voterId"
-      >
-        <div class="swbar">
-          <div class="swbar-bar" :style="{ width: `${ranking.points || 0}%` }"></div>
-        </div>
-        <p class="swperc">
-          <span class="swvalue">{{ranking.points || 0}}</span>
-        </p>
-        <div class="swimg">
-          <div class="v-align">
-            <div class="inner">{{index + 1}}</div>
-          </div>
-        </div>
-        <div class="text">
-          <p>Sample Text</p>
-        </div>
-      </li>
-    </transition-group>
+    <div class="v-align">
+      <div class="inner">
+        <transition-group appear name="option-list" tag="ul">
+          <li
+            :class="[`option-list swpoll-vote item${index + 1} showanswer`]"
+            v-for="(ranking, index) in rankings" :key="ranking.voterId"
+          >
+            <div class="swbar">
+              <div class="swbar-bar" :style="{ width: `${ranking.points || 0}%` }"></div>
+            </div>
+            <p class="swperc">
+              <span class="swvalue">{{ranking.points || 0}}</span>
+            </p>
+            <div class="swimg">
+              <div class="v-align">
+                <div class="inner">{{index + 1}}</div>
+              </div>
+            </div>
+            <div class="text">
+              <p>Sample Text</p>
+            </div>
+          </li>
+        </transition-group>
+      </div>
+    </div>
   </section>
 </template>
 
@@ -155,17 +159,17 @@ ul {
     transform: scale(1);
     text-align: center;
     background: rgba(255,255,255,0.1);
+  }
+}
 
-    > .v-align {
-      display: table;
-      width: 100%;
-      height: 100%;
+> .v-align {
+  display: table;
+  width: 100%;
+  height: 100%;
 
-      > .inner {
-        display: table-cell;
-        vertical-align: middle;
-      }
-    }
+  > .inner {
+    display: table-cell;
+    vertical-align: middle;
   }
 }
 
