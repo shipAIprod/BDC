@@ -29,7 +29,7 @@
 </template>
 
 <script>
-import {mapActions} from 'vuex';
+import { mapActions } from 'vuex';
 
 export default {
   name: 'Leaderboard',
@@ -55,9 +55,13 @@ export default {
 
 <style scoped lang="scss">
 section {
-  flex: 1 1 auto;
-  margin: 24px auto 0;
-  min-width: 100px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0 auto;
+  min-width: 140px;
   z-index: 100;
 }
 

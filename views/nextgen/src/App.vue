@@ -7,9 +7,7 @@
       <NavHeader v-if="headerEnabled" />
     </transition>
     <SignUp v-if="view === 'signup'" />
-    <div class="swpoll-content" v-if="view === 'leaderboard'">
-      <Leaderboard />
-    </div>
+    <Leaderboard v-if="view === 'leaderboard'" />
     <div class="swpoll-content" v-if="view === 'poll'">
       <Admin v-if="showAdmin" />
       <transition name="preloader">
