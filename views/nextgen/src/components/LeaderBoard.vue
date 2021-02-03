@@ -56,10 +56,10 @@ export default {
 <style scoped lang="scss">
 section {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  top: 40px;
+  left: 40px;
+  right: 40px;
+  bottom: 40px;
   margin: 0 auto;
   min-width: 140px;
   z-index: 100;
@@ -69,9 +69,6 @@ section {
     display: table;
     margin: 0 auto;
     height: 100%;
-
-    @media screen and (min-aspect-ratio: "4/1") {
-    }
 
     > .inner {
       display: table-cell;
@@ -84,9 +81,6 @@ ul {
   padding: 0;
   list-style: none;
   display: inline-block;
-
-  @media screen and (min-aspect-ratio: "3/1") {
-  }
 }
 
 .swpoll-vote {
