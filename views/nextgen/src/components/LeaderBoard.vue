@@ -91,7 +91,6 @@ ul {
     flex: 1 1 auto;
     position: relative;
     z-index: 1;
-    opacity: 0;
 
     p {
       font-size: var(--answer-fontsize);
