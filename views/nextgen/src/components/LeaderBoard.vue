@@ -70,7 +70,7 @@ section {
     margin: 0 auto;
     height: 100%;
 
-    @media screen and (orientation: landscape) {
+    @media screen and (max-aspect-ratio: 16/9) {
       width: 100%;
       background: #aaa;
     }
