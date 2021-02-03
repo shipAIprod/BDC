@@ -80,7 +80,7 @@ section {
   }
 }
 
-.option-list {
+ul {
   padding: 0;
   list-style: none;
   display: inline-block;
