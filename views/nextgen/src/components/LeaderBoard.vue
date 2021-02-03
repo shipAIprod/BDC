@@ -84,6 +84,10 @@ section {
   padding: 0;
   list-style: none;
   display: inline-block;
+
+  @media screen and (min-aspect-ratio: "3/1") {
+    margin: 0 -20px;
+  }
 }
 
 .swpoll-vote {
@@ -105,9 +109,10 @@ section {
   backdrop-filter: blur(4px);
   min-height: var(--answer-min-height);
 
-  @media screen and (min-aspect-ratio: "4/1") {
+  @media screen and (min-aspect-ratio: "3/1") {
     float: left;
     width: 50%;
+    margin: 0 10px;
   }
 
   p {
