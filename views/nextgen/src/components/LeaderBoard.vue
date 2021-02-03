@@ -72,6 +72,7 @@ section {
 
     @media screen and (min-device-aspect-ratio: 1/1) {
       width: 100%;
+      background: #aaa;
     }
 
     > .inner {
