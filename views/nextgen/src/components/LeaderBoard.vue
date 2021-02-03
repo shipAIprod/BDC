@@ -72,6 +72,7 @@ section {
 
     @media screen and (orientation: landscape) {
       width: 100%;
+      background: #aaa;
     }
 
     > .inner {
