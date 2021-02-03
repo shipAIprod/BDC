@@ -162,7 +162,7 @@ ul {
   }
 }
 
-> .v-align {
+.v-align {
   display: table;
   width: 100%;
   height: 100%;
