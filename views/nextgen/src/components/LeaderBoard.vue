@@ -2,6 +2,7 @@
   <section>
     <div class="v-align">
       <div class="inner">
+        <h2>Leaderboard</h2>
         <transition-group appear name="option-list" tag="ul">
           <li
             :class="[`option-list swpoll-vote item${index + 1} showanswer`]"
@@ -83,6 +84,14 @@ ul {
   display: inline-block;
 }
 
+h2 {
+  margin: 0;
+  font-size: var(--question-fontsize);
+  color: var(--question-color);
+  transition: all 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+  text-align: left;
+}
+
 .swpoll-vote {
   display: flex;
   align-items: center;
@@ -102,7 +111,7 @@ ul {
   backdrop-filter: blur(4px);
   min-height: var(--answer-min-height);
   text-align: left;
-  
+
   @media screen and (min-aspect-ratio: "2.5/1") {
     float: left;
     width: calc(33.333% - 10px);
