@@ -101,7 +101,8 @@ ul {
   opacity: 1;
   backdrop-filter: blur(4px);
   min-height: var(--answer-min-height);
-
+  text-align: left;
+  
   @media screen and (min-aspect-ratio: "2.5/1") {
     float: left;
     width: calc(33.333% - 10px);
