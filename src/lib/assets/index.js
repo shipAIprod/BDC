@@ -73,10 +73,9 @@ export const getUserHeaderImages = async (userId) => {
       }],
       raw: true
     });
-    return assets.map((bg) => {
-      const { hidden, id, label, type, uri } = bg;
-      return { hidden, id, label, type, uri, owner: 'user', value: label };
-    });
+    return assets.map(({ hidden, id, label, type, uri }) =>
+      ({ hidden, id, label, type, uri, owner: 'user', value: label })
+    );
   } catch (e) {
     throw new BallotError({
       message: e,
