@@ -97,7 +97,8 @@ export default {
       'name',
       'email',
       'password',
-      'birthday'
+      'birthday',
+      'accountName'
     ]),
     signUpName: {
       get() {
@@ -154,7 +155,8 @@ export default {
           name: this.signUpName,
           email: this.signUpEmail.length ? this.signUpEmail : undefined,
           password: this.signUpPassword.length ? this.signUpPassword : undefined,
-          birthday: this.signUpBirthday.length ? this.signUpBirthday : undefined
+          birthday: this.signUpBirthday.length ? this.signUpBirthday : undefined,
+          accountName: this.accountName
         });
         this.processing = false;
       } catch (e) {
@@ -170,7 +172,7 @@ export default {
     }
   },
   mounted() {
-    this.setRegistrationType('minimal');
+    this.setRegistrationType('nameOnly');
     this.$refs.signUpName && this.$refs.signUpName.focus();
   }
 }
