@@ -423,6 +423,7 @@ export const getAudienceQACSV = async (req, res, next) => {
     const headers = [
       'Ask question',
       'Respondent’s name',
+      'Email',
       'Delivery Time',
       'Social upvotes (number of upvotes)',
       'State',
@@ -443,7 +444,14 @@ export const getAudienceQACSV = async (req, res, next) => {
         const votingDate = timezone
           ? moment.tz(receivedTimeStamp, timezone).toLocaleString()
           : moment(receivedTimeStamp).toLocaleString();
-        const dataRow = [message, `${authorName}${ authorEmail ? ` (${authorEmail})`: '' }`, votingDate, voteCount, getState(state)];
+        const dataRow = [
+          message,
+          authorName,
+          authorEmail || '',
+          votingDate,
+          voteCount,
+          getState(state)
+        ];
 
         if (hasReply) {
           const reply = await getFeedback.getFeedbackReply(feedbackId);
