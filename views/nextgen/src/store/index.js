@@ -211,9 +211,19 @@ export default new Vuex.Store({
     completeVoting(state) {
       state.votingComplete = true;
     },
-    toggleSelection(state, optionId) {
-      const selectedOption = state.options.find(({ id }) => id === optionId);
-      selectedOption.selected = !selectedOption.selected;
+    toggleSelection({ options, WEBMultiSelect, generalLimit, votingComplete }, optionId) {
+      if (generalLimit === 1 && votingComplete) return;
+      options.forEach((option) => {
+        if (!WEBMultiSelect) {
+          if (option.id !== optionId) {
+            option.selected = false;
+          } else {
+            option.selected = true;
+          }
+        } else if (option.id === optionId) {
+          option.selected = !option.selected;
+        }
+      });
     },
     setCornerStyle(state, cornerStyle) {
       ['round', 'square'].includes(cornerStyle)
