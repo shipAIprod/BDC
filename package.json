@@ -51,7 +51,7 @@
     "amazon-dax-client": "^1.1.4",
     "async": "^2.5.0",
     "aws-api-gateway-client": "^0.2.7",
-    "aws-sdk": "^2.450.0",
+    "aws-sdk": "^2.836.0",
     "aws-xray-sdk": "^2.4.0",
     "axios": "^0.21.0",
     "body-parser": "^1.17.1",
