@@ -610,6 +610,7 @@ export default new Vuex.Store({
                 avatar
               });
             } catch (e) {
+              Sentry.captureException(e);
               console.log('unable to update user');
             }
           }
@@ -689,6 +690,7 @@ export default new Vuex.Store({
         const { data: features } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/features`);
         commit('setChatEnabled', features.chat);
       } catch (e) {
+        Sentry.captureException(e);
         commit('setChatEnabled', false);
       }
     },
