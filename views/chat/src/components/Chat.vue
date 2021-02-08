@@ -146,11 +146,23 @@ export default {
         duration: -1
       }); 
     }
-    await Promise.all([
-      this.loadSettings(),
-      this.loadUsers(),
-      this.loadChannels()
-    ]);
+
+    try {
+      await Promise.all([
+        this.loadSettings(),
+        this.loadUsers(),
+        this.loadChannels()
+      ]);
+    } catch (e) {
+      this.$notify({
+        group: 'app',
+        type: 'error',
+        title: 'Something Went Wrong',
+        text: 'please contact support.',
+        duration: -1
+      }); 
+      throw e;
+    }
 
     await this.loginUser({
       name: this.name,
