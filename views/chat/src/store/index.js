@@ -608,6 +608,7 @@ export default new Vuex.Store({
       getters.groupChannels.length && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async loginUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
+      console.log(getters.localStorageUuid);
       if (getters.localStorageUuid || state.demoMode) {
         const user = getters.userById(state.demoMode ? state.demoUser.uuid : getters.localStorageUuid);
         if (user) {
@@ -651,6 +652,7 @@ export default new Vuex.Store({
         commit('setSignUpEmail', '');
         commit('showSignUpCode', false);
       } catch (e) {
+        console.log(e);
         const {
           data: {
             id
