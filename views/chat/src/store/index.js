@@ -703,7 +703,7 @@ export default new Vuex.Store({
         commit('setChatEnabled', false);
       }
     },
-    async loadSettings({ commit, state }) {
+    async loadSettings({ commit, state, dispatch }) {
       try {
         const { data: settings } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/settings`);
         commit('setVisualSettings', settings);
@@ -713,7 +713,7 @@ export default new Vuex.Store({
         await dispatch('loadSettings');
       }
     },
-    async loadChannels({ commit, state }) {
+    async loadChannels({ commit, state, dispatch }) {
       try {
         const { data: channels } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channels`);
         commit('setChannels', channels.map(({ id, name, avatar, description }) => {
