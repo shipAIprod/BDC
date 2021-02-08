@@ -11,7 +11,12 @@
     <transition-group appear name="option-list" tag="ul">
       <li
         v-on:click="submitVote(option, $event)"
-        :class="[`option-list swpoll-vote item${index + 1} showanswer`, { active: option.selected, selected: option.selected, correct: option.correct, disabled: !option.selected && selectedMaxOptions}]"
+        :class="[`option-list swpoll-vote item${index + 1} showanswer`, {
+          active: option.selected,
+          selected: option.selected,
+          correct: option.correct,
+          disabled: !option.selected && selectedMaxOptions
+        }]"
         :disabled="!option.selected && selectedMaxOptions"
         v-for="(option, index) in options" :key="option.id"
       >
@@ -128,7 +133,7 @@ export default {
     async _submitVote(option, event) {
       event.preventDefault();
       // const recaptchaToken = await this.$recaptcha('vote');
-      !this.votingComplete && this.toggleSelection(option.id);
+      this.toggleSelection(option.id);
       !this.showMultiVote && await this.vote({
         recaptchaToken: null,
         registerVote: this.registerVote
