@@ -176,6 +176,7 @@ export default new Vuex.Store({
       state.uuid = uuid;
       if (!state.demoMode) {
         try {
+          console.log('uuid', uuid);
           localStorage.setItem('uuid', uuid);
         } catch (e) {
           console.log('Unable to set uuid', e);       
