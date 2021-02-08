@@ -168,7 +168,13 @@ export default {
     try {
       this.setUuid(localStorage.getItem('uuid'));
     } catch (e) {
-      console.log('Unable to get uuid', e);
+      this.$notify({
+        group: 'app',
+        type: 'error',
+        title: 'Browser Storage Disabled',
+        text: 'Your session cannot be saved.',
+        duration: -1
+      });
     }
 
     await this.loginUser({
