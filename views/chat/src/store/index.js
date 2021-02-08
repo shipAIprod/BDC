@@ -144,11 +144,9 @@ export default new Vuex.Store({
       console.error('WSS error', event);
     },
     SOCKET_RECONNECT() {},
-    countApiFailure(state, e) {
+    countApiFailure(state) {
       state.apiFailures++;
-      if (state.apiFailures > MAX_API_FAILURES) {
-        Sentry.captureException(e);
-      }
+      return state.apiFailures < MAX_API_FAILURES;
     },
     setChatEnabled(state, enabled) {
       state.chatEnabled = enabled;
@@ -699,7 +697,10 @@ export default new Vuex.Store({
         const { data: settings } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/settings`);
         commit('setVisualSettings', settings);
       } catch (e) {
-        commit('countApiFailure', e);
+        Sentry.captureException(e);
+        if (!commit('countApiFailure')) {
+          return;
+        }
         await dispatch('sleep', 5000);
         await dispatch('loadSettings');
       }
@@ -717,7 +718,10 @@ export default new Vuex.Store({
           });
         }));
       } catch (e) {
-        commit('countApiFailure', e);
+        Sentry.captureException(e);
+        if (!commit('countApiFailure')) {
+          return;
+        }
         await dispatch('sleep', 5000);
         await dispatch('loadChannels');
       }
@@ -736,7 +740,10 @@ export default new Vuex.Store({
         }));
         state.demoMode && commit('addUser', state.demoUser);
       } catch (e) {
-        commit('countApiFailure', e);
+        Sentry.captureException(e);
+        if (!commit('countApiFailure')) {
+          return;
+        }
         await dispatch('sleep', 5000);
         await dispatch('loadUsers');
       }

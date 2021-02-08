@@ -51,7 +51,6 @@
 
 <script>
 import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
-import * as Sentry from '@sentry/vue';
 
 import Users from '@/components/Users';
 import Groups from '@/components/Groups';
@@ -163,8 +162,7 @@ export default {
         title: 'Something Went Wrong',
         text: 'please contact support.',
         duration: -1
-      }); 
-      Sentry.captureException(e);
+      });
     }
 
     await this.loginUser({
