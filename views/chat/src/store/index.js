@@ -642,7 +642,6 @@ export default new Vuex.Store({
         commit('setSignUpEmail', '');
         commit('showSignUpCode', false);
       } catch (e) {
-        console.log(e);
         const {
           data: {
             id
