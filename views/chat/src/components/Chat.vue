@@ -168,7 +168,7 @@ export default {
     try {
       this.setUuid(localStorage.getItem('uuid'));
     } catch (e) {
-      console.log('Unable to load uuid', e);
+      console.log('Unable to get uuid', e);
     }
 
     await this.loginUser({
