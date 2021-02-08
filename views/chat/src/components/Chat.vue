@@ -51,6 +51,7 @@
 
 <script>
 import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
+import * as Sentry from '@sentry/vue';
 
 import Users from '@/components/Users';
 import Groups from '@/components/Groups';
