@@ -114,7 +114,8 @@ export default {
       'setSidebarOpen',
       'showSignUp',
       'setChatEnabled',
-      'setDemoMode'
+      'setDemoMode',
+      'setUuid'
     ]),
     ...mapActions([
       'loginUser',
@@ -162,6 +163,12 @@ export default {
         duration: -1
       }); 
       throw e;
+    }
+
+    try {
+      this.setUuid(localStorage.getItem('uuid'));
+    } catch (e) {
+      console.log('Unable to load uuid', e);
     }
 
     await this.loginUser({

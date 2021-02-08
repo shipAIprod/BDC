@@ -128,16 +128,6 @@ export default new Vuex.Store({
     channelById: (state) => (channelId) => {
       return state.channels.find(({ id }) => id === channelId);
     },
-    localStorageUuid: () => {
-      try {
-        console.log('get uuid', localStorage.uuid, localStorage.getItem('uuid'));
-        return localStorage.getItem('uuid');
-      } catch (e) {
-        console.log('Unable to get uuid', e);
-      }
-
-      return;
-    },
     token: () => {
       try {
         return localStorage.getItem('token');
@@ -177,7 +167,6 @@ export default new Vuex.Store({
       state.uuid = uuid;
       if (!state.demoMode) {
         try {
-          console.log('uuid', uuid);
           localStorage.setItem('uuid', uuid);
         } catch (e) {
           console.log('Unable to set uuid', e);       
@@ -610,9 +599,8 @@ export default new Vuex.Store({
       getters.groupChannels.length && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async loginUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
-      console.log(getters.localStorageUuid);
-      if (getters.localStorageUuid || state.demoMode) {
-        const user = getters.userById(state.demoMode ? state.demoUser.uuid : getters.localStorageUuid);
+      if (state.uuid || state.demoMode) {
+        const user = getters.userById(state.demoMode ? state.demoUser.uuid : state.uuid);
         if (user) {
           commit('setUuid', user.uuid);
           if ((name || email || avatar) && !state.demoMode) {
