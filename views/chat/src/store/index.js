@@ -130,6 +130,7 @@ export default new Vuex.Store({
     },
     localStorageUuid: () => {
       try {
+        console.log('get uuid', localStorage.uuid, localStorage.getItem('uuid'));
         return localStorage.getItem('uuid');
       } catch (e) {
         console.log('Unable to get uuid', e);
