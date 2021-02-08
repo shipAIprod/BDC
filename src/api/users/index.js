@@ -5,7 +5,7 @@ import { UniqueConstraintError } from 'sequelize/lib/errors';
 
 import connection from '../../modules/DDBConnection';
 import User from './user.model';
-import UserTemplate from '../../models/user_template';  
+import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
 import UserSettings from '../../models/user_settings';
 import Asset from '../../models/asset';
@@ -24,7 +24,7 @@ import * as planLib from '../../lib/plans';
 import * as featureLib from '../../lib/features';
 import FeaturesController from '../../controllers/user/feature';
 import inboundVotersLib from '../../lib/inboundVoters';
-import gamificationLib from '../../lib/gamification';
+import * as gamificationLib from '../../lib/gamification';
 import * as userInfoDDBLib from '../../lib/userInfo';
 import adminDeleteUserController from '../../controllers/admin/deleteUser';
 import twilioController from '../../controllers/twilio/messagingService';

@@ -1,9 +1,10 @@
 import ddb from '../../modules/DDBConnection';
 import BallotError from '../errors/BallotError';
+import { wait } from '../../lib/utils';
 
 const batchItemLimit = 25;
 
-const getGamificationDataByAccountName = async (accountName, tableName, ExclusiveStartKey) => {
+const getGamificationDataByAccountName = (accountName, tableName, ExclusiveStartKey) => {
   try {
     let params = {
       TableName: tableName,
@@ -16,7 +17,7 @@ const getGamificationDataByAccountName = async (accountName, tableName, Exclusiv
     if (ExclusiveStartKey) {
       params.ExclusiveStartKey = ExclusiveStartKey;
     }
-    return await ddb.query(params).promise();
+    return ddb.query(params).promise();
   } catch (e) {
     throw new BallotError({ message: e, id: `GET_DATA_FROM_${tableName}`, statusCode: 500 });
   }
@@ -24,7 +25,6 @@ const getGamificationDataByAccountName = async (accountName, tableName, Exclusiv
 
 const removeBulk = async (data, table, [key1, key2]) => {
   try {
-    const items = [];
     if (!data.length) {
       return;
     }
@@ -38,8 +38,8 @@ const removeBulk = async (data, table, [key1, key2]) => {
         {
           [key1]: item[key1]
         });
-    recordsToRemove.map((item) =>
-      items.push({
+    const items = recordsToRemove.map((item) =>
+      ({
         DeleteRequest: {
           Key: getKey(item)
         }
@@ -50,7 +50,8 @@ const removeBulk = async (data, table, [key1, key2]) => {
         [table]: items
       }
     }).promise();
-    setTimeout(async () => (await removeBulk(data, table, [key1, key2])), 500);
+    await wait();
+    await removeBulk(data, table, [key1, key2]);
   } catch (e) {
     throw new BallotError({ message: e, id: 'REMOVE_FROM_${table}', statusCode: 500 });
   }
@@ -61,7 +62,9 @@ const removeAllVoters = async (accountName, ExclusiveStartKey) => {
     const table = `serverless-authentication-users-${process.env.SLS_ENV}`;
     const voters = await getGamificationDataByAccountName(accountName, table, ExclusiveStartKey);
     voters.Items.length && await removeBulk(voters.Items, table, ['userId']);
-    voters.LastEvaluatedKey && (await removeAllVoters(accountName, voters.LastEvaluatedKey));
+    if (voters.LastEvaluatedKey) {
+      return removeAllVoters(accountName, voters.LastEvaluatedKey);
+    }
   } catch (e) {
     throw new BallotError({
       message: e,
@@ -75,7 +78,9 @@ const removeVoteLogs = async (accountName, ExclusiveStartKey) => {
   try {
     const logs = await getGamificationDataByAccountName(accountName, 'vote-logs', ExclusiveStartKey);
     logs.Items.length && await removeBulk(logs.Items, 'vote-logs', ['voterId', 'pollId']);
-    logs.LastEvaluatedKey && (await removeVoteLogs(accountName, logs.LastEvaluatedKey));
+    if (logs.LastEvaluatedKey) {
+      return removeVoteLogs(accountName, logs.LastEvaluatedKey);
+    }
   } catch (e) {
     throw new BallotError({
       message: e,
@@ -89,7 +94,9 @@ const removeVoterPoints = async (accountName, ExclusiveStartKey) => {
   try {
     const voterPoints = await getGamificationDataByAccountName(accountName, 'voter-points', ExclusiveStartKey);
     voterPoints.Items.length && await removeBulk(voterPoints.Items, 'voter-points', ['voterId', 'accountName']);
-    voterPoints.LastEvaluatedKey && (await removeVoterPoints(accountName, voterPoints.LastEvaluatedKey));
+    if (voterPoints.LastEvaluatedKey) {
+      return removeVoterPoints(accountName, voterPoints.LastEvaluatedKey);
+    }
   } catch (e) {
     throw new BallotError({
       message: e,
@@ -99,12 +106,14 @@ const removeVoterPoints = async (accountName, ExclusiveStartKey) => {
   }
 };
 
-exports.resetData = async (accountName) => {
+export const resetData = (accountName) => {
   try {
-    await removeAllVoters(accountName);
-    await removeVoteLogs(accountName);
-    await removeVoterPoints(accountName);
+    return Promise.all([
+      removeAllVoters(accountName),
+      removeVoteLogs(accountName),
+      removeVoterPoints(accountName)
+    ]);
   } catch (e) {
-    throw new BallotError({ message: e, id: 'RESET_GAMIFICATION_DATA', statusCode: 400 });
+    throw new BallotError({ message: e, id: 'RESET_GAMIFICATION_DATA', statusCode: 500 });
   }
 };
