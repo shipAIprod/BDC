@@ -115,7 +115,7 @@ export default {
       'showSignUp',
       'setChatEnabled',
       'setDemoMode',
-      'setUuid'
+      'initLocalStorageData'
     ]),
     ...mapActions([
       'loginUser',
@@ -135,6 +135,7 @@ export default {
     this.email = urlParams.get('email');
     this.demo = urlParams.get('demo');
 
+    this.initLocalStorageData();
     this.setChannelGroup(this.group);
     this.setDemoMode(this.demo);
     await this.loadAccountFeatures();
@@ -163,18 +164,6 @@ export default {
         duration: -1
       }); 
       throw e;
-    }
-
-    try {
-      this.setUuid(localStorage.getItem('uuid'));
-    } catch (e) {
-      this.$notify({
-        group: 'app',
-        type: 'error',
-        title: 'Browser Storage Disabled',
-        text: 'Your session cannot be saved.',
-        duration: -1
-      });
     }
 
     await this.loginUser({

@@ -25,6 +25,7 @@ export default new Vuex.Store({
     signUpEmail: '',
     sidebarOpen: false,
     uuid: null,
+    token: null,
     channelsInit: false,
     channelGroup: null,
     channelGroupConnected: false,
@@ -127,15 +128,6 @@ export default new Vuex.Store({
     },
     channelById: (state) => (channelId) => {
       return state.channels.find(({ id }) => id === channelId);
-    },
-    token: () => {
-      try {
-        return localStorage.getItem('token');
-      } catch (e) {
-        console.log('Unable to get token', e);
-      }
-
-      return;
     }
   },
   mutations: {
@@ -163,13 +155,21 @@ export default new Vuex.Store({
     setDemoMode(state, enabled) {
       state.demoMode = enabled;
     },
+    initLocalStorageData(state) {
+      try {
+        state.uuid = localStorage.getItem('uuid');
+        state.token = localStorage.getItem('token');
+      } catch (e) {
+        console.log('Unable to load local storage', e);
+      }
+    },
     setUuid(state, uuid) {
       state.uuid = uuid;
       if (!state.demoMode) {
         try {
           localStorage.setItem('uuid', uuid);
         } catch (e) {
-          console.log('Unable to set uuid', e);       
+          console.log('Unable to set uuid', e);
         }
       }
     },
@@ -511,10 +511,10 @@ export default new Vuex.Store({
       });
       dispatch('stopTyping');
     },
-    async removeMessage({ getters }, { messageId, channelId }) {
+    async removeMessage({ state }, { messageId, channelId }) {
       await axios.delete(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me/chat/channel/${channelId}/message/${messageId}`, {
         headers: {
-          Authorization: `Bearer ${getters.token}`
+          Authorization: `Bearer ${state.token}`
         }
       });
     },
@@ -660,9 +660,8 @@ export default new Vuex.Store({
         }
       }
     },
-    async verifyAdmin({ state, commit, getters }) {
-      const token = getters.token;
-      if (!token) {
+    async verifyAdmin({ state, commit }) {
+      if (!state.token) {
         commit('setAdmin', false);
         return;
       }
@@ -673,7 +672,7 @@ export default new Vuex.Store({
           }
         } = await axios.get(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me`, {
           headers: {
-            Authorization: 'Bearer ' + token
+            Authorization: 'Bearer ' + state.token
           }
         });
         if (state.channelGroup === accountName) {
