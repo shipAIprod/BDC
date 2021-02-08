@@ -148,7 +148,7 @@ export default {
         duration: -1
       }); 
     }
-
+    Sentry.captureException('hi');
     try {
       await Promise.all([
         this.loadSettings(),
@@ -163,7 +163,7 @@ export default {
         text: 'please contact support.',
         duration: -1
       }); 
-      throw e;
+      Sentry.captureException(e);
     }
 
     await this.loginUser({

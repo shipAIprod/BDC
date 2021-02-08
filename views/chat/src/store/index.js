@@ -2,6 +2,7 @@ import Vue from 'vue';
 import Vuex from 'vuex';
 import PubNub from 'pubnub';
 import axios from 'axios';
+import Sentry from '';
 
 import User from '@/classes/User';
 import Channel from '@/classes/Channel';
@@ -146,7 +147,7 @@ export default new Vuex.Store({
     countApiFailure(state, e) {
       state.apiFailures++;
       if (state.apiFailures > MAX_API_FAILURES) {
-        throw e;
+        Sentry.captureException(e);
       }
     },
     setChatEnabled(state, enabled) {
