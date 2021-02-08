@@ -2,8 +2,8 @@
   <section v-bind:class="[{
     fontLoaded,
     'voting-disabled': !votingEnabled || !isVoteable,
-    'has-voted': votingComplete,
-    'show-results': (isVoteable && votingComplete && WEBResultsEnabled === true) || (!isVoteable && WEBOnPollClosing === 'results'),
+    'has-voted': votingComplete || view === 'correctAnswer',
+    'show-results': (view === 'correctAnswer' && WEBResultsEnabled === true) || (isVoteable && votingComplete && WEBResultsEnabled === true) || (!isVoteable && WEBOnPollClosing === 'results'),
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square',
     'has-multi-select': showMultiVote
@@ -17,7 +17,7 @@
           correct: option.correct,
           disabled: !option.selected && selectedMaxOptions
         }]"
-        :disabled="!option.selected && selectedMaxOptions"
+        :disabled="(!option.selected && selectedMaxOptions) || view === 'correctAnswer'"
         v-for="(option, index) in options" :key="option.id"
       >
         <div class="swbar">
@@ -83,14 +83,14 @@ export default {
       'cornerStyle',
       'loaded',
       'fontLoaded',
-      'showTimer',
       'WEBNextType',
       'WEBOnPollClosing',
       'WEBResultsEnabled',
       'isActive'
     ]),
     ...mapState('voter', [
-      'authType'
+      'authType',
+      'view'
     ]),
     ...mapGetters('poll', [
       'isVoteable',
@@ -132,6 +132,7 @@ export default {
     },
     async _submitVote(option, event) {
       event.preventDefault();
+      if (this.view === 'correctAnswer') return;
       // const recaptchaToken = await this.$recaptcha('vote');
       this.toggleSelection(option.id);
       !this.showMultiVote && await this.vote({

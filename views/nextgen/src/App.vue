@@ -8,7 +8,7 @@
     </transition>
     <SignUp v-if="view === 'signup'" />
     <Leaderboard v-if="view === 'leaderboard'" />
-    <div class="swpoll-content" v-if="view === 'poll'">
+    <div class="swpoll-content" v-if="['poll', 'correctAnswer'].includes(view)">
       <Admin v-if="showAdmin" />
       <transition name="preloader">
         <Preloader v-if="!loaded" />
@@ -35,7 +35,12 @@
 </template>
 
 <script>
-import { mapState, mapGetters, mapActions } from 'vuex';
+import {
+  mapState,
+  mapGetters,
+  mapActions,
+  mapMutations
+} from 'vuex';
 
 import Admin from './components/Admin';
 import NavHeader from './components/NavHeader';
@@ -82,7 +87,6 @@ export default {
     ...mapState('poll', [
       'activeLinkParams',
       'showAdmin',
-      'showTimer',
       'headerImage',
       'showThankYou',
       'loaded',
@@ -100,7 +104,8 @@ export default {
       'authType',
       'isAuthenticated',
       'showAuthHeader',
-      'view'
+      'view',
+      'showTimer'
     ]),
     ...mapGetters('poll', [
       'fontFamilyCSS',
@@ -160,7 +165,11 @@ export default {
     ]),
     ...mapActions('voter', [
       'switchView',
-      'checkForValidSession'
+      'checkForValidSession',
+      'loadHashSettings'
+    ]),
+    ...mapMutations('voter', [
+      'setHashSettings'
     ]),
     parseQueryParams() {
       var queryString = window.location.href.split('?')[1] || '';
@@ -182,6 +191,10 @@ export default {
       text: 'For the best experience, use Chrome or Firefox',
       duration: -1
     });
+    window.addEventListener('hashchange', () => {
+      this.loadHashSettings();
+    });
+    this.loadHashSettings();
     try {
       this.loadFont({
         id: this.fontId,
