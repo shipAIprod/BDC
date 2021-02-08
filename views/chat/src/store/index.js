@@ -699,7 +699,7 @@ export default new Vuex.Store({
         const { data: settings } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/settings`);
         commit('setVisualSettings', settings);
       } catch (e) {
-        commit('countApiFailure');
+        commit('countApiFailure', e);
         await dispatch('sleep', 5000);
         await dispatch('loadSettings');
       }
@@ -717,7 +717,7 @@ export default new Vuex.Store({
           });
         }));
       } catch (e) {
-        commit('countApiFailure');
+        commit('countApiFailure', e);
         await dispatch('sleep', 5000);
         await dispatch('loadChannels');
       }
@@ -736,7 +736,7 @@ export default new Vuex.Store({
         }));
         state.demoMode && commit('addUser', state.demoUser);
       } catch (e) {
-        commit('countApiFailure');
+        commit('countApiFailure', e);
         await dispatch('sleep', 5000);
         await dispatch('loadUsers');
       }
