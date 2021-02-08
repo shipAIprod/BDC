@@ -147,7 +147,7 @@ export default new Vuex.Store({
     countApiFailure(state, e) {
       state.apiFailures++;
       if (state.apiFailures > MAX_API_FAILURES) {
-        Sentry.captureException(e);
+        // Sentry.captureException(e);
       }
     },
     setChatEnabled(state, enabled) {
