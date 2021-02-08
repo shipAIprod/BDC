@@ -149,7 +149,7 @@ export default {
         duration: -1
       }); 
     }
-    Sentry.captureException('hi');
+
     try {
       await Promise.all([
         this.loadSettings(),
