@@ -1,28 +1,36 @@
 <template>
   <section>
-    <div class="swpoll-content">
-      Leaderboard
-      <ul>
+    <div class="v-align">
+      <div class="inner">
+        <h2>Leaderboard</h2>
         <transition-group appear name="option-list" tag="ul">
-          <li v-for="(ranking, index) in rankings" :key="ranking.voterId" :class="[`rank item${index + 1}`]">
-            <div class="order-number">
-              <p>{{ index + 1 }}</p>
+          <li
+            :class="[`option-list swpoll-vote item${index + 1} showanswer`]"
+            v-for="(ranking, index) in rankings" :key="ranking.voterId"
+          >
+            <div class="swbar">
+              <div class="swbar-bar" :style="{ width: `${ranking.points || 0}%` }"></div>
+            </div>
+            <p class="swperc">
+              <span class="swvalue">{{ranking.points || 0}}</span>
+            </p>
+            <div class="swimg">
+              <div class="v-align">
+                <div class="inner">{{index + 1}}</div>
+              </div>
             </div>
             <div class="text">
-              <p>{{ ranking.name }}</p>
+              <p>Sample Text</p>
             </div>
-            <p class="points">
-              <span class="swvalue">{{ ranking.points || 0 }}</span>
-            </p>
           </li>
         </transition-group>
-      </ul>
+      </div>
     </div>
   </section>
 </template>
 
 <script>
-import {mapActions} from 'vuex';
+import { mapActions } from 'vuex';
 
 export default {
   name: 'Leaderboard',
@@ -47,24 +55,69 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.rank {
+section {
+  position: absolute;
+  top: 40px;
+  left: 40px;
+  right: 40px;
+  bottom: 40px;
+  margin: 0 auto;
+  min-width: 140px;
+  z-index: 100;
+  text-align: center;
+
+  > .v-align {
+    display: table;
+    margin: 0 auto;
+    height: 100%;
+
+    > .inner {
+      display: table-cell;
+      vertical-align: middle;
+    }
+  }
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+  display: inline-block;
+}
+
+h2 {
+  margin: 0 18px;
+  font-size: var(--question-fontsize);
+  color: var(--question-color);
+  transition: all 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+  text-align: left;
+}
+
+.swpoll-vote {
   display: flex;
   align-items: center;
   position: relative;
   color: var(--answer-color);
   box-shadow: inset 0 0 0 var(--answer-borderwidth) var(--answer-bordercolor);
   transition: transform 900ms cubic-bezier(0.230, 1.000, 0.320, 1.000),
-  box-shadow 350ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+              box-shadow 350ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   border-radius: var(--answer-radius);
   padding: var(--answer-padding-ver) var(--answer-padding-hor);
   text-decoration: none !important;
   margin-bottom: var(--answer-bottommargin);
   margin-right: 1px;
   transition: .3s ease-out;
-  transform: scale(1) translate3d(0, 0, 0);
+  transform: scale(1) translate3d(0,0,0);
   opacity: 1;
   backdrop-filter: blur(4px);
   min-height: var(--answer-min-height);
+  text-align: left;
+
+  @media screen and (min-aspect-ratio: "2.5/1") {
+    float: left;
+    width: calc(33.333% - 10px);
+    margin-left: 5px;
+    margin-right: 5px;
+  }
 
   p {
     margin: 0;
@@ -75,17 +128,120 @@ export default {
     flex: 1 1 auto;
     position: relative;
     z-index: 1;
+
+    p {
+      font-size: var(--answer-fontsize);
+
+      span {
+        display: inline;
+
+        &.animateLetter {
+          animation: letterPop ease-in-out .35s;
+          animation-iteration-count: 1;
+          animation-fill-mode: forwards;
+          position: relative;
+        }
+      }
+    }
   }
 
-  .order-number {
+  .swbar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--answer-radius);
+    overflow: hidden;
+    transform: translate3d(0, 0, 0);
+    transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    .swbar-bar {
+      background: var(--result-bar-bg);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+      height: 100%;
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  .swperc {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 1;
     transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
     z-index: 1;
+  }
+
+  .swimg {
+    width: var(--answer-img-width);
+    height: var(--answer-img-height);
+    border-radius: var(--answer-img-radius);
+    overflow: hidden;
     margin: -2px;
     margin-left: -10px;
     margin-right: 14px;
-  }
+    flex: 0 0 auto;
+    transition: all 2500ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform: scale(1);
+    text-align: center;
+    background: rgba(255,255,255,0.1);
 
+    > .v-align {
+      display: table;
+      margin: 0 auto;
+      height: 100%;
+
+      > .inner {
+        display: table-cell;
+        vertical-align: middle;
+      }
+    }
+  }
 }
 
+.style-square {
 
+  .swpoll-vote {
+    border-radius: 4px;
+
+    .swbar {
+      border-radius: 4px;
+    }
+  }
+}
+
+.option-list-enter-active {
+  transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.option-list-enter {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.option-list-enter-to {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.fontLoaded {
+
+  .text {
+    opacity: 1;
+  }
+
+  .swpoll-vote {
+    
+    &.disabled {
+      opacity: 0.5;
+    }
+  }
+}
 </style>
