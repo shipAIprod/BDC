@@ -672,7 +672,7 @@ export default new Vuex.Store({
           }
         } = await axios.get(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me`, {
           headers: {
-            Authorization: 'Bearer ' + state.token
+            Authorization: `Bearer ${state.token}`
           }
         });
         if (state.channelGroup === accountName) {
