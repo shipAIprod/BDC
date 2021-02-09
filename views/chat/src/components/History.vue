@@ -335,8 +335,7 @@ p.empty {
     box-sizing: border-box;
     border-radius: 4px;
     border: 0;
-    background: rgb(47,49,56);
-    opacity: 0.5;
+    background: #2bbd7e;
     cursor: pointer;
 
     .spinner {
