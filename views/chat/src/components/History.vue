@@ -28,7 +28,7 @@
             :icon="['fas', 'plug']"
             type="info"
           />
-          <button @click="initChannelMessages">
+          <button @click="reload" :disabled="processing">
             <span class="spinner" v-if="processing">
               <fa-icon
                 icon="spinner" 
@@ -70,7 +70,7 @@
 </template>
 
 <script>
-import { mapGetters, mapMutations, mapState } from 'vuex';
+import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
 
 import Notification from '@/components/Notification';
 import Message from '@/components/Message';
@@ -80,6 +80,11 @@ export default {
   components: {
     Message,
     Notification
+  },
+  data() {
+    return {
+      processing: false
+    }
   },
   computed: {
     emptyText() {
@@ -133,8 +138,16 @@ export default {
       const el = document.getElementById('messages');
       el.scrollTop = el.scrollHeight;
     },
+    reload() {
+      this.processing = true;
+      await this.initChannelMessages();
+      this.processing = false;
+    },
     ...mapMutations([
       'setSidebarOpen'
+    ]),
+    ...mapActions([
+      'initChannelMessages'
     ])
   },
   updated() {
