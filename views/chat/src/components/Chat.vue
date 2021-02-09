@@ -25,7 +25,7 @@
     </transition>
     <section class="messenger" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
       <transition appear name="fade">
-        <Messenger v-if="activeChannel" />
+        <Messenger v-if="activeChannel && false" />
       </transition>
       <transition appear name="fade">
         <div v-if="!activeChannel && init" class="v-align">
