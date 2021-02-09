@@ -346,7 +346,8 @@ p.empty {
     box-sizing: border-box;
     border-radius: 4px;
     border: 0;
-    background: #2bbd7e;
+    background: rgb(47, 49, 56);
+    opacity: 0.5;
     cursor: pointer;
 
     @media only screen and (max-width: 768px) {
