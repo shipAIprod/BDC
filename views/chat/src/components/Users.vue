@@ -25,7 +25,7 @@
     <hr v-if="recentUsers.length" />
 
     <virtual-list
-      style="height: 400px; overflow-y: auto;"
+      class="list"
       :data-key="'channelId'"
       :data-sources="activeUsers"
       :data-component="channelRowVirtualItem"
@@ -82,6 +82,19 @@ export default {
 <style scoped lang="scss">
 section {
   margin: 0 0 20px;
+  display: flex;
+  flex-flow: column;
+  align-items: stretch;
+  height: 100%;
+
+  > * {
+    flex: 0 1 auto;
+  }
+
+  .list {
+    flex: 1 1 auto;
+    overflow-y: auto;
+  }
 }
 
 h5 {
