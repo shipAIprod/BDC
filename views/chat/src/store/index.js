@@ -534,9 +534,6 @@ export default new Vuex.Store({
       try {
         let messages = [];
         let startTimeToken = 0;
-        if (startTimeToken === 0) {
-          throw 'error';
-        }
         do {
           const {
             messages: newMessages,
