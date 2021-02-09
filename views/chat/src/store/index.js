@@ -712,7 +712,7 @@ export default new Vuex.Store({
         if (!commit('countApiFailure')) {
           return;
         }
-        await dispatch('sleep', 5000);
+        await dispatch('sleep', 3000);
         await dispatch('loadSettings');
       }
     },
@@ -733,7 +733,7 @@ export default new Vuex.Store({
         if (!commit('countApiFailure')) {
           return;
         }
-        await dispatch('sleep', 5000);
+        await dispatch('sleep', 3000);
         await dispatch('loadChannels');
       }
     },
@@ -755,7 +755,7 @@ export default new Vuex.Store({
         if (!commit('countApiFailure')) {
           return;
         }
-        await dispatch('sleep', 5000);
+        await dispatch('sleep', 3000);
         await dispatch('loadUsers');
       }
     },
