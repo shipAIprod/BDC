@@ -25,7 +25,7 @@
         <div class="inner">
           <Notification
             :message="'Unable to load messages'"
-            :icon="['fas', 'paper-plane']"
+            :icon="['fas', 'plug']"
             type="info"
           />
           <button @click="initChannelMessages">
@@ -296,12 +296,39 @@ p.empty {
 
   > .v-align {
     display: table;
-    width: 100%;
+    margin: 0 auto;
     height: 100%;
 
     > .inner {
       display: table-cell;
       vertical-align: middle;
+    }
+  }
+
+  button {
+    margin: 14px 0 0 0;
+    width: 100%;
+    font-size: 16px;
+    font-family: "Poppins";
+    text-align: center;
+    height: 40px;
+    padding: 0 15px;
+    color: #fff;
+    box-sizing: border-box;
+    border-radius: 4px;
+    border: 0;
+    background: #2bbd7e;
+    cursor: pointer;
+
+    .spinner {
+      position: relative;
+      left: -20px;
+      width: 20px;
+      margin: 0 -20px 0 0;
+    }
+
+    &:disabled {
+      cursor: default;
     }
   }
 }
