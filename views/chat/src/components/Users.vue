@@ -73,7 +73,7 @@ export default {
     updateSort() {
       this.sortUsers();
       console.log(this.users.length);
-      this.userSortTimeout = setTimeout(this.updateSort, this.users.length * 10);
+      this.userSortTimeout = setTimeout(this.updateSort, this.activeUsers.length * 10);
     }
   },
   created() {
