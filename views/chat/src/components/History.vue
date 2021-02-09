@@ -28,8 +28,6 @@
             :icon="['fas', 'exclamation-circle']"
             type="info"
           />
-        </div>
-        <div class="inner">
           <button @click="reload" :disabled="processing">
             <span class="spinner" v-if="processing">
               <fa-icon
@@ -321,7 +319,7 @@ p.empty {
   }
 
   button {
-    margin: 0 0 0 10px;
+    margin: 10px 0 0 0;
     width: 100%;
     font-size: 16px;
     font-family: "Poppins";
@@ -338,7 +336,9 @@ p.empty {
 
     .spinner {
       position: relative;
+      left: -20px;
       width: 20px;
+      margin: 0 -20px 0 0;
     }
 
     &:disabled {
