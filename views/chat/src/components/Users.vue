@@ -73,10 +73,10 @@ export default {
   },
   created() {
     this.sortUsers();
-    this.userSortTimeout = setInterval(this.sortUsers, 2500);
+    // this.userSortTimeout = setInterval(this.sortUsers, 2500);
   },
   destroy() {
-    clearInterval(this.userSortTimeout);
+    // clearInterval(this.userSortTimeout);
   }
 }
 </script>
