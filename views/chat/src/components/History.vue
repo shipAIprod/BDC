@@ -42,6 +42,7 @@
         />
       </div>
       <p v-if="activeChannel.init" class="empty">{{emptyText}}</p>
+      <p v-if="activeChannel.error" class="empty">Unable to load messages</p>
       <div class="gap"></div>
     </div>
   </section>

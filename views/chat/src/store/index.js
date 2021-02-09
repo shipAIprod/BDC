@@ -268,10 +268,15 @@ export default new Vuex.Store({
       (state.activeChannel || {}).notificationCount = 0;
       state.sidebarOpen = false;
     },
+    setChannelError(state, channelId) {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      channel.error = true;
+    },
     setChannelMessages(state, { channelId, messages }) {
       const channel = state.channels.find(({ id }) => id === channelId);
       channel.messages = messages;
       channel.init = true;
+      channel.error = false;
     },
     setChannelSubscribed(state, channelId) {
       const channel = state.channels.find(({ id }) => id === channelId);
@@ -526,44 +531,51 @@ export default new Vuex.Store({
       });
     },
     async initChannelMessages({ state, commit, getters, dispatch }, channelId) {
-      let messages = [];
-      let startTimeToken = 0;
-      do {
-        const {
-          messages: newMessages,
-          startTimeToken: newStartTimeToken
-        } = await dispatch('loadAllMessages', { channelId, startTimeToken });
-        startTimeToken = newStartTimeToken;
-        messages = newMessages.concat(messages);
-      } while(messages.length > 0 && messages.length % 100 === 0);
+      try {
+        let messages = [];
+        let startTimeToken = 0;
+        if (startTimeToken === 0) {
+          throw 'error';
+        }
+        do {
+          const {
+            messages: newMessages,
+            startTimeToken: newStartTimeToken
+          } = await dispatch('loadAllMessages', { channelId, startTimeToken });
+          startTimeToken = newStartTimeToken;
+          messages = newMessages.concat(messages);
+        } while(messages.length > 0 && messages.length % 100 === 0);
 
-      commit('setChannelMessages', {
-        channelId,
-        messages: messages.filter(({ meta }) => {
-          return meta
-        }).map(({ timetoken, entry, meta }) => {
-          const message = new Message({
-            id: timetoken,
-            text: entry.text,
-            channelId: channelId,
-            sender: getters.userById(meta.senderUuid) || {
-              uuid: meta.senderUuid,
-              name: 'Unknown'
-            }
-          });
-          if (entry.file) {
-            message.text = entry.message.text;
-            message.attachment = state.chatApi.getFileUrl({
-              channel: channelId,
-              id: entry.file.id,
-              name: entry.file.name
+        commit('setChannelMessages', {
+          channelId,
+          messages: messages.filter(({ meta }) => {
+            return meta
+          }).map(({ timetoken, entry, meta }) => {
+            const message = new Message({
+              id: timetoken,
+              text: entry.text,
+              channelId: channelId,
+              sender: getters.userById(meta.senderUuid) || {
+                uuid: meta.senderUuid,
+                name: 'Unknown'
+              }
             });
-          } else {
-            message.text = entry.text;
-          }
-          return message;
-        })
-      });
+            if (entry.file) {
+              message.text = entry.message.text;
+              message.attachment = state.chatApi.getFileUrl({
+                channel: channelId,
+                id: entry.file.id,
+                name: entry.file.name
+              });
+            } else {
+              message.text = entry.text;
+            }
+            return message;
+          })
+        });
+      } catch (e) {
+        commit('setChannelError');
+      }
     },
     initChannels({ state, commit }, channels) {
       channels = channels.filter((channel) => !state.subscribers.includes(channel));
