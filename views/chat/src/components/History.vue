@@ -143,7 +143,7 @@ export default {
     async reload() {
       this.processing = true;
       await this.initChannelMessages(this.activeChannel.id);
-      this.processing = false;
+      // this.processing = false;
     },
     ...mapMutations([
       'setSidebarOpen'
@@ -352,6 +352,7 @@ p.empty {
     @media only screen and (max-width: 768px) {
       margin-top: 10px;
       margin-left: 0;
+      width: 100%;
     }
 
     .spinner {
