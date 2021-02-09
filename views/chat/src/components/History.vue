@@ -41,8 +41,13 @@
           :channelId="message.channelId"
         />
       </div>
+      <Notification
+        v-if="activeChannel.error"
+        :message="'Unable to load messages'"
+        :icon="['fas', 'paper-plane']"
+        type="error"
+      />
       <p v-if="activeChannel.init" class="empty">{{emptyText}}</p>
-      <p v-if="activeChannel.error" class="empty">Unable to load messages</p>
       <div class="gap"></div>
     </div>
   </section>
