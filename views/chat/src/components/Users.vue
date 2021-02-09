@@ -74,7 +74,7 @@ export default {
   },
   created() {
     this.sortUsers();
-    this.userSortTimeout = setInterval(this.sortUsers, 5000);
+    this.userSortTimeout = setInterval(this.sortUsers, 2500);
   },
   destroy() {
     clearInterval(this.userSortTimeout);
