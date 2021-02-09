@@ -20,6 +20,30 @@
       </div>
     </div>
     
+    <div class="error" v-if="activeChannel.error">
+      <div class="v-align">
+        <div class="inner">
+          <div class="notification">
+            <Notification
+              :message="'Unable to load messages'"
+              :icon="['fas', 'exclamation-circle']"
+              type="info"
+            />
+          </div>
+          <button @click="reload" :disabled="processing">
+            <span class="spinner" v-if="processing">
+              <fa-icon
+                icon="spinner" 
+                size="1x"
+                :spin="true"
+              />
+            </span>
+            Retry
+          </button>
+        </div>
+      </div>
+    </div>
+
     <div class="messages" id="messages">
       <div 
         class="day"
@@ -48,14 +72,21 @@
 </template>
 
 <script>
-import { mapGetters, mapMutations, mapState } from 'vuex';
+import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
 
+import Notification from '@/components/Notification';
 import Message from '@/components/Message';
 
 export default {
   name: 'History',
   components: {
-    Message
+    Message,
+    Notification
+  },
+  data() {
+    return {
+      processing: false
+    }
   },
   computed: {
     emptyText() {
@@ -109,8 +140,16 @@ export default {
       const el = document.getElementById('messages');
       el.scrollTop = el.scrollHeight;
     },
+    async reload() {
+      this.processing = true;
+      await this.initChannelMessages(this.activeChannel.id);
+      this.processing = false;
+    },
     ...mapMutations([
       'setSidebarOpen'
+    ]),
+    ...mapActions([
+      'initChannelMessages'
     ])
   },
   updated() {
@@ -260,6 +299,83 @@ p.empty {
 
   &:first-child {
     display: block;
+  }
+}
+
+.error {
+  position: absolute;
+  top: 0;
+  left: 20px;
+  right: 20px;
+  bottom: 0;
+
+  @media only screen and (max-width: 768px) {
+    left: 16px;
+    right: 16px;
+  }
+
+  > .v-align {
+    display: table;
+    margin: 0 auto;
+    height: 100%;
+
+    > .inner {
+      display: table-cell;
+      vertical-align: middle;
+    }
+  }
+
+  .notification {
+    display: inline-block;
+    margin: -1px 0 0 0;
+
+    @media only screen and (max-width: 768px) {
+      display: block;
+      margin-top: 0;
+    }
+  }
+
+  button {
+    margin: 0 0 0 10px;
+    font-size: 16px;
+    font-family: "Poppins";
+    text-align: center;
+    height: 40px;
+    padding: 0 15px;
+    color: #fff;
+    box-sizing: border-box;
+    border-radius: 4px;
+    border: 0;
+    background: rgb(47, 49, 56);
+    opacity: 0.5;
+    cursor: pointer;
+    transition: opacity 250ms ease-out;
+
+    @media only screen and (max-width: 768px) {
+      margin-top: 10px;
+      margin-left: 0;
+      width: 100%;
+    }
+
+    &:hover {
+      opacity: 0.7;
+    }
+
+    .spinner {
+      position: relative;
+      left: 0;
+      width: 20px;
+      margin: 0 0 0 0;
+
+      @media only screen and (max-width: 768px) {
+        left: -20px;
+        margin-right: -20px;
+      }
+    }
+
+    &:disabled {
+      cursor: default;
+    }
   }
 }
 </style>

@@ -2,6 +2,7 @@ import Vue from 'vue';
 import Vuex from 'vuex';
 import PubNub from 'pubnub';
 import axios from 'axios';
+import * as Sentry from '@sentry/vue';
 
 import User from '@/classes/User';
 import Channel from '@/classes/Channel';
@@ -9,8 +10,11 @@ import Message from '@/classes/Message';
 
 Vue.use(Vuex);
 
+const MAX_API_FAILURES = 10;
+
 export default new Vuex.Store({
   state: {
+    apiFailures: 0,
     isAdmin: false,
     chatEnabled: true,
     demoMode: false,
@@ -22,6 +26,7 @@ export default new Vuex.Store({
     signUpEmail: '',
     sidebarOpen: false,
     uuid: null,
+    token: null,
     channelsInit: false,
     channelGroup: null,
     channelGroupConnected: false,
@@ -124,9 +129,6 @@ export default new Vuex.Store({
     },
     channelById: (state) => (channelId) => {
       return state.channels.find(({ id }) => id === channelId);
-    },
-    token: () => {
-      return (localStorage || {}).token || (sessionStorage || {}).token;
     }
   },
   mutations: {
@@ -142,16 +144,32 @@ export default new Vuex.Store({
       console.error('WSS error', event);
     },
     SOCKET_RECONNECT() {},
+    countApiFailure(state) {
+      state.apiFailures++;
+      return state.apiFailures < MAX_API_FAILURES;
+    },
     setChatEnabled(state, enabled) {
       state.chatEnabled = enabled;
     },
     setDemoMode(state, enabled) {
       state.demoMode = enabled;
     },
+    initLocalStorageData(state) {
+      try {
+        state.uuid = localStorage.getItem('uuid');
+        state.token = localStorage.getItem('token');
+      } catch (e) {
+        console.log('Unable to load local storage', e);
+      }
+    },
     setUuid(state, uuid) {
       state.uuid = uuid;
       if (!state.demoMode) {
-        localStorage.uuid = uuid;
+        try {
+          localStorage.setItem('uuid', uuid);
+        } catch (e) {
+          console.log('Unable to set uuid', e);
+        }
       }
     },
     setHashVisualSettings(state) {
@@ -250,10 +268,15 @@ export default new Vuex.Store({
       (state.activeChannel || {}).notificationCount = 0;
       state.sidebarOpen = false;
     },
+    setChannelError(state, channelId) {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      channel.error = true;
+    },
     setChannelMessages(state, { channelId, messages }) {
       const channel = state.channels.find(({ id }) => id === channelId);
       channel.messages = messages;
       channel.init = true;
+      channel.error = false;
     },
     setChannelSubscribed(state, channelId) {
       const channel = state.channels.find(({ id }) => id === channelId);
@@ -492,10 +515,10 @@ export default new Vuex.Store({
       });
       dispatch('stopTyping');
     },
-    async removeMessage({ getters }, { messageId, channelId }) {
+    async removeMessage({ state }, { messageId, channelId }) {
       await axios.delete(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me/chat/channel/${channelId}/message/${messageId}`, {
         headers: {
-          Authorization: `Bearer ${getters.token}`
+          Authorization: `Bearer ${state.token}`
         }
       });
     },
@@ -508,44 +531,48 @@ export default new Vuex.Store({
       });
     },
     async initChannelMessages({ state, commit, getters, dispatch }, channelId) {
-      let messages = [];
-      let startTimeToken = 0;
-      do {
-        const {
-          messages: newMessages,
-          startTimeToken: newStartTimeToken
-        } = await dispatch('loadAllMessages', { channelId, startTimeToken });
-        startTimeToken = newStartTimeToken;
-        messages = newMessages.concat(messages);
-      } while(messages.length > 0 && messages.length % 100 === 0);
+      try {
+        let messages = [];
+        let startTimeToken = 0;
+        do {
+          const {
+            messages: newMessages,
+            startTimeToken: newStartTimeToken
+          } = await dispatch('loadAllMessages', { channelId, startTimeToken });
+          startTimeToken = newStartTimeToken;
+          messages = newMessages.concat(messages);
+        } while(messages.length > 0 && messages.length % 100 === 0);
 
-      commit('setChannelMessages', {
-        channelId,
-        messages: messages.filter(({ meta }) => {
-          return meta
-        }).map(({ timetoken, entry, meta }) => {
-          const message = new Message({
-            id: timetoken,
-            text: entry.text,
-            channelId: channelId,
-            sender: getters.userById(meta.senderUuid) || {
-              uuid: meta.senderUuid,
-              name: 'Unknown'
-            }
-          });
-          if (entry.file) {
-            message.text = entry.message.text;
-            message.attachment = state.chatApi.getFileUrl({
-              channel: channelId,
-              id: entry.file.id,
-              name: entry.file.name
+        commit('setChannelMessages', {
+          channelId,
+          messages: messages.filter(({ meta }) => {
+            return meta
+          }).map(({ timetoken, entry, meta }) => {
+            const message = new Message({
+              id: timetoken,
+              text: entry.text,
+              channelId: channelId,
+              sender: getters.userById(meta.senderUuid) || {
+                uuid: meta.senderUuid,
+                name: 'Unknown'
+              }
             });
-          } else {
-            message.text = entry.text;
-          }
-          return message;
-        })
-      });
+            if (entry.file) {
+              message.text = entry.message.text;
+              message.attachment = state.chatApi.getFileUrl({
+                channel: channelId,
+                id: entry.file.id,
+                name: entry.file.name
+              });
+            } else {
+              message.text = entry.text;
+            }
+            return message;
+          })
+        });
+      } catch (e) {
+        commit('setChannelError', channelId);
+      }
     },
     initChannels({ state, commit }, channels) {
       channels = channels.filter((channel) => !state.subscribers.includes(channel));
@@ -580,8 +607,8 @@ export default new Vuex.Store({
       getters.groupChannels.length && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async loginUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
-      if (localStorage.uuid || state.demoMode) {
-        const user = getters.userById(state.demoMode ? state.demoUser.uuid : localStorage.uuid);
+      if (state.uuid || state.demoMode) {
+        const user = getters.userById(state.demoMode ? state.demoUser.uuid : state.uuid);
         if (user) {
           commit('setUuid', user.uuid);
           if ((name || email || avatar) && !state.demoMode) {
@@ -592,6 +619,7 @@ export default new Vuex.Store({
                 avatar
               });
             } catch (e) {
+              Sentry.captureException(e);
               console.log('unable to update user');
             }
           }
@@ -641,9 +669,8 @@ export default new Vuex.Store({
         }
       }
     },
-    async verifyAdmin({ state, commit, getters }) {
-      const token = getters.token;
-      if (!token) {
+    async verifyAdmin({ state, commit }) {
+      if (!state.token) {
         commit('setAdmin', false);
         return;
       }
@@ -654,7 +681,7 @@ export default new Vuex.Store({
           }
         } = await axios.get(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me`, {
           headers: {
-            Authorization: 'Bearer ' + token
+            Authorization: `Bearer ${state.token}`
           }
         });
         if (state.channelGroup === accountName) {
@@ -672,37 +699,65 @@ export default new Vuex.Store({
         const { data: features } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/features`);
         commit('setChatEnabled', features.chat);
       } catch (e) {
+        Sentry.captureException(e);
         commit('setChatEnabled', false);
       }
     },
-    async loadSettings({ commit, state }) {
-      const { data: settings } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/settings`);
-      commit('setVisualSettings', settings);
+    async loadSettings({ commit, state, dispatch }) {
+      try {
+        const { data: settings } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/settings`);
+        commit('setVisualSettings', settings);
+      } catch (e) {
+        Sentry.captureException(e);
+        if (!commit('countApiFailure')) {
+          return;
+        }
+        await dispatch('sleep', 3000);
+        await dispatch('loadSettings');
+      }
     },
-    async loadChannels({ commit, state }) {
-      const { data: channels } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channels`);
-      commit('setChannels', channels.map(({ id, name, avatar, description }) => {
-        return new Channel({
-          id,
-          name,
-          avatar,
-          description,
-          type: 'group'
-        });
-      }));
+    async loadChannels({ commit, state, dispatch }) {
+      try {
+        const { data: channels } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channels`);
+        commit('setChannels', channels.map(({ id, name, avatar, description }) => {
+          return new Channel({
+            id,
+            name,
+            avatar,
+            description,
+            type: 'group'
+          });
+        }));
+      } catch (e) {
+        Sentry.captureException(e);
+        if (!commit('countApiFailure')) {
+          return;
+        }
+        await dispatch('sleep', 3000);
+        await dispatch('loadChannels');
+      }
     },
-    async loadUsers({ commit, state }) {
-      const { data: users } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guests`);
-      commit('setUsers', users.map(({ id: uuid, name, email, custom: { avatar, sponsor } }) => {
-        return new User({
-          uuid,
-          name,
-          email,
-          avatar,
-          sponsor
-        });
-      }));
-      state.demoMode && commit('addUser', state.demoUser);
+    async loadUsers({ dispatch, commit, state }) {
+      try {
+        const { data: users } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guests`)
+        commit('setUsers', users.map(({ id: uuid, name, email, custom: { avatar, sponsor } }) => {
+          return new User({
+            uuid,
+            name,
+            email,
+            avatar,
+            sponsor
+          });
+        }));
+        state.demoMode && commit('addUser', state.demoUser);
+      } catch (e) {
+        Sentry.captureException(e);
+        if (!commit('countApiFailure')) {
+          return;
+        }
+        await dispatch('sleep', 3000);
+        await dispatch('loadUsers');
+      }
     },
     removeUser({ commit, dispatch }, { channelId, uuid }) {
       dispatch('removeChannel', channelId);
@@ -823,11 +878,12 @@ export default new Vuex.Store({
       });
     },
     initChatApi({ state, commit }) {
-      commit('setChatApi', new PubNub({
+      const chatApi = new PubNub({
         publishKey: process.env.VUE_APP_PUBNUB_PUBLISH_KEY,
         subscribeKey: process.env.VUE_APP_PUBNUB_SUBSCRIBE_KEY,
         uuid: state.uuid
-      }));
+      });
+      commit('setChatApi', chatApi);
     },
     async initChat({ dispatch, getters }) {
       dispatch('initActiveUser');

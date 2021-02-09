@@ -114,7 +114,8 @@ export default {
       'setSidebarOpen',
       'showSignUp',
       'setChatEnabled',
-      'setDemoMode'
+      'setDemoMode',
+      'initLocalStorageData'
     ]),
     ...mapActions([
       'loginUser',
@@ -134,6 +135,7 @@ export default {
     this.email = urlParams.get('email');
     this.demo = urlParams.get('demo');
 
+    this.initLocalStorageData();
     this.setChannelGroup(this.group);
     this.setDemoMode(this.demo);
     await this.loadAccountFeatures();
@@ -146,11 +148,22 @@ export default {
         duration: -1
       }); 
     }
-    await Promise.all([
-      this.loadSettings(),
-      this.loadUsers(),
-      this.loadChannels()
-    ]);
+
+    try {
+      await Promise.all([
+        this.loadSettings(),
+        this.loadUsers(),
+        this.loadChannels()
+      ]);
+    } catch (e) {
+      this.$notify({
+        group: 'app',
+        type: 'error',
+        title: 'Something Went Wrong',
+        text: 'please contact support.',
+        duration: -1
+      });
+    }
 
     await this.loginUser({
       name: this.name,
