@@ -349,6 +349,7 @@ p.empty {
     background: rgb(47, 49, 56);
     opacity: 0.5;
     cursor: pointer;
+    transition: opacity 250ms ease-out;
 
     @media only screen and (max-width: 768px) {
       margin-top: 10px;
