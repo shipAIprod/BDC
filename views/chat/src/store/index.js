@@ -306,13 +306,10 @@ export default new Vuex.Store({
       const channel = state.channels.find(({ id }) => id === channelId);
       !channel.typingUsers.some(({ uuid }) => uuid === user.uuid) && channel.typingUsers.push(user);
     },
-    removeTypingUserFromChannel(state, { channelId, userUuid }) {
+    removeTypingUserFromChannel(state, { channelId, user }) {
       const channel = state.channels.find(({ id }) => id === channelId);
-      if (channel) {
-        channel.typingUsers = channel.typingUsers.filter((user) => {
-          user && user.uuid !== userUuid
-        });
-      }
+      const userIndex = channel.typingUsers.findIndex(({ uuid }) => uuid === user.uuid);
+      userIndex !== -1 && channel.typingUsers.splice(userIndex, 1);
     },
     setSidebarOpen(state, isOpen) {
       state.sidebarOpen = isOpen;
@@ -842,14 +839,14 @@ export default new Vuex.Store({
               state.typingAfkIntervals[typingId] = setTimeout(() => {
                 commit('removeTypingUserFromChannel', {
                   channelId: e.channel,
-                  userUuid: e.publisher
+                  user: getters.userById(e.publisher)
                 });
               }, 10000);
               break;
             case 'typing_off':
               commit('removeTypingUserFromChannel', {
                 channelId: e.channel,
-                userUuid: e.publisher
+                user: getters.userById(e.publisher)
               });
               break;
           }
