@@ -23,6 +23,7 @@
             v-model="message"
             :placeholder="placeholder"
             :style="{ backgroundColor: visualSettings.inputBackgroundColor }"
+            :disabled="(activeChannel || {}).error"
             @keyup="keyUp"
           />
         </div>

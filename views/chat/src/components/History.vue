@@ -56,12 +56,14 @@
 <script>
 import { mapGetters, mapMutations, mapState } from 'vuex';
 
+import Notification from '@/components/Notification';
 import Message from '@/components/Message';
 
 export default {
   name: 'History',
   components: {
-    Message
+    Message,
+    Notification
   },
   computed: {
     emptyText() {
