@@ -3,6 +3,7 @@ import Vuex from 'vuex';
 import PubNub from 'pubnub';
 import axios from 'axios';
 import * as Sentry from '@sentry/vue';
+import arraySort from 'array-sort';
 
 import User from '@/classes/User';
 import Channel from '@/classes/Channel';
@@ -138,54 +139,56 @@ export default new Vuex.Store({
       state.activeUser = user;
     },
     sortUsers(state) {
-      state.activeUsers = state.users
-        .filter(({ active, sponsor }) => state.users.length > 100 ? active || sponsor : true)
-        .filter(({ channelId }) => {
-          const channel = state.channels.find(({ id }) => id === channelId);
-          return !(channel && ((channel.messages || []).length || channel.notificationCount));
-        })
-        .sort((a, b) => {
-          if ((a.name || '').toLowerCase() > (b.name || '').toLowerCase()) {
-            return 1;
-          }
-          if ((a.name || '').toLowerCase() < (b.name || '').toLowerCase()) {
-            return -1;
-          }
-          return 0;
-        })
-        .sort((a, b) => {
-          if (a.sponsor && !b.sponsor) {
-            return -1;
-          }
-          if (!a.sponsor && b.sponsor) {
-            return 1;
-          }
-          return 0;
-        })
-        .sort((a, b) => {
-          if (a.active && !b.active) {
-            return -1;
-          }
-          if (!a.active && b.active) {
-            return 1;
-          }
-          return 0;
-        });
+      state.activeUsers = arraySort(
+        state.users
+          .filter(({ channelId }) => {
+            const channel = state.channels.find(({ id }) => id === channelId);
+            return !(channel && ((channel.messages || []).length || channel.notificationCount));
+          }),
+        ['name', 'sponsor', 'active']
+      );
 
-      state.recentUsers = state.users
-        .filter(({ channelId }) => {
-          const channel = state.channels.find(({ id }) => id === channelId);
-          return channel && ((channel.messages || []).length || channel.notificationCount);
-        })
-        .sort((a, b) => {
-          if (a.name > b.name) {
-            return 1;
-          }
-          if (a.name < b.name) {
-            return -1;
-          }
-          return 0;
-        });
+      state.recentUsers = arraySort(
+        state.users
+          .filter(({ channelId }) => {
+            const channel = state.channels.find(({ id }) => id === channelId);
+            return channel && ((channel.messages || []).length || channel.notificationCount);
+          }),
+        ['name']
+      );
+      // state.activeUsers = state.users
+      //   .filter(({ active, sponsor }) => state.users.length > 100 ? active || sponsor : true)
+      //   .filter(({ channelId }) => {
+      //     const channel = state.channels.find(({ id }) => id === channelId);
+      //     return !(channel && ((channel.messages || []).length || channel.notificationCount));
+      //   })
+      //   .sort((a, b) => {
+      //     if ((a.name || '').toLowerCase() > (b.name || '').toLowerCase()) {
+      //       return 1;
+      //     }
+      //     if ((a.name || '').toLowerCase() < (b.name || '').toLowerCase()) {
+      //       return -1;
+      //     }
+      //     return 0;
+      //   })
+      //   .sort((a, b) => {
+      //     if (a.sponsor && !b.sponsor) {
+      //       return -1;
+      //     }
+      //     if (!a.sponsor && b.sponsor) {
+      //       return 1;
+      //     }
+      //     return 0;
+      //   })
+      //   .sort((a, b) => {
+      //     if (a.active && !b.active) {
+      //       return -1;
+      //     }
+      //     if (!a.active && b.active) {
+      //       return 1;
+      //     }
+      //     return 0;
+      //   });
     },
     setUsers(state, users) {
       state.users = users;

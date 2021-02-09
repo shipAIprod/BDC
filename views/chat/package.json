@@ -17,6 +17,7 @@
     "@fortawesome/vue-fontawesome": "^2.0.0",
     "@sentry/tracing": "^5.29.0",
     "@sentry/vue": "^5.29.0",
+    "array-sort": "^1.0.0",
     "axios": "^0.21.0",
     "core-js": "^3.6.5",
     "css-vars-ponyfill": "^2.3.2",
