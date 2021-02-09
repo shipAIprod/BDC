@@ -26,7 +26,8 @@ export default {
 
     gamify: window.gamify,
     gamificationLinks: window.gamificationLinks,
-    hashSettings: {}
+    hashSettings: {},
+    startTime: null
   },
   getters: {
     getToken: () => {
@@ -110,6 +111,9 @@ export default {
     setTimer(state, period) {
       state.showTimer = true;
       state.timerLimit = period || 20;
+    },
+    setStartTime(state, date) {
+      state.startTime = date;
     }
   },
   actions: {
@@ -218,7 +222,11 @@ export default {
           userVoteLink
         }
       } = await axios.get(`${state.gamificationLinks.userVoteLinkGenerator}${state.authType}`);
-      await axios.post(userVoteLink, data, {
+      await axios.post(userVoteLink, {...data, ...{
+        startTime: state.startTime,
+          endTime: Date.now(),
+          period: state.timerLimit
+      }}, {
         headers: {
           Authorization: getters.getToken
         }
@@ -229,15 +237,15 @@ export default {
       const {
         view,
         timer,
-        period
+        period,
+        startTime
       } = state.hashSettings;
       commit('setView', view);
-      if (timer) {
-        commit('setTimer', period);
-      }
+      timer && commit('setTimer', period);
+      startTime && commit('setStartTime', startTime);
     },
     timeExpired() {
-      console.log('timeExpired'); // @todo 
+      console.log('timeExpired'); // @todo
     }
   }
 };
