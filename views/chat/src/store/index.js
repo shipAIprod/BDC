@@ -70,6 +70,7 @@ export default new Vuex.Store({
     },
     activeUsers(state) {
       return state.users
+        .filter(({ active }) => active)
         .filter(({ channelId }) => {
           const channel = state.channels.find(({ id }) => id === channelId);
           return !(channel && ((channel.messages || []).length || channel.notificationCount));
