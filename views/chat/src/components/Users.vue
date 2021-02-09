@@ -40,7 +40,7 @@
 </template>
 
 <script>
-import { mapGetters, mapState } from 'vuex';
+import { mapGetters, mapMutations, mapState } from 'vuex';
 
 import Notification from '@/components/Notification';
 import ChannelRow from '@/components/ChannelRow';
@@ -51,16 +51,33 @@ export default {
     Notification,
     ChannelRow
   },
+  data() {
+    return {
+      userSortTimeout: undefined
+    }
+  },
   computed: {
     ...mapGetters([
-      'activeUsers',
-      'recentUsers',
       'channelById',
       'visualSettings'
     ]),
     ...mapState([
-      'activeUser'
+      'activeUser',
+      'activeUsers',
+      'recentUsers'
     ])
+  },
+  methods: {
+    ...mapMutations([
+      'sortUsers'
+    ])
+  },
+  created() {
+    this.sortUsers();
+    this.userSortTimeout = setInterval(this.sortUsers, 5000);
+  },
+  destroy() {
+    clearInterval(this.userSortTimeout);
   }
 }
 </script>
