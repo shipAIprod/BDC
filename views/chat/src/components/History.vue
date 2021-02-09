@@ -25,7 +25,7 @@
         <div class="inner">
           <Notification
             :message="'Unable to load messages'"
-            :icon="['fas', 'plug']"
+            :icon="['fas', 'exclamation-circle']"
             type="info"
           />
         </div>
