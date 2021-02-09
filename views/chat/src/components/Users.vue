@@ -69,14 +69,17 @@ export default {
   methods: {
     ...mapMutations([
       'sortUsers'
-    ])
+    ]),
+    updateSort() {
+      this.sortUsers();
+      this.userSortTimeout = setTimeout(this.updateSort, 2500);
+    }
   },
   created() {
-    this.sortUsers();
-    this.userSortTimeout = setInterval(this.sortUsers, 10000);
+    this.updateSort();
   },
   destroy() {
-    clearInterval(this.userSortTimeout);
+    clearTimeout(this.userSortTimeout);
   }
 }
 </script>
