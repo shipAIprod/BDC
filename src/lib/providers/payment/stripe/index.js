@@ -11,7 +11,7 @@ export const getPaymentIntentsList = (customerId) => {
       customer: customerId
     });
   } catch (e) {
-    new BallotError({
+    throw new BallotError({
       message: err,
       id: 'GET_PAYMENT_INTENTS_LIST',
       status: 500
