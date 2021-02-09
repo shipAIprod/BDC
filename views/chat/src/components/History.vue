@@ -338,9 +338,9 @@ p.empty {
 
     .spinner {
       position: relative;
-      left: -20px;
+      left: -10px;
       width: 20px;
-      margin: 0 -20px 0 0;
+      margin: 0 -10px 0 0;
     }
 
     &:disabled {
