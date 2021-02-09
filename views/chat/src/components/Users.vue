@@ -97,9 +97,4 @@ hr {
   height: 1px;
   background: rgba(47,49,56,0.1);
 }
-
-.you {
-  opacity: 0.6;
-  padding: 0 0 0 8px;
-}
 </style>
