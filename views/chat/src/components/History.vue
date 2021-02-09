@@ -28,6 +28,8 @@
             :icon="['fas', 'plug']"
             type="info"
           />
+        </div>
+        <div class="inner">
           <button @click="reload" :disabled="processing">
             <span class="spinner" v-if="processing">
               <fa-icon
