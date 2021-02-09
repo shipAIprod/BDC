@@ -9,7 +9,7 @@
       :sponsor="source.sponsor"
       :enabled="visualSettings.userDirectMessaging"
       :show-status="true"
-      :you="activeUser && activeUser.uuid === user.uuid"
+      :you="activeUser && activeUser.uuid === source.uuid"
     />
   </div>
 </template>
