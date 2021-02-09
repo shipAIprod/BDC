@@ -20,6 +20,28 @@
       </div>
     </div>
     
+    <div class="error" v-if="activeChannel.error">
+      <div class="v-align">
+        <div class="inner">
+          <Notification
+            :message="'Unable to load messages'"
+            :icon="['fas', 'paper-plane']"
+            type="info"
+          />
+          <button @click="initChannelMessages">
+            <span class="spinner" v-if="processing">
+              <fa-icon
+                icon="spinner" 
+                size="1x"
+                :spin="true"
+              />
+            </span>
+            Retry
+          </button>
+        </div>
+      </div>
+    </div>
+
     <div class="messages" id="messages">
       <div 
         class="day"
@@ -41,12 +63,6 @@
           :channelId="message.channelId"
         />
       </div>
-      <Notification
-        v-if="activeChannel.error"
-        :message="'Unable to load messages'"
-        :icon="['fas', 'paper-plane']"
-        type="error"
-      />
       <p v-if="activeChannel.init" class="empty">{{emptyText}}</p>
       <div class="gap"></div>
     </div>
@@ -268,6 +284,25 @@ p.empty {
 
   &:first-child {
     display: block;
+  }
+}
+
+.error {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  > .v-align {
+    display: table;
+    width: 100%;
+    height: 100%;
+
+    > .inner {
+      display: table-cell;
+      vertical-align: middle;
+    }
   }
 }
 </style>
