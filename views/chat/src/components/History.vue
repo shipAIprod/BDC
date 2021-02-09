@@ -327,11 +327,16 @@ p.empty {
 
   .notification {
     display: inline-block;
+    margin: -1px 0 0 0;
+
+    @media only screen and (max-width: 768px) {
+      display: block;
+      margin-top: 0;
+    }
   }
 
   button {
     margin: 0 0 0 10px;
-    width: 100%;
     font-size: 16px;
     font-family: "Poppins";
     text-align: center;
@@ -343,6 +348,11 @@ p.empty {
     border: 0;
     background: #2bbd7e;
     cursor: pointer;
+
+    @media only screen and (max-width: 768px) {
+      margin-top: 10px;
+      margin-left: 0;
+    }
 
     .spinner {
       position: relative;
