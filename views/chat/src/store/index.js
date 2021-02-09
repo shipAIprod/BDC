@@ -139,7 +139,6 @@ export default new Vuex.Store({
     },
     sortUsers(state) {
       state.activeUsers = state.users
-        .filter(({ active, sponsor }) => active || sponsor)
         .filter(({ channelId }) => {
           const channel = state.channels.find(({ id }) => id === channelId);
           return !(channel && ((channel.messages || []).length || channel.notificationCount));
