@@ -62,6 +62,7 @@ export default {
       'visualSettings'
     ]),
     ...mapState([
+      'users',
       'activeUser',
       'activeUsers',
       'recentUsers'
