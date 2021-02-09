@@ -356,6 +356,10 @@ p.empty {
       width: 100%;
     }
 
+    &:hover {
+      opacity: 0.7;
+    }
+
     .spinner {
       position: relative;
       left: 0;
