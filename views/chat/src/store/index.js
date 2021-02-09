@@ -574,7 +574,7 @@ export default new Vuex.Store({
           })
         });
       } catch (e) {
-        commit('setChannelError');
+        commit('setChannelError', channelId);
       }
     },
     initChannels({ state, commit }, channels) {
