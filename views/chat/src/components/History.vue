@@ -23,13 +23,13 @@
     <div class="error" v-if="activeChannel.error">
       <div class="v-align">
         <div class="inner">
-          <Notification
-            :message="'Unable to load messages'"
-            :icon="['fas', 'exclamation-circle']"
-            type="info"
-          />
-        </div>
-        <div class="inner">
+          <div class="notification">
+            <Notification
+              :message="'Unable to load messages'"
+              :icon="['fas', 'exclamation-circle']"
+              type="info"
+            />
+          </div>
           <button @click="reload" :disabled="processing">
             <span class="spinner" v-if="processing">
               <fa-icon
@@ -323,6 +323,10 @@ p.empty {
       display: table-cell;
       vertical-align: middle;
     }
+  }
+
+  .notification {
+    display: inline-block;
   }
 
   button {
