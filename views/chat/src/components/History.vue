@@ -138,7 +138,7 @@ export default {
       const el = document.getElementById('messages');
       el.scrollTop = el.scrollHeight;
     },
-    reload() {
+    async reload() {
       this.processing = true;
       await this.initChannelMessages();
       this.processing = false;
