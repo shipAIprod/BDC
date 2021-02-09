@@ -57,6 +57,11 @@ export default {
     }
   },
   computed: {
+    sortDelay() {
+      const MIN = 1000;
+      const delay = 1000 * (1 - this.activeUsers.length * 5);
+      return MIN > delay ? MIN : delay;
+    },
     ...mapGetters([
       'channelById',
       'visualSettings'
@@ -70,14 +75,18 @@ export default {
   methods: {
     ...mapMutations([
       'sortUsers'
-    ])
+    ]),
+    sortInterval() {
+      this.sortUsers();
+      this.userSortTimeout = setTimeout(this.sortUsers, 5000);
+    }
   },
   created() {
     this.sortUsers();
-    this.userSortTimeout = setInterval(this.sortUsers, 2500);
+    this.sortInterval();
   },
   destroy() {
-    clearInterval(this.userSortTimeout);
+    clearTimeout(this.userSortTimeout);
   }
 }
 </script>
