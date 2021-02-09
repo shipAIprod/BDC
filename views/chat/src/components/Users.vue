@@ -72,7 +72,8 @@ export default {
     ]),
     updateSort() {
       this.sortUsers();
-      this.userSortTimeout = setTimeout(this.updateSort, 2500);
+      const delay = this.activeUsers.length * 10;
+      this.userSortTimeout = setTimeout(this.updateSort, delay < 2500 ? 2500 : delay);
     }
   },
   created() {
