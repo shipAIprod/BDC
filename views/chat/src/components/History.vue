@@ -303,9 +303,14 @@ p.empty {
 .error {
   position: absolute;
   top: 0;
-  left: 0;
-  right: 0;
+  left: 20px;
+  right: 20px;
   bottom: 0;
+
+  @media only screen and (max-width: 768px) {
+    left: 16px;
+    right: 16px;
+  }
 
   > .v-align {
     display: table;
