@@ -26,7 +26,7 @@
 
     <virtual-list
       class="list"
-      :data-key="'channelId'"
+      :data-key="'uuid'"
       :data-sources="activeUsers"
       :data-component="channelRowVirtualItem"
       :estimate-size="39"
