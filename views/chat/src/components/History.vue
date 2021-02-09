@@ -140,7 +140,7 @@ export default {
     },
     async reload() {
       this.processing = true;
-      await this.initChannelMessages();
+      await this.initChannelMessages(this.activeChannel.id);
       this.processing = false;
     },
     ...mapMutations([
