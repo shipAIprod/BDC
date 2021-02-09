@@ -94,6 +94,7 @@ section {
   .list {
     flex: 1 1 auto;
     overflow-y: auto;
+    height: 300px;
   }
 }
 
