@@ -224,8 +224,8 @@ export default {
       } = await axios.get(`${state.gamificationLinks.userVoteLinkGenerator}${state.authType}`);
       await axios.post(userVoteLink, {...data, ...{
         startTime: state.startTime,
-          endTime: Date.now(),
-          period: state.timerLimit
+        endTime: Date.now(),
+        period: state.showTimer ? state.timerLimit : undefined
       }}, {
         headers: {
           Authorization: getters.getToken

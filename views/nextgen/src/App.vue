@@ -169,7 +169,8 @@ export default {
       'loadHashSettings'
     ]),
     ...mapMutations('voter', [
-      'setHashSettings'
+      'setHashSettings',
+      'setStartTime'
     ]),
     parseQueryParams() {
       var queryString = window.location.href.split('?')[1] || '';
@@ -205,6 +206,7 @@ export default {
       }
       await this.loadPollSettings();
       await this.loadPollResults();
+      this.viewType === 'nextPoll' && this.setStartTime(Date.now());
     } catch (e) {
       Vue.notify({
         group: 'general',
