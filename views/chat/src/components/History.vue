@@ -321,7 +321,7 @@ p.empty {
   }
 
   button {
-    margin: 14px 0 0 0;
+    margin: 0 0 0 10px;
     width: 100%;
     font-size: 16px;
     font-family: "Poppins";
@@ -332,7 +332,8 @@ p.empty {
     box-sizing: border-box;
     border-radius: 4px;
     border: 0;
-    background: #2bbd7e;
+    background: rgb(47,49,56);
+    opacity: 0.5;
     cursor: pointer;
 
     .spinner {
