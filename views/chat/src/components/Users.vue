@@ -28,7 +28,7 @@
       style="height: 400px; overflow-y: auto;"
       :data-key="'channelId'"
       :data-sources="activeUsers"
-      :data-component="ChannelRowVirtualItem"
+      :data-component="channelRowVirtualItem"
     />
   </section>
 </template>
@@ -44,11 +44,11 @@ export default {
   name: 'Users',
   components: {
     Notification,
-    'virtual-list': VirtualList,
-    ChannelRowVirtualItem
+    'virtual-list': VirtualList
   },
   data() {
     return {
+      channelRowVirtualItem: ChannelRowVirtualItem,
       userSortTimeout: undefined
     }
   },
