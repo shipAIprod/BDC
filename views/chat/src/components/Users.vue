@@ -9,18 +9,20 @@
       type="info"
     />
 
-    <ChannelRow
-      v-for="user in recentUsers" :key="user.uuid"
-      :channel-id="user.channelId"
-      :name="user.name"
-      :image="user.avatar"
-      :notification-count="(channelById(user.channelId) || {}).notificationCount"
-      :active="user.active"
-      :sponsor="user.sponsor"
-      :enabled="visualSettings.userDirectMessaging"
-      :show-status="true"
-      :you="activeUser && activeUser.uuid === user.uuid"
-    />
+    <div>
+      <ChannelRow
+        v-for="user in recentUsers" :key="user.uuid"
+        :channel-id="user.channelId"
+        :name="user.name"
+        :image="user.avatar"
+        :notification-count="(channelById(user.channelId) || {}).notificationCount"
+        :active="user.active"
+        :sponsor="user.sponsor"
+        :enabled="visualSettings.userDirectMessaging"
+        :show-status="true"
+        :you="activeUser && activeUser.uuid === user.uuid"
+      />
+    </div>
 
     <hr v-if="recentUsers.length" />
 
