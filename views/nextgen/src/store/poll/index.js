@@ -325,20 +325,29 @@ export default {
     },
     updateOptionsResultFromVotes(state, votes) {
       for (const optionId in votes) {
-        state.options = state.options.map((option) => {
-          if (option.id === +optionId) {
-            option.percent = ((option.percent * state.totalVotes / 100) + votes[optionId]) / (state.totalVotes + votes[optionId]) * 100;
-            state.totalVotes += votes[optionId];
-          }
-          return option;
-        });
-        state.options = state.options.map((option) => {
-          if (option.id !== +optionId) {
-            option.percent = (option.percent * (state.totalVotes - votes[optionId]) / 100) / (state.totalVotes) * 100;
-          }
-          return option;
-        });
+        if (!state.options.some(opt => opt.id === +optionId)) {
+          delete votes[optionId];
+        }
       }
+
+      const oldTotal = state.totalVotes;
+      const newVotes = Object.values(votes).reduce((res, curr) => res + curr, 0);
+      const newTotal = oldTotal + newVotes;
+
+      for (const opt of state.options) {
+        const optionId = Object.keys(votes).find(id => opt.id === +id);
+
+        const votesBefore = Math.round((opt.percent / 100) * oldTotal);
+
+        if (optionId) {
+          const votesAfter = votesBefore + votes[optionId];
+          opt.percent = (votesAfter / newTotal) * 100;
+        } else {
+          opt.percent = (votesBefore / newTotal) * 100;
+        }
+      }
+
+      state.totalVotes = newTotal;
     },
     computeDisplayPercentages(state) {
       let runningTotal = 0;
