@@ -622,20 +622,22 @@ export default new Vuex.Store({
         commit('showSignUpCode', false);
       } catch (e) {
         const {
-          data: {
-            id
+          response: {
+            data
           }
-        } = e.response;
+        } = e;
         commit('setSignUpName', name);
         commit('setSignUpEmail', email);
         commit('showSignUp', true);
-        switch(id) {
+        switch((data || {}).id) {
           case 'CODE_REQUIRED':
             commit('showSignUpCode', true);
             break;
           case 'CODE_INCORRECT':
             commit('showSignUpIncorrectCode', true);
             break;
+          default:
+            Sentry.captureException(e);
         }
       }
     },
