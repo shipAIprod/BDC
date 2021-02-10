@@ -757,7 +757,7 @@ export default new Vuex.Store({
     },
     initChatListeners({ commit, getters, dispatch, state }) {
       state.chatApi.addListener({
-        message: function(e) {
+        message: (e) => {
           try {
             if (e.channel === getters.chatterId) {
               const senderDirectChannelId = getters.directChannelId(e.publisher);
@@ -784,68 +784,84 @@ export default new Vuex.Store({
               });
             }
           } catch (e) {
-            console.log('message err', e);
+            Sentry.captureException(e);
           }
         },
-        presence: function(e) {
-          switch(e.action) {
-            case 'join':
-              commit('addUser', new User({
-                uuid: e.uuid
-              }));
-              commit('setUserActive', e.uuid);
-              break;
-            case 'leave':
-            case 'timeout':
-              commit('setUserInactive', e.uuid);
+        presence: (e) => {
+          try {
+            switch(e.action) {
+              case 'join':
+                commit('addUser', new User({
+                  uuid: e.uuid
+                }));
+                commit('setUserActive', e.uuid);
+                break;
+              case 'leave':
+              case 'timeout':
+                commit('setUserInactive', e.uuid);
+            }
+          } catch (e) {
+            Sentry.captureException(e);
           }
         },
-        signal: function (e) {
-          const typingId = `${e.channel}_${e.publisher}`;
-          switch(e.message) {
-            case 'typing_on':
-              commit('addTypingUserToChannel', {
-                channelId: e.channel,
-                user: getters.userById(e.publisher)
-              });
-              clearTimeout(state.typingAfkIntervals[typingId]);
-              state.typingAfkIntervals[typingId] = setTimeout(() => {
+        signal: (e) => {
+          try {
+            const typingId = `${e.channel}_${e.publisher}`;
+            switch(e.message) {
+              case 'typing_on':
+                commit('addTypingUserToChannel', {
+                  channelId: e.channel,
+                  user: getters.userById(e.publisher)
+                });
+                clearTimeout(state.typingAfkIntervals[typingId]);
+                state.typingAfkIntervals[typingId] = setTimeout(() => {
+                  commit('removeTypingUserFromChannel', {
+                    channelId: e.channel,
+                    userUuid: e.publisher
+                  });
+                }, 10000);
+                break;
+              case 'typing_off':
                 commit('removeTypingUserFromChannel', {
                   channelId: e.channel,
                   userUuid: e.publisher
                 });
-              }, 10000);
-              break;
-            case 'typing_off':
-              commit('removeTypingUserFromChannel', {
-                channelId: e.channel,
-                userUuid: e.publisher
-              });
-              break;
+                break;
+            }
+          } catch (e) {
+            Sentry.captureException(e);
           }
         },
         file: (e) => {
-          dispatch('addMessageToChannel', {
-            channelId: e.channel,
-            message: new Message({
-              id: e.timetoken,
-              text: e.message.text,
+          try {
+            dispatch('addMessageToChannel', {
               channelId: e.channel,
-              attachment: e.file.url,
-              sender: getters.userById(e.publisher) || {
-                uuid: e.publisher
-              }
-            })
-          });
+              message: new Message({
+                id: e.timetoken,
+                text: e.message.text,
+                channelId: e.channel,
+                attachment: e.file.url,
+                sender: getters.userById(e.publisher) || {
+                  uuid: e.publisher
+                }
+              })
+            });
+          } catch (e) {
+            Sentry.captureException(e);
+          }
         },
         objects: () => {},
         status: (e) => {
-          if (e.category === 'PNConnectedCategory') {
-            if (e.operation === 'PNSubscribeOperation') {
-              e.affectedChannels.forEach((channelId) => {
-                commit('setChannelSubscribed', channelId);
-              });
+          try {
+            if (e.category === 'PNConnectedCategory') {
+              if (e.operation === 'PNSubscribeOperation') {
+                e.affectedChannels.forEach((channelId) => {
+                  commit('setChannelSubscribed', channelId);
+                });
+              }
             }
+          } catch (e) {
+            Sentry.captureException(e);
           }
         }
       });
