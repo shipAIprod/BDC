@@ -146,7 +146,7 @@ export default new Vuex.Store({
             const channel = state.channels.find(({ id }) => id === channelId);
             return !(channel && ((channel.messages || []).length || channel.notificationCount));
           }),
-        [(a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()), 'active', 'sponsor']
+        [(a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()), 'sponsor', 'active']
       );
 
       state.recentUsers = arraySort(
