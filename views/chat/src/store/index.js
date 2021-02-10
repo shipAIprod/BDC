@@ -156,7 +156,8 @@ export default new Vuex.Store({
             const channel = state.channels.find(({ id }) => id === channelId);
             return channel && ((channel.messages || []).length || channel.notificationCount);
           }),
-        ['name']
+        ['name'],
+        { reverse: true }
       );
       // state.activeUsers = state.users
       //   .filter(({ active, sponsor }) => state.users.length > 100 ? active || sponsor : true)
