@@ -4,6 +4,7 @@ import Group from '../../models/group';
 import Plan from '../../models/plan';
 import Poll from '../../models/poll';
 import PlanTier from '../../models/plan_tier';
+import Stream from '../../models/stream';
 import EndpointSetting from '../../models/endpoint_setting';
 import UserSettings from '../../models/user_settings';
 import User from '../../api/users/user.model';
@@ -20,10 +21,15 @@ export const getOne = async (userId) => {
       where: {
         userId
       },
-      include: [{
-        model: Plan,
-        include: [PlanTier, PlanMediumConfig]
-      }, Group, EndpointSetting, UserSettings]
+      include: [
+        {
+          model: Plan,
+          include: [PlanTier, PlanMediumConfig]
+        },
+        Group,
+        EndpointSetting,
+        UserSettings
+      ]
     });
   } catch (e) {
     throw new BallotError({ message: e, id: 'USER_GET_ONE', status: 500 });
@@ -199,11 +205,15 @@ export const getUserByAccountName = (accountName, cb) => {
 };
 
 // #todo replace all getUserByAccountName with getUserByAccountNameAsync and rename this one
-export const getUserByAccountNameAsync = async (accountName, cb) => {
+export const getUserByAccountNameAsync = async (accountName) => {
   try {
     return await User.findOne({
-      where: { accountName },
-      raw: true
+      where: {
+        accountName
+      },
+      include: [
+        Stream
+      ]
     });
   } catch (e) {
     throw new BallotError({

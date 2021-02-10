@@ -83,6 +83,8 @@ router.delete('/:userId/medium/sms',
   activePollApi.findSMSPollToStop,
   updatePollApi.stop
 );
+
+// Features
 router.get('/:userId/features',
   userApi.getFeatures,
   featureApi.toJSON
@@ -90,6 +92,8 @@ router.get('/:userId/features',
 router.put('/:userId/feature/property',
   userApi.setProperty
 );
+
+// Chat
 router.use(['/:userId/chat'],
   require('../chat')
 );

@@ -680,6 +680,19 @@ export const attachToRequest = async (req, res, next, userId) => {
   }
 };
 
+export const attachToRequestByAccountName = async (req, res, next, accountName) => {
+  try {
+    req.data = req.data || {};
+    req.data.user = await userLib.getUserByAccountNameAsync(accountName);
+    if (!req.data.user) {
+      throw new BallotError({ message: 'user not found', id: 'USER_NOT_FOUND', statusCode: 404 });
+    }
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
 export const addInboundVoters = [
   checkBody('phoneNumbers').isArray().not().isEmpty(),
   handleValidationErrors,

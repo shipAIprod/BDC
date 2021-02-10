@@ -6,6 +6,7 @@ export default function(app) {
   const router = express.Router();
 
   router.use(['/user', '/users'], require('../routes/users'));
+  router.use('/event', require('../routes/event'));
   router.use('/asset', require('../routes/assets'));
   router.use('/auth', require('../api/auth'));
   router.use('/email', require('../api/email'));
