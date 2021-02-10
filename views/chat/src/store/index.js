@@ -515,30 +515,30 @@ export default new Vuex.Store({
 
         commit('setChannelMessages', {
           channelId,
-          messages: messages.filter(({ meta }) => {
-            return meta
-          }).map(({ timetoken, entry, meta }) => {
-            const message = new Message({
-              id: timetoken,
-              text: entry.text,
-              channelId: channelId,
-              sender: getters.userById(meta.senderUuid) || {
-                uuid: meta.senderUuid,
-                name: 'Unknown'
-              }
-            });
-            if (entry.file) {
-              message.text = entry.message.text;
-              message.attachment = state.chatApi.getFileUrl({
-                channel: channelId,
-                id: entry.file.id,
-                name: entry.file.name
+          messages: messages
+            .filter(({ meta }) => meta)
+            .map(({ timetoken, entry, meta }) => {
+              const message = new Message({
+                id: timetoken,
+                text: entry.text,
+                channelId: channelId,
+                sender: getters.userById(meta.senderUuid) || {
+                  uuid: meta.senderUuid,
+                  name: 'Unknown'
+                }
               });
-            } else {
-              message.text = entry.text;
-            }
-            return message;
-          })
+              if (entry.file) {
+                message.text = entry.message.text;
+                message.attachment = state.chatApi.getFileUrl({
+                  channel: channelId,
+                  id: entry.file.id,
+                  name: entry.file.name
+                });
+              } else {
+                message.text = entry.text;
+              }
+              return message;
+            })
         });
       } catch (e) {
         Sentry.captureException(e);
