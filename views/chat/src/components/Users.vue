@@ -9,20 +9,18 @@
       type="info"
     />
 
-    <div>
-      <ChannelRow
-        v-for="user in recentUsers" :key="user.uuid"
-        :channel-id="user.channelId"
-        :name="user.name"
-        :image="user.avatar"
-        :notification-count="(channelById(user.channelId) || {}).notificationCount"
-        :active="user.active"
-        :sponsor="user.sponsor"
-        :enabled="visualSettings.userDirectMessaging"
-        :show-status="true"
-        :you="activeUser && activeUser.uuid === user.uuid"
-      />
-    </div>
+    <ChannelRow
+      v-for="user in recentUsers" :key="user.uuid"
+      :channel-id="user.channelId"
+      :name="user.name"
+      :image="user.avatar"
+      :notification-count="(channelById(user.channelId) || {}).notificationCount"
+      :active="user.active"
+      :sponsor="user.sponsor"
+      :enabled="visualSettings.userDirectMessaging"
+      :show-status="true"
+      :you="activeUser && activeUser.uuid === user.uuid"
+    />
 
     <hr v-if="recentUsers.length" />
 
@@ -42,12 +40,14 @@ import { mapGetters, mapMutations, mapState } from 'vuex';
 import VirtualList from 'vue-virtual-scroll-list';
 
 import Notification from '@/components/Notification';
+import ChannelRow from '@/components/ChannelRow';
 import ChannelRowVirtualItem from '@/components/ChannelRowVirtualItem';
 
 export default {
   name: 'Users',
   components: {
     Notification,
+    ChannelRow,
     'virtual-list': VirtualList
   },
   data() {
