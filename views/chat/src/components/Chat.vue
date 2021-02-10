@@ -15,8 +15,12 @@
     </transition>
     <transition appear name="fade">
       <section v-if="init" class="sidebar" :style="{ backgroundColor: visualSettings.sidebarBackgroundColor }">
-        <Groups />
-        <Users />
+        <div class="groups">
+          <Groups />
+        </div>
+        <div class="users">
+          <Users />
+        </div>
       </section>
     </transition>
     <section class="messenger" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
@@ -206,12 +210,23 @@ export default {
     padding: 20px 15px;
     box-sizing: border-box;
     background: #eaebef;
-    overflow: auto;
+    overflow: hidden;
     z-index: 2;
+    display: flex;
+    flex-flow: column;
+    align-items: stretch;
 
     @media only screen and (max-width: 768px) {
       left: -100%;
       width: 100%;
+    }
+
+    .groups {
+      flex: 0 1 auto;
+    }
+
+    .users {
+      flex: 1 1 auto;
     }
   }
 
