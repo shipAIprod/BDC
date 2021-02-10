@@ -146,8 +146,7 @@ export default new Vuex.Store({
             const channel = state.channels.find(({ id }) => id === channelId);
             return !(channel && ((channel.messages || []).length || channel.notificationCount));
           }),
-        ['active', 'sponsor', (a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase())],
-        { reverse: true }
+        [(a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()), 'active', 'sponsor']
       );
 
       state.recentUsers = arraySort(
@@ -156,8 +155,7 @@ export default new Vuex.Store({
             const channel = state.channels.find(({ id }) => id === channelId);
             return channel && ((channel.messages || []).length || channel.notificationCount);
           }),
-        [(a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase())],
-        { reverse: true }
+        [(a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase())]
       );
       // state.activeUsers = state.users
       //   .filter(({ active, sponsor }) => state.users.length > 100 ? active || sponsor : true)
