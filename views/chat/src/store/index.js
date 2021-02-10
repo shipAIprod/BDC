@@ -146,7 +146,7 @@ export default new Vuex.Store({
             const channel = state.channels.find(({ id }) => id === channelId);
             return !(channel && ((channel.messages || []).length || channel.notificationCount));
           }),
-        ['active', 'sponsor', 'name'],
+        ['active', 'sponsor', (a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase())],
         { reverse: true }
       );
 
@@ -156,7 +156,7 @@ export default new Vuex.Store({
             const channel = state.channels.find(({ id }) => id === channelId);
             return channel && ((channel.messages || []).length || channel.notificationCount);
           }),
-        ['name'],
+        [a.name.toLowerCase().localeCompare(b.name.toLowerCase())],
         { reverse: true }
       );
       // state.activeUsers = state.users
