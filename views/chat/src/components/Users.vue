@@ -40,12 +40,14 @@ import { mapGetters, mapMutations, mapState } from 'vuex';
 import VirtualList from 'vue-virtual-scroll-list';
 
 import Notification from '@/components/Notification';
+import ChannelRow from '@/components/ChannelRow';
 import ChannelRowVirtualItem from '@/components/ChannelRowVirtualItem';
 
 export default {
   name: 'Users',
   components: {
     Notification,
+    ChannelRow,
     'virtual-list': VirtualList
   },
   data() {
