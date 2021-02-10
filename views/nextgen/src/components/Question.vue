@@ -11,7 +11,10 @@ export default {
   props: {
   },
   computed: {
-    ...mapState(['question', 'fontLoaded'])
+    ...mapState('poll', [
+      'question',
+      'fontLoaded'
+    ])
   }
 };
 </script>

@@ -12,7 +12,7 @@ export default {
   props: {
   },
   computed: {
-    ...mapGetters(['stayTunedLink'])
+    ...mapGetters('poll', ['stayTunedLink'])
   }
 }
 </script>

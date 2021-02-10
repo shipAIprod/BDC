@@ -29,3 +29,5 @@ export const hashCode = (text = '') => {
   }
   return hash;
 };
+
+export const wait = (t) => new Promise((y, n) => setTimeout(() => y(), t));
