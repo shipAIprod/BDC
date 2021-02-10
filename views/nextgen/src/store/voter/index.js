@@ -21,9 +21,13 @@ export default {
     formFields: [],
     skipAuthentication: false,
     errorMessage: '',
+    showTimer: false,
+    timerLimit: 20,
 
     gamify: window.gamify,
     gamificationLinks: window.gamificationLinks,
+    hashSettings: {},
+    startTime: null
   },
   getters: {
     getToken: () => {
@@ -41,7 +45,7 @@ export default {
   },
   mutations: {
     setView(state, name) {
-      const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup'];
+      const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup', 'correctAnswer'];
       state.view = POSSIBLE_VIEWS.includes(name) ? name : 'poll';
     },
     setAuthorizationToken(state, token) {
@@ -96,6 +100,20 @@ export default {
     },
     setError(state, message) {
       state.errorMessage = message;
+    },
+    setHashSettings(state) {
+      try {
+        state.hashSettings = JSON.parse(decodeURIComponent(window.location.hash.substring(1)));
+      } catch(e) {
+        state.hashSettings = {};
+      }
+    },
+    setTimer(state, period) {
+      state.showTimer = true;
+      state.timerLimit = period || 20;
+    },
+    setStartTime(state, date) {
+      state.startTime = date;
     }
   },
   actions: {
@@ -134,7 +152,7 @@ export default {
           throw new Error(state.errorMessage);
         }
         console.log('authorizationToken', authorizationToken, voterId);
-        commit('setView', 'poll');
+        commit('setView', state.hashSettings.view || 'poll');
         commit('setAuthorizationToken', authorizationToken);
         commit('setVoterId', voterId);
         commit('setAuthType', 'email'); //@todo add support for social networks
@@ -204,11 +222,30 @@ export default {
           userVoteLink
         }
       } = await axios.get(`${state.gamificationLinks.userVoteLinkGenerator}${state.authType}`);
-      await axios.post(userVoteLink, data, {
+      await axios.post(userVoteLink, {...data, ...{
+        startTime: state.startTime,
+        endTime: Date.now(),
+        period: state.showTimer ? state.timerLimit : undefined
+      }}, {
         headers: {
           Authorization: getters.getToken
         }
       });
+    },
+    loadHashSettings({ commit, state}) {
+      commit('setHashSettings');
+      const {
+        view,
+        timer,
+        period,
+        startTime
+      } = state.hashSettings;
+      commit('setView', view);
+      timer && commit('setTimer', period);
+      startTime && commit('setStartTime', startTime);
+    },
+    timeExpired() {
+      console.log('timeExpired'); // @todo
     }
   }
 };

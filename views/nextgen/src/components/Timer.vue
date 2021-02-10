@@ -26,7 +26,11 @@
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import {
+  mapState,
+  mapMutations,
+  mapActions
+} from 'vuex';
 
 import ThankYou from './ThankYou';
 
@@ -36,19 +40,17 @@ const ALERT_THRESHOLD = 5;
 
 const COLOR_CODES = {
   info: {
-    color: "green"
+    color: 'green'
   },
   warning: {
-    color: "orange",
+    color: 'orange',
     threshold: WARNING_THRESHOLD
   },
   alert: {
-    color: "red",
+    color: 'red',
     threshold: ALERT_THRESHOLD
   }
 };
-
-const TIME_LIMIT = 20;
 
 export default {
   name: 'Timer',
@@ -66,8 +68,11 @@ export default {
     ...mapState('poll', [
       'showThankYou',
       'votingComplete',
-      'showTimer',
       'fontLoaded'
+    ]),
+    ...mapState('voter', [
+      'showTimer',
+      'timerLimit'
     ]),
     circleDasharray() {
       return `${(this.timeFraction * FULL_DASH_ARRAY).toFixed(0)} 283`;
@@ -75,16 +80,15 @@ export default {
     formattedTimeLeft() {
       const timeLeft = this.timeLeft;
       const minutes = Math.floor(timeLeft / 60);
-      const seconds = timeLeft % 60 < 10 ? `0${seconds}` : timeLeft % 60;
-
+      const seconds = `${timeLeft % 60 < 10 ? 0 : ''}${timeLeft % 60}`;
       return `${minutes}:${seconds}`;
     },
     timeLeft() {
-      return TIME_LIMIT - this.timePassed;
+      return this.timerLimit - this.timePassed;
     },
     timeFraction() {
-      const rawTimeFraction = this.timeLeft / TIME_LIMIT;
-      return rawTimeFraction - (1 / TIME_LIMIT) * (1 - rawTimeFraction);
+      const rawTimeFraction = this.timeLeft / this.timerLimit;
+      return rawTimeFraction - (1 / this.timerLimit) * (1 - rawTimeFraction);
     },
     remainingPathColor() {
       const { alert, warning, info } = COLOR_CODES;
@@ -100,7 +104,7 @@ export default {
   },
   watch: {
     showTimer(newValue) {
-      if(newValue && !this.votingComplete) {
+      if (newValue && !this.votingComplete) {
         this.startTimer();
       } else {
         this.abortTimer();
@@ -120,13 +124,20 @@ export default {
     this.abortTimer()
   },
   methods: {
+    ...mapActions('voter', [
+      'timeExpired'
+    ]),
+    ...mapMutations('poll', [
+      'disableVoting'
+    ]),
     abortTimer() {
       clearInterval(this.timerInterval);
     },
     onTimesUp() {
       this.abortTimer();
       this.showTimesUp = true;
-      this.$store.dispatch('timeExpired');
+      this.timeExpired();
+      this.disableVoting();
     },
     startTimer() {
       this.timerInterval = setInterval(() => (this.timePassed += 1), 1000);
