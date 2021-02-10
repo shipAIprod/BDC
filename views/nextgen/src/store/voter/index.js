@@ -27,7 +27,8 @@ export default {
     gamify: window.gamify,
     gamificationLinks: window.gamificationLinks,
     hashSettings: {},
-    startTime: null
+    startTime: null,
+    accountName: window.accountName
   },
   getters: {
     getToken: () => {
@@ -128,7 +129,8 @@ export default {
       acceptTerms,
       zipCode,
       phoneNumber,
-      optIns
+      optIns,
+      accountName
     }) {
       try {
         const {
@@ -145,7 +147,8 @@ export default {
           acceptTerms,
           zipCode,
           phoneNumber,
-          optIns
+          optIns,
+          accountName
         });
         if (errorMessage) {
           commit('setError', errorMessage);

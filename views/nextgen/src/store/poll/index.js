@@ -326,13 +326,11 @@ export default {
     computeDisplayPercentages(state) {
       let runningTotal = 0;
       let previousValue = 0;
-
       state.options = state.options.map((option) => {
         runningTotal += option.percent;
         option.displayPercent = Math.round(runningTotal);
         return option;
       });
-
       state.options = state.options.map((option) => {
         runningTotal = option.displayPercent;
         option.displayPercent -= previousValue;

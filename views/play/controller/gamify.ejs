@@ -140,7 +140,7 @@
       $.ajax({
         url: links.voterSignUp,
         type: 'POST',
-        data: data
+        data: Object.assign(data, { accontName: accountName })
       })
       .done(function(data) {
         response = data;
