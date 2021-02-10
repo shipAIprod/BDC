@@ -541,6 +541,7 @@ export default new Vuex.Store({
           })
         });
       } catch (e) {
+        Sentry.captureException(e);
         commit('setChannelError', channelId);
       }
     },
