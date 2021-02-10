@@ -83,7 +83,9 @@ router.delete('/:userId/medium/sms',
   activePollApi.findSMSPollToStop,
   updatePollApi.stop
 );
-
+router.delete('/:userId/gamification',
+  userApi.removeGamificationData
+);
 // Features
 router.get('/:userId/features',
   userApi.getFeatures,

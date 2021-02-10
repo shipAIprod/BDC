@@ -19,11 +19,11 @@ import { mapState, mapActions, mapGetters } from 'vuex';
 export default {
   name: 'ResetButton',
   computed: {
-    ...mapState(['cornerStyle', 'fontLoaded']),
-    ...mapGetters(['fontFamilyCSS'])
+    ...mapState('poll', ['cornerStyle', 'fontLoaded']),
+    ...mapGetters('poll', ['fontFamilyCSS'])
   },
   methods: {
-    ...mapActions([
+    ...mapActions('poll', [
       'resetVoting'
     ]),
     async submit(event) {

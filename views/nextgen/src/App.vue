@@ -2,10 +2,13 @@
   <section :class="['poll-wrap', brandClass, { loaded, hide: shouldHide, isHorizontal: WEBIsHorizontal, headerEnabled }]" :style="{
     fontFamily: fontFamilyCSS
   }">
+    <AuthHeader v-if="showAuthHeader && isAuthenticated"/>
     <transition name="navheader">
       <NavHeader v-if="headerEnabled" />
     </transition>
-    <div class="swpoll-content">
+    <SignUp v-if="view === 'signup'" />
+    <Leaderboard v-if="view === 'leaderboard'" />
+    <div class="swpoll-content" v-if="['poll', 'correctAnswer'].includes(view)">
       <Admin v-if="showAdmin" />
       <transition name="preloader">
         <Preloader v-if="!loaded" />
@@ -31,8 +34,13 @@
   </section>
 </template>
 
-<script>  
-import { mapState, mapGetters, mapActions } from 'vuex';
+<script>
+import {
+  mapState,
+  mapGetters,
+  mapActions,
+  mapMutations
+} from 'vuex';
 
 import Admin from './components/Admin';
 import NavHeader from './components/NavHeader';
@@ -45,6 +53,10 @@ import Options from './components/Options';
 import PoweredBy from './components/PoweredBy';
 import StayTuned from './components/StayTuned';
 import Feedback from './components/Feedback';
+import AuthHeader from './components/AuthHeader';
+import Leaderboard from './components/LeaderBoard';
+import SignUp from './components/SignUp';
+import Vue from 'vue';
 
 export default {
   name: 'App',
@@ -59,7 +71,10 @@ export default {
     Options,
     PoweredBy,
     StayTuned,
-    Feedback
+    Feedback,
+    AuthHeader,
+    Leaderboard,
+    SignUp
   },
   computed: {
     shouldHide() {
@@ -69,10 +84,9 @@ export default {
       const queryParams = this.parseQueryParams();
       return queryParams.group ? `style-${queryParams.group}` : '';
     },
-    ...mapState([
+    ...mapState('poll', [
       'activeLinkParams',
       'showAdmin',
-      'showTimer',
       'headerImage',
       'showThankYou',
       'loaded',
@@ -85,7 +99,15 @@ export default {
       'isActive',
       'isFreeAccount'
     ]),
-    ...mapGetters([
+    ...mapState('voter', [
+      'skipAuthentication',
+      'authType',
+      'isAuthenticated',
+      'showAuthHeader',
+      'view',
+      'showTimer'
+    ]),
+    ...mapGetters('poll', [
       'fontFamilyCSS',
       'accountName',
       'pollId',
@@ -93,11 +115,15 @@ export default {
       'templateName',
       'viewType',
       'isVoteable',
-      'websocketConnected',
+      // 'websocketConnected',
       'isDynamicLink',
       'headerEnabled',
       'pollType',
       'isFeedbackPoll'
+    ]),
+    ...mapGetters(['websocketConnected']),
+    ...mapGetters('voter', [
+      'isGamificationEnabled'
     ])
   },
   watch: {
@@ -132,7 +158,20 @@ export default {
     }
   },
   methods: {
-    ...mapActions(['loadFont', 'loadPollSettings', 'loadPollResults']),
+    ...mapActions('poll', [
+      'loadFont',
+      'loadPollSettings',
+      'loadPollResults'
+    ]),
+    ...mapActions('voter', [
+      'switchView',
+      'checkForValidSession',
+      'loadHashSettings'
+    ]),
+    ...mapMutations('voter', [
+      'setHashSettings',
+      'setStartTime'
+    ]),
     parseQueryParams() {
       var queryString = window.location.href.split('?')[1] || '';
       var query = {};
@@ -153,12 +192,30 @@ export default {
       text: 'For the best experience, use Chrome or Firefox',
       duration: -1
     });
-    this.loadFont({
-      id: this.fontId,
-      provider: this.fontProvider
+    window.addEventListener('hashchange', () => {
+      this.loadHashSettings();
     });
-    await this.loadPollSettings();
-    await this.loadPollResults();
+    this.loadHashSettings();
+    try {
+      this.loadFont({
+        id: this.fontId,
+        provider: this.fontProvider
+      });
+      if (this.isGamificationEnabled  && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName))) {
+        this.switchView('signup');
+      }
+      await this.loadPollSettings();
+      await this.loadPollResults();
+      this.viewType === 'nextPoll' && this.setStartTime(Date.now());
+    } catch (e) {
+      Vue.notify({
+        group: 'general',
+        title: 'Setup failed',
+        type: 'error',
+        text: e.message.replace(`${e.name}:`, ''),
+        duration: 5000
+      });
+    }
   }
 }
 </script>
@@ -178,14 +235,14 @@ export default {
   --padding-vert: 20px;
 
   --secondary-color: #6E5ABF;
-  
+
   --question-color: #fff;
   --question-fontsize: 20px;
   --question-topmmargin: 30px;
   --question-bottommargin: 30px;
 
   --question-image-max-height: 140px;
-  
+
   --answer-color: #fff;
   --answer-gradient: linear-gradient(180deg, #2D5F9B 0%, #143162 100%);
   --answer-bg: #2D5F9B;
@@ -265,14 +322,14 @@ html {
 body {
   color: var(--text-color);
   margin: 0;
-  height: 100%; 
+  height: 100%;
 }
 
 * {
   box-sizing: border-box;
 }
 
-.poll-wrap {  
+.poll-wrap {
   display: flex;
   flex-direction: column;
   position: relative;
@@ -291,14 +348,14 @@ body {
   flex: 1 1 auto;
   width: 100%;
 
-  @media only screen and (min-width: 650px) { 
+  @media only screen and (min-width: 650px) {
     max-width: var(--content-block-width);
     margin: 0 auto;
   }
 }
 
 * + .swpoll-content {
-  padding: 60px 0 0 0;
+  padding: 60px 0;
 }
 
 .preloader-enter-active, .preloader-leave-active {

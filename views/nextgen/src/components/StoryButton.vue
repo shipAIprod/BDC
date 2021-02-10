@@ -1,5 +1,5 @@
 <template>
-  <section :class="{ 
+  <section :class="{
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square',
     'align-left': formattedWEBStoryLinkImage,
@@ -22,12 +22,12 @@ export default {
   props: {
   },
   computed: {
-    ...mapState([
+    ...mapState('poll', [
       'cornerStyle',
       'fontLoaded',
       'WEBStoryLinkText'
     ]),
-    ...mapGetters([
+    ...mapGetters('poll', [
       'fontFamilyCSS',
       'formattedWEBStoryLinkImage',
       'formattedWEBStoryLinkURL'
@@ -113,7 +113,7 @@ button {
 }
 
 .align-left {
-  
+
   button {
     text-align: left;
   }

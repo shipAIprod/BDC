@@ -65,7 +65,7 @@ export default {
     };
   },
   computed: {
-    ...mapState([
+    ...mapState('poll', [
       'votingEnabled',
       'votingComplete',
       'showMultiVote',
@@ -75,7 +75,7 @@ export default {
       'resetEnabled',
       'pollType'
     ]),
-    ...mapGetters([
+    ...mapGetters('poll', [
       'isVoteable',
       'getFeedback'
     ]),
@@ -95,7 +95,7 @@ export default {
     }
   },
   methods: {
-    ...mapMutations([
+    ...mapMutations('poll', [
       'setFeedback',
       'disableVoting',
       'enableVoting'
