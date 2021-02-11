@@ -2,7 +2,9 @@
   <section>
     <div class="bg"></div>
     <div class="form">
-      <img alt="Ford Gameday Trivia" v-if="group === 'bbl'" class="ford-logo" src="./../assets/ford-gameday.png" />
+      <div class="img">
+        <img alt="Ford Gameday Trivia" v-if="group === 'bbl'" class="ford-logo" src="./../assets/ford-gameday.png" />
+      </div>
       <form ref="signUpForm" @submit="submit">
         <div>
           <h2 v-if="group === 'bbl'">Welcome to Game Day.</h2>
@@ -363,8 +365,13 @@ button {
     min-height: 100%;
     padding: 30px 0 0 0;
 
-    img {
-      flex: 0 0 auto;
+    .img {
+      flex: 0 1 auto;
+
+      img {
+        height: 100%;
+        max-height: 187px;
+      }
     }
   }
 
