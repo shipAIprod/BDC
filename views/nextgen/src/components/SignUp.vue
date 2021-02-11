@@ -356,18 +356,18 @@ button {
   }
 
   h2 {
-    font-family: Helvetica;
     font-size: 28px;
     color: #FFFFFF;
     letter-spacing: -0.72px;
     text-align: center;
+    font-weight: 700;
     margin-top: 24px;
   }
 
   label {
-    font-family: Helvetica;
     font-size: 16px;
     color: #FFFFFF;
+    font-weight: 400;
     letter-spacing: -0.41px;
     text-align: center;
     line-height: 21px;
