@@ -366,6 +366,7 @@ button {
   .form {
     min-height: 100%;
     padding: 20px 0;
+    width: auto;
 
     .img {
       flex: 0 1 187px;
