@@ -272,7 +272,6 @@ export default {
       state.background = background;
     },
     loadFont(state, font) {
-      console.log(state.group);
       if (state.group === 'bbl') {
         font.provider = 'custom';
         font.url = 'static/nextgen/webfonts/FordAntenna.css';
@@ -283,6 +282,7 @@ export default {
           state.fontLoaded = false;
         },
         fontactive() {
+          console.log('font-loaded', font.id, font.provider)
           state.fontId = font.id;
           state.fontProvider = font.provider;
           state.fontLoaded = true;
