@@ -378,8 +378,9 @@ button {
   }
 
   form {
-    padding: 0;
+    padding: 0 20px;
     width: 340px;
+    max-width: 100%;
     background: none;
     box-shadow: inherit;
     border-radius: inherit;
