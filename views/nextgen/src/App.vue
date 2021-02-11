@@ -447,7 +447,7 @@ body {
 }
 
 .style-bbl.poll-wrap {
-  background-color: #102B50;
+  background-color: none;
 }
 
 </style>
