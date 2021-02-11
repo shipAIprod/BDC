@@ -5,7 +5,7 @@
         <img alt="Ford Gameday Trivia" v-if="group === 'bbl'" class="ford-logo" src="./../assets/ford-gameday.png" />
         <form ref="signUpForm" @submit="submit">
           <div>
-            <h2 v-if="group === 'bbl'">Welcome to Ford Game&nbsp;Day&nbsp;Trivia</h2>
+            <h2 v-if="group === 'bbl'">Weslcome to Ford Game&nbsp;Day&nbsp;Trivia</h2>
             <label for="signUpName" v-if="formFields.includes('name')" v-html="nameLabel">
             </label>
             <input
