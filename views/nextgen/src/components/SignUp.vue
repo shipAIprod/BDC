@@ -336,6 +336,7 @@ button {
 
   button {
     background: #1887D6;
+    font-weight: 700;
   }
 
   form {
@@ -346,13 +347,11 @@ button {
   }
 
   input {
-    border: 1px solid #68BCF5;
-    background: #041e322e;
     color: #ffffff;
-
     background: rgba(4,30,50,0.35);
     border: 1px solid #68BCF5;
     border-radius: 5px;
+    margin-top: 12px;
   }
 
   h2 {
@@ -376,6 +375,7 @@ button {
 
   .ford-logo {
     max-width: 222px;
+    margin: 0 auto;
   }
 }
 
