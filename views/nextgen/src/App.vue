@@ -208,13 +208,13 @@ export default {
       });
       if (this.isGamificationEnabled  && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName))) {
         this.switchView('signup');
-        this.cdnOrigin.length && window.parent.postMessage({
+        window.parent.postMessage({
           auth: false
-        }, this.cdnOrigin); // @todo: this should be restricted to appropriate domain
+        }, '*');
       } else {
-        this.cdnOrigin.length && window.parent.postMessage({
+        window.parent.postMessage({
           auth: true
-        }, this.cdnOrigin);
+        }, '*');
       }
       await this.loadPollSettings();
       await this.loadPollResults();
