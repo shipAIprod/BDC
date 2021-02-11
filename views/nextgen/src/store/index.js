@@ -8,7 +8,9 @@ Vue.use(Vuex);
 
 console.log('poll', poll);
 export default new Vuex.Store({
-  state: {},
+  state: {
+    cdnOrigin: window.cdnOrigin
+  },
   modules: {
     socket,
     poll,

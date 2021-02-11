@@ -84,6 +84,9 @@ export default {
       const queryParams = this.parseQueryParams();
       return queryParams.group ? `style-${queryParams.group}` : '';
     },
+    ...mapState([
+      'cdnOrgin'
+    ]),
     ...mapState('poll', [
       'activeLinkParams',
       'showAdmin',
@@ -121,7 +124,9 @@ export default {
       'pollType',
       'isFeedbackPoll'
     ]),
-    ...mapGetters(['websocketConnected']),
+    ...mapGetters([
+      'websocketConnected'
+    ]),
     ...mapGetters('voter', [
       'isGamificationEnabled'
     ])
@@ -201,18 +206,15 @@ export default {
         id: this.fontId,
         provider: this.fontProvider
       });
-      // const hasParentListener = typeof window.parent.overlayAuthReady !== 'undefined';
       if (this.isGamificationEnabled  && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName))) {
         this.switchView('signup');
-        window.parent.postMessage({
+        this.cdnOrgin.length && window.parent.postMessage({
           auth: false
-        }, '*'); // @todo: this should be restricted to appropriate domain
-        // hasParentListener && window.parent.overlayAuthReady(false);
+        }, this.cdnOrgin); // @todo: this should be restricted to appropriate domain
       } else {
-        window.parent.postMessage({
+        this.cdnOrgin.length && window.parent.postMessage({
           auth: true
-        }, '*');
-        // hasParentListener && window.parent.overlayAuthReady(true);
+        }, this.cdnOrgin);
       }
       await this.loadPollSettings();
       await this.loadPollResults();
