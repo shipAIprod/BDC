@@ -1,11 +1,12 @@
 <template>
   <section>
+    <div class="bg"></div>
     <div class="form">
       <div class="inner">
         <img alt="Ford Gameday Trivia" v-if="group === 'bbl'" class="ford-logo" src="./../assets/ford-gameday.png" />
         <form ref="signUpForm" @submit="submit">
           <div>
-            <h2 v-if="group === 'bbl'">Welcome to Game Day</h2>
+            <h2 v-if="group === 'bbl'">Welcome to Game Day.</h2>
             <label for="signUpName" v-if="formFields.includes('name')" v-html="nameLabel">
             </label>
             <input
@@ -69,7 +70,7 @@
                 :spin="true"
               />
             </span>
-            Get Started!
+            Enter Game Day
           </button>
         </form>
       </div>
@@ -199,6 +200,8 @@ section {
 }
 
 .form {
+  position: relative;
+  z-index: 1;
   display: table;
   width: 300px;
   height: 100%;
@@ -327,12 +330,23 @@ button {
 .style-bbl {
 
   section {
-    background-color: #102B50;
-    background-image: url('./../assets/ford-gameplay-bg.png');
     z-index: 1000;
     background-repeat: no-repeat;
     background-size: cover;
     text-align: center;
+  }
+
+  .bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #102B50;
+    background-image: url('./../assets/ford-gameplay-bg.png');
+    z-index: 0;
+    background-repeat: no-repeat;
+    background-size: cover;
   }
 
   button {
