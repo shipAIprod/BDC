@@ -276,6 +276,7 @@ export default {
         font.provider = 'custom';
         font.url = 'static/nextgen/webfonts/FordAntenna.css';
         font.id = 'Ford Antenna';
+        console.log('fonts', font)
       }
       const data = {
         fontloading() {
