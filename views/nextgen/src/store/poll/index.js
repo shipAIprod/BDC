@@ -90,7 +90,12 @@ export default {
       return state.generalLimit === selectedOptions.length;
     },
     fontFamilyCSS(state) {
-      return `${state.fontId}`;
+      switch(state.fontProvider) {
+        case 'google':
+          return state.fontId;
+        case 'custom':
+
+      }
     },
     pollId(state) {
       return state.pollId;
@@ -272,6 +277,11 @@ export default {
       state.background = background;
     },
     loadFont(state, font) {
+      if (state.group === 'bbl') {
+        font.provider = 'custom';
+        font.url = 'static/nextgen/webfonts/FordAntenna.css';
+        font.id = 'Ford Antenna';
+      }
       const data = {
         fontloading() {
           state.fontLoaded = false;
@@ -282,10 +292,6 @@ export default {
           state.fontLoaded = true;
         }
       };
-      if (state.group === 'bbl') {
-        font.provider = 'custom';
-        font.id = 'static/nextgen/webfonts/FordAntenna.css';
-      }
       switch (font.provider) {
         case 'google':
           data[font.provider] = {
@@ -294,7 +300,7 @@ export default {
           break;
         case 'custom':
           data[font.provider] = {
-            urls: [font.id]
+            urls: [font.url]
           }
           break;
       }
