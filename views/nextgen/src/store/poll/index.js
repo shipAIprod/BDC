@@ -298,9 +298,9 @@ export default {
           data[font.provider] = {
             urls: [font.url]
           }
+          state.fontId = font.id;
           break;
       }
-      state.fontId = font.id;
       console.log('font data', data);
       WebFont.load(data);
     },
