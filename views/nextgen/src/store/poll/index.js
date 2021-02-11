@@ -288,6 +288,7 @@ export default {
           state.fontLoaded = false;
         },
         fontactive() {
+          console.log(font);
           state.fontId = font.id;
           state.fontProvider = font.provider;
           state.fontLoaded = true;
