@@ -340,6 +340,12 @@ button {
     border-radius: 5px;
     padding: 14px;
     height: auto;
+
+    font-size: 16px;
+    color: #FFFFFF;
+    letter-spacing: -0.41px;
+    text-align: center;
+    line-height: 21px;
   }
 
   form {
@@ -351,11 +357,18 @@ button {
   }
 
   input {
-    color: #ffffff;
     background: rgba(4,30,50,0.35);
     border: 1px solid #68BCF5;
     border-radius: 5px;
+    padding: 14px;
     margin-top: 12px;
+    height: auto;
+
+    font-size: 16px;
+    color: #FFFFFF;
+    letter-spacing: -0.41px;
+    text-align: center;
+    line-height: 21px;
   }
 
   h2 {
