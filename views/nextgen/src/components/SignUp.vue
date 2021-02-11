@@ -337,6 +337,8 @@ button {
   button {
     background: #1887D6;
     font-weight: 700;
+    border-radius: 5px;
+    padding: 14px;
   }
 
   form {
