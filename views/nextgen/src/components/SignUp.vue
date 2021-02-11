@@ -332,13 +332,14 @@ button {
     z-index: 1000;
     background-repeat: no-repeat;
     background-size: cover;
+    text-align: center;
   }
 
   button {
     background: #1887D6;
     font-weight: 700;
     border-radius: 5px;
-    padding: 14px;
+    padding: 14px 0 12px;
     height: auto;
 
     font-size: 16px;
@@ -367,8 +368,8 @@ button {
     font-size: 16px;
     color: #FFFFFF;
     letter-spacing: -0.41px;
-    text-align: center;
     line-height: 21px;
+    text-align: left;
   }
 
   h2 {
