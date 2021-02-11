@@ -375,9 +375,7 @@ button {
   }
 
   .ford-logo {
-    width: 80%;
-    display: flex;
-    margin: 0 auto;
+    max-width: 222px;
   }
 }
 
