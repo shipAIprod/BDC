@@ -403,7 +403,7 @@ button {
     letter-spacing: -0.72px;
     text-align: center;
     font-weight: 700;
-    margin-top: 24px;
+    margin-top: 20px;
   }
 
   label {
@@ -413,7 +413,7 @@ button {
     letter-spacing: -0.41px;
     text-align: center;
     line-height: 21px;
-    margin-top: 24px;
+    margin-top: 20px;
   }
 }
 
