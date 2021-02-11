@@ -282,11 +282,19 @@ export default {
           state.fontLoaded = true;
         }
       };
+      if (state.group === 'bbl') {
+        font.provider = 'custom';
+        font.id = 'assets/webfonts/FordAntenna.css';
+      }
       switch (font.provider) {
         case 'google':
           data[font.provider] = {
             families: [font.id]
           };
+        case 'custom':
+          data[font.provider] = {
+            urls: [font.id]
+          }
       }
 
       WebFont.load(data);
