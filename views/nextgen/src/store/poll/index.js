@@ -291,10 +291,12 @@ export default {
           data[font.provider] = {
             families: [font.id]
           };
+          break;
         case 'custom':
           data[font.provider] = {
             urls: [font.id]
           }
+          break;
       }
 
       WebFont.load(data);
