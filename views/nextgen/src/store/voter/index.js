@@ -16,7 +16,7 @@ export default {
     voterId: null,
     authorizationToken: null,
     isAuthenticated: false,
-    showAuthHeader: true, // @todo make this configurable - will be false for BBL
+    showAuthHeader: false, // @todo make this configurable - will be false for BBL
     view: 'poll',
     formFields: [],
     skipAuthentication: false,
