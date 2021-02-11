@@ -5,7 +5,7 @@
       <div class="img"></div>
       <form ref="signUpForm" @submit="submit">
         <div>
-          <h2 v-if="group === 'bbl'">Welcome to Game&nbsp;Day.</h2>
+          <h2 v-if="group === 'bbl'">Welcome to <span>Game Day</span>.</h2>
           <label for="signUpName" v-if="formFields.includes('name')" v-html="nameLabel">
           </label>
           <input
@@ -410,6 +410,10 @@ button {
     text-align: center;
     font-weight: 700;
     margin-top: 20px;
+
+    span {
+      white-space: nowrap;
+    }
   }
 
   label {
