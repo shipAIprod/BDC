@@ -5,7 +5,7 @@
         <img alt="Ford Gameday Trivia" v-if="group === 'bbl'" class="ford-logo" src="./../assets/ford-gameday.png" />
         <form ref="signUpForm" @submit="submit">
           <div>
-            <h2 v-if="group === 'bbl'">Welcome to Ford<br />Game Day Trivia</h2>
+            <h2 v-if="group === 'bbl'">Welcome to Game Day</h2>
             <label for="signUpName" v-if="formFields.includes('name')" v-html="nameLabel">
             </label>
             <input
@@ -349,16 +349,31 @@ button {
     border: 1px solid #68BCF5;
     background: #041e322e;
     color: #ffffff;
+
+    background: rgba(4,30,50,0.35);
+    border: 1px solid #68BCF5;
+    border-radius: 5px;
   }
+
   h2 {
+    font-family: Helvetica;
+    font-size: 28px;
+    color: #FFFFFF;
+    letter-spacing: -0.72px;
     text-align: center;
+    margin-top: 24px;
   }
+
   label {
-    color: #ffffff;
+    font-family: Helvetica;
     font-size: 16px;
+    color: #FFFFFF;
+    letter-spacing: -0.41px;
     text-align: center;
-    margin-bottom: 12px;
+    line-height: 21px;
+    margin-top: 24px;
   }
+
   .ford-logo {
     width: 80%;
     display: flex;
