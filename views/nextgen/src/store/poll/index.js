@@ -90,12 +90,7 @@ export default {
       return state.generalLimit === selectedOptions.length;
     },
     fontFamilyCSS(state) {
-      switch(state.fontProvider) {
-        case 'google':
-          return state.fontId;
-        case 'custom':
-
-      }
+      return `${state.fontId}`;
     },
     pollId(state) {
       return state.pollId;
@@ -288,7 +283,6 @@ export default {
           state.fontLoaded = false;
         },
         fontactive() {
-          console.log(font);
           state.fontId = font.id;
           state.fontProvider = font.provider;
           state.fontLoaded = true;
