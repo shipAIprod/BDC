@@ -18,7 +18,7 @@
             id="signUpName"
             name="name"
             v-model="signUpName"
-            placeholder="Enter your name..."
+            placeholder="Enter your username..."
             required
           />
 
