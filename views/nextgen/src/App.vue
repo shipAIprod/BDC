@@ -201,8 +201,12 @@ export default {
         id: this.fontId,
         provider: this.fontProvider
       });
+      const hasParentListener = typeof window.parent.overlayAuthReady !== 'undefined';
       if (this.isGamificationEnabled  && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName))) {
         this.switchView('signup');
+        hasParentListener && window.parent.overlayAuthReady(false);
+      } else {
+        hasParentListener && window.parent.overlayAuthReady(true);
       }
       await this.loadPollSettings();
       await this.loadPollResults();
