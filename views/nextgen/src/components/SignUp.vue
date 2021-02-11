@@ -380,7 +380,7 @@ button {
 
   form {
     padding: 0 20px;
-    width: 340px;
+    width: 380px;
     max-width: 100%;
     background: none;
     box-shadow: inherit;
