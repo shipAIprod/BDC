@@ -11,7 +11,6 @@
               </label>
               <input
                 v-if="formFields.includes('name')"
-                :style="{ fontFamily: fontFamilyCSS }"
                 ref="signUpName"
                 type="text"
                 pattern="\S(?:\s*\S){0}.*\S"
