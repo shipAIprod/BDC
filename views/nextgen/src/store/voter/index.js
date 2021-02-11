@@ -154,7 +154,7 @@ export default {
           commit('setError', errorMessage);
           throw new Error(state.errorMessage);
         }
-        console.log('authorizationToken', authorizationToken, voterId);
+        console.log('voterId', voterId);
         commit('setView', state.hashSettings.view || 'poll');
         commit('setAuthorizationToken', authorizationToken);
         commit('setVoterId', voterId);

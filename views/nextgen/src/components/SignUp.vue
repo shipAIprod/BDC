@@ -159,6 +159,9 @@ export default {
           accountName: this.accountName
         });
         this.processing = false;
+        window.parent.postMessage({
+          auth: true
+        }, '*');
       } catch (e) {
         this.processing = false;
         Vue.notify({
