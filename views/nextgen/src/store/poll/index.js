@@ -284,7 +284,7 @@ export default {
       };
       if (state.group === 'bbl') {
         font.provider = 'custom';
-        font.id = 'static/webfonts/FordAntenna.css';
+        font.id = 'static/nextgen/webfonts/FordAntenna.css';
       }
       switch (font.provider) {
         case 'google':
