@@ -133,7 +133,7 @@ export default {
     },
     whoIsTyping() {
       const users = this.activeChannel.typingUsers.filter((user) => {
-        return user.uuid !== this.activeUser.uuid;
+        return user && user.uuid !== this.activeUser.uuid;
       }); 
       if(users.length === 0) {
         return '';
