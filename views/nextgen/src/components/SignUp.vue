@@ -2,78 +2,76 @@
   <section>
     <div class="bg"></div>
     <div class="form">
-      <div class="inner">
-        <img alt="Ford Gameday Trivia" v-if="group === 'bbl'" class="ford-logo" src="./../assets/ford-gameday.png" />
-        <form ref="signUpForm" @submit="submit">
-          <div>
-            <h2 v-if="group === 'bbl'">Welcome to Game Day.</h2>
-            <label for="signUpName" v-if="formFields.includes('name')" v-html="nameLabel">
-            </label>
-            <input
-              v-if="formFields.includes('name')"
-              ref="signUpName"
-              type="text"
-              pattern="\S(?:\s*\S){0}.*\S"
-              title="Name must be at least 2 characters"
-              autocomplete="name"
-              id="signUpName"
-              name="name"
-              v-model="signUpName"
-              required
-            />
+      <img alt="Ford Gameday Trivia" v-if="group === 'bbl'" class="ford-logo" src="./../assets/ford-gameday.png" />
+      <form ref="signUpForm" @submit="submit">
+        <div>
+          <h2 v-if="group === 'bbl'">Welcome to Game Day.</h2>
+          <label for="signUpName" v-if="formFields.includes('name')" v-html="nameLabel">
+          </label>
+          <input
+            v-if="formFields.includes('name')"
+            ref="signUpName"
+            type="text"
+            pattern="\S(?:\s*\S){0}.*\S"
+            title="Name must be at least 2 characters"
+            autocomplete="name"
+            id="signUpName"
+            name="name"
+            v-model="signUpName"
+            required
+          />
 
-            <label for="signUpEmail" v-if="formFields.includes('email')">Email Address</label>
-            <input
-              v-if="formFields.includes('email')"
-              type="text"
-              autocomplete="email"
-              pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
-              title="Email address must be valid"
-              id="signUpEmail"
-              name="email"
-              placeholder="Email Address"
-              v-model="signUpEmail"
-              required
-            />
+          <label for="signUpEmail" v-if="formFields.includes('email')">Email Address</label>
+          <input
+            v-if="formFields.includes('email')"
+            type="text"
+            autocomplete="email"
+            pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+            title="Email address must be valid"
+            id="signUpEmail"
+            name="email"
+            placeholder="Email Address"
+            v-model="signUpEmail"
+            required
+          />
 
-            <label for="signUpBirthday" v-if="formFields.includes('birthday')">Birthday</label>
-            <input
-              v-if="formFields.includes('birthday')"
-              type="date"
-              autocomplete="birthday"
-              title="Birthday must be valid"
-              id="signUpBirthday"
-              name="birthday"
-              placeholder="Birthday"
-              v-model="signUpBirthday"
-              required
-            />
+          <label for="signUpBirthday" v-if="formFields.includes('birthday')">Birthday</label>
+          <input
+            v-if="formFields.includes('birthday')"
+            type="date"
+            autocomplete="birthday"
+            title="Birthday must be valid"
+            id="signUpBirthday"
+            name="birthday"
+            placeholder="Birthday"
+            v-model="signUpBirthday"
+            required
+          />
 
-            <label for="signUpPassword" v-if="formFields.includes('password')">Password</label>
-            <input
-              v-if="formFields.includes('password')"
-              type="password"
-              autocomplete="password"
-              id="signUpPassword"
-              name="password"
-              placeholder="Password"
-              v-model="signUpPassword"
-              required
-            />
-          </div>
+          <label for="signUpPassword" v-if="formFields.includes('password')">Password</label>
+          <input
+            v-if="formFields.includes('password')"
+            type="password"
+            autocomplete="password"
+            id="signUpPassword"
+            name="password"
+            placeholder="Password"
+            v-model="signUpPassword"
+            required
+          />
+        </div>
 
-          <button type="submit" :disabled="processing">
-            <span class="spinner" v-if="processing">
-              <fa-icon
-                icon="spinner"
-                size="1x"
-                :spin="true"
-              />
-            </span>
-            Enter Game Day
-          </button>
-        </form>
-      </div>
+        <button type="submit" :disabled="processing">
+          <span class="spinner" v-if="processing">
+            <fa-icon
+              icon="spinner"
+              size="1x"
+              :spin="true"
+            />
+          </span>
+          Enter Game Day
+        </button>
+      </form>
     </div>
   </section>
 </template>
@@ -202,15 +200,12 @@ section {
 .form {
   position: relative;
   z-index: 1;
-  display: table;
   width: 300px;
   height: 100%;
   margin: 0 auto;
-
-  > .inner {
-    display: table-cell;
-    vertical-align: middle;
-  }
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 form {
@@ -337,7 +332,7 @@ button {
   }
 
   .bg {
-    position: absolute;
+    position: fixed;
     top: 0;
     left: 0;
     right: 0;
@@ -361,6 +356,10 @@ button {
     letter-spacing: -0.41px;
     text-align: center;
     line-height: 21px;
+  }
+
+  .form {
+    min-height: 100%;
   }
 
   form {
