@@ -85,7 +85,7 @@ export default {
       return queryParams.group ? `style-${queryParams.group}` : '';
     },
     ...mapState([
-      'cdnOrgin'
+      'cdnOrigin'
     ]),
     ...mapState('poll', [
       'activeLinkParams',
@@ -208,13 +208,13 @@ export default {
       });
       if (this.isGamificationEnabled  && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName))) {
         this.switchView('signup');
-        this.cdnOrgin.length && window.parent.postMessage({
+        this.cdnOrigin.length && window.parent.postMessage({
           auth: false
-        }, this.cdnOrgin); // @todo: this should be restricted to appropriate domain
+        }, this.cdnOrigin); // @todo: this should be restricted to appropriate domain
       } else {
-        this.cdnOrgin.length && window.parent.postMessage({
+        this.cdnOrigin.length && window.parent.postMessage({
           auth: true
-        }, this.cdnOrgin);
+        }, this.cdnOrigin);
       }
       await this.loadPollSettings();
       await this.loadPollResults();
