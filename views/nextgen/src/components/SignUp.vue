@@ -63,7 +63,7 @@
         </div>
 
         <button type="submit" :disabled="processing">
-          <span class="spinner" v-if="processing">
+          <span class="spinner">
             <fa-icon
               icon="spinner"
               size="1x"
