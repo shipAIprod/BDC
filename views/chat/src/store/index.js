@@ -272,13 +272,17 @@ export default new Vuex.Store({
       const channel = state.channels.find(({ id }) => id === channelId);
       channel.messages = channel.messages.filter((message) => message.id !== timeToken);
     },
+    filterTypingUsers(state, channelId) {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      channel.typingUsers = channel.typingUsers.filter((user) => user);
+    },
     addTypingUserToChannel(state, { channelId, user }) {
       const channel = state.channels.find(({ id }) => id === channelId);
-      !channel.typingUsers.some((user) => (user || {}).uuid === user.uuid) && channel.typingUsers.push(user);
+      !channel.typingUsers.some(({ uuid }) => uuid === user.uuid) && channel.typingUsers.push(user);
     },
     removeTypingUserFromChannel(state, { channelId, userUuid }) {
       const channel = state.channels.find(({ id }) => id === channelId);
-      const userIndex = channel.typingUsers.findIndex((user) => (user || {}).uuid === userUuid);
+      const userIndex = channel.typingUsers.findIndex(({ uuid }) => uuid === userUuid);
       userIndex !== -1 && channel.typingUsers.splice(userIndex, 1);
     },
     setSidebarOpen(state, isOpen) {
@@ -802,6 +806,7 @@ export default new Vuex.Store({
         signal: (e) => {
           try {
             const typingId = `${e.channel}_${e.publisher}`;
+            commit('filterTypingUsers', e.channel);
             switch(e.message) {
               case 'typing_on':
                 commit('addTypingUserToChannel', {
