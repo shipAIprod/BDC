@@ -208,6 +208,9 @@ section {
   align-items: center;
   justify-content: center;
   flex-direction: column;
+  max-width: 100%;
+  padding: 20px;
+  box-sizing: border-box;
 }
 
 form {
