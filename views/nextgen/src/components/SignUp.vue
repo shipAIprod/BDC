@@ -361,19 +361,15 @@ button {
 
   .form {
     min-height: 100%;
-    padding: 30px 0;
+    padding: 20px 0;
 
     .img {
-      flex: 0 1 auto;
+      flex: 0 1 187px;
+      width: 100%;
       background-repeat: no-repeat;
       background-position: center center;
       background-size: auto 100%;
       background-image: url('./../assets/ford-gameday.png');
-
-      img {
-        height: 100%;
-        max-height: 187px;
-      }
     }
   }
 
