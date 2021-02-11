@@ -301,7 +301,7 @@ export default {
           }
           break;
       }
-
+      console.log('font data', data);
       WebFont.load(data);
     },
     setLoaded(state, {isFeedbackType}) {
