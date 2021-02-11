@@ -272,11 +272,11 @@ export default {
       state.background = background;
     },
     loadFont(state, font) {
-      // if (state.group === 'bbl') {
-      //   font.provider = 'custom';
-      //   font.url = 'static/nextgen/webfonts/FordAntenna.css';
-      //   font.id = 'Ford Antenna';
-      // }
+      if (state.group === 'bbl') {
+        font.provider = 'custom';
+        font.url = 'static/nextgen/webfonts/FordAntenna.css';
+        font.id = 'Ford Antenna';
+      }
       const data = {
         fontloading() {
           state.fontLoaded = false;
