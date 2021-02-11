@@ -2,10 +2,13 @@
   <section>
     <div class="form">
       <div class="inner">
+        <img alt="Swift" v-if="group === 'bbl'" class="ford-logo" src="./../assets/ford-gameday.png" />
         <form ref="signUpForm" @submit="submit">
           <transition name="fade" mode="out-in">
             <div>
-              <label for="signUpName" v-if="formFields.includes('name')">Name</label>
+              <h2 v-if="group === 'bbl'">Welcome to Ford Game Day Trivia</h2>
+              <label for="signUpName" v-if="formFields.includes('name')" v-html="nameLabel">
+              </label>
               <input
                 v-if="formFields.includes('name')"
                 ref="signUpName"
@@ -15,7 +18,6 @@
                 autocomplete="name"
                 id="signUpName"
                 name="name"
-                placeholder="Name"
                 v-model="signUpName"
                 required
               />
@@ -69,7 +71,7 @@
                 :spin="true"
               />
             </span>
-            Sign In
+            Get Started!
           </button>
         </form>
       </div>
@@ -99,6 +101,9 @@ export default {
       'password',
       'birthday',
       'accountName'
+    ]),
+    ...mapState('poll', [
+      'group'
     ]),
     signUpName: {
       get() {
@@ -131,6 +136,9 @@ export default {
       set(value) {
         this.setBirthday(value);
       }
+    },
+    nameLabel: function () {
+      return this.group === 'bbl' ? `Enter the username <br> you entered in the prior step.` : 'Name';
     }
   },
   methods: {
@@ -317,4 +325,43 @@ button {
 .fade-enter, .fade-leave-to {
   opacity: 0;
 }
+
+.style-bbl {
+  section {
+    background-color: #102B50;
+    background-image: url('./../assets/ford-gameplay-bg.png');
+    z-index: 1000;
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
+  button {
+    background: #1887D6;
+  }
+  form {
+    width: 400px;
+    background: none;
+    box-shadow: inherit;
+    border-radius: inherit;
+  }
+  input {
+    border: 1px solid #68BCF5;
+    background: #041e322e;
+    color: #ffffff;
+  }
+  h2 {
+    text-align: center;
+  }
+  label {
+    color: #ffffff;
+    font-size: 16px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .ford-logo {
+    width: 80%;
+    display: flex;
+    margin: 0 auto;
+  }
+}
+
 </style>

@@ -238,10 +238,27 @@ h2 {
   }
 
   .swpoll-vote {
-    
+
     &.disabled {
       opacity: 0.5;
     }
+  }
+}
+
+.style-bbl {
+  .swimg {
+    background: #A8DBFF;
+    color: #102B50;
+    font-weight: bold;
+    font-size: 20px;
+  }
+  .swperc {
+    color: #A8DBFF;
+    font-size: 20px;
+    font-weight: bold;
+  }
+  h2 {
+    text-align: center;
   }
 }
 </style>

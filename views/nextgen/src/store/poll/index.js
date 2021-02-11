@@ -69,7 +69,8 @@ export default {
     dynamicLink: window.dynamicLink,
     pollSettingsLink: window.pollSettingsLink,
     previewData: window.previewData,
-    isFreeAccount: false
+    isFreeAccount: false,
+    group: ''
   },
   getters: {
     showMultiVote(state) {
@@ -349,6 +350,9 @@ export default {
     },
     setThankYouMessage(state, value) {
       state.thankYouMessage = value;
+    },
+    setGroup(state, name) {
+      state.group = name;
     }
   },
   actions: {
@@ -559,6 +563,11 @@ export default {
     },
     resetVoting({commit, getters}) {
       commit('setLoaded', {isFeedbackType: getters.isFeedbackPoll});
+    },
+    getGroup({ commit }) {
+      const params = new URLSearchParams(window.location.search);
+      const group = params.get('group') || '';
+      commit('setGroup', group);
     }
   }
 };

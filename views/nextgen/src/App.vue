@@ -82,7 +82,7 @@ export default {
     },
     brandClass() {
       const queryParams = this.parseQueryParams();
-      return queryParams.group ? `style-${queryParams.group}` : '';
+      return queryParams.group ? `style-${this.group}` : '';
     },
     ...mapState([
       'cdnOrigin'
@@ -100,7 +100,8 @@ export default {
       'WEBVotingEnabled',
       'WEBOnPollClosing',
       'isActive',
-      'isFreeAccount'
+      'isFreeAccount',
+      'group'
     ]),
     ...mapState('voter', [
       'skipAuthentication',
@@ -166,7 +167,8 @@ export default {
     ...mapActions('poll', [
       'loadFont',
       'loadPollSettings',
-      'loadPollResults'
+      'loadPollResults',
+      'getGroup'
     ]),
     ...mapActions('voter', [
       'switchView',
@@ -201,6 +203,7 @@ export default {
       this.loadHashSettings();
     });
     this.loadHashSettings();
+    this.getGroup();
     try {
       this.loadFont({
         id: this.fontId,
@@ -441,6 +444,10 @@ body {
   &.headerEnabled {
     margin-top: 60px;
   }
+}
+
+.style-bbl.poll-wrap {
+  background-color: #102B50;
 }
 
 </style>
