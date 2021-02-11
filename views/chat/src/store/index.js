@@ -274,11 +274,11 @@ export default new Vuex.Store({
     },
     addTypingUserToChannel(state, { channelId, user }) {
       const channel = state.channels.find(({ id }) => id === channelId);
-      !channel.typingUsers.some(({ uuid }) => uuid === user.uuid) && channel.typingUsers.push(user);
+      !channel.typingUsers.some((user) => (user || {}).uuid === user.uuid) && channel.typingUsers.push(user);
     },
     removeTypingUserFromChannel(state, { channelId, userUuid }) {
       const channel = state.channels.find(({ id }) => id === channelId);
-      const userIndex = channel.typingUsers.findIndex(({ uuid }) => uuid === userUuid);
+      const userIndex = channel.typingUsers.findIndex((user) => (user || {}).uuid === userUuid);
       userIndex !== -1 && channel.typingUsers.splice(userIndex, 1);
     },
     setSidebarOpen(state, isOpen) {
@@ -622,15 +622,10 @@ export default new Vuex.Store({
         commit('setSignUpEmail', '');
         commit('showSignUpCode', false);
       } catch (e) {
-        const {
-          response: {
-            data
-          }
-        } = e;
         commit('setSignUpName', name);
         commit('setSignUpEmail', email);
         commit('showSignUp', true);
-        switch((data || {}).id) {
+        switch((((e || {}).response || {}).data || {}).id) {
           case 'CODE_REQUIRED':
             commit('showSignUpCode', true);
             break;
