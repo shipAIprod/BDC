@@ -361,6 +361,16 @@ button {
     letter-spacing: -0.41px;
     text-align: center;
     line-height: 21px;
+
+    transition: background 250ms ease-out;
+
+    &:hover {
+      background: rgba(24, 135, 214, 0.8);
+    }
+
+    &:disabled {
+      background: rgba(24, 135, 214, 0.5);
+    }
   }
 
   .form {
