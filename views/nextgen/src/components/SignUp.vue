@@ -2,9 +2,7 @@
   <section>
     <div class="bg"></div>
     <div class="form">
-      <div class="img">
-        <img alt="Ford Gameday Trivia" v-if="group === 'bbl'" class="ford-logo" src="./../assets/ford-gameday.png" />
-      </div>
+      <div class="img"></div>
       <form ref="signUpForm" @submit="submit">
         <div>
           <h2 v-if="group === 'bbl'">Welcome to Game Day.</h2>
@@ -367,6 +365,10 @@ button {
 
     .img {
       flex: 0 1 auto;
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: auto 100%;
+      background-image: url('./../assets/ford-gameday.png');
 
       img {
         height: 100%;
@@ -416,11 +418,6 @@ button {
     text-align: center;
     line-height: 21px;
     margin-top: 24px;
-  }
-
-  .ford-logo {
-    max-width: 222px;
-    margin: 0 auto;
   }
 }
 
