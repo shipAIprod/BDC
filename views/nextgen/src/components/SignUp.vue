@@ -411,6 +411,12 @@ button {
     line-height: 21px;
     text-align: left;
     box-sizing: border-box;
+
+    transition: border 250ms ease-out;
+
+    &:hover {
+      border-color: rgba(24, 135, 214, 0.8);
+    }
   }
 
   h2 {
