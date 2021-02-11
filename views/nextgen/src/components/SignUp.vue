@@ -339,10 +339,12 @@ button {
     font-weight: 700;
     border-radius: 5px;
     padding: 14px;
+    height: auto;
   }
 
   form {
-    width: 400px;
+    padding: 0;
+    width: 340px;
     background: none;
     box-shadow: inherit;
     border-radius: inherit;
