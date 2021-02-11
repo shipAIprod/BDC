@@ -361,7 +361,7 @@ button {
     background: rgba(4,30,50,0.35);
     border: 1px solid #68BCF5;
     border-radius: 5px;
-    padding: 14px;
+    padding: 14px 14px 12px;
     margin-top: 12px;
     height: auto;
 
@@ -370,6 +370,7 @@ button {
     letter-spacing: -0.41px;
     line-height: 21px;
     text-align: left;
+    box-sizing: border-box;
   }
 
   h2 {
