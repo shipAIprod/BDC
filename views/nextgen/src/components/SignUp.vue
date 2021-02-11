@@ -6,11 +6,12 @@
         <form ref="signUpForm" @submit="submit">
           <transition name="fade" mode="out-in">
             <div>
-              <h2 v-if="group === 'bbl'">Welcome to Ford Game Day Trivia</h2>
+              <h2 v-if="group === 'bbl'">Welcome to Ford Game&nbsp;Day&nbsp;Trivia</h2>
               <label for="signUpName" v-if="formFields.includes('name')" v-html="nameLabel">
               </label>
               <input
                 v-if="formFields.includes('name')"
+                :style="{ fontFamily: fontFamilyCSS }"
                 ref="signUpName"
                 type="text"
                 pattern="\S(?:\s*\S){0}.*\S"
@@ -241,7 +242,7 @@ input {
   background: #fff;
   border: 1px solid #c8cbd2;
   font-size: 16px;
-  font-family: "Poppins";
+  font-family: inherit;
   box-shadow: 0px 6px 12px 0px rgba(95, 103, 109, 0.09);
   border-radius: 4px;
   display: block;
@@ -273,7 +274,7 @@ button {
   margin: 14px 0 0 0;
   width: 100%;
   font-size: 16px;
-  font-family: "Poppins";
+  font-family: inherit;
   text-align: center;
   height: 40px;
   padding: 0 15px;
@@ -327,6 +328,7 @@ button {
 }
 
 .style-bbl {
+
   section {
     background-color: #102B50;
     background-image: url('./../assets/ford-gameplay-bg.png');
@@ -334,15 +336,18 @@ button {
     background-repeat: no-repeat;
     background-size: cover;
   }
+
   button {
     background: #1887D6;
   }
+
   form {
     width: 400px;
     background: none;
     box-shadow: inherit;
     border-radius: inherit;
   }
+
   input {
     border: 1px solid #68BCF5;
     background: #041e322e;
