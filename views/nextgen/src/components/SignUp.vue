@@ -339,7 +339,7 @@ button {
     background: #1887D6;
     font-weight: 700;
     border-radius: 5px;
-    padding: 14px 0 12px;
+    padding: 14px 0 13px;
     height: auto;
 
     font-size: 16px;
@@ -361,7 +361,7 @@ button {
     background: rgba(4,30,50,0.35);
     border: 1px solid #68BCF5;
     border-radius: 5px;
-    padding: 14px 14px 12px;
+    padding: 14px 14px 13px;
     margin-top: 12px;
     height: auto;
 
