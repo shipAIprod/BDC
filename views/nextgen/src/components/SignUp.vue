@@ -63,7 +63,7 @@
         </div>
 
         <button type="submit" :disabled="processing">
-          <span class="spinner">
+          <span class="spinner" v-if="processing">
             <fa-icon
               icon="spinner"
               size="1x"
@@ -287,7 +287,7 @@ button {
 
   .spinner {
     position: relative;
-    left: -20px;
+    left: -24px;
     width: 20px;
     margin: 0 -20px 0 0;
   }
@@ -414,7 +414,8 @@ button {
 
     transition: border 250ms ease-out;
 
-    &:hover {
+    &:hover,
+    &:focus {
       border-color: rgba(24, 135, 214, 0.8);
     }
   }
