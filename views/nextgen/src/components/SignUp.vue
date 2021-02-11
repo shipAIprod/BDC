@@ -5,7 +5,7 @@
       <div class="img"></div>
       <form ref="signUpForm" @submit="submit">
         <div>
-          <h2 v-if="group === 'bbl'">Welcome to Game Day.</h2>
+          <h2 v-if="group === 'bbl'">Welcome to Game&nbsp;Day.</h2>
           <label for="signUpName" v-if="formFields.includes('name')" v-html="nameLabel">
           </label>
           <input
