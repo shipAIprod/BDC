@@ -300,6 +300,7 @@ export default {
           }
           break;
       }
+      state.fontId = font.id;
       console.log('font data', data);
       WebFont.load(data);
     },
