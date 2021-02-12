@@ -631,7 +631,7 @@ ul {
         width: 48%;
 
         @media screen and (max-width: 768px) {
-          width: auto;
+          width: 100%;
           margin-right: 17px;
         }
 

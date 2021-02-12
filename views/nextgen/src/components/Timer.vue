@@ -311,6 +311,12 @@ export default {
     border-right: 1px solid rgba(255,255,255,0.2);
     margin-top: 0;
     padding: 16px 36px 0;
+
+    @media screen and (max-width: 768px) {
+      padding: 0 18px 0;
+      bottom: auto;
+      border-right: 0;
+    }
   }
 
   .base-timer__label {
