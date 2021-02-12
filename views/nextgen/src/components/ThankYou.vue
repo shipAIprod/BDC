@@ -122,5 +122,9 @@ section {
   svg {
     display: none;
   }  
+
+  p {
+    white-space: normal;
+  }
 }
 </style>
