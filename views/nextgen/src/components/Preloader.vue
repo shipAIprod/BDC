@@ -85,4 +85,11 @@ section {
   clip-path: url(#svgPath);
   transition: 300ms linear;
 }
+
+.style-bbl {
+
+  section {
+    display: none;
+  }
+}
 </style>
