@@ -121,10 +121,16 @@ section {
 
   svg {
     display: none;
-  }  
+  }
 
   p {
     white-space: normal;
+  }
+
+  @media screen and (max-width: 768px) {
+    section {
+      display: none;
+    }
   }
 }
 </style>
