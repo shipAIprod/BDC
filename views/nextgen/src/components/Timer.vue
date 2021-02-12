@@ -305,7 +305,9 @@ export default {
     top: 24px;
     left: 0;
     bottom: 24px;
-    width: 174px;
+    width: 175px;
+    height: auto;
+    box-sizing: border-box;
     border-right: 1px solid rgba(255,255,255,0.2);
   }
 }

@@ -12,7 +12,7 @@ export default {
     options: [],
     feedback: '',
     totalVotes: 0,
-    showTimer: true,
+    showTimer: false,
     showThankYou: true,
     showAnimatedBackground: false,
     showAdmin: false,
