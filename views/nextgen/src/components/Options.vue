@@ -626,6 +626,10 @@ ul {
       .swpoll-vote {
         width: 48%;
 
+        @media screen and (max-width: 1024px) {
+          width: 98%;
+        }
+
         .text {
           white-space: nowrap;
           overflow: hidden;
