@@ -302,15 +302,15 @@ export default {
 
   .base-timer {
     position: absolute;
-    top: 24px;
     left: 0;
+    top: 24px;
     bottom: 24px;
     width: 175px;
     height: auto;
     box-sizing: border-box;
     border-right: 1px solid rgba(255,255,255,0.2);
     margin-top: 0;
-    padding: 0 24px;
+    padding: 0 36px;
   }
 }
 </style>
