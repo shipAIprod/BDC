@@ -639,6 +639,12 @@ ul {
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
+
+          p {
+            position: relative;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
         }
       }
     }
