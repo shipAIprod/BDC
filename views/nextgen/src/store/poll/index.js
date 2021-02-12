@@ -299,9 +299,10 @@ export default {
             urls: [font.url]
           }
           state.fontId = font.id;
+          state.fontProvider = font.provider;
+          state.fontLoaded = true;
           break;
       }
-      console.log('font data', data);
       WebFont.load(data);
     },
     setLoaded(state, {isFeedbackType}) {
