@@ -111,4 +111,11 @@ section {
     margin-bottom: 12px;
   }
 }
+
+.style-bbl {
+
+  svg {
+    display: none;
+  }  
+}
 </style>
