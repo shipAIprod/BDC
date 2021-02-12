@@ -22,7 +22,7 @@ export default {
     skipAuthentication: false,
     errorMessage: '',
     showTimer: true,
-    timerLimit: 20,
+    timerLimit: 120,
 
     gamify: window.gamify,
     gamificationLinks: window.gamificationLinks,
