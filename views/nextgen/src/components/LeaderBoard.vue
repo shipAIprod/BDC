@@ -287,16 +287,13 @@ h2 {
 .style-bbl {
 
   section {
-    margin-left: 175px;
-    margin-right: 0;
-    padding-left: 22px;
-    top: 0;
-    border-left: 1px solid rgba(255, 255, 255, 0.2);
+    top: 10px;
 
     .v-align {
       display: flex;
       flex-direction: column;
     }
+    
     @media screen and (max-width: 768px) {
       margin-left: -6px;
     }
