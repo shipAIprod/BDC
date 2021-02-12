@@ -612,4 +612,13 @@ ul {
     }
   }
 }
+
+.style-bbl {
+
+  section {
+    margin-left: 175px;
+    margin-right: 0;
+    padding-left: 22px;
+  }
+}
 </style>
