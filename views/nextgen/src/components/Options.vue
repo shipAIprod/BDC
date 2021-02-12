@@ -620,6 +620,10 @@ ul {
     margin-right: 0;
     padding-left: 22px;
 
+    @media screen and (max-width: 1024px) {
+      margin-left: -6px;
+    }
+
     ul {
       justify-content: initial;
 
@@ -627,7 +631,8 @@ ul {
         width: 48%;
 
         @media screen and (max-width: 1024px) {
-          width: 98%;
+          width: auto;
+          margin-right: 17px;
         }
 
         .text {

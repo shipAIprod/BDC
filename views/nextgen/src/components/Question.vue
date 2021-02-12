@@ -58,6 +58,11 @@ h2 {
   section {
     margin: 0 auto 0 175px;
     padding: 0 0 0 24px;
+
+    @media screen and (max-width: 1024px) {
+      margin-left: -6px;
+      min-height: 50px;
+    }
   }
 }
 </style>
