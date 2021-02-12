@@ -248,6 +248,17 @@ h2 {
 .isHorizontal {
   section {
     margin: 12px auto 0;
+    .swimg {
+      background: #A8DBFF;
+      color: #102B50;
+      font-weight: bold;
+      font-size: 20px;
+    }
+    .swperc {
+      color: #A8DBFF;
+      font-size: 20px;
+      font-weight: bold;
+    }
   }
 
   ul {
