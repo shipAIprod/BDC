@@ -309,6 +309,8 @@ export default {
     height: auto;
     box-sizing: border-box;
     border-right: 1px solid rgba(255,255,255,0.2);
+    margin-top: 0;
+    padding: 0 24px;
   }
 }
 </style>
