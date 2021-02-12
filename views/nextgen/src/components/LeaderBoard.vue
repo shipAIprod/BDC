@@ -312,9 +312,13 @@ h2 {
         }
 
         .text {
-          white-space: nowrap;
           overflow: hidden;
-          text-overflow: ellipsis;
+
+          p {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
         }
 
         .swimg {
