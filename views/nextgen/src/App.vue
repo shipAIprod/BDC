@@ -455,6 +455,7 @@ body {
 
   &.poll-wrap {
     background: none;
+    overflow: hidden;
   }
 
   .swpoll-content {
