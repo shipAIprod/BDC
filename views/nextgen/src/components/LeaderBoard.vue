@@ -302,9 +302,9 @@ h2 {
       justify-content: initial;
 
       .swpoll-vote {
-        width: 31.3333%;
+        width: calc(33.3333% - 10px);
         margin-left: 0;
-        margin-right: 2%;
+        margin-right: 10px;
 
         @media screen and (max-width: 768px) {
           width: 100%;
