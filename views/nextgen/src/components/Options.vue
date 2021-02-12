@@ -625,6 +625,12 @@ ul {
 
       .swpoll-vote {
         width: 48%;
+
+        .text {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
       }
     }
   }
