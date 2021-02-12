@@ -446,8 +446,14 @@ body {
   }
 }
 
-.style-bbl.poll-wrap {
-  background: none;
-}
+.style-bbl {
 
+  &.poll-wrap {
+    background: none;
+  }
+
+  .swpoll-content {
+    position: relative;
+  }
+}
 </style>

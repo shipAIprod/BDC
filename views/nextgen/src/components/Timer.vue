@@ -297,4 +297,16 @@ export default {
     opacity: 1;
   }
 }
+
+.style-bbl {
+
+  .base-timer {
+    position: absolute;
+    top: 24px;
+    left: 0;
+    bottom: 24px;
+    width: 174px;
+    border-right: 1px solid rgba(255,255,255,0.2);
+  }
+}
 </style>
