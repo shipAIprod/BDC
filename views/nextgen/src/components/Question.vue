@@ -60,8 +60,16 @@ h2 {
     padding: 0 0 0 24px;
 
     @media screen and (max-width: 768px) {
-      margin-left: -6px;
-      min-height: 50px;
+      margin-left: 64px;
+      min-height: 63px;
+      margin-right: 20px;
+    }
+
+    h2 {
+
+      @media screen and (max-width: 768px) {
+        text-align: left;
+      }
     }
   }
 }
