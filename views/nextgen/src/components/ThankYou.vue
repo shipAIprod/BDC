@@ -114,6 +114,12 @@ section {
 
 .style-bbl {
 
+  section {
+    width: calc(100% - 40px);
+    margin: 0 20px;
+    transform: none;
+  }
+
   svg {
     display: none;
   }  
