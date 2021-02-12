@@ -59,7 +59,7 @@ h2 {
     margin: 0 auto 0 175px;
     padding: 0 0 0 24px;
 
-    @media screen and (max-width: 1024px) {
+    @media screen and (max-width: 768px) {
       margin-left: -6px;
       min-height: 50px;
     }

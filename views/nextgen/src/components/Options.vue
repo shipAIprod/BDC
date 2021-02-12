@@ -620,7 +620,7 @@ ul {
     margin-right: 0;
     padding-left: 22px;
 
-    @media screen and (max-width: 1024px) {
+    @media screen and (max-width: 768px) {
       margin-left: -6px;
     }
 
@@ -630,7 +630,7 @@ ul {
       .swpoll-vote {
         width: 48%;
 
-        @media screen and (max-width: 1024px) {
+        @media screen and (max-width: 768px) {
           width: auto;
           margin-right: 17px;
         }
