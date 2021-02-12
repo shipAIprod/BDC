@@ -5,7 +5,7 @@
       <div class="img"></div>
       <form ref="signUpForm" @submit="submit">
         <div>
-          <h2 v-if="group === 'bbl'">Welcome to <span>Game Day</span>.</h2>
+          <h2 v-if="group === 'bbl'">Welcome to Ford <span>Gameday Trivia</span>!</h2>
           <label for="signUpName" v-if="formFields.includes('name')" v-html="nameLabel">
           </label>
           <input
@@ -70,7 +70,7 @@
               :spin="true"
             />
           </span>
-          Enter Game Day
+          Submit
         </button>
       </form>
     </div>
@@ -360,9 +360,13 @@ button {
     color: #FFFFFF;
     letter-spacing: -0.41px;
     text-align: center;
-    line-height: 21px;
+    line-height: 1.3125;
 
     transition: background 250ms ease-out;
+
+    @media only screen and (min-width: 1140px) {
+      font-size: 24px;
+    }
 
     &:hover {
       background: rgba(24, 135, 214, 0.8);
@@ -385,6 +389,10 @@ button {
       background-position: center center;
       background-size: auto 100%;
       background-image: url('./../assets/ford-gameday.png');
+
+      @media only screen and (min-width: 1140px) {
+        flex: 0 1 300px;
+      }
     }
   }
 
@@ -395,6 +403,10 @@ button {
     background: none;
     box-shadow: inherit;
     border-radius: inherit;
+
+    @media only screen and (min-width: 1140px) {
+      width: 580px;
+    }
   }
 
   input {
@@ -408,11 +420,15 @@ button {
     font-size: 16px;
     color: #FFFFFF;
     letter-spacing: -0.41px;
-    line-height: 21px;
+    line-height: 1.3125;
     text-align: left;
     box-sizing: border-box;
 
     transition: border 250ms ease-out;
+
+    @media only screen and (min-width: 1140px) {
+      font-size: 24px;
+    }
 
     &:hover,
     &:focus {
@@ -428,6 +444,10 @@ button {
     font-weight: 700;
     margin-top: 20px;
 
+    @media only screen and (min-width: 1140px) {
+      font-size: 42px;
+    }
+
     span {
       white-space: nowrap;
     }
@@ -439,8 +459,12 @@ button {
     font-weight: 400;
     letter-spacing: -0.41px;
     text-align: center;
-    line-height: 21px;
+    line-height: 1.3125;
     margin-top: 20px;
+
+    @media only screen and (min-width: 1140px) {
+      font-size: 24px;
+    }
   }
 }
 
