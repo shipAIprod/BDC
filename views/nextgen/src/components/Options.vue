@@ -619,6 +619,14 @@ ul {
     margin-left: 175px;
     margin-right: 0;
     padding-left: 22px;
+
+    ul {
+      justify-content: initial;
+
+      .swpoll-vote {
+        width: 48%;
+      }
+    }
   }
 }
 </style>
