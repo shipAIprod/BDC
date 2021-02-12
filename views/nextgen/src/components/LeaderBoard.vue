@@ -112,12 +112,12 @@ h2 {
   min-height: var(--answer-min-height);
   text-align: left;
 
-  @media screen and (min-aspect-ratio: "2.5/1") {
-    float: left;
-    width: calc(33.333% - 10px);
-    margin-left: 5px;
-    margin-right: 5px;
-  }
+  // @media screen and (min-aspect-ratio: "2.5/1") {
+  //   float: left;
+  //   width: calc(33.333% - 10px);
+  //   margin-left: 5px;
+  //   margin-right: 5px;
+  // }
 
   p {
     margin: 0;
@@ -293,7 +293,7 @@ h2 {
       display: flex;
       flex-direction: column;
     }
-    
+
     @media screen and (max-width: 768px) {
       margin-left: -6px;
     }
@@ -302,7 +302,9 @@ h2 {
       justify-content: initial;
 
       .swpoll-vote {
-        width: 32%;
+        width: 31.3333%;
+        margin-left: 0;
+        margin-right: 2%;
 
         @media screen and (max-width: 768px) {
           width: 100%;
