@@ -124,6 +124,8 @@ section {
   }
 
   p {
+    padding-top: 10px;
+    padding-bottom: 10px;
     white-space: normal;
   }
 
