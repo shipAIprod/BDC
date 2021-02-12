@@ -460,6 +460,7 @@ body {
   .swpoll-content {
     position: relative;
     align-items: initial;
+    margin: 0;
   }
 }
 </style>
