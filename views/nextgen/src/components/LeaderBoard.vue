@@ -245,20 +245,63 @@ h2 {
   }
 }
 
+.isHorizontal {
+  section {
+    margin: 12px auto 0;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    -webkit-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+  }
+
+  .swpoll-vote {
+    margin-right: 8px;
+    margin-bottom: 8px;
+    padding: var(--answer-hor-padding-ver) var(--answer-hor-padding-hor);
+    min-height: var(--answer-hor-min-height);
+    font-size: var(--answer-hor-fontsize);
+
+    .text {
+      p {
+        font-size: var(--answer-hor-fontsize);
+      }
+    }
+  }
+}
+
 .style-bbl {
-  .swimg {
-    background: #A8DBFF;
-    color: #102B50;
-    font-weight: bold;
-    font-size: 20px;
-  }
-  .swperc {
-    color: #A8DBFF;
-    font-size: 20px;
-    font-weight: bold;
-  }
-  h2 {
-    text-align: center;
+
+  section {
+    margin-left: 175px;
+    margin-right: 0;
+    padding-left: 22px;
+
+    @media screen and (max-width: 768px) {
+      margin-left: -6px;
+    }
+
+    ul {
+      justify-content: initial;
+
+      .swpoll-vote {
+        width: 48%;
+
+        @media screen and (max-width: 768px) {
+          width: 100%;
+          margin-right: 17px;
+        }
+
+        .text {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
+    }
   }
 }
 </style>

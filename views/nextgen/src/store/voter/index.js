@@ -244,7 +244,9 @@ export default {
         startTime
       } = state.hashSettings;
       commit('setView', view);
-      timer && commit('setTimer', period);
+      const diff = Math.floor((Date.now() - startTime) / 1000);
+      const timeLeft = diff > 0 && diff < 20 ? period - diff : period;
+      timer && commit('setTimer', timeLeft);
       startTime && commit('setStartTime', startTime);
     },
     timeExpired() {
