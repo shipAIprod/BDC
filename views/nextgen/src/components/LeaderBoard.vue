@@ -279,7 +279,13 @@ h2 {
     margin-left: 175px;
     margin-right: 0;
     padding-left: 22px;
+    top: 0;
+    border-left: 1px solid rgba(255, 255, 255, 0.2);
 
+    .v-align {
+      display: flex;
+      flex-direction: column;
+    }
     @media screen and (max-width: 768px) {
       margin-left: -6px;
     }
@@ -288,7 +294,7 @@ h2 {
       justify-content: initial;
 
       .swpoll-vote {
-        width: 48%;
+        width: 32%;
 
         @media screen and (max-width: 768px) {
           width: 100%;
