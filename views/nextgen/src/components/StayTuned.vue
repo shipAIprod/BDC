@@ -34,4 +34,11 @@ iframe {
   right: 0;
   bottom: 0;
 }
+
+.style-bbl {
+
+  section {
+    display: none;
+  }
+}
 </style>
