@@ -220,6 +220,11 @@ export default {
         }, '*');
       }
       await this.loadPollSettings();
+      if (this.isGamificationEnabled && this.view === 'poll') {
+        window.parent.postMessage({
+          pollSettingsReady: true
+        }, '*');
+      }
       await this.loadPollResults();
       this.viewType === 'nextPoll' && this.setStartTime(Date.now());
     } catch (e) {
