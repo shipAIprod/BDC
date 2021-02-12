@@ -332,5 +332,12 @@ export default {
       width: 52px;
     }
   }
+
+  .base-timer__times-up {
+
+    @media screen and (max-width: 768px) {
+      display: none;
+    }
+  }
 }
 </style>
