@@ -115,8 +115,7 @@ section {
 .style-bbl {
 
   section {
-    width: calc(100% - 40px);
-    margin: 0 20px;
+    width: calc(100% - 60px);
     transform: none;
   }
 

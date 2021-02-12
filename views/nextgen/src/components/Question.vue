@@ -52,4 +52,12 @@ h2 {
     opacity: 1;
   }
 }
+
+.style-bbl {
+
+  section {
+    margin: 0 0 0 175px;
+    padding: 0 0 0 24px;
+  }
+}
 </style>
