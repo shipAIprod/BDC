@@ -317,6 +317,15 @@ h2 {
           overflow: hidden;
           text-overflow: ellipsis;
         }
+
+        .swimg {
+          height: 23px;
+          width: 23px;
+
+          .inner {
+            font-size: 15px;
+          }
+        }
       }
     }
   }
