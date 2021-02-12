@@ -315,6 +315,8 @@ export default {
 
   .base-timer__label {
     font-size: 24px;
+    top: 30%;
+    width: 102px;
   }
 }
 </style>
