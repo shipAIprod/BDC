@@ -61,7 +61,7 @@ h2 {
 
     @media screen and (max-width: 768px) {
       margin-left: 64px;
-      min-height: 63px;
+      min-height: 57px;
       margin-right: 20px;
     }
 

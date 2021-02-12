@@ -21,8 +21,8 @@ export default {
     formFields: [],
     skipAuthentication: false,
     errorMessage: '',
-    showTimer: true,
-    timerLimit: 120,
+    showTimer: false,
+    timerLimit: 20,
 
     gamify: window.gamify,
     gamificationLinks: window.gamificationLinks,
