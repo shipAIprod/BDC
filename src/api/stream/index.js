@@ -72,7 +72,7 @@ export const insertPresetTimedMetaData = async (req, res, next) => {
       metadata: JSON.stringify(metadata)
     });
     // iOS support
-    clients.broadcast('user', accountName, 'stream', metadata);
+    clients.broadcast('/user', accountName, 'stream', metadata);
     res.sendStatus(200);
   } catch (e) {
     next(e);
