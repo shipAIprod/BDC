@@ -1,6 +1,7 @@
 import * as streamLib from '../../lib/stream';
 import * as streamProviderLib from '../../lib/providers/stream';
 import BallotError from '../../lib/errors/BallotError';
+import clients from '../event/clients';
 
 export const getAll = (req, res, next) => {
   try {
@@ -44,6 +45,9 @@ export const attachToRequest = async (req, res, next) => {
 export const insertPresetTimedMetaData = async (req, res, next) => {
   try {
     const {
+      user: {
+        accountName
+      },
       data: {
         stream: {
           channelArn,
@@ -67,6 +71,8 @@ export const insertPresetTimedMetaData = async (req, res, next) => {
       channelArn,
       metadata: JSON.stringify(metadata)
     });
+    // iOS support
+    clients.broadcast('user', accountName, 'stream', metadata);
     res.sendStatus(200);
   } catch (e) {
     next(e);
