@@ -322,6 +322,7 @@ h2 {
           width: 100%;
           max-width: 100%;
           margin-right: 17px;
+          padding-right: 0;
         }
 
         .text {
