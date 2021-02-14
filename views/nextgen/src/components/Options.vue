@@ -622,6 +622,7 @@ ul {
 
     @media screen and (max-width: 768px) {
       margin-left: -6px;
+      padding-right: 22px;
     }
 
     ul {
