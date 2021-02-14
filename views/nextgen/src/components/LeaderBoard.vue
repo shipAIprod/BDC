@@ -30,7 +30,10 @@
 </template>
 
 <script>
-import { mapActions } from 'vuex';
+import {
+  mapActions,
+  mapState
+} from 'vuex';
 
 export default {
   name: 'Leaderboard',
@@ -39,6 +42,11 @@ export default {
       rankings: []
     }
   },
+  computed: {
+    ...mapState('poll', [
+      'group'
+    ]),
+  },
   methods: {
     ...mapActions('voter', [
       'getLeaderboard'
@@ -46,7 +54,7 @@ export default {
   },
   async mounted() {
     try {
-      this.rankings = await this.getLeaderboard()
+      this.rankings = await this.getLeaderboard(this.group);
     } catch (e) {
       this.rankings = [];
     }

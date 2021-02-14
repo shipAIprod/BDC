@@ -214,8 +214,12 @@ export default {
         throw new Error(e);
       }
     },
-    async getLeaderboard({ state }) {
-      const { data } = await axios.get(state.gamificationLinks.rankings);
+    async getLeaderboard({ state }, group) {
+      const { data } = await axios.get(state.gamificationLinks.rankings, {
+        params: {
+          limit: group === 'bbl' ? 6 : 5
+        }
+      });
       return data;
     },
     async registerVote({ state, getters }, data) {
