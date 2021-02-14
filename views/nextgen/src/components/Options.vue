@@ -628,6 +628,10 @@ ul {
     ul {
       justify-content: initial;
 
+      @media screen and (max-width: 768px) {
+        display: block;
+      }
+
       .swpoll-vote {
         width: 48%;
 
