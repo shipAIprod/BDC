@@ -297,6 +297,11 @@ h2 {
   section {
     top: 10px;
 
+    @media screen and (max-width: 768px) {
+      margin-left: -20px;
+      width: calc(100% - 40px);
+    }
+
     .v-align {
       display: flex;
       flex-direction: column;
