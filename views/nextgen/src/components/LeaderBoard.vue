@@ -337,13 +337,13 @@ h2 {
             font-size: 15px;
           }
         }
-      }
 
-      *:nth-child(5),
-      *:nth-child(6) {
+        &:nth-child(5),
+        &:nth-child(6) {
 
-        @media screen and (max-width: 768px) {
-          display: none;
+          @media screen and (max-width: 768px) {
+            display: none;
+          }
         }
       }
     }
