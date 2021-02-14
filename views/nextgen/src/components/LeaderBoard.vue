@@ -316,12 +316,14 @@ h2 {
 
         @media screen and (max-width: 768px) {
           width: 100%;
+          max-width: 100%;
           margin-right: 17px;
         }
 
         .text {
           overflow: hidden;
-
+          padding-right: 0;
+          
           p {
             white-space: nowrap;
             overflow: hidden;
