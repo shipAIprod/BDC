@@ -639,6 +639,8 @@ ul {
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
+          padding-right: 0;
+          max-width: 100%;
 
           p {
             position: relative;

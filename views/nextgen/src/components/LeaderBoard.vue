@@ -322,7 +322,6 @@ h2 {
 
         .text {
           overflow: hidden;
-          padding-right: 0;
           
           p {
             white-space: nowrap;
