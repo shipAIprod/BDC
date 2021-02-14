@@ -338,6 +338,14 @@ h2 {
           }
         }
       }
+
+      *:nth-child(5),
+      *:nth-child(6) {
+
+        @media screen and (max-width: 768px) {
+          display: none;
+        }
+      }
     }
   }
 }
