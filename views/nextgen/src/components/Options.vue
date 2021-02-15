@@ -625,6 +625,10 @@ ul {
       padding-right: 22px;
     }
 
+    .show-results .text {
+      padding-right: 40px;
+    }
+
     ul {
       justify-content: initial;
 
