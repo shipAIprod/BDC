@@ -1,5 +1,5 @@
 <template>
-  <section :class="{ 
+  <section :class="{
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square',
     fontLoaded
@@ -16,12 +16,12 @@ export default {
   props: {
   },
   computed: {
-    ...mapState([
+    ...mapState('poll', [
       'WEBNextLinkButtonTitle',
       'cornerStyle',
       'fontLoaded'
     ]),
-    ...mapGetters([
+    ...mapGetters('poll', [
       'fontFamilyCSS',
       'nextLink'
     ])

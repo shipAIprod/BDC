@@ -26,8 +26,8 @@ export default {
     };
   },
   computed: {
-    ...mapState(['fontLoaded']),
-    ...mapGetters(['thankYouMessage'])
+    ...mapState('poll', ['fontLoaded']),
+    ...mapGetters('poll', ['thankYouMessage'])
   },
   mounted() {
     setTimeout(() => {
@@ -109,6 +109,30 @@ section {
   section {
     display: inline-flex;
     margin-bottom: 12px;
+  }
+}
+
+.style-bbl {
+
+  section {
+    width: calc(100% - 60px);
+    transform: none;
+  }
+
+  svg {
+    display: none;
+  }
+
+  p {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    white-space: normal;
+  }
+
+  @media screen and (max-width: 768px) {
+    section {
+      display: none;
+    }
   }
 }
 </style>

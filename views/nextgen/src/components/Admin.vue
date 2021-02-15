@@ -154,7 +154,7 @@ export default {
         return this.$store.state.fontId;
       },
       set(newValue) {
-        this.loadFont({ 
+        this.loadFont({
           id: newValue,
           provider: 'google'
         });
@@ -162,7 +162,11 @@ export default {
     },
   },
   methods: {
-    ...mapActions(['toggleSetting', 'setCornerStyle', 'loadFont'])
+    ...mapActions('poll', [
+      'toggleSetting',
+      'setCornerStyle',
+      'loadFont'
+    ])
   }
 }
 </script>

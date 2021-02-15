@@ -12,7 +12,7 @@ export default {
   props: {
   },
   computed: {
-    ...mapGetters(['stayTunedLink'])
+    ...mapGetters('poll', ['stayTunedLink'])
   }
 }
 </script>
@@ -33,5 +33,12 @@ iframe {
   left: 0;
   right: 0;
   bottom: 0;
+}
+
+.style-bbl {
+
+  section {
+    display: none;
+  }
 }
 </style>

@@ -20,8 +20,13 @@ export default {
   props: {
   },
   computed: {
-    ...mapGetters(['accountName']),
-    ...mapState(['activeLinkParams', 'basePath'])
+    ...mapGetters('poll', [
+      'accountName'
+    ]),
+    ...mapState('poll', [
+      'activeLinkParams',
+      'basePath'
+    ])
   }
 }
 </script>

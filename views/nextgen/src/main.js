@@ -8,9 +8,18 @@ import VueNativeSock from 'vue-native-websocket';
 import 'core-js/stable';
 import 'regenerator-runtime/runtime';
 import cssVars from 'css-vars-ponyfill';
+import { library } from '@fortawesome/fontawesome-svg-core';
+import {
+  faSpinner
+} from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 cssVars();
 
 Vue.config.productionTip = false;
+
+library.add(faSpinner);
+Vue.component('fa-icon', FontAwesomeIcon);
+
 Vue.use(Storage);
 Vue.use(VueNativeSock, process.env.VUE_APP_AWS_WEBSOCKET_URL, {
   store,
