@@ -22,7 +22,9 @@ export default {
     skipAuthentication: false,
     errorMessage: '',
     showTimer: false,
-    timerLimit: 220,
+    timerLimit: 20,
+    period: 20,
+    pageLoadTime: 2,
 
     gamify: window.gamify,
     gamificationLinks: window.gamificationLinks,
@@ -109,12 +111,15 @@ export default {
         state.hashSettings = {};
       }
     },
-    setTimer(state, period) {
+    setTimer(state, timerLimit) {
       state.showTimer = true;
-      state.timerLimit = period || 20;
+      state.timerLimit = timerLimit || 20;
     },
     setStartTime(state, date) {
       state.startTime = date;
+    },
+    setPeriod(state, period) {
+      state.period = period || 20;
     }
   },
   actions: {
@@ -232,7 +237,7 @@ export default {
       await axios.post(userVoteLink, {...data, ...{
         startTime: state.startTime,
         endTime: Date.now(),
-        period: state.showTimer ? state.timerLimit : undefined
+        period: state.showTimer ? state.period : undefined
       }}, {
         headers: {
           Authorization: getters.getToken
@@ -249,8 +254,10 @@ export default {
       } = state.hashSettings;
       commit('setView', view);
       const diff = Math.floor((Date.now() - startTime) / 1000);
-      const timeLeft = diff > 0 && diff < period ? period - diff : period;
+      const periodWithDelay = period + state.pageLoadTime;
+      const timeLeft = diff > 0 && diff < periodWithDelay ? periodWithDelay - diff : periodWithDelay;
       timer && commit('setTimer', timeLeft);
+      timer && commit('setPeriod', period);
       startTime && commit('setStartTime', startTime);
     },
     timeExpired() {
