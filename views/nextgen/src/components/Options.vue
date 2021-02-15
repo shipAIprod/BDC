@@ -658,7 +658,7 @@ ul {
   }
 
   .show-results {
-    .text {
+    ul .swpoll-vote .text {
       padding-right: 40px;
     }
   }
