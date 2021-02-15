@@ -24,7 +24,7 @@ export default {
     showTimer: false,
     timerLimit: 20,
     period: 20,
-    pageLoadTime: 2,
+    pageLoadTime: 0,
 
     gamify: window.gamify,
     gamificationLinks: window.gamificationLinks,
