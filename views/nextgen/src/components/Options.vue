@@ -154,7 +154,7 @@ export default {
 <style scoped lang="scss">
 section {
   flex: 0 0 auto;
-  margin: 24px auto 0;
+  margin-top: 24px;
   min-width: 100px;
   z-index: 100;
 }
