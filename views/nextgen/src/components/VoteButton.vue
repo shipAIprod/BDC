@@ -4,7 +4,9 @@
     'style-square': cornerStyle === 'square',
     fontLoaded
   }">
-    <button :style="{ fontFamily: fontFamilyCSS }"
+    <button
+      :style="{ fontFamily: fontFamilyCSS }"
+      :class="{ multivote: showMultiVote }"
       id="btn-multivote"
       v-on:click="submit($event)"
       :disabled="!isVoteable || votingComplete || !votingEnabled || (pollType === 'poll' && !selectedOptions.length)"
@@ -39,7 +41,8 @@ export default {
       'fontFamilyCSS',
       'isVoteable',
       'submitButtonText',
-      'pollType'
+      'pollType',
+      'showMultiVote'
     ])
   },
   methods: {
@@ -97,6 +100,12 @@ button {
   &:disabled {
     cursor: not-allowed;
   }
+}
+
+.multivote {
+  width: 20%;
+  margin-left: 40%;
+  margin-right: 40%;
 }
 
 .style-square {
