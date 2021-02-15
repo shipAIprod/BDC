@@ -100,7 +100,8 @@ export default {
       'disableVoting',
       'enableVoting'
     ]),
-    expandTextarea() {
+    expandTextarea(e) {
+      e.preventDefault();
       this.isShow = !this.isShow;
       this.$refs.feedback.focus();
     }
