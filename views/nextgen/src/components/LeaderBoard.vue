@@ -345,9 +345,24 @@ h2 {
           }
         }
 
+        &:nth-child(1) {
+          background: rgba(255,215,0,0.9);
+          .swimg {
+            background: #fff;
+          }
+          .text {
+            p {
+              color: #fff;
+            }
+          }
+          .swperc {
+            .swvalue {
+              color: #fff;
+            }
+          }
+        }
         &:nth-child(5),
         &:nth-child(6) {
-
           @media screen and (max-width: 768px) {
             display: none;
           }

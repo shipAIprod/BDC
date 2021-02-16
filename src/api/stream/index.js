@@ -74,7 +74,7 @@ export const insertPresetTimedMetaData = async (req, res, next) => {
     // iOS support
     setTimeout(() =>
       clients.broadcast('/user', accountName, 'stream', metadata)
-    , 3000);
+    , 15000);
     res.sendStatus(200);
   } catch (e) {
     next(e);
