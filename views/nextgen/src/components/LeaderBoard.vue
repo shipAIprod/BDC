@@ -347,6 +347,17 @@ h2 {
 
         &:nth-child(1) {
           background: rgba(255,215,0,0.9);
+
+          .swimg {
+            background: #fff;
+          }
+
+          .text {
+            
+            p {
+              color: #fff;
+            }
+          }
         }
 
         &:nth-child(5),
