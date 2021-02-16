@@ -58,6 +58,7 @@ button {
   opacity: 0;
   margin-bottom: var(--answer-bottommargin);
   text-shadow: 1px 1px #0000003d;
+  outline: none;
 
   &:disabled {
     cursor: not-allowed;
