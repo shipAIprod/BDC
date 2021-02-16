@@ -358,6 +358,13 @@ h2 {
               color: #fff;
             }
           }
+
+          .swperc {
+
+            .swvalue {
+              color: #fff;
+            }
+          }
         }
 
         &:nth-child(5),
