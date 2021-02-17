@@ -16,7 +16,7 @@
             </p>
             <div class="swimg">
               <div class="v-align">
-                <div class="inner">{{ranking.rank || index + 1}}</div>
+                <div class="inner" :class="{ 'sm': ranking.rank }">{{ranking.rank || index + 1}}</div>
               </div>
             </div>
             <div class="text">
@@ -376,6 +376,10 @@ h2 {
 
           .inner {
             font-size: 15px;
+
+            &.sm {
+              font-size: 10px;
+            }
           }
         }
 
