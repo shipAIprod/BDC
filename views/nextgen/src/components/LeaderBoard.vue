@@ -82,7 +82,7 @@ export default {
   },
   async mounted() {
     try {
-      [this.rankings] = Promise.all([
+      [this.rankings] = await Promise.all([
         await this.getLeaderboard(this.group),
         await this.getVoterData(this.accountName)
       ]);
