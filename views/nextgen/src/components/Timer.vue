@@ -316,7 +316,7 @@ export default {
       padding: 0 18px 0;
       bottom: auto;
       border-right: 0;
-      top: 20px;
+      top: 10px;
       width: 90px;
     }
   }
