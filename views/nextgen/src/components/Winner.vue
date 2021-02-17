@@ -3,7 +3,7 @@
     <div class="v-align">
       <div class="inner">
         <img class="trophy" src="./../assets/trophy.svg" />
-        <p>Congragulations {{winner.name}},<br />you are the winner!</p>
+        <p>Congragulations {{winner.name}}, you are the winner!</p>
       </div>
     </div>
   </section>
@@ -45,10 +45,10 @@ export default {
 <style scoped lang="scss">
 section {
   position: absolute;
-  top: 40px;
+  top: 20px;
   left: 40px;
   right: 40px;
-  bottom: 40px;
+  bottom: 20px;
   margin: 0 auto;
   min-width: 140px;
   z-index: 100;
