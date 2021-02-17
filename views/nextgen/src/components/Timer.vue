@@ -337,6 +337,7 @@ export default {
 
     @media screen and (max-width: 768px) {
       // display: none;
+      font-size: 10px;
     }
   }
 }
