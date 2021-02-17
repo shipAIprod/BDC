@@ -316,7 +316,7 @@ export default {
       padding: 0 18px 0;
       bottom: auto;
       border-right: 0;
-      top: 0;
+      top: 20px;
       width: 90px;
     }
   }
@@ -328,7 +328,7 @@ export default {
 
     @media screen and (max-width: 768px) {
       font-size: 15px;
-      top: 20px;
+      top: 0px;
       width: 52px;
     }
   }
