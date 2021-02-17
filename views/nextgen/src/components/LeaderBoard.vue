@@ -62,7 +62,7 @@ export default {
         voterId: this.voterId,
         points: this.points,
         name: this.name,
-        rank: this.rank
+        rank: '10+'
       })
       return rankings;
     },
