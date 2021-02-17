@@ -336,8 +336,10 @@ export default {
   .base-timer__times-up {
 
     @media screen and (max-width: 768px) {
-      // display: none;
+      width: calc(100% - 40px);
+      padding: 5px;
       font-size: 10px;
+      white-space: normal;
     }
   }
 }
