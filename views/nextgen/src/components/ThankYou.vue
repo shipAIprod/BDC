@@ -133,9 +133,11 @@ section {
     section {
       // display: none;
       p {
-        font-size: 10px;
-        margin-left: -10px;
-        margin-right: -10px;
+        font-size: 8px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+        margin-left: -15px;
+        margin-right: -15px;
       }
     }
   }
