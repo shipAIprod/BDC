@@ -45,6 +45,9 @@ export default {
   computed: {
     getLeaderboardList() {
       const rankings = this.rankings;
+      if (!rankings.length)  {
+        return [];
+      }
       if (window.innerWidth <= 768) {
         rankings.splice(4, 2);
       }
