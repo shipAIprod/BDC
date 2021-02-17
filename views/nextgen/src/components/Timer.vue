@@ -336,7 +336,7 @@ export default {
   .base-timer__times-up {
 
     @media screen and (max-width: 768px) {
-      display: none;
+      // display: none;
     }
   }
 }
