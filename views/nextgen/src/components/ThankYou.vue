@@ -132,7 +132,8 @@ section {
   @media screen and (max-width: 768px) {
     section {
       width: calc(100% - 30px);
-
+      padding: 5px;
+      
       p {
         font-size: 8px;
         // padding-top: 6px;
