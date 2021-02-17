@@ -133,7 +133,7 @@ section {
     section {
       width: calc(100% - 40px);
       padding: 5px;
-      margin-top: 20px;
+      margin-top: 25px;
       border-radius: 10px;
 
       p {
