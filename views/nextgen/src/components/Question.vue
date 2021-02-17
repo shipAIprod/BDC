@@ -63,6 +63,7 @@ h2 {
       margin-left: 64px;
       min-height: 57px;
       margin-right: 20px;
+      margin-top: 10px;
     }
 
     h2 {

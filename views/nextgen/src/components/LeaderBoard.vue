@@ -6,7 +6,7 @@
         <transition-group appear name="option-list" tag="ul">
           <li
             :class="[`option-list swpoll-vote item${index + 1} showanswer`]"
-            v-for="(ranking, index) in rankings" :key="ranking.voterId"
+            v-for="(ranking, index) in getLeaderboardList" :key="ranking.voterId"
           >
             <div class="swbar">
               <div class="swbar-bar" :style="{ width: `${ranking.points || 0}%` }"></div>
@@ -16,7 +16,7 @@
             </p>
             <div class="swimg">
               <div class="v-align">
-                <div class="inner">{{index + 1}}</div>
+                <div class="inner" :class="{ 'sm': ranking.rank }">{{ranking.rank || index + 1}}</div>
               </div>
             </div>
             <div class="text">
@@ -43,18 +43,51 @@ export default {
     }
   },
   computed: {
+    getLeaderboardList() {
+      const rankings = this.rankings;
+      if (!rankings.length)  {
+        return [];
+      }
+      if (window.innerWidth <= 768) {
+        rankings.splice(4, 2);
+      }
+      const voter = rankings.find(({ voterId }) => voterId === this.voterId);
+      if (voter) {
+        return rankings;
+      }
+
+      rankings.splice(rankings.length-1, 1);
+      rankings.push({
+        voterId: this.voterId,
+        points: this.points,
+        name: this.name,
+        rank: `${rankings.length+1}+`
+      })
+      return rankings;
+    },
     ...mapState('poll', [
       'group'
     ]),
+    ...mapState('voter', [
+      'points',
+      'rank',
+      'voterId',
+      'name',
+      'accountName'
+    ])
   },
   methods: {
     ...mapActions('voter', [
-      'getLeaderboard'
+      'getLeaderboard',
+      'getVoterData'
     ])
   },
   async mounted() {
     try {
-      this.rankings = await this.getLeaderboard(this.group);
+      [this.rankings] = await Promise.all([
+        await this.getLeaderboard(this.group),
+        await this.getVoterData(this.accountName)
+      ]);
     } catch (e) {
       this.rankings = [];
     }
@@ -342,6 +375,10 @@ h2 {
 
           .inner {
             font-size: 15px;
+
+            &.sm {
+              font-size: 13px;
+            }
           }
         }
 

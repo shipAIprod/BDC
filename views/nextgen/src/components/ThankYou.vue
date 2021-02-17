@@ -131,7 +131,16 @@ section {
 
   @media screen and (max-width: 768px) {
     section {
-      display: none;
+      width: calc(100% - 40px);
+      padding: 5px;
+      margin-top: 25px;
+      border-radius: 10px;
+
+      p {
+        font-size: 10px;
+        padding-top: 0px;
+        padding-bottom: 0px;
+      }
     }
   }
 }

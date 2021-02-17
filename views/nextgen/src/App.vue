@@ -8,6 +8,7 @@
     </transition>
     <SignUp v-if="view === 'signup'" />
     <Leaderboard v-if="view === 'leaderboard'" />
+    <Winner v-if="view === 'winner'" />
     <div class="swpoll-content" v-if="['poll', 'correctAnswer'].includes(view)">
       <Admin v-if="showAdmin" />
       <transition name="preloader">
@@ -55,6 +56,7 @@ import StayTuned from './components/StayTuned';
 import Feedback from './components/Feedback';
 import AuthHeader from './components/AuthHeader';
 import Leaderboard from './components/LeaderBoard';
+import Winner from './components/Winner';
 import SignUp from './components/SignUp';
 import Vue from 'vue';
 
@@ -74,6 +76,7 @@ export default {
     Feedback,
     AuthHeader,
     Leaderboard,
+    Winner,
     SignUp
   },
   computed: {

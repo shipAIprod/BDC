@@ -316,7 +316,7 @@ export default {
       padding: 0 18px 0;
       bottom: auto;
       border-right: 0;
-      top: 0;
+      top: 15px;
       width: 90px;
     }
   }
@@ -336,7 +336,13 @@ export default {
   .base-timer__times-up {
 
     @media screen and (max-width: 768px) {
-      display: none;
+      width: calc(100% - 40px);
+      padding: 5px;
+      font-size: 10px;
+      white-space: normal;
+      margin-top: 25px;
+      border-radius: 10px;
+      text-align: center;
     }
   }
 }
