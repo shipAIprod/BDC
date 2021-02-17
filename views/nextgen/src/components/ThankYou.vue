@@ -132,6 +132,9 @@ section {
   @media screen and (max-width: 768px) {
     section {
       // display: none;
+      font-size: 10px;
+      margin-left: -10px;
+      margin-right: -10px;
     }
   }
 }
