@@ -22,8 +22,8 @@ export default {
     skipAuthentication: false,
     errorMessage: '',
     showTimer: false,
-    timerLimit: 20,
-    period: 20,
+    timerLimit: 30,
+    period: 30,
     pageLoadTime: 0,
 
     gamify: window.gamify,
@@ -113,13 +113,13 @@ export default {
     },
     setTimer(state, timerLimit) {
       state.showTimer = true;
-      state.timerLimit = timerLimit || 20;
+      state.timerLimit = timerLimit || 30;
     },
     setStartTime(state, date) {
       state.startTime = date;
     },
     setPeriod(state, period) {
-      state.period = period || 20;
+      state.period = period || 30;
     }
   },
   actions: {
