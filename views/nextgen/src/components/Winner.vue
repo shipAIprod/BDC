@@ -66,7 +66,7 @@ section {
   }
 
   .trophy {
-    width: 75px;
+    width: 70px;
   }
 }
 
