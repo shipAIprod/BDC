@@ -133,11 +133,12 @@ section {
     section {
       width: calc(100% - 30px);
       padding: 5px;
-      
+      top: 60%;
+
       p {
         font-size: 8px;
-        // padding-top: 6px;
-        // padding-bottom: 6px;
+        padding-top: 0px;
+        padding-bottom: 0px;
       }
     }
   }
