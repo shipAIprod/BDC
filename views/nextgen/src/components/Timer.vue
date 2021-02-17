@@ -328,7 +328,7 @@ export default {
 
     @media screen and (max-width: 768px) {
       font-size: 15px;
-      top: 0px;
+      top: 20px;
       width: 52px;
     }
   }
