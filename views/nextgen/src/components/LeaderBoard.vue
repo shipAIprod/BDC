@@ -62,7 +62,7 @@ export default {
         voterId: this.voterId,
         points: this.points,
         name: this.name,
-        rank: '10+'
+        rank: `${rankings.length+1}+`
       })
       return rankings;
     },
@@ -378,7 +378,7 @@ h2 {
             font-size: 15px;
 
             &.sm {
-              font-size: 10px;
+              font-size: 13px;
             }
           }
         }
