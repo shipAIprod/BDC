@@ -342,6 +342,7 @@ export default {
       white-space: normal;
       margin-top: 25px;
       border-radius: 10px;
+      text-align: center;
     }
   }
 }
