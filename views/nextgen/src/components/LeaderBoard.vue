@@ -51,7 +51,6 @@ export default {
       if (window.innerWidth <= 768) {
         rankings.splice(4, 2);
       }
-      //check if voter is in top 
       const voter = rankings.find(({ voterId }) => voterId === this.voterId);
       if (voter) {
         return rankings;
