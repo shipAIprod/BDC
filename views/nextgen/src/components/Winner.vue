@@ -2,7 +2,7 @@
   <section>
     <div class="v-align">
       <div class="inner">
-        <h2>Winner</h2>
+        <h2>&nbsp;</h2>
         <img class="trophy" src="./../assets/trophy.svg" />
         <p>Congragulations {{winner.name}}, you are the winner!</p>
       </div>
@@ -65,6 +65,10 @@ section {
       vertical-align: middle;
     }
   }
+
+  .trophy {
+    width: 75px;
+  }
 }
 
 h2 {
@@ -73,24 +77,5 @@ h2 {
   color: var(--question-color);
   transition: all 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   text-align: left;
-}
-
-.style-bbl {
-
-  section {
-    top: 10px;
-
-    .v-align {
-      display: flex;
-      flex-direction: column;
-    }
-
-    @media screen and (max-width: 768px) {
-    }
-
-    .trophy {
-      width: 75px;
-    }
-  }
 }
 </style>
