@@ -340,6 +340,8 @@ export default {
       padding: 5px;
       font-size: 10px;
       white-space: normal;
+      margin-top: 25px;
+      border-radius: 10px;
     }
   }
 }
