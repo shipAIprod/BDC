@@ -131,13 +131,12 @@ section {
 
   @media screen and (max-width: 768px) {
     section {
-      // display: none;
+      width: calc(100% - 30px);
+
       p {
         font-size: 8px;
-        padding-top: 6px;
-        padding-bottom: 6px;
-        margin-left: -15px;
-        margin-right: -15px;
+        // padding-top: 6px;
+        // padding-bottom: 6px;
       }
     }
   }
