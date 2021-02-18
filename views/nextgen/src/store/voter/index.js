@@ -252,7 +252,9 @@ export default {
         period,
         startTime
       } = state.hashSettings;
-      console.log('test', state.hashSettings);
+      setTimeout(() =>
+        console.log('test', state.hashSettings)
+      , 0);
       commit('setView', view);
       const diff = Math.floor((Date.now() - startTime) / 1000);
       const periodWithDelay = period + state.pageLoadTime;

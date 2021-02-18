@@ -202,9 +202,9 @@ export default {
       text: 'For the best experience, use Chrome or Firefox',
       duration: -1
     });
-    window.addEventListener('hashchange', () => {
-      this.loadHashSettings();
-    });
+    window.addEventListener('hashchange', () =>
+      this.loadHashSettings()
+    );
     this.loadHashSettings();
     this.getGroup();
     try {
