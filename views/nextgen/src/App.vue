@@ -192,6 +192,18 @@ export default {
       }
       return query;
     },
+    async checkAuth() {
+      if (this.isGamificationEnabled && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName))) {
+        this.switchView('signup');
+        window.parent.postMessage({
+          auth: false
+        }, '*');
+      } else {
+        window.parent.postMessage({
+          auth: true
+        }, '*');
+      }
+    }
   },
   async mounted() {
     const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
@@ -202,9 +214,10 @@ export default {
       text: 'For the best experience, use Chrome or Firefox',
       duration: -1
     });
-    window.addEventListener('hashchange', () =>
-      this.loadHashSettings()
-    );
+    window.addEventListener('hashchange', async () => {
+      this.loadHashSettings();
+      await this.checkAuth();
+    });
     this.loadHashSettings();
     this.getGroup();
     try {
@@ -212,16 +225,7 @@ export default {
         id: this.fontId,
         provider: this.fontProvider
       });
-      if (this.isGamificationEnabled  && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName))) {
-        this.switchView('signup');
-        window.parent.postMessage({
-          auth: false
-        }, '*');
-      } else {
-        window.parent.postMessage({
-          auth: true
-        }, '*');
-      }
+      await this.checkAuth();
       await this.loadPollSettings();
       if (this.isGamificationEnabled && this.view === 'poll') {
         window.parent.postMessage({
