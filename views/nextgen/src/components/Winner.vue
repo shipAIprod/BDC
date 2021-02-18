@@ -3,7 +3,7 @@
     <div class="v-align">
       <div class="inner">
         <img class="trophy" src="./../assets/trophy.svg" />
-        <p>Congragulations {{winner.name}}, you are the winner!</p>
+        <p v-if="winner">Congratulations {{winner.name}}, you are the winner!</p>
       </div>
     </div>
   </section>

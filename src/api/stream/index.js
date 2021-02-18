@@ -42,6 +42,45 @@ export const attachToRequest = async (req, res, next) => {
   }
 };
 
+export const attachTriggerToRequest = async (req, res, next) => {
+  try {
+    const {
+      params: {
+        triggerType
+      },
+      data: {
+        stream: {
+          presetTriggers
+        }
+      }
+    } = req;
+
+    if (!(presetTriggers || []).length) {
+      throw new BallotError({
+        message: 'No preset trigger',
+        id: 'MISSING_PRESET_TRIGGER',
+        statusCode: 400
+      });
+    }
+
+    const presetTrigger = presetTriggers.find(({ type }) =>
+      type === triggerType
+    );
+    if (!presetTrigger) {
+      throw new BallotError({
+        message: 'Invalid trigger type',
+        id: 'INVALID_TRIGGER_TYPE',
+        statusCode: 400
+      });
+    }
+    req.data.presetTrigger = presetTrigger;
+
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
 export const insertPresetTimedMetaData = async (req, res, next) => {
   try {
     const {
@@ -50,22 +89,16 @@ export const insertPresetTimedMetaData = async (req, res, next) => {
       },
       data: {
         stream: {
-          channelArn,
-          presetTriggers
-        }
+          channelArn
+        },
+        presetTrigger
       },
       body: {
         pollId
       }
     } = req;
-    if (!(presetTriggers || []).length) {
-      throw new BallotError({
-        message: 'No preset trigger',
-        id: 'MISSING_PRESET_TRIGGER',
-        statusCode: 400
-      });
-    }
-    const metadata = JSON.parse(presetTriggers[0].metadata);
+    
+    const metadata = JSON.parse(presetTrigger.metadata);
     metadata.pollId = pollId;
     await streamProviderLib.insertTimedMetaData({
       channelArn,
@@ -74,7 +107,7 @@ export const insertPresetTimedMetaData = async (req, res, next) => {
     // iOS support
     setTimeout(() =>
       clients.broadcast('/user', accountName, 'stream', metadata)
-    , 15000);
+    , 15000); // IVS for iOS current doesn't support ultra-low latency mode, hence the 15s, otherwise 3s would be enough
     res.sendStatus(200);
   } catch (e) {
     next(e);

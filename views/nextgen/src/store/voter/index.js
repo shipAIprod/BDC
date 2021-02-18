@@ -48,7 +48,7 @@ export default {
   },
   mutations: {
     setView(state, name) {
-      const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup', 'correctAnswer'];
+      const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup', 'correctAnswer', 'winner'];
       state.view = POSSIBLE_VIEWS.includes(name) ? name : 'poll';
     },
     setAuthorizationToken(state, token) {
@@ -159,7 +159,6 @@ export default {
           commit('setError', errorMessage);
           throw new Error(state.errorMessage);
         }
-        console.log('voterId', voterId);
         commit('setView', state.hashSettings.view || 'poll');
         commit('setAuthorizationToken', authorizationToken);
         commit('setVoterId', voterId);
