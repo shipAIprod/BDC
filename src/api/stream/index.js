@@ -100,7 +100,6 @@ export const insertPresetTimedMetaData = async (req, res, next) => {
     
     const metadata = JSON.parse(presetTrigger.metadata);
     metadata.pollId = pollId;
-    console.log('test', metadata);
     await streamProviderLib.insertTimedMetaData({
       channelArn,
       metadata: JSON.stringify(metadata)
