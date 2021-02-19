@@ -7,7 +7,7 @@
       <NavHeader v-if="headerEnabled" />
     </transition>
     <SignUp v-if="view === 'signup'" />
-    <Leaderboard v-if="view === 'leaderboard'" />
+    <Leaderboard />
     <Winner v-if="view === 'winner'" />
     <div class="swpoll-content" v-if="['poll', 'correctAnswer'].includes(view)">
       <Admin v-if="showAdmin" />
