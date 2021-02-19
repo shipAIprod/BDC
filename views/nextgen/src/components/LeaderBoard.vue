@@ -360,8 +360,8 @@ h2 {
 
         .text {
           overflow: hidden;
-          padding-right: 70px;
-          
+          padding-right: 90px;
+
           p {
             white-space: nowrap;
             overflow: hidden;
