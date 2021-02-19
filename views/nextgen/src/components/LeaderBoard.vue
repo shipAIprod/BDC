@@ -6,7 +6,7 @@
         <transition-group appear name="option-list" tag="ul">
           <li
             :class="[`option-list swpoll-vote item${index + 1} showanswer`]"
-            v-for="(ranking, index) in getLeaderboardList" :key="ranking.voterId"
+            v-for="(ranking, index) in getLeaderboardList" :key="index"
           >
             <div class="swbar">
               <div class="swbar-bar" :style="{ width: `${ranking.points || 0}%` }"></div>
@@ -90,7 +90,7 @@ export default {
       ]);
     } catch (e) {
       this.rankings = [{
-        voterId: 'x',
+        voterId: 312121233,
         points: 34764,
         name: 'Test User',
         rank: 100
