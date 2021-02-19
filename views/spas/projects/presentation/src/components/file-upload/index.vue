@@ -1,6 +1,9 @@
 <template>
   <div class="file-upload">
     <input type="file" class="custom-file-input" id="customFile" @change="onFileChange">
+    <a href="#" v-if="hasImage" class="btn btn-outline remove-image" @click="resetImage">
+      <fa-icon icon="trash" />
+    </a>
     <div class="file-upload-content">
       <div class="file-upload-picto">
         <svg-icon icon="image"></svg-icon>
@@ -38,11 +41,25 @@ export default {
   computed: {
     ...mapState({
       uploadInProgress: (state) => state.user.uploadInProgress,
-      sizeLimit: (state) => state.user.sizeLimit
+      sizeLimit: (state) => state.user.sizeLimit,
+      presentationBackground: (state) => state.poll.presentationBackground,
+      logo: (state) => state.user.logo
     }),
     ...mapGetters([
       'pollId'
-    ])
+    ]),
+    hasImage() {
+      switch (this.type) {
+        case 'logo':
+          console.log('this.logo', this.logo)
+          return !!this.logo;
+        case 'presentationBackground':
+          console.log('this.presentationBackground', this.presentationBackground)
+          return !!this.presentationBackground
+        default:
+          return false;
+      }
+    }
   },
   methods: {
     ...mapActions([
@@ -54,8 +71,8 @@ export default {
       'setPresentationBackground'
     ]),
     async onFileChange(e) {
-      if(!e.target.files.length) return;
-      if(this.uploadInProgress) {
+      if (!e.target.files.length) return;
+      if (this.uploadInProgress) {
         this.$notify({
           group: 'general',
           title: 'Please wait',
@@ -89,6 +106,9 @@ export default {
           duration: 5000
         });
       }
+    },
+    resetImage() {
+      // @todo
     }
   }
 };
@@ -114,6 +134,16 @@ export default {
     height: 100%;
     opacity: 0;
     z-index: 1;
+  }
+  .remove-image {
+    position: absolute;
+    right: 5px;
+    top: 0px;
+    cursor: pointer;
+    font-size: 18px;
+    color: rgba(6, 38, 73, 0.9);
+    z-index: 1;
+    padding: 5px;
   }
 }
 .file-upload-content {

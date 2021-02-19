@@ -40,7 +40,8 @@ export default {
       'getUserInfo',
       'loadPollSettings',
       'loadPollResults',
-      'loadPageSettings'
+      'loadPageSettings',
+      'loadWordCloudResults'
     ]),
     ...mapMutations([
       'setPollId',
@@ -107,6 +108,7 @@ export default {
       await this.loadPollSettings();
       await this.getUserInfo();
       await this.loadPollResults();
+      await this.loadWordCloudResults(this.accountName);
       await this.loadPageSettings();
     } catch (e) {
       console.log('test', e);

@@ -1,80 +1,60 @@
 <template>
-    <div
-      class="ex-wordcloud" ref="chartdiv"
-      :class="{ 'ex-wordcloud-overlay' : true }">
-      hello
-    </div> <!-- @todo -->
+  <div
+    class="ex-wordcloud" ref="chartdiv"
+    :class="{ 'ex-wordcloud-overlay' : true }">
+  </div> <!-- @todo -->
 </template>
 
 <script>
 import * as am4core from '@amcharts/amcharts4/core';
 import * as am4plugins from '@amcharts/amcharts4/plugins/wordCloud';
 import am4themes_animated from '@amcharts/amcharts4/themes/animated';
+import {
+  mapGetters,
+  mapActions
+} from 'vuex';
 
 am4core.useTheme(am4themes_animated);
 
 export default {
     name: 'word-cloud',
     data() {
-      return {
-        textColor: '#102037' // @todo
-      }
     },
-    // props: {
-    //   wordCloudData: {
-    //     type: Array
-    //   },
-    //   overlayMode: {
-    //     type: Boolean
-    //   },
-    //   textColor: {
-    //     type: String
-    //   }
-    // },
-    mounted() {
-      let chart = am4core.create(this.$refs.chartdiv, am4plugins.WordCloud);
+    computed: {
+      ...mapGetters([
+        'fontColor',
+        'fontFamily',
+        'wordCloudData'
+      ])
+    },
+    methods: {
+      buildWordCloud() {
+       const chart = am4core.create(this.$refs.chartdiv, am4plugins.WordCloud);
+       const series = chart.series.push(new am4plugins.WordCloudSeries());
+       chart.fontFamily = this.fontFamily;
+       series.data = this.wordCloudData;
+       series.labels.template.fill = am4core.color(this.fontColor);
 
-      let series = chart.series.push(new am4plugins.WordCloudSeries());
-      // series.text = { // @todo
-      //   words: "The plates will still shift and the clouds will still spew the sun will slowly rise and the moon will follow too",
-      //   textColor: '#fff'
-      // };
+       series.dataFields.word = 'tag';
+       series.dataFields.value = 'weight';
+       series.randomness = 0.6;
+       this.chart = chart;
+     },
+      ...mapActions([
+        'loadWordCloudResults'
+      ])
+    },
+    watch: {
+      fontColor() {
+        this.buildWordCloud();
+      },
+      fontFamily() {
+        this.buildWordCloud();
+      },
+      wordCloudData() {
+        this.buildWordCloud();
+      }
 
-      // series.text = 'The plates will still shift and the clouds will still spew the sun will slowly rise and the moon will follow too';
-      series.data = [{
-        "tag": "Breaking News",
-        "weight": 1
-      }, {
-        "tag": "Environment",
-        "weight": 1
-      }, {
-        "tag": "Politics",
-        "weight": 2
-      }, {
-        "tag": "Business",
-        "weight": 3
-      }, {
-        "tag": "Lifestyle",
-        "weight": 4
-      }, {
-        "tag": "World",
-        "weight": 5
-      }, {
-        "tag": "Sports",
-        "weight": 6
-      }, {
-        "tag": "Fashion",
-        "weight": 7
-      }, {
-        "tag": "Education",
-        "weight": 8
-      }]
-      console.log('this.textColor', this.textColor);
-      series.labels.template.fill = am4core.color(this.textColor);
-
-      series.dataFields.word = "tag";
-      series.dataFields.value = "weight";
-      this.chart = chart;
     },
     beforeDestroy() {
       if (this.chart) {

@@ -30,15 +30,8 @@
       <word-cloud
         v-if="type === 'wordCloud'"
         :overlayMode="options.withBgImage"
-        :textColor="wordCloudData.textColor"
         >
       </word-cloud>
-<!--      <questions-answer-->
-<!--        v-if="type === 'qa'"-->
-<!--        :qaData="qaData"-->
-<!--        :textColor="qaData.textColor"-->
-<!--        :overlayMode="pollOptions.withBgImage">-->
-<!--      </questions-answer>-->
     </div>
 </template>
 

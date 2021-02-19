@@ -77,11 +77,7 @@ export default {
     previewData: window.previewData,
     permissions: window.permissions,
     isFreeAccount: false,
-    wordCloudData: {
-      words:
-        "The plates will still shift and the clouds will still spew the sun will slowly rise and the moon will follow too",
-      textColor: "#fff"
-    }
+    wordCloudData: []
   },
   getters: {
     pollWebsocketRequests(state) {
@@ -155,6 +151,9 @@ export default {
     },
     getFeedback(state) {
       return state.feedback;
+    },
+    wordCloudData(state) {
+      return state.wordCloudData;
     },
     nextLink(state, { playLink }) {
       let nextLink = '';
@@ -297,6 +296,9 @@ export default {
     },
     setBackground(state, background) {
       state.background = background;
+    },
+    setWordCloudData(state, data) {
+      state.wordCloudData = data;
     },
     loadFont(state, font) {
       const data = {
@@ -520,6 +522,25 @@ export default {
       } catch (e) {
         // @todo: Sentry
         console.log('loadPollResults err', e);
+      }
+    },
+    async loadWordCloudResults({ state, commit, getter }, accountName) {
+      try {
+        const {
+          data: {
+            body
+          }
+        } = await axios.get(`${state.templateLinks.userBase}/${accountName}/wordcloud/${state.pollId}`,
+        {
+          params: {
+            state: 'all',
+            refDateTime: 0
+          }
+        });
+        commit('setWordCloudData', JSON.parse(body));
+
+      } catch (e) {
+        console.log('e', e);
       }
     },
     async loadFeedbackList({ state, commit, getters }) {
