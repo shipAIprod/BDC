@@ -6,10 +6,11 @@ import store from './store';
 import cssVars from 'css-vars-ponyfill';
 
 import { library } from '@fortawesome/fontawesome-svg-core';
-import { faListUl } from '@fortawesome/free-solid-svg-icons';
+import { faListUl, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 
 library.add(faListUl);
+library.add(faTrash);
 Vue.component('fa-icon', FontAwesomeIcon);
 
 cssVars();

@@ -1,8 +1,12 @@
 {
   "private": true,
   "workspaces": {
-    "packages": ["projects/*"],
-    "nohoist": ["**/sass-loader"]
+    "packages": [
+      "projects/*"
+    ],
+    "nohoist": [
+      "**/sass-loader"
+    ]
   },
   "scripts": {
     "local": "find projects/* -maxdepth 1 -iname \"package.json\" -exec bash -c \"npm --prefix \\$(dirname {}) run local\" \\;",

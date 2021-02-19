@@ -70,12 +70,12 @@ export default {
 }
 .ex-answer-overlay {
   .ex-barbg {
-    background-color: rgba(0,0,0,.25);
+    background-color: rgba(0, 0, 0, 0.25);
   }
   .ex-answer-no {
     .ex-no {
       span {
-        background-image: url('~@/assets/img/votebg-light.svg');
+        background-image: url("~@/assets/img/votebg-light.svg");
         color: #000;
       }
     }
@@ -91,7 +91,7 @@ export default {
     span {
       position: relative;
       z-index: 2;
-      background-image: url('~@/assets/img/votebg.svg');
+      background-image: url("~@/assets/img/votebg.svg");
       background-repeat: no-repeat;
       background-size: auto 100%;
       background-position: top right;
@@ -120,7 +120,7 @@ export default {
   flex: 1 1 auto;
 }
 .ex-barbg {
-  background-color: rgba($main, .1);
+  background-color: rgba($main, 0.1);
   border-radius: $element-roundness;
   height: $bar-height;
   position: relative;

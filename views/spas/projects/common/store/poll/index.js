@@ -76,7 +76,9 @@ export default {
     dynamicLink: window.dynamicLink,
     pollSettingsLink: window.pollSettingsLink,
     previewData: window.previewData,
-    permissions: window.permissions
+    permissions: window.permissions,
+    isFreeAccount: false,
+    wordCloudData: []
   },
   getters: {
     pollWebsocketRequests(state) {
@@ -90,7 +92,6 @@ export default {
       });
       return connectionRequests;
     },
-    isFreeAccount: false,
     showMultiVote(state) {
       return state.WEBMultiSelect;
     },
@@ -155,6 +156,9 @@ export default {
     getFeedback(state) {
       return state.feedback;
     },
+    wordCloudData(state) {
+      return state.wordCloudData;
+    },
     nextLink(state, { playLink }) {
       let nextLink = '';
       let targetPollId = 0;
@@ -217,6 +221,12 @@ export default {
     disableVoting(state) {
       state.votingEnabled = false;
     },
+    enableVoting(state) {
+      state.votingEnabled = true;
+    },
+    setResetEnabled(state, value) {
+      state.resetEnabled = value;
+    },
     setWebsocketSetup(state) {
       state.websocketSetup = true;
     },
@@ -245,6 +255,9 @@ export default {
     },
     setQuestion(state, question) {
       state.question = question;
+    },
+    setPollType(state, type) {
+      state.pollType = type;
     },
     setPresentationBackground(state, background) {
       state.presentationBackground = background;
@@ -275,9 +288,6 @@ export default {
     setActive(state, active) {
       state.isActive = active;
     },
-    setPollType(state, type) {
-      state.pollType = type;
-    },
     setSubmitButtonText(state, value) {
       state.submitButtonText = value;
     },
@@ -296,6 +306,9 @@ export default {
     },
     setBackground(state, background) {
       state.background = background;
+    },
+    setWordCloudData(state, data) {
+      state.wordCloudData = data;
     },
     loadFont(state, font) {
       const data = {
@@ -412,7 +425,7 @@ export default {
         commit('loadFont', {
           id: settings.fontId,
           provider: 'google'
-        })
+        });
         commit('setLoaded', { isFeedbackType: getters.isFeedbackPoll });
       } catch (e) {
         // @todo: Sentry
@@ -486,10 +499,10 @@ export default {
               isFreeAccount
             }
           } = await axios.get(
-              `${state.pollSettingsLink}?id=${state.pollId}`,
-              {
-                headers: {
-                  Authorization: `Bearer ${utils.token()}`
+            `${state.pollSettingsLink}?id=${state.pollId}`,
+            {
+              headers: {
+                Authorization: `Bearer ${utils.token()}`
               }
             }
           );
@@ -520,6 +533,47 @@ export default {
       } catch (e) {
         // @todo: Sentry
         console.log('loadPollResults err', e);
+      }
+    },
+    async loadWordCloudResults({ state, commit, getter }, accountName) {
+      try {
+        const {
+          data: {
+            body
+          }
+        } = await axios.get(`${state.templateLinks.userBase}/${accountName}/wordcloud/${state.pollId}`,
+        {
+          params: {
+            state: 'all',
+            refDateTime: 0
+          }
+        });
+        commit('setWordCloudData', JSON.parse(body));
+
+      } catch (e) {
+        console.log('e', e);
+      }
+    },
+    async loadFeedbackList({ state, commit, getters }) {
+      try {
+
+      } catch (e) {
+
+      }
+      function getFeedbackFromDB(type, cb) {
+        model.feedback[type].latestTimestamp = 0;
+        request.get({
+          url: links.feedback,
+          data: {
+            state: type,
+            refDateTime: model.feedback[type].latestTimestamp,
+            id: pollId
+          }
+        }, function(err, data) {
+          model.feedback[type].diff = {};
+          processFeedback(data || [], type, true);
+          cb();
+        });
       }
     },
     toggleSetting({ commit }, key, override = null) {
