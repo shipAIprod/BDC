@@ -5,6 +5,7 @@ import UserToken from '../../classes/UserToken';
 import utils from '../../utils';
 
 export default {
+  namespaced: true,
   state: {
     pollId: null,
     oldPollId: null,
@@ -47,7 +48,6 @@ export default {
     smsEnabled: false,
     WEBVotingEnabled: true,
     WEBResultsEnabled: true,
-    websocketConnected: false,
     submitButtonText: 'Vote',
     thankYouMessage: 'Thank you for your vote',
     websocketSetup: false,
@@ -78,6 +78,7 @@ export default {
     previewData: window.previewData,
     permissions: window.permissions,
     isFreeAccount: false,
+    group: '',
     wordCloudData: []
   },
   getters: {
@@ -102,10 +103,10 @@ export default {
       return (state.WEBBackgroundURI || '') === 'none' ? '' : `${(state.WEBBackgroundURI || '').includes('http') ? '' : state.templateLinks.staticContent}${state.WEBBackgroundURI}`;
     },
     selectedOptions(state) {
-      return state.options.filter(({ selected }) => selected);
+      return state.options.filter(({selected}) => selected);
     },
     selectedMaxOptions(state) {
-      const selectedOptions = state.options.filter(({ selected }) => selected);
+      const selectedOptions = state.options.filter(({selected}) => selected);
       return state.generalLimit === selectedOptions.length;
     },
     fontFamilyCSS(state) {
@@ -139,7 +140,7 @@ export default {
         preprod: 'pre',
         local: 'l'
       };
-      return `https://vote${ domainNameSuffix[state.environment] }.excitem.com/api/poll/${state.pollId}/results`;
+      return `https://vote${domainNameSuffix[state.environment]}.excitem.com/api/poll/${state.pollId}/results`;
     },
     stayTunedLink(state) {
       const template = (state.stayTunedTemplate === 'custom')
@@ -178,17 +179,14 @@ export default {
       return state.accountName;
     },
     formattedWEBStoryLinkImage(state) {
-      return (state.WEBStoryLinkImage && state.WEBStoryLinkImage.lastIndexOf('http', 0) === -1)
-        ? 'http://' + state.WEBStoryLinkImage
-        : state.WEBStoryLinkImage;
+      return (state.WEBStoryLinkImage && state.WEBStoryLinkImage.lastIndexOf('http', 0) === -1) ?
+        'http://' + state.WEBStoryLinkImage :
+        state.WEBStoryLinkImage;
     },
     formattedWEBStoryLinkURL(state) {
-      return (state.WEBStoryLinkURL && state.WEBStoryLinkURL.lastIndexOf('http', 0) === -1)
-        ? 'http://' + state.WEBStoryLinkURL
-        : state.WEBStoryLinkURL;
-    },
-    websocketConnected(state) {
-      return state.websocketConnected;
+      return (state.WEBStoryLinkURL && state.WEBStoryLinkURL.lastIndexOf('http', 0) === -1) ?
+        'http://' + state.WEBStoryLinkURL :
+        state.WEBStoryLinkURL;
     },
     submitButtonText(state) {
       return state.submitButtonText;
@@ -201,31 +199,25 @@ export default {
     }
   },
   mutations: {
-    SOCKET_ONOPEN (state) {
-      console.log('wss open');
-      state.websocketConnected = true;
-    },
-    SOCKET_ONCLOSE (state)  {
-      console.log('wss close');
-      state.websocketConnected = false;
-    },
-    SOCKET_ONERROR (state, event)  {
-      console.error('WSS error', event);
-    },
-    SOCKET_RECONNECT(state, event) {
-      console.log('WSS reconnect', event);
-    },
+    // SOCKET_ONOPEN (state) {
+    //   console.log('wss open');
+    //   state.websocketConnected = true;
+    // },
+    // SOCKET_ONCLOSE (state)  {
+    //   console.log('wss close');
+    //   state.websocketConnected = false;
+    // },
+    // SOCKET_ONERROR (state, event)  {
+    //   console.error('WSS error', event);
+    // },
+    // SOCKET_RECONNECT(state, event) {
+    //   console.log('WSS reconnect', event);
+    // },
     toggleSetting(state, key, override) {
       state[key] = typeof override === 'boolean' ? override : !state[key];
     },
     disableVoting(state) {
       state.votingEnabled = false;
-    },
-    enableVoting(state) {
-      state.votingEnabled = true;
-    },
-    setResetEnabled(state, value) {
-      state.resetEnabled = value;
     },
     setWebsocketSetup(state) {
       state.websocketSetup = true;
@@ -240,13 +232,13 @@ export default {
       state.votingComplete = true;
     },
     toggleSelection(state, optionId) {
-      const selectedOption = state.options.find(({ id }) => id === optionId);
+      const selectedOption = state.options.find(({id}) => id === optionId);
       selectedOption.selected = !selectedOption.selected;
     },
     setCornerStyle(state, cornerStyle) {
-      ['round', 'square'].includes(cornerStyle)
-        ? state.cornerStyle = cornerStyle
-        : state.cornerStyle = 'round';
+      ['round', 'square'].includes(cornerStyle) ?
+        state.cornerStyle = cornerStyle :
+        state.cornerStyle = 'round';
     },
     setPollId(state, pollId) {
       console.log('setPollId', pollId, state.pollId);
@@ -256,37 +248,38 @@ export default {
     setQuestion(state, question) {
       state.question = question;
     },
-    setPollType(state, type) {
-      state.pollType = type;
-    },
     setPresentationBackground(state, background) {
       state.presentationBackground = background;
     },
     setIsFreeAccount(state, value) {
       state.isFreeAccount = value;
     },
-    setOptions(state, { options, WEBCorrectOptionId, WEBShowCorrectOption, playLink }) {
-      state.options = options.map(({
-        id,
-        optionText: text,
-        percentage: percent,
-        image,
-        optionImage,
-        nextLink,
-        nextLinkType
-      }) => ({
-        id,
-        text,
-        percent,
-        image: image || optionImage,
-        formattedImage: (image || optionImage) ? `${state.assetsLink}${image || optionImage}` : null,
-        nextLink: nextLink && nextLinkType ? `${nextLinkType === 'poll' ? playLink : ''}${nextLink}${nextLinkType === 'poll' ? `?${state.activeLinkParams}` : ''}` : '',
-        selected: false,
-        correct: WEBCorrectOptionId === id && WEBShowCorrectOption
-      }));
+    setOptions(state, {options, WEBCorrectOptionId, WEBShowCorrectOption, playLink}) {
+      state.options = options.map(
+        ({
+           id,
+           optionText: text,
+           percentage: percent,
+           image,
+           optionImage,
+           nextLink,
+           nextLinkType
+         }) => ({
+          id,
+          text,
+          percent,
+          image: image || optionImage,
+          formattedImage: (image || optionImage) ? `${state.assetsLink}${image || optionImage}` : null,
+          nextLink: nextLink && nextLinkType ? `${nextLinkType === 'poll' ? playLink : ''}${nextLink}${nextLinkType === 'poll' ? `?${state.activeLinkParams}` : ''}` : '',
+          selected: false,
+          correct: WEBCorrectOptionId === id && WEBShowCorrectOption
+        }));
     },
     setActive(state, active) {
       state.isActive = active;
+    },
+    setPollType(state, type) {
+      state.pollType = type;
     },
     setSubmitButtonText(state, value) {
       state.submitButtonText = value;
@@ -311,26 +304,40 @@ export default {
       state.wordCloudData = data;
     },
     loadFont(state, font) {
+      if (state.group === 'bbl') {
+        font.provider = 'custom';
+        font.url = 'static/nextgen/webfonts/FordAntenna.css';
+        font.id = 'Ford Antenna';
+      }
       const data = {
         fontloading() {
           state.fontLoaded = false;
         },
         fontactive() {
+          console.log('font-loaded', font.id, font.provider)
           state.fontId = font.id;
           state.fontProvider = font.provider;
           state.fontLoaded = true;
         }
       };
-      switch(font.provider) {
+      switch (font.provider) {
         case 'google':
           data[font.provider] = {
             families: [font.id]
           };
+          break;
+        case 'custom':
+          data[font.provider] = {
+            urls: [font.url]
+          }
+          state.fontId = font.id;
+          state.fontProvider = font.provider;
+          state.fontLoaded = true;
+          break;
       }
-
       WebFont.load(data);
     },
-    setLoaded(state, { isFeedbackType }) {
+    setLoaded(state, {isFeedbackType}) {
       state.loaded = true;
       state.votingEnabled = !isFeedbackType;
       state.votingComplete = false;
@@ -366,13 +373,11 @@ export default {
     computeDisplayPercentages(state) {
       let runningTotal = 0;
       let previousValue = 0;
-
       state.options = state.options.map((option) => {
         runningTotal += option.percent;
         option.displayPercent = Math.round(runningTotal);
         return option;
       });
-
       state.options = state.options.map((option) => {
         runningTotal = option.displayPercent;
         option.displayPercent -= previousValue;
@@ -391,16 +396,18 @@ export default {
     },
     setThankYouMessage(state, value) {
       state.thankYouMessage = value;
+    },
+    setGroup(state, name) {
+      state.group = name;
     }
   },
   actions: {
-    savePollSettings({ getters, commit }, data) {
+    savePollSettings({getters, commit}, data) {
       try {
         const {
           id: pollId,
           type,
           isActive,
-          type,
           poll_questions: [{
             question,
             poll_options: options
@@ -426,7 +433,7 @@ export default {
           id: settings.fontId,
           provider: 'google'
         });
-        commit('setLoaded', { isFeedbackType: getters.isFeedbackPoll });
+        commit('setLoaded', {isFeedbackType: getters.isFeedbackPoll});
       } catch (e) {
         // @todo: Sentry
         console.log('savePollSettings err', e);
@@ -474,7 +481,7 @@ export default {
       );
       return prevPollId;
     },
-    async loadPollSettings({ state, commit, dispatch }) {
+    async loadPollSettings({state, commit, dispatch}) {
       try {
         if ((state.previewData || {}).poll_setting) {
           dispatch('savePollSettings', {
@@ -486,7 +493,7 @@ export default {
               WEBIsHorizontal: state.previewData.poll_setting.WEBIsHorizontal,
               WEBMultiSelect: state.previewData.poll_setting.WEBMultiSelect
             },
-            poll_questions  : [{
+            poll_questions: [{
               question: state.previewData.poll_questions[0].question,
               poll_options: state.previewData.poll_questions[0].poll_options
             }]
@@ -517,7 +524,7 @@ export default {
         console.log('loadPollSettings err', e);
       }
     },
-    async loadPollResults({ commit, getters }) {
+    async loadPollResults({commit, getters}) {
       try {
         const {
           data
@@ -542,62 +549,45 @@ export default {
             body
           }
         } = await axios.get(`${state.templateLinks.userBase}/${accountName}/wordcloud/${state.pollId}`,
-        {
-          params: {
-            state: 'all',
-            refDateTime: 0
-          }
-        });
+          {
+            params: {
+              state: 'all',
+              refDateTime: 0
+            }
+          });
         commit('setWordCloudData', JSON.parse(body));
 
       } catch (e) {
         console.log('e', e);
       }
     },
-    async loadFeedbackList({ state, commit, getters }) {
-      try {
-
-      } catch (e) {
-
-      }
-      function getFeedbackFromDB(type, cb) {
-        model.feedback[type].latestTimestamp = 0;
-        request.get({
-          url: links.feedback,
-          data: {
-            state: type,
-            refDateTime: model.feedback[type].latestTimestamp,
-            id: pollId
-          }
-        }, function(err, data) {
-          model.feedback[type].diff = {};
-          processFeedback(data || [], type, true);
-          cb();
-        });
-      }
-    },
-    toggleSetting({ commit }, key, override = null) {
+    toggleSetting({commit}, key, override = null) {
       commit('toggleSetting', key, override);
     },
-    timeExpired({ commit }) {
+    timeExpired({commit}) {
       commit('disableVoting');
     },
-    async vote({ dispatch, getters, state }, { recaptchaToken }) {
+    async vote({dispatch, getters, state}, {recaptchaToken, registerVote}) {
       dispatch('completeVoting');
       const options = getters.selectedOptions;
-
-      for (const { id: optionId } of options) {
-        await axios.post(state.templateLinks.submitVote, {
-          id: optionId,
-          pollId: state.pollId,
-          accountName: state.accountName,
-          count: 1,
-          userCookie: new UserToken().getByPollId(state.pollId),
-          recaptchaToken
-        });
+      try {
+        for (const {id: optionId} of options) {
+          const data = {
+            id: optionId,
+            pollId: state.pollId,
+            accountName: state.accountName,
+            count: 1,
+            userCookie: new UserToken().getByPollId(state.pollId),
+            recaptchaToken
+          };
+          await axios.post(state.templateLinks.submitVote, data);
+          await registerVote(data);
+        }
+      } catch (e) {
+        console.log('e', e); // @todo
       }
     },
-    async submitFeedback({ dispatch, state }) {
+    async submitFeedback({dispatch, state}) {
       dispatch('completeVoting');
 
       await axios.post(state.templateLinks.submitFeedback, {
@@ -606,26 +596,26 @@ export default {
         voterId: new UserToken().getByPollId(state.pollId)
       });
     },
-    completeVoting({ commit, state }) {
+    completeVoting({commit, state}) {
       state.generalLimit === 1
         ? commit('disableVoting')
         : commit('setResetEnabled', true);
       commit('completeVoting');
     },
-    setCornerStyle({ commit }, cornerStyle) {
+    setCornerStyle({commit}, cornerStyle) {
       commit('setCornerStyle', cornerStyle);
     },
-    loadFont({ commit }, font) {
+    loadFont({commit}, font) {
       commit('loadFont', font);
     },
-    setBackground({ commit }, background) {
+    setBackground({commit}, background) {
       commit('setBackground', background);
     },
     setFeedback(context, data) {
       console.log('setFeedback', data);
       // @todo: Future support
     },
-    setResults({ commit }, data) {
+    setResults({commit}, data) {
       try {
         console.log('setResults', data);
         const {
@@ -643,7 +633,7 @@ export default {
             percentages,
             total
           } = set;
-          for(let optionId in percentages) {
+          for (let optionId in percentages) {
             results[+optionId.replace('id', '')] = percentages[optionId];
           }
           commit('updateOptionsResult', results);
@@ -655,7 +645,7 @@ export default {
         console.log('setResults err', e);
       }
     },
-    updatePollSettings({ dispatch, commit }, data) {
+    updatePollSettings({dispatch, commit}, data) {
       console.log('updatePollSettings', data);
       try {
         const {
@@ -689,10 +679,13 @@ export default {
         }
       }
     },
-    resetVoting({ commit, getters }) {
-      commit('setLoaded', { isFeedbackType: getters.isFeedbackPoll });
+    resetVoting({commit, getters}) {
+      commit('setLoaded', {isFeedbackType: getters.isFeedbackPoll});
+    },
+    getGroup({ commit }) {
+      const params = new URLSearchParams(window.location.search);
+      const group = params.get('group') || '';
+      commit('setGroup', group);
     }
-  },
-  modules: {
   }
 };

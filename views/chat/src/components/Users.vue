@@ -24,43 +24,65 @@
 
     <hr v-if="recentUsers.length" />
 
-    <ChannelRow
-      v-for="user in activeUsers" :key="user.uuid"
-      :channel-id="user.channelId"
-      :name="user.name"
-      :image="user.avatar"
-      :notification-count="(channelById(user.channelId) || {}).notificationCount"
-      :active="user.active"
-      :sponsor="user.sponsor"
-      :enabled="visualSettings.userDirectMessaging"
-      :show-status="true"
-      :you="activeUser && activeUser.uuid === user.uuid"
+    <virtual-list
+      class="list"
+      :data-key="'uuid'"
+      :data-sources="activeUsers"
+      :data-component="channelRowVirtualItem"
+      :estimate-size="39"
+      :keeps="25"
     />
   </section>
 </template>
 
 <script>
-import { mapGetters, mapState } from 'vuex';
+import { mapGetters, mapMutations, mapState } from 'vuex';
+import VirtualList from 'vue-virtual-scroll-list';
 
 import Notification from '@/components/Notification';
 import ChannelRow from '@/components/ChannelRow';
+import ChannelRowVirtualItem from '@/components/ChannelRowVirtualItem';
 
 export default {
   name: 'Users',
   components: {
     Notification,
-    ChannelRow
+    ChannelRow,
+    'virtual-list': VirtualList
+  },
+  data() {
+    return {
+      channelRowVirtualItem: ChannelRowVirtualItem,
+      userSortTimeout: undefined
+    }
   },
   computed: {
     ...mapGetters([
-      'activeUsers',
-      'recentUsers',
       'channelById',
       'visualSettings'
     ]),
     ...mapState([
-      'activeUser'
+      'users',
+      'activeUser',
+      'activeUsers',
+      'recentUsers'
     ])
+  },
+  methods: {
+    ...mapMutations([
+      'sortUsers'
+    ]),
+    updateSort() {
+      this.sortUsers();
+      const delay = this.users.length * 5;
+      this.userSortTimeout = setTimeout(this.updateSort, delay < 2500 ? 2500 : delay);
+    }
+  },
+  created() {
+    this.updateSort();
+  },
+  destroy() {
+    clearTimeout(this.userSortTimeout);
   }
 }
 </script>
@@ -68,6 +90,20 @@ export default {
 <style scoped lang="scss">
 section {
   margin: 0 0 20px;
+  display: flex;
+  flex-flow: column;
+  align-items: stretch;
+  height: 100%;
+
+  > * {
+    flex: 0 1 auto;
+  }
+
+  .list {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    height: 300px;
+  }
 }
 
 h5 {
@@ -82,10 +118,5 @@ hr {
   border: 0;
   height: 1px;
   background: rgba(47,49,56,0.1);
-}
-
-.you {
-  opacity: 0.6;
-  padding: 0 0 0 8px;
 }
 </style>

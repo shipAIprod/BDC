@@ -45,7 +45,7 @@ export default {
       presentationBackground: (state) => state.poll.presentationBackground,
       logo: (state) => state.user.logo
     }),
-    ...mapGetters([
+    ...mapGetters('poll', [
       'pollId'
     ]),
     hasImage() {

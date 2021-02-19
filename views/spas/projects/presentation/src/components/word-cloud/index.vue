@@ -19,11 +19,17 @@ am4core.useTheme(am4themes_animated);
 export default {
     name: 'word-cloud',
     data() {
+      return {
+
+      }
     },
     computed: {
       ...mapGetters([
         'fontColor',
         'fontFamily',
+        'wordCloudData'
+      ]),
+      ...mapGetters('poll', [
         'wordCloudData'
       ])
     },
@@ -33,6 +39,7 @@ export default {
        const series = chart.series.push(new am4plugins.WordCloudSeries());
        chart.fontFamily = this.fontFamily;
        series.data = this.wordCloudData;
+       console.log('series.data', series.data);
        series.labels.template.fill = am4core.color(this.fontColor);
 
        series.dataFields.word = 'tag';
@@ -40,7 +47,7 @@ export default {
        series.randomness = 0.6;
        this.chart = chart;
      },
-      ...mapActions([
+      ...mapActions('poll', [
         'loadWordCloudResults'
       ])
     },

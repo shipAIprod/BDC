@@ -24,6 +24,7 @@ export const getPresentationPage = async (req, res) => {
         canStartStopPolls: true
       }
     });
+    req.model.embed = false;
     await track({
       event_type: 'Presentation Page Load',
       event_properties: {
@@ -39,6 +40,7 @@ export const getPresentationPage = async (req, res) => {
         initPollId: (data || {}).selectedPollId,
         options: data
       });
+     req.model.embed = true;
       if (err) {
         req.model.template = 'presentation/2.0/expired';
       }

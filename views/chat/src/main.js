@@ -24,6 +24,7 @@ import {
   faSmile, 
   faSpinner,
   faPaperclip,
+  faPlug,
   faTimes,
   faTimesCircle,
   faTrash,
@@ -46,6 +47,7 @@ Vue.config.productionTip = false;
 library.add(faAngleLeft);
 library.add(faSpinner);
 library.add(faPaperPlane);
+library.add(faPlug);
 library.add(faSmile);
 library.add(faPaperclip);
 library.add(faTimes);

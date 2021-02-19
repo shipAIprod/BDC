@@ -69,17 +69,19 @@ export default {
     })
   },
   methods: {
-    ...mapMutations([
+    ...mapMutations('poll', [
       'setPollId'
     ]),
-    ...mapActions([
-      'togglePageSetting',
+    ...mapActions('poll', [
       'getNextPollId',
       'getPreviousPollId',
       'loadPollSettings',
       'loadPollResults',
-      'loadPageSettings',
       'toggleActive'
+    ]),
+    ...mapActions([
+      'togglePageSetting',
+      'loadPageSettings'
     ]),
     goToPPTAddinPollsPage() {
       window.location.href = this.pptAddinMainPage;

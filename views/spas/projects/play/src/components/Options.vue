@@ -2,8 +2,8 @@
   <section v-bind:class="[{
     fontLoaded,
     'voting-disabled': !votingEnabled || !isVoteable,
-    'has-voted': votingComplete,
-    'show-results': (isVoteable && votingComplete && WEBResultsEnabled === true) || (!isVoteable && WEBOnPollClosing === 'results'),
+    'has-voted': votingComplete || view === 'correctAnswer',
+    'show-results': (view === 'correctAnswer' && WEBResultsEnabled === true) || (isVoteable && votingComplete && WEBResultsEnabled === true) || (!isVoteable && WEBOnPollClosing === 'results'),
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square',
     'has-multi-select': showMultiVote
@@ -11,8 +11,13 @@
     <transition-group appear name="option-list" tag="ul">
       <li
         v-on:click="submitVote(option, $event)"
-        :class="[`option-list swpoll-vote item${index + 1} showanswer`, { active: option.selected, selected: option.selected, correct: option.correct, disabled: !option.selected && selectedMaxOptions}]"
-        :disabled="!option.selected && selectedMaxOptions"
+        :class="[`option-list swpoll-vote item${index + 1} showanswer`, {
+          active: option.selected,
+          selected: option.selected,
+          correct: option.correct,
+          disabled: !option.selected && selectedMaxOptions
+        }]"
+        :disabled="(!option.selected && selectedMaxOptions) || view === 'correctAnswer'"
         v-for="(option, index) in options" :key="option.id"
       >
         <div class="swbar">
@@ -71,31 +76,37 @@ export default {
     };
   },
   computed: {
-    ...mapState([
+    ...mapState('poll', [
       'votingEnabled',
       'votingComplete',
       'options',
       'cornerStyle',
       'loaded',
       'fontLoaded',
-      'showTimer',
       'WEBNextType',
       'WEBOnPollClosing',
       'WEBResultsEnabled',
       'isActive'
     ]),
-    ...mapGetters([
+    ...mapState('voter', [
+      'authType',
+      'view'
+    ]),
+    ...mapGetters('poll', [
       'isVoteable',
       'showMultiVote',
       'selectedMaxOptions'
     ])
   },
   methods: {
-    ...mapMutations([
+    ...mapMutations('poll', [
       'toggleSelection'
     ]),
-    ...mapActions([
+    ...mapActions('poll', [
       'vote'
+    ]),
+    ...mapActions('voter', [
+      'registerVote'
     ]),
     throttle(func, limit) {
       var inThrottle;
@@ -121,10 +132,12 @@ export default {
     },
     async _submitVote(option, event) {
       event.preventDefault();
+      if (this.view === 'correctAnswer') return;
       // const recaptchaToken = await this.$recaptcha('vote');
-      !this.votingComplete && this.toggleSelection(option.id);
+      this.toggleSelection(option.id);
       !this.showMultiVote && await this.vote({
-        recaptchaToken: null
+        recaptchaToken: null,
+        registerVote: this.registerVote
       });
       if (!this.showMultiVote && option.nextLink) {
         window.location.href = option.nextLink;
@@ -163,7 +176,7 @@ ul {
   position: relative;
   color: var(--answer-color);
   box-shadow: inset 0 0 0 var(--answer-borderwidth) var(--answer-bordercolor);
-  transition: transform 900ms cubic-bezier(0.230, 1.000, 0.320, 1.000), 
+  transition: transform 900ms cubic-bezier(0.230, 1.000, 0.320, 1.000),
               box-shadow 350ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   border-radius: var(--answer-radius);
   padding: var(--answer-padding-ver) var(--answer-padding-hor);
@@ -176,7 +189,7 @@ ul {
   backdrop-filter: blur(4px);
   min-height: var(--answer-min-height);
   cursor: pointer;
-  
+
   &:hover {
     .swimg {
       transform: scale(1.1);
@@ -417,7 +430,7 @@ ul {
   }
 
   .swpoll-vote {
-      
+
     &:nth-child(1) {
 
       .swperc,
@@ -596,6 +609,57 @@ ul {
       p {
         font-size: var(--answer-hor-fontsize);
       }
+    }
+  }
+}
+
+.style-bbl {
+
+  section {
+    margin-left: 175px;
+    margin-right: 0;
+    padding-left: 22px;
+
+    @media screen and (max-width: 768px) {
+      margin-left: -6px;
+      padding-right: 22px;
+    }
+
+    ul {
+      justify-content: initial;
+
+      @media screen and (max-width: 768px) {
+        display: block;
+      }
+
+      .swpoll-vote {
+        width: 48%;
+
+        @media screen and (max-width: 768px) {
+          width: 100%;
+          max-width: 100%;
+          margin-right: 17px;
+        }
+
+        .text {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          padding-right: 0;
+
+          p {
+            position: relative;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+        }
+      }
+    }
+  }
+
+  .show-results {
+    ul .swpoll-vote .text {
+      padding-right: 40px;
     }
   }
 }

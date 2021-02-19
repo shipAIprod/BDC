@@ -36,32 +36,41 @@ export default {
     }
   },
   methods: {
-    ...mapActions([
+    ...mapActions('poll', [
       'getUserInfo',
       'loadPollSettings',
       'loadPollResults',
       'loadPageSettings',
       'loadWordCloudResults'
     ]),
-    ...mapMutations([
+    ...mapActions([
+      'getUserInfo',
+      'loadPageSettings'
+    ]),
+    ...mapMutations('poll', [
       'setPollId',
       'setWebsocketSetup'
     ])
   },
   computed: {
     ...mapState({
-      websocketConnected: (state) => state.poll.websocketConnected,
+      // websocketConnected: (state) => state.websocketConnected,
       websocketSetup: (state) => state.poll.websocketSetup,
       accountName: (state) => state.user.accountName
     }),
+    ...mapGetters('poll', [
+      'pollId',
+      'oldPollId',
+      'pollWebsocketRequests'
+    ]),
     ...mapGetters([
       'showSettings',
       'showInstructions',
-      'pollId',
-      'oldPollId',
-      'pollWebsocketRequests',
       'accountNameWebsocketRequests'
-    ])
+    ]),
+    ...mapGetters([
+      'websocketConnected'
+    ]),
   },
   watch: {
     // @todo: Port these changes to the play template as well, if all is good

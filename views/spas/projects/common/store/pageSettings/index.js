@@ -34,6 +34,7 @@ export default {
       return state.properties.fontFamily;
     },
     fontColor(state) {
+      console.log('properties', state.properties)
       return state.properties.fontColor;
     }
   },
