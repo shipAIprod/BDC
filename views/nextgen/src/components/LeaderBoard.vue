@@ -16,7 +16,7 @@
             </p>
             <div class="swimg">
               <div class="v-align">
-                <div class="inner" :class="{ 'sm': ranking.rank }">{{ranking.rank || index + 1}}</div>
+                <div class="inner">{{ranking.rank || index + 1}}</div>
               </div>
             </div>
             <div class="text">
@@ -89,12 +89,7 @@ export default {
         await this.getVoterData(this.accountName)
       ]);
     } catch (e) {
-      this.rankings = [{
-        voterId: 312121233,
-        points: 34764,
-        name: 'Test User',
-        rank: 100
-      }];
+      this.rankings = [];
     }
   }
 }
