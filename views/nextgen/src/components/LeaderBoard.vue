@@ -376,7 +376,8 @@ h2 {
 
         .swimg {
           height: 23px;
-          width: 23px;
+          min-width: 23px;
+          border-radius: 11.5px;
 
           .inner {
             font-size: 15px;
