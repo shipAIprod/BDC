@@ -89,7 +89,12 @@ export default {
         await this.getVoterData(this.accountName)
       ]);
     } catch (e) {
-      this.rankings = [];
+      this.rankings = [{
+        voterId: 'x',
+        points: 34764,
+        name: 'Test User',
+        rank: 100
+      }];
     }
   }
 }

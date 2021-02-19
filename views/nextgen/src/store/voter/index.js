@@ -219,7 +219,6 @@ export default {
       }
     },
     async getLeaderboard({ state }, group) {
-      console.log(state.gamificationLinks);
       const { data } = await axios.get(state.gamificationLinks.rankings, {
         params: {
           limit: group === 'bbl' ? 6 : 5
