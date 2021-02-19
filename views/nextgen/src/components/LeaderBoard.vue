@@ -89,6 +89,7 @@ export default {
         await this.getVoterData(this.accountName)
       ]);
     } catch (e) {
+      console.log(e);
       this.rankings = [];
     }
   }
