@@ -16,7 +16,7 @@
             </p>
             <div class="swimg">
               <div class="v-align">
-                <div class="inner" :class="{ 'sm': ranking.rank }">{{ranking.rank || index + 1}}</div>
+                <div class="inner">{{ranking.rank || index + 1}}</div>
               </div>
             </div>
             <div class="text">
@@ -61,7 +61,7 @@ export default {
         voterId: this.voterId,
         points: this.points,
         name: this.name,
-        rank: `${rankings.length+1}+`
+        rank: this.rank
       })
       return rankings;
     },
@@ -371,7 +371,8 @@ h2 {
 
         .swimg {
           height: 23px;
-          width: 23px;
+          min-width: 23px;
+          border-radius: 11.5px;
 
           .inner {
             font-size: 15px;
