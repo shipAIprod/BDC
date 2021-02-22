@@ -352,15 +352,15 @@ export const isEmailUnique = async (req, res, next) => {
       data: {
         user: {
           accountName
-        }
+        },
+        guest
       },
       body: {
         email
-      },
-      file
+      }
     } = req;
-    const guest = await chatLib.getUserByEmail({ accountName, email });
-    if (guest) {
+    const existingGuest = await chatLib.getUserByEmail({ accountName, email });
+    if (existingGuest && existingGuest.id !== (guest || {}).id) {
       throw new BallotError({
         message: 'Email already in use',
         id: 'CHAT_EMAIL_UNIQUE',
@@ -407,6 +407,55 @@ export const createUser = [
       res.json({ uuid });
       clients.broadcast('/user', accountName, 'chatUser', {
         action: 'create',
+        accountName,
+        uuid,
+        name,
+        email,
+        avatar,
+        sponsor
+      });
+    } catch (e) {
+      next(e);
+    }
+  }
+];
+
+export const updateUser = [
+  checkBody('email').isEmail().normalizeEmail(),
+  checkBody('name').isString().not().isEmpty().isLength({ min: 2 }),
+  checkBody('sponsor').optional().isBoolean().toBoolean(),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        data: {
+          user: {
+            accountName
+          },
+          guest: {
+            id: uuid
+          }
+        },
+        body: {
+          email,
+          name,
+          sponsor
+        },
+        file
+      } = req;
+      let avatar = (file || {}).key;
+      avatar = (avatar) ? getAvatarURL(avatar) : undefined;
+      await chatLib.setUserMeta({
+        accountName,
+        uuid,
+        name,
+        email,
+        avatar,
+        sponsor
+      });
+      res.json({ uuid });
+      clients.broadcast('/user', accountName, 'chatUser', {
+        action: 'update',
         accountName,
         uuid,
         name,
