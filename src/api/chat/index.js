@@ -424,6 +424,7 @@ export const updateUser = [
   checkBody('email').isEmail().normalizeEmail(),
   checkBody('name').isString().not().isEmpty().isLength({ min: 2 }),
   checkBody('sponsor').optional().isBoolean().toBoolean(),
+  checkBody('avatarUpdated').optional().isBoolean().toBoolean(),
   handleValidationErrors,
   async (req, res, next) => {
     try {
@@ -433,13 +434,17 @@ export const updateUser = [
             accountName
           },
           guest: {
-            id: uuid
+            id: uuid,
+            custom: {
+              existingAvatar
+            }
           }
         },
         body: {
           email,
           name,
-          sponsor
+          sponsor,
+          avatarUpdated
         },
         file
       } = req;
@@ -450,7 +455,7 @@ export const updateUser = [
         uuid,
         name,
         email,
-        avatar,
+        avatar: !avatarUpdated ? existingAvatar : avatar,
         sponsor
       });
       res.json({ uuid });
