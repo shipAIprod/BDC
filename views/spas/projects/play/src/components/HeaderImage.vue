@@ -14,7 +14,7 @@ export default {
   props: {
   },
   computed: {
-    ...mapState([
+    ...mapState('poll', [
       'WEBHeaderImageURI'
     ]),
   }
