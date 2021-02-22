@@ -449,13 +449,13 @@ export const updateUser = [
         file
       } = req;
       let avatar = (file || {}).key;
-      avatar = (avatar) ? getAvatarURL(avatar) : undefined;
+      avatar = avatarUpdated ? avatar ? getAvatarURL(avatar) : undefined : existingAvatar;
       await chatLib.setUserMeta({
         accountName,
         uuid,
         name,
         email,
-        avatar: !avatarUpdated ? existingAvatar : avatar,
+        avatar,
         sponsor
       });
       res.json({ uuid });
