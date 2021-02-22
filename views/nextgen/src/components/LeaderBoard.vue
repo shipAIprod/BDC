@@ -53,7 +53,7 @@ export default {
       }
       const voter = rankings.find(({ voterId }) => voterId === this.voterId);
       if (voter) {
-        return roundPoints(rankings);
+        return this.roundPoints(rankings);
       }
 
       rankings.splice(rankings.length-1, 1);
@@ -63,7 +63,7 @@ export default {
         name: this.name,
         rank: this.rank
       })
-      return roundPoints(rankings);
+      return this.roundPoints(rankings);
     },
     ...mapState('poll', [
       'group'
