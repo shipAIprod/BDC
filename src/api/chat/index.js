@@ -436,7 +436,7 @@ export const updateUser = [
           guest: {
             id: uuid,
             custom: {
-              existingAvatar
+              avatar: existingAvatar
             }
           }
         },
