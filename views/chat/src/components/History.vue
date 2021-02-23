@@ -52,7 +52,7 @@
       :data-sources="groupDays"
       :data-component="messageVirtualItem"
       :estimate-size="78"
-      :keeps="10"
+      :keeps="15"
     />
     <p v-if="activeChannel.init && activeChannel.messages.length === 0" class="empty">{{emptyText}}</p>
   </section>
