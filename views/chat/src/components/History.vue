@@ -247,14 +247,26 @@ section {
   left: 0;
   right: 0;
   bottom: 0;
+  top: 54px;
   padding: 20px 20px 0;
-  max-height: calc(100% - 54px);
+  // max-height: calc(100% - 54px);
   box-sizing: border-box;
   overflow-y: scroll;
+  display: flex;
+  flex-flow: column;
+  align-items: stretch;
 
   @media only screen and (max-width: 768px) {
     padding-left: 16px;
     padding-right: 16px;
+  }
+
+  .list {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
   }
 }
 
