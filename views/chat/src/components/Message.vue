@@ -85,7 +85,7 @@ export default {
         }
       }
     }
-  }
+  },
   methods: {
     showDeleteModal() {
       this.$modal.show(
