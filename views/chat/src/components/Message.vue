@@ -42,11 +42,11 @@
 </template>
 
 <script>
-import Avatar from '@/components/Avatar';
-import UserCard from '@/components/UserCard';
-import VerifiedIcon from '@/components/VerifiedIcon';
-import DeleteMessage from '@/components/modals/DeleteMessage';
-import ImageZoom from '@/components/modals/ImageZoom';
+// import Avatar from '@/components/Avatar';
+// import UserCard from '@/components/UserCard';
+// import VerifiedIcon from '@/components/VerifiedIcon';
+// import DeleteMessage from '@/components/modals/DeleteMessage';
+// import ImageZoom from '@/components/modals/ImageZoom';
 
 import {
   mapState
@@ -55,9 +55,9 @@ import {
 export default {
   name: 'Message',
   components: {
-    Avatar,
-    UserCard,
-    VerifiedIcon
+    // Avatar,
+    // UserCard,
+    // VerifiedIcon
   }, 
   props: [
     'sender',
@@ -85,7 +85,7 @@ export default {
         }
       }
     }
-  },
+  }
   // methods: {
   //   showDeleteModal() {
   //     this.$modal.show(
