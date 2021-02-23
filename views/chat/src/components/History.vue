@@ -120,6 +120,7 @@ export default {
           message.showDay = true;
         }
       });
+      this.activeChannel.messages[this.activeChannel.messages.length-1].lastDay = true;
 
       return this.activeChannel.messages;
     },

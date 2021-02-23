@@ -1,11 +1,11 @@
 <template>
   <div>
-    <div class="divider" v-if="source.showDay">
+    <!-- <div class="divider" v-if="source.showDay">
       <div class="wrap" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
-        <span>{{formattedDate()}}</span>
+        <span>{{formattedDate}}</span>
       </div>
       <div class="line"></div>
-    </div>
+    </div> -->
     <Message 
       :text="source.text"
       :attachment="source.attachment"
@@ -33,9 +33,7 @@ export default {
   computed: {
     ...mapGetters([
       'visualSettings'
-    ])
-  },
-  methods: {
+    ]),
     formattedDate() {
       const date = this.$moment(this.source.id/10000);
       switch(this.diffDays(date)) {
@@ -46,7 +44,9 @@ export default {
         default:
           return date.format('dddd, MMMM Do');
       }
-    },
+    }
+  },
+  methods: {
     diffDays(date) {
       return this.$moment(new Date(),'HH').diff(date, 'days');
     }
