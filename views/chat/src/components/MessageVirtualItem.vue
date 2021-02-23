@@ -1,5 +1,5 @@
 <template>
-  <div class="message" :class="{ tooltipActive }">
+  <div>
     <Message 
       :text="source.text"
       :attachment="source.attachment"
