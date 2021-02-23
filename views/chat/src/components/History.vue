@@ -45,26 +45,6 @@
     </div>
 
     <div class="messages">
-      <!-- <div 
-        class="day"
-        v-for="(day, key) in groupDays" :key="key"
-      > 
-        <div class="divider">
-          <div class="wrap" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
-            <span>{{formattedDate(key)}}</span>
-          </div>
-          <div class="line"></div>
-        </div>
-
-        <Message
-          v-for="(message, index) in day" :key="index"
-          :text="message.text"
-          :attachment="message.attachment"
-          :time="message.id"
-          :sender="message.sender"
-          :channelId="message.channelId"
-        />
-      </div> -->
       <virtual-list
         class="list"
         id="messages"
