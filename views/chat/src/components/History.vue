@@ -112,7 +112,7 @@ export default {
       return '';
     },
     groupDays() {
-      const lastDay = null;
+      let lastDay = null;
       const messages = [];
       this.activeChannel.messages.forEach((message) => {
         const currentDay = this.$moment(message.id/10000).format('YYYY-MM-DD');
