@@ -44,7 +44,7 @@
       </div>
     </div>
 
-    <div class="messages" id="messages">
+    <div class="messages">
       <!-- <div 
         class="day"
         v-for="(day, key) in groupDays" :key="key"
@@ -67,6 +67,7 @@
       </div> -->
       <virtual-list
         class="list"
+        id="messages"
         :data-key="'id'"
         :data-sources="activeChannel.messages"
         :data-component="messageVirtualItem"
@@ -248,22 +249,23 @@ section {
   right: 0;
   bottom: 0;
   top: 54px;
-  padding: 20px 20px 0;
+  padding: 0;
   // max-height: calc(100% - 54px);
   box-sizing: border-box;
   display: flex;
   flex-flow: column;
   align-items: stretch;
 
-  @media only screen and (max-width: 768px) {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-
   .list {
     flex: 1 1 auto;
     overflow-y: scroll;
     height: 100px;
+    padding: 20px 20px 0;
+
+    @media only screen and (max-width: 768px) {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
   }
 }
 
