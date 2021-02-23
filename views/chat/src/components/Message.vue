@@ -1,6 +1,6 @@
 <template>
   <div class="message" :class="{ tooltipActive }">
-    <!-- <div class="sidebar">
+    <div class="sidebar">
       <div @click="openContactCard">
         <Avatar :name="sender.name" :image="sender.avatar" />
       </div>
@@ -37,7 +37,7 @@
       >
         <img ref="attachment" :src="attachment" />
       </div>
-    </div> -->
+    </div>
   </div>
 </template>
 
