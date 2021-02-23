@@ -52,7 +52,7 @@
       :data-sources="groupDays"
       :data-component="messageVirtualItem"
       :estimate-size="78"
-      :keeps="20"
+      :keeps="10"
     />
     <p v-if="activeChannel.init && activeChannel.messages.length === 0" class="empty">{{emptyText}}</p>
   </section>
@@ -132,7 +132,9 @@ export default {
     ])
   },
   updated() {
-    this.scroll();
+    setTimeout(() => {
+      this.scroll();
+    }, 1000);
   }
 }
 </script>
