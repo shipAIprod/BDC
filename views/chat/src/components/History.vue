@@ -44,18 +44,16 @@
       </div>
     </div>
 
-    <div class="messages">
-      <virtual-list
-        class="list"
-        id="messages"
-        :data-key="'id'"
-        :data-sources="groupDays"
-        :data-component="messageVirtualItem"
-        :estimate-size="78"
-        :keeps="20"
-      />
-      <p v-if="activeChannel.init && activeChannel.messages.length === 0" class="empty">{{emptyText}}</p>
-    </div>
+    <virtual-list
+      class="messages"
+      id="messages"
+      :data-key="'id'"
+      :data-sources="groupDays"
+      :data-component="messageVirtualItem"
+      :estimate-size="78"
+      :keeps="20"
+    />
+    <p v-if="activeChannel.init && activeChannel.messages.length === 0" class="empty">{{emptyText}}</p>
   </section>
 </template>
 
@@ -221,20 +219,12 @@ section {
   padding: 0;
   max-height: calc(100% - 54px);
   box-sizing: border-box;
-  display: flex;
-  flex-flow: column;
-  align-items: stretch;
+  overflow-y: scroll;
+  padding: 20px 20px 0;
 
-  .list {
-    flex: 1 1 auto;
-    overflow-y: scroll;
-    height: 100px;
-    padding: 20px 20px 0;
-
-    @media only screen and (max-width: 768px) {
-      padding-left: 16px;
-      padding-right: 16px;
-    }
+  @media only screen and (max-width: 768px) {
+    padding-left: 16px;
+    padding-right: 16px;
   }
 }
 
