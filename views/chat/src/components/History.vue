@@ -314,12 +314,12 @@ section {
 
 p.empty {
   font-size: 16px;
-  padding: 0 36px;
+  padding: 0 34px;
   display: block;
 
   @media only screen and (max-width: 768px) {
-    padding-left: 32px;
-    padding-right: 32px;
+    padding-left: 27px;
+    padding-right: 27px;
   }
 }
 

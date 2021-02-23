@@ -1,11 +1,11 @@
 <template>
   <div>
-    <!-- <div class="divider" v-if="source.showDay">
+    <div class="divider" v-if="source.showDay">
       <div class="wrap" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
         <span>{{formattedDate}}</span>
       </div>
       <div class="line"></div>
-    </div> -->
+    </div>
     <Message 
       :text="source.text"
       :attachment="source.attachment"
