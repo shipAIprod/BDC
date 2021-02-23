@@ -122,7 +122,7 @@ export default {
         }
         messages.push(message);
       });
-
+      messages[messages.length-1].lastDay = true;
       return messages;
     },
     ...mapGetters([
@@ -137,20 +137,6 @@ export default {
     back() {
       this.setSidebarOpen(true);
     },
-    // formattedDate(key) {
-    //   const date = this.$moment(key);
-    //   switch(this.diffDays(date)) {
-    //     case 0:
-    //       return 'Today';
-    //     case 1:
-    //       return 'Yesterday';
-    //     default:
-    //       return date.format('dddd, MMMM Do');
-    //   }
-    // },
-    // diffDays(date) {
-    //   return this.$moment(new Date(),'HH').diff(date, 'days');
-    // },
     scroll() {
       const el = document.getElementById('messages');
       el.scrollTop = el.scrollHeight;
@@ -271,45 +257,6 @@ section {
       padding-right: 16px;
     }
   }
-}
-
-// .divider {
-//   position: relative;
-//   text-align: center;
-//   margin: -15px 0;
-
-//   .wrap {
-//     position: relative;
-//     display: inline-block;
-//     border-radius: 25.5px;
-//     background: #fff;
-//     padding: 9px 10px;
-//     z-index: 1;
-//   }
-
-//   span {
-//     font-size: 13.6px;
-//     line-height: 1.3;
-//     display: inline-block;
-//     height: 33px;
-//     box-sizing: border-box;
-//     color: rgba(0,0,0,0.3);
-//     border: 1px solid rgba(0,0,0,0.1);
-//     padding: 6px 14px;
-//     border-radius: 16.5px;
-//   }
-
-//   .line {
-//     position: absolute; 
-//     width: 100%;
-//     top: 50%;
-//     height: 1px;
-//     background: rgba(0,0,0,0.1);
-//   }
-// }
-
-.gap {
-  height: 5px;
 }
 
 p.empty {

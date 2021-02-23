@@ -13,6 +13,7 @@
       :sender="source.sender"
       :channelId="source.channelId"
     />
+    <div class="gap" v-if="source.lastDay"></div>
   </div>
 </template>
 
@@ -55,6 +56,10 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.gap {
+  height: 5px;
+}
+
 .divider {
   position: relative;
   text-align: center;
