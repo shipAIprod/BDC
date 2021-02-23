@@ -69,12 +69,12 @@
         class="list"
         id="messages"
         :data-key="'id'"
-        :data-sources="activeChannel.messages"
+        :data-sources="groupDays"
         :data-component="messageVirtualItem"
         :estimate-size="78"
         :keeps="20"
       />
-      <p v-if="activeChannel.init" class="empty">{{emptyText}}</p>
+      <p v-if="activeChannel.init && activeChannel.messages.length === 0" class="empty">{{emptyText}}</p>
       <div class="gap"></div>
     </div>
   </section>
@@ -111,16 +111,18 @@ export default {
       }
       return '';
     },
-    // groupDays() {
-    //   const days = {};
-    //   this.activeChannel.messages.forEach((message) => {
-    //     const key = this.$moment(message.id/10000).format('YYYY-MM-DD');
-    //     days[key] = days[key] || [];
-    //     days[key].push(message);
-    //   });
+    groupDays() {
+      const lastDay = null;
+      this.activeChannel.messages.forEach((message) => {
+        const currentDay = this.$moment(message.id/10000).format('YYYY-MM-DD');
+        if (lastDay !== currentDay) {
+          lastDay = currentDay;
+          message.showDay = true;
+        }
+      });
 
-    //   return days;
-    // },
+      return this.activeChannel.messages;
+    },
     ...mapGetters([
       'visualSettings'
     ]),
@@ -133,20 +135,20 @@ export default {
     back() {
       this.setSidebarOpen(true);
     },
-    formattedDate(key) {
-      const date = this.$moment(key);
-      switch(this.diffDays(date)) {
-        case 0:
-          return 'Today';
-        case 1:
-          return 'Yesterday';
-        default:
-          return date.format('dddd, MMMM Do');
-      }
-    },
-    diffDays(date) {
-      return this.$moment(new Date(),'HH').diff(date, 'days');
-    },
+    // formattedDate(key) {
+    //   const date = this.$moment(key);
+    //   switch(this.diffDays(date)) {
+    //     case 0:
+    //       return 'Today';
+    //     case 1:
+    //       return 'Yesterday';
+    //     default:
+    //       return date.format('dddd, MMMM Do');
+    //   }
+    // },
+    // diffDays(date) {
+    //   return this.$moment(new Date(),'HH').diff(date, 'days');
+    // },
     scroll() {
       const el = document.getElementById('messages');
       el.scrollTop = el.scrollHeight;
@@ -269,40 +271,40 @@ section {
   }
 }
 
-.divider {
-  position: relative;
-  text-align: center;
-  margin: -15px 0;
+// .divider {
+//   position: relative;
+//   text-align: center;
+//   margin: -15px 0;
 
-  .wrap {
-    position: relative;
-    display: inline-block;
-    border-radius: 25.5px;
-    background: #fff;
-    padding: 9px 10px;
-    z-index: 1;
-  }
+//   .wrap {
+//     position: relative;
+//     display: inline-block;
+//     border-radius: 25.5px;
+//     background: #fff;
+//     padding: 9px 10px;
+//     z-index: 1;
+//   }
 
-  span {
-    font-size: 13.6px;
-    line-height: 1.3;
-    display: inline-block;
-    height: 33px;
-    box-sizing: border-box;
-    color: rgba(0,0,0,0.3);
-    border: 1px solid rgba(0,0,0,0.1);
-    padding: 6px 14px;
-    border-radius: 16.5px;
-  }
+//   span {
+//     font-size: 13.6px;
+//     line-height: 1.3;
+//     display: inline-block;
+//     height: 33px;
+//     box-sizing: border-box;
+//     color: rgba(0,0,0,0.3);
+//     border: 1px solid rgba(0,0,0,0.1);
+//     padding: 6px 14px;
+//     border-radius: 16.5px;
+//   }
 
-  .line {
-    position: absolute; 
-    width: 100%;
-    top: 50%;
-    height: 1px;
-    background: rgba(0,0,0,0.1);
-  }
-}
+//   .line {
+//     position: absolute; 
+//     width: 100%;
+//     top: 50%;
+//     height: 1px;
+//     background: rgba(0,0,0,0.1);
+//   }
+// }
 
 .gap {
   height: 5px;
@@ -311,15 +313,11 @@ section {
 p.empty {
   font-size: 16px;
   padding: 0 16px;
-  display: none;
+  display: block;
 
   @media only screen and (max-width: 768px) {
     padding-left: 12px;
     padding-right: 12px;
-  }
-
-  &:first-child {
-    display: block;
   }
 }
 
