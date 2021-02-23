@@ -251,7 +251,6 @@ section {
   padding: 20px 20px 0;
   // max-height: calc(100% - 54px);
   box-sizing: border-box;
-  overflow-y: scroll;
   display: flex;
   flex-flow: column;
   align-items: stretch;
@@ -262,11 +261,9 @@ section {
   }
 
   .list {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    flex: 1 1 auto;
+    overflow-y: scroll;
+    height: 100px;
   }
 }
 
