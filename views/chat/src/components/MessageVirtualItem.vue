@@ -37,7 +37,7 @@ export default {
   },
   methods: {
     formattedDate() {
-      const date = this.$moment(message.id/10000);
+      const date = this.$moment(this.source.id/10000);
       switch(this.diffDays(date)) {
         case 0:
           return 'Today';
