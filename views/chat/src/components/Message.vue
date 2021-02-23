@@ -48,9 +48,9 @@
 // import DeleteMessage from '@/components/modals/DeleteMessage';
 // import ImageZoom from '@/components/modals/ImageZoom';
 
-import {
-  mapState
-} from 'vuex';
+// import {
+//   mapState
+// } from 'vuex';
 
 export default {
   name: 'Message',
@@ -67,10 +67,10 @@ export default {
     'channelId'
   ],
   computed: {
-    ...mapState([
-      'isAdmin',
-      'activeChannel'
-    ])
+    // ...mapState([
+    //   'isAdmin',
+    //   'activeChannel'
+    // ])
   },
   data() {
     return {

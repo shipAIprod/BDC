@@ -14,7 +14,7 @@
 import Message from '@/components/Message';
 
 export default {
-  name: 'Message',
+  name: 'MessageVirtualItem',
   components: {
     Message
   }, 
