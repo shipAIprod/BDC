@@ -45,7 +45,7 @@
     </div>
 
     <div class="messages" id="messages">
-      <div 
+      <!-- <div 
         class="day"
         v-for="(day, key) in groupDays" :key="key"
       > 
@@ -64,7 +64,15 @@
           :sender="message.sender"
           :channelId="message.channelId"
         />
-      </div>
+      </div> -->
+      <virtual-list
+        class="list"
+        :data-key="'id'"
+        :data-sources="activeChannel.messages"
+        :data-component="messageVirtualItem"
+        :estimate-size="78"
+        :keeps="20"
+      />
       <p v-if="activeChannel.init" class="empty">{{emptyText}}</p>
       <div class="gap"></div>
     </div>
@@ -73,18 +81,20 @@
 
 <script>
 import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
+import VirtualList from 'vue-virtual-scroll-list';
 
 import Notification from '@/components/Notification';
-import Message from '@/components/Message';
+import MessageVirtualItem from '@/components/MessageVirtualItem';
 
 export default {
   name: 'History',
   components: {
-    Message,
+    'virtual-list': VirtualList,
     Notification
   },
   data() {
     return {
+      messageVirtualItem: MessageVirtualItem,
       processing: false
     }
   },
@@ -100,16 +110,16 @@ export default {
       }
       return '';
     },
-    groupDays() {
-      const days = {};
-      this.activeChannel.messages.forEach((message) => {
-        const key = this.$moment(message.id/10000).format('YYYY-MM-DD');
-        days[key] = days[key] || [];
-        days[key].push(message);
-      });
+    // groupDays() {
+    //   const days = {};
+    //   this.activeChannel.messages.forEach((message) => {
+    //     const key = this.$moment(message.id/10000).format('YYYY-MM-DD');
+    //     days[key] = days[key] || [];
+    //     days[key].push(message);
+    //   });
 
-      return days;
-    },
+    //   return days;
+    // },
     ...mapGetters([
       'visualSettings'
     ]),
