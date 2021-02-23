@@ -45,6 +45,7 @@
     </div>
 
     <virtual-list
+      v-if="activeChannel.messages.length > 0"
       class="messages"
       id="messages"
       :data-key="'id'"
