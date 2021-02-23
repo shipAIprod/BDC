@@ -113,16 +113,17 @@ export default {
     },
     groupDays() {
       const lastDay = null;
+      const messages = [];
       this.activeChannel.messages.forEach((message) => {
         const currentDay = this.$moment(message.id/10000).format('YYYY-MM-DD');
         if (lastDay !== currentDay) {
           lastDay = currentDay;
           message.showDay = true;
         }
+        messages.push(message);
       });
-      this.activeChannel.messages[this.activeChannel.messages.length-1].lastDay = true;
 
-      return this.activeChannel.messages;
+      return messages;
     },
     ...mapGetters([
       'visualSettings'
