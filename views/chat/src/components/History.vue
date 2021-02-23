@@ -75,7 +75,6 @@
         :keeps="20"
       />
       <p v-if="activeChannel.init && activeChannel.messages.length === 0" class="empty">{{emptyText}}</p>
-      <div class="gap"></div>
     </div>
   </section>
 </template>
