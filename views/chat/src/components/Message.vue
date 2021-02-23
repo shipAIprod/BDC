@@ -42,22 +42,22 @@
 </template>
 
 <script>
-// import Avatar from '@/components/Avatar';
-// import UserCard from '@/components/UserCard';
-// import VerifiedIcon from '@/components/VerifiedIcon';
-// import DeleteMessage from '@/components/modals/DeleteMessage';
-// import ImageZoom from '@/components/modals/ImageZoom';
+import Avatar from '@/components/Avatar';
+import UserCard from '@/components/UserCard';
+import VerifiedIcon from '@/components/VerifiedIcon';
+import DeleteMessage from '@/components/modals/DeleteMessage';
+import ImageZoom from '@/components/modals/ImageZoom';
 
-// import {
-//   mapState
-// } from 'vuex';
+import {
+  mapState
+} from 'vuex';
 
 export default {
   name: 'Message',
   components: {
-    // Avatar,
-    // UserCard,
-    // VerifiedIcon
+    Avatar,
+    UserCard,
+    VerifiedIcon
   }, 
   props: [
     'sender',
@@ -67,10 +67,10 @@ export default {
     'channelId'
   ],
   computed: {
-    // ...mapState([
-    //   'isAdmin',
-    //   'activeChannel'
-    // ])
+    ...mapState([
+      'isAdmin',
+      'activeChannel'
+    ])
   },
   data() {
     return {
@@ -86,81 +86,81 @@ export default {
       }
     }
   }
-  // methods: {
-  //   showDeleteModal() {
-  //     this.$modal.show(
-  //       DeleteMessage,
-  //       { 
-  //         messageId: this.time,
-  //         channelId: this.channelId 
-  //       },
-  //       {
-  //         width: '80%',
-  //         maxWidth: 400,
-  //         height: 'auto',
-  //         adaptive: true
-  //       }
-  //     );
-  //   },
-  //   showImageZoomModal() {
-  //     const width = this.$refs.attachment.naturalWidth;
+  methods: {
+    showDeleteModal() {
+      this.$modal.show(
+        DeleteMessage,
+        { 
+          messageId: this.time,
+          channelId: this.channelId 
+        },
+        {
+          width: '80%',
+          maxWidth: 400,
+          height: 'auto',
+          adaptive: true
+        }
+      );
+    },
+    showImageZoomModal() {
+      const width = this.$refs.attachment.naturalWidth;
 
-  //     this.$modal.show(
-  //       ImageZoom,
-  //       { 
-  //         image: this.attachment
-  //       },
-  //       {
-  //         width: '80%',
-  //         minWidth: 100,
-  //         maxWidth: width < 800 ? width : 800,
-  //         height: 'auto',
-  //         adaptive: true,
-  //         scrollable: true
-  //       }
-  //     );
-  //   },
-  //   tooltipBlur() {
-  //     this.tooltipActive = false;
-  //     this.disableResizeListener();
-  //   },
-  //   openContactCard(e) {
-  //     e.preventDefault();
-  //     this.positionCard();
-  //     this.$refs.tooltip.focus();
-  //     this.tooltipActive = true; 
-  //     this.enableResizeListener();
-  //   },
-  //   handleResize() {
-  //     this.positionCard();
-  //   },
-  //   enableResizeListener() {
-  //     window.addEventListener('resize', this.handleResize);
-  //   },
-  //   disableResizeListener() {
-  //     window.removeEventListener('resize', this.handleResize);
-  //   },
-  //   positionCard() {
-  //     const buffer = 67;
-  //     const browserHeight = window.innerHeight;
-  //     const browserWidth = window.innerWidth;
-  //     const tooltipHeight = this.$refs.tooltip.clientHeight;
-  //     const tooltipWidth = this.$refs.tooltip.clientWidth;
-  //     const textWidth = this.$refs.text.getBoundingClientRect().width;
-  //     const textTop = this.$refs.text.getBoundingClientRect().top - 25;
-  //     const textLeft = this.$refs.text.getBoundingClientRect().left + 36;
+      this.$modal.show(
+        ImageZoom,
+        { 
+          image: this.attachment
+        },
+        {
+          width: '80%',
+          minWidth: 100,
+          maxWidth: width < 800 ? width : 800,
+          height: 'auto',
+          adaptive: true,
+          scrollable: true
+        }
+      );
+    },
+    tooltipBlur() {
+      this.tooltipActive = false;
+      this.disableResizeListener();
+    },
+    openContactCard(e) {
+      e.preventDefault();
+      this.positionCard();
+      this.$refs.tooltip.focus();
+      this.tooltipActive = true; 
+      this.enableResizeListener();
+    },
+    handleResize() {
+      this.positionCard();
+    },
+    enableResizeListener() {
+      window.addEventListener('resize', this.handleResize);
+    },
+    disableResizeListener() {
+      window.removeEventListener('resize', this.handleResize);
+    },
+    positionCard() {
+      const buffer = 67;
+      const browserHeight = window.innerHeight;
+      const browserWidth = window.innerWidth;
+      const tooltipHeight = this.$refs.tooltip.clientHeight;
+      const tooltipWidth = this.$refs.tooltip.clientWidth;
+      const textWidth = this.$refs.text.getBoundingClientRect().width;
+      const textTop = this.$refs.text.getBoundingClientRect().top - 25;
+      const textLeft = this.$refs.text.getBoundingClientRect().left + 36;
 
-  //     if(textTop + tooltipHeight > browserHeight - buffer) {
-  //       this.tooltipStyleTop = `${browserHeight - tooltipHeight - buffer}px`;
-  //     } else if(textTop < buffer) {
-  //       this.tooltipStyleTop = `${buffer}px`;
-  //     } else {
-  //       this.tooltipStyleTop = `${textTop}px`;
-  //     }
+      if(textTop + tooltipHeight > browserHeight - buffer) {
+        this.tooltipStyleTop = `${browserHeight - tooltipHeight - buffer}px`;
+      } else if(textTop < buffer) {
+        this.tooltipStyleTop = `${buffer}px`;
+      } else {
+        this.tooltipStyleTop = `${textTop}px`;
+      }
 
-  //     this.tooltipFixed = (textLeft + textWidth + tooltipWidth > browserWidth);
-  //   }
-  // }
+      this.tooltipFixed = (textLeft + textWidth + tooltipWidth > browserWidth);
+    }
+  }
 }
 </script>
 
