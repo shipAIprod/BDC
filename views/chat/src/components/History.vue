@@ -77,7 +77,8 @@ export default {
     return {
       messageVirtualItem: MessageVirtualItem,
       scrollLoaded: false,
-      processing: false
+      processing: false,
+      fetching: false
     }
   },
   computed: {
@@ -119,17 +120,29 @@ export default {
       this.setSidebarOpen(true);
     },
     async loadNextPage() {
-      const messageIds = this.activeChannel.messages.map(({ id }) => id);
+      if (this.fetching) {
+        return;
+      }
+
+      this.fetching = true;
+      const oldLength = this.activeChannel.length;
       await this.addChannelMessagesPage(this.activeChannel.id);
+      const newLength = this.activeChannel.length;
+      console.log(oldLength, newLength);
+
+
 
       this.$nextTick(() => {
         if (this.$refs.vsl) {
-          const offset = messageIds.reduce((previousValue, currentId) => {
-            const previousSize = typeof previousValue === 'string' ? this.$refs.vsl.getSize(previousValue) : previousValue;
-            return previousSize + this.$refs.vsl.getSize(currentId);
-          });
-          this.$refs.vsl.scrollToOffset(offset);
+          // const offset = messageIds.reduce((previousValue, currentId) => {
+          //   const previousSize = typeof previousValue === 'string' ? this.$refs.vsl.getSize(previousValue) : previousValue;
+          //   return previousSize + this.$refs.vsl.getSize(currentId);
+          // });
+          // this.$refs.vsl.scrollToOffset(offset);
+          this.$refs.vsl.scrollToIndex(newLength -  oldLength);
         }
+
+        this.fetching = false;
       });
     },
     async reload() {
