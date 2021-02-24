@@ -136,7 +136,6 @@ export default {
     async loadNextPage() {
       console.log('loading page');
       if (this.fetching || this.activeChannel.doneFetching) {
-        this.fetching = false;
         return;
       }
 
