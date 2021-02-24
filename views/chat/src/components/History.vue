@@ -56,6 +56,15 @@
       :start="10000"
       @totop="loadNextPage"
     />
+    <div class="fetching" v-if="fetching">
+      <div class="spinner">
+        <fa-icon
+          icon="spinner" 
+          size="1x"
+          :spin="true"
+        />
+      </div>
+    </div>
     <p v-if="activeChannel.init && activeChannel.messages.length === 0" class="empty">{{emptyText}}</p>
   </section>
 </template>
@@ -265,6 +274,17 @@ p.empty {
   @media only screen and (max-width: 768px) {
     padding-left: 27px;
     padding-right: 27px;
+  }
+}
+
+.fetching {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+
+  .spinner {
+    margin: 0 auto;
   }
 }
 
