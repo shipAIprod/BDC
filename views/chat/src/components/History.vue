@@ -156,7 +156,7 @@ export default {
     ])
   },
   watch: {
-    activeChannel(newChannel) {
+    activeChannel() {
       if (this.$refs.vsl) {
         this.$refs.vsl.scrollToBottom();
       }
