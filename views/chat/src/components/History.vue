@@ -164,9 +164,11 @@ export default {
   },
   watch: {
     activeChannel() {
-      if (this.$refs.vsl) {
-        this.$refs.vsl.scrollToBottom();
-      }
+      this.$nextTick(() => {
+        if (this.$refs.vsl) {
+          this.$refs.vsl.scrollToBottom();
+        }
+      });
     }
   }
 }
