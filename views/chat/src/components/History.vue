@@ -128,7 +128,6 @@ export default {
       this.fetching = true;
       const oldLength = this.activeChannel.messages.length;
       await this.addChannelMessagesPage(this.activeChannel.id);
-      console.log(oldLength, newLength);
 
       this.$nextTick(() => {
         const newLength = this.activeChannel.messages.length;
