@@ -497,11 +497,12 @@ export default new Vuex.Store({
       });
     },
     async loadAllMessages({ state }, { channelId, startTimeToken = 0 }) {
-      return await state.chatApi.history({
-        channel: channelId,
+      return await state.chatApi.fetchMessages({
+        channels: [channelId],
         includeMeta: true,
         stringifiedTimeToken: true,
-        start: startTimeToken
+        start: startTimeToken,
+        count: 100
       });
     },
     async initChannelMessages({ state, commit, getters, dispatch }, channelId) {
@@ -521,7 +522,7 @@ export default new Vuex.Store({
           channelId,
           messages: messages
             .filter(({ meta }) => meta)
-            .map(({ timetoken, entry, meta }) => {
+            .map(({ timetoken, entry, meta }) => {    
               const message = new Message({
                 id: timetoken,
                 text: entry.text,
