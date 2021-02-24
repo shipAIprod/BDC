@@ -55,6 +55,7 @@
       :keeps="15"
       :start="10000"
       :totop="loadNextPage"
+      :top-threshold="50"
     />
     <p v-if="activeChannel.init && activeChannel.messages.length === 0" class="empty">{{emptyText}}</p>
   </section>
@@ -125,6 +126,7 @@ export default {
       }
     },
     async loadNextPage() {
+      console.log('top');
       await this.addChannelMessagesPage(this.activeChannel.id);
     },
     async reload() {
