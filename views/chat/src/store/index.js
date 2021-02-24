@@ -456,11 +456,15 @@ export default new Vuex.Store({
       }
     },
     setActiveChannel({ commit, dispatch }, channel) {
-      console.log('setActiveChannel', channel);
-      commit('setActiveChannel', channel);
-      if (channel && !channel.init) {
-        dispatch('initChannelMessages', channel.id);
-        dispatch('initChannels', [channel.id]);
+      try {
+        console.log('setActiveChannel', channel);
+        commit('setActiveChannel', channel);
+        if (channel && !channel.init) {
+          dispatch('initChannelMessages', channel.id);
+          dispatch('initChannels', [channel.id]);
+        }
+      } catch (e) {
+        console.log(e);
       }
     },
     setChannelGroup({ commit }, channelGroup) {
