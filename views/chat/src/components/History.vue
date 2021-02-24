@@ -133,11 +133,10 @@ export default {
     ])
   },
   updated() {
-    for (let i = 0; i < 2; i++) {
-      setTimeout(() => {
-        this.scroll();
-      }, i * 250);
-    }
+    this.scroll();
+    setTimeout(() => {
+      this.scroll();
+    }, 250);
   }
 }
 </script>
