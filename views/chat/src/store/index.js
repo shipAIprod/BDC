@@ -234,6 +234,7 @@ export default new Vuex.Store({
       user.channelId = channel.id;
     },
     setActiveChannel(state, channel) {
+      console.log('setActiveChannel', channel);
       state.activeChannel = channel;
       (state.activeChannel || {}).notificationCount = 0;
       state.sidebarOpen = false;
