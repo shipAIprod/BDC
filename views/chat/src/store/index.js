@@ -561,6 +561,7 @@ export default new Vuex.Store({
       try {
         await dispatch('addChannelMessagesPage', channelId);
       } catch (e) {
+        console.log(e);
         Sentry.captureException(e);
         commit('setChannelError', channelId);
       }
