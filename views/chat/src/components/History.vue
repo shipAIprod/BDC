@@ -47,7 +47,6 @@
     <virtual-list
       v-if="activeChannel.messages.length > 0"
       class="messages"
-      :class="{ scrollLoaded }"
       id="messages"
       :data-key="'id'"
       :data-sources="groupDays"
@@ -134,10 +133,11 @@ export default {
     ])
   },
   updated() {
-    setTimeout(() => {
-      this.scroll();
-      this.scrollLoaded = true;
-    }, 1000);
+    for (let i = 0; i < 2; i++) {
+      setTimeout(() => {
+        this.scroll();
+      }, i * 250);
+    }
   }
 }
 </script>
@@ -221,7 +221,6 @@ section {
   left: 0;
   right: 0;
   bottom: 0;
-  opacity: 0;
   // top: 54px;
   padding: 0;
   max-height: calc(100% - 54px);
@@ -233,10 +232,6 @@ section {
   @media only screen and (max-width: 768px) {
     padding-left: 16px;
     padding-right: 16px;
-  }
-
-  &.scrollLoaded {
-    opacity: 1;
   }
 }
 
