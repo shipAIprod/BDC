@@ -525,7 +525,8 @@ export default new Vuex.Store({
           channel: channelId,
           includeMeta: true,
           stringifiedTimeToken: true,
-          start: channel.nextTimeToken
+          start: channel.nextTimeToken,
+          count: 20
         });
 
         commit('addChannelMessageHistory', {
