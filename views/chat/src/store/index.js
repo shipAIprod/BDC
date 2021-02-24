@@ -234,7 +234,6 @@ export default new Vuex.Store({
       user.channelId = channel.id;
     },
     setActiveChannel(state, channel) {
-      console.log('setActiveChannel', channel);
       state.activeChannel = channel;
       (state.activeChannel || {}).notificationCount = 0;
       state.sidebarOpen = false;
@@ -246,7 +245,6 @@ export default new Vuex.Store({
     addChannelMessageHistory(state, { channelId, nextTimeToken, messages }) {
       const channel = state.channels.find(({ id }) => id === channelId);
       if (channel) {
-        console.log(messages, channel.messages);
         channel.messages = [...messages, ...channel.messages];
         channel.init = true;
         channel.error = false;
@@ -450,14 +448,12 @@ export default new Vuex.Store({
       }
     },
     setActiveChannelById({ dispatch, getters }, channelId) {
-      console.log('setActiveChannelById', channelId);
       const channel = getters.channelById(channelId);
       if (channel) {
         dispatch('setActiveChannel', channel);
       }
     },
     setActiveChannel({ commit, dispatch }, channel) {
-      console.log('setActiveChannel', channel);
       commit('setActiveChannel', channel);
       if (channel && !channel.init) {
         dispatch('initChannelMessages', channel.id);
@@ -564,13 +560,11 @@ export default new Vuex.Store({
       try {
         await dispatch('addChannelMessagesPage', channelId);
       } catch (e) {
-        console.log(e);
         Sentry.captureException(e);
         commit('setChannelError', channelId);
       }
     },
     initChannels({ state, commit }, channels) {
-      console.log('initChannels', channels);
       channels = channels.filter((channel) => !state.subscribers.includes(channel));
       channels.length && commit('addSubscribers', channels);
       channels.length && state.chatApi.subscribe({
