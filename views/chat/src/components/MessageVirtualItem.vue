@@ -36,7 +36,7 @@ export default {
       'visualSettings'
     ]),
     formattedDate() {
-      const date = this.$moment(this.source.id/10000);
+      const date = this.$moment(this.$moment(message.id/10000).format('YYYY-MM-DD'));
       switch(this.diffDays(date)) {
         case 0:
           return 'Today';

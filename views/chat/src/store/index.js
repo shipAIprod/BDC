@@ -242,11 +242,12 @@ export default new Vuex.Store({
       const channel = state.channels.find(({ id }) => id === channelId);
       channel.error = true;
     },
-    setChannelMessages(state, { channelId, messages }) {
+    setChannelMessages(state, { channelId, nextTimeToken, messages }) {
       const channel = state.channels.find(({ id }) => id === channelId);
       channel.messages = messages;
       channel.init = true;
       channel.error = false;
+      channel.nextTimeToken = nextTimeToken;
     },
     setChannelSubscribed(state, channelId) {
       const channel = state.channels.find(({ id }) => id === channelId);
@@ -504,21 +505,25 @@ export default new Vuex.Store({
         start: startTimeToken
       });
     },
+    async addChannelMessagePage({ state, commit, getters, dispatch }, channelId) {
+
+    },
     async initChannelMessages({ state, commit, getters, dispatch }, channelId) {
       try {
-        let messages = [];
-        let startTimeToken = 0;
-        do {
-          const {
-            messages: newMessages,
-            startTimeToken: newStartTimeToken
-          } = await dispatch('loadAllMessages', { channelId, startTimeToken });
-          startTimeToken = newStartTimeToken;
-          messages = newMessages.concat(messages);
-        } while(messages.length > 0 && messages.length % 100 === 0);
+        // let messages = [];
+        // let startTimeToken = 0;
+        // do {
+        const {
+          messages,
+          startTimeToken: nextTimeToken
+        } = await dispatch('loadAllMessages', { channelId, startTimeToken: 0 });
+          // startTimeToken = newStartTimeToken;
+          // messages = newMessages.concat(messages);
+        // } while(messages.length > 0 && messages.length % 100 === 0);
 
         commit('setChannelMessages', {
           channelId,
+          nextTimeToken,
           messages: messages
             .filter(({ meta }) => meta)
             .map(({ timetoken, entry, meta }) => {

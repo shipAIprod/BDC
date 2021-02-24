@@ -11,5 +11,6 @@ export default class Channel {
     this.notificationCount = 0;
     this.messages = [];
     this.typingUsers = [];
+    this.nextTimeToken = 0;
   }
 }
