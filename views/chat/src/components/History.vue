@@ -153,8 +153,13 @@ export default {
       'addChannelMessagesPage'
     ])
   },
-  mounted() {
-    console.log('mounted');
+  watch: {
+    activeChannel(newChannel) {
+      console.log(newChannel);
+      if (this.$refs.vsl) {
+        this.$refs.vsl.scrollToBottom();
+      }
+    }
   }
 }
 </script>
