@@ -456,15 +456,11 @@ export default new Vuex.Store({
       }
     },
     setActiveChannel({ commit, dispatch }, channel) {
-      try {
-        console.log('setActiveChannel', channel);
-        commit('setActiveChannel', channel);
-        if (channel && !channel.init) {
-          dispatch('initChannelMessages', channel.id);
-          dispatch('initChannels', [channel.id]);
-        }
-      } catch (e) {
-        console.log(e);
+      console.log('setActiveChannel', channel);
+      commit('setActiveChannel', channel);
+      if (channel && !channel.init) {
+        dispatch('initChannelMessages', channel.id);
+        dispatch('initChannels', [channel.id]);
       }
     },
     setChannelGroup({ commit }, channelGroup) {
@@ -807,6 +803,7 @@ export default new Vuex.Store({
               });
             }
           } catch (e) {
+            console.log(e);
             Sentry.captureException(e);
           }
         },
