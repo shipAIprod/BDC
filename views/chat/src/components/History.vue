@@ -118,7 +118,9 @@ export default {
     },
     scroll() {
       const el = document.getElementById('messages');
-      el.scrollTop = el.scrollHeight;
+      if (el) {
+        el.scrollTop = el.scrollHeight;
+      }
     },
     async reload() {
       this.processing = true;
