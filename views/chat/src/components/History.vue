@@ -57,13 +57,13 @@
       @totop="loadNextPage"
     />
     <div class="fetching" v-if="fetching">
-      <div class="spinner">
+      <span class="spinner">
         <fa-icon
           icon="spinner" 
           size="1x"
           :spin="true"
         />
-      </div>
+      </span>
     </div>
     <p v-if="activeChannel.init && activeChannel.messages.length === 0" class="empty">{{emptyText}}</p>
   </section>
@@ -282,9 +282,10 @@ p.empty {
   top: 54px;
   left: 0;
   right: 0;
+  z-index: 10;
+  text-align: center;
 
   .spinner {
-    text-align: center;
     color: rgba(47, 49, 56, 0.35);
   }
 }
