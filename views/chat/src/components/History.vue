@@ -52,7 +52,7 @@
       :data-sources="groupDays"
       :data-component="messageVirtualItem"
       :estimate-size="78"
-      :keeps="15"
+      :keeps="25"
       :start="10000"
       @totop="loadNextPage"
     />
