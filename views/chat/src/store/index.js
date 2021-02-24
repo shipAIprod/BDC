@@ -456,7 +456,7 @@ export default new Vuex.Store({
     setActiveChannel({ commit, dispatch }, channel) {
       commit('setActiveChannel', channel);
       if (channel && !channel.init) {
-        dispatch('initChannelMessages', channel.id);
+        dispatch('addChannelMessagesPage', channel.id);
         dispatch('initChannels', [channel.id]);
       }
     },
@@ -516,50 +516,47 @@ export default new Vuex.Store({
       });
     },
     async addChannelMessagesPage({ state, commit, getters }, channelId) {
-      const channel = getters.channelById(channelId);
-      if (channel) {
-        const {
-          messages,
-          startTimeToken: nextTimeToken
-        } = await state.chatApi.history({
-          channel: channelId,
-          includeMeta: true,
-          stringifiedTimeToken: true,
-          start: channel.nextTimeToken,
-          count: 20
-        });
-
-        commit('addChannelMessageHistory', {
-          channelId,
-          nextTimeToken,
-          messages: messages
-            .filter(({ meta }) => meta)
-            .map(({ timetoken, entry, meta }) => {
-              const message = new Message({
-                id: timetoken,
-                text: entry.text,
-                channelId: channelId,
-                sender: getters.userById(meta.senderUuid) || {
-                  uuid: meta.senderUuid,
-                  name: 'Unknown'
-                }
-              });
-              if (entry.file) {
-                message.text = entry.message.text;
-                message.attachment = state.chatApi.getFileUrl({
-                  channel: channelId,
-                  id: entry.file.id,
-                  name: entry.file.name
-                });
-              }
-              return message;
-            })
-        });
-      }
-    },
-    async initChannelMessages({ commit, dispatch }, channelId) {
       try {
-        await dispatch('addChannelMessagesPage', channelId);
+        const channel = getters.channelById(channelId);
+        if (channel) {
+          const {
+            messages,
+            startTimeToken: nextTimeToken
+          } = await state.chatApi.history({
+            channel: channelId,
+            includeMeta: true,
+            stringifiedTimeToken: true,
+            start: channel.nextTimeToken,
+            count: 20
+          });
+
+          commit('addChannelMessageHistory', {
+            channelId,
+            nextTimeToken,
+            messages: messages
+              .filter(({ meta }) => meta)
+              .map(({ timetoken, entry, meta }) => {
+                const message = new Message({
+                  id: timetoken,
+                  text: entry.text,
+                  channelId: channelId,
+                  sender: getters.userById(meta.senderUuid) || {
+                    uuid: meta.senderUuid,
+                    name: 'Unknown'
+                  }
+                });
+                if (entry.file) {
+                  message.text = entry.message.text;
+                  message.attachment = state.chatApi.getFileUrl({
+                    channel: channelId,
+                    id: entry.file.id,
+                    name: entry.file.name
+                  });
+                }
+                return message;
+              })
+          });
+        }
       } catch (e) {
         Sentry.captureException(e);
         commit('setChannelError', channelId);
@@ -779,7 +776,7 @@ export default new Vuex.Store({
               const senderChannel = getters.channelById(senderDirectChannelId);
               if (e.message.text === state.uuid && senderChannel && !senderChannel.subscribed) {
                 dispatch('initChannels', [senderDirectChannelId]);
-                dispatch('initChannelMessages', senderDirectChannelId);
+                dispatch('addChannelMessagesPage', senderDirectChannelId);
                 commit('incrementChannelNotification', {
                   channelId: senderDirectChannelId,
                   senderUuid: e.publisher

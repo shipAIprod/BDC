@@ -53,6 +53,8 @@
       :data-component="messageVirtualItem"
       :estimate-size="78"
       :keeps="15"
+      :start="10000"
+      :totop="loadNextPage"
     />
     <p v-if="activeChannel.init && activeChannel.messages.length === 0" class="empty">{{emptyText}}</p>
   </section>
@@ -122,24 +124,27 @@ export default {
         el.scrollTop = el.scrollHeight;
       }
     },
+    async loadNextPage() {
+      await this.addChannelMessagesPage(this.activeChannel.id);
+    },
     async reload() {
       this.processing = true;
-      await this.initChannelMessages(this.activeChannel.id);
+      await this.addChannelMessagesPage(this.activeChannel.id);
       this.processing = false;
     },
     ...mapMutations([
       'setSidebarOpen'
     ]),
     ...mapActions([
-      'initChannelMessages'
+      'addChannelMessagesPage'
     ])
-  },
-  updated() {
-    this.scroll();
-    setTimeout(() => {
-      this.scroll();
-    }, 250);
   }
+  // updated() {
+  //   this.scroll();
+  //   setTimeout(() => {
+  //     this.scroll();
+  //   }, 250);
+  // }
 }
 </script>
 
