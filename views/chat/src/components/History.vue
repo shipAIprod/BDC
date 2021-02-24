@@ -56,13 +56,16 @@
       :start="10000"
       @totop="loadNextPage"
     />
-    <div class="fetching" v-if="fetching">
+    <!-- <div class="fetching" v-if="fetching"> -->
+    <div class="fetching">
       <div class="content">
-        <Notification 
-          message="Loading Messages..."
-          :icon="['fas', 'spinner']" 
-          type="info"
-        />
+        <div class="inner">
+          <Notification 
+            message="Loading Messages..."
+            :icon="['fas', 'spinner']" 
+            type="info"
+          />
+        </div>
       </div>
       <div class="spacer"></div>
     </div>
@@ -294,6 +297,10 @@ p.empty {
 
   .content {
     flex: 1;
+
+    > .inner {
+      display: inline-block;
+    }
   }
 
   .spacer {
