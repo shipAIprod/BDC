@@ -56,8 +56,7 @@
       :start="10000"
       @totop="loadNextPage"
     />
-    <!-- <div class="fetching" v-if="fetching"> -->
-    <div class="fetching">
+    <div class="fetching" v-if="fetching">
       <div class="content">
         <div class="inner">
           <Notification 
@@ -284,11 +283,12 @@ p.empty {
 .fetching {
   position: absolute;
   display: flex;
-  top: 54px;
+  top: 64px;
   left: 34px;
   right: 34px;
   z-index: 10;
   text-align: center;
+  padding: 10px 0;
 
   @media only screen and (max-width: 768px) {
     left: 27px;
