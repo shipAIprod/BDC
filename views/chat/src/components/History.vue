@@ -168,8 +168,8 @@ export default {
       this.fetching = true;
       if (this.$refs.vsl) {
         this.$refs.vsl.scrollToBottom();
-        this.fetching = false;
       }
+      this.fetching = false;
     }
   }
 }
