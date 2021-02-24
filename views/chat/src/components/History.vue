@@ -125,7 +125,7 @@ export default {
       this.$nextTick(() => {
         if (this.$refs.vsl) {
           const offset = messageIds.reduce((previousValue, currentId) => {
-            const previousSize = typeof previousValue === 'string' ? vsl.getSize(previousValue) : previousValue;
+            const previousSize = typeof previousValue === 'string' ? this.$refs.vsl.getSize(previousValue) : previousValue;
             return previousSize + this.$refs.vsl.getSize(currentId);
           });
           this.$refs.vsl.scrollToOffset(offset);
