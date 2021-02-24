@@ -134,6 +134,7 @@ export default {
       this.setSidebarOpen(true);
     },
     async loadNextPage() {
+      console.log('loading page');
       if (this.fetching || this.activeChannel.doneFetching) {
         return;
       }
@@ -164,11 +165,11 @@ export default {
   },
   watch: {
     activeChannel() {
-      this.$nextTick(() => {
-        if (this.$refs.vsl) {
-          this.$refs.vsl.scrollToBottom();
-        }
-      });
+      this.fetching = true;
+      if (this.$refs.vsl) {
+        this.$refs.vsl.scrollToBottom();
+        this.fetching = false;
+      }
     }
   }
 }
