@@ -57,14 +57,17 @@
       @totop="loadNextPage"
     />
     <div class="fetching">
-      <span class="spinner">
-        <fa-icon
-          icon="spinner" 
-          size="1x"
-          :spin="true"
-        />
-      </span>
-      Loading more messages...
+      <div class="content">
+        <span class="spinner">
+          <fa-icon
+            icon="spinner" 
+            size="1x"
+            :spin="true"
+          />
+        </span>
+        Loading more messages...
+      </div>
+      <div class="spacer"></div>
     </div>
     <p v-if="activeChannel.init && activeChannel.messages.length === 0" class="empty">{{emptyText}}</p>
   </section>
@@ -280,10 +283,12 @@ p.empty {
 
 .fetching {
   position: absolute;
+  display: flex;
   top: 54px;
   left: 34px;
   right: 34px;
   z-index: 10;
+  font-size: 12px;
   text-align: center;
 
   @media only screen and (max-width: 768px) {
@@ -291,10 +296,29 @@ p.empty {
     right: 27px;
   }
 
-  .spinner {
-    display: inline-block;
-    padding: 5px 10px;
-    color: rgba(47, 49, 56, 0.35);
+  .content {
+    flex: 1;
+
+    .spinner {
+      display: inline-block;
+      padding: 5px 10px;
+      font-size: 16px;
+      color: rgba(47, 49, 56, 0.35);
+    }
+  }
+
+  .spacer {
+    flex: 0 0 auto;
+    opacity: 0;
+    font-size: 0;
+    height: 30px;
+    scrollbar-color: rgba(0,0,0,0) rgba(0,0,0,0);
+    position: relative;
+    overflow-y: scroll;
+
+    @media only screen and (max-width: 768px) {
+      display: none;
+    }
   }
 }
 
