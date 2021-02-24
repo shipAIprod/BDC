@@ -56,7 +56,7 @@
       :start="10000"
       @totop="loadNextPage"
     />
-    <div class="fetching" v-if="fetching">
+    <div class="fetching">
       <span class="spinner">
         <fa-icon
           icon="spinner" 
