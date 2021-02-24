@@ -102,6 +102,8 @@ export default {
         if (lastDay !== currentDay) {
           lastDay = currentDay;
           message.showDay = true;
+        } else {
+          message.showDay = false;
         }
         messages.push(message);
       });
@@ -155,7 +157,6 @@ export default {
   },
   watch: {
     activeChannel(newChannel) {
-      console.log(newChannel);
       if (this.$refs.vsl) {
         this.$refs.vsl.scrollToBottom();
       }
