@@ -300,6 +300,8 @@ p.empty {
 
     > .inner {
       display: inline-block;
+      border-radius: 4px;
+      background: #fff;
     }
   }
 
