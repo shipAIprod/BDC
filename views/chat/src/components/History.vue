@@ -56,7 +56,7 @@
       :start="10000"
       @totop="loadNextPage"
     />
-    <div class="fetching">
+    <div class="fetching" v-if="fetching">
       <div class="content">
         <span class="spinner">
           <fa-icon
@@ -304,6 +304,7 @@ p.empty {
       padding: 5px 10px;
       font-size: 16px;
       color: rgba(47, 49, 56, 0.35);
+      vertical-align: middle;
     }
   }
 
