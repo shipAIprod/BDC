@@ -151,10 +151,10 @@ export default {
     ]),
     ...mapActions([
       'addChannelMessagesPage'
-    ]),
-    mounted() {
-      console.log('mounted');
-    }
+    ])
+  },
+  mounted() {
+    console.log('mounted');
   }
 }
 </script>
