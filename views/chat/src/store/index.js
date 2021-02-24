@@ -777,6 +777,7 @@ export default new Vuex.Store({
               const senderDirectChannelId = getters.directChannelId(e.publisher);
               const senderChannel = getters.channelById(senderDirectChannelId);
               if (e.message.text === state.uuid && senderChannel && !senderChannel.subscribed) {
+                console.log('chatter');
                 dispatch('initChannels', [senderDirectChannelId]);
                 dispatch('addChannelMessagesPage', senderDirectChannelId);
                 commit('incrementChannelNotification', {
@@ -872,6 +873,7 @@ export default new Vuex.Store({
             if (e.category === 'PNConnectedCategory') {
               if (e.operation === 'PNSubscribeOperation') {
                 e.affectedChannels.forEach((channelId) => {
+                  console.log('subbed', channelId);
                   commit('setChannelSubscribed', channelId);
                 });
               }
