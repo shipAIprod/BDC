@@ -12,5 +12,6 @@ export default class Channel {
     this.messages = [];
     this.typingUsers = [];
     this.nextTimeToken = 0;
+    this.doneFetching = false;
   }
 }

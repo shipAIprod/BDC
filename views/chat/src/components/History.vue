@@ -78,8 +78,7 @@ export default {
       messageVirtualItem: MessageVirtualItem,
       scrollLoaded: false,
       processing: false,
-      fetching: false,
-      doneFetching: false
+      fetching: false
     }
   },
   computed: {
@@ -123,7 +122,7 @@ export default {
       this.setSidebarOpen(true);
     },
     async loadNextPage() {
-      if (this.fetching || this.doneFetching) {
+      if (this.fetching || this.activeChannel.doneFetching) {
         return;
       }
 
@@ -133,12 +132,8 @@ export default {
 
       this.$nextTick(() => {
         const newLength = this.activeChannel.messages.length;
-        if (oldLength === newLength) {
-          this.doneFetching = true;
-        } else {
-          if (this.$refs.vsl) {
-            this.$refs.vsl.scrollToIndex(newLength -  oldLength);
-          }
+        if (this.$refs.vsl) {
+          this.$refs.vsl.scrollToIndex(newLength -  oldLength);
         }
         this.fetching = false;
       });

@@ -11,6 +11,7 @@ import Message from '@/classes/Message';
 Vue.use(Vuex);
 
 const MAX_API_FAILURES = 10;
+const HISTORY_PAGE_SIZE = 20;
 
 export default new Vuex.Store({
   state: {
@@ -249,6 +250,7 @@ export default new Vuex.Store({
         channel.init = true;
         channel.error = false;
         channel.nextTimeToken = nextTimeToken;
+        channel.doneFetching = (messages.length < HISTORY_PAGE_SIZE);
       }
     },
     resetChannelMessageHistory(state, channelId) {
@@ -527,7 +529,7 @@ export default new Vuex.Store({
             includeMeta: true,
             stringifiedTimeToken: true,
             start: channel.nextTimeToken,
-            count: 20
+            count: HISTORY_PAGE_SIZE
           });
 
           commit('addChannelMessageHistory', {
