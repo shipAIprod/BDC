@@ -54,8 +54,8 @@
       :estimate-size="78"
       :keeps="15"
       :start="10000"
-      :totop="loadNextPage"
       :top-threshold="50"
+      @totop="loadNextPage"
     />
     <p v-if="activeChannel.init && activeChannel.messages.length === 0" class="empty">{{emptyText}}</p>
   </section>
