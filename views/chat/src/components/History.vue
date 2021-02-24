@@ -136,6 +136,7 @@ export default {
     async loadNextPage() {
       console.log('loading page');
       if (this.fetching || this.activeChannel.doneFetching) {
+        this.fetching = false;
         return;
       }
 
@@ -146,7 +147,7 @@ export default {
       this.$nextTick(() => {
         const newLength = this.activeChannel.messages.length;
         if (this.$refs.vsl) {
-          this.$refs.vsl.scrollToIndex(newLength -  oldLength);
+          this.$refs.vsl.scrollToIndex(newLength - oldLength);
         }
         this.fetching = false;
       });
