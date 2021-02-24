@@ -247,7 +247,7 @@ export default new Vuex.Store({
       const channel = state.channels.find(({ id }) => id === channelId);
       if (channel) {
         console.log(messages, channel.messages);
-        channel.messages = [...messages, ...channel.messages];
+        channel.messages = [...(messages), ...(channel.messages)];
         channel.init = true;
         channel.error = false;
         channel.nextTimeToken = nextTimeToken;
