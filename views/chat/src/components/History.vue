@@ -78,7 +78,8 @@ export default {
       messageVirtualItem: MessageVirtualItem,
       scrollLoaded: false,
       processing: false,
-      fetching: false
+      fetching: false,
+      doneFetching: false
     }
   },
   computed: {
@@ -120,28 +121,24 @@ export default {
       this.setSidebarOpen(true);
     },
     async loadNextPage() {
-      if (this.fetching) {
+      if (this.fetching || this.doneFetching) {
         return;
       }
 
       this.fetching = true;
       const oldLength = this.activeChannel.messages.length;
       await this.addChannelMessagesPage(this.activeChannel.id);
-      const newLength = this.activeChannel.messages.length;
       console.log(oldLength, newLength);
 
-
-
       this.$nextTick(() => {
-        if (this.$refs.vsl) {
-          // const offset = messageIds.reduce((previousValue, currentId) => {
-          //   const previousSize = typeof previousValue === 'string' ? this.$refs.vsl.getSize(previousValue) : previousValue;
-          //   return previousSize + this.$refs.vsl.getSize(currentId);
-          // });
-          // this.$refs.vsl.scrollToOffset(offset);
-          this.$refs.vsl.scrollToIndex(newLength -  oldLength);
+        const newLength = this.activeChannel.messages.length;
+        if (oldLength === newLength) {
+          this.doneFetching = true;
+        } else {
+          if (this.$refs.vsl) {
+            this.$refs.vsl.scrollToIndex(newLength -  oldLength);
+          }
         }
-
         this.fetching = false;
       });
     },
