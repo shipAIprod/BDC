@@ -47,7 +47,7 @@
     <virtual-list
       v-if="activeChannel.messages.length > 0"
       class="messages"
-      id="messages"
+      ref="vsl"
       :data-key="'id'"
       :data-sources="groupDays"
       :data-component="messageVirtualItem"
@@ -118,15 +118,19 @@ export default {
     back() {
       this.setSidebarOpen(true);
     },
-    scroll() {
-      const el = document.getElementById('messages');
-      if (el) {
-        el.scrollTop = el.scrollHeight;
-      }
-    },
     async loadNextPage() {
-      console.log('top');
+      const messageIds = this.activeChannel.messages.map(({ id }) => id);
       await this.addChannelMessagesPage(this.activeChannel.id);
+
+      this.$nextTick(() => {
+        if (this.$refs.vsl) {
+          const offset = messageIds.reduce((previousValue, currentId) => {
+            const previousSize = typeof previousValue === 'string' ? vsl.getSize(previousValue) : previousValue;
+            return previousSize + this.$refs.vsl.getSize(currentId);
+          });
+          this.$refs.vsl.scrollToOffset(offset);
+        }
+      });
     },
     async reload() {
       this.processing = true;
@@ -140,12 +144,6 @@ export default {
       'addChannelMessagesPage'
     ])
   }
-  // updated() {
-  //   this.scroll();
-  //   setTimeout(() => {
-  //     this.scroll();
-  //   }, 250);
-  // }
 }
 </script>
 
