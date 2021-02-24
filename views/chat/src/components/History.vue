@@ -279,12 +279,13 @@ p.empty {
 
 .fetching {
   position: absolute;
-  top: 0;
+  top: 54px;
   left: 0;
   right: 0;
 
   .spinner {
-    margin: 0 auto;
+    text-align: center;
+    color: rgba(47, 49, 56, 0.35);
   }
 }
 
