@@ -7,7 +7,8 @@
           v-bind:key="index"
           :message="answer.message"
           :user="answer.user"
-          :bgColor="answer.bgColor">
+          :bgColor="answer.color"
+        >
         </ex-comment>
       </template>
     </transition-group>
@@ -17,16 +18,18 @@
 
 <script>
 import ExComment from '../ex-comment/';
+import {  mapGetters } from 'vuex';
 
 export default {
   name: 'questions-answer',
-  props: {
-    qaData: {
-      type: Array
-    },
-    overlayMode: {
-      type: Boolean
-    }
+  computed: {
+    ...mapGetters([
+      'fontColor',
+      'fontFamily'
+    ]),
+    ...mapGetters('poll', [
+      'qaData'
+    ])
   },
   components: { ExComment }
 };

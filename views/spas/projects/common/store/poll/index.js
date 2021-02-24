@@ -79,7 +79,9 @@ export default {
     permissions: window.permissions,
     isFreeAccount: false,
     group: '',
-    wordCloudData: []
+    wordCloudData: [],
+    qaData: [],
+    colorCache: {}
   },
   getters: {
     pollWebsocketRequests(state) {
@@ -159,6 +161,9 @@ export default {
     },
     wordCloudData(state) {
       return state.wordCloudData;
+    },
+    qaData(state) {
+      return state.qaData;
     },
     nextLink(state, { playLink }) {
       let nextLink = '';
@@ -301,7 +306,30 @@ export default {
       state.background = background;
     },
     setWordCloudData(state, data) {
-      state.wordCloudData = data;
+
+      state.wordCloudData = Object.values([...data, ...state.wordCloudData].reduce((r, e) => {
+        const key = e.message || e.tag;
+        console.log('key', key, r);
+        if (!r[key]) {
+          r[key] = { tag: e.message || e.tag, weight: e.weight || 1 };
+        } else {
+          r[key].weight += 1;
+        }
+        return r;
+      }, {}));
+    },
+    setQaData(state, data) {
+      const randomColor = (id) => {
+        const r = () => Math.floor(256 * Math.random());
+        return state.colorCache[id] || (state.colorCache[id] = `rgb(${r()}, ${r()}, ${r()})`);
+      };
+      state.qaData = [
+        ...data.map((question) => ({
+          ...question,
+          color: randomColor(question.author)
+        })),
+        ...state.qaData
+      ];
     },
     loadFont(state, font) {
       if (state.group === 'bbl') {
@@ -561,6 +589,25 @@ export default {
         console.log('e', e);
       }
     },
+    async loadQaResults({ state, commit, getter }, accountName) {
+      try {
+        const {
+          data: {
+            body
+          }
+        } = await axios.get(`${state.templateLinks.userBase}/${accountName}/qa/${state.pollId}`,
+          {
+            params: {
+              state: 'all',
+              refDateTime: 0
+            }
+          });
+        commit('setQaData', JSON.parse(body));
+
+      } catch (e) {
+        console.log('e', e);
+      }
+    },
     toggleSetting({commit}, key, override = null) {
       commit('toggleSetting', key, override);
     },
@@ -611,9 +658,12 @@ export default {
     setBackground({commit}, background) {
       commit('setBackground', background);
     },
-    setFeedback(context, data) {
-      console.log('setFeedback', data);
-      // @todo: Future support
+    setFeedback({ commit, state}, data) {
+      if (state.pollType === 'qa') {
+        commit('setQaData', (data.payload || {}).set);
+      } else if (state.pollType === 'wordCloud') {
+        commit('setWordCloudData', (data.payload || {}).set);
+      }
     },
     setResults({commit}, data) {
       try {

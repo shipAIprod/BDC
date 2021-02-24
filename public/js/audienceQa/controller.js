@@ -80,7 +80,7 @@ const AudienceController = (function($, noty, storage) {
       lightness: 0.6,
       alpha: 1
     }).toHexString();
-  };
+  }
 
   function addFeedbackRow(data, tab, action, isExpanded) {
     const authorName = data.authorName;

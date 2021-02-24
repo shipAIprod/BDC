@@ -26,8 +26,7 @@ export default {
     computed: {
       ...mapGetters([
         'fontColor',
-        'fontFamily',
-        'wordCloudData'
+        'fontFamily'
       ]),
       ...mapGetters('poll', [
         'wordCloudData'
@@ -39,7 +38,6 @@ export default {
        const series = chart.series.push(new am4plugins.WordCloudSeries());
        chart.fontFamily = this.fontFamily;
        series.data = this.wordCloudData;
-       console.log('series.data', series.data);
        series.labels.template.fill = am4core.color(this.fontColor);
 
        series.dataFields.word = 'tag';

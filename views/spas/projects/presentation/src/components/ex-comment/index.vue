@@ -29,7 +29,8 @@
         </g>
       </svg>
     </div>
-    <div class="ex-comment-msg">
+    <div class="ex-comment-msg"
+         :style="{ color: fontColor, 'font-family': fontFamily }">
       <div class="ex-tip-l">
         <svg
           width="7px"
@@ -75,22 +76,32 @@
 </template>
 
 <script>
+import {
+  mapGetters
+} from 'vuex';
+
 export default {
-  name: "ex-comment",
+  name: 'ex-comment',
   props: {
     message: {
       type: String,
-      default: "This is my message"
+      default: ''
     },
     user: {
       type: String,
-      default: "QA"
+      default: 'QA'
     },
     bgColor: {
       type: String,
-      default: "red"
+      default: 'rgb(245, 208, 61)'
     }
-  }
+  },
+  computed: {
+    ...mapGetters([
+      'fontColor',
+      'fontFamily'
+    ])
+  },
 };
 </script>
 

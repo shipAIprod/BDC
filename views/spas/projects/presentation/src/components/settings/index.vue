@@ -51,9 +51,8 @@
 
           <ex-checkbox :id="'check-sort-votes'" :isChecked="true"></ex-checkbox>-->
 
-          <h5>Bar color</h5>
-
-          <color-picker :colorsData="colorsData" :colorId="'barColor'" :position="'bottom'"></color-picker>
+          <h5 v-if="pollType === 'poll'">Bar color</h5>
+          <color-picker :colorsData="colorsData" :colorId="'barColor'" :position="'bottom'" v-if="pollType === 'poll'"></color-picker>
 
           <h5>Background</h5>
 
@@ -98,7 +97,11 @@
 import ColorPicker from '../color-picker';
 import FileUpload from '../file-upload';
 import SvgIcon from '../svg-icon';
-import { mapActions, mapGetters } from 'vuex';
+import {
+  mapActions,
+  mapGetters,
+  mapState
+} from 'vuex';
 
 export default {
   name: 'settings',
@@ -111,6 +114,9 @@ export default {
     ...mapGetters([
       'showSettings',
       'fontFamily'
+    ]),
+    ...mapState('poll', [
+      'pollType'
     ]),
     fontFamilySelection: {
       get() {

@@ -67,7 +67,9 @@ export default {
       'uploadAsset'
     ]),
     ...mapMutations([
-      'setLogo',
+      'setLogo'
+    ]),
+    ...mapMutations('poll', [
       'setPresentationBackground'
     ]),
     async onFileChange(e) {

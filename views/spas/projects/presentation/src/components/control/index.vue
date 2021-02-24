@@ -11,7 +11,7 @@
       <a href="#" class="btn btn-outline" @click="changeActiveState">
         <svg-icon :icon="isActive ? 'close' : 'play'"></svg-icon>
       </a>
-      <a href="#" class="btn btn-outline btn-small" @click="togglePageSetting('showPercentages');">
+      <a href="#" class="btn btn-outline btn-small" v-if="pollType === 'poll'" @click="togglePageSetting('showPercentages');">
         <svg-icon icon="percent"></svg-icon>
       </a>
       <a href="#" class="btn btn-outline" @click="loadPreviousPoll">
@@ -77,7 +77,8 @@ export default {
       'getPreviousPollId',
       'loadPollSettings',
       'loadPollResults',
-      'toggleActive'
+      'toggleActive',
+      'pollType'
     ]),
     ...mapActions([
       'togglePageSetting',
