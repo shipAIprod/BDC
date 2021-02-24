@@ -58,14 +58,11 @@
     />
     <div class="fetching" v-if="fetching">
       <div class="content">
-        <span class="spinner">
-          <fa-icon
-            icon="spinner" 
-            size="1x"
-            :spin="true"
-          />
-        </span>
-        Loading more messages...
+        <Notification 
+          message="Loading Messages..."
+          :icon="['fas', 'spinner']" 
+          type="info"
+        />
       </div>
       <div class="spacer"></div>
     </div>
@@ -288,7 +285,6 @@ p.empty {
   left: 34px;
   right: 34px;
   z-index: 10;
-  font-size: 12px;
   text-align: center;
 
   @media only screen and (max-width: 768px) {
@@ -298,14 +294,6 @@ p.empty {
 
   .content {
     flex: 1;
-
-    .spinner {
-      display: inline-block;
-      padding: 5px 10px;
-      font-size: 16px;
-      color: rgba(47, 49, 56, 0.35);
-      vertical-align: middle;
-    }
   }
 
   .spacer {
