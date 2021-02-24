@@ -449,12 +449,14 @@ export default new Vuex.Store({
       }
     },
     setActiveChannelById({ dispatch, getters }, channelId) {
+      console.log('setActiveChannelById', channelId);
       const channel = getters.channelById(channelId);
       if (channel) {
         dispatch('setActiveChannel', channel);
       }
     },
     setActiveChannel({ commit, dispatch }, channel) {
+      console.log('setActiveChannel', channel);
       commit('setActiveChannel', channel);
       if (channel && !channel.init) {
         dispatch('initChannelMessages', channel.id);
