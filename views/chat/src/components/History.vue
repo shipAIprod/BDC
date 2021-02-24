@@ -45,7 +45,7 @@
     </div>
 
     <virtual-list
-      v-if="activeChannel.messages.length > 0"
+      v-if="activeChannel.messages.length > 0 && scrollLoaded"
       class="messages"
       id="messages"
       :data-key="'id'"
@@ -74,6 +74,7 @@ export default {
   data() {
     return {
       messageVirtualItem: MessageVirtualItem,
+      scrollLoaded: false,
       processing: false
     }
   },
@@ -134,6 +135,7 @@ export default {
   updated() {
     setTimeout(() => {
       this.scroll();
+      this.scrollLoaded = true;
     }, 1000);
   }
 }
