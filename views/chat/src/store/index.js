@@ -242,6 +242,21 @@ export default new Vuex.Store({
       const channel = state.channels.find(({ id }) => id === channelId);
       channel.error = true;
     },
+    addChannelMessageHistory(state, { channelId, nextTimeToken, messages }) {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      if (channel) {
+        channel.messages = [...messages, channel.messages];
+        channel.init = true;
+        channel.error = false;
+        channel.nextTimeToken = nextTimeToken;
+      }
+    },
+    resetChannelMessageHistory(state, channelId) {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      if (channel) {
+        channel.messages = [];
+      }
+    },
     setChannelMessages(state, { channelId, nextTimeToken, messages }) {
       const channel = state.channels.find(({ id }) => id === channelId);
       channel.messages = messages;
@@ -337,7 +352,7 @@ export default new Vuex.Store({
           switch(payload.action) {
             case 'resetMessages':
               payload.channels.forEach((channel) => {
-                getters.channelById(channel) && commit('setChannelMessages', { channelId: channel, messages: [] });
+                getters.channelById(channel) && commit('resetChannelMessageHistory', channel);
               });
               break;
             case 'removeMessage': {
@@ -497,31 +512,20 @@ export default new Vuex.Store({
         }
       });
     },
-    async loadAllMessages({ state }, { channelId, startTimeToken = 0 }) {
-      return await state.chatApi.history({
-        channel: channelId,
-        includeMeta: true,
-        stringifiedTimeToken: true,
-        start: startTimeToken
-      });
-    },
-    async addChannelMessagePage({ state, commit, getters, dispatch }, channelId) {
-
-    },
-    async initChannelMessages({ state, commit, getters, dispatch }, channelId) {
-      try {
-        // let messages = [];
-        // let startTimeToken = 0;
-        // do {
+    async addChannelMessagesPage({ state, commit, getters }, channelId) {
+      const channel = getters.channelById(channelId);
+      if (channel) {
         const {
           messages,
           startTimeToken: nextTimeToken
-        } = await dispatch('loadAllMessages', { channelId, startTimeToken: 0 });
-          // startTimeToken = newStartTimeToken;
-          // messages = newMessages.concat(messages);
-        // } while(messages.length > 0 && messages.length % 100 === 0);
+        } = await state.chatApi.history({
+          channel: channelId,
+          includeMeta: true,
+          stringifiedTimeToken: true,
+          start: channel.nextTimeToken
+        });
 
-        commit('setChannelMessages', {
+        commit('addChannelMessageHistory', {
           channelId,
           nextTimeToken,
           messages: messages
@@ -543,12 +547,15 @@ export default new Vuex.Store({
                   id: entry.file.id,
                   name: entry.file.name
                 });
-              } else {
-                message.text = entry.text;
               }
               return message;
             })
         });
+      }
+    },
+    async initChannelMessages({ commit, dispatch }, channelId) {
+      try {
+        await dispatch('addChannelMessagesPage', channelId);
       } catch (e) {
         Sentry.captureException(e);
         commit('setChannelError', channelId);
