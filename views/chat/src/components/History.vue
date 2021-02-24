@@ -64,6 +64,7 @@
           :spin="true"
         />
       </span>
+      Loading more messages...
     </div>
     <p v-if="activeChannel.init && activeChannel.messages.length === 0" class="empty">{{emptyText}}</p>
   </section>
@@ -280,12 +281,19 @@ p.empty {
 .fetching {
   position: absolute;
   top: 54px;
-  left: 0;
-  right: 0;
+  left: 34px;
+  right: 34px;
   z-index: 10;
   text-align: center;
 
+  @media only screen and (max-width: 768px) {
+    left: 27px;
+    right: 27px;
+  }
+
   .spinner {
+    display: inline-block;
+    padding: 5px 10px;
     color: rgba(47, 49, 56, 0.35);
   }
 }
