@@ -449,11 +449,14 @@ export default new Vuex.Store({
       }
     },
     setActiveChannelById({ dispatch, getters }, channelId) {
-      dispatch('setActiveChannel', getters.channelById(channelId));
+      const channel = getters.channelById(channelId);
+      if (channel) {
+        dispatch('setActiveChannel', channel);
+      }
     },
     setActiveChannel({ commit, dispatch }, channel) {
       commit('setActiveChannel', channel);
-      if(!channel.init) {
+      if (channel && !channel.init) {
         dispatch('initChannelMessages', channel.id);
         dispatch('initChannels', [channel.id]);
       }
@@ -563,6 +566,7 @@ export default new Vuex.Store({
       }
     },
     initChannels({ state, commit }, channels) {
+      console.log('initChannels', channels);
       channels = channels.filter((channel) => !state.subscribers.includes(channel));
       channels.length && commit('addSubscribers', channels);
       channels.length && state.chatApi.subscribe({
