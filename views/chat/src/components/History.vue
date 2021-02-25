@@ -143,6 +143,10 @@ export default {
         return;
       }
 
+      this.setChannelSticky({
+        channelId: this.activeChannel.id,
+        isSticky: false
+      });
       this.fetching = true;
       const oldLength = this.activeChannel.messages.length;
       await this.addChannelMessagesPage(this.activeChannel.id);

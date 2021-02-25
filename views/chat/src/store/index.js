@@ -538,7 +538,6 @@ export default new Vuex.Store({
             count: HISTORY_PAGE_SIZE
           });
           
-          commit('setChannelSticky', { channelId, isSticky: false });
           commit('addChannelMessageHistory', {
             channelId,
             nextTimeToken,
