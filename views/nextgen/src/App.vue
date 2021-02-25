@@ -233,8 +233,8 @@ export default {
           pollSettingsReady: true
         }, '*');
       }
-      await this.loadPollResults();
       this.loadHashSettings();
+      await this.loadPollResults();
       this.viewType === 'nextPoll' && this.setStartTime(Date.now());
     } catch (e) {
       Vue.notify({
