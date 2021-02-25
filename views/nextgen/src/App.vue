@@ -226,7 +226,6 @@ export default {
         id: this.fontId,
         provider: this.fontProvider
       });
-      await this.checkAuth();
       await this.loadPollSettings();
       this.loadHashSettings();
       if (this.isGamificationEnabled && this.view === 'poll') {
@@ -235,6 +234,7 @@ export default {
         }, '*');
       }
       await this.loadPollResults();
+      await this.checkAuth();
       this.viewType === 'nextPoll' && this.setStartTime(Date.now());
     } catch (e) {
       Vue.notify({
