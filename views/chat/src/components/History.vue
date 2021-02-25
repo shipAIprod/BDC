@@ -129,6 +129,9 @@ export default {
     ...mapState([
       'activeChannel',
       'activeUser'
+    ]),
+    ...mapMutations([
+      'setChannelSticky'
     ])
   },
   methods: {
@@ -141,7 +144,6 @@ export default {
       }
 
       this.fetching = true;
-      this.sticky = false;
       const oldLength = this.activeChannel.messages.length;
       await this.addChannelMessagesPage(this.activeChannel.id);
 
@@ -154,7 +156,10 @@ export default {
       });
     },
     stickToBottom() {
-      this.sticky = true;
+      this.setChannelSticky({
+        channelId: this.activeChannel.id,
+        isSticky: true
+      });
     },
     async reload() {
       this.processing = true;
@@ -178,7 +183,7 @@ export default {
     }
   },
   updated() {
-    if (this.$refs.vsl && this.sticky) {
+    if (this.$refs.vsl && this.activeChannel.sticky) {
       this.$refs.vsl.scrollToBottom();
     }
   }

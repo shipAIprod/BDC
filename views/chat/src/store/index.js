@@ -227,16 +227,19 @@ export default new Vuex.Store({
       index !== -1 && state.channels.splice(index, 1);
     },
     removeUser(state, uuid) {
-      const index = state.users.findIndex((user) => user.uuid === uuid);
+      const index = state.users.findIndex((user) => (user || {}).uuid === uuid);
       index !== -1 && state.users.splice(index, 1);
     },
     setUserChannelById(state, { uuid, channel }) {
-      const user = state.users.find((user) => user.uuid === uuid);
+      const user = state.users.find((user) => (user || {}).uuid === uuid);
       user.channelId = channel.id;
     },
     setActiveChannel(state, channel) {
       state.activeChannel = channel;
-      (state.activeChannel || {}).notificationCount = 0;
+      if (state.activeChannel) {
+        state.activeChannel.notificationCount = 0;
+        state.activeChannel.sticky = true;
+      }
       state.sidebarOpen = false;
     },
     setChannelError(state, channelId) {
@@ -259,12 +262,11 @@ export default new Vuex.Store({
         channel.messages = [];
       }
     },
-    setChannelMessages(state, { channelId, nextTimeToken, messages }) {
+    setChannelSticky(state, { channelId, isSticky }) {
       const channel = state.channels.find(({ id }) => id === channelId);
-      channel.messages = messages;
-      channel.init = true;
-      channel.error = false;
-      channel.nextTimeToken = nextTimeToken;
+      if (channel) {
+        channel.sticky = isSticky;
+      }
     },
     setChannelSubscribed(state, channelId) {
       const channel = state.channels.find(({ id }) => id === channelId);
@@ -508,6 +510,10 @@ export default new Vuex.Store({
           senderUuid: state.activeUser.uuid
         }
       });
+      commit('setChannelSticky', { 
+        channelId: state.activeChannel.id,
+        isSticky: true
+      });
       dispatch('stopTyping');
     },
     async removeMessage({ state }, { messageId, channelId }) {
@@ -531,7 +537,8 @@ export default new Vuex.Store({
             start: channel.nextTimeToken,
             count: HISTORY_PAGE_SIZE
           });
-
+          
+          commit('setChannelSticky', { channelId, isSticky: false });
           commit('addChannelMessageHistory', {
             channelId,
             nextTimeToken,
