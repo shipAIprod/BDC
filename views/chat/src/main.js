@@ -32,7 +32,8 @@ import {
   faCheck,
   faCertificate,
   faExclamationCircle,
-  faCheckCircle
+  faCheckCircle,
+  faEnvelope
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import linkify from 'vue-linkify';
@@ -58,6 +59,7 @@ library.add(faCheck);
 library.add(faCertificate);
 library.add(faExclamationCircle);
 library.add(faCheckCircle);
+library.add(faEnvelope);
 Vue.component('fa-icon', FontAwesomeIcon);
 
 Vue.use(VModal);
