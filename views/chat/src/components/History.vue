@@ -179,7 +179,7 @@ export default {
         this.setChannelSticky({
           channelId: this.activeChannel.id,
           isSticky: false
-        });  
+        });
       }
     },
     stickToBottom() {
