@@ -178,7 +178,7 @@ export default {
     }
   },
   updated() {
-    if (this.$refs.vsl && sticky) {
+    if (this.$refs.vsl && this.sticky) {
       this.$refs.vsl.scrollToBottom();
     }
   }
