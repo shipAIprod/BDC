@@ -778,6 +778,7 @@ const fillUserList = function(accountName) {
       $('.user-list table').append($('.template .empty-user-list').clone());
       return;
     }
+    $('#chatUserCount').text(data.length);
     data.forEach((row) => addUserRow(row));
     users = data;
   });
