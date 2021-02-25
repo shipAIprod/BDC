@@ -129,9 +129,6 @@ export default {
     ...mapState([
       'activeChannel',
       'activeUser'
-    ]),
-    ...mapMutations([
-      'setChannelSticky'
     ])
   },
   methods: {
@@ -171,7 +168,8 @@ export default {
       this.processing = false;
     },
     ...mapMutations([
-      'setSidebarOpen'
+      'setSidebarOpen',
+      'setChannelSticky'
     ]),
     ...mapActions([
       'addChannelMessagesPage'
