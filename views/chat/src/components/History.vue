@@ -55,6 +55,7 @@
       :keeps="25"
       :start="10000"
       @totop="loadNextPage"
+      @tobottom="stickToBottom"
     />
     <div class="fetching" v-if="fetching">
       <div class="content">
@@ -90,7 +91,8 @@ export default {
       messageVirtualItem: MessageVirtualItem,
       scrollLoaded: false,
       processing: false,
-      fetching: false
+      fetching: false,
+      sticky: true
     }
   },
   computed: {
@@ -134,12 +136,12 @@ export default {
       this.setSidebarOpen(true);
     },
     async loadNextPage() {
-      console.log('loading page');
       if (this.fetching || this.activeChannel.doneFetching) {
         return;
       }
 
       this.fetching = true;
+      this.sticky = false;
       const oldLength = this.activeChannel.messages.length;
       await this.addChannelMessagesPage(this.activeChannel.id);
 
@@ -150,6 +152,9 @@ export default {
         }
         this.fetching = false;
       });
+    },
+    stickToBottom() {
+      this.sticky = true;
     },
     async reload() {
       this.processing = true;
@@ -170,6 +175,11 @@ export default {
         this.$refs.vsl.scrollToBottom();
       }
       this.fetching = false;
+    }
+  },
+  updated() {
+    if (this.$refs.vsl && sticky) {
+      this.$refs.vsl.scrollToBottom();
     }
   }
 }
