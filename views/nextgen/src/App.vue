@@ -176,7 +176,8 @@ export default {
     ...mapActions('voter', [
       'switchView',
       'checkForValidSession',
-      'loadHashSettings'
+      'loadHashSettings',
+      'loadHashSettingsView'
     ]),
     ...mapMutations('voter', [
       'setHashSettings',
@@ -218,7 +219,7 @@ export default {
       this.loadHashSettings();
       await this.checkAuth();
     });
-    this.loadHashSettings();
+    this.loadHashSettingsView();
     this.getGroup();
     try {
       this.loadFont({
@@ -233,6 +234,7 @@ export default {
         }, '*');
       }
       await this.loadPollResults();
+      this.loadHashSettings();
       this.viewType === 'nextPoll' && this.setStartTime(Date.now());
     } catch (e) {
       Vue.notify({
