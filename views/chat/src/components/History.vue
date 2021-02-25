@@ -20,7 +20,7 @@
       </div>
     </div>
     
-    <div class="error" v-if="activeChannel.error">
+    <div class="load-error" v-if="activeChannel.error">
       <div class="v-align">
         <div class="inner">
           <div class="notification">
@@ -357,7 +357,7 @@ p.empty {
   top: 10px;
 }
 
-.error {
+.load-error {
   position: absolute;
   top: 0;
   left: 20px;
