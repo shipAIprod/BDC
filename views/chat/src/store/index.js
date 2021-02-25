@@ -140,7 +140,7 @@ export default new Vuex.Store({
     },
     async sortUsers(state) {
       const [recentUsers, activeUsers] = await Promise.all([
-        this.$worker.run((state) => {
+        this._wm.$worker.run((state) => {
           return state.users
             .filter(({ channelId }) => {
               const channel = state.channels.find(({ id }) => id === channelId);
@@ -148,7 +148,7 @@ export default new Vuex.Store({
             })
             .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
         }, [state]),
-        this.$worker.run((state) => {
+        this._wm.$worker.run((state) => {
           return state.users
             .filter(({ active, sponsor }) => state.users.length > 100 ? active || sponsor : true)
             .filter(({ channelId }) => {
