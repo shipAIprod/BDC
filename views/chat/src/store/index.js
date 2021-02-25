@@ -138,23 +138,31 @@ export default new Vuex.Store({
     setActiveUser(state, user) {
       state.activeUser = user;
     },
-    sortUsers(state) {
-      state.recentUsers = state.users
-        .filter(({ channelId }) => {
-          const channel = state.channels.find(({ id }) => id === channelId);
-          return channel && ((channel.messages || []).length || channel.notificationCount);
-        })
-        .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+    async sortUsers(state) {
+      const [recentUsers, activeUsers] = await Promise.all([
+        this._vm.$worker.run((state) => {
+          return state.users
+            .filter(({ channelId }) => {
+              const channel = state.channels.find(({ id }) => id === channelId);
+              return channel && ((channel.messages || []).length || channel.notificationCount);
+            })
+            .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+        }, [{ users: state.users, channels: state.channels }]),
+        this._vm.$worker.run((state) => {
+          return state.users
+            .filter(({ active, sponsor }) => state.users.length > 100 ? active || sponsor : true)
+            .filter(({ channelId }) => {
+              const channel = state.channels.find(({ id }) => id === channelId);
+              return !(channel && ((channel.messages || []).length || channel.notificationCount));
+            })
+            .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
+            .sort((a, b) => a.sponsor === b.sponsor ? 0 : a.sponsor ? -1 : 1)
+            .sort((a, b) => a.active === b.active ? 0 : a.active ? -1 : 1);
+        }, [{ users: state.users, channels: state.channels }])
+      ]);
 
-      state.activeUsers = state.users
-        .filter(({ active, sponsor }) => state.users.length > 100 ? active || sponsor : true)
-        .filter(({ channelId }) => {
-          const channel = state.channels.find(({ id }) => id === channelId);
-          return !(channel && ((channel.messages || []).length || channel.notificationCount));
-        })
-        .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
-        .sort((a, b) => a.sponsor === b.sponsor ? 0 : a.sponsor ? -1 : 1)
-        .sort((a, b) => a.active === b.active ? 0 : a.active ? -1 : 1);
+      state.recentUsers = recentUsers;
+      state.activeUsers = activeUsers;
     },
     setUsers(state, users) {
       state.users = users;
@@ -231,7 +239,7 @@ export default new Vuex.Store({
       index !== -1 && state.users.splice(index, 1);
     },
     setUserChannelById(state, { uuid, channel }) {
-      const user = state.users.find((user) => (user || {}).uuid === uuid);
+      const user = state.users.find((user) => user.uuid === uuid);
       user.channelId = channel.id;
     },
     setActiveChannel(state, channel) {
@@ -292,7 +300,7 @@ export default new Vuex.Store({
         )
         || (
           channelId === state.activeChannel.id 
-          && !state.activeUser.sticky
+          && !state.activeChannel.sticky
         )
       ) {
         channel.notificationCount++;
@@ -423,18 +431,14 @@ export default new Vuex.Store({
               avatar: payload.avatar,
               sponsor: payload.sponsor
             });
-            commit('updateChannel', {
-              id: getters.directChannelId(payload.uuid),
-              name: payload.name
-            });
           } else {
-            commit('addUser', new User({
+            commit('addUser', {
               uuid: payload.uuid,
               name: payload.name,
               email: payload.email,
               avatar: payload.avatar,
               sponsor: payload.sponsor
-            }));
+            });
             const channel = new Channel({
               id: getters.directChannelId(payload.uuid),
               name: payload.name,
@@ -548,7 +552,7 @@ export default new Vuex.Store({
             stringifiedTimeToken: true,
             start: channel.nextTimeToken,
             count: HISTORY_PAGE_SIZE
-          });
+          })
           
           commit('addChannelMessageHistory', {
             channelId,
@@ -651,9 +655,9 @@ export default new Vuex.Store({
         });
         commit('showSignUp', false);
         commit('setUuid', data.uuid);
-        !getters.userById(data.uuid) && commit('addUser', new User({
+        !getters.userById(data.uuid) && commit('addUser', {
           uuid: data.uuid
-        }));
+        });
         await dispatch('loginUser', {});
         commit('setSignUpName', '');
         commit('setSignUpEmail', '');
@@ -795,7 +799,6 @@ export default new Vuex.Store({
               const senderDirectChannelId = getters.directChannelId(e.publisher);
               const senderChannel = getters.channelById(senderDirectChannelId);
               if (e.message.text === state.uuid && senderChannel && !senderChannel.subscribed) {
-                console.log('chatter');
                 dispatch('initChannels', [senderDirectChannelId]);
                 dispatch('addChannelMessagesPage', senderDirectChannelId);
                 commit('incrementChannelNotification', {
@@ -825,9 +828,9 @@ export default new Vuex.Store({
           try {
             switch(e.action) {
               case 'join':
-                commit('addUser', new User({
+                commit('addUser', {
                   uuid: e.uuid
-                }));
+                });
                 commit('setUserActive', e.uuid);
                 break;
               case 'leave':

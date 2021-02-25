@@ -7,6 +7,7 @@ import VueNativeSock from 'vue-native-websocket';
 import { library } from '@fortawesome/fontawesome-svg-core';
 import * as Sentry from '@sentry/vue';
 import { Integrations } from "@sentry/tracing";
+import VueWorker from 'vue-worker';
 
 process.env.VUE_APP_ENVIRONMENT !== 'local' && Sentry.init({
   Vue,
@@ -63,6 +64,7 @@ library.add(faEnvelope);
 Vue.component('fa-icon', FontAwesomeIcon);
 
 Vue.use(VModal);
+Vue.use(VueWorker);
 
 Vue.directive('linkified', linkify);
 
