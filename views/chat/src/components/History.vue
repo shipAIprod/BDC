@@ -69,6 +69,18 @@
       </div>
       <div class="spacer"></div>
     </div>
+    <div class="notifications" v-if="!activeChannel.sticky && activeChannel.notificationCount > 0">
+      <div class="content">
+        <div class="inner">
+          <Notification 
+            :message="`${activeChannel.notificationCount} New Message${activeChannel.notificationCount > 1 ? 's' : ''}`"
+            :icon="['fas', 'envelope']" 
+            type="error"
+          />
+        </div>
+      </div>
+      <div class="spacer"></div>
+    </div>
     <p v-if="activeChannel.init && activeChannel.messages.length === 0" class="empty">{{emptyText}}</p>
   </section>
 </template>
@@ -299,7 +311,8 @@ p.empty {
   }
 }
 
-.fetching {
+.fetching,
+.notifications {
   position: absolute;
   display: flex;
   top: 64px;
@@ -337,6 +350,11 @@ p.empty {
       display: none;
     }
   }
+}
+
+.notifications {
+  bottom: 0;
+  top: 10px;
 }
 
 .error {
