@@ -873,7 +873,6 @@ export default new Vuex.Store({
             if (e.category === 'PNConnectedCategory') {
               if (e.operation === 'PNSubscribeOperation') {
                 e.affectedChannels.forEach((channelId) => {
-                  console.log('subbed', channelId);
                   commit('setChannelSubscribed', channelId);
                 });
               }
