@@ -239,7 +239,7 @@ export default new Vuex.Store({
       index !== -1 && state.users.splice(index, 1);
     },
     setUserChannelById(state, { uuid, channel }) {
-      const user = state.users.find((user) => (user || {}).uuid === uuid);
+      const user = state.users.find((user) => user.uuid === uuid);
       user.channelId = channel.id;
     },
     setActiveChannel(state, channel) {
@@ -431,10 +431,6 @@ export default new Vuex.Store({
               email: payload.email,
               avatar: payload.avatar,
               sponsor: payload.sponsor
-            });
-            commit('updateChannel', {
-              id: getters.directChannelId(payload.uuid),
-              name: payload.name
             });
           } else {
             console.log('add user');
@@ -805,7 +801,7 @@ export default new Vuex.Store({
               const senderDirectChannelId = getters.directChannelId(e.publisher);
               const senderChannel = getters.channelById(senderDirectChannelId);
               if (e.message.text === state.uuid && senderChannel && !senderChannel.subscribed) {
-                console.log('chatter');
+                console.log('chatter', senderDirectChannelId);
                 dispatch('initChannels', [senderDirectChannelId]);
                 dispatch('addChannelMessagesPage', senderDirectChannelId);
                 commit('incrementChannelNotification', {
