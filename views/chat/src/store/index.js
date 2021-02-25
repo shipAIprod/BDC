@@ -424,6 +424,7 @@ export default new Vuex.Store({
         case 'create':
         case 'update':
           if (getters.userById(payload.uuid)) {
+            console.log('update user');
             commit('updateUser', {
               uuid: payload.uuid,
               name: payload.name,
@@ -436,13 +437,14 @@ export default new Vuex.Store({
               name: payload.name
             });
           } else {
-            commit('addUser', new User({
+            console.log('add user');
+            commit('addUser', {
               uuid: payload.uuid,
               name: payload.name,
               email: payload.email,
               avatar: payload.avatar,
               sponsor: payload.sponsor
-            }));
+            });
             const channel = new Channel({
               id: getters.directChannelId(payload.uuid),
               name: payload.name,
@@ -659,9 +661,9 @@ export default new Vuex.Store({
         });
         commit('showSignUp', false);
         commit('setUuid', data.uuid);
-        !getters.userById(data.uuid) && commit('addUser', new User({
+        !getters.userById(data.uuid) && commit('addUser', {
           uuid: data.uuid
-        }));
+        });
         await dispatch('loginUser', {});
         commit('setSignUpName', '');
         commit('setSignUpEmail', '');
@@ -833,9 +835,9 @@ export default new Vuex.Store({
           try {
             switch(e.action) {
               case 'join':
-                commit('addUser', new User({
+                commit('addUser', {
                   uuid: e.uuid
-                }));
+                });
                 commit('setUserActive', e.uuid);
                 break;
               case 'leave':

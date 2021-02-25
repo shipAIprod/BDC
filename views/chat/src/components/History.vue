@@ -75,8 +75,8 @@
         <div class="inner" @click="scrollToBotton">
           <Notification 
             :message="`${activeChannel.notificationCount} New Message${activeChannel.notificationCount > 1 ? 's' : ''}`"
-            :icon="['fas', 'envelope']" 
-            type="error"
+            :icon="['fas', 'envelope']"
+            type="info"
           />
         </div>
       </div>
