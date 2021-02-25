@@ -75,7 +75,7 @@
           <Notification 
             :message="`${activeChannel.notificationCount} New Message${activeChannel.notificationCount > 1 ? 's' : ''}`"
             :icon="['fas', 'envelope']" 
-            type="error"
+            type="info"
           />
         </div>
       </div>
