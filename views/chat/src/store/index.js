@@ -467,7 +467,7 @@ export default new Vuex.Store({
     setChannelGroup({ commit }, channelGroup) {
       commit('setChannelGroup', channelGroup);
     },
-    sendMessage({ state, getters, dispatch }, { message, attachment }) {
+    sendMessage({ commit, state, getters, dispatch }, { message, attachment }) {
       if (state.demoMode) {
         return dispatch('addMessageToChannel', {
           channelId: state.activeChannel.id,
