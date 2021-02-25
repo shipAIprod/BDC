@@ -55,6 +55,7 @@
       :keeps="25"
       :start="10000"
       @totop="loadNextPage"
+      @scroll="onScroll"
       @tobottom="stickToBottom"
     />
     <div class="fetching" v-if="fetching">
@@ -167,6 +168,9 @@ export default {
         }
         this.fetching = false;
       });
+    },
+    onScroll(event, range) {
+      console.log(event, range);
     },
     scrollToBotton() {
       if (this.$refs.vsl) {
