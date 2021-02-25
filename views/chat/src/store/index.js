@@ -285,11 +285,11 @@ export default new Vuex.Store({
     incrementChannelNotification(state, { channelId, senderUuid }) {
       const channel = state.channels.find(({ id }) => id === channelId);
       if (
-        channelId !== state.activeChannel.id 
-        && (
-          senderUuid !== state.activeUser.uuid
-          || !state.activeUser.sticky
+        (
+          channelId !== state.activeChannel.id 
+          && senderUuid !== state.activeUser.uuid
         )
+        || !state.activeUser.sticky
       ) {
         channel.notificationCount++;
       }
