@@ -138,23 +138,48 @@ export default new Vuex.Store({
     setActiveUser(state, user) {
       state.activeUser = user;
     },
-    sortUsers(state) {
-      state.recentUsers = state.users
-        .filter(({ channelId }) => {
-          const channel = state.channels.find(({ id }) => id === channelId);
-          return channel && ((channel.messages || []).length || channel.notificationCount);
-        })
-        .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+    async sortUsers(state) {
+      const [recentUsers, activeUsers] = await Promise.all([
+        this.$worker.run((state) => {
+          return state.users
+            .filter(({ channelId }) => {
+              const channel = state.channels.find(({ id }) => id === channelId);
+              return channel && ((channel.messages || []).length || channel.notificationCount);
+            })
+            .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+        }, [state]),
+        this.$worker.run((state) => {
+          return state.users
+            .filter(({ active, sponsor }) => state.users.length > 100 ? active || sponsor : true)
+            .filter(({ channelId }) => {
+              const channel = state.channels.find(({ id }) => id === channelId);
+              return !(channel && ((channel.messages || []).length || channel.notificationCount));
+            })
+            .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
+            .sort((a, b) => a.sponsor === b.sponsor ? 0 : a.sponsor ? -1 : 1)
+            .sort((a, b) => a.active === b.active ? 0 : a.active ? -1 : 1);
+        }, [state])
+      ]);
 
-      state.activeUsers = state.users
-        .filter(({ active, sponsor }) => state.users.length > 100 ? active || sponsor : true)
-        .filter(({ channelId }) => {
-          const channel = state.channels.find(({ id }) => id === channelId);
-          return !(channel && ((channel.messages || []).length || channel.notificationCount));
-        })
-        .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
-        .sort((a, b) => a.sponsor === b.sponsor ? 0 : a.sponsor ? -1 : 1)
-        .sort((a, b) => a.active === b.active ? 0 : a.active ? -1 : 1);
+      state.recentUsers = recentUsers;
+      state.activeUsers = activeUsers;
+
+      // state.recentUsers = state.users
+      //   .filter(({ channelId }) => {
+      //     const channel = state.channels.find(({ id }) => id === channelId);
+      //     return channel && ((channel.messages || []).length || channel.notificationCount);
+      //   })
+      //   .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+
+      // state.activeUsers = state.users
+      //   .filter(({ active, sponsor }) => state.users.length > 100 ? active || sponsor : true)
+      //   .filter(({ channelId }) => {
+      //     const channel = state.channels.find(({ id }) => id === channelId);
+      //     return !(channel && ((channel.messages || []).length || channel.notificationCount));
+      //   })
+      //   .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
+      //   .sort((a, b) => a.sponsor === b.sponsor ? 0 : a.sponsor ? -1 : 1)
+      //   .sort((a, b) => a.active === b.active ? 0 : a.active ? -1 : 1);
     },
     setUsers(state, users) {
       state.users = users;
