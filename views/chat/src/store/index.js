@@ -266,6 +266,7 @@ export default new Vuex.Store({
       const channel = state.channels.find(({ id }) => id === channelId);
       if (channel) {
         channel.sticky = isSticky;
+        channel.notificationCount = 0;
       }
     },
     setChannelSubscribed(state, channelId) {
