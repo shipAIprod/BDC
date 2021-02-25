@@ -273,6 +273,7 @@ export default new Vuex.Store({
     setChannelSticky(state, { channelId, isSticky }) {
       const channel = state.channels.find(({ id }) => id === channelId);
       if (channel) {
+        console.log('setChannelSticky', isSticky);
         channel.sticky = isSticky;
         channel.notificationCount = 0;
       }
@@ -424,7 +425,6 @@ export default new Vuex.Store({
         case 'create':
         case 'update':
           if (getters.userById(payload.uuid)) {
-            console.log('update user');
             commit('updateUser', {
               uuid: payload.uuid,
               name: payload.name,
@@ -433,7 +433,6 @@ export default new Vuex.Store({
               sponsor: payload.sponsor
             });
           } else {
-            console.log('add user');
             commit('addUser', {
               uuid: payload.uuid,
               name: payload.name,
@@ -544,7 +543,6 @@ export default new Vuex.Store({
     async addChannelMessagesPage({ state, commit, getters }, channelId) {
       try {
         const channel = getters.channelById(channelId);
-        console.log('addChannelMessagesPage', channel);
         if (channel) {
           const {
             messages,
@@ -555,8 +553,7 @@ export default new Vuex.Store({
             stringifiedTimeToken: true,
             start: channel.nextTimeToken,
             count: HISTORY_PAGE_SIZE
-          });
-          console.log('addChannelMessagesPage hist', messages);
+          })
           
           commit('addChannelMessageHistory', {
             channelId,
@@ -803,7 +800,6 @@ export default new Vuex.Store({
               const senderDirectChannelId = getters.directChannelId(e.publisher);
               const senderChannel = getters.channelById(senderDirectChannelId);
               if (e.message.text === state.uuid && senderChannel && !senderChannel.subscribed) {
-                console.log('chatter', senderDirectChannelId);
                 dispatch('initChannels', [senderDirectChannelId]);
                 dispatch('addChannelMessagesPage', senderDirectChannelId);
                 commit('incrementChannelNotification', {
