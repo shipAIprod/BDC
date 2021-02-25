@@ -304,7 +304,9 @@ export default new Vuex.Store({
     },
     addTypingUserToChannel(state, { channelId, user }) {
       const channel = state.channels.find(({ id }) => id === channelId);
-      !channel.typingUsers.some(({ uuid }) => uuid === user.uuid) && channel.typingUsers.push(user);
+      !channel.typingUsers
+        .filter((typingUser) => typingUser)
+        .some(({ uuid }) => uuid === user.uuid) && channel.typingUsers.push(user);
     },
     removeTypingUserFromChannel(state, { channelId, userUuid }) {
       const channel = state.channels.find(({ id }) => id === channelId);
