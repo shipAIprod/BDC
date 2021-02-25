@@ -176,7 +176,8 @@ export default {
     ...mapActions('voter', [
       'switchView',
       'checkForValidSession',
-      'loadHashSettings'
+      'loadHashSettings',
+      'loadHashSettingsView'
     ]),
     ...mapMutations('voter', [
       'setHashSettings',
@@ -218,21 +219,22 @@ export default {
       this.loadHashSettings();
       await this.checkAuth();
     });
-    this.loadHashSettings();
+    this.loadHashSettingsView();
     this.getGroup();
     try {
       this.loadFont({
         id: this.fontId,
         provider: this.fontProvider
       });
-      await this.checkAuth();
       await this.loadPollSettings();
+      this.loadHashSettings();
       if (this.isGamificationEnabled && this.view === 'poll') {
         window.parent.postMessage({
           pollSettingsReady: true
         }, '*');
       }
       await this.loadPollResults();
+      await this.checkAuth();
       this.viewType === 'nextPoll' && this.setStartTime(Date.now());
     } catch (e) {
       Vue.notify({
