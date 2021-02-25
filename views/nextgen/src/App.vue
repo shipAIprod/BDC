@@ -228,12 +228,12 @@ export default {
       });
       await this.checkAuth();
       await this.loadPollSettings();
+      this.loadHashSettings();
       if (this.isGamificationEnabled && this.view === 'poll') {
         window.parent.postMessage({
           pollSettingsReady: true
         }, '*');
       }
-      this.loadHashSettings();
       await this.loadPollResults();
       this.viewType === 'nextPoll' && this.setStartTime(Date.now());
     } catch (e) {
