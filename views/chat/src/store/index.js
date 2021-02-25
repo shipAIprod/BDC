@@ -294,6 +294,7 @@ export default new Vuex.Store({
     },
     incrementChannelNotification(state, { channelId, senderUuid }) {
       const channel = state.channels.find(({ id }) => id === channelId);
+      console.log(channelId, state.activeChannel.id, senderUuid, state.activeUser.uuid, state.activeUser.sticky);
       if (
         (
           channelId !== state.activeChannel.id 
