@@ -243,6 +243,13 @@ export default {
         }
       });
     },
+    loadHashSettingsView({ commit, state}) {
+      commit('setHashSettings');
+      const {
+        view
+      } = state.hashSettings;
+      commit('setView', view);
+    },
     loadHashSettings({ commit, state}) {
       commit('setHashSettings');
       const {
@@ -251,11 +258,8 @@ export default {
         period,
         startTime
       } = state.hashSettings;
-      commit('setView', view);
-      const diff = Math.floor((Date.now() - startTime) / 1000);
-      const periodWithDelay = period + state.pageLoadTime;
-      const timeLeft = diff > 0 && diff < periodWithDelay ? periodWithDelay - diff : periodWithDelay;
-      timer && commit('setTimer', timeLeft);
+      view !== state.view && commit('setView', view);
+      timer && commit('setTimer', period);
       timer && commit('setPeriod', period);
       startTime && commit('setStartTime', startTime);
     },
