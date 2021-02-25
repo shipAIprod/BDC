@@ -71,7 +71,7 @@
     </div>
     <div class="notifications" v-if="!activeChannel.sticky && activeChannel.notificationCount > 0">
       <div class="content">
-        <div class="inner">
+        <div class="inner" @click="scrollToBotton">
           <Notification 
             :message="`${activeChannel.notificationCount} New Message${activeChannel.notificationCount > 1 ? 's' : ''}`"
             :icon="['fas', 'envelope']" 
@@ -167,6 +167,11 @@ export default {
         }
         this.fetching = false;
       });
+    },
+    scrollToBotton() {
+      if (this.$refs.vsl) {
+        this.$refs.vsl.scrollToBottom();
+      }
     },
     stickToBottom() {
       this.setChannelSticky({
@@ -334,6 +339,7 @@ p.empty {
       display: inline-block;
       border-radius: 4px;
       background: #fff;
+      cursor: pointer;
     }
   }
 
@@ -353,8 +359,8 @@ p.empty {
 }
 
 .notifications {
-  bottom: 0;
-  top: 10px;
+  bottom: 10px;
+  top: auto;
 }
 
 .load-error {
