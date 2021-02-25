@@ -147,7 +147,7 @@ export default new Vuex.Store({
               return channel && ((channel.messages || []).length || channel.notificationCount);
             })
             .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
-        }, [state]),
+        }, [{ users: state.users, channels: state.channels }]),
         this._vm.$worker.run((state) => {
           return state.users
             .filter(({ active, sponsor }) => state.users.length > 100 ? active || sponsor : true)
@@ -158,7 +158,7 @@ export default new Vuex.Store({
             .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
             .sort((a, b) => a.sponsor === b.sponsor ? 0 : a.sponsor ? -1 : 1)
             .sort((a, b) => a.active === b.active ? 0 : a.active ? -1 : 1);
-        }, [state])
+        }, [{ users: state.users, channels: state.channels }])
       ]);
 
       state.recentUsers = recentUsers;
