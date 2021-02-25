@@ -288,7 +288,7 @@ export default new Vuex.Store({
         channelId !== state.activeChannel.id 
         && (
           senderUuid !== state.activeUser.uuid
-          || !state.activeUser.isSticky
+          || !state.activeUser.sticky
         )
       ) {
         channel.notificationCount++;
