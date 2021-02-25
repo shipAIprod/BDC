@@ -556,6 +556,7 @@ export default new Vuex.Store({
             start: channel.nextTimeToken,
             count: HISTORY_PAGE_SIZE
           });
+          console.log('addChannelMessagesPage hist', messages);
           
           commit('addChannelMessageHistory', {
             channelId,
