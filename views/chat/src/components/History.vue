@@ -55,6 +55,7 @@
       :keeps="25"
       :start="10000"
       @totop="loadNextPage"
+      @scroll="onScroll"
       @tobottom="stickToBottom"
     />
     <div class="fetching" v-if="fetching">
@@ -171,6 +172,14 @@ export default {
     scrollToBotton() {
       if (this.$refs.vsl) {
         this.$refs.vsl.scrollToBottom();
+      }
+    },
+    onScroll() {
+      if (this.activeChannel.sticky) {
+        this.setChannelSticky({
+          channelId: this.activeChannel.id,
+          isSticky: false
+        });  
       }
     },
     stickToBottom() {
