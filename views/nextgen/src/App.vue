@@ -240,8 +240,8 @@ export default {
       text: 'For the best experience, use Chrome or Firefox',
       duration: -1
     });
-    window.addEventListener('hashchange', () => {
-      this.checkAuthentication ? this.switchView('signup') : this.loadHashSettings();
+    window.addEventListener('hashchange', async () => {
+      this.checkAuthentication ? this.loadHashSettings() : this.switchView('signup');
     });
     if (!await this.checkAuth()) {
       this.switchView('signup');
