@@ -82,7 +82,10 @@ export default {
     group: '',
     wordCloudData: [],
     qaData: [],
-    colorCache: {}
+    colorCache: {},
+    qaListURL: '',
+    wordCloudListURL: '',
+    features: []
   },
   getters: {
     pollWebsocketRequests(state) {
@@ -205,20 +208,6 @@ export default {
     }
   },
   mutations: {
-    // SOCKET_ONOPEN (state) {
-    //   console.log('wss open');
-    //   state.websocketConnected = true;
-    // },
-    // SOCKET_ONCLOSE (state)  {
-    //   console.log('wss close');
-    //   state.websocketConnected = false;
-    // },
-    // SOCKET_ONERROR (state, event)  {
-    //   console.error('WSS error', event);
-    // },
-    // SOCKET_RECONNECT(state, event) {
-    //   console.log('WSS reconnect', event);
-    // },
     toggleSetting(state, key, override) {
       state[key] = typeof override === 'boolean' ? override : !state[key];
     },
@@ -305,7 +294,17 @@ export default {
     setBackground(state, background) {
       state.background = background;
     },
-    setWordCloudData(state, data) {
+    setWordCloudListURL(state, accountName) {
+      state.wordCloudListURL = `${state.templateLinks.userBase}/${accountName}/wordcloud/${state.pollId}`;
+    },
+    setQaListURL(state, accountName) {
+      state.qaListURL = `${state.templateLinks.userBase}/${accountName}/qa/${state.pollId}`;
+    },
+    setWordCloudData(state, { data, init }) {
+      if (init) {
+        state.wordCloudData = data;
+        return;
+      }
       state.wordCloudData = Object.values([...data, ...state.wordCloudData].reduce((r, e) => {
         const key = e.message || e.tag;
         if (!r[key]) {
@@ -316,7 +315,7 @@ export default {
         return r;
       }, {}));
     },
-    setQaData(state, data) {
+    setQaData(state, { data, init }) {
       const randomColor = (id) => {
         const r = () => Math.floor(256 * Math.random());
         return state.colorCache[id] || (state.colorCache[id] = `rgb(${r()}, ${r()}, ${r()})`);
@@ -326,7 +325,7 @@ export default {
           ...question,
           color: randomColor(question.author)
         })),
-        ...state.qaData
+        ...(!init ? state.qaData : [])
       ];
     },
     loadFont(state, font) {
@@ -567,36 +566,50 @@ export default {
     },
     async loadWordCloudResults({ state, commit, getter }, accountName) {
       try {
+        accountName && commit('setWordCloudListURL', accountName);
         const {
           data: {
             body
           }
-        } = await axios.get(`${state.templateLinks.userBase}/${accountName}/wordcloud/${state.pollId}`,
-          {
-            params: {
-              state: 'all',
-              refDateTime: 0
-            }
-          });
-        commit('setWordCloudData', JSON.parse(body));
+        } = await axios.get(state.wordCloudListURL, {
+          params: {
+            state: 'all',
+            refDateTime: 0,
+            checkModeration: true
+          }
+        });
+        commit('setWordCloudData', { data: JSON.parse(body), init: true });
       } catch (e) {
         Sentry.captureException(e);
       }
     },
     async loadQaResults({ state, commit, getter }, accountName) {
       try {
+        accountName && commit('setQaListURL', accountName);
         const {
           data: {
             body
           }
-        } = await axios.get(`${state.templateLinks.userBase}/${accountName}/qa/${state.pollId}`,
-          {
-            params: {
-              state: 'all',
-              refDateTime: 0
-            }
-          });
-        commit('setQaData', JSON.parse(body));
+        } = await axios.get(state.qaListURL, {
+          params: {
+            state: 'all',
+            refDateTime: 0,
+            checkModeration: true
+          }
+        });
+        commit('setQaData', {
+          data: JSON.parse(body),
+          init: true
+        });
+      } catch (e) {
+        Sentry.captureException(e);
+      }
+    },
+    async loadPollFeatures({state, commit}) {
+      try {
+        const {
+          data
+        } = await axios.get(`${state.templateLinks.pollBase}${state.pollId}/features`);
       } catch (e) {
         Sentry.captureException(e);
       }
@@ -651,16 +664,32 @@ export default {
     setBackground({commit}, background) {
       commit('setBackground', background);
     },
-    setFeedback({ commit, state}, data) {
-      if (state.pollType === 'qa') {
-        commit('setQaData', (data.payload || {}).set);
-      } else if (state.pollType === 'wordCloud') {
-        commit('setWordCloudData', (data.payload || {}).set);
-      }
+    setFeedback({ commit, state, dispatch }, data) {
+      const feedback = ((data || {}).payload || {}).set || [];
+      feedback.forEach((item) => {
+        switch(item.action) {
+          case 'featureChange':
+          case 'reset':
+            if (state.pollType === 'qa') {
+              dispatch('loadQaResults');
+            } else if (state.pollType === 'wordCloud') {
+              dispatch('loadWordCloudResults');
+            }
+            break;
+          case 'move':
+            // @todo
+            break;
+          default:
+            if (state.pollType === 'qa') {
+              commit('setQaData', { data: feedback, init: false });
+            } else if (state.pollType === 'wordCloud') {
+              commit('setWordCloudData', { data: feedback, init: false });
+            }
+        }
+      })
     },
     setResults({commit}, data) {
       try {
-        console.log('setResults', data);
         const {
           payload: {
             delta,

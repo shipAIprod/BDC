@@ -40,7 +40,8 @@ export default {
       'loadPollSettings',
       'loadPollResults',
       'loadWordCloudResults',
-      'loadQaResults'
+      'loadQaResults',
+      'loadPollFeatures'
     ]),
     ...mapActions([
       'getUserInfo',
@@ -53,7 +54,6 @@ export default {
   },
   computed: {
     ...mapState({
-      // websocketConnected: (state) => state.websocketConnected,
       websocketSetup: (state) => state.poll.websocketSetup,
       accountName: (state) => state.user.accountName
     }),
@@ -115,6 +115,7 @@ export default {
       queryPollId && this.setPollId(queryPollId);
       await utils.wait();
       await this.loadPollSettings();
+      await this.loadPollFeatures();
       await this.getUserInfo();
       switch (this.pollType) {
         case 'wordCloud':

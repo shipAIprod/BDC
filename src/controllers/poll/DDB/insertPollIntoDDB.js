@@ -37,6 +37,7 @@ const insertPollDataIntoDDB = async ({ poll, user }) => {
       question: poll.poll_questions[0].question,
       anonymityEnabled: !!poll.poll_setting.anonymousVoting,
       profanityFilterEnabled: !!poll.poll_setting.profanityFilterEnabled,
+      profanityFilterEnabled: !!poll.poll_setting.profanityFilterEnabled,
       options: [],
       schedule: {}
     },
