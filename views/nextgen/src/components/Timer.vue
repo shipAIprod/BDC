@@ -124,9 +124,6 @@ export default {
     this.abortTimer()
   },
   methods: {
-    ...mapActions('voter', [
-      'timeExpired'
-    ]),
     ...mapMutations('poll', [
       'disableVoting'
     ]),
@@ -136,7 +133,6 @@ export default {
     onTimesUp() {
       this.abortTimer();
       this.showTimesUp = true;
-      this.timeExpired();
       this.disableVoting();
     },
     startTimer() {
