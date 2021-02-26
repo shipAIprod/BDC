@@ -132,7 +132,8 @@ export default {
       'websocketConnected'
     ]),
     ...mapGetters('voter', [
-      'isGamificationEnabled'
+      'isGamificationEnabled',
+      'checkAuthentication'
     ])
   },
   watch: {
@@ -164,6 +165,9 @@ export default {
       if (name !== 'nextGen') {
         window.location.reload();
       }
+    },
+    async checkAuthentication(isAuthenticated) {
+      isAuthenticated && (await this.init());
     }
   },
   methods: {
@@ -194,15 +198,36 @@ export default {
       return query;
     },
     async checkAuth() {
-      if (this.isGamificationEnabled && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName))) {
-        this.switchView('signup');
-        window.parent.postMessage({
-          auth: false
-        }, '*');
-      } else {
-        window.parent.postMessage({
-          auth: true
-        }, '*');
+      const auth = !(this.isGamificationEnabled && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName)));
+      window.parent.postMessage({
+        auth
+      }, '*');
+      return auth;
+    },
+    async init() {
+      try {
+        this.getGroup();
+        this.loadFont({
+          id: this.fontId,
+          provider: this.fontProvider
+        });
+        await this.loadPollSettings();
+        this.loadHashSettings();
+        if (this.isGamificationEnabled && this.view === 'poll') {
+          window.parent.postMessage({
+            pollSettingsReady: true
+          }, '*');
+        }
+        await this.loadPollResults();
+        this.viewType === 'nextPoll' && this.setStartTime(Date.now());
+      } catch (e) {
+        Vue.notify({
+          group: 'general',
+          title: 'Setup failed',
+          type: 'error',
+          text: e.message.replace(`${e.name}:`, ''),
+          duration: 5000
+        });
       }
     }
   },
@@ -215,36 +240,14 @@ export default {
       text: 'For the best experience, use Chrome or Firefox',
       duration: -1
     });
-    window.addEventListener('hashchange', async () => {
-      this.loadHashSettings();
-      await this.checkAuth();
+    window.addEventListener('hashchange', () => {
+      this.checkAuthentication ? this.switchView('signup') : this.loadHashSettings();
     });
-    this.loadHashSettingsView();
-    this.getGroup();
-    try {
-      this.loadFont({
-        id: this.fontId,
-        provider: this.fontProvider
-      });
-      await this.loadPollSettings();
-      this.loadHashSettings();
-      if (this.isGamificationEnabled && this.view === 'poll') {
-        window.parent.postMessage({
-          pollSettingsReady: true
-        }, '*');
-      }
-      await this.loadPollResults();
-      await this.checkAuth();
-      this.viewType === 'nextPoll' && this.setStartTime(Date.now());
-    } catch (e) {
-      Vue.notify({
-        group: 'general',
-        title: 'Setup failed',
-        type: 'error',
-        text: e.message.replace(`${e.name}:`, ''),
-        duration: 5000
-      });
+    if (!await this.checkAuth()) {
+      this.switchView('signup');
+      return;
     }
+    await this.init();
   }
 }
 </script>
