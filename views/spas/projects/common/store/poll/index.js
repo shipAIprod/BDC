@@ -1,6 +1,7 @@
 /* eslint-disable */
 import WebFont from 'webfontloader';
 import axios from 'axios';
+import * as Sentry from '@sentry/vue';
 import UserToken from '../../classes/UserToken';
 import utils from '../../utils';
 
@@ -298,18 +299,15 @@ export default {
         } = settings;
         state.WEBVotingEnabled = WEBVotingEnabled;
       } catch (e) {
-        // @todo: Sentry
-        console.log('setWebVotingEnabled err', e);
+        Sentry.captureException(e);
       }
     },
     setBackground(state, background) {
       state.background = background;
     },
     setWordCloudData(state, data) {
-
       state.wordCloudData = Object.values([...data, ...state.wordCloudData].reduce((r, e) => {
         const key = e.message || e.tag;
-        console.log('key', key, r);
         if (!r[key]) {
           r[key] = { tag: e.message || e.tag, weight: e.weight || 1 };
         } else {
@@ -463,8 +461,7 @@ export default {
         });
         commit('setLoaded', {isFeedbackType: getters.isFeedbackPoll});
       } catch (e) {
-        // @todo: Sentry
-        console.log('savePollSettings err', e);
+        Sentry.captureException(e);
       }
     },
     async toggleActive({ state }) {
@@ -548,8 +545,7 @@ export default {
           commit('setIsFreeAccount', isFreeAccount);
         }
       } catch (e) {
-        // @todo: Sentry
-        console.log('loadPollSettings err', e);
+        Sentry.captureException(e);
       }
     },
     async loadPollResults({commit, getters}) {
@@ -566,8 +562,7 @@ export default {
         commit('updateTotalVotes', total);
         commit('computeDisplayPercentages');
       } catch (e) {
-        // @todo: Sentry
-        console.log('loadPollResults err', e);
+        Sentry.captureException(e);
       }
     },
     async loadWordCloudResults({ state, commit, getter }, accountName) {
@@ -584,9 +579,8 @@ export default {
             }
           });
         commit('setWordCloudData', JSON.parse(body));
-
       } catch (e) {
-        console.log('e', e);
+        Sentry.captureException(e);
       }
     },
     async loadQaResults({ state, commit, getter }, accountName) {
@@ -603,9 +597,8 @@ export default {
             }
           });
         commit('setQaData', JSON.parse(body));
-
       } catch (e) {
-        console.log('e', e);
+        Sentry.captureException(e);
       }
     },
     toggleSetting({commit}, key, override = null) {
@@ -631,7 +624,7 @@ export default {
           await registerVote(data);
         }
       } catch (e) {
-        console.log('e', e); // @todo
+        Sentry.captureException(e);
       }
     },
     async submitFeedback({dispatch, state}) {
@@ -691,8 +684,7 @@ export default {
           commit('computeDisplayPercentages');
         }
       } catch (e) {
-        // @todo: Sentry
-        console.log('setResults err', e);
+        Sentry.captureException(e);
       }
     },
     updatePollSettings({dispatch, commit}, data) {
@@ -712,8 +704,7 @@ export default {
           dispatch('loadPollResults');
         }
       } catch (e) {
-        // @todo: Sentry
-        console.log('updatePollSettings err', e);
+        Sentry.captureException(e);
       }
     },
     setNewActivePoll({ state, dispatch, commit }, data) {

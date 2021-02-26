@@ -117,9 +117,6 @@ export default {
       await this.loadPollSettings();
       await this.getUserInfo();
       switch (this.pollType) {
-        case 'poll':
-          await this.loadPollResults();
-          break;
         case 'wordCloud':
           await this.loadWordCloudResults(this.accountName);
           break;
