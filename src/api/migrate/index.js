@@ -11,7 +11,7 @@ import fillUserFeature from '../../controllers/migrate/fillUserFeatures';
 import fillUserFeatureDDB from '../../controllers/migrate/fillUserFeaturesDDB';
 import { getTheFirstAccount, sendReply } from '../../controllers/migrate/recoverBrokenAccounts';
 import * as userApi from '../users';
-import controller from '../registration/controller';
+import registrationApi from '../registration';
 import resourceLimitController from '../../controllers/responseLimit';
 import { addAccountNames, addLastActiveTemplate } from './userInfo';
 import pollService from './poll';
@@ -32,14 +32,14 @@ router.get('/fillUserFeatureDDB', fillUserFeatureDDB);
 router.get('/fillMissingDataForOneAccount',
   getTheFirstAccount,
   userApi.setEventCode,
-  controller.setDefaultTemplates,
-  controller.setInitialTours,
-  controller.giveInitialPlan,
+  registrationApi.setDefaultTemplates,
+  registrationApi.setInitialTours,
+  registrationApi.giveInitialPlan,
   resourceLimitController.setPlanResponseLimit,
   userApi.saveUserInfo,
-  controller.insertUserSettings,
-  controller.insertEndpointSettings,
-  controller.addDefaultView,
+  registrationApi.insertUserSettings,
+  registrationApi.insertEndpointSettings,
+  registrationApi.addDefaultView,
   sendReply
 );
 router.get('/addAccountNamesToUserInfo', addAccountNames);

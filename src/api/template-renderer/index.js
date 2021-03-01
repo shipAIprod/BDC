@@ -2,7 +2,7 @@ import twilioController from '../../controllers/twilio/controller';
 import PlanController from '../../controllers/plan/index';
 import model from '../../controllers/model/template';
 
-const modelCurry = base => (options = {}) => Object.assign(base, options);
+const modelCurry = (base) => (options = {}) => Object.assign(base, options);
 const getTemplateModel = modelCurry(model.get());
 
 const getSignUpTemplate = (viewPath, custom = false) => (req, res) => {

@@ -2,7 +2,7 @@ import Stripe from 'stripe';
 import Invoice from './invoice';
 import Customer from './customer';
 import Plan from './plan';
-import Registration from '../registration/controller';
+import registrationApi from '../registration';
 import PlanController from '../../controllers/plan';
 import * as userLib from '../../lib/users';
 
@@ -59,7 +59,7 @@ const injest = async (req, res) => {
           const user = await userLib.getByCustomerId(event.data.object.customer);
           const plan = await PlanController.getPlanByIdAsync(event.data.object.metadata.planId);
           plan.previousPlan = await PlanController.getPlanByIdAsync(user.planId);
-          Registration.onPlanUpgrade(user, plan, () => {});
+          registrationApi.onPlanUpgrade(user, plan, () => {});
         } catch (error) {
           console.log('Failed to upgrade user:', error);
           return res.status(400).end();

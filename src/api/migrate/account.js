@@ -1,4 +1,4 @@
-import controller from '../../api/registration/controller';
+import registrationApi from '../../api/registration';
 import * as userApi from '../../api/users';
 import resourceLimitController from '../../controllers/responseLimit';
 import accountController from '../../controllers/migrate/account';
@@ -27,17 +27,17 @@ const outputSuccess = (req, res) => res.json({ name: req.data.name, id: req.data
 
 const createAccount = [
   userApi.create,
-  controller.giveInitialAccountName,
+  registrationApi.giveInitialAccountName,
   userApi.setEventCode,
   addUserToGroup,
-  controller.setDefaultTemplates,
-  controller.setInitialTours,
-  controller.giveInitialPlan,
+  registrationApi.setDefaultTemplates,
+  registrationApi.setInitialTours,
+  registrationApi.giveInitialPlan,
   resourceLimitController.setPlanResponseLimit,
   userApi.saveUserInfo,
-  controller.insertUserSettings,
-  controller.insertEndpointSettings,
-  controller.addDefaultView,
+  registrationApi.insertUserSettings,
+  registrationApi.insertEndpointSettings,
+  registrationApi.addDefaultView,
   outputSuccess
 ];
 
