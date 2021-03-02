@@ -37,7 +37,7 @@ export default function(app) {
   app.get('/api/v2/registration/signup', templateRendererApi.renderSignUpTemplateV2);
   // app.get('/api/v3/registration/signup', template.renderSignUpTemplateV3);
   app.use('/static', express.static('public'));
-  app.use('/play', require('../api/play'));
+  app.use('/play', require('../routes/play'));
   app.use('/on-air', require('../api/on-air'));
   app.use('/presentation', require('../api/presentation'));
   app.use('/questionAnswer', require('../api/qa/page')); // TODO: Remove, deprecated
