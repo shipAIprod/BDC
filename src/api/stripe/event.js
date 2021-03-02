@@ -9,7 +9,7 @@ import * as userLib from '../../lib/users';
 const stripe = Stripe(process.env.stripeSecretKey);
 const stripeWebhookSecret = process.env.stripeWebhookSecret;
 
-const injest = async (req, res) => {
+const injest = async (req, res, next) => {
   const signature = req.headers['stripe-signature'];
   try {
     const event = stripe.webhooks.constructEvent(req.rawBody, signature, stripeWebhookSecret);
@@ -22,7 +22,11 @@ const injest = async (req, res) => {
         await Plan.handle(event);
       break;
       case 'invoice.payment_succeeded':
-        await Invoice.handle(event);
+        try {
+          await Invoice.handle(event);
+        } catch (e) {
+          next(e);
+        }
       break;
       case 'customer.subscription.deleted':
         await Customer.handle(event);
