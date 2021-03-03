@@ -22,11 +22,7 @@ const injest = async (req, res, next) => {
         await Plan.handle(event);
       break;
       case 'invoice.payment_succeeded':
-        try {
-          await Invoice.handle(event);
-        } catch (e) {
-          next(e);
-        }
+        await Invoice.handle(event);
       break;
       case 'customer.subscription.deleted':
         await Customer.handle(event);
@@ -73,7 +69,7 @@ const injest = async (req, res, next) => {
   }
   catch (err) {
     console.log('Failed to parse Stripe Event:', err);
-    res.status(400).end();
+    next(err);
   }
 };
 
