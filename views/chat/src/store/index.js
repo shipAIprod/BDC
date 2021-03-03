@@ -749,7 +749,7 @@ export default new Vuex.Store({
     async loadUsers({ dispatch, commit, state }) {
       try {
         const { data: users } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guests`)
-        commit('setUsers', users.map(({ id: uuid, name, email, custom: { avatar, sponsor } }) => {
+        commit('setUsers', users.map(({ id: uuid, name, email, avatar, sponsor }) => {
           return new User({
             uuid,
             name,
