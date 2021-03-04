@@ -385,3 +385,20 @@ export const removeMessage = async ({ channelId, timeToken }) => {
     });
   }
 };
+
+export const removeUser = async (userId) => {
+  try {
+    await ddb.delete({
+      TableName: 'chat-guests',
+      Key: {
+        userId
+      }
+    }).promise();
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'CHAT_DELETE_USER',
+      statusCode: 500
+    });
+  }
+};

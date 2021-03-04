@@ -282,15 +282,15 @@ export const removeUser = async (req, res, next) => {
           accountName
         },
         guest: {
-          id: uuid
+          userId
         }
       }
     } = req;
-    await chatLib.setUserMeta({ uuid });
+    await chatLib.removeUser(userId);
     clients.broadcast('/user', accountName, 'chatUser', {
       action: 'remove',
       accountName,
-      uuid
+      uuid: userId
     });
     res.sendStatus(204);
   } catch (e) {
@@ -308,17 +308,17 @@ export const removeAllUsers = async (req, res, next) => {
         users
       }
     } = req;
-    users.forEach(({ id }) => {
-      (async (uuid) => {
+    users.forEach(({ userId }) => {
+      (async (userId) => {
         userQueue.add(async () => {
-          await chatLib.setUserMeta({ uuid });
+          // await chatLib.setUserMeta({ userId });
           clients.broadcast('/user', accountName, 'chatUser', {
-            action: 'remove',
+            action: 'removeAll',
             accountName,
-            uuid
+            uuid: userId
           });
         });    
-      })(id);
+      })(userId);
     });
     res.sendStatus(200);
   } catch (e) {
