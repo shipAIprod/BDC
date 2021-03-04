@@ -305,7 +305,7 @@ export const removeAllUsers = async (req, res, next) => {
     const {
       data: {
         user: {
-          accountName
+          accountName: chatId
         },
         users
       }
@@ -313,10 +313,10 @@ export const removeAllUsers = async (req, res, next) => {
     users.forEach(({ userId }) => {
       (async (userId) => {
         userQueue.add(async () => {
-          // await chatLib.setUserMeta({ userId });
-          clients.broadcast('/user', accountName, 'chatUser', {
-            action: 'removeAll',
-            accountName,
+          await chatLib.removeUser({ userId, chatId });
+          clients.broadcast('/user', chatId, 'chatUser', {
+            action: 'remove',
+            accountName: chatId,
             uuid: userId
           });
         });    
@@ -369,7 +369,7 @@ export const isEmailUnique = async (req, res, next) => {
       }
     } = req;
     const existingGuest = await chatLib.getUserByEmail({ chatId, email });
-    if (existingGuest && existingGuest.id !== (guest || {}).id) {
+    if (existingGuest && existingGuest.userId !== (guest || {}).userId) {
       throw new BallotError({
         message: 'Email already in use',
         id: 'CHAT_EMAIL_UNIQUE',
@@ -443,7 +443,7 @@ export const updateUser = [
             accountName: chatId
           },
           guest: {
-            id: userId,
+            userId,
             avatar: existingAvatar
           }
         },
