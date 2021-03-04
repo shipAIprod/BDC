@@ -258,10 +258,12 @@ export const checkGuestOwner = async (req, res, next) => {
         user: {
           accountName
         },
-        guest
+        guest: {
+          chatId
+        }
       }
     } = req;
-    if (accountName !== (guest.custom || {}).channelGroup) {
+    if (accountName !== chatId) {
       throw new BallotError({
         message: 'You cannot modify this guest',
         id: 'CHAT_IS_GUEST_OWNER',
