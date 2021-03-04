@@ -15,9 +15,16 @@ const userQueue = new PQueue({
 const uuidv4 = require('uuid/v4');
 const getAvatarURL = (avatar) => `${process.env.CHAT_S3_URL}${avatar}`;
 
-export const attachGuest = async (req, res, next, guestId) => {
+export const attachGuest = async (req, res, next, userId) => {
   try {
-    const guest = await chatLib.getUser(guestId);
+    const {
+      data: {
+        user: {
+          accountName: chatId
+        }
+      }
+    } = req;
+    const guest = await chatLib.getUser({ userId, chatId });
     if (!guest) {
       throw new BallotError({ message: 'guest not found', id: 'GUEST_NOT_FOUND', statusCode: 404 });
     }
@@ -351,7 +358,7 @@ export const isEmailUnique = async (req, res, next) => {
     const {
       data: {
         user: {
-          accountName
+          accountName: chatId
         },
         guest
       },
@@ -359,7 +366,7 @@ export const isEmailUnique = async (req, res, next) => {
         email
       }
     } = req;
-    const existingGuest = await chatLib.getUserByEmail({ accountName, email });
+    const existingGuest = await chatLib.getUserByEmail({ chatId, email });
     if (existingGuest && existingGuest.id !== (guest || {}).id) {
       throw new BallotError({
         message: 'Email already in use',
@@ -383,7 +390,7 @@ export const createUser = [
       const {
         data: {
           user: {
-            accountName
+            accountName: chatId
           }
         },
         body: {
@@ -395,20 +402,20 @@ export const createUser = [
       } = req;
       let avatar = (file || {}).key;
       avatar = (avatar) ? getAvatarURL(avatar) : undefined;
-      const uuid = utils.uuidv4();
+      const userId = utils.uuidv4();
       await chatLib.setUserMeta({
-        uuid,
+        userId,
         name,
         email,
         avatar,
-        accountName,
+        chatId,
         sponsor
       });
-      res.json({ uuid });
-      clients.broadcast('/user', accountName, 'chatUser', {
+      res.json({ uuid: userId });
+      clients.broadcast('/user', chatId, 'chatUser', {
         action: 'create',
-        accountName,
-        uuid,
+        accountName: chatId,
+        uuid: userId,
         name,
         email,
         avatar,
@@ -431,10 +438,10 @@ export const updateUser = [
       const {
         data: {
           user: {
-            accountName
+            accountName: chatId
           },
           guest: {
-            id: uuid,
+            id: userId,
             custom: {
               avatar: existingAvatar
             }
@@ -451,18 +458,18 @@ export const updateUser = [
       let avatar = (file || {}).key;
       avatar = avatarUpdated ? avatar ? getAvatarURL(avatar) : undefined : existingAvatar;
       await chatLib.setUserMeta({
-        accountName,
-        uuid,
+        chatId,
+        userId,
         name,
         email,
         avatar,
         sponsor
       });
-      res.json({ uuid });
-      clients.broadcast('/user', accountName, 'chatUser', {
+      res.json({ uuid: userId });
+      clients.broadcast('/user', chatId, 'chatUser', {
         action: 'update',
-        accountName,
-        uuid,
+        accountName: chatId,
+        uuid: userId,
         name,
         email,
         avatar,
