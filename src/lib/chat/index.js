@@ -386,12 +386,13 @@ export const removeMessage = async ({ channelId, timeToken }) => {
   }
 };
 
-export const removeUser = async (userId) => {
+export const removeUser = async ({ userId, chatId }) => {
   try {
     await ddb.delete({
       TableName: 'chat-guests',
       Key: {
-        userId
+        userId,
+        chatId
       }
     }).promise();
   } catch (e) {

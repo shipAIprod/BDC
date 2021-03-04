@@ -281,17 +281,17 @@ export const removeUser = async (req, res, next) => {
     const {
       data: {
         user: {
-          accountName
+          accountName: chatId
         },
         guest: {
           userId
         }
       }
     } = req;
-    await chatLib.removeUser(userId);
-    clients.broadcast('/user', accountName, 'chatUser', {
+    await chatLib.removeUser({ userId, chatId });
+    clients.broadcast('/user', chatId, 'chatUser', {
       action: 'remove',
-      accountName,
+      accountName: chatId,
       uuid: userId
     });
     res.sendStatus(204);
