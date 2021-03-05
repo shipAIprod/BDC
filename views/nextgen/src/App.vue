@@ -79,6 +79,11 @@ export default {
     Winner,
     SignUp
   },
+  data() {
+    return {
+      ALLOWED_HOSTS: ['https://st.worldeducationsummit.live']
+    };
+  },
   computed: {
     shouldHide() {
       return !this.isVoteable && this.WEBOnPollClosing === 'hide';
@@ -181,7 +186,9 @@ export default {
     ]),
     ...mapMutations('voter', [
       'setHashSettings',
-      'setStartTime'
+      'setStartTime',
+      'setAuthorizationToken',
+      'setVoterId'
     ]),
     parseQueryParams() {
       var queryString = window.location.href.split('?')[1] || '';
@@ -203,6 +210,27 @@ export default {
         window.parent.postMessage({
           auth: true
         }, '*');
+      }
+    },
+    postMessageListener(event) {
+      if (!this.ALLOWED_HOSTS.includes(event.origin)) {
+        return;
+      }
+      try {
+        const {
+          command,
+          userId,
+          authorizationToken
+        } = JSON.parse(event.data);
+        if (!command) return;
+        switch (command) {
+          case 'setAuthentication':
+            this.setAuthorizationToken(authorizationToken);
+            this.setVoterId(userId);
+            break;
+        }
+      } catch (error) {
+        console.log('error', error);
       }
     }
   },
