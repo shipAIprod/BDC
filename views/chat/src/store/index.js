@@ -421,10 +421,6 @@ export default new Vuex.Store({
             (state.uuid === payload.uuid) && commit('showSignUp', true);
           }
           break;
-        case 'removeAll':
-          // TODO: HANDLE REMOVE ALL
-          commit('showSignUp', true);
-          break;
         case 'create':
         case 'update':
           if (getters.userById(payload.uuid)) {

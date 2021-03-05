@@ -169,37 +169,8 @@ export const getChannel = async ({ channelId }) => {
   }
 };
 
-// const getUserPage = async ({ channelGroup, nextPage }) => {
-//   const pubnub = init(ADMIN_UUID);
-//   return await pubnub.objects.getAllUUIDMetadata({
-//     include: {
-//       totalCount: true,
-//       customFields: true
-//     },
-//     limit: USER_COUNT,
-//     page: nextPage ? {
-//       next: nextPage
-//     } : undefined,
-//     filter: `custom.channelGroup == '${channelGroup}'`
-//   });
-// };
-
 export const getUsers = async (chatId) => {
   try {
-    // let users = [];
-    // let nextPage = undefined;
-    // do {
-    //   const {
-    //     data: newUsers,
-    //     next
-    //   } = await getUserPage({ channelGroup, nextPage });
-    //   if (!newUsers || !newUsers.length) {
-    //     break;
-    //   }
-    //   nextPage = next;
-    //   users = [...newUsers, ...users];
-    // } while (nextPage);
-    // return users;
     const { Items: data } = await ddb.scan({
       TableName: 'chat-guests',
       FilterExpression: 'chatId = :chatId',
