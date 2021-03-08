@@ -35,7 +35,7 @@ const getUserPage = async ({ channelGroup, nextPage }) => {
   });
 };
 
-export const syncUsers = async (channelGroup) => {
+const syncUsers = async (channelGroup) => {
   let nextPage = undefined;
   do {
     const {
