@@ -7,7 +7,8 @@ const channelGroups = [
 
 module.exports = {
   up: async (queryInterface, Sequelize) => {
-    for (let channelGroup of channelGroups) {
+    for (const channelGroup of channelGroups) {
+      console.log(channelGroup);
       await syncUsers(channelGroup);
     }
   },
