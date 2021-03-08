@@ -169,21 +169,6 @@ export const getChannel = async ({ channelId }) => {
   }
 };
 
-const getUserPage = async ({ channelGroup, nextPage }) => {
-  const pubnub = init(ADMIN_UUID);
-  return await pubnub.objects.getAllUUIDMetadata({
-    include: {
-      totalCount: true,
-      customFields: true
-    },
-    limit: USER_COUNT,
-    page: nextPage ? {
-      next: nextPage
-    } : undefined,
-    filter: `custom.channelGroup == '${channelGroup}'`
-  });
-};
-
 export const getUsers = async (chatId) => {
   try {
     const { Items: data } = await ddb.scan({
