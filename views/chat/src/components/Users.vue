@@ -23,7 +23,7 @@
     />
 
     <hr v-if="recentUsers.length" />
-    
+
     <virtual-list
       class="list"
       :data-key="'uuid'"
