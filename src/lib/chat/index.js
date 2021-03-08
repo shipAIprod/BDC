@@ -184,48 +184,6 @@ const getUserPage = async ({ channelGroup, nextPage }) => {
   });
 };
 
-export const syncUsers = async (channelGroup) => {
-  try {
-    let nextPage = undefined;
-    do {
-      const {
-        data: newUsers,
-        next
-      } = await getUserPage({ channelGroup, nextPage });
-      if (!newUsers || !newUsers.length) {
-        break;
-      }
-      await ddb.batchWrite({
-        RequestItems: {
-          'chat-guests': newUsers.map(({ id, name, email, custom }) => {
-            return {
-              PutRequest: {
-                Item: {
-                  userId: id,
-                  chatId: channelGroup,
-                  name,
-                  email,
-                  avatar: (custom || {}).avatar,
-                  sponsor: (custom || {}).sponsor
-                }
-              }
-            };
-          })
-        }
-      }).promise();
-      nextPage = next;
-    } while (nextPage);
-    
-    
-  } catch (e) {
-    throw new BallotError({
-      message: e,
-      id: 'CHAT_GET_USERS',
-      statusCode: 500
-    });
-  }
-};
-
 export const getUsers = async (chatId) => {
   try {
     const { Items: data } = await ddb.scan({
