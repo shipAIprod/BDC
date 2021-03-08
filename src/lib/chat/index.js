@@ -169,6 +169,64 @@ export const getChannel = async ({ channelId }) => {
   }
 };
 
+const getUserPage = async ({ channelGroup, nextPage }) => {
+  const pubnub = init(ADMIN_UUID);
+  return await pubnub.objects.getAllUUIDMetadata({
+    include: {
+      totalCount: true,
+      customFields: true
+    },
+    limit: USER_COUNT,
+    page: nextPage ? {
+      next: nextPage
+    } : undefined,
+    filter: `custom.channelGroup == '${channelGroup}'`
+  });
+};
+
+export const syncUsers = async (channelGroup) => {
+  try {
+    let users = [];
+    let nextPage = undefined;
+    do {
+      const {
+        data: newUsers,
+        next
+      } = await getUserPage({ channelGroup, nextPage });
+      if (!newUsers || !newUsers.length) {
+        break;
+      }
+      await ddb.batchWrite({
+        RequestItems: {
+          'chat-guests': newUsers.map(({ userId, chatId, name, email, avatar, sponsor }) => {
+            return {
+              PutRequest: {
+                Item: {
+                  userId,
+                  chatId,
+                  name,
+                  email,
+                  avatar,
+                  sponsor
+                }
+              }
+            };
+          })
+        }
+      }).promise();
+      nextPage = next;
+    } while (nextPage);
+    
+    
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'CHAT_GET_USERS',
+      statusCode: 500
+    });
+  }
+};
+
 export const getUsers = async (chatId) => {
   try {
     const { Items: data } = await ddb.scan({
