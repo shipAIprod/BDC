@@ -226,6 +226,7 @@ export default {
     }
 
     .users {
+      position: relative;
       flex: 1 1 auto;
     }
   }

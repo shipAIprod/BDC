@@ -23,7 +23,7 @@
     />
 
     <hr v-if="recentUsers.length" />
-
+    
     <virtual-list
       class="list"
       :data-key="'uuid'"
@@ -89,11 +89,15 @@ export default {
 
 <style scoped lang="scss">
 section {
-  margin: 0 0 20px;
+  position: absolute;
   display: flex;
   flex-flow: column;
   align-items: stretch;
   height: 100%;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
 
   > * {
     flex: 0 1 auto;
@@ -102,7 +106,6 @@ section {
   .list {
     flex: 1 1 auto;
     overflow-y: auto;
-    height: 100px;
   }
 }
 
