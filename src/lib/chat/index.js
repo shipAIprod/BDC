@@ -186,7 +186,6 @@ const getUserPage = async ({ channelGroup, nextPage }) => {
 
 export const syncUsers = async (channelGroup) => {
   try {
-    let users = [];
     let nextPage = undefined;
     do {
       const {
@@ -198,16 +197,16 @@ export const syncUsers = async (channelGroup) => {
       }
       await ddb.batchWrite({
         RequestItems: {
-          'chat-guests': newUsers.map(({ userId, chatId, name, email, avatar, sponsor }) => {
+          'chat-guests': newUsers.map(({ id, name, email, custom }) => {
             return {
               PutRequest: {
                 Item: {
-                  userId,
-                  chatId,
+                  userId: id,
+                  chatId: channelGroup,
                   name,
                   email,
-                  avatar,
-                  sponsor
+                  avatar: (custom || {}).avatar,
+                  sponsor: (custom || {}).sponsor
                 }
               }
             };
