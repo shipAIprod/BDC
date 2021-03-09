@@ -53,6 +53,7 @@ const syncUsers = async (channelGroup) => {
     if (!newUsers || !newUsers.length) {
       break;
     }
+    console.log(newUsers.length);
     await ddb.batchWrite({
       RequestItems: {
         'chat-guests': newUsers.map(({ id, name, email, custom }) => {
