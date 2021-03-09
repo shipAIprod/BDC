@@ -841,35 +841,35 @@ export default new Vuex.Store({
             Sentry.captureException(e);
           }
         },
-        signal: (e) => {
-          try {
-            const typingId = `${e.channel}_${e.publisher}`;
-            commit('filterTypingUsers', e.channel);
-            switch(e.message) {
-              case 'typing_on':
-                commit('addTypingUserToChannel', {
-                  channelId: e.channel,
-                  user: getters.userById(e.publisher)
-                });
-                clearTimeout(state.typingAfkIntervals[typingId]);
-                state.typingAfkIntervals[typingId] = setTimeout(() => {
-                  commit('removeTypingUserFromChannel', {
-                    channelId: e.channel,
-                    userUuid: e.publisher
-                  });
-                }, 10000);
-                break;
-              case 'typing_off':
-                commit('removeTypingUserFromChannel', {
-                  channelId: e.channel,
-                  userUuid: e.publisher
-                });
-                break;
-            }
-          } catch (e) {
-            Sentry.captureException(e);
-          }
-        },
+        // signal: (e) => {
+        //   try {
+        //     const typingId = `${e.channel}_${e.publisher}`;
+        //     commit('filterTypingUsers', e.channel);
+        //     switch(e.message) {
+        //       case 'typing_on':
+        //         commit('addTypingUserToChannel', {
+        //           channelId: e.channel,
+        //           user: getters.userById(e.publisher)
+        //         });
+        //         clearTimeout(state.typingAfkIntervals[typingId]);
+        //         state.typingAfkIntervals[typingId] = setTimeout(() => {
+        //           commit('removeTypingUserFromChannel', {
+        //             channelId: e.channel,
+        //             userUuid: e.publisher
+        //           });
+        //         }, 10000);
+        //         break;
+        //       case 'typing_off':
+        //         commit('removeTypingUserFromChannel', {
+        //           channelId: e.channel,
+        //           userUuid: e.publisher
+        //         });
+        //         break;
+        //     }
+        //   } catch (e) {
+        //     Sentry.captureException(e);
+        //   }
+        // },
         file: (e) => {
           try {
             dispatch('addMessageToChannel', {
