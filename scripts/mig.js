@@ -38,7 +38,7 @@ const getUserPage = async ({ channelGroup, nextPage }) => {
         totalCount: true,
         customFields: true
       },
-      limit: 100,
+      limit: 25,
       page: nextPage ? {
         next: nextPage
       } : undefined,
