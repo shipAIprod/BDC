@@ -228,14 +228,13 @@ const editPollCorrectOptionPoints = async (poll) =>
 
 const insertPollCorrectOptionPointsIntoDDB = async (poll) => {
   try {
-    const requests = [];
     const {
       WEBCorrectOptionId,
       WEBCorrectOptionPoints
     } = poll.poll_setting;
-    poll.poll_questions[0].poll_options.forEach((option) => {
+    const requests = poll.poll_questions[0].poll_options.map((option) => {
       if (+option.id !== +WEBCorrectOptionId) {
-        requests.push({
+        return ({
           DeleteRequest: {
             Key: {
               optionId: option.id
@@ -243,7 +242,7 @@ const insertPollCorrectOptionPointsIntoDDB = async (poll) => {
           }
         });
       } else {
-        requests.push({
+        return ({
           PutRequest: {
             Item: {
               optionId: +WEBCorrectOptionId,
