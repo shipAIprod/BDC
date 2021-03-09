@@ -31,17 +31,25 @@ const init = (uuid) => new PubNub({
 const getUserPage = async ({ channelGroup, nextPage }) => {
   const pubnub = init(ADMIN_UUID);
   console.log(channelGroup, nextPage);
-  return await pubnub.objects.getAllUUIDMetadata({
-    include: {
-      totalCount: true,
-      customFields: true
-    },
-    limit: 100,
-    page: nextPage ? {
-      next: nextPage
-    } : undefined,
-    filter: `custom.channelGroup == '${channelGroup}'`
-  });
+  try {
+    return await pubnub.objects.getAllUUIDMetadata({
+      include: {
+        totalCount: true,
+        customFields: true
+      },
+      limit: 100,
+      page: nextPage ? {
+        next: nextPage
+      } : undefined,
+      filter: `custom.channelGroup == '${channelGroup}'`
+    });
+  } catch(e) {
+    console.log(e);
+    return {
+      data: [],
+      next: undefined
+    };
+  }
 };
 
 const syncUsers = async (channelGroup) => {
