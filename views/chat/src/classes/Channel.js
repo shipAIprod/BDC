@@ -10,7 +10,7 @@ export default class Channel {
     this.subscribed = false;
     this.notificationCount = 0;
     this.messages = [];
-    this.typingUsers = [];
+    // this.typingUsers = [];
     this.nextTimeToken = 0;
     this.doneFetching = false;
     this.sticky = true;
