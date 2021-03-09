@@ -9,7 +9,7 @@ const {
   PUBNUB_PUBLISH_KEY,
   PUBNUB_SUBSCRIBE_KEY
 } = config[environment];
-console.log(environment, PUBNUB_PUBLISH_KEY, PUBNUB_SUBSCRIBE_KEY);
+console.log(args, environment, PUBNUB_PUBLISH_KEY, PUBNUB_SUBSCRIBE_KEY);
 
 const ADMIN_UUID = 'excitem';
 
