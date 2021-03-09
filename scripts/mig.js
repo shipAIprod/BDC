@@ -14,13 +14,13 @@ console.log(args, environment, PUBNUB_PUBLISH_KEY, PUBNUB_SUBSCRIBE_KEY);
 const ADMIN_UUID = 'excitem';
 
 const channelGroups = [
-  'excitem',
+  // 'excitem',
   'ee1dee9e-e0ef-40ad-8c6f-25b1b4402c3a',
-  'db6bd994-29cf-4e90-8390-1b69276ea763',
-  '57934413-a9dc-4684-87f0-dc4b4d674376',
-  '34df6b44-e640-4b84-a0a0-e14cf58c4507',
-  '89205128-fcd1-430f-b3c5-c04591294981',
-  'eae8d22d-4d33-4cd5-9522-3721b5cc0143'
+  // 'db6bd994-29cf-4e90-8390-1b69276ea763',
+  // '57934413-a9dc-4684-87f0-dc4b4d674376',
+  // '34df6b44-e640-4b84-a0a0-e14cf58c4507',
+  // '89205128-fcd1-430f-b3c5-c04591294981',
+  // 'eae8d22d-4d33-4cd5-9522-3721b5cc0143'
 ];
 
 const init = (uuid) => new PubNub({
