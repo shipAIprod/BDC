@@ -310,21 +310,21 @@ export default new Vuex.Store({
       const channel = state.channels.find(({ id }) => id === channelId);
       channel.messages = channel.messages.filter((message) => message.id !== timeToken);
     },
-    filterTypingUsers(state, channelId) {
-      const channel = state.channels.find(({ id }) => id === channelId);
-      channel.typingUsers = channel.typingUsers.filter((user) => user);
-    },
-    addTypingUserToChannel(state, { channelId, user }) {
-      const channel = state.channels.find(({ id }) => id === channelId);
-      !channel.typingUsers
-        .filter((typingUser) => typingUser)
-        .some(({ uuid }) => uuid === user.uuid) && channel.typingUsers.push(user);
-    },
-    removeTypingUserFromChannel(state, { channelId, userUuid }) {
-      const channel = state.channels.find(({ id }) => id === channelId);
-      const userIndex = channel.typingUsers.findIndex(({ uuid }) => uuid === userUuid);
-      userIndex !== -1 && channel.typingUsers.splice(userIndex, 1);
-    },
+    // filterTypingUsers(state, channelId) {
+    //   const channel = state.channels.find(({ id }) => id === channelId);
+    //   channel.typingUsers = channel.typingUsers.filter((user) => user);
+    // },
+    // addTypingUserToChannel(state, { channelId, user }) {
+    //   const channel = state.channels.find(({ id }) => id === channelId);
+    //   !channel.typingUsers
+    //     .filter((typingUser) => typingUser)
+    //     .some(({ uuid }) => uuid === user.uuid) && channel.typingUsers.push(user);
+    // },
+    // removeTypingUserFromChannel(state, { channelId, userUuid }) {
+    //   const channel = state.channels.find(({ id }) => id === channelId);
+    //   const userIndex = channel.typingUsers.findIndex(({ uuid }) => uuid === userUuid);
+    //   userIndex !== -1 && channel.typingUsers.splice(userIndex, 1);
+    // },
     setSidebarOpen(state, isOpen) {
       state.sidebarOpen = isOpen;
     },

@@ -83,7 +83,7 @@
         />
       </div>
     </form>
-    <div class="typing">{{whoIsTyping}}</div>
+    <!-- <div class="typing">{{whoIsTyping}}</div> -->
   </section>
 </template>
 
@@ -131,19 +131,19 @@ export default {
     supportsMessageAttachments() {
       return this.visualSettings.messageAttachments && !this.demoMode;
     },
-    whoIsTyping() {
-      const users = this.activeChannel.typingUsers.filter((user) => {
-        return user && user.uuid !== this.activeUser.uuid;
-      }); 
-      if(users.length === 0) {
-        return '';
-      }
-      let text = users.map(({ name }) => name).slice(0,2).join(users.length > 2 ? ', ' : ' and ');
-      text += users.length > 2 ? ` and ${users.length - 2} other${users.length - 2 > 1 ? 's' : ''}` : '';
-      text += ` ${users.length > 1 ? 'are' : 'is'}`;
-      text += ' typing...';
-      return text;
-    },
+    // whoIsTyping() {
+    //   const users = this.activeChannel.typingUsers.filter((user) => {
+    //     return user && user.uuid !== this.activeUser.uuid;
+    //   }); 
+    //   if(users.length === 0) {
+    //     return '';
+    //   }
+    //   let text = users.map(({ name }) => name).slice(0,2).join(users.length > 2 ? ', ' : ' and ');
+    //   text += users.length > 2 ? ` and ${users.length - 2} other${users.length - 2 > 1 ? 's' : ''}` : '';
+    //   text += ` ${users.length > 1 ? 'are' : 'is'}`;
+    //   text += ' typing...';
+    //   return text;
+    // },
     ...mapGetters([
       'visualSettings'
     ]),
