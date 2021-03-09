@@ -30,6 +30,7 @@ const init = (uuid) => new PubNub({
 
 const getUserPage = async ({ channelGroup, nextPage }) => {
   const pubnub = init(ADMIN_UUID);
+  console.log(channelGroup, nextPage);
   return await pubnub.objects.getAllUUIDMetadata({
     include: {
       totalCount: true,
