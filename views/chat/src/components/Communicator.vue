@@ -163,8 +163,8 @@ export default {
   methods: {
     ...mapActions([
       'sendMessage',
-      'stopTyping',
-      'startTyping'
+      // 'stopTyping',
+      // 'startTyping'
     ]),
     attachFile(e) {
       e.preventDefault();
@@ -210,14 +210,14 @@ export default {
       this.message += emoji.native;
     },
     keyUp() {
-      if (this.message.length === 0) {
-        return this.stopTyping();
-      }
+      // if (this.message.length === 0) {
+      //   return this.stopTyping();
+      // }
       
       if (this.visualSettings.messageEmojis) {
         this.message = this.processEmojis(this.message);
       }
-      this.startTyping();
+      // this.startTyping();
     },
     processEmojis(text) {
       for(let key in CUSTOM_EMOJIS) {

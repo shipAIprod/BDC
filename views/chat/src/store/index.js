@@ -283,14 +283,14 @@ export default new Vuex.Store({
         channel.subscribed = true;
       }
     },
-    startTyping(state, func) {
-      func();
-      state.typingInterval = setInterval(func, 5000);
-    },
-    stopTyping(state) {
-      clearInterval(state.typingInterval);
-      state.typingInterval = undefined;
-    },
+    // startTyping(state, func) {
+    //   func();
+    //   state.typingInterval = setInterval(func, 5000);
+    // },
+    // stopTyping(state) {
+    //   clearInterval(state.typingInterval);
+    //   state.typingInterval = undefined;
+    // },
     incrementChannelNotification(state, { channelId, senderUuid }) {
       const channel = state.channels.find(({ id }) => id === channelId);
       if (
@@ -450,23 +450,23 @@ export default new Vuex.Store({
           break;
       }
     },
-    startTyping({ state, commit }) {
-      !state.typingInterval && !state.demoMode && commit('startTyping', () => {
-        state.chatApi.signal({
-          message: 'typing_on',
-          channel: state.activeChannel.id
-        });
-      });
-    },
-    stopTyping({ state, commit }) {
-      if (state.typingInterval) {
-        state.chatApi.signal({
-          message: 'typing_off',
-          channel: state.activeChannel.id
-        });
-        commit('stopTyping');
-      }
-    },
+    // startTyping({ state, commit }) {
+    //   !state.typingInterval && !state.demoMode && commit('startTyping', () => {
+    //     state.chatApi.signal({
+    //       message: 'typing_on',
+    //       channel: state.activeChannel.id
+    //     });
+    //   });
+    // },
+    // stopTyping({ state, commit }) {
+    //   if (state.typingInterval) {
+    //     state.chatApi.signal({
+    //       message: 'typing_off',
+    //       channel: state.activeChannel.id
+    //     });
+    //     commit('stopTyping');
+    //   }
+    // },
     setActiveChannelById({ dispatch, getters }, channelId) {
       const channel = getters.channelById(channelId);
       if (channel) {
