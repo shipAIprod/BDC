@@ -162,7 +162,7 @@ export default {
   },
   methods: {
     ...mapActions([
-      'sendMessage',
+      'sendMessage'
       // 'stopTyping',
       // 'startTyping'
     ]),
@@ -245,7 +245,6 @@ export default {
         this.removeAttachment();
         this.$refs.picker.blur();
       } catch (e) {
-        console.log(e);
         this.$notify({
           group: 'app',
           type: 'error',
