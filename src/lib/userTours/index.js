@@ -8,18 +8,26 @@ export const getUserTour = async (userId) => {
         userId,
       },
     });
-  } catch (e) {
-    throw new BallotError({ message: e, id: 'USER_TOUR_FIND_ONE', status: 500 });
+  } catch (err) {
+    throw new BallotError({
+      id: 'USER_TOUR_FIND_ONE',
+      message: err,
+      status: 500
+    });
   }
 };
 
-export const saveUserTour = async ({ userId, tourData }) => {
+export const saveUserTour = async (userId, tourData) => {
   try {
     await UserTour.upsert({
       userId,
       tour: JSON.stringify(tourData),
     });
-  } catch(e) {
-    throw new BallotError({ message: e, id: 'USER_SAVE_TOUR', statusCode: 500 });
+  } catch (err) {
+    throw new BallotError({
+      id: 'USER_SAVE_TOUR',
+      message: err,
+      statusCode: 500
+    });
   }
 };

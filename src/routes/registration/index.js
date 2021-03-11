@@ -1,10 +1,12 @@
 import express from 'express';
+
 import templateRendererApi from '../../api/template-renderer';
 import registrationApi from '../../api/registration';
 import create from '../../api/poll/create';
 import authApi from '../../api/auth';
 import * as userApi from '../../api/users';
-import resourceLimitController from '../../controllers/responseLimit';
+import * as planApi from '../../api/plans';
+import * as couponApi from '../../api/coupon';
 import * as appsumoController from '../../controllers/appsumo';
 
 const router = express.Router();
@@ -17,7 +19,7 @@ router.post('/createUser', [
   registrationApi.setDefaultTemplates,
   registrationApi.setInitialTours,
   registrationApi.giveInitialPlan,
-  resourceLimitController.setPlanResponseLimit,
+  planApi.setPlanResponseLimit,
   userApi.saveUserInfo,
   registrationApi.insertUserSettings,
   registrationApi.insertEndpointSettings,
@@ -37,10 +39,10 @@ router.get('/signup-payment', templateRendererApi.renderPaymentPage);
 router.get('/signup-success', templateRendererApi.renderSuccessPage);
 router.get('/purchase-success', templateRendererApi.renderPurchasePage);
 router.get('/upgrade', templateRendererApi.renderPaymentPage);
-router.get('/plan', registrationApi.getPlan);
-router.get('/plans', registrationApi.getPlans);
-router.get('/check-coupon', registrationApi.checkCoupon);
-router.put('/changePlan', registrationApi.changePlan);
+router.get('/plan', planApi.getPlan);
+router.get('/plans', planApi.getPlans);
+router.get('/check-coupon', couponApi.checkCoupon);
+router.put('/changePlan', planApi.changePlan);
 router.put('/unsubscribePlan', registrationApi.unsubscribePlan);
 router.put('/updateCardInfo',  registrationApi.validateCardParameters, registrationApi.updateUserCardInfo);
 router.get('/available-phone-numbers', registrationApi.getPhoneNumbers);

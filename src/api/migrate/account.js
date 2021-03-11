@@ -1,6 +1,6 @@
 import registrationApi from '../../api/registration';
 import * as userApi from '../../api/users';
-import resourceLimitController from '../../controllers/responseLimit';
+import * as planApi from '../../api/plans';
 import accountController from '../../controllers/migrate/account';
 
 const addUserToGroup = async (req, res, next) => {
@@ -33,7 +33,7 @@ const createAccount = [
   registrationApi.setDefaultTemplates,
   registrationApi.setInitialTours,
   registrationApi.giveInitialPlan,
-  resourceLimitController.setPlanResponseLimit,
+  planApi.setPlanResponseLimit,
   userApi.saveUserInfo,
   registrationApi.insertUserSettings,
   registrationApi.insertEndpointSettings,

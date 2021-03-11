@@ -1,10 +1,9 @@
 import passport from 'passport';
 import randomString from 'crypto-random-string';
-import { Op } from 'sequelize';
 
-import { createJwtToken } from '../../lib/security';
-import User from '../../models/user';
-import tokenLib from '../../lib/token';
+import securityLib from '../../lib/security';
+import * as tokenLib from '../../lib/token';
+import * as userLib from '../../lib/users';
 import BallotError from '../../lib/errors/BallotError';
 import track from '../../lib/providers/tracking';
 import model from '../../controllers/model/template';
@@ -42,16 +41,16 @@ const login = (req, res, next) => {
 
   passport.authenticate('local', async (err, user) => {
     try {
-      if (err) return next(new BallotError({ message: err, id: ERROR_ID }));
+      if (err) throw new BallotError({ message: err, id: ERROR_ID });
 
       if (!user) {
-        return next(new BallotError({
+        throw new BallotError({
           message: 'Incorrect credentials. Authentication failed.',
           id: ERROR_ID,
           statusCode: 401
-        }));
+        });
       }
-      const token = createJwtToken(user.token());
+      const token = securityLib.createJwtToken(user.token());
       await track({
         event_type: 'login',
         user_id: user.email,
@@ -61,7 +60,7 @@ const login = (req, res, next) => {
       });
       return res.json({ token, user });
     } catch (err) {
-      next(new BallotError({ message: err, id: ERROR_ID }));
+      next(err);
     }
   })(req, res, next);
 };
@@ -76,18 +75,22 @@ const refresh = (req, res, next) => {
     const userId = req.token && req.token.id;
     const revision = req.token && req.token.revision;
     if (!userId || !revision) {
-      return res.status(400).end();
+      throw new BallotError({
+        id: 'REFRESH',
+        error: 'MISSED_REQUIRED_PARAMS',
+        statusCode: 400,
+      });
     }
     const elapsedTime = Math.round(Date.now() / 1000) - req.token.iat;
     if (elapsedTime >= oneHourInSeconds) {
       return res.json({
-        token: createJwtToken({ id: userId, revision })
+        token: securityLib.createJwtToken({ id: userId, revision })
       });
     }
 
     return res.status(200).end();
   } catch (err) {
-    next(new BallotError({ message: err, id: 'REFRESH_FAILED' }));
+    next(err);
   }
 };
 
@@ -100,14 +103,7 @@ const attachSocialProfile = async (req, res, next) => {
     if (Object.keys(req.query).length) {
       const { email, id, provider, name, type, origin, windowId } = req.query;
   
-      const user = await User.findOne({
-        where: {
-          [Op.or]: [
-            { email: email || null },
-            { socialId: id },
-          ],
-        }
-      });
+      const user = await userLib.findByEmailOrSocialId(email, id);
   
       let errorMessage = 'Something went wrong. Please try again';
   
@@ -128,7 +124,7 @@ const attachSocialProfile = async (req, res, next) => {
   
       if (type === 'signin' && user) {
         if (user.socialId === id && user.provider === provider) {
-          response.token = createJwtToken(user.token());
+          response.token = securityLib.createJwtToken(user.token());
           response.url += (!origin || origin === 'web')
             ? '/poll/list'
             : `${process.env.API_ROOT}api/v1/ppt/main?error=0`;
@@ -168,10 +164,7 @@ const attachSocialProfile = async (req, res, next) => {
     }
     next();
   } catch (err) {
-    next(new BallotError({
-      message: err,
-      id: 'FAILED_TO_ATTACH_SOCIAL_PROFILE'
-    }));
+    next(err);
   }
 };
 
@@ -179,7 +172,7 @@ const socialCallback = async (req, res, next) => {
   try {
     const { planId, origin, windowId } = req.query;
     const response = {
-      token: createJwtToken(req.user.token()),
+      token: securityLib.createJwtToken(req.user.token()),
       url: basePath,
     };
   
@@ -205,10 +198,7 @@ const socialCallback = async (req, res, next) => {
       (err, sendResponse) => res.json(sendResponse ? response : {})
     );
   } catch (err) {
-    next(new BallotError({
-      message: err,
-      id: 'FAILED_TO_EXECUTE_SOCIAL_CALLBACK'
-    }));
+    next(err);
   }
 };
 
@@ -253,10 +243,7 @@ const completeSocialAuth = (req, res, next) => {
     });
     res.render('registration/social-auth-callback-template', templateModel);
   } catch (err) {
-    next(new BallotError({
-      id: 'COMPLETE_SOCIAL_AUTH_FAILED',
-      message: err
-    }));
+    next(err);
   }
 };
 

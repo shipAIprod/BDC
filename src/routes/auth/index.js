@@ -5,8 +5,8 @@ import config from '../../config/environment';
 import authApi from '../../api/auth';
 import tokenApi from '../../api/token';
 import * as userApi from '../../api/users';
-import registrationApi from '../../api/registration'; // @todo: sentry coverage
-import resourceLimitController from '../../controllers/responseLimit'; // @todo: sentry coverage
+import registrationApi from '../../api/registration';
+import * as planApi from '../../api/plans';
 import * as appsumoController from '../../controllers/appsumo'; // @todo: sentry coverage
 import create from '../../api/poll/create'; // @todo: sentry coverage
 
@@ -24,7 +24,7 @@ router.get('/social',
   registrationApi.setDefaultTemplates,
   registrationApi.setInitialTours,
   registrationApi.giveInitialPlan,
-  resourceLimitController.setPlanResponseLimit,
+  planApi.setPlanResponseLimit,
   userApi.saveUserInfo,
   registrationApi.insertUserSettings,
   registrationApi.insertEndpointSettings,

@@ -29,7 +29,8 @@ export const getOne = async (userId) => {
         Group,
         EndpointSetting,
         UserSettings
-      ]
+      ],
+      raw: true,
     });
   } catch (e) {
     throw new BallotError({ message: e, id: 'USER_GET_ONE', status: 500 });
@@ -41,7 +42,13 @@ export const getByEmail = async (email) => {
     return await User.findOne({
       where: {
         email
-      }
+      },
+      include: [
+        Group,
+        EndpointSetting,
+        UserSettings
+      ],
+      raw: true
     });
   } catch (e) {
     throw new BallotError({ message: e, id: 'USER_GET_ONE_BY_EMAIL', status: 500 });
@@ -251,7 +258,8 @@ export const isAdmin = (user) => user.groups && user.groups.some(({ name }) => g
 
 export const isPasswordRequired = (user) => (!user.password || user.password.length === 0);
 
-export const isWebOnly = (user) => (user.plan || {}).plan_medium_config && planLib.isWebOnly(user.plan.plan_medium_config);
+export const isWebOnly = (user) =>
+  (user.plan || {}).plan_medium_config && planLib.isWebOnly(user.plan.plan_medium_config);
 
 export const toJSON = (user) => {
   const copy = {
@@ -268,4 +276,41 @@ export const toJSON = (user) => {
   delete copy.endpoint_settings;
   // delete copy.user_setting;
   return copy;
+};
+
+export const updateAccountNameById = (userId, accountName) =>
+  User.update({
+    accountName
+  }, {
+    where: {
+      userId
+    }
+  });
+
+export const updatePlanId = (userId, planId) =>
+  User.update({
+    planId
+  }, {
+    where: {
+      userId
+    }
+  });
+
+export const findByEmailOrSocialId = async (email, socialId) => {
+  try {
+    return await User.findOne({
+      where: {
+        [Op.or]: [
+          { email: email || null },
+          { socialId },
+        ],
+      }
+    });
+  } catch (err) {
+    throw new BallotError({
+      id: 'FIND_BY_EMAIL_OR_SOCIAL_ID',
+      message: err,
+      statusCode: 500
+    });
+  }
 };

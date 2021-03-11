@@ -102,3 +102,26 @@ export const update = async ({ userId, ...props }) => {
     });
   }
 };
+
+
+export const updateEmail = async ({ userId, email }) => {
+  try {
+    return await ddb.update({
+      TableName: 'user-info',
+      Key: {
+        userId: +userId,
+      },
+      UpdateExpression: 'set email = :email',
+      ExpressionAttributeValues: {
+        ':email': email,
+      },
+      ReturnValues: 'ALL_NEW',
+    }).promise();
+  } catch (err) {
+    throw new BallotError({
+      message: err,
+      id: 'UPDATE_EMAIL',
+      status: 500
+    });
+  }
+};

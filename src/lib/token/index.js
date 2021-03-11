@@ -20,7 +20,7 @@ const pseudoRandomString = (cb) => {
 };
 
 // Generate id & secret pair
-const create = (cb) => {
+export const create = (cb) => {
   pseudoRandomString((secret) => {
     const id = utils.uuidv4();
     cache.setex(id, fiveMinutes, hashGen.sha256().update(secret).digest('hex'));
@@ -32,7 +32,7 @@ const create = (cb) => {
 };
 
 // Save the message for this id (token || error string)
-const setMessage = ({ id, message, isError }, cb) => {
+export const setMessage = ({ id, message, isError }, cb) => {
   cache.get(id, (err, data) => {
     if (err || !data) {
       return cb(true);
@@ -46,7 +46,7 @@ const setMessage = ({ id, message, isError }, cb) => {
 };
 
 // Retrieve the message given an id & secret pair
-const getMessage = ({ id, secret }, cb) => {
+export const getMessage = ({ id, secret }, cb) => {
   cache.get(id, (err, data) => {
     if (err) {
       return cb({
@@ -75,8 +75,3 @@ const getMessage = ({ id, secret }, cb) => {
   });
 };
 
-export default {
-  create,
-  setMessage,
-  getMessage
-};

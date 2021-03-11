@@ -1,41 +1,8 @@
-import PlanLimits from '../../models/plan_limit';
 import connection from '../../modules/DDBConnection';
 import Sequelize from 'sequelize';
 import database from '../../lib/database.js';
 import { getCountryCallingCode } from 'libphonenumber-js';
 import BallotError from '../../lib/errors/BallotError';
-
-let getPlanLimit = async (planId) => {
-  try {
-    const planLimit = await PlanLimits.findOne({
-      where: {
-        planId
-      },
-      attributes: ['value'],
-      raw: true
-    });
-    return (planLimit || {}).value || 0;
-  } catch (e) {
-    throw new BallotError({ message: e, id: 'GET_PLAN_LIMIT', status: 500 });
-  }
-};
-
-let setPlanResponseLimit = async (req, res, next) => {
-  try {
-    const {
-      data: {
-        planId
-      }
-    } = req;
-    req.data.planLimit =  await getPlanLimit(planId);
-    if (!req.data.planLimit) {
-      throw new BallotError({ message: 'No plan limit found', id: 'GET_PLAN_LIMIT', statusCode: 404 });
-    }
-    next();
-  } catch (e) {
-    next(e);
-  }
-};
 
 const updateLimit = async ({ plan, userId }, replace = false) => {
   try {
@@ -67,31 +34,31 @@ const updateLimit = async ({ plan, userId }, replace = false) => {
   }
 };
 
-let insertResponseLimitsForExistingUsers = (req, res) => {
+const insertResponseLimitsForExistingUsers = (req, res) => {
   connection.scan({ TableName: 'user-info' }, (err, data) => {
     if (!data.Count) {
       database.query(`SELECT u.userId, u.email, 0 as responseCount, pl.value, u.phoneNumber, u.countryCode FROM auth_user as u
             INNER JOIN plan_limits as pl ON u.planId=pl.id`, { type: Sequelize.QueryTypes.SELECT })
-        .then(users => {
+        .then((users) => {
           let count = 0;
-          users.forEach(item => {
+          users.forEach((item) => {
             const countryCode = !item.countryCode ? '1' : getCountryCallingCode(item.countryCode);
             const phoneNumber = !item.phoneNumber ? 0 : +`${countryCode}${item.phoneNumber}`;
             let params = {
               TableName: 'user-info',
               Item: {
-                "userId": item.userId,
-                "responseCount": 0,
-                "planLimit": item.value,
-                "phoneNumber": phoneNumber,
-                "email": item.email,
-                "notification": {}
+                'userId': item.userId,
+                'responseCount': 0,
+                'planLimit': item.value,
+                'phoneNumber': phoneNumber,
+                'email': item.email,
+                'notification': {}
               }
             };
 
             connection.put(params, (err, data) => {
               if (err || !data) {
-                console.log("error in putting data into user-info table", err);
+                console.log('error in putting data into user-info table', err);
               }
               count++;
               if (count === users.length) {
@@ -101,7 +68,7 @@ let insertResponseLimitsForExistingUsers = (req, res) => {
           });
         });
     } else {
-      res.send({ message: "You can't run this script multiple times" });
+      res.send({ message: 'You can\'t run this script multiple times' });
     }
   });
 };
@@ -181,23 +148,22 @@ let updatePhoneNumber = (userId, phoneNumber, countryCode) => {
     Key: {
       userId
     },
-    UpdateExpression: "set phoneNumber = :phone",
+    UpdateExpression: 'set phoneNumber = :phone',
     ExpressionAttributeValues: {
-      ":phone": phoneNumber
+      ':phone': phoneNumber
     },
-    ReturnValues: "ALL_NEW"
+    ReturnValues: 'ALL_NEW'
   };
   connection.update(params, (err, data) => {
     if (err) {
-      console.error("Unable to update item. Error JSON:", JSON.stringify(err, null, 2));
+      console.error('Unable to update item. Error JSON:', JSON.stringify(err, null, 2));
     } else {
-      console.log("UpdateItem succeeded:", JSON.stringify(data, null, 2));
+      console.log('UpdateItem succeeded:', JSON.stringify(data, null, 2));
     }
   });
 };
 
 export default {
-  setPlanResponseLimit,
   updateLimit,
   getPlanInfo,
   insertResponseLimitsForExistingUsers,

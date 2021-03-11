@@ -11,8 +11,8 @@ import fillUserFeature from '../../controllers/migrate/fillUserFeatures';
 import fillUserFeatureDDB from '../../controllers/migrate/fillUserFeaturesDDB';
 import { getTheFirstAccount, sendReply } from '../../controllers/migrate/recoverBrokenAccounts';
 import * as userApi from '../users';
+import * as planAPi from '../plans';
 import registrationApi from '../registration';
-import resourceLimitController from '../../controllers/responseLimit';
 import { addAccountNames, addLastActiveTemplate } from './userInfo';
 import pollService from './poll';
 import fillChatFeature from './fillChatFeature';
@@ -35,7 +35,7 @@ router.get('/fillMissingDataForOneAccount',
   registrationApi.setDefaultTemplates,
   registrationApi.setInitialTours,
   registrationApi.giveInitialPlan,
-  resourceLimitController.setPlanResponseLimit,
+  planAPi.setPlanResponseLimit,
   userApi.saveUserInfo,
   registrationApi.insertUserSettings,
   registrationApi.insertEndpointSettings,

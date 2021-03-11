@@ -1,6 +1,7 @@
 import twilioController from '../../controllers/twilio/controller';
-import PlanController from '../../controllers/plan/index';
+import * as planLib from '../../lib/plans';
 import model from '../../controllers/model/template';
+import BallotError from '../../lib/errors/BallotError';
 
 const modelCurry = (base) => (options = {}) => Object.assign(base, options);
 const getTemplateModel = modelCurry(model.get());
@@ -31,20 +32,24 @@ const renderPlansPage = (req, res) => {
   res.render('registration/signup-plans', getTemplateModel());
 };
 
-const renderPaymentPage = (req, res) => {
-  // TODO: Generalize this, should request plans separately, not here
-  PlanController.getPlans((plans) => {
-    if (plans) {
-      res.render('registration/signup-payment', getTemplateModel({
-        StripeKey: process.env.stripePublishableKey,
-        plans,
-      }));
-    } else {
-      res.status(400).json({ error: 'error when getting this page, please try again' });
+const renderPaymentPage = async (req, res, next) => {
+  try {
+    const plans = await planLib.getPlans();
+    if (!plans) {
+      throw new BallotError({
+        id: 'RENDER_PAYMENT_PAGE',
+        message: 'error when getting this page, please try again',
+        statusCode: 400
+      });
     }
-  }, () => {
-    res.status(400).json({ error: 'error when getting this page, please try again' });
-  });
+
+    res.render('registration/signup-payment', getTemplateModel({
+      StripeKey: process.env.stripePublishableKey,
+      plans,
+    }));
+  } catch (err) {
+    next(err);
+  }
 };
 
 const renderSuccessPage = (req, res) => {

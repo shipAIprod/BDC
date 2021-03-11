@@ -1,20 +1,21 @@
+import { getCountryCallingCode } from 'libphonenumber-js';
+import { Parser as json2csvParser } from 'json2csv';
+
 import * as controller from '../../controllers/admin/userControls';
 import gamify from '../../controllers/gamification';
 import getUsers from '../../controllers/user/get';
 import Customer from '../../controllers/payment/customer';
 import insertNotification from '../../controllers/notification/insert';
 import Subscription from '../../controllers/payment/subscription';
-import { getCountryCallingCode } from 'libphonenumber-js';
-import userSettings from '../../controllers/user/settings';
 import registrationApi from '../registration';
 import * as userTemplateLib from '../../lib/userTemplates';
 import * as appsumoLib from '../../lib/appsumo';
 import { hashCode } from '../../lib/utils';
 import FeaturesController from '../../controllers/user/feature';
 import * as userInfoLib from '../../lib/userInfo';
+import * as userSettingsLib from '../../lib/userSettings';
+import * as userTemplatesLib from '../../lib/userTemplates';
 import BallotError from '../../lib/errors/BallotError';
-import json2csv from 'json2csv';
-const json2csvParser = json2csv.Parser;
 
 export const errorResponse = (res, {status, text}) => {
   status = status || 400;
@@ -39,22 +40,20 @@ export const getMigrationPage = (req, res) =>
     redirectPath: process.env.SERVER_ORIGIN
   });
 
-export const getUserByEmail = (req, res, next) => {
-  const { email } = req.query;
-  if (!email) {
-    return next(new BallotError({
+export const getUserByEmail = async (req, res, next) => {
+  try {
+    const { email } = req.query;
+    if (!email) throw new BallotError({
       id: 'NO_EMAIL',
       message: 'No Email',
       statusCode: 400
-    }));
-  }
+    });
 
-  controller.findUserByEmail(email, (error, userData) => {
-    if (error) {
-      return next(new BallotError({ message: error }));
-    }
+    const userData = await controller.findUserByEmail(email);
     res.send({ userData });
-  });
+  } catch (err) {
+    next(err);
+  }
 };
 
 export const getAllAppSumoUsers = async (req, res, next) => {
@@ -80,47 +79,33 @@ export const getAllAppSumoUsers = async (req, res, next) => {
   }
 };
 
-const updateEventCode = (req, res, next) => {
-  const { newEventCode, userId } = req.body;
-  if (!newEventCode) {
-    console.log("Skipping update event code");
+const updateEventCode = async (req, res, next) => {
+  try {
+    const { newEventCode, userId } = req.body;
+    if (!newEventCode) return next();
+
+    await controller.updateEventCode(newEventCode, userId);
     next();
-    return;
+  } catch (err) {
+    next(err);
   }
-  controller.updateEventCode(newEventCode, userId, (error) => {
-    if (error) {
-      return next(new BallotError({
-        id: 'UPDATE_EVENT_CODE',
-        message: error
-      }));
-    }
-    next();
-  });
 };
 
-const updateUserLogo = (req, res, next) => {
-  const { newLogo, userId } = req.body;
-  if (!newLogo) {
-    console.log('Skipping updating logo');
-    return next();
-  }
-  if (!newLogo.includes('http')) {
-    return next(new BallotError({
+const updateUserLogo = async (req, res, next) => {
+  try {
+    const { newLogo, userId } = req.body;
+    if (!newLogo) return next();
+  
+    if (!newLogo.includes('http')) throw new BallotError({
       id: 'UPDATE_USER_LOGO',
       message: 'Missing "http" in front of the logo URL',
       statusCode: 400
-    }));
-  }
+    });
   
-  controller.updateUserLogo(newLogo, userId, (error) => {
-    if (error) {
-      return next(new BallotError({
-        id: 'UPDATE_USER_LOGO',
-        message: error
-      }));
-    }
-    next();
-  });
+    await controller.updateUserLogo(newLogo, userId);
+  } catch (err) {
+    next(err);
+  }
 };
 
 const updateTemplates = async (req, res, next) => {
@@ -138,7 +123,7 @@ const updateTemplates = async (req, res, next) => {
       }
       return true;
     });
-    await controller.removeTemplates(userId, removedTemplateIds);
+    await userTemplatesLib.removeTemplates(userId, removedTemplateIds);
     await controller.addTemplates(newTemplates, userId);
     next();
   } catch (e) {
@@ -146,149 +131,114 @@ const updateTemplates = async (req, res, next) => {
   }
 };
 
-const deleteStripeCustId = (req, res, next) => {
-  const { userId, resetPaymentData: deleteID } = req.body;
+const deleteStripeCustId = async (req, res, next) => {
+  try {
+    const { userId, resetPaymentData: deleteID } = req.body;
 
-  if (!Number(deleteID)) {
-    console.log('Skipping deleting stripe id');
-    return next();
-  }
+    if (!Number(deleteID)) return next();
   
-  controller.deleteStripeCustId(userId, (error) => {
-    if (error) {
-      return next(new BallotError({
-        id: 'DELETE_PAYMENT_DATA',
-        message: error
-      }));
-    }
+    await controller.deleteStripeCustId(userId);
+    
     next();
-  });
+  } catch (err) {
+    next(err);
+  }
 };
 
 const updateExpiryDate = async (req, res, next) => {
-  const { newActivateDate, userId } = req.body;
-  if (!newActivateDate || newActivateDate === 'false') {
-    console.log('Skipping changing expiry date');
-    return next();
-  }
-
-  await userSettings.resetDeactivatingDate(userId);
-  controller.updateActivatingDate(newActivateDate, userId, (error) => {
-    if (error) {
-      return next(new BallotError({
-        id: 'UPDATE_EXPIRY_DATE',
-        message: error
-      }));
-    }
+  try {
+    const { newActivateDate, userId } = req.body;
+    if (!newActivateDate || newActivateDate === 'false') return next();
+  
+    await userSettingsLib.resetDeactivatingDate(userId);
+    await userSettingsLib.setActivatingDate(newActivateDate, userId);
+    
     next();
-  });
+  } catch (err) {
+    next(err);
+  }
 };
 
-const updateResponses = (req, res, next) => {
-  const { newResponses, userId } = req.body;
-  if (!newResponses) {
-    console.log('Skipping updating responses');
-    return next();
-  }
+const updateResponses = async (req, res, next) => {
+  try {
+    const { newResponses, userId } = req.body;
+    if (!newResponses) return next();
 
-  controller.updateResponses(newResponses, userId, (error) => {
-    if (error) {
-      return next(new BallotError({
-        id: 'UPDATE_RESPONSES',
-        message: error
-      }));
-    }
+    await controller.updateResponses(newResponses, userId);
     next();
-  });
+  } catch (err) {
+    next(err);
+  }
 };
 
-const updatePhoneNumber = (req, res, next) => {
-  const {
-    newNumber: newPhoneNumber,
-    phoneSID: newPhoneSID,
-    newCountryCode,
-    userId
-  } = req.body;
+const updatePhoneNumber = async (req, res, next) => {
+  try {
+    const {
+      newNumber: newPhoneNumber,
+      phoneSID: newPhoneSID,
+      newCountryCode,
+      userId
+    } = req.body;
+  
+    if (!newPhoneSID || !newPhoneNumber) return next();
+    const newCountryCodeNumeric = !newCountryCode ? '1' : getCountryCallingCode(newCountryCode);
+    const newFullPhoneNumber = !newPhoneNumber ? 0 : +`${newCountryCodeNumeric}${newPhoneNumber}`;
+  
+    await controller.updatePhoneNumber({
+      newPhoneNumber,
+      newFullPhoneNumber,
+      newCountryCode,
+      newPhoneSID,
+      userId
+    });
 
-  if (!newPhoneSID || !newPhoneNumber) {
-    console.log('Skipping updating phone number');
-    return next();
-  }
-  const newCountryCodeNumeric = !newCountryCode ? '1' : getCountryCallingCode(newCountryCode);
-  const newFullPhoneNumber = !newPhoneNumber ? 0 : +`${newCountryCodeNumeric}${newPhoneNumber}`;
-
-  controller.updatePhoneNumber({
-    newPhoneNumber,
-    newFullPhoneNumber,
-    newCountryCode,
-    newPhoneSID,
-    userId
-  }, (error) => {
-    if (error) {
-      return next(new BallotError({
-        id: 'UPDATE_PHONE_NUMBER',
-        message: error
-      }));
-    }
     next();
-  });
+  } catch (err) {
+    next(err);
+  }
 };
 
-const updateEmail = (req, res, next) => {
-  const { newEmail, userId } = req.body;
+const updateEmail = async (req, res, next) => {
+  try {
+    const { newEmail, userId } = req.body;
 
-  if (!newEmail) {
-    console.log('Skipping updating email');
-    return next();
-  }
-  controller.updateEmail(newEmail, userId, (error) => {
-    if (error) {
-      return next(new BallotError({
-        id: 'UPDATE_EMAIL',
-        message: error
-      }));
-    }
+    if (!newEmail) return next();
+  
+    await controller.updateEmail(newEmail, userId);
     next();
-  });
+  } catch (err) {
+    next(err);
+  }
 };
 
-const updateTimeZone = (req, res, next) => {
-  const { newTimeZone, userId } = req.body;
-  if (!newTimeZone) {
-    console.log('Skipping time zone');
-    return next();
-  }
-  controller.updateTimeZone(newTimeZone, userId, (error) => {
-    if (error) {
-      return next(new BallotError({
-        id: 'UPDATE_TIMEZONE',
-        message: error
-      }));
-    }
+const updateTimeZone = async (req, res, next) => {
+  try {
+    const { newTimeZone, userId } = req.body;
+    if (!newTimeZone) return next();
+  
+    await controller.updateTimeZone(newTimeZone, userId);
     next();
-  });
+  } catch (err) {
+    next(err);
+  }
 };
 
-const updatePlan = (req, res, next) => {
-  const { userId, newPlan: planId } = req.body;
+const updatePlan = async (req, res, next) => {
+  try {
+    const { userId, newPlan: planId } = req.body;
 
-  if (!planId) {
-    console.log('Skipping update plan');
-    return next();
-  }
-  controller.updatePlan(planId, userId, async (error) => {
-    if (error) {
-      return next(new BallotError({
-        id: 'UPDATE_PLAN',
-        message: error
-      }));
-    }
+    if (!planId) return next();
+
+    await controller.updatePlan(planId, userId);
+      
     if (planId > 2 && planId !== 8) {
       await registrationApi.updatePollTextReplies(userId);
     }
     await userInfoLib.update({ userId, planId });
     next();
-  });
+  } catch (err) {
+    next(err);
+  }
 };
 
 const enableGamification = (req, res, next) => {
@@ -308,18 +258,13 @@ const enableGamification = (req, res, next) => {
   });
 };
 
-const removeUserCardInfo = (req, res, next) => {
+const removeUserCardInfo = async (req, res, next) => {
   try {
     const { userId, removeCustomerCard } = req.body;
-    if (isNaN(removeCustomerCard) || !+removeCustomerCard) {
-      console.log('Skipping remove user card info');
-      return next();
-    }
+    if (isNaN(removeCustomerCard) || !+removeCustomerCard) return next();
 
-    Customer.removeCustomerCard(+userId, (error) =>
-      error ? console.log(`Failed removeCustomerCard for userId (${userId})`, error) ||
-        errorResponse(res, error) : next()
-    );
+    await Customer.removeCustomerCard(+userId);
+    next();
   } catch (error) {
     next(error);
   }
@@ -327,18 +272,13 @@ const removeUserCardInfo = (req, res, next) => {
 
 const enableTextReply = async (req, res, next) => {
   const { userId, textReplyEnabled } = req.body;
-  if (isNaN(textReplyEnabled)) {
-    console.log('Skipping text reply enable');
-    return res.status(200).end();
-  }
+  if (isNaN(textReplyEnabled)) return res.sendStatus(200);
+
   try {
-    await userSettings.enableTextReply(userId, +textReplyEnabled);
-    res.status(200).end();
-  } catch (e) {
-    next(new BallotError({
-      id: 'ENABLE_REPLY_TEXT',
-      message: e
-    }));
+    await userSettingsLib.enableTextReply(userId, +textReplyEnabled);
+    res.sendStatus(200);
+  } catch (err) {
+    next(err);
   }
 };
 
@@ -391,9 +331,9 @@ const fakeSubscription = async (req, res, next) => {
       return res.status(400).end();
     }
     if (+enable) {
-      await controller.addFakeSubscription(userId);
+      await userSettingsLib.addFakeSubscription(userId);
     } else {
-      await controller.removeFakeSubscription(userId);
+      await userSettingsLib.removeFakeSubscription(userId);
     }
     res.status(200).end();
   } catch (err) {
@@ -426,7 +366,10 @@ const updateCTAString = async (req, res, next) => {
   }
 
   try {
-    await controller.updateCTAString(ctaString, userId);
+    await userSettingsLib.updateByUserId({
+      userId,
+      data: { ctaString }
+    });
     next();
   } catch (err) {
     next(new BallotError({
@@ -440,13 +383,13 @@ export const notifyUsers = async (req, res) => {
   let { recipients, url, message: text } = req.body;
   try {
     recipients = JSON.parse(recipients);
-    if(!Array.isArray(recipients) ||
+    if (!Array.isArray(recipients) ||
        !recipients.length ||
        !text ||
        !text.length) {
       return res.status(400).end();
     }
-  } catch(e) {
+  } catch (e) {
     return res.status(400).end();
   }
   res.status(200).end();
@@ -457,7 +400,7 @@ export const notifyUsers = async (req, res) => {
   let userIds = [];
 
   const notify = async () => {
-    if(--numRecipients > 0) return;
+    if (--numRecipients > 0) return;
     userIds = userIds.filter((value, index, self) =>
       self.indexOf(value) === index
     );
@@ -469,22 +412,22 @@ export const notifyUsers = async (req, res) => {
   };
   try {
     recipients.map(async (recipient) => {
-      if(specialRecipients.indexOf(recipient) !== -1) {
+      if (specialRecipients.indexOf(recipient) !== -1) {
         userIds = userIds.concat(await getUsers.byType(recipient));
-      } else if(recipient.indexOf('@') !== -1) {
+      } else if (recipient.indexOf('@') !== -1) {
         userIds.push(await getUsers.byEmail(recipient));
       }
       notify();
     });
-  } catch(e) {
+  } catch (e) {
     console.log('Admin Tools: Failed to notifyUsers:', e);
   }
 };
 
 export const singleOperation = (req, res) => {
-  if(req.params.operation === 'fakeSubscription') {
+  if (req.params.operation === 'fakeSubscription') {
     return fakeSubscription(req, res);
-  } else if(req.params.operation === 'clearSubscription') {
+  } else if (req.params.operation === 'clearSubscription') {
     return clearSubscription(req, res);
   }
   res.status(404).end();

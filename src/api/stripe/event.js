@@ -3,8 +3,8 @@ import Invoice from './invoice';
 import Customer from './customer';
 import Plan from './plan';
 import registrationApi from '../registration';
-import PlanController from '../../controllers/plan';
 import * as userLib from '../../lib/users';
+import * as planLib from '../../lib/plans';
 
 const stripe = Stripe(process.env.stripeSecretKey);
 const stripeWebhookSecret = process.env.stripeWebhookSecret;
@@ -15,7 +15,7 @@ const injest = async (req, res) => {
     const event = stripe.webhooks.constructEvent(req.rawBody, signature, stripeWebhookSecret);
     res.status(200).end();
     console.log('Stripe Event:', JSON.stringify(event));
-    switch(event.type) {
+    switch (event.type) {
       case 'plan.created':
       case 'plan.deleted':
       case 'plan.updated':
@@ -57,8 +57,8 @@ const injest = async (req, res) => {
         try {
           if (!event.data.object.metadata.planId) return;
           const user = await userLib.getByCustomerId(event.data.object.customer);
-          const plan = await PlanController.getPlanByIdAsync(event.data.object.metadata.planId);
-          plan.previousPlan = await PlanController.getPlanByIdAsync(user.planId);
+          const plan = await planLib.getPlanById(event.data.object.metadata.planId);
+          plan.previousPlan = await planLib.getPlanById(user.planId);
           registrationApi.onPlanUpgrade(user, plan, () => {});
         } catch (error) {
           console.log('Failed to upgrade user:', error);

@@ -1,38 +1,29 @@
 import request from 'request-promise-native';
 import { getCountryCallingCode } from 'libphonenumber-js';
 import { body as checkBody, validationResult } from 'express-validator';
-import track from '../../lib/providers/tracking';
 
-import User from '../../models/user';
-import UserSettings from '../../models/user_settings';
-import userSettings from '../../controllers/user/settings';
-import userEventCode from '../../controllers/user/eventCode';
 import utils from '../../helpers/utils';
-import UserTour from '../../models/user_tour';
-import endpointSetting from '../../models/endpoint_setting';
-import View from '../../models/view';
-import Coupon from '../../controllers/payment/coupon';
 import Tour from '../../controllers/model/tour';
 import UserUpdate from '../../controllers/user/update';
 import twilioController from '../../controllers/twilio/controller';
 import Customer from '../../controllers/payment/customer';
 import Subscription from '../../controllers/payment/subscription';
-import PlanController from '../../controllers/plan/index';
 import Feature from '../../controllers/feature';
-import Template from '../../models/template';
-import UserTemplate from '../../models/user_template';
-import * as EmailController from '../email/email.controller';
 import resourceLimitController from '../../controllers/responseLimit/index';
-import getPoll from '../../controllers/poll/getPoll';
 import updatePoll from '../../controllers/poll/update';
-import paymentIntent from '../../controllers/payment/intent';
+import BallotError from '../../lib/errors/BallotError';
+import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as inviteLib from '../../lib/invite';
 import * as appsumoLib from '../../lib/appsumo';
-import handleValidationErrors from '../../lib/handleValidationErrors';
-import BallotError from '../../lib/errors/BallotError';
 import * as userSettingLib from '../../lib/userSettings';
+import * as userTemplateLib from '../../lib/userTemplates';
 import * as usersLib from '../../lib/users';
-import * as userInfoLib from '../../lib/userInfo';
+import * as planLib from '../../lib/plans';
+import * as userTourLib from '../../lib/userTours';
+import * as endpointSettingLib from '../../lib/endpointSetting';
+import * as viewLib from '../../lib/view';
+import * as templateLib from '../../lib/template';
+import * as emailLib from '../../lib/email';
 
 const DDBThroughput = {
   local: 1,
@@ -40,255 +31,9 @@ const DDBThroughput = {
   prod: 30
 };
 
-const getPlan = (req, res, next) => {
-  PlanController.getPlanById(
-    req.query.planId,
-    (plan) => res.send({ plan }),
-    (err) => next(new BallotError({
-      id: 'GET_USER_PLAN',
-      message: err
-    }))
-  );
-};
-
-const getPlans = (req, res, next) => {
-  PlanController.getPlans(
-    (planList) => res.send({ plans: planList }),
-    (err) => next(new BallotError({
-      id: 'GET_PLANS',
-      message: err
-    }))
-  );
-};
-
-const checkCoupon = async (req, res, next) => {
-  const ERROR_ID = 'CHECK_COUPON';
-  try {
-    const { coupon: couponCode } = req.query;
-    if (!couponCode) {
-      return next(new BallotError({
-        id: ERROR_ID,
-        message: 'Missing parameter: please add coupon to the request',
-        statusCode: 400
-      }));
-    }
-  
-    const coupon = await Coupon.get(couponCode);
-    if (coupon && coupon.valid) {
-      res.send({
-        percent_off: coupon.percent_off,
-        currency: coupon.currency,
-        amount_off: coupon.amount_off,
-      });
-    } else {
-      res.send({});
-    }
-  } catch (error) {
-    next(new BallotError({
-      id: ERROR_ID,
-      message: error
-    }));
-  }
-};
-
-const updateLimitAndSendPlanChangedEmail = (user, plan, isRecurring = true) => {
-  Subscription.cancel(user.user_setting.stripeSubscriptionId, async (err) => {
-    if (plan.id > 2 && plan.id !== 8) {
-      await updatePollTextReplies(user.id);
-    }
-    if (!plan.recurring) {
-      await userSettings.updateActivatingDate(user.id, plan.length);
-      await userSettings.resetDeactivatingDate(user.id);
-      if (plan.length === 'year') {
-        plan.responses *= 12;
-      }
-      if (plan.previousPlan.name === 'Free') {
-        plan.responses -= plan.previousPlan.responses;
-        plan.clearUsedResponses = true;
-      }
-      await userInfoLib.update({ userId: user.id, planId: plan.id });
-      await resourceLimitController.updateLimit({ plan, userId: user.id });
-    }
-    if (plan.previousPlan.name === 'Web Only') {
-      try {
-        await userEventCode.assignNew({
-          userId: user.id
-        });
-      } catch (e) {
-        console.log('Failed userEventCode.assignNew', e);
-      }
-    }
-    sendPlanChangeEmail('User changed plan', user, plan);
-  });
-};
-
 const unsubscribePlan = (req, res) => {
   Subscription.cancel(req.user.user_setting.stripeSubscriptionId, (err) => {
     res.status(err ? 400 : 200).end();
-  });
-};
-
-const changePlan = (req, res, next) => {
-  try {
-    const {
-      paymentData,
-      coupon,
-      planId
-    } = req.body;
-    const user = req.user;
-    const {
-      id: userId,
-      planId: currentPlanId,
-      email,
-      accountName
-    } = user;
-
-    PlanController.getPlanById(planId, async (plan) => {
-      plan.recurring = +(plan.length === 'year');
-      plan.previousPlan = await PlanController.getPlanByIdAsync(currentPlanId);
-      if (plan.price === 0) {
-        return switchToFreePlan(user, plan, async (err) => {
-          if (err) {
-            return next(new BallotError({
-              id: 'CHANGE_PLAN',
-              message: 'User plan was not changed',
-              statusCode: 400
-            }));
-          }
-
-          await track({
-            event_type: 'billing',
-            user_id: email,
-            event_properties: {
-              plan,
-              type: 'Free'
-            },
-            user_properties: {
-              userId,
-              accountName
-            },
-            price: plan.price,
-            revenue: plan.price,
-            productId: planId
-          });
-
-          res.send({});
-        });
-      }
-
-      const { customerId } = await Customer.getOrCreateCustomerId(
-        userId,
-        planId,
-        plan.price || plan.recurringPrice,
-        user.email,
-        paymentData
-      );
-      if (!customerId) {
-        return next(new BallotError({
-          message: 'User plan was not changed',
-          id: 'CUSTOMER_ID',
-          statusCode: 400
-        }));
-      }
-
-      const onStripeOpComplete = async (error, subscription = {}) => {
-        if (error) {
-          return next(new BallotError({
-            message: error,
-            id: 'CREATE_SUBSCRIPTION',
-            statusCode: 400
-          }));
-        }
-        if ((subscription || {}).status === 'active') {
-          onPlanUpgrade(user, plan, async (error) => {
-            if (error) {
-              return next(new BallotError({
-                message: error,
-                id: 'PLAN_UPGRADE',
-                statusCode: 400
-              }));
-            }
-            await track({
-              event_type: 'billing',
-              user_id: email,
-              event_properties: {
-                plan,
-                type: 'recurring'
-              },
-              user_properties: {
-                userId,
-                accountName
-              },
-              price: plan.recurringPrice,
-              revenue: plan.recurringPrice,
-              productId: planId
-            });
-            res.send(subscription);
-          });
-        } else {
-          res.send(subscription);
-        }
-      };
-      if (plan.recurring) {
-        Subscription.create({
-          customer: customerId,
-          user,
-          plan,
-          coupon,
-        }, onStripeOpComplete);
-      } else {
-        res.send(await oneTimeCharge(user, plan, customerId, coupon));
-        await track({
-          event_type: 'billing',
-          user_id: email,
-          event_properties: {
-            plan,
-            type: 'one-time'
-          },
-          user_properties: {
-            userId,
-            accountName
-          },
-          price: plan.price,
-          revenue: plan.price,
-          productId: planId
-        });
-      }
-    }, () => {
-      return next(new BallotError({
-        message: 'Selected plan doesn\'t exist',
-        id: 'GET_PLAN_BY_ID',
-        statusCode: 404
-      }));
-    });
-  } catch (error) {
-    next(new BallotError({ message: error }));
-  }
-};
-
-const switchToFreePlan = (user, plan, cb) => {
-  if (user.planId === plan.id) {
-    return cb(null);
-  }
-  UserUpdate(user, ['planId'], [plan.id], () => {
-    updateLimitAndSendPlanChangedEmail(user, plan);
-    cb(null);
-  }, () => {
-    cb(true);
-  });
-};
-
-const oneTimeCharge = async (user, plan, customerId, coupon) => {
-  const finalCost = await Coupon.getDiscountedPrice({ coupon, amount: plan.price });
-  return paymentIntent.createPaymentIntent({ customerId, amount: Math.ceil(finalCost), plan, user });
-};
-
-const onPlanUpgrade = (user, plan, cb) => {
-  UserUpdate(user, ['planId'], [plan.id], async () => {
-    updateLimitAndSendPlanChangedEmail(user, plan);
-    cb(null);
-  }, () => {
-    cb('User plan was not changed');
   });
 };
 
@@ -302,11 +47,11 @@ const validateCardParameters = [
     })(req);
 
     if (!result.isEmpty()) {
-      return next(new BallotError({
+      throw new BallotError({
         id: 'VALIDATE_CARD_PARAMS',
         message: `Missing parameters. ${result.array().join(', ')}`,
         statusCode: 400
-      }));
+      });
     }
     next();
   }
@@ -324,11 +69,11 @@ const updateUserCardInfo = async (req, res, next) => {
       paymentMethod
     );
     if (!customerId) {
-      return next(new BallotError({
+      throw new BallotError({
         id: 'UPDATE_CARD_INFO',
         message: 'Error when creating stripe customer',
         statusCode: 400
-      }));
+      });
     }
     if (created) {
       return res.send({});
@@ -336,8 +81,8 @@ const updateUserCardInfo = async (req, res, next) => {
 
     await Customer.updateCustomerCard(req.user.id, planId, amount, customerId, paymentMethod);
     res.send({});
-  } catch (error) {
-    next(new BallotError({ message: error }));
+  } catch (err) {
+    next(err);
   }
 };
 
@@ -352,8 +97,8 @@ const getPhoneNumbers = (req, res) => {
 const getGenericCallingCode = ({ countryCode }) => {
   try {
     return getCountryCallingCode(countryCode);
-  } catch (e) {
-    throw new BallotError({ message: e, id: 'REGISTRATION_GET_GENERIC_CALLING_CODE', statusCode: 500 });
+  } catch (err) {
+    throw new BallotError({ message: err, id: 'REGISTRATION_GET_GENERIC_CALLING_CODE', statusCode: 500 });
   }
 };
 
@@ -396,8 +141,8 @@ const changePhoneNumber = [
       });
 
       next();
-    } catch (e) {
-      next(e);
+    } catch (err) {
+      next(err);
     }
   }
 ];
@@ -457,11 +202,7 @@ const getUniqueAccountName = async (cb) => {
   let user = {};
   while (user) {
     accountName = utils.uuidv4();
-    user = await User.findOne({
-      where: {
-        accountName
-      }
-    });
+    user = await usersLib.getUserByAccountNameAsync(accountName);
   }
   return accountName;
 };
@@ -474,43 +215,31 @@ const giveInitialAccountName = async (req, res, next) => {
       }
     } = req;
     const accountName = await getUniqueAccountName();
-    await User.update({
-      accountName
-    }, {
-      where: {
-        userId
-      }
-    });
+    await usersLib.updateAccountNameById(userId, accountName);
     req.data.accountName = accountName;
     next();
-  } catch (e) {
-    next(new BallotError({
-      id: 'INITIAL_ACCOUNT_NAME',
-      message: e
-    }));
+  } catch (err) {
+    next(err);
   }
 };
 
-const insertUserSettings = (req, res, next) => {
-  UserSettings
-    .create({ userId: req.data.userId })
-    .then((userSettings) => next())
-    .catch((err) => next(new BallotError({
-      id: 'INSERT_USER_SETTINGS',
-      message: 'initial settings are not created',
-      statusCode: 400
-    })));
+const insertUserSettings = async (req, res, next) => {
+  try {
+    await userSettingLib.create(req.data.userId);
+    next();
+  } catch (err) {
+    next(err);
+  }
 };
 
-const insertEndpointSettings = (req, res, next) => {
-  endpointSetting
-    .create({ userId: req.data.userId })
-    .then((endpointSetting) => next())
-    .catch((err) => next(new BallotError({
-      id: 'INSERT_ENDPOINT_SETTINGS',
-      message: 'endpoint settings not created',
-      statusCode: 400
-    })));
+const insertEndpointSettings = async (req, res, next) => {
+  try {
+    const { userId } = req.data;
+    await endpointSettingLib.create(userId);
+    next();
+  } catch (err) {
+    next(err);
+  }
 };
 
 const insertDefaultFeatures = async (req, res, next) => {
@@ -520,29 +249,25 @@ const insertDefaultFeatures = async (req, res, next) => {
         userId
       }
     } = req;
-    await Feature.addFeaturesForUser(userId);
+    await Feature.addFeaturesForUser(userId); // @todo: Feature -> featureLib
     next();
-  } catch (e) {
-    next(new BallotError({
-      id: 'INSERT_DEFAULT_FEATURES',
-      message: e
-    }));
+  } catch (err) {
+    next(err);
   }
 };
 
-const addDefaultView = (req, res, next) => {
-  View
-    .create({
-      userId: req.data.userId,
+const addDefaultView = async (req, res, next) => {
+  try {
+    const { userId } = req.data;
+    await viewLib.create({
+      userId,
       type: 'play',
       name: 'poll',
-    })
-    .then((view) => next())
-    .catch((err) => next(new BallotError({
-      id: 'ADD_DEFAULT_VIEW',
-      message: 'Unable to create default view',
-      statusCode: 400
-    })));
+    });
+    next();
+  } catch (err) {
+    next(err);
+  }
 };
 
 const checkForSpecialCodes = async (req, res, next) => {
@@ -607,44 +332,8 @@ const checkForSpecialCodes = async (req, res, next) => {
       }
     }
     next();
-  } catch (e) {
-    next(new BallotError({
-      id: 'CHECK_SPEC_CODE',
-      message: e
-    }));
-  }
-};
-
-const checkAccountName = async (req, res, next) => {
-  const ERROR_ID = 'CHECK_ACCOUNT_NAME';
-
-  try {
-    const { accountName } = req.query;
-
-    if (!accountName) {
-      return next(new BallotError({
-        id: ERROR_ID,
-        message: 'account name is not provided',
-        statusCode: 400
-      }));
-    }
-
-    const user = await User.findOne({ where: { accountName } });
-
-    if (user) {
-      return next(new BallotError({
-        id: ERROR_ID,
-        message: 'Event name is already taken',
-        statusCode: 409
-      }));
-    }
-
-    res.send({});
   } catch (err) {
-    next(new BallotError({
-      id: ERROR_ID,
-      message: err
-    }));
+    next(err);
   }
 };
 
@@ -655,7 +344,7 @@ const giveInitialPlan = async (req, res, next) => {
         userId
       }
     } = req;
-    const plans = await PlanController.getPlansByCharacteristics({
+    const plans = await planLib.getPlansByCharacteristics({
       location: 'us',
       userStatus: 's',
       length: 'month',
@@ -663,84 +352,53 @@ const giveInitialPlan = async (req, res, next) => {
       mediums: ['web', 'sms', 'twitter']
     });
     if (!plans || !plans.length) {
-      throw new Error('Failed to get initial plans');
+      throw new BallotError({
+        id: 'GET_INITIAL_PLAN',
+        message: 'Failed to get initial plans',
+        statusCode: 400
+      });
     }
     const freePlan = plans.find((plan) => plan.name === 'Free');
     if (!freePlan) {
-      throw new Error('Failed to find a free initial plan');
+      throw new BallotError({
+        id: 'GET_INITIAL_PLAN',
+        message: 'Failed to find a free initial plan',
+        statusCode: 400
+      });
     }
 
-    User
-      .update({
-        planId: freePlan.id
-      }, {
-        where: {
-          userId
-        }
-      })
-      .then((updated) => {
-        req.data.planId = freePlan.id;
-        req.data.id = userId;
-        sendPlanChangeEmail('New user registered', req.data, freePlan);
-        next();
-      })
-      .catch((e) => next(new BallotError({
-        message: e,
-        id: 'GIVE_INITIAL_PLAN',
-        statusCode: 400
-      })));
-  } catch (e) {
-    next(new BallotError({ message: e }));
+    await usersLib.updatePlanId(userId, freePlan.id);
+    req.data.planId = freePlan.id;
+    req.data.id = userId;
+    emailLib.sendPlanChangeEmail('New user registered', req.data, freePlan);
+    next();
+  } catch (err) {
+    next(err);
   }
 };
 
 const setDefaultTemplates = async (req, res, next) => {
   try {
-    const templates = await Template.findAll({
-      where: {
-        hidden: false
-      }
-    });
+    const { userId } = req.data;
+    const templates = await templateLib.getAll();
 
-    const templatesInfo = [];
-    for (const template of templates) {
-      templatesInfo.push({
-        userId: req.data.userId,
-        templateId: template.templateId,
-      });
-    }
-
-    await UserTemplate.bulkCreate(templatesInfo);
+    await userTemplateLib.bulkCreate(
+      templates.map(({ templateId }) => ({ userId, templateId }))
+    );
     next();
   } catch (err) {
-    next(new BallotError({
-      id: 'SET_DEFAULT_TEMPLATE',
-      message: err
-    }));
+    next(err);
   }
 };
 
-const setInitialTours = (req, res, next) => {
-  const tourModel = Tour.get();
-  UserTour
-    .create({
-      userId: req.data.userId,
-      tour: JSON.stringify(tourModel),
-    })
-    .then(() => next())
-    .catch((err) => next(new BallotError({
-      id: 'SET_INITIAL_TOURS',
-      message: err
-    })));
-};
-
-const updatePollTextReplies = async (userId) => {
-  let polls = await getPoll.getAllPollsByUserId(userId);
-  polls = getPoll.filterPollsByTextReply(polls, {
-    filter: '. Powered by swiftpolling.com',
-    replace: ''
-  });
-  await processTextReplyUpdates(polls);
+const setInitialTours = async (req, res, next) => {
+  try {
+    const tourModel = Tour.get();
+    await userTourLib.saveUserTour(req.data.userId, JSON.stringify(tourModel));
+    next();
+  } catch (err) {
+    next(err);
+  }
 };
 
 const googleRecaptcha = (token) =>
@@ -760,7 +418,11 @@ const reCaptchaVerify = async (req, res, next) => {
   } = req.body;
   try {
     if (!extra || !extra.recaptchaToken) {
-      throw new Error('Missing recaptchaToken');
+      throw new BallotError({
+        id: 'CAPTCHA_VERIFY',
+        message: 'Missing recaptchaToken',
+        statusCode: 400
+      });
     }
     const {
       success,
@@ -768,18 +430,22 @@ const reCaptchaVerify = async (req, res, next) => {
       score
     } = await googleRecaptcha(extra.recaptchaToken);
     if (!success || action !== 'signup' || score < 0.5) {
-      throw new Error('Possible BOT/FAKE request');
+      throw new BallotError({
+        id: 'CAPTCHA_VERIFY',
+        message: 'Possible BOT/FAKE request',
+        statusCode: 400
+      });
     }
     next();
-  } catch (e) {
-    next(new BallotError({ message: e, id: 'RECAPTCHA_VERIFY', statusCode: 400 }));
+  } catch (err) {
+    next(err);
   }
 };
 
 const processTextReplyUpdates = async (polls) => {
   const maxRequests = DDBThroughput[process.env.NODE_ENV];
   let numRequests = 0;
-  while(numRequests < maxRequests && polls.length) {
+  while (numRequests < maxRequests && polls.length) {
     const poll = polls.shift();
     await updatePoll.updateTextReply({
       pollId: poll.id,
@@ -792,36 +458,9 @@ const processTextReplyUpdates = async (polls) => {
   }, 1000);
 };
 
-let sendPlanChangeEmail = (subject, user, plan) => {
-  let { id: userId, name: userName, email: email } = user;
-  let planName = `[${plan.name}][${plan.location}][${plan.userStatus}][${plan.length}]`;
-  let planId = plan.id;
-  const body = `Hi Swift support,<br><br>
-              User has changed the plan:<br><br>
-              User name - ${userName}<br>
-              User email - ${email}<br>
-              User id - ${userId}<br>
-              New plan name - ${planName} <br>
-              New plan id - ${planId}<br>
-              `;
-
-
-  EmailController.sendEmail({
-    subject,
-    body,
-    email: process.env.supportMail
-  }, (err, response) => {
-    // res.status(response.statusCode).json(response.body);
-  });
-};
-
 export default {
-  getPlans,
-  getPlan,
-  changePlan,
   unsubscribePlan,
   getPhoneNumbers,
-  checkCoupon,
   reCaptchaVerify,
   checkForSpecialCodes,
   changePhoneNumber,
@@ -834,9 +473,6 @@ export default {
   setInitialTours,
   updateUser,
   updateUserCardInfo,
-  checkAccountName,
   giveInitialPlan,
-  updatePollTextReplies,
-  onPlanUpgrade,
   validateCardParameters
 };
