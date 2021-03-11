@@ -18,7 +18,7 @@ module.exports = {
       UPDATE
         plan_features
       SET
-        isEnabled = 1
+        isEnabled = 0
       WHERE
         tierId = ${engagePlanTier.id}
         AND featureId = ${dataExportFeature.id};
@@ -34,10 +34,26 @@ module.exports = {
       UPDATE
         plan_features
       SET
-        isEnabled = 0
+        isEnabled = 1
       WHERE
         tierId = ${engagePlanTier.id}
         AND featureId = ${unlimitedSurveysFeature.id};
+    `);
+
+    const [analyticsFeature] = await queryInterface.select('', 'features', {
+      where: {
+        name: 'analytics'
+      }
+    });
+
+    await queryInterface.sequelize.query(`
+      UPDATE
+        plan_features
+      SET
+        isEnabled = 1
+      WHERE
+        tierId = ${engagePlanTier.id}
+        AND featureId = ${analyticsFeature.id};
     `);
   },
   down: (queryInterface, Sequelize) => {
