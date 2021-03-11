@@ -18,8 +18,7 @@ module.exports = {
       name: 'Engage'
     }], {});
 
-    // return Promise.all(
-    for (const planFeature in planFeatures) {
+    for (const planFeature of planFeatures) {
       await queryInterface.bulkInsert('plan_features', [{
         tierId: engagePlanTierId,
         featureId: planFeature.featureId,
