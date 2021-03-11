@@ -139,36 +139,36 @@ body.style-demo1 {
   border: none;
 }
 
-body.style-demo2 {
+body.style-wes {
 background-color: transparent;
 color: #1C243B;
 }
 
-.style-demo2 .answers {
+.style-wes .answers {
 background-color: transparent;
 }
 
-.style-demo2 .answer-author {
+.style-wes .answer-author {
 color: #9AA1BA;
 }
 
-.style-demo2 .answer + .answer {
+.style-wes .answer + .answer {
 border-top: 1px solid rgba(255,255,255,.12);
 }
 
-.style-demo2 .form-ask {
+.style-wes .form-ask {
 background-color: #D4D6DC;
 }
 
-.style-demo2 .form-ask-inner {
+.style-wes .form-ask-inner {
 background-color: transparent;
 }
 
-.style-demo2 .form-group-submit-inner {
+.style-wes .form-group-submit-inner {
 border: none;
 }
 
-.style-demo2 .form-group-q .form-name {
+.style-wes .form-group-q .form-name {
 background-color: rgba(255, 255, 255, 0.1);
 color: #fff;
 border: none;
