@@ -18,19 +18,17 @@ module.exports = {
       name: 'Engage'
     }], {});
 
-    return Promise.all(
-      planFeatures.map((planFeature) =>
-        queryInterface.bulkInsert('plan_features', [{
-          tierId: engagePlanTierId,
-          featureId: planFeature.featureId,
-          isEnabled: planFeature.isEnabled,
-          createdAt: new Date(),
-          updatedAt: new Date()
-        }])
-      )
-    );
+    // return Promise.all(
+    for (const planFeature in planFeatures) {
+      await queryInterface.bulkInsert('plan_features', [{
+        tierId: engagePlanTierId,
+        featureId: planFeature.featureId,
+        isEnabled: planFeature.isEnabled,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      }]);
+    }
   },
-
   down: (queryInterface, Sequelize) => {
   }
 };

@@ -140,10 +140,7 @@ const getPlans = (successClb, errorClb, keepEnterprise = false) => {
         model: PlanTier,
         include: [{
           model: PlanFeature,
-          include: Feature,
-          order: [
-            ['featureId', 'ASC']
-          ]
+          include: Feature
         }]
       },
       PlanLocation,
@@ -238,7 +235,7 @@ const getPlansByCharacteristics = async ({ location, userStatus, length, respons
           model: PlanFeature,
           include: Feature,
           order: [
-            ['featureId', 'ASC']
+            [{ model: PlanFeature }, 'featureId', 'ASC']
           ]
         }]
       },
