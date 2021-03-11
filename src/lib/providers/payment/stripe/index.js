@@ -1,6 +1,7 @@
 import Stripe from 'stripe';
 import BallotError from '../../../errors/BallotError';
-
+import Coupon from '../../../../controllers/payment/coupon';
+import paymentIntent from '../../../../controllers/payment/intent';
 //TODO: MOVE TO SECRET MANAGER
 const stripe = Stripe(process.env.stripeSecretKey);
 
@@ -12,3 +13,7 @@ export const getChargesList = (customerId) => new Promise((y, n) => {
     (err) ? n(new BallotError({ message: err, id: 'GET_CHARGES_LIST', status: 500 })) : y(charges);
   });
 });
+export const oneTimeCharge = async (user, plan, customerId, coupon) => {
+  const finalCost = await Coupon.getDiscountedPrice({ coupon, amount: plan.price });
+  return paymentIntent.createPaymentIntent({ customerId, amount: Math.ceil(finalCost), plan, user });
+};

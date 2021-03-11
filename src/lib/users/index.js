@@ -29,8 +29,7 @@ export const getOne = async (userId) => {
         Group,
         EndpointSetting,
         UserSettings
-      ],
-      raw: true,
+      ]
     });
   } catch (e) {
     throw new BallotError({ message: e, id: 'USER_GET_ONE', status: 500 });

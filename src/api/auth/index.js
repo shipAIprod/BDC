@@ -1,7 +1,7 @@
 import passport from 'passport';
 import randomString from 'crypto-random-string';
 
-import securityLib from '../../lib/security';
+import * as securityLib from '../../lib/security';
 import * as tokenLib from '../../lib/token';
 import * as userLib from '../../lib/users';
 import BallotError from '../../lib/errors/BallotError';
