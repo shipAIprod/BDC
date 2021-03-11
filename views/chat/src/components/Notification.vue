@@ -1,10 +1,13 @@
 <template>
-  <div class="notification" v-bind:class="{
-    'success': type === 'success',
-    'warning': type === 'warning',
-    'error': type === 'error',
-    'info': type === 'info',
-  }">
+  <div
+    class="notification" 
+    v-bind:class="{
+      'success': type === 'success',
+      'warning': type === 'warning',
+      'error': type === 'error',
+      'info': type === 'info',
+    }"
+  >
     <div v-if="icon" class="icon">
       <fa-icon 
         :icon="icon" 

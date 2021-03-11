@@ -20,42 +20,93 @@
       </div>
     </div>
     
-    <div class="messages" id="messages">
-      <div 
-        class="day"
-        v-for="(day, key) in groupDays" :key="key"
-      > 
-        <div class="divider">
-          <div class="wrap" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
-            <span>{{formattedDate(key)}}</span>
+    <div class="load-error" v-if="activeChannel.error">
+      <div class="v-align">
+        <div class="inner">
+          <div class="notification">
+            <Notification
+              :message="'Unable to load messages'"
+              :icon="['fas', 'exclamation-circle']"
+              type="info"
+            />
           </div>
-          <div class="line"></div>
+          <button @click="reload" :disabled="processing">
+            <span class="spinner" v-if="processing">
+              <fa-icon
+                icon="spinner" 
+                size="1x"
+                :spin="true"
+              />
+            </span>
+            Retry
+          </button>
         </div>
-
-        <Message
-          v-for="(message, index) in day" :key="index"
-          :text="message.text"
-          :attachment="message.attachment"
-          :time="message.id"
-          :sender="message.sender"
-          :channelId="message.channelId"
-        />
       </div>
-      <p v-if="activeChannel.init" class="empty">{{emptyText}}</p>
-      <div class="gap"></div>
     </div>
+
+    <virtual-list
+      v-if="activeChannel.messages.length > 0"
+      class="messages"
+      ref="vsl"
+      :data-key="'id'"
+      :data-sources="groupDays"
+      :data-component="messageVirtualItem"
+      :estimate-size="78"
+      :keeps="25"
+      :start="10000"
+      @totop="loadNextPage"
+      @scroll="onScroll"
+      @tobottom="stickToBottom"
+    />
+    <div class="fetching" v-if="fetching">
+      <div class="content">
+        <div class="inner">
+          <Notification 
+            message="Loading Messages..."
+            :icon="['fas', 'spinner']" 
+            type="info"
+          />
+        </div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+    <div class="notifications" v-if="!activeChannel.sticky && activeChannel.notificationCount > 0">
+      <div class="content">
+        <div class="inner" @click="scrollToBotton">
+          <Notification 
+            :message="`${activeChannel.notificationCount} New Message${activeChannel.notificationCount > 1 ? 's' : ''}`"
+            :icon="['fas', 'envelope']"
+            type="info"
+          />
+        </div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+    <p v-if="activeChannel.init && activeChannel.messages.length === 0" class="empty">{{emptyText}}</p>
   </section>
 </template>
 
 <script>
-import { mapGetters, mapMutations, mapState } from 'vuex';
+import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
+import VirtualList from 'vue-virtual-scroll-list';
 
-import Message from '@/components/Message';
+import Notification from '@/components/Notification';
+import MessageVirtualItem from '@/components/MessageVirtualItem';
 
 export default {
   name: 'History',
   components: {
-    Message
+    'virtual-list': VirtualList,
+    Notification
+  },
+  data() {
+    return {
+      messageVirtualItem: MessageVirtualItem,
+      scrollLoaded: false,
+      processing: false,
+      fetching: false,
+      sticky: true
+    }
   },
   computed: {
     emptyText() {
@@ -70,14 +121,20 @@ export default {
       return '';
     },
     groupDays() {
-      const days = {};
+      let lastDay = null;
+      const messages = [];
       this.activeChannel.messages.forEach((message) => {
-        const key = this.$moment(message.id/10000).format('YYYY-MM-DD');
-        days[key] = days[key] || [];
-        days[key].push(message);
+        const currentDay = this.$moment(message.id/10000).format('YYYY-MM-DD');
+        if (lastDay !== currentDay) {
+          lastDay = currentDay;
+          message.showDay = true;
+        } else {
+          message.showDay = false;
+        }
+        messages.push(message);
       });
-
-      return days;
+      messages[messages.length-1].lastDay = true;
+      return messages;
     },
     ...mapGetters([
       'visualSettings'
@@ -91,30 +148,72 @@ export default {
     back() {
       this.setSidebarOpen(true);
     },
-    formattedDate(key) {
-      const date = this.$moment(key);
-      switch(this.diffDays(date)) {
-        case 0:
-          return 'Today';
-        case 1:
-          return 'Yesterday';
-        default:
-          return date.format('dddd, MMMM Do');
+    async loadNextPage() {
+      if (this.fetching || this.activeChannel.doneFetching) {
+        return;
+      }
+
+      this.setChannelSticky({
+        channelId: this.activeChannel.id,
+        isSticky: false
+      });
+      this.fetching = true;
+      const oldLength = this.activeChannel.messages.length;
+      await this.addChannelMessagesPage(this.activeChannel.id);
+
+      this.$nextTick(() => {
+        const newLength = this.activeChannel.messages.length;
+        if (this.$refs.vsl) {
+          this.$refs.vsl.scrollToIndex(newLength - oldLength);
+        }
+        this.fetching = false;
+      });
+    },
+    scrollToBotton() {
+      if (this.$refs.vsl) {
+        this.$refs.vsl.scrollToBottom();
       }
     },
-    diffDays(date) {
-      return this.$moment(new Date(),'HH').diff(date, 'days');
+    onScroll() {
+      if (this.activeChannel.sticky) {
+        this.setChannelSticky({
+          channelId: this.activeChannel.id,
+          isSticky: false
+        });
+      }
     },
-    scroll() {
-      const el = document.getElementById('messages');
-      el.scrollTop = el.scrollHeight;
+    stickToBottom() {
+      this.setChannelSticky({
+        channelId: this.activeChannel.id,
+        isSticky: true
+      });
+    },
+    async reload() {
+      this.processing = true;
+      await this.addChannelMessagesPage(this.activeChannel.id);
+      this.processing = false;
     },
     ...mapMutations([
-      'setSidebarOpen'
+      'setSidebarOpen',
+      'setChannelSticky'
+    ]),
+    ...mapActions([
+      'addChannelMessagesPage'
     ])
   },
+  watch: {
+    activeChannel() {
+      this.fetching = true;
+      if (this.$refs.vsl) {
+        this.$refs.vsl.scrollToBottom();
+      }
+      this.fetching = false;
+    }
+  },
   updated() {
-    this.scroll();
+    if (this.$refs.vsl && this.activeChannel.sticky) {
+      this.$refs.vsl.scrollToBottom();
+    }
   }
 }
 </script>
@@ -198,10 +297,12 @@ section {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 20px 20px 0;
+  padding: 0;
   max-height: calc(100% - 54px);
   box-sizing: border-box;
   overflow-y: scroll;
+  padding: 20px 20px 0;
+  transition: opacity 250ms ease-out;
 
   @media only screen and (max-width: 768px) {
     padding-left: 16px;
@@ -209,57 +310,143 @@ section {
   }
 }
 
-.divider {
-  position: relative;
-  text-align: center;
-  margin: -15px 0;
-
-  .wrap {
-    position: relative;
-    display: inline-block;
-    border-radius: 25.5px;
-    background: #fff;
-    padding: 9px 10px;
-    z-index: 1;
-  }
-
-  span {
-    font-size: 13.6px;
-    line-height: 1.3;
-    display: inline-block;
-    height: 33px;
-    box-sizing: border-box;
-    color: rgba(0,0,0,0.3);
-    border: 1px solid rgba(0,0,0,0.1);
-    padding: 6px 14px;
-    border-radius: 16.5px;
-  }
-
-  .line {
-    position: absolute; 
-    width: 100%;
-    top: 50%;
-    height: 1px;
-    background: rgba(0,0,0,0.1);
-  }
-}
-
-.gap {
-  height: 5px;
-}
-
 p.empty {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   font-size: 16px;
-  padding: 0 16px;
-  display: none;
+  padding: 0 34px;
+  display: block;
 
   @media only screen and (max-width: 768px) {
-    padding-left: 12px;
-    padding-right: 12px;
+    padding-left: 27px;
+    padding-right: 27px;
+  }
+}
+
+.fetching,
+.notifications {
+  position: absolute;
+  display: flex;
+  top: 64px;
+  left: 34px;
+  right: 34px;
+  z-index: 10;
+  text-align: center;
+  padding: 10px 0;
+
+  @media only screen and (max-width: 768px) {
+    left: 27px;
+    right: 27px;
   }
 
-  &:first-child {
-    display: block;
+  .content {
+    flex: 1;
+
+    > .inner {
+      display: inline-block;
+      border-radius: 4px;
+      background: #fff;
+      cursor: pointer;
+    }
+  }
+
+  .spacer {
+    flex: 0 0 auto;
+    opacity: 0;
+    font-size: 0;
+    height: 30px;
+    scrollbar-color: rgba(0,0,0,0) rgba(0,0,0,0);
+    position: relative;
+    overflow-y: scroll;
+
+    @media only screen and (max-width: 768px) {
+      display: none;
+    }
+  }
+}
+
+.notifications {
+  bottom: 41px;
+  top: auto;
+  height: 0;
+}
+
+.load-error {
+  position: absolute;
+  top: 0;
+  left: 20px;
+  right: 20px;
+  bottom: 0;
+
+  @media only screen and (max-width: 768px) {
+    left: 16px;
+    right: 16px;
+  }
+
+  > .v-align {
+    display: table;
+    margin: 0 auto;
+    height: 100%;
+
+    > .inner {
+      display: table-cell;
+      vertical-align: middle;
+    }
+  }
+
+  .notification {
+    display: inline-block;
+    margin: -1px 0 0 0;
+
+    @media only screen and (max-width: 768px) {
+      display: block;
+      margin-top: 0;
+    }
+  }
+
+  button {
+    margin: 0 0 0 10px;
+    font-size: 16px;
+    font-family: "Poppins";
+    text-align: center;
+    height: 40px;
+    padding: 0 15px;
+    color: #fff;
+    box-sizing: border-box;
+    border-radius: 4px;
+    border: 0;
+    background: rgb(47, 49, 56);
+    opacity: 0.5;
+    cursor: pointer;
+    transition: opacity 250ms ease-out;
+
+    @media only screen and (max-width: 768px) {
+      margin-top: 10px;
+      margin-left: 0;
+      width: 100%;
+    }
+
+    &:hover {
+      opacity: 0.7;
+    }
+
+    .spinner {
+      position: relative;
+      left: 0;
+      width: 20px;
+      margin: 0 0 0 0;
+
+      @media only screen and (max-width: 768px) {
+        left: -20px;
+        margin-right: -20px;
+      }
+    }
+
+    &:disabled {
+      cursor: default;
+    }
   }
 }
 </style>
