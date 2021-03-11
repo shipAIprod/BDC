@@ -10,7 +10,7 @@ module.exports = {
 
     const [dataExportFeature] = await queryInterface.select('', 'features', {
       where: {
-        name: 'Data exports'
+        name: 'exports'
       }
     });
 
@@ -26,7 +26,7 @@ module.exports = {
 
     const [unlimitedSurveysFeature] = await queryInterface.select('', 'features', {
       where: {
-        name: 'Unlimited surveys'
+        name: 'unlimitedSurveys'
       }
     });
 
