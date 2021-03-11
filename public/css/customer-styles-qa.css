@@ -137,4 +137,40 @@ body.style-demo1 {
   background-color: rgba(255, 255, 255, 0.1);
   color: #fff;
   border: none;
-} 
+}
+
+body.style-wes {
+background-color: transparent;
+color: #1C243B;
+backdrop-filter: blur(10px);
+}
+
+.style-wes .answers {
+background-color: transparent;
+}
+
+.style-wes .answer-author {
+color: #9AA1BA;
+}
+
+.style-wes .answer + .answer {
+border-top: 1px solid rgba(255,255,255,.12);
+}
+
+.style-wes .form-ask {
+background-color: #D4D6DC;
+}
+
+.style-wes .form-ask-inner {
+background-color: transparent;
+}
+
+.style-wes .form-group-submit-inner {
+border: none;
+}
+
+.style-wes .form-group-q .form-name {
+background-color: rgba(255, 255, 255, 0.1);
+color: #fff;
+border: none;
+}
