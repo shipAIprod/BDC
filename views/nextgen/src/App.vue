@@ -109,7 +109,8 @@ export default {
       'WEBOnPollClosing',
       'isActive',
       'isFreeAccount',
-      'group'
+      'group',
+      'trustedDomains'
     ]),
     ...mapState('voter', [
       'skipAuthentication',
@@ -176,7 +177,8 @@ export default {
       'loadFont',
       'loadPollSettings',
       'loadPollResults',
-      'getGroup'
+      'getGroup',
+      'loadTrustedDomains'
     ]),
     ...mapActions('voter', [
       'switchView',
@@ -213,7 +215,7 @@ export default {
       }
     },
     postMessageListener(event) {
-      if (!this.ALLOWED_HOSTS.includes(event.origin)) {
+      if (!this.trustedDomains.includes(event.origin)) {
         return;
       }
       try {
@@ -272,6 +274,10 @@ export default {
         text: e.message.replace(`${e.name}:`, ''),
         duration: 5000
       });
+    }
+    if (this.isGamificationEnabled) {
+      await this.loadTrustedDomains();
+      addEventListener('message', (e) => this.postMessageListener(e), false);
     }
   }
 }
