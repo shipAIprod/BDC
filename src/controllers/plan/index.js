@@ -140,7 +140,10 @@ const getPlans = (successClb, errorClb, keepEnterprise = false) => {
         model: PlanTier,
         include: [{
           model: PlanFeature,
-          include: Feature
+          include: Feature,
+          order: [
+            ['featureId', 'ASC']
+          ]
         }]
       },
       PlanLocation,
