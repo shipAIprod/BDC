@@ -142,6 +142,7 @@ body.style-demo1 {
 body.style-wes {
 background-color: transparent;
 color: #1C243B;
+backdrop-filter: blur(10px);
 }
 
 .style-wes .answers {
