@@ -236,7 +236,10 @@ const getPlansByCharacteristics = async ({ location, userStatus, length, respons
         model: PlanTier,
         include: [{
           model: PlanFeature,
-          include: Feature
+          include: Feature,
+          order: [
+            ['featureId', 'ASC']
+          ]
         }]
       },
       {
