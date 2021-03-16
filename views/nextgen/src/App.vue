@@ -473,4 +473,11 @@ body {
     margin: 0;
   }
 }
+
+.styles-wes { 
+  --background-img: none; 
+  --background-color: transparent; 
+  --answer-bg: #00CEFF; 
+  --answer-active: #222; 
+}
 </style>
