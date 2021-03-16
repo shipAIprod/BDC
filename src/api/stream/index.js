@@ -2,6 +2,7 @@ import * as streamLib from '../../lib/stream';
 import * as streamProviderLib from '../../lib/providers/stream';
 import BallotError from '../../lib/errors/BallotError';
 import clients from '../event/clients';
+import * as webPollLib from '../../lib/webPoll';
 
 export const getAll = (req, res, next) => {
   try {
@@ -81,6 +82,21 @@ export const attachTriggerToRequest = async (req, res, next) => {
   }
 };
 
+export const getPresetTimedMetaData = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        presetTrigger
+      }
+    } = req;
+    const metadata = JSON.parse(presetTrigger.metadata);
+    res.json(metadata);
+  } catch (e) {
+    next(e);
+  }
+  res.json({ uuid });
+};
+
 export const insertPresetTimedMetaData = async (req, res, next) => {
   try {
     const {
@@ -97,7 +113,7 @@ export const insertPresetTimedMetaData = async (req, res, next) => {
         pollId
       }
     } = req;
-    
+
     const metadata = JSON.parse(presetTrigger.metadata);
     metadata.pollId = pollId;
     await streamProviderLib.insertTimedMetaData({
@@ -106,8 +122,8 @@ export const insertPresetTimedMetaData = async (req, res, next) => {
     });
     // iOS support
     setTimeout(() =>
-      clients.broadcast('/user', accountName, 'stream', metadata)
-    , 15000); // IVS for iOS current doesn't support ultra-low latency mode, hence the 15s, otherwise 3s would be enough
+      clients.broadcast('/user', accountName, 'stream', metadata), 15000); // IVS for iOS current doesn't support ultra-low latency mode, hence the 15s, otherwise 3s would be enough
+    await webPollLib.setPollStreamStart(pollId);
     res.sendStatus(200);
   } catch (e) {
     next(e);
