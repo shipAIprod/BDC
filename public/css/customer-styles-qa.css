@@ -142,7 +142,6 @@ body.style-demo1 {
 body.style-wes {
 background-color: transparent;
 color: #1C243B;
-backdrop-filter: blur(10px);
 }
 
 .style-wes .answers {
@@ -173,4 +172,12 @@ border: none;
 background-color: rgba(255, 255, 255, 0.1);
 color: #fff;
 border: none;
+}
+
+.style-wes .nav-tabs-simple > li > .nav-link.active {
+color: #F751D9;
+}
+
+.style-wes .nav-tabs-simple > li > .nav-link::before {
+background-color: #F751D9;
 }
