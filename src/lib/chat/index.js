@@ -260,7 +260,7 @@ export const createChannelMessagesCsv = async ({ channel, messages, users }) => 
     });
     const csv = json2csv.parse(
       messages.map(({ timetoken, entry, meta }) => {
-        const sender = users.find((user) => user.id === meta.senderUuid);
+        const sender = users.find((user) => user.userId === meta.senderUuid);
         const message = {
           date: moment(timetoken / 10000).format('MM/DD/YYYY h:mm:ss a'),
           senderId: meta.senderUuid,
@@ -268,13 +268,13 @@ export const createChannelMessagesCsv = async ({ channel, messages, users }) => 
         if (sender) {
           message.senderName = sender.name;
           message.senderEmail = sender.email || '';
-          message.senderRole = (sender.custom || {}).sponsor ? 'Sponsor' : 'Guest';
-          message.senderAvatar = (sender.custom || {}).avatar || '';
+          message.senderRole = sender.sponsor ? 'Sponsor' : 'Guest';
+          message.senderAvatar = sender.avatar || '';
         }
         if (entry.file) {
           message.type = 'attachment';
           message.text = entry.message.text;
-          message.attachment = pubnub.getFileUrl({ 
+          message.attachment = pubnub.getFileUrl({
             channel: channel.id,
             id: entry.file.id,
             name: entry.file.name
