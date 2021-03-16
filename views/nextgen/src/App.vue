@@ -320,6 +320,13 @@ export default {
   --white: #fff;
 
   --padding-hor-mob: 15px;
+
+  .style-wes {
+    --background-img: none; 
+    --background-color: transparent; 
+    --answer-bg: #00CEFF; 
+    --answer-active: #222; 
+  }
 }
 
 @keyframes pop {
@@ -472,12 +479,5 @@ body {
     align-items: initial;
     margin: 0;
   }
-}
-
-.styles-wes { 
-  --background-img: none; 
-  --background-color: transparent; 
-  --answer-bg: #00CEFF; 
-  --answer-active: #222; 
 }
 </style>
