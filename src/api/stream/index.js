@@ -94,7 +94,6 @@ export const getPresetTimedMetaData = async (req, res, next) => {
   } catch (e) {
     next(e);
   }
-  res.json({ uuid });
 };
 
 export const insertPresetTimedMetaData = async (req, res, next) => {
