@@ -79,11 +79,6 @@ export default {
     Winner,
     SignUp
   },
-  data() {
-    return {
-      ALLOWED_HOSTS: ['https://st.worldeducationsummit.live']
-    };
-  },
   computed: {
     shouldHide() {
       return !this.isVoteable && this.WEBOnPollClosing === 'hide';
