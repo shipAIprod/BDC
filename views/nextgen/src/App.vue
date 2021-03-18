@@ -324,9 +324,9 @@ export default {
   .style-wes {
     --background-img: none;
     --background-color: transparent;
-    --answer-bg: #00CEFF;
+    --answer-bg: #2dd3fb;
     --answer-active: #222;
-    --question-color: black;
+    --question-color: #1b223c;
   }
 }
 
