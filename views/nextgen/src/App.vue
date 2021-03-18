@@ -210,6 +210,7 @@ export default {
       }
     },
     postMessageListener(event) {
+      console.log('event.origin', event.origin)
       if (!this.trustedDomains.includes(event.origin)) {
         return;
       }
@@ -272,6 +273,7 @@ export default {
     }
     if (this.isGamificationEnabled) {
       await this.loadTrustedDomains();
+      console.log('this.trustedDomains', this.trustedDomains);
       addEventListener('message', (e) => this.postMessageListener(e), false);
     }
   }
