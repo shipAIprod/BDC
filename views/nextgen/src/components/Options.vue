@@ -189,6 +189,7 @@ ul {
   backdrop-filter: blur(4px);
   min-height: var(--answer-min-height);
   cursor: pointer;
+  background-color: var(--answer-bg);
 
   &:hover {
     .swimg {

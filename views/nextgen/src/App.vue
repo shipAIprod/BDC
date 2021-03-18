@@ -274,7 +274,7 @@ export default {
 
   --answer-color: #fff;
   --answer-gradient: linear-gradient(180deg, #2D5F9B 0%, #143162 100%);
-  --answer-bg: #2D5F9B;
+  --answer-bg: none;
   --answer-fontsize: 18px;
   --answer-bottommargin: 10px;
   --answer-bordercolor: #fff;
@@ -322,10 +322,11 @@ export default {
   --padding-hor-mob: 15px;
 
   .style-wes {
-    --background-img: none; 
-    --background-color: transparent; 
-    --answer-bg: #00CEFF; 
-    --answer-active: #222; 
+    --background-img: none;
+    --background-color: transparent;
+    --answer-bg: #00CEFF;
+    --answer-active: #222;
+    --question-color: black;
   }
 }
 
