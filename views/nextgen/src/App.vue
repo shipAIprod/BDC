@@ -215,6 +215,7 @@ export default {
         return;
       }
       try {
+        console.log('event.data', event.data);
         const {
           command,
           userId,
