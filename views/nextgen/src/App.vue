@@ -185,7 +185,8 @@ export default {
       'setHashSettings',
       'setStartTime',
       'setAuthorizationToken',
-      'setVoterId'
+      'setVoterId',
+      'setAuthType'
     ]),
     parseQueryParams() {
       var queryString = window.location.href.split('?')[1] || '';
@@ -219,7 +220,8 @@ export default {
         const {
           command,
           userId,
-          authorizationToken
+          authorizationToken,
+          authType
         } = JSON.parse(event.data);
         console.log('command', command, userId, authorizationToken);
         if (!command) return;
@@ -227,6 +229,7 @@ export default {
           case 'setAuthentication':
             this.setAuthorizationToken(authorizationToken);
             this.setVoterId(userId);
+            this.setAuthType(authType);
             break;
         }
       } catch (error) {
