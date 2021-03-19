@@ -227,6 +227,9 @@ export default {
             this.setAuthorizationToken(authorizationToken);
             this.setVoterId(userId);
             this.setAuthType(authType);
+            window.parent.postMessage({
+              authenticated: true
+            }, '*');
             break;
         }
       } catch (error) {
