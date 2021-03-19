@@ -29,7 +29,7 @@
       <transition name="block-5">
         <PoweredBy v-if="loaded" data-iframe-height="1" />
       </transition>
-      <div class="page-end-marker" data-iframe-height=""1>.</div>
+      <div class="page-end-marker" data-iframe-height="1">.</div>
       <StayTuned v-if="(isVoteable && !loaded) || (!isVoteable && WEBOnPollClosing === 'tuned')" />
     </div>
     <notifications group="general" position="top right" />
