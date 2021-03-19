@@ -29,6 +29,7 @@
       <transition name="block-5">
         <PoweredBy v-if="loaded" data-iframe-height="1" />
       </transition>
+      <div class="page-end-marker" data-iframe-height=""1>.</div>
       <StayTuned v-if="(isVoteable && !loaded) || (!isVoteable && WEBOnPollClosing === 'tuned')" />
     </div>
     <notifications group="general" position="top right" />
@@ -515,5 +516,9 @@ body {
     align-items: initial;
     margin: 0;
   }
+}
+.page-end-marker {
+  color: transparent;
+  height: 1px;
 }
 </style>
