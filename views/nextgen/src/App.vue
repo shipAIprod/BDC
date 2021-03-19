@@ -211,19 +211,16 @@ export default {
       }
     },
     postMessageListener(event) {
-      console.log('event.origin', event.origin)
       if (!this.trustedDomains.includes(event.origin)) {
         return;
       }
       try {
-        console.log('event.data', event.data);
         const {
           command,
           userId,
           authorizationToken,
           authType
         } = JSON.parse(event.data);
-        console.log('command', command, userId, authorizationToken);
         if (!command) return;
         switch (command) {
           case 'setAuthentication':
@@ -278,7 +275,6 @@ export default {
     }
     if (this.isGamificationEnabled) {
       await this.loadTrustedDomains();
-      console.log('this.trustedDomains', this.trustedDomains);
       addEventListener('message', (e) => this.postMessageListener(e), false);
     }
   }

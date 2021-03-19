@@ -272,7 +272,6 @@ export default {
       state.background = background;
     },
     setTrustedDomains(state, domains) {
-      console.log('domains', domains);
       state.trustedDomains = domains;
     },
     loadFont(state, font) {
