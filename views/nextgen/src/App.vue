@@ -221,6 +221,7 @@ export default {
           userId,
           authorizationToken
         } = JSON.parse(event.data);
+        console.log('command', command, userId, authorizationToken);
         if (!command) return;
         switch (command) {
           case 'setAuthentication':
