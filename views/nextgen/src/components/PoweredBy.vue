@@ -61,9 +61,17 @@ export default {
 }
 
 .style-bbl {
-  
+
   section {
     display: none;
   }
 }
+
+.style-wes {
+
+  section {
+    display: none;
+  }
+}
+
 </style>
