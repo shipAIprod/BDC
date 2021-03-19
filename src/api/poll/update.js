@@ -1,3 +1,5 @@
+import { Op } from 'sequelize';
+
 import update from '../../controllers/poll/update';
 import removePollDDB from '../../controllers/poll/DDB/removePoll';
 import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
@@ -10,14 +12,13 @@ import logger from '../../controllers/aws/logging';
 import {UnauthorizedError} from '../../lib/errors/http';
 import PollSettings from '../../models/poll_settings';
 import stopPoll from '../../controllers/poll/stop';
-import VotePercentages from '../../api/poll/votePercentages';
 import clients from '../event/clients';
 import hash from 'hash.js';
 import * as userLib from '../../lib/users';
 import ActivationLock from '../../controllers/poll/activationLock';
 import * as webPollLib from '../../lib/webPoll';
 import BallotError from '../../lib/errors/BallotError';
-const { Op } = require('sequelize');
+import * as pollApi from '../../api/poll';
 
 /**
  * 1. update RDS set is Active to false
@@ -25,7 +26,7 @@ const { Op } = require('sequelize');
  * @param req
  * @param res
  */
-const stop = (req, res, next) => {
+export const stop = (req, res, next) => {
   const pollId = req.body.pollId || (req.data || {}).pollIdToStop;
   const userId = ((req.data || req).user || {}).id;
   if (!pollId) {
@@ -44,9 +45,9 @@ const stop = (req, res, next) => {
   });
 };
 
-const updatePollPosition = (req, res) => {
+export const updatePollPosition = (req, res) => {
   const { pollId, oldPosition, newPosition } = req.body;
-  if(typeof pollId !== 'number' ||
+  if (typeof pollId !== 'number' ||
      typeof oldPosition !== 'number' ||
      typeof newPosition !== 'number') {
     return res.status(400).end();
@@ -63,15 +64,15 @@ const updatePollPosition = (req, res) => {
   });
 };
 
-const stopUsingLink = (req, res) => {
-  if(!req.body.pollId || !req.body.hash) {
+export const stopUsingLink = (req, res) => {
+  if (!req.body.pollId || !req.body.hash) {
     return res.status(400).end();
   }
   const pollId = req.body.pollId;
   const link = req.body.hash;
 
   getUserIdByLink(link, (err, userId) => {
-    if(err) {
+    if (err) {
       return res.status(400).end();
     }
     req.user = {
@@ -87,7 +88,7 @@ const stopUsingLink = (req, res) => {
  * @param req
  * @param res
  */
-const remove = (req, res, next) => {
+export const remove = (req, res, next) => {
   const pollId = +req.query.pollId;
   const userId = req.user.id;
 
@@ -112,7 +113,7 @@ const remove = (req, res, next) => {
           next(err);
         });
       });
-    }, error => res.status(400).json({ error}));
+    }, (error) => res.status(400).json({ error}));
 };
 
 /**
@@ -177,7 +178,7 @@ const activate = async (req, res, next) => {
         if (poll) {
           update.updateByKeyValues(poll.id, userId, ['isActive'], [false], () => {
             PollSettings.update({ scheduled: false }, { where: { pollId: poll.id } })
-              .then(data => {
+              .then((data) => {
                 removePollDDB({
                   pollId: poll.id,
                   isDeletion: false,
@@ -197,7 +198,7 @@ const activate = async (req, res, next) => {
                 });
                 console.log('Poll settings updated for poll ', pollId);
                 console.log('returned data  ', data);
-              }).catch(err => {
+              }).catch((err) => {
               lock.unlock();
               console.log('error when updating poll settings scheduled', err);
               return res.status(400);
@@ -222,8 +223,8 @@ const activate = async (req, res, next) => {
   }
 };
 
-const activateWeb = (req, res) => {
-  if(!req.body.pollId || typeof req.body.enable === 'undefined') {
+export const activateWeb = (req, res) => {
+  if (!req.body.pollId || typeof req.body.enable === 'undefined') {
     return res.status(400).end();
   }
   PollSettings.update({
@@ -233,7 +234,7 @@ const activateWeb = (req, res) => {
       pollId: req.body.pollId,
       WEBTemplateName: {[Op.ne]: null}
     }
-  }).then(data => {
+  }).then((data) => {
     clients.broadcast('/poll', req.body.pollId, 'change', {
       delta: true,
       set: {
@@ -243,7 +244,7 @@ const activateWeb = (req, res) => {
       }
     });
     res.send();
-  }).catch(err => {
+  }).catch((err) => {
     return res.status(400).json({error: 'Failed to activate web voting'});
   });
 };
@@ -255,7 +256,7 @@ const getActivationLink = (req, res, next) => {
   const link = req.body.hash;
 
   getUserIdByLink(link, (err, userId) => {
-    if(err) {
+    if (err) {
       return res.status(400).end();
     }
     req.user = {
@@ -266,7 +267,7 @@ const getActivationLink = (req, res, next) => {
 };
 
 const resetPoll = async (poll, sequenceHolder) => {
-  const data = await VotePercentages.getResultsAsync(poll.id);
+  const data = await pollApi.votePercentages.getResultsAsync(poll.id);
   data.reason = 'Results snapshot before poll reset';
   const log = await logger.put({
     message: JSON.stringify(data),
@@ -286,7 +287,7 @@ const resetPoll = async (poll, sequenceHolder) => {
   });
 };
 
-const reset = (req, res, next) => {
+export const reset = (req, res, next) => {
   const { pollId } = req.body;
   if (!pollId) {
     return res.status(400).end();
@@ -306,7 +307,7 @@ const reset = (req, res, next) => {
 };
 
 // TODO: Move this off the API servers
-const resetAll = async (req, res) => {
+export const resetAll = async (req, res) => {
   try {
     res.status(200).end();
     const polls = await getPoll.getAllPollsByUserId(req.user.id);
@@ -315,12 +316,12 @@ const resetAll = async (req, res) => {
     for (const poll of polls) {
       await resetPoll(poll, sequenceHolder);
     }
-  } catch(e) {
+  } catch (e) {
     console.log('Failed to get user polls', e);
   }
 };
 
-const isScheduledPollAuthTokenValid = async (req, res, next) => {
+export const isScheduledPollAuthTokenValid = async (req, res, next) => {
   const {
     token
   } = req.body;
@@ -329,12 +330,12 @@ const isScheduledPollAuthTokenValid = async (req, res, next) => {
   authToken === process.env.CRON_AUTH_TOKEN_HASH ? next() : res.status(401).end();
 };
 
-function returnActivationResult(req, res) {
+export const returnActivationResult = (req, res) => {
   const returnData = req.returnData || {};
   return res.send(returnData);
-}
+};
 
-const checkSocketRoom = async (req, res, next) => {
+export const checkSocketRoom = async (req, res, next) => {
   try {
     const { roomName, resourceType } = req.body;
     const rooms = await clients.getRooms(resourceType);
@@ -355,7 +356,7 @@ const checkSocketRoom = async (req, res, next) => {
   }
 };
 
-const allowedToUpdate = async (req, res, next) => {
+export const allowedToUpdate = async (req, res, next) => {
   try {
     const {
       body: {
@@ -377,7 +378,7 @@ const allowedToUpdate = async (req, res, next) => {
   }
 };
 
-const setProperty = async (req, res, next) => {
+export const setProperty = async (req, res, next) => {
   try {
     const allowedProperties = [
       'feedbackUpvotingEnabled',
@@ -405,26 +406,6 @@ const setProperty = async (req, res, next) => {
   }
 };
 
-export default {
-  stop,
-  position: updatePollPosition,
-  stopUsingLink,
-  remove,
-  activate: function() {
-    return [responseController.checkResponseLimit(), activate];
-  },
-  activateUsingLink: function() {
-    return [getActivationLink, activate, returnActivationResult];
-  },
-  start: function() {
-    return [activate, returnActivationResult];
-  },
-  reset,
-  resetAll,
-  isScheduledPollAuthTokenValid,
-  activateWeb,
-  returnActivationResult,
-  checkSocketRoom,
-  allowedToUpdate,
-  setProperty
-};
+export const activatePoll = [responseController.checkResponseLimit(), activate];
+export const activateUsingLink = [getActivationLink, activate, returnActivationResult];
+export const start = [activate, returnActivationResult];

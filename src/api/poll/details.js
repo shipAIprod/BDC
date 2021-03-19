@@ -1,17 +1,10 @@
-import getPoll from '../../controllers/poll/getPoll';
+import * as pollLib from '../../lib/poll';
 
-let getPollFromRDS = (req, res) => {
-  var id = req.params.id;
-  if (!id) {
-    return res.status(400).json({ error: 'missing parameter'});
-  }
-
-  getPoll.getPollByPollIdAndUserId(req.params.id, req.user.id, (poll) => {
+export const getPollFromRDS = async (req, res, next) => {
+  try {
+    const poll = await pollLib.get.byIdAndUserId(req.params.id, req.user.id);
     res.send(poll);
-  }, (err) => {
-    return res.status(404).json({ error: 'Poll does not exist'});
-  });
-
+  } catch (err) {
+    next(err);
+  }
 };
-
-export default [getPollFromRDS];

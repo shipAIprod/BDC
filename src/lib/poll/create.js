@@ -1,0 +1,126 @@
+import Poll from '../../models/poll';
+import PollQuestion from '../../models/poll_question';
+import PollOption from '../../models/poll_option';
+import PollSetting from '../../models/poll_settings';
+import BallotError from '../errors/BallotError';
+
+export const poll = async (userId, data) => {
+  try {
+    const pollData = await Poll
+      .build({
+        userId,
+        isActive: data.isActive,
+        isDeleted: false,
+        type: data.type
+      })
+      .save();
+
+    return pollData.dataValues.id;
+  } catch (err) {
+    throw new BallotError({ id: 'INSERT_POLL', message: err });
+  }
+};
+
+export const pollQuestion = async ({ pollId, question }) => {
+  try {
+    const data = await PollQuestion
+      .build({
+        pollId,
+        question,
+        order: 2,
+        isDeleted: false,
+      })
+      .save();
+    return data.dataValues.id;
+  } catch (err) {
+    throw new BallotError({ id: 'INSERT_POLL_QUESTION', message: err });
+  }
+};
+
+export const pollSettings = async (data) => {
+  try {
+    const { pollId, sources, textReply, WEB = {}} = data;
+
+    return await PollSetting
+      .build({
+        pollId,
+        cmsEnabled: !!sources.CMS,
+        scheduled: data.scheduled,
+        scheduledStart: data.scheduledStart,
+        scheduledStop: data.scheduledStop,
+        fbPollingType: data.FB && data.FB.type,
+        fbPage: data.FB && data.FB.page && data.FB.page,
+        fbPostId: data.FB && data.FB.postId,
+        twitterEnabled: !!sources.TW,
+        facebookEnabled: !!sources.FB,
+        WEBVotingEnabled: !!sources.WEB,
+        anonymousVoting: data.anonymousVoting,
+        profanityFilterEnabled: data.profanityFilterEnabled,
+        generalLimit: data.voteLimit,
+        generalLimitPeriod: data.voteLimitPeriod,
+        smsEnabled: !!sources.SMS,
+        textReply,
+        WEBTemplateName: WEB.selectedTemplate,
+        WEBBackgroundURI: WEB.selectedBackground,
+        WEBWidgetVoting: WEB.widgetVoting,
+        WEBStoryLinkURL: WEB.storyLinkURL,
+        WEBStoryLinkText: WEB.storyLinkText,
+        WEBStoryLinkImage: WEB.storyLinkImage,
+        WEBNextLinkButtonTitle: WEB.nextLinkButtonTitle,
+        WEBNextPollId: WEB.nextPollId,
+        WEBNextType: WEB.nextType,
+        fontId: WEB.fontId,
+        fontProvider: WEB.fontProvider,
+        WEBIsHorizontal: WEB.isHorizontal,
+        WEBMultiSelect: WEB.multiSelect,
+        WEBResultsEnabled: WEB.resultsEnabled,
+        WEBShowCorrectOption: WEB.showCorrectOption,
+        WEBCorrectOptionId: WEB.correctOptionId,
+        WEBCorrectAnswerText: WEB.correctAnswerText,
+        WEBCorrectOptionPoints: WEB.correctOptionPoints,
+        WEBResultPageText: WEB.resultPageText,
+        WEBOnPollClosing: WEB.onPollClosing,
+        stayTunedTemplate: WEB.stayTunedTemplate,
+        stayTunedBackground: WEB.stayTunedBackground,
+        WEBCallToActionText: WEB.callToActionText,
+        WEBCallToActionSelectedBackground: WEB.callToActionSelectedBackground,
+        TWText: data.TW && data.TW.TWText,
+        TWImage: data.TW && data.TW.TWImage,
+        TWPollType: data.TW && data.TW.TWPollType,
+        TWPostId: data.TW && data.TW.TWPostId,
+        keywordsEnabled: data.keywordsEnabled
+      })
+      .save();
+  } catch (err) {
+    throw new BallotError({ id: 'INSERT_POLL_SETTINGS', message: err });
+  }
+};
+
+const collectOptionsDataToInsert = (data) => {
+  const options = [];
+  let option;
+  const questionId = data.questionId;
+  for (let i = 0; i < data.options.length; i++) {
+    option = data.options[i];
+    options.push({
+      questionId,
+      optionText: option.text,
+      optionImage: option.optionImage || null,
+      TWHashtag: option.TWHashtag || null,
+      isDeleted: false,
+      order: 2,
+      nextLink: option.nextLink || null,
+      nextLinkType: option.nextLinkType || null,
+    });
+  }
+  return options;
+};
+
+export const bulkInsertOptions = async (data) => {
+  try {
+    const options = collectOptionsDataToInsert(data);
+    return await PollOption.bulkCreate(options);
+  } catch (err) {
+    throw new BallotError({ id: 'BULK_INSERT_OPTIONS', message: err });
+  }
+};

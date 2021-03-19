@@ -1,18 +1,21 @@
-import getPoll from '../../controllers/poll/getPoll';
+import BallotError from '../../lib/errors/BallotError';
+import * as pollLib from '../../lib/poll';
 
-export default function(req, res, next) {
-  let pollId = req.params.pollId;
-  if (!pollId || isNaN(parseInt(pollId))) {
-    return res.status(400).json({error: 'Invalid pollId'});
-  }
-  getPoll.getPollOwner(pollId, (error, userId) => {
-    if (error) {
-      return res.status(400).json({error: 'Failed to get owner'});
-    }
+export default async (req, res, next) => {
+  try {
+    const { pollId } = req.params;
+
+    const userId = await pollLib.get.pollOwner(pollId);
     if (userId === req.user.id) {
-      next();
-    } else {
-      return res.status(400).json({error: 'Not authorized to access this poll'});
+      return next();
     }
-  });
-}
+
+    throw new BallotError({
+      id: 'UNAUTHORIZED',
+      message: 'Not authorized to access this poll',
+      statusCode: 400
+    });
+  } catch (err) {
+    next(err);
+  }
+};

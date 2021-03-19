@@ -1,7 +1,7 @@
 import countriesList from 'countries-list';
 import { forOwn, sortBy } from 'lodash';
 
-import { sendEmail } from '../email/email.controller';
+import { sendEmail } from '../../api/email/email.controller';
 
 const countries = [];
 

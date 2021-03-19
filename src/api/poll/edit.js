@@ -1,66 +1,75 @@
-import update from '../../controllers/poll/update';
 import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
-import getPoll from '../../controllers/poll/getPoll';
-import editAnalytics from '../../controllers/poll/DDB/editAnalytics';
 import responseController from '../../controllers/responseLimit';
+import * as pollLib from '../../lib/poll';
+import * as analyticsLib from '../../lib/analytics';
 
+const editPollInRDS = async (req, res, next) => {
+  try {
+    const {
+      body: {
+        pollId,
+        type,
+        questionId,
+        question
+      },
+      user: {
+        id: userId
+      }
+    } = req;
 
-let editPollInRDS = (req, res, next) => {
-  update.updatePollType(req.user.id, req.body, (err) => {
-    if (err) return res.status(400);
-    update.updatePollQuestion(req.body, (err) => {
-      if (err) return res.status(400);
-      update.updatePollSettings(req.body, (err) => {
-        if (err) return res.status(400);
-        update.updateOptions(req.body, (err) => {
-          next();
-        });
-      });
-    });
-  });
+    await Promise.all([
+      pollLib.update.pollType(pollId, userId, type),
+      pollLib.update.pollQuestion(questionId, question),
+      pollLib.update.pollSettings(pollId, req.body)
+    ]);
+
+    next();
+  } catch (err) {
+    next(err);
+  }
 };
 
-let editPollInDDB = (req, res) => {
-  getPoll.getPollByPollIdAndUserId(req.body.pollId, req.user.id, poll => {
-    let optionsToResetVotes = {
+const editPollInDDB = async (req, res, next) => {
+  try {
+    const {
+      user: { id: userId },
+      body: {
+        pollId,
+        sideEffects,
+        TW
+      }
+    } = req;
+
+    const poll = await pollLib.get.byIdAndUserId(pollId, userId);
+    const optionsToResetVotes = {
       TW: [],
       FB: ''
     };
-    if(req.body.sideEffects && req.body.sideEffects.length) {
-      req.body.sideEffects.forEach((sideEffect) => {
-        if(sideEffect === 'TWHashtagsChanged') {
-          optionsToResetVotes.TW = req.body.TW.optionsToResetVotes;
-        } else if(sideEffect === 'FBSelectedPostChanged') {
-          optionsToResetVotes.FB = 'all';
-        }
-      });
-    }
-    editAnalytics({
+
+    sideEffects && sideEffects.length && sideEffects.forEach((sideEffect) => {
+      if (sideEffect === 'TWHashtagsChanged') {
+        optionsToResetVotes.TW = TW.optionsToResetVotes;
+      } else if (sideEffect === 'FBSelectedPostChanged') {
+        optionsToResetVotes.FB = 'all';
+      }
+    });
+
+    await analyticsLib.edit({
       poll,
       optionsToResetVotes
-    }, (err) => {
-      if (err) {
-        return res.status(400);
-      }
-
-      insertDataIntoDDB({
-        poll,
-        userData: req.user,
-        makePollActive: poll.isActive,
-        isNew: false
-      }, (err) => {
-        if (err) {
-          return res.status(400);
-        }
-        res.send({pollId: req.body.pollId});
-      });
     });
-  }, () => {
-    // Failed to get poll
-    res.send({pollId: null});
-  });
+
+    await insertDataIntoDDB({
+      poll,
+      userData: req.user,
+      makePollActive: poll.isActive,
+      isNew: false
+    });
+
+    res.send({ pollId: req.body.pollId });
+  } catch (err) {
+    next(err);
+  }
 };
 
-export default function() {
-  return [responseController.checkResponseLimit(), editPollInRDS, editPollInDDB];
-}
+export const editPoll = [responseController.checkResponseLimit(), editPollInRDS, editPollInDDB];

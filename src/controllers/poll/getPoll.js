@@ -25,27 +25,6 @@ const getActive = (userId, clb) => {
   });
 };
 
-const getActivePollIdByAccount = (accountName, clb) => {
-  User.findOne({
-    include: {
-      model: Poll,
-      where: {
-        isActive: true,
-      },
-    },
-    where: {
-      accountName,
-    },
-  }).then((user) => {
-    if (!user || !user.polls || !user.polls.length) {
-      return clb(true);
-    }
-    clb(null, user.polls[0].id);
-  }).catch((err) => {
-    clb(err);
-  });
-};
-
 const getActivePollByAccount = (accountName, clb) => {
   User.findOne({
     where: { accountName },
@@ -493,7 +472,6 @@ export default {
   getLatestPollByUserId,
   getLatestPollWithSettingsByUserId,
   getActivePollByAccount,
-  getActivePollIdByAccount,
   getPollOwner,
   getAdjacentPollByPollId,
   getActiveInfoByUserId,

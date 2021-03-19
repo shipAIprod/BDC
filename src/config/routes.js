@@ -11,7 +11,8 @@ export default function(app) {
   router.use('/auth', require('../routes/auth'));
   router.use('/email', require('../api/email'));
   router.use('/password', require('../api/password'));
-  router.use('/poll', require('../api/poll'));
+  // router.use('/poll', require('../api/poll'));
+  router.use('/poll', require('../routes/poll'));
   router.use(['/plan', '/plans'], require('../routes/plans'));
   router.use('/feedback', require('../api/feedback'));
   router.use('/facebook', require('../api/facebook'));

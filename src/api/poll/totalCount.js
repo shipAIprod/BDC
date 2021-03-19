@@ -1,9 +1,9 @@
+import { Op } from 'sequelize';
 import Poll from '../../models/poll';
 import PollSetting from '../../models/poll_settings';
 import PollQuestion from '../../models/poll_question';
-const { Op } = require("sequelize");
 
-let getPollTotalCount = (req, res) => {
+export const getPollTotalCount = (req, res) => {
   const pollSettingsWhere = {id: { [Op.gt]: 0 }};
   const { filter, question } = req.query;
   if (filter) {
@@ -35,9 +35,7 @@ let getPollTotalCount = (req, res) => {
     order: [
       ['position', 'ASC']
     ],
-  }).then(count => {
+  }).then((count) => {
     res.status(200).json({ count });
   });
 };
-
-export default getPollTotalCount;

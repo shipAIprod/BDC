@@ -1,19 +1,12 @@
-import request from 'request';
+import request from 'request-promise-native';
 import getAccessToken from '../user/getAccessToken';
 const fbId = 1;
 
-export default async (userId, data, callback) => {
-  let token;
-  try {
-    token = await getAccessToken(userId, fbId);
-  } catch(e) {
-    console.log('Failed to getAccessToken', e);
-    return callback(true);
-  }
+export default async (userId, data) => {
+  const token = await getAccessToken(userId, fbId);
 
-  let fbPageId = data.FB.page;
-  let message = data.question + '? To vote, leave a comment here with a hashtag: ';
-  message = encodeURI(message);
+  const fbPageId = data.FB.page;
+  let message = encodeURI(data.question + '? To vote, leave a comment here with a hashtag: ');
 
   if (data.options && data.options.length) {
     let option;
@@ -24,13 +17,6 @@ export default async (userId, data, callback) => {
   }
 
   const FBHashTagPostURL = `https://graph.facebook.com/v3.2/${fbPageId}/feed?message=${message}&method=post&access_token=${token}`;
-  request(FBHashTagPostURL, (error, response, body) => {
-    const respBody = response && response.body && JSON.parse(response.body);
-    if (respBody && respBody.error) {
-      console.log('Failed to post hashtag poll to FB', respBody.error.message);
-      callback(true);
-    } else {
-      callback(false);
-    }
-  });
+
+  return await request(FBHashTagPostURL).then((res) => JSON.parse(res.body));
 };

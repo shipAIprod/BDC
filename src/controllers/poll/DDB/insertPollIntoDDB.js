@@ -6,6 +6,7 @@ import TwitterHashtags from './twitterHashtags';
 import clients from '../../../api/event/clients';
 import { getCountryCallingCode } from 'libphonenumber-js';
 import * as userInfoDDBLib from '../../../lib/userInfo';
+import BallotError from '../../../lib/errors/BallotError';
 
 /**
  * Insert data into DynamoDB
@@ -294,7 +295,7 @@ const notifyClients = ({ poll, userData, makePollActive, isNew }) => {
   pollData.isActive = !makePollActive;
 };
 
-const insertData = async ({ poll, userData, makePollActive, isNew }, callback) => {
+const insertData = async ({ poll, userData, makePollActive, isNew }) => {
   try {
     if (poll.poll_setting.facebookEnabled) {
       userData.fbAccessToken = await getAccessToken(userData.id, fbMediumId);
@@ -310,19 +311,12 @@ const insertData = async ({ poll, userData, makePollActive, isNew }, callback) =
     } else {
       await removeWebPollFromDDB(poll);
     }
-    TwitterHashtags.update(poll, makePollActive, async (err) => {
-      if (err) return callback(err);
-      try {
-        await putPollDataIntoDDB({ poll, userData, makePollActive });
-        notifyClients({ poll, userData, makePollActive, isNew });
-        callback(null);
-      } catch(e) {
-        callback(e);
-      }
-    });
-  } catch(e) {
-    console.log('insertData: Failed to insertPollIntoDDB', e);
-    callback(e);
+
+    await TwitterHashtags.update(poll, makePollActive);
+    await putPollDataIntoDDB({ poll, userData, makePollActive });
+    notifyClients({ poll, userData, makePollActive, isNew });
+  } catch (err) {
+    throw new BallotError({ id: 'INSERT_DATA_INTO_DDB', message: err });
   }
 };
 

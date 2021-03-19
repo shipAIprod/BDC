@@ -3,7 +3,7 @@ import expressJwt from 'express-jwt';
 import config from '../../config/environment';
 import * as controller from './presentation.controller';
 import * as feedback from '../feedback/list';
-import update from '../poll/update';
+import * as pollApi from '../poll/index';
 
 const router = express.Router();
 
@@ -33,8 +33,8 @@ router.get('/user/data', controller.authenticate, controller.getUserData);
 router.get('/poll/next', controller.authenticate, controller.getNextPollId);
 router.get('/poll/prev', controller.authenticate, controller.getPreviousPollId);
 router.get('/poll/feedback', controller.authenticate, feedback.getListByPollId);
-router.get('/poll/start', controller.authenticate, controller.getUserId, update.start());
-router.get('/poll/stop', controller.authenticate, controller.getUserId, update.stop);
+router.get('/poll/start', controller.authenticate, controller.getUserId, pollApi.update.start);
+router.get('/poll/stop', controller.authenticate, controller.getUserId, pollApi.update.stop);
 router.put('/user/logo', controller.authenticate, controller.getUserId, controller.assignUserLogo);
 
 // Backwards compatibility with old presentation page route

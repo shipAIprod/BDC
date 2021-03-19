@@ -1,34 +1,11 @@
-import PollQuestion from '../../models/poll_question';
-import Poll from '../../models/poll';
-import PollSettings from '../../models/poll_settings';
+import * as pollLib from '../../lib/poll';
 
-const getLatestPollQuestions = function(req, res) {
-  const userId = req.user.id;
-
-  PollQuestion.findAll({
-    include: [{
-      model: Poll,
-      where: {
-        userId,
-        isDeleted: false
-      },
-      include: [{
-        attributes: [ 'WEBVotingEnabled' ],
-        model: PollSettings,
-        where: {
-          WEBVotingEnabled: true
-        }
-      }]
-    }]
-  })
-  .then((pollQuestions) => {
+export const getLatestPollQuestions = async (req, res, next) => {
+  try {
+    const { id: userId } = req.user;
+    const pollQuestions = await pollLib.get.latestPollQuestions(userId);
     res.send(pollQuestions);
-  }).catch((err) => {
-    res.status(400).json({error: err});
-  });
-};
-
-
-export default {
-  getLatestPollQuestions
+  } catch (err) {
+    next(err);
+  }
 };

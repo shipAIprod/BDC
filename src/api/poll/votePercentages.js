@@ -1,23 +1,23 @@
 import connection from '../../modules/DDBConnection';
 
-const getResults = function(pollId, cb) {
-  const params = {
-    TableName: 'analytics-option-source',
-    Key: {
-      pollId,
-    },
-  };
+// export const getResults = function(pollId, cb) {
+//   const params = {
+//     TableName: 'analytics-option-source',
+//     Key: {
+//       pollId,
+//     },
+//   };
 
-  connection.get(params, (err, data) => {
-    if (err) {
-      console.log(err);
-    } else {
-      cb(data);
-    }
-  });
-};
+//   connection.get(params, (err, data) => {
+//     if (err) {
+//       console.log(err);
+//     } else {
+//       cb(data);
+//     }
+//   });
+// };
 
-const getResultsAsync = async (pollId) =>
+export const getResultsAsync = async (pollId) =>
   connection.get({
     TableName: 'analytics-option-source',
     Key: {
@@ -35,18 +35,18 @@ const sumVoteCount = function(options) {
   return sum;
 };
 
-const collectAnswers = function(data) {
+export const collectAnswers = function(data) {
   const answers = {};
-  if(data && data.Overall) {
+  if (data && data.Overall) {
     for (const key in data.Overall) {
-      if(!data.Overall.hasOwnProperty(key)) continue;
+      if (!data.Overall.hasOwnProperty(key)) continue;
       answers[key] = data.Overall[key];
     }
   }
   return answers;
 };
 
-const getPercentList = function(answers) {
+export const getPercentList = function(answers) {
   let actualPercentages = {},
     runningTotal = 0,
     previousValue = 0,
@@ -109,19 +109,19 @@ const getOptionsText = function(pollId, callback) {
   });
 };
 
-const calcVotePercentages = (votes, getSum) => {
+export const calcVotePercentages = (votes, getSum) => {
   const options = collectAnswers(votes);
   const percentages = getPercentList(options);
   const response = {
     percentages
   };
-  if(getSum) {
+  if (getSum) {
     response.total = sumVoteCount(options);
   }
   return response;
 };
 
-const getVotePercentages = (req, res) => {
+export const getVotePercentages = (req, res) => {
   if (!req.query.id) {
     return res.status(400).json({error: 'Missing parameter'});
   }
@@ -129,19 +129,9 @@ const getVotePercentages = (req, res) => {
 
   getResults(+req.query.id, (data) => {
     let response = calcVotePercentages(data.Item, getSum);
-    if(!getSum) {
+    if (!getSum) {
       response = response.percentages;
     }
     res.status(200).json(response);
   });
-};
-
-
-export default {
-  getVotePercentages,
-  getResults,
-  getResultsAsync,
-  getPercentList,
-  collectAnswers,
-  calcVotePercentages
 };

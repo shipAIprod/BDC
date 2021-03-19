@@ -1,0 +1,490 @@
+import { Op } from 'sequelize';
+
+import User from '../../models/user';
+import Poll from '../../models/poll';
+import PollQuestion from '../../models/poll_question';
+import PollOption from '../../models/poll_option';
+import PollSettings from '../../models/poll_settings';
+import Template from '../../models/template';;
+import BallotError from '../errors/BallotError';
+import ddb from '../../modules/DDBConnection';
+
+export const activePollIdByAccountName = async (accountName) => {
+  try {
+    const user = await User.findOne({
+      include: {
+        model: Poll,
+        where: {
+          isActive: true,
+        },
+      },
+      where: {
+        accountName,
+      },
+    });
+
+    if (!user || !user.polls || !user.polls.length) return null;
+    
+    return user.polls[0].id;
+  } catch (err) {
+    throw new BallotError({ id: 'GET_ACTIVE_POLL_ID', message: err });
+  }
+};
+
+export const activePollIdByUserId = async (userId) => {
+  try {
+    const { Items: [ activePollIds ] }  = await ddb.query({
+      TableName: 'active-poll-ids',
+      KeyConditionExpression: 'userId = :userId',
+      IndexName: 'user-id',
+      ExpressionAttributeValues: {
+        ':userId': userId
+      }
+    }).promise();
+    return activePollIds;
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'GET_ACTIVE_POLL_ID_BY_USER_ID' });
+  }
+};
+
+const getLastActivePoll = async (accountName) => {
+  const user = await User.findOne({ where: { accountName } });
+  if (!user || !user.id) return null;
+
+  const [poll] = await Poll.findAll({
+    order: [
+      ['stopDate', 'DESC']
+    ],
+    limit: 1,
+    where: { isActive: false, userId: user.id, isDeleted: false },
+    include: [
+      { model: PollQuestion, include: PollOption },
+      PollSettings,
+    ],
+    raw: true
+  });
+
+  if (user.logo) poll.userLogo = user.logo;
+
+  return poll;
+};
+
+export const getActivePollByAccount = async (accountName) => {
+  try {
+    const user = await User.findOne({
+      where: { accountName },
+      include: [{
+        model: Poll,
+        where: { isActive: true, isDeleted: false },
+        include: [
+          { model: PollQuestion, include: PollOption },
+          PollSettings,
+        ],
+      }],
+      raw: true
+    });
+
+    if (user && user.polls && user.polls.length) {
+      if (user.logo) {
+        user.polls[0].userLogo = user.logo;
+      }
+      return user.polls[0];
+    }
+
+    return await getLastActivePoll(accountName);
+  } catch (err) {
+    throw new BallotError({ id: 'GET_ACTIVE_POLL_BY_ACCOUNT', message: err });
+  }
+};
+
+export const hasActivePoll = async (userId) => {
+  try {
+    const poll = await Poll.findOne({ where: { isActive: true, userId } });
+    return poll ? { id: poll.id } : false;
+  } catch (err) {
+    throw new BallotError({ id: 'HAS_ACTIVE_POLL', message: err });
+  }
+};
+
+const getUserLogo = (userId) =>
+  User.findOne({
+    where: {
+      userId
+    },
+    attributes: ['logo']
+  })
+  .then((user) => user.logo);
+
+export const byId = async (pollId, getLogo = true) => {
+  try {
+    const poll = await Poll.findOne({
+      where: {
+        id: pollId,
+        isDeleted: 0
+      },
+      include: [
+        {
+          model: PollQuestion,
+          include: PollOption
+        },
+        PollSettings,
+      ],
+      raw: true
+    });
+
+    if (getLogo) {
+      const logo = await getUserLogo(poll.userId);
+      if (logo) poll.userLogo = logo;
+    }
+
+    return poll;
+  } catch (err) {
+    throw new BallotError({ id: 'GET_POLL_BY_ID' });
+  }
+};
+
+export const byIdAndUserId = async (pollId, userId) => {
+  try {
+    const poll = await Poll.findOne({
+      where: {
+        id: pollId,
+        userId,
+        isDeleted: false,
+      },
+      include: [
+        {
+          model: PollQuestion,
+          include: PollOption,
+        },
+        PollSettings
+      ]
+    });
+
+    if (!poll) throw new BallotError({
+      id: 'POLL_BY_ID_AND_USER_ID',
+      message: 'Poll not found',
+      statusCode: 404
+    });
+
+    if (poll.poll_setting.WEBVotingEnabled) {
+      const type = await getWebTemplateClass(poll);
+      
+      poll.poll_setting.WEBTemplateType = type;
+    }
+
+    return poll;
+  } catch (err) {
+    if (err instanceof BallotError) throw err;
+    throw new BallotError({ id: 'POLL_BY_ID_AND_USER_ID', message: err });
+  }
+};
+
+const getWebTemplateClass = async (poll) =>
+  Template.findOne({
+    where: {
+      title: poll.poll_setting.WEBTemplateName,
+    },
+    attributes: ['class'],
+  }).then((template) => template.class);
+
+export const active = async (userId) => {
+  try {
+    const poll = await Poll.findOne({
+      where: { isActive: true, userId },
+      include: [
+        { model: PollQuestion, include: PollOption },
+        PollSettings
+      ],
+      raw: true
+    });
+    return poll || false;
+  } catch (err) {
+    throw new BallotError({ id: 'GET_ACTIVE', message: err });
+  }
+};
+
+export const latestPollByUserId = async (userId) => {
+  try {
+    return await Poll.findOne({
+      where: {
+        userId,
+        isDeleted: 0
+      },
+      include: [PollSettings],
+      order: [
+        ['createdAt', 'DESC']
+      ]
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'GET_LATEST_POLL', message: err });
+  }
+};
+
+export const minimalPollList = async (userId) => {
+  try {
+    return await Poll.findAll({
+      where: {
+        userId,
+        isDeleted: false
+      },
+      order: [
+        ['position', 'ASC']
+      ],
+      include: [
+        { model: PollQuestion },
+        { model: PollSettings }
+      ],
+      raw: true,
+      nest: true,
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'GET_MINIMAL_POLL_LIST', message: err });
+  }
+};
+
+const getVotePercentages = (pollId) => {
+  const params = {
+    TableName: 'analytics-option-source',
+    Key: {
+      pollId,
+    },
+  };
+
+  return ddb.get(params).promise();
+};
+
+export const paginatedList = async ({ userId, page, limit, filter, question }) => {
+  try {
+    const offset = page && parseInt(page) && parseInt(page) - 1 || 0;
+    limit = limit && parseInt(limit) || 10;
+    const pollSettingsWhere = { id: { [Op.gt]: 0 } };
+    if (filter) {
+      const allowedFilterValues = ['facebookEnabled', 'twitterEnabled', 'WEBVotingEnabled', 'smsEnabled', 'scheduled'];
+      for (let i = 0; i < filter.length; i++) {
+        if (allowedFilterValues.includes(filter[i])) {
+          pollSettingsWhere[filter[i]] = 1;
+        }
+      }
+    }
+  
+    const polls = await Poll.findAll({
+      where: {
+        userId,
+        isDeleted: false
+      },
+      order: [
+        ['position', 'ASC'],
+      ],
+      limit,
+      offset: offset * limit,
+      include: [
+        {
+          model: PollQuestion,
+          where: {
+            question: question ? {
+              [Op.like]: `%${question}%`
+            } : {
+              [Op.ne]: null
+            }
+          },
+          include: PollOption,
+        },
+        {
+          model: PollSettings,
+          include: [{
+            model: Poll,
+            include: {
+              model: PollQuestion,
+              attributes: ['question'],
+            },
+            attributes: ['id'],
+          }],
+          where: pollSettingsWhere,
+        },
+      ]
+    });
+  
+    if (!polls.length) return [];
+  
+    for (const poll of polls) {
+      const votePercentages = await getVotePercentages(poll.id);
+  
+      let sum = 0;
+      if (votePercentages && votePercentages.Item && votePercentages.Item.Overall) {
+        for (const item in votePercentages.Item.Overall) {
+          if (!votePercentages.Item.Overall.hasOwnProperty(item)) continue;
+          sum += votePercentages.Item.Overall[item];
+        }
+      }
+  
+      poll.dataValues.voteCount = sum;
+    }
+  
+    return polls;
+  } catch (err) {
+    throw new BallotError({ id: 'GET_PAGINATED_LIST', message: err });
+  }
+};
+
+export const publicList = async ({ lowerLimit, upperLimit }) => {
+  try {
+    return await User.findAll({
+      attributes: ['userId'],
+      where: {
+        planId: 1,
+      },
+        /*
+          duplicating: false is required due to a known bug
+          https://github.com/sequelize/sequelize/issues/3007
+          https://github.com/sequelize/sequelize/issues/6073
+        */
+      offset: lowerLimit,
+      limit: upperLimit - lowerLimit,
+      include: [{
+        model: Poll,
+        attributes: ['id', 'userId', 'isDeleted'],
+        where: {
+          isDeleted: false,
+        },
+        duplicating: false,
+        order: [
+            ['id', 'DESC'],
+        ],
+        include: [{
+          model: PollQuestion,
+          duplicating: false,
+          attributes: ['pollId', 'question'],
+        }],
+      }],
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'GET_PUBLIC_LIST', message: err });
+  }
+};
+
+export const totalPollCount = async () => {
+  try {
+    const res = await User.findAndCountAll({
+      attributes: ['userId'],
+      where: {
+        planId: 1,
+      },
+      include: [{
+        model: Poll,
+        attributes: ['id', 'userId', 'isDeleted'],
+        where: {
+          isDeleted: false,
+        },
+      }],
+    });
+  
+    return res.count;
+  } catch (err) {
+    throw new BallotError({ id: 'TOTAL_POLL_COUNT', message: err });
+  }
+};
+
+export const latestPollQuestions = async (userId) => {
+  try {
+    return await PollQuestion.findAll({
+      include: [{
+        model: Poll,
+        where: {
+          userId,
+          isDeleted: false
+        },
+        include: [{
+          attributes: [ 'WEBVotingEnabled' ],
+          model: PollSettings,
+          where: {
+            WEBVotingEnabled: true
+          }
+        }]
+      }]
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'LATEST_POLL_QUESTIONS', message: err });
+  }
+};
+
+export const pollAnalytics = async (pollId) => {
+  try {
+    const params = {
+      Key: {
+        pollId: +pollId,
+      },
+      TableName: 'analytics-option-source'
+    };
+    const data = await ddb.get(params).promise();
+    return data.Item;
+  } catch (err) {
+    throw new BallotError({ id: 'POLL_ANALYTICS', message: err });
+  }
+};
+
+export const pollOwner = async (pollId) => {
+  try {
+    const poll = await Poll.findOne({
+      where: {
+        id: pollId,
+        isDeleted: 0
+      },
+      attributes: ['userId'],
+    });
+
+    return poll.userId;
+  } catch (err) {
+    throw new BallotError({ id: 'POLL_OWNER', message: err });
+  }
+};
+
+export const getVotersByPollId = async (pollId, source) => {
+  try {
+    const res = await ddb.query({
+      TableName: 'poll-voters',
+      IndexName: 'pollId-index',
+      KeyConditionExpression: 'pollId = :pollId and #s = :source',
+      ExpressionAttributeNames: {
+        '#s': 'source',
+      },
+      ExpressionAttributeValues: {
+        ':pollId': +pollId,
+        ':source': source
+      },
+    }).promise();
+    return res.Items;
+  } catch (err) {
+    throw new BallotError({ id: 'VOTERS_BY_POLL_ID', message: err });
+  }
+};
+
+export const byPollByQuestionAndUserId = async (question, userId) => {
+  try {
+    return await Poll.findOne({
+      where: {
+        isDeleted: 0,
+        userId
+      },
+      include: [{
+        model: PollQuestion,
+        where: {
+          question
+        }
+      }]
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'BY_QUESTION_AND_USER_ID', message: err });
+  }
+};
+
+export const optionsByQuestionId = async (questionId) => {
+  try {
+    return await PollOption.findAll({
+      where: {
+        questionId,
+      },
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'POLL_OPTIONS_BY_QUESTION_ID', message: err });
+  }
+};

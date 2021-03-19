@@ -5,7 +5,36 @@ import User from '../../models/user';
 import Plan from '../../models/plan';
 import VotePercentages from './votePercentages';
 
-const getPollList = (req, res) => {
+import * as pollLib from '../../lib/poll';
+
+const getPollList = async (req, res, next) => {
+  try {
+    if (req.query.minimal) {
+      const polls = await pollLib.get.minimalPollList(req.user.id);
+      return res.json(polls);
+    }
+
+    const plans = await Plan.findAll({});
+    const plansMap = plans.reduce((res, plan) => {
+      res[plan.id] = plan.name;
+      return res;
+    }, {});
+
+    const users = await User.findAll({
+      order: [
+        ['id', 'DESC']
+      ],
+      include: [
+        { model: Poll, include: { model: PollQuestion, include: PollOption } }
+      ],
+      raw: true
+    });
+
+
+  } catch (err) {
+    next(err);
+  }
+
   if (req.query.minimal) {
     return getMinimalPollList(req, res);
   }
@@ -53,30 +82,6 @@ const getPollList = (req, res) => {
         }
       });
     });
-  });
-};
-
-const getMinimalPollList = (req, res) => {
-
-  Poll.findAll({
-    where: {
-      userId: req.user.id,
-      isDeleted: false
-    },
-    order: [
-      ['position', 'ASC']
-    ],
-    include: [
-      {
-        model: PollQuestion
-      },
-    ],
-  })
-  .then(polls => {
-    res.send(polls);
-  })
-  .catch(err => {
-    res.status(500).end();
   });
 };
 

@@ -1,8 +1,9 @@
-import { getCountriesList, getCountryByCode, sendRequestMessage } from './countryList';
+import * as countryLib from '../../lib/country';
+import BallotError from '../../lib/errors/BallotError';
 
 export const getCountries = (req, res, next) => {
   try {
-    res.send(getCountriesList());
+    res.send(countryLib.getCountriesList());
   } catch (err) {
     next(err);
   }
@@ -14,16 +15,19 @@ export const requestPhoneNumber = (req, res, next) => {
     const { email } = req.user;
 
     if (!countryCode) {
-      return res.sendStatus(400);
+      throw new BallotError({
+        id: 'REQUEST_PHONE_NUMBER',
+        message: 'Missing countryCode',
+        statusCode: 400
+      });
     }
 
-    const country = getCountryByCode(countryCode);
+    const country = countryLib.getCountryByCode(countryCode);
 
-    sendRequestMessage(email, country.name);
+    countryLib.sendRequestMessage(email, country.name);
 
     res.status(204).end();
   } catch (err) {
     next(err);
   }
 };
-

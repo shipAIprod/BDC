@@ -2,12 +2,12 @@ import express from 'express';
 
 import templateRendererApi from '../../api/template-renderer';
 import registrationApi from '../../api/registration';
-import create from '../../api/poll/create';
 import authApi from '../../api/auth';
 import * as userApi from '../../api/users';
 import * as planApi from '../../api/plans';
 import * as couponApi from '../../api/coupon';
 import * as appsumoController from '../../controllers/appsumo';
+import * as pollApi from '../../api/poll';
 
 const router = express.Router();
 
@@ -27,9 +27,9 @@ router.post('/createUser', [
   registrationApi.addDefaultView,
   registrationApi.checkForSpecialCodes,
   appsumoController.applyAppSumoPlan,
-  create.gatherDemoWebPollData,
-  create.prepareData,
-  create.createPoll(),
+  pollApi.create.gatherDemoWebPollData,
+  pollApi.create.prepareData,
+  pollApi.create.createPoll,
   authApi.login
 ]);
 router.get('/signup', templateRendererApi.renderSignUpTemplate);

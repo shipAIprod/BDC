@@ -8,7 +8,7 @@ import * as userApi from '../../api/users';
 import registrationApi from '../../api/registration';
 import * as planApi from '../../api/plans';
 import * as appsumoController from '../../controllers/appsumo'; // @todo: sentry coverage
-import create from '../../api/poll/create'; // @todo: sentry coverage
+import * as pollApi from '../../api/poll';
 
 const router = Router();
 
@@ -32,9 +32,9 @@ router.get('/social',
   registrationApi.addDefaultView,
   registrationApi.checkForSpecialCodes,
   appsumoController.applyAppSumoPlan,
-  create.gatherDemoWebPollData,
-  create.prepareData,
-  create.createPoll(),
+  pollApi.create.gatherDemoWebPollData,
+  pollApi.create.prepareData,
+  pollApi.create.createPoll,
   authApi.socialCallback
 );
 router.get('/:provider/callback', authApi.completeSocialAuth);
