@@ -70,7 +70,8 @@ export default {
     pollSettingsLink: window.pollSettingsLink,
     previewData: window.previewData,
     isFreeAccount: false,
-    group: ''
+    group: '',
+    trustedDomains: []
   },
   getters: {
     showMultiVote(state) {
@@ -215,7 +216,6 @@ export default {
         state.cornerStyle = 'round';
     },
     setPollId(state, pollId) {
-      console.log('setPollId', pollId, state.pollId);
       state.oldPollId = state.pollId;
       state.pollId = pollId;
     },
@@ -271,6 +271,9 @@ export default {
     setBackground(state, background) {
       state.background = background;
     },
+    setTrustedDomains(state, domains) {
+      state.trustedDomains = domains;
+    },
     loadFont(state, font) {
       if (state.group === 'bbl') {
         font.provider = 'custom';
@@ -282,7 +285,6 @@ export default {
           state.fontLoaded = false;
         },
         fontactive() {
-          console.log('font-loaded', font.id, font.provider)
           state.fontId = font.id;
           state.fontProvider = font.provider;
           state.fontLoaded = true;
@@ -461,6 +463,18 @@ export default {
         console.log('loadPollResults err', e);
       }
     },
+    async loadTrustedDomains({ commit, state }) {
+      try {
+        const {
+          data
+        } = await axios.get(state.templateLinks.trustedDomainsURL);
+        if (!data) return;
+        commit('setTrustedDomains', data.map((d) => d.url));
+      } catch (e) {
+        // @todo: Sentry
+        console.log('loadTrustedDomains err', e);
+      }
+    },
     toggleSetting({commit}, key, override = null) {
       commit('toggleSetting', key, override);
     },
@@ -546,7 +560,6 @@ export default {
       }
     },
     updatePollSettings({dispatch, commit}, data) {
-      console.log('updatePollSettings', data);
       try {
         const {
           payload: {
@@ -567,7 +580,6 @@ export default {
       }
     },
     setNewActivePoll({dispatch, commit}, data) {
-      console.log('setNewActivePoll', data);
       if (!data.payload) {
         commit('setActive', false);
       } else {

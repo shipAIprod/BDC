@@ -29,6 +29,7 @@
       <transition name="block-5">
         <PoweredBy v-if="loaded" data-iframe-height="1" />
       </transition>
+      <div class="page-end-marker" data-iframe-height="1">.</div>
       <StayTuned v-if="(isVoteable && !loaded) || (!isVoteable && WEBOnPollClosing === 'tuned')" />
     </div>
     <notifications group="general" position="top right" />
@@ -104,7 +105,8 @@ export default {
       'WEBOnPollClosing',
       'isActive',
       'isFreeAccount',
-      'group'
+      'group',
+      'trustedDomains'
     ]),
     ...mapState('voter', [
       'skipAuthentication',
@@ -171,7 +173,8 @@ export default {
       'loadFont',
       'loadPollSettings',
       'loadPollResults',
-      'getGroup'
+      'getGroup',
+      'loadTrustedDomains'
     ]),
     ...mapActions('voter', [
       'switchView',
@@ -181,7 +184,10 @@ export default {
     ]),
     ...mapMutations('voter', [
       'setHashSettings',
-      'setStartTime'
+      'setStartTime',
+      'setAuthorizationToken',
+      'setVoterId',
+      'setAuthType'
     ]),
     parseQueryParams() {
       var queryString = window.location.href.split('?')[1] || '';
@@ -203,6 +209,32 @@ export default {
         window.parent.postMessage({
           auth: true
         }, '*');
+      }
+    },
+    postMessageListener(event) {
+      if (!this.trustedDomains.includes(event.origin)) {
+        return;
+      }
+      try {
+        const {
+          command,
+          userId,
+          authorizationToken,
+          authType
+        } = JSON.parse(event.data);
+        if (!command) return;
+        switch (command) {
+          case 'setAuthentication':
+            this.setAuthorizationToken(authorizationToken);
+            this.setVoterId(userId);
+            this.setAuthType(authType);
+            window.parent.postMessage({
+              authenticated: true
+            }, '*');
+            break;
+        }
+      } catch (error) {
+        console.log('error', error);
       }
     }
   },
@@ -245,6 +277,10 @@ export default {
         duration: 5000
       });
     }
+    if (this.isGamificationEnabled) {
+      await this.loadTrustedDomains();
+      addEventListener('message', (e) => this.postMessageListener(e), false);
+    }
   }
 }
 </script>
@@ -274,7 +310,7 @@ export default {
 
   --answer-color: #fff;
   --answer-gradient: linear-gradient(180deg, #2D5F9B 0%, #143162 100%);
-  --answer-bg: #2D5F9B;
+  --answer-bg: none;
   --answer-fontsize: 18px;
   --answer-bottommargin: 10px;
   --answer-bordercolor: #fff;
@@ -322,10 +358,11 @@ export default {
   --padding-hor-mob: 15px;
 
   .style-wes {
-    --background-img: none; 
-    --background-color: transparent; 
-    --answer-bg: #00CEFF; 
-    --answer-active: #222; 
+    --background-img: none;
+    --background-color: transparent;
+    --answer-bg: #2dd3fb;
+    --answer-active: #222;
+    --question-color: #1b223c;
   }
 }
 
@@ -479,5 +516,9 @@ body {
     align-items: initial;
     margin: 0;
   }
+}
+.page-end-marker {
+  color: transparent;
+  height: 1px;
 }
 </style>
