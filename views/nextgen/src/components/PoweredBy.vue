@@ -59,4 +59,19 @@ export default {
     margin: 0 auto;
   }
 }
+
+.style-bbl {
+
+  section {
+    display: none;
+  }
+}
+
+.style-wes {
+
+  section {
+    display: none;
+  }
+}
+
 </style>

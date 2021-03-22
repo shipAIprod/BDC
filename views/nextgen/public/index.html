@@ -2,10 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
+    <base href="<%- basePath %>">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
-    <link rel="icon" href="../static/img/favicon.ico" type="image/x-icon" />
-    <link rel="stylesheet" href="../static/css/customer-styles-general.css<%- versionSuffix %>">
+    <link rel="icon" href="./static/img/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="./static/css/customer-styles-general.css<%- versionSuffix %>">
     <title>Swift</title>
   </head>
   <body>
@@ -21,14 +22,18 @@
       window.environment = '<%- environment %>';
       window.pollSettingsLink = '<%- pollSettingsLink %>';
       window.basePath = '<%- basePath %>';
+      window.cdnOrigin = '<%- cdnOrigin %>';
       window.captchaEnabled = '<%- captchaEnabled %>';
       window.audienceQaEnabled = '<%- audienceQaEnabled %>';
+      window.isFreeAccount = '<%- isFreeAccount %>';
       window.audienceQaLink = '<%- audienceQaLink %>';
       window.templateLinks = JSON.parse('<%- templateLinks %>');
       window.lastWebPollId = '<%- lastWebPollId %>';
       window.viewType = '<%- viewType %>';
+      window.gamify = <%- JSON.stringify(gamify) %>;
+      window.gamificationLinks = <%- JSON.stringify(gamificationLinks) %>;
     </script>
-    <script src="../static/js/lib/iframeResizer.contentWindow.min.js"></script>
+    <script src="./static/js/lib/iframeResizer.contentWindow.min.js"></script>
     <!-- built files will be auto injected -->
   </body>
 </html>

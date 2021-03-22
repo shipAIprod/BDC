@@ -2,10 +2,14 @@
   <section :class="['poll-wrap', brandClass, { loaded, hide: shouldHide, isHorizontal: WEBIsHorizontal, headerEnabled }]" :style="{
     fontFamily: fontFamilyCSS
   }">
+    <AuthHeader v-if="showAuthHeader && isAuthenticated"/>
     <transition name="navheader">
       <NavHeader v-if="headerEnabled" />
     </transition>
-    <div class="swpoll-content">
+    <SignUp v-if="view === 'signup'" />
+    <Leaderboard v-if="view === 'leaderboard'" />
+    <Winner v-if="view === 'winner'" />
+    <div class="swpoll-content" v-if="['poll', 'correctAnswer'].includes(view)">
       <Admin v-if="showAdmin" />
       <transition name="preloader">
         <Preloader v-if="!loaded" />
@@ -20,18 +24,25 @@
       <transition name="block-3">
         <Question v-if="loaded" />
       </transition>
-      <Options v-if="loaded" />
+      <Options v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll'" />
+      <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll" />
       <transition name="block-5">
         <PoweredBy v-if="loaded" data-iframe-height="1" />
       </transition>
+      <div class="page-end-marker" data-iframe-height="1">.</div>
       <StayTuned v-if="(isVoteable && !loaded) || (!isVoteable && WEBOnPollClosing === 'tuned')" />
     </div>
     <notifications group="general" position="top right" />
   </section>
 </template>
 
-<script>  
-import { mapState, mapGetters, mapActions } from 'vuex';
+<script>
+import {
+  mapState,
+  mapGetters,
+  mapActions,
+  mapMutations
+} from 'vuex';
 
 import Admin from './components/Admin';
 import NavHeader from './components/NavHeader';
@@ -43,6 +54,12 @@ import Question from './components/Question';
 import Options from './components/Options';
 import PoweredBy from './components/PoweredBy';
 import StayTuned from './components/StayTuned';
+import Feedback from './components/Feedback';
+import AuthHeader from './components/AuthHeader';
+import Leaderboard from './components/LeaderBoard';
+import Winner from './components/Winner';
+import SignUp from './components/SignUp';
+import Vue from 'vue';
 
 export default {
   name: 'App',
@@ -56,7 +73,12 @@ export default {
     Question,
     Options,
     PoweredBy,
-    StayTuned
+    StayTuned,
+    Feedback,
+    AuthHeader,
+    Leaderboard,
+    Winner,
+    SignUp
   },
   computed: {
     shouldHide() {
@@ -64,12 +86,14 @@ export default {
     },
     brandClass() {
       const queryParams = this.parseQueryParams();
-      return queryParams.group ? `style-${queryParams.group}` : '';
+      return queryParams.group ? `style-${this.group}` : '';
     },
     ...mapState([
+      'cdnOrigin'
+    ]),
+    ...mapState('poll', [
       'activeLinkParams',
       'showAdmin',
-      'showTimer',
       'headerImage',
       'showThankYou',
       'loaded',
@@ -79,9 +103,20 @@ export default {
       'templateLinks',
       'WEBVotingEnabled',
       'WEBOnPollClosing',
-      'isActive'
+      'isActive',
+      'isFreeAccount',
+      'group',
+      'trustedDomains'
     ]),
-    ...mapGetters([
+    ...mapState('voter', [
+      'skipAuthentication',
+      'authType',
+      'isAuthenticated',
+      'showAuthHeader',
+      'view',
+      'showTimer'
+    ]),
+    ...mapGetters('poll', [
       'fontFamilyCSS',
       'accountName',
       'pollId',
@@ -89,9 +124,17 @@ export default {
       'templateName',
       'viewType',
       'isVoteable',
-      'websocketConnected',
+      // 'websocketConnected',
       'isDynamicLink',
-      'headerEnabled'
+      'headerEnabled',
+      'pollType',
+      'isFeedbackPoll'
+    ]),
+    ...mapGetters([
+      'websocketConnected'
+    ]),
+    ...mapGetters('voter', [
+      'isGamificationEnabled'
     ])
   },
   watch: {
@@ -109,7 +152,7 @@ export default {
       }
     },
     pollId(newPollId) {
-      if(!this.websocketConnected || this.oldPollId === newPollId) return;
+      if (!this.websocketConnected || this.oldPollId === newPollId) return;
       this.oldPollId && this.$socket.sendObj({
         action: 'leave',
         groupName: `/poll:${this.oldPollId}`
@@ -120,13 +163,32 @@ export default {
       });
     },
     templateName(name) {
-      if(name !== 'nextGen') {
+      if (name !== 'nextGen') {
         window.location.reload();
       }
     }
   },
   methods: {
-    ...mapActions(['loadFont', 'loadPollSettings', 'loadPollResults']),
+    ...mapActions('poll', [
+      'loadFont',
+      'loadPollSettings',
+      'loadPollResults',
+      'getGroup',
+      'loadTrustedDomains'
+    ]),
+    ...mapActions('voter', [
+      'switchView',
+      'checkForValidSession',
+      'loadHashSettings',
+      'loadHashSettingsView'
+    ]),
+    ...mapMutations('voter', [
+      'setHashSettings',
+      'setStartTime',
+      'setAuthorizationToken',
+      'setVoterId',
+      'setAuthType'
+    ]),
     parseQueryParams() {
       var queryString = window.location.href.split('?')[1] || '';
       var query = {};
@@ -137,6 +199,44 @@ export default {
       }
       return query;
     },
+    async checkAuth() {
+      if (this.isGamificationEnabled && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName))) {
+        this.switchView('signup');
+        window.parent.postMessage({
+          auth: false
+        }, '*');
+      } else {
+        window.parent.postMessage({
+          auth: true
+        }, '*');
+      }
+    },
+    postMessageListener(event) {
+      if (!this.trustedDomains.includes(event.origin)) {
+        return;
+      }
+      try {
+        const {
+          command,
+          userId,
+          authorizationToken,
+          authType
+        } = JSON.parse(event.data);
+        if (!command) return;
+        switch (command) {
+          case 'setAuthentication':
+            this.setAuthorizationToken(authorizationToken);
+            this.setVoterId(userId);
+            this.setAuthType(authType);
+            window.parent.postMessage({
+              authenticated: true
+            }, '*');
+            break;
+        }
+      } catch (error) {
+        console.log('error', error);
+      }
+    }
   },
   async mounted() {
     const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
@@ -147,12 +247,40 @@ export default {
       text: 'For the best experience, use Chrome or Firefox',
       duration: -1
     });
-    this.loadFont({
-      id: this.fontId,
-      provider: this.fontProvider
+    window.addEventListener('hashchange', async () => {
+      this.loadHashSettings();
+      await this.checkAuth();
     });
-    await this.loadPollSettings();
-    await this.loadPollResults();
+    this.loadHashSettingsView();
+    this.getGroup();
+    try {
+      this.loadFont({
+        id: this.fontId,
+        provider: this.fontProvider
+      });
+      await this.loadPollSettings();
+      this.loadHashSettings();
+      if (this.isGamificationEnabled && this.view === 'poll') {
+        window.parent.postMessage({
+          pollSettingsReady: true
+        }, '*');
+      }
+      await this.loadPollResults();
+      await this.checkAuth();
+      this.viewType === 'nextPoll' && this.setStartTime(Date.now());
+    } catch (e) {
+      Vue.notify({
+        group: 'general',
+        title: 'Setup failed',
+        type: 'error',
+        text: e.message.replace(`${e.name}:`, ''),
+        duration: 5000
+      });
+    }
+    if (this.isGamificationEnabled) {
+      await this.loadTrustedDomains();
+      addEventListener('message', (e) => this.postMessageListener(e), false);
+    }
   }
 }
 </script>
@@ -172,24 +300,24 @@ export default {
   --padding-vert: 20px;
 
   --secondary-color: #6E5ABF;
-  
+
   --question-color: #fff;
   --question-fontsize: 20px;
   --question-topmmargin: 30px;
   --question-bottommargin: 30px;
 
   --question-image-max-height: 140px;
-  
+
   --answer-color: #fff;
   --answer-gradient: linear-gradient(180deg, #2D5F9B 0%, #143162 100%);
-  --answer-bg: #2D5F9B;
+  --answer-bg: none;
   --answer-fontsize: 18px;
   --answer-bottommargin: 10px;
   --answer-bordercolor: #fff;
   --answer-borderactivecolor: #aee5f3;
   --answer-bg-active: #fff;
   --answer-bg-activeRGB: 255,255,255;
-  --answer-active: #222;
+  --answer-active: #222222;
   --answer-borderwidth: 1px;
   --answer-borderactivewidth: 3px;
   --answer-radius: 30px;
@@ -216,7 +344,7 @@ export default {
 
   --form-bg: transparent;
   --form-color: rgba(0,0,0,.8);
-  --form-placeholder-color: rgba(255,255,255,.5);
+  --form-placeholder-color: rgba(0, 0, 0, 0.25);
   --form-height: 50px;
 
   --button-radius: 30px;
@@ -226,6 +354,16 @@ export default {
   --success-color: #3ad67f;
   --danger-color: #ff7676;
   --white: #fff;
+
+  --padding-hor-mob: 15px;
+
+  .style-wes {
+    --background-img: none;
+    --background-color: transparent;
+    --answer-bg: #2dd3fb;
+    --answer-active: #222;
+    --question-color: #1b223c;
+  }
 }
 
 @keyframes pop {
@@ -257,14 +395,14 @@ html {
 body {
   color: var(--text-color);
   margin: 0;
-  height: 100%; 
+  height: 100%;
 }
 
 * {
   box-sizing: border-box;
 }
 
-.poll-wrap {  
+.poll-wrap {
   display: flex;
   flex-direction: column;
   position: relative;
@@ -283,14 +421,14 @@ body {
   flex: 1 1 auto;
   width: 100%;
 
-  @media only screen and (min-width: 650px) { 
+  @media only screen and (min-width: 650px) {
     max-width: var(--content-block-width);
     margin: 0 auto;
   }
 }
 
 * + .swpoll-content {
-  padding: 60px 0 0 0;
+  padding: 60px 0;
 }
 
 .preloader-enter-active, .preloader-leave-active {
@@ -358,9 +496,6 @@ body {
 
 .isHorizontal {
   .swpoll-content {
-    -webkit-box-pack: start;
-        -ms-flex-pack: start;
-    justify-content: flex-start;
     max-width: inherit;
     padding: 0 5px;
   }
@@ -369,4 +504,21 @@ body {
   }
 }
 
+.style-bbl {
+
+  &.poll-wrap {
+    background: none;
+    overflow: hidden;
+  }
+
+  .swpoll-content {
+    position: relative;
+    align-items: initial;
+    margin: 0;
+  }
+}
+.page-end-marker {
+  color: transparent;
+  height: 1px;
+}
 </style>

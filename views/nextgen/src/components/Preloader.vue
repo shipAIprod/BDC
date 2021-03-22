@@ -15,7 +15,10 @@
 </template>
 
 <script>
-import { mapMutations } from 'vuex';
+import {
+  mapGetters,
+  mapMutations
+} from 'vuex';
 
 export default {
   name: 'Preloader',
@@ -28,17 +31,20 @@ export default {
   props: {
   },
   computed: {
+    ...mapGetters('poll', [
+      'isFeedbackPoll'
+    ])
   },
   methods: {
-    ...mapMutations(['setLoaded'])
+    ...mapMutations('poll', ['setLoaded'])
   },
   mounted() {
     this.timer = setInterval(() => {
       this.progress = this.progress + 25;
-      if(this.progress >= 100) {
+      if (this.progress >= 100) {
         clearInterval(this.timer);
         setTimeout(() => {
-          this.setLoaded();
+          this.setLoaded({ isFeedbackType: this.isFeedbackPoll });
         }, 300);
       }
     }, 250);
@@ -64,7 +70,7 @@ section {
   position: relative;
 }
 .preloader-light {
-  width: 85px; 
+  width: 85px;
   height: 33px;
   background-color: rgba(255,255,255,.1);
   clip-path: url(#svgPath);
@@ -78,5 +84,12 @@ section {
   background-color: rgba(255,255,255,.85);
   clip-path: url(#svgPath);
   transition: 300ms linear;
+}
+
+.style-bbl {
+
+  section {
+    display: none;
+  }
 }
 </style>

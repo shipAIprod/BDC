@@ -80,6 +80,7 @@ const insertPollSettings = (data, callback) => {
     answerTextColor: WEB.answerTextColor,
     cornerStyle: WEB.cornerStyle,
     WEBIsHorizontal: WEB.isHorizontal,
+    WEBMultiSelect: WEB.multiSelect,
     WEBResultsEnabled: WEB.resultsEnabled,
     WEBShowCorrectOption: WEB.showCorrectOption,
     WEBCorrectOptionId: WEB.correctOptionId,

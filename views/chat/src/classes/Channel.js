@@ -6,8 +6,13 @@ export default class Channel {
     this.description = description;
     this.type = type;
     this.init = false;
+    this.error = false;
+    this.subscribed = false;
     this.notificationCount = 0;
     this.messages = [];
-    this.typingUsers = [];
+    // this.typingUsers = [];
+    this.nextTimeToken = 0;
+    this.doneFetching = false;
+    this.sticky = true;
   }
 }

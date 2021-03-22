@@ -11,13 +11,13 @@
               </g>
           </g>
       </svg>
-      <p>Thank you for your vote</p>
+      <p>{{thankYouMessage}}</p>
     </div>
   </section>
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import {mapGetters, mapState} from 'vuex';
 export default {
   name: 'ThankYou',
   data() {
@@ -26,7 +26,8 @@ export default {
     };
   },
   computed: {
-    ...mapState(['fontLoaded'])
+    ...mapState('poll', ['fontLoaded']),
+    ...mapGetters('poll', ['thankYouMessage'])
   },
   mounted() {
     setTimeout(() => {
@@ -108,6 +109,39 @@ section {
   section {
     display: inline-flex;
     margin-bottom: 12px;
+  }
+}
+
+.style-bbl {
+
+  section {
+    width: calc(100% - 60px);
+    transform: none;
+  }
+
+  svg {
+    display: none;
+  }
+
+  p {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    white-space: normal;
+  }
+
+  @media screen and (max-width: 768px) {
+    section {
+      width: calc(100% - 40px);
+      padding: 5px;
+      margin-top: 25px;
+      border-radius: 10px;
+
+      p {
+        font-size: 10px;
+        padding-top: 0px;
+        padding-bottom: 0px;
+      }
+    }
   }
 }
 </style>

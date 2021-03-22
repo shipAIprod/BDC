@@ -1,5 +1,5 @@
 <template>
-  <section :class="{ 
+  <section :class="{
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square',
     'align-left': formattedWEBStoryLinkImage,
@@ -22,12 +22,12 @@ export default {
   props: {
   },
   computed: {
-    ...mapState([
+    ...mapState('poll', [
       'cornerStyle',
       'fontLoaded',
       'WEBStoryLinkText'
     ]),
-    ...mapGetters([
+    ...mapGetters('poll', [
       'fontFamilyCSS',
       'formattedWEBStoryLinkImage',
       'formattedWEBStoryLinkURL'
@@ -56,14 +56,14 @@ button {
   line-height: 1em;
   padding: 16px 20px 14px;
   text-align: center;
-  border: none;
   border-radius: var(--button-radius);
   display: block;
   width: 100%;
-  background-color: var(--button-bg);
+  background-color: transparent;
   color: var(--button-color);
   cursor: pointer;
   opacity: 0;
+  border: 1px solid var(--answer-color);
   outline: none;
 
   &:disabled {
@@ -80,6 +80,7 @@ button {
   span {
     font-size: var(--answer-fontsize);
     vertical-align: middle;
+    line-height: var(--answer-fontsize);
   }
 
   .swimg {
@@ -112,7 +113,7 @@ button {
 }
 
 .align-left {
-  
+
   button {
     text-align: left;
   }

@@ -1,5 +1,5 @@
 <template>
-  <div id="app">
+  <div id="app" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
     <Chat />
     <notifications class="app-notifications" group="app" classes="notification-style"  />
   </div>
@@ -7,11 +7,28 @@
 
 <script>
 import Chat from '@/components/Chat';
+import { mapGetters, mapMutations } from 'vuex';
 
 export default {
   name: 'App',
   components: {
     Chat
+  },
+  computed: {
+    ...mapGetters([
+      'visualSettings'
+    ])
+  },
+  methods: {
+    ...mapMutations([
+      'setHashVisualSettings'
+    ])
+  },
+  mounted() {
+    window.addEventListener('hashchange', () => {
+      this.setHashVisualSettings();
+    });
+    this.setHashVisualSettings();
   }
 }
 </script>
@@ -24,6 +41,7 @@ body {
   height: 100%;
   width: 100%;
   margin: 0;
+  background: #fff;
 }
 
 #app {

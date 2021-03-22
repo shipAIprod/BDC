@@ -11,7 +11,7 @@ export default {
   props: {
   },
   computed: {
-    ...mapState([
+    ...mapState('poll', [
       'question',
       'fontLoaded',
       'questionTextColor'
@@ -51,6 +51,28 @@ h2 {
 
   h2 {
     opacity: 1;
+  }
+}
+
+.style-bbl {
+
+  section {
+    margin: 0 auto 0 175px;
+    padding: 0 0 0 24px;
+
+    @media screen and (max-width: 768px) {
+      margin-left: 64px;
+      min-height: 57px;
+      margin-right: 20px;
+      margin-top: 10px;
+    }
+
+    h2 {
+
+      @media screen and (max-width: 768px) {
+        text-align: left;
+      }
+    }
   }
 }
 </style>

@@ -5,6 +5,19 @@ import Vue from 'vue';
 import Notifications from 'vue-notification';
 import VueNativeSock from 'vue-native-websocket';
 import { library } from '@fortawesome/fontawesome-svg-core';
+import * as Sentry from '@sentry/vue';
+import { Integrations } from "@sentry/tracing";
+import VueWorker from 'vue-worker';
+
+process.env.VUE_APP_ENVIRONMENT !== 'local' && Sentry.init({
+  Vue,
+  dsn: "https://529891733acc4f3994caa513bfdf481e@o109565.ingest.sentry.io/5554712",
+  autoSessionTracking: true,
+  environment: process.env.VUE_APP_ENVIRONMENT,
+  integrations: [
+    new Integrations.BrowserTracing()
+  ]
+});
 
 import {
   faAngleLeft,
@@ -12,6 +25,7 @@ import {
   faSmile, 
   faSpinner,
   faPaperclip,
+  faPlug,
   faTimes,
   faTimesCircle,
   faTrash,
@@ -19,7 +33,8 @@ import {
   faCheck,
   faCertificate,
   faExclamationCircle,
-  faCheckCircle
+  faCheckCircle,
+  faEnvelope
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import linkify from 'vue-linkify';
@@ -34,6 +49,7 @@ Vue.config.productionTip = false;
 library.add(faAngleLeft);
 library.add(faSpinner);
 library.add(faPaperPlane);
+library.add(faPlug);
 library.add(faSmile);
 library.add(faPaperclip);
 library.add(faTimes);
@@ -44,9 +60,11 @@ library.add(faCheck);
 library.add(faCertificate);
 library.add(faExclamationCircle);
 library.add(faCheckCircle);
+library.add(faEnvelope);
 Vue.component('fa-icon', FontAwesomeIcon);
 
 Vue.use(VModal);
+Vue.use(VueWorker);
 
 Vue.directive('linkified', linkify);
 

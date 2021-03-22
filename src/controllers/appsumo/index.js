@@ -1,11 +1,10 @@
 import * as appsumoLib from '../../lib/appsumo';
 import * as inviteLib from '../../lib/invite';
-import userSettings from '../user/settings';
 import responseLimit from '../responseLimit';
 import BallotError from '../../lib/errors/BallotError';
 import * as plansLib from '../../lib/plans';
+import * as userInfoLib from '../../lib/userInfo';
 const maxCodesPerUser = 5;
-const oneHundredYearsInMonths = 1200;
 
 export const redeemCode = async (req, res, next) => {
   try {
@@ -72,6 +71,7 @@ export const applyAppSumoPlan = async (req, res, next) => {
     plan.responses = Math.round(plan.responses / users.length);
     for (const userId of users) {
       await plansLib.assignWebOnlyPlan(userId);
+      await userInfoLib.update({ userId, planId: plan.id });
       await responseLimit.updateLimit({
         plan,
         userId

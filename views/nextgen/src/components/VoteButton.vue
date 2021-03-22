@@ -1,5 +1,5 @@
 <template>
-  <section :class="{ 
+  <section :class="{
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square',
     fontLoaded
@@ -7,8 +7,10 @@
     <button :style="{ fontFamily: fontFamilyCSS }"
       id="btn-multivote"
       v-on:click="submit($event)"
-      :disabled="!isVoteable || votingComplete || !votingEnabled || !selectedOptions.length"
-    >Vote</button>
+      :disabled="!isVoteable || votingComplete || !votingEnabled || (pollType === 'poll' && !selectedOptions.length)"
+    >
+      {{submitButtonText}}
+    </button>
   </section>
 </template>
 
@@ -26,19 +28,39 @@ export default {
   props: {
   },
   computed: {
-    ...mapState(['votingEnabled', 'votingComplete', 'cornerStyle', 'fontLoaded']),
-    ...mapGetters(['selectedOptions', 'fontFamilyCSS', 'isVoteable'])
+    ...mapState('poll', [
+      'votingEnabled',
+      'votingComplete',
+      'cornerStyle',
+      'fontLoaded'
+    ]),
+    ...mapGetters('poll', [
+      'selectedOptions',
+      'fontFamilyCSS',
+      'isVoteable',
+      'submitButtonText',
+      'pollType'
+    ])
   },
   methods: {
-    ...mapActions([
-      'vote'
+    ...mapActions('poll', [
+      'vote',
+      'submitFeedback'
+    ]),
+    ...mapActions('voter', [
+      'registerVote'
     ]),
     async _submit(event) {
       event.preventDefault();
       // const recaptchaToken = await this.$recaptcha('vote');
-      await this.vote({
-        recaptchaToken: null
-      });
+      if (this.pollType === 'poll') {
+        await this.vote({
+          recaptchaToken: null,
+          registerVote: this.registerVote
+        });
+      } else {
+        await this.submitFeedback();
+      }
     }
   },
   created() {

@@ -9,6 +9,7 @@ import removePollDDB from '../../controllers/poll/DDB/removePoll';
 import errorCodes from '../../errorHandlers/createPoll';
 import * as webPollLib from '../../lib/webPoll';
 import BallotError from '../../lib/errors/BallotError';
+import track from '../../lib/providers/tracking';
 
 function prepareData (req, res, next) {
   req.userId = req.user.id;
@@ -32,6 +33,77 @@ const stopWebPoll = async (req, res, next) => {
   } catch (e) {
     next(e);
   }
+};
+
+const gatherDemoWebPollData = (req, res, next) => {
+  req.body = {
+    ...req.body,
+    demoPoll: true,
+    WEB: {
+      callToActionSelectedBackground: 'none',
+      callToActionText: '',
+      correctAnswerText: null,
+      correctOptionId: null,
+      correctOptionPoints: null,
+      fontId: 'Roboto',
+      fontProvider: '',
+      includeNextPollLink: false,
+      includeStoryLink: false,
+      isHorizontal: false,
+      nextLinkButtonTitle: null,
+      nextPollId: null,
+      nextType: 'none',
+      onPollClosing: 'tuned',
+      resultPageText: 'Results',
+      resultsEnabled: true,
+      selectedBackground: 'none',
+      selectedTemplate: 'nextGen',
+      showCorrectOption: false,
+      stayTunedBackground: 'none',
+      stayTunedTemplate: 'spectrum',
+      storyLinkImage: null,
+      storyLinkText: null,
+      storyLinkURL: null,
+      widgetVoting: true
+    },
+    anonymousVoting: false,
+    isActive: true,
+    keywordsEnabled: false,
+    options: [
+      {
+        text: 'Multi-Choice',
+        optionImage: '833dac145f0b4e02ce591504981a34b8',
+        nextLink: '',
+        nextLinkType: ''
+      },
+      {
+        text: 'Open Ended',
+        optionImage: 'ba26dfc8fc95b4f4cc5e24bdf145b362',
+        nextLink: '',
+        nextLinkType: ''
+      },
+      {
+        text: 'Word Cloud',
+        optionImage: 'd4074419d855c69fa1197adbe629a203',
+        nextLink: '',
+        nextLinkType: ''
+      }
+    ],
+    profanityFilterEnabled: false,
+    question: 'Sample Question: What\'s your favorite type of poll?',
+    scheduled: false,
+    scheduledStart: null,
+    scheduledStop: null,
+    sideEffects: [],
+    sources: {
+      WEB: true
+    },
+    textReply: 'Thank you for your vote. Powered by swiftpolling.com',
+    type: 'poll',
+    voteLimit: 1,
+    voteLimitPeriod: 'year'
+  };
+  next();
 };
 
 const checkIfActivePollExist = (req, res, next) => {
@@ -84,12 +156,12 @@ const checkIfActivePollExist = (req, res, next) => {
 };
 
 function createPollInMedias (req, res, next) {
-  if(!req.body.sources || !Object.keys(req.body.sources).length) {
+  if (!req.body.sources || !Object.keys(req.body.sources).length) {
     return res.errorHandler('no_source_selected');
   }
-  if(req.body.sources.FB && req.body.FB.type === 'hashtag') {
+  if (req.body.sources.FB && req.body.FB.type === 'hashtag') {
     createFBPoll(req.userId, req.body, err => {
-      if(err) {
+      if (err) {
         console.log('error in create fb poll', err);
         return res.errorHandler('fb_poll_not_created');
       }
@@ -102,16 +174,16 @@ function createPollInMedias (req, res, next) {
 
 function insertIntoRDS (req, res, next) {
   update.pollPositionsOnPollCreation(req.userId, (err) => {
-    if(err) {
+    if (err) {
       return res.errorHandler('RDS_poll_not_inserted');
     }
     createPoll.insertPoll(req.userId, req.body, (err, pollId) => {
-      if(err) {
+      if (err) {
         return res.errorHandler('RDS_poll_not_inserted');
       }
       req.body.pollId = pollId;
       createPoll.insertPollQuestion(req.body, (err, questionId) => {
-        if(err) {
+        if (err) {
           return res.errorHandler('RDS_question_not_inserted');
         }
         req.body.questionId = questionId;
@@ -119,11 +191,11 @@ function insertIntoRDS (req, res, next) {
           if (err) {
             return res.errorHandler('RDS_options_not_inserted');
           }
-          if(typeof req.body.WEB !== 'undefined' &&
+          if (typeof req.body.WEB !== 'undefined' &&
              typeof req.body.WEB.correctOptionId !== 'undefined' &&
              req.body.WEB.correctOptionId) {
             updateCorrectOptionId(req.body, (err) => {
-              if(err) {
+              if (err) {
                 return res.errorHandler('RDS_correct_option_update');
               }
               insertPollSettings(req, res, next);
@@ -139,7 +211,7 @@ function insertIntoRDS (req, res, next) {
 
 function insertPollSettings (req, res, next) {
   createPoll.insertPollSettings(req.body, (err) => {
-    if(err) {
+    if (err) {
       console.log('Failed insertPollSettings', err);
     }
     next();
@@ -154,7 +226,7 @@ function updateCorrectOptionId (data, clb) {
     let setOptionId = false;
     data.WEB.correctOptionId = data.WEB.correctOptionId.trim();
     options.forEach(option => {
-      if(!setOptionId && option.optionText === data.WEB.correctOptionId) {
+      if (!setOptionId && option.optionText === data.WEB.correctOptionId) {
         data.WEB.correctOptionId = option.id;
         setOptionId = true;
       }
@@ -164,9 +236,23 @@ function updateCorrectOptionId (data, clb) {
 }
 
 function insertIntoDDB (req, res, next) {
-  getPoll.getPollByPollIdAndUserId(req.body.pollId, req.userId, poll => {
-    insertAnalytics(poll, 'all', (err) => {
-      if(err) {
+  const {
+    body: {
+      demoPoll
+    }
+  } = req;
+  getPoll.getPollByPollIdAndUserId(req.body.pollId, req.userId, (poll) => {
+    const options = {
+      poll,
+      optionsToResetVotes: 'all'
+    };
+    if (demoPoll) {
+      options.seedVotes = {
+        WEB: () => Math.round(Math.random() * 99) + 1
+      };
+    }
+    insertAnalytics(options, (err) => {
+      if (err) {
         return res.errorHandler('DDB_error');
       }
 
@@ -176,7 +262,7 @@ function insertIntoDDB (req, res, next) {
         makePollActive: !!req.body.isActive,
         isNew: true
       }, (err) => {
-        if(err) {
+        if (err) {
           console.log('insertDataIntoDDB', err);
           return res.errorHandler('DDB_error');
         }
@@ -191,9 +277,42 @@ function insertIntoDDB (req, res, next) {
   });
 }
 
-function successHandler (req, res) {
-  return res.send({pollId: req.body.pollId});
-}
+const successHandler =  async (req, res, next) => {
+  try {
+    const {
+      user: {
+        email
+      },
+      body: {
+        pollId,
+        question,
+        options,
+        type,
+        sources
+      }
+    } = req;
+    const mediums = [];
+    for (const name in sources) {
+      mediums.push(name);
+    }
+    await track({
+      event_type: 'pollCreate',
+      user_id: email,
+      event_properties: {
+        pollId,
+        question,
+        numOptions: options.length,
+        type,
+        mediums
+      }
+    });
+    return res.send({
+      pollId
+    });
+  } catch (e) {
+    next(e);
+  }
+};
 
 const isQuestionMissing = async (req, res, next) => {
   try {
@@ -211,6 +330,7 @@ export default {
   insertIntoDDB,
   prepareData,
   successHandler,
+  gatherDemoWebPollData,
   createPoll: function() {
     return [checkIfActivePollExist, stopWebPoll, createPollInMedias, insertIntoRDS, insertIntoDDB];
   },

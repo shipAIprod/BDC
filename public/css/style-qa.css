@@ -913,6 +913,7 @@ body {
   -webkit-box-align: center;
   -ms-flex-align: center;
   align-items: center;
+  white-space: break-spaces;
 }
 
 .logged-user p {
@@ -1169,7 +1170,7 @@ body {
   -ms-flex-align: center;
   align-items: center;
   margin-bottom: .5rem;
-  color: #acb2c9;
+  color: #7E7E7E;
 }
 
 .answer-author .exicon-user {
@@ -1614,4 +1615,8 @@ body.no-header .grid {
 
 .dropdown-toggle:disabled::after {
   display: none;
+}
+
+.dropdown-user-name-input {
+  white-space: break-spaces;
 }

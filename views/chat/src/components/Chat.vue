@@ -1,7 +1,7 @@
 <template>
   <section id="chat" :class="{ sidebarOpen: sidebarOpen }">
     <transition name="fade">
-      <div v-if="!init" class="loading">
+      <div v-if="!init && chatEnabled" class="loading">
         <div class="v-align">
           <div class="inner">
             <Notification
@@ -15,8 +15,12 @@
     </transition>
     <transition appear name="fade">
       <section v-if="init" class="sidebar" :style="{ backgroundColor: visualSettings.sidebarBackgroundColor }">
-        <Groups />
-        <Users />
+        <div class="groups">
+          <Groups />
+        </div>
+        <div class="users">
+          <Users />
+        </div>
       </section>
     </transition>
     <section class="messenger" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
@@ -76,17 +80,18 @@ export default {
   },
   computed: {
     ...mapGetters([
-      'recentUsers',
-      'groupChannels'
+      'groupChannels',
+      'visualSettings'
     ]),
     ...mapState([
+      'chatEnabled',
+      'demoMode',
       'channelsInit',
       'showingSignUp',
       'activeChannel',
       'channelGroup',
       'ballotWSConnected',
-      'sidebarOpen',
-      'visualSettings'
+      'sidebarOpen'
     ])
   },
   watch: {
@@ -110,11 +115,15 @@ export default {
     },
     ...mapMutations([
       'setSidebarOpen',
-      'showSignUp'
+      'showSignUp',
+      'setChatEnabled',
+      'setDemoMode',
+      'initLocalStorageData'
     ]),
     ...mapActions([
       'loginUser',
       'setChannelGroup',
+      'loadAccountFeatures',
       'loadSettings',
       'loadUsers',
       'loadChannels',
@@ -127,43 +136,43 @@ export default {
     this.name = urlParams.get('name');
     this.avatar = urlParams.get('avatar');
     this.email = urlParams.get('email');
+    this.demo = urlParams.get('demo');
 
-    if (this.group) {
-      this.setChannelGroup(this.group);
+    this.initLocalStorageData();
+    this.setChannelGroup(this.group);
+    this.setDemoMode(this.demo);
+    await this.loadAccountFeatures();
+    if (!this.chatEnabled) {
+      return this.$notify({
+        group: 'app',
+        type: 'error',
+        title: 'Chat Disabled',
+        text: 'Chat has not been enabled for this account. Please contact support.',
+        duration: -1
+      }); 
+    }
+
+    try {
       await Promise.all([
         this.loadSettings(),
         this.loadUsers(),
         this.loadChannels()
-      ])
+      ]);
+    } catch (e) {
+      this.$notify({
+        group: 'app',
+        type: 'error',
+        title: 'Something Went Wrong',
+        text: 'please contact support.',
+        duration: -1
+      });
     }
 
-    if (localStorage.uuid) {
-      try {
-        await this.loginUser({ 
-          name: this.name,
-          avatar: this.avatar,
-          email: this.email
-        });
-      } catch (e) {
-        this.showSignUp(true);
-        this.$notify({
-          group: 'app',
-          type: 'error',
-          title: 'Login Failed',
-          text: 'Please try again'
-        });
-      }
-    } else {
-      if((this.name || '').trim().length >= 2) {
-        await this.signUpUser({ 
-          name: this.name,
-          avatar: this.avatar,
-          email: this.email
-        });
-      } else {
-        this.showSignUp(true);
-      }
-    }
+    await this.loginUser({
+      name: this.name,
+      avatar: this.avatar,
+      email: this.email
+    });
 
     setTimeout(() => {
       this.init = true;
@@ -201,12 +210,24 @@ export default {
     padding: 20px 15px;
     box-sizing: border-box;
     background: #eaebef;
-    overflow: auto;
+    overflow: hidden;
     z-index: 2;
+    display: flex;
+    flex-flow: column;
+    align-items: stretch;
 
     @media only screen and (max-width: 768px) {
       left: -100%;
       width: 100%;
+    }
+
+    .groups {
+      flex: 0 1 auto;
+    }
+
+    .users {
+      position: relative;
+      flex: 1 1 auto;
     }
   }
 

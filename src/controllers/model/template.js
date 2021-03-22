@@ -16,6 +16,7 @@ const getGeneralTemplateModel = function() {
     feedbackLink: '',
     accountName: '',
     eventCode: '',
+    cdnOrigin: process.env.CDN_ORIGIN,
     templateLinks: JSON.stringify({
       staticContent: process.env.STATIC_BASE_PATH,
       pollData: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/data`,
@@ -30,7 +31,8 @@ const getGeneralTemplateModel = function() {
       playBase: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/`,
       nextPoll: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}presentation/poll/next`,
       previousPoll: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}presentation/poll/prev`,
-      getActivePoll: `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/active/`
+      getActivePoll: `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/active/`,
+      trustedDomainsURL: `${process.env.AWS_API_GW_CTRL_API_URL}/api/domains/trusted`
     }),
     gamificationLinks: {},
     viewType: '',
@@ -52,7 +54,8 @@ const getGeneralTemplateModel = function() {
     activeLinkParams: '',
     pollSettingsLink: '',
     previewData: null,
-    lastWebPollId: null
+    lastWebPollId: null,
+    isFreeAccount: false
   };
 };
 

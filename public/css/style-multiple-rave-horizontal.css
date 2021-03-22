@@ -472,6 +472,9 @@ button:focus {
     left: auto;
     right: auto;
     height: auto;
+
+    display: table;
+    height: 100%;
 }
 .embed .poll .bg {
     position: fixed;
@@ -479,6 +482,9 @@ button:focus {
 .embed .main-content {
     position: static;
     min-height: inherit;
+
+    display: table-cell;
+    vertical-align: middle;
 }
 .embed .content {
     position: static;
@@ -495,6 +501,8 @@ button:focus {
 }
 .embed.show-results .main-content {
     margin-left: -100%;
+
+    opacity: 0;
 }
 
 .list-votesx a {
@@ -1457,6 +1465,9 @@ button:focus {
 
 .show-results .overlay-chart {
     left: 0;
+
+    display: table;
+    height: 100%;
 }
 
 .show-results .bg {
@@ -1494,12 +1505,15 @@ button:focus {
 }
 
 .overlay .body {
-    position: absolute;
+    /* position: absolute;
     left: 0;
     top: 60%;
     width: 100%;
     -webkit-transform: translateY(-50%);
-    transform: translateY(-50%);
+    transform: translateY(-50%); */
+
+    display: table-cell;
+    vertical-align: middle;
 }
 
 .overlay .foot {
