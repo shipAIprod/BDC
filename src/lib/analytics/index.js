@@ -1,4 +1,4 @@
-import connection from '../../modules/DDBConnection';
+import ddb from '../../modules/DDBConnection';
 import clients from '../../api/event/clients';
 
 import * as pollApi from '../../api/poll';
@@ -25,7 +25,7 @@ export const edit = async ({ poll, optionsToResetVotes, seedVotes }) => {
   };
 
   const insertIntoAnalytics = async (paramsSources) => {
-    await connection.put(paramsSources).promise();
+    await ddb.put(paramsSources).promise();
     informClientsOfResults();
   };
 
@@ -74,7 +74,7 @@ export const edit = async ({ poll, optionsToResetVotes, seedVotes }) => {
   };
 
   const getExistingAnalytics = () => {
-    return connection
+    return ddb
       .get({
         TableName: 'analytics-option-source',
         Key: {
@@ -89,3 +89,11 @@ export const edit = async ({ poll, optionsToResetVotes, seedVotes }) => {
     ? addNewAnalytics()
     : modifyExistingAnalytics();
 };
+
+export const getResults = async (pollId) =>
+  ddb.get({
+    TableName: 'analytics-option-source',
+    Key: {
+      pollId,
+    },
+  }).promise();

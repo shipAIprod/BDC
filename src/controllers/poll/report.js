@@ -18,7 +18,7 @@ const getVotes = (pollId) => {
   };
   return new Promise((resolve, reject) => {
     if (!pollId) return reject();
-    VotePercentages.getResults(pollId, (data) => {
+    VotePercentages.getResults(pollId, (data) => { // analyticsLib.getResults()
       for (const key of Object.keys(votes)) {
         if (!data || !data.Item || !data.Item[key]) continue;
         collectVotes(data.Item[key], key);

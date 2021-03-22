@@ -1,6 +1,9 @@
 import sequelize from 'sequelize';
 
 import * as get from './get';
+import * as webPollLib from '../webPoll';
+import removePollDDB from '../../controllers/poll/DDB/removePoll';
+import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
 import Poll from '../../models/poll';
 import PollSettings from '../../models/poll_settings';
 import PollQuestion from '../../models/poll_question';
@@ -73,13 +76,12 @@ export const pollPositions = async (userId) => {
   }
 };
 
-export const updateCorrectOptionId = async (data) => {
+export const correctOptionId = async (data) => {
   const options = await get.optionsByQuestionId(data.questionId);
 
   let setOptionId = false;
   data.WEB.correctOptionId = data.WEB.correctOptionId.trim();
 
-  return 
   options.forEach((option) => {
     if (!setOptionId && option.optionText === data.WEB.correctOptionId) {
       data.WEB.correctOptionId = option.id;
@@ -164,4 +166,31 @@ export const pollSettings = async (pollId, data) => {
   } catch (err) {
     throw new BallotError({ id: 'UPDATE_POLL_SETTINGS', message: err });
   }
+};
+
+export const stop = async (pollId, userId) => {
+  await updateByKeyValues(pollId, userId, ['isActive', 'stopDate'], [false, sequelize.fn('NOW')]);
+  const poll = await get.byIdAndUserId(pollId, userId);
+
+  if (poll.poll_setting.scheduled) {
+    await pollSettingByPollId(pollId, { scheduled: false });
+  }
+
+  await removePollDDB({
+    pollId,
+    isDeletion: false,
+    userId
+  });
+
+  await webPollLib.stopPoll(pollId);
+};
+
+export const activate = async (poll, user) => {
+  await updateByKeyValues(poll.id, user.id, ['isActive'], [true]);
+  await insertDataIntoDDB({
+    poll: poll,
+    userData: user,
+    makePollActive: true,
+    isNew: false
+  });
 };

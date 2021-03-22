@@ -1,21 +1,15 @@
 import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
-import insertAnalytics from '../../controllers/poll/DDB/editAnalytics';
 import createFBPoll from '../../controllers/facebook/createPoll';
-import getPoll from '../../controllers/poll/getPoll';
 import removePollDDB from '../../controllers/poll/DDB/removePoll';
-// import errorCodes from '../../errorHandlers/createPoll';
-import * as webPollLib from '../../lib/webPoll';
 import BallotError from '../../lib/errors/BallotError';
 import track from '../../lib/providers/tracking';
 import responseController from '../../controllers/responseLimit';
+import * as analyticsLib from '../../lib/analytics';
 import * as pollLib from '../../lib/poll';
+import * as webPollLib from '../../lib/webPoll';
 
 export const prepareData = (req, res, next) => {
   req.userId = req.user.id;
-  // res.errorHandler = (errorCode) => {
-  //   console.log('errorHandler', errorCode);
-  //   return res.status(errorCodes[errorCode].status).json({ error: errorCodes[errorCode].message});
-  // };
   next();
 };
 
@@ -166,15 +160,10 @@ const insertIntoRDS = async (req, res, next) => {
     && typeof req.body.WEB.correctOptionId !== 'undefined'
     && req.body.WEB.correctOptionId
   ) {
-    updateCorrectOptionId(req.body, (err) => {
-      if (err) {
-        return next(err);
-      }
-      insertPollSettings(req, res, next);
-    });
-  } else {
-    insertPollSettings(req, res, next);
+    await pollLib.update.correctOptionId(req.body);
   }
+
+  insertPollSettings(req, res, next);
 };
 
 export const insertPollSettings = async (req, res, next) => {
@@ -185,23 +174,6 @@ export const insertPollSettings = async (req, res, next) => {
     next(err);
   }
 };
-
-function updateCorrectOptionId (data, clb) {
-  getPoll.getPollOptionsByQuestionId(data.questionId, (err, options) => {
-    if (err) {
-      return clb(err);
-    }
-    let setOptionId = false;
-    data.WEB.correctOptionId = data.WEB.correctOptionId.trim();
-    options.forEach((option) => {
-      if (!setOptionId && option.optionText === data.WEB.correctOptionId) {
-        data.WEB.correctOptionId = option.id;
-        setOptionId = true;
-      }
-    });
-    clb(null);
-  });
-}
 
 export const insertIntoDDB = async (req, res, next) => {
   try {
@@ -225,7 +197,7 @@ export const insertIntoDDB = async (req, res, next) => {
       };
     }
   
-    await insertAnalytics(options);
+    await analyticsLib.edit(options);
     await insertDataIntoDDB({
       poll,
       userData: req.user,

@@ -1,29 +1,6 @@
-import connection from '../../modules/DDBConnection';
-
-// export const getResults = function(pollId, cb) {
-//   const params = {
-//     TableName: 'analytics-option-source',
-//     Key: {
-//       pollId,
-//     },
-//   };
-
-//   connection.get(params, (err, data) => {
-//     if (err) {
-//       console.log(err);
-//     } else {
-//       cb(data);
-//     }
-//   });
-// };
-
-export const getResultsAsync = async (pollId) =>
-  connection.get({
-    TableName: 'analytics-option-source',
-    Key: {
-      pollId,
-    },
-  }).promise();
+import BallotError from '../../lib/errors/BallotError';
+import ddb from '../../modules/DDBConnection';
+import * as analyticsLib from '../../lib/analytics';
 
 const sumVoteCount = function(options) {
   let sum = 0;
@@ -94,7 +71,7 @@ const getOptionsText = function(pollId, callback) {
     },
   };
 
-  connection.query(paramsVote, (err, data) => {
+  ddb.query(paramsVote, (err, data) => {
     if (err) {
       console.error('Unable to query. Error:', JSON.stringify(err, null, 2));
     } else {
@@ -121,17 +98,28 @@ export const calcVotePercentages = (votes, getSum) => {
   return response;
 };
 
-export const getVotePercentages = (req, res) => {
-  if (!req.query.id) {
-    return res.status(400).json({error: 'Missing parameter'});
-  }
-  const getSum = typeof req.query.sum !== 'undefined' && req.query.sum === 'true';
+export const getVotePercentages = async (req, res, next) => {
+  const ERROR_ID = 'GET_VOTE_PERCENTAGES';
+  try {
+    const { id, sum } = req.query;
+    if (!id) {
+      throw new BallotError({
+        id: ERROR_ID,
+        message: 'Missing parameter',
+        statusCode: 400
+      });
+    }
 
-  getResults(+req.query.id, (data) => {
+    const getSum = typeof sum !== 'undefined' && sum === 'true';
+    const data = await analyticsLib.getResults(+id);
+
     let response = calcVotePercentages(data.Item, getSum);
     if (!getSum) {
       response = response.percentages;
     }
-    res.status(200).json(response);
-  });
+
+    res.json(response);
+  } catch (err) {
+    next(err);
+  }
 };

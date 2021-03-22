@@ -2,6 +2,8 @@ import { Op } from 'sequelize';
 
 import Group from '../../models/group';
 import Plan from '../../models/plan';
+import PollQuestion from '../../models/poll_question';
+import PollOption from '../../models/poll_option';
 import Poll from '../../models/poll';
 import PlanTier from '../../models/plan_tier';
 import Stream from '../../models/stream';
@@ -311,5 +313,22 @@ export const findByEmailOrSocialId = async (email, socialId) => {
       message: err,
       statusCode: 500
     });
+  }
+};
+
+export const findAll = async () => {
+  try {
+    return await User.findAll({
+      order: [
+        ['id', 'DESC']
+      ],
+      include: [
+        { model: Poll, include: { model: PollQuestion, include: PollOption } }
+      ],
+      raw: true,
+      nest: true
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'FIND_ALL_USERS', message: err });
   }
 };
