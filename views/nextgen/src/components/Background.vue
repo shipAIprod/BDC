@@ -1,6 +1,6 @@
 <template>
   <section>
-    <div class="swbg" :style="{ backgroundImage: `url('${backgroundURL}')` }"></div>
+    <div class="swbg" :style="{ background: background }"></div>
     <AnimatedBackground v-if="showAnimatedBackground" />
   </section>
 </template>
@@ -17,9 +17,7 @@ export default {
   props: {
   },
   computed: {
-    ...mapGetters('poll', [
-      'backgroundURL'
-    ]),
+    ...mapGetters(['background']),
     showAnimatedBackground () {
       return this.$store.state.showAnimatedBackground
     }

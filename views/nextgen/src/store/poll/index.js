@@ -20,6 +20,9 @@ export default {
     fontProvider: 'google',
     generalLimit: 1,
     fontId: 'Open Sans',
+    questionTextColor: '#FFFFFF',
+    answerBackgroundColor: '#FFFFFF',
+    answerTextColor: '#FFFFFF',
     WEBIsHorizontal: false,
     WEBMultiSelect: false,
     stayTunedBackground: null,
@@ -419,7 +422,11 @@ export default {
               WEBBackgroundURI: state.previewData.poll_setting.WEBBackgroundURI,
               fontId: state.previewData.poll_setting.fontId,
               WEBIsHorizontal: state.previewData.poll_setting.WEBIsHorizontal,
-              WEBMultiSelect: state.previewData.poll_setting.WEBMultiSelect
+              WEBMultiSelect: state.previewData.poll_setting.WEBMultiSelect,
+              questionTextColor: state.previewData.poll_setting.questionTextColor,
+              answerBackgroundColor: state.previewData.poll_setting.answerBackgroundColor,
+              answerTextColor: state.previewData.poll_setting.answerTextColor,
+              cornerStyle: state.previewData.poll_setting.cornerStyle
             },
             poll_questions: [{
               question: state.previewData.poll_questions[0].question,
