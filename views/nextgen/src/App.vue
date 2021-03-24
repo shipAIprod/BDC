@@ -200,14 +200,15 @@ export default {
       return query;
     },
     async checkAuth() {
-      if (this.isGamificationEnabled && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName))) {
+      if ((this.isGamificationEnabled && this.isAuthenticated) ||
+      !(this.isGamificationEnabled && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName)))) {
+        window.parent.postMessage({
+          auth: true
+        }, '*');
+      } else {
         this.switchView('signup');
         window.parent.postMessage({
           auth: false
-        }, '*');
-      } else {
-        window.parent.postMessage({
-          auth: true
         }, '*');
       }
     },
