@@ -1,6 +1,6 @@
 import tokenLib from '../../lib/token';
 
-const createStore = (req, res) => {
+export const create = (req, res) => {
   tokenLib.create(({ id, secret }) => {
     res.json({
       id,
@@ -9,7 +9,7 @@ const createStore = (req, res) => {
   });
 };
 
-const setMessage = (req, res) => {
+export const setMessage = (req, res) => {
   const { id, message } = req.body;
   if (typeof id !== 'string' ||
     id.length !== 36 ||
@@ -23,7 +23,7 @@ const setMessage = (req, res) => {
   );
 };
 
-const getMessage = (req, res) => {
+export const getMessage = (req, res) => {
   const { id, secret } = req.query;
   if (typeof id !== 'string' ||
     id.length !== 36 ||
@@ -34,10 +34,4 @@ const getMessage = (req, res) => {
   tokenLib.getMessage({ id, secret }, (err, message) =>
     err ? res.status(err.code).end() : res.json(message)
   );
-};
-
-export default {
-  create: createStore,
-  setMessage,
-  getMessage
 };

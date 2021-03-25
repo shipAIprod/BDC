@@ -2,38 +2,51 @@ import connection from '../../../modules/DDBConnection';
 import TwitterHashtags from './twitterHashtags';
 import getPoll from '../getPoll';
 import clients from '../../../api/event/clients';
+import BallotError from '../../../lib/errors/BallotError';
 
-const removePollFromPollTable = (pollId) => {
-  const params = {
-    TableName: 'poll',
-    Key: {
-      pollId,
-    },
-  };
-  return connection.delete(params).promise();
+const removePollFromPollTable = async (pollId) => {
+  try {
+    const params = {
+      TableName: 'poll',
+      Key: {
+        pollId: +pollId,
+      },
+    };
+    return await connection.delete(params).promise();
+  } catch (err) {
+    throw new BallotError({ id: 'REMOVE_POLL_FROM_POLL_TABLE', message: err });
+  }
 };
 
-const removePollFromWebPollTable = (pollId, isDeletion) => {
-  if (!isDeletion) return false;
-  const params = {
-    TableName: 'web-poll',
-    Key: {
-      pollId,
-    },
-  };
+const removePollFromWebPollTable = async (pollId, isDeletion) => {
+  try {
+    if (!isDeletion) return false;
+    const params = {
+      TableName: 'web-poll',
+      Key: {
+        pollId: +pollId,
+      },
+    };
+    
+    return await connection.delete(params).promise();
+  } catch (err) {
+    throw new BallotError({ id: 'REMOVE_POLL_FROM_WEB_TABLE', message: err });
+  }
+};
+
+const removePollId = async (pollId) => {
+  try {
+    const params = {
+      TableName: 'active-poll-ids',
+      Key: {
+        pollId: +pollId,
+      },
+    };
   
-  return connection.delete(params).promise();
-};
-
-const removePollId = (pollId) => {
-  const params = {
-    TableName: 'active-poll-ids',
-    Key: {
-      pollId,
-    },
-  };
-
-  return connection.delete(params).promise();
+    return await connection.delete(params).promise();
+  } catch (err) {
+    throw new BallotError({ id: 'REMOVE_POLL_ID', message: err });
+  }
 };
 
 const notifyClients = (userId, callback) => {
@@ -54,8 +67,8 @@ const notifyClientsAsync = (userId) => {
   });
 };
 
-const removePoll = async ({ pollId, isDeletion, userId }) => {
-  await Promise.all([
+const removePoll = ({ pollId, isDeletion, userId }) => {
+  return Promise.all([
     removePollId(pollId),
     removePollFromPollTable(pollId),
     removePollFromWebPollTable(pollId, isDeletion),

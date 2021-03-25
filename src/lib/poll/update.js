@@ -1,4 +1,4 @@
-import sequelize from 'sequelize';
+import sequelize, { Op } from 'sequelize';
 
 import * as get from './get';
 import * as webPollLib from '../webPoll';
@@ -28,22 +28,17 @@ export const updateByKeyValues = async (pollId, userId, keys = [], values = []) 
       });
     }
   
-    const poll = await get.byIdAndUserId(pollId, userId);
-  
-    if (!poll) {
-      throw new BallotError({
-        id: ERROR_ID,
-        message: 'Poll not found',
-        statusCode: 404
-      });
-    }
-  
     const data = {};
-    for (let i = 0; i < keys; i++) {
+    for (let i = 0; i < keys.length; i++) {
       data[keys[i]] = values[i];
     }
-  
-    return await poll.update(data);
+
+    return await Poll.update(data, {
+      where: {
+        id: +pollId,
+        userId: +userId
+      }
+    });
   } catch (err) {
     if (err instanceof BallotError) throw err;
     throw new BallotError({ id: ERROR_ID, message: err });
@@ -192,5 +187,68 @@ export const activate = async (poll, user) => {
     userData: user,
     makePollActive: true,
     isNew: false
+  });
+};
+
+export const positionsOnPollDeletion = async (pollId, userId) => {
+  const ERROR_ID = 'POSITIONS_ON_POLL_DELETION';
+  try {
+    const pollData = await Poll.findOne({
+      where: {
+        id: +pollId,
+      },
+    });
+  
+    if (!pollData || !pollData.position) {
+      throw new BallotError({
+        id: ERROR_ID,
+        message: 'Not found',
+        statusCode: 404
+      });
+    }
+  
+    return await Poll.update({
+      position: sequelize.literal('position - 1'),
+    }, {
+      where: {
+        position: {
+          [Op.gt]: pollData.position,
+        },
+        userId: +userId,
+        isDeleted: false,
+      },
+    });
+  } catch (err) {
+    if (err instanceof BallotError) throw err;
+    throw new BallotError({ id: ERROR_ID, message: err });
+  }
+};
+
+export const pollPosition = async ({ userId, pollId, oldPosition, newPosition }) => {
+  if (oldPosition === newPosition) return;
+
+  const positionChange = (oldPosition < newPosition)
+    ? sequelize.literal('position - 1')
+    : sequelize.literal('position + 1');
+  const positionQuery = oldPosition < newPosition
+    ? { [Op.gt]: oldPosition, [Op.lte]: newPosition }
+    : { [Op.gte]: newPosition, [Op.lt]: oldPosition };
+  
+  await Poll.update({
+    position: positionChange,
+  }, {
+    where: {
+      userId,
+      position: positionQuery,
+    },
+  });
+
+  await Poll.update({
+    position: newPosition,
+  }, {
+    where: {
+      userId,
+      id: pollId,
+    },
   });
 };

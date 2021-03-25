@@ -1,3 +1,4 @@
+import BallotError from '../../../lib/errors/BallotError';
 import connection from '../../../modules/DDBConnection';
 
 const batchWriteIntoDDB = (params) => connection.batchWrite(params).promise();
@@ -9,8 +10,8 @@ function getDeleteRequestData(data) {
     options.push({
       DeleteRequest: {
         Key: {
-          "hashtag": data[index].hashtag,
-          "optionId": +data[index].optionId
+          hashtag: data[index].hashtag,
+          optionId: +data[index].optionId
         }
       }
     });
@@ -25,9 +26,9 @@ function getAddRequestData(poll, data) {
     options.push({
       PutRequest: {
         Item: {
-          "hashtag": data[index].TWHashtag,
-          "optionId": +data[index].id,
-          "pollId": +poll.id,
+          hashtag: data[index].TWHashtag,
+          optionId: +data[index].id,
+          pollId: +poll.id,
         }
       }
     });
@@ -54,18 +55,22 @@ const removeHelper = (data) => {
 };
 
 const remove = async (pollId) => {
-  const params = {
-    TableName: "active-twitter-polls",
-    IndexName: "pollId-index",
-    KeyConditionExpression: "pollId = :pollId",
-    ExpressionAttributeValues: {
-      ":pollId": +pollId,
-    }
-  };
-  const data = await connection.query(params).promise();
-  if (!data || !data.Items) return null;
-
-  return removeHelper(data.Items);
+  try {
+    const params = {
+      TableName: 'active-twitter-polls',
+      IndexName: 'pollId-index',
+      KeyConditionExpression: 'pollId = :pollId',
+      ExpressionAttributeValues: {
+        ':pollId': +pollId,
+      }
+    };
+    const data = await connection.query(params).promise();
+    if (!data || !data.Items) return null;
+  
+    return await removeHelper(data.Items);
+  } catch (err) {
+    throw new BallotError({ id: 'REMOVE_FROM_TWITTER_TABLE', message: err });
+  }
 };
 
 const add = (poll) => {

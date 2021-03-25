@@ -3,7 +3,7 @@ import expressJwt from 'express-jwt';
 
 import config from '../../config/environment';
 import authApi from '../../api/auth';
-import tokenApi from '../../api/token';
+import * as tokenApi from '../../api/token';
 import * as userApi from '../../api/users';
 import registrationApi from '../../api/registration';
 import * as planApi from '../../api/plans';

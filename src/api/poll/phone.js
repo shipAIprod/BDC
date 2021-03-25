@@ -26,7 +26,7 @@ export const requestPhoneNumber = (req, res, next) => {
 
     countryLib.sendRequestMessage(email, country.name);
 
-    res.status(204).end();
+    res.sendStatus(204);
   } catch (err) {
     next(err);
   }

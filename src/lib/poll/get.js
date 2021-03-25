@@ -147,8 +147,8 @@ export const byIdAndUserId = async (pollId, userId) => {
   try {
     const poll = await Poll.findOne({
       where: {
-        id: pollId,
-        userId,
+        id: +pollId,
+        userId: +userId,
         isDeleted: false,
       },
       include: [

@@ -370,7 +370,11 @@ const giveInitialPlan = async (req, res, next) => {
     await usersLib.updatePlanId(userId, freePlan.id);
     req.data.planId = freePlan.id;
     req.data.id = userId;
-    emailLib.sendPlanChangeEmail('New user registered', req.data, freePlan);
+    emailLib.sendPlanChangeEmail({
+      subject: 'New user registered',
+      user: req.data,
+      plan: freePlan
+    });
     next();
   } catch (err) {
     next(err);

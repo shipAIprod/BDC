@@ -20,7 +20,7 @@ export const stopPoll = async (pollId) => {
     return await ddb.update({
       TableName: 'web-poll',
       Key: {
-        pollId
+        pollId: +pollId
       },
       UpdateExpression: 'SET isActive = :isActive, stopTimeStamp = :stopTimeStamp',
       ExpressionAttributeValues: {
@@ -32,4 +32,4 @@ export const stopPoll = async (pollId) => {
   } catch (e) {
     throw new BallotError({ message: e, id: 'STOP_DDB_POLL', statusCode: 400 });
   }
-}
+};
