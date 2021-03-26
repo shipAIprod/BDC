@@ -17,7 +17,7 @@ export default {
   props: {
   },
   computed: {
-    ...mapGetters('poll', ['background']),
+    ...mapGetters('poll', ['backgroundURL']),
     showAnimatedBackground () {
       return this.$store.state.showAnimatedBackground
     }
