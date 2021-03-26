@@ -287,6 +287,7 @@ export default {
       this.checkAuthentication ? this.loadHashSettings() : this.switchView('signup');
     });
     if (!await this.checkAuth()) {
+      this.getGroup();
       this.switchView('signup');
       return;
     }
