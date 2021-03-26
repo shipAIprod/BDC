@@ -167,7 +167,17 @@ export default {
       }
     },
     async checkAuthentication(isAuthenticated) {
-      isAuthenticated && (await this.init());
+      try {
+        isAuthenticated && (await this.init());
+      } catch (e) {
+        this.$notify({
+          group: 'general',
+          title: 'Loading failed',
+          type: 'error',
+          text: 'Failed to load the poll',
+          duration: -1
+        });
+      }
     }
   },
   methods: {
