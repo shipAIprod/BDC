@@ -28,8 +28,7 @@
 <script>
 import {
   mapState,
-  mapMutations,
-  mapActions
+  mapMutations
 } from 'vuex';
 
 import ThankYou from './ThankYou';

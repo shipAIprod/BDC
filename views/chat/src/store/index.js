@@ -283,14 +283,14 @@ export default new Vuex.Store({
         channel.subscribed = true;
       }
     },
-    startTyping(state, func) {
-      func();
-      state.typingInterval = setInterval(func, 5000);
-    },
-    stopTyping(state) {
-      clearInterval(state.typingInterval);
-      state.typingInterval = undefined;
-    },
+    // startTyping(state, func) {
+    //   func();
+    //   state.typingInterval = setInterval(func, 5000);
+    // },
+    // stopTyping(state) {
+    //   clearInterval(state.typingInterval);
+    //   state.typingInterval = undefined;
+    // },
     incrementChannelNotification(state, { channelId, senderUuid }) {
       const channel = state.channels.find(({ id }) => id === channelId);
       if (
@@ -310,21 +310,21 @@ export default new Vuex.Store({
       const channel = state.channels.find(({ id }) => id === channelId);
       channel.messages = channel.messages.filter((message) => message.id !== timeToken);
     },
-    filterTypingUsers(state, channelId) {
-      const channel = state.channels.find(({ id }) => id === channelId);
-      channel.typingUsers = channel.typingUsers.filter((user) => user);
-    },
-    addTypingUserToChannel(state, { channelId, user }) {
-      const channel = state.channels.find(({ id }) => id === channelId);
-      !channel.typingUsers
-        .filter((typingUser) => typingUser)
-        .some(({ uuid }) => uuid === user.uuid) && channel.typingUsers.push(user);
-    },
-    removeTypingUserFromChannel(state, { channelId, userUuid }) {
-      const channel = state.channels.find(({ id }) => id === channelId);
-      const userIndex = channel.typingUsers.findIndex(({ uuid }) => uuid === userUuid);
-      userIndex !== -1 && channel.typingUsers.splice(userIndex, 1);
-    },
+    // filterTypingUsers(state, channelId) {
+    //   const channel = state.channels.find(({ id }) => id === channelId);
+    //   channel.typingUsers = channel.typingUsers.filter((user) => user);
+    // },
+    // addTypingUserToChannel(state, { channelId, user }) {
+    //   const channel = state.channels.find(({ id }) => id === channelId);
+    //   !channel.typingUsers
+    //     .filter((typingUser) => typingUser)
+    //     .some(({ uuid }) => uuid === user.uuid) && channel.typingUsers.push(user);
+    // },
+    // removeTypingUserFromChannel(state, { channelId, userUuid }) {
+    //   const channel = state.channels.find(({ id }) => id === channelId);
+    //   const userIndex = channel.typingUsers.findIndex(({ uuid }) => uuid === userUuid);
+    //   userIndex !== -1 && channel.typingUsers.splice(userIndex, 1);
+    // },
     setSidebarOpen(state, isOpen) {
       state.sidebarOpen = isOpen;
     },
@@ -450,23 +450,23 @@ export default new Vuex.Store({
           break;
       }
     },
-    startTyping({ state, commit }) {
-      !state.typingInterval && !state.demoMode && commit('startTyping', () => {
-        state.chatApi.signal({
-          message: 'typing_on',
-          channel: state.activeChannel.id
-        });
-      });
-    },
-    stopTyping({ state, commit }) {
-      if (state.typingInterval) {
-        state.chatApi.signal({
-          message: 'typing_off',
-          channel: state.activeChannel.id
-        });
-        commit('stopTyping');
-      }
-    },
+    // startTyping({ state, commit }) {
+    //   !state.typingInterval && !state.demoMode && commit('startTyping', () => {
+    //     state.chatApi.signal({
+    //       message: 'typing_on',
+    //       channel: state.activeChannel.id
+    //     });
+    //   });
+    // },
+    // stopTyping({ state, commit }) {
+    //   if (state.typingInterval) {
+    //     state.chatApi.signal({
+    //       message: 'typing_off',
+    //       channel: state.activeChannel.id
+    //     });
+    //     commit('stopTyping');
+    //   }
+    // },
     setActiveChannelById({ dispatch, getters }, channelId) {
       const channel = getters.channelById(channelId);
       if (channel) {
@@ -749,7 +749,7 @@ export default new Vuex.Store({
     async loadUsers({ dispatch, commit, state }) {
       try {
         const { data: users } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guests`)
-        commit('setUsers', users.map(({ id: uuid, name, email, custom: { avatar, sponsor } }) => {
+        commit('setUsers', users.map(({ userId: uuid, name, email, avatar, sponsor }) => {
           return new User({
             uuid,
             name,
@@ -841,35 +841,35 @@ export default new Vuex.Store({
             Sentry.captureException(e);
           }
         },
-        signal: (e) => {
-          try {
-            const typingId = `${e.channel}_${e.publisher}`;
-            commit('filterTypingUsers', e.channel);
-            switch(e.message) {
-              case 'typing_on':
-                commit('addTypingUserToChannel', {
-                  channelId: e.channel,
-                  user: getters.userById(e.publisher)
-                });
-                clearTimeout(state.typingAfkIntervals[typingId]);
-                state.typingAfkIntervals[typingId] = setTimeout(() => {
-                  commit('removeTypingUserFromChannel', {
-                    channelId: e.channel,
-                    userUuid: e.publisher
-                  });
-                }, 10000);
-                break;
-              case 'typing_off':
-                commit('removeTypingUserFromChannel', {
-                  channelId: e.channel,
-                  userUuid: e.publisher
-                });
-                break;
-            }
-          } catch (e) {
-            Sentry.captureException(e);
-          }
-        },
+        // signal: (e) => {
+        //   try {
+        //     const typingId = `${e.channel}_${e.publisher}`;
+        //     commit('filterTypingUsers', e.channel);
+        //     switch(e.message) {
+        //       case 'typing_on':
+        //         commit('addTypingUserToChannel', {
+        //           channelId: e.channel,
+        //           user: getters.userById(e.publisher)
+        //         });
+        //         clearTimeout(state.typingAfkIntervals[typingId]);
+        //         state.typingAfkIntervals[typingId] = setTimeout(() => {
+        //           commit('removeTypingUserFromChannel', {
+        //             channelId: e.channel,
+        //             userUuid: e.publisher
+        //           });
+        //         }, 10000);
+        //         break;
+        //       case 'typing_off':
+        //         commit('removeTypingUserFromChannel', {
+        //           channelId: e.channel,
+        //           userUuid: e.publisher
+        //         });
+        //         break;
+        //     }
+        //   } catch (e) {
+        //     Sentry.captureException(e);
+        //   }
+        // },
         file: (e) => {
           try {
             dispatch('addMessageToChannel', {

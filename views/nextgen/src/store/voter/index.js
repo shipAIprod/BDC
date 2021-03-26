@@ -168,6 +168,7 @@ export default {
         commit('setAuthState', true);
         commit('setAuthType', 'email'); //@todo add support for social networks
         commit('setName', name);
+        commit('setAuthState', !!voterId);
       } catch (e) {
         throw new Error(e);
       }
@@ -187,7 +188,7 @@ export default {
          rank,
          name,
          voterId
-        }} = await axios.get(`${state.gamificationLinks.voterInfo}${path}${getters.userId}`,
+        }} = await axios.get(`${state.gamificationLinks.voterInfo}${path}${localStorage.userId}`,
           {
             params: {
               accountName: accountName

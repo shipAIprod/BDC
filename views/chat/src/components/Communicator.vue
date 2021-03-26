@@ -83,7 +83,7 @@
         />
       </div>
     </form>
-    <div class="typing">{{whoIsTyping}}</div>
+    <!-- <div class="typing">{{whoIsTyping}}</div> -->
   </section>
 </template>
 
@@ -131,19 +131,19 @@ export default {
     supportsMessageAttachments() {
       return this.visualSettings.messageAttachments && !this.demoMode;
     },
-    whoIsTyping() {
-      const users = this.activeChannel.typingUsers.filter((user) => {
-        return user && user.uuid !== this.activeUser.uuid;
-      }); 
-      if(users.length === 0) {
-        return '';
-      }
-      let text = users.map(({ name }) => name).slice(0,2).join(users.length > 2 ? ', ' : ' and ');
-      text += users.length > 2 ? ` and ${users.length - 2} other${users.length - 2 > 1 ? 's' : ''}` : '';
-      text += ` ${users.length > 1 ? 'are' : 'is'}`;
-      text += ' typing...';
-      return text;
-    },
+    // whoIsTyping() {
+    //   const users = this.activeChannel.typingUsers.filter((user) => {
+    //     return user && user.uuid !== this.activeUser.uuid;
+    //   }); 
+    //   if(users.length === 0) {
+    //     return '';
+    //   }
+    //   let text = users.map(({ name }) => name).slice(0,2).join(users.length > 2 ? ', ' : ' and ');
+    //   text += users.length > 2 ? ` and ${users.length - 2} other${users.length - 2 > 1 ? 's' : ''}` : '';
+    //   text += ` ${users.length > 1 ? 'are' : 'is'}`;
+    //   text += ' typing...';
+    //   return text;
+    // },
     ...mapGetters([
       'visualSettings'
     ]),
@@ -162,9 +162,9 @@ export default {
   },
   methods: {
     ...mapActions([
-      'sendMessage',
-      'stopTyping',
-      'startTyping'
+      'sendMessage'
+      // 'stopTyping',
+      // 'startTyping'
     ]),
     attachFile(e) {
       e.preventDefault();
@@ -210,14 +210,14 @@ export default {
       this.message += emoji.native;
     },
     keyUp() {
-      if (this.message.length === 0) {
-        return this.stopTyping();
-      }
+      // if (this.message.length === 0) {
+      //   return this.stopTyping();
+      // }
       
       if (this.visualSettings.messageEmojis) {
         this.message = this.processEmojis(this.message);
       }
-      this.startTyping();
+      // this.startTyping();
     },
     processEmojis(text) {
       for(let key in CUSTOM_EMOJIS) {
@@ -245,7 +245,6 @@ export default {
         this.removeAttachment();
         this.$refs.picker.blur();
       } catch (e) {
-        console.log(e);
         this.$notify({
           group: 'app',
           type: 'error',

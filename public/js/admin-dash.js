@@ -774,11 +774,11 @@ const fillUserList = function(accountName) {
   if (!accountName) return;
   getUserList(accountName, function(data) {
     $('.user-list table tr:gt(0)').remove();
+    $('#chatUserCount').text(data.length);
     if (!data.length) {
       $('.user-list table').append($('.template .empty-user-list').clone());
       return;
     }
-    $('#chatUserCount').text(data.length);
     data.forEach((row) => addUserRow(row));
     users = data;
   });
