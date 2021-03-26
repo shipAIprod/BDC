@@ -134,7 +134,8 @@ export default {
       'websocketConnected'
     ]),
     ...mapGetters('voter', [
-      'isGamificationEnabled'
+      'isGamificationEnabled',
+      'checkAuthentication'
     ])
   },
   watch: {
@@ -165,6 +166,19 @@ export default {
     templateName(name) {
       if (name !== 'nextGen') {
         window.location.reload();
+      }
+    },
+    async checkAuthentication(isAuthenticated) {
+      try {
+        isAuthenticated && (await this.init());
+      } catch (e) {
+        this.$notify({
+          group: 'general',
+          title: 'Loading failed',
+          type: 'error',
+          text: 'Failed to load the poll',
+          duration: -1
+        });
       }
     }
   },
@@ -200,16 +214,37 @@ export default {
       return query;
     },
     async checkAuth() {
-      if ((this.isGamificationEnabled && this.isAuthenticated) ||
-      !(this.isGamificationEnabled && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName)))) {
-        window.parent.postMessage({
-          auth: true
-        }, '*');
-      } else {
-        this.switchView('signup');
-        window.parent.postMessage({
-          auth: false
-        }, '*');
+      const auth = (this.isGamificationEnabled && this.isAuthenticated) ||
+      !(this.isGamificationEnabled && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName)));
+      window.parent.postMessage({
+        auth
+      }, '*');
+      return auth;
+    },
+    async init() {
+      try {
+        this.getGroup();
+        this.loadFont({
+          id: this.fontId,
+          provider: this.fontProvider
+        });
+        await this.loadPollSettings();
+        this.loadHashSettings();
+        if (this.isGamificationEnabled && this.view === 'poll') {
+          window.parent.postMessage({
+            pollSettingsReady: true
+          }, '*');
+        }
+        await this.loadPollResults();
+        this.viewType === 'nextPoll' && this.setStartTime(Date.now());
+      } catch (e) {
+        Vue.notify({
+          group: 'general',
+          title: 'Setup failed',
+          type: 'error',
+          text: e.message.replace(`${e.name}:`, ''),
+          duration: 5000
+        });
       }
     },
     postMessageListener(event) {
@@ -249,39 +284,18 @@ export default {
       duration: -1
     });
     window.addEventListener('hashchange', async () => {
-      this.loadHashSettings();
-      await this.checkAuth();
+      this.checkAuthentication ? this.loadHashSettings() : this.switchView('signup');
     });
-    this.loadHashSettingsView();
-    this.getGroup();
-    try {
-      this.loadFont({
-        id: this.fontId,
-        provider: this.fontProvider
-      });
-      await this.loadPollSettings();
-      this.loadHashSettings();
-      if (this.isGamificationEnabled && this.view === 'poll') {
-        window.parent.postMessage({
-          pollSettingsReady: true
-        }, '*');
-      }
-      await this.loadPollResults();
-      await this.checkAuth();
-      this.viewType === 'nextPoll' && this.setStartTime(Date.now());
-    } catch (e) {
-      Vue.notify({
-        group: 'general',
-        title: 'Setup failed',
-        type: 'error',
-        text: e.message.replace(`${e.name}:`, ''),
-        duration: 5000
-      });
+    if (!await this.checkAuth()) {
+      this.getGroup();
+      this.switchView('signup');
+      return;
     }
     if (this.isGamificationEnabled) {
       await this.loadTrustedDomains();
       addEventListener('message', (e) => this.postMessageListener(e), false);
     }
+    await this.init();
   }
 }
 </script>

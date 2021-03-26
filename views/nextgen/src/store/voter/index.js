@@ -44,6 +44,9 @@ export default {
     },
     isGamificationEnabled: (state) => {
       return state.gamify.enabled;
+    },
+    checkAuthentication: (state) => {
+      return !(state.gamify.enabled && !state.skipAuthentication && !state.isAuthenticated);
     }
   },
   mutations: {
@@ -162,6 +165,7 @@ export default {
         commit('setView', state.hashSettings.view || 'poll');
         commit('setAuthorizationToken', authorizationToken);
         commit('setVoterId', voterId);
+        commit('setAuthState', true);
         commit('setAuthType', 'email'); //@todo add support for social networks
         commit('setName', name);
         commit('setAuthState', !!voterId);
@@ -263,9 +267,6 @@ export default {
       timer && commit('setTimer', period);
       timer && commit('setPeriod', period);
       startTime && commit('setStartTime', startTime);
-    },
-    timeExpired() {
-      console.log('timeExpired'); // @todo
     }
   }
 };
