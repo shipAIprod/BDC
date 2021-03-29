@@ -379,7 +379,7 @@ h2 {
           line-height: 14px;
           font-size: 10px;
           border-radius: 7px;
-          padding: 0 4px;
+          padding: 0 6px;
           background: #fff;
           color: #000;
         }
