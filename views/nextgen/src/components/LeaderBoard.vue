@@ -5,7 +5,8 @@
         <h2>Leaderboard</h2>
         <transition-group appear name="option-list" tag="ul">
           <li
-            :class="[`option-list swpoll-vote item${index + 1} showanswer`, { 'self': ranking.self }]"
+            class="option-list swpoll-vote showanswer"
+            :class="[`item${index + 1}`, { self: ranking.self }]"
             v-for="(ranking, index) in getLeaderboardList" :key="ranking.voterId"
           >
             <div class="swbar">
@@ -20,7 +21,7 @@
               </div>
             </div>
             <div class="text">
-              <p>{{ranking.name}}</p>
+              <p>{{ranking.name}} {{ranking.self}}</p>
             </div>
           </li>
         </transition-group>
@@ -409,6 +410,24 @@ h2 {
             }
           }
         }
+
+        &.self {
+          background: rgba(0,215,255,0.9);
+          .swimg {
+            background: #fff;
+          }
+          .text {
+            p {
+              color: #fff;
+            }
+          }
+          .swperc {
+            .swvalue {
+              color: #fff;
+            }
+          }
+        }
+
         &:nth-child(5),
         &:nth-child(6) {
           @media screen and (max-width: 768px) {
