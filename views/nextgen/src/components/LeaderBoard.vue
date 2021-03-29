@@ -375,12 +375,11 @@ h2 {
           position: absolute;
           top: -4px;
           right: -4px;
-          height: 12px;
-          line-height: 12px;
-          font-size: 8px;
-          border-radius: 6px;
+          height: 14px;
+          line-height: 14px;
+          font-size: 10px;
+          border-radius: 7px;
           padding: 0 4px;
-          text-transform: uppercase;
           background: #fff;
           color: #000;
         }
