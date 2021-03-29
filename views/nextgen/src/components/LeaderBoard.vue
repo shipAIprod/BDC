@@ -5,7 +5,7 @@
         <h2>Leaderboard</h2>
         <transition-group appear name="option-list" tag="ul">
           <li
-            :class="[`option-list swpoll-vote item${index + 1} showanswer`]"
+            :class="[`option-list swpoll-vote item${index + 1} showanswer`, { 'self': ranking.self }]"
             v-for="(ranking, index) in getLeaderboardList" :key="ranking.voterId"
           >
             <div class="swbar">
@@ -52,6 +52,7 @@ export default {
         rankings.splice(4, 2);
       }
       const voter = rankings.find(({ voterId }) => voterId === this.voterId);
+      voter.self = true;
       if (voter) {
         return this.roundPoints(rankings);
       }
@@ -61,8 +62,9 @@ export default {
         voterId: this.voterId,
         points: this.points,
         name: this.name,
-        rank: this.rank
-      })
+        rank: this.rank,
+        self: true
+      });
       return this.roundPoints(rankings);
     },
     ...mapState('poll', [
