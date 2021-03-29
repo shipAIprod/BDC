@@ -23,6 +23,7 @@
             <div class="text">
               <p>{{ranking.name}} {{ranking.self}}</p>
             </div>
+            <div class="you" v-if="ranking.self">You</div>
           </li>
         </transition-group>
       </div>
@@ -359,6 +360,7 @@ h2 {
       }
 
       .swpoll-vote {
+        position: relative;
         width: calc(33.3333% - 10px);
         margin-left: 0;
         margin-right: 10px;
@@ -367,6 +369,20 @@ h2 {
           width: 100%;
           margin-right: 17px;
           padding-right: 0;
+        }
+
+        .you {
+          position: absolute;
+          top: -4px;
+          right: -4px;
+          height: 12px;
+          line-height: 12px;
+          font-size: 8px;
+          border-radius: 6px;
+          padding: 0 4px;
+          text-transform: uppercase;
+          background: #fff;
+          color: #000;
         }
 
         .text {
