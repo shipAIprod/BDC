@@ -21,7 +21,7 @@
               </div>
             </div>
             <div class="text">
-              <p>{{ranking.name}} {{ranking.self}}</p>
+              <p>{{ranking.name}}</p>
             </div>
             <div class="you" v-if="ranking.self">You</div>
           </li>
