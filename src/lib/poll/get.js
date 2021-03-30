@@ -117,7 +117,7 @@ const getUserLogo = (userId) =>
 
 export const byId = async (pollId, getLogo = true) => {
   try {
-    const poll = await Poll.findOne({
+    const pollModel = await Poll.findOne({
       where: {
         id: pollId,
         isDeleted: 0
@@ -128,10 +128,10 @@ export const byId = async (pollId, getLogo = true) => {
           include: PollOption
         },
         PollSettings,
-      ],
-      raw: true,
-      nest: true
+      ]
     });
+
+    const poll = pollModel.toJSON();
 
     if (getLogo) {
       const logo = await getUserLogo(poll.userId);
