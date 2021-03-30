@@ -54,8 +54,8 @@ export default {
         rankings.splice(4, 2);
       }
       const voter = rankings.find(({ voterId }) => voterId === this.voterId);
-      voter.self = true;
       if (voter) {
+        voter.self = true;
         return this.roundPoints(rankings);
       }
 
