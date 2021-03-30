@@ -2,12 +2,14 @@ import sequelize, { Op } from 'sequelize';
 
 import * as get from './get';
 import * as webPollLib from '../webPoll';
-import removePollDDB from '../../controllers/poll/DDB/removePoll';
-import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
 import Poll from '../../models/poll';
 import PollSettings from '../../models/poll_settings';
 import PollQuestion from '../../models/poll_question';
 import BallotError from '../errors/BallotError';
+import updatePoll from './DDB/updatePoll';
+import ddb from '../../modules/DDBConnection';
+import * as remove from './remove';
+import * as create from './create';
 
 export const updateByKeyValues = async (pollId, userId, keys = [], values = []) => {
   const ERROR_ID = 'UPDATE_BY_KEY_VALUES';
@@ -171,7 +173,7 @@ export const stop = async (pollId, userId) => {
     await pollSettingByPollId(pollId, { scheduled: false });
   }
 
-  await removePollDDB({
+  await remove.removePollDDB({
     pollId,
     isDeletion: false,
     userId
@@ -182,7 +184,7 @@ export const stop = async (pollId, userId) => {
 
 export const activate = async (poll, user) => {
   await updateByKeyValues(poll.id, user.id, ['isActive'], [true]);
-  await insertDataIntoDDB({
+  await create.insertDataIntoDDB({
     poll: poll,
     userData: user,
     makePollActive: true,
@@ -251,4 +253,59 @@ export const pollPosition = async ({ userId, pollId, oldPosition, newPosition })
       id: pollId,
     },
   });
+};
+
+const updateTextReplyDDB = async ({pollId, textReply}) => {
+  return await updatePoll.textReply(pollId, textReply);
+};
+
+const updateTextReplyRDS = async ({pollId, textReply}) => {
+  return await PollSettings.update({
+    textReply,
+  }, {
+    where: {
+      pollId
+    }
+  });
+};
+
+export const updateTextReply = async ({pollId, textReply}) => {
+  await updateTextReplyDDB({pollId, textReply});
+  await updateTextReplyRDS({pollId, textReply});
+};
+
+const setPollDDBProperty = async (pollId, property, enabled) => {
+  try {
+    const propertyName = property === 'anonymousVoting' ? 'anonymityEnabled' : property;
+    await ddb.update({
+      TableName: 'poll',
+      Key: {
+        pollId: +pollId,
+      },
+      UpdateExpression: `SET ${propertyName} = :enabled`,
+      ExpressionAttributeValues: {
+        ':enabled': enabled,
+      },
+      ReturnValues: 'ALL_NEW',
+    }).promise();
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'SET_POLL_DDB_PROPERTY', statusCode: 500 });
+  }
+};
+
+export const setProperty = async ({ propertyName, value, pollId }) => {
+  try {
+    const params = {};
+    params[propertyName] = value;
+    if (['profanityFilterEnabled', 'anonymousVoting'].indexOf(propertyName) !== -1) {
+      await setPollDDBProperty(pollId, propertyName, value);
+    }
+    await PollSettings.update(params, {
+      where: {
+        pollId
+      }
+    });
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'SET_POLL_PROPERTY', statusCode: 500 });
+  }
 };

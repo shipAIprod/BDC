@@ -3,12 +3,10 @@ import * as controller from './userAccount';
 import accountService from '../migrate/account';
 import pollService from '../migrate/poll';
 import pollListService from '../open/controller';
-import addKeyword from '../../controllers/poll/DDB/addPollKeyword';
-import removeKeyword from '../../controllers/poll/DDB/removePollKeyword';
-import getKeyLetter from '../../controllers/poll/DDB/getKeyLetter';
 import * as permissionApi from '../permissions';
 import * as userApi from '../users';
-import * as pollApi from '../poll/index';
+import * as pollApi from '../poll';
+import * as pollLib from '../../lib/poll';
 
 const router = express.Router();
 
@@ -42,9 +40,9 @@ router.get('/poll/list/:userId',
   pollApi.list.getPollList,
   pollListService.responseHandlerForPollList
 );
-router.post('/keyword', addKeyword);
-router.delete('/keyword', removeKeyword);
-router.get('/keyword/:userId', getKeyLetter);
+router.post('/keyword', pollLib.ddb.addPollKeyword);
+router.delete('/keyword', pollLib.ddb.removePollKeyword);
+router.get('/keyword/:userId', pollLib.ddb.getKeyLetter);
 
 router.param('userId',
   userApi.attachToRequest

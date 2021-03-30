@@ -1,12 +1,8 @@
 import * as Sentry from '@sentry/node';
 
-import update from '../../controllers/poll/update';
-import removePollDDB from '../../controllers/poll/DDB/removePoll';
 import * as analyticsLib from '../../lib/analytics';
-import getPoll from '../../controllers/poll/getPoll';
 import { getUserIdByLink } from '../../controllers/poll/presentation';
 import responseController from '../../controllers/responseLimit';
-import resetPollVoters from '../../controllers/poll/DDB/resetPollVoters';
 import logger from '../../controllers/aws/logging';
 import {UnauthorizedError} from '../../lib/errors/http';
 import clients from '../event/clients';
@@ -96,7 +92,7 @@ export const remove = async (req, res, next) => {
     } = req;
   
     await pollLib.update.updateByKeyValues(pollId, userId, ['isDeleted', 'isActive'], [true, false]);
-    await removePollDDB({
+    await pollLib.remove.removePollDDB({
       pollId,
       isDeletion: true,
       userId
@@ -170,7 +166,7 @@ const activate = async (req, res, next) => {
 
     await pollLib.update.updateByKeyValues(poll.id, userId, ['isActive'], [false]);
     await pollLib.update.pollSettingByPollId(poll.id, { scheduled: false });
-    await removePollDDB({
+    await pollLib.remove.removePollDDB({
       pollId: poll.id,
       isDeletion: false,
       userId
@@ -247,7 +243,7 @@ const resetPoll = async (poll, sequenceHolder) => {
     optionsToResetVotes: 'all'
   });
 
-  resetPollVoters(poll.id, (err) => err);
+  pollLib.ddb.resetPollVoters(poll.id, (err) => err);
 };
 
 export const reset = async (req, res, next) => {
@@ -272,8 +268,8 @@ export const reset = async (req, res, next) => {
 // TODO: Move this off the API servers
 export const resetAll = async (req, res) => {
   try {
-    res.status(200).end();
-    const polls = await getPoll.getAllPollsByUserId(req.user.id);
+    res.sendStatus(200);
+    const polls = await pollLib.get.minimalPollList(req.user.id);
     const sequenceHolder = {};
     for (const poll of polls) {
       await resetPoll(poll, sequenceHolder);
@@ -327,7 +323,7 @@ export const allowedToUpdate = async (req, res, next) => {
         id: userId
       }
     } = req;
-    const poll = await getPoll.getPollByPollIdAndUserIdAsync(userId, pollId);
+    const poll = await pollLib.get.byIdAndUserId(userId, pollId);
     if (!poll) {
       throw new BallotError({
         id: 'ALLOWED_TO_UPDATE',
@@ -362,7 +358,8 @@ export const setProperty = async (req, res, next) => {
         statusCode: 400
       });
     }
-    await update.setProperty({
+
+    await pollLib.update.setProperty({
       propertyName,
       value,
       pollId

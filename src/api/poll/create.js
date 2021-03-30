@@ -1,12 +1,12 @@
-import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
+// update this file
 import createFBPoll from '../../controllers/facebook/createPoll';
-import removePollDDB from '../../controllers/poll/DDB/removePoll';
 import BallotError from '../../lib/errors/BallotError';
 import track from '../../lib/providers/tracking';
 import responseController from '../../controllers/responseLimit';
 import * as analyticsLib from '../../lib/analytics';
 import * as pollLib from '../../lib/poll';
 import * as webPollLib from '../../lib/webPoll';
+import { error } from 'winston';
 
 export const prepareData = (req, res, next) => {
   req.userId = req.user.id;
@@ -23,8 +23,8 @@ const stopWebPoll = async (req, res, next) => {
     }
     await webPollLib.stopPoll(pollId);
     next();
-  } catch (e) {
-    next(e);
+  } catch (err) {
+    next(error);
   }
 };
 
@@ -109,7 +109,7 @@ const checkIfActivePollExist = async (req, res, next) => {
   
     await pollLib.update.updateByKeyValues(poll.id, req.userId, ['isActive'], [false]);
     await pollLib.update.pollSettingByPollId(poll.id, { scheduled: false });
-    await removePollDDB({
+    await pollLib.remove.removePollDDB({
       pollId: poll.id,
       isDeletion: false,
       userId: req.userId
@@ -198,7 +198,7 @@ export const insertIntoDDB = async (req, res, next) => {
     }
   
     await analyticsLib.edit(options);
-    await insertDataIntoDDB({
+    await pollLib.create.insertDataIntoDDB({
       poll,
       userData: req.user,
       makePollActive: !!req.body.isActive,
@@ -241,8 +241,8 @@ export const successHandler = async (req, res, next) => {
       }
     });
     res.send({ pollId });
-  } catch (e) {
-    next(e);
+  } catch (err) {
+    next(err);
   }
 };
 

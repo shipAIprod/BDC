@@ -1,4 +1,3 @@
-import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
 import responseController from '../../controllers/responseLimit';
 import * as pollLib from '../../lib/poll';
 import * as analyticsLib from '../../lib/analytics';
@@ -59,7 +58,7 @@ const editPollInDDB = async (req, res, next) => {
       optionsToResetVotes
     });
 
-    await insertDataIntoDDB({
+    await pollLib.create.insertDataIntoDDB({
       poll,
       userData: req.user,
       makePollActive: poll.isActive,

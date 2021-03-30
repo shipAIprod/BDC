@@ -7,6 +7,7 @@ import connection from '../../../modules/DDBConnection';
  * @param callback
  */
 
+// @todo: move this to api
 export default (req, res) => {
   res.send({});
   scanForPolls();

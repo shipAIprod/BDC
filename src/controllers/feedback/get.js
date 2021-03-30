@@ -170,9 +170,9 @@ const DDBQuery = (params, cb) => {
 };
 
 export function list({ pollId, userId, properties, refDateTime, order, limit }, callback) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     if (!pollId && !userId) {
-      return callback ? callback(true) : resolve(true);
+      return callback ? callback(true) : reject('Wrong params');
     }
   
     refDateTime = isNaN(+refDateTime) ? 0 : +refDateTime;

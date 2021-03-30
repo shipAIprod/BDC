@@ -1,7 +1,7 @@
 import User from '../../../models/user';
 import View from '../../../models/view';
 import connection from '../../../modules/DDBConnection';
-import getAccessToken from '../../user/getAccessToken';
+import getAccessToken from '../../../controllers/user/getAccessToken';
 import TwitterHashtags from './twitterHashtags';
 import clients from '../../../api/event/clients';
 import { getCountryCallingCode } from 'libphonenumber-js';

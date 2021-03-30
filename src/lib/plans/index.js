@@ -18,9 +18,8 @@ import userSettings from '../../controllers/user/settings';
 import resourceLimitController from '../../controllers/responseLimit';
 import userEventCode from '../../controllers/user/eventCode';
 import * as emailLib from '../email';
-import getPoll from '../../controllers/poll/getPoll';
-import updatePoll from '../../controllers/poll/update';
 import UserUpdate from '../../controllers/user/update';
+import * as pollLib from '../../lib/poll';
 
 const planResponseLimitId = 1;
 const planParticipantLimitId = 2;
@@ -326,7 +325,7 @@ const processTextReplyUpdates = async (polls) => {
   let numRequests = 0;
   while (numRequests < maxRequests && polls.length) {
     const poll = polls.shift();
-    await updatePoll.updateTextReply({
+    await pollLib.update.updateTextReply({
       pollId: poll.id,
       textReply: poll.poll_setting.textReply
     });
@@ -338,8 +337,9 @@ const processTextReplyUpdates = async (polls) => {
 };
 
 export const updatePollTextReplies = async (userId) => {
-  let polls = await getPoll.getAllPollsByUserId(userId);
-  polls = getPoll.filterPollsByTextReply(polls, {
+  
+  let polls = await pollLib.get.minimalPollList(userId);;
+  polls = pollLib.get.filterPollsByTextReply(polls, {
     filter: '. Powered by swiftpolling.com',
     replace: ''
   });

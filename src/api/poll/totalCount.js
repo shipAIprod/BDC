@@ -1,41 +1,16 @@
-import { Op } from 'sequelize';
-import Poll from '../../models/poll';
-import PollSetting from '../../models/poll_settings';
-import PollQuestion from '../../models/poll_question';
+import * as pollLib from '../../lib/poll';
 
-export const getPollTotalCount = (req, res) => {
-  const pollSettingsWhere = {id: { [Op.gt]: 0 }};
-  const { filter, question } = req.query;
-  if (filter) {
-    const allowedFilterValues = ['facebookEnabled', 'twitterEnabled', 'WEBVotingEnabled', 'smsEnabled', 'scheduled'];
-    for (let i = 0; i < filter.length; i++) {
-      if (-1 !== allowedFilterValues.indexOf(filter[i])) {
-        pollSettingsWhere[filter[i]] = 1;
-      }
-    }
-  }
-  Poll.count({
-    where: {
+export const getPollTotalCount = async (req, res, next) => {
+  try {
+    const { filter, question } = req.query;
+    const count = await pollLib.get.totalPollCount({
       userId: req.user.id,
-      isDeleted: false
-    },
-    include: [{
-      model: PollSetting,
-      where: pollSettingsWhere
-    }, {
-      model: PollQuestion,
-      where: {
-        question: question ? {
-          [Op.like]: `%${question}%`
-        } : {
-          [Op.ne]: null
-        }
-      },
-    }],
-    order: [
-      ['position', 'ASC']
-    ],
-  }).then((count) => {
-    res.status(200).json({ count });
-  });
+      filter,
+      question
+    });
+
+    res.json({ count });
+  } catch (err) {
+    next(err);
+  }
 };

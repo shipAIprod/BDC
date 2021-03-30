@@ -1,25 +1,21 @@
 import * as UserHelper from '../../helpers/user';
-import getPoll from '../../controllers/poll/getPoll';
 import * as userLib from '../../lib/users';
+import * as pollLib from '../../lib/poll';
 
-function getPageByAccountName(accountName, res) {
-  getPoll.getActivePollByAccount(accountName, (err, poll) => {
-    if (err || !poll || poll.type !== 'qa') {
-      return res.status(404).end();
-    }
+const getPageByAccountName = async (accountName, res) => {
+  const poll = await pollLib.get.activePollIdByAccountName(accountName);
+  if (!poll || poll.type !== 'qa') {
+    return res.status(404).end();
+  }
 
-    userLib.getUserByAccountName(accountName, (error, user) => {
-      if (error) {
-        return res.status(404).end();
-      }
-      res.render('questionAndAnswer', {
-        pollInfo: JSON.stringify(poll),
-        user: JSON.stringify(UserHelper.censorUserData(user)),
-        basePath: process.env.API_ROOT
-      });
-    });
+  const user = await userLib.getUserByAccountNameAsync(accountName);
+
+  res.render('questionAndAnswer', {
+    pollInfo: JSON.stringify(poll),
+    user: JSON.stringify(UserHelper.censorUserData(user)),
+    basePath: process.env.API_ROOT
   });
-}
+};
 
 export const getUserByAccountName = (req, res, next) => {
   try {

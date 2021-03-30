@@ -1,11 +1,7 @@
 import express from 'express';
 
-import addGeneralLimits from '../../controllers/poll/DDB/addGeneralLimits';
 import setPhoneSIds from '../../controllers/twilio/checkoutPhoneNumbers';
 import removeFakePhoneNumbers from '../../controllers/twilio/removeFakePhoneNumbers';
-import addRemovedPollsByHussain from '../../controllers/poll/DDB/addRemovedPollsByHussain';
-import addWebPolls from '../../controllers/poll/DDB/addWebPolls';
-import analyticsOptionSourceNewStructure from '../../controllers/poll/DDB/analyticsOptionSourceNewStructure';
 import updateDDBPhoneNumbers from '../../controllers/user/DDB/updatePhoneNumbers';
 import fillUserFeature from '../../controllers/migrate/fillUserFeatures';
 import fillUserFeatureDDB from '../../controllers/migrate/fillUserFeaturesDDB';
@@ -17,15 +13,16 @@ import { addAccountNames, addLastActiveTemplate } from './userInfo';
 import pollService from './poll';
 import fillChatFeature from './fillChatFeature';
 import fillChatFeatureDDB from './fillChatFeatureDDB';
+import * as pollLib from '../../lib/poll';
 
 const router = express.Router();
 
-router.get('/addGeneralLimits', addGeneralLimits);
+router.get('/addGeneralLimits', pollLib.ddb.addGeneralLimits);
 router.get('/setPhoneSIds', setPhoneSIds);
 router.get('/removeFakePhoneNumbers', removeFakePhoneNumbers);
-router.get('/addRemovedPollsByHussain', addRemovedPollsByHussain);
-router.get('/addWebPolls', addWebPolls);
-router.get('/analyticsOptionSourceNewStructure', analyticsOptionSourceNewStructure);
+router.get('/addRemovedPollsByHussain', pollLib.ddb.addRemovedPollsByHussain);
+router.get('/addWebPolls', pollLib.ddb.addWebPolls);
+router.get('/analyticsOptionSourceNewStructure', pollLib.ddb.analyticsOptionSourceNewStructure);
 router.get('/updateDDBPhoneNumbers', updateDDBPhoneNumbers);
 router.get('/fillUserFeature', fillUserFeature);
 router.get('/fillUserFeatureDDB', fillUserFeatureDDB);

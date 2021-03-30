@@ -1,13 +1,14 @@
 import hash from 'hash.js';
-import * as PollReportController from '../../controllers/poll/report';
+import * as pollLib from '../../lib/poll';
 
 export const getReport =  async (req, res) => {
-  const period = req.params.period;
-  const polls = await PollReportController.sendReport(period);
+  const { period } = req.params;
+  const polls = await pollLib.report.sendReport(period);
+
   res.json(polls);
 };
 
 export const isAuthTokenValid = (req, res, next) => {
   const token = hash.sha256().update(req.get('token')).digest('hex');
-  token === process.env.CRON_AUTH_TOKEN_HASH ? next() : res.status(401).end();
+  token === process.env.CRON_AUTH_TOKEN_HASH ? next() : res.sendStatus(401);
 };

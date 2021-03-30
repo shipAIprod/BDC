@@ -4,6 +4,8 @@ import PollOption from '../../models/poll_option';
 import PollSetting from '../../models/poll_settings';
 import BallotError from '../errors/BallotError';
 
+export { default as insertDataIntoDDB } from './DDB/insertPollIntoDDB';
+
 export const poll = async (userId, data) => {
   try {
     const pollData = await Poll

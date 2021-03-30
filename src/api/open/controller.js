@@ -1,11 +1,9 @@
 import getUser from '../../controllers/user/get';
-import getAnalyticsForPoll from '../../controllers/poll/DDB/getAnalyticsForPoll';
-import getPoll from '../../controllers/poll/getPoll';
-import * as list from '../../controllers/poll/getList';
 import * as getFeedbackController from '../../controllers/feedback/get';
 import * as updateFeedback from '../../controllers/feedback/update';
 import * as responseHandler from '../../controllers/customerAPI/responseHandler';
-import stopPollController from '../../controllers/poll/stop';
+import * as pollLib from '../../lib/poll';
+import BallotError from '../../lib/errors/BallotError';
 
 const skipEmailCheckRoutes = ['/poll/:pollId'];
 
@@ -35,32 +33,37 @@ function authoriseWithToken(req, res, next) {
   });
 }
 
-function getPollDetails(req, res, next) {
-  const pollId = req.params.pollId;
-  if (pollId === 'active') {
-    getPoll.getActive(req.userFromCustomerAPI.id, (poll) => {
+const getPollDetails = async (req, res, next) => {
+  try {
+    const pollId = req.params.pollId;
+    if (pollId === 'active') {
+      const poll = await pollLib.get.active(req.userFromCustomerAPI.id);
       if (poll) {
         req.poll = poll;
-        next();
-      } else {
-        res.send(responseHandler.noActivePoll(req.query.output));
+        return next();
       }
-    });
-  } else if (!isNaN(+pollId)) {
-    getPoll.getPollByPollIdAndUserId(pollId, req.userFromCustomerAPI.id, (poll) => {
-      req.poll = poll;
-      next();
-    }, (err) => {
-      console.log('error when getting poll by id', err);
-      res.send(responseHandler.errorHandler(400, 'Not authorized to access this poll!', req.query.output));
-    });
-  } else {
-    res.sendStatus(404);
+
+      return res.send(responseHandler.noActivePoll(req.query.output));
+    }
+    
+    if (isNaN(+pollId)) {
+      throw new BallotError({
+        id: 'GET_POLL_DETAILS',
+        message: 'Not authorized to access this poll!',
+        statusCode: 400
+      });
+    }
+
+    const poll = await pollLib.get.byIdAndUserId(pollId, req.userFromCustomerAPI.id);
+    req.poll = poll;
+    next();
+  } catch (err) {
+    next(err);
   }
-}
+};
 
 function getPollAnalytics(req, res, next) {
-  getAnalyticsForPoll(req.poll.id, (analytics) => {
+  pollLib.ddb.getAnalyticsForPoll(req.poll.id, (analytics) => {
     req.poll.analytics = analytics;
     next();
   }, () => {
@@ -68,14 +71,15 @@ function getPollAnalytics(req, res, next) {
   });
 }
 
-function getPollList(req, res, next) {
-  list.getMinimalPollList(req.userFromCustomerAPI.id, (polls) => {
+const getPollList = async (req, res, next) => {
+  try {
+    const polls = await pollLib.get.minimalPollList(req.userFromCustomerAPI.id);
     req.polls = polls;
     next();
-  }, (err) => {
-    res.send(responseHandler.errorHandler(500, 'Error when getting poll list ', req.query.output));
-  });
-}
+  } catch (err) {
+    next(err);
+  }
+};
 
 function getFeedback(req, res, next) {
   const stateExpression = {
@@ -172,19 +176,19 @@ function formReqForPollCreation(req, res, next) {
   next();
 }
 
-function stopPoll(req, res, next) {
-  const pollId = req.query.pollId;
-  if (!pollId) {
-    return res.send(responseHandler.errorHandler(328, 'Poll ID is missing', req.query.output));
-  }
-
-  stopPollController(pollId, req.userFromCustomerAPI.id, (error) => {
-    if (error) {
-      return res.send(responseHandler.errorHandler(325, 'No user matched. Wrong token and/or email.', req.query.output));
+const stopPoll = async (req, res, next) => {
+  try {
+    const { pollId } = req.query;
+    if (!pollId) {
+      return res.send(responseHandler.errorHandler(328, 'Poll ID is missing', req.query.output));
     }
+
+    await pollLib.update.stop(pollId, req.userFromCustomerAPI.id);
     next();
-  });
-}
+  } catch (err) {
+    next(err);
+  }
+};
 
 const starFeedback = async (req, res, next) => {
   const star = req.query.star && req.query.star === '0' ? false : true;

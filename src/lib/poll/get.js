@@ -129,7 +129,8 @@ export const byId = async (pollId, getLogo = true) => {
         },
         PollSettings,
       ],
-      raw: true
+      raw: true,
+      nest: true
     });
 
     if (getLogo) {
@@ -195,7 +196,8 @@ export const active = async (userId) => {
         { model: PollQuestion, include: PollOption },
         PollSettings
       ],
-      raw: true
+      raw: true,
+      nest: true
     });
     return poll || false;
   } catch (err) {
@@ -486,5 +488,163 @@ export const optionsByQuestionId = async (questionId) => {
     });
   } catch (err) {
     throw new BallotError({ id: 'POLL_OPTIONS_BY_QUESTION_ID', message: err });
+  }
+};
+
+export const pollTotalCount = async ({ userId, filter, question }) => {
+  try {
+    const pollSettingsWhere = {id: { [Op.gt]: 0 }};
+
+    if (filter) {
+      const allowedFilterValues = ['facebookEnabled', 'twitterEnabled', 'WEBVotingEnabled', 'smsEnabled', 'scheduled'];
+      for (let i = 0; i < filter.length; i++) {
+        if (allowedFilterValues.includes(filter[i])) {
+          pollSettingsWhere[filter[i]] = 1;
+        }
+      }
+    }
+
+    return await Poll.count({
+      where: {
+        userId: +userId,
+        isDeleted: false
+      },
+      include: [{
+        model: PollSettings,
+        where: pollSettingsWhere
+      }, {
+        model: PollQuestion,
+        where: {
+          question: question ? {
+            [Op.like]: `%${question}%`
+          } : {
+            [Op.ne]: null
+          }
+        },
+      }],
+      order: [
+        ['position', 'ASC']
+      ],
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'POLL_TOTAL_COUNT', message: err });
+  }
+};
+
+export const filterPollsByTextReply = (polls, {filter, replace}) => {
+  const matchingSet = [];
+  polls.forEach((poll) => {
+    if (poll.poll_setting &&
+       poll.poll_setting.textReply &&
+       poll.poll_setting.textReply.toLowerCase().indexOf(filter.toLowerCase()) !== -1) {
+      if (typeof replace === 'string') {
+        poll.poll_setting.textReply = poll.poll_setting.textReply.replace(filter, replace);
+      }
+      matchingSet.push(poll);
+    }
+  });
+  return matchingSet;
+};
+
+export const getPollsByQuestion = async (question) => {
+  try {
+    return await Poll.findAll({
+      where: {
+        isDeleted: 0
+      },
+      include: [
+        {
+          model: PollQuestion,
+          where: {
+            question
+          },
+          include: PollOption,
+        }
+      ]
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'GET_POLLS_BY_QUESTION', message: err });
+  }
+};
+
+export const getActiveInfoByUserId = async (userId) => {
+  try {
+    return await User.findOne({
+      attributes: ['accountName', 'userId'],
+      include: {
+        required: false,
+        model: Poll,
+        where: {
+          isActive: true,
+          isDeleted: false
+        },
+        attributes: ['id', 'userId']
+      },
+      where: {
+        userId
+      }
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'GET_ACTIVE_INFO_BY_USER_ID', message: err });
+  }
+};
+
+export const havePollAccess = async (pollId, userId) => {
+  try {
+    return await Poll.count({
+      where: {
+        id: +pollId,
+        userId: +userId,
+        isDeleted: 0
+      }
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'HAVE_POLL_ACCESS', message: err });
+  }
+};
+
+export const getAdjacentPollByPollId = async (pollId, next = true) => {
+  const ERROR_ID = 'GET_ADJACENT_POLL_BY_POLL_ID';
+  try {
+    const poll = await Poll.findOne({
+      where: {
+        id: pollId,
+      }
+    });
+
+    if (!poll || !poll.userId || !poll.position) {
+      throw new BallotError({
+        id: ERROR_ID,
+        message: 'Poll not found',
+        statusCode: 404
+      });
+    }
+
+    let queryCondition = {
+      [Op.lt]: poll.position
+    };
+    const orderCondition = [
+      ['position', 'DESC']
+    ];
+
+    if (next) {
+      queryCondition = {
+        [Op.gt]: poll.position
+      };
+      orderCondition[0][1] = 'ASC';
+    }
+
+    const pollData = await Poll.findOne({
+      where: {
+        position: queryCondition,
+        isDeleted: 0,
+        userId: poll.userId
+      },
+      order: orderCondition
+    });
+
+    return pollData ? pollData.id : null;
+  } catch (err) {
+    throw new BallotError({ id: '', message: err });
   }
 };

@@ -1,10 +1,10 @@
 import { URLSearchParams } from 'url';
-import getPoll from '../../controllers/poll/getPoll';
 import model from '../../controllers/model/template';
 import customTemplates from '../../config/templates/custom';
 import User from '../../models/user';
 import * as userLib from '../../lib/users';
 import * as webPollLib from '../../lib/webPoll';
+import * as pollLib from '../../lib/poll';
 import * as userInfoDDBLib from '../../lib/userInfo';
 import track from '../../lib/providers/tracking';
 
@@ -170,7 +170,7 @@ export const routeByEventCode = async (req, res, next) => {
       res.status(400).end();
     } else {
       const audienceQaEnabled = await isAudienceQaEnabled(userId);
-      const activePoll = await getPoll.hasActivePollAsync(userId);
+      const activePoll = await pollLib.get.hasActivePoll(userId);
       if (!activePoll && audienceQaEnabled) {
         res.redirect(
           `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/audienceQa${eId ? `?eId=${eId}` : '' }`
@@ -278,7 +278,7 @@ const loadLeaderboardTemplate = (req, res, next) => {
   }
 };
 
-const loadCTATemplate = (req, res, next) => {
+const loadCTATemplate = async (req, res, next) => {
   try {
     const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/`;
 
@@ -286,15 +286,12 @@ const loadCTATemplate = (req, res, next) => {
       templateName: 'CTAPlain',
       activePollCheckLink: `${pollLinkBase}${req.accountName}/activePollId`
     });
-  
-    getPoll.getPollByPollId(req.pollId, (err, poll) => {
-      req.viewModel.pollInfo = JSON.stringify(poll);
-      res.render(req.viewModel.templateName, req.viewModel);
-    });
+
+    const poll = await pollLib.get.byId(req.pollId);
+    req.viewModel.pollInfo = JSON.stringify(poll);
+    res.render(req.viewModel.templateName, req.viewModel);
   } catch (err) {
-    next(new BallotError({
-      message: err
-    }));
+    next(err);
   }
 };
 

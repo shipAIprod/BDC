@@ -10,7 +10,6 @@ import Customer from '../../controllers/payment/customer';
 import Subscription from '../../controllers/payment/subscription';
 import Feature from '../../controllers/feature';
 import resourceLimitController from '../../controllers/responseLimit/index';
-import updatePoll from '../../controllers/poll/update';
 import BallotError from '../../lib/errors/BallotError';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as inviteLib from '../../lib/invite';
@@ -19,6 +18,7 @@ import * as userSettingLib from '../../lib/userSettings';
 import * as userTemplateLib from '../../lib/userTemplates';
 import * as usersLib from '../../lib/users';
 import * as planLib from '../../lib/plans';
+import * as pollLib from '../../lib/poll';
 import * as userTourLib from '../../lib/userTours';
 import * as endpointSettingLib from '../../lib/endpointSetting';
 import * as viewLib from '../../lib/view';
@@ -451,7 +451,7 @@ const processTextReplyUpdates = async (polls) => {
   let numRequests = 0;
   while (numRequests < maxRequests && polls.length) {
     const poll = polls.shift();
-    await updatePoll.updateTextReply({
+    await pollLib.update.updateTextReply({
       pollId: poll.id,
       textReply: poll.poll_setting.textReply
     });
