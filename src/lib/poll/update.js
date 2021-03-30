@@ -52,7 +52,7 @@ export const pollSettingByPollId = async (pollId, data) => {
   try {
     return await PollSettings.update(
       data,
-      { where: { pollId } }
+      { where: { pollId: +pollId } }
     );
   } catch (err) {
     throw new BallotError({ id: 'UPDATE_POLL_SETTING', message: err });
@@ -361,4 +361,35 @@ export const updateOptions = async ({ questionId, options: dataOptions, deletedO
   } else {
     await replaceOptions(dataOptions);
   }
+};
+
+export const activatePoll = async (user, pollToActivate) => {
+  const poll = await get.active(user.id);
+
+  const promises = [];
+
+  poll && promises.push(...[
+    updateByKeyValues(poll.id, user.id, ['isActive'], [false]),
+    pollSettingByPollId(poll.id, { scheduled: false }),
+    remove.removePollDDB({
+      pollId: poll.id,
+      isDeletion: false,
+      userId: user.id
+    }),
+    webPollLib.stopPoll(poll.id)
+  ]);
+
+  promises.push(...[
+    updateByKeyValues(pollToActivate.id, user.id, ['isActive'], [true]),
+    create.insertDataIntoDDB({
+      poll: pollToActivate,
+      userData: user,
+      makePollActive: true,
+      isNew: false
+    })
+  ]);
+
+  await Promise.all(promises);
+
+  return poll ? poll.id : null;
 };

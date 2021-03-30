@@ -146,7 +146,7 @@ export const byId = async (pollId, getLogo = true) => {
 
 export const byIdAndUserId = async (pollId, userId) => {
   try {
-    const poll = await Poll.findOne({
+    const pollData = await Poll.findOne({
       where: {
         id: +pollId,
         userId: +userId,
@@ -160,6 +160,8 @@ export const byIdAndUserId = async (pollId, userId) => {
         PollSettings
       ]
     });
+
+    const poll = pollData.toJSON();
 
     if (!poll) throw new BallotError({
       id: 'POLL_BY_ID_AND_USER_ID',
@@ -191,15 +193,13 @@ const getWebTemplateClass = async (poll) =>
 export const active = async (userId) => {
   try {
     const poll = await Poll.findOne({
-      where: { isActive: true, userId },
+      where: { isActive: true, userId: +userId },
       include: [
         { model: PollQuestion, include: PollOption },
         PollSettings
-      ],
-      raw: true,
-      nest: true
+      ]
     });
-    return poll || false;
+    return poll ? poll.toJSON() : null;
   } catch (err) {
     throw new BallotError({ id: 'GET_ACTIVE', message: err });
   }
@@ -647,4 +647,26 @@ export const getAdjacentPollByPollId = async (pollId, next = true) => {
   } catch (err) {
     throw new BallotError({ id: '', message: err });
   }
+};
+
+export const canBeActivated = async (pollId, user) => {
+  const poll = await byIdAndUserId(pollId, user.id);
+  if (!poll) return {
+    canActivate: false,
+    poll: null
+  };
+
+  if (poll.isActive) return {
+    canActivate: false,
+    poll
+  };
+
+  if (user.planId !== 8) return {
+    poll, canActivate: true
+  };
+
+  return {
+    canActivate: !poll.poll_setting.smsEnabled,
+    poll
+  };
 };

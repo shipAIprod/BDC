@@ -105,82 +105,33 @@ export const remove = async (req, res, next) => {
   }
 };
 
-/**
- * 1. check if no other active poll exist
- * 2. update RDS set is Active to true
- * 3. get whole poll by id and insert the poll data into DDB
- * @param req
- * @param res
- */
 const activate = async (req, res, next) => {
   let lock = null;
-  let canActivate = false;
   try {
     const {
       body: { pollId },
       user: { id: userId }
     } = req;
 
+
     lock = await ActivationLock.set(userId);
-    
-    const poll = await pollLib.get.byIdAndUserId(pollId, userId);
 
-    if (!poll) {
-      throw new BallotError({
-        id: 'ACTIVATE_POLL',
-        message: 'Poll doesn\'t exist',
-        statusCode: 404
-      });
-    }
-
-    if (poll.isActive) return next();
-
-    if (req.user.planId !== 8) {
-      canActivate = true;
-    }
-
-    if (!canActivate && poll.poll_setting.smsEnabled) {
-      canActivate = false;
-    } else {
-      canActivate = true;
-    }
-
+    const { canActivate, poll: pollToActivate } = await pollLib.get.canBeActivated(pollId, req.user);
     if (!canActivate) {
-      lock.unlock();
       throw new BallotError({
         id: 'ACTIVATE_POLL',
-        message: 'Poll can\'t be activated',
+        message: 'Can not activate',
         statusCode: 400
       });
     }
 
-    const activePoll = await pollLib.get.active(userId);
-    if (!activePoll) {
-      await pollLib.update.activate(poll, req.user);
-
-      req.returnData = {
-        stoppedPollId: null,
-      };
-      return next();
-    }
-
-    await pollLib.update.updateByKeyValues(poll.id, userId, ['isActive'], [false]);
-    await pollLib.update.pollSettingByPollId(poll.id, { scheduled: false });
-    await pollLib.remove.removePollDDB({
-      pollId: poll.id,
-      isDeletion: false,
-      userId
-    });
-    await webPollLib.stopPoll(poll.id);
-    await pollLib.update.activate(poll, req.user);
-
-    req.returnData = {
-      stoppedPollId: activePoll.id,
-    };
-    return next();
+    const stoppedPollId = await pollLib.update.activatePoll(req.user, pollToActivate);
+    req.returnData = { stoppedPollId };
+    next();
   } catch (err) {
-    lock && lock.unlock();
     next(err);
+  } finally {
+    lock && lock.unlock();
   }
 };
 
