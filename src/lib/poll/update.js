@@ -5,6 +5,7 @@ import * as webPollLib from '../webPoll';
 import Poll from '../../models/poll';
 import PollSettings from '../../models/poll_settings';
 import PollQuestion from '../../models/poll_question';
+import PollOption from '../../models/poll_option';
 import BallotError from '../errors/BallotError';
 import updatePoll from './DDB/updatePoll';
 import ddb from '../../modules/DDBConnection';
@@ -307,5 +308,57 @@ export const setProperty = async ({ propertyName, value, pollId }) => {
     });
   } catch (e) {
     throw new BallotError({ message: e, id: 'SET_POLL_PROPERTY', statusCode: 500 });
+  }
+};
+
+export const updateOptions = async ({ questionId, options: dataOptions, deletedOptions }) => {
+  const replaceOptions = async (dataOptions) => {
+    const options = await PollOption.findAll({
+      where: {
+        questionId
+      }
+    });
+
+    const optionsToUpdate = options.map((optionFromDB, key) => {
+      return PollOption.update({
+        optionText: dataOptions[key].text,
+        optionImage: dataOptions[key].optionImage || null,
+        optionImageId: dataOptions[key].optionImageId || null,
+        TWHashtag: dataOptions[key].TWHashtag,
+        nextLink: dataOptions[key].nextLink,
+        nextLinkType: dataOptions[key].nextLinkType,
+      }, {
+        where: {
+          id: optionFromDB.id
+        }
+      });
+    });
+
+    return Promise.all(optionsToUpdate);
+  };
+
+  const addOptions = (questionId, options, existingOptions) => {
+    const optionsToAdd = options.slice(existingOptions.length);
+    return create.bulkInsertOptions({
+      options: optionsToAdd,
+      questionId,
+    });
+  };
+
+  const removeOptions = async (questionId, deletedOptions, dataOptions) => {
+    const optionIds = deletedOptions.map(({ id }) => id);
+
+    await remove.removePollOptions(questionId, optionIds);
+    await replaceOptions(dataOptions);
+  };
+
+  const options = await PollOption.findAll({ where: { questionId } });
+
+  if (dataOptions.length > options.length) {
+    await addOptions(questionId, dataOptions, options);
+  } else if (dataOptions.length < options.length) {
+    await removeOptions(questionId, deletedOptions, dataOptions);
+  } else {
+    await replaceOptions(dataOptions);
   }
 };

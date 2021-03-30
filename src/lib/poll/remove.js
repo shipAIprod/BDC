@@ -1,5 +1,15 @@
-import removePollDDB from './DDB/removePoll';
+import PollOption from '../../models/poll_option';
+import BallotError from '../errors/BallotError';
 
-export {
-  removePollDDB,
+export { default as removePollDDB } from './DDB/removePoll';
+
+
+export const removePollOptions = async (questionId, optionIds) => {
+  try {
+    return await PollOption.destroy({
+      where: { questionId, id: optionIds },
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'REMOVE_POLL_OPTIONS', message: err });
+  }
 };
