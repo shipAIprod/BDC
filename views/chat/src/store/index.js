@@ -27,6 +27,7 @@ export default new Vuex.Store({
     signUpEmail: '',
     sidebarOpen: false,
     uuid: null,
+    externalId: null,
     token: null,
     channelsInit: false,
     channelGroup: null,
@@ -80,6 +81,9 @@ export default new Vuex.Store({
     userById: (state) => (userUuid) => {
       return state.users.find(({ uuid }) => uuid === userUuid);
     },
+    userByExternalId: (state) => (userExternalId) => {
+      return state.users.find(({ externalId }) => externalId === userExternalId);
+    },
     channelById: (state) => (channelId) => {
       return state.channels.find(({ id }) => id === channelId);
     }
@@ -124,6 +128,9 @@ export default new Vuex.Store({
           console.log('Unable to set uuid', e);
         }
       }
+    },
+    setExternalId(state, externalId) {
+      state.externalId = externalId;
     },
     setHashVisualSettings(state) {
       try {
@@ -428,6 +435,7 @@ export default new Vuex.Store({
               uuid: payload.uuid,
               name: payload.name,
               email: payload.email,
+              externalId: payload.externalId,
               avatar: payload.avatar,
               sponsor: payload.sponsor
             });
@@ -436,6 +444,7 @@ export default new Vuex.Store({
               uuid: payload.uuid,
               name: payload.name,
               email: payload.email,
+              externalId: payload.externalId,
               avatar: payload.avatar,
               sponsor: payload.sponsor
             });
@@ -619,8 +628,13 @@ export default new Vuex.Store({
       getters.groupChannels.length && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async loginUser({ state, commit, dispatch, getters }, { name, email, avatar }) {
+      let user;
+      if (state.externalId) {
+        user = getters.userByExternalId(state.externalId);
+        user && commit('setUuid', user.uuid);
+      }
       if (state.uuid || state.demoMode) {
-        const user = getters.userById(state.demoMode ? state.demoUser.uuid : state.uuid);
+        user = getters.userById(state.demoMode ? state.demoUser.uuid : state.uuid);
         if (user) {
           commit('setUuid', user.uuid);
           if ((name || email || avatar) && !state.demoMode) {
@@ -651,6 +665,7 @@ export default new Vuex.Store({
           name,
           email,
           avatar,
+          externalId: state.externalId,
           code
         });
         commit('showSignUp', false);
@@ -749,11 +764,12 @@ export default new Vuex.Store({
     async loadUsers({ dispatch, commit, state }) {
       try {
         const { data: users } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guests`)
-        commit('setUsers', users.map(({ userId: uuid, name, email, avatar, sponsor }) => {
+        commit('setUsers', users.map(({ userId: uuid, name, email, externalId, avatar, sponsor }) => {
           return new User({
             uuid,
             name,
             email,
+            externalId,
             avatar,
             sponsor
           });

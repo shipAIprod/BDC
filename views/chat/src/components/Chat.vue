@@ -118,6 +118,7 @@ export default {
       'showSignUp',
       'setChatEnabled',
       'setDemoMode',
+      'setExternalId',
       'initLocalStorageData'
     ]),
     ...mapActions([
@@ -136,10 +137,12 @@ export default {
     this.name = urlParams.get('name');
     this.avatar = urlParams.get('avatar');
     this.email = urlParams.get('email');
+    this.externalId = urlParams.get('externalId') || urlParams.get('userId') || urlParams.get('userID');
     this.demo = urlParams.get('demo');
 
     this.initLocalStorageData();
     this.setChannelGroup(this.group);
+    this.setExternalId(this.externalId);
     this.setDemoMode(this.demo);
     await this.loadAccountFeatures();
     if (!this.chatEnabled) {
