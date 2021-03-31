@@ -21,7 +21,7 @@
               </div>
             </div>
             <div class="text">
-              <p>{{ranking.name}} {{ranking.self}}</p>
+              <p>{{ranking.name}}</p>
             </div>
             <div class="you" v-if="ranking.self">You</div>
           </li>
@@ -54,8 +54,8 @@ export default {
         rankings.splice(4, 2);
       }
       const voter = rankings.find(({ voterId }) => voterId === this.voterId);
-      voter.self = true;
       if (voter) {
+        voter.self = true;
         return this.roundPoints(rankings);
       }
 
