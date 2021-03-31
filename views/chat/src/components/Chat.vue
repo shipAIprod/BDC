@@ -174,8 +174,7 @@ export default {
     await this.loginUser({
       name: this.name,
       avatar: this.avatar,
-      email: this.email,
-      externalId: this.externalId
+      email: this.email
     });
 
     setTimeout(() => {
