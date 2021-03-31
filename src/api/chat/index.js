@@ -382,6 +382,36 @@ export const isEmailUnique = async (req, res, next) => {
   }
 };
 
+export const isExternalIdUnique = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          accountName: chatId
+        },
+        guest
+      },
+      body: {
+        externalId
+      }
+    } = req;
+    if (!externalId) {
+      next();
+    }
+    const existingGuest = await chatLib.getUserByExternalId({ chatId, externalId });
+    if (existingGuest && existingGuest.userId !== (guest || {}).userId) {
+      throw new BallotError({
+        message: 'External ID in use',
+        id: 'CHAT_EXTERNAL_ID_UNIQUE',
+        statusCode: 409
+      });
+    }
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
 export const createUser = [
   checkBody('email').isEmail().normalizeEmail(),
   checkBody('name').isString().not().isEmpty().isLength({ min: 2 }),
@@ -398,7 +428,8 @@ export const createUser = [
         body: {
           email,
           name,
-          sponsor
+          sponsor,
+          externalId
         },
         file
       } = req;
@@ -409,6 +440,7 @@ export const createUser = [
         userId,
         name,
         email,
+        externalId,
         avatar,
         chatId,
         sponsor
@@ -420,6 +452,7 @@ export const createUser = [
         uuid: userId,
         name,
         email,
+        externalId,
         avatar,
         sponsor
       });
@@ -451,6 +484,7 @@ export const updateUser = [
           email,
           name,
           sponsor,
+          externalId,
           avatarUpdated
         },
         file
@@ -462,6 +496,7 @@ export const updateUser = [
         userId,
         name,
         email,
+        externalId,
         avatar,
         sponsor
       });
@@ -472,6 +507,7 @@ export const updateUser = [
         uuid: userId,
         name,
         email,
+        externalId,
         avatar,
         sponsor
       });

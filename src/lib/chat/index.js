@@ -318,7 +318,27 @@ export const getUserByEmail = async ({ chatId, email }) => {
   }
 };
 
-export const setUserMeta = async ({ userId, name, email, avatar, chatId, sponsor }) => {
+export const getUserByExternalId = async ({ chatId, externalId }) => {
+  try {
+    const { Items: data } = await ddb.scan({
+      TableName: 'chat-guests',
+      FilterExpression: 'chatId = :chatId and externalId = :externalId',
+      ExpressionAttributeValues: {
+        ':chatId': chatId,
+        ':externalId': externalId
+      }
+    }).promise();
+    return (data || [null])[0];
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'CHAT_GET_USER_BY_EXTERNAL_ID',
+      statusCode: 400
+    });
+  }
+};
+
+export const setUserMeta = async ({ userId, name, email, externalId, avatar, chatId, sponsor }) => {
   try {
     await ddb.put({
       TableName: 'chat-guests',
@@ -327,6 +347,7 @@ export const setUserMeta = async ({ userId, name, email, avatar, chatId, sponsor
         chatId,
         name,
         email,
+        externalId,
         avatar,
         sponsor
       }
