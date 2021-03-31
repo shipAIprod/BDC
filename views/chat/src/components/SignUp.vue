@@ -98,7 +98,6 @@ export default {
       name: '',
       email: '',
       code: '',
-      externalId: '',
       processing: false
     }
   },
