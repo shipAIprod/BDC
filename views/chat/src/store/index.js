@@ -627,6 +627,7 @@ export default new Vuex.Store({
       if (state.uuid || state.demoMode) {
         let user = getters.userById(state.demoMode ? state.demoUser.uuid : state.uuid);
         if (!user && externalId) {
+          console.log(externalId);
           user = getters.userByExternalId(externalId);
         }
         if (user) {
