@@ -627,7 +627,7 @@ export default new Vuex.Store({
       let user;
       if (externalId) {
         user = getters.userByExternalId(externalId);
-        commit('setUuid', user.uuid);
+        user && commit('setUuid', user.uuid);
       }
       if (state.uuid || state.demoMode) {
         user = getters.userById(state.demoMode ? state.demoUser.uuid : state.uuid);
