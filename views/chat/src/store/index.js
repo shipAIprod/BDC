@@ -624,12 +624,13 @@ export default new Vuex.Store({
       getters.groupChannels.length && dispatch('setActiveChannel', getters.groupChannels[0]);
     },
     async loginUser({ state, commit, dispatch, getters }, { name, email, avatar, externalId }) {
+      const user;
+      if (externalId) {
+        user = getters.userByExternalId(externalId);
+        commit('setUuid', user.uuid);
+      }
       if (state.uuid || state.demoMode) {
-        let user = getters.userById(state.demoMode ? state.demoUser.uuid : state.uuid);
-        if (!user && externalId) {
-          console.log(externalId);
-          user = getters.userByExternalId(externalId);
-        }
+        user = getters.userById(state.demoMode ? state.demoUser.uuid : state.uuid);
         if (user) {
           commit('setUuid', user.uuid);
           if ((name || email || avatar) && !state.demoMode) {
