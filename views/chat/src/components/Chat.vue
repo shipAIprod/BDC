@@ -136,6 +136,7 @@ export default {
     this.name = urlParams.get('name');
     this.avatar = urlParams.get('avatar');
     this.email = urlParams.get('email');
+    this.externalId = urlParams.get('externalId') || urlParams.get('userId') || urlParams.get('userID');
     this.demo = urlParams.get('demo');
 
     this.initLocalStorageData();
@@ -171,7 +172,8 @@ export default {
     await this.loginUser({
       name: this.name,
       avatar: this.avatar,
-      email: this.email
+      email: this.email,
+      externalId: this.externalId
     });
 
     setTimeout(() => {

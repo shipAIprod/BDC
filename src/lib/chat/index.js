@@ -270,6 +270,7 @@ export const createChannelMessagesCsv = async ({ channel, messages, users }) => 
           message.senderEmail = sender.email || '';
           message.senderRole = sender.sponsor ? 'Sponsor' : 'Guest';
           message.senderAvatar = sender.avatar || '';
+          message.senderExternalId = sender.externalId || '';
         }
         if (entry.file) {
           message.type = 'attachment';
