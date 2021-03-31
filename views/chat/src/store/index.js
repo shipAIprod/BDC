@@ -27,6 +27,7 @@ export default new Vuex.Store({
     signUpEmail: '',
     sidebarOpen: false,
     uuid: null,
+    externalId: null,
     token: null,
     channelsInit: false,
     channelGroup: null,
@@ -127,6 +128,9 @@ export default new Vuex.Store({
           console.log('Unable to set uuid', e);
         }
       }
+    },
+    setExternalId(state, externalId) {
+      state.externalId = externalId;
     },
     setHashVisualSettings(state) {
       try {
@@ -650,18 +654,18 @@ export default new Vuex.Store({
       }
       
       if (name) {
-        return dispatch('signUpUser', { name, email, avatar, externalId });
+        return dispatch('signUpUser', { name, email, avatar });
       } else {
         return commit('showSignUp', true);
       }
     },
-    async signUpUser({ state, commit, dispatch, getters }, { name, email, avatar, externalId, code }) {
+    async signUpUser({ state, commit, dispatch, getters }, { name, email, avatar, code }) {
       try {
         const { data } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest`, {
           name,
           email,
           avatar,
-          externalId,
+          externalId: state.externalId,
           code
         });
         commit('showSignUp', false);

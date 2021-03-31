@@ -118,6 +118,7 @@ export default {
       'showSignUp',
       'setChatEnabled',
       'setDemoMode',
+      'setExternalId',
       'initLocalStorageData'
     ]),
     ...mapActions([
@@ -141,6 +142,7 @@ export default {
 
     this.initLocalStorageData();
     this.setChannelGroup(this.group);
+    this.setExternalId(this.externalId);
     this.setDemoMode(this.demo);
     await this.loadAccountFeatures();
     if (!this.chatEnabled) {
