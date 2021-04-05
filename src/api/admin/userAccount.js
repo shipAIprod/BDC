@@ -243,7 +243,6 @@ const updatePlan = async (req, res, next) => {
 const enableGamification = (req, res, next) => {
   const { userId, gamification: canGamify } = req.body;
   if (isNaN(canGamify)) {
-    console.log('Skipping enable gamification');
     return next();
   }
   gamify.activate(canGamify, userId, (error) => {
@@ -334,7 +333,7 @@ const fakeSubscription = async (req, res, next) => {
     } else {
       await userSettingsLib.removeFakeSubscription(userId);
     }
-    res.status(200).end();
+    res.sendStatus(200);
   } catch (err) {
     next(new BallotError({
       id: 'FAKE_SUBSCRIPTION',

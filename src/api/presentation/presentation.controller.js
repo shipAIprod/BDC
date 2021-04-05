@@ -390,7 +390,7 @@ export const getLatestUserPoll = async (req, res, next) => {
 
 export const checkAndSetPoll = async (req, res, next) => {
   try {
-    if (req.poll && req.poll.id) return next();
+    if ((req.poll || {}).id) return next();
 
     if (!req.body.id) {
       throw new BallotError({

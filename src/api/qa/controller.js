@@ -5,7 +5,7 @@ import * as pollLib from '../../lib/poll';
 const getPageByAccountName = async (accountName, res) => {
   const poll = await pollLib.get.activePollIdByAccountName(accountName);
   if (!poll || poll.type !== 'qa') {
-    return res.status(404).end();
+    return res.sendStatus(404);
   }
 
   const user = await userLib.getUserByAccountNameAsync(accountName);

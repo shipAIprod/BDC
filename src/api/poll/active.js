@@ -63,6 +63,13 @@ export const getWebPollByPollId = async (req, res, next) => {
 
 export const getActivePollByUserId = async (req, res, next) => {
   try {
+    if (!req.user) {
+      throw new BallotError({
+        id: 'GET_ACTIVE_POLL_BY_USER_ID',
+        message: 'User not found',
+        statusCode: 404
+      });
+    }
     const poll = await pollLib.get.active(req.user.id);
     res.json(poll);
   } catch (err) {
@@ -72,6 +79,13 @@ export const getActivePollByUserId = async (req, res, next) => {
 
 export const getLatestPoll = async (req, res, next) => {
   try {
+    if (!req.user) {
+      throw new BallotError({
+        id: 'GET_ACTIVE_POLL_BY_USER_ID',
+        message: 'User not found',
+        statusCode: 404
+      });
+    }
     const poll = await pollLib.get.latestPollByUserId(req.user.id);
     res.send(poll);
   } catch (err) {
