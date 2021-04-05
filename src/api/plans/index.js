@@ -151,7 +151,7 @@ export const changePlan = async (req, res, next) => {
         }));
       }
 
-      if (response.trial && response.trial.active) {
+      if ((response.trial || {}).active) {
         await insertNotification.new({
           text: `Your new plan (${plan.name}), will kick in ${Math.round(response.trial.time/60/60/24)} days, when your current plan expires`,
           url: null,
@@ -171,7 +171,6 @@ export const changePlan = async (req, res, next) => {
       });
     };
 
-
     if (recurring) {
       Subscription.create({
         customer: customerId,
@@ -187,7 +186,6 @@ export const changePlan = async (req, res, next) => {
   }
 };
 
-
 export const unsubscribePlan = (req, res, next) => {
   Subscription.cancel(req.user.user_setting.stripeSubscriptionId, (err) => {
     if (err) {
@@ -197,6 +195,6 @@ export const unsubscribePlan = (req, res, next) => {
         statusCode: 400
       }));
     }
-    res.json({});
+    res.sendStatus(200);
   });
 };

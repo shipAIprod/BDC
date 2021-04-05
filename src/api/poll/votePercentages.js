@@ -18,7 +18,7 @@ export const getVotePercentages = async (req, res, next) => {
   const ERROR_ID = 'GET_VOTE_PERCENTAGES';
   try {
     const { id, sum } = req.query;
-    if (!id) {
+    if (!id || isNaN(+id)) {
       throw new BallotError({
         id: ERROR_ID,
         message: 'Missing parameter',

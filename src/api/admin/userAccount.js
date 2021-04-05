@@ -1,5 +1,6 @@
 import { getCountryCallingCode } from 'libphonenumber-js';
 import { Parser as json2csvParser } from 'json2csv';
+import { query as queryValidator } from 'express-validator';
 
 import * as controller from '../../controllers/admin/userControls';
 import gamify from '../../controllers/gamification';
@@ -40,21 +41,19 @@ export const getMigrationPage = (req, res) =>
     redirectPath: process.env.SERVER_ORIGIN
   });
 
-export const getUserByEmail = async (req, res, next) => {
-  try {
-    const { email } = req.query;
-    if (!email) throw new BallotError({
-      id: 'NO_EMAIL',
-      message: 'No Email',
-      statusCode: 400
-    });
+export const getUserByEmail = [
+  queryValidator('email').isEmail(),
+  async (req, res, next) => {
+    try {
+      const { email } = req.query;
 
-    const userData = await controller.findUserByEmail(email);
-    res.send({ userData });
-  } catch (err) {
-    next(err);
-  }
-};
+      const userData = await controller.findUserByEmail(email);
+      res.send({ userData });
+    } catch (err) {
+      next(err);
+    }
+  },
+];
 
 export const getAllAppSumoUsers = async (req, res, next) => {
   try {
@@ -131,13 +130,13 @@ const updateTemplates = async (req, res, next) => {
   }
 };
 
-const deleteStripeCustId = async (req, res, next) => {
+const deleteStripeCustumerId = async (req, res, next) => {
   try {
     const { userId, resetPaymentData: deleteID } = req.body;
 
     if (!Number(deleteID)) return next();
   
-    await controller.deleteStripeCustId(userId);
+    await controller.deleteStripeCustumerId(userId);
     
     next();
   } catch (err) {
@@ -438,7 +437,7 @@ export const updateUserData = () => {
     updateEventCode,
     updateUserLogo,
     updateTemplates,
-    deleteStripeCustId,
+    deleteStripeCustumerId,
     updateExpiryDate,
     updateResponses,
     updatePhoneNumber,

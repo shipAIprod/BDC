@@ -77,8 +77,8 @@ export const updateEventCode = async (newEventCode, userId) => {
 
   const userCount = await User.count({
     where: {
-      eventCode: newEventCode,
-    },
+      eventCode: newEventCode
+    }
   });
 
   if (userCount) throw new BallotError({
@@ -93,11 +93,11 @@ export const updateEventCode = async (newEventCode, userId) => {
 export const updateUserLogo = async (newLogo, userId) => {
   try {
     return await User.update({
-      logo: newLogo,
+      logo: newLogo
     }, {
       where: {
-        userId,
-      },
+        userId
+      }
     });
   } catch (err) {
     throw new BallotError({
@@ -110,27 +110,24 @@ export const updateUserLogo = async (newLogo, userId) => {
 
 export const addTemplates = async (newTemplates, userId) => {
   try {
-    const templates = [];
-    newTemplates.map((templateId) => {
-      templates.push({
-        userId,
-        templateId: +templateId,
-      });
-    });
+    const templates = newTemplates.map((templateId) => ({
+      userId,
+      templateId: +templateId
+    }));
     return await userTemplateLib.bulkCreate(templates);
   } catch (e) {
     throw new BallotError({ message: e, id: 'ADD_TEMPLATES', statusCode: 500 });
   }
 };
 
-export const deleteStripeCustId = async (userId) => {
+export const deleteStripeCustumerId = async (userId) => {
   try {
     return await UserSettings.update({
-      stripeCustomerId: null,
+      stripeCustomerId: null
     }, {
       where: {
-        userId,
-      },
+        userId
+      }
     });
   } catch (err) {
     throw new BallotError({
@@ -146,13 +143,13 @@ export const updateResponses = async (newResponses, userId) => {
     const params = {
       TableName: 'user-info',
       Key: {
-        userId: +userId,
+        userId: +userId
       },
       UpdateExpression: 'set planLimit = :limit',
       ExpressionAttributeValues: {
-        ':limit': +newResponses,
+        ':limit': +newResponses
       },
-      ReturnValues: 'ALL_NEW',
+      ReturnValues: 'ALL_NEW'
     };
 
     return await connection.update(params).promise();
@@ -180,24 +177,24 @@ export const updatePhoneNumber = async ({
       ),
       User.update({
         phoneNumber: newPhoneNumber,
-        countryCode: newCountryCode || null,
+        countryCode: newCountryCode || null
       }, {
         where: {
-          userId,
-        },
+          userId
+        }
       })
     ]);
 
     const params = {
       TableName: 'user-info',
       Key: {
-        userId: +userId,
+        userId: +userId
       },
       UpdateExpression: 'set phoneNumber = :number',
       ExpressionAttributeValues: {
-        ':number': +newFullPhoneNumber,
+        ':number': +newFullPhoneNumber
       },
-      ReturnValues: 'ALL_NEW',
+      ReturnValues: 'ALL_NEW'
     };
     return await connection.update(params).promise();
   } catch (err) {
@@ -214,16 +211,16 @@ export const updateTimeZone = async (newTimeZone, userId) => {
     const params = {
       TableName: 'user-info',
       Key: {
-        userId: +userId,
+        userId: +userId
       },
       UpdateExpression: 'set #timeZone = :timeZone',
       ExpressionAttributeNames: {
         '#timeZone': 'timeZone'
       },
       ExpressionAttributeValues: {
-        ':timeZone': newTimeZone,
+        ':timeZone': newTimeZone
       },
-      ReturnValues: 'ALL_NEW',
+      ReturnValues: 'ALL_NEW'
     };
   
     await userSettingsLib.updateByUserId({
@@ -262,13 +259,13 @@ export const updateEmail = async (newEmail, userId) => {
     const params = {
       TableName: 'user-info',
       Key: {
-        userId: +userId,
+        userId: +userId
       },
       UpdateExpression: 'set email = :email',
       ExpressionAttributeValues: {
-        ':email': newEmail,
+        ':email': newEmail
       },
-      ReturnValues: 'ALL_NEW',
+      ReturnValues: 'ALL_NEW'
     };
   
     return await connection.update(params).promise();

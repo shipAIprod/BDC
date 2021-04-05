@@ -6,7 +6,6 @@ import responseController from '../../controllers/responseLimit';
 import * as analyticsLib from '../../lib/analytics';
 import * as pollLib from '../../lib/poll';
 import * as webPollLib from '../../lib/webPoll';
-import { error } from 'winston';
 
 export const prepareData = (req, res, next) => {
   req.userId = req.user.id;
@@ -24,7 +23,7 @@ const stopWebPoll = async (req, res, next) => {
     await webPollLib.stopPoll(pollId);
     next();
   } catch (err) {
-    next(error);
+    next(err);
   }
 };
 
@@ -134,7 +133,7 @@ const createPollInMedias = async (req, res, next) => {
       });
     }
 
-    if (req.body.sources.FB && req.body.FB.type === 'hashtag') {
+    if ((req.body.sources.FB || {}).type === 'hashtag') {
       await createFBPoll(req.userId, req.body);
     }
     next();
@@ -155,11 +154,7 @@ const insertIntoRDS = async (req, res, next) => {
   await pollLib.create.bulkInsertOptions(req.body);
 
 
-  if (
-    typeof req.body.WEB !== 'undefined'
-    && typeof req.body.WEB.correctOptionId !== 'undefined'
-    && req.body.WEB.correctOptionId
-  ) {
+  if ((req.body.WEB || {}).correctOptionId) {
     await pollLib.update.correctOptionId(req.body);
   }
 

@@ -3,7 +3,7 @@ import BallotError from '../../lib/errors/BallotError';
 
 export const getPublicPollPage = async (req, res, next) => {
   try {
-    const ERROR_ID = 'GET_PUBLICK_POLL_PAGE';
+    const ERROR_ID = 'GET_PUBLIC_POLL_PAGE';
     const pollId = Number(req.params.pollText.substring(req.params.pollText.lastIndexOf('-') + 1));
     if (isNaN(pollId)) {
       throw new BallotError({

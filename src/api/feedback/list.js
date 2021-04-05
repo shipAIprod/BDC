@@ -285,21 +285,21 @@ export const getCSV = async (req, res, next) => {
 
     const [{ question: pollQuestion }] = pollInfo.poll_questions;
     const dataRows = list.map((answer) => {
-    const {
-      isAnonymous,
-      accountIdType,
-      author,
-      message,
-      receivedTimeStamp,
-      state,
-      source
-    } = answer;
+      const {
+        isAnonymous,
+        accountIdType,
+        author,
+        message,
+        receivedTimeStamp,
+        state,
+        source
+      } = answer;
 
-    const feedbackAuthor = isAnonymous
-      ? 'Anonymous'
-      : accountIdType === 'phoneNumber'
-        ? author
-        : 'Web User';
+      const feedbackAuthor = isAnonymous
+        ? 'Anonymous'
+        : accountIdType === 'phoneNumber'
+          ? author
+          : 'Web User';
 
       return {
         Question: pollQuestion,

@@ -62,14 +62,14 @@ export const updatePollPosition = async (req, res, next) => {
 
 export const stopUsingLink = (req, res) => {
   if (!req.body.pollId || !req.body.hash) {
-    return res.status(400).end();
+    return res.sendStatus(400);
   }
   const pollId = req.body.pollId;
   const link = req.body.hash;
 
   getUserIdByLink(link, (err, userId) => {
     if (err) {
-      return res.status(400).end();
+      return res.sendStatus(400);
     }
     req.user = {
       id: userId

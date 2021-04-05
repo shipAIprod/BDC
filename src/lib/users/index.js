@@ -332,3 +332,17 @@ export const findAll = async () => {
     throw new BallotError({ id: 'FIND_ALL_USERS', message: err });
   }
 };
+
+export const getByEventCode = async (eventCode) => {
+  try {
+    return await User.findOne({
+      attributes: ['accountName', 'userId'],
+      where: {
+        eventCode
+      },
+      raw: true
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'GET_BY_EVENT_CODE', message: err });
+  }
+};

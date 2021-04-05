@@ -1,8 +1,7 @@
-import Plan from '../../models/plan';
-
 import * as pollLib from '../../lib/poll';
 import * as userLib from '../../lib/users';
 import * as analyticsLib from '../../lib/analytics';
+import * as planLib from '../../lib/plans';
 
 const getPollList = async (req, res, next) => {
   try {
@@ -11,7 +10,7 @@ const getPollList = async (req, res, next) => {
       return res.send(polls);
     }
 
-    const plans = await Plan.findAll({});
+    const plans = await planLib.getAllPlans();
     const plansMap = plans.reduce((res, plan) => {
       res[plan.id] = plan.name;
       return res;

@@ -611,3 +611,11 @@ export const toJSON = (plan) => {
   delete copy.plan_tier;
   return copy;
 };
+
+export const getAllPlans = async () => {
+  try {
+    return await Plan.findAll({});
+  } catch (err) {
+    throw new BallotError({ id: 'GET_ALL_PLANS', message: err });
+  }
+};

@@ -9,7 +9,7 @@ export const getPollList = async (req, res, next) => {
       return res.json(polls);
     }
 
-    if (isNaN(page) || isNaN(limit)) {
+    if (isNaN(+page) || isNaN(+limit)) {
       throw new BallotError({
         id: 'GET_POLL_LIST',
         message: 'Bad request',

@@ -23,44 +23,49 @@ import BallotError from '../../lib/errors/BallotError';
   */
 export const checkInputParams = (req, res, next) => {
   try {
-    if (!Number.isNaN(Number(req.params.firstParam))) {
+    const {
+      firstParam,
+      secondParam,
+      thirdParam
+    } = req.params;
+    if (!Number.isNaN(Number(firstParam))) {
       // Static link -> /play/:pollId
-      req.pollId = Number(req.params.firstParam);
+      req.pollId = Number(firstParam);
       req.playState = 'static';
     } else {
-      if (req.params.firstParam === 'preview') {
+      if (firstParam === 'preview') {
         req.playState = 'preview';
-      } else if (typeof req.params.secondParam === 'undefined') {
+      } else if (typeof secondParam === 'undefined') {
         // Dynamic link (active poll) /play/:accountName
-        req.accountName = req.params.firstParam;
+        req.accountName = firstParam;
         req.playState = 'dynamic';
       } else {
-        req.accountName = req.params.firstParam;
-        if (!Number.isNaN(Number(req.params.secondParam))) {
-          if (req.params.thirdParam && req.params.thirdParam.toLowerCase().trim() === 'message') {
-            req.pollId = Number(req.params.secondParam);
+        req.accountName = firstParam;
+        if (!Number.isNaN(Number(secondParam))) {
+          if (thirdParam && thirdParam.toLowerCase().trim() === 'message') {
+            req.pollId = Number(secondParam);
             req.playState = 'CTA';
           } else {
             // Next link /play/:accountName/:pollId
-            req.pollId = Number(req.params.secondParam);
+            req.pollId = Number(secondParam);
             req.playState = 'nextPoll';
           }
-        } else if (req.params.secondParam.toLowerCase().trim() === 'login') {
+        } else if (secondParam.toLowerCase().trim() === 'login') {
           req.playState = 'login';
-        } else if (req.params.secondParam.toLowerCase().trim() === 'leaderboard') {
+        } else if (secondParam.toLowerCase().trim() === 'leaderboard') {
           req.playState = 'leaderboard';
-        } else if (req.params.secondParam.toLowerCase().trim() === 'forgot-password') {
+        } else if (secondParam.toLowerCase().trim() === 'forgot-password') {
           req.playState = 'forgot-password';
-        } else if (req.params.secondParam.toLowerCase().trim() === 'reset-password') {
+        } else if (secondParam.toLowerCase().trim() === 'reset-password') {
           req.playState = 'reset-password';
-        } else if (req.params.secondParam.toLowerCase().trim() === 'audienceqa') {
+        } else if (secondParam.toLowerCase().trim() === 'audienceqa') {
           req.playState = 'audienceQA';
         } else if (typeof customTemplates.play[req.accountName] === 'object' &&
-                   typeof customTemplates.play[req.accountName][req.params.secondParam] === 'string') {
+                   typeof customTemplates.play[req.accountName][secondParam] === 'string') {
           req.playState = 'custom';
-          req.templateName = customTemplates.play[req.accountName][req.params.secondParam];
+          req.templateName = customTemplates.play[req.accountName][secondParam];
         } else {
-          return res.status(404).end();
+          return res.sendStatus(404);
         }
       }
     }
@@ -159,32 +164,18 @@ export const routeByEventCode = async (req, res, next) => {
   try {
     const { eventCode } = req.params;
     const { eId } = req.query;
-    const { accountName, userId } = await User.findOne({
-      attributes: ['accountName', 'userId'],
-      where: {
-        eventCode
-      },
-      raw: true
-    });
-    if (!accountName || !userId) {
-      res.status(400).end();
-    } else {
-      const audienceQaEnabled = await isAudienceQaEnabled(userId);
-      const activePoll = await pollLib.get.hasActivePoll(userId);
-      if (!activePoll && audienceQaEnabled) {
-        res.redirect(
-          `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/audienceQa${eId ? `?eId=${eId}` : '' }`
-        );
-      } else {
-        res.redirect(
-          `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}?h=1${eId ? `&eId=${eId}` : '' }`
-        );
-      }
-    }
+    const { accountName, userId } = await userLib.getByEventCode(eventCode);
+    if (!accountName || !userId) return res.sendStatus(400);
+    
+    const audienceQaEnabled = await isAudienceQaEnabled(userId);
+    const activePoll = await pollLib.get.hasActivePoll(userId);
+    const redirectLink = !activePoll && audienceQaEnabled
+      ? `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/audienceQa${eId ? `?eId=${eId}` : '' }`
+      : `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}?h=1${eId ? `&eId=${eId}` : '' }`;
+
+    res.redirect(redirectLink);
   } catch (err) {
-    next(new BallotError({
-      message: err
-    }));
+    next(err);
   }
 };
 

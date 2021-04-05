@@ -428,7 +428,7 @@ export const pollOwner = async (pollId) => {
   try {
     const poll = await Poll.findOne({
       where: {
-        id: pollId,
+        id: +pollId,
         isDeleted: 0
       },
       attributes: ['userId'],

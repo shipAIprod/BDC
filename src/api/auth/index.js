@@ -1,5 +1,6 @@
 import passport from 'passport';
 import randomString from 'crypto-random-string';
+import { param as paramValidator } from 'express-validator';
 
 import * as securityLib from '../../lib/security';
 import * as tokenLib from '../../lib/token';
@@ -8,7 +9,7 @@ import BallotError from '../../lib/errors/BallotError';
 import track from '../../lib/providers/tracking';
 import model from '../../controllers/model/template';
 
-const basePath = process.env.SERVER_ORIGIN;
+const basePath = process.env.API_ROOT;
 const oneHourInSeconds = 3600;
 const SUPPORTED_PROVIDERS = ['google', 'facebook'];
 
@@ -72,8 +73,10 @@ const logout = (req, res) => {
 
 const refresh = (req, res, next) => {
   try {
-    const userId = req.token && req.token.id;
-    const revision = req.token && req.token.revision;
+    const {
+      userId,
+      revision
+    } = req.token || {};
     if (!userId || !revision) {
       throw new BallotError({
         id: 'REFRESH',
@@ -88,7 +91,7 @@ const refresh = (req, res, next) => {
       });
     }
 
-    return res.status(200).end();
+    return res.sendStatus(200);
   } catch (err) {
     next(err);
   }
@@ -173,7 +176,7 @@ const socialCallback = async (req, res, next) => {
     const { planId, origin, windowId } = req.query;
     const response = {
       token: securityLib.createJwtToken(req.user.token()),
-      url: basePath,
+      url: basePath
     };
   
     if (req.data.email.includes('_blank@swift.com')) {
@@ -217,19 +220,20 @@ const googleAuth = passport.authenticate('google', {
   prompt: 'select_account'
 });
 
-const authProvider = (req, res, next) => {
-  const { provider } = req.params;
-  passport.authenticate(provider, {
-    session: false,
-  }, (err, user, info) => {
-    if (err || !user) {
-      console.log('Social auth failed:', provider, err);
-      return res.redirect(`${basePath}api/v1/registration/signup`);
-    }
-    req.user = user;
-    next();
-  })(req, res, next);
-};
+const authProvider = [
+  paramValidator('provider').isIn(SUPPORTED_PROVIDERS),
+  (req, res, next) => {
+    const { provider } = req.params;
+    passport.authenticate(provider, { session: false }, (err, user) => {
+      if (err || !user) {
+        console.log('Social auth failed:', provider, err);
+        return res.redirect(`${basePath}api/v1/registration/signup`);
+      }
+      req.user = user;
+      next();
+    })(req, res, next);
+  }
+];
 
 const completeSocialAuth = (req, res, next) => {
   try {
@@ -247,17 +251,18 @@ const completeSocialAuth = (req, res, next) => {
   }
 };
 
-const initSocialAuth = (req, res) => {
-  const { provider } = req.params;
-  if (!SUPPORTED_PROVIDERS.includes(provider)) {
-    return res.sendStatus(404);
+const initSocialAuth = [
+  paramValidator('provider').isIn(SUPPORTED_PROVIDERS),
+  (req, res) => {
+    const { provider } = req.params;
+
+    const templateModel = Object.assign(model.get(), {
+      socialAuthLink: `${basePath}api/v1/auth/${provider}`,
+      provider,
+    });
+    res.render('registration/social-auth-init-template', templateModel);
   }
-  const templateModel = Object.assign(model.get(), {
-    socialAuthLink: `${basePath}api/v1/auth/${provider}`,
-    provider,
-  });
-  res.render('registration/social-auth-init-template', templateModel);
-};
+];
 
 export default {
   login,
