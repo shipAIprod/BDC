@@ -226,14 +226,42 @@ const editPollCorrectOptionPoints = async (poll) =>
     }
   }).promise();
 
-const insertPollCorrectOptionPointsIntoDDB = async (poll) =>
-  await connection.put({
-    Item: {
-      "optionId": +poll.poll_setting.WEBCorrectOptionId,
-      "points": +poll.poll_setting.WEBCorrectOptionPoints,
-    },
-    "TableName": 'option-points'
-  }).promise();
+const insertPollCorrectOptionPointsIntoDDB = async (poll) => {
+  try {
+    const {
+      WEBCorrectOptionId,
+      WEBCorrectOptionPoints
+    } = poll.poll_setting;
+    const requests = poll.poll_questions[0].poll_options.map((option) => {
+      if (+option.id !== +WEBCorrectOptionId) {
+        return ({
+          DeleteRequest: {
+            Key: {
+              optionId: option.id
+            }
+          }
+        });
+      } else {
+        return ({
+          PutRequest: {
+            Item: {
+              optionId: +WEBCorrectOptionId,
+              points: +WEBCorrectOptionPoints,
+            }
+          }
+        });
+      }
+    });
+    await connection.batchWrite({
+      RequestItems: {
+        'option-points': requests
+      }
+    }).promise();
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'INSERT_CORRECT_OPTION_POINTS', statusCode: 500 });
+  }
+};
+
 
 const putPollDataIntoDDBForActivePoll = async ({ poll, userData }) =>
   await insertPollDataIntoDDB({
@@ -266,10 +294,10 @@ const putPollDataIntoDDBForInactivePoll = async ({ poll, userData }) =>
     (!!poll.poll_setting.WEBVotingEnabled &&
      poll.poll_setting.WEBCorrectOptionId &&
      poll.poll_setting.WEBCorrectOptionPoints) ?
-    await editPollCorrectOptionPoints(poll)
+      await insertPollCorrectOptionPointsIntoDDB(poll)
     : null
   )
-  .then(async () => editPollCorrectOptionPoints(poll));
+  .then(async () => insertPollCorrectOptionPointsIntoDDB(poll));
 
 const putPollDataIntoDDB = ({ poll, userData, makePollActive }) =>
   (makePollActive) ?

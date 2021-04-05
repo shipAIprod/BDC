@@ -33,3 +33,25 @@ export const stopPoll = async (pollId) => {
     throw new BallotError({ message: e, id: 'STOP_DDB_POLL', statusCode: 400 });
   }
 };
+
+export const setPollStreamStart = async (pollId) => {
+  try {
+    return await ddb.update({
+      TableName: 'web-poll',
+      Key: {
+        pollId
+      },
+      UpdateExpression: 'SET streamingStart = :streamingStart',
+      ExpressionAttributeValues: {
+        ':streamingStart': new Date().getTime()
+      },
+      ReturnValues: 'ALL_NEW'
+    }).promise();
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'SET_POLL_STREAM_START',
+      statusCode: 500
+    });
+  }
+};

@@ -449,6 +449,9 @@ export const getPlansByCharacteristics = async ({ location, userStatus, length, 
           twitter: mediums.includes('twitter')
         }
       }
+    ],
+    order: [
+      ['price', 'ASC']
     ]
   })));
 

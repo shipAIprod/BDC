@@ -97,8 +97,15 @@ const getFeedbackQueryParams = ({
     };
     params.ExpressionAttributeValues[":st"] = properties.selected;
   } else {
-    properties.excludedStates = ['profane'];
-    !(properties.includedStates || []).includes('archived') && properties.excludedStates.push('archived');
+    const excludedStates = ['archived', 'profane'];
+    for (const state of excludedStates) {
+      if (!(properties.includedStates || []).includes(state)) {
+        if (!properties.excludedStates) {
+          properties.excludedStates = [];
+        }
+        properties.excludedStates.push(state);
+      }
+    }
   }
 
   if (properties.excludedStates) {

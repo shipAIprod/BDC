@@ -29,6 +29,7 @@
       <transition name="block-5">
         <PoweredBy v-if="loaded" data-iframe-height="1" />
       </transition>
+      <div class="page-end-marker" data-iframe-height="1">.</div>
       <StayTuned v-if="(isVoteable && !loaded) || (!isVoteable && WEBOnPollClosing === 'tuned')" />
     </div>
     <notifications group="general" position="top right" />
@@ -104,7 +105,8 @@ export default {
       'WEBOnPollClosing',
       'isActive',
       'isFreeAccount',
-      'group'
+      'group',
+      'trustedDomains'
     ]),
     ...mapState('voter', [
       'skipAuthentication',
@@ -132,7 +134,8 @@ export default {
       'websocketConnected'
     ]),
     ...mapGetters('voter', [
-      'isGamificationEnabled'
+      'isGamificationEnabled',
+      'checkAuthentication'
     ])
   },
   watch: {
@@ -164,6 +167,19 @@ export default {
       if (name !== 'nextGen') {
         window.location.reload();
       }
+    },
+    async checkAuthentication(isAuthenticated) {
+      try {
+        isAuthenticated && (await this.init());
+      } catch (e) {
+        this.$notify({
+          group: 'general',
+          title: 'Loading failed',
+          type: 'error',
+          text: 'Failed to load the poll',
+          duration: -1
+        });
+      }
     }
   },
   methods: {
@@ -171,16 +187,21 @@ export default {
       'loadFont',
       'loadPollSettings',
       'loadPollResults',
-      'getGroup'
+      'getGroup',
+      'loadTrustedDomains'
     ]),
     ...mapActions('voter', [
       'switchView',
       'checkForValidSession',
-      'loadHashSettings'
+      'loadHashSettings',
+      'loadHashSettingsView'
     ]),
     ...mapMutations('voter', [
       'setHashSettings',
-      'setStartTime'
+      'setStartTime',
+      'setAuthorizationToken',
+      'setVoterId',
+      'setAuthType'
     ]),
     parseQueryParams() {
       var queryString = window.location.href.split('?')[1] || '';
@@ -193,15 +214,63 @@ export default {
       return query;
     },
     async checkAuth() {
-      if (this.isGamificationEnabled && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName))) {
-        this.switchView('signup');
-        window.parent.postMessage({
-          auth: false
-        }, '*');
-      } else {
-        window.parent.postMessage({
-          auth: true
-        }, '*');
+      const auth = (this.isGamificationEnabled && this.isAuthenticated) ||
+      !(this.isGamificationEnabled && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName)));
+      window.parent.postMessage({
+        auth
+      }, '*');
+      return auth;
+    },
+    async init() {
+      try {
+        this.getGroup();
+        this.loadFont({
+          id: this.fontId,
+          provider: this.fontProvider
+        });
+        await this.loadPollSettings();
+        this.loadHashSettings();
+        if (this.isGamificationEnabled && this.view === 'poll') {
+          window.parent.postMessage({
+            pollSettingsReady: true
+          }, '*');
+        }
+        await this.loadPollResults();
+        this.viewType === 'nextPoll' && this.setStartTime(Date.now());
+      } catch (e) {
+        Vue.notify({
+          group: 'general',
+          title: 'Setup failed',
+          type: 'error',
+          text: e.message.replace(`${e.name}:`, ''),
+          duration: 5000
+        });
+      }
+    },
+    postMessageListener(event) {
+      if (!this.trustedDomains.includes(event.origin)) {
+        return;
+      }
+      try {
+        const {
+          command,
+          userId,
+          authorizationToken,
+          authType
+        } = JSON.parse(event.data);
+        if (!command) return;
+        switch (command) {
+          case 'setAuthentication':
+            this.setAuthorizationToken(authorizationToken);
+            this.setVoterId(userId);
+            this.setAuthType(authType);
+            window.parent.postMessage({
+              authenticated: true
+            }, '*');
+            break;
+        }
+      } catch (error) {
+        console.log('error', error);
       }
     }
   },
@@ -215,34 +284,18 @@ export default {
       duration: -1
     });
     window.addEventListener('hashchange', async () => {
-      this.loadHashSettings();
-      await this.checkAuth();
+      this.checkAuthentication ? this.loadHashSettings() : this.switchView('signup');
     });
-    this.loadHashSettings();
-    this.getGroup();
-    try {
-      this.loadFont({
-        id: this.fontId,
-        provider: this.fontProvider
-      });
-      await this.checkAuth();
-      await this.loadPollSettings();
-      if (this.isGamificationEnabled && this.view === 'poll') {
-        window.parent.postMessage({
-          pollSettingsReady: true
-        }, '*');
-      }
-      await this.loadPollResults();
-      this.viewType === 'nextPoll' && this.setStartTime(Date.now());
-    } catch (e) {
-      Vue.notify({
-        group: 'general',
-        title: 'Setup failed',
-        type: 'error',
-        text: e.message.replace(`${e.name}:`, ''),
-        duration: 5000
-      });
+    if (!await this.checkAuth()) {
+      this.getGroup();
+      this.switchView('signup');
+      return;
     }
+    if (this.isGamificationEnabled) {
+      await this.loadTrustedDomains();
+      addEventListener('message', (e) => this.postMessageListener(e), false);
+    }
+    await this.init();
   }
 }
 </script>
@@ -272,7 +325,7 @@ export default {
 
   --answer-color: #fff;
   --answer-gradient: linear-gradient(180deg, #2D5F9B 0%, #143162 100%);
-  --answer-bg: #2D5F9B;
+  --answer-bg: none;
   --answer-fontsize: 18px;
   --answer-bottommargin: 10px;
   --answer-bordercolor: #fff;
@@ -318,6 +371,14 @@ export default {
   --white: #fff;
 
   --padding-hor-mob: 15px;
+
+  .style-wes {
+    --background-img: none;
+    --background-color: transparent;
+    --answer-bg: #2dd3fb;
+    --answer-active: #222;
+    --question-color: #1b223c;
+  }
 }
 
 @keyframes pop {
@@ -470,5 +531,9 @@ body {
     align-items: initial;
     margin: 0;
   }
+}
+.page-end-marker {
+  color: transparent;
+  height: 1px;
 }
 </style>

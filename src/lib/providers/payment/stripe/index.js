@@ -13,7 +13,23 @@ export const getChargesList = (customerId) => new Promise((y, n) => {
     (err) ? n(new BallotError({ message: err, id: 'GET_CHARGES_LIST', status: 500 })) : y(charges);
   });
 });
+
 export const oneTimeCharge = async (user, plan, customerId, coupon) => {
   const finalCost = await Coupon.getDiscountedPrice({ coupon, amount: plan.price });
   return paymentIntent.createPaymentIntent({ customerId, amount: Math.ceil(finalCost), plan, user });
+};
+
+export const getPaymentIntentsList = (customerId) => {
+  try {
+    return stripe.paymentIntents.list({
+      limit: 50,
+      customer: customerId
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: err,
+      id: 'GET_PAYMENT_INTENTS_LIST',
+      status: 500
+    });
+  }
 };

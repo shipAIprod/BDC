@@ -6,7 +6,6 @@ import voter from './voter';
 
 Vue.use(Vuex);
 
-console.log('poll', poll);
 export default new Vuex.Store({
   state: {
     cdnOrigin: window.cdnOrigin

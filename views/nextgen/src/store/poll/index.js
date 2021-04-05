@@ -70,7 +70,8 @@ export default {
     pollSettingsLink: window.pollSettingsLink,
     previewData: window.previewData,
     isFreeAccount: false,
-    group: ''
+    group: '',
+    trustedDomains: []
   },
   getters: {
     showMultiVote(state) {
@@ -215,7 +216,6 @@ export default {
         state.cornerStyle = 'round';
     },
     setPollId(state, pollId) {
-      console.log('setPollId', pollId, state.pollId);
       state.oldPollId = state.pollId;
       state.pollId = pollId;
     },
@@ -271,6 +271,9 @@ export default {
     setBackground(state, background) {
       state.background = background;
     },
+    setTrustedDomains(state, domains) {
+      state.trustedDomains = domains;
+    },
     loadFont(state, font) {
       if (state.group === 'bbl') {
         font.provider = 'custom';
@@ -282,7 +285,6 @@ export default {
           state.fontLoaded = false;
         },
         fontactive() {
-          console.log('font-loaded', font.id, font.provider)
           state.fontId = font.id;
           state.fontProvider = font.provider;
           state.fontLoaded = true;
@@ -323,20 +325,29 @@ export default {
     },
     updateOptionsResultFromVotes(state, votes) {
       for (const optionId in votes) {
-        state.options = state.options.map((option) => {
-          if (option.id === +optionId) {
-            option.percent = ((option.percent * state.totalVotes / 100) + votes[optionId]) / (state.totalVotes + votes[optionId]) * 100;
-            state.totalVotes += votes[optionId];
-          }
-          return option;
-        });
-        state.options = state.options.map((option) => {
-          if (option.id !== +optionId) {
-            option.percent = (option.percent * (state.totalVotes - votes[optionId]) / 100) / (state.totalVotes) * 100;
-          }
-          return option;
-        });
+        if (!state.options.some(opt => opt.id === +optionId)) {
+          delete votes[optionId];
+        }
       }
+
+      const oldTotal = state.totalVotes;
+      const newVotes = Object.values(votes).reduce((res, curr) => res + curr, 0);
+      const newTotal = oldTotal + newVotes;
+
+      for (const opt of state.options) {
+        const optionId = Object.keys(votes).find(id => opt.id === +id);
+
+        const votesBefore = Math.round((opt.percent / 100) * oldTotal);
+
+        if (optionId) {
+          const votesAfter = votesBefore + votes[optionId];
+          opt.percent = (votesAfter / newTotal) * 100;
+        } else {
+          opt.percent = (votesBefore / newTotal) * 100;
+        }
+      }
+
+      state.totalVotes = newTotal;
     },
     computeDisplayPercentages(state) {
       let runningTotal = 0;
@@ -431,7 +442,11 @@ export default {
               pollInfo,
               isFreeAccount
             }
-          } = await axios.get(state.pollSettingsLink);
+          } = await axios.get(state.pollSettingsLink, {
+            params: {
+              timestamp: new Date().getTime() // this is important to avoid browser caching
+            }
+          });
           if (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId)) {
             return commit('setActive', false);
           }
@@ -459,6 +474,18 @@ export default {
       } catch (e) {
         // @todo: Sentry
         console.log('loadPollResults err', e);
+      }
+    },
+    async loadTrustedDomains({ commit, state }) {
+      try {
+        const {
+          data
+        } = await axios.get(state.templateLinks.trustedDomainsURL);
+        if (!data) return;
+        commit('setTrustedDomains', data.map((d) => d.url));
+      } catch (e) {
+        // @todo: Sentry
+        console.log('loadTrustedDomains err', e);
       }
     },
     toggleSetting({commit}, key, override = null) {
@@ -546,7 +573,6 @@ export default {
       }
     },
     updatePollSettings({dispatch, commit}, data) {
-      console.log('updatePollSettings', data);
       try {
         const {
           payload: {
@@ -567,7 +593,6 @@ export default {
       }
     },
     setNewActivePoll({dispatch, commit}, data) {
-      console.log('setNewActivePoll', data);
       if (!data.payload) {
         commit('setActive', false);
       } else {

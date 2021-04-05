@@ -9,7 +9,7 @@ import * as planLib from '../../lib/plans';
 const stripe = Stripe(process.env.stripeSecretKey);
 const stripeWebhookSecret = process.env.stripeWebhookSecret;
 
-const injest = async (req, res) => {
+const injest = async (req, res, next) => {
   const signature = req.headers['stripe-signature'];
   try {
     const event = stripe.webhooks.constructEvent(req.rawBody, signature, stripeWebhookSecret);
@@ -69,7 +69,7 @@ const injest = async (req, res) => {
   }
   catch (err) {
     console.log('Failed to parse Stripe Event:', err);
-    res.status(400).end();
+    next(err);
   }
 };
 

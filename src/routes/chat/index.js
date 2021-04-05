@@ -44,6 +44,7 @@ router.delete('/guest',
 router.post('/guest',
   assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
   chatApi.isEmailUnique,
+  chatApi.isExternalIdUnique,
   chatApi.createUser
 );
 
@@ -51,6 +52,7 @@ router.put('/guest/:guestId',
   chatApi.checkGuestOwner,
   assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
   chatApi.isEmailUnique,
+  chatApi.isExternalIdUnique,
   chatApi.updateUser
 );
 

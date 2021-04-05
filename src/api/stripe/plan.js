@@ -14,6 +14,7 @@ const getTierName = (tier) => {
   const planTiers = {
     Free: 'Free',
     Basic: 'Basic',
+    Engage: 'Engage',
     Premium: 'Premium',
     Pro: 'Pro',
     Conference: 'Conference',

@@ -44,6 +44,9 @@ export default {
     },
     isGamificationEnabled: (state) => {
       return state.gamify.enabled;
+    },
+    checkAuthentication: (state) => {
+      return !(state.gamify.enabled && !state.skipAuthentication && !state.isAuthenticated);
     }
   },
   mutations: {
@@ -162,8 +165,10 @@ export default {
         commit('setView', state.hashSettings.view || 'poll');
         commit('setAuthorizationToken', authorizationToken);
         commit('setVoterId', voterId);
+        commit('setAuthState', true);
         commit('setAuthType', 'email'); //@todo add support for social networks
         commit('setName', name);
+        commit('setAuthState', !!voterId);
       } catch (e) {
         throw new Error(e);
       }
@@ -183,7 +188,7 @@ export default {
          rank,
          name,
          voterId
-        }} = await axios.get(`${state.gamificationLinks.voterInfo}${path}${getters.userId}`,
+        }} = await axios.get(`${state.gamificationLinks.voterInfo}${path}${localStorage.userId}`,
           {
             params: {
               accountName: accountName
@@ -243,6 +248,13 @@ export default {
         }
       });
     },
+    loadHashSettingsView({ commit, state}) {
+      commit('setHashSettings');
+      const {
+        view
+      } = state.hashSettings;
+      commit('setView', view);
+    },
     loadHashSettings({ commit, state}) {
       commit('setHashSettings');
       const {
@@ -251,16 +263,10 @@ export default {
         period,
         startTime
       } = state.hashSettings;
-      commit('setView', view);
-      const diff = Math.floor((Date.now() - startTime) / 1000);
-      const periodWithDelay = period + state.pageLoadTime;
-      const timeLeft = diff > 0 && diff < periodWithDelay ? periodWithDelay - diff : periodWithDelay;
-      timer && commit('setTimer', timeLeft);
+      view !== state.view && commit('setView', view);
+      timer && commit('setTimer', period);
       timer && commit('setPeriod', period);
       startTime && commit('setStartTime', startTime);
-    },
-    timeExpired() {
-      console.log('timeExpired'); // @todo
     }
   }
 };
