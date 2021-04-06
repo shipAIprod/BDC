@@ -177,6 +177,8 @@ function requestCreateUser($form, recaptchaToken) {
       if (data && data.token) {
         BrowserStorage.set('token', data.token);
       }
+      // TODO: ADD ANALYTICS EVENT
+      dataLayer.push({ event: 'signup' });
       onSignIn(data);
     },
     error: function(err) {
