@@ -54,7 +54,7 @@
             if(data.url) {
               dataLayer.push({
                 event: 'signup',
-                provider: provider
+                authProvider: provider
               });
               window.location.href = data.url;
             }

@@ -179,7 +179,7 @@ function requestCreateUser($form, recaptchaToken) {
       }
       dataLayer.push({
         event: 'signup',
-        provider: 'email'
+        authProvider: 'email'
       });
       onSignIn(data);
     },
