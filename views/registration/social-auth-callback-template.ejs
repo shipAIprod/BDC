@@ -3,6 +3,18 @@
 <head>
   <base href="<%- basePath %>">
   <title>Please wait</title>
+  <script>
+    (function (w, d, s, l, i) {
+      w[l] = w[l] || [];
+      w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+      var f = d.getElementsByTagName(s)[0],
+        j = d.createElement(s),
+        dl = l != "dataLayer" ? "&l=" + l : "";
+      j.async = true;
+      j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
+      f.parentNode.insertBefore(j, f);
+    })(window, document, "script", "dataLayer", "GTM-KDFKF87");
+  </script>
 </head>
 
 <body>
@@ -14,6 +26,7 @@
       var basePath = '<%- basePath %>';
       var user = '<%- user %>';
       var type = BrowserStorage.get('type');
+      var provider = BrowserStorage.get('provider');
       var planId = BrowserStorage.get('planId');
       var windowId = BrowserStorage.get('windowId', true);
       var origin = BrowserStorage.get('origin') || 'web';
@@ -39,6 +52,10 @@
               BrowserStorage.set('token', data.token);
             }
             if(data.url) {
+              dataLayer.push({
+                event: 'signup',
+                provider: provider
+              });
               window.location.href = data.url;
             }
           }

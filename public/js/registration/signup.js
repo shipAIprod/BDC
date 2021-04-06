@@ -177,8 +177,10 @@ function requestCreateUser($form, recaptchaToken) {
       if (data && data.token) {
         BrowserStorage.set('token', data.token);
       }
-      // TODO: ADD ANALYTICS EVENT
-      dataLayer.push({ event: 'signup' });
+      dataLayer.push({
+        event: 'signup',
+        provider: 'none'
+      });
       onSignIn(data);
     },
     error: function(err) {
