@@ -3,6 +3,7 @@ import PubNub from 'pubnub';
 import BallotError from '../errors/BallotError';
 import { Parser } from 'json2csv';
 import moment from 'moment';
+import ddb from '../../modules/DDBConnection';
 
 const s3 = new AWS.S3();
 const ADMIN_UUID = 'excitem';
@@ -130,10 +131,15 @@ export const resetMessages = async(channels) =>
     channels.map((channel) => resetChannelMessages(channel))
   );
 
-export const getUser = async (uuid) => {
+export const getUser = async ({ chatId, userId }) => {
   try {
-    const pubnub = init(uuid);
-    const { data } = await pubnub.objects.getUUIDMetadata();
+    const { Item: data } = await ddb.get({
+      TableName: 'chat-guests',
+      Key: {
+        userId,
+        chatId
+      }
+    }).promise();
     return data;
   } catch (e) {
     throw new BallotError({
@@ -144,10 +150,9 @@ export const getUser = async (uuid) => {
   }
 };
 
-export const getChannel = async ({ channelGroup, channelId }) => {
+export const getChannel = async ({ channelId }) => {
   try {
     const pubnub = init(ADMIN_UUID);
-    console.log(channelGroup, channelId);
     const { data } = await pubnub.objects.getChannelMetadata({
       channel: channelId,
       include: {
@@ -156,7 +161,6 @@ export const getChannel = async ({ channelGroup, channelId }) => {
     });
     return data;
   } catch (e) {
-    console.log(e);
     throw new BallotError({
       message: e,
       id: 'CHAT_GET_CHANNEL',
@@ -165,37 +169,16 @@ export const getChannel = async ({ channelGroup, channelId }) => {
   }
 };
 
-const getUserPage = async ({ channelGroup, nextPage }) => {
-  const pubnub = init(ADMIN_UUID);
-  return await pubnub.objects.getAllUUIDMetadata({
-    include: {
-      totalCount: true,
-      customFields: true
-    },
-    limit: USER_COUNT,
-    page: nextPage ? {
-      next: nextPage
-    } : undefined,
-    filter: `custom.channelGroup == '${channelGroup}'`
-  });
-};
-
-export const getUsers = async (channelGroup) => {
+export const getUsers = async (chatId) => {
   try {
-    let users = [];
-    let nextPage = undefined;
-    do {
-      const {
-        data: newUsers,
-        next
-      } = await getUserPage({ channelGroup, nextPage });
-      if (!newUsers || !newUsers.length) {
-        break;
-      }
-      nextPage = next;
-      users = [...newUsers, ...users];
-    } while (nextPage);
-    return users;
+    const { Items: data } = await ddb.scan({
+      TableName: 'chat-guests',
+      FilterExpression: 'chatId = :chatId',
+      ExpressionAttributeValues: {
+        ':chatId': chatId
+      },
+    }).promise();
+    return data;
   } catch (e) {
     throw new BallotError({
       message: e,
@@ -277,7 +260,7 @@ export const createChannelMessagesCsv = async ({ channel, messages, users }) => 
     });
     const csv = json2csv.parse(
       messages.map(({ timetoken, entry, meta }) => {
-        const sender = users.find((user) => user.id === meta.senderUuid);
+        const sender = users.find((user) => user.userId === meta.senderUuid);
         const message = {
           date: moment(timetoken / 10000).format('MM/DD/YYYY h:mm:ss a'),
           senderId: meta.senderUuid,
@@ -285,13 +268,13 @@ export const createChannelMessagesCsv = async ({ channel, messages, users }) => 
         if (sender) {
           message.senderName = sender.name;
           message.senderEmail = sender.email || '';
-          message.senderRole = (sender.custom || {}).sponsor ? 'Sponsor' : 'Guest';
-          message.senderAvatar = (sender.custom || {}).avatar || '';
+          message.senderRole = sender.sponsor ? 'Sponsor' : 'Guest';
+          message.senderAvatar = sender.avatar || '';
         }
         if (entry.file) {
           message.type = 'attachment';
           message.text = entry.message.text;
-          message.attachment = pubnub.getFileUrl({ 
+          message.attachment = pubnub.getFileUrl({
             channel: channel.id,
             id: entry.file.id,
             name: entry.file.name
@@ -315,16 +298,17 @@ export const createChannelMessagesCsv = async ({ channel, messages, users }) => 
   }
 };
 
-export const getUserByEmail = async ({ accountName, email }) => {
+export const getUserByEmail = async ({ chatId, email }) => {
   try {
-    const pubnub = init(ADMIN_UUID);
-    const { data } = await pubnub.objects.getAllUUIDMetadata({
-      include: {
-        customFields: true
-      },
-      filter: `custom.channelGroup == '${accountName}' && email == '${email}'`
-    });
-    return (data || [])[0];
+    const { Items: data } = await ddb.scan({
+      TableName: 'chat-guests',
+      FilterExpression: 'chatId = :chatId and email = :email',
+      ExpressionAttributeValues: {
+        ':chatId': chatId,
+        ':email': email
+      }
+    }).promise();
+    return (data || [null])[0];
   } catch (e) {
     throw new BallotError({
       message: e,
@@ -334,20 +318,19 @@ export const getUserByEmail = async ({ accountName, email }) => {
   }
 };
 
-export const setUserMeta = async ({ uuid, name, email, avatar, accountName, sponsor }) => {
+export const setUserMeta = async ({ userId, name, email, avatar, chatId, sponsor }) => {
   try {
-    const pubnub = init(uuid);
-    await pubnub.objects.setUUIDMetadata({
-      data: {
+    await ddb.put({
+      TableName: 'chat-guests',
+      Item: {
+        userId,
+        chatId,
         name,
         email,
-        custom: {
-          avatar,
-          channelGroup: accountName,
-          sponsor
-        }
+        avatar,
+        sponsor
       }
-    });
+    }).promise();
   } catch (e) {
     throw new BallotError({
       message: e,
@@ -370,6 +353,24 @@ export const removeMessage = async ({ channelId, timeToken }) => {
       message: e,
       id: 'REMOVE_MESSAGE',
       statusCode: 400
+    });
+  }
+};
+
+export const removeUser = async ({ userId, chatId }) => {
+  try {
+    await ddb.delete({
+      TableName: 'chat-guests',
+      Key: {
+        userId,
+        chatId
+      }
+    }).promise();
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'CHAT_DELETE_USER',
+      statusCode: 500
     });
   }
 };

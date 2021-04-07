@@ -28,8 +28,7 @@
 <script>
 import {
   mapState,
-  mapMutations,
-  mapActions
+  mapMutations
 } from 'vuex';
 
 import ThankYou from './ThankYou';
@@ -124,9 +123,6 @@ export default {
     this.abortTimer()
   },
   methods: {
-    ...mapActions('voter', [
-      'timeExpired'
-    ]),
     ...mapMutations('poll', [
       'disableVoting'
     ]),
@@ -136,7 +132,6 @@ export default {
     onTimesUp() {
       this.abortTimer();
       this.showTimesUp = true;
-      this.timeExpired();
       this.disableVoting();
     },
     startTimer() {

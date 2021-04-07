@@ -5,7 +5,8 @@
         <h2>Leaderboard</h2>
         <transition-group appear name="option-list" tag="ul">
           <li
-            :class="[`option-list swpoll-vote item${index + 1} showanswer`]"
+            class="option-list swpoll-vote showanswer"
+            :class="[`item${index + 1}`, { self: ranking.self }]"
             v-for="(ranking, index) in getLeaderboardList" :key="ranking.voterId"
           >
             <div class="swbar">
@@ -16,12 +17,13 @@
             </p>
             <div class="swimg">
               <div class="v-align">
-                <div class="inner" :class="{ 'sm': ranking.rank }">{{ranking.rank || index + 1}}</div>
+                <div class="inner">{{ranking.rank || index + 1}}</div>
               </div>
             </div>
             <div class="text">
               <p>{{ranking.name}}</p>
             </div>
+            <div class="you" v-if="ranking.self">You</div>
           </li>
         </transition-group>
       </div>
@@ -53,7 +55,8 @@ export default {
       }
       const voter = rankings.find(({ voterId }) => voterId === this.voterId);
       if (voter) {
-        return rankings;
+        voter.self = true;
+        return this.roundPoints(rankings);
       }
 
       rankings.splice(rankings.length-1, 1);
@@ -61,9 +64,10 @@ export default {
         voterId: this.voterId,
         points: this.points,
         name: this.name,
-        rank: `${rankings.length+1}+`
-      })
-      return rankings;
+        rank: this.rank,
+        self: true
+      });
+      return this.roundPoints(rankings);
     },
     ...mapState('poll', [
       'group'
@@ -77,6 +81,14 @@ export default {
     ])
   },
   methods: {
+    roundPoints(rankings) {
+      return rankings.map((ranking) => {
+        return {
+          ...ranking,
+          points: Math.round(ranking.points)
+        }
+      });
+    },
     ...mapActions('voter', [
       'getLeaderboard',
       'getVoterData'
@@ -348,6 +360,7 @@ h2 {
       }
 
       .swpoll-vote {
+        position: relative;
         width: calc(33.3333% - 10px);
         margin-left: 0;
         margin-right: 10px;
@@ -358,10 +371,23 @@ h2 {
           padding-right: 0;
         }
 
+        .you {
+          position: absolute;
+          top: -4px;
+          right: -4px;
+          height: 14px;
+          line-height: 14px;
+          font-size: 10px;
+          border-radius: 7px;
+          padding: 0 6px;
+          background: #fff;
+          color: #000;
+        }
+
         .text {
           overflow: hidden;
-          padding-right: 70px;
-          
+          padding-right: 90px;
+
           p {
             white-space: nowrap;
             overflow: hidden;
@@ -371,7 +397,8 @@ h2 {
 
         .swimg {
           height: 23px;
-          width: 23px;
+          min-width: 23px;
+          border-radius: 11.5px;
 
           .inner {
             font-size: 15px;
@@ -398,6 +425,24 @@ h2 {
             }
           }
         }
+
+        &.self {
+          background: rgba(0,215,255,0.9);
+          .swimg {
+            background: #fff;
+          }
+          .text {
+            p {
+              color: #fff;
+            }
+          }
+          .swperc {
+            .swvalue {
+              color: #fff;
+            }
+          }
+        }
+
         &:nth-child(5),
         &:nth-child(6) {
           @media screen and (max-width: 768px) {

@@ -18,6 +18,9 @@ router.param('streamId',
 router.param('triggerType',
   streamApi.attachTriggerToRequest
 );
+router.get('/open/:accountName/stream/:streamId/metadata/preset/:triggerType',
+  streamApi.getPresetTimedMetaData
+);
 router.post('/:accountName/stream/:streamId/metadata/preset/:triggerType',
   streamApi.insertPresetTimedMetaData
 );

@@ -85,7 +85,7 @@ export default {
     colorCache: {},
     qaListURL: '',
     wordCloudListURL: '',
-    features: []
+    features: {}
   },
   getters: {
     pollWebsocketRequests(state) {
@@ -236,7 +236,6 @@ export default {
         state.cornerStyle = 'round';
     },
     setPollId(state, pollId) {
-      console.log('setPollId', pollId, state.pollId);
       state.oldPollId = state.pollId;
       state.pollId = pollId;
     },
@@ -295,25 +294,32 @@ export default {
       state.background = background;
     },
     setWordCloudListURL(state, accountName) {
-      state.wordCloudListURL = `${state.templateLinks.userBase}/${accountName}/wordcloud/${state.pollId}`;
+      state.wordCloudListURL = `${state.templateLinks.userBase}/${accountName}/poll/${state.pollId}/wordcloud`;
     },
     setQaListURL(state, accountName) {
-      state.qaListURL = `${state.templateLinks.userBase}/${accountName}/qa/${state.pollId}`;
+      state.qaListURL = `${state.templateLinks.userBase}/${accountName}/poll/${state.pollId}/qa`;
+    },
+    setFeatures(state, features) {
+      state.features = features;
     },
     setWordCloudData(state, { data, init }) {
       if (init) {
         state.wordCloudData = data;
         return;
       }
-      state.wordCloudData = Object.values([...data, ...state.wordCloudData].reduce((r, e) => {
-        const key = e.message || e.tag;
-        if (!r[key]) {
-          r[key] = { tag: e.message || e.tag, weight: e.weight || 1 };
-        } else {
-          r[key].weight += 1;
-        }
-        return r;
-      }, {}));
+      state.wordCloudData = Object.values([
+        ...data.filter(({ state }) => state !== 'profane'),
+        ...state.wordCloudData
+        ]
+        .reduce((r, e) => {
+          const key = e.message || e.tag;
+          if (!r[key]) {
+            r[key] = { tag: e.message || e.tag, weight: e.weight || 1 };
+          } else {
+            r[key].weight += 1;
+          }
+          return r;
+        }, {}));
     },
     setQaData(state, { data, init }) {
       const randomColor = (id) => {
@@ -321,12 +327,32 @@ export default {
         return state.colorCache[id] || (state.colorCache[id] = `rgb(${r()}, ${r()}, ${r()})`);
       };
       state.qaData = [
-        ...data.map((question) => ({
-          ...question,
-          color: randomColor(question.author)
-        })),
+        ...data
+          .filter(({ state }) => state !== 'profane')
+          .map((question) => ({
+            ...question,
+            color: randomColor(question.author)
+          })),
         ...(!init ? state.qaData : [])
       ];
+    },
+    removeFeedback(state, data) {
+      if (state.pollType === 'qa') {
+        const index = state.qaData.findIndex(({ feedbackId }) => feedbackId === data.feedbackId);
+        index !== -1 && state.qaData.splice(index, 1);
+      } else if (state.pollType === 'wordCloud') {
+        state.wordCloudData.map((feedback) => {
+          if (feedback.tag === (data.feedback || {}).message && feedback.weight) {
+            if (feedback.weight > 1) {
+              --feedback.weight;
+            } else {
+              const index = state.wordCloudData.findIndex(({ tag }) => tag === (data.feedback || {}).message);
+              index !== -1 && state.wordCloudData.splice(index, 1);
+            }
+          }
+          return feedback;
+        });
+      }
     },
     loadFont(state, font) {
       if (state.group === 'bbl') {
@@ -339,7 +365,6 @@ export default {
           state.fontLoaded = false;
         },
         fontactive() {
-          console.log('font-loaded', font.id, font.provider)
           state.fontId = font.id;
           state.fontProvider = font.provider;
           state.fontLoaded = true;
@@ -608,8 +633,11 @@ export default {
     async loadPollFeatures({state, commit}) {
       try {
         const {
-          data
+          data: {
+            body
+          }
         } = await axios.get(`${state.templateLinks.pollBase}${state.pollId}/features`);
+        commit('setFeatures', JSON.parse(body));
       } catch (e) {
         Sentry.captureException(e);
       }
@@ -620,7 +648,7 @@ export default {
     timeExpired({commit}) {
       commit('disableVoting');
     },
-    async vote({dispatch, getters, state}, {recaptchaToken, registerVote}) {
+    async vote({ dispatch, getters, state }, {recaptchaToken, registerVote}) {
       dispatch('completeVoting');
       const options = getters.selectedOptions;
       try {
@@ -664,7 +692,8 @@ export default {
     setBackground({commit}, background) {
       commit('setBackground', background);
     },
-    setFeedback({ commit, state, dispatch }, data) {
+    setFeedback({ commit, state, dispatch, getters }, data) {
+      if (!getters.isFeedbackPoll) return;
       const feedback = ((data || {}).payload || {}).set || [];
       feedback.forEach((item) => {
         switch(item.action) {
@@ -677,7 +706,16 @@ export default {
             }
             break;
           case 'move':
-            // @todo
+            if (item.newState === 'removed' || item.newState === 'archived') {
+              commit('removeFeedback', item);
+            } else if (item.newState === 'starred' &&
+              (item.oldState  === 'archived' || (item.oldState  === 'unread' && state.features.feedbackModerationEnabled))) {
+              if (state.pollType === 'qa') {
+                commit('setQaData', { data: [item.feedback], init: false });
+              } else if (state.pollType === 'wordCloud') {
+                commit('setWordCloudData', { data: [item.feedback], init: false });
+              }
+            }
             break;
           default:
             if (state.pollType === 'qa') {
@@ -686,7 +724,7 @@ export default {
               commit('setWordCloudData', { data: feedback, init: false });
             }
         }
-      })
+      });
     },
     setResults({commit}, data) {
       try {

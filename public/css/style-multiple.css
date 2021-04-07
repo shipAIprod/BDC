@@ -886,7 +886,6 @@ img.logo[src*=http] {
 .overlay--stacked {
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
 }
 
 .overlay.overlay--stacked .head {

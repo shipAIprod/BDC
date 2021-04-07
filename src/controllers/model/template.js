@@ -32,7 +32,8 @@ const getGeneralTemplateModel = function() {
       nextPoll: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}presentation/poll/next`,
       previousPoll: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}presentation/poll/prev`,
       getActivePoll: `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/active/`,
-      pollBase: `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/`
+      pollBase: `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/`,
+      trustedDomainsURL: `${process.env.AWS_API_GW_CTRL_API_URL}/api/domains/trusted`
     }),
     gamificationLinks: {},
     viewType: '',

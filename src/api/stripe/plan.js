@@ -14,6 +14,7 @@ const getTierName = (tier) => {
   const planTiers = {
     Free: 'Free',
     Basic: 'Basic',
+    Engage: 'Engage',
     Premium: 'Premium',
     Pro: 'Pro',
     Conference: 'Conference',
@@ -36,7 +37,7 @@ const getMediums = (mediums) => {
     sms: true,
     web: true,
     twitter: true
-  }
+  };
 };
 
 // We either link to this Stripe plan, or create it
@@ -96,7 +97,7 @@ const handle = async (event) => {
   const {
     id: externalId,
   } = event.data.object;
-  switch(type) {
+  switch (type) {
     case 'plan.created':
     // ignore
     break;

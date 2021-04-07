@@ -139,6 +139,7 @@ export default {
         recaptchaToken: null,
         registerVote: this.registerVote
       });
+      !this.showMultiVote && this.toggleSelection(option.id);
       if (!this.showMultiVote && option.nextLink) {
         window.location.href = option.nextLink;
       }
@@ -153,7 +154,7 @@ export default {
 <style scoped lang="scss">
 section {
   flex: 0 0 auto;
-  margin: 24px auto 0;
+  margin-top: 24px;
   min-width: 100px;
   z-index: 100;
 }
@@ -189,6 +190,7 @@ ul {
   backdrop-filter: blur(4px);
   min-height: var(--answer-min-height);
   cursor: pointer;
+  background-color: var(--answer-bg);
 
   &:hover {
     .swimg {

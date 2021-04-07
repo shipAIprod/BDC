@@ -121,6 +121,21 @@ export const getByCustomerId = async (stripeCustomerId) => {
   }
 };
 
+export const getByStripeSubscriptionId = async (stripeSubscriptionId) => {
+  try {
+    return await User.findOne({
+      include: [{
+        model: UserSettings,
+        where: {
+          stripeSubscriptionId
+        }
+      }]
+    });
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'USER_GET_BY_SUBSCRIPTION_ID', status: 500 });
+  }
+};
+
 export const getBasicInfoByPollId = async (pollId) => {
   try {
     return User.findOne({
