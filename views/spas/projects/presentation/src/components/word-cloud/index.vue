@@ -43,6 +43,7 @@ export default {
         series.dataFields.word = 'tag';
         series.dataFields.value = 'weight';
         series.randomness = 0.6;
+        series.minFontSize = am4core.percent(4);
         this.chart = chart;
       },
       ...mapActions('poll', [
