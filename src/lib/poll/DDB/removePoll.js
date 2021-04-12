@@ -9,8 +9,8 @@ const removePollFromPollTable = async (pollId) => {
     const params = {
       TableName: 'poll',
       Key: {
-        pollId: +pollId,
-      },
+        pollId: +pollId
+      }
     };
     return await connection.delete(params).promise();
   } catch (err) {
@@ -24,8 +24,8 @@ const removePollFromWebPollTable = async (pollId, isDeletion) => {
     const params = {
       TableName: 'web-poll',
       Key: {
-        pollId: +pollId,
-      },
+        pollId: +pollId
+      }
     };
     
     return await connection.delete(params).promise();
@@ -39,8 +39,8 @@ const removePollId = async (pollId) => {
     const params = {
       TableName: 'active-poll-ids',
       Key: {
-        pollId: +pollId,
-      },
+        pollId: +pollId
+      }
     };
   
     return await connection.delete(params).promise();

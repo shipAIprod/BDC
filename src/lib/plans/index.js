@@ -213,7 +213,6 @@ export const getPlanById = async (planId) => {
 
 export const onPlanUpgrade = (user, plan, cb) => {
   UserUpdate(user, ['planId'], [plan.id], async () => {
-    console.log('hello hello');
     updateLimitAndSendPlanChangedEmail({ user, plan }, (err) => cb(err || null));
   }, () => {
     cb('User plan was not changed');
@@ -455,52 +454,62 @@ export const getPlansByCharacteristics = async ({ location, userStatus, length, 
     ]
   })));
 
-export const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, lengthId, mediumId }) =>
-  normalizePlanInfo([await Plan.findOne({
-    include: [
-      {
-        model: PlanLimit,
-        include: Limit
-      },
-      {
-        model: PlanTier,
-        where: {
-          id: tierId
+export const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, lengthId, mediumId }) => {
+  try {
+    return normalizePlanInfo([await Plan.findOne({
+      include: [
+        {
+          model: PlanLimit,
+          include: Limit
         },
-        include: [{
-          model: PlanFeature,
-          include: Feature
-        }]
-      },
-      {
-        model: PlanLocation,
-        where: {
-          id: locationId
+        {
+          model: PlanTier,
+          where: {
+            id: tierId
+          },
+          include: [{
+            model: PlanFeature,
+            include: Feature
+          }]
+        },
+        {
+          model: PlanLocation,
+          where: {
+            id: locationId
+          }
+        },
+        {
+          model: PlanUserStatus,
+          where: {
+            id: userStatusId
+          }
+        },
+        {
+          model: PlanLength,
+          where: {
+            id: lengthId
+          }
+        },
+        {
+          model: PlanMediumConfig,
+          where: {
+            id: mediumId
+          }
         }
-      },
-      {
-        model: PlanUserStatus,
-        where: {
-          id: userStatusId
-        }
-      },
-      {
-        model: PlanLength,
-        where: {
-          id: lengthId
-        }
-      },
-      {
-        model: PlanMediumConfig,
-        where: {
-          id: mediumId
-        }
-      }
-    ]
-  })])[0];
+      ]
+    })])[0];
+  } catch (err) {
+    throw new BallotError({ id: 'GET_PLAN_BY_CHARACTERISTICS', message: err });
+  }
+};
 
-export const createPlanLimit = ({ planId, value, limitId }) =>
-  PlanLimit.build({ planId, limitId, value }).save();
+export const createPlanLimit = async ({ planId, value, limitId }) => {
+  try {
+    return await PlanLimit.build({ planId, limitId, value }).save();
+  } catch (err) {
+    throw new BallotError({ id: 'CREATE_PLAN_LIMIT', message: err });
+  }
+};
 
 const createPlan = ({
   externalId,

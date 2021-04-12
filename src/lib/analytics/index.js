@@ -2,6 +2,7 @@ import ddb from '../../modules/DDBConnection';
 import clients from '../../api/event/clients';
 
 import * as pollApi from '../../api/poll';
+import BallotError from '../errors/BallotError';
 
 export const edit = async ({ poll, optionsToResetVotes, seedVotes }) => {
   if (!poll || !poll.poll_questions || !poll.poll_questions[0]) {
@@ -37,27 +38,31 @@ export const edit = async ({ poll, optionsToResetVotes, seedVotes }) => {
   };
 
   const modifyExistingAnalytics = async () => {
-    const analyticsData = await getExistingAnalytics();
+    try {
+      const analyticsData = await getExistingAnalytics();
   
-    for (let i in options) {
-      if (optionsToResetVotes.TW.indexOf(options[i].id) !== -1) {
-        analyticsData.Overall['id' + options[i].id] -= analyticsData.TW['id' + options[i].id];
-        analyticsData.TW['id' + options[i].id] = 0;
+      for (let i in options) {
+        if (optionsToResetVotes.TW.indexOf(options[i].id) !== -1) {
+          analyticsData.Overall['id' + options[i].id] -= analyticsData.TW['id' + options[i].id];
+          analyticsData.TW['id' + options[i].id] = 0;
+        }
+        if (optionsToResetVotes.FB === 'all') {
+          analyticsData.Overall['id' + options[i].id] -= analyticsData.FB['id' + options[i].id];
+          analyticsData.FB['id' + options[i].id] = 0;
+        }
+  
+        paramsSources.Item.Overall['id' + options[i].id] = (analyticsData && analyticsData.Overall['id' + options[i].id]) || 0;
+        paramsSources.Item.FB['id' + options[i].id] = (analyticsData && analyticsData.FB['id' + options[i].id]) || 0;
+        paramsSources.Item.TW['id' + options[i].id] = (analyticsData && analyticsData.TW['id' + options[i].id]) || 0;
+        paramsSources.Item.SMS['id' + options[i].id] = (analyticsData && analyticsData.SMS['id' + options[i].id]) || 0;
+        paramsSources.Item.CMS['id' + options[i].id] = (analyticsData && analyticsData.CMS['id' + options[i].id]) || 0;
+        paramsSources.Item.WEB['id' + options[i].id] = (analyticsData && analyticsData.WEB['id' + options[i].id]) || 0;
       }
-      if (optionsToResetVotes.FB === 'all') {
-        analyticsData.Overall['id' + options[i].id] -= analyticsData.FB['id' + options[i].id];
-        analyticsData.FB['id' + options[i].id] = 0;
-      }
-
-      paramsSources.Item.Overall['id' + options[i].id] = (analyticsData && analyticsData.Overall['id' + options[i].id]) || 0;
-      paramsSources.Item.FB['id' + options[i].id] = (analyticsData && analyticsData.FB['id' + options[i].id]) || 0;
-      paramsSources.Item.TW['id' + options[i].id] = (analyticsData && analyticsData.TW['id' + options[i].id]) || 0;
-      paramsSources.Item.SMS['id' + options[i].id] = (analyticsData && analyticsData.SMS['id' + options[i].id]) || 0;
-      paramsSources.Item.CMS['id' + options[i].id] = (analyticsData && analyticsData.CMS['id' + options[i].id]) || 0;
-      paramsSources.Item.WEB['id' + options[i].id] = (analyticsData && analyticsData.WEB['id' + options[i].id]) || 0;
+    
+      return insertIntoAnalytics(paramsSources);
+    } catch (err) {
+      throw new BallotError({ id: 'MODIFY_EXISTING_ANALYTICS', message: err });
     }
-  
-    return insertIntoAnalytics(paramsSources);
   };
 
   const addNewAnalytics = () => {
@@ -90,10 +95,15 @@ export const edit = async ({ poll, optionsToResetVotes, seedVotes }) => {
     : modifyExistingAnalytics();
 };
 
-export const getResults = async (pollId) =>
-  ddb.get({
-    TableName: 'analytics-option-source',
-    Key: {
-      pollId,
-    },
-  }).promise();
+export const getResults = async (pollId) => {
+  try {
+    return await ddb.get({
+      TableName: 'analytics-option-source',
+      Key: {
+        pollId,
+      },
+    }).promise();
+  } catch (err) {
+    throw new BallotError({ id: 'GET_RESULTS', message: err });
+  }
+};

@@ -14,7 +14,7 @@ export const add = ({ planLimit, planId, userId, accountName, email }) => {
         responseCount: 0,
         phoneNumber: 0,
         notification: {},
-        timeZone: 'UTC',
+        timeZone: 'UTC'
       }
     }).promise();
   } catch (e) {
@@ -27,7 +27,7 @@ export const setLastActiveTemplate = async ({ userId, pollId, templateName }) =>
     await ddb.update({
       TableName: 'user-info',
       Key: {
-        userId: +userId,
+        userId: +userId
       },
       UpdateExpression: 'SET lastActiveTemplate = :templateName, lastWebPollId = :pollId',
       ExpressionAttributeValues: {
@@ -82,11 +82,11 @@ export const update = async ({ userId, ...props }) => {
     const params = {
       TableName: 'user-info',
       Key: {
-        userId: +userId,
+        userId: +userId
       },
       UpdateExpression: 'set ',
       ExpressionAttributeValues: {},
-      ReturnValues: 'ALL_NEW',
+      ReturnValues: 'ALL_NEW'
     };
     for (const key in props) {
       params.UpdateExpression += `${key} = :${key},`;
@@ -109,13 +109,13 @@ export const updateEmail = async ({ userId, email }) => {
     return await ddb.update({
       TableName: 'user-info',
       Key: {
-        userId: +userId,
+        userId: +userId
       },
       UpdateExpression: 'set email = :email',
       ExpressionAttributeValues: {
-        ':email': email,
+        ':email': email
       },
-      ReturnValues: 'ALL_NEW',
+      ReturnValues: 'ALL_NEW'
     }).promise();
   } catch (err) {
     throw new BallotError({

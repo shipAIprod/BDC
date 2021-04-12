@@ -3,12 +3,12 @@ import User from '../../models/user';
 import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import PollSetting from '../../models/poll_settings';
-import * as EmailController from "../../api/email/email.controller";
+import * as EmailController from '../../api/email/email.controller';
 import json2csv from 'json2csv';
-import VotePercentages from "../../api/poll/votePercentages";
-const { Op } = require("sequelize");
+import { Op } from 'sequelize';
+import * as analyticsLib from '../../lib/analytics';
 
-const getVotes = (pollId) => {
+const getVotes = async (pollId) => {
   const votes = { SMS: 0, WEB: 0, Overall: 0 };
   const collectVotes = (data, key) => {
     for (const item in data) {
@@ -16,16 +16,17 @@ const getVotes = (pollId) => {
       votes[key] += data[item];
     }
   };
-  return new Promise((resolve, reject) => {
-    if (!pollId) return reject();
-    VotePercentages.getResults(pollId, (data) => { // analyticsLib.getResults()
-      for (const key of Object.keys(votes)) {
-        if (!data || !data.Item || !data.Item[key]) continue;
-        collectVotes(data.Item[key], key);
-      }
-      resolve(votes);
-    });
-  });
+
+  if (!pollId) return;
+
+  const data = await analyticsLib.getResults(pollId);
+
+  for (const key of Object.keys(votes)) {
+    if (!data || !data.Item || !data.Item[key]) continue;
+    collectVotes(data.Item[key], key);
+  }
+
+  return votes;
 };
 
 const getAllPollsCreatedAfter = async (dateCreated) => {
@@ -42,15 +43,15 @@ const getAllPollsCreatedAfter = async (dateCreated) => {
       order: [['position']]
     }]
   });
-  return Promise.all(userPolls.map(item =>
-      item.polls.map(async poll => ({
+  return Promise.all(userPolls.map((item) =>
+      item.polls.map(async (poll) => ({
         email: item.email,
         accountName: item.accountName,
         name: item.name,
         type: poll.type,
         createdAt: poll.createdAt,
         questions: poll.poll_questions[0].question,
-        answers: poll.poll_questions[0].poll_options.map(option => option.optionText),
+        answers: poll.poll_questions[0].poll_options.map((option) => option.optionText),
         votes: await getVotes(poll.id)
       }))
   ).reduce((result, innerArr) => [...result, ...innerArr], []));
@@ -107,6 +108,6 @@ export const sendReport = async (period='week') => {
     await sendEmailWithPollList(csv, period);
     return polls;
   } catch (error) {
-    console.log('error', error)
+    console.log('error', error);
   }
 };

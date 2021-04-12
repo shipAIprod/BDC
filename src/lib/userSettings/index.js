@@ -33,17 +33,21 @@ export const create = async (userId) => {
 };
 
 export const updateActivatingDate = async (userId, planLength, strict = false) => {
-  const daysToExpiry = (await UserPlan.getTimeToExpiry(userId)) / 60 / 60 / 24;
-  if (!strict && planLength === 'month' && daysToExpiry > 30) return;
-  return await UserSettings.update({
-    activatingDate: (planLength === 'year')
-      ? Sequelize.fn('DATE_ADD', (new Date()).toISOString().slice(0, 19).replace('T', ' '), Sequelize.literal('INTERVAL 11 MONTH'))
-      : (new Date()).toISOString()
-  }, {
-    where: {
-      userId
-    }
-  });
+  try {
+    const daysToExpiry = (await UserPlan.getTimeToExpiry(userId)) / 60 / 60 / 24;
+    if (!strict && planLength === 'month' && daysToExpiry > 30) return;
+    return await UserSettings.update({
+      activatingDate: (planLength === 'year')
+        ? Sequelize.fn('DATE_ADD', (new Date()).toISOString().slice(0, 19).replace('T', ' '), Sequelize.literal('INTERVAL 11 MONTH'))
+        : (new Date()).toISOString()
+    }, {
+      where: {
+        userId
+      }
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'UPDATE_ACTIVATING_DATE', message: err });
+  }
 };
 
 export const resetDeactivatingDate = async (userId) => {
@@ -138,7 +142,7 @@ export const setActivatingDate = async (newActivateDate, userId) => {
       activatingDate: activatingDate.toISOString(),
     }, {
       where: {
-        userId,
+        userId
       },
     });
   } catch (err) {

@@ -15,12 +15,12 @@ export const activePollIdByAccountName = async (accountName) => {
       include: {
         model: Poll,
         where: {
-          isActive: true,
+          isActive: true
         },
       },
       where: {
-        accountName,
-      },
+        accountName
+      }
     });
 
     if (!user || !user.polls || !user.polls.length) return null;
@@ -48,25 +48,29 @@ export const activePollIdByUserId = async (userId) => {
 };
 
 const getLastActivePoll = async (accountName) => {
-  const user = await User.findOne({ where: { accountName } });
-  if (!user || !user.id) return null;
-
-  const [poll] = await Poll.findAll({
-    order: [
-      ['stopDate', 'DESC']
-    ],
-    limit: 1,
-    where: { isActive: false, userId: user.id, isDeleted: false },
-    include: [
-      { model: PollQuestion, include: PollOption },
-      PollSettings,
-    ],
-    raw: true
-  });
-
-  if (user.logo) poll.userLogo = user.logo;
-
-  return poll;
+  try {
+    const user = await User.findOne({ where: { accountName } });
+    if (!user || !user.id) return null;
+  
+    const [poll] = await Poll.findAll({
+      order: [
+        ['stopDate', 'DESC']
+      ],
+      limit: 1,
+      where: { isActive: false, userId: user.id, isDeleted: false },
+      include: [
+        { model: PollQuestion, include: PollOption },
+        PollSettings
+      ],
+      raw: true
+    });
+  
+    if (user.logo) poll.userLogo = user.logo;
+  
+    return poll;
+  } catch (err) {
+    throw new BallotError({ id: 'GET_LAST_ACTIVE_POLL', message: err });
+  }
 };
 
 export const getActivePollByAccount = async (accountName) => {
@@ -78,7 +82,7 @@ export const getActivePollByAccount = async (accountName) => {
         where: { isActive: true, isDeleted: false },
         include: [
           { model: PollQuestion, include: PollOption },
-          PollSettings,
+          PollSettings
         ],
       }],
       raw: true
@@ -127,7 +131,7 @@ export const byId = async (pollId, getLogo = true) => {
           model: PollQuestion,
           include: PollOption
         },
-        PollSettings,
+        PollSettings
       ]
     });
 
@@ -150,12 +154,12 @@ export const byIdAndUserId = async (pollId, userId) => {
       where: {
         id: +pollId,
         userId: +userId,
-        isDeleted: false,
+        isDeleted: false
       },
       include: [
         {
           model: PollQuestion,
-          include: PollOption,
+          include: PollOption
         },
         PollSettings
       ]
@@ -185,9 +189,9 @@ export const byIdAndUserId = async (pollId, userId) => {
 const getWebTemplateClass = async (poll) =>
   Template.findOne({
     where: {
-      title: poll.poll_setting.WEBTemplateName,
+      title: poll.poll_setting.WEBTemplateName
     },
-    attributes: ['class'],
+    attributes: ['class']
   }).then((template) => template.class);
 
 export const active = async (userId) => {
@@ -237,22 +241,26 @@ export const minimalPollList = async (userId) => {
         { model: PollSettings }
       ],
       raw: true,
-      nest: true,
+      nest: true
     });
   } catch (err) {
     throw new BallotError({ id: 'GET_MINIMAL_POLL_LIST', message: err });
   }
 };
 
-const getVotePercentages = (pollId) => {
-  const params = {
-    TableName: 'analytics-option-source',
-    Key: {
-      pollId,
-    },
-  };
-
-  return ddb.get(params).promise();
+const getVotePercentages = async (pollId) => {
+  try {
+    const params = {
+      TableName: 'analytics-option-source',
+      Key: {
+        pollId
+      }
+    };
+  
+    return await ddb.get(params).promise();
+  } catch (err) {
+    throw new BallotError({ id: 'GET_VOTE_PERCENTAGES', message: err });
+  }
 };
 
 export const paginatedList = async ({ userId, page, limit, filter, question }) => {
@@ -275,7 +283,7 @@ export const paginatedList = async ({ userId, page, limit, filter, question }) =
         isDeleted: false
       },
       order: [
-        ['position', 'ASC'],
+        ['position', 'ASC']
       ],
       limit,
       offset: offset * limit,
@@ -289,7 +297,7 @@ export const paginatedList = async ({ userId, page, limit, filter, question }) =
               [Op.ne]: null
             }
           },
-          include: PollOption,
+          include: PollOption
         },
         {
           model: PollSettings,
@@ -297,11 +305,11 @@ export const paginatedList = async ({ userId, page, limit, filter, question }) =
             model: Poll,
             include: {
               model: PollQuestion,
-              attributes: ['question'],
+              attributes: ['question']
             },
-            attributes: ['id'],
+            attributes: ['id']
           }],
-          where: pollSettingsWhere,
+          where: pollSettingsWhere
         },
       ]
     });
@@ -333,7 +341,7 @@ export const publicList = async ({ lowerLimit, upperLimit }) => {
     return await User.findAll({
       attributes: ['userId'],
       where: {
-        planId: 1,
+        planId: 1
       },
         /*
           duplicating: false is required due to a known bug
@@ -346,18 +354,18 @@ export const publicList = async ({ lowerLimit, upperLimit }) => {
         model: Poll,
         attributes: ['id', 'userId', 'isDeleted'],
         where: {
-          isDeleted: false,
+          isDeleted: false
         },
         duplicating: false,
         order: [
-            ['id', 'DESC'],
+            ['id', 'DESC']
         ],
         include: [{
           model: PollQuestion,
           duplicating: false,
-          attributes: ['pollId', 'question'],
-        }],
-      }],
+          attributes: ['pollId', 'question']
+        }]
+      }]
     });
   } catch (err) {
     throw new BallotError({ id: 'GET_PUBLIC_LIST', message: err });
@@ -369,15 +377,15 @@ export const totalPollCount = async () => {
     const res = await User.findAndCountAll({
       attributes: ['userId'],
       where: {
-        planId: 1,
+        planId: 1
       },
       include: [{
         model: Poll,
         attributes: ['id', 'userId', 'isDeleted'],
         where: {
-          isDeleted: false,
-        },
-      }],
+          isDeleted: false
+        }
+      }]
     });
   
     return res.count;
@@ -413,7 +421,7 @@ export const pollAnalytics = async (pollId) => {
   try {
     const params = {
       Key: {
-        pollId: +pollId,
+        pollId: +pollId
       },
       TableName: 'analytics-option-source'
     };
@@ -431,7 +439,7 @@ export const pollOwner = async (pollId) => {
         id: +pollId,
         isDeleted: 0
       },
-      attributes: ['userId'],
+      attributes: ['userId']
     });
 
     return poll.userId;
@@ -447,7 +455,7 @@ export const getVotersByPollId = async (pollId, source) => {
       IndexName: 'pollId-index',
       KeyConditionExpression: 'pollId = :pollId and #s = :source',
       ExpressionAttributeNames: {
-        '#s': 'source',
+        '#s': 'source'
       },
       ExpressionAttributeValues: {
         ':pollId': +pollId,
@@ -483,7 +491,7 @@ export const optionsByQuestionId = async (questionId) => {
   try {
     return await PollOption.findAll({
       where: {
-        questionId,
+        questionId
       },
     });
   } catch (err) {
@@ -558,7 +566,7 @@ export const getPollsByQuestion = async (question) => {
           where: {
             question
           },
-          include: PollOption,
+          include: PollOption
         }
       ]
     });
@@ -650,23 +658,27 @@ export const getAdjacentPollByPollId = async (pollId, next = true) => {
 };
 
 export const canBeActivated = async (pollId, user) => {
-  const poll = await byIdAndUserId(pollId, user.id);
-  if (!poll) return {
-    canActivate: false,
-    poll: null
-  };
-
-  if (poll.isActive) return {
-    canActivate: false,
-    poll
-  };
-
-  if (user.planId !== 8) return {
-    poll, canActivate: true
-  };
-
-  return {
-    canActivate: !poll.poll_setting.smsEnabled,
-    poll
-  };
+  try {
+    const poll = await byIdAndUserId(pollId, user.id);
+    if (!poll) return {
+      canActivate: false,
+      poll: null
+    };
+  
+    if (poll.isActive) return {
+      canActivate: false,
+      poll
+    };
+  
+    if (user.planId !== 8) return {
+      poll, canActivate: true
+    };
+  
+    return {
+      canActivate: !poll.poll_setting.smsEnabled,
+      poll
+    };
+  } catch (err) {
+    throw new BallotError({ id: 'CAN_BE_ACTIVATED', message: err });
+  }
 };

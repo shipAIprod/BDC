@@ -212,7 +212,7 @@ export const userInfoDeprecated = (userId, cb) => {
       }
       cb(null, user);
     })
-    .catch((err) => cb(err));
+    .catch(cb);
 };
 
 //TODO: REPLACE CALLBACK PATTERN
@@ -251,7 +251,7 @@ export const getUserByAccountNameAsync = async (accountName) => {
 export const getUserByPollId = (pollId, cb) =>
   Poll.findOne({
     where: {
-      id: pollId,
+      id: pollId
     },
   })
   .then((poll) => userInfoDeprecated(poll.userId, cb))
@@ -294,23 +294,33 @@ export const toJSON = (user) => {
   return copy;
 };
 
-export const updateAccountNameById = (userId, accountName) =>
-  User.update({
-    accountName
-  }, {
-    where: {
-      userId
-    }
-  });
+export const updateAccountNameById = async (userId, accountName) => {
+  try {
+    return await User.update({
+      accountName
+    }, {
+      where: {
+        userId
+      }
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'UPDATE_ACCOUNT_NAME_BY_ID', message: err });
+  }
+};
 
-export const updatePlanId = (userId, planId) =>
-  User.update({
-    planId
-  }, {
-    where: {
-      userId
-    }
-  });
+export const updatePlanId = async (userId, planId) => {
+  try {
+    return await User.update({
+      planId
+    }, {
+      where: {
+        userId
+      }
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'UPDATE_PLAN_ID', message: err });
+  }
+};
 
 export const findByEmailOrSocialId = async (email, socialId) => {
   try {
@@ -318,7 +328,7 @@ export const findByEmailOrSocialId = async (email, socialId) => {
       where: {
         [Op.or]: [
           { email: email || null },
-          { socialId },
+          { socialId }
         ],
       }
     });

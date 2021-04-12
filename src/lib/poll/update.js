@@ -62,11 +62,11 @@ export const pollSettingByPollId = async (pollId, data) => {
 export const pollPositions = async (userId) => {
   try {
     return await Poll.update({
-      position: sequelize.literal('position + 1'),
+      position: sequelize.literal('position + 1')
     }, {
       where: {
         userId,
-        isDeleted: false,
+        isDeleted: false
       },
     });
   } catch (err) {
@@ -198,8 +198,8 @@ export const positionsOnPollDeletion = async (pollId, userId) => {
   try {
     const pollData = await Poll.findOne({
       where: {
-        id: +pollId,
-      },
+        id: +pollId
+      }
     });
   
     if (!pollData || !pollData.position) {
@@ -215,10 +215,10 @@ export const positionsOnPollDeletion = async (pollId, userId) => {
     }, {
       where: {
         position: {
-          [Op.gt]: pollData.position,
+          [Op.gt]: pollData.position
         },
         userId: +userId,
-        isDeleted: false,
+        isDeleted: false
       },
     });
   } catch (err) {
@@ -228,32 +228,36 @@ export const positionsOnPollDeletion = async (pollId, userId) => {
 };
 
 export const pollPosition = async ({ userId, pollId, oldPosition, newPosition }) => {
-  if (oldPosition === newPosition) return;
+  try {
+    if (oldPosition === newPosition) return;
 
-  const positionChange = (oldPosition < newPosition)
-    ? sequelize.literal('position - 1')
-    : sequelize.literal('position + 1');
-  const positionQuery = oldPosition < newPosition
-    ? { [Op.gt]: oldPosition, [Op.lte]: newPosition }
-    : { [Op.gte]: newPosition, [Op.lt]: oldPosition };
+    const positionChange = (oldPosition < newPosition)
+      ? sequelize.literal('position - 1')
+      : sequelize.literal('position + 1');
+    const positionQuery = oldPosition < newPosition
+      ? { [Op.gt]: oldPosition, [Op.lte]: newPosition }
+      : { [Op.gte]: newPosition, [Op.lt]: oldPosition };
+    
+    await Poll.update({
+      position: positionChange
+    }, {
+      where: {
+        userId,
+        position: positionQuery
+      },
+    });
   
-  await Poll.update({
-    position: positionChange,
-  }, {
-    where: {
-      userId,
-      position: positionQuery,
-    },
-  });
-
-  await Poll.update({
-    position: newPosition,
-  }, {
-    where: {
-      userId,
-      id: pollId,
-    },
-  });
+    await Poll.update({
+      position: newPosition,
+    }, {
+      where: {
+        userId,
+        id: pollId
+      },
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'POLL_POSITION', message: err });
+  }
 };
 
 const updateTextReplyDDB = async ({pollId, textReply}) => {
@@ -262,7 +266,7 @@ const updateTextReplyDDB = async ({pollId, textReply}) => {
 
 const updateTextReplyRDS = async ({pollId, textReply}) => {
   return await PollSettings.update({
-    textReply,
+    textReply
   }, {
     where: {
       pollId
@@ -281,13 +285,13 @@ const setPollDDBProperty = async (pollId, property, enabled) => {
     await ddb.update({
       TableName: 'poll',
       Key: {
-        pollId: +pollId,
+        pollId: +pollId
       },
       UpdateExpression: `SET ${propertyName} = :enabled`,
       ExpressionAttributeValues: {
-        ':enabled': enabled,
+        ':enabled': enabled
       },
-      ReturnValues: 'ALL_NEW',
+      ReturnValues: 'ALL_NEW'
     }).promise();
   } catch (e) {
     throw new BallotError({ message: e, id: 'SET_POLL_DDB_PROPERTY', statusCode: 500 });
@@ -341,7 +345,7 @@ export const updateOptions = async ({ questionId, options: dataOptions, deletedO
     const optionsToAdd = options.slice(existingOptions.length);
     return create.bulkInsertOptions({
       options: optionsToAdd,
-      questionId,
+      questionId
     });
   };
 

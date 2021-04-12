@@ -15,8 +15,12 @@ export const getChargesList = (customerId) => new Promise((y, n) => {
 });
 
 export const oneTimeCharge = async (user, plan, customerId, coupon) => {
-  const finalCost = await Coupon.getDiscountedPrice({ coupon, amount: plan.price });
-  return paymentIntent.createPaymentIntent({ customerId, amount: Math.ceil(finalCost), plan, user });
+  try {
+    const finalCost = await Coupon.getDiscountedPrice({ coupon, amount: plan.price });
+    return await paymentIntent.createPaymentIntent({ customerId, amount: Math.ceil(finalCost), plan, user });
+  } catch (err) {
+    throw new BallotError({ id: 'ONE_TIME_CHARGE', message: err });
+  }
 };
 
 export const getPaymentIntentsList = (customerId) => {
