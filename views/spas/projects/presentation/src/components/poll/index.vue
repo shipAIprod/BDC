@@ -72,6 +72,23 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.ex-poll-answers {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  &.ex-poll-answers-dense {
+    .ex-answer {
+      flex: 1 1 auto;
+    }
+  }
+  &.ex-poll-answers-denser {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    grid-auto-rows: 1fr;
+    grid-gap: 0 50px;
+  }
+}
 .ex-poll {
   padding: $poll-padding;
   border-radius: $element-roundness;
@@ -94,7 +111,7 @@ export default {
     width: 100%;
     height: 100%;
     border-radius: $element-roundness;
-    background-color: rgba(0,0,0,.65);
+    background-color: rgba(0, 0, 0, 0.65);
   }
   .ex-poll-head,
   .ex-poll-answers {
@@ -113,6 +130,18 @@ export default {
     font-weight: 600;
     font-size: 1.8rem;
   }
+  &.ex-poll-head-dense,
+   &.ex-poll-head-denser {
+     padding-bottom: 20px;
+   }
+  &.ex-poll-head-denser {
+    h2 {
+      font-size: 1.6rem;
+    }
+  }
+}
+.ex-poll-head-withsponsor {
+  padding-right: 140px;
 }
 .ex-poll-headimg {
   width: 200px;
@@ -128,5 +157,28 @@ export default {
 }
 .ex-poll-headcopy {
   flex: 1 1 auto;
+}
+
+.ex-poll-sponsor {
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  width: 150px;
+  height: 60px;
+  background-color: $color-white;
+  border-radius: $element-roundness;
+  border-bottom-right-radius: 0;
+  border-top-left-radius: 0;
+  color: #000;
+  img {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 78%;
+    max-height: 86%;
+    width: 100% !important;
+    height: auto !important;
+  }
 }
 </style>
