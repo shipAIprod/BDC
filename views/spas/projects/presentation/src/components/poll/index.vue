@@ -13,6 +13,8 @@
       <div
         class="ex-poll-head"
         :class="{
+        'ex-poll-head-dense' : this.multiAnswer === 'dense',
+        'ex-poll-head-denser' : this.multiAnswer === 'denser'
         // 'ex-poll-head-withsponsor': pollOptions.sponsorLogoImage
       }">
         <div v-if="false" class="ex-poll-headimg">
@@ -22,19 +24,26 @@
           <h2 :style="{color: fontColor, 'font-family': fontFamily}">{{ question }}</h2>
         </div>
       </div>
-      <div v-if="type === 'poll'" class="ex-poll-answers">
+      <div v-if="type === 'poll'" class="ex-poll-answers"
+       :class="{
+        'ex-poll-answers-dense': multiAnswer === 'dense',
+        'ex-poll-answers-denser': multiAnswer === 'denser'
+        }">
         <template v-for="(option, index) in options">
-          <poll-answer :key="option.id" :index="index + 1" :data="option" />
+          <poll-answer :overlayMode="!!presentationBackground"
+                       :multiAnswer="multiAnswer"
+                       :key="option.id" :index="index + 1" :data="option" />
         </template>
       </div>
       <word-cloud
         v-if="type === 'wordCloud'"
-        :overlayMode="options.withBgImage"
+        :overlayMode="!!presentationBackground"
         >
       </word-cloud>
 
       <questions-answer
         v-if="type === 'qa'"
+        :overlayMode="!!presentationBackground"
       >
       </questions-answer>
 
@@ -66,7 +75,19 @@ export default {
       type: (state) => state.poll.pollType,
       presentationBackground: (state) => state.poll.presentationBackground,
       wordCloudData: (state) => state.poll.wordCloudData
-    })
+    }),
+    multiAnswer: function(){
+      const optionCount = this.options.length;
+      const medium = 6;
+      const high = 12;
+      if (optionCount >= high) {
+        return 'denser';
+      } else if (optionCount > medium && optionCount < high) {
+        return 'dense';
+      } else {
+        return 'none';
+      }
+    }
   }
 }
 </script>

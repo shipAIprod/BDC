@@ -238,4 +238,16 @@ h5 {
     margin-top: 0;
   }
 }
+
+.btn-close {
+  transition: .25s transform ease-out;
+  display: inline-block;
+  padding: 8px 10px;
+  line-height: 1em;
+  margin-top: 3px;
+  margin-right: -10px;
+  &:hover {
+    transform: scale(1.2);
+  }
+}
 </style>

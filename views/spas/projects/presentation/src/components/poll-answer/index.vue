@@ -1,7 +1,11 @@
 <template>
     <div
       class="ex-answer"
-      :class="{'ex-answer-overlay' : overlayMode }"
+      :class="{'ex-answer-overlay' : overlayMode,
+       'ex-answer-instructions': instructionsView,
+       'ex-answer-dense' : this.multiAnswer === 'dense',
+       'ex-answer-denser' : this.multiAnswer === 'denser'
+      }"
       :style="{color: fontColor, 'font-family': fontFamily}">
         <div v-if="true" class="ex-answer-no"> <!-- @todo -->
             Text
@@ -16,12 +20,15 @@
         </div>
         <div class="ex-answer-result">
           <h3>{{ data.text }}</h3>
-          <div v-if="!hideResults " class="ex-barbg">
-            <div class="ex-bar" :style="{width: `${data.percent}%`, backgroundColor: barColor}">
-                <p :style="{color: fontColor, 'font-family': fontFamily}"
-                   v-if="totalVotes"
-                   class="ex-val">{{ showPercentages ? `${data.percent}%` : Math.round(data.percent / 100 * totalVotes) }}</p>
+          <div class="ex-bar-wrap">
+            <div v-if="!hideResults " class="ex-barbg">
+              <div class="ex-bar" :style="{width: `${data.percent}%`, backgroundColor: barColor}">
+                  <p :style="{color: fontColor, 'font-family': fontFamily}"
+                     v-if="totalVotes"
+                     class="ex-val">{{ showPercentages ? `${data.percent}%` : Math.round(data.percent / 100 * totalVotes) }}</p>
+              </div>
             </div>
+            <p class="ex-val-dense">{{ showPercentages ? `${data.percent}%` : Math.round(data.percent / 100 * totalVotes) }}</p>
           </div>
         </div>
     </div>
@@ -42,6 +49,12 @@ export default {
     },
     overlayMode: {
       type: Boolean
+    },
+    instructionsView: {
+      type: Boolean
+    },
+    multiAnswer: {
+      type: String
     }
   },
   computed: {
@@ -84,6 +97,7 @@ export default {
   }
   .ex-bar-wrap {
     align-items: center;
+    min-height: auto;
   }
   .ex-val-dense {
     display: initial;
@@ -171,6 +185,7 @@ export default {
 .ex-bar-wrap {
   flex: 1 1 auto;
   display: flex;
+  min-height: 30px;
 }
 .ex-barbg {
   background-color: rgba($main, 0.1);
