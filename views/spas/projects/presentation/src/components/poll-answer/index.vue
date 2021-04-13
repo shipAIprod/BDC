@@ -66,6 +66,52 @@ export default {
   h3 {
     font-size: 1.4rem;
     margin-bottom: 8px;
+    line-height: 1.2em;
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+.ex-answer-dense,
+.ex-answer-denser {
+  .ex-answer-result {
+    position: relative;
+  }
+  .ex-val {
+    display: none;
+  }
+  .ex-bar-wrap {
+    align-items: center;
+  }
+  .ex-val-dense {
+    display: initial;
+    text-align: right;
+    min-width: 50px;
+    flex: 0 0 auto;
+    font-size: 2.5vh;
+  }
+  .ex-answer-img {
+    width: 100px;
+  }
+  h3 {
+    font-size: 2.5vh;
+    margin-bottom: 4px;
+    max-width: 90%;
+  }
+}
+.ex-answer-denser {
+  .ex-answer-img {
+    display: none;
+  }
+  .ex-answer-no {
+    font-size: 2vh;
+    .ex-no {
+      span {
+        padding: 3px 10px 2px 6px;
+      }
+    }
   }
 }
 .ex-answer-overlay {
@@ -118,12 +164,21 @@ export default {
 }
 .ex-answer-result {
   flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ex-bar-wrap {
+  flex: 1 1 auto;
+  display: flex;
 }
 .ex-barbg {
   background-color: rgba($main, 0.1);
   border-radius: $element-roundness;
-  height: $bar-height;
   position: relative;
+  min-height: 12px;
+  height: 100%;
+  flex: 1 1 auto;
 }
 .ex-bar {
   background-color: $theme-primary;
@@ -137,11 +192,33 @@ export default {
   align-items: center;
   justify-content: flex-end;
 }
+.ex-val-dense {
+  display: none;
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1em;
+}
 .ex-val {
   margin: 0;
   padding: 5px 10px;
   font-weight: 600;
   font-size: 1.4rem;
   justify-self: flex-end;
+}
+.ex-answer-instructions {
+  background-color: rgba($color-black, .15);
+  border-radius: $element-roundness;
+  padding: 16px 20px;
+  align-items: center;
+  font-size: 1.2em;
+  margin-bottom: 16px;
+  .ex-barbg, .ex-answer-img {
+    display: none;
+  }
+  h3 {
+    margin-bottom: 0;
+    position: relative;
+    font-size: 2rem;
+  }
 }
 </style>
