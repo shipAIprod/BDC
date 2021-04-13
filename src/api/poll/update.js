@@ -398,6 +398,14 @@ const setProperty = async (req, res, next) => {
       value,
       pollId
     });
+    clients.broadcast('/poll', pollId, 'feedback', {
+      delta: true,
+      set: [{
+        action: 'featureChange',
+        propertyName,
+        value
+      }]
+    });
     res.send();
   } catch (error) {
     error.status = 400;

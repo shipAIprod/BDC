@@ -34,7 +34,6 @@ export default {
       return state.properties.fontFamily;
     },
     fontColor(state) {
-      console.log('properties', state.properties)
       return state.properties.fontColor;
     }
   },
@@ -66,7 +65,7 @@ export default {
         const {
           data: propertiesString
         } = await axios.get(
-          `${state.urls.pageSettings}?id=${getters.pollId}`,
+          `${state.urls.pageSettings}?id=${getters['poll/pollId']}`,
           {
             headers: {
               Authorization: `Bearer ${utils.token()}`
@@ -88,7 +87,7 @@ export default {
       }
       this.saveRequest = setTimeout(async () =>
         await axios.post(
-          `${state.urls.pageSettings}?id=${getters.pollId}`,
+          `${state.urls.pageSettings}?id=${getters['poll/pollId']}`,
           {
             settings: state.properties
           },

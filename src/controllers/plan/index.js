@@ -264,6 +264,9 @@ const getPlansByCharacteristics = async ({ location, userStatus, length, respons
           twitter: mediums.includes('twitter')
         }
       }
+    ],
+    order: [
+      ['price', 'ASC'],
     ]
   })));
 

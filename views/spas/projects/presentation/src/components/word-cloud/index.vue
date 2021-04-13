@@ -26,8 +26,7 @@ export default {
     computed: {
       ...mapGetters([
         'fontColor',
-        'fontFamily',
-        'wordCloudData'
+        'fontFamily'
       ]),
       ...mapGetters('poll', [
         'wordCloudData'
@@ -35,18 +34,18 @@ export default {
     },
     methods: {
       buildWordCloud() {
-       const chart = am4core.create(this.$refs.chartdiv, am4plugins.WordCloud);
-       const series = chart.series.push(new am4plugins.WordCloudSeries());
-       chart.fontFamily = this.fontFamily;
-       series.data = this.wordCloudData;
-       console.log('series.data', series.data);
-       series.labels.template.fill = am4core.color(this.fontColor);
-
-       series.dataFields.word = 'tag';
-       series.dataFields.value = 'weight';
-       series.randomness = 0.6;
-       this.chart = chart;
-     },
+        this.chart && this.chart.dispose();
+        const chart = am4core.create(this.$refs.chartdiv, am4plugins.WordCloud);
+        const series = chart.series.push(new am4plugins.WordCloudSeries());
+        chart.fontFamily = this.fontFamily;
+        series.data = this.wordCloudData;
+        series.labels.template.fill = am4core.color(this.fontColor || '#000000');
+        series.dataFields.word = 'tag';
+        series.dataFields.value = 'weight';
+        series.randomness = 0.6;
+        series.minFontSize = am4core.percent(4);
+        this.chart = chart;
+      },
       ...mapActions('poll', [
         'loadWordCloudResults'
       ])
@@ -58,10 +57,12 @@ export default {
       fontFamily() {
         this.buildWordCloud();
       },
-      wordCloudData() {
-        this.buildWordCloud();
+      wordCloudData: {
+        handler: function() {
+          this.buildWordCloud();
+        },
+        deep: true
       }
-
     },
     beforeDestroy() {
       if (this.chart) {

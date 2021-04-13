@@ -37,11 +37,11 @@ export default {
   },
   methods: {
     ...mapActions('poll', [
-      'getUserInfo',
       'loadPollSettings',
       'loadPollResults',
-      'loadPageSettings',
-      'loadWordCloudResults'
+      'loadWordCloudResults',
+      'loadQaResults',
+      'loadPollFeatures'
     ]),
     ...mapActions([
       'getUserInfo',
@@ -54,12 +54,12 @@ export default {
   },
   computed: {
     ...mapState({
-      // websocketConnected: (state) => state.websocketConnected,
       websocketSetup: (state) => state.poll.websocketSetup,
       accountName: (state) => state.user.accountName
     }),
     ...mapGetters('poll', [
       'pollId',
+      'pollType',
       'oldPollId',
       'pollWebsocketRequests'
     ]),
@@ -115,9 +115,18 @@ export default {
       queryPollId && this.setPollId(queryPollId);
       await utils.wait();
       await this.loadPollSettings();
+      await this.loadPollFeatures();
       await this.getUserInfo();
-      await this.loadPollResults();
-      await this.loadWordCloudResults(this.accountName);
+      switch (this.pollType) {
+        case 'wordCloud':
+          await this.loadWordCloudResults(this.accountName);
+          break;
+        case 'qa':
+          await this.loadQaResults(this.accountName);
+          break;
+        default:
+          await this.loadPollResults();
+      }
       await this.loadPageSettings();
     } catch (e) {
       console.log('test', e);

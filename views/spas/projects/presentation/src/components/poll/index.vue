@@ -32,6 +32,12 @@
         :overlayMode="options.withBgImage"
         >
       </word-cloud>
+
+      <questions-answer
+        v-if="type === 'qa'"
+      >
+      </questions-answer>
+
     </div>
 </template>
 
@@ -39,14 +45,14 @@
 import { mapState, mapGetters } from 'vuex';
 import PollAnswer from '../poll-answer';
 import WordCloud from '../word-cloud';
-// import QuestionsAnswer from '../qa';
+import QuestionsAnswer from '../qa';
 
 export default {
   name: 'poll',
   components: {
     PollAnswer,
     WordCloud,
-    // QuestionsAnswer
+    QuestionsAnswer
   },
   computed: {
     ...mapGetters([
@@ -69,7 +75,7 @@ export default {
 .ex-poll {
   padding: $poll-padding;
   border-radius: $element-roundness;
-  height: 100%;
+  min-height: 100%;
   background-repeat: no-repeat;
   background-position: center;
   background-size: cover;

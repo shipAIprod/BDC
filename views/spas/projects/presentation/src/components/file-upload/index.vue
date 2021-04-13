@@ -51,10 +51,8 @@ export default {
     hasImage() {
       switch (this.type) {
         case 'logo':
-          console.log('this.logo', this.logo)
           return !!this.logo;
         case 'presentationBackground':
-          console.log('this.presentationBackground', this.presentationBackground)
           return !!this.presentationBackground
         default:
           return false;
@@ -67,7 +65,9 @@ export default {
       'uploadAsset'
     ]),
     ...mapMutations([
-      'setLogo',
+      'setLogo'
+    ]),
+    ...mapMutations('poll', [
       'setPresentationBackground'
     ]),
     async onFileChange(e) {

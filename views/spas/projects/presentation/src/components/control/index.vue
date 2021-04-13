@@ -1,17 +1,17 @@
 <template>
   <!-- Presentation Controls -->
-  <section class="ex-ctrl">
-    <div class="ex-ctrl-drag">
+  <section class="ex-ctrl" draggable="true" ref="exCtrl">
+    <div class="ex-ctrl-drag" @mousedown="dragMouseDown">
       <svg-icon icon="drag"></svg-icon>
     </div>
     <div class="ex-ctrl-main">
-      <a href="#" class="btn btn-outline" @click="goToPPTAddinPollsPage" v-if="showPollPageButton">
+        <a href="#" class="btn btn-outline" @click="goToPPTAddinPollsPage" v-if="showPollPageButton">
         <fa-icon icon="list-ul" />
       </a>
       <a href="#" class="btn btn-outline" @click="changeActiveState">
         <svg-icon :icon="isActive ? 'close' : 'play'"></svg-icon>
       </a>
-      <a href="#" class="btn btn-outline btn-small" @click="togglePageSetting('showPercentages');">
+      <a href="#" class="btn btn-outline btn-small" v-if="pollType === 'poll'" @click="togglePageSetting('showPercentages');">
         <svg-icon icon="percent"></svg-icon>
       </a>
       <a href="#" class="btn btn-outline" @click="loadPreviousPoll">
@@ -22,7 +22,7 @@
       </a>
     </div>
     <div class="ex-ctrl-sec">
-      <a href="#" class="btn btn-simple" @click="togglePageSetting('hideResults');">
+      <a href="#" v-if="pollType === 'poll'" class="btn btn-simple" @click="togglePageSetting('hideResults');">
         {{ hideResults ? 'Show' : 'Hide' }} <br/>results
       </a>
       <a href="#" class="btn btn-simple" @click="togglePageSetting('showInstructions');">
@@ -55,7 +55,13 @@ export default {
   },
   data() {
     return {
-      showPollPageButton: false
+      showPollPageButton: false,
+      positions: {
+        clientX: undefined,
+        clientY: undefined,
+        movementX: 0,
+        movementY: 0
+      }
     };
   },
   computed: {
@@ -64,8 +70,12 @@ export default {
       'hideResults',
       'pptAddinMainPage'
     ]),
+    ...mapGetters('poll', [
+      'pollType'
+    ]),
     ...mapState({
-      isActive: (state) => state.poll.isActive
+      isActive: (state) => state.poll.isActive,
+      accountName: (state) => state.user.accountName
     })
   },
   methods: {
@@ -77,6 +87,8 @@ export default {
       'getPreviousPollId',
       'loadPollSettings',
       'loadPollResults',
+      'loadWordCloudResults',
+      'loadQaResults',
       'toggleActive'
     ]),
     ...mapActions([
@@ -95,15 +107,27 @@ export default {
         );
       });
     },
+    async loadPoll(pollId) {
+      this.setPollId(pollId);
+      this.showPollPageButton = await this.isPptAddIn();
+      await utils.wait();
+      await this.loadPollSettings();
+      switch (this.pollType) {
+        case 'wordCloud':
+          await this.loadWordCloudResults(this.accountName);
+          break;
+        case 'qa':
+          await this.loadQaResults(this.accountName);
+          break;
+        default:
+          await this.loadPollResults();
+      }
+      await this.loadPageSettings();
+    },
     async loadNextPoll() {
       try {
         const pollId = await this.getNextPollId();
-        this.setPollId(pollId);
-        this.showPollPageButton = await this.isPptAddIn();
-        await utils.wait();
-        await this.loadPollSettings();
-        await this.loadPollResults();
-        await this.loadPageSettings();
+        await this.loadPoll(pollId);
       } catch (e) {
         this.$notify({
           group: 'general',
@@ -114,7 +138,7 @@ export default {
         });
       }
     },
-    toggleFullScreen() {
+    async toggleFullScreen() {
       if (!document.fullscreenElement &&
         !document.mozFullScreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
         if (document.documentElement.requestFullscreen) {
@@ -128,24 +152,26 @@ export default {
         }
       } else {
         if (document.exitFullscreen) {
-          document.exitFullscreen();
-        } else if (document.msExitFullscreen) {
-          document.msExitFullscreen();
-        } else if (document.mozCancelFullScreen) {
-          document.mozCancelFullScreen();
-        } else if (document.webkitExitFullscreen) {
-          document.webkitExitFullscreen();
+          if (document.exitFullscreen) {
+            document.exitFullscreen();
+          } else if (document.msExitFullscreen) {
+            document.msExitFullscreen();
+          } else if (document.mozCancelFullScreen) {
+            document.mozCancelFullScreen();
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+          await utils.wait(500);
+          if (document.body.clientHeight < this.positions.clientY) {
+            this.$refs.exCtrl.style.top = `${document.body.clientHeight - 65}px`;
+          }
         }
       }
     },
     async loadPreviousPoll() {
       try {
         const pollId = await this.getPreviousPollId();
-        this.setPollId(pollId);
-        await utils.wait();
-        await this.loadPollSettings();
-        await this.loadPollResults();
-        await this.loadPageSettings();
+        await this.loadPoll(pollId);
       } catch (e) {
         this.$notify({
           group: 'general',
@@ -160,7 +186,6 @@ export default {
       try {
         await this.toggleActive();
       } catch (e) {
-        console.log('test', e);
         this.$notify({
           group: 'general',
           title: `Unable to ${this.isActive ? 'stop' : 'start'} poll`,
@@ -169,6 +194,26 @@ export default {
           duration: 5000
         });
       }
+    },
+    dragMouseDown(event) {
+      event.preventDefault();
+      this.positions.clientX = event.clientX;
+      this.positions.clientY = event.clientY;
+      document.onmousemove = this.elementDrag;
+      document.onmouseup = this.closeDragElement;
+    },
+    elementDrag(event) {
+      event.preventDefault();
+      this.positions.movementX = this.positions.clientX - event.clientX;
+      this.positions.movementY = this.positions.clientY - event.clientY;
+      this.positions.clientX = event.clientX;
+      this.positions.clientY = event.clientY;
+      this.$refs.exCtrl.style.top = `${this.$refs.exCtrl.offsetTop - this.positions.movementY}px`;
+      this.$refs.exCtrl.style.left = `${this.$refs.exCtrl.offsetLeft - this.positions.movementX}px`;
+    },
+    closeDragElement() {
+      document.onmouseup = null;
+      document.onmousemove = null;
     }
   }
 }
@@ -178,12 +223,19 @@ export default {
 .ex-ctrl {
   position: fixed;
   left: 50px;
-  bottom: 50px;
+  top: 92%;
   background-color: rgba($main, .9);
+  backdrop-filter: blur(3px);
   border-radius: $wrapper-padding;
   display: flex;
   padding: 6px 12px;
-  z-index: 1000;
+  padding-left: 0;
+  z-index: 10;
+  transition: box-shadow .3s ease-out;
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,.12);
+    cursor: move;
+  }
   .btn {
     display: inline-flex;
     align-items: center;
@@ -193,7 +245,15 @@ export default {
 .ex-ctrl-drag {
   display: flex;
   align-items: center;
-  padding-right: 6px;
+  padding: 0 10px;
+  transition: opacity .25s;
+  opacity: .8;
+  &:hover {
+    opacity: 1;
+  }
+  .svg-container {
+    pointer-events: none;
+  }
 }
 .ex-ctrl-main {
   display: flex;

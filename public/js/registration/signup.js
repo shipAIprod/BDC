@@ -186,6 +186,10 @@ function requestCreateUser($form, recaptchaToken) {
         addErrorMessage($formGroup, 'This email is taken');
       }
 
+      if ((err.responseJSON || {}).id === 'API_VALIDATION_FAILED') {
+        addErrorMessage($formGroup, 'Invalid email format');
+      }
+
       if (err.status === 400) {
         addErrorMessage($('input[name="password"]').closest('.form-group'), err.responseText);
       }

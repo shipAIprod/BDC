@@ -1,6 +1,7 @@
 /* eslint-disable */
 import WebFont from 'webfontloader';
 import axios from 'axios';
+import * as Sentry from '@sentry/vue';
 import UserToken from '../../classes/UserToken';
 import utils from '../../utils';
 
@@ -79,7 +80,12 @@ export default {
     permissions: window.permissions,
     isFreeAccount: false,
     group: '',
-    wordCloudData: []
+    wordCloudData: [],
+    qaData: [],
+    colorCache: {},
+    qaListURL: '',
+    wordCloudListURL: '',
+    features: {}
   },
   getters: {
     pollWebsocketRequests(state) {
@@ -160,6 +166,9 @@ export default {
     wordCloudData(state) {
       return state.wordCloudData;
     },
+    qaData(state) {
+      return state.qaData;
+    },
     nextLink(state, { playLink }) {
       let nextLink = '';
       let targetPollId = 0;
@@ -199,20 +208,6 @@ export default {
     }
   },
   mutations: {
-    // SOCKET_ONOPEN (state) {
-    //   console.log('wss open');
-    //   state.websocketConnected = true;
-    // },
-    // SOCKET_ONCLOSE (state)  {
-    //   console.log('wss close');
-    //   state.websocketConnected = false;
-    // },
-    // SOCKET_ONERROR (state, event)  {
-    //   console.error('WSS error', event);
-    // },
-    // SOCKET_RECONNECT(state, event) {
-    //   console.log('WSS reconnect', event);
-    // },
     toggleSetting(state, key, override) {
       state[key] = typeof override === 'boolean' ? override : !state[key];
     },
@@ -241,7 +236,6 @@ export default {
         state.cornerStyle = 'round';
     },
     setPollId(state, pollId) {
-      console.log('setPollId', pollId, state.pollId);
       state.oldPollId = state.pollId;
       state.pollId = pollId;
     },
@@ -293,15 +287,72 @@ export default {
         } = settings;
         state.WEBVotingEnabled = WEBVotingEnabled;
       } catch (e) {
-        // @todo: Sentry
-        console.log('setWebVotingEnabled err', e);
+        Sentry.captureException(e);
       }
     },
     setBackground(state, background) {
       state.background = background;
     },
-    setWordCloudData(state, data) {
-      state.wordCloudData = data;
+    setWordCloudListURL(state, accountName) {
+      state.wordCloudListURL = `${state.templateLinks.userBase}/${accountName}/poll/${state.pollId}/wordcloud`;
+    },
+    setQaListURL(state, accountName) {
+      state.qaListURL = `${state.templateLinks.userBase}/${accountName}/poll/${state.pollId}/qa`;
+    },
+    setFeatures(state, features) {
+      state.features = features;
+    },
+    setWordCloudData(state, { data, init }) {
+      if (init) {
+        state.wordCloudData = data;
+        return;
+      }
+      state.wordCloudData = Object.values([
+        ...data.filter(({ state }) => state !== 'profane'),
+        ...state.wordCloudData
+        ]
+        .reduce((r, e) => {
+          const key = e.message || e.tag;
+          if (!r[key]) {
+            r[key] = { tag: e.message || e.tag, weight: e.weight || 1 };
+          } else {
+            r[key].weight += 1;
+          }
+          return r;
+        }, {}));
+    },
+    setQaData(state, { data, init }) {
+      const randomColor = (id) => {
+        const r = () => Math.floor(256 * Math.random());
+        return state.colorCache[id] || (state.colorCache[id] = `rgb(${r()}, ${r()}, ${r()})`);
+      };
+      state.qaData = [
+        ...data
+          .filter(({ state }) => state !== 'profane')
+          .map((question) => ({
+            ...question,
+            color: randomColor(question.author)
+          })),
+        ...(!init ? state.qaData : [])
+      ];
+    },
+    removeFeedback(state, data) {
+      if (state.pollType === 'qa') {
+        const index = state.qaData.findIndex(({ feedbackId }) => feedbackId === data.feedbackId);
+        index !== -1 && state.qaData.splice(index, 1);
+      } else if (state.pollType === 'wordCloud') {
+        state.wordCloudData.map((feedback) => {
+          if (feedback.tag === (data.feedback || {}).message && feedback.weight) {
+            if (feedback.weight > 1) {
+              --feedback.weight;
+            } else {
+              const index = state.wordCloudData.findIndex(({ tag }) => tag === (data.feedback || {}).message);
+              index !== -1 && state.wordCloudData.splice(index, 1);
+            }
+          }
+          return feedback;
+        });
+      }
     },
     loadFont(state, font) {
       if (state.group === 'bbl') {
@@ -314,7 +365,6 @@ export default {
           state.fontLoaded = false;
         },
         fontactive() {
-          console.log('font-loaded', font.id, font.provider)
           state.fontId = font.id;
           state.fontProvider = font.provider;
           state.fontLoaded = true;
@@ -435,8 +485,7 @@ export default {
         });
         commit('setLoaded', {isFeedbackType: getters.isFeedbackPoll});
       } catch (e) {
-        // @todo: Sentry
-        console.log('savePollSettings err', e);
+        Sentry.captureException(e);
       }
     },
     async toggleActive({ state }) {
@@ -520,8 +569,7 @@ export default {
           commit('setIsFreeAccount', isFreeAccount);
         }
       } catch (e) {
-        // @todo: Sentry
-        console.log('loadPollSettings err', e);
+        Sentry.captureException(e);
       }
     },
     async loadPollResults({commit, getters}) {
@@ -538,27 +586,60 @@ export default {
         commit('updateTotalVotes', total);
         commit('computeDisplayPercentages');
       } catch (e) {
-        // @todo: Sentry
-        console.log('loadPollResults err', e);
+        Sentry.captureException(e);
       }
     },
     async loadWordCloudResults({ state, commit, getter }, accountName) {
+      try {
+        accountName && commit('setWordCloudListURL', accountName);
+        const {
+          data: {
+            body
+          }
+        } = await axios.get(state.wordCloudListURL, {
+          params: {
+            state: 'all',
+            refDateTime: 0,
+            checkModeration: true
+          }
+        });
+        commit('setWordCloudData', { data: JSON.parse(body), init: true });
+      } catch (e) {
+        Sentry.captureException(e);
+      }
+    },
+    async loadQaResults({ state, commit, getter }, accountName) {
+      try {
+        accountName && commit('setQaListURL', accountName);
+        const {
+          data: {
+            body
+          }
+        } = await axios.get(state.qaListURL, {
+          params: {
+            state: 'all',
+            refDateTime: 0,
+            checkModeration: true
+          }
+        });
+        commit('setQaData', {
+          data: JSON.parse(body),
+          init: true
+        });
+      } catch (e) {
+        Sentry.captureException(e);
+      }
+    },
+    async loadPollFeatures({state, commit}) {
       try {
         const {
           data: {
             body
           }
-        } = await axios.get(`${state.templateLinks.userBase}/${accountName}/wordcloud/${state.pollId}`,
-          {
-            params: {
-              state: 'all',
-              refDateTime: 0
-            }
-          });
-        commit('setWordCloudData', JSON.parse(body));
-
+        } = await axios.get(`${state.templateLinks.pollBase}${state.pollId}/features`);
+        commit('setFeatures', JSON.parse(body));
       } catch (e) {
-        console.log('e', e);
+        Sentry.captureException(e);
       }
     },
     toggleSetting({commit}, key, override = null) {
@@ -567,7 +648,7 @@ export default {
     timeExpired({commit}) {
       commit('disableVoting');
     },
-    async vote({dispatch, getters, state}, {recaptchaToken, registerVote}) {
+    async vote({ dispatch, getters, state }, {recaptchaToken, registerVote}) {
       dispatch('completeVoting');
       const options = getters.selectedOptions;
       try {
@@ -584,7 +665,7 @@ export default {
           await registerVote(data);
         }
       } catch (e) {
-        console.log('e', e); // @todo
+        Sentry.captureException(e);
       }
     },
     async submitFeedback({dispatch, state}) {
@@ -611,13 +692,42 @@ export default {
     setBackground({commit}, background) {
       commit('setBackground', background);
     },
-    setFeedback(context, data) {
-      console.log('setFeedback', data);
-      // @todo: Future support
+    setFeedback({ commit, state, dispatch, getters }, data) {
+      if (!getters.isFeedbackPoll) return;
+      const feedback = ((data || {}).payload || {}).set || [];
+      feedback.forEach((item) => {
+        switch(item.action) {
+          case 'featureChange':
+          case 'reset':
+            if (state.pollType === 'qa') {
+              dispatch('loadQaResults');
+            } else if (state.pollType === 'wordCloud') {
+              dispatch('loadWordCloudResults');
+            }
+            break;
+          case 'move':
+            if (item.newState === 'removed' || item.newState === 'archived') {
+              commit('removeFeedback', item);
+            } else if (item.newState === 'starred' &&
+              (item.oldState  === 'archived' || (item.oldState  === 'unread' && state.features.feedbackModerationEnabled))) {
+              if (state.pollType === 'qa') {
+                commit('setQaData', { data: [item.feedback], init: false });
+              } else if (state.pollType === 'wordCloud') {
+                commit('setWordCloudData', { data: [item.feedback], init: false });
+              }
+            }
+            break;
+          default:
+            if (state.pollType === 'qa') {
+              commit('setQaData', { data: feedback, init: false });
+            } else if (state.pollType === 'wordCloud') {
+              commit('setWordCloudData', { data: feedback, init: false });
+            }
+        }
+      });
     },
     setResults({commit}, data) {
       try {
-        console.log('setResults', data);
         const {
           payload: {
             delta,
@@ -641,8 +751,7 @@ export default {
           commit('computeDisplayPercentages');
         }
       } catch (e) {
-        // @todo: Sentry
-        console.log('setResults err', e);
+        Sentry.captureException(e);
       }
     },
     updatePollSettings({dispatch, commit}, data) {
@@ -662,8 +771,7 @@ export default {
           dispatch('loadPollResults');
         }
       } catch (e) {
-        // @todo: Sentry
-        console.log('updatePollSettings err', e);
+        Sentry.captureException(e);
       }
     },
     setNewActivePoll({ state, dispatch, commit }, data) {
