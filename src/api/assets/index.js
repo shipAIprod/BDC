@@ -209,7 +209,7 @@ const readCSVContent = (req, res, next) => {
   } catch (e) {
     next(e);
   }
-}
+};
 
 export default {
   checkType,

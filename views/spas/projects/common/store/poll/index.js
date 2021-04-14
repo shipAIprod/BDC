@@ -779,8 +779,10 @@ export default {
       if (!data.payload) {
         commit('setActive', false);
       } else {
-        if (state.viewType === 'presentation' && data.payload.id === state.pollId) {
-          commit('setActive', true);
+        if (state.viewType === 'presentation') {
+          if (data.payload.id === state.pollId) {
+            commit('setActive', true);
+          }
         } else {
           dispatch('savePollSettings', data.payload);
           dispatch('loadPollResults');

@@ -89,7 +89,6 @@ export default {
             // @todo progress bar logic, or maybe update a noty
           }
         });
-        console.log('test1', assetPath);
         this[this.type === 'logo' ? 'setLogo' : 'setPresentationBackground'](assetPath);
         await this.assignAsset({
           assetPath,
@@ -97,7 +96,6 @@ export default {
           pollId: this.pollId
         });
       } catch(e) {
-        console.log('test2', e);
         this.$notify({
           group: 'general',
           title: 'Failed to upload',
@@ -107,8 +105,13 @@ export default {
         });
       }
     },
-    resetImage() {
-      // @todo
+    async resetImage() {
+      await this.assignAsset({
+        assetPath: null,
+        type: this.type,
+        pollId: this.pollId
+      });
+      this[this.type === 'logo' ? 'setLogo' : 'setPresentationBackground'](null);
     }
   }
 };

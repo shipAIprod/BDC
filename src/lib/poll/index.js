@@ -21,7 +21,7 @@ export const getActivePollIdByUserId = async (userId) => {
 export const assignPresentationBackground = async ({ assetPath, pollId }) => {
   try {
     await PollSettings.update({
-      presentationBackground: assetPath
+      presentationBackground: assetPath || null
     }, {
       where: {
         pollId

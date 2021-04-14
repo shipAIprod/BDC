@@ -294,7 +294,9 @@ export const getUserData = async (req, res, next) => {
 
 const supportedAssetTypes = ['logo', 'presentationBackground'];
 export const assignAsset = [
-  checkBody('assetPath').isString().not().isEmpty(),
+  checkBody('assetPath').custom((value) =>
+    (typeof value === 'string' && value !== '') || value === null
+  ),
   handleValidationErrors,
   async (req, res, next) => {
     try {
