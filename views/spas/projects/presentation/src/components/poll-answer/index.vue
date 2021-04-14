@@ -25,10 +25,10 @@
               <div class="ex-bar" :style="{width: `${data.percent}%`, backgroundColor: barColor}">
                   <p :style="{color: fontColor, 'font-family': fontFamily}"
                      v-if="totalVotes"
-                     class="ex-val">{{ votes }}</p>
+                     class="ex-val">{{ getVotes() }}</p>
               </div>
             </div>
-            <p class="ex-val-dense">{{ votes }}</p>
+            <p class="ex-val-dense">{{ getVotes() }}</p>
           </div>
         </div>
     </div>
@@ -67,9 +67,11 @@ export default {
     ]),
     ...mapState({
       totalVotes: (state) => state.poll.totalVotes
-    }),
-    votes() {
-      return this.showPercentages ? (this.data.percent ? `${this.data.percent}%` : '') : Math.round(this.data.percent / 100 * this.totalVotes);
+    })
+  },
+  methods: {
+    getVotes() {
+      return this.showPercentages ? `${this.data.displayPercent ? this.data.displayPercent : 0}%` : Math.round(this.data.percent / 100 * this.totalVotes);
     }
   }
 }

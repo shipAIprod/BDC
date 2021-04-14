@@ -5,7 +5,7 @@
         <div class="ex-code" v-if="smsEnabled && WEBVotingEnabled && false">
             <img src="@/assets/img/qr.jpg" alt="QR">
         </div>
-        <h3 v-if="WEBVotingEnabled">or join at<br/><strong>swiftpolling.com</strong><span class="badge">#{{eventCode}}</span></h3>
+       <h3 v-if="WEBVotingEnabled"><span v-if="smsEnabled">or</span> join at<br/><strong>swiftpolling.com</strong><span class="badge">#{{eventCode}}</span></h3>
         <!-- @todo: Add here user logo -->
         <div class="ex-code" v-if="logo">
           <img :src="logo" alt="User Logo">
