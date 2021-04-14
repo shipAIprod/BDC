@@ -164,7 +164,7 @@ export default {
       });
     },
     templateName(name) {
-      if (name !== 'nextGen') {
+      if (name !== 'nextGen' && this.isActive) {
         window.location.reload();
       }
     },
