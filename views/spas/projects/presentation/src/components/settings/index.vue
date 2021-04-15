@@ -69,7 +69,7 @@
 
           <p class="form-label">Font Family</p>
           <select class="form-control" v-model="fontFamilySelection">
-            <option value="inherit">Default</option>
+            <option value="auto">Default</option>
             <option value="Poppins">Poppins</option>
             <option value="Open Sans">Open Sans</option>
             <option value="Helvetica">Helvetica</option>
@@ -96,6 +96,7 @@
 <script>
 import ColorPicker from '../color-picker';
 import FileUpload from '../file-upload';
+import WebFont from 'webfontloader';
 import SvgIcon from '../svg-icon';
 import {
   mapActions,
@@ -126,6 +127,11 @@ export default {
         this.setPageSetting({
           key: 'fontFamily',
           value: newValue
+        });
+        WebFont.load({
+          google: {
+            families: [newValue]
+          }
         });
       }
     },
