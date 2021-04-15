@@ -98,7 +98,6 @@ export default {
       }
     },
     pollId(newPollId) {
-      console.log('pollId', newPollId, this.oldPollId, this.websocketConnected);
       if (this.oldPollId === newPollId) return;
       if (!this.websocketConnected) {
         this.connectionQueue = [...this.connectionQueue, ...this.pollWebsocketRequests];
