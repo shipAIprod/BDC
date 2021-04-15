@@ -69,7 +69,7 @@
 
           <p class="form-label">Font Family</p>
           <select class="form-control" v-model="fontFamilySelection">
-            <option disabled value="">Default</option>
+            <option value="inherit">Default</option>
             <option value="Poppins">Poppins</option>
             <option value="Open Sans">Open Sans</option>
             <option value="Helvetica">Helvetica</option>
