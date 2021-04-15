@@ -11,14 +11,14 @@
       <a href="#" class="btn btn-outline" @click="changeActiveState">
         <svg-icon :icon="isActive ? 'close' : 'play'"></svg-icon>
       </a>
-      <a href="#" class="btn btn-outline btn-small" v-if="pollType === 'poll'" @click="togglePageSetting('showPercentages');">
-        <svg-icon icon="percent"></svg-icon>
-      </a>
       <a href="#" class="btn btn-outline" @click="loadPreviousPoll">
         <svg-icon icon="angle-left"></svg-icon>
       </a>
       <a href="#" class="btn btn-outline" @click="loadNextPoll">
         <svg-icon icon="angle-right"></svg-icon>
+      </a>
+      <a href="#" class="btn btn-outline btn-small" v-if="pollType === 'poll'" @click="togglePageSetting('showPercentages');">
+        <svg-icon icon="percent"></svg-icon>
       </a>
     </div>
     <div class="ex-ctrl-sec">
