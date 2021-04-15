@@ -22,7 +22,7 @@
           <h3>{{ data.text }}</h3>
           <div class="ex-bar-wrap">
             <div v-if="!hideResults " class="ex-barbg">
-              <div class="ex-bar" :style="{width: `${data.percent}%`, backgroundColor: barColor}">
+              <div class="ex-bar" :class="{'no-votes': !getVotes() }"  :style="{width: `${data.percent}%`, backgroundColor: barColor}">
                   <p :style="{color: fontColor, 'font-family': fontFamily}"
                      v-if="totalVotes"
                      class="ex-val">{{ getVotes() }}</p>
@@ -212,6 +212,9 @@ export default {
   display: flex;
   align-items: center;
   justify-content: flex-end;
+}
+.ex-bar.no-vote {
+  justify-content: flex-start;
 }
 .ex-val-dense {
   display: none;
