@@ -137,6 +137,7 @@ export default {
     height: 100%;
     opacity: 0;
     z-index: 1;
+    cursor: pointer;
   }
   .remove-image {
     position: absolute;
