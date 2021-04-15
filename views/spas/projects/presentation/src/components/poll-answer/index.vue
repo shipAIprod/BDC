@@ -71,7 +71,8 @@ export default {
   },
   methods: {
     getVotes() {
-      return this.showPercentages ? `${this.data.displayPercent ? this.data.displayPercent : 0}%` : Math.round(this.data.percent / 100 * this.totalVotes);
+      const voteNumber = (!this.data.percent || !this.totalVotes) ? 0 : Math.round(this.data.percent / 100 * this.totalVotes);
+      return this.showPercentages ? `${this.data.displayPercent ? this.data.displayPercent : 0}%` : voteNumber;
     }
   }
 }
