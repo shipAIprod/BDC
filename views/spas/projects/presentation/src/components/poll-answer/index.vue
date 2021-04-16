@@ -212,6 +212,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .ex-bar.no-vote {
   justify-content: flex-start;
