@@ -6,7 +6,7 @@
       }"
       :style="{
         color: '#102037',
-        backgroundColor: presentationBackground ? '' : backgroundColor,
+        backgroundColor: presentationBackground ? '' : backgroundColor || '#e2e3e7',
         backgroundImage: `url(${presentationBackground})`
       }"
     >  <!-- @todo: Replace all constants with vars in page settings store, poll store, etc -->
