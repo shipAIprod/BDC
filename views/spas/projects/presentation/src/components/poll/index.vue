@@ -21,6 +21,10 @@
           <img :src="require(`@/assets/img/answerimg2.jpg`)" alt="Poll title image">
         </div>
         <div class="ex-poll-headcopy">
+          <div v-if="type === 'poll'" class="total-votes">
+            <svg-icon icon="audience"></svg-icon>
+            <span>{{ totalVotes }}</span>
+          </div>
           <h2 :style="{color: fontColor, 'font-family': fontFamily}">{{ question }}</h2>
         </div>
       </div>
@@ -52,6 +56,7 @@
 
 <script>
 import { mapState, mapGetters } from 'vuex';
+import SvgIcon from '../svg-icon';
 import PollAnswer from '../poll-answer';
 import WordCloud from '../word-cloud';
 import QuestionsAnswer from '../qa';
@@ -59,6 +64,7 @@ import QuestionsAnswer from '../qa';
 export default {
   name: 'poll',
   components: {
+    SvgIcon,
     PollAnswer,
     WordCloud,
     QuestionsAnswer
@@ -74,7 +80,8 @@ export default {
       question: (state) => state.poll.question,
       type: (state) => state.poll.pollType,
       presentationBackground: (state) => state.poll.presentationBackground,
-      wordCloudData: (state) => state.poll.wordCloudData
+      wordCloudData: (state) => state.poll.wordCloudData,
+      totalVotes: (state) => state.poll.totalVotes
     }),
     multiAnswer: function(){
       const optionCount = this.options.length;
@@ -178,6 +185,17 @@ export default {
 }
 .ex-poll-headcopy {
   flex: 1 1 auto;
+  .total-votes {
+    position: relative;
+    float: right;
+    margin-top: 5px;
+    span {
+      font-size: 20px;
+    }
+    .svg-container {
+      display: inline-block;
+    }
+  }
 }
 
 .ex-poll-sponsor {
