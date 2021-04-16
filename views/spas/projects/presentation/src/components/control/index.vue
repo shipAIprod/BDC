@@ -215,6 +215,9 @@ export default {
       document.onmouseup = null;
       document.onmousemove = null;
     }
+  },
+  async mounted() {
+    this.showPollPageButton = await this.isPptAddIn();
   }
 }
 </script>
