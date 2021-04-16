@@ -30,7 +30,7 @@
       </div>
       <div class="ex-settings-close">
         <a href="#" class="btn-close" @click="togglePageSetting('showSettings');">
-          <svg-icon icon="close"></svg-icon>
+          <svg-icon :icon="darkMode ? 'close-white' : 'close'"></svg-icon>
         </a>
       </div>
     </div>
@@ -78,8 +78,23 @@
 
           <p class="form-label">Color</p>
           <color-picker :colorsData="colorsData" :colorId="'fontColor'" :position="'top'"></color-picker>
-        </div>
 
+          <div class="form-group-form switch-block">
+            <div class="form-group-label">
+              <p>Dark Mode</p>
+            </div>
+            <div @click="togglePageSetting('darkMode')" :class="[{'fs-checkbox-checked': darkMode}, 'fs-checkbox fs-checkbox-toggle']">
+              <div class="fs-checkbox-marker">
+                <div class="fs-checkbox-flag"></div>
+                <span class="fs-checkbox-state fs-checkbox-state_on">ON</span>
+                <span class="fs-checkbox-state fs-checkbox-state_off">OFF</span>
+              </div>
+            </div>
+            <div class="fs-checkbox-element_wrapper">
+              <input type="checkbox" class="switch fs-checkbox-element" aria-label="ON/OFF">
+            </div>
+          </div>
+        </div>
         <!-- Tab: Remote Control -->
         <div v-if="false"
           class="tab-pane fade"
@@ -114,14 +129,15 @@ export default {
   computed: {
     ...mapGetters([
       'showSettings',
-      'fontFamily'
+      'fontFamily',
+      'darkMode'
     ]),
     ...mapState('poll', [
       'pollType'
     ]),
     fontFamilySelection: {
       get() {
-        return this.fontFamily;
+        return this.fontFamily || 'auto';
       },
       set(newValue) {
         this.setPageSetting({
@@ -185,6 +201,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
+@import "../../../../../../../public/css/checkbox.css";
 @import "../../assets/scss/variables";
 @import "../../assets/scss/mixins";
 
@@ -254,6 +271,96 @@ h5 {
   margin-right: -10px;
   &:hover {
     transform: scale(1.2);
+  }
+}
+
+.fs-checkbox-toggle {
+  display: inline-block;
+}
+
+.fs-checkbox-toggle .fs-checkbox-marker {
+  width: 60px;
+  height: 30px;
+  border-radius: 30px;
+  border: none;
+  background-color: rgba(45, 54, 68, 0.25);
+  margin-right: 0;
+}
+
+.fs-checkbox-toggle .fs-checkbox-flag {
+  background: $color-white;
+  border: 3px solid rgba(45, 54, 68, 0.25);
+  border-radius: 100%;
+}
+
+.fs-checkbox-toggle .fs-checkbox-flag:after {
+  display: none;
+}
+
+.fs-checkbox-toggle.fs-checkbox-checked .fs-checkbox-marker {
+  background-color: #f7af3e;
+}
+
+.fs-checkbox-toggle.fs-checkbox-checked .fs-checkbox-flag {
+  border-color: #f7af3e;
+  background: #fff;
+}
+
+.fs-checkbox-toggle .fs-checkbox-state {
+  color: #fff;
+  font-weight: 700;
+  line-height: 32px;
+  font-size: 10px;
+}
+
+.fs-checkbox-toggle .fs-checkbox-state_on {
+  color: #222;
+}
+
+.fs-checkbox-toggle .fs-checkbox-state_off {
+  color: $color-white;
+}
+
+.switch-block {
+  display: flex;
+  margin-top: 25px;
+  .form-group-label {
+    float: left;
+    color: $color-g5;
+    flex: auto;
+  }
+  .fs-checkbox {
+    float: right;
+  }
+}
+
+.darktheme .ex-settings {
+  background-color: #2d303b;
+  color: $color-white;
+  .nav-link.active {
+    color: $color-white;
+    border-bottom-color: white;
+  }
+  h5, .form-label, .form-group-label {
+    color: $color-g4;
+  }
+  .file-upload {
+    background-color: #2F323B;
+    ::v-deep {
+      .file-upload-picto {
+        background-color: #2F323B;
+      }
+      .remove-image {
+        color: $color-white;
+      }
+    }
+  }
+  .form-control {
+    background-color: #2F323B;
+    color: white;
+  }
+  ::v-deep .colors-btn-custom {
+    background-color: #2F323B;
   }
 }
 </style>

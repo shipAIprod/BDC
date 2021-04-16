@@ -1,5 +1,5 @@
 <template>
-  <main class="ex">
+  <main class="ex" :class="{'darktheme': darkMode}">
     <div class="ex-side">
       <info-side />
     </div>
@@ -66,7 +66,8 @@ export default {
     ...mapGetters([
       'showSettings',
       'showInstructions',
-      'accountNameWebsocketRequests'
+      'accountNameWebsocketRequests',
+      'darkMode'
     ]),
     ...mapGetters([
       'websocketConnected'
@@ -156,5 +157,9 @@ export default {
 }
 .ex-content {
   flex: 1 1 auto;
+}
+.darktheme {
+  background-color: #2F323B;
+  color: white;
 }
 </style>

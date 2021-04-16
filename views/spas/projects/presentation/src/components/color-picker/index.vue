@@ -106,7 +106,7 @@ export default {
     z-index: 5;
     box-shadow: 0 5px 30px 0 rgba(71, 71, 71, 0.25);
     border-radius: $element-roundness;
-    .vacp-copy-button {
+    ::v-deep .vacp-copy-button {
       font-size: 0.57rem;
     }
   }

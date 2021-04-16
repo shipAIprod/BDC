@@ -35,6 +35,9 @@ export default {
     },
     fontColor(state) {
       return state.properties.fontColor;
+    },
+    darkMode(state) {
+      return state.properties.darkMode;
     }
   },
   mutations: {

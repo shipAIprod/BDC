@@ -9,7 +9,7 @@
         <fa-icon icon="list-ul" />
       </a>
       <a href="#" class="btn btn-outline" @click="changeActiveState">
-        <svg-icon :icon="isActive ? 'close' : 'play'"></svg-icon>
+        <svg-icon :icon="isActive ? 'close-white' : 'play'"></svg-icon>
       </a>
       <a href="#" class="btn btn-outline" @click="loadPreviousPoll">
         <svg-icon icon="angle-left"></svg-icon>
