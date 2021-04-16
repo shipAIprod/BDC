@@ -1,7 +1,7 @@
 <template>
   <div class="ex-comment">
     <div class="ex-avatar" v-bind:style="{ backgroundColor: this.bgColor }">
-      <p v-if="this.user">{{ this.user }}</p>
+      <p v-if="this.user && this.user !== 'QA'">{{ this.user }}</p>
       <svg
         v-else
         width="15px"
