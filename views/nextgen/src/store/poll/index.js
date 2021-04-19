@@ -460,7 +460,7 @@ export default {
     },
     async loadPollResults({commit, getters}) {
       try {
-        if (!state.pollId) return;
+        // if (!state.pollId) return;
         const {
           data
         } = await axios.get(getters.getPollResultsByIdLink);
