@@ -458,9 +458,9 @@ export default {
         console.log('loadPollSettings err', e);
       }
     },
-    async loadPollResults({commit, getters}) {
+    async loadPollResults({commit, getters, state}) {
       try {
-        // if (!state.pollId) return;
+        if (!state.pollId) return;
         const {
           data
         } = await axios.get(getters.getPollResultsByIdLink);
