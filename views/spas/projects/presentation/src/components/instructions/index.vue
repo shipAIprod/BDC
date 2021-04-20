@@ -201,4 +201,8 @@ export default {
     transform: scale(1.12);
   }
 }
+
+.darktheme .instr {
+  color: $theme-text;
+}
 </style>

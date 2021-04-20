@@ -22,7 +22,7 @@
           <h3 :style="{color: fontColor, 'font-family': fontFamily}">{{ data.text }}</h3>
           <div class="ex-bar-wrap">
             <div v-if="!hideResults " class="ex-barbg">
-              <div class="ex-bar" :class="{'no-votes': !getVotes() }"  :style="{width: `${data.percent}%`, backgroundColor: barColor}">
+              <div class="ex-bar" :class="{'no-votes': !getVotes(), 'less-than-6': this.showPercentages && parseInt(getVotes()) < 6 }"  :style="{width: `${data.percent}%`, backgroundColor: barColor}">
                   <p :style="{color: fontColor, 'font-family': fontFamily}"
                      v-if="totalVotes"
                      class="ex-val">{{ getVotes() }}</p>
@@ -216,6 +216,11 @@ export default {
 }
 .ex-bar.no-vote {
   justify-content: flex-start;
+}
+
+.less-than-6 .ex-val {
+  position: absolute;
+  left: 0;
 }
 .ex-val-dense {
   display: none;

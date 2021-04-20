@@ -2,7 +2,8 @@
     <div
       class="ex-poll"
       :class="{
-        'ex-poll-overlay': false
+        'ex-poll-overlay': false,
+        'with-user-logo': logo
       }"
       :style="{
         color: '#102037',
@@ -26,6 +27,12 @@
             <span>{{ totalVotes }}</span>
           </div>
           <h2 :style="{color: fontColor, 'font-family': fontFamily}">{{ question }}</h2>
+        </div>
+
+        <div
+          v-if="logo"
+          class="ex-poll-sponsor">
+          <img :src="logo" alt="User Logo" />
         </div>
       </div>
       <div v-if="type === 'poll'" class="ex-poll-answers"
@@ -76,6 +83,7 @@ export default {
       'fontFamily'
     ]),
     ...mapState({
+      logo: (state) => state.user.logo,
       options: (state) => state.poll.options,
       question: (state) => state.poll.question,
       type: (state) => state.poll.pollType,
@@ -126,6 +134,10 @@ export default {
   background-size: cover;
   display: flex;
   flex-direction: column;
+}
+.with-user-logo {
+  position: relative;
+  padding-top: 55px;
 }
 .ex-poll-overlay {
   position: relative;

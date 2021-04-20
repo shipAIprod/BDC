@@ -8,10 +8,6 @@
        <h3 v-if="WEBVotingEnabled">
          {{joinAt}}<br/><strong>swiftpolling.com</strong><span class="badge">#{{eventCode}}</span>
        </h3>
-        <!-- @todo: Add here user logo -->
-        <div class="ex-code" v-if="logo">
-          <img :src="logo" alt="User Logo">
-        </div>
     </div>
 </template>
 
@@ -22,7 +18,6 @@ export default {
   name: 'info-slide',
   computed: {
     ...mapState({
-      logo: (state) => state.user.logo,
       formattedPhoneNumber: (state) => state.user.formattedPhoneNumber,
       eventCode: (state) => state.user.eventCode,
       smsEnabled: (state) => state.poll.smsEnabled,
