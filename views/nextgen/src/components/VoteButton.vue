@@ -105,7 +105,7 @@ button {
 .isHorizontal .multivote {
   width: 20%;
   margin: 0 auto;
-  min-height: 100px;
+  min-width: 100px;
 }
 
 .style-square {
