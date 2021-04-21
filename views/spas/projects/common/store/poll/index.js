@@ -699,6 +699,7 @@ export default {
         switch(item.action) {
           case 'featureChange':
           case 'reset':
+            dispatch('loadPollFeatures');
             if (state.pollType === 'qa') {
               dispatch('loadQaResults');
             } else if (state.pollType === 'wordCloud') {
