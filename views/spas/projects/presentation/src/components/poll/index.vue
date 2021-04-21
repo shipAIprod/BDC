@@ -232,4 +232,7 @@ export default {
     height: auto !important;
   }
 }
+.darktheme .ex-poll-sponsor {
+  background-color: #2F323B;
+}
 </style>

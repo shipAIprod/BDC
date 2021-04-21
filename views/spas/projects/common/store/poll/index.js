@@ -718,6 +718,7 @@ export default {
             }
             break;
           default:
+            if (state.features.feedbackModerationEnabled) return;
             if (state.pollType === 'qa') {
               commit('setQaData', { data: feedback, init: false });
             } else if (state.pollType === 'wordCloud') {
