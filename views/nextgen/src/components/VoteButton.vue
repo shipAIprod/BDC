@@ -102,7 +102,7 @@ button {
   }
 }
 
-.multivote {
+.isHorizontal .multivote {
   width: 20%;
   margin-left: 40%;
   margin-right: 40%;
