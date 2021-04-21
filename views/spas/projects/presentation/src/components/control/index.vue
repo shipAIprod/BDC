@@ -5,7 +5,7 @@
       <svg-icon icon="drag"></svg-icon>
     </div>
     <div class="ex-ctrl-main">
-        <a href="#" class="btn btn-outline" @click="goToPPTAddinPollsPage" v-if="showPollPageButton">
+        <a href="#" class="btn btn-outline" @click="goToPPTAddinPollsPage" v-if="inPPT">
         <fa-icon icon="list-ul" />
       </a>
       <a href="#" class="btn btn-outline" @click="changeActiveState">
@@ -33,7 +33,7 @@
       </a>
     </div>
     <div class="ex-ctrl-third">
-      <a href="#" class="btn btn-simple" @click="toggleFullScreen">
+      <a href="#" class="btn btn-simple" @click="toggleFullScreen" v-if="!inPPT">
         <svg-icon icon="fullscreen"></svg-icon>
       </a>
       <a href="#" class="btn btn-simple" @click="togglePageSetting('showSettings');">
@@ -55,7 +55,7 @@ export default {
   },
   data() {
     return {
-      showPollPageButton: false,
+      inPPT: false,
       positions: {
         clientX: undefined,
         clientY: undefined,
@@ -109,7 +109,7 @@ export default {
     },
     async loadPoll(pollId) {
       this.setPollId(pollId);
-      this.showPollPageButton = await this.isPptAddIn();
+      this.inPPT = await this.isPptAddIn();
       await utils.wait();
       await this.loadPollSettings();
       switch (this.pollType) {
@@ -217,7 +217,7 @@ export default {
     }
   },
   async mounted() {
-    this.showPollPageButton = await this.isPptAddIn();
+    this.inPPT = await this.isPptAddIn();
   }
 }
 </script>
