@@ -121,6 +121,7 @@ export default {
     0.25s ease-out opacity;
   opacity: 0;
   transform: scale(0.85);
+  flex-flow: column wrap;
 }
 .instr-panel {
   flex: 1;
@@ -175,6 +176,7 @@ export default {
     height: auto;
     max-width: 320px;
   }
+  display: inline-block;
 }
 .inner-picto-qr {
   img {
@@ -204,5 +206,16 @@ export default {
 
 .darktheme .instr {
   color: $theme-text;
+}
+
+@media screen and (max-height: 600px) {
+  .inner-picto img {
+    max-width: 250px;
+  }
+}
+@media screen and (max-width: 650px) {
+  .inner-picto img {
+    max-width: 210px;
+  }
 }
 </style>
