@@ -78,6 +78,12 @@ export default {
       accountName: (state) => state.user.accountName
     })
   },
+  created() {
+    window.addEventListener('resize', this.fixPosition);
+  },
+  destroyed() {
+    window.removeEventListener('resize', this.fixPosition);
+  },
   methods: {
     ...mapMutations('poll', [
       'setPollId'
@@ -168,6 +174,14 @@ export default {
         }
       }
     },
+    fixPosition() {
+      if (document.body.clientHeight < this.positions.clientY) {
+        this.$refs.exCtrl.style.top = `${document.body.clientHeight - 65}px`;
+      }
+      if (document.body.clientWidth < this.positions.clientX) {
+        this.$refs.exCtrl.style.left = '50px';
+      }
+    },
     async loadPreviousPoll() {
       try {
         const pollId = await this.getPreviousPollId();
@@ -210,6 +224,7 @@ export default {
       this.positions.clientY = event.clientY;
       this.$refs.exCtrl.style.top = `${this.$refs.exCtrl.offsetTop - this.positions.movementY}px`;
       this.$refs.exCtrl.style.left = `${this.$refs.exCtrl.offsetLeft - this.positions.movementX}px`;
+      this.fixPosition();
     },
     closeDragElement() {
       document.onmouseup = null;

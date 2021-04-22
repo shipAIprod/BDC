@@ -198,7 +198,6 @@ export default {
   border-radius: $element-roundness;
   position: relative;
   min-height: 12px;
-  height: 100%;
   flex: 1 1 auto;
 }
 .ex-bar {
