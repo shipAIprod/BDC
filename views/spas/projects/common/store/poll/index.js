@@ -308,8 +308,8 @@ export default {
         return;
       }
       state.wordCloudData = Object.values([
-        ...data.filter(({ state }) => state !== 'profane'),
-        ...state.wordCloudData
+        ...state.wordCloudData,
+        ...data.filter(({ state }) => state !== 'profane')
         ]
         .reduce((r, e) => {
           const key = e.message || e.tag;
