@@ -21,7 +21,7 @@
         <div class="overlay"></div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
         <div class="actions">
-          <button class="icon" v-if="isAdmin && activeChannel.type === 'group'" type="button" @click="pinMessage">
+          <button class="icon" v-if="isAdmin && activeChannel.type === 'group'" type="button" @click="pin">
             <fa-icon
               :icon="['fas', 'thumbtack']"
               size="sm"
@@ -97,7 +97,7 @@ export default {
     ...mapActions([
       'pinMessage'
     ]),
-    async pinMessage() {
+    async pin() {
       try {
         await this.pinMessage({ 
           messageId: this.time,
