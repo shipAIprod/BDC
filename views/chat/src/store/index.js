@@ -358,6 +358,15 @@ export default new Vuex.Store({
     },
     setSignUpEmail(state, email) {
       state.signUpEmail = email;
+    },
+    pinChannelMessage(state, { channelId, messageId, value }) {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      console.log(channel);
+      if (channel) {
+        const message = channel.messages.find((message) => message.id === messageId);
+        console.log(message);
+        (message || {}).pinned = value;
+      }
     }
   },
   actions: {
@@ -859,6 +868,17 @@ export default new Vuex.Store({
         return channel.id;
       });
     },
+    processAction({ commit }, { channelId, data }) {
+      switch(data.type) {
+        case 'pin':
+          commit('pinChannelMessage', {
+            channelId,
+            messageId: e.data.messageTimetoken,
+            value: e.data.value === '1'
+          });
+          break;
+      }
+    },
     initChatListeners({ commit, getters, dispatch, state }) {
       state.chatApi.addListener({
         message: (e) => {
@@ -959,17 +979,10 @@ export default new Vuex.Store({
         messageAction: (e) => {
           try {
             console.log(e);
-            const channel = getters.channelById(e.channel);
-            if (channel) {
-              console.log(channel);
-              switch(e.data.type) {
-                case 'pin':
-                  const message = channel.messages.find((message) => message.id === e.data.messageTimetoken);
-                  console.log(message);
-                  message.pinned = e.data.value === '1' ? true : false;
-                  break;
-              }
-            }
+            dispatch('processAction', { 
+              channelId: e.channel,
+              data: e.data
+            });
           } catch (e) {
             Sentry.captureException(e);
           }

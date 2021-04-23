@@ -398,7 +398,6 @@ export const removeUser = async ({ userId, chatId }) => {
 
 export const addMessageAction = async ({ channelId, timeToken, type, value }) => {
   try {
-    console.log(channelId, timeToken, type, value);
     const pubnub = init(ADMIN_UUID);
     await pubnub.addMessageAction({
       channel: channelId,
@@ -409,7 +408,6 @@ export const addMessageAction = async ({ channelId, timeToken, type, value }) =>
       }
     });
   } catch (e) {
-    console.log(e);
     throw new BallotError({
       message: e,
       id: 'CHAT_ADD_MESSAGE_ACTION',
