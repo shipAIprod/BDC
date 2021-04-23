@@ -200,8 +200,8 @@ export const checkOwner = async (req, res, next) => {
     } = req;
 
     const errorResponse = {
-      console.log('error');
       notAllowed: () => {
+        console.log('error');
         throw new BallotError({
           message: 'Not allowed to reset',
           id: 'CHECK_OWNER',
