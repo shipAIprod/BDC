@@ -873,8 +873,8 @@ export default new Vuex.Store({
         case 'pin':
           commit('pinChannelMessage', {
             channelId,
-            messageId: e.data.messageTimetoken,
-            value: e.data.value === '1'
+            messageId: data.messageTimetoken,
+            value: data.value === '1'
           });
           break;
       }
