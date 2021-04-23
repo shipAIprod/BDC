@@ -22,6 +22,7 @@
         v-if="isColorPickerVisible"
         :color="customSelectorColor"
         :visible-formats="['hex', 'rgb']"
+        default-format="hex"
         @color-change="updateColor">
       </ColorPicker>
     </div>
@@ -76,10 +77,10 @@ export default {
       this.isColorPickerVisible = !this.isColorPickerVisible;
     },
     updateColor(ev) {
-      this.customSelectorColor = ev.cssColor;
+      this.customSelectorColor = (ev.colors || {}).hex || ev.cssColor;
       this.setPageSetting({
         key: this.colorId,
-        value: ev.cssColor
+        value: this.customSelectorColor
       });
     }
   },
