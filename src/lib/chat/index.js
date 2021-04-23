@@ -398,6 +398,7 @@ export const removeUser = async ({ userId, chatId }) => {
 
 export const addMessageAction = async ({ channelId, timeToken, type, value }) => {
   try {
+    console.log(channelId, timeToken, type, value);
     const pubnub = init(ADMIN_UUID);
     await pubnub.addMessageAction({
       channel: channelId,
