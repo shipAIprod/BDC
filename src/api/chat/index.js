@@ -55,6 +55,7 @@ export const attachChannel = async (req, res, next, channelId) => {
       ...req.data,
       channel
     };
+    console.log('channel attach');
     next();
   } catch (e) {
     next(e);
