@@ -55,7 +55,6 @@ export const attachChannel = async (req, res, next, channelId) => {
       ...req.data,
       channel
     };
-    console.log('channel attach');
     next();
   } catch (e) {
     next(e);
@@ -202,7 +201,6 @@ export const checkOwner = async (req, res, next) => {
 
     const errorResponse = {
       notAllowed: () => {
-        console.log('error');
         throw new BallotError({
           message: 'Not allowed to reset',
           id: 'CHECK_OWNER',
@@ -210,8 +208,6 @@ export const checkOwner = async (req, res, next) => {
         });
       }
     };
-
-    console.log('checkOwner');
 
     const channels = req.body.channels
       ? JSON.parse(req.body.channels)
@@ -372,7 +368,6 @@ export const pinMessage = async (req, res, next) => {
         id: timeToken
       }
     } = req;
-    console.log('pinMessage');
     await chatLib.addMessageAction({ 
       channelId,
       timeToken,
@@ -388,6 +383,7 @@ export const pinMessage = async (req, res, next) => {
     });
     res.sendStatus(200);
   } catch (e) {
+    console.log(e);
     next(e);
   }
 };
