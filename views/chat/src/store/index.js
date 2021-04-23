@@ -549,7 +549,7 @@ export default new Vuex.Store({
       // dispatch('stopTyping');
     },
     async pinMessage({ state }, { messageId, channelId }) {
-      await axios.post(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me/chat/channel/${channelId}/message/${messageId}/pin`, {
+      await axios.post(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me/chat/channel/${channelId}/message/${messageId}/pin`, {}, {
         headers: {
           Authorization: `Bearer ${state.token}`
         }
