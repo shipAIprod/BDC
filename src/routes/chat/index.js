@@ -25,6 +25,16 @@ router.delete('/channel/:channelId/message/:id',
   chatApi.removeMessage
 );
 
+router.post('/channel/:channelId/message/:id/pin',
+  chatApi.checkOwner,
+  chatApi.pinMessage
+);
+
+router.delete('/channel/:channelId/message/:id/pin',
+  chatApi.checkOwner,
+  chatApi.unpinMessage
+);
+
 router.get('/channel/:channelId/messages/download',
   chatApi.attachChannelMessages,
   chatApi.attachUsers,

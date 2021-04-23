@@ -21,6 +21,12 @@
         <div class="overlay"></div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
         <div class="actions">
+          <button class="icon" v-if="isAdmin && activeChannel.type === 'group'" type="button" @click="pinMessage">
+            <fa-icon
+              :icon="['fas', 'thumbtack']"
+              size="sm"
+            />
+          </button>
           <button class="icon" v-if="isAdmin && activeChannel.type === 'group'" type="button" @click="showDeleteModal">
             <fa-icon
               :icon="['fas', 'trash']"
@@ -49,7 +55,8 @@ import DeleteMessage from '@/components/modals/DeleteMessage';
 import ImageZoom from '@/components/modals/ImageZoom';
 
 import {
-  mapState
+  mapState,
+  mapActions
 } from 'vuex';
 
 export default {
@@ -87,6 +94,30 @@ export default {
     }
   },
   methods: {
+    ...mapActions([
+      'pinMessage'
+    ]),
+    pinMessage() {
+      try {
+        await this.pinMessage({ 
+          messageId: this.time,
+          channelId: this.channelId
+        });
+        this.$notify({
+          group: 'app',
+          type: 'success',
+          title: 'Message Pinning',
+          text: 'The message has been successfully pinned.'
+        });
+      } catch (e) {
+        this.$notify({
+          group: 'app',
+          type: 'error',
+          title: 'Message Pinning',
+          text: 'Unable to pin message.'
+        });
+      }
+    },
     showDeleteModal() {
       this.$modal.show(
         DeleteMessage,

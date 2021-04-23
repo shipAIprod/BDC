@@ -261,6 +261,12 @@ export default new Vuex.Store({
       const channel = state.channels.find(({ id }) => id === channelId);
       channel.error = true;
     },
+    addChannelMessageActions(state, { channelId, actions }) {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      if (channel) {
+        channel.actions = [...actions, ...channel.actions];
+      }
+    },
     addChannelMessageHistory(state, { channelId, nextTimeToken, messages }) {
       const channel = state.channels.find(({ id }) => id === channelId);
       if (channel) {
@@ -486,6 +492,7 @@ export default new Vuex.Store({
       commit('setActiveChannel', channel);
       if (channel && !channel.init) {
         dispatch('addChannelMessagesPage', channel.id);
+        dispatch('addChannelMessageActionsPage', channel.id);
         dispatch('initChannels', [channel.id]);
       }
     },
@@ -541,12 +548,57 @@ export default new Vuex.Store({
       });
       dispatch('stopTyping');
     },
+    async pinMessage({ state }, { messageId, channelId }) {
+      await axios.post(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me/chat/channel/${channelId}/message/${messageId}/pin`, {
+        headers: {
+          Authorization: `Bearer ${state.token}`
+        }
+      });
+    },
+    async unpinMessage({ state }, { messageId, channelId }) {
+      await axios.delete(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me/chat/channel/${channelId}/message/${messageId}/pin`, {
+        headers: {
+          Authorization: `Bearer ${state.token}`
+        }
+      });
+    },
     async removeMessage({ state }, { messageId, channelId }) {
       await axios.delete(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me/chat/channel/${channelId}/message/${messageId}`, {
         headers: {
           Authorization: `Bearer ${state.token}`
         }
       });
+    },
+    async addChannelMessageActionsPage({ state, commit, getters }, channelId) {
+      try {
+        const channel = getters.channelById(channelId);
+        if (channel) {
+          const {
+            data: actions
+          } = await state.chatApi.getMessageActions({
+            channel: channelId,
+            stringifiedTimeToken: true,
+            start: channel.nextTimeToken,
+            count: HISTORY_PAGE_SIZE
+          });
+
+          commit('addChannelMessageActions', {
+            channelId,
+            actions: actions.map((action) => {
+              return {
+                type: action.type,
+                value: action.value,
+                userUuid: action.uuid,
+                actionTimetoken: action.actionTimetoken,
+                messageTimetoken: action.messageTimetoken
+              }
+            })
+          });
+        }
+      } catch (e) {
+        Sentry.captureException(e);
+        commit('setChannelError', channelId);
+      }
     },
     async addChannelMessagesPage({ state, commit, getters }, channelId) {
       try {

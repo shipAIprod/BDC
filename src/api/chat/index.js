@@ -355,6 +355,72 @@ export const removeMessage = async (req, res, next) => {
   }
 };
 
+export const pinMessage = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          accountName
+        }
+      },
+      params: {
+        channelId,
+        id: timeToken
+      }
+    } = req;
+
+    await chatLib.addMessageAction({ 
+      channelId,
+      timeToken,
+      type: 'pin',
+      value: true
+    });
+    clients.broadcast('/user', accountName, 'chatChannel', {
+      action: 'pinMessage',
+      channelGroup: accountName,
+      channelId,
+      timeToken,
+      pinned: true
+    });
+    res.sendStatus(200);
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const unpinMessage = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          accountName
+        }
+      },
+      params: {
+        channelId,
+        id: timeToken
+      }
+    } = req;
+
+    await chatLib.addMessageAction({ 
+      channelId,
+      timeToken,
+      type: 'pin',
+      value: false
+    });
+    clients.broadcast('/user', accountName, 'chatChannel', {
+      action: 'pinMessage',
+      channelGroup: accountName,
+      channelId,
+      timeToken,
+      pinned: false
+    });
+    res.sendStatus(200);
+  } catch (e) {
+    next(e);
+  }
+};
+
 export const isEmailUnique = async (req, res, next) => {
   try {
     const {

@@ -8,7 +8,6 @@ import ddb from '../../modules/DDBConnection';
 const s3 = new AWS.S3();
 const ADMIN_UUID = 'excitem';
 const MESSAGE_HISTORY_COUNT = 100;
-const USER_COUNT = 100;
 
 const init = (uuid) => new PubNub({
   publishKey: process.env.PUBNUB_PUBLISH_KEY,
@@ -392,6 +391,43 @@ export const removeUser = async ({ userId, chatId }) => {
     throw new BallotError({
       message: e,
       id: 'CHAT_DELETE_USER',
+      statusCode: 500
+    });
+  }
+};
+
+export const addMessageAction = async ({ channelId, timeToken, type, value }) => {
+  try {
+    const pubnub = init(ADMIN_UUID);
+    await pubnub.addMessageAction({
+      channel: channelId,
+      messageTimetoken: timeToken,
+      action: {
+        type,
+        value
+      }
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'CHAT_ADD_MESSAGE_ACTION',
+      statusCode: 500
+    });
+  }
+};
+
+export const removeMessageAction = async ({ channelId, timeToken, actionTimeToken }) => {
+  try {
+    const pubnub = init(ADMIN_UUID);
+    await pubnub.removeMessageAction({
+      channel: channelId,
+      messageTimetoken: timeToken,
+      actionTimetoken: actionTimeToken
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'CHAT_ADD_MESSAGE_ACTION',
       statusCode: 500
     });
   }
