@@ -97,11 +97,16 @@ export default {
   },
   methods: {
     ...mapActions([
-      'pinMessage'
+      'pinMessage',
+      'unpinMessage'
     ]),
     async pin() {
       try {
-        await this.pinMessage({ 
+        !this.pinned && await this.pinMessage({ 
+          messageId: this.time,
+          channelId: this.channelId
+        });
+        this.pinned && await this.unpinMessage({ 
           messageId: this.time,
           channelId: this.channelId
         });

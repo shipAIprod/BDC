@@ -361,10 +361,8 @@ export default new Vuex.Store({
     },
     pinChannelMessage(state, { channelId, messageId, value }) {
       const channel = state.channels.find(({ id }) => id === channelId);
-      console.log(channel);
       if (channel) {
         const message = channel.messages.find((message) => message.id === messageId);
-        console.log(message);
         (message || {}).pinned = value;
       }
     }
