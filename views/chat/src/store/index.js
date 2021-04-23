@@ -492,7 +492,7 @@ export default new Vuex.Store({
       commit('setActiveChannel', channel);
       if (channel && !channel.init) {
         dispatch('addChannelMessagesPage', channel.id);
-        dispatch('addChannelMessageActionsPage', channel.id);
+        // dispatch('addChannelMessageActionsPage', channel.id);
         dispatch('initChannels', [channel.id]);
       }
     },
