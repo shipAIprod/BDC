@@ -956,7 +956,10 @@ export default new Vuex.Store({
             Sentry.captureException(e);
           }
         },
-        objects: () => {},
+        messageAction: (e) => {
+          console.log(e);
+        },
+        // objects: (e) => {},
         status: (e) => {
           try {
             if (e.category === 'PNConnectedCategory') {

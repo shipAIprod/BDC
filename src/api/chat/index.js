@@ -374,13 +374,6 @@ export const pinMessage = async (req, res, next) => {
       type: 'pin',
       value: '1'
     });
-    clients.broadcast('/user', accountName, 'chatChannel', {
-      action: 'pinMessage',
-      channelGroup: accountName,
-      channelId,
-      timeToken,
-      pinned: true
-    });
     res.sendStatus(200);
   } catch (e) {
     next(e);
@@ -406,13 +399,6 @@ export const unpinMessage = async (req, res, next) => {
       timeToken,
       type: 'pin',
       value: '0'
-    });
-    clients.broadcast('/user', accountName, 'chatChannel', {
-      action: 'pinMessage',
-      channelGroup: accountName,
-      channelId,
-      timeToken,
-      pinned: false
     });
     res.sendStatus(200);
   } catch (e) {
