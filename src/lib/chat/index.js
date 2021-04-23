@@ -408,6 +408,7 @@ export const addMessageAction = async ({ channelId, timeToken, type, value }) =>
       }
     });
   } catch (e) {
+    console.log(e);
     throw new BallotError({
       message: e,
       id: 'CHAT_ADD_MESSAGE_ACTION',
@@ -427,7 +428,7 @@ export const removeMessageAction = async ({ channelId, timeToken, actionTimeToke
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'CHAT_ADD_MESSAGE_ACTION',
+      id: 'CHAT_REMOVE_MESSAGE_ACTION',
       statusCode: 500
     });
   }

@@ -383,7 +383,6 @@ export const pinMessage = async (req, res, next) => {
     });
     res.sendStatus(200);
   } catch (e) {
-    console.log(e);
     next(e);
   }
 };
