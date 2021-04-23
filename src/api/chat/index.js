@@ -209,6 +209,8 @@ export const checkOwner = async (req, res, next) => {
       }
     };
 
+    console.log('checkOwner');
+
     const channels = req.body.channels
       ? JSON.parse(req.body.channels)
       : (req.params.channelId ? [ req.params.channelId ] : []);
@@ -368,7 +370,7 @@ export const pinMessage = async (req, res, next) => {
         id: timeToken
       }
     } = req;
-
+    console.log('pinMessage');
     await chatLib.addMessageAction({ 
       channelId,
       timeToken,
