@@ -957,7 +957,22 @@ export default new Vuex.Store({
           }
         },
         messageAction: (e) => {
-          console.log(e);
+          try {
+            console.log(e);
+            const channel = getters.channelById(e.channel);
+            if (channel) {
+              console.log(channel);
+              switch(e.data.type) {
+                case 'pin':
+                  const message = channel.messages.find((message) => message.id === e.data.messageTimetoken);
+                  console.log(message);
+                  message.pinned = e.data.value === '1' ? true : false;
+                  break;
+              }
+            }
+          } catch (e) {
+            Sentry.captureException(e);
+          }
         },
         // objects: (e) => {},
         status: (e) => {

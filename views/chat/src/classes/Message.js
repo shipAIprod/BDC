@@ -1,5 +1,5 @@
 export default class Message {
-  constructor({ id, text, sender, attachment, channelId, showDay = false, lastDay = false }) {
+  constructor({ id, text, sender, attachment, channelId, showDay = false, lastDay = false, pinned = false }) {
     this.id = id;
     this.text = text;
     this.attachment = attachment;
@@ -7,5 +7,6 @@ export default class Message {
     this.sender = sender;
     this.showDay = showDay;
     this.lastDay = lastDay;
+    this.pinned = pinned;
   }
 }
