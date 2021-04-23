@@ -97,7 +97,7 @@ export default {
     ...mapActions([
       'pinMessage'
     ]),
-    pinMessage() {
+    async pinMessage() {
       try {
         await this.pinMessage({ 
           messageId: this.time,
