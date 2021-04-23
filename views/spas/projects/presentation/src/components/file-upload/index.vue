@@ -1,12 +1,16 @@
 <template>
-  <div class="file-upload">
-    <input type="file" class="custom-file-input" id="customFile" @change="onFileChange">
+  <div :class="['file-upload', assetUploadStatus, {[`p${parseInt(assetUploadProgress / 10) * 10}`]: assetUploadProgress > 0}]">
+    <input type="file" ref="image" class="custom-file-input" id="customFile" @change="onFileChange">
     <a href="#" v-if="hasImage" class="btn btn-outline remove-image" @click="resetImage">
       <fa-icon icon="trash" />
     </a>
     <div class="file-upload-content">
       <div class="file-upload-picto">
         <svg-icon icon="image"></svg-icon>
+      </div>
+      <div class="file-upload-progress" v-if="assetUploadStatus === 'in-progress'">
+        <h6>Uploading ...</h6>
+        <p>{{assetUploadProgress}}%</p>
       </div>
       <div class="file-upload-copy">
         <h6>{{ this.label }}</h6>
@@ -25,6 +29,12 @@ export default {
   name: 'file-upload',
   components: {
     SvgIcon
+  },
+  data() {
+    return {
+      assetUploadProgress: 0,
+      assetUploadStatus: ''
+    };
   },
   props: {
     type: {
@@ -82,11 +92,12 @@ export default {
         });
       }
       try {
+        this.assetUploadStatus = 'in-progress';
         const assetPath = await this.uploadAsset({
           file: e.target.files[0],
           type: this.type,
-          onUploadProgress: () => {
-            // @todo progress bar logic, or maybe update a noty
+          onUploadProgress: (progressEvent) => {
+            this.assetUploadProgress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
           }
         });
         this[this.type === 'logo' ? 'setLogo' : 'setPresentationBackground'](assetPath);
@@ -95,7 +106,9 @@ export default {
           type: this.type,
           pollId: this.pollId
         });
+        this.assetUploadStatus = 'uploaded';
       } catch(e) {
+        this.assetUploadStatus = 'failed';
         this.$notify({
           group: 'general',
           title: 'Failed to upload',
@@ -103,6 +116,9 @@ export default {
           type: 'warning',
           duration: 5000
         });
+      } finally {
+        this.$refs.image.value = null;
+        this.assetUploadProgress = 0;
       }
     },
     async resetImage() {
@@ -168,6 +184,21 @@ export default {
     font-size: .8rem;
   }
 }
+.file-upload-progress {
+  h6 {
+    font-weight: 400;
+    font-size: .95rem;
+    margin: 0;
+    color: $color-g5;
+  }
+  p {
+    color: $color-g5;
+    margin: 0;
+    margin-top: 2px;
+    font-size: 0.9rem;
+    font-weight: bold;
+  }
+}
 .file-upload-picto {
   flex: 0 0 auto;
   background-color: $color-g2;
@@ -179,6 +210,52 @@ export default {
   justify-content: center;
   margin-right: 16px;
 }
+
+.file-upload {
+  &.in-progress {
+    .file-upload-copy {
+      display: none;
+    }
+    &.p0 {
+      background: linear-gradient(to right, #fff 0%, #fff);
+    }
+    &.p10 {
+      background: linear-gradient(to right, $progress-color 10%, #fff 10%, #fff);
+    }
+    &.p20 {
+      background: linear-gradient(to right, $progress-color 20%, #fff 20%, #fff);
+    }
+    &.p30 {
+      background: linear-gradient(to right, $progress-color 30%, #fff 30%, #fff);
+    }
+    &.p40 {
+      background: linear-gradient(to right, $progress-color 40%, #fff 40%, #fff);
+    }
+    &.p50 {
+      background: linear-gradient(to right, $progress-color 50%, #fff 50%, #fff);
+    }
+    &.p60 {
+      background: linear-gradient(to right, $progress-color 60%, #fff 60%, #fff);
+    }
+
+    &.p70 {
+      background: linear-gradient(to right, $progress-color 70%, #fff 70%, #fff);
+    }
+
+    &.p80 {
+      background: linear-gradient(to right, $progress-color 80%, #fff 80%, #fff);
+    }
+
+    &.p90 {
+      background: linear-gradient(to right, $progress-color 90%, #fff 90%, #fff);
+    }
+
+    &.p100 {
+      background: linear-gradient(to right, $progress-color 100%, $progress-color);
+    }
+  }
+}
+
 </style>
 
 
