@@ -106,31 +106,47 @@ export default {
   },
   methods: {
     ...mapActions([
-      'createAction'
+      'createAction',
+      'removeAction'
     ]),
     async pin() {
       try {
         if (!this.isAdmin) {
           return;
         }
-        !this.isPinned && await this.createAction({
-          messageId: this.time,
-          channelId: this.channelId,
-          type: 'pin',
-          value: '1'
-        });
-        this.$notify({
-          group: 'app',
-          type: 'success',
-          title: 'Message Pinning',
-          text: 'The message has been successfully pinned.'
-        });
+        if (!this.isPinned) {
+          await this.createAction({
+            messageId: this.time,
+            channelId: this.channelId,
+            type: 'pin',
+            value: '1'
+          });
+          this.$notify({
+            group: 'app',
+            type: 'success',
+            title: 'Message Pinning',
+            text: 'The message has been successfully pinned.'
+          });
+        }
+        if (this.isPinned) { 
+          await this.removeAction({
+            messageId: this.time,
+            channelId: this.channelId,
+            actionId: this.isPinned.actionId
+          });
+          this.$notify({
+            group: 'app',
+            type: 'success',
+            title: 'Message Pinning',
+            text: 'The message has been successfully unpinned.'
+          });
+        }
       } catch (e) {
         this.$notify({
           group: 'app',
           type: 'error',
           title: 'Message Pinning',
-          text: 'Unable to pin message.'
+          text: 'Unable to change pin.'
         });
       }
     },
