@@ -237,7 +237,7 @@ export default {
 
       button.pin {
         opacity: 1;
-        display: block;
+        display: inline-block;
         color: rgba(47, 49, 56, 1);
       }
     }
@@ -264,7 +264,7 @@ export default {
     }
     
     &:hover {
-      
+
       .actions {
 
         button {
@@ -318,7 +318,6 @@ export default {
   button {
     display: none;
     opacity: 0;
-    transition: opacity 250ms ease-out;
   }
 }
 
@@ -333,7 +332,8 @@ button.icon {
   color: rgba(47, 49, 56, 0.6);
   cursor: pointer;
   transition: background 250ms ease-out,
-    color 250ms ease-out;
+    color 250ms ease-out,
+    opacity 250ms ease-out;
 
   &:focus {
     outline: none;
