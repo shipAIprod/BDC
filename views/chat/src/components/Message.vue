@@ -110,6 +110,7 @@ export default {
     ]),
     async pin() {
       try {
+        console.log(this.isPinned);
         !this.isPinned && await this.createAction({
           messageId: this.time,
           channelId: this.channelId,
