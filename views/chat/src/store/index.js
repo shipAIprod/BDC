@@ -262,13 +262,9 @@ export default new Vuex.Store({
       channel.error = true;
     },
     addChannelMessageActions(state, { channelId, actions }) {
-      try {
-        const channel = state.channels.find(({ id }) => id === channelId);
-        if (channel) {
-          channel.actions = [...actions, ...channel.actions];
-        }
-      } catch (e) {
-        console.log(e);
+      const channel = state.channels.find(({ id }) => id === channelId);
+      if (channel) {
+        channel.actions = [...actions, ...channel.actions];
       }
     },
     addChannelMessageHistory(state, { channelId, nextTimeToken, messages }) {
@@ -593,8 +589,6 @@ export default new Vuex.Store({
             count: HISTORY_PAGE_SIZE
           });
 
-          console.log(actions);
-
           commit('addChannelMessageActions', {
             channelId,
             actions: actions.map((action) => {
@@ -609,7 +603,6 @@ export default new Vuex.Store({
           });
         }
       } catch (e) {
-        console.log(e);
         Sentry.captureException(e);
         commit('setChannelError', channelId);
       }

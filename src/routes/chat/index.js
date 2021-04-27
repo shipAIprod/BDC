@@ -30,7 +30,7 @@ router.post('/channel/:channelId/message/:id/pin',
   chatApi.pinMessage
 );
 
-router.delete('/channel/:channelId/message/:id/pin',
+router.delete('/channel/:channelId/message/:id/pin/:actionId',
   chatApi.checkOwner,
   chatApi.unpinMessage
 );

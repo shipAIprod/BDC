@@ -361,13 +361,16 @@ export const pinMessage = async (req, res, next) => {
       params: {
         channelId,
         id: timeToken
+      },
+      body: {
+        text
       }
     } = req;
     await chatLib.addMessageAction({ 
       channelId,
       timeToken,
       type: 'pin',
-      value: '1'
+      value: text
     });
     res.sendStatus(200);
   } catch (e) {
@@ -380,15 +383,15 @@ export const unpinMessage = async (req, res, next) => {
     const {
       params: {
         channelId,
-        id: timeToken
+        actionId: actionTimeToken,
+        id: timeToken,
       }
     } = req;
 
-    await chatLib.addMessageAction({ 
+    await chatLib.removeMessageAction({
       channelId,
       timeToken,
-      type: 'pin',
-      value: '0'
+      actionTimeToken
     });
     res.sendStatus(200);
   } catch (e) {
