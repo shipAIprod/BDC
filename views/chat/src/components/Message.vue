@@ -127,8 +127,7 @@ export default {
             title: 'Message Pinning',
             text: 'The message has been successfully pinned.'
           });
-        }
-        if (this.isPinned) { 
+        } else if (this.isPinned) { 
           await this.removeAction({
             messageId: this.time,
             channelId: this.channelId,
