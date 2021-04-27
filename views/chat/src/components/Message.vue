@@ -1,5 +1,5 @@
 <template>
-  <div class="message" :class="{ tooltipActive, isPinned }">
+  <div class="message" :class="{ tooltipActive, isPinned, isAdmin }">
     <div class="sidebar">
       <div @click="openContactCard">
         <Avatar :name="sender.name" :image="sender.avatar" />
@@ -21,13 +21,13 @@
         <div class="overlay"></div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
         <div class="actions">
-          <button class="icon" v-if="isAdmin && activeChannel.type === 'group'" type="button" @click="pin">
+          <button class="icon pin" v-if="activeChannel.type === 'group'" type="button" @click="pin">
             <fa-icon
               :icon="['fas', 'thumbtack']"
               size="sm"
             />
           </button>
-          <button class="icon" v-if="isAdmin && activeChannel.type === 'group'" type="button" @click="showDeleteModal">
+          <button class="icon" v-if="activeChannel.type === 'group'" type="button" @click="showDeleteModal">
             <fa-icon
               :icon="['fas', 'trash']"
               size="sm"
@@ -110,7 +110,9 @@ export default {
     ]),
     async pin() {
       try {
-        console.log(this.isPinned);
+        if (!this.isAdmin) {
+          return;
+        }
         !this.isPinned && await this.createAction({
           messageId: this.time,
           channelId: this.channelId,
@@ -234,6 +236,14 @@ export default {
 
   &.isPinned {
     background: rgba(0,0,0,0.05);
+
+    .actions {
+      opacity: 1;
+
+      button.pin {
+        display: block;
+      }
+    }
   }
 
   &.tooltipActive {
@@ -243,6 +253,16 @@ export default {
 
       .actions {
         opacity: 0;
+      }
+    }
+  }
+
+  &.isAdmin {
+
+    .actions {
+      
+      button {
+        display: block;
       }
     }
   }
@@ -289,6 +309,10 @@ export default {
   right: 0;
   opacity: 0;
   transition: opacity 250ms ease-out;
+
+  button {
+    display: none;
+  }
 }
 
 button.icon {
