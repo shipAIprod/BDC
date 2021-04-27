@@ -228,19 +228,15 @@ export default {
 
   &:hover {
     background: rgba(0,0,0,0.05);
-
-    .actions {
-      opacity: 1;
-    }
   }
 
   &.isPinned {
     background: rgba(0,0,0,0.05);
 
     .actions {
-      opacity: 1;
 
       button.pin {
+        opacity: 1;
         display: block;
         color: rgba(47, 49, 56, 1);
       }
@@ -264,6 +260,16 @@ export default {
       
       button {
         display: inline-block;
+      }
+    }
+    
+    &:hover {
+      
+      .actions {
+
+        button {
+          opacity: 1;
+        }
       }
     }
   }
@@ -308,11 +314,11 @@ export default {
   position: absolute;
   top: -11px;
   right: 0;
-  opacity: 0;
-  transition: opacity 250ms ease-out;
 
   button {
     display: none;
+    opacity: 0;
+    transition: opacity 250ms ease-out;
   }
 }
 
