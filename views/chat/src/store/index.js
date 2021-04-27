@@ -591,17 +591,11 @@ export default new Vuex.Store({
             start: channel.nextTimeToken,
             count: HISTORY_PAGE_SIZE
           });
-
-          commit('addChannelMessageActions', {
-            channelId,
-            actions: actions.map((action) => {
-              return {
-                type: action.type,
-                value: action.value,
-                userUuid: action.uuid,
-                actionTimetoken: action.actionTimetoken,
-                messageTimetoken: action.messageTimetoken
-              }
+          
+          actions.forEach((action) => {
+            dispatch('processAction', {
+              channelId,
+              data: action
             })
           });
         }
