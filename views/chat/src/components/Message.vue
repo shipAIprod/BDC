@@ -1,5 +1,5 @@
 <template>
-  <div class="message" :class="{ tooltipActive }">
+  <div class="message" :class="{ tooltipActive, isPinned }">
     <div class="sidebar">
       <div @click="openContactCard">
         <Avatar :name="sender.name" :image="sender.avatar" />
@@ -21,7 +21,6 @@
         <div class="overlay"></div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
         <div class="actions">
-          {{isPinned}}
           <button class="icon" v-if="isAdmin && activeChannel.type === 'group'" type="button" @click="pin">
             <fa-icon
               :icon="['fas', 'thumbtack']"
@@ -111,7 +110,7 @@ export default {
     ]),
     async pin() {
       try {
-        !this.pinned && await this.createAction({
+        !this.isPinned && await this.createAction({
           messageId: this.time,
           channelId: this.channelId,
           type: 'pin',
@@ -230,6 +229,10 @@ export default {
     .actions {
       opacity: 1;
     }
+  }
+
+  &.isPinned {
+    background: rgba(0,0,0,0.05);
   }
 
   &.tooltipActive {
