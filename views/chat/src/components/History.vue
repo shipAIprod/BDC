@@ -20,6 +20,10 @@
       </div>
     </div>
     
+    <div class="pinned">
+      {{activeChannel.actions}}
+    </div>
+
     <div class="load-error" v-if="activeChannel.error">
       <div class="v-align">
         <div class="inner">
@@ -308,6 +312,13 @@ section {
     padding-left: 16px;
     padding-right: 16px;
   }
+}
+
+.pinned {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 54px;
 }
 
 p.empty {
