@@ -20,9 +20,9 @@
       </div>
     </div>
     
-    <div class="pinned">
+    <!-- <div class="pinned">
       {{activeChannel.actions}}
-    </div>
+    </div> -->
 
     <div class="load-error" v-if="activeChannel.error">
       <div class="v-align">
