@@ -75,21 +75,6 @@ export default {
     'time',
     'channelId'
   ],
-  computed: {
-    isPinned() {
-      return this.messageActionsById({ 
-        channelId: this.channelId,
-        messageId: this.time
-      }).find((action) => action.type === 'pin' && action.type === '1')
-    },
-    ...mapGetters([
-      'messageActionsById'
-    ]),
-    ...mapState([
-      'isAdmin',
-      'activeChannel'
-    ])
-  },
   data() {
     return {
       tooltipActive: false,
@@ -103,6 +88,21 @@ export default {
         }
       }
     }
+  },
+  computed: {
+    isPinned() {
+      return this.messageActionsById({ 
+        channelId: this.channelId,
+        messageId: this.time
+      }).find((action) => action.type === 'pin')
+    },
+    ...mapGetters([
+      'messageActionsById'
+    ]),
+    ...mapState([
+      'isAdmin',
+      'activeChannel'
+    ])
   },
   methods: {
     ...mapActions([
