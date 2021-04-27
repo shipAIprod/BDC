@@ -355,7 +355,7 @@ export const removeMessage = async (req, res, next) => {
   }
 };
 
-export const pinMessage = async (req, res, next) => {
+export const createAction = async (req, res, next) => {
   try {
     const {
       params: {
@@ -363,14 +363,15 @@ export const pinMessage = async (req, res, next) => {
         id: timeToken
       },
       body: {
-        text
+        type,
+        value
       }
     } = req;
-    await chatLib.addMessageAction({ 
+    await chatLib.addMessageAction({
       channelId,
       timeToken,
-      type: 'pin',
-      value: text
+      type,
+      value
     });
     res.sendStatus(200);
   } catch (e) {
@@ -378,7 +379,7 @@ export const pinMessage = async (req, res, next) => {
   }
 };
 
-export const unpinMessage = async (req, res, next) => {
+export const removeAction = async (req, res, next) => {
   try {
     const {
       params: {

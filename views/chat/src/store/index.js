@@ -555,15 +555,18 @@ export default new Vuex.Store({
       });
       // dispatch('stopTyping');
     },
-    async pinMessage({ state }, { messageId, channelId }) {
-      await axios.post(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me/chat/channel/${channelId}/message/${messageId}/pin`, {}, {
+    async createAction({ state }, { messageId, channelId, type, value }) {
+      await axios.post(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me/chat/channel/${channelId}/message/${messageId}/action`, {
+        type,
+        value
+      }, {
         headers: {
           Authorization: `Bearer ${state.token}`
         }
       });
     },
-    async unpinMessage({ state }, { messageId, channelId }) {
-      await axios.delete(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me/chat/channel/${channelId}/message/${messageId}/pin`, {
+    async removeAction({ state }, { messageId, channelId, actionId }) {
+      await axios.delete(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me/chat/channel/${channelId}/message/${messageId}/action/${actionId}`, {
         headers: {
           Authorization: `Bearer ${state.token}`
         }

@@ -97,18 +97,15 @@ export default {
   },
   methods: {
     ...mapActions([
-      'pinMessage',
-      'unpinMessage'
+      'createAction'
     ]),
     async pin() {
       try {
-        !this.pinned && await this.pinMessage({ 
+        !this.pinned && await this.createAction({
           messageId: this.time,
-          channelId: this.channelId
-        });
-        this.pinned && await this.unpinMessage({ 
-          messageId: this.time,
-          channelId: this.channelId
+          channelId: this.channelId,
+          type: 'pin',
+          value: '1'
         });
         this.$notify({
           group: 'app',
