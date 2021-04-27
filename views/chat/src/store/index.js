@@ -274,6 +274,13 @@ export default new Vuex.Store({
         channel.actions = [...actions, ...channel.actions];
       }
     },
+    removeChannelMessageAction(state, { channelId, actionId }) {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      if (channel) {
+        const index = channel.actions.findIndex((action) => action.actionId === actionId);
+        index !== -1 && channel.actions.splice(index, 1);
+      }
+    },
     addChannelMessageHistory(state, { channelId, nextTimeToken, messages }) {
       const channel = state.channels.find(({ id }) => id === channelId);
       if (channel) {
@@ -987,16 +994,26 @@ export default new Vuex.Store({
         messageAction: (e) => {
           try {
             console.log(e);
-            commit('addChannelMessageActions', {
-              channelId: e.channel,
-              actions: [{
-                type: e.data.type,
-                value: e.data.value,
-                userUuid: e.data.uuid,
-                actionId: e.data.actionTimetoken,
-                messageId: e.data.messageTimetoken
-              }]
-            });
+            switch(e.event) {
+              case 'added':
+                commit('addChannelMessageActions', {
+                  channelId: e.channel,
+                  actions: [{
+                    type: e.data.type,
+                    value: e.data.value,
+                    userUuid: e.data.uuid,
+                    actionId: e.data.actionTimetoken,
+                    messageId: e.data.messageTimetoken
+                  }]
+                });
+                break;
+              case 'removed':
+                commit('removeChannelMessageAction', {
+                  channelId: e.channel,
+                  actionId: e.data.actionTimetoken
+                });
+                break;
+            }
           } catch (e) {
             Sentry.captureException(e);
           }
