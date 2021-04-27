@@ -579,7 +579,7 @@ export default new Vuex.Store({
         }
       });
     },
-    async addChannelMessageActionsPage({ state, commit, getters }, channelId) {
+    async addChannelMessageActionsPage({ state, commit, getters, dispatch }, channelId) {
       try {
         const channel = getters.channelById(channelId);
         if (channel) {
