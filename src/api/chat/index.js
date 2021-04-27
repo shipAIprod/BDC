@@ -358,11 +358,6 @@ export const removeMessage = async (req, res, next) => {
 export const pinMessage = async (req, res, next) => {
   try {
     const {
-      data: {
-        user: {
-          accountName
-        }
-      },
       params: {
         channelId,
         id: timeToken
@@ -383,11 +378,6 @@ export const pinMessage = async (req, res, next) => {
 export const unpinMessage = async (req, res, next) => {
   try {
     const {
-      data: {
-        user: {
-          accountName
-        }
-      },
       params: {
         channelId,
         id: timeToken

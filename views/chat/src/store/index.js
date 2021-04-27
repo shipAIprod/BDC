@@ -499,7 +499,7 @@ export default new Vuex.Store({
       commit('setActiveChannel', channel);
       if (channel && !channel.init) {
         dispatch('addChannelMessagesPage', channel.id);
-        // dispatch('addChannelMessageActionsPage', channel.id);
+        dispatch('addChannelMessageActionsPage', channel.id);
         dispatch('initChannels', [channel.id]);
       }
     },
@@ -589,6 +589,8 @@ export default new Vuex.Store({
             count: HISTORY_PAGE_SIZE
           });
 
+          console.log(actions);
+
           commit('addChannelMessageActions', {
             channelId,
             actions: actions.map((action) => {
@@ -603,6 +605,7 @@ export default new Vuex.Store({
           });
         }
       } catch (e) {
+        console.log(e);
         Sentry.captureException(e);
         commit('setChannelError', channelId);
       }
