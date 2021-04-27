@@ -242,6 +242,7 @@ export default {
 
       button.pin {
         display: block;
+        color: rgba(47, 49, 56, 1);
       }
     }
   }
@@ -262,7 +263,7 @@ export default {
     .actions {
       
       button {
-        display: block;
+        display: inline-block;
       }
     }
   }
