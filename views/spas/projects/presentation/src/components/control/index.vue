@@ -95,12 +95,17 @@ export default {
       'loadPollResults',
       'loadWordCloudResults',
       'loadQaResults',
-      'toggleActive'
+      'toggleActive',
+      'resetStateData'
     ]),
     ...mapActions([
       'togglePageSetting',
       'loadPageSettings'
     ]),
+    ...mapActions({
+      'resetPollStore': 'poll/resetStateData',
+      'resetPageSettingsStore': 'resetStateData'
+    }),
     goToPPTAddinPollsPage() {
       window.location.href = this.pptAddinMainPage;
       // @todo: Google slides integration
@@ -114,6 +119,9 @@ export default {
       });
     },
     async loadPoll(pollId) {
+      this.resetPollStore();
+      this.resetPageSettingsStore();
+
       this.setPollId(pollId);
       this.inPPT = await this.isPptAddIn();
       await utils.wait();

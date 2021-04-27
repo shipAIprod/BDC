@@ -26,7 +26,10 @@
             <svg-icon icon="audience"></svg-icon>
             <span>{{ totalVotes }}</span>
           </div>
-          <h2 :style="{color: fontColor, 'font-family': fontFamily}">{{ question }}</h2>
+          <h2 :style="{
+            color: fontColor || type === 'wordCloud' && wcThemeColorCode || type === 'qa' && qaThemeColorCode,
+            'font-family': fontFamily
+          }">{{ question }}</h2>
         </div>
 
         <div
@@ -80,7 +83,9 @@ export default {
     ...mapGetters([
       'backgroundColor',
       'fontColor',
-      'fontFamily'
+      'fontFamily',
+      'wcThemeColorCode',
+      'qaThemeColorCode'
     ]),
     ...mapState({
       logo: (state) => state.user.logo,

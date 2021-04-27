@@ -26,7 +26,9 @@ export default {
     computed: {
       ...mapGetters([
         'fontColor',
-        'fontFamily'
+        'fontFamily',
+        'wordCloudTheme',
+        'wcThemeColorCode'
       ]),
       ...mapGetters('poll', [
         'wordCloudData'
@@ -39,7 +41,7 @@ export default {
         const series = chart.series.push(new am4plugins.WordCloudSeries());
         chart.fontFamily = this.fontFamily;
         series.data = this.wordCloudData;
-        series.labels.template.fill = am4core.color(this.fontColor || '#000000');
+        series.labels.template.fill = am4core.color(this.fontColor || this.wcThemeColorCode || '#000000');
         series.dataFields.word = 'tag';
         series.dataFields.value = 'weight';
         series.randomness = 0.6;
@@ -62,6 +64,9 @@ export default {
           this.buildWordCloud();
         },
         deep: true
+      },
+      wordCloudTheme() {
+        this.buildWordCloud();
       }
     },
     beforeDestroy() {

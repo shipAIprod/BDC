@@ -1171,6 +1171,9 @@ i {
   margin: 0 auto;
 }
 
+.tab-pane .list-opts--center {
+  padding-top: 20px;
+}
 .list-opts--center>li {
   padding-bottom: 22px;
 }
@@ -1312,6 +1315,31 @@ i {
 
 .list-colordots .circle-green {
   background-color: #00D9A3;
+}
+
+.list-colordots .color-0 {
+  background-color: #F1424D;
+}
+.list-colordots .color-1 {
+  background-color: #FDC734;
+}
+.list-colordots .color-2 {
+  background-color: #F6BBD4;
+}
+.list-colordots .color-3 {
+  background-color: #F28C93;
+}
+.list-colordots .color-4 {
+  background-color: #50C895;
+}
+.list-colordots .color-5 {
+  background-color: #9B5AE5;
+}
+.list-colordots .color-6 {
+  background-color: #FFFFFF;
+}
+.list-colordots .color-7 {
+  background-color: #000000;
 }
 
 .upload-logo {

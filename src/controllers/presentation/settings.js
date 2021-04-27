@@ -11,7 +11,7 @@ const supportedSettings = {
   },
   chartColor: {
     type: 'string',
-    support: ['default', 'blue', 'gold', 'bw']
+    support: ['default', 'orange', 'pink', 'dark-pink', 'green', 'purple']
   },
   chartType: {
     type: 'string',
@@ -55,11 +55,11 @@ const supportedSettings = {
   },
   wordCloudTheme: {
     type: 'string',
-    support: ['bluetheme', 'goldtheme', 'greentheme', 'bwtheme']
+    support: ['default', 'orange', 'pink', 'dark-pink', 'green', 'purple']
   },
   qaTheme: {
     type: 'string',
-    support: ['default', 'bluetheme', 'goldtheme', 'greentheme', 'bwtheme']
+    support: ['default', 'orange', 'pink', 'dark-pink', 'green', 'purple']
   },
   qaType: {
     type: 'string',
@@ -96,5 +96,6 @@ export const save = ({id, idType, settings: rawInput}) => {
     }
     settings[setting] = rawInput[setting];
   }
+  console.log('settings', settings);
   cache.setex(`presentationPageSettings_${idType}_${id}`, fifteenDaysInSeconds, JSON.stringify(settings));
 };

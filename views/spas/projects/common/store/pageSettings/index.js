@@ -5,12 +5,17 @@ import BallotError from '../../classes/BallotError';
 import utils from '../../utils';
 const DEBOUNCE_PERIOD = 400;
 
+const state = {
+  properties: {},
+  urls: JSON.parse(window.urls),
+  saveRequest: undefined,
+  themeColor: {}
+};
+
+const initialStateCopy = JSON.parse(JSON.stringify(state));
+
 export default {
-  state: {
-    properties: {},
-    urls: JSON.parse(window.urls),
-    saveRequest: undefined
-  },
+  state,
   getters: {
     showInstructions(state) {
       return state.properties.showInstructions;
@@ -27,6 +32,15 @@ export default {
     barColor(state) {
       return state.properties.barColor;
     },
+    chartColor(state) {
+      return state.properties.chartColor;
+    },
+    qaTheme(state) {
+      return state.properties.qaTheme;
+    },
+    wordCloudTheme(state) {
+      return state.properties.wordCloudTheme;
+    },
     backgroundColor(state) {
       return state.properties.backgroundColor;
     },
@@ -38,6 +52,12 @@ export default {
     },
     darkMode(state) {
       return state.properties.darkMode;
+    },
+    wcThemeColorCode(state) {
+      return state.properties.wcThemeColorCode;
+    },
+    qaThemeColorCode(state) {
+      return state.properties.qaThemeColorCode;
     }
   },
   mutations: {
@@ -49,6 +69,18 @@ export default {
     },
     setProperty(state, { key, value }) {
       Vue.set(state.properties, key, value);
+    },
+    setThemeColor(state) {
+      const themes = {
+        'orange': '#FDC734',
+        'pink': '#F6BBD4',
+        'dark-pink': '#F28C93',
+        'green': '#50C895',
+        'purple': '#9B5AE5'
+      };
+      state.properties.wcThemeColorCode = state.properties.wordCloudTheme && themes[state.properties.wordCloudTheme];
+      state.properties.qaThemeColorCode = state.properties.qaTheme && themes[state.properties.qaTheme];
+      state.properties.chartThemeColorCode = state.properties.chartColor && themes[state.properties.chartColor];
     }
   },
   actions: {
@@ -76,6 +108,7 @@ export default {
           }
         );
         commit('setProperties', JSON.parse(propertiesString));
+        commit('setThemeColor');
       } catch (e) {
         throw new BallotError({
           message: e,
@@ -101,6 +134,9 @@ export default {
           }
         ), DEBOUNCE_PERIOD
       );
+    },
+    resetStateData({ state }) {
+      state = Object.assign(state, JSON.parse(JSON.stringify(initialStateCopy)));
     }
   },
   modules: {
