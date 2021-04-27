@@ -21,7 +21,7 @@
         <div class="overlay"></div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
         <div class="actions">
-          {{messageActionsById}}
+          {{messageActionsById({ channelId, messageId: time })}}
           <button class="icon" v-if="isAdmin && activeChannel.type === 'group'" type="button" @click="pin">
             <fa-icon
               :icon="['fas', 'thumbtack']"
