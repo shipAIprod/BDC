@@ -262,9 +262,13 @@ export default new Vuex.Store({
       channel.error = true;
     },
     addChannelMessageActions(state, { channelId, actions }) {
-      const channel = state.channels.find(({ id }) => id === channelId);
-      if (channel) {
-        channel.actions = [...actions, ...channel.actions];
+      try {
+        const channel = state.channels.find(({ id }) => id === channelId);
+        if (channel) {
+          channel.actions = [...actions, ...channel.actions];
+        }
+      } catch (e) {
+        console.log(e);
       }
     },
     addChannelMessageHistory(state, { channelId, nextTimeToken, messages }) {
