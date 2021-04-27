@@ -86,6 +86,13 @@ export default new Vuex.Store({
     },
     channelById: (state) => (channelId) => {
       return state.channels.find(({ id }) => id === channelId);
+    },
+    messageActionsById: (state) => ({ channelId, messageId }) => {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      if (channel) {
+        return channel.actions.find((action) => action.messageId === messageId);
+      }
+      return (channel || {}).actions || [];
     }
   },
   mutations: {
@@ -579,7 +586,7 @@ export default new Vuex.Store({
         }
       });
     },
-    async addChannelMessageActionsPage({ state, commit, getters, dispatch }, channelId) {
+    async addChannelMessageActionsPage({ state, commit, getters }, channelId) {
       try {
         const channel = getters.channelById(channelId);
         if (channel) {
@@ -591,11 +598,17 @@ export default new Vuex.Store({
             start: channel.nextTimeToken,
             count: HISTORY_PAGE_SIZE
           });
-          
-          actions.forEach((action) => {
-            dispatch('processAction', {
-              channelId,
-              data: action
+
+          commit('addChannelMessageActions', {
+            channelId,
+            actions: actions.map((action) => {
+              return {
+                type: action.type,
+                value: action.value,
+                userUuid: action.uuid,
+                actionId: action.actionTimetoken,
+                messageId: action.messageTimetoken
+              }
             })
           });
         }
@@ -974,9 +987,15 @@ export default new Vuex.Store({
         messageAction: (e) => {
           try {
             console.log(e);
-            dispatch('processAction', { 
+            commit('addChannelMessageActions', {
               channelId: e.channel,
-              data: e.data
+              actions: [{
+                type: e.data.type,
+                value: e.data.value,
+                userUuid: e.data.uuid,
+                actionId: e.data.actionTimetoken,
+                messageId: e.data.messageTimetoken
+              }]
             });
           } catch (e) {
             Sentry.captureException(e);
