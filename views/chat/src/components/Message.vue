@@ -78,7 +78,7 @@ export default {
   ],
   computed: {
     isPinned() {
-      this.messageActionsById({ 
+      return this.messageActionsById({ 
         channelId: this.channelId,
         messageId: this.time
       }).find((action) => action.type === 'pin');
