@@ -91,10 +91,11 @@ export default {
   },
   computed: {
     isPinned() {
-      return this.messageActionsById({ 
-        channelId: this.channelId,
-        messageId: this.time
-      }).find((action) => action.type === 'pin' && action.value === '1')
+      // return this.messageActionsById({
+      //   channelId: this.channelId,
+      //   messageId: this.time
+      // }).find((action) => action.type === 'pin' && action.value === '1');
+      return true;
     },
     ...mapGetters([
       'messageActionsById'
