@@ -94,7 +94,7 @@ export default {
       return this.messageActionsById({
         channelId: this.channelId,
         messageId: this.time
-      }).find((action) => action.type === 'pin' && action.value === '1');
+      }).find((action) => action.type === 'pin');
     },
     ...mapGetters([
       'messageActionsById'
