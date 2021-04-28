@@ -20,9 +20,9 @@
       </div>
     </div>
     
-    <!-- <div class="pinned">
-      {{activeChannel.actions}}
-    </div> -->
+    <div class="pinned" v-if="pinnedMessages">
+      {{pinnedMessages}}
+    </div>
 
     <div class="load-error" v-if="activeChannel.error">
       <div class="v-align">
@@ -113,6 +113,9 @@ export default {
     }
   },
   computed: {
+    pinnedMessages() {
+      return activeChannel.actions.find((action) => action.type === 'pin');
+    },
     emptyText() {
       switch(this.activeChannel.type) {
         case 'direct':
