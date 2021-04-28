@@ -27,7 +27,7 @@
           <!-- <span>{{pinnedMessages.value}}</span>
           <button @click="clearPin(pinnedMessages.actionId)">
             <fa-icon
-              :icon="['fas', 'times']"
+              :icon="['fas', 'times']"  
               size="lg"
             />
           </button> -->
@@ -126,7 +126,8 @@ export default {
   computed: {
     pinnedMessages() {
       return this.activeChannel.actions
-        .find((action) => action.type === 'pin');
+        .filter((action) => action.type === 'pin')
+        .filter((action) => !this.pinnedMessages.includes(action.actionId));
     },
     emptyText() {
       switch(this.activeChannel.type) {
