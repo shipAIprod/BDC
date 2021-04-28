@@ -21,7 +21,17 @@
     </div>
     
     <div class="pinned" v-if="pinnedMessages">
-      {{pinnedMessages}}
+      <ul>
+        <li>
+          {{pinnedMessages.value}}
+          <button class="icon" @click="clearPin(pinnedMessages.actionId)">
+            <fa-icon
+              :icon="['fas', 'times']"
+              size="lg"
+            />
+          </button>
+        </li>
+      </ul>
     </div>
 
     <div class="load-error" v-if="activeChannel.error">
@@ -152,6 +162,9 @@ export default {
     ])
   },
   methods: {
+    clearPin(actionId) {
+      console.log(actionId);
+    },
     back() {
       this.setSidebarOpen(true);
     },
