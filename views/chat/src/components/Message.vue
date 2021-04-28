@@ -90,19 +90,23 @@ export default {
     }
   },
   computed: {
+    messageActions() {
+      const channel = this.channels.find(({ id }) => id === this.channelId);
+      if (channel) {
+        return channel.actions.reverse().filter((action) => action.messageId === this.time);
+      }
+      return (channel || {}).actions || [];
+    },
     isPinned() {
-      // return this.messageActionsById({
-      //   channelId: this.channelId,
-      //   messageId: this.time
-      // }).find((action) => action.type === 'pin' && action.value === '1');
-      return true;
+      return this.messageActions().find((action) => action.type === 'pin' && action.value === '1');
     },
     ...mapGetters([
       'messageActionsById'
     ]),
     ...mapState([
       'isAdmin',
-      'activeChannel'
+      'activeChannel',
+      'channels'
     ])
   },
   methods: {
