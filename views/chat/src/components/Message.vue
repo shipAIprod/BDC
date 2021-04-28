@@ -119,7 +119,7 @@ export default {
             messageId: this.time,
             channelId: this.channelId,
             type: 'pin',
-            value: '1'
+            value: this.text
           });
           this.$notify({
             group: 'app',
