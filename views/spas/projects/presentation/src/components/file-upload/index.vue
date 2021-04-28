@@ -6,7 +6,7 @@
     </a>
     <div class="file-upload-content" :class="{'has-image': thumbnail}">
       <div class="file-upload-picto">
-        <img v-if="thumbnail" :src="thumbnail">
+        <img v-if="thumbnail" :src="thumbnail" @error="imageLoadError">
         <svg-icon v-if="!thumbnail" icon="image"></svg-icon>
       </div>
       <div class="file-upload-progress" v-if="assetUploadStatus === 'in-progress'">
@@ -132,6 +132,10 @@ export default {
         pollId: this.pollId
       });
       this[this.type === 'logo' ? 'setLogo' : 'setPresentationBackground'](null);
+    },
+    imageLoadError(event) {
+      event.target.style.display = 'none';
+
     }
   }
 };
