@@ -91,15 +91,17 @@ export default {
   },
   computed: {
     isPinned() {
-      return this.messageActions().find((action) => action.type === 'pin' && action.value === '1');
+      return this.messageActionsById({
+        channelId: this.channelId,
+        messageId: this.time
+      }).find((action) => action.type === 'pin' && action.value === '1');
     },
     ...mapGetters([
       'messageActionsById'
     ]),
     ...mapState([
       'isAdmin',
-      'activeChannel',
-      'channels'
+      'activeChannel'
     ])
   },
   methods: {
@@ -107,13 +109,6 @@ export default {
       'createAction',
       'removeAction'
     ]),
-    messageActions() {
-      const channel = this.channels.find(({ id }) => id === this.channelId);
-      if (channel) {
-        return channel.actions.reverse().filter((action) => action.messageId === this.time);
-      }
-      return (channel || {}).actions || [];
-    },
     async pin() {
       try {
         if (!this.isAdmin) {
