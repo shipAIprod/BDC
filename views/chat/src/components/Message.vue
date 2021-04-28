@@ -90,13 +90,6 @@ export default {
     }
   },
   computed: {
-    messageActions() {
-      const channel = this.channels.find(({ id }) => id === this.channelId);
-      if (channel) {
-        return channel.actions.reverse().filter((action) => action.messageId === this.time);
-      }
-      return (channel || {}).actions || [];
-    },
     isPinned() {
       return this.messageActions().find((action) => action.type === 'pin' && action.value === '1');
     },
@@ -114,6 +107,13 @@ export default {
       'createAction',
       'removeAction'
     ]),
+    messageActions() {
+      const channel = this.channels.find(({ id }) => id === this.channelId);
+      if (channel) {
+        return channel.actions.reverse().filter((action) => action.messageId === this.time);
+      }
+      return (channel || {}).actions || [];
+    },
     async pin() {
       try {
         if (!this.isAdmin) {
