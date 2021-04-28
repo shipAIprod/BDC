@@ -23,8 +23,8 @@
     <div class="pinned" v-if="pinnedMessages">
       <ul>
         <li>
-          {{pinnedMessages.value}}
-          <button class="icon" @click="clearPin(pinnedMessages.actionId)">
+          <span>{{pinnedMessages.value}}</span>
+          <button @click="clearPin(pinnedMessages.actionId)">
             <fa-icon
               :icon="['fas', 'times']"
               size="lg"
@@ -124,7 +124,7 @@ export default {
   },
   computed: {
     pinnedMessages() {
-      return this.activeChannel.actions.find((action) => action.type === 'pin');
+      return this.activeChannel.actions.find((action) => action.type === 'pin').filter((action) => !this.clearedPins.includes(action.actionId));
     },
     emptyText() {
       switch(this.activeChannel.type) {
@@ -158,7 +158,8 @@ export default {
     ]),
     ...mapState([
       'activeChannel',
-      'activeUser'
+      'activeUser',
+      'clearedPins'
     ])
   },
   methods: {
@@ -215,7 +216,8 @@ export default {
     },
     ...mapMutations([
       'setSidebarOpen',
-      'setChannelSticky'
+      'setChannelSticky',
+      'clearPin'
     ]),
     ...mapActions([
       'addChannelMessagesPage'

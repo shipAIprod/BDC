@@ -46,6 +46,7 @@ export default new Vuex.Store({
     typingAfkIntervals: {},
     ballotWSConnected: false,
     subscribers: [],
+    clearedPins: [],
     demoUser: new User({
       uuid: 'demo',
       name: 'Sample User',
@@ -379,6 +380,9 @@ export default new Vuex.Store({
         const message = channel.messages.find((message) => message.id === messageId);
         (message || {}).pinned = value;
       }
+    },
+    clearPin(state, actionId) {
+      state.clearedPins.push(actionId);
     }
   },
   actions: {
@@ -503,6 +507,9 @@ export default new Vuex.Store({
     //     commit('stopTyping');
     //   }
     // },
+    clearPin({ commit }, actionId) {
+      commit('clearPin', actionId);
+    },
     setActiveChannelById({ dispatch, getters }, channelId) {
       const channel = getters.channelById(channelId);
       if (channel) {
