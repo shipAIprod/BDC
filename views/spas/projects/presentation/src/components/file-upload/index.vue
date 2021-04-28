@@ -4,9 +4,10 @@
     <a href="#" v-if="hasImage" class="btn btn-outline remove-image" @click="resetImage">
       <fa-icon icon="trash" />
     </a>
-    <div class="file-upload-content">
+    <div class="file-upload-content" :class="{'has-image': thumbnail}">
       <div class="file-upload-picto">
-        <svg-icon icon="image"></svg-icon>
+        <img v-if="thumbnail" :src="thumbnail">
+        <svg-icon v-if="!thumbnail" icon="image"></svg-icon>
       </div>
       <div class="file-upload-progress" v-if="assetUploadStatus === 'in-progress'">
         <h6>Uploading ...</h6>
@@ -67,6 +68,9 @@ export default {
         default:
           return false;
       }
+    },
+    thumbnail() {
+      return this[this.type] && `${this[this.type]}.thumbnail.png`;
     }
   },
   methods: {
@@ -161,7 +165,7 @@ export default {
     top: 0px;
     cursor: pointer;
     font-size: 18px;
-    color: rgba(6, 38, 73, 0.9);
+    color: rgb(53 80 110 / 90%);
     z-index: 1;
     padding: 5px;
   }
@@ -209,6 +213,10 @@ export default {
   align-items: center;
   justify-content: center;
   margin-right: 16px;
+  img {
+    width: 50px;
+    height: 50px;
+  }
 }
 
 .file-upload {

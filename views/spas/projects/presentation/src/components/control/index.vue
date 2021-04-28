@@ -1,6 +1,6 @@
 <template>
   <!-- Presentation Controls -->
-  <section class="ex-ctrl" draggable="true" ref="exCtrl">
+  <section class="ex-ctrl" draggable="true" ref="exCtrl" @mousedown="dragMouseDown">
     <div class="ex-ctrl-drag" @mousedown="dragMouseDown">
       <svg-icon icon="drag"></svg-icon>
     </div>
@@ -9,13 +9,13 @@
         <fa-icon icon="list-ul" />
       </a>
       <a href="#" class="btn btn-outline" @click="changeActiveState">
-        <svg-icon :icon="isActive ? 'close-white' : 'play'"></svg-icon>
+        <svg-icon :icon="isActive ? 'pause' : 'play'"></svg-icon>
       </a>
-      <a href="#" class="btn btn-outline" @click="loadPreviousPoll">
-        <svg-icon icon="angle-left"></svg-icon>
+      <a href="#" class="btn btn-outline" :class="{'btn-disabled': !hasPreviousPoll}" @click="loadPreviousPoll">
+        <svg-icon icon="angle-left" :colorClass="hasPreviousPoll ? 'white' : 'disabled'"></svg-icon>
       </a>
-      <a href="#" class="btn btn-outline" @click="loadNextPoll">
-        <svg-icon icon="angle-right"></svg-icon>
+      <a href="#" class="btn btn-outline" :class="{'btn-disabled': position === 1}" @click="loadNextPoll">
+        <svg-icon icon="angle-right" :colorClass="position === 1 ? 'disabled' : 'white' "></svg-icon>
       </a>
       <a href="#" class="btn btn-outline btn-small" v-if="pollType === 'poll'" @click="togglePageSetting('showPercentages');">
         <svg-icon icon="percent"></svg-icon>
@@ -75,7 +75,9 @@ export default {
     ]),
     ...mapState({
       isActive: (state) => state.poll.isActive,
-      accountName: (state) => state.user.accountName
+      accountName: (state) => state.user.accountName,
+      position: (state) => state.poll.position,
+      hasPreviousPoll: (state) => state.poll.hasPreviousPoll
     })
   },
   created() {
@@ -96,7 +98,8 @@ export default {
       'loadWordCloudResults',
       'loadQaResults',
       'toggleActive',
-      'resetStateData'
+      'resetStateData',
+      'checkPreviousPoll'
     ]),
     ...mapActions([
       'togglePageSetting',
@@ -140,6 +143,7 @@ export default {
     },
     async loadNextPoll() {
       try {
+        if (this.position === 1) return;
         const pollId = await this.getNextPollId();
         await this.loadPoll(pollId);
       } catch (e) {
@@ -192,8 +196,10 @@ export default {
     },
     async loadPreviousPoll() {
       try {
+        if (!this.hasPreviousPoll) return;
         const pollId = await this.getPreviousPollId();
         await this.loadPoll(pollId);
+        await this.checkPreviousPoll();
       } catch (e) {
         this.$notify({
           group: 'general',
@@ -288,6 +294,9 @@ export default {
       margin-left: 2px;
     }
   }
+  svg path {
+    fill: #ffffff;
+  }
 }
 .ex-ctrl-sec {
   display: flex;
@@ -300,9 +309,12 @@ export default {
   border-radius: $wrapper-padding;
   min-width: 64px;
   box-shadow: inset 0 0 0 1px rgba($color-white, .1);
-  &:hover {
+  &:not(.btn-disabled):hover {
     background-color: rgba($color-white, .1);
     color: $color-white;
+  }
+  &.btn-disabled {
+    cursor: auto;
   }
 }
 .btn-small {

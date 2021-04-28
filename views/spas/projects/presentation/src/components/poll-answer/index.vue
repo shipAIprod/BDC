@@ -86,7 +86,7 @@ export default {
   h3 {
     font-size: 1.4rem;
     margin-bottom: 8px;
-    line-height: 1.2em;
+    line-height: 1.1em;
     display: inline-block;
     max-width: 100%;
     overflow: hidden;

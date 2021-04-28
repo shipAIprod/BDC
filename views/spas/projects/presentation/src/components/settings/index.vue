@@ -256,7 +256,7 @@ h5 {
   font-size: 1rem;
   margin-top: 38px;
   margin-bottom: 12px;
-  color: $color-g5;
+  color: $color-g6;
   &:first-of-type {
     margin-top: 0;
   }

@@ -60,6 +60,8 @@ const state = {
   type: 'poll',
   presentationBackground: '',
   resetEnabled: false,
+  position: 0,
+  hasPreviousPoll: true,
 
   // FROM EJS
   staticContentLink: window.staticContentLink,
@@ -283,6 +285,12 @@ export default {
     setPollType(state, type) {
       state.pollType = type;
     },
+    setPosition(state, position) {
+      state.position = position;
+    },
+    setPreviousPoll(state, hasPrevious) {
+      state.hasPreviousPoll = hasPrevious;
+    },
     setSubmitButtonText(state, value) {
       state.submitButtonText = value;
     },
@@ -470,12 +478,14 @@ export default {
             question,
             poll_options: options
           }],
-          poll_setting: settings
+          poll_setting: settings,
+          position
         } = data;
         commit('setPollId', pollId);
         commit('setActive', isActive);
         commit('setQuestion', question);
         commit('setPollType', type);
+        commit('setPosition', position);
         if (getters.isFeedbackPoll) {
           commit('setThankYouMessage', 'Thank you for your feedback');
           commit('setSubmitButtonText', 'Submit');
@@ -809,6 +819,14 @@ export default {
     },
     resetStateData({ state }) {
       state = Object.assign(state, JSON.parse(JSON.stringify(initialStateCopy)));
+    },
+    async checkPreviousPoll({ commit, dispatch }) {
+      try {
+        await dispatch('getPreviousPollId');
+        commit('setPreviousPoll', true);
+      } catch (e) {
+        commit('setPreviousPoll', false);
+      }
     }
   }
 

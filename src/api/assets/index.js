@@ -31,9 +31,11 @@ const bucketAssoc = {
   presentationBackground: 'poll'
 };
 
-const uploadFromBuffer = ({imageData, fileName}, cb) => {
+const needThumbnail = ['presentationBackground', 'logo'];
+
+const uploadFromBuffer = ({ imageData, fileName, type }, cb) => {
   s3.upload({
-    Bucket: buckets.template,
+    Bucket: buckets[type] || buckets.template,
     ACL: 'public-read',
     Body: imageData,
     ContentType: 'image/png',
@@ -118,7 +120,7 @@ const uploadFromFormData = (req, res, next) => {
     if (err) {
       return res.status(400).json({error: 'Invalid image type'});
     }
-    if (!req.file || req.uploadType !== 'template') {
+    if (!req.file || (req.uploadType !== 'template' && !needThumbnail.includes(req.params.type))) {
       return next();
     }
     getThumbnail({
@@ -130,6 +132,7 @@ const uploadFromFormData = (req, res, next) => {
       uploadFromBuffer({
         imageData,
         fileName: req.file.key,
+        type: req.uploadType
       }, (err) => {
         if (err) {
           return res.status(400).json({error: 'Failed to upload thumbnail'});

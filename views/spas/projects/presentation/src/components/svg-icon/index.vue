@@ -11,14 +11,18 @@ function recursivelyRemoveFill(el) {
 export default {
     name: 'svg-icon',
     props: {
-        icon: {
-            type: String,
-            default: null
-        },
-        hasFill: {
-            type: Boolean,
-            default: false
-        },
+      icon: {
+        type: String,
+        default: null
+      },
+      hasFill: {
+        type: Boolean,
+        default: false
+      },
+      colorClass: {
+        type: String,
+        default: ''
+      }
     },
     mounted() {
         if (this.$el.firstElementChild.nodeName === 'svg') {
@@ -34,15 +38,27 @@ export default {
 </script>
 
 <template>
-    <div v-html="require(`!html-loader!../../assets/svg/${icon}.svg`)" class="svg-container"></div>
+    <div v-html="require(`!html-loader!../../assets/svg/${icon}.svg`)" class="svg-container" :class="[colorClass]"></div>
 </template>
 
 <style lang="scss" scoped>
 .svg-container {
     display: inline-flex;
     svg {
-        height: 100%;
-        width: auto;
+      height: 100%;
+      width: auto;
     }
+
+  &::v-deep {
+    &.disabled svg {
+      fill: #ffffff1a;
+    }
+    &.white svg {
+      fill: #ffffff;
+    }
+  }
+}
+.svg-container.disabled svg {
+  fill: #ffffff1a;
 }
 </style>
