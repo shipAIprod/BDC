@@ -124,7 +124,7 @@ export default {
   },
   computed: {
     pinnedMessages() {
-      return this.activeChannel.actions.find((action) => action.type === 'pin').filter((action) => !this.clearedPins.includes(action.actionId));
+      return this.activeChannel.actions.find((action) => action.type === 'pin');
     },
     emptyText() {
       switch(this.activeChannel.type) {
@@ -163,8 +163,8 @@ export default {
     ])
   },
   methods: {
-    clearPin(actionId) {
-      console.log(actionId);
+    clear(actionId) {
+      this.clearPin(actionId);
     },
     back() {
       this.setSidebarOpen(true);
