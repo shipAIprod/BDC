@@ -355,6 +355,7 @@ section {
       border-radius: 8px;
       box-sizing: border-box;
       background: rgba(242,242,242,1);
+      box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
 
       > * {
         display: table-cell;
