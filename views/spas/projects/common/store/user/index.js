@@ -13,6 +13,7 @@ export default {
     eventCode: '',
     logo: '',
     sizeLimit: 5,
+    qrCode: null,
     uploadInProgress: false,
     urls: JSON.parse(window.urls),
     assetsBase: window.assetsLink
@@ -128,6 +129,29 @@ export default {
         throw new BallotError({
           message: e,
           id: 'ASSIGN_USER_LOGO',
+          statusCode: 500
+        });
+      }
+    },
+    async getQRCode({ state, commit }) {
+      try {
+        const {
+          data: {
+            img
+          }
+        } = await axios.get(
+          `${state.urls.QRCodeLink}${state.eventCode}`,
+          {
+            headers: {
+              Authorization: `Bearer ${utils.token()}`
+            }
+          }
+        );
+        commit('setQRCode', img);
+      } catch (e) {
+        throw new BallotError({
+          message: e,
+          id: 'GET_QR_CODE',
           statusCode: 500
         });
       }

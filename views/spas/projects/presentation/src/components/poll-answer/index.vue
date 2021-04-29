@@ -22,9 +22,8 @@
           <h3 :style="{color: fontColor, 'font-family': fontFamily}">{{ data.text }}</h3>
           <div class="ex-bar-wrap">
             <div v-if="!hideResults " class="ex-barbg">
-              <div class="ex-bar" :class="{'no-votes': !getVotes(), 'less-than-6': data.percent < 6 }" :style="{width: `${data.percent}%`, backgroundColor: barColor || chartColor}">
+              <div class="ex-bar" :class="{'no-votes': !getVotes(), 'less-than-6': (data.percent || 0) < 6 }" :style="{width: `${data.percent || 0}%`, backgroundColor: barColor || chartColor}">
                   <p :style="{color: fontColor, 'font-family': fontFamily}"
-                     v-if="totalVotes"
                      class="ex-val">{{ getVotes() }}</p>
               </div>
             </div>

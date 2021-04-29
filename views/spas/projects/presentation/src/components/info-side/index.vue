@@ -1,18 +1,18 @@
 <template>
-    <!-- Side info -->
-    <div class="ex-info">
-        <h3 v-if="smsEnabled">Text your <br/>vote to <br/><strong>{{formattedPhoneNumber}}</strong></h3>
-        <div class="ex-code" v-if="smsEnabled && WEBVotingEnabled && false">
-            <img src="@/assets/img/qr.jpg" alt="QR">
-        </div>
-       <h3 v-if="WEBVotingEnabled">
-         {{joinAt}}<br/><strong>swiftpolling.com</strong><span class="badge">#{{eventCode}}</span>
-       </h3>
+  <!-- Side info -->
+  <div class="ex-info">
+    <h3 v-if="smsEnabled">Text your <br/>vote to <br/><strong>{{formattedPhoneNumber}}</strong></h3>
+    <div class="ex-code" v-if="WEBVotingEnabled">
+      <img v-if="qrCode" :src="qrCode" alt="QR">
     </div>
+   <h3 v-if="WEBVotingEnabled">
+     {{joinAt}}<br/><strong>swiftpolling.com</strong><span class="badge">#{{eventCode}}</span>
+   </h3>
+  </div>
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import { mapState, mapActions } from 'vuex';
 
 export default {
   name: 'info-slide',
@@ -21,11 +21,28 @@ export default {
       formattedPhoneNumber: (state) => state.user.formattedPhoneNumber,
       eventCode: (state) => state.user.eventCode,
       smsEnabled: (state) => state.poll.smsEnabled,
-      WEBVotingEnabled: (state) => state.poll.WEBVotingEnabled
+      WEBVotingEnabled: (state) => state.poll.WEBVotingEnabled,
+      qrCode: (state) => state.user.qrCode
     }),
     joinAt() {
       return this.smsEnabled ? 'or join at' : 'Join at';
     }
+  },
+  watch: {
+    eventCode(value) {
+      console.log('value', value);
+      if (value) {
+        this.getQRCode();
+      }
+    }
+  },
+  methods: {
+    ...mapActions([
+      'getQRCode'
+    ])
+  },
+  mounted() {
+    this.eventCode && this.getQRCode();
   }
 }
 </script>

@@ -7,7 +7,7 @@
     <div class="file-upload-content" :class="{'has-image': thumbnail}">
       <div class="file-upload-picto">
         <img v-if="thumbnail" :src="thumbnail" @error="imageLoadError">
-        <svg-icon v-if="!thumbnail" icon="image"></svg-icon>
+        <svg-icon icon="image"></svg-icon>
       </div>
       <div class="file-upload-progress" v-if="assetUploadStatus === 'in-progress'">
         <h6>Uploading ...</h6>

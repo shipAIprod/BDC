@@ -363,4 +363,14 @@ h5 {
     background-color: #2F323B;
   }
 }
+.file-upload {
+  ::v-deep {
+    .file-upload-content.has-image .file-upload-picto {
+      justify-content: normal;
+      .svg-container {
+        display: none;
+      }
+    }
+  }
+}
 </style>
