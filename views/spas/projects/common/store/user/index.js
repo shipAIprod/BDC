@@ -42,6 +42,9 @@ export default {
     },
     setAccountName(state, accountName) {
       state.accountName = accountName;
+    },
+    setQRCode(state, code) {
+      state.qrCode = code;
     }
   },
   actions: {
