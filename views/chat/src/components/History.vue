@@ -352,10 +352,20 @@ section {
       padding: 10px 12px 12px;
       border-radius: 8px;
       box-sizing: border-box;
+      background: rgba(242,242,242,1);
 
       > * {
         display: table-cell;
         vertical-align: top;
+      }
+
+      button {
+        width: 30px;
+        height: 30px;
+        border-radius: 4px;
+        font-size: 14.7px;
+        border: 0;
+        padding: 0;
       }
     }
   }
