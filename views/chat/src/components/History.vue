@@ -24,12 +24,14 @@
       <ul>
         <li v-for="pinnedMessage in pinnedMessages" :key="pinnedMessage.actionId">
           <span>{{pinnedMessage.value}}</span>
-          <button @click="clearPin(pinnedMessage.actionId)">
-            <fa-icon
-              :icon="['fas', 'times']"  
-              size="lg"
-            />
-          </button>
+          <span>
+            <button @click="clearPin(pinnedMessage.actionId)">
+              <fa-icon
+                :icon="['fas', 'times']"  
+                size="lg"
+              />
+            </button>
+          </span>
         </li>
       </ul>
     </div>
@@ -106,12 +108,14 @@ import VirtualList from 'vue-virtual-scroll-list';
 
 import Notification from '@/components/Notification';
 import MessageVirtualItem from '@/components/MessageVirtualItem';
+import Background from '../../../nextgen/src/components/Background.vue';
 
 export default {
   name: 'History',
   components: {
     'virtual-list': VirtualList,
     Notification
+    Background
   },
   data() {
     return {
@@ -357,6 +361,13 @@ section {
       > * {
         display: table-cell;
         vertical-align: top;
+      }
+
+      span {
+
+        &:last-child {
+          padding: 0 0 0 10px;
+        }
       }
 
       button {
