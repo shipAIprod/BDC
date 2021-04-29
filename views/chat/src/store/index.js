@@ -123,6 +123,7 @@ export default new Vuex.Store({
       try {
         state.uuid = localStorage.getItem('uuid');
         state.token = localStorage.getItem('token');
+        state.clearedPins = JSON.parse(localStorage.getItem('clearedPins') || "[]");
       } catch (e) {
         console.log('Unable to load local storage', e);
       }
