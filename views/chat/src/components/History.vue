@@ -339,6 +339,26 @@ section {
   left: 0;
   right: 0;
   top: 54px;
+  z-index: 2;
+
+  ul {
+    margin: 0;
+    padding: 0;
+
+    li {
+      display: table;
+      width: 100%;
+      list-style: none;
+      padding: 10px 12px 12px;
+      border-radius: 8px;
+      box-sizing: border-box;
+
+      > * {
+        display: table-cell;
+        vertical-align: top;
+      }
+    }
+  }
 }
 
 p.empty {
