@@ -342,7 +342,7 @@ section {
   z-index: 2;
 
   ul {
-    margin: 0;
+    margin: 10px 20px 0;
     padding: 0;
 
     li {
