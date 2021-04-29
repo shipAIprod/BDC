@@ -114,7 +114,7 @@ export default {
   name: 'History',
   components: {
     'virtual-list': VirtualList,
-    Notification
+    Notification,
     Background
   },
   data() {
