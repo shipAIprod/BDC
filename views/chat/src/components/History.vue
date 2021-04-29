@@ -27,7 +27,7 @@
           <span>
             <button @click="clearPin(pinnedMessage.actionId)">
               <fa-icon
-                :icon="['fas', 'times']"  
+                :icon="['fas', 'eye-slash']"  
                 size="lg"
               />
             </button>
@@ -292,7 +292,7 @@ section {
       background: #fff;
       border-radius: 8px;
       cursor: pointer;
-      background: rgba(234, 235, 239, 0.5);   
+      background: rgba(234, 235, 239, 0.5);
 
       &:hover {
         background: #eaebef;
@@ -376,6 +376,13 @@ section {
         font-size: 14.7px;
         border: 0;
         padding: 0;
+        cursor: pointer;
+        color: rgba(47, 49, 56, 0.6);
+
+        &:hover {
+          background: rgba(234, 235, 239, 0.5);
+          color: #2f3138;
+        }
       }
     }
   }
