@@ -22,15 +22,14 @@
     
     <div class="pinned" v-if="pinnedMessages">
       <ul>
-        <li>
-          {{pinnedMessages}}
-          <!-- <span>{{pinnedMessages.value}}</span>
-          <button @click="clearPin(pinnedMessages.actionId)">
+        <li v-for="pinnedMessage in pinnedMessages" :key="pinnedMessage.actionId">
+          <span>{{pinnedMessage.value}}</span>
+          <button @click="clearPin(pinnedMessage.actionId)">
             <fa-icon
               :icon="['fas', 'times']"  
               size="lg"
             />
-          </button> -->
+          </button>
         </li>
       </ul>
     </div>
