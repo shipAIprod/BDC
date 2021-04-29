@@ -127,7 +127,7 @@ export default {
     pinnedMessages() {
       return this.activeChannel.actions
         .filter((action) => action.type === 'pin')
-        .filter((action) => !this.pinnedMessages.includes(action.actionId));
+        .filter((action) => !this.clearedPins.includes(action.actionId));
     },
     emptyText() {
       switch(this.activeChannel.type) {
