@@ -384,7 +384,7 @@ export default new Vuex.Store({
     clearPin(state, actionId) {
       state.clearedPins.push(actionId);
       try {
-        localStorage.setItem('clearedPins', state.clearedPins);
+        localStorage.setItem('clearedPins', JSON.stringify(state.clearedPins));
       } catch (e) {
         console.log('Unable to set uuid', e);
       }
