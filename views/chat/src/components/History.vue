@@ -108,14 +108,12 @@ import VirtualList from 'vue-virtual-scroll-list';
 
 import Notification from '@/components/Notification';
 import MessageVirtualItem from '@/components/MessageVirtualItem';
-import Background from '../../../nextgen/src/components/Background.vue';
 
 export default {
   name: 'History',
   components: {
     'virtual-list': VirtualList,
-    Notification,
-    Background
+    Notification
   },
   data() {
     return {
