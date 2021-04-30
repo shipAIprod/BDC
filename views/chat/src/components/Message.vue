@@ -178,6 +178,7 @@ export default {
       'removeAdminAction'
     ]),
     async react({ emoji, id }) {
+      console.log(id);
       !id && await this.createAction({
         messageId: this.time,
         channelId: this.channelId,
