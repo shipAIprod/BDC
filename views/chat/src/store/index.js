@@ -297,6 +297,7 @@ export default new Vuex.Store({
       const channel = state.channels.find(({ id }) => id === channelId);
       if (channel) {
         channel.messages = [];
+        channel.actions = [];
       }
     },
     setChannelSticky(state, { channelId, isSticky }) {
