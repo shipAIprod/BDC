@@ -123,7 +123,7 @@ export default {
 }
 .ex-answer-denser {
   .ex-answer-img {
-    display: none;
+    width: 60px;
   }
   .ex-answer-no {
     font-size: 2vh;
