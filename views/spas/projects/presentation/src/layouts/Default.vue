@@ -147,7 +147,7 @@ export default {
 <style scoped lang="scss">
 .ex {
   display: flex;
-  min-height: 100vh;
+  height: 100vh;
   padding: $wrapper-padding;
 }
 .ex-side {
@@ -159,6 +159,7 @@ export default {
 }
 .ex-content {
   flex: 1 1 auto;
+  overflow-y: auto;
 }
 .darktheme {
   background-color: #2F323B;
