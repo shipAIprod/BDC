@@ -5,6 +5,8 @@ export const DEFAULT_CHAT_SETTINGS = {
   initializingChatLabel: 'Loading Chat...',
   groupChannelLabel: 'Channels',
   directChannelLabel: 'Users',
+  sidebarLogo: '',
+  sidebarTagline: '',
   sidebarHeadingLabelColor: '#707177',
   sidebarItemLabelColor: '#2F3138',
   sidebarItemActiveBackgroundColor: '#FFFFFF',
