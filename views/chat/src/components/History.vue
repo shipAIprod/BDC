@@ -22,7 +22,13 @@
     
     <div class="pinned" v-if="pinnedMessages">
       <ul>
-        <li v-for="pinnedMessage in pinnedMessages" :key="pinnedMessage.actionId">
+        <li 
+          v-for="pinnedMessage in pinnedMessages"
+          :key="pinnedMessage.actionId"
+          :style="{
+            backgroundColor: visualSettings.sidebarBackgroundColor
+          }"
+        >
           <span>{{pinnedMessage.value}}</span>
           <span>
             <button @click="clearPin(pinnedMessage.actionId)">
@@ -373,7 +379,7 @@ section {
         width: 30px;
         height: 30px;
         border-radius: 4px;
-        font-size: 14.7px;
+        font-size: 11.7px;
         border: 0;
         padding: 0;
         cursor: pointer;
