@@ -226,6 +226,15 @@ export default {
       width: 100%;
     }
 
+    img.logo {
+      width: auto;
+      max-width: 100%;
+    }
+
+    .tagline {
+      coloro
+    }
+
     .groups {
       flex: 0 1 auto;
     }
