@@ -15,6 +15,8 @@
     </transition>
     <transition appear name="fade">
       <section v-if="init" class="sidebar" :style="{ backgroundColor: visualSettings.sidebarBackgroundColor }">
+        <img class="logo" v-if="visualSettings.sidebarLogo" :src="visualSettings.sidebarLogo" />
+        <p class="tagline" v-if="visualSettings.sidebarTagline">{{visualSettings.sidebarTagline}}</p>
         <div class="groups">
           <Groups />
         </div>
