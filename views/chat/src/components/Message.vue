@@ -67,15 +67,17 @@
         </div>
       </div>
       <p v-if="text" v-html="text" v-linkified:options="linkOptions"></p>
-      <div class="reaction-count" v-for="(count, reaction) in sortedReactions" :key="reaction">
-        {{reaction}} {{count}}
-      </div>
       <div
         v-if="attachment"
         class="attachment" :style="{ backgroundImage: `url('${attachment}')` }"
         @click="showImageZoomModal"
       >
         <img ref="attachment" :src="attachment" />
+      </div>
+      <div>
+        <div class="reaction-count" :class="{ reacted }" v-for="(reaction, emoji) in sortedReactions" :key="reaction.id">
+          {{emoji}} {{reaction.value}}
+        </div>
       </div>
     </div>
   </div>
@@ -130,7 +132,17 @@ export default {
         channelId: this.channelId,
         messageId: this.time
       }).forEach((action) => {
-        reactions[action.value] = (reactions[action.value] || 0) + 1
+        if (!reactions[action.value]) {
+          reactions[action.value] = {
+            value: 0
+          };
+        }
+
+        if (action.userUuid === this.activeUser) {
+          reactions[action.value].reacted = true;
+        }
+
+        reactions[action.value].value++;
       });
       return reactions;
     },
@@ -145,6 +157,7 @@ export default {
     ]),
     ...mapState([
       'isAdmin',
+      'activeUser',
       'activeChannel'
     ])
   },
@@ -497,6 +510,10 @@ p {
   background: rgba(0,0,0,0.05);
   margin: 2px 0 0 4px;
   padding: 3px 5px;
+
+  &.reacted {
+    background: rgba(0,0,0,0.1);
+  }
 
   &:first-child {
     margin-left: 0;
