@@ -147,7 +147,7 @@ export default {
 <style scoped lang="scss">
 .ex {
   display: flex;
-  height: 100vh;
+  min-height: 100vh;
   padding: $wrapper-padding;
 }
 .ex-side {
@@ -155,7 +155,7 @@ export default {
   width: $side-width;
   display: flex;
   align-items: center;
-  padding-right: $wrapper-padding
+  padding-right: $wrapper-padding;
 }
 .ex-content {
   flex: 1 1 auto;

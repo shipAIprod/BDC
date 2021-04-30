@@ -3,6 +3,7 @@ const cache = Redis.createClient({
   host: process.env.CACHE_URL || '127.0.0.1',
   port: process.env.CACHE_PORT || 6379
 });
+import BallotError from '../../lib/errors/BallotError';
 
 const supportedSettings = {
   darkMode: {
@@ -85,17 +86,24 @@ export const save = ({id, idType, settings: rawInput}) => {
   if (supportedIdTypes.indexOf(idType) === -1) {
     return;
   }
-  const settings = {};
-  for(let setting in rawInput) {
-    if (!rawInput.hasOwnProperty(setting)) continue;
-    if (!supportedSettings[setting] ||
-       typeof rawInput[setting] !== supportedSettings[setting].type ||
-       (supportedSettings[setting].support &&
-        supportedSettings[setting].support.indexOf(rawInput[setting]) === -1)) {
-      continue;
+  try {
+    const settings = {};
+    for (let setting in rawInput) {
+      if (!rawInput.hasOwnProperty(setting)) continue;
+      if (!supportedSettings[setting] ||
+        typeof rawInput[setting] !== supportedSettings[setting].type ||
+        (supportedSettings[setting].support &&
+          supportedSettings[setting].support.indexOf(rawInput[setting]) === -1)) {
+        continue;
+      }
+      settings[setting] = rawInput[setting];
     }
-    settings[setting] = rawInput[setting];
+    cache.setex(`presentationPageSettings_${idType}_${id}`, fifteenDaysInSeconds, JSON.stringify(settings));
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'SAVE_PAGE_SETTINGS',
+      statusCode: 500
+    });
   }
-  console.log('settings', settings);
-  cache.setex(`presentationPageSettings_${idType}_${id}`, fifteenDaysInSeconds, JSON.stringify(settings));
 };
