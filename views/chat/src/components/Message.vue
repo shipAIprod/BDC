@@ -145,7 +145,7 @@ export default {
           };
         }
 
-        if (action.userUuid === this.activeUser) {
+        if (action.userUuid === this.activeUser.uuid) {
           reactions[action.value].reacted = true;
         }
 
