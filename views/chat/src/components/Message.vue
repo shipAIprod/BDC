@@ -171,7 +171,9 @@ export default {
   methods: {
     ...mapActions([
       'createAction',
-      'removeAction'
+      'removeAction',
+      'createAdminAction',
+      'removeAdminAction'
     ]),
     async react(emoji) {
       await this.createAction({
@@ -187,7 +189,7 @@ export default {
           return;
         }
         if (!this.isPinned) {
-          await this.createAction({
+          await this.createAdminAction({
             messageId: this.time,
             channelId: this.channelId,
             type: 'pin',
@@ -200,7 +202,7 @@ export default {
             text: 'The message has been successfully pinned.'
           });
         } else if (this.isPinned) { 
-          await this.removeAction({
+          await this.removeAdminAction({
             messageId: this.time,
             channelId: this.channelId,
             actionId: this.isPinned.actionId

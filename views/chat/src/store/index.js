@@ -584,6 +584,16 @@ export default new Vuex.Store({
       // dispatch('stopTyping');
     },
     async createAction({ state }, { messageId, channelId, type, value }) {
+      await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channel/${channelId}/message/${messageId}/action`, {
+        userUuid: state.activeUser.uuid,
+        type,
+        value
+      });
+    },
+    async removeAction({ state }, { messageId, channelId, actionId }) {
+      await axios.delete(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channel/${channelId}/message/${messageId}/action/${actionId}`);
+    },
+    async createAdminAction({ state }, { messageId, channelId, type, value }) {
       await axios.post(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me/chat/channel/${channelId}/message/${messageId}/action`, {
         type,
         value
@@ -593,7 +603,7 @@ export default new Vuex.Store({
         }
       });
     },
-    async removeAction({ state }, { messageId, channelId, actionId }) {
+    async removeAdminAction({ state }, { messageId, channelId, actionId }) {
       await axios.delete(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me/chat/channel/${channelId}/message/${messageId}/action/${actionId}`, {
         headers: {
           Authorization: `Bearer ${state.token}`
