@@ -153,6 +153,7 @@ export default {
       'messageActionsById'
     ]),
     ...mapState([
+      'demoMode',
       'isAdmin',
       'activeUser',
       'activeChannel'
@@ -166,7 +167,9 @@ export default {
       'removeAdminAction'
     ]),
     async react({ emoji, id }) {
-      console.log(id);
+      if (this.demoMode) {
+        return;
+      }
       !id && await this.createAction({
         messageId: this.time,
         channelId: this.channelId,
