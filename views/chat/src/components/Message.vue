@@ -507,6 +507,7 @@ p {
   box-sizing: border-box;
   display: inline-block;
   font-size: 10px;
+  line-height: 1.5;
   border-radius: 4px;
   border: 1px solid rgba(0,0,0,0.1);
   margin: 2px 0 0 4px;
