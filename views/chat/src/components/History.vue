@@ -348,8 +348,13 @@ section {
   z-index: 2;
 
   ul {
-    margin: 10px 20px 0;
+    margin: 10px 30px 0 20px;
     padding: 0;
+
+    @media only screen and (max-width: 768px) {
+      margin-left: 16px;
+      margin-right: 16px;
+    }
 
     li {
       display: table;
