@@ -77,7 +77,7 @@
       <div>
         <div 
           class="reaction-count"
-          :class="{ reacted }"
+          :class="{ reacted: reaction.reacted }"
           v-for="(reaction, emoji) in sortedReactions"
           :key="reaction.id"
           @click="react(emoji)"
