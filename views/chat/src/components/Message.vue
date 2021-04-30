@@ -22,32 +22,12 @@
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
         <div class="actions">
           <button 
+            v-for="emoji in visualSettings.messageQuickReactions" :key="emoji"
             class="icon reaction"
             type="button"
-            @click="react({ emoji: '👍' })"
+            @click="react({ emoji })"
           >
-            👍
-          </button>
-          <button 
-            class="icon reaction"
-            type="button"
-            @click="react({ emoji: '😀' })"
-          >
-            😀
-          </button>
-          <button 
-            class="icon reaction"
-            type="button"
-            @click="react({ emoji: '❤️' })"
-          >
-            ❤️
-          </button>
-          <button 
-            class="icon reaction"
-            type="button"
-            @click="react({ emoji: '🎉' })"
-          >
-            🎉
+            {{emoji}}
           </button>
           <button 
             class="icon"
