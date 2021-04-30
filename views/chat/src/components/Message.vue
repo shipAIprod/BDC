@@ -421,6 +421,10 @@ export default {
     &.reaction {
       display: inline-block;
       font-size: 13.7px;
+
+      &:hover {
+        opacity: 1;
+      }
     }
   }
 }
