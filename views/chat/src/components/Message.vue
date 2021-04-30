@@ -79,8 +79,8 @@
           class="reaction-count"
           :class="{ reacted: reaction.reacted }"
           v-for="(reaction, emoji) in sortedReactions"
-          :key="reaction.id"
-          @click="react(emoji)"
+          :key="emoji"
+          @click="react({ emoji, id: reaction.id })"
         >
           {{emoji}} {{reaction.value}}
         </div>
@@ -141,12 +141,14 @@ export default {
         if (!reactions[action.value]) {
           reactions[action.value] = {
             value: 0,
-            reacted: false
+            reacted: false,
+            id: null
           };
         }
 
         if (action.userUuid === this.activeUser.uuid) {
           reactions[action.value].reacted = true;
+          reactions[action.value].id = action.actionId;
         }
 
         reactions[action.value].value++;
@@ -175,12 +177,17 @@ export default {
       'createAdminAction',
       'removeAdminAction'
     ]),
-    async react(emoji) {
-      await this.createAction({
+    async react({ emoji, id }) {
+      !id && await this.createAction({
         messageId: this.time,
         channelId: this.channelId,
         type: 'react',
         value: emoji
+      });
+      id && await this.removeAction({
+        messageId: this.time,
+        channelId: this.channelId,
+        actionId: id
       });
     },
     async pin() {
