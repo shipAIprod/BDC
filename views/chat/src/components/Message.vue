@@ -67,6 +67,9 @@
         </div>
       </div>
       <p v-if="text" v-html="text" v-linkified:options="linkOptions"></p>
+      <div v-for="(count, reaction) in sortedReactions" :key="reaction">
+        {{reaction}} {{count}}
+      </div>
       <div
         v-if="attachment"
         class="attachment" :style="{ backgroundImage: `url('${attachment}')` }"
@@ -121,6 +124,16 @@ export default {
     }
   },
   computed: {
+    sortedReactions() {
+      const reactions = {};
+      this.messageActionsById({
+        channelId: this.channelId,
+        messageId: this.time
+      }).forEach((action) => {
+        reactions[action.value] = (reactions[action.value] || 0) + 1
+      });
+      return reactions;
+    },
     isPinned() {
       return this.messageActionsById({
         channelId: this.channelId,
@@ -344,7 +357,7 @@ export default {
   padding: 10px 0 0 12px;
   display: table-cell;
   vertical-align: top;
-  font-size: 0;
+  font-size: 0; 
 }
 
 .name {
@@ -371,7 +384,7 @@ export default {
   top: -11px;
   right: 0;
 
-  button {
+  button 
     display: none;
     opacity: 0;
 
