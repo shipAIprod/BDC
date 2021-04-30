@@ -220,11 +220,19 @@ export default {
 }
 
 @media screen and (max-height: 600px) {
-  .inner-picto img {
-    max-width: 250px;
+  .inner-picto {
+    margin: 4vh 0;
+    img {
+      max-width: 32vh;
+    }
   }
   .inner-picto-qr img {
-    max-width: 650px;
+    max-width: 64vh;
+  }
+  .instr-panel {
+    p {
+      font-size: 5.5vh;
+    }
   }
 }
 @media screen and (max-width: 650px) {
