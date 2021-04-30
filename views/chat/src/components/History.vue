@@ -25,9 +25,7 @@
         <li 
           v-for="pinnedMessage in pinnedMessages"
           :key="pinnedMessage.actionId"
-          :style="{
-            backgroundColor: visualSettings.sidebarBackgroundColor
-          }"
+          :style="{}"
         >
           <span>{{pinnedMessage.value}}</span>
           <span>
@@ -384,6 +382,9 @@ section {
         padding: 0;
         cursor: pointer;
         color: rgba(47, 49, 56, 0.6);
+
+        transition: color 250ms ease-out,
+          background 250ms ease-out;
 
         &:hover {
           background: rgba(234, 235, 239, 0.5);
