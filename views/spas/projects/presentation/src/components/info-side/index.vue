@@ -30,10 +30,7 @@ export default {
   },
   watch: {
     eventCode(value) {
-      console.log('value', value);
-      if (value) {
-        this.getQRCode();
-      }
+      value && this.getQRCode();
     }
   },
   methods: {

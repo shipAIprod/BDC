@@ -3,7 +3,10 @@
     <button class="btn-close" @click="togglePageSetting('showInstructions');">
       <svg-icon icon="close"></svg-icon>
     </button>
-    <div class="instr-content">
+    <div class="instr-content" :class="{
+      'three-col': WEBVotingEnabled && smsEnabled,
+      'two-col': !smsEnabled
+    }">
       <div v-if="WEBVotingEnabled" class="instr-panel web">
         <div class="inner">
           <p>Go to</p>
@@ -37,12 +40,12 @@
           <p class="badge">{{ formattedPhoneNumber }}</p>
         </div>
       </div>
-      <div v-if="false" class="instr-panel qr">
+      <div v-if="WEBVotingEnabled" class="instr-panel qr">
         <div class="inner">
           <p class="small">Scan the code using your phone camera</p>
           <div class="inner-picto inner-picto-qr">
             <!-- @ Todo replace with qrUrl -->
-            <img src="@/assets/img/qr-lrg.jpg" alt="Scan QR code to vote" />
+            <img v-if="qrCode" :src="qrCode" alt="Scan QR code to vote" />
           </div>
         </div>
       </div>
@@ -74,7 +77,8 @@ export default {
       formattedPhoneNumber: (state) => state.user.formattedPhoneNumber,
       eventCode: (state) => state.user.eventCode,
       smsEnabled: (state) => state.poll.smsEnabled,
-      WEBVotingEnabled: (state) => state.poll.WEBVotingEnabled
+      WEBVotingEnabled: (state) => state.poll.WEBVotingEnabled,
+      qrCode: (state) => state.user.qrCode
     })
   },
   methods: {
@@ -179,8 +183,9 @@ export default {
   display: inline-block;
 }
 .inner-picto-qr {
+  width: 100%;
   img {
-    width: 80%;
+    width: 90%;
     max-width: 600px;
   }
 }
@@ -203,6 +208,12 @@ export default {
     transform: scale(1.12);
   }
 }
+.two-col .instr-panel {
+  width: 50%;
+}
+.three-col .instr-panel {
+  width: 33.3%;
+}
 
 .darktheme .instr {
   color: $theme-text;
@@ -211,6 +222,9 @@ export default {
 @media screen and (max-height: 600px) {
   .inner-picto img {
     max-width: 250px;
+  }
+  .inner-picto-qr img {
+    max-width: 650px;
   }
 }
 @media screen and (max-width: 650px) {
