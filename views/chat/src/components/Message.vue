@@ -493,6 +493,14 @@ p {
 .reaction-count {
   display: inline-block;
   font-size: 10px;
+  border-radius: 4px;
+  background: rgba(0,0,0,0.05);
+  margin: 2px 0 0 4px;
+  padding: 3px 5px;
+
+  &:first-child {
+    margin-left: 0;
+  }
 }
 
 .attachment {
