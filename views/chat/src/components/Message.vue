@@ -361,16 +361,6 @@ export default {
         cursor: pointer;
       }
     }
-    
-    &:hover {
-
-      .actions {
-
-        button {
-          opacity: 1;
-        }
-      }
-    }
   }
 }
 
