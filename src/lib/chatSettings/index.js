@@ -29,6 +29,10 @@ export const DEFAULT_CHAT_SETTINGS = {
 
 export const updateSettings = async ({ accountName, settings }) => {
   try {
+    console.log(
+      Object.keys(DEFAULT_CHAT_SETTINGS).map((setting) => `${setting} = :${setting}`),
+      ExpressionAttributeValues
+    );
     const ExpressionAttributeValues = {};
     for (const key in settings) {
       ExpressionAttributeValues[`:${key}`] = settings[key];
