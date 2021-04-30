@@ -71,6 +71,9 @@ export default {
     },
     thumbnail() {
       return this[this.type] && `${this[this.type]}.thumbnail.png`;
+    },
+    originalImg() {
+      return this[this.type] && `${this[this.type]}`;
     }
   },
   methods: {
@@ -134,8 +137,7 @@ export default {
       this[this.type === 'logo' ? 'setLogo' : 'setPresentationBackground'](null);
     },
     imageLoadError(event) {
-      event.target.style.display = 'none';
-
+      event.target.src = this.originalImg;
     }
   }
 };
