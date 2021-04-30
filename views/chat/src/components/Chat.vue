@@ -232,8 +232,14 @@ export default {
     }
 
     .tagline {
-      font-size: 12px;
+      font-size: 13.6px;
+      line-height: 1.1;
       color: #fff;
+      margin: 6px 0;
+
+      &:first-child {
+        margin-top: 0;
+      }
     }
 
     .groups {
