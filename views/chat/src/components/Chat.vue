@@ -232,7 +232,7 @@ export default {
     }
 
     .tagline {
-      font-size: 15px;
+      font-size: 14.5px;
       line-height: 1.1;
       color: #fff;
       margin: 6px 0 20px;
