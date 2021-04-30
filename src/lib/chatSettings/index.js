@@ -45,6 +45,7 @@ export const updateSettings = async ({ accountName, settings }) => {
     delete newSettings.chatId;
     return newSettings;
   } catch (e) {
+    console.log(e);
     throw new BallotError({
       message: e,
       id: 'UPDATE_CHAT_SETTINGS',
