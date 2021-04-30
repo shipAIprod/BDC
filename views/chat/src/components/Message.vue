@@ -21,13 +21,30 @@
         <div class="overlay"></div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
         <div class="actions">
-          <button class="icon" v-if="activeChannel.type === 'group'" type="button" @click="showDeleteModal">
+          <button 
+            class="icon reaction"
+            type="button"
+            @click="react('👍')"
+          >
+            👍
+          </button>
+          <button 
+            class="icon"
+            v-if="activeChannel.type === 'group'"
+            type="button"
+            @click="showDeleteModal"
+          >
             <fa-icon
               :icon="['fas', 'trash']"
               size="sm"
             />
           </button>
-          <button class="icon pin" v-if="activeChannel.type === 'group'" type="button" @click="pin">
+          <button
+            class="icon pin"
+            v-if="activeChannel.type === 'group'"
+            type="button"
+            @click="pin"
+          >
             <fa-icon
               :icon="['fas', 'thumbtack']"
               size="sm"
@@ -109,6 +126,14 @@ export default {
       'createAction',
       'removeAction'
     ]),
+    async react(emoji) {
+      await this.createAction({
+        messageId: this.time,
+        channelId: this.channelId,
+        type: 'react',
+        value: emoji
+      });
+    },
     async pin() {
       try {
         if (!this.isAdmin) {
