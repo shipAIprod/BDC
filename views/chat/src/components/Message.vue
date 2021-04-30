@@ -24,28 +24,28 @@
           <button 
             class="icon reaction"
             type="button"
-            @click="react('👍')"
+            @click="react({ emoji: '👍' })"
           >
             👍
           </button>
           <button 
             class="icon reaction"
             type="button"
-            @click="react('😀')"
+            @click="react({ emoji: '😀' })"
           >
             😀
           </button>
           <button 
             class="icon reaction"
             type="button"
-            @click="react('❤️')"
+            @click="react({ emoji: '❤️' })"
           >
             ❤️
           </button>
           <button 
             class="icon reaction"
             type="button"
-            @click="react('🎉')"
+            @click="react({ emoji: '🎉' })"
           >
             🎉
           </button>
