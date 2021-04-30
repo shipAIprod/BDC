@@ -384,7 +384,7 @@ export default {
   top: -11px;
   right: 0;
 
-  button 
+  button {
     display: none;
     opacity: 0;
 
