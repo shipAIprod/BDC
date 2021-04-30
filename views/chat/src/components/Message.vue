@@ -508,14 +508,14 @@ p {
   display: inline-block;
   font-size: 10px;
   border-radius: 4px;
-  border: 1px solid rgba(0,0,0,0.05);
+  border: 1px solid rgba(0,0,0,0.1);
   margin: 2px 0 0 4px;
   padding: 3px 5px;
   cursor: pointer;
   transition: background 250ms ease-out;
 
   &.reacted {
-    background: rgba(0,0,0,0.05);
+    background: rgba(0,0,0,0.1);
   }
 
   &:hover {
