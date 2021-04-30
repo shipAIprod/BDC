@@ -418,13 +418,13 @@ export default {
     display: none;
     opacity: 0;
 
+    &:hover {
+      opacity: 1;
+    }
+
     &.reaction {
       display: inline-block;
       font-size: 13.7px;
-
-      &:hover {
-        opacity: 1;
-      }
     }
   }
 }
