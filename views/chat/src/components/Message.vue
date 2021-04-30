@@ -75,7 +75,13 @@
         <img ref="attachment" :src="attachment" />
       </div>
       <div>
-        <div class="reaction-count" :class="{ reacted }" v-for="(reaction, emoji) in sortedReactions" :key="reaction.id">
+        <div 
+          class="reaction-count"
+          :class="{ reacted }"
+          v-for="(reaction, emoji) in sortedReactions"
+          :key="reaction.id"
+          @click="react(emoji)"
+        >
           {{emoji}} {{reaction.value}}
         </div>
       </div>
@@ -134,7 +140,8 @@ export default {
       }).forEach((action) => {
         if (!reactions[action.value]) {
           reactions[action.value] = {
-            value: 0
+            value: 0,
+            reacted: false
           };
         }
 
