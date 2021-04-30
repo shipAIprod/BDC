@@ -43,6 +43,13 @@
             ❤️
           </button>
           <button 
+            class="icon reaction"
+            type="button"
+            @click="react('🎉')"
+          >
+            🎉
+          </button>
+          <button 
             class="icon"
             v-if="activeChannel.type === 'group'"
             type="button"
@@ -325,6 +332,13 @@ export default {
 
   &:hover {
     background: rgba(0,0,0,0.05);
+
+    .actions {
+      
+      button {
+        opacity: 1;
+      }
+    }
   }
 
   &.isPinned {
