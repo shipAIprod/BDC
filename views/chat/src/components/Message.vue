@@ -67,7 +67,7 @@
         </div>
       </div>
       <p v-if="text" v-html="text" v-linkified:options="linkOptions"></p>
-      <div v-for="(count, reaction) in sortedReactions" :key="reaction">
+      <div class="reaction-count" v-for="(count, reaction) in sortedReactions" :key="reaction">
         {{reaction}} {{count}}
       </div>
       <div
@@ -488,6 +488,11 @@ p {
   ::v-deep a {
     word-break: break-all;
   }
+}
+
+.reaction-count {
+  display: inline-block;
+  font-size: 10px;
 }
 
 .attachment {
