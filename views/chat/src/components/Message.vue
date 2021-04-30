@@ -29,6 +29,20 @@
             👍
           </button>
           <button 
+            class="icon reaction"
+            type="button"
+            @click="react('😀')"
+          >
+            😀
+          </button>
+          <button 
+            class="icon reaction"
+            type="button"
+            @click="react('❤️')"
+          >
+            ❤️
+          </button>
+          <button 
             class="icon"
             v-if="activeChannel.type === 'group'"
             type="button"
