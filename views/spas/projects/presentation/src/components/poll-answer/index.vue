@@ -22,7 +22,7 @@
           <h3 :style="{color: fontColor, 'font-family': fontFamily}">{{ data.text }}</h3>
           <div v-if="!hideResults" class="ex-bar-wrap">
             <div class="ex-barbg">
-              <div class="ex-bar" :class="{'no-votes': !getVotes(), 'less-than-6': (data.percent || 0) < 6 }" :style="{width: `${data.percent || 0}%`, backgroundColor: barColor || chartColor}">
+              <div class="ex-bar" :class="{'no-votes': !getVotes(), 'less-than-6': (data.percent || 0) < 6 }" :style="{width: `${data.percent || 0}%`, backgroundColor: barColor || chartThemeColorCode}">
                   <p :style="{color: fontColor, 'font-family': fontFamily}"
                      class="ex-val">{{ getVotes() }}</p>
               </div>
@@ -63,7 +63,7 @@ export default {
       'barColor',
       'fontColor',
       'fontFamily',
-      'chartColor'
+      'chartThemeColorCode'
     ]),
     ...mapState({
       totalVotes: (state) => state.poll.totalVotes

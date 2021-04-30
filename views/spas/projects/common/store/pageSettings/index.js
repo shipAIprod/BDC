@@ -58,6 +58,9 @@ export default {
     },
     qaThemeColorCode(state) {
       return state.properties.qaThemeColorCode;
+    },
+    chartThemeColorCode(state) {
+      return state.properties.chartThemeColorCode;
     }
   },
   mutations: {
