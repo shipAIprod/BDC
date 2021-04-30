@@ -238,7 +238,7 @@ export default {
       margin: 6px 0 20px;
 
       &:first-child {
-        margin-top: 0;
+        margin-top: -1px;
       }
     }
 
