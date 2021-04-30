@@ -575,7 +575,7 @@ export const updateSettings = [
       } = req;
 
       for (const key in settings) {
-        if (!chatSettingsLib.DEFAULT_CHAT_SETTINGS[key]) {
+        if (chatSettingsLib.DEFAULT_CHAT_SETTINGS[key] === undefined) {
           delete settings[key];
         }
       }
