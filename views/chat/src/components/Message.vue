@@ -254,6 +254,7 @@ export default {
         opacity: 1;
         display: inline-block;
         color: rgba(47, 49, 56, 1);
+        cursor: default;
       }
     }
   }
@@ -275,6 +276,7 @@ export default {
       
       button {
         display: inline-block;
+        cursor: pointer;
       }
     }
     
