@@ -232,7 +232,8 @@ export default {
     }
 
     .tagline {
-      coloro
+      font-size: 12px;
+      color: #fff;
     }
 
     .groups {
