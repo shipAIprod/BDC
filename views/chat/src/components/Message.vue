@@ -374,6 +374,10 @@ export default {
   button {
     display: none;
     opacity: 0;
+
+    &.reaction {
+      display: inline-block;
+    }
   }
 }
 
