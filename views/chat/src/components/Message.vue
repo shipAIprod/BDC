@@ -125,6 +125,9 @@ export default {
         channelId: this.channelId,
         messageId: this.time
       }).forEach((action) => {
+        if (action.type !== 'reaction') {
+          return;
+        }
         if (!reactions[action.value]) {
           reactions[action.value] = {
             value: 0,
