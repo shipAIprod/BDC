@@ -31,7 +31,7 @@ export const createChannel = async ({ channelId, channelGroup }) => {
   }
 };
 
-export const setChannelMeta = async ({ name, avatar, channelId, description, channelGroup }) => {
+export const setChannelMeta = async ({ name, avatar, banner, channelId, description, channelGroup }) => {
   try {
     const pubnub = init(ADMIN_UUID);
     await pubnub.objects.setChannelMetadata({
@@ -41,6 +41,7 @@ export const setChannelMeta = async ({ name, avatar, channelId, description, cha
         description,
         custom: {
           avatar,
+          banner,
           channelGroup
         }
       }
