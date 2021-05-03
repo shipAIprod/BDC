@@ -12,11 +12,11 @@ router.post('/settings',
 );
 
 router.post('/channel',
-  async (req, res, next) => {
-    console.log(req.body);
-    next();
-  },
-  assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
+  assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).fields([{
+    name: 'avatar'
+  }, {
+    name: 'banner'
+  }]),
   // assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('banner'),
   chatApi.createChannel
 );
