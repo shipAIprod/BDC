@@ -136,8 +136,8 @@ export const createChannel = [
       } = req;
       console.log(files);
       const channelId = uuidv4();
-      const avatar = (files.find(({ fieldname }) => fieldname === 'avatar') || {}).key;
-      const banner = (files.find(({ fieldname }) => fieldname === 'banner') || {}).key;
+      const avatar = (files['avatar'] || [{}]).key;
+      const banner = (files['banner'] || [{}]).key;
 
       await chatLib.createChannel({
         channelId,
