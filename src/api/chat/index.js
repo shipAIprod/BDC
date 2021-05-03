@@ -132,12 +132,12 @@ export const createChannel = [
           name,
           description
         },
-        file,
         files
       } = req;
       console.log(files);
       const channelId = uuidv4();
-      const avatar = (file || {}).key;
+      const avatar = (files.find(({ fieldname }) => fieldname === 'avatar') || {}).key;
+      const banner = (files.find(({ fieldname }) => fieldname === 'banner') || {}).key;
 
       await chatLib.createChannel({
         channelId,
@@ -148,7 +148,7 @@ export const createChannel = [
         channelId,
         description,
         avatar,
-        // banner,
+        banner,
         channelGroup: accountName
       });
       clients.broadcast('/user', accountName, 'chatChannel', {
@@ -157,7 +157,7 @@ export const createChannel = [
         channelId,
         name,
         avatar: (avatar) ? getAvatarURL(avatar) : undefined,
-        // banner: (avatar) ? getAvatarURL(banner) : undefined,
+        banner: (avatar) ? getAvatarURL(banner) : undefined,
         description
       });
       res.json({ channelId });
