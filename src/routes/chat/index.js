@@ -13,7 +13,7 @@ router.post('/settings',
 
 router.post('/channel',
   assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
-  // assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('banner'),
+  assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('banner'),
   chatApi.createChannel
 );
 
