@@ -126,8 +126,7 @@ export const createChannel = [
         data: {
           user: {
             accountName
-          },
-          banner
+          }
         },
         body: {
           name,
@@ -147,7 +146,7 @@ export const createChannel = [
         channelId,
         description,
         avatar,
-        banner,
+        // banner,
         channelGroup: accountName
       });
       clients.broadcast('/user', accountName, 'chatChannel', {
@@ -156,7 +155,7 @@ export const createChannel = [
         channelId,
         name,
         avatar: (avatar) ? getAvatarURL(avatar) : undefined,
-        banner: (avatar) ? getAvatarURL(banner) : undefined,
+        // banner: (avatar) ? getAvatarURL(banner) : undefined,
         description
       });
       res.json({ channelId });
