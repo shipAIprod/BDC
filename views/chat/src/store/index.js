@@ -844,7 +844,7 @@ export default new Vuex.Store({
     async loadChannels({ commit, state, dispatch }) {
       try {
         const { data: channels } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channels`);
-        commit('setChannels', channels.map(({ id, name, avatar, description }) => {
+        commit('setChannels', channels.map(({ id, name, avatar, banner, description }) => {
           return new Channel({
             id,
             name,
