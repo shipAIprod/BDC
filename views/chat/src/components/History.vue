@@ -314,7 +314,7 @@ section {
   .label {
     display: table-cell;
     vertical-align: middle;
-    max-width: 0;
+    width: 99%;
     white-space: nowrap;
     text-overflow: ellipsis;
     overflow: hidden;
@@ -327,6 +327,7 @@ section {
   .banner {
     display: table-cell;
     vertical-align: middle;
+    font-size: 0;
 
     img {
       height: 42px;
