@@ -448,6 +448,7 @@ export default new Vuex.Store({
                 id: payload.channelId,
                 name: payload.name,
                 avatar: payload.avatar,
+                banner: payload.banner,
                 description: payload.description,
                 type: 'group'
               }));
@@ -848,6 +849,7 @@ export default new Vuex.Store({
             id,
             name,
             avatar,
+            banner,
             description,
             type: 'group'
           });
