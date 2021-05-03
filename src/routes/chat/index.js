@@ -13,7 +13,8 @@ router.post('/settings',
 
 router.post('/channel',
   async (req, res, next) => {
-    console.log(req.file, req.files);
+    console.log(req.body);
+    res.sendStatus(200);
   },
   assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
   // assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('banner'),
