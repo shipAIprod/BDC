@@ -330,7 +330,7 @@ section {
     font-size: 0;
 
     img {
-      height: 42px;
+      height: 32px;
     }
   }
 }
