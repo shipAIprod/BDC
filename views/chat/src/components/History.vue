@@ -17,6 +17,9 @@
           </button>
         </div>
         <div class="label" :style="{ color: visualSettings.channelHeaderLabelColor }">{{activeChannel.name}}</div>
+        <div class="banner" v-if="activeChannel.banner">
+          <img ref="banner" :src="activeChannel.banner" />
+        </div>
       </div>
     </div>
     
@@ -319,6 +322,15 @@ section {
     font-size: 13.6px;
     font-weight: bold;
     margin: 0;
+  }
+
+  .banner {
+    display: table-cell;
+    vertical-align: middle;
+
+    img {
+      height: 42px;
+    }
   }
 }
 

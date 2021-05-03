@@ -3,6 +3,7 @@ export default class Channel {
     this.id = id;
     this.name = name;
     this.avatar = avatar;
+    this.banner = banner;
     this.description = description;
     this.type = type;
     this.init = false;
