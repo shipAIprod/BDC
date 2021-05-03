@@ -134,7 +134,7 @@ export const createChannel = [
         },
         files
       } = req;
-      console.log(files);
+      console.log(files['avatar']);
       const channelId = uuidv4();
       const avatar = (files['avatar'] || [{}]).key;
       const banner = (files['banner'] || [{}]).key;
