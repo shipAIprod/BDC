@@ -134,7 +134,7 @@ export const createChannel = [
         },
         file
       } = req;
-      console.log(file);
+      console.log(req.body, file);
       const channelId = uuidv4();
       const avatar = (file || {}).key;
 
