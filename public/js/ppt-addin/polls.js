@@ -47,6 +47,7 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
     $('.btn-add').on('click', function(e) {
       e.preventDefault();
       currentPollId = $(this).closest('.poll').data('pollid') || currentPollId;
+      if (!currentPollId) return;
       storage.set('currentPollId', currentPollId, true);
       console.log('presentation', urls.presentation + '?id=' + currentPollId);
       if (googleSlidesReady()) {
@@ -59,6 +60,7 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
     $('.poll__link').on('click', function(e) {
       e.preventDefault();
       currentPollId = $(this).closest('.poll').data('pollid');
+      console.log('set currentPollId', currentPollId, $(this).closest('.poll'), $(this).closest('.poll').data('pollid'), $(this))
       storage.set('currentPollId', currentPollId, true);
       var type = $(this).closest('.poll').data('type');
       AddinUI.init();
