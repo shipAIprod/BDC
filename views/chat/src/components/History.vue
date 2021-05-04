@@ -379,6 +379,11 @@ section {
       box-shadow: 0 3px 7px rgb(60 40 40 / 7%);
       background: #d3eaec;
       border: 1px solid #c6dcde;
+      margin: 10px 0 0 0;
+
+      &:first-child {
+        margin-top: 0;
+      }
 
       > * {
         display: table-cell;
@@ -389,6 +394,7 @@ section {
 
         &:last-child {
           padding: 0 0 0 10px;
+          width: 1%;
         }
       }
 
