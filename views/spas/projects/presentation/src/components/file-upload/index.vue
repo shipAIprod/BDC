@@ -87,8 +87,8 @@ export default {
     ...mapMutations('poll', [
       'setPresentationBackground'
     ]),
-    async onFileChange(e) {
-      if (!e.target.files.length) return;
+    async onFileChange() {
+      if (!this.$refs.image.files.length) return;
       if (this.uploadInProgress) {
         this.$notify({
           group: 'general',
@@ -101,7 +101,7 @@ export default {
       try {
         this.assetUploadStatus = 'in-progress';
         const assetPath = await this.uploadAsset({
-          file: e.target.files[0],
+          file: this.$refs.image.files[0],
           type: this.type,
           onUploadProgress: (progressEvent) => {
             this.assetUploadProgress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
@@ -222,6 +222,7 @@ export default {
   img {
     width: 50px;
     height: 50px;
+    object-fit: contain;
   }
 }
 

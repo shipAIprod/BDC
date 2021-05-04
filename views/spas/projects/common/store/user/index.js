@@ -108,6 +108,7 @@ export default {
         this.uploadInProgress = false;
         return `${state.assetsBase}${uploadedFile}`;
       } catch (e) {
+        this.uploadInProgress = false;
         throw new BallotError({
           message: e,
           id: 'UPLOAD_ASSET',
