@@ -521,18 +521,21 @@ p {
   font-size: 10px;
   line-height: 1.5;
   border-radius: 4px;
-  border: 1px solid rgba(0,0,0,0.1);
+  border: 1px solid rgba(0,0,0,.07);
   margin: 2px 0 0 4px;
   padding: 3px 5px;
   cursor: pointer;
-  transition: background 250ms ease-out;
+  transition: background 250ms ease-out,
+    border-color 250ms ease-out;
 
   &.reacted {
     background: rgba(0,0,0,0.1);
   }
 
   &:hover {
-    background: rgba(0,0,0,0.1);
+    background: #fff;
+    border-color: transparent;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
   }
 
   &:first-child {

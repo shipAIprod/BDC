@@ -376,8 +376,9 @@ section {
       padding: 10px 12px 12px;
       border-radius: 8px;
       box-sizing: border-box;
-      background: rgba(242,242,242,1);
-      box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
+      box-shadow: 0 3px 7px rgb(60 40 40 / 7%);
+      background: #d3eaec;
+      border: 1px solid #c6dcde;
 
       > * {
         display: table-cell;
@@ -400,6 +401,7 @@ section {
         padding: 0;
         cursor: pointer;
         color: rgba(47, 49, 56, 0.6);
+        background-color: transparent;
 
         transition: color 250ms ease-out,
           background 250ms ease-out;
