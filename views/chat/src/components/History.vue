@@ -407,7 +407,8 @@ section {
         padding: 0;
         cursor: pointer;
         color: rgba(47, 49, 56, 0.6);
-
+        background: none;
+        
         transition: color 250ms ease-out,
           background 250ms ease-out;
 
