@@ -529,7 +529,8 @@ p {
     border-color 250ms ease-out;
 
   &.reacted {
-    background: rgba(0,0,0,0.1);
+    background: #fff;
+    border-color: transparent;
   }
 
   &:hover {
