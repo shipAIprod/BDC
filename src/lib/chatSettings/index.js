@@ -33,10 +33,6 @@ export const updateSettings = async ({ accountName, settings }) => {
     for (const key in settings) {
       ExpressionAttributeValues[`:${key}`] = settings[key];
     }
-    console.log(
-      Object.keys(DEFAULT_CHAT_SETTINGS).map((setting) => `${setting} = :${setting}`),
-      ExpressionAttributeValues
-    );
     const { Attributes: newSettings } = await ddb.update({
       TableName: 'chat-settings',
       Key: {
@@ -49,7 +45,6 @@ export const updateSettings = async ({ accountName, settings }) => {
     delete newSettings.chatId;
     return newSettings;
   } catch (e) {
-    console.log(e);
     throw new BallotError({
       message: e,
       id: 'UPDATE_CHAT_SETTINGS',

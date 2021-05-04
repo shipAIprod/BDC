@@ -388,7 +388,7 @@ export default new Vuex.Store({
       try {
         localStorage.setItem('clearedPins', JSON.stringify(state.clearedPins));
       } catch (e) {
-        console.log('Unable to set uuid', e);
+        console.log('Unable to set cleared pins', e);
       }
     }
   },
@@ -1044,7 +1044,6 @@ export default new Vuex.Store({
             Sentry.captureException(e);
           }
         },
-        // objects: (e) => {},
         status: (e) => {
           try {
             if (e.category === 'PNConnectedCategory') {
