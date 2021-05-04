@@ -384,10 +384,10 @@ section {
       &:first-child {
         margin-top: 0;
       }
-
+         
       > * {
         display: table-cell;
-        vertical-align: top;
+        vertical-align: middle;
       }
 
       span {
@@ -395,6 +395,7 @@ section {
         &:last-child {
           padding: 0 0 0 10px;
           width: 1%;
+          vertical-align: top;
         }
       }
 
