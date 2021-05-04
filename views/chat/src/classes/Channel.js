@@ -1,8 +1,9 @@
 export default class Channel {
-  constructor({ id, name, avatar, description, type }) {
+  constructor({ id, name, avatar, banner, description, type }) {
     this.id = id;
     this.name = name;
     this.avatar = avatar;
+    this.banner = banner;
     this.description = description;
     this.type = type;
     this.init = false;
@@ -10,6 +11,7 @@ export default class Channel {
     this.subscribed = false;
     this.notificationCount = 0;
     this.messages = [];
+    this.actions = [];
     // this.typingUsers = [];
     this.nextTimeToken = 0;
     this.doneFetching = false;

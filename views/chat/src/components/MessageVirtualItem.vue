@@ -8,6 +8,7 @@
     </div>
     <Message 
       :text="source.text"
+      :pinned="source.pinned"
       :attachment="source.attachment"
       :time="source.id"
       :sender="source.sender"

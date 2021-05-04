@@ -1,5 +1,5 @@
 <template>
-  <div class="message" :class="{ tooltipActive }">
+  <div class="message" :class="{ tooltipActive, isPinned, isAdmin }">
     <div class="sidebar">
       <div @click="openContactCard">
         <Avatar :name="sender.name" :image="sender.avatar" />
@@ -21,9 +21,33 @@
         <div class="overlay"></div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
         <div class="actions">
-          <button class="icon" v-if="isAdmin && activeChannel.type === 'group'" type="button" @click="showDeleteModal">
+          <button 
+            v-for="emoji in visualSettings.messageQuickReactions" :key="emoji"
+            class="icon reaction"
+            type="button"
+            @click="react({ emoji })"
+          >
+            {{emoji}}
+          </button>
+          <button 
+            class="icon"
+            v-if="activeChannel.type === 'group'"
+            type="button"
+            @click="showDeleteModal"
+          >
             <fa-icon
               :icon="['fas', 'trash']"
+              size="sm"
+            />
+          </button>
+          <button
+            class="icon pin"
+            v-if="activeChannel.type === 'group'"
+            type="button"
+            @click="pin"
+          >
+            <fa-icon
+              :icon="['fas', 'thumbtack']"
               size="sm"
             />
           </button>
@@ -37,6 +61,17 @@
       >
         <img ref="attachment" :src="attachment" />
       </div>
+      <div>
+        <div 
+          class="reaction-count"
+          :class="{ reacted: reaction.reacted }"
+          v-for="(reaction, emoji) in sortedReactions"
+          :key="emoji"
+          @click="react({ emoji, id: reaction.id })"
+        >
+          {{emoji}} {{reaction.value}}
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -49,7 +84,9 @@ import DeleteMessage from '@/components/modals/DeleteMessage';
 import ImageZoom from '@/components/modals/ImageZoom';
 
 import {
-  mapState
+  mapState,
+  mapActions,
+  mapGetters
 } from 'vuex';
 
 export default {
@@ -61,17 +98,12 @@ export default {
   }, 
   props: [
     'sender',
+    'pinned',
     'text',
     'attachment',
     'time',
     'channelId'
   ],
-  computed: {
-    ...mapState([
-      'isAdmin',
-      'activeChannel'
-    ])
-  },
   data() {
     return {
       tooltipActive: false,
@@ -86,7 +118,113 @@ export default {
       }
     }
   },
+  computed: {
+    sortedReactions() {
+      const reactions = {};
+      this.messageActionsById({
+        channelId: this.channelId,
+        messageId: this.time
+      }).forEach((action) => {
+        if (action.type !== 'react') {
+          return;
+        }
+        if (!reactions[action.value]) {
+          reactions[action.value] = {
+            value: 0,
+            reacted: false,
+            id: null
+          };
+        }
+
+        if (action.userUuid === this.activeUser.uuid) {
+          reactions[action.value].reacted = true;
+          reactions[action.value].id = action.actionId;
+        }
+
+        reactions[action.value].value++;
+      });
+      return reactions;
+    },
+    isPinned() {
+      return this.messageActionsById({
+        channelId: this.channelId,
+        messageId: this.time
+      }).find((action) => action.type === 'pin');
+    },
+    ...mapGetters([
+      'visualSettings',
+      'messageActionsById'
+    ]),
+    ...mapState([
+      'demoMode',
+      'isAdmin',
+      'activeUser',
+      'activeChannel'
+    ])
+  },
   methods: {
+    ...mapActions([
+      'createAction',
+      'removeAction',
+      'createAdminAction',
+      'removeAdminAction'
+    ]),
+    async react({ emoji, id }) {
+      if (this.demoMode) {
+        return;
+      }
+      !id && await this.createAction({
+        messageId: this.time,
+        channelId: this.channelId,
+        type: 'react',
+        value: emoji
+      });
+      id && await this.removeAction({
+        messageId: this.time,
+        channelId: this.channelId,
+        actionId: id
+      });
+    },
+    async pin() {
+      try {
+        if (!this.isAdmin) {
+          return;
+        }
+        if (!this.isPinned) {
+          await this.createAdminAction({
+            messageId: this.time,
+            channelId: this.channelId,
+            type: 'pin',
+            value: this.text
+          });
+          this.$notify({
+            group: 'app',
+            type: 'success',
+            title: 'Message Pinning',
+            text: 'The message has been successfully pinned.'
+          });
+        } else if (this.isPinned) { 
+          await this.removeAdminAction({
+            messageId: this.time,
+            channelId: this.channelId,
+            actionId: this.isPinned.actionId
+          });
+          this.$notify({
+            group: 'app',
+            type: 'success',
+            title: 'Message Pinning',
+            text: 'The message has been successfully unpinned.'
+          });
+        }
+      } catch (e) {
+        this.$notify({
+          group: 'app',
+          type: 'error',
+          title: 'Message Pinning',
+          text: 'Unable to change pin.'
+        });
+      }
+    },
     showDeleteModal() {
       this.$modal.show(
         DeleteMessage,
@@ -183,7 +321,24 @@ export default {
     background: rgba(0,0,0,0.05);
 
     .actions {
-      opacity: 1;
+      
+      button {
+        opacity: 1;
+      }
+    }
+  }
+
+  &.isPinned {
+    background: rgba(0,0,0,0.05);
+
+    .actions {
+
+      button.pin {
+        opacity: 1;
+        display: inline-block;
+        color: rgba(47, 49, 56, 1);
+        cursor: default;
+      }
     }
   }
 
@@ -194,6 +349,17 @@ export default {
 
       .actions {
         opacity: 0;
+      }
+    }
+  }
+
+  &.isAdmin {
+
+    .actions {
+      
+      button {
+        display: inline-block;
+        cursor: pointer;
       }
     }
   }
@@ -212,7 +378,7 @@ export default {
   padding: 10px 0 0 12px;
   display: table-cell;
   vertical-align: top;
-  font-size: 0;
+  font-size: 0; 
 }
 
 .name {
@@ -238,8 +404,20 @@ export default {
   position: absolute;
   top: -11px;
   right: 0;
-  opacity: 0;
-  transition: opacity 250ms ease-out;
+
+  button {
+    display: none;
+    opacity: 0;
+
+    &:hover {
+      opacity: 1;
+    }
+
+    &.reaction {
+      display: inline-block;
+      font-size: 13.7px;
+    }
+  }
 }
 
 button.icon {
@@ -253,7 +431,8 @@ button.icon {
   color: rgba(47, 49, 56, 0.6);
   cursor: pointer;
   transition: background 250ms ease-out,
-    color 250ms ease-out;
+    color 250ms ease-out,
+    opacity 250ms ease-out;
 
   &:focus {
     outline: none;
@@ -333,6 +512,35 @@ p {
 
   ::v-deep a {
     word-break: break-all;
+  }
+}
+
+.reaction-count {
+  box-sizing: border-box;
+  display: inline-block;
+  font-size: 10px;
+  line-height: 1.5;
+  border-radius: 4px;
+  border: 1px solid rgba(0,0,0,.07);
+  margin: 2px 0 0 4px;
+  padding: 3px 5px;
+  cursor: pointer;
+  transition: background 250ms ease-out,
+    border-color 250ms ease-out;
+
+  &.reacted {
+    background: #fff;
+    border-color: transparent;
+  }
+
+  &:hover {
+    background: #fff;
+    border-color: transparent;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  &:first-child {
+    margin-left: 0;
   }
 }
 

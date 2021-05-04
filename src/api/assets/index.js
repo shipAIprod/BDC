@@ -88,16 +88,17 @@ const checkType = (req, res, next) => {
   }
 };
 
-const uploadImageToBucket = (bucketName) => multer({
-  storage: multerS3({
-    fileFilter: imageFileFilter,
-    s3,
-    bucket: bucketName,
-    acl: 'public-read',
-    contentType: multerS3.AUTO_CONTENT_TYPE,
-    key: getImageName,
-  })
-});
+const uploadImageToBucket = (bucketName) => 
+  multer({
+    storage: multerS3({
+      fileFilter: imageFileFilter,
+      s3,
+      bucket: bucketName,
+      acl: 'public-read',
+      contentType: multerS3.AUTO_CONTENT_TYPE,
+      key: getImageName
+    })
+  });
 
 const uploadFromFormData = (req, res, next) => {
   req.uploadType = bucketAssoc[req.params.type];

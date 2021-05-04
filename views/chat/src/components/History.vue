@@ -17,9 +17,32 @@
           </button>
         </div>
         <div class="label" :style="{ color: visualSettings.channelHeaderLabelColor }">{{activeChannel.name}}</div>
+        <div class="banner" v-if="activeChannel.banner">
+          <img ref="banner" :src="activeChannel.banner" />
+        </div>
       </div>
     </div>
     
+    <div class="pinned" v-if="pinnedMessages">
+      <ul>
+        <li 
+          v-for="pinnedMessage in pinnedMessages"
+          :key="pinnedMessage.actionId"
+          :style="{}"
+        >
+          <span>{{pinnedMessage.value}}</span>
+          <span>
+            <button @click="clearPin(pinnedMessage.actionId)">
+              <fa-icon
+                :icon="['fas', 'eye-slash']"  
+                size="lg"
+              />
+            </button>
+          </span>
+        </li>
+      </ul>
+    </div>
+
     <div class="load-error" v-if="activeChannel.error">
       <div class="v-align">
         <div class="inner">
@@ -109,6 +132,11 @@ export default {
     }
   },
   computed: {
+    pinnedMessages() {
+      return this.activeChannel.actions
+        .filter((action) => action.type === 'pin')
+        .filter((action) => !this.clearedPins.includes(action.actionId));
+    },
     emptyText() {
       switch(this.activeChannel.type) {
         case 'direct':
@@ -141,10 +169,14 @@ export default {
     ]),
     ...mapState([
       'activeChannel',
-      'activeUser'
+      'activeUser',
+      'clearedPins'
     ])
   },
   methods: {
+    clear(actionId) {
+      this.clearPin(actionId);
+    },
     back() {
       this.setSidebarOpen(true);
     },
@@ -195,7 +227,8 @@ export default {
     },
     ...mapMutations([
       'setSidebarOpen',
-      'setChannelSticky'
+      'setChannelSticky',
+      'clearPin'
     ]),
     ...mapActions([
       'addChannelMessagesPage'
@@ -266,7 +299,7 @@ section {
       background: #fff;
       border-radius: 8px;
       cursor: pointer;
-      background: rgba(234, 235, 239, 0.5);   
+      background: rgba(234, 235, 239, 0.5);
 
       &:hover {
         background: #eaebef;
@@ -281,7 +314,7 @@ section {
   .label {
     display: table-cell;
     vertical-align: middle;
-    max-width: 0;
+    width: 99%;
     white-space: nowrap;
     text-overflow: ellipsis;
     overflow: hidden;
@@ -289,6 +322,16 @@ section {
     font-size: 13.6px;
     font-weight: bold;
     margin: 0;
+  }
+
+  .banner {
+    display: table-cell;
+    vertical-align: middle;
+    font-size: 0;
+
+    img {
+      height: 32px;
+    }
   }
 }
 
@@ -307,6 +350,74 @@ section {
   @media only screen and (max-width: 768px) {
     padding-left: 16px;
     padding-right: 16px;
+  }
+}
+
+.pinned {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 54px;
+  z-index: 2;
+
+  ul {
+    margin: 10px 30px 0 20px;
+    padding: 0;
+
+    @media only screen and (max-width: 768px) {
+      margin-left: 16px;
+      margin-right: 16px;
+    }
+
+    li {
+      display: table;
+      width: 100%;
+      list-style: none;
+      padding: 10px 12px 12px;
+      border-radius: 8px;
+      box-sizing: border-box;
+      box-shadow: 0 3px 7px rgb(60 40 40 / 7%);
+      background: #d3eaec;
+      border: 1px solid #c6dcde;
+      margin: 10px 0 0 0;
+
+      &:first-child {
+        margin-top: 0;
+      }
+
+      > * {
+        display: table-cell;
+        vertical-align: top;
+      }
+
+      span {
+
+        &:last-child {
+          padding: 0 0 0 10px;
+          width: 1%;
+        }
+      }
+
+      button {
+        width: 30px;
+        height: 30px;
+        border-radius: 4px;
+        font-size: 11.7px;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+        color: rgba(47, 49, 56, 0.6);
+        background: none;
+        
+        transition: color 250ms ease-out,
+          background 250ms ease-out;
+
+        &:hover {
+          background: none;
+          color: #2f3138;
+        }
+      }
+    }
   }
 }
 
