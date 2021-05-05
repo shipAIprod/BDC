@@ -71,7 +71,6 @@ export default {
     return {
       query: '',
       focus: false,
-      blockBlur: false,
       channelRowVirtualItem: ChannelRowVirtualItem,
       userSortTimeout: undefined
     }
