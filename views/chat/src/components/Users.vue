@@ -14,7 +14,7 @@
         <fa-icon 
           :icon="['fas', 'search']" 
           size="2x"
-          @keyDown="onFocus"
+          @click="openSearch"
         />
       </span>
     </h5>
@@ -88,12 +88,12 @@ export default {
       'recentUsers'
     ]),
     filteredRecentUsers() {
-      return this.query && this.recentUsers.filter((user) => {
+      return this.query && this.focus && this.recentUsers.filter((user) => {
         return user.name.toLowerCase().includes(this.query);
       }) || this.recentUsers;
     },
     filteredActiveUsers() {
-      return this.query && this.activeUsers.filter((user) => {
+      return this.query && this.focus && this.activeUsers.filter((user) => {
         return user.name.toLowerCase().includes(this.query);
       }) || this.activeUsers;
     }
@@ -107,21 +107,21 @@ export default {
       const delay = this.users.length;
       this.userSortTimeout = setTimeout(this.updateSort, delay < 2500 ? 2500 : delay);
     },
+    openSearch(e) {
+      e.stopPropagation();
+      e.preventDefault();
+      this.focus = true;
+      this.$refs.searchInput.focus();
+    },
     onFocus(e) {
       e.stopPropagation();
       e.preventDefault();
       this.focus = true;
-      this.blockBlur = true;
       setTimeout(() => {
         this.$refs.searchInput.focus();
-        this.blockBlur = false;
       }, 0);
     },
     onBlur() {
-      if (this.blockBlur) {
-        return;
-      }
-      this.query = '';
       this.focus = false;
     }
   },
