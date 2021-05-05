@@ -1,6 +1,18 @@
 <template>
   <section>
-    <h5 :style="{ color: visualSettings.sidebarHeadingLabelColor }">{{visualSettings.directChannelLabel}}</h5>
+    <h5 :style="{ color: visualSettings.sidebarHeadingLabelColor }">
+      {{visualSettings.directChannelLabel}}
+      <span>
+        <input 
+          type="text"
+          ref="searchInput"
+        />
+        <fa-icon 
+          :icon="['fas', 'search']" 
+          size="2x"
+        />
+      </span>
+    </h5>
 
     <Notification
       v-if="!activeUsers.length && !recentUsers.length"
@@ -110,10 +122,27 @@ section {
 }
 
 h5 {
+  position: relative;
   margin: 0 0 6px 0;
   font-size: 13.6px;
   line-height: 1.1;
   color: rgba(47,49,56,0.6);
+
+  span {
+    position: absolute;
+    top: 0;
+    right: 0;
+
+    input {
+      font-size: 10px;
+      line-height: 1;
+      background: #000;
+      color: #fff;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 5px;
+    }
+  }
 }
 
 hr {
