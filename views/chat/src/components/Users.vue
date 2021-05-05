@@ -90,8 +90,8 @@ export default {
       return this.query && this.focus && this.recentUsers.filter((user) => {
         return (
           user.name.toLowerCase().includes(this.query) || 
-          (this.query === 'sponsor' && user.sponsor) ||
-          (this.query === 'verified' && user.sponsor)
+          ('sponsor'.includes(this.query) && user.sponsor) ||
+          ('verified'.includes(this.query) && user.sponsor)
         );
       }) || this.recentUsers;
     },
@@ -99,8 +99,8 @@ export default {
       return this.query && this.focus && this.activeUsers.filter((user) => {
         return (
           user.name.toLowerCase().includes(this.query) || 
-          (this.query === 'sponsor' && user.sponsor) ||
-          (this.query === 'verified' && user.sponsor)
+          ('sponsor'.includes(this.query) && user.sponsor) ||
+          ('verified'.includes(this.query) && user.sponsor)
         );
       }) || this.activeUsers;
     }
