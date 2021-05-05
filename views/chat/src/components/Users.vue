@@ -1,13 +1,13 @@
 <template>
   <section>
-    <h5 :style="{ color: visualSettings.sidebarHeadingLabelColor }">
+    <h5 :class="{ focus }" :style="{ color: visualSettings.sidebarHeadingLabelColor }">
       {{visualSettings.directChannelLabel}}
-      <span tabindex="0" @blur="onBlur">
+      <span tabindex="0" @focus="onFocus" @blur="onBlur">
         <input 
           type="text"
           ref="searchInput"
           v-model="query"
-          placeholder="Search..."
+          :placeholder="focus ? 'Search...' : ''"
         />
         <fa-icon 
           :icon="['fas', 'search']" 
@@ -67,6 +67,7 @@ export default {
   data() {
     return {
       query: '',
+      focus: false,
       channelRowVirtualItem: ChannelRowVirtualItem,
       userSortTimeout: undefined
     }
@@ -102,8 +103,12 @@ export default {
       const delay = this.users.length;
       this.userSortTimeout = setTimeout(this.updateSort, delay < 2500 ? 2500 : delay);
     },
+    onFocus() {
+      this.focus = true;
+    },
     onBlur() {
       this.query = '';
+      this.focus = false;
     }
   },
   created() {
@@ -144,6 +149,8 @@ h5 {
   line-height: 1.1;
   color: rgba(47,49,56,0.6);
 
+  transition: color 250ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+
   span {
     position: absolute;
     top: -5px;
@@ -162,7 +169,7 @@ h5 {
     input {
       font-size: 11px;
       line-height: 1;
-      background: rgba(0,0,0,0.9);
+      background: rgba(0,0,0,0.5);
       border: 0;
       border-radius: 4px;
       color: rgba(255,255,255,0.75);
@@ -181,6 +188,10 @@ h5 {
         padding-right: 24px;
       }
     }
+  }
+
+  &.focus {
+    color: rgba(47,49,56,0);
   }
 }
 
