@@ -115,7 +115,7 @@ export default {
       setTimeout(() => {
         this.$refs.searchInput.focus();
         this.blockBlur = false;
-      }, 100);
+      }, 0);
     },
     onBlur() {
       if (this.blockBlur) {
