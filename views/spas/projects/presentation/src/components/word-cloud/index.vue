@@ -9,6 +9,8 @@
 import * as am4core from '@amcharts/amcharts4/core';
 import * as am4plugins from '@amcharts/amcharts4/plugins/wordCloud';
 import am4themes_animated from '@amcharts/amcharts4/themes/animated';
+import kelly from '@amcharts/amcharts4/themes/kelly';
+
 import {
   mapGetters,
   mapActions
@@ -49,11 +51,18 @@ export default {
         const series = chart.series.push(new am4plugins.WordCloudSeries());
         chart.fontFamily = this.fontFamily;
         series.data = this.trimWords();
-        series.labels.template.fill = am4core.color(this.fontColor || this.wcThemeColorCode || '#000000');
+        const color = this.fontColor || this.wcThemeColorCode;
+        if (color === 'multiColor') {
+          am4core.useTheme(kelly);
+          series.colors = new am4core.ColorSet();
+        } else {
+          series.labels.template.fill = am4core.color(this.fontColor || this.wcThemeColorCode || '#000000');
+        }
         series.dataFields.word = 'tag';
         series.dataFields.value = 'weight';
         series.randomness = 0.6;
         series.minFontSize = am4core.percent(4);
+        series.angles = [0];
         this.chart = chart;
       },
       ...mapActions('poll', [

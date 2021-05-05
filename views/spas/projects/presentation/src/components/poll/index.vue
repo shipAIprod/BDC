@@ -27,7 +27,7 @@
             <span>{{ totalVotes }}</span>
           </div>
           <h2 :style="{
-            color: fontColor || type === 'wordCloud' && wcThemeColorCode || type === 'qa' && qaThemeColorCode,
+            color: fontColor !== 'multiColor' && fontColor || type === 'wordCloud' && wcThemeColorCode || type === 'qa' && qaThemeColorCode || '#000000',
             'font-family': fontFamily
           }">{{ question }}</h2>
         </div>

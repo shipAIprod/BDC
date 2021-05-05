@@ -2,6 +2,12 @@
 <template>
   <div class="colors">
     <div class="colors-all">
+      <button v-if="multiColor" class="colors-btn"
+              :class="{ active: 'multiColor' === savedColor }"
+              @click="updateColor({ cssColor: 'multiColor' })"
+      >
+        <svg-icon icon="multicolor" class="multi-color"></svg-icon>
+      </button>
       <template v-for="(colorItem, index) in colorsData">
         <button
           :key="index"
@@ -32,11 +38,13 @@
 <script>
 import { mapActions, mapGetters } from 'vuex';
 import { ColorPicker } from 'vue-accessible-color-picker';
+import SvgIcon from '../svg-icon/';
 
 export default {
   name: 'color-picker',
   components: {
-    ColorPicker
+    ColorPicker,
+    SvgIcon
   },
   data() {
     return {
@@ -66,6 +74,10 @@ export default {
     },
     position: {
       type: String,
+      required: false
+    },
+    multiColor: {
+      type: Boolean,
       required: false
     }
   },
@@ -190,6 +202,12 @@ export default {
     border-color: $color-g4;
     color: $color-g5;
   }
+}
+.multi-color.svg-container {
+  width: 20px;
+  position: absolute;
+  top: 0;
+  left: 0;
 }
 </style>
 

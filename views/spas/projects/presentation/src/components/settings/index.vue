@@ -77,7 +77,7 @@
           </select>
 
           <p class="form-label">Color</p>
-          <color-picker :colorsData="colorsData" :colorId="'fontColor'" :position="'top'"></color-picker>
+          <color-picker :colorsData="colorsData" :colorId="'fontColor'" :position="'top'" :multiColor="pollType === 'wordCloud'"></color-picker>
 
           <div class="form-group-form switch-block">
             <div class="form-group-label">
@@ -130,7 +130,8 @@ export default {
     ...mapGetters([
       'showSettings',
       'fontFamily',
-      'darkMode'
+      'darkMode',
+      'multiColor'
     ]),
     ...mapState('poll', [
       'pollType'
