@@ -84,12 +84,12 @@ export default {
     ]),
     filteredRecentUsers() {
       return this.query && this.recentUsers.filter((user) => {
-        return user.name.includes(this.query);
+        return user.name.toLowerCase().includes(this.query);
       }) || this.recentUsers;
     },
     filteredActiveUsers() {
       return this.query && this.activeUsers.filter((user) => {
-        return user.name.includes(this.query);
+        return user.name.toLowerCase().includes(this.query);
       }) || this.activeUsers;
     }
   },
@@ -159,7 +159,7 @@ h5 {
     input {
       font-size: 11px;
       line-height: 1;
-      background: rgba(0,0,0,0.5);
+      background: rgba(0,0,0,0.9);
       border: 0;
       border-radius: 4px;
       background: rgba(255,255,255,0.75);
