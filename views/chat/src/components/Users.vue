@@ -2,7 +2,7 @@
   <section>
     <h5 :style="{ color: visualSettings.sidebarHeadingLabelColor }">
       {{visualSettings.directChannelLabel}}
-      <span>
+      <span tabindex="0">
         <input 
           type="text"
           ref="searchInput"
@@ -134,6 +134,8 @@ h5 {
     right: 0;
     width: 100%;
 
+    transition: width 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+
     svg {
       position: absolute;
       font-size: 14px;
@@ -150,14 +152,15 @@ h5 {
       color: #fff;
       width: 100%;
       box-sizing: border-box;
-      padding: 5px 24px 5px 5px;
+      padding: 5px;
       outline: none;
     }
 
-    &:focus {
+    &:focus-within {
+      width: 100%;
 
       input {
-        width: 100%;
+        padding-right: 24px;
       }
     }
   }
