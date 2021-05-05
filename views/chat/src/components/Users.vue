@@ -133,14 +133,23 @@ h5 {
     top: 0;
     right: 0;
 
+    svg {
+      position: absolute;
+      top: 0;
+      right: 0;
+    }
+
     input {
       font-size: 10px;
       line-height: 1;
       background: #000;
+      border: 0;
+      border-radius: 4px;
       color: #fff;
       width: 100%;
       box-sizing: border-box;
       padding: 5px;
+      outline: none;
     }
   }
 }
