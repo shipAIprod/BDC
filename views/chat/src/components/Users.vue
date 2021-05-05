@@ -6,6 +6,8 @@
         <input 
           type="text"
           ref="searchInput"
+          v-model="query"
+          placeholder="Search..."
         />
         <fa-icon 
           :icon="['fas', 'search']" 
@@ -22,7 +24,7 @@
     />
 
     <ChannelRow
-      v-for="user in recentUsers" :key="user.uuid"
+      v-for="user in filteredRecentUsers" :key="user.uuid"
       :channel-id="user.channelId"
       :name="user.name"
       :image="user.avatar"
@@ -39,7 +41,7 @@
     <virtual-list
       class="list"
       :data-key="'uuid'"
-      :data-sources="activeUsers"
+      :data-sources="filteredActiveUsers"
       :data-component="channelRowVirtualItem"
       :estimate-size="39"
       :keeps="25"
@@ -64,6 +66,7 @@ export default {
   },
   data() {
     return {
+      query: '',
       channelRowVirtualItem: ChannelRowVirtualItem,
       userSortTimeout: undefined
     }
@@ -78,7 +81,17 @@ export default {
       'activeUser',
       'activeUsers',
       'recentUsers'
-    ])
+    ]),
+    filteredRecentUsers() {
+      return this.query && this.recentUsers.filter((user) => {
+        return user.name.includes(this.query);
+      }) || this.recentUsers;
+    },
+    filteredActiveUsers() {
+      return this.query && this.activeUsers.filter((user) => {
+        return user.name.includes(this.query);
+      }) || this.activeUsers;
+    }
   },
   methods: {
     ...mapMutations([
@@ -134,7 +147,7 @@ h5 {
     right: 0;
     width: 24px;
 
-    transition: width 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+    transition: width 250ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 
     svg {
       position: absolute;
@@ -146,16 +159,16 @@ h5 {
     input {
       font-size: 11px;
       line-height: 1;
-      background: #000;
+      background: rgba(0,0,0,0.5);
       border: 0;
       border-radius: 4px;
-      color: #fff;
+      background: rgba(255,255,255,0.75);
       width: 100%;
       box-sizing: border-box;
       padding: 5px;
       outline: none;
 
-      transition: padding 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+      transition: padding 250ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
     }
 
     &:focus-within {
