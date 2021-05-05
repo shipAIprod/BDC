@@ -130,17 +130,19 @@ h5 {
 
   span {
     position: absolute;
-    top: 0;
+    top: -5px;
     right: 0;
+    width: 100%;
 
     svg {
       position: absolute;
-      top: 0;
-      right: 0;
+      font-size: 14px;
+      top: 5px;
+      right: 5px;
     }
 
     input {
-      font-size: 10px;
+      font-size: 11px;
       line-height: 1;
       background: #000;
       border: 0;
@@ -148,8 +150,15 @@ h5 {
       color: #fff;
       width: 100%;
       box-sizing: border-box;
-      padding: 5px;
+      padding: 5px 24px 5px 5px;
       outline: none;
+    }
+
+    &:focus {
+
+      input {
+        width: 100%;
+      }
     }
   }
 }
