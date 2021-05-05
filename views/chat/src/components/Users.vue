@@ -149,9 +149,8 @@ h5 {
   line-height: 1.1;
   color: rgba(47,49,56,0.6);
 
-  transition: color 250ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
-
   i {
+    transition: color 250ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
     font-style: normal;
   }
 
