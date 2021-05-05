@@ -180,7 +180,7 @@ h5 {
       background: rgba(0,0,0,0);
       border: 0;
       border-radius: 4px;
-      color: rgba(255,255,255,0.75);
+      color: rgba(255,255,255,0);
       width: 100%;
       box-sizing: border-box;
       padding: 5px;
@@ -197,7 +197,7 @@ h5 {
       input {
         padding-right: 24px;
         background: rgba(0,0,0,0.5);
-        color: rgba(255,255,255,0);
+        color: rgba(255,255,255,0.75);
       }
     }
   }
