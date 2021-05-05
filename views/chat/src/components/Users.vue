@@ -212,7 +212,7 @@ h5 {
 
       input {
         padding-right: 24px;
-        background: rgba(0,0,0,0.5);
+        background: rgba(0,0,0,0.25);
         color: rgba(255,255,255,0.75);
       }
     }
