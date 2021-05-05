@@ -35,12 +35,20 @@ export default {
       ])
     },
     methods: {
+      trimWords() {
+        return this.wordCloudData.map((item) =>
+          ({
+            weight: item.weight,
+            tag: item.tag.substring(0, 25)
+          })
+        )
+      },
       buildWordCloud() {
         this.chart && this.chart.dispose();
         const chart = am4core.create(this.$refs.chartdiv, am4plugins.WordCloud);
         const series = chart.series.push(new am4plugins.WordCloudSeries());
         chart.fontFamily = this.fontFamily;
-        series.data = this.wordCloudData;
+        series.data = this.trimWords();
         series.labels.template.fill = am4core.color(this.fontColor || this.wcThemeColorCode || '#000000');
         series.dataFields.word = 'tag';
         series.dataFields.value = 'weight';
