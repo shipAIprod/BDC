@@ -8,6 +8,7 @@
           ref="searchInput"
           v-model="query"
           :placeholder="focus ? 'Search...' : ''"
+          @focus="onFocus" 
         />
         <fa-icon 
           :icon="['fas', 'search']" 
@@ -105,6 +106,7 @@ export default {
     },
     onFocus() {
       this.focus = true;
+      this.$refs.searchInput.focus();
     },
     onBlur() {
       this.query = '';
