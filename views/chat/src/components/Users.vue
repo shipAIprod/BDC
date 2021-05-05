@@ -174,7 +174,7 @@ h5 {
     input {
       font-size: 11px;
       line-height: 1;
-      background: rgba(0,0,0,0.5);
+      background: rgba(0,0,0,0);
       border: 0;
       border-radius: 4px;
       color: rgba(255,255,255,0.75);
@@ -183,7 +183,9 @@ h5 {
       padding: 5px;
       outline: none;
 
-      transition: padding 250ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+      transition: color 250ms cubic-bezier(0.230, 1.000, 0.320, 1.000),
+        background 250ms cubic-bezier(0.230, 1.000, 0.320, 1.000),
+        padding 250ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
     }
 
     &:focus-within {
@@ -191,6 +193,8 @@ h5 {
 
       input {
         padding-right: 24px;
+        background: rgba(0,0,0,0.5);
+        color: rgba(255,255,255,0);
       }
     }
   }
