@@ -8,6 +8,7 @@
           ref="searchInput"
           v-model="query"
           placeholder="Search..."
+          @blur="onBlur"
         />
         <fa-icon 
           :icon="['fas', 'search']" 
@@ -101,6 +102,9 @@ export default {
       this.sortUsers();
       const delay = this.users.length;
       this.userSortTimeout = setTimeout(this.updateSort, delay < 2500 ? 2500 : delay);
+    },
+    onBlur() {
+      this.query = '';
     }
   },
   created() {
