@@ -13,6 +13,7 @@
         <fa-icon 
           :icon="['fas', 'search']" 
           size="2x"
+          @click="onFocus"
         />
       </span>
     </h5>
@@ -106,7 +107,9 @@ export default {
     },
     onFocus() {
       this.focus = true;
-      this.$refs.searchInput.focus();
+      setTimeout(() => {
+        this.$refs.searchInput.focus();
+      }, 100);
     },
     onBlur() {
       this.query = '';
