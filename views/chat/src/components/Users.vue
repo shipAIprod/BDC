@@ -71,6 +71,7 @@ export default {
     return {
       query: '',
       focus: false,
+      blockBlur: false,
       channelRowVirtualItem: ChannelRowVirtualItem,
       userSortTimeout: undefined
     }
@@ -110,11 +111,16 @@ export default {
       e.stopPropagation();
       e.preventDefault();
       this.focus = true;
+      this.blockBlur = true;
       setTimeout(() => {
         this.$refs.searchInput.focus();
+        this.blockBlur = false;
       }, 100);
     },
     onBlur() {
+      if (this.blockBlur) {
+        return;
+      }
       this.query = '';
       this.focus = false;
     }
