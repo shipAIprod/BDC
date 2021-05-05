@@ -181,6 +181,7 @@ h5 {
       font-size: 14px;
       top: 5px;
       right: 5px;
+      cursor: pointer;
     }
 
     input {
@@ -199,8 +200,15 @@ h5 {
         background 250ms cubic-bezier(0.230, 1.000, 0.320, 1.000),
         padding 250ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
     }
+  }
 
-    &:focus-within {
+  &.focus {
+    
+    i {
+      color: rgba(0,0,0,0);
+    }
+
+    span {
       width: 100%;
 
       input {
@@ -208,13 +216,6 @@ h5 {
         background: rgba(0,0,0,0.5);
         color: rgba(255,255,255,0.75);
       }
-    }
-  }
-
-  &.focus {
-    
-    i {
-      color: rgba(0,0,0,0);
     }
   }
 }
