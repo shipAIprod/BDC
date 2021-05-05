@@ -14,7 +14,7 @@
         <fa-icon 
           :icon="['fas', 'search']" 
           size="2x"
-          @click="onFocus"
+          @keyDown="onFocus"
         />
       </span>
     </h5>
