@@ -132,7 +132,7 @@ h5 {
     position: absolute;
     top: -5px;
     right: 0;
-    width: 100%;
+    width: 24px;
 
     transition: width 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 
@@ -154,6 +154,8 @@ h5 {
       box-sizing: border-box;
       padding: 5px;
       outline: none;
+
+      transition: padding 750ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
     }
 
     &:focus-within {
