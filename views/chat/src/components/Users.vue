@@ -2,13 +2,12 @@
   <section>
     <h5 :style="{ color: visualSettings.sidebarHeadingLabelColor }">
       {{visualSettings.directChannelLabel}}
-      <span tabindex="0">
+      <span tabindex="0" @blur="onBlur">
         <input 
           type="text"
           ref="searchInput"
           v-model="query"
           placeholder="Search..."
-          @blur="onBlur"
         />
         <fa-icon 
           :icon="['fas', 'search']" 
@@ -163,7 +162,7 @@ h5 {
     input {
       font-size: 11px;
       line-height: 1;
-      background: rgba(0,0,0,0.75);
+      background: rgba(0,0,0,0.9);
       border: 0;
       border-radius: 4px;
       color: rgba(255,255,255,0.75);
