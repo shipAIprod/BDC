@@ -2,13 +2,14 @@
   <section>
     <h5 :class="{ focus }" :style="{ color: visualSettings.sidebarHeadingLabelColor }">
       <i>{{visualSettings.directChannelLabel}}</i>
-      <span tabindex="0" @focus="onFocus" @blur="onBlur">
+      <span tabindex="0">
         <input 
           type="text"
           ref="searchInput"
           v-model="query"
           :placeholder="focus ? 'Search...' : ''"
-          @focus="onFocus" 
+          @focus="onFocus"
+          @blur="onBlur"
         />
         <fa-icon 
           :icon="['fas', 'search']" 
@@ -105,7 +106,9 @@ export default {
       const delay = this.users.length;
       this.userSortTimeout = setTimeout(this.updateSort, delay < 2500 ? 2500 : delay);
     },
-    onFocus() {
+    onFocus(e) {
+      e.stopPropagation();
+      e.preventDefault();
       this.focus = true;
       setTimeout(() => {
         this.$refs.searchInput.focus();
