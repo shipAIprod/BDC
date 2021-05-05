@@ -1,7 +1,7 @@
 <template>
   <section>
     <h5 :class="{ focus }" :style="{ color: visualSettings.sidebarHeadingLabelColor }">
-      {{visualSettings.directChannelLabel}}
+      <i>{{visualSettings.directChannelLabel}}</i>
       <span tabindex="0" @focus="onFocus" @blur="onBlur">
         <input 
           type="text"
@@ -151,6 +151,10 @@ h5 {
 
   transition: color 250ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
 
+  i {
+    font-style: normal;
+  }
+
   span {
     position: absolute;
     top: -5px;
@@ -191,7 +195,10 @@ h5 {
   }
 
   &.focus {
-    color: rgba(47,49,56,0);
+    
+    i {
+      color: rgba(0,0,0,0);
+    }
   }
 }
 
