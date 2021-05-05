@@ -163,10 +163,10 @@ h5 {
     input {
       font-size: 11px;
       line-height: 1;
-      background: rgba(0,0,0,0.9);
+      background: rgba(0,0,0,0.75);
       border: 0;
       border-radius: 4px;
-      background: rgba(255,255,255,0.75);
+      color: rgba(255,255,255,0.75);
       width: 100%;
       box-sizing: border-box;
       padding: 5px;
