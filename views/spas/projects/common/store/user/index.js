@@ -36,6 +36,7 @@ export default {
     },
     setLogo(state, logo) {
       state.logo = logo;
+      localStorage && localStorage.setItem('logo', logo);
     },
     setEventCode(state, eventCode) {
       state.eventCode = eventCode;
