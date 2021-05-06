@@ -22,7 +22,7 @@
           <img :src="require(`@/assets/img/answerimg2.jpg`)" alt="Poll title image">
         </div>
         <div class="ex-poll-headcopy">
-          <div v-if="type === 'poll'" class="total-votes">
+          <div v-if="type === 'poll' && !hideResults && showAudience" class="total-votes">
             <svg-icon icon="audience"></svg-icon>
             <span>{{ totalVotes }}</span>
           </div>
@@ -85,7 +85,9 @@ export default {
       'fontColor',
       'fontFamily',
       'wcThemeColorCode',
-      'qaThemeColorCode'
+      'qaThemeColorCode',
+      'hideResults',
+      'showAudience'
     ]),
     ...mapState({
       logo: (state) => state.user.logo,

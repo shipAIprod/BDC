@@ -18,7 +18,7 @@
         <svg-icon icon="angle-right" :colorClass="position === 1 ? 'disabled' : 'white' "></svg-icon>
       </a>
       <a href="#" class="btn btn-outline btn-small" v-if="pollType === 'poll'" @click="togglePageSetting('showPercentages');">
-        <svg-icon icon="percent"></svg-icon>
+        <svg-icon :icon="showPercentages ? 'number' : 'percent'"></svg-icon>
       </a>
     </div>
     <div class="ex-ctrl-sec">
@@ -68,7 +68,8 @@ export default {
     ...mapGetters([
       'showInstructions',
       'hideResults',
-      'pptAddinMainPage'
+      'pptAddinMainPage',
+      'showPercentages'
     ]),
     ...mapGetters('poll', [
       'pollType'

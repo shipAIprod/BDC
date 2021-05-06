@@ -28,6 +28,10 @@ var GeneralConfig = function(SettingsController, storage, WCConfig, QAConfig, Po
       SettingsController.set('darkMode', e.target.checked);
     });
 
+    $('input[name=show-audience]').on('click', function(e) {
+      SettingsController.set('showAudience', e.target.checked);
+    });
+
     $('input[name=check-autostart]').on('click', function(e) {
       SettingsController.set('autostart', e.target.checked);
     });

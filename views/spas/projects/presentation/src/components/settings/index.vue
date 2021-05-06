@@ -375,7 +375,7 @@ h5 {
   }
 }
 .colors {
-  .svg-container {
+  ::v-deep .svg-container {
     display: inline-grid;
   }
 }

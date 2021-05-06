@@ -29,6 +29,9 @@ export default {
     hideResults(state) {
       return state.properties.hideResults;
     },
+    showAudience(state) {
+      return state.properties.showAudience;
+    },
     barColor(state) {
       return state.properties.barColor;
     },

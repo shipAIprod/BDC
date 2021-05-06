@@ -10,6 +10,10 @@ const supportedSettings = {
     type: 'boolean',
     support: null
   },
+  showAudience: {
+    type: 'boolean',
+    support: null
+  },
   chartColor: {
     type: 'string',
     support: ['default', 'orange', 'pink', 'dark-pink', 'green', 'purple']
