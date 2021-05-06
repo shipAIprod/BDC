@@ -79,6 +79,10 @@ export default {
     h3 {
       font-size: 1.6vw;
     }
+    .badge {
+      font-size: 2.5vw;
+    }
   }
+
 }
 </style>
