@@ -165,4 +165,13 @@ export default {
   background-color: #2F323B;
   color: white;
 }
+
+@media only screen and (max-width: 1200px) {
+  .ex {
+    padding: 1.6vw;
+  }
+  .ex-side {
+    width: 17vw;
+  }
+}
 </style>

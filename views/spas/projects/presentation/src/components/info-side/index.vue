@@ -74,4 +74,11 @@ export default {
     height: auto;
   }
 }
+@media only screen and (max-width: 1200px) {
+  .ex-info {
+    h3 {
+      font-size: 1.6vw;
+    }
+  }
+}
 </style>

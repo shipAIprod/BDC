@@ -220,6 +220,7 @@ export default {
   right: -5px;
   top: -5px;
   width: 150px;
+  max-width: 150px;
   height: 60px;
   background-color: $color-white;
   border-radius: $element-roundness;
@@ -239,5 +240,25 @@ export default {
 }
 .darktheme .ex-poll-sponsor {
   background-color: #2F323B;
+}
+
+@media only screen and (max-width: 1200px) {
+  .ex-poll {
+    padding: 2vw 3vw;
+  }
+  .ex-poll-head {
+    h2 {
+      font-size: 1.5rem;
+    }
+  }
+  .with-user-logo {
+    padding-top: 55px;
+  }
+  .ex-poll-head {
+    padding-bottom: 3vw;
+  }
+  .ex-poll-sponsor {
+    width: 15vw;
+  }
 }
 </style>
