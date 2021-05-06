@@ -374,4 +374,9 @@ h5 {
     }
   }
 }
+.colors {
+  .svg-container {
+    display: inline-grid;
+  }
+}
 </style>
