@@ -44,8 +44,9 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
       currentPollId = $(this).closest('.poll').data('pollid'); // || storage.get('currentPollId', true);
     });
 
-    $('.btn-add').on('click', function(e) {
+    $('.btn-add-poll').on('click', function(e) {
       e.preventDefault();
+      e.stopPropagation();
       currentPollId = $(this).closest('.poll').data('pollid') || currentPollId;
       storage.set('currentPollId', currentPollId, true);
       console.log('presentation', urls.presentation + '?id=' + currentPollId);
@@ -192,8 +193,8 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
       if ($(this).hasClass('disabled')) {
         return;
       }
-      currentPage = currentPage + 1 < Math.ceil(numPolls/pollsPerPage) 
-        ? currentPage + 1 
+      currentPage = currentPage + 1 < Math.ceil(numPolls/pollsPerPage)
+        ? currentPage + 1
         : Math.ceil(numPolls/pollsPerPage);
       getPolls(renderPolls);
       getNumPolls(renderPagination);
