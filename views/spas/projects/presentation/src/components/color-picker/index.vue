@@ -209,6 +209,11 @@ export default {
   top: 0;
   left: 0;
 }
+.darktheme {
+  .vacp-color-picker {
+    color: #000000;
+  }
+}
 </style>
 
 
