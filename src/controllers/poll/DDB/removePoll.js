@@ -52,14 +52,15 @@ const removePollId = (pollId, isDeletion, callback) => {
   });
 };
 
-const notifyClients = (userId, callback) => {
+const notifyClients = (userId, pollId, callback) => {
   if(!userId) return callback(false);
   getPoll.getActiveInfoByUserId(userId, (err, activeInfo) => {
     if (err || !activeInfo || !activeInfo.accountName) {
       return callback(true);
     }
 
-    clients.broadcast('/poll', activeInfo.accountName, 'newActive', activeInfo.polls.length && activeInfo.polls[0]);
+    const payload = (activeInfo.polls.length && { ...activeInfo.polls[0], removedPollId: pollId }) || { removedPollId: pollId };
+    clients.broadcast('/poll', activeInfo.accountName, 'newActive', payload);
     callback(false);
   });
 };
@@ -83,7 +84,7 @@ const removePoll = ({ pollId, isDeletion, userId }, callback) => {
     },
     respond = () => {
       if (--numOperations > 0) return;
-      notifyClients(userId, (err) => {
+      notifyClients(userId, pollId, (err) => {
         callback(false);
       });
     };

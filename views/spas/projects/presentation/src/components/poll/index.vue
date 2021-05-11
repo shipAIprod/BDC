@@ -11,6 +11,9 @@
         backgroundImage: `url(${presentationBackground})`
       }"
     >  <!-- @todo: Replace all constants with vars in page settings store, poll store, etc -->
+      <div v-if="!pollId" class="not-found-warning">
+        The poll you are looking for might have been removed or is unavailable.
+      </div>
       <div
         class="ex-poll-head"
         :class="{
@@ -22,7 +25,7 @@
           <img :src="require(`@/assets/img/answerimg2.jpg`)" alt="Poll title image">
         </div>
         <div class="ex-poll-headcopy">
-          <div v-if="type === 'poll' && !hideResults && showAudience" class="total-votes">
+          <div v-if="pollId && type === 'poll' && !hideResults && showAudience" class="total-votes">
             <svg-icon icon="audience"></svg-icon>
             <span>{{ totalVotes }}</span>
           </div>
@@ -38,7 +41,7 @@
           <img :src="logo" alt="User Logo" />
         </div>
       </div>
-      <div v-if="type === 'poll'" class="ex-poll-answers"
+      <div v-if="pollId && type === 'poll'" class="ex-poll-answers"
        :class="{
         'ex-poll-answers-dense': multiAnswer === 'dense',
         'ex-poll-answers-denser': multiAnswer === 'denser'
@@ -50,13 +53,13 @@
         </template>
       </div>
       <word-cloud
-        v-if="type === 'wordCloud'"
+        v-if="pollId && type === 'wordCloud'"
         :overlayMode="!!presentationBackground"
         >
       </word-cloud>
 
       <questions-answer
-        v-if="type === 'qa'"
+        v-if="pollId && type === 'qa'"
         :overlayMode="!!presentationBackground"
       >
       </questions-answer>
@@ -88,6 +91,9 @@ export default {
       'qaThemeColorCode',
       'hideResults',
       'showAudience'
+    ]),
+    ...mapGetters('poll', [
+      'pollId'
     ]),
     ...mapState({
       logo: (state) => state.user.logo,
@@ -242,6 +248,11 @@ export default {
 }
 .darktheme .ex-poll-sponsor {
   background-color: #2F323B;
+}
+
+.not-found-warning {
+  color: #f28c8c;
+  font-size: 20px;
 }
 
 @media only screen and (max-width: 1200px) {

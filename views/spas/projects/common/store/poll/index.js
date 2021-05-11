@@ -587,6 +587,9 @@ export default {
           commit('setIsFreeAccount', isFreeAccount);
         }
       } catch (e) {
+        if ((e.response || {}).status === 404) {
+          commit('setPollId', null);
+        }
         Sentry.captureException(e);
       }
     },
@@ -796,10 +799,12 @@ export default {
     },
     setNewActivePoll({ state, dispatch, commit }, data) {
       console.log('setNewActivePoll', data);
-      if (!data.payload) {
+      if (state.pollId === (data.payload || {}).removedPollId) {
+        commit('setPollId', null);
+      }
+      if (!data.payload || !data.payload.id) {
         commit('setActive', false);
       } else {
-        console.log('state.viewType', state.viewType,data.payload.id, state.pollId );
         if (state.viewType === 'presentation') {
           commit('setActive', data.payload.id === state.pollId);
         } else {
