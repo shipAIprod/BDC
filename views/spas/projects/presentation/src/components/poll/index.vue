@@ -29,7 +29,7 @@
             <svg-icon icon="audience"></svg-icon>
             <span>{{ totalVotes }}</span>
           </div>
-          <h2 :style="{
+          <h2 v-if="pollId" :style="{
             color: fontColor !== 'multiColor' && fontColor || type === 'wordCloud' && wcThemeColorCode || type === 'qa' && qaThemeColorCode || '#000000',
             'font-family': fontFamily
           }">{{ question }}</h2>
