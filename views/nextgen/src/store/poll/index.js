@@ -495,9 +495,10 @@ export default {
     timeExpired({commit}) {
       commit('disableVoting');
     },
-    async vote({dispatch, getters, state}, {recaptchaToken, registerVote}) {
+    async vote({dispatch, getters, state, commit}, {recaptchaToken, registerVote}) {
       dispatch('completeVoting');
       const options = getters.selectedOptions;
+      !getters.showMultiVote && options.length === 1 && commit('toggleSelection', options[0].id);
       try {
         for (const {id: optionId} of options) {
           const data = {
