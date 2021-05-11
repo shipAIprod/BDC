@@ -244,27 +244,36 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
     }
   }
 
+  function computeDisplayPercentages() {
+    let runningTotal = 0;
+    let previousValue = 0;
+    Object.entries(votesByOptionId).map(([id, option]) => {
+      runningTotal += option.percentage;
+      option.displayPercent = Math.round(runningTotal);
+    });
+    Object.entries(votesByOptionId).map(([id, option]) => {
+      runningTotal = option.displayPercent;
+      option.displayPercent -= previousValue;
+      previousValue = runningTotal;
+    });
+  }
+
   function parsePartialPollResultsInfo(votesDelta) {
-    for (var optionId in votesDelta) {
-      var votes = votesByOptionId['id' + optionId];
-      if (typeof votes === 'undefined' ||
-        isNaN(Number(votesDelta[optionId]))) continue;
-      votes.count += votesDelta[optionId];
-      totalVotes += votesDelta[optionId];
+    for (const optionId in votesDelta) {
+      Object.entries(votesByOptionId).map(([id, option]) => {
+        if (id === 'id' + optionId) {
+          option.percentage = ((option.percentage * totalVotes / 100) + votesDelta[optionId]) / (totalVotes + votesDelta[optionId]) * 100;
+          totalVotes += votesDelta[optionId];
+        }
+      });
+      Object.entries(votesByOptionId).map(([id, option]) => {
+        if (id !== 'id' + optionId) {
+          option.percentage = (option.percentage * (totalVotes - votesDelta[optionId]) / 100) / (totalVotes) * 100;
+        }
+      });
     }
-    var totalPercentage = 0;
-    var option;
-    for (option in votesByOptionId) {
-      votesByOptionId[option].percentage = Math.round(votesByOptionId[option].count / totalVotes * 100);
-      while ((totalPercentage + votesByOptionId[option].percentage) > 100) {
-        --votesByOptionId[option].percentage;
-      }
-      totalPercentage += votesByOptionId[option].percentage;
-    }
-    while (totalPercentage < 100) {
-      ++votesByOptionId[option].percentage;
-      totalPercentage += votesByOptionId[option].percentage;
-    }
+
+    computeDisplayPercentages();
   }
 
   function parseFullPollResultsInfo(voteData) {
@@ -560,7 +569,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
     model.votes = [];
     for (var i = 0; i < optionData.length; ++i) {
       if (typeof votesByOptionId['id' + optionData[i].id] !== 'undefined') {
-        model.votes.push(votesByOptionId['id' + optionData[i].id].percentage);
+        model.votes.push(votesByOptionId['id' + optionData[i].id].displayPercent || votesByOptionId['id' + optionData[i].id].percentage);
       } else {
         model.votes.push(0);
       }

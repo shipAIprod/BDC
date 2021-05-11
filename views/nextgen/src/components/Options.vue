@@ -139,7 +139,6 @@ export default {
         recaptchaToken: null,
         registerVote: this.registerVote
       });
-      !this.showMultiVote && this.toggleSelection(option.id);
       if (!this.showMultiVote && option.nextLink) {
         window.location.href = option.nextLink;
       }
