@@ -589,6 +589,7 @@ export default {
       } catch (e) {
         if ((e.response || {}).status === 404) {
           commit('setPollId', null);
+          commit('setPreviousPoll', false);
         }
         Sentry.captureException(e);
       }
