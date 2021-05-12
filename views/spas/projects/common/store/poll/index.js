@@ -802,6 +802,7 @@ export default {
       console.log('setNewActivePoll', data);
       if (state.pollId === (data.payload || {}).removedPollId) {
         commit('setPollId', null);
+        commit('setPreviousPoll', false);
       }
       if (!data.payload || !data.payload.id) {
         commit('setActive', false);

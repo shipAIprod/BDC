@@ -11,7 +11,6 @@
       <a href="#" class="btn btn-outline" @click="changeActiveState">
         <svg-icon :icon="isActive ? 'pause' : 'play'"></svg-icon>
       </a>
-      {{pollId}}
       <a href="#" class="btn btn-outline" :class="{'btn-disabled': !hasPreviousPoll || !pollId}" @click="loadPreviousPoll">
         <svg-icon icon="angle-left" :colorClass="hasPreviousPoll ? 'white' : 'disabled'"></svg-icon>
       </a>
