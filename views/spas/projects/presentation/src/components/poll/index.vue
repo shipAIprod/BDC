@@ -225,7 +225,7 @@ export default {
 
 .ex-poll-sponsor {
   position: absolute;
-  right: -5px;
+  right: 0;
   top: -5px;
   width: 150px;
   max-width: 150px;
@@ -237,6 +237,7 @@ export default {
   color: #000;
   img {
     position: absolute;
+    margin-left: 5px;
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
