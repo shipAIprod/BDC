@@ -70,8 +70,8 @@ var SettingsController = function(urls, request, storage) {
         logo = urls.assetsLink + response.uploadedFile;
 
         request.put({
-          url: urls.userLogo,
-          data: { logo: logo },
+          url: urls.assignAsset + 'logo',
+          data: { assetPath: logo },
         }, function(err, data) {
           // TODO: Check err
           storage.set('logo', logo);

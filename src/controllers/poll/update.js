@@ -345,7 +345,7 @@ const setProperty = async ({ propertyName, value, pollId }) => {
   try {
     const params = {};
     params[propertyName] = value;
-    if (['profanityFilterEnabled', 'anonymousVoting'].indexOf(propertyName) !== -1) {
+    if (['profanityFilterEnabled', 'anonymousVoting', 'feedbackModerationEnabled'].indexOf(propertyName) !== -1) {
       await setPollDDBProperty(pollId, propertyName, value);
     }
     await PollSetting.update(params, {

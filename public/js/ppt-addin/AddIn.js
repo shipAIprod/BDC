@@ -10,7 +10,7 @@ var AddIn = (function($, Office, storage, UiNotification, urls, request) {
           timeout: true
         });
       }
-      location.href = url;
+      window.location.href = url;
     });
   }
 

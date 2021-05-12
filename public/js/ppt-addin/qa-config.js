@@ -6,38 +6,13 @@ var QAConfig = function(SettingsController, Config, storage) {
   var qaPoll = 'qaPoll';
 
   function initializeActionHandlers() {
-    $('.btn-mcolortheme').on('click', function(e) {
+    $('a.btn-theme').on('click', function(e) {
       e.preventDefault();
+      e.stopPropagation();
+      var $target = $(e.target).hasClass('circle') ? $(e.target).parent('.btn-theme') : $(e.target);
+      var themeName = $target.data('theme');
       if (!isGeneral || (isGeneral && Config.currentTab() === qaPoll)) {
-        SettingsController.set('qaTheme', 'default');
-      }
-    });
-
-    $('.btn-bluetheme').on('click', function(e) {
-      e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentTab() === qaPoll)) {
-        SettingsController.set('qaTheme', 'bluetheme');
-      }
-    });
-
-    $('.btn-goldtheme').on('click', function(e) {
-      e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentTab() === qaPoll)) {
-        SettingsController.set('qaTheme', 'goldtheme');
-      }
-    });
-
-    $('.btn-bwtheme').on('click', function(e) {
-      e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentTab() === qaPoll)) {
-        SettingsController.set('qaTheme', 'bwtheme');
-      }
-    });
-
-    $('.btn-greentheme').on('click', function(e) {
-      e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentTab() === qaPoll)) {
-        SettingsController.set('qaTheme', 'greentheme');
+        SettingsController.set('qaTheme', themeName);
       }
     });
 
@@ -95,25 +70,12 @@ var QAConfig = function(SettingsController, Config, storage) {
 
     if (!isGeneral || Config.currentTab() === qaPoll) {
       $('.list-colordots a').removeClass('active');
-
-      switch (SettingsController.get('qaTheme')) {
-        case 'bluetheme':
-          $('.btn-bluetheme').addClass('active');
-          break;
-        case 'goldtheme':
-          $('.btn-goldtheme').addClass('active');
-          break;
-        case 'bwtheme':
-          $('.btn-bwtheme').addClass('active');
-          break;
-        case 'greentheme':
-          $('.btn-greentheme').addClass('active');
-          break;
-        case 'default':
-        default:
-          $('.btn-mcolortheme').addClass('active');
-          break;
-      }
+      var themeName = SettingsController.get('qaTheme');
+      $('.qa-type a.btn-theme').each(function() {
+        if ($(this).data('theme') === themeName) {
+          $(this).addClass('active');
+        }
+      });
     }
   }
 

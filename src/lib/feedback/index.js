@@ -3,13 +3,15 @@ import BallotError from '../../lib/errors/BallotError';
 
 export const remove = async function (feedbackId) {
   try {
-    return await ddb.delete({
+    const { Attributes: feedback } = await ddb.delete({
       TableName: 'feedback',
       Key: {
-        feedbackId,
+        feedbackId
       },
+      ReturnValues: 'ALL_OLD'
     }).promise();
+    return feedback;
   } catch (e) {
     throw new BallotError({ message: e, id: 'REMOVE_FEEDBACK', statusCode: 500 });
   }
-}
+};

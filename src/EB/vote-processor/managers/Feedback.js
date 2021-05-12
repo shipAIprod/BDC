@@ -129,6 +129,8 @@ async function processFeedback(feedbackInfo, callback) {
     feedbackId: feedbackId,
     pollId: +feedbackInfo.pollId,
     receivedTimeStamp: timeReceived,
+    author: feedbackInfo.voterId,
+    authorName: feedbackInfo.authorName || '',
     state: await common.isProfane(feedbackInfo) ? 'profane' : 'unread',
     isAnonymous: await common.isAnonymous(feedbackInfo) ? 1 : 0,
     source: feedbackInfo.source,

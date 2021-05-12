@@ -352,10 +352,10 @@ const changePhoneNumber = [
         email,
         isTest
       });
-      
+
       req.body.phoneNumber = phoneNumber.replace(`+${countryCodeNumeric}`, '');
 
-      await userSettingLib.updateByUserId({ 
+      await userSettingLib.updateByUserId({
         userId,
         data: {
           phoneSID

@@ -282,17 +282,17 @@ const getAdjacentPollByPollId = (pollId, cb, next = true) => {
     }
 
     let queryCondition = {
-      [Op.lt]: poll.position
+      [Op.gt]: poll.position
     };
     const orderCondition = [
-      ['position', 'DESC']
+      ['position', 'ASC']
     ];
 
     if (next) {
       queryCondition = {
-        [Op.gt]: poll.position
+        [Op.lt]: poll.position
       };
-      orderCondition[0][1] = 'ASC';
+      orderCondition[0][1] = 'DESC';
     }
 
     Poll.findOne({

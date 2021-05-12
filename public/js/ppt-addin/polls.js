@@ -48,8 +48,8 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
       e.preventDefault();
       e.stopPropagation();
       currentPollId = $(this).closest('.poll').data('pollid') || currentPollId;
+      if (!currentPollId) return;
       storage.set('currentPollId', currentPollId, true);
-      console.log('presentation', urls.presentation + '?id=' + currentPollId);
       if (googleSlidesReady()) {
         PostMessage.send({'insert': true, href: urls.serverOrigin + urls.presentation + '?id=' + currentPollId}, 'https://docs.google.com');
       } else {

@@ -1,0 +1,90 @@
+@import 'reboot';
+@import 'variables';
+@import 'mixins';
+
+html {
+    font-size: 16px;
+}
+body {
+    font-family: $font;
+    font-weight: 400;
+    font-size: 16px;
+    color: $main;
+}
+p {
+    line-height: 1.65em;
+}
+h1, h2, h3, h4, h5, h6 {
+    font-family: $font;
+    font-weight: 500;
+}
+table {
+    width: 100%;
+}
+a {
+    color: $color-brand;
+}
+a {
+    transition: color .2s, background-color .2s;
+    &:hover {
+        text-decoration: none;
+    }
+    &:focus {
+        outline: none;
+        text-decoration: none;
+    }
+}
+.btn, button {
+    &:focus {
+        outline: none;
+    }
+}
+ul {
+    > li {
+        margin: 7px 0;
+    }
+}
+
+.nav-tabs {
+    list-style: none;
+    padding-left: 0;
+    display: flex;
+}
+.nav-item {
+    &+.nav-item {
+        margin-left: 16px;
+    }
+}
+.nav-link {
+    color: $color-g5;
+    transition: .2s color;
+    padding: 3px 0;
+    border-bottom: 2px solid transparent;
+    &:hover {
+        color: $main;
+    }
+    &.active {
+        color: $main;
+        border-bottom-color: $main;
+    }
+}
+
+.form-label {
+    margin-top: 16px;
+    margin-bottom: 8px;
+    line-height: 1.2em;
+    font-size: .9rem;
+    color: $color-g5;
+}
+.form-control {
+    display: block;
+    width: 100%;
+    border: 1px solid $color-g2;
+    border-radius: $form-roundness;
+    padding: 4px 12px;
+    transition: .2s border-color, box-shadow .25s ease-out;
+    &:hover {
+        border-color: $color-g4;
+        box-shadow: 0 2px 6px rgba(54,54,54,.1);
+    }
+}

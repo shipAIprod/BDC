@@ -14,12 +14,21 @@ var PageHandler = function (SettingsController, Config, AddinUI, GeneralConfig, 
       previousPage = currentPage;
       currentPage = '#general-config';
       showPage(currentPage);
+      getSettings();
     });
 
     $('.btn-back').on('click', function(e) {
       e.preventDefault();
       currentPage = previousPage;
       showPage(currentPage);
+    });
+  }
+
+  function getSettings() {
+    SettingsController.init({
+      idType: 'user'
+    }, function () {
+      PollConfig.init(true);
     });
   }
 
