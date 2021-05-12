@@ -94,6 +94,21 @@
               <input type="checkbox" class="switch fs-checkbox-element" aria-label="ON/OFF">
             </div>
           </div>
+          <div class="form-group-form switch-block">
+            <div class="form-group-label">
+              <p> Show Total Votes</p>
+            </div>
+            <div @click="togglePageSetting('showAudience')" :class="[{'fs-checkbox-checked': showAudience}, 'fs-checkbox fs-checkbox-toggle']">
+              <div class="fs-checkbox-marker">
+                <div class="fs-checkbox-flag"></div>
+                <span class="fs-checkbox-state fs-checkbox-state_on">ON</span>
+                <span class="fs-checkbox-state fs-checkbox-state_off">OFF</span>
+              </div>
+            </div>
+            <div class="fs-checkbox-element_wrapper">
+              <input type="checkbox" class="switch fs-checkbox-element" aria-label="ON/OFF">
+            </div>
+          </div>
         </div>
         <!-- Tab: Remote Control -->
         <div v-if="false"
@@ -131,7 +146,7 @@ export default {
       'showSettings',
       'fontFamily',
       'darkMode',
-      'multiColor'
+      'showAudience'
     ]),
     ...mapState('poll', [
       'pollType'
