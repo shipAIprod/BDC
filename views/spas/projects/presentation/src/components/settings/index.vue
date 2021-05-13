@@ -54,16 +54,18 @@
           <h5 v-if="pollType === 'poll'">Bar color</h5>
           <color-picker :colorsData="colorsData" :colorId="'barColor'" :position="'bottom'" v-if="pollType === 'poll'"></color-picker>
 
-          <h5>Background</h5>
+          <div v-if="!isEmbedded">
+            <h5>Background</h5>
 
-          <p class="form-label">Color:</p>
-          <color-picker :colorsData="colorsData" :colorId="'backgroundColor'" :position="'bottom'"></color-picker>
+            <p class="form-label">Color:</p>
+            <color-picker :colorsData="colorsData" :colorId="'backgroundColor'" :position="'bottom'"></color-picker>
 
-          <p class="form-label">Background Image</p>
-          <file-upload :type="'presentationBackground'" :imgSize="'1280x720px JPG or PNG'"></file-upload>
+            <p class="form-label">Background Image</p>
+            <file-upload :type="'presentationBackground'" :imgSize="'1280x720px JPG or PNG'"></file-upload>
 
-          <p class="form-label">Logo Image</p>
-          <file-upload :type="'logo'" :imgSize="'300x140px JPG or PNG'"></file-upload>
+            <p class="form-label">Logo Image</p>
+            <file-upload :type="'logo'" :imgSize="'300x140px JPG or PNG'"></file-upload>
+          </div>
 
           <h5>Text</h5>
 
@@ -146,7 +148,8 @@ export default {
       'showSettings',
       'fontFamily',
       'darkMode',
-      'showAudience'
+      'showAudience',
+      'isEmbedded'
     ]),
     ...mapState('poll', [
       'pollType'

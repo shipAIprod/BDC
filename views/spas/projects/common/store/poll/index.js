@@ -84,6 +84,7 @@ const state = {
   permissions: window.permissions,
   isFreeAccount: false,
   group: '',
+  trustedDomains: [],
   wordCloudData: [],
   qaData: [],
   colorCache: {},
@@ -149,7 +150,7 @@ export default {
     headerEnabled(state) {
       return state.activeLinkParams.includes('h=1');
     },
-    pollResultsByIdLink(state) {
+    getPollResultsByIdLink(state) {
       const domainNameSuffix = {
         prod: '',
         staging: 'qa',
@@ -309,6 +310,9 @@ export default {
     setBackground(state, background) {
       state.background = background;
     },
+    setTrustedDomains(state, domains) {
+      state.trustedDomains = domains;
+    },
     setWordCloudListURL(state, accountName) {
       state.wordCloudListURL = `${state.templateLinks.userBase}/${accountName}/poll/${state.pollId}/wordcloud`;
     },
@@ -417,24 +421,31 @@ export default {
         }
         return option;
       });
-      console.log('updateOptionsResult', state.options, state.totalVotes);
     },
     updateOptionsResultFromVotes(state, votes) {
       for (const optionId in votes) {
-        state.options = state.options.map((option) => {
-          if (option.id === +optionId) {
-            option.percent = ((option.percent * state.totalVotes / 100) + votes[optionId]) / (state.totalVotes + votes[optionId]) * 100;
-            state.totalVotes += votes[optionId];
-          }
-          return option;
-        });
-        state.options = state.options.map((option) => {
-          if (option.id !== +optionId) {
-            option.percent = (option.percent * (state.totalVotes - votes[optionId]) / 100) / (state.totalVotes) * 100;
-          }
-          return option;
-        });
+        if (!state.options.some(opt => opt.id === +optionId)) {
+          delete votes[optionId];
+        }
       }
+
+      const oldTotal = state.totalVotes;
+      const newVotes = Object.values(votes).reduce((res, curr) => res + curr, 0);
+      const newTotal = oldTotal + newVotes;
+
+      for (const opt of state.options) {
+        const optionId = Object.keys(votes).find(id => opt.id === +id);
+
+        const votesBefore = Math.round((opt.percent / 100) * oldTotal);
+
+        if (optionId) {
+          const votesAfter = votesBefore + votes[optionId];
+          opt.percent = (votesAfter / newTotal) * 100;
+        } else {
+          opt.percent = (votesBefore / newTotal) * 100;
+        }
+      }
+      state.totalVotes = newTotal;
     },
     computeDisplayPercentages(state) {
       let runningTotal = 0;
@@ -481,6 +492,7 @@ export default {
           poll_setting: settings,
           position
         } = data;
+        console.log('savePollSettings', pollId)
         commit('setPollId', pollId);
         commit('setActive', isActive);
         commit('setQuestion', question);
@@ -508,29 +520,26 @@ export default {
     },
     async toggleActive({ state }) {
       if (!state.permissions.canStartStopPolls) return;
-      await axios.post(
-        `${state.isActive ? state.templateLinks.stopPoll : state.templateLinks.startPoll}?id=${state.pollId}`,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${utils.token()}`
-          }
+      utils.embedCode() ?
+      await axios.post(`${state.isActive ? state.templateLinks.stopPoll : state.templateLinks.startPoll}?id=${state.pollId}&eId=${utils.embedCode()}`, {}) :
+      await axios.post(`${state.isActive ? state.templateLinks.stopPoll : state.templateLinks.startPoll}?id=${state.pollId}`, {}, {
+        headers: {
+          Authorization: `Bearer ${utils.token()}`
         }
-      );
+      });
     },
     async getNextPollId({ state }) {
       const {
         data: {
           nextPollId
         }
-      } = await axios.get(
-        `${state.templateLinks.nextPoll}?id=${state.pollId}`,
-        {
+      } = utils.embedCode() ?
+        await axios.get(`${state.templateLinks.nextPoll}?id=${state.pollId}&eId=${utils.embedCode()}`) :
+        await axios.get(`${state.templateLinks.nextPoll}?id=${state.pollId}`, {
           headers: {
             Authorization: `Bearer ${utils.token()}`
           }
-        }
-      );
+        });
       return nextPollId;
     },
     async getPreviousPollId({ state }) {
@@ -538,14 +547,13 @@ export default {
         data: {
           prevPollId
         }
-      } = await axios.get(
-        `${state.templateLinks.previousPoll}?id=${state.pollId}`,
-        {
+      } = utils.embedCode() ?
+        await axios.get(`${state.templateLinks.previousPoll}?id=${state.pollId}&eId=${utils.embedCode()}`) :
+        await axios.get(`${state.templateLinks.previousPoll}?id=${state.pollId}`, {
           headers: {
             Authorization: `Bearer ${utils.token()}`
           }
-        }
-      );
+        });
       return prevPollId;
     },
     async loadPollSettings({state, commit, dispatch}) {
@@ -572,14 +580,20 @@ export default {
               pollInfo,
               isFreeAccount
             }
-          } = await axios.get(
-            `${state.pollSettingsLink}?id=${state.pollId}`,
-            {
+          } = utils.embedCode() ?
+            await axios.get(`${state.pollSettingsLink}?id=${state.pollId}&eId=${utils.embedCode()}`, {
+              params: {
+                timestamp: new Date().getTime()
+              }
+            }) :
+            await axios.get(`${state.pollSettingsLink}?id=${state.pollId}`, {
+              params: {
+                timestamp: new Date().getTime()
+              },
               headers: {
                 Authorization: `Bearer ${utils.token()}`
               }
-            }
-          );
+            });
           if (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId)) {
             return commit('setActive', false);
           }
@@ -598,7 +612,7 @@ export default {
       try {
         const {
           data
-        } = await axios.get(getters.pollResultsByIdLink);
+        } = await axios.get(getters.getPollResultsByIdLink);
         if (!data) return;
         const {
           percentages,
@@ -607,6 +621,19 @@ export default {
         commit('updateOptionsResult', percentages);
         commit('updateTotalVotes', total);
         commit('computeDisplayPercentages');
+      } catch (e) {
+        Sentry.captureException(e);
+      }
+    },
+    async loadTrustedDomains({ commit, state }) {
+      try {
+        const {
+          data
+        } = await axios.get(state.templateLinks.trustedDomainsURL);
+        if (!data) return;
+        commit('setTrustedDomains' +
+          '' +
+          '', data.map((d) => d.url));
       } catch (e) {
         Sentry.captureException(e);
       }

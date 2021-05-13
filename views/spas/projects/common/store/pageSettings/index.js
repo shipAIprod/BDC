@@ -9,7 +9,8 @@ const state = {
   properties: {},
   urls: JSON.parse(window.urls),
   saveRequest: undefined,
-  themeColor: {}
+  themeColor: {},
+  embedded: false
 };
 
 const initialStateCopy = JSON.parse(JSON.stringify(state));
@@ -64,6 +65,9 @@ export default {
     },
     chartThemeColorCode(state) {
       return state.properties.chartThemeColorCode;
+    },
+    isEmbedded(state) {
+      return state.embedded;
     }
   },
   mutations: {
@@ -87,6 +91,9 @@ export default {
       state.properties.wcThemeColorCode = state.properties.wordCloudTheme && themes[state.properties.wordCloudTheme];
       state.properties.qaThemeColorCode = state.properties.qaTheme && themes[state.properties.qaTheme];
       state.properties.chartThemeColorCode = state.properties.chartColor && themes[state.properties.chartColor];
+    },
+    setEmbedded(state, value) {
+      state.embedded = value;
     }
   },
   actions: {
@@ -103,16 +110,16 @@ export default {
     },
     async loadPageSettings({ state, commit, getters }) {
       try {
+        commit('setEmbedded', !!utils.embedCode());
         const {
           data: propertiesString
-        } = await axios.get(
-          `${state.urls.pageSettings}?id=${getters['poll/pollId']}`,
-          {
+        } = utils.embedCode() ?
+          await axios.get(`${state.urls.pageSettings}?id=${getters['poll/pollId']}&eId=${utils.embedCode()}`) :
+          await axios.get(`${state.urls.pageSettings}?id=${getters['poll/pollId']}`, {
             headers: {
               Authorization: `Bearer ${utils.token()}`
             }
-          }
-        );
+          });
         commit('setProperties', JSON.parse(propertiesString));
         commit('setThemeColor');
       } catch (e) {
@@ -128,17 +135,18 @@ export default {
         clearTimeout(this.saveRequest);
       }
       this.saveRequest = setTimeout(async () =>
-        await axios.post(
-          `${state.urls.pageSettings}?id=${getters['poll/pollId']}`,
-          {
+        utils.embedCode() ?
+          await axios.post(
+          `${state.urls.pageSettings}?id=${getters['poll/pollId']}&eId=${utils.embedCode()}`, {
             settings: state.properties
-          },
-          {
+          }) :
+          await axios.post(`${state.urls.pageSettings}?id=${getters['poll/pollId']}`, {
+            settings: state.properties
+          }, {
             headers: {
               Authorization: `Bearer ${utils.token()}`
             }
-          }
-        ), DEBOUNCE_PERIOD
+          }),
       );
     },
     resetStateData({ state }) {
