@@ -37,11 +37,16 @@ const debounce = (func, wait, immediate) => {
     timeout = setTimeout(later, wait);
     if (callNow) func.apply(context, args);
   };
-}
+};
+
+const embedCode = () => {
+  return getQueryParam('eId');
+};
 
 export default {
   getQueryParam,
   token,
   wait,
-  debounce
+  debounce,
+  embedCode
 };

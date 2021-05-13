@@ -59,14 +59,13 @@ export default {
             eventCode,
             logo
           }
-        } = await axios.get(
-          `${state.urls.userData}`,
-          {
+        } = utils.embedCode() ?
+          await axios.get(`${state.urls.userData}?eId=${utils.embedCode()}`) :
+          await axios.get(`${state.urls.userData}`, {
             headers: {
               Authorization: `Bearer ${utils.token()}`
             }
-          }
-        );
+          });
         commit('setPhoneNumber', {
           phoneNumber,
           formattedPhoneNumber
@@ -144,14 +143,13 @@ export default {
           data: {
             img
           }
-        } = await axios.get(
-          `${state.urls.QRCodeLink}${state.eventCode}`,
-          {
+        } = utils.embedCode() ?
+          await axios.get(`${state.urls.QRCodePresentationLink}${state.eventCode}?eId=${utils.embedCode()}`) :
+          await axios.get(`${state.urls.QRCodePresentationLink}${state.eventCode}`, {
             headers: {
               Authorization: `Bearer ${utils.token()}`
             }
-          }
-        );
+          });
         commit('setQRCode', img);
       } catch (e) {
         throw new BallotError({
