@@ -96,7 +96,7 @@
               <input type="checkbox" class="switch fs-checkbox-element" aria-label="ON/OFF">
             </div>
           </div>
-          <div class="form-group-form switch-block">
+          <div class="form-group-form switch-block" v-if="pollType === 'poll'">
             <div class="form-group-label">
               <p> Show Total Votes</p>
             </div>

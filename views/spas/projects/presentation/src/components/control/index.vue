@@ -8,7 +8,7 @@
         <a href="#" class="btn btn-outline" @click="goToPPTAddinPollsPage" v-if="inPPT">
         <fa-icon icon="list-ul" />
       </a>
-      <a href="#" class="btn btn-outline" @click="changeActiveState">
+      <a href="#" class="btn btn-outline" @click="changeActiveState" v-if="canStartStopPolls">
         <svg-icon :icon="isActive ? 'pause' : 'play'"></svg-icon>
       </a>
       <a href="#" class="btn btn-outline" :class="{'btn-disabled': !hasPreviousPoll || !pollId}" @click="loadPreviousPoll">
@@ -79,7 +79,8 @@ export default {
       isActive: (state) => state.poll.isActive,
       accountName: (state) => state.user.accountName,
       position: (state) => state.poll.position,
-      hasPreviousPoll: (state) => state.poll.hasPreviousPoll
+      hasPreviousPoll: (state) => state.poll.hasPreviousPoll,
+      canStartStopPolls: (state) => (state.poll.permissions || {}).canStartStopPolls || false
     })
   },
   created() {
