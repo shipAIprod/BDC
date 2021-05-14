@@ -824,8 +824,6 @@ i {
   -webkit-box-flex: 1;
   -ms-flex: 1 1 auto;
   flex: 1 1 auto;
-  min-height: 284px;
-  max-height: 318px;
 }
 
 .polls__list--empty {
