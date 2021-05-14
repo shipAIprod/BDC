@@ -84,6 +84,7 @@ body {
 }
 body {
   background-color: rgba(38, 38, 51, 0.08);
+  display: flex;
 }
 .pluginui {
   margin: var(--top-margin);
@@ -92,6 +93,7 @@ body {
   max-width: var(--app-width);
   margin-left: auto;
   margin-right: auto;
+  width: 90%;
 }
 .polls__list {
   height: 100%;
