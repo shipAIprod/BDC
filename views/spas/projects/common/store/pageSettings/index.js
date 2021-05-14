@@ -128,6 +128,8 @@ export default {
             }
           });
         commit('setProperties', JSON.parse(propertiesString));
+        typeof state.properties.showInstructions === 'undefined' &&
+        commit('setProperty', { key: 'showInstructions', value: true }); // show instruction by default
         commit('setThemeColor');
       } catch (e) {
         throw new BallotError({
