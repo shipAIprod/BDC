@@ -239,7 +239,7 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
   function initialize() {
     Authentication.checkAuthorization(function(err, data) {
       if (err) return;
-      $('.polls').show();
+      $('.polls').css('display', 'flex');
       name = storage.get('name');
       initializeActionHandlers();
       initUI();
