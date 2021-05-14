@@ -79,7 +79,7 @@
           </select>
 
           <p class="form-label">Color</p>
-          <color-picker :colorsData="colorsData" :colorId="'fontColor'" :position="'top'" :multiColor="pollType === 'wordCloud'"></color-picker>
+          <color-picker :colorsData="colorsData" :colorId="'fontColor'" :position="isEmbedded ? 'bottom' : 'top'" :multiColor="pollType === 'wordCloud'"></color-picker>
 
           <div class="form-group-form switch-block">
             <div class="form-group-label">

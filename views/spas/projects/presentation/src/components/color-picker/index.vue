@@ -214,6 +214,9 @@ export default {
     color: #000000;
   }
 }
+::v-deep .vacp-color-inputs {
+  display: none;
+}
 </style>
 
 

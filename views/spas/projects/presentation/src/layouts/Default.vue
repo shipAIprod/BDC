@@ -167,6 +167,7 @@ export default {
   display: flex;
   align-items: center;
   padding-right: $wrapper-padding;
+  justify-content: center;
   &.hide {
     display: none;
   }
