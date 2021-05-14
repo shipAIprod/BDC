@@ -88,14 +88,14 @@ body {
 .pluginui {
   margin: var(--top-margin);
   border-radius: var(--elements-roundness);
-  /* height: calc(100vh - 32px); */
+  height: calc(100% - 32px);
   max-width: var(--app-width);
   margin-left: auto;
   margin-right: auto;
 }
 .polls__list {
-  height: 57.7vh;
-  overflow: scroll;
+  height: 100%;
+  overflow-y: scroll;
 }
 .polls__foot {
   border-top: none;
