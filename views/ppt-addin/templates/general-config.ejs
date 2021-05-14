@@ -31,13 +31,6 @@
               -->
             </li>
             <li>
-              <div class="list-opts__switch">
-                <label for="show-audience">
-                  <input type="checkbox" class="switch switch--audience" name="show-audience" /> Show Total Votes
-                </label>
-              </div>
-            </li>
-            <li>
               <p class="list-opts__label">Upload logo</p>
               <div class="upload-logo">
                 <!-- Upload logo widget -->
@@ -81,6 +74,11 @@
           <div class="tab-content">
             <!-- Tab 1: Poll -->
             <div role="tabpanel" class="tab-pane active poll-type" id="poll">
+              <div class="list-opts__switch">
+                <label for="show-audience">
+                  <input type="checkbox" class="switch switch--audience" name="show-audience" /> Show Total Votes
+                </label>
+              </div>
               <%- include('../components/poll-config') %>
             </div>
             <!-- Tab 2: Open Ended -->
