@@ -1,6 +1,9 @@
 <template>
   <main class="ex" :class="{'darktheme': darkMode}">
-    <div class="ex-side">
+    <div class="preloader-container" v-if="!isLoaded">
+      <svg-icon icon="preloader"></svg-icon>
+    </div>
+    <div class="ex-side" :class="{'hide': !showInstructions }">
       <info-side />
     </div>
     <div class="ex-content">
@@ -8,7 +11,7 @@
     </div>
     <Control />
     <Settings v-if="showSettings" />
-    <Instructions v-if="showInstructions" />
+<!--    <Instructions v-if="showInstructions" />-->
     <notifications group="general" position="top right" />
   </main>
 </template>
@@ -18,8 +21,9 @@ import Control from '../components/control';
 import InfoSide from '../components/info-side';
 import Poll from '../components/poll';
 import Settings from '../components/settings';
-import Instructions from '../components/instructions';
+// import Instructions from '../components/instructions';
 import utils from '../../../common/utils';
+import SvgIcon from '../components/svg-icon';
 import { mapActions, mapGetters, mapState, mapMutations } from 'vuex';
 
 export default {
@@ -28,10 +32,12 @@ export default {
     InfoSide,
     Poll,
     Settings,
-    Instructions
+    SvgIcon
+    // Instructions
   },
   data() {
     return {
+      loaded: false,
       connectionQueue: []
     }
   },
@@ -51,6 +57,9 @@ export default {
     ...mapMutations('poll', [
       'setPollId',
       'setWebsocketSetup'
+    ]),
+    ...mapMutations([
+      'setLoaded'
     ])
   },
   computed: {
@@ -68,7 +77,8 @@ export default {
       'showSettings',
       'showInstructions',
       'accountNameWebsocketRequests',
-      'darkMode'
+      'darkMode',
+      'isLoaded'
     ]),
     ...mapGetters([
       'websocketConnected'
@@ -130,8 +140,9 @@ export default {
           await this.loadPollResults();
       }
       await this.loadPageSettings();
+      this.setLoaded(true);
     } catch (e) {
-      console.log('test', e);
+      this.setLoaded(true);
       this.$notify({
         group: 'general',
         title: 'Unable to load the poll',
@@ -156,6 +167,9 @@ export default {
   display: flex;
   align-items: center;
   padding-right: $wrapper-padding;
+  &.hide {
+    display: none;
+  }
 }
 .ex-content {
   flex: 1 1 auto;
@@ -164,6 +178,20 @@ export default {
 .darktheme {
   background-color: #2F323B;
   color: white;
+}
+.preloader-container {
+  position: absolute;
+  background: #ffffffd9;
+  height: 100%;
+  width: 100%;
+  z-index: 9;
+  ::v-deep svg {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    position: absolute;
+  }
 }
 
 @media only screen and (max-width: 1200px) {

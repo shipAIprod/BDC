@@ -1,5 +1,5 @@
 <template>
-  <div class="instr" :class="{ show: showInstructions }">
+  <div class="instr" :class="{ show: false }">
     <button class="btn-close" @click="togglePageSetting('showInstructions');">
       <svg-icon icon="close"></svg-icon>
     </button>

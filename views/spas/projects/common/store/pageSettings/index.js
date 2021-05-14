@@ -10,7 +10,8 @@ const state = {
   urls: JSON.parse(window.urls),
   saveRequest: undefined,
   themeColor: {},
-  embedded: false
+  embedded: false,
+  loaded: false
 };
 
 const initialStateCopy = JSON.parse(JSON.stringify(state));
@@ -68,6 +69,9 @@ export default {
     },
     isEmbedded(state) {
       return state.embedded;
+    },
+    isLoaded(state) {
+      return state.loaded;
     }
   },
   mutations: {
@@ -94,6 +98,9 @@ export default {
     },
     setEmbedded(state, value) {
       state.embedded = value;
+    },
+    setLoaded(state, value) {
+      state.loaded = value;
     }
   },
   actions: {
