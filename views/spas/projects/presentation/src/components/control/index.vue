@@ -92,6 +92,9 @@ export default {
     ...mapMutations('poll', [
       'setPollId'
     ]),
+    ...mapMutations([
+      'setLoaded'
+    ]),
     ...mapActions('poll', [
       'getNextPollId',
       'getPreviousPollId',
@@ -148,7 +151,9 @@ export default {
         if (this.position === 1) return;
         const pollId = await this.getNextPollId();
         await this.loadPoll(pollId);
+        this.setLoaded(true);
       } catch (e) {
+        this.setLoaded(true);
         this.$notify({
           group: 'general',
           title: 'Not found',
@@ -202,7 +207,9 @@ export default {
         const pollId = await this.getPreviousPollId();
         await this.loadPoll(pollId);
         await this.checkPreviousPoll();
+        this.setLoaded(true);
       } catch (e) {
+        this.setLoaded(true);
         this.$notify({
           group: 'general',
           title: 'Not found',
