@@ -265,7 +265,7 @@ export default {
 .ex-ctrl {
   position: fixed;
   left: 50px;
-  top: 92%;
+  top: calc(100% - 60px);
   background-color: rgba($main, .9);
   backdrop-filter: blur(3px);
   border-radius: $wrapper-padding;
