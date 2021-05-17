@@ -858,8 +858,8 @@ export default {
     },
     async checkPreviousPoll({ commit, dispatch }) {
       try {
-        await dispatch('getPreviousPollId');
-        commit('setPreviousPoll', true);
+        const pollId = await dispatch('getPreviousPollId');
+        pollId ? commit('setPreviousPoll', true) : commit('setPreviousPoll', false);
       } catch (e) {
         commit('setPreviousPoll', false);
       }
