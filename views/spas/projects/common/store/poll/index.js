@@ -543,6 +543,7 @@ export default {
       return nextPollId;
     },
     async getPreviousPollId({ state }) {
+      if (!state.pollId) return null;
       const {
         data: {
           prevPollId
