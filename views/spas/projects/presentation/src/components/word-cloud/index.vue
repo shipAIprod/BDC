@@ -90,6 +90,9 @@ export default {
       if (this.chart) {
         this.chart.dispose();
       }
+    },
+    mounted() {
+      am4core.addLicense('CH272562478');
     }
 }
 </script>

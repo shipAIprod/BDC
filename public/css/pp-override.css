@@ -214,7 +214,7 @@ body {
   margin-top: 2px;
 }
 .config {
-  min-height: var(--content-height);
+  /*min-height: var(--content-height);*/
   display: block;
   max-width: var(--config-width);
   margin: 0 auto;
@@ -291,4 +291,9 @@ body {
 .noty_theme__relax.noty_type__success {
   border: none;
   background-color: var(--primary-light);
+}
+
+#general-config .polls__pagination,
+#poll-config .polls__pagination {
+  display: none;
 }

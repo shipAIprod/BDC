@@ -11,7 +11,8 @@ const state = {
   saveRequest: undefined,
   themeColor: {},
   embedded: false,
-  loaded: false
+  loaded: false,
+  permissions: window.permissions
 };
 
 const initialStateCopy = JSON.parse(JSON.stringify(state));
@@ -140,6 +141,7 @@ export default {
       }
     },
     save({ state, getters }) {
+      if (!state.permissions.canStartStopPolls) return;
       if (this.saveRequest) {
         clearTimeout(this.saveRequest);
       }
