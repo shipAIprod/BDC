@@ -567,7 +567,8 @@ export default {
               WEBBackgroundURI: state.previewData.poll_setting.WEBBackgroundURI,
               fontId: state.previewData.poll_setting.fontId,
               WEBIsHorizontal: state.previewData.poll_setting.WEBIsHorizontal,
-              WEBMultiSelect: state.previewData.poll_setting.WEBMultiSelect
+              WEBMultiSelect: state.previewData.poll_setting.WEBMultiSelect,
+              cornerStyle: state.previewData.poll_setting.cornerStyle
             },
             poll_questions: [{
               question: state.previewData.poll_questions[0].question,
