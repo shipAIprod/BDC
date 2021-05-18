@@ -103,7 +103,7 @@ let PollSetting = database.define('poll_setting', {
   presentationBackground: {
     type: Sequelize.STRING,
     allowNull: true
-  }    
+  }
 }, {
   timestamps: false
 });
