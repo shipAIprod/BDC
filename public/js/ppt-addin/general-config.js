@@ -62,6 +62,7 @@ var GeneralConfig = function(SettingsController, storage, WCConfig, QAConfig, Po
   function updateLogoUI() {
     var logo = SettingsController.logo();
 
+    $('.site-logo').css('visibility', 'visible');
     if (logo) {
       $('#logo').attr('src', logo);
       $('.logo-swift-svg').hide();
