@@ -82,6 +82,11 @@ let PollSetting = database.define('poll_setting', {
     allowNull: false,
     defaultValue: 'Open Sans'
   },
+  cornerStyle: {
+    type: Sequelize.STRING,
+    allowNull: false,
+    defaultValue: 'round'
+  },
   WEBIsHorizontal: {
     type: Sequelize.BOOLEAN,
     defaultValue: false
@@ -94,10 +99,6 @@ let PollSetting = database.define('poll_setting', {
     type: Sequelize.STRING,
     allowNull: false,
     defaultValue: 'google'
-  },
-  presentationBackground: {
-    type: Sequelize.STRING,
-    allowNull: true
   }
 }, {
   timestamps: false
