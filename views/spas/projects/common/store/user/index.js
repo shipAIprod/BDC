@@ -70,7 +70,7 @@ export default {
           phoneNumber,
           formattedPhoneNumber
         });
-        commit('setLogo', logo);
+        commit('setLogo', logo || '');
         commit('setAccountName', accountName);
         commit('setEventCode', eventCode);
       } catch (e) {
