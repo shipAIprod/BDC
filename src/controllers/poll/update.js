@@ -60,6 +60,7 @@ const updatePollSettings = (data, clb) => {
     WEBTemplateName: WEB.selectedTemplate,
     WEBBackgroundURI: WEB.selectedBackground,
     fontId: WEB.fontId,
+    cornerStyle: WEB.cornerStyle,
     WEBIsHorizontal: WEB.isHorizontal,
     WEBMultiSelect: WEB.multiSelect,
     fontProvider: WEB.fontProvider,
