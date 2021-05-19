@@ -10,9 +10,10 @@ module.exports = {
       }
     }
   },
-  outputDir: '../../../../public/presentation', 
+  outputDir: '../../../../public/presentation',
   publicPath: process.env.VUE_APP_PUBLIC_PATH,
   indexPath: '../../views/presentation.ejs',
+  transpileDependencies: ['@amcharts', 'vue-accessible-color-picker'],
   configureWebpack: {
     plugins: [
       new WebpackMd5Hash()
