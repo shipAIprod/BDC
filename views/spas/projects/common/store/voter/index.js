@@ -144,8 +144,10 @@ export default {
           data: {
             body
           }
-        } = await axios.post(`${state.gamificationLinks.voterSignIn}/token`, {
-          externalToken: state.externalToken
+        } = await axios.post(`${state.gamificationLinks.voterSignIn}/token`, {}, {
+          headers: {
+            Authorization: `Bearer ${state.externalToken}`
+          }
         });
 
         const {
