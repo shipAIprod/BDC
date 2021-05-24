@@ -83,7 +83,7 @@ const AudienceController = (function($, noty, storage) {
   }
 
   function addFeedbackRow(data, tab, action, isExpanded) {
-    const authorName = data.authorName;
+    const authorName = typeof data.authorName === 'string' ? data.authorName.trim() : '';
     const letter = authorName ? authorName[0] : '';
     const $item = $('.templates .answer').clone();
     $item.find('.avatar').text(letter);
