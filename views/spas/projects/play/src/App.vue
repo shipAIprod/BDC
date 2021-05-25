@@ -116,7 +116,8 @@ export default {
       'isAuthenticated',
       'showAuthHeader',
       'view',
-      'showTimer'
+      'showTimer',
+      'externalToken'
     ]),
     ...mapGetters('poll', [
       'fontFamilyCSS',
@@ -196,7 +197,9 @@ export default {
       'switchView',
       'checkForValidSession',
       'loadHashSettings',
-      'loadHashSettingsView'
+      'loadHashSettingsView',
+      'getExternalToken',
+      'loginByToken'
     ]),
     ...mapMutations('voter', [
       'setHashSettings',
@@ -290,6 +293,9 @@ export default {
     });
     if (!await this.checkAuth()) {
       this.getGroup();
+      this.getExternalToken();
+      this.externalToken ?
+      this.loginByToken() :
       this.switchView('signup');
       return;
     }

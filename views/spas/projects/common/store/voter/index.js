@@ -1,6 +1,7 @@
 /* eslint-disable */
 import axios from 'axios';
 import UserToken from '../../classes/UserToken';
+import * as Sentry from '@sentry/vue';
 
 export default {
   namespaced: true,
@@ -14,6 +15,7 @@ export default {
     points: 0,
     rank: '',
     voterId: null,
+    externalToken: null,
     authorizationToken: null,
     isAuthenticated: false,
     showAuthHeader: false, // @todo make this configurable - will be false for BBL
@@ -123,11 +125,53 @@ export default {
     },
     setPeriod(state, period) {
       state.period = period || 30;
+    },
+    setExternalToken(state, token) {
+      console.log('token', token);
+      state.externalToken = token;
     }
   },
   actions: {
     switchView({ commit }, viewName) {
       commit('setView', viewName);
+    },
+    async loginByToken({ state, commit, rootState }) {
+      try {
+        if (!state.externalToken) {
+          return commit('setView', 'signup');
+        }
+        const {
+          data: {
+            body
+          }
+        } = await axios.post(`${state.gamificationLinks.voterSignIn}/token`, {}, {
+          headers: {
+            Authorization: `Bearer ${state.externalToken}`
+          }
+        });
+
+        const {
+          authorization_token: authorizationToken,
+          id: voterId,
+          errorMessage
+        } = JSON.parse(body);
+        if (errorMessage) {
+          commit('setError', errorMessage);
+          throw new Error(state.errorMessage);
+        }
+        if (!authorizationToken) {
+          return commit('setView', 'signup');
+        }
+        commit('setView', state.hashSettings.view || 'poll');
+        commit('setAuthorizationToken', authorizationToken);
+        commit('setVoterId', voterId);
+        commit('setAuthState', true);
+        commit('setAuthType', 'email'); //@todo add support for social networks
+        commit('setName', name);
+        commit('setAuthState', !!voterId);
+      } catch (e) {
+        throw new Error(e);
+      }
     },
     async signup({ state, commit, rootState }, {
       email,
@@ -171,6 +215,7 @@ export default {
         commit('setAuthState', !!voterId);
       } catch (e) {
         throw new Error(e);
+        Sentry.captureException(e);
       }
     },
     logout({ commit }) {
@@ -267,6 +312,11 @@ export default {
       timer && commit('setTimer', period);
       timer && commit('setPeriod', period);
       startTime && commit('setStartTime', startTime);
+    },
+    getExternalToken: ({ commit }) => {
+      const params = new URLSearchParams(window.location.search);
+      const externalToken = params.get('extToken') || '';
+      commit('setExternalToken', externalToken);
     }
   }
 };
