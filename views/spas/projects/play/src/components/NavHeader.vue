@@ -63,6 +63,7 @@ export default {
   }
 
   .grid-head {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     position: fixed;
     top: 0;
     left: 0;
@@ -140,5 +141,9 @@ export default {
 
   .grid-head .topnav > a.active:hover {
     background-color: transparent;
+  }
+
+  .style-cryms .grid-head .topnav {
+    flex-direction: row-reverse;
   }
 </style>

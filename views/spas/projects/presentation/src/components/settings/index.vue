@@ -76,6 +76,7 @@
             <option value="Open Sans">Open Sans</option>
             <option value="Helvetica">Helvetica</option>
             <option value="Muli">Muli</option>
+            <option value="Oswald">Oswald</option>
           </select>
 
           <p class="form-label">Color</p>
@@ -157,6 +158,11 @@ export default {
     ]),
     fontFamilySelection: {
       get() {
+        this.fontFamily && WebFont.load({
+          google: {
+            families: [this.fontFamily]
+          }
+        });
         return this.fontFamily || 'auto';
       },
       set(newValue) {

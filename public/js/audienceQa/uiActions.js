@@ -68,6 +68,10 @@ const uiActions = (function($) {
   function initTheme() {
     var group = getParameterByName('group');
     if (group) {
+      if (group === 'cryms') {
+        $('#myq-tab').addClass('active');
+        $('#myq').addClass('active show');
+      }
       if (group === 'rave') {
         $('.nav-tabs').addClass('rave-tabs');
       } else {
