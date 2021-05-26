@@ -121,7 +121,9 @@ export default {
       this.$refs.searchInput.focus();
     },
     onBlur() {
-      this.focus = false;
+      setTimeout(() => {
+        this.focus = false;
+      }, 500);
     }
   },
   created() {
