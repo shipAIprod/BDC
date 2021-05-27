@@ -586,7 +586,7 @@ ul {
   background-color: var(--result-bar-correct-bg);
 }
 
-.showresults .swpoll-vote {
+.show-results .swpoll-vote {
   background-color: var(--answer-show-bg);
 }
 
