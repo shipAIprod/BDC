@@ -594,8 +594,6 @@ ul {
   background-color: var(--answer-show-bg-bar);
 }
 
-.show-results .swpoll-vote {
-
 .isHorizontal {
   section {
     margin: 12px auto 0;
