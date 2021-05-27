@@ -151,6 +151,7 @@ h2 {
   position: relative;
   color: var(--answer-color);
   box-shadow: inset 0 0 0 var(--answer-borderwidth) var(--answer-bordercolor);
+  background-color: var(--answer-bg);
   transition: transform 900ms cubic-bezier(0.230, 1.000, 0.320, 1.000),
               box-shadow 350ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   border-radius: var(--answer-radius);
