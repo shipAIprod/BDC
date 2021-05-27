@@ -394,7 +394,7 @@ export default {
     --text-color: rgba(0,0,0,.3);
     --preloader-bg: transparent;
     --question-color: #1B233A;
-    --answer-color: #2B57A5;
+    --answer-color: #fff;
     --answer-gradient: none;
     --answer-bg: #2B57A5;
     --answer-bordercolor: #2B57A5;
