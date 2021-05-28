@@ -11,18 +11,20 @@
   <link href="static/css/style-staytuned.css" rel="stylesheet">
   <script src="https://ajax.googleapis.com/ajax/libs/webfont/1.5.10/webfont.js"></script>
   <script>
-    var urlParams = new URLSearchParams(window.location.search);
-    var group = urlParams.get('group');
-    switch (group) {
-      case 'cryms':
-        WebFont.load({
-          google: {
-            families: ['Oswald:300,500']
-          }
-        });
-        var body = document.body.classList.add("oswald");
-        break;
-    }
+    (function() {
+      var urlParams = new URLSearchParams(window.location.search);
+      var group = urlParams.get('group');
+      switch (group) {
+        case 'cryms':
+          WebFont.load({
+            google: {
+              families: ['Oswald:300,500']
+            }
+          });
+          var body = document.body.classList.add("oswald");
+          break;
+      }
+    })();
   </script>
   <style rel="stylesheet" type="text/css">
     body {
