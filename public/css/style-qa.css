@@ -1135,6 +1135,10 @@ body {
   }
 }
 
+.answers-blank .answers {
+  display: none;
+}
+
 .answers-my .btn-upvote {
     display: none;
 }
