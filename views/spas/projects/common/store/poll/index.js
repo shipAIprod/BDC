@@ -375,10 +375,15 @@ export default {
       }
     },
     loadFont(state, font) {
-      if (state.group === 'bbl') {
-        font.provider = 'custom';
-        font.url = 'static/nextgen/webfonts/FordAntenna.css';
-        font.id = 'Ford Antenna';
+      switch (state.group) {
+        case 'bbl':
+          font.provider = 'custom';
+          font.url = 'static/nextgen/webfonts/FordAntenna.css';
+          font.id = 'Ford Antenna';
+          break;
+        case 'cryms':
+          font.id = 'Oswald';
+          break;
       }
       const data = {
         fontloading() {
