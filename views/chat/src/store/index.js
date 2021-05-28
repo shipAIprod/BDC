@@ -158,9 +158,9 @@ export default new Vuex.Store({
       const [recentUsers, activeUsers] = await Promise.all([
         this._vm.$worker.run((state) => {
           return state.users
-            .filter(({ channelId }) => {
+            .filter(({ name, channelId }) => {
               const channel = state.channels.find(({ id }) => id === channelId);
-              return channel && ((channel.messages || []).length || channel.notificationCount);
+              return name && channel && ((channel.messages || []).length || channel.notificationCount);
             })
             .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
         }, [{ users: state.users, channels: state.channels }]),

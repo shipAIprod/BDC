@@ -89,7 +89,7 @@ export default {
     filteredRecentUsers() {
       return this.query && this.focus && this.recentUsers.filter((user) => {
         return (
-          user.name.toLowerCase().includes(this.query) || 
+          user.name.toLowerCase().includes(this.query.toLowerCase()) || 
           ('sponsor'.includes(this.query) && user.sponsor) ||
           ('verified'.includes(this.query) && user.sponsor)
         );
@@ -98,7 +98,7 @@ export default {
     filteredActiveUsers() {
       return this.query && this.focus && this.activeUsers.filter((user) => {
         return (
-          user.name.toLowerCase().includes(this.query) || 
+          user.name.toLowerCase().includes(this.query.toLowerCase()) || 
           ('sponsor'.includes(this.query) && user.sponsor) ||
           ('verified'.includes(this.query) && user.sponsor)
         );
@@ -121,7 +121,9 @@ export default {
       this.$refs.searchInput.focus();
     },
     onBlur() {
-      this.focus = false;
+      setTimeout(() => {
+        this.focus = false;
+      }, 500);
     }
   },
   created() {
