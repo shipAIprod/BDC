@@ -586,6 +586,14 @@ ul {
   background-color: var(--result-bar-correct-bg);
 }
 
+.show-results .swpoll-vote {
+  background-color: var(--answer-show-bg);
+}
+
+.show-results .swpoll-vote .swbar-bar {
+  background-color: var(--answer-show-bg-bar);
+}
+
 .isHorizontal {
   section {
     margin: 12px auto 0;
