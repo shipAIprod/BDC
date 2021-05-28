@@ -590,8 +590,8 @@ body {
 
 .style-cryms #rec-tab,
 .style-cryms #pop-tab,
-.style-cryms .recent-answers,
-.style-cryms .popular-answers {
+.style-cryms #rec,
+.style-cryms #pop {
   display: none;
 }
 
