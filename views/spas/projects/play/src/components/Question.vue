@@ -34,6 +34,7 @@ section {
 
   h2 {
     font-size: var(--question-hor-fontsize);
+    font-weight: var(--question-fontweight);
   }
 }
 
