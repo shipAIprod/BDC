@@ -398,7 +398,7 @@ export default {
       switch (font.provider) {
         case 'google':
           data[font.provider] = {
-            families: [`${font.id}:n3,n4,n5,n6,n7`]
+            families: [`${font.id}:300,400,500,600,700`]
           };
           break;
         case 'custom':
