@@ -276,7 +276,8 @@ ul {
     transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
 
     .swbar-bar {
-      background: var(--result-bar-bg);
+      background-color: var(--result-bar-bg);
+      border-radius: var(--answer-radius);
       position: absolute;
       left: 0;
       top: 0;
