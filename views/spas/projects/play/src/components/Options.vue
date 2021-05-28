@@ -215,7 +215,7 @@ ul {
 
     p {
       font-size: var(--answer-fontsize);
-      font-weight: var(--question-fontweight);
+      font-weight: var(--answer-fontweight);
 
       span {
         display: inline;
