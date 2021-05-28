@@ -404,7 +404,6 @@ export default {
     --answer-active: #fff;
     --answer-radius: 6px;
     --answer-show-bg: rgba(43, 87, 165, 0.55);
-    --answer-show-bg-bar: #2B57A5;
     --result-bar-bg: #a1b9e4;
     --result-bar-color: #2B57A5;
  }
