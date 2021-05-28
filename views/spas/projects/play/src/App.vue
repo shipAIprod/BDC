@@ -417,7 +417,7 @@ export default {
     --text-color: rgba(255,255,255,.6);
     --preloader-bg: transparent;
     --question-color: #fff;
-    --question-fontweight: 300;
+    --question-fontweight: 500;
     --answer-color: #fff;
     --answer-gradient: none;
     --answer-bg: transparent;
@@ -426,15 +426,16 @@ export default {
     --answer-borderactivecolor: #fff;
     --answer-bg-active: #000;
     --answer-bg-activeRGB: 0,0,0;
-    --answer-bg-active-opacity: 0.55;
+    --answer-bg-active-opacity: 0.7;
     --answer-active: #fff;
     --answer-radius: 0;
     --answer-borderwidth: 2px;
     --answer-borderhoverwidth: 3px;
-    --answer-borderselectedwidth: 0;
+    --answer-borderselectedwidth: 2px;
     --answer-borderactivewidth: 2px;
     --result-bar-bg: rgba(255,255,255,.5);
     --result-bar-color: #2B57A5;
+    --answer-fontweight: 500;
   }
 }
 
