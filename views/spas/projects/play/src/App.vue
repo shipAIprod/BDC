@@ -387,6 +387,27 @@ export default {
     --answer-active: #222;
     --question-color: #1b223c;
   }
+
+  .style-aeip {
+    --background-img: none;
+    --background-color: transparent;
+    --text-color: rgba(0,0,0,.3);
+    --preloader-bg: transparent;
+    --question-color: #1B233A;
+    --answer-color: #fff;
+    --answer-gradient: none;
+    --answer-bg: #2B57A5;
+    --answer-bordercolor: #2B57A5;
+    --answer-borderactivecolor: #aee5f3;
+    --answer-bg-active: #2B57A5;
+    --answer-bg-activeRGB: 43,87,165;
+    --answer-active: #fff;
+    --answer-radius: 6px;
+    --answer-show-bg: rgba(43, 87, 165, 0.55);
+    --answer-show-bg-bar: #2B57A5;
+    --result-bar-bg: #a1b9e4;
+    --result-bar-color: #2B57A5;
+  }
 }
 
 @keyframes pop {
