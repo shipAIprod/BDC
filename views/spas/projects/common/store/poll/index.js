@@ -163,7 +163,7 @@ export default {
       const template = (state.stayTunedTemplate === 'custom')
         ? state.stayTunedTemplate + '?background=' + state.stayTunedBackground
         : state.stayTunedTemplate || 'spectrum';
-      return `${state.basePath}play/stay-tuned-template/${template}?group=${group}`;
+      return `${state.basePath}play/stay-tuned-template/${template}?group=${state.group}`;
     },
     isDynamicLink(state) {
       return state.viewType === 'dynamic';
