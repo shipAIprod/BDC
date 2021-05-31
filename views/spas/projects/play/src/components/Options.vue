@@ -162,6 +162,11 @@ ul {
   padding: 0;
   list-style: none;
   margin: 0 -1px 0 0;
+  @media only screen and (max-width: 650px) {
+    & {
+      margin: 0px 10px;
+    }
+  }
 }
 
 .has-multi-select {
