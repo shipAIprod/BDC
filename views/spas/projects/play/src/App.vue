@@ -392,7 +392,7 @@ export default {
     --background-img: none;
     --background-color: transparent;
     --text-color: rgba(0,0,0,.3);
-    --preloader-bg: transparent;
+    --preloader-bg: var(--background-color);
     --question-color: #1B233A;
     --answer-color: #fff;
     --answer-gradient: none;
