@@ -416,7 +416,7 @@ export default {
     --text-color: rgba(255,255,255,.6);
     --preloader-bg: var(--background-color);
     --question-color: #fff;
-    --question-fontweight: 300;
+    --question-fontweight: 500;
     --answer-color: #fff;
     --answer-gradient: none;
     --answer-bg: transparent;
@@ -434,7 +434,7 @@ export default {
     --answer-borderactivewidth: 2px;
     --result-bar-bg: rgba(255,255,255,.5);
     --result-bar-color: #2B57A5;
-    --answer-fontweight: 500;
+    --answer-fontweight: 300;
   }
 }
 

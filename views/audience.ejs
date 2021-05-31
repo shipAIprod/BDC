@@ -29,6 +29,7 @@
 <% } %>
 <!-- end for -->
 <!-- End Google Tag Manager (noscript) -->
+
 <section class="grid">
   <div class="grid-head" style="display: none;">
     <div class="topnav">
@@ -243,6 +244,24 @@
 <script type="text/javascript" src="static/js/audienceQa/controller.js<%- versionSuffix %>"></script>
 <script type="text/javascript" src="static/js/audienceQa/event.js<%- versionSuffix %>"></script>
 <script type="text/javascript" src="static/js/audienceQa/index.js<%- versionSuffix %>"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/webfont/1.5.10/webfont.js"></script>
+<script>
+  $(document).ready(function() {
+    var urlParams = new URLSearchParams(window.location.search);
+    var group = urlParams.get('group');
+    console.log('group', group);
+    switch (group) {
+      case 'cryms':
+        WebFont.load({
+          google: {
+            families: ['Oswald:300,500']
+          }
+        });
+        $('body').addClass("oswald");
+        break;
+    }
+  });
+</script>
 </body>
 
 </html>

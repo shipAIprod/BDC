@@ -206,7 +206,7 @@ background-color: #F751D9;
   background-color: #000;
 }
 .style-cryms .answer-copy {
-  font-weight: 500;
+  font-weight: 300;
 }
 .style-cryms .answers-blank .empty {
   background-color: transparent;
@@ -216,4 +216,10 @@ background-color: #F751D9;
 }
 .style-cryms .form-group-q .btn-primary:hover {
   background-color: #eb3c47 !important;
+}
+
+.style-cryms .form-control,
+.style-cryms .form-ask-fake,
+.style-cryms .form-ask-count {
+  font-weight: 300;
 }
