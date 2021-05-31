@@ -414,7 +414,7 @@ export default {
     --background-img: none;
     --background-color: #E30615;
     --text-color: rgba(255,255,255,.6);
-    --preloader-bg: transparent;
+    --preloader-bg: var(--background-color);
     --question-color: #fff;
     --question-fontweight: 300;
     --answer-color: #fff;
