@@ -177,6 +177,10 @@ function requestCreateUser($form, recaptchaToken) {
       if (data && data.token) {
         BrowserStorage.set('token', data.token);
       }
+      dataLayer.push({
+        event: 'signup',
+        authProvider: 'email'
+      });
       onSignIn(data);
     },
     error: function(err) {
@@ -184,6 +188,10 @@ function requestCreateUser($form, recaptchaToken) {
       $signUpSubmitBtn.button('reset');
       if (err.status === 409) {
         addErrorMessage($formGroup, 'This email is taken');
+      }
+
+      if ((err.responseJSON || {}).id === 'API_VALIDATION_FAILED') {
+        addErrorMessage($formGroup, 'Invalid email format');
       }
 
       if (err.status === 400) {

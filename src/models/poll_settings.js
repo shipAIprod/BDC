@@ -1,6 +1,6 @@
 import Sequelize from 'sequelize';
 import Poll from './poll';
-import database from '../lib/database.js'
+import database from '../lib/database.js';
 
 let PollSetting = database.define('poll_setting', {
   pollId: Sequelize.INTEGER,
@@ -114,6 +114,10 @@ let PollSetting = database.define('poll_setting', {
     type: Sequelize.STRING,
     allowNull: false,
     defaultValue: 'google'
+  },
+  presentationBackground: {
+    type: Sequelize.STRING,
+    allowNull: true
   }
 }, {
   timestamps: false

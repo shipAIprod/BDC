@@ -5,6 +5,8 @@ export const DEFAULT_CHAT_SETTINGS = {
   initializingChatLabel: 'Loading Chat...',
   groupChannelLabel: 'Channels',
   directChannelLabel: 'Users',
+  sidebarLogo: '',
+  sidebarTagline: '',
   sidebarHeadingLabelColor: '#707177',
   sidebarItemLabelColor: '#2F3138',
   sidebarItemActiveBackgroundColor: '#FFFFFF',
@@ -21,7 +23,8 @@ export const DEFAULT_CHAT_SETTINGS = {
   userCardMetaEmail: true,
   userDirectMessaging: true,
   messageAttachments: true,
-  messageEmojis: true
+  messageEmojis: true,
+  messageQuickReactions: ['👍', '😀', '❤️', '🎉']
 };
 
 export const updateSettings = async ({ accountName, settings }) => {

@@ -132,10 +132,12 @@ export const createChannel = [
           name,
           description
         },
-        file
+        files
       } = req;
       const channelId = uuidv4();
-      const avatar = (file || {}).key;
+      const avatar = (files['avatar'] || [{}])[0].key;
+      const banner = (files['banner'] || [{}])[0].key;
+
       await chatLib.createChannel({
         channelId,
         channelGroup: accountName
@@ -145,6 +147,7 @@ export const createChannel = [
         channelId,
         description,
         avatar,
+        banner,
         channelGroup: accountName
       });
       clients.broadcast('/user', accountName, 'chatChannel', {
@@ -153,7 +156,8 @@ export const createChannel = [
         channelId,
         name,
         avatar: (avatar) ? getAvatarURL(avatar) : undefined,
-        description,
+        banner: (avatar) ? getAvatarURL(banner) : undefined,
+        description
       });
       res.json({ channelId });
     } catch (e) {
@@ -355,6 +359,51 @@ export const removeMessage = async (req, res, next) => {
   }
 };
 
+export const createAction = async (req, res, next) => {
+  try {
+    const {
+      params: {
+        channelId,
+        id: timeToken
+      },
+      body: {
+        type,
+        value
+      }
+    } = req;
+    await chatLib.addMessageAction({
+      channelId,
+      timeToken,
+      type,
+      value
+    });
+    res.sendStatus(200);
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const removeAction = async (req, res, next) => {
+  try {
+    const {
+      params: {
+        channelId,
+        actionId: actionTimeToken,
+        id: timeToken,
+      }
+    } = req;
+
+    await chatLib.removeMessageAction({
+      channelId,
+      timeToken,
+      actionTimeToken
+    });
+    res.sendStatus(200);
+  } catch (e) {
+    next(e);
+  }
+};
+
 export const isEmailUnique = async (req, res, next) => {
   try {
     const {
@@ -382,6 +431,36 @@ export const isEmailUnique = async (req, res, next) => {
   }
 };
 
+export const isExternalIdUnique = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          accountName: chatId
+        },
+        guest
+      },
+      body: {
+        externalId
+      }
+    } = req;
+    if (!externalId) {
+      next();
+    }
+    const existingGuest = await chatLib.getUserByExternalId({ chatId, externalId });
+    if (existingGuest && existingGuest.userId !== (guest || {}).userId) {
+      throw new BallotError({
+        message: 'External ID in use',
+        id: 'CHAT_EXTERNAL_ID_UNIQUE',
+        statusCode: 409
+      });
+    }
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
 export const createUser = [
   checkBody('email').isEmail().normalizeEmail(),
   checkBody('name').isString().not().isEmpty().isLength({ min: 2 }),
@@ -398,7 +477,8 @@ export const createUser = [
         body: {
           email,
           name,
-          sponsor
+          sponsor,
+          externalId
         },
         file
       } = req;
@@ -409,6 +489,7 @@ export const createUser = [
         userId,
         name,
         email,
+        externalId,
         avatar,
         chatId,
         sponsor
@@ -420,6 +501,7 @@ export const createUser = [
         uuid: userId,
         name,
         email,
+        externalId,
         avatar,
         sponsor
       });
@@ -451,6 +533,7 @@ export const updateUser = [
           email,
           name,
           sponsor,
+          externalId,
           avatarUpdated
         },
         file
@@ -462,6 +545,7 @@ export const updateUser = [
         userId,
         name,
         email,
+        externalId,
         avatar,
         sponsor
       });
@@ -472,6 +556,7 @@ export const updateUser = [
         uuid: userId,
         name,
         email,
+        externalId,
         avatar,
         sponsor
       });
@@ -494,7 +579,7 @@ export const updateSettings = [
       } = req;
 
       for (const key in settings) {
-        if (!chatSettingsLib.DEFAULT_CHAT_SETTINGS[key]) {
+        if (chatSettingsLib.DEFAULT_CHAT_SETTINGS[key] === undefined) {
           delete settings[key];
         }
       }

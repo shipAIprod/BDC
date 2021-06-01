@@ -1,0 +1,207 @@
+<template>
+  <main class="ex" :class="{'darktheme': darkMode}">
+    <div class="preloader-container" v-if="!isLoaded">
+      <svg-icon icon="preloader"></svg-icon>
+    </div>
+    <div class="ex-side" :class="{'hide': !showInstructions }">
+      <info-side />
+    </div>
+    <div class="ex-content">
+      <poll />
+    </div>
+    <Control />
+    <Settings v-if="showSettings" />
+<!--    <Instructions v-if="showInstructions" />-->
+    <notifications group="general" position="top right" />
+  </main>
+</template>
+
+<script>
+import Control from '../components/control';
+import InfoSide from '../components/info-side';
+import Poll from '../components/poll';
+import Settings from '../components/settings';
+// import Instructions from '../components/instructions';
+import utils from '../../../common/utils';
+import SvgIcon from '../components/svg-icon';
+import { mapActions, mapGetters, mapState, mapMutations } from 'vuex';
+
+export default {
+  components: {
+    Control,
+    InfoSide,
+    Poll,
+    Settings,
+    SvgIcon
+    // Instructions
+  },
+  data() {
+    return {
+      loaded: false,
+      connectionQueue: []
+    }
+  },
+  methods: {
+    ...mapActions('poll', [
+      'loadPollSettings',
+      'loadPollResults',
+      'loadWordCloudResults',
+      'loadQaResults',
+      'loadPollFeatures',
+      'checkPreviousPoll'
+    ]),
+    ...mapActions([
+      'getUserInfo',
+      'loadPageSettings'
+    ]),
+    ...mapMutations('poll', [
+      'setPollId',
+      'setWebsocketSetup'
+    ]),
+    ...mapMutations([
+      'setLoaded'
+    ])
+  },
+  computed: {
+    ...mapState({
+      websocketSetup: (state) => state.poll.websocketSetup,
+      accountName: (state) => state.user.accountName
+    }),
+    ...mapGetters('poll', [
+      'pollId',
+      'pollType',
+      'oldPollId',
+      'pollWebsocketRequests'
+    ]),
+    ...mapGetters([
+      'showSettings',
+      'showInstructions',
+      'accountNameWebsocketRequests',
+      'darkMode',
+      'isLoaded'
+    ]),
+    ...mapGetters([
+      'websocketConnected'
+    ]),
+  },
+  watch: {
+    // @todo: Port these changes to the play template as well, if all is good
+    websocketConnected(connected) {
+      console.log('websocketConnected', connected, this.pollId, this.accountName);
+      if (!connected) return;
+      while (this.connectionQueue.length) {
+        this.$socket.sendObj(this.connectionQueue.pop());
+      }
+      if (!this.websocketSetup) {
+        return this.setWebsocketSetup();
+      }
+      for (const request of [...this.accountNameWebsocketRequests, ...this.pollWebsocketRequests]) {
+        this.$socket.sendObj(request);
+      }
+    },
+    accountName(test) {
+      console.log('accountName', test, this.websocketConnected);
+      if (!this.websocketConnected) {
+        this.connectionQueue = [...this.connectionQueue, ...this.accountNameWebsocketRequests];
+      } else {
+        for (const request of this.accountNameWebsocketRequests) {
+          this.$socket.sendObj(request);
+        }
+      }
+    },
+    pollId(newPollId) {
+      if (this.oldPollId === newPollId) return;
+      if (!this.websocketConnected) {
+        this.connectionQueue = [...this.connectionQueue, ...this.pollWebsocketRequests];
+      } else {
+        for (const request of this.pollWebsocketRequests) {
+          this.$socket.sendObj(request);
+        }
+      }
+    }
+  },
+  async mounted() {
+    try {
+      const queryPollId = +utils.getQueryParam('id');
+      queryPollId && this.setPollId(queryPollId);
+      await utils.wait();
+      await this.checkPreviousPoll();
+      await this.loadPollSettings();
+      await this.loadPollFeatures();
+      await this.getUserInfo();
+      switch (this.pollType) {
+        case 'wordCloud':
+          await this.loadWordCloudResults(this.accountName);
+          break;
+        case 'qa':
+          await this.loadQaResults(this.accountName);
+          break;
+        default:
+          await this.loadPollResults();
+      }
+      await this.loadPageSettings();
+      this.setLoaded(true);
+    } catch (e) {
+      this.setLoaded(true);
+      this.$notify({
+        group: 'general',
+        title: 'Unable to load the poll',
+        text: 'Please ensure you\'re signed in, and that your session has not expired',
+        type: 'error',
+        duration: 5000
+      });
+    }
+  }
+}
+</script>
+
+<style scoped lang="scss">
+.ex {
+  display: flex;
+  height: 100vh;
+  padding: $wrapper-padding;
+}
+.ex-side {
+  flex: 0 0 auto;
+  width: $side-width;
+  display: flex;
+  align-items: center;
+  padding-right: $wrapper-padding;
+  justify-content: center;
+  &.hide {
+    display: none;
+  }
+}
+.ex-content {
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+.darktheme {
+  background-color: #2F323B;
+  color: white;
+}
+.preloader-container {
+  position: absolute;
+  background: #ffffffd9;
+  height: 100%;
+  width: 100%;
+  z-index: 9;
+  margin: -20px;
+  ::v-deep svg {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    position: absolute;
+  }
+}
+
+@media only screen and (max-width: 1200px) {
+  .ex {
+    padding: 1.6vw;
+  }
+  .ex-side {
+    width: 17vw;
+  }
+}
+</style>

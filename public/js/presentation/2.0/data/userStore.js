@@ -57,7 +57,7 @@ var UserStore = (function($, links, request, assetsBase, storage) {
     return uploadInProgress;
   }
 
-  function uploadLogo(file, progressCb, finalCb) {
+  function uploadLogo(file, progressCb, finalCb) { // @todo: update this to be more generic, or bring in a new one for the background image
     var formData = new FormData();
     if (file.size / Math.pow(1024, 2) >= sizeLimit) {
       return finalCb({

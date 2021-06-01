@@ -1,0 +1,596 @@
+<template>
+  <section :class="['poll-wrap', brandClass, { loaded, hide: shouldHide, isHorizontal: WEBIsHorizontal, headerEnabled }]" :style="{
+    fontFamily: fontFamilyCSS
+  }">
+    <AuthHeader v-if="showAuthHeader && isAuthenticated"/>
+    <transition name="navheader">
+      <NavHeader v-if="headerEnabled" />
+    </transition>
+    <SignUp v-if="view === 'signup'" />
+    <Leaderboard v-if="view === 'leaderboard'" />
+    <Winner v-if="view === 'winner'" />
+    <div class="swpoll-content" v-if="['poll', 'correctAnswer'].includes(view)">
+      <Admin v-if="showAdmin" />
+      <transition name="preloader">
+        <Preloader v-if="!loaded" />
+      </transition>
+      <Background />
+      <transition name="block-1">
+        <Timer v-if="loaded && showTimer || showThankYou" />
+      </transition>
+      <transition name="block-2">
+        <HeaderImage v-if="loaded && WEBHeaderImageURI && WEBHeaderImageURI !== 'none'" />
+      </transition>
+      <transition name="block-3">
+        <Question v-if="loaded" />
+      </transition>
+      <Options v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll'" />
+      <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll" />
+      <transition name="block-5">
+        <PoweredBy v-if="loaded && isFreeAccount" data-iframe-height="1" />
+      </transition>
+      <div class="page-end-marker" data-iframe-height="1">.</div>
+      <StayTuned v-if="(isVoteable && !loaded) || (!isVoteable && WEBOnPollClosing === 'tuned')" />
+    </div>
+    <notifications group="general" position="top right" />
+  </section>
+</template>
+
+<script>
+import {
+  mapState,
+  mapGetters,
+  mapActions,
+  mapMutations
+} from 'vuex';
+
+import Admin from './components/Admin';
+import NavHeader from './components/NavHeader';
+import Preloader from './components/Preloader';
+import Background from './components/Background';
+import Timer from './components/Timer';
+import HeaderImage from './components/HeaderImage';
+import Question from './components/Question';
+import Options from './components/Options';
+import PoweredBy from './components/PoweredBy';
+import StayTuned from './components/StayTuned';
+import Feedback from './components/Feedback';
+import AuthHeader from './components/AuthHeader';
+import Leaderboard from './components/LeaderBoard';
+import Winner from './components/Winner';
+import SignUp from './components/SignUp';
+import Vue from 'vue';
+
+export default {
+  name: 'App',
+  components: {
+    Admin,
+    NavHeader,
+    Preloader,
+    Background,
+    Timer,
+    HeaderImage,
+    Question,
+    Options,
+    PoweredBy,
+    StayTuned,
+    Feedback,
+    AuthHeader,
+    Leaderboard,
+    Winner,
+    SignUp
+  },
+  computed: {
+    shouldHide() {
+      return !this.isVoteable && this.WEBOnPollClosing === 'hide';
+    },
+    brandClass() {
+      const queryParams = this.parseQueryParams();
+      return queryParams.group ? `style-${this.group}` : '';
+    },
+    ...mapState([
+      'cdnOrigin'
+    ]),
+    ...mapState('poll', [
+      'activeLinkParams',
+      'showAdmin',
+      'showTimer',
+      'WEBHeaderImageURI',
+      'headerImage',
+      'showThankYou',
+      'loaded',
+      'fontId',
+      'fontProvider',
+      'WEBIsHorizontal',
+      'templateLinks',
+      'WEBVotingEnabled',
+      'WEBOnPollClosing',
+      'isActive',
+      'isFreeAccount',
+      'group',
+      'trustedDomains'
+    ]),
+    ...mapState('voter', [
+      'skipAuthentication',
+      'authType',
+      'isAuthenticated',
+      'showAuthHeader',
+      'view',
+      'showTimer',
+      'externalToken'
+    ]),
+    ...mapGetters('poll', [
+      'fontFamilyCSS',
+      'accountName',
+      'pollId',
+      'oldPollId',
+      'templateName',
+      'viewType',
+      'isVoteable',
+      // 'websocketConnected',
+      'isDynamicLink',
+      'headerEnabled',
+      'pollType',
+      'isFeedbackPoll'
+    ]),
+    ...mapGetters([
+      'websocketConnected'
+    ]),
+    ...mapGetters('voter', [
+      'isGamificationEnabled',
+      'checkAuthentication'
+    ])
+  },
+  watch: {
+    websocketConnected(connected) {
+      if(connected) {
+        ['dynamic', 'nextLink'].indexOf(this.viewType) !== -1 && this.accountName &&
+        this.$socket.sendObj({
+          action: 'join',
+          groupName: `/poll:${this.accountName}`
+        });
+        this.pollId && this.$socket.sendObj({
+          action: 'join',
+          groupName: `/poll:${this.pollId}`
+        });
+      }
+    },
+    pollId(newPollId) {
+      if (!this.websocketConnected || this.oldPollId === newPollId) return;
+      this.oldPollId && this.$socket.sendObj({
+        action: 'leave',
+        groupName: `/poll:${this.oldPollId}`
+      });
+      this.$socket.sendObj({
+        action: 'join',
+        groupName: `/poll:${newPollId}`
+      });
+    },
+    templateName(name) {
+      if (name !== 'nextGen' && this.isActive) {
+        window.location.reload();
+      }
+    },
+    async checkAuthentication(isAuthenticated) {
+      try {
+        isAuthenticated && (await this.init());
+      } catch (e) {
+        this.$notify({
+          group: 'general',
+          title: 'Loading failed',
+          type: 'error',
+          text: 'Failed to load the poll',
+          duration: -1
+        });
+      }
+    }
+  },
+  methods: {
+    ...mapActions('poll', [
+      'loadFont',
+      'loadPollSettings',
+      'loadPollResults',
+      'getGroup',
+      'loadTrustedDomains'
+    ]),
+    ...mapActions('voter', [
+      'switchView',
+      'checkForValidSession',
+      'loadHashSettings',
+      'loadHashSettingsView',
+      'getExternalToken',
+      'loginByToken'
+    ]),
+    ...mapMutations('voter', [
+      'setHashSettings',
+      'setStartTime',
+      'setAuthorizationToken',
+      'setVoterId',
+      'setAuthType'
+    ]),
+    parseQueryParams() {
+      var queryString = window.location.href.split('?')[1] || '';
+      var query = {};
+      var pairs = (queryString[0] === '?' ? queryString.substr(1) : queryString).split('&');
+      for (var i = 0; i < pairs.length; i++) {
+        var pair = pairs[i].split('=');
+        query[decodeURIComponent(pair[0])] = decodeURIComponent(pair[1] || '');
+      }
+      return query;
+    },
+    async checkAuth() {
+      const auth = (this.isGamificationEnabled && this.isAuthenticated) ||
+        !(this.isGamificationEnabled && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName)));
+      window.parent.postMessage({
+        auth
+      }, '*');
+      return auth;
+    },
+    async init() {
+      try {
+        this.getGroup();
+        this.loadFont({
+          id: this.fontId,
+          provider: this.fontProvider
+        });
+        await this.loadPollSettings();
+        this.loadHashSettings();
+        if (this.isGamificationEnabled && this.view === 'poll') {
+          window.parent.postMessage({
+            pollSettingsReady: true
+          }, '*');
+        }
+        await this.loadPollResults();
+        this.viewType === 'nextPoll' && this.setStartTime(Date.now());
+      } catch (e) {
+        Vue.notify({
+          group: 'general',
+          title: 'Setup failed',
+          type: 'error',
+          text: e.message.replace(`${e.name}:`, ''),
+          duration: 5000
+        });
+      }
+    },
+    postMessageListener(event) {
+      if (!this.trustedDomains.includes(event.origin)) {
+        return;
+      }
+      try {
+        const {
+          command,
+          userId,
+          authorizationToken,
+          authType
+        } = JSON.parse(event.data);
+        if (!command) return;
+        switch (command) {
+          case 'setAuthentication':
+            this.setAuthorizationToken(authorizationToken);
+            this.setVoterId(userId);
+            this.setAuthType(authType);
+            window.parent.postMessage({
+              authenticated: true
+            }, '*');
+            break;
+        }
+      } catch (error) {
+        console.log('error', error);
+      }
+    }
+  },
+  async mounted() {
+    const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
+    isIE11 && this.$notify({
+      group: 'general',
+      title: 'Unsupported Browser',
+      type: 'error',
+      text: 'For the best experience, use Chrome or Firefox',
+      duration: -1
+    });
+    window.addEventListener('hashchange', async () => {
+      this.checkAuthentication ? this.loadHashSettings() : this.switchView('signup');
+    });
+    if (!await this.checkAuth()) {
+      this.getGroup();
+      this.getExternalToken();
+      this.externalToken ?
+      this.loginByToken() :
+      this.switchView('signup');
+      return;
+    }
+    if (this.isGamificationEnabled) {
+      await this.loadTrustedDomains();
+      addEventListener('message', (e) => this.postMessageListener(e), false);
+    }
+    await this.init();
+  }
+}
+</script>
+
+<style lang="scss">
+:root {
+  --font-body: Circular, Helvetica Neue, Helvetica, Arial, sans-serif;
+  --font-head: Circular, Helvetica Neue, Helvetica, Arial, sans-serif;
+  --background-img: none;
+  --background-color: #3A7FCF;
+  --text-color: #fff;
+  --content-block-width: 460px;
+
+  --preloader-bg: #3A7FCF;
+
+  --padding-hor: 40px;
+  --padding-vert: 20px;
+
+  --secondary-color: #6E5ABF;
+
+  --question-color: #fff;
+  --question-fontsize: 20px;
+  --question-topmmargin: 30px;
+  --question-bottommargin: 30px;
+
+  --question-image-max-height: 140px;
+
+  --answer-color: #fff;
+  --answer-gradient: linear-gradient(180deg, #2D5F9B 0%, #143162 100%);
+  --answer-bg: none;
+  --answer-fontsize: 18px;
+  --answer-bottommargin: 10px;
+  --answer-bordercolor: #fff;
+  --answer-borderactivecolor: #aee5f3;
+  --answer-bg-active: #fff;
+  --answer-bg-activeRGB: 255,255,255;
+  --answer-active: #222222;
+  --answer-borderwidth: 1px;
+  --answer-borderactivewidth: 3px;
+  --answer-radius: 30px;
+  --answer-padding-ver: 8px;
+  --answer-padding-hor: 20px;
+  --answer-min-height: 50px;
+
+  --answer-hor-padding-ver: 9px;
+  --answer-hor-padding-hor: 18px;
+  --answer-hor-fontsize: 15px;
+  --answer-hor-min-height: inherit;
+  --question-hor-fontsize: 18px;
+
+  --answer-img-width: 40px;
+  --answer-img-height: 40px;
+  --answer-img-radius: 50%;
+
+  --result-bar-bg: rgba(255,255,255,.3);
+  --result-bar-color: #fff;
+  --result-bar-fontsize: 80px;
+  --result-bar-correct-bg: #3ad67f;
+  --result-bar-correct-bgRGB: rgba(58, 214, 127, 0.7);
+  --result-bar-correct-color: #fff;
+
+  --form-bg: transparent;
+  --form-color: rgba(0,0,0,.8);
+  --form-placeholder-color: rgba(0, 0, 0, 0.25);
+  --form-height: 50px;
+
+  --button-radius: 30px;
+  --button-bg: #3ad67f;
+  --button-color: #fff;
+
+  --success-color: #3ad67f;
+  --danger-color: #ff7676;
+  --white: #fff;
+
+  --padding-hor-mob: 15px;
+
+  .style-wes {
+    --background-img: none;
+    --background-color: transparent;
+    --answer-bg: #2dd3fb;
+    --answer-active: #222;
+    --question-color: #1b223c;
+  }
+
+  .style-aeip {
+    --background-img: none;
+    --background-color: transparent;
+    --text-color: rgba(0,0,0,.3);
+    --preloader-bg: var(--background-color);
+    --question-color: #1B233A;
+    --answer-color: #fff;
+    --answer-gradient: none;
+    --answer-bg: #2B57A5;
+    --answer-bordercolor: #2B57A5;
+    --answer-borderactivecolor: #aee5f3;
+    --answer-bg-active: #2B57A5;
+    --answer-bg-activeRGB: 43,87,165;
+    --answer-active: #fff;
+    --answer-radius: 6px;
+    --answer-show-bg: rgba(43, 87, 165, 0.55);
+    --result-bar-bg: #a1b9e4;
+    --result-bar-color: #2B57A5;
+ }
+
+  .style-cryms {
+    --font-body: Oswald, Helvetica Neue, Helvetica, Arial, sans-serif;
+    --font-head: Oswald, Helvetica Neue, Helvetica, Arial, sans-serif;
+    --background-img: none;
+    --background-color: #E30615;
+    --text-color: rgba(255,255,255,.6);
+    --preloader-bg: var(--background-color);
+    --question-color: #fff;
+    --question-fontweight: 500;
+    --answer-color: #fff;
+    --answer-gradient: none;
+    --answer-bg: transparent;
+    --answer-show-bg: rgba(0, 0, 0, .15);
+    --answer-bordercolor: #fff;
+    --answer-borderactivecolor: #fff;
+    --answer-bg-active: #000;
+    --answer-bg-activeRGB: 0,0,0;
+    --answer-bg-active-opacity: 0.7;
+    --answer-active: #fff;
+    --answer-radius: 0;
+    --answer-borderwidth: 2px;
+    --answer-borderhoverwidth: 3px;
+    --answer-borderselectedwidth: 2px;
+    --answer-borderactivewidth: 2px;
+    --result-bar-bg: rgba(255,255,255,.5);
+    --result-bar-color: #2B57A5;
+    --answer-fontweight: 300;
+  }
+}
+
+@keyframes pop {
+  0% {
+    opacity:0;
+    transform: translate(-50%, -50%) scale(.2);
+  }
+  100% {
+    opacity:1.00;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes fadepop {
+  0% {
+    opacity:0;
+    transform: scale(.2);
+  }
+  100% {
+    opacity:1.00;
+    transform: scale(1);
+  }
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  color: var(--text-color);
+  margin: 0;
+  height: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.poll-wrap {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  background-color: var(--background-color);
+}
+
+.swpoll-content {
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  flex: 1 1 auto;
+  width: 100%;
+
+  @media only screen and (min-width: 650px) {
+    max-width: var(--content-block-width);
+    margin: 0 auto;
+  }
+}
+
+* + .swpoll-content {
+  padding: 60px 0;
+}
+
+.preloader-enter-active, .preloader-leave-active {
+  transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: 250ms;
+}
+.preloader-enter, .preloader-leave-to {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.navheader-enter-active, .navheader-leave-active {
+  transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: 250ms;
+}
+.navheader-enter, .navheader-leave-to {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.block-1-enter-active, .block-1-leave-active,
+.block-2-enter-active, .block-2-leave-active,
+.block-3-enter-active, .block-3-leave-active,
+.block-4-enter-active, .block-4-leave-active,
+.block-5-enter-active, .block-5-leave-active {
+  transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.block-1-enter-active, .block-1-leave-active {
+  transition-delay: 500ms;
+}
+.block-2-enter-active, .block-2-leave-active {
+  transition-delay: 600ms;
+}
+.block-3-enter-active, .block-3-leave-active {
+  transition-delay: 700ms;
+}
+.block-4-enter-active, .block-4-leave-active {
+  transition-delay: 800ms;
+}
+.block-5-enter-active, .block-5-leave-active {
+  transition-delay: 1200ms;
+}
+
+.block-1-enter,
+.block-2-enter,
+.block-3-enter,
+.block-4-enter,
+.block-5-enter {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.block-1-enter-to,
+.block-2-enter-to,
+.block-3-enter-to,
+.block-4-enter-to,
+.block-5-enter-to {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hide {
+  display: none;
+}
+
+.isHorizontal {
+  .swpoll-content {
+    max-width: inherit;
+    padding: 0 5px;
+  }
+  &.headerEnabled {
+    margin-top: 60px;
+  }
+}
+
+.style-bbl {
+
+  &.poll-wrap {
+    background: none;
+    overflow: hidden;
+  }
+
+  .swpoll-content {
+    position: relative;
+    align-items: initial;
+    margin: 0;
+  }
+}
+.page-end-marker {
+  color: transparent;
+  height: 1px;
+}
+</style>

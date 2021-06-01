@@ -4,6 +4,7 @@ import config from '../../config/environment';
 import * as controller from './presentation.controller';
 import * as feedback from '../feedback/list';
 import update from '../poll/update';
+import {getQRCode} from '../poll/qr-code';
 
 const router = express.Router();
 
@@ -33,9 +34,10 @@ router.get('/user/data', controller.authenticate, controller.getUserData);
 router.get('/poll/next', controller.authenticate, controller.getNextPollId);
 router.get('/poll/prev', controller.authenticate, controller.getPreviousPollId);
 router.get('/poll/feedback', controller.authenticate, feedback.getListByPollId);
-router.get('/poll/start', controller.authenticate, controller.getUserId, update.start());
-router.get('/poll/stop', controller.authenticate, controller.getUserId, update.stop);
-router.put('/user/logo', controller.authenticate, controller.getUserId, controller.assignUserLogo);
+router.post('/poll/start', controller.authenticate, controller.getUserId, update.start());
+router.post('/poll/stop', controller.authenticate, controller.getUserId, update.stop);
+router.put('/asset/:assetType', controller.authenticate, controller.getUserId, controller.assignAsset);
+router.get('/qr-code/:eventCode', controller.authenticate, getQRCode);
 
 // Backwards compatibility with old presentation page route
 router.get('/poll/:id', controller.presentationPageOldRoute);

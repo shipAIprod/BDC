@@ -65,7 +65,7 @@ export const haveUserByEmail = async (email) => {
 export const setUserLogo = async (logo, userId) => {
   try {
     return await User.update({
-      logo,
+      logo: logo || null,
     }, {
       where: {
         userId
@@ -118,6 +118,21 @@ export const getByCustomerId = async (stripeCustomerId) => {
     });
   } catch (e) {
     throw new BallotError({ message: e, id: 'USER_GET_BY_CUSTOMER_ID', status: 500 });
+  }
+};
+
+export const getByStripeSubscriptionId = async (stripeSubscriptionId) => {
+  try {
+    return await User.findOne({
+      include: [{
+        model: UserSettings,
+        where: {
+          stripeSubscriptionId
+        }
+      }]
+    });
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'USER_GET_BY_SUBSCRIPTION_ID', status: 500 });
   }
 };
 

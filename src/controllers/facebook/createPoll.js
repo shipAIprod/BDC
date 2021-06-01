@@ -23,7 +23,7 @@ export default async (userId, data, callback) => {
     }
   }
 
-  const FBHashTagPostURL = `https://graph.facebook.com/v3.2/${fbPageId}/feed?message=${message}&method=post&access_token=${token}`;
+  const FBHashTagPostURL = `https://graph.facebook.com/v10.0/${fbPageId}/feed?message=${message}&method=post&access_token=${token}`;
   request(FBHashTagPostURL, (error, response, body) => {
     const respBody = response && response.body && JSON.parse(response.body);
     if (respBody && respBody.error) {

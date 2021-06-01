@@ -15,6 +15,8 @@
     </transition>
     <transition appear name="fade">
       <section v-if="init" class="sidebar" :style="{ backgroundColor: visualSettings.sidebarBackgroundColor }">
+        <img class="logo" v-if="visualSettings.sidebarLogo" :src="visualSettings.sidebarLogo" />
+        <p class="tagline" v-if="visualSettings.sidebarTagline">{{visualSettings.sidebarTagline}}</p>
         <div class="groups">
           <Groups />
         </div>
@@ -118,6 +120,7 @@ export default {
       'showSignUp',
       'setChatEnabled',
       'setDemoMode',
+      'setExternalId',
       'initLocalStorageData'
     ]),
     ...mapActions([
@@ -136,10 +139,12 @@ export default {
     this.name = urlParams.get('name');
     this.avatar = urlParams.get('avatar');
     this.email = urlParams.get('email');
+    this.externalId = urlParams.get('externalId') || urlParams.get('userId') || urlParams.get('userID');
     this.demo = urlParams.get('demo');
 
     this.initLocalStorageData();
     this.setChannelGroup(this.group);
+    this.setExternalId(this.externalId);
     this.setDemoMode(this.demo);
     await this.loadAccountFeatures();
     if (!this.chatEnabled) {
@@ -219,6 +224,22 @@ export default {
     @media only screen and (max-width: 768px) {
       left: -100%;
       width: 100%;
+    }
+
+    img.logo {
+      width: auto;
+      max-width: 100%;
+    }
+
+    .tagline {
+      font-size: 14.5px;
+      line-height: 1.1;
+      color: #fff;
+      margin: 6px 0 20px;
+
+      &:first-child {
+        margin-top: -1px;
+      }
     }
 
     .groups {

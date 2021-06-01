@@ -80,10 +80,10 @@ const AudienceController = (function($, noty, storage) {
       lightness: 0.6,
       alpha: 1
     }).toHexString();
-  };
+  }
 
   function addFeedbackRow(data, tab, action, isExpanded) {
-    const authorName = data.authorName;
+    const authorName = typeof data.authorName === 'string' ? data.authorName.trim() : '';
     const letter = authorName ? authorName[0] : '';
     const $item = $('.templates .answer').clone();
     $item.find('.avatar').text(letter);

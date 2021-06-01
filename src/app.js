@@ -17,7 +17,7 @@ if (process.env.NODE_ENV !== 'local') {
     environment: process.env.NODE_ENV,
     integrations: [
       new Sentry.Integrations.Http({ tracing: true }),
-      new Tracing.Integrations.Express({ 
+      new Tracing.Integrations.Express({
         app
       })
     ],

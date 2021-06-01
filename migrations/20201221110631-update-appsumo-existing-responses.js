@@ -1,6 +1,5 @@
 'use strict';
 
-const { Op } = require('sequelize');
 const ddb = require('../src/api/migrate/DDBConnection');
 
 const processLimit = 100;
@@ -56,7 +55,7 @@ module.exports = {
             isDeleted: false,
             userId: admin.userId,
             invitedUserId: {
-              [Op.ne]: null
+              [Sequelize.Op.ne]: null
             }
           }
         })).map(({ invitedUserId: userId }) => userId);

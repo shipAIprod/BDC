@@ -8,7 +8,6 @@ import ddb from '../../modules/DDBConnection';
 const s3 = new AWS.S3();
 const ADMIN_UUID = 'excitem';
 const MESSAGE_HISTORY_COUNT = 100;
-const USER_COUNT = 100;
 
 const init = (uuid) => new PubNub({
   publishKey: process.env.PUBNUB_PUBLISH_KEY,
@@ -32,7 +31,7 @@ export const createChannel = async ({ channelId, channelGroup }) => {
   }
 };
 
-export const setChannelMeta = async ({ name, avatar, channelId, description, channelGroup }) => {
+export const setChannelMeta = async ({ name, avatar, banner, channelId, description, channelGroup }) => {
   try {
     const pubnub = init(ADMIN_UUID);
     await pubnub.objects.setChannelMetadata({
@@ -42,6 +41,7 @@ export const setChannelMeta = async ({ name, avatar, channelId, description, cha
         description,
         custom: {
           avatar,
+          banner,
           channelGroup
         }
       }
@@ -270,6 +270,7 @@ export const createChannelMessagesCsv = async ({ channel, messages, users }) => 
           message.senderEmail = sender.email || '';
           message.senderRole = sender.sponsor ? 'Sponsor' : 'Guest';
           message.senderAvatar = sender.avatar || '';
+          message.senderExternalId = sender.externalId || '';
         }
         if (entry.file) {
           message.type = 'attachment';
@@ -318,7 +319,27 @@ export const getUserByEmail = async ({ chatId, email }) => {
   }
 };
 
-export const setUserMeta = async ({ userId, name, email, avatar, chatId, sponsor }) => {
+export const getUserByExternalId = async ({ chatId, externalId }) => {
+  try {
+    const { Items: data } = await ddb.scan({
+      TableName: 'chat-guests',
+      FilterExpression: 'chatId = :chatId and externalId = :externalId',
+      ExpressionAttributeValues: {
+        ':chatId': chatId,
+        ':externalId': externalId
+      }
+    }).promise();
+    return (data || [null])[0];
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'CHAT_GET_USER_BY_EXTERNAL_ID',
+      statusCode: 400
+    });
+  }
+};
+
+export const setUserMeta = async ({ userId, name, email, externalId, avatar, chatId, sponsor }) => {
   try {
     await ddb.put({
       TableName: 'chat-guests',
@@ -327,6 +348,7 @@ export const setUserMeta = async ({ userId, name, email, avatar, chatId, sponsor
         chatId,
         name,
         email,
+        externalId,
         avatar,
         sponsor
       }
@@ -370,6 +392,43 @@ export const removeUser = async ({ userId, chatId }) => {
     throw new BallotError({
       message: e,
       id: 'CHAT_DELETE_USER',
+      statusCode: 500
+    });
+  }
+};
+
+export const addMessageAction = async ({ channelId, timeToken, type, value }) => {
+  try {
+    const pubnub = init(ADMIN_UUID);
+    await pubnub.addMessageAction({
+      channel: channelId,
+      messageTimetoken: timeToken,
+      action: {
+        type,
+        value
+      }
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'CHAT_ADD_MESSAGE_ACTION',
+      statusCode: 500
+    });
+  }
+};
+
+export const removeMessageAction = async ({ channelId, timeToken, actionTimeToken }) => {
+  try {
+    const pubnub = init(ADMIN_UUID);
+    await pubnub.removeMessageAction({
+      channel: channelId,
+      messageTimetoken: timeToken,
+      actionTimetoken: actionTimeToken
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'CHAT_REMOVE_MESSAGE_ACTION',
       statusCode: 500
     });
   }

@@ -32,6 +32,7 @@ const getGeneralTemplateModel = function() {
       nextPoll: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}presentation/poll/next`,
       previousPoll: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}presentation/poll/prev`,
       getActivePoll: `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/active/`,
+      pollBase: `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/`,
       trustedDomainsURL: `${process.env.AWS_API_GW_CTRL_API_URL}/api/domains/trusted`
     }),
     gamificationLinks: {},
@@ -94,6 +95,7 @@ const getPPTTemplateModel = () => ({
   authorizationPage: `${basePath}api/v1/ppt/authorization`,
   mainPage: `${basePath}api/v1/ppt/main`,
   upload: `${basePath}api/v1/asset/image/logo`,
+  assignAsset: `${basePath}presentation/asset/`,
   userLogo: `${basePath}presentation/user/logo`,
   resetPoll: `${basePath}api/v1/poll/reset`,
   presentation: `${basePath}presentation/poll`,

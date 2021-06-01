@@ -25,31 +25,13 @@ var PollConfig = function(SettingsController, Config, storage) {
       SettingsController.set('chartType', 'pie');
     });
 
-    $('.btn-mcolortheme').on('click', function(e) {
+    $('a.btn-theme').on('click', function(e) {
       e.preventDefault();
+      e.stopPropagation();
+      var $target = $(e.target).hasClass('circle') ? $(e.target).parent('.btn-theme') : $(e.target);
+      var themeName = $target.data('theme');
       if (!isGeneral || (isGeneral && Config.currentTab() === optionedPoll)) {
-        SettingsController.set('chartColor', 'default');
-      }
-    });
-
-    $('.btn-bluetheme').on('click', function(e) {
-      e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentTab() === optionedPoll)) {
-        SettingsController.set('chartColor', 'blue');
-      }
-    });
-
-    $('.btn-goldtheme').on('click', function(e) {
-      e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentTab() === optionedPoll)) {
-        SettingsController.set('chartColor', 'gold');
-      }
-    });
-
-    $('.btn-bwtheme').on('click', function(e) {
-      e.preventDefault();
-      if (!isGeneral || (isGeneral && Config.currentTab() === optionedPoll)) {
-        SettingsController.set('chartColor', 'bw');
+        SettingsController.set('chartColor', themeName);
       }
     });
   }
@@ -83,22 +65,12 @@ var PollConfig = function(SettingsController, Config, storage) {
 
     if (!isGeneral || Config.currentTab() === optionedPoll) {
       $('.list-colordots a').removeClass('active');
-
-      switch (SettingsController.get('chartColor')) {
-        case 'blue':
-          $('.btn-bluetheme').addClass('active');
-          break;
-        case 'gold':
-          $('.btn-goldtheme').addClass('active');
-          break;
-        case 'bw':
-          $('.btn-bwtheme').addClass('active');
-          break;
-        case 'default':
-        default:
-          $('.btn-mcolortheme').addClass('active');
-          break;
-      }
+      var themeName = SettingsController.get('chartColor');
+      $('.poll-type a.btn-theme').each(function() {
+        if ($(this).data('theme') === themeName) {
+          $(this).addClass('active');
+        }
+      });
     }
   }
 

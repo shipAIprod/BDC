@@ -4,7 +4,7 @@ module.exports = {
   up: (queryInterface, Sequelize) =>
     queryInterface.sequelize.query(`
       ALTER TABLE poll_settings
-      ADD COLUMN cornerStyle VARCHAR(255) NOT NULL DEFAULT 'round' AFTER answerTextColor;`),
+      ADD COLUMN cornerStyle VARCHAR(255) NOT NULL DEFAULT 'round';`),
   down: (queryInterface, Sequelize) =>
     queryInterface.sequelize.query(`
       ALTER TABLE poll_settings

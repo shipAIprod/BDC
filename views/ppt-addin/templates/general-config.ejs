@@ -36,7 +36,7 @@
                 <!-- Upload logo widget -->
                 <div class="logobox">
                   <div class="logobox-logo">
-                    <img src="static/img/logo-swift.png" alt="Logo" id="logo" />
+                    <img src="static/img/swift.svg" alt="Logo" id="logo" />
                   </div>
                   <div class="logobox-action">
                     <input type="file" name=" " class="logo-upload" />
@@ -61,7 +61,7 @@
           <!-- Nav tabs -->
           <ul class="nav nav-tabs nav-tabs--simple nav-tabs--settings" role="tablist">
             <li role="presentation" class="active">
-              <a href="#poll" aria-controls="poll" role="tab" data-toggle="tab" class="poll-tab">Poll</a>
+              <a href="#poll" aria-controls="poll" role="tab" data-toggle="tab" class="poll-tab">Multiple choice</a>
             </li>
             <li role="presentation">
               <a href="#openended" aria-controls="openended" role="tab" data-toggle="tab" class="open-ended-tab">Open Ended</a>
@@ -73,15 +73,20 @@
           <!-- Tab panes -->
           <div class="tab-content">
             <!-- Tab 1: Poll -->
-            <div role="tabpanel" class="tab-pane active" id="poll">
+            <div role="tabpanel" class="tab-pane active poll-type" id="poll">
+              <div class="list-opts__switch">
+                <label for="show-audience">
+                  <input type="checkbox" class="switch switch--audience" name="show-audience" /> Show Total Votes
+                </label>
+              </div>
               <%- include('../components/poll-config') %>
             </div>
             <!-- Tab 2: Open Ended -->
-            <div role="tabpanel" class="tab-pane" id="openended">
+            <div role="tabpanel" class="tab-pane qa-type" id="openended">
               <%- include('../components/qa-config') %>
             </div>
             <!-- Tab 3: Word Cloud -->
-            <div role="tabpanel" class="tab-pane" id="wordcloud">
+            <div role="tabpanel" class="tab-pane wc-type" id="wordcloud">
               <%- include('../components/wc-config') %>
             </div>
           </div>

@@ -49,7 +49,7 @@ export const stateChange = async (req, res, next) => {
   } catch (e) {
     next(e);
   }
-}
+};
 
 export const deleteForPoll = (req, res) => {
   const { pollId, state } = req.params;

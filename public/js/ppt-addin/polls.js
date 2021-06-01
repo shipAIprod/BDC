@@ -44,11 +44,12 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
       currentPollId = $(this).closest('.poll').data('pollid'); // || storage.get('currentPollId', true);
     });
 
-    $('.btn-add').on('click', function(e) {
+    $('.btn-add-poll').on('click', function(e) {
       e.preventDefault();
+      e.stopPropagation();
       currentPollId = $(this).closest('.poll').data('pollid') || currentPollId;
+      if (!currentPollId) return;
       storage.set('currentPollId', currentPollId, true);
-      console.log('presentation', urls.presentation + '?id=' + currentPollId);
       if (googleSlidesReady()) {
         PostMessage.send({'insert': true, href: urls.serverOrigin + urls.presentation + '?id=' + currentPollId}, 'https://docs.google.com');
       } else {
@@ -132,7 +133,7 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
 
     $('.pagination .previous-page')[(currentPage === 1) ? 'addClass' : 'removeClass']('disabled');
     $('.pagination .next-page')[(currentPage < Math.ceil(numPolls/pollsPerPage)) ? 'removeClass' : 'addClass']('disabled');
-    $('.polls__pagination').show();
+    $('#polls .polls__pagination').show();
   }
 
   function getPolls(cb) {
@@ -192,8 +193,8 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
       if ($(this).hasClass('disabled')) {
         return;
       }
-      currentPage = currentPage + 1 < Math.ceil(numPolls/pollsPerPage) 
-        ? currentPage + 1 
+      currentPage = currentPage + 1 < Math.ceil(numPolls/pollsPerPage)
+        ? currentPage + 1
         : Math.ceil(numPolls/pollsPerPage);
       getPolls(renderPolls);
       getNumPolls(renderPagination);
@@ -238,7 +239,7 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
   function initialize() {
     Authentication.checkAuthorization(function(err, data) {
       if (err) return;
-      $('.polls').show();
+      $('.polls').css('display', 'flex');
       name = storage.get('name');
       initializeActionHandlers();
       initUI();
