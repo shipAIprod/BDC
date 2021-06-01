@@ -9,6 +9,30 @@
   <link href="static/img/favicon.ico" rel="shortcut icon" type="img/ico">
   <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" type="text/css">
   <link href="static/css/style-staytuned.css" rel="stylesheet">
+  <script src="https://ajax.googleapis.com/ajax/libs/webfont/1.5.10/webfont.js"></script>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+  <script>
+    $(document).ready(function() {
+      var urlParams = new URLSearchParams(window.location.search);
+      var group = urlParams.get('group');
+      switch (group) {
+        case 'cryms':
+          WebFont.load({
+            google: {
+              families: ['Oswald:300,500']
+            }
+          });
+          $('body').addClass("oswald");
+          break;
+      }
+    });
+  </script>
+  <style rel="stylesheet" type="text/css">
+    body.oswald {
+      font-family: 'Oswald';
+      font-weight: 500;
+    }
+  </style>
 </head>
 <body class="ustom-tuned-template">
   <div class="custom enable-blur" id="custom">

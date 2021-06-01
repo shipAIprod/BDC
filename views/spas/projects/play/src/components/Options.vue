@@ -162,6 +162,11 @@ ul {
   padding: 0;
   list-style: none;
   margin: 0 -1px 0 0;
+  @media only screen and (max-width: 650px) {
+    & {
+      margin: 0px 10px;
+    }
+  }
 }
 
 .has-multi-select {
@@ -215,6 +220,7 @@ ul {
 
     p {
       font-size: var(--answer-fontsize);
+      font-weight: var(--answer-fontweight);
 
       span {
         display: inline;
@@ -276,7 +282,8 @@ ul {
     transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
 
     .swbar-bar {
-      background: var(--result-bar-bg);
+      background-color: var(--result-bar-bg);
+      border-radius: var(--answer-radius);
       position: absolute;
       left: 0;
       top: 0;
@@ -588,10 +595,6 @@ ul {
 
 .show-results .swpoll-vote {
   background-color: var(--answer-show-bg);
-}
-
-.show-results .swpoll-vote .swbar-bar {
-  background-color: var(--answer-show-bg-bar);
 }
 
 .isHorizontal {

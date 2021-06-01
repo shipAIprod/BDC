@@ -404,9 +404,37 @@ export default {
     --answer-active: #fff;
     --answer-radius: 6px;
     --answer-show-bg: rgba(43, 87, 165, 0.55);
-    --answer-show-bg-bar: #2B57A5;
     --result-bar-bg: #a1b9e4;
     --result-bar-color: #2B57A5;
+ }
+
+  .style-cryms {
+    --font-body: Oswald, Helvetica Neue, Helvetica, Arial, sans-serif;
+    --font-head: Oswald, Helvetica Neue, Helvetica, Arial, sans-serif;
+    --background-img: none;
+    --background-color: #E30615;
+    --text-color: rgba(255,255,255,.6);
+    --preloader-bg: var(--background-color);
+    --question-color: #fff;
+    --question-fontweight: 500;
+    --answer-color: #fff;
+    --answer-gradient: none;
+    --answer-bg: transparent;
+    --answer-show-bg: rgba(0, 0, 0, .15);
+    --answer-bordercolor: #fff;
+    --answer-borderactivecolor: #fff;
+    --answer-bg-active: #000;
+    --answer-bg-activeRGB: 0,0,0;
+    --answer-bg-active-opacity: 0.7;
+    --answer-active: #fff;
+    --answer-radius: 0;
+    --answer-borderwidth: 2px;
+    --answer-borderhoverwidth: 3px;
+    --answer-borderselectedwidth: 2px;
+    --answer-borderactivewidth: 2px;
+    --result-bar-bg: rgba(255,255,255,.5);
+    --result-bar-color: #2B57A5;
+    --answer-fontweight: 300;
   }
 }
 

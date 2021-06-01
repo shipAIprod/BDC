@@ -163,7 +163,8 @@ export default {
       const template = (state.stayTunedTemplate === 'custom')
         ? state.stayTunedTemplate + '?background=' + state.stayTunedBackground
         : state.stayTunedTemplate || 'spectrum';
-      return `${state.basePath}play/stay-tuned-template/${template}`;
+      const group = (state.stayTunedTemplate === 'custom') ? `&group=${state.group}` : `?group=${state.group}`;
+      return `${state.basePath}play/stay-tuned-template/${template}${group}`;
     },
     isDynamicLink(state) {
       return state.viewType === 'dynamic';
@@ -375,10 +376,15 @@ export default {
       }
     },
     loadFont(state, font) {
-      if (state.group === 'bbl') {
-        font.provider = 'custom';
-        font.url = 'static/nextgen/webfonts/FordAntenna.css';
-        font.id = 'Ford Antenna';
+      switch (state.group) {
+        case 'bbl':
+          font.provider = 'custom';
+          font.url = 'static/nextgen/webfonts/FordAntenna.css';
+          font.id = 'Ford Antenna';
+          break;
+        case 'cryms':
+          font.id = 'Oswald';
+          break;
       }
       const data = {
         fontloading() {
@@ -393,7 +399,7 @@ export default {
       switch (font.provider) {
         case 'google':
           data[font.provider] = {
-            families: [font.id]
+            families: [`${font.id}:300,400,500,600,700`]
           };
           break;
         case 'custom':

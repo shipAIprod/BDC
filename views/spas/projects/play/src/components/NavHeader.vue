@@ -141,4 +141,44 @@ export default {
   .grid-head .topnav > a.active:hover {
     background-color: transparent;
   }
+
+  .style-cryms .grid-head .topnav {
+    flex-direction: row-reverse;
+  }
+
+  .style-cryms {
+    font-family: Oswald, Helvetica-Neue, Helvetica, Arial, sans-serif;
+  }
+  .style-cryms .grid-head {
+    background-color: #fff;
+    -webkit-box-shadow: 0 1px 0 #dbdee9;
+    box-shadow: 0 1px 0 #dbdee9;
+  }
+  .style-cryms .grid-head .topnav > a:hover {
+    background-color: transparent;
+    color: rgba(0, 0, 0, 0.75);
+  }
+  .style-cryms .grid-head .topnav > a.active {
+    color: #000;
+    -webkit-box-shadow: inset 0 -3px 0 #000;
+    box-shadow: inset 0 -3px 0 #000;
+  }
+  .style-cryms .nav-tabs-simple > li > .nav-link.active {
+    color: #000;
+  }
+  .style-cryms .nav-tabs-simple > li > .nav-link.active::before {
+    background-color: #000;
+  }
+  .style-cryms .answer-copy {
+    font-weight: 500;
+  }
+  .style-cryms .answers-blank .empty {
+    background-color: transparent;
+  }
+  .style-cryms .form-group-q .btn-primary {
+    background-color: #E30615 !important;
+  }
+  .style-cryms .form-group-q .btn-primary:hover {
+    background-color: #eb3c47 !important;
+  }
 </style>
