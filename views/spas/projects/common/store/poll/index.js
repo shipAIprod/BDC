@@ -573,12 +573,9 @@ export default {
               fontId: state.previewData.poll_setting.fontId,
               WEBIsHorizontal: state.previewData.poll_setting.WEBIsHorizontal,
               WEBMultiSelect: state.previewData.poll_setting.WEBMultiSelect,
-<<<<<<< HEAD:views/nextgen/src/store/poll/index.js
               questionTextColor: state.previewData.poll_setting.questionTextColor,
               answerBackgroundColor: state.previewData.poll_setting.answerBackgroundColor,
               answerTextColor: state.previewData.poll_setting.answerTextColor,
-=======
->>>>>>> @{-1}:views/spas/projects/common/store/poll/index.js
               cornerStyle: state.previewData.poll_setting.cornerStyle
             },
             poll_questions: [{
