@@ -7,7 +7,7 @@
        'ex-answer-denser' : this.multiAnswer === 'denser'
       }"
       :style="{color: fontColor, 'font-family': fontFamily}">
-        <div v-if="true" class="ex-answer-no"> <!-- @todo -->
+        <div v-if="smsEnabled" class="ex-answer-no">
             Text
             <span class="ex-no">
               <span>{{ index }}</span>
@@ -66,7 +66,8 @@ export default {
       'chartThemeColorCode'
     ]),
     ...mapState({
-      totalVotes: (state) => state.poll.totalVotes
+      totalVotes: (state) => state.poll.totalVotes,
+      smsEnabled: (state) => state.poll.smsEnabled,
     })
   },
   methods: {

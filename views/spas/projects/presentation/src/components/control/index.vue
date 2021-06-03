@@ -85,9 +85,11 @@ export default {
   },
   created() {
     window.addEventListener('resize', this.fixPosition);
+    window.addEventListener('keydown', this.loadPage);
   },
   destroyed() {
     window.removeEventListener('resize', this.fixPosition);
+    window.removeEventListener('keydown', this.loadPage);
   },
   methods: {
     ...mapMutations('poll', [
@@ -201,6 +203,26 @@ export default {
       if (document.body.clientWidth < this.positions.clientX) {
         this.$refs.exCtrl.style.left = '50px';
       }
+    },
+    loadPage(event) {
+      if (event.defaultPrevented) return;
+      let handled = false;
+      if (event.key !== undefined) {
+        if (event.key === 'ArrowLeft') {
+          this.loadPreviousPoll()
+        } else if (event.key === 'ArrowRight') {
+          this.loadNextPoll();
+        }
+        handled = true;
+      } else if (event.keyCode !== undefined) {
+        if (event.keyCode === 37) {
+          this.loadPreviousPoll()
+        } else if (event.keyCode === 39) {
+          this.loadNextPoll();
+        }
+        handled = true;
+      }
+      if (handled) event.preventDefault();
     },
     async loadPreviousPoll() {
       try {
