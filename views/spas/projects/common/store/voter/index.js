@@ -45,10 +45,10 @@ export default {
       return (localStorage || {}).authType;
     },
     isGamificationEnabled: (state) => {
-      return state.gamify.enabled;
+      return (state.gamify || {}).enabled;
     },
     checkAuthentication: (state) => {
-      return !(state.gamify.enabled && !state.skipAuthentication && !state.isAuthenticated);
+      return !((state.gamify || {}).enabled && !state.skipAuthentication && !state.isAuthenticated);
     }
   },
   mutations: {
