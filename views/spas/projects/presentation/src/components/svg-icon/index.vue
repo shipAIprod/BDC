@@ -31,7 +31,7 @@ export default {
                 // recursively remove all fill attribute of element and its nested children
                 recursivelyRemoveFill(svgElement);
             }
-            svgElement.classList.add('svg-class');
+            svgElement.classList && svgElement.classList.add('svg-class');
         }
     }
 }
