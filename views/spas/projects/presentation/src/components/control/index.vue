@@ -365,4 +365,38 @@ export default {
     color: $color-white;
   }
 }
+
+@media only screen and (max-width: 1000px) {
+  .btn-outline {
+    padding: 0.8vw 1.2vw;
+    min-width: 5vw;
+  }
+  .btn-simple {
+    padding: 0.4vw 1.8vw;
+    font-size: 0.7rem;
+  }
+  .ex-ctrl-main {
+    ::v-deep .svg-container {
+      svg {
+        height: 17px;
+      }
+    }
+  }
+  .ex-settings-body {
+    padding: 0 20px;
+  }
+  .ex-settings-head,
+  .ex-settings-foot {
+    padding: 20px;
+  }
+  .ex-settings {
+    width: 350px;
+  }
+}
+
+@media only screen and (max-width: 750px) {
+  .btn-outline {
+    min-width: 6vw;
+  }
+}
 </style>

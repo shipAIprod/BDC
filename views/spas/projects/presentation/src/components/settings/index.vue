@@ -404,4 +404,17 @@ h5 {
     display: inline-grid;
   }
 }
+
+@media only screen and (max-width: 1000px) {
+  .ex-settings-body {
+    padding: 0 20px;
+  }
+  .ex-settings-head,
+  .ex-settings-foot {
+    padding: 20px;
+  }
+  .ex-settings {
+    width: 330px;
+  }
+}
 </style>
