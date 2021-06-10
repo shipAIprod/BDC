@@ -30,7 +30,7 @@ export const updateByKeyValues = async (pollId, userId, keys = [], values = []) 
         statusCode: 400
       });
     }
-  
+
     const data = {};
     for (let i = 0; i < keys.length; i++) {
       data[keys[i]] = values[i];
@@ -201,7 +201,7 @@ export const positionsOnPollDeletion = async (pollId, userId) => {
         id: +pollId
       }
     });
-  
+
     if (!pollData || !pollData.position) {
       throw new BallotError({
         id: ERROR_ID,
@@ -209,7 +209,7 @@ export const positionsOnPollDeletion = async (pollId, userId) => {
         statusCode: 404
       });
     }
-  
+
     return await Poll.update({
       position: sequelize.literal('position - 1'),
     }, {
@@ -237,7 +237,7 @@ export const pollPosition = async ({ userId, pollId, oldPosition, newPosition })
     const positionQuery = oldPosition < newPosition
       ? { [Op.gt]: oldPosition, [Op.lte]: newPosition }
       : { [Op.gte]: newPosition, [Op.lt]: oldPosition };
-    
+
     await Poll.update({
       position: positionChange
     }, {
@@ -246,7 +246,7 @@ export const pollPosition = async ({ userId, pollId, oldPosition, newPosition })
         position: positionQuery
       },
     });
-  
+
     await Poll.update({
       position: newPosition,
     }, {
@@ -272,6 +272,24 @@ const updateTextReplyRDS = async ({pollId, textReply}) => {
       pollId
     }
   });
+};
+
+export const assignPresentationBackground = async ({ assetPath, pollId }) => {
+  try {
+    await PollSettings.update({
+      presentationBackground: assetPath || null
+    }, {
+      where: {
+        pollId
+      }
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'ASSIGN_POLL_BACKGROUND',
+      statusCode: 500
+    });
+  }
 };
 
 export const updateTextReply = async ({pollId, textReply}) => {

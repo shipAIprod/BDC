@@ -13,7 +13,7 @@ const AudienceEvents = (function(controller, url) {
 
     socket.addEventListener('close', function (event) {
       console.log('WSS close', event);
-    })
+    });
 
     socket.addEventListener('error', function (event) {
       console.log('WSS error', event);
@@ -47,8 +47,8 @@ const AudienceEvents = (function(controller, url) {
         });
       }
     });
-  }
+  };
   return {
     init: init
-  }
+  };
 })(AudienceController, webSocketURL);

@@ -73,7 +73,7 @@ export const haveUserByEmail = async (email) => {
 export const setUserLogo = async (logo, userId) => {
   try {
     return await User.update({
-      logo,
+      logo: logo || null,
     }, {
       where: {
         userId

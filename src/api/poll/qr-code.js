@@ -8,7 +8,7 @@ export const getQRCode = async (req, res, next) => {
     const { eventCode } = req.params;
     const url = `${process.env.SERVER_ORIGIN}/${process.env.API_ROOT}play/event/${eventCode}`;
     const qrCode = await getBase64QRCode(url);
-    res.send({ data: qrCode });
+    res.send({ img: qrCode });
   } catch (err) {
     next(err);
   }

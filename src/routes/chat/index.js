@@ -12,7 +12,7 @@ router.post('/settings',
 );
 
 router.post('/channel',
-  assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
+  assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).fields([{ name: 'avatar' }, { name: 'banner' }]),
   chatApi.createChannel
 );
 
@@ -23,6 +23,16 @@ router.delete('/channel/:channelId',
 router.delete('/channel/:channelId/message/:id',
   chatApi.checkOwner,
   chatApi.removeMessage
+);
+
+router.post('/channel/:channelId/message/:id/action',
+  chatApi.checkOwner,
+  chatApi.createAction
+);
+
+router.delete('/channel/:channelId/message/:id/action/:actionId',
+  chatApi.checkOwner,
+  chatApi.removeAction
 );
 
 router.get('/channel/:channelId/messages/download',

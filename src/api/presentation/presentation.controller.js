@@ -17,8 +17,11 @@ export const getPresentationPage = async (req, res) => {
     return res.status(404).end();
   }
   if (!isNaN(Number(req.query.id))) {
-    req.model = getPresentationPageModel(req.query.id, {
-      canStartStopPolls: true,
+    req.model = getPresentationPageModel({
+      initPollId: req.query.id,
+      options: {
+        canStartStopPolls: true
+      }
     });
     req.model.embed = false;
     await track({
@@ -32,8 +35,11 @@ export const getPresentationPage = async (req, res) => {
     getLinkInfo({
       link: req.query.eId
     }, (err, data) => {
-      req.model = getPresentationPageModel(data && data.selectedPollId, data);
-      req.model.embed = true;
+      req.model = getPresentationPageModel({
+        initPollId: (data || {}).selectedPollId,
+        options: data
+      });
+     req.model.embed = true;
       if (err) {
         req.model.template = 'presentation/2.0/expired';
       }
@@ -102,12 +108,15 @@ export const presentationPageOldRoute = (req, res) => {
   return res.redirect(301, url);
 };
 
-const getPresentationPageModel = (initPollId, options = {}) => {
+const getPresentationPageModel = ({ initPollId, options = {}, mergeProps = {} }) => {
   const viewModel = model.get();
   Object.assign(viewModel, {
+    ...mergeProps,
     options: JSON.stringify(options),
     initPollId,
     origin: '',
+    pollSettingsLink: `${viewModel.basePath}presentation/poll/data`,
+    environment: process.env.NODE_ENV,
     templateLinks: JSON.stringify({
       pollResults: `${viewModel.basePath}api/v1/poll/vote/percentages`,
       nextPoll: `${viewModel.basePath}presentation/poll/next`,
@@ -118,6 +127,7 @@ const getPresentationPageModel = (initPollId, options = {}) => {
       feedback: `${viewModel.basePath}presentation/poll/feedback`,
       userData: `${viewModel.basePath}presentation/user/data`,
       userLogo: `${viewModel.basePath}presentation/user/logo`,
+      assignAsset: `${viewModel.basePath}presentation/asset/`,
       login: `${viewModel.basePath}presentation/login`,
       log: `${viewModel.basePath}api/v1/open/log`,
       customTemplate: `${viewModel.basePath}presentation/custom`,
@@ -126,13 +136,17 @@ const getPresentationPageModel = (initPollId, options = {}) => {
       uploadImageLink: `${viewModel.basePath}api/v1/asset/image/`,
       pageSettings: `${viewModel.basePath}presentation/poll/page/settings`,
       PPTAddinMainPage: `${viewModel.basePath}api/v1/ppt/main`,
+      QRCodeLink: `${viewModel.basePath}api/v1/poll/qr-code/`,
+      QRCodePresentationLink: `${viewModel.basePath}presentation/qr-code/`,
       authorizationPage: `${viewModel.basePath}api/v1/ppt/authorization`,
       editPoll: `${process.env.SERVER_ORIGIN}/poll/edit/`,
       resetPoll: `${viewModel.basePath}api/v1/poll/reset`,
       createPoll: `${process.env.SERVER_ORIGIN}/poll/create`,
       serverOrigin: process.env.SERVER_ORIGIN,
+      userBase: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user`,
+      pollBase: `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/`
     }),
-    template: 'presentation/2.0/index',
+    template: 'presentation',
     login: 'presentation/2.0/login',
   });
   return viewModel;
@@ -185,7 +199,7 @@ export const getPollData = async (req, res, next) => {
       : await pollLib.get.byId(req.pollId);
 
     if (!poll) throw notFoundError;
-    
+
     res.json(poll);
   } catch (err) {
     next(err);
@@ -255,16 +269,47 @@ export const getUserData = async (req, res, next) => {
   }
 };
 
-export const assignUserLogo = [
-  checkBody('logo').isString().not().isEmpty(),
+const supportedAssetTypes = ['logo', 'presentationBackground'];
+export const assignAsset = [
+  checkBody('assetPath').custom((value) =>
+    (typeof value === 'string' && value !== '') || value === null
+  ),
   handleValidationErrors,
-  async (req, res) => {
+  async (req, res, next) => {
     try {
-      await userLib.setUserLogo(req.body.logo, req.user.id);
+      const {
+        params: {
+          assetType: type
+        },
+        body: {
+          assetPath
+        },
+        user: {
+          id: userId
+        },
+        pollId
+      } = req;
+      if (!supportedAssetTypes.includes(type)) {
+        throw new BallotError({
+          message: 'Unknown asset type',
+          id: 'ASSIGN_ASSET',
+          statusCode: 400
+        });
+      }
+      switch (type) {
+        case 'logo':
+          await userLib.setUserLogo(assetPath, userId);
+          break;
+        case 'presentationBackground':
+          await pollLib.update.assignPresentationBackground({
+            assetPath,
+            pollId
+          });
+          break;
+      }
       res.sendStatus(200);
     } catch (e) {
-      // TODO: replace with next(e) pattern
-      res.sendStatus(400);
+      next(e);
     }
   }
 ];
@@ -277,7 +322,7 @@ export const getNextPollId = async (req, res, next) => {
   });
   try {
     if (!req.pollId) throw notFoundError;
-  
+
     const nextPollId = await pollLib.get.getAdjacentPollByPollId(req.pollId, true);
 
     if (!nextPollId) throw notFoundError;
@@ -296,7 +341,7 @@ export const getPreviousPollId = async (req, res, next) => {
   });
   try {
     if (!req.pollId) throw notFoundError;
-  
+
     const nextPollId = await pollLib.get.getAdjacentPollByPollId(req.pollId, false);
 
     if (!nextPollId) throw notFoundError;
@@ -340,8 +385,11 @@ export const getPresentationPageLink = (req, res) => {
 };
 
 export const getPresentationLoginPage = (req, res) => {
-  req.model = getPresentationPageModel(-1, {
-    canStartStopPolls: true
+  req.model = getPresentationPageModel({
+    initPollId: -1,
+    options: {
+      canStartStopPolls: true
+    }
   });
   res.render(req.model.login, req.model);
 };
@@ -352,8 +400,11 @@ export const getCustomPresentationPage = (req, res) => {
       return res.status(400).end();
     }
 
-    req.model = getPresentationPageModel(req.pollId, {
-      canStartStopPolls: true
+    req.model = getPresentationPageModel({
+      initPollId: req.pollId,
+      options: {
+        canStartStopPolls: true
+      }
     });
     res.render(templateName, req.model);
   });
@@ -380,7 +431,7 @@ export const getLatestUserPoll = async (req, res, next) => {
         statusCode: 404
       });
     }
-  
+
     req.poll = pollData;
     next();
   } catch (err) {

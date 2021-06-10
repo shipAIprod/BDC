@@ -132,10 +132,12 @@ export const createChannel = [
           name,
           description
         },
-        file
+        files
       } = req;
       const channelId = uuidv4();
-      const avatar = (file || {}).key;
+      const avatar = (files['avatar'] || [{}])[0].key;
+      const banner = (files['banner'] || [{}])[0].key;
+
       await chatLib.createChannel({
         channelId,
         channelGroup: accountName
@@ -145,6 +147,7 @@ export const createChannel = [
         channelId,
         description,
         avatar,
+        banner,
         channelGroup: accountName
       });
       clients.broadcast('/user', accountName, 'chatChannel', {
@@ -153,7 +156,8 @@ export const createChannel = [
         channelId,
         name,
         avatar: (avatar) ? getAvatarURL(avatar) : undefined,
-        description,
+        banner: (avatar) ? getAvatarURL(banner) : undefined,
+        description
       });
       res.json({ channelId });
     } catch (e) {
@@ -355,6 +359,51 @@ export const removeMessage = async (req, res, next) => {
   }
 };
 
+export const createAction = async (req, res, next) => {
+  try {
+    const {
+      params: {
+        channelId,
+        id: timeToken
+      },
+      body: {
+        type,
+        value
+      }
+    } = req;
+    await chatLib.addMessageAction({
+      channelId,
+      timeToken,
+      type,
+      value
+    });
+    res.sendStatus(200);
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const removeAction = async (req, res, next) => {
+  try {
+    const {
+      params: {
+        channelId,
+        actionId: actionTimeToken,
+        id: timeToken,
+      }
+    } = req;
+
+    await chatLib.removeMessageAction({
+      channelId,
+      timeToken,
+      actionTimeToken
+    });
+    res.sendStatus(200);
+  } catch (e) {
+    next(e);
+  }
+};
+
 export const isEmailUnique = async (req, res, next) => {
   try {
     const {
@@ -530,7 +579,7 @@ export const updateSettings = [
       } = req;
 
       for (const key in settings) {
-        if (!chatSettingsLib.DEFAULT_CHAT_SETTINGS[key]) {
+        if (chatSettingsLib.DEFAULT_CHAT_SETTINGS[key] === undefined) {
           delete settings[key];
         }
       }

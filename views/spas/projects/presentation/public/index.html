@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <link rel="icon" href="../static/img/favicon.ico">
+    <title>Presentation</title>
+    <script src="https://unpkg.com/core-js-bundle@3.0.0/minified.js"></script>
+    <% if (embed) { %>
+    <script src="../static/js/fakeOffice.js<%- versionSuffix %>"></script>
+    <% } else { %>
+    <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script>
+    <% } %>
+  </head>
+  <body>
+    <noscript>
+      <strong>We're sorry but this page doesn't work properly without JavaScript enabled. Please enable it to continue.</strong>
+    </noscript>
+    <div id="app"></div>
+    <script type="text/javascript">
+      var staticContentLink = '<%- staticContentLink %>',
+          assetsLink = '<%- assetsLink %>',
+          wsOrigin = '<%- wsOrigin %>',
+          wsPath = '<%- wsPath %>',
+          apiPath = '<%- basePath %>',
+          initPollId = '<%- initPollId %>',
+          permissions = JSON.parse('<%- options %>'),
+          templateLinks = JSON.parse('<%- templateLinks %>'),
+          environment = '<%- environment %>',
+          urls = '<%- templateLinks %>',
+          viewType = 'presentation',
+          demoMode = false,
+          pollSettingsLink = '<%- pollSettingsLink %>',
+          demoData = null;
+    </script>
+    <!-- built files will be auto injected -->
+  </body>
+</html>

@@ -28,6 +28,10 @@ var GeneralConfig = function(SettingsController, storage, WCConfig, QAConfig, Po
       SettingsController.set('darkMode', e.target.checked);
     });
 
+    $('input[name=show-audience]').on('click', function(e) {
+      SettingsController.set('showAudience', e.target.checked);
+    });
+
     $('input[name=check-autostart]').on('click', function(e) {
       SettingsController.set('autostart', e.target.checked);
     });
@@ -58,6 +62,7 @@ var GeneralConfig = function(SettingsController, storage, WCConfig, QAConfig, Po
   function updateLogoUI() {
     var logo = SettingsController.logo();
 
+    $('.site-logo').css('visibility', 'visible');
     if (logo) {
       $('#logo').attr('src', logo);
       $('.logo-swift-svg').hide();
@@ -72,6 +77,7 @@ var GeneralConfig = function(SettingsController, storage, WCConfig, QAConfig, Po
     var darkMode = SettingsController.get('darkMode');
     var autostart = SettingsController.get('autostart');
     var showInstructions = SettingsController.get('showInstructions');
+    var showAudienceTotal = SettingsController.get('showAudience');
 
     $('.fs-checkbox-toggle').each(function(index) {
       if ($(this).find('input[name=check-dark]').length && darkMode !== null) {
@@ -80,6 +86,8 @@ var GeneralConfig = function(SettingsController, storage, WCConfig, QAConfig, Po
         autostart ? $(this).addClass('fs-checkbox-checked') : $(this).removeClass('fs-checkbox-checked');
       } else if ($(this).find('input[name=check-instructions]').length && showInstructions !== null) {
         showInstructions ? $(this).addClass('fs-checkbox-checked') : $(this).removeClass('fs-checkbox-checked');
+      } else if ($(this).find('input[name=show-audience]').length && showAudienceTotal !== null) {
+        showAudienceTotal ? $(this).addClass('fs-checkbox-checked') : $(this).removeClass('fs-checkbox-checked');
       }
     });
   }

@@ -30,7 +30,7 @@ export const stop = async (req, res, next) => {
         statusCode: 400
       });
     }
-  
+
     await pollLib.update.stop(pollId, userId);
     res.send({});
   } catch (err) {
@@ -64,7 +64,6 @@ export const stopUsingLink = (req, res) => {
   if (!req.body.pollId || !req.body.hash) {
     return res.sendStatus(400);
   }
-  const pollId = req.body.pollId;
   const link = req.body.hash;
 
   getUserIdByLink(link, (err, userId) => {
@@ -90,7 +89,7 @@ export const remove = async (req, res, next) => {
       query: { pollId },
       user: { id: userId }
     } = req;
-  
+
     await pollLib.update.updateByKeyValues(pollId, userId, ['isDeleted', 'isActive'], [true, false]);
     await pollLib.remove.removePollDDB({
       pollId,
@@ -147,7 +146,6 @@ export const activateWeb = async (req, res, next) => {
     }
 
     await pollLib.update.pollSettingByPollId(pollId, { WEBVotingEnabled: !!enable });
-
     clients.broadcast('/poll', req.body.pollId, 'change', {
       delta: true,
       set: {
@@ -207,7 +205,7 @@ export const reset = async (req, res, next) => {
         statusCode: 400
       });
     }
-  
+
     const poll = await pollLib.get.byIdAndUserId(pollId, req.user.id);
     await resetPoll(poll, {});
     res.send({ poll });
@@ -314,6 +312,14 @@ export const setProperty = async (req, res, next) => {
       propertyName,
       value,
       pollId
+    });
+    clients.broadcast('/poll', pollId, 'feedback', {
+      delta: true,
+      set: [{
+        action: 'featureChange',
+        propertyName,
+        value
+      }]
     });
     res.send();
   } catch (err) {

@@ -824,8 +824,6 @@ i {
   -webkit-box-flex: 1;
   -ms-flex: 1 1 auto;
   flex: 1 1 auto;
-  min-height: 284px;
-  max-height: 318px;
 }
 
 .polls__list--empty {
@@ -1075,11 +1073,13 @@ i {
 .polls__config {
   -webkit-box-flex: 1;
   -ms-flex: 1 0 auto;
-  flex: 1 0 auto;
   position: relative;
   display: -webkit-box;
   display: -ms-flexbox;
   display: flex;
+  flex: 1 1 auto;
+  height: 100%;
+  overflow-y: scroll;
 }
 
 .config {
@@ -1171,6 +1171,9 @@ i {
   margin: 0 auto;
 }
 
+.tab-pane .list-opts--center {
+  padding-top: 20px;
+}
 .list-opts--center>li {
   padding-bottom: 22px;
 }
@@ -1312,6 +1315,31 @@ i {
 
 .list-colordots .circle-green {
   background-color: #00D9A3;
+}
+
+.list-colordots .circle.color-0 {
+  background-color: #F1424D;
+}
+.list-colordots .circle.color-1 {
+  background-color: #FDC734;
+}
+.list-colordots .circle.color-2 {
+  background-color: #F6BBD4;
+}
+.list-colordots .circle.color-3 {
+  background-color: #F28C93;
+}
+.list-colordots .circle.color-4 {
+  background-color: #50C895;
+}
+.list-colordots .circle.color-5 {
+  background-color: #9B5AE5;
+}
+.list-colordots .circle.color-6 {
+  background-color: #FFFFFF;
+}
+.list-colordots .circle.color-7 {
+  background-color: #000000;
 }
 
 .upload-logo {

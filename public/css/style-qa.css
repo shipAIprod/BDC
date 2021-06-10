@@ -580,6 +580,25 @@ body {
   width: 100%;
 }
 
+.style-cryms .grid-head .topnav {
+  flex-direction: row-reverse;
+}
+
+.style-cryms .nav-tabs-simple > li {
+  margin-right: 0;
+}
+
+.style-cryms #rec-tab,
+.style-cryms #pop-tab,
+.style-cryms #rec,
+.style-cryms #pop {
+  display: none;
+}
+
+.style-cryms .audience-text {
+  visibility: hidden;
+}
+
 @media only screen and (min-width: 992px) {
   .grid-head .topnav {
     width: auto;
@@ -1114,6 +1133,10 @@ body {
     border-right: none;
     min-height: 270px;
   }
+}
+
+.answers-blank .answers {
+  display: none;
 }
 
 .answers-my .btn-upvote {
