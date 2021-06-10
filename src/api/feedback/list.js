@@ -4,9 +4,10 @@ import moment from 'moment-timezone';
 import connection from '../../modules/DDBConnection';
 import User from '../../models/user';
 import * as getFeedback from '../../controllers/feedback/get';
-import pollInfo from '../../controllers/poll/getPoll';
 import { isModerationEnabled } from '../../controllers/qa';
 import * as featureLib from '../../lib/features';
+import * as pollLib from '../../lib/poll';
+import BallotError from '../../lib/errors/BallotError';
 import track from '../../lib/providers/tracking';
 
 const getCountQueryParams = ({ userId, pollId, type, checkProfanity, hasVote, moderationEnabled, LastEvaluatedKey }) => {
@@ -253,69 +254,71 @@ export const getListByPollId = (req, res) => {
   });
 };
 
-export const getCSV = (req, res) => {
-  const { pollId } = req.params;
-  if (isNaN(+pollId)) {
-    return res.status(400).end();
-  }
-  pollInfo.getPollByPollId(pollId, (err, pollInfo) => {
-    if (err) {
-      console.log('Failed to get poll info', err);
-      return res.status(500).end();
+export const getCSV = async (req, res, next) => {
+  try {
+    const { pollId } = req.params;
+    if (isNaN(+pollId)) {
+      throw new BallotError({
+        id: 'GET_CSV',
+        message: 'Invalid pollId',
+        statusCode: 400
+      });
     }
-    if (!pollInfo.poll_questions ||
-       !pollInfo.poll_questions[0] ||
-       !pollInfo.poll_questions[0].question) {
+
+    const pollInfo = await pollLib.get.byId(pollId);
+
+    if (
+      !pollInfo.poll_questions ||
+      !pollInfo.poll_questions[0] ||
+      !pollInfo.poll_questions[0].question
+    ) {
       pollInfo.poll_questions = [{
         question: 'Question'
       }];
     }
-    // @todo: Migrate to SLS
-    getFeedback.list({
+
+    const list = await getFeedback.list({
       pollId: +pollId,
       limit: -1,
       order: 'latest'
-    }, (err, data = []) => {
-      if (err) {
-        console.error('Failed to get feedback list', err);
-        return res.status(500).end();
-      }
-
-      const [{ question: pollQuestion }] = pollInfo.poll_questions;
-      const dataRows = data.map((answer) => {
-        const {
-          isAnonymous,
-          accountIdType,
-          author,
-          message,
-          receivedTimeStamp,
-          state,
-          source
-        } = answer;
-
-        const feedbackAuthor = isAnonymous
-          ? 'Anonymous'
-          : accountIdType === 'phoneNumber'
-            ? author
-            : 'Web User';
-
-          return {
-            Question: pollQuestion,
-            Message: message,
-            Author: feedbackAuthor,
-            DateTime: new Date(receivedTimeStamp).toUTCString(),
-            State: state,
-            Source: source
-          };
-      });
-
-      const headers = ['Question', 'Message', 'Author', 'DateTime', 'State', 'Source'];
-      const parser = new json2csvParser({ fields: headers });
-      const CSV = parser.parse(dataRows);
-      res.attachment(`${pollQuestion}-feedback-${new Date().toLocaleString()}.csv`);
-      res.send(CSV);
     });
-  }, false);
+
+    const [{ question: pollQuestion }] = pollInfo.poll_questions;
+    const dataRows = list.map((answer) => {
+      const {
+        isAnonymous,
+        accountIdType,
+        author,
+        message,
+        receivedTimeStamp,
+        state,
+        source
+      } = answer;
+
+      const feedbackAuthor = isAnonymous
+        ? 'Anonymous'
+        : accountIdType === 'phoneNumber'
+          ? author
+          : 'Web User';
+
+      return {
+        Question: pollQuestion,
+        Message: message,
+        Author: feedbackAuthor,
+        DateTime: new Date(receivedTimeStamp).toUTCString(),
+        State: state,
+        Source: source
+      };
+    });
+
+    const headers = ['Question', 'Message', 'Author', 'DateTime', 'State', 'Source'];
+    const parser = new json2csvParser({ fields: headers });
+    const CSV = parser.parse(dataRows);
+    res.attachment(`${pollQuestion}-feedback-${new Date().toLocaleString()}.csv`);
+    res.send(CSV);
+  } catch (err) {
+    next(err);
+  }
 };
 
 export function insertUserIds(req, res) {

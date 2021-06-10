@@ -1,20 +1,18 @@
-const { Op } = require('sequelize');
 import connection from '../../modules/DDBConnection';
-import controller from '../../controllers/responseLimit';
-import UserSettingsController from '../../controllers/user/settings';
-import PlanController from '../../controllers/plan/index';
 import User from '../../api/users/user.model';
-import Group from '../../models/group';
-import EndpointSetting from '../../models/endpoint_setting';
 import UserSettings from '../../models/user_settings';
-import UserTemplate from '../../models/user_template';
-import Template from '../../models/template';
 import UserEventCode from '../../controllers/user/eventCode';
 import BallotError from '../../lib/errors/BallotError';
 import FeaturesController from '../user/feature';
-import * as userInfoLib  from '../../lib/userInfo'
+import * as userInfoLib  from '../../lib/userInfo';
+import * as planLib from '../../lib/plans';
+import * as userTemplateLib from '../../lib/userTemplates';
+import * as userSettingsLib from '../../lib/userSettings';
+import * as userLib from '../../lib/users';
 
-export const findUserByEmail = (email, callback) => {
+export const findUserByEmail = async (email) => {
+  const ERROR_ID = 'FIND_USER_BY_EMAIL';
+
   const userData = {
     user: null,
     userTemplates: null,
@@ -22,411 +20,285 @@ export const findUserByEmail = (email, callback) => {
     plans: []
   };
 
-  User.findOne({
-    where: {
-      email,
-    },
-    include: [
-      Group,
-      EndpointSetting,
-      UserSettings
-    ],
-  })
-  .then((user) => {
-    if (!user) {
-      console.log('no user found');
-      return callback({ status: 500, text: 'User not found' });
-    }
-    userData.user = user.dataValues;
-    const userId = user.id;
-    UserTemplate.findAll({
-      where: {
-        userId,
-      },
-    })
-    .then((userTemplates) => {
-      if (!userTemplates) {
-        return callback({ status: 500, text: 'User templates not found' });
-      }
-      userData.userTemplates = userTemplates;
-      Template.findAll()
-      .then((templates) => {
-        if (!templates) {
-          return callback({ status: 500, text: 'Error while getting template list' });
-        }
-        userData.templates = templates;
-        PlanController.getPlans((plans) => {
-          userData.plans = plans;
-          PlanController.getPlanById(userData.user.planId, (plan) => {
-            userData.user.plan = plan;
-            controller.getPlanInfo(userId)
-            .then((data) => {
-              userData.user.plan.latest = data;
-              FeaturesController.getUserFeatures(+userId).then((data) => {
-                userData.user.features = data;
-                callback(null, userData);
-              }).catch((err) => {
-                callback({ status: 500, text: 'Error while getting user features' });
-              });
-            })
-            .catch((err) => {
-              callback({ status: 500, text: 'Error while getting user plan info' });
-            });
-          }, (err) => {
-            callback({ status: 500, text: 'Error while getting user plan' });
-          });
-        }, (err) => {
-          callback({ status: 500, text: 'Error while getting plans info' });
-        }, true);
-      })
-      .catch((err) => {
-        console.log('Error getting templates from database', err);
-        callback({ status: 500, text: 'Error while getting template list' });
-      });
-    })
-    .catch((err) => {
-      console.log('Error getting user templates from database', err);
-      callback({ status: 500, text: 'Error while getting user template list' });
-    });
-  })
-  .catch((err) => {
-    console.log('Error getting user from database', err);
-    callback({ status: 500, text: 'Error while getting user' });
+  const user = await userLib.getByEmail(email);
+
+  if (!user) throw new BallotError({
+    id: ERROR_ID,
+    message: 'User not found',
+    statusCode: 404
   });
+
+  userData.user = user;
+
+  const { id: userId, planId } = user;
+
+  const userTemplates = await userTemplateLib.getUserTemplates(userId);
+
+  if (!userTemplates) throw new BallotError({
+    id: ERROR_ID,
+    message: 'User templates not found',
+    statusCode: 404
+  });
+
+  userData.userTemplates = userTemplates;
+
+  const templates = await userTemplateLib.getAll();
+
+  if (!templates) throw new BallotError({
+    id: ERROR_ID,
+    message: 'Templates not found',
+    statusCode: 404
+  });
+
+  userData.templates = templates;
+
+  const plans = await planLib.getPlans(true);
+  userData.plans = plans;
+
+  const userPlan = await planLib.getByPlanId(planId);
+  userData.user.plan = userPlan;
+
+  const planInfo = await planLib.getPlanInfo(userId);
+  userData.user.plan.latest = planInfo;
+
+  const features = await FeaturesController.getUserFeatures(+userId);
+  userData.user.features = features;
 };
 
-export const updateEventCode = async (newEventCode, userId, callback) => {
+export const updateEventCode = async (newEventCode, userId) => {
+  const ERROR_ID = 'UPDATE_EVENT_CODE';
   const pattern = /^[a-zA-Z0-9]*$/;
-  if (!pattern.test(newEventCode)) {
-    return callback({status: 400, text: 'Invalid event code'});
-  }
-  try {
-    const userCount = await User.count({
-      where: {
-        eventCode: newEventCode,
-      },
-    });
-    if (userCount) {
-      return callback({status: 409, text: 'Event code already taken'});
+
+  if (!pattern.test(newEventCode)) throw new BallotError({
+    id: ERROR_ID,
+    message: 'Invalid event code',
+    statusCode: 400
+  });
+
+  const userCount = await User.count({
+    where: {
+      eventCode: newEventCode
     }
-    await UserEventCode.assignNew({ userId, eventCode: newEventCode });
-    console.log('Updated event code');
-    callback(null);
-  } catch (error) {
-    console.log("Couldn't update event code", err);
-    callback({status: 500, text: 'Error while updating event code'});
-  }
+  });
+
+  if (userCount) throw new BallotError({
+    id: ERROR_ID,
+    message: 'Event code already taken',
+    statusCode: 409
+  });
+
+  await UserEventCode.assignNew({ userId, eventCode: newEventCode });
 };
 
-export const updateUserLogo = (newLogo, userId, callback) => {
-  User.update({
-      logo: newLogo,
+export const updateUserLogo = async (newLogo, userId) => {
+  try {
+    return await User.update({
+      logo: newLogo
     }, {
       where: {
-        userId,
-      },
-    })
-    .then(() => {
-      console.log('Changed user logo');
-      callback(null);
-    })
-    .catch((err) => {
-      console.log('Could not update logo', err);
-      callback({ status: 500, text: 'Could not update logo' });
+        userId
+      }
     });
-};
-
-export const removeTemplates = async (userId, templateIds) => {
-  try {
-    return await UserTemplate.destroy({
-      where: {
-        userId,
-        templateId: {
-          [Op.in]: templateIds
-        }
-      },
+  } catch (err) {
+    throw new BallotError({
+      id: 'UPDATE_USER_LOGO',
+      message: err,
+      statusCode: 500
     });
-  } catch (e) {
-    throw new BallotError({ message: e, id: 'REMOVE_TEMPLATES', statusCode: 500 });
   }
 };
 
 export const addTemplates = async (newTemplates, userId) => {
   try {
-    const templates = [];
-    newTemplates.map((templateId) => {
-      templates.push({
-        userId,
-        templateId: +templateId,
-      });
-    });
-    return await UserTemplate.bulkCreate(templates);
+    const templates = newTemplates.map((templateId) => ({
+      userId,
+      templateId: +templateId
+    }));
+    return await userTemplateLib.bulkCreate(templates);
   } catch (e) {
     throw new BallotError({ message: e, id: 'ADD_TEMPLATES', statusCode: 500 });
   }
 };
 
-export const deleteStripeCustId = (userId, callback) => {
-  UserSettings.update({
-    stripeCustomerId: null,
-  }, {
-    where: {
-      userId,
-    },
-  })
-  .then(() => {
-    console.log('Deleted StripeCustomerId');
-    callback(null);
-  })
-  .catch((err) => {
-    console.log('Could not delete StripeCustomerId', err);
-    callback({ status: 500, text: 'Error when deleting Stripe customerId' });
-  });
-};
-
-export const updateActivatingDate = (newActivateDate, userId, callback) => {
-  const activatingDate = new Date(newActivateDate);
-  UserSettings.update({
-      activatingDate: activatingDate.toISOString(),
+export const deleteStripeCustumerId = async (userId) => {
+  try {
+    return await UserSettings.update({
+      stripeCustomerId: null
     }, {
       where: {
-        userId,
-      },
-    })
-    .then((userSettings) => {
-      console.log('Updated account expiry date');
-      callback(null);
-    }).catch((err) => {
-      console.log('Error when changing activating date', err);
-      callback({ status: 500, text: 'Error when changing activating date' });
+        userId
+      }
     });
+  } catch (err) {
+    throw new BallotError({
+      id: 'DELETE_STRIPE_CUSTOMER_ID',
+      message: err,
+      statusCode: 500
+    });
+  }
 };
 
-export const updateResponses = (newResponses, userId, callback) => {
-  const params = {
-    TableName: 'user-info',
-    Key: {
-      userId: +userId,
-    },
-    UpdateExpression: 'set planLimit = :limit',
-    ExpressionAttributeValues: {
-      ':limit': +newResponses,
-    },
-    ReturnValues: 'ALL_NEW',
-  };
-
-  connection.update(params, (err, data) => {
-    if (err) {
-      console.log('Error when updating responses', err);
-      return callback({ status: 500, text: 'Error when updating responses' });
-    }
-    callback(null);
-  });
-};
-
-export const updatePhoneNumber = ({ newPhoneNumber, newFullPhoneNumber, newCountryCode, newPhoneSID, userId }, callback) => {
-  const params = {
-    TableName: 'user-info',
-    Key: {
-      userId: +userId,
-    },
-    UpdateExpression: 'set phoneNumber = :number',
-    ExpressionAttributeValues: {
-      ':number': +newFullPhoneNumber,
-    },
-    ReturnValues: 'ALL_NEW',
-  };
-
-  UserSettings.update({
-      phoneSID: newPhoneSID,
-    }, {
-      where: {
-        userId,
+export const updateResponses = async (newResponses, userId) => {
+  try {
+    const params = {
+      TableName: 'user-info',
+      Key: {
+        userId: +userId
       },
-    })
-    .then(() => {
+      UpdateExpression: 'set planLimit = :limit',
+      ExpressionAttributeValues: {
+        ':limit': +newResponses
+      },
+      ReturnValues: 'ALL_NEW'
+    };
+
+    return await connection.update(params).promise();
+  } catch (err) {
+    throw new BallotError({
+      id: 'UPDATE_RESPONSES',
+      message: err,
+      statusCode: 500
+    });
+  }
+};
+
+export const updatePhoneNumber = async ({
+  newPhoneNumber,
+  newFullPhoneNumber,
+  newCountryCode,
+  newPhoneSID,
+  userId
+}) => {
+  try {
+    await Promise.all([
+      UserSettings.update(
+        { phoneSID: newPhoneSID },
+        { where: { userId } }
+      ),
       User.update({
-          phoneNumber: newPhoneNumber,
-          countryCode: newCountryCode || null,
-        }, {
-          where: {
-            userId,
-          },
-        })
-        .then(() => {
-          console.log('Updated phone number in auth_user');
-          connection.update(params, (err, data) => {
-            if (err) {
-              console.log('Error when updating phone number', err);
-              return callback({ status: 500, text: 'Error when updating phone number' });
-            }
-            callback(null);
-          });
-        })
-        .catch((err) => {
-          console.log('Could not update auth_user', err);
-          callback({ status: 500, text: 'Error when updating phone number' });
-        });
-    })
-    .catch((err) => {
-      console.log('Could not update user_settings', err);
-      callback({ status: 500, text: 'Error when updating phone SID' });
-    });
-};
-
-export const updateTimeZone = (newTimeZone, userId, callback) => {
-  const params = {
-    TableName: 'user-info',
-    Key: {
-      userId: +userId,
-    },
-    UpdateExpression: 'set #timeZone = :timeZone',
-    ExpressionAttributeNames: {
-      "#timeZone": "timeZone"
-    },
-    ExpressionAttributeValues: {
-      ':timeZone': newTimeZone,
-    },
-    ReturnValues: 'ALL_NEW',
-  };
-
-  UserSettings.update({
-      timeZone: newTimeZone,
-    }, {
-      where: {
-        userId,
-      },
-    })
-    .then(() => {
-      console.log('Updated timeZone in auth_user');
-      connection.update(params, (err, data) => {
-        if (err) {
-          console.log('Error when updating timeZone', err);
-          return callback({ status: 500, text: 'Error when updating timeZone' });
+        phoneNumber: newPhoneNumber,
+        countryCode: newCountryCode || null
+      }, {
+        where: {
+          userId
         }
-        callback(null);
-      });
-    })
-    .catch((err) => {
-      console.log('Could not update timeZone @ auth_user', err);
-      callback({ status: 500, text: 'Error when updating timeZone' });
-    });
-};
+      })
+    ]);
 
-export const updateEmail = (newEmail, userId, callback) => {
-  const params = {
-    TableName: 'user-info',
-    Key: {
-      userId: +userId,
-    },
-    UpdateExpression: 'set email = :email',
-    ExpressionAttributeValues: {
-      ':email': newEmail,
-    },
-    ReturnValues: 'ALL_NEW',
-  };
-
-  User.count({
-      where: {
-        email: newEmail,
+    const params = {
+      TableName: 'user-info',
+      Key: {
+        userId: +userId
       },
-    })
-    .then((userCount) => {
-      if (userCount) {
-        return callback({ status: 409, text: 'Email is already taken' });
-      }
-      User.update({
-          email: newEmail,
-        }, {
-          where: {
-            userId,
-          },
-        })
-        .then(() => {
-          console.log('Updated email in auth_user');
-          connection.update(params, (err, data) => {
-            if (err) {
-              console.log('Error when updating email', err);
-              return callback({ status: 500, text: 'Error when updating email' });
-            }
-            callback(null);
-          });
-        })
-        .catch((err) => {
-          console.log('Could not update auth_user', err);
-          callback({ status: 500, text: 'Error when updating email' });
-        });
-    })
-    .catch((err) => {
-      console.log("Couldn't update email", err);
-      callback({ status: 500, text: 'Error while updating email' });
+      UpdateExpression: 'set phoneNumber = :number',
+      ExpressionAttributeValues: {
+        ':number': +newFullPhoneNumber
+      },
+      ReturnValues: 'ALL_NEW'
+    };
+    return await connection.update(params).promise();
+  } catch (err) {
+    throw new BallotError({
+      id: 'UPDATE_PHONE_NUMBER',
+      message: err,
+      statusCode: 500
     });
+  }
 };
 
-export const updatePlan = (planId, userId, callback) => {
-  PlanController.getPlanById(planId, (plan) => {
-    if (!plan) {
-      return callback({ status: 500, text: 'Error when getting plan' });
-    }
-    updatePlanId(planId, userId, async (err) => {
-      if(err) {
-        return callback({ status: 500, text: 'Error when updating planId' });
+export const updateTimeZone = async (newTimeZone, userId) => {
+  try {
+    const params = {
+      TableName: 'user-info',
+      Key: {
+        userId: +userId
+      },
+      UpdateExpression: 'set #timeZone = :timeZone',
+      ExpressionAttributeNames: {
+        '#timeZone': 'timeZone'
+      },
+      ExpressionAttributeValues: {
+        ':timeZone': newTimeZone
+      },
+      ReturnValues: 'ALL_NEW'
+    };
+  
+    await userSettingsLib.updateByUserId({
+      userId,
+      data: {
+        timeZone: newTimeZone
       }
-      console.log(`Updated plan for user(${userId}) to planId(${planId})`);
-      const responses = (plan.length === 'year' ? 12 : 1) * +plan.responses;
-      await UserSettingsController.updateActivatingDate(userId, plan.length, true);
-      await UserSettingsController.resetDeactivatingDate(userId);
-      await userInfoLib.update({ userId, planId: plan.id });
-      updateResponses(responses, userId, (output) => callback(output));
     });
-  }, (err) => {
-    callback({ status: 500, text: 'Error getting plan info' });
-  });
+  
+    return await connection.update(params).promise();
+  } catch (err) {
+    throw new BallotError({
+      id: 'UPDATE_TIME_ZONE',
+      message: err,
+      statusCode: 500
+    });
+  }
 };
 
-const updatePlanId = (planId, userId, cb) => {
-  User.update({
-    planId,
-  }, {
-    where: {
-      userId,
-    },
-  })
-  .then(() => {
-    cb(null);
-  })
-  .catch((err) => {
-    console.log('Could not update auth_user', err);
-    cb(err);
-  });
+export const updateEmail = async (newEmail, userId) => {
+  const ERROR_ID = 'UPDATE_EMAIL';
+  try {
+    const userCount = await User.count({ where: { email: newEmail } });
+
+    if (userCount) throw new BallotError({
+      id: ERROR_ID,
+      message: 'Email is already taken',
+      statusCode: 409
+    });
+  
+    await User.update(
+      { email: newEmail },
+      { where: { userId } }
+    );
+  
+    const params = {
+      TableName: 'user-info',
+      Key: {
+        userId: +userId
+      },
+      UpdateExpression: 'set email = :email',
+      ExpressionAttributeValues: {
+        ':email': newEmail
+      },
+      ReturnValues: 'ALL_NEW'
+    };
+  
+    return await connection.update(params).promise();
+  } catch (err) {
+    if (err instanceof BallotError) throw err;
+    
+    throw new BallotError({
+      id: ERROR_ID,
+      message: err,
+      statusCode: 500
+    });
+  }
 };
 
-export const addFakeSubscription = async (userId) =>
-  await UserSettings.update({
-    stripeSubscriptionId: 'exm_test'
-  }, {
-    where: {
-      userId,
-      stripeSubscriptionId: null
-    }
-  });
+export const updatePlan = async (planId, userId) => {
+  try {
+    const plan = await planLib.getPlanById(planId);
 
-export const removeFakeSubscription = async (userId) =>
-  await UserSettings.update({
-    stripeSubscriptionId: null
-  }, {
-    where: {
-      userId,
-      stripeSubscriptionId: 'exm_test'
-    }
-  });
-
-
-export const updateCTAString = async (ctaString, userId) =>
-  await UserSettings.update({
-    ctaString
-  }, {
-    where: {
-      userId,
-    },
-  });
+    await planLib.updatePlan(planId, userId);
+  
+    const responses = (plan.length === 'year' ? 12 : 1) * +plan.responses;
+    await userSettingsLib.updateActivatingDate(userId, plan.length, true);
+    await userSettingsLib.resetDeactivatingDate(userId);
+    await userInfoLib.update({ userId, planId: plan.id });
+  
+    return await updateResponses(responses, userId);
+  } catch (err) {
+    if (err instanceof BallotError) throw err;
+    
+    throw new BallotError({
+      id: 'UPDATE_PLAN',
+      message: err,
+      statusCode: 500
+    });
+  }
+};

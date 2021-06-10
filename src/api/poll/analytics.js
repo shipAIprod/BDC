@@ -1,21 +1,15 @@
-import getAnalyticsForPoll from '../../controllers/poll/DDB/getAnalyticsForPoll';
-import track from '../../lib/providers/tracking';
+import { param as paramValidator } from 'express-validator';
 
-const getPollFromDDB = (req, res) => {
-  const {
-    user: {
-      email
+import * as pollLib from '../../lib/poll';
+
+export const getAnalytics = [
+  paramValidator('id').isNumeric(),
+  async (req, res, next) => {
+    try {
+      const analytics = await pollLib.get.pollAnalytics(req.params.id);
+      res.json(analytics);
+    } catch (err) {
+      next(err);
     }
-  } = req;
-  if (!req.params.id) {
-    return res.status(400).json({error: 'Missing parameter'});
   }
-
-  getAnalyticsForPoll(req.params.id, async (analytics) => {
-    res.send(analytics);
-  }, () => {
-    return res.status(400).json({error: 'failed to get analytics data'});
-  });
-};
-
-export default [getPollFromDDB];
+];

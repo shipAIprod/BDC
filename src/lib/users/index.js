@@ -2,6 +2,8 @@ import { Op } from 'sequelize';
 
 import Group from '../../models/group';
 import Plan from '../../models/plan';
+import PollQuestion from '../../models/poll_question';
+import PollOption from '../../models/poll_option';
 import Poll from '../../models/poll';
 import PlanTier from '../../models/plan_tier';
 import Stream from '../../models/stream';
@@ -41,7 +43,13 @@ export const getByEmail = async (email) => {
     return await User.findOne({
       where: {
         email
-      }
+      },
+      include: [
+        Group,
+        EndpointSetting,
+        UserSettings
+      ],
+      raw: true
     });
   } catch (e) {
     throw new BallotError({ message: e, id: 'USER_GET_ONE_BY_EMAIL', status: 500 });
@@ -204,7 +212,7 @@ export const userInfoDeprecated = (userId, cb) => {
       }
       cb(null, user);
     })
-    .catch((err) => cb(err));
+    .catch(cb);
 };
 
 //TODO: REPLACE CALLBACK PATTERN
@@ -243,7 +251,7 @@ export const getUserByAccountNameAsync = async (accountName) => {
 export const getUserByPollId = (pollId, cb) =>
   Poll.findOne({
     where: {
-      id: pollId,
+      id: pollId
     },
   })
   .then((poll) => userInfoDeprecated(poll.userId, cb))
@@ -266,7 +274,8 @@ export const isAdmin = (user) => user.groups && user.groups.some(({ name }) => g
 
 export const isPasswordRequired = (user) => (!user.password || user.password.length === 0);
 
-export const isWebOnly = (user) => (user.plan || {}).plan_medium_config && planLib.isWebOnly(user.plan.plan_medium_config);
+export const isWebOnly = (user) =>
+  (user.plan || {}).plan_medium_config && planLib.isWebOnly(user.plan.plan_medium_config);
 
 export const toJSON = (user) => {
   const copy = {
@@ -283,4 +292,82 @@ export const toJSON = (user) => {
   delete copy.endpoint_settings;
   // delete copy.user_setting;
   return copy;
+};
+
+export const updateAccountNameById = async (userId, accountName) => {
+  try {
+    return await User.update({
+      accountName
+    }, {
+      where: {
+        userId
+      }
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'UPDATE_ACCOUNT_NAME_BY_ID', message: err });
+  }
+};
+
+export const updatePlanId = async (userId, planId) => {
+  try {
+    return await User.update({
+      planId
+    }, {
+      where: {
+        userId
+      }
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'UPDATE_PLAN_ID', message: err });
+  }
+};
+
+export const findByEmailOrSocialId = async (email, socialId) => {
+  try {
+    return await User.findOne({
+      where: {
+        [Op.or]: [
+          { email: email || null },
+          { socialId }
+        ],
+      }
+    });
+  } catch (err) {
+    throw new BallotError({
+      id: 'FIND_BY_EMAIL_OR_SOCIAL_ID',
+      message: err,
+      statusCode: 500
+    });
+  }
+};
+
+export const findAll = async () => {
+  try {
+    return await User.findAll({
+      order: [
+        ['id', 'DESC']
+      ],
+      include: [
+        { model: Poll, include: { model: PollQuestion, include: PollOption } }
+      ],
+      raw: true,
+      nest: true
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'FIND_ALL_USERS', message: err });
+  }
+};
+
+export const getByEventCode = async (eventCode) => {
+  try {
+    return await User.findOne({
+      attributes: ['accountName', 'userId'],
+      where: {
+        eventCode
+      },
+      raw: true
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'GET_BY_EVENT_CODE', message: err });
+  }
 };

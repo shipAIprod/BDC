@@ -1,16 +1,16 @@
 import express from 'express';
 import controller from './controller';
-import create from '../poll/create';
 import twitterController from '../twitter/controller';
 import * as userApi from '../users';
 import * as featureApi from '../features';
+import * as pollApi from '../poll';
 
 const router = express.Router();
 
 router.post('/poll',
   controller.authoriseWithToken,
   controller.formReqForPollCreation,
-  create.createPoll(),
+  pollApi.create.createPoll,
   twitterController.tweet());
 
 router.put('/poll/stop',

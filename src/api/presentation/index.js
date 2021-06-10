@@ -3,7 +3,7 @@ import expressJwt from 'express-jwt';
 import config from '../../config/environment';
 import * as controller from './presentation.controller';
 import * as feedback from '../feedback/list';
-import update from '../poll/update';
+import * as pollApi from '../poll/index';
 import {getQRCode} from '../poll/qr-code';
 
 const router = express.Router();
@@ -34,8 +34,8 @@ router.get('/user/data', controller.authenticate, controller.getUserData);
 router.get('/poll/next', controller.authenticate, controller.getNextPollId);
 router.get('/poll/prev', controller.authenticate, controller.getPreviousPollId);
 router.get('/poll/feedback', controller.authenticate, feedback.getListByPollId);
-router.post('/poll/start', controller.authenticate, controller.getUserId, update.start());
-router.post('/poll/stop', controller.authenticate, controller.getUserId, update.stop);
+router.get('/poll/start', controller.authenticate, controller.getUserId, pollApi.update.start);
+router.get('/poll/stop', controller.authenticate, controller.getUserId, pollApi.update.stop);
 router.put('/asset/:assetType', controller.authenticate, controller.getUserId, controller.assignAsset);
 router.get('/qr-code/:eventCode', controller.authenticate, getQRCode);
 

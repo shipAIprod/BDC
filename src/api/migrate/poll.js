@@ -1,5 +1,5 @@
-import getPoll from '../../controllers/poll/getPoll';
 import * as webPollLib from '../../lib/migrate/webPoll';
+import * as pollLib from '../../lib/poll';
 
 const addUserId = (req, res, next) => {
   try {
@@ -14,14 +14,13 @@ const addUserId = (req, res, next) => {
 
 const outputSuccess = (req, res) => res.json({ name: req.data.name });
 
-const getPollsByQuestion = async (req, res) => {
+const getPollsByQuestion = async (req, res, next) => {
   try {
     const { question } = req.query;
-    const polls = await getPoll.getPollsByQuestion(question);
+    const polls = await pollLib.get.getPollsByQuestion(question);
     res.json(polls);
-  } catch (error) {
-    error.status = 400;
-    next(error);
+  } catch (err) {
+    next(err);
   }
 };
 

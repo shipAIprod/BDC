@@ -1,24 +1,16 @@
-import createPoll from '../../controllers/poll/create';
-import PollSettings from '../../models/poll_settings';
-import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
-import insertAnalytics from '../../controllers/poll/DDB/editAnalytics';
+// update this file
 import createFBPoll from '../../controllers/facebook/createPoll';
-import getPoll from '../../controllers/poll/getPoll';
-import update from '../../controllers/poll/update';
-import removePollDDB from '../../controllers/poll/DDB/removePoll';
-import errorCodes from '../../errorHandlers/createPoll';
-import * as webPollLib from '../../lib/webPoll';
 import BallotError from '../../lib/errors/BallotError';
 import track from '../../lib/providers/tracking';
+import responseController from '../../controllers/responseLimit';
+import * as analyticsLib from '../../lib/analytics';
+import * as pollLib from '../../lib/poll';
+import * as webPollLib from '../../lib/webPoll';
 
-function prepareData (req, res, next) {
+export const prepareData = (req, res, next) => {
   req.userId = req.user.id;
-  res.errorHandler = (errorCode) => {
-    console.log('errorHandler', errorCode);
-    return res.status(errorCodes[errorCode].status).json({ error: errorCodes[errorCode].message});
-  };
   next();
-}
+};
 
 const stopWebPoll = async (req, res, next) => {
   try {
@@ -30,12 +22,12 @@ const stopWebPoll = async (req, res, next) => {
     }
     await webPollLib.stopPoll(pollId);
     next();
-  } catch (e) {
-    next(e);
+  } catch (err) {
+    next(err);
   }
 };
 
-const gatherDemoWebPollData = (req, res, next) => {
+export const gatherDemoWebPollData = (req, res, next) => {
   req.body = {
     ...req.body,
     demoPoll: true,
@@ -106,178 +98,115 @@ const gatherDemoWebPollData = (req, res, next) => {
   next();
 };
 
-const checkIfActivePollExist = (req, res, next) => {
-  if (!req.body.isActive) {
+const checkIfActivePollExist = async (req, res, next) => {
+  try {
+    if (!req.body.isActive) return next();
+
+    const poll = await pollLib.get.active(req.userId);
+  
+    if (!poll) return next();
+  
+    await pollLib.update.updateByKeyValues(poll.id, req.userId, ['isActive'], [false]);
+    await pollLib.update.pollSettingByPollId(poll.id, { scheduled: false });
+    await pollLib.remove.removePollDDB({
+      pollId: poll.id,
+      isDeletion: false,
+      userId: req.userId
+    });
+  
+    req.data = req.data || {};
+    req.data.pollIdToStop = +poll.id;
     next();
-    return;
+  } catch (err) {
+    next(err);
   }
-  getPoll.getActive(req.userId, poll => {
-    if (poll) {
-      update.updateByKeyValues(poll.id, req.userId, ['isActive'], [false], () => {
-        PollSettings.update({scheduled: false}, {where: {pollId: poll.id}})
-        .then(data => {
-          removePollDDB({
-            pollId: poll.id,
-            isDeletion: false,
-            userId: req.userId
-          }, (err) => {
-            if (err) {
-              return next(new BallotError({
-                message: 'ddb_poll_not_removed',
-                id: 'CHECK_IF_ACTIVE_POLL_EXIST',
-                statusCode: 400
-              }));
-            }
-            req.data = req.data || {};
-            req.data.pollIdToStop = +poll.id;
-            next();
-          });
-        })
-        .catch(err => {
-          console.log('error when updating poll settings', err);
-          return next(new BallotError({
-            message: 'poll_settings_not_updated',
-            id: 'CHECK_IF_ACTIVE_POLL_EXIST',
-            statusCode: 400
-          }));
-        });
-      }, (error) => {
-        console.log('error when deactivating previous poll', error);
-        return next(new BallotError({
-          message: 'prev_poll_not_deactivated',
-          id: 'CHECK_IF_ACTIVE_POLL_EXIST',
-          statusCode: 400
-        }));
-      });
-    } else {
-      next();
-    }
-  });
 };
 
-function createPollInMedias (req, res, next) {
-  if (!req.body.sources || !Object.keys(req.body.sources).length) {
-    return res.errorHandler('no_source_selected');
-  }
-  if (req.body.sources.FB && req.body.FB.type === 'hashtag') {
-    createFBPoll(req.userId, req.body, err => {
-      if (err) {
-        console.log('error in create fb poll', err);
-        return res.errorHandler('fb_poll_not_created');
-      }
-      next();
-    });
-    return;
-  }
-  next();
-}
-
-function insertIntoRDS (req, res, next) {
-  update.pollPositionsOnPollCreation(req.userId, (err) => {
-    if (err) {
-      return res.errorHandler('RDS_poll_not_inserted');
-    }
-    createPoll.insertPoll(req.userId, req.body, (err, pollId) => {
-      if (err) {
-        return res.errorHandler('RDS_poll_not_inserted');
-      }
-      req.body.pollId = pollId;
-      createPoll.insertPollQuestion(req.body, (err, questionId) => {
-        if (err) {
-          return res.errorHandler('RDS_question_not_inserted');
-        }
-        req.body.questionId = questionId;
-        createPoll.bulkInsertOptions(req.body, (err) => {
-          if (err) {
-            return res.errorHandler('RDS_options_not_inserted');
-          }
-          if (typeof req.body.WEB !== 'undefined' &&
-             typeof req.body.WEB.correctOptionId !== 'undefined' &&
-             req.body.WEB.correctOptionId) {
-            updateCorrectOptionId(req.body, (err) => {
-              if (err) {
-                return res.errorHandler('RDS_correct_option_update');
-              }
-              insertPollSettings(req, res, next);
-            });
-          } else {
-            insertPollSettings(req, res, next);
-          }
-        });
+const createPollInMedias = async (req, res, next) => {
+  const ERROR_ID = 'CREATE_POLL_IN_MEDIAS';
+  try {
+    if (!req.body.sources || !Object.keys(req.body.sources).length) {
+      throw new BallotError({
+        id: ERROR_ID,
+        message: 'no_source_selected',
+        statusCode: 400
       });
-    });
-  });
-}
+    }
 
-function insertPollSettings (req, res, next) {
-  createPoll.insertPollSettings(req.body, (err) => {
-    if (err) {
-      console.log('Failed insertPollSettings', err);
+    if ((req.body.sources.FB || {}).type === 'hashtag') {
+      await createFBPoll(req.userId, req.body);
     }
     next();
-  });
-}
+  } catch (err) {
+    next(err);
+  }
+};
 
-function updateCorrectOptionId (data, clb) {
-  getPoll.getPollOptionsByQuestionId(data.questionId, (err, options) => {
-    if (err) {
-      return clb(err);
-    }
-    let setOptionId = false;
-    data.WEB.correctOptionId = data.WEB.correctOptionId.trim();
-    options.forEach(option => {
-      if (!setOptionId && option.optionText === data.WEB.correctOptionId) {
-        data.WEB.correctOptionId = option.id;
-        setOptionId = true;
+const insertIntoRDS = async (req, res, next) => {
+  await pollLib.update.pollPositions(req.userId);
+
+  const pollId = await pollLib.create.poll(req.userId, req.body);
+  req.body.pollId = pollId;
+
+  const questionId = await pollLib.create.pollQuestion(req.body);
+  req.body.questionId = questionId;
+
+  await pollLib.create.bulkInsertOptions(req.body);
+
+
+  if ((req.body.WEB || {}).correctOptionId) {
+    await pollLib.update.correctOptionId(req.body);
+  }
+
+  insertPollSettings(req, res, next);
+};
+
+export const insertPollSettings = async (req, res, next) => {
+  try {
+    await pollLib.create.pollSettings(req.body);
+    next();
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const insertIntoDDB = async (req, res, next) => {
+  try {
+    const {
+      userId,
+      body: {
+        demoPoll,
+        pollId
       }
-    });
-    clb(null);
-  });
-}
-
-function insertIntoDDB (req, res, next) {
-  const {
-    body: {
-      demoPoll
-    }
-  } = req;
-  getPoll.getPollByPollIdAndUserId(req.body.pollId, req.userId, (poll) => {
+    } = req;
+  
+    const poll = await pollLib.get.byIdAndUserId(pollId, userId);
     const options = {
       poll,
       optionsToResetVotes: 'all'
     };
+  
     if (demoPoll) {
       options.seedVotes = {
         WEB: () => Math.round(Math.random() * 99) + 1
       };
     }
-    insertAnalytics(options, (err) => {
-      if (err) {
-        return res.errorHandler('DDB_error');
-      }
-
-      insertDataIntoDDB({
-        poll,
-        userData: req.user,
-        makePollActive: !!req.body.isActive,
-        isNew: true
-      }, (err) => {
-        if (err) {
-          console.log('insertDataIntoDDB', err);
-          return res.errorHandler('DDB_error');
-        }
-        next();
-      });
+  
+    await analyticsLib.edit(options);
+    await pollLib.create.insertDataIntoDDB({
+      poll,
+      userData: req.user,
+      makePollActive: !!req.body.isActive,
+      isNew: true
     });
-  }, (err) => {
-    // Failed to get poll
-    console.log('insertIntoDDB', err);
-    req.body.pollId = null;
+  
     next();
-  });
-}
+  } catch (err) {
+    next(err);
+  }
+};
 
-const successHandler =  async (req, res, next) => {
+export const successHandler = async (req, res, next) => {
   try {
     const {
       user: {
@@ -306,33 +235,36 @@ const successHandler =  async (req, res, next) => {
         mediums
       }
     });
-    return res.send({
-      pollId
-    });
-  } catch (e) {
-    next(e);
+    res.send({ pollId });
+  } catch (err) {
+    next(err);
   }
 };
 
-const isQuestionMissing = async (req, res, next) => {
+export const isQuestionMissing = async (req, res, next) => {
   try {
     const { body: { question }, user } = req;
-    const poll = await getPoll.getPollByQuestionAndUserId(question, user.id);
-    if (poll) throw new Error('Poll Exists');
+    const poll = await pollLib.get.byPollByQuestionAndUserId(question, user.id);
+    if (poll) {
+      throw new BallotError({
+        id: 'QUESTION_EXISTS',
+        message: 'Poll Exists',
+        statusCode: 400
+      });
+    }
     next();
-  } catch (error) {
-    error.status = 400;
-    next(error);
+  } catch (err) {
+    next(err);
   }
 };
 
-export default {
-  insertIntoDDB,
+export const createPoll = [
   prepareData,
-  successHandler,
-  gatherDemoWebPollData,
-  createPoll: function() {
-    return [checkIfActivePollExist, stopWebPoll, createPollInMedias, insertIntoRDS, insertIntoDDB];
-  },
-  isQuestionMissing
-};
+  responseController.checkResponseLimit(), // fix this
+  checkIfActivePollExist,
+  stopWebPoll,
+  createPollInMedias,
+  insertIntoRDS,
+  insertIntoDDB,
+  successHandler
+];

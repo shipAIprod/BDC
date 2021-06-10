@@ -1,17 +1,16 @@
-import * as userController from '../../api/users';
+import sequelize, { Op } from 'sequelize';
+import moment from 'moment';
+
 import * as userLib from '../../lib/users';
-import getPoll from '../poll/getPoll';
+import * as pollLib from '../../lib/poll';
 import OnAirSchedule from '../../models/on_air_schedule';
 import Template from '../../models/template';
 import Asset from '../../models/asset';
 import UserTemplate from '../../models/user_template';
 import UserTemplateProperties from '../../models/user_template_properties';
-import moment from 'moment';
-import sequelize from 'sequelize';
 import database from '../../lib/database';
 import * as userTemplateLib from '../../lib/userTemplates';
 import BallotError from '../../lib/errors/BallotError';
-const { Op } = sequelize;
 const possibleUserTemplatePropertyKeys = [
   'chroma',
   'questionFontSize',
@@ -56,36 +55,33 @@ export function getActiveOATemplate(userId, cb) {
   });
 }
 
-export function setPollData(req, cb) {
-  userLib.userInfoDeprecated(req.user.id, (err, {accountName}) => {
-    if (err || !accountName) {
-      return cb(true);
-    }
+export const setPollData = (req, cb) => {
+  userLib.userInfoDeprecated(req.user.id, async (err, {accountName}) => {
+    try {
+      if (err || !accountName) {
+        return cb(true);
+      }
 
-    req.viewModel.accountName = accountName;
-    req.viewModel.rankingsLink += accountName;
-    req.viewModel.reload = req.reload;
-    req.viewModel.ctaString = req.user.user_setting.ctaString;
-    req.viewModel.userPhoneNumber = req.user.formattedPhoneNumber;
+      req.viewModel.accountName = accountName;
+      req.viewModel.rankingsLink += accountName;
+      req.viewModel.reload = req.reload;
+      req.viewModel.ctaString = req.user.user_setting.ctaString;
+      req.viewModel.userPhoneNumber = req.user.formattedPhoneNumber;
 
-    if (req.reload) {
-      getPoll.getActivePollByAccount(accountName, (err, poll) => {
-        if (err) {
-          return cb(true);
-        }
+      if (req.reload) {
+        const poll = await pollLib.get.getActivePollByAccount(accountName);
         req.viewModel.pollInfo = JSON.stringify(poll);
         cb();
-      });
-    } else {
-      getPoll.getPollByPollIdAndUserId(req.pollId, req.user.id, (poll) => {
+      } else {
+        const poll = await pollLib.get.byIdAndUserId(req.pollId, req.user.id);
         req.viewModel.pollInfo = JSON.stringify(poll);
         cb();
-      }, (err) => {
-        cb(true);
-      });
+      }
+    } catch (err) {
+      cb(err);
     }
   });
-}
+};
 
 export function setSchedule({userId, templateId, templateList}, cb) {
   checkTemplateOwnership({userId, templateId}, (err) => {

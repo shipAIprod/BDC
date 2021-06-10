@@ -194,7 +194,7 @@ export const saveUserTour = [
         throw new BallotError({ message: e, id: 'USER_SAVE_TOUR_CORRUPT', statusCode: 400 });
       }
 
-      await userTourLib.saveUserTour({ userId, tourData });
+      await userTourLib.saveUserTour(userId, tourData);
       res.sendStatus(200);
     } catch (e) {
       next(e);
@@ -586,43 +586,34 @@ export const getPlan = async (req, res, next) => {
   }
 };
 
-export const deleteUserPhoneNumbers = (req, res, next) => {
-  const {
-    data: {
-      user: {
-        id: userId,
-        user_setting: {
-          phoneSID,
-          messagingSid
+export const deleteUserPhoneNumbers = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          id: userId,
+          user_setting: {
+            phoneSID,
+            messagingSid
+          }
         }
       }
-    }
-  } = req;
-  if (!phoneSID) {
-    return next();
+    } = req;
+    if (!phoneSID) return next();
+
+    await userController.updatePhoneNumber({
+      newPhoneNumber: null,
+      newFullPhoneNumber: null,
+      newCountryCode: null,
+      newPhoneSID: null,
+      userId
+    });
+    await twilioController.deleteUserPhoneNumbers({ messagingSid, phoneSID });
+    next();
+  } catch (err) {
+    next(err);
   }
-  userController.updatePhoneNumber({
-    newPhoneNumber: null,
-    newFullPhoneNumber: null,
-    newCountryCode: null,
-    newPhoneSID: null,
-    userId
-  }, (error) => {
-    if (error) {
-      return next(new BallotError({
-        message: error,
-        id: 'DELETE_USER_PHONE_NUMBERS',
-        statusCode: 500
-      }));
-    }
-    try {
-      twilioController.deleteUserPhoneNumbers({ messagingSid, phoneSID });
-      next();
-    } catch (e) {
-      next(e);
-    }
-  });
-}
+};
 
 export const checkPlanMedium = (req, res, next) => {
   try {

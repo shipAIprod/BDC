@@ -3,8 +3,7 @@ import * as userApi from '../../api/users';
 import * as permissionApi from '../../api/permissions';
 import * as planApi from '../../api/plans';
 import * as featureApi from '../../api/features';
-import activePollApi from '../../api/poll/active';
-import updatePollApi from '../../api/poll/update';
+import * as pollApi from '../../api/poll';
 
 const router = express.Router();
 
@@ -80,8 +79,8 @@ router.delete('/:userId/medium/sms',
   userApi.getPlan,
   userApi.checkPlanMedium,
   userApi.deleteUserPhoneNumbers,
-  activePollApi.findSMSPollToStop,
-  updatePollApi.stop
+  pollApi.active.findSMSPollToStop,
+  pollApi.update.stop
 );
 router.delete('/:userId/gamification',
   userApi.removeGamificationData
