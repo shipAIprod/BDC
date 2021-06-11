@@ -63,6 +63,7 @@ export const findUserByEmail = async (email) => {
 
   const features = await FeaturesController.getUserFeatures(+userId);
   userData.user.features = features;
+  return userData;
 };
 
 export const updateEventCode = async (newEventCode, userId) => {
@@ -222,14 +223,14 @@ export const updateTimeZone = async (newTimeZone, userId) => {
       },
       ReturnValues: 'ALL_NEW'
     };
-  
+
     await userSettingsLib.updateByUserId({
       userId,
       data: {
         timeZone: newTimeZone
       }
     });
-  
+
     return await connection.update(params).promise();
   } catch (err) {
     throw new BallotError({
@@ -250,12 +251,12 @@ export const updateEmail = async (newEmail, userId) => {
       message: 'Email is already taken',
       statusCode: 409
     });
-  
+
     await User.update(
       { email: newEmail },
       { where: { userId } }
     );
-  
+
     const params = {
       TableName: 'user-info',
       Key: {
@@ -267,11 +268,11 @@ export const updateEmail = async (newEmail, userId) => {
       },
       ReturnValues: 'ALL_NEW'
     };
-  
+
     return await connection.update(params).promise();
   } catch (err) {
     if (err instanceof BallotError) throw err;
-    
+
     throw new BallotError({
       id: ERROR_ID,
       message: err,
@@ -285,16 +286,16 @@ export const updatePlan = async (planId, userId) => {
     const plan = await planLib.getPlanById(planId);
 
     await planLib.updatePlan(planId, userId);
-  
+
     const responses = (plan.length === 'year' ? 12 : 1) * +plan.responses;
     await userSettingsLib.updateActivatingDate(userId, plan.length, true);
     await userSettingsLib.resetDeactivatingDate(userId);
     await userInfoLib.update({ userId, planId: plan.id });
-  
+
     return await updateResponses(responses, userId);
   } catch (err) {
     if (err instanceof BallotError) throw err;
-    
+
     throw new BallotError({
       id: 'UPDATE_PLAN',
       message: err,

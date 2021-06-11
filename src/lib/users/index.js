@@ -49,7 +49,8 @@ export const getByEmail = async (email) => {
         EndpointSetting,
         UserSettings
       ],
-      raw: true
+      raw: true,
+      nest: true
     });
   } catch (e) {
     throw new BallotError({ message: e, id: 'USER_GET_ONE_BY_EMAIL', status: 500 });

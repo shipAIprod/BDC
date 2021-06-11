@@ -16,6 +16,7 @@ import FeaturesController from '../../controllers/user/feature';
 import * as userInfoLib from '../../lib/userInfo';
 import * as userSettingsLib from '../../lib/userSettings';
 import * as userTemplatesLib from '../../lib/userTemplates';
+import * as plansLib from '../../lib/plans';
 import BallotError from '../../lib/errors/BallotError';
 
 export const errorResponse = (res, {status, text}) => {
@@ -94,13 +95,13 @@ const updateUserLogo = async (req, res, next) => {
   try {
     const { newLogo, userId } = req.body;
     if (!newLogo) return next();
-  
+
     if (!newLogo.includes('http')) throw new BallotError({
       id: 'UPDATE_USER_LOGO',
       message: 'Missing "http" in front of the logo URL',
       statusCode: 400
     });
-  
+
     await controller.updateUserLogo(newLogo, userId);
   } catch (err) {
     next(err);
@@ -135,9 +136,9 @@ const deleteStripeCustumerId = async (req, res, next) => {
     const { userId, resetPaymentData: deleteID } = req.body;
 
     if (!Number(deleteID)) return next();
-  
+
     await controller.deleteStripeCustumerId(userId);
-    
+
     next();
   } catch (err) {
     next(err);
@@ -148,10 +149,10 @@ const updateExpiryDate = async (req, res, next) => {
   try {
     const { newActivateDate, userId } = req.body;
     if (!newActivateDate || newActivateDate === 'false') return next();
-  
+
     await userSettingsLib.resetDeactivatingDate(userId);
     await userSettingsLib.setActivatingDate(newActivateDate, userId);
-    
+
     next();
   } catch (err) {
     next(err);
@@ -178,11 +179,11 @@ const updatePhoneNumber = async (req, res, next) => {
       newCountryCode,
       userId
     } = req.body;
-  
+
     if (!newPhoneSID || !newPhoneNumber) return next();
     const newCountryCodeNumeric = !newCountryCode ? '1' : getCountryCallingCode(newCountryCode);
     const newFullPhoneNumber = !newPhoneNumber ? 0 : +`${newCountryCodeNumeric}${newPhoneNumber}`;
-  
+
     await controller.updatePhoneNumber({
       newPhoneNumber,
       newFullPhoneNumber,
@@ -202,7 +203,7 @@ const updateEmail = async (req, res, next) => {
     const { newEmail, userId } = req.body;
 
     if (!newEmail) return next();
-  
+
     await controller.updateEmail(newEmail, userId);
     next();
   } catch (err) {
@@ -214,7 +215,7 @@ const updateTimeZone = async (req, res, next) => {
   try {
     const { newTimeZone, userId } = req.body;
     if (!newTimeZone) return next();
-  
+
     await controller.updateTimeZone(newTimeZone, userId);
     next();
   } catch (err) {
@@ -229,9 +230,9 @@ const updatePlan = async (req, res, next) => {
     if (!planId) return next();
 
     await controller.updatePlan(planId, userId);
-      
+
     if (planId > 2 && planId !== 8) {
-      await registrationApi.updatePollTextReplies(userId);
+      await plansLib.updatePollTextReplies(userId);
     }
     await userInfoLib.update({ userId, planId });
     next();

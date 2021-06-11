@@ -680,7 +680,7 @@ const fillUserData = function(userData) {
   createTemplates(userData);
   showUserTemplates(userData);
   $('#change-templates').val('0').change();
-  $('#gamification').val(+(userData.user.endpoint_settings && userData.user.endpoint_settings[0].canGamify));
+  $('#gamification').val(+(userData.user.endpoint_settings || {}).canGamify);
   $('#text-reply').val(userData.user.user_setting.textReplyEnabled);
   $('#enable-chat').val(chatEnabled(userData.user.features) ? 1 : 0);
   $('.update-user').show();

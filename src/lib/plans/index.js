@@ -24,7 +24,7 @@ import * as pollLib from '../../lib/poll';
 const planResponseLimitId = 1;
 const planParticipantLimitId = 2;
 
-const DEFAULT_SCOPE = Object.freeze([PlanTier]);
+const DEFAULT_SCOPE = Object.freeze([PlanTier, PlanMediumConfig]);
 const DDBThroughput = {
   local: 1,
   staging: 7,
@@ -160,7 +160,8 @@ export const getPlans = async (keepEnterprise = false) => {
         },
         PlanLocation,
         PlanUserStatus,
-        PlanLength
+        PlanLength,
+        PlanMediumConfig
       ],
       order: [
         ['price', 'ASC'],
@@ -275,7 +276,7 @@ const updatePlanParticipants = async ({ planId, participants }) =>
       limitId: planParticipantLimitId
     }
   })
-  .then(async (status) => !status[0] && await createPlanLimit({ 
+  .then(async (status) => !status[0] && await createPlanLimit({
     planId,
     limitId: planParticipantLimitId,
     value: participants
@@ -336,8 +337,7 @@ const processTextReplyUpdates = async (polls) => {
 };
 
 export const updatePollTextReplies = async (userId) => {
-  
-  let polls = await pollLib.get.minimalPollList(userId);;
+  let polls = await pollLib.get.minimalPollList(userId);
   polls = pollLib.get.filterPollsByTextReply(polls, {
     filter: '. Powered by swiftpolling.com',
     replace: ''
