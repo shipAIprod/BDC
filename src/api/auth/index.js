@@ -9,7 +9,7 @@ import BallotError from '../../lib/errors/BallotError';
 import track from '../../lib/providers/tracking';
 import model from '../../controllers/model/template';
 
-const basePath = process.env.API_ROOT;
+const basePath = process.env.SERVER_ORIGIN;
 const oneHourInSeconds = 3600;
 const SUPPORTED_PROVIDERS = ['google', 'facebook'];
 
