@@ -21,7 +21,7 @@ export const saveUserTour = async (userId, tourData) => {
   try {
     await UserTour.upsert({
       userId,
-      tour: JSON.stringify(tourData),
+      tour: tourData,
     });
   } catch (err) {
     throw new BallotError({
