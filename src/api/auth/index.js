@@ -229,7 +229,7 @@ const authProvider = [
     passport.authenticate(provider, { session: false }, (err, user) => {
       if (err || !user) {
         console.log('Social auth failed:', provider, err);
-        return res.redirect(`${basePath}api/v1/registration/signup`);
+        return res.redirect(`${process.env.API_ROOT}api/v1/registration/signup`);
       }
       req.user = user;
       next();
@@ -244,7 +244,7 @@ const completeSocialAuth = (req, res, next) => {
     const name = displayName || `${givenName} ${familyName}`;
     const user = { id, provider, email, name };
     const templateModel = Object.assign(model.get(), {
-      socialAuthLink: `${basePath}api/v1/auth/social`,
+      socialAuthLink: `${process.env.API_ROOT}api/v1/auth/social`,
       user: JSON.stringify(user),
     });
     res.render('registration/social-auth-callback-template', templateModel);
@@ -259,7 +259,7 @@ const initSocialAuth = [
     const { provider } = req.params;
 
     const templateModel = Object.assign(model.get(), {
-      socialAuthLink: `${basePath}api/v1/auth/${provider}`,
+      socialAuthLink: `${process.env.API_ROOT}api/v1/auth/${provider}`,
       provider,
     });
     res.render('registration/social-auth-init-template', templateModel);
