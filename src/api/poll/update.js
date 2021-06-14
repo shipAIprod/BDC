@@ -272,7 +272,7 @@ export const allowedToUpdate = async (req, res, next) => {
         id: userId
       }
     } = req;
-    const poll = await pollLib.get.byIdAndUserId(userId, pollId);
+    const poll = await pollLib.get.byIdAndUserId(pollId, userId);
     if (!poll) {
       throw new BallotError({
         id: 'ALLOWED_TO_UPDATE',
