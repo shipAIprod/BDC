@@ -344,11 +344,11 @@ export const getPreviousPollId = async (req, res, next) => {
   try {
     if (!req.pollId) throw notFoundError;
 
-    const nextPollId = await pollLib.get.getAdjacentPollByPollId(req.pollId, false);
+    const prevPollId = await pollLib.get.getAdjacentPollByPollId(req.pollId, false);
 
-    if (!nextPollId) throw notFoundError;
+    if (!prevPollId) throw notFoundError;
 
-    res.json({ nextPollId });
+    res.json({ prevPollId });
   } catch (err) {
     next(err);
   }

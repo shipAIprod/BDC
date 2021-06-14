@@ -48,7 +48,7 @@ export default {
       'loadWordCloudResults',
       'loadQaResults',
       'loadPollFeatures',
-      'checkPreviousPoll'
+      'checkNextPoll'
     ]),
     ...mapActions([
       'getUserInfo',
@@ -125,7 +125,7 @@ export default {
       const queryPollId = +utils.getQueryParam('id');
       queryPollId && this.setPollId(queryPollId);
       await utils.wait();
-      await this.checkPreviousPoll();
+      await this.checkNextPoll();
       await this.loadPollSettings();
       await this.loadPollFeatures();
       await this.getUserInfo();
