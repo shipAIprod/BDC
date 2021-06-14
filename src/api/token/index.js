@@ -1,4 +1,4 @@
-import tokenLib from '../../lib/token';
+import * as tokenLib from '../../lib/token';
 
 export const create = (req, res) => {
   tokenLib.create(({ id, secret }) => {

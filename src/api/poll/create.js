@@ -103,9 +103,9 @@ const checkIfActivePollExist = async (req, res, next) => {
     if (!req.body.isActive) return next();
 
     const poll = await pollLib.get.active(req.userId);
-  
+
     if (!poll) return next();
-  
+
     await pollLib.update.updateByKeyValues(poll.id, req.userId, ['isActive'], [false]);
     await pollLib.update.pollSettingByPollId(poll.id, { scheduled: false });
     await pollLib.remove.removePollDDB({
@@ -113,7 +113,7 @@ const checkIfActivePollExist = async (req, res, next) => {
       isDeletion: false,
       userId: req.userId
     });
-  
+
     req.data = req.data || {};
     req.data.pollIdToStop = +poll.id;
     next();
@@ -158,7 +158,7 @@ const insertIntoRDS = async (req, res, next) => {
     await pollLib.update.correctOptionId(req.body);
   }
 
-  insertPollSettings(req, res, next);
+  await insertPollSettings(req, res, next);
 };
 
 export const insertPollSettings = async (req, res, next) => {
@@ -179,19 +179,19 @@ export const insertIntoDDB = async (req, res, next) => {
         pollId
       }
     } = req;
-  
+
     const poll = await pollLib.get.byIdAndUserId(pollId, userId);
     const options = {
       poll,
       optionsToResetVotes: 'all'
     };
-  
+
     if (demoPoll) {
       options.seedVotes = {
         WEB: () => Math.round(Math.random() * 99) + 1
       };
     }
-  
+
     await analyticsLib.edit(options);
     await pollLib.create.insertDataIntoDDB({
       poll,
@@ -199,7 +199,7 @@ export const insertIntoDDB = async (req, res, next) => {
       makePollActive: !!req.body.isActive,
       isNew: true
     });
-  
+
     next();
   } catch (err) {
     next(err);
@@ -235,7 +235,7 @@ export const successHandler = async (req, res, next) => {
         mediums
       }
     });
-    res.send({ pollId });
+    (req.data || {}).newUser ? next() : res.send({ pollId });
   } catch (err) {
     next(err);
   }

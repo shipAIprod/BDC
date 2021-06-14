@@ -105,52 +105,52 @@ const attachSocialProfile = async (req, res, next) => {
     };
     if (Object.keys(req.query).length) {
       const { email, id, provider, name, type, origin, windowId } = req.query;
-  
+
       const user = await userLib.findByEmailOrSocialId(email, id);
-  
+
       let errorMessage = 'Something went wrong. Please try again';
-  
+
       if (user && type === 'signup') {
         if (user.socialId || user.email) {
           errorMessage = 'An account for this user already exists, please sign in.';
         }
-  
+
         response.url += (!origin || origin === 'web')
           ? `/auth/login?error=${errorMessage}`
           : `${process.env.API_ROOT}api/v1/ppt/authorization?error=${errorMessage}`;
-  
+
         return socialAuthResponse(
           { id: windowId, token: response.token, errorMessage },
           (err, sendResponse) => res.json(sendResponse ? response : {})
         );
       }
-  
+
       if (type === 'signin' && user) {
         if (user.socialId === id && user.provider === provider) {
           response.token = securityLib.createJwtToken(user.token());
           response.url += (!origin || origin === 'web')
             ? '/poll/list'
             : `${process.env.API_ROOT}api/v1/ppt/main?error=0`;
-  
+
           return socialAuthResponse(
             { id: windowId, token: response.token },
             (err, sendResponse) => res.json(sendResponse ? response : {})
           );
         }
-  
+
         if (email && user.email === email && user.provider !== provider) {
           errorMessage = 'Please sign in with the method you used to initially sign up (one of email, Facebook, or Google).';
           response.url += (!origin || origin === 'web')
             ? `/auth/login?error=${errorMessage}`
             : `${process.env.API_ROOT}api/v1/ppt/authorization?error=${errorMessage}`;
-  
+
           return socialAuthResponse(
             { id: windowId, token: response.token, errorMessage },
             (err, sendResponse) => res.json(sendResponse ? response : {})
           );
         }
       }
-  
+
       if (!user) {
         req.data = req.data || {};
         req.data = {
@@ -180,7 +180,7 @@ const socialCallback = async (req, res, next) => {
       token: securityLib.createJwtToken(req.user.token()),
       url: basePath
     };
-  
+
     if (req.data.email.includes('_blank@swift.com')) {
       response.url += `${process.env.API_ROOT}api/v1/registration/signup-email?${planId ? `&plandId=${planId}` : ''}`;
     } else if (planId) {
@@ -190,7 +190,7 @@ const socialCallback = async (req, res, next) => {
     } else {
       response.url += `${process.env.API_ROOT}api/v1/ppt/main?error=0`;
     }
-  
+
     await track({
       event_type: 'login',
       user_id: req.data.email,

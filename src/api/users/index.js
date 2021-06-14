@@ -87,6 +87,7 @@ export const create = [
       req.data.accountName = null;
       req.data.userId = user.id;
       req.data.email = user.email;
+      req.data.newUser = true;
       req.user = user;
 
       await track({
@@ -106,7 +107,7 @@ export const create = [
           const processFieldName = (str = '') => str
             .replace(/([a-z0-9])([A-Z])/g, '$1 $2') // this regex split camel case text: phoneNumber -> phone Number
             .toLowerCase();
-        
+
           message = `User with the specified ${processFieldName(fieldName)} exists`;
         }
         next(new BallotError({

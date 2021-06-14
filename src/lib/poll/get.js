@@ -24,7 +24,7 @@ export const activePollIdByAccountName = async (accountName) => {
     });
 
     if (!user || !user.polls || !user.polls.length) return null;
-    
+
     return user.polls[0].id;
   } catch (err) {
     throw new BallotError({ id: 'GET_ACTIVE_POLL_ID', message: err });
@@ -51,7 +51,7 @@ const getLastActivePoll = async (accountName) => {
   try {
     const user = await User.findOne({ where: { accountName } });
     if (!user || !user.id) return null;
-  
+
     const [poll] = await Poll.findAll({
       order: [
         ['stopDate', 'DESC']
@@ -64,9 +64,9 @@ const getLastActivePoll = async (accountName) => {
       ],
       raw: true
     });
-  
+
     if (user.logo) poll.userLogo = user.logo;
-  
+
     return poll;
   } catch (err) {
     throw new BallotError({ id: 'GET_LAST_ACTIVE_POLL', message: err });
@@ -175,7 +175,7 @@ export const byIdAndUserId = async (pollId, userId) => {
 
     if (poll.poll_setting.WEBVotingEnabled) {
       const type = await getWebTemplateClass(poll);
-      
+
       poll.poll_setting.WEBTemplateType = type;
     }
 
@@ -256,7 +256,7 @@ const getVotePercentages = async (pollId) => {
         pollId
       }
     };
-  
+
     return await ddb.get(params).promise();
   } catch (err) {
     throw new BallotError({ id: 'GET_VOTE_PERCENTAGES', message: err });
@@ -276,7 +276,7 @@ export const paginatedList = async ({ userId, page, limit, filter, question }) =
         }
       }
     }
-  
+
     const polls = await Poll.findAll({
       where: {
         userId,
@@ -313,12 +313,12 @@ export const paginatedList = async ({ userId, page, limit, filter, question }) =
         },
       ]
     });
-  
+
     if (!polls.length) return [];
-  
+
     for (const poll of polls) {
       const votePercentages = await getVotePercentages(poll.id);
-  
+
       let sum = 0;
       if (votePercentages && votePercentages.Item && votePercentages.Item.Overall) {
         for (const item in votePercentages.Item.Overall) {
@@ -326,10 +326,10 @@ export const paginatedList = async ({ userId, page, limit, filter, question }) =
           sum += votePercentages.Item.Overall[item];
         }
       }
-  
+
       poll.dataValues.voteCount = sum;
     }
-  
+
     return polls;
   } catch (err) {
     throw new BallotError({ id: 'GET_PAGINATED_LIST', message: err });
@@ -387,7 +387,7 @@ export const totalPollCount = async () => {
         }
       }]
     });
-  
+
     return res.count;
   } catch (err) {
     throw new BallotError({ id: 'TOTAL_POLL_COUNT', message: err });
@@ -664,16 +664,16 @@ export const canBeActivated = async (pollId, user) => {
       canActivate: false,
       poll: null
     };
-  
+
     if (poll.isActive) return {
       canActivate: false,
       poll
     };
-  
+
     if (user.planId !== 8) return {
       poll, canActivate: true
     };
-  
+
     return {
       canActivate: !poll.poll_setting.smsEnabled,
       poll
