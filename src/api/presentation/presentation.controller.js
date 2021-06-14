@@ -200,7 +200,9 @@ export const getPollData = async (req, res, next) => {
 
     if (!poll) throw notFoundError;
 
-    res.json(poll);
+    res.json({
+      pollInfo: poll
+    });
   } catch (err) {
     next(err);
   }
