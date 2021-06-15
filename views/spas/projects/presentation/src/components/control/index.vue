@@ -154,6 +154,7 @@ export default {
         if (!this.hasNextPoll) return;
         const pollId = await this.getNextPollId();
         await this.loadPoll(pollId);
+        await this.checkNextPoll();
         this.setLoaded(true);
       } catch (e) {
         this.setLoaded(true);
@@ -229,7 +230,6 @@ export default {
         if (this.position === 1) return;
         const pollId = await this.getPreviousPollId();
         await this.loadPoll(pollId);
-        await this.checkNextPoll();
         this.setLoaded(true);
       } catch (e) {
         this.setLoaded(true);
