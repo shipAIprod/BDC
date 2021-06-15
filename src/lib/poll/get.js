@@ -237,12 +237,13 @@ export const minimalPollList = async (userId) => {
         ['position', 'ASC']
       ],
       include: [
-        { model: PollQuestion },
+        {
+          model: PollQuestion,
+          include: PollOption,
+        },
         { model: PollSettings }
-      ],
-      raw: true,
-      nest: true
-    });
+      ]
+    }).map(el => el.get({ plain: true }));
   } catch (err) {
     throw new BallotError({ id: 'GET_MINIMAL_POLL_LIST', message: err });
   }
