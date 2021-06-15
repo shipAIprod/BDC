@@ -22,6 +22,7 @@ import InfoSide from '../components/info-side';
 import Poll from '../components/poll';
 import Settings from '../components/settings';
 // import Instructions from '../components/instructions';
+import WebFont from 'webfontloader';
 import utils from '../../../common/utils';
 import SvgIcon from '../components/svg-icon';
 import { mapActions, mapGetters, mapState, mapMutations } from 'vuex';
@@ -78,7 +79,8 @@ export default {
       'showInstructions',
       'accountNameWebsocketRequests',
       'darkMode',
-      'isLoaded'
+      'isLoaded',
+      'fontFamily'
     ]),
     ...mapGetters([
       'websocketConnected'
@@ -140,6 +142,11 @@ export default {
           await this.loadPollResults();
       }
       await this.loadPageSettings();
+      this.fontFamily && WebFont.load({
+        google: {
+          families: [this.fontFamily]
+        }
+      });
       this.setLoaded(true);
     } catch (e) {
       this.setLoaded(true);
