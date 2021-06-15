@@ -74,7 +74,7 @@ const logout = (req, res) => {
 const refresh = (req, res, next) => {
   try {
     const {
-      userId,
+      id: userId,
       revision
     } = req.token || {};
     if (!userId || !revision) {
