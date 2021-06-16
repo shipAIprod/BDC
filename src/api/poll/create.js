@@ -8,7 +8,8 @@ import * as pollLib from '../../lib/poll';
 import * as webPollLib from '../../lib/webPoll';
 
 export const prepareData = (req, res, next) => {
-  req.userId = req.user.id;
+  req.user.id && (req.userId = req.user.id);
+  req.userId && !req.user.id && (req.user.id = req.userId);
   next();
 };
 
