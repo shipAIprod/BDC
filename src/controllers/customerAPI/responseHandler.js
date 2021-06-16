@@ -1,6 +1,6 @@
 import moment from 'moment';
 import js2xmlparser from 'js2xmlparser';
-import votePercentages from '../../api/poll/votePercentages';
+import * as votePercentages from '../../lib/votePercentages';
 import userPhoneNumber from '../../controllers/user/phoneNumber';
 
 export function forPoll(req, res) {
