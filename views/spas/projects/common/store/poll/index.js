@@ -22,7 +22,7 @@ const state = {
   generalLimit: 1,
   fontId: 'Open Sans',
   questionTextColor: '#FFFFFF',
-  answerBackgroundColor: '#FFFFFF',
+  answerBackgroundColor: '#ffffff4d',
   answerTextColor: '#FFFFFF',
   WEBIsHorizontal: false,
   WEBMultiSelect: false,
