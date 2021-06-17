@@ -12,7 +12,7 @@ import Template from '../../models/template';
 import UserEventCode from '../../controllers/user/eventCode';
 import BallotError from '../../lib/errors/BallotError';
 import FeaturesController from '../user/feature';
-import * as userInfoLib  from '../../lib/userInfo'
+import * as userInfoLib  from '../../lib/userInfo';
 
 export const findUserByEmail = (email, callback) => {
   const userData = {

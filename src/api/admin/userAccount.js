@@ -40,11 +40,11 @@ export const getMigrationPage = (req, res) =>
   });
 
 export const getUserByEmail = (req, res) => {
-  if (!req.query.email) {
-    return errorResponse(res, { status: 400, text: "No Email" });
+  if (!req.params.email) {
+    return errorResponse(res, { status: 400, text: 'No Email' });
   }
-  let email = req.query.email;
-  let userData = controller.findUserByEmail(email, (error, userData) => {
+  let email = req.params.email;
+  controller.findUserByEmail(email, (error, userData) => {
     if (error) {
       return errorResponse(res, error);
     }
