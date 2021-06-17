@@ -331,11 +331,11 @@ ul {
   &:hover,
   &:active {
     color: var(--answer-color);
-    border: 1px solid #fff;
+    box-shadow: inset 0 0 0 var(--answer-borderwidth) transparent, 0 0 0 3px var(--answer-bordercolor);
   }
   &.selected {
     color: var(--answer-active);
-    border: 1px solid #fff;
+    box-shadow: none;
 
     &:focus {
       color: var(--answer-active);
