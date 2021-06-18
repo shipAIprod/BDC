@@ -108,7 +108,8 @@ export const getByPlanId = async (planId) => {
         },
         PlanLocation,
         PlanUserStatus,
-        PlanLength
+        PlanLength,
+        PlanMediumConfig
       ]
     })])[0];
   } catch (err) {
