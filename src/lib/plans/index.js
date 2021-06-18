@@ -52,7 +52,8 @@ const normalizePlanInfo = (plansInfo) =>
         location: plan.plan_location.name,
         userStatus: plan.plan_user_status.name,
         length: plan.plan_length.name,
-        responses: plan.plan_limits.length > 0 ? plan.plan_limits[0].value : 0
+        responses: ((plan.plan_limits || []).find(({ limitId }) => limitId === planResponseLimitId) || {}).value,
+        participants: ((plan.plan_limits || []).find(({ limitId }) => limitId === planParticipantLimitId) || {}).value
       });
       plan.features = [];
       for (const i in plan.plan_tier.plan_features) {
