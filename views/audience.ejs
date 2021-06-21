@@ -1,5 +1,5 @@
 <!DOCTYPE HTML>
-<html>
+<html lang="en">
 
 <head>
   <base href="<%- basePath %>">
@@ -56,15 +56,19 @@
             Enter your question…
           </a>
           <div class="form-group form-group-q mb-0">
-            <textarea class="form-control form-area form-question" placeholder="Enter your question..."
-                      maxlength="350"></textarea>
+            <textarea
+              class="form-control form-area form-question"
+              placeholder="Enter your question..."
+              maxlength="350"
+              aria-label="Enter your question"
+            ></textarea>
             <div class="form-group-submit-inner">
               <div class="anonymous-voter">
                 Anonymous
               </div>
               <div class="input-name">
                 <i class="exicon-user"></i>
-                <input class="form-control form-name" type="text" placeholder="Your name (optional)">
+                <input class="form-control form-name" type="text" placeholder="Your name (optional)" aria-label="Your name (optional)">
               </div>
               <div class="dropdown dropdown-name">
                 <button type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
@@ -72,7 +76,7 @@
                   <i class="exicon-user"></i>
                   <span class="dropdown-user-name-input">Your name (optional)</span>
                 </button>
-                <div class="dropdown-menu" aria-labelledby="dLabel">
+                <div class="dropdown-menu">
                   <div class="dropdown-item">
                     <a class="logged-user">
                       <span class="avatar">J</span>
@@ -192,7 +196,7 @@
     </div>
   </div>
 
-  <img src="static/img/spinner.gif" class="preloader-logo">
+  <img src="static/img/spinner.gif" class="preloader-logo" alt="Loading">
 
   <div class="reply">
     <div class="mt-3 admin-answer">

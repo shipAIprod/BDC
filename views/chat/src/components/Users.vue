@@ -7,6 +7,7 @@
           type="text"
           ref="searchInput"
           v-model="query"
+          aria-label="Search"
           :placeholder="focus ? 'Search...' : ''"
           @focus="openSearch"
           @blur="onBlur"

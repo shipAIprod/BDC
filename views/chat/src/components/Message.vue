@@ -22,6 +22,7 @@
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
         <div class="actions">
           <button 
+            aria-label="React with emoji"
             v-for="emoji in visualSettings.messageQuickReactions" :key="emoji"
             class="icon reaction"
             type="button"
@@ -31,6 +32,7 @@
           </button>
           <button 
             class="icon"
+            aria-label="Delete"
             v-if="activeChannel.type === 'group'"
             type="button"
             @click="showDeleteModal"
@@ -42,6 +44,7 @@
           </button>
           <button
             class="icon pin"
+            aria-label="Pin"
             v-if="activeChannel.type === 'group'"
             type="button"
             @click="pin"

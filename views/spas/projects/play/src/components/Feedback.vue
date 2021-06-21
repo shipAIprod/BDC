@@ -20,6 +20,7 @@
                       ref="feedback"
                       v-model="feedback"
                       :disabled="votingComplete"
+                      aria-label="Type your answer"
             >
             </textarea>
             <span class="counter" v-bind:class="{'invalid-counter': charactersLeft < 0}">{{charactersLeft}}</span>

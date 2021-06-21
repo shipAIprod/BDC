@@ -38,7 +38,7 @@
           </svg>
         </div>
         <div v-if="option.formattedImage" class="swimg">
-          <img :src="option.formattedImage" :alt="option.text">
+          <img :src="option.formattedImage" alt="">
         </div>
         <div class="text">
           <p :style="{ color: answerTextColor }">{{option.text}}</p>

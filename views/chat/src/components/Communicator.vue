@@ -9,7 +9,7 @@
       <div class="v-align">
         <div v-if="attachmentThumb" class="attachment">
           <div class="img" :style="{ backgroundImage }">
-            <button type="button" @click="removeAttachment">
+            <button type="button" @click="removeAttachment" aria-label="Remove attachment">
               <fa-icon 
                 :icon="['fas', 'times-circle']" 
                 size="sm" 
@@ -20,6 +20,7 @@
         <div class="input">
           <input
             ref="input"
+            aria-label="Type message"
             v-model="message"
             :placeholder="placeholder"
             :style="{ backgroundColor: visualSettings.inputBackgroundColor }"
@@ -28,7 +29,7 @@
         </div>
         <div class="button" v-if="visualSettings.messageEmojis">
           <div class="wrap">
-            <button :class="{ selected: isPickerOpen }" type="button" @click="openEmojiPicker">
+            <button :class="{ selected: isPickerOpen }" type="button" @click="openEmojiPicker" aria-label="Select emoji">
               <fa-icon 
                 :icon="['fas', 'smile']" 
                 size="lg" 
@@ -40,12 +41,13 @@
         <div v-if="supportsMessageAttachments" class="button">
           <input 
             ref="communicatorFileUpload"
+            aria-label="Upload image"
             type="file"
             @change="fileSelected"
             accept="image/*"
             hidden
           >
-          <button type="button" @click="attachFile">
+          <button type="button" @click="attachFile" aria-label="Attach file">
             <fa-icon 
               :icon="['fas', 'paperclip']" 
               size="lg"
@@ -53,7 +55,7 @@
           </button>
         </div>
         <div class="button">
-          <button type="submit">
+          <button type="submit" aria-label="Send message">
             <fa-icon 
               :icon="['fas', 'paper-plane']" 
               size="lg"
