@@ -115,7 +115,11 @@ const activate = async (req, res, next) => {
 
     lock = await ActivationLock.set(userId);
 
-    const { canActivate, poll: pollToActivate } = await pollLib.get.canBeActivated(pollId, req.user);
+    const { canActivate,
+      poll: pollToActivate,
+      nextRoute
+    } = await pollLib.get.canBeActivated(pollId, req.user);
+    if (nextRoute) return next();
     if (!canActivate) {
       throw new BallotError({
         id: 'ACTIVATE_POLL',

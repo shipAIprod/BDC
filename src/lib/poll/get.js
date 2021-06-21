@@ -663,7 +663,8 @@ export const canBeActivated = async (pollId, user) => {
     const poll = await byIdAndUserId(pollId, user.id);
     if (!poll) return {
       canActivate: false,
-      poll: null
+      poll: null,
+      nextRoute: false
     };
 
     const nextRoute = poll.isActive;
