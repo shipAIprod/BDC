@@ -666,18 +666,13 @@ export const canBeActivated = async (pollId, user) => {
       poll: null
     };
 
-    if (poll.isActive) return {
-      canActivate: false,
-      poll
-    };
-
-    if (user.planId !== 8) return {
-      poll, canActivate: true
-    };
+    const nextRoute = poll.isActive;
+    const canActivate = !(user.planId === 8 && poll.poll_setting.smsEnabled);
 
     return {
-      canActivate: !poll.poll_setting.smsEnabled,
-      poll
+      canActivate,
+      poll,
+      nextRoute
     };
   } catch (err) {
     throw new BallotError({ id: 'CAN_BE_ACTIVATED', message: err });
