@@ -158,11 +158,6 @@ export default {
     ]),
     fontFamilySelection: {
       get() {
-        this.fontFamily && WebFont.load({
-          google: {
-            families: [this.fontFamily]
-          }
-        });
         return this.fontFamily || 'auto';
       },
       set(newValue) {
