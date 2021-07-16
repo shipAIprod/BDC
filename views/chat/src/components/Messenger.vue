@@ -13,7 +13,7 @@
 </template>
 
 <script>
-import { mapGetters } from 'vuex';
+import { mapActions, mapGetters } from 'vuex';
 
 import History from '@/components/History';
 import Communicator from '@/components/Communicator';
@@ -29,8 +29,13 @@ export default {
       'visualSettings'
     ])
   },
+  methods: {
+    ...mapActions([
+      'getVideoToken'
+    ])
+  },
   mounted() {
-    
+    this.getVideoToken();
   }
 }
 </script>
