@@ -28,6 +28,9 @@ export default {
     ...mapGetters([
       'visualSettings'
     ])
+  },
+  mounted() {
+    
   }
 }
 </script>

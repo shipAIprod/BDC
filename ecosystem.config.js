@@ -24,6 +24,8 @@ module.exports = {
       TWILIO_ACCOUNT_SID: 'AC5a150dbb030c2d146da4836404399fce',
       TWILIO_AUTH_TOKEN: 'd3da24755a5d0820cc7fce5f64eb641c',
       TWILIO_ADDRESS_SID: 'AD011bc24d9433d104dabe2cfcec691d2b',
+      TWILIO_VIDEO_CHAT_SID: 'SK211895b7f5882b467dda634f2e2f2d0e',
+      TWILIO_VIDEO_CHAT_SECRET: 'O10gvZOY3t2NO3vteBwi1hIcO9wJ0Su6',
       twitterAppKey: 'MLy9SlkqKeQDCsIVjAp3syTbi',
       twitterAppSecret: 'ZVSHdwEYHi18SgEUTSYbFDNbd0naugzdOfrlGosGfD5Lr8zqv2',
       twitterAuthCallback: 'http://localhost:8080/confirm/twitter',

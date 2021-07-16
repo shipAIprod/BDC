@@ -47,6 +47,8 @@ export default new Vuex.Store({
     ballotWSConnected: false,
     subscribers: [],
     clearedPins: [],
+    audioDevice: null,
+    videoDevice: null,
     demoUser: new User({
       uuid: 'demo',
       name: 'Sample User',
@@ -123,6 +125,8 @@ export default new Vuex.Store({
       try {
         state.uuid = localStorage.getItem('uuid');
         state.token = localStorage.getItem('token');
+        state.audioDevice = localStorage.getItem('audioDeviceId');
+        state.videoDevice = localStorage.getItem('videoDeviceId');
         state.clearedPins = JSON.parse(localStorage.getItem('clearedPins') || "[]");
       } catch (e) {
         console.log('Unable to load local storage', e);
@@ -583,6 +587,10 @@ export default new Vuex.Store({
         isSticky: true
       });
       // dispatch('stopTyping');
+    },
+    async getVideoToken({ state }, { messageId, channelId, type, value }) {
+      const data = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/video/token`);
+      console.log(data);
     },
     async createAction({ state }, { messageId, channelId, type, value }) {
       await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channel/${channelId}/message/${messageId}/action`, {
