@@ -49,6 +49,7 @@ export default new Vuex.Store({
     clearedPins: [],
     audioDevice: null,
     videoDevice: null,
+    mediaDevices: navigator.mediaDevices.enumerateDevices(),
     demoUser: new User({
       uuid: 'demo',
       name: 'Sample User',
@@ -61,6 +62,38 @@ export default new Vuex.Store({
   getters: {
     visualSettings(state) {
       return { ...state.visualSettings, ...state.hashVisualSettings };
+    },
+    videoConnectOptions(state) {
+      return {
+        bandwidthProfile: {
+          video: {
+            dominantSpeakerPriority: 'high',
+            mode: 'collaboration',
+            clientTrackSwitchOffControl: 'auto',
+            contentPreferencesMode: 'auto'
+          }
+        },
+        dominantSpeaker: true,
+        maxAudioBitrate: 16000,
+        preferredVideoCodecs: [{
+          codec: 'VP8',
+          simulcast: true
+        }],
+        video: { 
+          height: 720,
+          frameRate: 24,
+          width: 1280,
+          deviceId: { 
+            exact: state.videoDevice
+          }
+        },
+        audio: {
+          deviceId: { 
+            exact: state.audioDevice
+          } 
+        },
+        name: (state.activeChannel || {}).id
+      }
     },
     groupChannels(state) {
       return state.channels

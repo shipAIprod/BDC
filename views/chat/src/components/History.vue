@@ -120,6 +120,7 @@
 <script>
 import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
 import VirtualList from 'vue-virtual-scroll-list';
+import { connect } from 'twilio-video';
 
 import Notification from '@/components/Notification';
 import MessageVirtualItem from '@/components/MessageVirtualItem';
@@ -173,12 +174,15 @@ export default {
       return messages;
     },
     ...mapGetters([
-      'visualSettings'
+      'visualSettings',
+      'videoConnectOptions'
     ]),
     ...mapState([
       'activeChannel',
       'activeUser',
-      'clearedPins'
+      'clearedPins',
+      'videoToken',
+      'mediaDevices'
     ])
   },
   methods: {
@@ -189,7 +193,9 @@ export default {
       this.setSidebarOpen(true);
     },
     call() {
-
+      console.log(mediaDevices);
+      // const room = await connect(this.videoToken, this.videoConnectOptions);
+      // console.log(room);
     },
     async loadNextPage() {
       if (this.fetching || this.activeChannel.doneFetching) {
