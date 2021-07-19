@@ -685,7 +685,7 @@ p.empty {
     position: absolute;
     top: 0;
     right: 0;
-    width: 20%;
+    width: 120px;
   }
 
   ::v-deep {
