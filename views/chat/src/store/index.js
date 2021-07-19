@@ -49,7 +49,7 @@ export default new Vuex.Store({
     clearedPins: [],
     audioDevice: null,
     videoDevice: null,
-    mediaDevices: navigator.mediaDevices.enumerateDevices(),
+    mediaDevices: null,
     demoUser: new User({
       uuid: 'demo',
       name: 'Sample User',
@@ -150,6 +150,9 @@ export default new Vuex.Store({
     },
     setVideoToken(state, token) {
       state.videoToken = token;
+    },
+    setMediaDevices(state, devices) {
+      state.mediaDevices = devices;
     },
     setChatEnabled(state, enabled) {
       state.chatEnabled = enabled;
@@ -624,9 +627,10 @@ export default new Vuex.Store({
       });
       // dispatch('stopTyping');
     },
-    async getVideoToken({ commit, state }) {
+    async initVideo({ commit, state }) {
       const { data: token } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/video/token`);
       commit('setVideoToken', token);
+      commit('setMediaDevices', await navigator.mediaDevices.enumerateDevices());
     },
     async createAction({ state }, { messageId, channelId, type, value }) {
       await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channel/${channelId}/message/${messageId}/action`, {
@@ -1118,7 +1122,7 @@ export default new Vuex.Store({
       dispatch('initChannels', [getters.chatterId]);
       await dispatch('initUsers');
       dispatch('initGroupChannels');
-      dispatch('getVideoToken');
+      dispatch('initVideo');
       dispatch('verifyAdmin');
     }
   }
