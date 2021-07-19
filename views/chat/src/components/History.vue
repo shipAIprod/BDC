@@ -241,19 +241,19 @@ export default {
 
         // When a Participant adds a Track, attach it to the DOM.
         room.on('trackAdded', (track, participant) => {
-          consol.log('trackAdded', track, participant);
+          console.log('trackAdded', track, participant);
           this.attachTracks([track], this.$refs.remote);
         });
 
         // When a Participant removes a Track, detach it from the DOM.
         room.on('trackRemoved', function(track, participant) {
-          consol.log('trackRemoved', track, participant);
+          console.log('trackRemoved', track, participant);
           this.detachTracks([track]);
         });
 
         // When a Participant leaves the Room, detach its Tracks.
         room.on('participantDisconnected', (participant) => {
-          consol.log('participantDisconnected', participant);
+          console.log('participantDisconnected', participant);
           this.detachParticipantTracks(participant);
         });
 
