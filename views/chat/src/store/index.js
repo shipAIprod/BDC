@@ -115,6 +115,9 @@ export default new Vuex.Store({
       state.apiFailures++;
       return state.apiFailures < MAX_API_FAILURES;
     },
+    setVideoToken(state, token) {
+      state.videoToken = token;
+    },
     setChatEnabled(state, enabled) {
       state.chatEnabled = enabled;
     },
@@ -589,8 +592,8 @@ export default new Vuex.Store({
       // dispatch('stopTyping');
     },
     async getVideoToken({ state }) {
-      const data = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/video/token`);
-      console.log(data);
+      const { data: token } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/video/token`);
+      commit('setVideoToken', token);
     },
     async createAction({ state }, { messageId, channelId, type, value }) {
       await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channel/${channelId}/message/${messageId}/action`, {
@@ -1082,6 +1085,7 @@ export default new Vuex.Store({
       dispatch('initChannels', [getters.chatterId]);
       await dispatch('initUsers');
       dispatch('initGroupChannels');
+      dispatch('getVideoToken');
       dispatch('verifyAdmin');
     }
   }
