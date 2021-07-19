@@ -194,8 +194,12 @@ export default {
     },
     async call() {
       console.log(this.videoConnectOptions);
-      const room = await connect(this.videoToken, this.videoConnectOptions);
-      console.log(room);
+      try {
+        const room = await connect(this.videoToken, this.videoConnectOptions);
+        console.log(room);
+      } catch (e) {
+        console.log(e);
+      }
     },
     async loadNextPage() {
       if (this.fetching || this.activeChannel.doneFetching) {
