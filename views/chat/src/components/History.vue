@@ -679,6 +679,11 @@ p.empty {
     top: 0;
     right: 0;
     width: 100%;
+
+    > * {
+      width: 100%;
+      border-radius: 4px;
+    }
   }
 
   .local {
@@ -686,11 +691,11 @@ p.empty {
     top: 0;
     right: 0;
     width: 20%;
-  }
 
-  video {
-    width: 100%;
-    border-radius: 4px;
+    > * {
+      width: 100%;
+      border-radius: 4px;
+    }
   }
 }
 </style>
