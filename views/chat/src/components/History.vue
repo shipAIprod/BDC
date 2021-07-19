@@ -20,6 +20,14 @@
         <div class="banner" v-if="activeChannel.banner">
           <img ref="banner" :src="activeChannel.banner" />
         </div>
+        <div class="actions">
+          <button @click="call()">
+            <fa-icon 
+              :icon="['fas', 'phone']" 
+              size="2x"
+            />
+          </button>
+        </div>
       </div>
     </div>
     
@@ -180,6 +188,9 @@ export default {
     back() {
       this.setSidebarOpen(true);
     },
+    call() {
+
+    },
     async loadNextPage() {
       if (this.fetching || this.activeChannel.doneFetching) {
         return;
@@ -331,6 +342,26 @@ section {
 
     img {
       height: 32px;
+    }
+  }
+
+  .actions {
+    display: table-cell;
+    vertical-align: middle;
+    font-size: 0;
+
+    button {
+      border: 0;
+      width: 33px;
+      height: 33px;
+      background: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      background: rgba(234, 235, 239, 0.5);
+
+      &:hover {
+        background: #eaebef;
+      }
     }
   }
 }
