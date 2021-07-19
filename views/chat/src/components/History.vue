@@ -193,7 +193,7 @@ export default {
       this.setSidebarOpen(true);
     },
     call() {
-      console.log(mediaDevices);
+      console.log(this.mediaDevices);
       // const room = await connect(this.videoToken, this.videoConnectOptions);
       // console.log(room);
     },
