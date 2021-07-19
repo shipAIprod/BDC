@@ -196,6 +196,7 @@ export default {
   },
   methods: {
     setupParticipantContainer(participant, room) {
+      console.log(room);
       const { identity, sid } = participant;
       this.sid = sid;
       this.identity = identity;
@@ -245,8 +246,6 @@ export default {
       console.log(this.videoConnectOptions);
       try {
         const room = await connect(this.videoToken, this.videoConnectOptions);
-        console.log(room);
-
         this.participantConnected(room.localParticipant, room);
       } catch (e) {
         console.log(e);
