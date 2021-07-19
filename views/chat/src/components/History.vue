@@ -76,8 +76,8 @@
     </div>
 
     <div class="camera">
-      <div ref="remote"></div>
-      <div ref="local"></div>
+      <div class="remote" ref="remote"></div>
+      <div class="local" ref="local"></div>
     </div>
 
     <virtual-list
@@ -225,7 +225,6 @@ export default {
       console.log(this.videoConnectOptions);
       try {
         const room = await connect(this.videoToken, this.videoConnectOptions);
-        console.log(room, this.$refs.local, this.$refs.remote);
         
         room.participants.forEach((participant) => {
           this.attachParticipantTracks(participant, this.$refs.remote);
@@ -673,5 +672,20 @@ p.empty {
   top: 64px;
   right: 34px;
   background: #eee;
+  width: 100%;
+
+  .remote {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+  }
+
+  .local {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 20%;
+  }
 }
 </style>
