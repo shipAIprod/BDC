@@ -75,6 +75,13 @@
       </div>
     </div>
 
+    <div class="camera" v-if="identity">
+      <div class="participant" :data-identity="identity" :id="sid">
+        <audio autoplay style="opacity: 0"></audio>
+        <video autoplay muted playsinline style="opacity: 0"></video>
+      </div>
+    </div>
+
     <virtual-list
       v-if="activeChannel.messages.length > 0"
       class="messages"
@@ -137,7 +144,9 @@ export default {
       scrollLoaded: false,
       processing: false,
       fetching: false,
-      sticky: true
+      sticky: true,
+      identity: null,
+      sid: null
     }
   },
   computed: {
@@ -186,6 +195,46 @@ export default {
     ])
   },
   methods: {
+    setupParticipantContainer(participant, room) {
+      const { identity, sid } = participant;
+      this.sid = sid;
+      this.identity = identity;
+
+      // Toggle the pinning of the active Participant's video.
+      // $container.on('click', () => {
+      //   if (activeParticipant === participant && isActiveParticipantPinned) {
+      //     // Unpin the RemoteParticipant and update the current active Participant.
+      //     setVideoPriority(participant, null);
+      //     isActiveParticipantPinned = false;
+      //     setCurrentActiveParticipant(room);
+      //   } else {
+      //     // Pin the RemoteParticipant as the active Participant.
+      //     if (isActiveParticipantPinned) {
+      //       setVideoPriority(activeParticipant, null);
+      //     }
+      //     setVideoPriority(participant, 'high');
+      //     isActiveParticipantPinned = true;
+      //     setActiveParticipant(participant);
+      //   }
+      // });
+
+      // Add the Participant's container to the DOM.
+      // $participants.append($container);
+    },
+    participantConnected(participant, room) {
+      // Set up the Participant's media container.
+      this.setupParticipantContainer(participant, room);
+
+      // Handle the TrackPublications already published by the Participant.
+      // participant.tracks.forEach(publication => {
+      //   trackPublished(publication, participant);
+      // });
+
+      // Handle theTrackPublications that will be published by the Participant later.
+      // participant.on('trackPublished', publication => {
+      //   trackPublished(publication, participant);
+      // });
+    },
     clear(actionId) {
       this.clearPin(actionId);
     },
@@ -197,6 +246,8 @@ export default {
       try {
         const room = await connect(this.videoToken, this.videoConnectOptions);
         console.log(room);
+
+        this.participantConnected(room.localParticipant, room);
       } catch (e) {
         console.log(e);
       }
