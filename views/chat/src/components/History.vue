@@ -76,10 +76,8 @@
     </div>
 
     <div class="camera" v-if="identity">
-      <div class="participant" :data-identity="identity" :id="sid">
-        <audio autoplay style="opacity: 0"></audio>
-        <video autoplay muted playsinline style="opacity: 0"></video>
-      </div>
+      <div ref="remote"></div>
+      <div ref="local"></div>
     </div>
 
     <virtual-list
@@ -127,7 +125,7 @@
 <script>
 import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
 import VirtualList from 'vue-virtual-scroll-list';
-import { connect } from 'twilio-video';
+import { connect, createLocalVideoTrack } from 'twilio-video';
 
 import Notification from '@/components/Notification';
 import MessageVirtualItem from '@/components/MessageVirtualItem';
@@ -146,7 +144,9 @@ export default {
       fetching: false,
       sticky: true,
       identity: null,
-      sid: null
+      sid: null,
+      localTrack: false,
+      remoteTrack: null
     }
   },
   computed: {
@@ -195,46 +195,25 @@ export default {
     ])
   },
   methods: {
-    setupParticipantContainer(participant, room) {
-      console.log(room);
-      const { identity, sid } = participant;
-      this.sid = sid;
-      this.identity = identity;
-
-      // Toggle the pinning of the active Participant's video.
-      // $container.on('click', () => {
-      //   if (activeParticipant === participant && isActiveParticipantPinned) {
-      //     // Unpin the RemoteParticipant and update the current active Participant.
-      //     setVideoPriority(participant, null);
-      //     isActiveParticipantPinned = false;
-      //     setCurrentActiveParticipant(room);
-      //   } else {
-      //     // Pin the RemoteParticipant as the active Participant.
-      //     if (isActiveParticipantPinned) {
-      //       setVideoPriority(activeParticipant, null);
-      //     }
-      //     setVideoPriority(participant, 'high');
-      //     isActiveParticipantPinned = true;
-      //     setActiveParticipant(participant);
-      //   }
-      // });
-
-      // Add the Participant's container to the DOM.
-      // $participants.append($container);
+    attachTracks(tracks, container) {
+      tracks.forEach((track) => {
+        container.appendChild(track.attach());
+      });
     },
-    participantConnected(participant, room) {
-      // Set up the Participant's media container.
-      this.setupParticipantContainer(participant, room);
-
-      // Handle the TrackPublications already published by the Participant.
-      // participant.tracks.forEach(publication => {
-      //   trackPublished(publication, participant);
-      // });
-
-      // Handle theTrackPublications that will be published by the Participant later.
-      // participant.on('trackPublished', publication => {
-      //   trackPublished(publication, participant);
-      // });
+    detachTracks(tracks) {
+      tracks.forEach((track) => {
+        track.detach().forEach((detachedElement) => {
+          detachedElement.remove();
+        });
+      });
+    },
+    detachParticipantTracks(participant) {
+      let tracks = Array.from(participant.tracks.values());
+      this.detachTracks(tracks);
+    },
+    attachParticipantTracks(participant, container) {
+      let tracks = Array.from(participant.tracks.values());
+      this.attachTracks(tracks, container);
     },
     clear(actionId) {
       this.clearPin(actionId);
@@ -246,7 +225,45 @@ export default {
       console.log(this.videoConnectOptions);
       try {
         const room = await connect(this.videoToken, this.videoConnectOptions);
-        this.participantConnected(room.localParticipant, room);
+        console.log(room);
+        
+        // this.$refs.local
+        // this.$refs.remote
+        
+        room.participants.forEach((participant) => {
+          this.attachParticipantTracks(participant, this.$refs.remote);
+        });
+
+        // When a Participant joins the Room, log the event.
+        // room.on('participantConnected', function(participant) {
+        //   VueThis.dispatchLog("Joining: '" + participant.identity + "'");
+        // });
+
+        // When a Participant adds a Track, attach it to the DOM.
+        room.on('trackAdded', (track, participant) => {
+          consol.log('trackAdded', track, participant);
+          this.attachTracks([track], this.$refs.remote);
+        });
+
+        // When a Participant removes a Track, detach it from the DOM.
+        room.on('trackRemoved', function(track, participant) {
+          consol.log('trackRemoved', track, participant);
+          this.detachTracks([track]);
+        });
+
+        // When a Participant leaves the Room, detach its Tracks.
+        room.on('participantDisconnected', (participant) => {
+          consol.log('participantDisconnected', participant);
+          this.detachParticipantTracks(participant);
+        });
+
+        // if local preview is not active, create it
+        if(!this.localTrack) {
+          createLocalVideoTrack().then((track) => {
+            this.$refs.local.appendChild(track.attach());
+            this.localTrack = true;
+          });
+        }
       } catch (e) {
         console.log(e);
       }
@@ -652,5 +669,12 @@ p.empty {
       cursor: default;
     }
   }
+}
+
+.camera {
+  position: fixed;
+  top: 64px;
+  right: 34px;
+  background: #eee;
 }
 </style>
