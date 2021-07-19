@@ -591,7 +591,7 @@ export default new Vuex.Store({
       });
       // dispatch('stopTyping');
     },
-    async getVideoToken({ state }) {
+    async getVideoToken({ commit, state }) {
       const { data: token } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/video/token`);
       commit('setVideoToken', token);
     },
