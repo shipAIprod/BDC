@@ -671,8 +671,7 @@ p.empty {
   position: fixed;
   top: 64px;
   right: 34px;
-  background: #eee;
-  width: 100%;
+  left: 284px;
 
   .remote {
     position: absolute;
