@@ -75,7 +75,7 @@
       </div>
     </div>
 
-    <div class="camera" v-if="identity">
+    <div class="camera">
       <div ref="remote"></div>
       <div ref="local"></div>
     </div>
@@ -225,10 +225,7 @@ export default {
       console.log(this.videoConnectOptions);
       try {
         const room = await connect(this.videoToken, this.videoConnectOptions);
-        console.log(room);
-        
-        // this.$refs.local
-        // this.$refs.remote
+        console.log(room, this.$refs.local, this.$refs.remote);
         
         room.participants.forEach((participant) => {
           this.attachParticipantTracks(participant, this.$refs.remote);
