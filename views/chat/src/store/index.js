@@ -84,12 +84,12 @@ export default new Vuex.Store({
           frameRate: 24,
           width: 1280,
           deviceId: { 
-            exact: state.videoDevice
+            exact: state.mediaDevices.find((device) => device.kind === 'videoinput')
           }
         },
         audio: {
           deviceId: { 
-            exact: state.audioDevice
+            exact: state.mediaDevices.find((device) => device.kind === 'audioinput')
           } 
         },
         name: (state.activeChannel || {}).id
