@@ -193,7 +193,7 @@ export default {
       this.setSidebarOpen(true);
     },
     call() {
-      console.log(this.activeUsermediaDevices);
+      console.log(this.mediaDevices);
       // const room = await connect(this.videoToken, this.videoConnectOptions);
       // console.log(room);
     },
@@ -362,6 +362,7 @@ section {
       height: 33px;
       background: #fff;
       border-radius: 8px;
+      font-size: 8px;
       cursor: pointer;
       background: rgba(234, 235, 239, 0.5);
 
