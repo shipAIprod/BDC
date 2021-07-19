@@ -192,7 +192,7 @@ export default {
     back() {
       this.setSidebarOpen(true);
     },
-    call() {
+    async call() {
       console.log(this.videoConnectOptions);
       const room = await connect(this.videoToken, this.videoConnectOptions);
       console.log(room);
