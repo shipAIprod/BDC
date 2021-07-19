@@ -687,5 +687,10 @@ p.empty {
     right: 0;
     width: 20%;
   }
+
+  video {
+    width: 100%;
+    border-radius: 4px;
+  }
 }
 </style>
