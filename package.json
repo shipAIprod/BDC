@@ -101,7 +101,6 @@
     "socket.io-redis": "^5.2.0",
     "stripe": "^8.29.0",
     "twilio": "^3.28.1",
-    "twilio-video": "1.8.0",
     "vue": "^2.6.12",
     "webpack": "^3.3.0",
     "winston": "^2.3.1"
