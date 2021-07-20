@@ -256,11 +256,11 @@ export default {
         const room = await connect(this.videoToken, this.videoConnectOptions);
         console.log(room);
 
-        room.participants.forEach(participantConnected);
-        room.on('participantConnected', participantConnected);
+        room.participants.forEach(this.participantConnected);
+        room.on('participantConnected', this.participantConnected);
 
-        room.on('participantDisconnected', participantDisconnected);
-        room.once('disconnected', (error) => room.participants.forEach(participantDisconnected));
+        room.on('participantDisconnected', this.participantDisconnected);
+        room.once('disconnected', (error) => room.participants.forEach(this.participantDisconnected));
 
         // room.participants.forEach((participant) => {
         //   console.log('participant', participant);
