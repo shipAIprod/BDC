@@ -256,6 +256,7 @@ export default {
         // if local preview is not active, create it
         if(!this.localTrack) {
           createLocalVideoTrack().then((track) => {
+            console.log('attachLocalTrack', track);
             this.$refs.local.appendChild(track.attach());
             this.localTrack = true;
           });
