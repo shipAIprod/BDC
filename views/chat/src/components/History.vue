@@ -225,15 +225,15 @@ export default {
       console.log(this.videoConnectOptions);
       try {
         const room = await connect(this.videoToken, this.videoConnectOptions);
-        
+        console.log(room);
         room.participants.forEach((participant) => {
           this.attachParticipantTracks(participant, this.$refs.remote);
         });
 
         // When a Participant joins the Room, log the event.
-        // room.on('participantConnected', function(participant) {
-        //   VueThis.dispatchLog("Joining: '" + participant.identity + "'");
-        // });
+        room.on('participantConnected', function(participant) {
+          console.log('participantConnected', participant);
+        });
 
         // When a Participant adds a Track, attach it to the DOM.
         room.on('trackAdded', (track, participant) => {
