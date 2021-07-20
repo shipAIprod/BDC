@@ -231,7 +231,7 @@ export default {
         });
 
         // When a Participant joins the Room, log the event.
-        room.on('participantConnected', function(participant) {
+        room.on('participantConnected', (participant) => {
           console.log('participantConnected', participant);
         });
 
@@ -242,7 +242,7 @@ export default {
         });
 
         // When a Participant removes a Track, detach it from the DOM.
-        room.on('trackRemoved', function(track, participant) {
+        room.on('trackRemoved', (track, participant) => {
           console.log('trackRemoved', track, participant);
           this.detachTracks([track]);
         });
@@ -255,11 +255,10 @@ export default {
 
         // if local preview is not active, create it
         if(!this.localTrack) {
-          createLocalVideoTrack().then((track) => {
-            console.log('attachLocalTrack', track);
-            this.$refs.local.appendChild(track.attach());
-            this.localTrack = true;
-          });
+          const track = await createLocalVideoTrack();
+          console.log('attachLocalTrack', track);
+          this.$refs.local.appendChild(track.attach());
+          this.localTrack = true;
         }
       } catch (e) {
         console.log(e);
