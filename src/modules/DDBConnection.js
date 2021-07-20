@@ -16,6 +16,7 @@ if(process.env.DAX_URL) {
   });
 }
 
+/** @type {import('aws-sdk').DynamoDB.DocumentClient} */
 let connection;
 if(DAX) {
   connection = new AWS.DynamoDB.DocumentClient({service: DAX});

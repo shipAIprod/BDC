@@ -31,6 +31,7 @@ export default function(app) {
   router.use('/gamification', require('../api/gamification'));
   router.use('/invite', require('../api/invite'));
   router.use('/appsumo', require('../api/appsumo'));
+  router.use('/csv', require('../routes/csv'));
   // set the view engine to ejs
   app.set('view engine', 'ejs');
   app.use('/api/v1', router);
