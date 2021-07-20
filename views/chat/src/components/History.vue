@@ -225,8 +225,9 @@ export default {
       console.log(this.videoConnectOptions);
       try {
         const room = await connect(this.videoToken, this.videoConnectOptions);
-        console.log(room, room.on);
+        console.log(room);
         room.participants.forEach((participant) => {
+          console.log('participant', participant);
           this.attachParticipantTracks(participant, this.$refs.remote);
         });
 
