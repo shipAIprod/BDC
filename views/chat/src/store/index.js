@@ -629,7 +629,7 @@ export default new Vuex.Store({
       // dispatch('stopTyping');
     },
     async initVideo({ commit, state }) {
-      const { data: token } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/video/token?identity=${(state.activeUser || {}).name}`);
+      const { data: token } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/video/token?identity=${(state.activeUser || {}).uuid}`);
       commit('setVideoToken', token);
       commit('setMediaDevices', await navigator.mediaDevices.enumerateDevices());
     },
