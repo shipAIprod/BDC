@@ -195,55 +195,55 @@ export default {
     ])
   },
   methods: {
-    // attachTracks(tracks, container) {
-    //   tracks.forEach((track) => {
-    //     container.appendChild(track.attach());
-    //   });
-    // },
-    // detachTracks(tracks) {
-    //   tracks.forEach((track) => {
-    //     track.detach().forEach((detachedElement) => {
-    //       detachedElement.remove();
-    //     });
-    //   });
-    // },
-    // detachParticipantTracks(participant) {
-    //   let tracks = Array.from(participant.tracks.values());
-    //   this.detachTracks(tracks);
-    // },
-    // attachParticipantTracks(participant, container) {
-    //   let tracks = Array.from(participant.tracks.values());
-    //   this.attachTracks(tracks, container);
-    // },
-    participantDisconnected(participant) {
-      console.log('Participant "%s" disconnected', participant.identity);
-      document.getElementById(participant.sid).remove();
-    },
-    trackSubscribed(div, track) {
-      div.appendChild(track.attach());
-    },
-    trackUnsubscribed(track) {
-      track.detach().forEach(element => element.remove());
-    },
-    participantConnected(participant) {
-      console.log('Participant "%s" connected', participant.identity);
-
-      const div = document.createElement('div');
-      div.id = participant.sid;
-      div.innerText = participant.identity;
-
-      participant.on('trackSubscribed', track => this.trackSubscribed(div, track));
-      participant.on('trackUnsubscribed', this.trackUnsubscribed);
-
-      participant.tracks.forEach(publication => {
-        if (publication.isSubscribed) {
-          this.trackSubscribed(div, publication.track);
-        }
+    attachTracks(tracks, container) {
+      tracks.forEach((track) => {
+        container.appendChild(track.attach());
       });
-
-      // document.body.appendChild(div);
-      this.$refs.remote.appendChild(div);
     },
+    detachTracks(tracks) {
+      tracks.forEach((track) => {
+        track.detach().forEach((detachedElement) => {
+          detachedElement.remove();
+        });
+      });
+    },
+    detachParticipantTracks(participant) {
+      let tracks = Array.from(participant.tracks.values());
+      this.detachTracks(tracks);
+    },
+    attachParticipantTracks(participant, container) {
+      let tracks = Array.from(participant.tracks.values());
+      this.attachTracks(tracks, container);
+    },
+    // participantDisconnected(participant) {
+    //   console.log('Participant "%s" disconnected', participant.identity);
+    //   document.getElementById(participant.sid).remove();
+    // },
+    // trackSubscribed(div, track) {
+    //   div.appendChild(track.attach());
+    // },
+    // trackUnsubscribed(track) {
+    //   track.detach().forEach(element => element.remove());
+    // },
+    // participantConnected(participant) {
+    //   console.log('Participant "%s" connected', participant.identity);
+
+    //   const div = document.createElement('div');
+    //   div.id = participant.sid;
+    //   div.innerText = participant.identity;
+
+    //   participant.on('trackSubscribed', track => this.trackSubscribed(div, track));
+    //   participant.on('trackUnsubscribed', this.trackUnsubscribed);
+
+    //   participant.tracks.forEach(publication => {
+    //     if (publication.isSubscribed) {
+    //       this.trackSubscribed(div, publication.track);
+    //     }
+    //   });
+
+    //   // document.body.appendChild(div);
+    //   this.$refs.remote.appendChild(div);
+    // },
     clear(actionId) {
       this.clearPin(actionId);
     },
@@ -256,43 +256,43 @@ export default {
         const room = await connect(this.videoToken, this.videoConnectOptions);
         console.log(room, this.participantConnected);
 
-        this.participantConnected(room.localParticipant);
+        // this.participantConnected(room.localParticipant);
 
-        room.participants.forEach(this.participantConnected);
-        room.on('participantConnected', this.participantConnected);
+        // room.participants.forEach(this.participantConnected);
+        // room.on('participantConnected', this.participantConnected);
 
-        room.on('participantDisconnected', this.participantDisconnected);
-        room.once('disconnected', () => room.participants.forEach(this.participantDisconnected));
+        // room.on('participantDisconnected', this.participantDisconnected);
+        // room.once('disconnected', () => room.participants.forEach(this.participantDisconnected));
 
-        // room.participants.forEach((participant) => {
-        //   console.log('participant', participant);
-        //   this.attachParticipantTracks(participant, this.$refs.remote);
-        // });
+        room.participants.forEach((participant) => {
+          console.log('participant', participant);
+          this.attachParticipantTracks(participant, this.$refs.remote);
+        });
 
-        // // When a Participant joins the Room, log the event.
-        // room.on('participantConnected', (participant) => {
-        //   console.log('participantConnected', participant);
-        // });
+        // When a Participant joins the Room, log the event.
+        room.on('participantConnected', (participant) => {
+          console.log('participantConnected', participant);
+        });
 
-        // // When a Participant adds a Track, attach it to the DOM.
-        // room.on('trackAdded', (track, participant) => {
-        //   console.log('trackAdded', track, participant);
-        //   this.attachTracks([track], this.$refs.remote);
-        // });
+        // When a Participant adds a Track, attach it to the DOM.
+        room.on('trackAdded', (track, participant) => {
+          console.log('trackAdded', track, participant);
+          this.attachTracks([track], this.$refs.remote);
+        });
 
-        // // When a Participant removes a Track, detach it from the DOM.
-        // room.on('trackRemoved', (track, participant) => {
-        //   console.log('trackRemoved', track, participant);
-        //   this.detachTracks([track]);
-        // });
+        // When a Participant removes a Track, detach it from the DOM.
+        room.on('trackRemoved', (track, participant) => {
+          console.log('trackRemoved', track, participant);
+          this.detachTracks([track]);
+        });
 
-        // // When a Participant leaves the Room, detach its Tracks.
-        // room.on('participantDisconnected', (participant) => {
-        //   console.log('participantDisconnected', participant);
-        //   this.detachParticipantTracks(participant);
-        // });
+        // When a Participant leaves the Room, detach its Tracks.
+        room.on('participantDisconnected', (participant) => {
+          console.log('participantDisconnected', participant);
+          this.detachParticipantTracks(participant);
+        });
 
-        // // if local preview is not active, create it
+        // if local preview is not active, create it
         if(!this.localTrack) {
           const track = await createLocalVideoTrack();
           console.log('attachLocalTrack', track);
