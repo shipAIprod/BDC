@@ -254,7 +254,7 @@ export default {
       console.log(this.videoConnectOptions);
       try {
         const room = await connect(this.videoToken, this.videoConnectOptions);
-        console.log(room);
+        console.log(room, this.participantConnected);
 
         room.participants.forEach(this.participantConnected);
         room.on('participantConnected', this.participantConnected);
