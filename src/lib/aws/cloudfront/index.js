@@ -15,9 +15,9 @@ const invalidateCache = async (urls) => {
     return cloudfront.createInvalidation({
       DistributionId: 'ELDRSOV4LQQIA', /* @todo make dynamic */
       InvalidationBatch: {
-        CallerReference: Date.now(),
+        CallerReference: `${Date.now()}`,
         Paths: {
-          Quantity: 1,
+          Quantity: urls.length,
           Items: urls
         }
       }

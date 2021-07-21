@@ -310,8 +310,8 @@ const notifyClients = async ({ poll, userData, makePollActive, isNew }) => {
   var pollData = poll;
   var accountName = userData.accountName;
   await cloudfrontLib.invalidateCache([
-    `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}*`,
-    `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${pollData.id}*`
+    `/s/play/${accountName}`,
+    `/s/play/${pollData.id}`
   ]);
   if (makePollActive && (!pollData.isActive || isNew)) {
     pollData.isActive = true;
