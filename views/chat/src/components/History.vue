@@ -197,6 +197,7 @@ export default {
   methods: {
     attachTracks(tracks, container) {
       tracks.forEach((track) => {
+        console.log('track', track);
         container.appendChild(track.attach());
       });
     },
