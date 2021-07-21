@@ -10,6 +10,7 @@ let Asset = database.define('asset', {
   uri: Sequelize.STRING,
   type: Sequelize.STRING,
   label: Sequelize.STRING,
+  bucketKey: Sequelize.STRING,
   hidden: {
     type: Sequelize.BOOLEAN,
     default: false
