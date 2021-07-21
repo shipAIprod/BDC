@@ -225,8 +225,8 @@ export default {
         this.attachTracks(publication, participant);
       });
 
-      participant.on('trackUnpublished', publication => {
-        console.log('trackUnpublished');
+      participant.on('trackUnpublished', (publication) => {
+        console.log('trackUnpublished', publication);
       });
     },
     // participantDisconnected(participant) {
