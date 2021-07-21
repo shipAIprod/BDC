@@ -6,6 +6,7 @@ import TwitterHashtags from './twitterHashtags';
 import clients from '../../../api/event/clients';
 import { getCountryCallingCode } from 'libphonenumber-js';
 import * as userInfoDDBLib from '../../../lib/userInfo';
+import cloudfrontLib from '../../../lib/aws/cloudfront';
 import BallotError from '../../../lib/errors/BallotError';
 
 /**
@@ -305,9 +306,13 @@ const putPollDataIntoDDB = ({ poll, userData, makePollActive }) =>
   putPollDataIntoDDBForActivePoll({ poll, userData })
   : putPollDataIntoDDBForInactivePoll({ poll, userData });
 
-const notifyClients = ({ poll, userData, makePollActive, isNew }) => {
+const notifyClients = async ({ poll, userData, makePollActive, isNew }) => {
   var pollData = poll;
   var accountName = userData.accountName;
+  await cloudfrontLib.invalidateCache([
+    `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}*`,
+    `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${pollData.id}*`
+  ]);
   if (makePollActive && (!pollData.isActive || isNew)) {
     pollData.isActive = true;
     clients.broadcast('/poll', accountName, 'newActive', pollData);
