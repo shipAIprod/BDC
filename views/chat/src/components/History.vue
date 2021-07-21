@@ -195,10 +195,14 @@ export default {
     ])
   },
   methods: {
-    attachTracks(tracks, container) {
-      tracks.forEach((track) => {
-        console.log('track', track);
-        container.appendChild(track.attach());
+    attachTracks(publication) {
+      publication.on('subscribed', track => {
+        console.log('subscribed', track);
+        this.$refs.local.appendChild(track.attach());
+      });
+
+      publication.on('unsubscribed', track => {
+        console.log('unsubscribed', track);
       });
     },
     detachTracks(tracks) {
@@ -212,8 +216,18 @@ export default {
       let tracks = Array.from(participant.tracks.values());
       this.detachTracks(tracks);
     },
-    attachParticipantTracks(participant, container) {
-      this.attachTracks(participant.tracks, container);
+    attachParticipantTracks(participant) {
+      participant.tracks.forEach(publication => {
+        this.attachTracks(publication, participant);
+      });
+
+      participant.on('trackPublished', publication => {
+        this.attachTracks(publication, participant);
+      });
+
+      participant.on('trackUnpublished', publication => {
+        console.log('trackUnpublished');
+      });
     },
     // participantDisconnected(participant) {
     //   console.log('Participant "%s" disconnected', participant.identity);
@@ -266,26 +280,26 @@ export default {
 
         room.participants.forEach((participant) => {
           console.log('participant', participant);
-          this.attachParticipantTracks(participant, this.$refs.remote);
+          this.attachParticipantTracks(participant);
         });
 
         // When a Participant joins the Room, log the event.
         room.on('participantConnected', (participant) => {
           console.log('participantConnected', participant);
-          this.attachParticipantTracks(participant, this.$refs.remote);
+          this.attachParticipantTracks(participant);
         });
 
         // When a Participant adds a Track, attach it to the DOM.
-        room.on('trackAdded', (track, participant) => {
-          console.log('trackAdded', track, participant);
-          this.attachTracks([track], this.$refs.remote);
-        });
+        // room.on('trackAdded', (track, participant) => {
+        //   console.log('trackAdded', track, participant);
+        //   this.attachTracks([track], this.$refs.remote);
+        // });
 
         // When a Participant removes a Track, detach it from the DOM.
-        room.on('trackRemoved', (track, participant) => {
-          console.log('trackRemoved', track, participant);
-          this.detachTracks([track]);
-        });
+        // room.on('trackRemoved', (track, participant) => {
+        //   console.log('trackRemoved', track, participant);
+        //   this.detachTracks([track]);
+        // });
 
         // When a Participant leaves the Room, detach its Tracks.
         room.on('participantDisconnected', (participant) => {
