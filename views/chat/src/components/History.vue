@@ -198,7 +198,7 @@ export default {
     attachTracks(publication) {
       publication.on('subscribed', track => {
         console.log('subscribed', track);
-        this.$refs.local.appendChild(track.attach());
+        this.$refs.remote.appendChild(track.attach());
       });
 
       publication.on('unsubscribed', track => {
