@@ -65,7 +65,7 @@ export default new Vuex.Store({
     },
     videoConnectOptions(state) {
       return {
-        logLevel: 'debug',
+        // logLevel: 'debug',
         bandwidthProfile: {
           video: {
             dominantSpeakerPriority: 'high',
