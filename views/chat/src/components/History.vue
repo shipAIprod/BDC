@@ -272,6 +272,7 @@ export default {
         // When a Participant joins the Room, log the event.
         room.on('participantConnected', (participant) => {
           console.log('participantConnected', participant);
+          this.attachParticipantTracks(participant, this.$refs.remote);
         });
 
         // When a Participant adds a Track, attach it to the DOM.
