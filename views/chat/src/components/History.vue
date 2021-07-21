@@ -213,8 +213,7 @@ export default {
       this.detachTracks(tracks);
     },
     attachParticipantTracks(participant, container) {
-      let tracks = Array.from(participant.tracks.values());
-      this.attachTracks(tracks, container);
+      this.attachTracks(participant.tracks, container);
     },
     // participantDisconnected(participant) {
     //   console.log('Participant "%s" disconnected', participant.identity);
