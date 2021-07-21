@@ -232,12 +232,12 @@ export default {
       div.id = participant.sid;
       div.innerText = participant.identity;
 
-      participant.on('trackSubscribed', track => trackSubscribed(div, track));
-      participant.on('trackUnsubscribed', trackUnsubscribed);
+      participant.on('trackSubscribed', track => this.trackSubscribed(div, track));
+      participant.on('trackUnsubscribed', this.trackUnsubscribed);
 
       participant.tracks.forEach(publication => {
         if (publication.isSubscribed) {
-          trackSubscribed(div, publication.track);
+          this.trackSubscribed(div, publication.track);
         }
       });
 
@@ -260,7 +260,7 @@ export default {
         room.on('participantConnected', this.participantConnected);
 
         room.on('participantDisconnected', this.participantDisconnected);
-        room.once('disconnected', (error) => room.participants.forEach(this.participantDisconnected));
+        room.once('disconnected', () => room.participants.forEach(this.participantDisconnected));
 
         // room.participants.forEach((participant) => {
         //   console.log('participant', participant);
