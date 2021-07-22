@@ -79,12 +79,14 @@
       <div class="remote" ref="remote"></div>
       <div class="local" ref="local"></div>
       <div class="controls">
-        <button @click="call()" class="error">
-          <fa-icon 
-            :icon="['fas', 'phone-slash']" 
-            size="2x"
-          />
-        </button>
+        <div class="inner">
+          <button @click="call()" class="error">
+            <fa-icon 
+              :icon="['fas', 'phone-slash']" 
+              size="2x"
+            />
+          </button>
+        </div>
       </div>
     </div>
 
@@ -740,13 +742,13 @@ p.empty {
 
   .controls {
     position: absolute;
-    bottom: 36px;
-    left: 0;
-    right: 0;
+    bottom: 24px;
+    right: 12px;
 
     > .inner {
       padding: 12px;
-      margin: 0 auto;
+      border: 4px;
+      background: rgba(255,255,255,0.25);
     }
 
     button {
