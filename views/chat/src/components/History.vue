@@ -82,7 +82,7 @@
         <div class="v-align">
           <div class="inner">
             <Notification
-              message="Waiting for other party to join..."
+              :message="`Waiting for ${activeChannel.name} to join...`"
               :icon="['fas', 'spinner']" 
               type="light"
             />
