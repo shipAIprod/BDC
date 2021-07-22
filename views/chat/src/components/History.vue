@@ -84,7 +84,7 @@
             <Notification
               message="Waiting for other party to join..."
               :icon="['fas', 'spinner']" 
-              type="info"
+              type="light"
             />
           </div>
         </div>
