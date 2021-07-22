@@ -774,6 +774,7 @@ p.empty {
     position: absolute;
     bottom: 12px;
     right: 12px;
+    z-index: 2;
 
     > .inner {
       padding: 4px;
