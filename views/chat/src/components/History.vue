@@ -752,12 +752,13 @@ p.empty {
     background: rgba(0,0,0,0.25);
     border: 2px solid rgba(0,0,0,0.25);
     border-radius: 4px;
+    padding-bottom: 56.25%;
   }
 
   ::v-deep {
 
     video {
-      position: relative;
+      position: absolute;
       top: 0;
       left: 0;
       right: 0;
