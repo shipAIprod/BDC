@@ -81,7 +81,11 @@
       <div class="notification">
         <div class="v-align">
           <div class="inner">
-            Waiting for other party to join...
+            <Notification
+              message="Waiting for other party to join..."
+              :icon="['fas', 'spinner']" 
+              type="info"
+            />
           </div>
         </div>
       </div>
