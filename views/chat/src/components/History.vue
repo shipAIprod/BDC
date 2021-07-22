@@ -742,12 +742,12 @@ p.empty {
 
   .controls {
     position: absolute;
-    bottom: 24px;
+    bottom: 12px;
     right: 12px;
 
     > .inner {
-      padding: 12px;
-      border: 4px;
+      padding: 4px;
+      border-radius: 4px;
       background: rgba(255,255,255,0.25);
     }
 
