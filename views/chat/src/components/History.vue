@@ -75,7 +75,7 @@
       </div>
     </div>
 
-    <div class="camera">
+    <div class="camera" :class="{ 'in-call': localTrack }">
       <div class="remote" ref="remote"></div>
       <div class="local" ref="local"></div>
     </div>
@@ -728,6 +728,7 @@ p.empty {
   left: 284px;
   bottom: 150px;
   z-index: 1;
+  display: none;
 
   .remote {
     position: absolute;
@@ -762,6 +763,10 @@ p.empty {
       height: 100%;
       object-fit: contain;  
     }
+  }
+
+  &.in-call {
+    display: block;
   }
 }
 </style>
