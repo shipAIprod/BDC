@@ -737,7 +737,7 @@ p.empty {
     bottom: 0;
     width: 100%;
     font-size: 0;
-    background: rgba(0,0,0,0.1);
+    background: rgba(0,0,0,0.75);
     border: 2px solid rgba(0,0,0,0.25);
     border-radius: 4px;
   }
@@ -749,10 +749,9 @@ p.empty {
     right: 12px;
     width: 120px;
     font-size: 0;
-    background: rgba(0,0,0,0.25);
+    background: rgba(0,0,0,0.1);
     border: 2px solid rgba(0,0,0,0.25);
     border-radius: 4px;
-    padding-bottom: 56.25%;
   }
 
   ::v-deep {
