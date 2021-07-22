@@ -765,7 +765,6 @@ p.empty {
       }
     }
   }
-}
 
   .controls {
     position: absolute;
