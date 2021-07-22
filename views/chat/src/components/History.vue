@@ -746,6 +746,7 @@ p.empty {
     video {
       width: 100%;
       border-radius: 4px;
+      box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
     }
   }
 }
