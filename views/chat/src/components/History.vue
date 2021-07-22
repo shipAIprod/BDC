@@ -78,7 +78,7 @@
     <div class="camera" :class="{ 'in-call': localTrack }">
       <div class="remote" ref="remote"></div>
       <div class="local" ref="local"></div>
-      <div class="notification">
+      <div class="notification-block">
         <div class="v-align">
           <div class="inner">
             <Notification
@@ -753,7 +753,7 @@ p.empty {
   background: rgba(0,0,0,1);
   border-radius: 4px;
 
-  .notification {
+  .notification-block {
     position: absolute;
     top: 0;
     right: 0;
