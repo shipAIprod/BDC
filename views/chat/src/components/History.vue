@@ -726,7 +726,7 @@ p.empty {
   top: 64px;
   right: 34px;
   left: 284px;
-  z-index: 1;
+  z-index: 1; 
 
   .remote {
     position: absolute;
@@ -740,7 +740,6 @@ p.empty {
     top: 12px;
     right: 12px;
     width: 120px;
-    border: 1px solid rgba(0,0,0,0.1);
   }
 
   ::v-deep {
@@ -749,6 +748,7 @@ p.empty {
       width: 100%;
       border-radius: 4px;
       box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
+      border: 2px solid rgba(0,0,0,0.1);
     }
   }
 }
