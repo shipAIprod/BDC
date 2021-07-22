@@ -60,7 +60,7 @@ export default {
   }
 
   &.light {
-    background: rgba(255,255,255,0.5);
+    background: rgba(255,255,255,0.75);
   }
 
   &.success {
