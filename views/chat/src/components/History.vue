@@ -739,6 +739,7 @@ p.empty {
     font-size: 0;
     background: rgba(0,0,0,0.25);
     border: 2px solid rgba(0,0,0,0.25);
+    border-radius: 4px;
   }
 
   .local {
@@ -750,17 +751,18 @@ p.empty {
     font-size: 0;
     background: rgba(0,0,0,0.25);
     border: 2px solid rgba(0,0,0,0.25);
+    border-radius: 4px;
   }
 
   ::v-deep {
 
     video {
-      position: absolute;
+      position: relative;
       top: 0;
       left: 0;
       right: 0;
       bottom: 0;
-      object-fit: contain;
+      object-fit: contain;  
     }
   }
 }
