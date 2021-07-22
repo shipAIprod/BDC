@@ -727,31 +727,40 @@ p.empty {
   right: 34px;
   left: 284px;
   bottom: 150px;
-  z-index: 1; 
+  z-index: 1;
 
   .remote {
     position: absolute;
+    box-sizing: border-box;
     top: 0;
     right: 0;
     bottom: 0;
     width: 100%;
+    font-size: 0;
+    background: rgba(0,0,0,0.25);
+    border: 2px solid rgba(0,0,0,0.25);
   }
 
   .local {
     position: absolute;
+    box-sizing: border-box;
     top: 12px;
     right: 12px;
     width: 120px;
+    font-size: 0;
+    background: rgba(0,0,0,0.25);
+    border: 2px solid rgba(0,0,0,0.25);
   }
 
   ::v-deep {
 
     video {
-      box-sizing: border-box;
-      width: 100%;
-      border-radius: 4px;
-      box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
-      border: 2px solid rgba(0,0,0,0.25);
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      object-fit: contain;
     }
   }
 }
