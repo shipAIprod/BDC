@@ -74,10 +74,18 @@
         </div>
       </div>
     </div>
-
+    
     <div class="camera" :class="{ 'in-call': localTrack }">
       <div class="remote" ref="remote"></div>
       <div class="local" ref="local"></div>
+      <div class="controls">
+        <button @click="call()" class="error">
+          <fa-icon 
+            :icon="['fas', 'phone-slash']" 
+            size="2x"
+          />
+        </button>
+      </div>
     </div>
 
     <virtual-list
@@ -729,6 +737,34 @@ p.empty {
   bottom: 150px;
   z-index: 1;
   display: none;
+
+  .controls {
+    position: absolute;
+    bottom: 36px;
+    left: 0;
+    right: 0;
+
+    > .inner {
+      padding: 12px;
+      margin: 0 auto;
+    }
+
+    button {
+      border: 0;
+      width: 33px;
+      height: 33px;
+      border-radius: 8px;
+      font-size: 8px;
+      cursor: pointer;
+      background: #E54D42;
+      cursor: pointer;
+      transition: background 250ms ease-out;
+
+      &:hover {
+        background-color: rgba(229,77,66,0.8);
+      }
+    }
+  }
 
   .remote {
     position: absolute;
