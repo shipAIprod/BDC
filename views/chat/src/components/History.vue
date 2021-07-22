@@ -806,6 +806,7 @@ p.empty {
     background: rgba(0,0,0,1);
     border: 2px solid rgba(0,0,0,0.25);
     border-radius: 4px;
+    z-index: 1;
   }
 
   .local {
@@ -818,6 +819,7 @@ p.empty {
     background: rgba(0,0,0,0.1);
     border: 2px solid rgba(0,0,0,0.25);
     border-radius: 4px;
+    z-index: 2;
   }
 
   ::v-deep {
