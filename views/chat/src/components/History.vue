@@ -750,6 +750,8 @@ p.empty {
   bottom: 150px;
   z-index: 1;
   display: none;
+  background: rgba(0,0,0,1);
+  border-radius: 4px;
 
   .notification {
     position: absolute;
@@ -758,11 +760,11 @@ p.empty {
     left: 0;
     bottom: 0;
 
-    > .v-align {
+    .v-align {
       display: table;
-      height: 100%;
       margin: 0 auto;
-
+      height: 100%;
+      
       > .inner {
         display: table-cell;
         vertical-align: middle;
@@ -807,7 +809,6 @@ p.empty {
     bottom: 0;
     width: 100%;
     font-size: 0;
-    background: rgba(0,0,0,1);
     border: 2px solid rgba(0,0,0,0.25);
     border-radius: 4px;
     z-index: 1;
