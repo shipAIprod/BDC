@@ -78,6 +78,13 @@
     <div class="camera" :class="{ 'in-call': localTrack }">
       <div class="remote" ref="remote"></div>
       <div class="local" ref="local"></div>
+      <div class="notification">
+        <div class="v-align">
+          <div class="inner">
+            Waiting for other party to join...
+          </div>
+        </div>
+      </div>
       <div class="controls">
         <div class="inner">
           <button @click="call()" class="error">
@@ -739,6 +746,26 @@ p.empty {
   bottom: 150px;
   z-index: 1;
   display: none;
+
+  .notification {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    bottom: 0;
+
+    > .v-align {
+      display: table;
+      height: 100%;
+      margin: 0 auto;
+
+      > .inner {
+        display: table-cell;
+        vertical-align: middle;
+      }
+    }
+  }
+}
 
   .controls {
     position: absolute;
