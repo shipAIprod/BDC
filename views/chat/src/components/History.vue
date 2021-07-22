@@ -726,6 +726,7 @@ p.empty {
   top: 64px;
   right: 34px;
   left: 284px;
+  z-index: 1;
 
   .remote {
     position: absolute;
@@ -736,9 +737,10 @@ p.empty {
 
   .local {
     position: absolute;
-    top: 0;
-    right: 0;
+    top: 12px;
+    right: 12px;
     width: 120px;
+    border: 1px solid rgba(0,0,0,0.1);
   }
 
   ::v-deep {
