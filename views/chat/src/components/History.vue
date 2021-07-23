@@ -749,12 +749,19 @@ p.empty {
   position: fixed;
   top: 64px;
   right: 34px;
-  left: 284px;
+  left: 282px;
   bottom: 150px;
-  z-index: 1;
+  z-index: 2;
   display: none;
   background: rgba(0,0,0,1);
   border-radius: 4px;
+  max-height: 300px;
+  padding-bottom: 56.25%;
+  box-sizing: border-box;
+
+  @media only screen and (max-width: 768px) {
+    left: 16px;
+  }
 
   .notification-block {
     position: absolute;
