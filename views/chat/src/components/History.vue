@@ -263,10 +263,10 @@ export default {
       this.setSidebarOpen(true);
     },
     hangUp() {
-      console.log(this.room);
-      this.room && this.room.disconnect();
+      this.room && this.room.disconnect();  
+      localVideoTrack.stop();
       this.localTrack = false;
-      this.$refs.local.innerHTML  = '';
+      this.room.localParticipant.unpublishTrack(localVideoTrack);
     },
     async call() {
       console.log(this.videoConnectOptions);
@@ -294,6 +294,7 @@ export default {
         // if local preview is not active, create it
         if(!this.localTrack) {
           const track = await createLocalVideoTrack();
+          await this.room.localParticipant.publishTrack(track);
           console.log('attachLocalTrack', track);
           this.$refs.local.appendChild(track.attach());
           this.localTrack = true;
