@@ -263,6 +263,7 @@ export default {
       this.setSidebarOpen(true);
     },
     hangUp() {
+      console.log(this.room);
       this.room && this.room.disconnect();
       this.localTrack = false;
     },
