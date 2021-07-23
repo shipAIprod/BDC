@@ -266,6 +266,7 @@ export default {
       console.log(this.room);
       this.room && this.room.disconnect();
       this.localTrack = false;
+      this.$refs.local.innerHTML  = '';
     },
     async call() {
       console.log(this.videoConnectOptions);
