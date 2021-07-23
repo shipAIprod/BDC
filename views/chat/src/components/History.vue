@@ -170,7 +170,8 @@ export default {
       sid: null,
       localTrack: false,
       remoteTrack: null,
-      room: null
+      room: null,
+      localVideoTrack: null
     }
   },
   computed: {
@@ -264,9 +265,9 @@ export default {
     },
     hangUp() {
       this.room && this.room.disconnect();  
-      localVideoTrack.stop();
+      this.localVideoTrack.stop();
       this.localTrack = false;
-      this.room.localParticipant.unpublishTrack(localVideoTrack);
+      this.room.localParticipant.unpublishTrack(this.localVideoTrack);
     },
     async call() {
       console.log(this.videoConnectOptions);
@@ -293,10 +294,10 @@ export default {
 
         // if local preview is not active, create it
         if(!this.localTrack) {
-          const track = await createLocalVideoTrack();
-          await this.room.localParticipant.publishTrack(track);
-          console.log('attachLocalTrack', track);
-          this.$refs.local.appendChild(track.attach());
+          this.localVideoTrack = await createLocalVideoTrack();
+          await this.room.localParticipant.publishTrack(this.localVideoTrack);
+          console.log('attachLocalTrack', this.localVideoTrack);
+          this.$refs.local.appendChild(this.localVideoTrack.attach());
           this.localTrack = true;
         }
       } catch (e) {
