@@ -21,7 +21,7 @@
           <img ref="banner" :src="activeChannel.banner" />
         </div>
         <div class="actions">
-          <button @click="call()">
+          <button @click="call()" v-if="activeChannel.type === 'direct'">
             <fa-icon 
               :icon="['fas', 'phone']" 
               size="2x"
