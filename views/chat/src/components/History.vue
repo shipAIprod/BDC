@@ -92,7 +92,7 @@
         </div>
         <div class="controls">
           <div class="inner">
-            <button @click="call()" class="error">
+            <button @click="hangUp()" class="error">
               <fa-icon 
                 :icon="['fas', 'phone-slash']" 
                 size="2x"
@@ -169,7 +169,8 @@ export default {
       identity: null,
       sid: null,
       localTrack: false,
-      remoteTrack: null
+      remoteTrack: null,
+      room: null
     }
   },
   computed: {
@@ -255,80 +256,35 @@ export default {
         console.log('trackUnpublished', publication);
       });
     },
-    // participantDisconnected(participant) {
-    //   console.log('Participant "%s" disconnected', participant.identity);
-    //   document.getElementById(participant.sid).remove();
-    // },
-    // trackSubscribed(div, track) {
-    //   div.appendChild(track.attach());
-    // },
-    // trackUnsubscribed(track) {
-    //   track.detach().forEach(element => element.remove());
-    // },
-    // participantConnected(participant) {
-    //   console.log('Participant "%s" connected', participant.identity);
-
-    //   const div = document.createElement('div');
-    //   div.id = participant.sid;
-    //   div.innerText = participant.identity;
-
-    //   participant.on('trackSubscribed', track => this.trackSubscribed(div, track));
-    //   participant.on('trackUnsubscribed', this.trackUnsubscribed);
-
-    //   participant.tracks.forEach(publication => {
-    //     if (publication.isSubscribed) {
-    //       this.trackSubscribed(div, publication.track);
-    //     }
-    //   });
-
-    //   // document.body.appendChild(div);
-    //   this.$refs.remote.appendChild(div);
-    // },
     clear(actionId) {
       this.clearPin(actionId);
     },
     back() {
       this.setSidebarOpen(true);
     },
+    hangUp() {
+      this.room && this.room.disconnect();
+      this.localTrack = false;
+    },
     async call() {
       console.log(this.videoConnectOptions);
       try {
-        const room = await connect(this.videoToken, this.videoConnectOptions);
-        console.log(room, this.participantConnected);
+        this.room = await connect(this.videoToken, this.videoConnectOptions);
+        console.log(this.room, this.participantConnected);
 
-        // this.participantConnected(room.localParticipant);
-
-        // room.participants.forEach(this.participantConnected);
-        // room.on('participantConnected', this.participantConnected);
-
-        // room.on('participantDisconnected', this.participantDisconnected);
-        // room.once('disconnected', () => room.participants.forEach(this.participantDisconnected));
-
-        room.participants.forEach((participant) => {
+        this.room.participants.forEach((participant) => {
           console.log('participant', participant);
           this.attachParticipantTracks(participant);
         });
 
         // When a Participant joins the Room, log the event.
-        room.on('participantConnected', (participant) => {
+        this.room.on('participantConnected', (participant) => {
           console.log('participantConnected', participant);
           this.attachParticipantTracks(participant);
         });
 
-        // When a Participant adds a Track, attach it to the DOM.
-        // room.on('trackAdded', (track, participant) => {
-        //   console.log('trackAdded', track, participant);
-        //   this.attachTracks([track], this.$refs.remote);
-        // });
-
-        // When a Participant removes a Track, detach it from the DOM.
-        // room.on('trackRemoved', (track, participant) => {
-        //   console.log('trackRemoved', track, participant);
-        //   this.detachTracks([track]);
-        // });
-
         // When a Participant leaves the Room, detach its Tracks.
-        room.on('participantDisconnected', (participant) => {
+        this.room.on('participantDisconnected', (participant) => {
           console.log('participantDisconnected', participant);
           this.detachParticipantTracks(participant);
         });
