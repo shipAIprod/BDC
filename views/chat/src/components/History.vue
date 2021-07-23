@@ -296,7 +296,7 @@ export default {
         // if local preview is not active, create it
         if(!this.localTrack) {
           this.localVideoTrack = await createLocalVideoTrack();
-          await this.room.localParticipant.publishTrack(this.localVideoTrack);
+          // await this.room.localParticipant.publishTrack(this.localVideoTrack);
           console.log('attachLocalTrack', this.localVideoTrack);
           this.$refs.local.appendChild(this.localVideoTrack.attach());
           this.localTrack = true;
