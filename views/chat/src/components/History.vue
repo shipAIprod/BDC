@@ -718,7 +718,7 @@ p.empty {
   display: none;
   background: rgba(0,0,0,1);
   border-radius: 4px;
-  box-shadow: 0 4px 16px rgba(255,255,255,0.25);
+  box-shadow: 0 20px 20px rgba(255,255,255,1);
   // max-height: 300px;
 
   @media only screen and (max-width: 768px) {
