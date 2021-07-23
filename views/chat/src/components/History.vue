@@ -21,7 +21,7 @@
           <img ref="banner" :src="activeChannel.banner" />
         </div>
         <div class="actions">
-          <button @click="call()" v-if="activeChannel.type === 'direct'">
+          <button @click="call()" v-if="callEnabled">
             <fa-icon 
               :icon="['fas', 'phone']" 
               size="2x"
@@ -175,6 +175,9 @@ export default {
       return this.activeChannel.actions
         .filter((action) => action.type === 'pin')
         .filter((action) => !this.clearedPins.includes(action.actionId));
+    },
+    callEnabled() {
+      return this.activeChannel.type === 'direct' && this.activeChannel.id !== this.activeUser.channelId;
     },
     emptyText() {
       switch(this.activeChannel.type) {
