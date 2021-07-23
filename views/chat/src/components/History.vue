@@ -752,12 +752,12 @@ p.empty {
   top: 64px;
   right: 34px;
   left: 282px;
-  bottom: 150px;
+  // bottom: 150px;
   z-index: 2;
   display: none;
   background: rgba(0,0,0,1);
   border-radius: 4px;
-  max-height: 300px;
+  // max-height: 300px;
 
   @media only screen and (max-width: 768px) {
     left: 16px;
