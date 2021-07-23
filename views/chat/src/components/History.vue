@@ -268,6 +268,7 @@ export default {
       this.localVideoTrack.stop();
       this.localTrack = false;
       this.room.localParticipant.unpublishTrack(this.localVideoTrack);
+      this.$refs.local.innerHTML = '';
     },
     async call() {
       console.log(this.videoConnectOptions);
