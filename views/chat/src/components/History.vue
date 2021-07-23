@@ -751,7 +751,7 @@ p.empty {
   position: fixed;
   top: 64px;
   right: 34px;
-  left: 282px;
+  left: 270px;
   // bottom: 150px;
   z-index: 2;
   display: none;
