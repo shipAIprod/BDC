@@ -76,27 +76,29 @@
     </div>
     
     <div class="camera" :class="{ 'in-call': localTrack }">
-      <div class="remote" ref="remote"></div>
-      <div class="local" ref="local"></div>
-      <div class="notification-block">
-        <div class="v-align">
-          <div class="inner">
-            <Notification
-              :message="`Waiting for ${activeChannel.name} to join...`"
-              :icon="['fas', 'spinner']" 
-              type="light"
-            />
+      <div class="inner">
+        <div class="remote" ref="remote"></div>
+        <div class="local" ref="local"></div>
+        <div class="notification-block">
+          <div class="v-align">
+            <div class="inner">
+              <Notification
+                :message="`Waiting for ${activeChannel.name} to join...`"
+                :icon="['fas', 'spinner']" 
+                type="light"
+              />
+            </div>
           </div>
         </div>
-      </div>
-      <div class="controls">
-        <div class="inner">
-          <button @click="call()" class="error">
-            <fa-icon 
-              :icon="['fas', 'phone-slash']" 
-              size="2x"
-            />
-          </button>
+        <div class="controls">
+          <div class="inner">
+            <button @click="call()" class="error">
+              <fa-icon 
+                :icon="['fas', 'phone-slash']" 
+                size="2x"
+              />
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -756,11 +758,15 @@ p.empty {
   background: rgba(0,0,0,1);
   border-radius: 4px;
   max-height: 300px;
-  padding-bottom: 56.25%;
-  box-sizing: border-box;
 
   @media only screen and (max-width: 768px) {
     left: 16px;
+  }
+
+  > .inner {
+    position: relative;
+    padding-bottom: 56.25%;
+    box-sizing: border-box;
   }
 
   .notification-block {
