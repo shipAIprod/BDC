@@ -92,15 +92,15 @@
         </div>
         <div class="controls">
           <div class="inner">
-            <button @click="toggleMute()" :class="{ 'error': isMuted }">
+            <button @click="toggleTrack('audio')" :class="{ 'error': isMuted }">
               <fa-icon 
                 :icon="['fas', isMuted ? 'microphone-slash' : 'microphone']" 
                 size="2x"
               />
             </button>
-            <button>
+            <button @click="toggleTrack('video')" :class="{ 'error': isVideoHidden }">
               <fa-icon 
-                :icon="['fas', 'video']" 
+                :icon="['fas', isVideoHidden ? 'video-slash' : 'video']" 
                 size="2x"
               />
             </button>
@@ -200,6 +200,9 @@ export default {
     isMuted() {
       return this.muted || !this.localTrack;
     },
+    isVideoHidden() {
+      return this.video || !this.localTrack;
+    },
     emptyText() {
       switch(this.activeChannel.type) {
         case 'direct':
@@ -240,11 +243,12 @@ export default {
     ])
   },
   methods: {
-    toggleMute() {
-      this.muted = !this.muted;
+    toggleTrack(type) {
+      const key = (type === 'audio') ? 'muted' : 'video';
+      this[key] = !this[key];
       this.getTracks(this.room.localParticipant).forEach((track) => {
-        if (track.kind === 'audio') {
-          if (this.muted) {
+        if (track.kind === type) {
+          if (this[key]) {
             track.disable();
           } else {
             track.enable();
