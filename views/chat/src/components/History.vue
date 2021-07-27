@@ -92,13 +92,13 @@
         </div>
         <div class="controls">
           <div class="inner">
-            <button @click="toggleTrack('audio')" :class="{ 'error': isMuted }">
+            <button @click="toggleMute()" :class="{ 'error': isMuted }">
               <fa-icon 
                 :icon="['fas', isMuted ? 'microphone-slash' : 'microphone']" 
                 size="2x"
               />
             </button>
-            <button @click="toggleTrack('video')" :class="{ 'error': isVideoHidden }">
+            <button @click="toggleVideo()" :class="{ 'error': isVideoHidden }">
               <fa-icon 
                 :icon="['fas', isVideoHidden ? 'video-slash' : 'video']" 
                 size="2x"
@@ -243,15 +243,28 @@ export default {
     ])
   },
   methods: {
-    toggleTrack(type) {
-      const key = (type === 'audio') ? 'muted' : 'video';
-      this[key] = !this[key];
+    toggleMute() {
+      this.muted = !this.muted;
       this.getTracks(this.room.localParticipant).forEach((track) => {
         if (track.kind === type) {
-          if (this[key]) {
+          if (this.muted) {
             track.disable();
           } else {
             track.enable();
+          }
+        }
+      });
+    },
+    async toggleVideo() {
+      this.video = !this.video;
+      this.getTracks(this.room.localParticipant).forEach((track) => {
+        if (track.kind === type) {
+          if (this.video) {
+            this.localVideoTrack.stop();
+            this.room.localParticipant.unpublishTrack(this.localVideoTrack);
+          } else {
+            this.localVideoTrack = await createLocalVideoTrack(this.videoConnectOptions.video);
+            await this.room.localParticipant.publishTrack(this.localVideoTrack);
           }
         }
       });
