@@ -296,16 +296,13 @@ export default {
         });
       });
     },
-    // detachParticipantTracks(participant) {
-    //   let tracks = Array.from(participant.tracks.values());
-    //   this.detachTracks(tracks);
-    // },
     attachParticipantTracks(participant) {
       participant.tracks.forEach(publication => {
         this.attachTracks(publication, participant);
       });
 
       participant.on('trackPublished', publication => {
+        console.log('trackUnpublished', publication);
         this.attachTracks(publication, participant);
       });
 
@@ -354,7 +351,6 @@ export default {
         if(!this.localTrack) {
           this.localVideoTrack = await createLocalVideoTrack();
           // await this.room.localParticipant.publishTrack(this.localVideoTrack);
-          console.log('attachLocalTrack', this.localVideoTrack);
           this.$refs.local.appendChild(this.localVideoTrack.attach());
           this.localTrack = true;
         }
