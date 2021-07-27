@@ -168,7 +168,12 @@ export default {
     },
     templateName(name) {
       if (name !== 'nextGen' && this.isActive) {
-        window.location.reload();
+        // Force reload the page and cloudfront cache
+        const searchParams = window.location.search.split('&');
+        window.location.search.length ?
+          searchParams.push(`timestamp=${new Date().getTime()}`) :
+          searchParams[0] = `?timestamp=${new Date().getTime()}`;
+        window.location.search = searchParams.join('&');
       }
     },
     async checkAuthentication(isAuthenticated) {
