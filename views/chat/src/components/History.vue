@@ -483,7 +483,6 @@ section {
       border: 0;
       width: 33px;
       height: 33px;
-      background: #fff;
       border-radius: 8px;
       font-size: 8px;
       cursor: pointer;
@@ -690,7 +689,7 @@ p.empty {
     box-sizing: border-box;
     border-radius: 4px;
     border: 0;
-    background: rgb(47, 49, 56);
+    background: rgb(2, 2, 2);
     opacity: 0.5;
     cursor: pointer;
     transition: opacity 250ms ease-out;
@@ -784,12 +783,24 @@ p.empty {
       border-radius: 8px;
       font-size: 8px;
       cursor: pointer;
-      background: #E54D42;
-      cursor: pointer;
+      margin: 0 10px 0 0;
+      background: rgba(234, 235, 239, 0.5);
       transition: background 250ms ease-out;
 
       &:hover {
-        background-color: rgba(229,77,66,0.8);
+        background: #eaebef;
+      }
+
+      &:last-child {
+        margin-right: 0;
+      }
+
+      &.error {
+        background: #E54D42;
+
+        &:hover {
+          background-color: rgba(229,77,66,0.8);
+        } 
       }
     }
   }
