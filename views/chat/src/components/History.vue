@@ -246,7 +246,7 @@ export default {
     toggleMute() {
       this.muted = !this.muted;
       this.getTracks(this.room.localParticipant).forEach((track) => {
-        if (track.kind === type) {
+        if (track.kind === 'audio') {
           if (this.muted) {
             track.disable();
           } else {
@@ -258,7 +258,7 @@ export default {
     toggleVideo() {
       this.video = !this.video;
       this.getTracks(this.room.localParticipant).forEach(async (track) => {
-        if (track.kind === type) {
+        if (track.kind === 'video') {
           if (this.video) {
             this.localVideoTrack.stop();
             this.room.localParticipant.unpublishTrack(this.localVideoTrack);
