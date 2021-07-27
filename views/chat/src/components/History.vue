@@ -262,6 +262,7 @@ export default {
           if (this.video) {
             this.localVideoTrack.stop();
             this.room.localParticipant.unpublishTrack(this.localVideoTrack);
+            this.$refs.local.innerHTML = '';
           } else {
             this.localVideoTrack = await createLocalVideoTrack(this.videoConnectOptions.video);
             await this.room.localParticipant.publishTrack(this.localVideoTrack);
