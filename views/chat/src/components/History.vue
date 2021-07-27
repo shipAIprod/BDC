@@ -302,7 +302,7 @@ export default {
       });
 
       participant.on('trackPublished', publication => {
-        console.log('trackUnpublished', publication);
+        console.log('trackPublished', publication);
         this.attachTracks(publication, participant);
       });
 
@@ -318,7 +318,7 @@ export default {
       this.setSidebarOpen(true);
     },
     hangUp() {
-      this.room && this.room.disconnect();  
+      this.room && this.room.disconnect();
       this.localVideoTrack.stop();
       this.localTrack = false;
       this.room.localParticipant.unpublishTrack(this.localVideoTrack);
