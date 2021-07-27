@@ -20,20 +20,8 @@
         <div class="banner" v-if="activeChannel.banner">
           <img ref="banner" :src="activeChannel.banner" />
         </div>
-        <div class="actions" v-if="callEnabled">
-          <button>
-            <fa-icon 
-              :icon="['fas', 'microphone']" 
-              size="2x"
-            />
-          </button>
-          <button>
-            <fa-icon 
-              :icon="['fas', 'video']" 
-              size="2x"
-            />
-          </button>
-          <button class="error" @click="call()" :disabled="localTrack">
+        <div class="actions">
+          <button class="error" v-if="callEnabled" @click="call()" :disabled="localTrack">
             <fa-icon 
               :icon="['fas', 'phone']" 
               size="2x"
@@ -104,6 +92,18 @@
         </div>
         <div class="controls">
           <div class="inner">
+            <button>
+              <fa-icon 
+                :icon="['fas', 'microphone']" 
+                size="2x"
+              />
+            </button>
+            <button>
+              <fa-icon 
+                :icon="['fas', 'video']" 
+                size="2x"
+              />
+            </button>
             <button @click="hangUp()" class="error">
               <fa-icon 
                 :icon="['fas', 'phone-slash']" 
