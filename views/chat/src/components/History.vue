@@ -94,7 +94,7 @@
           <div class="inner">
             <button @click="toggleMute()" :class="{ 'error': isMuted }">
               <fa-icon 
-                :icon="['fas', 'microphone']" 
+                :icon="['fas', isMuted ? 'microphone-slash' : 'microphone']" 
                 size="2x"
               />
             </button>
@@ -796,7 +796,7 @@ p.empty {
 
     > .inner {
       padding: 4px;
-      border-radius: 4px;
+      border-radius: 6px;
       background: rgba(255,255,255,0.25);
     }
 
@@ -807,7 +807,7 @@ p.empty {
       border-radius: 8px;
       font-size: 8px;
       cursor: pointer;
-      margin: 0 10px 0 0;
+      margin: 0 4px 0 0;
       background: rgba(234, 235, 239, 0.5);
       transition: background 250ms ease-out;
 
