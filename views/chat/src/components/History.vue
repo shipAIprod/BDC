@@ -266,6 +266,7 @@ export default {
           } else {
             this.localVideoTrack = await createLocalVideoTrack(this.videoConnectOptions.video);
             await this.room.localParticipant.publishTrack(this.localVideoTrack);
+            this.$refs.local.appendChild(this.localVideoTrack.attach());
           }
         }
       });
