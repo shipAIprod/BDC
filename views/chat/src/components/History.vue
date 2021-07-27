@@ -92,7 +92,7 @@
         </div>
         <div class="controls">
           <div class="inner">
-            <button>
+            <button @click="toggleMute()" :class="{ 'error': isMuted }">
               <fa-icon 
                 :icon="['fas', 'microphone']" 
                 size="2x"
@@ -183,7 +183,9 @@ export default {
       localTrack: false,
       remoteTrack: null,
       room: null,
-      localVideoTrack: null
+      localVideoTrack: null,
+      muted: false,
+      video: false
     }
   },
   computed: {
@@ -194,6 +196,9 @@ export default {
     },
     callEnabled() {
       return this.activeChannel.type === 'direct' && this.activeChannel.id !== this.activeUser.channelId;
+    },
+    isMuted() {
+      return this.muted || !localTrack;
     },
     emptyText() {
       switch(this.activeChannel.type) {
@@ -235,6 +240,25 @@ export default {
     ])
   },
   methods: {
+    toggleMute() {
+      this.muted = !this.muted;
+      this.getTracks(this.room.localParticipant).forEach((track) => {
+        if (track.kind === 'audio') {
+          if (this.muted) {
+            track.disable();
+          } else {
+            track.enable();
+          }
+        }
+      });
+    },
+    getTracks(participant) {
+      return Array.from(participant.tracks.values()).filter((publication) => {
+        return publication.track;
+      }).map((publication) => {
+        return publication.track;
+      });
+    },
     attachTracks(publication) {
       publication.on('subscribed', track => {
         console.log('subscribed', track);
