@@ -198,7 +198,7 @@ export default {
       return this.activeChannel.type === 'direct' && this.activeChannel.id !== this.activeUser.channelId;
     },
     isMuted() {
-      return this.muted || !localTrack;
+      return this.muted || !this.localTrack;
     },
     emptyText() {
       switch(this.activeChannel.type) {
