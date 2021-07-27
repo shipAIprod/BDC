@@ -255,9 +255,9 @@ export default {
         }
       });
     },
-    async toggleVideo() {
+    toggleVideo() {
       this.video = !this.video;
-      this.getTracks(this.room.localParticipant).forEach((track) => {
+      this.getTracks(this.room.localParticipant).forEach(async (track) => {
         if (track.kind === type) {
           if (this.video) {
             this.localVideoTrack.stop();
