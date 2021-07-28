@@ -529,7 +529,6 @@ section {
 
 .button-wrap {
   position: relative;
-  max-height: 48px;
   overflow: hidden;
 }
 </style>
