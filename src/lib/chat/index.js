@@ -5,7 +5,9 @@ import { Parser } from 'json2csv';
 import moment from 'moment';
 import ddb from '../../modules/DDBConnection';
 
-const s3 = new AWS.S3();
+const s3 = new AWS.S3({
+  region: 'us-east-1'
+});
 const ADMIN_UUID = 'excitem';
 const MESSAGE_HISTORY_COUNT = 100;
 
