@@ -5,13 +5,9 @@ import { Parser } from 'json2csv';
 import moment from 'moment';
 import ddb from '../../modules/DDBConnection';
 
-AWS.config.update({
-  accessKeyId: process.env.AWS_API_GW_ACCESS_KEY,
-  secretAccessKey: process.env.AWS_API_GW_ACCESS_SECRET,
+const s3 = new AWS.S3({
   region: 'us-east-1'
 });
-
-const s3 = new AWS.S3();
 const ADMIN_UUID = 'excitem';
 const MESSAGE_HISTORY_COUNT = 100;
 
