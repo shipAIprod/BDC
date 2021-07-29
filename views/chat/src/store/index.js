@@ -989,15 +989,14 @@ export default new Vuex.Store({
                 });
               }
             } else {
-              console.log(e);
               dispatch('addMessageToChannel', {
                 channelId: e.channel,
                 message: new Message({
                   id: e.timetoken,
                   text: e.message.text,
                   channelId: e.channel,
-                  // isNotification: e.message.meta.isNotification,
-                  // isCall: e.message.meta.isCall,
+                  isNotification: e.userMetadata.isNotification,
+                  isCall: e.userMetadata.isCall,
                   sender: getters.userById(e.publisher) || {
                     uuid: e.publisher
                   }
