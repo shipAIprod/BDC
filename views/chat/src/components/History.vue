@@ -262,6 +262,7 @@ export default {
           if (track.kind === 'video') {
             this.localVideoTrack.stop();
             this.room.localParticipant.unpublishTrack(this.localVideoTrack);
+            this.$refs.local.innerHTML = '';
           }
         });
       } else {
