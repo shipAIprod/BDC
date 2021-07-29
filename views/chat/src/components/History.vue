@@ -336,6 +336,8 @@ export default {
         this.room = await connect(this.videoToken, this.videoConnectOptions);
         console.log(this.room, this.participantConnected);
 
+        this.attachParticipantTracks(this.room.localParticipant);    
+
         this.room.participants.forEach((participant) => {
           console.log('participant', participant);
           this.attachParticipantTracks(participant);
@@ -344,7 +346,7 @@ export default {
         // When a Participant joins the Room, log the event.
         this.room.on('participantConnected', (participant) => {
           console.log('participantConnected', participant);
-          this.attachParticipantTracks(participant);
+          this.attachParticipantTracks(participant);    
         });
 
         // When a Participant leaves the Room, detach its Tracks.
