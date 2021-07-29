@@ -292,7 +292,7 @@ export default {
       });
     },
     detachTracks(participant) {
-      getTracks(participant).forEach((track) => {
+      this.getTracks(participant).forEach((track) => {
         track.detach().forEach((detachedElement) => {
           detachedElement.remove();
         });
