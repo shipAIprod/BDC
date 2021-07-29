@@ -337,7 +337,7 @@ export default {
         console.log(this.room, this.participantConnected);
 
         this.attachParticipantTracks(this.room.localParticipant);    
-        this.localVideoTrack = Array.from(room.localParticipant.videoTracks.values())[0].track;
+        this.localVideoTrack = Array.from(this.room.localParticipant.videoTracks.values())[0].track;
 
         this.room.participants.forEach((participant) => {
           console.log('participant', participant);
