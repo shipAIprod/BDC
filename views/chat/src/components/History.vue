@@ -255,10 +255,10 @@ export default {
         }
       });
     },
-    toggleVideo() {
+    async toggleVideo() {
       this.video = !this.video;
       if (this.video) {
-        this.getTracks(this.room.localParticipant).forEach(async (track) => {
+        this.getTracks(this.room.localParticipant).forEach((track) => {
           if (track.kind === 'video') {
             this.localVideoTrack.stop();
             this.room.localParticipant.unpublishTrack(this.localVideoTrack);
