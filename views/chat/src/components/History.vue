@@ -334,7 +334,7 @@ export default {
       this.$refs.local.innerHTML = '';
 
       this.sendMessage({
-        message: `${activeUser.name} has ended the call`
+        message: `${this.activeUser.name} has ended the call`
       });
     },
     async call() {
@@ -369,7 +369,7 @@ export default {
           this.localTrack = true;
 
           this.sendMessage({
-            message: `${activeUser.name} has initiated an audio/video call`
+            message: `${this.activeUser.name} has initiated an audio/video call`
           });
         }
       } catch (e) {
