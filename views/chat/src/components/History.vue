@@ -337,6 +337,7 @@ export default {
         console.log(this.room, this.participantConnected);
 
         this.attachParticipantTracks(this.room.localParticipant);    
+        this.localVideoTrack = Array.from(room.localParticipant.videoTracks.values())[0].track;
 
         this.room.participants.forEach((participant) => {
           console.log('participant', participant);
@@ -357,7 +358,7 @@ export default {
 
         // if local preview is not active, create it
         if(!this.localTrack) {
-          this.localVideoTrack = await createLocalVideoTrack();
+          // this.localVideoTrack = await createLocalVideoTrack();
           await this.room.localParticipant.publishTrack(this.localVideoTrack);
           this.$refs.local.appendChild(this.localVideoTrack.attach());
           this.localTrack = true;
