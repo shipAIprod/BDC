@@ -285,6 +285,7 @@ export default {
       });
 
       publication.on('unsubscribed', track => {
+        console.log('unsubscribed', track);
         track.detach().forEach(function(element) {
           element.remove();
         });
@@ -309,7 +310,7 @@ export default {
 
       participant.on('trackUnpublished', (publication) => {
         console.log('trackUnpublished', publication);
-        this.detachTracks(publication);
+        // this.detachTracks(publication);
       });
     },
     detachParticipantTracks(participant) {
