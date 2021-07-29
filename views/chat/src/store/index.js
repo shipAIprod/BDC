@@ -579,7 +579,7 @@ export default new Vuex.Store({
     setChannelGroup({ commit }, channelGroup) {
       commit('setChannelGroup', channelGroup);
     },
-    sendMessage({ commit, state, getters, dispatch }, { message, attachment }) {
+    sendMessage({ commit, state, getters, dispatch }, { message, attachment, isCall = false, isNotification = false }) {
       if (state.demoMode) {
         return dispatch('addMessageToChannel', {
           channelId: state.activeChannel.id,
@@ -609,6 +609,8 @@ export default new Vuex.Store({
             text: message
           },
           meta: {
+            isNotification,
+            isCall,
             senderUuid: state.activeUser.uuid
           }
         });
@@ -723,6 +725,8 @@ export default new Vuex.Store({
                   id: timetoken,
                   text: entry.text,
                   channelId: channelId,
+                  isNotification: meta.isNotification,
+                  isCall: meta.isCall,
                   sender: getters.userById(meta.senderUuid) || {
                     uuid: meta.senderUuid,
                     name: 'Unknown'

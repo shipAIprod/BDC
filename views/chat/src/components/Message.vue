@@ -1,5 +1,5 @@
 <template>
-  <div class="message" :class="{ tooltipActive, isPinned, isAdmin }">
+  <div class="message" :class="{ tooltipActive, isPinned, isAdmin, isNotification }">
     <div class="sidebar">
       <div @click="openContactCard">
         <Avatar :name="sender.name" :image="sender.avatar" />
@@ -102,7 +102,8 @@ export default {
     'text',
     'attachment',
     'time',
-    'channelId'
+    'channelId',
+    'isNotification'
   ],
   data() {
     return {
@@ -361,6 +362,18 @@ export default {
         display: inline-block;
         cursor: pointer;
       }
+    }
+  }
+
+  &.isNotification {
+    color: rgba(0,0,0,0.3);
+
+    .actions {
+      display: none;
+    }
+
+    &:hover {
+      background: none;
     }
   }
 }
