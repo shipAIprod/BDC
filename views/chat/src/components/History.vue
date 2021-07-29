@@ -257,19 +257,18 @@ export default {
     },
     toggleVideo() {
       this.video = !this.video;
-      this.getTracks(this.room.localParticipant).forEach(async (track) => {
-        if (track.kind === 'video') {
-          if (this.video) {
+      if (this.video) {
+        this.getTracks(this.room.localParticipant).forEach(async (track) => {
+          if (track.kind === 'video') {
             this.localVideoTrack.stop();
             this.room.localParticipant.unpublishTrack(this.localVideoTrack);
-            this.$refs.local.innerHTML = '';
-          } else {
-            this.localVideoTrack = await createLocalVideoTrack();
-            await this.room.localParticipant.publishTrack(this.localVideoTrack);
-            this.$refs.local.appendChild(this.localVideoTrack.attach());
           }
-        }
-      });
+        });
+      } else {
+        this.localVideoTrack = await createLocalVideoTrack(this.videoConnectOptions.video);
+        await this.room.localParticipant.publishTrack(this.localVideoTrack);
+        this.$refs.local.appendChild(this.localVideoTrack.attach());
+      }
     },
     getTracks(participant) {
       return Array.from(participant.tracks.values()).filter((publication) => {
