@@ -243,6 +243,9 @@ export default {
     ])
   },
   methods: {
+    ...mapActions([
+      'sendMessage'
+    ]),
     toggleMute() {
       this.muted = !this.muted;
       this.getTracks(this.room.localParticipant).forEach((track) => {
@@ -329,6 +332,10 @@ export default {
       this.localTrack = false;
       this.room.localParticipant.unpublishTrack(this.localVideoTrack);
       this.$refs.local.innerHTML = '';
+
+      this.sendMessage({
+        message: `${activeUser.name} has ended the call`
+      });
     },
     async call() {
       console.log(this.videoConnectOptions);
@@ -353,15 +360,17 @@ export default {
         // When a Participant leaves the Room, detach its Tracks.
         this.room.on('participantDisconnected', (participant) => {
           console.log('participantDisconnected', participant);
-          // this.detachParticipantTracks(participant);
         });
 
         // if local preview is not active, create it
         if(!this.localTrack) {
-          // this.localVideoTrack = await createLocalVideoTrack();
           await this.room.localParticipant.publishTrack(this.localVideoTrack);
           this.$refs.local.appendChild(this.localVideoTrack.attach());
           this.localTrack = true;
+
+          this.sendMessage({
+            message: `${activeUser.name} has initiated an audio/video call`
+          });
         }
       } catch (e) {
         console.log(e);
