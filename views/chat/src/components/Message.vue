@@ -366,7 +366,8 @@ export default {
   }
 
   &.isNotification {
-    color: rgba(0,0,0,0.3);
+    color: rgba(0,0,0,0.5);
+    font-size: 14px;
 
     .actions {
       display: none;
