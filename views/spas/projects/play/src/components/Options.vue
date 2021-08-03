@@ -10,7 +10,7 @@
   }]">
     <transition-group appear name="option-list" tag="ul">
       <li
-        v-on:click="submitVote(option, $event)"
+        @click="submitVote(option, $event)"
         :class="[`option-list swpoll-vote item${index + 1} showanswer`, {
           active: option.selected,
           selected: option.selected,
@@ -51,7 +51,7 @@
       <NextButton v-if="votingComplete && WEBNextType === 'poll'" />
     </transition>
     <transition appear name="story-button">
-      <StoryButton v-if="votingComplete && WEBNextType === 'storyLink'" />
+      <StoryButton v-if="votingComplete && WEBNextType === 'storyLink' && WEBResultsEnabled" />
     </transition>
   </section>
 </template>
@@ -86,6 +86,7 @@ export default {
       'WEBNextType',
       'WEBOnPollClosing',
       'WEBResultsEnabled',
+      'WEBStoryLinkURL',
       'isActive'
     ]),
     ...mapState('voter', [
@@ -141,6 +142,9 @@ export default {
       });
       if (!this.showMultiVote && option.nextLink) {
         window.location.href = option.nextLink;
+      }
+      if (this.WEBNextType === 'storyLink' && !this.WEBResultsEnabled && this.WEBStoryLinkURL) {
+        window.location.href = this.WEBStoryLinkURL;
       }
     }
   },
