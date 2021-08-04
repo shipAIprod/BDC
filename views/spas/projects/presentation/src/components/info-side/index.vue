@@ -80,7 +80,7 @@ export default {
       font-size: 1.6vw;
     }
     .badge {
-      font-size: 2.5vw;
+      font-size: 2.2vw;
     }
   }
 

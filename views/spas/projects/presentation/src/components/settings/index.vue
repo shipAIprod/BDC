@@ -158,11 +158,6 @@ export default {
     ]),
     fontFamilySelection: {
       get() {
-        this.fontFamily && WebFont.load({
-          google: {
-            families: [this.fontFamily]
-          }
-        });
         return this.fontFamily || 'auto';
       },
       set(newValue) {
@@ -402,6 +397,19 @@ h5 {
 .colors {
   ::v-deep .svg-container {
     display: inline-grid;
+  }
+}
+
+@media only screen and (max-width: 1000px) {
+  .ex-settings-body {
+    padding: 0 20px;
+  }
+  .ex-settings-head,
+  .ex-settings-foot {
+    padding: 20px;
+  }
+  .ex-settings {
+    width: 330px;
   }
 }
 </style>

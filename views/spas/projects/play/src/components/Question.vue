@@ -76,4 +76,12 @@ h2 {
     }
   }
 }
+
+.style-cryms {
+  h2 {
+    @media screen and (max-width: 768px) {
+      padding: 0 10px;
+    }
+  }
+}
 </style>

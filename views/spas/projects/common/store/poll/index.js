@@ -148,7 +148,7 @@ export default {
       return state.viewType;
     },
     headerEnabled(state) {
-      return state.activeLinkParams.includes('h=1');
+      return (state.activeLinkParams || '').includes('h=1');
     },
     getPollResultsByIdLink(state) {
       const domainNameSuffix = {
