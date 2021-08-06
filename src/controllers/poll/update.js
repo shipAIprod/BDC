@@ -49,6 +49,11 @@ const updatePollSettings = (data, clb) => {
   let pollId = data.pollId,
     WEB = data.WEB || {},
     textReply = data.textReply;
+
+  const WEBStoryLinkText = WEB.nextType === 'storyLink' && WEB.storyLinkURL && !WEB.storyLinkText && WEB.resultsEnabled
+    ? 'Continue'
+    : WEB.storyLinkText;
+
   PollSetting.update({
     pollId,
     anonymousVoting: data.anonymousVoting,
@@ -69,7 +74,7 @@ const updatePollSettings = (data, clb) => {
     fontProvider: WEB.fontProvider,
     WEBWidgetVoting: WEB.widgetVoting,
     WEBStoryLinkURL: WEB.storyLinkURL,
-    WEBStoryLinkText: WEB.storyLinkText,
+    WEBStoryLinkText,
     WEBStoryLinkImage: WEB.storyLinkImage,
     WEBNextLinkButtonTitle: WEB.nextLinkButtonTitle,
     WEBNextPollId: WEB.nextPollId,
