@@ -457,10 +457,6 @@ button.call {
   transition: background 250ms ease-out,
     color 250ms ease-out,
     opacity 250ms ease-out;
-
-  &:hover {
-    background: #eaebef;
-  }
 }
 
 button.icon {
