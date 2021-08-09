@@ -449,9 +449,10 @@ button.call {
   font-size: 14.7px;
   border: 0;
   padding: 0;
-  background: rgba(234, 235, 239, 0.5);
+  background: #2bbd7e;
+  color: #fff;
   cursor: pointer;
-  margin: 8px 0 0 0;
+  margin: 4px 0 0 0;
   padding: 0 8px;
   transition: background 250ms ease-out,
     color 250ms ease-out,
