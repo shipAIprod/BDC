@@ -54,6 +54,14 @@
         </div>
       </div>
       <p v-if="text" v-html="text" v-linkified:options="linkOptions"></p>
+      <button 
+        v-if="isCall"
+        class="call"
+        type="button"
+        @click="pin"
+      >
+        Answer Call
+      </button>
       <div
         v-if="attachment"
         class="attachment" :style="{ backgroundImage: `url('${attachment}')` }"
@@ -103,7 +111,8 @@ export default {
     'attachment',
     'time',
     'channelId',
-    'isNotification'
+    'isNotification',
+    'isCall'
   ],
   data() {
     return {
@@ -432,6 +441,10 @@ export default {
       font-size: 13.7px;
     }
   }
+}
+
+button.call {
+  
 }
 
 button.icon {
