@@ -449,24 +449,16 @@ button.call {
   font-size: 14.7px;
   border: 0;
   padding: 0;
-  background: none;
-  color: rgba(47, 49, 56, 0.6);
+  background: rgba(234, 235, 239, 0.5);
   cursor: pointer;
+  margin: 8px 0 0 0;
+  padding: 0 8px;
   transition: background 250ms ease-out,
     color 250ms ease-out,
     opacity 250ms ease-out;
 
-  &:focus {
-    outline: none;
-    box-shadow: none;
-    background: none;
-    color: rgba(47, 49, 56, 0.6);
-  }
-
-  &.selected,
   &:hover {
-    background: rgba(234, 235, 239, 0.5);
-    color: rgb(47, 49, 56);
+    background: #eaebef;
   }
 }
 
