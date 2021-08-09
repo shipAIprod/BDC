@@ -223,3 +223,10 @@ background-color: #F751D9;
 .style-cryms .form-ask-count {
   font-weight: 300;
 }
+
+.locale-selector_block {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  padding-right: 60px;
+}
