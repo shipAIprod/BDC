@@ -3,6 +3,7 @@ import Vuex from 'vuex';
 import PubNub from 'pubnub';
 import axios from 'axios';
 import * as Sentry from '@sentry/vue';
+import { connect, createLocalVideoTrack } from 'twilio-video';
 
 import User from '@/classes/User';
 import Channel from '@/classes/Channel';
@@ -50,6 +51,10 @@ export default new Vuex.Store({
     audioDevice: null,
     videoDevice: null,
     mediaDevices: null,
+    callRoom: null,
+    localVideoTrack:  null,
+    callLocalTrack: null,
+    callRemoteRef: null,
     demoUser: new User({
       uuid: 'demo',
       name: 'Sample User',
@@ -154,6 +159,18 @@ export default new Vuex.Store({
     },
     setMediaDevices(state, devices) {
       state.mediaDevices = devices;
+    },
+    setCallRoom(state, callRoom) {
+      state.callRoom = callRoom;
+    },
+    setLocalVideoTrack(state, localVideoTrack) {
+      state.localVideoTrack = localVideoTrack;
+    },
+    setCallLocalTrack(state, callLocalTrack) {
+      state.callLocalTrack = callLocalTrack;
+    },
+    setCallRemoteRef(state, callRemoteRef) {
+      state.callRemoteRef = callRemoteRef;
     },
     setChatEnabled(state, enabled) {
       state.chatEnabled = enabled;
@@ -634,6 +651,91 @@ export default new Vuex.Store({
       const { data: token } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/video/token?identity=${(state.activeUser || {}).uuid}`);
       commit('setVideoToken', token);
       commit('setMediaDevices', await navigator.mediaDevices.enumerateDevices());
+    },
+    getTracks(obj, participant) {
+      return Array.from(participant.tracks.values()).filter((publication) => {
+        return publication.track;
+      }).map((publication) => {
+        return publication.track;
+      });
+    },
+    attachTracks({ state }, publication) {
+      publication.on('subscribed', track => {
+        console.log('subscribed', track);
+        state.callRemoteRef.appendChild(track.attach());
+      });
+
+      publication.on('unsubscribed', track => {
+        console.log('unsubscribed', track);
+        track.detach().forEach(function(element) {
+          element.remove();
+        });
+      });
+    },
+    detachTracks({ dispatch }, participant) {
+      dispatch('getTracks', participant).forEach((track) => {
+        track.detach().forEach((detachedElement) => {
+          detachedElement.remove();
+        });
+      });
+    },  
+    attachParticipantTracks({ dispatch }, participant) {
+      participant.tracks.forEach(publication => {
+        dispatch('attachTracks', publication);
+      });
+
+      participant.on('trackPublished', publication => {
+        console.log('trackPublished', publication);
+        dispatch('attachTracks', publication);
+      });
+
+      participant.on('trackUnpublished', (publication) => {
+        console.log('trackUnpublished', publication);
+      });
+    },
+    detachParticipantTracks({ dispatch }, participant) {
+      let tracks = Array.from(participant.tracks.values());
+      dispatch('detachTracks', tracks);
+    },
+    async initCall({ commit, state, dispatch }) {
+      try {
+        commit('setCallRoom', await connect(state.videoToken, state.videoConnectOptions));
+        console.log(state.callRoom);
+
+        dispatch('attachParticipantTracks', state.callRoom.localParticipant);    
+        commit('setLocalVideoTrack', Array.from(state.callRoom.localParticipant.videoTracks.values())[0].track);
+
+        state.callRoom.participants.forEach((participant) => {
+          console.log('participant', participant);
+          dispatch('attachParticipantTracks', participant);
+        });
+
+        // When a Participant joins the Room, log the event.
+        state.callRoom.on('participantConnected', (participant) => {
+          console.log('participantConnected', participant);
+          dispatch('attachParticipantTracks', participant);    
+        });
+
+        // When a Participant leaves the Room, detach its Tracks.
+        state.callRoom.on('participantDisconnected', (participant) => {
+          console.log('participantDisconnected', participant);
+        });
+
+        // if local preview is not active, create it
+        if(!state.callLocalTrack) {
+          await state.callRoom.localParticipant.publishTrack(state.localVideoTrack);
+          // this.$refs.local.appendChild(state.localVideoTrack.attach());
+          commit('setCallLocalTrack', true);
+
+          dispatch('sendMessage', {
+            message: `has initiated an audio/video call`,
+            isCall: true,
+            isNotification: true
+          });
+        }
+      } catch (e) {
+        console.log(e);
+      }
     },
     async createAction({ state }, { messageId, channelId, type, value }) {
       await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channel/${channelId}/message/${messageId}/action`, {

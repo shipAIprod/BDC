@@ -58,7 +58,7 @@
         v-if="isCall"
         class="call"
         type="button"
-        @click="pin"
+        @click="answerCall"
       >
         Answer Call
       </button>
@@ -174,6 +174,7 @@ export default {
   },
   methods: {
     ...mapActions([
+      'call',
       'createAction',
       'removeAction',
       'createAdminAction',
@@ -194,6 +195,9 @@ export default {
         channelId: this.channelId,
         actionId: id
       });
+    },
+    async answerCall() {
+
     },
     async pin() {
       try {

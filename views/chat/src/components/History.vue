@@ -75,7 +75,7 @@
       </div>
     </div>
     
-    <div class="camera" :class="{ 'in-call': localTrack }">
+    <div class="camera" :class="{ 'in-call': callLocalTrack }">
       <div class="inner">
         <div class="remote" ref="remote"></div>
         <div class="local" ref="local"></div>
@@ -178,12 +178,12 @@ export default {
       processing: false,
       fetching: false,
       sticky: true,
-      identity: null,
-      sid: null,
-      localTrack: false,
-      remoteTrack: null,
-      room: null,
-      localVideoTrack: null,
+      // identity: null,
+      // sid: null,
+      // localTrack: false,
+      // remoteTrack: null,
+      // room: null,
+      // localVideoTrack: null,
       muted: false,
       video: false
     }
@@ -198,10 +198,10 @@ export default {
       return this.activeChannel.type === 'direct' && this.activeChannel.id !== this.activeUser.channelId;
     },
     isMuted() {
-      return this.muted || !this.localTrack;
+      return this.muted || !this.callLocalTrack;
     },
     isVideoHidden() {
-      return this.video || !this.localTrack;
+      return this.video || !this.callLocalTrack;
     },
     emptyText() {
       switch(this.activeChannel.type) {
@@ -239,16 +239,20 @@ export default {
       'activeUser',
       'clearedPins',
       'videoToken',
-      'mediaDevices'
+      'mediaDevices',
+      'callRoom',
+      'localVideoTrack',
+      'callLocalTrack'
     ])
   },
   methods: {
     ...mapActions([
-      'sendMessage'
+      'sendMessage',
+      'initCall'
     ]),
     toggleMute() {
       this.muted = !this.muted;
-      this.getTracks(this.room.localParticipant).forEach((track) => {
+      this.getTracks(this.callRoom.localParticipant).forEach((track) => {
         if (track.kind === 'audio') {
           if (this.muted) {
             track.disable();
@@ -261,10 +265,10 @@ export default {
     async toggleVideo() {
       this.video = !this.video;
       if (this.video) {
-        this.getTracks(this.room.localParticipant).forEach((track) => {
+        this.getTracks(this.callRoom.localParticipant).forEach((track) => {
           if (track.kind === 'video') {
             this.localVideoTrack.stop();
-            this.room.localParticipant.unpublishTrack(this.localVideoTrack);
+            this.callRoom.localParticipant.unpublishTrack(this.localVideoTrack);
             this.$refs.local.innerHTML = '';
           }
         });
@@ -274,52 +278,52 @@ export default {
         this.$refs.local.appendChild(this.localVideoTrack.attach());
       }
     },
-    getTracks(participant) {
-      return Array.from(participant.tracks.values()).filter((publication) => {
-        return publication.track;
-      }).map((publication) => {
-        return publication.track;
-      });
-    },
-    attachTracks(publication) {
-      publication.on('subscribed', track => {
-        console.log('subscribed', track);
-        this.$refs.remote.appendChild(track.attach());
-      });
+    // getTracks(participant) {
+    //   return Array.from(participant.tracks.values()).filter((publication) => {
+    //     return publication.track;
+    //   }).map((publication) => {
+    //     return publication.track;
+    //   });
+    // },
+    // attachTracks(publication) {
+    //   publication.on('subscribed', track => {
+    //     console.log('subscribed', track);
+    //     this.$refs.remote.appendChild(track.attach());
+    //   });
 
-      publication.on('unsubscribed', track => {
-        console.log('unsubscribed', track);
-        track.detach().forEach(function(element) {
-          element.remove();
-        });
-      });
-    },
-    detachTracks(participant) {
-      this.getTracks(participant).forEach((track) => {
-        track.detach().forEach((detachedElement) => {
-          detachedElement.remove();
-        });
-      });
-    },  
-    attachParticipantTracks(participant) {
-      participant.tracks.forEach(publication => {
-        this.attachTracks(publication, participant);
-      });
+    //   publication.on('unsubscribed', track => {
+    //     console.log('unsubscribed', track);
+    //     track.detach().forEach(function(element) {
+    //       element.remove();
+    //     });
+    //   });
+    // },
+    // detachTracks(participant) {
+    //   this.getTracks(participant).forEach((track) => {
+    //     track.detach().forEach((detachedElement) => {
+    //       detachedElement.remove();
+    //     });
+    //   });
+    // },  
+    // attachParticipantTracks(participant) {
+    //   participant.tracks.forEach(publication => {
+    //     this.attachTracks(publication, participant);
+    //   });
 
-      participant.on('trackPublished', publication => {
-        console.log('trackPublished', publication);
-        this.attachTracks(publication, participant);
-      });
+    //   participant.on('trackPublished', publication => {
+    //     console.log('trackPublished', publication);
+    //     this.attachTracks(publication, participant);
+    //   });
 
-      participant.on('trackUnpublished', (publication) => {
-        console.log('trackUnpublished', publication);
-        // this.detachTracks(publication);
-      });
-    },
-    detachParticipantTracks(participant) {
-      let tracks = Array.from(participant.tracks.values());
-      this.detachTracks(tracks);
-    },
+    //   participant.on('trackUnpublished', (publication) => {
+    //     console.log('trackUnpublished', publication);
+    //     // this.detachTracks(publication);
+    //   });
+    // },
+    // detachParticipantTracks(participant) {
+    //   let tracks = Array.from(participant.tracks.values());
+    //   this.detachTracks(tracks);
+    // },
     clear(actionId) {
       this.clearPin(actionId);
     },
@@ -327,10 +331,10 @@ export default {
       this.setSidebarOpen(true);
     },
     hangUp() {
-      this.room && this.room.disconnect();
+      this.callRoom && this.callRoom.disconnect();
       this.localVideoTrack.stop();
-      this.localTrack = false;
-      this.room.localParticipant.unpublishTrack(this.localVideoTrack);
+      this.setCallLocalTrack(false);
+      this.callRoom.localParticipant.unpublishTrack(this.localVideoTrack);
       this.$refs.local.innerHTML = '';
 
       this.sendMessage({
@@ -339,45 +343,46 @@ export default {
       });
     },
     async call() {
-      console.log(this.videoConnectOptions);
-      try {
-        this.room = await connect(this.videoToken, this.videoConnectOptions);
-        console.log(this.room, this.participantConnected);
+      this.initCall();
+      // console.log(this.videoConnectOptions);
+      // try {
+      //   this.room = await connect(this.videoToken, this.videoConnectOptions);
+      //   console.log(this.room, this.participantConnected);
 
-        this.attachParticipantTracks(this.room.localParticipant);    
-        this.localVideoTrack = Array.from(this.room.localParticipant.videoTracks.values())[0].track;
+      //   this.attachParticipantTracks(this.room.localParticipant);    
+      //   this.localVideoTrack = Array.from(this.room.localParticipant.videoTracks.values())[0].track;
 
-        this.room.participants.forEach((participant) => {
-          console.log('participant', participant);
-          this.attachParticipantTracks(participant);
-        });
+      //   this.room.participants.forEach((participant) => {
+      //     console.log('participant', participant);
+      //     this.attachParticipantTracks(participant);
+      //   });
 
-        // When a Participant joins the Room, log the event.
-        this.room.on('participantConnected', (participant) => {
-          console.log('participantConnected', participant);
-          this.attachParticipantTracks(participant);    
-        });
+      //   // When a Participant joins the Room, log the event.
+      //   this.room.on('participantConnected', (participant) => {
+      //     console.log('participantConnected', participant);
+      //     this.attachParticipantTracks(participant);    
+      //   });
 
-        // When a Participant leaves the Room, detach its Tracks.
-        this.room.on('participantDisconnected', (participant) => {
-          console.log('participantDisconnected', participant);
-        });
+      //   // When a Participant leaves the Room, detach its Tracks.
+      //   this.room.on('participantDisconnected', (participant) => {
+      //     console.log('participantDisconnected', participant);
+      //   });
 
-        // if local preview is not active, create it
-        if(!this.localTrack) {
-          await this.room.localParticipant.publishTrack(this.localVideoTrack);
-          this.$refs.local.appendChild(this.localVideoTrack.attach());
-          this.localTrack = true;
+      //   // if local preview is not active, create it
+      //   if(!this.localTrack) {
+      //     await this.room.localParticipant.publishTrack(this.localVideoTrack);
+      //     this.$refs.local.appendChild(this.localVideoTrack.attach());
+      //     this.localTrack = true;
 
-          this.sendMessage({
-            message: `has initiated an audio/video call`,
-            isCall: true,
-            isNotification: true
-          });
-        }
-      } catch (e) {
-        console.log(e);
-      }
+      //     this.sendMessage({
+      //       message: `has initiated an audio/video call`,
+      //       isCall: true,
+      //       isNotification: true
+      //     });
+      //   }
+      // } catch (e) {
+      //   console.log(e);
+      // }
     },
     async loadNextPage() {
       if (this.fetching || this.activeChannel.doneFetching) {
@@ -427,6 +432,8 @@ export default {
     ...mapMutations([
       'setSidebarOpen',
       'setChannelSticky',
+      'setCallRemoteRef',
+      'setCallLocalTrack',
       'clearPin'
     ]),
     ...mapActions([
@@ -434,6 +441,9 @@ export default {
     ])
   },
   watch: {
+    callLocalTrack(newVal) {
+      newVal && this.$refs.local.appendChild(this.localVideoTrack.attach());
+    },
     activeChannel() {
       this.fetching = true;
       if (this.$refs.vsl) {
@@ -446,6 +456,9 @@ export default {
     if (this.$refs.vsl && this.activeChannel.sticky) {
       this.$refs.vsl.scrollToBottom();
     }
+  },
+  mounted() {
+    this.setCallRemoteRef(this.$refs.remote);
   }
 }
 </script>
