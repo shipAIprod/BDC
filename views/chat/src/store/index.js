@@ -3,7 +3,7 @@ import Vuex from 'vuex';
 import PubNub from 'pubnub';
 import axios from 'axios';
 import * as Sentry from '@sentry/vue';
-import { connect, createLocalVideoTrack } from 'twilio-video';
+import { connect } from 'twilio-video';
 
 import User from '@/classes/User';
 import Channel from '@/classes/Channel';
