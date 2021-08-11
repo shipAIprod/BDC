@@ -123,7 +123,8 @@ hr {
 
   .spacer {
     display: table-cell;
-    width: 12px;
+    width: 8px;
+    min-width: 8px;
   }
 
   a.button {
