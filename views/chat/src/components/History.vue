@@ -160,7 +160,7 @@
 <script>
 import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
 import VirtualList from 'vue-virtual-scroll-list';
-import { connect, createLocalVideoTrack } from 'twilio-video';
+import { createLocalVideoTrack } from 'twilio-video';
 
 import Notification from '@/components/Notification';
 import MessageVirtualItem from '@/components/MessageVirtualItem';
