@@ -178,9 +178,17 @@ export default {
           duration: 5000
         });
       }
+    },
+    async loadIcons() {
+      const { library } = await import(/* webpackPrefetch: true */ '@fortawesome/fontawesome-svg-core');
+      const { faSpinner } = await import(/* webpackPrefetch: true */ '@fortawesome/free-solid-svg-icons');
+      const { FontAwesomeIcon } = await import(/* webpackPrefetch: true */'@fortawesome/vue-fontawesome');
+      library.add(faSpinner);
+      Vue.component('fa-icon', FontAwesomeIcon);
     }
   },
-  mounted() {
+  async mounted() {
+    await this.loadIcons();
     this.setRegistrationType('nameOnly');
     this.$refs.signUpName && this.$refs.signUpName.focus();
   }

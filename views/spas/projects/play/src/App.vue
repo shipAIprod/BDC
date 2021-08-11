@@ -58,7 +58,6 @@ import Feedback from './components/Feedback';
 import AuthHeader from './components/AuthHeader';
 import Leaderboard from './components/LeaderBoard';
 import Winner from './components/Winner';
-import SignUp from './components/SignUp';
 import Vue from 'vue';
 
 export default {
@@ -73,12 +72,12 @@ export default {
     Question,
     Options,
     PoweredBy,
-    StayTuned,
     Feedback,
     AuthHeader,
     Leaderboard,
     Winner,
-    SignUp
+    StayTuned: () => import(/* webpackPrefetch: true */ './components/StayTuned'),
+    SignUp: () => import(/* webpackPrefetch: true */ './components/SignUp')
   },
   computed: {
     shouldHide() {
