@@ -21,6 +21,7 @@
       <hr v-if="showDirectMessageButton" />
 
       <a v-if="showDirectMessageButton" class="button" @click="setActiveChannelById(user.channelId); return false;">Message</a>
+      <a v-if="showDirectMessageButton" class="button" @click="setActiveChannelById(user.channelId); initCall(); return false;">Call</a>
     </div>
   </div>
 </template>
@@ -53,7 +54,8 @@ export default {
   },
   methods: {
     ...mapActions([
-      'setActiveChannelById'
+      'setActiveChannelById',
+      'initCall'
     ])
   }
 }
