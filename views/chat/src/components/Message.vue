@@ -174,7 +174,7 @@ export default {
   },
   methods: {
     ...mapActions([
-      'call',
+      'initCall',
       'createAction',
       'removeAction',
       'createAdminAction',
@@ -197,7 +197,7 @@ export default {
       });
     },
     async answerCall() {
-
+      this.initCall();
     },
     async pin() {
       try {
