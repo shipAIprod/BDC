@@ -22,6 +22,7 @@
 
       <div v-if="showDirectMessageButton" class="actions">
         <a class="button" @click="setActiveChannelById(user.channelId); return false;">Message</a>
+        <div class="spacer"></div>
         <a class="button" @click="setActiveChannelById(user.channelId); initCall(); return false;">Call</a>
       </div>
     </div>
@@ -120,10 +121,14 @@ hr {
   border-collapse: collapse;
   border: 0;
 
+  .spacer {
+    display: table-cell;
+    width: 12px;
+  }
+
   a.button {
     display: table-cell;
     margin: 0 0 0 0;
-    display: inline-block;
     width: 100%;
     font-size: 16px;
     font-family: "Poppins";
