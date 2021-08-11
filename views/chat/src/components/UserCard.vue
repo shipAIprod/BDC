@@ -20,8 +20,10 @@
 
       <hr v-if="showDirectMessageButton" />
 
-      <a v-if="showDirectMessageButton" class="button" @click="setActiveChannelById(user.channelId); return false;">Message</a>
-      <a v-if="showDirectMessageButton" class="button" @click="setActiveChannelById(user.channelId); initCall(); return false;">Call</a>
+      <div v-if="showDirectMessageButton" class="actions">
+        <a class="button" @click="setActiveChannelById(user.channelId); return false;">Message</a>
+        <a class="button" @click="setActiveChannelById(user.channelId); initCall(); return false;">Call</a>
+      </div>
     </div>
   </div>
 </template>
@@ -112,21 +114,29 @@ hr {
   background: rgba(47,49,56,0.1);
 }
 
-a.button {
-  margin: 0 0 0 0;
-  display: inline-block;
+.actions {
+  display: table;
   width: 100%;
-  font-size: 16px;
-  font-family: "Poppins";
-  text-align: center;
-  height: 40px;
-  line-height: 40px;
-  padding: 0 15px;
-  color: #fff;
-  box-sizing: border-box;
-  border-radius: 4px;
+  border-collapse: collapse;
   border: 0;
-  background: #2bbd7e;
-  cursor: pointer;
+
+  a.button {
+    display: table-cell;
+    margin: 0 0 0 0;
+    display: inline-block;
+    width: 100%;
+    font-size: 16px;
+    font-family: "Poppins";
+    text-align: center;
+    height: 40px;
+    line-height: 40px;
+    padding: 0 15px;
+    color: #fff;
+    box-sizing: border-box;
+    border-radius: 4px;
+    border: 0;
+    background: #2bbd7e;
+    cursor: pointer;
+  }
 }
 </style>
