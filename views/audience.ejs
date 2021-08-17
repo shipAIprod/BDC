@@ -44,12 +44,6 @@
     </div>
   </div>
   <div class="grid-body">
-    <div class="locale-selector_block">
-      <select data-width="fit" id="locale-selector">
-        <option value="en">English 🇺🇸</option>
-        <option value="es">Español 🇪🇸</option>
-      </select>
-    </div>
     <div class="grid-inner">
 
       <form class="form form-ask">
@@ -263,7 +257,7 @@
 
   function getLocaleFromQuery() {    
     var urlParams = new URLSearchParams(window.location.search);
-    var locale = urlParams.get('locale') || DEFAULT_LOCALE;
+    var locale = urlParams.get('locale');
 
     return getValidLocale(locale);
   }
@@ -309,13 +303,8 @@
         $('body').addClass("oswald");
         break;
     }
-    
-    changeLocale(locale);
-    $('#locale-selector').val(locale).change();
 
-    $('#locale-selector').change(function(event) {
-      changeLocale(event.target.value);
-    });
+    changeLocale(locale);
   });
 </script>
 </body>
