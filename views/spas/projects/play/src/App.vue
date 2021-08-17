@@ -53,7 +53,6 @@ import HeaderImage from './components/HeaderImage';
 import Question from './components/Question';
 import Options from './components/Options';
 import PoweredBy from './components/PoweredBy';
-import StayTuned from './components/StayTuned';
 import Feedback from './components/Feedback';
 import AuthHeader from './components/AuthHeader';
 import Leaderboard from './components/LeaderBoard';
