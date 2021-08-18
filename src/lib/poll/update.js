@@ -12,6 +12,8 @@ import ddb from '../../modules/DDBConnection';
 import * as remove from './remove';
 import * as create from './create';
 
+const DEFAULT_STAY_TUNED_TEMPLATE_NAME = 'spectrum';
+
 export const updateByKeyValues = async (pollId, userId, keys = [], values = []) => {
   const ERROR_ID = 'UPDATE_BY_KEY_VALUES';
   try {
@@ -414,4 +416,58 @@ export const activatePoll = async (user, pollToActivate) => {
   await Promise.all(promises);
 
   return poll ? poll.id : null;
+};
+
+/**
+ * Update stay tuned templates for list of poll_settings ids in mysql
+ * @param params
+ * @param {number[]} params.ids poll_settings ids
+ * @param {StayTunedTemplate} params.stayTunedTemplate 
+ * @param {string} params.stayTunedBackground
+ * @returns {Promise}
+ */
+const updateStayTunedTemplatesInRDS = async ({
+  ids,
+  stayTunedTemplate = DEFAULT_STAY_TUNED_TEMPLATE_NAME,
+  stayTunedBackground = 'none'
+}) => {
+  try {
+    if (!ids || !ids.length) return Promise.resolve([]);
+
+    return await PollSettings.update({
+      stayTunedTemplate,
+      stayTunedBackground
+    }, {
+      where: {
+        id: ids
+      }
+    });
+  } catch (err) {
+    throw new BallotError({
+      message: err,
+      id: 'UPDATE_STAY_TEMPLATES_SQL',
+      statusCode: 500
+    });
+  }
+};
+
+/**
+ * @param params
+ * @param {Poll[]} params.polls 
+ * @param {StayTunedTemplate} params.stayTunedTemplate 
+ * @param {string} params.stayTunedBackground
+ * @returns {Promise}
+ */
+export const updateStayTunedTemplates = ({
+  polls,
+  stayTunedTemplate = DEFAULT_STAY_TUNED_TEMPLATE_NAME,
+  stayTunedBackground = 'none'
+}) => {
+  const pollIds = polls.map(({ id }) => id);
+  const pollSettingIds = polls.map((poll) => poll.poll_setting.id);
+
+  return Promise.all([
+    updateStayTunedTemplatesInRDS({ ids: pollSettingIds, stayTunedTemplate, stayTunedBackground }),
+    updatePoll.updateStayTunedTemplatesInDDB({ ids: pollIds, stayTunedTemplate, stayTunedBackground })
+  ]);
 };

@@ -9,6 +9,76 @@ import Template from '../../models/template';;
 import BallotError from '../errors/BallotError';
 import ddb from '../../modules/DDBConnection';
 
+/**
+ * @typedef Poll
+ * @property {number} id
+ * @property {number} userId
+ * @property {bool} isActive
+ * @property {Date} stopDate
+ * @property {bool} isDeleted
+ * @property {'poll'|'qa'|'wordCloud'} type
+ * @property {number} position
+ * @property {PollSetting} poll_setting
+ */
+
+ /** @typedef {'orange'|'party'|'spectrum'|'custom'} StayTunedTemplate */
+
+/**
+ * @typedef PollSetting
+ * @property {number} id
+ * @property {number} pollId
+ * @property {bool} cmsEnabled
+ * @property {bool} scheduled
+ * @property {Date} scheduledStart
+ * @property {Date} scheduledStop
+ * @property {bool} twitterEnabled
+ * @property {bool} facebookEnabled
+ * @property {bool} anonymousVoting
+ * @property {number} generalLimit
+ * @property {string} generalLimitPeriod
+ * @property {string} fbPollingType
+ * @property {string} fbPage
+ * @property {string} fbPostId
+ * @property {bool} WEBVotingEnabled
+ * @property {bool} smsEnabled
+ * @property {number} cmsVotingLimit
+ * @property {number} numTweetReposts
+ * @property {number} numFBReposts
+ * @property {string} WEBTemplateName
+ * @property {string} WEBBackgroundURI
+ * @property {string} WEBOnPollClosing
+ * @property {StayTunedTemplate} stayTunedTemplate
+ * @property {string} stayTunedBackground
+ * @property {bool} WEBWidgetVoting
+ * @property {string} WEBStoryLinkURL
+ * @property {string} WEBStoryLinkText
+ * @property {string} WEBStoryLinkImage
+ * @property {string} WEBNextLinkButtonTitle
+ * @property {number} WEBNextPollId
+ * @property {string} WEBNextType
+ * @property {bool} WEBResultsEnabled
+ * @property {bool} WEBShowCorrectOption
+ * @property {number} WEBCorrectOptionId
+ * @property {string} WEBCorrectAnswerText
+ * @property {number} WEBCorrectOptionPoints
+ * @property {string} WEBResultPageText
+ * @property {string} WEBCallToActionText
+ * @property {string} WEBCallToActionSelectedBackground
+ * @property {bool} twitterRepost
+ * @property {string} textReply
+ * @property {string} TWText
+ * @property {Date} TWLastPostDateTime
+ * @property {string} TWImage
+ * @property {string} TWPollType
+ * @property {string} TWPostId
+ * @property {bool} keywordsEnabled
+ * @property {bool} feedbackUpvotingEnabled
+ * @property {bool} feedbackModerationEnabled
+ * @property {bool} profanityFilterEnabled
+ * @property {string} fontId
+ * @property {string} fontProvider
+ */
+
 export const activePollIdByAccountName = async (accountName) => {
   try {
     const user = await User.findOne({
@@ -677,5 +747,27 @@ export const canBeActivated = async (pollId, user) => {
     };
   } catch (err) {
     throw new BallotError({ id: 'CAN_BE_ACTIVATED', message: err });
+  }
+};
+
+/**
+ * Get user polls with poll settings by userId
+ * @param {Number} userId
+ * @returns {Promise<Poll[]>}
+ */
+export const getUserPolls = async (userId) => {
+  try {
+    return await Poll.findAll({
+      where: { userId: +userId },
+      include: [PollSettings],
+      raw: true,
+      nest: true
+    });
+  } catch (err) {
+    throw new BallotError({
+      message: err,
+      id: 'GET_USER_POLLS',
+      statusCode: 500
+    });
   }
 };
