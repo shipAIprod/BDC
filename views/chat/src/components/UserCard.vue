@@ -24,6 +24,11 @@
         <span>{{user.phone.replace(/[^0-9]/g, '').replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3')}}</span>
       </div>
 
+      <div v-if="user.facebookUrl" class="row">
+        <label>Facebook</label>
+        <span>{{user.facebookUrl}}</span>
+      </div>
+
       <div v-if="user.bio" class="row">
         <label>Bio</label>
         <span>{{user.bio}}</span>
