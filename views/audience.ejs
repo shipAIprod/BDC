@@ -78,7 +78,7 @@
                       <span class="avatar">J</span>
                       <p class="dropdown-user-name">James Rockwell</p>
                     </a>
-                    <a href="#" class="btn-text btn-editname">Edit</a>
+                    <a href="#" class="btn-text btn-editname" data-i18n="excitem.audience_qa.edit">Edit</a>
                     </div>
                   </div>
               </div>
@@ -196,7 +196,7 @@
 
   <div class="reply">
     <div class="mt-3 admin-answer">
-      <a href="#" class="admin-answer-head">
+      <a href="#" class="admin-answer-head" data-i18n="excitem.audience_qa.view_reply">
         <i class="admin-answer-icon exicon-speech-bubble"></i>
         View reply
         <i class="admin-answer-caret exicon-caret-b"></i>
@@ -284,6 +284,7 @@
       .done(function() {
         updateQuery('locale', locale);
         $.i18n({ locale: locale });
+        $('.form-question').prop({ placeholder: $.i18n('excitem.audience_qa.enter_your_question') + '...' });
         $('body').i18n();
       });
   }
