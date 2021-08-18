@@ -26,7 +26,7 @@
 
       <div v-if="user.facebookUrl" class="row">
         <label>Facebook</label>
-        <span><a :href="`https://www.facebook.com/${user.facebookUrl}`">facebook.com/{{user.facebookUrl}}</a></span>
+        <span><a :href="`https://www.facebook.com/${user.facebookUrl}`" target="_blank">@{{user.facebookUrl}}</a></span>
       </div>
 
       <div v-if="user.bio" class="row">
