@@ -42,6 +42,7 @@ section {
   margin: 0 !important;
   position: relative;
   z-index: 1;
+  padding-top: 8px;
 }
 
 button {
@@ -52,12 +53,15 @@ button {
   border: none;
   border-radius: var(--button-radius);
   display: block;
-  width: 100%;
   background-color: var(--button-bg);
   color: var(--button-color);
   cursor: pointer;
   opacity: 0;
   outline: none;
+  width: 20%;
+  margin: 0 auto;
+  min-width: 100px;
+  word-break: break-all;
 
   &:disabled {
     cursor: not-allowed;
