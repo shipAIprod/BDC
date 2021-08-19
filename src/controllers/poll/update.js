@@ -50,9 +50,9 @@ const updatePollSettings = (data, clb) => {
     WEB = data.WEB || {},
     textReply = data.textReply;
 
-  // const WEBStoryLinkText = WEB.nextType === 'storyLink' && WEB.storyLinkURL && !WEB.storyLinkText && WEB.resultsEnabled
-  //   ? 'Continue'
-  //   : WEB.storyLinkText;
+  const WEBStoryLinkText = WEB.nextType === 'storyLink' && WEB.storyLinkURL && !WEB.storyLinkText && WEB.resultsEnabled
+    ? 'Continue'
+    : WEB.storyLinkText;
 
   PollSetting.update({
     pollId,
