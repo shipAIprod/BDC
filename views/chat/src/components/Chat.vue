@@ -129,8 +129,7 @@ export default {
       'loadAccountFeatures',
       'loadSettings',
       'loadUsers',
-      'loadChannels',
-      'signUpUser'
+      'loadChannels'
     ])
   },
   async mounted() {
@@ -139,6 +138,10 @@ export default {
     this.name = urlParams.get('name');
     this.avatar = urlParams.get('avatar');
     this.email = urlParams.get('email');
+    this.phone = urlParams.get('phone');
+    this.bio = urlParams.get('bio');
+    this.title = urlParams.get('title');
+    this.facebookUrl = urlParams.get('facebookUrl');
     this.externalId = urlParams.get('externalId') || urlParams.get('userId') || urlParams.get('userID');
     this.demo = urlParams.get('demo');
 
@@ -176,7 +179,11 @@ export default {
     await this.loginUser({
       name: this.name,
       avatar: this.avatar,
-      email: this.email
+      email: this.email,
+      bio: this.bio,
+      phone: this.phone,
+      title: this.title,
+      facebookUrl: this.facebookUrl
     });
 
     setTimeout(() => {
