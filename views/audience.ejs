@@ -48,11 +48,11 @@
 
       <form class="form form-ask">
         <div class="form-ask-head">
-          <p class="audience-text">Ask the presenter</p>
+          <p class="audience-text" data-i18n="excitem.audience_qa.ask_presenter">Ask the presenter</p>
           <p class="form-ask-count text-muted">350</p>
         </div>
         <div class="form-ask-inner">
-          <a href="#" class="form-ask-fake">
+          <a href="#" class="form-ask-fake" data-i18n="excitem.audience_qa.enter_your_question">
             Enter your question…
           </a>
           <div class="form-group form-group-q mb-0">
@@ -87,7 +87,7 @@
                   </div>
               </div>
               <div class="form-group-btn">
-                <button type="submit" class="btn btn-primary btn-ask">Ask</button>
+                <button type="submit" class="btn btn-primary btn-ask" data-i18n="excitem.audience_qa.ask">Ask</button>
               </div>
             </div>
           </div>
@@ -98,14 +98,14 @@
       <ul class="nav nav-tabs nav-tabs-simple" id="answerTab" role="tablist">
         <li class="nav-item">
           <a class="nav-link active" id="rec-tab" data-toggle="tab" data-tab-name="recent" href="#rec" role="tab" aria-controls="rec"
-             aria-selected="false">Recent</a>
+             aria-selected="false" data-i18n="excitem.audience_qa.recent">Recent</a>
         </li>
         <li class="nav-item">
           <a class="nav-link" id="pop-tab" data-toggle="tab" data-tab-name="popular" href="#pop" role="tab" aria-controls="pop"
-             aria-selected="true">Popular</a>
+             aria-selected="true" data-i18n="excitem.audience_qa.popular">Popular</a>
         </li>
         <li class="nav-item my-questions">
-          <a class="nav-link" id="myq-tab" data-toggle="tab" data-tab-name="my" href="#myq" role="tab" aria-controls="myq">
+          <a class="nav-link" id="myq-tab" data-toggle="tab" data-tab-name="my" href="#myq" role="tab" aria-controls="myq" data-i18n="excitem.audience_qa.my_thread">
             My Threads
             <span class="badge"></span>
           </a>
@@ -118,7 +118,7 @@
 <!--          <p class="float-right answers-no text-muted">0 questions</p>-->
           <div class="empty">
             <img src="static/img/empty-no-answers.svg" alt="Observatory listening to signals from space illustration">
-            <p>No questions yet</p>
+            <p data-i18n="excitem.audience_qa.no_questions">No questions yet</p>
           </div>
           <div class="answers recent-answers" data-tab-name="recent">
           </div>
@@ -129,7 +129,7 @@
 <!--          <p class="float-right answers-no text-muted">0 questions</p>-->
           <div class="empty">
             <img src="static/img/empty-no-answers.svg" alt="Observatory listening to signals from space illustration">
-            <p>No questions yet</p>
+            <p data-i18n="excitem.audience_qa.no_questions">No questions yet</p>
           </div>
           <div class="answers popular-answers" data-tab-name="popular">
           </div>
@@ -139,7 +139,7 @@
 <!--          <p class="float-right answers-no text-muted">0 questions</p>-->
           <div class="empty">
             <img src="static/img/empty-no-answers.svg" alt="Observatory listening to signals from space illustration">
-            <p>No questions yet</p>
+            <p data-i18n="excitem.audience_qa.no_questions">No questions yet</p>
           </div>
           <div class="answers answers-my" data-tab-name="my">
           </div>
@@ -235,6 +235,12 @@
 <script src="https://cdn.jsdelivr.net/npm/es6-promise@4/dist/es6-promise.auto.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bowser@2.11.0/es5.min.js"></script>
 <script src="static/js/lib/jquery.color.min.js"></script>
+<script src="static/js/lib/jquery.i18n.js"></script>
+<script src="static/js/lib/jquery.i18n.messagestore.js"></script>
+<script src="static/js/lib/jquery.i18n.fallbacks.js"></script>
+<script src="static/js/lib/jquery.i18n.parser.js"></script>
+<script src="static/js/lib/jquery.i18n.emitter.js"></script>
+<script src="static/js/lib/jquery.i18n.language.js"></script>
 <script src="static/js/utils.js<%- versionSuffix %>"></script>
 <script src="static/js/UserToken.js<%- versionSuffix %>"></script>
 <script src="static/js/TokenManager.js"></script>
@@ -250,9 +256,46 @@
 <script type="text/javascript" src="static/js/audienceQa/index.js<%- versionSuffix %>"></script>
 <script src="https://ajax.googleapis.com/ajax/libs/webfont/1.5.10/webfont.js"></script>
 <script>
+  var DEFAULT_LOCALE = 'en';
+  var ALLOWED_LOCALES = [DEFAULT_LOCALE, 'es'];
+
+  function getLocaleFromQuery() {    
+    var urlParams = new URLSearchParams(window.location.search);
+    var locale = urlParams.get('locale');
+
+    return getValidLocale(locale);
+  }
+
+  function getValidLocale(locale) {
+    return ALLOWED_LOCALES.includes(locale) ? locale : DEFAULT_LOCALE;
+  }
+
+  function updateQuery(key, value) {
+    var urlParams = new URLSearchParams(window.location.search);
+    urlParams.set(key, value);
+    if (history.pushState) {
+      var newurl = window.location.protocol + '//' + window.location.host + window.location.pathname + '?' + urlParams.toString();
+      window.history.pushState({ path:newurl }, '', newurl);
+    }
+  }
+
+  function changeLocale(locale) {
+    locale = getValidLocale(locale);
+
+    $
+      .i18n()
+      .load('static/i18n/messages_' + locale + '.json', locale)
+      .done(function() {
+        updateQuery('locale', locale);
+        $.i18n({ locale: locale });
+        $('body').i18n();
+      });
+  }
+
   $(document).ready(function() {
     var urlParams = new URLSearchParams(window.location.search);
     var group = urlParams.get('group');
+    var locale = getLocaleFromQuery();
     console.log('group', group);
     switch (group) {
       case 'cryms':
@@ -264,6 +307,8 @@
         $('body').addClass("oswald");
         break;
     }
+
+    changeLocale(locale);
   });
 </script>
 </body>
