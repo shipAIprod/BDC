@@ -436,7 +436,7 @@ export default {
     --answer-show-bg: rgba(43, 87, 165, 0.55);
     --result-bar-bg: #a1b9e4;
     --result-bar-color: #2B57A5;
- }
+  }
 
   .style-cryms {
     --font-body: Oswald, Helvetica Neue, Helvetica, Arial, sans-serif;
