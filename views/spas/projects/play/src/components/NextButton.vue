@@ -42,7 +42,6 @@ section {
   margin: 0 !important;
   position: relative;
   z-index: 1;
-  padding-top: 8px;
 }
 
 button {
@@ -58,7 +57,7 @@ button {
   cursor: pointer;
   opacity: 0;
   outline: none;
-  width: 20%;
+  width: 100%;
   margin: 0 auto;
   min-width: 100px;
   word-break: break-all;
