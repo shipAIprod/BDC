@@ -6,5 +6,7 @@
   "excitem.audience_qa.questions": "preguntas",
   "excitem.audience_qa.enter_your_question": "Escriba sus preguntas",
   "excitem.audience_qa.ask": "Preguntar",
-  "excitem.audience_qa.no_questions": "Aún no hay preguntas"
+  "excitem.audience_qa.no_questions": "Aún no hay preguntas",
+  "excitem.audience_qa.view_reply": "Ver respuesta",
+  "excitem.audience_qa.edit": "Editar"
 }
