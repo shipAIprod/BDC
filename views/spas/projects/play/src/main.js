@@ -5,7 +5,6 @@ import Notifications from 'vue-notification';
 import Storage from 'vue-web-storage';
 import VueNativeSock from 'vue-native-websocket';
 import * as Sentry from '@sentry/vue';
-import { Integrations } from '@sentry/tracing';
 // import { VueReCaptcha } from 'vue-recaptcha-v3';
 import 'core-js/stable';
 import 'regenerator-runtime/runtime';
@@ -16,10 +15,7 @@ process.env.VUE_APP_ENVIRONMENT !== 'local' && Sentry.init({
   Vue,
   dsn: 'https://850e9d0d7469411e9a1360958711fbba@sentry.io/1788533',
   autoSessionTracking: true,
-  environment: process.env.VUE_APP_ENVIRONMENT,
-  integrations: [
-    new Integrations.BrowserTracing()
-  ]
+  environment: process.env.VUE_APP_ENVIRONMENT
 });
 
 Vue.config.productionTip = false;
