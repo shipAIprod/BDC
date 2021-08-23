@@ -6,7 +6,7 @@ import authApi from '../../api/auth';
 import * as userApi from '../../api/users';
 import * as planApi from '../../api/plans';
 import * as couponApi from '../../api/coupon';
-import * as appsumoController from '../../controllers/appsumo';
+import * as appsumoController from '../../api/appsumo';
 import * as pollApi from '../../api/poll';
 
 const router = express.Router();

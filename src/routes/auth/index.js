@@ -7,7 +7,7 @@ import * as tokenApi from '../../api/token';
 import * as userApi from '../../api/users';
 import registrationApi from '../../api/registration';
 import * as planApi from '../../api/plans';
-import * as appsumoController from '../../controllers/appsumo'; // @todo: sentry coverage
+import * as appsumoController from '../../api/appsumo'; // @todo: sentry coverage
 import * as pollApi from '../../api/poll';
 
 const router = Router();

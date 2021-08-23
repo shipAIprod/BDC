@@ -1,4 +1,4 @@
-import model from '../../controllers/model/template';
+import * as templateLib from '../../lib/template';
 import { hashCode } from '../../lib/utils';
 
 const basePath = process.env.API_ROOT;
@@ -8,7 +8,7 @@ const authorization = (req, res) => {
     basePath,
     environment: process.env.NODE_ENV,
     versionSuffix: `?v=${hashCode(process.env.RELEASE_DATE)}`,
-    urls: JSON.stringify(model.getPPT()),
+    urls: JSON.stringify(templateLib.getPPTTemplateModel()),
   });
 };
 
@@ -17,7 +17,7 @@ const main = (req, res) => {
     basePath,
     environment: process.env.NODE_ENV,
     versionSuffix: `?v=${hashCode(process.env.RELEASE_DATE)}`,
-    urls: JSON.stringify(model.getPPT()),
+    urls: JSON.stringify(templateLib.getPPTTemplateModel()),
   });
 };
 

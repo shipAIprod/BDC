@@ -1,7 +1,7 @@
 import express from 'express';
 import * as playApi from '../../api/play';
 import * as endpointSettings from '../../controllers/endpoint/settings';
-import model from '../../controllers/model/template';
+import * as templateLib from '../../lib/template';
 
 const router = express.Router();
 
@@ -15,7 +15,7 @@ router.get('/:firstParam/:secondParam?/:thirdParam?',
 );
 router.get('/user/vote/link/:authMethod', playApi.getUserVoteLink);
 router.get('/a/b/c/OjG8KYgjzpTZ3KAnsVaEiiarQKVk8w', (req, res) => {
-  res.render('loadTester', model.get());
+  res.render('loadTester', templateLib.getGeneralTemplateModel());
 });
 
 module.exports = router;

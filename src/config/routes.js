@@ -31,7 +31,7 @@ export default function(app) {
   router.use('/ppt', require('../api/ppt-addin'));
   router.use('/gamification', require('../api/gamification'));
   router.use('/invite', require('../api/invite'));
-  router.use('/appsumo', require('../api/appsumo'));
+  router.use('/appsumo', require('../routes/appsumo'));
   // set the view engine to ejs
   app.set('view engine', 'ejs');
   app.use('/api/v1', router);

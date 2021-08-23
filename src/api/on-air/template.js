@@ -1,6 +1,5 @@
-import * as userController from '../../api/users';
 import * as controller from '../../controllers/on-air';
-import model from '../../controllers/model/template';
+import * as templateLib from '../../lib/template';
 
 export function validateStaticOAInputs(req, res, next) {
   if (typeof req.params.id !== 'string' ||
@@ -54,7 +53,7 @@ export function loadOnAirTemplate(req, res, next) {
   const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/`,
         OALinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}on-air`;
 
-  req.viewModel = model.get();
+  req.viewModel = templateLib.getGeneralTemplateModel();
   Object.assign(req.viewModel, {
     OATemplatePage: '',
     templateCheckLink: '',
@@ -70,7 +69,7 @@ export function loadOnAirTemplate(req, res, next) {
     req.viewModel.activePollLink = `${pollLinkBase}details/${req.pollId}`;
   }
 
-  req.viewModel.gamificationLinks = model.getGamificationLinks(req.accountName);
+  req.viewModel.gamificationLinks = templateLib.getGamificationLinks(req.accountName);
   req.viewModel.templateTitle = req.templateTitle;
   controller.setPollData(req, (err) => {
     if(err) {

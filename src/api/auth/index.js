@@ -5,9 +5,9 @@ import { param as paramValidator } from 'express-validator';
 import * as securityLib from '../../lib/security';
 import * as tokenLib from '../../lib/token';
 import * as userLib from '../../lib/users';
+import * as templateLib from '../../lib/template';
 import BallotError from '../../lib/errors/BallotError';
 import track from '../../lib/providers/tracking';
-import model from '../../controllers/model/template';
 
 const basePath = process.env.SERVER_ORIGIN;
 const oneHourInSeconds = 3600;
@@ -243,7 +243,7 @@ const completeSocialAuth = (req, res, next) => {
     const email = emails && emails.length ? emails[0].value : '';
     const name = displayName || `${givenName} ${familyName}`;
     const user = { id, provider, email, name };
-    const templateModel = Object.assign(model.get(), {
+    const templateModel = Object.assign(templateLib.getGeneralTemplateModel(), {
       socialAuthLink: `${process.env.API_ROOT}api/v1/auth/social`,
       user: JSON.stringify(user),
     });
@@ -258,7 +258,7 @@ const initSocialAuth = [
   (req, res) => {
     const { provider } = req.params;
 
-    const templateModel = Object.assign(model.get(), {
+    const templateModel = Object.assign(templateLib.getGeneralTemplateModel(), {
       socialAuthLink: `${process.env.API_ROOT}api/v1/auth/${provider}`,
       provider,
     });

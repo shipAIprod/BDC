@@ -1,11 +1,10 @@
 import { URLSearchParams } from 'url';
-import model from '../../controllers/model/template';
 import customTemplates from '../../config/templates/custom';
-import User from '../../models/user';
 import * as userLib from '../../lib/users';
 import * as webPollLib from '../../lib/webPoll';
 import * as pollLib from '../../lib/poll';
 import * as userInfoDDBLib from '../../lib/userInfo';
+import * as templateLib from '../../lib/template';
 import track from '../../lib/providers/tracking';
 
 import FeaturesController from '../../controllers/user/feature';
@@ -88,7 +87,7 @@ const getSearchString = ({ e, intro, h, group }) => {
 
 export const loadPlayView = (req, res, next) => {
   try {
-    req.viewModel = model.get();
+    req.viewModel = templateLib.getGeneralTemplateModel();
     const { e, intro, h } = req.query;
     const activeLinkParams = getSearchString(req.query);
     const introString = typeof intro !== 'undefined' ? '?intro=1' : '';
@@ -104,7 +103,7 @@ export const loadPlayView = (req, res, next) => {
     });
   
     if (req.gamify.enabled) {
-      req.viewModel.gamificationLinks = model.getGamificationLinks(req.accountName);
+      req.viewModel.gamificationLinks = templateLib.getGamificationLinks(req.accountName);
     }
   
     switch (req.playState) {
