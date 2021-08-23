@@ -2,7 +2,7 @@ import * as Sentry from '@sentry/node';
 
 import * as analyticsLib from '../../lib/analytics';
 import { getUserIdByLink } from '../../controllers/poll/presentation';
-import responseController from '../../controllers/responseLimit';
+import responseController from '../../lib/responseLimit';
 import logger from '../../controllers/aws/logging';
 import {UnauthorizedError} from '../../lib/errors/http';
 import clients from '../event/clients';

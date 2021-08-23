@@ -9,7 +9,7 @@ import twilioController from '../../controllers/twilio/controller';
 import Customer from '../../controllers/payment/customer';
 import Subscription from '../../controllers/payment/subscription';
 import Feature from '../../controllers/feature';
-import resourceLimitController from '../../controllers/responseLimit/index';
+import resourceLimitController from '../../lib/responseLimit/index';
 import BallotError from '../../lib/errors/BallotError';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as inviteLib from '../../lib/invite';

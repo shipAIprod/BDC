@@ -1,4 +1,4 @@
-import responseController from '../../controllers/responseLimit';
+import responseController from '../../lib/responseLimit';
 import * as pollLib from '../../lib/poll';
 import * as analyticsLib from '../../lib/analytics';
 

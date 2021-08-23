@@ -1,4 +1,4 @@
-import resourceLimitController from '../../controllers/responseLimit/index';
+import resourceLimitController from '../../lib/responseLimit/index';
 import * as userInfoLib from '../../lib/userInfo';
 import track from '../../lib/providers/tracking';
 import * as planLib from '../../lib/plans';

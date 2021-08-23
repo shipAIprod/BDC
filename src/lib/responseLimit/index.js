@@ -1,8 +1,8 @@
 import connection from '../../modules/DDBConnection';
 import Sequelize from 'sequelize';
-import database from '../../lib/database.js';
+import database from '../database.js';
 import { getCountryCallingCode } from 'libphonenumber-js';
-import BallotError from '../../lib/errors/BallotError';
+import BallotError from '../errors/BallotError';
 
 const updateLimit = async ({ plan, userId }, replace = false) => {
   try {

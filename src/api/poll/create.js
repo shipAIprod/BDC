@@ -2,7 +2,7 @@
 import createFBPoll from '../../controllers/facebook/createPoll';
 import BallotError from '../../lib/errors/BallotError';
 import track from '../../lib/providers/tracking';
-import responseController from '../../controllers/responseLimit';
+import responseController from '../../lib/responseLimit';
 import * as analyticsLib from '../../lib/analytics';
 import * as pollLib from '../../lib/poll';
 import * as webPollLib from '../../lib/webPoll';

@@ -1,6 +1,6 @@
 import express from 'express';
 
-import controller from '../../controllers/responseLimit';
+import controller from '../../lib/responseLimit';
 
 const router = express.Router();
 

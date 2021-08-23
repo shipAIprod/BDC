@@ -15,7 +15,7 @@ import ddb from '../../modules/DDBConnection';
 import PlanLimits from '../../models/plan_limit';
 import Subscription from '../../controllers/payment/subscription';
 import userSettings from '../../controllers/user/settings';
-import resourceLimitController from '../../controllers/responseLimit';
+import resourceLimitController from '../responseLimit';
 import userEventCode from '../../controllers/user/eventCode';
 import * as emailLib from '../email';
 import UserUpdate from '../../controllers/user/update';
