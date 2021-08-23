@@ -8,31 +8,31 @@ import BallotError from '../../lib/errors/BallotError';
 const skipEmailCheckRoutes = ['/poll/:pollId'];
 
 export const authoriseWithToken = (req, res, next) => {
-  if (req.query.output === 'xml') {
+  const { output, token, email: providedEmail } = req.query;
+  if (output === 'xml') {
     res.set('Content-Type', 'text/xml');
   }
-  if (!req.query.token) {
+  if (!token) {
     return res.send(
-      customerApi.errorHandler(320, 'Token is required!', req.query.output)
+      customerApi.errorHandler(320, 'Token is required!', output)
     );
   }
 
-  if (!req.query.email && skipEmailCheckRoutes.indexOf(req.route.path) === -1) {
+  if (!providedEmail && skipEmailCheckRoutes.indexOf(req.route.path) === -1) {
     return res.send(
-      customerApi.errorHandler(321, 'Email is required!', req.query.output)
+      customerApi.errorHandler(321, 'Email is required!', output)
     );
   }
-  const providedEmail = req.query.email;
 
   getUser.usingToken(
-    req.query.token,
+    token,
     (user) => {
       if (
         user.email !== providedEmail &&
         skipEmailCheckRoutes.indexOf(req.route.path) === -1
       ) {
         return res.send(
-          customerApi.errorHandler(325, 'No user matched!', req.query.output)
+          customerApi.errorHandler(325, 'No user matched!', output)
         );
       }
 
@@ -45,7 +45,7 @@ export const authoriseWithToken = (req, res, next) => {
         customerApi.errorHandler(
           400,
           'Not authorized to access this poll!',
-          req.query.output
+          output
         )
       );
     }
@@ -54,7 +54,8 @@ export const authoriseWithToken = (req, res, next) => {
 
 export const getPollDetails = async (req, res, next) => {
   try {
-    const pollId = req.params.pollId;
+    const { pollId } = req.params;
+    const { output } = req.query;
     if (pollId === 'active') {
       const poll = await pollLib.get.active(req.userFromCustomerAPI.id);
       if (poll) {
@@ -62,7 +63,7 @@ export const getPollDetails = async (req, res, next) => {
         return next();
       }
 
-      return res.send(customerApi.noActivePoll(req.query.output));
+      return res.send(customerApi.noActivePoll(output));
     }
 
     if (isNaN(+pollId)) {
@@ -108,15 +109,16 @@ export const getPollList = async (req, res, next) => {
 };
 
 export const getFeedback = (req, res, next) => {
+  const { is_starred, output } = req.query;
   const stateExpression = {
     selected:
-      (req.query.is_starred && req.query.is_starred === 'true') ||
-      req.query.is_starred === '1'
+      (is_starred && is_starred === 'true') ||
+      is_starred === '1'
         ? 'starred'
         : false,
     excluded:
-      (req.query.is_starred && req.query.is_starred === 'false') ||
-      req.query.is_starred === '0'
+      (is_starred && is_starred === 'false') ||
+      is_starred === '0'
         ? 'starred'
         : false,
   };
@@ -134,7 +136,7 @@ export const getFeedback = (req, res, next) => {
           customerApi.errorHandler(
             500,
             'Error when getting feedback',
-            req.query.output
+            output
           )
         );
       }
@@ -145,6 +147,18 @@ export const getFeedback = (req, res, next) => {
 };
 
 export const formReqForPollCreation = (req, res, next) => {
+  const {
+    output,
+    question,
+    twitterEnabled,
+    smsEnabled,
+    fbEnabled,
+    textReply,
+    fbPage,
+    fbPost,
+    options: inputOptions
+  } = req.query;
+  const { pollId } = req.body;
   const data = {
     isActive: true,
     sources: {},
@@ -159,7 +173,7 @@ export const formReqForPollCreation = (req, res, next) => {
           327,
           'Warning: Poll failed post on Twitter. ' +
             'It might be due to the tweet length exceeding 280 characters or an issue with authorization.',
-          req.query.output
+          output
         )
       );
     }
@@ -167,43 +181,43 @@ export const formReqForPollCreation = (req, res, next) => {
       customerApi.errorHandler(
         400,
         'Error: Failed to create poll',
-        req.query.output
+        output
       )
     );
   };
 
   res.successHandler = () => {
-    customerApi.forCreatePoll(res, req.body.pollId, req.query.output);
+    customerApi.forCreatePoll(res, pollId, output);
   };
 
-  if (!req.query.question) {
+  if (!question) {
     return res.send(
       customerApi.errorHandler(
         322,
         'Error: Question text is required',
-        req.query.output
+        output
       )
     );
   }
 
-  if (!req.query.options) {
+  if (!inputOptions) {
     return res.send(
       customerApi.errorHandler(
         323,
         'Error: Poll options/choices are missing',
-        req.query.output
+        output
       )
     );
   }
 
-  data.question = req.query.question;
-  let options = req.query.options.split('|');
+  data.question = question;
+  let options = inputOptions.split('|');
   if (!options || !options.length || options.length < 2) {
     return res.send(
       customerApi.errorHandler(
         324,
         'Error: Need at least 2 poll options/choices',
-        req.query.output
+        output
       )
     );
   }
@@ -213,24 +227,28 @@ export const formReqForPollCreation = (req, res, next) => {
     option = {
       text: options[i],
     };
-    if (req.query.twitterEnabled) {
+    if (twitterEnabled) {
       option.TWHashtag = options[i];
+      data.TW = {
+        TWText: data.question,
+      };
+      data.sources.TW = true;
     }
     data.options.push(option);
   }
 
-  if (req.query.smsEnabled) {
+  if (smsEnabled) {
     data.sources.SMS = true;
-    data.textReply = req.query.textReply;
+    data.textReply = textReply;
   }
 
-  if (req.query.fbEnabled) {
-    if (!req.query.fbPage || !req.query.fbPost) {
+  if (fbEnabled) {
+    if (!fbPage || !fbPost) {
       return res.send(
         customerApi.errorHandler(
           326,
           "Sorry, we can't find your facebook account.",
-          req.query.output
+          output
         )
       );
     }
@@ -238,16 +256,9 @@ export const formReqForPollCreation = (req, res, next) => {
     data.sources.FB = true;
     data.FB = {
       type: 'media',
-      page: req.query.fbPage,
-      postId: req.query.fbPost,
+      page: fbPage,
+      postId: fbPost,
     };
-  }
-
-  if (req.query.twitterEnabled) {
-    data.TW = {
-      TWText: data.question,
-    };
-    data.sources.TW = true;
   }
 
   req.body = data;
@@ -256,10 +267,10 @@ export const formReqForPollCreation = (req, res, next) => {
 
 export const stopPoll = async (req, res, next) => {
   try {
-    const { pollId } = req.query;
+    const { pollId, output } = req.query;
     if (!pollId) {
       return res.send(
-        customerApi.errorHandler(328, 'Poll ID is missing', req.query.output)
+        customerApi.errorHandler(328, 'Poll ID is missing', output)
       );
     }
 
