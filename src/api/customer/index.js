@@ -1,13 +1,16 @@
 import moment from 'moment';
 import js2xmlparser from 'js2xmlparser';
-import * as votePercentages from '../../lib/votePercentages';
-import userPhoneNumber from '../../controllers/user/phoneNumber';
 
-export function forPoll(req, res) {
-  if (!req.poll.poll_questions ||
-      !req.poll.poll_questions[0] ||
-      !req.poll.poll_questions[0].poll_options ||
-      !req.poll.analytics) {
+import * as votePercentages from '../../lib/votePercentages';
+import * as phoneNumberLib from '../../lib/phoneNumber';
+
+export const forPoll = (req, res) => {
+  if (
+    !req.poll.poll_questions ||
+    !req.poll.poll_questions[0] ||
+    !req.poll.poll_questions[0].poll_options ||
+    !req.poll.analytics
+  ) {
     return res.send(noActivePoll(req.query.output));
   }
 
@@ -23,10 +26,13 @@ export function forPoll(req, res) {
     creationDate: req.poll.createdAt,
     latestChange: req.poll.updatedAt,
     phone: req.userFromCustomerAPI.phoneNumber,
-    formattedPhone: userPhoneNumber.format(req.userFromCustomerAPI.phoneNumber, req.userFromCustomerAPI.countryCode),
+    formattedPhone: phoneNumberLib.format(
+      req.userFromCustomerAPI.phoneNumber,
+      req.userFromCustomerAPI.countryCode
+    ),
     totalVotes: 0,
     question: req.poll.poll_questions[0].question,
-    choices: { choice: [] }
+    choices: { choice: [] },
   };
 
   let overallVotes;
@@ -49,24 +55,22 @@ export function forPoll(req, res) {
   } else {
     res.send({ poll: returnValue });
   }
+};
 
-}
-
-export function forStopPoll(req, res) {
+export const forStopPoll = (req, res) => {
   const response = {
     Code: 200,
     Message: 'Poll has been stopped successfully',
-    PollID: req.query.pollId
+    PollID: req.query.pollId,
   };
   if (req.query.output === 'xml') {
     res.send(js2xmlparser.parse('Response', response));
   } else {
     res.send({ Response: response });
   }
+};
 
-}
-
-export function forFeedback(req, res) {
+export const forFeedback = (req, res) => {
   if (!req.feedbackList || !req.feedbackList.length) {
     if (req.query.output === 'xml') {
       return res.send(js2xmlparser.parse('comments', { count: 0 }));
@@ -84,7 +88,9 @@ export function forFeedback(req, res) {
       from: feedback.author,
       text: feedback.message,
       commentID: feedback.feedbackId,
-      creationDate: moment(feedback.receivedTimeStamp).format("YYYY-MM-DD HH:mm:ss")
+      creationDate: moment(feedback.receivedTimeStamp).format(
+        'YYYY-MM-DD HH:mm:ss'
+      ),
     });
   }
 
@@ -93,12 +99,14 @@ export function forFeedback(req, res) {
   } else {
     res.send(returnValue);
   }
-}
+};
 
-
-export function forPollList(req, res) {
+export const forPollList = (req, res) => {
   let poll;
-  const returnValue = { count: ((req || {}).polls || {}).length || 0, poll: [] };
+  const returnValue = {
+    count: ((req || {}).polls || {}).length || 0,
+    poll: [],
+  };
   for (let i = 0; i < req.polls.length; ++i) {
     poll = req.polls[i];
     if (poll.poll_questions && poll.poll_questions[0]) {
@@ -115,58 +123,60 @@ export function forPollList(req, res) {
   } else {
     res.send(returnValue);
   }
-}
+};
 
-export function errorHandler(code, message, output) {
+export const errorHandler = (code, message, output) => {
   if (output === 'xml') {
     return js2xmlparser.parse('Response', {
       Code: code,
-      Message: message
+      Message: message,
     });
   }
   return {
     Response: {
       Code: code,
-      Message: message
-    }
+      Message: message,
+    },
   };
-}
+};
 
-export function forCreatePoll(res, pollId, output) {
+export const forCreatePoll = (res, pollId, output) => {
   const returnValue = {
     code: 200,
     Message: 'Poll has been created successfully',
-    PollID: pollId
+    PollID: pollId,
   };
   if (output === 'xml') {
     res.send(js2xmlparser.parse('Response', returnValue));
   } else {
     res.send({ poll: returnValue });
   }
-}
+};
 
-export function noActivePoll(output) {
+export const noActivePoll = (output) => {
   const pollInfo = {
-    isActive: 0
+    isActive: 0,
   };
   if (output === 'xml') {
     return js2xmlparser.parse('poll', pollInfo);
   }
 
   return {
-    poll: pollInfo
+    poll: pollInfo,
   };
-}
+};
 
-export function forStarFeedback(req, res) {
+export const forStarFeedback = (req, res) => {
   const star = req.query.star && req.query.star === '0' ? false : true;
   const returnValue = {
     code: 200,
-    Message: star ? 'Comment successfully starred' : 'Comment successfully un-starred'
+    Message: star
+      ? 'Comment successfully starred'
+      : 'Comment successfully un-starred',
   };
   if (req.query.output === 'xml') {
     res.send(js2xmlparser.parse('Response', returnValue));
   } else {
     res.send({ poll: returnValue });
   }
-}
+};

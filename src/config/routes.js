@@ -22,7 +22,7 @@ export default function(app) {
   router.use('/migrate', require('../api/migrate')); // @todo: Only admin users should be able to access this api
   router.use('/card', require('../api/card'));
   router.use('/payment', require('../api/payment'));
-  router.use('/open', require('../api/open'));
+  router.use('/open', require('../routes/open'));
   router.use('/stripe', require('../api/stripe'));
   router.use('/winners', require('../api/winners'));
   router.use('/notification', require('../api/notification'));

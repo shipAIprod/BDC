@@ -2,7 +2,7 @@ import express from 'express';
 import * as controller from './userAccount';
 import accountService from '../migrate/account';
 import pollService from '../migrate/poll';
-import pollListService from '../open/controller';
+import * as openApi from '../open';
 import * as permissionApi from '../permissions';
 import * as userApi from '../users';
 import * as pollApi from '../poll';
@@ -38,7 +38,7 @@ router.delete('/:userId/poll', pollService.addUserId, pollApi.update.remove);
 router.get('/poll/list/:userId',
   pollService.addUserId,
   pollApi.list.getPollList,
-  pollListService.responseHandlerForPollList
+  openApi.responseHandlerForPollList
 );
 router.post('/keyword', pollLib.ddb.addPollKeyword);
 router.delete('/keyword', pollLib.ddb.removePollKeyword);

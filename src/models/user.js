@@ -3,7 +3,7 @@ import Sequelize from 'sequelize';
 import database from '../lib/database.js';
 import * as security from '../lib/security';
 import Plan from './plan';
-import phoneNumber from '../controllers/user/phoneNumber';
+import * as phoneNumberLib from '../lib/phoneNumber';
 import * as userLib from '../lib/users';
 import hashGen from 'hash.js';
 
@@ -81,7 +81,7 @@ const User = database.define('auth_user', {
   formattedPhoneNumber: {
     type: Sequelize.DataTypes.VIRTUAL,
     get() {
-      return phoneNumber.format(this.phoneNumber, this.countryCode);
+      return phoneNumberLib.format(this.phoneNumber, this.countryCode);
     }
   },
   source: {
