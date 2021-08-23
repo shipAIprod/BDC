@@ -11,19 +11,21 @@ const updateLimit = async ({ plan, userId }, replace = false) => {
       Key: {
         userId
       },
-      UpdateExpression: `set notification = :notificationObj, planLimit = ${ !replace ? 'planLimit + ' : '' }:pL`,
+      UpdateExpression: `set notification = :notificationObj, planLimit = ${
+        !replace ? 'planLimit + ' : ''
+      }:pL`,
       ExpressionAttributeValues: {
         ':pL': plan.responses,
         ':notificationObj': {}
       },
       ReturnValues: 'ALL_NEW'
     };
-  
+
     if (plan.clearUsedResponses) {
       params.UpdateExpression += ', responseCount = :rC';
       params.ExpressionAttributeValues[':rC'] = 0;
     }
-  
+
     return await connection.update(params).promise();
   } catch (e) {
     throw new BallotError({
@@ -37,22 +39,30 @@ const updateLimit = async ({ plan, userId }, replace = false) => {
 const insertResponseLimitsForExistingUsers = (req, res) => {
   connection.scan({ TableName: 'user-info' }, (err, data) => {
     if (!data.Count) {
-      database.query(`SELECT u.userId, u.email, 0 as responseCount, pl.value, u.phoneNumber, u.countryCode FROM auth_user as u
-            INNER JOIN plan_limits as pl ON u.planId=pl.id`, { type: Sequelize.QueryTypes.SELECT })
+      database
+        .query(
+          `SELECT u.userId, u.email, 0 as responseCount, pl.value, u.phoneNumber, u.countryCode FROM auth_user as u
+            INNER JOIN plan_limits as pl ON u.planId=pl.id`,
+          { type: Sequelize.QueryTypes.SELECT }
+        )
         .then((users) => {
           let count = 0;
           users.forEach((item) => {
-            const countryCode = !item.countryCode ? '1' : getCountryCallingCode(item.countryCode);
-            const phoneNumber = !item.phoneNumber ? 0 : +`${countryCode}${item.phoneNumber}`;
+            const countryCode = !item.countryCode
+              ? '1'
+              : getCountryCallingCode(item.countryCode);
+            const phoneNumber = !item.phoneNumber
+              ? 0
+              : +`${countryCode}${item.phoneNumber}`;
             let params = {
               TableName: 'user-info',
               Item: {
-                'userId': item.userId,
-                'responseCount': 0,
-                'planLimit': item.value,
-                'phoneNumber': phoneNumber,
-                'email': item.email,
-                'notification': {}
+                userId: item.userId,
+                responseCount: 0,
+                planLimit: item.value,
+                phoneNumber: phoneNumber,
+                email: item.email,
+                notification: {}
               }
             };
 
@@ -68,7 +78,7 @@ const insertResponseLimitsForExistingUsers = (req, res) => {
           });
         });
     } else {
-      res.send({ message: 'You can\'t run this script multiple times' });
+      res.send({ message: "You can't run this script multiple times" });
     }
   });
 };
@@ -76,16 +86,15 @@ const insertResponseLimitsForExistingUsers = (req, res) => {
 const getPlanInfo = async (userId) => {
   try {
     const {
-      Item: {
-        responseCount,
-        planLimit
-      }
-    } = await connection.get({
-      TableName: 'user-info',
-      Key: {
-        userId: +userId
-      }
-    }).promise();
+      Item: { responseCount, planLimit }
+    } = await connection
+      .get({
+        TableName: 'user-info',
+        Key: {
+          userId: +userId
+        }
+      })
+      .promise();
     return {
       responseCount,
       planLimit
@@ -102,14 +111,9 @@ const getPlanInfo = async (userId) => {
 const getUserInfo = async (req, res, next) => {
   try {
     const {
-      user: {
-        id: userId
-      }
+      user: { id: userId }
     } = req;
-    const {
-      planLimit,
-      responseCount
-    } = await getPlanInfo(userId);
+    const { planLimit, responseCount } = await getPlanInfo(userId);
     req.planLimit = planLimit;
     req.responseCount = responseCount;
     next();
@@ -119,7 +123,10 @@ const getUserInfo = async (req, res, next) => {
 };
 
 let getResponseCount = (req, res) => {
-  if (typeof req.planLimit !== 'undefined' && typeof req.responseCount !== 'undefined') {
+  if (
+    typeof req.planLimit !== 'undefined' &&
+    typeof req.responseCount !== 'undefined'
+  ) {
     res.send({
       responseCount: req.responseCount,
       planLimit: req.planLimit
@@ -133,7 +140,12 @@ let getResponseCount = (req, res) => {
 };
 
 let checkResponseLimit = (req, res, next) => {
-  if (!req.body.isActive || (typeof req.responseCount !== 'undefined' && typeof req.planLimit !== 'undefined' && req.responseCount < req.planLimit)) {
+  if (
+    !req.body.isActive ||
+    (typeof req.responseCount !== 'undefined' &&
+      typeof req.planLimit !== 'undefined' &&
+      req.responseCount < req.planLimit)
+  ) {
     next();
   } else {
     res.status(400).json({ error: 'User response Limit reached!' });
@@ -156,7 +168,10 @@ let updatePhoneNumber = (userId, phoneNumber, countryCode) => {
   };
   connection.update(params, (err, data) => {
     if (err) {
-      console.error('Unable to update item. Error JSON:', JSON.stringify(err, null, 2));
+      console.error(
+        'Unable to update item. Error JSON:',
+        JSON.stringify(err, null, 2)
+      );
     } else {
       console.log('UpdateItem succeeded:', JSON.stringify(data, null, 2));
     }
@@ -167,10 +182,10 @@ export default {
   updateLimit,
   getPlanInfo,
   insertResponseLimitsForExistingUsers,
-  getResponseCount: function() {
+  getResponseCount: function () {
     return [getUserInfo, getResponseCount];
   },
-  checkResponseLimit: function() {
+  checkResponseLimit: function () {
     return [getUserInfo, checkResponseLimit];
   },
   updatePhoneNumber

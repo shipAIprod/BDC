@@ -41,7 +41,12 @@ export const isEnterprise = (id) => id === ENTERPRISE_PLAN_ID;
 export const isWebOnly = ({ web, sms, twitter }) => web && !sms && !twitter;
 
 const filterOutSpecialPlans = (planList, keepEnterprise = false) =>
-  planList.filter((plan) => !['Web Only', keepEnterprise ? '' : 'enterprise', 'noPlan'].includes(plan.name));
+  planList.filter(
+    (plan) =>
+      !['Web Only', keepEnterprise ? '' : 'enterprise', 'noPlan'].includes(
+        plan.name
+      )
+  );
 
 const normalizePlanInfo = (plansInfo) =>
   plansInfo.map((plan) => {
@@ -52,8 +57,16 @@ const normalizePlanInfo = (plansInfo) =>
         location: plan.plan_location.name,
         userStatus: plan.plan_user_status.name,
         length: plan.plan_length.name,
-        responses: ((plan.plan_limits || []).find(({ limitId }) => limitId === planResponseLimitId) || {}).value,
-        participants: ((plan.plan_limits || []).find(({ limitId }) => limitId === planParticipantLimitId) || {}).value
+        responses: (
+          (plan.plan_limits || []).find(
+            ({ limitId }) => limitId === planResponseLimitId
+          ) || {}
+        ).value,
+        participants: (
+          (plan.plan_limits || []).find(
+            ({ limitId }) => limitId === planParticipantLimitId
+          ) || {}
+        ).value
       });
       plan.features = [];
       for (const i in plan.plan_tier.plan_features) {
@@ -78,41 +91,52 @@ const normalizePlanInfo = (plansInfo) =>
 export const getByUserId = async (userId) => {
   try {
     return await Plan.findOne({
-      include: DEFAULT_SCOPE.concat([{
-        model: User,
-        where: {
-          id: userId
+      include: DEFAULT_SCOPE.concat([
+        {
+          model: User,
+          where: {
+            id: userId
+          }
         }
-      }])
+      ])
     });
   } catch (err) {
-    throw new BallotError({ message: err, id: 'PLANS_GET_BY_USER_ID', statusCode: 500 });
+    throw new BallotError({
+      message: err,
+      id: 'PLANS_GET_BY_USER_ID',
+      statusCode: 500
+    });
   }
 };
 
 export const getByPlanId = async (planId) => {
   try {
-    return normalizePlanInfo([await Plan.findOne({
-      where: {
-        id: planId
-      },
-      include: [
-        {
-          model: PlanLimit,
-          include: Limit
-        }, {
-          model: PlanTier,
-          include: [{
-            model: PlanFeature,
-            include: Feature
-          }]
+    return normalizePlanInfo([
+      await Plan.findOne({
+        where: {
+          id: planId
         },
-        PlanLocation,
-        PlanUserStatus,
-        PlanLength,
-        PlanMediumConfig
-      ]
-    })])[0];
+        include: [
+          {
+            model: PlanLimit,
+            include: Limit
+          },
+          {
+            model: PlanTier,
+            include: [
+              {
+                model: PlanFeature,
+                include: Feature
+              }
+            ]
+          },
+          PlanLocation,
+          PlanUserStatus,
+          PlanLength,
+          PlanMediumConfig
+        ]
+      })
+    ])[0];
   } catch (err) {
     throw new BallotError({
       message: err,
@@ -125,16 +149,15 @@ export const getByPlanId = async (planId) => {
 export const getPlanInfo = async (userId) => {
   try {
     const {
-      Item: {
-        responseCount,
-        planLimit
-      }
-    } = await ddb.get({
-      TableName: 'user-info',
-      Key: {
-        userId: +userId
-      }
-    }).promise();
+      Item: { responseCount, planLimit }
+    } = await ddb
+      .get({
+        TableName: 'user-info',
+        Key: {
+          userId: +userId
+        }
+      })
+      .promise();
     return {
       responseCount,
       planLimit
@@ -155,19 +178,19 @@ export const getPlans = async (keepEnterprise = false) => {
         { model: PlanLimit, include: Limit },
         {
           model: PlanTier,
-          include: [{
-            model: PlanFeature,
-            include: Feature
-          }]
+          include: [
+            {
+              model: PlanFeature,
+              include: Feature
+            }
+          ]
         },
         PlanLocation,
         PlanUserStatus,
         PlanLength,
         PlanMediumConfig
       ],
-      order: [
-        ['price', 'ASC'],
-      ]
+      order: [['price', 'ASC']]
     });
     return filterOutSpecialPlans(normalizePlanInfo(planList), keepEnterprise);
   } catch (err) {
@@ -192,12 +215,15 @@ export const getPlanById = async (planId) => {
         {
           model: PlanLimit,
           include: Limit
-        }, {
+        },
+        {
           model: PlanTier,
-          include: [{
-            model: PlanFeature,
-            include: Feature
-          }]
+          include: [
+            {
+              model: PlanFeature,
+              include: Feature
+            }
+          ]
         },
         PlanLocation,
         PlanUserStatus,
@@ -215,36 +241,54 @@ export const getPlanById = async (planId) => {
 };
 
 export const onPlanUpgrade = (user, plan, cb) => {
-  UserUpdate(user, ['planId'], [plan.id], async () => {
-    updateLimitAndSendPlanChangedEmail({ user, plan }, (err) => cb(err || null));
-  }, () => {
-    cb('User plan was not changed');
-  });
+  UserUpdate(
+    user,
+    ['planId'],
+    [plan.id],
+    async () => {
+      updateLimitAndSendPlanChangedEmail({ user, plan }, (err) =>
+        cb(err || null)
+      );
+    },
+    () => {
+      cb('User plan was not changed');
+    }
+  );
 };
 
 export const assignWebOnlyPlan = async (userId) => {
   try {
-    return await User.update({
-      planId: WEB_ONLY_PLAN_ID
-    }, {
-      where: {
-        userId
+    return await User.update(
+      {
+        planId: WEB_ONLY_PLAN_ID
+      },
+      {
+        where: {
+          userId
+        }
       }
-    });
+    );
   } catch (err) {
-    throw new BallotError({ message: err, id: 'ASSIGN_WEB_ONLY_PLAN', statusCode: 500 });
+    throw new BallotError({
+      message: err,
+      id: 'ASSIGN_WEB_ONLY_PLAN',
+      statusCode: 500
+    });
   }
 };
 
 export const updatePlan = async (planId, userId) => {
   try {
-    return User.update({
-      planId
-    }, {
-      where: {
-        userId
+    return User.update(
+      {
+        planId
+      },
+      {
+        where: {
+          userId
+        }
       }
-    });
+    );
   } catch (err) {
     throw new BallotError({
       message: err,
@@ -255,36 +299,55 @@ export const updatePlan = async (planId, userId) => {
 };
 
 const updatePlanResponses = async ({ planId, responses }) =>
-  await PlanLimit.update({
-    value: responses
-  }, {
-    where: {
-      planId,
-      limitId: planResponseLimitId
+  await PlanLimit.update(
+    {
+      value: responses
+    },
+    {
+      where: {
+        planId,
+        limitId: planResponseLimitId
+      }
     }
-  })
-  .then(async (status) => !status[0] && await createPlanLimit({
-    planId,
-    limitId: planResponseLimitId,
-    value: responses
-  }));
+  ).then(
+    async (status) =>
+      !status[0] &&
+      (await createPlanLimit({
+        planId,
+        limitId: planResponseLimitId,
+        value: responses
+      }))
+  );
 
 const updatePlanParticipants = async ({ planId, participants }) =>
-  await PlanLimit.update({
-    value: participants
-  }, {
-    where: {
-      planId,
-      limitId: planParticipantLimitId
+  await PlanLimit.update(
+    {
+      value: participants
+    },
+    {
+      where: {
+        planId,
+        limitId: planParticipantLimitId
+      }
     }
-  })
-  .then(async (status) => !status[0] && await createPlanLimit({
-    planId,
-    limitId: planParticipantLimitId,
-    value: participants
-  }));
+  ).then(
+    async (status) =>
+      !status[0] &&
+      (await createPlanLimit({
+        planId,
+        limitId: planParticipantLimitId,
+        value: participants
+      }))
+  );
 
-export const updatePlanData = ({ planId, externalId, price, recurringPrice, responses, participants }) => {
+export const updatePlanData = ({
+  planId,
+  externalId,
+  price,
+  recurringPrice,
+  responses,
+  participants
+}) => {
   const params = {
     externalId
   };
@@ -293,13 +356,16 @@ export const updatePlanData = ({ planId, externalId, price, recurringPrice, resp
   if (recurringPrice) {
     params.recurringPrice = recurringPrice;
   }
-  updates.push(Plan.update(params, {
-    where: {
-      id: planId
-    }
-  }));
+  updates.push(
+    Plan.update(params, {
+      where: {
+        id: planId
+      }
+    })
+  );
   responses && updates.push(updatePlanResponses({ planId, responses }));
-  participants && updates.push(updatePlanParticipants({ planId, participants }));
+  participants &&
+    updates.push(updatePlanParticipants({ planId, participants }));
   return Promise.all(updates);
 };
 
@@ -333,9 +399,10 @@ const processTextReplyUpdates = async (polls) => {
     });
     numRequests++;
   }
-  polls.length && setTimeout(async () => {
-    await processTextReplyUpdates(polls);
-  }, 1000);
+  polls.length &&
+    setTimeout(async () => {
+      await processTextReplyUpdates(polls);
+    }, 1000);
 };
 
 export const updatePollTextReplies = async (userId) => {
@@ -351,11 +418,19 @@ export const switchToFreePlan = (user, plan, cb) => {
   if (user.planId === plan.id) {
     return cb(null);
   }
-  UserUpdate(user, ['planId'], [plan.id], () => {
-    updateLimitAndSendPlanChangedEmail({ user, plan }, (err) => cb(err || null));
-  }, () => {
-    cb(true);
-  });
+  UserUpdate(
+    user,
+    ['planId'],
+    [plan.id],
+    () => {
+      updateLimitAndSendPlanChangedEmail({ user, plan }, (err) =>
+        cb(err || null)
+      );
+    },
+    () => {
+      cb(true);
+    }
+  );
 };
 
 export const updateLimitAndSendPlanChangedEmail = ({ user, plan }, cb) => {
@@ -393,113 +468,137 @@ export const updateLimitAndSendPlanChangedEmail = ({ user, plan }, cb) => {
   });
 };
 
-export const getPlansByCharacteristics = async ({ location, userStatus, length, responses, mediums }) =>
-  filterOutSpecialPlans(normalizePlanInfo(await Plan.findAll({
-    where: {
-      externalId: {
-        [Op.ne]: null
-      }
-    },
-    include: [
-      {
-        model: PlanLimit,
-        where: !responses ? {
-          limitId: {
+export const getPlansByCharacteristics = async ({
+  location,
+  userStatus,
+  length,
+  responses,
+  mediums
+}) =>
+  filterOutSpecialPlans(
+    normalizePlanInfo(
+      await Plan.findAll({
+        where: {
+          externalId: {
             [Op.ne]: null
           }
-        } : {
-          limitId: planResponseLimitId,
-          value: {
-            [Op.gte]: responses
-          }
         },
-        include: Limit
-      },
-      {
-        model: PlanTier,
-        include: [{
-          model: PlanFeature,
-          include: Feature
-        }]
-      },
-      {
-        model: PlanLocation,
-        where: {
-          name: location
-        }
-      },
-      {
-        model: PlanUserStatus,
-        where: {
-          name: userStatus
-        }
-      },
-      {
-        model: PlanLength,
-        where: {
-          name: !length ? {
-            [Op.ne]: null
-          } : length
-        }
-      },
-      {
-        model: PlanMediumConfig,
-        where: {
-          web: mediums.includes('web'),
-          sms: mediums.includes('sms'),
-          twitter: mediums.includes('twitter')
-        }
-      }
-    ],
-    order: [
-      ['price', 'ASC']
-    ]
-  })));
-
-export const getPlanByCharacteristics = async ({ tierId, locationId, userStatusId, lengthId, mediumId }) => {
-  try {
-    return normalizePlanInfo([await Plan.findOne({
-      include: [
-        {
-          model: PlanLimit,
-          include: Limit
-        },
-        {
-          model: PlanTier,
-          where: {
-            id: tierId
+        include: [
+          {
+            model: PlanLimit,
+            where: !responses
+              ? {
+                  limitId: {
+                    [Op.ne]: null
+                  }
+                }
+              : {
+                  limitId: planResponseLimitId,
+                  value: {
+                    [Op.gte]: responses
+                  }
+                },
+            include: Limit
           },
-          include: [{
-            model: PlanFeature,
-            include: Feature
-          }]
-        },
-        {
-          model: PlanLocation,
-          where: {
-            id: locationId
+          {
+            model: PlanTier,
+            include: [
+              {
+                model: PlanFeature,
+                include: Feature
+              }
+            ]
+          },
+          {
+            model: PlanLocation,
+            where: {
+              name: location
+            }
+          },
+          {
+            model: PlanUserStatus,
+            where: {
+              name: userStatus
+            }
+          },
+          {
+            model: PlanLength,
+            where: {
+              name: !length
+                ? {
+                    [Op.ne]: null
+                  }
+                : length
+            }
+          },
+          {
+            model: PlanMediumConfig,
+            where: {
+              web: mediums.includes('web'),
+              sms: mediums.includes('sms'),
+              twitter: mediums.includes('twitter')
+            }
           }
-        },
-        {
-          model: PlanUserStatus,
-          where: {
-            id: userStatusId
+        ],
+        order: [['price', 'ASC']]
+      })
+    )
+  );
+
+export const getPlanByCharacteristics = async ({
+  tierId,
+  locationId,
+  userStatusId,
+  lengthId,
+  mediumId
+}) => {
+  try {
+    return normalizePlanInfo([
+      await Plan.findOne({
+        include: [
+          {
+            model: PlanLimit,
+            include: Limit
+          },
+          {
+            model: PlanTier,
+            where: {
+              id: tierId
+            },
+            include: [
+              {
+                model: PlanFeature,
+                include: Feature
+              }
+            ]
+          },
+          {
+            model: PlanLocation,
+            where: {
+              id: locationId
+            }
+          },
+          {
+            model: PlanUserStatus,
+            where: {
+              id: userStatusId
+            }
+          },
+          {
+            model: PlanLength,
+            where: {
+              id: lengthId
+            }
+          },
+          {
+            model: PlanMediumConfig,
+            where: {
+              id: mediumId
+            }
           }
-        },
-        {
-          model: PlanLength,
-          where: {
-            id: lengthId
-          }
-        },
-        {
-          model: PlanMediumConfig,
-          where: {
-            id: mediumId
-          }
-        }
-      ]
-    })])[0];
+        ]
+      })
+    ])[0];
   } catch (err) {
     throw new BallotError({ id: 'GET_PLAN_BY_CHARACTERISTICS', message: err });
   }
@@ -564,37 +663,42 @@ export const setupNewPlan = async ({
       limitId: planResponseLimitId,
       value: responses
     });
-    participants && await createPlanLimit({
-      planId: plan.id,
-      limitId: planParticipantLimitId,
-      value: participants
-    });
+    participants &&
+      (await createPlanLimit({
+        planId: plan.id,
+        limitId: planParticipantLimitId,
+        value: participants
+      }));
   }
 };
 
 export const getPlanByExternalId = async (externalId) =>
-  normalizePlanInfo([await Plan.findOne({
-    where: {
-      externalId
-    },
-    include: [
-      {
-        model: PlanLimit,
-        include: Limit
+  normalizePlanInfo([
+    await Plan.findOne({
+      where: {
+        externalId
       },
-      {
-        model: PlanTier,
-        include: [{
-          model: PlanFeature,
-          include: Feature
-        }]
-      },
-      PlanLocation,
-      PlanUserStatus,
-      PlanLength,
-      PlanMediumConfig
-    ]
-  })])[0];
+      include: [
+        {
+          model: PlanLimit,
+          include: Limit
+        },
+        {
+          model: PlanTier,
+          include: [
+            {
+              model: PlanFeature,
+              include: Feature
+            }
+          ]
+        },
+        PlanLocation,
+        PlanUserStatus,
+        PlanLength,
+        PlanMediumConfig
+      ]
+    })
+  ])[0];
 
 export const getPlanId = (userId) =>
   User.findOne({
@@ -602,23 +706,25 @@ export const getPlanId = (userId) =>
       userId
     },
     raw: true
-  })
-  .then((data) => data ? data.planId : null);
+  }).then((data) => (data ? data.planId : null));
 
 export const unlinkPlan = (externalId) =>
-  Plan.update({
-    externalId: null,
-  }, {
-    where: {
-      externalId
+  Plan.update(
+    {
+      externalId: null
+    },
+    {
+      where: {
+        externalId
+      }
     }
-  });
+  );
 
 export const toJSON = (plan) => {
   const copy = {
     ...plan,
     isFree: isFree(plan.price),
-    tierName: plan.plan_tier && plan.plan_tier.name || null,
+    tierName: (plan.plan_tier && plan.plan_tier.name) || null,
     isEnterprise: isEnterprise(plan.id)
   };
   delete copy.auth_users;

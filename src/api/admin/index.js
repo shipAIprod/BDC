@@ -10,9 +10,7 @@ import * as pollLib from '../../lib/poll';
 
 const router = express.Router();
 
-router.use(
-  permissionApi.isAdmin
-);
+router.use(permissionApi.isAdmin);
 router.get('/search', controller.getSearchPage);
 router.get('/migration', controller.getMigrationPage);
 router.get('/user', controller.getUserByEmail);
@@ -26,7 +24,8 @@ router.use('/messagingService', require('../messagingService'));
 
 router.get('/users/:groupName', accountService.getAll);
 router.post('/account', accountService.create);
-router.post('/poll',
+router.post(
+  '/poll',
   pollService.addUserId,
   pollApi.create.prepareData,
   pollApi.create.isQuestionMissing,
@@ -35,7 +34,8 @@ router.post('/poll',
 );
 router.get('/poll', pollService.getPollsByQuestion);
 router.delete('/:userId/poll', pollService.addUserId, pollApi.update.remove);
-router.get('/poll/list/:userId',
+router.get(
+  '/poll/list/:userId',
   pollService.addUserId,
   pollApi.list.getPollList,
   openApi.responseHandlerForPollList
@@ -44,10 +44,9 @@ router.post('/keyword', pollLib.ddb.addPollKeyword);
 router.delete('/keyword', pollLib.ddb.removePollKeyword);
 router.get('/keyword/:userId', pollLib.ddb.getKeyLetter);
 
-router.param('userId',
-  userApi.attachToRequest
-);
-router.use(['/:userId/inboundPhoneNumber', '/:userId/inboundPhoneNumbers'],
+router.param('userId', userApi.attachToRequest);
+router.use(
+  ['/:userId/inboundPhoneNumber', '/:userId/inboundPhoneNumbers'],
   require('./inboundPhoneNumbers')
 );
 

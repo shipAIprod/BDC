@@ -7,44 +7,53 @@ import * as openApi from '../../api/open';
 
 const router = express.Router();
 
-router.post('/poll',
+router.post(
+  '/poll',
   openApi.authoriseWithToken,
   openApi.formReqForPollCreation,
   pollApi.create.createPoll,
-  twitterController.tweet());
+  twitterController.tweet()
+);
 
-router.put('/poll/stop',
+router.put(
+  '/poll/stop',
   openApi.authoriseWithToken,
   openApi.stopPoll,
-  openApi.responseHandlerForStopPoll);
+  openApi.responseHandlerForStopPoll
+);
 
-router.get('/poll/list',
+router.get(
+  '/poll/list',
   openApi.authoriseWithToken,
   openApi.getPollList,
-  openApi.responseHandlerForPollList);
+  openApi.responseHandlerForPollList
+);
 
-router.get('/poll/:pollId',
+router.get(
+  '/poll/:pollId',
   openApi.authoriseWithToken,
   openApi.getPollDetails,
   openApi.getPollAnalytics,
-  openApi.responseHandlerForPoll);
+  openApi.responseHandlerForPoll
+);
 
-router.get('/feedback',
+router.get(
+  '/feedback',
   openApi.authoriseWithToken,
   openApi.getFeedback,
-  openApi.responseHandlerForFeedback);
+  openApi.responseHandlerForFeedback
+);
 
-router.put('/feedback/star',
+router.put(
+  '/feedback/star',
   openApi.authoriseWithToken,
   openApi.starFeedback,
-  openApi.responseHandlerForStarFeedback);
+  openApi.responseHandlerForStarFeedback
+);
 
 router.param('userId', userApi.attachToRequest);
 
-router.get('/user/:userId/features',
-  userApi.getFeatures,
-  featureApi.toJSON
-);
+router.get('/user/:userId/features', userApi.getFeatures, featureApi.toJSON);
 
 if (process.env.NODE_ENV !== 'prod') {
   router.post('/log', openApi.log);

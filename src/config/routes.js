@@ -2,7 +2,7 @@
 import express from 'express';
 import templateRendererApi from '../api/template-renderer';
 
-export default function(app) {
+export default function (app) {
   const router = express.Router();
 
   router.use(['/user', '/users'], require('../routes/users'));
@@ -35,7 +35,10 @@ export default function(app) {
   // set the view engine to ejs
   app.set('view engine', 'ejs');
   app.use('/api/v1', router);
-  app.get('/api/v2/registration/signup', templateRendererApi.renderSignUpTemplateV2);
+  app.get(
+    '/api/v2/registration/signup',
+    templateRendererApi.renderSignUpTemplateV2
+  );
   // app.get('/api/v3/registration/signup', template.renderSignUpTemplateV3);
   app.use('/static', express.static('public'));
   app.use('/play', require('../routes/play'));

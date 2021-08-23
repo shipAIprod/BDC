@@ -6,9 +6,13 @@ import * as templateLib from '../../lib/template';
 const router = express.Router();
 
 router.get('/chat', playApi.renderChat);
-router.get('/stay-tuned-template/:stayTunedTemplate', playApi.renderStayTunedTemplate);
+router.get(
+  '/stay-tuned-template/:stayTunedTemplate',
+  playApi.renderStayTunedTemplate
+);
 router.get('/event/:eventCode', playApi.routeByEventCode);
-router.get('/:firstParam/:secondParam?/:thirdParam?',
+router.get(
+  '/:firstParam/:secondParam?/:thirdParam?',
   playApi.checkInputParams,
   endpointSettings.getByAccountName,
   playApi.loadPlayView

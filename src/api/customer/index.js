@@ -32,7 +32,7 @@ export const forPoll = (req, res) => {
     ),
     totalVotes: 0,
     question: req.poll.poll_questions[0].question,
-    choices: { choice: [] },
+    choices: { choice: [] }
   };
 
   let overallVotes;
@@ -43,7 +43,7 @@ export const forPoll = (req, res) => {
       value: elm.optionText,
       response: percentages['id' + elm.id],
       responsePercent: percentages['id' + elm.id],
-      responseCount: overallVotes,
+      responseCount: overallVotes
     });
     totalVotes += overallVotes;
   });
@@ -61,7 +61,7 @@ export const forStopPoll = (req, res) => {
   const response = {
     Code: 200,
     Message: 'Poll has been stopped successfully',
-    PollID: req.query.pollId,
+    PollID: req.query.pollId
   };
   if (req.query.output === 'xml') {
     res.send(js2xmlparser.parse('Response', response));
@@ -90,7 +90,7 @@ export const forFeedback = (req, res) => {
       commentID: feedback.feedbackId,
       creationDate: moment(feedback.receivedTimeStamp).format(
         'YYYY-MM-DD HH:mm:ss'
-      ),
+      )
     });
   }
 
@@ -105,7 +105,7 @@ export const forPollList = (req, res) => {
   let poll;
   const returnValue = {
     count: ((req || {}).polls || {}).length || 0,
-    poll: [],
+    poll: []
   };
   for (let i = 0; i < req.polls.length; ++i) {
     poll = req.polls[i];
@@ -114,7 +114,7 @@ export const forPollList = (req, res) => {
         pollID: poll.id,
         isActive: !!poll.isActive,
         creationDate: poll.createdAt,
-        question: poll.poll_questions[0].question,
+        question: poll.poll_questions[0].question
       });
     }
   }
@@ -129,14 +129,14 @@ export const errorHandler = (code, message, output) => {
   if (output === 'xml') {
     return js2xmlparser.parse('Response', {
       Code: code,
-      Message: message,
+      Message: message
     });
   }
   return {
     Response: {
       Code: code,
-      Message: message,
-    },
+      Message: message
+    }
   };
 };
 
@@ -144,7 +144,7 @@ export const forCreatePoll = (res, pollId, output) => {
   const returnValue = {
     code: 200,
     Message: 'Poll has been created successfully',
-    PollID: pollId,
+    PollID: pollId
   };
   if (output === 'xml') {
     res.send(js2xmlparser.parse('Response', returnValue));
@@ -155,14 +155,14 @@ export const forCreatePoll = (res, pollId, output) => {
 
 export const noActivePoll = (output) => {
   const pollInfo = {
-    isActive: 0,
+    isActive: 0
   };
   if (output === 'xml') {
     return js2xmlparser.parse('poll', pollInfo);
   }
 
   return {
-    poll: pollInfo,
+    poll: pollInfo
   };
 };
 
@@ -172,7 +172,7 @@ export const forStarFeedback = (req, res) => {
     code: 200,
     Message: star
       ? 'Comment successfully starred'
-      : 'Comment successfully un-starred',
+      : 'Comment successfully un-starred'
   };
   if (req.query.output === 'xml') {
     res.send(js2xmlparser.parse('Response', returnValue));

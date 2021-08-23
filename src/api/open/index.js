@@ -70,7 +70,7 @@ export const getPollDetails = async (req, res, next) => {
       throw new BallotError({
         id: 'GET_POLL_DETAILS',
         message: 'Not authorized to access this poll!',
-        statusCode: 400,
+        statusCode: 400
       });
     }
 
@@ -112,32 +112,26 @@ export const getFeedback = (req, res, next) => {
   const { is_starred, output } = req.query;
   const stateExpression = {
     selected:
-      (is_starred && is_starred === 'true') ||
-      is_starred === '1'
+      (is_starred && is_starred === 'true') || is_starred === '1'
         ? 'starred'
         : false,
     excluded:
-      (is_starred && is_starred === 'false') ||
-      is_starred === '0'
+      (is_starred && is_starred === 'false') || is_starred === '0'
         ? 'starred'
-        : false,
+        : false
   };
 
   // @todo: Migrate to SLS
   getFeedbackController.list(
     {
       userId: req.userFromCustomerAPI.id,
-      properties: stateExpression,
+      properties: stateExpression
     },
     (err, data) => {
       if (err) {
         console.log('error when getting feedback list ', err);
         return res.send(
-          customerApi.errorHandler(
-            500,
-            'Error when getting feedback',
-            output
-          )
+          customerApi.errorHandler(500, 'Error when getting feedback', output)
         );
       }
       req.feedbackList = data;
@@ -161,7 +155,7 @@ export const formReqForPollCreation = (req, res, next) => {
   const { pollId } = req.body;
   const data = {
     isActive: true,
-    sources: {},
+    sources: {}
   };
 
   req.userId = req.userFromCustomerAPI.id;
@@ -178,11 +172,7 @@ export const formReqForPollCreation = (req, res, next) => {
       );
     }
     res.send(
-      customerApi.errorHandler(
-        400,
-        'Error: Failed to create poll',
-        output
-      )
+      customerApi.errorHandler(400, 'Error: Failed to create poll', output)
     );
   };
 
@@ -192,11 +182,7 @@ export const formReqForPollCreation = (req, res, next) => {
 
   if (!question) {
     return res.send(
-      customerApi.errorHandler(
-        322,
-        'Error: Question text is required',
-        output
-      )
+      customerApi.errorHandler(322, 'Error: Question text is required', output)
     );
   }
 
@@ -225,12 +211,12 @@ export const formReqForPollCreation = (req, res, next) => {
   let option;
   for (let i = 0; i < options.length; i++) {
     option = {
-      text: options[i],
+      text: options[i]
     };
     if (twitterEnabled) {
       option.TWHashtag = options[i];
       data.TW = {
-        TWText: data.question,
+        TWText: data.question
       };
       data.sources.TW = true;
     }
@@ -257,7 +243,7 @@ export const formReqForPollCreation = (req, res, next) => {
     data.FB = {
       type: 'media',
       page: fbPage,
-      postId: fbPost,
+      postId: fbPost
     };
   }
 

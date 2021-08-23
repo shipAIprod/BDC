@@ -44,9 +44,14 @@ router.get('/plans', planApi.getPlans);
 router.get('/check-coupon', couponApi.checkCoupon);
 router.put('/changePlan', planApi.changePlan);
 router.put('/unsubscribePlan', registrationApi.unsubscribePlan);
-router.put('/updateCardInfo',  registrationApi.validateCardParameters, registrationApi.updateUserCardInfo);
+router.put(
+  '/updateCardInfo',
+  registrationApi.validateCardParameters,
+  registrationApi.updateUserCardInfo
+);
 router.get('/available-phone-numbers', registrationApi.getPhoneNumbers);
-router.put('/changePhoneNumber',
+router.put(
+  '/changePhoneNumber',
   registrationApi.changePhoneNumber,
   registrationApi.updateUser
 );
