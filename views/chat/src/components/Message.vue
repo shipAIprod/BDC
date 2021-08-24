@@ -402,7 +402,7 @@ export default {
 
 .actions {
   position: absolute;
-  top: -11px;
+  top: -9px;
   right: 0;
   box-shadow: 0 0 5px 0 rgba(255,255,255,1);
   background: rgba(255,255,255,1);
