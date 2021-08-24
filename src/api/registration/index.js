@@ -9,7 +9,6 @@ import twilioController from '../../controllers/twilio/controller';
 import Customer from '../../controllers/payment/customer';
 import Subscription from '../../controllers/payment/subscription';
 import Feature from '../../controllers/feature';
-import resourceLimitController from '../../lib/responseLimit/index';
 import BallotError from '../../lib/errors/BallotError';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as inviteLib from '../../lib/invite';
@@ -24,6 +23,7 @@ import * as endpointSettingLib from '../../lib/endpointSetting';
 import * as viewLib from '../../lib/view';
 import * as templateLib from '../../lib/template';
 import * as emailLib from '../../lib/email';
+import * as responseLimitLib from '../../lib/responseLimit';
 
 const DDBThroughput = {
   local: 1,
@@ -178,7 +178,7 @@ const updateUser = (req, res, next) => {
   const updateField = (user, key, value) => {
     UserUpdate(user, [key], [value], () => {
       if (key === 'phoneNumber') {
-        resourceLimitController.updatePhoneNumber(user.id, Number(value), fieldsToChange.countryCode);
+        responseLimitLib.updatePhoneNumber(user.id, Number(value), fieldsToChange.countryCode);
       }
       fieldUpdated(true);
     }, (err) => {

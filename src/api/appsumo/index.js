@@ -1,17 +1,22 @@
 import * as appsumoLib from '../../lib/appsumo';
 import * as inviteLib from '../../lib/invite';
-import responseLimit from '../../lib/responseLimit';
 import BallotError from '../../lib/errors/BallotError';
 import * as plansLib from '../../lib/plans';
 import * as userInfoLib from '../../lib/userInfo';
+import * as responseLimitLib from '../../lib/responseLimit';
+
 const maxCodesPerUser = 5;
 
 export const redeemCode = async (req, res, next) => {
   try {
     req.data = req.data || {};
     const {
-      body: { appsumoCode: code },
-      user: { id: userId }
+      body: {
+        appsumoCode: code
+      },
+      user: {
+        id: userId
+      }
     } = req;
     if (!code) {
       throw new BallotError({
@@ -31,10 +36,7 @@ export const redeemCode = async (req, res, next) => {
       });
     }
 
-    await appsumoLib.redeemCode({
-      userId,
-      code
-    });
+    await appsumoLib.redeemCode({ userId, code });
     redeemedCount++;
     req.data.plan = await appsumoLib.getPlanInfo(redeemedCount);
     await inviteLib.setLimit({
@@ -51,7 +53,10 @@ export const applyAppSumoPlan = async (req, res, next) => {
   try {
     req.data = req.data || {};
     const {
-      data: { plan, adminId }
+      data: {
+        plan,
+        adminId
+      }
     } = req;
 
     if (!plan || !adminId) {
@@ -65,7 +70,7 @@ export const applyAppSumoPlan = async (req, res, next) => {
     for (const userId of users) {
       await plansLib.assignWebOnlyPlan(userId);
       await userInfoLib.update({ userId, planId: plan.id });
-      await responseLimit.updateLimit(
+      await responseLimitLib.updateLimit(
         {
           plan,
           userId
@@ -82,7 +87,9 @@ export const applyAppSumoPlan = async (req, res, next) => {
 export const getPlan = async (req, res, next) => {
   try {
     const {
-      user: { id: userId }
+      user: {
+        id: userId
+      }
     } = req;
     const numCodes = await appsumoLib.getRedeemedCodesCount(userId);
     res.json(await appsumoLib.getPlanInfo(numCodes));
@@ -94,7 +101,9 @@ export const getPlan = async (req, res, next) => {
 export const getRedeemedCodes = async (req, res, next) => {
   try {
     const {
-      user: { id: userId }
+      user: {
+        id: userId
+      }
     } = req;
     res.json(await appsumoLib.getRedeemedCodes(userId));
   } catch (e) {

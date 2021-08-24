@@ -1,8 +1,7 @@
-// update this file
 import createFBPoll from '../../controllers/facebook/createPoll';
 import BallotError from '../../lib/errors/BallotError';
 import track from '../../lib/providers/tracking';
-import responseController from '../../lib/responseLimit';
+import * as responseLimitApi from '../responseLimit';
 import * as analyticsLib from '../../lib/analytics';
 import * as pollLib from '../../lib/poll';
 import * as webPollLib from '../../lib/webPoll';
@@ -261,7 +260,7 @@ export const isQuestionMissing = async (req, res, next) => {
 
 export const createPoll = [
   prepareData,
-  responseController.checkResponseLimit(), // fix this
+  responseLimitApi.checkResponseLimit,
   checkIfActivePollExist,
   stopWebPoll,
   createPollInMedias,

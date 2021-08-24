@@ -1,10 +1,10 @@
 import express from 'express';
 
-import controller from '../../lib/responseLimit';
+import * as responseLimitApi from '../responseLimit';
 
 const router = express.Router();
 
-router.get('/insert/limits', controller.insertResponseLimitsForExistingUsers);
-router.get('/', controller.getResponseCount());
+router.get('/insert/limits', responseLimitApi.insertResponseLimitsForExistingUsers);
+router.get('/', responseLimitApi.getResponseCount);
 
 module.exports = router;

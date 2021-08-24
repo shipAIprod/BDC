@@ -33,7 +33,7 @@ export function validateDynamicOAInputs(req, res, next) {
     next();
   };
 
-  if(typeof req.query.id === 'string') {
+  if (typeof req.query.id === 'string') {
     controller.checkTemplateOwnership({ userId: req.user.id, templateId: req.query.id }, process);
   } else {
     controller.getActiveOATemplate(req.user.id, process);
@@ -72,7 +72,7 @@ export function loadOnAirTemplate(req, res, next) {
   req.viewModel.gamificationLinks = templateLib.getGamificationLinks(req.accountName);
   req.viewModel.templateTitle = req.templateTitle;
   controller.setPollData(req, (err) => {
-    if(err) {
+    if (err) {
       return res.status(404).end();
     }
     res.render(req.templateTitle, req.viewModel);
@@ -81,7 +81,7 @@ export function loadOnAirTemplate(req, res, next) {
 
 export function getTemplates(req, res) {
   controller.getTemplates(req.user.id, (err, templates) => {
-    if(err) {
+    if (err) {
       return res.status(400).end();
     }
     res.json({

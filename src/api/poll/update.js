@@ -1,17 +1,17 @@
 import * as Sentry from '@sentry/node';
+import hash from 'hash.js';
 
 import * as analyticsLib from '../../lib/analytics';
 import { getUserIdByLink } from '../../controllers/poll/presentation';
-import responseController from '../../lib/responseLimit';
 import logger from '../../controllers/aws/logging';
 import {UnauthorizedError} from '../../lib/errors/http';
 import clients from '../event/clients';
-import hash from 'hash.js';
 import * as userLib from '../../lib/users';
 import ActivationLock from '../../controllers/poll/activationLock';
 import * as webPollLib from '../../lib/webPoll';
 import BallotError from '../../lib/errors/BallotError';
 import * as pollLib from '../../lib/poll';
+import * as responseLimitApi from '../responseLimit';
 
 /**
  * 1. update RDS set is Active to false
@@ -331,6 +331,6 @@ export const setProperty = async (req, res, next) => {
   }
 };
 
-export const activatePoll = [responseController.checkResponseLimit(), activate];
+export const activatePoll = [responseLimitApi.checkResponseLimit, activate];
 export const activateUsingLink = [getActivationLink, activate, returnActivationResult];
 export const start = [activate, returnActivationResult];

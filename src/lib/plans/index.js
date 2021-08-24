@@ -15,7 +15,7 @@ import ddb from '../../modules/DDBConnection';
 import PlanLimits from '../../models/plan_limit';
 import Subscription from '../../controllers/payment/subscription';
 import userSettings from '../../controllers/user/settings';
-import resourceLimitController from '../responseLimit';
+import * as responseLimitLib from '../responseLimit';
 import userEventCode from '../../controllers/user/eventCode';
 import * as emailLib from '../email';
 import UserUpdate from '../../controllers/user/update';
@@ -42,10 +42,7 @@ export const isWebOnly = ({ web, sms, twitter }) => web && !sms && !twitter;
 
 const filterOutSpecialPlans = (planList, keepEnterprise = false) =>
   planList.filter(
-    (plan) =>
-      !['Web Only', keepEnterprise ? '' : 'enterprise', 'noPlan'].includes(
-        plan.name
-      )
+    (plan) => !['Web Only', keepEnterprise ? '' : 'enterprise', 'noPlan'].includes(plan.name)
   );
 
 const normalizePlanInfo = (plansInfo) =>
@@ -149,7 +146,10 @@ export const getByPlanId = async (planId) => {
 export const getPlanInfo = async (userId) => {
   try {
     const {
-      Item: { responseCount, planLimit }
+      Item: {
+        responseCount,
+        planLimit
+      }
     } = await ddb
       .get({
         TableName: 'user-info',
@@ -452,7 +452,7 @@ export const updateLimitAndSendPlanChangedEmail = ({ user, plan }, cb) => {
         plan.responses -= plan.previousPlan.responses;
         plan.clearUsedResponses = true;
       }
-      await resourceLimitController.updateLimit({ plan, userId: user.id });
+      await responseLimitLib.updateLimit({ plan, userId: user.id });
     }
     if (plan.previousPlan.name === 'Web Only') {
       await userEventCode.assignNew({

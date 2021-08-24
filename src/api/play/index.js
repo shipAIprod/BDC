@@ -68,11 +68,7 @@ export const checkInputParams = (req, res, next) => {
     }
     next();
   } catch (err) {
-    next(
-      new BallotError({
-        message: err
-      })
-    );
+    next(new BallotError({ message: err }));
   }
 };
 
@@ -133,11 +129,7 @@ export const loadPlayView = (req, res, next) => {
         return loadCustomTemplate(req, res);
     }
   } catch (err) {
-    next(
-      new BallotError({
-        message: err
-      })
-    );
+    next(new BallotError({ message: err }));
   }
 };
 
@@ -157,11 +149,7 @@ export const getUserVoteLink = (req, res, next) => {
     }
     res.json({ userVoteLink });
   } catch (err) {
-    next(
-      new BallotError({
-        message: err
-      })
-    );
+    next(new BallotError({ message: err }));
   }
 };
 
@@ -200,11 +188,7 @@ const loadForgotPasswordTemplate = (req, res, next) => {
 
     res.render(req.viewModel.templateName, req.viewModel);
   } catch (err) {
-    next(
-      new BallotError({
-        message: err
-      })
-    );
+    next(new BallotError({ message: err }));
   }
 };
 
@@ -220,11 +204,7 @@ const loadResetPasswordTemplate = (req, res, next) => {
 
     res.render(req.viewModel.templateName, req.viewModel);
   } catch (err) {
-    next(
-      new BallotError({
-        message: err
-      })
-    );
+    next(new BallotError({ message: err }));
   }
 };
 
@@ -251,11 +231,7 @@ const loadLoginTemplate = (req, res, next) => {
     });
     res.render(req.viewModel.templateName, req.viewModel);
   } catch (err) {
-    next(
-      new BallotError({
-        message: err
-      })
-    );
+    next(new BallotError({ message: err }));
   }
 };
 
@@ -279,11 +255,7 @@ const loadLeaderboardTemplate = (req, res, next) => {
 
     res.render(req.viewModel.templateName, req.viewModel);
   } catch (err) {
-    next(
-      new BallotError({
-        message: err
-      })
-    );
+    next(new BallotError({ message: err }));
   }
 };
 
@@ -350,11 +322,7 @@ const loadAudienceTemplate = (req, res, next) => {
       res.render(req.viewModel.templateName, req.viewModel);
     });
   } catch (err) {
-    next(
-      new BallotError({
-        message: err
-      })
-    );
+    next(new BallotError({ message: err }));
   }
 };
 
@@ -443,11 +411,7 @@ const loadPlayTemplate = async (req, res, next) => {
         break;
     }
   } catch (err) {
-    next(
-      new BallotError({
-        message: err
-      })
-    );
+    next(new BallotError({ message: err }));
   }
 };
 
@@ -484,11 +448,7 @@ const getTemplatePreviewView = (req, res, next) => {
 
     res.render(req.viewModel.templateName, req.viewModel);
   } catch (err) {
-    next(
-      new BallotError({
-        message: err
-      })
-    );
+    next(new BallotError({ message: err }));
   }
 };
 
@@ -508,14 +468,8 @@ export const renderStayTunedTemplate = (req, res, next) => {
       backgroundUrl: background || null
     });
   } catch (err) {
-    next(
-      new BallotError({
-        message: err
-      })
-    );
+    next(new BallotError({ message: err }));
   }
 };
 
-export const renderChat = (req, res) => {
-  res.render('chat');
-};
+export const renderChat = (req, res) => res.render('chat');

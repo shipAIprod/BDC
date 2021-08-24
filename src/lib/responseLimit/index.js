@@ -1,10 +1,11 @@
-import connection from '../../modules/DDBConnection';
 import Sequelize from 'sequelize';
-import database from '../database.js';
 import { getCountryCallingCode } from 'libphonenumber-js';
+
+import connection from '../../modules/DDBConnection';
+import database from '../database';
 import BallotError from '../errors/BallotError';
 
-const updateLimit = async ({ plan, userId }, replace = false) => {
+export const updateLimit = async ({ plan, userId }, replace = false) => {
   try {
     const params = {
       TableName: 'user-info',
@@ -36,57 +37,13 @@ const updateLimit = async ({ plan, userId }, replace = false) => {
   }
 };
 
-const insertResponseLimitsForExistingUsers = (req, res) => {
-  connection.scan({ TableName: 'user-info' }, (err, data) => {
-    if (!data.Count) {
-      database
-        .query(
-          `SELECT u.userId, u.email, 0 as responseCount, pl.value, u.phoneNumber, u.countryCode FROM auth_user as u
-            INNER JOIN plan_limits as pl ON u.planId=pl.id`,
-          { type: Sequelize.QueryTypes.SELECT }
-        )
-        .then((users) => {
-          let count = 0;
-          users.forEach((item) => {
-            const countryCode = !item.countryCode
-              ? '1'
-              : getCountryCallingCode(item.countryCode);
-            const phoneNumber = !item.phoneNumber
-              ? 0
-              : +`${countryCode}${item.phoneNumber}`;
-            let params = {
-              TableName: 'user-info',
-              Item: {
-                userId: item.userId,
-                responseCount: 0,
-                planLimit: item.value,
-                phoneNumber: phoneNumber,
-                email: item.email,
-                notification: {}
-              }
-            };
-
-            connection.put(params, (err, data) => {
-              if (err || !data) {
-                console.log('error in putting data into user-info table', err);
-              }
-              count++;
-              if (count === users.length) {
-                res.send({ message: 'successfully inserted' });
-              }
-            });
-          });
-        });
-    } else {
-      res.send({ message: "You can't run this script multiple times" });
-    }
-  });
-};
-
-const getPlanInfo = async (userId) => {
+export const getPlanInfo = async (userId) => {
   try {
     const {
-      Item: { responseCount, planLimit }
+      Item: {
+        responseCount,
+        planLimit
+      }
     } = await connection
       .get({
         TableName: 'user-info',
@@ -108,85 +65,66 @@ const getPlanInfo = async (userId) => {
   }
 };
 
-const getUserInfo = async (req, res, next) => {
+export const updatePhoneNumber = async (userId, phoneNumber, countryCode) => {
   try {
-    const {
-      user: { id: userId }
-    } = req;
-    const { planLimit, responseCount } = await getPlanInfo(userId);
-    req.planLimit = planLimit;
-    req.responseCount = responseCount;
-    next();
-  } catch (e) {
-    next(e);
-  }
-};
-
-let getResponseCount = (req, res) => {
-  if (
-    typeof req.planLimit !== 'undefined' &&
-    typeof req.responseCount !== 'undefined'
-  ) {
-    res.send({
-      responseCount: req.responseCount,
-      planLimit: req.planLimit
-    });
-  } else {
-    res.send({
-      responseCount: 0,
-      planLimit: 0
+    countryCode = !countryCode ? '1' : getCountryCallingCode(countryCode);
+    phoneNumber = !phoneNumber ? 0 : +`${countryCode}${phoneNumber}`;
+    const params = {
+      TableName: 'user-info',
+      Key: {
+        userId
+      },
+      UpdateExpression: 'set phoneNumber = :phone',
+      ExpressionAttributeValues: {
+        ':phone': phoneNumber
+      },
+      ReturnValues: 'ALL_NEW'
+    };
+  
+    const data = await connection.update(params).promise();
+    console.log('UpdateItem succeeded:', JSON.stringify(data, null, 2));
+  } catch (err) {
+    throw new BallotError({
+      message: err,
+      id: 'UPDATE_PHONE_NUMBER'
     });
   }
 };
 
-let checkResponseLimit = (req, res, next) => {
-  if (
-    !req.body.isActive ||
-    (typeof req.responseCount !== 'undefined' &&
-      typeof req.planLimit !== 'undefined' &&
-      req.responseCount < req.planLimit)
-  ) {
-    next();
-  } else {
-    res.status(400).json({ error: 'User response Limit reached!' });
-  }
-};
+export const insertResponseLimitsForExistingUsers = async () => {
+  try {
+    const { Count } = await connection.scan({ TableName: 'user-info' }).promise();
 
-let updatePhoneNumber = (userId, phoneNumber, countryCode) => {
-  countryCode = !countryCode ? '1' : getCountryCallingCode(countryCode);
-  phoneNumber = !phoneNumber ? 0 : +`${countryCode}${phoneNumber}`;
-  let params = {
-    TableName: 'user-info',
-    Key: {
-      userId
-    },
-    UpdateExpression: 'set phoneNumber = :phone',
-    ExpressionAttributeValues: {
-      ':phone': phoneNumber
-    },
-    ReturnValues: 'ALL_NEW'
-  };
-  connection.update(params, (err, data) => {
-    if (err) {
-      console.error(
-        'Unable to update item. Error JSON:',
-        JSON.stringify(err, null, 2)
+    if (!Count) {
+      const users = await database.query(
+        `SELECT u.userId, u.email, 0 as responseCount, pl.value, u.phoneNumber, u.countryCode FROM auth_user as u
+          INNER JOIN plan_limits as pl ON u.planId=pl.id`,
+        { type: Sequelize.QueryTypes.SELECT }
       );
-    } else {
-      console.log('UpdateItem succeeded:', JSON.stringify(data, null, 2));
+  
+      for (const user of users) {
+        const countryCode = !user.countryCode ? '1' : getCountryCallingCode(user.countryCode);
+        const phoneNumber = !user.phoneNumber ? 0 : +`${countryCode}${user.phoneNumber}`;
+  
+        const params = {
+          TableName: 'user-info',
+          Item: {
+            userId: user.userId,
+            responseCount: 0,
+            planLimit: user.value,
+            phoneNumber: phoneNumber,
+            email: user.email,
+            notification: {}
+          }
+        };
+  
+        await connection.put(params).promise();
+      }
     }
-  });
-};
-
-export default {
-  updateLimit,
-  getPlanInfo,
-  insertResponseLimitsForExistingUsers,
-  getResponseCount: function () {
-    return [getUserInfo, getResponseCount];
-  },
-  checkResponseLimit: function () {
-    return [getUserInfo, checkResponseLimit];
-  },
-  updatePhoneNumber
+  } catch (err) {
+    throw new BallotError({
+      message: err,
+      id: 'INSERT_RESPONSE_LIMITS_FOR_EXISTING_USERS'
+    });
+  }
 };
