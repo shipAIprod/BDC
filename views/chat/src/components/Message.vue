@@ -404,8 +404,9 @@ export default {
   position: absolute;
   top: -11px;
   right: 0;
-  background: rgba(0,0,0,0.05);
-  border-radius: 15px;
+  // background: rgba(0,0,0,0.05);
+  box-shadow: 0 0 10px 0 rgba(0,0,0,0.05);
+  border-radius: 4px;
   opacity: 0;
   transition: opacity 250ms ease-out;
 
