@@ -84,10 +84,10 @@ export const updatePhoneNumber = async (userId, phoneNumber, countryCode) => {
     const data = await connection.update(params).promise();
     console.log('UpdateItem succeeded:', JSON.stringify(data, null, 2));
   } catch (err) {
-    throw new BallotError({
-      message: err,
-      id: 'UPDATE_PHONE_NUMBER'
-    });
+    console.error(
+      'Unable to updatePhoneNumber. Error JSON:',
+      JSON.stringify(err, null, 2)
+    );
   }
 };
 
