@@ -21,7 +21,7 @@
         <div class="overlay"></div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
         <div class="actions">
-          <!-- <button 
+          <button 
             aria-label="React with emoji"
             v-for="emoji in visualSettings.messageQuickReactions" :key="emoji"
             class="icon reaction"
@@ -29,7 +29,7 @@
             @click="react({ emoji })"
           >
             {{emoji}}
-          </button> -->
+          </button>
           <button 
             class="icon"
             aria-label="Delete"
@@ -55,24 +55,13 @@
             />
           </button>
           <button
-            class="icon reaction"
-            aria-label="Reaction"
-            type="button"
-            @click="reaction"
-          >
-            <fa-icon
-              :icon="['fas', 'icons']"
-              size="sm"
-            />
-          </button>
-          <button
             class="icon reply"
             aria-label="Reply"
             type="button"
             @click="reply"
           >
             <fa-icon
-              :icon="['fas', 'reply']"
+              :icon="['fas', 'comments']"
               size="sm"
             />
           </button>
@@ -196,9 +185,6 @@ export default {
     ]),
     async reply() {
 
-    },
-    async reaction() {
-      
     },
     async react({ emoji, id }) {
       if (this.demoMode) {
