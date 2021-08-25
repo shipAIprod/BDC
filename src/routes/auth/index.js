@@ -7,7 +7,7 @@ import * as tokenApi from '../../api/token';
 import * as userApi from '../../api/users';
 import registrationApi from '../../api/registration';
 import * as planApi from '../../api/plans';
-import * as appsumoController from '../../controllers/appsumo'; // @todo: sentry coverage
+import * as appsumoController from '../../api/appsumo';
 import * as pollApi from '../../api/poll';
 
 const router = Router();
@@ -16,7 +16,8 @@ router.post('/', authApi.login);
 router.delete('/', authApi.logout);
 router.get('/facebook', authApi.facebookAuth);
 router.get('/google', authApi.googleAuth);
-router.get('/social',
+router.get(
+  '/social',
   authApi.attachSocialProfile,
   userApi.create,
   registrationApi.giveInitialAccountName,
@@ -41,11 +42,13 @@ router.get('/:provider/callback', authApi.completeSocialAuth);
 router.get('/:provider/init', authApi.initSocialAuth);
 router.post('/social/token', tokenApi.create);
 router.get('/social/token', tokenApi.getMessage);
-router.use(expressJwt({
-  secret: config.jwt.secret,
-  requestProperty: 'token',
-  credentialsRequired: false
-}));
+router.use(
+  expressJwt({
+    secret: config.jwt.secret,
+    requestProperty: 'token',
+    credentialsRequired: false
+  })
+);
 
 router.post('/refresh', authApi.refresh);
 

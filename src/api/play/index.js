@@ -1,33 +1,28 @@
 import { URLSearchParams } from 'url';
-import model from '../../controllers/model/template';
 import customTemplates from '../../config/templates/custom';
-import User from '../../models/user';
 import * as userLib from '../../lib/users';
 import * as webPollLib from '../../lib/webPoll';
 import * as pollLib from '../../lib/poll';
 import * as userInfoDDBLib from '../../lib/userInfo';
+import * as templateLib from '../../lib/template';
 import track from '../../lib/providers/tracking';
 
 import FeaturesController from '../../controllers/user/feature';
 import BallotError from '../../lib/errors/BallotError';
 
 /**
-  * Supported Routes:
-  * /:pollId
-  * /:accountName
-  * /:accountName/:pollId
-  * /:accountName/login
-  * /:accountName/terms
-  * /:accountName/leaderboard
-  * /:accountName/:pollId/message
-  */
+ * Supported Routes:
+ * /:pollId
+ * /:accountName
+ * /:accountName/:pollId
+ * /:accountName/login
+ * /:accountName/terms
+ * /:accountName/leaderboard
+ * /:accountName/:pollId/message
+ */
 export const checkInputParams = (req, res, next) => {
   try {
-    const {
-      firstParam,
-      secondParam,
-      thirdParam
-    } = req.params;
+    const { firstParam, secondParam, thirdParam } = req.params;
     if (!Number.isNaN(Number(firstParam))) {
       // Static link -> /play/:pollId
       req.pollId = Number(firstParam);
@@ -60,8 +55,10 @@ export const checkInputParams = (req, res, next) => {
           req.playState = 'reset-password';
         } else if (secondParam.toLowerCase().trim() === 'audienceqa') {
           req.playState = 'audienceQA';
-        } else if (typeof customTemplates.play[req.accountName] === 'object' &&
-                   typeof customTemplates.play[req.accountName][secondParam] === 'string') {
+        } else if (
+          typeof customTemplates.play[req.accountName] === 'object' &&
+          typeof customTemplates.play[req.accountName][secondParam] === 'string'
+        ) {
           req.playState = 'custom';
           req.templateName = customTemplates.play[req.accountName][secondParam];
         } else {
@@ -71,9 +68,7 @@ export const checkInputParams = (req, res, next) => {
     }
     next();
   } catch (err) {
-    next(new BallotError({
-      message: err
-    }));
+    next(new BallotError({ message: err }));
   }
 };
 
@@ -88,7 +83,7 @@ const getSearchString = ({ e, intro, h, group }) => {
 
 export const loadPlayView = (req, res, next) => {
   try {
-    req.viewModel = model.get();
+    req.viewModel = templateLib.getGeneralTemplateModel();
     const { e, intro, h } = req.query;
     const activeLinkParams = getSearchString(req.query);
     const introString = typeof intro !== 'undefined' ? '?intro=1' : '';
@@ -102,11 +97,13 @@ export const loadPlayView = (req, res, next) => {
       activeLinkParams: `${activeLinkParams}`,
       gamify: req.gamify
     });
-  
+
     if (req.gamify.enabled) {
-      req.viewModel.gamificationLinks = model.getGamificationLinks(req.accountName);
+      req.viewModel.gamificationLinks = templateLib.getGamificationLinks(
+        req.accountName
+      );
     }
-  
+
     switch (req.playState) {
       case 'preview':
         req.viewModel.gamify = false;
@@ -132,9 +129,7 @@ export const loadPlayView = (req, res, next) => {
         return loadCustomTemplate(req, res);
     }
   } catch (err) {
-    next(new BallotError({
-      message: err
-    }));
+    next(new BallotError({ message: err }));
   }
 };
 
@@ -144,19 +139,17 @@ export const getUserVoteLink = (req, res, next) => {
     switch (req.params.authMethod) {
       case 'email':
         userVoteLink += 'e/votes';
-      break;
+        break;
       case 'facebook':
         userVoteLink += 's/votes';
-      break;
+        break;
       default:
         userVoteLink = '';
-      break;
+        break;
     }
-    res.json({userVoteLink});
+    res.json({ userVoteLink });
   } catch (err) {
-    next(new BallotError({
-      message: err
-    }));
+    next(new BallotError({ message: err }));
   }
 };
 
@@ -166,12 +159,17 @@ export const routeByEventCode = async (req, res, next) => {
     const { eId } = req.query;
     const { accountName, userId } = await userLib.getByEventCode(eventCode);
     if (!accountName || !userId) return res.sendStatus(400);
-    
+
     const audienceQaEnabled = await isAudienceQaEnabled(userId);
     const activePoll = await pollLib.get.hasActivePoll(userId);
-    const redirectLink = !activePoll && audienceQaEnabled
-      ? `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/audienceQa${eId ? `?eId=${eId}` : '' }`
-      : `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}?h=1${eId ? `&eId=${eId}` : '' }`;
+    const redirectLink =
+      !activePoll && audienceQaEnabled
+        ? `${process.env.CDN_ORIGIN}${
+            process.env.API_ROOT
+          }play/${accountName}/audienceQa${eId ? `?eId=${eId}` : ''}`
+        : `${process.env.CDN_ORIGIN}${
+            process.env.API_ROOT
+          }play/${accountName}?h=1${eId ? `&eId=${eId}` : ''}`;
 
     res.redirect(redirectLink);
   } catch (err) {
@@ -187,12 +185,10 @@ const loadForgotPasswordTemplate = (req, res, next) => {
     req.viewModel.backgroundURI = 'static/img/fuse-bg.jpg';
     req.viewModel.logoURI = 'static/img/logo-fuse.png';
     req.viewModel.templateName = 'forgot';
-  
+
     res.render(req.viewModel.templateName, req.viewModel);
   } catch (err) {
-    next(new BallotError({
-      message: err
-    }));
+    next(new BallotError({ message: err }));
   }
 };
 
@@ -205,12 +201,10 @@ const loadResetPasswordTemplate = (req, res, next) => {
     req.viewModel.logoURI = 'static/img/logo-fuse.png';
     req.viewModel.resetCode = req.query.resetCode;
     req.viewModel.templateName = 'reset';
-  
+
     res.render(req.viewModel.templateName, req.viewModel);
   } catch (err) {
-    next(new BallotError({
-      message: err
-    }));
+    next(new BallotError({ message: err }));
   }
 };
 
@@ -220,7 +214,7 @@ const loadLoginTemplate = (req, res, next) => {
       return res.sendStatus(404);
     }
     let templateName = 'login';
-  
+
     if (req.gamify.loginTemplate) {
       let step = 1;
       if (!isNaN(+req.query.step)) {
@@ -228,18 +222,16 @@ const loadLoginTemplate = (req, res, next) => {
       }
       templateName = `${req.gamify.loginTemplate}-${step}`;
     }
-  
+
     Object.assign(req.viewModel, {
       templateName,
       backgroundURI: 'static/img/fuse-bg.jpg',
       logoURI: 'static/img/logo-trivial-takedown.png',
-      accountName: req.accountName,
+      accountName: req.accountName
     });
     res.render(req.viewModel.templateName, req.viewModel);
   } catch (err) {
-    next(new BallotError({
-      message: err
-    }));
+    next(new BallotError({ message: err }));
   }
 };
 
@@ -253,19 +245,17 @@ const loadLeaderboardTemplate = (req, res, next) => {
     if (req.gamify.leaderboardTemplate) {
       templateName = req.gamify.leaderboardTemplate;
     }
-  
+
     Object.assign(req.viewModel, {
       templateName,
       backgroundURI: 'static/img/fuse-bg.jpg',
       logoURI: 'static/img/logo-fuse.png',
       activePollCheckLink: `${pollLinkBase}${req.accountName}/activePollId`
     });
-  
+
     res.render(req.viewModel.templateName, req.viewModel);
   } catch (err) {
-    next(new BallotError({
-      message: err
-    }));
+    next(new BallotError({ message: err }));
   }
 };
 
@@ -314,9 +304,9 @@ const loadAudienceTemplate = (req, res, next) => {
       userFeatureApi: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/features/`,
       qaCountApi: `${process.env.AWS_API_GW_CTRL_API_URL}/api/users/${req.accountName}/qa/count`,
       webSocketURL: `${process.env.WSS_URL}`,
-      voterQaCountApi: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/voter/`,
+      voterQaCountApi: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/voter/`
     });
-  
+
     userLib.getUserByAccountName(req.accountName, async (error, user) => {
       if (error || !user) {
         return res.status(404).end();
@@ -332,19 +322,20 @@ const loadAudienceTemplate = (req, res, next) => {
       res.render(req.viewModel.templateName, req.viewModel);
     });
   } catch (err) {
-    next(new BallotError({
-      message: err
-    }));
+    next(new BallotError({ message: err }));
   }
 };
 
-const getTemplateInfo = async ({ accountName, playState, viewModel: model, pollId }) => {
+const getTemplateInfo = async ({
+  accountName,
+  playState,
+  viewModel: model,
+  pollId
+}) => {
   try {
     if (playState === 'dynamic') {
-      const {
-        lastActiveTemplate,
-        lastWebPollId
-      } = await userInfoDDBLib.getByAccountName(accountName);
+      const { lastActiveTemplate, lastWebPollId } =
+        await userInfoDDBLib.getByAccountName(accountName);
       return {
         templateName: lastActiveTemplate || model.templateName,
         pollId: lastWebPollId
@@ -370,26 +361,25 @@ const loadPlayTemplate = async (req, res, next) => {
       activePollLink: pollLinkBase,
       voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
       feedbackLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/logWebFeedback`,
-      pollSettingsLink: (req.playState === 'dynamic')
-        ? `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/poll/active/settings?viewType=${req.playState}`
-        : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/settings?viewType=${req.playState}`,
-      templateNameLink: (req.playState === 'dynamic')
-        ? `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/poll/templateName`
-        : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/templateName`,
+      pollSettingsLink:
+        req.playState === 'dynamic'
+          ? `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/poll/active/settings?viewType=${req.playState}`
+          : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/settings?viewType=${req.playState}`,
+      templateNameLink:
+        req.playState === 'dynamic'
+          ? `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/poll/templateName`
+          : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/templateName`,
       audienceQaEnabled: false,
       audienceQaLink: false,
-      previewData: JSON.stringify({}),
+      previewData: JSON.stringify({})
     });
-  
-    const {
-      templateName,
-      pollId: lastWebPollId
-    } = await getTemplateInfo(req);
+
+    const { templateName, pollId: lastWebPollId } = await getTemplateInfo(req);
     if (templateName) {
       req.viewModel.templateName = templateName;
     }
     req.viewModel.lastWebPollId = lastWebPollId;
-  
+
     switch (req.playState) {
       case 'static':
       case 'nextPoll':
@@ -421,30 +411,31 @@ const loadPlayTemplate = async (req, res, next) => {
         break;
     }
   } catch (err) {
-    next(new BallotError({
-      message: err
-    }));
+    next(new BallotError({ message: err }));
   }
 };
 
 const getTemplatePreviewView = (req, res, next) => {
   try {
     if (!req.query.templateInfo) {
-      return next(new BallotError({
-        id: 'GET_TEMPLATE_PREVIEW',
-        message: 'Poll info is missing'
-      }));
+      return next(
+        new BallotError({
+          id: 'GET_TEMPLATE_PREVIEW',
+          message: 'Poll info is missing'
+        })
+      );
     }
-  
+
     req.templateInfo = JSON.parse(req.query.templateInfo);
-  
+
     const previewData = req.templateInfo.pollInfo;
     previewData.question = previewData.question.replace(/\'/g, '’');
-    previewData.poll_questions[0].question = previewData.poll_questions[0].question.replace(/\'/g, '’');
+    previewData.poll_questions[0].question =
+      previewData.poll_questions[0].question.replace(/\'/g, '’');
     previewData.poll_questions[0].poll_options.map((option) => {
       option.optionText = option.optionText.replace(/\'/g, '’');
     });
-  
+
     Object.assign(req.viewModel, {
       previewData: JSON.stringify(previewData),
       demoMode: true,
@@ -452,14 +443,12 @@ const getTemplatePreviewView = (req, res, next) => {
       accountName: req.templateInfo.pollInfo.poll_setting.accountName,
       templateName: req.templateInfo.pollInfo.poll_setting.selectedTemplate,
       audienceQaEnabled: false,
-      audienceQaLink: false,
+      audienceQaLink: false
     });
-  
+
     res.render(req.viewModel.templateName, req.viewModel);
   } catch (err) {
-    next(new BallotError({
-      message: err
-    }));
+    next(new BallotError({ message: err }));
   }
 };
 
@@ -469,22 +458,18 @@ export const renderStayTunedTemplate = (req, res, next) => {
 
     const { stayTunedTemplate } = req.params;
     const { background } = req.query;
-  
+
     if (!validStayTunedValues.includes(stayTunedTemplate)) {
       return res.sendStatus(400);
     }
-  
+
     res.render(`stay-tuned/${stayTunedTemplate}`, {
       basePath: process.env.API_ROOT,
       backgroundUrl: background || null
     });
   } catch (err) {
-    next(new BallotError({
-      message: err
-    }));
+    next(new BallotError({ message: err }));
   }
 };
 
-export const renderChat = (req, res) => {
-  res.render('chat');
-};
+export const renderChat = (req, res) => res.render('chat');

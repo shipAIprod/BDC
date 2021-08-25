@@ -1,10 +1,10 @@
 import twilioController from '../../controllers/twilio/controller';
 import * as planLib from '../../lib/plans';
-import model from '../../controllers/model/template';
+import * as templateLib from '../../lib/template';
 import BallotError from '../../lib/errors/BallotError';
 
 const modelCurry = (base) => (options = {}) => Object.assign(base, options);
-const getTemplateModel = modelCurry(model.get());
+const getTemplateModel = modelCurry(templateLib.getGeneralTemplateModel());
 
 const getSignUpTemplate = (viewPath, custom = false) => (req, res) => {
   const basePath = process.env.API_ROOT;
@@ -14,7 +14,7 @@ const getSignUpTemplate = (viewPath, custom = false) => (req, res) => {
       facebook: `${basePath}api/v1/auth/facebook`,
     }),
     custom,
-    PPTLinks: JSON.stringify(model.getPPT()),
+    PPTLinks: JSON.stringify(templateLib.getPPTTemplateModel()),
     recaptchaClientKey: process.env.GRECAPTCHA_CLIENT_KEY,
   }));
 };
@@ -64,7 +64,7 @@ const renderOnBoardingPage = (req, res) => {
   twilioController.getPhoneNumbersByAreaCode(null, 'US', null, (phoneList) => {
     res.render('registration/signup-onboarding', getTemplateModel({
       phoneList,
-      PPTLinks: JSON.stringify(model.getPPT()),
+      PPTLinks: JSON.stringify(templateLib.getPPTTemplateModel()),
     }));
   });
 };

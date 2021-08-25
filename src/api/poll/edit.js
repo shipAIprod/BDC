@@ -1,6 +1,6 @@
-import responseController from '../../controllers/responseLimit';
 import * as pollLib from '../../lib/poll';
 import * as analyticsLib from '../../lib/analytics';
+import * as responseLimitApi from '../responseLimit';
 
 const editPollInRDS = async (req, res, next) => {
   try {
@@ -78,4 +78,4 @@ const editPollInDDB = async (req, res, next) => {
   }
 };
 
-export const editPoll = [responseController.checkResponseLimit(), editPollInRDS, editPollInDDB];
+export const editPoll = [responseLimitApi.checkResponseLimit, editPollInRDS, editPollInDDB];

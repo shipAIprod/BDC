@@ -5,11 +5,11 @@ import * as settings from '../../controllers/presentation/settings';
 import * as customPresentation from '../../controllers/presentation/custom';
 import { getLinkInfo, upsertPresentationPageLink } from '../../controllers/poll/presentation';
 import hashGen from 'hash.js';
-import model from '../../controllers/model/template';
 import BallotError from '../../lib/errors/BallotError';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as userLib from '../../lib/users';
 import * as pollLib from '../../lib/poll';
+import * as templateLib from '../../lib/template';
 import track from '../../lib/providers/tracking';
 
 export const getPresentationPage = async (req, res) => {
@@ -109,7 +109,7 @@ export const presentationPageOldRoute = (req, res) => {
 };
 
 const getPresentationPageModel = ({ initPollId, options = {}, mergeProps = {} }) => {
-  const viewModel = model.get();
+  const viewModel = templateLib.getGeneralTemplateModel();
   Object.assign(viewModel, {
     ...mergeProps,
     options: JSON.stringify(options),

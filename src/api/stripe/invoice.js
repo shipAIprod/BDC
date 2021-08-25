@@ -1,8 +1,8 @@
-import resourceLimitController from '../../controllers/responseLimit/index';
-import * as userInfoLib from '../../lib/userInfo';
 import track from '../../lib/providers/tracking';
 import * as planLib from '../../lib/plans';
+import * as userInfoLib from '../../lib/userInfo';
 import * as userSettingsLib from '../../lib/userSettings';
+import * as responseLimitLib from '../../lib/responseLimit';
 
 const handle = async (event) => {
   if (event.type !== 'invoice.payment_succeeded' || event.data.object.total === 0) return;
@@ -21,7 +21,7 @@ const handle = async (event) => {
     plan.responses *= 12;
   }
   await userInfoLib.update({ userId, planId: plan.id });
-  await resourceLimitController.updateLimit({ plan, userId });
+  await responseLimitLib.updateLimit({ plan, userId });
   await userSettingsLib.updateActivatingDate(userId, plan.length);
   await userSettingsLib.resetDeactivatingDate(userId);
   await track({

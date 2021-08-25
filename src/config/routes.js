@@ -2,7 +2,7 @@
 import express from 'express';
 import templateRendererApi from '../api/template-renderer';
 
-export default function(app) {
+export default function (app) {
   const router = express.Router();
 
   router.use(['/user', '/users'], require('../routes/users'));
@@ -22,7 +22,7 @@ export default function(app) {
   router.use('/migrate', require('../api/migrate')); // @todo: Only admin users should be able to access this api
   router.use('/card', require('../api/card'));
   router.use('/payment', require('../api/payment'));
-  router.use('/open', require('../api/open'));
+  router.use('/open', require('../routes/open'));
   router.use('/stripe', require('../api/stripe'));
   router.use('/winners', require('../api/winners'));
   router.use('/notification', require('../api/notification'));
@@ -31,11 +31,14 @@ export default function(app) {
   router.use('/ppt', require('../api/ppt-addin'));
   router.use('/gamification', require('../api/gamification'));
   router.use('/invite', require('../api/invite'));
-  router.use('/appsumo', require('../api/appsumo'));
+  router.use('/appsumo', require('../routes/appsumo'));
   // set the view engine to ejs
   app.set('view engine', 'ejs');
   app.use('/api/v1', router);
-  app.get('/api/v2/registration/signup', templateRendererApi.renderSignUpTemplateV2);
+  app.get(
+    '/api/v2/registration/signup',
+    templateRendererApi.renderSignUpTemplateV2
+  );
   // app.get('/api/v3/registration/signup', template.renderSignUpTemplateV3);
   app.use('/static', express.static('public'));
   app.use('/play', require('../routes/play'));
