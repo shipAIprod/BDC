@@ -54,6 +54,17 @@
               size="sm"
             />
           </button>
+          <button
+            class="icon comment"
+            aria-label="Comment"
+            type="button"
+            @click="comment"
+          >
+            <fa-icon
+              :icon="['fas', 'reply']"
+              size="sm"
+            />
+          </button>
         </div>
       </div>
       <p v-if="text" v-html="text" v-linkified:options="linkOptions"></p>
@@ -172,6 +183,9 @@ export default {
       'createAdminAction',
       'removeAdminAction'
     ]),
+    async comment({ }) {
+
+    },
     async react({ emoji, id }) {
       if (this.demoMode) {
         return;
