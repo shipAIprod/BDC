@@ -430,7 +430,8 @@ export default {
       opacity: 1;
     }
 
-    &.reaction {
+    &.reaction,
+    &.reply {
       display: inline-block;
       font-size: 13.7px;
     }
