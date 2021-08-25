@@ -324,10 +324,7 @@ export default {
     background: rgba(0,0,0,0.05);
 
     .actions {
-      
-      button {
-        opacity: 1;
-      }
+      opacity: 1;
     }
   }
 
@@ -405,12 +402,16 @@ export default {
 
 .actions {
   position: absolute;
-  top: -11px;
+  top: -9px;
   right: 0;
+  box-shadow: 0 0 10px 0 rgba(255,255,255,1);
+  background: rgba(255,255,255,1);
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 250ms ease-out;
 
   button {
     display: none;
-    opacity: 0;
 
     &:hover {
       opacity: 1;
