@@ -430,10 +430,13 @@ export default {
       opacity: 1;
     }
 
-    &.reaction,
-    &.reply {
+    &.reaction {
       display: inline-block;
       font-size: 13.7px;
+    }
+
+    &.reply {
+      display: inline-block;
     }
   }
 }
