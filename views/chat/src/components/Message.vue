@@ -55,10 +55,10 @@
             />
           </button>
           <button
-            class="icon comment"
-            aria-label="Comment"
+            class="icon reply"
+            aria-label="Reply"
             type="button"
-            @click="comment"
+            @click="reply"
           >
             <fa-icon
               :icon="['fas', 'reply']"
@@ -183,7 +183,7 @@ export default {
       'createAdminAction',
       'removeAdminAction'
     ]),
-    async comment({ }) {
+    async reply() {
 
     },
     async react({ emoji, id }) {
