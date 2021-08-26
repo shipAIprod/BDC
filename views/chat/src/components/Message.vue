@@ -398,7 +398,10 @@ export default {
 
       button {
 
+        &.reaction {
+          opacity: 1;
         }
+      }
     }
   }
 }
