@@ -125,21 +125,24 @@ section {
     top: 0;
     bottom: 0;
     right: 100%;
-    left: -1000px;
+    left: 0;
     opacity: 0;
     background: rgba(0,0,0,0.2);
     cursor: pointer;
 
     transition: opacity 250ms ease-out,
-      right 1ms ease-out 250ms;
+      left 1ms ease-out 250ms;
   }
 
   &.open {
     left: 100px;
 
     .overlay {
+      left: -1000px;
       right: calc(100% - 100px);
       opacity: 1;
+
+      transition: opacity 250ms ease-out;
     }
   }
 }
