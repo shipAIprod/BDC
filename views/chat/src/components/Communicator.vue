@@ -110,7 +110,7 @@ export default {
     Picker
   },
   props: [
-    'isReply',
+    'reply'
   ],
   data() {
     return {
@@ -128,7 +128,7 @@ export default {
       return this.attachmentThumb && `url('${this.attachmentThumb}')`;
     },
     placeholder() {
-      if(this.isReply) {
+      if(this.reply) {
         return 'Reply...';
       }
       if(this.activeUser.channelId === this.activeChannel.id) {
