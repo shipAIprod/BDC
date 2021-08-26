@@ -88,10 +88,10 @@
         </div>
         <div 
           class="reaction-count"
-          v-if="totalReplies"
+          v-if="replies && !disabled && !reply"
           @click="openReply"
         >
-          {{`${totalReplies.length} ${totalReplies.length === 1 ? 'Reply' : 'Replies'}`}}
+          {{`${replies.length} ${replies.length === 1 ? 'Reply' : 'Replies'}`}}
         </div>
       </div>
     </div>
@@ -144,7 +144,7 @@ export default {
     }
   },
   computed: {
-    totalReplies() {
+    replies() {
       return this.messageActionsById({
         channelId: this.channelId,
         messageId: this.time
