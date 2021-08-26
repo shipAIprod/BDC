@@ -139,7 +139,8 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
       "scheduledStop": poll.poll_setting.scheduledStop && poll.poll_setting.scheduledStop.toGMTString() || false,
       "generalLimit": poll.poll_setting.generalLimit || -1,
       "generalLimitPeriod": poll.poll_setting.generalLimitPeriod || 'year',
-      "keywordsEnabled": poll.poll_setting.keywordsEnabled
+      "keywordsEnabled": poll.poll_setting.keywordsEnabled,
+      "lastModifiedDate": new Date().getTime()
     },
     "TableName": 'web-poll'
   };
@@ -309,12 +310,6 @@ const putPollDataIntoDDB = ({ poll, userData, makePollActive }) =>
 const notifyClients = async ({ poll, userData, makePollActive, isNew }) => {
   var pollData = poll;
   var accountName = userData.accountName;
-  await cloudfrontLib.invalidateCache([
-    `/s/play/${accountName}`,
-    `/s/play/${pollData.id}`,
-    `/s/play/${accountName}?*`,
-    `/s/play/${pollData.id}?*`
-  ]);
   if (makePollActive && (!pollData.isActive || isNew)) {
     pollData.isActive = true;
     clients.broadcast('/poll', accountName, 'newActive', pollData);
