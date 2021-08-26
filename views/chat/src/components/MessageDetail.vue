@@ -19,18 +19,27 @@
         <div class="label" :style="{ color: visualSettings.channelHeaderLabelColor }">Thread</div>
       </div>
     </div>
-    
-    <Message 
-      :text="activeMessage.text"
-      :pinned="activeMessage.pinned"
-      :attachment="activeMessage.attachment"
-      :time="activeMessage.id"
-      :sender="activeMessage.sender"
-      :channelId="activeMessage.channelId"
-    />
 
-    <div v-for="reply in sortedReplies" :key="reply.actionId">
-      {{reply.value}}
+    <div class="content">
+      <Message 
+        :text="activeMessage.text"
+        :pinned="activeMessage.pinned"
+        :attachment="activeMessage.attachment"
+        :time="activeMessage.id"
+        :sender="activeMessage.sender"
+        :channelId="activeMessage.channelId"
+      />
+
+      <div v-for="reply in sortedReplies" :key="reply.actionId">
+        {{reply.value}}
+      </div>
+    </div>
+
+    <div class="communicator">
+      <div class="inner" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
+        <Communicator />
+      </div>
+      <div class="spacer"></div>
     </div>
   </div>
 </template>
@@ -39,6 +48,7 @@
 import { mapGetters, mapMutations, mapState } from 'vuex';
 
 import Message from '@/components/Message';
+import Communicator from '@/components/Communicator';
 
 export default {
   name: 'MessageDetail',
@@ -144,6 +154,50 @@ export default {
     font-size: 13.6px;
     font-weight: bold;
     margin: 0;
+  }
+}
+
+.content {
+  position: absolute;
+  top: 54px;
+  left: 0;
+  right: 0;
+  bottom: 60px;
+}
+
+.communicator {
+  position: absolute;
+  display: flex;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 0 0 0 0;
+  height: 60px;
+  z-index: 1;
+
+  > .inner {
+    flex: 1;
+    padding: 0 20px 0 0;
+    width: 100%;
+    background: #fff;
+
+    @media only screen and (max-width: 768px) {
+      padding-right: 16px;
+    }
+  }
+
+  .spacer {
+    flex: 0 0 auto;
+    opacity: 0;
+    font-size: 0;
+    height: 30px;
+    scrollbar-color: rgba(0,0,0,0) rgba(0,0,0,0);
+    position: relative;
+    overflow-y: scroll;
+
+    @media only screen and (max-width: 768px) {
+      display: none;
+    }
   }
 }
 </style>
