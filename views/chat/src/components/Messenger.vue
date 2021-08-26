@@ -15,6 +15,7 @@
       borderLeftWidth: visualSettings.channelHeaderBorderWidth
     }">
       <MessageDetail v-if="activeMessageId" />
+      <div class="overlay"></div>
     </div>
   </section>
 </template>
@@ -105,10 +106,33 @@ section {
   z-index: 1;
   border-left: 1px solid #eaebef;
   box-sizing: border-box;
+  box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
+
   transition: left 250ms ease-out;
+  
+  .overlay {
+    display: none;
+    position: absolute;
+    top: 0;
+    right: 100%;
+    bottom: 0;
+    width: 0;
+    opacity: 0;
+    background: rgba(0,0,0,0.2);
+    
+    transition: opacity 250ms ease-out,
+      width 1ms ease-out 250ms;
+  }
 
   &.open {
     left: 20%;
+
+    .overlay {
+      width: 20%;
+      opacity: 1;
+
+      transition: opacity 250ms ease-out;
+    }
   }
 }
 </style>
