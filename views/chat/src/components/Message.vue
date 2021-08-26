@@ -1,5 +1,5 @@
 <template>
-  <div class="message" :class="{ tooltipActive, isPinned, isAdmin }">
+  <div class="message" :class="{ tooltipActive, isPinned, isAdmin, isReply: reply }">
     <div class="sidebar">
       <div @click="openContactCard">
         <Avatar :name="sender.name" :image="sender.avatar" />
@@ -31,6 +31,7 @@
             {{emoji}}
           </button>
           <button 
+            v-if="!reply"
             class="icon"
             aria-label="Delete"
             v-if="activeChannel.type === 'group'"
@@ -55,6 +56,7 @@
             />
           </button>
           <button
+            v-if="!reply"
             class="icon reply"
             aria-label="Reply"
             type="button"
@@ -117,7 +119,8 @@ export default {
     'text',
     'attachment',
     'time',
-    'channelId'
+    'channelId',
+    'reply'
   ],
   data() {
     return {
@@ -376,6 +379,21 @@ export default {
 
   &.isAdmin {
 
+    .actions {
+      
+      button {
+        display: inline-block;
+        cursor: pointer;
+      }
+    }
+  }
+
+  &.isReply {
+
+    &:hover {
+      background: none;
+    }
+    
     .actions {
       
       button {

@@ -28,6 +28,7 @@
         :time="activeMessage.id"
         :sender="activeMessage.sender"
         :channelId="activeMessage.channelId"
+        :reply="true"
       />
 
       <div v-for="reply in sortedReplies" :key="reply.actionId">
