@@ -53,7 +53,8 @@ import Communicator from '@/components/Communicator';
 export default {
   name: 'MessageDetail',
   components: {
-    Message
+    Message,
+    Communicator
   },
   computed: {
     ...mapState([
