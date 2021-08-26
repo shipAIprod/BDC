@@ -38,7 +38,7 @@
         <Message 
           :text="reply.value"
           :time="reply.actionId"
-          :sender="activeMessage.sender"
+          :sender="getUser(reply.uuid)"
           :channelId="activeMessage.channelId"
           :reply="true"
         />
@@ -77,6 +77,9 @@ export default {
       'messageById',
       'messageActionsById'
     ]),
+    getUser(userUuid) {
+      return this.userById(userUuid);
+    },
     activeMessage() {
       return this.messageById({
         channelId: this.activeChannel.id,
