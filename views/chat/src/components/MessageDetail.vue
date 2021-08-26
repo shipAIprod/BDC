@@ -51,6 +51,7 @@ export default {
       'activeMessageId'
     ]),
     ...mapGetters([
+      'visualSettings',
       'messageById',
       'messageActionsById'
     ]),
