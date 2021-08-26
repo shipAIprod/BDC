@@ -77,9 +77,6 @@ export default {
       'messageById',
       'messageActionsById'
     ]),
-    getUser(userUuid) {
-      return this.userById(userUuid);
-    },
     activeMessage() {
       return this.messageById({
         channelId: this.activeChannel.id,
@@ -97,6 +94,9 @@ export default {
     ...mapMutations([
       'setDrawerOpen'
     ]),
+    getUser(uuid) {
+      return this.userById(uuid);
+    },
     back() {
       this.setDrawerOpen(false);
     }
