@@ -86,6 +86,13 @@
         >
           {{emoji}} {{reaction.value}}
         </div>
+        <div 
+          class="reaction-count"
+          v-if="totalReplies"
+          @click="openReply"
+        >
+          {{`${totalReplies.length} ${totalReplies.length === 1 ? 'Reply' : 'Replies'}`}}
+        </div>
       </div>
     </div>
   </div>
@@ -137,6 +144,12 @@ export default {
     }
   },
   computed: {
+    totalReplies() {
+      return this.messageActionsById({
+        channelId: this.channelId,
+        messageId: this.time
+      }).filter((action) => action.type === 'reply')
+    },
     sortedReactions() {
       const reactions = {};
       this.messageActionsById({
