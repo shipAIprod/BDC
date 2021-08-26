@@ -110,7 +110,7 @@ section {
   top: 0;
   left: 100%;
   bottom: 0;
-  width: 100%;
+  width: calc(100% - 100px);
   z-index: 1; 
   border-left: 1px solid #eaebef;
   box-sizing: border-box;
