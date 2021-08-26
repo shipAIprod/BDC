@@ -139,7 +139,6 @@ section {
 
     .overlay {
       left: -1000px;
-      right: calc(100% - 100px);
       opacity: 1;
 
       transition: opacity 250ms ease-out;
