@@ -9,24 +9,33 @@
       </div>
       <div class="spacer"></div>
     </div>
+    <div class="drawer" :class="{ open: drawerOpen }" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
+      <MessageDetail v-if="activeMessageId" />
+    </div>
   </section>
 </template>
 
 <script>
-import { mapGetters } from 'vuex';
+import { mapGetters, mapState } from 'vuex';
 
 import History from '@/components/History';
 import Communicator from '@/components/Communicator';
+import MessageDetail from '@/components/MessageDetail';
 
 export default {
   name: 'Messenger',
   components: {
     History,
-    Communicator
+    Communicator,
+    MessageDetail
   },
   computed: {
     ...mapGetters([
       'visualSettings'
+    ]),
+    ...mapState([
+      'drawerOpen',
+      'activeMessageId'
     ])
   }
 }
@@ -80,6 +89,18 @@ section {
     @media only screen and (max-width: 768px) {
       display: none;
     }
+  }
+}
+
+.drawer {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  bottom: 0;
+  width: 80%;
+
+  &.open {
+    left: 20%;
   }
 }
 </style>

@@ -100,7 +100,8 @@ import ImageZoom from '@/components/modals/ImageZoom';
 import {
   mapState,
   mapActions,
-  mapGetters
+  mapGetters,
+  mapMutations
 } from 'vuex';
 
 export default {
@@ -177,14 +178,17 @@ export default {
     ])
   },
   methods: {
+    ...mapMutations([
+      'setActiveMessageId'
+    ]),
     ...mapActions([
       'createAction',
       'removeAction',
       'createAdminAction',
-      'removeAdminAction'
+      'removeAdminAction',
     ]),
     async reply() {
-
+      this.setActiveMessageId(this.time);
     },
     async react({ emoji, id }) {
       if (this.demoMode) {

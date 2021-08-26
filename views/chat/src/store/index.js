@@ -36,6 +36,8 @@ export default new Vuex.Store({
     chatApi: null,
     activeUser: null,
     activeChannel: null,
+    activeMessageId: null,
+    drawerOpen: false,
     hashVisualSettings: {},
     visualSettings: {},
     channels: [],
@@ -87,6 +89,11 @@ export default new Vuex.Store({
     },
     channelById: (state) => (channelId) => {
       return state.channels.find(({ id }) => id === channelId);
+    },
+    messageById: (state) => ({ channelId, messageId }) => {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      const message = channel.messages.find(({ id }) => id === messageId);
+      return message;
     },
     messageActionsById: (state) => ({ channelId, messageId }) => {
       const channel = state.channels.find(({ id }) => id === channelId);
@@ -273,6 +280,13 @@ export default new Vuex.Store({
         state.activeChannel.sticky = true;
       }
       state.sidebarOpen = false;
+    },
+    setActiveMessageId(state, messageId) {
+      state.activeMessageId = messageId;
+      state.drawerOpen = true;
+    },
+    setDrawerOpen(state, isOpen) {
+      state.drawerOpen = isOpen;
     },
     setChannelError(state, channelId) {
       const channel = state.channels.find(({ id }) => id === channelId);
