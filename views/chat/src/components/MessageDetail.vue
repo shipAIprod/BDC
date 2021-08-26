@@ -1,5 +1,25 @@
 <template>
   <div>
+    <div class="header" :style="{
+      borderTopColor: visualSettings.channelHeaderBackgroundColor,
+      borderTopWidth: visualSettings.channelHeaderBorderWidth,
+      borderBottomColor: visualSettings.channelHeaderBorderColor, 
+      borderBottomWidth: visualSettings.channelHeaderBorderWidth,
+      backgroundColor: visualSettings.channelHeaderBackgroundColor
+    }">
+      <div class="v-align">
+        <div class="close">
+          <button @click="back()" aria-label="Close">
+            <fa-icon 
+              :icon="['fas', 'angle-left']" 
+              size="2x"
+            />
+          </button>
+        </div>
+        <div class="label" :style="{ color: visualSettings.channelHeaderLabelColor }">Thread</div>
+      </div>
+    </div>
+    
     <Message 
       :text="activeMessage.text"
       :pinned="activeMessage.pinned"
@@ -16,7 +36,7 @@
 </template>
 
 <script>
-import { mapGetters, mapState } from 'vuex';
+import { mapGetters, mapMutations, mapState } from 'vuex';
 
 import Message from '@/components/Message';
 
@@ -46,9 +66,83 @@ export default {
         messageId: this.activeMessageId
       }).filter((action) => (action.type === 'reply'));
     }
+  },
+  methods: {
+    ...mapMutations([
+      'setDrawerOpen'
+    ]),
+    back() {
+      this.setDrawerOpen(false);
+    }
   }
 }
 </script>
 
 <style scoped lang="scss">
+.header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 32px;
+  border-top: 1px solid #fff;
+  border-bottom: 1px solid #eaebef;
+
+  @media only screen and (max-width: 768px) {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  > .v-align {
+    display: table;
+    width: 100%;
+    height: 100%;
+  }
+
+  h5 {
+    font-size: 13.6px;
+    margin: 0;
+  }
+
+  .close {
+    display: none;
+    vertical-align: middle;
+    padding: 0 10px 0 0;
+    width: 1px;
+
+    button {
+      border: 0;
+      width: 33px;
+      height: 33px;
+      background: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      background: rgba(234, 235, 239, 0.5);
+
+      &:hover {
+        background: #eaebef;
+      }
+    }
+
+    @media only screen and (max-width: 768px) {
+      display: table-cell;
+    }
+  }
+
+  .label {
+    display: table-cell;
+    vertical-align: middle;
+    width: 99%;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+
+    font-size: 13.6px;
+    font-weight: bold;
+    margin: 0;
+  }
+}
 </style>

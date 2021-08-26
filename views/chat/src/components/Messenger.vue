@@ -14,9 +14,7 @@
       borderLeftColor: visualSettings.channelHeaderBorderColor, 
       borderLeftWidth: visualSettings.channelHeaderBorderWidth
     }">
-      <div class="inner">
-        <MessageDetail v-if="activeMessageId" />
-      </div>
+      <MessageDetail v-if="activeMessageId" />
       <div class="overlay" @click="closeDrawer"></div>
     </div>
   </section>
@@ -117,6 +115,12 @@ section {
   border-left: 1px solid #eaebef;
   box-sizing: border-box;
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
+    padding: 20px 20px 0;
+
+  @media only screen and (max-width: 768px) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 
   transition: left 250ms ease-out;
   
