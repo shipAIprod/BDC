@@ -31,7 +31,12 @@
         :reply="true"
       />
 
-      <hr />
+      <div class="divider">
+        <div class="wrap" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
+          <span>{{`${sortedReplies.length} ${sortedReplies.length === 1 ? 'Reply' : 'Replies'}`}}
+        </div>
+        <div class="line"></div>
+      </div>
 
       <div v-for="reply in sortedReplies" :key="reply.actionId">
         <Message 
@@ -210,6 +215,41 @@ export default {
     @media only screen and (max-width: 768px) {
       display: none;
     }
+  }
+}
+
+.divider {
+  position: relative;
+  text-align: center;
+  margin: -15px 0;
+
+  .wrap {
+    position: relative;
+    display: inline-block;
+    border-radius: 25.5px;
+    background: #fff;
+    padding: 9px 10px;
+    z-index: 1;
+  }
+
+  span {
+    font-size: 13.6px;
+    line-height: 1.3;
+    display: inline-block;
+    height: 33px;
+    box-sizing: border-box;
+    color: rgba(0,0,0,0.3);
+    border: 1px solid rgba(0,0,0,0.1);
+    padding: 6px 14px;
+    border-radius: 16.5px;
+  }
+
+  .line {
+    position: absolute; 
+    width: 100%;
+    top: 50%;
+    height: 1px;
+    background: rgba(0,0,0,0.1);
   }
 }
 </style>
