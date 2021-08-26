@@ -105,6 +105,7 @@ section {
   z-index: 1;
   border-left: 1px solid #eaebef;
   box-sizing: border-box;
+  transition: left 250ms ease-out;
 
   &.open {
     left: 20%;
