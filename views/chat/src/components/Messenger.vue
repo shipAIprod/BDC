@@ -124,8 +124,8 @@ section {
     position: absolute;
     top: 0;
     bottom: 0;
-    right: 0;
-    left: 0;
+    right: 100%;
+    left: -1000px;
     opacity: 0;
     background: rgba(0,0,0,0.2);
     cursor: pointer;
