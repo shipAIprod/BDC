@@ -137,7 +137,7 @@ export default {
       return `Message ${this.activeChannel.name.toLowerCase()}...`;
     },
     supportsMessageAttachments() {
-      return this.visualSettings.messageAttachments && !this.demoMode;
+      return this.visualSettings.messageAttachments && !this.demoMode && !this.reply;
     },
     // whoIsTyping() {
     //   const users = this.activeChannel.typingUsers.filter((user) => {
@@ -247,10 +247,19 @@ export default {
       }
 
       try {
-        this.sendMessage({
-          message: this.message,
-          attachment: this.attachment
-        });
+        if (this.reply) {
+          await this.createAction({
+            messageId: this.activeMessageId,
+            channelId: this.activeChannel.id,
+            type: 'reply',
+            value: this.message
+          });
+        } else {
+          this.sendMessage({
+            message: this.message,
+            attachment: this.attachment
+          });
+        }
         this.message = '';
         this.removeAttachment();
         this.$refs.picker.blur();
