@@ -120,7 +120,7 @@ export default {
   }
 
   .close {
-    display: none;
+    display: table-cell;
     vertical-align: middle;
     padding: 0 10px 0 0;
     width: 1px;
@@ -137,10 +137,6 @@ export default {
       &:hover {
         background: #eaebef;
       }
-    }
-
-    @media only screen and (max-width: 768px) {
-      display: table-cell;
     }
   }
 
