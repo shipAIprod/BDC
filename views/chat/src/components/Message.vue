@@ -31,10 +31,9 @@
             {{emoji}}
           </button>
           <button 
-            v-if="!reply"
+            v-if="!reply && activeChannel.type === 'group'"
             class="icon"
             aria-label="Delete"
-            v-if="activeChannel.type === 'group'"
             type="button"
             @click="showDeleteModal"
           >
