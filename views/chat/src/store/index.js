@@ -280,6 +280,7 @@ export default new Vuex.Store({
         state.activeChannel.sticky = true;
       }
       state.sidebarOpen = false;
+      state.drawerOpen = false;
     },
     setActiveMessageId(state, messageId) {
       state.activeMessageId = messageId;
