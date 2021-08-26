@@ -60,7 +60,7 @@
             class="icon reply"
             aria-label="Reply"
             type="button"
-            @click="reply"
+            @click="openReply"
           >
             <fa-icon
               :icon="['fas', 'comments']"
@@ -190,7 +190,7 @@ export default {
       'createAdminAction',
       'removeAdminAction'
     ]),
-    async reply() {
+    async openReply() {
       this.setActiveMessageId(this.time);
     },
     async react({ emoji, id }) {
@@ -393,7 +393,7 @@ export default {
     &:hover {
       background: none;
     }
-    
+
     .actions {
       
       button {
