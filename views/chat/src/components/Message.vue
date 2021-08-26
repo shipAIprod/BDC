@@ -185,7 +185,7 @@ export default {
       'createAction',
       'removeAction',
       'createAdminAction',
-      'removeAdminAction',
+      'removeAdminAction'
     ]),
     async reply() {
       this.setActiveMessageId(this.time);
