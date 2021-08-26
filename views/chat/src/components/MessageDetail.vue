@@ -38,7 +38,7 @@
         <Message 
           :text="reply.value"
           :time="reply.actionId"
-          :sender="getUser(reply.uuid)"
+          :sender="userById(reply.userUuid)"
           :channelId="activeMessage.channelId"
           :reply="true"
         />
