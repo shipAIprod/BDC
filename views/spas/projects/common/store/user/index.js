@@ -2,6 +2,9 @@
 import axios from 'axios';
 import BallotError from '../../classes/BallotError';
 import utils from '../../utils';
+import { getLocalStorage } from '../../utils/storage';
+
+const localStorage = getLocalStorage();
 
 export default {
   state: {
