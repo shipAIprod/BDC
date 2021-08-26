@@ -88,7 +88,7 @@
         </div>
         <div 
           class="reaction-count"
-          v-if="replies && !disabled && !reply"
+          v-if="replies.length && !disabled && !reply"
           @click="openReply"
         >
           {{`${replies.length} ${replies.length === 1 ? 'Reply' : 'Replies'}`}}
