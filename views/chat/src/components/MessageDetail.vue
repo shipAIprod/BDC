@@ -99,12 +99,11 @@ export default {
   height: 54px;
   width: 100%;
   box-sizing: border-box;
-  padding: 0 32px;
+  padding: 0 32px 0 12px;
   border-top: 1px solid #fff;
   border-bottom: 1px solid #eaebef;
 
   @media only screen and (max-width: 768px) {
-    padding-left: 12px;
     padding-right: 12px;
   }
 
@@ -125,7 +124,7 @@ export default {
     padding: 0 10px 0 0;
     width: 1px;
 
-    button {
+    button {  
       border: 0;
       width: 33px;
       height: 33px;
