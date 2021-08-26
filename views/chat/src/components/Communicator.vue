@@ -249,7 +249,7 @@ export default {
 
       try {
         if (this.reply) {
-          await this.createAction({
+          this.createAction({
             messageId: this.activeMessageId,
             channelId: this.activeChannel.id,
             type: 'reply',
