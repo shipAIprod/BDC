@@ -34,7 +34,6 @@
       <hr />
 
       <div v-for="reply in sortedReplies" :key="reply.actionId">
-        {{reply}}
         <Message 
           :text="reply.value"
           :time="reply.actionId"
