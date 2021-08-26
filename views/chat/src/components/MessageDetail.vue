@@ -94,9 +94,6 @@ export default {
     ...mapMutations([
       'setDrawerOpen'
     ]),
-    getUser(uuid) {
-      return this.userById(uuid);
-    },
     back() {
       this.setDrawerOpen(false);
     }
@@ -173,6 +170,12 @@ export default {
   left: 0;
   right: 0;
   bottom: 60px;
+  padding: 0 20px;
+
+  @media only screen and (max-width: 768px) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }
 
 .communicator {
