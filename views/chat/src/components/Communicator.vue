@@ -172,7 +172,8 @@ export default {
   },
   methods: {
     ...mapActions([
-      'sendMessage'
+      'sendMessage',
+      'createAction'
       // 'stopTyping',
       // 'startTyping'
     ]),
