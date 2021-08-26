@@ -44,7 +44,7 @@
           :time="reply.actionId"
           :sender="userById(reply.userUuid)"
           :channelId="activeMessage.channelId"
-          :reply="true"
+          :disabled="true"
         />
       </div>
     </div>

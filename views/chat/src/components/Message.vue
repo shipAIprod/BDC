@@ -20,7 +20,7 @@
         </div>
         <div class="overlay"></div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
-        <div class="actions">
+        <div class="actions" v-if="!disabled">
           <button 
             aria-label="React with emoji"
             v-for="emoji in visualSettings.messageQuickReactions" :key="emoji"
@@ -119,7 +119,8 @@ export default {
     'attachment',
     'time',
     'channelId',
-    'reply'
+    'reply',
+    'disabled'
   ],
   data() {
     return {
@@ -391,6 +392,13 @@ export default {
 
     &:hover {
       background: none;
+    }
+
+    .actions {
+
+      button {
+
+        }
     }
   }
 }
