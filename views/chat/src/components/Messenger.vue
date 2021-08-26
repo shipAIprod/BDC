@@ -15,13 +15,13 @@
       borderLeftWidth: visualSettings.channelHeaderBorderWidth
     }">
       <MessageDetail v-if="activeMessageId" />
-      <div class="overlay"></div>
+      <div class="overlay" @click="closeDrawer"></div>
     </div>
   </section>
 </template>
 
 <script>
-import { mapGetters, mapState } from 'vuex';
+import { mapGetters, mapMutations, mapState } from 'vuex';
 
 import History from '@/components/History';
 import Communicator from '@/components/Communicator';
@@ -42,6 +42,14 @@ export default {
       'drawerOpen',
       'activeMessageId'
     ])
+  },
+  methods: {
+    ...mapMutations([
+      'setDrawerOpen'
+    ]),
+    closeDrawer() {
+      this.setDrawerOpen(false);
+    }
   }
 }
 </script>
@@ -98,7 +106,7 @@ section {
 }
 
 .drawer {
-  position: absolute;
+  position: absolute; 
   top: 0;
   left: 100%;
   bottom: 0;
