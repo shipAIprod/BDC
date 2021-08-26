@@ -34,10 +34,11 @@
       <hr />
 
       <div v-for="reply in sortedReplies" :key="reply.actionId">
+        {{reply}}
         <Message 
           :text="reply.value"
           :time="reply.actionId"
-          :sender="userById(reply.uuid)"
+          :sender="activeMessage.sender"
           :channelId="activeMessage.channelId"
           :reply="true"
         />
