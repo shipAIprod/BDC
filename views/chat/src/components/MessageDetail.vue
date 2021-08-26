@@ -31,8 +31,16 @@
         :reply="true"
       />
 
+      <hr />
+
       <div v-for="reply in sortedReplies" :key="reply.actionId">
-        {{reply.value}}
+        <Message 
+          :text="reply.value"
+          :time="reply.actionId"
+          :sender="userById(reply.uuid)"
+          :channelId="activeMessage.channelId"
+          :reply="true"
+        />
       </div>
     </div>
 
@@ -64,6 +72,7 @@ export default {
     ]),
     ...mapGetters([
       'visualSettings',
+      'userById',
       'messageById',
       'messageActionsById'
     ]),

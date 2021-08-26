@@ -392,14 +392,6 @@ export default {
     &:hover {
       background: none;
     }
-
-    .actions {
-      
-      button {
-        display: inline-block;
-        cursor: pointer;
-      }
-    }
   }
 }
 
