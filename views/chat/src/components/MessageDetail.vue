@@ -37,7 +37,7 @@
 
     <div class="communicator">
       <div class="inner" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
-        <Communicator />
+        <Communicator :is-reply="true" />
       </div>
       <div class="spacer"></div>
     </div>

@@ -109,6 +109,9 @@ export default {
   components: {
     Picker
   },
+  props: [
+    'isReply',
+  ],
   data() {
     return {
       message: '',
@@ -125,6 +128,9 @@ export default {
       return this.attachmentThumb && `url('${this.attachmentThumb}')`;
     },
     placeholder() {
+      if(this.isReply) {
+        return 'Reply...';
+      }
       if(this.activeUser.channelId === this.activeChannel.id) {
         return 'Take a note...';
       }
@@ -154,6 +160,8 @@ export default {
       'channels',
       'activeUser',
       'activeChannel',
+      'activeMessageId',
+      'drawerOpen',
       'channelGroup'
     ])
   },
