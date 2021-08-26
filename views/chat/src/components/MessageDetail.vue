@@ -1,12 +1,12 @@
 <template>
   <div>
     <Message 
-      :text="source.text"
-      :pinned="source.pinned"
-      :attachment="source.attachment"
-      :time="source.id"
-      :sender="source.sender"
-      :channelId="source.channelId"
+      :text="activeMessage.text"
+      :pinned="activeMessage.pinned"
+      :attachment="activeMessage.attachment"
+      :time="activeMessage.id"
+      :sender="activeMessage.sender"
+      :channelId="activeMessage.channelId"
     />
 
     <div v-for="reply in sortedReplies" :key="reply.actionId">

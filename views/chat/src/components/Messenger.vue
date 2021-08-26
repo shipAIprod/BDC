@@ -9,7 +9,11 @@
       </div>
       <div class="spacer"></div>
     </div>
-    <div class="drawer" :class="{ open: drawerOpen }" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
+    <div class="drawer" :class="{ open: drawerOpen }" :style="{ 
+      backgroundColor: visualSettings.bodyBackgroundColor,
+      borderLeftColor: visualSettings.channelHeaderBorderColor, 
+      borderLeftWidth: visualSettings.channelHeaderBorderWidth
+    }">
       <MessageDetail v-if="activeMessageId" />
     </div>
   </section>
@@ -98,6 +102,9 @@ section {
   left: 100%;
   bottom: 0;
   width: 80%;
+  z-index: 1;
+  border-left: 1px solid #eaebef;
+  box-sizing: border-box;
 
   &.open {
     left: 20%;
