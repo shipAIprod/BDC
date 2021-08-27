@@ -234,7 +234,7 @@ export default new Vuex.Store({
         }, [{ users: state.users, channels: state.channels }]),
         this._vm.$worker.run((state) => {
           return state.users
-            .filter(({ name, active, sponsor }) => name && state.users.length > 150 ? active || sponsor : true)
+            .filter(({ active, sponsor }) => state.users.length > 150 ? active || sponsor : true)
             .filter(({ channelId }) => {
               const channel = state.channels.find(({ id }) => id === channelId);
               return !(channel && ((channel.messages || []).length || channel.notificationCount));
