@@ -70,7 +70,7 @@
       </div>
       <p v-if="text" v-html="text" v-linkified:options="linkOptions"></p>
       <button 
-        v-if="isCall"
+        v-if="isCall && sender.uuid !== activeUser.uuid"
         class="call"
         type="button"
         @click="answerCall"
