@@ -139,7 +139,7 @@ export default new Vuex.Store({
     messageActionsById: (state) => ({ channelId, messageId }) => {
       const channel = state.channels.find(({ id }) => id === channelId);
       if (channel) {
-        return [...channel.actions].filter((action) => action.messageId === messageId);
+        return [...channel.actions].reverse().filter((action) => action.messageId === messageId);
       }
       return (channel || {}).actions || [];
     }
