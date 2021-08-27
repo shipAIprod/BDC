@@ -177,6 +177,8 @@ export default {
   right: 0;
   bottom: 60px;
   padding: 0 20px;
+  overflow: hidden;
+  overflow-y: auto;
 
   @media only screen and (max-width: 768px) {
     padding-left: 16px;
@@ -257,5 +259,5 @@ export default {
 
 .gap {
   height: 5px;
-}
+} 
 </style>
