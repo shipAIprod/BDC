@@ -731,7 +731,7 @@ export default new Vuex.Store({
     async initCall({ commit, state, dispatch }) {
       try {
         commit('setCallRoom', await connect(state.videoToken, state.videoConnectOptions));
-        console.log(state.callRoom);
+        console.log('room', state.callRoom);
 
         dispatch('attachParticipantTracks', state.callRoom.localParticipant);    
         commit('setLocalVideoTrack', Array.from(state.callRoom.localParticipant.videoTracks.values())[0].track);
