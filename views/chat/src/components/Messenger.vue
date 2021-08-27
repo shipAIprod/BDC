@@ -14,7 +14,7 @@
       borderLeftColor: visualSettings.channelHeaderBorderColor, 
       borderLeftWidth: visualSettings.channelHeaderBorderWidth
     }">
-      <MessageDetail v-if="activeMessageId" />
+      <MessageDetail v-if="activeMessageId && drawerOpen" />
       <div class="overlay" @click="closeDrawer"></div>
     </div>
   </section>
