@@ -53,12 +53,10 @@ import HeaderImage from './components/HeaderImage';
 import Question from './components/Question';
 import Options from './components/Options';
 import PoweredBy from './components/PoweredBy';
-import StayTuned from './components/StayTuned';
 import Feedback from './components/Feedback';
 import AuthHeader from './components/AuthHeader';
 import Leaderboard from './components/LeaderBoard';
 import Winner from './components/Winner';
-import SignUp from './components/SignUp';
 import Vue from 'vue';
 
 export default {
@@ -73,12 +71,12 @@ export default {
     Question,
     Options,
     PoweredBy,
-    StayTuned,
     Feedback,
     AuthHeader,
     Leaderboard,
     Winner,
-    SignUp
+    StayTuned: () => import(/* webpackPrefetch: true */ './components/StayTuned'),
+    SignUp: () => import(/* webpackPrefetch: true */ './components/SignUp')
   },
   computed: {
     shouldHide() {
@@ -388,6 +386,38 @@ export default {
     --question-color: #1b223c;
   }
 
+  .style-nobarriers {
+    --background-img: none;
+    --background-color: transparent;
+    --text-color: #fff;
+    --content-block-width: 460px;
+
+    --preloader-bg: transparent;
+
+    --question-color: #072B31;
+
+    --answer-color: #fff;
+    --answer-gradient: linear-gradient(180deg, #2D5F9B 0%, #143162 100%);
+    --answer-bg: #072B31;
+    --answer-fontsize: 18px;
+    --answer-bottommargin: 10px;
+    --answer-bordercolor: #fff;
+    --answer-borderactivecolor: #aee5f3;
+    --answer-bg-active: #FF8200;
+    --answer-bg-activeRGB: 7,43,49;
+    --answer-active: #fff;
+    --answer-borderwidth: 0;
+    --answer-borderactivewidth: 0;
+    --answer-radius: 0;
+
+    --result-bar-bg: rgba(7, 43, 49, .8);
+    --result-bar-color: rgba(7, 43, 49, .1);
+    --result-bar-fontsize: 80px;
+    --result-bar-correct-bg: #3ad67f;
+    --result-bar-correct-bgRGB: 58, 214, 127;
+    --result-bar-correct-color: #fff;
+  }
+
   .style-aeip {
     --background-img: none;
     --background-color: transparent;
@@ -406,7 +436,7 @@ export default {
     --answer-show-bg: rgba(43, 87, 165, 0.55);
     --result-bar-bg: #a1b9e4;
     --result-bar-color: #2B57A5;
- }
+  }
 
   .style-cryms {
     --font-body: Oswald, Helvetica Neue, Helvetica, Arial, sans-serif;
@@ -481,6 +511,7 @@ body {
   width: 100%;
   min-height: 100%;
   background-color: var(--background-color);
+  overflow-y: hidden;
 }
 
 .swpoll-content {

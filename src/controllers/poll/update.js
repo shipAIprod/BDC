@@ -49,6 +49,11 @@ const updatePollSettings = (data, clb) => {
   let pollId = data.pollId,
     WEB = data.WEB || {},
     textReply = data.textReply;
+
+  const WEBStoryLinkText = WEB.nextType === 'storyLink' && WEB.storyLinkURL && !WEB.storyLinkText && WEB.resultsEnabled
+    ? 'Continue'
+    : WEB.storyLinkText;
+
   PollSetting.update({
     pollId,
     anonymousVoting: data.anonymousVoting,
@@ -56,10 +61,13 @@ const updatePollSettings = (data, clb) => {
     generalLimit: data.voteLimit,
     generalLimitPeriod: data.voteLimitPeriod,
     textReply,
-    WEBVotingEnabled: !!data.WEB,
+    WEBVotingEnabled: !!data.sources.WEB,
     WEBTemplateName: WEB.selectedTemplate,
     WEBBackgroundURI: WEB.selectedBackground,
     fontId: WEB.fontId,
+    questionTextColor: WEB.questionTextColor,
+    answerBackgroundColor: WEB.answerBackgroundColor,
+    answerTextColor: WEB.answerTextColor,
     cornerStyle: WEB.cornerStyle,
     WEBIsHorizontal: WEB.isHorizontal,
     WEBMultiSelect: WEB.multiSelect,
@@ -122,7 +130,7 @@ const updateOptions = (data, clb) => {
     }).then((options) => {
       options.forEach((optionFromDB, key) => {
         if (erroredOut) return;
-        if(!data.options[key]) {
+        if (!data.options[key]) {
           ++counter;
           return;
         }

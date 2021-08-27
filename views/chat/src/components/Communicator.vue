@@ -9,7 +9,7 @@
       <div class="v-align">
         <div v-if="attachmentThumb" class="attachment">
           <div class="img" :style="{ backgroundImage }">
-            <button type="button" @click="removeAttachment">
+            <button type="button" @click="removeAttachment" aria-label="Remove attachment">
               <fa-icon 
                 :icon="['fas', 'times-circle']" 
                 size="sm" 
@@ -20,6 +20,7 @@
         <div class="input">
           <input
             ref="input"
+            aria-label="Type message"
             v-model="message"
             :placeholder="placeholder"
             :style="{ backgroundColor: visualSettings.inputBackgroundColor }"
@@ -28,7 +29,7 @@
         </div>
         <div class="button" v-if="visualSettings.messageEmojis">
           <div class="wrap">
-            <button :class="{ selected: isPickerOpen }" type="button" @click="openEmojiPicker">
+            <button :class="{ selected: isPickerOpen }" type="button" @click="openEmojiPicker" aria-label="Select emoji">
               <fa-icon 
                 :icon="['fas', 'smile']" 
                 size="lg" 
@@ -40,12 +41,13 @@
         <div v-if="supportsMessageAttachments" class="button">
           <input 
             ref="communicatorFileUpload"
+            aria-label="Upload image"
             type="file"
             @change="fileSelected"
             accept="image/*"
             hidden
           >
-          <button type="button" @click="attachFile">
+          <button type="button" @click="attachFile" aria-label="Attach file">
             <fa-icon 
               :icon="['fas', 'paperclip']" 
               size="lg"
@@ -53,7 +55,7 @@
           </button>
         </div>
         <div class="button">
-          <button type="submit">
+          <button type="submit" aria-label="Send message">
             <fa-icon 
               :icon="['fas', 'paper-plane']" 
               size="lg"
@@ -107,6 +109,9 @@ export default {
   components: {
     Picker
   },
+  props: [
+    'reply'
+  ],
   data() {
     return {
       message: '',
@@ -123,13 +128,16 @@ export default {
       return this.attachmentThumb && `url('${this.attachmentThumb}')`;
     },
     placeholder() {
+      if(this.reply) {
+        return 'Reply...';
+      }
       if(this.activeUser.channelId === this.activeChannel.id) {
         return 'Take a note...';
       }
       return `Message ${this.activeChannel.name.toLowerCase()}...`;
     },
     supportsMessageAttachments() {
-      return this.visualSettings.messageAttachments && !this.demoMode;
+      return this.visualSettings.messageAttachments && !this.demoMode && !this.reply;
     },
     // whoIsTyping() {
     //   const users = this.activeChannel.typingUsers.filter((user) => {
@@ -152,6 +160,8 @@ export default {
       'channels',
       'activeUser',
       'activeChannel',
+      'activeMessageId',
+      'drawerOpen',
       'channelGroup'
     ])
   },
@@ -162,7 +172,8 @@ export default {
   },
   methods: {
     ...mapActions([
-      'sendMessage'
+      'sendMessage',
+      'createAction'
       // 'stopTyping',
       // 'startTyping'
     ]),
@@ -237,10 +248,19 @@ export default {
       }
 
       try {
-        this.sendMessage({
-          message: this.message,
-          attachment: this.attachment
-        });
+        if (this.reply) {
+          this.createAction({
+            messageId: this.activeMessageId,
+            channelId: this.activeChannel.id,
+            type: 'reply',
+            value: this.message
+          });
+        } else {
+          this.sendMessage({
+            message: this.message,
+            attachment: this.attachment
+          });
+        }
         this.message = '';
         this.removeAttachment();
         this.$refs.picker.blur();

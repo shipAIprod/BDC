@@ -1,5 +1,5 @@
 <template>
-  <div class="message" :class="{ tooltipActive, isPinned, isAdmin, isNotification }">
+  <div class="message" :class="{ tooltipActive, isPinned, isAdmin, isNotification, isReply: reply }">
     <div class="sidebar">
       <div @click="openContactCard">
         <Avatar :name="sender.name" :image="sender.avatar" />
@@ -20,8 +20,9 @@
         </div>
         <div class="overlay"></div>
         <span class="time">{{time/10000 | moment('h:mm A')}}</span>
-        <div class="actions">
+        <div class="actions" v-if="!disabled">
           <button 
+            aria-label="React with emoji"
             v-for="emoji in visualSettings.messageQuickReactions" :key="emoji"
             class="icon reaction"
             type="button"
@@ -30,8 +31,9 @@
             {{emoji}}
           </button>
           <button 
+            v-if="!reply && activeChannel.type === 'group'"
             class="icon"
-            v-if="activeChannel.type === 'group'"
+            aria-label="Delete"
             type="button"
             @click="showDeleteModal"
           >
@@ -42,12 +44,25 @@
           </button>
           <button
             class="icon pin"
+            aria-label="Pin"
             v-if="activeChannel.type === 'group'"
             type="button"
             @click="pin"
           >
             <fa-icon
               :icon="['fas', 'thumbtack']"
+              size="sm"
+            />
+          </button>
+          <button
+            v-if="!reply"
+            class="icon reply"
+            aria-label="Reply"
+            type="button"
+            @click="openReply"
+          >
+            <fa-icon
+              :icon="['fas', 'comments']"
               size="sm"
             />
           </button>
@@ -79,6 +94,13 @@
         >
           {{emoji}} {{reaction.value}}
         </div>
+        <div 
+          class="reaction-count"
+          v-if="replies.length && !disabled && !reply"
+          @click="openReply"
+        >
+          {{`${replies.length} ${replies.length === 1 ? 'Reply' : 'Replies'}`}}
+        </div>
       </div>
     </div>
   </div>
@@ -94,7 +116,8 @@ import ImageZoom from '@/components/modals/ImageZoom';
 import {
   mapState,
   mapActions,
-  mapGetters
+  mapGetters,
+  mapMutations
 } from 'vuex';
 
 export default {
@@ -112,7 +135,9 @@ export default {
     'time',
     'channelId',
     'isNotification',
-    'isCall'
+    'isCall',
+    'reply',
+    'disabled'
   ],
   data() {
     return {
@@ -129,6 +154,12 @@ export default {
     }
   },
   computed: {
+    replies() {
+      return this.messageActionsById({
+        channelId: this.channelId,
+        messageId: this.time
+      }).filter((action) => action.type === 'reply')
+    },
     sortedReactions() {
       const reactions = {};
       this.messageActionsById({
@@ -173,6 +204,9 @@ export default {
     ])
   },
   methods: {
+    ...mapMutations([
+      'setActiveMessageId'
+    ]),
     ...mapActions([
       'initCall',
       'createAction',
@@ -180,6 +214,9 @@ export default {
       'createAdminAction',
       'removeAdminAction'
     ]),
+    async openReply() {
+      this.setActiveMessageId(this.time);
+    },
     async react({ emoji, id }) {
       if (this.demoMode) {
         return;
@@ -335,7 +372,7 @@ export default {
     background: rgba(0,0,0,0.05);
 
     .actions {
-      
+
       button {
         opacity: 1;
       }
@@ -385,9 +422,22 @@ export default {
     .actions {
       display: none;
     }
+  }
+  
+  &.isReply {
 
     &:hover {
       background: none;
+    }
+
+    .actions {
+
+      button {
+
+        &.reaction {
+          opacity: 1;
+        }
+      }
     }
   }
 }
@@ -429,7 +479,7 @@ export default {
 
 .actions {
   position: absolute;
-  top: -11px;
+  top: -9px;
   right: 0;
 
   button {
@@ -443,6 +493,10 @@ export default {
     &.reaction {
       display: inline-block;
       font-size: 13.7px;
+    }
+
+    &.reply {
+      display: inline-block;
     }
   }
 }

@@ -21,6 +21,7 @@ let editPollInRDS = (req, res, next) => {
 };
 
 let editPollInDDB = (req, res) => {
+  const { oldPoll } = req;
   getPoll.getPollByPollIdAndUserId(req.body.pollId, req.user.id, poll => {
     let optionsToResetVotes = {
       TW: [],
@@ -47,7 +48,7 @@ let editPollInDDB = (req, res) => {
         poll,
         userData: req.user,
         makePollActive: poll.isActive,
-        isNew: false
+        isNew: !oldPoll.poll_setting.WEBVotingEnabled && poll.poll_setting.WEBVotingEnabled
       }, (err) => {
         if (err) {
           return res.status(400);
@@ -61,6 +62,17 @@ let editPollInDDB = (req, res) => {
   });
 };
 
+
+const attachOldPollStateToRequest = async (req, res, next) => {
+  try {
+    const poll = await getPoll.getPollByPollIdAndUserIdAsync(req.user.id, req.body.pollId);
+    req.oldPoll = poll;
+    next();
+  } catch (err) {
+    next(err);
+  }
+};
+
 export default function() {
-  return [responseController.checkResponseLimit(), editPollInRDS, editPollInDDB];
+  return [responseController.checkResponseLimit(), attachOldPollStateToRequest, editPollInRDS, editPollInDDB];
 }

@@ -11,11 +11,27 @@
       <div class="row">
         <label>Name</label>
         <span>{{user.name}} <VerifiedIcon v-if="user.sponsor" /></span>
+        <span v-if="user.title" class="title">{{user.title}}</span>
       </div>
       
       <div v-if="user.email && visualSettings.userCardMetaEmail" class="row">
         <label>Email Address</label>
         <span>{{user.email}}</span>
+      </div>
+
+      <div v-if="user.phone" class="row">
+        <label>Phone Number</label>
+        <span>{{user.phone}}</span>
+      </div>
+
+      <div v-if="user.facebookUrl" class="row">
+        <label>Facebook</label>
+        <span><a :href="`https://www.facebook.com/${user.facebookUrl}`" target="_blank">@{{user.facebookUrl}}</a></span>
+      </div>
+
+      <div v-if="user.bio" class="row">
+        <label>Bio</label>
+        <span>{{user.bio}}</span>
       </div>
 
       <hr v-if="showDirectMessageButton" />
@@ -54,6 +70,9 @@ export default {
     showDirectMessageButton() {
       return this.activeChannel.id !== this.user.channelId && this.visualSettings.userDirectMessaging;
     }
+    // formattedPhone() {
+    //   return this.user.phone && this.user.phone.replace(/[^0-9]/g, '').replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3');
+    // }
   },
   methods: {
     ...mapActions([
@@ -106,6 +125,11 @@ span {
   display: block;
   margin: 2px 0 0 0;
   word-break: break-word;
+
+  &.title {
+    font-weight: bold;
+    font-size: 12px;
+  }
 }
 
 hr {

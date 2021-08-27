@@ -9,7 +9,7 @@
     }">
       <div class="v-align">
         <div class="close">
-          <button @click="back()">
+          <button @click="back()" aria-label="Close">
             <fa-icon 
               :icon="['fas', 'angle-left']" 
               size="2x"
@@ -40,7 +40,7 @@
         >
           <span>{{pinnedMessage.value}}</span>
           <span>
-            <button @click="clearPin(pinnedMessage.actionId)">
+            <button @click="clearPin(pinnedMessage.actionId)" aria-label="Clear pin">
               <fa-icon
                 :icon="['fas', 'eye-slash']"  
                 size="lg"
@@ -61,7 +61,7 @@
               type="info"
             />
           </div>
-          <button @click="reload" :disabled="processing">
+          <button @click="reload" :disabled="processing" aria-label="Reload">
             <span class="spinner" v-if="processing">
               <fa-icon
                 icon="spinner" 
