@@ -712,6 +712,7 @@ export default new Vuex.Store({
     },  
     attachParticipantTracks({ dispatch }, participant) {
       participant.tracks.forEach(publication => {
+        console.log('attachTracks', publication);
         dispatch('attachTracks', publication);
       });
 
