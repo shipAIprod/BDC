@@ -47,6 +47,8 @@
           :disabled="true"
         />
       </div>
+
+      <div class="gap"></div>
     </div>
 
     <div class="communicator">
@@ -251,5 +253,9 @@ export default {
     height: 1px;
     background: rgba(0,0,0,0.1);
   }
+}
+
+.gap {
+  height: 5px;
 }
 </style>
