@@ -223,3 +223,36 @@ background-color: #F751D9;
 .style-cryms .form-ask-count {
   font-weight: 300;
 }
+
+.locale-selector_block {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  padding-right: 60px;
+}
+
+.style-nobarriers .grid {
+  background-color: #fff;
+}
+
+.style-nobarriers .form-ask {
+  background-color: #072B31;
+  color: #fff;
+}
+
+.style-nobarriers .form-ask-inner {
+  background-color: #072B31;
+  min-height: 52px
+}
+
+.style-nobarriers .grid-body {
+  padding-bottom: 0;
+}
+
+.style-nobarriers .nav-tabs-simple > li > .nav-link.active {
+  color: #FF7A02;
+}
+
+.style-nobarriers .nav-tabs-simple > li > .nav-link::before {
+  background-color: #FF7A02;
+}

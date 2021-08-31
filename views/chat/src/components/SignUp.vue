@@ -67,7 +67,7 @@
             </div>
           </transition>
 
-          <button type="submit" :disabled="processing">
+          <button type="submit" :disabled="processing" aria-label="Sign in">
             <span class="spinner" v-if="processing">
               <fa-icon
                 icon="spinner" 

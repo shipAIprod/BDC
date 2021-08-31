@@ -40,7 +40,8 @@ const insertPollDataIntoDDB = async ({ poll, user }) => {
       anonymityEnabled: !!poll.poll_setting.anonymousVoting,
       profanityFilterEnabled: !!poll.poll_setting.profanityFilterEnabled,
       options: [],
-      schedule: {}
+      schedule: {},
+      type: poll.type
     },
     TableName: 'poll'
   };
@@ -111,6 +112,9 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
       "templateType": poll.poll_setting.WEBTemplateType || 'list',
       "backgroundName": poll.poll_setting.WEBBackgroundURI || '/8bcf9a0ef6dfe79c43e8ea8347d4a5b357d87433503cf9.90515299.jpg',
       "fontId": poll.poll_setting.fontId || 'Open Sans',
+      "questionTextColor": poll.poll_setting.questionTextColor || '#FFFFFF',
+      "answerBackgroundColor": poll.poll_setting.answerBackgroundColor || '#FFFFFF',
+      "answerTextColor": poll.poll_setting.answerTextColor || '#FFFFFF',
       "cornerStyle": poll.poll_setting.cornerStyle || 'round',
       "isHorizontal": poll.poll_setting.WEBIsHorizontal || false,
       "multiSelect": poll.poll_setting.WEBMultiSelect || false,

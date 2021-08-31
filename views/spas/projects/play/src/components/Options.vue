@@ -10,7 +10,7 @@
   }]">
     <transition-group appear name="option-list" tag="ul">
       <li
-        v-on:click="submitVote(option, $event)"
+        @click="submitVote(option, $event)"
         :class="[`option-list swpoll-vote item${index + 1} showanswer`, {
           active: option.selected,
           selected: option.selected,
@@ -18,12 +18,13 @@
           disabled: !option.selected && selectedMaxOptions
         }]"
         :disabled="(!option.selected && selectedMaxOptions) || view === 'correctAnswer'"
+        :style="{ borderColor: answerBackgroundColor }"
         v-for="(option, index) in options" :key="option.id"
       >
         <div class="swbar">
-          <div class="swbar-bar" :style="{ width: `${option.displayPercent || 0}%` }"></div>
+          <div class="swbar-bar" :style="{ backgroundColor: answerBackgroundColor, width: `${option.displayPercent || 0}%` }"></div>
         </div>
-        <p class="swperc">
+        <p class="swperc" :style="{ color: answerTextColor }">
           <span class="swvalue">{{option.displayPercent || 0}}</span>%
         </p>
         <div v-if="showMultiVote" class="swpoll-check">
@@ -37,10 +38,10 @@
           </svg>
         </div>
         <div v-if="option.formattedImage" class="swimg">
-          <img :src="option.formattedImage" :alt="option.text">
+          <img :src="option.formattedImage" alt="">
         </div>
         <div class="text">
-          <p>{{option.text}}</p>
+          <p :style="{ color: answerTextColor }">{{option.text}}</p>
         </div>
       </li>
     </transition-group>
@@ -51,7 +52,7 @@
       <NextButton v-if="votingComplete && WEBNextType === 'poll'" />
     </transition>
     <transition appear name="story-button">
-      <StoryButton v-if="votingComplete && WEBNextType === 'storyLink'" />
+      <StoryButton v-if="votingComplete && WEBNextType === 'storyLink' && WEBResultsEnabled" />
     </transition>
   </section>
 </template>
@@ -86,7 +87,10 @@ export default {
       'WEBNextType',
       'WEBOnPollClosing',
       'WEBResultsEnabled',
-      'isActive'
+      'isActive',
+      'answerTextColor',
+      'answerBackgroundColor',
+      'WEBStoryLinkURL'
     ]),
     ...mapState('voter', [
       'authType',
@@ -142,6 +146,9 @@ export default {
       if (!this.showMultiVote && option.nextLink) {
         window.location.href = option.nextLink;
       }
+      if (this.WEBNextType === 'storyLink' && !this.WEBResultsEnabled && this.WEBStoryLinkURL) {
+        window.location.href = this.WEBStoryLinkURL;
+      }
     }
   },
   created() {
@@ -180,7 +187,7 @@ ul {
   align-items: center;
   position: relative;
   color: var(--answer-color);
-  box-shadow: inset 0 0 0 var(--answer-borderwidth) var(--answer-bordercolor);
+  border: 1px solid #fff;
   transition: transform 900ms cubic-bezier(0.230, 1.000, 0.320, 1.000),
               box-shadow 350ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   border-radius: var(--answer-radius);
@@ -333,6 +340,7 @@ ul {
   &.selected {
     color: var(--answer-active);
     box-shadow: none;
+
     &:focus {
       color: var(--answer-active);
     }
