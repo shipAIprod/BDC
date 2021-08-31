@@ -33,7 +33,7 @@
 
       <div class="divider">
         <div class="wrap" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
-          <span>{{`${sortedReplies.length} ${sortedReplies.length === 1 ? 'Reply' : 'Replies'}`}}
+          <span>{{`${sortedReplies.length} ${sortedReplies.length === 1 ? 'Reply' : 'Replies'}`}}</span>
         </div>
         <div class="line"></div>
       </div>
