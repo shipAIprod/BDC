@@ -5,7 +5,7 @@ sgMail.setApiKey(config.SENDGRID_API_KEY);
 
 const RECIPIENT_EMAILS = { 'leads': process.env.leadsMail, 'sales': process.env.salesMail, };
 
-export const sendEmail = ({ subject, body, email, attachment }, cb) => {
+export const sendEmail = async ({ subject, body, email, attachment }) => {
   const message = {
     to: email,
     from: {
@@ -29,15 +29,14 @@ export const sendEmail = ({ subject, body, email, attachment }, cb) => {
     ];
   }
 
-  sgMail.send(message, (error, result) => {
-    if (error) {
-      console.log('sendEmail failed:', error.message);
-    }
-    cb(error, result ? result[0] : {});
-  });
+  const result = await sgMail.send(message);
+
+  return result
+    ? result[0]
+    : { statusCode: 200, body: {} };
 };
 
-export function listRequest(req, res) {
+export const listRequest = async (req, res) => {
   try {
     const { email: message, type:  subject, list } = req.body;
     if (typeof message !== 'string' || message.length > 320 ||
@@ -46,20 +45,19 @@ export function listRequest(req, res) {
       return res.status(400).end();
     }
     const email =  !list ? process.env.marketingMail : RECIPIENT_EMAILS[list];
-    sendEmail({
+    const response = await sendEmail({
       subject,
       body: message,
       email
-    }, (err, response) =>
-      res.status(response.statusCode).end()
-    );
+    });
+    res.status(response.statusCode).end();
   } catch (error) {
     console.log('Error in the listRequest function', error);
     res.status(400).json({ error: 'Error while sending an email'});
   }
 }
 
-export function forgotPassword(req, res) {
+export const forgotPassword = async (req, res) => {
   const name = ''; // don't give away their name
   const subject = 'Password Reset Request';
   const URL = config.passwordResetLink + req.data.resetCode;
@@ -84,7 +82,6 @@ export function forgotPassword(req, res) {
               Thanks, <br>
               Swift Support`;
 
-  sendEmail({subject, body, email: req.user.email}, (err, response) => {
-    !res.headersSent && res.status(response.statusCode).json(response.body);
-  });
-}
+  const response = await sendEmail({subject, body, email: req.user.email});
+  res.status(response.statusCode).json(response.body);
+};

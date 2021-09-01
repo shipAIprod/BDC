@@ -17,10 +17,10 @@ export const getCountryByCode = (code) => countriesList.countries[code];
 
 export const getCountriesList = () => sortBy(countries, ['name']);
 
-export const sendRequestMessage = (userEmail, country) => new Promise((resolve) => {
-  sendEmail({
+export const sendRequestMessage = async (userEmail, country) => {
+  return await sendEmail({
     subject: 'SMS Country Support',
     body: `${userEmail} requested SMS support for ${country}.`,
     email: process.env.marketingMail
-  }, (err, response) => resolve(response));
-});
+  });
+};

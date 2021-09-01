@@ -1,6 +1,6 @@
 import * as EmailController from '../../api/email/email.controller';
 
-export const sendPlanChangeEmail = ({ subject, user, plan }) => {
+export const sendPlanChangeEmail = async ({ subject, user, plan }) => {
   const { id: userId, name: userName, email: email } = user;
   const planName = `[${plan.name}][${plan.location}][${plan.userStatus}][${plan.length}]`;
   const planId = plan.id;
@@ -12,12 +12,9 @@ export const sendPlanChangeEmail = ({ subject, user, plan }) => {
               New plan name - ${planName} <br>
               New plan id - ${planId}<br>
               `;
-  EmailController.sendEmail({
+  await EmailController.sendEmail({
     subject,
     body,
     email: process.env.supportMail
-  }, (err, response) => {
-
-    // res.status(response.statusCode).json(response.body);
   });
 };

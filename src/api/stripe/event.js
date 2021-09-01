@@ -2,7 +2,6 @@ import Stripe from 'stripe';
 import Invoice from './invoice';
 import Customer from './customer';
 import Plan from './plan';
-import registrationApi from '../registration';
 import * as userLib from '../../lib/users';
 import * as planLib from '../../lib/plans';
 
@@ -59,13 +58,14 @@ const injest = async (req, res, next) => {
           const user = await userLib.getByCustomerId(event.data.object.customer);
           const plan = await planLib.getPlanById(event.data.object.metadata.planId);
           plan.previousPlan = await planLib.getPlanById(user.planId);
-          registrationApi.onPlanUpgrade(user, plan, () => {});
+          await planLib.onPlanUpgrade(user, plan);
         } catch (error) {
           console.log('Failed to upgrade user:', error);
           return res.status(400).end();
         }
       break;
     }
+    res.sendStatus(200);
   }
   catch (err) {
     console.log('Failed to parse Stripe Event:', err);

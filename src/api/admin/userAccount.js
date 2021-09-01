@@ -312,7 +312,7 @@ const setUserProperty = async (req, res, next) => {
 };
 
 export const getVotersInfo = (req, res) => {
-  const userId = req.query.userId;
+  const { userId } = req.query;
   if (!userId) {
     return errorResponse(res, {
       status: 400,

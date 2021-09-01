@@ -66,7 +66,7 @@ export const create = [
         }
       } = req;
 
-      EmailController.sendEmail({
+      await EmailController.sendEmail({
         subject: `${name} invited you to join Swift Polling!`,
         email,
         body: `Hi <br><br>
@@ -90,15 +90,8 @@ export const create = [
 
         Thanks, <br>
         Swift Support`
-      }, (err) =>
-        err ?
-        next(new BallotError({
-          message: err,
-          id: 'INVITE_EMAIL',
-          status: 500
-        })):
-        res.sendStatus(200)
-      );
+      });
+      res.sendStatus(200);
     } catch (e) {
       next(e);
     }

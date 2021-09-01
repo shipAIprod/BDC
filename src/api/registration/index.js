@@ -31,10 +31,13 @@ const DDBThroughput = {
   prod: 30
 };
 
-const unsubscribePlan = (req, res) => {
-  Subscription.cancel(req.user.user_setting.stripeSubscriptionId, (err) => {
-    res.status(err ? 400 : 200).end();
-  });
+const unsubscribePlan = async (req, res, next) => {
+  try {
+    await Subscription.cancel(req.user.user_setting.stripeSubscriptionId);
+    res.sendStatus(200);
+  } catch (err) {
+    next(err);
+  }
 };
 
 const validateCardParameters = [
@@ -370,7 +373,7 @@ const giveInitialPlan = async (req, res, next) => {
     await usersLib.updatePlanId(userId, freePlan.id);
     req.data.planId = freePlan.id;
     req.data.id = userId;
-    emailLib.sendPlanChangeEmail({
+    await emailLib.sendPlanChangeEmail({
       subject: 'New user registered',
       user: req.data,
       plan: freePlan
