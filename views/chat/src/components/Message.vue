@@ -31,7 +31,7 @@
             {{emoji}}
           </button>
           <button 
-            v-if="!reply && activeChannel.type === 'group'"
+            v-if="isAdmin && !reply && activeChannel.type === 'group'"
             class="icon"
             aria-label="Delete"
             type="button"
@@ -45,7 +45,7 @@
           <button
             class="icon pin"
             aria-label="Pin"
-            v-if="activeChannel.type === 'group'"
+            v-if="isAdmin"
             type="button"
             @click="pin"
           >
