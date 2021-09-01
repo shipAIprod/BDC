@@ -409,6 +409,12 @@ export default {
 
     .actions {
 
+      @media only screen and (max-width: 768px) {
+        position: static;
+        top: auto;
+        text-align: right;
+      }
+
       button {
 
         &.reaction {
