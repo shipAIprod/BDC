@@ -43,18 +43,6 @@
             />
           </button>
           <button
-            class="icon pin"
-            aria-label="Pin"
-            v-if="isAdmin"
-            type="button"
-            @click="pin"
-          >
-            <fa-icon
-              :icon="['fas', 'thumbtack']"
-              size="sm"
-            />
-          </button>
-          <button
             v-if="!reply"
             class="icon reply"
             aria-label="Reply"
@@ -63,6 +51,17 @@
           >
             <fa-icon
               :icon="['fas', 'comments']"
+              size="sm"
+            />
+          </button>
+          <button
+            class="icon pin"
+            aria-label="Pin"
+            type="button"
+            @click="pin"
+          >
+            <fa-icon
+              :icon="['fas', 'thumbtack']"
               size="sm"
             />
           </button>
@@ -371,10 +370,10 @@ export default {
     .actions {
 
       button.pin {
-        opacity: 1;
-        display: inline-block;
-        color: rgba(47, 49, 56, 1);
-        cursor: default;
+        opacity: 1 !important;
+        display: inline-block !important;
+        color: rgba(47, 49, 56, 1) !important;
+        cursor: default !important;
       }
     }
   }
@@ -395,8 +394,8 @@ export default {
     .actions {
       
       button {
-        display: inline-block;
-        cursor: pointer;
+        display: inline-block !important;
+        cursor: pointer !important;
       }
     }
   }
