@@ -111,7 +111,7 @@ section {
   left: 100%;
   bottom: 0;
   width: calc(100% - 100px);
-  z-index: 1; 
+  z-index: 2; 
   border-left: 1px solid #eaebef;
   box-sizing: border-box;
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
