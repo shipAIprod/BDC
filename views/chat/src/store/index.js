@@ -295,9 +295,8 @@ export default new Vuex.Store({
     },
     addChannelMessageActions(state, { channelId, actions }) {
       const channel = state.channels.find(({ id }) => id === channelId);
-      const filteredActions = channel.actions.filter(({ actionId }) => !actions.map(({ actionId }) => actionId).includes(actionId));
-      if (channel && filteredActions.length) {
-        channel.actions = [...channel.actions, ...filteredActions];
+      if (channel) {
+        channel.actions = [...channel.actions, ...actions];
       }
     },
     removeChannelMessageAction(state, { channelId, actionId }) {
