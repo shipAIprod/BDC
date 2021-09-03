@@ -38,7 +38,7 @@
         <div class="line"></div>
       </div>
 
-      <div v-for="reply in sortedReplies" :key="reply.actionId">
+      <div v-for="reply in sortedReplies" :key="reply.actionId" ref="vsl">
         <Message 
           :text="reply.value"
           :time="reply.actionId"
@@ -93,7 +93,12 @@ export default {
       return this.messageActionsById({
         channelId: this.activeChannel.id,
         messageId: this.activeMessageId
-      }).filter((action) => (action.type === 'reply'));
+      }).filter((action) => (action.type === 'reply')).map((action) => {
+        return {
+          ...action,
+          value: action.value.substring(action.value.indexOf(':')+1)
+        }
+      });
     }
   },
   methods: {
@@ -102,6 +107,17 @@ export default {
     ]),
     back() {
       this.setDrawerOpen(false);
+    }
+  },
+  created() {
+    window.addEventListener('scroll', this.handleScroll);
+  },
+  destroyed() {
+
+  },
+  updated() {
+    if (this.$refs.vsl) {
+      this.$refs.vsl.scrollToBottom();
     }
   }
 }
