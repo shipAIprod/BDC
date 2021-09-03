@@ -95,7 +95,7 @@ import { Picker, EmojiIndex } from 'emoji-mart-vue-fast';
 import EmojiNameMap from 'emoji-name-map';
 import { mapActions, mapGetters, mapState } from 'vuex';
 import 'emoji-mart-vue-fast/css/emoji-mart.css';
-import { uuid } from 'uuidv4';
+import { v4 as uuidv4 } from 'uuid';
 
 const COLONS_REGEX = /:[^:\s]*(?:::[^:\s]*)*:/g;
 const CUSTOM_EMOJIS = {
@@ -254,7 +254,7 @@ export default {
             messageId: this.activeMessageId,
             channelId: this.activeChannel.id,
             type: 'reply',
-            value: `${uuid()}:${this.message}`
+            value: `${uuidv4()}:${this.message}`
           });
         } else {
           this.sendMessage({
