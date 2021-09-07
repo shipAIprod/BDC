@@ -374,6 +374,10 @@ export default {
         display: inline-block !important;
         color: rgba(47, 49, 56, 1) !important;
         cursor: default !important;
+
+        &:hover {
+          background: none !important;
+        }
       }
     }
   }
@@ -396,6 +400,10 @@ export default {
       button {
         display: inline-block !important;
         cursor: pointer !important;
+
+        &:hover {
+          background: rgba(234, 235, 239, 0.5) !important;
+        }
       }
     }
   }
