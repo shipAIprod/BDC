@@ -114,6 +114,7 @@ section {
   z-index: 2; 
   border-left: 1px solid #eaebef;
   box-sizing: border-box;
+  transform: translate3d(0, 0, 0);
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
     padding: 20px 20px 0;
 
