@@ -118,7 +118,7 @@ section {
 .drawer {
   position: absolute; 
   top: 0;
-  left: 100%;
+  left: 0;
   bottom: 0;
   width: 100%;
   z-index: 2; 
@@ -148,6 +148,11 @@ section {
       left 1ms ease-out 250ms;
   }
 
+  &.loaded {
+    left: 100%;
+    width: calc(100% - 100px);
+  }
+
   &.open {
     left: 100px;
 
@@ -157,10 +162,6 @@ section {
 
       transition: opacity 250ms ease-out;
     }
-  }
-
-  &.loaded {
-    width: calc(100% - 100px);
   }
 }
 </style>
