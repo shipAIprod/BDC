@@ -9,7 +9,7 @@
       </div>
       <div class="spacer"></div>
     </div>
-    <div v-if="loaded" class="drawer" :class="{ loaded, open: activeMessageId && drawerOpen }" :style="{ 
+    <div class="drawer" :class="{ open: activeMessageId && drawerOpen }" :style="{ 
       backgroundColor: visualSettings.bodyBackgroundColor,
       borderLeftColor: visualSettings.channelHeaderBorderColor, 
       borderLeftWidth: visualSettings.channelHeaderBorderWidth
@@ -34,11 +34,6 @@ export default {
     Communicator,
     MessageDetail
   },
-  data() {
-    return {
-      loaded: false
-    }
-  },
   computed: {
     ...mapGetters([
       'visualSettings'
@@ -55,11 +50,6 @@ export default {
     closeDrawer() {
       this.setDrawerOpen(false);
     }
-  },
-  mounted() {
-    setTimeout(() => {
-      this.loaded = true;
-    }, 100);
   }
 }
 </script>
@@ -69,8 +59,6 @@ section {
   position: relative;
   width: 100%;
   height: 100%;
-  transform: translate3d(0, 0, 0);
-  -moz-transform: translate3d(0, 0, 0);
 }
 
 .history {
@@ -120,14 +108,12 @@ section {
 .drawer {
   position: relative; 
   top: 0;
-  left: 100%;
+  right: -100%;
   bottom: 0;
   width: calc(100% - 100px);
   z-index: 2; 
   border-left: 1px solid #eaebef;
   box-sizing: border-box;
-  transform: translate3d(0, 0, 0);
-  -moz-transform: translate3d(0, 0, 0);
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
     padding: 20px 20px 0;
 
@@ -136,7 +122,7 @@ section {
     padding-right: 16px;
   }
 
-  transition: left 250ms ease-out,
+  transition: right 250ms ease-out,
     opacity 250ms ease-out;
   
   .overlay {
@@ -154,7 +140,7 @@ section {
   }
 
   &.open {
-    left: 100px;
+    right: 0;
 
     .overlay {
       left: -1000px;
