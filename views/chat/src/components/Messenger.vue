@@ -59,6 +59,8 @@ section {
   position: relative;
   width: 100%;
   height: 100%;
+  transform: translate3d(0, 0, 0);
+  -moz-transform: translate3d(0, 0, 0);
 }
 
 .history {
@@ -115,7 +117,7 @@ section {
   border-left: 1px solid #eaebef;
   box-sizing: border-box;
   transform: translate3d(0, 0, 0);
-  opacity: 0;
+  -moz-transform: translate3d(0, 0, 0);
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
     padding: 20px 20px 0;
 
@@ -143,8 +145,7 @@ section {
 
   &.open {
     left: 100px;
-    opacity: 1;
-    
+
     .overlay {
       left: -1000px;
       opacity: 1;
