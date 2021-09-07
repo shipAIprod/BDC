@@ -9,7 +9,7 @@
       </div>
       <div class="spacer"></div>
     </div>
-    <div class="drawer" :class="{ open: activeMessageId && drawerOpen }" :style="{ 
+    <div class="drawer" :class="{ open: drawerOpen }" :style="{ 
       backgroundColor: visualSettings.bodyBackgroundColor,
       borderLeftColor: visualSettings.channelHeaderBorderColor, 
       borderLeftWidth: visualSettings.channelHeaderBorderWidth
@@ -106,9 +106,9 @@ section {
 }
 
 .drawer {
-  position: relative; 
+  position: absolute; 
   top: 0;
-  right: -100%;
+  left: 100%;
   bottom: 0;
   width: calc(100% - 100px);
   z-index: 2; 
@@ -122,8 +122,7 @@ section {
     padding-right: 16px;
   }
 
-  transition: right 250ms ease-out,
-    opacity 250ms ease-out;
+  transition: left 250ms ease-out;
   
   .overlay {
     position: absolute;
@@ -140,7 +139,7 @@ section {
   }
 
   &.open {
-    right: 0;
+    left: 100px;
 
     .overlay {
       left: -1000px;
