@@ -9,7 +9,7 @@
       </div>
       <div class="spacer"></div>
     </div>
-    <div class="drawer" :class="{ open: drawerOpen }" :style="{ 
+    <div class="drawer" :class="{ open: activeMessageId && drawerOpen }" :style="{ 
       backgroundColor: visualSettings.bodyBackgroundColor,
       borderLeftColor: visualSettings.channelHeaderBorderColor, 
       borderLeftWidth: visualSettings.channelHeaderBorderWidth
