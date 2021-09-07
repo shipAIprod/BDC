@@ -244,11 +244,11 @@ export default {
     submit(e) {
       e.stopPropagation();
       e.preventDefault();
-      if(!this.message.length && !this.attachment) {
+      if(!this.message.trim().length && !this.attachment) {
         return;
       }
 
-      if(!this.message.length && this.reply) {
+      if(!this.message.trim().length && this.reply) {
         return;
       }
 
