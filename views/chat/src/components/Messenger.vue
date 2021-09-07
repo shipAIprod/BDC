@@ -115,6 +115,7 @@ section {
   border-left: 1px solid #eaebef;
   box-sizing: border-box;
   transform: translate3d(0, 0, 0);
+  opacity: 0;
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
     padding: 20px 20px 0;
 
@@ -123,7 +124,8 @@ section {
     padding-right: 16px;
   }
 
-  transition: left 250ms ease-out;
+  transition: left 250ms ease-out,
+    opacity 250ms ease-out;
   
   .overlay {
     position: absolute;
@@ -141,7 +143,8 @@ section {
 
   &.open {
     left: 100px;
-
+    opacity: 1;
+    
     .overlay {
       left: -1000px;
       opacity: 1;
