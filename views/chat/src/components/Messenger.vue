@@ -9,7 +9,7 @@
       </div>
       <div class="spacer"></div>
     </div>
-    <div class="drawer" :class="{ open: activeMessageId && drawerOpen }" :style="{ 
+    <div v-if="loaded" class="drawer" :class="{ loaded, open: activeMessageId && drawerOpen }" :style="{ 
       backgroundColor: visualSettings.bodyBackgroundColor,
       borderLeftColor: visualSettings.channelHeaderBorderColor, 
       borderLeftWidth: visualSettings.channelHeaderBorderWidth
@@ -34,6 +34,11 @@ export default {
     Communicator,
     MessageDetail
   },
+  data() {
+    return {
+      loaded: false
+    }
+  },
   computed: {
     ...mapGetters([
       'visualSettings'
@@ -50,6 +55,11 @@ export default {
     closeDrawer() {
       this.setDrawerOpen(false);
     }
+  },
+  mounted() {
+    setTimeout(() => {
+      this.loaded = true;
+    }, 100);
   }
 }
 </script>
@@ -108,7 +118,7 @@ section {
 }
 
 .drawer {
-  position: absolute; 
+  position: relative; 
   top: 0;
   left: 100%;
   bottom: 0;
