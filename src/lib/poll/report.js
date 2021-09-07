@@ -85,8 +85,8 @@ const generateCSVFile = (polls) => {
   return json2csvParser.parse(polls);
 };
 
-const sendEmailWithPollList = (csv, period) =>
-  EmailController.sendEmail({
+const sendEmailWithPollList = async (csv, period) => {
+  await EmailController.sendEmail({
     subject: `Polls created during the last ${period}`,
     body: `New polls from the last ${period}`,
     email: process.env.marketingMail,
@@ -94,7 +94,8 @@ const sendEmailWithPollList = (csv, period) =>
       data: csv,
       type: 'text/csv',
     }
-  }, function() {});
+  });
+};
 
 export const sendReport = async (period='week') => {
   let periodInMilliseconds = 7 * 24 * 60 * 60 * 1000; // 7 days

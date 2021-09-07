@@ -18,8 +18,8 @@ import userSettings from '../../controllers/user/settings';
 import * as responseLimitLib from '../responseLimit';
 import userEventCode from '../../controllers/user/eventCode';
 import * as emailLib from '../email';
-import UserUpdate from '../../controllers/user/update';
 import * as pollLib from '../../lib/poll';
+import * as userLib from '../users';
 
 const planResponseLimitId = 1;
 const planParticipantLimitId = 2;
@@ -240,20 +240,16 @@ export const getPlanById = async (planId) => {
   }
 };
 
-export const onPlanUpgrade = (user, plan, cb) => {
-  UserUpdate(
-    user,
-    ['planId'],
-    [plan.id],
-    async () => {
-      updateLimitAndSendPlanChangedEmail({ user, plan }, (err) =>
-        cb(err || null)
-      );
-    },
-    () => {
-      cb('User plan was not changed');
-    }
-  );
+export const onPlanUpgrade = async (user, plan) => {
+  try {
+    await userLib.updatePlanId(user.id, plan.id);
+    await updateLimitAndSendPlanChangedEmail({ user, plan });
+  } catch (err) {
+    throw new BallotError({
+      message: err,
+      id: 'ON_PLAN_UPGRADE'
+    });
+  }
 };
 
 export const assignWebOnlyPlan = async (userId) => {
@@ -414,57 +410,42 @@ export const updatePollTextReplies = async (userId) => {
   await processTextReplyUpdates(polls);
 };
 
-export const switchToFreePlan = (user, plan, cb) => {
+export const switchToFreePlan = async (user, plan) => {
   if (user.planId === plan.id) {
-    return cb(null);
+    return;
   }
-  UserUpdate(
-    user,
-    ['planId'],
-    [plan.id],
-    () => {
-      updateLimitAndSendPlanChangedEmail({ user, plan }, (err) =>
-        cb(err || null)
-      );
-    },
-    () => {
-      cb(true);
-    }
-  );
+
+  await userLib.updatePlanId(user.id, plan.id);
+  await updateLimitAndSendPlanChangedEmail({ user, plan });
 };
 
-export const updateLimitAndSendPlanChangedEmail = ({ user, plan }, cb) => {
-  Subscription.cancel(user.user_setting.stripeSubscriptionId, async (err) => {
-    console.log('updateLimitAndSendPlanChangedEmail', err, user, plan);
-    if (err) {
-      return cb(err);
+export const updateLimitAndSendPlanChangedEmail = async ({ user, plan }) => {
+  await Subscription.cancel(user.user_setting.stripeSubscriptionId);
+
+  if (plan.id > 2 && plan.id !== 8) {
+    await updatePollTextReplies(user.id);
+  }
+  if (!plan.recurring) {
+    await userSettings.updateActivatingDate(user.id, plan.length);
+    await userSettings.resetDeactivatingDate(user.id);
+    if (plan.length === 'year') {
+      plan.responses *= 12;
     }
-    if (plan.id > 2 && plan.id !== 8) {
-      await updatePollTextReplies(user.id);
+    if (plan.previousPlan.name === 'Free') {
+      plan.responses -= plan.previousPlan.responses;
+      plan.clearUsedResponses = true;
     }
-    if (!plan.recurring) {
-      await userSettings.updateActivatingDate(user.id, plan.length);
-      await userSettings.resetDeactivatingDate(user.id);
-      if (plan.length === 'year') {
-        plan.responses *= 12;
-      }
-      if (plan.previousPlan.name === 'Free') {
-        plan.responses -= plan.previousPlan.responses;
-        plan.clearUsedResponses = true;
-      }
-      await responseLimitLib.updateLimit({ plan, userId: user.id });
-    }
-    if (plan.previousPlan.name === 'Web Only') {
-      await userEventCode.assignNew({
-        userId: user.id
-      });
-    }
-    emailLib.sendPlanChangeEmail({
-      subject: 'User changed plan',
-      user,
-      plan
+    await responseLimitLib.updateLimit({ plan, userId: user.id });
+  }
+  if (plan.previousPlan.name === 'Web Only') {
+    await userEventCode.assignNew({
+      userId: user.id
     });
-    cb(null);
+  }
+  await emailLib.sendPlanChangeEmail({
+    subject: 'User changed plan',
+    user,
+    plan
   });
 };
 

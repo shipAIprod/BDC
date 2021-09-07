@@ -125,7 +125,7 @@ export const pollSettings = async (pollId, data) => {
       generalLimit: voteLimit,
       generalLimitPeriod: voteLimitPeriod,
       textReply,
-      WEBVotingEnabled: !!data.WEB,
+      WEBVotingEnabled: !!sources.WEB,
       WEBTemplateName: WEB.selectedTemplate,
       WEBBackgroundURI: WEB.selectedBackground,
       fontId: WEB.fontId,

@@ -291,13 +291,11 @@ const deleteFromCoreTables = (userId) =>
     deleteFromAuthUser(userId)
   ]);
 
-const notifyTeam = (user) => {
-  EmailController.sendEmail({
+const notifyTeam = async (user) => {
+  await EmailController.sendEmail({
     subject: `User Deleted ${user.email}`,
     body: `All data for this user has been removed.`,
     email: process.env.supportMail
-  }, (err, response) => {
-    //
   });
 };
 
@@ -328,7 +326,7 @@ const processDeletion = async (userId) => {
       await deleteQuestions(pollIds);
       await deleteFromCoreTables(userId);
       await releaseEventCode(userInfo.eventCode);
-      notifyTeam(userInfo);
+      await notifyTeam(userInfo);
     }
   } catch (error) {
     throw new BallotError({

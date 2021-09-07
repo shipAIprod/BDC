@@ -9,7 +9,7 @@ export const getCountries = (req, res, next) => {
   }
 };
 
-export const requestPhoneNumber = (req, res, next) => {
+export const requestPhoneNumber = async (req, res, next) => {
   try {
     const { countryCode } = req.query;
     const { email } = req.user;
@@ -24,7 +24,7 @@ export const requestPhoneNumber = (req, res, next) => {
 
     const country = countryLib.getCountryByCode(countryCode);
 
-    countryLib.sendRequestMessage(email, country.name);
+    await countryLib.sendRequestMessage(email, country.name);
 
     res.sendStatus(204);
   } catch (err) {

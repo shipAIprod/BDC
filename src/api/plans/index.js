@@ -114,17 +114,8 @@ export const changePlan = async (req, res, next) => {
     plan.previousPlan = await planLib.getPlanById(currentPlanId);
 
     if (plan.price === 0) {
-      return planLib.switchToFreePlan(user, plan, (err) => {
-        if (err) {
-          return next(new BallotError({
-            message: err,
-            id: 'GET_PLAN_LIMIT',
-            statusCode: 400
-          }));
-        } else {
-          res.send({});
-        }
-      });
+      await planLib.switchToFreePlan(user, plan);
+      return res.send({});
     }
 
     const { customerId } = await Customer.getOrCreateCustomerId(
@@ -142,42 +133,25 @@ export const changePlan = async (req, res, next) => {
       });
     }
 
-    const onStripeOpComplete = async (error, response = {}) => {
-      if (error) {
-        return next(new BallotError({
-          message: error,
-          id: 'GET_PLAN_LIMIT',
-          statusCode: 400
-        }));
-      }
+    if (recurring) {
+      const subscription = await Subscription.create({
+        customer: customerId,
+        user,
+        plan,
+        coupon,
+      });
 
-      if ((response.trial || {}).active) {
+      if ((subscription.trial || {}).active) {
         await insertNotification.new({
-          text: `Your new plan (${plan.name}), will kick in ${Math.round(response.trial.time/60/60/24)} days, when your current plan expires`,
+          text: `Your new plan (${plan.name}), will kick in ${Math.round(subscription.trial.time/60/60/24)} days, when your current plan expires`,
           url: null,
           userIds: [userId]
         });
       }
 
-      planLib.onPlanUpgrade(user, plan, (error) => {
-        if (error) {
-          return next(new BallotError({
-            message: error,
-            id: 'GET_PLAN_LIMIT',
-            statusCode: 400
-          }));
-        }
-        res.send({});
-      });
-    };
+      await planLib.onPlanUpgrade(user, plan);
 
-    if (recurring) {
-      Subscription.create({
-        customer: customerId,
-        user,
-        plan,
-        coupon,
-      }, onStripeOpComplete);
+      res.send({});
     } else {
       res.send(await stripePaymentProviderLib.oneTimeCharge(user, plan, customerId, coupon));
     }
@@ -186,15 +160,11 @@ export const changePlan = async (req, res, next) => {
   }
 };
 
-export const unsubscribePlan = (req, res, next) => {
-  Subscription.cancel(req.user.user_setting.stripeSubscriptionId, (err) => {
-    if (err) {
-      return next(new BallotError({
-        message: err,
-        id: 'PLAN_UNSUBSCRIBE',
-        statusCode: 400
-      }));
-    }
+export const unsubscribePlan = async (req, res, next) => {
+  try {
+    await Subscription.cancel(req.user.user_setting.stripeSubscriptionId);
     res.sendStatus(200);
-  });
+  } catch (err) {
+    next(err);
+  }
 };
