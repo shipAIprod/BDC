@@ -59,7 +59,7 @@ export default {
   mounted() {
     setTimeout(() => {
       this.loaded = true;
-    }, 100);
+    }, 1000);
   }
 }
 </script>
