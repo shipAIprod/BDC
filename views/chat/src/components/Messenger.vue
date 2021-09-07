@@ -9,7 +9,7 @@
       </div>
       <div class="spacer"></div>
     </div>
-    <div class="drawer" :class="{ open: drawerOpen }" :style="{ 
+    <div class="drawer" :class="{ loaded, open: drawerOpen }" :style="{ 
       backgroundColor: visualSettings.bodyBackgroundColor,
       borderLeftColor: visualSettings.channelHeaderBorderColor, 
       borderLeftWidth: visualSettings.channelHeaderBorderWidth
@@ -34,6 +34,11 @@ export default {
     Communicator,
     MessageDetail
   },
+  data() {
+    return {
+      loaded: false
+    }
+  },
   computed: {
     ...mapGetters([
       'visualSettings'
@@ -50,6 +55,11 @@ export default {
     closeDrawer() {
       this.setDrawerOpen(false);
     }
+  },
+  mounted() {
+    setTimeout(() => {
+      this.loaded = true;
+    }, 100);
   }
 }
 </script>
@@ -110,7 +120,7 @@ section {
   top: 0;
   left: 100%;
   bottom: 0;
-  width: calc(100% - 100px);
+  width: 100%;
   z-index: 2; 
   border-left: 1px solid #eaebef;
   box-sizing: border-box;
@@ -147,6 +157,10 @@ section {
 
       transition: opacity 250ms ease-out;
     }
+  }
+
+  &.loaded {
+    width: calc(100% - 100px);
   }
 }
 </style>
