@@ -284,7 +284,7 @@ export default new Vuex.Store({
     },
     setActiveMessageId(state, messageId) {
       state.activeMessageId = messageId;
-      state.drawerOpen = true;
+      state.drawerOpen = !!messageId;
     },
     setDrawerOpen(state, isOpen) {
       state.drawerOpen = isOpen;
