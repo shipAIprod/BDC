@@ -110,15 +110,15 @@ export default {
     }
   },
   created() {
-    window.addEventListener('scroll', this.handleScroll);
+    // window.addEventListener('scroll', this.handleScroll);
   },
   destroyed() {
 
   },
   updated() {
-    if (this.$refs.vsl) {
-      this.$refs.vsl.scrollToBottom();
-    }
+    // if (this.$refs.vsl) {
+    //   this.$refs.vsl.scrollToBottom();
+    // }
   }
 }
 </script>
