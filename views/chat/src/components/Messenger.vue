@@ -9,7 +9,7 @@
       </div>
       <div class="spacer"></div>
     </div>
-    <div class="drawer" :class="{ loaded, open: drawerOpen }" :style="{ 
+    <div class="drawer" :class="{ open: drawerOpen }" :style="{ 
       backgroundColor: visualSettings.bodyBackgroundColor,
       borderLeftColor: visualSettings.channelHeaderBorderColor, 
       borderLeftWidth: visualSettings.channelHeaderBorderWidth
@@ -57,9 +57,9 @@ export default {
     }
   },
   mounted() {
-    setTimeout(() => {
-      this.loaded = true;
-    }, 1000);
+    // setTimeout(() => {
+    //   this.loaded = true;
+    // }, 1000);
   }
 }
 </script>
@@ -118,9 +118,9 @@ section {
 .drawer {
   position: absolute; 
   top: 0;
-  left: 0;
+  left: 100%;
   bottom: 0;
-  width: 100%;
+  width: calc(100% - 100px);
   z-index: 2; 
   border-left: 1px solid #eaebef;
   box-sizing: border-box;
@@ -148,10 +148,10 @@ section {
       left 1ms ease-out 250ms;
   }
 
-  &.loaded {
-    left: 100%;
-    width: calc(100% - 100px);
-  }
+  // &.loaded {
+  //   left: 100%;
+  //   width: calc(100% - 100px);
+  // }
 
   &.open {
     left: 100px;
