@@ -248,6 +248,10 @@ export default {
         return;
       }
 
+      if(!this.message.length && this.reply) {
+        return;
+      }
+
       try {
         if (this.reply) {
           this.createAction({
