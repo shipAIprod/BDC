@@ -116,9 +116,12 @@ export default {
 
   },
   updated() {
-    // if (this.$refs.vsl) {
-    //   this.$refs.vsl.scrollToBottom();
-    // }
+    if (this.$refs.vsl) {
+      this.$refs.vsl.scrollIntoView({
+        behavior: "smooth",
+        block: "end"
+      });
+    }
   }
 }
 </script>
