@@ -118,10 +118,9 @@ export default {
   updated() {
     if (this.$refs.vsl) {
       console.log('go');
-      this.$refs.vsl.scrollIntoView({
-        behavior: "smooth",
-        block: "end"
-      });
+      this.$nextTick(() => {
+        window.scrollTo(0, this.$refs.vsl.scrollHeight);
+      })
     }
   }
 }
