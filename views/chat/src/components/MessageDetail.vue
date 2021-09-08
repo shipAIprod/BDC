@@ -114,19 +114,15 @@ export default {
       this.setDrawerOpen(false);
     },
     scrollToBottom() {
-      const container = this.$refs.vsl.scrollHeight;
+      const container = this.$refs.vsl;
       container.scrollTop = container.scrollHeight;
     }
   },
-  created() {
-    // window.addEventListener('scroll', this.handleScroll);
-  },
-  destroyed() {
-
-  },
+  created() { },
+  destroyed() { },
   updated() {
     if (this.$refs.vsl) {
-      console.log('go', this.$refs.vsl.scrollHeight);
+      console.log('go');
       this.scrollToBottom();
     }
   }
