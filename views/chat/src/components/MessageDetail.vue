@@ -20,7 +20,7 @@
       </div>
     </div>
 
-    <div class="content">
+    <div class="content" ref="vsl">
       <Message 
         :text="activeMessage.text"
         :pinned="activeMessage.pinned"
@@ -38,7 +38,7 @@
         <div class="line"></div>
       </div>
 
-      <div v-for="reply in sortedReplies" :key="reply.actionId" ref="vsl">
+      <div v-for="reply in sortedReplies" :key="reply.actionId">
         <Message 
           :text="reply.value"
           :time="reply.actionId"
