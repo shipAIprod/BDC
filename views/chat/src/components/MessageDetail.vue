@@ -101,12 +101,21 @@ export default {
       });
     }
   },
+  watch: {
+    activeMessageId(newVal) {
+      newVal && this.scrollToBottom();
+    }
+  },
   methods: {
     ...mapMutations([
       'setDrawerOpen'
     ]),
     back() {
       this.setDrawerOpen(false);
+    },
+    scrollToBottom() {
+      const container = this.$refs.vsl.scrollHeight;
+      container.scrollTop = container.scrollHeight;
     }
   },
   created() {
@@ -117,10 +126,8 @@ export default {
   },
   updated() {
     if (this.$refs.vsl) {
-      console.log('go');
-      this.$nextTick(() => {
-        window.scrollTo(0, this.$refs.vsl.scrollHeight);
-      })
+      console.log('go', this.$refs.vsl.scrollHeight);
+      this.scrollToBottom();
     }
   }
 }
