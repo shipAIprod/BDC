@@ -117,6 +117,7 @@ export default {
   },
   updated() {
     if (this.$refs.vsl) {
+      console.log('go');
       this.$refs.vsl.scrollIntoView({
         behavior: "smooth",
         block: "end"

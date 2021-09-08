@@ -409,7 +409,8 @@ export default {
   }
 
   &.isReply {
-
+    background: none;
+    
     &:hover {
       background: none;
     }
