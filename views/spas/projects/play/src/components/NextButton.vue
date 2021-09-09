@@ -52,12 +52,15 @@ button {
   border: none;
   border-radius: var(--button-radius);
   display: block;
-  width: 100%;
   background-color: var(--button-bg);
   color: var(--button-color);
   cursor: pointer;
   opacity: 0;
   outline: none;
+  width: 100%;
+  margin: 0 auto;
+  min-width: 100px;
+  word-break: break-all;
 
   &:disabled {
     cursor: not-allowed;

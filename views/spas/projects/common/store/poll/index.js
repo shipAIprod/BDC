@@ -22,7 +22,7 @@ const state = {
   generalLimit: 1,
   fontId: 'Open Sans',
   questionTextColor: '#FFFFFF',
-  answerBackgroundColor: '#FFFFFF',
+  answerBackgroundColor: '#ffffff4d',
   answerTextColor: '#FFFFFF',
   WEBIsHorizontal: false,
   WEBMultiSelect: false,
@@ -573,6 +573,9 @@ export default {
               fontId: state.previewData.poll_setting.fontId,
               WEBIsHorizontal: state.previewData.poll_setting.WEBIsHorizontal,
               WEBMultiSelect: state.previewData.poll_setting.WEBMultiSelect,
+              questionTextColor: state.previewData.poll_setting.questionTextColor,
+              answerBackgroundColor: state.previewData.poll_setting.answerBackgroundColor,
+              answerTextColor: state.previewData.poll_setting.answerTextColor,
               cornerStyle: state.previewData.poll_setting.cornerStyle
             },
             poll_questions: [{

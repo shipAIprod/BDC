@@ -1,7 +1,7 @@
 <template>
   <section :class="{ isScrollable }">
     <div class="actions">
-      <button class="icon" @click="$emit('close')">
+      <button class="icon" @click="$emit('close')" aria-label="Close">
         <fa-icon
           :icon="['fas', 'times']"
           size="lg"

@@ -1,6 +1,6 @@
 <template>
   <section :class="{ fontLoaded }">
-    <h2>{{ question }}</h2>
+    <h2 :style="{ color: questionTextColor }">{{ question }}</h2>
   </section>
 </template>
 
@@ -13,7 +13,8 @@ export default {
   computed: {
     ...mapState('poll', [
       'question',
-      'fontLoaded'
+      'fontLoaded',
+      'questionTextColor'
     ])
   }
 };

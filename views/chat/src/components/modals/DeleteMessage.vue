@@ -5,7 +5,7 @@
         <h6>Delete Message</h6>
       </div>
       <div class="actions">
-        <button class="icon" @click="$emit('close')">
+        <button class="icon" @click="$emit('close')" aria-label="Close">
           <fa-icon
             :icon="['fas', 'times']"
             size="lg"
@@ -17,8 +17,8 @@
       <p>Are you sure you want to delete this message? This cannot be undone.</p>
     </div>
     <div class="foot">
-      <button class="close" @click="$emit('close')">Cancel</button>
-      <button class="error" @click="deleteMessage">Delete</button>
+      <button class="close" @click="$emit('close')" aria-label="Cancel">Cancel</button>
+      <button class="error" @click="deleteMessage" aria-label="Delete">Delete</button>
     </div>
   </section>
 </template>

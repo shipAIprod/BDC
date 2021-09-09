@@ -38,6 +38,7 @@ const editPollInRDS = async (req, res, next) => {
 const editPollInDDB = async (req, res, next) => {
   try {
     const {
+      oldPoll,
       user: { id: userId },
       body: {
         pollId,
@@ -69,7 +70,7 @@ const editPollInDDB = async (req, res, next) => {
       poll,
       userData: req.user,
       makePollActive: poll.isActive,
-      isNew: false
+      isNew: !oldPoll.poll_setting.WEBVotingEnabled && poll.poll_setting.WEBVotingEnabled
     });
 
     res.send({ pollId: req.body.pollId });
@@ -78,4 +79,21 @@ const editPollInDDB = async (req, res, next) => {
   }
 };
 
-export const editPoll = [responseLimitApi.checkResponseLimit, editPollInRDS, editPollInDDB];
+const attachOldPollStateToRequest = async (req, res, next) => {
+  try {
+    const {
+      body: {
+        pollId
+      },
+      user: {
+        id: userId
+      }
+    } = req;
+    req.oldPoll = await pollLib.get.byIdAndUserId(pollId, userId);
+    next();
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const editPoll = [responseLimitApi.checkResponseLimit, attachOldPollStateToRequest, editPollInRDS, editPollInDDB];
