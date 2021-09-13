@@ -11,6 +11,7 @@ router.post('/image/:type',
   assetApi.associate,
   assetApi.getMetaData
 );
+
 router.delete('/:assetId',
   assetApi.remove,
   assetApi.removeFromPolls

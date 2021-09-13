@@ -65,6 +65,7 @@ button {
   opacity: 0;
   border: 1px solid var(--answer-color);
   outline: none;
+  border: 1px solid var(--answer-color);
 
   &:disabled {
     cursor: not-allowed;

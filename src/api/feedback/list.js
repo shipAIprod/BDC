@@ -465,7 +465,6 @@ export const getAudienceQACSV = async (req, res, next) => {
             dataRow.push(reply.message, replyTime);
           }
         }
-
         builder.addLineData(dataRow);
       }
     }

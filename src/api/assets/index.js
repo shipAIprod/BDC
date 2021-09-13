@@ -5,7 +5,6 @@ import md5 from 'md5';
 import Request from 'request';
 import sharp from 'sharp';
 import csv from 'csvtojson';
-
 import * as controller from '../../controllers/asset';
 import clients from '../event/clients';
 import * as assetLib from '../../lib/assets';
@@ -95,7 +94,7 @@ const checkType = (req, res, next) => {
   }
 };
 
-const uploadImageToBucket = (bucketName) => 
+const uploadImageToBucket = (bucketName) =>
   multer({
     storage: multerS3({
       fileFilter: imageFileFilter,

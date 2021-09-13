@@ -8,7 +8,6 @@ import getUsers from '../../controllers/user/get';
 import Customer from '../../controllers/payment/customer';
 import insertNotification from '../../controllers/notification/insert';
 import Subscription from '../../controllers/payment/subscription';
-import registrationApi from '../registration';
 import * as userTemplateLib from '../../lib/userTemplates';
 import * as appsumoLib from '../../lib/appsumo';
 import { hashCode } from '../../lib/utils';

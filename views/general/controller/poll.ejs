@@ -187,11 +187,20 @@ var Poll = (function() {
     }
   }
 
+  function normalizeData() {
+    const options = ((pollInfo || {}).poll_questions || [{}])[0].poll_options || [];
+    if (!options.length) return;
+    options.forEach(function(option) {
+      option.image = option.image || option.optionImage;
+    });
+  }
+
   function parseFullPollInfo(data) {
     if(isNewTemplate(data)) {
       return window.location.reload(true);
     }
     pollInfo = data;
+    normalizeData();
     requestId = (data && data.id) || 0;
   }
 
@@ -386,6 +395,13 @@ var Poll = (function() {
        !newPollInfo.poll_questions.length) {
       return;
     }
+
+    if (pollInfo.poll_setting.stayTunedBackground !== newPollInfo.poll_setting.stayTunedBackground
+      || pollInfo.poll_setting.stayTunedTemplate !== newPollInfo.poll_setting.stayTunedTemplate
+    ) {
+      return true;
+    }
+
     isNewPoll = true;
     if(lastTemplateName !== newPollInfo.poll_setting.WEBTemplateName &&
       viewType !== 'on-air') {

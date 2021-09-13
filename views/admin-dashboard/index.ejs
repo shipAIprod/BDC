@@ -360,6 +360,38 @@
 
       <hr>
 
+      <div class="container user-info">
+        <div class="form-group">
+          <div class="row">
+            <div class="col-md-5 col-sm-5 col-lg-5">
+              <label for="file-phone-numbers">Upload CSV with phone numbers</label>
+              <input id="file-phone-numbers" type="file" name="filename" />
+            </div>
+          </div>
+          <div class="note-text">
+            Note: Phone numbers will be read from the first column only.
+            Shouldn't contain special characters and should already have 1 (US code) prefix added
+          </div>
+          <div>
+            <button id="upload-phone-numbers" class="btn btn-success">Save</button>
+          </div>
+        </div>
+        <br>
+        <div class="form-group">
+          <label for="remove-phone-numbers">Remove phone number</label>
+          <div class="row">
+            <div class="col-md-4 col-sm-4 col-lg-4">
+              <input id="inbound-phone" type="text" name="remove-phone" class="form-control " />
+            </div>
+            <div class="col-md-2 col-sm-2 col-lg-2 offset-md-2 offset-sm-2 offset-lg-2">
+              <button class="btn btn-danger" id="remove-inbound-phone">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <hr>
       <div class="container send-notifications">
         <h2>Notify Users</h2>
         <div class="form-group">

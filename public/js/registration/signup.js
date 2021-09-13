@@ -60,6 +60,9 @@ function browserCheck() {
 
 function initSignUpPage(officeReady) {
   selectedPlanId = getQueryParam('planId');
+  if (selectedPlanId) {
+    BrowserStorage.set('planId', selectedPlanId);
+  }
   inviteCode = getQueryParam('code');
   appsumoCode = getAppsumoCode();
   const email = getQueryParam('email');
@@ -72,7 +75,7 @@ function initSignUpPage(officeReady) {
     .val(email)
     .attr('disabled', true);
   }
-  if(officeReady) {
+  if (officeReady) {
     env = 'ppt';
   } else {
     perpetualLogin();
@@ -100,13 +103,9 @@ function initSignUpPage(officeReady) {
 
   $('#facebook-btn').on('click', function(e) {
     e.preventDefault();
-    selectedPlanId = getQueryParam('planId');
-    if(selectedPlanId) {
-      BrowserStorage.set('planId', selectedPlanId);
-    }
     inviteCode && BrowserStorage.set('inviteCode', inviteCode);
     appsumoCode && BrowserStorage.set('appsumoCode', appsumoCode);
-    if(env === 'ppt') {
+    if (env === 'ppt') {
       Authentication.facebookAuth(true);
     } else {
       setAuthorizationParameters('facebook', 'signup', env);
@@ -116,13 +115,9 @@ function initSignUpPage(officeReady) {
 
   $('#google-btn').on('click', function(e) {
     e.preventDefault();
-    selectedPlanId = getQueryParam('planId');
-    if(selectedPlanId) {
-      BrowserStorage.set('planId', selectedPlanId);
-    }
     inviteCode && BrowserStorage.set('inviteCode', inviteCode);
     appsumoCode && BrowserStorage.set('appsumoCode', appsumoCode);
-    if(env === 'ppt') {
+    if (env === 'ppt') {
       Authentication.googleAuth(true);
     } else {
       setAuthorizationParameters('google', 'signup', env);
@@ -155,7 +150,7 @@ function hasSpecialCharacter(password) {
 }
 
 function isCorrectLength(password) {
-  return password.length >= 8;
+  return password.length >= 8 && password.length <= 72;
 }
 
 function requestCreateUser($form, recaptchaToken) {
@@ -234,7 +229,7 @@ function checkAuthorization(cb) {
 
 function attemptLogin(errCb) {
   checkAuthorization(function(err, data) {
-    if(err) {
+    if (err) {
       return errCb && errCb(err);
     }
     onSignIn(data);
