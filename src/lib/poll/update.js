@@ -118,6 +118,11 @@ export const pollSettings = async (pollId, data) => {
       FB,
       WEB = {}
     } = data;
+
+    const WEBStoryLinkText = WEB.nextType === 'storyLink' && WEB.storyLinkURL && !WEB.storyLinkText && WEB.resultsEnabled
+      ? 'Continue'
+      : WEB.storyLinkText;
+
     return await PollSettings.update({
       pollId,
       anonymousVoting,
@@ -134,7 +139,7 @@ export const pollSettings = async (pollId, data) => {
       fontProvider: WEB.fontProvider,
       WEBWidgetVoting: WEB.widgetVoting,
       WEBStoryLinkURL: WEB.storyLinkURL,
-      WEBStoryLinkText: WEB.storyLinkText,
+      WEBStoryLinkText,
       WEBStoryLinkImage: WEB.storyLinkImage,
       WEBNextLinkButtonTitle: WEB.nextLinkButtonTitle,
       WEBNextPollId: WEB.nextPollId,
@@ -150,6 +155,9 @@ export const pollSettings = async (pollId, data) => {
       stayTunedBackground: WEB.stayTunedBackground,
       WEBCallToActionText: WEB.callToActionText,
       WEBCallToActionSelectedBackground: WEB.callToActionSelectedBackground,
+      questionTextColor: WEB.questionTextColor,
+      answerBackgroundColor: WEB.answerBackgroundColor,
+      answerTextColor: WEB.answerTextColor,
       scheduled,
       scheduledStart,
       scheduledStop,
