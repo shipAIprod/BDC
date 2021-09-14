@@ -27,7 +27,8 @@ export const isUserTemplate = (userId, templateId, cb) => {
 
 export const getUserTemplateIds = async (userId) => {
   try {
-    return await getUserTemplates(userId).map(({ templateId }) => templateId);
+    return (await getUserTemplates(userId))
+      .map(({ templateId }) => templateId);
   } catch (err) {
     throw new BallotError({
       id:'GET_USER_TEMPLATES_IDS',
