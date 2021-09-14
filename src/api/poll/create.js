@@ -125,7 +125,10 @@ const checkIfActivePollExist = async (req, res, next) => {
 const createPollInMedias = async (req, res, next) => {
   const ERROR_ID = 'CREATE_POLL_IN_MEDIAS';
   try {
-    if (!req.body.sources || !Object.keys(req.body.sources).length) {
+    const {
+      sources
+    } = req.body;
+    if (!sources || ! Object.keys(sources).filter(key => sources[key]).length) {
       throw new BallotError({
         id: ERROR_ID,
         message: 'no_source_selected',
@@ -133,7 +136,7 @@ const createPollInMedias = async (req, res, next) => {
       });
     }
 
-    if ((req.body.sources.FB || {}).type === 'hashtag') {
+    if ((sources.FB || {}).type === 'hashtag') {
       await createFBPoll(req.userId, req.body);
     }
     next();
