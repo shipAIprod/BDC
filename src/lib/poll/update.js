@@ -153,6 +153,7 @@ export const pollSettings = async (pollId, data) => {
       WEBOnPollClosing: WEB.onPollClosing,
       stayTunedTemplate: WEB.stayTunedTemplate,
       stayTunedBackground: WEB.stayTunedBackground,
+      cornerStyle: WEB.cornerStyle,
       WEBCallToActionText: WEB.callToActionText,
       WEBCallToActionSelectedBackground: WEB.callToActionSelectedBackground,
       questionTextColor: WEB.questionTextColor,
