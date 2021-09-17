@@ -345,13 +345,17 @@ function onVotesSubmissionComplete(data, optionId) {
 function switchToResults(optionId) {
   if(noResults) return;
   $('body').addClass('show-results');
+console.log('switchToResults');
   showUserVote && $('.results-section .result-item[data-option="' + optionId + '"]').addClass('result-item--selected');
   View.showResults();
   setTimeout(initAnimateBars, 900);
 }
 
 function thankYouForVoting() {
-  $('.thankyou-end').addClass('roll-in');
+  $('body').hasClass('custom-thank-you') ?
+    $('body').addClass('show-thank-you') :
+    $('.thankyou-end').addClass('roll-in');
+
 }
 
 function showResults() {

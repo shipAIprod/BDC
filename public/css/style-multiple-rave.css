@@ -584,7 +584,8 @@ button:focus {
 .embed .footer .logo {
     position: static;
 }
-.embed.show-results .main-content {
+.embed.show-results .main-content,
+.embed.show-thank-you .main-content {
     margin-left: -100%;
 }
 
@@ -1601,20 +1602,29 @@ button:focus {
 .show-results .overlay-chart {
     left: 0;
 }
+.show-results .thank-you-section {
+  display: none;
+}
 
-.show-results .bg {
+.show-results .bg,
+.show-thank-you .bg {
     left: -20%;
 }
 
+.thank-you-section .body {
+  z-index: 100;
+  opacity: 1;
+}
 
-
-.show-results .main-content--scrollable {
+.show-results .main-content--scrollable,
+.show-thank-you .main-content--scrollable {
   left: 0;
   transform: scale(.7);
   opacity: 0;
   visibility: hidden;
 }
-.show-results .overlay--scrollable.overlay-chart {
+.show-results .overlay--scrollable.overlay-chart,
+.show-thank-you .overlay--scrollable.overlay-chart {
   transform: scale(1);
   visibility: visible;
   opacity: 1;
@@ -1623,7 +1633,12 @@ button:focus {
     transform: scale(1.25);
 }
 
+.show-thank-you .thank-you-section {
+  left: 0;
 
+  display: table;
+  height: 100%;
+}
 
 
 .overlay {
