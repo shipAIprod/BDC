@@ -499,7 +499,8 @@ button:focus {
 .embed .footer .logo {
     position: static;
 }
-.embed.show-results .main-content {
+.embed.show-results .main-content,
+.embed.show-thank-you .main-content {
     margin-left: -100%;
 
     opacity: 0;
@@ -1459,7 +1460,8 @@ button:focus {
     height: 100%;
 }
 
-.show-results .main-content {
+.show-results .main-content,
+.show-thank-you .main-content {
     left: -100%;
 }
 
@@ -1469,20 +1471,26 @@ button:focus {
     display: table;
     height: 100%;
 }
+.show-results .thank-you-section {
+  display: none;
+}
 
-.show-results .bg {
+.show-results .bg,
+.show-thank-you .bg {
     left: -20%;
 }
 
 
 
-.show-results .main-content--scrollable {
+.show-results .main-content--scrollable,
+.show-thank-you .main-content--scrollable {
   left: 0;
   transform: scale(.7);
   opacity: 0;
   visibility: hidden;
 }
-.show-results .overlay--scrollable.overlay-chart {
+.show-results .overlay--scrollable.overlay-chart,
+.show-thank-you .overlay--scrollable.overlay-chart {
   transform: scale(1);
   visibility: visible;
   opacity: 1;
@@ -1492,7 +1500,12 @@ button:focus {
 }
 
 
+.show-thank-you .thank-you-section {
+  left: 0;
 
+  display: table;
+  height: 100%;
+}
 
 .overlay {
     position: fixed;
@@ -1556,11 +1569,11 @@ button:focus {
 .overlay--scrollable .body::-webkit-scrollbar {
     width: 4px;
 }
- 
+
 .overlay--scrollable .body::-webkit-scrollbar-track {
     background-color: rgba(0,0,0,.3);
 }
- 
+
 .overlay--scrollable .body::-webkit-scrollbar-thumb {
     background-color: rgba(255,255,255,.65);
 }
@@ -2259,7 +2272,7 @@ button:focus {
     .nav-tabs > li > a {
         font-size: 12px;
     }
-    
+
     .multiple-bold .result-item p {
         font-size: 16px;
     }
@@ -2269,8 +2282,8 @@ button:focus {
     .multiple-bold .overlay .head .small {
         font-size: 10px;
     }
-    
-    .multiple-bold .bar, 
+
+    .multiple-bold .bar,
     .multiple-bold .overlay--scrollable .bar {
         border-radius: 8px;
     }
@@ -2288,11 +2301,11 @@ button:focus {
     .overlay .foot-logo img {
         max-width: 110px;
     }
-    
+
     .multiple-bold .main-content--scrollable .header p {
         font-size: 18px;
     }
-    
+
     .multiple-bold-alt .result-item {
         position: relative;
         padding-left: 40px;
@@ -2303,7 +2316,7 @@ button:focus {
         margin-top: 6px;
         box-shadow: 0 0 0 2px rgba(0,0,0,.25);
     }
-    
+
 }
 
 
@@ -2334,7 +2347,7 @@ button:focus {
         font-size: 1.3rem;
         padding: 10px 12px;
     }
-    
+
 }
 
 .start .question {
@@ -2358,4 +2371,9 @@ button:focus {
 
 .templates {
     display: none;
+}
+
+.thank-you-section .body {
+  z-index: 100;
+  opacity: 1;
 }
