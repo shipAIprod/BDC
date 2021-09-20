@@ -118,7 +118,7 @@ section {
 .drawer {
   position: absolute; 
   top: 0;
-  left: 100%;
+  left: 1000px;
   bottom: 0;
   width: calc(100% - 100px);
   z-index: 2; 
