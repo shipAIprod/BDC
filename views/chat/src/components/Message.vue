@@ -31,7 +31,7 @@
             {{emoji}}
           </button>
           <button 
-            v-if="!reply && activeChannel.type === 'group'"
+            v-if="isAdmin && !reply && activeChannel.type === 'group'"
             class="icon"
             aria-label="Delete"
             type="button"
@@ -39,18 +39,6 @@
           >
             <fa-icon
               :icon="['fas', 'trash']"
-              size="sm"
-            />
-          </button>
-          <button
-            class="icon pin"
-            aria-label="Pin"
-            v-if="activeChannel.type === 'group'"
-            type="button"
-            @click="pin"
-          >
-            <fa-icon
-              :icon="['fas', 'thumbtack']"
               size="sm"
             />
           </button>
@@ -63,6 +51,17 @@
           >
             <fa-icon
               :icon="['fas', 'comments']"
+              size="sm"
+            />
+          </button>
+          <button
+            class="icon pin"
+            aria-label="Pin"
+            type="button"
+            @click="pin"
+          >
+            <fa-icon
+              :icon="['fas', 'thumbtack']"
               size="sm"
             />
           </button>
@@ -385,10 +384,14 @@ export default {
     .actions {
 
       button.pin {
-        opacity: 1;
-        display: inline-block;
-        color: rgba(47, 49, 56, 1);
-        cursor: default;
+        opacity: 1 !important;
+        display: inline-block !important;
+        color: rgba(47, 49, 56, 1) !important;
+        cursor: default !important;
+
+        &:hover {
+          background: none !important;
+        }
       }
     }
   }
@@ -409,8 +412,12 @@ export default {
     .actions {
       
       button {
-        display: inline-block;
-        cursor: pointer;
+        display: inline-block !important;
+        cursor: pointer !important;
+
+        &:hover {
+          background: rgba(234, 235, 239, 0.5) !important;
+        }
       }
     }
   }
@@ -425,12 +432,19 @@ export default {
   }
   
   &.isReply {
-
+    background: none;
+    
     &:hover {
       background: none;
     }
 
     .actions {
+
+      @media only screen and (max-width: 768px) {
+        position: static;
+        top: auto;
+        text-align: right;
+      }
 
       button {
 

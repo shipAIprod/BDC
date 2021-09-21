@@ -345,7 +345,7 @@ export default new Vuex.Store({
     },
     setActiveMessageId(state, messageId) {
       state.activeMessageId = messageId;
-      state.drawerOpen = true;
+      state.drawerOpen = !!messageId;
     },
     setDrawerOpen(state, isOpen) {
       state.drawerOpen = isOpen;
@@ -354,10 +354,14 @@ export default new Vuex.Store({
       const channel = state.channels.find(({ id }) => id === channelId);
       channel.error = true;
     },
-    addChannelMessageActions(state, { channelId, actions }) {
+    addChannelMessageActions(state, { channelId, actions, nextTimeToken }) {
       const channel = state.channels.find(({ id }) => id === channelId);
       if (channel) {
         channel.actions = [...channel.actions, ...actions];
+
+        if (nextTimeToken) {
+          channel.actionNextTimeToken = nextTimeToken;
+        }
       }
     },
     removeChannelMessageAction(state, { channelId, actionId }) {
@@ -803,21 +807,23 @@ export default new Vuex.Store({
         }
       });
     },
-    async addChannelMessageActionsPage({ state, commit, getters }, channelId) {
+    async addChannelMessageActionsPage({ state, commit, getters, dispatch }, channelId) {
       try {
         const channel = getters.channelById(channelId);
         if (channel) {
           const {
-            data: actions
+            data: actions,
+            start: nextTimeToken
           } = await state.chatApi.getMessageActions({
             channel: channelId,
             stringifiedTimeToken: true,
-            start: channel.nextTimeToken,
+            start: channel.actionNextTimeToken,
             count: HISTORY_PAGE_SIZE
           });
 
           commit('addChannelMessageActions', {
             channelId,
+            nextTimeToken,
             actions: actions.map((action) => {
               return {
                 type: action.type,
@@ -828,6 +834,11 @@ export default new Vuex.Store({
               }
             })
           });
+          
+          console.log(channelId, actions.length, nextTimeToken);
+          if (actions.length > 0 && actions.length < 100) {
+            await dispatch('addChannelMessageActionsPage', channelId);
+          }
         }
       } catch (e) {
         Sentry.captureException(e);

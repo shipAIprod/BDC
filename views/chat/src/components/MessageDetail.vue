@@ -20,7 +20,7 @@
       </div>
     </div>
 
-    <div class="content">
+    <div class="content" ref="vsl">
       <Message 
         :text="activeMessage.text"
         :pinned="activeMessage.pinned"
@@ -33,7 +33,7 @@
 
       <div class="divider">
         <div class="wrap" :style="{ backgroundColor: visualSettings.bodyBackgroundColor }">
-          <span>{{`${sortedReplies.length} ${sortedReplies.length === 1 ? 'Reply' : 'Replies'}`}}
+          <span>{{`${sortedReplies.length} ${sortedReplies.length === 1 ? 'Reply' : 'Replies'}`}}</span>
         </div>
         <div class="line"></div>
       </div>
@@ -93,7 +93,17 @@ export default {
       return this.messageActionsById({
         channelId: this.activeChannel.id,
         messageId: this.activeMessageId
-      }).filter((action) => (action.type === 'reply'));
+      }).filter((action) => (action.type === 'reply')).map((action) => {
+        return {
+          ...action,
+          value: action.value.substring(action.value.indexOf(':')+1)
+        }
+      });
+    }
+  },
+  watch: {
+    activeMessageId(newVal) {
+      newVal && this.scrollToBottom();
     }
   },
   methods: {
@@ -102,6 +112,18 @@ export default {
     ]),
     back() {
       this.setDrawerOpen(false);
+    },
+    scrollToBottom() {
+      const container = this.$refs.vsl;
+      container.scrollTop = container.scrollHeight;
+    }
+  },
+  created() { },
+  destroyed() { },
+  updated() {
+    if (this.$refs.vsl) {
+      console.log('go');
+      this.scrollToBottom();
     }
   }
 }

@@ -190,7 +190,17 @@ export default {
   },
   computed: {
     pinnedMessages() {
-      return this.activeChannel.actions
+      const actionIds = [];
+      const actions = [];
+      [...this.activeChannel.actions].reverse().forEach((action) => {
+        if (!actionIds.includes(action.actionId)) {
+          actionIds.push(action.actionId);
+          actions.push(action);
+        }
+      });
+
+      return actions
+        .reverse()
         .filter((action) => action.type === 'pin')
         .filter((action) => !this.clearedPins.includes(action.actionId));
     },

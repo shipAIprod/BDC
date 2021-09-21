@@ -27,6 +27,8 @@
     "pubnub": "^4.29.9",
     "regenerator-runtime": "^0.13.7",
     "twilio-video": "^2.15.2",
+    "uuid": "^8.3.2",
+    "uuidv4": "^6.2.12",
     "vue": "^2.6.11",
     "vue-chat-scroll": "^1.4.0",
     "vue-js-modal": "^2.0.0-rc.6",

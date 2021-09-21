@@ -34,6 +34,11 @@ export default {
     Communicator,
     MessageDetail
   },
+  data() {
+    return {
+      loaded: false
+    }
+  },
   computed: {
     ...mapGetters([
       'visualSettings'
@@ -50,6 +55,11 @@ export default {
     closeDrawer() {
       this.setDrawerOpen(false);
     }
+  },
+  mounted() {
+    // setTimeout(() => {
+    //   this.loaded = true;
+    // }, 1000);
   }
 }
 </script>
@@ -111,13 +121,14 @@ section {
   left: 100%;
   bottom: 0;
   width: calc(100% - 100px);
-  z-index: 1; 
+  z-index: 2; 
   border-left: 1px solid #eaebef;
   box-sizing: border-box;
   box-shadow: 0 4px 16px rgba(60, 40, 40, 0.12);
     padding: 20px 20px 0;
 
   @media only screen and (max-width: 768px) {
+    position: fixed;
     padding-left: 16px;
     padding-right: 16px;
   }
@@ -137,6 +148,11 @@ section {
     transition: opacity 250ms ease-out,
       left 1ms ease-out 250ms;
   }
+
+  // &.loaded {
+  //   left: 100%;
+  //   width: calc(100% - 100px);
+  // }
 
   &.open {
     left: 100px;
