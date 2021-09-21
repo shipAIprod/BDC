@@ -118,10 +118,9 @@ section {
 .drawer {
   position: absolute; 
   top: 0;
-  left: 100% !important;
+  left: 100%;
   bottom: 0;
-  // width: calc(100% - 100px);
-  width: 100%;
+  width: calc(100% - 100px);
   z-index: 2; 
   border-left: 1px solid #eaebef;
   box-sizing: border-box;
@@ -129,6 +128,7 @@ section {
     padding: 20px 20px 0;
 
   @media only screen and (max-width: 768px) {
+    position: fixed;
     padding-left: 16px;
     padding-right: 16px;
   }
