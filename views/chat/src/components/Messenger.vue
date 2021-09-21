@@ -118,9 +118,10 @@ section {
 .drawer {
   position: absolute; 
   top: 0;
-  left: 1000px;
+  left: 100% !important;
   bottom: 0;
-  width: calc(100% - 100px);
+  // width: calc(100% - 100px);
+  width: 100%;
   z-index: 2; 
   border-left: 1px solid #eaebef;
   box-sizing: border-box;
