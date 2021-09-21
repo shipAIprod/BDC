@@ -653,7 +653,7 @@ export default new Vuex.Store({
         }
       });
     },
-    async addChannelMessageActionsPage({ state, commit, getters }, channelId) {
+    async addChannelMessageActionsPage({ state, commit, getters, dispatch }, channelId) {
       try {
         const channel = getters.channelById(channelId);
         if (channel) {
@@ -681,7 +681,7 @@ export default new Vuex.Store({
             })
           });
           
-          console.log(channelId, actions.length, nextTimeTokens);
+          console.log(channelId, actions.length, nextTimeToken);
           if (actions.length > 0 && actions.length < 100) {
             await dispatch('addChannelMessageActionsPage', channelId);
           }
