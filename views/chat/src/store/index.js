@@ -659,7 +659,7 @@ export default new Vuex.Store({
         if (channel) {
           const {
             data: actions,
-            end: nextTimeToken
+            start: nextTimeToken
           } = await state.chatApi.getMessageActions({
             channel: channelId,
             stringifiedTimeToken: true,
