@@ -45,6 +45,7 @@
           :sender="userById(reply.userUuid)"
           :channelId="activeMessage.channelId"
           :disabled="true"
+          :showTime="true"
         />
       </div>
 

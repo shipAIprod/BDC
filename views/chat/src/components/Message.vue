@@ -126,7 +126,8 @@ export default {
     'time',
     'channelId',
     'reply',
-    'disabled'
+    'disabled',
+    'showTime'
   ],
   data() {
     return {
@@ -176,9 +177,19 @@ export default {
       return reactions;
     },
     formattedTime() {
-      return this.reply
-        ? this.$moment(this.time/10000).format('YYYY-MM-DD h:mm A')
-        : this.$moment(this.time/10000).format('h:mm A')
+      if (this.showTime) {
+        const date = this.$moment(this.$moment(this.time/10000).format('YYYY-MM-DD'));
+        switch(this.diffDays(date)) {
+          case 0:
+            return 'Today';
+          case 1:
+            return 'Yesterday';
+          default:
+            return date.format('dddd, MMMM Do');
+        }
+      } else {
+        return this.$moment(this.time/10000).format('h:mm A');
+      }
     },
     isPinned() {
       return this.messageActionsById({
