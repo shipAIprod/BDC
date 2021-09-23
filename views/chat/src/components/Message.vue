@@ -177,7 +177,7 @@ export default {
       return reactions;
     },
     formattedTime() {
-      if (this.showTime) {
+      if (this.showTime || this.reply) {
         const date = this.$moment(this.$moment(this.time/10000).format('YYYY-MM-DD'));
         let formatted = '';
         switch(this.diffDays(date)) {
