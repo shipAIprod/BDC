@@ -179,17 +179,18 @@ export default {
     formattedTime() {
       if (this.showTime) {
         const date = this.$moment(this.$moment(this.time/10000).format('YYYY-MM-DD'));
+        let formatted = '';
         switch(this.diffDays(date)) {
           case 0:
-            return 'Today';
+            formatted = 'Today';
           case 1:
-            return 'Yesterday';
+            formatted = 'Yesterday';
           default:
-            return date.format('dddd, MMMM Do');
+            formatted = date.format('dddd, MMMM Do');
         }
-      } else {
-        return this.$moment(this.time/10000).format('h:mm A');
       }
+
+      return `${formatted}, ${this.$moment(this.time/10000).format('h:mm A')}`;
     },
     isPinned() {
       return this.messageActionsById({
