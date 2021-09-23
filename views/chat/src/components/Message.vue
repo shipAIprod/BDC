@@ -183,14 +183,18 @@ export default {
         switch(this.diffDays(date)) {
           case 0:
             formatted = 'Today';
+            break;
           case 1:
             formatted = 'Yesterday';
+            break;
           default:
             formatted = date.format('dddd, MMMM Do');
         }
+
+        return `${formatted}, ${this.$moment(this.time/10000).format('h:mm A')}`;
       }
 
-      return `${formatted}, ${this.$moment(this.time/10000).format('h:mm A')}`;
+      return this.$moment(this.time/10000).format('h:mm A');
     },
     isPinned() {
       return this.messageActionsById({
