@@ -218,6 +218,9 @@ export default {
       'createAdminAction',
       'removeAdminAction'
     ]),
+    diffDays(date) {
+      return this.$moment(new Date(),'HH').diff(date, 'days');
+    },
     async openReply() {
       this.setActiveMessageId(this.time);
     },
