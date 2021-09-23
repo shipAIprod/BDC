@@ -19,7 +19,7 @@
           <UserCard :user="sender" />
         </div>
         <div class="overlay"></div>
-        <span class="time">{{time/10000 | moment('h:mm A')}}</span>
+        <span class="time">{{formattedTime}}</span>
         <div class="actions" v-if="!disabled">
           <button 
             aria-label="React with emoji"
@@ -174,6 +174,11 @@ export default {
         reactions[action.value].value++;
       });
       return reactions;
+    },
+    formattedTime() {
+      return this.reply
+        ? this.$moment(this.time/10000).format('YYYY-MM-DD h:mm A')
+        : this.$moment(this.time/10000).format('h:mm A')
     },
     isPinned() {
       return this.messageActionsById({
