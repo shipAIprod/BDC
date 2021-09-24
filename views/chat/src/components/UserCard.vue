@@ -45,7 +45,7 @@
         </a>
         <a class="button">
           <fa-icon
-            :icon="['fas', 'microphone-alt']"
+            :icon="['fas', 'phone']"
             size="sm"
           />
         </a>

@@ -40,6 +40,7 @@ import {
   faSearch,
   faReply,
   faIcons,
+  faVideo,
   faMicrophoneAlt
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
@@ -72,6 +73,7 @@ library.add(faEyeSlash);
 library.add(faSearch);
 library.add(faReply);
 library.add(faIcons);
+library.add(faVideo);
 library.add(faMicrophoneAlt);
 Vue.component('fa-icon', FontAwesomeIcon);
 
