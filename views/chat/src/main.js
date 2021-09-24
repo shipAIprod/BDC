@@ -39,7 +39,8 @@ import {
   faEyeSlash,
   faSearch,
   faReply,
-  faIcons
+  faIcons,
+  faMicrophoneAlt
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import linkify from 'vue-linkify';
@@ -71,6 +72,7 @@ library.add(faEyeSlash);
 library.add(faSearch);
 library.add(faReply);
 library.add(faIcons);
+library.add(faMicrophoneAlt);
 Vue.component('fa-icon', FontAwesomeIcon);
 
 Vue.use(VModal);
