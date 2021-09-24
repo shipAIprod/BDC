@@ -38,7 +38,7 @@
         <div class="line"></div>
       </div>
 
-      <div v-for="reply in sortedReplies" :key="reply.actionId">
+      <div v-for="(reply, index) in sortedReplies" :key="index">
         <Message 
           :text="reply.value"
           :time="reply.actionId"
