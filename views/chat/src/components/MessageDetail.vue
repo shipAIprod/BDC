@@ -119,11 +119,16 @@ export default {
       container.scrollTop = container.scrollHeight;
     }
   },
-  created() { },
+  mounted() { 
+    if (this.$refs.vsl) {
+      console.log('mounted');
+      this.scrollToBottom();
+    }
+  },
   destroyed() { },
   updated() {
     if (this.$refs.vsl) {
-      console.log('go');
+      console.log('updated');
       this.scrollToBottom();
     }
   }
