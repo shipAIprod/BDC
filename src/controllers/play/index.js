@@ -88,7 +88,8 @@ export function loadPlayView(req, res, next) {
     accountName: req.accountName,
     dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}${introString}`,
     activeLinkParams: `${activeLinkParams}`,
-    gamify: req.gamify
+    gamify: req.gamify,
+    recaptchaClientKey: process.env.GRECAPTCHA_CLIENT_KEY
   });
 
   if (req.gamify.enabled) {

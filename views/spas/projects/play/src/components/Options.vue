@@ -137,10 +137,11 @@ export default {
     async _submitVote(option, event) {
       event.preventDefault();
       if (this.view === 'correctAnswer') return;
-      // const recaptchaToken = await this.$recaptcha('vote');
+      await this.$recaptchaLoaded();
+      const recaptchaToken = await this.$recaptcha('vote');
       this.toggleSelection(option.id);
       !this.showMultiVote && await this.vote({
-        recaptchaToken: null,
+        recaptchaToken,
         registerVote: this.registerVote
       });
       if (!this.showMultiVote && option.nextLink) {
@@ -153,6 +154,7 @@ export default {
   },
   created() {
     this.submitVote = this.throttle(this._submitVote, 750);
+    this.$recaptchaInstance.hideBadge();
   }
 }
 </script>

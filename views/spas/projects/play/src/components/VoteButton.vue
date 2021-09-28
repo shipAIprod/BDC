@@ -55,10 +55,11 @@ export default {
     ]),
     async _submit(event) {
       event.preventDefault();
-      // const recaptchaToken = await this.$recaptcha('vote');
+      await this.$recaptchaLoaded();
+      const recaptchaToken = await this.$recaptcha('vote');
       if (this.pollType === 'poll') {
         await this.vote({
-          recaptchaToken: null,
+          recaptchaToken,
           registerVote: this.registerVote
         });
       } else {
@@ -68,6 +69,7 @@ export default {
   },
   created() {
     this.submit = debounce(this._submit, 1000);
+    this.$recaptchaInstance.hideBadge();
   }
 }
 </script>

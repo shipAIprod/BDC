@@ -27,12 +27,20 @@ var initAnim = false,
         if(--numVotes > 0) return;
         cb();
       }
-      for(var i = 0; i < votes.length; ++i) {
-        Poll.vote({
-          optionId: votes[i].optionId,
-          count: votes[i].count || 1
-        }, onVote);
-      }
+      grecaptcha.ready(function() {
+        grecaptcha.execute('6LdGZKUUAAAAAHugZNmUmkjMh5HXtqVq0kfehkTs', {
+          action: 'vote'
+        })
+        .then((token) => {
+          for(var i = 0; i < votes.length; ++i) {
+            Poll.vote({
+              optionId: votes[i].optionId,
+              count: votes[i].count || 1,
+              recaptchaToken: token
+            }, onVote);
+          }
+        });
+      });
     }, 500, true);
 
 $(document).ready(function() {
@@ -462,10 +470,10 @@ function initAnimateBars() {
   animateBars();
   setTimeout(function() {
     initAnim = true;
-    /*if (captchaEnabled && grecaptcha && $('#captcha').length) {
-      showHideCaptcha();
+    if (captchaEnabled && grecaptcha && $('#captcha').length) {
+      //showHideCaptcha();
       grecaptcha.reset();
-    }*/
+    }
   }, 700);
 }
 
