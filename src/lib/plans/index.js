@@ -14,12 +14,12 @@ import PlanLength from '../../models/plan_length';
 import ddb from '../../modules/DDBConnection';
 import PlanLimits from '../../models/plan_limit';
 import Subscription from '../../controllers/payment/subscription';
-import userSettings from '../../controllers/user/settings';
 import * as responseLimitLib from '../responseLimit';
 import userEventCode from '../../controllers/user/eventCode';
 import * as emailLib from '../email';
 import * as pollLib from '../../lib/poll';
 import * as userLib from '../users';
+import * as userSettingsLib from '../userSettings';
 
 const planResponseLimitId = 1;
 const planParticipantLimitId = 2;
@@ -108,32 +108,32 @@ export const getByUserId = async (userId) => {
 
 export const getByPlanId = async (planId) => {
   try {
-    return normalizePlanInfo([
-      await Plan.findOne({
-        where: {
-          id: planId
+    const planInfo = await Plan.findOne({
+      where: {
+        id: +planId
+      },
+      include: [
+        {
+          model: PlanLimit,
+          include: Limit
         },
-        include: [
-          {
-            model: PlanLimit,
-            include: Limit
-          },
-          {
-            model: PlanTier,
-            include: [
-              {
-                model: PlanFeature,
-                include: Feature
-              }
-            ]
-          },
-          PlanLocation,
-          PlanUserStatus,
-          PlanLength,
-          PlanMediumConfig
-        ]
-      })
-    ])[0];
+        {
+          model: PlanTier,
+          include: [
+            {
+              model: PlanFeature,
+              include: Feature
+            }
+          ]
+        },
+        PlanLocation,
+        PlanUserStatus,
+        PlanLength,
+        PlanMediumConfig
+      ]
+    });
+    const [normalizedPlan] = normalizePlanInfo([planInfo]);
+    return normalizedPlan;
   } catch (err) {
     throw new BallotError({
       message: err,
@@ -425,9 +425,8 @@ export const updateLimitAndSendPlanChangedEmail = async ({ user, plan }) => {
   if (plan.id > 2 && plan.id !== 8) {
     await updatePollTextReplies(user.id);
   }
+
   if (!plan.recurring) {
-    await userSettings.updateActivatingDate(user.id, plan.length);
-    await userSettings.resetDeactivatingDate(user.id);
     if (plan.length === 'year') {
       plan.responses *= 12;
     }
@@ -435,8 +434,12 @@ export const updateLimitAndSendPlanChangedEmail = async ({ user, plan }) => {
       plan.responses -= plan.previousPlan.responses;
       plan.clearUsedResponses = true;
     }
-    await responseLimitLib.updateLimit({ plan, userId: user.id });
   }
+
+  await userSettingsLib.updateActivatingDate(user.id, plan.length);
+  await userSettingsLib.resetDeactivatingDate(user.id);
+  await responseLimitLib.updateLimit({ plan, userId: user.id });
+
   if (plan.previousPlan.name === 'Web Only') {
     await userEventCode.assignNew({
       userId: user.id

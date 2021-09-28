@@ -4,6 +4,7 @@ import Customer from '../../controllers/payment/customer';
 import insertNotification from '../../controllers/notification/insert';
 import Subscription from '../../controllers/payment/subscription';
 import * as stripePaymentProviderLib from '../../lib/providers/payment/stripe';
+import track from '../../lib/providers/tracking';
 
 export const getAll = async (req, res) => {
   const {
@@ -92,30 +93,52 @@ export const setPlanResponseLimit = async (req, res, next) => {
   }
 };
 
+/** @type {import('express').RequestHandler} */
 export const changePlan = async (req, res, next) => {
   try {
     const {
-      paymentData,
-      coupon,
-      planId,
-      recurring
-    } = req.body;
-
-    const user = req.user;
+      body: {
+        paymentData,
+        coupon,
+        planId
+      },
+      user
+    } = req;
 
     const {
       id: userId,
       planId: currentPlanId,
+      email,
+      accountName
     } = user;
 
-    const plan = await planLib.getPlanById(planId);
+    const [plan, previousPlan] = await Promise.all([
+      planLib.getByPlanId(planId),
+      planLib.getByPlanId(currentPlanId)
+    ]);
 
-    plan.recurring = recurring;
-    plan.previousPlan = await planLib.getPlanById(currentPlanId);
+    plan.recurring = +(plan.length === 'year');
+    plan.previousPlan = previousPlan;
 
     if (plan.price === 0) {
       await planLib.switchToFreePlan(user, plan);
-      return res.send({});
+      await track({
+        event_type: 'billing',
+        user_id: email,
+        event_properties: {
+          plan,
+          type: 'Free'
+        },
+        user_properties: {
+          userId,
+          accountName
+        },
+        price: plan.price,
+        revenue: plan.price,
+        productId: planId
+      });
+
+      return res.sendStatus(200);
     }
 
     const { customerId } = await Customer.getOrCreateCustomerId(
@@ -125,15 +148,16 @@ export const changePlan = async (req, res, next) => {
       user.email,
       paymentData
     );
+
     if (!customerId) {
       throw new BallotError({
         message: 'User plan was not changed',
-        id: 'GET_PLAN_LIMIT',
+        id: 'CUSTOMER_ID',
         statusCode: 400
-      });
+      }); 
     }
 
-    if (recurring) {
+    if (plan.recurring) {
       const subscription = await Subscription.create({
         customer: customerId,
         user,
@@ -149,14 +173,50 @@ export const changePlan = async (req, res, next) => {
         });
       }
 
-      await planLib.onPlanUpgrade(user, plan);
+      if ((subscription || {}).status === 'active') {
+        await planLib.onPlanUpgrade(user, plan);
 
-      res.send({});
-    } else {
-      res.send(await stripePaymentProviderLib.oneTimeCharge(user, plan, customerId, coupon));
+        await track({
+          event_type: 'billing',
+          user_id: email,
+          event_properties: {
+            plan,
+            type: 'recurring'
+          },
+          user_properties: {
+            userId,
+            accountName
+          },
+          price: plan.recurringPrice,
+          revenue: plan.recurringPrice,
+          productId: planId
+        });
+      }
+
+      return res.sendStatus(200);
     }
-  } catch (e) {
-    next(e);
+
+    const charge = await stripePaymentProviderLib.oneTimeCharge(user, plan, customerId, coupon);
+    await planLib.onPlanUpgrade(user, plan);
+    await track({
+      event_type: 'billing',
+      user_id: email,
+      event_properties: {
+        plan,
+        type: 'one-time'
+      },
+      user_properties: {
+        userId,
+        accountName
+      },
+      price: plan.price,
+      revenue: plan.price,
+      productId: planId
+    });
+
+    res.send(charge);
+  } catch (err) {
+    next(err);
   }
 };
 
