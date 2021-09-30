@@ -91,10 +91,18 @@ export default {
       });
     },
     sortedReplies() {
-      return this.messageActionsById({
+      const actionIds = [];
+      const actions = [];
+      this.messageActionsById({
         channelId: this.activeChannel.id,
         messageId: this.activeMessageId
-      }).filter((action) => (action.type === 'reply')).map((action) => {
+      }).forEach((action) => {
+        if (!actionIds.includes(action.actionId)) {
+          actions.push(action);
+          actionIds.push(action.actionId);
+        }
+      });
+      return actions.filter((action) => (action.type === 'reply')).map((action) => {
         return {
           ...action,
           value: action.value.substring(action.value.indexOf(':')+1)
