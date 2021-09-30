@@ -145,10 +145,18 @@ export default {
   },
   computed: {
     replies() {
-      return this.messageActionsById({
-        channelId: this.channelId,
-        messageId: this.time
-      }).filter((action) => action.type === 'reply')
+      const actionIds = [];
+      const actions = [];
+      this.messageActionsById({
+        channelId: this.activeChannel.id,
+        messageId: this.activeMessageId
+      }).forEach((action) => {
+        if (!actionIds.includes(action.actionId)) {
+          actions.push(action);
+          actionIds.push(action.actionId);
+        }
+      });
+      return actions.filter((action) => (action.type === 'reply'));
     },
     sortedReactions() {
       const reactions = {};
