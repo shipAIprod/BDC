@@ -148,8 +148,8 @@ export default {
       const actionIds = [];
       const actions = [];
       this.messageActionsById({
-        channelId: this.activeChannel.id,
-        messageId: this.activeMessageId
+        channelId: this.channelId,
+        messageId: this.time
       }).forEach((action) => {
         if (!actionIds.includes(action.actionId)) {
           actions.push(action);
