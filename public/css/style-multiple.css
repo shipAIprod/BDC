@@ -2957,8 +2957,5 @@ body.style-obexp {
   color: #007E59;
 }
 .style-obexp .list-votes a:hover {
-  background: #BCC4B7;
-  font-style: normal;
-  font-weight: normal;
-  color: #007E59;
+  background: #007E59 !important;
 }
