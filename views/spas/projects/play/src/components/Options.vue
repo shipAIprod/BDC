@@ -99,7 +99,8 @@ export default {
     ...mapGetters('poll', [
       'isVoteable',
       'showMultiVote',
-      'selectedMaxOptions'
+      'selectedMaxOptions',
+      'captchaEnabled'
     ])
   },
   methods: {
@@ -137,8 +138,13 @@ export default {
     async _submitVote(option, event) {
       event.preventDefault();
       if (this.view === 'correctAnswer') return;
-      await this.$recaptchaLoaded();
-      const recaptchaToken = await this.$recaptcha('vote');
+      let recaptchaToken = null;
+
+      if (this.captchaEnabled) {
+        await this.$recaptchaLoaded();
+        recaptchaToken = await this.$recaptcha('vote');
+      }
+      
       this.toggleSelection(option.id);
       !this.showMultiVote && await this.vote({
         recaptchaToken,

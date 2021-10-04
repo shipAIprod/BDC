@@ -339,6 +339,7 @@ const collectNewData = function() {
     newPlan: newPlan,
     newTemplates: ($('#change-templates').val() === '1') ? newTemplates : null,
     gamification: $('#gamification').val(),
+    captchaEnabled: $('#captcha').val(),
     textReplyEnabled: $('#text-reply').val(),
     userFeatures: {
       chat: $('#enable-chat').val()
@@ -681,6 +682,7 @@ const fillUserData = function(userData) {
   showUserTemplates(userData);
   $('#change-templates').val('0').change();
   $('#gamification').val(+(userData.user.endpoint_settings && userData.user.endpoint_settings[0].canGamify));
+  $('#captcha').val(+(userData.user.user_setting.captchaEnabled));
   $('#text-reply').val(userData.user.user_setting.textReplyEnabled);
   $('#enable-chat').val(chatEnabled(userData.user.features) ? 1 : 0);
   $('.update-user').show();

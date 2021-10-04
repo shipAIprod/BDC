@@ -82,6 +82,7 @@ const state = {
   pollSettingsLink: window.pollSettingsLink,
   previewData: window.previewData,
   permissions: window.permissions,
+  captchaEnabled: window.captchaEnabled,
   isFreeAccount: false,
   group: '',
   trustedDomains: [],
@@ -217,6 +218,9 @@ export default {
     },
     isFeedbackPoll(state) {
       return ['wordCloud', 'qa'].includes(state.pollType);
+    },
+    captchaEnabled(state) {
+      return state.captchaEnabled;
     }
   },
   mutations: {

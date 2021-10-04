@@ -42,7 +42,8 @@ export default {
       'isVoteable',
       'submitButtonText',
       'pollType',
-      'showMultiVote'
+      'showMultiVote',
+      'captchaEnabled'
     ])
   },
   methods: {
@@ -55,8 +56,13 @@ export default {
     ]),
     async _submit(event) {
       event.preventDefault();
-      await this.$recaptchaLoaded();
-      const recaptchaToken = await this.$recaptcha('vote');
+      let recaptchaToken = null;
+
+      if (this.captchaEnabled) {
+        await this.$recaptchaLoaded();
+        recaptchaToken = await this.$recaptcha('vote');
+      }
+      
       if (this.pollType === 'poll') {
         await this.vote({
           recaptchaToken,

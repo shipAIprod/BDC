@@ -46,7 +46,7 @@ var View = (function() {
   function init() {
     browserCheck();
     if (!captchaEnabled) {
-      $('#captcha').remove();
+      $('#recaptcha-container').remove();
     }
     //-- Fast click for mobile devices
     FastClick.attach(document.body);
