@@ -1,9 +1,9 @@
 .style-obexp .nav-tabs-simple {
-    background-color: #EBF2E6;
+    background-color: #F1F4F7;  
 }
 
 body.style-obexp {
-    background-color: #EBF2E6;
+    background-color: #FFF;
 }
 
 body.style-obexp .form-group-submit-inner {
@@ -15,7 +15,7 @@ body.style-obexp .form-group-submit-inner {
 }
 
 .style-obexp .form-ask {
-    background-color: #EBF2E6;
+    background-color: #F1F4F7;
 }
 
 .style-obexp .answer-author .avatar {
@@ -57,6 +57,11 @@ body.style-obexp .form-group-submit-inner {
     }
 }
 
+.style-obexp .nav-tabs-simple > li {
+  margin-left: 10px;
+  margin-right: 0;
+}
+
 .style-obexp .nav-tabs-simple > li > .nav-link {
     color: #005A42;
 }
@@ -66,11 +71,12 @@ body.style-obexp .form-group-submit-inner {
 }
 
 .style-obexp .nav-tabs-simple > li > .nav-link.active::before {
-    background-color: #F06919;
+    background-color: #F1F4F7;
 }
 
 .style-obexp .nav-tabs-simple > li > .nav-link.active {
-    color: #F06919;
+  color: #007E59;
+  text-decoration: underline;
 }
 
 .style-obexp.no-header .grid {
