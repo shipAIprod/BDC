@@ -2959,3 +2959,15 @@ body.style-obexp {
 .style-obexp .list-votes a:hover {
   background: #007E59 !important;
 }
+.style-obexp .btn-back {
+  color: #007E59;
+}
+.style-obexp .bar {
+  background-color: #EBF2E6;
+}
+.style-obexp .bar {
+  color: #007E59;
+}
+.style-obexp .result-item p {
+  color: #007E59;
+}
