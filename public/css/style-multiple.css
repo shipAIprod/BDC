@@ -2934,9 +2934,25 @@ body.loaded .preloader {
   padding-top: 60px;
 }
 body.style-obexp {
-  background-color: #005A42 !important;
+  background-color: #FFF !important;
 }
 .style-obexp .preloader {
   background-color: #005A42;
 }
-
+.style-obexp .header .question p {
+  font-size: 18px;
+  line-height: 23px;
+  text-align: center;
+  color: #03393E;
+}
+.style-obexp .list-votes a {
+  background: #EBF2E6;
+  border-color: #EBF2E6;
+  border-radius: 2px;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 18px;
+  line-height: 23px;
+  text-align: center;
+  color: #007E59;
+}
