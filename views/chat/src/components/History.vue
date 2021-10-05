@@ -163,8 +163,8 @@ export default {
       const messageIds = [];
       const messages = [];
       this.activeChannel.messages.forEach((message) => {
-        if (!messageIds.includes(message.id)) {
-          continue;
+        if (messageIds.includes(message.id)) {
+          return;
         }
         const currentDay = this.$moment(message.id/10000).format('YYYY-MM-DD');
         if (lastDay !== currentDay) {
