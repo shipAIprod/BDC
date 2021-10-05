@@ -331,14 +331,14 @@ export const setProperty = async ({ propertyName, value, pollId }) => {
   try {
     const params = {};
     params[propertyName] = value;
-    if (['profanityFilterEnabled', 'anonymousVoting'].indexOf(propertyName) !== -1) {
-      await setPollDDBProperty(pollId, propertyName, value);
-    }
-    await PollSettings.update(params, {
-      where: {
-        pollId
-      }
-    });
+    await Promise.all([
+      setPollDDBProperty(pollId, propertyName, value),
+      PollSettings.update(params, {
+        where: {
+          pollId
+        }
+      })
+    ]);
   } catch (e) {
     throw new BallotError({ message: e, id: 'SET_POLL_PROPERTY', statusCode: 500 });
   }
