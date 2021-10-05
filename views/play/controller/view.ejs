@@ -63,9 +63,8 @@ var View = (function() {
   }
 
   function initNoActivePoll() {
-    var group = getParameterByName('group');
     var stayTunedFrame = $('<iframe>', {
-      src: basePath + 'play/stay-tuned-template/' + Poll.getStayTunedTemplate() + '?group=' + group,
+      src: basePath + 'play/stay-tuned-template/' + Poll.getStayTunedTemplate(),
       id: 'stay-tuned-iframe',
       frameborder: 0,
       scrolling: 'no',
