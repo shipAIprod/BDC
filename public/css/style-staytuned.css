@@ -76,6 +76,10 @@ body {
   color: #fff;
 }
 
+.style-obexp .staytuned {
+  background: linear-gradient(45deg, #007e59, #333);
+}
+
 .staytuned-2 {
   overflow: hidden;
   background: #FFC072;
