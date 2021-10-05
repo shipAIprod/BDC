@@ -1,6 +1,7 @@
 import * as pollLib from '../../lib/poll';
 import * as analyticsLib from '../../lib/analytics';
 import * as responseLimitApi from '../responseLimit';
+import BallotError from '../../lib/errors/BallotError';
 
 const editPollInRDS = async (req, res, next) => {
   try {
@@ -96,4 +97,30 @@ const attachOldPollStateToRequest = async (req, res, next) => {
   }
 };
 
-export const editPoll = [responseLimitApi.checkResponseLimit, attachOldPollStateToRequest, editPollInRDS, editPollInDDB];
+/** @type {import('express').RequestHandler} */
+const validateSource = async (req, res, next) => {
+  try {
+    const { sources } = req.body;
+    const isSourceSelected = sources && Object.keys(sources).filter((key) => sources[key]).length;
+
+    if (!isSourceSelected) {
+      throw new BallotError({
+        id: 'INVALID_SOURCE',
+        message: 'no_source_selected',
+        statusCode: 400
+      });
+    }
+
+    next();
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const editPoll = [
+  responseLimitApi.checkResponseLimit,
+  validateSource,
+  attachOldPollStateToRequest,
+  editPollInRDS,
+  editPollInDDB
+];
