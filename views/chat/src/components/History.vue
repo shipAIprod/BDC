@@ -160,8 +160,12 @@ export default {
     },
     groupDays() {
       let lastDay = null;
+      const messageIds = [];
       const messages = [];
       this.activeChannel.messages.forEach((message) => {
+        if (!messageIds.includes(message.id)) {
+          return;
+        }
         const currentDay = this.$moment(message.id/10000).format('YYYY-MM-DD');
         if (lastDay !== currentDay) {
           lastDay = currentDay;
@@ -169,6 +173,7 @@ export default {
         } else {
           message.showDay = false;
         }
+        messageIds.push(message.id);
         messages.push(message);
       });
       messages[messages.length-1].lastDay = true;
