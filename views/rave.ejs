@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="static/css/style-multiple-rave-custom.css<%- versionSuffix %>">
 </head>
 
-<body class="multiple auth-step embed embedmode <%- embedClass %>">
+<body class="multiple auth-step embed embedmode custom-thank-you  <%- embedClass %>">
   <% var containerIds = ['GTM-PW4D72M'];
   for (var i in containerIds) { %>
   <noscript>
@@ -103,6 +103,16 @@
         <div class="chart-results">
           <ul class="list-unstyled list-resultbars result-options">
           </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay overlay-chart thank-you-section">
+      <div class=" body">
+        <div class="thankyou-message chart-results" style="text-align: center;">
+          <h4>Thank You!</h4>
+          <p>Thanks for casting your vote. Stay tuned for more!</p>
+          <a href="#" class="btn btn-wide btn-primary thankyou-return" style="display: none;">Return to poll</a>
         </div>
       </div>
     </div>
