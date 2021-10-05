@@ -36,6 +36,8 @@ export default new Vuex.Store({
     chatApi: null,
     activeUser: null,
     activeChannel: null,
+    activeMessageId: null,
+    drawerOpen: false,
     hashVisualSettings: {},
     visualSettings: {},
     channels: [],
@@ -88,10 +90,15 @@ export default new Vuex.Store({
     channelById: (state) => (channelId) => {
       return state.channels.find(({ id }) => id === channelId);
     },
+    messageById: (state) => ({ channelId, messageId }) => {
+      const channel = state.channels.find(({ id }) => id === channelId);
+      const message = channel.messages.find(({ id }) => id === messageId);
+      return message;
+    },
     messageActionsById: (state) => ({ channelId, messageId }) => {
       const channel = state.channels.find(({ id }) => id === channelId);
       if (channel) {
-        return [...channel.actions].reverse().filter((action) => action.messageId === messageId);
+        return [...channel.actions].filter((action) => action.messageId === messageId);
       }
       return (channel || {}).actions || [];
     }
@@ -273,15 +280,27 @@ export default new Vuex.Store({
         state.activeChannel.sticky = true;
       }
       state.sidebarOpen = false;
+      state.drawerOpen = false;
+    },
+    setActiveMessageId(state, messageId) {
+      state.activeMessageId = messageId;
+      state.drawerOpen = !!messageId;
+    },
+    setDrawerOpen(state, isOpen) {
+      state.drawerOpen = isOpen;
     },
     setChannelError(state, channelId) {
       const channel = state.channels.find(({ id }) => id === channelId);
       channel.error = true;
     },
-    addChannelMessageActions(state, { channelId, actions }) {
+    addChannelMessageActions(state, { channelId, actions, nextTimeToken }) {
       const channel = state.channels.find(({ id }) => id === channelId);
       if (channel) {
-        channel.actions = [...actions, ...channel.actions];
+        channel.actions = [...channel.actions, ...actions];
+
+        if (nextTimeToken) {
+          channel.actionNextTimeToken = nextTimeToken;
+        }
       }
     },
     removeChannelMessageAction(state, { channelId, actionId }) {
@@ -634,21 +653,23 @@ export default new Vuex.Store({
         }
       });
     },
-    async addChannelMessageActionsPage({ state, commit, getters }, channelId) {
+    async addChannelMessageActionsPage({ state, commit, getters, dispatch }, channelId) {
       try {
         const channel = getters.channelById(channelId);
         if (channel) {
           const {
-            data: actions
+            data: actions,
+            start: nextTimeToken
           } = await state.chatApi.getMessageActions({
             channel: channelId,
             stringifiedTimeToken: true,
-            start: channel.nextTimeToken,
+            start: channel.actionNextTimeToken,
             count: HISTORY_PAGE_SIZE
           });
 
           commit('addChannelMessageActions', {
             channelId,
+            nextTimeToken,
             actions: actions.map((action) => {
               return {
                 type: action.type,
@@ -659,6 +680,11 @@ export default new Vuex.Store({
               }
             })
           });
+          
+          console.log(channelId, actions.length, nextTimeToken);
+          if (actions.length > 0 && actions.length < 100) {
+            await dispatch('addChannelMessageActionsPage', channelId);
+          }
         }
       } catch (e) {
         Sentry.captureException(e);

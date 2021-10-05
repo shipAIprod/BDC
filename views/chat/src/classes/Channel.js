@@ -14,6 +14,7 @@ export default class Channel {
     this.actions = [];
     // this.typingUsers = [];
     this.nextTimeToken = 0;
+    this.actionNextTimeToken = 0;
     this.doneFetching = false;
     this.sticky = true;
   }

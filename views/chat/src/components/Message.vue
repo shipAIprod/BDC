@@ -1,5 +1,5 @@
 <template>
-  <div class="message" :class="{ tooltipActive, isPinned, isAdmin }">
+  <div class="message" :class="{ tooltipActive, isPinned, isAdmin, isReply: reply }">
     <div class="sidebar">
       <div @click="openContactCard">
         <Avatar :name="sender.name" :image="sender.avatar" />
@@ -19,8 +19,8 @@
           <UserCard :user="sender" />
         </div>
         <div class="overlay"></div>
-        <span class="time">{{time/10000 | moment('h:mm A')}}</span>
-        <div class="actions">
+        <span class="time">{{formattedTime}}</span>
+        <div class="actions" v-if="!disabled">
           <button 
             aria-label="React with emoji"
             v-for="emoji in visualSettings.messageQuickReactions" :key="emoji"
@@ -31,9 +31,9 @@
             {{emoji}}
           </button>
           <button 
+            v-if="isAdmin && !reply && activeChannel.type === 'group'"
             class="icon"
             aria-label="Delete"
-            v-if="activeChannel.type === 'group'"
             type="button"
             @click="showDeleteModal"
           >
@@ -43,9 +43,20 @@
             />
           </button>
           <button
+            v-if="!reply"
+            class="icon reply"
+            aria-label="Reply"
+            type="button"
+            @click="openReply"
+          >
+            <fa-icon
+              :icon="['fas', 'comments']"
+              size="sm"
+            />
+          </button>
+          <button
             class="icon pin"
             aria-label="Pin"
-            v-if="activeChannel.type === 'group'"
             type="button"
             @click="pin"
           >
@@ -74,6 +85,13 @@
         >
           {{emoji}} {{reaction.value}}
         </div>
+        <div 
+          class="reaction-count"
+          v-if="replies.length && !disabled && !reply"
+          @click="openReply"
+        >
+          {{`${replies.length} ${replies.length === 1 ? 'Reply' : 'Replies'}`}}
+        </div>
       </div>
     </div>
   </div>
@@ -89,7 +107,8 @@ import ImageZoom from '@/components/modals/ImageZoom';
 import {
   mapState,
   mapActions,
-  mapGetters
+  mapGetters,
+  mapMutations
 } from 'vuex';
 
 export default {
@@ -105,7 +124,10 @@ export default {
     'text',
     'attachment',
     'time',
-    'channelId'
+    'channelId',
+    'reply',
+    'disabled',
+    'showTime'
   ],
   data() {
     return {
@@ -122,6 +144,20 @@ export default {
     }
   },
   computed: {
+    replies() {
+      const actionIds = [];
+      const actions = [];
+      this.messageActionsById({
+        channelId: this.channelId,
+        messageId: this.time
+      }).forEach((action) => {
+        if (!actionIds.includes(action.actionId)) {
+          actions.push(action);
+          actionIds.push(action.actionId);
+        }
+      });
+      return actions.filter((action) => (action.type === 'reply'));
+    },
     sortedReactions() {
       const reactions = {};
       this.messageActionsById({
@@ -148,6 +184,26 @@ export default {
       });
       return reactions;
     },
+    formattedTime() {
+      if (this.showTime || this.reply) {
+        const date = this.$moment(this.$moment(this.time/10000).format('YYYY-MM-DD'));
+        let formatted = '';
+        switch(this.diffDays(date)) {
+          case 0:
+            formatted = 'Today';
+            break;
+          case 1:
+            formatted = 'Yesterday';
+            break;
+          default:
+            formatted = date.format('dddd, MMMM Do');
+        }
+
+        return `${formatted}, ${this.$moment(this.time/10000).format('h:mm A')}`;
+      }
+
+      return this.$moment(this.time/10000).format('h:mm A');
+    },
     isPinned() {
       return this.messageActionsById({
         channelId: this.channelId,
@@ -166,12 +222,21 @@ export default {
     ])
   },
   methods: {
+    ...mapMutations([
+      'setActiveMessageId'
+    ]),
     ...mapActions([
       'createAction',
       'removeAction',
       'createAdminAction',
       'removeAdminAction'
     ]),
+    diffDays(date) {
+      return this.$moment(new Date(),'HH').diff(date, 'days');
+    },
+    async openReply() {
+      this.setActiveMessageId(this.time);
+    },
     async react({ emoji, id }) {
       if (this.demoMode) {
         return;
@@ -324,7 +389,10 @@ export default {
     background: rgba(0,0,0,0.05);
 
     .actions {
-      opacity: 1;
+
+      button {
+        opacity: 1;
+      }
     }
   }
 
@@ -334,10 +402,14 @@ export default {
     .actions {
 
       button.pin {
-        opacity: 1;
-        display: inline-block;
-        color: rgba(47, 49, 56, 1);
-        cursor: default;
+        opacity: 1 !important;
+        display: inline-block !important;
+        color: rgba(47, 49, 56, 1) !important;
+        cursor: default !important;
+
+        &:hover {
+          background: none !important;
+        }
       }
     }
   }
@@ -358,8 +430,36 @@ export default {
     .actions {
       
       button {
-        display: inline-block;
-        cursor: pointer;
+        display: inline-block !important;
+        cursor: pointer !important;
+
+        &:hover {
+          background: rgba(234, 235, 239, 0.5) !important;
+        }
+      }
+    }
+  }
+
+  &.isReply {
+    background: none;
+    
+    &:hover {
+      background: none;
+    }
+
+    .actions {
+
+      @media only screen and (max-width: 768px) {
+        position: static;
+        top: auto;
+        text-align: right;
+      }
+
+      button {
+
+        &.reaction {
+          opacity: 1;
+        }
       }
     }
   }
@@ -404,14 +504,10 @@ export default {
   position: absolute;
   top: -9px;
   right: 0;
-  box-shadow: 0 0 10px 0 rgba(255,255,255,1);
-  background: rgba(255,255,255,1);
-  border-radius: 4px;
-  opacity: 0;
-  transition: opacity 250ms ease-out;
 
   button {
     display: none;
+    opacity: 0;
 
     &:hover {
       opacity: 1;
@@ -420,6 +516,10 @@ export default {
     &.reaction {
       display: inline-block;
       font-size: 13.7px;
+    }
+
+    &.reply {
+      display: inline-block;
     }
   }
 }

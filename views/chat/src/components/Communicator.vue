@@ -95,6 +95,7 @@ import { Picker, EmojiIndex } from 'emoji-mart-vue-fast';
 import EmojiNameMap from 'emoji-name-map';
 import { mapActions, mapGetters, mapState } from 'vuex';
 import 'emoji-mart-vue-fast/css/emoji-mart.css';
+import { v4 as uuidv4 } from 'uuid';
 
 const COLONS_REGEX = /:[^:\s]*(?:::[^:\s]*)*:/g;
 const CUSTOM_EMOJIS = {
@@ -109,6 +110,9 @@ export default {
   components: {
     Picker
   },
+  props: [
+    'reply'
+  ],
   data() {
     return {
       message: '',
@@ -125,13 +129,16 @@ export default {
       return this.attachmentThumb && `url('${this.attachmentThumb}')`;
     },
     placeholder() {
+      if(this.reply) {
+        return 'Reply...';
+      }
       if(this.activeUser.channelId === this.activeChannel.id) {
         return 'Take a note...';
       }
       return `Message ${this.activeChannel.name.toLowerCase()}...`;
     },
     supportsMessageAttachments() {
-      return this.visualSettings.messageAttachments && !this.demoMode;
+      return this.visualSettings.messageAttachments && !this.demoMode && !this.reply;
     },
     // whoIsTyping() {
     //   const users = this.activeChannel.typingUsers.filter((user) => {
@@ -154,6 +161,8 @@ export default {
       'channels',
       'activeUser',
       'activeChannel',
+      'activeMessageId',
+      'drawerOpen',
       'channelGroup'
     ])
   },
@@ -164,7 +173,8 @@ export default {
   },
   methods: {
     ...mapActions([
-      'sendMessage'
+      'sendMessage',
+      'createAction'
       // 'stopTyping',
       // 'startTyping'
     ]),
@@ -234,15 +244,28 @@ export default {
     submit(e) {
       e.stopPropagation();
       e.preventDefault();
-      if(!this.message.length && !this.attachment) {
+      if(!this.message.trim().length && !this.attachment) {
+        return;
+      }
+
+      if(!this.message.trim().length && this.reply) {
         return;
       }
 
       try {
-        this.sendMessage({
-          message: this.message,
-          attachment: this.attachment
-        });
+        if (this.reply) {
+          this.createAction({
+            messageId: this.activeMessageId,
+            channelId: this.activeChannel.id,
+            type: 'reply',
+            value: `${uuidv4()}:${this.message}`
+          });
+        } else {
+          this.sendMessage({
+            message: this.message,
+            attachment: this.attachment
+          });
+        }
         this.message = '';
         this.removeAttachment();
         this.$refs.picker.blur();
