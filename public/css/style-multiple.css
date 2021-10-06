@@ -2963,6 +2963,7 @@ body.style-obexp {
 }
 .style-obexp .list-votes a:hover {
   background: #007E59 !important;
+  color: #fff !important;
 }
 .style-obexp .btn-back {
   color: #007E59;
