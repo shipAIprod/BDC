@@ -2942,6 +2942,7 @@ body.style-obexp {
 .style-obexp .header .question p {
   font-size: 18px;
   line-height: 23px;
+  font-weight: 400;
   text-align: center;
   color: #03393E;
 }
