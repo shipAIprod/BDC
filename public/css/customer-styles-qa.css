@@ -51,6 +51,10 @@ body.style-obexp .form-group-submit-inner {
     color: #005A42;
 }
 
+.style-obexp .form-group-q .btn-primary {
+  background: #007E59;
+}
+
 @media only screen and (max-width: 767px) {
     .style-obexp .nav-tabs-simple {
         margin: 0px -15px;
