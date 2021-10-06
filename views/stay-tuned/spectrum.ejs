@@ -24,8 +24,15 @@
           });
           $('body').addClass("oswald");
           break;
-        default:
+        case 'obexp':
+          WebFont.load({
+            custom: {
+              families: ['FB Text:n3,n4,n7', 'FB Display:n3,n4,n7'],
+              urls: ['https://static.excitem.com/obe/fonts.css']
+            }
+          });
           $('body').addClass("style-" + group);
+          break;
       }
     });
   </script>
