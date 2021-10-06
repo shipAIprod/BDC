@@ -295,6 +295,26 @@ $('#reset-messages').on('click', function(e) {
   resetMessages(channelIds);
 });
 
+$('#upload-phone-numbers').on('click', function (e) {
+  const fileInput = $('#file-phone-numbers')[0];
+  if (!((fileInput || {}).files || []).length) {
+    UiNotification.new('please upload CSV file', {
+      type: 'error',
+      timeout: true
+    });
+    return;
+  }
+  const data = new FormData();
+  data.append('filename', fileInput.files[0]);
+  uploadInboundPhoneNumbers(data);
+});
+
+$('#remove-inbound-phone').on('click', function(e) {
+  e.preventDefault();
+  const inboundPhoneNumber = $('#inbound-phone').val();
+  Number(inboundPhoneNumber) && removeInboundPhoneNumber(inboundPhoneNumber);
+});
+
 $('#remove-all-users').on('click', function(e) {
   deleteAllChatUsers(userId);
 });
@@ -681,8 +701,8 @@ const fillUserData = function(userData) {
   createTemplates(userData);
   showUserTemplates(userData);
   $('#change-templates').val('0').change();
-  $('#gamification').val(+(userData.user.endpoint_settings && userData.user.endpoint_settings[0].canGamify));
   $('#captcha').val(+(userData.user.user_setting.captchaEnabled));
+  $('#gamification').val(+(userData.user.endpoint_settings || {}).canGamify);
   $('#text-reply').val(userData.user.user_setting.textReplyEnabled);
   $('#enable-chat').val(chatEnabled(userData.user.features) ? 1 : 0);
   $('.update-user').show();
@@ -951,7 +971,7 @@ const addChannel = function(data, cb) {
       requestErrorHandler(err);
     }
   });
-}
+};
 
 const resetMessages = function(channelIds) {
   $.ajax({
@@ -973,7 +993,7 @@ const resetMessages = function(channelIds) {
       requestErrorHandler(err);
     }
   });
-}
+};
 
 const addSponsor = function(data, cb) {
   const formData = new FormData();
@@ -1003,7 +1023,7 @@ const addSponsor = function(data, cb) {
       showErrorMessage('Failed to create a sponsor');
     }
   });
-}
+};
 
 const uploadInboundPhoneNumbers = function(data) {
   $.ajax({

@@ -22,21 +22,29 @@ const updateSubscriptionByUserId = async (subscriptionId, userId) => {
       statusCode: 500
     });
   }
-}
+};
 
-const updateSubscriptionBySubscriptionId = async (oldSubscriptionId, newSubscriptionId) =>
-  await UserSettings.update({
-    stripeSubscriptionId: newSubscriptionId
-  }, {
-    where: {
-      stripeSubscriptionId: oldSubscriptionId
-    }
-  });
+const updateSubscriptionBySubscriptionId = async (oldSubscriptionId, newSubscriptionId) => {
+  try {
+    await UserSettings.update({
+      stripeSubscriptionId: newSubscriptionId
+    }, {
+      where: {
+        stripeSubscriptionId: oldSubscriptionId
+      }
+    });
+  } catch (err) {
+    throw new BallotError({
+      id: 'UPDATE_SUBSCRIPTION',
+      message: err,
+      statusCode: 500
+    });
+  }
+};
 
-const clearSubscriptionId = async (subscriptionId) =>
-  await updateSubscriptionBySubscriptionId(subscriptionId, null);
+const clearSubscriptionId = (subscriptionId) => updateSubscriptionBySubscriptionId(subscriptionId, null);
 
-const create = async ({ customer, user, plan, coupon }, cb) => {
+const create = async ({ customer, user, plan, coupon }) => {
   try {
     if (!plan.externalId) {
       throw new BallotError({
@@ -57,30 +65,32 @@ const create = async ({ customer, user, plan, coupon }, cb) => {
     };
     const subscription = await stripe.subscriptions.create(params);
     await updateSubscriptionByUserId(subscription.id, user.id);
-    cb(null, subscription);
-  } catch (error) {
-    console.log('Stripe failed create subscription:', error);
-    const errorMessage = 'Failed to subscribe to plan, please try again or contact support';
-    return cb(errorMessage);
+
+    return subscription;
+  } catch (err) {
+    throw new BallotError({
+      message: err,
+      id: 'CREATE_SUBSCRIPTION'
+    });
   }
 };
 
-const cancel = (subscriptionId, cb) => {
-  if(!subscriptionId) {
-    return cb(null);
+const cancel = async (subscriptionId) => {
+  try {
+    if (!subscriptionId) return;
+
+    const confirmation = await stripe.subscriptions.del(subscriptionId);
+    console.log(`Subscription was canceled: [${JSON.stringify(confirmation)}]`);
+    await clearSubscriptionId(subscriptionId);
+  } catch (err) {
+    throw new BallotError({
+      message: err,
+      id: 'CANCEL_SUBSCRIPTION'
+    });
   }
-  stripe.subscriptions.del(subscriptionId, async (err, confirmation) => {
-    if(err && err.code !== 'resource_missing') {
-      console.log('Stripe failed delete subscription:', err);
-    } else {
-      err = null;
-      await clearSubscriptionId(subscriptionId);
-    }
-    cb(err);
-  });
 };
 
-const cancelByUserId = async (userId, cb) => {
+const cancelByUserId = async (userId) => {
   try {
     const subscriptionId = (await UserSettings.findOne({
       where: {
@@ -88,10 +98,13 @@ const cancelByUserId = async (userId, cb) => {
       },
       raw: true
     })).stripeSubscriptionId;
-    cancel(subscriptionId, cb);
-  } catch(e) {
-    console.log('Failed to cancel subscription', e);
-    cb(e);
+    await cancel(subscriptionId);
+  } catch (err) {
+    console.log('Failed to cancel subscription', err);
+    throw new BallotError({
+      message: err,
+      id: 'CANCEL_SUBSCRIPTION_BY_USER_ID'
+    });
   }
 };
 

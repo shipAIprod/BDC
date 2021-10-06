@@ -5,7 +5,7 @@ import * as template from './template';
 import * as active from './activeTemplate';
 import landingPage from './landingPage';
 import settings from './settings';
-import userToken from '../userToken';
+import * as userToken from '../userToken';
 
 const router = express.Router();
 

@@ -1,6 +1,7 @@
 import Stripe from 'stripe';
 import UserSettings from '../../models/user_settings';
 import PaymentLog from './createUpdate';
+import BallotError from '../../lib/errors/BallotError';
 
 const stripe = Stripe(process.env.stripeSecretKey);
 
@@ -35,9 +36,13 @@ const updateCustomerCard = async (userId, planId, amount, stripeCustomerId, paym
     };
     await PaymentLog.insertPaymentLog(userId, planId, amount, {...customerData, ...paymentMethod.card});
     console.log('successfully inserted customer card data to payment log');
-  } catch (error) {
-    console.log('error when updating user card info', error);
-    throw new Error('error when updating user card info');
+  } catch (err) {
+    console.log('error when updating user card info', err);
+    throw new BallotError({
+      id: 'UPDATE_CUSTOMER_CARD',
+      message: err,
+      statusCode: 500
+    });
   }
 };
 

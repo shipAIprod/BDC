@@ -1,11 +1,10 @@
-import PlanController from '../../controllers/plan/index';
 import * as planLib from '../../lib/plans';
+import BallotError from '../../lib/errors/BallotError';
+import Customer from '../../controllers/payment/customer';
+import insertNotification from '../../controllers/notification/insert';
+import Subscription from '../../controllers/payment/subscription';
+import * as stripePaymentProviderLib from '../../lib/providers/payment/stripe';
 
-/* 
- * TODO: PATTERN FIXES
- * - QUERY PARAMETER CHECK MIDDLEWARES
- * - ERROR HANDLING
- */
 export const getAll = async (req, res) => {
   const {
     length,
@@ -18,7 +17,7 @@ export const getAll = async (req, res) => {
   if (!location || !userStatus) {
     return res.json([]);
   }
-  res.json(await PlanController.getPlansByCharacteristics({
+  res.json(await planLib.getPlansByCharacteristics({
     length: length || null,
     location,
     userStatus,
@@ -44,4 +43,128 @@ export const toJSON = (req, res) => {
   }
 
   res.sendStatus(404);
+};
+
+export const getPlan = async (req, res, next) => {
+  try {
+    const {
+      query: {
+        planId
+      }
+    } = req;
+
+    const plan = await planLib.getByPlanId(planId);
+    res.json({ plan });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const getPlans = async (req, res, next) => {
+  try {
+    const planList = await planLib.getPlans();
+    res.json({ plans: planList });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const setPlanResponseLimit = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        planId
+      }
+    } = req;
+
+    req.data.planLimit =  await planLib.getPlanLimit(planId);
+
+    if (!req.data.planLimit) {
+      throw new BallotError({
+        message: 'No plan limit found',
+        id: 'GET_PLAN_LIMIT',
+        statusCode: 404
+      });
+    }
+    next();
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const changePlan = async (req, res, next) => {
+  try {
+    const {
+      paymentData,
+      coupon,
+      planId,
+      recurring
+    } = req.body;
+
+    const user = req.user;
+
+    const {
+      id: userId,
+      planId: currentPlanId,
+    } = user;
+
+    const plan = await planLib.getPlanById(planId);
+
+    plan.recurring = recurring;
+    plan.previousPlan = await planLib.getPlanById(currentPlanId);
+
+    if (plan.price === 0) {
+      await planLib.switchToFreePlan(user, plan);
+      return res.send({});
+    }
+
+    const { customerId } = await Customer.getOrCreateCustomerId(
+      userId,
+      planId,
+      plan.price || plan.recurringPrice,
+      user.email,
+      paymentData
+    );
+    if (!customerId) {
+      throw new BallotError({
+        message: 'User plan was not changed',
+        id: 'GET_PLAN_LIMIT',
+        statusCode: 400
+      });
+    }
+
+    if (recurring) {
+      const subscription = await Subscription.create({
+        customer: customerId,
+        user,
+        plan,
+        coupon,
+      });
+
+      if ((subscription.trial || {}).active) {
+        await insertNotification.new({
+          text: `Your new plan (${plan.name}), will kick in ${Math.round(subscription.trial.time/60/60/24)} days, when your current plan expires`,
+          url: null,
+          userIds: [userId]
+        });
+      }
+
+      await planLib.onPlanUpgrade(user, plan);
+
+      res.send({});
+    } else {
+      res.send(await stripePaymentProviderLib.oneTimeCharge(user, plan, customerId, coupon));
+    }
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const unsubscribePlan = async (req, res, next) => {
+  try {
+    await Subscription.cancel(req.user.user_setting.stripeSubscriptionId);
+    res.sendStatus(200);
+  } catch (err) {
+    next(err);
+  }
 };

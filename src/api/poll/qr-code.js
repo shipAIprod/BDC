@@ -10,12 +10,6 @@ export const getQRCode = async (req, res, next) => {
     const qrCode = await getBase64QRCode(url);
     res.send({ img: qrCode });
   } catch (err) {
-    console.error(err); // eslint-disable-line
     next(err);
   }
 };
-
-export default {
-  getQRCode,
-};
-

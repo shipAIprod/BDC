@@ -1,36 +1,39 @@
-import * as list from '../../controllers/poll/getList';
+import * as pollLib from '../../lib/poll';
+import BallotError from '../../lib/errors/BallotError';
 
-const getPollList = async (req, res) => {
-  if(req.query.minimal) {
-    return list.getMinimalPollList(req.user.id, (polls) => {
-      res.send(polls);
-    }, () => {
-      res.status(500).end();
-    });
-  }
-  const { page, limit, filter, question } = req.query;
-  if(isNaN(page) || isNaN(limit)) {
-    return res.status(400).end();
-  }
-  const listOptions = {
-    userId: req.user.id,
-    page,
-    limit
-  };
-
-  if(Array.isArray(filter) && filter.length) {
-    listOptions.filter = filter;
-  }
-  if(typeof question === 'string' && question.length) {
-    listOptions.question = question;
-  }
-
+export const getPollList = async (req, res, next) => {
   try {
-    await list.getPaginatedList(listOptions, (polls) => res.json(polls));
-  } catch(e) {
-    console.log('Failed to getPaginatedList:', e);
-    res.status(500).end();
+    const { page, limit, filter, question, minimal } = req.query;
+    if (minimal) {
+      const polls = await pollLib.get.minimalPollList(req.user.id);
+      return res.json(polls);
+    }
+
+    if (isNaN(+page) || isNaN(+limit)) {
+      throw new BallotError({
+        id: 'GET_POLL_LIST',
+        message: 'Bad request',
+        statusCode: 400
+      });
+    }
+
+    const listOptions = {
+      userId: req.user.id,
+      page,
+      limit
+    };
+
+    if (Array.isArray(filter) && filter.length) {
+      listOptions.filter = filter;
+    }
+
+    if (typeof question === 'string' && question.length) {
+      listOptions.question = question;
+    }
+
+    const polls = await pollLib.get.paginatedList(listOptions);
+    res.json(polls);
+  } catch (err) {
+    next(err);
   }
 };
-
-export default getPollList;

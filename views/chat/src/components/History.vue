@@ -133,7 +133,17 @@ export default {
   },
   computed: {
     pinnedMessages() {
-      return this.activeChannel.actions
+      const actionIds = [];
+      const actions = [];
+      [...this.activeChannel.actions].reverse().forEach((action) => {
+        if (!actionIds.includes(action.actionId)) {
+          actionIds.push(action.actionId);
+          actions.push(action);
+        }
+      });
+
+      return actions
+        .reverse()
         .filter((action) => action.type === 'pin')
         .filter((action) => !this.clearedPins.includes(action.actionId));
     },
@@ -150,8 +160,12 @@ export default {
     },
     groupDays() {
       let lastDay = null;
+      const messageIds = [];
       const messages = [];
       this.activeChannel.messages.forEach((message) => {
+        if (messageIds.includes(message.id)) {
+          return;
+        }
         const currentDay = this.$moment(message.id/10000).format('YYYY-MM-DD');
         if (lastDay !== currentDay) {
           lastDay = currentDay;
@@ -159,6 +173,7 @@ export default {
         } else {
           message.showDay = false;
         }
+        messageIds.push(message.id);
         messages.push(message);
       });
       messages[messages.length-1].lastDay = true;

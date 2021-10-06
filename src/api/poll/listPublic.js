@@ -1,33 +1,26 @@
-import * as list from '../../controllers/poll/getList';
+import * as pollLib from '../../lib/poll';
 
-const getPollListWithTemplate = (req, res) => {
-  const pageNumber = req.params &&
-                     !isNaN(parseInt(req.params.page)) ?
-                     parseInt(req.params.page) :
-                     1;
-  const itemsPerPage = 50;
-  const lowerLimit = (pageNumber - 1) < 0 ? 0 : (pageNumber - 1) * itemsPerPage;
-  const upperLimit = pageNumber * itemsPerPage;
+export const getPollListWithTemplate = async (req, res, next) => {
+  try {
+    const pageNumber = req.params && !isNaN(parseInt(req.params.page)) 
+      ? parseInt(req.params.page)
+      : 1;
+    const itemsPerPage = 50;
+    const lowerLimit = (pageNumber - 1) < 0 ? 0 : (pageNumber - 1) * itemsPerPage;
+    const upperLimit = pageNumber * itemsPerPage;
 
-  list.getPublicList({
-    lowerLimit,
-    upperLimit
-  }, (err, userData) => {
-    if(err) {
-      return res.status(400).end();
-    }
-    list.getTotalPollCount((err, count) => {
-      if(err) {
-        return res.status(400).end();
-      }
-      res.render('pollListPublic', {
-        basePath: process.env.API_ROOT,
-        userData,
-        pageNumber,
-        pages: Math.ceil(count / itemsPerPage)
-      });
+    const [userData, count] = await Promise.all([
+      pollLib.get.publicList({ lowerLimit, upperLimit }),
+      pollLib.get.totalPollCount()
+    ]);
+
+    res.render('pollListPublic', {
+      basePath: process.env.API_ROOT,
+      userData,
+      pageNumber,
+      pages: Math.ceil(count / itemsPerPage)
     });
-  });
+  } catch (err) {
+    next(err);
+  }
 };
-
-export default getPollListWithTemplate;

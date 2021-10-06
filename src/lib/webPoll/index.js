@@ -20,7 +20,7 @@ export const stopPoll = async (pollId) => {
     return await ddb.update({
       TableName: 'web-poll',
       Key: {
-        pollId
+        pollId: +pollId
       },
       UpdateExpression: 'SET isActive = :isActive, stopTimeStamp = :stopTimeStamp',
       ExpressionAttributeValues: {

@@ -1,20 +1,36 @@
-import getPoll from '../../controllers/poll/getPoll';
+import * as pollLib from '../../lib/poll';
+import BallotError from '../../lib/errors/BallotError';
 
-const getPublicPollPage = (req, res) => {
-  const pollId = Number(req.params.pollText.substring(req.params.pollText.lastIndexOf('-') + 1));
-  if(isNaN(pollId)) {
-    return res.status(404).end();
-  }
-  getPoll.getPollQuestionByPollId(pollId, (err, poll) => {
-    if(err || !poll || !poll.poll_questions.length ||
-       !poll.poll_questions[0].question.length) {
-      return res.status(404).end();
+export const getPublicPollPage = async (req, res, next) => {
+  try {
+    const ERROR_ID = 'GET_PUBLIC_POLL_PAGE';
+    const pollId = Number(req.params.pollText.substring(req.params.pollText.lastIndexOf('-') + 1));
+    if (isNaN(pollId)) {
+      throw new BallotError({
+        id: ERROR_ID,
+        message: 'Invalid pollId',
+        statusCode: 400
+      });
     }
+
+    const poll = await pollLib.get.byId(pollId);
+    if (
+      !poll
+      || !poll.poll_questions.length
+      || !poll.poll_questions[0].question.length
+    ) {
+      throw new BallotError({
+        id: ERROR_ID,
+        message: 'Poll not found',
+        statusCode: 404
+      });
+    }
+
     res.render('singlePollPublic', {
       basePath: process.env.API_ROOT,
       questionText: poll.poll_questions[0].question
     });
-  });
+  } catch (err) {
+    next(err);
+  }
 };
-
-export default getPublicPollPage;

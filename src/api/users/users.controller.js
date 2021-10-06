@@ -12,7 +12,6 @@ import Template from '../../models/template';
 import UserSettings from '../../models/user_settings';
 import EndpointSetting from '../../models/endpoint_setting';
 import Asset from '../../models/asset';
-import UserGroup from '../../models/user_group';
 import Group from '../../models/group';
 import Plan from '../../models/plan';
 import PlanTier from '../../models/plan_tier';
@@ -20,7 +19,7 @@ import PlanMediumConfig from '../../models/plan_medium_config';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as UserHelper from '../../helpers/user';
 import Customer from '../../controllers/payment/customer';
-import userPhoneNumber from '../../controllers/user/phoneNumber';
+import * as phoneNumberLib from '../../lib/phoneNumber';
 import Tour from '../../controllers/model/tour';
 import userEventCode from '../../controllers/user/eventCode';
 import { BadRequestError, HttpError } from '../../lib/errors/http';
@@ -62,7 +61,7 @@ export function userInfoDeprecated(userId, cb, slim = true) {
     .then((user) => {
       if (user) {
         UserHelper.censorUserData(user.dataValues, true);
-        user.dataValues.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+        user.dataValues.formattedPhoneNumber = phoneNumberLib.format(user.phoneNumber, user.countryCode);
         if (slim) {
           user = user.toJSON();
         }
@@ -92,7 +91,7 @@ export const userInfo = async (userId, slim = true) => {
   user.dataValues.features = features;
   if (user) {
     UserHelper.censorUserData(user.dataValues, true);
-    user.dataValues.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+    user.dataValues.formattedPhoneNumber = phoneNumberLib.format(user.phoneNumber, user.countryCode);
 
     if (slim) {
       return user.toJSON();
@@ -117,7 +116,7 @@ export const create = async (req, res, next) => {
 
     const registrationData = {};
     /* Check password */
-    if (typeof password !== 'string' || password.length < 8 || !hasSpecialCharacter(password)) {
+    if (typeof password !== 'string' || password.length < 8 || password.length > 72 || !hasSpecialCharacter(password)) {
       return next(new BadRequestError(INVALID_PASSWORD_ERROR_MESSAGE));
     }
     registrationData.password = password;
@@ -426,7 +425,7 @@ export const updateUserPasswordById = async (req, res, next) => {
       return next(new BadRequestError({ error: 'missing data' }));
     }
 
-    if (typeof password !== 'string' || password.length < 8 || !hasSpecialCharacter(password)) {
+    if (typeof password !== 'string' || password.length < 8 || password.length > 72 || !hasSpecialCharacter(password)) {
       return res.status(400).json({
         error: INVALID_PASSWORD_ERROR_MESSAGE,
         code: 'INVALID_PASSWORD'
@@ -471,7 +470,7 @@ export function getUserByAccountName(accountName, cb) {
     .then((user) => {
       if (user) {
         user = user.dataValues;
-        user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+        user.formattedPhoneNumber = phoneNumberLib.format(user.phoneNumber, user.countryCode);
       }
       cb(null, user);
     })
@@ -508,7 +507,7 @@ export const getBasicUserInfoByPollId = (pollId, cb, getUserId = false) => {
     .then((user) => {
       if (user) {
         user = user.dataValues;
-        user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+        user.formattedPhoneNumber = phoneNumberLib.format(user.phoneNumber, user.countryCode);
       }
       cb(user);
     })
@@ -529,7 +528,7 @@ export const getBasicUserInfoByUserId = (userId, cb) => {
   .then((user) => {
     if (user) {
       user = user.dataValues;
-      user.formattedPhoneNumber = userPhoneNumber.format(user.phoneNumber, user.countryCode);
+      user.formattedPhoneNumber = phoneNumberLib.format(user.phoneNumber, user.countryCode);
     }
     cb(null, user);
   })
