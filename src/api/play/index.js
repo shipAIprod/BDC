@@ -1,4 +1,5 @@
 import { URLSearchParams } from 'url';
+import { get } from 'lodash';
 import customTemplates from '../../config/templates/custom';
 import * as userLib from '../../lib/users';
 import * as webPollLib from '../../lib/webPoll';
@@ -95,7 +96,9 @@ export const loadPlayView = (req, res, next) => {
       accountName: req.accountName,
       dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}${introString}`,
       activeLinkParams: `${activeLinkParams}`,
-      gamify: req.gamify
+      gamify: req.gamify,
+      recaptchaClientKey: process.env.GRECAPTCHA_CLIENT_KEY,
+      captchaEnabled: get(req, 'user.user_setting.captchaEnabled', false),
     });
 
     if (req.gamify.enabled) {

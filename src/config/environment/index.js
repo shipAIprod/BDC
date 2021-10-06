@@ -14,7 +14,7 @@ const base = {
   port: process.env.PORT || 9000,
 
   sequelize: {
-    uri: process.env.DATABASE_URL || 'mysql://localhost/ballot_local',
+    uri: process.env.DATABASE_URL || 'mysql://localhost/express_app',
     options: {
       dialect: 'mysql',
       multipleStatements: true

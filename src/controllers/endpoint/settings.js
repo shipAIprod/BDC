@@ -1,5 +1,6 @@
 import EndpointSetting from '../../models/endpoint_setting';
 import User from '../../models/user';
+import UserSettings from '../../models/user_settings';
 
 function getGamificationSetting(settings) {
   let response = {
@@ -23,12 +24,14 @@ export function getByAccountName(req, res, next) {
       where: {
         accountName: req.accountName
       },
-      include: [{
-        model: EndpointSetting
-      }]
+      include: [
+        { model: EndpointSetting },
+        { model: UserSettings }
+      ]
     })
     .then((data) => {
       req.gamify = getGamificationSetting(data && data.dataValues);
+      req.user = data.dataValues;
       next();
     })
     .catch((err) => {
