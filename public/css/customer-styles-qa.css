@@ -3,7 +3,8 @@
 }
 
 body.style-obexp {
-    background-color: #FFF;
+  font-family: 'FB Display', 'Helvetica Neue', Helvetica, sans-serif;
+  background-color: #FFF;
 }
 
 body.style-obexp .form-group-submit-inner {

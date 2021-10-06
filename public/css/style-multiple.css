@@ -7,6 +7,10 @@ body {
   color: #fff;
 }
 
+.style-obexp {
+  font-family: 'FB Display', 'Helvetica Neue', Helvetica, sans-serif;
+}
+
 body.loaded {
   background-color: #002C62;
 }
