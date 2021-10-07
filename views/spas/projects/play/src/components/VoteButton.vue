@@ -75,7 +75,7 @@ export default {
   },
   created() {
     this.submit = debounce(this._submit, 1000);
-    this.$recaptchaInstance.hideBadge();
+    this.captchaEnabled && this.$recaptchaInstance.hideBadge();
   }
 }
 </script>
