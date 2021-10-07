@@ -1,0 +1,48 @@
+@font-face {
+  font-family: 'FB Text';
+  src: url('fonts/fb-text/Web/EOT/Optimistic_Text_W_Rg.eot') format('embedded-opentype'),
+       url('fonts/fb-text/Web/WOFF/Optimistic_Text_W_Rg.woff') format('woff'),
+       url('fonts/fb-text/Optimistic_Text_Rg.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'FB Text';
+  src: url('fonts/fb-text/Web/EOT/Optimistic_Text_W_Lt.eot') format('embedded-opentype'),
+       url('fonts/fb-text/Web/WOFF/Optimistic_Text_W_Lt.woff') format('woff'),
+       url('fonts/fb-text/Optimistic_Text_Lt.ttf') format('truetype');
+  font-weight: 300;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'FB Text';
+  src: url('fonts/fb-text/Web/EOT/Optimistic_Text_W_Bd.eot') format('embedded-opentype'),
+       url('fonts/fb-text/Web/WOFF/Optimistic_Text_W_Bd.woff') format('woff'),
+       url('fonts/fb-text/Optimistic_Text_Bd.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'FB Display';
+  src: url('fonts/fb-display/Web/EOT/Optimistic_Display_W_Md.eot') format('embedded-opentype'),
+       url('fonts/fb-display/Web/WOFF/Optimistic_Display_W_Md.woff') format('woff'),
+       url('fonts/fb-display/Optimistic_Display_Md.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'FB Display';
+  src: url('fonts/fb-display/Web/EOT/Optimistic_Display_W_Lt.eot') format('embedded-opentype'),
+       url('fonts/fb-display/Web/WOFF/Optimistic_Display_W_Lt.woff') format('woff'),
+       url('fonts/fb-display/Optimistic_Display_Lt.ttf') format('truetype');
+  font-weight: 300;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'FB Display';
+  src: url('fonts/fb-display/Web/EOT/Optimistic_Display_W_Bd.eot') format('embedded-opentype'),
+       url('fonts/fb-display/Web/WOFF/Optimistic_Display_W_Bd.woff') format('woff'),
+       url('fonts/fb-display/Optimistic_Display_Bd.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}

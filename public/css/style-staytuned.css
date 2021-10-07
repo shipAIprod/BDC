@@ -3,6 +3,10 @@ body {
   background-color: #F17C58;
 }
 
+body.style-obexp {
+  font-family: "FB Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
 .custom {
   position: absolute;
   background-repeat: no-repeat;
@@ -74,6 +78,10 @@ body {
   -webkit-animation-direction: alternate;
   animation-direction: alternate;
   color: #fff;
+}
+
+.style-obexp .staytuned {
+  background: linear-gradient(45deg, #007e59, #333);
 }
 
 .staytuned-2 {
