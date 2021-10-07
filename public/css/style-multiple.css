@@ -7,6 +7,10 @@ body {
   color: #fff;
 }
 
+.style-obexp {
+  font-family: 'FB Display', 'Helvetica Neue', Helvetica, sans-serif;
+}
+
 body.loaded {
   background-color: #002C62;
 }
@@ -2959,6 +2963,7 @@ body.style-obexp {
 }
 .style-obexp .list-votes a:hover {
   background: #007E59 !important;
+  color: #fff !important;
 }
 .style-obexp .btn-back {
   color: #007E59;
