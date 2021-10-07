@@ -81,7 +81,7 @@ const state = {
   pollSettingsLink: window.pollSettingsLink,
   previewData: window.previewData,
   permissions: window.permissions,
-  captchaEnabled: JSON.parse(window.captchaEnabled),
+  captchaEnabled: window.captchaEnabled,
   isFreeAccount: false,
   group: '',
   trustedDomains: [],
