@@ -223,7 +223,8 @@ var Poll = (function() {
       id: params.optionId,
       userCookie: UserToken.get(requestId),
       accountName: accountName,
-      count: params.count || 1
+      count: params.count || 1,
+      recaptchaToken: params.recaptchaToken
     };
     $.ajax({
       url: voteLink,

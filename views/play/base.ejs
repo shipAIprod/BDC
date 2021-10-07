@@ -26,6 +26,7 @@
 
 <script type="text/javascript">
     var logo = false,
+        recaptchaKey = '<%- recaptchaClientKey %>',
         staticContentLink = '<%- staticContentLink %>',
         assetsLink = '<%- assetsLink %>',
         accountName = '<%- accountName %>',
@@ -36,7 +37,7 @@
         previewData = '<%- previewData %>',
         basePath = '<%- basePath %>',
         demoMode = '<%- demoMode %>' === 'true',
-        captchaEnabled  = '<%- captchaEnabled %>',
+        captchaEnabled  = JSON.parse('<%- captchaEnabled %>'),
         audienceQaEnabled = '<%- audienceQaEnabled %>',
         audienceQaLink = '<%- audienceQaLink %>',
         isFreeAccount = '<%- isFreeAccount %>';
@@ -50,7 +51,6 @@
 <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
 <script src="static/js/lib/bootstrap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/css-vars-ponyfill@2"></script>
-<!--<script src="//www.google.com/recaptcha/api.js"></script>-->
 <script src="static/js/lib/jquery.DEPreLoad.js"></script>
 <script src="static/js/lib/jquery.easing.1.3.js"></script>
 <script src="static/js/lib/iframeResizer.contentWindow.min.js"></script>

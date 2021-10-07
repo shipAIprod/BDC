@@ -256,6 +256,33 @@ const enableGamification = (req, res, next) => {
   });
 };
 
+/** @type {import('express').RequestHandler} */
+const enableRecaptcha = async (req, res, next) => {
+  try {
+    const { userId } = req.body;
+    const captchaEnabled = +req.body.captchaEnabled;
+
+    if (isNaN(captchaEnabled)) {
+      console.log('Skipping update captchaEnabled');
+      return next();
+    }
+
+    await Promise.all([
+      userInfoLib.update({ userId, captchaEnabled }),
+      userSettingsLib.updateByUserId({
+        userId,
+        data: {
+          captchaEnabled: Boolean(captchaEnabled)
+        }
+      })
+    ]);
+
+    next();
+  } catch (err) {
+    next(err);
+  }
+};
+
 const removeUserCardInfo = async (req, res, next) => {
   try {
     const { userId, removeCustomerCard } = req.body;
@@ -445,6 +472,7 @@ export const updateUserData = () => {
     updatePlan,
     updateCTAString,
     enableGamification,
+    enableRecaptcha,
     removeUserCardInfo,
     setUserProperty,
     enableTextReply

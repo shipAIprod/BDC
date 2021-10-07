@@ -42,7 +42,8 @@ export default {
       'isVoteable',
       'submitButtonText',
       'pollType',
-      'showMultiVote'
+      'showMultiVote',
+      'captchaEnabled'
     ])
   },
   methods: {
@@ -55,10 +56,16 @@ export default {
     ]),
     async _submit(event) {
       event.preventDefault();
-      // const recaptchaToken = await this.$recaptcha('vote');
+      let recaptchaToken = null;
+
+      if (this.captchaEnabled) {
+        await this.$recaptchaLoaded();
+        recaptchaToken = await this.$recaptcha('vote');
+      }
+      
       if (this.pollType === 'poll') {
         await this.vote({
-          recaptchaToken: null,
+          recaptchaToken,
           registerVote: this.registerVote
         });
       } else {
@@ -68,6 +75,7 @@ export default {
   },
   created() {
     this.submit = debounce(this._submit, 1000);
+    this.$recaptchaInstance.hideBadge();
   }
 }
 </script>
