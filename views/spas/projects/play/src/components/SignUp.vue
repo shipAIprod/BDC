@@ -335,7 +335,8 @@ button {
   opacity: 0;
 }
 
-.style-bbl {
+.style-bbl,
+.style-veev {
 
   section {
     z-index: 1000;

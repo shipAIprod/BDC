@@ -338,7 +338,8 @@ h2 {
   }
 }
 
-.style-bbl {
+.style-bbl,
+.style-veev {
 
   section {
     top: 10px;

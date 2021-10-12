@@ -633,7 +633,8 @@ ul {
   }
 }
 
-.style-bbl {
+.style-bbl,
+.style-veev {
 
   section {
     margin-left: 175px;

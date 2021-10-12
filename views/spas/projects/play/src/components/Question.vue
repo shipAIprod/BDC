@@ -55,7 +55,8 @@ h2 {
   }
 }
 
-.style-bbl {
+.style-bbl,
+.style-veev {
 
   section {
     margin: 0 auto 0 175px;

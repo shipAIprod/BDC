@@ -197,7 +197,10 @@ export default {
       'loadHashSettings',
       'loadHashSettingsView',
       'getExternalToken',
-      'loginByToken'
+      'loginByToken',
+      'loginByEmailPassword',
+      'signUpByEmailPassword',
+      'getCredentials'
     ]),
     ...mapMutations('voter', [
       'setHashSettings',
@@ -275,6 +278,13 @@ export default {
       } catch (error) {
         console.log('error', error);
       }
+    },
+    async loginOrSignUp() {
+      try {
+        await this.loginByEmailPassword(this.group);
+      } catch (e) {
+        await this.signUpByEmailPassword(this.group);
+      }
     }
   },
   async mounted() {
@@ -291,10 +301,16 @@ export default {
     });
     if (!await this.checkAuth()) {
       this.getGroup();
-      this.getExternalToken();
-      this.externalToken ?
-      this.loginByToken() :
-      this.switchView('signup');
+      this.getCredentials();
+      // @todo make generic
+      if (this.group === 'veev') {
+        await this.loginOrSignUp();
+      } else {
+        this.getExternalToken();
+        this.externalToken ?
+        this.loginByToken() :
+        this.switchView('signup');
+      }
       return;
     }
     if (this.isGamificationEnabled) {
@@ -607,7 +623,8 @@ body {
   }
 }
 
-.style-bbl {
+.style-bbl,
+.style-veev {
 
   &.poll-wrap {
     background: none;

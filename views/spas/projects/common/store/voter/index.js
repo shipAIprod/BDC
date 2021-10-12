@@ -135,7 +135,56 @@ export default {
     switchView({ commit }, viewName) {
       commit('setView', viewName);
     },
-    async loginByToken({ state, commit, rootState }) {
+    initAuthorizedState({state, commit}, {
+      authorizationToken,
+      voterId,
+      name
+    }) {
+      commit('setView', state.hashSettings.view || 'poll');
+      commit('setAuthorizationToken', authorizationToken);
+      commit('setVoterId', voterId);
+      commit('setAuthState', true);
+      commit('setAuthType', 'email'); //@todo add support for social networks
+      commit('setName', name);
+      commit('setAuthState', !!voterId);
+    },
+    async loginByEmailPassword({ state, commit, dispatch }, group) {
+      try {
+        const { data } = await axios.post(`${state.gamificationLinks.voterSignIn}`, {
+          email: state.email,
+          password: group === 'veev' ? `${group}${state.email}${state.name}` : state.password
+        });
+        const {
+          authorization_token: authorizationToken,
+          id: voterId,
+          errorMessage
+        } = data;
+        if (errorMessage) {
+          commit('setError', errorMessage);
+          throw new Error(state.errorMessage);
+        }
+        if (!authorizationToken) {
+          return commit('setView', 'signup');
+        }
+        dispatch('initAuthorizedState', {
+          authorizationToken,
+          voterId,
+          name: state.name
+        });
+      } catch (e) {
+        throw new Error(e);
+      }
+    },
+    async signUpByEmailPassword({ state, commit, dispatch }, group) {
+      dispatch('signup', {
+        email: state.email,
+        password: group === 'veev' ? `${group}${state.email}${state.name}` : state.password,
+        name: state.name,
+        birthday: '1970-01-01',
+        accountName
+      });
+    },
+    async loginByToken({ state, commit, dispatch, rootState }) {
       try {
         if (!state.externalToken) {
           return commit('setView', 'signup');
@@ -162,18 +211,17 @@ export default {
         if (!authorizationToken) {
           return commit('setView', 'signup');
         }
-        commit('setView', state.hashSettings.view || 'poll');
-        commit('setAuthorizationToken', authorizationToken);
-        commit('setVoterId', voterId);
-        commit('setAuthState', true);
-        commit('setAuthType', 'email'); //@todo add support for social networks
-        commit('setName', name);
-        commit('setAuthState', !!voterId);
+
+        dispatch('initAuthorizedState', {
+          authorizationToken,
+          voterId,
+          name
+        });
       } catch (e) {
         throw new Error(e);
       }
     },
-    async signup({ state, commit, rootState }, {
+    async signup({ state, commit, rootState, dispatch }, {
       email,
       name,
       password,
@@ -206,16 +254,14 @@ export default {
           commit('setError', errorMessage);
           throw new Error(state.errorMessage);
         }
-        commit('setView', state.hashSettings.view || 'poll');
-        commit('setAuthorizationToken', authorizationToken);
-        commit('setVoterId', voterId);
-        commit('setAuthState', true);
-        commit('setAuthType', 'email'); //@todo add support for social networks
-        commit('setName', name);
-        commit('setAuthState', !!voterId);
+        dispatch('initAuthorizedState', {
+          authorizationToken,
+          voterId,
+          name
+        });
       } catch (e) {
-        throw new Error(e);
         Sentry.captureException(e);
+        throw new Error(e);
       }
     },
     logout({ commit }) {
@@ -317,6 +363,15 @@ export default {
       const params = new URLSearchParams(window.location.search);
       const externalToken = params.get('extToken') || '';
       commit('setExternalToken', externalToken);
-    }
+    },
+    getCredentials({ commit }) {
+      const params = new URLSearchParams(window.location.search);
+      const email = params.get('email') || '';
+      const firstName = params.get('firstName') || '';
+      const lastName = params.get('lastName') || '';
+      const name = params.get('name') ? params.get('name') : `${firstName} ${lastName}`;
+      commit('setEmail', email);
+      commit('setName', name);
+    },
   }
 };
