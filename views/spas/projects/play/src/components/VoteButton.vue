@@ -69,7 +69,7 @@ export default {
           registerVote: this.registerVote
         });
       } else {
-        await this.submitFeedback();
+        await this.submitFeedback(recaptchaToken);
       }
     }
   },

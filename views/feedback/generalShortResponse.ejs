@@ -17,6 +17,7 @@
 </head>
 
 <body class="join-event event-response hidden">
+  <div id="recaptcha-container"></div>
   <div class="overlay"></div>
   <div class="bgimg"></div>
   <!-- Header -->
@@ -215,7 +216,9 @@
             userLogoContainer: '.site-logo a',
             backgroundImage: '.bgimg',
           },
-          templateLinks = <%- templateLinks %>;
+          templateLinks = <%- templateLinks %>,
+          captchaEnabled = JSON.parse('<%- captchaEnabled %>'),
+          recaptchaKey = '<%- recaptchaClientKey %>';
   </script>
   <script src="static/js/presentation/2.0/data/userStore.js<%- versionSuffix %>"></script>
   <script src="static/js/presentation/2.0/qr-code.js<%- versionSuffix %>"></script>

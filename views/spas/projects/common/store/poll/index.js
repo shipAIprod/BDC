@@ -732,13 +732,14 @@ export default {
         Sentry.captureException(e);
       }
     },
-    async submitFeedback({dispatch, state}) {
+    async submitFeedback({dispatch, state}, recaptchaToken) {
       dispatch('completeVoting');
 
       await axios.post(state.templateLinks.submitFeedback, {
         pollId: state.pollId,
         message: state.feedback,
-        voterId: new UserToken().getByPollId(state.pollId)
+        voterId: new UserToken().getByPollId(state.pollId),
+        recaptchaToken
       });
     },
     completeVoting({commit, state}) {

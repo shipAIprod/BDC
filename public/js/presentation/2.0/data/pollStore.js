@@ -459,12 +459,13 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
     });
   }
 
-  function submitFeedback(text, cb) {
+  function submitFeedback(params, cb) {
     request.post({
       url: links.submitFeedback,
       data: {
         pollId: pollId,
-        message: text,
+        message: params.text,
+        recaptchaToken: params.recaptchaToken,
         voterId: UserT.get(pollId)
       }
     }, function(err, data) {
