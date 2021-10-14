@@ -148,40 +148,36 @@ export default {
       commit('setName', name);
       commit('setAuthState', !!voterId);
     },
-    async loginByEmailPassword({ state, commit, dispatch }, group) {
-      try {
-        const { data } = await axios.post(`${state.gamificationLinks.voterSignIn}`, {
-          email: state.email,
-          password: group === 'veev' ? `${group}${state.email}${state.name}` : state.password
-        });
-        const {
-          authorization_token: authorizationToken,
-          id: voterId,
-          errorMessage
-        } = data;
-        if (errorMessage) {
-          commit('setError', errorMessage);
-          throw new Error(state.errorMessage);
-        }
-        if (!authorizationToken) {
-          return commit('setView', 'signup');
-        }
-        dispatch('initAuthorizedState', {
-          authorizationToken,
-          voterId,
-          name: state.name
-        });
-      } catch (e) {
-        throw new Error(e);
+    async loginVeevUser({ state, commit, dispatch }) {
+      const params = new URLSearchParams(window.location.search);
+      const queryParam = params.get('query') || '';
+      if (!queryParam) {
+        throw new Error('Missing parameters');
       }
-    },
-    async signUpByEmailPassword({ state, commit, dispatch }, group) {
-      dispatch('signup', {
-        email: state.email,
-        password: group === 'veev' ? `${group}${state.email}${state.name}` : state.password,
-        name: state.name,
-        birthday: '1970-01-01',
-        accountName
+      const query = location.search.substr(location.search.indexOf('query=') + 6, queryParam.length);
+      const {
+        data: {
+          body
+        }
+      } = await axios.post(`${state.gamificationLinks.veevSignIn}/veev`, { query });
+
+      const {
+        authorization_token: authorizationToken,
+        id: voterId,
+        errorMessage
+      } = JSON.parse(body);
+      if (errorMessage) {
+        commit('setError', errorMessage);
+        throw new Error(state.errorMessage);
+      }
+      if (!authorizationToken) {
+        return commit('setView', 'signup');
+      }
+
+      dispatch('initAuthorizedState', {
+        authorizationToken,
+        voterId,
+        name
       });
     },
     async loginByToken({ state, commit, dispatch, rootState }) {

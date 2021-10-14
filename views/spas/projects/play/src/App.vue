@@ -198,8 +198,7 @@ export default {
       'loadHashSettingsView',
       'getExternalToken',
       'loginByToken',
-      'loginByEmailPassword',
-      'signUpByEmailPassword',
+      'loginVeevUser',
       'getCredentials'
     ]),
     ...mapMutations('voter', [
@@ -278,13 +277,6 @@ export default {
       } catch (error) {
         console.log('error', error);
       }
-    },
-    async loginOrSignUp() {
-      try {
-        await this.loginByEmailPassword(this.group);
-      } catch (e) {
-        await this.signUpByEmailPassword(this.group);
-      }
     }
   },
   async mounted() {
@@ -301,10 +293,8 @@ export default {
     });
     if (!await this.checkAuth()) {
       this.getGroup();
-      this.getCredentials();
-      // @todo make generic
       if (this.group === 'veev') {
-        await this.loginOrSignUp();
+        await this.loginVeevUser();
       } else {
         this.getExternalToken();
         this.externalToken ?
