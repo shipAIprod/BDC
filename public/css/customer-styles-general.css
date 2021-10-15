@@ -63,7 +63,7 @@
 }
 
 .style-obexp .results-section > .body {
-  flex: 0;
+  flex: 0 !important;
 }
 
 .style-obexp .results-section > .body .resultsPageMessage {
