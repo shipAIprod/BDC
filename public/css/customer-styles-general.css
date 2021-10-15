@@ -53,6 +53,15 @@
   flex: 0;
 }
 
+.style-obexp .results-section {
+  align-items: center;
+  justify-content: center;
+}
+
+.style-obexp .results-section > .head {
+  display: none;
+}
+
 .style-detune-mcd .swbg {
   background: #fff !important;
 }
