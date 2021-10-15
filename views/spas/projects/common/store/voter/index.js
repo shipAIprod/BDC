@@ -150,11 +150,11 @@ export default {
     },
     async loginVeevUser({ state, commit, dispatch }) {
       const params = new URLSearchParams(window.location.search);
-      const queryParam = params.get('query') || '';
-      if (!queryParam) {
+      const query = params.get('query') || '';
+      if (!query) {
         throw new Error('Missing parameters');
       }
-      const query = location.search.substr(location.search.indexOf('query=') + 6, queryParam.length);
+      //const query = location.search.substr(location.search.indexOf('query=') + 6, queryParam.length);
       const {
         data: {
           body
