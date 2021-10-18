@@ -114,3 +114,7 @@
 .foot-branding {
   display: none;
 }
+
+.grecaptcha-badge { 
+  visibility: hidden;
+}

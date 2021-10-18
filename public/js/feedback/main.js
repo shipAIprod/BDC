@@ -17,6 +17,14 @@
     });
   }
 
+  function initCaptcha() {
+    if (captchaEnabled) {
+      var captchaScript = document.createElement('script');
+      captchaScript.setAttribute('src','https://www.google.com/recaptcha/api.js?render=' + recaptchaKey);
+      document.body.appendChild(captchaScript);
+    }
+  }
+
   function initialize() {
     BrowserStorage.subscribe('pollSettings', function(data) {
       if (data) {
@@ -32,6 +40,7 @@
       $('input[type="checkbox"].switch').checkbox({
         toggle: true
       });
+      initCaptcha();
       initAnimation();
       setupListeners();
       accountName && filters.push(accountName);

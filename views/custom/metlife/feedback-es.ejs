@@ -16,6 +16,7 @@
 </head>
 
 <body class="join-event event-response lang-es <%- embedClass %>">
+  <div id="recaptcha-container"></div>
   <!-- Preloader
   <div class="preloader">
     <div class="circle">
@@ -154,7 +155,9 @@
       userLogoContainer: '.site-logo a',
       backgroundImage: '.bgimg',
     },
-    templateLinks = <%- templateLinks %>;
+    templateLinks = <%- templateLinks %>,
+    captchaEnabled = JSON.parse('<%- captchaEnabled %>'),
+    recaptchaKey = '<%- recaptchaClientKey %>';
 
   </script>
   <script src="static/js/presentation/2.0/data/userStore.js<%- versionSuffix %>"></script>
