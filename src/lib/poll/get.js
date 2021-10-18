@@ -131,8 +131,7 @@ const getLastActivePoll = async (accountName) => {
       include: [
         { model: PollQuestion, include: PollOption },
         PollSettings
-      ],
-      raw: true
+      ]
     });
 
     if (user.logo) poll.userLogo = user.logo;
