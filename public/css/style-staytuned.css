@@ -81,7 +81,15 @@ body.style-obexp {
 }
 
 .style-obexp .staytuned {
-  background: linear-gradient(45deg, #007e59, #333);
+  background: #007e59;
+}
+
+.style-obexp .staytuned p {
+  display: none;
+}
+
+.style-obexp .star {
+  display: none;
 }
 
 .staytuned-2 {
