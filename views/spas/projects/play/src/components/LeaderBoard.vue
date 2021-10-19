@@ -411,39 +411,7 @@ h2 {
           }
         }
 
-        &:nth-child(1) {
-          background: rgba(255,215,0,0.9);
-          .swimg {
-            background: #fff;
-          }
-          .text {
-            p {
-              color: #fff;
-            }
-          }
-          .swperc {
-            .swvalue {
-              color: #fff;
-            }
-          }
-        }
 
-        &.self {
-          background: rgba(0,215,255,0.9);
-          .swimg {
-            background: #fff;
-          }
-          .text {
-            p {
-              color: #fff;
-            }
-          }
-          .swperc {
-            .swvalue {
-              color: #fff;
-            }
-          }
-        }
 
         &:nth-child(5),
         &:nth-child(6) {
@@ -451,6 +419,42 @@ h2 {
             display: none;
           }
         }
+      }
+    }
+  }
+}
+
+.style-bbl section ul {
+  &:nth-child(1) {
+    background: rgba(255,215,0,0.9);
+    .swimg {
+      background: #fff;
+    }
+    .text {
+      p {
+        color: #fff;
+      }
+    }
+    .swperc {
+      .swvalue {
+        color: #fff;
+      }
+    }
+  }
+
+  &.self {
+    background: rgba(0,215,255,0.9);
+    .swimg {
+      background: #fff;
+    }
+    .text {
+      p {
+        color: #fff;
+      }
+    }
+    .swperc {
+      .swvalue {
+        color: #fff;
       }
     }
   }

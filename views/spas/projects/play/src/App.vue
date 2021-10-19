@@ -627,6 +627,11 @@ body {
     margin: 0;
   }
 }
+
+.style-veev {
+  --answer-bordercolor: #A3793E;
+}
+
 .page-end-marker {
   color: transparent;
   height: 1px;
