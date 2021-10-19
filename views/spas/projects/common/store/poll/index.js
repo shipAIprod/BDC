@@ -607,6 +607,10 @@ export default {
           if (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId)) {
             return commit('setActive', false);
           }
+          // @todo find a better way for all the group styles
+          if (state.group === 'veev') {
+            pollInfo.poll_setting.answerBackgroundColor = '#a28452';
+          }
           dispatch('savePollSettings', pollInfo);
           commit('setIsFreeAccount', isFreeAccount);
         }

@@ -455,4 +455,18 @@ h2 {
     }
   }
 }
+
+.style-veev section ul .swpoll-vote .swimg {
+  height: 30px;
+  width: 30px;
+  border-radius: 50%;
+  margin-top: -6px;
+  margin-bottom: -6px;
+  margin-left: -14px;
+}
+
+.style-veev section ul .swpoll-vote .swimg {
+  background: #a28452 !important;
+}
+
 </style>
