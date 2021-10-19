@@ -472,5 +472,11 @@ h2 {
 .style-veev section ul .swpoll-vote .swimg {
   background: #a28452 !important;
 }
+.style-veev.isHorizontal section {
+  .swimg,
+  .swperc {
+    color: white;
+  }
+}
 
 </style>
