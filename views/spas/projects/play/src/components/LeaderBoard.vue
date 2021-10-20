@@ -478,5 +478,8 @@ h2 {
     color: white;
   }
 }
+.style-veev section ul .swpoll-vote .text {
+  padding-right: 50px;
+}
 
 </style>
