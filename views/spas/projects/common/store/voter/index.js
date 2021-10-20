@@ -359,15 +359,6 @@ export default {
       const params = new URLSearchParams(window.location.search);
       const externalToken = params.get('extToken') || '';
       commit('setExternalToken', externalToken);
-    },
-    getCredentials({ commit }) {
-      const params = new URLSearchParams(window.location.search);
-      const email = params.get('email') || '';
-      const firstName = params.get('firstName') || '';
-      const lastName = params.get('lastName') || '';
-      const name = params.get('name') ? params.get('name') : `${firstName} ${lastName}`;
-      commit('setEmail', email);
-      commit('setName', name);
-    },
+    }
   }
 };

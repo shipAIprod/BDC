@@ -198,8 +198,7 @@ export default {
       'loadHashSettingsView',
       'getExternalToken',
       'loginByToken',
-      'loginVeevUser',
-      'getCredentials'
+      'loginVeevUser'
     ]),
     ...mapMutations('voter', [
       'setHashSettings',
