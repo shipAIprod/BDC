@@ -35,7 +35,8 @@ iframe {
   bottom: 0;
 }
 
-.style-bbl {
+.style-bbl,
+.style-veev {
 
   section {
     display: none;

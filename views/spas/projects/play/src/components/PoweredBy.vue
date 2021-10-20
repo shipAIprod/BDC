@@ -60,7 +60,8 @@ export default {
   }
 }
 
-.style-bbl {
+.style-bbl,
+.style-veev {
 
   section {
     display: none;

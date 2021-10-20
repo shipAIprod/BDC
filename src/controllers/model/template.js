@@ -75,6 +75,7 @@ const getGamificationLinks = (accountName) =>
     refreshToken: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/refresh/`,
     voterSignUp: `${process.env.AWS_API_GW_CTRL_API_URL}/user/signup`,
     voterSignIn: `${process.env.AWS_API_GW_CTRL_API_URL}/user/signin`,
+    veevSignIn: `${process.env.AWS_API_GW_CTRL_API_URL}/user/${accountName}/signin`
   });
 
 const getPPTTemplateModel = () => ({

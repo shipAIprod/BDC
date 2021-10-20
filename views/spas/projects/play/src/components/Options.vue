@@ -418,6 +418,13 @@ ul {
   }
 }
 
+.style-veev .has-voted .correct .swbar {
+  background-color: transparent;
+  .swbar-bar {
+    background-color: var(--result-bar-correct-bg) !important;
+  }
+}
+
 .show-results {
 
   .swperc {
@@ -633,7 +640,8 @@ ul {
   }
 }
 
-.style-bbl {
+.style-bbl,
+.style-veev {
 
   section {
     margin-left: 175px;

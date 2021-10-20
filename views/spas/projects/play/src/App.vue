@@ -197,7 +197,9 @@ export default {
       'loadHashSettings',
       'loadHashSettingsView',
       'getExternalToken',
-      'loginByToken'
+      'loginByToken',
+      'loginVeevUser',
+      'getCredentials'
     ]),
     ...mapMutations('voter', [
       'setHashSettings',
@@ -291,10 +293,14 @@ export default {
     });
     if (!await this.checkAuth()) {
       this.getGroup();
-      this.getExternalToken();
-      this.externalToken ?
-      this.loginByToken() :
-      this.switchView('signup');
+      if (this.group === 'veev') {
+        await this.loginVeevUser();
+      } else {
+        this.getExternalToken();
+        this.externalToken ?
+        this.loginByToken() :
+        this.switchView('signup');
+      }
       return;
     }
     if (this.isGamificationEnabled) {
@@ -607,7 +613,8 @@ body {
   }
 }
 
-.style-bbl {
+.style-bbl,
+.style-veev {
 
   &.poll-wrap {
     background: none;
@@ -620,6 +627,11 @@ body {
     margin: 0;
   }
 }
+
+.style-veev {
+  --answer-bordercolor: #A3793E;
+}
+
 .page-end-marker {
   color: transparent;
   height: 1px;
