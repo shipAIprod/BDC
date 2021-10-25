@@ -691,4 +691,8 @@ ul {
     }
   }
 }
+
+.style-veev section ul .swpoll-vote .text {
+  white-space: normal;
+}
 </style>
