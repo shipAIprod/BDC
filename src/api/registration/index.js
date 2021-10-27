@@ -220,6 +220,7 @@ const giveInitialAccountName = async (req, res, next) => {
     const accountName = await getUniqueAccountName();
     await usersLib.updateAccountNameById(userId, accountName);
     req.data.accountName = accountName;
+    req.user.accountName = accountName;
     next();
   } catch (err) {
     next(err);
