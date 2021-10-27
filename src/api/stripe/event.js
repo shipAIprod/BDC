@@ -65,7 +65,6 @@ const injest = async (req, res, next) => {
         }
       break;
     }
-    res.sendStatus(200);
   }
   catch (err) {
     console.log('Failed to parse Stripe Event:', err);

@@ -197,7 +197,6 @@ export const changePlan = async (req, res, next) => {
     }
 
     const charge = await stripePaymentProviderLib.oneTimeCharge(user, plan, customerId, coupon);
-    await planLib.onPlanUpgrade(user, plan);
     await track({
       event_type: 'billing',
       user_id: email,

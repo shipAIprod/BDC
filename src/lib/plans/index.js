@@ -20,6 +20,7 @@ import * as emailLib from '../email';
 import * as pollLib from '../../lib/poll';
 import * as userLib from '../users';
 import * as userSettingsLib from '../userSettings';
+import * as userInfoLib from '../../lib/userInfo';
 
 const planResponseLimitId = 1;
 const planParticipantLimitId = 2;
@@ -427,18 +428,25 @@ export const updateLimitAndSendPlanChangedEmail = async ({ user, plan }) => {
   }
 
   if (!plan.recurring) {
-    if (plan.length === 'year') {
-      plan.responses *= 12;
-    }
-    if (plan.previousPlan.name === 'Free') {
-      plan.responses -= plan.previousPlan.responses;
-      plan.clearUsedResponses = true;
-    }
-  }
+    await Subscription.cancel(user.user_setting.stripeSubscriptionId);
 
-  await userSettingsLib.updateActivatingDate(user.id, plan.length);
-  await userSettingsLib.resetDeactivatingDate(user.id);
-  await responseLimitLib.updateLimit({ plan, userId: user.id });
+    if (plan.id > 2 && plan.id !== 8) {
+      await updatePollTextReplies(user.id);
+    }
+
+    if (!plan.recurring) {
+      await userSettingsLib.updateActivatingDate(user.id, plan.length);
+      await userSettingsLib.resetDeactivatingDate(user.id);
+      if (plan.length === 'year') {
+        plan.responses *= 12;
+      }
+      if (plan.previousPlan.name === 'Free') {
+        plan.responses -= plan.previousPlan.responses;
+        plan.clearUsedResponses = true;
+      }
+      await userInfoLib.update({ userId: user.id, planId: plan.id });
+      await responseLimitLib.updateLimit({ plan, userId: user.id });
+  }
 
   if (plan.previousPlan.name === 'Web Only') {
     await userEventCode.assignNew({
