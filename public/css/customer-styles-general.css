@@ -141,3 +141,7 @@
 .style-wes .header .question p {
   color: #000;
 }
+
+.grecaptcha-badge { 
+  visibility: hidden;
+}

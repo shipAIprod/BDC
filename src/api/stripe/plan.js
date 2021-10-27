@@ -1,12 +1,12 @@
-import PlanController from '../../controllers/plan/index';
-import PlanCharacteristics from '../../controllers/plan/characteristics';
+import * as planLib from '../../lib/plans';
+import PlanCharacteristics from './characteristics';
 
 // If we have this Stripe plan linked to one of our plans, break the link
 const processInActiveStripePlan = async (externalId) => {
-  let plan = await PlanController.getPlanByExternalId(externalId);
-  if(plan) {
+  let plan = await planLib.getPlanByExternalId(externalId);
+  if (plan) {
     console.log('Unlinking plan');
-    await PlanController.unlinkPlan(externalId);
+    await planLib.unlinkPlan(externalId);
   }
 };
 
@@ -23,7 +23,7 @@ const getTierName = (tier) => {
     Web: 'Web Only',
     noPlan: 'noPlan',
     enterprise: 'enterprise'
-  }
+  };
   return planTiers[tier] || null;
 };
 
@@ -41,7 +41,16 @@ const getMediums = (mediums) => {
 };
 
 // We either link to this Stripe plan, or create it
-const processActiveStripePlan = async ({ planName, planLength, externalId, price, recurringPrice, responses, participants, mediums }) => {
+const processActiveStripePlan = async ({
+  planName,
+  planLength,
+  externalId,
+  price,
+  recurringPrice,
+  responses,
+  participants,
+  mediums
+}) => {
   const [tier, location, userStatus] = planName.split('.');
   const mediumObj = getMediums(mediums);
   const tierName = getTierName(tier);
@@ -65,10 +74,10 @@ const processActiveStripePlan = async ({ planName, planLength, externalId, price
     lengthId: Length.id,
     mediumId: Medium.id
   };
-  const plan = await PlanController.getPlanByCharacteristics(characteristics);
+  const plan = await planLib.getPlanByCharacteristics(characteristics);
   if (plan) {
     console.log('Updating plan');
-    await PlanController.updatePlan({
+    await planLib.updatePlanData({
       planId: plan.id,
       externalId,
       price,
@@ -78,7 +87,7 @@ const processActiveStripePlan = async ({ planName, planLength, externalId, price
     });
   } else {
     console.log('Creating new plan');
-    await PlanController.setupNewPlan(Object.assign(
+    await planLib.setupNewPlan(Object.assign(
       characteristics, {
       externalId,
       price,

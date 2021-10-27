@@ -1,3 +1,5 @@
+import { Op } from 'sequelize';
+
 import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
 import BallotError from '../errors/BallotError';
@@ -25,13 +27,69 @@ export const isUserTemplate = (userId, templateId, cb) => {
 
 export const getUserTemplateIds = async (userId) => {
   try {
+    return (await getUserTemplates(userId))
+      .map(({ templateId }) => templateId);
+  } catch (err) {
+    throw new BallotError({
+      id:'GET_USER_TEMPLATES_IDS',
+      message: err,
+      status: 500
+    });
+  }
+};
+
+export const getUserTemplates = async (userId) => {
+  try {
     return await UserTemplate.findAll({
       where: {
         userId
       },
       raw: true
-    }).map((userTemplate) => userTemplate.templateId);
+    });
+  } catch (err) {
+    throw new BallotError({
+      id:'GET_USER_TEMPLATES',
+      message: err,
+      status: 500
+    });
+  }
+};
+
+export const bulkCreate = async (templatesInfo) => {
+  try {
+    return await UserTemplate.bulkCreate(templatesInfo);
+  } catch (err) {
+    throw new BallotError({
+      id: 'BULK_CREATE_USER_TEMPLATES',
+      message: err,
+      status: 500
+    });
+  }
+};
+
+export const getAll = async () => {
+  try {
+    return await Template.findAll();
+  } catch (err) {
+    throw new BallotError({
+      id: 'GET_ALL_TEMPLATES',
+      message: err,
+      status: 500
+    });
+  }
+};
+
+export const removeTemplates = async (userId, templateIds) => {
+  try {
+    return await UserTemplate.destroy({
+      where: {
+        userId,
+        templateId: {
+          [Op.in]: templateIds
+        }
+      },
+    });
   } catch (e) {
-    throw new BallotError({ message: e, id: 'GET_USER_TEMPLATES', status: 500 });
+    throw new BallotError({ message: e, id: 'REMOVE_TEMPLATES', statusCode: 500 });
   }
 };

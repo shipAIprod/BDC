@@ -3,6 +3,7 @@
 
 <head>
   <%- include('static/head'); %>
+  <link rel="stylesheet" href="static/css/noty.css">
   <link rel="stylesheet" href="static/css/style-multiple-rave.css<%- versionSuffix %>">
   <link rel="stylesheet" href="static/css/style-multiple-rave-custom.css<%- versionSuffix %>">
 </head>
@@ -70,8 +71,7 @@
             <ul class="list-votes list-unstyled voting-options">
             </ul>
           </div>
-          <div id="captcha">
-            <div class="g-recaptcha" data-sitekey="6LeufvoSAAAAABheTXwluH_54kHRsitYj1CJpH_h" data-theme="dark"></div>
+          <div id="recaptcha-container">
           </div>
         </form>
         <!-- End Voting Box -->
@@ -139,6 +139,7 @@
     <div class="loader"></div>
   </div>
   <%- include('play/common'); %>
+  <script src="static/js/lib/noty.min.js" type="text/javascript"></script>
   <script type="text/javascript" src="static/js/lib/fakerator.min.js"></script>
   <script type="text/javascript" src="static/js/custom/rave.js<%- versionSuffix %>"></script>
   <script type="text/javascript">

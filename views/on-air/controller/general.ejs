@@ -96,7 +96,7 @@ function putPollContent() {
       hasImages = true;
     }
   }
-  !hasImages && $('main').addClass('swcontent-noimages');
+  !hasImages ? $('main').addClass('swcontent-noimages') : $('main').removeClass('swcontent-noimages');
   $('body').attr('option-count', numOptions);
 
   if (Poll.getSMSNumber()) {

@@ -1,23 +1,17 @@
-import update from '../../controllers/poll/update';
-import removePollDDB from '../../controllers/poll/DDB/removePoll';
-import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
-import insertAnalytics from '../../controllers/poll/DDB/editAnalytics';
-import getPoll from '../../controllers/poll/getPoll';
+import * as Sentry from '@sentry/node';
+import hash from 'hash.js';
+
+import * as analyticsLib from '../../lib/analytics';
 import { getUserIdByLink } from '../../controllers/poll/presentation';
-import responseController from '../../controllers/responseLimit';
-import resetPollVoters from '../../controllers/poll/DDB/resetPollVoters';
 import logger from '../../controllers/aws/logging';
 import {UnauthorizedError} from '../../lib/errors/http';
-import PollSettings from '../../models/poll_settings';
-import stopPoll from '../../controllers/poll/stop';
-import VotePercentages from '../../api/poll/votePercentages';
 import clients from '../event/clients';
-import hash from 'hash.js';
 import * as userLib from '../../lib/users';
 import ActivationLock from '../../controllers/poll/activationLock';
 import * as webPollLib from '../../lib/webPoll';
 import BallotError from '../../lib/errors/BallotError';
-const { Op } = require('sequelize');
+import * as pollLib from '../../lib/poll';
+import * as responseLimitApi from '../responseLimit';
 
 /**
  * 1. update RDS set is Active to false
@@ -25,54 +19,56 @@ const { Op } = require('sequelize');
  * @param req
  * @param res
  */
-const stop = (req, res, next) => {
-  const pollId = req.body.pollId || (req.data || {}).pollIdToStop;
-  const userId = ((req.data || req).user || {}).id;
-  if (!pollId) {
-    return next(new BallotError({
-      message: 'Missing parameter: poll Id is required.',
-      id: 'FAILED_TO_STOP_POLL',
-      statusCode: 400
-    }));
-  }
-  stopPoll(pollId, userId, (error) => {
-    if (error) {
-      console.log('error when stopping poll', error);
-      return res.status(400).json({ error: "Poll wasn't stopped"});
+export const stop = async (req, res, next) => {
+  try {
+    const pollId = req.body.pollId || (req.data || {}).pollIdToStop;
+    const userId = ((req.data || req).user || {}).id;
+    if (!pollId) {
+      throw new BallotError({
+        message: 'Missing parameter: poll Id is required.',
+        id: 'FAILED_TO_STOP_POLL',
+        statusCode: 400
+      });
     }
+
+    await pollLib.update.stop(pollId, userId);
     res.send({});
-  });
-};
-
-const updatePollPosition = (req, res) => {
-  const { pollId, oldPosition, newPosition } = req.body;
-  if (typeof pollId !== 'number' ||
-     typeof oldPosition !== 'number' ||
-     typeof newPosition !== 'number') {
-    return res.status(400).end();
+  } catch (err) {
+    next(err);
   }
-
-  update.pollPosition({
-    userId: req.user.id,
-    pollId,
-    oldPosition,
-    newPosition
-  }, (err) => {
-    err && console.log('Failed to update poll position', err);
-    res.status(err ? 400 : 200).end();
-  });
 };
 
-const stopUsingLink = (req, res) => {
+export const updatePollPosition = async (req, res, next) => {
+  try {
+    const { pollId, oldPosition, newPosition } = req.body;
+    if (typeof pollId !== 'number' ||
+       typeof oldPosition !== 'number' ||
+       typeof newPosition !== 'number') {
+      return res.status(400).end();
+    }
+
+    await pollLib.update.pollPosition({
+      userId: req.user.id,
+      pollId,
+      oldPosition,
+      newPosition
+    });
+
+    res.sendStatus(200);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const stopUsingLink = (req, res) => {
   if (!req.body.pollId || !req.body.hash) {
-    return res.status(400).end();
+    return res.sendStatus(400);
   }
-  const pollId = req.body.pollId;
   const link = req.body.hash;
 
   getUserIdByLink(link, (err, userId) => {
     if (err) {
-      return res.status(400).end();
+      return res.sendStatus(400);
     }
     req.user = {
       id: userId
@@ -87,153 +83,73 @@ const stopUsingLink = (req, res) => {
  * @param req
  * @param res
  */
-const remove = (req, res, next) => {
-  const pollId = +req.query.pollId;
-  const userId = req.user.id;
+export const remove = async (req, res, next) => {
+  try {
+    const {
+      query: { pollId },
+      user: { id: userId }
+    } = req;
 
-  update.updateByKeyValues(pollId, userId, ['isDeleted', 'isActive'], [true, false],
-    () => {
-      removePollDDB({
-        pollId,
-        isDeletion: true,
-        userId
-      }, async (err) => {
-        if (err) {
-          return res.status(400).json({ error: 'Failed to remove'});
-        }
-        webPollLib.stopPoll(pollId).then(() => {
-          update.pollPositionsOnPollDeletion(pollId, req.user.id, (err) => {
-            if (err) {
-              return res.status(400).end({ error: 'Failed to re-order polls'});
-            }
-            res.send();
-          });
-        }).catch((err) => {
-          next(err);
-        });
-      });
-    }, error => res.status(400).json({ error}));
+    await pollLib.update.updateByKeyValues(pollId, userId, ['isDeleted', 'isActive'], [true, false]);
+    await pollLib.remove.removePollDDB({
+      pollId,
+      isDeletion: true,
+      userId
+    });
+    await webPollLib.stopPoll(pollId);
+    await pollLib.update.positionsOnPollDeletion(pollId, userId);
+    res.sendStatus(200);
+  } catch (err) {
+    next(err);
+  }
 };
 
-/**
- * 1. check if no other active poll exist
- * 2. update RDS set is Active to true
- * 3. get whole poll by id and insert the poll data into DDB
- * @param req
- * @param res
- */
 const activate = async (req, res, next) => {
   let lock = null;
   try {
-    const pollId = req.body.pollId;
-    const userId = req.user.id;
-    let currentPoll;
+    const {
+      body: { pollId },
+      user: { id: userId }
+    } = req;
+
+
     lock = await ActivationLock.set(userId);
-    const canBeActivated = (callback) => {
-      getPoll.getPollByPollIdAndUserId(req.body.pollId, userId, (poll) => {
-        if (!poll) {
-          return callback(false, 'poll doesn\'t exist');
-        }
-        currentPoll = poll;
-        if (currentPoll.isActive) return next();
-        if (req.user.planId !== 8) {
-          return callback(true);
-        }
-        if (currentPoll.poll_setting.smsEnabled) {
-          return callback(false, 'This poll is SMS Enabled, and you have a Web Only account. Please upgrade to re-activate this poll.');
-        }
-        callback(true);
-      }, () => callback(false, 'Failed to activate'));
-    };
-    const doActivate = (stoppedPollId) => {
-      update.updateByKeyValues(pollId, userId, ['isActive'], [true],
-        () => {
-          insertDataIntoDDB({
-            poll: currentPoll,
-            userData: req.user,
-            makePollActive: true,
-            isNew: false
-          }, (err) => {
-            lock.unlock();
-            if (err) {
-              return res.status(400);
-            }
-            req.returnData = {
-              stoppedPollId
-            };
-            next();
-          });
-        }, (error) => {
-          lock.unlock();
-          res.status(400).json({ error })
-        });
-    };
-    canBeActivated(async (activationAllowed, errorMessage) => {
-      if (!activationAllowed) {
-        lock.unlock();
-        return res.status(400).json({ error: errorMessage });
-      }
-      getPoll.getActive(userId, (poll) => {
-        if (poll) {
-          update.updateByKeyValues(poll.id, userId, ['isActive'], [false], () => {
-            PollSettings.update({ scheduled: false }, { where: { pollId: poll.id } })
-              .then(data => {
-                removePollDDB({
-                  pollId: poll.id,
-                  isDeletion: false,
-                  userId
-                }, (err) => {
-                  if (err) {
-                    lock.unlock();
-                    return res.status(400).json({ error: 'Failed to activate' });
-                  }
-                  webPollLib.stopPoll(poll.id)
-                    .then(() => {
-                      doActivate(poll.id);
-                    }).catch((err) => {
-                      lock.unlock();
-                      next(err);
-                    });
-                });
-                console.log('Poll settings updated for poll ', pollId);
-                console.log('returned data  ', data);
-              }).catch(err => {
-              lock.unlock();
-              console.log('error when updating poll settings scheduled', err);
-              return res.status(400);
-            });
-          }, (error) => {
-            lock.unlock();
-            res.status(400).json({ error });
-          });
-        } else {
-          doActivate();
-        }
+
+    const { canActivate,
+      poll: pollToActivate,
+      nextRoute
+    } = await pollLib.get.canBeActivated(pollId, req.user);
+    if (nextRoute) return next();
+    if (!canActivate) {
+      throw new BallotError({
+        id: 'ACTIVATE_POLL',
+        message: 'Can not activate',
+        statusCode: 400
       });
-    });
-  } catch (error) {
-    lock && lock.unlock();
-    if (error.message === 'Activation is in progress') {
-      res.status(400).json({ error: error.message });
-    } else {
-      error.status = 400;
-      next(error);
     }
+
+    const stoppedPollId = await pollLib.update.activatePoll(req.user, pollToActivate);
+    req.returnData = { stoppedPollId };
+    next();
+  } catch (err) {
+    next(err);
+  } finally {
+    lock && lock.unlock();
   }
 };
 
-const activateWeb = (req, res) => {
-  if (!req.body.pollId || typeof req.body.enable === 'undefined') {
-    return res.status(400).end();
-  }
-  PollSettings.update({
-    WEBVotingEnabled: !!req.body.enable
-  }, {
-    where: {
-      pollId: req.body.pollId,
-      WEBTemplateName: {[Op.ne]: null}
+export const activateWeb = async (req, res, next) => {
+  try {
+    const { pollId, enable } = req.body;
+    if (!pollId) {
+      throw new BallotError({
+        id: 'ACTIVATE_WEB',
+        message: 'Missing pollId',
+        statusCode: 400
+      });
     }
-  }).then((data) => {
+
+    await pollLib.update.pollSettingByPollId(pollId, { WEBVotingEnabled: !!enable });
     clients.broadcast('/poll', req.body.pollId, 'change', {
       delta: true,
       set: {
@@ -242,10 +158,11 @@ const activateWeb = (req, res) => {
         }
       }
     });
-    res.send();
-  }).catch((err) => {
-    return res.status(400).json({error: 'Failed to activate web voting'});
-  });
+
+    res.sendStatus(200);
+  } catch (err) {
+    next(err);
+  }
 };
 
 const getActivationLink = (req, res, next) => {
@@ -266,7 +183,7 @@ const getActivationLink = (req, res, next) => {
 };
 
 const resetPoll = async (poll, sequenceHolder) => {
-  const data = await VotePercentages.getResultsAsync(poll.id);
+  const data = await analyticsLib.getResults(poll.id);
   data.reason = 'Results snapshot before poll reset';
   const log = await logger.put({
     message: JSON.stringify(data),
@@ -274,53 +191,48 @@ const resetPoll = async (poll, sequenceHolder) => {
     sequenceToken: (sequenceHolder || {}).sequenceToken
   });
   sequenceHolder.sequenceToken = log.nextSequenceToken;
-  return new Promise((resolve, reject) => {
-    insertAnalytics({
-      poll,
-      optionsToResetVotes: 'all'
-    }, (err) => {
-      if (err) return reject(err);
-      resetPollVoters(poll.id, (err) => err);
-      resolve(null);
-    });
+  await analyticsLib.edit({
+    poll,
+    optionsToResetVotes: 'all'
   });
+
+  pollLib.ddb.resetPollVoters(poll.id, (err) => err);
 };
 
-const reset = (req, res, next) => {
-  const { pollId } = req.body;
-  if (!pollId) {
-    return res.status(400).end();
-  }
-  getPoll.getPollByPollIdAndUserId(pollId, req.user.id, async (poll) => {
-    try {
-      await resetPoll(poll, {});
-      res.send({ poll });
-    } catch (error) {
-      error.status = 400;
-      next(error);
+export const reset = async (req, res, next) => {
+  try {
+    const { pollId } = req.body;
+    if (!pollId) {
+      throw new BallotError({
+        id: 'RESET_POLL',
+        message: 'pollId not provided',
+        statusCode: 400
+      });
     }
-  }, (error) => {
-    error.status = 400;
-    next(error);
-  });
+
+    const poll = await pollLib.get.byIdAndUserId(pollId, req.user.id);
+    await resetPoll(poll, {});
+    res.send({ poll });
+  } catch (err) {
+    next(err);
+  }
 };
 
 // TODO: Move this off the API servers
-const resetAll = async (req, res) => {
+export const resetAll = async (req, res) => {
   try {
-    res.status(200).end();
-    const polls = await getPoll.getAllPollsByUserId(req.user.id);
-    const wait = (t) => new Promise((y, n) => setTimeout(() => y(), t));
+    res.sendStatus(200);
+    const polls = await pollLib.get.minimalPollList(req.user.id);
     const sequenceHolder = {};
     for (const poll of polls) {
       await resetPoll(poll, sequenceHolder);
     }
-  } catch(e) {
-    console.log('Failed to get user polls', e);
+  } catch (err) {
+    Sentry.captureMessage('Reset poll', err);
   }
 };
 
-const isScheduledPollAuthTokenValid = async (req, res, next) => {
+export const isScheduledPollAuthTokenValid = async (req, res, next) => {
   const {
     token
   } = req.body;
@@ -329,16 +241,16 @@ const isScheduledPollAuthTokenValid = async (req, res, next) => {
   authToken === process.env.CRON_AUTH_TOKEN_HASH ? next() : res.status(401).end();
 };
 
-function returnActivationResult(req, res) {
+export const returnActivationResult = (req, res) => {
   const returnData = req.returnData || {};
   return res.send(returnData);
-}
+};
 
-const checkSocketRoom = async (req, res, next) => {
+export const checkSocketRoom = async (req, res, next) => {
   try {
     const { roomName, resourceType } = req.body;
     const rooms = await clients.getRooms(resourceType);
-    if (rooms.indexOf(roomName) === -1) {
+    if (!rooms.includes(roomName)) {
       return next(new UnauthorizedError('Socket room is not found'));
     } else {
       userLib.getUserByAccountName(roomName, (error, user) => {
@@ -349,13 +261,12 @@ const checkSocketRoom = async (req, res, next) => {
         next();
       });
     }
-  } catch (error) {
-    error.status = 400;
-    next(error);
+  } catch (err) {
+    next(err);
   }
 };
 
-const allowedToUpdate = async (req, res, next) => {
+export const allowedToUpdate = async (req, res, next) => {
   try {
     const {
       body: {
@@ -365,19 +276,22 @@ const allowedToUpdate = async (req, res, next) => {
         id: userId
       }
     } = req;
-    const poll = await getPoll.getPollByPollIdAndUserIdAsync(userId, pollId);
-    if (poll) {
-      next();
-    } else {
-      throw new Error('Not allowed to update');
+    const poll = await pollLib.get.byIdAndUserId(pollId, userId);
+    if (!poll) {
+      throw new BallotError({
+        id: 'ALLOWED_TO_UPDATE',
+        message: 'Not allowed to update',
+        statusCode: 400
+      });
     }
-  } catch (error) {
-    error.status = 400;
-    next(error);
+
+    next();
+  } catch (err) {
+    next(err);
   }
 };
 
-const setProperty = async (req, res, next) => {
+export const setProperty = async (req, res, next) => {
   try {
     const allowedProperties = [
       'feedbackUpvotingEnabled',
@@ -390,10 +304,15 @@ const setProperty = async (req, res, next) => {
       value,
       pollId
     } = req.body;
-    if (allowedProperties.indexOf(propertyName) === -1) {
-      return res.sendStatus(400);
+    if (!allowedProperties.includes(propertyName)) {
+      throw new BallotError({
+        id: 'SET_PROPERTY',
+        message: 'Invalid property',
+        statusCode: 400
+      });
     }
-    await update.setProperty({
+
+    await pollLib.update.setProperty({
       propertyName,
       value,
       pollId
@@ -407,32 +326,11 @@ const setProperty = async (req, res, next) => {
       }]
     });
     res.send();
-  } catch (error) {
-    error.status = 400;
-    next(error);
+  } catch (err) {
+    next(err);
   }
 };
 
-export default {
-  stop,
-  position: updatePollPosition,
-  stopUsingLink,
-  remove,
-  activate: function() {
-    return [responseController.checkResponseLimit(), activate];
-  },
-  activateUsingLink: function() {
-    return [getActivationLink, activate, returnActivationResult];
-  },
-  start: function() {
-    return [activate, returnActivationResult];
-  },
-  reset,
-  resetAll,
-  isScheduledPollAuthTokenValid,
-  activateWeb,
-  returnActivationResult,
-  checkSocketRoom,
-  allowedToUpdate,
-  setProperty
-};
+export const activatePoll = [responseLimitApi.checkResponseLimit, activate];
+export const activateUsingLink = [getActivationLink, activate, returnActivationResult];
+export const start = [activate, returnActivationResult];

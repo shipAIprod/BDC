@@ -90,7 +90,7 @@ const broadcast = async (resourceType, resourceId, event, message) => {
       !supportedResourceTypes[resourceType].includes(event)) {
       throw new Error('Unsupported resourceType / event');
     }
-  
+
     server.of(resourceType).in(resourceId).emit(event, message);
     await websocketController.broadcast({
       resourceType,

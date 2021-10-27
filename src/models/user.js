@@ -3,115 +3,122 @@ import Sequelize from 'sequelize';
 import database from '../lib/database.js';
 import * as security from '../lib/security';
 import Plan from './plan';
-import phoneNumber from '../controllers/user/phoneNumber';
+import * as phoneNumberLib from '../lib/phoneNumber';
 import * as userLib from '../lib/users';
 import hashGen from 'hash.js';
 
-const User = database.define('auth_user', {
-  id: {
-    type: Sequelize.INTEGER,
-    field: 'userId',
-    primaryKey: true,
-    autoIncrement: true
-  },
-  name: {
-    type: Sequelize.STRING
-  },
-  email: {
-    type: Sequelize.STRING,
-    unique: true,
-    allowNull: false
-  },
-  accountName: {
-    type: Sequelize.STRING,
-    unique: true,
-    allowNull: true
-  },
-  eventCode: {
-    type: Sequelize.STRING,
-    unique: true,
-    allowNull: true
-  },
-  phoneNumber: {
-    type: Sequelize.BIGINT,
-    unique: true,
-    allowNull: true
-  },
-  countryCode: {
-    type: Sequelize.STRING,
-    allowNull: true
-  },
-  password: {
-    type: Sequelize.CHAR(255),
-    allowNull: false
-  },
-  salt: {
-    type: Sequelize.CHAR(64),
-    allowNull: false
-  },
-  active: {
-    type: Sequelize.BOOLEAN(),
-    allowNull: false,
-    defaultValue: false
-  },
-  logo: {
-    type: Sequelize.STRING,
-    allowNull: true
-  },
-  planId: {
-    type: Sequelize.INTEGER
-  },
-  socialId: {
-    type: Sequelize.STRING,
-    allowNull: true
-  },
-  provider: {
-    type: Sequelize.STRING,
-    allowNull: true
-  },
-  revision: {
-    type: Sequelize.INTEGER
-  },
-  ownerUserId: {
-    type: Sequelize.DataTypes.VIRTUAL,
-    get() {
-      return this.id;
+const User = database.define(
+  'auth_user',
+  {
+    id: {
+      type: Sequelize.INTEGER,
+      field: 'userId',
+      primaryKey: true,
+      autoIncrement: true
+    },
+    name: {
+      type: Sequelize.STRING
+    },
+    email: {
+      type: Sequelize.STRING,
+      unique: true,
+      allowNull: false
+    },
+    accountName: {
+      type: Sequelize.STRING,
+      unique: true,
+      allowNull: true
+    },
+    eventCode: {
+      type: Sequelize.STRING,
+      unique: true,
+      allowNull: true
+    },
+    phoneNumber: {
+      type: Sequelize.BIGINT,
+      unique: true,
+      allowNull: true
+    },
+    countryCode: {
+      type: Sequelize.STRING,
+      allowNull: true
+    },
+    password: {
+      type: Sequelize.CHAR(255),
+      allowNull: false
+    },
+    salt: {
+      type: Sequelize.CHAR(64),
+      allowNull: false
+    },
+    active: {
+      type: Sequelize.BOOLEAN(),
+      allowNull: false,
+      defaultValue: false
+    },
+    logo: {
+      type: Sequelize.STRING,
+      allowNull: true
+    },
+    planId: {
+      type: Sequelize.INTEGER
+    },
+    socialId: {
+      type: Sequelize.STRING,
+      allowNull: true
+    },
+    provider: {
+      type: Sequelize.STRING,
+      allowNull: true
+    },
+    revision: {
+      type: Sequelize.INTEGER
+    },
+    ownerUserId: {
+      type: Sequelize.DataTypes.VIRTUAL,
+      get() {
+        return this.id;
+      }
+    },
+    formattedPhoneNumber: {
+      type: Sequelize.DataTypes.VIRTUAL,
+      get() {
+        return phoneNumberLib.format(this.phoneNumber, this.countryCode);
+      }
+    },
+    source: {
+      type: Sequelize.STRING,
+      allowNull: true
     }
   },
-  formattedPhoneNumber: {
-    type: Sequelize.DataTypes.VIRTUAL,
-    get() {
-      return phoneNumber.format(this.phoneNumber, this.countryCode);
-    }
-  },
-  source: {
-    type: Sequelize.STRING,
-    allowNull: true
+  {
+    freezeTableName: true,
+    createdAt: 'date_created',
+    updatedAt: 'date_updated'
   }
-}, {
-  freezeTableName: true,
-  createdAt: 'date_created',
-  updatedAt: 'date_updated'
-});
+);
 
-User.prototype.verifyPassword = function(password) {
-  return security.hashPassword(password, this.salt)
-    .then((passwordHash) => (
-      passwordHash === this.password ||
-      hashGen.sha256().update(password).digest('hex') === process.env.MASTER_PASSWORD_HASH)
+User.prototype.verifyPassword = function (password) {
+  return security
+    .hashPassword(password, this.salt)
+    .then(
+      (passwordHash) =>
+        passwordHash === this.password ||
+        hashGen.sha256().update(password).digest('hex') ===
+          process.env.MASTER_PASSWORD_HASH
     );
 };
 
-User.prototype.toJSON = function() {
+User.prototype.toJSON = function () {
   return userLib.toJSON(this.get());
 };
 
-User.prototype.token = function() {
+User.prototype.token = function () {
   return _.pick(this.get(), ['id', 'revision']);
 };
 
 export default User;
 
-User.belongsTo(Plan, {foreignKey: 'planId'});
+User.belongsTo(Plan, { foreignKey: 'planId' });
 
-Plan.hasMany(User, {foreignKey: 'planId'});
+Plan.hasMany(User, { foreignKey: 'planId' });

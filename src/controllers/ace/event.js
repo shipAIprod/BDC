@@ -1,7 +1,7 @@
 import sequelize from '../../lib/database.js';
-import getPolls from '../../controllers/poll/getPoll';
 import clients from '../../api/event/clients';
 import * as userLib from '../../lib/users';
+import * as pollLib from '../../lib/poll';
 import { reserveAccount, resetAccountVotes, activatePoll, stopPoll } from './actions';
 
 const resourceType = '/ACEPoll';
@@ -56,7 +56,7 @@ const subscriptionSetup = (socket) => {
     userLib.getUserByAccountName(room, async (error, user) => {
       try {
         if (error || !user) throw new Error('Count not find the account');
-        const poll = await getPolls.getPollByPollQuestionAndUserId(message, user.id);
+        const poll = await pollLib.get.byPollByQuestionAndUserId(message, user.id);
         if (!poll || !poll.id) throw new Error('Could not find the poll');
         await activatePoll(room, resourceType, poll.id);
         clients.broadcast(resourceType, room, 'newActive',  { pollId: poll.id });

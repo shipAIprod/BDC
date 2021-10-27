@@ -459,12 +459,13 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
     });
   }
 
-  function submitFeedback(text, cb) {
+  function submitFeedback(params, cb) {
     request.post({
       url: links.submitFeedback,
       data: {
         pollId: pollId,
-        message: text,
+        message: params.text,
+        recaptchaToken: params.recaptchaToken,
         voterId: UserT.get(pollId)
       }
     }, function(err, data) {
@@ -483,7 +484,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
         id: params.optionId,
         userCookie: UserT.get(pollId),
         accountName: accountName,
-        count: params.count || 1
+        count: params.count || 1,
+        recaptchaToken: params.recaptchaToken
       }
     }, function(err, data) {
       cb(err);

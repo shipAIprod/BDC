@@ -87,29 +87,46 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
     });
   }
 
+  function onSubmitFeedback(err) {
+    $(uiSelectors.responseReceivedConfirmation + (err ? +uiSelectors.failed : uiSelectors.success)).addClass('response-confirmation-visible');
+    setTimeout(function() {
+      $(uiSelectors.responseReceivedConfirmation).removeClass('response-confirmation-visible');
+      $(uiSelectors.submitFeedback).removeClass('btn--loading').attr('disabled', false);
+      isAlreadySubmitted = false;
+    }, 700);
+    if (!err) {
+      showFeedbackList(true);
+      if (PollS.nextLinkButtonText() && PollS.nextLink()) {
+        $('.btn-nextpoll').attr('href', PollS.nextLink()).html(PollS.nextLinkButtonText() + '<i class="icon-arrow"></i>').show();
+      } else {
+        $('.btn-nextpoll').hide();
+      }
+      PollS.putStoryLink();
+    }
+  }
+
   function submitFeedback() {
     var response = $(uiSelectors.feedbackInput).val().trim();
     if (!response || response.length > feedbackTextLimit[PollS.type()]) return;
     isAlreadySubmitted = true;
     $(uiSelectors.feedbackInput).blur();
     $(uiSelectors.submitFeedback).attr('disabled', true).addClass('btn--loading');
-    PollS.submitFeedback(response, function(err) {
-      $(uiSelectors.responseReceivedConfirmation + (err ? +uiSelectors.failed : uiSelectors.success)).addClass('response-confirmation-visible');
-      setTimeout(function() {
-        $(uiSelectors.responseReceivedConfirmation).removeClass('response-confirmation-visible');
-        $(uiSelectors.submitFeedback).removeClass('btn--loading').attr('disabled', false);
-        isAlreadySubmitted = false;
-      }, 700);
-      if (!err) {
-        showFeedbackList(true);
-        if (PollS.nextLinkButtonText() && PollS.nextLink()) {
-          $('.btn-nextpoll').attr('href', PollS.nextLink()).html(PollS.nextLinkButtonText() + '<i class="icon-arrow"></i>').show();
-        } else {
-          $('.btn-nextpoll').hide();
-        }
-        PollS.putStoryLink();
-      }
-    });
+
+    if (captchaEnabled) {
+      grecaptcha.ready(function() {
+        grecaptcha.execute(recaptchaKey, {
+          action: 'vote'
+        })
+        .then((token) => {
+          PollS.submitFeedback({
+            text: response,
+            recaptchaToken: token
+          }, onSubmitFeedback);
+        });
+      });
+    } else {
+      PollS.submitFeedback({ text: response }, onSubmitFeedback);
+    }
   }
 
   function showFeedbackList(submittedFeedback) {
