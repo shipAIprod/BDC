@@ -13,6 +13,7 @@ dev.db
 .elasticbeanstalk
 dump.rdb
 /public/nextgen
+/public/presentation
 /public/chat
 /views/nextgen.ejs
 /views/nextGen.ejs

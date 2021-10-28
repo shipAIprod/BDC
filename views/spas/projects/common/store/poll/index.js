@@ -62,6 +62,7 @@ const state = {
   resetEnabled: false,
   position: 0,
   hasNextPoll: true,
+  vizualizationType: 'bar',
 
   // FROM EJS
   staticContentLink: window.staticContentLink,
@@ -220,6 +221,12 @@ export default {
     },
     captchaEnabled(state) {
       return state.captchaEnabled;
+    },
+    vizualizationType(state) {
+      return state.vizualizationType;
+    },
+    options(state) {
+      return state.options;
     }
   },
   mutations: {
@@ -485,6 +492,9 @@ export default {
     },
     setGroup(state, name) {
       state.group = name;
+    },
+    setVizualizationType(state, vizualizationType) {
+      state.vizualizationType = vizualizationType;
     }
   },
   actions: {

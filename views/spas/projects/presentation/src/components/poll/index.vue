@@ -41,17 +41,25 @@
           <img :src="logo" alt="User Logo" />
         </div>
       </div>
-      <div v-if="pollId && type === 'poll'" class="ex-poll-answers"
+      <div v-if="pollId && type === 'poll' && vizualizationType === 'bar'" class="ex-poll-answers"
        :class="{
         'ex-poll-answers-dense': multiAnswer === 'dense',
         'ex-poll-answers-denser': multiAnswer === 'denser'
         }">
-        <template v-for="(option, index) in options">
-          <poll-answer :overlayMode="!!presentationBackground"
-                       :multiAnswer="multiAnswer"
-                       :key="option.id" :index="index + 1" :data="option" />
+        <template v-for="(option, index) in options" >
+          <poll-answer
+            :overlayMode="!!presentationBackground"
+            :multiAnswer="multiAnswer"
+            :key="option.id" :index="index + 1" :data="option"
+          />
         </template>
       </div>
+      <pie-chart
+        v-if="pollId && type === 'poll' && vizualizationType === 'pie'"
+      />
+      <pie-chart
+        v-if="pollId && type === 'poll' && vizualizationType === 'donut'"
+      />
       <word-cloud
         v-if="pollId && type === 'wordCloud'"
         :overlayMode="!!presentationBackground"
@@ -73,6 +81,7 @@ import SvgIcon from '../svg-icon';
 import PollAnswer from '../poll-answer';
 import WordCloud from '../word-cloud';
 import QuestionsAnswer from '../qa';
+import PieChart from '../pie-chart';
 
 export default {
   name: 'poll',
@@ -80,7 +89,8 @@ export default {
     SvgIcon,
     PollAnswer,
     WordCloud,
-    QuestionsAnswer
+    QuestionsAnswer,
+    PieChart
   },
   computed: {
     ...mapGetters([
@@ -93,7 +103,8 @@ export default {
       'showAudience'
     ]),
     ...mapGetters('poll', [
-      'pollId'
+      'pollId',
+      'vizualizationType'
     ]),
     ...mapState({
       logo: (state) => state.user.logo,

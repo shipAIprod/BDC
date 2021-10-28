@@ -42,17 +42,22 @@
           id="home"
           role="tabpanel"
           aria-labelledby="home-tab">
-          <!--<h5>Visualization type</h5>
+          <h5>Visualization type</h5>
 
-          <select-buttons
+          <vizualization-type-buttons
             :buttonsData="buttonsData"
             class="mb-3"
-          ></select-buttons>
+          ></vizualization-type-buttons>
 
-          <ex-checkbox :id="'check-sort-votes'" :isChecked="true"></ex-checkbox>-->
+          <!-- <ex-checkbox :id="'check-sort-votes'" :isChecked="true"></ex-checkbox>-->
 
-          <h5 v-if="pollType === 'poll'">Bar color</h5>
-          <color-picker :colorsData="colorsData" :colorId="'barColor'" :position="'bottom'" v-if="pollType === 'poll'"></color-picker>
+          <h5 v-if="pollType === 'poll' && vizualizationType === 'bar'">Bar color</h5>
+          <color-picker
+            v-if="pollType === 'poll' && vizualizationType === 'bar'"
+            :colorsData="colorsData"
+            :colorId="'barColor'"
+            :position="'bottom'"
+          ></color-picker>
 
           <div v-if="!isEmbedded">
             <h5>Background</h5>
@@ -127,22 +132,25 @@
 </template>
 
 <script>
-import ColorPicker from '../color-picker';
-import FileUpload from '../file-upload';
-import WebFont from 'webfontloader';
-import SvgIcon from '../svg-icon';
 import {
   mapActions,
   mapGetters,
   mapState
 } from 'vuex';
+import WebFont from 'webfontloader';
+
+import ColorPicker from '../color-picker';
+import FileUpload from '../file-upload';
+import SvgIcon from '../svg-icon';
+import VizualizationTypeButtons from '../vizualization-type-buttons/';
 
 export default {
   name: 'settings',
   components: {
     SvgIcon,
     FileUpload,
-    ColorPicker
+    ColorPicker,
+    VizualizationTypeButtons
   },
   computed: {
     ...mapGetters([
@@ -188,13 +196,18 @@ export default {
         {
           label: 'Bar',
           icon: 'chart-bar',
-          isActive: true
+          type: 'bar'
+        },
+        {
+          label: 'Pie',
+          icon: 'chart-pie',
+          type: 'pie'
+        },
+        {
+          label: 'Donut',
+          icon: 'chart-donut',
+          type: 'donut'
         }
-        /*{
-          label: "Pie chart",
-          icon: "chart-pie",
-          isActive: false
-        }*/
       ],
       colorsData: [
         {
